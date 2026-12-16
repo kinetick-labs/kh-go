@@ -25,7 +25,7 @@ export class PdfInput {
       current();
       const before = await fs.stat(this.input); current();
       if (!before.isFile() || !Number.isSafeInteger(before.size) || before.size <= 0 || before.size > MAX_PDF_BYTES) {
-        throw new PdfChannelError('pdf_size', The inline preview supports PDFs up to 64 MiB; please open this file with a system app.);
+        throw new PdfChannelError('pdf_size', 'The inline preview supports PDFs up to 64 MiB; please open this file with a system app.');
       }
       const root = cacheDir + '/dsh-pdf';
       try { await fs.mkdir(root); }

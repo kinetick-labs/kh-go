@@ -66,7 +66,7 @@ export function validateEnvironment(env: Map<string, Object> | null): Record<str
   env.forEach((value: Object, key: string) => {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || typeof value !== 'string' || value.includes('\0') ||
         reserved.includes(key) || key.startsWith('DSH_GO_OHOS_')) {
-      throw new RuntimeChannelError('ohos_invalid_env', 'An environment variable is invalid or attempts to override the HarmonyOS host's fixed configuration.');
+      throw new RuntimeChannelError('ohos_invalid_env', 'An environment variable is invalid or attempts to override the HarmonyOS host\'s fixed configuration.');
     }
     result[key] = value as string;
   });

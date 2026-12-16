@@ -75,7 +75,7 @@ function calendarTimestamp(value: string): number {
   const date = new Date(result);
   if (date.getFullYear() !== Number(value.substring(0, 4)) ||
     date.getMonth() + 1 !== Number(value.substring(5, 7)) || date.getDate() !== Number(value.substring(8, 10))) {
-    throw new PhoneEffectDenied('invalid_arguments', 'The schedule date does not exist in the phone's time zone.');
+    throw new PhoneEffectDenied('invalid_arguments', 'The schedule date does not exist in the phone\'s time zone.');
   }
   return result;
 }
@@ -113,7 +113,7 @@ export class PhoneEffects {
           dispatch();
           await this.context.openLink(url);
         } else {
-          if (!/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/.test(app)) unsupported('Please provide the app package name; the app display name can't be reliably parsed.');
+          if (!/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/.test(app)) unsupported('Please provide the app package name; the app display name can\'t be reliably parsed.');
           const want: Want = { bundleName: app, action: 'ohos.want.action.home', entities: ['entity.system.home'] };
           dispatch();
           await this.context.startAbility(want);
@@ -226,7 +226,7 @@ export class PhoneEffects {
         if (text(args, 'map') !== '') unsupported('The public navigation picker cannot force a specific map app.');
         const lat = args.get('lat');
         const lng = args.get('lng');
-        if (lat === undefined && lng === undefined) unsupported('A plain-text destination can't be reliably converted into route-planning coordinates.');
+        if (lat === undefined && lng === undefined) unsupported('A plain-text destination can\'t be reliably converted into route-planning coordinates.');
         if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
           throw new PhoneEffectDenied('invalid_arguments', 'Valid GCJ-02 latitude and longitude are required.');
         }

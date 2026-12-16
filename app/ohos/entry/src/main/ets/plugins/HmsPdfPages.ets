@@ -139,7 +139,7 @@ export class HmsPdfPages {
         options.isGray = false; options.drawAnnotations = true; options.isTransparent = false;
         this.pixels = this.page.getAreaPixelMapWithOptions(matrix, width, height, options);
         const actual = await this.pixels.getImageInfo(); this.current();
-        if (actual.size.width !== width || actual.size.height !== height) throw new PdfChannelError('pdf_dimensions', 'The PDF bitmap size returned by the system doesn't match; open it with a system app.');
+        if (actual.size.width !== width || actual.size.height !== height) throw new PdfChannelError('pdf_dimensions', 'The PDF bitmap size returned by the system doesn\'t match; open it with a system app.');
         this.packer = image.createImagePacker();
         const png = await this.packer.packToData(this.pixels, { format: 'image/png', quality: 100 }); this.current();
         if (png.byteLength < 24 || png.byteLength > 48 * 1024 * 1024) throw new PdfChannelError('pdf_size', 'The PDF page image size exceeds the embedded preview range.');

@@ -85,7 +85,7 @@ export default class CompanionVoicePlugin implements FlutterPlugin, AbilityAware
     this.handle(call, binding).then((value: Any): void => {
       try { result.success(value); } catch (_) {}
     }, (_error: Error): void => {
-      try { result.error('speech-output', 'System read-aloud hasn't stopped; retry or reopen the app.', null); } catch (_) {}
+      try { result.error('speech-output', 'System read-aloud hasn\'t stopped; retry or reopen the app.', null); } catch (_) {}
     });
   }
 

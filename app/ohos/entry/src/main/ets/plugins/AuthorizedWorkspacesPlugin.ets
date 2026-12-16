@@ -240,7 +240,7 @@ export default class AuthorizedWorkspacesPlugin implements FlutterPlugin, Abilit
         !foreground.has(ability.getAbility()) || call.argument('userGesture') !== true))) {
       this.fail(result, new WorkspaceError('user_gesture', 'Return to the app foreground and tap the workspace action.') as Error); return;
     }
-    if (physicalBusy) { this.fail(result, new WorkspaceError('busy', 'The previous system directory operation hasn't finished; try again later.') as Error); return; }
+    if (physicalBusy) { this.fail(result, new WorkspaceError('busy', 'The previous system directory operation hasn\'t finished; try again later.') as Error); return; }
     const operation = new WorkspaceOperation(result, ability === null ? 0 : foregroundVersions.get(ability.getAbility()) ?? 0);
     this.operation = operation; physicalBusy = true;
     operation.timer = setTimeout((): void => this.cancel(), 5 * 60 * 1000);

@@ -376,7 +376,7 @@ export class RuntimeController {
     try {
       this.manifest = await this.storage.readBundledManifest();
       this.installed = await this.installer.installed();
-      if (await this.storage.exists(this.installer.base + '/installing.json')) this.setupError = 'Installation didn't finish during the last run; reinstall to continue.';
+      if (await this.storage.exists(this.installer.base + '/installing.json')) this.setupError = 'Installation didn\'t finish during the last run; reinstall to continue.';
     } catch (error) {
       this.setupError = error instanceof RuntimeChannelError ? error.message : 'Unable to read the bundled runtime or installation record; please check the HAP runtime payload.';
     }
@@ -651,7 +651,7 @@ export class RuntimeController {
     if (this.pending !== null) throw new RuntimeChannelError('ohos_lkg_busy', 'Runtime operation not finished yet.');
     const initialized = this.initialized;
     if (initialized === null || this.lkgRecovering || this.lastGood.blocked() || this.resetRequested || this.recovery.status().resetPending) {
-      throw new RuntimeChannelError('ohos_lkg_pending', 'Startup or config restore hasn't finished; no half-configured setup was previewed.');
+      throw new RuntimeChannelError('ohos_lkg_pending', 'Startup or config restore hasn\'t finished; no half-configured setup was previewed.');
     }
     this.pending = 'restore'; this.startPolling();
     try {
@@ -759,7 +759,7 @@ export class RuntimeController {
       if (native.consumed) throw new RuntimeChannelError('ohos_restart_required', 'Startup mode saved; Node starts only once per App process. Please reopen the App.');
       this.installed = await this.installer.installed();
       this.traceStart('installation read');
-      if (!this.current()) throw new RuntimeChannelError('ohos_install_required', 'The runtime isn't fully installed at the current version; install it first.');
+      if (!this.current()) throw new RuntimeChannelError('ohos_install_required', 'The runtime isn\'t fully installed at the current version; install it first.');
       const nativeLibraryDir = resolveNativeLibraryDir(this.context.bundleCodeDir, this.context.applicationInfo.nativeLibraryPath);
       const dshHome = this.paths.dshHome;
       const workspace = this.paths.workspace;
@@ -774,7 +774,7 @@ export class RuntimeController {
       this.traceStart('directories ready');
       if (this.startCancelled) throw new RuntimeChannelError('ohos_start_cancelled', 'Startup canceled.');
       if (selectedMode === 'safe') {
-        this.logNote('Safe mode uses a separate bundled config and won't overwrite the original web config; global patches and.env may still affect startup.');
+        this.logNote('Safe mode uses a separate bundled config and won\'t overwrite the original web config; global patches and.env may still affect startup.');
       }
       Object.keys(environment).forEach((key: string) => this.logs.rememberSecret(environment[key]));
       const options: HostOptions = { runtimeRoot: this.installer.root, guestRoot: this.paths.guestRoot, dshHome: dshHome,
@@ -995,10 +995,10 @@ export class RuntimeController {
     let text = `${marker} — After you delete this line, the KH Go App will no longer overwrite this file -->\n# Runtime environment (KH Go HarmonyOS edition)\n\n` +
       `- You are running in Node inside the HarmonyOS App process; the default workspace is \`${workspace}\`.\n` +
       `- Put files meant for the user in \`${this.paths.outputs}\`; the App's output list only shows files in this directory.\n` +
-      '- Capabilities such as bash, rg, and git follow the engine's current capability list; there is no Android Ubuntu, PRoot, apt, or /sdcard mount.\n' +
-      '- gh, python3, python, pip and pip3 in bash run in the App's built-in Linux environment and can see the current workspace; for other Linux programs use `linux <command>`. The user must first turn it on in Settings · Capabilities · Linux Environment; these commands return their output all at once when they finish, and only one runs at a time.\n' +
+      '- Capabilities such as bash, rg, and git follow the engine\'s current capability list; there is no Android Ubuntu, PRoot, apt, or /sdcard mount.\n' +
+      '- gh, python3, python, pip and pip3 in bash run in the App\'s built-in Linux environment and can see the current workspace; for other Linux programs use `linux <command>`. The user must first turn it on in Settings · Capabilities · Linux Environment; these commands return their output all at once when they finish, and only one runs at a time.\n' +
       '- For unsupported commands, explain the limitation and ask the user to run them on a connected computer; do not claim the command succeeded.\n' +
-      '- Phone files are imported or exported through the app's system picker; other apps' data cannot be traversed.\n' +
+      '- Phone files are imported or exported through the app\'s system picker; other apps\' data cannot be traversed.\n' +
       '- The app uses Flutter native UI; do not treat modifying the Harness web page as modifying the app UI.\n';
     if (visual) text += '\n## Visual replies (dsh-ui)\n' +
       '\n' +

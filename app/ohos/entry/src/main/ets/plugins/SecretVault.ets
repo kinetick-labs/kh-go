@@ -47,7 +47,7 @@ export class SecretVault {
   }
 
   private keyUnusable(): SecretStorageError {
-    return new SecretStorageError('secrets_key_unusable', 'This app's system key is unavailable; clear it and save the credentials again.');
+    return new SecretStorageError('secrets_key_unusable', 'This app\'s system key is unavailable; clear it and save the credentials again.');
   }
 
   private queue<T>(operation: () => Promise<T>): Promise<T> {
@@ -353,7 +353,7 @@ export class SecretVault {
       try { await huks.deleteKeyItem(SecretVault.alias, options); }
       catch (error) {
         if ((error as BusinessError).code !== 12000011) {
-          throw new SecretStorageError('secrets_recovery_failed', 'Credential recovery did not complete; retry to clean up this app's system key.');
+          throw new SecretStorageError('secrets_recovery_failed', 'Credential recovery did not complete; retry to clean up this app\'s system key.');
         }
       }
     });

@@ -122,7 +122,7 @@ export class OhosClipPlayer {
     if (!wanted && player.state === 'playing') work = player.pause();
     else if (wanted && ['prepared', 'paused'].includes(player.state)) work = player.play();
     else if (['idle', 'initialized', 'prepared', 'playing', 'paused'].includes(player.state)) return;
-    else throw new NativeMediaError('audio', 'The player's current state cannot complete this operation.');
+    else throw new NativeMediaError('audio', 'The player\'s current state cannot complete this operation.');
     this.operation = work;
     try { if (work !== null) await work; this.assertLive(); }
     catch (error) { this.finish('audio.error', 'player'); throw error as Error; }

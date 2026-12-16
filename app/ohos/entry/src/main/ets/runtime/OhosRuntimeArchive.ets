@@ -191,7 +191,7 @@ export class OhosRuntimeArchive {
         if (produced < 4 && count > 0) {
           magic.set(new Uint8Array(output, 0, Math.min(count, 4 - produced)), produced);
           if (produced + count >= 4 && magic[0] === 127 && magic[1] === 69 && magic[2] === 76 && magic[3] === 70) {
-            throw new RuntimeChannelError('ohos_native_payload', Native ELF must be delivered with the HAP's libs and must not land in a writable directory.);
+            throw new RuntimeChannelError('ohos_native_payload', 'Native ELF must be delivered with the HAP\'s libs and must not land in a writable directory.');
           }
         }
         if (count > 0) {

@@ -85,7 +85,7 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
         HmsShareInbox.consumed(binding, call.argument('shareId')).then((consumed: boolean): void => {
           try { result.success(consumed); } catch (_error) { /* Retired transport does not undo consumption. */ }
         }).catch((_error: Error): void => {
-          try { result.error('share_failed', 'Share cache cleanup didn't finish.', null); } catch (_replyError) { /* Engine retired. */ }
+          try { result.error('share_failed', 'Share cache cleanup didn\'t finish.', null); } catch (_replyError) { /* Engine retired. */ }
         });
       }
     } });

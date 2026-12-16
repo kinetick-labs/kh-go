@@ -118,7 +118,7 @@ export class HmsShareStorage {
           while (written < count) {
             active();
             const n = await fs.write(output.fd, buffer.slice(written, count), { offset: offset + written });
-            if (!Number.isInteger(n) || n < 1 || n > count - written) throw new ShareError('failed', 'Writing the shared file didn't finish.');
+            if (!Number.isInteger(n) || n < 1 || n > count - written) throw new ShareError('failed', 'Writing the shared file didn\'t finish.');
             written += n;
           }
           offset += count;

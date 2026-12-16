@@ -249,7 +249,7 @@ export class RuntimeRecovery {
 
   private failure(kind: string, at: number, exitCode: number, safeMode: boolean = false): RecoveryFailure {
     return { kind, at, exitCode, safeMode: safeMode,
-      summary: kind === 'launchFailed' ? 'Local engine startup didn't finish.' : 'The engine did not confirm a clean exit last time; the exact reason is unknown.' };
+      summary: kind === 'launchFailed' ? 'Local engine startup didn\'t finish.' : 'The engine did not confirm a clean exit last time; the exact reason is unknown.' };
   }
 
   private saveReset(record: ResetRecord): Promise<void> {
@@ -287,7 +287,7 @@ export class RuntimeRecovery {
     if (record.stage === 'deleting' || record.stage === 'waitingInstall' || record.stage === 'installing') {
       for (const relative of record.kept) {
         const kind = await this.storage.kind(keepRoot + '/' + relative);
-        if (kind !== 'file' && kind !== 'directory') fail('The retained data can't be read; deletion or reinstall was not continued.');
+        if (kind !== 'file' && kind !== 'directory') fail('The retained data can\'t be read; deletion or reinstall was not continued.');
       }
     }
     if (record.stage === 'deleting') {

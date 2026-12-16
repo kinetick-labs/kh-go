@@ -162,7 +162,7 @@ export default class NativeMediaPlugin implements FlutterPlugin, AbilityAware {
       this.assertCurrent(owner); owner.voiceGranted = answer.authResults[0] === 0; return owner.voiceGranted;
     } catch (error) {
       if (error instanceof NativeMediaError) throw error as Error;
-      throw new NativeMediaError('permission', 'Can't confirm microphone permission.');
+      throw new NativeMediaError('permission', 'Can\'t confirm microphone permission.');
     } finally { VoiceMicLease.permissionOpen = false; }
   }
   private voiceCurrent(owner: MediaOwner, generation: number): boolean {

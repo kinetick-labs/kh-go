@@ -175,7 +175,7 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
         selected.picking = false;
         const reply = selected.pending; selected.pending = null;
         this.revoke(selected);
-        if (reply !== null) this.error(reply, new NativeFileError('unavailable', 'System file selection didn't finish.'));
+        if (reply !== null) this.error(reply, new NativeFileError('unavailable', 'System file selection didn\'t finish.'));
       });
     } catch (error) { this.error(result, error as Error); }
   }
