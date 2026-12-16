@@ -8,7 +8,7 @@ import { actionFor } from './actions.mjs';
 const catalogBytes = await readFile(new URL('./catalog.json', import.meta.url));
 const catalog = JSON.parse(catalogBytes);
 test('catalog is exact Android JVM serialization, with all thirteen fixed schemas', () => {
-  assert.equal(createHash('sha256').update(catalogBytes).digest('hex'), 'ec04e096af7d632e86f9b0e39a28fbf7f74042e1df7b46db825b5cb7bbfe810e');
+  assert.equal(createHash('sha256').update(catalogBytes).digest('hex'), '3c51f512a8955355fc53a8f2411598548869d4106f7a334f59a0b74365c20cf7');
   assert.deepEqual(Buffer.from(JSON.stringify(catalog)), catalogBytes);
   assert.equal(catalog.length, 13);
 });
@@ -86,7 +86,7 @@ test('timeout after begin reports unknown; no automatic replay', async t => {
   const { request } = (await post('/claim')).body;
   assert.equal((await post('/begin', { id: request.id })).status, 200);
   t.mock.timers.tick(100);
-  assert.match((await waiting).content[0].text, /result unknown/);
+  assert.match((await waiting).content[0].text, /result is unknown/);
   assert.equal((await post('/claim')).body.request, null);
 });
 test('cross-app tools go to the runner with their arguments intact', () => {

@@ -115,7 +115,7 @@ void main() {
     before: (tester) async {
       await tester.enterText(find.byType(TextField), 'Loop');
       await settle(tester);
-      await tester.tap(find.text('Agent run loop'));
+      await tester.tap(find.text('Agent loop'));
       await settle(tester);
     },
   );
