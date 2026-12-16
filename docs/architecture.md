@@ -245,8 +245,8 @@ Targeted verification for this vertical requires a prepared `DSH_PREFIX` and a r
 |---|---|---|
 | **General CI and admission** | `ci.yml`, `pr-gate.yml`, `goldens.yml` | PR path filtering / full `main` verification (including documentation hygiene gate, see `CI OK`), auto-close external PRs, manual golden rendering |
 | **Android runtime and release** | `runtime.yml`, `tawcroot-compat.yml`, `release-apk.yml`, `phone-delay-benchmark.yml` | rootfs runtime build, tawcroot compatibility check, manual release APK, phone control latency benchmark |
-| **iOS verification** | `ios-compile.yml`, `ios-guest.yml`, `ios-ui-tour.yml` | Simulator/unsigned IPA and embedded engine regression, iSH guest policy and build, iOS UI tour |
-| **HarmonyOS build** | `ohos-compile.yml`, `ohos-hap.yml`, `ohos-release-dispatch.yml` | Compile Dart AOT artifacts on macOS (watch `main`/`ohos/**` etc.), assemble public unsigned HAP, release dispatch |
+| **iOS verification** | `ios-compile.yml`, `ios-guest.yml`, `ios-ui-tour.yml` | Manual dispatch only (push triggers disabled); simulator/unsigned IPA and embedded engine regression, iSH guest policy and build, iOS UI tour |
+| **HarmonyOS build** | `ohos-compile.yml`, `ohos-hap.yml`, `ohos-release-dispatch.yml` | Manual dispatch only (push triggers disabled); compile Dart AOT artifacts on macOS, assemble public unsigned HAP, release dispatch |
 
 > For complete local verification commands see [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
