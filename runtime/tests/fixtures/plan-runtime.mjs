@@ -15,13 +15,7 @@ export async function fixture(t, { attachments = false, cache = false } = {}) {
   const live = new Set();
   t.after(async () => {
     for (const close of live) await close();
-    for (let attempt = 0; ; attempt++) {
-      try { await rm(root, { recursive: true, force: true }); break; }
-      catch (error) {
-        if (attempt >= 5 || !['ENOTEMPTY', 'EBUSY'].includes(error?.code)) throw error;
-        await new Promise(resolve => setTimeout(resolve, 25));
-      }
-    }
+    await rm(root, { recursive: true, force: true });
   });
   const id = 'plan-restore-' + ++serial;
   async function open(resume = false, { beforeAgent } = {}) {

@@ -545,13 +545,14 @@ jobs:
           mkdir -p "$scope_shim"
           printf '#!/bin/sh\nexit 1\n' > "$scope_shim/systemd-run"
           chmod +x "$scope_shim/systemd-run"
-          PATH="$scope_shim:$PATH" node --test --test-reporter=spec --test-reporter=junit \
+          PATH="$scope_shim:$PATH" node --import "$PWD/runtime/tests/fixtures/retry-rm.mjs" \
+            --test --test-reporter=spec --test-reporter=junit \
             --test-reporter-destination=stdout --test-reporter-destination="$RUNNER_TEMP/companion-engine.xml" \
             runtime/tests/*.test.mjs app/tool/engine_auth/*.test.mjs
           node_headers="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
           test -f "$node_headers/node_api.h"
           c++ -std=c++17 -shared -fPIC -I "$node_headers" tooling/ohos/tests/runtime-zip-zlib.cc -lz -o "$RUNNER_TEMP/ohos-test-zlib.node"
-          OHOS_TEST_ZLIB_ADDON="$RUNNER_TEMP/ohos-test-zlib.node" node --test tooling/ohos/tests/lifecycle-host.test.mjs tooling/ohos/tests/transient-task.test.mjs tooling/ohos/tests/background-task-submodes.test.mjs tooling/ohos/tests/runtime-channel.test.mjs
+          OHOS_TEST_ZLIB_ADDON="$RUNNER_TEMP/ohos-test-zlib.node" node --import "$PWD/runtime/tests/fixtures/retry-rm.mjs" --test tooling/ohos/tests/lifecycle-host.test.mjs tooling/ohos/tests/transient-task.test.mjs tooling/ohos/tests/background-task-submodes.test.mjs tooling/ohos/tests/runtime-channel.test.mjs
           # test_bridge_dependencies.py already runs in `checks` (same inputs/env);
           # test_patch_dsh.py runs here with DSH_FS_LOCAL_ORIGINAL_JS set for its npm patch test.
           python3 -I runtime/tests/test_patch_dsh.py
