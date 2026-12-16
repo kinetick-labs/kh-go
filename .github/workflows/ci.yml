@@ -539,7 +539,13 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Unit tests
         run: |
-          node --test --test-reporter=spec --test-reporter=junit \
+          # Direct-engine unit coverage assumes the portable process-group path used
+          # on Android targets; shield it from a host systemd user manager on CI.
+          scope_shim="$RUNNER_TEMP/no-host-systemd"
+          mkdir -p "$scope_shim"
+          printf '#!/bin/sh\nexit 1\n' > "$scope_shim/systemd-run"
+          chmod +x "$scope_shim/systemd-run"
+          PATH="$scope_shim:$PATH" node --test --test-reporter=spec --test-reporter=junit \
             --test-reporter-destination=stdout --test-reporter-destination="$RUNNER_TEMP/companion-engine.xml" \
             runtime/tests/*.test.mjs app/tool/engine_auth/*.test.mjs
           node_headers="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
