@@ -1,6 +1,6 @@
 # KH Go user guide (HarmonyOS)
 
-> KH Go 1.9.2
+> KH Go 1.10.0-beta.1
 
 - [Chat](01-chat.md): new chats, models, images and voice calls, image/video generation, steering/queueing and timeline, passage quotes and HTML preview, side panel and PRs, visit calendar and heatmap, hardware keyboard
 - [Models and providers](02-models.md): switching models, thinking effort, custom providers, model settings, DeepSeek account and API key

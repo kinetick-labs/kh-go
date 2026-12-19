@@ -2,6 +2,50 @@
 
 Each version is in Chinese first, then English. When releasing, use the body of the corresponding version (excluding the version heading) as the Release body; see `docs/release.md`.
 
+## 1.10.0-beta.1 · 2026-12-19
+
+### Chinese
+
+KH Go 的首个公开测试版：基于上游 1.9.2 的无遥测、英文版本。
+
+#### 主要变化
+
+- **移除第一方遥测。** 不再收集或发送使用统计、安装 ID、前后台/每日计数、功能计数和 token 统计，上游的分析接口也不会被访问。
+- **不上传聊天记录。** 内置运行时禁用会话日志与插件清单上传插件，并关闭 OpenTelemetry 导出器；安全模式同样生效。
+- **不向上游回传更新信息。** 更新检查只读取本 fork 的 GitHub Releases；镜像、上游 beta 通道和公共加速均已禁用，自动检查默认关闭。
+- **移除 Google ML Kit。** 扫码配对改用本地 zxing-cpp，OCR 使用内置 ONNX Runtime 运行 PP-OCRv4；模型为本地文件，固定校验，不在运行时下载。
+- **英文界面。** Flutter 界面、使用指南与诊断信息已翻译为英文。
+- **Android arm64 测试包。** 首个测试版提供 Android arm64 安装包；iOS 与 HarmonyOS 暂时只有源码。
+
+#### 说明
+
+- 这是预发布版本。请从下方 Assets 下载 `dsh-go-1.10.0-beta.1-arm64.apk`，并用 `SHA256SUMS` 校验。
+- 如果之前安装过使用其他签名密钥的测试包，请先卸载（会清除应用数据）。
+- 应用内自动更新检查默认关闭；可在设置中的“关于”页面手动开启。
+
+上游 DSH Go 由 ccch1mneyyy 开发；KH Go 是非官方 fork，与上游作者和 DeepSeek 无关。
+
+### English
+
+The first public beta of KH Go, the telemetry-free English fork of DSH Go based on upstream 1.9.2.
+
+#### Highlights
+
+- **No first-party telemetry.** Usage statistics, install ids, foreground and daily counters, feature counts and token totals are no longer collected or sent; the upstream analytics endpoints are never contacted.
+- **No chat-log upload.** The bundled runtime disables the session-log and plugin-inventory upload plugins and turns off the OpenTelemetry exporter, in Safe mode too.
+- **No update phone-home.** Update checks read only this fork's GitHub releases; upstream mirrors, the beta channel and public accelerators are disabled, and automatic checks are off by default.
+- **No Google ML Kit.** QR pairing uses local zxing-cpp and OCR runs PP-OCRv4 through the bundled ONNX Runtime; the models are local, pinned by SHA-256, and never downloaded at runtime.
+- **English interface.** The Flutter UI, user guide and diagnostics are in English.
+- **Android arm64 beta.** This first beta is an Android arm64 package; iOS and HarmonyOS remain source-only for now.
+
+#### Notes
+
+- This is a prerelease. Download `dsh-go-1.10.0-beta.1-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+- If you installed an earlier test build signed with a different key, uninstall it first; that clears app data.
+- In-app automatic update checks stay off by default; turn them on in Settings › About if you want them.
+
+Upstream DSH Go is by ccch1mneyyy. KH Go is an unofficial fork, not affiliated with the upstream author or DeepSeek.
+
 ## 1.9.2 · 2026-12-14
 
 ### Chinese
