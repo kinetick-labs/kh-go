@@ -1,33 +1,33 @@
-name: Feature request
-description: Want a new capability, or want to change an interaction
+name: 功能请求
+description: 想要个新能力，或者某个交互想改
 title: "[Feature] "
 body:
   - type: markdown
     attributes:
       value: |
-        First explain the problem you want to solve, then describe the approach you want. The approach can be discussed; the problem has to be real.
+        先说清你要解决的问题，再说你想要的做法。方案可以聊，问题得是真的。
 
   - type: textarea
     id: problem
     attributes:
-      label: What is blocking you now
-      description: What you want to do and how you have to work around it now
-      placeholder: I want to..., but right now I can only...
+      label: 现在卡在哪
+      description: 你想做什么、现在得怎么绕
+      placeholder: 我想 …，但现在只能 …
     validations:
       required: true
 
   - type: textarea
     id: idea
     attributes:
-      label: Your proposed approach (optional)
-      description: Not being sure is fine; a general direction is enough
+      label: 你想到的做法（可选）
+      description: 不确定也行，说个大方向就够
     validations:
       required: false
 
   - type: input
     id: device
     attributes:
-      label: Device / version (optional)
-      placeholder: Honor Magic5 Pro / Android 16 / 1.0.3
+      label: 机型 / 版本（可选）
+      placeholder: 荣耀 Magic5 Pro / Android 16 / 1.0.3
     validations:
       required: false

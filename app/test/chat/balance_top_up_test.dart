@@ -63,11 +63,7 @@ void main() {
           return outcome == 'success';
         });
         await _openEntry(tester, settings: settings);
-        await tester.tap(
-          settings
-              ? find.descendant(of: find.byType(BalanceCard), matching: find.text('Top up'))
-              : find.text('Top up'),
-        );
+        await tester.tap(find.text('去充值'));
         await tester.pumpAndSettle();
 
         expect(calls, hasLength(1));
@@ -76,14 +72,14 @@ void main() {
         expect((calls.single.arguments as Map)['useWebView'], isFalse);
         expect((calls.single.arguments as Map)['headers'], isEmpty);
         if (outcome == 'success') {
-          expect(find.text('Couldn’t open the browser'), findsNothing);
+          expect(find.text('没能打开浏览器'), findsNothing);
         } else {
           // A notice behind the modal balance sheet does not reach the user.
-          expect(find.text('Couldn’t open the browser').hitTestable(), findsOneWidget);
-          await tester.tap(find.text('Close'));
+          expect(find.text('没能打开浏览器').hitTestable(), findsOneWidget);
+          await tester.tap(find.text('关闭'));
           await tester.pumpAndSettle();
         }
-        expect(find.text('Top up').hitTestable(), findsOneWidget);
+        expect(find.text('去充值').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -94,7 +90,7 @@ void main() {
       final pending = Completer<bool>();
       final calls = _launchResult(tester, () => pending.future);
       await _openEntry(tester, settings: true);
-      await tester.tap(find.descendant(of: find.byType(BalanceCard), matching: find.text('Top up')));
+      await tester.tap(find.text('去充值'));
       await tester.pump();
       expect(calls, hasLength(1));
 
@@ -108,7 +104,7 @@ void main() {
       }
       await tester.pumpAndSettle();
 
-      expect(find.text('Couldn’t open the browser'), findsNothing);
+      expect(find.text('没能打开浏览器'), findsNothing);
       expect(find.byType(BalanceSettingsLine), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

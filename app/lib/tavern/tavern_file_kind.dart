@@ -1,5 +1,5 @@
 // One door for everything a tavern takes in: what a picked file is — a card, a preset, a lorebook, regex, a quick
-// reply set, a chat or Tavern Assistant scripts — told by its name and contents, never
+// reply set, a chat or 酒馆助手 scripts — told by its name and contents, never
 // by asking.
 
 import 'dart:convert';
@@ -48,7 +48,7 @@ TavernFileKind _kindOfMap(Map<String, Object?> map) {
   return TavernFileKind.unknown;
 }
 
-/// A Tavern Assistant script ({type: script, content}) or folder of them ({type:
+/// A 酒馆助手 script ({type: script, content}) or folder of them ({type:
 /// folder, scripts}), as it exports one.
 bool _isHelperScript(Object? node) => switch (node) {
   {'type': 'script', 'content': String _} => true,

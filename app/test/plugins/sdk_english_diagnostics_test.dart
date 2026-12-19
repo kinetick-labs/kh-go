@@ -14,7 +14,7 @@ void main() {
 
   test('live English SDK diagnostic text matches the App parser for the shared corpus', () async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     final cases = jsonDecode(inputs.readAsStringSync()) as List;
     late final ProcessResult node;
     try {

@@ -12,7 +12,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMethodCodec
 
-/** Does not open memory.sqlite, and does not treat the wake broadcast's return as the reminder being set. */
+/** 不打开 memory.sqlite，也不把唤醒广播的返回当作提醒已设好。 */
 class CompanionReminderPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var context: Context
     private lateinit var channel: MethodChannel

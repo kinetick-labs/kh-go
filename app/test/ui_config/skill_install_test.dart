@@ -58,14 +58,14 @@ void main() {
     await installUiSkill(root, bundle);
     final skill = File('${skillDir(root).path}/SKILL.md');
     final mine = skill.readAsStringSync().replaceFirst(RegExp(r'^# dsh-go:managed.*\n', multiLine: true), '');
-    skill.writeAsStringSync('$mine\nMy addition\n');
+    skill.writeAsStringSync('$mine\n我的补充\n');
     File('${skillDir(root).path}/schema.json').writeAsStringSync('{}');
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.userOwned);
-    expect(skill.readAsStringSync(), endsWith('My addition\n'));
+    expect(skill.readAsStringSync(), endsWith('我的补充\n'));
     expect(File('${skillDir(root).path}/schema.json').readAsStringSync(), '{}');
   });
 
-  test('no KH Go home yet: nothing is written', () async {
+  test('no DSH home yet: nothing is written', () async {
     root.deleteSync(recursive: true);
     root = tempRootfs(withHome: false);
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.noHome);
@@ -138,7 +138,7 @@ void main() {
       final prompt = uiSkillInstallPrompt(bundle);
       expect(prompt, contains(r'$DSH_HOME/skills/dsh-go-ui/'));
       for (final path in ['SKILL.md', 'schema.json', 'scripts/check.mjs']) {
-        expect(prompt, contains('File `$path`:'));
+        expect(prompt, contains('文件 `$path`：'));
         expect(prompt, contains(bundle.files[path]!.trimRight()));
       }
       expect(prompt, isNot(contains('examples/full.json')));

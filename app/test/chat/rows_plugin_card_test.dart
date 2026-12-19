@@ -29,9 +29,9 @@ TurnTrace _running(int startSeq) => TurnTrace(turn: startSeq, startSeq: startSeq
 
 const _card = {
   'type': 'stack',
-  'title': 'Tokyo · today',
+  'title': '东京 · 今天',
   'children': [
-    {'type': 'metric', 'label': 'High', 'value': '21°'},
+    {'type': 'metric', 'label': '最高', 'value': '21°'},
   ],
 };
 
@@ -86,11 +86,11 @@ void main() {
 
   group('a finished turn folds', () {
     List<ChatItem> turn({required ToolChatItem middle}) => [
-      user(1, 'How is the weather in Tokyo today'),
-      assistant(2, '', reasoning: 'Look it up'),
+      user(1, '东京今天天气怎么样'),
+      assistant(2, '', reasoning: '查一下'),
       _tool(2, 'a'),
       middle,
-      assistant(5, 'Tokyo is 21° today.'),
+      assistant(5, '东京今天 21°。'),
     ];
 
     test('the tool row goes in, the card stays out, before the answer', () {
@@ -163,15 +163,15 @@ void main() {
     // turn/start 0, the prompt 1, a steer at 6, turn/end 12.
     final rows = deriveRows(
       items: [
-        user(1, 'Check Tokyo and Osaka'),
-        assistant(2, '', reasoning: 'Check Tokyo first'),
+        user(1, '查东京和大阪'),
+        assistant(2, '', reasoning: '先查东京'),
         _carded(2, 'tokyo'),
         _tool(4, 'note'),
-        user(6, 'Then add Kyoto'),
-        assistant(7, '', reasoning: 'Check Kyoto and Osaka'),
+        user(6, '再加上京都'),
+        assistant(7, '', reasoning: '查京都和大阪'),
         _carded(7, 'kyoto'),
         _carded(8, 'osaka'),
-        assistant(10, 'All three cities are sunny.'),
+        assistant(10, '三个城市都晴。'),
       ],
       turns: [_trace(0, 12)],
       foldTurns: true,

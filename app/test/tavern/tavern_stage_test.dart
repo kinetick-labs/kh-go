@@ -35,7 +35,7 @@ class _Recorded extends PreviewTavern {
       status: TavernInspectionStatus.completed,
       worldInfo: const {
         'activated': [
-          {'bookId': 'town', 'uid': 3, 'primaryKey': 'rain', 'reason': 'primary', 'content': 'It has been raining in town for three days.'},
+          {'bookId': 'town', 'uid': 3, 'primaryKey': '雨', 'reason': 'primary', 'content': '镇上的雨已经下了三天。'},
         ],
       },
       reportedUsage: const TavernUsage(promptTokens: 200, cacheHitTokens: 150, completionTokens: 54),
@@ -73,15 +73,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernStagePanel), findsOneWidget);
-    expect(find.byKey(const ValueKey('tavern-stage-session')), findsOneWidget); // This session first
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
+    expect(find.byKey(const ValueKey('tavern-stage-session')), findsOneWidget); // 本局 first
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-usage')), findsOneWidget);
     expect(find.text('200'), findsOneWidget); // the prompt
     expect(find.text('75%'), findsOneWidget); // 150 of 200 from the cache
     expect(find.text('54'), findsOneWidget); // the reply
     expect(find.byType(TavernWorldHitTile), findsOneWidget);
-    expect(find.textContaining('raining in town'), findsOneWidget);
+    expect(find.textContaining('镇上的雨'), findsOneWidget);
 
     // The whole record is a tap away.
     await tester.tap(find.byKey(const ValueKey('tavern-stage-inspect')));
@@ -89,22 +89,22 @@ void main() {
     expect(find.byType(TavernInspectorPage), findsOneWidget);
   });
 
-  testWidgets('State and Director say what they will hold', (tester) async {
+  testWidgets('状态 and 导演 say what they will hold', (tester) async {
     await _open(tester, _Recorded());
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-state')), findsOneWidget);
-    expect(find.text('This card keeps no state yet'), findsOneWidget);
+    expect(find.text('这张卡还没有状态'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Director')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('导演')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-director')), findsOneWidget);
   });
 
-  testWidgets('This session: the model and look of this chat, and the way to its character', (tester) async {
+  testWidgets('本局: the model and look of this chat, and the way to its character', (tester) async {
     await _open(tester, _Recorded());
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
@@ -140,15 +140,15 @@ void main() {
     expect(find.byType(TavernStagePanel), findsNothing); // the drawer closed on the way
   });
 
-  testWidgets('This session gives this chat a preset of its own, or the default again', (tester) async {
+  testWidgets('本局 gives this chat a preset of its own, or the default again', (tester) async {
     final tavern = _Recorded();
-    final imported = (await tester.runAsync(() => tavern.importPreset('{"temperature": 1}', fileName: 'Long Novel.json')))!;
+    final imported = (await tester.runAsync(() => tavern.importPreset('{"temperature": 1}', fileName: '长篇小说.json')))!;
     final id = imported.preset.id;
     final chat = await _open(tester, tavern);
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-chat-preset'));
-    expect(find.descendant(of: tile, matching: find.text('Default')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('跟随默认')), findsOneWidget);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     expect((await tavern.presetSelection(chatId: chat)).boundPresetId, id);
     expect((await tavern.presetSelection()).defaultPresetId, isNull); // only this chat
-    expect(find.descendant(of: tile, matching: find.text('Long Novel')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('长篇小说')), findsOneWidget);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
@@ -165,30 +165,30 @@ void main() {
     expect((await tavern.presetSelection(chatId: chat)).boundPresetId, isNull);
   });
 
-  testWidgets('with no turn on record, This turn says so', (tester) async {
+  testWidgets('with no turn on record, 本回合 says so', (tester) async {
     await _open(tester, _Recorded(empty: true));
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-turn-none')), findsOneWidget);
   });
 
-  testWidgets('wide, Stage stands beside the story; This turn is read when shown, and again each new turn', (tester) async {
+  testWidgets('wide, 舞台 stands beside the story; 本回合 is read when shown, and again each new turn', (tester) async {
     final tavern = _Recorded();
     final chat = await _open(tester, tavern, size: const Size(1100, 800));
     expect(find.byType(TavernStagePanel), findsOneWidget);
     expect(find.byKey(const ValueKey('bot-action')), findsNothing); // no key needed
     expect(find.byKey(const ValueKey('bot-details')), findsOneWidget);
-    // This session first: a whole turn's prompt is not read for it.
+    // 本局 first: a whole turn's prompt is not read for it.
     expect(tavern.reads, 0);
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
     await tester.pumpAndSettle();
     final before = tavern.reads;
     expect(before, greaterThan(0));
 
-    await tester.runAsync(() => tavern.send(chat, 'What is going on outside?').drain<void>());
+    await tester.runAsync(() => tavern.send(chat, '外面怎么了？').drain<void>());
     await tester.pumpAndSettle();
     expect(tavern.reads, greaterThan(before));
   });

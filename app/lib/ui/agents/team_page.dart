@@ -1,9 +1,9 @@
-// The Agent Teams panel as a detail page. KH Go Web's experimental
+// The Agent Teams panel as a detail page. DSH Web's experimental
 // `dsh-experimental-client-ui-agent-team` shows
 // the roster and the shared task board in a header popover; here they are a
 // page with the team's messages added (what members received in their
 // inboxes), reachable from the chat header and the feature hub. With the
-// bundle off (KH Go 0.2) the page offers to switch it on; on KH Go 0.3, where
+// bundle off (DSH 0.2) the page offers to switch it on; on DSH 0.3, where
 // every conversation has a team, it switches team mode for this one.
 
 import 'package:dsh_client/dsh_client.dart';
@@ -57,7 +57,7 @@ class _TeamPageState extends ConsumerState<TeamPage> {
   bool _enabling = false;
   bool _switching = false;
 
-  /// KH Go 0.3: team mode for the conversation [leadId] roots.
+  /// DSH 0.3: team mode for the conversation [leadId] roots.
   Future<void> _teamMode(String leadId, {required bool enabled}) async {
     final client = ref.read(activeConnectionProvider).value?.client;
     if (client == null) return;
@@ -150,7 +150,7 @@ class _TeamPageState extends ConsumerState<TeamPage> {
   }
 }
 
-/// KH Go 0.3: this conversation has team mode off. What it is, what is kept
+/// DSH 0.3: this conversation has team mode off. What it is, what is kept
 /// from before, and the switch.
 class _TeamModeOff extends StatelessWidget {
   const _TeamModeOff({required this.team, required this.switching, required this.onEnable});
@@ -253,7 +253,7 @@ class _TeamView extends ConsumerWidget {
   final ValueChanged<_TeamTab> onTab;
   final ValueChanged<TeamMember> onOpen;
 
-  /// KH Go 0.3: switch team mode off for this conversation.
+  /// DSH 0.3: switch team mode off for this conversation.
   final VoidCallback? onModeOff;
 
   @override
@@ -385,7 +385,7 @@ class _AvatarStack extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// member
+// 成员
 
 class _MembersTab extends ConsumerWidget {
   const _MembersTab({required this.members, required this.currentId, required this.onOpen});
@@ -468,7 +468,7 @@ class _CurrentTag extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// task
+// 任务
 
 class _TasksTab extends StatelessWidget {
   const _TasksTab({required this.tasks});
@@ -641,7 +641,7 @@ class _Fact extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// message
+// 消息
 
 class _MessagesTab extends ConsumerWidget {
   const _MessagesTab({required this.leadId, required this.members});
@@ -780,7 +780,7 @@ class _MessageRow extends StatelessWidget {
   }
 }
 
-/// "14:08", or "October 23, 14:08" for an earlier day.
+/// 「14:08」, or 「10月23日 14:08」 for an earlier day.
 String _clock(DateTime time, {DateTime? now}) {
   final local = time.toLocal();
   final today = now ?? runClock();

@@ -38,7 +38,7 @@ void main() {
       const TavernImportFinding(
         path: r'$.entries[2].content',
         code: 'example',
-        message: 'Description',
+        message: '说明',
         kind: TavernImportFindingKind.conditional,
         identifier: 'same',
         line: 3,
@@ -78,7 +78,7 @@ void main() {
       TavernImportKind.character,
       {
         'b': [1, null, true],
-        'a': {'z': 'sea', 'y': 2},
+        'a': {'z': '海', 'y': 2},
       },
       envelope: {'v': 1},
       embeddedAssetPaths: ['b.png', 'a.png'],
@@ -86,7 +86,7 @@ void main() {
     final b = importFingerprint(
       TavernImportKind.character,
       {
-        'a': {'y': 2, 'z': 'sea'},
+        'a': {'y': 2, 'z': '海'},
         'b': [1, null, true],
       },
       envelope: {'v': 1},
@@ -97,7 +97,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': 'sea'},
+          'a': {'y': 2, 'z': '海'},
           'b': [null, 1, true],
         },
         envelope: {'v': 1},
@@ -106,7 +106,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': 'sea'},
+          'a': {'y': 2, 'z': '海'},
           'b': [1, null, true],
         },
         envelope: {'v': 2},
@@ -115,7 +115,7 @@ void main() {
       importFingerprint(
         TavernImportKind.character,
         {
-          'a': {'y': 2, 'z': 'sea'},
+          'a': {'y': 2, 'z': '海'},
           'b': [1, null, true],
         },
         envelope: {'v': 1},
@@ -124,7 +124,7 @@ void main() {
       importFingerprint(
         TavernImportKind.preset,
         {
-          'a': {'y': 2, 'z': 'sea'},
+          'a': {'y': 2, 'z': '海'},
           'b': [1, null, true],
         },
         envelope: {'v': 1},
@@ -156,7 +156,7 @@ void main() {
     });
 
     test('genuine v2 gains a nullable report without changing existing content or selections', () {
-      const source = '\uFEFF{\r\n "sea": "🌊"\r\n}\r\n';
+      const source = '\uFEFF{\r\n "海": "🌊"\r\n}\r\n';
       final before = _withDatabase(path, (database) {
         _createV2(database);
         database.execute('ALTER TABLE presets ADD COLUMN future_column TEXT');
@@ -164,7 +164,7 @@ void main() {
           '''INSERT INTO presets
           (id, name, source_text, raw_json, envelope_json, created_at, updated_at, future_column)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?)''',
-          ['saved', 'Old preset', source, '{"foreign":[null,true]}', '{"future":99}', 1000, 2000, 'keep'],
+          ['saved', '旧预设', source, '{"foreign":[null,true]}', '{"future":99}', 1000, 2000, 'keep'],
         );
         database.execute("UPDATE preset_preferences SET default_preset_id = 'saved'");
         database.execute('''INSERT INTO chats(id, character_id, title, created_at, updated_at, preset_id)

@@ -7,7 +7,7 @@
 // it. A longer name that starts with this one is not this one; two views
 // under one name, another view by this name already on screen, or a pick
 // the client never recorded: the island says `empty` and the app falls back
-// to Open in web version, never `ready` over another view. Needs `node` on PATH;
+// to 在网页版打开, never `ready` over another view. Needs `node` on PATH;
 // skipped without it.
 
 import 'dart:convert';
@@ -145,7 +145,7 @@ void main() {
     }, skip: skip);
   });
 
-  group('found under More conversation views', () {
+  group('found under 更多会话视图', () {
     test('control: the one row under its name opens it', () async {
       final out = await open({
         'views': [

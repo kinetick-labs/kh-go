@@ -13,11 +13,11 @@ String? _node() {
   return null;
 }
 
-const _general = {'id': 'general', 'label': 'General settings'};
+const _general = {'id': 'general', 'label': '通用设置'};
 const _memo = {'id': 'memo', 'label': 'Memo'};
 const _openMemo = {
   'settings': 'memo',
-  'settingsLabels': ['Memo', 'Memo'],
+  'settingsLabels': ['备忘', 'Memo'],
 };
 
 void main() {
@@ -92,7 +92,7 @@ void main() {
       final out = await page({
         'open': {'settings': true},
         'sections': [
-          {'id': 'account', 'label': 'Account & Balance'},
+          {'id': 'account', 'label': '账号与余额'},
           _general,
         ],
       });
@@ -104,7 +104,7 @@ void main() {
       final out = await page({
         'open': {'settings': 'general'},
         'sections': [
-          {'id': 'account', 'label': 'Account & Balance'},
+          {'id': 'account', 'label': '账号与余额'},
           _general,
         ],
       });
@@ -124,7 +124,7 @@ void main() {
   });
 
   group('the section name', () {
-    for (final label in ['Memo', 'Memo']) {
+    for (final label in ['备忘', 'Memo']) {
       test('an arbitrary third-party id by its registered name $label', () async {
         final out = await page({
           'sections': [
@@ -161,10 +161,10 @@ void main() {
         'sections': [
           _general,
           {'id': 'old-name-owner', 'label': 'Memo'},
-          {'id': 'memo', 'label': 'Current memo'},
+          {'id': 'memo', 'label': '当前备忘'},
         ],
         'occupants': [
-          {'cell': 'memo', 'label': 'Current memo', 'active': true},
+          {'cell': 'memo', 'label': '当前备忘', 'active': true},
         ],
       });
       landed(out, 'memo');

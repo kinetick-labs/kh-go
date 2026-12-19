@@ -15,13 +15,13 @@ import 'support.dart';
 
 const _nativeRow = 'native-a';
 const _customRow = 'custom-b';
-const _customTitle = 'Custom B';
+const _customTitle = '自定义 B';
 
 PluginBundle _bundle({bool enabled = true}) => PluginBundle.fromJson({
-  ...bundleJson(probe, title: {'zh': 'Mixed settings', 'en': 'Mixed settings'}, enabled: enabled),
+  ...bundleJson(probe, title: {'zh': '混合设置', 'en': 'Mixed settings'}, enabled: enabled),
   'source': 'npm',
   'rows': [
-    for (final (id, title) in [(_nativeRow, 'Native A'), (_customRow, _customTitle)])
+    for (final (id, title) in [(_nativeRow, '原生 A'), (_customRow, _customTitle)])
       {
         'rowId': id,
         'moduleName': probe,
@@ -156,11 +156,11 @@ void main() {
     openedWeb.clear();
   });
 
-  testWidgets('Native A in a mixed bundle does not swallow custom B that only has rowConfig', (tester) async {
+  testWidgets('混合包的原生 A 不吞掉只有 rowConfig 的自定义 B', (tester) async {
     await _pump(tester, inventory: _inventory());
     await _reveal(tester, _customEntry());
     expect(_settingsRows(), findsNWidgets(2));
-    expect(find.byWidgetPredicate((w) => w is ListPageRow && w.title == 'Settings'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is ListPageRow && w.title == '设置'), findsOneWidget);
     await _tapCustom(tester);
     final page = tester.widget<PluginSeatPage>(find.byType(PluginSeatPage));
     expect(
@@ -180,7 +180,7 @@ void main() {
     expect(openedWeb, isEmpty);
   });
 
-  testWidgets('A already covered by native config does not generate a duplicate rowConfig entry', (tester) async {
+  testWidgets('已被原生配置覆盖的 A 不重复生成 rowConfig 入口', (tester) async {
     await _pump(tester, inventory: _inventory(rows: [_nativeRow, _customRow]));
     await _reveal(tester, _customEntry());
     expect(_settingsRows(), findsNWidgets(2));
@@ -189,28 +189,28 @@ void main() {
   });
 
   for (final guarded in [true, false]) {
-    testWidgets('Custom B keeps the web fallback when ${guarded ? 'the island budget is short' : 'this host has no route guard'}', (tester) async {
+    testWidgets('自定义 B 在${guarded ? '岛预算不足' : '本机无路由保护'}时保留网页兜底', (tester) async {
       await _pump(
         tester,
         inventory: _inventory(routeGuard: guarded),
         budget: guarded ? const NoIslandBudget() : const OpenIslandBudget(),
       );
       await _reveal(tester, _customEntry());
-      expect(tester.widget<ListPageRow>(_customEntry()).meta, 'Web');
+      expect(tester.widget<ListPageRow>(_customEntry()).meta, '网页版');
       await _tapCustom(tester);
       expect(find.byType(PluginSeatPage), findsNothing);
       expect(find.byType(FakeIsland), findsNothing);
-      expect(openedWeb.single.pluginItem, ['Mixed settings', 'Mixed settings', probe]);
+      expect(openedWeb.single.pluginItem, ['混合设置', 'Mixed settings', probe]);
     });
   }
 
-  testWidgets('A disabled bundle does not generate a settings entry even if it still reports old placeholders', (tester) async {
+  testWidgets('停用包即使还报告旧占位也不生成设置入口', (tester) async {
     await _pump(tester, inventory: _inventory(enabled: false, bundleConfig: true), enabled: false);
     expect(_settingsRows(), findsNothing);
     expect(find.byType(PluginSeat), findsNothing);
   });
 
-  testWidgets('A refreshed bundle with no placeholders does not create a custom entry from row declarations', (tester) async {
+  testWidgets('已刷新且没有占位的包不凭行声明制造自定义入口', (tester) async {
     await _pump(tester, inventory: _inventory(rows: const []));
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
@@ -218,7 +218,7 @@ void main() {
     expect(find.byType(PluginSeat), findsNothing);
   });
 
-  testWidgets('When an old host only infers B row placeholders, keep native A and do not create a custom entry', (tester) async {
+  testWidgets('旧主机只推断出 B 的行占位时保留原生 A 而不制造自定义入口', (tester) async {
     final inventory = _legacyInventory();
     expect(inventory.tier, ClientInventoryTier.boot);
     expect(inventory.occupancy, isNull);
@@ -227,34 +227,34 @@ void main() {
     await _pump(tester, inventory: inventory);
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
-    expect(tester.widget<ListPageRow>(_settingsRows()).title, 'Settings');
+    expect(tester.widget<ListPageRow>(_settingsRows()).title, '设置');
     expect(tester.widget<ListPageRow>(_settingsRows()).meta, isNull);
     expect(_customEntry(), findsNothing);
     expect(find.byType(PluginSeat), findsNothing);
   });
 
-  testWidgets('When an old host has no native config, keep the whole-bundle generic web fallback', (tester) async {
+  testWidgets('旧主机没有原生配置时仍保留整包通用网页兜底', (tester) async {
     final inventory = _legacyInventory(native: false);
     expect(inventory.occupantsFor(Slots.bundleConfig, package: probe).single.inferred, isTrue);
     await _pump(tester, inventory: inventory, native: false, budget: const NoIslandBudget());
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);
     expect(tester.widget<PluginSeat>(find.byType(PluginSeat)).slot, Slots.bundleConfig);
-    expect(tester.widget<ListPageRow>(_settingsRows()).meta, 'Web');
+    expect(tester.widget<ListPageRow>(_settingsRows()).meta, '网页版');
     expect(_customEntry(), findsNothing);
     await tester.tap(_settingsRows());
-    expect(openedWeb.single.pluginItem, ['Mixed settings', 'Mixed settings', probe]);
+    expect(openedWeb.single.pluginItem, ['混合设置', 'Mixed settings', probe]);
     expect(find.byType(PluginSeatPage), findsNothing);
     expect(find.byType(FakeIsland), findsNothing);
   });
 
-  testWidgets('No seat list means no custom entry is generated', (tester) async {
+  testWidgets('没有座位清单时不生成自定义入口', (tester) async {
     await _pump(tester, inventory: null, native: false);
     expect(_settingsRows(), findsNothing);
     expect(find.byType(PluginSeat), findsNothing);
   });
 
-  testWidgets('A bundle with no native config and only rowConfig can still open a custom page', (tester) async {
+  testWidgets('没有原生配置且只有 rowConfig 的包也能进入自定义页面', (tester) async {
     await _pump(tester, inventory: _inventory(native: false), native: false);
     await _reveal(tester, _customEntry());
     expect(_settingsRows(), findsOneWidget);
@@ -264,7 +264,7 @@ void main() {
     expect(openedWeb, isEmpty);
   });
 
-  testWidgets('Without native config, keep the whole-bundle entry and do not list its per-row entries again', (tester) async {
+  testWidgets('没有原生配置时保留整包入口而不重复列出它的逐行入口', (tester) async {
     await _pump(tester, inventory: _inventory(native: false, bundleConfig: true), native: false);
     await _reveal(tester, _settingsRows());
     expect(_settingsRows(), findsOneWidget);

@@ -40,7 +40,7 @@ void main() {
     final server = await serve((request) async {
       expect(request.method, 'POST');
       expect(request.uri.path, '/mount/archive');
-      expect(request.uri.queryParameters, {'workspaceId': 'space/a & middle'});
+      expect(request.uri.queryParameters, {'workspaceId': 'space/a & 中'});
       expect(request.headers.value('host'), '127.0.0.1:3080');
       expect(request.headers.value('cookie'), 'dsh-auth-test=synthetic');
       expect(request.headers.value('origin'), isNull);
@@ -73,7 +73,7 @@ void main() {
       source.stream,
       length: 6,
       abort: DshHttpAbort(),
-      query: {'workspaceId': 'space/a & middle'},
+      query: {'workspaceId': 'space/a & 中'},
     );
     source.add([0, 1]);
     source.add([2, 3, 4, 5]);

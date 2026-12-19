@@ -20,17 +20,17 @@ import 'support/fake_plugin_host.dart';
 final _bundles = [
   bundleJson(
     'memo-box',
-    title: {'zh': 'Memory box', 'en': 'Memory Box'},
-    description: {'zh': 'Save useful snippets', 'en': 'Keep useful snippets'},
+    title: {'zh': '记忆盒', 'en': 'Memory Box'},
+    description: {'zh': '保存有用的片段', 'en': 'Keep useful snippets'},
   ),
   {...bundleJson('approval-gate'), 'description': 'Protect dangerous commands'},
-  bundleJson('sleeping-addon', enabled: false, title: 'Dormant plugin'),
+  bundleJson('sleeping-addon', enabled: false, title: '休眠插件'),
   bundleJson(
     '@deepseek-ai/search',
     official: true,
     optional: true,
-    title: {'zh': 'Session search', 'en': 'Session Search'},
-    description: {'zh': 'Search past sessions', 'en': 'Find earlier sessions'},
+    title: {'zh': '会话搜索', 'en': 'Session Search'},
+    description: {'zh': '搜索历史会话', 'en': 'Find earlier sessions'},
   ),
   bundleJson('@deepseek-ai/dsh-base', installed: false, readOnlyReason: 'management-required'),
 ];
@@ -74,11 +74,11 @@ void main() {
     final reads = carrier.argsOf('pluginManager/listBundles').length;
     for (final (text, name) in [
       ('MEMO-BOX', 'memo-box'),
-      ('Memory', 'memo-box'),
+      ('记忆', 'memo-box'),
       ('memory SNIPPETS', 'memo-box'),
       ('dangerous', 'approval-gate'),
       ('EARLIER', '@deepseek-ai/search'),
-      ('Dormant', 'sleeping-addon'),
+      ('休眠', 'sleeping-addon'),
     ]) {
       await _query(tester, text);
       expect(_shown(tester), {name}, reason: text);
@@ -103,12 +103,12 @@ void main() {
   });
 
   testWidgets('installed search matches the native title actually shown by the row', (tester) async {
-    bridge.raw = contributions([plugin('memo-box', title: 'Pocket Notepad')]);
+    bridge.raw = contributions([plugin('memo-box', title: '随身记事本')]);
     await pump(tester);
-    expect(find.text('Pocket Notepad'), findsOneWidget);
-    await _query(tester, 'Pocket');
+    expect(find.text('随身记事本'), findsOneWidget);
+    await _query(tester, '随身');
     expect(_shown(tester), {'memo-box'});
-    expect(find.text('Pocket Notepad'), findsOneWidget);
+    expect(find.text('随身记事本'), findsOneWidget);
   });
 
   testWidgets('filtered rows keep their actual toggle target', (tester) async {
@@ -132,20 +132,20 @@ void main() {
     final container = await pump(tester);
     final done = container
         .read(pluginInstallsProvider.notifier)
-        .install(const PluginInstallRequest(name: 'new-plugin', spec: 'new-plugin@1.0.0', title: 'New Toolbox'));
+        .install(const PluginInstallRequest(name: 'new-plugin', spec: 'new-plugin@1.0.0', title: '新工具箱'));
     await tester.pumpAndSettle();
-    await _query(tester, 'Toolbox');
-    expect(find.text('New Toolbox'), findsOneWidget);
+    await _query(tester, '工具箱');
+    expect(find.text('新工具箱'), findsOneWidget);
     expect(_shown(tester), isEmpty);
     await _query(tester, 'memo');
-    expect(find.text('New Toolbox'), findsNothing);
+    expect(find.text('新工具箱'), findsNothing);
     expect(_shown(tester), {'memo-box'});
-    carrier.handlers['pluginManager/listBundles'] = (_) => [..._bundles, bundleJson('new-plugin', title: 'New Toolbox')];
+    carrier.handlers['pluginManager/listBundles'] = (_) => [..._bundles, bundleJson('new-plugin', title: '新工具箱')];
     finish.complete(installResult(target: 'new-plugin'));
     await done;
     await _query(tester, 'new-plugin');
     expect(_shown(tester), {'new-plugin'});
-    expect(find.text('New Toolbox'), findsOneWidget);
+    expect(find.text('新工具箱'), findsOneWidget);
   });
 
   testWidgets('offline search stays read-only and follows the next host inventory', (tester) async {

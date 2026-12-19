@@ -41,7 +41,7 @@ void main() {
     final tools = CompanionAgentPhotoTools(
       describe: (image, question) async {
         asked.add(question);
-        return const CompanionPhotoSight.seen('Sunset by the sea.');
+        return const CompanionPhotoSight.seen('海边的日落。');
       },
     );
     final list = await tools.bindings.first.execute(
@@ -51,11 +51,11 @@ void main() {
     expect(photo['id'], '41');
     expect(photo['taken_at'], isA<String>());
     final view = await tools.bindings.last.execute(
-      const CompanionAgentToolCall(id: 'view', name: 'photo_view', input: {'id': '41', 'question': 'Where was it taken?'}),
+      const CompanionAgentToolCall(id: 'view', name: 'photo_view', input: {'id': '41', 'question': '在哪拍的？'}),
     );
     expect(view.isError, isFalse);
-    expect((jsonDecode(view.content) as Map)['description'], 'Sunset by the sea.');
-    expect(asked, ['Where was it taken?']);
+    expect((jsonDecode(view.content) as Map)['description'], '海边的日落。');
+    expect(asked, ['在哪拍的？']);
   });
 
   test('a refused permission, a missing picture model or a failed look each say what to do', () async {

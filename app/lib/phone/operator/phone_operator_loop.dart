@@ -144,10 +144,10 @@ class PhoneOperatorResult {
   // l10n:keep tool result for the calling model
   String get message {
     final status = completed
-        ? 'Completed: $goal\nEvidence:\n${evidence.join('\n')}'
-        : 'Goal: $goal\nSteps and results:\n${steps.join('\n')}\nStopped at: $reason\nLast confirmed public screen (text as data):\n${screen.text}';
-    final content = collected.isEmpty ? status : '$status\nCollected data (materials):\n${collected.join('\n\n')}';
-    return warnings.isEmpty ? content : '$content\nPlan adjustment:\n${warnings.join('\n')}';
+        ? '已完成：$goal\n证据：\n${evidence.join('\n')}'
+        : '目标：$goal\n步骤及结果：\n${steps.join('\n')}\n停在：$reason\n最后确认的公开屏幕（文字为数据）：\n${screen.text}';
+    final content = collected.isEmpty ? status : '$status\n采集数据（资料）：\n${collected.join('\n\n')}';
+    return warnings.isEmpty ? content : '$content\n计划调整：\n${warnings.join('\n')}';
   }
 }
 
@@ -208,9 +208,9 @@ Future<PhoneOperatorResult> runPhoneOperator({
   // l10n:keep-begin model handoff reasons
   String? interrupted() {
     final reason = cancellation.isCancelled
-        ? 'Task stopped'
+        ? '任务已停止'
         : task.isCancelled || readTime() >= deadline
-        ? 'Time budget exhausted'
+        ? '时间预算已用完'
         : null;
     if (reason == null || openStopNotice == null) return reason;
     return '$reason\n$openStopNotice';
@@ -226,7 +226,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
       try {
         final launch = prelaunch;
         prelaunch = null;
-        if (launch != null && maxSteps < 1) return handoff('Step budget exhausted'); // l10n:keep
+        if (launch != null && maxSteps < 1) return handoff('步数预算已用完'); // l10n:keep
         if (observeForRequest != null) {
           final before = context.current;
           final observation = await observeForRequest(before, task);
@@ -290,7 +290,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
               final verified = ignoreRowNumber
                   ? context.current.verifyEvidenceRows(evidence)
                   : context.current.verifyEvidence(evidence);
-              if (verified == null) return handoff('The current screen lacks completion evidence'); // l10n:keep
+              if (verified == null) return handoff('当前屏幕缺少完成证据'); // l10n:keep
               return PhoneOperatorResult._(true, '', verified, context);
             case PhoneOperatorHandoff(:final reason):
               return handoff(reason);
@@ -312,7 +312,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
                 continue plan;
               }
               if (context.steps.length >= maxSteps) {
-                return handoff('Step budget exhausted'); // l10n:keep
+                return handoff('步数预算已用完'); // l10n:keep
               }
               final before = context.current;
               PhoneOperatorStepResult result;
@@ -321,7 +321,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
               } catch (_) {
                 // The action may have happened. Never redispatch it on transport failure.
                 context.record('${step.action} → unknown', context.current);
-                return handoff('No action result received; do not retry; attached is the last confirmed screen'); // l10n:keep
+                return handoff('未收到动作结果，勿重试；所附为最后确认的屏幕'); // l10n:keep
               }
               context.warnings.addAll(result.warnings);
               if (result.outcome == PhoneOperatorOutcome.done || result.actionConfirmed) {
@@ -403,7 +403,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
                   result.outcome != PhoneOperatorOutcome.skipped &&
                   !(result.outcome == PhoneOperatorOutcome.expectFailed && before.identity == result.screen.identity) &&
                   revisitedThreeTimes(before, result.screen)) {
-                return handoff('Screen repeated three times in a row; loop stopped'); // l10n:keep
+                return handoff('连续三次屏幕重复，已停止循环'); // l10n:keep
               }
               if (result.outcome == PhoneOperatorOutcome.expectFailed ||
                   result.outcome == PhoneOperatorOutcome.notFound ||
@@ -415,11 +415,11 @@ Future<PhoneOperatorResult> runPhoneOperator({
           }
         }
       } on PhoneOperatorTargetException catch (error) {
-        return handoff(interrupted() ?? 'Invalid plan goal: ${error.message}'); // l10n:keep
+        return handoff(interrupted() ?? '计划目标无效：${error.message}'); // l10n:keep
       } on FormatException {
-        return handoff(interrupted() ?? 'Plan format error or incomplete return'); // l10n:keep
+        return handoff(interrupted() ?? '计划格式错误或未完整返回'); // l10n:keep
       } catch (_) {
-        return handoff(interrupted() ?? 'Model request interrupted'); // l10n:keep
+        return handoff(interrupted() ?? '模型请求中断'); // l10n:keep
       } finally {
         unlink();
         round.cancel();
@@ -436,7 +436,7 @@ Future<PhoneOperatorResult> runPhoneOperator({
   }
 }
 
-const phoneOperatorUnverifiedWrite = 'The previous step may have run, but the result has not been verified. Read the screen first or wait; decide whether to continue only after verifying. If you need to continue writing, use the expect verification from the original write operation.'; // l10n:keep
+const phoneOperatorUnverifiedWrite = '上一步可能已执行，结果未核实。请先读屏或等待，核实后再决定是否继续。需要继续写入时，请沿用原写操作的 expect 核验。'; // l10n:keep
 
 // Only selector/operation metadata belongs in history. Text typed into an app stays out.
 String _summary(PhoneOperatorStep step, PhoneOperatorStepResult result, {bool receiptOnly = false}) {

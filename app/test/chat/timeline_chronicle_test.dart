@@ -1,4 +1,4 @@
-// The chronicle (Timeline): reports, task updates and discussions on one axis,
+// The chronicle (时间脉络): reports, task updates and discussions on one axis,
 // and the fields of the Timeline projection it is built from.
 
 import 'package:dsh_app/state/timeline_chronicle.dart';

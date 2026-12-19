@@ -1,5 +1,5 @@
-// If Chinese characters make up ≥ 20% of "Chinese + letters" in the title + body, or Chinese characters ≥ 12, return Chinese.
-// First strip template comments, code blocks, and URLs to avoid API names inflating the Latin-letter count.
+// 标题+正文里汉字占「汉字+字母」≥ 20%，或汉字 ≥ 12，回中文。
+// 先剥模板注释、代码块、URL，避免 API 名把拉丁字母撑高。
 export function detectReplyLocale(title, body) {
   const text = `${title || ''}\n${body || ''}`
     .replace(/<!--[\s\S]*?-->/g, ' ')

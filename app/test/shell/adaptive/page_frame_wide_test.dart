@@ -16,7 +16,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   await tester.pumpWidget(
     testApp(
       AppPage.list(
-        title: 'Settings',
+        title: '设置',
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -38,9 +38,9 @@ void main() {
       expect(card.left, side + 16);
       expect(width - card.right, side + 16);
       // The headline on the column's 24.
-      expect(tester.getRect(find.text('Settings').first).left, side + 24);
+      expect(tester.getRect(find.text('设置').first).left, side + 24);
       // The back key stays on the window's 12.
-      expect(tester.getRect(find.byTooltip('Back')).left, 12);
+      expect(tester.getRect(find.byTooltip('返回')).left, 12);
     });
   }
 
@@ -50,7 +50,7 @@ void main() {
       final card = tester.getRect(find.byKey(const ValueKey('card')));
       expect(card.left, 16);
       expect(width - card.right, 16);
-      expect(tester.getRect(find.text('Settings').first).left, 24);
+      expect(tester.getRect(find.text('设置').first).left, 24);
     });
   }
 }

@@ -36,7 +36,7 @@ void main() {
     await tester.pump();
     final close = find.byType(SheetIconButton);
     final initial = tester.getRect(close);
-    final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Turn trajectory') ?? false));
+    final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('本轮轨迹') ?? false));
     expect(initial.center.dy, closeTo(tester.getCenter(title).dy, 0.5));
     // The 44px hit target contains a centered 32px visible circle.
     expect(initial.right - 6, closeTo(390 - 20, 0.5));
@@ -75,18 +75,18 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () => showTrajectorySheet(context, sessionId: 's1', turn: 1),
-                child: const Text('Open'),
+                child: const Text('打开'),
               ),
             ),
           ),
           overrides: harness.overrides,
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetDragHandle), findsOneWidget);
-      expect(find.byTooltip('Close'), findsNothing);
-      final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('Turn trajectory') ?? false));
+      expect(find.byTooltip('关闭'), findsNothing);
+      final title = find.byWidgetPredicate((w) => w is Text && (w.textSpan?.toPlainText().startsWith('本轮轨迹') ?? false));
       final column = find.ancestor(of: title, matching: find.byType(Expanded)).first;
       final rect = tester.getRect(column);
       expect(rect.left, closeTo(20, 0.01));

@@ -36,7 +36,7 @@ void main() {
     useSavedHost();
   });
 
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   group('initialOnboardingStep with officialChannelsSeen', () {
     const fresh = OnboardingPrefs(loaded: true);
@@ -116,7 +116,7 @@ void main() {
       final rig = await pumpGate(tester, prefs: const OnboardingPrefs(loaded: true));
       expect(find.byType(WelcomePage), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Start'));
+      await tester.tap(find.widgetWithText(FilledButton, '开始'));
       await frames(tester);
       expect(find.byType(OfficialChannelsPage), findsOneWidget);
       expect(find.byType(OnboardingStepBar), findsNothing);
@@ -183,7 +183,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('official-channels-continue')));
       await frames(tester);
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('Where should KH Go run?'), findsNothing);
+      expect(find.text('KH Go 在哪里运行？'), findsNothing);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -219,7 +219,7 @@ void main() {
     Future<void> pumpPage(
       WidgetTester tester, {
       VoidCallback? onContinue,
-      Locale locale = AppLocale.en,
+      Locale locale = AppLocale.zhCN,
       Brightness brightness = Brightness.light,
       Size size = const Size(390, 844),
       double scale = 1.0,
@@ -252,12 +252,12 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('all 5 official and author channel links open expected URLs and continue fires callback', (tester) async {
+    testWidgets('all 4 official and author channel links open expected URLs and continue fires callback', (tester) async {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
-      expect(find.text('Download only from official channels'), findsOneWidget);
-      expect(find.textContaining('Unofficial websites'), findsOneWidget);
+      expect(find.text('认准官方下载渠道'), findsOneWidget);
+      expect(find.textContaining('盗版网站'), findsOneWidget);
       expect(find.text('github.com/kinetick-labs/kh-go'), findsOneWidget);
       expect(find.text('ccchimneyyy'), findsOneWidget);
       expect(find.text('@cccch1mneyyyy'), findsOneWidget);
@@ -299,12 +299,11 @@ void main() {
       );
 
       await pumpPage(tester);
-      await tester.ensureVisible(find.byKey(const ValueKey('official-channel-github')));
-      await tester.tap(find.byKey(const ValueKey('official-channel-github')));
+      await tester.tap(find.byKey(const ValueKey('official-channel-bilibili')));
       await tester.pumpAndSettle();
 
-      expect(copiedText, 'https://github.com/kinetick-labs/kh-go');
-      expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
+      expect(copiedText, 'https://b23.tv/9WBns6Y');
+      expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
     });
 
     for (final locale in AppLocale.supported) {

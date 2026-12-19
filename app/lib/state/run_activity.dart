@@ -2,38 +2,38 @@
 // and pet state signals (`pets/pet_signals.dart`).
 
 enum ActivityKind {
-  /// Stopping this turn.
+  /// 正在停止本轮。
   stopping,
 
-  /// The request has been sent, and not a single word has come back yet (or between two steps).
+  /// 请求发出去了,还没有一个字回来(或两步之间)。
   waiting,
 
-  /// Reasoning is streaming.
+  /// 推理在流。
   thinking,
 
-  /// Reply body is streaming.
+  /// 回复正文在流。
   writing,
 
-  /// The tool is running (or the model is writing its parameters).
+  /// 工具在跑(或模型正在写它的参数)。
   tool,
 
-  /// Waiting for your confirmation.
+  /// 等你确认。
   approval,
 
-  /// Waiting for your answer.
+  /// 等你回答。
   question,
 
-  /// The provider asked to retry; backing off.
+  /// 服务方让重试,正在退避。
   retry,
 
-  /// Compressing context.
+  /// 正在压缩上下文。
   compaction,
 }
 
-/// The tool that just finished, immediately before the current model request (the easter egg looks at it).
+/// 刚结束、紧挨着当前这次模型请求的那个工具(彩蛋看它)。
 typedef AfterTool = ({String name, String? command, bool failed});
 
-/// Content of the activity bar above the input bar. If values are equal, no rebuild is needed.
+/// 输入条上方活动条的内容。值相等即不必重建。
 class RunActivity {
   const RunActivity({
     required this.kind,
@@ -59,33 +59,33 @@ class RunActivity {
   final bool detailIsCode;
   final String? toolName;
 
-  /// When this started (Host time); null if unknown.
+  /// 这件事从什么时候开始(Host 时间);不知道时为 null。
   final DateTime? since;
   final Duration skew;
   final int todoDone;
   final int todoTotal;
 
-  /// When this round started (Host time); the timer on the capsule and the copy seed both use it.
+  /// 这一轮从什么时候开始(Host 时间);胶囊上的计时和文案种子都看它。
   final DateTime? turnStart;
 
-  /// The model's latest line this round `⏵ what it is doing` (see `extractNarration`).
+  /// 模型这一轮写的最新一行 `⏵ 在做什么`(见 `extractNarration`)。
   final String? narration;
 
-  /// This is the first model request in a turn (holidays, weekends, and rare Easter eggs only appear here).
+  /// 这是一轮里的第一次模型请求(节日、周末、稀有彩蛋只在这里出)。
   final bool firstStep;
 
-  /// The tool that ended immediately before this model request.
+  /// 紧挨着这次模型请求之前结束的工具。
   final AfterTool? after;
 
-  /// Number of tools that have finished running this round.
+  /// 这一轮已经跑完的工具数。
   final int toolsDone;
 
-  /// Retry is due to rate limiting (429 / rate limit).
+  /// 重试是因为限流(429 / rate limit)。
   final bool rateLimited;
 
   bool get waiting => kind == ActivityKind.approval || kind == ActivityKind.question;
 
-  /// The model is outputting or preparing to output text (the whale tail may be swimming).
+  /// 模型在出字或准备出字(鲸尾可能在游)。
   bool get modelPhase => kind == ActivityKind.waiting || kind == ActivityKind.thinking || kind == ActivityKind.writing;
 
   @override

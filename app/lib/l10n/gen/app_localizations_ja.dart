@@ -1839,7 +1839,7 @@ class L10nJa extends L10n {
   String get agentBackendGroup => 'エージェントエンジン';
 
   @override
-  String get agentBackendDsh => 'KH Go';
+  String get agentBackendDsh => 'DSH';
 
   @override
   String get agentBackendDshSubtitle => 'KH Go 内蔵';
@@ -20424,7 +20424,7 @@ class L10nJa extends L10n {
   String get phoneSelfCheckTechnicalDetails => '技術詳細';
 
   @override
-  String get phoneLocalOcrSummary => '端末内で認識します。結果はモデルへ送信される場合があり、SDK は利用統計を収集します。';
+  String get phoneLocalOcrSummary => '端末内のローカルモデルで認識します。結果はモデルへ送信される場合があります。';
 
   @override
   String get phoneLocalOcrPrivacyDetails => 'プライバシー詳細';
@@ -20668,12 +20668,11 @@ class L10nJa extends L10n {
   String get phoneLocalOcrUnknown => '端末内テキスト認識の設定を読み込めませんでした。更新してからお試しください。';
 
   @override
-  String get phoneLocalOcrDisclosure =>
-      '認識は端末内で完結し、スクリーンショットやテキストは Google へ送信されません。Google SDK は機種・アプリバージョン・処理時間などの統計を収集します。';
+  String get phoneLocalOcrDisclosure => '同梱の PP-OCRv4 モデルで端末内認識します。スクリーンショットとテキストは、設定したモデルへ送信しない限りこの端末に残ります。';
 
   @override
   String get phoneLocalOcrDetails =>
-      'デフォルトでオンです。オフにするとテキスト認識 SDK の読み込み・初期化や新規認識を行わなくなります（実行中の処理は完了まで続く場合があります）。Remote の QR ペアリングは共有 SDK を個別に初期化しますが、テキスト認識は有効化しません。\n\nスクリーンショットと認識テキストは設定したモデルへ送信される場合があります。オフにしても SDK はアンインストールされず、過去に蓄積された SDK 統計の消去や送信停止は保証されません。';
+      'デフォルトでオンです。オフにするとモデルを読み込まず、新しい認識も開始しません（実行中の処理は完了する場合があります）。Remote の QR ペアリングは zxing-cpp を独立して使用し、文字認識をオンにしません。\n\nスクリーンショットと認識したテキストは設定したモデルへ送信される場合があります。モデルは APK に残るため、再度オンにしてもダウンロードは不要です。';
 
   @override
   String get phoneBackgroundParallelTitle => 'バックグラウンドタスク上限';
@@ -27058,11 +27057,10 @@ class L10nJa extends L10n {
       'エンジンが端末上で動作してもモデル自体はオフラインとは限りません。クラウドモデル、リモートホスト、サードパーティ製プラグインはそれぞれのサービスへデータを送信する場合があり、画面読み取り等をオンにすると関連内容がモデルに送信されることがあります。';
 
   @override
-  String get shellUsagePrivacyStats => '匿名の利用統計はデフォルトでオンです（チャット・ファイル・アカウント情報は含みません）。「設定 › プライバシーと共有」からオフにできます。';
+  String get shellUsagePrivacyStats => 'KH Go は利用統計を送信しません。このビルドには分析・テレメトリー SDK は含まれていません。';
 
   @override
-  String get shellUsagePrivacyAndroid =>
-      '匿名統計をオフにしても、Androidでは基本的な日次アクティブ数を送信します。文字認識とQRペアリングにはGoogle ML Kitを使用しており、そのSDKが独自にGoogleへ統計を送信する場合があります（このスイッチでは制御できません）。';
+  String get shellUsagePrivacyAndroid => '文字認識と QR ペアリングはローカルモデルで完全に端末内で動作し、Google SDK はリンクしていません。';
 
   @override
   String get shellSearchChats => 'チャットを検索';
@@ -34514,7 +34512,7 @@ class L10nJa extends L10n {
 
   @override
   String get usageStatsFooter =>
-      'KH Goの機能利用回数、トークン使用量、端末・バージョン情報のみを集計します。チャット内容、キャラクターカード、ファイル、アカウント情報は含まれません。Google ML Kit SDKの計測には影響しません。';
+      'KH Go の機能利用回数、トークン使用量、端末・バージョン情報のみを集計します。チャット、キャラクターカード、ファイル、アカウントは含みません。この端末内だけで動作します。';
 
   @override
   String get usageNoticeBody => 'チャット内容や個人情報は含まれません。いつでもオフにできます。';

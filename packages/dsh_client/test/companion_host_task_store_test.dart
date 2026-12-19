@@ -12,7 +12,7 @@ void main() {
   late Database database;
   late CompanionMemoryStore store;
   var now = 1795219200000;
-  MemoryRow agreement({String output = 'today-todo.md', String afterExit = 'continue', bool allowQueue = false}) => {
+  MemoryRow agreement({String output = '今日待办.md', String afterExit = 'continue', bool allowQueue = false}) => {
     'args': {
       'folderRef': 'bound-notes',
       'localDate': '2026-11-21',
@@ -41,7 +41,7 @@ void main() {
     store.submitMessage(
       id: id,
       sessionId: session,
-      text: 'Have the computer save today’s notes as a separate to-do page, don’t touch the original.',
+      text: '请电脑把今天的笔记另存成一页待办，原件别动。',
       role: role,
       scope: scope,
       saidAtUtc: now,
@@ -142,7 +142,7 @@ void main() {
     'artifactId': 'file-1',
     'taskRev': 1,
     'stepKey': 'writePage',
-    'relativePath': 'today-todo.md',
+    'relativePath': '今日待办.md',
     'mediaType': 'text/markdown',
     'size': 25,
     'sha256': List.filled(64, 'a').join(),
@@ -340,7 +340,7 @@ void main() {
     say('one');
     say('two');
     final first = create('one');
-    expect(() => create('one', selected: agreement(output: 'another-target.md')), conflict);
+    expect(() => create('one', selected: agreement(output: '另一个目标.md')), conflict);
     final second = create('two');
     expect(first['task_id'], isNot(second['task_id']));
     expect(store.tasks(), hasLength(2));
@@ -471,7 +471,7 @@ void main() {
         messageId: 'other-room',
         expectedSourceRev: 1,
         itemNo: 0,
-        agreement: agreement(output: 'renamed.md'),
+        agreement: agreement(output: '更名.md'),
       ),
       throwsA(isA<DshRemoteException>()),
     );
@@ -482,7 +482,7 @@ void main() {
       messageId: 'amend',
       expectedSourceRev: 1,
       itemNo: 0,
-      agreement: agreement(output: 'renamed.md'),
+      agreement: agreement(output: '更名.md'),
     );
     expect(amended['task_rev'], 2);
     expect(amended['source_session_id'], 'light:original-room');
@@ -496,7 +496,7 @@ void main() {
         messageId: 'amend',
         expectedSourceRev: 1,
         itemNo: 0,
-        agreement: agreement(output: 'renamed.md'),
+        agreement: agreement(output: '更名.md'),
       ),
       amended,
     );
@@ -615,7 +615,7 @@ void main() {
       messageId: 'amend',
       expectedSourceRev: 1,
       itemNo: 0,
-      agreement: agreement(output: 'new-name.md'),
+      agreement: agreement(output: '新名.md'),
     );
     prepare(id, 2);
     expect(() => prepare(id, 1), conflict);
@@ -624,7 +624,7 @@ void main() {
     expect(creation['request'], {...(original! as Map), 'hostStoreId': 'store-original'});
     final resolved = acceptSnapshot(id, snapshot(id, revision: 2, seq: 2));
     expect(resolved['state'], 'running');
-    expect((resolved['agreement']! as Map)['args'], agreement(output: 'new-name.md')['args']);
+    expect((resolved['agreement']! as Map)['args'], agreement(output: '新名.md')['args']);
     expect(() => prepare(id, 1, replay: true), conflict);
     expect(prepare(id, 2, replay: true), isNull);
   });
@@ -724,7 +724,7 @@ void main() {
       roomMode: 'light',
       executorId: 'phone-install',
       reminder: const CompanionReminderSpec(
-        text: 'notes',
+        text: '笔记',
         localDate: '2026-11-21',
         localTime: '08:10',
         zoneId: 'Asia/Shanghai',

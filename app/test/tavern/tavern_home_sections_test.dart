@@ -38,41 +38,41 @@ Future<void> _section(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('Bookshelf first: the characters, and no settings key in the header', (tester) async {
+  testWidgets('书架 first: the characters, and no settings key in the header', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-sections')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tavern-settings')), findsNothing); // my holds them
+    expect(find.byKey(const ValueKey('tavern-settings')), findsNothing); // 我的 holds them
   });
 
-  testWidgets('Chats lists every chat, newest first, and opens one', (tester) async {
+  testWidgets('对话 lists every chat, newest first, and opens one', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     final first = (await tester.runAsync(() => tavern.createChat('sample-innkeeper')))!;
     final second = (await tester.runAsync(() => tavern.createChat('sample-innkeeper', greeting: 1)))!;
     await _openHome(tester, tavern);
 
-    await _section(tester, 'Chats');
+    await _section(tester, '对话');
     final rows = [first, second].map((id) => find.byKey(ValueKey('tavern-chat-row-$id')));
     expect(rows.first, findsOneWidget);
     expect(rows.last, findsOneWidget);
     // The newer one above.
     expect(tester.getTopLeft(rows.last).dy, lessThan(tester.getTopLeft(rows.first).dy));
-    expect(find.textContaining(RegExp(r'messages?')), findsWidgets);
+    expect(find.textContaining('条消息'), findsWidgets);
 
     await tester.tap(rows.first);
     await tester.pumpAndSettle();
     expect(find.byType(TavernChatPage), findsOneWidget);
   });
 
-  testWidgets('Conversation with none yet says where to start', (tester) async {
+  testWidgets('对话 with none yet says where to start', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
-    await _section(tester, 'Chats');
+    await _section(tester, '对话');
     expect(find.byKey(const ValueKey('tavern-no-chats')), findsOneWidget);
   });
 
-  testWidgets('Library opens the personas and quick replies', (tester) async {
+  testWidgets('资源库 opens the personas and quick replies', (tester) async {
     await _openHome(tester, PreviewTavern(tick: Duration.zero));
-    await _section(tester, 'Library');
+    await _section(tester, '资源库');
     expect(find.byKey(const ValueKey('tavern-library-presets')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-library-regex')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-library-lorebooks')), findsOneWidget);
@@ -82,10 +82,10 @@ void main() {
     expect(find.byType(TavernPersonasPage), findsOneWidget);
   });
 
-  testWidgets('Mine is tavern settings, right on the home', (tester) async {
+  testWidgets('我的 is 酒馆设置, right on the home', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _openHome(tester, tavern);
-    await _section(tester, 'Me');
+    await _section(tester, '我的');
     expect(find.byKey(const ValueKey('tavern-model')), findsOneWidget);
     await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-max-context')), matching: find.text('64K')));
     await tester.pumpAndSettle();

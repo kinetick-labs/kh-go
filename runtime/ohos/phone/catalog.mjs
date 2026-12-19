@@ -9,33 +9,33 @@ const schema = (properties, required = []) => ({ type: 'object', properties,
   ...(required.length ? { required } : {}), additionalProperties: false });
 
 export const phoneCatalog = Object.freeze([
-  { name: 'mcp__phone__open', description: '"Open an app or link (choose either app or url). HarmonyOS only supports public foreground system capabilities; background screens or screenshots are not supported. Apps that cannot be resolved will clearly report an error."',
-    parameters: schema({ app: str('"Package name or app name"'), url: str('"URL or deep link"'), background: boolean('"Open on a background screen"') }) },
-  { name: 'mcp__phone__intent', description: '"Use public system capabilities to handle tasks (transactions that open an interface still require the user to confirm in the other app’s interface); if it can be done, don’t tap through the interface. Fields by kind:"' +
-      '"alarm(hour,minute,days?,message?), timer(seconds,message?), calendar(title,begin,end?,all_day?,location?,description?),"' +
-      '"dial(number), sms_draft(number?,text), share(text,app?), navigate(destination|lat+lng,mode?,map?), settings(page,app?)."' +
-      '"HarmonyOS only uses implemented public system mappings; alarms and timers are reminded by the system agent, with no promise of wake-up or a running engine; unsupported transactions clearly report errors, and opening an interface does not mean the transaction is complete."',
+  { name: 'mcp__phone__open', description: '打开应用或链接（app 或 url 二选一）。鸿蒙仅支持前台公开系统能力，不支持后台屏或屏幕快照；无法解析的应用明确报错。',
+    parameters: schema({ app: str('包名或应用名'), url: str('网址或深链'), background: boolean('在后台屏打开') }) },
+  { name: 'mcp__phone__intent', description: '用系统公开能力办事（打开界面的事务仍需用户在对方界面确认），能办就别点界面。字段按 kind：' +
+      'alarm(hour,minute,days?,message?)、timer(seconds,message?)、calendar(title,begin,end?,all_day?,location?,description?)、' +
+      'dial(number)、sms_draft(number?,text)、share(text,app?)、navigate(destination|lat+lng,mode?,map?)、settings(page,app?)。' +
+      '鸿蒙只用已实现的公开系统映射；闹钟和计时器由系统代理提醒，不承诺唤醒或运行引擎；不支持的事务明确报错，打开界面不代表事务已完成。',
     parameters: schema({
-      kind: enumeration(['alarm', 'timer', 'calendar', 'dial', 'sms_draft', 'share', 'navigate', 'settings'], '"Transaction type"'),
-      hour: integer('"Hour 0–23"'), minute: integer('"Minute 0–59"'),
-      days: { type: 'array', items: { type: 'integer' }, description: '"Repeating weekdays, 1=Monday … 7=Sunday; omit to ring only once"' },
-      seconds: integer('"Seconds 1–86400"'), message: str('"Alarm / timer label"'), title: str('"Calendar title"'),
-      begin: str('"Start, e.g. 2026-10-24T19:00 (phone time zone); for all-day write 2026-10-24"'),
-      end: str('"End; omit = 1 hour after start; for all-day events omit = only that day"'), all_day: boolean('"All day"'), location: str('"Location"'),
-      description: str('"Notes"'), number: str('"Phone number"'), text: str('"Text content"'),
-      app: str('"Target app for sharing (omit to show the share sheet); for settings:app_notifications, which app"'),
-      destination: str('"Destination name or address"'), lat: number('"Latitude GCJ-02"'), lng: number('"Longitude GCJ-02"'),
-      mode: enumeration(['drive', 'transit', 'walk', 'ride'], '"Travel mode, default drive"'),
-      map: enumeration(['amap', 'baidu'], '"Map, default Amap first then Baidu"'),
+      kind: enumeration(['alarm', 'timer', 'calendar', 'dial', 'sms_draft', 'share', 'navigate', 'settings'], '事务类型'),
+      hour: integer('时 0–23'), minute: integer('分 0–59'),
+      days: { type: 'array', items: { type: 'integer' }, description: '重复的星期，1=周一 … 7=周日；省略只响一次' },
+      seconds: integer('秒 1–86400'), message: str('闹钟 / 计时器标签'), title: str('日程标题'),
+      begin: str('开始，如 2026-10-24T19:00（手机时区）；全天写 2026-10-24'),
+      end: str('结束，省略 = 开始后 1 小时；全天事件省略 = 只占当天'), all_day: boolean('全天'), location: str('地点'),
+      description: str('备注'), number: str('电话号码'), text: str('文字内容'),
+      app: str('分享目标应用（省略弹分享面板）；settings:app_notifications 用哪个应用'),
+      destination: str('目的地名称或地址'), lat: number('纬度 GCJ-02'), lng: number('经度 GCJ-02'),
+      mode: enumeration(['drive', 'transit', 'walk', 'ride'], '出行方式，默认 drive'),
+      map: enumeration(['amap', 'baidu'], '地图，默认先高德再百度'),
       page: enumeration(['home', 'wifi', 'bluetooth', 'mobile_network', 'airplane', 'display', 'sound', 'battery',
-        'location', 'date', 'language', 'storage', 'nfc', 'app_notifications'], '"Settings page; app_notifications also requires app"'),
+        'location', 'date', 'language', 'storage', 'nfc', 'app_notifications'], '设置页；app_notifications 还需 app'),
     }, ['kind']) },
-  { name: 'mcp__phone__notify', description: '"Send the user a phone notification. HarmonyOS requires KH Go to be in the foreground for this execution; successful posting does not mean the user has seen it."',
-    parameters: schema({ title: str('"Title"'), text: str('"Body"') }, ['title', 'text']) },
-  { name: 'mcp__phone__clipboard', description: '"Read/write clipboard: set writes text; get:true reads (the system only allows foreground apps to read; if KH Go is not in the foreground it cannot read). HarmonyOS only supports set writing; get:true is explicitly not supported."',
-    parameters: schema({ set: str('"Text to write"'), get: boolean('"Read clipboard"') }) },
-  { name: 'mcp__phone__handoff', description: '"Hand the phone to the user to complete login, verification codes, payment, or steps you are unsure about; wait for the user to tap ’Continue’ or ’Stop’, up to 10 minutes. HarmonyOS does not return screenshots; Continue only proves this click, not that the third-party operation is complete."',
-    parameters: schema({ reason: str('"What you need the user to do, in one sentence"') }, ['reason']) },
+  { name: 'mcp__phone__notify', description: '给用户发一条手机通知。鸿蒙要求本次执行时DSH在前台；发布成功不代表用户已看到。',
+    parameters: schema({ title: str('标题'), text: str('正文') }, ['title', 'text']) },
+  { name: 'mcp__phone__clipboard', description: '读写剪贴板：set 写入文字；get:true 读取（系统只允许前台应用读，DSH 不在前台时读不到）。鸿蒙仅支持set写入；get:true明确不支持。',
+    parameters: schema({ set: str('要写入的文字'), get: boolean('读取剪贴板') }) },
+  { name: 'mcp__phone__handoff', description: '把手机交给用户完成登录、验证码、支付或没把握的步骤；等用户点「继续」或「停止」，最长 10 分钟。鸿蒙不返回屏幕快照，继续仅证明本次点击，不证明第三方操作完成。',
+    parameters: schema({ reason: str('要用户做什么，一句话') }, ['reason']) },
 ]);
 
 export const phoneResultSchema = {

@@ -1,4 +1,4 @@
-// System operations' session as the app drives it: real DshPhoneSession and loopback HTTP,
+// 系统操作's session as the app drives it: real DshPhoneSession and loopback HTTP,
 // a stand-in native side and engine. It opens with the switch, the engine and the
 // screen; a call already under way outlives leaving the screen; nothing replays.
 
@@ -27,7 +27,7 @@ const _opened = DshPhoneResult(
   evidence: DshPhoneEvidence.openedUi,
   dispatched: true,
   code: 'opened_ui',
-  message: 'Requested to open the target screen; the operation in it was not confirmed complete.',
+  message: '已请求打开目标界面，未确认其中的操作完成。',
 );
 const _confirmed = DshPhoneResult(
   status: DshPhoneStatus.succeeded,
@@ -35,7 +35,7 @@ const _confirmed = DshPhoneResult(
   evidence: DshPhoneEvidence.userConfirmed,
   dispatched: true,
   code: 'user_confirmed',
-  message: 'User has returned to KH Go and confirmed to continue.',
+  message: '用户已回到 DSH 并确认继续。',
 );
 
 class _Native implements DshPhoneNative {
@@ -299,7 +299,7 @@ void main() {
     final r = await _rig();
     await _until(() => r.state.link == SystemActionsLink.ready);
     const id = '22222222-2222-4222-8222-222222222222';
-    r.engine.enqueue(id, 'mcp__phone__handoff', {'reason': 'Please complete login'}, 1);
+    r.engine.enqueue(id, 'mcp__phone__handoff', {'reason': '请完成登录'}, 1);
     await _until(() => r.state.handoff != null);
     expect(r.state.handoff!.requestId, id);
     expect(r.engine.results, isEmpty, reason: 'waiting is not a result');

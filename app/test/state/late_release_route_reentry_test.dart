@@ -64,7 +64,7 @@ void main() {
         Navigator.of(flowContext).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('cover')))),
       );
       routeWasCovered = !oldRoute.isCurrent;
-      inner = scheduleArchiveNotice(flowContext, flowRef, ['s1'], 'Archived 1 conversation').catchError((
+      inner = scheduleArchiveNotice(flowContext, flowRef, ['s1'], '已归档 1 个对话').catchError((
         Object error,
         StackTrace stack,
       ) {
@@ -72,7 +72,7 @@ void main() {
       });
     });
     addTearDown(sub.close);
-    await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('Archive')));
+    await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('归档')));
     await tester.pump();
     expect(entered, isTrue, reason: 'Outer real action must reach current.select(null).');
     expect(routeWasCovered, isTrue, reason: 'The public inner flow must take its route rejection branch.');

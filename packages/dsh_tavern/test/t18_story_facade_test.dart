@@ -366,7 +366,7 @@ void _progressTests() {
     expect(_map((await h.engine.inspectTurn(chat))!.director['story'])['committed'], isTrue);
   });
 
-  test('a story without state schema receives null and never treats ST variables as KH Go data', () async {
+  test('a story without state schema receives null and never treats ST variables as DSH data', () async {
     final h = await T24Harness.open(thinking: false);
     addTearDown(h.dispose);
     final chat = (await _storyChat(
@@ -803,7 +803,7 @@ void _integrityTests() {
     });
   }
 
-  for (final corruption in ['invalid KH Go value', 'future KH Go runtime']) {
+  for (final corruption in ['invalid DSH value', 'future DSH runtime']) {
     test('$corruption cannot feed story conditions or initialize story runtime', () async {
       final h = await T24Harness.open(thinking: false);
       addTearDown(h.dispose);
@@ -820,7 +820,7 @@ void _integrityTests() {
         },
       )).chatId;
       final saved = await _saved(h, chat);
-      if (corruption == 'invalid KH Go value') {
+      if (corruption == 'invalid DSH value') {
         _map(saved['messageVariables'])['dshgo'] = 17;
       } else {
         saved['dshgoStateRuntime'] = {'version': 99, 'vendor': 'preserve'};

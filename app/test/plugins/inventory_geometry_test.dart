@@ -22,7 +22,7 @@ void main() {
                     moduleName: 'private-${status.name}',
                     title: status.name,
                     status: status,
-                    description: status.index.isEven ? 'Description' : null,
+                    description: status.index.isEven ? '描述' : null,
                   ),
                 ),
             ],

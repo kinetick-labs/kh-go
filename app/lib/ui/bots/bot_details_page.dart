@@ -1,4 +1,4 @@
-// Bot details: who the Bot is, its model, its
+// Bot 详情: who the Bot is, its model, its
 // memory, its token use, and the full record of its current part.
 
 import 'package:dsh_client/dsh_client.dart';

@@ -61,14 +61,14 @@ void main() {
           'running': true,
           'blank': false,
           'agentAvailable': true,
-          'cwd': '/with space/Chinese',
+          'cwd': '/with space/中文',
           'parentSessionId': 'parent',
           'origin': 'subagent',
           'projections': {
             'kind': 'cached',
             'asOfSeq': 7,
             'values': {
-              'title': 'Original title',
+              'title': '原始标题',
               'future': {'x': 2},
             },
           },

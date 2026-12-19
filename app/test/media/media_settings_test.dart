@@ -1,4 +1,4 @@
-// The "Images & Videos"  page's pure edits (media-generation §5.8): service rows,
+// The 「图像与视频」 page's pure edits (media-generation §5.8): service rows,
 // provider presets, one credential per provider group, per-kind defaults.
 
 import 'package:dsh_app/state/media_catalog.dart';
@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 MediaPreset _preset({
   String id = 'ark-image',
-  String label = 'Volcengine Ark · Image',
+  String label = '火山方舟 · 图片',
   String labelEn = 'Volcengine Ark · Image',
   String provider = 'ark',
   String profile = 'ark-image',
@@ -40,7 +40,7 @@ void main() {
     test('a plugin row reads its comma-separated models and writes them back', () {
       final service = MediaServiceConfig.tryFrom({
         'id': 'ark_image',
-        'label': 'Volcengine Ark',
+        'label': '火山方舟',
         'enabled': true,
         'provider': 'ark',
         'baseUrl': 'https://ark.cn-beijing.volces.com',
@@ -54,7 +54,7 @@ void main() {
       expect(service.modelsValue, 'seedream, seedance');
       expect(service.toJson(), {
         'id': 'ark_image',
-        'label': 'Volcengine Ark',
+        'label': '火山方舟',
         'enabled': true,
         'provider': 'ark',
         'baseUrl': 'https://ark.cn-beijing.volces.com',
@@ -130,7 +130,7 @@ void main() {
       final video = mediaServiceFromPreset(
         preset: _preset(
           id: 'ark-video',
-          label: 'Volcengine Ark · Video',
+          label: '火山方舟 · 视频',
           labelEn: 'Volcengine Ark · Video',
           profile: 'ark-video',
           models: const ['seedance'],
@@ -182,12 +182,12 @@ void main() {
       expect(_preset().catalogModels(_catalog()).map((m) => m.id), ['seedream']);
       final service = mediaServiceFromPreset(preset: _preset(), catalog: _catalog(), existing: const [])!;
       expect(mediaServiceTitle(service, [_preset()], english: true), 'Volcengine Ark · Image');
-      expect(mediaServiceTitle(service, [_preset()], english: false), 'Volcengine Ark · Image');
+      expect(mediaServiceTitle(service, [_preset()], english: false), '火山方舟 · 图片');
       expect(
         mediaServiceTitle(
           const MediaServiceConfig(
             id: 'x',
-            label: 'Home',
+            label: '家里',
             provider: 'ark',
             baseUrl: 'https://ark.cn-beijing.volces.com',
             profile: 'ark-image',
@@ -196,7 +196,7 @@ void main() {
           [_preset()],
           english: true,
         ),
-        'Home',
+        '家里',
       );
     });
   });

@@ -1,4 +1,4 @@
-// Words only the Submission page needs: what is wrong with one field or one picked
+// Words only the 投稿 page needs: what is wrong with one field or one picked
 // cover, what a publisher code means, and why a record could not be let go.
 //
 // Everything else goes through workshop_text.dart, so a code reads the same
@@ -125,7 +125,7 @@ String workshopLicenseText(L10n l10n, String license) =>
 String workshopTagsLine(List<String> tags) => tags.join(', ');
 
 List<String> workshopTagsOf(String line) => [
-  for (final part in line.split(RegExp('[,,, ]')))
+  for (final part in line.split(RegExp('[,，、]')))
     if (part.trim().isNotEmpty) part.trim(),
 ];
 

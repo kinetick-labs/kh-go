@@ -8,42 +8,42 @@ import '../../common/bleed.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
-/// Process row geometry: **24 left glyph column + 8 gap + text column**, aligned with the left edge of the body text.
+/// 过程行的几何:**左 24 图形列 + 8 间距 + 文字列**,和正文左缘对齐。
 ///
 /// ```
-/// |▣ Run · flutter test ◌|   ← graphic hugs the left edge of the body, line end hugs the right edge
-/// |│ (expanded content starts at 32) |   ← the thin line is at the graphic's centerline x=12
+/// |▣ 运行 · flutter test            ◌|   ← 图形贴正文左缘,行尾贴正文右缘
+/// |│ (展开的内容从 32 起)            |   ← 细线在图形中线 x=12
 /// ```
 ///
-/// The tap highlight bleeds out on both sides by [bleed] (see [Bleed]); the content itself is not indented.
+/// 点按高亮向两侧各溢出 [bleed](见 [Bleed]),内容本身不缩进。
 abstract final class StreamRow {
-  /// Graphic column width (tool icon blocks, thinking graphics, and status icons are all centered in this cell).
+  /// 图形列宽(工具图标块、思考图形、状态图标都放在这一格里居中)。
   static const lead = 24.0;
 
-  /// Between the graphic and text.
+  /// 图形与文字之间。
   static const gap = 8.0;
 
-  /// Start of the text column; expanded content starts here.
+  /// 文字列的起点;展开内容从这里起。
   static const indent = lead + gap;
 
-  /// Minimum height of a single line (24 icon + 4 top and bottom).
+  /// 单行最小高度(24 图形 + 上下各 4)。
   static const minHeight = 32.0;
 
-  /// Width by which the tap highlight overflows outside the body text.
+  /// 点按高亮溢出到正文外的宽度。
   static const bleed = 8.0;
 
-  /// Row label (verb, summary): secondary color, size 14 — the process is one notch quieter than the answer.
+  /// 行标签(动词、摘要):次级色 14 号 —— 过程比回答安静一档。
   static TextStyle? label(BuildContext context) =>
       Theme.of(context).textTheme.bodyMedium
           ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.3);
 
-  /// Inline details (commands, paths, previews): tertiary color, size 13.
+  /// 行内细节(命令、路径、预览):三级色 13 号。
   static TextStyle? detail(BuildContext context) =>
       Theme.of(context).textTheme.bodySmall
           ?.copyWith(fontSize: 13, color: DshColors.of(context).textTertiary, height: 1.3);
 }
 
-/// Shell for a process row: minimum height 32, 4 top/bottom, tap highlight overflows 8 to each side.
+/// 一行过程行的外壳:最小 32 高、上下 4、点按高亮向两侧溢出 8。
 class StreamRowFrame extends StatelessWidget {
   const StreamRowFrame({super.key, required this.child, this.onTap, this.onLongPress});
 
@@ -69,7 +69,7 @@ class StreamRowFrame extends StatelessWidget {
   }
 }
 
-/// A cell in the graphic column: 24×24, child centered.
+/// 图形列的一格:24×24,子组件居中。
 class StreamLead extends StatelessWidget {
   const StreamLead({super.key, required this.child});
 
@@ -82,7 +82,7 @@ class StreamLead extends StatelessWidget {
   );
 }
 
-/// Expand arrow at the end of the row: points down when collapsed, up when expanded, rotating along the same curve as collapse.
+/// 行尾的展开箭头:收起朝下,展开朝上,和折叠同一条曲线转。
 class StreamChevron extends StatelessWidget {
   const StreamChevron({super.key, required this.open});
 
@@ -97,9 +97,9 @@ class StreamChevron extends StatelessWidget {
   );
 }
 
-/// Expanded content: a 1px hairline on the left at the centerline of the glyph column (x = 12); content starts from the text column.
+/// 展开内容:左边一道 1px 细线在图形列中线上(x = 12),内容从文字列起。
 ///
-/// Indicates "these belong to the row above" (full thinking text, each call in a tool group, a collapsed turn).
+/// 表示"这些属于上面那一行"(思考全文、工具组里的各次调用、收起的一轮)。
 class StreamThread extends StatelessWidget {
   const StreamThread({super.key, required this.child});
 
@@ -141,7 +141,7 @@ class _RailPainter extends CustomPainter {
   bool shouldRepaint(_RailPainter old) => old.color != color;
 }
 
-/// Separator dot between verb and summary (3dp, vertically centered, 6 on each side).
+/// 动词与摘要之间的间隔点(3dp,竖直居中,两边各 6)。
 class StreamDot extends StatelessWidget {
   const StreamDot({super.key});
 

@@ -17,7 +17,7 @@ import 'phone_skill_script_text.dart';
 import 'phone_skills_page.dart';
 import 'phone_widgets.dart';
 
-/// Replay script: a learned skill's script in plain words, its parameters and the
+/// 回放脚本: a learned skill's script in plain words, its parameters and the
 /// steps the phone replays in order.
 class PhoneSkillScriptPage extends ConsumerStatefulWidget {
   const PhoneSkillScriptPage({super.key, required this.name});

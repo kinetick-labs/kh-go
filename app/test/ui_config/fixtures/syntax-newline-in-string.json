@@ -1,2 +1,2 @@
-{ "version": 1, "composer": { "quickActions": [ { "label": "Two
-lines", "action": { "type": "send", "text": "x" } } ] } }
+{ "version": 1, "composer": { "quickActions": [ { "label": "两
+行", "action": { "type": "send", "text": "x" } } ] } }

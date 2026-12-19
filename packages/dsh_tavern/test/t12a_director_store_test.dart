@@ -451,7 +451,7 @@ Database _createV5(String path) {
       '''INSERT INTO chats(id, character_id, title, created_at, updated_at,
       selected_root_id, current_leaf_id, metadata, variables, settings, tree_revision, vendor_note)
       VALUES ('chat', 'card', 'V5 retained', 100, 200, 'root', 'leaf', ?, ?, ?, 17, 'unknown column')''',
-      [' {"vendor":[null,true,"sea"]} ', '{ "counter" : 3 }', '{"director":{"enabled":true}}'],
+      [' {"vendor":[null,true,"海"]} ', '{ "counter" : 3 }', '{"director":{"enabled":true}}'],
     );
     database.execute(
       '''INSERT INTO nodes(id, chat_id, parent_id, selected_child_id, depth, role, speaker,

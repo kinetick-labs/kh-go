@@ -341,7 +341,7 @@ List<Object?> bridgeBundles() => [
   },
 ];
 
-/// KH Go's own web server (a `dsh-base` row): listed by the Host, configurable
+/// DSH's own web server (a `dsh-base` row): listed by the Host, configurable
 /// there, and never a plugin.
 BridgeEntry webserverEntry() => BridgeEntry(
   'webserver',
@@ -384,7 +384,7 @@ BridgeEntry sensevoiceEntry() => BridgeEntry(
         'meta': {
           'volatile': true,
           'default': 'auto',
-          'description': {'zh': 'Detect language', 'en': 'Recognition language'},
+          'description': {'zh': '识别语言', 'en': 'Recognition language'},
         },
       },
       '3': {
@@ -393,7 +393,7 @@ BridgeEntry sensevoiceEntry() => BridgeEntry(
           'default': 2,
           'min': 1,
           'step': 1,
-          'description': {'zh': 'Inference threads', 'en': 'Inference threads'},
+          'description': {'zh': '推理线程', 'en': 'Inference threads'},
         },
       },
       '4': {
@@ -401,7 +401,7 @@ BridgeEntry sensevoiceEntry() => BridgeEntry(
         'list': [5, 6],
         'meta': {
           'default': 'int8',
-          'description': {'zh': 'Model precision', 'en': 'Model precision'},
+          'description': {'zh': '模型精度', 'en': 'Model precision'},
         },
       },
       '5': {'type': 'const', 'value': 'int8', 'meta': {}},
@@ -417,7 +417,7 @@ BridgeEntry sensevoiceEntry() => BridgeEntry(
         'type': 'string',
         'meta': {
           'role': 'secret',
-          'description': {'zh': 'Access token', 'en': 'Access token'},
+          'description': {'zh': '访问令牌', 'en': 'Access token'},
         },
       },
     },

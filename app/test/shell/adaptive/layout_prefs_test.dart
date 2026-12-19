@@ -1,5 +1,5 @@
 // The wide-screen choices (sidebar unfolded, detail panel shown) are kept
-// across launches; the Conversation details tab is one value for page, sheet and panel.
+// across launches; the 对话详情 tab is one value for page, sheet and panel.
 //
 //   flutter test test/shell/adaptive/layout_prefs_test.dart
 
@@ -61,7 +61,7 @@ void main() {
     expect(container.read(layoutPrefsProvider).loaded, isTrue);
   });
 
-  test('one Conversation details tab, whichever form shows it', () {
+  test('one 对话详情 tab, whichever form shows it', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     expect(container.read(sessionDetailTabProvider), SessionTab.trajectory);

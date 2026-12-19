@@ -31,7 +31,7 @@ import 'terminal_keys.dart';
 import 'terminal_screen.dart';
 
 /// The conversation's terminal (a full-screen detail page): the bar with
-///  "Terminal"  over the current directory, a row of capsule tabs, then one dark
+/// 「终端」 over the current directory, a row of capsule tabs, then one dark
 /// terminal card whose bottom slot is the key row above the keyboard.
 ///
 /// Leaving the page only disconnects: the terminal keeps running in the engine
@@ -353,7 +353,7 @@ class _TerminalPageState extends ConsumerState<TerminalPage> {
       tab != null && tab.phase == TerminalPhase.ended && _revokedReasons.contains(tab.info?.error);
 }
 
-/// Back ·  "Terminal"  over the directory · more. The two round keys mirror each
+/// Back · 「终端」 over the directory · more. The two round keys mirror each
 /// other so the title stays centred.
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.subtitle, required this.onMore, this.root = false});
@@ -544,7 +544,7 @@ class _TabsRow extends StatelessWidget {
 
 enum _TerminalInputAction { keyboard, paste }
 
-/// Input · Rename · New Terminal (choose Shell) · Close Terminal.
+/// 输入 · 重命名 · 新建终端(选 Shell) · 关闭终端.
 class _TabActions extends StatelessWidget {
   const _TabActions({
     required this.title,

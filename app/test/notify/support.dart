@@ -169,7 +169,7 @@ class FakeNotifyChannel extends NotifyChannel {
 HostConnection fakeHostConnection({bool local = true, HostKind kind = HostKind.local, String? hostId}) =>
     HostConnection(
       client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
-      label: local ? 'Local' : 'Computer · SSH',
+      label: local ? '本机' : '电脑 · SSH',
       isLocal: local,
       kind: kind,
       hostId: hostId,

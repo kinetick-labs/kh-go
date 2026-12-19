@@ -51,7 +51,7 @@ class MediaVideoViewerPage extends StatefulWidget {
   final MediaVideoChannel video;
   final MediaChannel gallery;
 
-  /// After Save to album (a file preview's Share).
+  /// After 保存到相册 (a file preview's 分享).
   final List<Widget> actions;
 
   @override

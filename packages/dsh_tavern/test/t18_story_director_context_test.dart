@@ -260,7 +260,7 @@ void main() {
     expect(_runJson(h, run.id), saved);
   });
 
-  test('changing only the outer KH Go version rejects a formerly usable story run', () async {
+  test('changing only the outer DSH version rejects a formerly usable story run', () async {
     final h = await _open();
     final context = await _storyChat(h, _story());
     final run = await _finishDirector(await _startDirector(h, context.chat));

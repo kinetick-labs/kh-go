@@ -1,4 +1,4 @@
-// Plugin details › Web UI (docs/design/plugin-seams.md): where a plugin's web
+// 插件详情 › 网页版界面 (docs/design/plugin-seams.md): where a plugin's web
 // part lives that the app has no seat for, each a way to KH Go Web. Goldens
 // (light + dark) and behaviour. Regenerate with
 // `flutter test --update-goldens test/plugins/seats/plugin_web_places_test.dart`.
@@ -20,11 +20,11 @@ import 'support.dart';
 /// The probe's web part: a settings page, a conversation view and two
 /// chat-page parts (seated), and three places the app has no seat for.
 final _spread = <String, List<SlotOccupant>>{
-  Slots.settingsSection: [occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Island Probe')],
+  Slots.settingsSection: [occupant(Slots.settingsSection, probe, 'k4-probe', label: '岛屿探针')],
   Slots.inputLeft: [occupant(Slots.inputLeft, probe, 'k4-button')],
   Slots.composerDock: [occupant(Slots.composerDock, probe, 'k4-band')],
   'conversation.input.activity': [occupant('conversation.input.activity', probe, 'k4-activity')],
-  'conversation.view': [occupant('conversation.view', probe, 'k4-view', label: 'Probe view')],
+  'conversation.view': [occupant('conversation.view', probe, 'k4-view', label: '探针视图')],
   'tool.call.toolview': [occupant('tool.call.toolview', probe, 'k4_tool')],
   Slots.shellOverlay: [
     occupant(Slots.shellOverlay, probe, 'k4-toast'),
@@ -63,7 +63,7 @@ Future<void> _openProbe(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
-  await tester.tap(find.text('Island probe').first);
+  await tester.tap(find.text('岛屿探针').first);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
 }
@@ -181,7 +181,7 @@ void main() {
       final section = find.byKey(const ValueKey('plugin-web-places'));
       await tester.scrollUntilVisible(section, 200, scrollable: find.byType(Scrollable).last);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const ValueKey('web-place-elsewhere')), findsNothing, reason: 'the view is in Conversation Details');
+      expect(find.byKey(const ValueKey('web-place-elsewhere')), findsNothing, reason: 'the view is in 对话详情');
       for (final place in ['besideComposer', 'messages', 'overlay']) {
         expect(find.byKey(ValueKey('web-place-$place')), findsOneWidget, reason: place);
       }

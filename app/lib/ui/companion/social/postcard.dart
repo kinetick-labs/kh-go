@@ -1,4 +1,4 @@
-// Visit journal postcard: a small tile in the porch's mailbox, and the full card with
+// 串门手账明信片: a small tile in the porch's mailbox, and the full card with
 // its stamp, postmark, report, the souvenirs that changed hands and, folded
 // away under a dashed line, the conversation itself.
 

@@ -13,7 +13,7 @@ void main() {
       tearDown(() => AppLocale.use(previousLocale));
 
       test('the bridge full-address message asks for a redirect URL', () {
-        const message = 'After logging in in the browser, copy the full URL from the address bar and paste it here';
+        const message = '在浏览器里登录后，把地址栏里的完整网址复制下来，粘贴到这里';
         expect(promptTitle(message), appL10n.engineSubscriptionPasteRedirect);
       });
 

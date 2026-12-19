@@ -1,5 +1,5 @@
 // Fakes for the composer's `@` references and voice input: an RPC carrier
-// that answers like KH Go 0.2.1-rc.2 did against a throwaway `dsh web`
+// that answers like DSH 0.2.1-rc.2 did against a throwaway `dsh web`
 // (`fileReferences/list`, `sessionReferenceResolver/candidates`,
 // `session/list`, `speech/*`), and a scripted voice bridge.
 
@@ -66,28 +66,28 @@ FakeRpcCarrier referenceHost({DateTime? now}) {
   final sessions = <Map<String, Object?>>[
     {
       'sessionId': 'login',
-      'label': 'Fix duplicate login submission',
+      'label': '修复登录重复提交',
       'sameWorkspace': true,
       'cwd': fakeCwd,
       'createdAt': ago(const Duration(days: 2)),
-      'mention': formatSessionMention('login', 'Fix duplicate login submission'),
+      'mention': formatSessionMention('login', '修复登录重复提交'),
     },
     {
       'sessionId': 'child',
       'label': 'child',
-      'displayTitle': 'Check dependencies',
+      'displayTitle': '检查依赖',
       'sameWorkspace': true,
       'cwd': fakeCwd,
       'createdAt': ago(const Duration(minutes: 20)),
-      'mention': formatSessionMention('child', 'Check dependencies'),
+      'mention': formatSessionMention('child', '检查依赖'),
     },
     {
       'sessionId': 'notes',
-      'label': 'Weekly report draft',
+      'label': '周报草稿',
       'sameWorkspace': false,
       'cwd': '/root/notes',
       'createdAt': ago(const Duration(days: 40)),
-      'mention': formatSessionMention('notes', 'Weekly report draft'),
+      'mention': formatSessionMention('notes', '周报草稿'),
     },
   ];
   Map<String, Object?> summary(String id, Duration age, {String? parent, String? origin, String cwd = fakeCwd}) => {

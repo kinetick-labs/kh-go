@@ -41,11 +41,11 @@ Uint8List png(int w, int h, {List<int>? data, int interlace = 0, List<String> ch
 }
 
 /// A small valid pack: one idle animation, two 16×16 cells side by side.
-Map<String, Object?> packJson({String id = 'cat', String name = 'Little Cat', String sheet = 'idle.png', int frames = 2}) => {
+Map<String, Object?> packJson({String id = 'cat', String name = '小猫', String sheet = 'idle.png', int frames = 2}) => {
   'schema': 1,
   'id': id,
   'name': name,
-  'author': 'Ah Zhou',
+  'author': '阿周',
   'license': 'CC0',
   'canvas': {'w': 16, 'h': 16},
   'contentBox': {'x': 2, 'y': 2, 'w': 12, 'h': 12},
@@ -99,12 +99,12 @@ void main() {
     expect(userPetIdFor('my-cat'), 'user-my-cat');
     // Anything else: made safe, told apart by a hash of the whole id.
     expect(userPetIdFor('My Cat!'), matches(RegExp(r'^user-my-cat-[0-9a-f]{8}$')));
-    expect(userPetIdFor('Little Cat'), matches(RegExp(r'^user-little-cat-[0-9a-f]{8}$')));
+    expect(userPetIdFor('小猫'), matches(RegExp(r'^user-pet-[0-9a-f]{8}$')));
     expect(userPetIdFor('a' * 60), matches(RegExp('^user-${'a' * 32}-[0-9a-f]{8}\$')));
-    final ids = ['Little Cat', 'Little Dog', 'my cat', 'My Cat', 'my-cat', 'my_cat', 'cat', 'Cat', 'a' * 60, 'a' * 61];
+    final ids = ['小猫', '小狗', 'my cat', 'My Cat', 'my-cat', 'my_cat', 'cat', 'Cat', 'a' * 60, 'a' * 61];
     expect({for (final id in ids) userPetIdFor(id)}, hasLength(ids.length));
     // The same pet again: the same id.
-    expect(userPetIdFor('Little Cat'), userPetIdFor('Little Cat'));
+    expect(userPetIdFor('小猫'), userPetIdFor('小猫'));
     expect(isUserPet('user-cat'), isTrue);
     expect(isUserPet('deepy-whale'), isFalse);
   });
@@ -215,8 +215,8 @@ void main() {
 
     final pack = await library.load('user-cat');
     expect(pack.id, 'user-cat');
-    expect(pack.name, 'Little Cat');
-    expect(pack.author, 'Ah Zhou');
+    expect(pack.name, '小猫');
+    expect(pack.author, '阿周');
     expect(pack.dir, dir.path);
     expect((await library.list()).map((p) => p.id), ['user-cat']);
     expect(leftovers(), isEmpty);
@@ -228,27 +228,27 @@ void main() {
   });
 
   test('two pets whose ids differ only outside a folder name both stay', () async {
-    for (final id in ['Little Cat', 'Little Dog', 'my cat', 'my-cat']) {
+    for (final id in ['小猫', '小狗', 'my cat', 'my-cat']) {
       await library.install(
         zip({'pack.json': utf8.encode(jsonEncode(packJson(id: id, name: id))), 'idle.png': png(32, 16)}),
       );
     }
-    expect({for (final p in await library.list()) p.name}, {'Little Cat', 'Little Dog', 'my cat', 'my-cat'});
+    expect({for (final p in await library.list()) p.name}, {'小猫', '小狗', 'my cat', 'my-cat'});
     // The same one again replaces itself.
     final again = await library.install(
-      zip({'pack.json': utf8.encode(jsonEncode(packJson(id: 'Little Cat', name: 'Big Cat'))), 'idle.png': png(32, 16)}),
+      zip({'pack.json': utf8.encode(jsonEncode(packJson(id: '小猫', name: '大猫'))), 'idle.png': png(32, 16)}),
     );
     expect(again.replaced, isTrue);
-    expect({for (final p in await library.list()) p.name}, {'Big Cat', 'Little Dog', 'my cat', 'my-cat'});
+    expect({for (final p in await library.list()) p.name}, {'大猫', '小狗', 'my cat', 'my-cat'});
   });
 
   test('the same pet again replaces it; a different one sits beside it', () async {
     await library.install(zip({'pack.json': utf8.encode(jsonEncode(packJson())), 'idle.png': png(32, 16)}));
     final again = await library.install(
-      zip({'pack.json': utf8.encode(jsonEncode(packJson(name: 'Big Cat'))), 'idle.png': png(32, 16)}),
+      zip({'pack.json': utf8.encode(jsonEncode(packJson(name: '大猫'))), 'idle.png': png(32, 16)}),
     );
     expect(again.replaced, isTrue);
-    expect((await library.load('user-cat')).name, 'Big Cat');
+    expect((await library.load('user-cat')).name, '大猫');
     await library.install(zip({'pack.json': utf8.encode(jsonEncode(packJson(id: 'dog'))), 'idle.png': png(32, 16)}));
     expect((await library.list()).map((p) => p.id), ['user-cat', 'user-dog']);
 
@@ -270,14 +270,14 @@ void main() {
       // As if the app died after moving the old one aside, before the new one went in.
       Directory('${pets().path}/user-cat').renameSync('${pets().path}/.old-123-user-cat');
       Directory('${pets().path}/.staging-124').createSync();
-      expect((await library.list()).map((p) => p.name), ['Little Cat']);
+      expect((await library.list()).map((p) => p.name), ['小猫']);
       expect(leftovers(), isEmpty);
     });
 
     test('read before it is listed: back too', () async {
       await installCat();
       Directory('${pets().path}/user-cat').renameSync('${pets().path}/.old-123-user-cat');
-      expect((await library.load('user-cat')).name, 'Little Cat');
+      expect((await library.load('user-cat')).name, '小猫');
     });
 
     test('a pet brought back from its backup is announced (the overlay reads it again)', () async {
@@ -295,8 +295,8 @@ void main() {
       await installCat();
       // The old one's folder outlived the swap (it couldn't be deleted then).
       final backup = Directory('${pets().path}/.old-5-user-cat')..createSync();
-      File('${backup.path}/pack.json').writeAsStringSync(jsonEncode(packJson(id: 'user-cat', name: 'Old Cat')));
-      expect((await library.list()).map((p) => p.name), ['Little Cat']);
+      File('${backup.path}/pack.json').writeAsStringSync(jsonEncode(packJson(id: 'user-cat', name: '旧猫')));
+      expect((await library.list()).map((p) => p.name), ['小猫']);
       expect(leftovers(), isEmpty);
     });
 
@@ -304,7 +304,7 @@ void main() {
       await installCat();
       // A replacement whose old folder couldn't be deleted then.
       final backup = Directory('${pets().path}/.old-5-user-cat')..createSync();
-      File('${backup.path}/pack.json').writeAsStringSync(jsonEncode(packJson(id: 'user-cat', name: 'Old Cat')));
+      File('${backup.path}/pack.json').writeAsStringSync(jsonEncode(packJson(id: 'user-cat', name: '旧猫')));
       await library.remove('user-cat');
       expect(Directory(backup.path).existsSync(), isFalse);
       expect(await library.list(), isEmpty);
@@ -324,24 +324,24 @@ void main() {
       await expectLater(
         library.install(
           zip({
-            'pack.json': utf8.encode(jsonEncode(packJson(name: 'Big Cat'))),
+            'pack.json': utf8.encode(jsonEncode(packJson(name: '大猫'))),
             'idle.png': Uint8List.sublistView(cut, 0, cut.length - 20),
           }),
         ),
         problem(PetImportProblem.badSheet),
       );
-      expect((await library.list()).map((p) => p.name), ['Little Cat']);
+      expect((await library.list()).map((p) => p.name), ['小猫']);
       // Nor one with a critical chunk the phone's decoder may not know.
       await expectLater(
         library.install(
           zip({
-            'pack.json': utf8.encode(jsonEncode(packJson(name: 'Big Cat'))),
+            'pack.json': utf8.encode(jsonEncode(packJson(name: '大猫'))),
             'idle.png': png(32, 16, chunks: ['ABCD']),
           }),
         ),
         problem(PetImportProblem.badSheet),
       );
-      expect((await library.list()).map((p) => p.name), ['Little Cat']);
+      expect((await library.list()).map((p) => p.name), ['小猫']);
       expect(leftovers(), isEmpty);
     });
   });
@@ -363,7 +363,7 @@ void main() {
       library.install(zip({'pack.json': utf8.encode('{'), 'pet.json': utf8.encode('{}')})),
       problem(PetImportProblem.badPack),
     );
-    expect((await library.load('user-cat')).name, 'Little Cat');
+    expect((await library.load('user-cat')).name, '小猫');
   });
 
   test('failed replacement keeps the previous JSON and sheet byte for byte', () async {
@@ -481,9 +481,9 @@ void main() {
     final pack = PetPack.parse(json, dir: dir.path);
     final warnings = codexImportWarnings(pack);
     expect(warnings, ['roam-left-mirrors-right-track', 'missing-license', 'something-new']);
-    final l10n = lookupL10n(const Locale('en'));
-    expect(codexWarningText(l10n, warnings[0]), 'Walking left mirrors the walking-right row');
-    expect(codexWarningText(l10n, warnings[1]), 'The pack names no license');
+    final l10n = lookupL10n(const Locale('zh'));
+    expect(codexWarningText(l10n, warnings[0]), '往左走用的是往右走那一行的镜像');
+    expect(codexWarningText(l10n, warnings[1]), '包里没写授权');
     // One this app doesn't know yet: shown as it is.
     expect(codexWarningText(l10n, warnings[2]), 'something-new');
     // Any other pet: nothing to say.

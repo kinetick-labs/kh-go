@@ -16,7 +16,7 @@ class _Notices extends FakeCompanionNotices {
   }
 
   final enables = <bool>[];
-  final apps = <CompanionNoticeApp>[(pkg: 'com.tencent.mm', name: 'WeChat', count: 3, icon: null)];
+  final apps = <CompanionNoticeApp>[(pkg: 'com.tencent.mm', name: '微信', count: 3, icon: null)];
 
   @override
   Future<CompanionNoticeStatus> setEnabled(bool value) {
@@ -48,13 +48,13 @@ void main() {
   testWidgets('turning it on asks the listener, and asks for the grant while it is missing', (tester) async {
     final notices = _Notices()..granted = false;
     await pump(tester, notices);
-    expect(find.text('Once this is on, apps that send you notifications show up here'), findsOneWidget);
-    expect(find.text('One more step: let KH Go read notifications'), findsNothing);
+    expect(find.text('开启后收到过通知的 App 会出现在这里'), findsOneWidget);
+    expect(find.text('还差一步：允许 KH Go 读取通知'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('notices-switch')));
     await tester.pumpAndSettle();
     expect(notices.enables, [true]);
-    expect(find.text('One more step: let KH Go read notifications'), findsOneWidget);
+    expect(find.text('还差一步：允许 KH Go 读取通知'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('notices-allow')));
     await tester.pumpAndSettle();
@@ -65,8 +65,8 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
-    expect(find.text('One more step: let KH Go read notifications'), findsNothing);
-    expect(find.text('WeChat'), findsOneWidget);
+    expect(find.text('还差一步：允许 KH Go 读取通知'), findsNothing);
+    expect(find.text('微信'), findsOneWidget);
   });
 
   testWidgets('choosing a level for an app sends it to the listener', (tester) async {
@@ -75,8 +75,8 @@ void main() {
       ..received = 5
       ..said = 1;
     await pump(tester, notices);
-    expect(find.text('5 came in today · she spoke up once'), findsOneWidget);
-    expect(find.text('Off'), findsOneWidget);
+    expect(find.text('今天收到 5 条 · 她说了 1 次'), findsOneWidget);
+    expect(find.text('不看'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('notice-app-com.tencent.mm')));
     await tester.pumpAndSettle();
@@ -84,6 +84,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(notices.levels, {'com.tencent.mm': CompanionNoticeLevel.remember});
-    expect(find.text('Remember'), findsOneWidget);
+    expect(find.text('会记住'), findsOneWidget);
   });
 }

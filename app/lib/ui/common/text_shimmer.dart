@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 import '../theme/motion.dart';
 
-/// Gentle text shimmer primitive: when [active] and `AppMotion.textShimmer` are on, with a restrained rhythm let a light band
-/// Sweeps horizontally across the text ([ShaderMask] + [BlendMode.srcIn]) without changing font size, position, or background.
+/// 轻柔文字扫光原语：在 [active] 且开启 `AppMotion.textShimmer` 时，以克制节奏让一道亮带
+/// 沿文字水平扫过（[ShaderMask] + [BlendMode.srcIn]），不改变字号、位置或背景。
 ///
-/// Performance and restraint conventions:
-/// - Each pass runs [sweep], with an interval of [period]; while idle the controller stops, does not repaint, and does not mount [ShaderMask];
-/// - When [exclusive] is true, only the most recently activated sweep light is allowed on the full screen at a time, preventing multiple states from flickering at once;
-/// - When `!active` or `!AppMotion.textShimmer(context)` (including system-reduced motion), return plain [Text] directly.
+/// 性能与克制约定：
+/// - 每次扫过 [sweep]，间隔 [period]；空闲期间控制器停止、不重绘、不挂载 [ShaderMask]；
+/// - 设 [exclusive] 为 true 时，全屏同一时刻只允许最新激活的一条扫光，防止多条状态同时闪烁；
+/// - 当 `!active` 或 `!AppMotion.textShimmer(context)`（含系统移除动画）时直接返回纯 [Text]。
 class TextShimmer extends StatefulWidget {
   const TextShimmer(
     this.text, {
@@ -33,7 +33,7 @@ class TextShimmer extends StatefulWidget {
   final TextStyle? style;
   final bool active;
 
-  /// Whether to participate in the global single-item mutex (the later-started item takes over, and on finish yields back to other still-running items).
+  /// 是否参与全局单条互斥（后启动的一条接手，结束时再让给其他仍在运行的条目）。
   final bool exclusive;
   final Duration sweep;
   final Duration period;
@@ -50,7 +50,7 @@ class TextShimmer extends StatefulWidget {
 }
 
 class _TextShimmerState extends State<TextShimmer> with SingleTickerProviderStateMixin {
-  /// The item that currently owns sweep-light in global mutually-exclusive mode.
+  /// 全局互斥模式下当前拥有扫光权的条目。
   static _TextShimmerState? _owner;
 
   AnimationController? _sweep;
@@ -76,7 +76,7 @@ class _TextShimmerState extends State<TextShimmer> with SingleTickerProviderStat
       if (!mounted || !_running) return;
       _timer = Timer.periodic(widget.period, (_) => _play());
       if (widget.exclusive) {
-        // Hand off in a timer, not by stopping other controllers in build, to avoid marking sibling subtrees dirty.
+        // 在计时器里交接，不在 build 里停别的控制器，避免标脏兄弟子树。
         _owner?._yieldOwnership();
         _owner = this;
       }
@@ -170,7 +170,7 @@ class _TextShimmerState extends State<TextShimmer> with SingleTickerProviderStat
           if (!sweep.isAnimating) return child!;
           return ShaderMask(
             blendMode: BlendMode.srcIn,
-            // The highlight band is the same width as the text, sweeping from outside the left to outside the right: both start and end are static colors, with no jump.
+            // 亮带与文字同宽，从左外扫至右外：起止端均为静止色，无跳变。
             shaderCallback: (rect) =>
                 LinearGradient(colors: [base, highlight, base])
                     .createShader(Rect.fromLTWH((2 * sweep.value - 1) * rect.width, 0, rect.width, rect.height)),

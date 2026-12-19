@@ -76,12 +76,12 @@ void main() {
       final peer = await SocialIdentity.load(MemorySecretStore());
       const codec = SocialCardCodec();
       final own = await codec.sign(
-        SocialCard(fishId: self.fishId, fishName: 'Little Fish', ownerAlias: 'Host'),
+        SocialCard(fishId: self.fishId, fishName: '小鱼', ownerAlias: '屋主'),
         self,
         updatedAtMs: now.millisecondsSinceEpoch,
       );
       final friend = await codec.sign(
-        SocialCard(fishId: peer.fishId, fishName: 'Little Whale', ownerAlias: 'Neighbor'),
+        SocialCard(fishId: peer.fishId, fishName: '小鲸', ownerAlias: '邻居'),
         peer,
         updatedAtMs: now.millisecondsSinceEpoch,
       );
@@ -96,9 +96,9 @@ void main() {
           guest: own.card,
           host: friend.card,
           at: visitedAt,
-          report: 'Chatted for a while.',
-          guestGift: 'tea',
-          hostGift: 'Shell',
+          report: '聊了会儿天。',
+          guestGift: '茶',
+          hostGift: '贝壳',
         ),
         Uint8List.fromList([1]),
       );

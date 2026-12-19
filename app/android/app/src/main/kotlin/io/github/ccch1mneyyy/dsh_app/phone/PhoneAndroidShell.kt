@@ -12,7 +12,7 @@ object PhoneAndroidShell {
     const val DEFAULT_TIMEOUT_MS = 30_000L
     const val MAX_TIMEOUT_MS = 60_000L
 
-    /** This round's allow key for shell commands (they have no target app). */
+    /** 本轮允许 key for shell commands (they have no target app). */
     const val GRANT = "android-shell"
     data class Request(val command: String, val timeoutMs: Long)
 

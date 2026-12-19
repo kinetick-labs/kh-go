@@ -21,7 +21,7 @@ enum HostLinkPhase {
   reconnecting,
 
   /// Gave up: a non-retryable error (auth, host key, missing dsh) or too
-  /// many attempts. Needs the person to act or to tap "Retry".
+  /// many attempts. Needs the person to act or to tap "重试".
   failed,
 }
 
@@ -52,7 +52,7 @@ class HostLinkError implements Exception {
   /// One sentence for the UI; diagnostics and recovery steps belong in detail.
   final String message;
 
-  /// Raw technical detail (exception text, remote log tail) for 'Details'.
+  /// Raw technical detail (exception text, remote log tail) for "详情".
   final String? detail;
 
   /// Network-ish failures are retried automatically; the rest need the person.
@@ -65,7 +65,7 @@ class HostLinkError implements Exception {
   String toString() => detail == null ? message : appL10n.remoteErrorDetail(message, detail!);
 }
 
-/// How a KH Go Remote tunnel travels: straight to the computer (LAN or P2P),
+/// How a DSH Remote tunnel travels: straight to the computer (LAN or P2P),
 /// through a TURN server, or through the Server's relay.
 enum RelayPath {
   lan,
@@ -212,10 +212,10 @@ class HostLinkStatus {
   final int attempt;
   final DateTime? nextRetryAt;
 
-  /// Optional one-line progress note ("Reusing the already running KH Go"...).
+  /// Optional one-line progress note ("复用已在运行的 DSH" …).
   final String? detail;
 
-  /// KH Go Remote, connected: how the tunnel travels.
+  /// DSH Remote, connected: how the tunnel travels.
   final RelayPath? path;
   final RemoteNetworkStatus? network;
 
@@ -259,7 +259,7 @@ class HostLinkStatus {
   String toString() => 'HostLinkStatus($phase, step: $step, attempt: $attempt, error: $error)';
 }
 
-/// A connection to one non-local KH Go host, SSH or relay.
+/// A connection to one non-local DSH host, SSH or relay.
 ///
 /// [open] resolves with the first ready [DshClient]; later the link keeps
 /// itself alive (keepalive, network changes, backoff) and publishes a fresh
@@ -281,7 +281,7 @@ abstract class HostLink {
   /// Network changed / app resumed: check now instead of waiting for backoff.
   void kick();
 
-  /// Gives up any backoff and tries again from scratch (the "Retry" button).
+  /// Gives up any backoff and tries again from scratch (the "重试" button).
   void retry();
 
   Future<void> close();

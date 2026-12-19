@@ -1,7 +1,7 @@
-// Native mirror of the official Agent preset settings section
+// Native mirror of the official Agent 预设 settings section
 // (`dsh-client-ui-agent-preset`): the presets, which one new conversations
-// use, each preset's YAML, and — natively — New / Copy / Edit (handed to
-// creator mode with the exact bundle, preset_editor/) and Delete (removes the
+// use, each preset's YAML, and — natively — 新建 / 复制 / 编辑 (handed to
+// creator mode with the exact bundle, preset_editor/) and 删除 (removes the
 // bundle that declares a custom preset).
 
 import 'dart:async';

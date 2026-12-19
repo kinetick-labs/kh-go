@@ -1,61 +1,61 @@
-# Native for free
+# 不写 App 代码就原生显示的东西
 
-Six things in a KH Go plugin already show natively in the dsh-go app, with no dsh-go-specific code (the sixth needs one function). Use them before reaching for [slots](slots.md).
+DSH 插件里有六样东西，dsh-go App 已经用原生界面画，不需要任何 dsh-go 专属代码（第 6 样只多一个函数）。先把这些用足，再考虑[插槽](slots.md)。
 
-| In your plugin | In the app | How native | Hosts |
+| 插件里写了 | App 里出现在 | 原生程度 | 主机 |
 |---|---|---|---|
-| Slash commands (`ctx.commands`) | The composer's `/` menu; results in the chat | Fully | All |
-| Skills (`SKILL.md`) | The `/` menu's skill group, the Skills page | Fully | All |
-| Plugin settings (an exported `Config`, live-editable fields) | Plugin details and the plugin group in Settings: a native form | Fully | On-device, SSH; relay depends on the host |
-| Tools (`defineTool`) | The tool row: icon + name + one-line summary; expands to arguments and result | Generic | All |
-| Teaching the model to write ` ```dsh-ui ` blocks (in a skill or system prompt) | Charts, metrics, comparisons and options in replies | Fully | All |
-| `"dsh-go/view"` in a tool's `presentationMeta` | A native card in the tool row | Fully | All |
+| 斜杠命令（`ctx.commands`） | 输入框 `/` 菜单；执行结果显示在对话里 | 完全原生 | 全部 |
+| 技能（`SKILL.md`） | `/` 菜单的技能组、「技能」页 | 完全原生 | 全部 |
+| 插件配置（导出 `Config`，可在线修改的字段） | 插件详情页、设置里的插件分组：原生表单 | 完全原生 | 本机、SSH；中转视主机而定 |
+| 工具（`defineTool`） | 对话里的工具行：图标 + 名字 + 一行摘要，展开看参数和结果 | 通用样式 | 全部 |
+| 教模型输出 ` ```dsh-ui ` 代码块（写进技能或系统提示） | 助手消息里的图表、指标、对比卡、选项 | 完全原生 | 全部 |
+| 工具的 `presentationMeta` 里放 `"dsh-go/view"` | 工具行展开区的原生卡片 | 完全原生 | 全部 |
 
-## The tool row's summary
+## 工具行的摘要怎么取
 
-Without a card the app uses the generic tool row. The name is the tool name (`mcp__server__tool` shows the last part); the summary is the first non-empty string argument in this order:
+工具没有卡片时，App 用通用工具行。名字就是工具名（`mcp__服务__工具` 只取最后一段），摘要按下面的顺序取第一个非空的字符串参数：
 
-`command` → `file_path` → `path` → `pattern` → `query` → `url` → `description` → `prompt` → `name` → the first other string argument
+`command` → `file_path` → `path` → `pattern` → `query` → `url` → `description` → `prompt` → `name` → 其余参数里第一个字符串
 
-So name the argument that best describes a call `query`, `url`, `path` or `name`, and the collapsed row reads well. With a card, the summary is the view's `title`.
+所以给工具起参数名时，把最能说明这次调用的那个参数叫 `query`、`url`、`path` 或 `name`，折叠的工具行就好读。有卡片时，摘要改用视图的 `title`。
 
-## Settings forms
+## 插件配置的原生表单
 
-Your exported `Config` (schemastery) becomes a native settings page, reached from the plugin's details and Settings › Engine parameters › Plugins. `.volatile()` fields apply as they change; the rest apply when the person taps Save, which reloads the plugin. Secret fields (`role('secret')`) are write-only. Nested objects become groups, `.collapse()` groups start folded, and a `description` written as `{ zh, en }` follows the app's language. If your plugin has its own web settings page, register `configure({ auto: false })` in `apply`: the app puts "Set up on the web" at the top and still draws every field it can.
+插件导出的 `Config`（schemastery）会画成原生设置页，入口在插件详情和 设置 › 引擎参数 › 插件。`.volatile()` 的字段改了立即生效，其余字段点「保存」后重新载入插件。密钥类字段（`role('secret')`）只写不读。对象嵌套成组，`.collapse()` 的组默认折叠；`description` 写成 `{ zh, en }` 两种语言。插件自带网页设置页时，在 `apply` 里注册 `configure({ auto: false })`，App 会在页首给出「在网页版设置」，原生能画的字段照样画。
 
-Every field shows on a host whose dsh-go bridge serves `/dsh-go/v1/plugin-config`; elsewhere the app only gets volatile fields. Bind secrets to a credential with a `role('credential-ref')` field: a bare `role('secret')` shows whether it is set but can't be filled in from the app ([design](../../design/plugin-config.md)).
+主机装有提供 `/dsh-go/v1/plugin-config` 的 dsh-go bridge 时，所有字段都会出现；否则 App 只拿得到 volatile 字段。密钥要用 `role('credential-ref')` 绑定到凭据，裸的 `role('secret')` 在 App 里只显示是否已设置、不能填写（[设计](../design/plugin-config.md)）。
 
-## dsh-ui blocks
+## dsh-ui 代码块
 
-When the model writes a ` ```dsh-ui ` block, the app draws it natively; the web UI shows code. It understands the first 10 [components](components.md) (not the six plugin-only ones); keep it ≤ 4 KiB and 40 nodes (long output is slow). Good for "draw a chart when it helps", e.g. in your plugin's skill:
+模型在回复里写一个 ` ```dsh-ui ` 代码块，App 画成原生视图；网页版显示成代码。组件是[组件目录](components.md)的前 10 个（插件视图独有的 6 个不认），建议 ≤ 4 KiB、40 个节点（模型输出越长越慢）。适合「让模型在需要时画个图」，例如在插件的技能里写：
 
 ~~~markdown
-To compare numbers, output a chart in a ```dsh-ui block: {"type":"chart","kind":"bar","categories":[…],"series":[{"values":[…]}]}
+需要比较数值时，用 ```dsh-ui 代码块输出一个 chart：{"type":"chart","kind":"bar","categories":[…],"series":[{"values":[…]}]}
 ~~~
 
-`options` / `confirm` in a model's view send a message back to the model when tapped; the same components in a plugin view go to the plugin (see [Actions and effects](actions.md)).
+模型输出的视图里，`options` / `confirm` 被点按后会以一条消息发回模型；插件视图里的同名组件走插件自己的处理（见[动作与效果](actions.md)）。
 
-### Live cards
+### 交互卡
 
-A block whose root has `"v": 2` is a live card: it may carry `data` (starting values) and `calc` (derived values), and use sliders, steppers, segmented choices, forms, a function `plot` and a self-checking `quiz`, with formulas such as `{"=": "price*qty"}` wherever a number goes. As the user drags or taps, the card recomputes on the phone without messaging the model; only a form's Submit, and any `options` / `confirm` the card still holds, send a message back. Live-card formulas add `^`, comparisons, `if` and common math functions to the plugin-view language. See the [live card design](../../design/dsh-ui-live-cards.md) (Chinese) for the syntax and limits.
+根节点写 `"v": 2` 的代码块是交互卡：可以带 `data`（初始值）和 `calc`（派生值），放滑块、步进器、分段选择、表单、函数图 `plot` 和自判对错的 `quiz`，数值处写公式 `{"=": "price*qty"}`。用户拖动、点选后卡片在手机上当场重算，不发消息给模型；会发消息的只有表单的「提交」和卡里照样能放的 `options` / `confirm`。交互卡的公式比插件视图多了 `^`、比较、`if` 和常用数学函数。写法与上限见[交互卡设计](../design/dsh-ui-live-cards.md)。
 
-### The genui dialect
+### genui 写法
 
-On a host with `@changfenhuang/dsh-genui`, the model writes genui's own JSON in the same ` ```dsh-ui ` block (a root of `{ title?, items: [...] }`). The app recognises it and draws what it can match as a native, read-only card instead of raw JSON:
+装了 `@changfenhuang/dsh-genui` 的主机，模型会在同样的 ` ```dsh-ui ` 代码块里写 genui 自己的 JSON（根是 `{ title?, items: [...] }`）。App 认得出它，把能对上的部分换成原生只读卡片，不再显示原始 JSON：
 
-| genui | Native |
+| genui | 原生 |
 |---|---|
-| `stat` / `hero` (`delta`, `spark`) | `metric` (tone from the sign, `spark` as a trend line) |
-| A `grid` of numbers only | A row of metrics |
-| `callout` | A tinted panel |
-| `progress` (`variant: ring`) | A ring progress |
-| `chart`, `table`, `keyvalue`, `list`, `steps`, `timeline`, `tabs`, `accordion`, `code`, `diff` | The matching native components |
-| `image` / `image-group` | `image` / a gallery (`data:` only) |
-| Buttons, forms and other interactive parts | One "Interactive part" tag |
-| `echart`, `svg`, `mermaid`, maps, scenes and the like | A "… · View in KH Go Web" tag; a run of them folds into one |
+| `stat` / `hero`（`delta`、`spark`） | `metric`（涨跌定色调，`spark` 成趋势线） |
+| 全是数字的 `grid` | 一行指标 |
+| `callout` | 着色面板 |
+| `progress`（`variant: ring`） | 环形进度 |
+| `chart`、`table`、`keyvalue`、`list`、`steps`、`timeline`、`tabs`、`accordion`、`code`、`diff` | 对应的原生组件 |
+| `image` / `image-group` | `image` / 图集（只认 `data:`） |
+| 按钮、表单这类交互组件 | 一个「可交互内容」标签 |
+| `echart`、`svg`、`mermaid`、地图、三维场景等 | 「… · 在网页版查看」标签，连着的几个合成一个 |
 
-The card is read-only: nothing to tap, nothing sent. A block with nothing to match is one line, "This block shows in KH Go Web", with no resend. To have the app draw more of it, have your skill ask for the components in the left column.
+卡片只读：没有按钮能点，也不会发消息。整块对不上时显示一行「这块内容在网页版查看」，没有「让它重发」。想让 App 画得更完整，就在技能里让模型写上面左列能对上的组件。
 
-## When you need slots
+## 什么时候需要插槽
 
-Only for what the six above cannot do: capsules above the composer, the reply menu, the status strip, native panels. See [Slots](slots.md).
+上面六样覆盖不到的，才需要 `package.json` 里的 `dshGo` 清单：输入框上方的胶囊、消息长按菜单、输入框上方的状态条、原生面板。见[插槽参考](slots.md)。

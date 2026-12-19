@@ -1,7 +1,7 @@
 /// Engine-side speech recognition (`speech/*`), served only while the
 /// optional voice-input bundle is enabled.
 ///
-/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-experimental-api-speech-to-text`
+/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-experimental-api-speech-to-text`
 /// typings and Remote descriptors, `dsh-experimental-speech-to-text` wave
 /// validator, and a throwaway `dsh web`, which answers HTTP 404 "not served"
 /// while the bundle is off). Recognition is whole-recording only: the client

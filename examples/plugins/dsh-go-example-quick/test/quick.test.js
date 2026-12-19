@@ -51,7 +51,7 @@ test('译成英文: clipboard into a translation request, never sent', async () 
   assert.deepEqual(long.issues, [])
 })
 
-/** A fake KH Go llm service streaming `reply` (or failing), as prepareCall/stream do. */
+/** A fake DSH llm service streaming `reply` (or failing), as prepareCall/stream do. */
 function fakeModel(reply, { fail = false, delayMs = 0 } = {}) {
   const calls = []
   const llm = {

@@ -15,7 +15,7 @@ mkdirSync(work, {mode: 0o700});
 const root = realpathSync(work);
 const preload = join(root, 'runtime/ohos/preload.mjs');
 mkdirSync(dirname(preload), {recursive: true, mode: 0o700});
-writeFileSync(preload, '// Empty diagnostic preload: isolate main-heap recovery, not a full KH Go session.\n', {mode: 0o600});
+writeFileSync(preload, '// Empty diagnostic preload: isolate main-heap recovery, not a full DSH session.\n', {mode: 0o600});
 const library = values.library ? resolve(values.library) : join(resolve(values.frameworks), 'DshNodeHost.framework/DshNodeHost');
 const nativeDirectory = resolve(values['native-dir'] ?? values.frameworks ?? dirname(library));
 const env = {...process.env, DSH_GO_OHOS_NATIVE_LIBRARY_DIR: nativeDirectory, SIMCTL_CHILD_DSH_GO_OHOS_NATIVE_LIBRARY_DIR: nativeDirectory};

@@ -1,4 +1,4 @@
-// Local engine → Linux environment (iOS): what the section offers in each state, and what it asks the
+// 本机引擎 → Linux 环境 (iOS): what the section offers in each state, and what it asks the
 // installer to do.
 
 import 'dart:async';
@@ -103,14 +103,14 @@ void main() {
   testWidgets('an app built without Linux offers nothing', (tester) async {
     installer = _Installer(_status('notInstalled', available: false));
     await show(tester);
-    expect(find.text('Linux environment'), findsNothing);
+    expect(find.text('Linux 环境'), findsNothing);
   }, variant: ios);
 
   testWidgets('not installed: one tap starts it, the steps show, and it can be stopped', (tester) async {
     installer = _Installer(_status('notInstalled'));
     await show(tester);
-    expect(find.text('Linux environment'), findsOneWidget);
-    await tester.tap(find.text('Install the Linux environment'));
+    expect(find.text('Linux 环境'), findsOneWidget);
+    await tester.tap(find.text('安装 Linux 环境'));
     await tester.pump();
     expect(installer.calls, ['install']);
 
@@ -121,8 +121,8 @@ void main() {
     installer.emit({'type': 'progress', 'step': 'download', 'done': 1, 'total': 2});
     await tester.pump();
     await tester.pump();
-    expect(find.text('Downloading · 50%'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    expect(find.text('正在下载 · 50%'), findsOneWidget);
+    await tester.tap(find.text('取消'));
     await tester.pump();
     expect(installer.calls, ['install', 'cancel']);
 
@@ -130,8 +130,8 @@ void main() {
     installer.emit({'type': 'progress', 'step': 'publish', 'done': 0, 'total': 1});
     await tester.pump();
     await tester.pump();
-    expect(find.text('Finishing · 0%'), findsOneWidget);
-    expect(find.text('Cancel'), findsNothing);
+    expect(find.text('即将完成 · 0%'), findsOneWidget);
+    expect(find.text('取消'), findsNothing);
   }, variant: ios);
 
   testWidgets('installed: what it is, its size, and a confirmed uninstall', (tester) async {
@@ -139,63 +139,63 @@ void main() {
     await show(tester);
     expect(find.text('Alpine 3.24.4'), findsOneWidget);
     expect(find.text('9.0 MB'), findsOneWidget);
-    await tester.tap(find.text('Uninstall the Linux environment'));
+    await tester.tap(find.text('卸载 Linux 环境'));
     await tester.pumpAndSettle();
     expect(installer.calls, isEmpty);
-    await tester.tap(find.text('Uninstall').last);
+    await tester.tap(find.text('卸载').last);
     await tester.pumpAndSettle();
     expect(installer.calls, ['uninstall']);
-    expect(find.text('Install the Linux environment'), findsOneWidget);
+    expect(find.text('安装 Linux 环境'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('installed while the engine runs: it says the engine has to restart', (tester) async {
     installer = _Installer(_status('notInstalled'));
     await show(tester, engine: RuntimePhase.running);
-    await tester.tap(find.text('Install the Linux environment'));
+    await tester.tap(find.text('安装 Linux 环境'));
     await tester.pump();
     installer.installing!.complete(installer.current = _status('installed', installed: true));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Installed. Restart the engine on this phone for commands to use it.'), findsOneWidget);
+    expect(find.text('已装好。重启本机引擎后，命令才会用上它。'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('a failed download says why; a cancelled one says nothing', (tester) async {
     installer = _Installer(_status('notInstalled'))..failure = PlatformException(code: 'ios_guest_network');
     await show(tester);
-    await tester.tap(find.text('Install the Linux environment'));
+    await tester.tap(find.text('安装 Linux 环境'));
     await tester.pump();
     await tester.pump();
-    expect(find.text("The download didn't work. Check the connection and try again."), findsOneWidget);
+    expect(find.text('下载没成功。检查网络后再试一次。'), findsOneWidget);
 
     installer.failure = PlatformException(code: 'ios_guest_cancelled');
-    await tester.tap(find.text('Install the Linux environment'));
+    await tester.tap(find.text('安装 Linux 环境'));
     await tester.pump();
     await tester.pump();
-    expect(find.text("The download didn't work. Check the connection and try again."), findsNothing);
+    expect(find.text('下载没成功。检查网络后再试一次。'), findsNothing);
   }, variant: ios);
 
   testWidgets('paused after a run that did not finish: it says why, and one tap turns it back on', (tester) async {
     installer = _Installer(_status('installed', installed: true, suspended: true));
     await show(tester, engine: RuntimePhase.running);
-    expect(find.text('Paused'), findsOneWidget);
-    expect(find.textContaining('A Linux command was still running'), findsOneWidget);
-    await tester.tap(find.text('Turn Linux back on'));
+    expect(find.text('已暂停'), findsOneWidget);
+    expect(find.textContaining('已先暂停 Linux'), findsOneWidget);
+    await tester.tap(find.text('重新启用 Linux 环境'));
     await tester.pump();
     await tester.pump();
     expect(installer.calls, ['resume']);
-    expect(find.text('Paused'), findsNothing);
-    expect(find.text('Turn Linux back on'), findsNothing);
-    expect(find.text('Turned back on. Restart the local engine for commands to use it.'), findsOneWidget);
+    expect(find.text('已暂停'), findsNothing);
+    expect(find.text('重新启用 Linux 环境'), findsNothing);
+    expect(find.text('已重新启用。重启本机引擎后，命令才会用上它。'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('turning it back on while Linux is still busy says to wait', (tester) async {
     installer = _Installer(_status('installed', installed: true, suspended: true))
       ..failure = PlatformException(code: 'ios_guest_busy');
     await show(tester);
-    await tester.tap(find.text('Turn Linux back on'));
+    await tester.tap(find.text('重新启用 Linux 环境'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Linux is still in use. Try again once the command stops, or reopen the app.'), findsOneWidget);
-    expect(find.text('Turn Linux back on'), findsOneWidget);
+    expect(find.text('Linux 环境还在使用。等命令停下再试，不行就重新打开 App。'), findsOneWidget);
+    expect(find.text('重新启用 Linux 环境'), findsOneWidget);
   }, variant: ios);
 }

@@ -1,7 +1,7 @@
 // The Dart side of the out-of-app pet (MethodChannel `dsh/pet_overlay`;
 // native: android/.../pet/PetOverlayPlugin.kt). Dart pushes every new
 // [PetState] (and says when a brought pet's files changed); the overlay's own
-// switches, "Always show", "Don't show again today" and the permission live natively and
+// switches, 「一直显示」, 「今天不再显示」 and the permission live natively and
 // are read and set here. Rules:
 // `docs/design/pets.md` §2.7, §6.
 //
@@ -20,7 +20,7 @@ enum PetOverlayPermission {
   /// The phone-control accessibility service is on: its overlay needs nothing else.
   accessibility,
 
-  ///  "Display over other apps"  works.
+  /// 「显示在其他应用上层」 works.
   granted,
 
   /// The system reports the permission, but the window was refused: a
@@ -89,14 +89,14 @@ class PetOverlayStatus {
 
   final bool native;
 
-  /// The person turned "Show Outside App" on (it may still lack the permission).
+  /// The person turned 「App 外显示」 on (it may still lack the permission).
   final bool enabled;
 
-  /// "Always show" instead of "Show when active".
+  /// 「一直显示」 instead of 「有事时显示」.
   final bool alwaysShow;
   final PetOverlayPermission permission;
 
-  ///  "Don't show again today"  until midnight.
+  /// 「今天不再显示」 until midnight.
   final bool snoozed;
 
   /// The pet is on screen right now.
@@ -105,14 +105,14 @@ class PetOverlayStatus {
   /// Android: the screen is awake and unlocked; null on older native hosts.
   final bool? interactive;
 
-  /// Android API level (Android 13 = 33: sideloaded apps hit "Restricted Settings").
+  /// Android API level (Android 13 = 33: sideloaded apps hit 「受限制的设置」).
   final int sdk;
 
   /// `Build.MANUFACTURER`, for the vendor-specific guide.
   final String manufacturer;
 
   /// Not native: set by [PetOverlayController] when a trip to system
-  /// settings came back without the permission (the row says "Not authorized").
+  /// settings came back without the permission (the row says 「未授权」).
   final bool refused;
 
   /// The native companion bubble is still attached to its current line.
@@ -135,7 +135,7 @@ class PetOverlayStatus {
   final bool pipActive;
   final bool phoneTaskActive;
 
-  /// The phone task was paused from picture-in-picture and waits for Continue or Stop in the app.
+  /// The phone task was paused from picture-in-picture and waits for 继续 or 停止 in the app.
   final bool taskPaused;
 
   /// Why it stopped (`overlay_...`), or null.
@@ -342,10 +342,10 @@ class PetOverlayChannel {
 
   Future<PetOverlayStatus> setAlwaysShow(bool on) => _call('setAlwaysShow', {'on': on});
 
-  /// Ends "Don't show again today".
+  /// Ends 「今天不再显示」.
   Future<PetOverlayStatus> unsnooze() => _call('unsnooze');
 
-  /// Opens "Display over other apps"  for this app (else its app info page).
+  /// Opens 「显示在其他应用上层」 for this app (else its app info page).
   Future<bool> requestPermission() => _bool('requestPermission');
 
   /// Opens the app's system info page (restricted settings, vendor switches).
@@ -375,7 +375,7 @@ class PetOverlayChannel {
     return _statusEvents.stream;
   }
 
-  /// "Pet Settings" tapped in the floating pet's menu: the app is coming to the
+  /// 「宠物设置」 tapped in the floating pet's menu: the app is coming to the
   /// front; open the pet settings page.
   Stream<void> get settingsRequests {
     _listen();
@@ -479,7 +479,7 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
     return state;
   }
 
-  ///  "Show outside app"  on: with the accessibility overlay or a working
+  /// 「App 外显示」 on: with the accessibility overlay or a working
   /// permission it just turns on; otherwise to system settings first.
   Future<void> turnOn() async {
     final s = await _channel.setEnabled(true);
@@ -504,7 +504,7 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
 
   Future<void> unsnooze() async => _set(await _channel.unsnooze());
 
-  /// To "Display over other apps"  again (the restricted-settings guide): the
+  /// To 「显示在其他应用上层」 again (the restricted-settings guide): the
   /// switch turns on with it, so coming back granted is all it takes.
   Future<bool> openPermission() async {
     _set(await _channel.setEnabled(true));
@@ -514,7 +514,7 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
 
   Future<bool> openAppDetails() => _channel.openAppDetails();
 
-  /// iOS: on or off (the native side explains and asks before on), and Always Show.
+  /// iOS: on or off (the native side explains and asks before on), and 一直显示.
   Future<void> iosSetEnabled(bool on) async => _set(await _channel.iosStep('setEnabled', {'enabled': on}));
 
   Future<void> iosSetAlwaysShow(bool on) async => _set(await _channel.iosStep('setAlwaysShow', {'on': on}));
@@ -522,7 +522,7 @@ class PetOverlayController extends Notifier<PetOverlayStatus> {
   /// iOS: back after a stop (system closed it, the phone locked, audio taken over).
   Future<void> iosResume() async => _set(await _channel.iosStep('unsnooze'));
 
-  /// iOS: the native Continue / Stop question for a phone task paused from picture-in-picture.
+  /// iOS: the native 继续 / 停止 question for a phone task paused from picture-in-picture.
   Future<void> iosReviewPausedTask() async => _set(await _channel.iosStep('reviewPausedTask'));
 
   Future<void> iosStart() async {

@@ -36,10 +36,10 @@ final class PresetCodec {
     try {
       document = jsonDecode(sourceText.startsWith('\uFEFF') ? sourceText.substring(1) : sourceText);
     } on FormatException {
-      throw TavernPresetImportError([_issue(r'$', 'invalid-json', 'The file is not valid JSON.')]);
+      throw TavernPresetImportError([_issue(r'$', 'invalid-json', '文件不是有效的 JSON。')]);
     }
     if (document is! Map<String, Object?>) {
-      throw TavernPresetImportError([_issue(r'$', 'object-required', 'The preset must be a JSON object.')]);
+      throw TavernPresetImportError([_issue(r'$', 'object-required', '预设必须是 JSON 对象。')]);
     }
     final validation = _Validation();
     Map<String, Object?> raw;
@@ -59,7 +59,7 @@ final class PresetCodec {
           validation.add(
             r'$.preset.data.extensions.dshgo.presetEnvelope',
             'conflicting-envelope-carrier',
-            'The embedded carrier differs from the current share wrapper; the wrapper origin cannot be determined losslessly.',
+            '内嵌载体与当前分享外壳不同，无法无损确定外壳来源。',
           );
         }
       }
@@ -104,11 +104,11 @@ final class PresetCodec {
       validation.envelope(retained, requireData: false);
       final extensions = value['extensions'];
       if (extensions != null && extensions is! Map<String, Object?>) {
-        validation.add(r'$.extensions', 'object-required', 'Saving the share wrapper requires an object-type extensions.');
+        validation.add(r'$.extensions', 'object-required', '保存分享外壳需要对象类型的 extensions。');
       }
       final dshgo = extensions is Map<String, Object?> ? extensions['dshgo'] : null;
       if (dshgo != null && dshgo is! Map<String, Object?>) {
-        validation.add(r'$.extensions.dshgo', 'object-required', 'Saving the share wrapper requires an object-type dshgo.');
+        validation.add(r'$.extensions.dshgo', 'object-required', '保存分享外壳需要对象类型的 dshgo。');
       }
       validation.throwIfInvalid();
       (retained['preset']! as Map<String, Object?>).remove('data');
@@ -147,61 +147,61 @@ final class _Validation {
   void raw(Map<String, Object?> value, String path) {
     final extension = value['extensions'];
     if (extension != null && extension is! Map<String, Object?>) {
-      add('$path.extensions', 'object-required', 'extensions must be an object or null.');
+      add('$path.extensions', 'object-required', 'extensions 必须是对象或 null。');
     }
     final dshgo = extension is Map<String, Object?> ? extension['dshgo'] : null;
     if (dshgo != null && dshgo is! Map<String, Object?>) {
-      add('$path.extensions.dshgo', 'object-required', 'The dshgo extension must be an object or null.');
+      add('$path.extensions.dshgo', 'object-required', 'dshgo 扩展必须是对象或 null。');
     }
     if (dshgo is Map<String, Object?> && dshgo.containsKey('prefill')) {
       final prefill = dshgo['prefill'];
       if (prefill is! Map<String, Object?>) {
-        add('$path.extensions.dshgo.prefill', 'object-required', 'The enhanced prefill setting must be an object.');
+        add('$path.extensions.dshgo.prefill', 'object-required', '增强预填充设置必须是对象。');
       } else {
         if (prefill.containsKey('enabled') && prefill['enabled'] is! bool) {
-          add('$path.extensions.dshgo.prefill.enabled', 'boolean-required', 'enabled must be a boolean.');
+          add('$path.extensions.dshgo.prefill.enabled', 'boolean-required', 'enabled 必须是布尔值。');
         }
         if (prefill.containsKey('target') && !const ['content', 'reasoning'].contains(prefill['target'])) {
-          add('$path.extensions.dshgo.prefill.target', 'invalid-prefill-target', 'target must be content or reasoning.');
+          add('$path.extensions.dshgo.prefill.target', 'invalid-prefill-target', 'target 必须为 content 或 reasoning。');
         }
       }
     }
     if (value.containsKey('dsh_prefill_target') &&
         !const ['content', 'reasoning'].contains(value['dsh_prefill_target'])) {
-      add('$path.dsh_prefill_target', 'invalid-prefill-target', 'dsh_prefill_target must be content or reasoning.');
+      add('$path.dsh_prefill_target', 'invalid-prefill-target', 'dsh_prefill_target 必须为 content 或 reasoning。');
     }
     if (value.containsKey('assistant_prefill') && value['assistant_prefill'] is! String) {
       value['assistant_prefill'] = presetContent(value['assistant_prefill']);
-      normalized('$path.assistant_prefill', 'assistant_prefill has been converted to a string using ST text-reading rules.');
+      normalized('$path.assistant_prefill', 'assistant_prefill 已按 ST 文本读取规则转为字符串。');
     }
     final identifiers = <String>{};
     final prompts = value['prompts'];
     if (value.containsKey('prompts') && prompts is! List<Object?>) {
-      add('$path.prompts', 'array-required', 'prompts must be an array; older formats may omit this field.');
+      add('$path.prompts', 'array-required', 'prompts 必须是数组；旧格式可省略此字段。');
     }
     if (prompts is List<Object?>) {
       for (var index = 0; index < prompts.length; index++) {
         final prompt = prompts[index];
         final location = '$path.prompts[$index]';
         if (prompt is! Map<String, Object?>) {
-          add(location, 'object-required', 'Prompt entries must be objects.');
+          add(location, 'object-required', '提示词条目必须是对象。');
           continue;
         }
         final candidate = prompt['identifier'];
         final id = candidate is String && candidate.isNotEmpty ? candidate : null;
         if (id == null) {
-          add('$location.identifier', 'invalid-identifier', 'identifier must be a non-empty string.');
+          add('$location.identifier', 'invalid-identifier', 'identifier 必须是非空字符串。');
         } else if (!identifiers.add(id)) {
-          add('$location.identifier', 'duplicate-identifier', 'Duplicate prompt identifier.', identifier: id);
+          add('$location.identifier', 'duplicate-identifier', '提示词 identifier 重复。', identifier: id);
         }
         if (!prompt.containsKey('role')) {
           prompt['role'] = 'system';
-          normalized('$location.role', 'The missing role has been set to system.', identifier: id);
+          normalized('$location.role', '缺省 role 已设为 system。', identifier: id);
         } else {
           final role = prompt['role'];
           final canonical = role is String ? role.trim().toLowerCase() : null;
           if (!const ['system', 'user', 'assistant', 'model'].contains(canonical)) {
-            add('$location.role', 'invalid-role', 'role must be system, user, or assistant.', identifier: id);
+            add('$location.role', 'invalid-role', 'role 必须是 system、user 或 assistant。', identifier: id);
           } else {
             final result = canonical == 'model' ? 'assistant' : canonical!;
             if (result != role) {
@@ -214,10 +214,10 @@ final class _Validation {
         _integer(prompt, 'injection_depth', location, id);
         if (prompt.containsKey('content') && prompt['content'] is! String) {
           prompt['content'] = presetContent(prompt['content']);
-          normalized('$location.content', 'content has been converted to a string using ST text-reading rules.', identifier: id);
+          normalized('$location.content', 'content 已按 ST 文本读取规则转为字符串。', identifier: id);
         }
         if (prompt.containsKey('contextFiles') || prompt.containsKey('contextFile')) {
-          warning(location, 'attachments-preserved', 'Preset attachments are preserved as-is; this interface does not yet inject images or files.', identifier: id);
+          warning(location, 'attachments-preserved', '预设附件原样保留，本接口尚不注入图片或文件。', identifier: id);
         }
       }
     }
@@ -228,7 +228,7 @@ final class _Validation {
 
   void _order(Object? groups, String path, Set<String> identifiers) {
     if (groups != null && groups is! List<Object?>) {
-      add('$path.prompt_order', 'array-required', 'prompt_order must be an array or null.');
+      add('$path.prompt_order', 'array-required', 'prompt_order 必须是数组或 null。');
     }
     if (groups is! List<Object?>) {
       return;
@@ -237,16 +237,16 @@ final class _Validation {
       final group = groups[groupIndex];
       final groupPath = '$path.prompt_order[$groupIndex]';
       if (group is! Map<String, Object?>) {
-        add(groupPath, 'object-required', 'Order groups must be objects.');
+        add(groupPath, 'object-required', '顺序组必须是对象。');
         continue;
       }
       final order = group['order'];
       if (order == null) {
-        warning('$groupPath.order', 'empty-order', 'A missing or null order list stays an empty group and does not borrow from other groups.');
+        warning('$groupPath.order', 'empty-order', '缺省或 null 顺序表保持空组，不借用其他组。');
         continue;
       }
       if (order is! List<Object?>) {
-        add('$groupPath.order', 'array-required', 'order must be an array or null.');
+        add('$groupPath.order', 'array-required', 'order 必须是数组或 null。');
         continue;
       }
       final seen = <String>{};
@@ -254,21 +254,21 @@ final class _Validation {
         final entry = order[index];
         final location = '$groupPath.order[$index]';
         if (entry is! Map<String, Object?>) {
-          add(location, 'object-required', 'Order entries must be objects.');
+          add(location, 'object-required', '顺序条目必须是对象。');
           continue;
         }
         final candidate = entry['identifier'];
         final id = candidate is String && candidate.isNotEmpty ? candidate : null;
         if (id == null) {
-          add('$location.identifier', 'invalid-identifier', 'The order identifier must be a non-empty string.');
+          add('$location.identifier', 'invalid-identifier', '顺序 identifier 必须是非空字符串。');
         } else if (!seen.add(id)) {
-          add('$location.identifier', 'duplicate-order-identifier', 'Duplicate order identifier in the same group.', identifier: id);
+          add('$location.identifier', 'duplicate-order-identifier', '同组顺序 identifier 重复。', identifier: id);
         } else if (!identifiers.contains(id)) {
-          warning('$location.identifier', 'missing-prompt', 'The order list references a prompt that does not exist.', identifier: id);
+          warning('$location.identifier', 'missing-prompt', '顺序表引用了不存在的提示词。', identifier: id);
         }
         if (entry['enabled'] is! bool) {
           entry['enabled'] = presetTruthy(entry['enabled']);
-          normalized('$location.enabled', 'enabled has been converted to a boolean using ST truthiness rules.', identifier: id);
+          normalized('$location.enabled', 'enabled 已按 ST 真值规则转为布尔值。', identifier: id);
         }
       }
     }
@@ -292,7 +292,7 @@ final class _Validation {
       add(
         '$path.$key',
         position ? 'invalid-injection-position' : 'invalid-injection-depth',
-        position ? 'The injection position must be the integer 0 or 1.' : 'The injection depth must be a finite non-negative integer.',
+        position ? '注入位置必须为整数 0 或 1。' : '注入深度必须为有限非负整数。',
         identifier: id,
       );
       return;
@@ -304,7 +304,7 @@ final class _Validation {
       normalized('$path.$key', '$key 已规范为整数。', identifier: id);
     }
     if (!position && number > 10000) {
-      warning('$path.$key', 'depth-outside-st-range', 'The depth exceeds the current ST injection range of 10000; the data is preserved but will not be injected.', identifier: id);
+      warning('$path.$key', 'depth-outside-st-range', '深度超过当前 ST 注入范围 10000，数据保留但不会注入。', identifier: id);
     }
   }
 
@@ -315,35 +315,35 @@ final class _Validation {
     bool reportFeatures = true,
   }) {
     if (value['format'] != 'dsh-preset-enhance') {
-      add('$path.format', 'unknown-envelope-format', 'Unable to recognize the preset share format.');
+      add('$path.format', 'unknown-envelope-format', '无法识别预设分享格式。');
     }
     if (value['version'] != 1) {
-      add('$path.version', 'unsupported-envelope-version', 'This share package major version is unsupported; it was not downgraded and read as a regular ST file.');
+      add('$path.version', 'unsupported-envelope-version', '不支持此分享包主版本，未按普通 ST 文件降级读取。');
     }
     final preset = value['preset'];
     if (preset is! Map<String, Object?>) {
-      add('$path.preset', 'object-required', 'The preset wrapper must be an object.');
+      add('$path.preset', 'object-required', 'preset 包装必须是对象。');
     } else {
       if (preset['format'] != 'sillytavern') {
-        add('$path.preset.format', 'unknown-preset-format', 'preset.format must be sillytavern.');
+        add('$path.preset.format', 'unknown-preset-format', 'preset.format 必须为 sillytavern。');
       }
       if (requireData && preset['data'] is! Map<String, Object?>) {
-        add('$path.preset.data', 'object-required', 'preset.data must be an ST JSON object.');
+        add('$path.preset.data', 'object-required', 'preset.data 必须是 ST JSON 对象。');
       }
     }
     final metadata = value['metadata'];
     if (value.containsKey('metadata') && metadata is! Map<String, Object?>) {
-      add('$path.metadata', 'object-required', 'metadata must be an object.');
+      add('$path.metadata', 'object-required', 'metadata 必须是对象。');
     } else if (metadata is Map<String, Object?> && metadata.containsKey('name') && metadata['name'] is! String) {
-      add('$path.metadata.name', 'string-required', 'The share name must be a string.');
+      add('$path.metadata.name', 'string-required', '分享名称必须是字符串。');
     }
     if (value.containsKey('extensions') && value['extensions'] is! Map<String, Object?>) {
-      add('$path.extensions', 'object-required', 'The share package extensions must be an object.');
+      add('$path.extensions', 'object-required', '分享包 extensions 必须是对象。');
     }
     final prefill = value['prefill'];
     if (prefill != null) {
       if (prefill is! Map<String, Object?>) {
-        add('$path.prefill', 'object-required', 'prefill must be an object or null.');
+        add('$path.prefill', 'object-required', 'prefill 必须是对象或 null。');
       } else {
         for (final key in ['enabled', 'toolCalls', 'removeNonOfficialTools']) {
           if (prefill[key] is! bool) {
@@ -351,7 +351,7 @@ final class _Validation {
           }
         }
         if (prefill.containsKey('extractOutput') && prefill['extractOutput'] is! bool) {
-          add('$path.prefill.extractOutput', 'boolean-required', 'extractOutput must be a boolean.');
+          add('$path.prefill.extractOutput', 'boolean-required', 'extractOutput 必须是布尔值。');
         }
         final post = prefill['postToolPrefix'];
         if (post is! Map<String, Object?> ||
@@ -360,19 +360,19 @@ final class _Validation {
           add(
             '$path.prefill.postToolPrefix',
             'invalid-post-tool-prefix',
-            'postToolPrefix must contain mode inherit/custom and a string text.',
+            'postToolPrefix 须含 inherit/custom 的 mode 和字符串 text。',
           );
         }
         if (reportFeatures &&
             (prefill['toolCalls'] == true ||
                 prefill['extractOutput'] == true ||
                 (post is Map<String, Object?> && post['mode'] == 'custom'))) {
-          warning('$path.prefill', 'prefill-features-preserved', 'Tool conversion, body extraction, and the post-tool custom prefix are preserved only; they are not executed in this project.');
+          warning('$path.prefill', 'prefill-features-preserved', '工具转换、正文提取及工具后自定义前缀仅保留，不在本项目执行。');
         }
       }
     }
     if (reportFeatures && value.containsKey('tools')) {
-      warning('$path.tools', 'tools-preserved', 'Bundled tool configuration is preserved as-is and is not automatically enabled or executed.');
+      warning('$path.tools', 'tools-preserved', '附带工具配置原样保留，不自动启用或执行。');
     }
   }
 
@@ -391,7 +391,7 @@ final class _Validation {
     final target = raw['dsh_prefill_target'] ?? 'content';
     if ((current.containsKey('enabled') && current['enabled'] != enabled) ||
         (current.containsKey('target') && current['target'] != target)) {
-      normalized(r'$.preset.data.extensions.dshgo.prefill', 'The bundled interface switch and target have replaced the old enhanced configuration; unknown enhancement fields are preserved.');
+      normalized(r'$.preset.data.extensions.dshgo.prefill', '附带的接口开关与目标已替换旧增强配置；未知增强字段保留。');
     }
     dshgo['prefill'] = {...current, 'enabled': enabled, 'target': target};
   }
@@ -405,14 +405,14 @@ final class _Validation {
     final saved = dshgo['presetEnvelope'];
     final path = '$rawPath.extensions.dshgo.presetEnvelope';
     if (saved is! Map<String, Object?>) {
-      add(path, 'object-required', 'The saved share wrapper must be an object.');
+      add(path, 'object-required', '保存的分享外壳必须是对象。');
       return null;
     }
     final result = _copy(saved);
     envelope(result, requireData: false, path: path, reportFeatures: reportFeatures);
     final preset = result['preset'];
     if (preset is Map<String, Object?> && preset.containsKey('data')) {
-      add('$path.preset.data', 'noncanonical-envelope-carrier', 'The saved share wrapper cannot contain preset.data again.');
+      add('$path.preset.data', 'noncanonical-envelope-carrier', '保存的分享外壳不能再次包含 preset.data。');
       return null;
     }
     return result;
@@ -426,7 +426,7 @@ Map<String, Object?> _jsonCopy(Map<String, Object?> value) {
   try {
     return _copy(value);
   } on JsonUnsupportedObjectError {
-    throw TavernPresetImportError([_issue(r'$', 'invalid-json-value', 'Presets may contain only finite numbers and valid JSON data.')]);
+    throw TavernPresetImportError([_issue(r'$', 'invalid-json-value', '预设只能包含有限数值及合法 JSON 数据。')]);
   }
 }
 
@@ -471,5 +471,5 @@ String _name(Map<String, Object?>? envelope, String? fileName) {
   }
   final file = (fileName ?? '').replaceAll('\\', '/').split('/').last;
   final fallback = file.replaceFirst(RegExp(r'(?:\.dsh-preset)?\.json$', caseSensitive: false), '');
-  return fallback.isEmpty ? 'Unnamed preset' : fallback;
+  return fallback.isEmpty ? '未命名预设' : fallback;
 }

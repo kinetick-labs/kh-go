@@ -38,7 +38,7 @@ void main() {
       matching: find.textContaining(l10n.porchPairNeedsCard),
     );
     expect(hint, findsOneWidget);
-    const note = 'Say hello to the neighbor for me.';
+    const note = '替我问候一下邻居。';
     await tester.enterText(find.byType(TextField), note);
     final go = find.widgetWithText(FilledButton, l10n.porchVisitGo);
     expect(container.read(companionSocialProvider).draft, same(sampleMyCard));

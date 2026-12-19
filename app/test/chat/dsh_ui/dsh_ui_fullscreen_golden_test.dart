@@ -32,51 +32,51 @@ final waves = only<DshUiPlot>({
     {'fn': 'cos(x)', 'name': 'cos x'},
   ],
   'marks': [
-    {'x': 1.5708, 'y': 1.5, 'label': 'Peak'},
+    {'x': 1.5708, 'y': 1.5, 'label': '峰值'},
   ],
   'xLabel': 'x (rad)',
   'yLabel': 'y',
-  'caption': 'Amplitude a only stretches the sine curve; it does not change the zero points.',
+  'caption': '振幅 a 只拉伸正弦曲线，不改变零点。',
 });
 
 final cities = only<DshUiTable>({
   'type': 'table',
-  'columns': ['City', 'Resident population (10k)', 'GDP (100M yuan)', 'Growth', 'Area (km²)', 'Per capita (10k yuan)'],
+  'columns': ['城市', '常住人口（万）', 'GDP（亿元）', '增速', '面积（km²）', '人均（万元）'],
   'rows': [
-    ['Shanghai', '2487', '47219', '5.0%', '6341', '19.0'],
-    ['Beijing', '2186', '43761', '5.2%', '16411', '20.0'],
-    ['Shenzhen', '1779', '34606', '6.0%', '1997', '19.5'],
-    ['Guangzhou', '1882', '30356', '4.6%', '7434', '16.1'],
-    ['Chongqing', '3191', '30146', '6.1%', '82402', '9.4'],
-    ['Suzhou', '1291', '24653', '4.6%', '8657', '19.1'],
-    ['Chengdu', '2140', '22075', '6.0%', '14335', '10.3'],
-    ['Hangzhou', '1252', '20059', '5.6%', '16850', '16.0'],
-    ['Wuhan', '1377', '20011', '5.7%', '8569', '14.5'],
-    ['Nanjing', '954', '17421', '4.6%', '6587', '18.3'],
-    ['Tianjin', '1364', '16737', '4.3%', '11966', '12.3'],
-    ['Ningbo', '969', '16452', '5.5%', '9816', '17.0'],
-    ['Qingdao', '1037', '15760', '5.9%', '11293', '15.2'],
-    ['Wuxi', '749', '15456', '6.0%', '4628', '20.6'],
-    ['Changsha', '1051', '14331', '4.8%', '11819', '13.6'],
-    ['Zhengzhou', '1301', '13617', '7.4%', '7567', '10.5'],
+    ['上海', '2487', '47219', '5.0%', '6341', '19.0'],
+    ['北京', '2186', '43761', '5.2%', '16411', '20.0'],
+    ['深圳', '1779', '34606', '6.0%', '1997', '19.5'],
+    ['广州', '1882', '30356', '4.6%', '7434', '16.1'],
+    ['重庆', '3191', '30146', '6.1%', '82402', '9.4'],
+    ['苏州', '1291', '24653', '4.6%', '8657', '19.1'],
+    ['成都', '2140', '22075', '6.0%', '14335', '10.3'],
+    ['杭州', '1252', '20059', '5.6%', '16850', '16.0'],
+    ['武汉', '1377', '20011', '5.7%', '8569', '14.5'],
+    ['南京', '954', '17421', '4.6%', '6587', '18.3'],
+    ['天津', '1364', '16737', '4.3%', '11966', '12.3'],
+    ['宁波', '969', '16452', '5.5%', '9816', '17.0'],
+    ['青岛', '1037', '15760', '5.9%', '11293', '15.2'],
+    ['无锡', '749', '15456', '6.0%', '4628', '20.6'],
+    ['长沙', '1051', '14331', '4.8%', '11819', '13.6'],
+    ['郑州', '1301', '13617', '7.4%', '7567', '10.5'],
   ],
 });
 
 final months = only<DshUiChart>({
   'type': 'chart',
   'kind': 'bar',
-  'categories': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  'categories': ['1月', '2月', '3月', '4月', '5月', '6月'],
   'series': [
     {
-      'name': 'Income',
+      'name': '收入',
       'values': [32, 41, 38, 52, 49, 66],
     },
     {
-      'name': 'Expense',
+      'name': '支出',
       'values': [28, 30, 35, 33, 40, 44],
     },
   ],
-  'unit': '10k yuan',
+  'unit': '万元',
 });
 
 Widget card(String title, Widget child) => GlassSurface(
@@ -124,7 +124,7 @@ void main() {
 
     testWidgets('full-screen plot ($suffix)', (tester) async {
       usePhoneView(tester);
-      await open(tester, waves, brightness, title: 'Sine & Cosine');
+      await open(tester, waves, brightness, title: '正弦与余弦');
       await tester.tapAt(const Offset(250, 400));
       await tester.pump(const Duration(milliseconds: 400));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dsh_ui_fullscreen_plot_$suffix.png'));
@@ -132,7 +132,7 @@ void main() {
 
     testWidgets('full-screen table ($suffix)', (tester) async {
       usePhoneView(tester);
-      await open(tester, cities, brightness, title: 'Urban economy');
+      await open(tester, cities, brightness, title: '城市经济');
       await tester.dragFrom(const Offset(260, 500), const Offset(-160, 0));
       await tester.pumpAndSettle();
       await tester.dragFrom(const Offset(260, 500), const Offset(0, -180));
@@ -154,21 +154,21 @@ void main() {
                   spacing: 24,
                   children: [
                     card(
-                      'Sine & Cosine',
+                      '正弦与余弦',
                       DshUiExpandable(
                         node: waves,
                         child: DshUiPlotView(node: waves),
                       ),
                     ),
                     card(
-                      'Income & Expense',
+                      '收支',
                       DshUiExpandable(
                         node: months,
                         child: DshUiChartView(chart: months),
                       ),
                     ),
                     card(
-                      'Urban economy',
+                      '城市经济',
                       DshUiExpandable(
                         node: cities,
                         child: DshUiTableBlock(node: cities),

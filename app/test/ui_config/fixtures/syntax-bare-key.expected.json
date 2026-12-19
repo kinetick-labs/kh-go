@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "Line 1, column 3: Keys need double quotes"
+      "message": "第 1 行第 3 列：键要用双引号括起来"
     }
   ]
 }

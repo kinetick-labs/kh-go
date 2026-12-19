@@ -124,7 +124,7 @@ Future<void> _bulkConfirmation(WidgetTester tester, ProviderContainer container)
   container.read(drawerSelectionProvider.notifier).start('s1');
   container.read(drawerSelectionProvider.notifier).toggle('s2');
   await _settle(tester);
-  await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('Delete')));
+  await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('删除')));
   await _settle(tester);
   expect(_confirmation, findsOneWidget);
 }
@@ -147,14 +147,14 @@ void main() {
     final fixture = await _start(tester);
     await tester.longPress(_tile('A first'));
     await _settle(tester);
-    expect(find.text('Archive'), findsOneWidget);
+    expect(find.text('归档'), findsOneWidget);
     await tester.ensureVisible(_deleteAction);
     await tester.tap(_deleteAction);
     await _settle(tester);
-    expect(find.text('Permanently delete “A first”?'), findsOneWidget);
-    expect(find.textContaining('This can’t be undone'), findsOneWidget);
-    expect(find.textContaining('Working folders, files, forks, shared attachments, and cloud shares stay intact'), findsOneWidget);
-    await tester.tap(find.descendant(of: _confirmation, matching: find.text('Cancel')));
+    expect(find.text('永久删除「A first」？'), findsOneWidget);
+    expect(find.textContaining('无法撤销'), findsOneWidget);
+    expect(find.textContaining('工作目录、文件、分叉对话、共享附件和云端分享都会保留'), findsOneWidget);
+    await tester.tap(find.descendant(of: _confirmation, matching: find.text('取消')));
     await _settle(tester);
     expect(fixture.backend.calls, isEmpty);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
@@ -172,7 +172,7 @@ void main() {
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(currentSessionProvider), isNull);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
-    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
+    expect(find.text('已永久删除 1 个对话'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -183,7 +183,7 @@ void main() {
     await _singleConfirmation(tester);
     await tester.tap(_confirm);
     await _settle(tester);
-    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
+    expect(find.text('已永久删除 1 个对话'), findsOneWidget);
 
     // The drawer's scrim closes it while the receipt is still on screen.
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
@@ -191,18 +191,18 @@ void main() {
     await _settle(tester);
     final input = find.descendant(of: find.byType(Composer), matching: find.byType(EditableText));
     expect(input, findsOneWidget);
-    final receipt = find.text('Permanently deleted 1 chat');
+    final receipt = find.text('已永久删除 1 个对话');
     final receiptCard = find.ancestor(of: receipt, matching: find.byType(Material)).first;
     expect(tester.getRect(receiptCard).bottom, lessThan(tester.getRect(input).top));
     await tester.tap(input);
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
-    await tester.enterText(input, 'Continue typing');
-    expect(tester.widget<EditableText>(input).controller.text, 'Continue typing');
+    await tester.enterText(input, '继续输入');
+    expect(tester.widget<EditableText>(input).controller.text, '继续输入');
 
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Permanently deleted 1 chat'), findsOneWidget);
+    expect(find.text('已永久删除 1 个对话'), findsOneWidget);
     expect(tester.getRect(receiptCard).bottom, lessThan(tester.getRect(input).top));
     expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
     await tester.pump(const Duration(seconds: 4));
@@ -216,7 +216,7 @@ void main() {
     await _singleConfirmation(tester);
     await tester.tap(_confirm);
     await _settle(tester);
-    await tester.tap(find.descendant(of: find.byType(MaterialBanner), matching: find.text('Close')));
+    await tester.tap(find.descendant(of: find.byType(MaterialBanner), matching: find.text('关闭')));
     await _settle(tester);
     expect(find.byType(MaterialBanner), findsNothing);
     expect(find.byType(HomeShell), findsOneWidget);
@@ -251,8 +251,8 @@ void main() {
     final tile = tester.widget<ListTile>(_deleteAction);
     expect(tile.enabled, isFalse);
     expect(tile.onTap, isNull);
-    expect(find.text('Permanent deletion isn’t supported on this host. Use Archive instead.'), findsOneWidget);
-    expect(find.text('Archive'), findsOneWidget);
+    expect(find.text('这台主机不支持永久删除，可以先用归档。'), findsOneWidget);
+    expect(find.text('归档'), findsOneWidget);
     expect(fixture.backend.calls, isEmpty);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
   });
@@ -264,7 +264,7 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.text('Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).'), findsOneWidget);
+    expect(find.text('永久删除暂不可用，请重连或更新主机（未自动归档）。'), findsOneWidget);
     expect(backend.calls, isEmpty);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
   });
@@ -276,7 +276,7 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.text('Checking whether this host supports permanent deletion…'), findsOneWidget);
+    expect(find.text('正在检查此主机是否支持永久删除…'), findsOneWidget);
     gate.complete(true);
     await _settle(tester);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNotNull);
@@ -306,8 +306,8 @@ void main() {
         );
     // Not asked yet (no live connection / no ready mux generation) is a
     // "temporarily unavailable", never "this host does not support it".
-    expect(reason(SessionDeletionSupport.unknown), 'Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).');
-    expect(reason(SessionDeletionSupport.unsupported), 'Permanent deletion isn’t supported on this host. Use Archive instead.');
+    expect(reason(SessionDeletionSupport.unknown), '永久删除暂不可用，请重连或更新主机（未自动归档）。');
+    expect(reason(SessionDeletionSupport.unsupported), '这台主机不支持永久删除，可以先用归档。');
     expect(reason(SessionDeletionSupport.supported, ids: const []), isNull);
   });
 
@@ -317,13 +317,13 @@ void main() {
     await _settle(tester);
     await tester.ensureVisible(_deleteAction);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.textContaining('Stop running work first'), findsOneWidget);
+    expect(find.textContaining('请先停掉正在跑的任务'), findsOneWidget);
     await tester.tapAt(const Offset(380, 100));
     await _settle(tester);
     fixture.container.read(drawerSelectionProvider.notifier).start('s1');
     fixture.container.read(drawerSelectionProvider.notifier).toggle('running');
     await _settle(tester);
-    final label = find.descendant(of: find.byType(SelectionActionBar), matching: find.text('Delete'));
+    final label = find.descendant(of: find.byType(SelectionActionBar), matching: find.text('删除'));
     final ink = find.ancestor(of: label, matching: find.byType(InkWell)).first;
     expect(tester.widget<InkWell>(ink).onTap, isNull);
     expect(fixture.backend.calls, isEmpty);
@@ -333,14 +333,14 @@ void main() {
     final backend = _DeletionBackend()..failures['s2'] = 'writer-held';
     final fixture = await _start(tester, backend: backend);
     await _bulkConfirmation(tester, fixture.container);
-    expect(find.text('Permanently delete 2 chats?'), findsOneWidget);
+    expect(find.text('永久删除 2 个对话？'), findsOneWidget);
     await tester.tap(_confirm);
     await _settle(tester);
     expect(backend.calls.map((call) => call.id), ['s1', 's2']);
     expect(_tile('A first'), findsNothing);
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s2'});
-    expect(find.text('Deleted 1 chat; 1 failed'), findsOneWidget);
+    expect(find.text('已删除 1 个，失败 1 个'), findsOneWidget);
     expect(find.textContaining('A second\ns2\n'), findsOneWidget);
     expect(find.textContaining('(writer-held)'), findsOneWidget);
     expect(fixture.host.argsOf('workspace/archiveSession'), isEmpty);
@@ -358,7 +358,7 @@ void main() {
     expect(_tile('A first'), findsOneWidget);
     expect(_tile('A second'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s1', 's2'});
-    expect(find.text('Deleted 0 chats; 2 failed'), findsOneWidget);
+    expect(find.text('已删除 0 个，失败 2 个'), findsOneWidget);
     expect(find.textContaining('A first\ns1\n'), findsOneWidget);
     expect(find.textContaining('(session-active)'), findsOneWidget);
     expect(find.textContaining('A second\ns2\n'), findsOneWidget);
@@ -377,7 +377,7 @@ void main() {
     expect(_tile('A second'), findsOneWidget);
     expect(find.textContaining('(connection-lost)'), findsOneWidget);
     expect(find.textContaining('(not-attempted)'), findsOneWidget);
-    expect(find.textContaining('Connection lost—deletion unconfirmed. Refresh the chat list first.'), findsOneWidget);
+    expect(find.textContaining('连接断了，不确定删没删掉。请刷新列表后再看。'), findsOneWidget);
     expect(fixture.container.read(drawerSelectionProvider), {'s1', 's2'});
     expect(tester.takeException(), isNull);
   });
@@ -413,7 +413,7 @@ void main() {
     await _settle(tester);
     expect(find.byKey(const ValueKey('session-delete-progress')), findsNothing);
     expect(fixture.container.read(drawerSelectionProvider), isNull);
-    expect(find.text('Permanently deleted 2 chats'), findsOneWidget);
+    expect(find.text('已永久删除 2 个对话'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -436,7 +436,7 @@ void main() {
       } else {
         expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
       }
-      expect(find.text('Host or connection changed. Cancel and start deletion again.'), findsOneWidget);
+      expect(find.text('主机或连接变了，原确认已失效，请取消后重新操作。'), findsOneWidget);
       expect(fixture.backend.calls, isEmpty);
       expect(tester.takeException(), isNull);
     });
@@ -452,7 +452,7 @@ void main() {
     // Deleting is one HTTP request, not an event-stream operation: the same
     // client reconnected to the same host is still the same authority, so the
     // confirmation is not thrown away (nor shown as "the host changed").
-    expect(find.text('Host or connection changed. Cancel and start deletion again.'), findsNothing);
+    expect(find.text('主机或连接变了，原确认已失效，请取消后重新操作。'), findsNothing);
     await _settle(tester);
     expect(tester.widget<FilledButton>(_confirm).onPressed, isNotNull);
     expect(fixture.backend.calls, isEmpty);
@@ -480,7 +480,7 @@ void main() {
     expect(fixture.container.read(drawerSelectionProvider), same(newer));
     expect(_tile('B first'), findsOneWidget);
     expect(find.byKey(const ValueKey('session-delete-failures')), findsNothing);
-    expect(find.text('Permanently deleted 2 conversations'), findsNothing);
+    expect(find.text('已永久删除 2 个对话'), findsNothing);
     expect(find.byKey(const ValueKey('session-delete-progress')), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -8,7 +8,7 @@ import { borrowProcessGrantAuthority, processWorkspaceGrant, isLogicalWorkspaceP
 const rootPattern = /^\/workspaces\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const fail = code => Object.assign(new Error(code), { code });
 
-// KH Go-only path operations. Node's filesystem functions remain untouched.
+// DSH-only path operations. Node's filesystem functions remain untouched.
 // Capture native methods in the sole preload, before plugins are admitted.
 if (isMainThread && process.platform === 'openharmony') {
   let binding, unavailable;
@@ -37,7 +37,7 @@ if (isMainThread && process.platform === 'openharmony') {
     try { grant = processWorkspaceGrant(root); }
     catch (error) {
       if (error.code !== 'ERR_WORKSPACE_UNAVAILABLE') throw error;
-      throw Object.assign(new Error('Folder authorization is currently unavailable; please reselect the folder in the system picker.', { cause: error }),
+      throw Object.assign(new Error('文件夹授权当前不可用，请在系统选择器中重新选择该文件夹。', { cause: error }),
         { code: 'ENOENT', reason: 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED' });
     }
     const lease = borrowProcessGrantAuthority().issue([grant], { readOnly: true, workspaceRoot: root });
@@ -75,7 +75,7 @@ if (isMainThread && process.platform === 'openharmony') {
     const target = location(posix.resolve(cwd, value));
     if (isLogicalWorkspacePath(cwd) && target.root !== location(cwd).root) throw fail('ERR_WORKSPACE_SCOPE_UNSUPPORTED');
     if (!(await stat(target.canonical, signal)).isDirectory()) throw Object.assign(
-      new Error(`Working directory is not a folder: ${JSON.stringify(value)}`), { code: 'ENOTDIR' });
+      new Error(`工作目录不是文件夹：${JSON.stringify(value)}`), { code: 'ENOTDIR' });
     return target.canonical;
   }
 
@@ -96,7 +96,7 @@ if (isMainThread && process.platform === 'openharmony') {
     try { grant = processWorkspaceGrant(target.root); }
     catch (error) {
       if (error.code !== 'ERR_WORKSPACE_UNAVAILABLE') throw error;
-      throw Object.assign(new Error('Folder authorization is currently unavailable; please reselect the folder in the system picker.', { cause: error }),
+      throw Object.assign(new Error('文件夹授权当前不可用，请在系统选择器中重新选择该文件夹。', { cause: error }),
         { code: 'ENOENT', reason: 'ERR_WORKSPACE_REAUTHORIZATION_REQUIRED' });
     }
     return { ...target, grant,

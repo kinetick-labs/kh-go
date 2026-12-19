@@ -14,7 +14,7 @@
 /// * `llm/discoverModels` asks a draft endpoint for its models without
 ///   storing anything.
 ///
-/// Verified against KH Go 0.2.1-rc.2 (`dsh-llm-pi-ai` `Config`, `dsh-llm`
+/// Verified against DSH 0.2.1-rc.2 (`dsh-llm-pi-ai` `Config`, `dsh-llm`
 /// typert remote client, `dsh-api-settings-controller` typings).
 library;
 

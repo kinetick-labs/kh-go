@@ -96,7 +96,7 @@ async function run(source, enabled = true) {
 test('an import example in a line comment leaves the following declaration executable', async () => {
   for (const newline of ['\n', '\r\n']) {
     const source = [
-      '// Legacy usage import "https://example.invalid/MagVarUpdate.js"',
+      '// 旧写法 import "https://example.invalid/MagVarUpdate.js"',
       'const ready = 17;',
       'window.result = ready;',
     ].join(newline);
@@ -117,7 +117,7 @@ test('a built-in side-effect import with a semicolon remains valid on the same l
 });
 
 test('disabled MVU leaves the script and its comment unchanged', async () => {
-  const source = '// Old style import "https://example.invalid/MagVarUpdate.js"\n' +
+  const source = '// 旧写法 import "https://example.invalid/MagVarUpdate.js"\n' +
     'const ready = 17;\nwindow.result = ready;';
   const result = await run(source, false);
   assert.equal(result.value, 17);

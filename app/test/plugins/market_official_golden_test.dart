@@ -34,7 +34,7 @@ void main() {
 
   testWidgets('English cards fit at 360dp and 1.3 text scale', (tester) async {
     AppLocale.use(const Locale('en'));
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     usePhoneView(tester);
     tester.view.physicalSize = const Size(720, 1688);
     await tester.pumpWidget(
@@ -79,7 +79,7 @@ void main() {
 
     testWidgets('official detail ${brightness.name}', (tester) async {
       await pump(tester, brightness);
-      await tester.tap(find.widgetWithText(MarketCard, 'Weather').first);
+      await tester.tap(find.widgetWithText(MarketCard, '天气').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await expectLater(

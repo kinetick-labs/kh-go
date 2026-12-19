@@ -9,7 +9,7 @@ import 'support/t24_engine_harness.dart';
 void main() {
   test('regex preview text uses the imported JSON values and stays detached', () {
     for (final value in <Object?>[
-      null, '', '/cat/g', 0, false, ['a', null], {'nested': [true, 2]},
+      null, '', '/猫/g', 0, false, ['a', null], {'nested': [true, 2]},
     ]) {
       final raw = <String, Object?>{'findRegex': value, 'replaceString': value};
       final script = TavernRegexScript(id: 'id', sourceText: '', raw: raw, importedAt: DateTime.utc(2026));
@@ -34,7 +34,7 @@ void main() {
       'B',
       extra: {
         'foreign': {
-          'keep': [false, null, 'cat'],
+          'keep': [false, null, '猫'],
           'nested': {'left': 'old', 'stay': 'saved'},
         },
         'replaceArray': [1, 2],
@@ -92,7 +92,7 @@ void main() {
       'nullable': null,
       'replaceArray': ['captured'],
       'foreign': {
-        'keep': [false, null, 'cat'],
+        'keep': [false, null, '猫'],
         'nested': {'left': 'submitted', 'stay': 'saved', 'right': 'second'},
         'newList': [
           'submitted',

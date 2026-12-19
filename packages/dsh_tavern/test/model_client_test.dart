@@ -10,9 +10,9 @@ void main() {
       TavernModelConfig(apiKey: () async => key, deepseek: deepseek, baseUrl: baseUrl ?? 'https://api.deepseek.com');
 
   test('SSE handles every byte boundary, BOM, CRLF, comments and multi-line data', () async {
-    final bytes = utf8.encode('\uFEFF: keepalive\r\ndata: {"text":\r\ndata: "Hello🐋"}\r\n\r\ndata: [DONE]\r\n\r\n');
+    final bytes = utf8.encode('\uFEFF: keepalive\r\ndata: {"text":\r\ndata: "你好🐋"}\r\n\r\ndata: [DONE]\r\n\r\n');
     final events = await decodeServerSentEvents(Stream.fromIterable(bytes.map((b) => [b]))).toList();
-    expect(events, ['{"text":\n"Hello🐋"}', '[DONE]']);
+    expect(events, ['{"text":\n"你好🐋"}', '[DONE]']);
   });
 
   test('DeepSeek URL normalizes beta and generic services retain their API prefix', () {
@@ -80,7 +80,7 @@ void main() {
           'choices': [
             {
               'index': 0,
-              'delta': {'reasoning_content': 'Thinking🐋'},
+              'delta': {'reasoning_content': '思考🐋'},
             },
           ],
         },
@@ -88,7 +88,7 @@ void main() {
           'choices': [
             {
               'index': 0,
-              'delta': {'content': 'Hello'},
+              'delta': {'content': '你好'},
             },
           ],
         },
@@ -107,8 +107,8 @@ void main() {
     });
     final body = <String, Object?>{
       'messages': [
-        {'role': 'user', 'content': 'Continue'},
-        {'role': 'assistant', 'content': 'She says:', 'prefix': true},
+        {'role': 'user', 'content': '继续'},
+        {'role': 'assistant', 'content': '她说：', 'prefix': true},
       ],
     };
     final settlements = <(ModelUsageReport?, bool)>[];
@@ -121,12 +121,12 @@ void main() {
     expect(captured.url.path, '/beta/chat/completions');
     expect(captured.headers['Authorization'], 'Bearer test-key');
     final sent = jsonDecode(utf8.decode(await captured.finalize().toBytes())) as Map<String, dynamic>;
-    expect((sent['messages'] as List<dynamic>).last, {'role': 'assistant', 'content': 'She says:', 'prefix': true});
+    expect((sent['messages'] as List<dynamic>).last, {'role': 'assistant', 'content': '她说：', 'prefix': true});
     expect(sent['thinking'], {'type': 'disabled'});
     expect(sent['model'], 'deepseek-flash');
     expect(body.containsKey('model'), isFalse);
-    expect(events.whereType<ModelReasoning>().single.text, 'Thinking🐋');
-    expect(events.whereType<ModelText>().single.text, 'Hello');
+    expect(events.whereType<ModelReasoning>().single.text, '思考🐋');
+    expect(events.whereType<ModelText>().single.text, '你好');
     final usage = events.whereType<ModelUsage>().single.usage;
     expect(usage.promptTokens, 100);
     expect(usage.cacheHitTokens, 80);
@@ -144,7 +144,7 @@ void main() {
         'model': 'local-model',
         'choices': [
           {
-            'message': {'content': 'Reply'},
+            'message': {'content': '答复'},
             'finish_reason': 'stop',
           },
         ],
@@ -160,7 +160,7 @@ void main() {
       clientFactory: () => client,
     ).generate(config: config(deepseek: false), body: {'stream': false}, cancellation: ModelCancellation()).toList();
     expect(sent.containsKey('thinking'), isFalse);
-    expect(events.whereType<ModelText>().single.text, 'Reply');
+    expect(events.whereType<ModelText>().single.text, '答复');
     expect(events.whereType<ModelUsage>().single.usage.cacheHitTokens, 12);
   });
 
@@ -243,7 +243,7 @@ void main() {
         {
           'choices': [
             {
-              'delta': {'content': 'Half sentence'},
+              'delta': {'content': '半句'},
             },
           ],
         },
@@ -260,7 +260,7 @@ void main() {
     } catch (error) {
       failure = error;
     }
-    expect(received.whereType<ModelText>().single.text, 'Half sentence');
+    expect(received.whereType<ModelText>().single.text, '半句');
     expect(received.whereType<ModelFinished>(), isEmpty);
     expect(failure, isA<TavernModelException>().having((e) => e.kind, 'kind', TavernFailure.network));
   });

@@ -1,5 +1,5 @@
-// Group chat details: members and the admin, how
-// the group answers, its notice, members at work (with "Stop"), approvals
+// 群聊详情: members and the admin, how
+// the group answers, its notice, members at work (with 「停下」), approvals
 // waiting, the group memory.
 
 import 'package:dsh_client/dsh_client.dart';

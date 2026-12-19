@@ -10,7 +10,7 @@ import '../common/app_sheet.dart';
 import '../theme/theme.dart';
 
 /// Put it once inside the home route (the home shell does, on HarmonyOS). It
-/// keeps System Operations' session going and raises a handoff's prompt over whatever
+/// keeps 系统操作's session going and raises a handoff's prompt over whatever
 /// page is open. Draws nothing here.
 class SystemActionsHost extends ConsumerStatefulWidget {
   const SystemActionsHost({super.key});

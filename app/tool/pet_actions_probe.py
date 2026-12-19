@@ -98,7 +98,7 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r'emulator-\d+', args.serial):
         parser.error('Only an explicit emulator-NNNN serial is supported')
-    package = 'com.kineticklabs.khgo'
+    package = 'io.github.ccch1mneyyy.dsh_app'
 
     def adb(*command):
         return subprocess.check_output(['adb', '-s', args.serial, *command], text=True, timeout=20)
@@ -188,7 +188,7 @@ def main():
         adb('shell', 'input', 'keycombination', '113', '29')  # Ctrl+A, Android 35
         adb('shell', 'input', 'keyevent', '67')  # Delete an old persisted draft.
         adb('shell', 'input', 'text', text.replace(' ', '%s'))
-        click('Send', 'Send')
+        click('发送', 'Send')
         wait(lambda: control()['promptCount'] == before + 1, 'prompt RPC')
         wait(lambda: any(e.get('kind') == 'native-result' and e.get('method') == 'ask'
                          and e.get('result', {}).get('sent') is True for e in control()['events']), 'native send result')
@@ -222,8 +222,8 @@ def main():
         ask('probe fresh message', fresh=True)
         report['steps'].append('new session + prompt via native ask')
         for path, labels, expected in [
-            ('/approval', ('Allow once', 'Allow once'), 'allowed-once'),
-            ('/approval', ('Reject', 'Decline', 'Reject'), 'rejected'),
+            ('/approval', ('允许本次', 'Allow once'), 'allowed-once'),
+            ('/approval', ('拒绝', 'Decline', 'Reject'), 'rejected'),
             ('/question', ('Blue',), {'answers': [{'id': 'color', 'selected': ['Blue']}]}),
         ]:
             seed = control(path, 'POST')['eventId']
@@ -240,7 +240,7 @@ def main():
 
         before = control()['promptCount']
         broadcast('ask')
-        mic = stable_node(lambda: text_node('Hold to talk', 'Hold to talk'), 'native microphone')
+        mic = stable_node(lambda: text_node('按住说话', 'Hold to talk'), 'native microphone')
         x, y = center(mic)
         adb('shell', 'input', 'swipe', x, y, x, y, '1500')
         wait(lambda: control()['speechCount'] == 1, 'speech/transcribe over loopback HTTP')
@@ -250,7 +250,7 @@ def main():
         wait(filled, 'native ask draft filled from transcription')
         assert control()['promptCount'] == before, 'Voice unexpectedly sent a prompt'
         report['steps'].append('voice fills draft without auto-send')
-        click('Send', 'Send')
+        click('发送', 'Send')
         wait(lambda: control()['promptCount'] == before + 1, 'explicit send after voice')
         report['steps'].append('voice draft explicitly sent')
 

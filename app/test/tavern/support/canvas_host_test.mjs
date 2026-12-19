@@ -53,7 +53,7 @@ function page({ loadedPresetId = 'p1', refuse = false, working = false, slow = 0
     eventMakeLast() {},
     toastr: { error: (m) => errors.push(m) },
     post: (o) => posts.push(JSON.parse(JSON.stringify(o))),
-    getLoadedPresetName: () => 'Kitten',
+    getLoadedPresetName: () => '小猫',
     call(method, params) {
       calls.push([method, params]);
       if (method === 'readPreset') return Promise.resolve(stored(params.ref.presetId));
@@ -112,7 +112,7 @@ test('ST context: eventSource over the page events, eventTypes with what the pag
 test('chatCompletionSettings: the preset in use in ST shape, one copy that keeps what a script changed', () => {
   const { w } = page();
   const s = w.SillyTavern.chatCompletionSettings;
-  assert.equal(s.preset_settings_openai, 'Kitten');
+  assert.equal(s.preset_settings_openai, '小猫');
   assert.equal(s.temperature, 1);
   extra(s).enabled = false;
   assert.equal(w.SillyTavern.chatCompletionSettings, s);
@@ -545,18 +545,18 @@ test('ST places for buttons: made once, out of sight; what lands there told to t
   assert.equal(observers[0].target, host);
   assert.equal(observers[0].options.subtree, true);
 
-  const menu = button('  Cat God\n Theater ');
-  const icon = button('', { title: 'Settings' });
+  const menu = button('  猫神\n  剧场 ');
+  const icon = button('', { title: '设置' });
   const bare = button('');
-  const nested = button('Inside', { inside: true });
+  const nested = button('里面', { inside: true });
   host.found = [menu, icon, bare, nested];
   observers[0].change('childList');
   assert.deepEqual(posts, [
     {
       type: 'hostButtons',
       buttons: [
-        { id: '1', label: 'Cat God Theater' },
-        { id: '2', label: 'Settings' },
+        { id: '1', label: '猫神 剧场' },
+        { id: '2', label: '设置' },
       ],
     },
   ]);
@@ -565,7 +565,7 @@ test('ST places for buttons: made once, out of sight; what lands there told to t
   assert.equal(posts.length, 1);
   host.found = [icon];
   observers[0].change('childList');
-  assert.deepEqual(posts[1].buttons, [{ id: '2', label: 'Settings' }]);
+  assert.deepEqual(posts[1].buttons, [{ id: '2', label: '设置' }]);
 
   w.press('2');
   w.press('9');
@@ -584,21 +584,21 @@ test('the composer follows an icon label and keeps its click target', () => {
   observer.change('childList');
   assert.deepEqual(posts, []);
 
-  let name = 'Open settings';
+  let name = '打开设置';
   icon.getAttribute = key => key === 'aria-label' ? name : null;
   observer.change('attributes', 'aria-label');
   const first = posts.at(-1)?.buttons ?? [];
-  assert.deepEqual(first.map(b => b.label), ['Open settings']);
+  assert.deepEqual(first.map(b => b.label), ['打开设置']);
   const id = first[0].id;
-  icon.title = 'Preferences';
+  icon.title = '偏好';
   observer.change('attributes', 'title');
-  assert.deepEqual(posts.at(-1).buttons, [{ id, label: 'Preferences' }]);
-  name = 'Close settings';
+  assert.deepEqual(posts.at(-1).buttons, [{ id, label: '偏好' }]);
+  name = '关闭设置';
   observer.change('attributes', 'aria-label');
   assert.equal(posts.length, 2);
   icon.title = '';
   observer.change('attributes', 'title');
-  assert.deepEqual(posts.at(-1).buttons, [{ id, label: 'Close settings' }]);
+  assert.deepEqual(posts.at(-1).buttons, [{ id, label: '关闭设置' }]);
   w.press(id);
   assert.equal(icon.clicks, 1);
 
@@ -612,7 +612,7 @@ test('a menu item can gain and lose its button role after it is attached', () =>
   const { w, posts, observers } = page();
   const made = dom(w);
   w.hostAnchors();
-  const item = button('Backpack');
+  const item = button('背包');
   let classes = '';
   item.getAttribute = name => name === 'class' ? classes : null;
   let lastId;
@@ -621,7 +621,7 @@ test('a menu item can gain and lose its button role after it is attached', () =>
     classes = key === 'class' ? 'menu_button' : '';
     observers[0].change('attributes', key, item, '');
     const buttons = posts.at(-1)?.buttons ?? [];
-    assert.deepEqual(buttons.map(b => b.label), ['Backpack']);
+    assert.deepEqual(buttons.map(b => b.label), ['背包']);
     if (lastId) assert.equal(buttons[0].id, lastId);
     lastId = buttons[0].id;
     made[0].found = [];
@@ -637,7 +637,7 @@ test('toggling selection on a menu item does not rescan the composer menu', () =
   const made = dom(w);
   w.hostAnchors();
   const host = made[0];
-  const item = button('Appearance');
+  const item = button('外观');
   let classes = 'menu_button';
   item.getAttribute = name => name === 'class' ? classes : null;
   host.found = [item];
@@ -659,13 +659,13 @@ test('a copied menu button has its own action while the original keeps its tray 
   w.hostAnchors();
   const host = made[0];
   const changed = () => observers[0].fn([{ type: 'childList', target: host }]);
-  const original = button('List');
+  const original = button('名单');
   host.found = [original];
   changed();
   const originalId = posts.at(-1).buttons[0].id;
 
   // cloneNode(true) copies attributes, including a host-written data attribute.
-  const copy = button('List');
+  const copy = button('名单');
   Object.assign(copy.dataset, original.dataset);
   host.found = [copy, original];
   w.press(originalId); // The new DOM order precedes the observer notification.

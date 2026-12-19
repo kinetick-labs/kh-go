@@ -23,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dsh/runtime');
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final l10n = lookupL10n(AppLocale.en);
+  final l10n = lookupL10n(AppLocale.zhCN);
   const audio = ValueKey('background-protection-audio');
   const location = ValueKey('background-protection-location');
   const task = ValueKey('background-protection-task');

@@ -12,7 +12,7 @@ library;
 ///   `RemoteAccount.forgetHost`), `HOST_NOT_TRUSTED` (first-use confirmation
 ///   declined), `CONNECTION_REPLACED` (another client of this device took
 ///   over), `CONNECTION_REJECTED` (the Host refused this client),
-///   `HARNESS_VERSION_INCOMPATIBLE` (Host plugin / KH Go too old or too new),
+///   `HARNESS_VERSION_INCOMPATIBLE` (Host plugin / DSH too old or too new),
 ///   `MEMBERSHIP_REQUIRED`, `DEVICE_NOT_FOUND`, `DEVICE_REVOKED`.
 class RemoteFailure {
   const RemoteFailure(this.code, this.message, {required this.retryable});

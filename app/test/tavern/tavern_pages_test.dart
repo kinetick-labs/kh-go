@@ -46,9 +46,9 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Tavern'), findsWidgets);
-    expect(find.text('Lin Wan'), findsOneWidget);
-    expect(find.text('Star chart'), findsOneWidget);
+    expect(find.text('酒馆'), findsWidgets);
+    expect(find.text('林晚'), findsOneWidget);
+    expect(find.text('星图'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-continue')), findsNothing);
   });
 
@@ -58,7 +58,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-sample-innkeeper')));
     await tester.pumpAndSettle();
-    expect(find.text('Greeting 1/2'), findsOneWidget);
+    expect(find.text('开场白 1/2'), findsOneWidget);
 
     // To the middle: scrolled to the top it would sit under the glass header.
     unawaited(Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('tavern-start'))), alignment: 0.5));
@@ -68,12 +68,12 @@ void main() {
     expect(find.byType(TavernChatPage), findsOneWidget);
     expect(find.textContaining('炉子还热着'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'What’s happening outside?');
+    await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _finishReply(tester);
 
-    expect(find.text('What’s happening outside?'), findsOneWidget);
+    expect(find.text('外面怎么了？'), findsOneWidget);
     expect(find.textContaining('地下室'), findsOneWidget);
     expect(find.text('1/1'), findsNothing); // one version: only ↻
 
@@ -99,7 +99,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-start')));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'What’s happening outside?');
+    await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _finishReply(tester);
@@ -126,14 +126,14 @@ void main() {
 
     await tester.longPress(find.byKey(const ValueKey('tavern-character-sample-navigator')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete character'));
+    await tester.tap(find.text('删除角色'));
     await tester.pumpAndSettle();
-    expect(find.text('Delete “Star chart”?'), findsOneWidget);
-    await tester.tap(find.text('Delete'));
+    expect(find.text('删除「星图」？'), findsOneWidget);
+    await tester.tap(find.text('删除'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Star chart'), findsNothing);
-    expect(find.text('Lin Wan'), findsOneWidget);
+    expect(find.text('星图'), findsNothing);
+    expect(find.text('林晚'), findsOneWidget);
   });
 
   testWidgets('search and tags narrow the characters', (tester) async {
@@ -142,21 +142,21 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'Star');
+    await tester.enterText(find.byType(TextField), '星');
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-navigator')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsNothing);
 
     await tester.enterText(find.byType(TextField), '');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mystery'));
+    await tester.tap(find.text('悬疑'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-sample-navigator')), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'No such person');
+    await tester.enterText(find.byType(TextField), '没有这个人');
     await tester.pumpAndSettle();
-    expect(find.text('No matching characters'), findsOneWidget);
+    expect(find.text('没有符合的角色'), findsOneWidget);
   });
 
   testWidgets('tags show on a small shelf, without one every card has', (tester) async {
@@ -165,16 +165,16 @@ void main() {
     // Two characters: no search yet, but the tags that split them.
     expect(find.byKey(const ValueKey('tavern-search')), findsNothing);
     final tags = find.byKey(const ValueKey('tavern-tags'));
-    expect(find.descendant(of: tags, matching: find.text('Mystery')), findsOneWidget);
-    expect(find.descendant(of: tags, matching: find.text('Sci-fi')), findsOneWidget);
-    // Both are Example: choosing it would narrow nothing.
-    expect(find.descendant(of: tags, matching: find.text('Sample')), findsNothing);
+    expect(find.descendant(of: tags, matching: find.text('悬疑')), findsOneWidget);
+    expect(find.descendant(of: tags, matching: find.text('科幻')), findsOneWidget);
+    // Both are 示例: picking it would narrow nothing.
+    expect(find.descendant(of: tags, matching: find.text('示例')), findsNothing);
 
-    await tester.tap(find.descendant(of: tags, matching: find.text('Sci-fi')));
+    await tester.tap(find.descendant(of: tags, matching: find.text('科幻')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-navigator')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsNothing);
-    await tester.tap(find.descendant(of: tags, matching: find.text('All')));
+    await tester.tap(find.descendant(of: tags, matching: find.text('全部')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsOneWidget);
   });
@@ -197,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-continue')), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-continue')), matching: find.text('Just now')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-continue')), matching: find.text('刚刚')),
       findsOneWidget,
     );
   });
@@ -225,13 +225,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('tavern-open-failed')), findsOneWidget);
-    expect(find.text("The tavern couldn't open"), findsOneWidget);
+    expect(find.text('酒馆没能打开'), findsOneWidget);
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     expect(opens, 2);
     expect(find.byKey(const ValueKey('tavern-open-failed')), findsNothing);
-    expect(find.text('Lin Wan'), findsOneWidget);
+    expect(find.text('林晚'), findsOneWidget);
   });
 
   testWidgets('an empty tavern offers the sample card, and trying it opens the card', (tester) async {
@@ -251,7 +251,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('No characters yet'), findsOneWidget);
+    expect(find.text('还没有角色'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-try-sample')));
     await tester.pumpAndSettle();
@@ -259,7 +259,7 @@ void main() {
     expect(tavern.imported.single.fileName, 'sample_innkeeper.json');
     final card = jsonDecode(utf8.decode(tavern.imported.single.bytes)) as Map<String, Object?>;
     expect(card['spec'], 'chara_card_v3');
-    expect((card['data']! as Map)['name'], 'Lin Wan');
+    expect((card['data']! as Map)['name'], '林晚');
     expect(find.byType(TavernCharacterPage), findsOneWidget);
   });
 }
@@ -273,6 +273,6 @@ class _Importing extends PreviewTavern {
   @override
   Future<TavernCharacter> importCard(Uint8List bytes, {String? fileName}) async {
     imported.add((fileName: fileName, bytes: bytes));
-    return TavernCharacter(id: 'imported', name: 'Lin Wan', greetings: const [], importedAt: DateTime.now());
+    return TavernCharacter(id: 'imported', name: '林晚', greetings: const [], importedAt: DateTime.now());
   }
 }

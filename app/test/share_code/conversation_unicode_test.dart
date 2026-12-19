@@ -33,9 +33,9 @@ void main() {
     ),
     (
       label: 'BMP title budget is unchanged',
-      title: 'x' * 121,
+      title: '字' * 121,
       text: 'hello',
-      wantTitle: '${'x' * 119}…',
+      wantTitle: '${'字' * 119}…',
       wantText: 'hello',
     ),
     (

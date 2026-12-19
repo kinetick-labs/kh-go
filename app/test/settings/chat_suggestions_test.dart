@@ -60,20 +60,19 @@ void _expectCards(bool visible) {
   expect(find.text(appL10n.viewEmptySubtitle), findsOneWidget);
 }
 
-Finder _switch() => find.descendant(of: find.widgetWithText(SettingsSwitchTile, 'Chat suggestions'), matching: find.byType(Switch));
+Finder _switch() => find.descendant(of: find.widgetWithText(SettingsSwitchTile, '聊天建议'), matching: find.byType(Switch));
 
 Future<void> _openSettings(WidgetTester tester) async {
   Navigator.of(tester.element(find.byType(ChatScreen)))
       .push(MaterialPageRoute<void>(builder: (_) => const InterfacePage()));
   await pumpFrames(tester);
-  // Under Compact mode at the top: below what the list has built yet.
+  // Under 精简模式 at the top: below what the list has built yet.
   final page = find.descendant(
     of: find.byType(InterfacePage),
     matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
   );
   await tester.scrollUntilVisible(_switch(), 200, scrollable: page.first);
   await tester.ensureVisible(_switch());
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -104,7 +103,7 @@ void main() {
     final container = await _pumpChat(tester);
     _expectCards(true);
     await _openSettings(tester);
-    expect(find.text('Start page'), findsOneWidget);
+    expect(find.text('起始页'), findsOneWidget);
     expect(tester.widget<Switch>(_switch()).value, isTrue);
     await tester.tap(_switch());
     await pumpFrames(tester);
@@ -129,9 +128,9 @@ void main() {
   });
 
   test('Chinese and English searches find the interface row', () {
-    final zh = lookupL10n(AppLocale.en);
+    final zh = lookupL10n(AppLocale.zhCN);
     final en = lookupL10n(AppLocale.en);
-    for (final query in ['Chat suggestions', 'Start page', 'chat suggestions', 'start page']) {
+    for (final query in ['聊天建议', '起始页', 'chat suggestions', 'start page']) {
       final hits = searchSettings(query, spots: SettingsIndex.spots, features: featureSections, zh: zh, en: en);
       final spot = hits.firstWhere((hit) => hit.spot?.id == 'chat-suggestions').spot!;
       expect(spot.page, SettingsPageId.interface);

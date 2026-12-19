@@ -1,6 +1,6 @@
-// Custom splash screen: the user-selected image, animated image, or short video, how it's positioned, and what background color fills it. The file is in
-// App-private directory (`<support>/launch/`); settings are stored in shared_preferences'
-// `launch_custom` (one JSON: read at startup together with the language, so the first frame knows whether to use it).
+// 自定义启动画面：用户选的图片、动图或短视频，怎么摆，铺什么底色。文件在
+// App 私有目录（`<support>/launch/`），设置存在 shared_preferences 的
+// `launch_custom`（一条 JSON：启动时和语言一起读出来，首帧就知道要不要用）。
 
 import 'dart:convert';
 import 'dart:io';

@@ -1,4 +1,4 @@
-// Stage › This round › This round usage (cost visible): what
+// 舞台 › 本局 › 本局用量 (费用可见): what
 // the replies on a chat's current line took, as the model reported it,
 // added up. Alternatives swiped away are not on the line and not counted.
 
@@ -124,7 +124,7 @@ Future<TavernSessionUsage> tavernSessionUsage(Tavern tavern, String chatId) asyn
   return total;
 }
 
-/// A token count at a glance: 8,421 as it is; 12,345 as 1.2 ten-thousand (or 12.3k).
+/// A token count at a glance: 8,421 as it is; 12,345 as 1.2万 (or 12.3k).
 String tavernTokenCount(int tokens, {required bool zh}) {
   if (tokens < 10000) return '$tokens';
   if (zh) {
@@ -145,7 +145,7 @@ class TavernChatUsage {
   int get total => usage.prompt + usage.completion;
 }
 
-/// Usage statistics: every chat's current line added up, the ones that took the most
+/// 用量统计: every chat's current line added up, the ones that took the most
 /// first; chats with nothing reported left out. Read afresh each time.
 final tavernAllUsageProvider = FutureProvider.autoDispose<List<TavernChatUsage>>((ref) async {
   final tavern = ref.watch(tavernProvider);

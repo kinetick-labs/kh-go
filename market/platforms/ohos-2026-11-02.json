@@ -17,7 +17,7 @@
           "name": "@ccch1mneyyy/dsh-media",
           "version": "0.2.1",
           "status": "partial",
-          "label": "Partially available",
+          "label": "部分可用",
           "ownStatus": "usable",
           "scope": "static-package-only",
           "deviceValidated": false,
@@ -30,11 +30,11 @@
             "externalProcesses": false
           },
           "provisioning": "prebundled-only; in-app package installation is unavailable",
-          "meaning": "Available means no blocker covered by this scanner was found within the scanned scope; it is not proof of runtime. Partially available means functional limitations or insufficient evidence, and does not guarantee that a runnable subset exists.",
+          "meaning": "可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。",
           "reasons": [
             {
               "code": "unresolved-dependencies",
-              "message": "Not all required dependencies were scanned; a single-package result cannot prove that the dependency closure runs on HarmonyOS.",
+              "message": "未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -137,7 +137,7 @@
           "name": "@liustack/modlens",
           "version": "3.27.2",
           "status": "partial",
-          "label": "Partially available",
+          "label": "部分可用",
           "ownStatus": "partial",
           "scope": "static-package-only",
           "deviceValidated": false,
@@ -150,11 +150,11 @@
             "externalProcesses": false
           },
           "provisioning": "prebundled-only; in-app package installation is unavailable",
-          "meaning": "Available means no blocker covered by this scanner was found within the scanned scope; it is not proof of runtime. Partially available means functional limitations or insufficient evidence, and does not guarantee that a runnable subset exists.",
+          "meaning": "可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。",
           "reasons": [
             {
               "code": "bin",
-              "message": "Declares an npm command entry point; CLI functionality cannot be launched through an external process, and this does not imply that the package's internal APIs are also broken.",
+              "message": "声明 npm 命令入口；CLI 功能不能通过外部进程启动，不能据此推断包内 API 也失效。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -165,7 +165,7 @@
             },
             {
               "code": "child-process",
-              "message": "Source references child_process or a process-execution dependency; HarmonyOS on-device cannot run external programs.",
+              "message": "源码引用 child_process 或进程执行依赖；鸿蒙本机不能执行外部程序。",
               "evidence": [
                 {
                   "path": "dist/main.js",
@@ -188,7 +188,7 @@
             },
             {
               "code": "unresolved-dependencies",
-              "message": "Not all required dependencies were scanned; a single-package result cannot prove that the dependency closure runs on HarmonyOS.",
+              "message": "未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -236,7 +236,7 @@
           "name": "@liustack/modsearch",
           "version": "5.10.11",
           "status": "partial",
-          "label": "Partially available",
+          "label": "部分可用",
           "ownStatus": "partial",
           "scope": "static-package-only",
           "deviceValidated": false,
@@ -249,11 +249,11 @@
             "externalProcesses": false
           },
           "provisioning": "prebundled-only; in-app package installation is unavailable",
-          "meaning": "Available means no blocker covered by this scanner was found within the scanned scope; it is not proof of runtime. Partially available means functional limitations or insufficient evidence, and does not guarantee that a runnable subset exists.",
+          "meaning": "可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。",
           "reasons": [
             {
               "code": "bin",
-              "message": "Declares an npm command entry point; CLI functionality cannot be launched through an external process, and this does not imply that the package's internal APIs are also broken.",
+              "message": "声明 npm 命令入口；CLI 功能不能通过外部进程启动，不能据此推断包内 API 也失效。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -264,7 +264,7 @@
             },
             {
               "code": "child-process",
-              "message": "Source references child_process or a process-execution dependency; HarmonyOS on-device cannot run external programs.",
+              "message": "源码引用 child_process 或进程执行依赖；鸿蒙本机不能执行外部程序。",
               "evidence": [
                 {
                   "path": "dist/main.js",
@@ -287,7 +287,7 @@
             },
             {
               "code": "unresolved-dependencies",
-              "message": "Not all required dependencies were scanned; a single-package result cannot prove that the dependency closure runs on HarmonyOS.",
+              "message": "未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -335,7 +335,7 @@
           "name": "@xmanrui/dsh-im",
           "version": "5.8.0",
           "status": "partial",
-          "label": "Partially available",
+          "label": "部分可用",
           "ownStatus": "partial",
           "scope": "static-package-only",
           "deviceValidated": false,
@@ -348,11 +348,11 @@
             "externalProcesses": false
           },
           "provisioning": "prebundled-only; in-app package installation is unavailable",
-          "meaning": "Available means no blocker covered by this scanner was found within the scanned scope; it is not proof of runtime. Partially available means functional limitations or insufficient evidence, and does not guarantee that a runnable subset exists.",
+          "meaning": "可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。",
           "reasons": [
             {
               "code": "bin",
-              "message": "Declares an npm command entry point; CLI functionality cannot be launched through an external process, and this does not imply that the package's internal APIs are also broken.",
+              "message": "声明 npm 命令入口；CLI 功能不能通过外部进程启动，不能据此推断包内 API 也失效。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -363,7 +363,7 @@
             },
             {
               "code": "child-process",
-              "message": "Source references child_process or a process-execution dependency; HarmonyOS on-device cannot run external programs.",
+              "message": "源码引用 child_process 或进程执行依赖；鸿蒙本机不能执行外部程序。",
               "evidence": [
                 {
                   "path": "lib/index.js",
@@ -441,7 +441,7 @@
             },
             {
               "code": "optional-dependencies",
-              "message": "Optional dependencies exist that are not part of the required closure; the related functionality still requires separate verification.",
+              "message": "存在未纳入必需闭包的可选依赖；相关功能仍需单独核实。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -452,7 +452,7 @@
             },
             {
               "code": "unresolved-dependencies",
-              "message": "Not all required dependencies were scanned; a single-package result cannot prove that the dependency closure runs on HarmonyOS.",
+              "message": "未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -463,7 +463,7 @@
             },
             {
               "code": "wasm",
-              "message": "Contains Wasm bytes or WebAssembly references; the current HarmonyOS runtime has no available Wasm execution channel.",
+              "message": "包含 Wasm 字节或 WebAssembly 引用；当前鸿蒙运行时没有可用的 Wasm 执行通道。",
               "evidence": [
                 {
                   "path": "lib/index.js",
@@ -555,7 +555,7 @@
           "name": "dsh-context",
           "version": "0.78.2",
           "status": "partial",
-          "label": "Partially available",
+          "label": "部分可用",
           "ownStatus": "usable",
           "scope": "static-package-only",
           "deviceValidated": false,
@@ -568,11 +568,11 @@
             "externalProcesses": false
           },
           "provisioning": "prebundled-only; in-app package installation is unavailable",
-          "meaning": "Available means no blocker covered by this scanner was found within the scanned scope; it is not proof of runtime. Partially available means functional limitations or insufficient evidence, and does not guarantee that a runnable subset exists.",
+          "meaning": "可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。",
           "reasons": [
             {
               "code": "unresolved-dependencies",
-              "message": "Not all required dependencies were scanned; a single-package result cannot prove that the dependency closure runs on HarmonyOS.",
+              "message": "未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。",
               "evidence": [
                 {
                   "path": "package.json",
@@ -624,13 +624,13 @@
       "category": "candidates",
       "error": "package-too-large",
       "status": "partial",
-      "label": "Partially available (insufficient evidence)",
+      "label": "部分可用（证据不足）",
       "runtimeVerdict": "unknown",
       "scanCompleted": false,
       "source": "https://registry.npmjs.org/dsh-univer-office/-/dsh-univer-office-0.3.9.tgz",
       "integrity": "sha512-C0+EqSMC9XiSvmt6jQpUZnkIYeixE1DeOfQgzjsecJ2q4yNylGoS6y+lCpqNvIy2pHXYlqe/lsjDgSRPsgd1bA==",
       "tarballSha256": "ea196132b2115f0123f0423b695740f54db4d9ce2a190bd69e2250af0fd41596",
-      "note": "The candidate package hit an existing archive inspection limit or identity check; the limit was not lowered, and no inference was made that the code runs."
+      "note": "候选包触发既有归档检查上限或身份校验；没有降低上限，也没有推断代码可运行。"
     }
   ]
 }

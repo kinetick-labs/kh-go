@@ -55,8 +55,8 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Future<(_ArchiveHost, ProviderContainer)> start(WidgetTester tester, {bool running = false}) async {
     final host = _ArchiveHost();
-    host.seedSession('s1', 'Archive test', DateTime.now(), running: running);
-    host.seedWorkspace('/root/code', title: 'Project', sessionIds: ['s1']);
+    host.seedSession('s1', '归档测试', DateTime.now(), running: running);
+    host.seedWorkspace('/root/code', title: '项目', sessionIds: ['s1']);
     host.pinned = ['s1'];
     final initialConnection = workspaceHost(host);
     usePhoneSurface(tester);
@@ -109,7 +109,7 @@ void main() {
       });
       addTearDown(subscription.close);
       // Exercise the real bulk button, not the state scheduling API directly.
-      await tester.tap(find.text('Archive'));
+      await tester.tap(find.text('归档'));
       await _settle(tester);
       expect(changed, isTrue);
       expect(container.read(drawerSelectionProvider), {'s1'});

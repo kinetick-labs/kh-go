@@ -1,4 +1,4 @@
-// Library › Regex › Edit rule (docs/design/roleplay.md): one rule's own fields, in
+// 资源库 › 正则 › 编辑规则 (docs/design/roleplay.md): one rule's own fields, in
 // SillyTavern's names, edited in place — the rule keeps its place in the list and its first source.
 // Only what changed is written; what the rule carries that this page does not
 // show is left as it is. A rule saved that cannot run here still saves, and
@@ -153,13 +153,13 @@ class _TavernRegexEditPageState extends ConsumerState<TavernRegexEditPage> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = '${l10n.commonSaveFailed}: $e';
+          _error = '${l10n.commonSaveFailed}：$e';
         });
       }
     }
   }
 
-  /// Try it with the rule as filled in, not as saved.
+  /// 试一下 with the rule as filled in, not as saved.
   void _try() => unawaited(
     Navigator.of(context).push(
       TavernRegexTestPage.route(

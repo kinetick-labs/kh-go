@@ -55,7 +55,7 @@ BridgeInventory _bridge({String bootRev = 'g1', bool table = true}) => BridgeInv
           'package': 'dsh-pet',
           'cell': 'pet',
           'order': 40,
-          'label': {'en': 'Desktop pet', 'zh': 'Desktop pet'},
+          'label': {'en': 'Desktop pet', 'zh': '桌宠'},
         },
       ],
       'plugins.bundle.config': [
@@ -108,7 +108,7 @@ void main() {
       final sections = inventory.occupancy!['settings.section']!;
       expect(sections.map((o) => (o.package, o.label, o.official)), [
         ('@deepseek-ai/dsh-client-ui-settings-general', null, true),
-        ('dsh-pet', 'Desktop pet', false),
+        ('dsh-pet', '桌宠', false),
       ]);
       expect(inventory.routeGuard, isTrue);
       expect(inventory.occupancyStale, isFalse);

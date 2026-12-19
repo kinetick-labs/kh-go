@@ -18,7 +18,7 @@ TavernInteractKind? tavernInteractKind(Object? kind) => switch (kind) {
   _ => null,
 };
 
-/// How the person left it: answered, turned down (Cancel), or closed some
+/// How the person left it: answered, turned down (取消), or closed some
 /// other way (a tap beside it, back).
 enum TavernInteractStatus { submitted, cancelled, dismissed }
 

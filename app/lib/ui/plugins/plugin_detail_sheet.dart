@@ -517,7 +517,7 @@ class BundleSheet extends ConsumerWidget {
               ),
               if (blocked) ...[
                 const SizedBox(height: 16),
-                // Uninstall is this sheet's own button.
+                // 卸载 is this sheet's own button.
                 MarketBlockedBox(version: bundle.version!),
               ],
               if (summary != null) ...[
@@ -555,7 +555,7 @@ class BundleSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16),
               ],
-              // An official connector signs in here (Feishu, Notion...); other
+              // An official connector signs in here (飞书, Notion ...); other
               // plugins' accounts stay on the connectors page.
               if (!gone && bundle.enabled && isOfficialConnectorPackage(bundle.name))
                 ConnectorAccountSection(
@@ -594,8 +594,8 @@ class BundleSheet extends ConsumerWidget {
                 ),
               if (!gone) PluginReloadAction(bundle: bundle),
               if (configSeats.isNotEmpty) ...[
-                // A third-party plugin's own config page in KH Go Web: its
-                // schema form, its island page, or the way to KH Go Web.
+                // A third-party plugin's own config page in DSH Web: its
+                // schema form, its island page, or the way to DSH Web.
                 const SizedBox(height: 16),
                 ListPageCard(
                   margin: EdgeInsets.zero,

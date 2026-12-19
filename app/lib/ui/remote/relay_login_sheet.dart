@@ -7,7 +7,7 @@ import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../theme/theme.dart';
 
-/// Select a self-hosted KH Go Remote server or sign in with email and password.
+/// Select a self-hosted DSH Remote server or sign in with email and password.
 /// Returns true only after password sign-in, not after selecting a server.
 Future<bool?> showSelfHostedLogin(BuildContext context, {String? initialServer}) {
   return showAppSheet<bool>(

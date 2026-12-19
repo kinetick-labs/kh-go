@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaPath = [join(here, '..', 'schema.json'), join(here, 'schema.json')].find((p) => existsSync(p));
 if (!schemaPath) {
-  process.stderr.write('Cannot find schema.json (expected beside check.mjs or one level up)\n');
+  process.stderr.write('找不到 schema.json（应在 check.mjs 同级或上一级）\n');
   process.exit(3);
 }
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
@@ -57,50 +57,50 @@ const S = {
 
 const runes = (s) => [...s];
 const M = {
-  fileTooLarge: 'File exceeds 64 KiB',
-  rootNotObject: 'Top level must be an object',
-  versionMissing: 'Missing version',
-  versionNotInt: 'version must be an integer',
-  versionTooLow: 'version starts at 1',
-  versionTooHigh: (v) => `Update the app to use version ${v}`,
-  notObject: 'Expected an object',
-  notArray: 'Expected an array',
-  notString: 'Expected a string',
-  notBool: 'Expected true or false',
-  empty: 'Can’t be empty',
-  unknownKey: 'Unknown key, ignored',
-  duplicateKey: 'Duplicate key, only the last one applies',
-  duplicateItem: 'Duplicate, ignored',
-  missing: (k) => `Missing ${k}`,
-  truncated: (n) => (n === 1 ? 'Exceeds 1 character, truncated' : `Exceeds ${n} characters, truncated`),
-  tooLong: (n) => (n === 1 ? 'Exceeds 1 character' : `Exceeds ${n} characters`),
-  tooMany: (n) => (n === 1 ? 'Up to 1 item, extras ignored' : `Up to ${n} items, extras ignored`),
-  badValue: (value, options, noun = 'value') => {
+  fileTooLarge: '文件超过 64 KiB',
+  rootNotObject: '顶层必须是对象',
+  versionMissing: '缺少 version',
+  versionNotInt: 'version 必须是整数',
+  versionTooLow: 'version 从 1 开始',
+  versionTooHigh: (v) => `需要更新 App 才能使用版本 ${v}`,
+  notObject: '应该是对象',
+  notArray: '应该是数组',
+  notString: '应该是字符串',
+  notBool: '应该是 true 或 false',
+  empty: '不能为空',
+  unknownKey: '未知的键，已忽略',
+  duplicateKey: '重复的键，只认最后一个',
+  duplicateItem: '重复了，已忽略',
+  missing: (k) => `缺少 ${k}`,
+  truncated: (n) => `超过 ${n} 个字，已截断`,
+  tooLong: (n) => `超过 ${n} 个字`,
+  tooMany: (n) => `最多 ${n} 个，多出的已忽略`,
+  badValue: (value, options, noun = '值') => {
     const r = runes(value);
     const shown = r.length <= 32 ? value : `${r.slice(0, 32).join('')}…`;
-    const base = `Unsupported ${noun} “${shown}”`;
-    return options.length <= 8 ? `${base}, options: ${options.join(', ')}` : base;
+    const base = `不支持的${noun}「${shown}」`;
+    return options.length <= 8 ? `${base}，可选：${options.join('、')}` : base;
   },
-  headerItem: 'Expected a button ID or object',
-  headerId: 'IDs can use letters, numbers, and -, starting with a lowercase letter',
-  idTaken: 'Duplicate ID',
-  commandSlash: 'Command names don’t include /, removed',
-  commandName: 'Command names can only use letters, numbers, and : . _ -',
-  noNewline: 'Line breaks aren’t allowed',
-  httpsOnly: 'Only HTTPS links are supported',
-  badUrl: 'Invalid link format',
-  accentFormat: 'Use #RRGGBB for colors',
-  accentBoth: 'Choose either this or accentPreset; accentPreset used',
-  petId: 'IDs can only use lowercase letters, numbers, and -',
-  keysFormat: 'Invalid format, for example ctrl+k',
-  systemKey: 'System keys aren’t allowed',
-  needModifier: 'Include ctrl or alt',
-  reserved: 'Used by the system or keyboard',
-  duplicateShortcut: (p) => `Duplicates ${p}`,
-  slotName: 'Invalid slot name format',
-  unknownSlot: 'This slot isn’t in KH Go yet, kept for later',
-  unseatableSlot: 'Plugins aren’t supported here',
-  packageName: 'Invalid package name format',
+  headerItem: '应该是按钮 id 或对象',
+  headerId: 'id 只能用字母、数字和 -，以小写字母开头',
+  idTaken: 'id 重复',
+  commandSlash: '命令名不带 /，已去掉',
+  commandName: '命令名只能用字母、数字和 : . _ -',
+  noNewline: '不能换行',
+  httpsOnly: '只支持 https 链接',
+  badUrl: '链接格式不对',
+  accentFormat: '颜色要写成 #RRGGBB',
+  accentBoth: '和 accentPreset 二选一，已用 accentPreset',
+  petId: 'id 只能用小写字母、数字和 -',
+  keysFormat: '写法不对，例如 ctrl+k',
+  systemKey: '不能用系统键',
+  needModifier: '要带 ctrl 或 alt',
+  reserved: '被系统或输入法占用',
+  duplicateShortcut: (p) => `和 ${p} 重复`,
+  slotName: 'slot 名格式不对',
+  unknownSlot: '当前 KH Go 没有这个 slot，先保留',
+  unseatableSlot: '这个位置不放插件',
+  packageName: '包名格式不对',
 };
 
 // ── Strict JSON reader (twin of ui_json_reader.dart) ──────────────────────
@@ -114,7 +114,7 @@ class JNum {
 
 class SyntaxErr extends Error {
   constructor(line, column, reason) {
-    super(`Line ${line}, column ${column}: ${reason}`);
+    super(`第 ${line} 行第 ${column} 列：${reason}`);
     this.line = line;
     this.column = column;
     this.reason = reason;
@@ -153,7 +153,7 @@ function readJson(s) {
 
   function value(pointer, depth) {
     ws();
-    if (end()) fail(i, 'File is incomplete');
+    if (end()) fail(i, '文件不完整');
     const ch = c();
     if (ch === 0x7b) return object(pointer, depth + 1);
     if (ch === 0x5b) return array(pointer, depth + 1);
@@ -171,14 +171,14 @@ function readJson(s) {
       i += 4;
       return null;
     }
-    if (ch === 0x2f) fail(i, 'Comments aren’t supported');
-    if (ch === 0x27) fail(i, 'Strings need double quotes');
-    if (ch === 0x7d || ch === 0x5d || ch === 0x2c) fail(i, 'Missing a value here');
-    fail(i, `Unrecognized content “${s[i]}”`);
+    if (ch === 0x2f) fail(i, '不支持注释');
+    if (ch === 0x27) fail(i, '字符串要用双引号');
+    if (ch === 0x7d || ch === 0x5d || ch === 0x2c) fail(i, '这里缺少一个值');
+    fail(i, `无法识别的内容「${s[i]}」`);
   }
 
   function object(pointer, depth) {
-    if (depth > S.maxDepth) fail(i, 'Nesting is too deep');
+    if (depth > S.maxDepth) fail(i, '嵌套太深');
     i++;
     const map = new Map();
     ws();
@@ -189,26 +189,26 @@ function readJson(s) {
     let comma = -1;
     for (;;) {
       ws();
-      if (end()) fail(i, 'File is incomplete');
+      if (end()) fail(i, '文件不完整');
       const ch = c();
       if (ch !== 0x22) {
-        if (ch === 0x7d && comma >= 0) fail(comma, 'Extra comma');
-        if (ch === 0x2f) fail(i, 'Comments aren’t supported');
-        if (ch === 0x27) fail(i, 'Strings need double quotes');
-        if (identStart(ch)) fail(i, 'Keys need double quotes');
-        fail(i, 'Expected a key here');
+        if (ch === 0x7d && comma >= 0) fail(comma, '多余的逗号');
+        if (ch === 0x2f) fail(i, '不支持注释');
+        if (ch === 0x27) fail(i, '字符串要用双引号');
+        if (identStart(ch)) fail(i, '键要用双引号括起来');
+        fail(i, '这里应该是一个键');
       }
       const key = string();
       ws();
-      if (end()) fail(i, 'File is incomplete');
-      if (c() !== 0x3a) fail(i, 'Missing a colon after the key');
+      if (end()) fail(i, '文件不完整');
+      if (c() !== 0x3a) fail(i, '键后面缺少冒号');
       i++;
       const child = `${pointer}/${escapeToken(key)}`;
       const v = value(child, depth);
       if (map.has(key)) duplicates.push(child);
       map.set(key, v);
       ws();
-      if (end()) fail(i, 'File is incomplete');
+      if (end()) fail(i, '文件不完整');
       const next = c();
       if (next === 0x2c) {
         comma = i;
@@ -219,14 +219,14 @@ function readJson(s) {
         i++;
         return map;
       }
-      if (next === 0x2f) fail(i, 'Comments aren’t supported');
-      if (startsValue(next)) fail(i, 'Missing a comma here');
-      fail(i, `Unexpected “${s[i]}” here`);
+      if (next === 0x2f) fail(i, '不支持注释');
+      if (startsValue(next)) fail(i, '这里缺少逗号');
+      fail(i, `这里不应该出现「${s[i]}」`);
     }
   }
 
   function array(pointer, depth) {
-    if (depth > S.maxDepth) fail(i, 'Nesting is too deep');
+    if (depth > S.maxDepth) fail(i, '嵌套太深');
     i++;
     const list = [];
     ws();
@@ -237,10 +237,10 @@ function readJson(s) {
     let comma = -1;
     for (;;) {
       ws();
-      if (!end() && c() === 0x5d && comma >= 0) fail(comma, 'Extra comma');
+      if (!end() && c() === 0x5d && comma >= 0) fail(comma, '多余的逗号');
       list.push(value(`${pointer}/${list.length}`, depth));
       ws();
-      if (end()) fail(i, 'File is incomplete');
+      if (end()) fail(i, '文件不完整');
       const next = c();
       if (next === 0x2c) {
         comma = i;
@@ -251,9 +251,9 @@ function readJson(s) {
         i++;
         return list;
       }
-      if (next === 0x2f) fail(i, 'Comments aren’t supported');
-      if (startsValue(next)) fail(i, 'Missing a comma here');
-      fail(i, `Unexpected “${s[i]}” here`);
+      if (next === 0x2f) fail(i, '不支持注释');
+      if (startsValue(next)) fail(i, '这里缺少逗号');
+      fail(i, `这里不应该出现「${s[i]}」`);
     }
   }
 
@@ -262,14 +262,14 @@ function readJson(s) {
     i++;
     let out = '';
     for (;;) {
-      if (end()) fail(start, 'Unterminated string');
+      if (end()) fail(start, '字符串没有结束');
       const ch = c();
       if (ch === 0x22) {
         i++;
         return out;
       }
       if (ch === 0x5c) {
-        if (i + 1 >= s.length) fail(start, 'Unterminated string');
+        if (i + 1 >= s.length) fail(start, '字符串没有结束');
         const e = s.charCodeAt(i + 1);
         switch (e) {
           case 0x22:
@@ -294,19 +294,19 @@ function readJson(s) {
             break;
           case 0x75: {
             const hex = s.substring(i + 2, i + 6);
-            if (i + 6 > s.length || !/^[0-9A-Fa-f]{4}$/.test(hex)) fail(i, 'Invalid string escape');
+            if (i + 6 > s.length || !/^[0-9A-Fa-f]{4}$/.test(hex)) fail(i, '字符串里的转义不对');
             out += String.fromCharCode(parseInt(hex, 16));
             i += 4;
             break;
           }
           default:
-            fail(i, 'Invalid string escape');
+            fail(i, '字符串里的转义不对');
         }
         i += 2;
         continue;
       }
-      if (ch === 0x0a || ch === 0x0d) fail(i, 'Strings can’t contain literal line breaks');
-      if (ch < 0x20) fail(i, 'String contains a control character');
+      if (ch === 0x0a || ch === 0x0d) fail(i, '字符串里不能直接换行');
+      if (ch < 0x20) fail(i, '字符串里有控制字符');
       out += s[i];
       i++;
     }
@@ -315,22 +315,22 @@ function readJson(s) {
   function number() {
     const start = i;
     if (c() === 0x2d) i++;
-    if (end()) fail(i, 'Invalid number format');
+    if (end()) fail(i, '数字格式不对');
     if (c() === 0x30) i++;
     else if (digit(c())) while (!end() && digit(c())) i++;
-    else fail(i, 'Invalid number format');
+    else fail(i, '数字格式不对');
     let integer = true;
     if (!end() && c() === 0x2e) {
       integer = false;
       i++;
-      if (end() || !digit(c())) fail(i, 'Invalid number format');
+      if (end() || !digit(c())) fail(i, '数字格式不对');
       while (!end() && digit(c())) i++;
     }
     if (!end() && (c() === 0x65 || c() === 0x45)) {
       integer = false;
       i++;
       if (!end() && (c() === 0x2b || c() === 0x2d)) i++;
-      if (end() || !digit(c())) fail(i, 'Invalid number format');
+      if (end() || !digit(c())) fail(i, '数字格式不对');
       while (!end() && digit(c())) i++;
     }
     const literal = s.substring(start, i);
@@ -340,10 +340,10 @@ function readJson(s) {
 
   if (!end() && c() === 0xfeff) i++;
   ws();
-  if (end()) fail(i, 'File is empty');
+  if (end()) fail(i, '文件是空的');
   const v = value('', 0);
   ws();
-  if (!end()) fail(i, 'Extra content at the end');
+  if (!end()) fail(i, '后面还有多余的内容');
   return { value: v, duplicates };
 }
 
@@ -384,7 +384,7 @@ function validate(root, duplicates) {
     issue(p, M.notArray);
     return null;
   };
-  const choice = (v, p, options, noun = 'value') => {
+  const choice = (v, p, options, noun = '值') => {
     if (!isString(v)) {
       issue(p, M.notString);
       return null;
@@ -433,7 +433,7 @@ function validate(root, duplicates) {
       issue(tp, M.missing('type'));
       return null;
     }
-    const type = choice(map.get('type'), tp, S.actionTypes, 'action');
+    const type = choice(map.get('type'), tp, S.actionTypes, '动作');
     if (type === null) return null;
     switch (type) {
       case 'send': {
@@ -468,7 +468,7 @@ function validate(root, duplicates) {
           issue(fp, M.missing('page'));
           return null;
         }
-        const page = choice(map.get('page'), fp, S.pages, 'page');
+        const page = choice(map.get('page'), fp, S.pages, '页面');
         return page === null ? null : { type: 'open', page };
       }
       case 'command': {
@@ -555,7 +555,7 @@ function validate(root, duplicates) {
     list.forEach((item, index) => {
       const ip = `${ap}/${index}`;
       if (isString(item)) {
-        const id = choice(item, ip, S.headerBuiltins, 'button');
+        const id = choice(item, ip, S.headerBuiltins, '按钮');
         if (id === null) return;
         if (seen.has(id)) {
           issue(ip, M.duplicateItem, 'ignored');
@@ -606,7 +606,7 @@ function validate(root, duplicates) {
     if (!map.has('icon')) {
       issue(iconp, M.missing('icon'));
       ok = false;
-    } else if (choice(map.get('icon'), iconp, S.icons, 'icon') === null) {
+    } else if (choice(map.get('icon'), iconp, S.icons, '图标') === null) {
       ok = false;
     }
     const labelp = child(p, 'label');
@@ -971,7 +971,7 @@ function defaultPath() {
   return join(homedir(), '.dsh', 'dsh-go', 'ui.json');
 }
 
-const kindLabel = { fatal: 'Error', invalid: 'Error', ignored: 'Ignore', adjusted: 'Hint' };
+const kindLabel = { fatal: '错误', invalid: '错误', ignored: '忽略', adjusted: '提示' };
 
 function main(argv) {
   const json = argv.includes('--json');
@@ -984,7 +984,7 @@ function main(argv) {
     } else {
       if (!existsSync(path)) {
         if (json) process.stdout.write(`${JSON.stringify({ file: path, missing: true })}\n`);
-        else process.stdout.write(`No ui.json: ${path}\n`);
+        else process.stdout.write(`还没有 ui.json：${path}\n`);
         return 3;
       }
       if (statSync(path).size > S.maxBytes) {
@@ -994,7 +994,7 @@ function main(argv) {
       }
     }
   } catch (e) {
-    process.stdout.write(`Cannot read ${path}: ${e.message}\n`);
+    process.stdout.write(`读不了 ${path}：${e.message}\n`);
     return 3;
   }
   const result =
@@ -1006,11 +1006,11 @@ function main(argv) {
   } else {
     const dropped = result.issues.filter((i) => i.kind !== 'adjusted').length;
     if (result.fatal) {
-      process.stdout.write(`ui.json did not take effect: ${result.issues[0].pointer ? `${result.issues[0].pointer}: ` : ''}${result.issues[0].message}\n`);
+      process.stdout.write(`ui.json 没有生效：${result.issues[0].pointer ? `${result.issues[0].pointer}：` : ''}${result.issues[0].message}\n`);
     } else {
-      process.stdout.write(`ui.json: Applied ${result.applied} ${result.applied === 1 ? 'item' : 'items'}${dropped > 0 ? `, ${dropped} ${dropped === 1 ? 'issue' : 'issues'} not applied` : ''}\n`);
+      process.stdout.write(`ui.json：已应用 ${result.applied} 项${dropped > 0 ? `，${dropped} 处没生效` : ''}\n`);
       for (const i of result.issues) {
-        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}: ` : ''}${i.message}\n`);
+        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}：` : ''}${i.message}\n`);
       }
     }
   }

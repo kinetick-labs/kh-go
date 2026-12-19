@@ -17,7 +17,7 @@ import '../../theme/theme.dart';
 /// │ ▣   ◷  │  │ ▣   ◷  │  │ ▣   ◷  │   2 × 2 tiles, equal insets round them
 /// │ ✣   ▭  │  │ ✣   ▭  │  │ ✣   ▭  │
 /// ╰────────╯  ╰────────╯  ╰────────╯
-///  Flat two-tone Minimal geometry Glass gradient
+///  扁平双色     极简几何     玻璃渐变
 /// ```
 ///
 /// Equal columns [gap] apart, [padding] on every side; each preview is square,

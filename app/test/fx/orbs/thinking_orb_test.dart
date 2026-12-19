@@ -104,10 +104,10 @@ void main() {
 
   testWidgets('a label puts the orb in the semantics tree; none keeps it out', (tester) async {
     final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_host(const ThinkingOrb(state: OrbState.listening, semanticLabel: 'Listening')));
-    expect(find.bySemanticsLabel('Listening'), findsOneWidget);
+    await tester.pumpWidget(_host(const ThinkingOrb(state: OrbState.listening, semanticLabel: '正在听')));
+    expect(find.bySemanticsLabel('正在听'), findsOneWidget);
     await tester.pumpWidget(_host(const ThinkingOrb(state: OrbState.listening)));
-    expect(find.bySemanticsLabel('Listening'), findsNothing);
+    expect(find.bySemanticsLabel('正在听'), findsNothing);
     handle.dispose();
   });
 

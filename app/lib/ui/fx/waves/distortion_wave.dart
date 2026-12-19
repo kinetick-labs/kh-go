@@ -12,22 +12,22 @@ import 'wave_stage.dart';
 
 export 'distortion_wave_style.dart';
 
-/// When the system requests reduced motion, or the shader is unavailable, the wave switches to a fade of this length.
+/// 系统要求减少动画、或着色器不可用时,波换成这么长的淡入淡出。
 const _plainDuration = Duration(milliseconds: 300);
 
 Duration _seconds(double s) => Duration(microseconds: (s * Duration.microsecondsPerSecond).round());
 
-/// A colorful warped wave: starts from the source that triggered it (button, screen edge, avatar) and carries one screen into another.
+/// 一道彩色的扭曲波:从触发它的源(按钮、屏幕边缘、头像)出发,把一屏带进另一屏。
 ///
-/// First everything settles toward the source, with tiny white dots; then the wavefront leaves the source, and a soft bulge travels outward,
-/// Where it passes, it lifts and bends the content; progressive blur and chromatic dispersion are strongest at the wavefront; color stays at the edge, along a
-/// Thin line; clear the middle, then erase.
+/// 先一切往源落一下,带着细小的白点;然后波前离开源,一道柔和的鼓包往外走,
+/// 经过处抬起、弯折内容,渐进模糊和色散在波前上最强;颜色留在边缘,贴着一道
+/// 细线,中间清空后再擦掉。
 ///
-/// Toggle [isRevealed] to let the wave go out; toggle it back to retract it to the source. [source] uses this component's own coordinates.
-/// Both sides need an opaque background. When the system requests reduced motion, it's a 0.3 s fade in/out.
+/// 翻 [isRevealed] 让波出去,翻回来让它收回源。[source] 用本组件自己的坐标。
+/// 两边都要有不透明背景。系统要求减少动画时是 0.3 秒的淡入淡出。
 ///
-/// The whole process takes about 3.6 seconds (vertical by default), but the wave sweeps across the screen in about the first second; after that only the edge's
-/// The color is fading out; during the process neither side accepts touches; only after it ends does [revealed] accept them.
+/// 整个过程约 3.6 秒(竖向默认),但波前一秒左右就扫过屏幕,之后只剩边缘的
+/// 颜色在淡出;过程中两边都不接收触摸,结束后 [revealed] 才接收。
 class DistortionWave extends StatefulWidget {
   const DistortionWave({
     super.key,
@@ -41,30 +41,30 @@ class DistortionWave extends StatefulWidget {
     required this.revealed,
   });
 
-  /// Flip to true to wave out; flip back to false to retract.
+  /// 翻成 true 波出去,翻回 false 收回。
   final bool isRevealed;
 
-  /// Which box the wave starts from; null uses the type default (wide bottom button, left vertical bar, centered avatar).
+  /// 波从哪个框出发;null 用类型默认的(底部宽按钮、左边竖条、正中头像)。
   final Rect? source;
 
-  /// The pressed position on the source; the wave leans that way per [DistortionWaveStyle.orientation].
+  /// 源上被按下的位置,波按 [DistortionWaveStyle.orientation] 往那边偏。
   final Offset? focus;
 
   final DistortionWaveStyle style;
 
-  /// Pin the wave at this progress (0–1) without playing animation: for screenshots and previews.
+  /// 把波定在这个进度(0–1),不播动画:截图、预览用。
   final double? scrub;
 
-  /// Called when the wave finishes and the edge clears, or when retraction finishes; not called if interrupted by another flip midway.
+  /// 波走完、边缘清空,或收回完时调用;中途被再次翻转打断的那次不调。
   final VoidCallback? onFinish;
 
-  /// The screen before the wave starts.
+  /// 波出发前的那一屏。
   final Widget content;
 
-  /// The screen brought in by the wave.
+  /// 波带进来的那一屏。
   final Widget revealed;
 
-  /// Preload the shader (call once at App launch) so the first wave doesn't degrade into a fade.
+  /// 提前加载着色器(App 启动时调一次),第一道波就不会退成淡入淡出。
   static Future<void> precache() => WavePrograms.load();
 
   @override
@@ -152,16 +152,16 @@ class _DistortionWaveState extends State<DistortionWave> with SingleTickerProvid
   }
 }
 
-/// A full-page route pushed in with a distorted wave: the wave starts from [source] and carries the page underneath into the [builder] page;
-/// Retract to the source when returning.
+/// 用扭曲波推入的整页路由:波从 [source] 出发,把底下那一页带进 [builder] 这一页;
+/// 返回时收回源。
 ///
-/// The page underneath is captured on the first frame after the transition starts (the frame before draws nothing, revealing the real one underneath
-/// page), and capture again when it retracts. So before pushing, do not have a dismissing overlay covering the page underneath,
-/// Otherwise the popover will suddenly disappear on the second frame; to switch pages from inside the popover, wait until it has fully closed before pushing.
+/// 底下那一页在过场开始后的第一帧截成图(之前那一帧什么都不画,露出底下真实的
+/// 页面),收回时再截一次。所以推入前,底下那一页上不要盖着正在退场的弹层,
+/// 否则弹层会在第二帧突然消失;要从弹层里切页,先等弹层关完再推。
 ///
-/// When the system requests reduced motion, or the shader is not loaded yet ([DistortionWave.precache]), it is 0.3 seconds
-/// fade in/out; when what's underneath isn't a full page ([PageRoute]) and no screenshot can be taken, only fade in/out within the original duration.
-/// The new page accepts touches once the wave front has swept the whole screen (about 1.3 s by default vertically), without waiting for the edge color to fade completely.
+/// 系统要求减少动画、或着色器还没加载好([DistortionWave.precache])时,是 0.3 秒
+/// 的淡入淡出;底下不是整页([PageRoute])、截不到图时,在原时长里只做淡入淡出。
+/// 新页在波前扫过整屏后(竖向默认约 1.3 秒)就接收触摸,不等边缘的颜色淡完。
 class DistortionWaveRoute<T> extends PageRoute<T> {
   DistortionWaveRoute({
     required this.builder,
@@ -177,10 +177,10 @@ class DistortionWaveRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
   final DistortionWaveStyle style;
 
-  /// Which box the wave starts from, using the navigator's coordinates (usually full-screen coordinates); null uses the type's default.
+  /// 波从哪个框出发,用导航器的坐标(通常就是全屏坐标);null 用类型默认的。
   final Rect? source;
 
-  /// The pressed position on the source.
+  /// 源上被按下的位置。
   final Offset? focus;
 
   Route<dynamic>? _previous;

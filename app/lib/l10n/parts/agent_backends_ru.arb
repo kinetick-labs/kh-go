@@ -1,6 +1,6 @@
 {
   "agentBackendGroup": "Движок агента",
-  "agentBackendDsh": "KH Go",
+  "agentBackendDsh": "DSH",
   "agentBackendDshSubtitle": "Встроен в KH Go",
   "agentBackendDetecting": "Поиск агентов на этом хосте…",
   "agentBackendReady": "Готов",

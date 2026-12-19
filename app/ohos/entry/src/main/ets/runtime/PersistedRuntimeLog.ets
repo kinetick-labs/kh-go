@@ -36,7 +36,7 @@ export class PersistedRuntimeLog {
 
   static get(filesDir: string): PersistedRuntimeLog {
     if (PersistedRuntimeLog.shared === null) PersistedRuntimeLog.shared = new PersistedRuntimeLog(filesDir);
-    if (PersistedRuntimeLog.shared.filesDir !== filesDir) throw new Error('Diagnostic logs must use the same app Context as at runtime.');
+    if (PersistedRuntimeLog.shared.filesDir !== filesDir) throw new Error('诊断日志必须使用运行时同一个应用 Context。');
     return PersistedRuntimeLog.shared;
   }
   private constructor(filesDir: string) {
@@ -77,7 +77,7 @@ export class PersistedRuntimeLog {
       try { await this.serialize((): Promise<void> => this.writeBatch(batch)); this.failure = null; }
       catch (_) {
         if (!batch.committed) { this.omitted += batch.lines + batch.omitted; this.omittedTotal += batch.lines; }
-        throw new Error('Diagnostic log persistence has not completed.');
+        throw new Error('诊断日志持久化尚未完成。');
       }
     }
   }
@@ -115,7 +115,7 @@ export class PersistedRuntimeLog {
     }
     try {
       const info = await fs.lstat(this.directory);
-      if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('The diagnostic log directory is not an app-owned directory.');
+      if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('诊断日志目录不是应用自有目录。');
       return true;
     } catch (error) {
       if (!create && (error as BusinessError).code === 13900002) return false;
@@ -126,7 +126,7 @@ export class PersistedRuntimeLog {
     this.held = await fs.open(path, mode | fs.OpenMode.NOFOLLOW | fs.OpenMode.NONBLOCK);
     try {
       const stat = await fs.stat(this.held.fd);
-      if (!stat.isFile()) throw new Error('The diagnostic log is not a regular file.');
+      if (!stat.isFile()) throw new Error('诊断日志不是普通文件。');
       return stat;
     } catch (error) { try { await this.closeHeld(); } catch (_) {} throw error as Error; }
   }
@@ -135,7 +135,7 @@ export class PersistedRuntimeLog {
     while (offset < length) {
       const buffer = new ArrayBuffer(Math.min(65536, length - offset));
       const count = await fs.read(fd, buffer, { offset: start + offset, length: buffer.byteLength });
-      if (!Number.isSafeInteger(count) || count < 0 || count > buffer.byteLength) throw new Error('Invalid diagnostic log read length.');
+      if (!Number.isSafeInteger(count) || count < 0 || count > buffer.byteLength) throw new Error('诊断日志读取长度无效。');
       if (count === 0) break;
       bytes.set(new Uint8Array(buffer, 0, count), offset); offset += count;
     }
@@ -149,7 +149,7 @@ export class PersistedRuntimeLog {
     await this.closeHeld(); await this.directoryReady(true);
     const mode = fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.APPEND;
     let stat = await this.open(this.path, mode);
-    if (stat.size > FILE_LIMIT) throw new Error('Diagnostic logs exceed the configured file limit.');
+    if (stat.size > FILE_LIMIT) throw new Error('诊断日志超过既定文件限额。');
     // A previous process may have died during a short write. Never merge the
     // unfinished line with a later entry after restart.
     let size = stat.size;
@@ -166,7 +166,7 @@ export class PersistedRuntimeLog {
       catch (error) { if ((error as BusinessError).code !== 13900002) throw error as Error; }
       await fs.rename(this.path, this.path + '.1');
       stat = await this.open(this.path, mode); size = stat.size;
-      if (size !== 0) throw new Error('Diagnostic log rotation did not produce an empty file.');
+      if (size !== 0) throw new Error('诊断日志轮转未得到空文件。');
     }
     this.rollback = size;
     let offset = 0;
@@ -174,7 +174,7 @@ export class PersistedRuntimeLog {
       const length = Math.min(65536, batch.bytes.length - offset);
       const buffer = new ArrayBuffer(length); new Uint8Array(buffer).set(batch.bytes.subarray(offset, offset + length));
       const count = await fs.write(this.held!.fd, buffer);
-      if (!Number.isSafeInteger(count) || count <= 0 || count > length) throw new Error('Invalid diagnostic log write length.');
+      if (!Number.isSafeInteger(count) || count <= 0 || count > length) throw new Error('诊断日志写入长度无效。');
       offset += count;
     }
     await fs.fsync(this.held!.fd); this.rollback = null; batch.committed = true;

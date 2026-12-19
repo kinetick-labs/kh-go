@@ -13,16 +13,16 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 import '../support/sample_chat.dart';
 
-const _reply = '''The two plans have similar monthly payments; the main difference is total interest.
+const _reply = '''两个方案的月供差不多，主要差在总利息。
 
 ```dsh-ui
-{"type":"stack","title":"Choose a plan","children":[
- {"type":"options","id":"plan","options":[{"label":"Plan A"},{"label":"Plan B"}]}]}
+{"type":"stack","title":"选一个方案","children":[
+ {"type":"options","id":"plan","options":[{"label":"方案 A"},{"label":"方案 B"}]}]}
 ```''';
 
 ChatState _state({bool answered = false}) => ChatState(
   loading: false,
-  items: [user(1, 'Help me compare two loan plans'), assistant(2, _reply), if (answered) user(3, '[dsh-ui reply] Choose a plan\nSelect: Plan B')],
+  items: [user(1, '帮我比较一下两个贷款方案'), assistant(2, _reply), if (answered) user(3, '[dsh-ui reply] 选一个方案\n选择：方案 B')],
 );
 
 Future<ChatHarness> _pump(WidgetTester tester, ChatState state) async {
@@ -39,17 +39,17 @@ void main() {
     final harness = await _pump(tester, _state());
     expect(find.byType(DshUiBlock), findsOneWidget);
     expect(find.textContaining('"type"'), findsNothing);
-    await tester.tap(find.text('Plan B'));
+    await tester.tap(find.text('方案 B'));
     await pumpFrames(tester);
     final sent = harness.controllers['s1']!.sent.single;
-    expect(parseDshUiReply(sent)?.chipLabel, contains('Plan B'));
+    expect(parseDshUiReply(sent)?.chipLabel, contains('方案 B'));
   });
 
   testWidgets('answered: the user side is a tag and the card is read-only', (tester) async {
     final harness = await _pump(tester, _state(answered: true));
     expect(find.byType(DshUiReplyChip), findsOneWidget);
     expect(find.textContaining('[dsh-ui reply]'), findsNothing);
-    await tester.tap(find.text('Plan A').first);
+    await tester.tap(find.text('方案 A').first);
     await pumpFrames(tester);
     expect(harness.controllers['s1']!.sent, isEmpty);
   });
@@ -63,52 +63,52 @@ void main() {
       }
       return null;
     });
-    await tester.tap(find.byTooltip('Copy'));
+    await tester.tap(find.byTooltip('复制'));
     await pumpFrames(tester);
-    expect(copied.single, contains('The two plans have similar monthly payments'));
+    expect(copied.single, contains('两个方案的月供差不多'));
     expect(copied.single, isNot(contains('"type"')));
-    // Let the "Copied" feedback run out.
+    // Let the "已复制" feedback run out.
     await tester.pump(const Duration(seconds: 4));
   });
 
   // The model sometimes copies the AGENTS.md example's old shape: the JSON
   // without a fence. The reply must still draw as a card, not a wall of JSON.
   testWidgets('a bare view JSON draws as a card', (tester) async {
-    const bare = '''The two plans have similar monthly payments; the main difference is the total interest.
+    const bare = '''两个方案的月供差不多，主要差在总利息。
 
-{"type":"stack","title":"Choose a plan","children":[
- {"type":"options","id":"plan","options":[{"label":"Plan A"},{"label":"Plan B"}]}]}''';
+{"type":"stack","title":"选一个方案","children":[
+ {"type":"options","id":"plan","options":[{"label":"方案 A"},{"label":"方案 B"}]}]}''';
     await _pump(
       tester,
-      ChatState(loading: false, items: [user(1, 'Help me compare two loan plans'), assistant(2, bare)]),
+      ChatState(loading: false, items: [user(1, '帮我比较一下两个贷款方案'), assistant(2, bare)]),
     );
     expect(find.byType(DshUiBlock), findsOneWidget);
     expect(find.textContaining('"type"'), findsNothing);
-    expect(find.text('Plan B'), findsOneWidget);
+    expect(find.text('方案 B'), findsOneWidget);
   });
 
   // An options card may allow an answer beyond its presets: the input sits
   // under the rows and what the person types comes back on its own line.
   testWidgets('options freetext sends the typed answer with the choice', (tester) async {
-    const reply = '''The two plans have similar monthly payments; the main difference is total interest.
+    const reply = '''两个方案的月供差不多，主要差在总利息。
 
 ```dsh-ui
-{"type":"stack","title":"Choose a plan","children":[
- {"type":"options","id":"plan","freetext":true,"options":[{"label":"Plan A"},{"label":"Plan B"}]}]}
+{"type":"stack","title":"选一个方案","children":[
+ {"type":"options","id":"plan","freetext":true,"options":[{"label":"方案 A"},{"label":"方案 B"}]}]}
 ```''';
     final harness = await _pump(
       tester,
-      ChatState(loading: false, items: [user(1, 'Help me compare two loan plans'), assistant(2, reply)]),
+      ChatState(loading: false, items: [user(1, '帮我比较一下两个贷款方案'), assistant(2, reply)]),
     );
     final field = find.descendant(of: find.byType(DshUiCard), matching: find.byType(TextField));
     expect(field, findsOneWidget);
-    // You can send by just typing text without selecting a preset.
-    await tester.enterText(field, 'Calculate total interest first');
+    // 只填字、不选预设也能发。
+    await tester.enterText(field, '先算一次总利息');
     await pumpFrames(tester, 2);
-    await tester.tap(find.descendant(of: find.byType(DshUiCard), matching: find.text('Send')));
+    await tester.tap(find.descendant(of: find.byType(DshUiCard), matching: find.text('发送')));
     await pumpFrames(tester, 4);
     final sent = harness.controllers['s1']!.sent.single;
-    expect(sent, contains('[dsh-ui reply] Choose a plan'));
-    expect(sent, contains('Other: Calculate total interest first'));
+    expect(sent, contains('[dsh-ui reply] 选一个方案'));
+    expect(sent, contains('其他：先算一次总利息'));
   });
 }

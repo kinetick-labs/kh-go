@@ -1,6 +1,6 @@
 // A [Tavern] that is still opening (the engine opens its database and reads
 // its settings asynchronously). Calls wait for it; streams start once it is
-// open. The latest [configure] reaches it when it opens, so Tavern settings can be
+// open. The latest [configure] reaches it when it opens, so 酒馆设置 can be
 // applied straight away.
 
 import 'dart:async';
@@ -1043,7 +1043,7 @@ class _DeferredScripts implements TavernScriptBridge, TavernHelperGenerationCont
   @override
   bool stopGenerationById(String generationId) => _tavern._open?.scripts.stopGenerationById(generationId) ?? false;
 
-  // Tavern Helper's generations, shared by every page of the engine; none before
+  // 酒馆助手's generations, shared by every page of the engine; none before
   // it opens.
   TavernHelperGenerationControl? get _control => switch (_tavern._open?.scripts) {
     final TavernHelperGenerationControl c => c,

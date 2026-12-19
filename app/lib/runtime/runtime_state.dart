@@ -22,7 +22,7 @@ final backgroundProtectionProvider = FutureProvider.autoDispose<BackgroundProtec
   return ref.watch(runtimeBridgeProvider).backgroundProtection();
 }, retry: (_, _) => null);
 
-/// A one-off message from the runtime (e.g. "started in safe mode"); [seq] tells repeats apart.
+/// A one-off message from the runtime (e.g. "已用安全模式启动"); [seq] tells repeats apart.
 class RuntimeNotice {
   const RuntimeNotice(this.seq, this.text);
   final int seq;
@@ -186,7 +186,7 @@ class LocalRuntimeController extends Notifier<LocalRuntimeState> {
     return _bridge.install(dropKept: true);
   }
 
-  /// The API key is not passed here: it is written to KH Go's own credential store
+  /// The API key is not passed here: it is written to DSH's own credential store
   /// after connecting (see connection_state.dart), so it can change without a restart.
   /// Keeps the current mode: in safe mode this starts safe mode again.
   Future<void> start() {

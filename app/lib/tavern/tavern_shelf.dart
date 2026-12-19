@@ -1,4 +1,4 @@
-// Bookshelf: how the characters are ordered and which are kept at the front. Kept on this phone, not in the tavern.
+// 书架: how the characters are ordered and which are kept at the front. Kept on this phone, not in the tavern.
 
 import 'dart:async';
 
@@ -6,8 +6,8 @@ import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Recently Chatted (the engine's own order: newest chat, else newest import), by
-/// name, or most recently imported.
+/// 最近聊过 (the engine's own order: newest chat, else newest import), by
+/// name, or 最近导入.
 enum TavernShelfOrder { recent, name, imported }
 
 class TavernShelf {

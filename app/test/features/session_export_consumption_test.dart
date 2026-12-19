@@ -208,7 +208,7 @@ void main() {
           );
           await tester.tap(find.text('open export'));
           await pumpFrames(tester, 12);
-          await tester.tap(find.text('Save to Downloads'));
+          await tester.tap(find.text('存到「下载」'));
           await _until(tester, () => saves.length == 1, 'A handed its path to native channel');
           final a = saves.single;
           expect(a.consumed, isNull);
@@ -216,12 +216,12 @@ void main() {
           expect(bytesAtHandoff, [0x50, 0x4b, 1, 1]);
           payload = [0x50, 0x4b, 2, 2];
           if (reopen) {
-            await tester.tap(find.byTooltip('Back'));
+            await tester.tap(find.byTooltip('返回'));
             await pumpFrames(tester, 16);
             expect(find.byType(SessionExportPage), findsNothing);
             await tester.tap(find.text('open export'));
             await pumpFrames(tester, 12);
-            await tester.tap(find.text('Save to Downloads'));
+            await tester.tap(find.text('存到「下载」'));
             await _until(
               tester,
               () => saves.length == 2 && saves[1].consumed != null,
@@ -231,7 +231,7 @@ void main() {
             expect(saves[1].path.split('/').last, a.path.split('/').last);
             expect(requests, 2);
           } else {
-            await tester.tap(find.text('Save to Downloads'));
+            await tester.tap(find.text('存到「下载」'));
             await pumpFrames(tester, 8);
             expect(requests, 1);
             expect(saves.length, 1);

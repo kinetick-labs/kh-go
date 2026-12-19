@@ -1,5 +1,5 @@
 // Optional live smoke against W2/upstream/scripts/wave7-server.mjs.
-// The server uses actual DS Bot routes and a fake KH Go runtime, not a full engine.
+// The server uses actual DS Bot routes and a fake DSH runtime, not a full engine.
 import 'dart:io';
 
 import 'package:dsh_client/dsh_client.dart';

@@ -1,6 +1,6 @@
 // The native plugin configuration of the active Host (docs/design/
 // plugin-config.md): every plugin entry's form, edits to live fields sent at
-// once, edits to the rest held until Save and applied together with a reload,
+// once, edits to the rest held until 保存 and applied together with a reload,
 // the apply's progress, and a failed apply that can be retried, put back or
 // dropped.
 //
@@ -13,7 +13,7 @@
 // its fields still hold what the person saw.
 //
 // Only plugins (PluginConfigScope: rows of a bundle the person chose, from
-// `pluginManager/listBundles`): the Host lists KH Go's core too, and none of
+// `pluginManager/listBundles`): the Host lists DSH's core too, and none of
 // it is listed, read or written here, by the state or by the Host interface.
 
 import 'dart:async';
@@ -69,7 +69,7 @@ final pluginConfigScopeProvider = Provider<PluginConfigScope>((ref) {
 });
 
 /// The Host interface the page runs on: the dsh-go bridge's complete plugin
-/// configuration where the Host has it, else the live fields KH Go serves
+/// configuration where the Host has it, else the live fields DSH serves
 /// through the engine settings (the relay never reaches the bridge).
 final pluginConfigApiProvider = Provider<PluginConfigApi?>((ref) {
   final changes = StreamController<void>.broadcast();
@@ -86,7 +86,7 @@ final pluginConfigApiProvider = Provider<PluginConfigApi?>((ref) {
   return bridge;
 });
 
-/// [PluginConfigApi] over KH Go 0.2.1's `settings/describe` and
+/// [PluginConfigApi] over DSH 0.2.1's `settings/describe` and
 /// `settings/mutate`, through [engineSettingsProvider] (one read shared with
 /// the engine pages, its ordered optimistic writes and conflict retry): only
 /// `.volatile()` fields, every one of them live.
@@ -251,7 +251,7 @@ class PluginConfigState {
   /// the ones read so far. Only a plugin's is handed out ([operator []]).
   final Map<String, PluginConfigForm> forms;
 
-  /// Every entry the Host lists, in its order: KH Go's core included (its
+  /// Every entry the Host lists, in its order: DSH's core included (its
   /// curated pages and the reasons an entry can't be set read it).
   final Map<String, PluginConfigEntry> entries;
 
@@ -429,7 +429,7 @@ class PluginConfigController extends AsyncNotifier<PluginConfigState?> {
   Timer? _refreshTimer;
   final Map<String, Timer> _doneTimers = {};
 
-  /// How long "Applied"  stays.
+  /// How long 「已生效」 stays.
   static const doneFor = Duration(milliseconds: 1600);
 
   bool _accepts(Object origin) => ref.mounted && identical(origin, _origin);
@@ -594,7 +594,7 @@ class PluginConfigController extends AsyncNotifier<PluginConfigState?> {
     if (ref.mounted) state = AsyncData(next);
   }
 
-  /// Sets one field: at once when it is live, held for Save otherwise. A
+  /// Sets one field: at once when it is live, held for 保存 otherwise. A
   /// value equal to what the field inherits clears the user's own instead.
   Future<bool> set(FieldRef field, Object? value, {Object? fallback}) {
     final current = _current;

@@ -25,12 +25,12 @@ void main() {
   final width = (request['width'] as num).toDouble();
   final height = (request['height'] as num).toDouble();
   final scale = (request['scale'] as num).toDouble();
-  final locale = request['lang'] == 'en' ? AppLocale.en : AppLocale.en;
+  final locale = request['lang'] == 'en' ? AppLocale.en : AppLocale.zhCN;
 
   for (final theme in request['themes'] as List) {
     testWidgets('local plugin preview $theme', (tester) async {
       AppLocale.use(locale);
-      addTearDown(() => AppLocale.use(AppLocale.en));
+      addTearDown(() => AppLocale.use(AppLocale.zhCN));
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(width, height);
       addTearDown(tester.view.reset);
@@ -55,7 +55,7 @@ void main() {
                         controller: scroll,
                         padding: const EdgeInsets.all(16),
                         child: PluginFrame(
-                          pluginName: locale.languageCode == 'en' ? 'Local preview' : 'Local preview',
+                          pluginName: locale.languageCode == 'en' ? 'Local preview' : '本地预览',
                           child: PluginView(
                             view: request['view'],
                             data: request['data'],

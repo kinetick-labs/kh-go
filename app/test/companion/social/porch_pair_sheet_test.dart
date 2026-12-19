@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const ValueKey('code')), matching: find.text('Dress her in an outfit card first, so neighbors know who she is.')),
+      find.descendant(of: find.byKey(const ValueKey('code')), matching: find.text('先让她穿好外出名片，邻居才认得她。')),
       findsOneWidget,
     );
     expect(social.state.card, isNull);
@@ -81,7 +81,7 @@ void main() {
 
     await social.publishCard(sampleMyCard);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Scan'));
+    await tester.tap(find.text('扫一扫'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, code);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
@@ -109,7 +109,7 @@ void main() {
     await tester.pumpAndSettle();
     social.arrive(sampleStrangers.first);
     await tester.pumpAndSettle();
-    expect(find.text('New neighbors: ${sampleStrangers.first.fishName}'), findsOneWidget);
+    expect(find.text('刚结成邻居：${sampleStrangers.first.fishName}'), findsOneWidget);
   });
 
   testWidgets('her code stays up and says who arrived as friends pair through it', (tester) async {
@@ -128,7 +128,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('several friends'), findsOneWidget);
+    expect(find.textContaining('好几位朋友'), findsOneWidget);
 
     final [first, second] = sampleStrangers.take(2).toList();
     // Two friends fetched in one poll are both listed.
@@ -136,7 +136,7 @@ void main() {
       ..arrive(first)
       ..arrive(second);
     await tester.pumpAndSettle();
-    expect(find.text('New neighbors: ${first.fishName}、${second.fishName}'), findsOneWidget);
+    expect(find.text('刚结成邻居：${first.fishName}、${second.fishName}'), findsOneWidget);
     expect(find.byKey(const ValueKey('code')), findsOneWidget);
   });
 

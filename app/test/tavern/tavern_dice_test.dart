@@ -72,7 +72,7 @@ void main() {
     });
   });
 
-  testWidgets('Roll Dice above the box: the roll goes in on a line of its own', (tester) async {
+  testWidgets('掷骰 above the box: the roll goes in on a line of its own', (tester) async {
     final tavern = PreviewTavern(tick: const Duration(milliseconds: 1));
     final chat = await tavern.createChat('sample-innkeeper');
     await tester.pumpWidget(
@@ -94,7 +94,7 @@ void main() {
 
     // There even without quick replies.
     expect(find.byKey(const ValueKey('tavern-dice')), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'I draw my sword and slash at it');
+    await tester.enterText(find.byType(TextField), '我拔剑砍过去');
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('tavern-dice')));
     await tester.pumpAndSettle();
@@ -116,7 +116,7 @@ void main() {
     expect(find.byType(TavernDiceSheet), findsNothing);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'I draw my sword and slash at it\n🎲 2d6+1 rolled ${expected.total} (${expected.working})',
+      '我拔剑砍过去\n🎲 2d6+1 掷出 ${expected.total}（${expected.working}）',
     );
   });
 
@@ -128,7 +128,7 @@ void main() {
     await tester.pump();
     final expected = const TavernDice().roll(math.Random(7));
     expect(tester.widget<RollingCount>(find.byKey(const ValueKey('tavern-dice-total'))).text, '${expected.total}');
-    expect(find.text('Roll again'), findsOneWidget);
-    expect(find.text('Put it in the box'), findsOneWidget);
+    expect(find.text('再掷一次'), findsOneWidget);
+    expect(find.text('放进输入框'), findsOneWidget);
   });
 }

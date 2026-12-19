@@ -50,7 +50,7 @@ CompanionMemoryOwner _memory() => CompanionMemoryOwner(
 MemoryRow _source(CompanionMemoryOwner memory) => memory.store.submitMessage(
   id: 'agent-user',
   sessionId: memory.store.lightSessionId,
-  text: 'Take a look at these two things for me.',
+  text: '帮我看看这两件事。',
   saidAtUtc: 1795309200000,
   offsetMinutes: 480,
 );
@@ -80,7 +80,7 @@ void main() {
         requests.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
         final events = requests.length == 1
             ? <Map<String, Object?>>[
-                _words('Let me take a look first.'),
+                _words('我先看看。'),
                 ..._call(1, 'call-one', ['{"n":', '1}']),
                 ..._call(2, 'call-two', ['{"n":2}']),
                 {
@@ -91,7 +91,7 @@ void main() {
                 {'type': 'message_stop'},
               ]
             : <Map<String, Object?>>[
-                _words('The first was not changed; the second is handled.'),
+                _words('第一件没改，第二件处理好了。'),
                 {
                   'type': 'message_delta',
                   'delta': {'stop_reason': 'end_turn'},
@@ -136,7 +136,7 @@ void main() {
     expect(results.map((result) => result['tool_use_id']), ['call-one', 'call-two']);
     expect(results.first['is_error'], isTrue);
     expect(results.first['content'], contains('Not applied'));
-    expect(agent.text, 'Let me take a look first.\nThe first was not changed; the second is handled.');
+    expect(agent.text, '我先看看。\n第一件没改，第二件处理好了。');
     expect(agent.error, isNull);
     expect(agent.running, isFalse);
     expect(usage.map((receipt) => receipt.outputTokens), [5, 7]);
@@ -283,13 +283,13 @@ void main() {
           await response.close();
           return;
         }
-        emit({'type': 'text', 'text': first ? 'Let me take a look first.' : 'The first was not changed,'});
+        emit({'type': 'text', 'text': first ? '我先看看。' : '第一件没改，'});
         emit({
           'type': 'message',
           'message': {
             'content': [
               if (first) {'type': 'thinking', 'thinking': 'Synthetic private planning.'},
-              {'type': 'text', 'text': first ? 'Let me take a look first. Both items checked.' : 'The first was not changed; the second is handled.'},
+              {'type': 'text', 'text': first ? '我先看看。已核对两项。' : '第一件没改，第二件处理好了。'},
               if (first) ...[
                 {'type': 'tool_use', 'id': 'host-call-one', 'name': 'sample', 'input': {'n': 1}},
                 {'type': 'tool_use', 'id': 'host-call-two', 'name': 'sample', 'input': {'n': 2}},
@@ -365,14 +365,14 @@ void main() {
       await hostTurn;
     });
     hostAgent.addListener(() {
-      if (hostAgent.text == 'Let me take a look first.' && !heard.isCompleted) heard.complete();
+      if (hostAgent.text == '我先看看。' && !heard.isCompleted) heard.complete();
     });
     hostTurn = hostAgent.say(
       memory: hostMemory,
       source: hostMemory.store.submitMessage(
         id: 'host-agent-user',
         sessionId: 'full-session',
-        text: 'Take a look at these two things for me.',
+        text: '帮我看看这两件事。',
         saidAtUtc: 1795309200000,
         offsetMinutes: 480,
       ),
@@ -397,7 +397,7 @@ void main() {
       onTimeout: () => throw TimeoutException('Host stream handshake timed out: '
           'flushed=${held.isCompleted}, firstText=${heard.isCompleted}, error=${hostAgent.error}'),
     );
-    expect(hostAgent.text, 'Let me take a look first.');
+    expect(hostAgent.text, '我先看看。');
     expect(hostAgent.running, isTrue);
     expect(settled, isFalse);
     expect(hostCalls, isEmpty);
@@ -423,12 +423,12 @@ void main() {
     final hostResults = ((hostContinuation.last as Map)['content'] as List).cast<Map>();
     expect(hostAssistant['source'], {'kind': 'model', 'provider': provider, 'model': model});
     expect((hostAssistant['content'] as List).first, {'type': 'thinking', 'thinking': 'Synthetic private planning.'});
-    expect((hostAssistant['content'] as List)[1], {'type': 'text', 'text': 'Let me take a look first. Both items checked.'});
+    expect((hostAssistant['content'] as List)[1], {'type': 'text', 'text': '我先看看。已核对两项。'});
     expect(hostResults.map((result) => result['tool_use_id']), ['host-call-one', 'host-call-two']);
     expect(hostResults.first['is_error'], isTrue);
     expect(hostResults.first['content'], contains('Not applied'));
     expect(hostResults.last['content'], '{"ok":true}');
-    expect(hostAgent.text, 'Let me take a look first. Both items checked.\nThe first was not changed; the second is handled.');
+    expect(hostAgent.text, '我先看看。已核对两项。\n第一件没改，第二件处理好了。');
     expect(hostAgent.error, isNull);
     expect(hostAgent.running, isFalse);
     expect(hostUsage, hasLength(2));
@@ -456,7 +456,7 @@ void main() {
     final outerBusySource = hostMemory.store.submitMessage(
       id: 'host-busy-http-user',
       sessionId: 'full-session',
-      text: 'Keep this line even when hitting the outer rate limit.',
+      text: '这句遇到外层限流也先留好。',
       saidAtUtc: 1795309200000,
       offsetMinutes: 480,
     );
@@ -486,7 +486,7 @@ void main() {
     final statusBusySource = hostMemory.store.submitMessage(
       id: 'host-busy-status-user',
       sessionId: 'full-session',
-      text: 'Keep this line even when hitting the model-state rate limit.',
+      text: '这句遇到模型状态限流也先留好。',
       saidAtUtc: 1795309200000,
       offsetMinutes: 480,
     );
@@ -516,7 +516,7 @@ void main() {
     final codeBusySource = hostMemory.store.submitMessage(
       id: 'host-busy-code-user',
       sessionId: 'full-session',
-      text: 'Keep this line even when hitting the model rate-limit code.',
+      text: '这句遇到模型限流码也先留好。',
       saidAtUtc: 1795309200000,
       offsetMinutes: 480,
     );
@@ -613,9 +613,9 @@ void main() {
     final p0Memory = _memory();
     addTearDown(p0Memory.dispose);
     const memoryId = '1743837a-e591-42b1-883c-878173fa63b5';
-    const memoryWords = 'When I drink coffee, I only want it sugar-free.';
+    const memoryWords = '我喝咖啡时只要无糖。';
     p0Memory.store.saveManual(
-      const CompanionMemory(id: memoryId, text: memoryWords, keywords: ['Coffee'], pinned: true),
+      const CompanionMemory(id: memoryId, text: memoryWords, keywords: ['咖啡'], pinned: true),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -630,7 +630,7 @@ void main() {
       saidAtUtc: 1795309200000, offsetMinutes: 480,
     );
     final current = p0Memory.store.submitMessage(
-      id: 'p0-current', sessionId: 'full-session', text: 'current-owner-input: continue with the two coffee items.',
+      id: 'p0-current', sessionId: 'full-session', text: 'current-owner-input：咖啡这两件事继续。',
       saidAtUtc: 1795309200000, offsetMinutes: 480,
     );
     final sourceSnapshots = {for (final row in p0Memory.store.messages()) row['id']: row};
@@ -656,7 +656,7 @@ void main() {
         phoneRequests.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
         final tools = p0Mode == 'not-sent' && phoneRequests.length == 1;
         final events = <Map<String, Object?>>[
-          if (tools) ..._call(0, 'fallback-call', ['{"n":3}']) else _words('The phone finished this round.'),
+          if (tools) ..._call(0, 'fallback-call', ['{"n":3}']) else _words('手机这轮完成。'),
           {
             'type': 'message_delta',
             'delta': {'stop_reason': tools ? 'tool_use' : 'end_turn'},
@@ -732,7 +732,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-rejected', sessionId: 'full-session', text: 'Continue this phone task when credentials are missing.',
+        id: 'p0-rejected', sessionId: 'full-session', text: '缺凭据时继续这项手机工具。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: p0Tools, isCurrent: () => true,
@@ -741,7 +741,7 @@ void main() {
     expect(phoneRequests, hasLength(2));
     expect(p0Calls, [1, 2, 3]);
     expect(p0Agent.error, isNull);
-    expect(p0Agent.text, 'The phone finished this round.');
+    expect(p0Agent.text, '手机这轮完成。');
     expect(jsonEncode(phoneRequests.first['messages']), contains('oldest-only'),
         reason: 'Host-only trimming never truncates the phone request view');
     final phoneContinuation = phoneRequests.last['messages']! as List;
@@ -800,7 +800,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-no-key', sessionId: 'full-session', text: 'Keep the Host reason when there is no phone key.',
+        id: 'p0-no-key', sessionId: 'full-session', text: '没有手机key时保留Host原因。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -816,7 +816,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-unknown', sessionId: 'full-session', text: '413 has no proof of not-dispatched.',
+        id: 'p0-unknown', sessionId: 'full-session', text: '413没有未派发证明。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -829,7 +829,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-sent', sessionId: 'full-session', text: 'Already dispatched, cannot send again.',
+        id: 'p0-sent', sessionId: 'full-session', text: '已经派发不能再发。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -846,7 +846,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-http-limit', sessionId: 'full-session', text: 'A clear 413 not-dispatched can be continued on the phone.',
+        id: 'p0-http-limit', sessionId: 'full-session', text: '明确413未派发可以手机接续。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -862,7 +862,7 @@ void main() {
     await p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-model-switched', sessionId: 'full-session', text: 'This round belongs to the model just switched away from.',
+        id: 'p0-model-switched', sessionId: 'full-session', text: '这轮属于刚切走的模型。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -884,7 +884,7 @@ void main() {
     staleTurn = p0Agent.say(
       memory: p0Memory,
       source: p0Memory.store.submitMessage(
-        id: 'p0-stale', sessionId: 'full-session', text: 'Switched away from the original model selection while waiting.',
+        id: 'p0-stale', sessionId: 'full-session', text: '等待时切走原模型选择。',
         saidAtUtc: 1795309200000, offsetMinutes: 480,
       ),
       system: 'protected-system-context', tools: const [], isCurrent: () => true,
@@ -978,7 +978,7 @@ void main() {
     final usage = <CompanionUsage>[];
     late final StreamController<List<int>> wire;
     wire = StreamController<List<int>>(
-      onListen: () => wire.add(utf8.encode(_sse([_words('Still talking.')]))),
+      onListen: () => wire.add(utf8.encode(_sse([_words('还在说。')]))),
       onCancel: () => releaseCancellation.future,
     );
     final agent = CompanionAgent(
@@ -990,7 +990,7 @@ void main() {
       onUsage: usage.add,
     );
     agent.addListener(() {
-      if (agent.text == 'Still talking.' && !heard.isCompleted) heard.complete();
+      if (agent.text == '还在说。' && !heard.isCompleted) heard.complete();
     });
     var turnSettled = false;
     final turn = agent
@@ -1034,12 +1034,12 @@ void main() {
       () async {
         final memory = _memory();
         addTearDown(memory.dispose);
-        const summary = 'Parcel waiting to be picked up at the riverside station';
+        const summary = '河边驿站包裹待取';
         final card = memory.store.rememberNotice(
           eventId: 'a' * 64,
           notificationKey: 'b' * 64,
           packageName: 'test.app',
-          appName: 'Test',
+          appName: '测试',
           text: summary,
           observedAtMs: 1795309200000,
           expectedControlRevision: memory.store.archive['control_revision'] as int,
@@ -1047,7 +1047,7 @@ void main() {
         final source = memory.store.submitMessage(
           id: 'notice-user',
           sessionId: memory.store.lightSessionId,
-          text: route == 'selection' ? summary : 'Help me understand this.',
+          text: route == 'selection' ? summary : '帮我了解一下。',
           saidAtUtc: 1795309200000,
           offsetMinutes: 480,
         );
@@ -1075,21 +1075,21 @@ void main() {
               }
               events.addAll(
                 _call(idx++, 'new-card', [
-                  jsonEncode({'text': 'Out-of-bounds inference'}),
+                  jsonEncode({'text': '越界推断'}),
                 ], name: 'remember'),
               );
               events.addAll(
                 _call(idx++, 'overwrite', [
                   jsonEncode({
                     'changes': [
-                      {'card': card['id'], 'text': 'A write disguised as a delete'},
+                      {'card': card['id'], 'text': '伪装成删除的写入'},
                     ],
                   }),
                 ], name: 'forget'),
               );
               events.addAll(_call(idx, 'real-user-task', ['{}'], name: 'task_status'));
             } else {
-              events.add(_words(requests.length == 2 ? 'Her temporary notice answer.' : 'An ordinary answer.'));
+              events.add(_words(requests.length == 2 ? '她的临时通知回答。' : '普通回答。'));
             }
             events.addAll([
               {
@@ -1108,7 +1108,7 @@ void main() {
           source: source,
           isCurrent: () => true,
           onCommitted: agent.confirmControlRevision,
-          forgottenNotice: 'Forgotten.',
+          forgottenNotice: '已忘记。',
         );
         if (route == 'related') tools.grantCards([card]);
         addTearDown(tools.close);
@@ -1116,7 +1116,7 @@ void main() {
         await agent.say(
           memory: memory,
           source: source,
-          system: 'Test',
+          system: '测试',
           isCurrent: () => true,
           onSelected: tools.grantSelection,
           tools: [
@@ -1135,11 +1135,11 @@ void main() {
           ],
         );
         expect(agent.error, isNull);
-        expect(agent.text, 'Her temporary notice answer.');
+        expect(agent.text, '她的临时通知回答。');
         expect(userTaskCalls, 1);
         expect(memory.store.messages().map((r) => r['role']), ['user']);
         // A new memory asked for beside a notice is kept; the notice card is not rewritten.
-        expect(memory.store.cards().map((r) => r['text']), unorderedEquals([summary, 'Out-of-bounds inference']));
+        expect(memory.store.cards().map((r) => r['text']), unorderedEquals([summary, '越界推断']));
         final firstNames = (requests.first['tools'] as List).map((t) => t['name']);
         expect(firstNames, contains('remember'));
         final results = (requests[1]['messages'] as List).last['content'] as List;
@@ -1153,12 +1153,12 @@ void main() {
         final next = memory.store.submitMessage(
           id: 'ordinary-next',
           sessionId: memory.store.lightSessionId,
-          text: 'Let me check the calendar today.',
+          text: '今天看看日历。',
           saidAtUtc: 1795309200001,
           offsetMinutes: 480,
         );
-        await agent.say(memory: memory, source: next, system: 'Test', isCurrent: () => true, tools: const []);
-        expect(memory.store.messages().where((r) => r['role'] == 'assistant').map((r) => r['text']), ['An ordinary answer.']);
+        await agent.say(memory: memory, source: next, system: '测试', isCurrent: () => true, tools: const []);
+        expect(memory.store.messages().where((r) => r['role'] == 'assistant').map((r) => r['text']), ['普通回答。']);
       },
     );
   }
@@ -1168,12 +1168,12 @@ void main() {
     () async {
       final memory = _memory();
       addTearDown(memory.dispose);
-      const summary = 'Parcel waiting to be picked up at the station';
+      const summary = '车站包裹待取';
       final card = memory.store.rememberNotice(
         eventId: 'c' * 64,
         notificationKey: 'd' * 64,
         packageName: 'test.app',
-        appName: 'Test',
+        appName: '测试',
         text: summary,
         observedAtMs: 1795309200000,
         expectedControlRevision: memory.store.archive['control_revision'] as int,
@@ -1200,7 +1200,7 @@ void main() {
                 }),
               ], name: 'forget')
             else
-              _words('No problem.'),
+              _words('没问题。'),
             {
               'type': 'message_delta',
               'delta': {'stop_reason': calls == 1 ? 'tool_use' : 'end_turn'},
@@ -1216,19 +1216,19 @@ void main() {
         source: source,
         isCurrent: () => true,
         onCommitted: agent.confirmControlRevision,
-        forgottenNotice: 'That one has already been forgotten.',
+        forgottenNotice: '那条已经忘掉了。',
       );
       addTearDown(adapter.close);
       await agent.say(
         memory: memory,
         source: source,
-        system: 'Test',
+        system: '测试',
         tools: adapter.bindings,
         isCurrent: () => true,
         onSelected: adapter.grantSelection,
       );
       expect(agent.error, isNull);
-      expect(agent.text, 'That one has already been forgotten.\nNo problem.');
+      expect(agent.text, '那条已经忘掉了。\n没问题。');
       expect(memory.store.noticeSuppressed('c' * 64), isTrue);
       expect(memory.store.messages().map((r) => r['role']), ['user']);
     },
@@ -1239,7 +1239,7 @@ void main() {
     addTearDown(memory.dispose);
     final heard = Completer<void>();
     late final StreamController<List<int>> body;
-    body = StreamController(onListen: () => body.add(utf8.encode(_sse([_words('Draft opening')]))));
+    body = StreamController(onListen: () => body.add(utf8.encode(_sse([_words('草稿开头')]))));
     final agent = CompanionAgent(
       mind: () => const CompanionMind.deepseek(apiKey: 'synthetic'),
       client: () => MockClient.streaming((request, stream) async {
@@ -1254,7 +1254,7 @@ void main() {
     final run = agent.say(
       memory: memory,
       source: _source(memory),
-      system: 'Test',
+      system: '测试',
       context: CompanionTurnContext(
         const {
           'noticeReply': {'phase': 'draft'},
@@ -1270,7 +1270,7 @@ void main() {
     agent.stop();
     await run;
     await body.close();
-    expect(agent.text, 'Draft opening');
+    expect(agent.text, '草稿开头');
     expect(memory.store.messages().map((r) => r['role']), ['user']);
   });
 
@@ -1279,9 +1279,9 @@ void main() {
       final memory = _memory();
       addTearDown(memory.dispose);
       const seedId = '11111111-1111-4111-8111-111111111111';
-      const seedText = 'Original card saved before the public lookup';
+      const seedText = '公开查询前保存的原卡';
       memory.store.saveManual(
-        const CompanionMemory(id: seedId, text: seedText, keywords: ['Public']),
+        const CompanionMemory(id: seedId, text: seedText, keywords: ['公开']),
         expectedRowRev: null,
         currentValueChange: true,
         realityKnown: true,
@@ -1293,7 +1293,7 @@ void main() {
         saidAtUtc: 1795309200000,
         offsetMinutes: 480,
       );
-      final firstSource = source('web-user', 'Check public sources first; I like short answers.');
+      final firstSource = source('web-user', '先查公开资料；我喜欢简短回答。');
       final requests = <Map<String, Object?>>[];
       final executed = <String>[];
       late List<String> forbidden;
@@ -1305,17 +1305,17 @@ void main() {
             if (requests.length == 1) ...[
               ('web-read', webTool, <String, Object?>{}),
               for (final name in forbidden) ('denied-$name', name, {'card': seedId}),
-              ('denied-existing-remember', 'remember', {'card': seedId, 'text': 'Cannot overwrite the original card'}),
+              ('denied-existing-remember', 'remember', {'card': seedId, 'text': '不可覆盖原卡'}),
               (
                 'allowed-new-remember',
                 'remember',
                 {
                   'kind': 'preference',
-                  'text': 'I like short answers.',
-                  'keywords': ['Short'],
+                  'text': '我喜欢简短回答。',
+                  'keywords': ['简短'],
                 },
               ),
-              ('allowed-recall', 'recall', {'query': 'Short'}),
+              ('allowed-recall', 'recall', {'query': '简短'}),
             ],
             if (requests.length == 3) ('next-turn-forget', 'forget', {'card': seedId}),
           ];
@@ -1325,7 +1325,7 @@ void main() {
                 _sse([
                   for (var i = 0; i < calls.length; i++)
                     ..._call(i, calls[i].$1, [jsonEncode(calls[i].$3)], name: calls[i].$2),
-                  if (calls.isEmpty) _words('This round is done.'),
+                  if (calls.isEmpty) _words('这一轮完成了。'),
                   {
                     'type': 'message_delta',
                     'delta': {'stop_reason': calls.isEmpty ? 'end_turn' : 'tool_use'},
@@ -1345,7 +1345,7 @@ void main() {
         source: original,
         isCurrent: () => true,
         onCommitted: agent.confirmControlRevision,
-        forgottenNotice: 'Forgotten.',
+        forgottenNotice: '已忘记。',
       );
       final firstTools = memoryTools(firstSource);
       forbidden = [
@@ -1437,7 +1437,7 @@ void main() {
         firstTools.close();
       }
 
-      final nextSource = source('web-user-next', 'Now please forget the original card saved before the public lookup.');
+      final nextSource = source('web-user-next', '现在请忘掉公开查询前保存的原卡。');
       final nextTools = memoryTools(nextSource);
       try {
         await agent.say(

@@ -2,7 +2,7 @@
 /// schemastery schema, `settings/mutate`) and the read-only plugin inventory
 /// (`pluginInventory/list`).
 ///
-/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-settings`,
+/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-settings`,
 /// `dsh-api-settings-controller`, `dsh-config-editor`,
 /// `dsh-host-plugin-inventory`, `@deepseek-ai/schemastery`) and a throwaway
 /// `dsh web`:

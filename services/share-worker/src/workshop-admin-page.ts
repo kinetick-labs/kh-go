@@ -199,14 +199,14 @@ const adminLogic = (() => {
     if (type === 'image/jpeg') return bytes.length >= 3 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
     return bytes.length >= 12 && [82,73,70,70].every((value, i) => bytes[i] === value) && [87,69,66,80].every((value, i) => bytes[i + 8] === value);
   }
-  const statusName = (value) => ({ draft: 'Not uploaded yet', pending: 'Pending review', approved: 'Approved', rejected: 'Rejected', withdrawn: 'Withdrawn', open: 'Unhandled', resolved: 'Handled' }[value] || plain(value));
-  const kindName = (value) => ({ pet: 'Pixel pet', companion: 'Live2D Companion', theme: 'Theme pack' }[value] || plain(value));
-  const actor = (value) => value === 'admin' ? 'Manage key holders (admin)' : object(value)
-    ? plain(value.username) + ' · GitHub · User ' + plain(value.accountId) : plain(value);
-  const size = (value) => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('zh-CN') + ' bytes' : plain(value);
+  const statusName = (value) => ({ draft: '尚未上传', pending: '待审核', approved: '已通过', rejected: '已拒绝', withdrawn: '已撤回', open: '未处理', resolved: '已处理' }[value] || plain(value));
+  const kindName = (value) => ({ pet: '像素宠物', companion: 'Live2D 伙伴', theme: '主题包' }[value] || plain(value));
+  const actor = (value) => value === 'admin' ? '管理密钥持有人（admin）' : object(value)
+    ? plain(value.username) + ' · GitHub · 用户 ' + plain(value.accountId) : plain(value);
+  const size = (value) => Number.isSafeInteger(value) && value >= 0 ? value.toLocaleString('zh-CN') + ' 字节' : plain(value);
   function validation(value) {
-    if (!value) return 'No passed package verification records yet';
-    return plain(value.validator) + ';' + plain(value.files) + ' files; after expanding ' + size(value.expandedBytes);
+    if (!value) return '尚无已通过的包校验记录';
+    return plain(value.validator) + '；' + plain(value.files) + ' 个文件；展开后 ' + size(value.expandedBytes);
   }
   return Object.freeze({ request, submission, report, pageData, detail, reportDetail, writeResult, failure,
     book, nextTicket, current, emptyPage, beginPage, finishPage, writeState, observed, confirmation, canConfirm,
@@ -238,7 +238,7 @@ const adminLogic = (() => {
   }
   function pair(parent, label, value) {
     const line = node('p', undefined, 'pair');
-    line.append(node('strong', label + ':'), document.createTextNode(L.plain(value)));
+    line.append(node('strong', label + '：'), document.createTextNode(L.plain(value)));
     parent.append(line);
   }
   /* WORKSHOP_ADMIN_TEXT_DOM_END */
@@ -254,29 +254,29 @@ const adminLogic = (() => {
   }
   function errorText(error) {
     const messages = {
-      console_invalid_key: 'Enter an admin key of 32 to 4096 characters. The key will not be automatically trimmed or saved.',
-      console_bad_reason: 'Enter a non-empty reason of no more than 2000 Unicode characters; do not include newlines or control characters.',
-      console_invalid_target: 'The current object is invalid; please read it again before operating.',
-      console_invalid_filter: 'Invalid filter conditions. Please select again.',
-      console_bad_response: 'The server response does not match the current API; please re-read and check the deployed version.',
-      console_network: 'The network request could not complete. Check your connection and manually retry reading.',
-      console_timeout: 'The request timed out; manually refresh the specific object to check its status.',
-      console_preview_type: 'This response is not an allowed PNG, JPEG, or WebP image and was not displayed.',
-      console_preview_size: 'The image exceeds the 8 MiB preview limit and wasn\'t displayed.',
-      console_public_preview_type: 'Public previews must be PNG; this response wasn\'t displayed.',
-      console_public_preview_integrity: 'The public preview\'s byte count or digest doesn\'t match this submission\'s registration, so it wasn\'t shown. Please reread the submission and verify.',
-      console_public_preview_dimensions: 'The pixel dimensions in the public preview PNG header do not match this submission\'s registration; not displayed.',
-      console_confirmation_stale: 'The object shown at confirmation has changed; read it again and confirm once more.',
-      workshop_admin_auth_required: 'Admin key failed validation; please enter it again.',
-      workshop_admin_unavailable: 'The server has not correctly configured the management key; check the deployment settings.',
-      workshop_state_conflict: 'The server status has changed; refresh this item and reassess.',
-      workshop_submission_state: 'Submission status has changed; please refresh this entry.',
-      workshop_report_state: 'This report already has a different resolution; refresh the item.',
-      workshop_rate_limited: 'Too many requests, please retry manually later.',
-      workshop_preview_unsupported: 'This file does not support secure image preview; you can still view the file list.'
+      console_invalid_key: '请输入 32 至 4096 个字符的管理密钥。密钥不会被自动修剪或保存。',
+      console_bad_reason: '请填写不超过 2000 个 Unicode 字符的非空理由；不要包含换行或控制字符。',
+      console_invalid_target: '当前对象无效，请重新读取后再操作。',
+      console_invalid_filter: '筛选条件无效，请重新选择。',
+      console_bad_response: '服务器响应不符合当前接口，请重新读取并检查部署版本。',
+      console_network: '网络请求未能完成，请检查连接后手动重试读取。',
+      console_timeout: '请求已超时，请手动刷新具体对象核对状态。',
+      console_preview_type: '这份响应不是允许的 PNG、JPEG 或 WebP 图片，未显示。',
+      console_preview_size: '图片超过 8 MiB 预览上限，未显示。',
+      console_public_preview_type: '公开预览必须为 PNG，未显示这份响应。',
+      console_public_preview_integrity: '公开预览的字节数或摘要与本次投稿登记不符，未显示。请重新读取投稿核对。',
+      console_public_preview_dimensions: '公开预览 PNG 头的像素尺寸与本次投稿登记不符，未显示。',
+      console_confirmation_stale: '确认时展示的对象已变化，请重新读取并再次确认。',
+      workshop_admin_auth_required: '管理密钥未通过校验，请重新输入。',
+      workshop_admin_unavailable: '服务器尚未正确配置管理密钥，请检查部署设置。',
+      workshop_state_conflict: '服务器状态已变化，请刷新该条后重新判断。',
+      workshop_submission_state: '投稿状态已变化，请刷新该条。',
+      workshop_report_state: '举报已有不同的处理结果，请刷新该条。',
+      workshop_rate_limited: '请求过于频繁，请稍后手动重试。',
+      workshop_preview_unsupported: '此文件不支持安全图片预览，仍可查看文件清单。'
     };
     const code = error && typeof error.code === 'string' ? error.code : 'console_bad_response';
-    return (messages[code] || 'The request didn\'t succeed; check the error code and retry reading.') + '\nError code:' + code;
+    return (messages[code] || '请求未成功，请根据错误码检查后重试读取。') + '\n错误码：' + code;
   }
   function next(lane, target) {
     const old = controllers.get(lane); if (old) old.abort();
@@ -486,30 +486,30 @@ const adminLogic = (() => {
   }
   function renderPage(view) {
     const page = pages[view], root = byId(view + '-rows'); root.replaceChildren();
-    const message = page.loading ? 'Reading...' : page.error ? errorText(page.error) + (page.rows.length ? '\nThe content from the last read is kept below.' : '') :
-      page.loaded && !page.rows.length ? 'There are no records on this page.' : '';
+    const message = page.loading ? '正在读取…' : page.error ? errorText(page.error) + (page.rows.length ? '\n下面保留上一次读取的内容。' : '') :
+      page.loaded && !page.rows.length ? '这一页没有记录。' : '';
     notice(view + '-status', message, !!page.error);
     for (const item of page.rows) {
       const row = node('article', undefined, 'row');
       if (view === 'submissions') {
         row.append(node('span', L.statusName(item.status), 'badge'), node('h3', item.metadata.title.zh));
-        pair(row, 'English name', item.metadata.title.en); pair(row, 'Author', L.actor(item.owner));
-        pair(row, 'Type', L.kindName(item.metadata.kind)); pair(row, 'Archive size', L.size(item.metadata.size));
-        pair(row, 'Submitted at (UTC)', item.submittedAt || item.createdAt); pair(row, 'Checksum digest', L.validation(item.validation));
-        pair(row, 'Submission ID', item.submissionId);
-        row.append(actionButton('View this submission', () => { if (!mutation) return openSubmission(item.submissionId); }));
+        pair(row, '英文名称', item.metadata.title.en); pair(row, '作者', L.actor(item.owner));
+        pair(row, '种类', L.kindName(item.metadata.kind)); pair(row, '压缩包大小', L.size(item.metadata.size));
+        pair(row, '提交时间（UTC）', item.submittedAt || item.createdAt); pair(row, '校验摘要', L.validation(item.validation));
+        pair(row, '投稿标识', item.submissionId);
+        row.append(actionButton('查看这条投稿', () => { if (!mutation) return openSubmission(item.submissionId); }));
       } else if (view === 'reports') {
         row.append(node('span', L.statusName(item.status), 'badge'), node('h3', L.kindName(item.kind) + ' · ' + item.id + ' · ' + item.version));
-        pair(row, 'Reporter', L.actor(item.reporter)); pair(row, 'Reported at (UTC)', item.createdAt); pair(row, 'Report reason', item.reason);
-        row.append(actionButton('View and handle reports', () => { if (!mutation) return openReport(item.reportId); }));
+        pair(row, '举报者', L.actor(item.reporter)); pair(row, '举报时间（UTC）', item.createdAt); pair(row, '举报理由', item.reason);
+        row.append(actionButton('查看并处理举报', () => { if (!mutation) return openReport(item.reportId); }));
       } else {
-        const names = { create: 'Create submission', submit: 'Upload and submit', approve: 'Approve', reject: 'Reject submission', withdraw: 'Recall', report: 'Create report', resolve_report: 'Handle report' };
-        row.append(node('h3', names[item.action] || item.action)); pair(row, 'Subject', L.actor(item.actor)); pair(row, 'Time (UTC)', item.at);
-        if (item.submissionId) pair(row, 'Submission ID', item.submissionId);
-        if (item.releaseId) pair(row, 'Version ID', item.releaseId);
-        if (item.reportId) pair(row, 'Report ID', item.reportId);
-        if (item.reason !== undefined) pair(row, 'Reason', item.reason);
-        pair(row, 'Audit ID', item.eventId);
+        const names = { create: '创建投稿', submit: '上传并提交', approve: '通过审核', reject: '拒绝投稿', withdraw: '撤回', report: '创建举报', resolve_report: '处理举报' };
+        row.append(node('h3', names[item.action] || item.action)); pair(row, '主体', L.actor(item.actor)); pair(row, '时间（UTC）', item.at);
+        if (item.submissionId) pair(row, '投稿标识', item.submissionId);
+        if (item.releaseId) pair(row, '版本标识', item.releaseId);
+        if (item.reportId) pair(row, '举报标识', item.reportId);
+        if (item.reason !== undefined) pair(row, '理由', item.reason);
+        pair(row, '审计标识', item.eventId);
       }
       root.append(row);
     }
@@ -519,12 +519,12 @@ const adminLogic = (() => {
     const entry = writes.get(target);
     if (!entry) return '';
     if (entry.phase === 'unknown') return entry.observed
-      ? 'The result of the previous write request is still unknown; the current state has now been re-read. What is shown here is the current observation; it is not taken as proof that the previous request succeeded.'
-      : 'The write request didn\'t get a confirmable response and may have taken effect. Click this item\'s refresh button first to check the current state; it won\'t automatically resubmit.';
+      ? '先前写请求的结果仍属未知；现已重新读取当前状态。这里展示的是当前观察，不据此认定先前请求成功。'
+      : '写请求未取得可确认的响应，可能已生效。请先点击本条的刷新按钮核对当前状态；不会自动重复提交。';
     if (entry.phase === 'acknowledged') return entry.observed
-      ? 'The server has confirmed this operation; below is the state re-read afterward.'
-      : 'The server has confirmed this operation; the current details have not been successfully reread yet; refresh to verify.';
-    return 'The server rejected this operation.' + errorText(entry.error);
+      ? '服务器已确认本次操作，下面是随后重新读取的状态。'
+      : '服务器已确认本次操作；当前详情尚未成功重新读取，请刷新核对。';
+    return '服务器拒绝了本次操作。' + errorText(entry.error);
   }
   function reconcileRow(view, item) {
     const field = view === 'submissions' ? 'submissionId' : 'reportId';
@@ -575,45 +575,45 @@ const adminLogic = (() => {
     const root = byId('submission-summary'), checks = byId('submission-checks'), files = byId('submission-files');
     root.replaceChildren(); checks.replaceChildren(); files.replaceChildren();
     const messages = [writeNotice('submission:' + selectedSubmission)];
-    if (submissionLoading) messages.push('Reading submission details...');
-    if (submissionError) messages.push(errorText(submissionError) + (submissionDetail ? '\nKeep the previous details; review operations cannot be performed until re-reading succeeds.' : ''));
+    if (submissionLoading) messages.push('正在读取投稿详情…');
+    if (submissionError) messages.push(errorText(submissionError) + (submissionDetail ? '\n保留上一次的详情；重新读取成功前不能执行审核操作。' : ''));
     notice('submission-status-text', messages.filter(Boolean).join('\n'), !!submissionError ||
       !!(writes.get('submission:' + selectedSubmission) || {}).requiresRead);
     if (!submissionDetail) {
-      byId('submission-metadata').textContent = ''; L.text(byId('files-status'), 'File list has not been read yet.');
+      byId('submission-metadata').textContent = ''; L.text(byId('files-status'), '尚未读取文件清单。');
       byId('files-more').hidden = true; updateControls(); return;
     }
     const item = submissionDetail.submission, inspection = submissionDetail.inspection;
-    root.append(node('h3', item.metadata.title.zh)); pair(root, 'English name', item.metadata.title.en);
-    pair(root, 'Status', L.statusName(item.status)); pair(root, 'Current release points to', submissionDetail.current ? 'Yes (public availability is still affected by feature flags)' : 'No (approved does not mean current release points to it)');
-    pair(root, 'Submission ID', item.submissionId); pair(root, 'Author', L.actor(item.owner)); pair(root, 'Type', L.kindName(item.metadata.kind));
-    pair(root, 'Work ID / Version', item.metadata.id + ' / ' + item.metadata.version); pair(root, 'Metadata author', item.metadata.author);
-    pair(root, 'License', item.metadata.license); pair(root, 'Source (text only)', item.metadata.source);
-    pair(root, 'Archive size', L.size(item.metadata.size)); pair(root, 'SHA-256', item.metadata.sha256);
-    pair(root, 'Created at (UTC)', item.createdAt); pair(root, 'Submitted at (UTC)', item.submittedAt); pair(root, 'Updated at (UTC)', item.updatedAt);
-    if (item.review) { pair(root, 'Reviewed at (UTC)', item.review.at); pair(root, 'Review reason', item.review.reason); }
-    if (item.withdrawal) { pair(root, 'Withdrawn at (UTC)', item.withdrawal.at); pair(root, 'Withdrawal reason', item.withdrawal.reason); }
+    root.append(node('h3', item.metadata.title.zh)); pair(root, '英文名称', item.metadata.title.en);
+    pair(root, '状态', L.statusName(item.status)); pair(root, '当前发布指向', submissionDetail.current ? '是（公开可用性仍受功能开关影响）' : '否（已通过不等于当前发布指向）');
+    pair(root, '投稿标识', item.submissionId); pair(root, '作者', L.actor(item.owner)); pair(root, '种类', L.kindName(item.metadata.kind));
+    pair(root, '作品标识 / 版本', item.metadata.id + ' / ' + item.metadata.version); pair(root, '元数据作者', item.metadata.author);
+    pair(root, '许可', item.metadata.license); pair(root, '来源（仅文本）', item.metadata.source);
+    pair(root, '压缩包大小', L.size(item.metadata.size)); pair(root, 'SHA-256', item.metadata.sha256);
+    pair(root, '创建时间（UTC）', item.createdAt); pair(root, '提交时间（UTC）', item.submittedAt); pair(root, '更新时间（UTC）', item.updatedAt);
+    if (item.review) { pair(root, '审核时间（UTC）', item.review.at); pair(root, '审核理由', item.review.reason); }
+    if (item.withdrawal) { pair(root, '撤回时间（UTC）', item.withdrawal.at); pair(root, '撤回理由', item.withdrawal.reason); }
     L.text(byId('submission-metadata'), L.jsonText(item.metadata));
-    pair(checks, 'Package check result', ({ valid: 'Passed structure check', invalid: 'Structure check failed', not_uploaded: 'Not uploaded yet' })[inspection.status]);
-    pair(checks, 'Validator', inspection.validator); if (inspection.summary) pair(checks, 'Summary', L.validation(inspection.summary));
+    pair(checks, '包检查结果', ({ valid: '通过结构检查', invalid: '结构检查未通过', not_uploaded: '尚未上传' })[inspection.status]);
+    pair(checks, '校验器', inspection.validator); if (inspection.summary) pair(checks, '摘要', L.validation(inspection.summary));
     for (const check of inspection.checks) {
       const row = node('div', undefined, 'row');
-      pair(row, ({ pass: 'Passed', error: 'Error', info: 'Description' })[check.level] || 'Check', check.code); pair(row, 'Content', check.message); checks.append(row);
+      pair(row, ({ pass: '通过', error: '错误', info: '说明' })[check.level] || '检查', check.code); pair(row, '内容', check.message); checks.append(row);
     }
     for (const file of inspection.files) {
       const row = node('li'); row.append(node('code', file.path, 'path'));
-      pair(row, 'Expanded size', L.size(file.size)); pair(row, 'Compressed size', L.size(file.compressedSize));
+      pair(row, '展开大小', L.size(file.size)); pair(row, '压缩大小', L.size(file.compressedSize));
       if (file.preview) {
-        pair(row, 'Image size', file.preview.width + ' × ' + file.preview.height);
-        pair(row, 'Preview validation', file.preview.validation === 'full-png' ? 'PNG passed full verification' : 'Only format structure and dimensions were checked; browser decoding may still fail');
-        row.append(actionButton('Preview this image', () => { if (!mutation && !submissionLoading) return openPreview(item.submissionId, file); }));
+        pair(row, '图片尺寸', file.preview.width + ' × ' + file.preview.height);
+        pair(row, '预览校验', file.preview.validation === 'full-png' ? 'PNG 已通过完整校验' : '仅通过格式结构和尺寸检查，浏览器解码仍可能失败');
+        row.append(actionButton('预览这一张图片', () => { if (!mutation && !submissionLoading) return openPreview(item.submissionId, file); }));
       } else if (file.previewIssue) {
-        pair(row, 'No preview available', file.previewIssue.message); pair(row, 'Hint code', file.previewIssue.code);
-      } else pair(row, 'Preview', 'Only list files; do not execute scripts or models, and do not render other files.');
+        pair(row, '不提供预览', file.previewIssue.message); pair(row, '提示码', file.previewIssue.code);
+      } else pair(row, '预览', '仅列出文件，不执行脚本或模型，也不渲染其他文件。');
       files.append(row);
     }
-    L.text(byId('files-status'), 'Shown ' + inspection.files.length + ' files.' +
-      (inspection.nextFileCursor !== null ? 'There are more files to load.' : 'The current list has been fully read.'));
+    L.text(byId('files-status'), '已显示 ' + inspection.files.length + ' 个文件。' +
+      (inspection.nextFileCursor !== null ? '还有文件可继续加载。' : '当前清单已读取完。'));
     byId('files-more').hidden = inspection.nextFileCursor === null;
     updateControls();
   }
@@ -622,8 +622,8 @@ const adminLogic = (() => {
     clearPreview(); imageTarget = id + ':' + file.index;
     const target = imageTarget, ticket = next('preview', target); byId('preview').hidden = false;
     L.text(byId('preview-caption'), file.path + '\n' + (file.preview.validation === 'full-png'
-      ? 'PNG has passed full server validation.' : 'JPEG / WebP only pass server structure and size checks; that is not the same as full pixel-decode verification.'));
-    notice('preview-status', 'Reading this image...');
+      ? 'PNG 已通过服务器完整校验。' : 'JPEG / WebP 只通过服务器结构和尺寸检查，不等于完整像素解码验证。'));
+    notice('preview-status', '正在读取这一张图片…');
     try {
       const blob = await request('preview', { id, file: file.index, mediaType: file.preview.mediaType }, 'preview');
       if (!current(ticket, imageTarget) || selectedSubmission !== id) return;
@@ -637,7 +637,7 @@ const adminLogic = (() => {
       image.onerror = () => {
         if (!current(ticket, imageTarget) || imageUrl !== url) return;
         image.hidden = true; image.removeAttribute('src'); URL.revokeObjectURL(url); imageUrl = null;
-        notice('preview-status', 'The browser could not decode this image. The file list is still available; you can close the preview and read it again manually; it will not retry automatically.', true);
+        notice('preview-status', '浏览器未能解码这张图片。文件清单仍可使用；可关闭预览后手动重新读取，不会自动重试。', true);
       };
       image.src = url;
     } catch (error) {
@@ -651,16 +651,16 @@ const adminLogic = (() => {
     const descriptor = submissionDetail.submission.preview, readTicket = submissionTicket;
     byId('public-preview').hidden = false;
     if (!descriptor) {
-      L.text(byId('public-preview-caption'), 'There is no registered public preview image this time; after approval, images from other submissions or old versions will not be borrowed.');
+      L.text(byId('public-preview-caption'), '本次没有已登记的公开预览图；通过后不会借用其他投稿或旧版本的图片。');
       updateControls(); return;
     }
     publicImageTarget = id + ':' + descriptor.sha256;
     const target = publicImageTarget, ticket = next('publicPreview', target);
     const matches = () => current(ticket, publicImageTarget) && selectedSubmission === id && submissionTicket === readTicket;
     publicImageLoading = true; byId('public-preview-retry').hidden = false;
-    L.text(byId('public-preview-caption'), 'This is the image shown after this submission is approved.' + '\n' + descriptor.width + ' × ' + descriptor.height +
-      ';' + L.size(descriptor.size) + '\nSHA-256:' + descriptor.sha256);
-    notice('public-preview-status', 'Reading this public preview; approval cannot be granted until the image displays successfully.'); updateControls();
+    L.text(byId('public-preview-caption'), '这是本次投稿通过后展示的图片。' + '\n' + descriptor.width + ' × ' + descriptor.height +
+      '；' + L.size(descriptor.size) + '\nSHA-256：' + descriptor.sha256);
+    notice('public-preview-status', '正在读取本次公开预览；图片显示成功前不能通过审核。'); updateControls();
     try {
       const blob = await request('publicPreview', { id, preview: descriptor }, 'publicPreview');
       if (!matches()) return;
@@ -671,17 +671,17 @@ const adminLogic = (() => {
         if (!matches() || publicImageUrl !== url) return;
         image.onload = null; image.onerror = null; image.hidden = true; image.removeAttribute('src');
         URL.revokeObjectURL(url); publicImageUrl = null; publicImageReady = false;
-        notice('public-preview-status', message + '\nYou can manually reread the image; metadata, file list, and reject operations are still available.', true); updateControls();
+        notice('public-preview-status', message + '\n可手动重新读取图片；元数据、文件清单和拒绝操作仍可使用。', true); updateControls();
       };
       image.onload = () => {
         if (!matches() || publicImageUrl !== url) return;
-        publicImageReady = true; image.hidden = false; notice('public-preview-status', 'Verified the registered image digest and PNG pixel dimensions for this time; the image has loaded—please review the content before deciding.'); updateControls();
+        publicImageReady = true; image.hidden = false; notice('public-preview-status', '已核对本次登记的图片摘要与 PNG 像素尺寸，图片已载入，请查看内容后再决定。'); updateControls();
       };
-      image.onerror = () => decodeFailure('The browser could not decode this public preview image.');
+      image.onerror = () => decodeFailure('浏览器未能解码这张公开预览图。');
       image.src = url;
     } catch (error) {
       if (!matches() || authFailure(error)) return;
-      notice('public-preview-status', errorText(error) + '\nYou can manually re-read the image.', true);
+      notice('public-preview-status', errorText(error) + '\n可以手动重新读取图片。', true);
     } finally {
       if (matches()) { publicImageLoading = false; updateControls(); }
     }
@@ -707,22 +707,22 @@ const adminLogic = (() => {
   function renderReport() {
     byId('report-detail').hidden = !selectedReport; const root = byId('report-content'); root.replaceChildren();
     const messages = [writeNotice('report:' + selectedReport)];
-    if (reportLoading) messages.push('Reading report and target version...');
-    if (reportError) messages.push(errorText(reportError) + (reportDetail ? '\nKeep the previous details; cannot process until re-reading succeeds.' : ''));
+    if (reportLoading) messages.push('正在读取举报及目标版本…');
+    if (reportError) messages.push(errorText(reportError) + (reportDetail ? '\n保留上一次的详情；重新读取成功前不能处理。' : ''));
     notice('report-status-text', messages.filter(Boolean).join('\n'), !!reportError ||
       !!(writes.get('report:' + selectedReport) || {}).requiresRead);
     if (!reportDetail) { updateControls(); return; }
     const item = reportDetail.report, target = reportDetail.target;
-    pair(root, 'Report ID', item.reportId); pair(root, 'Processing status', L.statusName(item.status)); pair(root, 'Reporter', L.actor(item.reporter));
-    pair(root, 'Reported at (UTC)', item.createdAt); pair(root, 'Report reason', item.reason); pair(root, 'Type', L.kindName(item.kind));
-    pair(root, 'Work ID / Version', item.id + ' / ' + item.version); pair(root, 'Current release points to', target.current ? 'Yes (public availability is still affected by feature flags)' : 'No');
-    pair(root, 'Version author', L.actor(target.release.owner)); pair(root, 'Version SHA-256', target.release.sha256);
-    pair(root, 'Version archive size', L.size(target.release.size)); pair(root, 'Approved at (UTC)', target.release.approvedAt);
-    if (target.withdrawal) { pair(root, 'Version withdrawal time (UTC)', target.withdrawal.at); pair(root, 'Version withdrawal reason', target.withdrawal.reason); }
-    else pair(root, 'Version withdrawal status', 'Not withdrawn yet');
+    pair(root, '举报标识', item.reportId); pair(root, '处理状态', L.statusName(item.status)); pair(root, '举报者', L.actor(item.reporter));
+    pair(root, '举报时间（UTC）', item.createdAt); pair(root, '举报理由', item.reason); pair(root, '种类', L.kindName(item.kind));
+    pair(root, '作品标识 / 版本', item.id + ' / ' + item.version); pair(root, '当前发布指向', target.current ? '是（公开可用性仍受功能开关影响）' : '否');
+    pair(root, '版本作者', L.actor(target.release.owner)); pair(root, '版本 SHA-256', target.release.sha256);
+    pair(root, '版本压缩包大小', L.size(target.release.size)); pair(root, '批准时间（UTC）', target.release.approvedAt);
+    if (target.withdrawal) { pair(root, '版本撤回时间（UTC）', target.withdrawal.at); pair(root, '版本撤回理由', target.withdrawal.reason); }
+    else pair(root, '版本撤回状态', '尚未撤回');
     if (item.resolution) {
-      pair(root, 'Processing result', item.resolution.decision === 'handled' ? 'Handled' : 'Not handled'); pair(root, 'Handler', L.actor(item.resolution.actor));
-      pair(root, 'Processed at (UTC)', item.resolution.at); pair(root, 'Processing reason', item.resolution.reason);
+      pair(root, '处理结果', item.resolution.decision === 'handled' ? '已处理' : '不予处理'); pair(root, '处理主体', L.actor(item.resolution.actor));
+      pair(root, '处理时间（UTC）', item.resolution.at); pair(root, '处理理由', item.resolution.reason);
     }
     updateControls();
   }
@@ -759,11 +759,11 @@ const adminLogic = (() => {
       if (previewError) { notice('global-notice', errorText(previewError), true); return; }
       id = item.submissionId; target = 'submission:' + id; view = 'submissions';
       params = { id, reason: byId('review-reason').value, ...(nextVersion ? { version: nextVersion } : {}), ...(preview ? { preview } : {}) };
-      title = item.metadata.title.zh + ' · ' + item.metadata.kind + ' / ' + item.metadata.id + ' / ' + item.metadata.version + '\nSubmit ' + id
-        + (nextVersion ? '\nNew version:' + nextVersion : '');
-      impact = 'Use this submission\'s existing archive to generate a new record and publish it directly; authorship remains unchanged.' +
-        (preview ? '\nUse the preview image selected this time as the public preview.' : '\nThe preview image is regenerated by the server according to the in-package declaration; if there is no declaration, no preview is published.') +
-        (item.status === 'pending' ? '\nThe original pending-review record will be replaced by this one.' : '\nThe original record is kept as history.');
+      title = item.metadata.title.zh + ' · ' + item.metadata.kind + ' / ' + item.metadata.id + ' / ' + item.metadata.version + '\n投稿 ' + id
+        + (nextVersion ? '\n新版本：' + nextVersion : '');
+      impact = '用这条投稿现有的压缩包生成一条新记录并直接发布，作者归属保持不变。' +
+        (preview ? '\n使用本次选择的预览图作为公开预览。' : '\n预览图按包内声明由服务器重新生成；没有声明则不发布预览。') +
+        (item.status === 'pending' ? '\n原待审核记录会被本条取代。' : '\n原记录保留为历史。');
     } else if (operation === 'review' || operation === 'withdraw') {
       if (activeView !== 'submissions' || !submissionDetail || submissionLoading || submissionError) return;
       const item = submissionDetail.submission;
@@ -772,12 +772,12 @@ const adminLogic = (() => {
           operation === 'withdraw' && item.status === 'withdrawn') return;
       id = item.submissionId; target = 'submission:' + id; view = 'submissions'; readTicket = submissionTicket;
       params = { id, ...(decision ? { decision } : {}), reason: byId('review-reason').value };
-      title = item.metadata.title.zh + ' · ' + item.metadata.kind + ' / ' + item.metadata.id + ' / ' + item.metadata.version + '\nSubmit ' + id;
+      title = item.metadata.title.zh + ' · ' + item.metadata.kind + ' / ' + item.metadata.id + ' / ' + item.metadata.version + '\n投稿 ' + id;
       impact = operation === 'withdraw' ? (item.status === 'approved'
-        ? 'Revoke all approved records for this version and stop public distribution; it will not automatically roll back to an older version.'
-        : 'Withdraw this submission and keep the record. If this submission has already been approved when the server processes it, all approved records of the same version will be withdrawn and public distribution stopped; otherwise only this record is terminated, and other publications are unaffected. It will not automatically fall back to an older version.')
-        : decision === 'approve' ? 'Approve and set this version as the current release target; public availability is still affected by feature flags. Please confirm the metadata, license, file check results, and this public preview.' +
-          (item.preview ? '\nImage SHA-256 for this time:' + item.preview.sha256 : '\nNo public preview image will be published this time.') : 'Reject this pending submission and record the reason below.';
+        ? '撤回此版本的全部已批准记录，停止公开分发；不会自动回退到旧版本。'
+        : '撤回这条投稿并保留记录。若服务器处理时这条投稿已获批准，会撤回同一版本的全部已批准记录并停止公开分发；否则只终止该记录，不影响其他发布。不会自动回退到旧版本。')
+        : decision === 'approve' ? '通过审核并将这个版本设为当前发布指向；公开可用性仍受功能开关影响。请确认元数据、许可、文件检查结果与本次公开预览。' +
+          (item.preview ? '\n本次图片 SHA-256：' + item.preview.sha256 : '\n本次不发布公开预览图。') : '拒绝这条待审核投稿，并记录下面的理由。';
     } else {
       if (activeView !== 'reports' || !reportDetail || reportLoading || reportError) return;
       const item = reportDetail.report;
@@ -785,14 +785,14 @@ const adminLogic = (() => {
       id = item.reportId; target = 'report:' + id; view = 'reports'; readTicket = reportTicket;
       params = operation === 'resolve' ? { id, decision, reason: byId('report-reason').value }
         : { kind: item.kind, releaseId: item.id, version: item.version, reason: byId('report-reason').value };
-      title = item.kind + ' / ' + item.id + ' / ' + item.version + '\nReport ' + id;
-      impact = operation === 'releaseWithdraw' ? 'Withdraw the reported version and stop public distribution; this action does not automatically handle the report or automatically roll back to an older version.'
-        : (decision === 'handled' ? 'Mark the report as handled.' : 'Mark the report as dismissed.') + 'This will not withdraw the target version; the processing result and the original reason will be retained.';
+      title = item.kind + ' / ' + item.id + ' / ' + item.version + '\n举报 ' + id;
+      impact = operation === 'releaseWithdraw' ? '撤回被举报版本，停止公开分发；此操作不会自动处理举报，也不会自动回退旧版本。'
+        : (decision === 'handled' ? '将举报标记为已处理。' : '将举报标记为不予处理。') + '这不会撤回目标版本；处理结果和第一次理由将被保留。';
     }
     if ((writes.get(target) || {}).requiresRead) return;
     try {
       offered = Object.freeze({ ...L.confirmation(operation, params, title, tickets.session, target, readTicket), view, id, impact });
-      L.text(byId('confirm-title'), 'Confirm again' + (operation === 'rework' ? 'Fix and republish' : operation === 'withdraw' || operation === 'releaseWithdraw' ? 'Recall' : operation === 'resolve' ? 'Report handling' : decision === 'approve' ? 'Approve' : 'Reject submission'));
+      L.text(byId('confirm-title'), '再次确认' + (operation === 'rework' ? '修正并重新发布' : operation === 'withdraw' || operation === 'releaseWithdraw' ? '撤回' : operation === 'resolve' ? '举报处理' : decision === 'approve' ? '通过审核' : '拒绝投稿'));
       L.text(byId('confirm-target'), offered.title); L.text(byId('confirm-impact'), offered.impact); L.text(byId('confirm-reason'), offered.params.reason);
       focusBeforeConfirmation = document.activeElement; byId('confirm').hidden = false; byId('confirm-cancel').focus();
     } catch (error) { notice('global-notice', errorText(error), true); }
@@ -804,7 +804,7 @@ const adminLogic = (() => {
       closeConfirmation(); notice('global-notice', errorText({ code: 'console_confirmation_stale' }), true); return;
     }
     closeConfirmation(); mutation = command; const ticket = next('mutation', command.target);
-    notice('global-notice', 'Submitting the confirmed operation...'); updateControls();
+    notice('global-notice', '正在提交已确认的操作…'); updateControls();
     let error = null, created = null;
     try {
       const value = await request(command.operation, command.params, 'mutation');
@@ -816,9 +816,9 @@ const adminLogic = (() => {
     if (authFailure(error)) return;
     writes.set(command.target, L.writeState(command.target, error));
     if (error && error.unknown) {
-      notice('global-notice', 'The result of this write request is unknown. Refresh the same object first to check its status; don\'t repeat the operation directly.\n' + errorText(error), true);
+      notice('global-notice', '本次写请求结果未知。请先刷新同一条对象核对状态，不要直接重复操作。\n' + errorText(error), true);
     } else {
-      notice('global-notice', error ? errorText(error) : 'Server has confirmed the operation; refreshing this item...', !!error);
+      notice('global-notice', error ? errorText(error) : '服务器已确认操作，正在刷新该条…', !!error);
       if (command.operation === 'rework' && created) {
         byId('rework-version').value = ''; byId('rework-preview').value = '';
         await openSubmission(created, false, true);
@@ -831,7 +831,7 @@ const adminLogic = (() => {
     if (command.view === 'submissions') renderSubmission(); else renderReport();
     updateControls();
   }
-  L.text(byId('origin'), 'Current Worker:' + location.origin);
+  L.text(byId('origin'), '当前 Worker：' + location.origin);
   byId('connect').addEventListener('click', connect);
   byId('admin-key').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); connect(); } });
   byId('logout').addEventListener('click', () => logout());
@@ -885,7 +885,7 @@ export const WORKSHOP_ADMIN_HTML = String.raw`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Workshop moderation panel</title>
+<title>工坊审核台</title>
 <style>
 :root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#182230;background:#f3f5f8;line-height:1.55;color-scheme:light}
 *{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:auto;padding:20px 16px 48px}h1{font-size:1.65rem;margin:0 0 8px}h2{font-size:1.25rem;margin:0 0 14px}h3{font-size:1.05rem;margin:0 0 10px}p{margin:8px 0 14px}button,input,select,textarea{font:inherit}button{width:100%;min-height:48px;padding:11px 16px;border:1px solid #b8c3d1;border-radius:10px;background:#fff;color:#152238;cursor:pointer}button:disabled{cursor:default;opacity:.5}button.primary{background:#135dc0;color:#fff;border-color:#135dc0}button.danger{background:#ae2532;color:#fff;border-color:#ae2532}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #90b8f2;outline-offset:2px}
@@ -893,40 +893,40 @@ input,select,textarea{width:100%;min-height:48px;border:1px solid #aebac9;border
 </style>
 </head>
 <body><main>
-<header><h1>Workshop moderation panel</h1><p class="muted">Review before publishing · Preview images only; scripts or models in submissions are not run</p><p id="origin" class="muted"></p></header>
-<section id="auth" class="card" aria-labelledby="auth-title"><h2 id="auth-title">Enter admin key</h2>
-<p class="muted">The key stays only in this tab's memory; it is not written to browser storage, the URL, or logs. Re-enter it after refreshing, closing, or signing out; switching to another app does not automatically sign you out.</p>
-<label for="admin-key">Admin key</label><input id="admin-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false">
-<button id="connect" class="primary spaced" type="button">Enter moderation panel</button><p id="auth-error" class="notice error" role="alert" hidden></p></section>
+<header><h1>工坊审核台</h1><p class="muted">先审后发 · 只预览图片，不运行投稿中的脚本或模型</p><p id="origin" class="muted"></p></header>
+<section id="auth" class="card" aria-labelledby="auth-title"><h2 id="auth-title">输入管理密钥</h2>
+<p class="muted">密钥只留在本标签页内存，不写入浏览器存储、网址或日志。刷新、关闭或退出后需重新输入；切换到其他应用不会自动退出。</p>
+<label for="admin-key">管理密钥</label><input id="admin-key" type="password" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="connect" class="primary spaced" type="button">进入审核台</button><p id="auth-error" class="notice error" role="alert" hidden></p></section>
 <section id="console" hidden>
-<div class="card"><p class="muted">Currently using an admin-key identity; audit logs cannot distinguish individual people sharing this key.</p><button id="logout" type="button">Clear key and sign out</button>
-<nav class="tabs" aria-label="Moderation panel section"><button id="tab-submissions" aria-pressed="true" type="button">Submission review</button><button id="tab-reports" aria-pressed="false" type="button">Report handling</button><button id="tab-audit" aria-pressed="false" type="button">Audit log</button></nav></div>
+<div class="card"><p class="muted">当前使用管理密钥身份；审计不能区分共用这把密钥的具体个人。</p><button id="logout" type="button">清空密钥并退出</button>
+<nav class="tabs" aria-label="审核台栏目"><button id="tab-submissions" aria-pressed="true" type="button">投稿审核</button><button id="tab-reports" aria-pressed="false" type="button">举报处理</button><button id="tab-audit" aria-pressed="false" type="button">审计记录</button></nav></div>
 <p id="global-notice" class="notice" role="status" aria-live="polite" hidden></p>
-<section id="view-submissions"><div class="card"><h2>Submission list</h2>
-<label for="submission-status">Submission status</label><select id="submission-status"><option value="pending">Pending review</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option><option value="draft">Not uploaded yet</option><option value="">All statuses</option></select>
-<label for="submission-kind">Work type</label><select id="submission-kind"><option value="">All types</option><option value="pet">Pixel pet</option><option value="companion">Live2D companion</option><option value="theme">Theme pack</option></select>
-<button id="submissions-refresh" class="spaced" type="button">Refresh current list</button><p id="submissions-status" class="notice" role="status" hidden></p><div id="submissions-rows"></div>
-<div class="stack spaced"><button id="submissions-prev" type="button">Previous page</button><button id="submissions-next" type="button">Next page</button></div><p class="muted">20 per page, sorted by server identifier. Pagination is a live view and does not guarantee a cross-page snapshot.</p></div>
-<section id="submission-detail" class="card" hidden><h2>Submission details</h2><button id="submission-refresh" type="button">Refresh this submission</button><p id="submission-status-text" class="notice" role="status" hidden></p><div id="submission-summary"></div>
-<h3>Per-item validation</h3><div id="submission-checks"></div><p class="muted">Structural validation does not prove authorization, copyright, or model runtime behavior. Approval still requires manual judgment of metadata and licensing.</p>
-<section id="public-preview" class="preview" hidden><h3>Public preview for this submission</h3><p id="public-preview-caption" class="preview-caption"></p><p id="public-preview-status" class="notice" role="status" hidden></p><img id="public-preview-image" alt="Preview image publicly shown after this submission is approved" decoding="async" hidden><button id="public-preview-retry" type="button" hidden>Reload this public preview</button></section>
-<details><summary>Full metadata</summary><pre id="submission-metadata"></pre></details><h3 class="spaced">Files in package</h3><p id="files-status" class="muted"></p><ul id="submission-files" class="files"></ul><button id="files-more" type="button" hidden>Load more files</button>
-<section id="preview" class="preview" hidden><h3>Image preview</h3><p id="preview-caption" class="preview-caption"></p><p id="preview-status" class="notice" role="status" hidden></p><img id="preview-image" alt="Static preview of images in the selected package" decoding="async" hidden><button id="preview-clear" type="button">Close preview</button></section>
-<hr><label for="review-reason">Reason for action (required, entered verbatim into audit log)</label><textarea id="review-reason" rows="3" maxlength="4000" placeholder="Please enter the reason for approval, rejection, or withdrawal"></textarea>
-<div class="stack spaced"><button id="approve" class="primary" type="button">Approve this submission</button><button id="reject" class="danger" type="button">Reject this submission</button><button id="withdraw" class="danger" type="button">Withdraw this submission</button></div><p class="muted">Withdrawal keeps the record. For a submission that has still not been approved when the server processes it, only that record is terminated; for an approved submission, all approved records of the same version are withdrawn, and it does not automatically roll back to an older version.</p>
-<hr><h3>Fix and republish (admin)</h3>
-<p class="muted">Use this submission's existing archive to generate a new record and publish it immediately, preserving the work identifier and original author. You can change the version number or add a preview image to the old package. Changing the work identifier requires the author to resubmit. Use the reason input above for the action reason.</p>
-<label for="rework-version">New version number (leave blank to keep unchanged)</label><input id="rework-version" maxlength="80" autocomplete="off" spellcheck="false">
-<label for="rework-preview">Preview PNG (optional, ≤512×512, ≤2 MiB; if not selected, it is generated automatically according to the package manifest)</label><input id="rework-preview" type="file" accept="image/png">
-<div class="stack spaced"><button id="rework" type="button">Fix and republish</button></div></section></section>
-<section id="view-reports" hidden><div class="card"><h2>Reports</h2><label for="report-status">Status</label><select id="report-status"><option value="open">Open</option><option value="resolved">Resolved</option><option value="">All statuses</option></select><label for="report-kind">Item type</label><select id="report-kind"><option value="">All types</option><option value="pet">Pixel pet</option><option value="companion">Live2D companion</option><option value="theme">Theme pack</option></select>
-<button id="reports-refresh" class="spaced" type="button">Refresh report list</button><p id="reports-status" class="notice" role="status" hidden></p><div id="reports-rows"></div><div class="stack spaced"><button id="reports-prev" type="button">Previous page</button><button id="reports-next" type="button">Next page</button></div></div>
-<section id="report-detail" class="card" hidden><h2>Report details</h2><button id="report-refresh" type="button">Refresh this report and target version</button><p id="report-status-text" class="notice" role="status" hidden></p><div id="report-content"></div>
-<p class="notice">Marking a report as resolved does not automatically unpublish it. Withdrawing a version is a separate operation that requires confirmation.</p><label for="report-reason">Reason for resolving or withdrawing (required)</label><textarea id="report-reason" rows="3" maxlength="4000"></textarea><div class="stack spaced"><button id="resolve-handled" class="primary" type="button">Mark as resolved</button><button id="resolve-dismissed" type="button">Mark as dismissed</button><button id="report-withdraw" class="danger" type="button">Withdraw reported version</button></div></section></section>
-<section id="view-audit" hidden><div class="card"><h2>Audit log (read-only)</h2><p class="muted">Shows the subject, UTC time, object, and action in each record. admin indicates the holder of an admin key and does not represent a distinguishable named administrator.</p><button id="audit-refresh" type="button">Refresh audit log</button><p id="audit-status" class="notice" role="status" hidden></p><div id="audit-rows"></div><div class="stack spaced"><button id="audit-prev" type="button">Previous page</button><button id="audit-next" type="button">Next page</button></div></div></section>
+<section id="view-submissions"><div class="card"><h2>投稿列表</h2>
+<label for="submission-status">投稿状态</label><select id="submission-status"><option value="pending">待审核</option><option value="approved">已通过</option><option value="rejected">已拒绝</option><option value="withdrawn">已撤回</option><option value="draft">尚未上传</option><option value="">全部状态</option></select>
+<label for="submission-kind">作品种类</label><select id="submission-kind"><option value="">全部种类</option><option value="pet">像素宠物</option><option value="companion">Live2D 伙伴</option><option value="theme">主题包</option></select>
+<button id="submissions-refresh" class="spaced" type="button">刷新当前列表</button><p id="submissions-status" class="notice" role="status" hidden></p><div id="submissions-rows"></div>
+<div class="stack spaced"><button id="submissions-prev" type="button">上一页</button><button id="submissions-next" type="button">下一页</button></div><p class="muted">每页 20 条，按服务器标识排序。分页是实时视图，不保证跨页快照。</p></div>
+<section id="submission-detail" class="card" hidden><h2>投稿详情</h2><button id="submission-refresh" type="button">刷新此投稿</button><p id="submission-status-text" class="notice" role="status" hidden></p><div id="submission-summary"></div>
+<h3>逐项校验</h3><div id="submission-checks"></div><p class="muted">结构校验不证明授权、版权或模型运行效果。审核通过仍需人工判断元数据和许可。</p>
+<section id="public-preview" class="preview" hidden><h3>本次公开预览</h3><p id="public-preview-caption" class="preview-caption"></p><p id="public-preview-status" class="notice" role="status" hidden></p><img id="public-preview-image" alt="本次投稿通过后公开展示的预览图" decoding="async" hidden><button id="public-preview-retry" type="button" hidden>重新读取本次公开预览</button></section>
+<details><summary>完整元数据</summary><pre id="submission-metadata"></pre></details><h3 class="spaced">包内文件</h3><p id="files-status" class="muted"></p><ul id="submission-files" class="files"></ul><button id="files-more" type="button" hidden>继续加载文件</button>
+<section id="preview" class="preview" hidden><h3>图片预览</h3><p id="preview-caption" class="preview-caption"></p><p id="preview-status" class="notice" role="status" hidden></p><img id="preview-image" alt="所选包内图片的静态预览" decoding="async" hidden><button id="preview-clear" type="button">关闭预览</button></section>
+<hr><label for="review-reason">操作理由（必填，原文写入审计）</label><textarea id="review-reason" rows="3" maxlength="4000" placeholder="请填写通过、拒绝或撤回的理由"></textarea>
+<div class="stack spaced"><button id="approve" class="primary" type="button">通过此投稿</button><button id="reject" class="danger" type="button">拒绝此投稿</button><button id="withdraw" class="danger" type="button">撤回此投稿</button></div><p class="muted">撤回会保留记录；服务器处理时仍未获批准的投稿只终止该记录，已获批准的投稿则撤回同一版本的全部已批准记录，不会自动回退到旧版本。</p>
+<hr><h3>修正并重新发布（管理员）</h3>
+<p class="muted">用这条投稿现有的压缩包生成一条新记录并立即发布，保留作品标识和原作者。可更换版本号或为旧包补充预览图。更换作品标识需要作者重新投稿。操作理由使用上面的输入框。</p>
+<label for="rework-version">新版本号（留空保持不变）</label><input id="rework-version" maxlength="80" autocomplete="off" spellcheck="false">
+<label for="rework-preview">预览图 PNG（可选，≤512×512、≤2 MiB；不选则按包内声明自动生成）</label><input id="rework-preview" type="file" accept="image/png">
+<div class="stack spaced"><button id="rework" type="button">修正并重新发布</button></div></section></section>
+<section id="view-reports" hidden><div class="card"><h2>举报列表</h2><label for="report-status">处理状态</label><select id="report-status"><option value="open">未处理</option><option value="resolved">已处理</option><option value="">全部状态</option></select><label for="report-kind">作品种类</label><select id="report-kind"><option value="">全部种类</option><option value="pet">像素宠物</option><option value="companion">Live2D 伙伴</option><option value="theme">主题包</option></select>
+<button id="reports-refresh" class="spaced" type="button">刷新举报列表</button><p id="reports-status" class="notice" role="status" hidden></p><div id="reports-rows"></div><div class="stack spaced"><button id="reports-prev" type="button">上一页</button><button id="reports-next" type="button">下一页</button></div></div>
+<section id="report-detail" class="card" hidden><h2>举报详情</h2><button id="report-refresh" type="button">刷新此举报及目标版本</button><p id="report-status-text" class="notice" role="status" hidden></p><div id="report-content"></div>
+<p class="notice">标记举报已处理不会自动下架。撤回版本是另一个需要确认的操作。</p><label for="report-reason">处理或撤回理由（必填）</label><textarea id="report-reason" rows="3" maxlength="4000"></textarea><div class="stack spaced"><button id="resolve-handled" class="primary" type="button">标记已处理</button><button id="resolve-dismissed" type="button">标记不予处理</button><button id="report-withdraw" class="danger" type="button">撤回被举报版本</button></div></section></section>
+<section id="view-audit" hidden><div class="card"><h2>审计记录（只读）</h2><p class="muted">显示记录中的主体、UTC 时间、对象和动作。admin 表示管理密钥持有人，不代表可区分的实名管理员。</p><button id="audit-refresh" type="button">刷新审计</button><p id="audit-status" class="notice" role="status" hidden></p><div id="audit-rows"></div><div class="stack spaced"><button id="audit-prev" type="button">上一页</button><button id="audit-next" type="button">下一页</button></div></div></section>
 </section>
-<noscript><p class="notice error">The moderation console requires JavaScript to be enabled in the browser. The page itself does not contain submission data.</p></noscript>
+<noscript><p class="notice error">审核台需要浏览器启用 JavaScript。页面本身不包含投稿数据。</p></noscript>
 </main>
-<section id="confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden><div class="confirm-panel"><h2 id="confirm-title">Confirm again</h2><p id="confirm-target" class="pair"></p><p id="confirm-impact" class="notice"></p><h3>Reason to be recorded</h3><pre id="confirm-reason"></pre><div class="stack"><button id="confirm-send" class="danger" type="button">Confirm action</button><button id="confirm-cancel" type="button">Go back without executing</button></div></div></section>
+<section id="confirm" class="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden><div class="confirm-panel"><h2 id="confirm-title">再次确认</h2><p id="confirm-target" class="pair"></p><p id="confirm-impact" class="notice"></p><h3>将记录的理由</h3><pre id="confirm-reason"></pre><div class="stack"><button id="confirm-send" class="danger" type="button">确认执行</button><button id="confirm-cancel" type="button">返回，不执行</button></div></div></section>
 <script>${WORKSHOP_ADMIN_SCRIPT}</script>
 </body></html>`;

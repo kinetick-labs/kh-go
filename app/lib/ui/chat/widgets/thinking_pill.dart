@@ -28,30 +28,30 @@ import '../render/markdown_body.dart';
 import 'stream_pacer.dart';
 import 'stream_row.dart';
 
-/// Thinking process: **a row with the same anatomy as a tool row**.
+/// 思考过程:**和工具行同一套解剖的一行**。
 ///
 /// ```
-/// ⚛ Thinking ⌄   ← the orbit is spinning, below is the live window
-/// │ A passage being written, naturally wrapped, moving up line by line ← at most three lines, following only the newest text
-/// ⚛ Thinking · the user wants to collapse tool calls...          ⌄   ← collapses after finishing: previews the first line of the full text
-/// │ Full text (secondary layout)
+/// ⚛ 思考中                                  ⌄   ← 轨道在转,下面是实时窗口
+/// │ 正在写的一段话,自然折行,一行接一行往上走     ← 最多三行,只跟最新的字
+/// ⚛ 思考 · 用户想把工具调用折叠起来…          ⌄   ← 结束后收起:预览全文首行
+/// │ 全文(次级排版)
 /// ```
 ///
-/// During streaming thinking, below is a **continuous text of at most three lines**: it follows the latest written characters; once full
-/// One line gently slides up by one line, with fixed height, so the list doesn't jump because thinking grew a few lines. Tapping this line
-/// Expand full text; tap again to collapse to three lines. After a turn ends, full text manually expanded also collapses automatically.
+/// 流式思考时下面是一段**最多三行的连续文字**:跟着最新写出来的字走,写满
+/// 一行就轻轻往上滑一行,高度固定,列表不会因为思考长了几行而跳。点这一行
+/// 展开全文,再点收回三行;一轮结束后手动展开的全文也自动收回去。
 ///
-/// The live window and full text **share the same slot**: only one piece of content exists at a time, so switching does not leave one segment
-/// Fade-out and a fade-in segment overlapping.
+/// 实时窗口和全文**共用同一个槽**:同一时刻只有一块内容,切换时不会一段
+/// 淡出、一段淡入地叠在一起。
 ///
-/// The glyph block is brand blue (thinking is DeepSeek's brand moment); everything else uses the process row's secondary color.
+/// 图形块是品牌蓝(思考是 DeepSeek 的品牌时刻),其余都是过程行的次级色。
 ///
-/// The inline preview when collapsed follows the official Web: after completion, take the first line of the full text, stripping `**`. Expanding is
-/// Markdown for secondary typography.
+/// 收起时的行内预览照官方 Web:完成后取全文第一行,都去掉 `**`。展开是
+/// 次级排版的 Markdown。
 ///
-/// When the engine has the 'machine translation of reasoning' plugin enabled, an extra 'Translate' button appears above the expanded full text:
-/// The translation replaces the original in place; at any time use "View original" to switch back (the behavior of the official cot-translation).
-/// DeepSeek brand blue (same color as the whale tail).
+/// 引擎开着「思考过程机器翻译」插件时,展开的全文上方多一颗「翻译」:
+/// 译文就地替换原文,随时「查看原文」切回去(官方 cot-translation 的行为)。
+/// DeepSeek 品牌蓝(与鲸尾同色)。
 const _brandBlue = Color(0xFF4D6BFE);
 
 class ThinkingPill extends StatefulWidget {
@@ -69,21 +69,21 @@ class ThinkingPill extends StatefulWidget {
   /// Shown after the label, as a role-play shows how long it has thought.
   final Widget? meta;
 
-  /// The model is still thinking at this moment (streaming and body text hasn't started).
+  /// 模型此刻还在思考(流式中且正文还没开始)。
   final bool active;
 
-  /// This reply is still streaming: when the turn ends (streaming ends), collapse the expanded full text.
+  /// 这条回复还在流式输出:一轮(streaming 结束)时把展开的全文收回去。
   final bool streaming;
 
-  /// Appears after the three waiting dots: the three-line live window grows from 0 rather than appearing in one frame—
-  /// The three dots already take up this row's height; the window can't reserve it in advance.
+  /// 接在等待的三个点后面出现:三行实时窗口从 0 长出来,而不是一帧多出来 ——
+  /// 这一行的高度三个点已经占好了,窗口没法提前占。
   final bool growIn;
 
   @override
   State<ThinkingPill> createState() => _ThinkingPillState();
 }
 
-/// One-line preview when collapsed (official ReasoningRow rules): first line of the full text, with `**` removed.
+/// 收起时的一行预览(官方 ReasoningRow 的规则):全文第一行,去掉 `**`。
 String thinkingPreview(String text) => _firstLine(text).replaceAll('**', '').trim();
 
 String _firstLine(String text) {
@@ -99,14 +99,14 @@ class _ThinkingPillState extends State<ThinkingPill> {
   (bool, bool, String, Widget?)? _headerInputs;
   late Widget _header;
 
-  /// The content that still needs to be drawn during the collapse animation: when collapsing it should already be gone from the tree, but the height is retracting
-  /// It must stay during the exit transition; it can't vanish with a snap and leave a blank space.
+  /// 收起动画期间还要画的那块内容:收起时它已经不该在树上了,但高度收回
+  /// 去的过程里得先留着,不能啪地消失留下一块空白。
   Widget? _body;
 
-  /// Translation and "view translation or original": persists after collapsing and expanding.
+  /// 译文与"看译文还是原文":收起再展开也还在。
   final _translation = _TranslationHolder();
 
-  /// The window is closed on the first frame and opens on the next, so [ExpandReveal] has something to expand.
+  /// 第一帧窗口先关着,下一帧打开,[ExpandReveal] 才有得展开。
   late bool _windowHeld = widget.growIn;
 
   @override
@@ -121,7 +121,7 @@ class _ThinkingPillState extends State<ThinkingPill> {
   @override
   void didUpdateWidget(ThinkingPill oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Turn ends: process collapses into the summary; even full text expanded manually is not left out.
+    // 一轮结束:过程收进摘要,亲手展开的全文也不留在外面。
     if (oldWidget.streaming && !widget.streaming) _expanded = false;
   }
 
@@ -135,7 +135,7 @@ class _ThinkingPillState extends State<ThinkingPill> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
-    // On dark backgrounds, raise brand blue one brightness step so the graphic doesn't look dull.
+    // 深色底上品牌蓝提一档亮度,图形才不发闷。
     final brand = dark ? Color.lerp(_brandBlue, Colors.white, 0.3)! : _brandBlue;
     final active = widget.active;
     final detail = StreamRow.detail(context);
@@ -150,8 +150,8 @@ class _ThinkingPillState extends State<ThinkingPill> {
               shape: Squircle.border(StreamRow.lead * 0.32),
             ),
             child: Center(
-              // While thinking, it's a slowly morphing little dot-matrix orb (Libraries.dev thinking orb); when done, it switches back to a static graphic
-              // (Switch directly like tabs, without cross-fading).
+              // 思考中是一颗慢慢变形的点阵小光球(Libraries.dev 思考光球),想完换回静止的图形
+              // (和标签一样直接换,不叠着淡入淡出)。
               child: active
                   ? ThinkingOrb(state: OrbState.breathing, size: OrbSize.px20, displaySize: 18, ink: OrbInk.tint(brand))
                   : ThinkGlyph(size: 15, color: brand),
@@ -159,7 +159,7 @@ class _ThinkingPillState extends State<ThinkingPill> {
           ),
         ),
         const SizedBox(width: StreamRow.gap),
-        // The label swaps text directly without fading: two words overlapping in the same spot for a flash is messier.
+        // 标签直接换字,不做淡入淡出:两个词叠在同一个位置上闪一下更乱。
         ThinkingLabel(active ? l10n.chatThinkingActive : l10n.chatThinking, active: active),
         ?widget.meta,
         if (preview.isNotEmpty) ...[
@@ -204,8 +204,8 @@ class _ThinkingPillState extends State<ThinkingPill> {
 
     Widget reasoningBody() {
       if (!_expanded) return ThinkingTicker(text: widget.reasoning);
-      // After expanding, tapping the body itself collapses just like tapping the header. Only attach this gesture layer in the expanded state: real-time window
-      // It must still support long-press text selection and scroll with the list; it shouldn't add another tap target.
+      // 展开后,点正文本身和点头部一样收起。只在展开态挂这层手势:实时窗口
+      // 还要能长按选字/随列表滚动,不该多一个点击目标。
       void collapse() => setState(() => _expanded = false);
       return _hasProviderScope(context)
           ? _TranslatableReasoning(
@@ -220,12 +220,12 @@ class _ThinkingPillState extends State<ThinkingPill> {
             );
     }
 
-    // The live window and the expanded full text share the same slot: only one block is drawn at a time. The two blocks each
-    // Animating it would fade one segment out and another in, with the two texts overlapping and flickering.
+    // 实时窗口和展开的全文共用同一个槽:同一时刻只画一块内容。两块各自
+    // 做动画会一段淡出、一段淡入,两段文字叠在一起闪。
     if (open) {
       _body = SmoothSize(
-        // The block height of streaming thinking grows line by line instantly. Animating the height again would overlap with text sliding up and the list chasing the bottom
-        // together — the faster the text, the more it looks like it's jittering up and down. Animate only when expanding the full text or collapsing.
+        // 流式思考的块高按行瞬长。高度再做一次动画会和文字上滑、列表追底叠在
+        // 一起 —— 文字越快，看起来越像在上下抖。展开全文、收起时才要动画。
         duration: active && !_expanded ? Duration.zero : AppMotion.of(context, AppMotion.quick),
         alignment: AlignmentDirectional.topCenter,
         child: StreamThread(
@@ -239,23 +239,23 @@ class _ThinkingPillState extends State<ThinkingPill> {
       mainAxisSize: MainAxisSize.min,
       children: [
         _header,
-        // One slot: a live window while thinking, tap to expand to full text, collapses when the turn ends.
+        // 一个槽:思考中是实时窗口,点开换成全文,一轮结束收起。
         ExpandReveal(open: open && !_windowHeld, child: _body ?? const SizedBox.shrink()),
       ],
     );
   }
 }
 
-/// Label for the thinking row. While thinking, a band of brightness slowly sweeps across the text: it moves only between the label's gray and the body text's dark color,
-/// No color change, no displacement.
+/// 思考行的标签。思考中一道亮度慢慢扫过文字:只在标签的灰和正文的深之间走,
+/// 不换颜色、不位移。
 ///
-/// The pacing follows OpenAI's public Codex description (consistent with its desktop app): the first time after thinking begins [lead],
-/// Sweeps [sweep] each time, once per [period]. The rest of the time the controller is stopped, the label is not redrawn, and nothing is attached
-/// [ShaderMask]. Only one sweep on screen at a time: the one that starts thinking later takes over. If the system disables animations
-/// is static text.
+/// 节奏照 OpenAI 公开的 Codex 说明(和它的桌面端一致):开始思考 [lead] 后第一次,
+/// 每次扫 [sweep],每 [period] 一次。其余时间控制器是停的,标签不重绘,也不挂
+/// [ShaderMask]。屏幕上同一时刻只扫一条:后开始思考的那条接过去。系统关了动画
+/// 就是静止的字。
 ///
-/// Also moving are the spinning graphic and the scrolling live window. If all three compete for attention at once it looks cheap: the window is information,
-/// Don't move it; this sweep is the star of this row; the graphic steps back and spins very slowly (see [ThinkGlyph]).
+/// 一起动的还有转圈的图形和滚动的实时窗口。三样同时抢眼就廉价了:窗口是信息,
+/// 不能动它;这道扫光是这一行的主角;图形退一步,转得很慢(见 [ThinkGlyph])。
 class ThinkingLabel extends StatelessWidget {
   const ThinkingLabel(this.text, {super.key, this.active = false});
 
@@ -283,8 +283,8 @@ class ThinkingLabel extends StatelessWidget {
       baseColor: muted,
       highlightColor: bright,
     );
-    // When an AppMotionScope exists in the tree (normal app and settings toggle tests), follow AppMotion.textShimmer directly;
-    // Standalone previews or existing unit tests not attached to an AppMotionScope enable the shine by default, still gated by the system reduced-motion setting.
+    // 树上存在 AppMotionScope（正常应用与设置开关测试）时直接遵循 AppMotion.textShimmer；
+    // 独立预览或未挂 AppMotionScope 的既有单测默认启用扫光，仍受系统 reduced 门控。
     if (context.dependOnInheritedWidgetOfExactType<AppMotionScope>() == null) {
       return AppMotionScope(fluid: false, textShimmer: true, child: shimmer);
     }
@@ -292,14 +292,14 @@ class ThinkingLabel extends StatelessWidget {
   }
 }
 
-/// Expanded full text: the entire body is a target for collapsing, equivalent to tapping the header again.
+/// 展开的全文:整块正文都是收起的落点,等价于再点一次头部。
 ///
-/// The wrapping is particular: the body has built-in text selection ([MarkdownBody]'s `selectable`), while the selection area
-/// It installs its own tap gesture and sees the pointer before the outer wrapper — wrap the gesture directly in the selection
-/// outside the selection area, and a single tap would be swallowed by the selection area. So here the body is made **without** a selection area, and this layer
-/// [SelectionArea] wraps outside the collapse gesture: the collapse tap is further inside and wins; in the body
-/// Links and code copy buttons are deeper inside and still take priority; long-press word selection and horizontal swipes go to the selection area
-/// and scrolling decides.
+/// 包法有讲究:正文自带文本选择([MarkdownBody] 的 `selectable`),而选择区
+/// 自己装了一个 tap 手势,并且比外层包装更先摸到指针 —— 直接把手势包在选择
+/// 区外面,单击会被选择区吃掉。所以这里让正文**不带**选择区,由本层把
+/// [SelectionArea] 套在收起手势的外面:收起的单击更靠里,先赢;正文里的
+/// 链接、代码复制按钮在更里层,仍然各自优先;长按选词、横向滑动交给选择区
+/// 和滚动自己判定。
 class _CollapsibleReasoningBody extends StatelessWidget {
   const _CollapsibleReasoningBody({required this.onCollapse, required this.child});
 
@@ -314,7 +314,7 @@ class _CollapsibleReasoningBody extends StatelessWidget {
       hint: context.l10n.commonCollapse,
       onTap: onCollapse,
       child: GestureDetector(
-        // When the body is less than one line, the right-side padding also counts as body: tapping there should also collapse.
+        // 正文不满一行时右侧留白也算正文:点那儿也该收起。
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: onCollapse,
@@ -324,18 +324,18 @@ class _CollapsibleReasoningBody extends StatelessWidget {
   );
 }
 
-/// The live window for streaming thinking: a **continuous text**, the window is always three lines high, and written characters come in from the bottom
-/// come in; when a line fills, the whole block slides up one line at constant speed. Do not split lines or animate line by line — adjacent frames will not
-/// Each draws one copy of the text stacked together, so you don't have to look sideways while reading.
+/// 流式思考的实时窗口:一段**连续的文字**,窗口恒高三行,写出来的字从底部
+/// 进来,写满一行整段匀速往上滑一行。不拆行、不做逐行动效 —— 相邻两帧不会
+/// 各画一份文字叠在一起,读的时候也不用横着找。
 ///
-/// Block height stays constant throughout: during streaming the list won't chase the bottom line by line, and it won't jitter no matter how fast it writes.
-/// With fewer than three lines, text sticks to the top of the window with empty space below; once full, it naturally starts moving up.
+/// 块高从头到尾不变:流式期间列表不会一行一行地追底,写得再快也不会抖。
+/// 不足三行时文字贴在窗口顶上,后面空着,写满就自然开始往上走。
 class ThinkingTicker extends StatelessWidget {
   const ThinkingTicker({super.key, required this.text});
 
   final String text;
 
-  /// Number of window rows (TUI's PREVIEW_ROWS).
+  /// 窗口行数(TUI 的 PREVIEW_ROWS)。
   static const rows = 3;
 
   @override
@@ -348,25 +348,25 @@ class ThinkingTicker extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        // Measure once: use the smaller of "content height"  and "three rows"  for window height.
+        // 量一遍:窗口高度取「内容高度」和「三行」的较小值。
         final painter = TextPainter(
           text: TextSpan(text: shown, style: style),
           textDirection: Directionality.of(context),
           textScaler: scaler,
         )..layout(maxWidth: width);
         final textHeight = painter.height;
-        // Measure every release: layout objects hold native resources and cannot wait for GC.
+        // 每次发布都量一遍:排版对象持有原生资源,不能等 GC。
         painter.dispose();
         final window = lineHeight * ThinkingTicker.rows;
-        // Fixed height of three lines: during streaming the block height doesn't change, so the list doesn't chase the bottom line by line, and it doesn't jitter when writing fast.
+        // 恒高三行:流式期间块高不变,列表就不会一行一行地追底,快写时也不抖。
         final height = window;
-        // The excess is pushed upward, so the last three lines are always visible. When a line fills up, the target only
-        // Move up one line, smoothly pushed up by AnimatedContainer — no content swap, no overlapping text.
+        // 多出来的部分往上推,露出来的永远是最后三行。写满一行时目标只
+        // 挪一行,由 AnimatedContainer 平滑推上去 —— 不换内容、不叠字。
         final shift = (textHeight - window).clamp(0.0, double.infinity);
         return SizedBox(
           width: width,
           height: height,
-          // Lines pushed up fade out at the top rather than being cut off sharply (same as _FluidTicker in the fluid tier).
+          // 推上去的行在顶端淡出，不是一刀切掉（和流畅档的 _FluidTicker 一样）。
           child: EdgeFadeMask(
             axis: Axis.vertical,
             start: shift > 0 ? 1 : 0,
@@ -375,8 +375,8 @@ class ThinkingTicker extends StatelessWidget {
             child: ClipRect(
               child: AnimatedContainer(
                 duration: AppMotion.of(context, AppMotion.quick),
-                // Move up at a constant speed: reset the target on every new line; easing would restart at the beginning of each line and at the end
-                // Re-ease-stop; chained together, it becomes a stuttering motion.
+                // 匀速上移:每次换行都重新给目标，缓动会在每一行开头重新缓起、结尾
+                // 重新缓停，连起来就是一顿一顿的。
                 curve: Curves.linear,
                 transform: Matrix4.translationValues(0, -shift, 0),
                 child: OverflowBox(
@@ -397,16 +397,16 @@ class ThinkingTicker extends StatelessWidget {
   }
 }
 
-/// Text shown in the live window: remove bold markers, collapse blank lines, and trim leading/trailing whitespace.
+/// 实时窗口里显示的文字:去掉加粗标记、压掉空行、掐掉首尾空白。
 ///
-/// Keep only the last segment: earlier text is outside the window and does not need to participate in layout (no matter how long the thinking is, it will not slow down each frame).
+/// 只留最后一段:更早的字在窗口外,不必参与排版(思考再长也不会拖慢每帧)。
 String thinkingTickerText(String text) {
   var tail = text.trimRight();
   if (tail.length > _tickerChars) tail = tail.substring(tail.length - _tickerChars);
   return tail.replaceAll('**', '').replaceAll(_blankRun, '\n').trimLeft();
 }
 
-/// Maximum characters at the end.
+/// 尾部最多排这么多字。
 const _tickerChars = 2000;
 
 /// The fluid window's text. [thinkingTickerText] drops a character off the front for
@@ -606,7 +606,7 @@ class _FluidTickerState extends State<_FluidTicker> with SingleTickerProviderSta
   }
 }
 
-/// Collapse consecutive blank lines into one.
+/// 连着几个空行压成一个。
 final _blankRun = RegExp(r'\n[ \t]*(\n[ \t]*)+');
 
 /// Golden and geometry tests pump the pill without a ProviderScope; there is
@@ -620,15 +620,15 @@ bool _hasProviderScope(BuildContext context) {
   }
 }
 
-/// A thinking segment's translation state, attached to [_ThinkingPillState] (when the expanded area is collapsed, the subtree is
-/// Removed, but the translation must not be lost with it).
+/// 一段思考的翻译状态,挂在 [_ThinkingPillState] 上(展开区收起时子树会被
+/// 拿掉,译文不能跟着丢)。
 class _TranslationHolder {
   ReasoningTranslation? controller;
 
-  /// The UI language when [controller] started translating; once the UI language changes, old translations are no longer used.
+  /// [controller] 开始翻译时的界面语言;界面语言一变,旧译文就不再沿用。
   String? language;
 
-  /// Currently viewing the translation (false = user switched back to the original).
+  /// 正在看译文(false = 用户切回了原文)。
   bool showTranslation = false;
 
   void reset() {
@@ -640,8 +640,8 @@ class _TranslationHolder {
   void dispose() => controller?.dispose();
 }
 
-/// The expanded full text + translation toolbar. When the plugin is off, the current model's thinking is already Chinese, or
-/// When not connected to the engine, only the full text is shown.
+/// 展开后的全文 + 翻译工具条。插件没开、当前模型的思考本来就是中文、或者
+/// 没连上引擎时,只有全文。
 class _TranslatableReasoning extends ConsumerStatefulWidget {
   const _TranslatableReasoning({
     required this.text,
@@ -654,7 +654,7 @@ class _TranslatableReasoning extends ConsumerStatefulWidget {
   final bool active;
   final _TranslationHolder holder;
 
-  /// Tapping the body collapses it (equivalent to tapping the header); buttons on the toolbar are unaffected by this gesture layer.
+  /// 点正文收起(等价于点头部);工具栏上的按钮不受这层手势影响。
   final VoidCallback onBodyTap;
 
   @override
@@ -733,7 +733,7 @@ class _TranslatableReasoningState extends ConsumerState<_TranslatableReasoning> 
         text: showing ? controller.text.trim() : widget.text,
         streaming: widget.active,
         secondary: true,
-        // The selection area is wrapped by _CollapsibleReasoningBody around the collapse gesture; only a single tap can collapse it.
+        // 选择区由 _CollapsibleReasoningBody 套在收起手势的外面,单击才收得起来。
         selectable: false,
       ),
     );
@@ -784,7 +784,7 @@ class _TranslatableReasoningState extends ConsumerState<_TranslatableReasoning> 
   }
 }
 
-/// Small pill on the toolbar: 10 spacing left/right, icon 14, text 12.5.
+/// 工具条上的小胶囊:左右等距 10,图标 14、字 12.5。
 class _TranslateChip extends StatelessWidget {
   const _TranslateChip({required this.icon, required this.label, required this.onTap});
 
@@ -792,7 +792,7 @@ class _TranslateChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  /// Held down: Translation settings (target language, translation service).
+  /// Held down: 翻译设置 (target language, translation service).
   void _settings(BuildContext context) => unawaited(openSettingsPage(context, 'cot-translation'));
 
   static const height = 26.0;

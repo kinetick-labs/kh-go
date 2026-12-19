@@ -24,7 +24,7 @@ void main() {
       ('JS trimStart keeps line tail', '\n    A\n\u00a0 B \n    C\n', 'A\nB \nC'),
       ('BOM and NBSP edges', '\u00a0\ufeffX\ufeff\u00a0', 'X'),
       ('zero width space retained', '\u200bX\u200b', '\u200bX\u200b'),
-      ('Unicode payload', '\u0085whale🙂\u0085', '\u0085whale🙂\u0085'),
+      ('Unicode payload', '\u0085鲸🙂\u0085', '\u0085鲸🙂\u0085'),
     ];
     for (final row in rows) {
       expect(engine.expand('{{trim}}${row.$2}{{/trim}}', MacroContext()), row.$3, reason: '${row.$1}: trim');

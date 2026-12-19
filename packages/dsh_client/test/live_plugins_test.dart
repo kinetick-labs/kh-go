@@ -44,7 +44,7 @@ void main() {
       }
     });
 
-    test('listBundles: the base layer and KH Go optional bundles', () async {
+    test('listBundles: the base layer and DSH optional bundles', () async {
       final bundles = await client.listBundles();
       expect(bundles, isNotEmpty);
       final base = bundles.firstWhere((b) => b.name == '@deepseek-ai/dsh-base');

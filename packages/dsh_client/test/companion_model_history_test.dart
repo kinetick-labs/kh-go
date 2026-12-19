@@ -53,7 +53,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       add('screen::blank-$i', blank);
     }
-    final after = add('user::after', 'Continue.', role: 'user');
+    final after = add('user::after', '继续。', role: 'user');
     final before = after['first_seq']! as int;
     expect(ids(history(limit: 2, screenLimit: 1)), ['screen:user:legacy', 'screen::visible', 'user::after']);
     expect(ids(store.modelMessages(sessionId: session, characterId: character, idPrefix: 'screen::', limit: 1)),
@@ -63,7 +63,7 @@ void main() {
     expect(store.screenLineTextForDelivery('screen::blank-9', archiveId: store.archiveId), isNull);
     expect(store.screenLineTextForDelivery('screen::visible', archiveId: store.archiveId), visible);
     expect(store.messages(), hasLength(13));
-    store.editMessage(id: 'screen::blank-9', expectedSourceRev: 1, text: 'The light is on.');
+    store.editMessage(id: 'screen::blank-9', expectedSourceRev: 1, text: '灯亮了。');
     expect(ids(history(limit: 2, screenLimit: 1)), ['screen:user:legacy', 'screen::blank-9', 'user::after']);
   });
 
@@ -76,7 +76,7 @@ void main() {
   });
 
   test('direction-only edits leave room for earlier spoken screen history', () {
-    const marks = [' [AcTiOn:nod] ', '[emotion:happy]\u2060', '[act[emotion:calm]ion:nod]'];
+    const marks = ['【AcTiOn：nod】', '[表情:开心]\u2060', '[动[emotion:calm]作:点头]'];
     final user = say('user::before', role: 'user');
     store.editMessage(id: user['id']! as String, expectedSourceRev: 1, text: marks.first);
     for (var i = 0; i < 16; i++) {
@@ -96,15 +96,15 @@ void main() {
     expect(store.screenLineTextForDelivery('screen::lamp-15', archiveId: store.archiveId), isNull);
     expect(store.messages().singleWhere((row) => row['id'] == 'screen::lamp-15')['text'], marks.first);
     expect(history(limit: 2).first['text'], marks.first);
-    store.editMessage(id: 'screen::lamp-15', expectedSourceRev: 2, text: ' [emotion:happy] The light came on again.');
+    store.editMessage(id: 'screen::lamp-15', expectedSourceRev: 2, text: '【表情:开心】灯又亮了。');
     expect(ids(history()).where((id) => spoken.contains(id) || id == 'screen::lamp-15'),
         [...spoken.skip(1), 'screen::lamp-15']);
   });
 
   for (final reader in ['model history', 'first Host input', 'late delivery']) {
     test('a mixed screen correction sends its displayed words through $reader', () {
-      const raw = '[Action: nod] The lamp by the pier[Emotion: happy].', spoken = 'The lamp by the pier.';
-      const id = 'screen::lantern', literal = 'It literally says [action:rotate].';
+      const raw = '【动作：点头】栈桥[表情:开心]边的灯。', spoken = '栈桥边的灯。';
+      const id = 'screen::lantern', literal = '字面上写着[动作:旋转]。';
       say('user::first', role: 'user');
       store.editMessage(id: 'user::first', expectedSourceRev: 1, text: literal);
       say('reply::first');
@@ -126,7 +126,7 @@ void main() {
       expect(history().singleWhere((row) => row['id'] == 'user::first')['text'], literal);
       expect(history().singleWhere((row) => row['id'] == 'reply::first')['text'], raw);
 
-      store.editMessage(id: id, expectedSourceRev: 2, text: ' [Action: nod] ');
+      store.editMessage(id: id, expectedSourceRev: 2, text: '【动作:点头】');
       expect(store.screenLineTextForDelivery(id, archiveId: store.archiveId), isNull);
       expect(ids(history()), isNot(contains(id)));
     });
@@ -183,11 +183,11 @@ void main() {
   }
 
   test('bound screen replay finds the same Unicode host line as the room log', () {
-    const host = 'house🚀_%';
+    const host = '屋🚀_%';
     const line = 'screen:$host:11111111-1111-4111-8111-111111111111';
     say(line, sessionId: 'light:previous');
-    say('screen:House🚀X%:22222222-2222-4222-8222-222222222222');
-    say('screen:House🚀_Z:33333333-3333-4333-8333-333333333333');
+    say('screen:屋🚀X%:22222222-2222-4222-8222-222222222222');
+    say('screen:屋🚀_Z:33333333-3333-4333-8333-333333333333');
     final log = store.screenMessagesForLog(
       hostSessionId: host, phoneSessionId: session, characterId: character,
     );

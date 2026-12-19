@@ -3,7 +3,7 @@
     "repo": "Fei2411/DS-Bot",
     "official": "4a7b55069ad300eae8be42a74f31bc170b40ead7",
     "mobilePr": "6f3e1b3e8603abd84820b334a7f99985236dbbdf",
-    "scope": "Actual Fetch file-text and roomItems with upstream fakeAttachments; synthetic data, not full KH Go Host"
+    "scope": "Actual Fetch file-text and roomItems with upstream fakeAttachments; synthetic data, not full DSH Host"
   },
   "encoding": "text reconstructed as unit.repeat(inputRepeats).substring(0,textLength); exact UTF8 SHA256 checked",
   "unit": "合成正文。",

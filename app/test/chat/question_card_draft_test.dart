@@ -14,7 +14,7 @@ const request = UserQuestionRequest(
   questions: [
     UserQuestion(
       id: 'db',
-      question: 'Database',
+      question: '数据库',
       options: [QuestionOption('PostgreSQL', null), QuestionOption('SQLite', null)],
     ),
   ],
@@ -28,9 +28,9 @@ Future<void> _fillCustom(WidgetTester tester, List<QuestionAnswer> answers) asyn
       ),
     ),
   );
-  await tester.tap(find.text('Other answer'));
+  await tester.tap(find.text('其他回答'));
   await pumpFrames(tester);
-  await tester.enterText(find.byType(TextField), '  Keep old data ');
+  await tester.enterText(find.byType(TextField), '  保留旧数据  ');
   await tester.pump();
 }
 
@@ -58,7 +58,7 @@ void main() {
                             answers = value;
                           },
                         )
-                      : SizedBox(height: 90, child: Text('Message $i')),
+                      : SizedBox(height: 90, child: Text('消息 $i')),
                 )
               : const SizedBox(),
         ),
@@ -66,23 +66,23 @@ void main() {
     );
     await tester.pumpWidget(page());
     await tester.tap(find.text('PostgreSQL'));
-    await tester.tap(find.text('Other answer'));
+    await tester.tap(find.text('其他回答'));
     await pumpFrames(tester, 4);
-    await tester.enterText(find.byType(TextField), 'Additional notes');
+    await tester.enterText(find.byType(TextField), '补充说明');
     FocusManager.instance.primaryFocus?.unfocus();
     scroll.jumpTo(scroll.position.maxScrollExtent);
     await tester.pump();
     scroll.jumpTo(0);
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Additional notes');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '补充说明');
     await tester.pumpWidget(page(show: false));
     await tester.pumpWidget(page());
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Additional notes');
-    await tester.tap(find.text('Submit'));
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '补充说明');
+    await tester.tap(find.text('提交'));
     await tester.pump();
     expect(answers!.single.selected, ['PostgreSQL']);
-    expect(answers!.single.custom, 'Additional notes');
+    expect(answers!.single.custom, '补充说明');
   });
 
   testWidgets('changing a single choice keeps custom text visible and submits both', (tester) async {
@@ -91,20 +91,20 @@ void main() {
     for (final option in ['PostgreSQL', 'SQLite']) {
       await tester.tap(find.text(option));
       await pumpFrames(tester);
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '  Keep old data ');
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '  保留旧数据  ');
     }
-    await tester.tap(find.text('Submit'));
+    await tester.tap(find.text('提交'));
     await tester.pump();
     expect(answers.single.selected, ['SQLite']);
-    expect(answers.single.custom, 'Keep old data');
+    expect(answers.single.custom, '保留旧数据');
   });
 
   testWidgets('a manually collapsed draft neither enables submit nor accompanies a choice', (tester) async {
     final answers = <QuestionAnswer>[];
     await _fillCustom(tester, answers);
-    final submit = find.widgetWithText(FilledButton, 'Submit');
+    final submit = find.widgetWithText(FilledButton, '提交');
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
-    await tester.tap(find.text('Other answer'));
+    await tester.tap(find.text('其他回答'));
     await pumpFrames(tester);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await tester.tap(find.text('SQLite'));

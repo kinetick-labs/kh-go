@@ -1,4 +1,4 @@
-// Local engine → Linux environment (iOS): the Linux root file system iSH runs, installed on demand. The
+// 本机引擎 → Linux 环境 (iOS): the Linux root file system iSH runs, installed on demand. The
 // native side is app/ios/Runner/GuestChannel.swift, reached through lib/runtime/ios_guest.dart.
 
 import 'dart:async';

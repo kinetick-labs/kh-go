@@ -1,5 +1,5 @@
-// Tavern settings (docs/design/roleplay.md): model and connection, generation, tools, display,
-// Security, data, you.
+// 酒馆设置 (docs/design/roleplay.md): 模型与连接, 生成, 工具, 显示,
+// 安全, 数据, 你.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -50,7 +50,7 @@ class TavernSettingsPage extends ConsumerWidget {
       AppPage.list(title: context.l10n.tavernSettings, children: tavernSettingsGroups(context, ref));
 }
 
-/// Tavern Settings' groups: on a page of their own, and as Mine on the tavern's home.
+/// 酒馆设置's groups: on a page of their own, and as 我的 on the tavern's home.
 List<Widget> tavernSettingsGroups(BuildContext context, WidgetRef ref) {
   final l10n = context.l10n;
   final settings = ref.watch(tavernSettingsProvider);
@@ -192,7 +192,7 @@ List<Widget> tavernSettingsGroups(BuildContext context, WidgetRef ref) {
         selected: settings.layout,
         onChanged: (layout) => unawaited(controller.setLayout(layout)),
       ),
-      // How the visual novel types out each page.
+      // How 视觉小说 types out each page.
       SettingsSegmentTile<TavernTextSpeed>(
         key: const ValueKey('tavern-text-speed'),
         icon: AppIcons.textSpeed,
@@ -248,7 +248,7 @@ List<Widget> tavernSettingsGroups(BuildContext context, WidgetRef ref) {
           PillSegment(TavernPalette.rose, l10n.tavernPaletteRose),
           if (stTheme != null) PillSegment(TavernPalette.st, l10n.tavernPaletteSt),
         ],
-        // ST with its theme gone reads as warm, as it is drawn.
+        // ST with its theme gone reads as 暖, as it is drawn.
         selected: settings.palette == TavernPalette.st && stTheme == null ? TavernPalette.ember : settings.palette,
         onChanged: (palette) => unawaited(controller.setPalette(palette)),
       ),
@@ -258,7 +258,7 @@ List<Widget> tavernSettingsGroups(BuildContext context, WidgetRef ref) {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         child: TavernReading(child: MarkdownBody(text: l10n.tavernReadingSample, selectable: false)),
       ),
-      // The ST theme the colours can come from: brought in through Import, like
+      // The ST theme the colours can come from: taken in through 导入, like
       // every other file; here to see which, or to let it go.
       if (stTheme != null)
         SettingsTile(
@@ -297,7 +297,7 @@ List<Widget> tavernSettingsGroups(BuildContext context, WidgetRef ref) {
         ),
     ],
   );
-  // What goes into each message: a card of its own, under Display's.
+  // What goes into each message: a card of its own, under 显示's.
   final messages = SettingsSection(
     key: const ValueKey('tavern-messages'),
     children: [

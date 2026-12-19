@@ -104,7 +104,7 @@ class TavernCharacter {
   /// `first_mes` first, then `alternate_greetings`.
   final List<String> greetings;
 
-  /// The card's own regex scripts and Tavern Assistant scripts (docs/design/roleplay.md).
+  /// The card's own regex scripts and 酒馆助手 scripts (docs/design/roleplay.md).
   final int regexCount;
   final int scriptCount;
   final bool hasLorebook;
@@ -404,7 +404,7 @@ class TavernTurnFailed extends TavernEvent {
   /// Stable project terminal code for toolFailure; never a provider finish reason.
   final String? toolFailureCode;
 
-  /// For "Details": a status code, the first part of an error body.
+  /// For 「详情」: a status code, the first part of an error body.
   final String? detail;
 
   /// Whatever arrived before it failed or was stopped; null when nothing was
@@ -911,7 +911,7 @@ abstract interface class Tavern {
   /// generation; only the state already committed to storage is included.
   Future<List<TavernChatFile>> exportChat(String chatId, {String? fileName});
 
-  /// The conversations in DeepSeek's "Export all chat history" ZIP at [zipPath], the
+  /// The conversations in DeepSeek's「导出所有历史对话」ZIP at [zipPath], the
   /// longest first. Throws [TavernImportError] when the file is not one.
   Future<List<TavernDeepSeekSession>> inspectDeepSeekExport(String zipPath);
 
@@ -946,7 +946,7 @@ abstract interface class Tavern {
   /// macro effects, mutate state, or cancel a turn; global variables are separate.
   Future<Map<String, Object?>> readVariables(String chatId);
 
-  /// The selected leaf's saved KH Go state and raw schema, or saved ST local
+  /// The selected leaf's saved DSH state and raw schema, or saved ST local
   /// variables for cards without a schema. Reading has no state side effects.
   Future<TavernStateSnapshot> readState(String chatId);
 
@@ -1059,7 +1059,7 @@ abstract interface class Tavern {
   /// current.
   Stream<TavernEvent> regenerate(String chatId, String nodeId);
 
-  /// More text at the end of [nodeId] (ST "Continue").
+  /// More text at the end of [nodeId] (ST 「继续」).
   Stream<TavernEvent> continueReply(String chatId, String nodeId);
 
   /// Writes the user's next line for them (ST impersonate); not stored.

@@ -1,4 +1,4 @@
-//  "Select messages": a tap picks one message; a long press picks the stretch from
+// 「选择消息」: a tap picks one message; a long press picks the stretch from
 // the nearest picked message, and sliding stretches it; picked neighbours
 // are joined by a rail; a pictures-only prompt reads as one. Goldens of the
 // picker in light and dark.
@@ -45,11 +45,11 @@ List<ChatItem> _items() {
       UserChatItem(
         seq: i * 10 + 1,
         time: t,
-        text: i == 2 ? '' : 'Question ${i + 1}: help me look at this step',
+        text: i == 2 ? '' : '第 ${i + 1} 个问题：帮我看看这一步',
         images: i == 2 ? const [ImageAttachment(attachmentId: 'x', mediaType: 'image/png')] : const [],
         files: const [],
       ),
-      AssistantChatItem(id: 'a$i', seq: i * 10 + 5, text: 'Answer ${i + 1}: This change is fine.', reasoning: ''),
+      AssistantChatItem(id: 'a$i', seq: i * 10 + 5, text: '第 ${i + 1} 个回答：这样改就好。', reasoning: ''),
     ],
   ]);
 }
@@ -104,33 +104,33 @@ Set<String> _picked(WidgetTester tester) => {
 void main() {
   testWidgets('a tap picks one; a long press picks the stretch from the nearest picked', (tester) async {
     await _open(tester, selected: {'u1'})();
-    await tester.tap(find.text('Answer 2: This change is fine.'));
+    await tester.tap(find.text('第 2 个回答：这样改就好。'));
     await tester.pumpAndSettle();
     expect(_picked(tester), {'u1', 'a1'});
 
     // Long-press the third answer: everything from the second answer to it.
-    await tester.longPress(find.text('Answer 3: This change is fine.'));
+    await tester.longPress(find.text('第 3 个回答：这样改就好。'));
     await tester.pumpAndSettle();
     expect(_picked(tester), {'u1', 'a1', 'u21', 'a2'});
-    expect(find.text('Done (4)'), findsOneWidget);
+    expect(find.text('完成（4）'), findsOneWidget);
   });
 
   testWidgets('long-press and slide stretches the pick over the rows passed', (tester) async {
     await _open(tester)();
-    final start = tester.getCenter(find.text('Question 1: help me look at this step'));
+    final start = tester.getCenter(find.text('第 1 个问题：帮我看看这一步'));
     final gesture = await tester.startGesture(start);
     await tester.pump(const Duration(milliseconds: 600));
     expect(_picked(tester), {'u1'}, reason: 'nothing picked yet: the stretch starts where it was pressed');
-    await gesture.moveTo(tester.getCenter(find.text('Answer 2: This change is fine.')));
+    await gesture.moveTo(tester.getCenter(find.text('第 2 个回答：这样改就好。')));
     await tester.pump();
     expect(_picked(tester), {'u1', 'a0', 'u11', 'a1'});
     // Back up a row: the stretch shrinks with the finger.
-    await gesture.moveTo(tester.getCenter(find.text('Question 2: help me look at this step')));
+    await gesture.moveTo(tester.getCenter(find.text('第 2 个问题：帮我看看这一步')));
     await tester.pump();
     expect(_picked(tester), {'u1', 'a0', 'u11'});
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(find.text('Done (3)'), findsOneWidget);
+    expect(find.text('完成（3）'), findsOneWidget);
   });
 
   testWidgets('a drag near the last message visits mounted rows only', (tester) async {
@@ -160,9 +160,9 @@ void main() {
   });
 
   testWidgets('a row\'s line follows its pictures and the language', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     final images = <ImageAttachment>[];
-    final prompt = UserChatItem(seq: 1, time: DateTime(2026), text: 'Help me adjust it', images: images, files: const []);
+    final prompt = UserChatItem(seq: 1, time: DateTime(2026), text: '帮我调一下', images: images, files: const []);
     Future<void> show() => tester.pumpWidget(
       testApp(
         Scaffold(
@@ -172,14 +172,14 @@ void main() {
     );
 
     await show();
-    expect(find.text('Help me adjust it'), findsOneWidget);
+    expect(find.text('帮我调一下'), findsOneWidget);
     images.add(const ImageAttachment(attachmentId: 'x', mediaType: 'image/png'));
     await tester.tap(find.byType(MessagePickRow));
     await tester.pump();
-    expect(find.text('[Image] Help me adjust it'), findsOneWidget);
+    expect(find.text('〔图片〕 帮我调一下'), findsOneWidget);
     AppLocale.use(AppLocale.en);
     await show();
-    expect(find.text('[Image] Help me adjust it'), findsOneWidget);
+    expect(find.text('[Image] 帮我调一下'), findsOneWidget);
   });
 
   testWidgets('picked neighbours share a rail through their checks', (tester) async {
@@ -207,13 +207,13 @@ void main() {
 
   testWidgets('a pictures-only prompt reads as one', (tester) async {
     await _open(tester)();
-    expect(find.text('[Image]'), findsOneWidget);
+    expect(find.text('〔图片〕'), findsOneWidget);
     expect(
       MessagePickRow.preview(
         UserChatItem(
           seq: 1,
           time: DateTime(2026),
-          text: 'Help me adjust it',
+          text: '帮我调一下',
           images: const [
             ImageAttachment(attachmentId: 'a', mediaType: 'image/png'),
             ImageAttachment(attachmentId: 'b', mediaType: 'image/png'),
@@ -221,7 +221,7 @@ void main() {
           files: const [],
         ),
       ),
-      '[2 images] Help me adjust it',
+      '〔2 张图片〕 帮我调一下',
     );
   });
 
@@ -243,7 +243,7 @@ void main() {
   }
 
   test('the long image needs no more than a stretch of exchanges', () {
-    final state = ChatState(items: _items(), title: 'Chat', loading: false);
+    final state = ChatState(items: _items(), title: '对话', loading: false);
     final content = shareContentForItems(state, {'u11', 'a1', 'u21', 'a2'});
     expect(content.blocks.map((b) => b.runtimeType), [ShareQuestion, ShareAnswer, ShareQuestion, ShareAnswer]);
     expect((content.blocks[2] as ShareQuestion).images, hasLength(1));

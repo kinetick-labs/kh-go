@@ -1,12 +1,12 @@
 package io.github.ccch1mneyyy.dsh_app.runtime
 
 /**
- * Why the local KH Go stopped when nobody asked it to.
- * KH Go fatal markers and explicit early V8 heap exhaustion can count toward recovery.
+ * Why the local DSH stopped when nobody asked it to.
+ * DSH fatal markers and explicit early V8 heap exhaustion can count toward recovery.
  * An unmarked exit (low-memory kill, battery saver, child-process limits) never does.
  */
 enum class FailureKind(val wire: String) {
-    /** PRoot, the shell/loader or direct preload could not start KH Go before ready. */
+    /** PRoot, the shell/loader or direct preload could not start DSH before ready. */
     LAUNCH_FAILED("launchFailed"),
 
     /** Exited with a fatal marker before the runtime reported ready. */
@@ -47,11 +47,11 @@ data class RunFailure(
     val suspects: List<String>,
     /** Bundles enabled or upgraded since the last good run (filled in by the controller). */
     val recent: List<String> = emptyList(),
-    /** Guest path of KH Go's startup diagnostics file, if it printed one. */
+    /** Guest path of DSH's startup diagnostics file, if it printed one. */
     val diagnostics: String?,
     /** Seconds between the ready transition and exit; null when ready was never reported. */
     val upSeconds: Long?,
-    /** The guest shell couldn't resolve its working directory or execute KH Go under PRoot. */
+    /** The guest shell couldn't resolve its working directory or execute DSH under PRoot. */
     val prootCompatibilityFailure: Boolean = false,
 ) {
     fun toMap(): Map<String, Any?> = mapOf(
@@ -93,11 +93,11 @@ object CrashClassifier {
         "^(?:/bin/)?(?:sh|bash|dash): (?:[0-9]+: )?exec: /usr/local/bin/dsh: " +
             "(?:Bad address|Exec format error|Permission denied|not found|Function not implemented|Operation not permitted)$",
     )
-    // The first guest command failed before env or KH Go could run; this is not an Android kill.
+    // The first guest command failed before env or DSH could run; this is not an Android kill.
     private val PROOT_EXEC_FAILED = Regex(
         "^proot error: execve\\(\"/usr/bin/env\"\\): (?:Permission denied|Too many symbolic links encountered)$",
     )
-    // The fixed guest env command could not execute its shell before KH Go started.
+    // The fixed guest env command could not execute its shell before DSH started.
     private const val ENV_SHELL_EXEC_FAILED = "/usr/bin/env: '/bin/sh': No such file or directory"
     // This exact early assertion comes from the pinned PRoot, not an Android kill.
     private const val PROOT_ASSERT_FAILED =
@@ -161,7 +161,7 @@ object CrashClassifier {
         safeMode: Boolean,
         directEngine: Boolean = false,
     ): RunFailure {
-        // V8 running out of heap while starting or just after counts like a KH Go fatal (#75);
+        // V8 running out of heap while starting or just after counts like a DSH fatal (#75);
         // later it stays KILLED, which restarts. Neither names a culprit plugin.
         val early = exitCode != 0 && (readyAt == null || now - readyAt <= EARLY_WINDOW_MS)
         val fatal = tail.firstOrNull(::isFatal) ?: tail.firstOrNull { HEAP_OOM.matches(it) }?.takeIf { early }

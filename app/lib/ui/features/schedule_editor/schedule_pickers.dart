@@ -1,4 +1,4 @@
-// Sheets of the run-time editor: a one-choice list (Repeat / Conversation / Workspace), the
+// Sheets of the run-time editor: a one-choice list (重复 / 对话 / 工作区), the
 // clock and date wheels, the month-day grid and the searchable time-zone list.
 
 import 'package:flutter/cupertino.dart';
@@ -162,7 +162,7 @@ class DayKey extends StatelessWidget {
 
   final String label;
 
-  /// Read instead of [label] (`Monday`, `15th`).
+  /// Read instead of [label] (`周一`, `15 日`).
   final String? semanticLabel;
   final bool selected;
   final VoidCallback? onTap;
@@ -263,7 +263,7 @@ Future<Set<int>?> showMonthDaysSheet(BuildContext context, {required Set<int> da
   );
 }
 
-/// `Shanghai · UTC+08:00`.
+/// `上海 · UTC+08:00`.
 String zoneLabel(String name, {DateTime? at}) {
   final offset = zoneOffset(name, at: at);
   return offset == null ? name : '${zoneCity(name)} · ${formatUtcOffset(offset)}';

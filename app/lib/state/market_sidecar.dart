@@ -94,7 +94,7 @@ class DshGoListing {
   /// Withdrawn versions: people who have one installed are warned.
   final Set<String> blockedVersions;
 
-  /// Goes under "Adapt KH Go"  (a community entry): declares the protocol and
+  /// Goes under 「适配 KH Go」 (a community entry): declares the protocol and
   /// the checks didn't flag it as not adapted.
   bool get isAdapted => adapted && !flags.contains('not-adapted');
 

@@ -301,7 +301,7 @@
   }
 
   // An island of several slots (`slots`, stretch 'common': the chat page's
-  // The 'Plugins' sheet) shows every one of them that has something on screen.
+  // 「插件」 sheet) shows every one of them that has something on screen.
   function slotsOf(cfg) {
     return cfg && cfg.slots && cfg.slots.length ? cfg.slots : [cfg.slot];
   }
@@ -715,8 +715,8 @@
     enforceScheme();
   }
 
-  // KH Go picks its light / dark tokens with body[data-ds-dark-theme]; a user
-  // who set KH Go Web to a fixed mode still gets the App's here.
+  // DSH picks its light / dark tokens with body[data-ds-dark-theme]; a user
+  // who set DSH Web to a fixed mode still gets the App's here.
   function enforceScheme() {
     if (!st.theme || !document.body) return;
     var want = !!st.theme.dark;
@@ -843,7 +843,7 @@
       if (c) return c;
       var back = byName(root, 'button', labels.pluginsBack);
       if (back) back.click();
-      // Bundles past the first few sit behind a group's More.
+      // Bundles past the first few sit behind a group's 更多.
       var more = byName(root, 'button', labels.more);
       if (more) more.click();
       return null;
@@ -949,7 +949,7 @@
   }
 
   // A conversation view (conversation.view, rc.4): its tab in the View row,
-  // or its row under "More conversation views". Tabs carry no ids, so a name only picks
+  // or its row under 「更多会话视图」. Tabs carry no ids, so a name only picks
   // the control to press: the one control that goes by exactly one of the
   // view's names; none when two do (which is which can't be told). What says
   // which view is on screen is the client's own record: picking a view
@@ -958,7 +958,7 @@
   // stored there. So the view counts as open only when that id is the cell
   // asked for, the slot draws something new (or did already, under that
   // id), and the row's selected tab, if any, is the one by its name.
-  // Anything less is a miss, and the island falls back to KH Go Web: never
+  // Anything less is a miss, and the island falls back to DSH Web: never
   // another view shown under this one's name.
   async function openView(view) {
     var id = view && typeof view.id === 'string' ? view.id : '';
@@ -1035,7 +1035,7 @@
     return false;
   }
 
-  // Picking a view makes KH Go Web remember it for the conversation
+  // Picking a view makes DSH Web remember it for the conversation
   // (localStorage `dsh.conversation.<id>`): the person's own choice goes
   // back once ours is on screen, and again on the way out.
   var VIEW_STORE = 'dsh.conversation.';
@@ -1066,7 +1066,7 @@
 
   // Once the view is on screen, only the id it went by goes back (the
   // client writes it again with the rest of its state); a different choice
-  // stored since (another KH Go Web on the same storage) stays.
+  // stored since (another DSH Web on the same storage) stays.
   function restoreViewPreference() {
     var kept = st.viewPref;
     if (!kept) return;

@@ -25,7 +25,7 @@ void main() {
           tester.view.devicePixelRatio = 1;
           tester.view.physicalSize = const Size(320, 800);
           addTearDown(tester.view.reset);
-          final title = english ? 'File digest' : 'File summary';
+          final title = english ? 'File digest' : '文件摘要';
           final bridge = FakeBridge(
             contributions([
               plugin(
@@ -49,16 +49,16 @@ void main() {
                     'children': [
                       {
                         'type': 'text',
-                        'text': english ? 'Choose files to calculate their SHA-256' : 'Select a file to calculate its SHA-256',
+                        'text': english ? 'Choose files to calculate their SHA-256' : '选择文件，计算内容的 SHA-256',
                       },
                       {
                         'type': 'actions',
                         'items': [
-                          {'label': english ? 'Files' : 'File', 'icon': 'document', 'action': 'chooseFiles'},
-                          {'label': english ? 'Images' : 'Image', 'icon': 'image', 'action': 'chooseImages'},
+                          {'label': english ? 'Files' : '文件', 'icon': 'document', 'action': 'chooseFiles'},
+                          {'label': english ? 'Images' : '图片', 'icon': 'image', 'action': 'chooseImages'},
                         ],
                       },
-                      {'type': 'metric', 'label': english ? 'Files read' : 'Read files', 'value': 1},
+                      {'type': 'metric', 'label': english ? 'Files read' : '已读文件', 'value': 1},
                       {
                         'type': 'list',
                         'items': [
@@ -74,7 +74,7 @@ void main() {
                   }
                 : {
                     'type': 'text',
-                    'text': english ? 'File selection is unavailable on this connection' : 'The current connection does not support file selection',
+                    'text': english ? 'File selection is unavailable on this connection' : '当前连接不支持文件选择',
                     'tone': 'muted',
                   },
           );
@@ -97,7 +97,7 @@ void main() {
           await tester.pumpWidget(testApp(page, brightness: brightness, overrides: nativeOverrides(bridge)));
           await pumpFrames(tester, 10);
           expect(tester.takeException(), isNull);
-          expect(find.text(english ? 'Files' : 'File'), supported ? findsOneWidget : findsNothing);
+          expect(find.text(english ? 'Files' : '文件'), supported ? findsOneWidget : findsNothing);
           await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/files_$suffix.png'));
         });
       }

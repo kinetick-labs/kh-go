@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Companion Cottage widget: the room's deep water, as on the stage at night. -->
+<!-- 伙伴小屋 widget: the room's deep water, as on the stage at night. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="270"

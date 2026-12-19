@@ -13,8 +13,8 @@ final _skillOutcomesProvider = Provider<StreamController<PhoneSkillOutcomeEvent>
   return outcomes;
 });
 
-/// Phone skills (docs/design/phone-control.md): the learned skills, the drafts
-/// waiting for the person, and the "Learn from what you've done"  switch, as the native side
+/// 手机技能 (docs/design/phone-control.md): the learned skills, the drafts
+/// waiting for the person, and the 「从做过的事里学」 switch, as the native side
 /// keeps them. A new draft or a promotion / suspension reloads the listing.
 class PhoneSkillsController extends AsyncNotifier<PhoneSkillListing> {
   PhoneChannel get _channel => ref.read(phoneChannelProvider);
@@ -132,8 +132,8 @@ class PhoneSkillsController extends AsyncNotifier<PhoneSkillListing> {
   }
 }
 
-/// Kept for the app's life (not auto-disposed): a discard after "Undo"  times out, a save or a
-/// "Resume" still finish when the page or chat that started them is gone.
+/// Kept for the app's life (not auto-disposed): a discard after 「撤销」 times out, a save or a
+/// 「恢复」 still finish when the page or chat that started them is gone.
 final phoneSkillsProvider = AsyncNotifierProvider<PhoneSkillsController, PhoneSkillListing>(PhoneSkillsController.new);
 
 /// One skill in full (its five sections and history), for the detail page.

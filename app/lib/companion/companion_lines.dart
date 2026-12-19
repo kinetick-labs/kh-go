@@ -101,18 +101,18 @@ Future<CompanionLines?> companionLinesWrite({
 }) async {
   final zh = language == 'zh';
   final system = zh
-      ? 'You are writing short lines for a companion character to blurt out when she is touched or uses something in the cabin.'
-            'Speak fully according to the persona below: her tone, how she refers to herself, and her verbal tics should all sound like her. Do not use another character’s identity, appearance, or items.'
-            'Write 3 lines for each scene, with no more than 16 characters per line. Output only a JSON object whose keys are scene names and whose values are arrays of strings.'
+      ? '你在为一个陪伴角色写她被触碰、或使用小屋里的东西时脱口而出的短句。'
+            '完全按下面的人设说话：语气、自称、口癖都要像她，不要套用别的角色的身份、外形或物品。'
+            '每个场景写 3 句，每句不超过 16 个字。只输出一个 JSON 对象，键是场景名，值是字符串数组。'
       : 'You write the short things a companion character says when touched or when using the things in her room. '
             'Speak exactly as the persona below: her tone, how she refers to herself, her habits; never borrow another '
             "character's identity, looks or belongings. Write 3 lines per moment, each at most 60 characters. Output "
             'only one JSON object whose keys are the moment names and whose values are arrays of strings.';
   final request = StringBuffer()
-    ..writeln(zh ? 'Persona:' : 'Persona:')
+    ..writeln(zh ? '人设：' : 'Persona:')
     ..writeln(persona)
     ..writeln()
-    ..writeln(zh ? 'Scenes:' : 'Moments:');
+    ..writeln(zh ? '场景：' : 'Moments:');
   for (final entry in CompanionLines.moments.entries) {
     request.writeln('- ${entry.key}: ${entry.value}');
   }

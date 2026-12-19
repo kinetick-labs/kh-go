@@ -26,7 +26,7 @@ class ReplayFrame {
   final List<TurnTrace> turns;
   final List<CommandNotice> commands;
 
-  /// The todo list at that time (KH Go's projection rules), null when none.
+  /// The todo list at that time (DSH's projection rules), null when none.
   final List<TodoItem>? todos;
 
   /// The goal at that time, null when none.

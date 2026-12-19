@@ -1,4 +1,4 @@
-/// Pure KH Go state definitions and one-invocation candidates. No storage or
+/// Pure DSH state definitions and one-invocation candidates. No storage or
 /// model transport lives here; callers publish a result only after SQL commit.
 library;
 

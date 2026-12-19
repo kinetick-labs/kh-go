@@ -46,7 +46,7 @@ const formCatalogScenes = [
   FormCatalogScene('data', 'jsonValue', value: {'language': 'zh', 'enabled': true}, open: true),
   FormCatalogScene('transformed', 'text', value: 'Line one\nLine two', open: true),
   FormCatalogScene('lazy', 'group', value: {'active': true}),
-  FormCatalogScene('paragraph', 'text', value: 'First line\nSecond line description', open: true),
+  FormCatalogScene('paragraph', 'text', value: 'First line\n第二行说明', open: true),
   FormCatalogScene('password', 'secret', open: true),
   FormCatalogScene('homepage', 'text', value: 'https://example.test/voice', open: true),
   FormCatalogScene('tint', 'text', value: '#336699', open: true),
@@ -100,7 +100,7 @@ Future<void> pumpCatalogScene(
     goldenApp(
       brightness: brightness,
       overrides: engineOverrides(DshClient.withCarrier(host)),
-      home: EngineSettingsPage(ns: 'catalog', title: scene.plugin ? scene.name : 'Plugin configuration'),
+      home: EngineSettingsPage(ns: 'catalog', title: scene.plugin ? scene.name : '插件配置'),
     ),
   );
   await settle(tester);
@@ -111,15 +111,15 @@ Future<void> pumpCatalogScene(
   );
   if (scene.plugin) {
     expect(find.byWidgetPredicate((widget) => widget.runtimeType.toString() == 'SchemaFieldTile'), findsWidgets);
-    expect(find.text('Edit this item on the web'), findsNothing);
+    expect(find.text('在网页版编辑此项'), findsNothing);
   } else if (scene.kind == 'hidden') {
     expect(find.byKey(ValueKey('catalog\u0000${scene.name}')), findsNothing);
     expect(find.byType(Switch), findsOneWidget);
   } else if (scene.kind == 'readOnly') {
-    expect(find.text('Edit this item on the web'), findsOneWidget);
+    expect(find.text('在网页版编辑此项'), findsOneWidget);
     expect(find.byType(Switch), findsOneWidget, reason: 'unsupported item cannot replace the whole page');
   } else {
-    expect(find.text('Edit this item on the web'), findsNothing);
+    expect(find.text('在网页版编辑此项'), findsNothing);
   }
   if (scene.open) {
     await tester.tap(find.byKey(ValueKey('catalog\u0000${scene.name}')));

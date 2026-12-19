@@ -4,24 +4,24 @@ import 'dart:ui' show Color;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Whether to fill the table background.
+/// 表格铺不铺底色。
 ///
-/// Affects only pipe tables in reply body: code blocks, blockquotes, and all other body text are unaffected.
+/// 只影响回复正文里的管道表格：代码块、引用块和其余正文都不受影响。
 enum TableTint {
-  /// Header has a light background; body follows the main text. This is the default and how it looked before this setting was added.
+  /// 表头一浅底、表身跟随正文。默认，也是加这个设置之前的样子。
   follow,
 
-  /// The header has a light background and every other row is a shade lighter; the whole table reads like a card and is easy to scan when there are many rows.
+  /// 表头浅底，隔行再淡一档，整张表像一块卡片，行多时好扫。
   fill,
 
-  /// Neither the header nor the body has a background; only grid lines and text remain.
+  /// 表头和表身都不铺底色，只剩网格线和文字。
   none,
 }
 
-/// The two fill colors required for each of the three tiers.
+/// 三档各自要的两个填充色。
 ///
-/// [header] is never empty: passing null for `TableStyle.headerBackground` falls back to the theme color,
-/// So "no fill" must explicitly be transparent. [stripe] null means do not draw alternating rows.
+/// [header] 永远非空：`TableStyle.headerBackground` 传 null 会回退到主题色，
+/// 所以"不铺"必须显式给透明。[stripe] 为 null 就是不画隔行。
 ({Color header, Color? stripe}) tableTintFills(
   TableTint tint, {
   required Color headerColor,
@@ -32,11 +32,11 @@ enum TableTint {
   TableTint.none => (header: transparentFill, stripe: null),
 };
 
-/// An explicit transparent color, not `Colors.transparent`: the state layer does not import Flutter's
-/// material package; this file also runs in pure Dart tests.
+/// 明确的透明色，而不是 `Colors.transparent`：状态层不 import Flutter 的
+/// material 包，这个文件在纯 Dart 测试里也能跑。
 const transparentFill = Color(0x00000000);
 
-/// Table background color is stored locally; settings page writes, renderer reads, through the same provider.
+/// 表格底色存本机；设置页写、渲染层读，走同一个 provider。
 class TableTintController extends Notifier<TableTint> {
   static const key = 'chat.table_tint';
 
@@ -52,7 +52,7 @@ class TableTintController extends Notifier<TableTint> {
       final prefs = await SharedPreferences.getInstance();
       stored = TableTint.values.asNameMap()[prefs.getString(key)];
     } catch (_) {
-      // Pure Dart tests have no SharedPreferences: stay at the default tier.
+      // 纯 Dart 测试没有 SharedPreferences:停在默认那一档。
       return;
     }
     if (stored != null && stored != state) state = stored;
@@ -65,7 +65,7 @@ class TableTintController extends Notifier<TableTint> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(key, tint.name);
     } catch (_) {
-      // If it cannot be saved, it applies only to this session and does not interrupt the settings page.
+      // 存不下就只在本次会话里生效，不打断设置页。
     }
   }
 }

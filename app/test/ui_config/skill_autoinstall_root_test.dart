@@ -101,11 +101,11 @@ void main() {
     final mine = skillMd(pluginSkillName)
         .readAsStringSync()
         .replaceFirst(RegExp(r'^# dsh-go:managed.*\n', multiLine: true), '');
-    skillMd(pluginSkillName).writeAsStringSync('$mine\nMy addition\n');
+    skillMd(pluginSkillName).writeAsStringSync('$mine\n我的补充\n');
 
     await pumpRoot(tester, RuntimePhase.running);
     await settleInstall(tester);
     expect(skillMd(uiSkillName).readAsStringSync(), ui.skillMd);
-    expect(skillMd(pluginSkillName).readAsStringSync(), endsWith('My addition\n'));
+    expect(skillMd(pluginSkillName).readAsStringSync(), endsWith('我的补充\n'));
   });
 }

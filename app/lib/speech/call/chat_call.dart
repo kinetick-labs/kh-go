@@ -1,7 +1,7 @@
 // A call with a conversation of the main chat: what the person says is sent
 // as a message, as if typed (an open question takes it as its answer, like the
 // composer does); the reply is every assistant step of the turn that follows,
-// read in order ( "Let me check"  before a tool call is said too).
+// read in order (「我查一下」 before a tool call is said too).
 
 import 'dart:async';
 

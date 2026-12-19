@@ -29,7 +29,7 @@ class ScreenInput(
     val screenWidth: Int,
     val screenHeight: Int,
     val keyboardShown: Boolean?,
-    /** Top-most first; the last one is the main window, the others render as pop-up windows. */
+    /** Top-most first; the last one is the main window, the others render as 弹窗. */
     val windows: List<UiWindow>,
     val detail: Boolean = false,
     /** Element keys of the previous snapshot of the same app (`+` marks); null = no marks. */
@@ -72,7 +72,7 @@ class ScreenElement(
     val sensitiveWord: String?,
     /** Enclosing list's id. */
     val listId: Int?,
-    /** Enclosing row's id, for a control inside a row (Route inside a POI card). */
+    /** Enclosing row's id, for a control inside a row (路线 inside a POI card). */
     val parentId: Int?,
     /** Re-verified before every action: window | bounds | role | text / view id (| checked). */
     val fingerprint: String,
@@ -188,7 +188,7 @@ object ScreenFormat {
             if (index < windows.size - 1) {
                 if (items.isEmpty()) continue
                 // l10n:keep model screen format
-                lines += Line.Header(if (window.title.isNullOrBlank()) "Popup" else "Popup · ${clip(clean(window.title) ?: "", 20)}")
+                lines += Line.Header(if (window.title.isNullOrBlank()) "弹窗" else "弹窗 · ${clip(clean(window.title) ?: "", 20)}")
                 emit(items, 2, lines, reserved = false, list = null, parent = null)
             } else {
                 zones(items, input.screenHeight, lines)

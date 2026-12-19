@@ -24,7 +24,7 @@ import androidx.annotation.RequiresApi
 import kotlin.math.roundToInt
 
 /**
- * A band of colour all round the screen's edge while KH Go operates the phone (docs/design/phone-control.md):
+ * A band of colour all round the screen's edge while DSH operates the phone (docs/design/phone-control.md):
  * the colour Distortion waves leaves on the edges, uneven along the edge in seven lumps that
  * drift and breathe slowly, under Border beam's bright stroke right on the edge, with two beams of
  * light travelling round it. Its own full-screen TYPE_ACCESSIBILITY_OVERLAY window,

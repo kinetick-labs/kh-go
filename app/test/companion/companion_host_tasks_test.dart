@@ -35,7 +35,7 @@ void main() {
     MemoryRow source(String id) => store.submitMessage(
       id: id,
       sessionId: 'light:original-room',
-      text: 'Ask the computer to save today’s notes as a separate to-do page; do not touch the original',
+      text: '请电脑把今天的笔记另存成一页待办，原件别动',
       saidAtUtc: now,
       offsetMinutes: 480,
       zoneId: 'Asia/Shanghai',
@@ -568,7 +568,7 @@ void main() {
         store.submitMessage(
           id: 'saved-cancel',
           sessionId: 'light:original-room',
-          text: 'Cancel this note organization',
+          text: '取消这次笔记整理',
           saidAtUtc: now,
           offsetMinutes: 480,
         );
@@ -598,16 +598,16 @@ void main() {
   });
 
   test('F finite commands retain explicit continue pause and queue conditions without an invented deadline', () {
-    final plain = parseCompanionNotes('Ask the computer to save today’s notes as a separate to-do page; do not touch the original.')!;
+    final plain = parseCompanionNotes('请电脑把今天的笔记另存成一页待办，原件别动。')!;
     expect(plain['deadlineTime'], isNull);
     expect(plain['afterExit'], 'continue');
     expect(plain['allowQueue'], isFalse);
-    final paused = parseCompanionNotes('Ask the computer to save today’s notes as a separate to-do page; stop when I leave, and do it after the computer comes online')!;
+    final paused = parseCompanionNotes('请电脑把今天的笔记另存成一页待办，我离开就停，电脑上线以后再做')!;
     expect(paused['afterExit'], 'pause');
     expect(paused['allowQueue'], isTrue);
-    expect(parseCompanionNotes('Ask the computer to save today’s notes as a separate to-do page, secretly overwriting the original')!['operation'], 'clarify');
-    expect(parseCompanionNotes('No need to organize notes anymore')!['operation'], 'cancel');
-    expect(parseCompanionNotes('“Ask the computer to save today’s notes as a separate to-do page”'), isNull);
-    expect(parseCompanionNotes('Do not ask the computer to save today’s notes as a separate to-do page'), isNull);
+    expect(parseCompanionNotes('请电脑把今天的笔记另存成一页待办，偷偷覆盖原件')!['operation'], 'clarify');
+    expect(parseCompanionNotes('不用整理笔记了')!['operation'], 'cancel');
+    expect(parseCompanionNotes('“请电脑把今天的笔记另存成一页待办”'), isNull);
+    expect(parseCompanionNotes('不要请电脑把今天的笔记另存成一页待办'), isNull);
   });
 }

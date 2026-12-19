@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart';
 import '../../theme/theme.dart';
 
 /// What an island takes from the App's look (§8): light / dark, the accent,
-/// text colours, lines and surfaces as KH Go Web's alias tokens, and the text
+/// text colours, lines and surfaces as DSH Web's alias tokens, and the text
 /// size. Pushed with `__dshGoIsland.setTheme` whenever it changes; the page
 /// never reloads for it.
 @immutable
 class IslandTheme {
   const IslandTheme({required this.dark, required this.tokens, this.textScale = 1});
 
-  /// The App's theme as KH Go Web tokens. [textScale] is the App's (system)
+  /// The App's theme as DSH Web tokens. [textScale] is the App's (system)
   /// text scale; the WebView applies it as its text zoom.
   factory IslandTheme.fromTheme(ThemeData theme, {double textScale = 1}) {
     final scheme = theme.colorScheme;

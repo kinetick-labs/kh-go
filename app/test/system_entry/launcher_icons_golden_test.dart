@@ -91,11 +91,11 @@ class _IconSheet extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  icon('new_chat', 'New chat'),
+                  icon('new_chat', '新对话'),
                   const SizedBox(width: 20),
-                  icon('voice', 'Voice input'),
+                  icon('voice', '语音输入'),
                   const SizedBox(width: 20),
-                  icon('chat', 'Fix login...'),
+                  icon('chat', '修复登录…'),
                 ],
               ),
             ),
@@ -116,8 +116,8 @@ class _IconSheet extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('New chat', style: text.titleSmall?.copyWith(color: ink)),
-                      Text('KH Go', style: text.bodySmall?.copyWith(color: ink.withValues(alpha: 0.7))),
+                      Text('新对话', style: text.titleSmall?.copyWith(color: ink)),
+                      Text('DSH', style: text.bodySmall?.copyWith(color: ink.withValues(alpha: 0.7))),
                     ],
                   ),
                 ],

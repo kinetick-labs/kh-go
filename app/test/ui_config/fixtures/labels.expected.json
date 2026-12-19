@@ -5,32 +5,32 @@
     {
       "pointer": "/header/actions/0/label",
       "kind": "adjusted",
-      "message": "Exceeds 8 characters, truncated"
+      "message": "超过 8 个字，已截断"
     },
     {
       "pointer": "/composer/quickActions/2/label",
       "kind": "adjusted",
-      "message": "Exceeds 10 characters, truncated"
+      "message": "超过 10 个字，已截断"
     },
     {
       "pointer": "/emptyState/suggestions/0/subtitle",
       "kind": "invalid",
-      "message": "Can’t be empty"
+      "message": "不能为空"
     },
     {
       "pointer": "/emptyState/suggestions/1/title",
       "kind": "adjusted",
-      "message": "Exceeds 20 characters, truncated"
+      "message": "超过 20 个字，已截断"
     },
     {
       "pointer": "/emptyState/suggestions/1/subtitle",
       "kind": "adjusted",
-      "message": "Exceeds 40 characters, truncated"
+      "message": "超过 40 个字，已截断"
     },
     {
       "pointer": "/emptyState/suggestions/2/title",
       "kind": "adjusted",
-      "message": "Exceeds 20 characters, truncated"
+      "message": "超过 20 个字，已截断"
     }
   ]
 }

@@ -31,8 +31,8 @@ void main() {
         await tester.tap(find.text('open menu'));
         await tester.pumpAndSettle();
         // HTML renders in the app; a Word document needs the Host to convert it.
-        expect(find.text('Preview'), extension == 'html' || converts ? findsOneWidget : findsNothing);
-        expect(find.text('Open in another app'), findsOneWidget);
+        expect(find.text('预览'), extension == 'html' || converts ? findsOneWidget : findsNothing);
+        expect(find.text('用其他应用打开'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -46,10 +46,10 @@ void main() {
     await pumpFrames(tester, 8);
     expect(previewModeOf('page.html'), PreviewMode.web);
     expect(find.byType(CodeBlock), findsNothing);
-    await tester.tap(find.byTooltip('View source'));
+    await tester.tap(find.byTooltip('看源码'));
     await pumpFrames(tester, 8);
     expect(tester.widget<CodeBlock>(find.byType(CodeBlock)).code, contains(source));
-    expect(find.byTooltip('View rendered'), findsOneWidget);
+    expect(find.byTooltip('看效果'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

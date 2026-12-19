@@ -12,7 +12,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'plugin_widgets.dart';
 
-/// "Official" / "Adapted for KH Go", then the risk tag: none for low, amber for
+/// 「官方」 / 「适配 KH Go」, then the risk tag: none for low, amber for
 /// medium, red for high.
 List<Widget> marketEntryBadges(BuildContext context, MarketEntry entry) {
   final l10n = context.l10n;
@@ -110,7 +110,7 @@ Color marketFlagColor(BuildContext context, String flag) {
   };
 }
 
-/// "Auto-check": every flag explained, then the note that they are features,
+/// 「自动检查」: every flag explained, then the note that they are features,
 /// not a verdict.
 class MarketRiskCard extends StatelessWidget {
   const MarketRiskCard({super.key, required this.listing});

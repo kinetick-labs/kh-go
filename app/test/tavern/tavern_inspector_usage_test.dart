@@ -128,8 +128,8 @@ void main() {
         ),
       ),
     );
-    expect(_inUsage('2 requests'), findsOneWidget);
-    expect(_inUsage('In: 100 known, 1 not known\nCached: 60 known, 1 not known\nOut: 20 known, 1 not known'), findsOneWidget);
+    expect(_inUsage('2 次请求'), findsOneWidget);
+    expect(_inUsage('输入：已明确 100，1 个请求未知\n缓存：已明确 60，1 个请求未知\n输出：已明确 20，1 个请求未知'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-inspect-cost')), findsNothing);
   });
 
@@ -145,8 +145,8 @@ void main() {
         ),
       ),
     );
-    expect(_inUsage('3 requests'), findsOneWidget);
-    expect(_inUsage('In: 100 known, 1 not reported, 1 reported wrongly\nCached: 3 not reported\nOut: 75'), findsOneWidget);
+    expect(_inUsage('3 次请求'), findsOneWidget);
+    expect(_inUsage('输入：已明确 100，1 个请求没报告，1 个请求报告的数不对\n缓存：3 个请求没报告\n输出：75'), findsOneWidget);
   });
 
   testWidgets('every request reported all: the turn total, as before', (tester) async {
@@ -162,8 +162,8 @@ void main() {
         usage: const TavernUsage(promptTokens: 300, cacheHitTokens: 200, completionTokens: 50),
       ),
     );
-    expect(_inUsage('2 requests'), findsOneWidget);
-    expect(_inUsage('In 300 (cached 200) · out 50'), findsOneWidget);
+    expect(_inUsage('2 次请求'), findsOneWidget);
+    expect(_inUsage('输入 300（缓存 200）· 输出 50'), findsOneWidget);
   });
 
   testWidgets('a sum past 64 bits stays exact and is not called a total', (tester) async {
@@ -179,7 +179,7 @@ void main() {
         ),
       ),
     );
-    expect(_inUsage('In: $huge known\nCached: 0\nOut: 9'), findsOneWidget);
+    expect(_inUsage('输入：已明确 $huge\n缓存：0\n输出：9'), findsOneWidget);
   });
 
   testWidgets('one request: no count beside it', (tester) async {
@@ -195,8 +195,8 @@ void main() {
         usage: const TavernUsage(promptTokens: 131, cacheHitTokens: 96, completionTokens: 54),
       ),
     );
-    expect(_inUsage('1 request'), findsNothing);
-    expect(_inUsage('In 131 (cached 96) · out 54'), findsOneWidget);
+    expect(_inUsage('1 次请求'), findsNothing);
+    expect(_inUsage('输入 131（缓存 96）· 输出 54'), findsOneWidget);
   });
 
   test('a summary of a shape not known here, or of no request, is not read', () {

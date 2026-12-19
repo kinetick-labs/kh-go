@@ -69,7 +69,7 @@ void main() {
     testWidgets('the page\'s field matches the hub\'s capsule at $scale× text', (tester) async {
       await _pump(tester, const SettingsScreen(), scale: scale);
       final hub = tester.getRect(find.byType(SearchCapsuleButton));
-      Rect hint(Finder capsule) => tester.getRect(find.descendant(of: capsule, matching: find.text('Search settings')).last);
+      Rect hint(Finder capsule) => tester.getRect(find.descendant(of: capsule, matching: find.text('搜索设置')).last);
       Rect glass(Finder capsule) =>
           tester.getRect(find.descendant(of: capsule, matching: find.byIcon(AppIcons.search)));
       final hubHint = hint(find.byType(SearchCapsuleButton));
@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('results line up with the field: same 16 on both sides', (tester) async {
     await _pump(tester, const SettingsSearchPage());
-    await tester.enterText(find.byType(TextField), 'Notifications');
+    await tester.enterText(find.byType(TextField), '通知');
     await tester.pumpAndSettle();
     final field = tester.getRect(find.byType(SearchCapsule));
     final card = tester.getRect(

@@ -62,7 +62,7 @@ void main() {
       await f.connect();
       final client = DshClient.withCarrier(f.carrier);
       addTearDown(client.close);
-      const name = 'Analysis report.pdf';
+      const name = '分析报告.pdf';
       final overhead = utf8.encode(jsonEncode({
         'endpoint': 'fileUploads/upload',
         'payload': {
@@ -483,13 +483,13 @@ void main() {
     host.handlers['session/prompt'] = (_) => {'ok': true};
     await account.loginWithPassword(FakeRemoteServer.account, FakeRemoteServer.password);
     final client = await account.connectHost((await account.listHosts()).single);
-    Future<FileReceipt?> stage() => client.tryStagePromptFile('s1', [97, 98, 99], name: 'report.txt');
+    Future<FileReceipt?> stage() => client.tryStagePromptFile('s1', [97, 98, 99], name: '报告.txt');
     final receipt = await stage();
     await client.prompt('s1', '', fileReceiptIds: [receipt!.receiptId]);
     expect(host.calls.map((call) => call.$1), ['fileUploads/upload', 'session/prompt']);
     expect(host.calls.first.$2, {
       'agentId': 's1',
-      'request': {'name': 'report.txt', 'data': 'YWJj'},
+      'request': {'name': '报告.txt', 'data': 'YWJj'},
     });
     final request = host.calls.last.$2['request']! as Map;
     expect(request['sessionId'], 's1');

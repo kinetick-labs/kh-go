@@ -24,7 +24,7 @@ Map<String, Object?> _record(String id, String title, String next) => {
   'id': id,
   'kind': 'daily',
   'title': title,
-  'prompt': '$title: Tidy up',
+  'prompt': '$title：整理一下',
   'time': '09:00:00.000',
   'timeZone': 'Asia/Shanghai',
   'scheduledAt': next,
@@ -73,8 +73,8 @@ void main() {
 
   test('waits for the Host, then reads the conversation soonest first', () async {
     carrier.handlers['schedule/catalog'] = (_) => [
-      _record('late', 'Evening Report', '2026-10-25T13:30:00.000Z'),
-      _record('early', 'Morning Report', '2026-10-25T01:00:00.000Z'),
+      _record('late', '晚报', '2026-10-25T13:30:00.000Z'),
+      _record('early', '早报', '2026-10-25T01:00:00.000Z'),
     ];
     expect(await container.read(sessionSchedulesProvider('s1').future), isNull, reason: 'not ready yet: nothing asked');
     expect(carrier.argsOf('schedule/catalog'), isEmpty);
@@ -88,23 +88,23 @@ void main() {
     final header = container.read(headerSchedulesProvider);
     expect(header.shown, isTrue);
     expect(header.sessionId, 's1');
-    expect(header.tasks.first.title, 'Morning Report');
+    expect(header.tasks.first.title, '早报');
     expect(header.failed, isFalse);
   });
 
   test("only this conversation's active tasks, on either protocol", () async {
     carrier.handlers['schedule/catalog'] = (_) => [
-      _record('mine', 'Morning Report', '2026-10-25T01:00:00.000Z'),
-      {..._record('other', 'Elsewhere', '2026-10-25T01:00:00.000Z'), 'sessionId': 's2'},
-      {..._record('paused', 'Pause', '2026-10-25T01:00:00.000Z'), 'status': 'inactive'},
+      _record('mine', '早报', '2026-10-25T01:00:00.000Z'),
+      {..._record('other', '别处', '2026-10-25T01:00:00.000Z'), 'sessionId': 's2'},
+      {..._record('paused', '暂停', '2026-10-25T01:00:00.000Z'), 'status': 'inactive'},
       {
-        ..._record('involved', 'Included', '2026-10-25T02:00:00.000Z'),
+        ..._record('involved', '涉及', '2026-10-25T02:00:00.000Z'),
         'target': {'kind': 'new'},
         'involvedSessionIds': ['s1'],
         'updatedAt': '2026-10-24T00:00:00.000Z',
       },
       {
-        ..._record('apart', 'Unrelated', '2026-10-25T02:00:00.000Z'),
+        ..._record('apart', '无关', '2026-10-25T02:00:00.000Z'),
         'target': {'kind': 'new'},
         'involvedSessionIds': ['s2'],
         'updatedAt': '2026-10-24T00:00:00.000Z',
@@ -117,7 +117,7 @@ void main() {
   });
 
   test('schedule/changed reads again', () async {
-    carrier.handlers['schedule/catalog'] = (_) => [_record('a', 'Daily Report', '2026-10-25T01:00:00.000Z')];
+    carrier.handlers['schedule/catalog'] = (_) => [_record('a', '日报', '2026-10-25T01:00:00.000Z')];
     await client.mux.start();
     await settle();
     await container.read(sessionSchedulesProvider('s1').future);
@@ -132,7 +132,7 @@ void main() {
   });
 
   test('a failed refresh keeps the last tasks and is not retried', () async {
-    carrier.handlers['schedule/catalog'] = (_) => [_record('a', 'Daily Report', '2026-10-25T01:00:00.000Z')];
+    carrier.handlers['schedule/catalog'] = (_) => [_record('a', '日报', '2026-10-25T01:00:00.000Z')];
     await client.mux.start();
     await settle();
     await container.read(sessionSchedulesProvider('s1').future);
@@ -144,7 +144,7 @@ void main() {
     final header = container.read(headerSchedulesProvider);
     expect(header.failed, isTrue);
     expect(header.shown, isTrue, reason: 'the clock keeps its last tasks');
-    expect(header.tasks.single.title, 'Daily Report');
+    expect(header.tasks.single.title, '日报');
     expect(carrier.argsOf('schedule/catalog'), hasLength(2), reason: 'no automatic retry');
   });
 

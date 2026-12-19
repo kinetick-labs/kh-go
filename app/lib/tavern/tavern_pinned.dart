@@ -1,12 +1,12 @@
-// The state a card pins (docs/design/roleplay.md: the tiny top-bar line holds what the card pins
-// state; unpinned cards are not shown): its pinPaths read out of the current message's state,
+// The state a card pins (docs/design/roleplay.md: 顶栏那行小字放卡钉住的
+// 状态；没钉的卡不显示): its pinPaths read out of the current message's state,
 // for the chat's header line.
 
 import 'dart:convert';
 
 import 'package:dsh_tavern/dsh_tavern.dart';
 
-/// [state]'s pinned values on one line, `Affection 8 · Location Inn`; null when the card
+/// [state]'s pinned values on one line, `好感 8 · 地点 旅店`; null when the card
 /// pins nothing, or nothing pinned has a value yet. What the card keeps from
 /// the model (its hidden paths) is not put on show here.
 String? tavernPinnedLine(TavernStateSnapshot state) {

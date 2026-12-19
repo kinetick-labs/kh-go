@@ -1,4 +1,4 @@
-// Normal notifications use the existing title/text/fullText; lock-screen content hiding is controlled by system settings and needs verification on a real device.
+// 普通通知使用现有 title/text/fullText；锁屏内容隐藏由系统设置控制，待真机核实。
 import notificationManager from '@ohos.notificationManager';
 import commonEventManager from '@ohos.commonEventManager';
 import wantAgent, { WantAgent } from '@ohos.app.ability.wantAgent';
@@ -85,7 +85,7 @@ class TapSigner {
       await store.flush();
       return key;
     }
-    if (!/^[0-9a-f]{64}$/.test(saved)) throw new NotifyError('ohos_notify_storage', 'Notification credential is unavailable; reopen the app.');
+    if (!/^[0-9a-f]{64}$/.test(saved)) throw new NotifyError('ohos_notify_storage', '通知凭据不可用，请重新打开应用。');
     // A failed flush may have left a value in the Preferences memory cache.
     await store.flush();
     const bytes = new Uint8Array(32);
@@ -154,7 +154,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
       const work: Promise<Any> = mutate ? this.serial(() => this.handle(call, generation)) : this.handle(call, generation);
       work.then((value: Any) => result.success(value)).catch((error: Error) => {
         if (error instanceof NotifyError) result.error(error.code, error.message, null);
-        else result.error('ohos_notify_failed', 'The system notification operation did not complete; check notification settings and try again.', null);
+        else result.error('ohos_notify_failed', '系统通知操作未完成，请检查通知设置后重试。', null);
       });
     } });
     this.taps.setStreamHandler({
@@ -187,7 +187,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     this.serial(async (): Promise<Any> => {
       if (NotifyPlugin.liveOwner === this) await this.clearLive();
       return null;
-    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', 'Progress notification has not been revoked'); });
+    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', '进度通知尚未撤销'); });
     this.onDetachedFromAbility();
     this.methods?.setMethodCallHandler(null);
     binding.getBinaryMessenger().setMessageHandler('dsh/notify/taps', null);
@@ -232,7 +232,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
       if (route.eventId !== '') tap.set('eventId', route.eventId);
       const sink = NotifyPlugin.receiver?.sink;
       if (sink) sink.success(tap); else NotifyPlugin.pendingTap = tap;
-    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', 'Notification deep link validation incomplete'); });
+    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', '通知跳转校验未完成'); });
   }
 
   // A dynamic subscriber only works while this process and Dart listener live.
@@ -242,7 +242,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     this.actionSink = undefined;
     this.approvals.clear();
     this.actionTask = this.actionTask.then(() => this.unsubscribeActions()).catch((_error: Error) => {
-      hilog.warn(0x3F00, 'DshNotify', 'Notification action subscription not released yet');
+      hilog.warn(0x3F00, 'DshNotify', '通知操作订阅尚未释放');
     });
   }
 
@@ -276,7 +276,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
       if (!current()) { await this.unsubscribeActions(); return; }
       this.subscriberEpoch = epoch;
     }).catch((_error: Error) => {
-      hilog.warn(0x3F00, 'DshNotify', 'Notification action subscription is not ready; keep the entry point open');
+      hilog.warn(0x3F00, 'DshNotify', '通知操作订阅未就绪，保留打开入口');
     });
     await this.actionTask;
     return current() && this.subscriber !== undefined && this.subscriberEpoch === epoch;
@@ -304,12 +304,12 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
         ['eventId', action.eventId], ['decision', action.decision], ['actionId', action.actionId], ['requestToken', action.requestToken]
       ]));
       return null;
-    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', 'Notification action validation incomplete'); });
+    }).catch((_error: Error) => { hilog.warn(0x3F00, 'DshNotify', '通知操作校验未完成'); });
   }
 
   private async approvalButton(action: NotifyApproval, title: string, signer: TapSigner): Promise<notificationManager.NotificationActionButton> {
     const payload = JSON.stringify(action);
-    if (payload.length > 8192) throw new NotifyError('bad_args', 'Notification action info is too long.');
+    if (payload.length > 8192) throw new NotifyError('bad_args', '通知操作信息过长。');
     const signature = await signer.sign(payload);
     const agent = await wantAgent.getWantAgent({ wants: [{ bundleName: this.bundleName,
       action: APPROVAL_ACTION, uri: 'dsh-notification-action://' + signature,
@@ -324,14 +324,14 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     const entry = this.approvals.get(label);
     if (!entry || !entry.submitted || entry.action.actionId !== call.argument('actionId')) return;
     const result: Any = call.argument('result');
-    if (!['handled', 'gone', 'failed'].includes(result as string)) throw new NotifyError('bad_args', 'Unknown notification action result.');
+    if (!['handled', 'gone', 'failed'].includes(result as string)) throw new NotifyError('bad_args', '未知通知操作结果。');
     this.ensureCurrent(generation);
     this.approvals.delete(label);
     if (result === 'failed') {
       entry.request.actionButtons = [entry.openButton];
       entry.request.content = {
         notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
-        normal: { title: 'KH Go', text: 'Approval could not be completed. Open the app to handle it.' }
+        normal: { title: 'DSH Go', text: '未能完成审批，请打开应用处理。' }
       };
       await notificationManager.publish(entry.request);
     } else {
@@ -346,7 +346,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
   }
 
   private ensureCurrent(generation: number): void {
-    if (!this.context || this.generation !== generation) throw new NotifyError('ohos_detached', 'Notification channel closed.');
+    if (!this.context || this.generation !== generation) throw new NotifyError('ohos_detached', '通知通道已关闭。');
   }
 
   private async permissions(): Promise<NotifyPermission> {
@@ -357,7 +357,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
       await notificationManager.addSlot(SLOT);
       slot = await notificationManager.getSlot(SLOT);
     }
-    if (slot === null || typeof slot.enabled !== 'boolean') throw new NotifyError('ohos_notify_failed', 'System notification channel status is unknown. Try again.');
+    if (slot === null || typeof slot.enabled !== 'boolean') throw new NotifyError('ohos_notify_failed', '系统通知渠道状态未知，请重试。');
     return { enabled: enabled, slot: slot.enabled && slot.notificationLevel !== notificationManager.SlotLevel.LEVEL_NONE };
   }
 
@@ -366,7 +366,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
 
   private async openAgent(route: NotifyRoute, signer: TapSigner): Promise<WantAgent> {
     const payload = JSON.stringify(route);
-    if (payload.length > 8192) throw new NotifyError('bad_args', 'Notification deep link info is too long.');
+    if (payload.length > 8192) throw new NotifyError('bad_args', '通知跳转信息过长。');
     const signature = await signer.sign(payload);
     return await wantAgent.getWantAgent({ wants: [{ bundleName: this.bundleName, abilityName: this.abilityName,
       action: ACTION, uri: 'dsh-notification://' + signature,
@@ -391,32 +391,32 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     if (call.argument('enabled') !== true || activity === null || activity === undefined) {
       await this.clearLive(); return;
     }
-    if (!(activity instanceof Map)) throw new NotifyError('bad_args', 'The progress notification is missing a valid state.');
+    if (!(activity instanceof Map)) throw new NotifyError('bad_args', '进度通知缺少有效状态。');
     const data: Map<string, Any> = activity as Map<string, Any>;
     const kind: Any = data.get('kind');
     // ChatAlerts remains the sole owner of completion/error notifications.
     if (kind === 'done' || kind === 'failed') { await this.clearLive(); return; }
-    if (kind !== 'running' && kind !== 'waiting') throw new NotifyError('bad_args', 'Invalid progress notification state.');
+    if (kind !== 'running' && kind !== 'waiting') throw new NotifyError('bad_args', '进度通知状态无效。');
     const session: Any = data.get('sessionId');
     const host: Any = data.get('host');
     const text: Any = data.get('publicText');
     const eventId: Any = data.get('eventId') ?? '';
     if (typeof session !== 'string' || session.length === 0 || session.length > 200 ||
         typeof host !== 'string' || typeof text !== 'string' || text.length === 0 || typeof eventId !== 'string') {
-      throw new NotifyError('bad_args', 'The progress notification lacks a valid session or public text.');
+      throw new NotifyError('bad_args', '进度通知缺少有效的会话或公开文字。');
     }
     const signer = this.signer;
-    if (!signer) throw new NotifyError('ohos_detached', 'Notification channel closed.');
-    if (this.bundleName === '' || this.abilityName === '') throw new NotifyError('no_ability', 'Please open the app window first.');
+    if (!signer) throw new NotifyError('ohos_detached', '通知通道已关闭。');
+    if (this.bundleName === '' || this.abilityName === '') throw new NotifyError('no_ability', '请先打开应用窗口。');
     const permission = await this.permissions();
-    if (!permission.enabled || !permission.slot) throw new NotifyError('permission', 'The system does not allow this type of notification; enable it in notification settings.');
+    if (!permission.enabled || !permission.slot) throw new NotifyError('permission', '系统未允许此类通知，请在通知设置中开启。');
     const route: NotifyRoute = { sessionId: session, host: host, kind: 'live', eventId: eventId };
     const agent = await this.openAgent(route, signer);
     const request: notificationManager.NotificationRequest = {
       id: 0, label: LIVE_LABEL, notificationSlotType: SLOT,
       tapDismissed: true, isAlertOnce: true, wantAgent: agent,
       content: { notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
-        normal: { title: 'KH Go', text: text } }
+        normal: { title: 'DSH Go', text: text } }
     };
     this.ensureCurrent(generation);
     await notificationManager.publish(request);
@@ -426,26 +426,26 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
 
   private async show(call: MethodCall, generation: number): Promise<void> {
     const signer = this.signer;
-    if (!signer) throw new NotifyError('ohos_detached', 'Notification channel closed.');
-    if (this.bundleName === '' || this.abilityName === '') throw new NotifyError('no_ability', 'Please open the app window first.');
+    if (!signer) throw new NotifyError('ohos_detached', '通知通道已关闭。');
+    if (this.bundleName === '' || this.abilityName === '') throw new NotifyError('no_ability', '请先打开应用窗口。');
     const group = call.argument('group') as string;
     const key = call.argument('key') as string;
     const route: NotifyRoute = { sessionId: call.argument('sessionId') as string,
       host: (call.argument('host') ?? '') as string, kind: (call.argument('kind') ?? '') as string,
       eventId: (call.argument('eventId') ?? '') as string };
-    if (!group || !key || !route.sessionId || route.sessionId.length > 200) throw new NotifyError('bad_args', 'The notification is missing a valid session identifier.');
+    if (!group || !key || !route.sessionId || route.sessionId.length > 200) throw new NotifyError('bad_args', '通知缺少有效的会话标识。');
     const label = await this.label(group, key);
     this.approvals.delete(label);
-    const title = (call.argument('title') ?? 'KH Go') as string;
+    const title = (call.argument('title') ?? 'DSH Go') as string;
     const text = (call.argument('text') ?? '') as string;
-    const publicText = (call.argument('publicText') ?? 'New conversation alert') as string;
+    const publicText = (call.argument('publicText') ?? '有新的会话提醒') as string;
     const fullText = (call.argument('fullText') ?? '') as string;
     if (typeof title !== 'string' || typeof text !== 'string' || typeof publicText !== 'string' || typeof fullText !== 'string') {
-      throw new NotifyError('bad_args', 'Notification title and body must be text.');
+      throw new NotifyError('bad_args', '通知标题和正文必须是文字。');
     }
     // Public SDK content fields cannot be empty. Keep real nonempty content verbatim.
-    const shownTitle = title || 'KH Go';
-    const shownText = text || publicText || 'New conversation alert';
+    const shownTitle = title || 'DSH Go';
+    const shownText = text || publicText || '有新的会话提醒';
     let content: notificationManager.NotificationContent = {
       notificationContentType: notificationManager.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
       normal: { title: shownTitle, text: shownText }
@@ -456,7 +456,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
         briefText: shownText, expandedTitle: shownTitle }
     };
     const permission = await this.permissions();
-    if (!permission.enabled || !permission.slot) throw new NotifyError('permission', 'The system does not allow this type of notification; enable it in notification settings.');
+    if (!permission.enabled || !permission.slot) throw new NotifyError('permission', '系统未允许此类通知，请在通知设置中开启。');
     const agent = await this.openAgent(route, signer);
     const request: notificationManager.NotificationRequest = {
       id: 0, label: label, groupName: await this.group(group),
@@ -466,22 +466,22 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
     let pending: PendingApproval | undefined;
     const epoch = this.actionEpoch;
     if (call.argument('canApprove') === true) {
-      const openButton: notificationManager.NotificationActionButton = { title: 'Open app to handle', wantAgent: agent };
+      const openButton: notificationManager.NotificationActionButton = { title: '打开应用处理', wantAgent: agent };
       request.actionButtons = [openButton];
       const token: Any = call.argument('requestToken');
       if (typeof token === 'number' && Number.isSafeInteger(token) && token > 0 && route.eventId !== '' && await this.enableActions(generation)) {
         try {
           const action: NotifyApproval = { actionId: util.generateRandomUUID(), requestToken: token,
             group: group, key: key, sessionId: route.sessionId, host: route.host, eventId: route.eventId, decision: 'rejected' };
-          const reject = await this.approvalButton(action, 'Reject', signer);
+          const reject = await this.approvalButton(action, '拒绝', signer);
           action.decision = 'allowed-once';
-          const allow = await this.approvalButton(action, 'Allow once', signer);
+          const allow = await this.approvalButton(action, '允许本次', signer);
           if (this.actionEpoch === epoch && this.actionSink) {
             request.actionButtons = [reject, allow, openButton];
             pending = { action: action, request: request, openButton: openButton, submitted: false };
           }
         } catch (_error) {
-          hilog.warn(0x3F00, 'DshNotify', 'Notification approval button is unavailable; keep the entry point open');
+          hilog.warn(0x3F00, 'DshNotify', '通知审批按钮不可用，保留打开入口');
         }
       }
     }
@@ -524,7 +524,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
         return null;
       }
       case 'requestPermission': {
-        if (!this.ability) throw new NotifyError('no_ability', 'Return to the app window before opening notification settings.');
+        if (!this.ability) throw new NotifyError('no_ability', '请先回到应用窗口再打开通知设置。');
         try {
           await notificationManager.requestEnableNotification(this.ability.getAbility().context);
         } catch (error) {
@@ -535,7 +535,7 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
         return await notificationManager.isNotificationEnabled();
       }
       case 'openSettings': case 'openLiveSettings': {
-        if (!this.ability) throw new NotifyError('no_ability', 'Return to the app window before opening notification settings.');
+        if (!this.ability) throw new NotifyError('no_ability', '请先回到应用窗口再打开通知设置。');
         // Answers when the panel closes, so whoever reads the status next reads what was chosen there.
         await notificationManager.openNotificationSettingsWithResult(this.ability.getAbility().context);
         return true;
@@ -553,10 +553,10 @@ export default class NotifyPlugin implements FlutterPlugin, AbilityAware, NewWan
         const text = (call.argument('text') ?? '') as string;
         if (typeof id !== 'string' || id === '' || typeof at !== 'number' || !Number.isSafeInteger(at) ||
             typeof title !== 'string' || typeof text !== 'string') {
-          throw new NotifyError('bad_args', 'The timer reminder is missing a valid time or text.');
+          throw new NotifyError('bad_args', '计时提醒缺少有效的时间或文字。');
         }
         // Public SDK content fields cannot be empty.
-        await TimerReminders.schedule(id, at as number, title || 'KH Go', text || title || 'KH Go',
+        await TimerReminders.schedule(id, at as number, title || 'DSH Go', text || title || 'DSH Go',
           this.bundleName, this.abilityName);
         return null;
       }

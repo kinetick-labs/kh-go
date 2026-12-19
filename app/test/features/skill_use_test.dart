@@ -1,4 +1,4 @@
-// Skills ›  "Use in conversation"  /  "Use in new conversation". Both put `/name ` into a composer
+// 技能 › 「在对话里用」 / 「新对话里用」. Both put `/name ` into a composer
 // (the official client applies a skill by its literal text) and go back to
 // the chat; a project skill takes the new conversation into its workspace.
 // Goldens: the skill sheet, light and dark. Regenerate with
@@ -27,11 +27,11 @@ import '../chat/support/harness.dart';
 const _workspaceRoot = '/root/workspace/dsh-app';
 
 const _skills = [
-  SkillInfo(name: 'code-review', description: 'Review the changes according to team standards and list issues and suggested edits.', path: '/root/.dsh/skills/code-review/SKILL.md'),
+  SkillInfo(name: 'code-review', description: '按团队规范审查改动，列出问题和修改建议。', path: '/root/.dsh/skills/code-review/SKILL.md'),
   SkillInfo(
     name: 'pdf',
-    description: 'Read, split, and merge PDFs; extract tables and text.',
-    whenToUse: 'When the user provides a PDF file',
+    description: '读取、拆分、合并 PDF，提取表格和文字。',
+    whenToUse: '用户给了 PDF 文件时',
     path: '$_workspaceRoot/.dsh/skills/pdf/SKILL.md',
   ),
 ];
@@ -97,7 +97,7 @@ Future<ProviderContainer> _open(
   usePhoneView(tester);
   await tester.pumpWidget(
     testApp(
-      const Scaffold(body: Center(child: Text('Chat'))),
+      const Scaffold(body: Center(child: Text('聊天'))),
       brightness: brightness,
       overrides: _overrides(subagent: subagent, selected: selected),
     ),
@@ -129,7 +129,7 @@ void main() {
       expect(fresh.left, moreOrLessEquals(kSheetGutter, epsilon: 0.5));
       expect(390 - here.right, moreOrLessEquals(kSheetGutter, epsilon: 0.5));
       // No copy button.
-      expect(find.textContaining('Copy'), findsNothing);
+      expect(find.textContaining('复制'), findsNothing);
     });
 
     testWidgets('fits a 360dp phone with large text', (tester) async {
@@ -157,18 +157,18 @@ void main() {
   });
 
   group('using a skill', () {
-    testWidgets('Use in chat: back to the chat, `/pdf` for this conversation', (tester) async {
+    testWidgets('在对话里用: back to the chat, `/pdf` for this conversation', (tester) async {
       final container = await _open(tester);
       await tester.tap(find.text(SkillUseActions.hereLabel));
       await tester.pumpAndSettle();
       expect(find.byType(SkillsPage), findsNothing);
-      expect(find.text('Chat'), findsOneWidget);
+      expect(find.text('聊天'), findsOneWidget);
       expect(container.read(composerInsertProvider), ComposerInsert.skill('pdf', sessionId: 's1'));
       // The drawer's workspace is left alone.
       expect(container.read(workspacePrefsProvider).selected, isNull);
     });
 
-    testWidgets('Use in new chat: a new conversation, in the skill\'s workspace', (tester) async {
+    testWidgets('新对话里用: a new conversation, in the skill\'s workspace', (tester) async {
       final container = await _open(tester, selected: 'w-notes');
       await tester.tap(find.text(SkillUseActions.freshLabel));
       await tester.pumpAndSettle();
@@ -185,7 +185,7 @@ void main() {
     const project = SkillInfo(name: 'pdf', description: '', path: '$_workspaceRoot/.dsh/skills/pdf/SKILL.md');
 
     test('a project skill takes the conversation\'s workspace', () {
-      expect(target(project), 'w-app', reason: 'from All conversations');
+      expect(target(project), 'w-app', reason: 'from 全部对话');
       expect(target(project, selected: 'w-notes'), 'w-app');
     });
 

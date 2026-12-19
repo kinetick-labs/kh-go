@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { spawnPluginCommand } from './command-router.mjs';
 
 const failure = (code, message) => Object.assign(new Error(message), { code });
-const unsupported = detail => { throw failure('ERR_OHOS_PROCESS_OPTION', `${detail} is unavailable in the in-App command backend; connect to a computer to run it`); };
+const unsupported = detail => { throw failure('ERR_OHOS_PROCESS_OPTION', `${detail} 在 App 内命令后端不可用；可连接电脑执行`); };
 const validText = (value, label) => {
   if (typeof value !== 'string' || value.includes('\0')) throw new TypeError(`${label} must be a NUL-free string`);
   return value;
@@ -22,7 +22,7 @@ export class ChildProcess extends EventEmitter {
   connected = false;
   _job;
   _closed = false;
-  spawn() { unsupported('Native internal arguments of ChildProcess.prototype.spawn'); }
+  spawn() { unsupported('ChildProcess.prototype.spawn 的原生内部参数'); }
   kill(signal = 'SIGTERM') {
     if (!['SIGTERM', 'SIGKILL'].includes(signal)) unsupported(`signal ${signal}`);
     if (this._closed || this._closing || !this._job) return false;
@@ -44,7 +44,7 @@ export function createChildProcessFacade(spawnJob) {
     if (!options || typeof options !== 'object') throw new TypeError('options must be an object');
     if (options.detached || options.uid !== undefined || options.gid !== undefined
       || options.serialization !== undefined || options.argv0 !== undefined) unsupported('detached/uid/gid/IPC/argv0');
-    if (options.shell) unsupported('spawn shell option; use exec or an explicit sh -c');
+    if (options.shell) unsupported('spawn shell 选项；请使用 exec 或明确 sh -c');
     if (options.timeout !== undefined && (!Number.isFinite(options.timeout) || options.timeout < 0 || options.timeout > 2147483647)) throw new RangeError('timeout is outside timer range');
     if (options.killSignal !== undefined && !['SIGTERM', 'SIGKILL'].includes(options.killSignal)) unsupported('killSignal');
     const modes = options.stdio === undefined || options.stdio === 'pipe' ? ['pipe', 'pipe', 'pipe']
@@ -52,7 +52,7 @@ export function createChildProcessFacade(spawnJob) {
         : options.stdio === 'inherit' ? ['inherit', 'inherit', 'inherit'] : options.stdio;
     if (!Array.isArray(modes) || modes.length > 3) unsupported('stdio descriptors/IPC');
     const io = [0, 1, 2].map(i => modes[i] ?? 'pipe');
-    if (io.some(x => !['pipe', 'ignore', 'inherit'].includes(x)) || io[0] === 'inherit') unsupported('Inherit stdin or an external stdio handle');
+    if (io.some(x => !['pipe', 'ignore', 'inherit'].includes(x)) || io[0] === 'inherit') unsupported('继承stdin或外部stdio句柄');
     const child = new ChildProcess();
     child.spawnfile = file; child.spawnargs = [file, ...args];
     const spec = { argv: child.spawnargs, cwd: options.cwd instanceof URL ? fileURLToPath(options.cwd) : options.cwd ?? process.cwd(),
@@ -152,7 +152,7 @@ export function createChildProcessFacade(spawnJob) {
     }); });
     promise.child = child; return promise;
   };
-  const sync = () => { throw failure('ERR_OHOS_SYNC_PROCESS_UNAVAILABLE', 'In-app commands support asynchronous execution only; use spawn/execFile instead, or connect to a computer'); };
+  const sync = () => { throw failure('ERR_OHOS_SYNC_PROCESS_UNAVAILABLE', 'App 内命令仅支持异步执行；请改用 spawn/execFile 或连接电脑'); };
   const fork = () => unsupported('Node fork IPC');
   return Object.freeze({ spawn, execFile, exec, spawnSync: sync, execFileSync: sync, execSync: sync, fork, ChildProcess });
 }

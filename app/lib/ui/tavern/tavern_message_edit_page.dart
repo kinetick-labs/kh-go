@@ -1,4 +1,4 @@
-// Edit message (docs/design/roleplay.md): a whole page for one message, so
+// 编辑消息 (docs/design/roleplay.md): a whole page for one message, so
 // a long reply can be read and changed comfortably. Pops the new text, or
 // nothing when left unchanged; leaving with changes asks first.
 
@@ -16,7 +16,7 @@ class TavernMessageEditPage extends StatefulWidget {
   final String speaker;
   final String text;
 
-  /// Edit message unless given: the page also edits a preset's texts.
+  /// 编辑消息 unless given: the page also edits a preset's texts.
   final String? title;
 
   static Route<String> route({required String speaker, required String text, String? title}) =>

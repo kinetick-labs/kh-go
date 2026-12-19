@@ -1,6 +1,6 @@
 // Independent real services share JSONL and per-record storage; no copied projection folds.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, symlink, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, symlink, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -61,10 +61,6 @@ export async function fixture(t) {
       async create(sessionId = id) {
         const owner = await ctx.agents.create({ sessionId, meta: { cwd: root } });
         owners.add(owner);
-        const cachePath = join(root, 'storage/session_projcache/sessions', `${sessionId}.json`);
-        for (let attempt = 0; attempt < 200; attempt++) {
-          try { await stat(cachePath); break; } catch { await new Promise(resolve => setTimeout(resolve, 5)); }
-        }
         return owner;
       },
       async resume(sessionId = id) {

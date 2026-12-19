@@ -2,7 +2,7 @@
 /// (`directoryPicker/*`) as the official sidebar (`dsh-client-ui-workspace`)
 /// and the browse picker (`dsh-client-ui-directory-picker-browse`) use them.
 ///
-/// Verified against KH Go 0.2.1-rc.2 (`dsh-api-workspace-controller`,
+/// Verified against DSH 0.2.1-rc.2 (`dsh-api-workspace-controller`,
 /// `dsh-host-directory-picker-browse` typings) and a throwaway `dsh web`:
 /// * a new Workspace goes to the front of the registry order; `insertBefore`
 ///   without an anchor moves one to the end (DOM `insertBefore(x, null)`);
@@ -81,7 +81,7 @@ class DirectoryLevel {
   /// The Host cut [entries] at its bound (1,000 by default).
   final bool truncated;
 
-  /// KH Go Remote grants creation per listing. Older plugins omit this flag.
+  /// DSH Remote grants creation per listing. Older plugins omit this flag.
   final bool canCreateDirectory;
 
   /// The folder's own name (its last crumb).
@@ -115,7 +115,7 @@ extension WorkspacesApi on DshClient {
   /// Whether this carrier serves the in-app directory browser.
   bool get canBrowseDirectories => supportsEndpoint('directoryPicker/list');
 
-  /// Local routing only. KH Go Remote also needs [DirectoryLevel.canCreateDirectory].
+  /// Local routing only. DSH Remote also needs [DirectoryLevel.canCreateDirectory].
   bool get canCreateDirectories => supportsEndpoint('directoryPicker/createDirectory');
 
   /// `directoryPicker/list`: one level; omit [path] for the Host's home.

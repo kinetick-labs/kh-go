@@ -365,7 +365,7 @@ void main() {
 
   test('estimated counter does not treat nonempty reasoning input as an empty message', () {
     const counter = EstimatedTokenCounter();
-    expect(counter.countMessage({'role': 'assistant', 'content': '', 'reasoning_content': 'Input thought'}), greaterThan(0));
+    expect(counter.countMessage({'role': 'assistant', 'content': '', 'reasoning_content': '输入思考'}), greaterThan(0));
     expect(counter.countMessage({'role': 'assistant', 'content': '', 'reasoning_content': ''}), 0);
   });
 

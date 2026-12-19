@@ -1,4 +1,4 @@
-// Unofficial minimal logic declaration; not the HMS SDK. See docs/design/harmonyos/platform-channels.md for boundary notes.
+// 非官方最小逻辑声明；不是 HMS SDK。边界说明见 docs/design/harmonyos/platform-channels.md。
 import common from '@ohos.app.ability.common';
 import Want from '@ohos.app.ability.Want';
 declare namespace productViewManager {

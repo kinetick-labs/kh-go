@@ -504,7 +504,7 @@ void main() {
     expect(spresetFixedPresetName(raw), 'café:name');
     expect(spresetSanitizedPresetName(spresetFixedPresetName(raw)), 'caféname');
     expect(spresetSanitizedPresetName('CON.txt'), '');
-    expect(utf8.encode(spresetSanitizedPresetName('Chinese' * 100)).length, 255);
+    expect(utf8.encode(spresetSanitizedPresetName('汉' * 100)).length, 255);
     clearSPresetFixedPresetName(raw);
     expect(spresetFixedPresetName(raw), '');
     expect(((raw['prompts']! as List).last as Map)['content'], '{"FixedPresetName":"shadow","keep":1}');

@@ -73,8 +73,8 @@ test('enable refuses a plugin removed by the writer that held the manifest lock'
   const result = run(t, { uninstall: true });
   assert.equal(result.completed, true);
   assert.equal(result.status, 1, 'must reject the now-uninstalled package instead of reporting success');
-  assert.match(result.stderr, /local-plugin.*is not installed/);
-  assert.doesNotMatch(result.stdout, /Enabled:/);
+  assert.match(result.stderr, /local-plugin.*没有安装/);
+  assert.doesNotMatch(result.stdout, /已启用/);
   assert.deepEqual(result.manifest.dsh.profile.bundles, ['@deepseek-ai/dsh-base']);
   assert.deepEqual(result.manifest.dependencies, {});
 });
@@ -105,8 +105,8 @@ test('real missing-package exit releases the manifest lock without changing its 
     encoding: 'utf8', env: { DSH_HOME: home },
   });
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /missing-plugin.*is not installed/);
-  assert.doesNotMatch(result.stdout, /Enabled:/);
+  assert.match(result.stderr, /missing-plugin.*没有安装/);
+  assert.doesNotMatch(result.stdout, /已启用/);
   assert.equal(fs.readFileSync(file, 'utf8'), before);
   assert.throws(() => fs.lstatSync(file + '.lock'), { code: 'ENOENT' }, 'real process.exit must not leave a lock name');
   assert.deepEqual(fs.readdirSync(join(home, 'profiles/web')).filter(name => name.startsWith('.dsh-helper-lock-')), []);

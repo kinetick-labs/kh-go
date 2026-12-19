@@ -359,7 +359,7 @@ void main() {
     final bytes = def({
       'text': {
         'type': 'string',
-        'enum': ['character' * (100 * 1024)],
+        'enum': ['字' * (100 * 1024)],
       },
     }).strictTool();
     expect(bytes.tool, isNull);

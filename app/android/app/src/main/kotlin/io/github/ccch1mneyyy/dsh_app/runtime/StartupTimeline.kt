@@ -4,7 +4,7 @@ import android.os.Process
 import android.os.SystemClock
 
 /**
- * Where a start's time went, for one line in the runtime log once KH Go listens (so a phone's
+ * Where a start's time went, for one line in the runtime log once DSH listens (so a phone's
  * cold start can be read off its log or diagnostics bundle). Times are elapsedRealtime ms:
  * [processStart] is when this app process was forked (the tap, on a cold launch).
  */

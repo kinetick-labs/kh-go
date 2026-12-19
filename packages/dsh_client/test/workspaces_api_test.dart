@@ -1,5 +1,5 @@
 // `WorkspacesApi`: the request shapes the Host expects and the replies as a
-// throwaway KH Go 0.2.1-rc.2 `dsh web` returned them.
+// throwaway DSH 0.2.1-rc.2 `dsh web` returned them.
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:test/test.dart';

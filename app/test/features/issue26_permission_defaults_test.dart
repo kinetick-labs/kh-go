@@ -29,7 +29,7 @@ void main() {
   var stored = 'workspace-write';
 
   setUp(() {
-    // Auto-review's first-time notice reads whether it was silenced.
+    // 自动审查's first-time notice reads whether it was silenced.
     SharedPreferences.setMockInitialValues({});
     carrier = FakePluginCarrier();
     client = DshClient.withCarrier(carrier);
@@ -79,12 +79,12 @@ void main() {
 
   testWidgets('Auto stays selectable for the current chat but is absent from defaults', (tester) async {
     await pump(tester, sessionId: 's1');
-    expect(find.text('Auto review'), findsOneWidget);
-    await tester.tap(find.text('Auto review'));
+    expect(find.text('自动审查'), findsOneWidget);
+    await tester.tap(find.text('自动审查'));
     await tester.pumpAndSettle();
-    // First time: said once, Do not show again ticked.
-    expect(find.text('Turn on Auto review?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Turn on Auto review'));
+    // First time: said once, 不再提示 ticked.
+    expect(find.text('开启自动审查？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '开启自动审查'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('commands/execute').single['line'], '/permission auto');
     expect(carrier.argsOf('settings/mutate'), isEmpty);
@@ -111,9 +111,9 @@ void main() {
       };
     };
     await pump(tester, sessionId: 's1');
-    expect(find.text('Restore default'), findsOneWidget);
+    expect(find.text('恢复默认'), findsOneWidget);
     expect(carrier.argsOf('settings/mutate'), isEmpty, reason: 'opening the page never changes permissions');
-    await tester.tap(find.text('Restore default'));
+    await tester.tap(find.text('恢复默认'));
     await tester.pumpAndSettle();
     expect(carrier.argsOf('settings/mutate').single, {
       'ns': 'permission',
@@ -126,8 +126,8 @@ void main() {
       'expectedRevision': 7,
     });
     expect(carrier.argsOf('commands/execute'), isEmpty);
-    expect(find.text('Restore default'), findsNothing);
-    expect(find.text('Auto review'), findsOneWidget);
+    expect(find.text('恢复默认'), findsNothing);
+    expect(find.text('自动审查'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

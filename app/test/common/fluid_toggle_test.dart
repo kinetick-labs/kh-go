@@ -224,7 +224,7 @@ void main() {
     });
 
     testWidgets('CommunityGroupSheet uses DrawnCheck in fluid tier and AppIcons.done in standard tier', (tester) async {
-      const group = CommunityGroup(kind: 'qq', title: 'Test group', copy: '123456');
+      const group = CommunityGroup(kind: 'qq', title: '测试群', copy: '123456');
 
       await tester.pumpWidget(_app(fluid: true, child: const CommunityGroupSheet(group: group)));
       await tester.tap(find.byKey(const ValueKey('group-copy')));
@@ -288,9 +288,9 @@ void main() {
             disableAnimations: reduced,
             child: StudioGroup(
               id: 'test',
-              title: 'Group',
-              basics: const [Text('Basic')],
-              more: const [Text('Advanced')],
+              title: '分组',
+              basics: const [Text('基础')],
+              more: const [Text('高级')],
               open: open,
               onToggle: () => setState(() => open = !open),
             ),

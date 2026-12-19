@@ -5,7 +5,7 @@
 // to a reference.
 //
 // Two Hosts implement it: the dsh-go bridge's `/dsh-go/v1/plugin-config`
-// routes (BridgePluginConfigApi), and where those are missing KH Go's own
+// routes (BridgePluginConfigApi), and where those are missing DSH's own
 // `settings/describe` + `settings/mutate`, which serve `.volatile()` fields
 // only (EngineSettingsPluginConfigApi). MemoryPluginConfigApi is for tests.
 
@@ -165,7 +165,7 @@ class PluginConfigEntry {
   bool get readOnly => configurable && writable == false;
 
   /// [readOnly] because a host or command-line overlay sets its whole
-  /// config ("fixed by the configuration file").
+  /// config (「由配置文件固定」).
   bool get fixedByFile => readOnly && (reason == null || reason == 'overridden');
 }
 

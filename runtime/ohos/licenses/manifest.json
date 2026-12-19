@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "The OpenHarmony virtual process pins the npm non-optional dependency closure, the identified embedded notices, and the actual build tools used in this run; this does not mean the final HAP or a whole-repository copyright audit has passed.",
+  "scope": "OpenHarmony 虚拟进程固定 npm 非可选依赖闭包、已识别嵌入通知与本次实际构建工具；不代表最终 HAP 或全仓库版权审计通过。",
   "roots": [
     "just-bash",
     "isomorphic-git",
@@ -258,7 +258,7 @@
         "author": "Eli White <github@eli-white.com>",
         "license": "Apache-2.0"
       },
-      "attributionBoundary": "Preserve the author/license fields of package.json verbatim; do not infer new copyright lines or years from the author.",
+      "attributionBoundary": "逐字保留 package.json 的 author/license 字段；不是从 author 推定新增 copyright 行或年份。",
       "distributionFiles": [
         {
           "path": "node_modules/clean-git-ref/README.md",
@@ -943,7 +943,7 @@
         "author": "Yoshiya Hinosawa <stibium121@gmail.com> (https://twitter.com/kt3k)",
         "license": "MIT"
       },
-      "attributionBoundary": "Preserve the author/license fields of package.json verbatim; do not infer new copyright lines or years from the author."
+      "attributionBoundary": "逐字保留 package.json 的 author/license 字段；不是从 author 推定新增 copyright 行或年份。"
     },
     {
       "name": "modern-tar",
@@ -3748,37 +3748,37 @@
   "embeddedComponents": [
     {
       "parent": "isomorphic-git@1.44.9",
-      "component": "join/normalizeString excerpt from @zenfs/core/path",
+      "component": "@zenfs/core/path 的 join/normalizeString 片段",
       "declaration": "LGPL-3.0-or-later",
       "notice": "Copyright (c) James Prevett and other ZenFS contributors.",
       "source": "https://raw.githubusercontent.com/isomorphic-git/isomorphic-git/86df2db391962c8690a7550c6887ca0e87798542/src/utils/join.js",
       "sourceSHA256": "748dfaa1d7b2871912c447b0cd8616d083d22e52a0c62d43de81c5b45096c242",
       "nodeEntrySHA256": "12d11cd47d8c9ee67ef05fdc609e1472f707d92c12b5da47a5be89654d16159f",
-      "releaseBoundary": "The original SPDX notice and the full LGPL/GPL texts have been included; the final distribution must still record the actual included scope and the applicable corresponding source / relinking requirements, and cannot be substituted with the package-level MIT or a copied notice."
+      "releaseBoundary": "已收录 SPDX 原通知及 LGPL/GPL 全文；最终发行仍须记录实际包含范围与适用对应源码/重链接等要求，不能用包顶层 MIT 或复制通知代替。"
     },
     {
       "parent": "isomorphic-git@1.44.9",
-      "component": "is-git-ref-name-valid adaptation excerpt",
+      "component": "is-git-ref-name-valid 适配片段",
       "declaration": "MIT",
       "notice": "Copyright © Vincent Weevers",
-      "source": "Original comment from index.cjs; the full terms use the MIT text in this directory; no year was inferred."
+      "source": "index.cjs 的原始注释，全文条款使用本目录 MIT 文本；未推测年份。"
     },
     {
       "parent": "run@2.1.3",
       "component": "devalue 5.8.2 / quickjs-wasi 3.6.0 / QuickJS",
       "declaration": "MIT",
-      "source": "Kept as-is from the bundled THIRD_PARTY_NOTICES.md; versions and authors are recorded item by item from that file."
+      "source": "随包 THIRD_PARTY_NOTICES.md 原样保留；版本和作者按该文件逐项记录。"
     },
     {
       "parent": "just-bash@3.6.0",
-      "component": "Three CPython/Emscripten vendor files",
+      "component": "CPython/Emscripten 三个 vendor 文件",
       "status": "BLOCKED_MISSING_EXACT_NOTICES",
       "source": "https://github.com/vercel-labs/just-bash/tree/7537a260e38648e8998db7a95504102ad80b0194/packages/just-bash/vendor/cpython-emscripten"
     },
     {
       "id": "angular-style-parser",
-      "parent": "Actual bundled copies of @mixmark-io/domino@2.2.0; just-bash@3.6.0",
-      "component": "Compiled copy of Angular style_parser.ts",
+      "parent": "@mixmark-io/domino@2.2.0; just-bash@3.6.0 的实际捆绑副本",
+      "component": "Angular style_parser.ts 的编译副本",
       "declaration": "MIT",
       "notice": "Copyright Google LLC All Rights Reserved.",
       "fullLicenseCopyright": "Copyright (c) 2010-2022 Google LLC.",
@@ -3791,7 +3791,7 @@
         "texts/just-bash-3.6.0/ANGULAR-BUNDLED-NOTICE.txt"
       ],
       "registration": "EXACT_UPSTREAM_TERMS_AND_BOTH_DISTRIBUTED_NOTICES_RECORDED",
-      "releaseBoundary": "Keep domino's top-level BSD-2-Clause while also registering the in-source MIT; the verification scope is these two identified distribution files, and it is not inferred that all embedded licenses across the 91 packages have been exhausted."
+      "releaseBoundary": "保持 domino 顶层 BSD-2-Clause，同时登记源内 MIT；验证范围为这两个已识别发行文件，不推断已穷尽 91 包的所有内嵌许可。"
     }
   ],
   "blockers": [
@@ -3800,28 +3800,28 @@
       "package": "minimisted",
       "version": "2.0.1",
       "status": "BLOCKED",
-      "reason": "The MIT license declaration is known, the README and package.json agree, and the actual author/license fields have been recorded verbatim; the complete copyright/license notice for the exact version has not yet been obtained. This status does not mean the license name is unknown, and no copyright holder or year is fabricated from the author field.",
+      "reason": "MIT 许可声明已知，README 与 package.json 一致，实际 author/license 字段已原样收录；尚未取得精确版本对应的完整版权/许可通知。此状态不表示授权名称未知，不由 author 字段补造版权人或年份。",
       "sourceCommit": "95fdfb8d6efb9546c1117854fe3a58105f6332ce",
-      "resolution": "Obtain the publisher's complete corresponding notice applicable to this version, or have the mainline explicitly register an alternative basis; alternatively, replace/exclude with approval and verify the final artifact. Keep this evidence gap and do not pass off a generic template as the original text."
+      "resolution": "取得发布者适用于该版本的对应完整通知，或由主线明确登记替代依据；也可经批准替换/排除并核验最终制品。保持本项证据缺口，不把通用模板冒充原文。"
     },
     {
       "id": "cpython-embedded-notices",
       "package": "just-bash/vendor/cpython-emscripten",
       "version": "observed 3.13.2-dirty",
       "status": "BLOCKED",
-      "reason": "The three distribution files are bound to the exact Git/LFS records of just-bash@3.6.0; the provided files do not include complete notices for CPython/Emscripten/their embedded components, and the dirty source revision and build toolchain are undetermined.",
+      "reason": "三个发行文件已与 just-bash@3.6.0 精确 Git/LFS 记录绑定；所给文件未附 CPython/Emscripten/其嵌入组件的完整通知，dirty 源修订与构建工具链未确定。",
       "sourceCommit": "7537a260e38648e8998db7a95504102ad80b0194",
-      "resolution": "Obtain the corresponding source/build/license compilation for the actual binary, or have O2 exclude it under an explicit allow list and prove the final HAP contains none of these bytes. An independent shadow experiment cannot replace artifact verification."
+      "resolution": "取得实际二进制对应源码/构建/许可汇编，或 O2 按明确允许列表排除并证明最终 HAP 没有这些字节。独立 shadow 实验不能代替制品核验。"
     }
   ],
-  "artifactVerification": "NOT_RUN: there is no final HAP yet; before release, verify the license texts, the corresponding source information and the actual content manifest. Trimming experiments do not modify this manifest.",
+  "artifactVerification": "NOT_RUN：尚无最终 HAP；发行前验证许可文本、对应源码信息和实际内容清单。裁剪实验不修改此清单。",
   "resolvedBlockers": [
     {
       "id": "clean-git-ref-terms",
       "status": "REGISTRATION_GAP_RESOLVED",
-      "reason": "The exact npm metadata declares Apache-2.0; the unmodified official Apache standard text has been added, and the actual author/license fields of the distribution are preserved. All three distribution files and the original exact upstream tree were checked and carry no accompanying NOTICE; the condition in §4(d) cannot be rewritten as requiring the creation of a new NOTICE.",
+      "reason": "精确 npm metadata 已声明 Apache-2.0；补入 Apache 官方未改写标准全文，并保留发行物实际 author/license 字段。已核全部三个发行文件及原精确上游树，无附带 NOTICE；§4(d) 的条件不能被改写为必须创造新 NOTICE。",
       "sourceCommit": "bf3c8afc8032bcdc6a53634c18b601dc6df478fb",
-      "scope": "Only lifts the registration block originally imposed for a missing standalone LICENSE/NOTICE; it is not a guarantee of the final artifact or of general legal completeness."
+      "scope": "只解除原先因缺少独立 LICENSE/NOTICE 而设的登记阻断；不构成最终制品或一般法律完备性保证。"
     }
   ]
 }

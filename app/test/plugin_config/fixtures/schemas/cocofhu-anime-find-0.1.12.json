@@ -10,14 +10,14 @@
     "type": "string",
     "meta": {
      "default": "https://mikanani.me",
-     "description": "Mikan site"
+     "description": "Mikan 站点"
     }
    },
    "154": {
     "type": "string",
     "meta": {
      "default": "https://anibt.net",
-     "description": "AniBT site"
+     "description": "AniBT 站点"
     }
    },
    "157": {
@@ -31,21 +31,21 @@
     "type": "number",
     "meta": {
      "default": 20000,
-     "description": "Upstream request timeout (ms)"
+     "description": "上游请求超时（毫秒）"
     }
    },
    "163": {
     "type": "string",
     "meta": {
      "default": "Mozilla/5.0 (compatible; anime-find/0.1)",
-     "description": "Request UA"
+     "description": "请求 UA"
     }
    },
    "166": {
     "type": "number",
     "meta": {
      "default": 12,
-     "description": "Search result limit"
+     "description": "搜索结果上限"
     }
    },
    "167": {
@@ -84,7 +84,7 @@
      "default": [
       "mikan"
      ],
-     "description": "Enabled search sources, Mikan only by default"
+     "description": "启用的搜索源，默认仅 Mikan"
     },
     "inner": 167
    },
@@ -92,7 +92,7 @@
     "type": "boolean",
     "meta": {
      "default": true,
-     "description": "Enable streaming playback (built-in pilot rules; can be disabled or replaced)"
+     "description": "启用流媒体在线播放（内置试点规则，可关闭或替换）"
     }
    },
    "180": {
@@ -106,7 +106,7 @@
     "type": "array",
     "meta": {
      "default": [],
-     "description": "Streaming rules (static CSS / restricted XPath / script: URL retrieval; includes one pilot source by default)"
+     "description": "流媒体规则（静态 CSS / 受限 XPath / script: 取址；默认含一条试点源）"
     },
     "inner": 180
    },

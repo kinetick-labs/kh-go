@@ -1,4 +1,4 @@
-// A word handed to the chat composer (Skills › "Use in chat"). The Host
+// A word handed to the chat composer (技能 › 「在对话里用」). The Host
 // only loads a skill from a whitespace-bounded `/name`, so the insert keeps
 // that boundary wherever the caret is.
 
@@ -25,7 +25,7 @@ void main() {
     });
 
     test('after a word: a space before it', () {
-      _expect(insertComposerToken(_at('Look at this', 4), '/pdf'), 'Look /pdf at this', 10);
+      _expect(insertComposerToken(_at('看看这个', 4), '/pdf'), '看看这个 /pdf ', 10);
     });
 
     test('before a space: none added after, the caret steps over it', () {
@@ -37,15 +37,15 @@ void main() {
     });
 
     test('at the start of the text', () {
-      _expect(insertComposerToken(_at('Summarize', 0), '/pdf'), '/pdf Summarize', 5);
+      _expect(insertComposerToken(_at('总结一下', 0), '/pdf'), '/pdf 总结一下', 5);
     });
 
     test('after a line break: no space before it', () {
-      _expect(insertComposerToken(_at('First line\n', 11), '/pdf'), 'First line\n/pdf ', 16);
+      _expect(insertComposerToken(_at('第一行\n', 4), '/pdf'), '第一行\n/pdf ', 9);
     });
 
     test('an ideographic space counts as a boundary', () {
-      _expect(insertComposerToken(_at('Hello\u3000', 6), '/pdf'), 'Hello\u3000/pdf ', 11);
+      _expect(insertComposerToken(_at('你好　', 3), '/pdf'), '你好　/pdf ', 8);
     });
 
     test('no caret (never focused): at the end', () {
@@ -60,8 +60,8 @@ void main() {
     });
 
     test('already there as a word: nothing added, the caret goes after it', () {
-      _expect(insertComposerToken(_at('Check with /pdf', 0), '/pdf'), 'Check with /pdf', 15);
-      _expect(insertComposerToken(_at('Summarize /pdf', 0), '/pdf'), 'Summarize /pdf', 14);
+      _expect(insertComposerToken(_at('用 /pdf 看看', 0), '/pdf'), '用 /pdf 看看', 7);
+      _expect(insertComposerToken(_at('总结 /pdf', 0), '/pdf'), '总结 /pdf', 7);
     });
 
     test('a longer name that starts the same is another word', () {

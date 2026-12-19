@@ -53,12 +53,12 @@ void main() {
   });
 
   test('names with spaces and CJK survive the round trip', () async {
-    File('${dir.path}/Figure 1.svg').writeAsStringSync('<svg/>');
-    final url = server.urlOf('/home/me/output/Figure 1.svg');
+    File('${dir.path}/图 1.svg').writeAsStringSync('<svg/>');
+    final url = server.urlOf('/home/me/出图/图 1.svg');
     final (status, _, headers) = await get(url);
     expect(status, 200);
     expect(headers.contentType?.mimeType, 'image/svg+xml');
-    expect(asked, ['/home/me/output/Figure 1.svg']);
+    expect(asked, ['/home/me/出图/图 1.svg']);
   });
 
   test('anything without the token, or climbing, is not found', () async {

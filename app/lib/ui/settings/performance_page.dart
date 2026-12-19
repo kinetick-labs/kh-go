@@ -224,7 +224,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
               ),
           ],
         ),
-        // At large font sizes the last line must also scroll fully into view: leave a little margin when scrolling to the end.
+        // 大字号下最后一行也要能整个滚进视野:滚动到底时留出一点余量。
         const SizedBox(height: 72),
       ],
     );

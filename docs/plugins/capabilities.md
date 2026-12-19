@@ -1,46 +1,46 @@
-# Capability boundaries
+# 能力边界
 
-One page for "what a plugin can and cannot do". Details live in the other pages; this is the table and the edges.
+一页回答「插件能做什么、不能做什么」。细节在各篇文档里，这里只给总表和边界。
 
-## Can
+## 能做
 
-| Capability | What to write | Read |
+| 能力 | 要写的 | 读 |
 |---|---|---|
-| A tool result as a native card | a view in the tool's `presentationMeta` (any host) | [Quick start](quickstart.md) |
-| Native slots: capsules, reply menu, strip, panels, composer tools, session actions, turn note | `dshGo` in `package.json` + `ctx.dshGo` | [Slots](slots.md) |
-| Commands, skills, settings forms and dsh-ui cards shown natively | no app code needed | [Native for free](native-for-free.md) |
-| A web UI, and a web island inside chat content (`shell.overlay`) | client entry + slot registration | [Web panels](web-panels.md) |
-| Picking files/images (NA v1.3, optional) | `capabilities: ["files"]` + `pickFile`/`pickImage` | [Picking files](files.md) |
-| Read-aloud, stop on speech, captions (v1.2, optional) | `media`/`micro`/`overlays` + `caps` | [Sound and captions](voice.md) |
-| Constrained views: v1/v2 components, two-way binding, bounded formulas | JSON views | [Components](components.md), [Inputs](inputs.md) |
-| Eight effects on tap | `effect` | [Actions and effects](actions.md) |
+| 工具结果显示成原生卡片 | 工具 `presentationMeta` 里加视图（任何主机） | [快速开始](quickstart.md) |
+| 原生位置：胶囊、消息菜单、状态条、面板、加号工具、对话操作、回合尾注 | `package.json` 的 `dshGo` 清单 + `ctx.dshGo` | [插槽参考](slots.md) |
+| 命令、技能、设置表单、dsh-ui 卡直接原生显示 | 不写 App 代码 | [不写代码就原生显示](native-for-free.md) |
+| 网页界面、聊天内容区网页岛（`shell.overlay`） | 客户端入口 + slot 注册 | [网页面板](web-panels.md) |
+| 选择文件/图片（NA v1.3，可选） | `capabilities: ["files"]` + `pickFile`/`pickImage` | [选择文件](files.md) |
+| 朗读、开口即停、字幕（v1.2，可选） | `media`/`micro`/`overlays` + `caps` | [声音与字幕](voice.md) |
+| 受限视图：v1/v2 组件、双向绑定、有界公式 | JSON 视图 | [组件目录](components.md)、[输入与表单](inputs.md) |
+| 点按后的 8 种效果 | `effect` 声明 | [动作与效果](actions.md) |
 
-## Cannot
+## 不能做
 
-| Cannot | Why |
+| 不能 | 说明 |
 |---|---|
-| Control pets or the companion room | the protocol has no pets/bubbles surface; the `pets` field in the internal design draft is **not implemented** |
-| Float over other apps | `shell.overlay` is a web island inside chat content, not a system overlay |
-| Send system notifications | there is no notification API |
-| Show approval cards or change permissions | approvals belong to the engine; plugins cannot answer or skip them |
-| Install/uninstall plugins, switch hosts, change conversation semantics | no such API |
-| Run in the background or trigger itself | it is called on user taps and host events; a timer or stream your code starts during a call can keep running after the call returns (the readaloud example ticks while it reads), but there is no background service and no API to wake the plugin on its own |
-| Change the app theme, icons or overall UI | only constrained styles and plugin seat declarations |
-| Execute plugin code in the app process | the app draws declarations and JSON views only; code runs in the engine |
+| 控制宠物或伙伴小屋 | 协议没有 pets/bubbles 位置；内部设计稿里的 `pets` 字段**未实现**，不要当文档 |
+| 跨 App 悬浮窗 | `shell.overlay` 只是聊天内容区里的网页岛，不是系统悬浮窗 |
+| 发系统通知 | 没有通知 API |
+| 弹审批卡、改权限 | 审批属于引擎，插件不能代答或跳过 |
+| 装卸插件、切换主机、改会话语义 | 没有这些 API |
+| 后台常驻或自动触发 | 由用户点按、宿主事件调用；代码在一次调用里启动的定时器或流，调用返回后可以继续跑（朗读示例就是边读边计时），但没有后台服务，也没有让插件自己醒来的接口 |
+| 换 App 主题、图标或整体界面 | 只有受限样式和插件座位声明 |
+| 在 App 进程里执行插件代码 | App 只画声明和 JSON 视图；插件代码在引擎里跑 |
 
-## Two kinds of overlay
+## 两种 overlay 别混
 
-| Name | What it is | What it is not |
+| 名字 | 是什么 | 不是什么 |
 |---|---|---|
-| `overlay` in `capabilities` | a caption/floating line drawn by the app (v1.2) | not a web page, not a system overlay, not a pet |
-| `shell.overlay` web island | a web page inside chat content, constrained by its container | not a cross-app overlay; it cannot cover other apps |
+| `capabilities` 里的 `overlay` | App 画的一行字幕/浮动文字（v1.2） | 不是网页、不是系统悬浮窗、不是宠物 |
+| `shell.overlay` 网页岛 | 聊天内容区里的一个网页，受容器约束 | 不是跨 App 悬浮，不能盖住其他应用 |
 
-## Capability dependencies and degradation
+## 能力依赖与降级
 
-- Native slots appear only on hosts with the dsh-go bridge: the on-device engine has it; remote hosts usually don't (SSH/relay get tool cards only).
-- Newer slots and capabilities depend on app and bridge versions; use `caps` instead of assuming.
-- Older apps ignore unknown keys; a panel that only lists a newer position falls back to `session.tab` rather than disappearing.
+- 原生插槽只在带 dsh-go 桥接的主机上出现：本机引擎自带，远程主机一般没有（SSH/中转只有工具卡）。
+- 较新的位置与能力取决于 App 和桥的版本；用 `caps` 判断能力，不要假设存在。
+- 旧 App 会忽略不认识的键；只放在新位置的面板退回 `session.tab`，不会消失。
 
-## Future (not implemented — do not rely on it)
+## 未来项（未实现，不要依赖）
 
-`pets`/`bubbles`/`actions` manifest fields, plugin-controlled pets, system notifications, background residency, cross-app overlays.
+`pets`/`bubbles`/`actions` 清单字段、插件控制宠物、系统通知、后台常驻、跨 App 悬浮。

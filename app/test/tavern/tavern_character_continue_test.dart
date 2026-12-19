@@ -32,7 +32,7 @@ Future<void> _openCharacter(WidgetTester tester, PreviewTavern tavern) async {
 }
 
 void main() {
-  testWidgets('Chat, Persona and Config each show their own part; the picture and Continue Last Session stay on top', (tester) async {
+  testWidgets('对话, 设定 and 配置 each show their own part; the picture and 继续上次 stay on top', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await tester.runAsync(() => tavern.createChat('sample-innkeeper'));
     await _openCharacter(tester, tavern);
@@ -43,30 +43,30 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Conversation first: the greetings and the way to start.
+    // 对话 first: the greetings and the way to start.
     expect(find.byKey(const ValueKey('tavern-greetings')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-start')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsNothing);
 
-    await tab('Card');
+    await tab('设定');
     expect(find.byKey(const ValueKey('tavern-character-card')), findsOneWidget);
-    expect(find.textContaining('knows a lot', findRichText: true), findsOneWidget);
+    expect(find.textContaining('知道很多事', findRichText: true), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-greetings')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsOneWidget);
 
-    await tab('Setup');
+    await tab('配置');
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-card')), findsNothing);
 
-    await tab('Chats');
+    await tab('对话');
     expect(find.byKey(const ValueKey('tavern-greetings')), findsOneWidget);
   });
 
-  testWidgets('a first visit has Start as its one main button', (tester) async {
+  testWidgets('a first visit has 开始 as its one main button', (tester) async {
     await _openCharacter(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Start'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '开始'), findsOneWidget);
   });
 
   testWidgets('the greetings, notes and definition come from the details, which the list leaves out', (tester) async {
@@ -79,16 +79,16 @@ void main() {
 
     expect(find.textContaining('带进一阵冷雨', findRichText: true), findsWidgets);
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Card')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('设定')),
     );
     await tester.pumpAndSettle();
-    final definition = find.textContaining('knows a lot', findRichText: true);
+    final definition = find.textContaining('知道很多事', findRichText: true);
     await tester.scrollUntilVisible(definition, 200, scrollable: find.byType(Scrollable).first);
     expect(definition, findsOneWidget);
-    expect(find.textContaining('used to preview the tavern interface', findRichText: true), findsOneWidget);
+    expect(find.textContaining('用来预览酒馆的界面', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('back again, Continue last opens the newest chat; a new one is from a greeting', (tester) async {
+  testWidgets('back again, 继续上次 opens the newest chat; a new one is from a greeting', (tester) async {
     // A clock a second on at each read: the two chats never share a moment
     // (warm, both are made within one millisecond).
     var now = DateTime(2026, 11, 11, 9);
@@ -104,8 +104,8 @@ void main() {
       tester.getTopLeft(resume).dy,
       lessThan(tester.getTopLeft(find.byKey(const ValueKey('tavern-greetings'))).dy),
     );
-    expect(find.widgetWithText(OutlinedButton, 'New chat from this greeting'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Start'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, '用这个开场白开始新对话'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '开始'), findsNothing);
 
     await tester.tap(resume);
     await tester.pumpAndSettle();

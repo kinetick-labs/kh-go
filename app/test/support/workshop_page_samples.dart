@@ -57,23 +57,23 @@ WorkshopPublicationInput workshopSampleInput({
 }) {
   final (title, english, author, description, tags) = switch (text) {
     WorkshopSampleText.shortChinese => (
-      'Moon White', 'Moon Cat', 'Ahe', 'Quietly accompany you to complete today’s little tasks.', ['Pixel', 'Companionship']),
+      '月白', 'Moon Cat', '阿禾', '安静地陪你完成今天的小事。', ['像素', '陪伴']),
     WorkshopSampleText.longChinese => (
-      'A night-watch cat living by the window of an old bookstore—accompanies you to finish the last page, write down today’s thoughts, guard a warm lamp on rainy days, and count the stars on the eaves on clear nights;'
-      'For you who love the smell of paper, quiet music, and long walks, and for everyone who is seriously completing small wishes and living each day gently and firmly',
+      '住在旧书店窗边的守夜猫——陪你读完最后一页、写下今天的心事，在雨天守着一盏暖灯，在晴夜数屋檐上的星星；'
+      '送给喜欢纸张气味、安静音乐与漫长散步的你，也送给每一个正在认真完成小小心愿、把日常过得温柔而坚定的人',
       'The Little Night Watcher at the Bookshop Window',
-      'The hand-drawn creation group of the Mountain Post Office and the Old Bookstore',
-      'This night-watch cat comes from an old bookstore we often visit. It always rests its tail on the windowsill, listens to raindrops falling on the awning at the door, and gently looks up when the owner tidies the bookshelves.'
-      'We drew these quiet little movements into this character, hoping it can accompany you while reading, writing, or just leaving a little time that is not rushed.'
-      'The artwork uses soft warm gray and light gold, suitable for bright or dark backgrounds; every frame keeps the slight undulations of pencil lines, making the character look as if it walked out of a journal.'
-      'This version adds details of blinking and ear twitching, and adjusts the rhythm of the tail swing. The name, image, and animation were all organized together by the creation group,'
-      'You are welcome to share your desktop setup after crediting the author, and also welcome to tell us which moment you like best.'
-      'If it reminds you of a familiar night, a book you are halfway through, or a friend who always patiently listens to you, then that is the encounter we look forward to most.'
-      'May you leave a little space every day for the things you like.',
-      ['Hand-drawn character', 'Reading', 'Night']),
+      '山间邮局与旧书店的手绘创作小组',
+      '这只守夜猫来自我们常去的一家旧书店。它总把尾巴搭在窗台边，听雨滴落在门口的遮雨棚上，也会在店主整理书架时轻轻抬头。'
+      '我们把这些安静的小动作画进了这个角色，希望它能陪你阅读、写作，或者只是留一点不被催促的时间。'
+      '画面采用柔和的暖灰与浅金色，适合搭配明亮或深色背景；每一帧都保留了铅笔线条的小小起伏，让角色看起来像从手账里走出来一样。'
+      '这个版本补充了眨眼和抖耳朵的细节，并调整了尾巴摆动的节奏。名称、图像和动画均由创作小组共同整理，'
+      '欢迎在注明作者后分享自己的桌面搭配，也欢迎告诉我们你最喜欢哪一个瞬间。'
+      '如果它让你想起某个熟悉的夜晚、一本读到一半的书，或者一位总会耐心听你说话的朋友，那就是我们最期待的相遇。'
+      '愿你每天都能为喜欢的事情留下一点空间。',
+      ['手绘角色', '阅读', '夜晚']),
     WorkshopSampleText.emoji => (
-      'Cloud Traveler ☁️✨', 'Cloud Traveller ☁️✨', 'Acheng 🎨',
-      'Set off with a little lamp; when you meet stars, stop and take a look 🌙', ['Journey', 'Starry sky ✨']),
+      '云端旅人 ☁️✨', 'Cloud Traveller ☁️✨', '阿澄 🎨',
+      '带着小灯出发，遇见星星就停下来看看 🌙', ['旅途', '星空 ✨']),
     WorkshopSampleText.english => (
       'Evening Fox', 'Evening Fox', 'Maple Studio',
       'A quiet companion for reading, coding, and late evening sketches.',
@@ -112,7 +112,7 @@ WorkshopCatalogSnapshot _sampleCatalog({List<WorkshopEntry>? entries,
       'entries': (entries ?? [workshopSampleEntry()]).map((item) => item.toJson()).toList(),
       'withdrawn': [for (final item in withdrawn) {
         'kind': item.receipt.kind, 'id': item.receipt.id, 'version': item.receipt.version,
-        'reason': 'The author withdrew this version and is preparing to add licensing information.', 'at': '2026-11-12T00:00:00.000Z',
+        'reason': '作者撤回这个版本，准备补充授权说明。', 'at': '2026-11-12T00:00:00.000Z',
       }],
     }), fetchedAt: DateTime.utc(2026, 11, 12), stale: stale,
     refreshError: refreshError, cacheIssue: cacheIssue);

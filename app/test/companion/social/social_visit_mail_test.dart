@@ -21,12 +21,12 @@ void main() {
     guest = await SocialIdentity.load(MemorySecretStore());
     host = await SocialIdentity.load(MemorySecretStore());
     Future<SignedSocialCard> card(SocialIdentity self, String name) => const SocialCardCodec().sign(
-      SocialCard(fishId: self.fishId, fishName: name, ownerAlias: 'Host'),
+      SocialCard(fishId: self.fishId, fishName: name, ownerAlias: '屋主'),
       self,
       updatedAtMs: 321,
     );
-    guestCard = await card(guest, 'Little Fish');
-    hostCard = await card(host, 'Little Whale');
+    guestCard = await card(guest, '小鱼');
+    hostCard = await card(host, '小鲸');
     id = randomSocialId();
   });
 
@@ -35,21 +35,21 @@ void main() {
     'startedAt': 123,
     'hostStamp': 321,
     'gift': emptyHanded ? 'none' : 'tea',
-    'note': 'Please say hello to her for me.',
-    'guestGift': emptyHanded ? '' : 'Osmanthus tea',
-    'text': 'I came to listen to the rain and chat with you for a bit.',
+    'note': '请替我问候她。',
+    'guestGift': emptyHanded ? '' : '桂花茶',
+    'text': '我来听雨，顺便和你聊一会儿。',
   };
 
   Map<String, Object?> ending({int realCount = 4}) => {
     'id': id,
     'at': 456,
     'realCount': realCount,
-    'guestGift': 'Osmanthus tea',
-    'hostGift': 'Little Shell',
+    'guestGift': '桂花茶',
+    'hostGift': '小贝壳',
     'transcript': [
-      for (var i = 0; i < 4; i++) {'speaker': i.isEven ? 'guest' : 'host', 'text': 'Sentence ${i + 1} about listening to the rain.'},
+      for (var i = 0; i < 4; i++) {'speaker': i.isEven ? 'guest' : 'host', 'text': '第${i + 1}句听雨的话。'},
     ],
-    'reportForHostOwner': realCount == 4 ? null : 'I sat here for a while and left tea.',
+    'reportForHostOwner': realCount == 4 ? null : '我来坐了一会儿，留下了茶。',
   };
 
   Uint8List seal(String kind, Map<String, Object?> body, {bool hostSends = false}) => sealSocialMail(
@@ -100,7 +100,7 @@ void main() {
 
   test('the remaining three slots carry only their newly selected gift', () async {
     for (final turn in [1, 2, 3]) {
-      final body = <String, Object?>{'id': id, 'turn': turn, 'text': 'The raindrops on the eaves are light.', 'giftName': turn == 1 ? 'Little Shell' : null};
+      final body = <String, Object?>{'id': id, 'turn': turn, 'text': '屋檐的雨点很轻。', 'giftName': turn == 1 ? '小贝壳' : null};
       final hostSends = turn.isOdd;
       final opened = await openSocialMail(hostSends ? guest : host, seal('visit_reply', body, hostSends: hostSends));
       expect(opened.body, body);
@@ -131,32 +131,32 @@ void main() {
       ('visit_open', {...opening(), 'hostStamp': 1.5}),
       ('visit_open', {...opening(), 'gift': 'unknown'}),
       ('visit_open', {...opening(), 'text': ''}),
-      ('visit_open', {...opening(), 'text': 'fish' * 121}),
-      ('visit_open', {...opening(), 'note': 'fish' * 41}),
+      ('visit_open', {...opening(), 'text': '鱼' * 121}),
+      ('visit_open', {...opening(), 'note': '鱼' * 41}),
       ('visit_open', {...opening(), 'guestGift': ''}),
-      ('visit_open', {...opening(emptyHanded: true), 'guestGift': 'Bringing gifts without asking'}),
-      ('visit_open', {...opening(), 'text': 'Email river@example.org'}),
+      ('visit_open', {...opening(emptyHanded: true), 'guestGift': '擅自带礼物'}),
+      ('visit_open', {...opening(), 'text': '邮箱 river@example.org'}),
       ('visit_decline', {'id': id}),
       ('visit_decline', {'id': id, 'turn': 1.0}),
       ('visit_decline', {'id': id, 'turn': 3}),
       ('visit_decline', {'id': id, 'turn': 1, 'reason': 'private'}),
       ('visit_decline', {'id': 'not-a-session', 'turn': 1}),
-      ('visit_reply', {'id': id, 'turn': 0, 'text': 'Replay opening', 'giftName': null}),
-      ('visit_reply', {'id': id, 'turn': 4, 'text': 'Fifth sentence', 'giftName': null}),
-      ('visit_reply', {'id': id, 'turn': 1, 'text': 'Welcome', 'giftName': null}),
-      ('visit_reply', {'id': id, 'turn': 2, 'text': 'Thanks', 'giftName': 'Change gift'}),
-      ('visit_reply', {'id': id, 'turn': 2, 'text': 'Thanks', 'extra': 'private'}),
+      ('visit_reply', {'id': id, 'turn': 0, 'text': '重演开场', 'giftName': null}),
+      ('visit_reply', {'id': id, 'turn': 4, 'text': '第五句', 'giftName': null}),
+      ('visit_reply', {'id': id, 'turn': 1, 'text': '欢迎', 'giftName': null}),
+      ('visit_reply', {'id': id, 'turn': 2, 'text': '谢谢', 'giftName': '改礼物'}),
+      ('visit_reply', {'id': id, 'turn': 2, 'text': '谢谢', 'extra': 'private'}),
       ('visit_end', {...ending(), 'realCount': 5}),
       ('visit_end', {...ending()..remove('reportForHostOwner'), 'extra': 'private'}),
       ('visit_end', {...ending(), 'realCount': true}),
-      ('visit_end', {...ending(), 'reportForHostOwner': 'Extra report'}),
+      ('visit_end', {...ending(), 'reportForHostOwner': '多余报告'}),
       ('visit_end', {...ending(realCount: 1), 'reportForHostOwner': null}),
       (
         'visit_end',
         {
           ...ending(),
           'transcript': [
-            for (var i = 0; i < 5; i++) {'speaker': 'guest', 'text': 'Say More'},
+            for (var i = 0; i < 5; i++) {'speaker': 'guest', 'text': '多说'},
           ],
         },
       ),
@@ -165,7 +165,7 @@ void main() {
         {
           ...ending(),
           'transcript': [
-            for (var i = 0; i < 4; i++) {'speaker': 'host', 'text': 'Grab turn'},
+            for (var i = 0; i < 4; i++) {'speaker': 'host', 'text': '抢回合'},
           ],
         },
       ),
@@ -179,7 +179,7 @@ void main() {
   test('a complete exchange fits both source frame and byte budgets with normal cards', () {
     final toHost = [
       seal('visit_open', opening()),
-      seal('visit_reply', {'id': id, 'turn': 2, 'text': 'Come again next time.', 'giftName': null}),
+      seal('visit_reply', {'id': id, 'turn': 2, 'text': '下次再来。', 'giftName': null}),
       seal('visit_end', ending()),
     ];
     final toGuest = [
@@ -187,8 +187,8 @@ void main() {
         seal('visit_reply', {
           'id': id,
           'turn': turn,
-          'text': 'Welcome.',
-          'giftName': turn == 1 ? 'Little Shell' : null,
+          'text': '欢迎你来。',
+          'giftName': turn == 1 ? '小贝壳' : null,
         }, hostSends: true),
     ];
     for (final frames in [toHost, toGuest]) {
@@ -230,8 +230,8 @@ void main() {
     expect(fullCard.card.island, isNotNull);
     for (final (name, card, wide) in [('normal', guestCard, false), ('full-island', fullCard, true)]) {
       const at = 1796896800000;
-      final line = wide ? '𠮷' * 120 : 'Sit by the window and listen to the rain together.';
-      final gift = wide ? '𠮷' * 40 : 'Osmanthus tea';
+      final line = wide ? '𠮷' * 120 : '一起坐在窗边听雨。';
+      final gift = wide ? '𠮷' * 40 : '桂花茶';
       final open = {
         ...opening(),
         'startedAt': at,
@@ -249,7 +249,7 @@ void main() {
           for (var i = 0; i < 4; i++) {'speaker': i.isEven ? 'guest' : 'host', 'text': line},
         ],
       };
-      final fallback = {...end, 'realCount': 3, 'reportForHostOwner': 'reed' * 200};
+      final fallback = {...end, 'realCount': 3, 'reportForHostOwner': '苇' * 200};
       int bytes(String kind, Map<String, Object?> body) =>
           sealSocialMail(self: guest, from: card, to: hostCard, kind: kind, at: at, body: body).length;
       final sizes = <String, int>{
@@ -288,13 +288,13 @@ void main() {
 
   test('a valid maximum-size card still needs space for its mail envelope', () async {
     const codec = SocialCardCodec();
-    final base = SocialCard(fishId: guest.fishId, fishName: 'Little Fish', ownerAlias: 'Host', githubLogin: '');
+    final base = SocialCard(fishId: guest.fishId, fishName: '小鱼', ownerAlias: '屋主', githubLogin: '');
     final minimal = await codec.sign(base, guest, updatedAtMs: 321);
     final card = await codec.sign(
       SocialCard(
         fishId: guest.fishId,
-        fishName: 'Little Fish',
-        ownerAlias: 'Host',
+        fishName: '小鱼',
+        ownerAlias: '屋主',
         githubLogin: 'a' * (8192 - utf8.encode(minimal.canonical).length),
       ),
       guest,

@@ -28,7 +28,7 @@ void main() {
     store.submitMessage(
       id: 'source',
       sessionId: store.lightSessionId,
-      text: 'The ferry crossing is east of the old building.',
+      text: '渡口在旧楼东边。',
       saidAtUtc: start - Duration.millisecondsPerDay,
       offsetMinutes: 480,
     );
@@ -50,7 +50,7 @@ void main() {
           turnId: turn,
           callId: 'provider-receipt-loading-only-$i',
           toolName: 'recall',
-          input: {'query': 'ferry crossing'},
+          input: {'query': '渡口'},
         );
       } on SqliteException catch (error) {
         expect(error.resultCode, SqlError.SQLITE_FULL);
@@ -60,7 +60,7 @@ void main() {
     }
     expect(reachedLimit, isTrue);
     const diary = {
-      'text': 'The direction of the ferry crossing was mentioned today.',
+      'text': '今天提到了渡口的方向。',
       'sources': ['source'],
     };
     expect(
@@ -106,7 +106,7 @@ void main() {
         store.submitMessage(
           id: 'meeting',
           sessionId: store.lightSessionId,
-          text: 'I will meet at the dock tomorrow; I put the souvenir ticket inside the blue envelope.',
+          text: '我明天要在码头碰面，我把纪念票压在蓝信封里。',
           saidAtUtc: now - Duration.millisecondsPerDay,
           offsetMinutes: 480,
         );
@@ -121,11 +121,11 @@ void main() {
             store.applyAgentMemoryTool(turnId: turn, callId: id, toolName: name, input: input);
         final plan = write('plan', 'remember', {
           'kind': 'episode',
-          'text': 'I will meet at the dock tomorrow.',
+          'text': '我明天要在码头碰面。',
           'source': 'meeting',
         }).targetId!;
         final input = {
-          'text': 'The souvenir ticket is in the blue envelope.',
+          'text': '纪念票放在蓝信封中。',
           'source': 'meeting',
           'references': [plan],
         };
@@ -139,7 +139,7 @@ void main() {
         db.execute('PRAGMA max_page_count=${pages + 12}');
         expect(
           () => write('daily', 'diary', {
-            'text': 'The dock was mentioned today.',
+            'text': '今天提到了码头。',
             'sources': ['meeting'],
           }),
           throwsA(isA<SqliteException>().having((error) => error.resultCode, 'resultCode', SqlError.SQLITE_FULL)),
@@ -188,7 +188,7 @@ void main() {
     store.submitMessage(
       id: 's',
       sessionId: 'light',
-      text: 'The envelope was by the window, then moved to the corner of the desk.',
+      text: '信封在窗边，后来搬到了桌角。',
       saidAtUtc: now - Duration.millisecondsPerDay,
       offsetMinutes: 0,
     );
@@ -197,9 +197,9 @@ void main() {
     _charge(store, turn);
     CompanionAgentMemoryResult write(String id, String tool, MemoryRow input) =>
         store.applyAgentMemoryTool(turnId: turn, callId: id, toolName: tool, input: input);
-    final card = write('seed', 'remember', {'source': 's', 'text': 'The envelope’s location is undecided.'}).targetId!;
-    final y = {'card': card, 'source': 's', 'text': 'The envelope is by the window.'};
-    final x = {'card': card, 'source': 's', 'text': 'The envelope is at the corner of the desk.'};
+    final card = write('seed', 'remember', {'source': 's', 'text': '信封的位置待定。'}).targetId!;
+    final y = {'card': card, 'source': 's', 'text': '信封在窗边。'};
+    final x = {'card': card, 'source': 's', 'text': '信封在桌角。'};
     _fillTool(db, 'BEFORE UPDATE ON memory_cards');
     expect(() => write('old-y', 'revise', y), throwsA(_full));
     db.execute('DROP TRIGGER fill_tool');
@@ -220,7 +220,7 @@ void main() {
       store.submitMessage(
         id: 's',
         sessionId: 'light',
-        text: 'We want to go see the stars.',
+        text: '我们想去看星星。',
         saidAtUtc: now - Duration.millisecondsPerDay,
         offsetMinutes: 0,
       );
@@ -230,13 +230,13 @@ void main() {
       CompanionAgentMemoryResult write(String id, String tool, MemoryRow input) =>
           store.applyAgentMemoryTool(turnId: turn, callId: id, toolName: tool, input: input);
       final card = write('first', 'remember', {
-        'text': 'Want to go see the stars.',
-        'keywords': ['stars'],
+        'text': '想去看星星。',
+        'keywords': ['星星'],
         'source': 's',
       }).targetId!;
       final quiet = {'card': card, 'mode': 'less'};
       expect(write('quiet-card', 'quiet', quiet).applied, isTrue);
-      final topic = write('read', 'recall', {'query': 'stars'}).recalledControl?['topic_id'];
+      final topic = write('read', 'recall', {'query': '星星'}).recalledControl?['topic_id'];
       expect(topic, isNotNull);
       expect(write('restore-topic', 'quiet', {'topic': topic, 'mode': 'normal'}).applied, isTrue);
       expect(store.cards().single['topic_mode'], 'normal');
@@ -259,7 +259,7 @@ void main() {
       store.submitMessage(
         id: 's',
         sessionId: 'light',
-        text: 'The boat ticket is in the blue envelope.',
+        text: '蓝信封里放着船票。',
         saidAtUtc: now - Duration.millisecondsPerDay,
         offsetMinutes: 0,
       );
@@ -268,16 +268,16 @@ void main() {
       _charge(store, turn);
       CompanionAgentMemoryResult write(String id, String tool, MemoryRow input) =>
           store.applyAgentMemoryTool(turnId: turn, callId: id, toolName: tool, input: input);
-      const create = {'text': 'The ticket is in the blue envelope.', 'source': 's'};
+      const create = {'text': '票在蓝信封里。', 'source': 's'};
       final card = write('first', 'remember', create).targetId!;
-      expect(write('edit', 'revise', {'card': card, 'text': 'The boat ticket is kept in the blue envelope.', 'source': 's'}).applied, isTrue);
+      expect(write('edit', 'revise', {'card': card, 'text': '船票收在蓝信封。', 'source': 's'}).applied, isTrue);
       _fillTool(db, "BEFORE INSERT ON memory_cards");
       expect(() => write('failed', 'remember', create), throwsA(_full));
       db.execute('DROP TRIGGER fill_tool');
       final id = sameId ? 'failed' : 'alias';
       final recovered = write(id, 'remember', create);
       expect([recovered.applied, recovered.replayed, recovered.callId, recovered.targetId], [true, true, id, card]);
-      expect(store.cards().map((row) => row['text']), ['The boat ticket is kept in the blue envelope.']);
+      expect(store.cards().map((row) => row['text']), ['船票收在蓝信封。']);
       store.finishAgentMaintenance(turnId: turn, complete: true);
       // The retry has its own physical identity even after the turn is closed.
       final replay = write(id, 'remember', create);
@@ -305,7 +305,7 @@ void main() {
       store.submitMessage(
         id: 's',
         sessionId: 'light',
-        text: 'I kept the blue envelope.',
+        text: '我保留了蓝信封。',
         saidAtUtc: now - Duration.millisecondsPerDay,
         offsetMinutes: 0,
       );
@@ -342,7 +342,7 @@ void main() {
         }
       }
       const diary = {
-        'text': 'The envelope was put away today.',
+        'text': '今天收好了信封。',
         'sources': ['s'],
       };
       expect(
@@ -383,8 +383,8 @@ void main() {
       db = sqlite3.open(path);
       store = CompanionMemoryStore(db, nowMilliseconds: () => now);
       addTearDown(store.close);
-      store.submitMessage(id: 'other', sessionId: 'light', text: 'Another matter.', saidAtUtc: now, offsetMinutes: 0);
-      store.editMessage(id: 'other', expectedSourceRev: 1, text: 'Another matter that is already done.');
+      store.submitMessage(id: 'other', sessionId: 'light', text: '另一件事。', saidAtUtc: now, offsetMinutes: 0);
+      store.editMessage(id: 'other', expectedSourceRev: 1, text: '另一件已经办好的事。');
       final recovered = next();
       if (blockJournal) {
         expect(recovered?['id'], isNot(claim['id']));
@@ -412,7 +412,7 @@ void main() {
     final now = DateTime.utc(2026, 11, 21, 1).millisecondsSinceEpoch;
     final store = CompanionMemoryStore(db, nowMilliseconds: () => now);
     addTearDown(store.close);
-    store.submitMessage(id: 's', sessionId: 'light', text: 'Saw the ferry crossing today.',
+    store.submitMessage(id: 's', sessionId: 'light', text: '今天看到了渡口。',
         saidAtUtc: now - Duration.millisecondsPerDay, offsetMinutes: 0);
     final claim = store.nextAgentMaintenance(kind: 'organize', offsetMinutes: 0, estimateTokens: (_) => 1)!;
     final turn = store.beginAgentMaintenance(kind: 'organize', claimId: claim['id'] as String)['id'] as String;
@@ -431,7 +431,7 @@ void main() {
     db.execute('CREATE TEMP TRIGGER full_receipt BEFORE INSERT ON memory_agent_calls WHEN tool_failed()=1 '
         'BEGIN INSERT INTO pressure VALUES(zeroblob(4194304)); END');
     expect(() => store.applyAgentMemoryTool(turnId: turn, callId: 'daily', toolName: 'diary',
-        input: {'text': 'Remembered the ferry crossing today.', 'sources': ['s']}), throwsA(_full));
+        input: {'text': '今天记住了渡口。', 'sources': ['s']}), throwsA(_full));
     expect(entered, isTrue);
     expect(db.select("SELECT 1 FROM memory_agent_calls WHERE code='storage_full'"), isEmpty);
     expect(db.select("SELECT 1 FROM memory_organize_repair WHERE turn_id=? AND phase='full'", [turn]), hasLength(1));
@@ -448,7 +448,7 @@ void main() {
     store.submitMessage(
       id: 's',
       sessionId: 'light',
-      text: 'Went to the ferry crossing together today.',
+      text: '今天一起去了渡口。',
       saidAtUtc: now - Duration.millisecondsPerDay,
       offsetMinutes: 0,
     );
@@ -479,7 +479,7 @@ void main() {
       callId: id,
       toolName: 'diary',
       input: {
-        'text': 'Went to the ferry crossing together today.',
+        'text': '今天一起去了渡口。',
         'sources': ['s'],
       },
     );
@@ -489,7 +489,7 @@ void main() {
     expect(write('retry').applied, isTrue);
     store.finishAgentMaintenance(turnId: turn, complete: true);
     expect(db.select('SELECT state FROM memory_agent_maintenance_claims').single['state'], 'finished');
-    expect(store.cards().map((row) => row['text']), ['Went to the ferry crossing together today.']);
+    expect(store.cards().map((row) => row['text']), ['今天一起去了渡口。']);
   });
 
   test('a busy phase update still leaves the failed diary available for retry', () {
@@ -505,7 +505,7 @@ void main() {
     store.submitMessage(
       id: 's',
       sessionId: 'light',
-      text: 'Went to the ferry crossing today.',
+      text: '今天去了渡口。',
       saidAtUtc: now - Duration.millisecondsPerDay,
       offsetMinutes: 0,
     );
@@ -534,7 +534,7 @@ void main() {
         callId: 'daily',
         toolName: 'diary',
         input: {
-          'text': 'Remembered the ferry crossing today.',
+          'text': '今天记住了渡口。',
           'sources': ['s'],
         },
       ),
@@ -556,7 +556,7 @@ void main() {
     store.submitMessage(
       id: 's',
       sessionId: 'light',
-      text: 'The boat ticket is kept in the blue envelope.',
+      text: '船票收在蓝信封。',
       saidAtUtc: now - Duration.millisecondsPerDay,
       offsetMinutes: 0,
     );
@@ -577,7 +577,7 @@ void main() {
             turnId: turn,
             callId: 'fact',
             toolName: 'remember',
-            input: {'text': 'The boat ticket in the blue envelope.', 'source': 's'},
+            input: {'text': '蓝信封里的船票。', 'source': 's'},
           )
           .applied,
       isTrue,
@@ -589,7 +589,7 @@ void main() {
         callId: 'daily',
         toolName: 'diary',
         input: {
-          'text': 'Talked about the boat ticket today.',
+          'text': '今天聊了船票。',
           'sources': ['s'],
         },
       ),
@@ -602,7 +602,7 @@ void main() {
     expect(resumed['id'], turn);
     expect(price(resumed), lessThanOrEqualTo(memoryBatchInputTokens));
     expect((resumed['sources'] as List<MemoryRow>).single['id'], 's');
-    expect(store.cards().single['text'], 'The boat ticket in the blue envelope.');
+    expect(store.cards().single['text'], '蓝信封里的船票。');
   });
 
   test('an interrupted diary with an armed legacy slot has no confirmed full write', () {
@@ -612,7 +612,7 @@ void main() {
     var now = DateTime.utc(2026, 11, 21, 1).millisecondsSinceEpoch;
     final db = sqlite3.open(path);
     var store = CompanionMemoryStore(db, nowMilliseconds: () => now);
-    store.submitMessage(id: 'source', sessionId: 'light', text: 'There is a boat ticket in the envelope.',
+    store.submitMessage(id: 'source', sessionId: 'light', text: '信封里有一张船票。',
         saidAtUtc: now - Duration.millisecondsPerDay, offsetMinutes: 0);
     MemoryRow? next() => store.nextAgentMaintenance(kind: 'organize', offsetMinutes: 0, estimateTokens: (_) => 1);
     final claim = next()!;
@@ -640,11 +640,11 @@ void main() {
     addTearDown(store.close);
     final role = store.ensureCompanionCharacter(sourceKey: 'local:screen-diary')['id'] as String;
     final yesterday = now - Duration.millisecondsPerDay;
-    store.submitMessage(id: 's', sessionId: 'light', text: 'The boat ticket is kept in the blue envelope.', saidAtUtc: yesterday, offsetMinutes: 0);
+    store.submitMessage(id: 's', sessionId: 'light', text: '船票收在蓝信封。', saidAtUtc: yesterday, offsetMinutes: 0);
     store.submitMessage(
       id: 'screen:boat',
       sessionId: 'light',
-      text: 'There is a blue boat on the screen.',
+      text: '屏幕上有一艘蓝色的船。',
       role: 'assistant',
       saidAtUtc: yesterday,
       offsetMinutes: 0,
@@ -667,7 +667,7 @@ void main() {
         callId: 'daily',
         toolName: 'diary',
         input: {
-          'text': 'We looked at the blue boat together today.',
+          'text': '今天一起看了蓝色的船。',
           'sources': ['screen:boat'],
         },
       ),
@@ -678,7 +678,7 @@ void main() {
     expect(store.nextAgentMaintenance(kind: 'organize', offsetMinutes: 0, estimateTokens: (_) => 1), isNull);
 
     now += Duration.millisecondsPerDay + 1;
-    store.submitMessage(id: 'later', sessionId: 'light', text: 'Later, the envelope was handed to the captain.', saidAtUtc: now - 1, offsetMinutes: 0);
+    store.submitMessage(id: 'later', sessionId: 'light', text: '后来把信封交给了船长。', saidAtUtc: now - 1, offsetMinutes: 0);
     now += Duration.millisecondsPerDay;
     final later = next();
     expect(later?['id'], isNot(claim['id']));

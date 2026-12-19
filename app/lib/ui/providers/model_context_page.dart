@@ -1,4 +1,4 @@
-// Model context length (a form page): how much one model of a subscription route
+// 模型上下文长度 (a form page): how much one model of a subscription route
 // holds. The installed pi-ai catalog sizes every model it ships; this page
 // writes a field-by-field override at
 // `llm-pi-ai.providers.<route>.modelOverrides.<modelId>.contextWindow` — the
@@ -23,7 +23,7 @@ import '../theme/theme.dart';
 import 'provider_model_page.dart' show CapsuleGrid, ChoiceCapsule, contextPresets;
 import 'provider_widgets.dart';
 
-/// A model's "context length" in a subscription channel: leave empty to use the channel catalog value; if filled, it overrides.
+/// 订阅渠道里一个模型的「上下文长度」：空着用渠道目录的值，填了就覆盖。
 class ModelContextPage extends ConsumerStatefulWidget {
   const ModelContextPage({
     super.key,
@@ -69,7 +69,7 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
     });
   }
 
-  /// Tap once to fill it in; tap again to clear it (back to the catalog value).
+  /// 点一次填上；再点一次清空（回到目录值）。
   void _pick(int preset) {
     setState(() {
       _context = _context == preset ? null : preset;
@@ -89,7 +89,7 @@ class _ModelContextPageState extends ConsumerState<ModelContextPage> {
     }
     final backend = ref.read(providerBackendProvider);
     if (backend == null) return;
-    // Keep the other fields on this override (name, output limit,...); only change the context length.
+    // 保留这条覆盖上的其他字段（名称、输出上限……），只改上下文长度。
     final next = (widget.current ?? const ModelOverride()).withContextWindow(value);
     final profile = ref.read(subscriptionProfileProvider(widget.subscription)).value;
     final last = (profile?.modelOverrides.length ?? 2) <= 1;

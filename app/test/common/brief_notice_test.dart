@@ -72,26 +72,26 @@ Future<({String text, Duration? shown, Duration total})> _measure(
 
 void main() {
   test('a short confirmation gets the brief duration; longer text a little more, capped', () {
-    expect(briefNoticeDuration('Copied'), kBriefNoticeDuration);
+    expect(briefNoticeDuration('已复制'), kBriefNoticeDuration);
     expect(briefNoticeDuration('Copied'), kBriefNoticeDuration);
     expect(kBriefNoticeDuration, const Duration(seconds: 1));
     expect(kBriefNoticeMaxDuration, const Duration(seconds: 2));
 
-    final path = briefNoticeDuration('Saved to Download/dsh-session-20261025-1530.md');
+    final path = briefNoticeDuration('已存到 下载/dsh-session-20261025-1530.md');
     expect(path, greaterThan(kBriefNoticeDuration));
     expect(path, lessThanOrEqualTo(kBriefNoticeMaxDuration));
-    expect(briefNoticeDuration('Copied' * 40), kBriefNoticeMaxDuration);
+    expect(briefNoticeDuration('已复制' * 40), kBriefNoticeMaxDuration);
   });
 
-  testWidgets('<Copied> stands 1 s, against 4 s for a plain SnackBar', (tester) async {
-    await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'));
+  testWidgets('「已复制」 stands 1 s, against 4 s for a plain SnackBar', (tester) async {
+    await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'));
     final brief = await _measure(tester);
     expect(brief.shown, isNotNull);
     expect(brief.shown!, greaterThanOrEqualTo(kBriefNoticeDuration));
     expect(brief.shown!, lessThanOrEqualTo(kBriefNoticeDuration + _step * 2));
 
     await _pumpPage(tester, (context) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Save failed')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('保存失败')));
     });
     final plain = await _measure(tester);
     expect(plain.shown!, greaterThanOrEqualTo(const Duration(seconds: 4)));
@@ -102,14 +102,14 @@ void main() {
     testWidgets('a brief notice dismisses immediately when tapping ${edge ? 'its padding' : 'its text'}', (
       tester,
     ) async {
-      await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'));
+      await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       if (edge) {
         final card = find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first;
         await tester.tapAt(tester.getRect(card).bottomRight - const Offset(2, 2));
       } else {
-        await tester.tap(find.text('Copied'));
+        await tester.tap(find.text('已复制'));
       }
       await tester.pump();
       expect(find.byType(SnackBar), findsNothing);
@@ -118,10 +118,10 @@ void main() {
 
   testWidgets('dismissing a notice does not tap through to the control underneath', (tester) async {
     var taps = 0;
-    await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'), onUnderNotice: () => taps++);
+    await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'), onUnderNotice: () => taps++);
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Copied'));
+    await tester.tap(find.text('已复制'));
     await tester.pump();
     expect(find.byType(SnackBar), findsNothing);
     expect(taps, 0);
@@ -131,13 +131,13 @@ void main() {
 
   testWidgets('tapping a plain error does not apply brief-notice dismissal', (tester) async {
     await _pumpPage(tester, (context) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Save failed')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('保存失败')));
     });
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save failed'));
+    await tester.tap(find.text('保存失败'));
     await tester.pump();
-    expect(find.text('Save failed'), findsOneWidget);
+    expect(find.text('保存失败'), findsOneWidget);
   });
 
   testWidgets('copying a message confirms briefly', (tester) async {
@@ -164,10 +164,10 @@ void main() {
     await _pumpPage(tester, (context) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Uninstalled, takes effect after restart'),
+          content: const Text('已卸载，重启后生效'),
           duration: const Duration(seconds: 6),
           persist: false,
-          action: SnackBarAction(label: 'Restart now', onPressed: () {}),
+          action: SnackBarAction(label: '立即重启', onPressed: () {}),
         ),
       );
     });
@@ -177,7 +177,7 @@ void main() {
     expect(restart.shown!, lessThanOrEqualTo(const Duration(seconds: 6) + _step * 2));
   });
 
-  testWidgets('refused storage: <Go to settings> stays the default 4 s, then goes', (tester) async {
+  testWidgets('refused storage: 「去设置」 stays the default 4 s, then goes', (tester) async {
     const media = MethodChannel('dsh/media');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       media,
@@ -217,14 +217,14 @@ void main() {
       messenger.showSnackBar(const SnackBar(content: Text('earlier')));
       messenger.showSnackBar(const SnackBar(content: Text('queued')));
       messenger.showUndoNotice(
-        'Archived <A>',
-        undoLabel: 'Undo',
+        '已归档「A」',
+        undoLabel: '撤销',
         onUndo: () => undone++,
         window: const Duration(seconds: 4),
       );
     });
     final undo = await _measure(tester);
-    expect(undo.text, 'Archived <A>');
+    expect(undo.text, '已归档「A」');
     expect(undo.shown!, greaterThanOrEqualTo(const Duration(seconds: 4)));
     expect(undo.shown!, lessThanOrEqualTo(const Duration(seconds: 4) + _step * 2));
     expect(find.text('queued'), findsNothing, reason: 'nothing queued behind it comes back');
@@ -232,7 +232,7 @@ void main() {
   });
 
   testWidgets('a second confirmation replaces the first instead of queueing', (tester) async {
-    await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'));
+    await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'));
     await tester.tap(find.text('go'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('go'));

@@ -8,7 +8,7 @@ import org.junit.Assert.*
 import org.junit.Assume.assumeFalse
 import org.junit.Test
 
-/**  "Reset Runtime Environment"  keeping chosen parts of /root: [retireRuntime], [settleReset], [restoreKept]. */
+/** 「重置运行环境」 keeping chosen parts of /root: [retireRuntime], [settleReset], [restoreKept]. */
 class RuntimeResetKeepTest {
     private val files: File = Files.createTempDirectory("reset-keep").toFile()
     private val base = File(files, "runtime")

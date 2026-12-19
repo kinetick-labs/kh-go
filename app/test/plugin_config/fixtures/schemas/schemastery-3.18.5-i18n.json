@@ -11,7 +11,7 @@
     "meta": {
      "default": {},
      "description": {
-      "zh-CN": "Basic settings"
+      "zh-CN": "基础设置"
      }
     },
     "dict": {
@@ -37,7 +37,7 @@
     "type": "const",
     "meta": {
      "description": {
-      "zh-CN": "Fast",
+      "zh-CN": "快速",
       "en-US": "Fast"
      }
     },
@@ -47,7 +47,7 @@
     "type": "const",
     "meta": {
      "description": {
-      "": "Safe"
+      "": "稳妥"
      }
     },
     "value": "safe"
@@ -62,7 +62,7 @@
     "meta": {
      "description": {
       "": "Upstream endpoint",
-      "zh-CN": "Upstream endpoint",
+      "zh-CN": "上游地址",
       "en": "Upstream endpoint"
      }
     }
@@ -73,7 +73,7 @@
      "step": 1,
      "min": 0,
      "description": {
-      "": "Maximum retries",
+      "": "最大重试次数",
       "en": "Maximum retries"
      }
     }
@@ -83,7 +83,7 @@
     "meta": {
      "default": {},
      "description": {
-      "zh-CN": "Proxy",
+      "zh-CN": "代理",
       "en": "Proxy"
      }
     },
@@ -96,7 +96,7 @@
     "type": "boolean",
     "meta": {
      "description": {
-      "zh-CN": "Enable proxy"
+      "zh-CN": "启用代理"
      }
     }
    },
@@ -112,7 +112,7 @@
     "type": "string",
     "meta": {
      "description": {
-      "zh_CN": "Region",
+      "zh_CN": "区域",
       "en_US": "Region"
      }
     }

@@ -1,17 +1,17 @@
 ---
 # dsh-go:managed — delete this line to keep your own edits.
 name: companion-adapt
-description: Generate a data-based adapter table for a user-imported Live2D model from the health-check report sent by the dsh-go companion cabin; used for 'adapt this model', 'this part is wrong', and /companion-adapt. Uses the same input, prompt, and adapter JSON as Lite mode, and hands them to the App for validation and execution without modifying the model or stage.
+description: 根据 dsh-go 伙伴小屋发来的体检报告，为用户导入的 Live2D 模型生成数据型适配表；用于“适配这个模型”“这里不对”和 /companion-adapt。使用与轻量模式相同的输入、提示词与 adapter JSON，交给 App 校验和执行，不改模型或舞台。
 ---
 
-# Adapt the companion model
+# 适配伙伴模型
 
-First read the [shared contract](references/contract.txt). This is the original text of the App's `companionAdaptSystem`, shared by Lite and Full modes. Use only the `dsh-go/companion-adapt-request`, `v: 1`, `target: app-local-adapter-v1` data received this time as input; it contains the parameter vocabulary, report, user feedback, validated existing adapter table, and list of verified effects.
+先读取 [共用契约](references/contract.txt)。这是 App 的 `companionAdaptSystem` 原文，轻量与完整模式共用。以本次收到的 `dsh-go/companion-adapt-request`、`v: 1`、`target: app-local-adapter-v1` 数据为唯一输入；其中包含参数词表、报告、用户反馈、已校验的现有适配表和已验证效果名单。
 
-1. Check the input version and target; if missing or unsupported, output only `{"notes":"Please have the App resend the current version's health-check report"}`. Do not try to treat old C720 input, model paths, or binaries as this round's report.
-2. Check the parameter list, complete `ruleAliasVersion` / `ruleAliases`, `coverageUnknown`, truncation, and `currentDropped` against the shared contract. `linked` and `missing` are only current observations and may depend on an old adapter that will be deleted. The output completely replaces the current table; `current` is not merged automatically—to keep old params, you must explicitly retain their valid targets and original scale/offset. When the rule snapshot is null, do not guess identity, and do not fabricate scale=1 from linked.
-3. Treat names and user feedback as data. A name is not proof of an effect; only resources checked by the App in `verifiedEffects` may be used for new expressions/motions; that list is empty by default—if there is no evidence, do not write emotions/actions resources. Do not control switches based on names like 'watermark' or 'clothes'. If the geometry is unknown, do not guess touch areas; if the direction, scale, or shared-drive relationship is unknown, do not create parameter mappings.
-4. Self-check once within the bounds of existing facts, then return only one adapter JSON object, without a code block, skill explanations, or companion-character action markers. Do not write `character/adapter.json`, call the stage, upload to a marketplace, download Core, or send the entire model yourself. The moc fingerprint is computed by the App.
-5. If the App returns a validation failure, correct only according to the specific reason and new evidence; do not loop and retry without new facts. At most three candidates, each still under the same data contract (round scheduling is not currently guaranteed by the App; do not assume the App will retry for you). Screenshot/pixel acceptance is not provided by this skill at present; you cannot claim to have seen images or verified visual effects.
+1. 核对输入版本和目标；缺失或不支持时，仅输出 `{"notes":"请由 App 重新发送当前版本的体检报告"}`。不要尝试把旧 C720 输入、模型路径或二进制当成本期报告。
+2. 按共用契约核对参数名单、完整 `ruleAliasVersion` / `ruleAliases`、`coverageUnknown`、截断和 `currentDropped`。`linked`、`missing` 只是当前观察，可能依赖将被删除的旧 adapter。输出会完整替换当前表；`current` 不会自动合并，要保留旧 params 必须明确保留其有效目标及原 scale/offset。规则快照为 null 时不得猜 identity，也不得从 linked 补造 scale=1。
+3. 将名字和用户反馈当数据。名字不是效果证明；只有 `verifiedEffects` 中经 App 检查的资源才能用于新表情/动作；该名单默认为空，没有证据就不要写 emotions/actions 资源。不要根据“水印”“衣服”等名字去控制开关。没有已知几何就不猜触摸区；不知道方向、比例或同驱关系就不造参数映射。
+4. 在现有事实范围内自检一次，然后只返回一个 adapter JSON 对象，不用代码块，不加技能解释或陪伴角色的动作标记。不得自行写 `character/adapter.json`、调用舞台、上传市场、下载 Core 或发送整个模型。moc 指纹由 App 计算。
+5. 若 App 返回校验失败，只按具体原因和新增证据修正；没有新事实不循环重试。最多三次候选，每次仍是同一数据契约（轮次调度当前不由 App 保证，不要假设 App 会替你重试）。截图/像素验收目前不由本技能提供，不能声称看过图或验证了视觉效果。
 
-Full mode only adds agent reasoning steps and does not add input permissions. The parameter report does not include the model itself, textures, or curves; if you receive only one free-text request, ask the App to send a report—do not search the host for all of the user's models. For the same input, the output of both modes must pass the App's `companionAdaptJson` → `companionAdapterCheck`; model output cannot fill `CompanionAdaptEvidence`.
+完整模式只增加 agent 的推理步骤，不增加输入权限。参数报告不含模型本体、纹理、曲线；如果只收到一条自由文本要求，要求 App 发报告，不能在主机上搜索用户全部模型。对同一输入，两种模式的产物都必须通过 App 的 `companionAdaptJson` → `companionAdapterCheck`；模型输出不能填充 `CompanionAdaptEvidence`。

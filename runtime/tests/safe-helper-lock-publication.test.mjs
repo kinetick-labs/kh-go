@@ -153,7 +153,7 @@ test('a live writer causes the real five-second timeout without changing its loc
   fs.writeFileSync(f.lock, original, { flag: 'wx', mode: 0o600 });
   const result = await launch(f).closed;
   exited(result, 1);
-  assert.match(result.stderr, /package\.json is being modified by another process/);
+  assert.match(result.stderr, /package\.json 正被别的进程修改/);
   assert.ok(result.elapsed >= 5000, 'the live writer must use the real production timeout');
   assert.ok(fs.lstatSync(f.lock).isFile());
   assert.equal(fs.readFileSync(f.lock, 'utf8'), original);

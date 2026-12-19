@@ -1,4 +1,4 @@
-// Data extension; the accompanying card page, images, and profile are wired up locally. No resident tasks/timers.
+// 数据扩展；配套卡片页面、图片与 profile 由本机接线。没有常驻任务/定时器。
 import Want from '@ohos.app.ability.Want';
 import common from '@ohos.app.ability.common';
 import { FormExtensionAbility, formBindingData, formInfo, formProvider } from '@kit.FormKit';

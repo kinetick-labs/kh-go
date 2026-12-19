@@ -100,7 +100,7 @@ def main():
                 values[metric] = {'median': statistics.median(numbers), 'min': min(numbers), 'max': max(numbers)}
             summary.append({'variant': variant, 'cache': temperature, 'samples': len(selected), **values})
     (args.out / 'report.json').write_text(json.dumps({
-        'scope': 'Linux Node24.22.1 --jitless strict simulation; real KH Go and local fake-model fixtures',
+        'scope': 'Linux Node24.22.1 --jitless strict simulation; real DSH and local fake-model fixtures',
         'coldDefinition': 'empty V8 compile-cache directory; OS page cache was not flushed',
         'warmDefinition': 'new process/home/workspace reuses immediately preceding compile cache',
         'host': platform.platform(), 'variants': variants,

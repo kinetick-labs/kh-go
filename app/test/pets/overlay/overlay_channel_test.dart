@@ -27,7 +27,7 @@ void main() {
           kind: PetBubbleKind.done,
           target: const PetTarget(HostRef.local, 's1'),
           until: DateTime.fromMillisecondsSinceEpoch(1729850000000),
-          title: 'Fix login',
+          title: '修复登录',
         ),
         active: true,
         foreground: false,
@@ -47,7 +47,7 @@ void main() {
       expect(args['reduceMotion'], isTrue);
       expect((args['target'] as Map)['sessionId'], 's1');
       final bubble = args['bubble'] as Map;
-      expect(bubble['text'], 'Fix login · Done');
+      expect(bubble['text'], '修复登录 · 做完了');
       expect(bubble['untilMs'], 1729850000000);
       expect(bubble['host'], HostRef.local.encode());
     });
@@ -93,12 +93,12 @@ void main() {
       final native = FakeOverlayNative(permission: 'granted')..install();
       final channel = PetOverlayChannel();
       final page = Uri.parse('http://127.0.0.1:4321/${List.filled(32, 'a').join()}/app/index.html?mode=float');
-      expect((await channel.configureCompanion(page: page, notice: 'She couldn’t appear')).native, isTrue);
-      expect(native.calls.last.arguments, {'url': page.toString(), 'notice': 'She couldn’t appear'});
+      expect((await channel.configureCompanion(page: page, notice: '她没能出来')).native, isTrue);
+      expect(native.calls.last.arguments, {'url': page.toString(), 'notice': '她没能出来'});
       await channel.configureCompanion();
       expect(native.calls.last.arguments, {'url': null, 'notice': null});
       removeOverlayNative();
-      await expectLater(channel.configureCompanion(page: page, notice: 'She couldn’t appear'),
+      await expectLater(channel.configureCompanion(page: page, notice: '她没能出来'),
           throwsA(isA<MissingPluginException>()));
     });
 
@@ -136,7 +136,7 @@ void main() {
       expect(await channel.openAppDetails(), isFalse);
     });
 
-    test('native status events and Pet settings requests reach Dart', () async {
+    test('native status events and 宠物设置 requests reach Dart', () async {
       final native = FakeOverlayNative(permission: 'granted')..install();
       final channel = PetOverlayChannel();
       final statuses = <PetOverlayStatus>[];
@@ -185,7 +185,7 @@ void main() {
       final (c, overlay) = await controller(native);
       await overlay.turnOn();
       expect(native.methods, containsAllInOrder(['setEnabled', 'permissionStatus', 'requestPermission']));
-      // Back from settings, still denied: the switch goes back off and the row says Not authorized.
+      // Back from settings, still denied: the switch goes back off and the row says 未授权.
       await overlay.refresh();
       final s = c.read(petOverlayProvider);
       expect(s.enabled, isFalse);
@@ -215,7 +215,7 @@ void main() {
       expect(c.read(petOverlayProvider).refused, isTrue);
     });
 
-    test('Always show and Restore go through', () async {
+    test('一直显示 and 恢复 go through', () async {
       final native = FakeOverlayNative(permission: 'granted', enabled: true, snoozed: true);
       final (c, overlay) = await controller(native);
       await overlay.setAlwaysShow(true);

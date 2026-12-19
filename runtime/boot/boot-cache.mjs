@@ -1,14 +1,14 @@
 // dsh-app boot cache for `dsh web`, preloaded by the /usr/local/bin/dsh shim (`--import`).
 //
-// Under proot every path lookup traps into the tracer. While KH Go boots, its plugin loader
+// Under proot every path lookup traps into the tracer. While DSH boots, its plugin loader
 // canonicalizes and probes the same read-only package tree thousands of times (realpath walks
 // every component, `existsSync` probes each node_modules level, the same package.json is read
 // again and again). Until the server prints its URL line, those calls for paths below ROOTS are
 // answered from a per-component cache: one lstat per path component, misses remembered. Other
 // paths, other call shapes, and everything after boot go straight to node:fs.
 //
-// ROOTS only holds trees nothing writes to while KH Go runs (the runtime replaces them only while
-// KH Go is stopped; the app's own files under /opt/dsh-app are written before the launch, and are
+// ROOTS only holds trees nothing writes to while DSH runs (the runtime replaces them only while
+// DSH is stopped; the app's own files under /opt/dsh-app are written before the launch, and are
 // not cached anyway). Symbolic links are followed only into ROOTS; ambiguous path
 // spellings and links outside those trees fall back to node:fs.
 import fs from 'node:fs';
@@ -216,6 +216,6 @@ if (isMainThread && process.argv[2] === 'web' && process.env.DSH_GO_BOOT_CACHE !
     const root = globalThis[Symbol.for('dsh.go.direct')]?.root;
     install({ roots: root ? ROOTS.map((path) => root + path) : ROOTS });
   } catch {
-    // Never in the way of the launch: without the cache KH Go just boots slower.
+    // Never in the way of the launch: without the cache DSH just boots slower.
   }
 }

@@ -26,8 +26,8 @@ import '../../theme/glass.dart';
 import '../../web/web_view_guard.dart';
 import 'remote_web_error.dart';
 
-/// A KH Go Remote Host's KH Go Web through the Remote tunnel: what the Web version opens
-/// (dsh_web_launcher.dart) while the active host is a KH Go Remote host.
+/// A DSH Remote Host's DSH Web through the Remote tunnel: what 网页版 opens
+/// (dsh_web_launcher.dart) while the active host is a DSH Remote host.
 ///
 /// One open, one original Noise session, one lease. No external browser,
 /// JavaScript bridge or credential injection: the tunnel's TLS ends at the
@@ -48,7 +48,7 @@ class RemoteWebPage extends StatefulWidget {
   final RemoteHostSession session;
   final Set<String>? trustedTunnelDomains;
 
-  /// Web mode: the native handle, in the back button's seat (the page is the
+  /// 网页模式: the native handle, in the back button's seat (the page is the
   /// app's home).
   final Widget? leading;
 
@@ -57,7 +57,7 @@ class RemoteWebPage extends StatefulWidget {
 }
 
 class _RemoteWebPageState extends State<RemoteWebPage> {
-  /// Retry opens anew: a new view and lease, after the old lease's close.
+  /// 重试 opens anew: a new view and lease, after the old lease's close.
   int _attempt = 0;
 
   @override
@@ -91,7 +91,7 @@ class _RemoteWebViewState extends ConsumerState<_RemoteWebView> {
   bool _appHidden = false;
   String? _errorCode;
 
-  /// The session was still live when the page failed: Retry can open again.
+  /// The session was still live when the page failed: 重试 can open again.
   bool _canRetry = false;
   Future<void>? _closing;
   Timer? _exchangeDeadline;
@@ -311,7 +311,7 @@ class _RemoteWebViewState extends ConsumerState<_RemoteWebView> {
   void _end(String code) {
     if (!mounted) return;
     if (_ended) {
-      // Failed while the session was live, which has since gone: Retry would
+      // Failed while the session was live, which has since gone: 重试 would
       // fail at once; say to reconnect instead.
       if (_canRetry && !_live) {
         setState(() {

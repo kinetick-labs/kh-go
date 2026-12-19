@@ -7,15 +7,15 @@ import 'package:test/test.dart';
 
 void main() {
   test('inspection freezes nested messages, source details and WI evidence', () {
-    final keys = <Object?>['sea'];
+    final keys = <Object?>['海'];
     final details = <String, Object?>{'keys': keys, 'reason': 'keywords'};
-    final content = <String, Object?>{'role': 'system', 'content': 'Whale🐋\r\nSea'};
+    final content = <String, Object?>{'role': 'system', 'content': '鲸🐋\r\n海'};
     final body = <String, Object?>{
       'model': 'fixture',
       'messages': <Object?>[content],
     };
     final hits = <Object?>[
-      <String, Object?>{'uid': '7', 'content': 'whale', 'secondaryMatches': keys},
+      <String, Object?>{'uid': '7', 'content': '鲸', 'secondaryMatches': keys},
     ];
     final snapshot = TavernTurnInspection(
       chatId: 'chat',
@@ -29,8 +29,8 @@ void main() {
     hits.clear();
     body['model'] = 'changed';
     expect(snapshot.prompt!.body['model'], 'fixture');
-    expect(snapshot.prompt!.beforePostProcessing.single.message['content'], 'Whale🐋\r\nSea');
-    expect(snapshot.prompt!.beforePostProcessing.single.sources.single.details['keys'], ['sea']);
+    expect(snapshot.prompt!.beforePostProcessing.single.message['content'], '鲸🐋\r\n海');
+    expect(snapshot.prompt!.beforePostProcessing.single.sources.single.details['keys'], ['海']);
     expect((snapshot.worldInfo['activated']! as List<Object?>).length, 1);
     expect(() => snapshot.prompt!.body['model'] = 'bad', throwsUnsupportedError);
     expect(() => snapshot.prompt!.beforePostProcessing.clear(), throwsUnsupportedError);
@@ -63,10 +63,10 @@ void main() {
     final prompt = PromptAssembly(
       body: body,
       beforePostProcessing: [
-        PromptSegment(id: 'before', message: {'role': 'system', 'content': 'text'}, sources: sources, tokens: 3),
+        PromptSegment(id: 'before', message: {'role': 'system', 'content': '文'}, sources: sources, tokens: 3),
       ],
       afterPostProcessing: [
-        PromptSegment(id: 'after', message: {'role': 'user', 'content': 'text'}, sources: sources, tokens: 3),
+        PromptSegment(id: 'after', message: {'role': 'user', 'content': '文'}, sources: sources, tokens: 3),
       ],
       excluded: [PromptExclusion('old', 'history_budget', sources)],
       budget: 100,
@@ -97,14 +97,14 @@ void main() {
     expect(restored.prompt!.excluded.single.reason, 'history_budget');
     expect(restored.reportedUsage!.cacheHitTokens, 17);
     expect(restored.tokenCountsEstimated, isTrue);
-    expect(restored.tokenCountLabel, 'Estimate');
+    expect(restored.tokenCountLabel, '估算');
     expect(restored.startedAt.isUtc, isTrue);
   });
 
   test('missing usage differs from a provider-reported zero', () {
     final snapshot = TavernTurnInspection(chatId: 'chat', generationType: 'continue', startedAt: _at);
     expect(snapshot.reportedUsage, isNull);
-    expect(snapshot.tokenCountLabel, 'Not assembled');
+    expect(snapshot.tokenCountLabel, '未组装');
     final reported = snapshot.copyWith(reportedUsage: const TavernUsage());
     final restored = TavernTurnInspection.fromJson(jsonDecode(jsonEncode(reported.toJson())) as Map<String, Object?>);
     expect(restored.reportedUsage, isNotNull);

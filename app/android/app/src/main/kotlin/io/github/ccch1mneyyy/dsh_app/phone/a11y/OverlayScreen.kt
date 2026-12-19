@@ -34,13 +34,13 @@ import kotlin.math.roundToInt
 
 /**
  * The background screen, shown (docs/design/phone-control.md): while a task runs on the
- * background screen and Live background view is on, this small window takes the capsule's place — a live,
- * view-only picture of the background screen in the island's dark frame, what KH Go does under it,
- * Pause (held a second: Stop) and Back to KH Go. A beam runs round it while KH Go works.
+ * background screen and 实时查看后台屏 is on, this small window takes the capsule's place — a live,
+ * view-only picture of the background screen in the island's dark frame, what DSH does under it,
+ * 暂停 (held a second: 停止) and 回到 KH Go. A beam runs round it while DSH works.
  *
  * It rests against the left or right side at a height the person chose (kept across tasks), in
  * one of two sizes: a tap on the picture switches them. The key in the picture's corner minimises
- * it to a ball at the same side and height (the app's icon, the beam round it while KH Go works); a
+ * it to a ball at the same side and height (the app's icon, the beam round it while DSH works); a
  * tap on the ball brings the window back. Only the person minimises it, never a timer, and each task
  * starts with the picture. While minimised no frames are taken.
  * Dragged, either form follows the finger and settles on the nearer side (or the side it was flung to). Its own TYPE_ACCESSIBILITY_OVERLAY window,
@@ -77,7 +77,7 @@ internal class OverlayScreen(
     private var side = if (prefs.getString(K_SIDE, null) == "left") Side.LEFT else Side.RIGHT
     private var fraction = prefs.getFloat(K_Y, ScreenWindow.CENTRE)
     private var large = prefs.getBoolean(K_LARGE, false)
-    /** Only the person minimises it (minimize), never a timer; each task starts with the picture. */
+    /** Only the person minimises it (最小化), never a timer; each task starts with the picture. */
     private var minimized = false
 
     /** Shown as the ball: the picture is away and takes no frames. */
@@ -126,7 +126,7 @@ internal class OverlayScreen(
         setOnClickListener { toggleSize() }
     }
 
-    /** Minimize, in the picture's top corner away from the screen's edge: a dark disc over the picture. */
+    /** 最小化, in the picture's top corner away from the screen's edge: a dark disc over the picture. */
     private val minKey = RoundKey(ctx, MIN_DISC_DP, 13).apply {
         disc = MIN_DISC
         ink = c.ink
@@ -137,7 +137,7 @@ internal class OverlayScreen(
         viewport.addView(it, FrameLayout.LayoutParams(ctx.dp(MIN_KEY_DP), ctx.dp(MIN_KEY_DP), Gravity.TOP or Gravity.END))
     }
 
-    /** The window minimised: a ball with the app's icon, the beam round it while KH Go works. */
+    /** The window minimised: a ball with the app's icon, the beam round it while DSH works. */
     private val mini = object : View(ctx) {
         private val painter = SurfacePainter(ctx)
         private val mark = MarkPainter(ctx)
@@ -416,7 +416,7 @@ internal class OverlayScreen(
     }
 
     /**
-     * Minimize / back: the island shrinks toward its side and the ball grows in at the same side and
+     * 最小化 / back: the island shrinks toward its side and the ball grows in at the same side and
      * height (or the other way), the window resized between the two. Only for this task.
      */
     private fun setMinimized(min: Boolean) {
@@ -558,7 +558,7 @@ internal class OverlayScreen(
         footer.requestLayout()
     }
 
-    /** Minimize in the picture's top corner toward the screen's middle (away from the edge it rests on). */
+    /** 最小化 in the picture's top corner toward the screen's middle (away from the edge it rests on). */
     private fun placeMinKey() {
         val lp = minKey.layoutParams as FrameLayout.LayoutParams
         val g = Gravity.TOP or (if (side == Side.RIGHT) Gravity.START else Gravity.END)
@@ -580,7 +580,7 @@ internal class OverlayScreen(
 
     private var sizeAnim: ValueAnimator? = null
 
-    /** Large ↔ small, from the side it rests on, its centre height kept. */
+    /** 大 ↔ 小, from the side it rests on, its centre height kept. */
     private fun toggleSize() {
         large = !large
         prefs.edit().putBoolean(K_LARGE, large).apply()
@@ -768,11 +768,11 @@ internal class OverlayScreen(
         /** Room round the island for its shadow, inside the window. */
         const val PAD_DP = 12
 
-        /** Pause and Back to KH Go under the picture: 40 dp to touch, a 30 dp disc. */
+        /** 暂停 and 回到 KH Go under the picture: 40 dp to touch, a 30 dp disc. */
         const val KEY_DP = 40
         const val KEY_DISC_DP = 30
 
-        /** Minimize on the picture: 32 dp to touch, a 24 dp disc dark enough to read over any picture. */
+        /** 最小化 on the picture: 32 dp to touch, a 24 dp disc dark enough to read over any picture. */
         const val MIN_KEY_DP = 32
         const val MIN_DISC_DP = 24
         const val MIN_DISC = 0x8C000000.toInt()

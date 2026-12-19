@@ -58,7 +58,7 @@ void main() {
             status: RuntimeStatus(
               phase: RuntimePhase.error,
               bundledVersion: 'r1',
-              error: 'install failed: not enough storage: about 640 MB needed, 212 MB available',
+              error: 'install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB',
             ),
             progress: RuntimeProgressEvent(step: 'extract', done: 30000000, total: 120586240),
           ),
@@ -122,7 +122,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('Chat text size'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('对话字号'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },
@@ -139,7 +139,7 @@ void main() {
       settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true, apiKey: _key))),
     ],
     before: (tester) async {
-      await tester.scrollUntilVisible(find.text('Chat text size'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('对话字号'), 300, scrollable: find.byType(Scrollable).first);
       await tester.drag(find.byType(CustomScrollView), const Offset(0, 260));
       await tester.pump(const Duration(milliseconds: 600));
     },

@@ -732,7 +732,7 @@ class StepStatus {
 
   final ImportStepState state;
 
-  /// Why it failed, or a short note (`takes effect after restart`).
+  /// Why it failed, or a short note (`重启后生效`).
   final String? message;
 }
 

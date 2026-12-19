@@ -6,15 +6,15 @@ import 'package:flutter/material.dart';
 import '../theme/motion.dart';
 import 'fluid_bits.dart';
 
-/// A light character-decode entrance primitive for short titles and status words (off by default; enable `AppMotion.textScramble`).
+/// 短标题与状态词的轻度字符解码出场原语（默认关闭，需开启 `AppMotion.textScramble`）。
 ///
-/// Zero-jitter and restraint constraints:
-/// - Only for short titles, model names, or status label switches; never for long body streaming output;
-/// - Scripted stratified sampling: CJK characters are sampled only from the target's remaining character/mild character pool; ASCII is sampled by case and digit strata,
-///   Spaces and punctuation are preserved as-is; visual rhythm stays quiet and doesn't jump around;
-/// - Double-layer locked bounding box: the bottom layer renders the target final text with `Opacity(0)`, locking width and height; the top layer `Positioned.fill`
-///   Draws the text being decoded; during the animation the container size jumps by 0px;
-/// - When `AppMotion.textScramble(context)` is off (including system animations being off), it falls back to [FluidTextSwap] / plain [Text].
+/// 零抖动与克制约束：
+/// - 仅用于短标题、模型名或状态标签切换，绝不用于长正文流式输出；
+/// - 脚本分集采样：CJK 汉字只从目标剩余汉字/温和汉字池采样，ASCII 按大小写与数字分集采样，
+///   空格与标点符号原样保留，视觉节奏安静不跳乱；
+/// - 双层锁定包围盒：底层以 `Opacity(0)` 渲染目标最终文本锁死宽高，上层 `Positioned.fill`
+///   绘制解码中的文本，动画期间容器尺寸 0px 跳动；
+/// - 未开启 `AppMotion.textScramble(context)`（含系统关闭动画）时退化为 [FluidTextSwap] / 纯 [Text]。
 class TextScramble extends StatefulWidget {
   const TextScramble(
     this.text, {
@@ -38,14 +38,14 @@ class TextScramble extends StatefulWidget {
   final TextAlign? textAlign;
   final bool? softWrap;
 
-  /// Whether to also play the decode once on first mount; defaults to false, triggering only when [text] changes.
+  /// 是否在首次挂载时也播放一次解码；默认 false，仅在 [text] 切换时触发。
   final bool animateOnMount;
 
   @override
   State<TextScramble> createState() => _TextScrambleState();
 }
 
-const _cjkPool = 'One two three language thought action dot line light wind shadow time clear quiet harmony order interpretation';
+const _cjkPool = '一二三文语思行点线光风影时明清静合序解';
 const _upperPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const _lowerPool = 'abcdefghijklmnopqrstuvwxyz';
 const _digitPool = '0123456789';
@@ -55,7 +55,7 @@ bool _isAsciiDigit(int cp) => cp >= 0x30 && cp <= 0x39;
 bool _isAsciiUpper(int cp) => cp >= 0x41 && cp <= 0x5A;
 bool _isAsciiLower(int cp) => cp >= 0x61 && cp <= 0x7A;
 
-/// Generates the single-frame character sequence for [target] at decoding progress [progress] (0..1) (tests can directly verify the script segments).
+/// 生成 [target] 在解码进度 [progress]（0..1）时的单帧字符序列（测试可直接校验脚本分集）。
 @visibleForTesting
 String scrambleTextFrame(String target, double progress, {math.Random? random}) {
   if (target.isEmpty || progress >= 1.0) return target;
@@ -96,7 +96,7 @@ String scrambleTextFrame(String target, double progress, {math.Random? random}) 
     } else if (_isAsciiLower(cp)) {
       out[i] = pick(lowerRunes, cp);
     } else {
-      // Spaces, Chinese and English punctuation, symbols, and other text are preserved as-is.
+      // 空格、中英文标点、符号与其它文字原样保留。
       out[i] = cp;
     }
   }

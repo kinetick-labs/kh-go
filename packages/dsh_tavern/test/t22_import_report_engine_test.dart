@@ -28,7 +28,7 @@ void main() {
       'prompts': [
         {'identifier': 'p', 'role': 'system', 'content': '{{banned::word}}'},
       ],
-      'foreign': [null, 'sea'],
+      'foreign': [null, '海'],
     });
     final presetSource = '\uFEFF$presetPayload\r\n';
     final preset = (await h.engine.importPreset(presetSource)).preset;

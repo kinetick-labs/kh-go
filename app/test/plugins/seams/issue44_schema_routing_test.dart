@@ -182,7 +182,7 @@ void main() {
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     page.fail();
     await settle(tester);
-    expect(find.text('Open in KH Go Web'), findsOneWidget);
+    expect(find.text('在网页版打开'), findsOneWidget);
     expect(find.byType(IslandSkeleton), findsNothing);
     await tester.pumpWidget(const SizedBox());
     host.dispose();
@@ -192,7 +192,7 @@ void main() {
 
   testWidgets('a fallback-only namespace has a web entry when islands are unavailable', (tester) async {
     await open(tester, _fallbackOnly(), islands: false);
-    expect(find.text('Open in KH Go Web'), findsOneWidget);
+    expect(find.text('在网页版打开'), findsOneWidget);
     expect(find.byType(SchemaConfigSeat), findsNothing);
     expect(web.controllers, isEmpty);
     await tester.pumpWidget(const SizedBox());
@@ -205,7 +205,7 @@ void main() {
     expect(plan.visible, isEmpty);
     expect(find.byType(SchemaConfigSeat), findsNothing);
     expect(find.byType(IslandView), findsNothing);
-    expect(find.text('Open in KH Go Web'), findsNothing);
+    expect(find.text('在网页版打开'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 }

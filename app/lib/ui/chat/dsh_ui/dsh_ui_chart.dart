@@ -32,8 +32,8 @@ part 'dsh_ui_chart_waterfall.dart';
 part 'dsh_ui_chart_boxplot.dart';
 part 'dsh_ui_chart_candle.dart';
 
-/// Neat ticks in about four segments (1, 2, 2.5, 5 × 10ⁿ), covering [low]..[high].
-/// Non-finite numbers, zero spans, and extreme magnitudes won't cause infinite loops or throw.
+/// 约四段的整齐刻度（1、2、2.5、5 × 10ⁿ），覆盖 [low]..[high]。
+/// 非有限数、零跨度、极端量级都不会死循环或抛异常。
 List<double> dshUiNiceTicks(double low, double high) {
   if (!low.isFinite || !high.isFinite) return const [0, 1];
   var lo = low;
@@ -74,7 +74,7 @@ double _tidy(double value, double step) {
   return (tidy - value).abs() <= step * 1e-6 ? tidy : value;
 }
 
-/// Numeric axis: bar charts start at 0; line charts leave 10% above and below.
+/// 数值轴：柱状图从 0 起；折线图上下各留 10%。
 List<double> dshUiValueAxis(Iterable<double> values, {required bool zero}) {
   final finite = values.where((v) => v.isFinite).toList();
   if (finite.isEmpty) return dshUiNiceTicks(0, 1);
@@ -92,7 +92,7 @@ List<double> dshUiValueAxis(Iterable<double> values, {required bool zero}) {
   );
 }
 
-///  "3,800 yuan"  "38%".
+/// 「3,800 元」「38%」。
 String dshUiWithUnit(double? value, String? unit) {
   if (value == null) return '—';
   final n = formatDshUiNumber(value);
@@ -406,7 +406,7 @@ List<double> _scaleOf(DshUiChart chart) => switch (chart.kind) {
   DshUiChartKind.donut || DshUiChartKind.gauge || DshUiChartKind.funnel => const [],
 };
 
-/// Legend (≥ 2 series; for Gantt, ≥ 2 groups) + units. For ring charts the legend is beside the chart; for gauges and scatter plots the unit is written on the number and on the axis.
+/// 图例（≥ 2 组，甘特图是 ≥ 2 个分组）+ 单位。环形图的图例在图旁边；仪表、散点的单位写在数上和轴上。
 Widget? _chartHeader(BuildContext context, DshUiChart chart) {
   final theme = Theme.of(context);
   final dsh = DshColors.of(context);
@@ -417,7 +417,7 @@ Widget? _chartHeader(BuildContext context, DshUiChart chart) {
     _ => [for (var i = 0; i < chart.series.length; i++) chart.series[i].name ?? context.l10n.viewChartSeries(i + 1)],
   };
   final legend = names.length > 1;
-  // Every value in donut charts, funnels, and single-series horizontal bar charts carries its unit and is no longer written on a separate line.
+  // 环形图、漏斗和单组横向柱状图的每个数都带着单位，不再单独写一行。
   final unitWithValues = switch (chart.kind) {
     DshUiChartKind.donut || DshUiChartKind.gauge || DshUiChartKind.scatter || DshUiChartKind.funnel => true,
     DshUiChartKind.hbar => chart.series.length == 1 || chart.stacked,
@@ -446,7 +446,7 @@ Widget? _chartHeader(BuildContext context, DshUiChart chart) {
                 children: [
                   _Key(color: palette[i % palette.length], shape: _keyShape(chart, i)),
                   const SizedBox(width: 6),
-                  Flexible(child: Text(names[i], style: label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Text(names[i], style: label),
                 ],
               ),
           ],
@@ -457,7 +457,7 @@ Widget? _chartHeader(BuildContext context, DshUiChart chart) {
   );
 }
 
-/// A value axis's numbers: compact (`12K`) unless two neighbouring ticks
+/// A value axis's numbers: compact (`1.2万`) unless two neighbouring ticks
 /// would read the same, then in full, then with as many decimals as tell
 /// them apart (up to eight), then as m.mm…e±n with as many digits as that
 /// takes.
@@ -553,7 +553,7 @@ _Styles _chartStyles(BuildContext context) {
   );
 }
 
-/// `chart` component.
+/// `chart` 组件。
 class DshUiChartView extends StatefulWidget {
   const DshUiChartView({
     super.key,
@@ -567,7 +567,7 @@ class DshUiChartView extends StatefulWidget {
 
   final DshUiChart chart;
 
-  /// Grows gently on first paint (only for views that just finished generating; when browsing history, it goes straight to final).
+  /// 首次绘制时轻轻生长（只给刚生成完的视图；翻历史时直接到位）。
   final bool animate;
 
   /// Height of the chart body: the legend / unit line above it and a
@@ -768,7 +768,7 @@ class _DshUiChartViewState extends State<DshUiChartView> with TickerProviderStat
 
   _Styles _styles(BuildContext context) => _chartStyles(context);
 
-  // ── Bars / lines / area ─────────────────────────────────
+  // ── 柱状 / 折线 / 面积 ─────────────────────────────────
 
   Widget _xy(BuildContext context, _Styles styles) {
     final chart = _chart;
@@ -833,7 +833,7 @@ class _DshUiChartViewState extends State<DshUiChartView> with TickerProviderStat
     );
   }
 
-  // ── Horizontal bars ──────────────────────────────────────────
+  // ── 横向柱状 ──────────────────────────────────────────
 
   Widget _hbar(BuildContext context, _Styles styles) {
     final chart = _chart;
@@ -902,7 +902,7 @@ class _DshUiChartViewState extends State<DshUiChartView> with TickerProviderStat
     return rows;
   }
 
-  // ── Ring ──────────────────────────────────────────────
+  // ── 环形 ──────────────────────────────────────────────
 
   Widget _donut(BuildContext context, _Styles styles) {
     final theme = Theme.of(context);
@@ -1020,7 +1020,7 @@ class _DshUiChartViewState extends State<DshUiChartView> with TickerProviderStat
     );
   }
 
-  // ── Prompt box ────────────────────────────────────────────
+  // ── 提示框 ────────────────────────────────────────────
 
   Widget _tooltip(
     BuildContext context, {
@@ -1183,7 +1183,7 @@ _KeyShape _keyShape(DshUiChart chart, int s) => switch (chart.kind) {
   _ => _KeyShape.line,
 };
 
-/// Series markers in legends / tooltips: bars use small squares, lines use short lines, points use dots.
+/// 图例 / 提示里的系列标记：柱用小方块，线用短线，点用圆点。
 class _Key extends StatelessWidget {
   const _Key({required this.color, this.shape = _KeyShape.line});
 
@@ -1218,9 +1218,9 @@ class _TipRow {
   final String? name;
 }
 
-/// Tooltip position: horizontally centered on [anchor] and clamped within the chart; vertically placed below [below],
-/// If it doesn't fit, place it above [above]; if it would cover the tapped point ([avoid]), move it below it
-/// (Place it above if it doesn't fit below).
+/// 提示框的位置：水平以 [anchor] 为中心、夹在图内；竖直放在 [below] 之下，
+/// 放不下就放到 [above] 之上；会盖住被点的那个点（[avoid]）时挪到它下面
+/// （下面放不下就放上面）。
 class _TooltipLayout extends SingleChildLayoutDelegate {
   _TooltipLayout(this.anchor, {required this.below, required this.above, this.avoid, this.scroll})
     : super(relayout: scroll);
@@ -1345,7 +1345,7 @@ class _Styles {
       TextPainter(text: span, textDirection: TextDirection.ltr, textScaler: scaler, maxLines: 1, ellipsis: '…')
         ..layout(maxWidth: maxWidth ?? double.infinity);
 
-  ///  "68.4%": numbers monospaced, unit one size smaller and one shade lighter.
+  /// 「68.4%」：数字等宽，单位小一号、淡一档。
   TextPainter number(String text) => span(
     dshUiNumberSpan(
       text,
@@ -1417,7 +1417,7 @@ String? _axisTitle(String? label, String? unit) {
   return hasUnit ? appL10n.viewChartAxisTitle(label, unit) : label;
 }
 
-// ───────────────────────── Ring ─────────────────────────
+// ───────────────────────── 环形 ─────────────────────────
 
 class _Slice {
   const _Slice(this.label, this.value, this.color);
@@ -1426,14 +1426,14 @@ class _Slice {
   final double? value;
   final Color color;
 
-  /// Amount drawn into the ring (≤ 0 and empty values are not drawn).
+  /// 画进环里的量（≤ 0 和空值不画）。
   double get drawn => value != null && value! > 0 ? value! : 0;
 }
 
 class _DonutSlices {
   _DonutSlices(this.items) : total = items.fold(0, (sum, s) => sum + s.drawn);
 
-  /// More than 6 categories: draw the first 5, merge the rest into "Other".
+  /// 超过 6 类：前 5 类照画，其余合成「其他」。
   factory _DonutSlices.of(DshUiChart chart, List<Color> palette, Color other) {
     final values = chart.series.first.values;
     final n = chart.categories.length;
@@ -1505,7 +1505,7 @@ class _DonutPainter extends CustomPainter {
       return;
     }
     final drawn = slices.items.where((s) => s.drawn > 0).length;
-    // 2dp surface gap (converted to an angle by arc length); no gap when there is only one block.
+    // 2dp 的表面缝（按弧长换成角度）；只有一块时不留缝。
     final gap = drawn > 1 ? 2 / radius : 0.0;
     final sweepTotal = 2 * math.pi * motion.grow.value;
     var start = -math.pi / 2;
@@ -1559,7 +1559,7 @@ class _DonutLegendRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dsh = DshColors.of(context);
-    // Percentages use one decimal place uniformly so a column aligns.
+    // 百分比统一一位小数，一列对得齐。
     final percent = total > 0 && slice.value != null && slice.value! > 0
         ? '${(slice.value! / total * 100).toStringAsFixed(1)}%'
         : '—';

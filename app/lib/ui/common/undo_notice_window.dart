@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// One undo notice per messenger, shared by archive and plugin removal.
 /// Reserving an intent changes nothing; a rejected request keeps the current
 /// window. A newer valid claim ends the previous window: a plan whose notice
-/// was shown is sent now, so what the notice said stays true once its Undo is
+/// was shown is sent now, so what the notice said stays true once its 撤销 is
 /// gone; one whose notice never went up (its claim still returning when a
 /// listener's newer plan took the window) is dropped, as nobody was told.
 final _windows = Expando<_UndoWindow>('archive and plugin undo window');

@@ -65,43 +65,43 @@ void _writeRuntime(Directory pack) {
 void main() {
   group('what the stage plays', () {
     test('a feeling the words name first; a cold smile is not a happy one', () {
-      expect(tavernEmotionIn('She smiled and pushed the cup over.'), 'happy');
-      expect(tavernEmotionIn('She gave a cold sneer.'), isNull);
-      expect(tavernEmotionIn('She blushed, then couldn’t help laughing out loud.'), 'shy');
-      expect(tavernEmotionIn('She looked surprised, eyes wide.'), 'surprised');
+      expect(tavernEmotionIn('她笑了笑，把杯子推过来。'), 'happy');
+      expect(tavernEmotionIn('她冷笑一声。'), isNull);
+      expect(tavernEmotionIn('她脸红了，又忍不住笑出声。'), 'shy');
+      expect(tavernEmotionIn('*瞪大眼睛* 「你说什么？」'), 'surprised');
       expect(tavernEmotionIn('She blushes and looks away.'), 'shy');
-      expect(tavernEmotionIn('The stove is still warm.'), isNull);
+      expect(tavernEmotionIn('「炉子还热着。」'), isNull);
     });
 
     test('listening to you; for hers, her mouth for as long as the words, and the feeling', () {
-      expect(_plain(tavernStageCues(you: true, text: 'What’s happening outside?')), [
+      expect(_plain(tavernStageCues(you: true, text: '外面怎么了？')), [
         [
           'mood',
           {'mood': 'listening'},
         ],
       ]);
-      expect(_plain(tavernStageCues(you: false, text: 'She smiled.')), [
+      expect(_plain(tavernStageCues(you: false, text: '她笑了。')), [
         [
           'mood',
           {'mood': 'idle'},
         ],
         [
           'say',
-          {'chars': 11},
+          {'chars': 4},
         ],
         [
           'emotion',
           {'name': 'happy'},
         ],
       ]);
-      expect(_plain(tavernStageCues(you: false, text: 'Mm.')), [
+      expect(_plain(tavernStageCues(you: false, text: '「嗯。」')), [
         [
           'mood',
           {'mood': 'idle'},
         ],
         [
           'say',
-          {'chars': 3},
+          {'chars': 4},
         ],
       ]);
     });
@@ -168,11 +168,11 @@ void main() {
 
   group('the visual novel', () {
     TavernMessage m(String id, TavernRole role, String text) =>
-        TavernMessage(nodeId: id, role: role, speaker: 'Lin Wan', text: text, at: DateTime(2026));
+        TavernMessage(nodeId: id, role: role, speaker: '林晚', text: text, at: DateTime(2026));
 
     testWidgets('stands her model where the card was, and says which page is up', (tester) async {
       final told = <String>[];
-      final pages = tavernPages([m('a', TavernRole.character, '「Come in.」\n\nShe smiled.'), m('b', TavernRole.user, 'What’s happening outside?')]);
+      final pages = tavernPages([m('a', TavernRole.character, '「进来吧。」\n\n她笑了。'), m('b', TavernRole.user, '外面怎么了？')]);
       await tester.pumpWidget(
         MaterialApp(
           theme: withTestFonts(buildLightTheme()),
@@ -182,7 +182,7 @@ void main() {
           home: Scaffold(
             body: TavernVisualNovelView(
               pages: pages,
-              name: 'Lin Wan',
+              name: '林晚',
               avatarPath: null,
               topInset: 0,
               onMenu: (_) {},
@@ -195,11 +195,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('her')), findsOneWidget);
-      expect(told, ['What’s happening outside?']); // the newest
+      expect(told, ['外面怎么了？']); // the newest
 
       await tester.fling(find.byKey(const ValueKey('tavern-vn-box')), const Offset(400, 0), 1000);
       await tester.pumpAndSettle();
-      expect(told, ['What’s happening outside?', 'She smiled.']);
+      expect(told, ['外面怎么了？', '她笑了。']);
 
       await tester.pump();
       expect(told, hasLength(2)); // the same page again says nothing
@@ -246,9 +246,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // On the Config tab, below the fold: built once scrolled to.
+    // On the 配置 tab, below the fold: built once scrolled to.
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Setup')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')),
     );
     await tester.pumpAndSettle();
     await tester.dragUntilVisible(
@@ -257,18 +257,17 @@ void main() {
       const Offset(0, -300),
     );
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(const ValueKey('tavern-live2d')), matching: find.text('None')), findsOneWidget);
+    expect(find.text('未导入'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-live2d')));
-    await drain(() => find.textContaining('Runtime').evaluate().isNotEmpty);
-    expect(find.text('No Live2D runtime yet—set up a character in Companion or import a full pack first.'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('tavern-live2d')), matching: find.text('None')), findsOneWidget);
+    await drain(() => find.textContaining('运行库').evaluate().isNotEmpty);
+    expect(find.text('手机还没装 Live2D 运行库，先去伙伴小屋装个形象或导完整素材包吧。'), findsOneWidget);
+    expect(find.text('未导入'), findsOneWidget);
 
     withRuntime = true;
     await tester.tap(find.byKey(const ValueKey('tavern-live2d')));
-    await drain(() => find.text('Imported').evaluate().isNotEmpty);
-    await tester.pumpAndSettle();
-    expect(find.text('Imported'), findsOneWidget);
-    expect(find.text('Imported. Switch the chat to the visual novel layout to see her.'), findsOneWidget);
+    await drain(() => find.text('已导入').evaluate().isNotEmpty);
+    expect(find.text('已导入'), findsOneWidget);
+    expect(find.text('导入好了，切到视觉小说排版就能看到她。'), findsOneWidget);
   });
 }

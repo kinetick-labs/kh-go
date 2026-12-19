@@ -23,9 +23,9 @@ void main() {
       return true;
     });
     final widget = CompanionWidget(channel);
-    final sent = widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': 'Old answer', 'saidAt': 10});
+    final sent = widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': '旧回答', 'saidAt': 10});
     await started.future;
-    final queued = widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': 'Old reply packet', 'saidAt': 11});
+    final queued = widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': '旧回包', 'saidAt': 11});
     final clear = widget.clearMemoryLine(archiveId: 'phone', controlRevision: 2);
     first.complete(true);
     expect(await sent, isTrue);
@@ -33,8 +33,8 @@ void main() {
     expect(await clear, isTrue);
     expect(calls, hasLength(2));
     expect(calls.last, {'memoryArchiveId': 'phone', 'memoryControlRevision': 2, 'line': null, 'saidAt': null});
-    expect(await widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': 'Late again'}), isFalse);
-    expect(await widget.update({'line': 'Old version has no revisions'}), isFalse);
+    expect(await widget.update({'memoryArchiveId': 'phone', 'memoryControlRevision': 1, 'line': '又晚到'}), isFalse);
+    expect(await widget.update({'line': '旧版本无修订'}), isFalse);
     expect(calls, hasLength(2));
   });
 

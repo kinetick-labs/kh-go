@@ -32,13 +32,13 @@ async function run(env: ReturnType<typeof makeEnv>['env'], path: string) {
 
 function catalog() {
   return {
-    index: { format: 1, title: { en: 'KH Go' }, plugins: [
+    index: { format: 1, title: { en: 'DSH Go' }, plugins: [
       { name: '@scope/plugin', versions: [{ version: '1.2.3', source: { type: 'npm' } }] },
     ] },
     sidecar: { schema: 1, generatedAt: '2026-10-30T00:00:00Z', plugins: {
       '@scope/plugin': {
-        version: '1.2.3', tier: 'community', title: { zh: 'Search', en: 'Search' },
-        summary: { zh: 'Search web', en: 'Search the web' },
+        version: '1.2.3', tier: 'community', title: { zh: '搜索', en: 'Search' },
+        summary: { zh: '搜索网页', en: 'Search the web' },
         risk: { level: 'medium', flags: ['network', 'shell'] },
         integrity: 'sha512-' + 'A'.repeat(86) + '==', checkedAt: '2026-10-30T00:00:00Z',
         blockedVersions: [], dshGo: { adapted: false, features: [] }, screenshots: [],
@@ -86,7 +86,7 @@ describe('download test day-reference boundary', () => {
       });
       const manifest = {
         schema: 1, version: '0.9.8+10301000', publishedAt: '2026-10-30T02:00:00Z',
-        notesByLocale: { zh: '- Description', en: '- notes' }, routes: ['global', 'cn', 'github'],
+        notesByLocale: { zh: '- 说明', en: '- notes' }, routes: ['global', 'cn', 'github'],
         assets: { arm64: { name: 'dsh-go-0.9.8-arm64.apk', size: 10, sha256: 'ab'.repeat(32) } },
       };
       bucket.objects.set('beta/update.json', {

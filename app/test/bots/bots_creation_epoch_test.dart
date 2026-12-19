@@ -51,7 +51,7 @@ void main() {
             ? {'id': 'b2', 'name': 'Writer', 'sessionId': 'b2'}
             : {
                 'id': 'r1',
-                'name': 'Launch event',
+                'name': '发布会',
                 'members': ['m1', 'b2'],
               };
         old.handlers[endpoint] = (_) => mode.startsWith('late') ? pending.future : reply;
@@ -146,7 +146,7 @@ void main() {
         } else {
           expect(page, findsOneWidget);
           if (mode.contains('host') || mode == 'late-reconnect') {
-            expect(find.text('The connection changed. Reopen this form to create on the current host.'), findsOneWidget);
+            expect(find.text('连接已变化，请重新打开创建页面后再操作。'), findsOneWidget);
             expect(find.byType(CircularProgressIndicator), findsNothing);
           }
           expect(next.endpoints, isNot(contains(endpoint)));

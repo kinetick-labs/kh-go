@@ -1,9 +1,9 @@
-// Plugs the share host (app/lib/share_hosted/) into the share panel's "Links" 
+// Plugs the share host (app/lib/share_hosted/) into the share panel's 「链接」
 // (ui/replay/conversation_out.dart):
 //
 //   conversationLinkMakerProvider.overrideWith(hostedConversationLinkMaker)
 //
-// Every link made this way is kept in "My shared links".
+// Every link made this way is kept in 「我的分享链接」.
 
 import 'dart:typed_data';
 
@@ -36,7 +36,7 @@ class HostedConversationLinkMaker implements ConversationLinkMaker {
     );
   }
 
-  /// Hidden from "My share links"  at once, deleted on the host after the
+  /// Hidden from 「我的分享链接」 at once, deleted on the host after the
   /// undo window (as a delete there).
   @override
   Future<void> revoke(ConversationLink link) async {

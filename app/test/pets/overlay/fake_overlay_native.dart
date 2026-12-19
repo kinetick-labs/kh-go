@@ -89,7 +89,7 @@ class FakeOverlayNative {
     (_) {},
   );
 
-  /// "Pet settings" tapped in the floating pet's menu.
+  /// 「宠物设置」 tapped in the floating pet's menu.
   Future<void> emitOpenSettings() => _messenger.handlePlatformMessage(
     channel.name,
     channel.codec.encodeMethodCall(const MethodCall('openSettings')),

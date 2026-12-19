@@ -2350,7 +2350,7 @@
     },
     {
       "name": "empty-matches-utf16",
-      "input": "\ud83d\ude00",
+      "input": "😀",
       "global": [
         {
           "id": "case",
@@ -2399,7 +2399,7 @@
     },
     {
       "name": "empty-matches-unicode",
-      "input": "\ud83d\ude00",
+      "input": "😀",
       "global": [
         {
           "id": "case",
@@ -2424,7 +2424,7 @@
         }
       ],
       "expected": {
-        "output": "|\ud83d\ude00|",
+        "output": "|😀|",
         "events": [
           {
             "text": "|",
@@ -2536,7 +2536,7 @@
     },
     {
       "name": "emoji-code-units",
-      "input": "\ud83d\ude00you",
+      "input": "😀你",
       "global": [
         {
           "id": "case",
@@ -2561,18 +2561,8 @@
         }
       ],
       "expected": {
-        "output": "XXXXX",
+        "output": "XXX",
         "events": [
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
           {
             "text": "X",
             "characterOverride": null,
@@ -2595,7 +2585,7 @@
     },
     {
       "name": "emoji-code-points",
-      "input": "\ud83d\ude00you",
+      "input": "😀你",
       "global": [
         {
           "id": "case",
@@ -2620,18 +2610,8 @@
         }
       ],
       "expected": {
-        "output": "XXXX",
+        "output": "XX",
         "events": [
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
-          {
-            "text": "X",
-            "characterOverride": null,
-            "postProcess": false
-          },
           {
             "text": "X",
             "characterOverride": null,
@@ -2649,7 +2629,7 @@
     },
     {
       "name": "unicode-property-han",
-      "input": "helloabcgoodbye",
+      "input": "你好abc再见",
       "global": [
         {
           "id": "case",
@@ -2674,15 +2654,26 @@
         }
       ],
       "expected": {
-        "output": "helloabcgoodbye",
-        "events": [],
+        "output": "XabcX",
+        "events": [
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          }
+        ],
         "counter": 0
       },
       "warnings": []
     },
     {
       "name": "unicode-ignore-case",
-      "input": "s\u017fS",
+      "input": "sſS",
       "global": [
         {
           "id": "case",
@@ -2731,12 +2722,12 @@
     },
     {
       "name": "cjk-lookbehind",
-      "input": "hellohello",
+      "input": "你好你好",
       "global": [
         {
           "id": "case",
           "scriptName": "fixture",
-          "findRegex": "/(?<=you)good/g",
+          "findRegex": "/(?<=你)好/g",
           "replaceString": "X",
           "trimStrings": [],
           "placement": [
@@ -2756,8 +2747,19 @@
         }
       ],
       "expected": {
-        "output": "hellohello",
-        "events": [],
+        "output": "你X你X",
+        "events": [
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          },
+          {
+            "text": "X",
+            "characterOverride": null,
+            "postProcess": false
+          }
+        ],
         "counter": 0
       },
       "warnings": []
@@ -2852,13 +2854,13 @@
     },
     {
       "name": "cjk-named-group",
-      "input": "hello",
+      "input": "你好",
       "global": [
         {
           "id": "case",
           "scriptName": "fixture",
-          "findRegex": "/(?<word>you)/u",
-          "replaceString": "[$<word>]",
+          "findRegex": "/(?<词>你)/u",
+          "replaceString": "[$<词>]",
           "trimStrings": [],
           "placement": [
             1,
@@ -2877,8 +2879,14 @@
         }
       ],
       "expected": {
-        "output": "hello",
-        "events": [],
+        "output": "[你]好",
+        "events": [
+          {
+            "text": "[你]",
+            "characterOverride": null,
+            "postProcess": false
+          }
+        ],
         "counter": 0
       },
       "warnings": []
@@ -3251,15 +3259,15 @@
     },
     {
       "name": "trim-cjk-emoji",
-      "input": "you\ud83d\ude00you",
+      "input": "你😀你",
       "global": [
         {
           "id": "case",
           "scriptName": "fixture",
-          "findRegex": "(you\ud83d\ude00you)",
+          "findRegex": "(你😀你)",
           "replaceString": "$1",
           "trimStrings": [
-            "you"
+            "你"
           ],
           "placement": [
             1,
@@ -3278,15 +3286,15 @@
         }
       ],
       "expected": {
-        "output": "\ud83d\ude00",
+        "output": "😀",
         "events": [
           {
-            "text": "you",
+            "text": "你",
             "characterOverride": null,
             "postProcess": false
           },
           {
-            "text": "\ud83d\ude00",
+            "text": "😀",
             "characterOverride": null,
             "postProcess": false
           }
@@ -3881,7 +3889,7 @@
     },
     {
       "name": "sanitizer-all-controls-and-syntax",
-      "input": "\n\r\t\u000b\f\u0000.^$*+?{}[]\\/|()-you\ud83d\ude00",
+      "input": "\n\r\t\u000b\f\u0000.^$*+?{}[]\\/|()-你😀",
       "global": [
         {
           "id": "case",
@@ -3906,7 +3914,7 @@
         }
       ],
       "macros": {
-        "user": "\n\r\t\u000b\f\u0000.^$*+?{}[]\\/|()-you\ud83d\ude00"
+        "user": "\n\r\t\u000b\f\u0000.^$*+?{}[]\\/|()-你😀"
       },
       "expected": {
         "output": "Y",

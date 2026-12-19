@@ -94,8 +94,8 @@ class _Fish {
       'signingKey': _b64(public.bytes),
       'fishName': name,
       'ownerAlias': 'E2E',
-      'publicPersona': 'Neighborhood drill',
-      'greetingLine': 'Hello',
+      'publicPersona': '邻里演练',
+      'greetingLine': '你好',
       'tags': ['🐳'],
       'whaleIsland': null,
       'updatedAtMs': DateTime.now().millisecondsSinceEpoch,
@@ -468,7 +468,7 @@ Future<void> main(List<String> args) async {
       api.client.close(force: true);
     }
     if (exitCode == 0) {
-      stdout.writeln('ok - emails visible to the original identity have been cleared, all business cards return 404, and the recovery file has been deleted');
+      stdout.writeln('ok - 原身份当前可见的邮箱已清空，名片均返回 404，恢复文件已删除');
     }
     return;
   }
@@ -480,7 +480,7 @@ Future<void> main(List<String> args) async {
   final api = _Mailbox(
     _origin(args.isEmpty ? 'http://127.0.0.1:8787' : args.single),
   );
-  final fish = await Future.wait([_Fish.create('Xiao Xi'), _Fish.create('Bubble')]);
+  final fish = await Future.wait([_Fish.create('小汐'), _Fish.create('泡泡')]);
   File? recovery;
   try {
     recovery = await _saveRecovery(api.origin, fish);
@@ -503,10 +503,10 @@ Future<void> main(List<String> args) async {
       );
       cards.add(card);
     }
-    stdout.writeln('ok - two independent identities; both hosted business cards have been signature-verified');
+    stdout.writeln('ok - 两份独立身份，双方托管名片均已验签');
     await api.exchange(fish[0], cards[1], fish[1], cards[0]);
     await api.exchange(fish[1], cards[0], fish[0], cards[1]);
-    stdout.writeln('ok - bidirectional Noise IK message sending, decryption, sender verification, ack, and empty-box replay');
+    stdout.writeln('ok - 双向 Noise IK 投信、解密、发送者校验、ack 与空箱复读');
   } finally {
     try {
       if (recovery != null) {
@@ -525,6 +525,6 @@ Future<void> main(List<String> args) async {
     }
   }
   if (exitCode == 0) {
-    stdout.writeln("ok - both parties' email addresses are cleared; all business cards return 404");
+    stdout.writeln('ok - 双方邮箱已清空，名片均返回 404');
   }
 }

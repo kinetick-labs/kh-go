@@ -25,7 +25,7 @@ const _emailTail = r'@[\p{L}\p{M}\p{N}_-]+(?:\.[\p{L}\p{M}\p{N}_-]+)+';
 final _emailScan = RegExp('($_emailLocal+$_emailTail)|$_emailLocal+', unicode: true);
 // One local character is enough to check for a match without retrying a long prefix.
 final _emailMarker = RegExp('$_emailLocal$_emailTail', unicode: true);
-const _urlBodyChar = r'''[^\s<>"',.!?;, ]''';
+const _urlBodyChar = r'''[^\s<>"'，。！？；、]''';
 final _urlMarker = RegExp(r'(?:://|\bwww[.．｡])' '$_urlBodyChar', caseSensitive: false);
 // Keep failed word runs whole without skipping later URLs.
 final _urlScan = RegExp(r'((?:[a-z][\w+.-]*://|\bwww[.．｡])' '$_urlBodyChar+)' r'|[a-z]\w*', caseSensitive: false);
@@ -35,13 +35,13 @@ const _domainLabel = r'[\p{L}\p{N}](?:[\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])
 final _hostPath = RegExp(
   r'(?<![\p{L}\p{M}\p{N}_.@．｡-])'
   '(?:$_domainLabel[.．｡])+'
-  r'''(?:[\p{L}][\p{L}\p{M}]{1,62}|xn--[a-z\d-]{2,59})(?::[0-9]{1,5})?/[^\s<>"',.!?;, ]*''',
+  r'''(?:[\p{L}][\p{L}\p{M}]{1,62}|xn--[a-z\d-]{2,59})(?::[0-9]{1,5})?/[^\s<>"'，。！？；、]*''',
   unicode: true,
   caseSensitive: false,
 );
 final _hostDot = RegExp(r'[.．｡]');
 // Avoid retrying the suffix from within the same punctuation run.
-const _trailingPunctuationClass = r'[.,!?:;)\]}) ] " " " ]';
+const _trailingPunctuationClass = r'[.,!?:;)\]}）】》」』]';
 final _trailingPunctuation = RegExp('(?<!$_trailingPunctuationClass)$_trailingPunctuationClass+' r'$');
 RegExp _phoneRule(String space, String count) => RegExp(
   r'(?<![a-z\d\uff10-\uff19])(?:\+?[\d\uff10-\uff19](?:[().\u2011\u2013-]|' +
@@ -67,17 +67,17 @@ String _maskPhones(String text) => text
 // A bare slash can join Unicode words; multiple segments remain path candidates.
 final _path = RegExp(
   r'''(?:[A-Za-z]:[\\/]|\\\\|(?<![\w<])(?:~|\.{1,2})/'''
-  r'''|(?<![\w<])/(?=[^\s\x00-\x1f<>"',.!?;, ]*/)'''
-  r'''|(?<![\p{L}\p{M}\p{N}_<])/)[^\s\x00-\x1f<>"',.!?;, ]+''',
+  r'''|(?<![\w<])/(?=[^\s\x00-\x1f<>"'，。！？；、]*/)'''
+  r'''|(?<![\p{L}\p{M}\p{N}_<])/)[^\s\x00-\x1f<>"'，。！？；、]+''',
   unicode: true,
 );
 final _quotedPath = RegExp(r'''(["'])(?:[a-z]:[\\/]|\\\\|(?:~|\.{1,2})?/)[^\r\n]*?\1''', caseSensitive: false);
 final _privateKey = RegExp(r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)');
 final _residual = RegExp(
-  r'(?:-----BEGIN [A-Z0-9 ]*PRIVATE KEY|(?:password|passphrase|secret key|phone number|mobile number|email)\s*[:: =]\s*[^•\s])',
+  r'(?:-----BEGIN [A-Z0-9 ]*PRIVATE KEY|(?:密码|口令|密钥|手机号|手机号码|邮箱)\s*[:：=]\s*[^•\s])',
   caseSensitive: false,
 );
-final _punctuation = RegExp(r'[.!?;,,.!?;,::...]');
+final _punctuation = RegExp(r'[。！？；，、.!?;,:：…]');
 
 String _maskWithPunctuation(Match match) => '$redactionMark${_trailingPunctuation.stringMatch(match[0]!) ?? ''}';
 

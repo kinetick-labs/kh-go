@@ -229,7 +229,7 @@ class _OfflineCarrier extends DshCarrier {
   DshTracer? get tracer => null;
   @override
   Future<RpcResult> call(String endpoint, Map<String, Object?> args, {Duration? timeout}) =>
-      throw StateError('unexpected KH Go RPC in passive diagnostic test');
+      throw StateError('unexpected DSH RPC in passive diagnostic test');
   @override
   Future<DshMuxLink> openLink(MuxOptions options) async =>
       throw const DshTransportException('no network carrier in diagnostic test');

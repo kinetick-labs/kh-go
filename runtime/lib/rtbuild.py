@@ -45,7 +45,7 @@ ENGINE_PATHS = [
 
 
 def upgrade_descriptor(abi, ubuntu_version, base_sha, deb_shas, python_sha):
-    # Deliberately excludes KH Go, Node, bridges, patches and build timestamps.
+    # Deliberately excludes DSH, Node, bridges, patches and build timestamps.
     system = [abi, base_sha, sorted(deb_shas), python_sha]
     identity = hashlib.sha256(json.dumps(system, sort_keys=True).encode()).hexdigest()
     return {"schema": 1, "baseId": identity, "ubuntuVersion": ubuntu_version,
@@ -298,7 +298,7 @@ def cmd_patch_dynstr(args):
 
 
 # ---------------------------------------------------------------------------
-# KH Go source patches (runtime/patches): strict unified diffs, pinned per KH Go version
+# DSH source patches (runtime/patches): strict unified diffs, pinned per DSH version
 # ---------------------------------------------------------------------------
 def parse_unified_diff(text, created=None):
     """[(relpath, [(old_lines, new_lines)])] for a plain unified diff (a/ b/ prefixes, no fuzz)."""
@@ -427,14 +427,14 @@ def dsh_patch_inputs(pins, directory, names, target, version):
 def cmd_patch_dsh(args):
     """Apply the explicitly selected target set, refusing unpinned inputs.
 
-    pins.json maps patch -> KH Go version -> file -> {before, after} sha256. Without --record the
+    pins.json maps patch -> DSH version -> file -> {before, after} sha256. Without --record the
     original must match `before` and the result `after`; files are replaced (write + rename), so a
     hard-linked tree is never modified in place. --record applies the hunks strictly and writes the
-    observed hashes for this KH Go version (use after reviewing the upstream file and the patch)."""
+    observed hashes for this DSH version (use after reviewing the upstream file and the patch)."""
     pins_path = os.path.join(args.patches, "pins.json")
     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
     names, all_names = select_dsh_patches(pins, args.patches, args.target)
-    print("KH Go patch target: %s; selected %d of %d declared patches" % (args.target, len(names), len(all_names)))
+    print("DSH patch target: %s; selected %d of %d declared patches" % (args.target, len(names), len(all_names)))
     created = set()
     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8", newline="").read(), created) for name in names}
 
@@ -454,7 +454,7 @@ def cmd_patch_dsh(args):
         for name in names:
             want = pins["patches"].get(name, {}).get(args.dsh_version)
             if want is None:
-                sys.exit("patch %s has no pin for KH Go %s and target %s: review the upstream files, then record the declared target set" %
+                sys.exit("patch %s has no pin for DSH %s and target %s: review the upstream files, then record the declared target set" %
                          (name, args.dsh_version, args.target))
             if sorted(want) != sorted(rel for rel, _ in parsed[name]):
                 sys.exit("%s: diff file paths do not match its version pins" % name)
@@ -473,7 +473,7 @@ def cmd_patch_dsh(args):
         for rel, states in chain.items():
             actual = hashlib.sha256(read_input(rel)).hexdigest()
             if actual not in states:
-                sys.exit("target %s: %s sha256 %s differs from the vetted KH Go %s patch chain" %
+                sys.exit("target %s: %s sha256 %s differs from the vetted DSH %s patch chain" %
                          (args.target, rel, actual, args.dsh_version))
     # A reused prefix may already contain an excluded OHOS-only patch on a file
     # untouched by the Android set. Refuse that contamination instead of leaving
@@ -499,7 +499,7 @@ def cmd_patch_dsh(args):
         diff = parsed[name]
         want = pins["patches"].get(name, {}).get(args.dsh_version)
         if want is None and not args.record:
-            sys.exit("patch %s has no pin for KH Go %s: review the upstream files it touches, then run\n"
+            sys.exit("patch %s has no pin for DSH %s: review the upstream files it touches, then run\n"
                      "  python3 -I runtime/lib/rtbuild.py patch-dsh --prefix <dsh-prefix> --dsh-version %s --target %s --record"
                      % (name, args.dsh_version, args.dsh_version, args.target))
         observed = {}
@@ -516,7 +516,7 @@ def cmd_patch_dsh(args):
                     observed[rel] = pin
                     continue
                 if before != pin["before"]:
-                    sys.exit("%s: %s sha256 %s differs from the vetted KH Go %s original %s"
+                    sys.exit("%s: %s sha256 %s differs from the vetted DSH %s original %s"
                              % (name, rel, before, args.dsh_version, pin["before"]))
             out = apply_hunks(raw.decode("utf-8"), hunks, "%s %s" % (name, rel)).encode("utf-8")
             after = hashlib.sha256(out).hexdigest()
@@ -543,7 +543,7 @@ def cmd_patch_dsh(args):
             json.dump(pins, f, indent=2, sort_keys=True)
             f.write("\n")
         os.replace(pins_path + ".tmp", pins_path)
-        print("recorded pins for KH Go %s in %s" % (args.dsh_version, pins_path))
+        print("recorded pins for DSH %s in %s" % (args.dsh_version, pins_path))
     if any(name in applied for name in ("dsh-session-persistence-jsonl.diff",
                                         "companion/dsh-session-persistence-jsonl.diff")):
         # Install the source-owned module with the package that imports its deletion seam.
@@ -1070,7 +1070,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
     s("usr/local/bin/npx", "../../../opt/node/bin/npx")
     s("usr/local/bin/corepack", "../../../opt/node/bin/corepack")
     # `dsh web` (the app's launch) preloads the boot cache: proot makes each path lookup costly
-    # and KH Go resolves the read-only /opt tree thousands of times while it boots.
+    # and DSH resolves the read-only /opt tree thousands of times while it boots.
     with open(BOOT_CACHE_SRC, "rb") as src:
         E[BOOT_CACHE.lstrip("/")] = Entry("file", 0o644, data=src.read(), origin="overlay")
     with open(LOCAL_WEB_SRC, "rb") as src:
@@ -1083,7 +1083,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                 E["opt/dsh-go/direct/" + name] = Entry("file", 0o644, data=src.read(), origin="overlay")
     f("usr/local/bin/dsh",
       "#!/bin/sh\n"
-      "# dsh-app shim: run the bundled KH Go CLI with the bundled Node.\n"
+      "# dsh-app shim: run the bundled DeepSeek Harness CLI with the bundled Node.\n"
       "# `dsh web` prepares the local profile and preloads the boot cache.\n"
       "if [ \"$1\" = web ] || { [ \"$1\" = --profile ] && [ \"$2\" = dsh-app-safe ] &&\n"
       "    [ \"$3\" = --from-default-profile ] && [ \"$4\" = web ]; }; then\n"
@@ -1104,7 +1104,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "# public set, so npm's own registry is asked next when the mirror is unreachable, times out\n"
                       "# or has not synced a version yet. A private registry pnpm is pointed at is still asked\n"
                       "# alone. This row replaces plugin-manager's whole config: a plugin-manager config in the\n"
-                      "# profile's cordis.patch.yml does not apply while KH Go runs with this overlay.\n"
+                      "# profile's cordis.patch.yml does not apply while DSH runs with this overlay.\n"
                       "- id: plugin-manager\n"
                       "  config:\n"
                       "    fallbackRegistries:\n"
@@ -1588,7 +1588,7 @@ def cmd_assemble(args):
     entries["opt"] = Entry("dir", 0o755, origin="node")
     entries["opt/node"] = Entry("dir", 0o755, origin="node")
 
-    # 3. npm trees on disk: KH Go (whole --prefix) and pnpm (laid out like `npm i -g pnpm`)
+    # 3. npm trees on disk: DSH (whole --prefix) and pnpm (laid out like `npm i -g pnpm`)
     def add_tree(src, dest_root, origin, drop_reason):
         def walk_error(error):
             raise error

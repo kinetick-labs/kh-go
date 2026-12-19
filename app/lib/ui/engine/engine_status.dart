@@ -105,11 +105,11 @@ String? humanizeRuntimeError(String? raw) {
   final sizes = RegExp(r'^存储空间不足：需要约 ([0-9]+) MB，当前可用 ([0-9]+) MB$').firstMatch(text);
   if (sizes != null) return appL10n.phoneEngineStorageDetails(sizes.group(1)!, sizes.group(2)!);
   // l10n:keep native engine checksum error marker
-  if (text.contains('Validation failed')) return appL10n.phoneEngineRuntimeCorrupt;
+  if (text.contains('校验失败')) return appL10n.phoneEngineRuntimeCorrupt;
   if (text.contains('No space left') || text.contains('ENOSPC')) {
     return appL10n.commonStorageFull;
   }
-  if (text.startsWith('KH Go exited unexpectedly')) {
+  if (text.startsWith('DSH exited unexpectedly')) {
     return appL10n.phoneEngineExited;
   }
   if (text == 'runtime not installed') return appL10n.phoneEngineRuntimeMissing;
@@ -118,7 +118,7 @@ String? humanizeRuntimeError(String? raw) {
   return null;
 }
 
-/// Compact status chip: `● Local · Running`.
+/// Compact status chip: `● 本机 · 运行中`.
 class EngineStatusChip extends StatelessWidget {
   const EngineStatusChip({super.key, required this.state, this.onTap, this.prefix});
 
@@ -165,7 +165,7 @@ class EngineStatusChip extends StatelessWidget {
 }
 
 /// The engine page's status ring: a thin ring around the
-/// KH Go mark. Running: the primary colour, breathing slowly; starting / stopping:
+/// DSH mark. Running: the primary colour, breathing slowly; starting / stopping:
 /// a short arc going round; safe mode: amber; failed: red; stopped: a quiet
 /// grey track. Colours glide between states; reduced motion holds still.
 class EngineRing extends StatefulWidget {

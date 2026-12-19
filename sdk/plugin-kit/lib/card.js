@@ -1,4 +1,4 @@
-// Tool cards: a view carried in a KH Go tool's `presentationMeta`
+// Tool cards: a view carried in a DSH tool's `presentationMeta`
 // (docs/plugins/quickstart.md). Zero dependencies.
 
 /** The key the dsh-go app reads from `tool/result.meta`. */
@@ -32,9 +32,9 @@ export function jsonBytes(value) {
 }
 
 /**
- * Wrap a view builder for a KH Go tool's `output.presentationMeta`.
+ * Wrap a view builder for a DSH tool's `output.presentationMeta`.
  *
- * KH Go fails the whole tool call when presentationMeta throws or returns a
+ * DSH fails the whole tool call when presentationMeta throws or returns a
  * value that is not lossless JSON. The wrapper never throws: a builder error,
  * a view over `maxBytes` or a builder returning null/undefined gives `{}` (no
  * card, the app shows its generic tool row). `meta` merges extra keys of your

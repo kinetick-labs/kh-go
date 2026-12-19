@@ -105,7 +105,7 @@ void main() {
     expect(fold.right, composer.right);
     expect(fold.left - todo.right, DockStackMetrics.accessoryGap);
     // The strip does not repeat the count the todo bar shows.
-    expect(find.textContaining('Progress '), findsNothing);
+    expect(find.textContaining('进度 '), findsNothing);
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
   });
 
@@ -134,14 +134,14 @@ void main() {
     expect(strip.left, composer.left);
     expect(strip.right, composer.right);
     // The todo bar is behind: the strip says the count instead.
-    expect(find.textContaining('Progress '), findsOneWidget);
+    expect(find.textContaining('进度 '), findsOneWidget);
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
 
     await tester.tap(find.byType(ActivityStrip));
     await _framesWithoutSeam(tester);
     expect(tester.getRect(find.byType(TodoBar)).bottom, lessThan(tester.getRect(find.byType(GoalBar)).top));
     expect(tester.getRect(find.byType(GoalBar)).bottom, lessThan(tester.getRect(find.byType(ActivityStrip)).top));
-    expect(find.textContaining('Progress '), findsNothing);
+    expect(find.textContaining('进度 '), findsNothing);
   });
 
   testWidgets('bars rising and sinking: the list follows every frame', (tester) async {
@@ -154,7 +154,7 @@ void main() {
         items: done.items,
         loading: false,
         turns: done.turns,
-        todos: const [TodoItem('Find the cause of duplicate submissions', 'completed'), TodoItem('Add a rapid-click test', 'pending')],
+        todos: const [TodoItem('找到重复提交的原因', 'completed'), TodoItem('补一个连点测试', 'pending')],
         goal: goalOf(),
       ),
     );

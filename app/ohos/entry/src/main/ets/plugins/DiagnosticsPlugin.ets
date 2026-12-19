@@ -82,7 +82,7 @@ export default class DiagnosticsPlugin implements FlutterPlugin, AbilityAware {
   onAttachedToAbility(binding: AbilityPluginBinding): void { this.ability = binding; }
   onDetachedFromAbility(): void { this.ability = null; }
   private error(result: MethodResult, code: string): void {
-    try { result.error(code, code === 'busy' ? 'Diagnostic read has not finished yet.' : 'Unable to complete device diagnostic read.', null); } catch (_) {}
+    try { result.error(code, code === 'busy' ? '诊断读取尚未完成。' : '无法完成设备诊断读取。', null); } catch (_) {}
   }
 
   private record(binding: FlutterPluginBinding, call: MethodCall, result: MethodResult): void {

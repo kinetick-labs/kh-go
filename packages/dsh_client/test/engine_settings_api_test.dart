@@ -10,7 +10,7 @@ const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Durat
 
 Map<String, Object?> ok(Object? value) => {'ok': true, 'value': value};
 
-/// `settings/describe` of a throwaway KH Go 0.2.1-rc.2 (`dsh web`, fresh HOME,
+/// `settings/describe` of a throwaway DSH 0.2.1-rc.2 (`dsh web`, fresh HOME,
 /// the thinking-translation and plugin-market bundles switched on).
 Map<String, Object?> describeFixture() =>
     jsonDecode(File('test/fixtures/settings_describe.json').readAsStringSync()) as Map<String, Object?>;

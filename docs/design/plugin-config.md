@@ -12,7 +12,7 @@
 
 ## 1. 双数据源与能力探测
 
-KH Go 内核 `settings/describe` 与 `settings/mutate` 仅投影/写入 `.volatile()` 字段。App 自动在两套数据源间选择：
+DSH 内核 `settings/describe` 与 `settings/mutate` 仅投影/写入 `.volatile()` 字段。App 自动在两套数据源间选择：
 
 - **Bridge 模式（`BridgePluginConfigApi`）**：主机提供 `/dsh-go/v1/plugin-config` 时使用，背后经引擎 `ConfigEditor` 写 `cordis.patch.yml` 并由 Loader 协调生效（支持普通与 volatile 字段）。
 - **Volatile 回落（`EngineSettingsPluginConfigApi`）**：首次探测返回无 code 的 404（旧桥/无桥）或经 Relay 中转（无 HTTP 通道）时使用，直走 `settings/describe` + `settings/mutate`。仅在主机重启（`HostReady`）后重新探测；非 404 错误（如 503）显式报错不静默降级。

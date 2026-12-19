@@ -69,7 +69,7 @@ void main() {
           case 'options':
             await t.tap(find.widgetWithText(ChoiceChip, 'Accept'));
             await t.pump();
-            await t.tap(find.widgetWithText(FilledButton, 'Send'));
+            await t.tap(find.widgetWithText(FilledButton, '发送'));
         }
         await frames(t);
         expect(fake.calls.singleWhere((c) => c.$1 == 'view-reply').$2, sample['payload']);

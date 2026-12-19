@@ -1,9 +1,9 @@
-//  "Engine parameters": the current host's engine parameters — subagents, the agent
+// 「引擎参数」: the current host's engine parameters — subagents, the agent
 // loop, command execution — the plugin inventory, and the settings of every
 // plugin that brings a form of its own (named and marked read-only as in
 // plugin_config_entries.dart). Each row shows the value that matters most.
-// (Web search has its own row in Settings › Capabilities; the web app's preferences moved to
-// Settings › Interface and the log upload to Privacy & Sharing.)
+// (联网搜索 has its own row in 设置 › 能力; the web app's preferences moved to
+// 设置 › 界面 and the log upload to 隐私与分享.)
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

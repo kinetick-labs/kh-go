@@ -13,7 +13,7 @@ MemoryRow _create(
   MemoryRow source,
   String text, {
   String kind = 'preference',
-  List<String> keywords = const ['yogurt'],
+  List<String> keywords = const ['酸奶'],
   List<MemoryRow>? evidence,
 }) => {
   'op': 'create',
@@ -99,9 +99,9 @@ void main() {
   }
 
   List<MemoryRow> pair() {
-    final a = source('s11', 'I only buy plain yogurt.', saidAt: now - 60000);
-    final b = source('s12', 'When I buy yogurt, I still only choose plain.');
-    extract([_create(a, 'You only choose plain when buying yogurt.'), _create(b, 'You only buy plain yogurt.')]);
+    final a = source('s11', '酸奶我只买原味。', saidAt: now - 60000);
+    final b = source('s12', '我买酸奶还是只选原味。');
+    extract([_create(a, '你买酸奶只选原味。'), _create(b, '酸奶你只买原味的。')]);
     return store.cards();
   }
 
@@ -138,7 +138,7 @@ void main() {
   for (final version in [6, 7]) {
     test('a real v$version upgrade preserves B initiative data, source groups and request receipts', () {
       pair();
-      final unresolved = source('unclear', 'Forget that matter');
+      final unresolved = source('unclear', '忘掉那件事');
       store.finishUnresolvedControl(messageId: 'unclear', expectedSourceRev: 1);
       expect(store.archive['followup_after_seq'], unresolved['first_seq']);
       final initiative = {
@@ -178,23 +178,23 @@ void main() {
   }
 
   test('an identical sentence with the same complete source is deduplicated locally without a claim', () {
-    final original = source('same-source', 'I only buy plain yogurt.');
-    extract([_create(original, 'You only choose plain when buying yogurt.'), _create(original, 'You only choose plain when buying yogurt.')]);
+    final original = source('same-source', '酸奶我只买原味。');
+    extract([_create(original, '你买酸奶只选原味。'), _create(original, '你买酸奶只选原味。')]);
     expect(store.cards(), hasLength(2));
     expect(store.nextMergeBatch(estimateTokens: _estimate), isNull);
     expect(store.cards(), hasLength(1));
-    expect(store.cards().single['text'], 'You only choose plain when buying yogurt.');
+    expect(store.cards().single['text'], '你买酸奶只选原味。');
     expect(proofIds(store.cards().single), {'same-source'});
     expect(store.cards().single['source_at_ms'], original['said_at_utc']);
     expect(store.requests(), isEmpty);
   });
 
   test('same raw tomorrow text from different original days is not locally declared equal', () {
-    final monday = source('monday', 'I am going to music lesson tomorrow.', saidAt: now - 86400000);
-    final tuesday = source('tuesday', 'I am going to music lesson tomorrow.');
+    final monday = source('monday', '我明天去琴课。', saidAt: now - 86400000);
+    final tuesday = source('tuesday', '我明天去琴课。');
     extract([
-      _create(monday, 'You are going to music lesson tomorrow.', kind: 'episode', keywords: ['music lesson']),
-      _create(tuesday, 'You are going to music lesson tomorrow.', kind: 'episode', keywords: ['music lesson']),
+      _create(monday, '你明天去琴课。', kind: 'episode', keywords: ['琴课']),
+      _create(tuesday, '你明天去琴课。', kind: 'episode', keywords: ['琴课']),
     ]);
     expect(claim().rows, hasLength(2));
     expect(store.cards(), hasLength(2));
@@ -223,20 +223,20 @@ void main() {
   });
 
   test('fixture 13 merges the two daily preferences while keeping the birthday cup exception', () {
-    final first = source('daily-a', 'I usually drink a latte without sugar.', saidAt: now - 172800000);
-    final second = source('daily-b', 'I usually choose a sugar-free latte.', saidAt: now - 86400000);
-    final birthday = source('birthday', 'For my birthday, I want this latte with half sugar.');
+    final first = source('daily-a', '我平常喝拿铁不加糖。', saidAt: now - 172800000);
+    final second = source('daily-b', '拿铁我平时都选无糖。', saidAt: now - 86400000);
+    final birthday = source('birthday', '生日这杯拿铁，我想喝半糖。');
     extract([
-      _create(first, 'You usually order sugar-free lattes.', keywords: ['latte']),
-      _create(second, 'You usually drink lattes without sugar.', keywords: ['latte']),
-      _create(birthday, 'You want this birthday latte with half sugar.', keywords: ['latte']),
+      _create(first, '你平常点无糖拿铁。', keywords: ['拿铁']),
+      _create(second, '平时你喝拿铁不加糖。', keywords: ['拿铁']),
+      _create(birthday, '你生日这杯拿铁要半糖。', keywords: ['拿铁']),
     ]);
     final batch = claim();
     final target = batch.rows.singleWhere((row) => proofIds(row).contains('daily-a'));
     final from = batch.rows.singleWhere((row) => proofIds(row).contains('daily-b'));
     final exception = batch.rows.singleWhere((row) => proofIds(row).contains('birthday'));
     final wrong = _proposal(batch, target: target['id'] as String, from: from['id'] as String);
-    (wrong['operations'] as List<MemoryRow>).single['text'] = 'Add sugar every day from now on.';
+    (wrong['operations'] as List<MemoryRow>).single['text'] = '以后所有日子都加糖。';
     final before = store.cards();
     expect(() => parseMergeProposal(jsonEncode(wrong), batch), throwsFormatException);
     expect(store.cards(), before);
@@ -244,7 +244,7 @@ void main() {
     final kept = store.cards().singleWhere((row) => row['id'] == target['id']);
     final keptException = store.cards().singleWhere((row) => row['id'] == exception['id']);
     expect(store.cards(), hasLength(2));
-    expect(kept['text'], 'You usually order sugar-free lattes.');
+    expect(kept['text'], '你平常点无糖拿铁。');
     expect(proofIds(kept), {'daily-a', 'daily-b'});
     for (final field in ['text', 'row_rev', 'evidence', 'event_time', 'plan_state', 'created_at_ms']) {
       expect(keptException[field], exception[field], reason: field);
@@ -254,8 +254,8 @@ void main() {
   test('a later merge keeps all earlier independent groups, not just the latest model citations', () {
     final rows = pair();
     merge(claim(), rows.first, rows.last);
-    final third = source('s13', 'Plain yogurt is still the only kind I buy.');
-    extract([_create(third, 'Plain is the only flavor you choose when buying yogurt.')]);
+    final third = source('s13', '原味酸奶还是我唯一买的。');
+    extract([_create(third, '原味是你买酸奶时唯一选的口味。')]);
     final batch = claim();
     final target = batch.rows.singleWhere((row) => row['id'] == rows.first['id']);
     final from = batch.rows.singleWhere((row) => row['id'] != rows.first['id']);
@@ -277,19 +277,19 @@ void main() {
   });
 
   test('merging preserves AND inside a support group and OR between complete groups', () {
-    final a = source('a', 'I only buy plain yogurt.');
-    final b = source('b', 'This is my habit of always buying yogurt.');
-    final c = source('c', 'When I buy yogurt, I still only choose plain.');
+    final a = source('a', '酸奶我只买原味。');
+    final b = source('b', '这是我一直买酸奶的习惯。');
+    final c = source('c', '我买酸奶还是只选原味。');
     extract([
       _create(
         a,
-        'You only choose plain when buying yogurt.',
+        '你买酸奶只选原味。',
         evidence: [
           {'message_id': a['id'], 'quote': a['text']},
           {'message_id': b['id'], 'quote': b['text']},
         ],
       ),
-      _create(c, 'You only buy plain yogurt.'),
+      _create(c, '酸奶你只买原味的。'),
     ]);
     final rows = store.cards();
     merge(claim(), rows.first, rows.last);
@@ -313,15 +313,15 @@ void main() {
             store.setPinned(id: rows.first['id'] as String, expectedRowRev: rows.first['row_rev'] as int, pinned: true);
             break;
           case 'source edit':
-            store.editMessage(id: 's11', expectedSourceRev: 1, text: 'I now also buy peach-flavored yogurt.');
+            store.editMessage(id: 's11', expectedSourceRev: 1, text: '酸奶我现在也买桃味。');
             break;
           case 'manual edit':
             store.saveManual(
               CompanionMemory(
                 id: rows.first['id'] as String,
                 kind: 'preference',
-                text: 'You also buy peach-flavored yogurt.',
-                keywords: const ['yogurt'],
+                text: '酸奶你也买桃味。',
+                keywords: const ['酸奶'],
               ),
               expectedRowRev: rows.first['row_rev'] as int,
               currentValueChange: true,
@@ -348,17 +348,17 @@ void main() {
 
   test('old source text cannot cross the archive boundary into consolidation', () {
     pair();
-    final unrelated = source('clinic', 'I am going to a follow-up appointment on Friday.');
+    final unrelated = source('clinic', '我周五去复诊。');
     extract([
-      _create(unrelated, 'You are going to a follow-up appointment on Friday.', kind: 'episode', keywords: ['follow-up appointment']),
+      _create(unrelated, '你周五去复诊。', kind: 'episode', keywords: ['复诊']),
     ]);
     final clinic = store.cards().singleWhere((row) => row['kind'] == 'episode');
     store.applyControl(topicIds: [clinic['topic_id'] as String], kind: 'never');
     expect(store.nextMergeBatch(estimateTokens: _estimate), isNull);
     expect(store.cards().where((row) => row['kind'] == 'preference'), hasLength(2));
-    final a = source('new-a', 'I now still only buy plain yogurt.');
-    final b = source('new-b', 'Plain yogurt is my current choice.');
-    extract([_create(a, 'You now still only buy plain yogurt.'), _create(b, 'Plain yogurt is your current choice.')]);
+    final a = source('new-a', '酸奶我现在还是只买原味。');
+    final b = source('new-b', '原味酸奶是我现在的选择。');
+    extract([_create(a, '你现在还是只买原味酸奶。'), _create(b, '原味酸奶是你现在的选择。')]);
     final outgoing = consolidationInput(claim());
     final body = jsonEncode(outgoing);
     expect(body, isNot(contains('s11')));
@@ -369,14 +369,14 @@ void main() {
   });
 
   test('valid independent proofs omitted by the outbound cutoff survive a later merge', () {
-    final old = source('old', 'I only buy plain yogurt.');
-    final clinic = source('clinic', 'I am going to a follow-up appointment on Friday.');
-    source('control', 'Don’t mention the follow-up appointment again.');
-    final recent = source('recent', 'When I buy yogurt, I still only choose plain.');
+    final old = source('old', '酸奶我只买原味。');
+    final clinic = source('clinic', '我周五去复诊。');
+    source('control', '别再提复诊');
+    final recent = source('recent', '我买酸奶还是只选原味。');
     extract([
-      _create(old, 'You only choose plain when buying yogurt.'),
-      _create(recent, 'You only buy plain yogurt.'),
-      _create(clinic, 'You are going to a follow-up appointment on Friday.', kind: 'episode', keywords: ['follow-up appointment']),
+      _create(old, '你买酸奶只选原味。'),
+      _create(recent, '酸奶你只买原味的。'),
+      _create(clinic, '你周五去复诊。', kind: 'episode', keywords: ['复诊']),
     ]);
     final first = claim();
     final target = first.rows.singleWhere((row) => proofIds(row).contains('old'));
@@ -384,8 +384,8 @@ void main() {
     merge(first, target, from);
     final clinicCard = store.cards().singleWhere((row) => row['kind'] == 'episode');
     store.applyControl(topicIds: [clinicCard['topic_id'] as String], kind: 'never', controlMessageId: 'control');
-    final newest = source('newest', 'Plain yogurt is still the only kind I buy.');
-    extract([_create(newest, 'The yogurt you buy is still plain.')]);
+    final newest = source('newest', '原味酸奶还是我唯一买的。');
+    extract([_create(newest, '你买的酸奶还是原味的。')]);
     final batch = claim();
     expect(jsonEncode(consolidationInput(batch)), isNot(contains('"message_id":"old"')));
     expect(batch.rows.singleWhere((row) => row['id'] == target['id'])['evidence'], hasLength(1));
@@ -421,12 +421,12 @@ void main() {
 
   test('story and assistant lines never become real consolidation evidence', () {
     pair();
-    source('story', 'In the story, I opened a yogurt shop.', scope: 'story');
-    source('assistant', 'You are the yogurt shop owner.', role: 'assistant');
+    source('story', '故事里我开了酸奶店。', scope: 'story');
+    source('assistant', '你是酸奶店老板。', role: 'assistant');
     final batch = claim();
     expect(batch.rows, hasLength(2));
     final body = jsonEncode(consolidationInput(batch));
-    expect(body, isNot(contains('yogurt shop')));
+    expect(body, isNot(contains('酸奶店')));
     expect(body, isNot(contains('"message_id":"story"')));
     expect(body, isNot(contains('"message_id":"assistant"')));
   });
@@ -435,21 +435,21 @@ void main() {
     final rows = pair();
     final oldBatch = claim();
     final late = _proposal(oldBatch, target: rows.first['id'] as String, from: rows.last['id'] as String);
-    source('roleplay', 'In the story, I opened a teahouse.', scope: 'story');
+    source('roleplay', '故事里的我开了茶馆。', scope: 'story');
     store.deleteMessage(id: 's11', expectedSourceRev: 1);
     expect(store.commitMerge(oldBatch, late), isFalse);
     store.releaseMergeBatch(oldBatch, examined: true);
     reopen();
     expect(store.messages().any((row) => row['id'] == 's11'), isFalse);
-    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], 'In the story, I opened a teahouse.');
-    final a = source('new-a', 'I love eating sour apples.');
-    final b = source('new-b', 'Sour apples are what I love to eat.');
+    expect(store.messages().singleWhere((row) => row['id'] == 'roleplay')['text'], '故事里的我开了茶馆。');
+    final a = source('new-a', '我爱吃酸苹果。');
+    final b = source('new-b', '酸苹果是我爱吃的。');
     extract([
-      _create(a, 'You love eating sour apples.', keywords: ['apples']),
-      _create(b, 'Sour apples are what you love to eat.', keywords: ['apples']),
+      _create(a, '你爱吃酸苹果。', keywords: ['苹果']),
+      _create(b, '酸苹果是你爱吃的。', keywords: ['苹果']),
     ]);
     final body = jsonEncode(consolidationInput(claim()));
-    for (final absent in ['s11', 's12', 'yogurt', 'teahouse', 'roleplay']) {
+    for (final absent in ['s11', 's12', '酸奶', '茶馆', 'roleplay']) {
       expect(body, isNot(contains(absent)), reason: absent);
     }
     expect(body, contains('new-a'));
@@ -457,16 +457,16 @@ void main() {
   });
 
   test('fixture 15 passing the planned day cannot become an invented successful interview', () {
-    final first = source('interview-a', 'I have an interview tomorrow.', saidAt: now - 172800000);
-    final second = source('interview-b', 'My interview is scheduled for tomorrow.', saidAt: now - 172700000);
+    final first = source('interview-a', '我明天去面试。', saidAt: now - 172800000);
+    final second = source('interview-b', '我的面试安排在明天。', saidAt: now - 172700000);
     MemoryRow plan(MemoryRow original, String text) => {
-      ..._create(original, text, kind: 'episode', keywords: ['interview']),
-      'event_time': {'local_date': '2026-11-19', 'precision': 'day', 'wording': 'tomorrow'},
+      ..._create(original, text, kind: 'episode', keywords: ['面试']),
+      'event_time': {'local_date': '2026-11-19', 'precision': 'day', 'wording': '明天'},
     };
-    extract([plan(first, 'You have an interview on November 19.'), plan(second, 'Your interview is scheduled for November 19.')]);
+    extract([plan(first, '你11月19日去面试。'), plan(second, '你的面试安排在11月19日。')]);
     final batch = claim();
     final wrong = _proposal(batch, target: batch.rows.first['id'] as String, from: batch.rows.last['id'] as String);
-    (wrong['operations'] as List<MemoryRow>).single['text'] = 'Your interview was successful.';
+    (wrong['operations'] as List<MemoryRow>).single['text'] = '你的面试已经成功。';
     final before = store
         .cards()
         .map((row) => [row['text'], row['row_rev'], row['event_time'], row['plan_state']])
@@ -485,16 +485,16 @@ void main() {
     final first = claim();
     expect(store.commitMerge(first, _proposal(first)), isTrue);
     expect(store.nextMergeBatch(estimateTokens: _estimate), isNull);
-    final third = source('third', 'I still choose plain yogurt.');
-    extract([_create(third, 'You still choose plain yogurt.')]);
+    final third = source('third', '酸奶我还是选原味。');
+    extract([_create(third, '你仍然选原味酸奶。')]);
     expect(claim().rows, hasLength(3));
   });
 
   test('a card added outside an in-flight batch remains unchecked after that batch finishes', () {
     pair();
     final first = claim();
-    final third = source('third', 'I still choose plain yogurt.');
-    extract([_create(third, 'You still choose plain yogurt.')]);
+    final third = source('third', '酸奶我还是选原味。');
+    extract([_create(third, '你仍然选原味酸奶。')]);
     expect(store.commitMerge(first, _proposal(first)), isTrue);
     expect(claim().rows, hasLength(3));
   });
@@ -514,8 +514,8 @@ void main() {
 
   test('three equivalent cards get one non-reusing merge round, without a self-triggered cloud chain', () {
     pair();
-    final third = source('third', 'Plain yogurt is still the only kind I buy.');
-    extract([_create(third, 'The yogurt you buy is still plain.')]);
+    final third = source('third', '原味酸奶还是我唯一买的。');
+    extract([_create(third, '你买的酸奶还是原味的。')]);
     final batch = claim();
     expect(batch.rows, hasLength(3));
     merge(batch, batch.rows[0], batch.rows[1]);
@@ -527,32 +527,32 @@ void main() {
 
   test('an oversized connected group stays unchecked while another complete group can proceed', () {
     pair();
-    final third = source('third', 'I still choose plain yogurt.');
-    final appleA = source('apple-a', 'I love eating sour apples.');
-    final appleB = source('apple-b', 'Sour apples are what I love to eat.');
+    final third = source('third', '酸奶我还是选原味。');
+    final appleA = source('apple-a', '我爱吃酸苹果。');
+    final appleB = source('apple-b', '酸苹果是我爱吃的。');
     extract([
-      _create(third, 'You still choose plain yogurt.'),
-      _create(appleA, 'You love eating sour apples.', keywords: ['apples']),
-      _create(appleB, 'Sour apples are what you love to eat.', keywords: ['apples']),
+      _create(third, '你仍然选原味酸奶。'),
+      _create(appleA, '你爱吃酸苹果。', keywords: ['苹果']),
+      _create(appleB, '酸苹果是你爱吃的。', keywords: ['苹果']),
     ]);
     int twoOnly(String text) => RegExp('"row_rev":').allMatches(text).length * 2500;
     final batch = claim(estimate: twoOnly);
     expect(batch.rows, hasLength(2));
-    expect(batch.rows.every((row) => (row['text'] as String).contains('apple')), isTrue);
+    expect(batch.rows.every((row) => (row['text'] as String).contains('苹果')), isTrue);
     expect(store.commitMerge(batch, _proposal(batch)), isTrue);
     expect(store.nextMergeBatch(estimateTokens: twoOnly), isNull);
-    final unchecked = store.cards().where((row) => (row['text'] as String).contains('yogurt'));
+    final unchecked = store.cards().where((row) => (row['text'] as String).contains('酸奶'));
     expect(unchecked.every((row) => row['maintenance_row_rev'] != row['row_rev']), isTrue);
     expect(claim().rows, hasLength(3)); // A later usable estimate can take the intact group.
   });
 
   test('complete independent groups progress across batches without marking the unseen group', () {
     pair();
-    final a = source('apple-a', 'I love eating sour apples.');
-    final b = source('apple-b', 'Sour apples are what I love to eat.');
+    final a = source('apple-a', '我爱吃酸苹果。');
+    final b = source('apple-b', '酸苹果是我爱吃的。');
     extract([
-      _create(a, 'You love eating sour apples.', keywords: ['apples']),
-      _create(b, 'Sour apples are what you love to eat.', keywords: ['apples']),
+      _create(a, '你爱吃酸苹果。', keywords: ['苹果']),
+      _create(b, '酸苹果是你爱吃的。', keywords: ['苹果']),
     ]);
     int oneGroup(String text) => RegExp('"row_rev":').allMatches(text).length * 2500;
     final first = claim(estimate: oneGroup);
@@ -650,8 +650,8 @@ void main() {
         {
           'id': oldCard,
           'kind': 'preference',
-          'text': 'You only choose plain when buying yogurt.',
-          'keywords': ['yogurt'],
+          'text': '你买酸奶只选原味。',
+          'keywords': ['酸奶'],
           'pinned': true,
           'source': {'kind': 'manual'},
           'createdAt': 1000,
@@ -662,16 +662,16 @@ void main() {
     });
     store.importLegacy(legacy, realityKnownIds: {oldCard});
     final imported = store.cards().single;
-    final a = source('a', 'I only buy plain yogurt.');
-    final b = source('b', 'When I buy yogurt, I still only choose plain.');
+    final a = source('a', '酸奶我只买原味。');
+    final b = source('b', '我买酸奶还是只选原味。');
     extract([
       {
-        ..._create(a, 'You only choose plain when buying yogurt.'),
+        ..._create(a, '你买酸奶只选原味。'),
         'op': 'replace',
         'target_id': imported['id'],
         'expected_row_rev': imported['row_rev'],
       },
-      _create(b, 'You only buy plain yogurt.'),
+      _create(b, '酸奶你只买原味的。'),
     ]);
     final batch = claim();
     final retained = batch.rows.singleWhere((row) => row['id'] != imported['id']);
@@ -698,16 +698,16 @@ void main() {
         'night': null,
       });
       MemoryRow invitation(MemoryRow source, String text) => {
-        ..._create(source, text, kind: 'episode', keywords: ['instrument repair']),
+        ..._create(source, text, kind: 'episode', keywords: ['修琴']),
         'followup': {
           'local_date': '2026-11-20',
           'precision': 'day',
-          'wording': 'you can ask me about the instrument repair progress on Friday',
+          'wording': '周五可以问我修琴的进展',
           'basis': 'explicit_invitation',
         },
       };
-      final a = source('invitation-a', 'I am going to repair my instrument on Friday; you can ask me about the instrument repair progress on Friday.');
-      extract([invitation(a, 'You are going to repair your instrument on Friday.')]);
+      final a = source('invitation-a', '我周五去修琴，周五可以问我修琴的进展。');
+      extract([invitation(a, '你周五去修琴。')]);
       final originalCard = store.cards().single;
       final original = store.nextFollowup(nowMs: now)!;
       final spend = store.reserveInitiative(
@@ -720,8 +720,8 @@ void main() {
       store.settleInitiative(spend, outcome: outcome);
       final consumed = store.followups().single;
       now += 100;
-      final b = source('invitation-b', 'I plan to go repair my instrument on Friday; you can ask me about the instrument repair progress on Friday.');
-      extract([invitation(b, 'Going to repair your instrument on Friday is your plan.')]);
+      final b = source('invitation-b', '我周五准备去修琴，周五可以问我修琴的进展。');
+      extract([invitation(b, '周五去修琴是你的安排。')]);
       final batch = claim();
       final retained = batch.rows.singleWhere((row) => row['id'] != originalCard['id']);
       final removed = batch.rows.singleWhere((row) => row['id'] == originalCard['id']);

@@ -1,37 +1,37 @@
 import 'dsh_glyphs.dart';
 
-/// Icon vocabulary: **Phosphor Regular** (1.5 stroke, round caps, geometric); selected / lit / on states use the same
-/// The skeleton's **Fill**. See `docs/design/polish-guide.md` §1 for the spec.
+/// 图标词汇:**Phosphor Regular**(1.5 描边、圆端、几何),选中 / 点亮 / 开启态用同一
+/// 骨架的 **Fill**。规范见 `docs/design/polish-guide.md` §1。
 ///
-/// - Name by **role**, not by shape: the same shape can serve several roles (`regenerate` and `refresh`
-///   are all clockwise arrows), one character has only one graphic. Business code only writes `AppIcons.xxx`, not
-///   `Icons.*`, nor write `DshGlyphs.*`. Change a glyph by editing one line here; change the whole set by regenerating only [DshGlyphs].
-/// - Glyphs come from the bundled subset font `assets/fonts/DshIcons.ttf`. Phosphor leaves more whitespace in the grid than
-///   More Material; in the font it has already been uniformly enlarged by 10%, so the same `size:` and a Material icon occupy the same
-///   cells and the same visual size. Colors and sizes go through `IconTheme` / `DshColors`.
-/// - Adding a character: add a line below `static const foo = DshGlyphs.barBaz;` (Phosphor name
-///   camelCase, `...Fill` takes Fill), then run `python3 tool/make_icon_font.py` under `app/`.
+/// - 按**角色**命名,不按图形命名:同一个图形可以担几个角色(`regenerate` 和 `refresh`
+///   都是顺时针箭头),一个角色只有一个图形。业务代码只写 `AppIcons.xxx`,不写
+///   `Icons.*`,也不写 `DshGlyphs.*`。换图形改这里一行;换整套只重生成 [DshGlyphs]。
+/// - 字形来自自建子集字体 `assets/fonts/DshIcons.ttf`。Phosphor 在网格里留白比
+///   Material 多,字体里已统一放大 10%,所以同一个 `size:` 和 Material 图标占同样
+///   的格子、同样的视觉大小。颜色和尺寸走 `IconTheme` / `DshColors`。
+/// - 新增角色:在下面加一行 `static const foo = DshGlyphs.barBaz;`(Phosphor 名的
+///   驼峰,`…Fill` 取 Fill),然后在 `app/` 下运行 `python3 tool/make_icon_font.py`。
 abstract final class AppIcons {
-  // ── Navigation and shell ──────────────────────────────────────────────
+  // ── 导航与外壳 ──────────────────────────────────────────────
   static const back = DshGlyphs.arrowLeft;
   static const forward = DshGlyphs.arrowRight;
   static const close = DshGlyphs.x;
   static const menu = DshGlyphs.list;
   static const more = DshGlyphs.dotsThree;
 
-  /// System "⋮"  menu (only pointed out to users in onboarding).
+  /// 系统「⋮」菜单(只在引导里指给用户看)。
   static const moreVertical = DshGlyphs.dotsThreeVertical;
 
-  /// End-of-line "Enter", breadcrumb separator.
+  /// 行尾「进入」、面包屑分隔。
   static const disclosure = DshGlyphs.caretRight;
   static const expand = DshGlyphs.caretDown;
   static const collapse = DshGlyphs.caretUp;
 
-  /// Switchable selector: host, workspace, balance.
+  /// 可切换的选择器:主机、工作区、余额。
   static const dropdown = DshGlyphs.caretUpDown;
   static const openExternal = DshGlyphs.arrowSquareOut;
 
-  /// View charts, function graphs, and tables full screen.
+  /// 图表、函数图、表格放到全屏看。
   static const fullscreen = DshGlyphs.scan;
   static const openLink = DshGlyphs.arrowUpRight;
   static const openWith = DshGlyphs.dotsNine;
@@ -43,55 +43,55 @@ abstract final class AppIcons {
   static const dragHandle = DshGlyphs.dotsSixVertical;
   static const swap = DshGlyphs.arrowsLeftRight;
 
-  /// Enter hint in the terminal direction keys and completion panel.
+  /// 终端方向键、补全面板里的回车提示。
   static const keyUp = DshGlyphs.caretUp;
   static const keyDown = DshGlyphs.caretDown;
   static const keyLeft = DshGlyphs.caretLeft;
   static const keyRight = DshGlyphs.caretRight;
   static const enterKey = DshGlyphs.arrowElbowDownLeft;
 
-  /// Paging (plugin carousel): previous page / next page. Previous page must be mirrored in right-to-left languages.
+  /// 翻页(插件轮播):上一页 / 下一页。上一页在从右往左的语言里要镜像着画。
   static const pagePrevious = DshGlyphs.caretLeft;
   static const pageNext = DshGlyphs.caretRight;
 
-  // ── Input field ──────────────────────────────────────────────────
+  // ── 输入框 ──────────────────────────────────────────────────
   static const send = DshGlyphs.arrowUp;
 
-  /// Stop in the input box's round button (generation, voice): solid square.
+  /// 输入框圆键里的停止(生成、语音):实心方块。
   static const stopGenerating = DshGlyphs.stopFill;
   static const voice = DshGlyphs.microphone;
 
-  /// Interjection: sent during the current turn.
+  /// 插话:本轮中途送进去。
   static const steer = DshGlyphs.arrowElbowDownRight;
 
-  /// Queued: sent after this turn ends.
+  /// 排队:本轮结束后发送。
   static const queued = DshGlyphs.clock;
 
-  /// Interrupt: stop this round before sending.
+  /// 打断:停掉本轮再发。
   static const interrupt = DshGlyphs.stopCircle;
   static const camera = DshGlyphs.camera;
   static const gallery = DshGlyphs.images;
   static const files = DshGlyphs.folderOpen;
   static const addImage = DshGlyphs.image;
 
-  ///  "Send file to computer"  (Remote workspace upload).
+  /// 「传文件到电脑」 (Remote workspace upload).
   static const uploadToHost = DshGlyphs.boxArrowUp;
 
-  // ── Message actions ────────────────────────────────────────
+  // ── 消息操作 ────────────────────────────────────────────────
   static const copy = DshGlyphs.copy;
   static const quote = DshGlyphs.quotes;
   static const share = DshGlyphs.export;
   static const qrCode = DshGlyphs.qrCode;
   static const shareImage = DshGlyphs.image;
 
-  /// The other two destinations of the share panel: file, text.
+  /// 分享面板的另两个去向:文件、文字。
   static const shareFile = DshGlyphs.fileText;
   static const shareText = DshGlyphs.textAlignLeft;
 
-  /// The "Stop sharing"  on the newly generated link.
+  /// 刚生成的链接上的「停止分享」。
   static const stopSharing = DshGlyphs.linkBreak;
 
-  /// Shared content has keys and personal paths hidden.
+  /// 分享出去的内容已隐藏密钥和个人路径。
   static const redacted = DshGlyphs.shieldCheck;
 
   static const selectText = DshGlyphs.textT;
@@ -100,7 +100,7 @@ abstract final class AppIcons {
   static const edit = DshGlyphs.pencilSimple;
   static const reply = DshGlyphs.arrowBendUpLeft;
 
-  /// Toggle word wrap for code and diffs.
+  /// 代码、diff 的自动换行开关。
   static const wrapLines = DshGlyphs.textWrap;
   static const save = DshGlyphs.downloadSimple;
   static const preview = DshGlyphs.eye;
@@ -110,13 +110,13 @@ abstract final class AppIcons {
   static const skipBack = DshGlyphs.arrowCounterClockwise;
   static const skipForward = DshGlyphs.arrowClockwise;
 
-  /// Receipt for completed action: copied, saved.
+  /// 操作完成的回执:已复制、已保存。
   static const done = DshGlyphs.check;
 
-  // ── General actions ────────────────────────────────────────
+  // ── 通用操作 ────────────────────────────────────────────────
   static const add = DshGlyphs.plus;
 
-  /// The "Add this item"  at the end of the input box.
+  /// 输入框尾部的「添加这一项」。
   static const addEntry = DshGlyphs.plusCircleFill;
   static const increment = DshGlyphs.plus;
   static const decrement = DshGlyphs.minus;
@@ -124,10 +124,10 @@ abstract final class AppIcons {
   static const rename = DshGlyphs.pencilSimpleLine;
   static const delete = DshGlyphs.trash;
 
-  /// Placeholder for a file that has been deleted.
+  /// 文件已被删掉的占位。
   static const deleted = DshGlyphs.trash;
 
-  /// Clear the input field.
+  /// 清空输入框。
   static const clear = DshGlyphs.xCircleFill;
   static const clearAll = DshGlyphs.broom;
   static const paste = DshGlyphs.clipboard;
@@ -154,38 +154,38 @@ abstract final class AppIcons {
   static const logout = DshGlyphs.signOut;
   static const power = DshGlyphs.power;
 
-  /// Start / pause / stop in the row and pill: use outlines like other actions.
+  /// 行、胶囊里的启动 / 暂停 / 停止:和别的操作一样用描边。
   static const play = DshGlyphs.play;
   static const pause = DshGlyphs.pause;
   static const stop = DshGlyphs.stop;
 
-  /// Replay play button: media controls conventionally use solid fill.
+  /// 回放的播放键:媒体控件按惯例用实心。
   static const mediaPlay = DshGlyphs.playFill;
   static const mediaPause = DshGlyphs.pauseFill;
 
-  /// Replay from the beginning after playback finishes.
+  /// 回放播完后从头再放。
   static const replay = DshGlyphs.arrowCounterClockwise;
 
-  /// The "Full text"  on the playback page.
+  /// 回放页的「全文」。
   static const fullText = DshGlyphs.article;
   static const enterPath = DshGlyphs.cursorText;
   static const viewConfig = DshGlyphs.fileText;
 
-  /// Get a command to run in the terminal.
+  /// 拿一条要在终端里跑的命令。
   static const command = DshGlyphs.terminalWindow;
   static const fetchModels = DshGlyphs.cloudArrowDown;
   static const testConnection = DshGlyphs.broadcast;
   static const markAllRead = DshGlyphs.checks;
   static const manageFolders = DshGlyphs.arrowsDownUp;
 
-  /// /compact: compress the context.
+  /// /compact:压缩上下文。
   static const compact = DshGlyphs.arrowsInLineVertical;
 
-  /// After completion, collapse thinking and tool calls into one line.
+  /// 完成后把思考与工具调用收成一行。
   static const foldTurns = DshGlyphs.arrowsInLineVertical;
 
-  // ── Selection and switches (use Fill for selected / on states)──────────────────────
-  /// The currently selected item in the list.
+  // ── 选择与开关(选中 / 开启态用 Fill)──────────────────────
+  /// 列表里当前选中的那一项。
   static const selected = DshGlyphs.check;
   static const allowed = DshGlyphs.check;
   static const radioOn = DshGlyphs.checkCircleFill;
@@ -204,7 +204,7 @@ abstract final class AppIcons {
   static const notificationsOn = DshGlyphs.bellFill;
   static const notificationsOff = DshGlyphs.bellSlash;
 
-  // ── State ────────────────────────────────────────────────────
+  // ── 状态 ────────────────────────────────────────────────────
   static const success = DshGlyphs.checkCircleFill;
   static const completed = DshGlyphs.checkCircle;
   static const error = DshGlyphs.warningCircle;
@@ -214,7 +214,7 @@ abstract final class AppIcons {
   static const attention = DshGlyphs.exclamationMark;
   static const caution = DshGlyphs.warningOctagon;
 
-  /// Failure cross for tool calls, etc. (paired with danger color).
+  /// 工具调用等的失败叉(配危险色)。
   static const failed = DshGlyphs.x;
   static const stopped = DshGlyphs.stopCircle;
   static const paused = DshGlyphs.pauseCircle;
@@ -237,11 +237,11 @@ abstract final class AppIcons {
   static const noMatches = DshGlyphs.funnelX;
   static const noFolder = DshGlyphs.folderSlash;
 
-  /// The host or version does not support this capability.
+  /// 主机或版本不支持这项能力。
   static const unsupported = DshGlyphs.puzzlePieceSlash;
   static const taskBlocked = DshGlyphs.lockSimple;
 
-  // ── Connection, host, and engine ────────────────────────────────────────
+  // ── 连接、主机与引擎 ────────────────────────────────────────
   static const offline = DshGlyphs.cloudSlash;
   static const disconnected = DshGlyphs.linkBreak;
   static const reconnecting = DshGlyphs.arrowsClockwise;
@@ -263,12 +263,12 @@ abstract final class AppIcons {
   static const checkUpdate = DshGlyphs.arrowCircleUp;
   static const autoUpdate = DshGlyphs.clockClockwise;
 
-  // ── Security and permissions ──────────────────────────────────────────────
+  // ── 安全与权限 ──────────────────────────────────────────────
   static const lock = DshGlyphs.lockSimple;
   static const lockActive = DshGlyphs.lockSimpleFill;
   static const unlock = DshGlyphs.lockSimpleOpen;
 
-  /// Credentials stay on this device only.
+  /// 凭据只留在本机。
   static const localOnly = DshGlyphs.lockKey;
   static const approval = DshGlyphs.shieldWarning;
   static const securityWarning = DshGlyphs.shieldWarning;
@@ -280,10 +280,10 @@ abstract final class AppIcons {
   static const noApiKey = DshGlyphs.keySlash;
   static const autoApprove = DshGlyphs.checks;
 
-  // ── Files and content ──────────────────────────────────────────────
+  // ── 文件与内容 ──────────────────────────────────────────────
   static const folder = DshGlyphs.folder;
 
-  /// Solid folder with group color (drawer folders, file lists).
+  /// 带分组色的实心文件夹(抽屉文件夹、文件列表)。
   static const folderMark = DshGlyphs.folderFill;
   static const folderOpen = DshGlyphs.folderOpen;
   static const workspace = DshGlyphs.folder;
@@ -299,7 +299,7 @@ abstract final class AppIcons {
   static const fileNew = DshGlyphs.filePlus;
   static const diff = DshGlyphs.gitDiff;
 
-  /// PRs for workspace branches (sidebar info): use this for open, draft, and closed, distinguished by color; for merged use
+  /// 工作区分支的 PR（侧栏信息）：开着、草稿、已关闭用它，靠颜色分；已合并用
   /// [pullRequestMerged]。
   static const pullRequest = DshGlyphs.gitPullRequest;
   static const pullRequestMerged = DshGlyphs.gitMerge;
@@ -320,31 +320,31 @@ abstract final class AppIcons {
   static const artifacts = DshGlyphs.package;
   static const shareBundle = DshGlyphs.package;
 
-  /// The file is still being generated.
+  /// 文件还在生成。
   static const generating = DshGlyphs.sparkle;
 
-  // ── Image and video generation (docs/design/media-generation.md) ──────────────
-  /// The "Generate"  tile in the ＋ panel, Settings › Images & Video.
+  // ── 图像与视频生成(docs/design/media-generation.md)──────────────
+  /// ＋ 面板的「生成」磁贴、设置 › 图像与视频。
   static const generateMedia = DshGlyphs.magicWand;
 
-  /// Mode capsule, parameter popover: image / video.
+  /// 模式胶囊、参数弹层:图像 / 视频。
   static const generateImage = DshGlyphs.image;
   static const generateVideo = DshGlyphs.filmStrip;
 
-  /// Viewer:  "Details".
+  /// 查看器:「详情」。
   static const mediaDetails = DshGlyphs.info;
 
-  /// Viewer: variants, edit, zoom.
+  /// 查看器:变体、编辑、放大。
   static const mediaVary = DshGlyphs.stack;
   static const mediaEdit = DshGlyphs.pencilSimple;
   static const mediaUpscale = DshGlyphs.arrowsInLineVertical;
 
-  /// Permission pill: more permissive than in-workspace changes.
+  /// 权限胶囊:比工作区内修改更宽松。
   static const permissionRisky = DshGlyphs.warning;
   static const web = DshGlyphs.globe;
   static const readText = DshGlyphs.note;
 
-  // ── Features ────────────────────────────────────────────────────
+  // ── 功能 ────────────────────────────────────────────────────
   static const terminal = DshGlyphs.terminalWindow;
   static const plugin = DshGlyphs.puzzlePiece;
   static const pluginInventory = DshGlyphs.listBullets;
@@ -352,16 +352,16 @@ abstract final class AppIcons {
   static const model = DshGlyphs.cpu;
   static const providers = DshGlyphs.sparkle;
 
-  /// A model in the model list.
+  /// 模型列表里的一个模型。
   static const modelItem = DshGlyphs.cpu;
   static const subagents = DshGlyphs.treeStructure;
   static const workflow = DshGlyphs.flowArrow;
   static const todo = DshGlyphs.listChecks;
-  /// KH Go 0.3 Timeline: the agent's task tree for a long task (dock bar, sheet).
+  /// DSH 0.3 时间线: the agent's task tree for a long task (dock bar, sheet).
   static const timeline = DshGlyphs.treeStructure;
   static const goal = DshGlyphs.flag;
 
-  /// Creative Workshop: the place itself, and reporting an item there (ui/workshop).
+  /// 创意工坊: the place itself, and reporting an item there (ui/workshop).
   static const workshop = DshGlyphs.package;
   static const report = DshGlyphs.flag;
   static const plan = DshGlyphs.mapTrifold;
@@ -377,7 +377,7 @@ abstract final class AppIcons {
   static const webSearch = DshGlyphs.globeHemisphereWest;
   static const webApp = DshGlyphs.globe;
 
-  /// Tavern Settings › Power-saving rendering.
+  /// 酒馆设置 › 省电渲染.
   static const lowPower = DshGlyphs.batteryPlus;
   static const mention = DshGlyphs.at;
   static const translate = DshGlyphs.translate;
@@ -387,50 +387,50 @@ abstract final class AppIcons {
   static const diagnostics = DshGlyphs.stethoscope;
   static const cordis = DshGlyphs.squaresFour;
 
-  /// Interactive panel sent by the Bot.
+  /// Bot 发来的可交互面板。
   static const panel = DshGlyphs.squaresFour;
   static const feedback = DshGlyphs.chatCenteredDots;
   static const tool = DshGlyphs.wrench;
   static const tip = DshGlyphs.lightbulb;
 
-  /// Companion Cottage: she now and then asks you to rest with her (companion_page.dart).
+  /// 伙伴小屋: she now and then asks you to rest with her (companion_page.dart).
   static const companionInvite = DshGlyphs.chatTeardropText;
 
-  /// Companion room: her words read aloud (companion_voice.dart). Not the microphone: that is the person's voice.
+  /// 伙伴小屋: her words read aloud (companion_voice.dart). Not the microphone: that is the person's voice.
   static const companionVoice = DshGlyphs.musicNote;
 
-  /// Read aloud: a reply read aloud (speech/read_aloud.dart); also the loudspeaker during a call.
+  /// 朗读: a reply read aloud (speech/read_aloud.dart); also the loudspeaker during a call.
   static const readAloud = DshGlyphs.speakerHigh;
 
-  /// Voice call: start a call with the conversation (speech/call/).
+  /// 语音通话: start a call with the conversation (speech/call/).
   static const call = DshGlyphs.phone;
 
-  /// Voice call: hang up.
+  /// 语音通话: hang up.
   static const hangUp = DshGlyphs.phoneDisconnect;
 
-  /// Voice call: the call's captions in full (as Replay's Full text).
+  /// 语音通话: the call's captions in full (as 回放's 全文).
   static const callTranscript = DshGlyphs.article;
 
-  /// Voice call: the microphone is muted.
+  /// 语音通话: the microphone is muted.
   static const micMuted = DshGlyphs.microphoneSlash;
 
-  /// Voice call: the voice plays at the ear (earpiece), not on the loudspeaker.
+  /// 语音通话: the voice plays at the ear (earpiece), not on the loudspeaker.
   static const earpiece = DshGlyphs.ear;
 
-  ///  "Ask AI": a question about the app for the agent (ui/common/ask_ai.dart).
+  /// 「问 AI」: a question about the app for the agent (ui/common/ask_ai.dart).
   static const askAi = DshGlyphs.sparkle;
 
-  ///  "Star dsh-go": the project on GitHub (ui/star/).
+  /// 「给 dsh-go 点个 star」: the project on GitHub (ui/star/).
   static const starProject = DshGlyphs.star;
 
-  /// Whale Island: the little cabin a stargazer owns (ui/whale_island/).
+  /// 鲸屿: the little cabin a stargazer owns (ui/whale_island/).
   static const whaleIsland = DshGlyphs.house;
 
-  /// Companion Cottage's porch: neighbors, their companions' visits, her outfit card (ui/companion/social/).
+  /// 伙伴小屋's 门廊: neighbors, their companions' visits, her outfit card (ui/companion/social/).
   static const porch = DshGlyphs.doorOpen;
   static const porchActive = DshGlyphs.doorOpenFill;
 
-  /// Porch: the postcards neighbors' companions left.
+  /// 门廊: the postcards neighbors' companions left.
   static const postcards = DshGlyphs.envelopeOpen;
   static const important = DshGlyphs.sealWarning;
   static const theme = DshGlyphs.palette;
@@ -443,16 +443,16 @@ abstract final class AppIcons {
   static const shareConfig = DshGlyphs.export;
   static const chart = DshGlyphs.chartBar;
 
-  /// Settings › Pet.
+  /// 设置 › 宠物.
   static const pet = DshGlyphs.smiley;
 
-  /// Lite mode's Partner Hut (the mode keeps [pet]).
+  /// 精简模式's 伙伴小屋 (the mode keeps [pet]).
   static const companionRoom = DshGlyphs.heart;
 
-  /// Compact mode: what is put away, swept aside.
+  /// 精简模式: what is put away, swept aside.
   static const slimMode = DshGlyphs.broom;
 
-  /// Mode › Tavern (role play).
+  /// 模式 › 酒馆 (role play).
   static const tavern = DshGlyphs.bookOpen;
   static const lorebook = DshGlyphs.globe;
   static const textSpeed = DshGlyphs.cursorText;
@@ -460,13 +460,13 @@ abstract final class AppIcons {
   static const tavernReplyLength = DshGlyphs.textAlignLeft;
   static const tavernTemperature = DshGlyphs.slidersHorizontal;
 
-  /// The drawer's key to Mode.
+  /// The drawer's key to 模式.
   static const modes = DshGlyphs.stack;
 
-  /// Settings › Privacy & Sharing.
+  /// 设置 › 隐私与分享.
   static const privacy = DshGlyphs.lockKey;
 
-  // ── Phone control ──────────────────────────────────────────
+  // ── 手机操控 ────────────────────────────────────────────────
   static const phoneControl = DshGlyphs.handTap;
   static const readScreen = DshGlyphs.scan;
   static const askFirst = DshGlyphs.handPalm;
@@ -483,19 +483,19 @@ abstract final class AppIcons {
   static const overlayBall = DshGlyphs.radioButton;
   static const edgeGlow = DshGlyphs.sparkle;
 
-  /// Displayed with the system Dynamic Island: the island at the top of the screen.
+  /// 用系统灵动岛显示: the island at the top of the screen.
   static const systemIsland = DshGlyphs.deviceMobile;
 
-  /// Lift restrictions, its "Restrictions lifted"  tag, and its three rules.
+  /// 解除限制, its 「已解除限制」 tag, and its three rules.
   static const unlocks = DshGlyphs.lockSimpleOpen;
   static const unlockSystem = DshGlyphs.gearSix;
   static const unlockSecrets = DshGlyphs.key;
   static const unlockOwnApp = DshGlyphs.browser;
 
-  /// The 'Remove restrictions' confirmation page: what can go wrong, and the disclaimer.
+  /// 解除限制's confirmation page: what can go wrong, and the disclaimer.
   static const riskWarning = DshGlyphs.shieldWarning;
 
-  // ── System permissions (first-launch "Enable by feature" and Settings › System permissions) ──────
+  // ── 系统权限(首次启动的「按功能开启」与 设置 › 系统权限)──────
   static const systemAccess = DshGlyphs.shieldCheck;
   static const fileAccess = DshGlyphs.folderUser;
   static const accessibility = DshGlyphs.scan;
@@ -504,7 +504,7 @@ abstract final class AppIcons {
   static const autostart = DshGlyphs.power;
   static const backgroundPopUp = DshGlyphs.boxArrowUp;
 
-  // ── DS Bot and group chat ───────────────────────────────────────────
+  // ── DS Bot 与群聊 ───────────────────────────────────────────
   static const bot = DshGlyphs.robot;
   static const groupChat = DshGlyphs.chats;
   static const newGroupChat = DshGlyphs.userPlus;
@@ -531,7 +531,7 @@ abstract final class AppIcons {
   static const presetCordis = DshGlyphs.magicWand;
   static const presetPtc = DshGlyphs.cards;
 
-  // ── Forums and community ──────────────────────────────────────────────
+  // ── 论坛与社区 ──────────────────────────────────────────────
   static const forum = DshGlyphs.chats;
   static const community = DshGlyphs.usersFour;
   static const newTopic = DshGlyphs.chatTeardropText;
@@ -545,7 +545,7 @@ abstract final class AppIcons {
   static const mail = DshGlyphs.envelopeSimple;
   static const write = DshGlyphs.notePencil;
 
-  /// Keep writing: the reply keeps talking (not an arrow, which reads as send).
+  /// 接着写: the reply keeps talking (not an arrow, which reads as send).
   static const continueReply = DshGlyphs.chatCenteredDots;
   static const featured = DshGlyphs.sparkle;
   static const bug = DshGlyphs.bug;
@@ -553,7 +553,7 @@ abstract final class AppIcons {
   static const travel = DshGlyphs.suitcase;
   static const calendar = DshGlyphs.calendarBlank;
 
-  /// External channels in the community.
+  /// 社区里的外部渠道。
   static const wechat = DshGlyphs.chatCircleFill;
   static const qq = DshGlyphs.usersThreeFill;
   static const telegram = DshGlyphs.paperPlaneRight;

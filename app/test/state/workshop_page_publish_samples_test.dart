@@ -1,41 +1,9 @@
 import 'package:dsh_app/state/workshop_auth_state.dart';
-import 'package:dsh_app/state/workshop_publication.dart';
 import 'package:dsh_app/state/workshop_publish_state.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';
-import 'workshop_publish_test_support.dart';
-
-WorkshopPublicationInput _longInput() {
-  final base = workshopSampleInput(text: WorkshopSampleText.longChinese);
-  String cut(String value, int max) =>
-      value.runes.length <= max ? value : String.fromCharCodes(value.runes.take(max));
-  return base.copyWith(
-    titleZh: cut(base.titleZh, 120),
-    titleEn: cut(base.titleEn, 120),
-    author: cut(base.author, 256),
-    description: cut(base.description, 512),
-  );
-}
-
-Future<WorkshopPublishSample> _publishReadyLongChinese() async {
-  final harness = PublishHarness();
-  try {
-    await harness.start();
-    if (!harness.controller.selectSource(publishSource) ||
-        !harness.controller.setInput(_longInput())) {
-      throw StateError('Long sample form did not enter the editor');
-    }
-    await harness.controller.prepare();
-    return WorkshopPublishSample(
-      access: harness.container.read(workshopAccessProvider),
-      publish: harness.state,
-    );
-  } finally {
-    await harness.close();
-  }
-}
 
 void _sample<T>(String name, Future<T> Function() factory, void Function(T) verify) {
   test(name, () async => verify(await factory()));
@@ -250,7 +218,7 @@ void main() {
     expect(state.values.map((value) => value.kind), ['pet', 'companion']);
     final pet = state.values.first.initialInput(), companion = state.values.last.initialInput();
     expect(pet.id, 'moon-cat');
-    expect(pet.titleZh, 'Moon White');
+    expect(pet.titleZh, '月白');
     expect(pet.rightsConfirmed, isFalse);
     expect(companion.id, isEmpty);
     expect(companion.titleZh, isEmpty); // No private companion nickname/persona copied.
@@ -310,7 +278,7 @@ void main() {
   });
   for (final (name, factory) in <(String, Future<WorkshopPublishSample> Function())>[
     ('publishReadyShortChinese', publishReadyShortChinese),
-    ('publishReadyLongChinese', _publishReadyLongChinese),
+    ('publishReadyLongChinese', publishReadyLongChinese),
     ('publishReadyEmoji', publishReadyEmoji),
     ('publishReadyEnglish', publishReadyEnglish),
   ]) {

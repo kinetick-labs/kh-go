@@ -58,7 +58,7 @@ void main() {
     expect(tavernIndentParagraphs(''), '');
   });
 
-  testWidgets('Novel indents each paragraph', (tester) async {
+  testWidgets('小说 indents each paragraph', (tester) async {
     await _open(tester, {TavernSettingsController.layoutKey: 'novel'});
     final shown = _greeting(tester);
     expect(shown, startsWith('$_in*旅店的门被风推开'));

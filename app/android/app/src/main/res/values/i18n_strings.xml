@@ -141,7 +141,7 @@
     <string name="pet_wheel_hosts">Hosts</string>
     <string name="pet_wheel_snooze">Hide today</string>
     <string name="pet_wheel_settings">Settings</string>
-    <!-- Her menu while she stays out of the app (She's Always Here) -->
+    <!-- Her menu while she stays out of the app (她一直在) -->
     <string name="pet_companion_talk">Talk with her</string>
     <string name="pet_companion_hint">Say something to her</string>
     <string name="pet_companion_typing">She’s typing</string>
@@ -307,7 +307,7 @@
     <string name="install_failed_title">Runtime install failed</string>
     <string name="install_failed_text">Tap to see what happened</string>
     <string name="service_channel">Local KH Go engine</string>
-    <string name="service_channel_description">Status of the local KH Go runtime</string>
+    <string name="service_channel_description">Status of the local DeepSeek Harness runtime</string>
     <string name="service_starting_safe">Starting local KH Go in Safe mode…</string>
     <string name="service_starting">Starting local KH Go…</string>
     <string name="service_running_safe">Local KH Go in Safe mode (plugins off)</string>

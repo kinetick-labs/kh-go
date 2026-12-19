@@ -1,5 +1,5 @@
 // SillyTavern's own page, as far as preset and card scripts reach for it to
-// show themselves (a preset's Tavern Helper script that builds its own menu, for
+// show themselves (a preset's 酒馆助手 script that builds its own menu, for
 // one): the pieces of ST's context this page truly has, and ST's places for a
 // script's buttons. A piece of the canvas page's script (tavern_canvas.dart),
 // spliced in after tavernCanvasHelpersJs, using what both define (res, call,

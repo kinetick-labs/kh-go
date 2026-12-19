@@ -25,7 +25,7 @@ import 'restricted_settings_guide.dart' show RomFamily;
 const shizukuDownloadUrl = 'https://shizuku.rikka.app/download/';
 
 extension PhoneChannelLabel on PhonePrivilegedMode {
-  /// What Do Not Disturb mode calls this channel.
+  /// What 不打扰模式 calls this channel.
   String label(L10n l10n) => switch (this) {
     PhonePrivilegedMode.off => l10n.phoneDisabled,
     PhonePrivilegedMode.shizuku => 'Shizuku',
@@ -35,7 +35,7 @@ extension PhoneChannelLabel on PhonePrivilegedMode {
   };
 }
 
-/// One-line state of Do Not Disturb Mode for the row on the main page.
+/// One-line state of 不打扰模式 for the row on the main page.
 String dndSummary(PhoneBackgroundStatus bg) {
   final l10n = appL10n;
   if (!bg.androidOk) return l10n.phoneDndRequiresAndroid;
@@ -62,13 +62,13 @@ List<Widget> _spaced(List<Widget> items, Widget gap) => [
   for (final (i, item) in items.indexed) ...[if (i > 0) gap, item],
 ];
 
-/// Root and Sui: under More connection methods, folded until asked for.
+/// Root and Sui: under 更多连接方式, folded until asked for.
 bool _rare(PhonePrivilegedMode mode) => mode == PhonePrivilegedMode.root || mode == PhonePrivilegedMode.sui;
 
 /// The Shizuku app (or a binder it serves), not Sui speaking its interface.
 bool _shizukuInstalled(ShizukuStatus s) => s.provider == 'shizuku' || (s.appInstalled ?? s.installed);
 
-/// Do Not Disturb mode: Agent works on a virtual display through a privileged channel —
+/// 不打扰模式: Agent works on a virtual display through a privileged channel —
 /// Shizuku, Sui, root or the app's own wireless-debugging connection — that
 /// the person picks here. Advanced, off by default; the page says plainly what
 /// each channel needs and why one isn't working.
@@ -133,7 +133,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     if (!_ready) return;
     if (mode == PhonePrivilegedMode.root && !await confirmRisk(context, RiskNotices.rootChannel)) return;
     if (!mounted) return;
-    // Folded back once it works: the row says In use.
+    // Folded back once it works: the row says 使用中.
     if (await _run(() => _phone.setPrivilegedMode(mode), done: context.l10n.phoneDndEnabled) && mounted) {
       setState(() => _open = null);
     }
@@ -326,7 +326,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
         ),
     ];
 
-    // Connection method: the channel in use with the others folded under Change connection method, or the choices themselves.
+    // 连接方式: the channel in use with the others folded under 更换连接方式, or the choices themselves.
     final connection = <Widget>[
       if (using != PhonePrivilegedMode.off) ...[
         ListPageCard(title: l10n.phoneDndChannels, children: _channel(using, bg, open)),
@@ -342,7 +342,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
         ?choices,
     ];
 
-    // More settings: each group a card of its own, 24 apart where a title leads it.
+    // 更多设置: each group a card of its own, 24 apart where a title leads it.
     final options = <ListPageCard>[
       if (using != PhonePrivilegedMode.off && bg.privileged != null) ListPageCard(children: [_keepRow(using, bg.keep)]),
       if (bg.parallelism case final capacity? when status.ready)
@@ -440,7 +440,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     );
   }
 
-  /// Keep for the channel in use, off until the person turns it on: this
+  /// 保持 for the channel in use, off until the person turns it on: this
   /// switch is the only thing that writes it. Consent stays here; reconnect
   /// progress and failures stay visible outside the fold.
   Widget _keepRow(PhonePrivilegedMode mode, PhonePrivilegedKeepStatus keep) {
@@ -521,7 +521,7 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
   }
 
   /// A channel's state word: the accent for the one in use, green for one that
-  /// would work now, quiet otherwise. Root not tried yet is Not checked yet, never a
+  /// would work now, quiet otherwise. Root not tried yet is 尚未检查, never a
   /// failure: su only runs once it is picked.
   (String, Color) _state(PhonePrivilegedMode mode, PhoneBackgroundStatus bg) {
     final l10n = context.l10n;
@@ -567,8 +567,8 @@ class _PhoneDndPageState extends ConsumerState<PhoneDndPage> {
     PhonePrivilegedMode.adb => _adb(bg),
   };
 
-  /// Turn on with X, or Switch to X while another channel is in use (worded per channel:
-  /// Self-connect ADB takes no space after use).
+  /// 用 X 开启, or 改用 X while another channel is in use (worded per channel:
+  /// 自连 ADB takes no space after 用).
   Widget _useButton(PhonePrivilegedMode mode, PhoneBackgroundStatus bg) {
     final l10n = context.l10n;
     return FilledButton(

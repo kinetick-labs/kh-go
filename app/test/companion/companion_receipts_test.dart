@@ -19,11 +19,11 @@ void main() {
       'allowQueue': true,
       'afterExit': 'continue',
       'deadlineTime': '20:00',
-      'outputName': 'Travel expenses.xlsx',
+      'outputName': '差旅小表.xlsx',
     });
     expect(
       parseCompanionReceipts(
-        receiptSpokenExample.replaceFirst('Wait until the computer is on', 'Please have the computer process it now').replaceFirst('Before eight tonight,', '').replaceFirst('I’ll go eat first', 'Stop when I leave'),
+        receiptSpokenExample.replaceFirst('等电脑开了', '请电脑现在处理').replaceFirst('今晚八点前，', '').replaceFirst('我先去吃饭', '我离开就停'),
       ),
       {
         'kind': 'host.receipts_to_sheet',
@@ -31,16 +31,16 @@ void main() {
         'allowQueue': false,
         'afterExit': 'pause',
         'deadlineTime': null,
-        'outputName': 'Travel expenses.xlsx',
+        'outputName': '差旅小表.xlsx',
       },
     );
   });
 
   for (final text in [
     '“$receiptSpokenExample”',
-    'In the story he said: $receiptSpokenExample',
-    'Do not $receiptSpokenExample',
-    'Suppose $receiptSpokenExample',
+    '故事里他说：$receiptSpokenExample',
+    '不要$receiptSpokenExample',
+    '假设$receiptSpokenExample',
   ]) {
     test('J quotation and hypothetical words do not accept a receipt task: $text', () {
       expect(parseCompanionReceipts(text), isNull);
@@ -48,12 +48,12 @@ void main() {
   }
 
   for (final text in [
-    receiptSpokenExample.replaceFirst('four tickets', 'five tickets'),
-    receiptSpokenExample.replaceFirst('eight tonight', 'eight'),
-    receiptSpokenExample.replaceFirst('create a new', 'overwrite'),
-    receiptSpokenExample.replaceFirst('Travel expenses.xlsx', '../Travel expenses.xlsx'),
-    receiptSpokenExample.replaceFirst('I’ll go eat first.', ''),
-    receiptSpokenExample.replaceFirst('I’ll go eat first', 'I’ll go eat first; stop when I leave'),
+    receiptSpokenExample.replaceFirst('这四张票', '这五张票'),
+    receiptSpokenExample.replaceFirst('今晚八点', '八点'),
+    receiptSpokenExample.replaceFirst('新建', '覆盖'),
+    receiptSpokenExample.replaceFirst('差旅小表.xlsx', '../差旅小表.xlsx'),
+    receiptSpokenExample.replaceFirst('我先去吃饭。', ''),
+    receiptSpokenExample.replaceFirst('我先去吃饭', '我先去吃饭，我离开就停'),
   ]) {
     test('J unresolved count overwrite deadline or exit terms ask before any file binding: $text', () {
       expect(parseCompanionReceipts(text)!['operation'], 'clarify');
@@ -61,9 +61,9 @@ void main() {
   }
 
   test('J explicit cancellation has a finite whole-sentence boundary', () {
-    expect(parseCompanionReceipts('Cancel organizing receipts.'), {'kind': 'host.receipts_to_sheet', 'operation': 'cancel'});
-    expect(parseCompanionReceipts('‘Cancel organizing receipts’'), isNull);
-    expect(parseCompanionReceipts('It’s not that I want to cancel organizing receipts'), isNull);
+    expect(parseCompanionReceipts('取消整理票据。'), {'kind': 'host.receipts_to_sheet', 'operation': 'cancel'});
+    expect(parseCompanionReceipts('“取消整理票据”'), isNull);
+    expect(parseCompanionReceipts('不是要取消整理票据'), isNull);
   });
 
   test('J source time fixes tonight before a later retry and never becomes a five-minute deadline', () async {

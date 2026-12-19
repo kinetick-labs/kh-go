@@ -4,7 +4,7 @@
 /// and the two lifecycle verbs that need no browser (`dynamicCordisRunner/*`
 /// of `@deepseek-ai/dsh-cordis-host-runner`).
 ///
-/// Verified against KH Go 0.2.1-rc.2: the generated Remote typings
+/// Verified against DSH 0.2.1-rc.2: the generated Remote typings
 /// (`typert.remote-client.d.ts`, `types/types.d.ts`) and a throwaway
 /// `dsh web` (`inventory` answers `[]` on a fresh Host; `stopFromPanel` and
 /// `undefineFromPanel` answer `session/not-found` for an unknown
@@ -13,10 +13,10 @@
 /// What the official panel does that a native client cannot: approve a run
 /// request, run or update a version with a browser half, and show the
 /// plugin's own interface. The official Client runner executes that code
-/// inside the KH Go Web page, so those stay in the page.
+/// inside the DSH Web page, so those stay in the page.
 ///
 /// Definitions live in the Host process only: an engine restart clears them.
-/// Over the KH Go Remote tunnel `dynamicCordisRunner/*` is not on the
+/// Over the DSH Remote tunnel `dynamicCordisRunner/*` is not on the
 /// allow-list ([CordisApi.canReadCordis] is false).
 library;
 
@@ -67,7 +67,7 @@ class CordisPackage {
   /// Code that runs in the Host process.
   final bool hasHostHalf;
 
-  /// Code that runs inside a KH Go Web page (its interface).
+  /// Code that runs inside a DSH Web page (its interface).
   final bool hasClientHalf;
 }
 
@@ -137,7 +137,7 @@ enum CordisPluginStatus {
   /// Defined, not running.
   idle,
 
-  /// A run waits for someone in a KH Go Web page to allow it.
+  /// A run waits for someone in a DSH Web page to allow it.
   awaitingApproval,
 
   /// The Host half is coming up.
@@ -222,7 +222,7 @@ class CordisPlugin {
 
   bool get running => activeRunId != null;
 
-  /// Some version draws its interface inside a KH Go Web page.
+  /// Some version draws its interface inside a DSH Web page.
   bool get hasInterface => packages.any((p) => p.hasClientHalf);
 
   CordisPluginStatus get status {
@@ -252,7 +252,7 @@ enum CordisStopOutcome {
 
 extension CordisApi on DshClient {
   /// The Host serves the inventory through this client's carrier (not over
-  /// the KH Go Remote tunnel).
+  /// the DSH Remote tunnel).
   bool get canReadCordis => supportsEndpoint('dynamicCordisRunner/inventory');
 
   /// `dynamicCordisRunner/inventory`: every dynamic plugin on the Host, in

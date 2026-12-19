@@ -5,7 +5,7 @@
     {
       "pointer": "/version",
       "kind": "fatal",
-      "message": "Missing version"
+      "message": "缺少 version"
     }
   ]
 }

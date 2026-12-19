@@ -1,99 +1,11 @@
 import 'package:dsh_app/state/workshop_catalog_state.dart';
 import 'package:dsh_app/state/workshop_install_state.dart';
 import 'package:dsh_app/state/workshop_installed_state.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
 import 'package:dsh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';
-import 'workshop_state_support.dart';
-
-String _cut(String value, int max) =>
-    value.runes.length <= max ? value : String.fromCharCodes(value.runes.take(max));
-
-WorkshopEntry _validLongEntry() {
-  final base = workshopSampleInput(text: WorkshopSampleText.longChinese);
-  final input = base.copyWith(
-    id: 'bookshop-cat',
-    titleZh: _cut(base.titleZh, 120),
-    titleEn: _cut(base.titleEn, 120),
-    author: _cut(base.author, 256),
-    description: _cut(base.description, 512),
-  );
-  final metadata = {
-    ...input.declaration('pet'),
-    'sha256': 'a' * 64,
-    'size': 4,
-  };
-  return WorkshopEntry.fromJson({
-    ...metadata,
-    'url': '/market/workshop/pet/bookshop-cat/2.0.0/${metadata['sha256']}.zip',
-    'blockedVersions': const <String>[],
-  });
-}
-
-List<WorkshopEntry> _localTextEntries() => [
-  workshopSampleEntry(),
-  _validLongEntry(),
-  workshopSampleEntry(kind: 'companion', id: 'cloud-traveller', text: WorkshopSampleText.emoji),
-  workshopSampleEntry(id: 'evening-fox', text: WorkshopSampleText.english),
-];
-
-WorkshopCatalogSnapshot _localSnapshot({
-  required List<WorkshopEntry> entries,
-  bool companion = true,
-}) => WorkshopCatalogSnapshot(
-  catalog: WorkshopCatalog.fromJson({
-    'schema': 1,
-    'generatedAt': '2026-11-12T00:00:00.000Z',
-    'features': {'uploads': true, 'companion': companion},
-    'entries': entries.map((entry) => entry.toJson()).toList(),
-    'withdrawn': const <Object?>[],
-  }),
-  fetchedAt: DateTime.utc(2026, 11, 12),
-  stale: false,
-);
-
-Future<WorkshopCatalogState> _localBrowseLoaded({
-  List<WorkshopEntry>? entries,
-  bool companion = true,
-  WorkshopKindFilter kind = WorkshopKindFilter.all,
-  String query = '',
-}) async {
-  final client = StateClient()
-    ..network = _localSnapshot(entries: entries ?? _localTextEntries(), companion: companion);
-  final packages = StatePackages();
-  final repository = StateRepository(client, packages);
-  final container = stateContainer(
-    packages: packages,
-    sources: [StateSource(client, repository)],
-  );
-  try {
-    await container.read(workshopCatalogProvider.notifier).ready;
-    final controller = container.read(workshopCatalogProvider.notifier);
-    controller.setKind(kind);
-    controller.setQuery(query);
-    return await container.read(workshopCatalogProvider);
-  } finally {
-    container.dispose();
-  }
-}
-
-Future<WorkshopCatalogState> browseLoaded() => _localBrowseLoaded();
-Future<WorkshopCatalogState> browseFilteredByKind() =>
-    _localBrowseLoaded(kind: WorkshopKindFilter.companion);
-Future<WorkshopCatalogState> browseFilteredByName() =>
-    _localBrowseLoaded(query: ' EVENING ');
-Future<WorkshopCatalogState> browseFilteredByAuthor() =>
-    _localBrowseLoaded(query: 'Acheng');
-Future<WorkshopCatalogState> browseNoSearchResults() =>
-    _localBrowseLoaded(query: 'Nonexistent character name');
-Future<WorkshopCatalogState> browseCompanionDisabled() => _localBrowseLoaded(
-  entries: _localTextEntries().where((entry) => entry.metadata.kind == 'pet').toList(),
-  companion: false,
-  kind: WorkshopKindFilter.companion,
-);
 
 void _sample<T>(String name, Future<T> Function() factory, void Function(T) verify) {
   test(name, () async => verify(await factory()));
@@ -186,7 +98,7 @@ void main() {
     expect(state.visibleItems, state.items);
     expect(state.localStateKnown, isTrue);
     expect(state.refreshing, isFalse);
-    expect(state.items.map((item) => item.entry.metadata.title['zh']), contains('Cloud Traveler ☁️✨'));
+    expect(state.items.map((item) => item.entry.metadata.title['zh']), contains('云端旅人 ☁️✨'));
     expect(state.items.last.entry.metadata.title['zh'], 'Evening Fox');
   });
   _sample('browseEmpty', browseEmpty, (state) {
@@ -209,7 +121,7 @@ void main() {
   });
   _sample('browseFilteredByAuthor', browseFilteredByAuthor, (state) {
     _catalog(state);
-    expect(state.visibleItems.single.entry.metadata.author, 'Acheng 🎨');
+    expect(state.visibleItems.single.entry.metadata.author, '阿澄 🎨');
   });
   _sample('browseNoSearchResults', browseNoSearchResults, (state) {
     _catalog(state);

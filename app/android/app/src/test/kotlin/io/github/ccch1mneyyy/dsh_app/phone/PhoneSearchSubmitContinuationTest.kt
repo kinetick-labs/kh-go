@@ -89,7 +89,7 @@ class PhoneSearchSubmitContinuationTest {
         assertEquals(1, questions.size)
         assertEquals("example.app", questions.single().packageName)
         assertTrue(questions.single().sentence.contains("Search"))
-        assertTrue(questions.single().sentence.contains("Only send / submit this existing text"))
+        assertTrue(questions.single().sentence.contains("仅发送 / 提交这些现有文字"))
         assertEquals(1, writes)
         assertEquals(1, submits)
         assertEquals(1, closes)

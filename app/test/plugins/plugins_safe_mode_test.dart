@@ -30,6 +30,6 @@ void main() {
       testApp(const PluginsScreen(), overrides: pluginOverrides(fakeHost(client), safeMode: true)),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Can’t install or uninstall plugins in Safe mode'), findsOneWidget);
+    expect(find.textContaining('安全模式下不能安装或卸载插件'), findsOneWidget);
   });
 }

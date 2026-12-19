@@ -37,7 +37,7 @@ class ShareLease {
     if (this.replied) return;
     this.replied = true;
     try { this.result.success(this.valid ? value : SHARE_UNAVAILABLE); }
-    catch (_error) { /* Flutter transport has been retired; the physical lease must still be closed out. */ }
+    catch (_error) { /* Flutter transport 已退休；仍必须完成物理 lease 收束。 */ }
   }
 
   error(error: Error): void {
@@ -46,12 +46,12 @@ class ShareLease {
     try {
       if (!this.valid) this.result.success(SHARE_UNAVAILABLE);
       else if (error instanceof ShareError) this.result.error(error.code, error.message, null);
-      else this.result.error('share_failed', 'System sharing did not complete. Try again.', null);
-    } catch (_error) { /* Do not redeliver an old transport that has already been tried. */ }
+      else this.result.error('share_failed', '系统分享未完成，请重试。', null);
+    } catch (_error) { /* 不重投递已尝试过的旧 transport。 */ }
   }
 }
 
-// Preserve the physical panel lease across plugin instances within the same Ark module; don't treat logical cancellation as panel closure.
+// 同一 Ark 模块内跨插件实例保留物理面板 lease，不把逻辑取消当成面板关闭。
 let activeShare: ShareLease | undefined;
 
 export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
@@ -85,7 +85,7 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
         HmsShareInbox.consumed(binding, call.argument('shareId')).then((consumed: boolean): void => {
           try { result.success(consumed); } catch (_error) { /* Retired transport does not undo consumption. */ }
         }).catch((_error: Error): void => {
-          try { result.error('share_failed', 'Share cache cleanup didn\'t finish.', null); } catch (_replyError) { /* Engine retired. */ }
+          try { result.error('share_failed', '分享缓存收尾未完成。', null); } catch (_replyError) { /* Engine retired. */ }
         });
       }
     } });
@@ -109,16 +109,16 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
     const lease = activeShare;
     if (lease?.plugin === this) {
       lease.valid = false; lease.reply(SHARE_UNAVAILABLE);
-      // preparing is released after the actual IO settles; showing must wait for dismiss or an explicit failure of show.
+      // preparing 在实际 IO 收束后释放；showing 必须等 dismiss 或 show 的明确失败。
     }
   }
 
   private share(call: MethodCall, result: MethodResult): void {
     try {
       const request = parseShareRequest(call.args);
-      if (!canIUse('SystemCapability.Collaboration.SystemShare')) throw new ShareError('unsupported', 'System sharing is unavailable on this device.');
-      if (!this.engine || !this.ability) throw new ShareError('no_ability', 'Please return to the app window before sharing.');
-      if (activeShare) throw new ShareError('busy', 'A share operation is already in progress; please close the system share window first.');
+      if (!canIUse('SystemCapability.Collaboration.SystemShare')) throw new ShareError('unsupported', '系统分享在这台设备上不可用。');
+      if (!this.engine || !this.ability) throw new ShareError('no_ability', '请回到应用窗口后再分享。');
+      if (activeShare) throw new ShareError('busy', '已有分享操作，请先关闭系统分享窗口。');
       const lease = new ShareLease(this, this.engine, this.ability, result, new HmsShareStorage(this.engine.getApplicationContext()));
       activeShare = lease;
       this.prepare(lease, request).catch(async (error: Error): Promise<void> => {
@@ -128,20 +128,20 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
       });
     } catch (error) {
       if (error instanceof ShareError) result.error(error.code, error.message, null);
-      else result.error('share_failed', 'System sharing did not complete. Try again.', null);
+      else result.error('share_failed', '系统分享未完成，请重试。', null);
     }
   }
 
   private check(lease: ShareLease): void {
     if (!lease.valid || lease.closed || activeShare !== lease || this.engine !== lease.engine || this.ability !== lease.ability) {
-      throw new ShareError('cancelled', 'Share window is no longer valid.');
+      throw new ShareError('cancelled', '分享窗口已失效。');
     }
   }
 
   private async prepare(lease: ShareLease, request: ShareRequest): Promise<void> {
     let kit: ShareKit;
     try { kit = await loadShareKit(); }
-    catch (_) { throw new ShareError('unsupported', 'System sharing is unavailable on this device.'); }
+    catch (_) { throw new ShareError('unsupported', '系统分享在这台设备上不可用。'); }
     this.check(lease);
     lease.batch = await lease.storage.outgoing(request, lease.ability.getAbility().context, (): void => this.check(lease));
     this.check(lease);
@@ -153,7 +153,7 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
           uri: fileUri.getUriFromPath(lease.batch.paths[i]),
           title: i === 0 && (request.title || request.subject) ? request.title || request.subject : safeShareName(request.paths[i])
         };
-        // HMS's mixed text+file support is undetermined; do not put plain text into BATCH. Whether the target shows description is pending verification on a real device.
+        // HMS 的文本+文件混合支持未定；不把纯文本放进 BATCH。目标是否呈现 description 待真机核实。
         if (i === 0 && request.text) record.description = request.text;
         records.push(record);
       }
@@ -161,22 +161,22 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
       records.push({ utd: request.link ? 'general.hyperlink' : 'general.plain-text', content: request.text,
         title: request.title || request.subject || undefined });
     }
-    // The local budget leaves room for Want overhead; the platform's final 200KB decision is still handled by show's error return.
-    if (utf8Size(JSON.stringify(records)) > SHARE_METADATA_BUDGET) throw new ShareError('too_large', 'Share description is too long; reduce items or text.');
+    // 本地预算留出 Want 开销；平台 200KB 的最终判定仍由 show 的错误返回处理。
+    if (utf8Size(JSON.stringify(records)) > SHARE_METADATA_BUDGET) throw new ShareError('too_large', '分享描述过长，请减少项目或文字。');
     const data = kit.createData(records[0]);
     for (let i = 1; i < records.length; i++) data.addRecord(records[i]);
     const controller = kit.createController(data);
     lease.controller = controller;
     lease.dismiss = (): void => {
       if (lease.closed) return;
-      // The docs do not guarantee the completed/dismiss order; without seen evidence of success, report only unavailable.
+      // 文档没有保证 completed/dismiss 顺序；没有已见成功证据时只报 unavailable。
       lease.reply(SHARE_UNAVAILABLE); this.close(lease);
     };
     lease.completed = (value: systemShare.ShareOperationResult): void => {
       if (lease.closed) return;
       const name = value?.targetAbilityInfo?.name;
       lease.reply(typeof name === 'string' && name.length > 0 && name.length <= 1024 ? name : SHARE_UNAVAILABLE);
-      // Success events only settle the Dart reply; the dismiss listener and physical panel lease are still retained.
+      // 成功事件只结算 Dart 回包；仍保留 dismiss 监听和物理面板 lease。
     };
     controller.on('dismiss', lease.dismiss);
     controller.on('shareCompleted', lease.completed);
@@ -186,13 +186,13 @@ export default class HmsSharePlugin implements FlutterPlugin, AbilityAware {
     };
     if (request.origin) {
       const density = display.getDefaultDisplaySync().densityPixels;
-      if (!(density > 0) || !Number.isFinite(density)) throw new ShareError('share_failed', 'Unable to read the display scale of the share window.');
+      if (!(density > 0) || !Number.isFinite(density)) throw new ShareError('share_failed', '无法读取分享窗口的显示比例。');
       options.anchor = { windowOffset: { x: request.origin[0] * density, y: request.origin[1] * density },
         size: { width: request.origin[2] * density, height: request.origin[3] * density } };
     }
     this.check(lease);
     lease.showing = true;
-    // show resolve has no user results and doesn't prove the panel closed; only handle explicit rejects.
+    // show resolve 没有用户结果，也不证明面板关闭；只处理明确 reject。
     await controller.show(lease.ability.getAbility().context, options);
   }
 

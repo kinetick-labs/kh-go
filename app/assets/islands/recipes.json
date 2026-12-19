@@ -2,12 +2,12 @@
   "version": 1,
   "release": "0.2.2-rc.1",
   "labels": {
-    "pluginsBack": ["Back to plugins", "Back to plugins"],
-    "more": ["More", "More"],
-    "openRightbar": ["Open right sidebar", "Open right sidebar"],
-    "newTab": ["New tab", "New tab"],
-    "closeSidebar": ["Collapse sidebar", "Collapse sidebar"],
-    "moreViews": ["More conversation views", "More conversation views"]
+    "pluginsBack": ["返回插件", "Back to plugins"],
+    "more": ["更多", "More"],
+    "openRightbar": ["打开右侧边栏", "Open right sidebar"],
+    "newTab": ["新标签页", "New tab"],
+    "closeSidebar": ["收起侧边栏", "Collapse sidebar"],
+    "moreViews": ["更多会话视图", "More conversation views"]
   },
   "official": {
     "settings": ["general", "models", "plugins", "agent-presets", "account"],

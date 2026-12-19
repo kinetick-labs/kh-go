@@ -43,16 +43,16 @@ class FixedPending extends PendingInteractionsController {
   Map<String, PendingKind> build() => initial;
 }
 
-/// Stored drawer view of This device, as shared preferences hold it.
+/// Stored drawer view of 本机, as shared preferences hold it.
 Map<String, Object> storedView(DrawerView view) => {'drawer.view.local.local': jsonEncode(view.toJson())};
 
-/// Two folders over the golden harness' sample conversations: Work (blue)
-/// holds s3 and s4, Study (green, closed) holds s7.
+/// Two folders over the golden harness' sample conversations: 工作 (blue)
+/// holds s3 and s4, 学习 (green, closed) holds s7.
 const sampleFolders = DrawerView(
   loaded: true,
   folders: [
-    DrawerFolder(id: 'f1', name: 'Work', tint: 0, sessionIds: ['s3', 's4']),
-    DrawerFolder(id: 'f2', name: 'Study', tint: 5, collapsed: true, sessionIds: ['s7']),
+    DrawerFolder(id: 'f1', name: '工作', tint: 0, sessionIds: ['s3', 's4']),
+    DrawerFolder(id: 'f2', name: '学习', tint: 5, collapsed: true, sessionIds: ['s7']),
   ],
 );
 

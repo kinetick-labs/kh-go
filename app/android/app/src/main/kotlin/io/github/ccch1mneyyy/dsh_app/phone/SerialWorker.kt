@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong
 /**
  * Every phone action runs here, one at a time, in a single serial queue. Each call has its own
  * time budget that excludes the time spent waiting for the person ([Scope.userWait]: confirmations,
- * pause, handoff), plus an overall cap below KH Go's 660 s MCP timeout. A call that overruns is
+ * pause, handoff), plus an overall cap below DSH's 660 s MCP timeout. A call that overruns is
  * interrupted; if its thread doesn't come back, the worker thread is abandoned and replaced so the
  * queue never wedges behind a stuck driver.
  */

@@ -5,21 +5,21 @@
       "schedule",
       "detail",
       "newChat",
-      { "id": "daily", "icon": "bolt", "label": "Daily", "action": { "type": "send", "text": "Write today's daily report using the template" } }
+      { "id": "daily", "icon": "bolt", "label": "日报", "action": { "type": "send", "text": "按模板写今天的日报" } }
     ]
   },
   "composer": {
     "quickActions": [
-      { "label": "Summarize", "action": { "type": "send", "text": "Summarize the conversation above and list three key points" } },
-      { "label": "Compact", "action": { "type": "command", "name": "compact" } }
+      { "label": "总结", "action": { "type": "send", "text": "总结上面的对话，列三条要点" } },
+      { "label": "压缩", "action": { "type": "command", "name": "compact" } }
     ]
   },
   "emptyState": {
     "suggestions": [
       {
-        "title": "Check today's to-dos",
-        "subtitle": "Read TODO.md in the workspace",
-        "action": { "type": "send", "text": "Read TODO.md and tell me what to do first today" }
+        "title": "看看今天的待办",
+        "subtitle": "读工作区里的 TODO.md",
+        "action": { "type": "send", "text": "读一下 TODO.md，告诉我今天先做什么" }
       }
     ]
   },

@@ -3,16 +3,16 @@
 //
 //   share sheet        a lone `.dshgo` file or a share link → the share-code
 //                      importer (as if opened); a hosted conversation link →
-//                      its replay; a lone character card → Tavern; anything
-//                      else → New chat with the text and attachments in the
+//                      its replay; a lone character card → 酒馆; anything
+//                      else → 新对话 with the text and attachments in the
 //                      composer, not sent
-//   launcher shortcut New chat / Voice input → New chat (listening) · a recent
+//   launcher shortcut  新对话 / 语音输入 → 新对话 (listening) · a recent
 //                      conversation → that conversation, on its host
-//   Quick Settings New conversation
-//   pet screenshot New chat with the image attached, focused and unsent
+//   Quick Settings     新对话
+//   pet screenshot     新对话 with the image attached, focused and unsent
 //   companion phone    back to her room when the task was asked for there;
 //   task               otherwise the app as it was
-//   a file opened with the app that no feature claims → New chat with it attached
+//   a file opened with the app that no feature claims → 新对话 with it attached
 //
 // and keeps the launcher's recent conversations current. Bridges:
 // lib/links/share_intake.dart, lib/links/launcher_entries.dart; the composer
@@ -100,7 +100,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       ref.read(appLinksProvider).add(link.appLink);
       return;
     }
-    // A lone character card goes to Tavern.
+    // A lone character card goes to 酒馆.
     if (share.files case [final file]
         when share.skipped.isEmpty && await isTavernCardFile(File(file.path), file.name)) {
       final ui = ref.read(linkRouterProvider).context ?? (mounted ? context : null);
@@ -109,7 +109,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       if (share.consumption case final consumption?) unawaited(consumption.finish());
       return;
     }
-    // DeepSeek's chat export goes to Tavern too, to be continued there.
+    // DeepSeek's chat export goes to 酒馆 too, to be continued there.
     if (share.files case [final file]
         when share.skipped.isEmpty &&
             file.name.toLowerCase().endsWith('.zip') &&
@@ -128,7 +128,7 @@ class _SystemEntryHostState extends ConsumerState<SystemEntryHost> {
       return;
     }
     // HarmonyOS's and iOS's inboxes hold a batch until it is used. Read after
-    // the answer: shares arriving behind an unanswered "Discard changes?" wait in the
+    // the answer: shares arriving behind an unanswered 「放弃修改？」 wait in the
     // cache, not in memory.
     await _showChat();
     if (!mounted) return ComposeRequest.discardShare(share);

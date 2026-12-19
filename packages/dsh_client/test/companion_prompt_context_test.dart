@@ -9,7 +9,7 @@ void main() {
   late DshClient client;
   late Future<void> Function(HttpRequest) handler;
   final requests = <String>[];
-  const session = 'Conversation &?';
+  const session = '会话 &?';
   Map<String, Object?> capability({String id = session}) => {
     'v': 1,
     'supported': true,
@@ -168,7 +168,7 @@ void main() {
         expect(jsonDecode(await utf8.decoder.bind(req).join()), {
           'sessionId': session,
           'id': line,
-          'text': 'Stay with you on this page.',
+          'text': '陪你看这一页。',
           'saidAtUtc': saidAtUtc,
           'source': {'provider': 'screen-provider', 'model': 'screen-model'},
         });
@@ -177,7 +177,7 @@ void main() {
       await client.appendCompanionScreenLine(
         sessionId: session,
         id: line,
-        text: 'Stay with you on this page.',
+        text: '陪你看这一页。',
         saidAtUtc: saidAtUtc,
         source: const ModelSelection(provider: 'screen-provider', model: 'screen-model'),
       );
@@ -196,12 +196,12 @@ void main() {
         await reply(req, 202, {'ok': true, 'status': 'queued'});
       }
     };
-    await client.appendCompanionScreenLine(sessionId: session, id: id, text: 'The lighthouse is on.',
-      saidAtUtc: 1796126400000, source: const ModelSelection(provider: 'screen', model: 'reader'), saw: 'Blue lighthouse');
+    await client.appendCompanionScreenLine(sessionId: session, id: id, text: '灯塔亮了。',
+      saidAtUtc: 1796126400000, source: const ModelSelection(provider: 'screen', model: 'reader'), saw: '蓝灯塔');
     expect(writes, [
-      {'sessionId': session, 'id': id, 'text': 'The lighthouse is on.', 'saidAtUtc': 1796126400000,
-        'source': {'provider': 'screen', 'model': 'reader'}, 'saw': 'Blue lighthouse'},
-      {'sessionId': session, 'id': id, 'text': 'The lighthouse is on.', 'saidAtUtc': 1796126400000,
+      {'sessionId': session, 'id': id, 'text': '灯塔亮了。', 'saidAtUtc': 1796126400000,
+        'source': {'provider': 'screen', 'model': 'reader'}, 'saw': '蓝灯塔'},
+      {'sessionId': session, 'id': id, 'text': '灯塔亮了。', 'saidAtUtc': 1796126400000,
         'source': {'provider': 'screen', 'model': 'reader'}},
     ]);
   });
@@ -211,8 +211,8 @@ void main() {
       handler = (req) => reply(req, status, {'error': {'code': code}});
       requests.clear();
       await expectLater(client.appendCompanionScreenLine(sessionId: session,
-        id: 'screen::7be024d1-ac33-4aaa-8f66-f4c3fc6b45dc', text: 'The lighthouse is on.', saidAtUtc: 1796126400000,
-        source: const ModelSelection(provider: 'screen', model: 'reader'), saw: 'Blue lighthouse'),
+        id: 'screen::7be024d1-ac33-4aaa-8f66-f4c3fc6b45dc', text: '灯塔亮了。', saidAtUtc: 1796126400000,
+        source: const ModelSelection(provider: 'screen', model: 'reader'), saw: '蓝灯塔'),
         throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', code)));
       expect(requests, ['POST']);
     }
@@ -221,7 +221,7 @@ void main() {
     Future<void> append() => client.appendCompanionScreenLine(
       sessionId: session,
       id: 'screen:bound-session:line-id',
-      text: 'Stay with you on this page.',
+      text: '陪你看这一页。',
       saidAtUtc: 1796126400000,
       source: const ModelSelection(provider: 'screen-provider', model: 'screen-model'),
     );
@@ -270,7 +270,7 @@ void main() {
       client.appendCompanionScreenLine(
         sessionId: session,
         id: 'screen:bound-session:line-id',
-        text: 'Stay with you on this page.',
+        text: '陪你看这一页。',
         saidAtUtc: 1796126400000,
         source: const ModelSelection(provider: 'screen-provider', model: 'screen-model'),
       ),

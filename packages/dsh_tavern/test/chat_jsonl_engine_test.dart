@@ -46,10 +46,10 @@ void main() {
     final Tavern facade = engine;
     final imported = await facade.importChats(id, [
       _file(
-        'Conversation.jsonl',
+        '对话.jsonl',
         [
           _message(
-            'Original{{incglobalvar::unexpected}}text',
+            '原始{{incglobalvar::unexpected}}文本',
             user: true,
             extra: {
               'foreign': {'keep': 7},
@@ -61,23 +61,23 @@ void main() {
           'quickReply': {'unknown': true},
         },
         header: {
-          'foreignHeader': ['Whale🐋'],
+          'foreignHeader': ['鲸🐋'],
         },
       ),
     ]);
     expect(imported.chatIds, hasLength(1));
     final chatId = imported.chatIds.single;
-    expect(imported.chatsByFile['Conversation.jsonl'], chatId);
+    expect(imported.chatsByFile['对话.jsonl'], chatId);
     final path = await facade.path(chatId);
     expect(path, hasLength(1));
-    expect(path.single.text, 'Original{{incglobalvar::unexpected}}text');
+    expect(path.single.text, '原始{{incglobalvar::unexpected}}文本');
     expect(path.single.role, TavernRole.user);
     expect(engine.globalVariables, isEmpty);
     expect(engine.variables(chatId), {'x': 4});
     expect((await facade.character(id))!.chatCount, 1);
     final exported = await facade.exportChat(chatId);
     final document = StChatDocument.decode(exported.first.fileName, exported.first.bytes);
-    expect(document.header['foreignHeader'], ['Whale🐋']);
+    expect(document.header['foreignHeader'], ['鲸🐋']);
     expect(document.messages.single['mes'], path.single.text);
     expect((document.messages.single['extra']! as Map<String, Object?>)['foreign'], {'keep': 7});
     expect(engine.globalVariables, isEmpty);
@@ -145,11 +145,11 @@ void main() {
     final id = await card({
       'description': 'LAST_USER={{lastUserMessage}}',
       'character_book': {
-        'name': 'Lighthouse book',
+        'name': '灯塔书',
         'entries': [
           {
             'id': 1,
-            'keys': ['lighthouse_secret'],
+            'keys': ['灯塔_secret'],
             'content': 'WI_VISIBLE',
             'enabled': true,
             'insertion_order': 100,
@@ -161,8 +161,8 @@ void main() {
     });
     final imported = await engine.importChats(id, [
       _file('hidden.jsonl', [
-        _message('Beginning'),
-        {..._message('lighthouse_secret', user: true), 'is_system': true},
+        _message('开头'),
+        {..._message('灯塔_secret', user: true), 'is_system': true},
       ]),
     ]);
     final chatId = imported.chatIds.single;
@@ -173,22 +173,22 @@ void main() {
       'worldInfo': {'world_info_depth': 10},
     }, chatId: chatId);
     _done(await engine.send(chatId, '').toList());
-    expect(_bodyText(model.bodies.last), isNot(contains('lighthouse_secret')));
+    expect(_bodyText(model.bodies.last), isNot(contains('灯塔_secret')));
     expect(_bodyText(model.bodies.last), isNot(contains('WI_VISIBLE')));
     await engine.setHidden(chatId, hidden.nodeId, false);
     _done(await engine.send(chatId, '').toList());
-    expect(_bodyText(model.bodies.last), contains('lighthouse_secret'));
-    expect(_bodyText(model.bodies.last), contains('LAST_USER=lighthouse_secret'));
+    expect(_bodyText(model.bodies.last), contains('灯塔_secret'));
+    expect(_bodyText(model.bodies.last), contains('LAST_USER=灯塔_secret'));
     expect(_bodyText(model.bodies.last), contains('WI_VISIBLE'));
     final files = await engine.exportChat(chatId);
     final messages = StChatDocument.decode(files.first.fileName, files.first.bytes).messages;
-    expect(messages.firstWhere((message) => message['mes'] == 'lighthouse_secret')['is_system'], isFalse);
+    expect(messages.firstWhere((message) => message['mes'] == '灯塔_secret')['is_system'], isFalse);
     await engine.close();
     engine = await open();
     expect((await engine.path(chatId)).firstWhere((message) => message.nodeId == hidden.nodeId).hidden, isFalse);
     await engine.setHidden(chatId, hidden.nodeId, true);
     _done(await engine.send(chatId, '').toList());
-    expect(_bodyText(model.bodies.last), isNot(contains('lighthouse_secret')));
+    expect(_bodyText(model.bodies.last), isNot(contains('灯塔_secret')));
     expect(_bodyText(model.bodies.last), isNot(contains('WI_VISIBLE')));
   });
 
@@ -196,16 +196,16 @@ void main() {
     final id = await card({
       'scenario': 'CARD_SCENARIO',
       'system_prompt': 'CARD_SYSTEM',
-      'mes_example': '<START>\nUser: CARD_EXAMPLE\nWhale: card answer',
+      'mes_example': '<START>\nUser: CARD_EXAMPLE\n鲸: card answer',
     });
     final imported = await engine.importChats(id, [
       _file(
         'overrides.jsonl',
-        [_message('ask', user: true)],
+        [_message('问', user: true)],
         metadata: {
           'scenario': 'CHAT_SCENARIO',
           'system_prompt': 'CHAT_SYSTEM',
-          'mes_example': '<START>\nUser: CHAT_EXAMPLE\nWhale: chat answer',
+          'mes_example': '<START>\nUser: CHAT_EXAMPLE\n鲸: chat answer',
         },
       ),
     ]);
@@ -224,7 +224,7 @@ void main() {
     final imported = await engine.importChats(id, [
       _file(
         'note.jsonl',
-        [_message('Beginning'), _message('one', user: true)],
+        [_message('开头'), _message('one', user: true)],
         metadata: {
           'note_prompt': 'INTERVAL_NOTE',
           'note_interval': 2,
@@ -249,7 +249,7 @@ void main() {
   test('export during an active turn reads a committed snapshot without cancelling it', () async {
     final id = await card();
     final imported = await engine.importChats(id, [
-      _file('running.jsonl', [_message('ask', user: true)]),
+      _file('running.jsonl', [_message('问', user: true)]),
     ]);
     final chatId = imported.chatIds.single;
     final hold = model.hold();
@@ -257,17 +257,17 @@ void main() {
     await hold.connected;
     final files = await engine.exportChat(chatId);
     expect(files, isNotEmpty);
-    expect(StChatDocument.decode(files.first.fileName, files.first.bytes).messages.first['mes'], 'ask');
+    expect(StChatDocument.decode(files.first.fileName, files.first.bytes).messages.first['mes'], '问');
     expect(hold.cancelled(), isFalse);
-    hold.stream.add(const ModelText('Done'));
+    hold.stream.add(const ModelText('完成'));
     hold.stream.add(const ModelFinished('stop'));
     await hold.stream.close();
-    expect(_done(await events).text, 'Done');
+    expect(_done(await events).text, '完成');
   });
 
   test('a noncurrent regeneration captures its target source and keeps it on the new reply', () async {
     final id = await card({'scenario': 'CARD_SCENARIO'});
-    final rows = [_message('Same question', user: true), _message('Same answer')];
+    final rows = [_message('相同提问', user: true), _message('相同回答')];
     final imported = await engine.importChats(id, [
       _file(
         'main.jsonl',
@@ -341,7 +341,7 @@ void main() {
     final id = await card({'scenario': 'CARD_SCENARIO'});
     await engine.setSettings({'scenarioOverride': 'GLOBAL_SCENARIO'});
     final imported = await engine.importChats(id, [
-      _file('empty.jsonl', [_message('ask', user: true)], metadata: {'scenario': ''}),
+      _file('empty.jsonl', [_message('问', user: true)], metadata: {'scenario': ''}),
     ]);
     final chatId = imported.chatIds.single;
     _done(await engine.send(chatId, '').toList());
@@ -355,7 +355,7 @@ void main() {
 
   test('world_info uses an explicit existing local mapping and exports the original name', () async {
     final id = await card();
-    final source = _file('book.jsonl', [_message('ask', user: true)], metadata: {'world_info': 'Chinese world book'});
+    final source = _file('book.jsonl', [_message('问', user: true)], metadata: {'world_info': '中文世界书'});
     final file = TavernChatFile(fileName: source.fileName, bytes: Uint8List.fromList([10, 10, ...source.bytes]));
     await engine.putLorebook('local-wi', {
       'entries': {
@@ -371,24 +371,24 @@ void main() {
       },
     });
     final unmapped = await engine.importChats(id, [file]);
-    expect(unmapped.notices.join('\n'), contains('book.jsonl:3: World book "Chinese world book" has no local mapping'));
+    expect(unmapped.notices.join('\n'), contains('book.jsonl:3: 世界书“中文世界书”没有本地映射'));
     _done(await engine.send(unmapped.chatIds.single, '').toList());
     expect(_bodyText(model.bodies.last), isNot(contains('MAPPED_WORLD_INFO')));
-    final mapped = await engine.importChats(id, [file], lorebookIds: {'Chinese world book': 'local-wi'});
+    final mapped = await engine.importChats(id, [file], lorebookIds: {'中文世界书': 'local-wi'});
     final chatId = mapped.chatIds.single;
     expect(mapped.notices, isEmpty);
     _done(await engine.send(chatId, '').toList());
     expect(_bodyText(model.bodies.last), contains('MAPPED_WORLD_INFO'));
     final exported = (await engine.exportChat(chatId)).first;
     final header = StChatDocument.decode(exported.fileName, exported.bytes).header;
-    expect((header['chat_metadata']! as Map<String, Object?>)['world_info'], 'Chinese world book');
+    expect((header['chat_metadata']! as Map<String, Object?>)['world_info'], '中文世界书');
     await engine.close();
     engine = await open();
     _done(await engine.send(chatId, '').toList());
     expect(_bodyText(model.bodies.last), contains('MAPPED_WORLD_INFO'));
     final before = (await engine.watchChats().first).length;
     await expectLater(
-      engine.importChats(id, [file], lorebookIds: {'Chinese world book': 'missing'}),
+      engine.importChats(id, [file], lorebookIds: {'中文世界书': 'missing'}),
       throwsA(isA<TavernImportError>()),
     );
     expect(await engine.watchChats().first, hasLength(before));
@@ -481,7 +481,7 @@ void main() {
         'entries': [
           {
             'id': 1,
-            'keys': ['Lighthouse_User'],
+            'keys': ['灯塔_User'],
             'content': 'WI_N={{getvar::n}}',
             'enabled': true,
             'insertion_order': 100,
@@ -491,7 +491,7 @@ void main() {
         ],
       },
     });
-    const raw = '{{incvar::n}}lighthouse_{{user}}';
+    const raw = '{{incvar::n}}灯塔_{{user}}';
     final imported = await engine.importChats(id, [
       _file(
         'first.jsonl',
@@ -506,13 +506,13 @@ void main() {
     _done(await engine.send(chatId, '').toList());
     expect(_bodyText(model.bodies.last), contains('BEFORE=0'));
     expect(_bodyText(model.bodies.last), contains('WI_N=1'));
-    expect((await engine.path(chatId)).first.text, '1lighthouse_User');
+    expect((await engine.path(chatId)).first.text, '1灯塔_User');
     expect(engine.variables(chatId), {'n': 1});
     _done(await engine.send(chatId, '').toList());
     expect(engine.variables(chatId), {'n': 1});
     await engine.close();
     engine = await open();
-    expect((await engine.path(chatId)).first.text, '1lighthouse_User');
+    expect((await engine.path(chatId)).first.text, '1灯塔_User');
   });
 
   test('a hidden first message has its ST pre-WI side effect but remains excluded from history', () async {
@@ -626,7 +626,7 @@ void main() {
     final target = (await engine.path(chatId)).single;
     final done = _done(await engine.continueReply(chatId, target.nodeId).toList());
     expect(done.nodeId, target.nodeId);
-    expect(done.text, 'Hello User Reply');
+    expect(done.text, 'Hello User 回复');
     expect((await engine.path(chatId)).single.text, done.text);
   });
 
@@ -656,11 +656,11 @@ Uint8List _card(Map<String, Object?> fields) => Uint8List.fromList(
       'spec': 'chara_card_v3',
       'spec_version': '3.0',
       'data': {
-        'name': 'whale',
+        'name': '鲸',
         'description': '',
         'personality': '',
         'scenario': '',
-        'first_mes': 'Opening',
+        'first_mes': '开场',
         'mes_example': '',
         'creator_notes': '',
         'system_prompt': '',
@@ -676,7 +676,7 @@ Uint8List _card(Map<String, Object?> fields) => Uint8List.fromList(
   ),
 );
 Map<String, Object?> _message(String text, {bool user = false, Map<String, Object?> extra = const {}}) => {
-  'name': user ? 'User' : 'whale',
+  'name': user ? 'User' : '鲸',
   'is_user': user,
   'is_system': false,
   'send_date': _at.toIso8601String(),
@@ -732,7 +732,7 @@ class _Model extends TavernModelClient {
       _held = null;
       return stream.stream;
     }
-    return Stream.fromIterable([const ModelText('Reply'), const ModelFinished('stop')]);
+    return Stream.fromIterable([const ModelText('回复'), const ModelFinished('stop')]);
   }
 
   void dispose() {

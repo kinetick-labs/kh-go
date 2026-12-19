@@ -58,7 +58,24 @@ final approval = ApprovalRequest(
   reason: 'escalate sandbox to danger-full-access: run the auth tests',
 );
 
-const _fixMarkdown = '''**Cause**: the submit button only disables after the request returns; the `await` between two taps lets the second tap into `submit()` as well. Fix approach: 1. Set `_submitting = true` immediately upon entering `submit()` 2. Reset it in `finally` after the request finishes ```dart Future<void> submit() async { if (_submitting) return; _submitting = true; try { await _api.login(email, password); } finally { _submitting = false; } } ```''';
+const _fixMarkdown = '''**原因**:提交按钮只在请求返回后才禁用,两次点击之间的 `await` 让第二次点击也进了 `submit()`。
+
+修复思路:
+
+1. 进入 `submit()` 时立刻置 `_submitting = true`
+2. 请求结束后在 `finally` 里复位
+
+```dart
+Future<void> submit() async {
+  if (_submitting) return;
+  _submitting = true;
+  try {
+    await _api.login(email, password);
+  } finally {
+    _submitting = false;
+  }
+}
+```''';
 
 const _oldSubmit = '''Future<void> submit() async {
   final result = await _api.login(email, password);
@@ -80,8 +97,8 @@ const _newSubmit = '''Future<void> submit() async {
 /// edit with a diff count, the Android sandbox refusal and a pending approval.
 ChatState conversationState() {
   final items = <ChatItem>[
-    user(1, 'Double-tapping the login button submits repeatedly; help me find where the problem is and fix it while you are at it.'),
-    assistant(2, 'Let me look at the login controller and the relevant call sites first.', reasoning: 'The user says login submits repeatedly. Read login_controller.dart first, then search for call sites of submit.'),
+    user(1, '登录按钮连点会重复提交,帮我看看是哪里的问题,顺便修一下。'),
+    assistant(2, '先看一下登录控制器和相关的调用点。', reasoning: '用户说登录会重复提交。先读 login_controller.dart,再搜一下 submit 的调用点。'),
     tool(
       'call-read',
       'read',
@@ -107,18 +124,18 @@ ChatState conversationState() {
       'old_string': _oldSubmit,
       'new_string': _newSubmit,
     }, result: 'The file has been updated.'),
-    assistant(4, 'Fixed. Run the login-related tests to confirm.'),
+    assistant(4, '改好了,跑一遍登录相关的测试确认一下。'),
     tool(
       'call-sandbox',
       'bash',
-      {'command': 'flutter test test/auth', 'description': 'Run login-related tests'},
+      {'command': 'flutter test test/auth', 'description': '运行登录相关测试'},
       status: ToolStatus.failed,
       result: sandboxRefusal,
     ),
     tool(
       'call-test',
       'bash',
-      {'command': 'flutter test test/auth', 'description': 'Run login-related tests', 'sandbox_permissions': 'danger-full-access'},
+      {'command': 'flutter test test/auth', 'description': '运行登录相关测试', 'sandbox_permissions': 'danger-full-access'},
       status: ToolStatus.awaitingApproval,
       pending: approval,
     ),
@@ -126,7 +143,7 @@ ChatState conversationState() {
   return ChatState(
     items: items,
     running: true,
-    title: 'Fix repeated login submission',
+    title: '修复登录重复提交',
     approvals: [approval],
     loading: false,
     model: const ModelSelection(provider: 'deepseek-official', model: 'deepseek-v4-pro', reasoningEffort: 'high'),
@@ -136,7 +153,7 @@ ChatState conversationState() {
 /// Mid-stream: a collapsed tool group, then an answer still arriving.
 ChatState streamingState() {
   final items = <ChatItem>[
-    user(1, 'How are the tests organized in this project?'),
+    user(1, '这个项目的测试是怎么组织的?'),
     tool('c1', 'glob', {'pattern': '**/*_test.dart'}, result: '12 files'),
     tool('c2', 'read', {'file_path': '/root/workspace/app/test/widget_test.dart'}),
     tool('c3', 'bash', {'command': 'flutter test --reporter compact'}, result: '\x1B[32m+42\x1B[0m: All tests passed!'),
@@ -144,21 +161,21 @@ ChatState streamingState() {
       2,
       '测试分成三层:\n\n- **单元测试**放在 `test/unit/`,只测纯 Dart 逻辑;\n'
       '- **组件测试**在 `test/widgets/`,用 `pumpWidget` 渲染单个页面;\n'
-      '- Integration tests live in `integration_test/` and need a real device or emulator',
-      reasoning: 'Find the test files first, then look at the results.',
+      '- 集成测试在 `integration_test/`,需要真机或模拟器',
+      reasoning: '先找测试文件,再看看运行结果。',
       streaming: true,
     ),
   ];
   return ChatState(
     items: items,
     running: true,
-    title: 'Test structure',
+    title: '测试结构',
     loading: false,
     model: const ModelSelection(provider: 'deepseek-official', model: 'deepseek-flash', reasoningEffort: 'low'),
   );
 }
 
-/// The same conversation after 'Allow all for this conversation': the pending call runs on.
+/// The same conversation after "本对话都允许": the pending call runs on.
 ChatState autoApproveState() {
   final base = conversationState();
   return ChatState(

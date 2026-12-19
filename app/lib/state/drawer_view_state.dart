@@ -2,7 +2,7 @@
 // colour or emoji mark, collapsible, reorderable), a sort order, quiet status
 // filters and multi-select.
 //
-// The official KH Go has nothing to hang folders on: `session/*` carries
+// The official DSH has nothing to hang folders on: `session/*` carries
 // titles, `workspace/*` directory workspaces, pins and the archived set, and
 // the settings document is a validated schema. So folders live on this phone,
 // per host, in shared preferences — like the workspace pins and groups in
@@ -450,7 +450,7 @@ class DrawerSelectionController extends Notifier<Set<String>?> {
     state = current.contains(id) ? ({...current}..remove(id)) : {...current, id};
   }
 
-  /// Chooses exactly [ids] (Select all / Deselect all).
+  /// Chooses exactly [ids] (全选 / 取消全选).
   void setAll(Iterable<String> ids) {
     if (state != null) state = ids.toSet();
   }
@@ -782,7 +782,7 @@ final class FilteredBlock extends DrawerBlock {
 }
 
 /// The drawer list as blocks. Every conversation shows once: in its folder
-/// if it has one, else under Pinned if pinned, else under its day.
+/// if it has one, else under 置顶 if pinned, else under its day.
 List<DrawerBlock> drawerBlocks({
   required List<SessionSummary> sessions,
   required List<String> pinnedIds,
@@ -854,7 +854,7 @@ List<DrawerBlock> drawerBlocks({
   return blocks;
 }
 
-/// What Select all picks: every conversation on screen (members of a collapsed
+/// What 全选 picks: every conversation on screen (members of a collapsed
 /// folder are not).
 List<String> drawerSelectableIds(List<DrawerBlock> blocks) => [
   for (final block in blocks)

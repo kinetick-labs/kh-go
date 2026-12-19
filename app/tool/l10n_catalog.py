@@ -67,8 +67,8 @@ def object_fields(value, expected, label):
 
 
 def message_payload(value, label):
-    object_fields(value, ('area', 'en', 'metadata'), label)
-    for field in ('area', 'en'):
+    object_fields(value, ('area', 'zh', 'en', 'metadata'), label)
+    for field in ('area', 'zh', 'en'):
         if not isinstance(value[field], str) or not value[field].strip():
             raise CatalogError(f'{label}: {field} must be a non-empty string')
     meta = value['metadata']
@@ -83,6 +83,7 @@ def message_payload(value, label):
 def source_metrics(entries):
     return {
         'keys': len(entries),
+        'zhCharacters': sum(len(entry['zh']) for entry in entries.values()),
         'enCharacters': sum(len(entry['en']) for entry in entries.values()),
         'enWhitespaceWords': sum(len(entry['en'].split()) for entry in entries.values()),
     }
@@ -92,55 +93,60 @@ def build_snapshot(repo=ROOT):
     parts = Path(repo) / 'app/lib/l10n/parts'
     if not parts.is_dir():
         raise CatalogError('source repository has no app/lib/l10n/parts directory')
-    areas = sorted(p.name[:-7] for p in parts.glob('*_en.arb'))
+    areas = sorted({p.name[:-7] for lang in ('zh', 'en') for p in parts.glob(f'*_{lang}.arb')})
     if not areas:
         raise CatalogError('source catalog is empty')
     entries = {}
     for area in areas:
-        lang = 'en'
-        path = parts / f'{area}_{lang}.arb'
-        if not path.is_file():
-            raise CatalogError(f'{area}: missing {lang} source fragment')
-        data = {lang: read_json(path)}
-        if not isinstance(data[lang], dict):
-            raise CatalogError(f'{area}/{lang}: ARB root must be an object')
-        if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
-            raise CatalogError(f'{area}/{lang}: @@locale does not match the filename')
-        for key, value in data[lang].items():
-            if key.startswith('@') and not key.startswith('@@'):
-                if key[1:] not in data[lang] or not isinstance(value, dict):
-                    raise CatalogError(f'{area}/{lang}/{key}: orphan or non-object metadata')
+        data = {}
+        for lang in ('zh', 'en'):
+            path = parts / f'{area}_{lang}.arb'
+            if not path.is_file():
+                raise CatalogError(f'{area}: missing {lang} source fragment')
+            data[lang] = read_json(path)
+            if not isinstance(data[lang], dict):
+                raise CatalogError(f'{area}/{lang}: ARB root must be an object')
+            if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
+                raise CatalogError(f'{area}/{lang}: @@locale does not match the filename')
+            for key, value in data[lang].items():
+                if key.startswith('@') and not key.startswith('@@'):
+                    if key[1:] not in data[lang] or not isinstance(value, dict):
+                        raise CatalogError(f'{area}/{lang}/{key}: orphan or non-object metadata')
+        zh_keys = {key for key in data['zh'] if not key.startswith('@')}
         en_keys = {key for key in data['en'] if not key.startswith('@')}
-        for key in sorted(en_keys):
+        if zh_keys != en_keys:
+            changed = sorted(zh_keys ^ en_keys)
+            raise CatalogError(f'{area}: zh/en keys differ: {changed}')
+        for key in sorted(zh_keys):
             if not KEY_RE.fullmatch(key):
                 raise CatalogError(f'{area}: invalid message key {key[:80]!r}')
             if key in entries:
                 raise CatalogError(f'{key}: duplicate message across areas')
-            payload = {'area': area, 'en': data['en'][key],
-                       'metadata': data['en'].get('@' + key, {})}
+            payload = {'area': area, 'zh': data['zh'][key], 'en': data['en'][key],
+                       'metadata': data['zh'].get('@' + key, {})}
             message_payload(payload, key)
             entries[key] = {**payload, 'sourceHash': canonical_hash(payload)}
     entries = dict(sorted(entries.items()))
-    return {'format': 'kh-go-i18n-catalog', 'schemaVersion': 1,
+    return {'format': 'dsh-go-i18n-catalog', 'schemaVersion': 1,
             'sourceHashAlgorithm': HASH_ALGORITHM, 'entries': entries,
             'metrics': source_metrics(entries)}
 
 
 def validate_snapshot(snapshot):
     object_fields(snapshot, ('format', 'schemaVersion', 'sourceHashAlgorithm', 'entries', 'metrics'), 'catalog')
-    if snapshot['format'] != 'kh-go-i18n-catalog' or type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion'] != 1:
+    if snapshot['format'] != 'dsh-go-i18n-catalog' or type(snapshot['schemaVersion']) is not int or snapshot['schemaVersion'] != 1:
         raise CatalogError('unsupported catalog format/version')
     if snapshot['sourceHashAlgorithm'] != HASH_ALGORITHM or not isinstance(snapshot['entries'], dict):
         raise CatalogError('unsupported catalog hash algorithm or entries shape')
     for key, entry in snapshot['entries'].items():
         if not KEY_RE.fullmatch(key):
             raise CatalogError('catalog contains an invalid message key')
-        object_fields(entry, ('area', 'en', 'metadata', 'sourceHash'), key)
-        payload = {name: entry[name] for name in ('area', 'en', 'metadata')}
+        object_fields(entry, ('area', 'zh', 'en', 'metadata', 'sourceHash'), key)
+        payload = {name: entry[name] for name in ('area', 'zh', 'en', 'metadata')}
         message_payload(payload, key)
         if entry['sourceHash'] != canonical_hash(payload):
             raise CatalogError(f'{key}: catalog sourceHash mismatch')
-    object_fields(snapshot['metrics'], ('keys', 'enCharacters', 'enWhitespaceWords'), 'catalog metrics')
+    object_fields(snapshot['metrics'], ('keys', 'zhCharacters', 'enCharacters', 'enWhitespaceWords'), 'catalog metrics')
     if any(type(value) is not int or value < 0 for value in snapshot['metrics'].values()):
         raise CatalogError('catalog metrics must be non-negative integers')
     if snapshot['metrics'] != source_metrics(snapshot['entries']):
@@ -150,13 +156,13 @@ def validate_snapshot(snapshot):
 
 def validate_translations(state, locale, known_keys):
     object_fields(state, ('format', 'schemaVersion', 'locale', 'entries'), 'translation state')
-    if state['format'] != 'kh-go-i18n-translations' or type(state['schemaVersion']) is not int or state['schemaVersion'] != 1:
+    if state['format'] != 'dsh-go-i18n-translations' or type(state['schemaVersion']) is not int or state['schemaVersion'] != 1:
         raise CatalogError('unsupported translation state format/version')
     if state['locale'] != locale or not isinstance(state['entries'], dict):
         raise CatalogError('translation state locale or entries shape does not match the request')
     for key, entry in state['entries'].items():
         if key not in known_keys:
-            raise CatalogError(f'{key[:80]!r}: translation key is absent from the source catalog')
+            raise CatalogError(f'{key[:80]!r}: translation key is absent from both source catalogs')
         object_fields(entry, ('text', 'sourceHash', 'translationHash', 'review', 'locked'), key)
         if not isinstance(entry['text'], str) or not entry['text'].strip():
             raise CatalogError(f'{key}: translation text must be non-empty')
@@ -205,7 +211,7 @@ def make_plan(current, previous, locale, state=None):
             else:
                 translation_queue.append(request)
     return {
-        'format': 'kh-go-i18n-plan', 'schemaVersion': 1, 'locale': locale,
+        'format': 'dsh-go-i18n-plan', 'schemaVersion': 1, 'locale': locale,
         'sourceHashAlgorithm': HASH_ALGORITHM, 'sourceDiff': diff,
         'preservedTranslations': kept, 'retiredTranslations': retired, 'freshness': freshness,
         'translationQueue': translation_queue, 'humanReviewQueue': review_queue,

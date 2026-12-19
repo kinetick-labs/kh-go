@@ -66,7 +66,7 @@ void main() {
     expect(s.finish(runRules: false).value, {'a': 0, 'b': 1, 'c': 1, 'mood': 'cold'});
   });
 
-  test('derive inside items reads the KH Go root and concrete instances preserve indices', () {
+  test('derive inside items reads the DSH root and concrete instances preserve indices', () {
     final d = def(
       {
         'seed': {'type': 'integer'},
@@ -665,7 +665,7 @@ void main() {
       rules: [
         rule('bytes', [
           {'type': 'notice', 'text': 'accepted'},
-          {'type': 'prompt', 'text': 'character' * (256 * 1024)},
+          {'type': 'prompt', 'text': '字' * (256 * 1024)},
           state([op('set', '/n', 9)]),
         ]),
       ],

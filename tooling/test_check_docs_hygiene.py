@@ -176,11 +176,11 @@ class DocsHygieneTest(_TempRepoMixin, unittest.TestCase):
         self.write(root, ".gitignore", "AGENTS.local.md\n")
         self.write(root, "docs/architecture.md", (
             "# Arch\n\n"
-            "This development machine is a phone; see `AGENTS.local.md`.\n"
+            "这台开发机是手机，见 `AGENTS.local.md`。\n"
             "See DEVICE_TEST_PROGRESS.md.\n"
         ))
         # Hash-locked file must be exempted.
-        self.write(root, "docs/design/harmonyos/speech-pcm.md", "This development machine is a phone\n")
+        self.write(root, "docs/design/harmonyos/speech-pcm.md", "这台开发机是手机\n")
 
         vs = hygiene.check_private_residue(root)
         self.assertTrue(all(v.path == "docs/architecture.md" for v in vs))

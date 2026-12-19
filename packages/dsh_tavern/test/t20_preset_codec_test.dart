@@ -13,20 +13,20 @@ void main() {
         '\uFEFF\r\n${jsonEncode(_raw({
           'reverse_proxy': 'https://example.invalid/custom',
           'foreign': {
-            'array': [false, null, 'Whale🐳'],
+            'array': [false, null, '鲸🐳'],
           },
         }))}\r\n';
-    final decoded = _codec.decode(source, fileName: r'C:\presets\whale.dsh-preset.json');
-    expect(decoded.name, 'whale');
+    final decoded = _codec.decode(source, fileName: r'C:\presets\鲸.dsh-preset.json');
+    expect(decoded.name, '鲸');
     expect(decoded.envelope, isNull);
     expect(_prompt(decoded)['content'], '{{user}} / {{incvar::n}}');
     expect(decoded.raw['reverse_proxy'], 'https://example.invalid/custom');
     expect(decoded.raw['foreign'], {
-      'array': [false, null, 'Whale🐳'],
+      'array': [false, null, '鲸🐳'],
     });
     _object(decoded.raw['foreign'])['array'] = [];
     expect(decoded.raw['foreign'], {
-      'array': [false, null, 'Whale🐳'],
+      'array': [false, null, '鲸🐳'],
     });
     expect(jsonDecode(_codec.encode(decoded.raw)), decoded.raw);
   });
@@ -39,14 +39,14 @@ void main() {
     final decoded = _codec.decode(jsonEncode(raw));
     expect(decoded.raw, raw);
     expect(decoded.issues, isEmpty);
-    expect(decoded.name, 'Unnamed preset');
+    expect(decoded.name, '未命名预设');
     expect(ChatPreset(decoded.raw).settings['prompts'], isNotEmpty);
   });
 
   test('wrapper extracts explicit target and retains every opaque container', () {
     final wrapper = _wrapper(raw: _raw({'dsh_prefill_target': 'reasoning'}));
     wrapper['metadata'] = {
-      'name': 'Package name',
+      'name': '包名称',
       'future': [1, false],
     };
     wrapper['topFuture'] = {'x': null};
@@ -65,7 +65,7 @@ void main() {
     _object(wrapper['prefill'])['future'] = {'switch': null};
     final original = jsonEncode(wrapper);
     final decoded = _codec.decode(original, fileName: 'fallback.json');
-    expect(decoded.name, 'Package name');
+    expect(decoded.name, '包名称');
     expect(_prefill(decoded.raw), {'enabled': true, 'target': 'reasoning'});
     final retained = decoded.envelope!;
     expect(retained['topFuture'], wrapper['topFuture']);
@@ -558,7 +558,7 @@ void main() {
     expect(preset.sourceText, source);
     expect(preset.summary.hasEnvelope, isTrue);
     expect(preset.summary.createdAt, at);
-    final issue = TavernPresetIssue(path: r'$.p', code: 'note', message: 'Description');
+    final issue = TavernPresetIssue(path: r'$.p', code: 'note', message: '说明');
     final sourceIssues = [issue];
     final result = TavernPresetImportResult(preset, sourceIssues);
     sourceIssues.clear();

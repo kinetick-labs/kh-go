@@ -14,7 +14,7 @@ enum CordisReach {
   /// Not connected yet (or the connection failed).
   offline,
 
-  /// Connected through a carrier without `dynamicCordisRunner/*` (the KH Go
+  /// Connected through a carrier without `dynamicCordisRunner/*` (the DSH
   /// Remote tunnel).
   unsupported,
 

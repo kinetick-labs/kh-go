@@ -22,10 +22,10 @@ void main() {
     );
     await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
-    expect(find.text('Before turning on Phone control'), findsNothing);
+    expect(find.text('开启手机操控前'), findsNothing);
     expect(find.byKey(const Key('phone-background-guide')), findsOneWidget);
-    expect(find.textContaining('Display pop-up windows in the background'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
+    expect(find.textContaining('后台弹出界面'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, '打开系统设置'));
     await tester.pumpAndSettle();
     expect(h.native!.callsOf('openAppDetails'), hasLength(1));
     expect((await SharedPreferences.getInstance()).getBool(phoneBackgroundGuideSeenKey), isTrue);
@@ -37,15 +37,15 @@ void main() {
       const PhoneControlScreen(),
       native: FakePhoneNative(status: {...phoneStatus(a11y: true), 'confirmationNotifications': false}),
     );
-    expect(find.text('Allow pop-up alerts for phone-control notifications'), findsOneWidget);
-    final row = find.ancestor(of: find.text('Notifications'), matching: find.byType(PhoneStepRow));
+    expect(find.text('请允许手机操控通知的弹出提醒'), findsOneWidget);
+    final row = find.ancestor(of: find.text('通知'), matching: find.byType(PhoneStepRow));
     expect(find.descendant(of: row, matching: find.byType(DoneMark)), findsNothing);
-    await tester.tap(find.descendant(of: row, matching: find.text('Turn on')));
+    await tester.tap(find.descendant(of: row, matching: find.text('去开启')));
     await tester.pump();
     expect(h.native!.callsOf('openAppDetails'), hasLength(1));
     h.native!.push({...phoneStatus(a11y: true), 'confirmationNotifications': true});
     await settlePhone(tester);
-    expect(find.text('Notifications'), findsNothing);
+    expect(find.text('通知'), findsNothing);
   });
 
   testWidgets('the help remains scrollable on a narrow screen with large text', (tester) async {
@@ -78,8 +78,8 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -300));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.widgetWithText(TextButton, 'Got it'));
-    await tester.tap(find.widgetWithText(TextButton, 'Got it'));
+    await tester.ensureVisible(find.widgetWithText(TextButton, '知道了'));
+    await tester.tap(find.widgetWithText(TextButton, '知道了'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-background-guide')), findsNothing);
     expect(tester.takeException(), isNull);

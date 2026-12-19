@@ -55,7 +55,7 @@ Widget _motionApp(
 }
 
 ChatState _longConversation({bool running = false}) => ChatState(
-  title: 'Progressive blur motion verification',
+  title: '渐进模糊动效验证',
   loading: false,
   running: running,
   model: testCatalog.defaultSelection,
@@ -92,8 +92,8 @@ void main() {
             body: Align(
               alignment: Alignment.topCenter,
               child: ChatHeader(
-                title: 'Test title',
-                status: const HeaderStatus(StatusTone.ok, 'Local'),
+                title: '测试标题',
+                status: const HeaderStatus(StatusTone.ok, '本机'),
                 scrolledUnder: scrolled,
               ),
             ),
@@ -135,8 +135,8 @@ void main() {
               body: Align(
                 alignment: Alignment.topCenter,
                 child: ChatHeader(
-                  title: 'Test title',
-                  status: const HeaderStatus(StatusTone.ok, 'Local'),
+                  title: '测试标题',
+                  status: const HeaderStatus(StatusTone.ok, '本机'),
                   scrolledUnder: scrolled,
                 ),
               ),
@@ -227,8 +227,8 @@ void main() {
     testWidgets('ChatHeader uses HeaderTitleText when off and zero-jitter TextScramble when on', (tester) async {
       usePhoneView(tester);
       final harness = ChatHarness(session: 's1');
-      final title = ValueNotifier<String>('New chat');
-      final status = ValueNotifier<HeaderStatus>(const HeaderStatus(StatusTone.busy, 'Connecting'));
+      final title = ValueNotifier<String>('新对话');
+      final status = ValueNotifier<HeaderStatus>(const HeaderStatus(StatusTone.busy, '正在连接'));
       addTearDown(() {
         title.dispose();
         status.dispose();
@@ -261,8 +261,8 @@ void main() {
       expect(find.byType(HeaderTitleText), findsNothing);
       expect(find.byType(TextScramble), findsNWidgets(2));
 
-      title.value = 'Fix duplicate login submissions';
-      status.value = const HeaderStatus(StatusTone.ok, 'Local');
+      title.value = '修复登录重复提交';
+      status.value = const HeaderStatus(StatusTone.ok, '本机');
       await tester.pump();
 
       final titleBoxDuring = tester.getSize(find.byType(TextScramble).first);
@@ -270,8 +270,8 @@ void main() {
       expect(tester.getSize(find.byType(TextScramble).first), titleBoxDuring);
 
       await tester.pump(const Duration(milliseconds: 260));
-      expect(find.text('Fix duplicate login submissions'), findsOneWidget);
-      expect(find.text('Local'), findsOneWidget);
+      expect(find.text('修复登录重复提交'), findsOneWidget);
+      expect(find.text('本机'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -323,7 +323,7 @@ void main() {
       expect(tester.getSize(pillScramble), lockedSize);
 
       await tester.pump(const Duration(milliseconds: 280));
-      expect(find.text('V41 Flash Low'), findsOneWidget);
+      expect(find.text('V41 Flash 低'), findsOneWidget);
       expect(find.text('V41 Flash'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
@@ -344,7 +344,7 @@ void main() {
         _motionApp(const ChatScreen(), dynamicToolbar: dynamicToolbar, overrides: harness.overrides),
       );
       await pumpFrames(tester);
-      await tester.enterText(find.byType(TextField), 'Pause for a moment');
+      await tester.enterText(find.byType(TextField), '先停一下');
       await pumpFrames(tester, 2);
       return harness;
     }
@@ -358,19 +358,19 @@ void main() {
       expect(find.byType(ExpandableToolbar), findsOneWidget);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsOneWidget);
       // No modal bottom sheet title bar.
-      expect(find.text('Send mode'), findsNothing);
-      expect(find.text('Steer'), findsOneWidget);
-      expect(find.text('Interrupt and send'), findsOneWidget);
-      expect(find.text('Queue'), findsOneWidget);
+      expect(find.text('发送方式'), findsNothing);
+      expect(find.text('插话'), findsOneWidget);
+      expect(find.text('中断并发送'), findsOneWidget);
+      expect(find.text('排队'), findsOneWidget);
 
       final toolbarRect = tester.getRect(find.byKey(const ValueKey('send-mode-toolbar')));
       final composerRect = tester.getRect(find.byType(Composer));
       expect(toolbarRect.bottom, lessThanOrEqualTo(composerRect.top));
 
-      await tester.tap(find.text('Interrupt and send'));
+      await tester.tap(find.text('中断并发送'));
       await pumpFrames(tester, 5);
 
-      expect(harness.controllers['A']!.sent, ['Pause for a moment']);
+      expect(harness.controllers['A']!.sent, ['先停一下']);
       expect(harness.controllers['A']!.sentModes, [SendMode.interrupt]);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
       expect(tester.takeException(), isNull);
@@ -410,9 +410,9 @@ void main() {
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsOneWidget);
 
       // Quote added after opening the toolbar: tapping Queue must not send.
-      container.read(composerQuoteProvider.notifier).set('A', 'Add quote');
+      container.read(composerQuoteProvider.notifier).set('A', '新增引文');
       await tester.pump();
-      await tester.tap(find.text('Queue'));
+      await tester.tap(find.text('排队'));
       await pumpFrames(tester, 5);
       expect(harness.controllers['A']!.sent, isEmpty);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
@@ -436,11 +436,11 @@ void main() {
       await pumpFrames(tester, 4);
 
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
-      expect(find.text('Send mode'), findsOneWidget);
+      expect(find.text('发送方式'), findsOneWidget);
 
-      await tester.tap(find.text('Queue'));
+      await tester.tap(find.text('排队'));
       await pumpFrames(tester, 4);
-      expect(harness.controllers['A']!.sent, ['Pause for a moment']);
+      expect(harness.controllers['A']!.sent, ['先停一下']);
       expect(harness.controllers['A']!.sentModes, [SendMode.queue]);
       expect(tester.takeException(), isNull);
     });
@@ -453,14 +453,14 @@ void main() {
         await tester.longPress(find.byIcon(AppIcons.send));
         await pumpFrames(tester, 4);
 
-        final steerSemantics = find.semantics.byLabel('Steer');
+        final steerSemantics = find.semantics.byLabel('插话');
         expect(steerSemantics, findsOneWidget);
         final steerNode = tester.getSemantics(find.byKey(const ValueKey('send-mode-steer')));
         expect(steerNode.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         tester.semantics.tap(steerSemantics);
         await pumpFrames(tester, 4);
 
-        expect(harness.controllers['A']!.sent, ['Pause for a moment']);
+        expect(harness.controllers['A']!.sent, ['先停一下']);
         expect(harness.controllers['A']!.sentModes, [SendMode.steer]);
       } finally {
         semantics.dispose();
@@ -556,7 +556,7 @@ void main() {
     );
     await pumpFrames(tester, 10);
 
-    // Scroll both panes up so Chinese text ('Do not forget the two constraints…') passes directly
+    // Scroll both panes up so Chinese text ("两个约束别忘了…") passes directly
     // through the top progressive blur zone and a code block passes through the
     // bottom progressive blur zone above the composer.
     final lists = find.byType(ChatList);
@@ -566,7 +566,7 @@ void main() {
 
     // Expand the inline send-options ExpandableToolbar on the right phone frame.
     final rightField = find.byType(TextField).at(1);
-    await tester.enterText(rightField, 'Pause for now and check the progressive blur boundary together');
+    await tester.enterText(rightField, '先停一下，把渐进模糊边界一起核对');
     await pumpFrames(tester, 3);
     await tester.longPress(find.byIcon(AppIcons.send).last);
     await pumpFrames(tester, 6);

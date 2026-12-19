@@ -174,7 +174,7 @@ void main() {
               host: HostRef.local,
               sessionId: 'b',
               key: 'turn',
-              title: 'Fix duplicate login submission',
+              title: '修复登录重复提交',
               at: clock.now,
               bubble: true,
             ),
@@ -235,7 +235,7 @@ void main() {
               host: HostRef.local,
               sessionId: 'b',
               key: 'turn',
-              title: 'Fix duplicate login submission',
+              title: '修复登录重复提交',
               at: clock.now,
               bubble: true,
             ),
@@ -267,7 +267,7 @@ void main() {
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 400));
 
-      // 6. Dark, on the strip, whale girl.
+      // 6. Dark, on the strip, 鲸娘.
       await fresh();
       c = await shot(
         pack: girl,
@@ -307,7 +307,7 @@ void main() {
               host: HostRef.local,
               sessionId: 'b',
               key: 'e1',
-              title: 'Organize release notes',
+              title: '整理发布说明',
               at: clock.now,
               bubble: true,
             ),

@@ -5,7 +5,7 @@
 // 400 invalid-operation, 404 entry-unavailable, 409 conflict / overridden /
 // apply-failed, 422 invalid-config, 503 host-unavailable, 500
 // recovery-failed, a dropped connection — then bound and bare secrets, and
-// the scope: KH Go's own entries, listed and configurable on the Host, are
+// the scope: DSH's own entries, listed and configurable on the Host, are
 // never read or written from here.
 
 import 'package:dsh_app/state/engine_settings_state.dart';
@@ -113,7 +113,7 @@ void main() {
       expect(state.complete, isFalse);
       expect(state.lazy, isFalse);
       expect(state['cot-translation']!.allLive, isTrue);
-      expect(state[_ns], isNull, reason: 'KH Go 0.2.1 lists no ordinary-only plugin');
+      expect(state[_ns], isNull, reason: 'DSH 0.2.1 lists no ordinary-only plugin');
       expect((rig.c.read(pluginConfigApiProvider)! as BridgePluginConfigApi).supported, isFalse);
       expect(rig.host.requests.where((r) => r.$2 == '/api/settings/describe'), isNotEmpty);
       // Asked once; a refresh does not knock again.
@@ -161,7 +161,7 @@ void main() {
       expect(_state(rig).settingsFor(_ns).valueOf(_language), 'zh');
     });
 
-    test('held edits go in one write; already in effect', () async {
+    test('held edits go in one write; 已生效', () async {
       final rig = await _rig();
       await _open(rig);
       await rig.controller.set(_threads, 4);
@@ -188,12 +188,12 @@ void main() {
       return rig;
     }
 
-    test('409 apply-failed: restored; the edit waits; Retry against the new revision', () async {
+    test('409 apply-failed: restored; the edit waits; 重试 against the new revision', () async {
       final rig = await refused(BridgeOutcome.applyFailed);
       final failure = _failure(rig);
       expect(failure.kind, PluginConfigFailureKind.reloadFailed);
       expect(failure.settled, isTrue);
-      expect(failure.message, 'Previous settings restored');
+      expect(failure.message, '已恢复原设置');
       expect(_state(rig).hasDraft(_ns), isTrue);
       expect(rig.host.entries[_ns]!.user, isEmpty);
       expect(await rig.controller.retry(_ns), isTrue);
@@ -201,11 +201,11 @@ void main() {
       expect(rig.host.entries[_ns]!.user, {'threads': 4});
     });
 
-    test('500 recovery-failed: not restored; Restore original settings sends what was there', () async {
+    test('500 recovery-failed: not restored; 恢复原设置 sends what was there', () async {
       final rig = await refused(BridgeOutcome.recoveryFailed);
       final failure = _failure(rig);
       expect(failure.settled, isFalse);
-      expect(failure.message, "Didn't take effect, and the previous settings couldn't be restored");
+      expect(failure.message, '没能生效，原设置也没能恢复');
       expect(rig.host.entries[_ns]!.user, {'threads': 4});
       expect(await rig.controller.rollback(_ns), isTrue);
       expect((rig.host.writes().last! as Map)['ops'], [
@@ -229,12 +229,12 @@ void main() {
       final state = _state(rig);
       expect(state[_ns], isNull);
       expect(state.entries[_ns]!.configurable, isFalse);
-      expect(state.entries[_ns]!.state, 'failed', reason: 'the page says Plugin not started, not Restore original settings');
+      expect(state.entries[_ns]!.state, 'failed', reason: 'the page says 插件没有启动, not 恢复原设置');
       expect(await rig.controller.rollback(_ns), isFalse, reason: 'the Host has no entry to write to');
       expect(rig.host.unavailable[_ns], ('failed', 'not-active'));
     });
 
-    test('409 conflict: re-read under the edit; Retry goes through', () async {
+    test('409 conflict: re-read under the edit; 重试 goes through', () async {
       final rig = await _rig();
       await _open(rig);
       await rig.controller.set(_threads, 4);
@@ -251,9 +251,9 @@ void main() {
     });
 
     for (final (outcome, kind, message) in [
-      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, 'Set by configuration file'),
-      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, "This change can't be applied"),
-      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, 'Can’t reach the engine'),
+      (BridgeOutcome.overridden, PluginConfigFailureKind.rejected, '由配置文件固定'),
+      (BridgeOutcome.invalidOperation, PluginConfigFailureKind.rejected, '这项改动无法应用'),
+      (BridgeOutcome.hostUnavailable, PluginConfigFailureKind.unreachable, '没能连上引擎'),
     ]) {
       test('${outcome.status} ${outcome.code}: nothing written, said in words', () async {
         final rig = await refused(outcome);
@@ -276,7 +276,7 @@ void main() {
         ..invalidPath = ['threads'];
       await rig.controller.save(_ns);
       expect(_failure(rig).path, ['threads']);
-      expect(_state(rig).settingsFor(_ns).errorOf(_threads), 'Invalid value');
+      expect(_state(rig).settingsFor(_ns).errorOf(_threads), '值不合法');
     });
 
     test('404 entry-unavailable: gone after a re-read, edits with it', () async {
@@ -286,7 +286,7 @@ void main() {
       rig.host.entries.remove(_ns);
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.gone);
-      expect(_failure(rig).message, 'The plugin is no longer running. Refreshed.');
+      expect(_failure(rig).message, '插件已不在运行，已刷新');
       await rig.controller.refresh();
       expect(_state(rig)[_ns], isNull);
       expect(_state(rig).entries.containsKey(_ns), isFalse);
@@ -300,7 +300,7 @@ void main() {
       rig.host.next = BridgeOutcome.lostAfterWrite;
       expect(await rig.controller.save(_ns), isFalse);
       expect(_failure(rig).kind, PluginConfigFailureKind.unknown);
-      expect(_failure(rig).message, 'Connection lost. Settings reloaded.');
+      expect(_failure(rig).message, '连接中断，已重新读取');
       // The write reached the Host (and landed) before its answer was lost.
       await _until(() => rig.host.writes().length == 1, what: 'the write at the Host');
       expect(await rig.controller.retry(_ns), isTrue);
@@ -309,7 +309,7 @@ void main() {
       expect(_state(rig).settingsFor(_ns).valueOf(_threads), 4);
     });
 
-    test('a dropped connection before it landed: re-read, Retry sends it', () async {
+    test('a dropped connection before it landed: re-read, 重试 sends it', () async {
       final rig = await _rig(writeTimeout: const Duration(milliseconds: 150));
       await _open(rig);
       await rig.controller.set(_threads, 4);
@@ -354,14 +354,14 @@ void main() {
       expect(shown.secretConfigured(token), isTrue, reason: 'its presence is still a fact');
       await expectLater(
         rig.controller.setSecret(token, 'tok'),
-        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', 'Needs plugin support')),
+        throwsA(isA<EngineSettingsFailure>().having((e) => e.message, 'message', '需插件适配后设置')),
       );
       expect(rig.host.writes(), isEmpty);
     });
   });
 
   group('scope', () {
-    test('the Host lists KH Go\'s own web server, configurable: no page, no read', () async {
+    test('the Host lists DSH\'s own web server, configurable: no page, no read', () async {
       final rig = await _rig();
       rig.host.entries['webserver'] = webserverEntry();
       await rig.controller.refresh();

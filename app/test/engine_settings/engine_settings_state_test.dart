@@ -121,7 +121,7 @@ void main() {
     expect(await controller().set(depth, 2), isFalse);
     expect(host.mutates(), hasLength(1));
     expect(read().valueOf(depth), 4);
-    expect(read().errorOf(depth), 'Changed elsewhere. Refreshed.');
+    expect(read().errorOf(depth), '刚在别处改过，已刷新');
     controller().clearError(depth);
     expect(read().errorOf(depth), isNull);
   });
@@ -131,9 +131,9 @@ void main() {
     const count = FieldRef('web-deepseek-api', ['count']);
     expect(await controller().set(count, 51), isFalse);
     expect(read().valueOf(count), 10);
-    expect(read().errorOf(count), 'Must be at most 50');
+    expect(read().errorOf(count), '不能大于 50');
     expect(await controller().set(depth, 1.5), isFalse);
-    expect(read().errorOf(depth), 'Enter a whole number');
+    expect(read().errorOf(depth), '请填整数');
   });
 
   test('a home patch locks the namespace, read or refused', () async {
@@ -150,7 +150,7 @@ void main() {
     // Same value as the composition: only the refused write tells.
     host.namespaces['subagent']!.overlay = {'maxDepth': 1};
     expect(await controller().set(depth, 2), isFalse);
-    expect(read().errorOf(depth), 'Set by configuration file');
+    expect(read().errorOf(depth), '由配置文件固定');
     expect(read().isLocked('subagent'), isTrue);
     expect(read().layerOf(active), FieldLayer.locked);
   });
@@ -178,7 +178,7 @@ void main() {
     expect(read().secretWritable(key), isFalse);
     await expectLater(
       controller().setSecret(key, 'sk-other'),
-      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('environment'))),
+      throwsA(isA<EngineSettingsFailure>().having((f) => f.message, 'message', contains('启动环境'))),
     );
   });
 
@@ -254,13 +254,13 @@ void main() {
 
     test('settings errors in words', () {
       String words(String code, String message) => describeSettingsError(DshRemoteException(code, message));
-      expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), 'Must be at least 0');
-      expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), 'Invalid format');
-      expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), 'Set by configuration file');
-      expect(words('settings/conflict', 'changed'), 'Changed elsewhere. Refreshed.');
-      expect(words('credential/rejected', 'env'), contains('environment'));
-      expect(words('gateway/method-not-found', 'no'), 'Not supported by this engine version');
-      expect(describeSettingsError(const DshClosedException('x')), 'Can’t reach the engine');
+      expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), '不能小于 0');
+      expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), '格式不对');
+      expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), '由配置文件固定');
+      expect(words('settings/conflict', 'changed'), '刚在别处改过，已刷新');
+      expect(words('credential/rejected', 'env'), contains('启动环境'));
+      expect(words('gateway/method-not-found', 'no'), '当前引擎版本不支持');
+      expect(describeSettingsError(const DshClosedException('x')), '没能连上引擎');
     });
 
     test('inventory rows: titles, sources, versions, states and presets', () {
@@ -269,14 +269,14 @@ void main() {
       final items = inventoryItems(inventory, bundles);
       final loop = items.global.firstWhere((i) => i.entryId == 'include:agent-loop');
       expect(loop.title, isNot(contains('@deepseek-ai')));
-      expect(loop.source, 'Built into KH Go');
+      expect(loop.source, 'KH Go 内置');
       expect(loop.version, '0.2.1-rc.2');
       expect(loop.status, InventoryStatus.running);
       expect(loop.rowId, 'agent-loop');
       final model = items.global.firstWhere((i) => i.entryId == 'include:subagent-model-selection-settings');
-      expect(model.source, 'Web');
+      expect(model.source, '网页版');
       final hand = items.global.firstWhere((i) => i.entryId == '959f2f0f');
-      expect(hand.source, 'Configuration file');
+      expect(hand.source, '配置文件');
       final off = items.global.firstWhere((i) => i.entryId == 'include:tool-bash');
       expect(off.status, InventoryStatus.off);
       expect(off.enabledIn, isNotEmpty, reason: 'presets provide the bash tool per session');
@@ -290,7 +290,7 @@ void main() {
       expect(remote.description, isNull, reason: 'English one-liners are not shown');
       expect(chineseText(LocalizedText.plain('远程访问')), '远程访问');
       expect(chineseText(LocalizedText.plain('Remote access')), isNull);
-      expect(chineseText(const LocalizedText({'en': 'a', 'zh-cn': 'A'})), 'A');
+      expect(chineseText(const LocalizedText({'en': 'a', 'zh-cn': '甲'})), '甲');
       expect(loop.matches(['agent']), isTrue);
       expect(loop.matches(['nothing-like-this']), isFalse);
     });

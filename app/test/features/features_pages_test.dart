@@ -1,5 +1,5 @@
-// All features and the native mirrors of official pages (Automated tasks, Background tasks,
-// Skills, Permissions, Agent presets): navigation, the RPCs behind their actions, and
+// 全部功能 and the native mirrors of official pages (自动化任务, 后台任务,
+// 技能, 权限, Agent 预设): navigation, the RPCs behind their actions, and
 // goldens (light + dark). Regenerate the goldens with
 // `flutter test --update-goldens test/features/features_pages_test.dart`.
 
@@ -48,7 +48,7 @@ SessionSummary _session(String id, String title) => SessionSummary(
   projections: SessionProjections(1, {'title': title}),
 );
 
-final _sessions = [_session('s1', 'Fix duplicate login button submissions'), _session('s2', 'Daily build check')];
+final _sessions = [_session('s1', '修复登录按钮重复提交'), _session('s2', '每天的构建检查')];
 
 class _Sessions extends SessionsController {
   @override
@@ -92,7 +92,7 @@ ScheduleTask _task(
   sessionId: session,
   kind: kind,
   title: title,
-  prompt: '$title: Organize it and send me a summary.',
+  prompt: '$title：整理一下，发我一段摘要。',
   active: active,
   record: {'id': id, 'kind': kind, 'title': title},
   time: time,
@@ -104,10 +104,10 @@ ScheduleTask _task(
 );
 
 final _tasks = [
-  _task('sch-1', 'Daily report reminder', 'daily', time: '09:00', next: DateTime(2026, 10, 25, 9), last: DateTime(2026, 10, 24, 9)),
-  _task('sch-2', 'Weekly report draft', 'weekly', time: '18:30', weekdays: [1, 2, 3, 4, 5], next: DateTime(2026, 10, 26, 18, 30)),
-  _task('sch-3', 'Check nightly build', 'every', session: 's2', everySeconds: 7200, next: DateTime(2026, 10, 24, 16)),
-  _task('sch-4', 'Remind me to check the release result', 'at', active: false, last: DateTime(2026, 10, 23, 20, 15)),
+  _task('sch-1', '日报提醒', 'daily', time: '09:00', next: DateTime(2026, 10, 25, 9), last: DateTime(2026, 10, 24, 9)),
+  _task('sch-2', '周报草稿', 'weekly', time: '18:30', weekdays: [1, 2, 3, 4, 5], next: DateTime(2026, 10, 26, 18, 30)),
+  _task('sch-3', '检查夜间构建', 'every', session: 's2', everySeconds: 7200, next: DateTime(2026, 10, 24, 16)),
+  _task('sch-4', '提醒我看发布结果', 'at', active: false, last: DateTime(2026, 10, 23, 20, 15)),
 ];
 
 final _jobs = [
@@ -138,9 +138,9 @@ final _jobs = [
 ];
 
 const _skills = [
-  SkillInfo(name: 'code-review', description: 'Review the changes according to team standards and list issues and suggested edits.'),
-  SkillInfo(name: 'pdf', description: 'Read, split, and merge PDFs; extract tables and text.', whenToUse: 'When the user provides a PDF file'),
-  SkillInfo(name: 'release-notes', description: 'Write release notes based on commit records.', modelInvocable: false),
+  SkillInfo(name: 'code-review', description: '按团队规范审查改动，列出问题和修改建议。'),
+  SkillInfo(name: 'pdf', description: '读取、拆分、合并 PDF，提取表格和文字。', whenToUse: '用户给了 PDF 文件时'),
+  SkillInfo(name: 'release-notes', description: '根据提交记录写发布说明。', modelInvocable: false),
 ];
 
 const _presets = [
@@ -212,8 +212,8 @@ Future<void> _pump(
 void main() {
   setUpAll(loadTestFonts);
 
-  group('Automation tasks on HarmonyOS', () {
-    final note = lookupL10n(AppLocale.en).harmonySchedulesLocal;
+  group('自动化任务 on HarmonyOS', () {
+    final note = lookupL10n(AppLocale.zhCN).harmonySchedulesLocal;
 
     Future<void> schedules(WidgetTester tester, {required String os, HostRef host = HostRef.local}) => _pump(
       tester,
@@ -241,7 +241,7 @@ void main() {
     });
   });
 
-  group('All features', () {
+  group('全部功能', () {
     testWidgets('native items push their page; web items deep-link', (tester) async {
       final opened = <DshWebTarget>[];
       await _pump(
@@ -250,66 +250,66 @@ void main() {
         overrides: [..._fixed(), dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target))],
       );
       // The overview card names the conversation the tiles act on.
-      expect(find.text('Currently open chat'), findsOneWidget);
-      expect(find.text('Fix duplicate login button submissions'), findsOneWidget);
+      expect(find.text('当前打开的对话'), findsOneWidget);
+      expect(find.text('修复登录按钮重复提交'), findsOneWidget);
 
       // Native terminal keeps its conversation; no redundant web fallback.
-      await _reveal(tester, find.text('Terminal'));
-      final terminal = find.ancestor(of: find.text('Terminal'), matching: find.byType(FeatureTileFor));
+      await _reveal(tester, find.text('终端'));
+      final terminal = find.ancestor(of: find.text('终端'), matching: find.byType(FeatureTileFor));
       final terminalPage = tester.widget<FeatureTileFor>(terminal).item.native!('s1');
       expect(terminalPage, isA<TerminalPage>());
       expect((terminalPage as TerminalPage).sessionId, 's1');
-      expect(find.descendant(of: terminal, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
+      expect(find.descendant(of: terminal, matching: find.byTooltip('在网页版打开')), findsNothing);
 
       // The row opens the native automation page, without a web fallback.
-      await _reveal(tester, find.text('Automations'));
-      await tester.tap(find.text('Automations'));
+      await _reveal(tester, find.text('自动化任务'));
+      await tester.tap(find.text('自动化任务'));
       await tester.pumpAndSettle();
       expect(find.byType(SchedulesPage), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('返回'));
       await tester.pumpAndSettle();
-      final row = find.ancestor(of: find.text('Automations'), matching: find.byType(FeatureTileFor));
-      expect(find.descendant(of: row, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
+      final row = find.ancestor(of: find.text('自动化任务'), matching: find.byType(FeatureTileFor));
+      expect(find.descendant(of: row, matching: find.byTooltip('在网页版打开')), findsNothing);
       expect(tester.widget<FeatureTileFor>(row).item.native!('s1'), isA<SchedulesPage>());
       expect(opened, isEmpty);
 
-      // Settings shortcuts open the same pages as Settings.
-      await _reveal(tester, find.text('Remote host'));
-      final remote = find.ancestor(of: find.text('Remote host'), matching: find.byType(FeatureTileFor));
+      // Settings shortcuts open the same pages as 设置.
+      await _reveal(tester, find.text('远程主机'));
+      final remote = find.ancestor(of: find.text('远程主机'), matching: find.byType(FeatureTileFor));
       expect(tester.widget<FeatureTileFor>(remote).item.native!(null), isA<RemoteScreen>());
-      expect(find.text('Agent loop'), findsNothing, reason: 'settings live in Settings');
+      expect(find.text('Agent 循环'), findsNothing, reason: 'settings live in 设置');
       expect(opened, isEmpty);
 
-      // Web-only: web version itself.
-      await _reveal(tester, find.text('Web'));
-      await tester.tap(find.text('Web'));
+      // Web-only: 网页版 itself.
+      await _reveal(tester, find.text('网页版'));
+      await tester.tap(find.text('网页版'));
       await pumpFrames(tester);
       expect(opened.last, const DshWebTarget());
     });
 
     testWidgets('settings shortcuts last, then all-settings spanning the grid', (tester) async {
       await _pump(tester, const AllFeaturesPage());
-      await _reveal(tester, find.text('All settings'));
+      await _reveal(tester, find.text('全部设置'));
       Rect card(String title) =>
           tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(FeatureTileFor)).first);
-      final all = tester.getRect(find.ancestor(of: find.text('All settings'), matching: find.byType(GlassSurface)).first);
-      expect(all.left, card('Models').left);
-      expect(all.right, card('Permissions').right);
-      expect(all.left, card('Phone control').left);
-      expect(all.right, card('Remote host').right);
-      expect(all.top - card('Remote host').bottom, 12, reason: 'the grid\'s own gap');
+      final all = tester.getRect(find.ancestor(of: find.text('全部设置'), matching: find.byType(GlassSurface)).first);
+      expect(all.left, card('模型').left);
+      expect(all.right, card('权限').right);
+      expect(all.left, card('手机操控').left);
+      expect(all.right, card('远程主机').right);
+      expect(all.top - card('远程主机').bottom, 12, reason: 'the grid\'s own gap');
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(all.left, 16);
       expect(width - all.right, 16);
 
       // Search over the settings hub: back lands on the hub.
-      await tester.tap(find.text('All settings'));
+      await tester.tap(find.text('全部设置'));
       await pumpFrames(tester, 6);
       expect(find.byType(SettingsSearchPage), findsOneWidget);
       expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
     });
 
-    testWidgets('Quote goes back to the chat, where @ lives', (tester) async {
+    testWidgets('引用 goes back to the chat, where @ lives', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -319,7 +319,7 @@ void main() {
                 child: TextButton(
                   onPressed: () =>
                       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllFeaturesPage())),
-                  child: const Text('Chat'),
+                  child: const Text('聊天'),
                 ),
               ),
             ),
@@ -327,14 +327,14 @@ void main() {
           overrides: _fixed(),
         ),
       );
-      await tester.tap(find.text('Chat'));
+      await tester.tap(find.text('聊天'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsOneWidget);
-      await _reveal(tester, find.text('Reference files and chats'));
-      await tester.tap(find.text('Reference files and chats'));
+      await _reveal(tester, find.text('引用文件和对话'));
+      await tester.tap(find.text('引用文件和对话'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsNothing);
-      expect(find.text('Chat'), findsOneWidget);
+      expect(find.text('聊天'), findsOneWidget);
     });
 
     testWidgets('conversation items are disabled without a conversation', (tester) async {
@@ -347,22 +347,22 @@ void main() {
           dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target)),
         ],
       );
-      expect(find.text('No chat open'), findsOneWidget);
-      expect(find.text('Open a chat first'), findsWidgets);
+      expect(find.text('还没打开对话'), findsOneWidget);
+      expect(find.text('先打开一个对话'), findsWidgets);
       Future<void> tapItem(String title) async {
         await tester.ensureVisible(find.text(title));
         await pumpFrames(tester);
         await tester.tap(find.text(title));
       }
 
-      await tapItem('Background jobs');
-      await tapItem('Terminal');
+      await tapItem('后台任务');
+      await tapItem('终端');
       await pumpFrames(tester);
       expect(find.byType(JobsPage), findsNothing);
       expect(opened, isEmpty);
       // Not bound to a conversation: still opens (the web home here).
-      await _reveal(tester, find.text('Web'));
-      await tester.tap(find.text('Web'));
+      await _reveal(tester, find.text('网页版'));
+      await tester.tap(find.text('网页版'));
       await pumpFrames(tester);
       expect(opened.single, const DshWebTarget());
     });
@@ -385,13 +385,13 @@ void main() {
       settingsProvider.overrideWith(() => _Settings(const AppSettings(loaded: true))),
     ];
 
-    testWidgets('Automated tasks: list from the catalog, filter, delete', (tester) async {
+    testWidgets('自动化任务: list from the catalog, filter, delete', (tester) async {
       carrier.handlers['schedule/catalog'] = (_) => [
         {
           'id': 'sch-1',
           'kind': 'daily',
-          'title': 'Daily report reminder',
-          'prompt': 'Write daily report',
+          'title': '日报提醒',
+          'prompt': '写日报',
           'time': '09:00',
           'timeZone': 'Asia/Shanghai',
           'scheduledAt': '2026-10-25T01:00:00.000Z',
@@ -401,8 +401,8 @@ void main() {
         {
           'id': 'sch-2',
           'kind': 'at',
-          'title': 'View publish result',
-          'prompt': 'View',
+          'title': '看发布结果',
+          'prompt': '看看',
           'scheduledAt': '2026-10-20T01:00:00.000Z',
           'sessionId': 's1',
           'status': 'inactive',
@@ -418,44 +418,44 @@ void main() {
       carrier.handlers['schedule/delete'] = (_) => {'id': 'sch-1', 'deleted': true};
       await _pump(tester, const SchedulesPage(), overrides: live());
 
-      expect(find.text('Daily report reminder'), findsOneWidget);
-      expect(find.text('View publish result'), findsOneWidget);
-      await tester.tap(find.text('Ended 1'));
+      expect(find.text('日报提醒'), findsOneWidget);
+      expect(find.text('看发布结果'), findsOneWidget);
+      await tester.tap(find.text('已结束 1'));
       await pumpFrames(tester);
-      expect(find.text('Daily report reminder'), findsNothing);
-      await tester.tap(find.text('All 2'));
+      expect(find.text('日报提醒'), findsNothing);
+      await tester.tap(find.text('全部 2'));
       await pumpFrames(tester);
 
-      await tester.tap(find.text('Daily report reminder'));
+      await tester.tap(find.text('日报提醒'));
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleDetailPage), findsOneWidget);
-      expect(find.text('Daily at 09:00'), findsOneWidget);
-      expect(find.text('Fix duplicate login button submissions'), findsOneWidget, reason: 'related conversation by title');
+      expect(find.text('每天 09:00'), findsOneWidget);
+      expect(find.text('修复登录按钮重复提交'), findsOneWidget, reason: 'related conversation by title');
 
-      await _reveal(tester, find.text('Delete automation'));
-      await tester.tap(find.text('Delete automation'));
+      await _reveal(tester, find.text('删除任务'));
+      await tester.tap(find.text('删除任务'));
       await tester.pumpAndSettle();
-      final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Delete'));
+      final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '删除'));
       expect(
         delete.style?.foregroundColor?.resolve({}),
         DshColors.of(tester.element(find.byType(AlertDialog))).onDanger,
       );
       expect(find.text('sch-1'), findsNothing);
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.tap(find.widgetWithText(FilledButton, '删除'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('schedule/delete').single, {
         'request': {'sessionId': 's1', 'id': 'sch-1'},
       });
       expect(find.byType(ScheduleDetailPage), findsNothing);
-      expect(find.text('Automation deleted'), findsOneWidget);
+      expect(find.text('任务已删除'), findsOneWidget);
     });
 
-    testWidgets('Run now uses schedule/run for a target-based task, never a second prompt', (tester) async {
+    testWidgets('立即运行 uses schedule/run for a target-based task, never a second prompt', (tester) async {
       final task = ScheduleTask.fromJson({
         'id': 'target',
         'kind': 'daily',
-        'title': 'Daily report reminder',
-        'prompt': 'Write daily report',
+        'title': '日报提醒',
+        'prompt': '写日报',
         'target': {'kind': 'session', 'sessionId': 's1'},
         'time': '09:00',
         'timeZone': 'Asia/Shanghai',
@@ -472,8 +472,8 @@ void main() {
           deviceTimeZoneProvider.overrideWith((ref) async => 'Asia/Shanghai'),
         ],
       );
-      await _reveal(tester, find.text('Run now'));
-      await tester.tap(find.text('Run now'));
+      await _reveal(tester, find.text('立即运行'));
+      await tester.tap(find.text('立即运行'));
       await pumpFrames(tester);
       expect(carrier.argsOf('schedule/run').single, {
         'request': {'id': 'target'},
@@ -481,7 +481,7 @@ void main() {
       expect(carrier.argsOf('session/prompt'), isEmpty);
     });
 
-    testWidgets('Permissions: current via /permission, default via settings', (tester) async {
+    testWidgets('权限: current via /permission, default via settings', (tester) async {
       carrier.handlers['permissionPresets/catalog'] = (_) => {
         'options': [
           {'value': 'read-only', 'name': 'read-only'},
@@ -519,9 +519,9 @@ void main() {
       };
       await _pump(tester, const PermissionPage(sessionId: 's1'), overrides: live());
 
-      expect(find.text('Current chat'), findsOneWidget);
+      expect(find.text('当前对话'), findsOneWidget);
       // First group: current conversation.
-      await tester.tap(find.text('Workspace write').first);
+      await tester.tap(find.text('工作区内修改').first);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('commands/execute').single, {
         'agentId': 's1',
@@ -530,15 +530,15 @@ void main() {
       });
 
       // Full access asks first.
-      await tester.tap(find.text('Full access').last);
+      await tester.tap(find.text('完全权限').last);
       await tester.pumpAndSettle();
-      expect(find.text('Turn on Full access?'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Turn on Full access'), findsOneWidget);
+      expect(find.text('开启完全权限？'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '开启完全权限'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate'), isEmpty);
 
-      await tester.tap(find.text('Read only').last);
+      await tester.tap(find.text('仅可查看').last);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single, {
         'ns': 'permission',
@@ -553,7 +553,7 @@ void main() {
       });
     });
 
-    testWidgets('Agent preset: set the default for new conversations', (tester) async {
+    testWidgets('Agent 预设: set the default for new conversations', (tester) async {
       carrier.handlers['agentPresets/list'] = (_) => {
         'presets': [
           {'id': 'standard', 'order': 1, 'isDefault': true},
@@ -572,11 +572,11 @@ void main() {
         'revision': 2,
       };
       await _pump(tester, const AgentPresetsPage(), overrides: live());
-      expect(find.text('Standard mode'), findsOneWidget);
-      expect(find.text('Default for new chats'), findsOneWidget);
-      await tester.tap(find.text('PTC mode'));
+      expect(find.text('标准模式'), findsOneWidget);
+      expect(find.text('新对话默认'), findsOneWidget);
+      await tester.tap(find.text('PTC 模式'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Use for new chats'));
+      await tester.tap(find.text('设为新对话默认'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/update').single, {
         'ns': 'agent-preset-registry',
@@ -586,23 +586,23 @@ void main() {
     });
 
     for (final outcome in ['requested', 'already-finished']) {
-      testWidgets('Background tasks: confirms stop and reports $outcome', (tester) async {
+      testWidgets('后台任务: confirms stop and reports $outcome', (tester) async {
         carrier.handlers['job/kill'] = (_) => {'outcome': outcome};
         await _pump(
           tester,
           JobsPage(sessionId: 's1', now: _now),
           overrides: [...live(), jobsProvider.overrideWith((ref, id) => Stream.value(_jobs))],
         );
-        expect(find.text('In progress'), findsOneWidget);
-        expect(find.text('Ended · 2'), findsOneWidget);
+        expect(find.text('进行中'), findsOneWidget);
+        expect(find.text('已结束 · 2'), findsOneWidget);
         await tester.tap(find.text('npm run dev -- --host 0.0.0.0'));
         await tester.pumpAndSettle();
         expect(find.byType(JobOutputPage), findsOneWidget);
-        await tester.tap(find.byTooltip('Stop'));
+        await tester.tap(find.byTooltip('停止'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
+        await tester.tap(find.widgetWithText(FilledButton, '停止'));
         await tester.pumpAndSettle();
-        expect(find.text('This job has already ended'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
+        expect(find.text('任务已经结束了'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
         expect(carrier.argsOf('job/kill').single, {
           'request': {'sessionId': 's1', 'jobId': 'job-1'},
         });

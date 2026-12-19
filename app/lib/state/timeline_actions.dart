@@ -1,4 +1,4 @@
-// Changing the Timeline from the phone (KH Go 0.3 `/timeline` channel): pause or
+// Changing the Timeline from the phone (DSH 0.3 `/timeline` channel): pause or
 // resume work, set a task's priority, and leave the agent a note. A pause,
 // resume or note is saved first; the agent hears of it through an ordinary
 // prompt in the session (steering a running turn), written the way the

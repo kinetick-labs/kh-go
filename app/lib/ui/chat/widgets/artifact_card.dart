@@ -30,28 +30,28 @@ import '../../common/expand_reveal.dart';
 import 'change_card.dart' show copyPath;
 import 'chat_card.dart';
 
-/// **Artifact card** at the end of a round: files delivered (`present`) or generated in this round.
+/// 一轮结束时的**产物卡**:这一轮交付(`present`)或生成的文件。
 ///
 /// ```
 /// ┌──────────────────────────────────────┐
-/// │ ▣ Delivered 3 files │
-/// │ [▦] Quarterly sales report.pdf ⋯ │
-/// │     Quarterly summary │
+/// │ ▣ 交付了 3 个文件                     │
+/// │ [▦] 季度销售报告.pdf               ⋯ │
+/// │     季度汇总                          │
 /// │ [▤] trend.png                      ⋯ │
-/// │     Image · PNG · 84.2 KB │
-/// │ All 6 files ⌄                       │
+/// │     图片 · PNG · 84.2 KB              │
+/// │ 全部 6 个文件 ⌄                       │
 /// └──────────────────────────────────────┘
 /// ```
 ///
-/// Tap a row: images / Markdown / text preview in the app; everything else is handed to an app on the phone to open;
-/// ⋯ or long-press: open, open with other apps, share, save to "Downloads", copy path.
+/// 点一行:图片 / Markdown / 文本在 App 里预览,其余交给手机上的应用打开;
+/// ⋯ 或长按:打开、用其他应用打开、分享、存到「下载」、复制路径。
 class ArtifactCard extends StatefulWidget {
   const ArtifactCard({super.key, required this.sessionId, required this.group});
 
   final String sessionId;
   final TurnArtifacts group;
 
-  /// Maximum items listed when collapsed (official Web also uses 4).
+  /// 收起时最多列几个(官方 Web 同为 4)。
   static const shownCount = 4;
 
   @override
@@ -109,17 +109,17 @@ class _ArtifactCardState extends State<ArtifactCard> {
 /// What a file action is doing right now.
 enum _Busy { fetching, opening, saving }
 
-/// One file per row: thumbnail / type icon, file name, description (or type · size), ⋯ actions.
+/// 一个文件一行:缩略图 / 类型图标、文件名、说明(或类型 · 大小),⋯ 操作。
 ///
-/// Action progress and results are written on the description line: success hints stay for 5 seconds and then revert (same as the official version),
-/// Leave failures for the next attempt.
+/// 动作的进度和结果写在说明那一行:成功的提示停 5 秒后恢复(官方同款),
+/// 失败的留到下一次尝试。
 class ArtifactTile extends ConsumerStatefulWidget {
   const ArtifactTile({super.key, required this.sessionId, required this.artifact, this.dense = false});
 
   final String sessionId;
   final Artifact artifact;
 
-  /// Used in the session detail list: smaller left and right padding.
+  /// 会话详情的清单里用:左右留白小一些。
   final bool dense;
 
   @override
@@ -300,7 +300,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
         // The long press is felt above; InkWell's own would buzz a second time.
         enableFeedback: busy,
         child: Padding(
-          // Right 6: the icon is centered in the 40-point tap target for ⋯, and the glyph's right edge lands exactly at 16.
+          // 右 6:⋯ 的 40 点按格里图标居中,字形右缘正好落在 16。
           padding: EdgeInsets.fromLTRB(widget.dense ? 12 : 16, 8, 6, 8),
           child: Row(
             children: [
@@ -362,7 +362,7 @@ class _ArtifactTileState extends ConsumerState<ArtifactTile> {
   }
 }
 
-/// A 40×40 file icon block; images are replaced with a thumbnail (when one is available).
+/// 40×40 的文件图标块;图片换成缩略图(取得到时)。
 class ArtifactThumb extends ConsumerWidget {
   const ArtifactThumb({super.key, required this.sessionId, required this.artifact, this.size = 40});
 
@@ -401,7 +401,7 @@ class ArtifactThumb extends ConsumerWidget {
     return SizedBox.square(
       dimension: size,
       child: DecoratedBox(
-        // Official: the icon base block is 50% white in light mode and 5% white in dark mode, plus a thin outline.
+        // 官方:图标底块浅色 50% 白、深色 5% 白,外加一圈细描边。
         decoration: ShapeDecoration(
           color: Colors.white.withValues(alpha: dark ? 0.05 : 0.5),
           shape: Squircle.border(10, side: border),
@@ -431,7 +431,7 @@ IconData artifactIcon(ArtifactKind kind) => switch (kind) {
   ArtifactKind.other => AppIcons.file,
 };
 
-/// Type colors: follow common office software conventions (PDF red, spreadsheet green, presentation orange, document blue).
+/// 类型色:跟常见办公软件的习惯走(PDF 红、表格绿、演示橙、文档蓝)。
 Color artifactColor(BuildContext context, ArtifactKind kind) {
   final dsh = DshColors.of(context);
   final colors = Theme.of(context).colorScheme;
@@ -445,7 +445,7 @@ Color artifactColor(BuildContext context, ArtifactKind kind) {
   };
 }
 
-/// Operations on artifacts.
+/// 产物的操作。
 enum ArtifactAction {
   preview(AppIcons.preview),
   open(AppIcons.openExternal),
@@ -538,8 +538,8 @@ class _MenuHead extends StatelessWidget {
   }
 }
 
-/// Action menu for an artifact. When [canFetch] = false (the connection cannot read files), only copying the path is available;
-/// [officeToPdf]: the Host can convert Office files into PDF previews.
+/// 一个产物的操作菜单。[canFetch] = false(连接读不了文件)时只能复制路径;
+/// [officeToPdf]:Host 能把 Office 文件转成 PDF 预览。
 Future<ArtifactAction?> showArtifactMenu(
   BuildContext context, {
   required Artifact artifact,
@@ -611,7 +611,7 @@ Future<ArtifactAction?> showArtifactMenu(
               SheetGroup(
                 children: [
                   for (final action in actions)
-                    // Secondary sheet: linear icons, secondary color, no colored background (page-design §4).
+                    // 二级弹层:线性图标、次级色,不铺彩色底(page-design §4)。
                     SettingsTile(
                       icon: action.icon,
                       tinted: false,

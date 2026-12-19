@@ -144,10 +144,10 @@ class VoiceLevelScale {
   /// (`(rmsdB + 2) / 12`) is one.
   static const linear = VoiceLevelScale._(null, null);
 
-  /// Call audio sampling: `((db + 60) / 50).clamp(0, 1)` every 40 ms.
+  /// 通话采音：每 40 ms 一次 `((db + 60) / 50).clamp(0, 1)`。
   static const callCapture = VoiceLevelScale.dbfs(-60, -10);
 
-  /// Read-aloud playback (and cloud dictation recordings): once every 40 ms `((db + 50) / 40).clamp(0, 1)`.
+  /// 朗读播放（和云端听写的录音）：每 40 ms 一次 `((db + 50) / 40).clamp(0, 1)`。
   static const playback = VoiceLevelScale.dbfs(-50, -10);
 
   final double? floorDb;
@@ -168,8 +168,8 @@ class VoiceLevelScale {
   static const _baseGain = 5.0;
 }
 
-/// Large-scale pose of the light (the author's `motion` property): how much seven light blobs converge into one beam, and this beam
-/// Where, how wide when moving, how bright when gathered, and how much corner radius. The default [rest] is the light that follows the sound.
+/// 光的大尺度姿态（作者的 `motion` 属性）：七团光收成一束的程度、这束光
+/// 在哪、移动时多宽、收拢时保持多亮、贴多少圆角。默认 [rest] 就是随声的光。
 @immutable
 class VoiceBeamMotion {
   const VoiceBeamMotion({

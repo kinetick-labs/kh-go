@@ -1,7 +1,7 @@
 // Self-authored data validation only. No network or execution on import.
 // The Host must enforce navigation policy, task ownership, and approval.
-const invalid = () => Object.assign(new Error('Browser tool parameters are invalid or exceed limits.'), { code: 'ERR_IOS_BROWSER_ARGUMENTS' });
-const unsupported = () => Object.assign(new Error('This browser tool is not supported.'), { code: 'ERR_IOS_BROWSER_UNSUPPORTED' });
+const invalid = () => Object.assign(new Error('浏览器工具参数无效或超过限制。'), { code: 'ERR_IOS_BROWSER_ARGUMENTS' });
+const unsupported = () => Object.assign(new Error('不支持此浏览器工具。'), { code: 'ERR_IOS_BROWSER_UNSUPPORTED' });
 const keys = (args, allowed) => {
   if (!args || typeof args !== 'object' || Array.isArray(args) || ![Object.prototype, null].includes(Object.getPrototypeOf(args)) || Object.keys(args).some(key => !allowed.includes(key))) throw invalid();
 };

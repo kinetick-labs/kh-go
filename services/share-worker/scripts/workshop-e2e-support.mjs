@@ -190,7 +190,7 @@ export async function rehearsalFixtures(worker) {
       const manifest = { ...fixture.petManifest(), id };
       manifest.animations.idle.frames[0].ms = ms;
       const bytes = fixture.pet(manifest);
-      return { bytes, meta: fixture.metaFor(bytes, { id, version, minApp: '1.0.0', title: { zh: 'Local practice pet', en: 'Local rehearsal pet' } }) };
+      return { bytes, meta: fixture.metaFor(bytes, { id, version, minApp: '1.0.0', title: { zh: '本地演练小宠物', en: 'Local rehearsal pet' } }) };
     };
     const bytes = fixture.companion();
     const v1 = pet(PET_ID, '1.0.0', 100), v2 = pet(PET_ID, '2.0.0', 125);

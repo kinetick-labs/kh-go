@@ -115,7 +115,7 @@ void main() {
       final twoStarts = choice == _Choice.samePending || choice == _Choice.otherPending;
       final chat = (await tester.runAsync(() async {
         final id = await tavern.createChat('sample-innkeeper');
-        if (twoStarts) await tavern.send(id, 'What is going on outside?').drain<void>();
+        if (twoStarts) await tavern.send(id, '外面怎么了？').drain<void>();
         return id;
       }))!;
       final path = (await tester.runAsync(() => tavern.path(chat)))!;

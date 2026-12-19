@@ -1,4 +1,4 @@
-// Days visited, opened from the drawer's top line: a month of bubbles, one lit
+// 来过的日子, opened from the drawer's top line: a month of bubbles, one lit
 // for each day KH Go was opened (lib/state/visit_days_state.dart). The first
 // time it opens on a day, that day's bubble lights up in front of the person
 // and the counts roll on; the very first day and streaks of 3, 7, 14, 30, 100
@@ -200,7 +200,7 @@ class _VisitCalendarState extends ConsumerState<VisitCalendar> with SingleTicker
                   const TalkHeatmap(),
                   if (stars != null) ...[
                     const SizedBox(height: 20),
-                    // Goes to the project's page, as About's "Star dsh-go"  does.
+                    // Goes to the project's page, as 关于's 「给 dsh-go 点个 star」 does.
                     Pressable(
                       onTap: () => openStarProject(
                         ProviderScope.containerOf(context, listen: false),

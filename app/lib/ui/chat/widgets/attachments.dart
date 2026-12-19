@@ -20,7 +20,7 @@ import 'plus_panel.dart';
 
 export 'plus_panel.dart' show AttachSource;
 
-/// The ＋ panel's tiles alone: without [files] (KH Go Remote stages no files)
+/// The ＋ panel's tiles alone: without [files] (DSH Remote stages no files)
 /// the two photo ones. The chat page opens the whole panel ([showPlusPanel]).
 Future<AttachSource?> showAttachMenu(BuildContext context, {bool files = true}) async {
   final choice = await showPlusPanel(context, files: files);
@@ -138,7 +138,7 @@ class ComposerTray extends StatelessWidget {
   final ValueChanged<DraftAttachment> onRemove;
 
   /// A small label on the tile at the same position (generation mode's
-  /// first frame / last frame), 6 in from its bottom-left corner.
+  /// 首帧 / 尾帧), 6 in from its bottom-left corner.
   final List<Widget?> labels;
 
   static const height = 56 + _overhang;
@@ -334,7 +334,7 @@ class _Thumb extends StatelessWidget {
   final double? aspect;
   final VoidCallback? onTap;
 
-  ///  "Save to album"  /  "Share"  (sent images).
+  /// 「保存到相册」 / 「分享」 (sent images).
   final VoidCallback? onLongPress;
 
   @override
@@ -480,7 +480,7 @@ class FileCard extends StatelessWidget {
     final badge = dsh.identity[tint % dsh.identity.length];
     final onBadge = dsh.onIdentity[tint % dsh.onIdentity.length];
     final meta = [if (ext != null) ext.toUpperCase(), if (bytes != null) formatBytes(bytes!)].join(' · ');
-    // Outer radius 16, padding 8, type block radius 8: concentric inside and out (16 − 8).
+    // 外圆角 16、内边距 8、类型块圆角 8:内外同心(16 − 8)。
     return Container(
       height: height,
       constraints: const BoxConstraints(minWidth: 140, maxWidth: 220),

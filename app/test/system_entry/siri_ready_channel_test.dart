@@ -13,7 +13,7 @@ void main() {
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final ready = Completer<void>();
     final calls = <String>[];
-    const text = 'Test KH Go\nsecond line';
+    const text = '测试 DSH\nsecond line';
 
     Future<void> push(Map<String, Object?> args) async {
       final answer = Completer<void>();

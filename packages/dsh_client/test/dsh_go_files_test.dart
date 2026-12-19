@@ -96,13 +96,13 @@ void main() {
         received.addAll(chunk);
       }
       expect(request.uri.path, '/dsh-go/v1/files/$_request/upload');
-      expect(request.uri.queryParameters, {'stream': 's1', 'name': 'Chinese file.txt', 'mediaType': 'text/plain'});
+      expect(request.uri.queryParameters, {'stream': 's1', 'name': '中文 file.txt', 'mediaType': 'text/plain'});
       expect(request.headers.contentType!.mimeType, 'application/octet-stream');
       request.response.headers.contentType = ContentType.json;
       request.response.write(
         jsonEncode({
           'v': 1,
-          'file': {'handle': _request, 'name': 'Chinese file.txt', 'bytes': 4, 'mediaType': 'text/plain', 'access': 'read'},
+          'file': {'handle': _request, 'name': '中文 file.txt', 'bytes': 4, 'mediaType': 'text/plain', 'access': 'read'},
         }),
       );
       await request.response.close();
@@ -111,7 +111,7 @@ void main() {
       _request,
       Uint8List.fromList([0, 1, 128, 255]),
       stream: 's1',
-      name: 'Chinese file.txt',
+      name: '中文 file.txt',
       mediaType: 'text/plain',
     );
     expect(received, [0, 1, 128, 255]);

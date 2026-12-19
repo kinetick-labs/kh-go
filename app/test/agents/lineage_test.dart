@@ -1,5 +1,5 @@
-// Subagents as first-class conversations: the Subagents tab's lineage tree, the
-// header's 'N subagents' capsule and sheet, and a child conversation's
+// Subagents as first-class conversations: the 子代理 tab's lineage tree, the
+// header's 「N 个子代理」 capsule and sheet, and a child conversation's
 // breadcrumb back to its parent (no model chip there: a child's model is its
 // parent's to route). Goldens in light and dark; header geometry measured.
 //
@@ -34,22 +34,22 @@ import 'support.dart';
 
 ChatState _parentChat() => ChatState(
   loading: false,
-  title: 'Fix duplicate login submissions',
+  title: '修复登录重复提交',
   items: [
-    user(1, 'Fix duplicate login submissions and add tests while you are at it'),
-    assistant(2, 'I am dispatching three subagents to handle it separately: review the changes, add tests, and check the CI logs.'),
+    user(1, '把登录的重复提交修好，顺便补测试'),
+    assistant(2, '我派三个子代理分头处理：审查改动、补测试、查 CI 日志。'),
     tool('call-1', 'subagent', {
-      'description': 'Review changes',
-      'prompt': 'Review changes under lib/auth',
+      'description': '审查改动',
+      'prompt': '审查 lib/auth 下的改动',
     }, result: 'started subagent $reviewerId'),
-    tool('call-2', 'subagent', {'description': 'Add rapid-click tests', 'prompt': 'Add widget tests for rapid clicks on the login page'}, status: ToolStatus.running),
+    tool('call-2', 'subagent', {'description': '补连点的测试', 'prompt': '给登录页补连点的组件测试'}, status: ToolStatus.running),
   ],
 );
 
 ChatState _childChat() => ChatState(
   loading: false,
   title: 'Review the login fix',
-  items: [user(1, 'Review changes under lib/auth and send the result back to the parent conversation with send_message.'), assistant(2, 'The changes look fine: disable the button while submitting and reset it in `finally`. Suggest adding a rapid-click test.')],
+  items: [user(1, '审查 lib/auth 下的改动，结果用 send_message 发回上级对话。'), assistant(2, '改动没问题：提交中禁用按钮，`finally` 里复位。建议补一个连点测试。')],
 );
 
 List<Override> _overrides(ChatHarness harness) => [
@@ -99,28 +99,28 @@ void main() {
   group('details tab', () {
     testWidgets('the tree: states, nesting, the dispatch log under it', (tester) async {
       await _pumpTab(tester);
-      expect(find.text('3 subagents'), findsOneWidget);
-      expect(find.text('Review changes'), findsWidgets);
-      expect(find.text('Check against official docs'), findsOneWidget);
-      expect(find.text('Completed'), findsWidgets);
-      expect(find.text('Running'), findsOneWidget);
-      expect(find.text('Error'), findsOneWidget);
-      expect(find.text('Delegation history'), findsOneWidget);
+      expect(find.text('3 个子代理'), findsOneWidget);
+      expect(find.text('审查改动'), findsWidgets);
+      expect(find.text('对照官方文档'), findsOneWidget);
+      expect(find.text('已完成'), findsWidgets);
+      expect(find.text('运行中'), findsOneWidget);
+      expect(find.text('出错'), findsOneWidget);
+      expect(find.text('派活记录'), findsOneWidget);
       // The running child's time ticks from its open turn.
-      expect(find.textContaining('47 sec'), findsOneWidget);
+      expect(find.textContaining('47 秒'), findsOneWidget);
       // The nested child sits one indent further in.
       final top = tester.getRect(
-        find.descendant(of: find.widgetWithText(SubagentRow, 'Review changes'), matching: find.byType(AgentAvatar)),
+        find.descendant(of: find.widgetWithText(SubagentRow, '审查改动'), matching: find.byType(AgentAvatar)),
       );
       final nested = tester.getRect(
-        find.descendant(of: find.widgetWithText(SubagentRow, 'Check against official docs'), matching: find.byType(AgentAvatar)),
+        find.descendant(of: find.widgetWithText(SubagentRow, '对照官方文档'), matching: find.byType(AgentAvatar)),
       );
       expect(nested.left - top.left, closeTo(SubagentRow.indent, 0.01));
     });
 
     testWidgets('a row opens that conversation, routed through its parent', (tester) async {
       final container = await _pumpTab(tester);
-      await tester.tap(find.widgetWithText(SubagentRow, 'Add rapid-click tests'));
+      await tester.tap(find.widgetWithText(SubagentRow, '补连点的测试'));
       await pumpFrames(tester, 4);
       expect(container.read(currentSessionProvider), testsId);
       expect(
@@ -160,17 +160,17 @@ void main() {
       expect(mutedDot(), findsOneWidget);
     });
 
-    testWidgets('’N subagents’ opens the sheet; a row opens the child', (tester) async {
+    testWidgets('「N 个子代理」 opens the sheet; a row opens the child', (tester) async {
       final container = await _pumpChat(tester, parentId);
       final key = find.byType(HeaderAgentsKey);
       expect(key, findsOneWidget);
       expect(find.descendant(of: key, matching: find.text('3')), findsOneWidget);
-      expect(find.bySemanticsLabel('3 subagents, 1 running'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 个子代理，1 个运行中'), findsOneWidget);
       await tester.tap(key);
       await pumpFrames(tester, 8);
       expect(find.byType(LineageSheet), findsOneWidget);
-      expect(find.text('3 subagents'), findsOneWidget);
-      await tester.tap(find.widgetWithText(SubagentRow, 'Review changes'));
+      expect(find.text('3 个子代理'), findsOneWidget);
+      await tester.tap(find.widgetWithText(SubagentRow, '审查改动'));
       await pumpFrames(tester, 8);
       expect(find.byType(LineageSheet), findsNothing);
       expect(container.read(currentSessionProvider), reviewerId);
@@ -179,10 +179,10 @@ void main() {
     testWidgets('a child: breadcrumb back, named by its task, no model chip', (tester) async {
       final container = await _pumpChat(tester, reviewerId);
       expect(find.byType(HeaderBackKey), findsOneWidget);
-      expect(find.text('Fix duplicate login submissions'), findsOneWidget);
-      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Review changes')), findsOneWidget);
+      expect(find.text('修复登录重复提交'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('审查改动')), findsOneWidget);
       expect(find.byType(ModelChip), findsNothing);
-      // '‹ Parent conversation' replaces ≡, so there is no New conversation key to mirror it.
+      // 「‹ 上级对话」 replaces ≡, so there is no 新对话 key to mirror it.
       expect(find.byKey(const ValueKey('chat-new-chat')), findsNothing);
       // Its own child: one more level down.
       expect(find.descendant(of: find.byType(HeaderAgentsKey), matching: find.text('1')), findsOneWidget);
@@ -191,7 +191,7 @@ void main() {
       expect(container.read(currentSessionProvider), parentId);
     });
 
-    testWidgets('a chat opened over another page goes back to it from ’‹’', (tester) async {
+    testWidgets('a chat opened over another page goes back to it from 「‹」', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -200,7 +200,7 @@ void main() {
               child: TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (context) => ChatScreen(back: (label: 'Buddy Cabin', onTap: Navigator.of(context).maybePop)),
+                    builder: (context) => ChatScreen(back: (label: '伙伴小屋', onTap: Navigator.of(context).maybePop)),
                   ),
                 ),
                 child: const Text('room'),
@@ -213,8 +213,8 @@ void main() {
       await pumpFrames(tester, 4);
       await tester.tap(find.text('room'));
       await pumpFrames(tester, 8);
-      // '‹ Companion Cottage' takes the menu key's place.
-      expect(find.widgetWithText(HeaderBackPill, 'Buddy Cabin'), findsOneWidget);
+      // 「‹ 伙伴小屋」 takes the menu key's place.
+      expect(find.widgetWithText(HeaderBackPill, '伙伴小屋'), findsOneWidget);
       expect(find.byIcon(AppIcons.menu), findsNothing);
       await tester.tap(find.byType(HeaderBackPill));
       await pumpFrames(tester, 8);
@@ -235,19 +235,19 @@ void main() {
       unawaited(
         Navigator.of(below).push(
           MaterialPageRoute<void>(
-            builder: (context) => ChatScreen(back: (label: 'Buddy Cabin', onTap: Navigator.of(context).maybePop)),
+            builder: (context) => ChatScreen(back: (label: '伙伴小屋', onTap: Navigator.of(context).maybePop)),
           ),
         ),
       );
       await pumpFrames(tester, 8);
       // The chat on top only goes back; it starts no new chat of its own.
       expect(find.byKey(const ValueKey('chat-new-chat')), findsNothing);
-      await tester.enterText(find.byType(TextField).last, 'Still there when you return');
+      await tester.enterText(find.byType(TextField).last, '回来还在');
       await pumpFrames(tester, 2);
       await tester.tap(find.byType(HeaderBackPill));
       await pumpFrames(tester, 8);
       expect(find.byType(ChatScreen), findsOneWidget);
-      expect(find.text('Still there when you return'), findsOneWidget);
+      expect(find.text('回来还在'), findsOneWidget);
     });
 
     testWidgets('nothing changes without subagents', (tester) async {
@@ -273,7 +273,7 @@ void main() {
       final capsule = tester.getRect(
         find.descendant(of: find.byType(HeaderAgentsKey), matching: find.byType(GlassSurface)).first,
       );
-      final title = tester.getRect(find.ancestor(of: find.text('Fix duplicate login submissions'), matching: find.byType(GlassSurface)).first);
+      final title = tester.getRect(find.ancestor(of: find.text('修复登录重复提交'), matching: find.byType(GlassSurface)).first);
       expect(capsule.height, closeTo(44, 0.01));
       expect(capsule.height, closeTo(menu.height, 0.01));
       expect(capsule.center.dy, closeTo(menu.center.dy, 0.01));
@@ -295,7 +295,7 @@ void main() {
         find.descendant(of: find.byType(HeaderBackKey), matching: find.byType(GlassSurface)).first,
       );
       final arrow = tester.getRect(find.byIcon(AppIcons.back));
-      final label = tester.getRect(find.text('Fix duplicate login submissions'));
+      final label = tester.getRect(find.text('修复登录重复提交'));
       expect(key.height, closeTo(44, 0.01));
       expect(arrow.left - key.left, closeTo(HeaderBackPill.padding, 0.01));
       expect(key.right - label.right, closeTo(HeaderBackPill.padding, 0.01));

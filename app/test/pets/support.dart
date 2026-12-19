@@ -145,7 +145,7 @@ class FixedPetPrefs extends PetPrefsController {
 /// A running-strip activity for the harness.
 final stripActivity = RunActivity(
   kind: ActivityKind.tool,
-  title: 'Running',
+  title: '跑',
   detail: 'flutter test test/auth',
   detailIsCode: true,
   since: DateTime(2026, 10, 25, 14, 59, 50),
@@ -308,9 +308,9 @@ class _ListStandIn extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Fixed. The login button stays disabled until the request comes back, so repeated taps won’t send a second request.', style: theme.textTheme.bodyLarge),
+          Text('改好了。登录按钮在请求返回前会保持禁用，重复点击不会再发出第二次请求。', style: theme.textTheme.bodyLarge),
           const SizedBox(height: 12),
-          Text('All 12 tests passed.', style: theme.textTheme.bodyLarge),
+          Text('测试 12 项全部通过。', style: theme.textTheme.bodyLarge),
         ],
       ),
     );

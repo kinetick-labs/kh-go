@@ -45,7 +45,7 @@ class FoldClockTest {
         assertTrue(c.dimmed)
         assertTrue(c.expand(dim + 1))
         assertFalse(c.dimmed)
-        // Nothing is due on an open card: it stays, at full, to watch KH Go work.
+        // Nothing is due on an open card: it stays, at full, to watch DSH work.
         assertNull(c.nextAt)
         assertEquals(Tick.NONE, c.tick(100 * card))
         assertEquals(Form.CARD, c.form)
@@ -70,7 +70,7 @@ class FoldClockTest {
         assertEquals(Tick.FOLD, c.tick(fold))
     }
 
-    // ---- 卡片：从胶囊长出来，开着看 KH Go 干活；只有「闲置时自动收起」才收回 ----------------------------
+    // ---- 卡片：从胶囊长出来，开着看 DSH 干活；只有「闲置时自动收起」才收回 ----------------------------
 
     @Test fun theCardStaysOpenUntilTheLineIsTappedAgain() {
         val c = open()

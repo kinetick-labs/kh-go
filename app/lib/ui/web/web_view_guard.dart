@@ -6,10 +6,10 @@
 // (lib/ui/plugins/islands/island_platform.dart,
 // android/.../islands/IslandsPlugin.kt) wraps a WebView's client so the loss is
 // reported instead; this attaches the app's own pages to it (the web page,
-// Web mode's home, the chart preview).
+// 网页模式's home, the chart preview).
 //
 // All WebViews of the app share one renderer: when it goes, every page shows
-//  "Web page closed · Reopen"  and builds a new WebView on demand. The dead one is destroyed
+// 「网页已关闭 · 重新打开」 and builds a new WebView on demand. The dead one is destroyed
 // once no WebViewWidget shows it.
 //
 // The same attach also gives the page `prefers-color-scheme` from the app's own

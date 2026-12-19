@@ -1553,7 +1553,7 @@ class _ScanBuffer {
     final identity = (entry.book.id, entry.uid, keyPath);
     if (_rules.contains(identity)) return;
     if (_rules.length >= worker.limits.maxRules) {
-      _skip(entry, phase, keyPath, 'rule-limit', 'The number of regex rules for this world book evaluation has reached the limit; skipping this candidate.');
+      _skip(entry, phase, keyPath, 'rule-limit', '本次世界书求值的正则规则数量已达上限，跳过此候选。');
     }
     _rules.add(identity);
   }
@@ -1568,7 +1568,7 @@ class _ScanBuffer {
     );
     checkCancelled();
     if (result.status != RegexCompileStatus.compatible) {
-      _skip(entry, phase, keyPath, result.code ?? 'regex-skipped', result.message ?? 'Cannot safely validate the required regex; skipping this candidate.');
+      _skip(entry, phase, keyPath, result.code ?? 'regex-skipped', result.message ?? '无法安全校验所需正则，跳过此候选。');
     }
   }
 
@@ -1678,7 +1678,7 @@ class _ScanBuffer {
         phase,
         keyPath,
         result.code ?? result.compilation.code ?? 'regex-skipped',
-        result.message ?? result.compilation.message ?? 'Cannot safely determine the required regex; skipping this candidate.',
+        result.message ?? result.compilation.message ?? '无法安全判断所需正则，跳过此候选。',
       );
     }
     return result.status == RegexMatchStatus.matched;

@@ -55,10 +55,10 @@ void main() {
     addTearDown(() => temp.deleteSync(recursive: true));
     // Pet sheets stay flat in schema 1; the input ZIP may have one top folder.
     // The combining accent is deliberately kept decomposed, without aliases.
-    const sheet = 'kitten e\u0301.PNG';
-    const model = 'role/e\u0301.MODEL3.JSON';
+    const sheet = '小猫 e\u0301.PNG';
+    const model = '角色/e\u0301.MODEL3.JSON';
     const moc = 'e\u0301.MOC3';
-    const texture = 'sticker e\u0301.PNG';
+    const texture = '贴图 e\u0301.PNG';
     final petPng = workshopPng(), texturePng = workshopPng(1, 1);
     final mocBytes = workshopCharacter()['character/m.moc3']!;
     final petJson = workshopPet();
@@ -66,18 +66,18 @@ void main() {
     final pets = PetLibrary(() async => Directory('${temp.path}/pets'));
     final companion = CompanionPackStore(Directory('${temp.path}/companion'), expectedRuntime: workshopRuntimeDigest());
     await pets.install(workshopZip(temp, {
-      'pet-pack/pack.json': utf8.encode(jsonEncode(petJson)), 'pet-pack/$sheet': petPng,
+      '宠物包/pack.json': utf8.encode(jsonEncode(petJson)), '宠物包/$sheet': petPng,
     }));
     await companion.install(workshopZip(temp, {
       ...workshopRuntime(),
       'character/character.json': utf8.encode(jsonEncode({
-        'schema': 1, 'name': 'Local name', 'model': model,
+        'schema': 1, 'name': '本地名字', 'model': model,
         'author': 'Author', 'license': 'CC0-1.0', 'source': 'https://source.example/cat',
       })),
       'character/$model': utf8.encode(jsonEncode({
         'Version': 3, 'FileReferences': {'Moc': moc, 'Textures': [texture]},
       })),
-      'character/role/$moc': mocBytes, 'character/role/$texture': texturePng,
+      'character/角色/$moc': mocBytes, 'character/角色/$texture': texturePng,
     }).path);
     final http = FakeWorkshopHttp((_, _, _, _) => throw StateError('unexpected network'));
     final client = WorkshopClient(origin: workshopTestOrigin, cacheFile: File('${temp.path}/catalog.json'), http: http);
@@ -96,7 +96,7 @@ void main() {
     expect(((manifest['animations'] as Map)['idle'] as Map)['sheet'], sheet);
     expect(petFiles[sheet], orderedEquals(petPng));
     expect(characterFiles.keys.toSet(), {
-      'character/character.json', 'character/$model', 'character/role/$moc', 'character/role/$texture',
+      'character/character.json', 'character/$model', 'character/角色/$moc', 'character/角色/$texture',
     });
     expect(character.files.toSet(), characterFiles.keys.toSet());
     final config = jsonDecode(utf8.decode(characterFiles['character/character.json']!)) as Map;
@@ -104,8 +104,8 @@ void main() {
     expect(config['model'], model);
     expect((exportedModel['FileReferences'] as Map)['Moc'], moc);
     expect((exportedModel['FileReferences'] as Map)['Textures'], [texture]);
-    expect(characterFiles['character/role/$moc'], orderedEquals(mocBytes));
-    expect(characterFiles['character/role/$texture'], orderedEquals(texturePng));
+    expect(characterFiles['character/角色/$moc'], orderedEquals(mocBytes));
+    expect(characterFiles['character/角色/$texture'], orderedEquals(texturePng));
     for (final (json, prepared) in [(manifest, pet), (config, character)]) {
       for (final key in ['author', 'license', 'source']) {
         expect(json[key], prepared.metadata.toJson()[key]);
@@ -128,8 +128,8 @@ void main() {
     expect(installedConfig['model'], model);
     expect((installedModel['FileReferences'] as Map)['Moc'], moc);
     expect((installedModel['FileReferences'] as Map)['Textures'], [texture]);
-    expect(File('$root/role/$moc').readAsBytesSync(), orderedEquals(mocBytes));
-    expect(File('$root/role/$texture').readAsBytesSync(), orderedEquals(texturePng));
+    expect(File('$root/角色/$moc').readAsBytesSync(), orderedEquals(mocBytes));
+    expect(File('$root/角色/$texture').readAsBytesSync(), orderedEquals(texturePng));
     expect(File('$root/m.moc3').existsSync(), isFalse);
     expect(http.requests, isEmpty);
 

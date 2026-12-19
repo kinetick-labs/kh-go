@@ -1,7 +1,7 @@
-// Launch screen: the overlay sampled frame by frame. Its first frame must be the system picture
+// 启动画面: the overlay sampled frame by frame. Its first frame must be the system picture
 // (same square, same pixels' place), it follows Android 12+'s measured splash before the
 // splash fades, it plays only after the hand-over, and it plays the whale through before it goes
-// — unless tapped away, or with Reduce Motion, when it goes the moment the app is ready.
+// — unless tapped away, or with 减少动画, when it goes the moment the app is ready.
 
 import 'dart:ui' as ui;
 
@@ -342,7 +342,7 @@ void main() {
     });
   });
 
-  testWidgets('Reduce motion: the icon stays still and the layer is gone the moment the app is ready', (tester) async {
+  testWidgets('减少动画: the icon stays still and the layer is gone the moment the app is ready', (tester) async {
     final c = await start(tester, sdk: 30, systemSplash: false, reduceMotion: true);
     await tester.pump();
     expect(c.phase, LaunchPhase.playing);

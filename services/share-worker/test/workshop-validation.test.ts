@@ -157,9 +157,9 @@ it('accepts the theme seam fields and rejects out-of-range values, unknown enums
     shapes: { cornerStyle: 'bevel', bubbleCorners: 'tail', bubbleRadius: 20, cardRadius: 0, codeRadius: 6, composerRadius: 36, bubblePadH: 18, bubblePadV: 10 },
     components: {
       assistantStyle: 'quote', sendButtonStyle: 'outlined', sendButtonShape: 'square', codeHeaderStyle: 'plain', turnDivider: 'dashed', headingStyle: 'marker', bulletStyle: 'diamond', headerTitleFont: 'heading',
-      userLabel: { zh: 'Me', en: 'Me' }, assistantLabel: { en: 'Reply' }, composerHint: { zh: 'Write something' }, assistantAvatar: 'bot.webp', userAvatar: 'me.png',
+      userLabel: { zh: '我', en: 'Me' }, assistantLabel: { en: 'Reply' }, composerHint: { zh: '写点什么' }, assistantAvatar: 'bot.webp', userAvatar: 'me.png',
     },
-    emptyState: { heroStyle: 'seal', heroGlyph: '😀a文b', heroScale: 1.4, greeting: { zh: 'Nice to hear from you' }, subtitle: { zh: 'Write slowly', en: 'Take your time' } },
+    emptyState: { heroStyle: 'seal', heroGlyph: '😀a文b', heroScale: 1.4, greeting: { zh: '见字如面' }, subtitle: { zh: '慢慢写', en: 'Take your time' } },
   }, [['rain.gif', gif], ['bot.webp', webp], ['me.png', png(4, 4)]])()).toMatchObject({ files: 4 });
 
   expect(theme({
@@ -173,7 +173,7 @@ it('accepts the theme seam fields and rejects out-of-range values, unknown enums
     { surfaces: { patternScale: 3.5 } }, { surfaces: { pattern: 'stripes' } }, { surfaces: { backdropBlur: 41 } },
     { surfaces: { backdropGradient: 'conic' } }, { shapes: { bubbleMaxWidth: 0.5 } }, { shapes: { bubbleMaxWidth: 0.95 } },
     { typography: { headingWeight: 650 } }, { shapes: { bubbleRadius: 37 } }, { components: { bulletStyle: 'star' } },
-    { components: { userLabel: { zh: 'Character'.repeat(17) } } }, { components: { userLabel: { ja: 'I' } } }, { components: { composerHint: {} } },
+    { components: { userLabel: { zh: '字'.repeat(17) } } }, { components: { userLabel: { ja: 'わたし' } } }, { components: { composerHint: {} } },
     { emptyState: { heroStyle: 'seal' } }, { emptyState: { heroGlyph: '一二三四五' } }, { emptyState: { heroScale: 0.5 } },
     { palette: { light: { link: 'blue' } } }, { extends: 'paper' },
   ]) expect(theme(bad), JSON.stringify(bad)).toThrow('theme_schema');

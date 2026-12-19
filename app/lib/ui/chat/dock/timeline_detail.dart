@@ -475,7 +475,7 @@ class _TaskDetailState extends ConsumerState<_TaskDetail> {
   }
 }
 
-///  "Timeline feature demo › Field list": where a task sits; a group above it opens
+/// 「时间线功能演示 › 字段清单」: where a task sits; a group above it opens
 /// on a tap.
 class _Crumbs extends StatelessWidget {
   const _Crumbs({required this.plan, required this.path, required this.onTap});

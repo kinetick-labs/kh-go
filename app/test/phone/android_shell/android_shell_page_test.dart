@@ -383,7 +383,7 @@ void main() {
   });
 
   test('stable errors are friendly in both languages and unknown codes fail safely', () {
-    for (final locale in [AppLocale.en, AppLocale.en]) {
+    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
       final l10n = lookupL10n(locale);
       for (final code in [
         'disabled',

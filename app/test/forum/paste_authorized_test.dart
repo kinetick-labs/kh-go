@@ -72,8 +72,8 @@ void main() {
 
     expect(await reasonFor({'status': 'cancelled'}), isNull);
     expect(await reasonFor({'status': 'denied', 'shown': true}), isNull);
-    expect(await reasonFor({'status': 'busy'}), 'The paste prompt is still closing. Finish or cancel it, then retry.');
-    expect(await reasonFor({'status': 'unavailable'}), 'Couldn’t read clipboard. Retry or type it in.');
+    expect(await reasonFor({'status': 'busy'}), '粘贴弹窗还没关好，请先完成或取消再试');
+    expect(await reasonFor({'status': 'unavailable'}), '读不到剪贴板，请重试或手动输入');
     expect(await reasonFor({'status': 'text', 'text': 'not a code'}), isNot(isNull));
   });
 }

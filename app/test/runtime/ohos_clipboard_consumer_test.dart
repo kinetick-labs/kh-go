@@ -33,7 +33,7 @@ void main() {
             [
               'channel-read-plain',
               'Clipboard.getData',
-              {'text': 'Paste💡'},
+              {'text': '粘贴💡'},
             ],
             [
               'channel-read-html',
@@ -114,10 +114,10 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Paste'));
+      await tester.tap(find.text('粘贴'));
       await tester.pumpAndSettle();
       final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
-      expect(controller.text, name == 'channel-read-plain' ? 'Paste💡' : '');
+      expect(controller.text, name == 'channel-read-plain' ? '粘贴💡' : '');
       expect(tester.takeException(), isNull);
     });
 
@@ -137,8 +137,8 @@ void main() {
       await editable.pasteText(SelectionChangedCause.toolbar);
       await tester.pump();
       if (name == 'channel-read-plain') {
-        expect(controller.text, 'left Paste💡 right');
-        expect(controller.selection, const TextSelection.collapsed(offset: 12));
+        expect(controller.text, 'left 粘贴💡 right');
+        expect(controller.selection, const TextSelection.collapsed(offset: 9));
       } else {
         expect(controller.value, before);
       }

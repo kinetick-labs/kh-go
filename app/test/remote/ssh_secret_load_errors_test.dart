@@ -107,7 +107,7 @@ class _Rig {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
     await tester.pumpAndSettle();
   }
 }
@@ -135,7 +135,7 @@ void main() {
 
     await rig.rename(tester, 'Renamed host', _host.name);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     rig.secrets.failedKey = null;
     await rig.open(tester);
@@ -165,7 +165,7 @@ void main() {
       await tester.ensureVisible(rig.key);
       await tester.pumpAndSettle();
       await tester.enterText(rig.key, _privateKey);
-      final test = find.widgetWithText(FilledButton, 'Test');
+      final test = find.widgetWithText(FilledButton, '测试连接');
       await tester.ensureVisible(test);
       await tester.tap(test);
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -217,7 +217,7 @@ void main() {
     rig.secrets.failedKey = SshSecrets.passphraseKey(_host.id);
     await rig.mount(tester);
     await rig.open(tester);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     rig.secrets.gate.complete();
     await tester.pumpAndSettle();

@@ -39,7 +39,7 @@ class VoiceMessage {
 
   /// Another way of dictating would do (no recognizer, no service, the
   /// service failed, the voice model not downloaded): the toast offers
-  ///  "Change", to Settings › Voice input (the mode and the voice model).
+  /// 「更换」, to 设置 › 语音输入 (the mode and the voice model).
   final bool change;
 }
 
@@ -517,7 +517,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   static const cloudNoticeKey = 'speech_cloud_notice_shown';
 
   /// Automatic mode sends the recording to DeepSeek without the person having
-  /// chosen it: said once, with "Change"  to choose another way.
+  /// chosen it: said once, with 「更换」 to choose another way.
   Future<void> _cloudNoticeOnce() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -726,7 +726,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
 
   void _error(int operation, int code) {
     // The app holds the microphone permission (checked before starting), so
-    // ERROR_INSUFFICIENT_PERMISSIONS here is the service's own: Xiaomi's XiaoAI
+    // ERROR_INSUFFICIENT_PERMISSIONS here is the service's own: Xiaomi's 小爱
     // without its permissions, a vendor service refusing other apps.
     // Fallback records fresh audio. Never reopen the mic after a stop.
     if (_engine == VoiceEngine.system &&

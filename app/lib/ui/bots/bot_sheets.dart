@@ -240,7 +240,7 @@ class _BotPickerSheetState extends State<_BotPickerSheet> {
   }
 }
 
-///  "Delete...?"  with a red confirm; true when confirmed.
+/// 「删除…？」 with a red confirm; true when confirmed.
 Future<bool> confirmDelete(BuildContext context, {required String title, required String body}) async {
   final ok = await showAppDialog<bool>(
     context: context,

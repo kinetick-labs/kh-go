@@ -22,7 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 import 'support/fake_plugin_host.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _zh = lookupL10n(AppLocale.zhCN);
 
 /// What HarmonyOS's engine answers when asked.
 const _refuses = RuntimeCapabilities(plugins: RuntimePluginCapabilities(marketInstall: RuntimeSupport.unsupported));
@@ -38,7 +38,7 @@ void main() {
   tearDown(() => client.close());
 
   PluginHost host({bool refused = true}) =>
-      PluginHost(client: client, label: 'This device', kind: HostKind.local, installRefused: refused);
+      PluginHost(client: client, label: '本机', kind: HostKind.local, installRefused: refused);
 
   group('the host', () {
     test('can\'t install once refused, whatever the carrier allows', () {
@@ -73,7 +73,7 @@ void main() {
         error: {
           'code': 'operation-error',
           'message': 'failed',
-          'diagnostic': '[OHOS_PLUGIN_INSTALL_UNAVAILABLE] HarmonyOS on this device does not support installing, updating, or uninstalling plugin packages',
+          'diagnostic': '[OHOS_PLUGIN_INSTALL_UNAVAILABLE] 鸿蒙本机不支持安装、更新或卸载插件包',
         },
       ),
     );
@@ -99,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Image & Video', () {
+  group('图像与视频', () {
     Future<void> prompt(WidgetTester tester, PluginHost pluginHost) async {
       await pump(tester, const Scaffold(body: MediaInstallPrompt()), pluginHost);
       ProviderScope.containerOf(tester.element(find.byType(MediaInstallPrompt)))
@@ -113,7 +113,7 @@ void main() {
       expect(find.text(_zh.marketInstallRefused), findsOneWidget);
     });
 
-    testWidgets('no Generate tile either, with the plugin nowhere to be got', (tester) async {
+    testWidgets('no 生成 tile either, with the plugin nowhere to be got', (tester) async {
       await prompt(tester, host());
       final container = ProviderScope.containerOf(tester.element(find.byType(MediaInstallPrompt)));
       expect(container.read(mediaPluginProvider), MediaPluginState.absent);
@@ -176,7 +176,7 @@ void main() {
         Scaffold(
           body: BundleSheet(name: 'some-plugin', initial: removable()),
         ),
-        PluginHost(client: relay, label: 'Computer', kind: HostKind.relay),
+        PluginHost(client: relay, label: '电脑', kind: HostKind.relay),
       );
       expect(find.text(_zh.hubPluginRemoveCommand), findsOneWidget);
     });
@@ -186,7 +186,7 @@ void main() {
     testWidgets('says the engine refuses, not that a relay is in the way', (tester) async {
       await pump(tester, const PluginsScreen(), host());
       expect(find.text(_zh.marketInstallRefused), findsWidgets);
-      expect(find.text(_zh.pluginsRelayToggleOnly('This device')), findsNothing);
+      expect(find.text(_zh.pluginsRelayToggleOnly('本机')), findsNothing);
     });
   });
 

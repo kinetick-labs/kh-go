@@ -1,7 +1,7 @@
 // What a call shows behind its light (CallBackdrop): deep water (always drawn,
 // the others sit on it), the person's own picture softened and darkened so the
-// words stay readable, or her — Companion Cabin's character, alone on the water,
-// mouthing the call's voice. Chosen from the call page's Background key or Settings › Voice.
+// words stay readable, or her — 伙伴小屋's character, alone on the water,
+// mouthing the call's voice. Chosen from the call page's 背景 key or 设置 › 语音.
 
 import 'dart:async';
 import 'dart:io';
@@ -506,7 +506,7 @@ class _Placeholder extends StatelessWidget {
   );
 }
 
-/// Fast / Moderate / Patient, for how long a pause counts as finished here and in the settings.
+/// 快 / 适中 / 耐心, for 停顿多久算说完 here and in the settings.
 List<PillSegment<CallPause>> callPauseSegments(L10n l10n) => [
   PillSegment(CallPause.quick, l10n.speechCallPauseQuick),
   PillSegment(CallPause.normal, l10n.speechCallPauseNormal),

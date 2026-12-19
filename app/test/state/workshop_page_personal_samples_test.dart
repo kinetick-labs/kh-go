@@ -106,7 +106,7 @@ void main() {
   _sample('submissionsPagesComplete', submissionsPagesComplete, (sample) {
     _submissions(sample); expect(sample.submissions.items, hasLength(3));
     expect(sample.submissions.hasMore, isFalse);
-    expect(sample.submissions.items[1].metadata.title['zh'], 'Cloud Traveler ☁️✨');
+    expect(sample.submissions.items[1].metadata.title['zh'], '云端旅人 ☁️✨');
     expect(sample.submissions.items.last.metadata.title['zh'], 'Evening Fox');
   });
   for (final (name, factory, retained) in <(String, Future<WorkshopSubmissionsSample> Function(), bool)>[

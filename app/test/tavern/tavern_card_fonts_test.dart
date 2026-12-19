@@ -48,7 +48,7 @@ class _Themed extends PreviewTavern {
 
 void main() {
   test("a theme's fonts: font files among its own local assets, by name", () {
-    const body = TavernCharacterAsset(type: 'font', name: 'SimSun', localPath: '/f/song.ttf');
+    const body = TavernCharacterAsset(type: 'font', name: '宋体', localPath: '/f/song.ttf');
     const title = TavernCharacterAsset(
       type: 'other',
       name: 'Title',
@@ -62,7 +62,7 @@ void main() {
     final both = TavernCardTheme.of(
       _card(
         theme: {
-          'fonts': {'body': 'SimSun', 'names': 'embeded://fonts/title.otf'},
+          'fonts': {'body': '宋体', 'names': 'embeded://fonts/title.otf'},
         },
         assets: assets,
       ),
@@ -72,11 +72,11 @@ void main() {
     expect(both.isEmpty, isFalse);
 
     // A string is the text's font; other spellings of the two keys.
-    expect(TavernCardTheme.of(_card(theme: {'fonts': 'SimSun'}, assets: assets)).bodyFont, '/f/song.ttf');
+    expect(TavernCardTheme.of(_card(theme: {'fonts': '宋体'}, assets: assets)).bodyFont, '/f/song.ttf');
     final spelled = TavernCardTheme.of(
       _card(
         theme: {
-          'fonts': {'text': 'Title', 'title': 'SimSun'},
+          'fonts': {'text': 'Title', 'title': '宋体'},
         },
         assets: assets,
       ),

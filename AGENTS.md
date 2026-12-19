@@ -1,42 +1,42 @@
 # AGENTS.md
 
-KH Go: Flutter UI + Dart client + patched engine; Android (PRoot/Kotlin) · iOS (NodeMobile/Swift) · HarmonyOS (Node/ArkTS).
-**Entry points**: Architecture [`docs/architecture.md`](docs/architecture.md) · Contributing [`CONTRIBUTING.md`](CONTRIBUTING.md) · Platforms [`app/ios/README.md`](app/ios/README.md) / [`app/ohos/README.md`](app/ohos/README.md).
+dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin) · iOS(NodeMobile/Swift) · 鸿蒙(Node/ArkTS)。
+**入口**：架构 [`docs/architecture.md`](docs/architecture.md) · 检查 [`CONTRIBUTING.md`](CONTRIBUTING.md) · 平台 [`app/ios/README.md`](app/ios/README.md) / [`app/ohos/README.md`](app/ohos/README.md)。
 
-## Agent Workflow
+## Agent 开工流
 
-1. **Check the map before reading code**: See the vertical slice table in `docs/architecture.md` §3 to go directly to UI/State/Client/Bridge/native entry points; read only the target source and tests; **source and tests are the source of truth**; do not consult old drafts.
-2. **Define non-goals**: minimal changes; do not refactor unrelated code, manually edit generated artifacts, or add guards without a triggering condition.
-3. **Validate linked changes**: run vertical-slice validation; if changing directories, channels, protocols, or generation chains, sync `docs/architecture.md` and run `python3 tooling/check_docs_hygiene.py`.
+1. **查图再读码**：看 `docs/architecture.md` §3 垂线表直达 UI/State/Client/Bridge/原生入口，只读目标源码与测试；**源码与测试为真源**，不翻旧稿。
+2. **定 Non-goals**：最小改动；不重构无关代码、不手改生成物、不加无触发条件防御。
+3. **联动验真**：跑垂线验证；改目录、通道、协议或生成链同步 `docs/architecture.md`，跑 `python3 tooling/check_docs_hygiene.py`。
 
-## Frequent Validation (CI checks `.github/workflows/ci.yml` `CI OK`; does not replace real devices)
+## 高频验证（CI 看 `.github/workflows/ci.yml` `CI OK`，不代真机）
 
-| Change area | Command |
+| 改动面 | 命令 |
 |---|---|
 | Flutter | `(cd app && flutter analyze && flutter test)` |
-| Dart packages | `(cd packages/<dsh_client\|dsh_remote\|dsh_tavern> && dart analyze && dart test)` |
-| Bridge/Patch | `node --test runtime/tests/*.test.mjs` · `python3 -I runtime/tests/test_patch_dsh.py` |
-| Plugin SDK | `(cd sdk/plugin-kit && npm test)` |
-| Generation/Gates | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check && python3 app/tool/make_replay_viewer.py --check && node sdk/plugin-kit/scripts/sync-skill.mjs --check && python3 tooling/check_docs_hygiene.py` |
-| iOS channel | `python3 -B tooling/ios/test-channel-contract.py` |
-| HarmonyOS | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` · `bash tooling/ohos/run-gates.sh --config <in.json> --out <dir>` |
+| Dart 包 | `(cd packages/<dsh_client\|dsh_remote\|dsh_tavern> && dart analyze && dart test)` |
+| 桥/补丁 | `node --test runtime/tests/*.test.mjs` · `python3 -I runtime/tests/test_patch_dsh.py` |
+| 插件 SDK | `(cd sdk/plugin-kit && npm test)` |
+| 生成/门禁 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check && python3 app/tool/make_replay_viewer.py --check && node sdk/plugin-kit/scripts/sync-skill.mjs --check && python3 tooling/check_docs_hygiene.py` |
+| iOS 通道 | `python3 -B tooling/ios/test-channel-contract.py` |
+| 鸿蒙 | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` · `bash tooling/ohos/run-gates.sh --config <in.json> --out <dir>` |
 
-## Hard Red Lines
+## 硬红线
 
-- **No external PRs (highest priority)**: Do not accept/merge external PRs; close them and direct people to open an Issue (`.github/workflows/pr-gate.yml`); do not open a PR unless requested.
-- **Source and generated artifacts**: Do not manually edit `app/build/`, `.dart_tool/`, `app/lib/l10n/gen/`, `app/assets/skills/*`, `sdk/plugin-kit/types/`, or `replay_viewer.g.dart`; for changes to `app/lib/l10n/parts/*_en.arb`, `docs/guide/` (including `harmony/`), and `sdk/plugin-kit/skill/`, run the generators; `runtime/patches/` must keep `pins.json` in sync (including `targetSets`); keep `README`/`CONTRIBUTING`/`SECURITY` in a single English copy.
-- **Protocols and dangerous operations**: When changing the client/bridge/plugin, check counterpart compatibility; deleting sessions/permissions/credentials follows the Host; on failure, return stable error codes and do not swallow errors.
-- **Three platforms and real devices**: Android control/PRoot/direct launch/update require a real device; if the engine is missing, write "Not running"; for the iOS channel, check `tooling/ios/CHANNEL_COVERAGE.md`; for HarmonyOS, prefer shared UI, use `operatingSystemProvider == 'ohos'` for platform-specific checks (not `androidSystemFeaturesProvider`), do not change Android bytes, write strict ArkTS, and test HMS/background/voice/cards on a real device.
-- **Credential privacy**: Do not log/display/store secrets/tokens/cookies/`DSH_OHOS_SIGN`; manually review diagnostic bundles before sending them externally.
-- **Git safety**: Fast-forward `origin/main` and create an isolated branch; do not touch others' changes; stage only explicit paths (no `git add.`/`-A`); unless requested, do not commit/push/tag/release or force push `main`; after merging, clean the worktree/branch and fast-forward the main tree.
+- **禁外部 PR（最高）**：不收/不合外部 PR，关闭并引导开 Issue（`.github/workflows/pr-gate.yml`）；未要求不建 PR。
+- **源码与生成物**：禁手改 `app/build/`、`.dart_tool/`、`app/lib/l10n/gen/`、`app/assets/skills/*`、`sdk/plugin-kit/types/`、`replay_viewer.g.dart`；改 `app/lib/l10n/parts/*_zh.arb` 与 `*_en.arb`、`docs/guide/`（含 `harmony/`）、`sdk/plugin-kit/skill/` 跑生成器；`runtime/patches/` 同步 `pins.json`（含 `targetSets`）；`README`/`CONTRIBUTING`/`SECURITY` 中英同步。
+- **协议与危险操作**：改客户端/桥/插件查对端兼容；删会话/权限/凭据以 Host 为准，失败给稳定错误码不吞错。
+- **三端与真机**：Android 操控/PRoot/直启/更新须真机，缺引擎写「未运行」；iOS 通道核 `tooling/ios/CHANNEL_COVERAGE.md`；鸿蒙同 UI 优先，专属判 `operatingSystemProvider == 'ohos'`（非 `androidSystemFeaturesProvider`），不改 Android 字节，严写 ArkTS，HMS/后台/语音/卡片须真机。
+- **凭据隐私**：禁录/显/入库密钥/token/cookie/`DSH_OHOS_SIGN`；诊断包外发人工复核。
+- **Git 安全**：快进 `origin/main` 建隔离分支，不动他人改动；只暂存明确路径（禁 `git add .`/`-A`）；未要求不 commit/push/tag/发版或 force push `main`；合后清工作树/分支并快进主树。
 
-## Engineering Taste and Preventing Rot
+## 工程品味与防腐烂
 
-- **Strictly prohibit over-defense and pseudo-rigor**: Trust internal paths already guaranteed by types or upper layers directly; do not add layer-by-layer null fallbacks, fake fallbacks, retries, or redundant state machines; **do not invent strict condition validation, hard range truncation, or 'just in case' robustness guards beyond the requirements**; only do minimal explicit handling at real external boundaries (user input/network/native channel/I/O/security boundary); for state flags, clearly write set/clear.
-- **Strictly prevent file bloat; write short, direct code**: Do not cram new logic into existing giant files; split naturally by responsibility (also do not create meaningless hollow abstractions); first take the shortest direct path that works; do not add switches beyond requirements, create ledgers/checklists/reports, or create parallel directories; read real output to determine the root cause (conflicts follow the red lines).
-- **Documentation admission**: Abolish the contract of creating `docs/maintenance/` for a single patch (write test header comments + Commit/PR); do not submit process reports/diaries/wave notes (put drafts in `.harness-tmp/` or delete them before merging); register long-term docs under `docs/design/` in `docs/architecture.md` (HarmonyOS in `docs/design/harmonyos/README.md`).
-- **Comments**: Write only Why/invariants/pitfalls; no What restatement, wave numbers (`Pro`/`W17`/`STAGE*`/`Phase`/`CR-*`), or dead links.
+- **严禁过度防御与伪严谨**：类型或上层已保证的内部路径直接信任，不层层加空值兜底、假 fallback、重试或多余状态机；**不脑补需求外的严苛条件校验、硬范围截断或“以防万一”的健壮性护栏**，只在真实外部边界（用户输入/网络/原生通道/I/O/安全边界）做最小明确处理；状态标记写清置位/清除。
+- **严防文件膨胀，写短直代码**：新逻辑不往已有巨型大文件里硬塞，按职责自然拆小（也禁造无意义空壳抽象）；先做最短能跑通的直路，不加需求外开关、不造台账/清单/报告、不建并行目录；读真实输出定根因（冲突从红线）。
+- **文档准入**：废除单补丁建 `docs/maintenance/` 合同（写测试头注释 + Commit/PR）；禁交过程报告/日记/波次笔记（草稿放 `.harness-tmp/` 或合前删）；`docs/design/` 长期稿登记进 `docs/architecture.md`（鸿蒙进 `docs/design/harmonyos/README.md`）。
+- **注释**：只写 Why/不变量/坑点；禁 What 复述、波次号（`Pro`/`W17`/`STAGE*`/`Phase`/`CR-*`）与死链。
 
-## Skills
+## 技能
 
-[pr](.agents/skills/pr/SKILL.md) · [review](.agents/skills/review/SKILL.md) · [flutter-motion](.agents/skills/flutter-motion/SKILL.md) · [bug](.agents/skills/bug/SKILL.md) · [audit](.agents/skills/audit/SKILL.md) · [vuln-check](.agents/skills/vuln-check/SKILL.md) (`CLAUDE.md` is a symlink to this file)
+[pr](.agents/skills/pr/SKILL.md) · [review](.agents/skills/review/SKILL.md) · [flutter-motion](.agents/skills/flutter-motion/SKILL.md) · [bug](.agents/skills/bug/SKILL.md) · [audit](.agents/skills/audit/SKILL.md) · [vuln-check](.agents/skills/vuln-check/SKILL.md)（`CLAUDE.md` 软链指向此文件）

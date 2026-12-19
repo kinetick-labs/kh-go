@@ -18,7 +18,7 @@ export const ARCHIVE_LIMITS = Object.freeze({
 const failure = (code, message) => Object.assign(new Error(message), { code: `ERR_OHOS_PLUGIN_${code}` });
 const invalid = message => failure('ARCHIVE_INVALID', message);
 const unsupported = message => failure('UNSUPPORTED', message);
-const limit = () => failure('ARCHIVE_LIMIT', '"Plugin archive exceeds the local installation size or file count limit."');
+const limit = () => failure('ARCHIVE_LIMIT', '插件归档超过本机安装大小或文件数量限制。');
 
 function expectedDigests(integrity) {
   const lengths = { sha256: 32, sha384: 48, sha512: 64 };
@@ -29,7 +29,7 @@ function expectedDigests(integrity) {
     const encoded = token.slice(split + 1);
     const digest = Buffer.from(encoded, 'base64');
     if (digest.length !== lengths[algorithm] || digest.toString('base64') !== encoded) {
-      throw failure('INTEGRITY', '"Plugin archive integrity digest format is invalid."');
+      throw failure('INTEGRITY', '插件归档 integrity 摘要格式无效。');
     }
     if (!groups.has(algorithm)) groups.set(algorithm, []);
     groups.get(algorithm).push(digest);
@@ -37,19 +37,19 @@ function expectedDigests(integrity) {
   for (const algorithm of ['sha512', 'sha384', 'sha256']) {
     if (groups.has(algorithm)) return { algorithm, digests: groups.get(algorithm) };
   }
-  throw failure('INTEGRITY', '"Plugin archive is missing a supported SHA-256/384/512 integrity."');
+  throw failure('INTEGRITY', '插件归档缺少受支持的 SHA-256/384/512 integrity。');
 }
 
 function entryPath(header) {
   const name = header.name;
-  if (name.includes('\0') || name.includes('\\') || !name.startsWith('package/')) throw invalid('"Plugin archive path escapes bounds."');
+  if (name.includes('\0') || name.includes('\\') || !name.startsWith('package/')) throw invalid('插件归档路径越界。');
   const relative = name.slice(8).replace(/\/$/, '');
   if (relative === '' && header.type === 'directory') return '';
   const parts = relative.split('/');
-  if (parts.some(part => part === '' || part === '.' || part === '..')) throw invalid('"Plugin archive path is invalid."');
-  if (parts.includes('node_modules')) throw unsupported('"Plugin archive has bundled node_modules, so locked dependencies cannot be verified; publish a pure JS package without bundled dependencies."');
+  if (parts.some(part => part === '' || part === '.' || part === '..')) throw invalid('插件归档路径无效。');
+  if (parts.includes('node_modules')) throw unsupported('插件归档内置 node_modules，无法核对锁定依赖；请发布不含内置依赖的纯 JS 包。');
   if (parts.some(part => part.endsWith('.node') || part.endsWith('.wasm') || part === 'binding.gyp')) {
-    throw unsupported('"Plugin contains native addon, binding.gyp, or WebAssembly; HarmonyOS on-device supports only pure JS packages."');
+    throw unsupported('插件包含原生 addon、binding.gyp 或 WebAssembly；鸿蒙本机仅支持纯 JS 包。');
   }
   return relative;
 }
@@ -76,7 +76,7 @@ async function rejectBinary(file, size) {
         offset + 24 + optionalBytes + sections * 40 <= size;
     }
   }
-  if (binary) throw unsupported('"Plugin files contain ELF, Mach-O, PE, or WebAssembly binaries; HarmonyOS on-device supports only pure JS packages."');
+  if (binary) throw unsupported('插件文件包含 ELF、Mach-O、PE 或 WebAssembly 二进制；鸿蒙本机仅支持纯 JS 包。');
 }
 
 /** Extract one locked package into a newly owned directory; never publish or execute it. */
@@ -91,7 +91,7 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
   try {
     signal?.throwIfAborted();
     const stat = await file.stat();
-    if (!stat.isFile()) throw invalid('"Plugin archive must be a regular file."');
+    if (!stat.isFile()) throw invalid('插件归档必须是普通文件。');
     if (stat.size > ARCHIVE_LIMITS.compressedBytes) throw limit();
     const hash = createHash(algorithm);
     let compressed = 0;
@@ -101,7 +101,7 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
       hash.update(chunk);
     }
     const actual = hash.digest();
-    if (!digests.some(digest => digest.equals(actual))) throw failure('INTEGRITY', '"Plugin archive integrity verification failed."');
+    if (!digests.some(digest => digest.equals(actual))) throw failure('INTEGRITY', '插件归档 integrity 校验失败。');
     signal?.throwIfAborted();
     directory = await mkdtemp(join(stagingRoot, '.package-'));
     const decoder = createTarDecoder({ strict: true });
@@ -124,18 +124,18 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
     for await (const { header, body } of decoder.readable) {
       signal?.throwIfAborted();
       if (++count > ARCHIVE_LIMITS.entries) throw limit();
-      if (!['file', 'directory'].includes(header.type)) throw unsupported('"Plugin archive does not support link, device, or pipe entries."');
-      if (Object.keys(header.pax ?? {}).some(key => key.startsWith('GNU.sparse.'))) throw unsupported('"Plugin archive does not support GNU sparse files."');
+      if (!['file', 'directory'].includes(header.type)) throw unsupported('插件归档不支持链接、设备或管道条目。');
+      if (Object.keys(header.pax ?? {}).some(key => key.startsWith('GNU.sparse.'))) throw unsupported('插件归档不支持 GNU sparse 文件。');
       const relative = entryPath(header);
       if (relative === '') continue;
-      if (!Number.isSafeInteger(header.size) || header.size < 0) throw invalid('"Plugin file length is invalid."');
+      if (!Number.isSafeInteger(header.size) || header.size < 0) throw invalid('插件文件长度无效。');
       if (header.size > ARCHIVE_LIMITS.fileBytes || (relative === 'package.json' && header.size > ARCHIVE_LIMITS.manifestBytes)) throw limit();
       const destination = join(directory, relative);
       if (header.type === 'directory') {
         await mkdir(destination, { recursive: true, mode: 0o700 });
         continue;
       }
-      if (entries.has(relative)) throw invalid('"Plugin archive contains duplicate files."');
+      if (entries.has(relative)) throw invalid('插件归档包含重复文件。');
       entries.add(relative);
       await mkdir(join(destination, '..'), { recursive: true, mode: 0o700 });
       const output = await open(destination, constants.O_RDWR | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
@@ -144,10 +144,10 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
         for await (const chunk of body) {
           signal?.throwIfAborted();
           written += chunk.length;
-          if (written > header.size) throw invalid('"Plugin file length does not match the archive."');
+          if (written > header.size) throw invalid('插件文件长度与归档不符。');
           await output.writeFile(chunk);
         }
-        if (written !== header.size) throw invalid('"Plugin file is truncated."');
+        if (written !== header.size) throw invalid('插件文件已截断。');
         await rejectBinary(output, written);
       } finally { await output.close(); }
     }
@@ -158,11 +158,11 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
     // Match Node's package reader: npm archives can preserve one leading UTF-8 BOM.
     const manifest = JSON.parse(manifestText.replace(/^\uFEFF/, ''));
     if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest) || manifest.name !== name || manifest.version !== version) {
-      throw invalid('"The plugin package.json name or version does not match the locked version."');
+      throw invalid('插件 package.json 的名称或版本与锁定版本不符。');
     }
-    if (manifest.gypfile === true) throw unsupported('"Plugin requires node-gyp native build; HarmonyOS on-device supports only pure JS packages."');
+    if (manifest.gypfile === true) throw unsupported('插件需要 node-gyp 原生构建，鸿蒙本机仅支持纯 JS 包。');
     if (['preinstall', 'install', 'postinstall'].some(key => Object.hasOwn(manifest.scripts ?? {}, key))) {
-      throw unsupported('"Plugin requires install lifecycle scripts; HarmonyOS on-device will not run these scripts; use a prebuilt pure JS package."');
+      throw unsupported('插件需要安装生命周期脚本；鸿蒙本机不会运行这些脚本，请使用预构建的纯 JS 包。');
     }
     return { directory, manifest };
   } catch (error) {
@@ -171,7 +171,7 @@ export async function extractPackage({ archivePath, integrity, stagingRoot, name
     await pipe;
     if (directory) {
       try { await rm(directory, { recursive: true, force: true }); }
-      catch (cleanupError) { throw new AggregateError([error, cleanupError], '"Plugin extraction failed and temporary directory cleanup failed."', { cause: error }); }
+      catch (cleanupError) { throw new AggregateError([error, cleanupError], '插件解包失败且临时目录清理失败。', { cause: error }); }
     }
     throw error;
   } finally {

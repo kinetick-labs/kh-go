@@ -206,7 +206,7 @@ class CheckRow extends StatelessWidget {
   }
 }
 
-/// An item with where it stands: On / Off / Went to settings / Go to settings. Opens its
+/// An item with where it stands: 已开启 / 未开启 / 已去设置 / 去设置. Opens its
 /// step unless it is on.
 class AccessItemTile extends StatelessWidget {
   const AccessItemTile({super.key, required this.item, required this.state, this.vendor, this.onTap});

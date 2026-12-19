@@ -47,7 +47,7 @@ class CompanionScreenObserver {
   String? _retryPackage;
   bool _retryWasPhoneBusy = false;
 
-  /// Publishes the state again when a “quiet down first” runs out, for what shows “quiet until”.
+  /// Publishes the state again when a 先别吵 runs out, for what shows "quiet until".
   Timer? _muteEnd;
   bool _active = false;
   bool _disposed = false;
@@ -229,7 +229,7 @@ class CompanionScreenObserver {
     }
   }
 
-  /// Ends a “quiet down first” early; on the recording route the system asks again.
+  /// Ends a 先别吵 early; on the recording route the system asks again.
   Future<void> unmute() async {
     if (!_disposed) {
       final command = ++_muteCommand;
@@ -431,30 +431,14 @@ class CompanionScreenObserver {
     _cancel();
     _pace.userSpoke(agent.lastUserReplyElapsedMs);
     // Match a whole request: quoted or discussed wording is not an order.
-    final folded = words.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
-    // A quoted sentence, a negation or a discussion of the words is never an order.
-    final discussed = RegExp(
-      r'[“”‘’"“]|was not|were not|do not|don’t|\bnot\b|\bnever\b|'
-      r'said|explain|means|mean\b|harsh|talk about|sentence|phrase|sound',
-    ).hasMatch(folded);
-    var command = folded;
-    if (!discussed) {
-      command = command
-          .replaceFirst(RegExp(r'^(?:(?:excuse me|please|hey|ok|okay|um|so)[, ]+)*'), '')
-          .replaceFirst(RegExp(r'^(?:could you|can you|would you|will you)(?: please)?[ ,]+'), '')
-          .replaceFirst(RegExp(r'^please[, ]+'), '')
-          .replaceFirst(RegExp(r'[?!.,]+$'), '');
-      for (var pass = 0; pass < 3; pass++) {
-        command = command
-            .replaceFirst(RegExp(r'[?!.,]+$'), '')
-            .replaceFirst(RegExp(r'[ ,]+(?:please[ ,]*)*$'), '')
-            .replaceFirst(RegExp(r'(?:[ ,]+(?:for now|for a while|for a bit|now))+$'), '')
-            .replaceFirst(RegExp(r'[ ,]+(?:okay|ok)$'), '');
-      }
-    }
-    final op = !discussed && RegExp(r'^stop looking( at (?:my|the) screen)?$').hasMatch(command)
+    final command = words.trim()
+        .replaceAll(RegExp(r'\s+'), '')
+        .replaceAll(RegExp(r'[。！!？?]+$'), '')
+        .replaceFirst(RegExp(r'^(?:(?:请|麻烦)你?|你)?(?:[，,]?能不能)?[，,]?'), '')
+        .replaceFirst(RegExp(r'[，,]?(?:好吗|好不好|可以吗|行吗)$'), '');
+    final op = RegExp(r'^(?:先)?(?:别看了|(?:别|不要)(?:再)?看(?:我(?:的)?)?屏幕(?:了)?)$').hasMatch(command)
         ? 'pause'
-        : !discussed && RegExp(r'^(?:be quiet|stop bothering me|be quiet for a while)$').hasMatch(command)
+        : RegExp(r'^(?:先)?(?:别吵(?:我)?(?:了)?|安静(?:一)?会(?:儿)?)$').hasMatch(command)
         ? 'mute'
         : null;
     if (op != null) {

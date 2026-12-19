@@ -1,4 +1,4 @@
-// DeepSeek's "Export all conversations"  ZIP (chat.deepseek.com): one
+// DeepSeek's「导出所有历史对话」ZIP (chat.deepseek.com): one
 // `chat_sessions/<id>.json` per conversation, each a tree of messages
 // (`id` / `parent_id`) whose `current_message_id` names the branch last on
 // screen, and a `chat_session_index.json` of when each was last used. A

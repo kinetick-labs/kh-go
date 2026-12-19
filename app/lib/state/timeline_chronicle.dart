@@ -1,5 +1,5 @@
-// The Timeline's chronicle (chronology): reports, task updates and discussions
-// on one axis, newest first. After KH Go-better-sidebar's chronicle model (MIT,
+// The Timeline's chronicle (时间脉络): reports, task updates and discussions
+// on one axis, newest first. After DSH-better-sidebar's chronicle model (MIT,
 // see THIRD_PARTY_NOTICES.md): rollups nest the reports they sum up, task
 // edits cluster into bursts and stay out of a report that already lists them,
 // and long idle stretches show as gaps instead of squeezing the work apart.

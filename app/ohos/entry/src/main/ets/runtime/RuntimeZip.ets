@@ -31,7 +31,7 @@ const MAX_FILE: number = 512 * 1024 * 1024;
 const HEADER_WINDOW: number = 4 * 1024 * 1024;
 
 function invalid(): never {
-  throw new RuntimeChannelError('ohos_archive_invalid', 'The format, index, or manifest of the bundled runtime archive is inconsistent.');
+  throw new RuntimeChannelError('ohos_archive_invalid', '随包运行时归档的格式、索引或清单不一致。');
 }
 
 function bounds(offset: number, length: number, end: number): void {

@@ -6,27 +6,27 @@ import 'package:flutter/material.dart';
 
 import '../../theme/semantic_colors.dart';
 
-/// CSI sequences (ESC[... final byte). Non-SGR (final byte not m) are always stripped and not rendered.
+/// CSI 序列(ESC[ ... 终结字节)。非 SGR(终结字节非 m)一律剥离不渲染。
 final _csi = RegExp('\x1B\\[([0-9;?]*)([A-Za-z])');
 
-/// OSC sequences (ESC]... BEL / ESC\), such as terminal titles and hyperlinks. Strip directly.
+/// OSC 序列(ESC] ... BEL / ESC\),如终端标题、超链接。直接剥离。
 final _osc = RegExp('\x1B\\][^\x07\x1B]*(?:\x07|\x1B\\\\)');
 
-/// Remove all ANSI escapes (for copy / plain-text scenarios).
+/// 去掉所有 ANSI 转义(复制 / 纯文本场景用)。
 String stripAnsi(String input) => input.replaceAll(_osc, '').replaceAll(_csi, '');
 
-/// Whether the text contains ANSI escapes (if not, take the plain-text fast path).
+/// 文本里有没有 ANSI 转义(没有就走纯文本快路径)。
 bool hasAnsi(String input) => input.contains('\x1B');
 
-/// Remove OSC sequences and keep SGR coloring.
+/// 去掉 OSC 序列,留下 SGR 着色。
 String stripOsc(String input) => input.replaceAll(_osc, '');
 
-/// How far back to look for the start of an escape sequence: one OSC sequence (the hyperlink address is inside it)
-/// It won't be longer than this, and CSI is shorter. With an upper bound, repeatedly querying in a long stretch of text with no escapes is cheap.
+/// 往回找转义序列起点时最多看这么远:一个 OSC 序列(超链接的地址在里面)
+/// 不会比这更长,CSI 更短。有了上限,在一段没有转义的长文本里反复问也不贵。
 const _escapeLookBack = 4096;
 
-/// When [index] falls in the middle of an escape sequence, the sequence's (start, one past the end); otherwise null.
-/// Used when truncating long text: an escape sequence is either kept whole or dropped whole.
+/// [index] 落在一个转义序列中间时,序列的 (起点, 终点后一位);否则 null。
+/// 截断长文本时用:序列要么整个留下,要么整个不要。
 (int, int)? ansiEscapeAround(String text, int index) {
   if (index <= 0 || index >= text.length) return null;
   var esc = -1;
@@ -40,7 +40,7 @@ const _escapeLookBack = 4096;
   if (esc < 0 || esc + 1 >= text.length) return null;
   final kind = text.codeUnitAt(esc + 1);
   if (kind == 0x5D) {
-    // OSC: only BEL or ST (ESC \) completes it; letters in between are not terminators.
+    // OSC:到 BEL 或 ST(ESC \)才算完,中间的字母不是终结符。
     final limit = esc + _escapeLookBack < text.length ? esc + _escapeLookBack : text.length;
     for (var i = esc + 2; i < limit; i++) {
       final c = text.codeUnitAt(i);
@@ -53,22 +53,22 @@ const _escapeLookBack = 4096;
     }
     return null;
   }
-  // ST's ESC: [index] is sandwiched between ESC and \.
+  // ST 的那个 ESC:[index] 夹在 ESC 和 \ 之间。
   if (kind == 0x5C) return index == esc + 1 ? (esc, esc + 2) : null;
   if (kind != 0x5B) return null;
   final (params, end) = _csiAt(text, esc);
   if (end > 0) return end > index ? (esc, end) : null;
-  // Incomplete CSI (text ends here): [index] is still in its parameters; discard everything from ESC on.
+  // 没写完的 CSI(文本到此为止):[index] 还在它的参数里,从 ESC 起都不要。
   return params >= index ? (esc, index) : null;
 }
 
-/// The maximum length of a CSI recognized as one unit. True color for foreground plus background is only a little over thirty characters;
-/// Anything longer (ESC[ followed by megabytes of digits) is not coloring; treat it as ordinary text, so as not to
-/// Repeatedly make matches of the same length as it.
+/// 认作一个整体的 CSI 最长这么多。前景加背景的真彩色也就三十多个字;
+/// 再长的(ESC[ 后面跟着几兆数字)不是着色,当普通文字,免得在它身上
+/// 反复做和它一样长的匹配。
 const _csiMax = 4000;
 
-/// The `ESC[` at [esc]: where the parameters end, and one past the end of the whole sequence (if no final
-/// A letter, or -1 when it exceeds [_csiMax]).
+/// [esc] 处的 `ESC[`:参数到哪为止,以及整个序列的终点后一位(没有终结
+/// 字母、或者超过 [_csiMax] 时是 -1)。
 (int, int) _csiAt(String text, int esc) {
   var i = esc + 2;
   final limit = esc + _csiMax < text.length ? esc + _csiMax : text.length;
@@ -83,17 +83,17 @@ const _csiMax = 4000;
   return (i, letter ? i + 1 : -1);
 }
 
-/// Walk through a piece of text and remember "the coloring still in effect up to this point".
+/// 顺着一段文本往后走,记住「到这里为止还生效的着色」。
 ///
-/// When tinted text is split in the middle and rendered separately (the truncated tail, each line of the full-text page), here
-/// Prefixing a segment with [prefix] makes the color the same as when rendered continuously. Only look at escape sequences; do not build
-/// TextSpan; the cursor only moves forward, and the entire text is scanned only once, regardless of how many segments it is split into.
+/// 把着色文本从中间切开单独渲染时(截断后的尾部、全文页的每一行),在这
+/// 一段前面补上 [prefix],颜色就和连着渲染时一样。只看转义序列,不建
+/// TextSpan;游标只往前走,整段文本一共只扫一遍,和切成多少段无关。
 class SgrCarry {
   SgrCarry(this.source);
 
   final String source;
 
-  /// How many characters the CSI sequences that were traversed (colored and non-colored) took up in total.
+  /// 走过的 CSI 序列(着色和非着色的)一共占了多少字。
   int escapeChars = 0;
 
   String? _fg;
@@ -103,11 +103,11 @@ class SgrCarry {
   bool _underline = false;
   String? _prefix = '';
 
-  /// Position of the next ESC; -1 means none after this, -2 means not found yet.
+  /// 下一个 ESC 的位置;-1 是后面再没有了,-2 是还没找。
   int _next = -2;
   int _from = 0;
 
-  /// Advance to [end] (exclusive). [end] can only move forward.
+  /// 走到 [end](不含)。[end] 只能往后。
   void advanceTo(int end) {
     while (true) {
       if (_next == -2) _next = source.indexOf('\x1B', _from);
@@ -115,7 +115,7 @@ class SgrCarry {
       final esc = _next;
       final csi = esc + 1 < source.length && source.codeUnitAt(esc + 1) == 0x5B;
       final (params, stop) = csi ? _csiAt(source, esc) : (esc, -1);
-      // Sequences that cross [end] are left for next time.
+      // 跨过了 [end] 的序列留给下一次。
       if (stop > end) return;
       _from = esc + 1;
       _next = -2;
@@ -125,7 +125,7 @@ class SgrCarry {
     }
   }
 
-  /// Consistent with [parseAnsi]'s interpretation of the same parameter string, but records the parameters themselves rather than colors.
+  /// 和 [parseAnsi] 对同一串参数的理解一致,只是记的是参数本身而不是颜色。
   void _apply(String raw) {
     final params = (raw.isEmpty ? '0' : raw).split(';').map((s) => int.tryParse(s) ?? 0).toList();
     for (var i = 0; i < params.length; i++) {
@@ -185,7 +185,7 @@ class SgrCarry {
     _prefix = null;
   }
 
-  /// Sequence prepended to the next text segment; empty string when no coloring is active.
+  /// 补在后面一段文本前的序列;没有生效的着色时是空串。
   String get prefix {
     if (_prefix case final cached?) return cached;
     final parts = [if (_bold) '1', if (_italic) '3', if (_underline) '4', ?_fg, ?_bg];
@@ -217,7 +217,7 @@ class _SgrState {
   );
 }
 
-/// Parses SGR-colored text into TextSpan. [ansi16] is the SGR 30-37 / 90-97 palette.
+/// 解析 SGR 着色文本为 TextSpan。[ansi16] 为 SGR 30-37 / 90-97 色板。
 TextSpan parseAnsi(String input, TextStyle base, List<Color> ansi16) {
   final source = input.replaceAll(_osc, '');
   if (!hasAnsi(source)) return TextSpan(text: source, style: base);
@@ -283,7 +283,7 @@ TextSpan parseAnsi(String input, TextStyle base, List<Color> ansi16) {
   return TextSpan(style: base, children: children);
 }
 
-/// 38;5;n (xterm256) / 38;2;r;g;b (truecolor). Returns (color, number of extra parameters consumed).
+/// 38;5;n(xterm256)/ 38;2;r;g;b(truecolor)。返回 (颜色, 额外消耗的参数个数)。
 (Color?, int) _extendedColor(List<int> params, int i, List<Color> ansi16) {
   if (i + 1 >= params.length) return (null, 0);
   switch (params[i + 1]) {
@@ -305,7 +305,7 @@ Color? _xterm256(int n, List<Color> ansi16) {
   if (n < 0 || n > 255) return null;
   if (n < 16) return ansi16[n];
   if (n < 232) {
-    // 6×6×6 color cube
+    // 6×6×6 色立方
     final v = n - 16;
     const steps = [0, 95, 135, 175, 215, 255];
     return Color.fromARGB(255, steps[v ~/ 36], steps[(v % 36) ~/ 6], steps[v % 6]);
@@ -314,9 +314,9 @@ Color? _xterm256(int n, List<Color> ansi16) {
   return Color.fromARGB(255, gray, gray, gray);
 }
 
-/// Selectable text with ANSI coloring; memoize parse results by (text, palette).
+/// 带 ANSI 着色的可选中文本;按 (text, 色板) 记忆化解析结果。
 ///
-/// Can only be laid on the code well ([DshColors.codeWellBg]): the ANSI palette's contrast is tuned for the well background.
+/// 只能铺在代码井([DshColors.codeWellBg])上:ANSI 色板是按井底调的对比度。
 class AnsiText extends StatefulWidget {
   const AnsiText({super.key, required this.text, required this.style});
 

@@ -40,7 +40,7 @@ void main() {
     await settle(tester);
     expect(find.byType(ProvidersPage), findsOneWidget);
     expect(find.text('My Gateway'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    await tester.tap(find.byTooltip('返回'));
     await settle(tester);
     expect(find.text(appL10n.viewModelManageProviders), findsOneWidget);
     expect(backend.callNames, isNot(contains('storeKey')));

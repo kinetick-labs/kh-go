@@ -15,9 +15,9 @@ const _deepSeekReply = 2000;
 /// The card's own main prompt (it replaces the preset's, which speaks of a
 /// fictional chat with a character named after the card).
 const _deepSeekPrompt =
-    'This is a conversation that has been going on for a long time. Below is its record. You are the side in the record that has been responding to the user all along:'
-    'Keep the same identity, personality, tone, and way of addressing the user. Remember what happened between you, and continue naturally from the last message.'
-    'Do not mention ’record’, ’import’, or having changed places.';
+    '这是一段已经进行了很久的对话，下面是它的记录。你就是记录里一直在回应用户的那一方：'
+    '保持同样的身份、性格、语气和对用户的称呼，记得你们之间发生过的事，接着最后一条自然地聊下去。'
+    '不要提到“记录”“导入”或换了地方。';
 
 /// How much of one opening message is kept as the card's description.
 const _deepSeekOpeningChars = 4000;
@@ -146,7 +146,7 @@ Future<T> _deepSeekRead<T>(T Function() read) async {
   try {
     return await Isolate.run(read);
   } on DeepSeekExportException {
-    throw const TavernImportError('This is not a DeepSeek exported conversation file.');
+    throw const TavernImportError('这不是 DeepSeek 导出的对话文件。');
   }
 }
 
@@ -159,16 +159,16 @@ String _deepSeekExcerpt(String text, int limit, {String suffix = ''}) {
 }
 
 Map<String, Object?> _deepSeekCard(DeepSeekSession session) {
-  final name = session.title.isEmpty ? 'DeepSeek conversation' : session.title;
+  final name = session.title.isEmpty ? 'DeepSeek 对话' : session.title;
   final spoken = session.currentPath.where((message) => !message.hidden).toList();
   // Past what the model is sent, the oldest lines drop out first — and they
   // are where the person usually said who the model should be. Keep them.
   final opening = spoken.fold(0, (sum, message) => sum + message.text.length) <= _deepSeekContext
       ? ''
       : [
-          'The beginning of this conversation has been kept as setup all along:',
+          '这段对话最开始的内容，一直作为设定保留：',
           for (final message in spoken.take(2))
-            '${message.isUser ? 'User' : 'You'}: ${_deepSeekExcerpt(message.text, _deepSeekOpeningChars, suffix: '…')}',
+            '${message.isUser ? '用户' : '你'}：${_deepSeekExcerpt(message.text, _deepSeekOpeningChars, suffix: '…')}',
         ].join('\n\n');
   return {
     'spec': 'chara_card_v2',
@@ -180,7 +180,7 @@ Map<String, Object?> _deepSeekCard(DeepSeekSession session) {
       'scenario': '',
       'first_mes': '',
       'mes_example': '',
-      'creator_notes': 'Resume from a DeepSeek conversation.',
+      'creator_notes': '从 DeepSeek 的对话接回。',
       'system_prompt': _deepSeekPrompt,
       'post_history_instructions': '',
       'alternate_greetings': <String>[],

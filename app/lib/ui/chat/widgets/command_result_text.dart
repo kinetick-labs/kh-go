@@ -1,4 +1,4 @@
-// Chinese copy for the results of KH Go's built-in slash commands. The English
+// Chinese copy for the results of DSH's built-in slash commands. The English
 // strings are the official packages' own (0.2.1-rc.2: command-compact,
 // command-goal, command-feedback, plan-mode, permission-presets); only a
 // whole-result match is replaced, so a plugin command with the same name keeps
@@ -9,8 +9,8 @@ import '../../../state/chat_state.dart';
 import '../../features/feature_format.dart' show permissionName;
 import '../usage_sheet.dart' show formatTokens;
 
-/// Chinese wording for built-in slash command results; unrecognized ones (plugin, newer-version wording) return null,
-/// Display as original text.
+/// 内置斜杠指令执行结果的中文说法;认不出的(插件、新版本的措辞)返回 null,
+/// 照原文显示。
 String? commandResultCopy(CommandNotice notice) {
   final text = notice.text?.trim();
   if (text == null) return null;
@@ -26,7 +26,7 @@ String? commandResultCopy(CommandNotice notice) {
     case 'permission':
       String name(String value) =>
           // l10n:keep Strip a legacy suffix from permission display text.
-          permissionName(value).replaceAll('(Experimental)', '');
+          permissionName(value).replaceAll('（实验性）', '');
       final selected = RegExp(r'^preset ([\w.-]+)$').firstMatch(text);
       if (selected != null) {
         return appL10n.chatCommandPermissionChanged(name(selected[1]!));

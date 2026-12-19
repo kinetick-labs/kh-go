@@ -25,7 +25,7 @@ class SessionModes {
   /// The agent preset's id, from the snapshot; null until it says.
   final String? agentPreset;
 
-  /// Looser than Modify within workspace: the pill above the composer says so.
+  /// Looser than 工作区内修改: the pill above the composer says so.
   bool get risky => preset == 'danger-full-access' || preset == 'auto';
 
   @override

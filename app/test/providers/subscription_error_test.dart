@@ -1,6 +1,6 @@
-// D5: The model card in subscription details says "No models" only when the catalog has actually been read and this subscription really has no models.
-// Read failures (first-read failure, refresh failure, this channel errors in the catalog) are an error state with retry; if the engine is not connected
-// is the offline state. Started from the 023 counterexample.
+// D5: 订阅详情的模型卡只在目录真的读到、且这个订阅确实没有模型时才说「暂无模型」。
+// 读取失败（首读失败、刷新失败、目录里这个渠道报错）是错误态加重试；没连上引擎
+// 是离线态。Started from the 023 counterexample.
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/models_state.dart';
@@ -83,7 +83,7 @@ void main() {
     expect(reads(), 2);
     expect(failed, findsNothing);
     expect(find.text('GPT-5.1 Codex'), findsOneWidget);
-    expect(find.text('Models · 2'), findsOneWidget);
+    expect(find.text('模型 · 2'), findsOneWidget);
   });
 
   testWidgets('a catalog that read fine but has none for this subscription is truly empty', (tester) async {
@@ -109,13 +109,13 @@ void main() {
 
   testWidgets('a refresh that fails keeps the models it had, marked as not updated', (tester) async {
     await pumpPage(tester, [_catalog(), StateError('unavailable')]);
-    expect(find.text('Models · 2'), findsOneWidget);
+    expect(find.text('模型 · 2'), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(SubscriptionPage)));
     container.invalidate(modelCatalogProvider);
     await settle(tester);
     expect(container.read(modelCatalogProvider).hasError, isTrue);
     expect(find.text('GPT-5.1 Codex'), findsOneWidget);
-    expect(find.text('Models · 2 · ${appL10n.readListFailed}'), findsOneWidget);
+    expect(find.text('模型 · 2 · ${appL10n.readListFailed}'), findsOneWidget);
   });
 
   testWidgets('a refresh that fails where there were none is an error, not "no models"', (tester) async {

@@ -13,13 +13,13 @@ import 'support/old_memory_schema.dart';
 const _oldStore = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const _oldCard = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const _otherCard = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
-const _originalText = 'Synthetic record: listening to a performance this weekend 🎼';
+const _originalText = '合成记录：周末听演出 🎼';
 
 Map<String, Object?> _card({String id = _oldCard, String text = _originalText}) => {
   'id': id,
   'kind': 'fact',
   'text': text,
-  'keywords': ['Old source', 'Performance'],
+  'keywords': ['旧源', '演出'],
   'pinned': true,
   'source': {'kind': 'manual'},
   'expiresAt': null,
@@ -46,12 +46,8 @@ Map<String, Object?> _ack(int revision, int memoryRevision) => {
   'deleted': true,
 };
 
-void _openArchive((String, SendPort, SendPort) input) async {
-  final (path, port, ready) = input;
-  final go = ReceivePort();
-  ready.send(go.sendPort);
-  await go.first;
-  go.close();
+void _openArchive((String, SendPort) input) {
+  final (path, port) = input;
   final db = sqlite3.open(path);
   var entered = false;
   db.trace = SqliteTraceCallback(
@@ -85,13 +81,6 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
   // its shared lock when the newer writer promotes its transaction to commit.
   final gate = sqlite3.open(file)..execute('PRAGMA busy_timeout=1000');
   final port = ReceivePort();
-  final ready = ReceivePort();
-  final readyDone = Completer<void>();
-  final goPorts = <SendPort>[];
-  ready.listen((event) {
-    goPorts.add(event as SendPort);
-    if (goPorts.length == 2) readyDone.complete();
-  });
   final started = Completer<void>();
   final finished = Completer<List<String>>();
   final results = <String>[];
@@ -106,13 +95,7 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
   });
   try {
     gate.execute('BEGIN IMMEDIATE');
-    await Future.wait([
-      for (var i = 0; i < 2; i++) Isolate.spawn(_openArchive, (file, port.sendPort, ready.sendPort)),
-    ]);
-    await readyDone.future.timeout(const Duration(seconds: 5));
-    for (final go in goPorts) {
-      go.send(null);
-    }
+    await Future.wait([for (var i = 0; i < 2; i++) Isolate.spawn(_openArchive, (file, port.sendPort))]);
     // SQLite reports that both constructors have reached their first write transaction.
     await started.future.timeout(const Duration(seconds: 5));
     if (newerWriter) {
@@ -130,7 +113,6 @@ Future<List<String>> _overlap(String file, {bool newerWriter = false, SendPort? 
     return await finished.future.timeout(const Duration(seconds: 10));
   } finally {
     port.close();
-    ready.close();
     gate.close();
   }
 }
@@ -213,7 +195,7 @@ void main() {
         previous.submitMessage(
           id: 'before',
           sessionId: previous.lightSessionId,
-          text: 'Bring an umbrella.',
+          text: '带上雨伞。',
           saidAtUtc: 9000,
           offsetMinutes: 480,
         );
@@ -228,7 +210,7 @@ void main() {
       expect(opened, [archive, archive]);
       if (id != null) {
         expect(archive, id);
-        expect(db.select("SELECT text FROM memory_messages WHERE id='before'").single['text'], 'Bring an umbrella.');
+        expect(db.select("SELECT text FROM memory_messages WHERE id='before'").single['text'], '带上雨伞。');
       }
       expect(db.select('PRAGMA foreign_key_check'), isEmpty);
     });
@@ -334,10 +316,10 @@ void main() {
     final input = _wire();
     final snapshot = CompanionMigrationSnapshot.fromJson(input);
     expect(() => snapshot.memories.clear(), throwsUnsupportedError);
-    expect(() => snapshot.memories.single.keywords[0] = 'Rewrite', throwsUnsupportedError);
+    expect(() => snapshot.memories.single.keywords[0] = '改写', throwsUnsupportedError);
     final rows = input['memories']! as List<Map<String, Object?>>;
-    (rows.single['keywords']! as List<String>)[0] = 'Subsequent changes to the original JSON';
-    expect(snapshot.memories.single.keywords, ['Old source', 'Performance']);
+    (rows.single['keywords']! as List<String>)[0] = '原 JSON 后续变更';
+    expect(snapshot.memories.single.keywords, ['旧源', '演出']);
   });
 
   test('fingerprint uses a fixed complete-source Unicode vector without storing the text', () {
@@ -345,7 +327,7 @@ void main() {
     final receipt = mapping();
     // Independently computed using Python hashlib.sha256 over the documented
     // UTF-8 JSON tuple; this expected value does not call the Dart hash helper.
-    expect(receipt['source_fingerprint'], 'sha256-v1:cd8a7d256d0ab6ce4232c432924229097e013a1a1cd243fe885388d9f5567785');
+    expect(receipt['source_fingerprint'], 'sha256-v1:298541073299e45ff7571324f61cdc0d0ec20b90a8e66c5b452938c13daf9142');
     expect(jsonEncode(receipt), isNot(contains(_originalText)));
     expect(receipt['read_revision'], 2);
     expect(receipt['cleanup_read_revision'], 2);
@@ -425,7 +407,7 @@ void main() {
     final original = _read();
     store.importLegacy(original);
     final fingerprint = mapping()['source_fingerprint'];
-    final changed = _read(revision: 4, cards: [_card(text: 'Old source has new content')]);
+    final changed = _read(revision: 4, cards: [_card(text: '旧源另有新内容')]);
     expect(store.importLegacy(changed), isEmpty);
     store.finishLegacyCleanup(_oldStore, [_oldCard], expectedReadRevision: 2);
     store.finishMissingLegacyCleanup(_read(revision: 3, cards: []));
@@ -451,7 +433,7 @@ void main() {
   for (final keepSibling in [false, true]) {
     test('a delayed full read cannot import an unmapped card absent from the newer list (sibling: $keepSibling)', () {
       final removed = _card();
-      final sibling = _card(id: _otherCard, text: 'Another independent note');
+      final sibling = _card(id: _otherCard, text: '另一个独立手记');
       final stale = _read(cards: [removed, if (keepSibling) sibling]);
       final latest = _read(revision: 3, cards: [if (keepSibling) sibling]);
       store.importLegacy(latest);
@@ -507,7 +489,7 @@ void main() {
         () => oldWriter.execute('''
           INSERT INTO memory_migrations(legacy_store_id,legacy_card_id,read_revision,
             local_card_id,result,source_fingerprint,cleanup_read_revision) VALUES(?,?,2,?,'imported',?,2)
-        ''', [_oldStore, _oldCard, 'old-card', 'sha256-v1:cd8a7d256d0ab6ce4232c432924229097e013a1a1cd243fe885388d9f5567785']),
+        ''', [_oldStore, _oldCard, 'old-card', 'sha256-v1:298541073299e45ff7571324f61cdc0d0ec20b90a8e66c5b452938c13daf9142']),
         throwsA(isA<SqliteException>().having((error) => error.resultCode & 255, 'code', SqlError.SQLITE_CONSTRAINT)),
       );
       expect(oldWriter.autocommit, isTrue);
@@ -592,11 +574,11 @@ void main() {
   });
 
   final changedFields = <String, void Function(Map<String, Object?>)>{
-    'text': (row) => row['text'] = 'Same ID, new text',
+    'text': (row) => row['text'] = '同 ID 新文字',
     'text whitespace': (row) => row['text'] = ' $_originalText',
     'kind': (row) => row['kind'] = 'preference',
-    'keyword content': (row) => row['keywords'] = ['Old source', 'Theater'],
-    'keyword order': (row) => row['keywords'] = ['Performance', 'Old source'],
+    'keyword content': (row) => row['keywords'] = ['旧源', '剧院'],
+    'keyword order': (row) => row['keywords'] = ['演出', '旧源'],
     'pinned': (row) => row['pinned'] = false,
     'source kind': (row) => row['source'] = {'kind': 'user-confirmed'},
     'source session': (row) => row['source'] = {'kind': 'manual', 'sessionId': 'old-room'},
@@ -627,7 +609,7 @@ void main() {
     final fresh = _read(
       revision: 3,
       cards: [
-        _card(text: 'Old source change'),
+        _card(text: '旧源改动'),
         _card(id: _otherCard),
       ],
     );
@@ -641,7 +623,7 @@ void main() {
     store.importLegacy(_read(), realityKnownIds: {_oldCard});
     final card = store.cards().single;
     store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: 'The show has been cancelled on the phone'),
+      CompanionMemory(id: card['id']! as String, text: '手机上已经取消演出'),
       expectedRowRev: 1,
       currentValueChange: true,
       realityKnown: true,
@@ -652,7 +634,7 @@ void main() {
     expect(store.verifyLegacyImport(fresh, [_oldCard]), isTrue);
     expect(store.cards().single, edited);
     // Matching the edited phone text is not evidence about the original source.
-    final remoteCopiedEdit = _read(revision: 4, cards: [_card(text: 'The show has been cancelled on the phone')]);
+    final remoteCopiedEdit = _read(revision: 4, cards: [_card(text: '手机上已经取消演出')]);
     expect(store.importLegacy(remoteCopiedEdit), isEmpty);
     expect(store.verifyLegacyImport(remoteCopiedEdit, [_oldCard]), isFalse);
     expect(store.cards().single, edited);
@@ -670,7 +652,7 @@ void main() {
     expect(mapping()['result'], 'forgotten');
     store.finishLegacyCleanup(_oldStore, [_oldCard], expectedReadRevision: fresh.revision);
     expect(store.migrationCleanup(), isEmpty);
-    final changed = _read(revision: 4, cards: [_card(text: 'Same ID, old and new sources')]);
+    final changed = _read(revision: 4, cards: [_card(text: '同 ID 新旧源')]);
     expect(store.importLegacy(changed), isEmpty);
     expect(store.verifyLegacyImport(changed, [_oldCard]), isFalse);
     expect(store.cards(includeInactive: true), isEmpty);
@@ -719,7 +701,7 @@ void main() {
         store.deleteCard(id: card['id']! as String, expectedRowRev: 1);
       } else {
         store.saveManual(
-          CompanionMemory(id: card['id']! as String, text: 'Text after editing on the phone'),
+          CompanionMemory(id: card['id']! as String, text: '手机修改后的文字'),
           expectedRowRev: 1,
           currentValueChange: true,
           realityKnown: true,

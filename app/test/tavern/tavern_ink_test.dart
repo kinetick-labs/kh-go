@@ -40,12 +40,12 @@ Map<String, Color?> _drawn(WidgetTester tester) {
   return out;
 }
 
-const _line = '*She smiled* "Come in." The rain is still falling.';
+const _line = '*她笑了笑* 「进来吧。」雨还在下。';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('each set has its own colours, light and dark; Plain has none', () {
+  test('each set has its own colours, light and dark; 素 has none', () {
     expect(TavernInk.of(TavernPalette.plain, Brightness.light).plain, isTrue);
     final light = TavernInk.of(TavernPalette.ember, Brightness.light);
     final dark = TavernInk.of(TavernPalette.ember, Brightness.dark);
@@ -58,10 +58,10 @@ void main() {
     await _pump(tester, const TavernReading(child: MarkdownBody(text: _line, selectable: false)));
     final ink = TavernInk.of(TavernPalette.ember, Brightness.light);
     final drawn = _drawn(tester);
-    expect(drawn['"Come in."'], ink.dialogue);
-    expect(drawn['She smiled'], ink.action);
-    expect(drawn['The rain is still falling.'], isNot(ink.dialogue));
-    expect(drawn['The rain is still falling.'], isNot(ink.action));
+    expect(drawn['「进来吧。」'], ink.dialogue);
+    expect(drawn['她笑了笑'], ink.action);
+    expect(drawn['雨还在下。'], isNot(ink.dialogue));
+    expect(drawn['雨还在下。'], isNot(ink.action));
     // No asterisks left: it reads as italics.
     expect(drawn.keys.any((t) => t.contains('*')), isFalse);
   });
@@ -69,7 +69,7 @@ void main() {
   testWidgets('changing the palette recolors the same finished and streaming text', (tester) async {
     const finished = ValueKey('finished-words');
     const live = ValueKey('live-words');
-    final draft = ValueNotifier('"Still talking"*wave*');
+    final draft = ValueNotifier('「还在说」*招手*');
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -78,7 +78,7 @@ void main() {
             body: TavernReading(
               child: Column(
                 children: [
-                  const MarkdownBody(key: finished, text: '*smile* "Good morning" ', selectable: false),
+                  const MarkdownBody(key: finished, text: '*微笑*「早安」', selectable: false),
                   ValueListenableBuilder<String>(
                     valueListenable: draft,
                     builder: (_, text, _) => MarkdownBody(key: live, text: text, streaming: true, selectable: false),
@@ -100,33 +100,33 @@ void main() {
       await tester.pump();
       final ink = TavernInk.of(palette, Brightness.light);
       final drawn = _drawn(tester);
-      expect(drawn['"Good morning"'], ink.dialogue);
-      expect(drawn['smile'], ink.action);
-      expect(drawn['"Still talking"'], ink.dialogue);
-      expect(drawn['wave'], ink.action);
+      expect(drawn['「早安」'], ink.dialogue);
+      expect(drawn['微笑'], ink.action);
+      expect(drawn['「还在说」'], ink.dialogue);
+      expect(drawn['招手'], ink.action);
       expect(find.byType(StreamingCursor), findsOneWidget);
       expect(tester.state(find.byKey(finished)), same(finishedState));
       expect(tester.state(find.byKey(live)), same(liveState));
     }
-    draft.value += '"Goodbye"';
+    draft.value += '「再见」';
     await tester.pump();
-    expect(_drawn(tester)['"Goodbye"'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    expect(_drawn(tester)['「再见」'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
     expect(find.byType(StreamingCursor), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     draft.dispose();
   });
 
-  testWidgets('Su draws the text as the app does', (tester) async {
+  testWidgets('素 draws the text as the app does', (tester) async {
     SharedPreferences.setMockInitialValues({TavernSettingsController.paletteKey: 'plain'});
     await _pump(tester, const TavernReading(child: MarkdownBody(text: _line, selectable: false)));
     final ink = TavernInk.of(TavernPalette.ember, Brightness.light);
     final drawn = _drawn(tester);
-    expect(drawn['"Come in."'], isNot(ink.dialogue));
+    expect(drawn['「进来吧。」'], isNot(ink.dialogue));
   });
 
   testWidgets('quotes in an HTML attribute are left alone', (tester) async {
-    await _pump(tester, const TavernReading(child: MarkdownBody(text: 'She said "Okay".', selectable: false)));
-    expect(_drawn(tester)['"Okay"'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    await _pump(tester, const TavernReading(child: MarkdownBody(text: '她说"好"。', selectable: false)));
+    expect(_drawn(tester)['"好"'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
     expect(tavernInkPattern.pattern.allMatches('<span class="hp">').map((m) => m[0]), isNot(contains('"hp"')));
   });
 
@@ -137,14 +137,14 @@ void main() {
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
           home: const Scaffold(
-            body: TavernReading(child: MarkdownBody(text: '"Come in,"  she said', streaming: true, selectable: false)),
+            body: TavernReading(child: MarkdownBody(text: '「进来吧」她说', streaming: true, selectable: false)),
           ),
         ),
       ),
     );
     await tester.pump();
     expect(find.byType(StreamingCursor), findsOneWidget);
-    expect(_drawn(tester)['"Come in,"'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    expect(_drawn(tester)['「进来吧」'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
   });
 
   testWidgets('a quote still open at the end is said already, and the cursor stays after it', (tester) async {
@@ -153,7 +153,7 @@ void main() {
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
           home: const Scaffold(
-            body: TavernReading(child: MarkdownBody(text: 'She said:  “Come in', streaming: true, selectable: false)),
+            body: TavernReading(child: MarkdownBody(text: '她说：「进来', streaming: true, selectable: false)),
           ),
         ),
       ),
@@ -161,10 +161,10 @@ void main() {
     await tester.pump();
     expect(find.byType(StreamingCursor), findsOneWidget);
     final drawn = _drawn(tester);
-    expect(drawn['“Come in'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
+    expect(drawn['「进来'], TavernInk.of(TavernPalette.ember, Brightness.light).dialogue);
     expect(drawn.keys.any((t) => t.contains('')), isFalse); // no cursor drawn as a character
     // Only at the very end: a quote left open on a line before is not.
-    expect(tavernInkPattern.pattern.allMatches('“Not closed\nNext line').map((m) => m[0]), isEmpty);
+    expect(tavernInkPattern.pattern.allMatches('「没关上\n下一行').map((m) => m[0]), isEmpty);
   });
 
   testWidgets('the chat’s own character is named in the accent; anyone else in a colour of their own', (tester) async {
@@ -179,18 +179,18 @@ void main() {
       ),
     );
     final accent = Theme.of(context).colorScheme.primary;
-    expect(tavernNameColor(context, 'Lin Wan', lead: 'Lin Wan'), accent);
-    expect(tavernNameColor(context, '', lead: 'Lin Wan'), accent);
-    final guest = tavernNameColor(context, 'Old Zhou', lead: 'Lin Wan');
+    expect(tavernNameColor(context, '林晚', lead: '林晚'), accent);
+    expect(tavernNameColor(context, '', lead: '林晚'), accent);
+    final guest = tavernNameColor(context, '老周', lead: '林晚');
     expect(guest, isNot(accent));
-    expect(tavernNameColor(context, 'Old Zhou', lead: 'Lin Wan'), guest); // the same every time
+    expect(tavernNameColor(context, '老周', lead: '林晚'), guest); // the same every time
     final others = {
-      for (final n in ['Old Zhou', 'A Qing', 'Xiaoman', 'Shopkeeper', 'Boatman', 'Stranger']) tavernNameColor(context, n, lead: 'Lin Wan'),
+      for (final n in ['老周', '阿青', '小满', '掌柜', '船夫', '陌生人']) tavernNameColor(context, n, lead: '林晚'),
     };
     expect(others.length, greaterThan(2)); // not all one colour
   });
 
-  testWidgets('Tavern settings picks the colours, kept', (tester) async {
+  testWidgets('酒馆设置 picks the colours, kept', (tester) async {
     await _pump(tester, const TavernSettingsPage());
     // Further down the (lazy) list than it is built at first.
     await tester.scrollUntilVisible(
@@ -200,7 +200,7 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-palette')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('Cool')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('冷')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.paletteKey), 'ocean');

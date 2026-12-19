@@ -1,4 +1,4 @@
-// Export conversation log (`/export`): the exporter fetches the Host's ZIP into the cache
+// 导出会话日志 (`/export`): the exporter fetches the Host's ZIP into the cache
 // and hands it to the share sheet or Downloads; the page offers both, or says
 // why this connection can't. Regenerate the goldens with
 // `flutter test --update-goldens test/features/session_export_test.dart`.
@@ -78,7 +78,7 @@ class _RealHttp extends HttpOverrides {}
 
 Future<T> _withRealHttp<T>(Future<T> Function() body) => HttpOverrides.runWithHttpOverrides(body, _RealHttp());
 
-final _relay = fakeHost(DshClient.withCarrier(_NoHttp()), kind: HostKind.relay, label: 'Mac at home · Remote');
+final _relay = fakeHost(DshClient.withCarrier(_NoHttp()), kind: HostKind.relay, label: '家里的 Mac · 远程');
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -148,9 +148,9 @@ void main() {
     );
 
     test('errors read as sentences', () {
-      expect(sessionExportErrorText(const DshRemoteException('session-export/unsupported', 'x')), contains('Relay'));
-      expect(sessionExportErrorText(const DshRemoteException('session-export/http-500', 'x')), 'Couldn’t export');
-      expect(sessionExportErrorText(const DshTransportException('down')), 'Can’t reach the engine');
+      expect(sessionExportErrorText(const DshRemoteException('session-export/unsupported', 'x')), contains('中转'));
+      expect(sessionExportErrorText(const DshRemoteException('session-export/http-500', 'x')), '没能导出');
+      expect(sessionExportErrorText(const DshTransportException('down')), '没能连上引擎');
     });
   });
 
@@ -164,13 +164,13 @@ void main() {
           sessionLogExporterProvider.overrideWithValue(exporter),
         ],
       );
-      await tester.tap(find.text('Share'));
+      await tester.tap(find.text('分享'));
       await pumpFrames(tester);
-      await tester.tap(find.text('Save to Downloads'));
+      await tester.tap(find.text('存到「下载」'));
       await pumpFrames(tester);
       expect(exporter.calls, ['share s1', 'save s1']);
-      expect(find.text('Saved to Download/KH-Go/dsh-session-s1.zip'), findsOneWidget);
-      expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
+      expect(find.text('已存到 Download/KH-Go/dsh-session-s1.zip'), findsOneWidget);
+      expect(find.text('存进 下载/KH-Go'), findsOneWidget);
     });
 
     List<Override> onHarmony(_Recording exporter) => [
@@ -179,16 +179,16 @@ void main() {
       sessionLogExporterProvider.overrideWithValue(exporter),
     ];
 
-    testWidgets('HarmonyOS: asks where, and says Saved instead of the URI', (tester) async {
+    testWidgets('HarmonyOS: asks where, and says 已保存 instead of the URI', (tester) async {
       final exporter = _Recording(fakeConnection, savedAt: 'file://docs/storage/Users/currentUser/Download/s1.zip');
       await _pump(tester, overrides: onHarmony(exporter));
-      expect(find.text('Choose where to save'), findsOneWidget);
-      expect(find.text('Save to Downloads'), findsNothing);
-      expect(find.text('Save in Downloads/KH-Go'), findsNothing);
-      await tester.tap(find.text('Save to file'));
+      expect(find.text('选择保存位置'), findsOneWidget);
+      expect(find.text('存到「下载」'), findsNothing);
+      expect(find.text('存进 下载/KH-Go'), findsNothing);
+      await tester.tap(find.text('保存到文件'));
       await pumpFrames(tester);
       expect(exporter.calls, ['save s1']);
-      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('已保存'), findsOneWidget);
       expect(find.textContaining('file://'), findsNothing);
     });
 
@@ -197,29 +197,29 @@ void main() {
         tester,
         overrides: onHarmony(_Recording(fakeConnection, failure: PlatformException(code: 'cancelled'))),
       );
-      await tester.tap(find.text('Save to file'));
+      await tester.tap(find.text('保存到文件'));
       await pumpFrames(tester);
       expect(find.byType(SnackBar), findsNothing);
-      expect(find.text('Saved'), findsNothing);
+      expect(find.text('已保存'), findsNothing);
 
       await _pump(
         tester,
         overrides: onHarmony(_Recording(fakeConnection, failure: PlatformException(code: 'failed'))),
       );
-      await tester.tap(find.text('Save to file'));
+      await tester.tap(find.text('保存到文件'));
       await pumpFrames(tester);
-      expect(find.text('Couldn’t export'), findsOneWidget);
+      expect(find.text('没能导出'), findsOneWidget);
     });
 
     testWidgets('the relay tunnel explains instead of offering buttons', (tester) async {
       await _pump(tester, overrides: [activeConnectionProvider.overrideWithValue(AsyncData(_relay))]);
-      expect(find.text('Can’t export over this connection'), findsOneWidget);
-      expect(find.text('Share'), findsNothing);
+      expect(find.text('这个连接导不了'), findsOneWidget);
+      expect(find.text('分享'), findsNothing);
     });
 
     testWidgets('offline', (tester) async {
       await _pump(tester, overrides: [activeConnectionProvider.overrideWithValue(const AsyncData(null))]);
-      expect(find.text('Share'), findsNothing);
+      expect(find.text('分享'), findsNothing);
     });
   });
 

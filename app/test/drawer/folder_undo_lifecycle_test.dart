@@ -104,7 +104,7 @@ Future<(_Host, ProviderContainer, BuildContext)> _start(WidgetTester tester) asy
 Future<_Flow> _deleteFolder(WidgetTester tester, BuildContext context) async {
   final flow = _Flow(folderActionsFlow(context, context as WidgetRef, _folder));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Delete folder'));
+  await tester.tap(find.text('删除文件夹'));
   await tester.idle();
   return flow;
 }
@@ -158,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     write.reply.complete();
     await tester.idle();
-    await tester.tap(find.text('Archive'));
+    await tester.tap(find.text('归档'));
     await tester.pumpAndSettle();
     expect(find.text(appL10n.shellChatArchived('Archive A')), findsOneWidget);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);

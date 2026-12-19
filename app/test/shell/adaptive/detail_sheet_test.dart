@@ -82,13 +82,13 @@ void main() {
     final semantics = tester.ensureSemantics();
     _window(tester, const Size(720, 900));
     await _open(tester);
-    final handle = find.bySemanticsLabel('Expand');
+    final handle = find.bySemanticsLabel('展开');
     expect(handle, findsOneWidget);
     await tester.tap(handle);
     await tester.pumpAndSettle();
     expect(tester.getRect(_sheet).top, _top + 12);
-    expect(find.bySemanticsLabel('Show less'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Show less'));
+    expect(find.bySemanticsLabel('收起'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('收起'));
     await tester.pumpAndSettle();
     expect(tester.getRect(_sheet).top, 450);
     semantics.dispose();
@@ -100,10 +100,10 @@ void main() {
     for (final full in [false, true]) {
       await _open(tester);
       if (full) {
-        await tester.tap(find.bySemanticsLabel('Expand'));
+        await tester.tap(find.bySemanticsLabel('展开'));
         await tester.pumpAndSettle();
       }
-      tester.semantics.dismiss(find.semantics.byLabel(full ? 'Show less' : 'Expand'));
+      tester.semantics.dismiss(find.semantics.byLabel(full ? '收起' : '展开'));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
     }

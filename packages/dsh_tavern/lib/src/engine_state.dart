@@ -132,7 +132,7 @@ Future<TavernStateSnapshot> _readSavedState(TavernEngine engine, String chatId) 
   }
   final record = await engine._record(chat.characterId);
   if (record == null) {
-    throw const TavernImportError('Role does not exist.');
+    throw const TavernImportError('角色不存在。');
   }
   return _statePanel(
     chatId,
@@ -281,7 +281,7 @@ Future<TavernStateEditResult> _editSavedState(
       final previousConfig = historical.config;
       final record = await engine._record(chat.characterId);
       if (record == null) {
-        throw const TavernImportError('Role does not exist.');
+        throw const TavernImportError('角色不存在。');
       }
       final gameplay = admission.hasActivePacks || historical.referenced
           ? await _prepareGameplayRuntime(engine, admission, hostData: record.card.data, force: historical.referenced)
@@ -332,7 +332,7 @@ Future<TavernStateEditResult> _editSavedState(
               'index': 0,
               'source': 'user',
               'actor': 'user',
-              'operation': {'op': 'set', 'path': path, 'value': captured, 'why': 'Changed by you'},
+              'operation': {'op': 'set', 'path': path, 'value': captured, 'why': '你改的'},
               'accepted': true,
               'changed': changed,
               'clamps': <Object?>[],
@@ -356,7 +356,7 @@ Future<TavernStateEditResult> _editSavedState(
           );
           final operation = session.apply(
             [
-              {'op': 'set', 'path': path, 'value': captured, 'why': 'Changed by you'},
+              {'op': 'set', 'path': path, 'value': captured, 'why': '你改的'},
             ],
             actor: state_core.StateActor.user,
             source: 'user',
@@ -507,7 +507,7 @@ Future<TavernStateEditResult> _editSavedState(
           'newExists': true,
           'new': value,
           'actor': 'user',
-          'why': 'Changed by you',
+          'why': '你改的',
         },
     ],
   );
@@ -662,7 +662,7 @@ List<PromptInjection> _stateTurnInjections(_Turn turn) {
       PromptInjection(
         fragment: PromptFragment(
           projection.summary,
-          const PromptSource('state', 'dsh-state', label: 'Status'),
+          const PromptSource('state', 'dsh-state', label: '状态'),
           expandMacros: false,
         ),
         role: projection.role,
@@ -698,7 +698,7 @@ List<PromptInjection> _stateTurnInjections(_Turn turn) {
         PromptInjection(
           fragment: PromptFragment(
             prompt['text']! as String,
-            PromptSource('statePrompt', sourceId, label: 'Rule prompt'),
+            PromptSource('statePrompt', sourceId, label: '规则提示'),
             trimOnOverflow: true,
             expandMacros: false,
           ),

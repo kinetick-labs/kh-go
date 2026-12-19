@@ -1,7 +1,7 @@
-// The workspace's pull request in the side panel's Info: one row in the basics
-// (its state as the glyph's colour, "#123 · CI 4/5 · Pending Review", a dot for how CI
+// The workspace's pull request in the side panel's 信息: one row in the basics
+// (its state as the glyph's colour, 「#123 · CI 4/5 · 待审」, a dot for how CI
 // stands) and, a tap away, a sheet with the failing checks (the rest a tap
-// further), the review, whether it can merge and "Open on GitHub".
+// further), the review, whether it can merge and 「在 GitHub 打开」.
 //
 // The row only shows once there is something to say: a pull request, or a way to
 // see one (sign in for a private repository, wait out GitHub's hourly limit). A

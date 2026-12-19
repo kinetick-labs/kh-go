@@ -38,9 +38,9 @@ abstract final class MetalGlowConfig {
   static const catchGain = 1.0;
 }
 
-/// There's no cursor on phones; the original approach of "the cursor as a light source, the highlight on the ring turning to face it" is replaced with a beam of light sweeping by itself:
-/// Every [every], a sweep goes from left to right from [lift] above the element over [duration], and the highlight on the ring follows it,
-/// After the sweep it returns to the original highlight travel. It only applies to rings (buttons, round knobs, badges); text highlights sample points by glyph shape, with no continuous edge to travel along.
+/// 手机上没有光标，原作“光标当光源、环上的高光转过来对着它”这一路换成一束自己扫过的光：
+/// 每隔 [every]，用 [duration] 从元素上方 [lift] 处由左向右扫过，环上的高光跟着它走，
+/// 扫过后回到原作的亮点游走。只对环（按钮、圆钮、徽标）起作用，文字的高光是按字形取点，没有连续的边可走。
 @immutable
 class MetalSweep {
   const MetalSweep({

@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/star_prompt.dart';
 import 'package:dsh_app/state/update_state.dart';
 import 'package:dsh_app/ui/settings/about_page.dart';
@@ -161,6 +162,7 @@ Future<void> _openSheet(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => AppLocale.use(AppLocale.en));
   // Settings → About with a new version waiting.
   goldenBoth('settings_about_update', () => const _AboutPage(), overrides: () => _overrides(FakeUpdate(_offer())));
 

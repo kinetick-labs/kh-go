@@ -1,4 +1,4 @@
-// The phone counterpart of KH Go Web's right-side session panels (trajectory,
+// The phone counterpart of DSH Web's right-side session panels (trajectory,
 // changes, files, progress, context, subagents) as one full-screen page with a
 // glass segmented control — and, on bigger windows, the same tabs as a sheet
 // (medium) or a column beside the chat (wide).
@@ -59,7 +59,7 @@ import 'session_tab.dart';
 
 export 'session_tab.dart';
 
-/// Where conversation details are drawn.
+/// Where 对话详情 is drawn.
 enum SessionDetailMode {
   /// A page of its own (phones).
   page,
@@ -103,20 +103,20 @@ bool dispatchedSubagents(Iterable<ChatItem> items) =>
 /// fight the conversation drawer's gesture on the left. Wider windows change
 /// the form ([SessionDetailMode]), not the tabs or their content; all three
 /// forms share one current tab ([sessionDetailTabProvider]). Always open it
-/// through [open]. Subagents shows once the conversation has dispatched subagents,
-/// or when opened from a subagent entry; Background once it has background jobs, or
+/// through [open]. 子代理 shows once the conversation has dispatched subagents,
+/// or when opened from a subagent entry; 后台 once it has background jobs, or
 /// when opened on it.
 class SessionDetailPage extends ConsumerStatefulWidget {
   const SessionDetailPage({super.key, required this.sessionId, this.initialTab, this.mode = SessionDetailMode.page});
 
-  /// Conversation details beside the chat.
+  /// 对话详情 beside the chat.
   const SessionDetailPage.panel({super.key, required this.sessionId})
     : initialTab = null,
       mode = SessionDetailMode.panel;
 
   final String sessionId;
 
-  /// Null: Trajectory on a page; the shared tab in the sheet and the panel.
+  /// Null: 轨迹 on a page; the shared tab in the sheet and the panel.
   final SessionTab? initialTab;
   final SessionDetailMode mode;
 
@@ -125,7 +125,7 @@ class SessionDetailPage extends ConsumerStatefulWidget {
         builder: (_) => SessionDetailPage(sessionId: sessionId, initialTab: initialTab),
       );
 
-  /// Opens Conversation details in the window's form: the panel beside the chat (shown,
+  /// Opens 对话详情 in the window's form: the panel beside the chat (shown,
   /// or folded when [toggle] and it already shows), the wide sheet, or a
   /// page. [tab] picks the tab. Returns the form it took.
   static DetailPresentation open(BuildContext context, String sessionId, {SessionTab? tab, bool toggle = false}) =>
@@ -146,10 +146,10 @@ class _SessionDetailPageState extends ConsumerState<SessionDetailPage> with Tick
   static const _pageBarHeight = 56.0;
   static const _tabsHeight = 52.0;
 
-  /// The tabs except Background and Plugins, decided when the page opens.
+  /// The tabs but 后台 and 插件, decided when the page opens.
   late final List<SessionTab> _baseTabs;
 
-  /// Background has shown: it stays for the page's life, even once the jobs are gone.
+  /// 后台 has shown: it stays for the page's life, even once the jobs are gone.
   bool _jobs = false;
   late List<SessionTab> _tabs;
   late TabController _controller;
@@ -210,9 +210,9 @@ class _SessionDetailPageState extends ConsumerState<SessionDetailPage> with Tick
     if (plugins) SessionTab.plugins,
   ];
 
-  /// Background comes with the conversation's first background job, Plugins comes and
+  /// 后台 comes with the conversation's first background job, 插件 comes and
   /// goes with the host's plugin tabs for it; the tab on screen stays where it is.
-  /// Beside the chat and in the sheet, the shared tab wins once it is there: Background
+  /// Beside the chat and in the sheet, the shared tab wins once it is there: 后台
   /// remembered while the job list was still loading opens when the jobs arrive.
   void _syncTabs({required bool jobs, required bool plugins}) {
     _jobs = _jobs || jobs;
@@ -305,7 +305,7 @@ class _SessionDetailPageState extends ConsumerState<SessionDetailPage> with Tick
       if (mounted) _measureHero();
     });
     if (_mode != SessionDetailMode.page) {
-      // Another entry (the progress strip, All Features) picked a tab.
+      // Another entry (the progress strip, 全部功能) picked a tab.
       ref.listen(sessionDetailTabProvider, (_, tab) {
         final i = _tabs.indexOf(tab);
         if (i >= 0 && i != _controller.index) _controller.animateTo(i);
@@ -581,7 +581,7 @@ class _FadeTop extends StatelessWidget {
 }
 
 /// The page head: the conversation's title (two lines at most), how many
-/// rounds and whether one runs, then Time / Steps / Changed files. Without a [title]
+/// rounds and whether one runs, then 用时 / 步骤 / 改动文件. Without a [title]
 /// (the panel and the sheet, named in their bar) the rounds line leads.
 class SessionHero extends ConsumerWidget {
   const SessionHero({super.key, required this.sessionId, required this.title, this.gutter = 24});
@@ -831,10 +831,10 @@ EdgeInsets _listPadding(BuildContext context) =>
     EdgeInsets.fromLTRB(0, 4, 0, MediaQuery.paddingOf(context).bottom + 24);
 
 // -----------------------------------------------------------------------------
-// Trajectory (trajectory)
+// 轨迹 (trajectory)
 
 /// One card per round, newest first; opened, it shows the same rows as the
-/// Current turn trajectory sheet.
+/// 本轮轨迹 sheet.
 class TrajectoryTab extends ConsumerWidget {
   const TrajectoryTab({super.key, required this.sessionId});
 
@@ -1122,7 +1122,7 @@ class _TurnCardState extends State<_TurnCard> {
 }
 
 // -----------------------------------------------------------------------------
-// changes (changes)
+// 改动 (changes)
 
 /// Every file the conversation changed: one merged diff per file, tagged with
 /// the round that last changed it.
@@ -1256,7 +1256,7 @@ class ChangesList extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// Progress (progress)
+// 进度 (progress)
 
 /// How far [goal] is: its glyph, colour and word, and the rounds it has run.
 IconData goalIcon(SessionGoal goal) => goalPhaseIcon(goal.phase);
@@ -1473,7 +1473,7 @@ class _TodoRow extends StatelessWidget {
 }
 
 // -----------------------------------------------------------------------------
-// Context (context)
+// 上下文 (context)
 
 /// The context window and this conversation's tokens (the usage sheet's
 /// data), plus the usage of each round.
@@ -1579,7 +1579,7 @@ class ContextTab extends ConsumerWidget {
 }
 
 // -----------------------------------------------------------------------------
-// Background (background jobs)
+// 后台 (background jobs)
 
 /// The conversation's background jobs (dev servers, watchers): running ones,
 /// then the ended; a row opens the job's output, where it can be stopped.
@@ -1608,7 +1608,7 @@ class JobsTab extends ConsumerWidget {
 }
 
 // -----------------------------------------------------------------------------
-// Subagents (subagents)
+// 子代理 (subagents)
 
 /// This conversation's subagents: the lineage first (who dispatched whom and
 /// what each is doing; a row opens its own conversation, where it can be

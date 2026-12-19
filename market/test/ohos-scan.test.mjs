@@ -16,8 +16,8 @@ function input(extra = {}, contents = {}) {
 }
 test('pure JS screening is explicitly static and preserves a reproducible source fingerprint', () => {
   const { report, pkg, files } = input();
-  assert.equal(report.status, 'usable'); assert.equal(report.label, 'Available');
-  assert.equal(report.deviceValidated, false); assert.match(report.meaning, /not proof of execution/);
+  assert.equal(report.status, 'usable'); assert.equal(report.label, '可用');
+  assert.equal(report.deviceValidated, false); assert.match(report.meaning, /不是运行证明/);
   assert.equal(report.source.sha256, scanOhos(new Map([...files].reverse()), pkg).source.sha256);
   files.set('index.js', Buffer.from('export const value = 2;'));
   assert.notEqual(report.source.sha256, scanOhos(files, pkg).source.sha256);

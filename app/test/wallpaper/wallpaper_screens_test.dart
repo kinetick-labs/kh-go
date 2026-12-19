@@ -1,4 +1,4 @@
-// Where the wallpaper shows: the chat (Home is its empty state) and the drawer over it, light and
+// Where the wallpaper shows: the chat (首页 is its empty state) and the drawer over it, light and
 // dark, on the bright picture and the dark one; settings pages keep the gradient. A picture that
 // can't be read, or whose file is gone, leaves the default backdrop and nothing breaks. Goldens:
 //
@@ -72,7 +72,7 @@ void main() {
     ('dark', darkFixture, Brightness.dark),
   ]) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
-    testWidgets('golden: Home (a new chat) on the $name picture ($mode)', (tester) async {
+    testWidgets('golden: 首页 (a new chat) on the $name picture ($mode)', (tester) async {
       await pumpChat(tester, fixtureWallpaper(path), brightness, home: true);
       expect(pictureUnder(tester, find.byType(Scaffold).first)?.image, isNotNull);
       await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/home_${name}_$mode.png'));

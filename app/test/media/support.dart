@@ -40,7 +40,7 @@ MediaMeta mediaMeta({
   String aspect = '1:1',
   double? cost,
   String label = 'Seedream 5.0',
-  String prompt = 'Draw an orange cat napping on the windowsill',
+  String prompt = '画一只在窗台上打盹的橘猫',
   bool video = false,
   double? duration,
   int? asked,
@@ -193,7 +193,7 @@ Map<String, Object?> testCatalogMeta() => {
     },
     {
       'id': 'qwen-image-3.0-pro',
-      'label': 'Qwen Image 3.0',
+      'label': '通义千问图像 3.0',
       'kind': 'image',
       'ratios': ['1:1', '16:9'],
       'qualities': ['1k', '2k'],
@@ -223,10 +223,10 @@ Map<String, Object?> testMediaService(String id, String label, String models, {b
   'keyRef': '${id.toUpperCase()}_API_KEY',
 };
 
-/// Volcengine Ark (Seedream, Seedance) and Alibaba Cloud Model Studio (Qwen).
+/// 火山方舟 (Seedream, Seedance) and 阿里云百炼 (千问).
 List<Map<String, Object?>> testMediaServices() => [
-  testMediaService('ark', 'Volcengine Ark', 'doubao-seedream-5-0-pro,doubao-seedance-2-0'),
-  testMediaService('bailian', 'Alibaba Cloud Bailian', 'qwen-image-3.0-pro'),
+  testMediaService('ark', '火山方舟', 'doubao-seedream-5-0-pro,doubao-seedance-2-0'),
+  testMediaService('bailian', '阿里云百炼', 'qwen-image-3.0-pro'),
 ];
 
 /// The plugin's namespace of settings/describe: [catalog] on the services

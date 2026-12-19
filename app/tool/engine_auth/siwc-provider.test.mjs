@@ -367,7 +367,7 @@ test('aborting after usage prevents a successful terminal event', async () => {
   assert.fail('expected the usage event before completion')
 })
 
-test('stateless text history and KH Go stream blocks, usage and stop', async () => {
+test('stateless text history and DSH stream blocks, usage and stop', async () => {
   const { adapter, requests } = harness(() => sse(started, delta, ended, complete))
   const chunks = await collect(adapter.stream({
     ...options, system: 'Keep replies concise.', maxTokens: 50, temperature: 0.2,

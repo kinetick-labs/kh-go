@@ -15,57 +15,57 @@ String j(Object json) => jsonEncode(json);
 
 final spending = j({
   'type': 'stack',
-  'title': 'Spending over the last 6 months',
+  'title': '近 6 个月支出',
   'children': [
     {
       'type': 'row',
       'children': [
-        {'type': 'metric', 'label': 'Monthly avg', 'value': '¥4,180'},
-        {'type': 'metric', 'label': 'Max', 'value': '¥5,920', 'tone': 'warn', 'caption': 'August, including airfare'},
+        {'type': 'metric', 'label': '月均', 'value': '¥4,180'},
+        {'type': 'metric', 'label': '最高', 'value': '¥5,920', 'tone': 'warn', 'caption': '8 月，含机票'},
       ],
     },
     {
       'type': 'chart',
       'kind': 'bar',
-      'categories': ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'October'],
+      'categories': ['5月', '6月', '7月', '8月', '9月', '10月'],
       'series': [
         {
-          'name': 'Expense',
+          'name': '支出',
           'values': [3800, 4100, 3650, 5920, 4010, 3600],
         },
       ],
-      'unit': 'yuan',
+      'unit': '元',
     },
   ],
 });
 
 final trend = j({
   'type': 'stack',
-  'title': 'Income & Expenses',
+  'title': '收入与支出',
   'children': [
     {
       'type': 'chart',
       'kind': 'line',
-      'categories': [for (var m = 1; m <= 12; m++) '$m month'],
+      'categories': [for (var m = 1; m <= 12; m++) '$m月'],
       'series': [
         {
-          'name': 'Income',
+          'name': '收入',
           'values': [8.2, 8.4, 8.1, 9.0, 9.3, 9.1, 9.8, 10.2, 9.9, 10.6, 10.4, 11.2],
         },
         {
-          'name': 'Expense',
+          'name': '支出',
           'values': [6.1, 5.8, 6.4, 6.0, 7.2, 6.8, 7.1, 8.4, 6.9, 7.3, 7.0, 7.6],
         },
       ],
-      'unit': 'Thousand yuan',
-      'caption': 'Sample data, not your actual bill',
+      'unit': '千元',
+      'caption': '示例数据，不是你的真实账单',
     },
     {
       'type': 'row',
       'children': [
-        {'type': 'metric', 'label': 'Annual income', 'value': '¥114k', 'tone': 'good'},
-        {'type': 'metric', 'label': 'Annual expenses', 'value': '¥82k'},
-        {'type': 'metric', 'label': 'Savings rate', 'value': '28%', 'caption': '4 points higher than last year'},
+        {'type': 'metric', 'label': '年收入', 'value': '¥11.4 万', 'tone': 'good'},
+        {'type': 'metric', 'label': '年支出', 'value': '¥8.2 万'},
+        {'type': 'metric', 'label': '储蓄率', 'value': '28%', 'caption': '比去年高 4 个点'},
       ],
     },
   ],
@@ -73,7 +73,7 @@ final trend = j({
 
 final shares = j({
   'type': 'stack',
-  'title': 'Repository language',
+  'title': '仓库语言',
   'children': [
     {
       'type': 'chart',
@@ -89,58 +89,58 @@ final shares = j({
     {
       'type': 'chart',
       'kind': 'donut',
-      'categories': ['Rent', 'Dining', 'Transport', 'Entertainment', 'Other'],
+      'categories': ['房租', '餐饮', '交通', '娱乐', '其他'],
       'series': [
         {
           'values': [3200, 1450, 420, 600, 380],
         },
       ],
-      'unit': 'yuan',
+      'unit': '元',
     },
   ],
 });
 
 final plan = j({
   'type': 'stack',
-  'title': 'Migration plan',
+  'title': '迁移计划',
   'children': [
-    {'type': 'text', 'text': 'First migrate the **database** to the new cluster, then switch read traffic. The whole process is expected to take `2` days.'},
+    {'type': 'text', 'text': '先把**数据库**迁到新集群，再切读流量。全程预计 `2` 天。'},
     {
       'type': 'steps',
       'items': [
-        {'label': 'Back up old database', 'status': 'done'},
-        {'label': 'Dual-write for 24 hours', 'status': 'current', 'detail': 'Ran for 9 hours, no differences'},
-        {'label': 'Switch read traffic', 'status': 'todo'},
-        {'label': 'Take old database offline', 'status': 'failed', 'detail': '2 more services are connecting directly'},
+        {'label': '备份旧库', 'status': 'done'},
+        {'label': '双写 24 小时', 'status': 'current', 'detail': '已运行 9 小时，无差异'},
+        {'label': '切换读流量', 'status': 'todo'},
+        {'label': '下线旧库', 'status': 'failed', 'detail': '还有 2 个服务在直连'},
       ],
     },
-    {'type': 'callout', 'tone': 'warn', 'text': 'Before switching read traffic, first change the 2 services that connect directly to the old database.'},
-    {'type': 'callout', 'text': 'Write latency increases by about 3 ms during dual writes.'},
+    {'type': 'callout', 'tone': 'warn', 'text': '切读流量前要先改掉直连旧库的 2 个服务。'},
+    {'type': 'callout', 'text': '双写期间写入延迟会增加约 3 ms。'},
   ],
 });
 
 final choose = j({
   'type': 'stack',
-  'title': 'Choose an option',
+  'title': '选一个方案',
   'children': [
     {
       'type': 'compare',
       'items': [
         {
-          'title': 'Option A',
-          'badge': 'Recommended',
+          'title': '方案 A',
+          'badge': '推荐',
           'rows': [
-            ['Monthly payment', '¥4,200'],
-            ['Total interest', '¥312k'],
-            ['Term', '30 years'],
+            ['月供', '¥4,200'],
+            ['总利息', '¥31.2 万'],
+            ['年限', '30 年'],
           ],
         },
         {
-          'title': 'Option B',
+          'title': '方案 B',
           'rows': [
-            ['Monthly payment', '¥5,100'],
-            ['Total interest', '¥228k'],
-            ['Term', '20 years'],
+            ['月供', '¥5,100'],
+            ['总利息', '¥22.8 万'],
+            ['年限', '20 年'],
           ],
         },
       ],
@@ -149,9 +149,9 @@ final choose = j({
       'type': 'options',
       'id': 'plan',
       'options': [
-        {'label': 'Option A'},
-        {'label': 'Option B'},
-        {'label': 'None of them, calculate again', 'description': 'Change the down payment ratio and recalculate'},
+        {'label': '方案 A'},
+        {'label': '方案 B'},
+        {'label': '都不要，再算算', 'description': '换个首付比例重新算'},
       ],
     },
   ],
@@ -159,16 +159,16 @@ final choose = j({
 
 final toppings = j({
   'type': 'stack',
-  'title': 'Which components to install',
+  'title': '要装哪些组件',
   'children': [
     {
       'type': 'options',
       'id': 'parts',
       'multi': true,
       'options': [
-        {'label': 'Node.js 22', 'description': 'About 60 MB'},
+        {'label': 'Node.js 22', 'description': '约 60 MB'},
         {'label': 'Python 3.12'},
-        {'label': 'Rust toolchain', 'description': 'About 400 MB, slower to download'},
+        {'label': 'Rust 工具链', 'description': '约 400 MB，下载较慢'},
       ],
     },
   ],
@@ -176,10 +176,10 @@ final toppings = j({
 
 final deploy = j({
   'type': 'stack',
-  'title': 'Deploy to production',
+  'title': '部署到生产',
   'children': [
-    {'type': 'text', 'tone': 'muted', 'text': 'Will restart 3 instances; about 30 seconds of unavailability during that time.'},
-    {'type': 'confirm', 'id': 'go', 'confirmLabel': 'Start deployment', 'cancelLabel': 'Wait a bit'},
+    {'type': 'text', 'tone': 'muted', 'text': '会重启 3 个实例，期间有约 30 秒不可用。'},
+    {'type': 'confirm', 'id': 'go', 'confirmLabel': '开始部署', 'cancelLabel': '再等等'},
   ],
 });
 
@@ -187,23 +187,23 @@ final quick = j({
   'type': 'options',
   'id': 'q',
   'options': [
-    {'label': 'Continue'},
-    {'label': 'Try another way'},
+    {'label': '继续'},
+    {'label': '换个做法'},
   ],
 });
 
-/// options + "Other (fill in your own)": the appearance when one item is selected, a sentence is filled in, and the send button lights up.
+/// options + 「其他（自己填）」：选中一项、填一句话、发送按钮亮起的样子。
 final free = j({
   'type': 'stack',
-  'title': 'Should we calculate it first?',
+  'title': '要不要先算一遍',
   'children': [
     {
       'type': 'options',
       'id': 'f',
       'freetext': true,
       'options': [
-        {'label': 'Start directly'},
-        {'label': 'Calculate cost first'},
+        {'label': '直接开始'},
+        {'label': '先算成本'},
       ],
     },
   ],
@@ -211,12 +211,12 @@ final free = j({
 
 final wide = j({
   'type': 'stack',
-  'title': 'Daily active',
+  'title': '每日活跃',
   'children': [
     {
       'type': 'chart',
       'kind': 'line',
-      'categories': [for (var d = 1; d <= 70; d++) '$d day'],
+      'categories': [for (var d = 1; d <= 70; d++) '$d日'],
       'series': [
         {
           'values': [for (var d = 1; d <= 70; d++) 1200 + (d * 37 % 400) + d * 6],
@@ -230,13 +230,13 @@ final wide = j({
 final four = j({
   'type': 'compare',
   'items': [
-    for (final (name, price) in [('Starter', '¥0'), ('Standard', '¥30'), ('Pro', '¥98'), ('Team', '¥298')])
+    for (final (name, price) in [('入门', '¥0'), ('标准', '¥30'), ('专业', '¥98'), ('团队', '¥298')])
       {
         'title': name,
-        if (name == 'Pro') 'badge': 'Popular',
+        if (name == '专业') 'badge': '热门',
         'rows': [
-          ['Monthly fee', price],
-          ['Storage', name == 'Starter' ? '5 GB' : '100 GB'],
+          ['月费', price],
+          ['存储', name == '入门' ? '5 GB' : '100 GB'],
         ],
       },
   ],
@@ -246,25 +246,25 @@ final three = j({
   'type': 'compare',
   'items': [
     {
-      'title': 'Self-hosted',
+      'title': '自建',
       'rows': [
-        ['First-year cost', '¥24k'],
-        ['Launch time', '6 weeks'],
+        ['首年成本', '¥2.4 万'],
+        ['上线时间', '6 周'],
       ],
     },
     {
-      'title': 'Cloud hosting',
-      'badge': 'Recommended',
+      'title': '云托管',
+      'badge': '推荐',
       'rows': [
-        ['First-year cost', '¥11k'],
-        ['Launch time', '1 week'],
+        ['首年成本', '¥1.1 万'],
+        ['上线时间', '1 周'],
       ],
     },
     {
-      'title': 'Outsourced',
+      'title': '外包',
       'rows': [
-        ['First-year cost', '¥50k'],
-        ['Launch time', '3 weeks'],
+        ['首年成本', '¥5 万'],
+        ['上线时间', '3 周'],
       ],
     },
   ],
@@ -282,11 +282,11 @@ final slices = j({
 });
 
 const partial =
-    '{"type":"stack","title":"Spending over the past 6 months","children":[\n'
+    '{"type":"stack","title":"近 6 个月支出","children":[\n'
     ' {"type":"row","children":[\n'
-    '  {"type":"metric","label":"Monthly average","value":"¥4,180"},\n'
-    '  {"type":"metric","label":"Highest","value":"¥5,920"}]},\n'
-    ' {"type":"chart","kind":"bar","categories":["May","June"';
+    '  {"type":"metric","label":"月均","value":"¥4,180"},\n'
+    '  {"type":"metric","label":"最高","value":"¥5,920"}]},\n'
+    ' {"type":"chart","kind":"bar","categories":["5月","6月"';
 
 Future<bool> _ok(String _) async => true;
 
@@ -321,12 +321,12 @@ final _sheets = <String, (double, List<Widget> Function())>{
     2680,
     () => [
       KeyedSubtree(key: const ValueKey('live'), child: scoped(choose)),
-      scoped(choose, state: answered('[dsh-ui reply] Choose a plan\nChoice: Plan A')),
+      scoped(choose, state: answered('[dsh-ui reply] 选一个方案\n选择：方案 A')),
       KeyedSubtree(key: const ValueKey('multi'), child: scoped(toppings)),
       KeyedSubtree(key: const ValueKey('free'), child: scoped(free)),
-      scoped(free, state: answered('[dsh-ui reply] Do you want to calculate it first?\nChoice: Calculate cost first\nOther: Calculate total interest once first')),
+      scoped(free, state: answered('[dsh-ui reply] 要不要先算一遍\n选择：先算成本\n其他：先算一次总利息')),
       scoped(deploy),
-      scoped(deploy, state: answered('[dsh-ui reply] Deploy to production\nConfirm: start deployment')),
+      scoped(deploy, state: answered('[dsh-ui reply] 部署到生产\n确认：开始部署')),
       scoped(quick, state: DshUiState.running),
       scoped(quick, state: DshUiState.expired),
     ],
@@ -363,13 +363,13 @@ void main() {
           // Multi-select: tick two, so the send button is live.
           final multi = find.byKey(const ValueKey('multi'));
           await tester.tap(find.descendant(of: multi, matching: find.text('Node.js 22')));
-          await tester.tap(find.descendant(of: multi, matching: find.text('Rust toolchain')));
-          // options + custom input: choose one, write a sentence, and the send button lights up.
+          await tester.tap(find.descendant(of: multi, matching: find.text('Rust 工具链')));
+          // options + 自己填：选一项、写一句，发送按钮亮起。
           final free = find.byKey(const ValueKey('free'));
-          await tester.tap(find.descendant(of: free, matching: find.text('Calculate cost first')));
+          await tester.tap(find.descendant(of: free, matching: find.text('先算成本')));
           await tester.enterText(
             find.descendant(of: free, matching: find.byType(TextField)),
-            'Calculate total interest first',
+            '先算一次总利息',
           );
           await pumpFrames(tester, 12);
         }

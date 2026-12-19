@@ -3,7 +3,7 @@
 // its background, read leniently from the raw JSON. It reaches only the story
 // (transcript, stage, picture); the app's shell keeps its own look. Its fonts
 // are font files among its own assets, loaded once (tavernCardFontProvider).
-// Tavern settings › Display turns all of it off.
+// 酒馆设置 › 显示 turns all of it off.
 
 import 'dart:io';
 import 'dart:typed_data';
@@ -177,7 +177,7 @@ Color? tavernCssColor(Object? value) {
 }
 
 /// The card's look for a chat with [characterId]; null when there is none,
-/// or the tavern settings say not to use it.
+/// or 酒馆设置 says not to use it.
 final tavernCardThemeProvider = Provider.autoDispose.family<TavernCardTheme?, String?>((ref, characterId) {
   if (characterId == null || !ref.watch(tavernSettingsProvider.select((s) => s.cardTheme))) return null;
   final character = ref.watch(tavernCharacterDetailProvider(characterId)).value;

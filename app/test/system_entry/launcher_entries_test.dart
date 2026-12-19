@@ -13,7 +13,7 @@ const _channel = MethodChannel('dsh/shortcuts');
 
 final _connection = HostConnection(
   client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
-  label: 'Local',
+  label: '本机',
   isLocal: true,
 );
 
@@ -183,8 +183,8 @@ void main() {
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, null),
     );
 
-    const a = RecentShortcut(sessionId: 'a', title: 'Weekly Report', host: HostRef.local);
-    const b = RecentShortcut(sessionId: 'b', title: 'Fix login', host: HostRef.local);
+    const a = RecentShortcut(sessionId: 'a', title: '周报', host: HostRef.local);
+    const b = RecentShortcut(sessionId: 'b', title: '修复登录', host: HostRef.local);
 
     test('publishes once per change', () async {
       final bridge = LauncherBridge();
@@ -194,8 +194,8 @@ void main() {
       expect(sent, hasLength(1));
       expect(sent.single, {
         'items': [
-          {'id': 'a', 'title': 'Weekly Report', 'host': HostRef.local.encode()},
-          {'id': 'b', 'title': 'Fix login', 'host': HostRef.local.encode()},
+          {'id': 'a', 'title': '周报', 'host': HostRef.local.encode()},
+          {'id': 'b', 'title': '修复登录', 'host': HostRef.local.encode()},
         ],
       });
       await bridge.setRecent([b, a]);
@@ -217,7 +217,7 @@ void main() {
       expect(await backToA, isTrue);
       expect(sent, hasLength(3));
       expect((sent.last! as Map)['items'], [
-        {'id': 'a', 'title': 'Weekly Report', 'host': HostRef.local.encode()},
+        {'id': 'a', 'title': '周报', 'host': HostRef.local.encode()},
       ]);
     });
 
@@ -260,17 +260,17 @@ void main() {
         connected: true,
         host: const HostRef.ssh('box'),
         sessions: [
-          _session('n1', 'Latest', 1),
+          _session('n1', '最新的', 1),
           _session('n2', null, 5),
-          _session('n3', '  Third ', 9),
-          _session('n4', 'Fourth', 20),
+          _session('n3', '  第三 ', 9),
+          _session('n4', '第四', 20),
         ],
       );
       expect(c.read(recentShortcutsProvider), isNull, reason: 'list still loading');
       await c.read(sessionsProvider.future);
       final recents = c.read(recentShortcutsProvider)!;
       expect(recents.map((r) => r.sessionId), ['n1', 'n2', 'n3']);
-      expect(recents.map((r) => r.title), ['Latest', 'Untitled chat', 'Third']);
+      expect(recents.map((r) => r.title), ['最新的', '未命名对话', '第三']);
       expect(recents.every((r) => r.host == const HostRef.ssh('box')), isTrue);
     });
 

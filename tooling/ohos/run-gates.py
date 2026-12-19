@@ -819,7 +819,7 @@ def main():
                                 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(o / 'exec-profile-native'),
                                 'DSH_OHOS_PUBLICATION_FIXTURE': str(native() / 'libpublication-test-linked.so'),
                                 'OHOS_EXEC_PROFILE_REPORT': str(o / 'host-exec-profile-observations.json')})
-    g.run('workspace-authority-entry', lambda: g.py(rt + 'workspace-authority-entry.py', '--node', node(), '--assembled-payload', payload(), '--typescript-prefix', p('typescript_prefix'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--round-native-directory', o / 'round-native', '--node-headers', headers(), '--cxx', p('cxx'), '--out', o / 'workspace-authority-entry'), needs=('compose', 'native-publication-build', 'round-native-libraries', 'native-tools'), timeout=240, tests=[rt + name for name in ['workspace-authority-entry.py', 'workspace-authority-entry.mjs', 'workspace-authority-instrumentation.mjs', 'workspace-authority-owner-probe.mjs']], scope='Actual KH Go bin/sole product preload/public shell factory and shared native FD authority; explicit SDK and retirement-confirmation fixtures; no Linux guest, SDK, device or complete user-session claim')
+    g.run('workspace-authority-entry', lambda: g.py(rt + 'workspace-authority-entry.py', '--node', node(), '--assembled-payload', payload(), '--typescript-prefix', p('typescript_prefix'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--round-native-directory', o / 'round-native', '--node-headers', headers(), '--cxx', p('cxx'), '--out', o / 'workspace-authority-entry'), needs=('compose', 'native-publication-build', 'round-native-libraries', 'native-tools'), timeout=240, tests=[rt + name for name in ['workspace-authority-entry.py', 'workspace-authority-entry.mjs', 'workspace-authority-instrumentation.mjs', 'workspace-authority-owner-probe.mjs']], scope='Actual DSH bin/sole product preload/public shell factory and shared native FD authority; explicit SDK and retirement-confirmation fixtures; no Linux guest, SDK, device or complete user-session claim')
     for phone_folder_mode in ('plain', 'jitless'):
         g.run('phone-folders-' + phone_folder_mode,
               lambda m=phone_folder_mode: g.py(rt + 'phone-folders-linux.py',
@@ -833,7 +833,7 @@ def main():
               needs=('compose', 'workspace-authority-entry', 'native-publication-build'),
               timeout=120, tests=[rt + name for name in
                   ['phone-folders-linux.py', 'phone-folders-entry.mjs', 'phone-folders-instrumentation.mjs']],
-              scope='Actual composed KH Go preload/public Node file provider and native FD leases after actual ETS grants; explicit picker/permission/fileShare OS boundaries; no SDK/HAP/device claim')
+              scope='Actual composed DSH preload/public Node file provider and native FD leases after actual ETS grants; explicit picker/permission/fileShare OS boundaries; no SDK/HAP/device claim')
     # Insert after the existing workspace-authority-entry registration.
     # Reuse that group's actual host/consumer/publisher output. No new SDK fixture
     # input and no duplicate native build are introduced by these two frontend runs.
@@ -853,7 +853,7 @@ def main():
               tests=[rt + name for name in (
                   'workspace-frontend-entry.py', 'workspace-frontend-entry.mjs',
                   'workspace-frontend-instrumentation.mjs')],
-              scope='Actual KH Go bin/sole preload/WorkspaceRegistry/WorkingDirectory/public shell after real ETS FD publication; explicit SDK/storage/session-projection seams; no full chat, SDK, device, Linux guest or durable-storage claim')
+              scope='Actual DSH bin/sole preload/WorkspaceRegistry/WorkingDirectory/public shell after real ETS FD publication; explicit SDK/storage/session-projection seams; no full chat, SDK, device, Linux guest or durable-storage claim')
     # Reuse the five existing authority-entry native outputs; these two groups
     # neither build native code nor prepare/copy a payload.
     for workspace_read_mode in ('plain', 'jitless'):

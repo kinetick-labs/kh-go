@@ -1,5 +1,5 @@
-//  "My submissions": what this GitHub account sent to the workshop, each with its
-// review status, and the way in to Submissions (docs/design/workshop.md).
+// 「我的投稿」: what this GitHub account sent to the workshop, each with its
+// review status, and the way in to 投稿 (docs/design/workshop.md).
 //
 // Every row comes from workshopSubmissionsProvider, which starts over when
 // the account or the workshop changes; nothing here keeps rows of its own, so
@@ -36,7 +36,7 @@ import 'workshop_publish_page.dart';
 import 'workshop_text.dart';
 import 'workshop_widgets.dart';
 
-/// Reads the person's submissions again (pull to refresh on the My submissions tab).
+/// Reads the person's submissions again (pull to refresh on the 我的投稿 tab).
 /// Completes when the read settles; a failure stays in the controllers' state
 /// and is shown in place.
 Future<void> refreshWorkshopMine(WidgetRef ref) async {
@@ -58,7 +58,7 @@ Future<void> refreshWorkshopMine(WidgetRef ref) async {
   }
 }
 
-/// The slivers of the My submissions tab.
+/// The slivers of the 我的投稿 tab.
 class WorkshopMineSliver extends ConsumerStatefulWidget {
   const WorkshopMineSliver({super.key});
 
@@ -235,7 +235,7 @@ class _WorkshopMineSliverState extends ConsumerState<WorkshopMineSliver> {
 
     final uploadsOff = access.capabilities != null && !access.uploadsEnabled;
     final items = subs.items;
-    // Nothing was ever sent in: the empty state carries Submission itself.
+    // Nothing was ever sent in: the empty state carries 投稿 itself.
     final none = subs.hasLoaded && items.isEmpty && !filtered;
     final locale = Localizations.localeOf(context).languageCode;
     final statsSnapshot = ref.watch(marketStatsProvider).value;
@@ -419,7 +419,7 @@ class _WorkshopMineSliverState extends ConsumerState<WorkshopMineSliver> {
   }
 }
 
-/// Which GitHub account these submissions belong to, and Sign out. Signing out
+/// Which GitHub account these submissions belong to, and 退出登录. Signing out
 /// only forgets the token here; the note says where GitHub takes it back.
 class _AccountLine extends ConsumerWidget {
   const _AccountLine();
@@ -478,7 +478,7 @@ class WorkshopSubmissionRow extends StatelessWidget {
   }
 }
 
-/// Creator stats summary card shown at the top of My submissions when the author
+/// Creator stats summary card shown at the top of 我的投稿 when the author
 /// has at least one approved Workshop submission.
 class _CreatorStatsCard extends StatelessWidget {
   const _CreatorStatsCard({

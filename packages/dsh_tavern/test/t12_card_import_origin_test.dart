@@ -6,8 +6,8 @@ import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:test/test.dart';
 
 final _at = DateTime.utc(2026, 11, 11, 5);
-const _nameA = 'source A sea🌊';
-const _nameB = 'source B sea🌊';
+const _nameA = 'source A 海🌊';
+const _nameB = 'source B 海🌊';
 
 void main() {
   late Directory root;

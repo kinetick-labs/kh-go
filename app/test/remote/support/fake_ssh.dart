@@ -170,7 +170,7 @@ class FakeConnector {
 
 const sampleSsh = SshHostConfig(
   id: 'ssh-test',
-  name: 'Computer',
+  name: '电脑',
   host: '192.168.1.20',
   user: 'me',
   hostKeyType: 'ssh-ed25519',

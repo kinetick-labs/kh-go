@@ -11,8 +11,8 @@ import 'package:dsh_app/whale_island/whale_island_dna.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const _me = SocialCard(fishId: 'me', fishName: 'Xiao Lan', ownerAlias: 'Island Keeper');
-const _friend = SocialCard(fishId: 'friend', fishName: 'Little Whale', ownerAlias: 'Homeowner');
+const _me = SocialCard(fishId: 'me', fishName: '小蓝', ownerAlias: '岛主');
+const _friend = SocialCard(fishId: 'friend', fishName: '小鲸', ownerAlias: '屋主');
 final _at = DateTime(2026, 12, 9, 10);
 final _frame = Uint8List.fromList([1, 2, 3]);
 final _wire = <String, dynamic>{'updatedAtMs': 7, 'signature': 'example'};
@@ -24,10 +24,10 @@ VisitPostcard _post(String id, {bool sent = false, DateTime? at, SocialCard peer
   guest: sent ? _me : peer,
   host: sent ? peer : _me,
   at: at ?? _at,
-  report: 'Drank tea at the door.',
-  guestGift: 'tea',
-  hostGift: 'Pebble',
-  transcript: const [VisitLine(VisitSpeaker.host, 'See you next time.')],
+  report: '在门口喝了茶。',
+  guestGift: '茶',
+  hostGift: '石子',
+  transcript: const [VisitLine(VisitSpeaker.host, '下次见。')],
   read: sent,
 );
 
@@ -53,7 +53,7 @@ void main() {
   test('draft, settings, verified island and outstanding visibility survive reopening', () {
     const preview = SocialCard(
       fishId: 'me',
-      fishName: 'Whale',
+      fishName: '鲸鱼',
       ownerAlias: '',
       githubLogin: 'whale',
       island: SocialIsland(serialNo: 42, dna: WhaleIslandDna.defaultPreview, handle: 'whale'),
@@ -84,10 +84,10 @@ void main() {
 
   test('a snapshot reads the public settings without loading the signed hosting copy', () async {
     final identity = await SocialIdentity.load(MemorySecretStore());
-    final card = SocialCard(fishId: identity.fishId, fishName: 'Xiao Lan', ownerAlias: 'Island Keeper');
+    final card = SocialCard(fishId: identity.fishId, fishName: '小蓝', ownerAlias: '岛主');
     final signed = await const SocialCardCodec().sign(card, identity, updatedAtMs: _at.millisecondsSinceEpoch);
     store.savePublished(card, signed.json);
-    store.saveDraft(card.copyWith(fishName: 'New draft'));
+    store.saveDraft(card.copyWith(fishName: '新草稿'));
     store.setPace(const SocialPace(pace: VisitPace.custom, customDays: 5, perNeighborDailyCap: 2));
     store.setSharePulse(false);
     store.setHidden(true);
@@ -113,8 +113,8 @@ void main() {
       db.trace = null;
     }
 
-    expect(shown.card?.fishName, 'Xiao Lan');
-    expect(shown.draft?.fishName, 'New draft');
+    expect(shown.card?.fishName, '小蓝');
+    expect(shown.draft?.fishName, '新草稿');
     expect((shown.pace.pace, shown.pace.customDays, shown.pace.perNeighborDailyCap), (VisitPace.custom, 5, 2));
     expect((shown.hidden, shown.sharePulse), (true, false));
     expect(reader.ownWire, signed.json);
@@ -188,7 +188,7 @@ void main() {
   });
 
   test('token replies distinguish early and expired; a code pairs several friends and repeats their acceptance', () {
-    const other = SocialCard(fishId: 'other', fishName: 'Guest', ownerAlias: '');
+    const other = SocialCard(fishId: 'other', fishName: '客人', ownerAlias: '');
     final end = _at.add(SocialStore.inviteLifetime);
     store.issueInvite('early', end);
     store.issueInvite('shared', end);
@@ -232,7 +232,7 @@ void main() {
       expect(second.redeemInvite('shared', other, _wire, _at, _frame, rejection: _rejection), isTrue);
       expect(second.snapshot(_at).neighbors.map((n) => n.card.fishId), unorderedEquals(['friend', 'other']));
       expect(second.pendingMail().last.frame, orderedEquals(_frame));
-      const latecomer = SocialCard(fishId: 'late', fishName: 'Late', ownerAlias: '');
+      const latecomer = SocialCard(fishId: 'late', fishName: '迟到', ownerAlias: '');
       expect(second.redeemInvite('shared', latecomer, _wire, end, _frame, rejection: _rejection), isFalse);
       expect(second.pendingMail().last.frame, orderedEquals(_rejection(SocialFailure.inviteExpired)));
       expect(second.neighborWire('late'), isNull);
@@ -347,7 +347,7 @@ void main() {
   });
 
   test('pair confirmation replaces only its peer update and survives reopening', () {
-    const other = SocialCard(fishId: 'other', fishName: 'Neighbor', ownerAlias: '');
+    const other = SocialCard(fishId: 'other', fishName: '邻居', ownerAlias: '');
     store.addNeighbor(_friend, _wire, _at);
     store.addNeighbor(other, _wire, _at);
     store.savePublished(
@@ -437,7 +437,7 @@ void main() {
         }
         expect(
           () => store.confirmStagedPair(
-            _friend.copyWith(fishName: 'New neighbor card'),
+            _friend.copyWith(fishName: '新的邻居名片'),
             incoming,
             token: 'repair',
             now: _at,
@@ -478,9 +478,9 @@ void main() {
 
   test('confirming a newer card writes the neighbor once', () async {
     final identity = await SocialIdentity.load(MemorySecretStore());
-    final peer = SocialCard(fishId: identity.fishId, fishName: 'Card seen when scanning', ownerAlias: '');
+    final peer = SocialCard(fishId: identity.fishId, fishName: '扫码时名片', ownerAlias: '');
     final expected = await const SocialCardCodec().sign(peer, identity, updatedAtMs: 7);
-    final incoming = await const SocialCardCodec().sign(peer.copyWith(fishName: 'New card on confirmation'), identity, updatedAtMs: 8);
+    final incoming = await const SocialCardCodec().sign(peer.copyWith(fishName: '确认时新名片'), identity, updatedAtMs: 8);
     final token = encodeSocialBase64(List<int>.filled(16, 1));
     final request = store.stagePair(expected.card, expected.json, _at, _frame, token: token)!;
     store.saveDraft(_me);
@@ -523,7 +523,7 @@ void main() {
 
   test('confirmation keeps the first card at the newest revision and the original pairing time', () async {
     final identity = await SocialIdentity.load(MemorySecretStore());
-    final peer = SocialCard(fishId: identity.fishId, fishName: 'Card seen when scanning', ownerAlias: '');
+    final peer = SocialCard(fishId: identity.fishId, fishName: '扫码时名片', ownerAlias: '');
     final cases = <({int expected, int incoming, int? existing, String winner})>[
       (expected: 8, incoming: 7, existing: null, winner: 'expected'),
       (expected: 8, incoming: 8, existing: null, winner: 'expected'),
@@ -535,14 +535,14 @@ void main() {
       final item = cases[index];
       final expected = await const SocialCardCodec().sign(peer, identity, updatedAtMs: item.expected);
       final incoming = await const SocialCardCodec().sign(
-        peer.copyWith(fishName: 'Reply card'),
+        peer.copyWith(fishName: '回函名片'),
         identity,
         updatedAtMs: item.incoming,
       );
       final existing = item.existing == null
           ? null
           : await const SocialCardCodec().sign(
-              peer.copyWith(fishName: 'Card already known'),
+              peer.copyWith(fishName: '已经结识的名片'),
               identity,
               updatedAtMs: item.existing!,
             );
@@ -664,7 +664,7 @@ void main() {
   });
 
   test('version two journals retain completed neighbors and move unfinished scans into pending', () {
-    const existing = SocialCard(fishId: 'existing', fishName: 'Old neighbor', ownerAlias: '');
+    const existing = SocialCard(fishId: 'existing', fishName: '老邻居', ownerAlias: '');
     store.addNeighbor(existing, _wire, _at);
     store.finishVisit(_post('completed', sent: true, peer: existing), _frame);
     final staged = store.stagePair(_friend, _wire, _at, _frame, token: 'unfinished')!;
@@ -702,7 +702,7 @@ void main() {
   });
 
   test('the friend a code took before codes took several still gets its answer repeated', () {
-    const other = SocialCard(fishId: 'other', fishName: 'Guest', ownerAlias: '');
+    const other = SocialCard(fishId: 'other', fishName: '客人', ownerAlias: '');
     final end = _at.add(SocialStore.inviteLifetime);
     store.issueInvite('code', end);
     expect(store.redeemInvite('code', _friend, _wire, _at, _frame, rejection: _rejection), isTrue);
@@ -720,7 +720,7 @@ void main() {
   });
 
   test('a clock correction drops a code, not the friends it already took', () {
-    const early = SocialCard(fishId: 'early', fishName: 'Early', ownerAlias: '');
+    const early = SocialCard(fishId: 'early', fishName: '早到', ownerAlias: '');
     store.issueInvite('code', _at.add(SocialStore.inviteLifetime));
     expect(store.redeemInvite('code', _friend, _wire, _at, _frame, rejection: _rejection), isTrue);
     final before = _at.subtract(const Duration(milliseconds: 1));
@@ -731,8 +731,8 @@ void main() {
   });
 
   test('pinned neighbors lead the list, latest pin first, and a removal drops the pin', () {
-    const other = SocialCard(fishId: 'other', fishName: 'Guest', ownerAlias: '');
-    const third = SocialCard(fishId: 'third', fishName: 'No. 3', ownerAlias: '');
+    const other = SocialCard(fishId: 'other', fishName: '客人', ownerAlias: '');
+    const third = SocialCard(fishId: 'third', fishName: '三号', ownerAlias: '');
     store.addNeighbor(_friend, _wire, _at);
     store.addNeighbor(other, _wire, _at.add(const Duration(minutes: 1)));
     store.addNeighbor(third, _wire, _at.add(const Duration(minutes: 2)));
@@ -812,7 +812,7 @@ void main() {
   });
 
   test('roster switch cancels outstanding invitations, retains journal, and records withdrawal', () {
-    const scanned = SocialCard(fishId: 'scanned', fishName: 'star', ownerAlias: '');
+    const scanned = SocialCard(fishId: 'scanned', fishName: '星', ownerAlias: '');
     store.bindIdentity(_me.fishId);
     store.savePublished(_me, _wire);
     final priorHosting = store.pendingHosting!;
@@ -902,14 +902,14 @@ void main() {
       store.setSharePulse(true);
     }
     expect(store.revision, start);
-    expect(store.updateNeighbor(_friend.copyWith(fishName: 'New name'), {..._wire, 'updatedAtMs': 8}), isTrue);
+    expect(store.updateNeighbor(_friend.copyWith(fishName: '新名字'), {..._wire, 'updatedAtMs': 8}), isTrue);
     expect(store.revision, greaterThan(start));
     expect(store.updateNeighbor(_friend, _wire), isFalse);
-    expect(store.snapshot(_at).neighbors.single.card.fishName, 'New name');
+    expect(store.snapshot(_at).neighbors.single.card.fishName, '新名字');
   });
 
   test('sender-scoped receipts survive trimming; keeps and read flags survive duplicate delivery', () {
-    const another = SocialCard(fishId: 'else', fishName: 'star', ownerAlias: '');
+    const another = SocialCard(fishId: 'else', fishName: '星', ownerAlias: '');
     store.addNeighbor(_friend, _wire, _at);
     store.addNeighbor(another, _wire, _at);
     expect(store.receivePostcard(_post('same')), isTrue);

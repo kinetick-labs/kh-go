@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
+// SPDX-FileCopyrightText: 2026 DSH Remote contributors
 // SPDX-License-Identifier: MIT
 // Adapted from ds-harness-remote 77604776 packages/webrtc/src/control-lease.ts.
 

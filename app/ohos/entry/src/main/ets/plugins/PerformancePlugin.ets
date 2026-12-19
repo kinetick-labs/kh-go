@@ -80,11 +80,11 @@ export default class PerformancePlugin implements FlutterPlugin {
   private setFrameCache(call: MethodCall, result: MethodResult): void {
     const enabled: Any = call.argument('enabled');
     try {
-      if (typeof enabled !== 'boolean') { result.error('bad_args', 'Invalid frame cache parameters.', null); return; }
+      if (typeof enabled !== 'boolean') { result.error('bad_args', '帧缓存参数无效。', null); return; }
       frameCacheChoice = enabled;
       PerformancePlugin.applyFrameCache();
       result.success(null);
-    } catch (_) { try { result.error('frame_cache', 'Frame cache settings did not take effect.', null); } catch (_) {} }
+    } catch (_) { try { result.error('frame_cache', '帧缓存设置未生效。', null); } catch (_) {} }
   }
-  private fail(result: MethodResult): void { try { result.error('detached', 'Performance channel closed.', null); } catch (_) {} }
+  private fail(result: MethodResult): void { try { result.error('detached', '性能通道已关闭。', null); } catch (_) {} }
 }

@@ -1,8 +1,8 @@
 // The drawer's top line: the whale and how many days you have come by, the
-// calendar's "Total", rolling up when today's bubble is lit (visit_calendar.dart).
+// calendar's 「一共」, rolling up when today's bubble is lit (visit_calendar.dart).
 // Every day the app was opened counts, whether or not the calendar was looked
 // at; today counts once its bubble is lit, so on the very first day, until then,
-// it is the wordmark. Tapped, it opens Days Visited; a dot after it says today's
+// it is the wordmark. Tapped, it opens 来过的日子; a dot after it says today's
 // bubble is still to light.
 //
 // Only your own count, which never goes down: nothing here is anyone else's.
@@ -31,7 +31,7 @@ class DrawerTopLine extends ConsumerWidget {
     final visits = ref.watch(visitDaysProvider);
     final today = dayKey(ref.watch(visitClockProvider)());
     final unlit = visits.loaded && visits.lit != today;
-    // The calendar's "Total": today counts once its bubble is lit.
+    // The calendar's 「一共」: today counts once its bubble is lit.
     final days = visits.days.length - (unlit && visits.days.contains(today) ? 1 : 0);
     final size = height * 0.95;
     final Widget line;
@@ -47,7 +47,7 @@ class DrawerTopLine extends ConsumerWidget {
       line = BrandLockup(
         key: const ValueKey('days'),
         height: height,
-        // Figures stand on the cap band, as 「KH Go」 does.
+        // Figures stand on the cap band, as 「DSH」 does.
         label: '0',
         word: Row(
           mainAxisSize: MainAxisSize.min,

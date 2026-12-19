@@ -22,7 +22,7 @@ struct DSHLiveAttributes: ActivityAttributes {
     var title: String
     /// What is going on, in words fit for the lock screen.
     var text: String
-    /// A word or two: pending confirmation, done.
+    /// A word or two: 待确认, 完成.
     var chip: String
     /// When the run started, for the clock; with [until], how long it took.
     var since: Date?
@@ -41,7 +41,7 @@ struct DSHLiveAttributes: ActivityAttributes {
     /// The theme's accent, ARGB, on light and on dark surroundings.
     var tint: UInt32
     var tintDark: UInt32
-    /// Stop can work: the conversation is on the host the app is on.
+    /// 停止 can work: the conversation is on the host the app is on.
     var canStop: Bool
     /// Words the extension can't look up itself, in the app's language.
     var stopLabel: String
@@ -205,7 +205,7 @@ enum LiveArtStore {
   }
 }
 
-/// Stop on the live activity. iOS runs it in the app's process, which hands it to Dart:
+/// 停止 on the live activity. iOS runs it in the app's process, which hands it to Dart:
 /// the floating pet's stop, with the same checks (the pet's conversation, on the host
 /// the app is on).
 @available(iOS 17.0, *)

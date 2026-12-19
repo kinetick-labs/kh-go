@@ -357,7 +357,7 @@ void main() {
     expect(
       seen.map((s) => s.step).whereType<HostLinkStep>().toSet().toList(),
       HostLinkStep.values,
-      reason: 'connect → 验证主机指纹 → 启动 DSH → 建立隧道 → 登录',
+      reason: 'connect → 验证主机指纹 → 启动 KH Go → 建立隧道 → 登录',
     );
     expect(identical(client, connector.clients.single), isTrue);
     final call = connector.calls.single;
@@ -436,7 +436,7 @@ void main() {
     });
   });
 
-  test('missing dsh is reported at 启动 DSH, without retries', () async {
+  test('missing dsh is reported at 启动 KH Go, without retries', () async {
     server.remote.dshInstalled = false;
     final l = link();
     await expectLater(

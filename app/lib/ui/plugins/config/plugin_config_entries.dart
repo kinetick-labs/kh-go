@@ -58,7 +58,7 @@ List<PluginBundleRow> bundleConfigRows(PluginBundle bundle, PluginConfigState? s
 ];
 
 /// Subtitle note when entry [ns] is declared read-only up front (`writable:
-/// false`): "Fixed by config file" when fixed by an overlay, else "Read-only". Null when
+/// false`): 「由配置文件固定」 when fixed by an overlay, else 「只读」. Null when
 /// writable or when the Host omits writability (older bridge: form reports it).
 String? pluginConfigReadOnlyNote(PluginConfigState? state, String ns, {L10n? l10n}) {
   final entry = state?.entries[ns];

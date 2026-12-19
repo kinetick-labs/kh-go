@@ -1,12 +1,12 @@
-// Voice call: talking with a conversation, hands free. The microphone is cut into
+// 语音通话: talking with a conversation, hands free. The microphone is cut into
 // utterances on the phone (speech/call capture: echo cancellation, a speech
 // gate, 300 ms kept before each start); each utterance is recognized whole
 // (DeepSeek's recognizer by default) and sent as an ordinary message; the reply
 // is read aloud while it is still being written.
 //
-// Speaking over the reply (interruption, on by default) goes in two steps, as voice
+// Speaking over the reply (插话打断, on by default) goes in two steps, as voice
 // agents do it: she steps back at once (quieter), and what was said decides —
-// agreement (mm, right, okay) and noise let her carry on, Stop / Wait stop her, and
+// agreement (嗯、对、好的) and noise let her carry on, 停 / 等一下 stop her, and
 // anything else, or talking on past [VoiceCallController.confirmAfter] (1.6 s), is the
 // person taking the turn: she stops, the turn behind her too, and the next
 // message tells the model where she was cut off.
@@ -371,7 +371,7 @@ class VoiceCallController extends ChangeNotifier {
           out.duck(true);
           _overTimer?.cancel();
           // The chosen pause's extra quiet doesn't count as talking on: a short
-          // Mm-hmm still arrives as an utterance before this confirms.
+          // 嗯嗯 still arrives as an utterance before this confirms.
           _overFor
             ..reset()
             ..start();
@@ -459,7 +459,7 @@ class VoiceCallController extends ChangeNotifier {
     }
     if (_over) _cutIn();
     if (taken != OverWords.speech || text.trim().isEmpty) {
-      // Stop, agreement after she stopped, or nothing at all: nothing to send (where
+      // 停, agreement after she stopped, or nothing at all: nothing to send (where
       // she was cut off still goes with the next message).
       _set(_out == null ? CallPhase.listening : CallPhase.speaking);
       return;
@@ -633,7 +633,7 @@ class VoiceCallController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Changed in Call settings: the next pause is judged by it (the one under way too).
+  /// Changed in 通话设置: the next pause is judged by it (the one under way too).
   void setPause(CallPause pause) {
     if (_phase == CallPhase.ended || pause == _pause) return;
     _pause = pause;
@@ -664,7 +664,7 @@ class VoiceCallController extends ChangeNotifier {
     );
   }
 
-  /// Changed in Call settings: keeps the call alive in background (or drops its
+  /// Changed in 通话设置: keeps the call alive in background (or drops its
   /// native background lease when switched off).
   Future<void> setBackground(bool on) async {
     if (_phase == CallPhase.ended) return;

@@ -22,15 +22,15 @@ const _times = [0.6, 1.7, 3.3, 5.1];
 const _seed = Color(0xFF4B67B4);
 
 const _labels = {
-  OrbState.working: 'Processing',
-  OrbState.searching: 'Searching',
-  OrbState.solving: 'Running code',
-  OrbState.listening: 'Listening',
-  OrbState.connecting: 'Connecting',
-  OrbState.weaving: 'Planning',
-  OrbState.composing: 'Writing',
-  OrbState.breathing: 'Thinking',
-  OrbState.shaping: 'Designing',
+  OrbState.working: '正在处理',
+  OrbState.searching: '正在搜索',
+  OrbState.solving: '正在运行代码',
+  OrbState.listening: '正在听',
+  OrbState.connecting: '正在连接',
+  OrbState.weaving: '正在规划',
+  OrbState.composing: '正在写',
+  OrbState.breathing: '正在思考',
+  OrbState.shaping: '正在设计',
 };
 
 Future<void> _save(WidgetTester tester, GlobalKey key, String path, double ratio) async {

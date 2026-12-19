@@ -1,107 +1,109 @@
-# Model interactive cards (dsh-ui v2)
+# 模型交互卡（dsh-ui v2）
 
-The ```` ```dsh-ui ```` cards that the model writes in replies were originally read-only (the ten v1 components; only clicking `options` / `confirm` sent a message). Interactive cards let the model hand over a **small tool that can calculate on its own**: calculators, function plots, physics demos, practice questions, forms. The user drags and taps on the phone, and the card recalculates on the spot, without going through the model or spending tokens. The only things that send messages are the form's "Submit", plus the v1 `options` / `confirm` that can still be placed in the card (a tap replies, same rules as v1).
+模型在回复里写的 ```` ```dsh-ui ```` 卡原本只读（v1 十种组件，点 `options` / `confirm` 才发消息）。交互卡让模型交出一张**能自己算的小工具**：计算器、函数图、物理演示、练习题、表单。用户在手机上拖动、点选，卡片当场重算，不经过模型、不花 token。会发消息的只有表单的「提交」，以及卡里照样能放的 v1 `options` / `confirm`（点按即回复，规则同 v1）。
 
-The renderer is shared with plugin views ([`native-plugins-views.md`](native-plugins-views.md)); interactive cards are one of its "profiles", `DshUiProfile.liveCard`. The code is in `app/lib/ui/chat/dsh_ui/`: `dsh_ui_live_model.dart` (reading source), `dsh_ui_live.dart` (host and memory), `dsh_ui_live_controls.dart` (in-card controls), `dsh_ui_plot*.dart`, `dsh_ui_quiz.dart`, `dsh_ui_rolling.dart`, `dsh_ui_plugin_formula.dart` (formulas). How the model writes them: the three-platform system prompt (`GuestSetup.kt`, `EngineChannel.swift`, `RuntimeController.ets`, identical text in all three) keeps only what every reply needs; the details for interactive cards, questions, forms, function plots, timers, and checklists are in the on-demand `dsh-go-visual` skill (see [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md) §5).
+渲染器与插件视图共用（[`native-plugins-views.md`](native-plugins-views.md)），交互卡是其中一个「档案」`DshUiProfile.liveCard`。代码在 `app/lib/ui/chat/dsh_ui/`：`dsh_ui_live_model.dart`（读源码）、`dsh_ui_live.dart`（宿主与记忆）、`dsh_ui_live_controls.dart`（卡内控件）、`dsh_ui_plot*.dart`、`dsh_ui_quiz.dart`、`dsh_ui_rolling.dart`、`dsh_ui_plugin_formula.dart`（公式）。模型的写法：三端系统提示（`GuestSetup.kt`、`EngineChannel.swift`、`RuntimeController.ets`，三处同文）只留每条回复都要的，交互卡、题目、表单、函数图、计时器和清单的细则在按需加载的 `dsh-go-visual` 技能里（见 [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md) §5）。
 
-## 1. What counts as an interactive card
+## 1. 什么算交互卡
 
-If any of the following is true, it is read as an interactive card; otherwise it remains a v1 card as before (including the genui dialect):
+满足任一条就按交互卡读，否则照旧是 v1 卡（含 genui 方言）：
 
-- root node `"v": 2`;
-- root node has `data` or `calc`;
-- a formula object `{"=":...}` appears anywhere;
-- uses a component that v1 does not have (inputs, forms, `plot`, `quiz`, etc., see §3).
+- 根节点 `"v": 2`；
+- 根节点有 `data` 或 `calc`；
+- 任意位置出现公式对象 `{"=": …}`；
+- 用到 v1 没有的组件（输入、表单、`plot`、`quiz` 等，见 §3）。
 
-## 2. Structure
+## 2. 结构
 
 ```json
-{"v":2,"title":"Shopping budget",
+{"v":2,"title":"购物预算",
  "data":{"price":5000,"qty":2,"off":20},
  "calc":{"total":"price*qty*(1-off/100)"},
  "type":"stack","children":[
    {"type":"row","children":[
-     {"type":"metric","label":"Total paid","value":{"=":"total","prefix":"¥","digits":0}},
-     {"type":"metric","label":"Saved","value":{"=":"price*qty-total","prefix":"¥","digits":0},"tone":"good"}]},
-   {"type":"slider","label":"Unit price","bind":"price","min":500,"max":10000,"step":100,"prefix":"¥"},
-   {"type":"stepper","label":"Quantity","bind":"qty","min":1,"max":10}]}
-```- `data`: initial values. `calc`: derived values, computed in written order; later ones can use earlier ones; at most 24. Items that cannot be computed (division by zero, missing field) are removed from the data, and a note is recorded in the card issues.
-- `bind`: which data field an input changes. Write `price` or `data.price`; if omitted, automatically assign `data._input0...`. If `data` has no initial value, use the input's own `value`. Numeric values of options are always compared as text (`1` and `"1"` are the same option).
-- Each edit: draft overlaid on `data` → run `calc` → evaluate formulas → resolve bindings → validate against the profile and render. Source is parsed only once; editing does not re-parse JSON.
-- Interactive cards only accept strict structures: they do not do the loose v1 model-card handling of "numeric strings become numbers" (`textField`'s `"007"` keeps leading zeros).
+     {"type":"metric","label":"实付","value":{"=":"total","prefix":"¥","digits":0}},
+     {"type":"metric","label":"省下","value":{"=":"price*qty-total","prefix":"¥","digits":0},"tone":"good"}]},
+   {"type":"slider","label":"单价","bind":"price","min":500,"max":10000,"step":100,"prefix":"¥"},
+   {"type":"stepper","label":"数量","bind":"qty","min":1,"max":10}]}
+```
 
-## 3. Components
+- `data`：初始值。`calc`：派生值，按书写顺序算，后面的能用前面的；最多 24 条。算不出的项（除零、缺字段）从数据里拿掉，并在卡片问题里记一条。
+- `bind`：输入改哪个数据。写 `price` 或 `data.price` 都行；不写就自动分配 `data._input0…`。`data` 里没有初值时取输入自己的 `value`。选项的数字值统一当文字比较（`1` 与 `"1"` 是同一个选项）。
+- 每次编辑：草稿叠在 `data` 上 → 跑 `calc` → 解公式 → 解绑定 → 按档案校验并画出。源码只读一次，编辑不重新解析 JSON。
+- 交互卡只认严格结构：不做 v1 模型卡那套「数字字符串变数字」的宽松处理（`textField` 的 `"007"` 保留前导零）。
 
-Besides the ten v1 components, most plugin v2 components are available: `list`, `keyValue`, `progress`, `table`; inputs `textField`, `number`, `stepper`, `toggle`, `slider`, `select`, `segmented`, `chips`, `date`, `time`, `rating`; containers `form`, `tabs`, `collapsible`, `accordion`, `carousel`, `timeline`, `grid`; display `badge`, `tag`, `codeBlock`, `divider`, `spacer`. Interactive cards have two unique components:
+## 3. 组件
 
-**`plot`** — function plot. `fn` is a formula or array of formulas, independent variable `x`; each curve can be written as `{fn, name?, x?: [domain]}`. `x: [min, max]` is the horizontal-axis range; `y` can be omitted (fit by dropping the first and last 1% of sampled values and adding 8% margin). Also `points: [[x, y]]`, `marks: [{x, y, label}]`, `xLabel`, `yLabel`. Each curve samples 161 points; at most 4 curves, 200 points, 8 marks. If the span between adjacent points exceeds 4 times the vertical axis, break the line (asymptotes do not get vertical connecting lines).
+v1 十种之外开放插件 v2 的大部分组件：`list`、`keyValue`、`progress`、`table`；输入 `textField`、`number`、`stepper`、`toggle`、`slider`、`select`、`segmented`、`chips`、`date`、`time`、`rating`；容器 `form`、`tabs`、`collapsible`、`accordion`、`carousel`、`timeline`、`grid`；展示 `badge`、`tag`、`codeBlock`、`divider`、`spacer`。交互卡独有两种：
 
-**`quiz`** — self-grading questions. `question`, `options`, `answer` (0-based index or original option text; for multiple selection write an array), `explain?` (Markdown). Single-select judges immediately on tap; for multi-select, select then tap "Check answer". If wrong, "Try again". Judging happens only on the phone and sends no message.
+**`plot`** — 函数图。`fn` 是公式或公式数组，自变量 `x`；每条曲线可写 `{fn, name?, x?: [定义域]}`。`x: [最小, 最大]` 是横轴范围，`y` 可省（按采样值去掉首尾 1% 后加 8% 余量拟合）。另有 `points: [[x, y]]`、`marks: [{x, y, label}]`、`xLabel`、`yLabel`。每条曲线采样 161 点；最多 4 条曲线、200 个点、8 个标注。相邻两点跨度超过纵轴 4 倍时断开（渐近线不连竖线）。
 
-`chart` adds `kind: "area"` (area chart). Charts and function plots morph between data changes instead of redrawing.
+**`quiz`** — 自判对错的题。`question`、`options`、`answer`（从 0 数的序号或选项原文；多选写数组）、`explain?`（Markdown）。单选点下即判；多选选好后点「核对答案」。答错可「再试一次」。判题只在手机上，不发消息。
 
-## 4. Formulas
+`chart` 增加 `kind: "area"`（面积图）。图表和函数图在数据变化时形变过渡，而不是重画。
 
-Any numeric place can be written as `{"=": "..."}`, optionally with `digits` (0–6 decimal places), `prefix`, `suffix` (each ≤ 12 characters); if present, display as text (`¥8,000`, thousands grouping).
+## 4. 公式
 
-Interactive-card formulas are a superset of plugin formulas ([`docs/plugins/inputs.md`](../plugins/inputs.md) §bounded formulas):
+任何数值处都可写 `{"=": "…"}`，可带 `digits`（0–6 位小数）、`prefix`、`suffix`（各 ≤ 12 字），带了就显示成文字（`¥8,000`，千分位分组）。
 
-| | Plugin view | Interactive card |
+交互卡的公式是插件公式（[`docs/plugins/inputs.md`](../plugins/inputs.md) §有界公式）的超集：
+
+| | 插件视图 | 交互卡 |
 |---|---|---|
-| Read data | `data.a.b`, `data.rows[0]` | can also write `a` directly |
-| Operators | `+ - * / %`, parentheses, unary plus/minus | also `^` (right-associative, `-x^2` is `-(x^2)`), comparisons `< <= > >= ==!=` (true 1 false 0, cannot be chained) |
-| Functions | `abs`, `min`/`max` (two args), `clamp` | also `if(condition, then, else)` (evaluates only the taken branch), `min`/`max` (2–8 args), `round(x[, digits])`, `floor`, `ceil`, `sign`, `sqrt`, `pow`, `exp`, `ln`, `log` (base 10), `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `hypot`; constants `pi`, `e` |
-| Boolean data | not recognized | true 1 false 0 |
-| Format result | not recognized | `digits` / `prefix` / `suffix` |
+| 读数据 | `data.a.b`、`data.rows[0]` | 另可直接写 `a` |
+| 运算 | `+ - * / %`、括号、一元正负 | 另有 `^`（右结合，`-x^2` 是 `-(x^2)`）、比较 `< <= > >= == !=`（真 1 假 0，不连写） |
+| 函数 | `abs`、`min`/`max`（两参）、`clamp` | 另有 `if(条件, 是, 否)`（只算走到的分支）、`min`/`max`（2–8 参）、`round(x[, 位数])`、`floor`、`ceil`、`sign`、`sqrt`、`pow`、`exp`、`ln`、`log`（10 为底）、`sin`、`cos`、`tan`、`asin`、`acos`、`atan`、`atan2`、`hypot`；常量 `pi`、`e` |
+| 布尔数据 | 不认 | 真 1 假 0 |
+| 格式化结果 | 不认 | `digits` / `prefix` / `suffix` |
 
-The plugin column corresponds one-to-one with the SDK's `sdk/plugin-kit/lib/formula.js`; changing the plugin language requires changing both sides. Length, token, and recursion-depth limits are the same on both sides (256 / 128 / 16). Formulas compile to closures and are cached by source text (most recent 256); each sample point of a function plot reuses the same one. Results accept only finite numbers.
+插件那一列与 SDK 的 `sdk/plugin-kit/lib/formula.js` 逐条对应，改插件语言要两边一起改。长度、词法单元、递归层数的上限两边相同（256 / 128 / 16）。公式编译成闭包按原文缓存（最近 256 条），函数图每个采样点复用同一份。结果只收有限数。
 
-## 5. State
+## 5. 状态
 
-| Turn | Calculator, questions | Form |
+| 回合 | 计算器、题目 | 表单 |
 |---|---|---|
-| This turn is still running | available | can fill in; the submit button shows "You can submit after the reply ends" |
-| Latest reply | available | can submit; after submission shows "Submitted" and locks |
-| Already answered / expired | still available (local calculation does not expire) | read-only (submitted ones show "Submitted", the rest show "Expired") |
+| 这一轮还在跑 | 可用 | 能填，提交键处显示「回复结束后可以提交」 |
+| 最新回复 | 可用 | 可提交；提交后显示「已提交」并锁定 |
+| 已被回答 / 已失效 | 仍可用（本地计算不失效） | 只读（已提交的显示「已提交」，其余显示「已失效」） |
 
-- A card sends only one form at a time; while sending, its form fields cannot be changed, and what is shown after locking is the value that was sent.
-- The submitted text is `[dsh-ui reply] title\nSubmit: name=value; name=value`, with values written as they appear on the card (with units, options as labels, toggles as yes/no).
-- Edits are kept in memory, with the most recent 64 cards per "conversation/message/source": they remain when scrolled off-screen or when navigating back through history; restarting the app returns to initial values.
-- Interactive-card edits do not send invoke, do not write to disk, and do not touch plugin permissions.
+- 一张卡同一时间只发一个表单；发送期间它的表单字段不能改，锁定后显示的就是发出去的值。
+- 提交的文字是 `[dsh-ui reply] 标题\n提交：名称=值；名称=值`，值按卡上显示的样子写（带单位、选项写标签、开关写是/否）。
+- 编辑记在内存里，按「会话/消息/源码」记最近 64 张卡：滚出屏幕、翻回历史都还在；重启 App 回到初值。
+- 交互卡的编辑不发 invoke、不写盘、不碰插件权限。
 
-## 6. Limits
+## 6. 上限
 
-| Item | Interactive card | v1 model card |
+| 项 | 交互卡 | v1 模型卡 |
 |---|---|---|
-| Source | 16 KiB (system prompt suggests ≤ 8 KB) | 16 KiB |
-| Component nodes · depth · children per level | 80 · 8 · 24 | 40 · 6 · 16 |
-| `calc` | 24 entries | — |
-| `plot` | 4 curves · 200 points · 8 marks · 161 samples | — |
+| 源码 | 16 KiB（系统提示建议 ≤ 8 KB） | 16 KiB |
+| 组件节点 · 层数 · 每层子节点 | 80 · 8 · 24 | 40 · 6 · 16 |
+| `calc` | 24 条 | — |
+| `plot` | 4 曲线 · 200 点 · 8 标注 · 161 采样 | — |
 
-The rest (number of inputs, options, table rows/columns, etc.) follows plugin v2's panel limits. If source exceeds 16 KiB or the whole block cannot be read, show the source; other over-limit cases truncate per v1 rules and record a note in the card issues.
+其余（输入数、选项数、表格行列等）沿用插件 v2 的面板上限。源码超过 16 KiB 或整块读不出时显示源码；其余超限照 v1 规则截断并在卡片问题里记一条。
 
-## 7. Look and motion
+## 7. 观感与动效
 
-Controls inside the card are custom-drawn and do not use plugin panel styling: soft sliders (value pill tinted while held), pill steppers, sliding-highlight segmented selection, checkmark chips, solid submit button; when a row is all metrics, merge them into a numeric strip (large thin type). When numbers change, digits roll one by one (during continuous dragging they jump directly, no queue); charts and function plots morph smoothly; function plots draw their line when first appearing; wrong answers give a slight shake. All use `AppMotion` levels; when the system "Reduce Motion" is on, everything completes instantly. Haptics are throttled by drag tick.
+卡内控件是专门画的，不套插件面板的样式：柔和滑块（按住时数值胶囊着色）、胶囊步进器、滑动高亮的分段选择、带勾的标签片、实心提交键；一行全是指标时并成一条数字带（大号细字）。数字变化时逐位滚动（连续拖动时直接跳，不排队），图表与函数图平滑形变，函数图首次出现时描线，答错轻晃。全部用 `AppMotion` 档位；系统「减少动态效果」时一律瞬时完成。触感按拖动刻度节流。
 
-## 8. Tests
+## 8. 测试
 
-- `app/test/chat/dsh_ui/dsh_ui_live_test.dart`: formulas (including unchanged plugin language), reading source, bindings, function plot sampling, question answers, form reply text, recalculation after edits, memory, still usable after expiration, form locking, judging and retry.
-- `app/test/chat/dsh_ui/dsh_ui_live_golden_test.dart`: three samples—tools / more components / questions—one light and one dark each (baselines rendered by CI on Linux).
+- `app/test/chat/dsh_ui/dsh_ui_live_test.dart`：公式（含插件语言不变）、读源码、绑定、函数图采样、题目答案、表单回复文字、编辑后重算、记忆、过期仍可用、表单锁定、判题与重试。
+- `app/test/chat/dsh_ui/dsh_ui_live_golden_test.dart`：工具 / 更多组件 / 题目三张样张，浅色深色各一（基线由 CI 的 Linux 渲染）。
 
-## 9. Timers and checklists
+## 9. 计时器与清单
 
-`timer` (interactive-card component): `seconds` or `minutes` is a countdown (start / pause / resume / restart; when time is up it vibrates once and shows "Time's up"); if neither is written, it is a stopwatch (shown to tenths of a second); `label` is optional. `countdown`: `until` is an ISO time (with time zone), showing how many days, hours, minutes, and seconds remain; after it passes, shows how long ago it was.
+`timer`（交互卡组件）：`seconds` 或 `minutes` 是倒计时（开始 / 暂停 / 继续 / 重来，时间到时震一下并显示「时间到」），都不写是秒表（显示到十分之一秒）；`label` 可选。`countdown`：`until` 写 ISO 时间（带时区），显示还有几天几时几分几秒，过了就显示已过多久。
 
-- Timer state is kept in memory by "conversation/message/card source/path" (most recent 64; two cards in the same message count separately): scrolling off-screen or rebuilding the card does not stop the timer; restarting the app resets it. If it reaches zero while not on screen, when scrolled back it directly shows "Time's up" and does not vibrate retroactively.
-- The ring sweeps smoothly every frame (only the ring is redrawn); the numbers rebuild once per second (tenths of a second for the stopwatch); no ticker runs when not timing. `countdown` uses no ticker and wakes only at the moment the number needs to change.
-- The duration can be a formula (`{"=": "minutes*60"}`); if data changes and it is not timing, restart from the new duration.
-- As soon as a countdown starts, hand the deadline to the system (`lib/notify/timer_alarms.dart` → `dsh/notify`'s `scheduleTimer`; Android AlarmManager exact alarm + "Timer" notification channel, iOS UNUserNotificationCenter, HarmonyOS agent reminder; if the store build lacks agent-reminder permission, remind only inside the app): it rings even when the app is in the background or the process is killed; tapping the notification returns to this conversation (HarmonyOS only opens the app). Pause, restart, changed card source, or being pushed out of the most recent 64 withdraws it; if the system refuses (iOS / HarmonyOS notifications off), it does not count as set, and it can be set again after notifications are allowed or the app returns to foreground. When the card is truly visible (app in foreground, page on top, at least half the timer in the viewport—merely being prebuilt in a list does not count), 2 seconds before the deadline withdraw the reminder and vibrate on its own, only once; if you switch away from the app or the card scrolls out of the viewport during those 2 seconds, hand it back to the system. Reminders are lost after a phone restart (the timer itself also resets).
-- If notifications are off when starting a countdown for the first time, ask once: iOS / HarmonyOS show a system dialog, Android shows a prompt with "Open settings"; if declined, timing continues as usual and it does not ask again.
-- `countdown` days are counted by calendar days in the phone's time zone (a DST day also counts as one day); hours/minutes/seconds are the real remaining time; when two columns side by side (about 128 px wide) cannot fit on one line, the time moves below the days.
+- 计时状态按「会话/消息/卡片源码/路径」记在内存（最近 64 个，同一条消息里两张卡各算各的）：滑出屏幕、卡片重建都不停表；重启 App 归零。不在屏幕上时到点的，滑回来直接显示「时间到」，不补震。
+- 圆环每帧平滑扫过（只重绘圆环），数字一秒（秒表十分之一秒）重建一次；不在计时就不跑 ticker。`countdown` 不用 ticker，只在数字要变的那一刻醒一次。
+- 时长可以是公式（`{"=": "minutes*60"}`），数据变了且没在计时就从新时长重来。
+- 倒计时一开始就把到点时刻交给系统（`lib/notify/timer_alarms.dart` → `dsh/notify` 的 `scheduleTimer`；Android AlarmManager 精确闹钟 + 「计时器」通知渠道，iOS UNUserNotificationCenter，鸿蒙代理提醒，商店包没有代理提醒权限就只在 App 里提醒）：App 在后台或进程被杀也会响，点通知回到这个对话（鸿蒙只打开 App）。暂停、重来、换了卡片源码、被挤出最近 64 个就撤回；系统拒收（iOS / 鸿蒙通知没开）不算设上，允许通知后或回到前台再设。卡片真看得见时（App 在前台、页面在最上面、计时器至少一半在视口里——只是列表预先建好不算），到点前 2 秒把提醒收回、自己震一下，只提醒一次；这 2 秒里切走 App 或卡片滑出视口，又交回系统。重启手机后提醒丢失（计时本来也归零）。
+- 第一次开始倒计时时若通知关着，问一次：iOS / 鸿蒙弹系统对话框，Android 给一条带「去打开」的提示；拒绝了计时照常，不再问。
+- `countdown` 的天数按手机所在时区的日历天数算（夏令时那天也算一天），时分秒是真实剩余；两列并排（约 128 px 宽）放不下一行时，时间换到天数下面。
 
-`checklist` (interactive-card component): `items` are text or `{label, detail?, done?}`, at most 30 items. Tap a row to check it (drawn check, text struck through); above is "completed/total" and a thin progress bar; when all are checked it vibrates once and the count turns green; "Clear checks" restores all at once. Check state is kept in memory by "conversation/message/card source/path" (most recent 64; older ones return to initial checks), and remains when scrolled away and back; restarting the app returns to initial checks; it is not sent back to the model (use form if you need to send it back).
+`checklist`（交互卡组件）：`items` 是文字或 `{label, detail?, done?}`，最多 30 项。点一行打勾（画出来的勾、文字划掉），上方是「已完成/总数」和一条细进度条，全勾完震一下、计数变绿；「清空勾选」一键还原。勾选按「会话/消息/卡片源码/路径」记在内存（最近 64 个，更早的回到初始勾选），滑走再回来还在；重启 App 回到初始勾选；不发回模型（要回传就用 form）。
 
-## 10. Not done yet
+## 10. 还没做
 
-MCP Apps. Streaming cards, new charts, fullscreen, long-press save/share, and HTML mini-apps are in [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md).
+MCP Apps。流式出卡、新图表、全屏、长按保存分享和 HTML 小应用见 [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md)。

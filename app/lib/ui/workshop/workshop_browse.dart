@@ -1,4 +1,4 @@
-//  "Discover": the public catalogue as a 2-column visual gallery with search,
+// 「发现」: the public catalogue as a 2-column visual gallery with search,
 // kind/category/tag filters and engagement sorting, with the cached content
 // up first and a refresh that never takes old items away.
 
@@ -25,7 +25,7 @@ import 'workshop_item_sheet.dart';
 import 'workshop_text.dart';
 import 'workshop_widgets.dart';
 
-/// The slivers of the Discover tab. [onReport] is passed on to the detail sheet.
+/// The slivers of the 发现 tab. [onReport] is passed on to the detail sheet.
 class WorkshopBrowseSliver extends ConsumerStatefulWidget {
   const WorkshopBrowseSliver({super.key, this.onReport});
 

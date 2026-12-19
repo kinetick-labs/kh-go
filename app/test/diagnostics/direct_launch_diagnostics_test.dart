@@ -76,13 +76,13 @@ void main() {
     testWidgets('visible actual facts ignore preference: ${entry.key}', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          locale: AppLocale.en,
+          locale: AppLocale.zhCN,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(body: RuntimeLaunchFacts(status: RuntimeStatus.fromMap(entry.value))),
         ),
       );
-      final l10n = lookupL10n(AppLocale.en);
+      final l10n = lookupL10n(AppLocale.zhCN);
       final expected = switch (entry.value['currentExecutionMode']) {
         'direct' => l10n.phoneLaunchDirect,
         'proot' => l10n.phoneLaunchCompatible,
@@ -107,7 +107,7 @@ void main() {
   testWidgets('a failed Direct launch shows as the fallback reason, in words', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        locale: AppLocale.en,
+        locale: AppLocale.zhCN,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: Scaffold(
@@ -123,7 +123,7 @@ void main() {
         ),
       ),
     );
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     final row = tester.widget<InfoRow>(
       find.byWidgetPredicate((widget) => widget is InfoRow && widget.label == l10n.phoneDirectRejectedReason),
     );
@@ -131,7 +131,7 @@ void main() {
     expect(find.text('directFailed'), findsNothing);
   });
 
-  for (final locale in [AppLocale.en, AppLocale.en]) {
+  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
     testWidgets('fake-hard-link tidy reasons are said in words (${locale.languageCode})', (tester) async {
       final l10n = lookupL10n(locale);
       final words = {
@@ -172,7 +172,7 @@ void main() {
     final tidying = RuntimeStatus.fromMap(const {'phase': 'starting', 'tidyingFiles': true});
     expect(tidying.tidyingFiles, isTrue);
     expect(RuntimeStatus.fromMap(const {'phase': 'starting'}).tidyingFiles, isFalse);
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     expect(EngineStatusView.of(LocalRuntimeState(status: tidying, loaded: true)).label, l10n.phoneEngineTidyingFiles);
     expect(engineDetail(tidying), l10n.phoneEngineTidyingFilesEllipsis);
     final plain = RuntimeStatus.fromMap(const {'phase': 'starting'});
@@ -188,28 +188,28 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: AppLocale.en,
+        locale: AppLocale.zhCN,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: Scaffold(
           body: SettingsSection(
             children: [
-              const InfoRow(label: 'Architecture', value: 'arm64-v8a'),
+              const InfoRow(label: '架构', value: 'arm64-v8a'),
               RuntimeLaunchFacts(status: status),
-              const InfoRow(label: 'KH Go', value: '0.2.0'),
+              const InfoRow(label: 'DSH', value: '0.2.0'),
             ],
           ),
         ),
       ),
     );
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     final rows = tester.widgetList<InfoRow>(find.byType(InfoRow)).toList();
     expect(rows.map((row) => row.label), [
-      'Architecture',
+      '架构',
       l10n.phoneActualLaunchMode,
       l10n.phoneLastLaunchSelection,
       l10n.phoneLaunchFailureReason,
-      'KH Go',
+      'DSH',
     ]);
     final boxes = [for (final row in rows) tester.getRect(find.byWidget(row))];
     final labels = [for (final row in rows) tester.getRect(find.text(row.label))];
@@ -224,10 +224,10 @@ void main() {
   });
 
   testWidgets('HarmonyOS\'s launch reads in words, not its code names', (tester) async {
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     await tester.pumpWidget(
       MaterialApp(
-        locale: AppLocale.en,
+        locale: AppLocale.zhCN,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
         home: const Scaffold(

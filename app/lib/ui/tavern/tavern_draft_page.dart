@@ -1,5 +1,5 @@
 // A draft: its changes by resource, each with what it was and what it becomes; the ones ticked go to the real card or
-// book with Apply, or to a new one with Save as new. The AI changes the draft
+// book with 应用, or to a new one with 另存为新的. The AI changes the draft
 // from the box at the bottom and never the real thing.
 
 import 'dart:async';
@@ -65,10 +65,10 @@ class _TavernDraftPageState extends ConsumerState<TavernDraftPage> {
   /// What became of the last apply or save-as, by resource.
   final _outcomes = <String, String>{};
 
-  /// Resources whose saved base is behind the real one: apply needs Continue with Current.
+  /// Resources whose saved base is behind the real one: apply needs 按现在的继续.
   final _behind = <String>{};
 
-  /// Changes the real one took on this visit; Continue as is leaves them out.
+  /// Changes the real one took on this visit; 按现在的继续 leaves them out.
   final _applied = <String>{};
   bool _busy = false;
 
@@ -263,7 +263,7 @@ class _TavernDraftPageState extends ConsumerState<TavernDraftPage> {
       );
       _operations.remove(id);
       _outcomes[id] = _receiptText(l10n, receipt, name);
-      // Its base is the old one now: more changes to it go in after Continue with the current one.
+      // Its base is the old one now: more changes to it go in after 按现在的继续.
       if (receipt.committed ?? true) _behind.add(id);
       if (receipt.committed == true) {
         _applied.addAll(picked);

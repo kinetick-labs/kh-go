@@ -125,15 +125,15 @@ test('getAllVariables: global, character, chat, then this floor, each over the l
     g: 1,
     c: 2,
     chat: 3,
-    stat_data: { world: { date: 'Jan 17', weather: 'Clear' } },
+    stat_data: { 世界: { 日期: '01月17日', 天气: '晴' } },
   });
 });
 
 test('getChatMessages: its own floor, the first, the latest, by number or range', () => {
   const { run } = island();
-  assert.deepEqual(plain(run('getChatMessages(getCurrentMessageId())').map((m) => m.message)), ['She sat down.']);
+  assert.deepEqual(plain(run('getChatMessages(getCurrentMessageId())').map((m) => m.message)), ['她坐下。']);
   assert.deepEqual(plain(run("getChatMessages('0-{last}'.replace('{last}', getLastMessageId()))").map((m) => m.message_id)), [0, 2, 4]);
-  assert.deepEqual(plain(run('getChatMessages(-1)').map((m) => m.message)), ['Latest']);
+  assert.deepEqual(plain(run('getChatMessages(-1)').map((m) => m.message)), ['最新']);
   assert.deepEqual(plain(run("getChatMessages('0-4', {role: 'user'})").map((m) => m.message_id)), [4]);
   assert.equal(run('getChatMessages(3)').length, 0);
   assert.throws(() => run("getChatMessages('latest floor')"), /not a floor or a range/);
@@ -154,11 +154,11 @@ test('getChatMessages resolves the documented lastMessageId endpoint against the
   // The selected path now ends on a different reply at floor 2.
   run(`dshStoryUpdate({
     ...dshStory, last: 2, latest: {turn: 2},
-    floors: {0: dshStory.floors[0], 2: {...dshStory.floors[2], message: 'Another reply', data: {turn: 2}}}
+    floors: {0: dshStory.floors[0], 2: {...dshStory.floors[2], message: '另一条回复', data: {turn: 2}}}
   })`);
   assert.deepEqual(ids(range), [0, 2]);
   const [reply] = window.getChatMessages(latest);
-  assert.equal(reply.message, 'Another reply');
+  assert.equal(reply.message, '另一条回复');
   assert.equal(reply.data.turn, 2);
   assert.deepEqual(ids('3'), []);
 });
@@ -171,11 +171,11 @@ test("SillyTavern.getContext(): the chat as ST keeps it, the names, the characte
   assert.equal(run('TavernHelper.getCurrentMessageId()'), 2);
   assert.equal(run('TavernHelper.getAllVariables === getAllVariables'), true);
   assert.equal(ctx.chat.length, 5);
-  assert.equal(ctx.chat[2].mes, 'She sat down.');
+  assert.equal(ctx.chat[2].mes, '她坐下。');
   assert.equal(ctx.chat[4].is_user, true);
   assert.equal(ctx.chat[1], undefined);
-  assert.equal(ctx.name1, 'A-Qing');
-  assert.equal(ctx.name2, 'Shen Lusheng');
+  assert.equal(ctx.name1, '阿青');
+  assert.equal(ctx.name2, '沈鹿笙');
   assert.equal(ctx.characterId, 'char-1');
   assert.deepEqual(plain(ctx.chatMetadata.variables), { chat: 3 });
   assert.equal(ctx.variables.local.get('chat'), 3);
@@ -346,17 +346,17 @@ test('successive own and latest floor changes retain their event order and paylo
 
 test("toastr is the app's notice, its text only", () => {
   const { run, posted } = island();
-  run("toastr.success('<b>Saved</b>', 'variable')");
+  run("toastr.success('<b>存好了</b>', '变量')");
   run('toastr.clear()');
   assert.deepEqual(plain(posted), [
-    { type: 'toast', level: 'success', title: 'variable', message: 'Saved', id: 1 },
+    { type: 'toast', level: 'success', title: '变量', message: '存好了', id: 1 },
     { type: 'toastClear', id: null },
   ]);
 });
 
 test('a status card reads only its available floors over a long range', () => {
   const { window } = island();
-  const book = (role, message, hidden = false) => ({ role, message, name: 'Tea guest', is_hidden: hidden, data: { line: message } });
+  const book = (role, message, hidden = false) => ({ role, message, name: '茶客', is_hidden: hidden, data: { line: message } });
   let reads = 0;
   function update(last, own, rows) {
     const floors = new Proxy(rows, {
@@ -369,7 +369,7 @@ test('a status card reads only its available floors over a long range', () => {
   }
   for (const total of [100, 300, 500]) {
     const last = total - 1, own = Math.floor(last / 2);
-    update(last, own, { [last]: book('user', 'Afterword'), [own]: book('assistant', 'The tea is cold', true), 0: book('assistant', 'First meeting') });
+    update(last, own, { [last]: book('user', '后记'), [own]: book('assistant', '茶凉了', true), 0: book('assistant', '初见') });
     reads = 0;
     const actual = window.getChatMessages(`${last}-0`, { include_swipes: true });
     const rows = plain(actual);
@@ -378,18 +378,18 @@ test('a status card reads only its available floors over a long range', () => {
     for (const zero of [-0, '-0', '-0-0']) {
       assert.equal(window.getChatMessages(zero)[0].message_id, 0);
     }
-    assert.equal(rows[1].message, 'The tea is cold');
-    assert.deepEqual(rows[1].swipes, ['The tea is cold']);
-    assert.deepEqual(rows[1].swipes_data, [{ line: 'The tea is cold' }]);
-    actual[1].data.line = 'Copy';
-    actual[1].swipes_data[0].line = 'Alternate copy';
+    assert.equal(rows[1].message, '茶凉了');
+    assert.deepEqual(rows[1].swipes, ['茶凉了']);
+    assert.deepEqual(rows[1].swipes_data, [{ line: '茶凉了' }]);
+    actual[1].data.line = '副本';
+    actual[1].swipes_data[0].line = '备选副本';
     const hidden = plain(window.getChatMessages(`-${total}--1`, { role: 'assistant', hide_state: 'hidden' }));
-    assert.deepEqual(hidden.map(row => [row.message_id, row.data.line]), [[own, 'The tea is cold']]);
+    assert.deepEqual(hidden.map(row => [row.message_id, row.data.line]), [[own, '茶凉了']]);
     assert.deepEqual(plain(window.getChatMessages('1-5')), []);
-    assert.deepEqual(plain(window.getChatMessages(-1)).map(row => row.message), ['Afterword']);
-    update(last - 1, own, { [own]: book('assistant', 'The tea is hot again'), [last - 1]: book('user', 'New afterword') });
+    assert.deepEqual(plain(window.getChatMessages(-1)).map(row => row.message), ['后记']);
+    update(last - 1, own, { [own]: book('assistant', '茶又热了'), [last - 1]: book('user', '新后记') });
     const refreshed = plain(window.getChatMessages(`0-${last}`, { hide_state: 'unhidden' }));
-    assert.deepEqual(refreshed.map(row => row.message), ['The tea is hot again', 'New afterword']);
+    assert.deepEqual(refreshed.map(row => row.message), ['茶又热了', '新后记']);
   }
 });
 
@@ -399,13 +399,13 @@ test('the island story preload supports Markdown without lookbehind syntax', () 
   const {window} = island();
   const format = window.TavernHelper.formatAsDisplayedMessage;
   for (const [source, html] of [
-    ['**A** *B*, _C_. *D*', '<p><strong>A</strong> <em>B</em>, <em>C</em>. <em>D</em></p>'],
+    ['**甲** *乙*，_丙_。*丁*', '<p><strong>甲</strong> <em>乙</em>，<em>丙</em>。<em>丁</em></p>'],
     ['<pre>A\n\nB</pre>', '<pre>A\n\nB</pre>'],
-    ['Before\n\n<PRE> A\n \t\n**B** </PRE>\n\nAfter', '<p>Before</p>\n<pre> A\n \t\n**B** </pre>\n<p>After</p>'],
-    ['<div><div>A</div>\n\nB</div>\n\nTail', '<div><div>A</div>\n\nB</div>\n<p>Tail</p>'],
-    ['<div>before</div><pre>A\n\nB</pre>', '<div>before</div><pre>A\n\nB</pre>'],
-    ['Explain with `<style>`\n\nEnd', '<p>Explain with <code>&lt;style&gt;</code></p>\n<p>End</p>'],
-    ['<hr>\n\nEnd', '<hr>\n<p>End</p>'],
+    ['前\n\n<PRE> A\n \t\n**B** </PRE>\n\n后', '<p>前</p>\n<pre> A\n \t\n**B** </pre>\n<p>后</p>'],
+    ['<div><div>A</div>\n\nB</div>\n\n尾', '<div><div>A</div>\n\nB</div>\n<p>尾</p>'],
+    ['<div>前</div><pre>A\n\nB</pre>', '<div>前</div><pre>A\n\nB</pre>'],
+    ['用 `<style>` 说明\n\n尾', '<p>用 <code>&lt;style&gt;</code> 说明</p>\n<p>尾</p>'],
+    ['<hr>\n\n尾', '<hr>\n<p>尾</p>'],
     ['a*b*c a_b_c **a ** _b _', '<p>a*b*c a_b_c **a ** _b _</p>'],
     ['````js\nfoo\n```\nbar\n`````', '<pre><code class="language-js">foo\n```\nbar</code></pre>'],
     ['~~~txt\nfoo\n```\nbar\n~~~~', '<pre><code class="language-txt">foo\n```\nbar</code></pre>'],
@@ -419,32 +419,32 @@ test('the island story preload supports Markdown without lookbehind syntax', () 
   assert.equal(format('<pre class="note">A\n\nB</pre>'), '<pre>filtered</pre>');
   assert.equal(sanitizedInput, '<pre class="note">A\n\nB</pre>');
   for (const html of [
-    '<pre title="A\n\nB">A\n\nB</pre>',
+    '<pre title="甲\n\n乙">A\n\nB</pre>',
     '<div><!-- literal <div> -->A\n\nB</div>',
     '<div><!-- literal </div> -->A\n\nB</div>',
     '<div><style>.label:before{content:"<div>"}</style>A\n\nB</div>',
     '<div><script>var label="<div>";</script>A\n\nB</div>',
   ]) {
-    format(html + '\n\nEnd');
-    assert.equal(sanitizedInput, html + '\n<p>End</p>');
+    format(html + '\n\n尾');
+    assert.equal(sanitizedInput, html + '\n<p>尾</p>');
   }
   const literalFence = '<pre>A\n\n```txt\nB\n```\n\nC</pre>';
-  assert.equal(format(literalFence + '\n\nEnd'), literalFence + '\n<p>End</p>');
+  assert.equal(format(literalFence + '\n\n尾'), literalFence + '\n<p>尾</p>');
 
 });
 
 test('the island formatter sees allowed floors and display rules without granting a script owner or story writes', async () => {
   const {run}=island();
   run('String.prototype.matchAll=undefined');
-  assert.equal(run('TavernHelper.formatAsDisplayedMessage("{{get_message_variable::stat_data.world.weather}}", {message_id:"last_char"})'),'<p><strong>Clear</strong></p>');
-  assert.equal(run('formatAsDisplayedMessage("{{user}} {{char}} {{lastMessageId}}")'),'<p>A-Qing Shen Lusheng 4</p>');
-  assert.equal(run('formatAsDisplayedMessage("<span><b>Weather</b> Sunny</span>")'),'<p><span><b>Weather</b> Sunny</span></p>');
+  assert.equal(run('TavernHelper.formatAsDisplayedMessage("{{get_message_variable::stat_data.世界.天气}}", {message_id:"last_char"})'),'<p><strong>晴朗</strong></p>');
+  assert.equal(run('formatAsDisplayedMessage("{{user}} {{char}} {{lastMessageId}}")'),'<p>阿青 沈鹿笙 4</p>');
+  assert.equal(run('formatAsDisplayedMessage("<span><b>天气</b>晴</span>")'),'<p><span><b>天气</b>晴</span></p>');
   assert.equal(run('formatAsDisplayedMessage("{{get_message_variable::n}}",{message_id:-1})'),'<p>1</p>');
   assert.throws(()=>run('formatAsDisplayedMessage("other",{message_id:"last_user"})'),e=>e.code==='unsupportedCapability');
   assert.throws(()=>run('formatAsDisplayedMessage("other",{message_id:-2})'),e=>e.code==='unsupportedCapability');
   assert.throws(()=>run('formatAsDisplayedMessage("other",{message_id:1})'),e=>e.code==='unsupportedCapability');
   assert.throws(()=>run('formatAsDisplayedMessage("missing",{message_id:8})'),/No such display floor/);
-  assert.throws(()=>run('TavernHelper.getButtonEvent("Advance")'),e=>e.code==='unsupportedCapability');
-  assert.throws(()=>run('eventOnButton("Advance",()=>{})'),e=>e.code==='unsupportedCapability');
+  assert.throws(()=>run('TavernHelper.getButtonEvent("推进")'),e=>e.code==='unsupportedCapability');
+  assert.throws(()=>run('eventOnButton("推进",()=>{})'),e=>e.code==='unsupportedCapability');
   await assert.rejects(run('refreshOneMessage(2)'),e=>e.code==='unsupportedCapability');
 });

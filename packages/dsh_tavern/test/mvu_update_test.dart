@@ -21,7 +21,7 @@ void main() {
           'stat_data': {'counter': 0},
         },
         blocksOnly: blocksOnly,
-        expand: (_) async => blocksOnly ? "_.add('counter', 100);" : 'Plain text 🌊',
+        expand: (_) async => blocksOnly ? "_.add('counter', 100);" : '普通文本 🌊',
         onPhase: (phase) async {
           phases.add(phase.kind);
           if (phase.kind == MvuPhaseKind.parsed) {
@@ -148,7 +148,7 @@ _.add('counter', 1);
 
   test('legacy commands retain absolute offsets across quoted calls and multiline reasons', () async {
     const first = '''_.set('note',"_.add('n',99);");''';
-    const reason = "Keep _.add('n',80);";
+    const reason = "保留 _.add('n',80);";
     const invalid = "_.add('n',2)";
     const last = "_.add('n',3);";
     const message = '🧭 <update>$first \n  //$reason\n$invalid $last</update>';
@@ -236,7 +236,7 @@ _.add('counter', 1);
   });
 
   test('nested reasoning preserves offsets of the following update', () async {
-    final hidden = 'Thinking🧭\r\n' * 256;
+    final hidden = '思考🧭\r\n' * 256;
     const command = "_.add('counter', 1);";
     final message =
         '<Thinking>$hidden<analysis><unknown>$command</thinking>\n</analysis>'
@@ -555,7 +555,7 @@ _.add(a.b, 2); //json_patch
         'day': '2024-01-01',
         'invalidDay': '2024-99-99',
         'group': <String, Object?>{
-          'item': <Object?>[1],
+          '项': <Object?>[1],
         },
       },
     };
@@ -564,7 +564,7 @@ _.set('score', -100, '6');
 _.add('score', 0.25);
 _.set('nullable', null);
 _.set('text', 'comma, and ); stay text');
-_.set('group.item[0]', 7);
+_.set('group.项[0]', 7);
 _.add('day', 86400000);
 _.add('invalidDay', 86400000);
 _.add('flag', 1);
@@ -579,7 +579,7 @@ _.set('counter', 'not a number');''';
       'day': '2024-01-02T00:00:00.000Z',
       'invalidDay': '2024-99-99',
       'group': {
-        'item': [7],
+        '项': [7],
       },
     });
     expect(result.issues.map((issue) => issue.code), ['command_type', 'command_type', 'command_value']);
@@ -766,10 +766,10 @@ _.insert('absent', 'x', 1);''';
       '10': <Object?>[],
       '01': <String, Object?>{},
       '2': <Object?>[-0.0, 1e-7, 1e20, 1e21],
-      'label': 'snow"\n\\',
+      'label': '雪"\n\\',
     };
     Object? tree = leaf;
-    var expected = r'{"2":[0,1e-7,100000000000000000000,1e+21],"10":[],"01":{},"label":"snow\"\n\\"}';
+    var expected = r'{"2":[0,1e-7,100000000000000000000,1e+21],"10":[],"01":{},"label":"雪\"\n\\"}';
     for (var level = 0; level < 120; level++) {
       if (level.isEven) {
         tree = <Object?>[tree];

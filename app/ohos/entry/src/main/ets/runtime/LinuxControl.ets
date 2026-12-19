@@ -43,7 +43,7 @@ class StopRedirect implements http.HttpInterceptor {
 }
 
 function failure(code: string): RuntimeChannelError {
-  return new RuntimeChannelError(code, 'Linux control has not been confirmed complete; check the status, and do not treat a network interruption as the task or resource having ended.');
+  return new RuntimeChannelError(code, 'Linux 控制尚未确认完成；请检查状态，勿将网络中断当作任务或资源已结束。');
 }
 
 function decodeStatus(text: string): LinuxStatus {
@@ -190,7 +190,7 @@ export class LinuxControl {
     return this.exchange(baseUrl, token, JSON.stringify(request));
   }
 
-  // Reinstall Linux: Node deletes the retained instance before it replies, so
+  // 重新安装 Linux: Node deletes the retained instance before it replies, so
   // this one waits longer than the 202 calls. A timeout is not a failure of
   // the deletion; the caller reads the status again.
   async discardRetained(baseUrl: string, token: string): Promise<string> {

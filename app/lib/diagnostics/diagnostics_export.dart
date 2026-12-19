@@ -102,7 +102,7 @@ String diagnosticsErrorText(Object error) => switch (error) {
   _ => appL10n.stateDiagnosticsExportFailed,
 };
 
-/// `Saved to Downloads/KH-Go/...` for a saved bundle.
+/// `已存到 下载/KH-Go/…` for a saved bundle.
 String diagnosticsSavedText(String where) => savedInChosenPlace(where)
     ? appL10n.harmonySaved
     : appL10n.stateDiagnosticsSaved(where.replaceFirst(RegExp(r'^Download/'), appL10n.stateDownloadsPrefix));

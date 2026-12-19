@@ -28,7 +28,7 @@ void main() {
     expect(prefs.position, 1.0);
   });
 
-  test('Fade when idle is on until turned off, and stays off', () async {
+  test('闲着时变淡 is on until turned off, and stays off', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);

@@ -25,13 +25,13 @@ TavernDirectorRun _run(String id, {bool success = true, String beat = '', String
   failure: failure,
   output: success
       ? {
-          'notes': 'She actually knows you, she just does not say so.',
+          'notes': '她其实认得你，只是不说。',
           'beat': beat,
           'prefetch': <Object?>[],
           'suggestions': [
-            {'text': 'Ask upstairs', 'risk': 'She will get suspicious'},
-            {'text': 'Hang coat', 'risk': ''},
-            {'text': 'The letter', 'risk': 'Maybe too soon'},
+            {'text': '问她楼上那间房', 'risk': '她会起疑'},
+            {'text': '把湿外套挂到炉边', 'risk': ''},
+            {'text': '提起那封信', 'risk': '可能太早'},
           ],
           'events': <Object?>[],
         }
@@ -65,7 +65,7 @@ class _Directed extends PreviewTavern {
   Future<TavernDirectorRun> runDirector(String chatId) async {
     runs++;
     await holding?.future;
-    final run = _run('r$runs', beat: 'Attempt $runs: the rain got heavier');
+    final run = _run('r$runs', beat: '第 $runs 次：雨更大了');
     views.add(
       TavernDirectorSnapshot(
         chatId: chatId,
@@ -141,37 +141,37 @@ Future<String> _openDirector(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Director')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('导演')));
   await tester.pumpAndSettle();
   return chat;
 }
 
 void main() {
   testWidgets('the beat, three suggestions and the folded notes; a suggestion only fills the box', (tester) async {
-    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: 'Get her to mention the guest upstairs')));
+    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: '让她提起楼上的客人')));
     final chat = await _openDirector(tester, tavern);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, 'Get her to mention the guest upstairs');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, '让她提起楼上的客人');
     final stage = find.byKey(const ValueKey('tavern-stage'));
-    expect(find.descendant(of: stage, matching: find.text('Ask upstairs')), findsOneWidget);
-    expect(find.descendant(of: stage, matching: find.text('She will get suspicious')), findsOneWidget);
-    expect(find.descendant(of: stage, matching: find.text('The letter')), findsOneWidget);
+    expect(find.descendant(of: stage, matching: find.text('问她楼上那间房')), findsOneWidget);
+    expect(find.descendant(of: stage, matching: find.text('她会起疑')), findsOneWidget);
+    expect(find.descendant(of: stage, matching: find.text('提起那封信')), findsOneWidget);
 
     // The notes are a spoiler until asked for.
-    expect(find.text('She actually knows you, she just does not say so.'), findsNothing);
+    expect(find.text('她其实认得你，只是不说。'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('tavern-director-notes')));
     await tester.pumpAndSettle();
-    expect(find.text('She actually knows you, she just does not say so.'), findsOneWidget);
+    expect(find.text('她其实认得你，只是不说。'), findsOneWidget);
 
     final before = (await tester.runAsync(() => tavern.path(chat)))!.length;
     await tester.tap(find.byKey(const ValueKey('tavern-director-suggestion-0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-drawer')), findsNothing);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask upstairs');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '问她楼上那间房');
     expect((await tester.runAsync(() => tavern.path(chat)))!.length, before);
   });
 
   testWidgets("the director's suggestions lead the row over the box; a tap only fills it", (tester) async {
-    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: 'Get her to mention the guest upstairs')));
+    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: '让她提起楼上的客人')));
     final chat = await _openChat(tester, tavern);
     double x(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dx;
     // First in the row, in the director's order, before the dice and quick replies.
@@ -184,17 +184,17 @@ void main() {
     final before = (await tester.runAsync(() => tavern.path(chat)))!.length;
     await tester.tap(find.byKey(const ValueKey('tavern-directed-0')));
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Ask upstairs');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '问她楼上那间房');
     expect((await tester.runAsync(() => tavern.path(chat)))!.length, before);
 
     // Thought for an earlier moment: gone from the row.
-    tavern.views.add(_view(chat, success: _run('r0', beat: 'Get her to mention the guest upstairs'), stale: true));
+    tavern.views.add(_view(chat, success: _run('r0', beat: '让她提起楼上的客人'), stale: true));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-directed-0')), findsNothing);
   });
 
   testWidgets("a long press on the director's suggestion sends it as it is", (tester) async {
-    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: 'Get her to mention the guest upstairs')));
+    final tavern = _Directed((chat) => _view(chat, success: _run('r0', beat: '让她提起楼上的客人')));
     final chat = await _openChat(tester, tavern);
     final before = (await tester.runAsync(() => tavern.path(chat)))!.length;
     await tester.longPress(find.byKey(const ValueKey('tavern-directed-0')));
@@ -205,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.length, greaterThan(before));
-    expect(path.firstWhere((m) => m.role == TavernRole.user).text, 'Ask upstairs');
+    expect(path.firstWhere((m) => m.role == TavernRole.user).text, '问她楼上那间房');
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty); // not left in the box
   });
 
@@ -234,21 +234,21 @@ void main() {
     await _openDirector(tester, tavern);
     await tester.tap(find.byKey(const ValueKey('tavern-director-run')));
     await tester.pump();
-    expect(find.text('The director is thinking…'), findsOneWidget);
+    expect(find.text('导演在想…'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('tavern-director-run'))).onPressed, isNull);
 
     tavern.holding!.complete();
     await tester.pumpAndSettle();
     expect(tavern.runs, 1);
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, 'Attempt 1: the rain got heavier');
-    expect(find.text('Ask the director now'), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, '第 1 次：雨更大了');
+    expect(find.text('让导演想一想'), findsOneWidget);
   });
 
   testWidgets('an old result is kept to read, not offered; a failed try says so', (tester) async {
     final tavern = _Directed(
       (chat) => _view(
         chat,
-        success: _run('r0', beat: 'Get her to mention the guest upstairs'),
+        success: _run('r0', beat: '让她提起楼上的客人'),
         attempt: _run('r1', success: false, failure: 'director_queue_full'),
         stale: true,
       ),
@@ -257,6 +257,6 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-director-stale')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-beat')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-suggestion-0')), findsNothing);
-    expect(find.text('The last try did not work: director_queue_full'), findsOneWidget);
+    expect(find.text('上次没想成：director_queue_full'), findsOneWidget);
   });
 }

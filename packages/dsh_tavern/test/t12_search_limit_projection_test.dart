@@ -13,7 +13,7 @@ void main() {
   test('limited facade search retains full sibling metadata across wide swipes and reopen', () async {
     final h = await T24Harness.open();
     addTearDown(h.dispose);
-    final texts = [for (var i = 0; i < 64; i++) i == 2 ? 'quiet root 2' : '\uFEFFneedle root $i sea🌊'];
+    final texts = [for (var i = 0; i < 64; i++) i == 2 ? 'quiet root 2' : '\uFEFFneedle root $i 海🌊'];
     const children = ['needle child A', 'quiet child', 'needle child C'];
     final chat = (await h.engine.importChats(h.characterId, [
       _file([
@@ -113,7 +113,7 @@ void main() {
     final store = ChatStore.fromDatabase(database, clock: () => T24Harness.at);
     addTearDown(store.close);
     final chat = store.createChat(characterId: 'card');
-    const text = '\uFEFFneedle old\u0000tail';
+    const text = '\uFEFFneedle old\u0000尾';
     store.append(
       chat,
       id: 'old',
@@ -121,7 +121,7 @@ void main() {
       role: TavernRole.narrator,
       speaker: _speaker,
       text: text,
-      reasoning: '\uFEFFthought\u0000tail',
+      reasoning: '\uFEFFthought\u0000尾',
       makeCurrent: false,
       usage: const TavernUsage(promptTokens: 7, cacheHitTokens: 2, completionTokens: 3, model: 'original'),
       extra: {

@@ -1,4 +1,4 @@
-// Her outfit card (Outing card): exactly what a neighbor sees, laid out like a
+// Her outfit card (外出名片): exactly what a neighbor sees, laid out like a
 // calling card. The porch shows it for confirming a draft, the neighbor sheet
 // shows a neighbor's. Tapping a line of one's own opens a one-field editor.
 
@@ -244,7 +244,7 @@ class _FieldEditorState extends State<_FieldEditor> {
       OutfitField.persona => (card) => card.copyWith(publicPersona: value),
       OutfitField.tags => (card) => card.copyWith(
         tags: value
-            .split(RegExp(r'[\s,,, ]+'))
+            .split(RegExp(r'[\s,，、]+'))
             // A clipped address or number no longer looks private: only public
             // tags are clipped, the rest go whole to the publish check.
             .map((tag) => socialPublicText(tag) == tag ? _runePrefix(tag, 12) : tag)

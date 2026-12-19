@@ -164,7 +164,7 @@ List<List<int>> _runs(List<int> values) {
   return runs;
 }
 
-/// `Monday to Friday`, `Monday, Wednesday`.
+/// `周一至周五`, `周一、周三`.
 String _weekdayText(List<int> values) {
   String name(int iso) => appL10n.featuresWeekdayName(_weekdayZh[iso - 1]);
   final iso = [for (final v in values) v == 0 ? 7 : v]..sort();
@@ -241,8 +241,8 @@ String _hourText(List<int> values) {
   );
 }
 
-/// One sentence for [p], as the official page words it: `Mon–Fri 09:00`,
-/// `Every 15 minutes`, `1st of each month at 09:00`.
+/// One sentence for [p], as the official page words it: `周一至周五 09:00`,
+/// `每 15 分钟`, `每月 1 日 09:00`.
 String cronPreview(ParsedCron p) {
   final day = _dayText(p);
   final time = _timeText(p);

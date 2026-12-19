@@ -68,9 +68,9 @@ Future<WorkshopAccessState> accessDisclosureSaveFailed() => _confirmAccess(fail:
 Future<WorkshopAccessState> accessStaleDisclosure() => _confirmAccess(stale: true);
 
 const _samplePetSource = WorkshopPublishSource(kind: 'pet', localId: 'user-moon-cat',
-  name: 'Moon White', author: 'Ahe', license: 'CC-BY-4.0', source: 'https://samples.example/characters/moon-cat');
+  name: '月白', author: '阿禾', license: 'CC-BY-4.0', source: 'https://samples.example/characters/moon-cat');
 const _sampleCompanionSource = WorkshopPublishSource(kind: 'companion', localId: 'companion',
-  author: 'Acheng 🎨', license: 'CC-BY-4.0', source: 'https://samples.example/characters/cloud-traveller');
+  author: '阿澄 🎨', license: 'CC-BY-4.0', source: 'https://samples.example/characters/cloud-traveller');
 
 Future<WorkshopPublishSources> _sourcesReady(ProviderContainer container) {
   final done = Completer<WorkshopPublishSources>();

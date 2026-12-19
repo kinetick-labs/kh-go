@@ -1,4 +1,4 @@
-// Settings › Plugins › a plugin, the plugin's native part: a switch per place it shows
+// 设置 › 插件 › 某插件, the plugin's native part: a switch per place it shows
 // up, and one quiet status line — problems, the last view's size, the last tap's round trip — that opens the
 // problems with their paths. Plugins without a native part get nothing here.
 

@@ -52,10 +52,7 @@ final class RegexBoundedText {
     final correction = joinsPair ? 2 : 0;
     final size = regexUtf8Length(text, stopAfter: maximum - _bytes + correction) - correction;
     if (_bytes + size > maximum) {
-      throw const RegexDisplayLimit(
-        'output-limit',
-        'Rule output exceeds the protection limit; keeping the previous rule\'s text.',
-      );
+      throw const RegexDisplayLimit('output-limit', '规则输出超过保护上限，保留前一条规则的文本。');
     }
     _bytes += size;
     _buffer.write(text);

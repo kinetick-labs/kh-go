@@ -12,7 +12,7 @@ import 'hosts_state.dart';
 export '../remote/exec_host_bridge.dart' show ExecHostBridgePhase, ExecHostBridgeStatus;
 
 /// Per saved SSH id, for the execution-host sheet. This backend follows only
-/// the phone's engine; selecting a remote KH Go Host cannot receive these hosts.
+/// the phone's engine; selecting a remote DSH Host cannot receive these hosts.
 final execHostBridgeStatusProvider =
     NotifierProvider<ExecHostBridgeController, Map<String, ExecHostBridgeStatus>>(ExecHostBridgeController.new);
 

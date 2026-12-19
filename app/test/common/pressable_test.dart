@@ -14,17 +14,17 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Pressable(enabled: enabled, onTap: () => tapped++, semanticLabel: 'View translation', child: const Text('View translation')),
+            body: Pressable(enabled: enabled, onTap: () => tapped++, semanticLabel: '查看译文', child: const Text('查看译文')),
           ),
         ),
       );
       expect(
         tester.getSemantics(find.byType(Pressable)),
-        isSemantics(label: 'View translation', isButton: true, hasEnabledState: true, isEnabled: enabled, hasTapAction: enabled),
+        isSemantics(label: '查看译文', isButton: true, hasEnabledState: true, isEnabled: enabled, hasTapAction: enabled),
       );
       expectAllButtonsTappable();
       if (enabled) {
-        tester.semantics.tap(find.semantics.byLabel('View translation'));
+        tester.semantics.tap(find.semantics.byLabel('查看译文'));
         await tester.pump();
         expect(tapped, 1);
       }
@@ -37,13 +37,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: Pressable(onTap: () {}, child: const Text('View')),
+          body: Pressable(onTap: () {}, child: const Text('查看')),
         ),
       ),
     );
     final tappable = find.semantics.byPredicate((node) => node.getSemanticsData().hasAction(SemanticsAction.tap));
     expect(tappable, findsOneWidget);
-    expect(tappable.evaluate().single.label, 'View');
+    expect(tappable.evaluate().single.label, '查看');
     semantics.dispose();
   });
 
@@ -60,7 +60,7 @@ void main() {
                 return Pressable(
                   enabled: enabled,
                   onTap: owned ? () {} : null,
-                  child: InkWell(key: const ValueKey('inner'), onTap: () {}, child: const Text('OK')),
+                  child: InkWell(key: const ValueKey('inner'), onTap: () {}, child: const Text('行')),
                 );
               },
             ),
@@ -85,7 +85,7 @@ void main() {
     Pressable feedbackRow() => Pressable(
       child: InkWell(
         onTap: () {},
-        child: const SizedBox(height: 60, child: Text('OK')),
+        child: const SizedBox(height: 60, child: Text('行')),
       ),
     );
 
@@ -95,12 +95,12 @@ void main() {
           home: Scaffold(
             body: Pressable(
               onTap: () {},
-              child: const SizedBox(height: 60, child: Text('OK')),
+              child: const SizedBox(height: 60, child: Text('行')),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('行'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       final pressing = scaleOf(tester);
@@ -118,12 +118,12 @@ void main() {
           home: Scaffold(
             body: Pressable(
               onTap: () {},
-              child: const SizedBox(height: 60, child: Text('OK')),
+              child: const SizedBox(height: 60, child: Text('行')),
             ),
           ),
         ),
       );
-      final gesture = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final gesture = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 16));
@@ -143,7 +143,7 @@ void main() {
 
     testWidgets('in a list the press waits, so a scroll flashes nothing', (tester) async {
       await tester.pumpWidget(listOf(feedbackRow()));
-      final gesture = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final gesture = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump(const Duration(milliseconds: 60));
       await tester.pump(const Duration(milliseconds: 16));
       expect(scaleOf(tester), 1, reason: 'still waiting');
@@ -158,9 +158,9 @@ void main() {
 
     testWidgets('a second finger leaves nothing behind for the scroll to miss', (tester) async {
       await tester.pumpWidget(listOf(feedbackRow()));
-      final first = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final first = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump(const Duration(milliseconds: 30));
-      final second = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final second = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump(const Duration(milliseconds: 30));
       await second.moveBy(const Offset(0, -40));
       await tester.pump(const Duration(milliseconds: 200));
@@ -174,7 +174,7 @@ void main() {
 
     testWidgets('in a list a finger that stays gets the press after the wait', (tester) async {
       await tester.pumpWidget(listOf(feedbackRow()));
-      final gesture = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final gesture = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 16));
       expect(scaleOf(tester), lessThan(1));
@@ -187,7 +187,7 @@ void main() {
 
     testWidgets('in a list a tap too quick to wait for still shows, then lets go', (tester) async {
       await tester.pumpWidget(listOf(feedbackRow()));
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('行'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       expect(scaleOf(tester), lessThan(1));
@@ -201,11 +201,11 @@ void main() {
         listOf(
           Pressable(
             onTap: () => tapped++,
-            child: const SizedBox(height: 60, child: Text('OK')),
+            child: const SizedBox(height: 60, child: Text('行')),
           ),
         ),
       );
-      final gesture = await tester.startGesture(tester.getCenter(find.text('OK')));
+      final gesture = await tester.startGesture(tester.getCenter(find.text('行')));
       await tester.pump(const Duration(milliseconds: 50));
       await gesture.moveBy(const Offset(0, -40));
       await tester.pump(const Duration(milliseconds: 200));
@@ -224,13 +224,13 @@ void main() {
             child: Scaffold(
               body: Pressable(
                 onTap: () {},
-                child: const SizedBox(height: 60, child: Text('OK')),
+                child: const SizedBox(height: 60, child: Text('行')),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text('行'));
       await tester.pump();
       expect(scaleOf(tester), 1);
       expect(tester.binding.hasScheduledFrame, isFalse);
@@ -250,7 +250,7 @@ void main() {
                   tier: GlassTier.chrome,
                   padding: const EdgeInsets.all(16),
                   onTap: () {},
-                  child: const Center(child: Text('OK')),
+                  child: const Center(child: Text('行')),
                 ),
               ),
             ),

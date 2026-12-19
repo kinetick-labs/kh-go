@@ -250,7 +250,7 @@ async function makeCase(name, payload = files, version = 'v1', adjustManifest) {
   return { dir, ...pack, storage, installer };
 }
 
-test('"First materialization strictly uses a single-archive rawfile offset/length; real inflate, Chinese bytes, digest, and completion marker are consistent"', async () => {
+test('首次落地严格使用单归档rawfile offset/length，真实inflate、中文字节、摘要及完成标记一致', async () => {
   const c = await makeCase('first');
   assert.equal(await c.installer.installed(), null);
   const progress = [];
@@ -266,7 +266,7 @@ test('"First materialization strictly uses a single-archive rawfile offset/lengt
   assert.deepEqual(progress.at(-1), { step: 'configure', done: 1, total: 1 });
 });
 
-test('"Repeated installation does not read HAP files; upgrade only copies actually changed files and deletes old manifest entries"', async () => {
+test('重复安装不读HAP文件；升级只复制实际变更文件并删除旧清单项', async () => {
   const c = await makeCase('upgrade');
   await c.installer.install(c.manifest, () => {});
   const before = await fs.stat(c.installer.root + '/runtime/ohos/preload.mjs');
@@ -275,7 +275,7 @@ test('"Repeated installation does not read HAP files; upgrade only copies actual
   await c.installer.install(c.manifest, () => {});
   assert.deepEqual(c.resources.reads, []);
   assert.equal(inflateActivity.initialized, unchangedInflated);
-  const nextFiles = { ...files, 'runtime/ohos/new.txt': '"Added"' };
+  const nextFiles = { ...files, 'runtime/ohos/new.txt': '新增' };
   delete nextFiles['runtime/ohos/中文 空格.txt'];
   const next = await makePack(path.join(c.dir, 'payload2.hap'), nextFiles, 'v2');
   const nextInstaller = new core.RuntimeInstaller(new OhosRuntimeStorage(next.resources, c.dir), c.dir + '/runtime');
@@ -287,7 +287,7 @@ test('"Repeated installation does not read HAP files; upgrade only copies actual
   assert.equal((await nextInstaller.installed()).runtimeVersion, 'v2');
 });
 
-test('"Copy verification failure retains the install-interrupted marker; a half tree must not be reported as installed"', async () => {
+test('复制校验失败保留安装中断标记，不能把半树报告成已安装', async () => {
   // Corrupt the manifest inside the ZIP as well as the installer input. The
   // ZIP/CRC is valid, so the original content SHA gate must detect the failure.
   const c = await makeCase('corrupt', files, 'v1', manifest => { manifest.files[0].sha256 = '0'.repeat(64); });
@@ -297,7 +297,7 @@ test('"Copy verification failure retains the install-interrupted marker; a half 
   await fs.access(c.dir + '/runtime/installing.json');
 });
 
-test('"When an upgrade replaces an old multi-level directory with a file, only registered empty ancestor directories are cleaned up"', async () => {
+test('升级把旧多层目录换为文件时，只清理登记过的空祖先目录', async () => {
   const c = await makeCase('directory-to-file', { ...files, 'nested/a/b/c.txt': 'old' });
   await c.installer.install(c.manifest, () => {});
   const next = await makePack(path.join(c.dir, 'next.hap'), { ...files, 'nested': 'new file' }, 'v2');
@@ -306,7 +306,7 @@ test('"When an upgrade replaces an old multi-level directory with a file, only r
   assert.equal(await fs.readFile(installer.root + '/nested', 'utf8'), 'new file');
 });
 
-test('"After an interrupted installation, switching to a new HAP leaves no new files written by the uncommitted version or registered temporary files"', async () => {
+test('安装中断后换新HAP，不残留未提交版本已写的新文件或已登记临时文件', async () => {
   // The owned new file remains first in the canonical sorted archive manifest.
   const c = await makeCase('interrupted-upgrade', { '000-uncommitted/new.txt': 'old', ...files }, 'failed-v1');
   await assert.rejects(c.installer.install(c.manifest, e => {
@@ -322,7 +322,7 @@ test('"After an interrupted installation, switching to a new HAP leaves no new f
   assert.deepEqual(await fs.readdir(c.dir + '/runtime/staging'), []);
 });
 
-test('"When a file-to-directory upgrade is interrupted after a new child file is committed, resumed installation does not delete the current ancestor directory as an old file"', async () => {
+test('文件改目录的升级在新子文件提交后中断，续装不把当前祖先目录当旧文件删', async () => {
   const c = await makeCase('file-to-directory-resume', { ...files, 'changing': 'v1 file' });
   await c.installer.install(c.manifest, () => {});
   const next = await makePack(path.join(c.dir, 'next.hap'), { ...files, 'changing/child.txt': 'v2 child' }, 'v2');
@@ -335,7 +335,7 @@ test('"When a file-to-directory upgrade is interrupted after a new child file is
   assert.equal((await installer.installed()).runtimeVersion, 'v2');
 });
 
-test('"Real SIGKILL occurs after the first file commit: reopen rejects the mixed tree; resumed installation only fills in the remaining files"', async () => {
+test('真实SIGKILL发生在首文件提交后：重开拒绝混合树，续装只补剩余文件', async () => {
   const c = await makeCase('killed');
   const childScript = path.join(temp, 'kill-install.mjs');
   await fs.writeFile(childScript, `
@@ -380,7 +380,7 @@ test('"Real SIGKILL occurs after the first file commit: reopen rejects the mixed
   assert.equal((await c.installer.installed()).runtimeVersion, 'v1');
 });
 
-test('"Actual short reads and short writes still materialize accurately; raw FD is closed on both failure and success"', async () => {
+test('实际短读与短写仍准确落地，raw FD 在失败和成功时都关闭', async () => {
   const c = await makeCase('short');
   const read = fileIo.read, write = fileIo.write;
   fileIo.read = (fd, buffer, opts) => read(fd, buffer, { ...opts, length: Math.min(3, opts.length) });
@@ -392,7 +392,7 @@ test('"Actual short reads and short writes still materialize accurately; raw FD 
   } finally { fileIo.read = read; fileIo.write = write; }
 });
 
-test('"Even if ELF is disguised as JS and reads only 1 byte each time, it cannot be committed to the runtime directory"', async () => {
+test('ELF 即使伪装成JS且每次只读1字节，也不能提交到运行时目录', async () => {
   const c = await makeCase('elf', { ...files, 'payload.js': Buffer.from([127, 69, 76, 70, 1, 2, 3]) });
   const read = fileIo.read;
   fileIo.read = (fd, buffer, opts) => read(fd, buffer, { ...opts, length: 1 });
@@ -402,9 +402,9 @@ test('"Even if ELF is disguised as JS and reads only 1 byte each time, it cannot
   await assert.rejects(fs.access(c.installer.root + '/payload.js'));
 });
 
-test('"The client.node.js name in a pinned dependency is ordinary JS and must not be misjudged as a native extension; versioned .so is still rejected"', async () => {
+test('固定依赖中的client.node.js名称是普通JS，不能误判为原生扩展；版本化so仍拒绝', async () => {
   const name = 'node_modules/@deepseek-ai/dsh-api-gateway/lib/client.node.js';
-  const body = '"export const fixture = ”Plain Node-side JS”;"';
+  const body = 'export const fixture = "普通 Node 端 JS";';
   const c = await makeCase('node-js-name', { ...files, [name]: body });
   core.validateManifest(c.manifest);
   await c.installer.install(c.manifest, () => {});
@@ -419,7 +419,7 @@ test('"The client.node.js name in a pinned dependency is ordinary JS and must no
   await assert.rejects(fs.access(elf.installer.root + '/' + name));
 });
 
-test('"manifest rejects out-of-bounds, native modules, duplicates, and file/directory conflicts"', () => {
+test('manifest拒绝越界、原生模块、重复及文件/目录冲突', () => {
   const valid = { schema: 1, runtimeVersion: 'v1', dshVersion: 'x', nodeVersion: '24.22.1', files: Object.keys(files).map(name => ({ path: name, size: 1, sha256: 'a'.repeat(64) })) };
   for (const name of ['../escape', '/absolute', 'a//b', 'a/./b', 'a/../b', 'a\\b', 'a\0b', 'libx.so', 'x.node', 'libx.so.1']) {
     const manifest = structuredClone(valid); manifest.files.push({ path: name, size: 1, sha256: 'a'.repeat(64) });
@@ -431,7 +431,7 @@ test('"manifest rejects out-of-bounds, native modules, duplicates, and file/dire
   }
 });
 
-test('"Actual symlink parent directories reject writes; unknown directory contents are not deleted by OH recursive rmdir"', async () => {
+test('实际符号链接父目录拒绝写入；未知目录内容不因OH递归rmdir被删', async () => {
   const c = await makeCase('links');
   await c.storage.ensureDirectory(c.installer.root);
   const outside = path.join(c.dir, 'outside'); await fs.mkdir(outside);
@@ -447,7 +447,7 @@ test('"Actual symlink parent directories reject writes; unknown directory conten
   assert.equal(await fs.readFile(d + '/foreign.txt', 'utf8'), 'user');
 });
 
-test('"Log snapshot/live boundaries are monotonically deduplicated, bounded at 2000 lines; sensitive values do not enter logs"', () => {
+test('日志快照/live边界单调去重、2000行有界，敏感值不落日志', () => {
   const logs = new core.RuntimeLogs();
   logs.rememberSecret('fixture-secret-123');
   const first = logs.append('url ?token=abc&x=1 fixture-secret-123 Authorization: Bearer XYZ', 'stdout');
@@ -464,7 +464,7 @@ test('"Log snapshot/live boundaries are monotonically deduplicated, bounded at 2
   assert.equal(logs.append('x'.repeat(10000), 'stdout').line.length < 8300, true);
 });
 
-test('"start parameters reject secretly changing host configuration; mode only allows normal or safe and rejects sdcard"', () => {
+test('start参数拒绝暗中改变宿主配置，模式仅允许normal或safe且拒绝sdcard', () => {
   for (const key of ['NODE_OPTIONS', 'DSH_HOME', 'DSH_AGENTS_HOME', 'LD_PRELOAD', 'DSH_GO_OHOS_SIM', 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR', 'NODE_PATH', 'HOME']) {
     assert.throws(() => core.validateEnvironment(new Map([[key, 'value']])), { code: 'ohos_invalid_env' });
   }
@@ -475,7 +475,7 @@ test('"start parameters reject secretly changing host configuration; mode only a
   core.validateStartOptions(false, 'normal');
 });
 
-test('"Native library directories are joined from the public Context root and relative components; only absolute paths under the root are accepted; empty, NUL, or out-of-bounds components are not accepted"', () => {
+test('原生库目录从公开Context的根和相对分量拼接，只接受根下的绝对路径，不接受空、NUL或越界分量', () => {
   assert.equal(core.resolveNativeLibraryDir('/private/安装包/', 'libs/arm64/'), '/private/安装包/libs/arm64');
   assert.equal(core.resolveNativeLibraryDir('/app/code', 'libs/arm64'), '/app/code/libs/arm64');
   // What HarmonyOS 7.0.0.111 on a phone reports.
@@ -492,7 +492,7 @@ test('"Native library directories are joined from the public Context root and re
   }
 });
 
-test('"Concurrent install rejects a second entry; continuation is allowed only after the first round completes"', async () => {
+test('并发install拒绝第二次进入，第一轮完成后才可继续', async () => {
   const c = await makeCase('busy');
   const first = c.installer.install(c.manifest, () => {});
   await assert.rejects(c.installer.install(c.manifest, () => {}), { code: 'install_busy' });
@@ -500,12 +500,12 @@ test('"Concurrent install rejects a second entry; continuation is allowed only a
   await c.installer.install(c.manifest, () => {});
 });
 
-test('"Concurrent publishing of complete text does not interleave writes to the same temporary file; a failed write does not block subsequent publishing"', async () => {
+test('并发发布完整文本不会混写同一临时文件，失败写入不会堵住后续发布', async () => {
   const c = await makeCase('atomic-text');
   const directory = c.dir + '/diagnostics';
   await fs.mkdir(directory);
   const target = directory + '/report.md';
-  const values = ['# 长报告\n' + '"A"'.repeat(10000), '# 短报告\n乙', ''];
+  const values = ['# 长报告\n' + '甲'.repeat(10000), '# 短报告\n乙', ''];
   const other = new OhosRuntimeStorage(c.resources, c.dir);
   for (let attempt = 0; attempt < 10; attempt++) {
     const results = await Promise.allSettled(values.map((value, index) =>
@@ -517,7 +517,7 @@ test('"Concurrent publishing of complete text does not interleave writes to the 
   const blocked = directory + '/blocked.md';
   await fs.symlink(target, blocked);
   const results = await Promise.allSettled([
-    c.storage.writeTextAtomic(blocked, '"Cannot replace link"'),
+    c.storage.writeTextAtomic(blocked, '不能替换链接'),
     other.writeTextAtomic(target, '# 恢复正常\n'),
   ]);
   assert.equal(results[0].status, 'rejected');
@@ -539,7 +539,7 @@ async function controllerCase(name) {
 
 
 
-test('"After a transient failure of raw close during initialization, installation on the same Controller can be retried and concurrent installation is rejected"', async () => {
+test('初始化raw close瞬时失败后，同一Controller的安装可重试且并发安装被拒绝', async () => {
   native.reset();
   const c = await makeCase('initial-close-retry');
   const cacheDir = path.join(c.dir, 'cache'); await fs.mkdir(cacheDir);
@@ -578,7 +578,7 @@ test('"After a transient failure of raw close during initialization, installatio
   }
 });
 
-test('"When initial read from the bundled package keeps failing, each explicit installation retry is bounded; after recovery no new Controller is needed"', async () => {
+test('随包初读持续失败时每次显式安装重试有界，之后恢复不需新Controller', async () => {
   native.reset();
   const c = await makeCase('initial-open-retry');
   const cacheDir = path.join(c.dir, 'cache'); await fs.mkdir(cacheDir);
@@ -608,7 +608,7 @@ test('"When initial read from the bundled package keeps failing, each explicit i
   assert.equal(native.starts.length, 0);
 });
 
-test('"Lazy loading: construction, status, logs, paths, installation, diagnostics, and stop before startup do not load Native"', async () => {
+test('懒加载：构造、状态、日志、路径、安装、诊断与未启动stop不加载Native', async () => {
   assert.equal(nativeModuleLoads, 0);
   const c = await controllerCase('lazy-remote-only');
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
@@ -631,7 +631,7 @@ test('"Lazy loading: construction, status, logs, paths, installation, diagnostic
   } finally { plugin.onDetachedFromEngine(binding); RuntimeController.shared = previous; }
 });
 
-test('"Lazy loading: during waiting for dynamic import, stop still cancels startup; concurrent start does not re-enter"', async () => {
+test('懒加载：等待动态import期间stop仍取消启动，并发start不重复进入', async () => {
   assert.equal(nativeModuleLoads, 0);
   const c = await controllerCase('lazy-cancel-loading'); await c.controller.install(false);
   let enter, release;
@@ -653,28 +653,28 @@ test('"Lazy loading: during waiting for dynamic import, stop still cancels start
   } finally { release(); nativeModuleControl.beforeLoad = null; }
 });
 
-test('"When the Context native library path is invalid, report an explicit error and do not consume the process’s only Node startup opportunity"', async () => {
+test('Context原生库路径无效时明确报错且不消耗本进程唯一Node启动机会', async () => {
   const c = await controllerCase('native-path-reject');
   await c.controller.install(false);
   c.context.applicationInfo.nativeLibraryPath = '../outside';
   await assert.rejects(c.controller.start(null, false, null, true), { code: 'ohos_native_library_path' });
   assert.equal(native.starts.length, 0); assert.equal(native.state.consumed, false);
-  assert.match(c.controller.snapshot().get('error'), /native library directory is invalid/);
+  assert.match(c.controller.snapshot().get('error'), /原生库目录/);
   c.context.applicationInfo.nativeLibraryPath = 'libs/arm64/';
   await c.controller.start(null, false, null, true);
   assert.equal(native.starts[0].nativeLibraryDir, '/private/安装包/libs/arm64');
 });
 
-test('"Concurrent publishDiagnostics also returns a complete usable report when the directory does not yet exist"', async () => {
+test('并发publishDiagnostics在目录尚不存在时也返回完整可用报告', async () => {
   const c = await controllerCase('diagnostics-concurrent');
   await c.controller.install(false);
-  const values = ['# 长报告\n' + '"A"'.repeat(10000), '# 短报告\n乙', ''];
+  const values = ['# 长报告\n' + '甲'.repeat(10000), '# 短报告\n乙', ''];
   const results = await Promise.all(values.map(value => c.controller.publishDiagnostics(value)));
   for (let i = 0; i < results.length; i++) assert.equal(results[i].get('bytes'), Buffer.byteLength(values[i]));
   assert.equal(values.includes(await fs.readFile(results[0].get('path'), 'utf8')), true);
 });
 
-test('"status and events follow Dart fields; running is not reported before ready; after stop completes, Node cannot be started again"', async () => {
+test('status与事件沿用Dart字段，ready前不报告running，stop完成后不能再次启动Node', async () => {
   const c = await controllerCase('state');
   const received = [];
   const sink = event => received.push(event);
@@ -707,7 +707,7 @@ test('"status and events follow Dart fields; running is not reported before read
   c.controller.unsubscribe(sink);
 });
 
-test('"When stop occurs during asynchronous startup preparation, it will not secretly start afterward; user AGENTS and close-visualization instructions are preserved"', async () => {
+test('stop发生在异步启动准备期间时不会随后偷偷启动；用户AGENTS与关闭可视化指令保留', async () => {
   const c = await controllerCase('cancel-setup');
   await c.controller.install(false);
   const starting = c.controller.start(null, false, null, false);
@@ -720,23 +720,23 @@ test('"When stop occurs during asynchronous startup preparation, it will not sec
   assert.equal(await fs.readFile(c.dir + '/runtime/rootfs/root/.dsh/AGENTS.md', 'utf8'), '# 用户自有规则\n');
 });
 
-test('"When native exits between drain and state across threads, the next cleanup poll is preserved; failure snapshot includes the complete tail"', async () => {
+test('原生在线程间于drain与state之间退出时保留下一次收尾轮询，失败快照含完整尾部', async () => {
   const c = await controllerCase('terminal-read-order');
   await c.controller.install(false);
   await c.controller.start(null, false, null, true);
   native.state.phase = 'running'; native.state.token = 'test-tail-secret';
   native.afterDrain = () => {
     native.afterDrain = null;
-    native.events.push({ kind: 'log', stream: 'stderr', line: '"Chinese adapter tail test-tail-secret"' });
+    native.events.push({ kind: 'log', stream: 'stderr', line: '中文适配层尾部 test-tail-secret' });
     native.events.push({ kind: 'exit', exitCode: 23 });
     native.state.phase = 'exited'; native.state.exitCode = 23; native.state.token = null;
   };
   c.controller.collect();
-  assert.notEqual(c.controller.timer, null, '"An old batch is not allowed to stop the last drain because of a later terminal state"');
+  assert.notEqual(c.controller.timer, null, '旧批次不允许因稍后终态停掉最后一次drain');
   c.controller.collect();
   assert.equal(c.controller.timer, null);
-  assert.match(c.controller.recentLogs(50).join('\n'), /Chinese adapter tail/);
-  assert.match(c.controller.failureLog().join('\n'), /Chinese adapter tail/);
+  assert.match(c.controller.recentLogs(50).join('\n'), /中文适配层尾部/);
+  assert.match(c.controller.failureLog().join('\n'), /中文适配层尾部/);
   assert.match(c.controller.failureLog().join('\n'), /code=23/);
   assert(!c.controller.failureLog().join('\n').includes('test-tail-secret'));
   const finished = c.controller.failureLog();
@@ -744,7 +744,7 @@ test('"When native exits between drain and state across threads, the next cleanu
   assert.deepEqual(c.controller.failureLog(), finished);
 });
 
-test('"The actual RuntimePlugin handles 28 Android methods one by one; only unknown ones are notImplemented; log snapshot shape is compatible"', async () => {
+test('实际RuntimePlugin逐个处理28个Android方法，unknown才notImplemented，日志快照形状兼容', async () => {
   const c = await controllerCase('plugin');
   const plugin = new RuntimePlugin();
   const cleared = [];
@@ -797,8 +797,8 @@ test('"The actual RuntimePlugin handles 28 Android methods one by one; only unkn
   assert.equal((await invoke('getStatus')).code, 'ohos_detached');
 });
 
-test('"P2 v6: native parameters, real sandbox directory, and delivery instructions use the same guestRoot"', async () => {
-  const c = await controllerCase('"v6-layout-Chinese"');
+test('P2 v6: 原生参数、真实沙箱目录和交付指令使用同一个guestRoot', async () => {
+  const c = await controllerCase('v6-layout-中文');
   await c.controller.install(false);
   await c.controller.start(null, false, null, true);
   const root = c.dir + '/runtime/rootfs';
@@ -809,11 +809,11 @@ test('"P2 v6: native parameters, real sandbox directory, and delivery instructio
   assert.equal(options.runtimeRoot, c.dir + '/dsh-runtime/tree');
   assert.equal(options.linuxDirectory, c.dir + '/linux-tools');
   assert((await fs.stat(options.linuxDirectory)).isDirectory());
-  for (const relative of ['root/.dsh', 'root/.agents', 'root/workspace/KH-Go']) {
+  for (const relative of ['root/.dsh', 'root/.agents', 'root/workspace/DSH-Go']) {
     assert((await fs.stat(root + '/' + relative)).isDirectory());
   }
   const instructions = await fs.readFile(root + '/root/.dsh/AGENTS.md', 'utf8');
-  assert(instructions.includes(root + '/root/workspace/KH-Go'));
+  assert(instructions.includes(root + '/root/workspace/DSH-Go'));
   const diagnostic = await c.controller.publishDiagnostics('# 实际报告\n');
   assert.equal(diagnostic.get('path'), root + '/root/.dsh/dsh-app/diagnostics.md');
   assert.equal(await fs.readFile(diagnostic.get('path'), 'utf8'), '# 实际报告\n');
@@ -848,7 +848,7 @@ test('930 unknown Linux retirement prevents Node stop and durable reset intent',
   assert.equal(await fs.readFile(sentinel, 'utf8'), 'must remain');
 });
 
-test('"P2 v6: guestRoot still returns synchronously when not installed and manifest reading fails, and does not read rawfile"', async () => {
+test('P2 v6: guestRoot在未安装且清单读取失败时仍同步返回且不读rawfile', async () => {
   native.reset();
   managedSkillIo.reset();
   const previous = RuntimeController.shared;
@@ -866,7 +866,7 @@ test('"P2 v6: guestRoot still returns synchronously when not installed and manif
       success: value => { answer = { value }; }, error: code => { answer = { code }; },
       notImplemented: () => { answer = { missing: true }; },
     });
-    assert.equal(reads, 0, '"guestRoot should not read the installation manifest first"');
+    assert.equal(reads, 0, 'guestRoot不应先读取安装清单');
     assert.deepEqual(answer, { value: context.filesDir + '/runtime/rootfs' });
     assert.equal(native.starts.length, 0);
     assert.equal(managedSkillIo.calls.length, 0);
@@ -877,7 +877,7 @@ test('"P2 v6: guestRoot still returns synchronously when not installed and manif
   }
 });
 
-test('"P2 v6: reopenApp without Ability reports an explicit error and does not mistakenly start Node"', async () => {
+test('P2 v6: reopenApp无Ability明确报错且不误启Node', async () => {
   const c = await controllerCase('v6-reopen-no-ability');
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
   const plugin = new RuntimePlugin();
@@ -893,7 +893,7 @@ test('"P2 v6: reopenApp without Ability reports an explicit error and does not m
   } finally { plugin.onDetachedFromEngine(binding); RuntimeController.shared = previous; }
 });
 
-test('"P2 v6: reopenApp stops first; the current Ability’s fixed Want and SDK error-code message are returned as-is"', async () => {
+test('P2 v6: reopenApp先stop，当前Ability固定Want及SDK错误码消息原样返回', async () => {
   const c = await controllerCase('v6-reopen-current');
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
   const plugin = new RuntimePlugin();
@@ -946,7 +946,7 @@ async function managedChannelCase(name) {
   assert.equal(managedSkillIo.calls.length, 0);
   await c.controller.install(false); await c.controller.start(null, false, null, true);
   native.state.phase = 'running'; native.state.baseUrl = 'http://127.0.0.1:3080'; native.state.token = 'fixture-managed-token';
-  const request = async (connection, id, text = '"Chinese skill"') => ({ requestId: id,
+  const request = async (connection, id, text = '中文技能') => ({ requestId: id,
     expectedRoot: c.controller.paths.guestRoot, expectedToken: native.state.token,
     expectedGeneration: (await connection.invoke('getStatus')).get('managedSkillGeneration'), name: 'dsh-go-ui',
     files: new Map([['notes/readme.txt', text], ['SKILL.md', '---\n# dsh-go:managed\nname: dsh-go-ui\n---\n' + text + '\n']]),
@@ -961,31 +961,31 @@ async function managedChannelCase(name) {
   };
 }
 
-test('"P2 v6: the actual channel installs a Chinese skill; Activity changes preserve grant while stop immediately retires"', async () => {
+test('P2 v6: 实际通道安装中文技能，Activity变化保留grant而stop立即退休', async () => {
   const c = await managedChannelCase('v6-managed-wire');
   try {
     const args = await c.request(c, 'first');
     assert(Number.isSafeInteger(args.expectedGeneration) && args.expectedGeneration > 0);
-    assert.equal(managedSkillIo.calls.length, 0, '"status/ready does not perform skill file IO"');
+    assert.equal(managedSkillIo.calls.length, 0, 'status/ready不做技能文件IO');
     const reply = await c.invoke('installManagedSkill', args);
     assert.deepEqual(Object.fromEntries(reply), { result: 'installed', current: true, reason: null });
-    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '"Chinese skill"');
+    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '中文技能');
     const renames = managedSkillIo.calls.filter(call => call.operation === 'rename');
     assert.equal(renames.at(-1).to, c.directory + '/SKILL.md');
     c.plugin.onAttachedToAbility({ getAbility: () => ({ context: {} }) });
     c.plugin.onDetachedFromAbility();
     assert.equal((await c.invoke('getStatus')).get('managedSkillGeneration'), args.expectedGeneration);
-    const updated = await c.invoke('installManagedSkill', await c.request(c, 'update', '"Updated content"'));
+    const updated = await c.invoke('installManagedSkill', await c.request(c, 'update', '更新后的正文'));
     assert.equal(updated.get('result'), 'updated'); assert.equal(updated.get('current'), true);
-    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '"Updated content"');
-    const oldRequest = await c.request(c, 'after-stop', '"Cannot be written to disk"');
+    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '更新后的正文');
+    const oldRequest = await c.request(c, 'after-stop', '不能落盘');
     await c.invoke('stop');
     assert.equal((await c.invoke('getStatus')).get('managedSkillGeneration'), null);
     const count = managedSkillIo.calls.length;
     const stale = await c.invoke('installManagedSkill', oldRequest);
     assert.equal(stale.get('current'), false); assert.equal(stale.get('reason'), 'stale');
     assert.equal(managedSkillIo.calls.length, count);
-    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '"Updated content"');
+    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '更新后的正文');
     assert.equal(managedSkillIo.opened.size, 0);
   } finally { c.close(); }
 });
@@ -1005,7 +1005,7 @@ test('930 Linux MethodChannel preserves request identity and uses only NativeHos
     assert.equal(await c.invoke('setLinuxEnabled', {enabled: false}), '{"fixture":"accepted"}');
     assert.equal((await c.invoke('setLinuxEnabled', {enabled: 'true'})).code, 'ohos_linux_arguments');
     const args = {instanceId: 'service-930', attemptId: 'attempt-930', requestId: 9,
-      argv: ['python3', '-c', '"print(”Chinese”)"'], cwd: '/workspace',
+      argv: ['python3', '-c', 'print("中文")'], cwd: '/workspace',
       env: new Map([['TEST_VALUE', 'a b'], ['__proto__', 'literal value'], ['constructor', 'kept'], ['toString', 'kept too']]), stdin: 'input\n'};
     assert.equal(await c.invoke('runLinuxPrivateGuest', args), '{"fixture":"queued"}');
     assert.deepEqual(calls.map(row => row.slice(1, 3)), Array(3).fill(['http://127.0.0.1:3080', 'fixture-managed-token']));
@@ -1015,7 +1015,7 @@ test('930 Linux MethodChannel preserves request identity and uses only NativeHos
     assert.deepEqual(Object.entries(JSON.parse(JSON.stringify(calls[2][3])).env), [...args.env]);
     assert.equal((await c.invoke('runLinuxPrivateGuest', {...args, env: new Map([['TEST_VALUE', 4]])})).code, 'ohos_linux_arguments');
     assert.equal(calls.length, 3);
-    // Reinstall Linux: no arguments reach Node; the endpoint belongs to NativeHost.
+    // 重新安装 Linux: no arguments reach Node; the endpoint is NativeHost's.
     assert.equal(await c.invoke('discardLinuxRetained', {baseUrl: 'http://untrusted.invalid', token: 'untrusted'}), '{"fixture":"discarded"}');
     assert.deepEqual(calls[3], ['discard', 'http://127.0.0.1:3080', 'fixture-managed-token']);
     c.controller.requestedStop = true;
@@ -1046,7 +1046,7 @@ test('Linux proxy MethodChannel validates the codec map without starting install
   } finally { c.close(); }
 });
 
-test('"P2 v6: old owner cancellation/late detach does not harm the new owner; a new task with the same id waits for real IO to exit"', { timeout: 15000 }, async () => {
+test('P2 v6: 旧owner取消/迟到detach不伤新owner，同id新任务等待真实IO退出', { timeout: 15000 }, async () => {
   const c = await managedChannelCase('v6-managed-owner');
   const entered = Promise.withResolvers(), release = Promise.withResolvers();
   let oldWork, newWork;
@@ -1055,11 +1055,11 @@ test('"P2 v6: old owner cancellation/late detach does not harm the new owner; a 
     managedSkillIo.before = async operation => {
       if (!held && operation.operation === 'write') { held = true; entered.resolve(); await release.promise; }
     };
-    const oldArgs = await c.request(c, 'same-id', '"Old owner’s unfinished content"');
+    const oldArgs = await c.request(c, 'same-id', '旧owner未完成内容');
     oldWork = c.invoke('installManagedSkill', oldArgs);
     await entered.promise;
     const next = c.attach();
-    const newArgs = await c.request(next, 'same-id', '"New owner content"');
+    const newArgs = await c.request(next, 'same-id', '新owner内容');
     assert(newArgs.expectedGeneration > oldArgs.expectedGeneration);
     newWork = next.invoke('installManagedSkill', newArgs);
     await c.invoke('cancelManagedSkill', { requestId: 'same-id' });
@@ -1067,16 +1067,16 @@ test('"P2 v6: old owner cancellation/late detach does not harm the new owner; a 
     const oldReply = await oldWork;
     assert.equal(oldReply.get('reason'), 'stale'); assert.equal(oldReply.get('current'), false);
     assert.equal(managedSkillIo.calls.filter(call => call.operation === 'write').length, 1,
-      '"The new owner cannot occupy a second write slot while the old physical write has not yet exited"');
+      '新owner不能在旧物理write尚未退出时占用第二个写槽');
     release.resolve();
     const fresh = await newWork;
     assert.deepEqual(Object.fromEntries(fresh), { result: 'installed', current: true, reason: null });
-    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '"New owner content"');
+    assert.equal(await fs.readFile(c.directory + '/notes/readme.txt', 'utf8'), '新owner内容');
     assert.equal(c.replies.filter(([method]) => method === 'installManagedSkill').length, 1);
     assert.equal(next.replies.filter(([method]) => method === 'installManagedSkill').length, 1);
     const third = c.attach(next.plugin);
     next.plugin.onDetachedFromEngine(next.binding);
-    const thirdArgs = await c.request(third, 'third', '"New binding on the same instance"');
+    const thirdArgs = await c.request(third, 'third', '同实例新binding');
     assert(thirdArgs.expectedGeneration > newArgs.expectedGeneration);
     assert.equal((await third.invoke('installManagedSkill', thirdArgs)).get('current'), true);
     assert.equal(managedSkillIo.opened.size, 0);
@@ -1087,7 +1087,7 @@ test('"P2 v6: old owner cancellation/late detach does not harm the new owner; a 
   }
 });
 
-test('"P2 v6: an unpolled host terminal state also prevents late skill submission and success reporting"', { timeout: 15000 }, async () => {
+test('P2 v6: 未轮询的宿主终态也阻止迟到技能提交和成功回报', { timeout: 15000 }, async () => {
   const c = await managedChannelCase('v6-managed-host-exit');
   const entered = Promise.withResolvers(), release = Promise.withResolvers();
   let work;
@@ -1110,7 +1110,7 @@ test('"P2 v6: an unpolled host terminal state also prevents late skill submissio
   } finally { release.resolve(); if (work) await work; c.close(); }
 });
 
-test('"Real Entry callback only updates memory when there is no local engine; a late old Ability background must not overwrite the new foreground"', async () => {
+test('真实Entry回调在无本机引擎时只更新内存，迟到的旧Ability后台不得覆盖新前台', async () => {
   const previous = RuntimeController.shared; RuntimeController.shared = null; native.reset();
   const old = new EntryAbility(), current = new EntryAbility();
   const before = { sends: lifecycleControl.sends.length, queries: lifecycleControl.queries, loads: nativeModuleLoads };
@@ -1126,7 +1126,7 @@ test('"Real Entry callback only updates memory when there is no local engine; a 
   } finally { current.onDestroy(); RuntimeController.shared = previous; }
 });
 
-test('"The real Controller synchronizes the current foreground/background only after collecting ready hosts; after stop, no late control is sent"', async () => {
+test('真实Controller收集已就绪host后才同步当前前后台，stop后不再发晚到控制', async () => {
   const c = await controllerCase('lifecycle-ready-order');
   await nativeHostModule.loadNativeHost(); // Explicit native presence; independent of earlier tests.
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
@@ -1146,7 +1146,7 @@ test('"The real Controller synchronizes the current foreground/background only a
   } finally { ability.onDestroy(); RuntimeController.shared = previous; }
 });
 
-test('"Lifecycle synchronization failures are exposed through existing Dart-readable error and notice events; retries of the same kind do not repeatedly show prompts, and recovery clears them"', async () => {
+test('生命周期同步失败通过现有Dart可读error和notice事件暴露，同类重试不反复弹提示且恢复会清除', async () => {
   const c = await controllerCase('lifecycle-visible-error');
   await nativeHostModule.loadNativeHost(); // Explicit native presence; independent of earlier tests.
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
@@ -1161,7 +1161,7 @@ test('"Lifecycle synchronization failures are exposed through existing Dart-read
     const failed = c.controller.snapshot();
     assert.equal(failed.get('phase'), 'running', 'synchronization failure does not invent a Node exit');
     assert.equal(failed.get('lifecycle').get('error'), 'ohos_lifecycle_unavailable');
-    assert.match(failed.get('error'), /Foreground and background states are not yet in sync/);
+    assert.match(failed.get('error'), /前后台状态尚未同步/);
     assert.equal(events.filter(e => e.get('type') === 'notice').length, 1);
     assert(events.some(e => e.get('type') === 'status' && e.get('status').get('error') === failed.get('error')));
     ability.onForeground(); await settle(); assert.equal(events.filter(e => e.get('type') === 'notice').length, 1);
@@ -1178,7 +1178,7 @@ test('"Lifecycle synchronization failures are exposed through existing Dart-read
   }
 });
 
-test('"Real Entry destruction only retires the native owner; old Ability destruction does not revoke the new owner and does not request a short-term task"', async () => {
+test('真实Entry销毁只退休native owner，旧Ability销毁不撤新owner且不申请短时任务', async () => {
   const c = await controllerCase('transient-owner-destroy');
   await nativeHostModule.loadNativeHost(); // Explicit native presence; independent of earlier tests.
   const previous = RuntimeController.shared; RuntimeController.shared = c.controller;
@@ -1219,7 +1219,7 @@ function resetPlugin(c) {
     success:value=>resolve({value}),error:(code,message)=>resolve({code,message}),notImplemented:()=>resolve({missing:true})})),close:()=>plugin.onDetachedFromEngine(binding)};
 }
 
-test('"After uninstall, an explicit install payload I/O failure can be retried on the same Controller and restores retained items"', async () => {
+test('卸载后显式安装的载荷 I/O 失败可在同一 Controller 重试并恢复保留项', async () => {
   let c = await controllerCase('uninstall-install-retry');
   await c.controller.install(false);
   const kept = c.dir + '/runtime/rootfs/root/.dsh/.env';
@@ -1254,7 +1254,7 @@ test('"After uninstall, an explicit install payload I/O failure can be retried o
     fileIo.open = open;
     assert.equal(interrupted, true);
     assert.equal(first.code, 'ohos_runtime_error');
-    assert.match(c.controller.snapshot().get('error'), /try installing again/);
+    assert.match(c.controller.snapshot().get('error'), /请重试安装/);
     const record = JSON.parse(await fs.readFile(c.dir + '/dsh-recovery/reset.json', 'utf8'));
     assert.equal(record.stage, 'installing');
     assert.equal(c.controller.snapshot().get('resetPending'), true);
@@ -1285,7 +1285,7 @@ test('"After uninstall, an explicit install payload I/O failure can be retried o
   } finally { fileIo.open = open; plugin.onDetachedFromEngine(binding); }
 });
 
-test('"After recovery completes, failure to read the start record for the last time does not cause the two-layer initialization caches to mismatch"', async () => {
+test('恢复完成后最后一次启动记录读取失败不使两层初始化缓存失配', async () => {
   let c = await controllerCase('install-finished-boot-read');
   await c.controller.install(false);
   await assert.rejects(c.controller.reset([], false), { code: 'ohos_reset_committed' });
@@ -1424,12 +1424,12 @@ for (const [name, content] of [
       installRecordReplies.push({ name, status, install });
       if (process.env.OHOS_INSTALL_RECORD_WIRE) await fs.writeFile(process.env.OHOS_INSTALL_RECORD_WIRE,
         JSON.stringify(installRecordReplies, (_key, value) => value instanceof Map ? Object.fromEntries(value) : value));
-      assert.equal(status.code, undefined, '"When the installation record is corrupted, getStatus must still return status"');
+      assert.equal(status.code, undefined, '损坏安装记录时 getStatus 仍须返回状态');
       assert.equal(status.value.get('phase'), 'error');
-      assert.match(status.value.get('error'), /installation record is corrupted.*Reset Runtime Environment/);
+      assert.match(status.value.get('error'), /安装记录.*损坏.*重置运行环境/);
       assert.equal(status.value.get('installedVersion'), null);
       assert.equal(install.code, 'ohos_install_record_invalid');
-      assert.match(install.message, /Reset Runtime Environment/);
+      assert.match(install.message, /重置运行环境/);
       assert.equal((await invoke('start')).code, 'ohos_install_record_invalid');
       for (const method of ['getLogs', 'getLogSnapshot', 'failureLog']) {
         assert.equal((await invoke(method)).code, undefined, method);
@@ -2388,7 +2388,7 @@ test('a newer revocation wins over an in-flight preference enable and survives r
   } finally { release.resolve(); backgroundPreferenceControl.beforeFlush = null; }
 });
 
-test('migrateLegacyProfilePatch strips KH Go 0.2.x z.never config keys losslessly', () => {
+test('migrateLegacyProfilePatch strips DSH 0.2.x z.never config keys losslessly', () => {
   const before = [
     '# keep comment',
     '- id: sandbox-policy',

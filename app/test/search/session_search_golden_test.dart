@@ -29,11 +29,11 @@ void main() {
     overrides: () => [
       sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
       sessionContentSearchProvider.overrideWithValue(
-        FakeContentSearch(results: {'Login': (items: loginHits, hasMore: false)}),
+        FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
       ),
       currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
     ],
-    before: search('Login'),
+    before: search('登录'),
   );
 
   // Nothing found on a host whose content index is off (the stock profile).
@@ -44,6 +44,6 @@ void main() {
       sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
       sessionContentSearchProvider.overrideWithValue(FakeContentSearch(error: searchDisabled)),
     ],
-    before: search('webview blank screen'),
+    before: search('webview 白屏'),
   );
 }

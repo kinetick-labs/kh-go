@@ -112,7 +112,7 @@ abstract final class UiSchema {
 
   // ── plugins ────────────────────────────────────────────────────────────
 
-  /// `plugins.seats` values; `web` is the seat planner's "Open in web version".
+  /// `plugins.seats` values; `web` is the seat planner's 「在网页版打开」.
   static const seatModes = ['native', 'island', 'web', 'hidden'];
 
   // ── actions ────────────────────────────────────────────────────────────

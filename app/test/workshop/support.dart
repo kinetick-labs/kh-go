@@ -23,7 +23,7 @@ Matcher workshopError(String code, {bool? unknown}) => throwsA(isA<WorkshopExcep
 
 Map<String, Object?> workshopMeta({String kind = 'pet', String id = 'cat', String version = '1.0.0',
   String minApp = '1.0.0', List<int> bytes = const [1, 2, 3, 4]}) => {
-  'kind': kind, 'id': id, 'version': version, 'minApp': minApp, 'title': {'zh': 'Kitty', 'en': 'Cat'},
+  'kind': kind, 'id': id, 'version': version, 'minApp': minApp, 'title': {'zh': '小猫', 'en': 'Cat'},
   'author': 'Author', 'license': 'CC0-1.0', 'source': 'https://source.example/cat',
   'sha256': sha256.convert(bytes).toString(), 'size': bytes.length, 'rightsConfirmed': true,
 };

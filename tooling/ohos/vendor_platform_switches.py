@@ -15,13 +15,6 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 PACKAGES = ('cupertino_ui', 'gpt_markdown', 'material_ui', 'xterm')
-# flutter_zxing has a native-assets hook instead of a platform switch. oh-flutter
-# maps code assets to the Linux target, where its C++ build cannot run on the macOS
-# OHOS compile runner and would not produce a HarmonyOS library anyway. The copy
-# below leaves the native asset unbuilt during an OHOS build.
-HOOK_PACKAGES = ('flutter_zxing',)
-HOOK_GUARD_BEFORE = "    if (!input.config.buildCodeAssets) {\n      return;\n    }\n"
-HOOK_GUARD_AFTER = HOOK_GUARD_BEFORE + "    if (input.config.code.targetOS == OS.linux) {\n      return;\n    }\n"
 
 APP = pathlib.Path(__file__).resolve().parents[2] / 'app'
 VENDOR = APP / 'ohos' / '.vendor'
@@ -51,24 +44,16 @@ def main():
     roots = package_roots()
     shutil.rmtree(VENDOR, ignore_errors=True)
     entries = []
-    for name in PACKAGES + HOOK_PACKAGES:
+    for name in PACKAGES:
         target = VENDOR / name
         shutil.copytree(roots[name], target, ignore=shutil.ignore_patterns('example', 'test', '.dart_tool'))
-        if name in HOOK_PACKAGES:
-            hook = target / 'hook' / 'build.dart'
-            source = hook.read_text()
-            if HOOK_GUARD_BEFORE not in source:
-                raise SystemExit(f'{name}: hook guard anchor not found')
-            hook.write_text(source.replace(HOOK_GUARD_BEFORE, HOOK_GUARD_AFTER, 1))
-            print(f'{name}: native-assets hook skipped for OHOS')
-        else:
-            total = 0
-            for path in (target / 'lib').rglob('*.dart'):
-                source, count = patch(path.read_text())
-                if count:
-                    path.write_text(source)
-                    total += count
-            print(f'{name}: {total} patterns')
+        total = 0
+        for path in (target / 'lib').rglob('*.dart'):
+            source, count = patch(path.read_text())
+            if count:
+                path.write_text(source)
+                total += count
+        print(f'{name}: {total} patterns')
         entries.append(f'  {name}:\n    path: ohos/.vendor/{name}\n')
     with OVERRIDES.open('a') as overrides:
         overrides.writelines(entries)

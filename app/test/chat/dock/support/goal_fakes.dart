@@ -7,7 +7,7 @@ import 'package:dsh_client/dsh_client.dart';
 GoalProjection goalOf({
   String id = 'goal-1',
   int revision = 1,
-  String objective = 'Migrate login to the new API and complete double-click tests',
+  String objective = '把登录迁到新接口，并补齐连点测试',
   GoalPhase phase = GoalPhase.active,
   int rounds = 0,
   int max = 256,

@@ -120,7 +120,7 @@ void main() {
         'status': status,
         'items': const [],
         'request': {'provider': 'ark', 'label': 'Seedream 5.0', 'aspect': aspect, 'n': n},
-        'prompt': 'Draw an orange cat napping on the windowsill',
+        'prompt': '画一只在窗台上打盹的橘猫',
         if (code != null) 'error': {'code': code},
       })!;
       await _pumpCards(
@@ -143,7 +143,7 @@ void main() {
       await _pumpCards(
         tester,
         [
-          mediaMeta(n: 2, width: 1536, height: 2048, aspect: '3:4', cost: 0.6, label: 'Seedream 5.0 Pro High-Pixel Edition'),
+          mediaMeta(n: 2, width: 1536, height: 2048, aspect: '3:4', cost: 0.6, label: 'Seedream 5.0 Pro 高像素版'),
           mediaMeta(n: 4, width: 1152, height: 2048, aspect: '9:16'),
           mediaMeta(width: 2048, height: 1152, aspect: '16:9', cost: 0.25),
         ],

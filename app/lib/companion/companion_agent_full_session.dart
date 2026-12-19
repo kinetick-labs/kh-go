@@ -617,7 +617,7 @@ class _CompanionFullSession {
         if (!current()) return;
         if (companionSelectionHasNotice(cards)) {
           // A saved notification is usable in the private phone workflow. Its
-          // third-party summary is not part of the durable KH Go conversation.
+          // third-party summary is not part of the durable DSH conversation.
           final block = jsonDecode(cards.block) as Map<String, Object?>;
           final items = (block['items']! as List)
               .cast<Map<String, Object?>>()

@@ -5,13 +5,13 @@ import { join } from 'node:path';
 
 // A deterministic OpenAI Chat Completions peer. No model credentials or internet.
 export async function startFakeModel(workspace, { bashCommand = "printf 'shell-ok\\n'" } = {}) {
-  const file = join(workspace, 'Chinese test.txt');
+  const file = join(workspace, '中文 测试.txt');
   const script = [
-    ['write', { file_path: file, content: 'Initial content\n', sandbox_permissions: 'danger-full-access', justification: 'O0 temporary workspace approval verification' }],
-    ['edit', { file_path: file, old_string: 'Initial content', new_string: 'Modified content' }],
+    ['write', { file_path: file, content: '初始内容\n', sandbox_permissions: 'danger-full-access', justification: 'O0 临时工作区审批验证' }],
+    ['edit', { file_path: file, old_string: '初始内容', new_string: '修改后内容' }],
     ['read', { file_path: file }],
-    ['grep', { pattern: 'Modified content', path: workspace }],
-    ['bash', { description: 'Print a local simulation test marker', command: bashCommand, sandbox_permissions: 'danger-full-access', justification: 'O0 temporary workspace command approval verification' }],
+    ['grep', { pattern: '修改后内容', path: workspace }],
+    ['bash', { description: 'Print a local simulation test marker', command: bashCommand, sandbox_permissions: 'danger-full-access', justification: 'O0 临时工作区命令审批验证' }],
   ];
   const requests = [];
   const server = http.createServer(async (req, res) => {
@@ -58,7 +58,7 @@ export async function startFakeModel(workspace, { bashCommand = "printf 'shell-o
         send({ tool_calls: [{ index: 0, function: { arguments: chars.slice(middle).join('') } }] });
         send({}, 'tool_calls');
       } else {
-        send({ content: tools.length ? 'O0 scripted round complete.' : 'Simulation test' });
+        send({ content: tools.length ? 'O0 scripted round complete.' : '仿真测试' });
         send({}, 'stop');
       }
       res.end('data: [DONE]\n\n');

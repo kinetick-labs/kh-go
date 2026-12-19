@@ -2,13 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/motion.dart';
 
-/// Expand / collapse: **height grows from top to bottom + content fades in**; when collapsing, content fades out first, then height shrinks.
+/// 展开 / 收起:**高度从上往下长 + 内容淡入**,收起时内容先淡出、高度再收。
 ///
-/// Difference from `AnimatedSize` + a conditional subtree: the content remains throughout the collapse, height
-/// Retract smoothly, rather than letting the content vanish with a "snap" and leave a blank gap before shrinking. Once fully collapsed, the subtree
-/// only then remove it from the tree (takes no layout, runs no animations inside).
+/// 和 `AnimatedSize` + 条件子树的区别:收起的整个过程里内容一直在,高度
+/// 平滑地收回去,而不是内容"啪"地消失后留一块空白再缩。完全收起后子树
+/// 才从树上拿掉(不占布局、不跑里面的动画)。
 ///
-/// Duration goes through [AppMotion.of]: jump straight into place when system animations are off.
+/// 时长走 [AppMotion.of]:系统关闭动画时直接到位。
 class ExpandReveal extends StatefulWidget {
   const ExpandReveal({
     super.key,
@@ -23,10 +23,10 @@ class ExpandReveal extends StatefulWidget {
   final Widget child;
   final Duration duration;
 
-  /// Height easing; replace it when it needs to stay in sync with things moving elsewhere (such as the pill on the input bar).
+  /// 高度的缓动;要和别处同时动的东西(比如输入条上的胶囊)同步时换掉。
   final Curve curve;
 
-  /// A control with an outer shadow can be unclipped after fully expanding; always clip during expand/collapse.
+  /// 带外投影的控件可在完全展开后解除裁剪,收展期间始终裁剪。
   final bool clipWhenOpen;
 
   @override
@@ -40,14 +40,14 @@ class _ExpandRevealState extends State<ExpandReveal> with SingleTickerProviderSt
           if (status == AnimationStatus.dismissed && mounted) setState(() {});
         });
 
-  // Collapsing is also fast-then-slow (not the expansion played backward), on the same rhythm as other things moving at the same time.
+  // 收起也是先快后慢(不是展开倒放),和同时在动的东西同一节奏。
   late final Animation<double> _size = CurvedAnimation(
     parent: _controller,
     curve: widget.curve,
     reverseCurve: widget.curve.flipped,
   );
 
-  // When expanding, fade in only in the last 70% (make room first); when collapsing, finish fading in the first 70% (hide content first).
+  // 展开时后 70% 才淡入(先让出空间);收起时前 70% 就淡完(先藏内容)。
   late final Animation<double> _fade = CurvedAnimation(
     parent: _controller,
     curve: const Interval(0.3, 1, curve: Curves.easeOut),
@@ -83,8 +83,8 @@ class _ExpandRevealState extends State<ExpandReveal> with SingleTickerProviderSt
     if (!widget.open && _controller.isDismissed) {
       return const SizedBox.shrink();
     }
-    // SizeTransition uses Align internally to position its child, so horizontal constraints get relaxed; here we
-    // Width is pinned to the parent's width; content will not shrink into a centered lump.
+    // SizeTransition 内部用 Align 摆放子组件,横向约束会被放松;这里把
+    // 宽度钉回父级的宽度,内容不会缩成一团居中。
     return LayoutBuilder(
       builder: (context, constraints) {
         Widget child = FadeTransition(opacity: _fade, child: widget.child);

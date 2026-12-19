@@ -1,5 +1,5 @@
-// The home in the chosen UI (lib/state/ui_mode_state.dart) — the native shell
-// or the official web page (switched to from Mode). A switch
+// The home in the chosen 界面 (lib/state/ui_mode_state.dart) — the native shell
+// or the official web page (switched to from 模式). A switch
 // cross-fades and lands on the same conversation on the same host: the web page
 // opens the native conversation; the native shell opens what the page reported
 // last (WebHome keeps currentSessionProvider current).
@@ -16,7 +16,7 @@ import '../theme/theme.dart';
 import 'web_home.dart';
 import 'web_target.dart';
 
-/// The app's home in the chosen UI.
+/// The app's home in the chosen 界面.
 class ModeHome extends ConsumerStatefulWidget {
   const ModeHome({super.key, this.native, this.web});
 
@@ -56,7 +56,7 @@ class _ModeHomeState extends ConsumerState<ModeHome> {
             child: widget.web?.call(_handoff) ?? WebHome(initial: _handoff),
           )
         : KeyedSubtree(key: const ValueKey(UiMode.native), child: widget.native ?? const HomeShell());
-    // A launch into Companions or Tavern opens that page over the home first.
+    // A launch into 伙伴 or 酒馆 opens that page over the home first.
     return ModeLaunch(
       child: AnimatedSwitcher(
         duration: AppMotion.of(context, AppMotion.page),

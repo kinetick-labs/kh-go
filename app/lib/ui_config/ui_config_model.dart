@@ -225,7 +225,7 @@ enum UiPetPosition {
   final String wire;
 }
 
-/// `plugins.seats` values; [web] is the seat's "Open in web version"  row.
+/// `plugins.seats` values; [web] is the seat's 「在网页版打开」 row.
 enum UiSeatMode { native, island, web, hidden }
 
 /// `theme.accentPreset` ([presetId]) or `theme.accent` ([rgb], 0xRRGGBB).
@@ -269,8 +269,8 @@ class UiPetSpec {
 
 // ── Settings and their provenance ───────────────────────────────────────────
 
-/// One thing ui.json can set: the unit that is marked "From ui.json" and
-/// that "Restore defaults"  sets aside. Equality is by [id].
+/// One thing ui.json can set: the unit that is marked 「来自 ui.json」 and
+/// that 「恢复默认」 sets aside. Equality is by [id].
 @immutable
 class UiSettingKey {
   const UiSettingKey._(this.id);
@@ -323,7 +323,7 @@ class UiConfigEntry {
   /// The canonical JSON of the value as applied (after trimming).
   final Object? value;
 
-  /// Short fingerprint of [value]: a "Restore defaults" lasts while it matches.
+  /// Short fingerprint of [value]: a 「恢复默认」 lasts while it matches.
   String get hash => sha256.convert(utf8.encode(_canonical(value))).toString().substring(0, 16);
 
   /// The value for people: a string as is, anything else as compact JSON,
@@ -403,14 +403,14 @@ class UiConfig {
 
   bool get isEmpty => entries.isEmpty;
 
-  ///  "Applied N items": one per setting (a list setting counts once, each
+  /// 「已应用 N 项」: one per setting (a list setting counts once, each
   /// hidden item and each seat override once).
   int get appliedCount => entries.length;
 
   bool hides(UiHideItem item) => hide.contains(item);
 
   /// The same configuration without [keys] (settings set aside with
-  /// "Restore defaults").
+  /// 「恢复默认」).
   UiConfig without(Set<UiSettingKey> keys) {
     if (keys.isEmpty || !keys.any(entries.containsKey)) return this;
     bool keep(UiSettingKey key) => !keys.contains(key);
@@ -490,8 +490,8 @@ class UiConfigIssue {
 
   bool get fatal => kind == UiIssueKind.fatal;
 
-  /// `/composer/quickActions/2/action/url: only https links are supported`.
-  String get line => pointer.isEmpty ? message : '$pointer: $message';
+  /// `/composer/quickActions/2/action/url：只支持 https 链接`.
+  String get line => pointer.isEmpty ? message : '$pointer：$message';
 
   Map<String, Object?> toJson() => {'pointer': pointer, 'kind': kind.name, 'message': message};
 
@@ -531,7 +531,7 @@ class UiConfigLoad {
 
   bool get fatal => issues.any((i) => i.fatal);
 
-  ///  "N places didn't take effect".
+  /// 「N 处没生效」.
   int get notAppliedCount => issues.where((i) => i.kind.dropsSomething).length;
 
   int get appliedCount => fatal ? 0 : config.appliedCount;

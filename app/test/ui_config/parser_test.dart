@@ -20,11 +20,11 @@ void main() {
     test('line and column of a mistake, UTF-16 columns, 1-based', () {
       expect(
         () => readUiJson('{\n  "a": 1,\n}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 2, column 9: Extra comma')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', '第 2 行第 9 列：多余的逗号')),
       );
       expect(
         () => readUiJson('{"标题": tru}'),
-        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', 'Line 1, column 8: Unrecognized content “t”')),
+        throwsA(isA<UiJsonSyntaxError>().having((e) => e.message, 'message', '第 1 行第 8 列：无法识别的内容「t」')),
       );
     });
 
@@ -59,10 +59,10 @@ void main() {
         const UiHeaderBuiltinItem(UiHeaderBuiltin.schedule),
         const UiHeaderBuiltinItem(UiHeaderBuiltin.detail),
         const UiHeaderBuiltinItem(UiHeaderBuiltin.newChat),
-        const UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily', action: UiSendAction('Write today’s daily report from the template')),
+        const UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: '日报', action: UiSendAction('按模板写今天的日报')),
       ]);
       expect(c.quickActions![1].action, const UiCommandAction('compact'));
-      expect(c.suggestions!.single.subtitle, 'Read TODO.md in the workspace');
+      expect(c.suggestions!.single.subtitle, '读工作区里的 TODO.md');
       expect(c.drawerGroups, UiDrawerGroup.values);
       expect(c.drawerSort, UiDrawerSort.activity);
       expect(c.drawerFilter, UiDrawerFilter.all);
@@ -94,7 +94,7 @@ void main() {
         'b',
         'c',
       ]);
-      expect(load.config.quickActions!.map((q) => q.label), ['Summarize', 'Command', 'Extra']);
+      expect(load.config.quickActions!.map((q) => q.label), ['总结', '命令', '多余']);
       expect(load.config.quickActions![1].action, const UiCommandAction('compact'));
       expect(load.config.drawerGroups, [UiDrawerGroup.today]);
       expect(load.config.drawerFilter, UiDrawerFilter.unread);
@@ -107,16 +107,16 @@ void main() {
       });
       expect(
         load.issues,
-        contains(const UiConfigIssue('/composer/quickActions/1/action/url', 'Only HTTPS links are supported', UiIssueKind.invalid)),
+        contains(const UiConfigIssue('/composer/quickActions/1/action/url', '只支持 https 链接', UiIssueKind.invalid)),
       );
       expect(load.notAppliedCount, load.issues.where((i) => i.kind != UiIssueKind.adjusted).length);
     });
 
     test('labels lose line breaks and control characters, long ones are cut', () {
       final c = parseUiConfig(fixture('labels.json')).config;
-      expect((c.headerActions!.single as UiHeaderCustomItem).label, 'This is');
-      expect(c.quickActions!.map((q) => q.label), ['Two lines', 'Within ten', 'Over ten c']);
-      expect((c.quickActions!.first.action as UiSendAction).text, 'First line\nSecond line');
+      expect((c.headerActions!.single as UiHeaderCustomItem).label, '这是一个很长很长');
+      expect(c.quickActions!.map((q) => q.label), ['两 行 标签', '十个字以内的标签啊啊', '超过十个字的标签啊啊']);
+      expect((c.quickActions!.first.action as UiSendAction).text, '第一行\n第二行');
       expect(c.suggestions!.map((s) => s.title.runes.length), [20, 20]);
       expect(c.suggestions!.last.title, '😀' * 20);
     });
@@ -126,10 +126,10 @@ void main() {
       expect(c.quickActions!.map((q) => q.action.toJson()), [
         {'type': 'link', 'url': 'https://example.com/a?b=1#c'},
         {'type': 'link', 'url': 'https://example.com:8443/x'},
-        {'type': 'command', 'name': 'plan', 'args': 'Write a plan'},
+        {'type': 'command', 'name': 'plan', 'args': '写一个计划'},
         {'type': 'command', 'name': 'compact'},
       ]);
-      expect((c.quickActions![2].action as UiCommandAction).line, '/plan Write a plan');
+      expect((c.quickActions![2].action as UiCommandAction).line, '/plan 写一个计划');
       expect(c.accent, const UiAccent.preset('mist'));
     });
 
@@ -171,7 +171,7 @@ void main() {
     test('more than 64 KiB is not read', () {
       final big = '{"version": 1, "x": "${'a' * (64 * 1024)}"}';
       final load = parseUiConfig(big);
-      expect(load.issues.single, const UiConfigIssue('', 'File exceeds 64 KiB', UiIssueKind.fatal));
+      expect(load.issues.single, const UiConfigIssue('', '文件超过 64 KiB', UiIssueKind.fatal));
     });
 
     test('entries fingerprint the applied value', () {
@@ -237,9 +237,9 @@ void main() {
       expect(builtinA.hashCode, builtinB.hashCode);
       expect(builtinA, isNot(builtinC));
 
-      const customA = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily report', action: sendA);
-      const customB = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily report', action: sendB);
-      const customC = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: 'Daily report', action: sendC);
+      const customA = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: '日报', action: sendA);
+      const customB = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: '日报', action: sendB);
+      const customC = UiHeaderCustomItem(id: 'daily', icon: 'bolt', label: '日报', action: sendC);
       expect(customA, customB);
       expect(customA.hashCode, customB.hashCode);
       expect(customA, isNot(customC));

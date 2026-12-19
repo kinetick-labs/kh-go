@@ -51,7 +51,7 @@ class PhoneState {
   /// Physical task IDs awaiting a reply to a local cleanup retry.
   final Set<int> retryingCleanup;
 
-  /// The significant disclosure was accepted once (persisted).
+  /// The 显著披露 was accepted once (persisted).
   final bool disclosureAccepted;
 
   PhoneState copyWith({
@@ -88,7 +88,7 @@ class PhoneToggleResult {
 class PhoneController extends Notifier<PhoneState> {
   static const disclosureKey = 'phone_disclosure_v1';
 
-  /// First run's Ask me before key steps / Fully automatic until the native side has it.
+  /// First run's 关键步骤先问我 / 全程自动 until the native side has it.
   static const confirmPendingKey = 'phone_confirm_pending';
 
   StreamSubscription<PhoneStatus>? _sub;
@@ -196,8 +196,8 @@ class PhoneController extends Notifier<PhoneState> {
     } catch (_) {}
   }
 
-  /// Flips "Phone Control", then restarts a running local engine so the phone plugin
-  /// mounts or unmounts (tools are fixed per KH Go launch). In safe mode nothing
+  /// Flips 「手机操控」, then restarts a running local engine so the phone plugin
+  /// mounts or unmounts (tools are fixed per DSH launch). In safe mode nothing
   /// loads plugins anyway: turning on is refused, turning off needs no restart.
   Future<PhoneToggleResult> setEnabled(bool enabled) async {
     if (state.toggling) return const PhoneToggleResult(ok: false);
@@ -338,7 +338,7 @@ class PhoneController extends Notifier<PhoneState> {
     return true;
   }
 
-  /// Always allow: the switch and the app list, written together. False when the
+  /// 始终允许: the switch and the app list, written together. False when the
   /// native side refused (nothing changes).
   Future<bool> setAlwaysAllow({required bool enabled, required List<String> packages}) async {
     final current = state.policies;
@@ -350,7 +350,7 @@ class PhoneController extends Notifier<PhoneState> {
     return true;
   }
 
-  /// Ask every time / No confirmation for this task / Always skip confirmation; false when the native side refused
+  /// 每次都询问 / 本任务免确认 / 始终免确认; false when the native side refused
   /// (nothing changes). Written, it also settles a first-run choice still
   /// pending: the latest word wins.
   Future<bool> setConfirmMode(PhoneConfirmMode mode) async {
@@ -410,11 +410,11 @@ class PhoneController extends Notifier<PhoneState> {
     return ok;
   }
 
-  /// First run's Ask me before key steps / Fully automatic, through the same `setPolicies` as
-  /// Settings › Phone control › Confirmation method. Kept (`phone_confirm_pending`) until written:
+  /// First run's 关键步骤先问我 / 全程自动, through the same `setPolicies` as
+  /// 设置 › 手机操控 › 确认方式. Kept (`phone_confirm_pending`) until written:
   /// with the native side not answering yet, or a write that failed, it goes
-  /// in on the next read of the policies (the summary's Continue, the app's next
-  /// start, opening Settings › Phone control). True once written.
+  /// in on the next read of the policies (the summary's 继续, the app's next
+  /// start, opening 设置 › 手机操控). True once written.
   Future<bool> chooseConfirmMode(PhoneConfirmMode mode) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -466,7 +466,7 @@ class PhoneController extends Notifier<PhoneState> {
     } catch (_) {}
   }
 
-  /// Remove restriction: lifts or restores one hard rule. Lifting is refused while any
+  /// 解除限制: lifts or restores one hard rule. Lifting is refused while any
   /// task may act (read afresh; native refuses it too): the agent driving the
   /// phone must not widen its own reach. False when refused or the native side
   /// said no (nothing changes).
@@ -520,7 +520,7 @@ final phoneSettingsObservingProvider = Provider.autoDispose<void>((ref) {
 
 /// Why phone control can't work right now; null when nothing stands in the way.
 enum PhoneBlocker {
-  /// The native module didn't answer: not ready.
+  /// The native module didn't answer: 未就绪.
   notReady,
 
   /// The local engine runs (or will start) the rescue profile, which loads no plugins.
@@ -540,7 +540,7 @@ final phoneBlockerProvider = Provider<PhoneBlocker?>((ref) {
   return null;
 });
 
-/// A first-run Confirmation Method still pending ([PhoneController.chooseConfirmMode]) is
+/// A first-run 确认方式 still pending ([PhoneController.chooseConfirmMode]) is
 /// written once the home shell is up; the policies' next read tries again.
 final phoneConfirmPendingProvider = Provider<void>((ref) {
   unawaited(() async {

@@ -261,8 +261,8 @@ class AutomaticDiagnostics extends ChangeNotifier {
       }
       if (!current() || signatures.isEmpty) return;
       final prompt =
-          'Please analyze only based on the following structured dsh-Go failure facts, and give evidence, uncertainties, and minimal manual recovery steps.'
-          'Do not call tools, run commands, change permissions, read other files, create plans, or send anything outside GitHub; no further collection is authorized.\n'
+          '请仅根据以下结构化 dsh-Go 故障事实进行分析，给出证据、不确定性和最小手动恢复步骤。'
+          '不要调用工具、执行命令、改权限、读取其他文件、创建计划或向 GitHub 外发；未授权进一步采集。\n'
           '${jsonEncode(diagnosticsAnalysisFacts(snapshot))}';
       await send(prompt, current, (id, cancel) async {
         if (!current()) return;

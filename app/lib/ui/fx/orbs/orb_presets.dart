@@ -10,33 +10,33 @@ import 'dart:math' as math;
 
 import 'orb_core.dart';
 
-/// What the orb is doing. The nine states are each an independent animation, not variants of the same one.
+/// 光球在做什么。九种状态各是一套独立的动画,不是同一个的变体。
 enum OrbState {
-  /// Particles running on a tilted orbit: a general metaphor for work/tools running.
+  /// 倾斜轨道上跑的粒子:泛指干活、工具在跑。
   working(OrbMode.orbits),
 
-  /// Scanning meridians sweep across a dotted globe: search, lookup, find.
+  /// 扫描经线扫过点阵地球:搜索、检索、查找。
   searching(OrbMode.globe),
 
-  /// Several rings are shuffled by a quarter turn and then twisted back: running code, solving problems, debugging.
+  /// 几条环带按四分之一圈打乱再拧回原样:跑代码、算题、调试。
   solving(OrbMode.rubik),
 
-  /// Waveform rolls across rings of latitude lines: microphone on, dictation, voice.
+  /// 波形滚过一圈圈纬线:麦克风开着、听写、语音。
   listening(OrbMode.wave),
 
-  /// Constellations connect themselves, with data packets running along the lines: connect services, hook up data sources.
+  /// 星座自己连线,线上跑着数据包:连服务、接数据源。
   connecting(OrbMode.web),
 
-  /// Three strands braided around the ball: planning, merging results.
+  /// 三股线绕球编辫:规划、合并结果。
   weaving(OrbMode.braid),
 
-  /// Undulating multi-strand ribbon: writing, drafting, generating text.
+  /// 起伏的多股绶带:写作、起草、生成文字。
   composing(OrbMode.ribbon),
 
-  /// The ring facing you slowly morphs: idle "thinking", reasoning.
+  /// 正对着的一圈慢慢变形:空闲的"思考中"、推理。
   breathing(OrbMode.ring),
 
-  /// Dotted outline changes between circle, triangle, and square: design, layout.
+  /// 点画轮廓在圆、三角、方之间变:设计、搭版式。
   shaping(OrbMode.morph);
 
   const OrbState(this.mode);
@@ -45,12 +45,12 @@ enum OrbState {
   final OrbMode mode;
 }
 
-/// Two tuned sizes (logical pixels). Not a scaled version of one design: each tier has its own dot count, dot size, and speed.
+/// 两档调好的尺寸(逻辑像素)。不是一个设计的缩放:每档有自己的点数、点大小和速度。
 enum OrbSize {
-  /// Avatar size.
+  /// 头像大小。
   px64(64),
 
-  /// Side by side with a line of text.
+  /// 跟一行字并排。
   px20(20);
 
   const OrbSize(this.px);

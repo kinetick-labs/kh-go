@@ -89,11 +89,11 @@ class _WorldInfoIntake {
             : 'wi-invalid-book-field',
         valid
             ? switch (key) {
-                'scan_depth' => 'Book-level scan depth was preserved; global settings and entry scan depth are currently used.',
-                'token_budget' => 'Book-level token budget is preserved; there is currently no per-book budget.',
-                _ => 'The book-level recursion switch was not applied; neither true nor false overrides the current global and entry recursion settings.',
+                'scan_depth' => '书级扫描深度已保留；当前使用全局设置和条目扫描深度。',
+                'token_budget' => '书级 token 预算已保留；当前没有每本书独立预算。',
+                _ => '书级递归开关未执行；true 和 false 均不覆盖当前全局及条目递归设置。',
               }
-            : 'The value type of this book-level field is not applicable; the original value is kept and not executed.',
+            : '此书级字段的值类型不适用，保留原值而不执行。',
         valid ? TavernImportFindingKind.unsupported : TavernImportFindingKind.invalid,
       );
     }
@@ -110,7 +110,7 @@ class _WorldInfoIntake {
         add(
           '$path.entries[${jsonEncode(entry.key)}]',
           'wi-invalid-entry',
-          'World book entries must be objects; raw data is preserved, but this book cannot enter the execution view.',
+          '世界书条目必须为对象；原始数据保留，但此书不能进入执行视图。',
           TavernImportFindingKind.invalid,
         );
       }
@@ -124,7 +124,7 @@ class _WorldInfoIntake {
         add(
           '$path.entries[$index]',
           'wi-invalid-entry',
-          'World book entries must be objects; raw data is preserved, but this book cannot enter the execution view.',
+          '世界书条目必须为对象；原始数据保留，但此书不能进入执行视图。',
           TavernImportFindingKind.invalid,
         );
       }
@@ -133,7 +133,7 @@ class _WorldInfoIntake {
       add(
         _field(path, 'entries'),
         'wi-invalid-entries',
-        'The current world book requires a root entries object or array; this structure has no executable entry view.',
+        '当前世界书需要根 entries 对象或数组；此结构没有可执行的条目视图。',
         TavernImportFindingKind.invalid,
       );
     }
@@ -151,11 +151,11 @@ class _WorldInfoIntake {
       );
     } on FormatException {
       countUnparsedKeywords(entries);
-      add(path, 'wi-invalid-book', 'The world book cannot be read in the current entry format.', TavernImportFindingKind.invalid);
+      add(path, 'wi-invalid-book', '世界书无法按当前条目格式读取。', TavernImportFindingKind.invalid);
       return finish();
     } on JsonUnsupportedObjectError {
       countUnparsedKeywords(entries);
-      add(path, 'wi-invalid-book', 'The world book contains values that cannot be saved as JSON.', TavernImportFindingKind.invalid);
+      add(path, 'wi-invalid-book', '世界书含不能保存为 JSON 的值。', TavernImportFindingKind.invalid);
       return finish();
     }
     counts['entriesInExecutionView'] = book.entries.length;
@@ -172,7 +172,7 @@ class _WorldInfoIntake {
         add(
           entryPath,
           'wi-shadowed-entry',
-          'Later entries with the same ID override this row; this original row is still kept for export.',
+          '同一 ID 的后续条目覆盖此行；此原始行仍保留供导出。',
           TavernImportFindingKind.conditional,
           identifier: row.entry.uid,
           conditional: true,
@@ -231,7 +231,7 @@ class _WorldInfoIntake {
         add(
           _field(entryPath, 'extensions'),
           'wi-invalid-extensions',
-          'Entry extensions is not an object; current extension reading will use default values.',
+          '条目 extensions 不是对象；当前扩展读取会使用默认值。',
           TavernImportFindingKind.invalid,
           identifier: id,
         );
@@ -246,7 +246,7 @@ class _WorldInfoIntake {
       add(
         _field(optionPath, 'vectorized'),
         'wi-vector-activation-unavailable',
-        'Vector recall activation is not implemented yet; the field is reserved, and paths such as normal keywords and always-on still work.',
+        '向量召回激活尚未实现；字段保留，普通关键词和常驻等路径仍可使用。',
         TavernImportFindingKind.unsupported,
         identifier: id,
       );
@@ -254,7 +254,7 @@ class _WorldInfoIntake {
       add(
         _field(optionPath, 'vectorized'),
         'wi-invalid-vector-flag',
-        'The vector switch is not a boolean; the original value is preserved, and there is currently no vector-activation execution path.',
+        '向量开关不是布尔值；原值保留，当前没有向量激活执行链路。',
         TavernImportFindingKind.invalid,
         identifier: id,
       );
@@ -265,7 +265,7 @@ class _WorldInfoIntake {
       add(
         _field(optionPath, automationKey),
         'wi-automation-unavailable',
-        'Automatic execution of the matched automation ID is not implemented yet; world book content can still be injected based on other conditions.',
+        '命中后的 automation ID 自动执行尚未实现；世界书正文仍可按其他条件注入。',
         TavernImportFindingKind.unsupported,
         identifier: id,
       );
@@ -273,7 +273,7 @@ class _WorldInfoIntake {
       add(
         _field(optionPath, automationKey),
         'wi-invalid-automation-id',
-        'The automation ID is not a string; the original value is kept and nothing is executed.',
+        'automation ID 不是字符串，原值保留而不执行。',
         TavernImportFindingKind.invalid,
         identifier: id,
       );
@@ -284,7 +284,7 @@ class _WorldInfoIntake {
       add(
         _field(entryPath, 'priority'),
         valid ? 'wi-entry-priority-ignored' : 'wi-invalid-entry-priority',
-        valid ? 'Entry priority is reserved; it is currently not used for book-level budget eviction.' : 'The entry priority is not a finite number; the original value is preserved and not executed.',
+        valid ? '条目 priority 已保留；当前不按此字段进行书级预算淘汰。' : '条目 priority 不是有限数值，原值保留而不执行。',
         valid ? TavernImportFindingKind.unsupported : TavernImportFindingKind.invalid,
         identifier: id,
       );
@@ -294,7 +294,7 @@ class _WorldInfoIntake {
       add(
         _field(entryPath, 'content'),
         'wi-invalid-content',
-        'The entry body is not a string; the current execution view uses an empty body.',
+        '条目正文不是字符串，当前执行视图使用空正文。',
         TavernImportFindingKind.invalid,
         identifier: id,
       );
@@ -307,7 +307,7 @@ class _WorldInfoIntake {
       return;
     }
     if (value is! List<Object?>) {
-      add(location, 'wi-invalid-key-list', 'Keywords is not an array; the current execution view ignores this value.', TavernImportFindingKind.invalid, identifier: id);
+      add(location, 'wi-invalid-key-list', '关键词不是数组，当前执行视图忽略此值。', TavernImportFindingKind.invalid, identifier: id);
       return;
     }
     for (var index = 0; index < value.length; index++) {
@@ -318,7 +318,7 @@ class _WorldInfoIntake {
         add(
           '$location[$index]',
           'wi-invalid-key',
-          'Non-string keywords were retained but do not participate in matching.',
+          '非字符串关键词已保留，但不参加匹配。',
           TavernImportFindingKind.invalid,
           identifier: id,
         );
@@ -334,7 +334,7 @@ class _WorldInfoIntake {
       add(
         location,
         'wi-invalid-trigger-list',
-        'Event filter is not an array; the current execution view ignores this value.',
+        '生成事件过滤不是数组，当前执行视图忽略此值。',
         TavernImportFindingKind.invalid,
         identifier: id,
       );
@@ -354,10 +354,10 @@ class _WorldInfoIntake {
             ? 'wi-generation-trigger-unavailable'
             : 'wi-unknown-generation-trigger',
         trigger is! String
-            ? 'Non-string generation events are retained but do not participate in filtering.'
+            ? '非字符串生成事件已保留，但不参加过滤。'
             : known
-            ? 'The current tavern turn interface does not produce this ST generation event; other supported events can still run.'
-            : 'This generation event is not a currently known event; keep the original value and do not infer its meaning.',
+            ? '当前酒馆回合接口不产生此 ST 生成事件；其他受支持事件仍可执行。'
+            : '此生成事件不是当前已知事件；保留原值，不推断它的含义。',
         trigger is! String
             ? TavernImportFindingKind.invalid
             : known
@@ -378,7 +378,7 @@ class _WorldInfoIntake {
       add(
         location,
         'wi-invalid-extensions',
-        'extensions is not an object; the original value is preserved and its execution meaning was not inferred.',
+        'extensions 不是对象；原值保留，未推断其执行含义。',
         TavernImportFindingKind.invalid,
         identifier: identifier,
       );
@@ -394,7 +394,7 @@ class _WorldInfoIntake {
       add(
         _field(location, key),
         'wi-unknown-field-preserved',
-        'Unknown fields are kept as-is; their purpose is not interpreted for now, and they are not taken as evidence of executable functionality.',
+        '未知字段原样保留；当前不解释其用途，不据此推断为执行功能。',
         TavernImportFindingKind.unknown,
         identifier: identifier,
       );
@@ -428,7 +428,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-invalid-decorator-syntax',
-          'Decorator header syntax is invalid; the original text is kept, and this header line is ignored at runtime.',
+          '装饰器 header 语法无效；原文保留，运行时忽略此 header 行。',
           TavernImportFindingKind.invalid,
           identifier: entry.uid,
           header: header,
@@ -447,7 +447,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-invalid-decorator-value',
-          'The parameters of this decorator do not apply; ignore them at runtime and consider the fallback branch.',
+          '此装饰器的参数不适用，运行时忽略并考虑后备分支。',
           TavernImportFindingKind.invalid,
           identifier: entry.uid,
           header: header,
@@ -458,7 +458,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-unknown-decorator-preserved',
-          'Unknown decorators are not executed; source data is preserved, and if a fallback branch is available it is processed along the chain.',
+          '未知装饰器不执行；源数据保留，若后备分支可用则按链处理。',
           TavernImportFindingKind.unknown,
           identifier: entry.uid,
           header: header,
@@ -469,7 +469,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-instruct-decorator-inapplicable',
-          'This is a chat context; there is no instruct execution path at the token position; this item is kept and fallback branches are allowed.',
+          '当前是聊天上下文，没有 token 位置的 instruct 执行路径；此项保留并允许后备分支。',
           TavernImportFindingKind.conditional,
           identifier: entry.uid,
           header: header,
@@ -481,7 +481,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-regex-exclude-ignored',
-          'V3 use_regex mode ignores exclude_keys according to established rules; this is not treated as a missing engine.',
+          'V3 use_regex 模式按既定规则忽略 exclude_keys；不作为引擎缺失。',
           TavernImportFindingKind.conditional,
           identifier: entry.uid,
           header: header,
@@ -494,7 +494,7 @@ class _WorldInfoIntake {
         add(
           location,
           'wi-duplicate-decorator-conditional',
-          'When an earlier decorator with the same name is accepted, this item is no longer executed; the actual choice depends on context and fallback branches.',
+          '前面的同名装饰器被接受时，此项不再执行；实际选择取决于上下文和后备分支。',
           TavernImportFindingKind.conditional,
           identifier: entry.uid,
           header: header,
@@ -597,11 +597,11 @@ _DecoratorState _decoratorState(String? name, String value, bool useRegex) {
 }
 
 String _contextMessage(String name) => switch (name) {
-  'is_greeting' => 'Requires an opening number known to the current branch; if unknown, ignore it and consider fallback branches.',
-  'is_user_icon' => 'An explicit userIconName is required; do not guess V3 resource names from the avatar path.',
-  'position' => 'This position requires a non-empty role field and the current preset to enable the corresponding slot; do not assume slot state when importing.',
-  'keep_activate_after_match' || 'dont_activate_after_match' => 'Use the hit history recorded for this branch; do not speculate about hits that occurred before import.',
-  _ => 'Requires the character message count for the current chat; do not predict whether the condition is met during import.',
+  'is_greeting' => '需要当前分支已知的开场编号；未知时忽略并考虑后备分支。',
+  'is_user_icon' => '需要显式的 userIconName；不从头像路径猜测 V3 资源名称。',
+  'position' => '此位置需要非空角色字段及当前预设启用对应槽位；导入时不假定槽位状态。',
+  'keep_activate_after_match' || 'dont_activate_after_match' => '使用本分支已记录的命中历史，不推测导入前发生过的命中。',
+  _ => '需要当前聊天的角色消息计数；导入时不预测是否满足条件。',
 };
 
 String _field(String base, String key) =>

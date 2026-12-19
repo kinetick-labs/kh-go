@@ -1,5 +1,5 @@
 // Dictation via CoreSpeechKit (compiled via --hms-stubs), sharing ASR engine admission with external PCM captions.
-// Uses short / zh-CN / offline; overseas behavior and the real-device timing of isFinal/isLast are still unverified.
+// 使用 short / zh-CN / offline；境外行为与 isFinal/isLast 的真机时序仍未核实。
 import type { speechRecognizer } from '@kit.CoreSpeechKit';
 import { loadSpeechKit, SpeechKit } from './HmsKits';
 import { HmsAsrLease, HmsAsrToken } from './HmsAsrLease';
@@ -40,7 +40,7 @@ export class HmsVoiceRecognizer implements VoiceResource {
   }
 
   private static async getEngine(): Promise<speechRecognizer.SpeechRecognitionEngine> {
-    if (HmsVoiceRecognizer.poisoned) throw new VoiceFailure('recognizer', 'The voice service has not been released yet; please reopen the app.', 5);
+    if (HmsVoiceRecognizer.poisoned) throw new VoiceFailure('recognizer', '语音服务尚未释放，请重新打开应用。', 5);
     if (HmsVoiceRecognizer.engine) return HmsVoiceRecognizer.engine;
     if (!HmsVoiceRecognizer.creating) {
       HmsVoiceRecognizer.creating = HmsVoiceRecognizer.create().finally((): void => {
@@ -54,7 +54,7 @@ export class HmsVoiceRecognizer implements VoiceResource {
     const params: speechRecognizer.CreateEngineParams = {
       language: 'zh-CN', online: 1, extraParams: { locate: 'CN', recognizerMode: 'short' }
     };
-    if (!HmsAsrLease.claim(HmsVoiceRecognizer.asrToken)) throw new VoiceFailure('busy', 'The speech recognition service is in use for subtitles.', 8);
+    if (!HmsAsrLease.claim(HmsVoiceRecognizer.asrToken)) throw new VoiceFailure('busy', '语音识别服务正在用于字幕。', 8);
     let engine: speechRecognizer.SpeechRecognitionEngine;
     try {
       const kit: SpeechKit = await loadSpeechKit();
@@ -102,13 +102,13 @@ export class HmsVoiceRecognizer implements VoiceResource {
       if (error instanceof VoiceFailure) throw error as Error;
       const code = voiceCode((error as BusinessError).code);
       throw new VoiceFailure(code === 9 ? 'permission' : (code === 8 ? 'busy' : 'recognizer'),
-        code === 9 ? 'Please allow microphone access first.' : 'Speech recognition service is temporarily unavailable. Please try again later.', code);
+        code === 9 ? '请先允许使用麦克风。' : '语音识别服务暂时不可用，请稍后重试。', code);
     });
     return this.opening;
   }
 
   private async open(): Promise<void> {
-    if (HmsVoiceRecognizer.active) throw new VoiceFailure('busy', 'The speech recognition service is still processing the previous session.', 8);
+    if (HmsVoiceRecognizer.active) throw new VoiceFailure('busy', '语音识别服务仍在处理上一会话。', 8);
     HmsVoiceRecognizer.active = this;
     const engine = await HmsVoiceRecognizer.getEngine();
     if (this.cancelled || !this.current()) throw retiredVoice();
@@ -171,7 +171,7 @@ export class HmsVoiceRecognizer implements VoiceResource {
     if (this.released || this.cancelled || this.finishing) return null;
     if (!this.current()) { await this.cancel(); return null; }
     const engine = HmsVoiceRecognizer.engine;
-    if (!engine) throw new VoiceFailure('recognizer', 'Speech recognition service unavailable.', 5);
+    if (!engine) throw new VoiceFailure('recognizer', '语音识别服务不可用。', 5);
     this.finishing = true; engine.finish(this.nativeId); return null;
   }
 
@@ -190,7 +190,7 @@ export class HmsVoiceRecognizer implements VoiceResource {
     if (engine && HmsVoiceRecognizer.active === this) {
       if (this.started) { try { engine.cancel(this.nativeId); } catch (_) {} }
       try { engine.shutdown(); }
-      catch (_) { throw new VoiceFailure('recognizer', 'The voice service has not been released yet; try canceling again or reopen the app.', 5); }
+      catch (_) { throw new VoiceFailure('recognizer', '语音服务尚未释放，请重试取消或重新打开应用。', 5); }
       HmsVoiceRecognizer.engine = undefined;
       HmsAsrLease.release(HmsVoiceRecognizer.asrToken);
       HmsVoiceRecognizer.poisoned = false;

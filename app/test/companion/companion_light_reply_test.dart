@@ -207,13 +207,13 @@ void main() {
     await tester.pump();
     expect(orb, findsNothing);
 
-    update(() => words = 'Hello');
+    update(() => words = '你好');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
     update(() => roomVisible = true);
     await tester.pump();
     expect(orb, findsOneWidget);
-    expect(find.text('Hello'), findsOneWidget);
+    expect(find.text('你好'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(orb, findsNothing);
   });
@@ -223,11 +223,11 @@ void main() {
     await room.open(tester, sections: true);
     final previous = debugOnRebuildDirtyWidget;
     try {
-      await room.send(tester, 'Tell me');
-      room.delta('First');
+      await room.send(tester, '讲给我听');
+      room.delta('先');
       await flush(tester);
-      await tester.tap(find.text('Her').last);
-      final activeRole = find.text('In the room');
+      await tester.tap(find.text('她').last);
+      final activeRole = find.text('正在小屋里');
       for (var i = 0; i < 100 && activeRole.evaluate().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
@@ -239,15 +239,15 @@ void main() {
         if (element.widget is CompanionPage) pageBuilds++;
         previous?.call(element, builtOnce);
       };
-      var words = 'First';
-      for (final word in ['Tell', 'to', 'you', 'listen']) {
+      var words = '先';
+      for (final word in ['讲', '给', '你', '听']) {
         room.delta(word);
         words += word;
         await flush(tester);
         expect(tester.widget<CompanionSpeech>(find.byType(CompanionSpeech, skipOffstage: false)).text, words);
       }
       expect(pageBuilds, 0);
-      await tester.tap(find.text('Room').last);
+      await tester.tap(find.text('小屋').last);
       await flush(tester);
       expect(room.speech(tester), words);
       await room.finish(tester);
@@ -262,22 +262,22 @@ void main() {
     // Pack discovery may finish on a later clock tick before the stage exists.
     await room.open(tester, bundledPack: () => Future<Uint8List?>.delayed(const Duration(milliseconds: 1), () => null));
     try {
-      await room.send(tester, 'Hello');
-      room.delta('[emotion:ha');
+      await room.send(tester, '你好');
+      room.delta('[表情:开');
       await flush(tester);
       expect(room.speech(tester), isNull);
       expect(room.names('emotion'), isEmpty);
-      room.delta('ppy]you');
+      room.delta('心]你');
       await flush(tester);
-      expect(room.speech(tester), 'you');
+      expect(room.speech(tester), '你');
       expect(room.names('emotion'), ['happy']);
-      room.delta('Okay.');
+      room.delta('好。');
       await flush(tester);
-      expect(room.speech(tester), 'youOkay.');
+      expect(room.speech(tester), '你好。');
       await room.finish(tester);
-      expect(room.speech(tester), 'youOkay.');
+      expect(room.speech(tester), '你好。');
       expect(room.names('emotion'), ['happy']);
-      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [3, 5]);
+      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [1, 2]);
     } finally {
       await room.close(tester);
     }
@@ -287,19 +287,19 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester);
     try {
-      await room.send(tester, 'First sentence');
-      room.delta('[action:wave]Okay.');
+      await room.send(tester, '第一句');
+      room.delta('[动作:挥手]好。');
       await room.finish(tester);
-      expect(room.speech(tester), 'Okay.');
+      expect(room.speech(tester), '好。');
       await tester.pump(const Duration(seconds: 10));
       expect(room.speech(tester), isNull);
-      await room.send(tester, 'Second sentence');
-      room.delta('[action:wave]Okay.');
+      await room.send(tester, '第二句');
+      room.delta('[动作:挥手]好。');
       await room.finish(tester);
-      expect(room.speech(tester), 'Okay.');
+      expect(room.speech(tester), '好。');
       expect(room.requests, hasLength(2));
       expect(room.names('action'), ['wave', 'wave']);
-      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [5, 5]);
+      expect(room.commands.where((command) => command.$1 == 'say').map((command) => command.$2['chars']), [2, 2]);
     } finally {
       await room.close(tester);
     }
@@ -309,14 +309,14 @@ void main() {
     final room = _Room(temporary);
     await room.open(tester);
     try {
-      await room.send(tester, 'Say something');
-      room.delta('[emotion:happy]Okay[action:wa');
+      await room.send(tester, '说一句');
+      room.delta('[表情:开心]好[动作:挥');
       await flush(tester);
-      expect(room.speech(tester), 'Okay');
+      expect(room.speech(tester), '好');
       expect(room.names('emotion'), ['happy']);
       expect(room.names('action'), isEmpty);
       await room.finish(tester);
-      expect(room.speech(tester), 'Okay[action:wa');
+      expect(room.speech(tester), '好[动作:挥');
       expect(room.names('emotion'), ['happy']);
       expect(room.names('action'), isEmpty);
       expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).running, isFalse);

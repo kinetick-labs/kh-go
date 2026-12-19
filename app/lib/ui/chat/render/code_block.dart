@@ -77,7 +77,7 @@ import 'diff_view.dart' show DiffLineKind, parseUnifiedDiff;
 import 'markdown_blocks.dart' show MarkdownReplyScope;
 import 'mermaid_preview.dart';
 
-/// Beyond this length, skip syntax highlighting (render as plain monospace) to avoid lag on large output.
+/// 超过该长度不做语法高亮(纯等宽渲染),避免大输出卡顿。
 const _kHighlightMaxChars = 20000;
 
 final Highlight _hl = Highlight()
@@ -224,7 +224,7 @@ String? _normalizeLanguage(String? language) {
   return _registeredLanguages.contains(resolved) ? resolved : null;
 }
 
-/// Infer the highlight language from the file extension; return null if unknown.
+/// 按文件扩展名推断高亮语言;未知返回 null。
 String? languageForPath(String path) {
   final name = path.split('/').last;
   if (name == 'Dockerfile') return 'dockerfile';
@@ -234,10 +234,10 @@ String? languageForPath(String path) {
   return _normalizeLanguage(name.substring(dot + 1));
 }
 
-/// Syntax highlighting is a TextSpan; when the language is unknown, it is a plain-text span.
+/// 语法高亮为 TextSpan;语言未知时是纯文本 span。
 ///
-/// Long code is highlighted in chunks by [codeChunks] and cached per chunk: during streaming append, earlier chunks are reused as-is,
-/// Recompute only the last block; only if a single block is too long does it degrade to plain text.
+/// 长代码按 [codeChunks] 分块高亮、按块缓存:流式追加时前面的块原样复用,
+/// 只重算最后一块;单块超长才退化为纯文本。
 TextSpan highlightCode(
   String code,
   String? language,
@@ -257,7 +257,7 @@ TextSpan highlightCode(
   );
 }
 
-/// Recently highlighted blocks (LRU).
+/// 最近高亮过的块(LRU)。
 final _chunkSpans = <(String, String, Brightness, TextStyle, AppAccent, ThemeSyntaxColors?), TextSpan>{};
 
 TextSpan _highlightChunk(
@@ -284,11 +284,11 @@ TextSpan _highlightChunk(
   return span;
 }
 
-/// Split long code into separately highlightable chunks that concatenate exactly to the original.
+/// 把长代码切成能各自高亮的块,拼起来和原文一字不差。
 ///
-/// Up to 200 lines is one block. Longer ones are cut after 200 lines from the previous cut, at an "empty line
-/// before the next line starting at column zero (usually the next declaration); don't split inside block comments or multiline strings;
-/// Hard cut if not found within 400 lines.
+/// 不超过 200 行是一块。更长的从上一刀起满 200 行后,切在「空行
+/// 之后顶格的一行」前面(多半是下一个声明),块注释和多行字符串里不切;
+/// 满 400 行还没找到就硬切。
 @visibleForTesting
 List<String> codeChunks(String code) {
   var startOfLine = 0;
@@ -316,7 +316,7 @@ List<String> codeChunks(String code) {
       chunks.add(lines.sublist(start, line).join());
       start = line;
     }
-    // Roughly scan this line and record whether block comments and strings continue to the next line.
+    // 粗扫一遍这一行,记下块注释和字符串有没有跨到下一行。
     for (var i = 0; i < text.length;) {
       final open = quote;
       if (comments > 0) {
@@ -351,17 +351,17 @@ List<String> codeChunks(String code) {
         i++;
       }
     }
-    // Single- and double-quoted strings do not span lines (apostrophes and Rust lifetimes must not swallow everything after them).
+    // 单引号、双引号的字符串不跨行(撇号、Rust 的生命周期也别把后面全吞了)。
     if (quote == '"' || quote == "'") quote = null;
   }
   chunks.add(lines.sublist(start).join());
   return chunks;
 }
 
-/// Code well: language label + header bar with a copy button + horizontally scrolling highlighted code, with optional line numbers.
+/// 代码井:语言标签 + 复制键的标题条 + 横向滚动的高亮代码,可选行号。
 ///
-/// All monospace foregrounds (syntax colors, line numbers) are laid only on [DshColors.codeWellBg] — that is
-/// The only background color for which contrast was checked.
+/// 所有等宽前景(语法色、行号)只铺在 [DshColors.codeWellBg] 上 —— 那是
+/// 唯一对它们做过对比度核查的底色。
 class CodeBlock extends StatefulWidget {
   const CodeBlock({
     super.key,
@@ -382,17 +382,17 @@ class CodeBlock extends StatefulWidget {
   final int firstLineNumber;
   final double? maxHeight;
 
-  /// Embedded in the tool-row details: draw no outer frame or title bar, only the code (the outer layer already has the code-well base).
+  /// 嵌在工具行详情里:不画外框与标题条,只出代码(外层已有井底)。
   final bool embedded;
 
-  /// Code in the reply body: the header bar has an extra "Wrap lines" toggle; Mermaid diagrams have an extra
-  ///  "Preview".
+  /// 回复正文里的代码:标题条多一个「自动换行」开关;Mermaid 图表多一个
+  /// 「预览」。
   final bool replyActions;
 
-  /// Code in tool details: 12pt font, small heading above, left and right aligned with the small heading.
+  /// 工具详情里的代码:12 号字,上边贴着小标题,左右与小标题对齐。
   final bool dense;
 
-  /// Code in a reply that can be viewed as a web page (```html): the title bar gets an extra "Preview"; tapping it swaps in the web page.
+  /// 回复里能看成网页的代码(```html):标题条多一个「预览」,点了换成网页。
   final VoidCallback? onPreview;
 
   @override
@@ -414,10 +414,10 @@ class _CodeBlockState extends State<CodeBlock> {
   String? _cachedFontFamily;
   double? _cachedFontSize;
 
-  /// After a successful copy, the icon flashes in place into a checkmark then reverts — lighter than a SnackBar.
+  /// 复制成功后图标原地闪成对勾再回退 —— 比 SnackBar 轻。
   late _CopyButton _copyButton = _CopyButton(copied: false, onTap: _copy);
 
-  /// Long lines wrap instead of scrolling horizontally.
+  /// 长行折回显示,而不是横向滚动。
   bool _wrap = false;
   _HeaderButton? _wrapButton;
 
@@ -565,9 +565,9 @@ class _CodeBlockState extends State<CodeBlock> {
         );
       }
     }
-    // Long-press to select text; the selection area wraps outside the horizontal swipe: in the gesture arena the horizontal swipe arrives first, and dragging goes to scrolling (placed inside the
-    // SelectableText will swallow horizontal drags on Android). There is already a selection outside (selecting text
-    // page) merge into that one.
+    // 长按选字,选区包在横滑外面:手势场里横滑先到,拖动归滚动(放在里面的
+    // SelectableText 会吃掉 Android 上的横向拖动)。外面已有选区(选择文字
+    // 页)时并进那一个。
     if (SelectionContainer.maybeOf(context) == null) {
       body = SelectionArea(selectionControls: glassSelectionControls, child: body);
     }
@@ -594,7 +594,7 @@ class _CodeBlockState extends State<CodeBlock> {
     if (widget.maxHeight != null) {
       body = ConstrainedBox(
         constraints: BoxConstraints(maxHeight: widget.maxHeight!),
-        // After scrolling vertically to the end, yield to the outer message list.
+        // 纵向滚到头后让路给外层消息列表。
         child: OverscrollForwarder(child: SingleChildScrollView(child: body)),
       );
     }
@@ -651,8 +651,8 @@ class _CodeBlockState extends State<CodeBlock> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Title bar: language name on the left,  "Copy"  on the right, with 16 on each end (the copy button has its own 8
-              // point tap edge, so the bar's right inner padding is 8).
+              // 标题条:左边语言名、右边「复制」,两端各留 16(复制键自带 8
+              // 的点按边,所以条的右内边距是 8)。
               ColoredBox(
                 color: headerFill,
                 child: SizedBox(
@@ -703,11 +703,11 @@ class _CodeBlockState extends State<CodeBlock> {
   }
 }
 
-/// Height of buttons with text on the title bar: 28; grows with larger font sizes so text is not clipped.
+/// 标题条上带字的按钮高:28,字号放大时跟着长,字不被裁。
 double _headerButtonHeight(BuildContext context) => math.max(28, MediaQuery.textScalerOf(context).scale(12) * 1.35 + 8);
 
-/// Small buttons on the code well header bar ("Wrap lines" toggle, "Preview"): 28 high, same as "Copy"
-/// Same set of padding; with only an icon, it's a 28 square tap target.
+/// 代码井标题条上的小按钮(「自动换行」开关、「预览」):28 高、与「复制」
+/// 同一套留白;只有图标时是 28 的方形点按区。
 class _HeaderButton extends StatelessWidget {
   const _HeaderButton({required this.icon, required this.onTap, this.label, this.tooltip, this.selected = false});
 
@@ -764,8 +764,8 @@ class _HeaderButton extends StatelessWidget {
   }
 }
 
-/// ```diff code block: whole-line coloring for additions/removals (same diff colors as the change card), hunk header with a light background;
-/// When not wrapping, scroll horizontally; the row background fills the widest row.
+/// ```diff 代码块:增删整行着色(与改动卡同一套 diff 色),hunk 头浅底;
+/// 不换行时横向滚动,行底色铺满最宽的一行。
 class _DiffLines extends StatelessWidget {
   const _DiffLines({required this.code, required this.style, required this.wrap});
 
@@ -821,7 +821,7 @@ class _DiffLines extends StatelessWidget {
   }
 }
 
-///  "⧉ Copy" → "✓ Copied"  on the code well title bar; the icon and text cross-fade together.
+/// 代码井标题条上的「⧉ 复制」→「✓ 已复制」,图标与文字一起交叉淡变。
 class _CopyButton extends StatelessWidget {
   const _CopyButton({required this.copied, required this.onTap});
 

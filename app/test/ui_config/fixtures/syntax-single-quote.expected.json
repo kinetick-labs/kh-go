@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "Line 1, column 28: Strings need double quotes"
+      "message": "第 1 行第 28 列：字符串要用双引号"
     }
   ]
 }

@@ -64,7 +64,7 @@ final class IOSPhoneResultEnvelopeTests: XCTestCase {
     XCTAssertNil(envelope["image"], file: file, line: line)
     let text = try XCTUnwrap(envelope["text"] as? String, file: file, line: line)
     XCTAssertLessThan(text.utf8.count, 4096, file: file, line: line)
-    XCTAssertTrue(text.contains("do not retry automatically"), file: file, line: line)
+    XCTAssertTrue(text.contains("不要自动重试"), file: file, line: line)
     if let forbiddenMarker {
       XCTAssertFalse(text.contains(forbiddenMarker),
         "the replacement error must not embed the rejected payload", file: file, line: line)

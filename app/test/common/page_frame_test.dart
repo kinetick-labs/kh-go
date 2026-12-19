@@ -13,12 +13,12 @@ void main() {
       goldenApp(
         brightness: Brightness.light,
         home: AppPage.list(
-          title: 'Settings',
-          children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('Body $i'))],
+          title: '设置',
+          children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('正文 $i'))],
         ),
       ),
     );
-    expect(tester.getSemantics(find.text('Settings').first), isSemantics(label: 'Settings', isHeader: true, namesRoute: true));
+    expect(tester.getSemantics(find.text('设置').first), isSemantics(label: '设置', isHeader: true, namesRoute: true));
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.byType(BackdropVeil), findsOneWidget);
@@ -37,10 +37,10 @@ void main() {
         brightness: Brightness.light,
         animations: true,
         home: AppPage(
-          title: 'Engine',
+          title: '引擎',
           hero: const SizedBox(height: 120, child: Center(child: CircularProgressIndicator())),
           slivers: [
-            SliverList.list(children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('Log $i'))]),
+            SliverList.list(children: [for (var i = 0; i < 30; i++) SizedBox(height: 60, child: Text('日志 $i'))]),
           ],
         ),
       ),

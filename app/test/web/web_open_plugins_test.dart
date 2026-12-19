@@ -1,5 +1,5 @@
 // The open bridge on KH Go Web's Plugins page (assets/web/dsh_web_open.js),
-// run under node against a model of KH Go 0.2.1-rc.4's page
+// run under node against a model of DSH 0.2.1-rc.4's page
 // (test/web/support/plugins_page_harness.mjs): how it finds a plugin's
 // card, and that an open never outstays its welcome — bounded in time, only
 // the latest one acting, stopping once the person uses the page, never
@@ -18,9 +18,9 @@ String? _node() {
   return null;
 }
 
-const _weather = {'name': '@acme/dsh-weather', 'title': 'Weather'};
-const _clock = {'name': '@acme/dsh-clock', 'title': 'Clock'};
-const _extra = {'name': '@acme/dsh-extra', 'title': 'Extra', 'more': true};
+const _weather = {'name': '@acme/dsh-weather', 'title': '天气'};
+const _clock = {'name': '@acme/dsh-clock', 'title': '时钟'};
+const _extra = {'name': '@acme/dsh-extra', 'title': '额外', 'more': true};
 
 /// What the bridge did on the model page.
 typedef _Run = ({
@@ -66,7 +66,7 @@ void main() {
       run.reports.length == 1 && run.reports.single['ok'] == false && run.reports.single['step'] == step;
 
   group('a tab of the Plugins page', () {
-    const connectors = {'id': 'connectors', 'label': 'Connector'};
+    const connectors = {'id': 'connectors', 'label': '连接器'};
 
     test('the tab with that registration id', () async {
       final run = await page({
@@ -74,7 +74,7 @@ void main() {
         'bundles': [_weather],
         'tabs': [connectors],
       });
-      expect(pressed(run), ['Plugin', 'Connector']);
+      expect(pressed(run), ['插件', '连接器']);
       expect(run.view, 'tab:connectors');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -83,32 +83,32 @@ void main() {
       final run = await page({
         'open': {'panel': 'plugins', 'pluginsTab': 'connectors'},
         'tabs': [
-          {'id': 'extra-connectors', 'label': 'More connections'},
+          {'id': 'extra-connectors', 'label': '更多连接'},
           connectors,
         ],
       });
-      expect(pressed(run), ['Plugin', 'Connector']);
+      expect(pressed(run), ['插件', '连接器']);
       expect(run.view, 'tab:connectors');
 
       final other = await page({
         'open': {'panel': 'plugins', 'pluginsTab': 'extra'},
         'tabs': [
           connectors,
-          {'id': 'extra', 'label': 'Acme Tool'},
+          {'id': 'extra', 'label': 'Acme 工具'},
         ],
       });
-      expect(pressed(other), ['Plugin', 'Acme Tool']);
+      expect(pressed(other), ['插件', 'Acme 工具']);
       expect(other.view, 'tab:extra');
       expect(landed(other), isTrue);
 
-      // A label that merely starts like Connector does not stand in for it.
+      // A label that merely starts like 连接器 does not stand in for it.
       final missing = await page({
         'open': {'panel': 'plugins', 'pluginsTab': 'connectors'},
         'tabs': [
-          {'id': 'acme-tools', 'label': 'Connector tools'},
+          {'id': 'acme-tools', 'label': '连接器工具'},
         ],
       });
-      expect(pressed(missing), ['Plugin']);
+      expect(pressed(missing), ['插件']);
       expect(missed(missing, 'pluginsTab'), isTrue);
     }, skip: skip);
 
@@ -118,7 +118,7 @@ void main() {
         'tabs': [connectors],
         'tab': 'connectors',
       });
-      expect(pressed(run), ['Plugin']);
+      expect(pressed(run), ['插件']);
       expect(landed(run), isTrue);
     }, skip: skip);
 
@@ -129,7 +129,7 @@ void main() {
         'tab': 'connectors',
         'tabPage': true,
       });
-      expect(pressed(run), ['Plugin', 'Back to Connector']);
+      expect(pressed(run), ['插件', '返回 连接器']);
       expect(run.view, 'tab:connectors');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -143,7 +143,7 @@ void main() {
         'tabs': [connectors],
         'tab': 'connectors',
       });
-      expect(pressed(run), ['Plugin', 'Installed', 'View Weather']);
+      expect(pressed(run), ['插件', '已安装', '查看 天气']);
       expect(run.view, 'package:@acme/dsh-weather');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -153,7 +153,7 @@ void main() {
         'open': {'panel': 'plugins', 'pluginsTab': 'connectors'},
         'bundles': [_weather],
       });
-      expect(pressed(run), ['Plugin']);
+      expect(pressed(run), ['插件']);
       expect(run.view, 'list');
       expect(missed(run, 'pluginsTab'), isTrue);
       expect(run.switched, isEmpty);
@@ -168,7 +168,7 @@ void main() {
         },
         'bundles': [_clock, _weather],
       });
-      expect(pressed(run), ['Plugin', 'View Weather']);
+      expect(pressed(run), ['插件', '查看 天气']);
       expect(run.view, 'package:@acme/dsh-weather');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -176,11 +176,11 @@ void main() {
     test('by a title, stray spaces and all', () async {
       final run = await page({
         'open': {
-          'pluginItem': [' Weather '],
+          'pluginItem': [' 天气  '],
         },
         'bundles': [_clock, _weather],
       });
-      expect(pressed(run), ['Plugin', 'View Weather']);
+      expect(pressed(run), ['插件', '查看 天气']);
       expect(landed(run), isTrue);
     }, skip: skip);
 
@@ -196,27 +196,27 @@ void main() {
       expect(missed(run, 'pluginItem'), isTrue);
     }, skip: skip);
 
-    test('behind "More"', () async {
+    test('behind 「更多」', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Extra'],
+          'pluginItem': ['额外'],
         },
         'bundles': [_weather, _extra],
       });
-      expect(pressed(run), ['Plugin', 'More', 'View Extra']);
+      expect(pressed(run), ['插件', '更多', '查看 额外']);
       expect(landed(run), isTrue);
     }, skip: skip);
 
     test('a page the panel remembers: back to the list by its crumbs, a press at a time', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather, _clock],
         'view': {'row': '@acme/dsh-clock'},
       });
-      expect(pressed(run), ['Plugin', 'Back Clock', 'Back to plugin', 'View Weather']);
-      final backs = run.presses.where((p) => p.name.startsWith('Back')).toList();
+      expect(pressed(run), ['插件', '返回 时钟', '返回插件', '查看 天气']);
+      final backs = run.presses.where((p) => p.name.startsWith('返回')).toList();
       expect(backs[1].at - backs[0].at, greaterThanOrEqualTo(600), reason: 'each crumb gets its page drawn first');
       expect(landed(run), isTrue);
     }, skip: skip);
@@ -230,7 +230,7 @@ void main() {
         },
         'bundles': [_weather, _clock, _extra],
       });
-      expect(pressed(run), ['Plugin', 'More']);
+      expect(pressed(run), ['插件', '更多']);
       expect(run.view, 'more', reason: 'still the Plugins page');
       expect(run.switched, isEmpty);
       expect(missed(run, 'pluginItem'), isTrue);
@@ -241,12 +241,12 @@ void main() {
     test('a list that never loads: gives up in bounded time, presses nothing more', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather],
         'loadMs': null,
       });
-      expect(pressed(run), ['Plugin']);
+      expect(pressed(run), ['插件']);
       expect(missed(run, 'pluginItem'), isTrue);
       expect(run.doneAt, lessThan(7000));
       expect(run.pendingTimers, 0);
@@ -255,7 +255,7 @@ void main() {
     test('a page that never boots: says so after its wait, then nothing runs', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather],
         'bootMs': 1000000,
@@ -269,13 +269,13 @@ void main() {
     test('the person touching the page stops it there: nothing pressed after, nothing said', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather],
         'loadMs': 4000,
         'touchAt': 1000,
       });
-      expect(pressed(run), ['Plugin']);
+      expect(pressed(run), ['插件']);
       expect(run.presses.every((p) => p.at <= 1000), isTrue);
       expect(run.reports, isEmpty);
       expect(run.pendingTimers, 0);
@@ -284,31 +284,31 @@ void main() {
     test('a touch while the page is still loading changes nothing yet', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather],
         'bootMs': 2000,
         'touchAt': 500,
       });
-      expect(pressed(run), ['Plugin', 'View Weather']);
+      expect(pressed(run), ['插件', '查看 天气']);
       expect(landed(run), isTrue);
     }, skip: skip);
 
     test('a newer open stops the one on its way: one landing, one report', () async {
       final run = await page({
         'open': {
-          'pluginItem': ['Weather'],
+          'pluginItem': ['天气'],
         },
         'bundles': [_weather, _clock],
         'loadMs': 3000,
         'reopenAt': 1000,
         'reopen': {
-          'pluginItem': ['Clock'],
+          'pluginItem': ['时钟'],
         },
       });
       // The first never opens its card, and never presses its way back out
       // of the second's.
-      expect(pressed(run), ['Plugin', 'Plugin', 'View Clock']);
+      expect(pressed(run), ['插件', '插件', '查看 时钟']);
       expect(run.view, 'package:@acme/dsh-clock');
       expect(landed(run), isTrue);
     }, skip: skip);

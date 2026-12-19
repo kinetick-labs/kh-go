@@ -30,16 +30,16 @@ const notesPlugin = SharedPlugin(
   spec: '@acme/dsh-notes@1.4.2',
   version: '1.4.2',
   integrity: notesIntegrity,
-  title: 'Reading notes',
-  author: 'Acme Studio',
-  summary: 'Organize the conversation into reading notes, archived by chapter',
+  title: '读书笔记',
+  author: 'Acme 工作室',
+  summary: '把对话整理成读书笔记，按章节归档',
 );
 
 /// The market's entry for [notesPlugin]: its picture card.
 final notesEntry = MarketEntry(
   MarketPlugin(
     name: '@acme/dsh-notes',
-    author: 'Acme Studio',
+    author: 'Acme 工作室',
     sortKeys: const {'stars': 128},
     versions: [MarketVersion(version: '1.4.2', published: DateTime.utc(2026, 10, 12), source: const MarketNpmSource())],
   ),
@@ -61,22 +61,22 @@ FakeEngine exportEngine() {
       '@acme/dsh-notes',
       version: '1.4.2',
       source: '@acme/dsh-notes@^1.4.0',
-      title: 'Reading notes',
+      title: '读书笔记',
       rows: [
         {'rowId': 'preset-writer', 'moduleName': agentPresetModule},
       ],
     )
-    ..addBundle('dsh-writer', version: '2.0.0', source: 'github:acme/dsh-writer#v2.0.0', title: 'Long-form writing')
-    ..addBundle('my-tools', version: '0.0.1', source: '/root/plugins/my-tools', title: 'My tools')
+    ..addBundle('dsh-writer', version: '2.0.0', source: 'github:acme/dsh-writer#v2.0.0', title: '长文写作')
+    ..addBundle('my-tools', version: '0.0.1', source: '/root/plugins/my-tools', title: '我的工具')
     ..addBundle(
       '@deepseek-ai/dsh-experimental-session-titles-bundle',
       official: true,
       optional: true,
       enabled: true,
       installed: false,
-      title: 'Conversation title',
+      title: '对话标题',
     );
-  e.presets.add({'id': 'writer', 'name': 'Writing'});
+  e.presets.add({'id': 'writer', 'name': '写作'});
   return e;
 }
 
@@ -85,10 +85,10 @@ GuestFs sampleGuest({bool existingOutline = false}) {
   writeGuest(
     fs,
     '/root/.dsh/skills/outline/SKILL.md',
-    existingOutline ? 'Old outline skill' : '---\nname: outline\ndescription: Make an outline before writing\n---\nMake an outline first.',
+    existingOutline ? '旧的提纲技能' : '---\nname: outline\ndescription: 先列提纲再动笔\n---\n先列提纲。',
   );
-  writeGuest(fs, '/root/.dsh/skills/weekly.md', '---\nname: weekly\ndescription: Generate weekly report\n---\nSummarize by project.');
-  writeGuest(fs, '/root/.agents/AGENTS.md', '# My habits\nAnswer in Chinese.\nGive the conclusion first.\n');
+  writeGuest(fs, '/root/.dsh/skills/weekly.md', '---\nname: weekly\ndescription: 生成周报\n---\n按项目汇总。');
+  writeGuest(fs, '/root/.agents/AGENTS.md', '# 我的习惯\n回答用中文。\n先给结论。\n');
   return fs;
 }
 
@@ -127,10 +127,10 @@ class RecordingShareOut extends ShareOut {
 }
 
 ImportTarget localTarget(DshClient client) =>
-    ImportTarget(HostConnection(client: client, label: 'Local', isLocal: true), isActive: false);
+    ImportTarget(HostConnection(client: client, label: '本机', isLocal: true), isActive: false);
 
 ImportTarget remoteTarget(DshClient client) => ImportTarget(
-  HostConnection(client: client, label: 'Study Mac · SSH', isLocal: false, kind: HostKind.ssh, hostId: 'mac'),
+  HostConnection(client: client, label: '书房的 Mac · SSH', isLocal: false, kind: HostKind.ssh, hostId: 'mac'),
   isActive: true,
 );
 

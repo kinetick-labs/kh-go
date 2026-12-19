@@ -7,7 +7,7 @@ void main() {
   Future<(PreviewTavern, String)> chatWithReply() async {
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = await tavern.createChat('sample-innkeeper');
-    await tavern.send(chat, 'What is going on outside?').drain<void>();
+    await tavern.send(chat, '外面怎么了？').drain<void>();
     return (tavern, chat);
   }
 
@@ -36,12 +36,12 @@ void main() {
 
   test('search is literal and newest first; blank finds nothing; limit cuts', () async {
     final (tavern, chat) = await chatWithReply();
-    await tavern.send(chat, '地下室在哪?').drain<void>();
+    await tavern.send(chat, '地下室在哪？').drain<void>();
     final hits = await tavern.searchChat(chat, '地下室');
     // The newest reply (it mentions the cellar too), then your line, then the
     // first reply.
     expect(hits.map((m) => m.text), hasLength(3));
-    expect(hits[1].text, '地下室在哪?');
+    expect(hits[1].text, '地下室在哪？');
     expect(hits[2].nodeId, isNot(hits[0].nodeId));
     expect(await tavern.searchChat(chat, '地下室', limit: 1), hasLength(1));
     expect(await tavern.searchChat(chat, '  '), isEmpty);

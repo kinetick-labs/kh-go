@@ -267,8 +267,8 @@ class BackgroundControl private constructor(context: Context) {
         readShizuku = shizuku::status,
         readAdb = adb::status,
         readRoot = root::status,
-        shizukuReason = { shizuku.reason() },
-        adbReason = { adb.reason() },
+        shizukuReason = shizuku::reason,
+        adbReason = adb::reason,
         rootReason = ::rootReason,
         connectionReason = ::connectionReason,
         providerMismatch = { expected, actual -> AppStrings.get(app, R.string.background_provider_mismatch, expected, actual) },
@@ -676,7 +676,7 @@ class BackgroundControl private constructor(context: Context) {
         val channelReason = when (mode) {
             "shizuku", "sui" -> {
                 val status = shizuku.status()
-                shizuku.reason() ?: when (status.provider) {
+                shizuku.reason(status) ?: when (status.provider) {
                     mode -> connectionReason()
                     ShizukuStatus.SUI -> AppStrings.get(app, R.string.background_provider_mismatch, "Shizuku", "Sui")
                     ShizukuStatus.SHIZUKU -> AppStrings.get(app, R.string.background_provider_mismatch, "Sui", "Shizuku")

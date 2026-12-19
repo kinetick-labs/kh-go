@@ -1,4 +1,4 @@
-// A screenshot tool, not a test: renders Companion Cabin (the room with a stand-in
+// A screenshot tool, not a test: renders 伙伴小屋 (the room with a stand-in
 // stage, then its menu) to PNGs so the room can be judged by eye on a machine
 // with no phone.
 //
@@ -93,7 +93,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
       final shot = GlobalKey();
       CompanionStageEvents? events;
       final base = buildDarkTheme();
@@ -132,7 +132,7 @@ void main() {
       await _settle(tester, 20);
       await _dump(tester, shot, 'room.png');
 
-      for (final (label, file) in [('Memory', 'memory'), ('Brief', 'tasks'), ('she', 'her')]) {
+      for (final (label, file) in [('记忆', 'memory'), ('交代', 'tasks'), ('她', 'her')]) {
         await tester.tap(find.text(label).last);
         await _settle(tester, 12);
         await _dump(tester, shot, '$file.png');
@@ -153,9 +153,9 @@ void main() {
       final at7 = DateTime(today.year, today.month, today.day, 19);
       final tomorrow9 = DateTime(today.year, today.month, today.day + 1, 9);
       for (final (dark, name, due, file) in [
-        (false, 'Whale Girl', at7.isAfter(today) ? at7 : tomorrow9, 'reminder'),
-        (true, 'Whale Girl', tomorrow9, 'tomorrow'),
-        (false, 'Whale Girl', null, 'quiet'),
+        (false, '鲸鱼娘', at7.isAfter(today) ? at7 : tomorrow9, 'reminder'),
+        (true, '鲸鱼娘', tomorrow9, 'tomorrow'),
+        (false, '鲸鱼娘', null, 'quiet'),
         (false, null, null, 'unnamed'),
       ]) {
         SharedPreferences.setMockInitialValues({'companion_name': ?name});

@@ -1,4 +1,4 @@
-// The todo bar above the composer (KH Go's `conversation.input.dock#todo`): a
+// The todo bar above the composer (DSH's `conversation.input.dock#todo`): a
 // slim bar while the session has a todo list, expanding in place into the
 // whole checklist.
 
@@ -42,8 +42,8 @@ class TodoDockSummary {
   /// 「3/7」.
   String get count => '$done/$total';
 
-  ///  "Running: tests"  while the turn runs,  "Next:..."  once it stops
-  /// short,  "All complete".
+  /// 「正在：跑测试」 while the turn runs, 「下一步：…」 once it stopped
+  /// short, 「全部完成」.
   String get label {
     if (allDone) return appL10n.chatTodoAllDone;
     final item = current!;
@@ -64,9 +64,9 @@ class TodoDockSummary {
 const _completed = 'completed';
 const _inProgress = 'in_progress';
 
-///  "☑ 3/7 · Now: running tests ▰▰▱ ˄"; tap to expand the whole list in place (completed faded, in-progress
-/// bold text, the same as the "Progress" page in conversation details), then tap to collapse. The list takes up at most 30% of the screen height,
-/// Added scrolling inside the card; when expanded, scroll first to the item being worked on.
+/// 「☑ 3/7 · 正在：跑测试 ▰▰▱ ˄」;点一下在原地展开整张清单(完成的淡、进行
+/// 中的加粗,和对话详情「进度」页一个样),再点收起。清单最多占屏幕三成高,
+/// 多了在卡片里滚动,展开时先滚到正在做的那一项。
 class TodoBar extends StatefulWidget {
   const TodoBar({super.key, required this.summary, this.initiallyOpen = false});
 
@@ -172,7 +172,7 @@ class _TodoBarState extends State<TodoBar> {
   }
 }
 
-///  "3/7 · Current: running tests", cross-fade when switching items.
+/// 「3/7 · 正在：跑测试」,换项时交叉淡变。
 class _Line extends StatelessWidget {
   const _Line({required this.summary});
 
@@ -201,7 +201,7 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// An item in the list: the graphic cell aligns with the graphic cell in the title row, and body text aligns with the title text.
+/// 清单里的一项:图形格和标题行的图形格对齐,正文和标题的字对齐。
 class TodoDockRow extends StatelessWidget {
   const TodoDockRow({super.key, required this.todo});
 

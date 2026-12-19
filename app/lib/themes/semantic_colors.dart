@@ -7,41 +7,41 @@ import 'package:flutter/material.dart';
 import 'accent.dart';
 import 'palette.dart';
 
-/// Visual category of a KH Go tool call. The name → category mapping is in `common/tool_glyph.dart`.
+/// DSH 工具调用的视觉类别。名字 → 类别的映射在 `common/tool_glyph.dart`。
 enum ToolTone {
-  /// bash / pwsh / job_*: terminal.
+  /// bash / pwsh / job_*:终端。
   terminal,
 
-  /// read / read_image / present: read.
+  /// read / read_image / present:读取。
   read,
 
-  /// write / edit / str_replace_editor: modify files.
+  /// write / edit / str_replace_editor:改动文件。
   edit,
 
-  /// grep / glob: search.
+  /// grep / glob:搜索。
   search,
 
-  /// web_fetch / web_search: online.
+  /// web_fetch / web_search:联网。
   web,
 
-  /// subagent / workflow / skill / send_message: another agent is working.
+  /// subagent / workflow / skill / send_message:另一个智能体在干活。
   agent,
 
-  /// todo_write / *_goal / ask_user_question: planning and collaboration.
+  /// todo_write / *_goal / ask_user_question:计划与协作。
   plan,
 
-  /// MCP tools, plugin tools, unknown tools.
+  /// MCP 工具、插件工具、未知工具。
   neutral,
 }
 
-/// Semantic color extension: fixed colors **independent** of the accent color.
+/// 语义色扩展:与强调色**无关**的固定色。
 ///
-/// Only the neutral cells (text hierarchy, code well) change tone with the palette; see [forAccent].
+/// 只有中性的几格(文字层级、代码井)随配色换色调,见 [forAccent]。
 ///
-/// - A `bash` line must look the same under any palette: the hue itself is semantic.
-/// - All mono / code / diff / ANSI must be laid on [codeWellBg], and **must not** directly
-///   Placed on glass or a page gradient — only a fixed well bottom can guarantee the contrast of these fixed foreground colors.
-/// - Text foreground against its background ≥ 4.5 (on-colors on containers ≥ 7).
+/// - 一张 `bash` 行在任何配色下都必须长得一样:色相本身就是语义。
+/// - 所有 mono / 代码 / diff / ANSI 必须铺在 [codeWellBg] 上,**不能**直接
+///   放在玻璃或页面渐变上 —— 只有固定的井底才能保证这些固定前景色的对比度。
+/// - 文字类前景对其底色 ≥ 4.5(容器上的 on-色 ≥ 7)。
 class DshColors extends ThemeExtension<DshColors> {
   const DshColors({
     required this.textTertiary,
@@ -78,10 +78,10 @@ class DshColors extends ThemeExtension<DshColors> {
     required this.onToolContainers,
   });
 
-  /// Tertiary text (timestamps, summaries, placeholders). Still ≥ 4.5 and can carry information.
+  /// 三级文字(时间戳、摘要、占位符)。仍 ≥ 4.5,可承载信息。
   final Color textTertiary;
 
-  /// Disabled / decorative. Must not carry essential information.
+  /// 禁用 / 装饰。不得承载必要信息。
   final Color textDisabled;
 
   final Color success;
@@ -94,7 +94,7 @@ class DshColors extends ThemeExtension<DshColors> {
   final Color warningContainer;
   final Color onWarningContainer;
 
-  /// Same value as `colorScheme.error`; placed here so status mapping is written symmetrically.
+  /// 与 `colorScheme.error` 同值;放在这里是为了状态映射写起来对称。
   final Color danger;
   final Color onDanger;
   final Color dangerContainer;
@@ -110,31 +110,31 @@ class DshColors extends ThemeExtension<DshColors> {
   final Color diffDelFg;
   final Color diffHunkFg;
 
-  /// Code well: a cool gray one step darker than the page (light) / ink darker than the page (dark), as if inset.
+  /// 代码井:比页面深一档的冷灰(浅色)/ 比页面更深的墨(深色),像嵌进去的。
   final Color codeWellBg;
 
-  /// Code well title bar (language name + copy button).
+  /// 代码井标题条(语言名 + 复制键)。
   final Color codeWellHeader;
   final Color codeWellFg;
   final Color codeWellBorder;
   final Color lineNumberFg;
 
-  /// SGR 30–37 + 90–97 (standard 8 colors + bright 8 colors), all ≥ 4.5 against [codeWellBg].
+  /// SGR 30–37 + 90–97(标准 8 色 + 亮色 8 色),对 [codeWellBg] 全部 ≥ 4.5。
   final List<Color> ansi;
 
-  /// Identity colors (conversation avatars, settings group icons). 8 sets of container / on-container, fixed and not rotated with accent.
+  /// 身份色(会话头像、设置分组图标)。8 组容器 / on-容器,固定不随 accent 转。
   final List<Color> identity;
   final List<Color> onIdentity;
 
-  /// Tool category colors, indexed by [ToolTone.index].
+  /// 工具类别色,按 [ToolTone.index] 取。
   final List<Color> toolContainers;
   final List<Color> onToolContainers;
 
   static DshColors of(BuildContext context) => Theme.of(context).extension<DshColors>()!;
 
-  /// A set under the [accent] palette: semantic colors, ANSI, identity colors, and tool colors stay as-is (the hues themselves
-  /// is the semantics); the neutral cells — tertiary / disabled text, code wells, line numbers, diff headers —
-  /// Replace with the neutral colors of this palette. Mist Blue directly returns [light] / [dark].
+  /// [accent] 配色下的一套:语义色、ANSI、身份色、工具色原样不动(色相本身
+  /// 就是语义);中性的那几格 —— 三级 / 禁用文字、代码井、行号、diff 标题 ——
+  /// 换成这套配色的中性色。雾蓝直接返回 [light] / [dark]。
   static DshColors forAccent(Brightness brightness, AppAccent accent) {
     final dark = brightness == Brightness.dark;
     final base = dark ? DshColors.dark : DshColors.light;
@@ -163,13 +163,13 @@ class DshColors extends ThemeExtension<DshColors> {
           );
   }
 
-  /// Tool category's (container, on-container).
+  /// 工具类别的 (容器, on-容器)。
   (Color, Color) tool(ToolTone tone) => (toolContainers[tone.index], onToolContainers[tone.index]);
 
-  /// Maps stable strings (conversation id, working directory) to identity indices.
+  /// 由稳定字符串(会话 id、工作目录)映射到 identity 下标。
   ///
-  /// Don't use `String.hashCode`: Dart doesn't guarantee it is stable across processes, so colors would be reshuffled after a restart.
-  /// Use a fixed FNV-1a here.
+  /// 不用 `String.hashCode`:Dart 不保证它跨进程稳定,重启后颜色会整体重排。
+  /// 这里用固定的 FNV-1a。
   static int identityIndex(String key, [int slots = 8]) {
     var hash = 0x811c9dc5;
     for (final unit in key.codeUnits) {
@@ -182,7 +182,7 @@ class DshColors extends ThemeExtension<DshColors> {
   static const light = DshColors(
     textTertiary: Color(0xFF646974),
     textDisabled: Color(0xFFA1A5AC),
-    // Status colors are always low-saturation: as soon as bright green / bright red appears, the UI immediately becomes an "ops panel".
+    // 状态色一律低饱和:鲜绿 / 鲜红一出现,界面立刻变成"运维面板"。
     success: Color(0xFF337250),
     onSuccess: Color(0xFFF7FBF9),
     successContainer: Color(0xFFD9F0E1),
@@ -208,7 +208,7 @@ class DshColors extends ThemeExtension<DshColors> {
     codeWellFg: Color(0xFF1E232E),
     codeWellBorder: Color(0xFFDBDEE5),
     lineNumberFg: Color(0xFF7D8088),
-    // ANSI on a light well background: "white" must map to dark gray, otherwise it's invisible on a light background.
+    // 浅色井底上的 ANSI:"白"必须映射成深灰,否则在浅底上看不见。
     ansi: [
       Color(0xFF1E232E),
       Color(0xFF903C39),
@@ -228,14 +228,14 @@ class DshColors extends ThemeExtension<DshColors> {
       Color(0xFF2A2E36),
     ],
     identity: [
-      Color(0xFFDAECFF), // clear blue
-      Color(0xFFE9E6FF), // lavender
-      Color(0xFFF9E1F3), // pale purple
-      Color(0xFFFFE2E0), // coral
-      Color(0xFFF8E6D1), // wheat yellow
-      Color(0xFFE0EFD8), // moss green
-      Color(0xFFD3F1E9), // mint
-      Color(0xFFD1F0F8), // lake cyan
+      Color(0xFFDAECFF), // 晴蓝
+      Color(0xFFE9E6FF), // 薰衣
+      Color(0xFFF9E1F3), // 藕荷
+      Color(0xFFFFE2E0), // 珊瑚
+      Color(0xFFF8E6D1), // 麦黄
+      Color(0xFFE0EFD8), // 苔绿
+      Color(0xFFD3F1E9), // 薄荷
+      Color(0xFFD1F0F8), // 湖青
     ],
     onIdentity: [
       Color(0xFF173F65),
@@ -247,7 +247,7 @@ class DshColors extends ThemeExtension<DshColors> {
       Color(0xFF00483D),
       Color(0xFF004552),
     ],
-    // Order = ToolTone:terminal, read, edit, search, web, agent, plan, neutral
+    // 顺序 = ToolTone:terminal, read, edit, search, web, agent, plan, neutral
     toolContainers: [
       Color(0xFFE6EAF2),
       Color(0xFFDAECFF),
@@ -293,7 +293,7 @@ class DshColors extends ThemeExtension<DshColors> {
     diffDelBg: Color(0xFF422423),
     diffDelFg: Color(0xFFF2A7A1),
     diffHunkFg: Color(0xFFB6BBC5),
-    // At night the bottom of the well is deeper than the page: code looks embedded in paper rather than floating on top.
+    // 夜里的井底比页面更深:代码像嵌进纸里,而不是浮在上面。
     codeWellBg: Color(0xFF14171E),
     codeWellHeader: Color(0xFF1A1E26),
     codeWellFg: Color(0xFFE6E9F0),

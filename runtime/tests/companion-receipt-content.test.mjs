@@ -63,7 +63,7 @@ test('J SOURCE_UNIT fully empty PDF text layer explicitly records unread text in
       {pageCount: 1, textLayerOnly: true, fullTextExtraction: true, pages: [{page: 1, lines: []}]}});
   assert.equal(value.source.reason, 'pdf_empty_text'); assert.equal(value.row.date.reason, 'pdf_empty_text');
   const report = receiptReport([observed(), observed(), observed(), value]);
-  assert.match(receiptGrid(report)[3][3], /No text layer found/u);
+  assert.match(receiptGrid(report)[3][3], /未读到文字层/u);
 });
 test('J SOURCE_UNIT four rows and coverage are derived exactly; invalidated source fields leave evidence out of the table', () => {
   const values = [observed(), observed(), observed(), observed('nothing here')];
@@ -73,7 +73,7 @@ test('J SOURCE_UNIT four rows and coverage are derived exactly; invalidated sour
   assert.equal(report.coverage.rowsWithVerifiedFields, 2); assert.equal(report.coverage.fullyVerifiedRows, 2);
   assert.equal(report.coverage.gaps.filter(value => value.field === 'verification').length, 1);
   for (const key of ['date', 'item', 'amount']) assert.equal(report.rows[0][key].evidence, null);
-  assert.match(receiptGrid(report)[0][2], /Original file changed version before publishing/u);
+  assert.match(receiptGrid(report)[0][2], /原件已换版/u);
 });
 test('J SOURCE_UNIT UTF8, long-line and text-line limits fail explicitly without truncated full-coverage results', () => {
   assert.throws(() => receiptTextLines(Buffer.from([0xc3, 0x28])), /input_not_utf8/u);
@@ -86,7 +86,7 @@ test('J SOURCE_ZIP actual 20 explicit-string cells round-trip all sources, formu
   rows[0][1] = '=HYPERLINK("https://example.invalid","ticket")';
   rows[1][1] = ' <票据>&"\'\t\r\n😀 _x0041_ _x005F_ ';
   const bytes = createReceiptWorkbook(rows), read = verifyReceiptWorkbook(bytes, rows);
-  assert(bytes.length < 262144); assert.equal(read.cells, 20); assert.equal(read.sheet, 'Travel mini table');
+  assert(bytes.length < 262144); assert.equal(read.cells, 20); assert.equal(read.sheet, '差旅小表');
   assert.deepEqual(read.rows, [receiptHeaders, ...rows]);
 });
 for (const item of ['_x0041_', '_x0041_x0042_', '_x005F_x0041_'])

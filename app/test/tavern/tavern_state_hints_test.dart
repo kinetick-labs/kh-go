@@ -38,54 +38,54 @@ class _Drawn extends PreviewTavern {
 const _schema = <String, Object?>{
   'type': 'object',
   'properties': {
-    'Favor': {'type': 'integer', 'minimum': -100, 'maximum': 100, 'x-dsh-show': 'bar'},
-    'Stamina': {'type': 'integer', 'x-dsh-show': 'number'},
-    'Mood': {
+    '好感': {'type': 'integer', 'minimum': -100, 'maximum': 100, 'x-dsh-show': 'bar'},
+    '体力': {'type': 'integer', 'x-dsh-show': 'number'},
+    '心情': {
       'type': 'array',
       'items': {'type': 'string'},
       'x-dsh-show': 'tags',
     },
-    'Backpack': {
+    '背包': {
       'type': 'array',
       'items': {
         'type': 'object',
         'properties': {
-          'Name': {'type': 'string'},
-          'count': {'type': 'integer'},
+          '名称': {'type': 'string'},
+          '数量': {'type': 'integer'},
         },
       },
       'x-dsh-show': 'inventory',
     },
-    'Quest': {
+    '任务': {
       'type': 'array',
       'items': {'type': 'string'},
       'x-dsh-show': 'list',
     },
-    'Now': {
+    '此刻': {
       'type': 'object',
       'properties': {
-        'Time': {'type': 'string'},
-        'Location': {'type': 'string'},
+        '时间': {'type': 'string'},
+        '地点': {'type': 'string'},
       },
       'x-dsh-show': 'line',
     },
-    'Name': {'type': 'string', 'x-dsh-show': 'bar'}, // does not fit: drawn plainly
-    'Secret': {'type': 'string', 'x-dsh-show': 'line', 'x-dsh-hidden': true},
+    '名字': {'type': 'string', 'x-dsh-show': 'bar'}, // does not fit: drawn plainly
+    '秘密': {'type': 'string', 'x-dsh-show': 'line', 'x-dsh-hidden': true},
   },
 };
 
 const _values = <String, Object?>{
-  'Favor': 50,
-  'Stamina': 8,
-  'Mood': ['Calm', 'A bit hungry'],
-  'Backpack': [
-    {'Name': 'Key', 'count': 1},
-    {'Name': 'Half a map', 'count': 2},
+  '好感': 50,
+  '体力': 8,
+  '心情': ['平静', '有点饿'],
+  '背包': [
+    {'名称': '钥匙', '数量': 1},
+    {'名称': '半张地图', '数量': 2},
   ],
-  'Quest': ['Find the lighthouse', 'Give the letter to the innkeeper'],
-  'Now': {'Time': 'Evening', 'Location': 'Inn'},
-  'Name': 'A Lan',
-  'Secret': 'She is the lighthouse keeper',
+  '任务': ['找到灯塔', '把信交给旅店老板'],
+  '此刻': {'时间': '傍晚', '地点': '旅店'},
+  '名字': '阿岚',
+  '秘密': '她就是灯塔守',
 };
 
 Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
@@ -109,7 +109,7 @@ Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
   await tester.pumpAndSettle();
 }
 
@@ -134,7 +134,7 @@ void main() {
         },
       };
       expect(tavernStateSchemaAt(schema, '/a~1b/0'), {'x-dsh-show': 'line'});
-      expect(tavernStateSchemaAt(schema, '/npc/A-Lan/bond')?['maximum'], 10);
+      expect(tavernStateSchemaAt(schema, '/npc/阿岚/bond')?['maximum'], 10);
       expect(tavernStateSchemaAt(schema, '/a~1b/x'), isNull);
       expect(tavernStateSchemaAt(schema, '/missing'), isNull);
       expect(tavernStateSchemaAt(null, '/a'), isNull);
@@ -161,88 +161,88 @@ void main() {
     });
 
     test('a bag: names, objects with a count, or name to count', () {
-      expect(tavernStateGoods(['Key', 'Match']), [(name: 'Key', count: null), (name: 'Match', count: null)]);
+      expect(tavernStateGoods(['钥匙', '火柴']), [(name: '钥匙', count: null), (name: '火柴', count: null)]);
       expect(
         tavernStateGoods([
           {'name': 'key', 'count': 3},
-          {'Name': 'Map'},
+          {'名称': '地图'},
           {'weight': 2},
         ]),
-        [(name: 'key', count: 3), (name: 'Map', count: null), (name: '2', count: null)],
+        [(name: 'key', count: 3), (name: '地图', count: null), (name: '2', count: null)],
       );
       expect(
         tavernStateGoods({
-          'Key': 1,
-          'Letter': true,
-          'Lamp': {'count': 2},
-          'Note': 'old',
+          '钥匙': 1,
+          '信': true,
+          '灯': {'数量': 2},
+          '纸条': '旧的',
         }),
-        [(name: 'Key', count: 1), (name: 'Letter', count: null), (name: 'Lamp', count: 2), (name: 'Note: old', count: null)],
+        [(name: '钥匙', count: 1), (name: '信', count: null), (name: '灯', count: 2), (name: '纸条：旧的', count: null)],
       );
-      expect(tavernStateLine({'Time': 'Evening', 'Location': 'Inn', 'Weather': null}), 'Evening · Inn');
+      expect(tavernStateLine({'时间': '傍晚', '地点': '旅店', '天气': null}), '傍晚 · 旅店');
       expect(
         tavernStateEntries({
-          'Main quest': 'Find the lighthouse',
-          'Side quest': ['Deliver letter'],
+          '主线': '找灯塔',
+          '支线': ['送信'],
         }),
-        ['Main quest: Find the lighthouse', 'Side quest: Deliver letter'],
+        ['主线：找灯塔', '支线：送信'],
       );
     });
   });
 
-  testWidgets('Status draws each field the way the card asks', (tester) async {
-    await _openState(tester, _Drawn(Map.of(_values), _schema, hidden: const ['/Secret']));
+  testWidgets('状态 draws each field the way the card asks', (tester) async {
+    await _openState(tester, _Drawn(Map.of(_values), _schema, hidden: const ['/秘密']));
 
     // A bar, filled between the schema's ends, its number beside it.
-    final bar = find.byKey(const ValueKey('tavern-state-bar-/Favor'));
+    final bar = find.byKey(const ValueKey('tavern-state-bar-/好感'));
     expect(bar, findsOneWidget);
-    expect(find.descendant(of: _row('Favor'), matching: find.text('50')), findsOneWidget);
+    expect(find.descendant(of: _row('好感'), matching: find.text('50')), findsOneWidget);
     final fill = tester.widget<FractionallySizedBox>(
       find.descendant(of: bar, matching: find.byType(FractionallySizedBox)),
     );
     expect(fill.widthFactor, closeTo(0.75, 1e-9));
 
     // A number as itself; tags as capsules, never opened.
-    expect(find.descendant(of: _row('Stamina'), matching: find.text('8')), findsOneWidget);
-    final tags = find.byKey(const ValueKey('tavern-state-tags-/Mood'));
-    expect(find.descendant(of: tags, matching: find.text('Calm')), findsOneWidget);
-    expect(find.descendant(of: tags, matching: find.text('A bit hungry')), findsOneWidget);
-    expect(find.descendant(of: _row('Mood'), matching: find.byIcon(AppIcons.disclosure)), findsNothing);
+    expect(find.descendant(of: _row('体力'), matching: find.text('8')), findsOneWidget);
+    final tags = find.byKey(const ValueKey('tavern-state-tags-/心情'));
+    expect(find.descendant(of: tags, matching: find.text('平静')), findsOneWidget);
+    expect(find.descendant(of: tags, matching: find.text('有点饿')), findsOneWidget);
+    expect(find.descendant(of: _row('心情'), matching: find.byIcon(AppIcons.disclosure)), findsNothing);
 
     // A bag: a cell for each thing, how many when more than one.
-    final goods = find.byKey(const ValueKey('tavern-state-goods-/Backpack'));
-    expect(find.descendant(of: goods, matching: find.text('Key')), findsOneWidget);
-    expect(find.descendant(of: goods, matching: find.text('Half a map')), findsOneWidget);
+    final goods = find.byKey(const ValueKey('tavern-state-goods-/背包'));
+    expect(find.descendant(of: goods, matching: find.text('钥匙')), findsOneWidget);
+    expect(find.descendant(of: goods, matching: find.text('半张地图')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('×2')), findsOneWidget);
     expect(find.descendant(of: goods, matching: find.text('×1')), findsNothing);
-    expect(find.descendant(of: _row('Backpack'), matching: find.text('2 items')), findsOneWidget);
+    expect(find.descendant(of: _row('背包'), matching: find.text('2 项')), findsOneWidget);
 
     // A list a line each; time and place on one line.
-    final list = find.byKey(const ValueKey('tavern-state-list-/Quest'));
-    expect(find.descendant(of: list, matching: find.text('Give the letter to the innkeeper')), findsOneWidget);
-    expect(find.descendant(of: _row('Now'), matching: find.text('Evening · Inn')), findsOneWidget);
+    final list = find.byKey(const ValueKey('tavern-state-list-/任务'));
+    expect(find.descendant(of: list, matching: find.text('把信交给旅店老板')), findsOneWidget);
+    expect(find.descendant(of: _row('此刻'), matching: find.text('傍晚 · 旅店')), findsOneWidget);
 
     // A hint the value does not fit is drawn plainly; a spoiler stays folded.
-    expect(find.descendant(of: _row('Name'), matching: find.text('A Lan')), findsOneWidget);
-    expect(find.byKey(const ValueKey('tavern-state-bar-/Name')), findsNothing);
-    expect(find.text('She is the lighthouse keeper'), findsNothing);
+    expect(find.descendant(of: _row('名字'), matching: find.text('阿岚')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tavern-state-bar-/名字')), findsNothing);
+    expect(find.text('她就是灯塔守'), findsNothing);
 
     // Still opens whole to read or change.
-    await tester.tap(_row('Backpack'));
+    await tester.tap(_row('背包'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-variable-whole')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-state-edit')), findsOneWidget);
   });
 
-  testWidgets('Search finds a drawn field by what it shows', (tester) async {
+  testWidgets('搜 finds a drawn field by what it shows', (tester) async {
     await _openState(tester, _Drawn(Map.of(_values), _schema));
 
-    await tester.enterText(find.byKey(const ValueKey('tavern-state-search')), 'Inn');
+    await tester.enterText(find.byKey(const ValueKey('tavern-state-search')), '旅店');
     await tester.pumpAndSettle();
-    expect(_row('/Now'), findsOneWidget);
-    expect(_row('/Quest'), findsOneWidget); // Give the letter to the innkeeper
-    expect(_row('/Favor'), findsNothing);
+    expect(_row('/此刻'), findsOneWidget);
+    expect(_row('/任务'), findsOneWidget); // 把信交给旅店老板
+    expect(_row('/好感'), findsNothing);
     // A drawn field is whole: its parts are not rows of their own.
-    expect(_row('/Now/Location'), findsNothing);
+    expect(_row('/此刻/地点'), findsNothing);
   });
 }

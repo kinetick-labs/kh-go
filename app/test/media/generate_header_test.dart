@@ -105,7 +105,7 @@ void main() {
   });
 
   group('what the app writes', () {
-    test('image: the quality\'s own value after quality=, the model with its marker', () {
+    test('image: the quality\'s own value after 质量=, the model with its marker', () {
       const header = GenerateHeader(
         kind: GenerateKind.image,
         aspect: '1:1',
@@ -113,7 +113,7 @@ void main() {
         quality: '2k',
         model: GenerateModelTag('Seedream 5.0', service: 'ark', id: 'doubao-seedream-5-0-pro'),
       );
-      expect(header.message('Draw a cat'), '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\nDraw a cat');
+      expect(header.message('画一只猫'), '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕\n画一只猫');
     });
 
     test('video: aspect, then length, then resolution, then the model; no sound', () {
@@ -124,7 +124,7 @@ void main() {
         resolution: '720p',
         model: GenerateModelTag('Seedance 2.0', service: 'ark', id: 'doubao-seedance-2-0'),
       );
-      expect(header.message('Zoom in'), '〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\nZoom in');
+      expect(header.message('镜头推近'), '〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕\n镜头推近');
     });
 
     test('empty option sets: those fields are left out, nothing made up', () {
@@ -133,12 +133,12 @@ void main() {
         count: 1,
         model: GenerateModelTag('Gemini 2.5 Flash Image', service: 'google', id: 'gemini-2.5-flash-image'),
       );
-      expect(header.message('Cat'), '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\nCat');
+      expect(header.message('猫'), '〔生成图像 · 1 张 · Gemini 2.5 Flash Image〈google/gemini-2.5-flash-image〉〕\n猫');
     });
 
     test('the description goes as it is, and comes back as it is', () {
       const header = GenerateHeader(kind: GenerateKind.image, count: 2);
-      const description = '  First line\n\n Third line ';
+      const description = '  第一行\n\n  第三行  ';
       final parsed = GenerateHeader.parse(header.message(description))!;
       expect(parsed.description, description);
       expect(parsed.header, header);
@@ -150,22 +150,22 @@ void main() {
         GenerateHeader(kind: GenerateKind.image, aspect: '0:1'),
         GenerateHeader(kind: GenerateKind.image, count: 5),
         GenerateHeader(kind: GenerateKind.video, resolution: '4k'),
-        GenerateHeader(kind: GenerateKind.image, model: GenerateModelTag('〔Strange〕 · Name')),
+        GenerateHeader(kind: GenerateKind.image, model: GenerateModelTag('〔怪〕 · 名')),
         GenerateHeader(
           kind: GenerateKind.image,
           model: GenerateModelTag('Demo', service: 'Office', id: 'x'),
         ),
       ]) {
-        expect(() => header.message('Cat'), throwsA(isA<GenerateHeaderException>()), reason: '$header');
-        expect(header.tryMessage('Cat').text, isNull);
+        expect(() => header.message('猫'), throwsA(isA<GenerateHeaderException>()), reason: '$header');
+        expect(header.tryMessage('猫').text, isNull);
       }
       expect(const GenerateHeader(kind: GenerateKind.image).tryMessage('   ').code, 'missing_prompt');
-      expect(const GenerateHeader(kind: GenerateKind.image).tryMessage('Cat' * 1366).code, 'too_long');
+      expect(const GenerateHeader(kind: GenerateKind.image).tryMessage('猫' * 1366).code, 'too_long');
     });
 
     test('a label the header can carry, and one it can\'t', () {
       expect(GenerateModelTag.expressible('GPT Image 2'), isTrue);
-      expect(GenerateModelTag.expressible('Qwen Image 3.0'), isTrue);
+      expect(GenerateModelTag.expressible('通义千问图像 3.0'), isTrue);
       expect(GenerateModelTag.expressible('1.5p'), isFalse);
       expect(GenerateModelTag.expressible('3:4'), isFalse);
       expect(GenerateModelTag.expressible('质量=high'), isFalse);

@@ -3,12 +3,12 @@
 // preview PNG, using POST /api/workshop/v1/admin/submissions/<sid>/rework.
 //
 // Known targets (verified against https://go.chimneys.ai/market/workshop.json):
-//   1. companion/companion-6b03fd ("Little Fat Fish", v1.0.0, author MAO Fluffy Home)
+//   1. companion/companion-6b03fd ("小肥鱼", v1.0.0, author MAO绒绒家园)
 //      - Live2D sprite atlas only (no character/preview.png inside ZIP).
 //      - Capture a static <=512x512 PNG via App WorkshopCompanionAutoCover / Cubism stage.
-//   2. companion/companion-e0deac ("Big Fat Fish - Small", v1.0.0, author yumekieta-crypto)
+//   2. companion/companion-e0deac ("大肥鱼-小体型", v1.0.0, author yumekieta-crypto)
 //      - Uses the exact same Live2D model & 5 texture sheets as sibling
-//        companion/companion-b92a2e ("Big Fat Fish - standard build"), which already ships
+//        companion/companion-b92a2e ("大肥鱼-标准体型"), which already ships
 //        a verified 292 KB character/preview.png.
 //      - You may either capture a dedicated small-body frame or download the
 //        public preview PNG from companion/companion-b92a2e and pass it via --item.
@@ -46,7 +46,7 @@ const { values } = parseArgs({
     item: { type: 'string', multiple: true, default: [] },
     sid: { type: 'string', multiple: true, default: [] },
     version: { type: 'string', multiple: true, default: [] },
-    reason: { type: 'string', default: 'Admin fills in the early partner public preview image' },
+    reason: { type: 'string', default: '管理员补齐早期伙伴公开预览图' },
     'dry-run': { type: 'boolean', default: false },
     apply: { type: 'boolean', default: false },
     offline: { type: 'boolean', default: false },

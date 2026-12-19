@@ -4,8 +4,16 @@
 # signing profile exist.
 name: OHOS compile
 
-# Manual only: push triggers are disabled so CI stays Android-only.
+# On main it runs after a merge, not on pull requests, so no PR waits for the macOS runner;
+# a change to the shared app that breaks the HarmonyOS build shows up on main's run.
 on:
+  push:
+    branches: [main, 'claude/harmonyos-ohos', 'ohos/**']
+    paths:
+      - 'app/**'
+      - 'packages/**'
+      - 'tooling/ohos/**'
+      - '.github/workflows/ohos-compile.yml'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -28,7 +36,6 @@ jobs:
     env:
       FLUTTER_OHOS_TAG: 3.47.9-ohos-1.0.0
       FLUTTER_OHOS_COMMIT: e5f752df3e25ec897da3c98a74bcced7c21b0bd3
-      DSH_OHOS_BUILD: '1'
     steps:
       - name: Validate the requested source commit
         if: inputs.source_sha != ''

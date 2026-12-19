@@ -52,7 +52,7 @@ void main() {
 
     test('ADJ-2 production retry flavor must differ at 16 and 20 seconds', () {
       final start = DateTime(2026, 10, 20, 15);
-      final activity = RunActivity(kind: ActivityKind.retry, title: 'Retrying', since: start, turnStart: start);
+      final activity = RunActivity(kind: ActivityKind.retry, title: '重试中', since: start, turnStart: start);
       final a = activityFlavor(activity, start.add(const Duration(seconds: 16)))!;
       final b = activityFlavor(activity, start.add(const Duration(seconds: 20)))!;
       expect(b.text, isNot(a.text));
@@ -60,7 +60,7 @@ void main() {
 
     test('ADJ-3 production compaction flavor must differ at 72 and 76 seconds', () {
       final start = DateTime(2026, 10, 20, 15);
-      final activity = RunActivity(kind: ActivityKind.compaction, title: 'Compressing', since: start, turnStart: start);
+      final activity = RunActivity(kind: ActivityKind.compaction, title: '压缩中', since: start, turnStart: start);
       final a = activityFlavor(activity, start.add(const Duration(seconds: 72)))!;
       final b = activityFlavor(activity, start.add(const Duration(seconds: 76)))!;
       expect(b.text, isNot(a.text));
@@ -153,7 +153,7 @@ void main() {
         final start = DateTime(2026, 10, 20, 5, 59, 50).add(Duration(milliseconds: ms));
         final a = RunActivity(
           kind: ActivityKind.thinking,
-          title: 'Thinking',
+          title: '思考中',
           since: start,
           turnStart: plainStart(start.subtract(const Duration(minutes: 1))),
         );
@@ -166,7 +166,7 @@ void main() {
       while (!rareTurn(start)) {
         start = start.add(const Duration(milliseconds: 1));
       }
-      final a = RunActivity(kind: ActivityKind.thinking, title: 'Thinking', since: start, turnStart: start, firstStep: true);
+      final a = RunActivity(kind: ActivityKind.thinking, title: '思考中', since: start, turnStart: start, firstStep: true);
       final lines = shown(a, 0, 40);
       expect(rarePhrases.toSet().containsAll(lines), isTrue);
       expectNoRepeat(lines, 'rare');

@@ -596,7 +596,7 @@ void main() {
     h.expectNoGeneration();
   });
 
-  test('message data shares KH Go validation while ordinary sibling writes preserve runtime', () async {
+  test('message data shares DSH validation while ordinary sibling writes preserve runtime', () async {
     final h = await ScriptFixture.open();
     final character = await h.card('State', greeting: 'state greeting', extensions: scriptStateExtension());
     final chat = await h.engine.createChat(character);

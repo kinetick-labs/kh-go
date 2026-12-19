@@ -1,16 +1,16 @@
-// Parsing and decoding of dsh-go share links (does not depend on Discourse; can be tested standalone).
+// dsh-go 分享链接的解析与解码（不依赖 Discourse，可单独测试）。
 //
-// Format matches the App (app/lib/share_code/share_link.dart, share_codec.dart,
-// spec see docs/design/sharing.md):
+// 格式与 App 一致（app/lib/share_code/share_link.dart、share_codec.dart，
+// 规范见 docs/design/sharing.md）：
 //
 //   dshgo://share/<kind>?p=<code>              kind = plugin | profile
-//   dshgo://share/profile?gist=<id>&c=<sum>    large configuration that doesn't fit in a link
-//   <landing page>#p=<code>                      web form, kind is in code
-//   <landing page>#gist=<id>&c=<sum>
+//   dshgo://share/profile?gist=<id>&c=<sum>    放不进链接的大配置
+//   <落地页>#p=<code>                          网页形式，kind 在 code 里
+//   <落地页>#gist=<id>&c=<sum>
 //
 //   code = base64url(deflate-raw(json)) + "." + base64url(sha256(json)[0..6])
 //
-// If the share code format changes, only this file needs editing.
+// 如果分享码格式变了，只需要改这个文件。
 
 const KINDS = ["plugin", "profile"];
 const CODE_RE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{8}$/;
@@ -20,7 +20,7 @@ const APP_RE = /^dshgo:\/\/share\/([^?#]*)(?:\?([^#]*))?/i;
 const MAX_CODE_CHARS = 1024 * 1024;
 const MAX_BODY_BYTES = 1024 * 1024;
 
-// Regex to find dshgo://share/... in plain text (for global matching).
+// 在纯文本里找 dshgo://share/… 的正则（全局匹配用）。
 export const APP_LINK_TEXT_RE = /dshgo:\/\/share\/[A-Za-z0-9_.\-\/?=&%]+/gi;
 
 function landingKey(url) {
@@ -46,8 +46,8 @@ function fromParams(params, kind) {
 }
 
 /**
- * Parse a link; returns null when it is not a share link.
- * Returns { kind, code, gistId, gistSum }; for the web form, kind is null (known only after decoding).
+ * 解析一个链接；不是分享链接时返回 null。
+ * 返回 { kind, code, gistId, gistSum }，网页形式的 kind 为 null（解码后才知道）。
  */
 export function parseShareLink(href, landingUrls = []) {
   if (typeof href !== "string") {
@@ -79,7 +79,7 @@ export function parseShareLink(href, landingUrls = []) {
   return fromParams(new URLSearchParams(value.slice(hashAt + 1)), null);
 }
 
-/** Links opened in the App (same as ShareLink.appLink). Returns null when kind is unknown. */
+/** 在 App 里打开的链接（与 ShareLink.appLink 相同）。kind 未知时返回 null。 */
 export function appLinkFor(link) {
   if (link.gistId) {
     return `dshgo://share/profile?gist=${link.gistId}&c=${link.gistSum}`;
@@ -135,7 +135,7 @@ async function inflateRaw(bytes) {
   return body;
 }
 
-/** Decodes and validates code, returning a JSON object; throws on corruption. */
+/** 解码并校验 code，返回 JSON 对象；损坏时抛错。 */
 export async function decodeShareCode(code) {
   if (!CODE_RE.test(code || "") || code.length > MAX_CODE_CHARS) {
     throw new Error("malformed");
@@ -145,7 +145,7 @@ export async function decodeShareCode(code) {
   }
   const dot = code.indexOf(".");
   const body = await inflateRaw(base64UrlToBytes(code.slice(0, dot)));
-  // Checksums are available only in a secure context (https); when SubtleCrypto is unavailable, skip verification and use for display only
+  // 校验和只在安全上下文（https）可用；拿不到 SubtleCrypto 时跳过校验，只用于展示
   if (globalThis.crypto?.subtle) {
     const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", body));
     if (bytesToBase64Url(digest.slice(0, 6)) !== code.slice(dot + 1)) {
@@ -171,7 +171,7 @@ function count(value) {
 }
 
 /**
- * Decoded JSON → what the card should display.
+ * 解码后的 JSON → 卡片要显示的内容。
  * { kind, title, author, version, summary, counts: { plugins, skills, presets } }
  */
 export function describePayload(json) {

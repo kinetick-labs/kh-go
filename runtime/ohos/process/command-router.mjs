@@ -37,23 +37,23 @@ export class CommandRouter {
     if (policy && backend && !accepts(backend, policy)) {
       backend = backend !== this.linux ? this.linux : undefined;
       if (!accepts(backend, policy)) throw error('ERR_OHOS_BACKEND_CONFINEMENT',
-        'This command backend does not yet support this workspace authorization and restricted mode; please connect a computer to run it');
+        '此命令后端尚未支持本次工作区授权与受限模式；请连接电脑执行');
     }
     return backend;
   }
   spawnPlugin(spec) {
-    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', 'Plugin command service is closed');
+    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', '插件命令服务已关闭');
     if (isNode(spec.argv[0])) return this.pluginNode.spawn({ ...spec, argv: ['node', ...spec.argv.slice(1)] });
     const backend = this.select(spec.argv);
-    if (!backend) throw error('ERR_OHOS_NO_SPAWN', 'This command requires an available in-app Linux backend; you can also connect to a computer to run it');
+    if (!backend) throw error('ERR_OHOS_NO_SPAWN', '此命令需要可用的 App 内 Linux 后端；也可连接电脑执行');
     return backend.spawn(spec);
   }
   spawn(spec) {
-    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', 'Command service is closed');
+    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', '命令服务已关闭');
     return this.virtual.spawn(spec);
   }
   prepare(...args) {
-    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', 'Command service is closed');
+    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', '命令服务已关闭');
     return this.virtual.prepare(...args);
   }
   async resolveExecutable(command, env, signal) {
@@ -66,7 +66,7 @@ export class CommandRouter {
   }
   terminalEnvironment(...args) { return this.virtual.terminalEnvironment(...args); }
   spawnTerminal(...args) {
-    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', 'Command service is closed');
+    if (this.closed) throw error('ERR_OHOS_PROCESS_CLOSED', '命令服务已关闭');
     return this.virtual.spawnTerminal(...args);
   }
   dispose() {
@@ -76,7 +76,7 @@ export class CommandRouter {
     return this.#disposePromise = (async () => {
       const results = await Promise.allSettled([...new Set([this.pluginNode, this.nativePython, this.linux].filter(Boolean))].map(x => x.dispose()));
       const errors = results.filter(x => x.status === 'rejected').map(x => x.reason);
-      if (errors.length) throw new AggregateError(errors, 'Not all command backend resources are closed');
+      if (errors.length) throw new AggregateError(errors, '命令后端资源未全部关闭');
       // The virtual owner may remove its private temporary root only after
       // every other provider sharing that root has really finished.
       await this.virtual.dispose();
@@ -94,7 +94,7 @@ export function bindPluginCommands(runtime) {
 }
 export function spawnPluginCommand(spec) {
   const owners = new Set([...bindings.values()].filter(runtime => !runtime.closed));
-  if (!owners.size) throw error('ERR_OHOS_NO_SPAWN', 'The plugin command service is not ready yet');
-  if (owners.size !== 1) throw error('ERR_OHOS_PROCESS_OWNER', 'Multiple plugin command backends are available; use the command service of the relevant context');
+  if (!owners.size) throw error('ERR_OHOS_NO_SPAWN', '插件命令服务尚未就绪');
+  if (owners.size !== 1) throw error('ERR_OHOS_PROCESS_OWNER', '多个插件命令后端可用；请使用所属上下文的命令服务');
   return owners.values().next().value.spawnPlugin(spec);
 }

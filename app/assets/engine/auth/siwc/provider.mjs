@@ -532,7 +532,7 @@ export function registerSiwcProvider({ llm, oauth, getAttachments = () => undefi
     async prepareCall(provider, id, signal) {
       const accountSignal = account.signal
       const model = await this.resolveModel(provider, id, signal)
-      // KH Go projects history with these same capabilities before dispatch.
+      // DSH projects history with these same capabilities before dispatch.
       const input = [...model.inputModalities]
       return { model, stream: (options) => this.#stream(options, input, accountSignal) }
     }

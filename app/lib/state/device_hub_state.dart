@@ -1,4 +1,4 @@
-// Devices signed in to the active host (KH Go 0.3 `deviceHub/*`).
+// Devices signed in to the active host (DSH 0.3 `deviceHub/*`).
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -17,12 +17,12 @@ import 'local_web_screen.dart';
 import 'web_target.dart';
 import 'web_view_page.dart';
 
-/// Where the active host's KH Go Web can be opened from.
+/// Where the active host's DSH Web can be opened from.
 sealed class DshWebAccess {
   const DshWebAccess();
 }
 
-/// Local: the on-device engine's `dsh web` ([LocalWebScreen] handles a
+/// 本机: the on-device engine's `dsh web` ([LocalWebScreen] handles a
 /// stopped engine itself).
 final class LocalDshWeb extends DshWebAccess {
   const LocalDshWeb();
@@ -30,7 +30,7 @@ final class LocalDshWeb extends DshWebAccess {
 
 /// An SSH host: the remote `dsh web` through the app's local forward.
 ///
-/// KH Go's browser fence accepts any loopback Host, so the WebView can talk to
+/// DSH's browser fence accepts any loopback Host, so the WebView can talk to
 /// `127.0.0.1:<forward port>` directly; the launch token logs it in.
 final class SshDshWeb extends DshWebAccess {
   const SshDshWeb(this.url, this.hostName);
@@ -38,9 +38,9 @@ final class SshDshWeb extends DshWebAccess {
   final String hostName;
 }
 
-/// A KH Go Remote host: its KH Go Web through the Remote tunnel, on the live
+/// A DSH Remote host: its DSH Web through the Remote tunnel, on the live
 /// Noise session ([RemoteWebPage]; Android and iPhone, the Host's Remote
-/// plugin 0.6.6 or later with KH Go Web running). It lands on the home page:
+/// plugin 0.6.6 or later with DSH Web running). It lands on the home page:
 /// the page gets no JavaScript bridge, so no [DshWebTarget].
 final class RelayDshWeb extends DshWebAccess {
   const RelayDshWeb(this.carrier, this.session);
@@ -54,7 +54,7 @@ final class NoDshWeb extends DshWebAccess {
   final String reason;
 }
 
-/// The active host's KH Go Web, if it has one the app can reach.
+/// The active host's DSH Web, if it has one the app can reach.
 final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
   final host = ref.watch(activeHostProvider);
   switch (host.kind) {
@@ -74,7 +74,7 @@ final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
       if (liveDshWebSession(connection) case final session?) {
         return RelayDshWeb(connection!.client.carrier as RemoteTunnelCarrier, session);
       }
-      // Connected without `dsh.web.v1`: an older Remote plugin, or KH Go Web
+      // Connected without `dsh.web.v1`: an older Remote plugin, or DSH Web
       // not running on the Host.
       if (isLiveTunnel(connection)) return NoDshWeb(appL10n.remoteWebHostNotReady);
       return NoDshWeb(appL10n.webConnectHostFirst(ref.watch(hostNameProvider(host)) ?? appL10n.commonRemoteHost));
@@ -92,10 +92,10 @@ final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
   }
 });
 
-/// A page that decides how it is left for KH Go Web: [openDshWeb] from inside
-/// it (its rows that say "Edit this item on web") hands the target to [onOpen]
+/// A page that decides how it is left for DSH Web: [openDshWeb] from inside
+/// it (its rows that say 「在网页版编辑此项」) hands the target to [onOpen]
 /// instead, which lands it and goes there when the page can be left — a page
-/// whose own edits KH Go Web would otherwise race (plugin_config_page.dart).
+/// whose own edits DSH Web would otherwise race (plugin_config_page.dart).
 class DshWebOpenScope extends InheritedWidget {
   const DshWebOpenScope({super.key, required this.onOpen, required super.child});
 
@@ -107,8 +107,8 @@ class DshWebOpenScope extends InheritedWidget {
   bool updateShouldNotify(DshWebOpenScope oldWidget) => false;
 }
 
-/// Opens the active host's official KH Go Web, landing on [target]. In
-/// Web mode the home page itself goes there (no second page on top). Inside
+/// Opens the active host's official DSH Web, landing on [target]. In
+/// 网页模式 the home page itself goes there (no second page on top). Inside
 /// a [DshWebOpenScope] the page around decides.
 void openDshWeb(BuildContext context, WidgetRef ref, {DshWebTarget target = const DshWebTarget()}) {
   if (DshWebOpenScope.maybeOf(context) case final scope?) {

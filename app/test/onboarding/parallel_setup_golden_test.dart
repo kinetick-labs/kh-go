@@ -1,5 +1,5 @@
-// Goldens for first run set up while the runtime unpacks: Want a lighter setup? (and
-// what to put away), Appearance and Connect DeepSeek with the unpack capsule, the sign-in waiting for the runtime, the
+// Goldens for first run set up while the runtime unpacks: 要精简一点吗 (and
+// what to put away), 外观 and 连接 DeepSeek with the unpack capsule, the sign-in waiting for the runtime, the
 // waiting page, a failed unpack's capsule, and the status sheet.
 //
 //   flutter test --update-goldens test/onboarding/parallel_setup_golden_test.dart
@@ -53,7 +53,7 @@ Future<void> _openSheet(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
-/// Compact, Continue, then Tavern and Community ticked.
+/// 精简, 继续, then 酒馆 and 社区 ticked.
 Future<void> _pickSlim(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('slim-option-slim')));
   await tester.pump(const Duration(milliseconds: 300));

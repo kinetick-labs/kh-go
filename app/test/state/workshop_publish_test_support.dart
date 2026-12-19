@@ -16,7 +16,7 @@ import 'workshop_auth_test_support.dart';
 
 const publishSource = WorkshopPublishSource(kind: 'pet', localId: 'user-cat', name: 'Cat');
 WorkshopPublicationInput publishInput({bool rights = true}) => WorkshopPublicationInput(
-  id: 'cat', titleZh: 'Little Cat', titleEn: 'Cat', author: 'Author', license: 'CC0-1.0',
+  id: 'cat', titleZh: '小猫', titleEn: 'Cat', author: 'Author', license: 'CC0-1.0',
   source: 'https://source.example/cat', description: 'A small cat', tags: ['pet'], rightsConfirmed: rights,
 );
 

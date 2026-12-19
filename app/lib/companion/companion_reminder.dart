@@ -12,12 +12,12 @@ typedef CompanionReminderResult = ({MemoryRow task, int acceptedRev, String exec
 final companionRemindersProvider = Provider((_) => const CompanionReminders());
 
 // These complete command forms are deliberately small. Unparsed clauses are
-// retained for clarification; a word such as “reminder” alone grants no action.
+// retained for clarification; a word such as “提醒” alone grants no action.
 List<CompanionReminderPart> parseCompanionReminders(String input) {
   // A separator inside quoted dialogue is not a new instruction to the phone.
   // An unfinished quote stays one clause; do not guess where it ends.
-  const quotes = {'“': '”', '‘': '’', '"': '"', "'": "'"};
-  final separator = RegExp(r'[;\n]+|,\s*then\b', caseSensitive: false);
+  const quotes = {'“': '”', '‘': '’', '「': '」', '『': '』', '"': '"', "'": "'"};
+  final separator = RegExp(r'[；;\n]+|[，,]\s*再');
   final clauses = <String>[];
   var start = 0;
   String? closeQuote;
@@ -55,133 +55,34 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
   for (var index = 0; index < clauses.length; index++) {
     final raw = clauses[index].trim();
     final text = raw
-        .replaceFirst(RegExp(r'[.!]+$'), '')
-        .replaceFirst(
-          RegExp(
-            r'^(?:(?:please(?:\s+help\s+me)?|in\s+real\s+life|in\s+reality|on\s+my\s+phone)[,:]?\s*)+',
-            caseSensitive: false,
-          ),
-          '',
-        )
-        .trim();
+        .replaceFirst(RegExp(r'[。.!！]+$'), '')
+        .replaceFirst(RegExp(r'^(?:请帮我|请|帮我)?(?:现实中|现实里|在我的手机上)?\s*'), '')
+        .replaceFirst(RegExp(r'^(?:另外)?再加一条\s*'), '');
     CompanionReminderCommand? command;
-    var clarify = false;
-
-    final cancel = RegExp(r'^cancel\s+(?:the\s+)?(.+?)\s+reminder$', caseSensitive: false).firstMatch(text);
-    final cancelSource = RegExp(r'^cancel\s+the\s+reminder\s+to\s+(.+)$', caseSensitive: false).firstMatch(text);
-    final cancelExact = RegExp(
-      r'^(?:no\s+need\s+to\s+remind\s+me\s+(?:any\s*more|anymore)|cancel\s+(?:that|the|this)\s+reminder|stop\s+reminding\s+me)$',
-      caseSensitive: false,
-    ).hasMatch(text);
-    final amendPlain = RegExp(r'^change\s+the\s+reminder\s+to\s+(.+)$', caseSensitive: false).firstMatch(text);
-    final amendAfterTarget = RegExp(
-      r'^change\s+the\s+reminder\s+(.+?)\s+to\s+(.+)$',
-      caseSensitive: false,
-    ).firstMatch(text);
-    final amendBeforeTarget = RegExp(
-      r'^change\s+(?:the\s+)?(.+?)\s+reminder\s+to\s+(.+)$',
-      caseSensitive: false,
-    ).firstMatch(text);
-    final amendShort = RegExp(r'^(?:change|move)\s+(?:it\s+)?to\s+(.+)$', caseSensitive: false).firstMatch(text);
-    final amendMatch = amendPlain ?? amendAfterTarget ?? amendBeforeTarget ?? amendShort;
-    final timeBefore = RegExp(
-      r'^(.+?)\s+remind\s+me(?:\s+(?:to\s+)?(.+))?$',
-      caseSensitive: false,
-    ).firstMatch(text);
-    final atTimeTo = RegExp(r'^remind\s+me\s+at\s+(.+?)\s+to\s+(.+)$', caseSensitive: false).firstMatch(text);
-    final atTimeBare = RegExp(r'^remind\s+me\s+at\s+(.+)$', caseSensitive: false).firstMatch(text);
-    final remindBase = RegExp(r'^remind\s+me\s+(?:to\s+)?', caseSensitive: false).firstMatch(text);
-    final bareRemind = RegExp(
-      r'^remind\s+me(?:\s+(?:to\s+)?(.+))?$',
-      caseSensitive: false,
-    ).firstMatch(text);
-
-    if (cancelExact) {
-      command = (operation: 'cancel', text: null, when: null, target: null);
-    } else if (cancel != null) {
-      command = (operation: 'cancel', text: null, when: null, target: cancel.group(1));
-    } else if (cancelSource != null) {
-      command = (operation: 'cancel', text: null, when: null, target: cancelSource.group(1));
-    } else if (amendMatch != null) {
-      String? time;
-      String? target;
-      if (amendPlain != null) {
-        time = amendPlain.group(1);
-      } else if (amendShort != null) {
-        time = amendShort.group(1);
-      } else if (amendAfterTarget != null) {
-        time = amendAfterTarget.group(2);
-        target = amendAfterTarget.group(1)!.replaceFirst(RegExp(r'^for\s+', caseSensitive: false), '');
-      } else if (amendBeforeTarget != null) {
-        time = amendBeforeTarget.group(2);
-        target = amendBeforeTarget.group(1);
-      }
-      if (time != null && _reminderTime(time) != null) {
-        command = (operation: 'amend', text: null, when: time, target: target);
-      } else {
-        clarify = true;
-      }
-    } else if (atTimeTo != null) {
-      if (_reminderTime(atTimeTo.group(1)!) != null) {
-        command = (operation: 'create', text: atTimeTo.group(2)!.trim(), when: atTimeTo.group(1), target: null);
-      } else {
-        clarify = true;
-      }
-    } else if (remindBase != null) {
-      final rest = text.substring(remindBase.end);
-      final separators = RegExp(r'\s+at\s+', caseSensitive: false).allMatches(rest).toList();
-      for (final split in separators.reversed) {
-        final wording = rest.substring(0, split.start).trim();
-        final time = rest.substring(split.end).trim();
-        if (_reminderTime(time) != null) {
-          command = (
-            operation: 'create',
-            text: wording,
-            when: time,
-            target: null,
-          );
-          break;
-        }
-      }
-      if (command == null && atTimeBare != null) {
-        if (_reminderTime(atTimeBare.group(1)!) != null) {
-          // A bare explicit request is saved as waiting for its wording.
-          command = (operation: 'create', text: '', when: atTimeBare.group(1), target: null);
-        } else {
-          clarify = true;
-        }
-      } else if (command == null) {
-        clarify = true;
-      }
-    } else if (timeBefore != null) {
-      final time = timeBefore.group(1)!;
-      final wording = timeBefore.group(2);
-      if (_reminderTime(time) != null) {
-        // A bare explicit request is saved as waiting for its date/time. It is
-        // never scheduled using a default hour or a time guessed from its text.
-        command = (
-          operation: 'create',
-          text: (wording ?? '').trim(),
-          when: time,
-          target: null,
-        );
-      } else if (RegExp(
-        r'^(?:today|tomorrow|tonight|the\s+day\s+after\s+tomorrow|this\s+|next\s+|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{4}-)',
-        caseSensitive: false,
-      ).hasMatch(time)) {
-        clarify = true;
-      }
-    } else if (bareRemind != null && (bareRemind.group(1)?.trim().isNotEmpty ?? false)) {
-      command = (
-        operation: 'create',
-        text: bareRemind.group(1)!.trim(),
-        when: '',
-        target: null,
-      );
-    } else if (RegExp(r'^change\s+(?:that|the)\s+reminder\b', caseSensitive: false).hasMatch(text)) {
-      clarify = true;
-    }
-    if (clarify && command == null) {
+    final before = RegExp(r'^(.+?)提醒我(.*)$').firstMatch(text);
+    final after = RegExp(r'^提醒我(.*)$').firstMatch(text);
+    final amend = RegExp(r'^(?:把(.+?)的提醒|提醒)改(?:到|成)?(.+)$').firstMatch(text);
+    final shortAmend = RegExp(r'^改(?:到|成)?(.+)$').firstMatch(text);
+    final cancel = RegExp(r'^取消(?:(.+?)的)?提醒$').firstMatch(text);
+    final english = RegExp(r'^remind me at (.+?) to (.+)$', caseSensitive: false).firstMatch(text);
+    if (cancel != null || text == '不用提醒了' || text == '取消那条提醒') {
+      command = (operation: 'cancel', text: null, when: null, target: cancel?.group(1));
+    } else if (amend != null && _reminderTime(amend.group(2)!) != null) {
+      command = (operation: 'amend', text: null, when: amend.group(2), target: amend.group(1));
+    } else if (shortAmend != null && _reminderTime(shortAmend.group(1)!) != null) {
+      command = (operation: 'amend', text: null, when: shortAmend.group(1), target: null);
+    } else if (english != null && _reminderTime(english.group(1)!) != null) {
+      command = (operation: 'create', text: english.group(2)!.trim(), when: english.group(1), target: null);
+    } else if (before != null && _reminderTime(before.group(1)!) != null) {
+      command = (operation: 'create', text: before.group(2)!.trim(), when: before.group(1), target: null);
+    } else if (after != null && after.group(1)!.trim().isNotEmpty) {
+      // A bare explicit request is saved as waiting for its date/time. It is
+      // never scheduled using a default hour or a time guessed from its text.
+      command = (operation: 'create', text: after.group(1)!.trim(), when: '', target: null);
+    } else if (amend != null ||
+        english != null ||
+        text.startsWith('那条提醒改') ||
+        (before != null && RegExp(r'^(今天|明天|后天|明早|明晚|周|下周|下下周|下个月|\d{4}-)').hasMatch(before.group(1)!))) {
       command = (operation: 'clarify', text: null, when: null, target: null);
     }
     parts.add((itemNo: index, raw: raw, command: command));
@@ -192,170 +93,91 @@ List<CompanionReminderPart> parseCompanionReminders(String input) {
 typedef _ReminderTime = ({String? date, String? time, String? zone});
 
 _ReminderTime? _reminderTime(String value) {
-  var text = value.trim().replaceAll('’', "'");
+  final text = value.trim().replaceFirstMapped(
+    RegExp(r'^(today|tomorrow)\b', caseSensitive: false),
+    (match) => match.group(1)!.toLowerCase() == 'today' ? '今天' : '明天',
+  );
   if (text.isEmpty) {
     return (date: null, time: null, zone: null);
   }
-  String? zone;
-  final zoneMatch = RegExp(
-    r'(?:^|\s)(UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+)+|[+\-]\d{2}:\d{2})$',
+  final match = RegExp(
+    r'^(今天|明天|后天|明早|明晚|\d{4}-\d{2}-\d{2})?\s*'
+    r'(凌晨|早上|上午|中午|下午|晚上)?\s*'
+    r'(\d{1,2}|[零一二两三四五六七八九十]{1,3})?'
+    r'(?:(?:[:：](\d{2})(?::(\d{2}))?)|(?:点(?:(半)|([零一二两三四五六七八九十\d]{1,3})分?)?))?'
+    r'(?:\s+(UTC|[A-Za-z_]+(?:/[A-Za-z0-9_+\-]+)+|[+\-]\d{2}:\d{2}))?$',
   ).firstMatch(text);
-  if (zoneMatch != null) {
-    zone = zoneMatch.group(1);
-    text = text.substring(0, zoneMatch.start).trim();
-  }
-  String? date;
-  final isoDate = RegExp(r'\b\d{4}-\d{2}-\d{2}\b').firstMatch(text);
-  if (isoDate != null) {
-    date = isoDate.group(0);
-    text = '${text.substring(0, isoDate.start)} ${text.substring(isoDate.end)}'.trim();
-  } else {
-    final dayAfter = RegExp(r'\bthe\s+day\s+after\s+tomorrow\b', caseSensitive: false).firstMatch(text);
-    final relative = RegExp(r'\b(tomorrow|today|tonight)\b', caseSensitive: false).firstMatch(text);
-    if (dayAfter != null) {
-      date = 'the day after tomorrow';
-      text = '${text.substring(0, dayAfter.start)} ${text.substring(dayAfter.end)}'.trim();
-    } else if (relative != null) {
-      date = relative.group(1)!.toLowerCase();
-      text = '${text.substring(0, relative.start)} ${text.substring(relative.end)}'.trim();
-    }
-  }
-  var rest = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
-  rest = rest.replaceFirst(RegExp(r'^(?:at|by|on)\s+'), '').trim();
-  String? period;
-  final wordPeriod = RegExp(
-    r'\b(?:in\s+the\s+|this\s+)?(morning|afternoon|evening|night)\b',
-    caseSensitive: false,
-  ).firstMatch(rest);
-  if (wordPeriod != null) {
-    period = wordPeriod.group(1)!.toLowerCase();
-    rest = '${rest.substring(0, wordPeriod.start)} ${rest.substring(wordPeriod.end)}'.trim();
-  } else {
-    final specialty = RegExp(r'\b(noon|midnight)\b', caseSensitive: false).firstMatch(rest);
-    if (specialty != null) {
-      period = specialty.group(1)!.toLowerCase();
-      rest = '${rest.substring(0, specialty.start)} ${rest.substring(specialty.end)}'.trim();
-    } else {
-      final meridiem = RegExp(r'(?<![A-Za-z])(a\.?m\.?|p\.?m\.?)(?![A-Za-z])').firstMatch(rest);
-      if (meridiem != null) {
-        final marker = meridiem.group(1)!.replaceAll('.', '');
-        period = marker == 'am' ? 'am' : 'pm';
-        rest = '${rest.substring(0, meridiem.start)} ${rest.substring(meridiem.end)}'.trim();
-      }
-    }
-  }
-  rest = rest.replaceAll(RegExp(r'\s+'), ' ').trim();
-  String? hourText;
-  String? minuteText;
-  String? secondText;
-  var hasClockDelimiter = false;
-  final colon = RegExp(r'^(\d{1,2}|[a-z]+)\s*:\s*(\d{2})(?::\s*(\d{2}))?$').firstMatch(rest);
-  if (colon != null) {
-    hourText = colon.group(1);
-    minuteText = colon.group(2);
-    secondText = colon.group(3);
-    hasClockDelimiter = true;
-  } else {
-    final oclock = RegExp(r"^(\d{1,2}|[a-z]+)\s*o'?clock$").firstMatch(rest);
-    if (oclock != null) {
-      hourText = oclock.group(1);
-      hasClockDelimiter = true;
-    } else if (RegExp(r'^(\d{1,2}|[a-z]+)$').hasMatch(rest)) {
-      hourText = rest;
-    } else if (rest.isEmpty && period != null && (period == 'noon' || period == 'midnight')) {
-      hourText = null;
-    } else if (rest.isNotEmpty) {
-      return null;
-    }
-  }
-  var hour = _clockNumber(hourText);
-  if (hourText != null && hour == null) {
+  if (match == null) {
     return null;
   }
-  final minute = minuteText == null ? 0 : int.tryParse(minuteText);
-  final second = int.tryParse(secondText ?? '0')!;
-  if ((minuteText != null && minute == null) || second < 0) {
+  final date = match.group(1);
+  var period = match.group(2);
+  if (date == '明早') {
+    period = '早上';
+  }
+  if (date == '明晚') {
+    period = '晚上';
+  }
+  var hour = _clockNumber(match.group(3));
+  final minuteText = match.group(4) ?? match.group(7);
+  final minuteNumber = _clockNumber(minuteText);
+  if (minuteText != null && minuteNumber == null) {
     return null;
   }
+  final minute = match.group(6) != null ? 30 : minuteNumber ?? 0;
+  final second = int.tryParse(match.group(5) ?? '0')!;
   if (hour == null) {
-    if (period == 'noon' || period == 'midnight') {
-      hour = period == 'noon' ? 12 : 0;
-    } else {
-      return date == null ? null : (date: date, time: null, zone: zone);
-    }
+    return date == null ? null : (date: date, time: null, zone: match.group(8));
   }
-  // Clock numbers need an actual clock delimiter: a colon, o'clock, am/pm,
-  // a period of day, or noon/midnight.
-  if (!hasClockDelimiter && period == null) {
+  // Clock digits need an actual clock delimiter; “明天八” is incomplete.
+  if (!RegExp(r'[:：点]').hasMatch(text)) {
     return null;
   }
-  if (period == 'afternoon' || period == 'evening' || period == 'night' || period == 'pm') {
-    if (hour < 1 || hour > 12) {
-      return null;
-    }
-    if ((period == 'evening' || period == 'night') && hour == 12) {
+  if (period == '下午' || period == '晚上') {
+    if (hour < 1 || hour > 12 || (period == '晚上' && hour == 12)) {
       return null;
     }
     if (hour < 12) {
       hour += 12;
     }
-  } else if (period == 'noon') {
+  } else if (period == '中午') {
     if (hour == 1) {
       hour = 13;
     }
     if (hour < 11 || hour > 13) {
       return null;
     }
-  } else if (period == 'midnight') {
-    if (hour == 12) {
-      hour = 0;
-    }
-  } else if (period == 'am') {
-    if (hour < 1 || hour > 12) {
-      return null;
-    }
-    if (hour == 12) {
-      hour = 0;
-    }
-  } else if (period == 'morning') {
-    if (hour < 1 || hour > 11) {
-      return null;
-    }
+  } else if (period != null && hour > 11) {
+    return null;
   }
-  if (hour > 23 || minute! > 59 || second > 59) {
+  if (hour > 23 || minute > 59 || second > 59) {
     return null;
   }
   final time =
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}'
       '${second == 0 ? '' : ':${second.toString().padLeft(2, '0')}'}';
-  return (date: date, time: time, zone: zone);
+  return (date: date, time: time, zone: match.group(8));
 }
 
 int? _clockNumber(String? text) {
   if (text == null) {
     return null;
   }
-  final value = text.trim().toLowerCase();
-  final digits = int.tryParse(value);
+  final digits = int.tryParse(text);
   if (digits != null) {
     return digits;
   }
-  const numbers = {
-    'zero': 0,
-    'one': 1,
-    'two': 2,
-    'three': 3,
-    'four': 4,
-    'five': 5,
-    'six': 6,
-    'seven': 7,
-    'eight': 8,
-    'nine': 9,
-    'ten': 10,
-    'eleven': 11,
-    'twelve': 12,
-  };
-  return numbers[value];
+  const numbers = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9};
+  if (numbers.containsKey(text)) {
+    return numbers[text];
+  }
+  final parts = text.split('十');
+  if (parts.length != 2) {
+    return null;
+  }
+  final tens = parts[0].isEmpty ? 1 : numbers[parts[0]];
+  final units = parts[1].isEmpty ? 0 : numbers[parts[1]];
+  return tens == null || units == null ? null : tens * 10 + units;
 }
 
 bool _relativeDateInAnotherZone(String? date, Object? zone, Object? phoneZone) =>
@@ -372,9 +194,9 @@ String? _reminderDate(String? word, MemoryRow source) {
     return null;
   }
   final days = switch (word) {
-    'today' || 'tonight' => 0,
-    'tomorrow' || 'tomorrow morning' || 'tomorrow evening' => 1,
-    'the day after tomorrow' => 2,
+    '今天' => 0,
+    '明天' || '明早' || '明晚' => 1,
+    '后天' => 2,
     _ => null,
   };
   if (days != null) {

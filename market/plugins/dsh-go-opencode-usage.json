@@ -2,11 +2,11 @@
   "name": "dsh-go-opencode-usage",
   "version": "0.1.0",
   "title": {
-    "zh": "Go usage quota",
+    "zh": "Go 订阅额度",
     "en": "Go usage"
   },
   "summary": {
-    "zh": "View OpenCode Go usage above the input box",
+    "zh": "在输入框上方看 OpenCode Go 额度",
     "en": "OpenCode Go usage in the composer strip"
   },
   "category": "usage",
@@ -16,7 +16,7 @@
   ],
   "keywords": [
     "OpenCode Go",
-    "subscription quota"
+    "订阅额度"
   ],
   "screenshots": []
 }

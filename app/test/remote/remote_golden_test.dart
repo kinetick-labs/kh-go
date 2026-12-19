@@ -47,7 +47,7 @@ class _FakeActive extends ActiveHostController {
 
 const _lab = SshHostConfig(
   id: 'ssh-lab',
-  name: 'Lab server',
+  name: '实验室服务器',
   host: 'lab.example.com',
   port: 2222,
   user: 'root',
@@ -57,7 +57,7 @@ const _lab = SshHostConfig(
 const _connected = HostLinkStatus(
   HostLinkPhase.connected,
   completed: {...HostLinkStep.values},
-  detail: 'Reused the KH Go already running on the remote host',
+  detail: '复用了远端已在运行的 KH Go',
 );
 
 final _mismatch = HostLinkStatus(
@@ -94,7 +94,7 @@ void main() {
     overrides: () => _remote(hosts: const [], active: HostRef.local, relay: FakeRelayBackend()),
   );
 
-  // Relay turned off: "Coming soon".
+  // Relay turned off: "即将接入".
   goldenBoth(
     'remote_relay_pending',
     () => const RemoteScreen(),
@@ -162,7 +162,7 @@ void main() {
         HostLinkPhase.connecting,
         step: HostLinkStep.startDsh,
         completed: {HostLinkStep.connect, HostLinkStep.verifyHostKey},
-        detail: 'Starting KH Go remotely...',
+        detail: '正在远端启动 KH Go…',
       ),
     ),
     overrides: _remote,
@@ -179,8 +179,8 @@ void main() {
         completed: {HostLinkStep.connect, HostLinkStep.verifyHostKey},
         error: HostLinkError(
           HostLinkErrorKind.dshNotFound,
-          'dsh is not on the host; install it and retry, or fill in the full path in the startup command',
-          detail: 'npm install -g @deepseek-ai/dsh\nExample start command: ~/.nvm/versions/node/v22.0.0/bin/dsh web',
+          '主机上没有 dsh，装好后重试，或在启动命令里填完整路径',
+          detail: 'npm install -g @deepseek-ai/dsh\n启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web',
         ),
       ),
     ),
@@ -217,7 +217,7 @@ void main() {
         status: const HostLinkStatus(
           HostLinkPhase.reconnecting,
           attempt: 2,
-          error: HostLinkError(HostLinkErrorKind.unreachable, 'SSH connection not responding', retryable: true),
+          error: HostLinkError(HostLinkErrorKind.unreachable, 'SSH 连接没有响应', retryable: true),
         ),
       ),
       sessionsProvider.overrideWith(() => FakeSessions(const [])),
@@ -273,7 +273,7 @@ class _DialogLauncher extends StatelessWidget {
               onPressed: () => confirmHostKey(
                 context,
                 HostKeyPrompt(
-                  hostName: 'Computer',
+                  hostName: '电脑',
                   address: sampleSsh.address,
                   key: const PresentedHostKey('ssh-ed25519', 'SHA256:LT+mgCqG77AFbB1kIh6ludgYZ6hBkWPKXA64IJAicIk'),
                 ),

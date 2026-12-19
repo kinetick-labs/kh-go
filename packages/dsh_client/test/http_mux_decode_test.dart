@@ -49,7 +49,7 @@ class _Connection extends DshConnection {
 void main() {
   final rows = List.generate(
     14000,
-    (i) => {'seq': i, 'text': 'Synthetic synthesis $i 😀\n'.padRight(84, '.'), 'done': i.isEven},
+    (i) => {'seq': i, 'text': 'Synthetic 合成 $i 😀\n'.padRight(84, '.'), 'done': i.isEven},
   );
   final large = jsonEncode({'type': 'item', 'streamId': 'history', 'value': rows});
   final small = jsonEncode({'type': 'item', 'streamId': 'other', 'value': 'after snapshot'});

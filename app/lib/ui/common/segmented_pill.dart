@@ -18,16 +18,16 @@ class PillSegment<T> {
   final String label;
 }
 
-/// Capsule segmented control: one capsule-shaped track, with the selected item as a capsule that slides.
+/// 胶囊分段控件:一条胶囊底槽,选中项是一颗会滑动的胶囊。
 ///
 /// ```
-/// (( Follow system) Light Dark)
+/// (( 跟随系统 )  浅色    深色  )
 /// ```
 ///
-/// - Each segment is **equal width**, the slider and the bottom track have the same [inset] on all sides, and both ends are concentric;
-/// - Text is always one line; when it doesn't fit, scale the whole thing down instead of wrapping vertically;
-/// - Tap a segment to select it directly; press and drag the slider left/right; on release it snaps to the nearest segment;
-/// - When [expand] is false, width is based on the longest segment (for inline placement, see
+/// - 各段**等宽**,滑块与底槽四周留同样的 [inset],两端同心;
+/// - 文字永远一行,放不下时整体缩小,不会折成竖排;
+/// - 点一段直接选中;按住滑块左右拖,松手吸附到最近的一段;
+/// - [expand] 为 false 时按最长的一段算宽度(给行内放置用,见
 ///   [SegmentedPill.naturalWidth])。
 class SegmentedPill<T> extends StatefulWidget {
   const SegmentedPill({
@@ -46,7 +46,7 @@ class SegmentedPill<T> extends StatefulWidget {
   /// Null disables the control.
   final ValueChanged<T>? onChanged;
 
-  /// A tap on the segment already selected (a "Custom" one opening its
+  /// A tap on the segment already selected (a 「自定义」 one opening its
   /// editor again); a drag that ends where it began is not one.
   final ValueChanged<T>? onReselect;
 

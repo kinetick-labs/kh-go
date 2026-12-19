@@ -1,4 +1,4 @@
-// Full-page canvas (tavern_canvas.dart): one web view for the whole story, loaded
+// 整页画布 (tavern_canvas.dart): one web view for the whole story, loaded
 // once; messages go in through render(), the reply being written through
 // stream() at most every 50 ms. A long press on a message opens the app's own
 // message menu. If the web view's renderer goes, it loads again and says so.
@@ -54,7 +54,7 @@ typedef TavernCanvasBuilder = Widget Function({
 int tavernWebViewTextZoom(TextScaler scaler, double bodySize) =>
     (100 * scaler.scale(bodySize) / bodySize).round().clamp(50, 300);
 
-/// The libraries card scripts find on the canvas page, as Tavern Assistant's pages
+/// The libraries card scripts find on the canvas page, as 酒馆助手's pages
 /// give them: jQuery, lodash, zod (`z`) and `YAML` (bundled; licences in
 /// THIRD_PARTY_NOTICES.md). Islands get them too.
 final tavernLibrarySourceProvider = FutureProvider.family<String, String>((ref, path) => rootBundle.loadString(path));
@@ -166,7 +166,7 @@ class _TavernCanvasViewState extends ConsumerState<_ChatCanvas> {
     }
   }
 
-  /// The chat's player in the app (Stage › Conversation): what this page's players
+  /// The chat's player in the app (舞台 › 会话): what this page's players
   /// are doing goes there, and what the person does there comes here.
   TavernCanvasAudio? _audio;
 
@@ -496,7 +496,7 @@ class _TavernCanvasViewState extends ConsumerState<_ChatCanvas> {
         ? ref.read(tavernStThemeProvider)?.canvasCss ?? ''
         : '';
     final reading = ref.read(tavernSettingsProvider.select((s) => (s.textSize, s.lineHeight)));
-    // Power-saving rendering: the page is built again with it, the story drawn as it was.
+    // 省电渲染: the page is built again with it, the story drawn as it was.
     final lowPower = ref.read(tavernSettingsProvider.select((s) => s.lowPower));
     final text = theme.colorScheme.onSurface;
     // Card scripts get their libraries first; the page waits for them (and

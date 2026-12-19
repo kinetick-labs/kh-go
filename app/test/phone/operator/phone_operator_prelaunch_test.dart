@@ -9,9 +9,9 @@ import 'package:dsh_app/phone/operator/phone_operator_prelaunch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const listing = '共 3 个应用（名称 · 包名）：\n微信 · com.tencent.mm\nMaps · org.dsh.maps\n商店 · 购物 · org.dsh.shop';
-const before = '屏幕 s1 · 桌面 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] Button 未打开';
-const after = '屏幕 s2 · 故意不同的展示名 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] Button Next';
-const done = '屏幕 s3 · 同一个应用 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] Text 已到达';
+const before = '屏幕 s1 · 桌面 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] 按钮 未打开';
+const after = '屏幕 s2 · 故意不同的展示名 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] 按钮 Next';
+const done = '屏幕 s3 · 同一个应用 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] 文本 已到达';
 
 PhoneOperatorToolOutput nativePlan(String action, String screen, {bool? targetSensitive}) => PhoneOperatorToolOutput(
   '完成 1 步',
@@ -100,7 +100,7 @@ void main() {
         supportsRun: true,
         call: (name, arguments) async {
           calls.add((name, arguments));
-          return const PhoneOperatorToolOutput('手机Task stopped或已结束，后续步骤没有执行。', isError: true);
+          return const PhoneOperatorToolOutput('手机任务已停止或已结束，后续步骤没有执行。', isError: true);
         },
       );
       final initial = PhoneOperatorScreen(background ? before.replaceFirst('s1', 'b1') : before);
@@ -149,11 +149,11 @@ void main() {
     // Matches BackgroundCompactCompletenessTest's real detailed renderer rows and coordinates.
     const detail =
         '屏幕 b2 · 后台屏 · Maps · 竖屏 · 键盘收起 · 共 5 项\n中部\n'
-        '  [1] Button Item 1 @[0,10,100,20]\n'
-        '  [2] Button Item 2 @[0,20,100,30]\n'
-        '  [3] Button Item 3 @[0,30,100,40]\n'
-        '  [4] Button Item 4 @[0,40,100,50]\n'
-        '  [5] Button Item 5 @[0,50,100,60]';
+        '  [1] 按钮 Item 1 @[0,10,100,20]\n'
+        '  [2] 按钮 Item 2 @[0,20,100,30]\n'
+        '  [3] 按钮 Item 3 @[0,30,100,40]\n'
+        '  [4] 按钮 Item 4 @[0,40,100,50]\n'
+        '  [5] 按钮 Item 5 @[0,50,100,60]';
     for (final (status, complete) in [
       ('\n（树扫描完整；已读元素全列出）', true),
       ('', false), // Old detail has no positive scan/serialization evidence.
@@ -207,7 +207,7 @@ void main() {
       expect(result.confirmedActions, ['open', 'key']);
       expect(result.reason, '核对结果');
       expect(result.screen.text, opened.replaceFirst('b2', 'b3'));
-      expect(result.screen.verifyEvidenceRows(['[1] Button Item 1 @[0,10,100,20]']) != null, complete);
+      expect(result.screen.verifyEvidenceRows(['[1] 按钮 Item 1 @[0,10,100,20]']) != null, complete);
     }
   });
 
@@ -326,7 +326,7 @@ void main() {
     final calls = <String>[];
     final initial = PhoneOperatorScreen(before);
     final opened = PhoneOperatorScreen(after);
-    final settings = PhoneOperatorScreen('屏幕 s4 · 设置 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] Text 设置');
+    final settings = PhoneOperatorScreen('屏幕 s4 · 设置 · 竖屏 · 键盘收起 · 共 1 项\n顶部\n  [1] 文本 设置');
     final launch = PhoneOperatorPrelaunch((label: '微信', package: 'com.tencent.mm'), () async {
       calls.add('prelaunch');
       return PhoneOperatorStepResult(PhoneOperatorOutcome.done, opened);
@@ -449,11 +449,11 @@ void main() {
         ('A' * 60, true),
       ])
         (
-          '${page.replaceFirst('共 1 项', '共 2 项')}\n  [2] 输入框 $label',
+          '${page.replaceFirst('共 1 项', '共 2 项')}\n  [2] 输入框 $label = "ready"',
           {
-            'exists': {
-              'text': label,
-              'role': 'input',
+            'text_equals': {
+              'on': {'text': label, 'role': 'input'},
+              'text': 'ready',
             },
           },
           release,
@@ -545,7 +545,7 @@ void main() {
       f.server.add(
         '${jsonEncode(open)}\n'
         '{"do":"tap","on":{"text":"Next","role":"button"},"expect":{"exists":{"text":"已到达"}}}\n'
-        '{"done":true,"evidence":["[1] Text 已到达"]}\n',
+        '{"done":true,"evidence":["[1] 文本 已到达"]}\n',
       );
       f.release.complete(PhoneOperatorToolOutput(screen, openedPackage: package));
       await f.server.close();
@@ -675,11 +675,11 @@ void main() {
       );
       final different = app == 'org.dsh.settings' || app == 'Maps Pro';
       expect(requests, hasLength(2));
-      expect((requests.last['warnings'] as List).single, contains('expectation was not verified'));
+      expect((requests.last['warnings'] as List).single, contains('预期未核实'));
       expect(calls, ['openPackage', if (different) 'run $app']);
       expect(result.confirmedActions, ['open', if (different) 'open']);
       expect(result.steps, hasLength(different ? 2 : 1));
-      expect(result.reason, release ? '新计划继续' : contains('do not open it again'));
+      expect(result.reason, release ? '新计划继续' : contains('不要重复打开'));
     }
   });
 
@@ -729,10 +729,10 @@ void main() {
       );
       expect(requests, hasLength(2));
       expect((requests.last['screens'] as List).last, after);
-      expect((requests.last['warnings'] as List).single, contains('no readable elements'));
+      expect((requests.last['warnings'] as List).single, contains('没有可读元素'));
       expect(calls, ['openPackage', if (!sameApp) 'run']);
       expect(result.confirmedActions, ['open', if (!sameApp) 'open']);
-      expect(result.reason, sameApp ? contains('do not open it again') : '新计划继续');
+      expect(result.reason, sameApp ? contains('不要重复打开') : '新计划继续');
     }
   });
 
@@ -754,7 +754,7 @@ void main() {
       final condition = {
         'gone': {'text': wanted, 'role': ?role, 'index': ?index},
       };
-      final page = '屏幕 s2 · 微信 · 竖屏 · 键盘收起 · 共 2 项（歧义原文加引号）\n  [1] Text $label\n  [2] Button Next';
+      final page = '屏幕 s2 · 微信 · 竖屏 · 键盘收起 · 共 2 项（歧义原文加引号）\n  [1] 文本 $label\n  [2] 按钮 Next';
       final f = Fixture(targetSensitive: false);
       final work = f.run();
       await f.opening.future;
@@ -776,7 +776,7 @@ void main() {
   test('an exact OPEN selector distinguishes a short ellipsis from a possible clipping mark', () async {
     final initial = PhoneOperatorScreen(before);
     for (final (label, genuine) in [('Short…', true), ('${'A' * 59}…', false), ('${'A' * 58}…', false)]) {
-      final page = '屏幕 s2 · 微信 · 竖屏 · 键盘收起 · 共 1 项（歧义原文加引号）\n  [1] Button $label';
+      final page = '屏幕 s2 · 微信 · 竖屏 · 键盘收起 · 共 1 项（歧义原文加引号）\n  [1] 按钮 $label';
       final calls = <String>[];
       final adapter = PhoneOperatorLegacy(call: (tool, _) async {
         calls.add(tool);
@@ -794,16 +794,16 @@ void main() {
   test('a background OPEN can use a visible label beside a bare native role', () async {
     final initial = PhoneOperatorScreen(before.replaceFirst('s1', 'b1'));
     for (final (sibling, reliable) in [
-      ('Button', true),
-      ('Switch', true),
-      ('Button（Selected）', false),
-      ('Button @[0,0,90,30]', false),
-      ('Button ${'x' * 59}…', false),
+      ('按钮', true),
+      ('开关', true),
+      ('按钮（已选）', false),
+      ('按钮 @[0,0,90,30]', false),
+      ('按钮 ${'x' * 59}…', false),
       ('未知角色', false),
     ]) {
       for (final complete in [true, false]) {
         final scan = complete ? '（树扫描完整；已读元素全列出）' : '（树扫描未完整；已读元素全列出）';
-        final seen = '屏幕 b2 · 后台屏 · Maps · 竖屏 · 键盘收起 · 共 2 项\n  [1] Button Next\n  [2] $sibling\n$scan';
+        final seen = '屏幕 b2 · 后台屏 · Maps · 竖屏 · 键盘收起 · 共 2 项\n  [1] 按钮 Next\n  [2] $sibling\n$scan';
         final calls = <String>[];
         final adapter = PhoneOperatorLegacy(call: (tool, args) async {
           calls.add(tool);
@@ -825,42 +825,42 @@ void main() {
     const status = '（树扫描完整；已读元素全列出）';
     for (final (row, condition, release) in <(String, Map<String, Object?>, bool)>[
       (
-        'Button Next',
+        '按钮 Next',
         {
           'exists': {'text': 'Next'},
         },
         true,
       ),
       (
-        'Button Next',
+        '按钮 Next',
         {
           'gone': {'text': 'Search'},
         },
         true,
       ),
       (
-        'Button Next',
+        '按钮 Next',
         {
           'exists': {'text': 'Search'},
         },
         false,
       ),
       (
-        'Button Next @[0,0,100,50]',
+        '按钮 Next @[0,0,100,50]',
         {
           'gone': {'text': 'Next'},
         },
         false,
       ),
       (
-        'Button Next @[0,0,100,50]',
+        '按钮 Next @[0,0,100,50]',
         {
           'exists': {'text': 'Next @[0,0,100,50]'},
         },
         false,
       ),
       (
-        'Button Next（Selected）',
+        '按钮 Next（已选）',
         {
           'exists': {'text': 'Next'},
         },
@@ -935,7 +935,7 @@ void main() {
           final prefix = background ? 'b' : 's';
           final public =
               '屏幕 ${prefix}2 · ${background ? '后台屏 · ' : ''}App · 竖屏 · 键盘收起 · 共 1 项\n'
-              '  [1] Text 已到达'
+              '  [1] 文本 已到达'
               '${background ? '\n（树扫描完整；已读元素全列出）' : ''}'
               '${partial ? '\n提示：页面元素太多' : ''}';
           final initial = PhoneOperatorScreen(before.replaceFirst('s1', '${prefix}1'));
@@ -964,7 +964,7 @@ void main() {
             request: (_, _, _) async* {
               requests++;
               launch.modelSent();
-              yield '{"done":true,"$evidence":["[1] Text 已到达"]}\n';
+              yield '{"done":true,"$evidence":["[1] 文本 已到达"]}\n';
             },
           );
           expect(result.completed, !partial, reason: '$prefix / $partial / $evidence');
@@ -973,7 +973,7 @@ void main() {
           expect(result.confirmedActions, ['open']);
           expect(requests, 1);
           expect(calls, ['openPackage']);
-          if (partial) expect(result.reason, contains('lacks completion evidence'));
+          if (partial) expect(result.reason, contains('缺少完成证据'));
         }
       }
     }
@@ -986,7 +986,7 @@ void main() {
       await f.opening.future;
       f.server.add(
         '{"do":"tap","on":{"text":"Next","role":"button"},"expect":{"exists":{"text":"已到达"}}}\n'
-        '{"done":true,"evidence":["[1] Text 已到达"]}\n',
+        '{"done":true,"evidence":["[1] 文本 已到达"]}\n',
       );
       f.release.complete(PhoneOperatorToolOutput('$after$suffix', openedPackage: 'com.tencent.mm'));
       await f.server.close();
@@ -1017,7 +1017,7 @@ void main() {
       ]);
       expect(f.calls, ['openPackage', 'run']);
       expect(f.server.isClosed, isFalse);
-      f.server.add('{"done":true,"evidence":["[1] Text 已到达"]}\n');
+      f.server.add('{"done":true,"evidence":["[1] 文本 已到达"]}\n');
       await f.server.close();
       final r = await future;
       expect(r.completed, true);
@@ -1052,7 +1052,7 @@ void main() {
       (const PhoneOperatorToolOutput('$after\n提示：页面元素太多', openedPackage: package), true),
       (
         const PhoneOperatorToolOutput(
-          '$after\n提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。',
+          '$after\n提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。',
           openedPackage: package,
         ),
         false,
@@ -1067,7 +1067,7 @@ void main() {
       f.release.complete(response);
       final result = await work;
       expect(result.completed, isFalse);
-      expect(result.reason, contains('Task stopped'));
+      expect(result.reason, contains('任务已停止'));
       expect(result.steps.single.contains('open $package → done'), confirmed);
       if (confirmed) expect(result.screen.text, response.screenBody);
       expect(f.calls, ['openPackage']);

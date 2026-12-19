@@ -86,7 +86,7 @@ class PhoneCore(
     // serial with that body, not a mutable Core-wide field or a fresh lookup when say runs.
     private val executionStatus = ThreadLocal<((() -> Unit) -> Boolean)>()
 
-    /** The overlay's status line; No confirmation stays visible the whole time nothing is asked. */
+    /** The overlay's status line; 免确认 stays visible the whole time nothing is asked. */
     private fun say(owner: PhoneTasks.Owner, text: String) {
         if (!current(owner)) return
         val guard = executionStatus.get() ?: return
@@ -140,7 +140,7 @@ class PhoneCore(
     }
 
     /**
-     * The task's last hard refusal (password field, system settings, no-touch list), for the `handoff` that usually
+     * The task's last hard refusal (密码框, 系统设置, 不碰名单), for the `handoff` that usually
      * follows it: the card says which rule it was. Cleared by a write that went through, a new
      * task, or the handoff it named.
      */
@@ -323,7 +323,7 @@ class PhoneCore(
         }
         if (!live()) return stop("路线完成前原任务已失效。") // l10n:keep replay result
         selections.verified(selection)
-        return Out("Each route step obtained a limited check of the current page's expected state; this does not prove business completion outside the app.", // l10n:keep replay result
+        return Out("路线各步骤均取得当前页面预期状态的有限核对；这不证明应用外部业务完成。", // l10n:keep replay result
             summary = REPLAY, decision = "ok")
     }
 
@@ -396,7 +396,7 @@ class PhoneCore(
         }
         if (!env.enabled()) {
             // l10n:keep agent tool result
-            return ToolOutput("手机操控已在 KH Go 设置里关闭。请用户在 设置 → 手机操控 里打开后重启引擎。", isError = true)
+            return ToolOutput("手机操控已在 DSH 设置里关闭。请用户在 设置 → 手机操控 里打开后重启引擎。", isError = true)
         }
         return null
     }
@@ -583,7 +583,7 @@ class PhoneCore(
         }
         val text = if (name == PhoneToolCatalog.RUN && visible.planResult != null) modelPlanText(visible.planResult, interjections) else buildString {
             // l10n:keep agent tool result
-            for (line in interjections) append("User interjected:  \"").append(line).append("」\n\n")
+            for (line in interjections) append("用户插话：「").append(line).append("」\n\n")
             append(visible.text)
             visible.screen?.let { if (visible.text.isNotEmpty()) append("\n\n"); append(it.text) }
         }
@@ -610,7 +610,7 @@ class PhoneCore(
     private fun modelPlanText(result: PhonePlanResult, interjections: List<String>): String {
         val collected = result.steps.mapNotNull { it.output }
         val message = buildString {
-            for (line in interjections) append("User interjected:  \"").append(line).append("」\n")
+            for (line in interjections) append("用户插话：「").append(line).append("」\n")
             for (body in collected) append(body).append("\n\n")
             if (result.outcome != PlanOutcome.DONE && result.message !in collected) append(result.message.orEmpty())
             if (result.steps.any { it.completed && it.waitedFor == WaitedFor.TIMEOUT && it.step != result.stoppedAt }) {
@@ -644,10 +644,10 @@ class PhoneCore(
         .entries.joinToString("；") { (label, attempts) ->
             val count = if (attempts.size == 1) "" else "（${attempts.size}次）"
             when {
-                attempts.all { it.closed == true } -> "This device turned off \"$label\" $count"
-                attempts.any { it.outcome == null } -> "This device tried to tap \"$label\" $count but got no complete receipt"
-                attempts.any { it.outcome != PlanOutcome.DONE } -> "Local processing of \"$label\" $count has stopped"
-                else -> "This device submitted $count close taps for \"$label\", but disappearance is not confirmed"
+                attempts.all { it.closed == true } -> "本机关了「$label」$count"
+                attempts.any { it.outcome == null } -> "本机尝试点选「$label」$count，未获完整回执"
+                attempts.any { it.outcome != PlanOutcome.DONE } -> "本机处理「$label」$count 已停止"
+                else -> "本机已提交「$label」$count 的关闭点击，尚未确认消失"
             }
         }
 
@@ -1407,7 +1407,7 @@ class PhoneCore(
                         fresh = observed.frame
                             ?: return stopped("补读后没有取得可定位的新屏幕，没有输入；请先看新屏幕。") // l10n:keep
                         if (!fresh.complete || !fresh.targetComplete || fresh.formatted.hidden != 0)
-                            return stopped("The screen reread after the tap is still incomplete; the focused input field couldn't be determined, so no input was made; please check the new screen.") // l10n:keep
+                            return stopped("点击后补读的屏幕仍不完整，无法确定焦点输入框，没有输入；请核对新屏幕。") // l10n:keep
                     }
                     val focused = fresh.formatted.elements.filter { it.kind == ElementKind.INPUT && it.focused }
                     if (focused.size != 1)
@@ -1723,11 +1723,11 @@ class PhoneCore(
         if (!current(owner)) return stoppedOut("apps")
         val all = listed.filter { it.packageName != SafetyRules.OWN_PACKAGE }.sortedBy { it.label }
         val hits = AppMatch.filter(all, q)
-        if (hits.isEmpty()) return Out(if (q == null) "Could not read the app list." else "No app found whose name or package name contains \"$q\".", summary = ui.get("phone_log_apps", "List apps")) // l10n:keep test default
+        if (hits.isEmpty()) return Out(if (q == null) "没读到应用列表。" else "没有找到名称或包名含「$q」的应用。", summary = ui.get("phone_log_apps", "列出应用")) // l10n:keep test default
         val shown = hits.take(MAX_APPS)
         val text = buildString {
             // l10n:keep agent tool result
-            append(if (q == null) "${hits.size} apps in total" else "${hits.size} apps matching \"$q\" ").append("(name · package name")
+            append(if (q == null) "共 ${hits.size} 个应用" else "匹配「$q」的应用 ${hits.size} 个").append("（名称 · 包名）：\n")
             shown.forEach { append(it.label).append(" · ").append(it.packageName).append('\n') }
             // l10n:keep agent tool result
             if (hits.size > shown.size) append("…另有 ${hits.size - shown.size} 个，用 query 缩小范围\n")
@@ -1747,10 +1747,10 @@ class PhoneCore(
             is AppMatch.Result.Found -> Either.Right(r.app)
             is AppMatch.Result.Ambiguous -> Either.Left(
                 // l10n:keep agent tool result
-                " \"$query\"  matches multiple apps; please specify by package name:" + r.candidates.joinToString(";") { "${it.label} · ${it.packageName}" },
+                "「$query」对应多个应用，请用包名指定：" + r.candidates.joinToString("；") { "${it.label} · ${it.packageName}" },
             )
             // l10n:keep agent tool result
-            AppMatch.Result.NotFound -> Either.Left("App not found:  \"$query\". Use apps to check the name or package name.")
+            AppMatch.Result.NotFound -> Either.Left("没找到应用「$query」。用 apps 查一下名称或包名。")
         }
     }
 
@@ -1900,7 +1900,7 @@ class PhoneCore(
         val mainFront = runCatching { env.driver(PhoneScreen.MAIN, owner)?.foregroundPackage() }.getOrNull()
         var decision = "allowed"
         if (mainFront == app.packageName) {
-            val v = safety.confirmation(ui.get("phone_move_background", "This will move \"%1\$s\"  from your screen to a background screen so KH Go can operate there.", app.label), app.packageName, app.label, "move-to-background") // l10n:keep test default
+            val v = safety.confirmation(ui.get("phone_move_background", "这会把「%1\$s」从你的屏幕挪到后台屏，让 DSH 在那里操作。", app.label), app.packageName, app.label, "move-to-background") // l10n:keep test default
             when (val r = safety.resolve(v, scope, owner)) {
                 is SafetyGate.Result.No -> return Out(r.message, error = true, app = app.label, summary = ui.get("phone_log_open_background", "后台屏打开 %1\$s", app.packageName), decision = r.decision) // l10n:keep test default
                 is SafetyGate.Result.Go -> decision = r.decision
@@ -1908,7 +1908,7 @@ class PhoneCore(
         }
         if (!tasks.isCurrent(owner) || Thread.currentThread().isInterrupted) return stoppedOut("open")
         lastScreen = PhoneScreen.BACKGROUND
-        say(owner, ui.get("phone_opening_background", "KH Go is opening \"%1\$s\" on the background screen", app.label)) // l10n:keep test default
+        say(owner, ui.get("phone_opening_background", "DSH 正在后台屏打开「%1\$s」", app.label)) // l10n:keep test default
         if (!current(owner)) return stoppedOut("open")
         // The user may tighten the app list while the original move confirmation is waiting.
         safety.checkOpen(app.packageName, app.label)?.let {
@@ -1948,7 +1948,7 @@ class PhoneCore(
         var userTookOver = false
         if (r.requiresReview) {
             skillTrace.markIncomplete(owner)
-            val unavailable = ui.get("phone_system_review_unavailable", "No manual verification entry point can be provided. The original request was attempted and won't be dispatched again; please inspect the target interface directly.") // l10n:keep test default
+            val unavailable = ui.get("phone_system_review_unavailable", "无法提供人工核对入口。原请求已尝试，不会重复派发；请直接查看目标界面。") // l10n:keep test default
             val gate = env.gate() ?: return Out(r.message + "\n" + unavailable,
                 error = true, app = r.appLabel, summary = summary, decision = "review-unavailable")
             val result = try {
@@ -1956,7 +1956,7 @@ class PhoneCore(
                 val note = env.beforeHandoff(screen, owner)
                 if (!current(owner)) return stoppedAfterSystem(r, summary)
                 val reason = r.message + "\n" + (note?.let { "$it\n" } ?: "") + ui.get("phone_system_review_notice",
-                    "Please first verify whether the original operation has completed; if not, complete it yourself and then tap \"Continue\". KH Go will not send the original request again.") // l10n:keep test default
+                    "请先核对原操作是否已完成；如未完成，请自行完成后点「继续」。DSH 不会再次发送原请求。") // l10n:keep test default
                 scope.userWait { awaitHandoff(owner, screen == PhoneScreen.BACKGROUND) { gate.handoff(reason, HANDOFF_MS, null, owner, it) } }
                     .let { (choice, moved) -> userTookOver = moved; choice }
             } catch (_: InterruptedException) {
@@ -1973,7 +1973,7 @@ class PhoneCore(
             when (result) {
                 HandoffResult.CONTINUE -> {
                     lastScreen = PhoneScreen.MAIN
-                    reviewNote = "\n" + ui.get("phone_system_review_continued", "The user tapped \"Continue\"; subsequent steps follow the current screen reading; the original request was not dispatched again.") // l10n:keep test default
+                    reviewNote = "\n" + ui.get("phone_system_review_continued", "用户已点「继续」；后续以当前读屏为准，未重复派发原请求。") // l10n:keep test default
                 }
                 HandoffResult.STOP -> {
                     tasks.stopIfCurrent(owner, "用户在启动核对时选择了停止") // l10n:keep agent stop reason
@@ -1992,7 +1992,7 @@ class PhoneCore(
         val screen = try {
             if (r.ok) {
                 if (!current(owner)) return stoppedAfterSystem(r, summary)
-                say(owner, ui.get("phone_reading_screen", "KH Go 正在看屏幕")) // l10n:keep test default
+                say(owner, ui.get("phone_reading_screen", "DSH 正在看屏幕")) // l10n:keep test default
                 mainScreenAfter(owner, waitForStable = true)
             } else null
         } catch (_: InterruptedException) {
@@ -2172,7 +2172,7 @@ class PhoneCore(
             else -> {
                 env.notifyFix("a11y")
                 // l10n:keep agent tool result
-                "Accessibility is off, so the screen cannot be read right now: the user has been asked to enable \"KH Go Phone Control\"  in System Settings → Accessibility; once enabled, read the screen again. You can still call apps / open / intent / notify / clipboard / calendar_list."
+                "无障碍没开，暂时看不了屏幕：已请用户在 系统设置 → 无障碍 里打开「DSH 手机操控」，打开后再读屏就行。仍可调用 apps / open / intent / notify / clipboard / calendar_list。"
             }
         }
     }
@@ -2237,12 +2237,12 @@ class PhoneCore(
         // l10n:keep agent tool result
         if (id == null) return Either.Left("缺少 ${actionScreenParameter(tool)}（屏幕号，如 s7）。$hint")
         // l10n:keep agent tool result
-        return Either.Left("Screen number \"$id\" is invalid: main screens start with s (e.g. s7")
+        return Either.Left("屏幕号「$id」不对：主屏以 s 开头（如 s7），后台屏以 b 开头（如 b3）。$hint")
     }
 
     private fun locked(summary: String) =
         // l10n:keep agent tool result
-        Out("手机锁着屏，KH Go 不在锁屏状态下操作。请用户解锁后再说一声。", error = true, summary = summary, decision = "refused:locked")
+        Out("手机锁着屏，DSH 不在锁屏状态下操作。请用户解锁后再说一声。", error = true, summary = summary, decision = "refused:locked")
 
     /** Filter an observation for this invocation. The final tool output separately commits its public id. */
     private fun returnedScreen(driver: PhoneDriver, snapshot: ScreenSnapshot, owner: PhoneTasks.Owner,
@@ -2383,7 +2383,7 @@ class PhoneCore(
         }
         if (env.isLocked()) return locked(summary)
         lastScreen = which
-        say(owner, if (which == PhoneScreen.BACKGROUND) ui.get("phone_reading_background", "KH Go 正在看后台屏") else ui.get("phone_reading_screen", "KH Go 正在看屏幕")) // l10n:keep test default
+        say(owner, if (which == PhoneScreen.BACKGROUND) ui.get("phone_reading_background", "DSH 正在看后台屏") else ui.get("phone_reading_screen", "DSH 正在看屏幕")) // l10n:keep test default
         if (!current(owner)) return stoppedOut(summary)
         val snap = driver.observe(detail = a.bool("detail") == true, image = a.strictBool("image") == true,
             automaticImage = !a.provided("image"))
@@ -2428,7 +2428,7 @@ class PhoneCore(
         }
         if (driver.runtimeFrame(sid!!)?.formatted?.element(list)?.coordinate != null)
             return Out("文字区域只支持 tap 或长按，不能用于输入、滚动或收集。", error = true, summary = summary) // l10n:keep
-        say(owner, ui.get("phone_reading_list", "KH Go 正在滚动读取列表")) // l10n:keep test default
+        say(owner, ui.get("phone_reading_list", "DSH 正在滚动读取列表")) // l10n:keep test default
         if (!current(owner)) return stoppedOut(summary)
         // The driver's paging is not a replay route, but ordinary paging needn't discard
         // the rest of an otherwise useful text draft.
@@ -2559,8 +2559,8 @@ class PhoneCore(
             }
             val actionApp = app ?: ui.get("phone_current_app", "当前应用") // l10n:keep test default
             val sentence = if (plan.method == FocusInput.Method.CLIPBOARD)
-                ui.get("phone_confirm_focus_clipboard", "This will overwrite the system clipboard and paste once into the focused selection area of \"%1\$s\". The old clipboard is not backed up or restored; input may trigger app behavior, but no submission will be requested. Allow?", actionApp) // l10n:keep test default
-            else ui.get("phone_confirm_focus_insert", "Will insert text once at the original focus selection in \"%1\$s\"; this may end the IME composition state. Input may trigger app behavior, but submission will not be requested. Allow?", actionApp) // l10n:keep test default
+                ui.get("phone_confirm_focus_clipboard", "将覆盖系统剪贴板，并在「%1\$s」的原焦点选择区粘贴一次。旧剪贴板不备份、不恢复；输入可能触发应用行为，不会请求提交。是否允许？", actionApp) // l10n:keep test default
+            else ui.get("phone_confirm_focus_insert", "将在「%1\$s」的原焦点选择区插入一次文本，可能结束输入法组合状态；输入可能触发应用行为，不会请求提交。是否允许？", actionApp) // l10n:keep test default
             val confirmation = safety.confirmation(sentence, pkg, target.appLabel, "focus_text", acceptAppGrant = true)
             val confirmed = confirmation is SafetyGate.Verdict.Confirm
             val decision = when (val consent = safety.resolve(confirmation, scope, owner)) {
@@ -2849,7 +2849,7 @@ class PhoneCore(
         }
         if (!tasks.isCurrent(owner) || Thread.currentThread().isInterrupted) return stoppedOut(summary)
         if (!tasks.setAppIfCurrent(owner, appLabel ?: pkg)) return stoppedOut(summary)
-        say(owner, ui.get("phone_acting", "KH Go 正在操作 · %1\$s", statusLine(kind, target, if (secret) SafetyRules.MASK else typed))) // l10n:keep test default
+        say(owner, ui.get("phone_acting", "DSH 正在操作 · %1\$s", statusLine(kind, target, if (secret) SafetyRules.MASK else typed))) // l10n:keep test default
         if (!current(owner)) return stoppedOut(summary)
         fun actionSourcesAllowed(sources: Set<String>): Boolean {
             if (policyFailure.get() != null) return false
@@ -2954,16 +2954,16 @@ class PhoneCore(
         )
     }
 
-    /** A `type` in the log without its length or text: "Input s3#5 (••••)". */
+    /** A `type` in the log without its length or text: 「输入 s3#5（••••）」. */
     private fun secretSummary(sid: String, id: Int, submit: Boolean): String =
         ui.get("phone_log_type_secret", "输入 %1\$s#%2\$d（%3\$s%4\$s）", sid, id, SafetyRules.MASK, if (submit) ui.get("phone_log_submit", "，提交") else "") // l10n:keep test default
 
     private fun statusLine(kind: WriteKind, t: TargetInfo?, typed: String?): String {
         val label = t?.label?.takeIf { it.isNotBlank() }?.let { SafetyRules.quoteText(it, 16) } ?: t?.role?.let(ui::role) ?: ""
         return when (kind) {
-            WriteKind.TAP -> ui.get("phone_status_tap", "Tap \"%1\$s\" ", label) // l10n:keep test default
-            WriteKind.LONG_TAP -> ui.get("phone_status_long_tap", "Long press \"%1\$s\"", label) // l10n:keep test default
-            WriteKind.TYPE -> ui.get("phone_status_type", "Enter \"%1\$s\"", if (typed == SafetyRules.MASK) typed else SafetyRules.quoteText(typed ?: "", 16)) // l10n:keep test default
+            WriteKind.TAP -> ui.get("phone_status_tap", "点「%1\$s」", label) // l10n:keep test default
+            WriteKind.LONG_TAP -> ui.get("phone_status_long_tap", "长按「%1\$s」", label) // l10n:keep test default
+            WriteKind.TYPE -> ui.get("phone_status_type", "输入「%1\$s」", if (typed == SafetyRules.MASK) typed else SafetyRules.quoteText(typed ?: "", 16)) // l10n:keep test default
             WriteKind.SCROLL -> ui.get("phone_status_scroll", "滚动") // l10n:keep test default
             WriteKind.TAP_XY -> ui.get("phone_status_coordinate", "执行截图坐标手势") // l10n:keep test default
             WriteKind.KEY -> ui.get("phone_status_key", "按键") // l10n:keep test default
@@ -3048,7 +3048,7 @@ class PhoneCore(
         }
         if (env.isLocked()) return locked(summary)
         lastScreen = which
-        say(owner, ui.get("phone_status_press", "KH Go 正在操作 · 按%1\$s", when (key) { // l10n:keep test default
+        say(owner, ui.get("phone_status_press", "DSH 正在操作 · 按%1\$s", when (key) { // l10n:keep test default
             PhoneAction.GlobalKey.BACK -> ui.get("phone_key_back", "返回") // l10n:keep test default
             PhoneAction.GlobalKey.HOME -> ui.get("phone_key_home", "桌面") // l10n:keep test default
             PhoneAction.GlobalKey.RECENTS -> ui.get("phone_key_recents", "最近任务") // l10n:keep test default
@@ -3083,7 +3083,7 @@ class PhoneCore(
         val reason = a.str("reason") ?: return Out("handoff 需要 reason：一句话告诉用户要做什么。", error = true)
         val gate = env.gate() ?: return Out(
             // l10n:keep agent tool result
-            "现在没办法把手机交给用户（KH Go 不能发通知，悬浮条也没开）。直接在回复里告诉用户要做什么。",
+            "现在没办法把手机交给用户（DSH 不能发通知，悬浮条也没开）。直接在回复里告诉用户要做什么。",
             error = true,
             summary = ui.get("phone_log_handoff", "交还用户"), // l10n:keep test default
             decision = "refused:no-gate",
@@ -3114,10 +3114,10 @@ class PhoneCore(
                 if (!current(owner)) return stoppedOut("handoff")
                 if (explicit && (screen == null || screen.hidden || screen.secure)) {
                     tasks.setPausedIfCurrent(owner, true)
-                    return Out(prefix + "The user tapped \"Continue\", but the main screen hasn't been read yet; verify the current page first.", error = true,
+                    return Out(prefix + "用户已点「继续」，主屏尚未读到，请先核对当前页面。", error = true,
                         summary = "handoff", decision = "unconfirmed") // l10n:keep agent handoff result
                 }
-                Out(prefix + "The user tapped \"Continue\". Below is the current screen; confirm the state before carrying on.", screen = screen, summary = ui.get("phone_log_handoff", "Return to user"), decision = "continue") // l10n:keep test default
+                Out(prefix + "用户点了「继续」。下面是现在的屏幕；接着做之前先确认状态。", screen = screen, summary = ui.get("phone_log_handoff", "交还用户"), decision = "continue") // l10n:keep test default
             }
             HandoffResult.STOP -> {
                 // l10n:keep agent tool result
@@ -3216,7 +3216,7 @@ class PhoneCore(
         internal const val REPLAY = "replay"
         internal const val FOCUS_TEXT = "focus_text"
 
-        /** Under KH Go's 660 s MCP timeout, so the bridge always answers first. */
+        /** Under DSH's 660 s MCP timeout, so the bridge always answers first. */
         const val MAX_TOTAL_MS = 640_000L
         const val PAUSE_WAIT_MS = 600_000L
         const val HANDOFF_MS = 600_000L

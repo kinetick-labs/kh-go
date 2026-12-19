@@ -49,7 +49,7 @@ class NeuralGateTest {
         override fun awaitTermination(timeout: Long, unit: TimeUnit) = isTerminated
     }
 
-    /** [pause]: Fast by default here, the timings these tests were written for. */
+    /** [pause]: 快 by default here, the timings these tests were written for. */
     private class Capture(echoCancelled: Boolean = true, pause: TurnPause = TurnPause.QUICK) : AutoCloseable {
         val vad = Vad()
         val turn = Turn()

@@ -12,12 +12,12 @@ import 'support/sample_chat.dart';
 void main() {
   test('bash shows its command; file tools show a workspace-relative path', () {
     final bash = ToolView.of(tool('a', 'bash', {'command': 'flutter  test\n  --x'}));
-    expect(bash.verb, 'Run');
+    expect(bash.verb, '运行');
     expect(bash.summary, 'flutter test --x');
     expect(bash.summaryIsCode, isTrue);
 
     final read = ToolView.of(tool('b', 'read', {'file_path': '/root/workspace/app/lib/main.dart'}));
-    expect(read.verb, 'Read');
+    expect(read.verb, '读取');
     expect(read.summary, 'app/lib/main.dart');
   });
 
@@ -63,7 +63,7 @@ void main() {
   });
 
   test('a grep or glob that could not read part of the tree is incomplete', () {
-    // KH Go 0.3 keeps the matches and appends ripgrep's diagnostics and this note.
+    // DSH 0.3 keeps the matches and appends ripgrep's diagnostics and this note.
     const partial =
         'src/a.dart:3:hit\n\nrg: ./private: Permission denied (os error 13)\n\n'
         '(Incomplete result: ripgrep reported an error for part of this search, so some results are missing.)';

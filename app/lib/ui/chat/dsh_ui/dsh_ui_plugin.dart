@@ -7,18 +7,18 @@ import 'package:flutter/painting.dart' show ImageProvider;
 import '../../../l10n/l10n.dart';
 import 'dsh_ui_model.dart';
 
-/// The key in the tool result meta that holds the native card (inside the return value of `presentationMeta`).
+/// 工具结果 meta 里放原生卡片的键（`presentationMeta` 的返回值里）。
 const toolCardViewKey = 'dsh-go/view';
 
-/// Three-tier upper limits (spec §5).
+/// 三档上限（规格 §5）。
 enum PluginViewBudget {
-  /// Tool card: 8 KiB, 40 nodes, 6 levels; written into the conversation record.
+  /// 工具卡：8 KiB、40 个节点、6 层；写进对话记录。
   toolCard(DshUiProfile.toolCard),
 
-  /// Panel: 32 KiB, 120 nodes, 8 levels.
+  /// 面板：32 KiB、120 个节点、8 层。
   panel(DshUiProfile.panel),
 
-  /// Status bar: 2 KiB, 8 nodes, 3 layers, drawn as a single line.
+  /// 状态条：2 KiB、8 个节点、3 层，只画一行。
   strip(DshUiProfile.strip);
 
   const PluginViewBudget(this.profile);
@@ -26,11 +26,11 @@ enum PluginViewBudget {
   final DshUiProfile profile;
 }
 
-/// Which element the action comes from.
+/// 动作从哪个元素来。
 enum PluginActionSource { button, row, option, confirm, change, submit }
 
-/// The user tapped once in the plugin view: the App sends invoke based on this (`id` + `args`), and attaches
-/// Plugin package name, slot, and scope.
+/// 用户在插件视图里点了一下：App 据此发 invoke（`id` + `args`），并附上
+/// 插件包名、插槽和作用域。
 final class PluginAction {
   const PluginAction({
     required this.id,
@@ -42,7 +42,7 @@ final class PluginAction {
 
   final String id;
 
-  /// An evaluated plain JSON object.
+  /// 已求值的纯 JSON 对象。
   final Map<String, Object?> args;
   final PluginActionSource source;
 
@@ -53,7 +53,7 @@ final class PluginAction {
   PluginAction withGestureAt(DateTime time) =>
       PluginAction(id: id, args: args, source: source, path: path, gestureAt: time);
 
-  /// The element's path in the view (`view.children[1].items[0]`), for debugging.
+  /// 元素在视图里的路径（`view.children[1].items[0]`），调试用。
   final String path;
 
   @override
@@ -90,16 +90,16 @@ bool _sameJson(Object? a, Object? b) {
   return a == b;
 }
 
-/// Send invoke and apply the effect; returns false on failure (the tapped element is restored). Don't throw.
+/// 发 invoke 并执行效果；返回 false 表示失败（被点的元素复原）。不要抛错。
 typedef PluginActionHandler = Future<bool> Function(PluginAction action);
 
-/// Replaces the plugin asset `asset:<path>` with a credentialed image (`/dsh-go/v1/assets/<package>/<path>`,
-/// package name is supplied by the caller); returns null to draw a placeholder.
+/// 把插件资源 `asset:<路径>` 换成带凭据的图片（`/dsh-go/v1/assets/<包名>/<路径>`，
+/// 包名由调用方补上）；返回 null 画占位。
 typedef PluginImageResolver = ImageProvider? Function(String src);
 
-/// Parses + evaluates + validates a plugin view, cached by the object identity of [view] / [data]
-/// (Strings by content): when data changes, pass a new object; don't mutate in place. The issues in the parse result
-/// is a list of questions with paths.
+/// 解析 + 求值 + 校验一份插件视图，按 [view] / [data] 的对象身份缓存
+/// （字符串按内容）：数据变了要传新对象，不要原地改。解析结果里的 issues
+/// 是带路径的问题列表。
 DshUiParse parsePluginView(Object? view, {Object? data, PluginViewBudget budget = PluginViewBudget.panel}) =>
     _cache.get(view, data, budget.profile);
 
@@ -149,7 +149,7 @@ class _PluginParseCache {
     try {
       parsed = parseDshUiPluginUncached(view, data: data, profile: profile);
     } on Object {
-      // The parser's last line of defense: any unexpected event only degrades this one card.
+      // 解析器的最后一道防线：任何意外都只让这一张降级。
       parsed = DshUiInvalid(DshUiIssue('view', appL10n.plugViewInvalid));
     }
     _entries[key] = parsed;

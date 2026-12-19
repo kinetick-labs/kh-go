@@ -74,8 +74,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await pick('tavern-text-size', 'S');
-    await pick('tavern-line-height', 'Loose');
+    await pick('tavern-text-size', '小');
+    await pick('tavern-line-height', '宽松');
     expect(_story(tester, preview).fontSize, 14);
     expect(_story(tester, preview).height, 1.8);
     final prefs = await SharedPreferences.getInstance();
@@ -92,7 +92,7 @@ void main() {
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = (await tester.runAsync(() async {
       final id = await tavern.createChat('sample-innkeeper');
-      await tavern.send(id, 'What is going on outside?').drain<void>();
+      await tavern.send(id, '外面怎么了？').drain<void>();
       return id;
     }))!;
     await _open(tester, tavern, TavernChatPage(chatId: chat));
@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('the chips fold away while you read back, and come back to type', (tester) async {
     SharedPreferences.setMockInitialValues({
-      TavernQuickReplies.key: ['What is your name?'],
+      TavernQuickReplies.key: ['你叫什么名字？'],
     });
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = (await tester.runAsync(() async {

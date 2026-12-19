@@ -20,7 +20,7 @@ String _component(String tag, String name) {
 }
 
 /// Every `<activity-alias …>…</activity-alias>`: the launcher entries, one per
-/// Desktop icons (icons/LauncherIcons.kt).
+/// 桌面图标 (icons/LauncherIcons.kt).
 List<String> _aliases() => [
   for (final m in RegExp(r'<activity-alias\s[\s\S]*?</activity-alias>').allMatches(_manifest)) m.group(0)!,
 ];
@@ -43,7 +43,7 @@ void main() {
     expect(links, contains('<data android:scheme="dshgo" />'));
     expect(links, contains('application/vnd.dshgo+json'));
     expect(links, contains('android.intent.action.VIEW'));
-    // Two entries named KH Go in the share sheet otherwise.
+    // Two entries named DSH in the share sheet otherwise.
     expect(links, isNot(contains('android.intent.action.SEND')));
   });
 

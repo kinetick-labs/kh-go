@@ -395,7 +395,7 @@ export function panelTitle(item, locale, max = LIMITS.textChars.panelTitle) {
 
 
 /**
- * Pure entry for the SDK check and test hosts (no KH Go): what the bridge would publish for one
+ * Pure entry for the SDK check and test hosts (no DSH): what the bridge would publish for one
  * package.json. Static view files are read and checked like GET /views does.
  */
 export function checkManifest(pkgJson, pkgDir, opts = {}) {

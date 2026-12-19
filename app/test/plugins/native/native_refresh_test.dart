@@ -1,7 +1,7 @@
 // Plugins added while the app looks on (the agent, the terminal): with no
 // stream open nothing says so, so a reply ending reads the contributions
 // again (a 304 when nothing changed), and when they come back changed the
-// installed list (Settings › Plugins) reads again too.
+// installed list (设置 › 插件) reads again too.
 
 import 'package:dsh_app/plugins/native/native_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';

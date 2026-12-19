@@ -187,8 +187,8 @@ _StorySettlement? _settleStoryTurn(TavernEngine engine, _Turn turn, Map<String, 
       conditionState = input.value;
     }
   }
-  // No schema means no KH Go condition document. In particular, do not silently
-  // reinterpret ST local variables as KH Go state or derive defaults on a read.
+  // No schema means no DSH condition document. In particular, do not silently
+  // reinterpret ST local variables as DSH state or derive defaults on a read.
   story_core.StoryResult? candidate;
   if (issues.isEmpty) {
     candidate = definition.settle(

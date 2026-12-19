@@ -11,15 +11,15 @@ import 'support.dart';
 void main() {
   group('shareMarkdown', () {
     test('masks keys with • (Markdown leaves it alone) and keeps the prefix', () {
-      final out = shareMarkdown('Use `sk-abcdef1234567890abcdef` to call it; do not share it.');
+      final out = shareMarkdown('用 `sk-abcdef1234567890abcdef` 调用，别外传。');
       expect(out, contains('sk-abcde'));
       expect(out, isNot(contains('1234567890')));
       expect(out, isNot(contains('*')));
     });
 
     test('images become their alt text; code fences are untouched', () {
-      final out = shareMarkdown('See image: ![Flowchart](/root/a.png)\n\n![](x.png)\n\n```md\n![keep](me.png)\n```');
-      expect(out, startsWith('See image: [Flowchart]'));
+      final out = shareMarkdown('看图：![流程图](/root/a.png)\n\n![](x.png)\n\n```md\n![keep](me.png)\n```');
+      expect(out, startsWith('看图：〔流程图〕'));
       expect(out, contains('![keep](me.png)'));
       expect(out, isNot(contains('x.png')));
     });
@@ -34,8 +34,8 @@ void main() {
       expect(out, contains('![](chart.png)'));
       expect(out, contains('![]($data)'), reason: 'a data: payload is not taken for a key');
       expect(out, contains('![](https://x.dev/b.png)'));
-      expect(out, isNot(contains('Sketch')));
-      expect(out, isNot(contains('Do not share 1234567890abcdef')));
+      expect(out, isNot(contains('草图')));
+      expect(out, isNot(contains('1234567890abcdef 别外传')));
     });
 
     test('a visual reply shares its one-line summary, not its JSON', () {
@@ -57,18 +57,18 @@ void main() {
   group('pictures in a reply', () {
     test('follow their passage; pictures with no text between share a gallery', () {
       final segments = shareSegments(
-        'See the result first:\n\n![](a.png)\n\n![](b.png)\n![](c.png)\n\n'
-        'Compare: the left one![](d.png) is the original image.\n\n```md\n![](kept.png)\n```\n\n- ![](e.png)\n- Last item',
+        '先看效果：\n\n![](a.png)\n\n![](b.png)\n![](c.png)\n\n'
+        '对比一下，左边 ![](d.png) 是原图。\n\n```md\n![](kept.png)\n```\n\n- ![](e.png)\n- 最后一条',
       );
       expect(
         [for (final s in segments) s.isImages ? s.images : (s.code ? 'code' : s.text)],
         [
-          'See the result first:',
+          '先看效果：',
           ['a.png', 'b.png', 'c.png'],
-          'Compare: the left one is the original image.',
+          '对比一下，左边  是原图。',
           ['d.png'],
           'code',
-          '- Last item',
+          '- 最后一条',
           ['e.png'],
         ],
       );
@@ -87,11 +87,11 @@ void main() {
       expect(shareMarkdown(text), text);
       final segments = shareSegments(shareMarkdown(text));
       expect(segments.single.text, text);
-      expect(segments.single.text, contains('Step 24'));
+      expect(segments.single.text, contains('第 24 步'));
     });
 
     test('a huge paragraph retains its last sentence without an ellipsis', () {
-      final text = List.filled(120, 'This is a long description used to fill the card.').join();
+      final text = List.filled(120, '这是一句很长的说明，用来把卡片撑满。').join();
       expect(shareSegments(shareMarkdown(text)).single.text, text);
     });
 
@@ -112,15 +112,15 @@ void main() {
       expect(content.title, sampleTitle);
       expect((content.blocks.first as ShareQuestion).text, sampleQuestion);
       expect(content.model, 'deepseek-v4-pro');
-      expect(content.stats, '53 sec · 8 steps');
-      expect(content.metaPills, ['deepseek-v4-pro', '53 sec', '8 steps']);
+      expect(content.stats, '53 秒 · 8 步');
+      expect(content.metaPills, ['deepseek-v4-pro', '53 秒', '8 步']);
       expect(content.sessionId, 's1');
     });
 
     test('what the turn did: tools counted by kind, most first, bookkeeping left out', () {
       final state = shareChatState();
       final content = shareContentForReply(state, firstReply(state));
-      expect(content.process.map((p) => '$p'), ['View file 4', 'Edit file 2', 'Run command 1']);
+      expect(content.process.map((p) => '$p'), ['查看文件 4', '修改文件 2', '运行命令 1']);
       expect(content.process.first.tool, 'read');
     });
 
@@ -161,7 +161,7 @@ void main() {
       );
       final first = turn(1, 50, 3);
       // Two replies of the first turn count it once.
-      expect(shareStatsOf([first, turn(2, 40, 5), first]), '1 min 30 sec · 8 steps');
+      expect(shareStatsOf([first, turn(2, 40, 5), first]), '1 分 30 秒 · 8 步');
       expect(shareStatsOf([first, null]), isNull);
     });
 
@@ -170,7 +170,7 @@ void main() {
       final items = [
         ...state.items.take(2),
         UserChatItem(seq: 11, time: DateTime(2026), text: '[dsh-ui reply] 计划\n确认', images: const [], files: const []),
-        const AssistantChatItem(id: 'a12', seq: 12, text: 'OK.', reasoning: ''),
+        const AssistantChatItem(id: 'a12', seq: 12, text: '好的。', reasoning: ''),
       ];
       expect(questionFor(items, items.last)?.text, sampleQuestion);
     });
@@ -189,21 +189,21 @@ void main() {
         UserChatItem(
           seq: 20,
           time: DateTime(2026),
-          text: 'Look at the screenshot in /home/alice/app',
+          text: '看看 /home/alice/app 里的截图',
           images: const [ImageAttachment(attachmentId: 'img1', mediaType: 'image/png', width: 800, height: 600)],
           files: const [],
         ),
-        const AssistantChatItem(id: 'a21', seq: 21, text: 'The image shows /Users/alice/x:\n\n![Trend](chart.png)', reasoning: ''),
+        const AssistantChatItem(id: 'a21', seq: 21, text: '图里是 /Users/alice/x：\n\n![走势](chart.png)', reasoning: ''),
       ];
       final chat = ChatState(items: [...state.items, ...items], title: sampleTitle, loading: false, turns: state.turns);
       final full = shareContentForReply(chat, items.last as AssistantChatItem);
-      expect((full.blocks.first as ShareQuestion).text, 'Look at the screenshot in ~/app');
-      expect((full.blocks.last as ShareAnswer).markdown, startsWith('The image shows ~/x'));
+      expect((full.blocks.first as ShareQuestion).text, '看看 ~/app 里的截图');
+      expect((full.blocks.last as ShareAnswer).markdown, startsWith('图里是 ~/x'));
       expect((full.blocks.last as ShareAnswer).markdown, contains('![](chart.png)'));
 
       final bare = shareContentForReply(chat, items.last as AssistantChatItem, images: false);
       expect((bare.blocks.first as ShareQuestion).images, isEmpty);
-      expect((bare.blocks.last as ShareAnswer).markdown, contains('[Trend]'));
+      expect((bare.blocks.last as ShareAnswer).markdown, contains('〔走势〕'));
       expect((bare.blocks.last as ShareAnswer).markdown, isNot(contains('chart.png')));
 
       final reply = firstReply(state);

@@ -1,6 +1,6 @@
 // Native mirror of the official session-header job list
-// (`dsh-client-ui-jobs`): a session's background jobs grouped into In progress /
-// Finished, each with its streamed output and a confirmed stop.
+// (`dsh-client-ui-jobs`): a session's background jobs grouped into 进行中 /
+// 已结束, each with its streamed output and a confirmed stop.
 
 import 'dart:async';
 import 'dart:collection';
@@ -75,8 +75,8 @@ void openJobOutput(BuildContext context, String sessionId, JobInfo job) => Navig
   ),
 );
 
-/// [jobs] (not empty) as In progress and Finished cards; a row opens its output. Background tasks
-/// and the Background tab of Conversation details both show them this way.
+/// [jobs] (not empty) as 进行中 and 已结束 cards; a row opens its output. 后台任务
+/// and the 后台 tab of 对话详情 both show them this way.
 class JobCards extends StatelessWidget {
   const JobCards({super.key, required this.sessionId, required this.jobs, this.now});
 

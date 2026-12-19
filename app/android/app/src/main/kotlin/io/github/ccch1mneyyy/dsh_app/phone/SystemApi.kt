@@ -199,7 +199,7 @@ sealed interface IntentSpec {
                     Either.Right(Settings(page, app))
                 }
                 // l10n:keep agent tool validation
-                else -> Either.Left("Unsupported kind \"$kind\"; must be one of ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
+                else -> Either.Left("不支持的 kind「$kind」，只能是 ${PhoneToolCatalog.INTENT_KINDS.joinToString(" / ")}")
             }
         }
 
@@ -232,7 +232,7 @@ sealed interface IntentSpec {
     }
 }
 
-/** Deep-link builders for `intent kind=navigate` (Amap URI API / Baidu / geo:). */
+/** Deep-link builders for `intent kind=navigate` (高德 URI API / 百度 / geo:). */
 object NavUris {
     const val AMAP = "com.autonavi.minimap"
     const val BAIDU = "com.baidu.BaiduMap"
@@ -240,7 +240,7 @@ object NavUris {
     fun enc(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     fun amap(n: IntentSpec.Navigate): String = buildString {
-        append("amapuri://route/plan/?sourceApplication=KH Go")
+        append("amapuri://route/plan/?sourceApplication=DSH")
         n.destination?.let { append("&dname=").append(enc(it)) }
         if (n.lat != null && n.lng != null) append("&dlat=").append(n.lat).append("&dlon=").append(n.lng)
         append("&dev=0&t=").append(

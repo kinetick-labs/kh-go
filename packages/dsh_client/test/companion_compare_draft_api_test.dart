@@ -74,15 +74,15 @@ void main() {
     expect(capability.sourceRead, isFalse);
     expect(capability.notes, isFalse);
     respond = (request, body) {
-      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/my chosen draft'});
+      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/我选择的稿件'});
       return _json(request, {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'original-folder',
-        'displayPath': '/my chosen draft',
+        'displayPath': '/我选择的稿件',
       }, status: 201);
     };
-    expect((await client.bindCompanionNotesDirectory(capability, '/my chosen draft'))['folderRef'], 'original-folder');
+    expect((await client.bindCompanionNotesDirectory(capability, '/我选择的稿件'))['folderRef'], 'original-folder');
     expect(requests.map((request) => request.uri.path), ['$_path/capabilities', '$_path/folders']);
   });
 
@@ -90,7 +90,7 @@ void main() {
     'I binding sends only the exact selected directory reference and name through existing authentication',
     () async {
       final capability = (await client.readCompanionTasksCapability())!;
-      const name = 'Old draft A🙂.MD';
+      const name = '旧稿 A🙂.MD';
       respond = (request, body) {
         expect(request.method, 'POST');
         expect(request.uri.path, '$_path/inputs');
@@ -130,7 +130,7 @@ void main() {
         sessionId: 'light:room',
         role: 'user',
         scope: 'real',
-        text: 'I’ve picked these two original drafts, compare them for me and keep going even if I leave.',
+        text: '我选了这两份原稿，帮我比较，离开继续。',
         saidAtUtc: 1795219200000,
         offsetMinutes: 480,
         zoneId: 'Asia/Shanghai',
@@ -377,7 +377,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: 'Old draft A and new draft B are chosen, keep comparing even if I leave, don’t touch the originals.',
+        text: '已选 A 旧稿与 B 新稿，离开也继续比较，原件别动。',
         saidAtUtc: now,
         offsetMinutes: 0,
         zoneId: 'UTC',
@@ -480,7 +480,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Compare these two drafts I’ve chosen, keep going if I leave.',
+          text: '比较我已选的这两稿，离开继续。',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -507,7 +507,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Cancel this comparison.',
+          text: '取消这次比稿。',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -608,7 +608,7 @@ void main() {
           sessionId: origin['sourceSessionId']! as String,
           role: 'user',
           scope: 'real',
-          text: 'Compare these two chosen original drafts, keep going if I leave.',
+          text: '比较这两份已选原稿，离开继续。',
           saidAtUtc: now,
           offsetMinutes: 0,
         );
@@ -668,7 +668,7 @@ void main() {
             final report = (attempted.first['result']! as Map<String, Object?>)['completion']! as Map<String, Object?>;
             (((report['suggestions']! as Map<String, Object?>)['items']! as List<Object?>).first!
                     as Map<String, Object?>)['practice'] =
-                'Rewrite the old suggestion';
+                '改写旧建议';
           }
           expect(
             () => store.importHostTaskSnapshot(taskId: id, hostKey: 'fixture-original-host', snapshot: malformed),

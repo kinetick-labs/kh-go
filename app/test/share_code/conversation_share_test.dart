@@ -42,7 +42,7 @@ void main() {
         'turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command', //
         'turn', 'user', 'tool', 'tool', 'goal', 'reply', 'notice',
       ]);
-      expect(back.title, 'Fix duplicate login submissions');
+      expect(back.title, '修复登录重复提交');
       expect(back.model, 'deepseek-v4-pro');
       expect(back.app, 'dsh-go 1.0.0');
     });
@@ -91,7 +91,7 @@ void main() {
     test('large conversations decode; large plugins and profiles still do not', () {
       final big = 'y' * (maxShareBodyBytes + 100);
       final share = ConversationShare(
-        title: 'Long conversation',
+        title: '长对话',
         start: t0,
         entries: [UserEntry(t: 0, text: big)],
       );
@@ -110,12 +110,12 @@ void main() {
     test('pictures ride next to the code, checked by their names', () {
       final asset = ConversationAsset.of(png, mediaType: 'image/png', width: 4, height: 4);
       final share = ConversationShare(
-        title: 'With image',
+        title: '带图',
         start: t0,
         entries: [
           UserEntry(
             t: 0,
-            text: 'View image',
+            text: '看图',
             images: [ImageRef(id: asset.id, width: 4, height: 4)],
           ),
         ],
@@ -125,7 +125,7 @@ void main() {
       final envelope = jsonDecode(text) as Map<String, Object?>;
       expect(envelope['dshgo'], 2);
       expect(envelope['kind'], 'conversation');
-      expect(envelope['name'], 'With image');
+      expect(envelope['name'], '带图');
       // Only pictures the conversation uses.
       expect((envelope['assets']! as Map).keys, [asset.id]);
 
@@ -163,7 +163,7 @@ void main() {
       expect(tool.t, 5200);
       expect(tool.d, 20000);
       expect(tool.status, ToolOutcome.failed);
-      expect(tool.verb, 'Run');
+      expect(tool.verb, '运行');
     });
 
     test('texts are redacted everywhere', () {
@@ -207,7 +207,7 @@ void main() {
       final second = export.build(from: 2, to: 2, now: _now);
       expect(second.range, (from: 2, to: 2, of: 2));
       expect(second.entries.first, isA<TurnEntry>());
-      expect(second.entries.whereType<UserEntry>().single.text, 'OK, let me fix it');
+      expect(second.entries.whereType<UserEntry>().single.text, '好的，修一下');
       expect(second.entries.first.t, 0);
       final first = export.build(from: 1, to: 1, now: _now);
       expect(first.entries.map((e) => e.type), ['turn', 'user', 'reply', 'tool', 'todos', 'reply', 'command']);

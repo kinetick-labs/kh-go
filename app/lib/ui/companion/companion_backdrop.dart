@@ -34,7 +34,7 @@ extension CompanionAppearanceAccentX on CompanionAppearance {
 /// never forces ThemeData churn down the subtree.
 final _roomThemes = <(AppAccent, Brightness, bool, bool, CompanionBackdropKind, CompanionScenePreset), ThemeData>{};
 
-/// Builds the [ThemeData] for Companion Cottage according to [appearance], the host app's
+/// Builds the [ThemeData] for 伙伴小屋 according to [appearance], the host app's
 /// [appAccent], [blur], and [fluid] settings, and the device's [platformBrightness].
 ThemeData companionRoomTheme({
   required CompanionAppearance appearance,
@@ -69,7 +69,7 @@ ThemeData companionRoomTheme({
 }
 
 /// Refines [base] surfaces for floating controls, cards, and subpages inside
-/// Companion Cottage. Honors both dark and light modes and adapts cleanly to any accent.
+/// 伙伴小屋. Honors both dark and light modes and adapts cleanly to any accent.
 DshSurfaces companionRoomSurfaces(
   DshSurfaces base, {
   required Brightness brightness,
@@ -446,7 +446,7 @@ _ScenePalette _paletteFor({
   );
 }
 
-/// Renders the customizable backdrop of Companion Cabin behind the Live2D stage,
+/// Renders the customizable backdrop of 伙伴小屋 behind the Live2D stage,
 /// welcome screen, and subpages. Smoothly animates between palettes.
 class CompanionRoomBackdrop extends StatelessWidget {
   const CompanionRoomBackdrop({

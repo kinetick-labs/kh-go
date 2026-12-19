@@ -5,12 +5,12 @@ import 'package:dsh_app/companion/social/social_generation.dart';
 import 'package:dsh_app/companion/social/social_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _base = SocialCard(fishId: 'ae01', fishName: 'Little Reed', ownerAlias: '');
+const _base = SocialCard(fishId: 'ae01', fishName: '小芦', ownerAlias: '');
 const _draft = {
-  'publicPersona': 'Likes hearing the cup lid clink.',
+  'publicPersona': '喜欢听杯盖响。',
   'tags': ['☕', '‼️', '👩🏽‍🌾'],
-  'greetingLine': 'Come sit for a while.',
-  'ownerAlias': 'Xiaoman',
+  'greetingLine': '来坐一会儿。',
+  'ownerAlias': '小满',
 };
 const _masked = 'twig@example.org。';
 
@@ -29,7 +29,7 @@ void main() {
   test('a draft retries a clipped greeting with no visible writing and keeps emoji and an empty base alias', () async {
     final drafter = ModelSocialCardDrafter(
       _script([
-        {..._draft, 'greetingLine': '${'\u200b' * 30} tea'},
+        {..._draft, 'greetingLine': '${'\u200b' * 30}茶'},
         {..._draft, 'greetingLine': '👩🏽‍🌾……', 'publicPersona': '⠃⠀⠓'},
       ]),
       () => 'zh',
@@ -91,12 +91,12 @@ void main() {
   test('visible words and emoji still count beside credential declarations', () async {
     final drafter = ModelSocialCardDrafter(
       _script([
-        {..._draft, 'publicPersona': 'She loves listening to the rain, API_KEY=•••', 'greetingLine': '👋 Authorization: Bearer •••'},
+        {..._draft, 'publicPersona': '她爱听雨，API_KEY=•••', 'greetingLine': '👋 Authorization: Bearer •••'},
       ]),
       () => 'zh_CN',
     );
     final card = await drafter.draft(base: _base, persona: '', variant: 0);
-    expect(card.publicPersona, contains('She loves listening to the rain'));
+    expect(card.publicPersona, contains('她爱听雨'));
     expect(card.greetingLine, startsWith('👋'));
   });
 
@@ -139,12 +139,12 @@ void main() {
   test('keeps emoji labels and the safe part of a greeting', () async {
     final drafter = ModelSocialCardDrafter(
       _script([
-        {..._draft, 'greetingLine': 'Sit for a while, $_masked'},
+        {..._draft, 'greetingLine': '坐一会儿，$_masked'},
       ]),
       () => 'zh_CN',
     );
     final result = await drafter.draft(base: _base, persona: '', variant: 0);
     expect(result.tags, _draft['tags']);
-    expect(result.greetingLine, 'Sit for a while, •••。');
+    expect(result.greetingLine, '坐一会儿，•••。');
   });
 }

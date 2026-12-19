@@ -9,10 +9,10 @@ import 'package:flutter/services.dart';
 
 /// Where the pairing record is kept.
 enum PhoneLinkStorage {
-  /// The Keychain on this phone only ("Remember on this phone").
+  /// The Keychain on this phone only (「记住在这台手机上」).
   device,
 
-  /// In memory until the app quits ( "Just this once").
+  /// In memory until the app quits (「只用这一次」).
   session,
   none,
   unknown,

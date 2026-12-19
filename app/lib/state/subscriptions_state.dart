@@ -15,7 +15,7 @@ import 'read_list_identity.dart' show readListLiveConnectionProvider;
 
 export 'package:dsh_client/dsh_client.dart' show LoginPhase, LoginStep, Subscription, SubscriptionStatus;
 
-/// The subscription's name in the UI.
+/// 订阅在界面上的名字。
 String subscriptionLabel(Subscription s) => switch (s) {
   Subscription.chatgpt || Subscription.chatgptOfficial => 'ChatGPT',
   Subscription.claude => 'Claude',
@@ -156,9 +156,9 @@ void refreshAfterSubscriptionChange(WidgetRef ref) {
   ref.invalidate(modelCatalogProvider);
 }
 
-/// The route profile subscribed in pi-ai (such as `providers.openai-codex`),
-/// Model override (context length) is read and written here. Not connected / engine hasn't attached pi-ai / bridge hasn't declared
-/// null when route.
+/// 订阅在 pi-ai 里的 route profile（`providers.openai-codex` 之类），
+/// 模型覆盖（上下文长度）从这里读写。未连接 / 引擎没挂 pi-ai / 桥还没声明
+/// route 时为 null。
 final subscriptionProfileProvider = FutureProvider.autoDispose.family<ProviderProfile?, Subscription>((
   ref,
   subscription,

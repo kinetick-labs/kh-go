@@ -1,4 +1,4 @@
-// Add / Edit MCP server: the official Connectors form on a phone — a remote
+// 添加 / 编辑 MCP 服务器: the official Connectors form on a phone — a remote
 // server (URL, headers, token or OAuth) or a local command (one row per
 // argument, environment, working directory). The Host validates, stores
 // secrets under credential references and refuses with its own words; the
@@ -484,7 +484,7 @@ class _McpServerFormPageState extends ConsumerState<McpServerFormPage> {
         ),
       ],
     ),
-    // Its grant, once saved with OAuth: connect here or on the connectors page.
+    // Its grant, once saved with OAuth: 连接 here or on the connectors page.
     if (widget.existing case final existing? when _initial.auth == McpAuthentication.oauth)
       ConnectorAccountSection(
         title: l10n.mcpSignIn,
@@ -680,7 +680,7 @@ class _PairSection extends StatelessWidget {
   }
 }
 
-///  "Key"  beside a value's label: a lock that is filled while it is on.
+/// 「密钥」 beside a value's label: a lock that is filled while it is on.
 class _SecretToggle extends StatelessWidget {
   const _SecretToggle({required this.on, required this.onChanged});
 

@@ -1,6 +1,6 @@
 // Goldens for the artifact cards: a turn's deliverables (collapsed past
-// four, an image with its thumbnail), a turn's generated files, the "Files" 
-// tab section of Conversation details, and the actions sheet.
+// four, an image with its thumbnail), a turn's generated files, the 「文件」
+// tab section of 对话详情, and the actions sheet.
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -29,17 +29,17 @@ final _delivered = TurnArtifacts(
   endSeq: 12,
   files: const [
     Artifact(
-      path: '$_ws/out/2026Q3-sales-report.pdf',
+      path: '$_ws/out/2026Q3-销售报告.pdf',
       origin: ArtifactOrigin.delivered,
       turn: 1,
-      description: '2026 Q3 sales summary, including regional details',
+      description: '2026 Q3 销售汇总,含分区域明细',
     ),
     Artifact(path: '$_ws/out/trend.png', origin: ArtifactOrigin.delivered, turn: 1),
     Artifact(
       path: '$_ws/out/sales-by-region.xlsx',
       origin: ArtifactOrigin.delivered,
       turn: 1,
-      description: 'Raw data (3 worksheets)',
+      description: '原始数据(3 个工作表)',
     ),
     Artifact(path: '$_ws/out/review-deck.pptx', origin: ArtifactOrigin.delivered, turn: 1),
     Artifact(path: '$_ws/out/attachments.zip', origin: ArtifactOrigin.delivered, turn: 1),
@@ -51,7 +51,7 @@ final _generated = TurnArtifacts(
   endSeq: 30,
   files: const [
     Artifact(path: '$_ws/site/index.html', origin: ArtifactOrigin.written, turn: 2),
-    Artifact(path: '$phoneOutputDir/meeting-notes.docx', origin: ArtifactOrigin.phoneOutput, turn: 2, bytes: 48230),
+    Artifact(path: '$phoneOutputDir/会议纪要.docx', origin: ArtifactOrigin.phoneOutput, turn: 2, bytes: 48230),
   ],
 );
 
@@ -72,23 +72,23 @@ Future<Uint8List> _chartPng() async {
 }
 
 /// `workspaceFiles/read` answered from memory.
-MemoryWorkspace _files() => MemoryWorkspace(files: {'$phoneOutputDir/weekly-meeting-minutes.md': _notes});
+MemoryWorkspace _files() => MemoryWorkspace(files: {'$phoneOutputDir/周会纪要.md': _notes});
 
-const _notes = '''# Weekly meeting notes
+const _notes = '''# 周会纪要
 
-**Time**: Oct 24, 14:00 
-**Attendees**: Product, Engineering, Operations
+**时间**:10 月 24 日 14:00  
+**参会**:产品、研发、运营
 
-## Decisions
+## 结论
 
-1. Split the Q3 report by region and send it out before next Monday
-2. Mobile redesign pushed to November; fix the login issue first
-3. Operations campaign budget increased by **15%**
+1. Q3 报表按区域拆分,下周一前发出
+2. 移动端改版延到 11 月,先修登录问题
+3. 运营活动预算追加 **15%**
 
-## To-do
+## 待办
 
-- [ ] Zhang San: compile the per-region data
-- [x] Li Si: fix for duplicate login submissions shipped''';
+- [ ] 张三:整理分区域数据
+- [x] 李四:登录重复提交的修复上线''';
 
 /// A rendered PDF page stand-in: a title bar and lines of "text".
 Future<Uint8List> _pagePng(int width) async {
@@ -143,7 +143,7 @@ void main() {
                         ),
                       ),
                       const SizedBox(height: 24),
-                      // The block at the top of the "Files" tab in conversation details (includes 16 on left and right).
+                      // 对话详情「文件」页签顶上的那一块(自带左右 16)。
                       const SessionArtifactsSection(sessionId: 's1'),
                     ],
                   ),
@@ -177,7 +177,7 @@ void main() {
                 child: Builder(
                   builder: (context) => FilledButton(
                     onPressed: () => showArtifactMenu(context, artifact: _delivered.files.first, canFetch: true),
-                    child: const Text('Menu'),
+                    child: const Text('菜单'),
                   ),
                 ),
               ),
@@ -186,7 +186,7 @@ void main() {
           brightness: brightness,
         ),
       );
-      await tester.tap(find.text('Menu'));
+      await tester.tap(find.text('菜单'));
       await pumpFrames(tester, 8);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/artifact_menu_$suffix.png'));
     });
@@ -197,7 +197,7 @@ void main() {
         testApp(
           const ArtifactPreviewPage(
             sessionId: 's1',
-            artifact: Artifact(path: '$phoneOutputDir/weekly-meeting-minutes.md', origin: ArtifactOrigin.phoneOutput, turn: 3),
+            artifact: Artifact(path: '$phoneOutputDir/周会纪要.md', origin: ArtifactOrigin.phoneOutput, turn: 3),
           ),
           brightness: brightness,
           overrides: [workspaceSourceProvider('s1').overrideWithValue(_files())],
@@ -255,7 +255,7 @@ void main() {
 
     testWidgets('Office conversion wait ($suffix)', (tester) async {
       usePhoneView(tester);
-      final remote = HostConnection(client: DshClient.withCarrier(_NeverCarrier()), label: 'Workstation', isLocal: false);
+      final remote = HostConnection(client: DshClient.withCarrier(_NeverCarrier()), label: '工作站', isLocal: false);
       await tester.pumpWidget(
         testApp(
           const ArtifactPreviewPage(

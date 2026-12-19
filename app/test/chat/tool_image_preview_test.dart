@@ -255,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsOneWidget);
 
-      await tester.tap(find.textContaining('Ran 1 command'));
+      await tester.tap(find.textContaining('执行'));
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsNothing);
       expect(tester.takeException(), isNull);
@@ -354,7 +354,7 @@ void main() {
       expect(find.byType(ToolImageStrip), findsOneWidget);
 
       // Expanding TurnProcess hides header strip so expanded rows do not duplicate thumbnails.
-      await tester.tap(find.textContaining('Completed'));
+      await tester.tap(find.textContaining('已完成'));
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsOneWidget); // inner collapsed ToolGroup still shows its strip
       expect(tester.takeException(), isNull);
@@ -378,10 +378,10 @@ void main() {
             loading: false,
             running: false,
             items: [
-              user(1, 'View page'),
+              user(1, '看看页面'),
               tool('b1', 'bash', {'command': 'flutter test'}, result: 'ok'),
               readTool,
-              assistant(5, 'Acceptance is complete.', rowKey: 'm7.1'),
+              assistant(5, '已经验收好了。', rowKey: 'm7.1'),
             ],
             turns: [
               TurnTrace(

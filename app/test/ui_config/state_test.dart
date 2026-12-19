@@ -1,5 +1,5 @@
 // ui.json as app state: per-host loads, reloads, the last good config on a
-// fatal read, the cold-start cache, "Restore defaults" and the merged values with
+// fatal read, the cold-start cache, 「恢复默认」 and the merged values with
 // their source. Plus the real local wiring end to end (temp rootfs + inotify).
 
 import 'dart:io';
@@ -66,10 +66,10 @@ void main() {
     expect(load.fromLastGood, isTrue);
     expect(c.read(uiOverridesProvider).config.density, UiDensity.compact);
 
-    local.push(const UiConfigBroken('File exceeds 64 KiB'));
+    local.push(const UiConfigBroken('文件超过 64 KiB'));
     await settle();
     expect(c.read(uiOverridesProvider).config.density, UiDensity.compact);
-    expect(c.read(uiConfigProvider(HostRef.local)).load!.issues.single.message, 'File exceeds 64 KiB');
+    expect(c.read(uiConfigProvider(HostRef.local)).load!.issues.single.message, '文件超过 64 KiB');
   });
 
   test('deleting the file clears it, and forgets the cache', () async {
@@ -162,7 +162,7 @@ void main() {
     expect(c.read(uiThemeModeProvider).fromUiJson, isFalse);
   });
 
-  test('Restore defaults sets one setting aside until the file says something else', () async {
+  test('恢复默认 sets one setting aside until the file says something else', () async {
     final local = FakeUiSource();
     final c = container({HostRef.local: local});
     c.listen(uiOverridesProvider, (_, _) {});

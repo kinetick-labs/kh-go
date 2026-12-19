@@ -28,7 +28,7 @@ class _Importing extends PreviewTavern {
   @override
   Future<TavernCharacter> importCard(Uint8List bytes, {String? fileName}) async {
     imported.add((fileName: fileName, bytes: bytes));
-    return TavernCharacter(id: 'sample-innkeeper', name: 'Lin Wan', importedAt: DateTime.now());
+    return TavernCharacter(id: 'sample-innkeeper', name: '林晚', importedAt: DateTime.now());
   }
 }
 
@@ -82,7 +82,7 @@ void main() {
   final card = utf8.encode(
     jsonEncode({
       'spec': 'chara_card_v3',
-      'data': {'name': 'Lin Wan'},
+      'data': {'name': '林晚'},
     }),
   );
 
@@ -110,21 +110,21 @@ void main() {
       (_) => http.Response('<html></html>', 200, headers: {'content-type': 'text/html; charset=utf-8'}),
     );
     expect(tavern.imported, isEmpty);
-    expect(find.textContaining('That’s a web page, not a card file'), findsOneWidget);
+    expect(find.textContaining('这是网页不是卡文件'), findsOneWidget);
   });
 
   testWidgets('a failed download says the status', (tester) async {
     final tavern = _Importing();
     await _importLink(tester, tavern, 'https://example.com/missing.png', (_) => http.Response('', 404));
     expect(tavern.imported, isEmpty);
-    expect(find.text("Couldn't download it (HTTP 404)"), findsOneWidget);
+    expect(find.text('下载失败（HTTP 404）'), findsOneWidget);
   });
 
   testWidgets('something that is not a web address is not fetched', (tester) async {
     final tavern = _Importing();
-    final asked = await _importLink(tester, tavern, 'Lin Wan’s card', (_) => http.Response('', 200));
+    final asked = await _importLink(tester, tavern, '林晚的卡', (_) => http.Response('', 200));
     expect(asked, isEmpty);
-    expect(find.text("That isn't a web address"), findsOneWidget);
+    expect(find.text('这不是一个网址'), findsOneWidget);
   });
 
   test('character pages on Chub and RisuRealm are known; other pages are not', () {
@@ -158,19 +158,19 @@ void main() {
 
   test("Chub's description of a character becomes a V2 card, fields crossed over", () {
     final card = chubCardOf({
-      'name': 'Lin Wan (project name)',
-      'topics': ['Inn', 3, 'Rainy Night'],
+      'name': '林晚（项目名）',
+      'topics': ['旅店', 3, '雨夜'],
       'definition': {
-        'name': 'Lin Wan',
-        'personality': 'Innkeeper, speaks slowly.',
-        'tavern_personality': 'Gentle',
-        'description': 'Author’s note: slow burn.',
-        'first_message': 'The rain is heavy, come in and sit.',
+        'name': '林晚',
+        'personality': '旅店老板娘，说话慢。',
+        'tavern_personality': '温和',
+        'description': '作者的话：慢热向。',
+        'first_message': '雨下大了，进来坐吧。',
         'example_dialogs': '<START>',
-        'scenario': 'The Inn on a Rainy Night',
+        'scenario': '雨夜的旅店',
         'system_prompt': '',
         'post_history_instructions': '',
-        'alternate_greetings': ['It’s you again.'],
+        'alternate_greetings': ['又是你啊。'],
         'embedded_lorebook': {'entries': <Object?>[]},
         'extensions': {
           'chub': {'id': 1},
@@ -179,23 +179,23 @@ void main() {
     }, creator: 'someone');
     final data = card['data']! as Map<String, Object?>;
     expect(card['spec'], 'chara_card_v2');
-    expect(data['name'], 'Lin Wan');
-    expect(data['description'], 'Innkeeper, speaks slowly.');
-    expect(data['personality'], 'Gentle');
-    expect(data['creator_notes'], 'Author’s note: slow burn.');
-    expect(data['first_mes'], 'The rain is heavy, come in and sit.');
-    expect(data['alternate_greetings'], ['It’s you again.']);
-    expect(data['tags'], ['Inn', 'Rainy Night']);
+    expect(data['name'], '林晚');
+    expect(data['description'], '旅店老板娘，说话慢。');
+    expect(data['personality'], '温和');
+    expect(data['creator_notes'], '作者的话：慢热向。');
+    expect(data['first_mes'], '雨下大了，进来坐吧。');
+    expect(data['alternate_greetings'], ['又是你啊。']);
+    expect(data['tags'], ['旅店', '雨夜']);
     expect(data['creator'], 'someone');
     expect(data['character_book'], {'entries': <Object?>[]});
   });
 
   final chubNode = {
     'node': {
-      'name': 'Lin Wan',
-      'topics': ['Inn'],
+      'name': '林晚',
+      'topics': ['旅店'],
       'max_res_url': 'https://avatars.charhub.io/avatars/someone/lin-wan/chara_card_v2.png',
-      'definition': {'name': 'Lin Wan', 'personality': 'Innkeeper.', 'first_message': 'Come in and sit.'},
+      'definition': {'name': '林晚', 'personality': '旅店老板娘。', 'first_message': '进来坐吧。'},
     },
   };
   // 1×1 PNG.
@@ -218,11 +218,11 @@ void main() {
       'https://avatars.charhub.io/avatars/someone/lin-wan/chara_card_v2.png',
     ]);
     final imported = tavern.imported.single;
-    expect(imported.fileName, 'Lin Wan.png');
+    expect(imported.fileName, '林晚.png');
     final card = const CardCodec().decode(imported.bytes);
-    expect(card.name, 'Lin Wan');
-    expect(card.data['description'], 'Innkeeper.');
-    expect(card.data['first_mes'], 'Come in and sit.');
+    expect(card.name, '林晚');
+    expect(card.data['description'], '旅店老板娘。');
+    expect(card.data['first_mes'], '进来坐吧。');
     expect(card.png, isNotNull);
     expect(find.byType(TavernCharacterPage), findsOneWidget);
   });
@@ -237,8 +237,8 @@ void main() {
           ? http.Response.bytes(utf8.encode(jsonEncode(chubNode)), 200)
           : http.Response('', 403),
     );
-    expect(tavern.imported.single.fileName, 'Lin Wan.json');
-    expect(const CardCodec().decode(tavern.imported.single.bytes).data['description'], 'Innkeeper.');
+    expect(tavern.imported.single.fileName, '林晚.json');
+    expect(const CardCodec().decode(tavern.imported.single.bytes).data['description'], '旅店老板娘。');
   });
 
   testWidgets('a character the site does not have says so; the address may come without https', (tester) async {
@@ -246,7 +246,7 @@ void main() {
     final asked = await _importLink(tester, tavern, 'chub.ai/characters/someone/gone', (_) => http.Response('{}', 404));
     expect(asked.single.toString(), 'https://api.chub.ai/api/characters/someone/gone?full=true');
     expect(tavern.imported, isEmpty);
-    expect(find.text('The site has no such character; it may be deleted or private'), findsOneWidget);
+    expect(find.text('站上没有这个角色，可能删了或没公开'), findsOneWidget);
   });
 
   testWidgets("a RisuRealm page downloads the site's PNG card", (tester) async {

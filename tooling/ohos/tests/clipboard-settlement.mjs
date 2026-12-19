@@ -37,7 +37,7 @@ function fixture(options={}){
     }};
   }};
   const plainRecord=text=>({mimeType:'text/plain',plainText:text});
-  let records=options.records??[plainRecord(options.text??'Paste💡')];
+  let records=options.records??[plainRecord(options.text??'粘贴💡')];
   if(options.legacyHtml)records=[{mimeType:'text/html',htmlText:'<b>fixture-html</b>'}];
   if(options.modern)records=[{getValidTypes(){if(options.typesThrow)throw Error('fixture types throw');return ['text/plain','text/html'];},
     getData(type){if(options.recordReject)return Promise.reject(Error('fixture record reject'));return Promise.resolve(type==='text/plain'?'': '<b>fixture-html</b>');}}];
@@ -130,11 +130,11 @@ for(const [name,options]of [
 ])test(name,()=>observeCase(name,options,''));
 test('synchronous setup rejection remains handled by the actual consumer',()=>observeCase('sync-create',{createThrow:true},'',true));
 test('synchronous permission call rejection remains handled by the actual consumer',()=>observeCase('sync-request',{requestThrow:true},'',true));
-test('plain-text success still replaces exactly the selected range',()=>observeCase('plain-success',{},'Paste💡'));
+test('plain-text success still replaces exactly the selected range',()=>observeCase('plain-success',{},'粘贴💡'));
 test('HTML success still uses the existing conversion and insertion',()=>observeCase('html-success',{legacyHtml:true},'fixture-html'));
 test('modern fallback conversion remains available',()=>observeCase('modern-success',{modern:true},'fixture-html'));
 test('multiple records still concatenate in source order',()=>observeCase('multi-success',{records:[{mimeType:'text/plain',plainText:'a'},{mimeType:'text/plain',plainText:'b'}]},'ab'));
-test('reverse selection success retains the real consumer range handling',()=>observeCase('reverse-success',{reverse:true},'Paste💡'));
+test('reverse selection success retains the real consumer range handling',()=>observeCase('reverse-success',{reverse:true},'粘贴💡'));
 test('unchanged flutter/platform INVALID_REQ still returns exactly one null without reading',async()=>{
   const f=fixture({auth:2}),callback=Object.create(f.Platform.prototype);callback.uiAbilityContext={};const replies=[];
   callback.getClipboardData({success:value=>replies.push({value}),error:(...error)=>replies.push({error})});await turns();
@@ -150,7 +150,7 @@ for(const [name,options,expected]of [
   assert.equal(f.state.queries,1);assert.equal(f.state.requests,0);assert.equal(f.state.reads,0);
 });
 for(const [name,options,expected]of [
-  ['channel-read-plain',{},'Paste💡'],['channel-read-html',{legacyHtml:true},'fixture-html'],
+  ['channel-read-plain',{},'粘贴💡'],['channel-read-html',{legacyHtml:true},'fixture-html'],
   ['channel-read-denied',{auth:-1},null],['channel-read-invalid',{auth:2},null],
 ])test(name,async()=>{
   const f=fixture(options),replies=f.channelCall('Clipboard.getData');await turns();

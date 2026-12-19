@@ -15,22 +15,22 @@ void main() {
         query,
         spots: SettingsIndex.spots,
         features: featureSections,
-        zh: lookupL10n(AppLocale.en),
+        zh: lookupL10n(AppLocale.zhCN),
         en: lookupL10n(AppLocale.en),
         androidFeatures: false,
         ios: ios,
       ))
         hit.spot?.id,
     ];
-    expect(search('Phone control'), contains('page:phone'));
-    expect(search('Back to KH Go when done'), contains('phone-return'));
-    expect(search('Phone control', ios: false), isNot(contains('page:phone')));
+    expect(search('手机操控'), contains('page:phone'));
+    expect(search('完成后返回'), contains('phone-return'));
+    expect(search('手机操控', ios: false), isNot(contains('page:phone')));
     expect(SettingsIndex.androidOnlyLink('phone', ios: true), isFalse);
     expect(SettingsIndex.androidOnlyLink('phone'), isTrue);
     expect(SettingsIndex.androidOnlyLink('phone-confirm', ios: true), isTrue);
   });
 
-  test('iOS page links open phone control; HarmonyOS opens System operations in its place', () {
+  test('iOS page links open phone control; HarmonyOS opens 系统操作 in its place', () {
     final ios = ProviderContainer(overrides: [operatingSystemProvider.overrideWithValue('ios')]);
     final ohos = ProviderContainer(overrides: [operatingSystemProvider.overrideWithValue('ohos')]);
     addTearDown(ios.dispose);

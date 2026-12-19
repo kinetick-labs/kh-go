@@ -86,7 +86,7 @@ void main() {
     expect(old.closed, isTrue);
     final current = _Client();
     pending.last.complete(current);
-    await until(c, localConnectionProvider, (s) => s.value != null, what: 'New local connection');
+    await until(c, localConnectionProvider, (s) => s.value != null, what: '新本机连接');
     expect(c.read(localConnectionProvider).value!.client, same(current));
     expect(current.closed, isFalse);
   });
@@ -111,9 +111,9 @@ void main() {
     addTearDown(c.dispose);
     final sub = c.listen(localConnectionProvider, (_, _) {});
     addTearDown(sub.close);
-    await until(c, localConnectionProvider, (s) => s.hasError, what: 'Local connection failed');
+    await until(c, localConnectionProvider, (s) => s.hasError, what: '本机连接失败');
     kicks.add(null);
-    await until(c, localConnectionProvider, (s) => s.value != null, what: 'Connect after network recovers');
+    await until(c, localConnectionProvider, (s) => s.value != null, what: '网络恢复后连接');
     expect(attempts, 2);
   });
 
@@ -133,7 +133,7 @@ void main() {
     addTearDown(c.dispose);
     final sub = c.listen(localConnectionProvider, (_, _) {});
     addTearDown(sub.close);
-    await until(c, localConnectionProvider, (s) => s.value != null && !s.isLoading, what: 'Local connection');
+    await until(c, localConnectionProvider, (s) => s.value != null && !s.isLoading, what: '本机连接');
     kicks.add(null);
     expect(mux.reconnects, 0);
     mux.current = DshConnectionState.reconnecting;

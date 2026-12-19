@@ -29,7 +29,7 @@ import 'plugin_actions.dart';
 
 enum PluginsTab { installed, market }
 
-/// Plugins: what is installed on the active host (switch, remove) and the
+/// 插件: what is installed on the active host (switch, remove) and the
 /// market (KH Go's official market and community format-1 indexes) to install from.
 ///
 /// Installs go to the host picked in the host switcher, into the `web`

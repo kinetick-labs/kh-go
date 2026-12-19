@@ -1,7 +1,7 @@
 // Lets the agents of a host in another process ask DSH on this machine. Their stdio MCP
 // server (dsh-ask-mcp.js, one tool: ask_dsh) finds this loopback endpoint through ask.json
 // and forwards each call, which runs one turn of an ordinary DSH session and answers with
-// DSH's reply; anything it needs approved is approved in KH Go, under the host's default
+// DSH's reply; anything it needs approved is approved in DSH Go, under the host's default
 // preset and policy. Calls with the same key keep talking to the same DSH session unless
 // they name one. The bridge's own sessions talk to DSH as a peer instead (peers.js).
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';

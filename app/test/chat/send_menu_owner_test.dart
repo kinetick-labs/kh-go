@@ -75,7 +75,7 @@ void main() {
         await pumpFrames(tester);
         await tester.longPress(find.byIcon(AppIcons.send));
         await pumpFrames(tester);
-        expect(find.text('Send mode'), findsOneWidget);
+        expect(find.text('发送方式'), findsOneWidget);
         final selector = container.read(currentSessionProvider.notifier);
         switch (change) {
           case 'session':
@@ -94,7 +94,7 @@ void main() {
         }
         await pumpFrames(tester);
         final before = tester.widget<TextField>(find.byType(TextField)).controller!.text;
-        await tester.tap(find.text('Queue'));
+        await tester.tap(find.text('排队'));
         await pumpFrames(tester);
         if (change == 'unchanged') {
           expect(ui.controllers['A']!.sent, ['original draft']);
@@ -135,7 +135,7 @@ void main() {
       await pumpFrames(tester);
       await tester.longPress(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
-      expect(find.text('Send mode'), findsOneWidget);
+      expect(find.text('发送方式'), findsOneWidget);
       expect(client.mux.generation, isNull);
       final ready = client.mux.ready();
       await tester.pump();
@@ -146,7 +146,7 @@ void main() {
       await client.close();
       expect(client.mux.generation, isNull);
       expect(client.mux.lastReadyGenerationNumber, 1);
-      await tester.tap(find.text('Queue'));
+      await tester.tap(find.text('排队'));
       await pumpFrames(tester);
       expect(ui.controllers['A']!.sent, isEmpty);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'original generation draft');

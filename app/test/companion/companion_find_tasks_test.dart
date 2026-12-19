@@ -12,23 +12,23 @@ import '../support/companion_notes_peer.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  const raw = 'When the home computer is on, find the draft edited yesterday at this level in the “Speech Drafts” folder; do not look elsewhere; I am going to set up the venue first; leave the entry points that can be opened in the room before 19:00';
+  const raw = '等家里电脑开了，在“演讲稿”这一层找昨天改的稿子，不用翻别处，我先去布场，19:00以前把能打开的入口留在小屋';
 
   test('H finite command preserves explicit directory scope formats queue exit and deadline', () {
     expect(parseCompanionFind(raw), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': 'Speech Drafts',
-      'day': 'yesterday',
+      'directory': '演讲稿',
+      'day': '昨天',
       'afterExit': 'continue',
       'allowQueue': true,
       'deadlineTime': '19:00',
       'extensions': ['md', 'txt'],
     });
-    expect(parseCompanionFind('Ask the computer to find the files modified on 2026-11-20 at this level in the “Speech Drafts” folder; only search txt; stop when I leave'), {
+    expect(parseCompanionFind('请电脑在「演讲稿」本层找2026-11-20修改过的文件，只查txt，我离开就停'), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': 'Speech Drafts',
+      'directory': '演讲稿',
       'day': '2026-11-20',
       'afterExit': 'pause',
       'allowQueue': false,
@@ -38,27 +38,27 @@ void main() {
     expect(parseCompanionFind(findSpokenExample), {
       'kind': 'host.find_draft',
       'operation': 'create',
-      'directory': 'Speech Drafts',
-      'day': 'yesterday',
+      'directory': '演讲稿',
+      'day': '昨天',
       'afterExit': 'continue',
       'allowQueue': true,
       'deadlineTime': null,
       'deadlineChoices': ['07:00', '19:00'],
       'extensions': ['md', 'txt'],
     });
-    expect(parseCompanionFind('Stop looking'), {'kind': 'host.find_draft', 'operation': 'cancel'});
+    expect(parseCompanionFind('别找了'), {'kind': 'host.find_draft', 'operation': 'cancel'});
   });
 
-  for (final value in ['“$raw”', 'Do not $raw', 'Story dialogue: $raw']) {
+  for (final value in ['“$raw”', '不要$raw', '故事台词：$raw']) {
     test('H quoted or negated command is not accepted: $value', () {
       expect(parseCompanionFind(value), isNull);
     });
   }
   for (final value in [
-    'Ask the computer to find the draft edited yesterday in the “Speech Drafts” folder; continue after I leave',
-    'Ask the computer to find the draft edited yesterday at this level in the “Speech Drafts” folder',
-    'Ask the computer to find the draft edited yesterday at this level in the “Speech Drafts” folder; continue after I leave; finish before seven tomorrow morning',
-    'Ask the computer to find the draft edited yesterday at this level in the “Speech Drafts” folder; continue after I leave; also search all subfolders',
+    '请电脑在“演讲稿”找昨天改的稿子，离开后继续',
+    '请电脑在“演讲稿”本层找昨天改的稿子',
+    '请电脑在“演讲稿”本层找昨天改的稿子，离开后继续，明早七点以前完成',
+    '请电脑在“演讲稿”本层找昨天改的稿子，离开后继续，还要翻所有子目录',
   ]) {
     test('H an unparsed scope or condition asks instead of silently broadening: $value', () {
       expect(parseCompanionFind(value)?['operation'], 'clarify');
@@ -257,7 +257,7 @@ void main() {
         store.submitMessage(
           id: 'new-source',
           sessionId: 'light:original-room',
-          text: operation == 'cancel' ? 'Cancel this draft search' : 'Change to checking txt from today; continue after I leave',
+          text: operation == 'cancel' ? '取消这次找稿' : '改查今天的 txt，离开后继续',
           saidAtUtc: now + 1,
           offsetMinutes: 480,
           offsetSeconds: 28800,

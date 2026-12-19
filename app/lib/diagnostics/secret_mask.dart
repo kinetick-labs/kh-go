@@ -9,9 +9,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show immutable;
 
-/// A recognizable credential span in sent user text: the original `text[start, end)` and its display form.
+/// 已发送用户文本里的一段可识别凭据:原文 `text[start, end)` 和它的显示形式。
 ///
-/// Masking only changes display: the original message, copy, edit, and content sent to the model are unchanged.
+/// 遮挡只改显示:消息原文、复制、编辑、发给模型的内容都不变。
 @immutable
 class SecretSpan {
   const SecretSpan(this.start, this.end, this.masked);
@@ -19,8 +19,8 @@ class SecretSpan {
   final int start;
   final int end;
 
-  /// Keys / tokens keep the first eight characters, private key blocks keep the BEGIN / END lines, and passwords in addresses
-  /// Fully masked; newlines are preserved as-is, and every other character (code point) becomes one `*`.
+  /// 密钥 / 令牌保留前八个字符,私钥块保留 BEGIN / END 两行,地址里的密码
+  /// 全遮;换行原样保留,其余每个字符(代码点)一个 `*`。
   final String masked;
 
   @override
@@ -34,16 +34,16 @@ class SecretSpan {
   String toString() => 'SecretSpan($start, $end, $masked)';
 }
 
-/// All recognizable credentials in [text], ordered by position and non-overlapping.
+/// [text] 里所有可识别的凭据,按位置排列、互不重叠。
 ///
-/// Same scope as official: `sk-...` (at least one digit), `AIza...`, `ghp_` `github_pat_`
+/// 范围同官方:`sk-…`(至少一个数字)、`AIza…`、`ghp_` `github_pat_`
 /// `glpat-` `npm_` `hf_`、`AKIA` `ASIA` `LTAI` `AKID`、`xoxb-` `sk_live_`
-/// `rk_test_`, `whsec_`, JWTs, `-----BEGIN... PRIVATE KEY-----` blocks,
-/// the password in `scheme://user:password@host`. Assignments like `password=...` have no public format,
-/// Do not mask.
+/// `rk_test_` `whsec_`、JWT、`-----BEGIN … PRIVATE KEY-----` 块、
+/// `scheme://user:password@host` 的密码。`password=…` 这类赋值没有公开格式,
+/// 不遮。
 ///
-/// Linear: a literal scan finds candidate start positions; format checks only do bounded comparisons and "runs of one character class",
-/// Segment ends, the next number, and the next `END` line are remembered by text; there is no backtrackable part.
+/// 线性:字面量扫描找候选起点,格式检查只做有界比较和"一类字符的连续段",
+/// 段尾、下一个数字、下一个 `END` 行按文本记忆,没有可回溯的部分。
 List<SecretSpan> findSecrets(String text) {
   final spans = <SecretSpan>[];
   final scanner = _Scanner(text);
@@ -53,7 +53,7 @@ List<SecretSpan> findSecrets(String text) {
   return spans;
 }
 
-/// Display form of [text]: each credential span is replaced with [SecretSpan.masked], masked characters are drawn as
+/// [text] 的显示形式:每段凭据换成 [SecretSpan.masked],遮挡的字符画成
 /// [mark]。
 String maskSecrets(String text, {List<SecretSpan>? secrets, String mark = '*'}) {
   secrets ??= findSecrets(text);
@@ -71,7 +71,7 @@ String maskSecrets(String text, {List<SecretSpan>? secrets, String mark = '*'}) 
 }
 
 // ---------------------------------------------------------------------------
-// Format table
+// 格式表
 
 // ASCII code unit classes, as bits.
 const _key = 1; // [A-Za-z0-9_-]
@@ -549,7 +549,7 @@ class _Scanner {
   }
 
   // -------------------------------------------------------------------------
-  // occlusion
+  // 遮挡
 
   /// The display form of `text[start, end)`, whose earliest candidate has
   /// [kind]; [plain]: the range holds only prefixed-format characters (ASCII

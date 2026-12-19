@@ -1,5 +1,5 @@
 // Extended native plugin surfaces: the ＋ panel's tools,
-// a conversation's actions in Messages, per-turn notes, a panel on the plugin's own page and a panel
+// a conversation's actions in 信息, per-turn notes, a panel on the plugin's own page and a panel
 // that opens as a sheet. Older bridges send none of them.
 
 import 'package:dsh_app/plugins/native/native_model.dart';
@@ -24,7 +24,7 @@ Map<String, Object?> _plugin({
   List<Map<String, Object?>> notes = const [],
   List<Map<String, Object?>> panels = const [],
 }) {
-  final row = plugin('p', title: 'Toolbox', panels: panels);
+  final row = plugin('p', title: '工具箱', panels: panels);
   row['contributes'] = <String, Object?>{
     ...(row['contributes']! as Map<String, Object?>),
     'composer.tools': [
@@ -61,11 +61,11 @@ void main() {
       final p = _shape(
         _plugin(
           tools: [
-            {'id': 'a', 'label': 'Tool label toolong'},
+            {'id': 'a', 'label': '一二三四五六七八九'},
             {'id': 'b', 'label': 'B', 'ready': false},
           ],
           actions: [
-            {'id': 'c', 'label': 'Export'},
+            {'id': 'c', 'label': '导出'},
           ],
           notes: [
             {'id': 'on', 'ready': true},
@@ -73,7 +73,7 @@ void main() {
           ],
         ),
       );
-      expect(p.composerTools.single.label, 'Tool lab');
+      expect(p.composerTools.single.label, '一二三四五六七八');
       expect(p.composerTools.single.surface, NativeSurface.composerTools);
       expect(p.sessionActions.single.surface, NativeSurface.sessionActions);
       expect(p.turnNotes, ['on']);
@@ -108,7 +108,7 @@ void main() {
         testApp(
           Builder(
             builder: (context) => Scaffold(
-              body: TextButton(onPressed: () async => choice = await showPlusPanel(context), child: const Text('Open')),
+              body: TextButton(onPressed: () async => choice = await showPlusPanel(context), child: const Text('打开')),
             ),
           ),
           overrides: nativeOverrides(FakeBridge(contributions([row]))),
@@ -116,7 +116,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       if (tap != null) {
         await tester.tap(tap);
@@ -133,12 +133,12 @@ void main() {
     testWidgets('a tool sits on the tiles\' grid, and tapping closes with it', (tester) async {
       final row = _plugin(
         tools: [
-          {'id': 'stickers', 'label': 'Sticker', 'icon': 'image'},
+          {'id': 'stickers', 'label': '贴纸', 'icon': 'image'},
         ],
       );
       await open(tester, row);
       final key = find.byKey(const ValueKey('plus-tool|p|stickers'));
-      final gallery = tester.getSize(find.widgetWithText(PlusTile, 'Photos'));
+      final gallery = tester.getSize(find.widgetWithText(PlusTile, '相册'));
       expect(tester.getSize(key).width, moreOrLessEquals(gallery.width, epsilon: 40));
       await tester.tap(key);
       await tester.pumpAndSettle();
@@ -149,7 +149,7 @@ void main() {
     testWidgets('a full panel keeps to its limit and overflows nothing', (tester) async {
       final row = _plugin(
         tools: [
-          for (var i = 0; i < 12; i++) {'id': 't$i', 'label': 'Tool $i'},
+          for (var i = 0; i < 12; i++) {'id': 't$i', 'label': '工具$i'},
         ],
       );
       final choice = await open(tester, row);
@@ -162,18 +162,18 @@ void main() {
   group('a panel\'s presentation', () {
     testWidgets('a sheet comes up over the page, a page is pushed', (tester) async {
       usePhoneView(tester);
-      const sheet = NativePanel(package: 'p', id: 's', title: 'Popup', sheet: true);
+      const sheet = NativePanel(package: 'p', id: 's', title: '弹层', sheet: true);
       await tester.pumpWidget(
         testApp(
           Builder(
             builder: (context) => Scaffold(
-              body: TextButton(onPressed: () => openNativePanel(context, sheet), child: const Text('Open')),
+              body: TextButton(onPressed: () => openNativePanel(context, sheet), child: const Text('打开')),
             ),
           ),
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('native-panel-sheet|p|s')), findsOneWidget);
       expect(find.byType(NativePanelPage), findsNothing);
@@ -181,18 +181,18 @@ void main() {
 
     testWidgets('a sheet rises with the keyboard', (tester) async {
       usePhoneView(tester);
-      const sheet = NativePanel(package: 'p', id: 's', title: 'Popup', sheet: true);
+      const sheet = NativePanel(package: 'p', id: 's', title: '弹层', sheet: true);
       await tester.pumpWidget(
         testApp(
           Builder(
             builder: (context) => Scaffold(
-              body: TextButton(onPressed: () => openNativePanel(context, sheet), child: const Text('Open')),
+              body: TextButton(onPressed: () => openNativePanel(context, sheet), child: const Text('打开')),
             ),
           ),
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       final content = find.byKey(const ValueKey('native-panel-sheet|p|s'));
       final resting = tester.getBottomLeft(content).dy;
@@ -222,10 +222,10 @@ void main() {
         panels: [
           {
             'id': 'about',
-            'title': 'Status',
+            'title': '状态',
             'placement': ['plugin'],
           },
-          {'id': 'other', 'title': 'Elsewhere'},
+          {'id': 'other', 'title': '别处'},
         ],
       );
       await tester.pumpWidget(
@@ -260,7 +260,7 @@ void main() {
     });
 
     Widget note() =>
-        Consumer(builder: (context, ref, _) => Text(ref.watch(nativeTurnNoteProvider(('s1', 3)))?.text ?? 'None'));
+        Consumer(builder: (context, ref, _) => Text(ref.watch(nativeTurnNoteProvider(('s1', 3)))?.text ?? '没有'));
     const noteKey = NativeSurfaceKey(
       package: 'p',
       surface: NativeSurface.turnNote,
@@ -326,7 +326,7 @@ void main() {
         'base': '1',
         'rev': '2',
         'merge': {
-          '4': {'text': 'New'},
+          '4': {'text': '新的'},
         },
       });
       await pumpFrames(tester);
@@ -360,7 +360,7 @@ void main() {
             body: Center(
               child: TurnFootnote(
                 trace: trace(),
-                notes: const NativeTurnNotes([(text: 'Over budget', tone: 'warn'), (text: 'Saved', tone: null)]),
+                notes: const NativeTurnNotes([(text: '超预算', tone: 'warn'), (text: '省了', tone: null)]),
               ),
             ),
           ),
@@ -372,15 +372,15 @@ void main() {
         if (span is TextSpan && span.text != null) colors[span.text!] = span.style?.color;
         return true;
       });
-      expect(colors['Over budget'], DshColors.of(tester.element(find.byType(Text))).warning);
-      expect(colors['Saved'], isNull);
+      expect(colors['超预算'], DshColors.of(tester.element(find.byType(Text))).warning);
+      expect(colors['省了'], isNull);
     });
 
     testWidgets('a conversation with no such plugin has none, and subscribes to nothing', (tester) async {
       final bridge = FakeBridge(contributions([_plugin()]));
       await tester.pumpWidget(testApp(note(), overrides: nativeOverrides(bridge)));
       await pumpFrames(tester);
-      expect(find.text('None'), findsOneWidget);
+      expect(find.text('没有'), findsOneWidget);
       expect(bridge.sockets.expand((s) => s.sent).where((m) => m['t'] == 'sub'), isEmpty);
     });
 
@@ -404,7 +404,7 @@ void main() {
         'sub': sub['sub'],
         'rev': '1',
         'data': {
-          '2': {'text': 'Other turns'},
+          '2': {'text': '别的回合'},
           '3': {'text': '¥0.03', 'tone': 'muted'},
         },
       });

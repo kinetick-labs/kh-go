@@ -15,7 +15,7 @@ import '../theme/theme.dart';
 
 // ── Time ─────────────────────────────────────────────────────────────────────
 
-/// `Just now`, `5 minutes ago`, `3 hours ago`, `Yesterday`, `6 days ago`, `Oct 3`, `Mar 1, 2025`.
+/// `刚刚`, `5 分钟前`, `3 小时前`, `昨天`, `6 天前`, `10月3日`, `2025年3月1日`.
 String forumAgo(DateTime? at, {DateTime? now}) {
   if (at == null) return '';
   final current = now ?? DateTime.now();
@@ -29,7 +29,7 @@ String forumAgo(DateTime? at, {DateTime? now}) {
   return appL10n.remoteForumYearDate(at.year, at.month.toString(), at.day);
 }
 
-/// `12k` for big counts, plain digits below ten thousand.
+/// `1.2万` for big counts, plain digits below ten thousand.
 String forumCount(int n) {
   if (n < 10000) return '$n';
   final catalogLang = appL10n.localeName.split('_').first;
@@ -194,8 +194,8 @@ class ForumCategoryDot extends StatelessWidget {
 /// One topic in a list:
 ///
 /// ```
-/// │ Title, up to two lines ◍◍◍ │
-/// │ ● Plugins · 12 replies · 3 hours ago │
+/// │ 标题，最多两行                                   ◍◍◍ │
+/// │ ● 插件 · 12 回复 · 3 小时前                           │
 /// ```
 class ForumTopicRow extends StatelessWidget {
   const ForumTopicRow({super.key, required this.topic, this.category, this.onTap, this.showCategory = true});

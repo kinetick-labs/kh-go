@@ -1,4 +1,4 @@
-// Settings › Capabilities › Images & Video (media-generation §5.8): the curated page over the
+// 设置 › 能力 › 图像与视频 (media-generation §5.8): the curated page over the
 // media plugin's own settings namespace — the default model per kind, the
 // services, and the cost guard. Services start from the provider presets the
 // catalogue publishes (plugin 0.3.0), or the app's fallback list for 0.2.x,
@@ -119,7 +119,7 @@ class MediaSettingsHome extends ConsumerWidget {
     // A 0.3.0 plugin still keeps the old general pair for older clients and
     // still fails closed when its service disappears. Surface it when it is
     // set, so an upgraded host can see and clear a stale target instead of
-    // showing "Auto"  while generation keeps refusing.
+    // showing 「自动」 while generation keeps refusing.
     Widget legacyCompatibilityRow() {
       final pair = mediaDefaultPairLegacy(defaults)!;
       final entry = catalog.entries
@@ -319,7 +319,7 @@ class MediaSettingsHome extends ConsumerWidget {
   }
 }
 
-/// Request and storage limits, kept off the main page but not removed: the old generated
+/// 请求与存储上限, kept off the main page but not removed: the old generated
 /// form exposed them and a low-bandwidth host may need them. The plugin's own
 /// descriptions are Chinese; these labels follow the app language.
 class _MediaLimitsPage extends ConsumerWidget {

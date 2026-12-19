@@ -55,7 +55,7 @@ final workspaceCountsProvider = Provider<Map<String, int>>((ref) {
   };
 });
 
-/// "N conversations", or "No conversations".
+/// 「N 个对话」, or 「没有对话」.
 String conversationCountLabel(int n) => n == 0 ? appL10n.remoteWorkspaceNoChats : appL10n.remoteWorkspaceChatCount(n);
 
 /// The per-workspace sheet. [onNewConversation] starts a conversation there
@@ -126,7 +126,7 @@ Future<void> _remove(
   }
 }
 
-/// 'Rename workspace': the new title, or null.
+/// 「重命名工作区」: the new title, or null.
 Future<String?> askWorkspaceTitle(BuildContext context, String initial) => showTextPrompt(
   context,
   title: context.l10n.remoteWorkspaceRename,
@@ -136,7 +136,7 @@ Future<String?> askWorkspaceTitle(BuildContext context, String initial) => showT
   validate: (v) => v.isEmpty ? context.l10n.remoteWorkspaceNameRequired : null,
 );
 
-///  "Remove "name"?"  — the folder and its conversations stay.
+/// 「移除「name」？」 — the folder and its conversations stay.
 Future<bool> confirmRemoveWorkspace(BuildContext context, String name) async {
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(
@@ -270,7 +270,7 @@ class _WorkspaceActions extends ConsumerWidget {
   }
 }
 
-///  "Group": no group, the groups in use, or a new one.
+/// 「分组」: no group, the groups in use, or a new one.
 class _GroupPicker extends ConsumerWidget {
   const _GroupPicker({required this.workspaceId});
 
@@ -349,7 +349,7 @@ class _GroupPicker extends ConsumerWidget {
   }
 }
 
-/// "New group": the group's name, or null.
+/// 「新建分组」: the group's name, or null.
 Future<String?> askGroupName(BuildContext context) => showTextPrompt(
   context,
   title: context.l10n.remoteWorkspaceNewGroup,

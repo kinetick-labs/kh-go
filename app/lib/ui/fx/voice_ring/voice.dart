@@ -27,16 +27,16 @@ const double _softRelease = 0.9;
 // The author's analyser path: RMS × this gain, before `sensitivity`.
 const double _baseGain = 5;
 
-/// Convert the app's two level signals back into the input the author's algorithm expects.
+/// 把 App 里两路电平换回作者算法期待的输入。
 ///
-/// Both the call microphone and read-aloud playback use a dBFS RMS every 40 ms, each mapped linearly to 0–1;
-/// The author's follower expects "linear RMS × 5" (normal speech on a laptop microphone is about 0.15–1).
-/// Here, restore dBFS first, then convert by the author's gain, so the noise gate and soft saturation land in their original positions.
+/// 通话的麦克风和朗读播放都是每 40ms 一个 dBFS 的 RMS，再各自线性映射到 0–1；
+/// 作者的跟随器要的是「线性 RMS × 5」（笔记本麦克风正常说话约 0.15–1）。
+/// 这里先还原 dBFS，再按作者的增益换算，噪声门和软饱和才落在原来的位置。
 abstract final class VoiceRingLevel {
-  /// Call microphone: inverse of `((db + 60) / 50).clamp(0, 1)`.
+  /// 通话麦克风：`((db + 60) / 50).clamp(0, 1)` 的逆。
   static double mic(double shown) => fromDbfs(shown * 50 - 60);
 
-  /// Read-aloud playback: the inverse of `((db + 50) / 40).clamp(0, 1)`.
+  /// 朗读播放：`((db + 50) / 40).clamp(0, 1)` 的逆。
   static double playback(double shown) => fromDbfs(shown * 40 - 50);
 
   /// A dBFS RMS reading as the author's follower reads one.
@@ -207,7 +207,7 @@ class VoiceFollower {
   }
 }
 
-/// Emotion: positive green, negative red, calm blue (the author's soft colors).
+/// 情绪：正面绿、负面红、平静蓝（作者的柔和色）。
 enum VoiceRingEmotion { positive, negative, calm }
 
 /// An RGB triple, 0–255 per channel, as the author's painters take colours.

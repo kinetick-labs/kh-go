@@ -165,7 +165,7 @@ object PhoneToolCatalog {
         Tool(
             CLIPBOARD,
             // l10n:keep agent tool catalog
-            "读写剪贴板：set 写入文字；get:true 读取（系统只允许前台应用读，KH Go 不在前台时读不到）。",
+            "读写剪贴板：set 写入文字；get:true 读取（系统只允许前台应用读，DSH 不在前台时读不到）。",
             // l10n:keep agent tool catalog
             linkedMapOf("set" to str("要写入的文字"), "get" to bool("读取剪贴板")),
             emptyList(),
@@ -202,7 +202,7 @@ object PhoneToolCatalog {
         Tool(
             TAP,
             // l10n:keep agent tool catalog
-            "Tap an element and return the new screen. Sensitive buttons or the first operation on that app will ask the user for confirmation first.",
+            "点一个元素，返回新屏幕。敏感按钮或首次操作该 App 会先请用户确认。",
             // l10n:keep agent tool catalog
             linkedMapOf("screen" to SCREEN_ID, "id" to int("元素编号"), "long" to bool("长按"), "text" to TARGET_TEXT),
             emptyList(),
@@ -270,7 +270,7 @@ object PhoneToolCatalog {
         Tool(
             HANDOFF,
             // l10n:keep agent tool catalog
-            "Hand the phone to the user for login",
+            "把手机交给用户完成登录、验证码、支付或没把握的步骤；等用户点「继续」或「停止」，最长 10 分钟。",
             // l10n:keep agent tool catalog
             linkedMapOf("reason" to str("要用户做什么，一句话")),
             listOf("reason"),
@@ -308,7 +308,7 @@ object PhoneToolCatalog {
                 "screen" to enum(listOf("main", "background"), "普通计划的屏幕，默认main"),
                 // l10n:keep agent tool catalog
                 "steps" to linkedMapOf("type" to "array", "items" to linkedMapOf("type" to "object"),
-                    "description" to "Each step do: open (choose one of app/url"),
+                    "description" to "每步do:open(app/url二选一)、tap(on,可long)、type(text,可on/submit，省略on整框设置当前焦点)、scroll(dir)、key(key)、wait(until)、collect(on,可max_pages/until停止文字)、read。on为{text/desc/view_id/role/in/index}合取选择器或{screen,id}；index从0起，in须唯一。条件：{exists:on}/{gone:on}/{app:包名}/{changed:true}/{text_equals:{on,text}}/{any:[条件]}/{all:[条件]}。每步可expect、optional(只跳缺失目标)、timeout_ms(等待1–60000ms)。"),
                 // l10n:keep agent tool catalog
                 "skill" to str("技能名字；与steps二选一"),
                 "params" to linkedMapOf("type" to "object"),

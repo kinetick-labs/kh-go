@@ -1,5 +1,5 @@
 // The voice model's failure notice (lib/ui/notify/voice_model_host.dart): its
-// Retry is a download the person asked for, so it asks about mobile data the
+// 重试 is a download the person asked for, so it asks about mobile data the
 // same way the settings card does.
 
 import 'dart:async';
@@ -38,7 +38,7 @@ class _FailedModel extends VoiceModelController {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('Retry on the failure notice asks about mobile data first, like the settings card', (tester) async {
+  testWidgets('重试 on the failure notice asks about mobile data first, like the settings card', (tester) async {
     final model = _FailedModel();
     await tester.pumpWidget(
       testApp(const Scaffold(body: VoiceModelHost()), overrides: [voiceModelProvider.overrideWith(() => model)]),
@@ -48,29 +48,29 @@ void main() {
     Future<void> fail() async {
       model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
       await tester.pumpAndSettle();
-      expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
+      expect(find.text('语音模型下载失败：网络连接失败'), findsOneWidget);
     }
 
-    // Started on Wi-Fi and failed; by the time Retry is tapped the phone is on mobile data.
+    // Started on Wi-Fi and failed; by the time 重试 is tapped the phone is on mobile data.
     await fail();
     model.isMetered = true;
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
-    expect(find.text('Download over mobile data?'), findsOneWidget);
-    expect(find.text('The voice model is about 200 MB and will use mobile data.'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    expect(find.text('用移动数据下载？'), findsOneWidget);
+    expect(find.text('语音模型约 200 MB，会使用移动数据流量。'), findsOneWidget);
+    await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
     expect(model.actions, isEmpty, reason: 'declined: nothing downloads');
 
     await fail();
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('voice-model-metered-ok')));
     await tester.pumpAndSettle();
     expect(model.actions, ['download'], reason: 'confirmed: one download');
   });
 
-  testWidgets('on Wi-Fi Retry on the failure notice starts at once', (tester) async {
+  testWidgets('on Wi-Fi 重试 on the failure notice starts at once', (tester) async {
     final model = _FailedModel();
     await tester.pumpWidget(
       testApp(const Scaffold(body: VoiceModelHost()), overrides: [voiceModelProvider.overrideWith(() => model)]),
@@ -78,13 +78,13 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(model.actions, ['download']);
   });
 
-  testWidgets('Retry after a failed Redownload asks for the whole model again', (tester) async {
+  testWidgets('重试 after a failed 重新下载 asks for the whole model again', (tester) async {
     final model = _FailedModel();
     await tester.pumpWidget(
       testApp(const Scaffold(body: VoiceModelHost()), overrides: [voiceModelProvider.overrideWith(() => model)]),
@@ -92,8 +92,8 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network, again: true));
     await tester.pumpAndSettle();
-    expect(find.text('Voice model download failed: Couldn’t reach the download source'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    expect(find.text('语音模型下载失败：网络连接失败'), findsOneWidget);
+    await tester.tap(find.text('重试'));
     await tester.pumpAndSettle();
     expect(model.actions, ['redownload']);
   });

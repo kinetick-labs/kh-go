@@ -213,7 +213,7 @@ void main() {
     for (final value in values) {
       expect(identical(RegexEngine.sanitizeRegexMacro(value), value), isTrue);
     }
-    expect(RegexEngine.sanitizeRegexMacro('a-b.you😀'), r'a-b\.you😀');
+    expect(RegexEngine.sanitizeRegexMacro('a-b.你😀'), r'a-b\.你😀');
     expect(RegexEngine.sanitizeRegexMacro('\n\r\t\u000b\f\x00/'), r'\n\r\t\v\f\0\/');
   });
 

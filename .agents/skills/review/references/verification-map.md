@@ -1,55 +1,55 @@
-# dsh-Go verification mapping
-First read the current CONTRIBUTING.md's 'Common checks', tooling scripts, and.github/workflows; this table only selects methods; for drift, rely on the repository source of truth and record it in the report.
+# dsh-Go 验证映射
+先读当前 CONTRIBUTING.md 的「常用检查」、tooling 脚本与 .github/workflows；本表仅选择方法，漂移依仓库真源并记报告。
 
-## No fabrication
-Record only commands actually run, exit codes, SHAs, and key output; do not write something that should pass as having passed. When equipment/dependencies/engine are missing, write 'not run' and the reason.
+## 禁止虚构
+只记实跑命令、退出码、SHA 与关键输出；不将应通过写成已通过。缺设备/依赖/引擎时写"未运行"及原因。
 
-## Minimum general gates
-Select based on the change surface; pure documentation/pure workflow changes are triaged per the contribution guide, not mechanically run in full.
+## 最小通用关口
+按改动面选择；纯文档/纯 workflow 改动依贡献指南分流，不机械全跑。
 
-## Change surface → verification category
-| Change surface | At minimum verify |
+## 改动面 → 验证类别
+| 改动面 | 至少核对 |
 |---|---|
-| app/lib UI/state/Riverpod | `(cd app && flutter analyze)` + focused `flutter test test/<related>` |
-| app UI copy ARB | `python3 app/tool/l10n_merge.py --check` |
-| packages/dsh_client protocol/API | `(cd packages/dsh_client && dart analyze && dart test)` |
-| packages/dsh_remote transport | `(cd packages/dsh_remote && dart analyze && dart test)` |
-| packages/dsh_tavern tavern engine | `(cd packages/dsh_tavern && dart analyze && dart test)` |
-| runtime/bridge routing and deletion logic | `node --test runtime/tests/*.test.mjs` |
-| runtime/patches | pins (including `targetSets`) sync check, `python3 -I runtime/tests/test_patch_dsh.py`, corresponding node tests |
+| app/lib 界面/状态/Riverpod | `(cd app && flutter analyze)` + 聚焦 `flutter test test/<相关>` |
+| app 界面文案 ARB | `python3 app/tool/l10n_merge.py --check` |
+| packages/dsh_client 协议/API | `(cd packages/dsh_client && dart analyze && dart test)` |
+| packages/dsh_remote 传输 | `(cd packages/dsh_remote && dart analyze && dart test)` |
+| packages/dsh_tavern 酒馆引擎 | `(cd packages/dsh_tavern && dart analyze && dart test)` |
+| runtime/bridge 路由与删除逻辑 | `node --test runtime/tests/*.test.mjs` |
+| runtime/patches | pins（含 `targetSets`）同步检查、`python3 -I runtime/tests/test_patch_dsh.py`、对应 node 测试 |
 | sdk/plugin-kit | `(cd sdk/plugin-kit && npm test)` + `node sdk/plugin-kit/scripts/sync-skill.mjs --check` |
-| docs/guide user guide | `python3 app/tool/guide_sync.py --check` |
-| documentation entry points, design draft registry, and comment links | `python3 tooling/check_docs_hygiene.py` |
-| iOS platform channels and project ownership | `python3 -B tooling/ios/test-channel-contract.py` |
-| HarmonyOS ArkTS / runtime gates | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` / `bash tooling/ohos/run-gates.sh` |
-| tooling/ build scripts | `tooling/build-apk.sh` (when the environment allows) or static review |
-|.github/workflows, pr-intake | permissions, fork trust, fail-open, path filtering, action versions |
-| maintenance skills.agents/skills/ | frontmatter, relative references, script self-test |
+| docs/guide 用户指南 | `python3 app/tool/guide_sync.py --check` |
+| 文档入口、设计稿登记与注释链接 | `python3 tooling/check_docs_hygiene.py` |
+| iOS 平台通道与工程归属 | `python3 -B tooling/ios/test-channel-contract.py` |
+| 鸿蒙 ArkTS / 运行时门禁 | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` / `bash tooling/ohos/run-gates.sh` |
+| tooling/ 构建脚本 | `tooling/build-apk.sh`（环境允许时）或静态复核 |
+| .github/workflows、pr-intake | permissions、fork 信任、fail-open、路径过滤、动作版本 |
+| 维护技能 .agents/skills/ | frontmatter、相对引用、脚本 self-test |
 
-Search for specific script names in the current package manifest/contribution guide; do not guess from the table.
+具体脚本名从当前包清单/贡献指南搜索，不按表猜。
 
-## Selection algorithm
-In order: enumerate behaviors/owner/public contracts/user-visible surfaces from the diff → for each, find the nearest existing regression → check CI/aggregate invocation or explicitly supplement local evidence → start with the smallest focused run, then expand aggregation based on failures/risk → for real-device/platform-sensitive areas, supplement with actual drills (desktop green is insufficient) → report categorized as static proof/automated regression/manual drill/not executed.
+## 选择算法
+依次：diff 列行为/owner/公共契约/用户可见面 → 各找最近已有回归 → 核 CI/聚合调用或明本地补证 → 先最小聚焦，再依失败/风险扩大聚合 → 真机/平台敏感补真实演练（桌面绿不足）→ 报告分静态证明/自动回归/人工演练/未执行。
 
-## Untrusted fork execution gate
-If external PRs are accepted again in the future: any command at head may execute scripts or build configuration modified by contributors. Default to static; require explicit user permission, isolate the worktree/container, have no repository secrets/production credentials, use only minimal read-only credentials, and limit network/CPU/memory/disk/time.
+## 不可信 fork 执行门
+若未来重新接受外部 PR：head 任意命令都可能执行贡献者改过的脚本或构建配置。默认静态；须用户明确许可，隔离工作树/容器，无仓库 secrets/生产凭据，只用最小只读凭据，限网络/CPU/内存/磁盘/时间。
 
-## Anti-false-green checks
-### Bad baseline
-A regression must fail against the unfixed implementation; prefer an isolated tree with a reverse patch or minimal fault injection that breaks the protected invariant; do not break the shared tree, and do not use destructive reset rollback.
+## 反假绿检查
+### 坏基线
+回归须在未修实现失败；优先隔离树反向 patch、最小故障注入破被保护不变量；不改坏共享树、不破坏性 reset 回滚。
 
-### Independent oracle
-The oracle does not compute expected values with the same helper as the implementation, does not copy the implementation, and does not compare against itself from the same source; it must not be always true/only verify that a symbolic string exists, and must not use localized copy/random content/loose substrings in place of structural assertions; event/exports/features allowlists are compared directly against the official/target full set; field allowlists are compared directly against the real response.
+### 独立 oracle
+oracle 不以实现同 helper 算 expected、不复制实现或同源自比；不恒真/只验符号字符串存在、不用本地化文案/随机内容/宽松子串替结构断言；事件/exports/features 白名单直比官方/目标全集；字段白名单直比真实响应。
 
-### Real path
-As designed by the script, import real source code or clean build artifacts and exercise the real registration/invocation/teardown paths; mocks replace only uncontrollable external boundaries; read/write in an isolated temporary directory and restore env/listener.
+### 真实路径
+按脚本设计 import 真实源码或干净构建产物，走真实注册/调用/销毁路径；mock 仅替不可控外部边界；读写隔离临时目录、恢复 env/listener。
 
-### CI wiring
-The existence of a script does not prove protection: it must be actually referenced by a workflow/package script, path filtering must not skip it incorrectly, it must fail closed when upstream is failed/cancelled/empty output, and the latest head checks must be non-empty and match the current SHA.
+### CI 挂载
+脚本存在不证保护：须 workflow/package script 实引、路径过滤不误跳、上游 failed/cancelled/空输出时 fail-closed、最新 head checks 非空且符当前 SHA。
 
-## Report record template
-| Command/verification | Type | SHA | Result | Notes |
+## 报告记录模板
+| 命令/核验 | 类型 | SHA | 结果 | 说明 |
 |---|---|---|---|---|
-| `...` | static / regression / manual | `...` | exit / pass / fail / blocked | failure attribution, environment, covered invariants |
+| `...` | static / regression / manual | `...` | exit / pass / fail / blocked | 失败归因、环境、覆盖不变量 |
 
-Report statically determined blocking mechanisms directly; do not hide them behind 'suggest rerunning tests'; tests are used to prove the impact/fix.
+静态确定的阻断机制直接报告，不藏"建议补跑测试"；测试用来证明影响/修复。

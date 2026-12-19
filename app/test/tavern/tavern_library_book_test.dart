@@ -21,18 +21,18 @@ final _world = jsonEncode({
   'entries': {
     '0': {
       'uid': 0,
-      'comment': 'Pier',
-      'key': ['Pier'],
-      'content': 'There is a small dock east of town.',
+      'comment': '码头',
+      'key': ['码头'],
+      'content': '镇东有个小码头。',
       'order': 50,
       'position': 0,
       'disable': false,
     },
     '1': {
       'uid': 1,
-      'comment': 'Lighthouse',
-      'key': ['Lighthouse'],
-      'content': 'The lighthouse has been out for ten years.',
+      'comment': '灯塔',
+      'key': ['灯塔'],
+      'content': '灯塔熄了十年。',
       'order': 100,
       'position': 4,
       'depth': 2,
@@ -45,7 +45,7 @@ final _world = jsonEncode({
   },
 });
 
-Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {String name = 'Rain Town.json'}) async {
+Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {String name = '雨镇.json'}) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = PreviewTavern(tick: Duration.zero);
   final id = (await tester.runAsync(() => tavern.importLorebook(text, fileName: name)))!.book.id;
@@ -65,10 +65,10 @@ Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {Str
     ),
   );
   await tester.pumpAndSettle();
-  // Library › World book › the book › view entries, edit entries.
+  // 资源库 › 世界书 › the book › 看条目、改条目.
   await tester.tap(find.byKey(ValueKey('tavern-lorebook-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Entries'));
+  await tester.tap(find.text('看条目、改条目'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernLibraryBookPage), findsOneWidget);
   return (tavern, id);
@@ -88,7 +88,7 @@ void main() {
   group("ST's own entry and the editor's", () {
     test('turn into each other, enabled the other way round from disable', () {
       final card = tavernNativeToCard((jsonDecode(_world) as Map)['entries']['1'] as Map<String, Object?>);
-      expect(card['keys'], ['Lighthouse']);
+      expect(card['keys'], ['灯塔']);
       expect((card['insertion_order'], card['enabled'], card['position']), (100, true, 'after_char'));
       expect(card['extensions'], {
         'position': 4,
@@ -100,13 +100,13 @@ void main() {
       });
       expect(
         tavernCardToNative({
-          'keys': ['Boat'],
+          'keys': ['船'],
           'enabled': false,
           'position': 'after_char', // the word goes: the number says it
           'extensions': {'position': 1, 'match_whole_words': false, 'unknown': 1},
         }),
         {
-          'key': ['Boat'],
+          'key': ['船'],
           'disable': true,
           'position': 1,
           'matchWholeWords': false,
@@ -150,8 +150,8 @@ void main() {
   testWidgets("a library book in ST's own shape lists, switches, edits and adds entries in that shape", (tester) async {
     final (tavern, id) = await _openBook(tester, _world);
     // Highest order first.
-    expect(find.descendant(of: _row(0), matching: find.text('Lighthouse')), findsOneWidget);
-    expect(find.descendant(of: _row(1), matching: find.text('Pier')), findsOneWidget);
+    expect(find.descendant(of: _row(0), matching: find.text('灯塔')), findsOneWidget);
+    expect(find.descendant(of: _row(1), matching: find.text('码头')), findsOneWidget);
 
     // The switch: ST's disable, turned over.
     await tester.tap(find.descendant(of: _row(1), matching: find.byType(Switch)));
@@ -159,7 +159,7 @@ void main() {
     expect(((await _raw(tester, tavern, id))['entries']! as Map)['0'], containsPair('disable', true));
 
     // The editor shows ST's own fields as it does a card's, and writes them back in ST's names.
-    await tester.tap(find.descendant(of: _row(0), matching: find.text('Lighthouse')));
+    await tester.tap(find.descendant(of: _row(0), matching: find.text('灯塔')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernLorebookEntryPage), findsOneWidget);
     await _center(tester, find.byKey(const ValueKey('tavern-lore-depth')));
@@ -170,34 +170,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-keys')), matching: find.byType(TextField)),
-      'Lighthouse, Tower',
+      '灯塔，守塔人',
     );
     await tester.tap(find.byKey(const ValueKey('tavern-lore-save')));
     await tester.pumpAndSettle();
     final lighthouse = ((await _raw(tester, tavern, id))['entries']! as Map)['1'] as Map<String, Object?>;
-    expect(lighthouse['key'], ['Lighthouse', 'Tower']);
+    expect(lighthouse['key'], ['灯塔', '守塔人']);
     expect((lighthouse['probability'], lighthouse['useProbability'], lighthouse['depth']), (65, true, 2));
     expect(lighthouse.keys, isNot(contains('keys'))); // no card names left behind
     expect(lighthouse.keys, isNot(contains('extensions')));
-    expect(lighthouse['content'], 'The lighthouse has been out for ten years.'); // the rest kept
+    expect(lighthouse['content'], '灯塔熄了十年。'); // the rest kept
 
     // A new one: the next uid, in ST's names.
     await tester.tap(find.byKey(const ValueKey('tavern-library-book-add')));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-keys')), matching: find.byType(TextField)),
-      'Inn',
+      '旅店',
     );
     await tester.enterText(
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-content')), matching: find.byType(TextField)),
-      'The inn has only three rooms.',
+      '旅店只有三间房。',
     );
     await tester.tap(find.byKey(const ValueKey('tavern-lore-save')));
     await tester.pumpAndSettle();
     final added = ((await _raw(tester, tavern, id))['entries']! as Map)['2'] as Map<String, Object?>;
-    expect(added['key'], ['Inn']);
-    expect((added['uid'], added['disable'], added['content']), (2, false, 'The inn has only three rooms.'));
-    expect(find.text('3 entries'), findsOneWidget);
+    expect(added['key'], ['旅店']);
+    expect((added['uid'], added['disable'], added['content']), (2, false, '旅店只有三间房。'));
+    expect(find.text('3 条'), findsOneWidget);
   });
 
   testWidgets('a library book kept as a list edits in place; delete asks, then it goes', (tester) async {
@@ -206,14 +206,14 @@ void main() {
       jsonEncode({
         'entries': [
           {
-            'keys': ['Rain'],
-            'content': 'It rained for three days.',
+            'keys': ['雨'],
+            'content': '雨下了三天。',
             'insertion_order': 10,
             'enabled': true,
           },
           {
-            'keys': ['Wind'],
-            'content': 'The wind comes from the sea.',
+            'keys': ['风'],
+            'content': '风从海上来。',
             'insertion_order': 5,
             'enabled': true,
           },
@@ -225,15 +225,15 @@ void main() {
     final entries = (await _raw(tester, tavern, id))['entries']! as List;
     expect((entries.first as Map)['enabled'], isFalse);
 
-    await tester.tap(find.descendant(of: _row(1), matching: find.text('Wind')));
+    await tester.tap(find.descendant(of: _row(1), matching: find.text('风')));
     await tester.pumpAndSettle();
     final delete = find.byKey(const ValueKey('tavern-lore-delete'));
     await _center(tester, delete);
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.tap(find.widgetWithText(TextButton, '删除'));
     await tester.pumpAndSettle();
     expect((await _raw(tester, tavern, id))['entries'], hasLength(1));
-    expect(find.text('1 entry'), findsOneWidget);
+    expect(find.text('1 条'), findsOneWidget);
   });
 }

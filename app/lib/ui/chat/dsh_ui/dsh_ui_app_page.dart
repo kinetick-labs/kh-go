@@ -43,7 +43,7 @@ class DshAppPage extends StatefulWidget {
   /// ends it.
   final DshAppSession session;
 
-  /// Where "Let AI fix" goes, and whether it can yet.
+  /// Where 「让 AI 修复」 goes, and whether it can yet.
   final DshAppReply? reply;
 
   static Route<void> route(DshAppSession session, {DshAppReply? reply}) => MaterialPageRoute<void>(
@@ -62,7 +62,7 @@ class _DshAppPageState extends State<DshAppPage> {
 
   /// The reply can be answered (it finished, nothing came after). The chat
   /// under this page doesn't rebuild while covered (its consumers pause), so
-  /// for a KH Go chat the page follows the reply itself: opened while it was
+  /// for a DSH chat the page follows the reply itself: opened while it was
   /// still being written, the fix turns on once it is done. Elsewhere (a DS
   /// Bot, a preview) it stays as it was when the page opened.
   late bool _canAnswer = widget.reply?.state.canAnswer ?? false;

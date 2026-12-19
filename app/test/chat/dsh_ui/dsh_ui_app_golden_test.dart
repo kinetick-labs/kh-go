@@ -33,7 +33,7 @@ class _Page extends PlatformWebViewWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Score 12 · Best 31', style: theme.textTheme.bodyMedium?.copyWith(color: ink)),
+          Text('得分 12 · 最高 31', style: theme.textTheme.bodyMedium?.copyWith(color: ink)),
           const SizedBox(height: 12),
           Expanded(
             child: DecoratedBox(
@@ -81,9 +81,9 @@ void main() {
             body: _sheet([
               DshUiAppBlock(source: _writing, streaming: true, closed: false),
               scoped(const DshUiAppBlock(source: snake)),
-              const DshUiAppBlock(source: '<title>Pomodoro Timer</title><main>25:00</main>'),
+              const DshUiAppBlock(source: '<title>番茄钟</title><main>25:00</main>'),
               const DshUiAppBlock(
-                source: '<!doctype html>\n<title>Unit conversion</title>\n<style>\n body { display: grid',
+                source: '<!doctype html>\n<title>单位换算</title>\n<style>\n  body { display: grid',
                 closed: false,
               ),
             ]),
@@ -100,7 +100,7 @@ void main() {
         ..say('e', 'Failed to load script https://cdn.jsdelivr.net/npm/chart.js@4');
       await settle(tester);
       await settle(tester);
-      await tester.tap(find.text('2 errors'));
+      await tester.tap(find.text('2 个错误'));
       await settle(tester);
       await settle(tester);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/dsh_ui_app_states_$suffix.png'));

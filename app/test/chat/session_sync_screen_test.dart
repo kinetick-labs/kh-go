@@ -112,8 +112,8 @@ void main() {
         expect(composer.connected, isTrue);
         expect(composer.running, isTrue);
         expect(composer.sessionReady, isFalse);
-        expect(find.text('Sync again'), findsOneWidget);
-        final size = tester.getSize(find.widgetWithText(TextButton, 'Sync again'));
+        expect(find.text('重新同步'), findsOneWidget);
+        final size = tester.getSize(find.widgetWithText(TextButton, '重新同步'));
         expect(size.width, greaterThanOrEqualTo(48));
         expect(size.height, greaterThanOrEqualTo(48));
         if (scenario.input == 'button') {
@@ -136,7 +136,7 @@ void main() {
   }
 
   for (final (locale, reason) in const [
-    (AppLocale.en, 'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.'),
+    (AppLocale.zhCN, '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查'),
     (
       AppLocale.en,
       'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.',
@@ -144,7 +144,7 @@ void main() {
   ]) {
     testWidgets('unsupported history shows its reason before the first snapshot: $locale', (tester) async {
       AppLocale.use(locale);
-      addTearDown(() => AppLocale.use(AppLocale.en));
+      addTearDown(() => AppLocale.use(AppLocale.zhCN));
       final h = await _start(tester, runtime: _RuntimeSpy(), initialSnapshot: false);
       tester.view.physicalSize = const Size(640, 1688);
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -214,7 +214,7 @@ void main() {
       h.chat.reportError('synthetic late action error');
       await pumpFrames(tester);
       expect(h.state.error, 'synthetic late action error');
-      expect(find.text('Chat sync interrupted'), findsOneWidget);
+      expect(find.text('对话同步中断'), findsOneWidget);
       expect(find.text('synthetic late action error'), findsNothing);
       expect(tester.widget<Composer>(find.byType(Composer)).sessionReady, isFalse);
       expect(_writes(h), isEmpty);
@@ -255,7 +255,7 @@ void main() {
       });
       await _pumpUntil(tester, () => h.state.streamLost);
       await pumpFrames(tester);
-      const reason = 'Chat sync interrupted: This engine can’t read this chat’s log format. Export diagnostics to check.';
+      const reason = '对话同步中断：当前引擎不兼容此对话格式，请导出诊断包排查';
       expect(find.text(reason), findsOneWidget);
       release.complete();
       await _pumpUntil(tester, () => accepted != null);
@@ -277,7 +277,7 @@ void main() {
     final h = await _start(tester, runtime: runtime, phase: 'terminal-follow-error');
     try {
       h.followMode = 'hold';
-      await tester.tap(find.text('Sync again'));
+      await tester.tap(find.text('重新同步'));
       await _pumpUntil(tester, () => h.follows.length == 7);
       expect(tester.widget<Composer>(find.byType(Composer)).sessionReady, isFalse);
       expect(_writes(h), isEmpty);

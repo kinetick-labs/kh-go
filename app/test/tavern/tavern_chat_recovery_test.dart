@@ -61,15 +61,15 @@ void main() {
   testWidgets('a send that stored nothing puts the line back and offers 重试', (tester) async {
     await _open(tester, _FlakyTavern());
 
-    await tester.enterText(find.byType(TextField), 'What is going on outside?');
+    await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
 
-    expect(find.text("Can't connect; check the network and retry"), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'What is going on outside?'), findsOneWidget);
+    expect(find.text('连不上，检查网络后重试'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '外面怎么了？'), findsOneWidget);
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('重试'));
     await _settle(tester);
     expect(find.byKey(const ValueKey('tavern-error')), findsNothing);
     expect(find.textContaining('地下室'), findsOneWidget);
@@ -78,21 +78,21 @@ void main() {
   testWidgets('no key: the error offers 设置, not a retry that cannot work', (tester) async {
     await _open(tester, _FlakyTavern(TavernFailure.noKey));
 
-    await tester.enterText(find.byType(TextField), 'What is going on outside?');
+    await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
 
-    expect(find.text('Set up a model in Tavern settings first: a DeepSeek API key, or a channel of your own'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'What is going on outside?'), findsOneWidget);
+    expect(find.text('先在酒馆设置里配好模型：填 DeepSeek API Key，或加一个渠道'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '外面怎么了？'), findsOneWidget);
     final banner = find.byKey(const ValueKey('tavern-error'));
-    expect(find.descendant(of: banner, matching: find.text('Settings')), findsOneWidget);
-    expect(find.descendant(of: banner, matching: find.text('Retry')), findsNothing);
+    expect(find.descendant(of: banner, matching: find.text('设置')), findsOneWidget);
+    expect(find.descendant(of: banner, matching: find.text('重试')), findsNothing);
   });
 
   testWidgets('switching an earlier message offers to undo', (tester) async {
     await _open(tester, PreviewTavern(tick: const Duration(milliseconds: 1)));
-    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
@@ -104,19 +104,19 @@ void main() {
     );
     await tester.drag(swipes.last, const Offset(-200, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Switched to another branch'), findsOneWidget);
-    expect(find.text('Hello'), findsNothing);
+    expect(find.text('切到了另一条分支'), findsOneWidget);
+    expect(find.text('你好'), findsNothing);
 
-    await tester.tap(find.text('Undo'));
+    await tester.tap(find.text('撤销'));
     await tester.pumpAndSettle();
-    expect(find.text('Hello'), findsOneWidget);
+    expect(find.text('你好'), findsOneWidget);
   });
 
   testWidgets('with 思考 on, the thinking shows above the reply and stays folded after', (tester) async {
     final tavern = PreviewTavern(tick: const Duration(milliseconds: 1))
       ..configure(TavernModelConfig(apiKey: () async => 'k', thinking: true));
     await _open(tester, tavern);
-    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2/2'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'What is going on outside?');
+    await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
@@ -157,15 +157,15 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('tavern-stage-session')), findsOneWidget); // This session first
+    expect(find.byKey(const ValueKey('tavern-stage-session')), findsOneWidget); // 本局 first
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-chat-layout')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-chat-layout')), matching: find.text('Novel')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-chat-layout')), matching: find.text('小说')));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('tavern.layout.$chat'), 'novel');
-    expect(find.text('Follow tavern settings'), findsOneWidget);
+    expect(find.text('跟随酒馆设置'), findsOneWidget);
   });
 
   testWidgets('视觉小说 opens the backlog and closes it again', (tester) async {
@@ -189,7 +189,7 @@ void main() {
 
     await tester.longPress(find.textContaining('炉子还热着'));
     await tester.pumpAndSettle();
-    expect(find.text('Hide from the model'), findsOneWidget);
+    expect(find.text('对模型隐藏'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-menu-hide')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-hide')));
@@ -201,7 +201,7 @@ void main() {
 
     await tester.longPress(find.textContaining('炉子还热着'));
     await tester.pumpAndSettle();
-    expect(find.text('Show to the model'), findsOneWidget);
+    expect(find.text('让模型看到'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-menu-hide')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-hide')));
@@ -234,7 +234,7 @@ void main() {
     // The reversed transcript shows 60 rows. The extra row is only a lookahead.
     expect(tavern.reads, [(null, 61)]);
     expect(shownIds(), [for (var i = 149; i >= 90; i--) 'n$i']);
-    expect(find.text('Line 149'), findsOneWidget);
+    expect(find.text('第 149 句'), findsOneWidget);
 
     await scrollToPage(2);
     expect(tavern.reads, [(null, 61), ('n90', 61)]);
@@ -244,7 +244,7 @@ void main() {
     expect(shownIds(), [for (var i = 149; i >= 0; i--) 'n$i']);
     await tester.drag(transcript, const Offset(0, 20000));
     await tester.pumpAndSettle();
-    expect(find.text('Line 0'), findsOneWidget);
+    expect(find.text('第 0 句'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-older')), findsNothing);
     expect(tavern.reads, [(null, 61), ('n90', 61), ('n30', 61)]);
   });
@@ -259,15 +259,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-edit')));
     await tester.pumpAndSettle();
-    expect(find.text('Edit message'), findsWidgets);
-    expect(find.text('Lin Wan'), findsWidgets); // who said it
+    expect(find.text('编辑消息'), findsWidgets);
+    expect(find.text('林晚'), findsWidgets); // who said it
 
-    await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '“Come in.”');
+    await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '「进来吧。」');
     await tester.tap(find.byKey(const ValueKey('tavern-message-save')));
     await tester.pumpAndSettle();
 
-    expect((await tavern.path(chat)).last.text, '“Come in.”');
-    expect(find.text('“Come in.”'), findsOneWidget);
+    expect((await tavern.path(chat)).last.text, '「进来吧。」');
+    expect(find.text('「进来吧。」'), findsOneWidget);
   });
 
   testWidgets('接着写 beside the box carries the newest reply on', (tester) async {
@@ -286,7 +286,7 @@ void main() {
     expect(find.textContaining('还有一件事'), findsOneWidget);
 
     // With something in the box the key steps aside, and comes back when it is empty.
-    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
     expect(find.byKey(const ValueKey('tavern-continue')), findsNothing);
     await tester.enterText(find.byType(TextField), '');
@@ -303,7 +303,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-write-for-me')));
     await _settle(tester);
 
-    expect(find.widgetWithText(TextField, 'I pushed open the door and looked around.'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '我推开门，四下看了看。'), findsOneWidget);
     expect((await tavern.path(chat)).length, before.length);
     // With something in the box the key steps aside.
     expect(find.byKey(const ValueKey('tavern-write-for-me')), findsNothing);
@@ -314,8 +314,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-write-for-me')));
     await _settle(tester);
 
-    expect(find.text('Set up a model in Tavern settings first: a DeepSeek API key, or a channel of your own'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('tavern-error')), matching: find.text('Settings')), findsOneWidget);
+    expect(find.text('先在酒馆设置里配好模型：填 DeepSeek API Key，或加一个渠道'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('tavern-error')), matching: find.text('设置')), findsOneWidget);
   });
 }
 
@@ -341,8 +341,8 @@ class _Long extends PreviewTavern {
         TavernMessage(
           nodeId: 'n$i',
           role: i.isEven ? TavernRole.character : TavernRole.user,
-          speaker: i.isEven ? 'Lin Wan' : 'User',
-          text: 'Line $i',
+          speaker: i.isEven ? '林晚' : 'User',
+          text: '第 $i 句',
           at: DateTime(2026, 11, 10),
         ),
     ];

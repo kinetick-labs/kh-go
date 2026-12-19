@@ -337,11 +337,11 @@ final class IOSPhoneXCTestObservationTests: XCTestCase {
   }
 
   func testSensitiveHintsIncludeMasksAndBilingualSecurityLabels() {
-    for value in ["password autofill", "SMS verification code", "Bank card number", "Pay", "Password", "Security code", "PIN", "PIN码", "OTP", "CVV", "AutoFill", "passkey", "Keychain", "•••", "* * *", "●●●"] {
+    for value in ["密码自动填充", "短信验证码", "银行卡号", "支付", "Password", "Security code", "PIN", "PIN码", "OTP", "CVV", "AutoFill", "passkey", "Keychain", "•••", "* * *", "●●●"] {
       XCTAssertTrue(PhoneRunnerTextRules.hasSensitiveHint(value), value)
     }
     // Negative examples check the heuristic's exact behavior, not field safety.
-    for value in ["Display name", "shipping address", "Ordinary note", "a.b", "*", "●●"] {
+    for value in ["Display name", "shipping address", "普通备注", "a.b", "*", "●●"] {
       XCTAssertFalse(PhoneRunnerTextRules.hasSensitiveHint(value), value)
     }
   }

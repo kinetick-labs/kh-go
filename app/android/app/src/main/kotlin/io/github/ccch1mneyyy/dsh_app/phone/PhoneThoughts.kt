@@ -3,7 +3,7 @@ package io.github.ccch1mneyyy.dsh_app.phone
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What KH Go last said in each conversation that drives the phone — its own words in the chat, as
+ * What DSH last said in each conversation that drives the phone — its own words in the chat, as
  * Dart reads them off the transcript (`setPhoneThought`) — for the island's card: what it thinks
  * next to what it does. Keyed by the conversation ([PhoneControl.taskSession]); Dart clears an
  * entry when its task ends. Any thread; [listener] hears every change (the overlay, on its own

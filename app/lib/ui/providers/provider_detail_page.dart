@@ -1,5 +1,5 @@
-// Channel details (a detail page): what one custom provider is, whether it works (a cheap
-//  "Test connection": the endpoint's model listing with the stored key), its models, edit
+// 渠道详情 (a detail page): what one custom provider is, whether it works (a cheap
+// 「测试连接」: the endpoint's model listing with the stored key), its models, edit
 // and delete.
 
 import 'package:flutter/material.dart';
@@ -39,7 +39,7 @@ class ProviderDetailPage extends ConsumerStatefulWidget {
   ConsumerState<ProviderDetailPage> createState() => _ProviderDetailPageState();
 }
 
-/// Outcome of "Test connection".
+/// Outcome of 「测试连接」.
 sealed class _Probe {
   const _Probe();
 }
@@ -64,7 +64,7 @@ class _ProviderDetailPageState extends ConsumerState<ProviderDetailPage> {
 
   void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  /// Model settings, saved on the spot (only the `models` list is written).
+  /// 模型设置, saved on the spot (only the `models` list is written).
   void _editModel(CustomProvider provider, ProviderModelSpec model) => _push(
     ProviderModelPage(
       model: model,
@@ -287,7 +287,7 @@ class _ProviderDetailPageState extends ConsumerState<ProviderDetailPage> {
   }
 }
 
-///  "Test connection"  and its outcome on the second line.
+/// 「测试连接」 and its outcome on the second line.
 class _TestRow extends StatelessWidget {
   const _TestRow({required this.probe, required this.onTap});
 

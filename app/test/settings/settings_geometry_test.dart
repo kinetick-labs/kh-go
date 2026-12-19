@@ -57,29 +57,29 @@ void main() {
     await _pump(
       tester,
       SettingsSection(
-        title: 'Group',
+        title: '分组',
         children: [
-          SettingsTile(icon: AppIcons.engine, title: 'Engine', onTap: () {}),
-          SettingsSwitchTile(icon: AppIcons.running, title: 'Auto start', value: true, onChanged: (_) {}),
-          SettingsTile(icon: AppIcons.phoneControl, title: 'Phone control', subtitle: 'See the screen and tap for you', onTap: () {}),
-          const InfoRow(label: 'Version', value: '1.0.0 (1)'),
-          SettingsTile(title: 'Open source licenses', onTap: () {}),
+          SettingsTile(icon: AppIcons.engine, title: '引擎', onTap: () {}),
+          SettingsSwitchTile(icon: AppIcons.running, title: '自动启动', value: true, onChanged: (_) {}),
+          SettingsTile(icon: AppIcons.phoneControl, title: '手机操控', subtitle: '看屏幕、帮你点按', onTap: () {}),
+          const InfoRow(label: '版本', value: '1.0.0 (1)'),
+          SettingsTile(title: '开源许可', onTap: () {}),
         ],
       ),
     );
-    final card = _card(tester, find.text('Engine'));
+    final card = _card(tester, find.text('引擎'));
 
     // Left: the icon disc and a plain row's label both start 16 in.
     final disc = tester.getRect(find.byType(SettingsIcon).first);
     expect(disc.left - card.left, moreOrLessEquals(SettingsMetrics.inset, epsilon: _tol));
-    expect(tester.getRect(find.text('Version')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
-    expect(tester.getRect(find.text('Open source licenses')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
+    expect(tester.getRect(find.text('版本')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
+    expect(tester.getRect(find.text('开源许可')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
     // Titles of icon rows line up.
     expect(
-      tester.getRect(find.text('Engine')).left,
+      tester.getRect(find.text('引擎')).left,
       moreOrLessEquals(card.left + SettingsMetrics.textStart, epsilon: _tol),
     );
-    expect(tester.getRect(find.text('Phone control')).left, tester.getRect(find.text('Engine')).left);
+    expect(tester.getRect(find.text('手机操控')).left, tester.getRect(find.text('引擎')).left);
 
     // Right: switch track, chevron ink and a bare value all end 16 in.
     final sw = tester.getRect(find.byType(Switch));
@@ -97,13 +97,13 @@ void main() {
     // Heights: one line 52 (switch rows too), two lines 64.
     double rowHeight(String title) =>
         tester.getSize(find.ancestor(of: find.text(title), matching: find.byType(ConstrainedBox)).first).height;
-    expect(rowHeight('Engine'), SettingsMetrics.rowHeight);
-    expect(rowHeight('Auto start'), SettingsMetrics.rowHeight);
-    expect(rowHeight('Phone control'), SettingsMetrics.rowHeightTwoLine);
-    expect(rowHeight('Version'), SettingsMetrics.rowHeight);
+    expect(rowHeight('引擎'), SettingsMetrics.rowHeight);
+    expect(rowHeight('自动启动'), SettingsMetrics.rowHeight);
+    expect(rowHeight('手机操控'), SettingsMetrics.rowHeightTwoLine);
+    expect(rowHeight('版本'), SettingsMetrics.rowHeight);
 
     // The disc is vertically centred in its row.
-    final row = tester.getRect(find.ancestor(of: find.text('Engine'), matching: find.byType(ConstrainedBox)).first);
+    final row = tester.getRect(find.ancestor(of: find.text('引擎'), matching: find.byType(ConstrainedBox)).first);
     expect(disc.center.dy, moreOrLessEquals(row.center.dy, epsilon: _tol));
   });
 
@@ -114,18 +114,18 @@ void main() {
         children: [
           SettingsSegmentTile<int>(
             icon: AppIcons.textSize,
-            title: 'Font size',
-            segments: const [PillSegment(0, 'small'), PillSegment(1, 'large')],
+            title: '字号',
+            segments: const [PillSegment(0, '小'), PillSegment(1, '大')],
             selected: 0,
             onChanged: (_) {},
           ),
         ],
       ),
     );
-    final card = _card(tester, find.text('Font size'));
+    final card = _card(tester, find.text('字号'));
     final pill = tester.getRect(find.byType(SegmentedPill<int>));
     expect(card.right - pill.right, moreOrLessEquals(16, epsilon: _tol));
-    expect(pill.center.dy, moreOrLessEquals(tester.getRect(find.text('Font size')).center.dy, epsilon: 1));
+    expect(pill.center.dy, moreOrLessEquals(tester.getRect(find.text('字号')).center.dy, epsilon: 1));
   });
 
   for (final scale in [1.0, 1.3]) {
@@ -134,15 +134,15 @@ void main() {
         tester,
         OverviewCard(
           leading: const OverviewGlyph(AppIcons.apiKey),
-          title: const Text('Mist Blue'),
-          subtitle: const Text('Balance ¥128.45'),
+          title: const Text('雾蓝'),
+          subtitle: const Text('余额 ¥128.45'),
           onTap: () {},
-          footer: const OverviewFooter(tone: StatusTone.ok, text: 'Engine · Running · KH Go 0.2.1'),
+          footer: const OverviewFooter(tone: StatusTone.ok, text: '引擎 · 运行中 · DSH 0.2.1'),
           onFooterTap: () {},
         ),
         textScale: scale,
       );
-      final card = _card(tester, find.text('Mist Blue'));
+      final card = _card(tester, find.text('雾蓝'));
       final avatar = tester.getRect(find.byType(OverviewGlyph));
       expect(avatar.width, OverviewCard.avatarSize);
       expect(avatar.left - card.left, moreOrLessEquals(OverviewCard.inset, epsilon: _tol));
@@ -153,10 +153,10 @@ void main() {
       final dot = tester.getRect(find.byType(AnimatedStatusDot));
       expect(dot.center.dx, moreOrLessEquals(avatar.center.dx, epsilon: _tol));
       expect(
-        tester.getRect(find.text('Engine · Running · KH Go 0.2.1')).left,
-        moreOrLessEquals(tester.getRect(find.text('Mist Blue')).left, epsilon: _tol),
+        tester.getRect(find.text('引擎 · 运行中 · DSH 0.2.1')).left,
+        moreOrLessEquals(tester.getRect(find.text('雾蓝')).left, epsilon: _tol),
       );
-      expect(tester.getRect(find.text('Mist Blue')).left - card.left, moreOrLessEquals(OverviewCard.textStart, epsilon: _tol));
+      expect(tester.getRect(find.text('雾蓝')).left - card.left, moreOrLessEquals(OverviewCard.textStart, epsilon: _tol));
 
       // Both chevrons end 16 in, one above the other.
       final chevrons = find.byIcon(AppIcons.disclosure);
@@ -176,7 +176,7 @@ void main() {
         child: EngineActions(phase: RuntimePhase.running),
       ),
     );
-    final labels = ['Start', 'Stop', 'Restart'];
+    final labels = ['启动', '停止', '重启'];
     final boxes = [
       for (final l in labels)
         tester.getRect(find.ancestor(of: find.text(l), matching: find.byType(AnimatedContainer)).first),
@@ -197,25 +197,25 @@ void main() {
       tester,
       const Column(
         children: [
-          SettingsSection(title: 'Settings group', children: [Text('Content')]),
-          ListPageCard(title: 'List group', children: [Text('Content')]),
-          SheetGroup(title: 'Popup group', children: [Text('Content')]),
-          SheetSectionLabel('Popup subtitle'),
+          SettingsSection(title: '设置分组', children: [Text('内容')]),
+          ListPageCard(title: '列表分组', children: [Text('内容')]),
+          SheetGroup(title: '弹层分组', children: [Text('内容')]),
+          SheetSectionLabel('弹层小标题'),
         ],
       ),
     );
     final texts = [
-      for (final label in ['Settings group', 'List group', 'Popup group', 'Popup subtitle']) tester.widget<Text>(find.text(label)),
+      for (final label in ['设置分组', '列表分组', '弹层分组', '弹层小标题']) tester.widget<Text>(find.text(label)),
     ];
     for (final text in texts.skip(1)) {
       expect(text.style!.fontSize, texts.first.style!.fontSize);
       expect(text.style!.fontWeight, texts.first.style!.fontWeight);
       expect(text.style!.color, texts.first.style!.color);
     }
-    for (final label in ['Settings group', 'List group', 'Popup group']) {
+    for (final label in ['设置分组', '列表分组', '弹层分组']) {
       expect(tester.getRect(find.text(label)).left, closeTo(24, 0.01));
     }
-    for (final label in ['Settings group', 'List group', 'Popup group', 'Popup subtitle']) {
+    for (final label in ['设置分组', '列表分组', '弹层分组', '弹层小标题']) {
       expect(tester.getSemantics(find.text(label)), isSemantics(label: label, isHeader: true));
     }
     semantics.dispose();
@@ -232,7 +232,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final card = _card(tester, find.text('System battery optimization'));
+    final card = _card(tester, find.text('系统电池优化'));
     final chevron = tester.getRect(find.byIcon(AppIcons.disclosure));
     expect(card.right - (chevron.left + _chevronInkRight), moreOrLessEquals(16, epsilon: _tol));
     final arrows = find.byIcon(AppIcons.expand);

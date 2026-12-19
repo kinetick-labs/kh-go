@@ -60,15 +60,14 @@ class ReadBackMismatchTest {
     /** vivo's calculator display reads "" while it shows what was typed: empty is "cannot see". */
     @Test fun anEmptyReadBackIsUnconfirmedNotAMismatch() {
         val note = typedNote("formula", ReadBackMatch.EMPTY)
-        assertTrue(note, note.contains("Entered into \"formula\""))
-        assertTrue(note, note.contains("cannot be confirmed"))
-        assertTrue(note, note.contains("Do not enter it again"))
-        assertFalse(note, note.contains("readback matches"))
+        assertTrue(note, note.contains("已在「formula」输入"))
+        assertTrue(note, note.contains("无法确认"))
+        assertTrue(note, note.contains("不要重复输入"))
         assertFalse(note, note.contains("回读一致"))
-        assertFalse(note, note.contains("mismatch"))
+        assertFalse(note, note.contains("不一致"))
         // The note comes before any submit, so it never claims one either way.
         assertFalse(note, note.contains("提交"))
-        assertEquals("Entered in \"formula\"; readback matches.", typedNote("formula", ReadBackMatch.SAME))
+        assertEquals("已在「formula」输入，回读一致。", typedNote("formula", ReadBackMatch.SAME))
     }
 
     @Test fun textThatWillBeSubmittedKeepsWordAndLineBoundaries() {

@@ -1,4 +1,4 @@
-// Local Engine → Linux Environment (iOS only): install, follow, cancel, measure and remove the Linux root
+// 本机引擎 → Linux 环境 (iOS only): install, follow, cancel, measure and remove the Linux root
 // file system that commands the virtual shell can't run go to (lib/state/ios_guest_state.dart).
 
 import 'dart:async';

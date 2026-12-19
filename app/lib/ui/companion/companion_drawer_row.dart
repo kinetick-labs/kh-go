@@ -1,4 +1,4 @@
-// Companion Cabin's fixed place in the conversations drawer: under the search bar, above
+// 伙伴小屋's fixed place in the conversations drawer: under the search bar, above
 // every list and filter, so she is one tap away whichever workspace or host is
 // showing, and even with no host at all. It goes by her name, on the list's
 // text line, and keeps its right side for what she has in hand: the next thing
@@ -127,7 +127,7 @@ class CompanionDrawerRow extends ConsumerWidget {
     );
   }
 
-  ///  "Remind you at 19:00"  today,  "Tomorrow 9:00", then the date.
+  /// 「19:00 提醒你」 today, 「明天 9:00」, then the date.
   static String _reminderText(BuildContext context, DateTime due) {
     final l10n = context.l10n;
     final now = DateTime.now();

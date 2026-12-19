@@ -73,10 +73,10 @@ void main() {
     expect(find.text('lead'), findsOneWidget);
     expect(find.text('reviewer'), findsOneWidget);
     expect(find.text('tester'), findsOneWidget);
-    expect(find.text('Current'), findsOneWidget);
-    expect(find.textContaining('Owner'), findsOneWidget);
-    expect(find.text('Running'), findsOneWidget);
-    expect(find.text('1 member working'), findsOneWidget);
+    expect(find.text('当前'), findsOneWidget);
+    expect(find.textContaining('负责人'), findsOneWidget);
+    expect(find.text('运行中'), findsOneWidget);
+    expect(find.text('1 位成员在工作'), findsOneWidget);
   });
 
   testWidgets('a teammate opens its conversation through the Lead', (tester) async {
@@ -115,7 +115,7 @@ void main() {
     await _pump(tester, team: sampleTeam());
     final pill = find.byWidgetPredicate((widget) => widget is SegmentedPill);
     final rects = <Rect>[];
-    for (final label in ['Members', 'Tasks', 'Messages']) {
+    for (final label in ['成员', '任务', '消息']) {
       final text = find.descendant(of: pill, matching: find.text(label));
       expect(text, findsOneWidget);
       rects.add(tester.getRect(find.ancestor(of: text, matching: find.byType(GestureDetector)).first));
@@ -127,42 +127,42 @@ void main() {
 
   testWidgets('tasks: three groups, a sheet with the details', (tester) async {
     await _pump(tester, team: sampleTeam());
-    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')));
+    await tester.tap(find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('任务')));
     await settle(tester);
-    expect(find.text('To do · 2'), findsOneWidget);
-    expect(find.text('In progress · 1'), findsOneWidget);
-    expect(find.text('Done · 1'), findsOneWidget);
-    expect(find.textContaining('Waiting for task-2'), findsOneWidget);
-    expect(find.textContaining('Unassigned'), findsOneWidget);
-    await tester.tap(find.text('Add debounce to submit button'));
+    expect(find.text('待办 · 2'), findsOneWidget);
+    expect(find.text('进行中 · 1'), findsOneWidget);
+    expect(find.text('完成 · 1'), findsOneWidget);
+    expect(find.textContaining('等 task-2'), findsOneWidget);
+    expect(find.textContaining('未分配'), findsOneWidget);
+    await tester.tap(find.text('给提交按钮加防抖'));
     await settle(tester);
-    expect(find.text('Disable the button while submitting; restore it when the request ends.'), findsOneWidget);
+    expect(find.text('提交中禁用按钮，请求结束再恢复。'), findsOneWidget);
     expect(find.text('lib/auth/'), findsOneWidget);
   });
 
   testWidgets('messages: newest first, sender → recipient', (tester) async {
     await _pump(tester, team: sampleTeam());
-    await tester.tap(find.text('Messages'));
+    await tester.tap(find.text('消息'));
     await settle(tester);
-    final first = tester.getTopLeft(find.textContaining('the second returns 409'));
-    final second = tester.getTopLeft(find.textContaining('After fixing debounce'));
+    final first = tester.getTopLeft(find.textContaining('第二个返回 409'));
+    final second = tester.getTopLeft(find.textContaining('防抖改好后'));
     expect(first.dy, lessThan(second.dy));
     expect(find.textContaining('reviewer'), findsWidgets);
   });
 
-  testWidgets('KH Go 0.3: team mode off says what is kept and offers the switch', (tester) async {
+  testWidgets('DSH 0.3: team mode off says what is kept and offers the switch', (tester) async {
     final team = sampleTeam();
     await _pump(
       tester,
       team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
     );
-    expect(find.text('Team mode is off for this conversation'), findsOneWidget);
-    expect(find.textContaining('Earlier teammates and tasks are still here.'), findsOneWidget);
-    expect(find.text('Turn on team mode'), findsOneWidget);
+    expect(find.text('这个对话没开团队模式'), findsOneWidget);
+    expect(find.textContaining('之前的队友和任务都还在'), findsOneWidget);
+    expect(find.text('开启团队模式'), findsOneWidget);
     expect(find.text('reviewer'), findsNothing);
   });
 
-  group('KH Go 0.3: switching team mode', () {
+  group('DSH 0.3: switching team mode', () {
     Future<FakePluginCarrier> switchOn(WidgetTester tester, Object? Function(Map<String, Object?>) answer) async {
       final carrier = FakePluginCarrier()..handlers['agentTeams/setEnabled'] = answer;
       final client = DshClient.withCarrier(carrier);
@@ -173,7 +173,7 @@ void main() {
         team: TeamSnapshot(enabled: false, members: team.members, tasks: team.tasks),
         connection: fakeHost(client),
       );
-      await tester.tap(find.text('Turn on team mode'));
+      await tester.tap(find.text('开启团队模式'));
       await settle(tester);
       return carrier;
     }
@@ -183,7 +183,7 @@ void main() {
       expect(carrier.argsOf('agentTeams/setEnabled'), [
         {'agentId': parentId, 'enabled': true},
       ]);
-      expect(find.text('That didn’t switch. Try again'), findsNothing);
+      expect(find.text('没切换成，请重试'), findsNothing);
     });
 
     testWidgets('a connection that cannot switch it says so', (tester) async {
@@ -193,20 +193,20 @@ void main() {
           'endpoint': 'agentTeams/setEnabled',
         }),
       );
-      expect(find.text("This connection can't switch team mode yet"), findsOneWidget);
+      expect(find.text('这条连接还切换不了团队模式'), findsOneWidget);
     });
 
     testWidgets('a refusal says it did not switch', (tester) async {
       await switchOn(tester, (_) => throw const DshRemoteException('agentTeams/not-root', 'not a root'));
-      expect(find.text('That didn’t switch. Try again'), findsOneWidget);
+      expect(find.text('没切换成，请重试'), findsOneWidget);
     });
   });
 
   testWidgets('bundle off: switch it on from the page', (tester) async {
     final installed = FakeInstalled([teamBundleOff]);
     await _pump(tester, installed: installed);
-    expect(find.text('Agent team is off'), findsOneWidget);
-    await tester.tap(find.text('Turn on team'));
+    expect(find.text('智能体团队未开启'), findsOneWidget);
+    await tester.tap(find.text('开启团队'));
     await settle(tester);
     expect(installed.switched, [(agentTeamBundle, true)]);
   });
@@ -220,14 +220,14 @@ void main() {
       availability: 'installation',
     );
     await _pump(tester, installed: FakeInstalled([on]));
-    expect(find.text('Couldn’t load the team'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
-    expect(find.text('Turn on team'), findsNothing);
+    expect(find.text('没能读到团队'), findsOneWidget);
+    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('开启团队'), findsNothing);
   });
 
   testWidgets('a host without the bundle says so, nothing to press', (tester) async {
     await _pump(tester, installed: FakeInstalled(const []));
-    expect(find.text('No agent team on this host'), findsOneWidget);
+    expect(find.text('这台主机没有智能体团队'), findsOneWidget);
     expect(find.byType(FilledButton), findsNothing);
   });
 
@@ -241,7 +241,7 @@ void main() {
     before: (tester) async {
       runClock = () => agentsNow;
       await tester.tap(
-        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('Tasks')),
+        find.descendant(of: find.byWidgetPredicate((w) => w is SegmentedPill), matching: find.text('任务')),
       );
       await settle(tester);
     },
@@ -252,7 +252,7 @@ void main() {
     () => const TeamPage(),
     overrides: () => _overrides(team: sampleTeam()),
     before: (tester) async {
-      await tester.tap(find.text('Messages'));
+      await tester.tap(find.text('消息'));
       await settle(tester);
     },
   );

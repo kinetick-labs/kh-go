@@ -1,8 +1,8 @@
-// Official connectors (KH Go 0.3): Feishu, WeCom and the rest are bundles KH Go publishes
+// 官方连接器 (DSH 0.3): 飞书, 企业微信 and the rest are bundles DSH publishes
 // at each release and a profile installs separately. The plugin manager lists
 // one only once it is installed, so the catalog (names, blurbs, marks) is
-// carried here, as KH Go Web's Connectors tab carries its own. Signing in
-// belongs to the account: its row shows under "Account"  once a connector is on.
+// carried here, as DSH Web's Connectors tab carries its own. Signing in
+// belongs to the account: its row shows under 「账号」 once a connector is on.
 
 import 'dart:async';
 
@@ -62,10 +62,10 @@ enum OfficialConnector {
 /// Whether [name] is one of the official connectors' packages.
 bool isOfficialConnectorPackage(String? name) => OfficialConnector.values.any((c) => c.packageName == name);
 
-/// The seven connectors: Install for one the profile lacks, a switch and its
+/// The seven connectors: 安装 for one the profile lacks, a switch and its
 /// account's status for one it has (a tap opens its plugin sheet, where the
 /// account signs in). Switched on, a connector offers to connect its account.
-/// Nothing on a Host whose KH Go has no Connectors bundle, which is every KH Go
+/// Nothing on a Host whose DSH has no Connectors bundle, which is every DSH
 /// before 0.3.
 class OfficialConnectorsCard extends ConsumerStatefulWidget {
   const OfficialConnectorsCard({super.key});
@@ -93,7 +93,7 @@ class _OfficialConnectorsCardState extends ConsumerState<OfficialConnectorsCard>
     if (on) unawaited(_offerConnect(bundle.name));
   }
 
-  /// The account's own Connect prompt, once the connector is on.
+  /// The account's own 连接 prompt, once the connector is on.
   Future<void> _offerConnect(String name) =>
       offerConnectorActivation(context, name, onOpen: () => _open(name), until: _gone.future);
 
@@ -127,7 +127,7 @@ class _OfficialConnectorsCardState extends ConsumerState<OfficialConnectorsCard>
     final l10n = context.l10n;
     final host = ref.watch(pluginHostProvider);
     final bundles = ref.watch(installedPluginsProvider).value;
-    // KH Go publishes the connectors at its own version: the Connectors bundle's.
+    // DSH publishes the connectors at its own version: the Connectors bundle's.
     final version = bundles?.where((b) => b.name == connectorsBundle).firstOrNull?.version;
     if (host == null || bundles == null || version == null) return const SizedBox.shrink();
     final installs = ref.watch(pluginInstallsProvider);

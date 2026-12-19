@@ -1,5 +1,5 @@
-// Goldens for first run's Confirmation method sheet over "What do you want KH Go to help you with":
-// nothing chosen yet, and Fully automatic chosen with what stays with the person.
+// Goldens for first run's 确认方式 sheet over 「想让 KH Go 帮你做哪些事」:
+// nothing chosen yet, and 全程自动 chosen with what stays with the person.
 //
 //   flutter test --update-goldens test/access/phone_mode_golden_test.dart
 
@@ -35,7 +35,7 @@ void main() {
       testWidgets('$name ($mode)', (tester) async {
         if (english) useEnglish();
         await tester.runAsync(loadGoldenFonts);
-        // The disclosure was accepted already: picking Phone control goes straight to the choice.
+        // The disclosure was accepted already: picking 手机操控 goes straight to the choice.
         SharedPreferences.setMockInitialValues({PhoneController.disclosureKey: true});
         FakePhoneNative(status: phoneStatus(enabled: false)).install();
         usePhoneSurface(tester);

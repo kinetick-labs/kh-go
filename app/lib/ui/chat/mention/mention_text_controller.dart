@@ -9,17 +9,17 @@ import 'package:flutter/material.dart';
 import 'mention_chip.dart';
 import 'mention_syntax.dart';
 
-/// Text controller for the input field: an `@` reference is a single unit.
+/// 输入框的文字控制器:`@` 引用是一个整体。
 ///
-/// - The text is always the original text to send (`@lib/main.dart`,
-///   `@[Title](dsh-session:...)`); each reference is drawn as an inline chip: the first character is replaced with
-///   sign (WidgetSpan), all other characters drawn zero-width;
-/// - The cursor cannot enter the inside of the sign: if it falls in, it snaps to the edge (one cell to the left snaps to the left);
-/// - Deleting any part of a tag deletes the whole tag; inserting text in the middle of a tag lands after the tag;
-/// - Quotes in whole-block inserted text (restored draft, paste) automatically become chips; typing one character at a time
-///   the `@xxx` is still plain text; select it from the panel.
+/// - 文字永远是要发出去的原文(`@lib/main.dart`、
+///   `@[标题](dsh-session:…)`);每个引用画成一枚行内小签:第一个字符换成
+///   签(WidgetSpan),其余字符画成零宽;
+/// - 光标进不了签的内部:落进去就吸到边上(向左走一格吸到左边);
+/// - 删除碰到签的任何一部分,整枚一起删;在签中间插字会落到签后面;
+/// - 整段换进来的文字(恢复草稿、粘贴)里的引用自动成签,一个字一个字打出来
+///   的 `@xxx` 仍是普通文字,要从面板里选。
 ///
-/// [provisional] is the segment speech recognition has not finalized; draw it in secondary text color.
+/// [provisional] 是语音识别还没定下来的那一段,画成次级文字色。
 class MentionTextController extends TextEditingController {
   MentionTextController({super.text}) {
     _tokens = parseDraftMentions(text);

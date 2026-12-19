@@ -324,7 +324,7 @@ void main() {
   test('DshHttpCarrier decodes >= 1 MiB JSON responses directly from UTF-8 bytes in a worker isolate', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
-    final largeText = 'Chinese-payload-${'x' * (1100 * 1024)}';
+    final largeText = '中文-payload-${'x' * (1100 * 1024)}';
     server.listen((request) async {
       final bodyText = await utf8.decoder.bind(request).join();
       final body = jsonDecode(bodyText) as Map<String, dynamic>;

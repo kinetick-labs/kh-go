@@ -8,12 +8,12 @@ import '../../l10n/l10n.dart';
 import '../theme/app_icons.dart';
 import '../theme/semantic_colors.dart';
 
-/// KH Go tool name → visual category / icon / default Chinese verb.
+/// DSH 工具名 → 视觉类别 / 图标 / 默认中文动词。
 ///
-/// Name comes from the built-in toolkit of `@deepseek-ai/dsh` 0.2.0-rc.2:
+/// 名字来自 `@deepseek-ai/dsh` 0.2.0-rc.2 内置工具包:
 /// dsh-tool-bash、-pwsh、-jobs、-fs、-fs-search、-str-replace-editor、-web、
 /// -todo、-goal、-ask-user、-subagent、-subagent-control、-workflow、-skill、
-/// -present, -ralph. MCP tools look like `mcp__server__tool`.
+/// -present、-ralph。MCP 工具形如 `mcp__server__tool`。
 abstract final class ToolGlyphs {
   static ToolTone toneFor(String name) => switch (name) {
     'bash' || 'pwsh' || 'job_output' || 'job_list' || 'job_kill' => ToolTone.terminal,
@@ -65,7 +65,7 @@ abstract final class ToolGlyphs {
     _ => AppIcons.tool,
   };
 
-  /// The default verb for the tool row title. The business layer can override it when it has a more specific summary.
+  /// 工具行标题的默认动词。业务层有更具体的摘要时可以覆盖。
   static String labelFor(String name) => switch (name) {
     'bash' || 'pwsh' => appL10n.botsGlyphRun,
     'job_output' => appL10n.botsGlyphJobOutput,
@@ -102,14 +102,14 @@ abstract final class ToolGlyphs {
   };
 }
 
-/// Tool category icon block: continuous rounded squares + category color.
+/// 工具类别小图标块:连续圆角方块 + 类别色。
 ///
-/// A square rather than a circle: circular avatars are the language of "people"; tools are "operations".
-/// Default size 22, aligned with KH Go's official 24px single-line tool row; card headers can use 32.
+/// 方块而不是圆:圆形头像是"人"的语言,工具是"操作"。
+/// 尺寸默认 22,对齐 DSH 官方 24px 单行工具行;卡片头可以用 32。
 class ToolGlyph extends StatelessWidget {
   const ToolGlyph({super.key, required this.name, this.size = 22});
 
-  /// KH Go tool name (e.g. `bash`, `str_replace_editor`, `mcp__github__search`).
+  /// DSH 工具名(如 `bash`、`str_replace_editor`、`mcp__github__search`)。
   final String name;
   final double size;
 

@@ -63,7 +63,7 @@ class _Backend extends UnavailableRelayBackend implements RelayPairingBackend {
       onCancel: () async {
         cancels++;
         if (!completed.isCompleted) {
-          completed.completeError(const RelayPairingError(RelayPairingErrorKind.cancelled, 'Pairing canceled'));
+          completed.completeError(const RelayPairingError(RelayPairingErrorKind.cancelled, '配对已取消'));
         }
       },
     );
@@ -141,7 +141,7 @@ void main() {
       await flow().scanned(_code);
       unawaited(flow().confirm());
       await pumpEventQueue();
-      backend.completed.completeError(const RelayPairingError(RelayPairingErrorKind.codeRejected, 'The code entered on the computer is incorrect'));
+      backend.completed.completeError(const RelayPairingError(RelayPairingErrorKind.codeRejected, '电脑上输入的验证码不对'));
       await pumpEventQueue();
       expect(state().step, PairingStep.failed);
       expect(state().error!.needsNewCode, isTrue);
@@ -207,7 +207,7 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(app(_Backend(), account: const AccountState(phase: AccountPhase.signedOut)));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in to DeepSeek first'), findsOneWidget);
+      expect(find.text('先登录 DeepSeek 账号'), findsOneWidget);
       expect(find.text('stand-in camera'), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -226,7 +226,7 @@ void main() {
       await tester.tap(find.text('stand-in camera'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connect to this computer?'), findsOneWidget);
+      expect(find.text('要连接这台电脑吗？'), findsOneWidget);
       expect(find.text('Studio Mac'), findsOneWidget);
       expect(find.text('https://dsh.r2049.cn'), findsOneWidget);
       expect(
@@ -236,20 +236,20 @@ void main() {
       );
       expect(find.textContaining('c3d2 e1f0'), findsOneWidget);
 
-      await tester.tap(find.text('Yes, pair this computer'));
+      await tester.tap(find.text('是这台电脑，开始配对'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(backend.claims, ['ds-user-42'], reason: 'only the DeepSeek account id goes along');
       for (final d in ['0', '1', '2', '3', '4', '5', '6']) {
         expect(find.text(d), findsWidgets);
       }
-      expect(find.bySemanticsLabel(RegExp('Verification code 0 0 1 2 3 4 5 6')), findsOneWidget);
-      expect(find.textContaining('One shot only'), findsOneWidget);
-      expect(find.textContaining('Waiting for the computer'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('验证码 0 0 1 2 3 4 5 6')), findsOneWidget);
+      expect(find.textContaining('仅一次机会'), findsOneWidget);
+      expect(find.textContaining('等电脑确认'), findsOneWidget);
 
       backend.phases.add(RelayPairingPhase.approved);
       await tester.pump();
-      expect(find.text('The computer confirmed. Finishing…'), findsOneWidget);
+      expect(find.text('电脑已确认，正在完成绑定…'), findsOneWidget);
       expect(clipboard, isEmpty, reason: 'the code never reaches the clipboard');
 
       // Leaving gives the code up.
@@ -272,8 +272,8 @@ void main() {
       await tester.tap(find.text('stand-in camera'));
       await tester.pumpAndSettle();
       expect(find.textContaining('https://relay.example.com'), findsOneWidget);
-      expect(find.text('Switch server and continue'), findsOneWidget);
-      expect(find.text('Scan again'), findsOneWidget);
+      expect(find.text('切换服务器并继续'), findsOneWidget);
+      expect(find.text('重新扫码'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

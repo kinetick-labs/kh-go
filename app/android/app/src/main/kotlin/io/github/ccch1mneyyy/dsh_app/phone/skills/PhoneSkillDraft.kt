@@ -65,7 +65,7 @@ object PhoneSkillDraft {
     }
 
     private fun instruction(step: PhoneTaskTrace.Step, n: Int): String {
-        val target = step.anchor?.let { "Fixed action word \"${anchor(it)}\"  (still must verify a unique target)" } ?: "{{target_$n}}"
+        val target = step.anchor?.let { "固定动作词「${anchor(it)}」（仍须核对唯一目标）" } ?: "{{target_$n}}"
         return when (step.action) {
             PhoneTaskTrace.Action.OPEN_APP -> "打开用户指定的应用"
             PhoneTaskTrace.Action.TAP_XY -> "点了屏幕上的某处"

@@ -1,11 +1,11 @@
 import { isUtf8 } from 'node:buffer';
 import { isRgFilesystemError, rgDiagnostic, selectRgFiles, validateRgGlobs } from './rg-select.mjs';
-const unsupported = (detail, path) => ({ stdout: '', stderr: `rg: ${path === undefined ? '' : JSON.stringify(path) + ': '}HarmonyOS on this device does not yet support ${detail}; connect to a computer to run it\n`, exitCode: 2 });
+const unsupported = (detail, path) => ({ stdout: '', stderr: `rg: ${path === undefined ? '' : JSON.stringify(path) + ': '}鸿蒙本机尚不支持${detail}，可以连接电脑执行\n`, exitCode: 2 });
 const flags = new Set(['--files', '--json', '--no-ignore', '--hidden', '--case-sensitive', '--ignore-case', '-i', '-s', '-n', '--line-number', '-F', '--fixed-strings', '--text', '-a']);
-// UTF-8 byte budget: check first, then expand into RE2JS's number[]; don't lower the original JSON output budget.
+// UTF-8 字节预算：先检查，再展开为 RE2JS 的 number[]；不降低原 JSON 输出预算。
 const maxJsonLineBytes = 4 * 1024 * 1024;
 
-// Override KH Go's batch search template first; explicitly reject semantics not implemented equivalently—do not silently omit items.
+// 先覆盖 DSH 的批量搜索模板；未等价实现的语义明确拒绝，不能悄悄给出漏项。
 async function executeRgBody(args, ctx) {
   const normalized = ['--case-sensitive'];
   const globs = [], paths = [], rawPatterns = [];
@@ -20,13 +20,13 @@ async function executeRgBody(args, ctx) {
   const pattern = value => {
     rawPatterns.push(value);
     if (fixed) return value;
-    if (!json && /(^|[^\\])(?:\\\\)*\\[wWdDsSbB]/.test(value)) throw new Error('Unicode regex character classes or word boundaries in non-JSON output');
+    if (!json && /(^|[^\\])(?:\\\\)*\\[wWdDsSbB]/.test(value)) throw new Error('非 JSON 输出的 Unicode 正则字符类或词边界');
     const mode = value.match(/^\(\?(-?i)\)/);
     if (mode) {
       normalized.push(mode[1] === 'i' ? '--ignore-case' : '--case-sensitive');
       value = value.slice(mode[0].length);
     }
-    if (/\(\?[imsRUux-]/.test(value)) throw new Error('Local or combined regex flags');
+    if (/\(\?[imsRUux-]/.test(value)) throw new Error('局部或组合正则标志');
     return value;
   };
   try {
@@ -39,38 +39,38 @@ async function executeRgBody(args, ctx) {
       if (arg === '--null' || arg === '-0') { nullPaths = true; continue; }
       if (arg === '--path-separator' || arg.startsWith('--path-separator=')) {
         const value = arg === '--path-separator' ? args[++index] : arg.slice(17);
-        if (value !== '/') return unsupported('Output path separator other than /');
+        if (value !== '/') return unsupported('非 / 的输出路径分隔符');
         continue;
       }
       if (flags.has(arg)) { normalized.push(arg); continue; }
       if (arg.startsWith('--regexp=') || arg === '--regexp' || arg === '-e') {
         const value = arg.startsWith('--regexp=') ? arg.slice(9) : args[++index];
-        if (value === undefined) return unsupported('regexp argument is missing a value');
+        if (value === undefined) return unsupported('缺少值的 regexp 参数');
         normalized.push(`--regexp=${pattern(value)}`); patternSeen = true; continue;
       }
       if (arg.startsWith('--glob=') || arg === '--glob' || arg === '-g') {
         const value = arg.startsWith('--glob=') ? arg.slice(7) : args[++index];
-        if (value === undefined) return unsupported('Glob argument missing a value');
+        if (value === undefined) return unsupported('缺少值的 glob 参数');
         globs.push(value); continue;
       }
-      if (arg.startsWith('-')) return unsupported(`option ${arg}`);
+      if (arg.startsWith('-')) return unsupported(`参数 ${arg}`);
       if (!files && !patternSeen) { normalized.push(`--regexp=${pattern(arg)}`); patternSeen = true; }
       else paths.push(arg);
     }
   } catch (error) { return unsupported(error.message); }
-  if (sort && !files) return unsupported('Sort outside --files');
-  if (nullPaths && !files) return unsupported('Output a NUL path separator outside --files');
-  if (!files && !json && globs.some(value => !value.startsWith('!'))) return unsupported('Positive include glob for non-JSON output');
+  if (sort && !files) return unsupported('在 --files 以外排序');
+  if (nullPaths && !files) return unsupported('在 --files 以外输出 NUL 路径分隔符');
+  if (!files && !json && globs.some(value => !value.startsWith('!'))) return unsupported('非 JSON 输出的正向 include glob');
   normalized.push(...globs.map(value => `--glob=${value}`));
   for (const path of paths) {
-    if (!files && !json && path.includes('\n')) return unsupported('Search path containing a newline');
-    // just-bash 3.6.0 does not accept --; absolutize literal paths starting with a hyphen to prevent them from being parsed as options again.
+    if (!files && !json && path.includes('\n')) return unsupported('含换行符的搜索路径');
+    // just-bash 3.6.0 不接受 --；绝对化以短横开头的字面路径，防止再解析成选项。
     normalized.push(path.startsWith('-') ? ctx.fs.resolvePath(ctx.cwd, path) : path);
   }
   if (!files && !json && !options.includes('--text') && !options.includes('-a')) {
     for (const path of paths) {
       const absolute = ctx.fs.resolvePath(ctx.cwd, path);
-      if ((await ctx.fs.stat(absolute)).isFile && (await ctx.fs.readFileBuffer(absolute)).includes(0)) return unsupported('Searches binary files by default; use --text explicitly');
+      if ((await ctx.fs.stat(absolute)).isFile && (await ctx.fs.readFileBuffer(absolute)).includes(0)) return unsupported('默认二进制文件搜索；可明确使用 --text');
     }
   }
   const result = files
@@ -82,7 +82,7 @@ async function executeRgBody(args, ctx) {
   if (result.exitCode !== 0 && result.stderr) result.exitCode = 2;
   return result;
 }
-// Private source build used only by this OHOS rg; does not modify the original npm package or other consumers, see runtime/ohos/process/README.md.
+// 仅本 OHOS rg 使用的私有源码构建；不改原 npm 包或其他使用者，见 runtime/ohos/process/README.md。
 import { RE2JS } from './build/re2js-unicode.mjs';
 
 // Reuse the same ordered glob/ignore walker as JSON search. Keep path records
@@ -149,7 +149,7 @@ async function searchJson({ ctx, options, rawPatterns, fixed, globs, paths }) {
     return { stdout: '', stderr: 'rg: the literal "\\n" is not allowed in a regex\n', exitCode: 2 };
   }
   validateRgGlobs(globs);
-  // Explicit files are not filtered by glob / hidden / ignore; directories use ordered override and ignore precedence.
+  // 显式文件不受 glob / 隐藏 / ignore 过滤；目录采用有序 override 与 ignore 优先级。
   const explicit = [], directories = [], inputDiagnostics = [];
   for (const path of paths) {
     try {
@@ -189,16 +189,16 @@ async function searchJson({ ctx, options, rawPatterns, fixed, globs, paths }) {
       diagnostics.push(rgDiagnostic(error));
       continue;
     }
-    // IFileSystem's public return type is Uint8Array; it uses the same backing store and no longer copies the whole file.
+    // IFileSystem 的公开返回类型为 Uint8Array；使用同一 backing store，不再复制整文件。
     let bytes = Buffer.from(content.buffer, content.byteOffset, content.byteLength);
-    // rg's UTF-8 BOM detection only removes the first BOM at the start of the file; JSON coordinates are counted in decoded bytes.
+    // rg 的 UTF-8 BOM 探测仅移除文件最前的一枚 BOM；JSON 坐标以解码后字节计。
     if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) bytes = bytes.subarray(3);
     if (!options.includes('--text') && !options.includes('-a') && bytes.includes(0)) {
-      if (fileIndex < explicit.length) rejectFile(path, 'Searches binary files by default; use --text explicitly');
+      if (fileIndex < explicit.length) rejectFile(path, '默认二进制文件搜索；可明确使用 --text');
       continue;
     }
-    // The public API only validates encoding and does not allocate a whole-file temporary UTF-16 string for validation.
-    if (!isUtf8(bytes)) { rejectFile(path, 'JSON text search in non-UTF-8 files'); continue; }
+    // 公开 API 只验证编码，不为验证分配整文件的临时 UTF-16 字符串。
+    if (!isUtf8(bytes)) { rejectFile(path, '非 UTF-8 文件的 JSON 文本搜索'); continue; }
     let displayPath = path;
     for (const literal of paths.filter(value => value.startsWith('-'))) {
       const absolute = ctx.fs.resolvePath(ctx.cwd, literal);
@@ -211,7 +211,7 @@ async function searchJson({ ctx, options, rawPatterns, fixed, globs, paths }) {
       const newline = bytes.indexOf(10, start), end = newline < 0 ? bytes.length : newline;
       if (end - start > maxJsonLineBytes) {
         records.length = recordStart; outputBytes = bytesStart;
-        rejectFile(path, `JSON search line exceeding ${maxJsonLineBytes} bytes (line ${number} is ${end - start} bytes; LF not included, CR included, initial UTF-8 BOM in file not counted)`);
+        rejectFile(path, `超过 ${maxJsonLineBytes} 字节的 JSON 搜索单行（第 ${number} 行为 ${end - start} 字节；不含 LF，含 CR，文件首 UTF-8 BOM 不计入）`);
         break;
       }
       const line = bytes.subarray(start, end), matcher = regex.matcher(Array.from(line)), submatches = [];
@@ -219,16 +219,16 @@ async function searchJson({ ctx, options, rawPatterns, fixed, globs, paths }) {
       while (matcher.find()) {
         matched = true;
         const from = matcher.start(), to = matcher.end();
-        // Rust regex does not report an empty match immediately after a non-empty match; rg JSON also does not list the EOF empty submatch.
+        // Rust regex 不报告紧邻非空匹配后的空匹配；rg JSON 也不列出 EOF 空子匹配。
         if (from === to && (from === nonemptyEnd || (newline < 0 && from === line.length))) continue;
-        if (submatches.length >= ctx.limits.maxArrayElements) throw new Error('rg: matches per line exceed the interpreter limit');
+        if (submatches.length >= ctx.limits.maxArrayElements) throw new Error('rg: 单行匹配数超过解释器上限');
         submatches.push({ match: { text: line.subarray(from, to).toString('utf8') }, start: from, end: to });
         if (from !== to) nonemptyEnd = to;
       }
       if (matched) {
         const record = JSON.stringify({ type: 'match', data: { path: { text: displayPath }, lines: { text: bytes.subarray(start, newline < 0 ? end : end + 1).toString('utf8') }, line_number: number, absolute_offset: start, submatches } });
         outputBytes += Buffer.byteLength(record) + 1;
-        if (outputBytes > ctx.limits.maxOutputSize) throw new Error('rg: JSON output exceeds the interpreter limit');
+        if (outputBytes > ctx.limits.maxOutputSize) throw new Error('rg: JSON 输出超过解释器上限');
         records.push(record);
       }
       start = end + 1;

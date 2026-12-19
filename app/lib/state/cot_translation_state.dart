@@ -1,4 +1,4 @@
-// Machine translation of expanded reasoning (KH Go's optional
+// Machine translation of expanded reasoning (DSH's optional
 // `dsh-experimental-cot-translation-bundle`). The thinking view asks
 // [cotTranslationProvider] whether the bundle is on, then drives one
 // [ReasoningTranslation] per reasoning block.

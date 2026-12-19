@@ -26,7 +26,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../safe_mode/support.dart' show FakeBridge, failedAt;
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _zh = lookupL10n(AppLocale.zhCN);
 final _en = lookupL10n(AppLocale.en);
 const _receipt = 'engine_reset_receipt';
 
@@ -109,7 +109,7 @@ void main() {
       kind: FailureKind.killed,
       at: failedAt,
       causeUnknown: true,
-      summary: 'The engine did not confirm a clean exit last time.',
+      summary: '上次引擎没有确认干净退出。',
     );
     final androidKill = RuntimeFailure(kind: FailureKind.killed, at: failedAt);
 
@@ -126,7 +126,7 @@ void main() {
       final status = RuntimeStatus(phase: RuntimePhase.error, failure: unclean);
       expect(EngineStatusView.of(LocalRuntimeState(loaded: true, status: status)).label, _zh.harmonyEngineUnclean);
       expect(_en.harmonyEngineUnclean, isNot(contains('Android')));
-      expect('${_zh.harmonyFailureUnclean}${_zh.harmonyFailureUncleanHint}', isNot(contains('Power Saver')));
+      expect('${_zh.harmonyFailureUnclean}${_zh.harmonyFailureUncleanHint}', isNot(contains('省电')));
     });
 
     test('Android\'s words stay Android\'s', () {
@@ -171,7 +171,7 @@ void main() {
     });
 
     test('another error on top isn\'t started over', () {
-      expect(EngineControl.startsAtLaunch(unclean(1, error: 'Runtime installation not complete')), isFalse);
+      expect(EngineControl.startsAtLaunch(unclean(1, error: '运行时安装未完成')), isFalse);
     });
 
     test('a launch failure waits for the person', () {
@@ -386,10 +386,10 @@ void main() {
         ))
           h.spot?.id ?? '',
       ];
-      expect(ids('Uninstall', android: false), contains('engine-uninstall'));
-      expect(ids('Reset', android: false), contains('engine-reset'));
-      expect(ids('Free space', android: false), isNot(contains('engine-uninstall')));
-      expect(ids('Free space', android: true), contains('engine-uninstall'));
+      expect(ids('卸载', android: false), contains('engine-uninstall'));
+      expect(ids('重置', android: false), contains('engine-reset'));
+      expect(ids('释放空间', android: false), isNot(contains('engine-uninstall')));
+      expect(ids('释放空间', android: true), contains('engine-uninstall'));
     });
   });
 }

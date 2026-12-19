@@ -100,13 +100,13 @@ class _UnavailablePlatform extends WebViewPlatform {}
 const tracks = {
   'bgm': {
     'list': [
-      {'title': 'Song', 'url': 'music.ogg'},
+      {'title': '曲', 'url': 'music.ogg'},
     ],
     'settings': {'volume': 62},
   },
   'ambient': {
     'list': [
-      {'title': 'Rain', 'url': 'rain.ogg'},
+      {'title': '雨', 'url': 'rain.ogg'},
     ],
     'settings': {'volume': 32},
   },

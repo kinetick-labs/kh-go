@@ -1,4 +1,4 @@
-// Companion cabin neighborhood (docs/design/companion-social.md): what the room's pages
+// 伙伴小屋的邻里（docs/design/companion-social.md）: what the room's pages
 // show and ask for. The pages read [companionSocialProvider] and call its
 // controller; how cards are signed, carried and stored stays behind it.
 //
@@ -97,7 +97,7 @@ class SocialNeighbor {
   final bool pinned;
 }
 
-/// What she takes along. [none] is "Just wandering empty-handed".
+/// What she takes along. [none] is「空手随便逛逛」.
 enum VisitGift { tea, pebble, bookmark, shell, none }
 
 enum VisitSpeaker { guest, host }
@@ -139,7 +139,7 @@ class VisitPostcard {
   /// [kind] is [PostcardKind.sent].
   final String report;
 
-  /// The souvenirs that changed hands, as plain names ( "Osmanthus tea").
+  /// The souvenirs that changed hands, as plain names (「桂花茶」).
   final String guestGift;
   final String hostGift;
 
@@ -147,7 +147,7 @@ class VisitPostcard {
   final List<VisitLine> transcript;
   final bool read;
 
-  /// Put into the journal ( "Add to journal").
+  /// Put into the journal (「收进手账本」).
   final bool kept;
 }
 
@@ -242,7 +242,7 @@ class CompanionSocialState {
   /// A requested publish or withdrawal still needs a response from the relay.
   final bool hostingPending;
 
-  /// A drafted card waiting for "Wear this out".
+  /// A drafted card waiting for「就穿这件出门」.
   final SocialCard? draft;
   final bool drafting;
   final List<SocialNeighbor> neighbors;
@@ -260,10 +260,10 @@ class CompanionSocialState {
   final SocialFailure? visitFailure;
   final SocialPace pace;
 
-  /// Participate in sync statistics: heartbeats to Ocean Pulse while the room is open.
+  /// 参与同频统计: heartbeats to Ocean Pulse while the room is open.
   final bool sharePulse;
 
-  /// Deep Dive Stealth: the hosted card is withdrawn and no heartbeats go out.
+  /// 深潜隐身: the hosted card is withdrawn and no heartbeats go out.
   final bool hidden;
 
   /// Whether this companion may generate replies to visiting neighbors.
@@ -320,10 +320,10 @@ abstract class CompanionSocialController extends Notifier<CompanionSocialState> 
   /// Fetch waiting mail and retry pending delivery when the room opens or resumes.
   Future<void> sync() async {}
 
-  /// Fill [CompanionSocialState.draft] with a new AI draft ("Another version").
+  /// Fill [CompanionSocialState.draft] with a new AI draft (「换一版」).
   Future<void> draftCard();
 
-  /// Publish [card] as neighbors will see it ( "going out in this one").
+  /// Publish [card] as neighbors will see it (「就穿这件出门」).
   Future<void> publishCard(SocialCard card);
 
   /// Returns null if the active companion changes before the invite is ready.
@@ -336,7 +336,7 @@ abstract class CompanionSocialController extends Notifier<CompanionSocialState> 
   /// Dismiss a refused request or withdraw an outstanding request locally.
   Future<void> dismissPendingPair(String fishId);
 
-  /// Starts a trip; returns once she has left. [note] is "Bring a message along".
+  /// Starts a trip; returns once she has left. [note] is「顺便带句话」.
   Future<void> sendVisit(String fishId, {required VisitGift gift, String? note});
 
   /// Explicit permission to retry a failed local generation. Background sync
@@ -376,7 +376,7 @@ class VisitOutcome {
 /// Drafts the outfit card from her name and public persona only: never her
 /// memory, screen history or conversations. No tools.
 abstract interface class SocialCardDrafter {
-  /// [variant] grows with each "Try another version"  so the next draft differs.
+  /// [variant] grows with each「换一版」so the next draft differs.
   Future<SocialCard> draft({required SocialCard base, required String persona, required int variant});
 }
 

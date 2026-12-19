@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 class _Rig {
-  final inputs = <TextEditingController>[TextEditingController(text: 'Draft')];
+  final inputs = <TextEditingController>[TextEditingController(text: '草稿')];
   TextEditingController get input => inputs.last;
   final focus = FocusNode();
   final otherFocus = FocusNode();
@@ -83,7 +83,7 @@ void main() {
     await rig.pump(tester);
     tester.testTextInput.updateEditingValue(
       const TextEditingValue(
-        text: 'Hello',
+        text: '你好',
         selection: TextSelection.collapsed(offset: 2),
         composing: TextRange(start: 2, end: 2),
       ),
@@ -93,7 +93,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     expect(rig.sends, 1);
-    expect(rig.input.text, 'Hello');
+    expect(rig.input.text, '你好');
   });
 
   testWidgets('IME consumes its Escape without confirming an earlier stop', (tester) async {
@@ -101,11 +101,7 @@ void main() {
     addTearDown(rig.dispose);
     await rig.pump(tester);
     expect(rig.escape(tester, 0), KeyEventResult.handled);
-    rig.input.value = const TextEditingValue(
-      text: 'spell',
-      selection: TextSelection.collapsed(offset: 5),
-      composing: TextRange(start: 0, end: 1),
-    );
+    rig.input.value = const TextEditingValue(text: '拼', composing: TextRange(start: 0, end: 1));
     expect(rig.escape(tester, 100), KeyEventResult.ignored);
     rig.input.clearComposing();
     expect(rig.escape(tester, 200), KeyEventResult.handled);
@@ -151,7 +147,7 @@ void main() {
           rig.busy = false;
           await rig.pump(tester);
         case 'new draft':
-          rig.inputs.add(TextEditingController(text: 'New draft'));
+          rig.inputs.add(TextEditingController(text: '新的草稿'));
           await rig.pump(tester);
         case 'focus':
           rig.otherFocus.requestFocus();

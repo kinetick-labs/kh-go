@@ -114,8 +114,8 @@ void main() {
           expect(cover.isCurrent, isTrue);
           expect(container.read(tavernJumpProvider(chat)), isNull);
           expect(haptics, isEmpty);
-          expect(find.text('Backing up...'), findsNothing);
-          expect(find.textContaining('Failed to complete'), findsNothing);
+          expect(find.text('正在备份…'), findsNothing);
+          expect(find.textContaining('没能完成'), findsNothing);
         },
       );
     }

@@ -1,7 +1,7 @@
 // Run information derived from turn traces: formatting, the live activity,
 // footnote placement, trajectory rows and numbered diff hunks, over the
 // synthetic timed session (support/run_info_fixture.dart) and the captured
-// KH Go frames.
+// DSH frames.
 
 import 'dart:convert';
 import 'dart:io';
@@ -31,13 +31,13 @@ ChatTranscript _load(String path) {
 void main() {
   group('formatting', () {
     test('static durations', () {
-      expect(formatSpan(const Duration(milliseconds: 40)), '<0.1 sec');
-      expect(formatSpan(const Duration(milliseconds: 300)), '0.3 sec');
-      expect(formatSpan(const Duration(milliseconds: 4000)), '4 sec');
-      expect(formatSpan(const Duration(milliseconds: 4230)), '4.2 sec');
-      expect(formatSpan(const Duration(seconds: 47)), '47 sec');
-      expect(formatSpan(const Duration(seconds: 65)), '1 min 05 sec');
-      expect(formatSpan(const Duration(minutes: 62)), '1 h 02 min');
+      expect(formatSpan(const Duration(milliseconds: 40)), '<0.1 秒');
+      expect(formatSpan(const Duration(milliseconds: 300)), '0.3 秒');
+      expect(formatSpan(const Duration(milliseconds: 4000)), '4 秒');
+      expect(formatSpan(const Duration(milliseconds: 4230)), '4.2 秒');
+      expect(formatSpan(const Duration(seconds: 47)), '47 秒');
+      expect(formatSpan(const Duration(seconds: 65)), '1 分 05 秒');
+      expect(formatSpan(const Duration(minutes: 62)), '1 小时 02 分');
     });
 
     test('live clock', () {
@@ -51,8 +51,8 @@ void main() {
       expect(knownPricingIsEmpty, isTrue);
       final trace = runInfoState(finished: true).turns.single;
       expect(turnCostLabel(trace), isNull);
-      expect(formatCost(0.0349, 'CNY'), '≈ ¥0.03');
-      expect(formatCost(0.004, 'CNY'), 'Under ¥0.01');
+      expect(formatCost(0.0349, 'CNY'), '约 ¥0.03');
+      expect(formatCost(0.004, 'CNY'), '不到 ¥0.01');
     });
   });
 
@@ -75,7 +75,7 @@ void main() {
     test('the fixture turn: 1970 tokens over 16.8 s', () {
       final trace = runInfoState(finished: true).turns.single;
       expect(turnTokensPerSecond(trace), closeTo(1970 / 16.8, 1e-9));
-      expect(turnSpeedLabel(trace), '117 tokens/sec');
+      expect(turnSpeedLabel(trace), '117 tokens/秒');
     });
 
     test('one decimal below ten, whole numbers at ten and up', () {
@@ -86,21 +86,21 @@ void main() {
       expect(speedFigure(10.4), '10');
       expect(speedFigure(117.26), '117');
       expect(speedFigure(null), isNull);
-      expect(speedText(8.34), '8.3 tokens/sec');
+      expect(speedText(8.34), '8.3 tokens/秒');
       expect(speedText(null), isNull);
     });
   });
 
   group('timed session', () {
-    test('turn one: 1 min 23 sec, five requests, a 48 s wait for the person', () {
+    test('turn one: 1 分 23 秒, five requests, a 48 s wait for the person', () {
       final trace = runInfoState(finished: true).turns.single;
       expect(trace.running, isFalse);
-      expect(formatSpan(trace.duration!), '1 min 23 sec');
+      expect(formatSpan(trace.duration!), '1 分 23 秒');
       expect(trace.steps, 5);
       expect(trace.waitTime, const Duration(seconds: 48));
       expect(trace.ttft, const Duration(milliseconds: 1100));
       expect(trace.usage.total, 8226 + 69888 + 1970);
-      expect(TurnFootnote.variants(trace).first, '1 min 23 sec · 5 steps · 80.1K tokens · 117 tokens/sec');
+      expect(TurnFootnote.variants(trace).first, '1 分 23 秒 · 5 步 · 80.1K tokens · 117 tokens/秒');
 
       final rows = trajectoryRows(trace);
       final labels = [
@@ -111,15 +111,15 @@ void main() {
           },
       ];
       expect(labels, [
-        'Thinking', 'Read', 'Search', //
-        'Thinking', 'Update to-dos', 'Edit',
-        'Thinking', 'Waiting for approval', 'Run',
-        'Thinking', 'Write', 'Update to-dos',
-        'Reply',
+        '思考', '读取', '搜索', //
+        '思考', '更新待办', '编辑',
+        '思考', '等待确认', '运行',
+        '思考', '写入', '更新待办',
+        '回复',
       ]);
       final wait = (rows[7] as SpanRow).span;
       expect(wait.outcome, ApprovalOutcome.allowedOnce);
-      expect(spanLabel(wait).detail, 'Run flutter test test/auth');
+      expect(spanLabel(wait).detail, '运行 flutter test test/auth');
     });
 
     test('the footnote hangs on the last reply, the change card follows', () {
@@ -158,7 +158,7 @@ void main() {
       expect(s.runningTurn, isNotNull);
       final activity = runActivityOf(s)!;
       expect(activity.kind, ActivityKind.tool);
-      expect(activity.title, 'Run');
+      expect(activity.title, '跑');
       expect(activity.detail, 'flutter test');
       expect(activity.since, runInfoTestDispatched);
       expect((activity.todoDone, activity.todoTotal), (4, 5));
@@ -168,21 +168,21 @@ void main() {
     test('waiting on the person wins over everything else', () {
       final activity = runActivityOf(conversationState())!;
       expect(activity.kind, ActivityKind.approval);
-      expect(activity.title, 'Needs approval');
-      expect(activity.detail, 'Run flutter test test/auth');
+      expect(activity.title, '等你确认');
+      expect(activity.detail, '跑 flutter test test/auth');
       expect(activity.since, isNull, reason: 'no trace in this state');
     });
 
     test('streaming text reads as replying, reasoning only as thinking', () {
-      expect(runActivityOf(streamingState())!.title, 'Writing reply');
+      expect(runActivityOf(streamingState())!.title, '写回复中');
       final thinking = ChatState(
         running: true,
         items: [
           user(1, 'hi'),
-          assistant(2, '', reasoning: 'hmm', streaming: true),
+          assistant(2, '', reasoning: '嗯', streaming: true),
         ],
       );
-      expect(runActivityOf(thinking)!.title, 'Thinking');
+      expect(runActivityOf(thinking)!.title, '思考中');
     });
   });
 

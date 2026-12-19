@@ -3,7 +3,7 @@
 // itself is built by pure functions (and tested as such).
 //
 //   dsh-go-diagnostics-20261024-153012.zip
-//   ├── summary.json       app and KH Go versions, device, Android, runtime
+//   ├── summary.json       app and DSH versions, device, Android, runtime
 //   │                      manifest, engine state, connection kind
 //   ├── settings.json      app settings, secrets reduced to "set or not"
 //   ├── system-ime.json    input-method evidence, only when the person agreed

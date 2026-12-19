@@ -84,7 +84,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: 'Organize notes changed yesterday in the selected directory; continue while here and leave original files untouched.',
+        text: '整理选定目录昨天改的笔记，在这里时继续，原文件不动。',
         saidAtUtc: now,
         offsetMinutes: 0,
         offsetSeconds: 0,
@@ -189,7 +189,7 @@ void main() {
       'runnerReceiptSeq': 3,
       'state': 'waiting',
       'waitReason': 'approval',
-      'label': 'My exact words🙂',
+      'label': '本人原话🙂',
     };
     final second = <String, Object?>{...first, 'runnerReceiptSeq': 4, 'state': 'running', 'waitReason': null};
     final seen = <Map<String, Object?>>[];
@@ -313,15 +313,15 @@ void main() {
     expect(capability.hostStoreId, 'original-store');
     respond = (request, body) {
       expect(request.headers.value(HttpHeaders.cookieHeader), 'dsh-auth-test=fixture-cookie');
-      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/actual-directory/notes🙂'});
+      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/实际目录/笔记🙂'});
       return _json(request, {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'durable-directory',
-        'displayPath': '/actual-directory/notes🙂',
+        'displayPath': '/实际目录/笔记🙂',
       });
     };
-    final directory = await client.bindCompanionNotesDirectory(capability, '/actual-directory/notes🙂');
+    final directory = await client.bindCompanionNotesDirectory(capability, '/实际目录/笔记🙂');
     expect(directory['folderRef'], 'durable-directory');
     final package = <String, Object?>{
       'v': 1,
@@ -340,7 +340,7 @@ void main() {
         'timeZone': 'Asia/Shanghai',
         'dateBy': 'modified',
         'outputDirRef': directory['folderRef'],
-        'outputName': 'TodayTodo.md',
+        'outputName': '今日待办.md',
         'writeMode': 'createNew',
       },
     };
@@ -466,7 +466,7 @@ void main() {
       'artifactId': 'file-1',
       'status': 'available',
       'mediaType': 'text/plain',
-      'content': 'Another task',
+      'content': '别的任务',
       'reason': null,
     });
     await expectLater(

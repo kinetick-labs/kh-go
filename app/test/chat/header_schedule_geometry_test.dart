@@ -27,8 +27,8 @@ final _task = ScheduleTask(
   id: 'sch-1',
   sessionId: 's1',
   kind: 'every',
-  title: 'Check nightly build',
-  prompt: 'Take a look at the build',
+  title: '检查夜间构建',
+  prompt: '看一眼构建',
   active: true,
   record: const {'id': 'sch-1', 'kind': 'every'},
   everySeconds: 7200,
@@ -46,7 +46,7 @@ Future<void> _pump(
   required double width,
   required double scale,
   required _Scheduled scheduled,
-  String status = 'Offline',
+  String status = '连接已断开',
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 800);
@@ -60,7 +60,7 @@ Future<void> _pump(
             body: Align(
               alignment: Alignment.topCenter,
               child: ChatHeader(
-                title: 'Fix login',
+                title: '修复登录重复提交',
                 status: HeaderStatus(StatusTone.error, status),
                 trailing: ModelChip(selection: testCatalog.defaultSelection, onSelected: (_) {}, grouped: true),
                 onOpenDrawer: () {},
@@ -89,7 +89,7 @@ Rect _rect(WidgetTester tester, String key) => tester.getRect(find.byKey(ValueKe
 
 /// Where the bar can't keep the title's four characters beside the clock
 /// even with the model chip down to ✦ ⌄: the clock gives way.
-final _clockGoes = {(360.0, 2.0)};
+final _clockGoes = {(360.0, 2.0), (390.0, 2.0)};
 
 /// How many of [text]'s characters are on screen (before the ellipsis).
 int _titleChars(WidgetTester tester, String text) {
@@ -117,8 +117,8 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final title = tester.getRect(find.text('Fix login'));
-        final status = tester.getRect(find.text('Offline'));
+        final title = tester.getRect(find.text('修复登录重复提交'));
+        final status = tester.getRect(find.text('连接已断开'));
 
         // The mirror is untouched.
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
@@ -136,18 +136,18 @@ void main() {
         // the clock still costs the title nothing, below), 16 in from the
         // pill's left.
         expect(
-          tester.renderObject<RenderParagraph>(find.text('Offline')).didExceedMaxLines,
+          tester.renderObject<RenderParagraph>(find.text('连接已断开')).didExceedMaxLines,
           isFalse,
           reason: 'five characters of status fit',
         );
-        final chars = _titleChars(tester, 'Fix login');
+        final chars = _titleChars(tester, '修复登录重复提交');
         if (!(width == 360 && scale == 2)) {
           expect(chars, greaterThanOrEqualTo(4), reason: 'title floor');
         }
         expect(title.left - pill.left, moreOrLessEquals(16, epsilon: 0.5));
 
         final clock = find.byKey(const ValueKey('chat-schedule'));
-        final readOut = find.bySemanticsLabel(RegExp('^Automation'));
+        final readOut = find.bySemanticsLabel(RegExp('^自动化任务'));
         if (_clockGoes.contains((width, scale))) {
           // Not enough room: the clock gives way, the pill ends in its 16,
           // nothing to tap or read out there.
@@ -166,7 +166,7 @@ void main() {
           await _pump(tester, width: width, scale: scale, scheduled: _Scheduled(false));
           expect(_rect(tester, 'chat-title-pill'), scheduledPill);
           expect(tester.getRect(find.byType(ModelChip)), scheduledChip);
-          expect(_titleChars(tester, 'Fix login'), chars);
+          expect(_titleChars(tester, '修复登录重复提交'), chars);
           semantics.dispose();
           return;
         }

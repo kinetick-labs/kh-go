@@ -212,10 +212,10 @@ void main() {
         composer: [
           {
             'id': 'read',
-            'label': 'Read aloud',
+            'label': '朗读',
             'requires': ['audio'],
           },
-          {'id': 'plain', 'label': 'Normal'},
+          {'id': 'plain', 'label': '普通'},
         ],
       ),
     ]);
@@ -256,7 +256,7 @@ void main() {
       ..answer = (_) => const DshGoInvokeResult(
         effects: [
           {'type': 'audio', 'op': 'play', 'instance': 'reading', 'lease': 'lease-1', 'src': 'media:clip'},
-          {'type': 'toast', 'text': 'Start reading'},
+          {'type': 'toast', 'text': '开始朗读'},
         ],
       );
     final download = Completer<(File, String)>();
@@ -304,7 +304,7 @@ void main() {
     expect(bridge.invocations.single.stream, 'c1');
     expect(platform.methods, ['activate']);
     expect(runtime.active, isTrue);
-    expect(find.text('Start reading'), findsOneWidget, reason: 'the ordinary effects still run');
+    expect(find.text('开始朗读'), findsOneWidget, reason: 'the ordinary effects still run');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.runAsync(() async {
       await runtime.dispose();

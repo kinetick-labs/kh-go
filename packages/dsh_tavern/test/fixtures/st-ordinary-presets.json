@@ -2,7 +2,7 @@
   {
     "id": "21-ordinary-on",
     "name": "DSH_PRESET_21_ORDINARY_ON",
-    "coverage": "Normal preset: relative order, depth=1, tail A, local and global writes",
+    "coverage": "普通预设：相对顺序、depth=1、尾部 A、本地与全局写入",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -20,7 +20,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "KH Go synthetic fixture",
+        "creator": "DSH synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -433,7 +433,7 @@
   {
     "id": "22-ordinary-off",
     "name": "DSH_PRESET_22_ORDINARY_OFF",
-    "coverage": "Ordinary preset: guidance off, no variable writes, trailing B",
+    "coverage": "普通预设：关闭 guidance 不写变量、尾部 B",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -451,7 +451,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "KH Go synthetic fixture",
+        "creator": "DSH synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }

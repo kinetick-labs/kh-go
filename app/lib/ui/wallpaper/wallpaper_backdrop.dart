@@ -1,4 +1,4 @@
-// The page behind Home / Chat and the drawer over them: the custom wallpaper when one is in use,
+// The page behind 首页 / 对话 and the drawer over them: the custom wallpaper when one is in use,
 // else the usual gradient ([AppBackdrop]). Settings and other pages keep the gradient, and so
 // does every page with the system's high contrast on.
 //

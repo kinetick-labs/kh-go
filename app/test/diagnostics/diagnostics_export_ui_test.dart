@@ -1,4 +1,4 @@
-//  "Export diagnostic package"  on screen: the step an export is on, the confirmation, errors
+// 「导出诊断包」 on screen: the step an export is on, the confirmation, errors
 // in words, the sheet the failure card opens (it closes before its toast),
 // measured symmetry, and goldens (light + dark). Regenerate the goldens with
 // `flutter test --update-goldens test/diagnostics`.
@@ -72,7 +72,7 @@ class _Host extends StatelessWidget {
           Center(
             child: TextButton(
               onPressed: () => unawaited(showDiagnosticsExportSheet(context)),
-              child: const Text('Open export'),
+              child: const Text('打开导出'),
             ),
           ),
           const SizedBox(height: 120),
@@ -104,63 +104,63 @@ Finder _row(String title) => find.ancestor(of: find.text(title), matching: find.
 void main() {
   testWidgets('saving shows each step, then where it went', (tester) async {
     final exporter = await _pump(tester);
-    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('存进 下载/KH-Go'), findsOneWidget);
 
-    await tester.tap(find.text('Save to Downloads'));
+    await tester.tap(find.text('存到「下载」'));
     await tester.pump();
-    expect(find.text('Collecting…'), findsOneWidget);
-    expect(find.descendant(of: _row('Save to Downloads'), matching: find.byType(CircularProgressIndicator)), findsOneWidget);
+    expect(find.text('正在收集…'), findsOneWidget);
+    expect(find.descendant(of: _row('存到「下载」'), matching: find.byType(CircularProgressIndicator)), findsOneWidget);
     // The other way out waits.
-    expect(tester.widget<ListPageRow>(_row('Share diagnostics bundle')).onTap, isNull);
+    expect(tester.widget<ListPageRow>(_row('分享诊断包')).onTap, isNull);
 
     exporter.packed.complete();
     await tester.pump();
-    expect(find.text('Packing…'), findsOneWidget);
+    expect(find.text('正在打包…'), findsOneWidget);
 
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Saved to Downloads/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
-    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('已存到 下载/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
+    expect(find.text('存进 下载/KH-Go'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.widget<ListPageRow>(_row('Share diagnostics bundle')).onTap, isNotNull);
+    expect(tester.widget<ListPageRow>(_row('分享诊断包')).onTap, isNotNull);
   });
 
   testWidgets('a refused save says why in words', (tester) async {
     final exporter = await _pump(tester, failWith: PlatformException(code: 'permission'));
-    await tester.tap(find.text('Save to Downloads'));
+    await tester.tap(find.text('存到「下载」'));
     await tester.pump();
     exporter.packed.complete();
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('No storage permission to save to Downloads'), findsOneWidget);
-    expect(find.text('Save in Downloads/KH-Go'), findsOneWidget);
+    expect(find.text('没有存储权限，存不进「下载」'), findsOneWidget);
+    expect(find.text('存进 下载/KH-Go'), findsOneWidget);
   });
 
   group('HarmonyOS, where the system asks where', () {
     const picked = 'file://docs/storage/Users/currentUser/Download/d.zip';
 
     test('the words, by OS and by what came back', () {
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), 'Saving…');
-      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), 'Saving to Downloads…');
-      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), 'Packing…');
-      expect(diagnosticsSavedText(picked), 'Saved');
-      expect(diagnosticsSavedText('Download/KH-Go/d.zip'), 'Saved to Downloads/KH-Go/d.zip');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: true), '正在保存…');
+      expect(diagnosticsStepText(DiagnosticsStep.saving, harmony: false), '正在存到「下载」…');
+      expect(diagnosticsStepText(DiagnosticsStep.packing, harmony: true), '正在打包…');
+      expect(diagnosticsSavedText(picked), '已保存');
+      expect(diagnosticsSavedText('Download/KH-Go/d.zip'), '已存到 下载/KH-Go/d.zip');
     });
 
-    testWidgets('asks where, and says Saved instead of the URI', (tester) async {
+    testWidgets('asks where, and says 已保存 instead of the URI', (tester) async {
       final exporter = await _pump(tester, savedAt: picked, os: 'ohos');
-      expect(find.text('Choose where to save'), findsOneWidget);
-      expect(find.text('Save to Downloads'), findsNothing);
-      expect(find.text('Save in Downloads/KH-Go'), findsNothing);
-      await tester.tap(find.text('Save to file'));
+      expect(find.text('选择保存位置'), findsOneWidget);
+      expect(find.text('存到「下载」'), findsNothing);
+      expect(find.text('存进 下载/KH-Go'), findsNothing);
+      await tester.tap(find.text('保存到文件'));
       await tester.pump();
       exporter.packed.complete();
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Saved'), findsOneWidget);
+      expect(find.text('已保存'), findsOneWidget);
       expect(find.textContaining('file://'), findsNothing);
     });
 
@@ -170,15 +170,15 @@ void main() {
         failWith: PlatformException(code: 'cancelled'),
         os: 'ohos',
       );
-      await tester.tap(find.text('Save to file'));
+      await tester.tap(find.text('保存到文件'));
       await tester.pump();
       exporter.packed.complete();
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(SnackBar), findsNothing);
-      expect(find.text('Saved'), findsNothing);
-      expect(find.text('Choose where to save'), findsOneWidget);
+      expect(find.text('已保存'), findsNothing);
+      expect(find.text('选择保存位置'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -188,16 +188,16 @@ void main() {
         failWith: PlatformException(code: 'cancelled'),
         os: 'ohos',
       );
-      await tester.tap(find.text('Open export'));
+      await tester.tap(find.text('打开导出'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.tap(find.text('Save to file').last);
+      await tester.tap(find.text('保存到文件').last);
       await tester.pump();
       exporter.packed.complete();
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Export diagnostics bundle'), findsOneWidget);
+      expect(find.text('导出诊断包'), findsOneWidget);
       expect(find.byType(SnackBar), findsNothing);
     });
 
@@ -207,51 +207,51 @@ void main() {
         failWith: PlatformException(code: 'failed'),
         os: 'ohos',
       );
-      await tester.tap(find.text('Save to file'));
+      await tester.tap(find.text('保存到文件'));
       await tester.pump();
       exporter.packed.complete();
       exporter.done.complete();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Couldn’t export diagnostics bundle'), findsOneWidget);
+      expect(find.text('没能导出诊断包'), findsOneWidget);
     });
   });
 
   testWidgets('the sheet closes before it confirms a save', (tester) async {
     final exporter = await _pump(tester);
-    await tester.tap(find.text('Open export'));
+    await tester.tap(find.text('打开导出'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Export diagnostics bundle'), findsOneWidget);
-    final sheetRow = find.text('Save to Downloads').last;
+    expect(find.text('导出诊断包'), findsOneWidget);
+    final sheetRow = find.text('存到「下载」').last;
     await tester.tap(sheetRow);
     await tester.pump();
     exporter.packed.complete();
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Export diagnostics bundle'), findsNothing);
-    expect(find.text('Saved to Downloads/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
+    expect(find.text('导出诊断包'), findsNothing);
+    expect(find.text('已存到 下载/KH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
   });
 
   testWidgets('sharing from the sheet closes it once sent', (tester) async {
     final exporter = await _pump(tester);
-    await tester.tap(find.text('Open export'));
+    await tester.tap(find.text('打开导出'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.tap(find.text('Share diagnostics bundle').last);
+    await tester.tap(find.text('分享诊断包').last);
     await tester.pump();
     exporter.packed.complete();
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(exporter.shares, 1);
-    expect(find.text('Export diagnostics bundle'), findsNothing);
+    expect(find.text('导出诊断包'), findsNothing);
   });
 
   testWidgets('sheet geometry: the card on the 20 gutter, the note on its content column', (tester) async {
     await _pump(tester);
-    await tester.tap(find.text('Open export'));
+    await tester.tap(find.text('打开导出'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     final sheet = find.byType(BottomSheet);
@@ -273,7 +273,7 @@ void main() {
     expect(share.center.dx, closeTo(card.left + ListPageRow.horizontal + ListPageRow.glyphSlot / 2, .5));
   });
 
-  testWidgets('the failure card offers Export diagnostic bundle next to View logs', (tester) async {
+  testWidgets('the failure card offers 导出诊断包 next to 查看日志', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(
@@ -292,12 +292,12 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.widgetWithText(TextButton, 'View logs'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Export diagnostics bundle'));
+    expect(find.widgetWithText(TextButton, '查看日志'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '导出诊断包'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(DiagnosticsExportCard), findsOneWidget);
-    expect(find.text('Save to Downloads'), findsOneWidget);
+    expect(find.text('存到「下载」'), findsOneWidget);
   });
 
   goldenBoth(
@@ -305,7 +305,7 @@ void main() {
     () => const _Host(),
     overrides: () => [diagnosticsExporterProvider.overrideWithValue(_ScriptedExporter())],
     before: (tester) async {
-      await tester.tap(find.text('Open export'));
+      await tester.tap(find.text('打开导出'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
     },
@@ -317,7 +317,7 @@ void main() {
     () => const _Host(),
     overrides: () => [diagnosticsExporterProvider.overrideWithValue(_ScriptedExporter()..packed.complete())],
     before: (tester) async {
-      await tester.tap(find.text('Save to Downloads'));
+      await tester.tap(find.text('存到「下载」'));
       await tester.pump();
       await tester.pump();
     },

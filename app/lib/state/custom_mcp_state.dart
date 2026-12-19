@@ -1,4 +1,4 @@
-// Custom MCP servers (KH Go 0.3): the profile's MCP server rows, which the
+// Custom MCP servers (DSH 0.3): the profile's MCP server rows, which the
 // Host edits only through the `connectors` service of the experimental
 // Connectors bundle. Shipped profiles leave that bundle off, so the app
 // switches it on the first time someone manages a server here; the servers
@@ -12,14 +12,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'connection_state.dart' show activeConnectionProvider;
 
 /// The rows, live; null while the Host has no `connectors` service (the
-/// bundle is off, or its KH Go predates it).
+/// bundle is off, or its DSH predates it).
 final customMcpServersProvider = StreamProvider.autoDispose<CustomMcpServerList?>((ref) {
   final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));
   return client == null ? Stream.value(null) : client.watchCustomMcpServers();
 }, retry: (_, _) => null);
 
 /// The Connectors bundle as the Host lists it; null without it (or a list).
-/// KH Go ships it with the installation (`installed` stays false: no profile
+/// DSH ships it with the installation (`installed` stays false: no profile
 /// dependency), so being listed as available is what counts.
 final connectorsBundleProvider = FutureProvider.autoDispose<PluginBundle?>((ref) async {
   final client = ref.watch(activeConnectionProvider.select((c) => c.value?.client));

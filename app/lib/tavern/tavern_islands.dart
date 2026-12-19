@@ -1,4 +1,4 @@
-// Island (level 1): a message that carries HTML — an ```html block, or raw <style>, <div>, <table>... — shows that part
+// 岛屿 (level 1): a message that carries HTML — an ```html block, or raw <style>, <div>, <table>… — shows that part
 // in a sandboxed web view of its own, as tall as its content; the rest of the
 // message stays native Markdown. Cards' status bars and styled panels live
 // here. Whole-page canvases (level 2) are another matter. Component tags
@@ -16,7 +16,7 @@ import 'tavern_page_perf.dart';
 
 export 'tavern_code_spans.dart' show tavernFence, tavernStreamFence;
 
-/// Where islands and full-page canvases are loaded from: their pages' origin, so a card's
+/// Where islands and 整页画布 are loaded from: their pages' origin, so a card's
 /// localStorage works (a page with no base URL has the origin "null", which
 /// has none) and is the tavern's own. `.invalid` never resolves: nothing a
 /// relative URL names is fetched from anywhere.
@@ -103,12 +103,12 @@ String tavernPageColorsJs(Map<String, Color> colors) =>
 
 /// Whether a code block with [info] (its info string) and [body] is a page
 /// to show rather than code: an ```html block, or — whatever its language,
-/// or none — a whole page, as Tavern Assistant renders any code block whose text has
+/// or none — a whole page, as 酒馆助手 renders any code block whose text has
 /// `html>`, `<head>` or `<body` in it.
 bool tavernFenceIsHtml(String info, String body) =>
     info.trim().toLowerCase().startsWith(RegExp(r'html\b')) || tavernIsFrontend(body);
 
-/// Tavern Assistant's test for a front end (its isFrontend).
+/// 酒馆助手's test for a front end (its isFrontend).
 bool tavernIsFrontend(String code) => code.contains('html>') || code.contains('<head>') || code.contains('<body');
 
 /// Elements whose text a blank line does not end: style and script (their
@@ -182,7 +182,7 @@ List<TavernPart> tavernParts(String text, {bool islands = true}) {
   final parts = <TavernPart>[];
   void prose(String segment) {
     if (segment.trim().isEmpty) return;
-    //  "She hands you <dsh-item...>...</dsh-item>.": the.  ends 'She hands you', not a
+    // 「她递给你<dsh-item …>…</dsh-item>。」: the 。 ends 她递给你, not a
     // paragraph of its own under the card.
     if (_trailing.hasMatch(segment) && parts.length >= 2 && parts.last is TavernComponentPart) {
       if (parts[parts.length - 2] case TavernTextPart(:final markdown)) {
@@ -259,7 +259,7 @@ String _htmlOf(String segment) {
   return out.join('\n');
 }
 
-/// Whether [html]'s scripts read the story or use Tavern Assistant's interfaces (a
+/// Whether [html]'s scripts read the story or use 酒馆助手's interfaces (a
 /// status bar drawing its floor's variables, a notice by toastr): then its
 /// island is told the story and given them (tavern_island_story.dart).
 bool tavernIslandReadsStory(String html) => _readsStory.hasMatch(html) || tavernIslandFormatsMessages(html);
@@ -296,8 +296,8 @@ final _script = RegExp(r'<script\b|\son[a-z]+\s*=', caseSensitive: false);
 /// loading anything off the network (only what is inline or data:).
 /// [libraries] (jQuery, lodash, zod, YAML) come first, for its scripts; [story] is
 /// what they may read of the story (TavernIslandStory.forMessage): read
-/// only, as Tavern Assistant's and MVU's getters give it. Neither when scripts do not
-/// run. [lowPower] is power-saving rendering ([tavernCalmJs]); [perf] the frame log
+/// only, as 酒馆助手's and MVU's getters give it. Neither when scripts do not
+/// run. [lowPower] is 省电渲染 ([tavernCalmJs]); [perf] the frame log
 /// ([tavernPerfJs]), posted to the channel as JSON.
 String tavernIslandDocument(
   String html, {
@@ -374,7 +374,7 @@ ${fonts ? "$tavernFontStylesJs document.addEventListener('DOMContentLoaded',func
 String tavernIslandStoryUpdateJs(int page, Map<String, Object?> story) =>
     'window.dshIslandPage===$page&&window.dshStoryUpdate&&dshStoryUpdate(${jsonEncode(story)});';
 
-/// An island's helpers over dshStory, as Tavern Assistant's pages have them: its
+/// An island's helpers over dshStory, as 酒馆助手's pages have them: its
 /// getters (variables, floors, SillyTavern's context) and MVU's, its events
 /// (MVU's update events fire when the app tells the page the story moved,
 /// window.dshStoryUpdate; others are kept and never fire), its globals, and
@@ -385,7 +385,7 @@ const _storyJs = r'''
   var d=dshStory;
   function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
   function refusal(){
-    var e=new Error('Read only in an island: writing to the story belongs to the full-page canvas');
+    var e=new Error('Read only in an island: writing to the story is 整页画布\'s');
     e.code='unsupportedCapability';e.committed=false;return e;
   }
   function readOnly(){return Promise.reject(refusal());}
@@ -410,10 +410,10 @@ const _storyJs = r'''
     if((id===undefined||id==='latest'||id===-1)&&d.latest!==undefined)return clone(d.latest)||{};
     return clone(floorData(floor(id)))||{};
   }
-  // Tavern Helper's getAllVariables: the global ones, the character's, the chat's,
+  // 酒馆助手's getAllVariables: the global ones, the character's, the chat's,
   // then this floor's, each over the one before. Arrays are replaced, not
-  // merged by index, as Tavern Helper does since 3.5.1.
-  function plain(v){return!!v&&typeof v==='object'&&!Array.isArray(v);}
+  // merged by index, as 酒馆助手 does since 3.5.1.
+  function plain(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
   function merge(a,b){
     if(!plain(a)||!plain(b))return b===undefined?a:b;
     for(var k in b)a[k]=merge(a[k],b[k]);
@@ -552,7 +552,7 @@ const _storyJs = r'''
     var key=shared?'latest':'data',before=clone(prev[key])||{},after=clone(next[key])||{};
     function notify(){
       return eventEmit(Mvu.events.VARIABLE_UPDATE_STARTED,clone(after),clone(before))
-.then(function(){return eventEmit(Mvu.events.VARIABLE_UPDATE_ENDED,clone(after),clone(before));});
+        .then(function(){return eventEmit(Mvu.events.VARIABLE_UPDATE_ENDED,clone(after),clone(before));});
     }
     updates=updates.then(notify,notify);
   };

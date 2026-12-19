@@ -27,7 +27,7 @@ void _trace(String message) {
   }
 }
 
-/// Settings → Phone control →  "Return to dsh-go when done", on by default.
+/// 设置 → 手机操控 → 「完成后返回 dsh-go」, on by default.
 class PhoneReturnPrefController extends Notifier<bool> {
   static const key = 'phone_return_after_done';
 

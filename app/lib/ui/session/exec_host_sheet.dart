@@ -1,4 +1,4 @@
-// Runs on: where this session's tools run (KH Go 0.3 execution hosts). A row in
+// 执行在: where this session's tools run (DSH 0.3 execution hosts). A row in
 // the conversation overview, and a sheet to choose this machine or a
 // registered SSH computer, then a folder on it.
 
@@ -25,7 +25,7 @@ import '../remote/ssh_host_form.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
-/// The overview's Runs On row: shown wherever the Host offers the option, even
+/// The overview's 执行在 row: shown wherever the Host offers the option, even
 /// before there is a computer to pick, so the way to add one is findable.
 class ExecHostRow extends ConsumerWidget {
   const ExecHostRow({super.key, required this.sessionId, required this.under, required this.readOnly});
@@ -61,7 +61,7 @@ class ExecHostRow extends ConsumerWidget {
   }
 }
 
-///  "This phone", or "Build machine · api".
+/// 「这台手机」, or 「构建机 · api」.
 String execHostLabel(L10n l10n, ExecHostState state, {required bool phone}) {
   final selection = state.selection;
   if (selection == null) return phone ? l10n.execHostLocalPhone : l10n.execHostLocal;
@@ -281,7 +281,7 @@ class _Hosts extends StatelessWidget {
   }
 }
 
-/// No computer yet: on the phone, add one; on a computer's KH Go, the line in
+/// No computer yet: on the phone, add one; on a computer's DSH, the line in
 /// its SSH config that makes one appear.
 class _NoHosts extends StatelessWidget {
   const _NoHosts({required this.phone, required this.onAdd});

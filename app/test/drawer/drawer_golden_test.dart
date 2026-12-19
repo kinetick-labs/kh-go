@@ -1,5 +1,5 @@
 // Golden screenshots of the drawer's folders, filters, multi-select and the
-// Archived undo notice, light and dark.
+// 已归档 undo notice, light and dark.
 //
 //   flutter test --update-goldens test/drawer/drawer_golden_test.dart
 
@@ -31,7 +31,7 @@ class _FakeChat extends StatelessWidget {
 Widget _shell() => HomeShell(chatBuilder: (_) => const _FakeChat(), initiallyOpen: true);
 
 /// The golden harness' sample conversations on a connected in-memory host,
-/// so the workspace row ("All conversations" and the list's options) shows as on a
+/// so the workspace row (「全部对话」 and the list's options) shows as on a
 /// phone.
 List<Override> _drawer({
   bool empty = false,
@@ -96,7 +96,7 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/en_drawer_g9_folders_light.png'));
   });
 
-  // Pending confirmation: the flat list of what waits.
+  // 待确认: the flat list of what waits.
   goldenBoth(
     'drawer_g9_filter',
     _shell,
@@ -121,7 +121,7 @@ void main() {
     }),
   );
 
-  // New folder over the drawer, a hue chosen.
+  // 新建文件夹 over the drawer, a hue chosen.
   goldenBoth(
     'drawer_g9_folder_editor',
     _shell,
@@ -133,21 +133,21 @@ void main() {
     }),
   );
 
-  // Archive from a conversation's menu: the row leaves at once and "Archived '...'"
-  // with Undo stands for the undo window (nothing has reached the Host yet).
+  // 归档 from a conversation's menu: the row leaves at once and 已归档「…」
+  // with 撤销 stands for the undo window (nothing has reached the Host yet).
   goldenBoth(
     'drawer_archive_undo',
     _shell,
     overrides: () => _drawer(),
     before: _before((tester) async {
-      await tester.longPress(find.widgetWithText(SessionTile, 'Add dark mode to the settings page'));
+      await tester.longPress(find.widgetWithText(SessionTile, '给设置页加深色模式'));
       await _settle(tester);
-      await tester.tap(find.text('Archive'));
+      await tester.tap(find.text('归档'));
       await _settle(tester);
     }),
   );
 
-  // Two chosen, Archive in the selection bar: Archived 2 conversations with Undo.
+  // Two chosen, 归档 in the selection bar: 已归档 2 个对话 with 撤销.
   goldenBoth(
     'drawer_archive_undo_bulk',
     _shell,
@@ -157,7 +157,7 @@ void main() {
         ..start('s2')
         ..toggle('s4');
       await _settle(tester);
-      await tester.tap(find.text('Archive'));
+      await tester.tap(find.text('归档'));
       await _settle(tester);
     }),
   );

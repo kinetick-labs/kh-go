@@ -32,7 +32,7 @@ enum _SetupView { choose, waiting, installing, done, failed }
 /// colour and the page offers retry, logs and a diagnostics export.
 ///
 /// With [choose], a runtime that is not there yet is not installed at once:
-/// the page first asks where KH Go runs, on this phone or on a remote host
+/// the page first asks where DSH runs, on this phone or on a remote host
 /// ([RuntimeChoiceView]).
 ///
 /// With [waiting], it is first run's last stop: everything else is set and
@@ -56,14 +56,14 @@ class RuntimeSetupPage extends ConsumerStatefulWidget {
   final bool choose;
 
   /// The way to a remote host instead of installing: the second choice
-  /// ([choose]) and, after a failed install, a quiet "Switch to remote host".
+  /// ([choose]) and, after a failed install, a quiet 「改用远程主机」.
   final VoidCallback? onRemote;
 
-  /// Picked "This device"  in the choice: the caller starts the unpack and moves on
+  /// Picked 「本机」 in the choice: the caller starts the unpack and moves on
   /// while it runs. Null: this page installs and shows the progress.
   final VoidCallback? onLocal;
 
-  /// Chat with character in the choice (first run): Tavern without the runtime.
+  /// 和角色聊天 in the choice (first run): 酒馆 without the runtime.
   final VoidCallback? onTavern;
 
   /// Set up while unpacking and done with it: the progress says it will go
@@ -83,10 +83,10 @@ class _RuntimeSetupPageState extends ConsumerState<RuntimeSetupPage> {
   Timer? _finishTimer;
   bool _notifyPrimed = false;
 
-  /// The person picked "This device" (or nothing was asked): leaves the choice.
+  /// The person picked 「本机」 (or nothing was asked): leaves the choice.
   bool _installRequested = false;
 
-  /// Asks where KH Go runs before installing.
+  /// Asks where DSH runs before installing.
   bool get _asks => widget.choose && widget.onRemote != null;
 
   @override

@@ -29,7 +29,7 @@ abstract interface class RemoteBootstrapShell implements RemoteShell {
 }
 
 /// Scripts on a Windows host run in Git Bash, whose `$HOME` is an MSYS path
-/// (`/c/Users/me`) that the Windows-native KH Go cannot open.
+/// (`/c/Users/me`) that the Windows-native DSH cannot open.
 abstract interface class RemotePlatformShell implements RemoteShell {
   bool get windowsHost;
 }

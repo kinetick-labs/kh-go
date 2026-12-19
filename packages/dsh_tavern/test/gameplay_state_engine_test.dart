@@ -344,7 +344,7 @@ void main() {
     final rowsBeforeRejected = _rows(h);
 
     // The selected leaf has no configuration reference. The physical root
-    // still does, so an actual KH Go change must not take the legacy no-schema path.
+    // still does, so an actual DSH change must not take the legacy no-schema path.
     await expectLater(
       () => h.bridge.replaceVariables(context.id, target, {
         ...preserved.value,
@@ -383,7 +383,7 @@ void main() {
     );
     final before = _rows(h);
     await expectLater(h.engine.presetSelection(), throwsA(isA<FormatException>()));
-    final missingCard = isA<TavernImportError>().having((error) => error.message, 'message', 'Role does not exist.');
+    final missingCard = isA<TavernImportError>().having((error) => error.message, 'message', '角色不存在。');
 
     await expectLater(h.engine.createChat(character), throwsA(missingCard));
     await expectLater(h.engine.sendOnly(chat, 'not appended'), throwsA(missingCard));

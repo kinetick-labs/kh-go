@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publishes a build (docs/release.md, release to three channels). From <dist> (tooling/release_assets.py),
+# Publishes a build (docs/release.md「发版到三条线路」). From <dist> (tooling/release_assets.py),
 # every file SHA256SUMS lists (the APKs, the delta patches) and SHA256SUMS itself
 # go to every route:
 #
@@ -197,7 +197,7 @@ if [[ $RUN_MODE == 1 ]]; then
     die "--run needs a DSH Run dist built with release_assets.py --channel run (got channel='${MANIFEST_CHANNEL:-release}', arm64='$ARM64')"
 else
   [[ "$MANIFEST_CHANNEL" != "run" && "$ARM64" != dsh-run-* ]] ||
-    die "$DIST is a DSH Run build; pass --run so it cannot overwrite the KH Go release channel"
+    die "$DIST is a DSH Run build; pass --run so it cannot overwrite the DSH Go release channel"
 fi
 
 # Every file SHA256SUMS lists (the APKs, the patches): there, with that SHA-256 …
@@ -408,7 +408,7 @@ ROUTES=(global)
 [[ $DL_ON == 1 ]] && ROUTES+=(dl)
 [[ $CN_ON == 1 ]] && ROUTES+=(cn)
 [[ $GITHUB == 1 ]] && ROUTES+=(github)
-echo "KH Go $VERSION ($FULL): ${FILES[*]}"
+echo "DSH Go $VERSION ($FULL): ${FILES[*]}"
 echo "routes: ${ROUTES[*]}$([[ $DL_ON == 1 ]] && echo " (dl: $DL_BUCKET, $DL_BASE_URL)")$([[ $CN_ON == 1 ]] && echo " (China: $CN_PROVIDER $CN_BUCKET, $CN_BASE_URL)")"
 [[ $DRY == 1 ]] && echo "dry run: nothing is uploaded, downloaded or changed"
 
@@ -422,7 +422,7 @@ trap cleanup EXIT
 (umask 077; : >"$TMP/auth")
 if [[ -s "$TOKEN_FILE" && $DRY == 0 ]]; then printf 'Authorization: Bearer %s\n' "$(tr -d '[:space:]' <"$TOKEN_FILE")" >"$TMP/auth"; fi
 
-# Notes: the Chinese and English sections of the changelog for this version.
+# Notes: the version's 中文 and English sections of the changelog.
 python3 - "$CHANGELOG" "$VERSION" >"$TMP/notes.json" <<'PY' || die "no '## $VERSION' with ### 中文 and ### English in $CHANGELOG"
 import json, re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -456,7 +456,7 @@ $HELPERS_ZH 供自动更新与校验使用，无需手动下载。GitHub 自动�
 
 $HELPERS_EN support automatic updates and verification. You do not need to download them manually. GitHub's Source code archives are not installers.
 
-⭐ 喜欢 KH Go 的话，[给仓库点个 Star](https://github.com/$REPO) 支持一下 · Like KH Go? [Star the repository](https://github.com/$REPO) — it really helps.
+⭐ 喜欢 DSH Go 的话，[给仓库点个 Star](https://github.com/$REPO) 支持一下 · Like DSH Go? [Star the repository](https://github.com/$REPO) — it really helps.
 
 NOTES
 cat "$TMP/notes.md" >>"$TMP/gh-notes.md"
@@ -651,7 +651,7 @@ if [[ $GITHUB == 1 ]]; then
   if [[ -z "$info" ]]; then
     pre=()
     [[ "$VERSION" == *-* ]] && pre=(--prerelease)
-    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "KH Go $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
+    run_gh release create "$TAG" "${GH_PATHS[@]}" --repo "$REPO" --title "DSH Go $VERSION" --notes-file "$TMP/gh-notes.md" --draft "${pre[@]}" \
       || die "gh release create failed"
   else
     GH_DRAFT=$(jq -r 'if .isDraft then 1 else 0 end' <<<"$info")

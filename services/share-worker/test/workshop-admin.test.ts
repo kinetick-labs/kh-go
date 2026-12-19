@@ -90,11 +90,11 @@ it('filters pending kind before stable-ID pagination without exposing other stat
   for (const query of ['kind=wallpaper', 'status=other', 'limit=0', 'cursor=invalid']) expect((await f.call(ADMIN + '/submissions?' + query)).status).toBe(400);
 });
 it('returns complete metadata and exact file paths as JSON, with bounded file pagination and no writes', async () => {
-  const f = setup(), pack = petManifest(), name = '<sheet "snow">.png'; pack.animations.idle.sheet = name;
+  const f = setup(), pack = petManifest(), name = '<sheet "雪">.png'; pack.animations.idle.sheet = name;
   const bytes = zip([['pack.json', Buffer.from(JSON.stringify(pack))], [name, png()]]);
-  const item = await f.create(bytes, { title: { zh: '<name "example">', en: 'A "quoted" title' }, description: '<Bio> "plain text"' });
+  const item = await f.create(bytes, { title: { zh: '<名字 "示例">', en: 'A "quoted" title' }, description: '<简介> "plain text"' });
   const before = f.state(), response = await f.call(`${ADMIN}/submissions/${item.sid}?filesLimit=1`), detail = await response.json() as any;
-  expect(detail.submission.metadata.title.zh).toBe('<name "example">'); expect(detail.submission.metadata.description).toBe('<Bio> "plain text"');
+  expect(detail.submission.metadata.title.zh).toBe('<名字 "示例">'); expect(detail.submission.metadata.description).toBe('<简介> "plain text"');
   expect(detail.current).toBe(false); expect(detail.inspection.status).toBe('valid');
   expect(detail.inspection.summary).toMatchObject({ files: 2, sheets: 1 });
   expect(detail.inspection.files[0]).toMatchObject({ index: 0, path: name, size: png().length, preview: { mediaType: 'image/png', width: 1, height: 1 }, previewIssue: null });

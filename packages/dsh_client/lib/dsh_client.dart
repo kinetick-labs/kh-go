@@ -1,4 +1,4 @@
-/// Client for the KH Go `dsh web` API (verified on 0.2.0-rc.2 and 0.2.1-rc.2).
+/// Client for the DeepSeek Harness `dsh web` API (verified on 0.2.0-rc.2 and 0.2.1-rc.2).
 ///
 /// Layers, lowest first:
 /// * [DshCarrier] — pluggable transport: [DshHttpCarrier] over

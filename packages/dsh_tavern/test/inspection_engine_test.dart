@@ -48,14 +48,14 @@ void main() {
 
   test('actual assembly, WI reasons and reported usage survive reopen', () async {
     final (cardId, chatId) = await chat({
-      'description': 'Card{{incvar::seen}}',
+      'description': '卡片{{incvar::seen}}',
       'character_book': {
-        'name': 'Lighthouse book',
+        'name': '灯塔书',
         'entries': [
           {
             'id': 7,
-            'keys': ['Lighthouse'],
-            'content': 'World book info',
+            'keys': ['灯塔'],
+            'content': '世界书信息',
             'enabled': true,
             'insertion_order': 100,
             'position': 'before_char',
@@ -65,31 +65,31 @@ void main() {
       },
     });
     await engine.setSettings({
-      'authorNote': {'content': 'Author note', 'placement': 'beforeMain'},
+      'authorNote': {'content': '作者注释', 'placement': 'beforeMain'},
     }, chatId: chatId);
     model.reply(
-      'Answer',
+      '回答',
       usage: const TavernUsage(promptTokens: 80, cacheHitTokens: 60, completionTokens: 8, model: 'fixture'),
     );
-    final done = _done(await engine.send(chatId, 'Look at the lighthouse🐋').toList());
+    final done = _done(await engine.send(chatId, '看看灯塔🐋').toList());
     final facade = engine as Tavern;
     final inspection = (await facade.inspectTurn(chatId, nodeId: done.nodeId))!;
     expect(inspection.status, TavernInspectionStatus.completed);
     expect(inspection.prompt!.body, model.bodies.single);
-    expect(inspection.tokenCountLabel, 'Estimate');
+    expect(inspection.tokenCountLabel, '估算');
     expect(inspection.reportedUsage!.cacheHitTokens, 60);
     final sources = inspection.prompt!.afterPostProcessing.expand((segment) => segment.sources).toList();
     expect(sources.map((source) => source.kind), containsAll(['preset', 'card', 'worldInfo', 'authorNote', 'history']));
     final hits = (inspection.worldInfo['activated']! as List<Object?>).cast<Map<String, Object?>>();
     expect(hits.single['uid'], '7');
     expect(hits.single['reason'], 'keywords');
-    expect(hits.single['primaryKey'], 'Lighthouse');
+    expect(hits.single['primaryKey'], '灯塔');
     final beforeVariables = engine.variables(chatId);
     final snapshot = jsonEncode(inspection.toJson());
     await engine.inspectTurn(chatId);
     await engine.inspectTurn(chatId, nodeId: done.nodeId);
     expect(engine.variables(chatId), beforeVariables);
-    await engine.updateCharacterFields(cardId, {'description': 'Modified card'});
+    await engine.updateCharacterFields(cardId, {'description': '改后的卡片'});
     expect(jsonEncode((await engine.inspectTurn(chatId, nodeId: done.nodeId))!.toJson()), snapshot);
     await engine.close();
     engine = await open();
@@ -100,7 +100,7 @@ void main() {
   test('branch inspection stays attached to its node, deletion does not redirect it', () async {
     final (_, chatId) = await chat();
     model.reply('A', usage: const TavernUsage(promptTokens: 11));
-    final first = _done(await engine.send(chatId, 'First question').toList());
+    final first = _done(await engine.send(chatId, '第一问').toList());
     final original = jsonEncode((await engine.inspectTurn(chatId, nodeId: first.nodeId))!.toJson());
     model.reply('B', usage: const TavernUsage(promptTokens: 22));
     final sibling = _done(await engine.regenerate(chatId, first.nodeId).toList());
@@ -116,7 +116,7 @@ void main() {
   test('successful empty completion still persists its terminal inspection', () async {
     final (_, chatId) = await chat();
     model.reply('');
-    final done = _done(await engine.send(chatId, 'ask').toList());
+    final done = _done(await engine.send(chatId, '问').toList());
     expect(done.text, isEmpty);
     final saved = (await engine.inspectTurn(chatId, nodeId: done.nodeId))!;
     expect(saved.status, TavernInspectionStatus.completed);
@@ -129,16 +129,16 @@ void main() {
 
   test('continuation inspection never inherits the old response usage', () async {
     final (_, chatId) = await chat();
-    model.reply('Original text', usage: const TavernUsage(promptTokens: 17, cacheHitTokens: 13));
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    model.reply('原文', usage: const TavernUsage(promptTokens: 17, cacheHitTokens: 13));
+    final first = _done(await engine.send(chatId, '问').toList());
     final original = (await engine.inspectTurn(chatId, nodeId: first.nodeId))!;
-    model.reply('Continuation');
+    model.reply('续文');
     _done(await engine.continueReply(chatId, first.nodeId).toList());
     final continued = (await engine.inspectTurn(chatId, nodeId: first.nodeId))!;
     expect(continued.generationType, 'continue');
     expect(continued.reportedUsage, isNull);
     expect(original.reportedUsage!.promptTokens, 17);
-    model.reply('Continue again', usage: const TavernUsage());
+    model.reply('再续', usage: const TavernUsage());
     _done(await engine.continueReply(chatId, first.nodeId).toList());
     final zero = (await engine.inspectTurn(chatId, nodeId: first.nodeId))!;
     expect(zero.reportedUsage, isNotNull);
@@ -147,8 +147,8 @@ void main() {
 
   test('empty failed continuation preserves node evidence and records the failed attempt', () async {
     final (_, chatId) = await chat();
-    model.reply('Original text', usage: const TavernUsage(promptTokens: 12));
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    model.reply('原文', usage: const TavernUsage(promptTokens: 12));
+    final first = _done(await engine.send(chatId, '问').toList());
     final original = jsonEncode((await engine.inspectTurn(chatId, nodeId: first.nodeId))!.toJson());
     model.fail(TavernFailure.network);
     final failed = (await engine.continueReply(chatId, first.nodeId).toList()).whereType<TavernTurnFailed>().single;
@@ -169,7 +169,7 @@ void main() {
   test('impersonation retains a latest snapshot without adding a stored node', () async {
     final (_, chatId) = await chat();
     final before = (await engine.path(chatId)).map((message) => message.nodeId).toList();
-    model.reply('Ghostwritten content', usage: const TavernUsage(promptTokens: 20));
+    model.reply('代写内容', usage: const TavernUsage(promptTokens: 20));
     final done = _done(await engine.impersonate(chatId).toList());
     expect((await engine.path(chatId)).map((message) => message.nodeId), before);
     final inspection = (await engine.inspectTurn(chatId))!;
@@ -185,7 +185,7 @@ void main() {
   test('deleting ephemeral context removes its snapshot across reopen', () async {
     final (_, chatId) = await chat();
     final context = (await engine.path(chatId)).single.nodeId;
-    model.reply('Temporary ghostwriting');
+    model.reply('临时代写');
     _done(await engine.impersonate(chatId).toList());
     expect((await engine.inspectTurn(chatId))!.contextNodeId, context);
     await engine.close();
@@ -201,7 +201,7 @@ void main() {
     final (_, chatId) = await chat();
     final context = (await engine.path(chatId)).single.nodeId;
     model.fail(TavernFailure.noKey);
-    final events = await engine.send(chatId, 'Should return to input box').toList();
+    final events = await engine.send(chatId, '应回到输入框').toList();
     expect(events.whereType<TavernTurnFailed>().single.partial, isNull);
     expect((await engine.path(chatId)).single.nodeId, context);
     final latest = (await engine.inspectTurn(chatId))!;
@@ -221,7 +221,7 @@ void main() {
     final before = (await engine.path(chatId)).map((message) => message.nodeId).toList();
     await Directory('${directory.path}/settings.json.writing').create();
     model.fail(TavernFailure.network);
-    final failed = (await engine.send(chatId, '{{setglobalvar::audit::1}}ask').toList())
+    final failed = (await engine.send(chatId, '{{setglobalvar::audit::1}}问').toList())
         .whereType<TavernTurnFailed>()
         .single;
     expect(failed.kind, TavernFailure.server);
@@ -240,11 +240,11 @@ void main() {
 
   test('failure before assembly does not present the previous successful prompt', () async {
     final (_, chatId) = await chat();
-    model.reply('Old answer', usage: const TavernUsage(promptTokens: 10));
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    model.reply('旧回答', usage: const TavernUsage(promptTokens: 10));
+    final first = _done(await engine.send(chatId, '问').toList());
     await engine.putLorebook('budget-proof', {
       'entries': {
-        '4': {'uid': 4, 'constant': true, 'ignoreBudget': true, 'content': 'Match actually calculated', 'position': 0},
+        '4': {'uid': 4, 'constant': true, 'ignoreBudget': true, 'content': '已实际算出的命中', 'position': 0},
       },
     });
     await engine.bindLorebooks(['budget-proof'], chatId: chatId);
@@ -252,7 +252,7 @@ void main() {
       ChatPreset({...ChatPreset.stDefault().raw, 'openai_max_context': 1, 'openai_max_tokens': 1}),
       chatId: chatId,
     );
-    final failure = (await engine.send(chatId, 'Too long').toList()).whereType<TavernTurnFailed>().single;
+    final failure = (await engine.send(chatId, '太长').toList()).whereType<TavernTurnFailed>().single;
     expect(failure.kind, TavernFailure.contextTooLong);
     expect(model.bodies, hasLength(1));
     final inspection = (await engine.inspectTurn(chatId))!;
@@ -266,9 +266,9 @@ void main() {
   test('streaming usage and cancellation remain attached to the partial node', () async {
     final (_, chatId) = await chat();
     final held = model.hold();
-    final running = engine.send(chatId, 'ask').toList();
+    final running = engine.send(chatId, '问').toList();
     await held.connected;
-    held.stream.add(const ModelText('Partial body'));
+    held.stream.add(const ModelText('部分正文'));
     held.stream.add(const ModelUsage(TavernUsage(promptTokens: 9, cacheHitTokens: 7)));
     await Future<void>.delayed(Duration.zero);
     final active = (await engine.inspectTurn(chatId))!;
@@ -290,16 +290,16 @@ void main() {
     final (_, chatId) = await chat();
     final (_, otherId) = await chat();
     final held = model.hold();
-    final running = engine.send(chatId, 'Generating').toList();
+    final running = engine.send(chatId, '正在生成').toList();
     await held.connected;
     final active = (await engine.inspectTurn(chatId))!;
     final before = jsonEncode(active.toJson());
-    final rejected = (await engine.send(chatId, 'Duplicate request').toList()).whereType<TavernTurnFailed>().single;
+    final rejected = (await engine.send(chatId, '重复请求').toList()).whereType<TavernTurnFailed>().single;
     expect(rejected.kind, TavernFailure.busy);
     expect(jsonEncode((await engine.inspectTurn(chatId))!.toJson()), before);
     expect(await engine.inspectTurn(otherId, nodeId: active.nodeId), isNull);
     expect(await engine.inspectTurn('missing-chat'), isNull);
-    held.stream.add(const ModelText('Answer'));
+    held.stream.add(const ModelText('回答'));
     held.stream.add(const ModelFinished('stop'));
     _done(await running);
   });
@@ -307,18 +307,18 @@ void main() {
   test('reasoning-only and usage-only failures retain their own evidence', () async {
     engine.configure(TavernModelConfig(apiKey: () async => 'fixture-only', model: 'fixture', thinking: true));
     for (final deltas in <List<ModelDelta>>[
-      [const ModelReasoning('Only thought')],
+      [const ModelReasoning('只有思考')],
       [const ModelUsage(TavernUsage())],
     ]) {
       final (_, chatId) = await chat();
       model.partial(deltas);
-      final failed = (await engine.send(chatId, 'ask').toList()).whereType<TavernTurnFailed>().single;
+      final failed = (await engine.send(chatId, '问').toList()).whereType<TavernTurnFailed>().single;
       expect(failed.kind, TavernFailure.network);
       expect(failed.partial, isNotNull);
       final saved = (await engine.inspectTurn(chatId, nodeId: failed.partial!.nodeId))!;
       expect(saved.status, TavernInspectionStatus.failed);
       expect(saved.reportedUsage != null, deltas.single is ModelUsage);
-      if (deltas.single is ModelReasoning) expect(failed.partial!.reasoning, 'Only thought');
+      if (deltas.single is ModelReasoning) expect(failed.partial!.reasoning, '只有思考');
     }
   });
 
@@ -326,12 +326,12 @@ void main() {
     final (_, chatId) = await chat();
     await engine.putLorebook('memory', {
       'entries': {
-        '0': {'uid': 0, 'constant': true, 'content': 'Memory info', 'order': 100, 'position': 1},
+        '0': {'uid': 0, 'constant': true, 'content': '记忆信息', 'order': 100, 'position': 1},
       },
     });
     await engine.bindLorebooks(['memory'], source: WorldInfoSource.memory, chatId: chatId);
-    model.reply('Answer');
-    _done(await engine.send(chatId, 'ask').toList());
+    model.reply('回答');
+    _done(await engine.send(chatId, '问').toList());
     final inspection = (await engine.inspectTurn(chatId))!;
     final hit = (inspection.worldInfo['activated']! as List<Object?>).single! as Map<String, Object?>;
     expect(hit['bookId'], 'memory');
@@ -351,7 +351,7 @@ void main() {
     await installTrigger('''CREATE TRIGGER reject_ready_reply BEFORE INSERT ON nodes
       WHEN NEW.role = 'character' AND NEW.text = ''
       BEGIN SELECT RAISE(ABORT, 'fixture_ready_reply'); END''');
-    final events = await engine.send(chatId, 'User row should also roll back').toList();
+    final events = await engine.send(chatId, '用户行也应回滚').toList();
     expect(events.whereType<TavernTurnStarted>(), isEmpty);
     final failed = events.whereType<TavernTurnFailed>().single;
     expect(failed.kind, TavernFailure.server);
@@ -374,12 +374,12 @@ void main() {
         WHERE id = json_extract(NEW.metadata, '\$.dshgo.latestInspection.nodeId')
         AND json_extract(extra, '\$.dshgo.inspection.status') = 'completed')
       BEGIN SELECT RAISE(ABORT, 'fixture_completed'); END''');
-    model.reply('Body text successfully saved', usage: const TavernUsage(promptTokens: 9));
-    final events = await engine.send(chatId, 'ask').toList();
+    model.reply('已经成功保存的正文', usage: const TavernUsage(promptTokens: 9));
+    final events = await engine.send(chatId, '问').toList();
     expect(events.whereType<TavernTurnDone>(), isEmpty);
     final failed = events.whereType<TavernTurnFailed>().single;
     expect(failed.kind, TavernFailure.server);
-    expect(failed.partial!.text, 'Body text successfully saved');
+    expect(failed.partial!.text, '已经成功保存的正文');
     final saved = (await engine.inspectTurn(chatId, nodeId: failed.partial!.nodeId))!;
     expect(saved.status, TavernInspectionStatus.failed);
     expect(saved.failure, TavernFailure.server);
@@ -390,13 +390,13 @@ void main() {
   });
 
   test('inspection updates preserve continuation state across sibling selection and reopen', () async {
-    final (_, chatId) = await chat({'description': 'Status{{incvar::stateCount}}'});
+    final (_, chatId) = await chat({'description': '状态{{incvar::stateCount}}'});
     model.reply('A');
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    final first = _done(await engine.send(chatId, '问').toList());
     final before = engine.variables(chatId);
     model.reply('B');
     final sibling = _done(await engine.regenerate(chatId, first.nodeId).toList());
-    model.reply('Continuation A');
+    model.reply('续A');
     _done(await engine.continueReply(chatId, first.nodeId).toList());
     final continued = engine.variables(chatId);
     expect(continued, isNot(before));
@@ -412,7 +412,7 @@ void main() {
   test('deleting a newer memory-only failure also clears an older disk latest', () async {
     final (_, chatId) = await chat();
     model.reply('A');
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    final first = _done(await engine.send(chatId, '问').toList());
     model.reply('B');
     final sibling = _done(await engine.regenerate(chatId, first.nodeId).toList());
     await installTrigger('''CREATE TRIGGER reject_a_inspection BEFORE UPDATE OF metadata ON chats
@@ -437,8 +437,8 @@ void main() {
 
   test('failed latest cleanup rolls back deletion before publishing a cache tombstone', () async {
     final (_, chatId) = await chat();
-    model.reply('Keep me');
-    final done = _done(await engine.send(chatId, 'ask').toList());
+    model.reply('保留我');
+    final done = _done(await engine.send(chatId, '问').toList());
     await installTrigger('''CREATE TRIGGER reject_latest_clear BEFORE UPDATE OF metadata ON chats
       WHEN json_extract(OLD.metadata, '\$.dshgo.latestInspection') IS NOT NULL
         AND json_extract(NEW.metadata, '\$.dshgo.latestInspection') IS NULL
@@ -454,8 +454,8 @@ void main() {
 
   test('persisting inspection preserves unrelated node extra and chat metadata', () async {
     final (_, chatId) = await chat();
-    model.reply('Original text');
-    final first = _done(await engine.send(chatId, 'ask').toList());
+    model.reply('原文');
+    final first = _done(await engine.send(chatId, '问').toList());
     await engine.close();
     final databasePath = '${directory.path}/tavern.sqlite3';
     var store = ChatStore.open(databasePath);
@@ -483,7 +483,7 @@ void main() {
     );
     await store.close();
     engine = await open();
-    model.reply('Continuation');
+    model.reply('续文');
     _done(await engine.continueReply(chatId, first.nodeId).toList());
     await engine.close();
     store = ChatStore.open(databasePath);
@@ -507,8 +507,8 @@ Uint8List _card(Map<String, Object?> fields) => Uint8List.fromList(
       'spec': 'chara_card_v3',
       'spec_version': '3.0',
       'data': {
-        'name': 'whale',
-        'first_mes': 'Opening',
+        'name': '鲸',
+        'first_mes': '开场',
         'description': '',
         'personality': '',
         'scenario': '',

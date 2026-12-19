@@ -85,8 +85,8 @@ void main() {
         '0': {'uid': 0, 'content': 'x', 'constant': true, 'position': 0, 'sticky': 2},
       },
     };
-    final source = WorldInfoBook.fromJson(id: 'Original name', source: WorldInfoSource.global, json: json);
-    final local = WorldInfoBook.fromJson(id: 'local-123', stWorldName: 'Original name', source: WorldInfoSource.chat, json: json);
+    final source = WorldInfoBook.fromJson(id: '原名字', source: WorldInfoSource.global, json: json);
+    final local = WorldInfoBook.fromJson(id: 'local-123', stWorldName: '原名字', source: WorldInfoSource.chat, json: json);
     expect(local.entries.single.stHash, source.entries.single.stHash);
     final renamed = WorldInfoBook.fromJson(id: 'local-123', source: WorldInfoSource.chat, json: json);
     expect(renamed.entries.single.stHash, isNot(source.entries.single.stHash));

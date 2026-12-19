@@ -162,7 +162,7 @@ void main() {
       final png = base64Decode(_tinyPng);
       await client.prompt(
         sid,
-        'Check attachment',
+        '看看附件',
         images: [PromptImage.fromBytes(png, mediaType: 'image/png', name: 'dot.png')],
         fileReceiptIds: [receipt.receiptId],
       );
@@ -174,7 +174,7 @@ void main() {
       }
       expect(echoed, isNotNull, reason: 'user/message not echoed');
       final parts = echoed!.message.parts;
-      expect(parts.whereType<TextPart>().single.text, 'Check attachment');
+      expect(parts.whereType<TextPart>().single.text, '看看附件');
       final file = parts.whereType<FilePart>().single.attachment;
       expect(file.name, 'notes.md');
       expect(file.bytes, 12);
@@ -205,7 +205,7 @@ void main() {
       await expectLater(
         client.prompt(
           sid,
-          'Look at this image',
+          '看看这张图',
           images: [PromptImage.fromBytes(png, mediaType: 'image/png', name: 'dot.png')],
           requestId: requestId,
         ),
@@ -219,7 +219,7 @@ void main() {
       // Refused at admission, so nothing was recorded: retrying the same
       // request with the image staged as a file is accepted.
       final receipt = await client.uploadFile(sid, png, name: 'dot.png');
-      await client.prompt(sid, 'Look at this image', fileReceiptIds: [receipt.receiptId], requestId: requestId);
+      await client.prompt(sid, '看看这张图', fileReceiptIds: [receipt.receiptId], requestId: requestId);
       UserMessageEvent? echoed;
       for (var i = 0; i < 50 && echoed == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));

@@ -124,7 +124,7 @@ void main() {
       await authReady(harness.container);
       malformedCapabilities = true;
       final controller = harness.container.read(workshopReportProvider.notifier);
-      expect(await controller.submit(personalEntry(), 'Please review the asset authorization'), isTrue);
+      expect(await controller.submit(personalEntry(), '请复核素材授权'), isTrue);
       var state = harness.container.read(workshopReportProvider);
       expect(state.phase, WorkshopReportPhase.failed);
       expect(state.error!.code, 'workshop_bad_response');
@@ -132,7 +132,7 @@ void main() {
       expect(http.requests.where((request) => request.method == 'POST'), isEmpty);
 
       malformedCapabilities = false;
-      expect(await controller.submit(personalEntry(), 'Please review the asset authorization'), isTrue);
+      expect(await controller.submit(personalEntry(), '请复核素材授权'), isTrue);
       state = harness.container.read(workshopReportProvider);
       expect(state.phase, WorkshopReportPhase.succeeded);
       expect(state.reportId, personalThirdId);
@@ -154,7 +154,7 @@ void main() {
       await authReady(harness.container);
       malformedCapabilities = true;
       final controller = harness.container.read(workshopSubmissionsProvider.notifier);
-      expect(await controller.withdraw(personalFirstId, 'Author requests withdrawal'), isTrue);
+      expect(await controller.withdraw(personalFirstId, '作者申请撤回'), isTrue);
       var state = harness.container.read(workshopSubmissionsProvider);
       expect(state.withdrawal.phase, WorkshopWithdrawalPhase.failed);
       expect(state.withdrawal.error!.code, 'workshop_bad_response');
@@ -163,7 +163,7 @@ void main() {
       expect(http.requests.where((request) => request.method == 'POST'), isEmpty);
 
       malformedCapabilities = false;
-      expect(await controller.withdraw(personalFirstId, 'Author requests withdrawal'), isTrue);
+      expect(await controller.withdraw(personalFirstId, '作者申请撤回'), isTrue);
       state = harness.container.read(workshopSubmissionsProvider);
       expect(state.withdrawal.phase, WorkshopWithdrawalPhase.succeeded);
       expect(state.withdrawal.reconciled, isFalse);
@@ -180,13 +180,13 @@ void main() {
     try {
       await authReady(harness.container);
       final controller = harness.container.read(workshopReportProvider.notifier);
-      expect(await controller.submit(personalEntry(), 'Please review the asset authorization'), isTrue);
+      expect(await controller.submit(personalEntry(), '请复核素材授权'), isTrue);
       final state = harness.container.read(workshopReportProvider);
       expect(state.phase, WorkshopReportPhase.unknown);
       expect(state.error!.code, 'workshop_bad_response');
       expect(state.error!.resultUnknown, isTrue);
       expect(state.reportId, isNull);
-      expect(await controller.submit(personalEntry(), 'Please review the asset authorization'), isFalse);
+      expect(await controller.submit(personalEntry(), '请复核素材授权'), isFalse);
       expect(controller.beginNewOperation(), isFalse);
       expect(http.requests.where((request) => request.method == 'POST'), hasLength(1));
     } finally { harness.dispose(); client.close(); }
@@ -199,7 +199,7 @@ void main() {
     try {
       await authReady(harness.container);
       expect(await harness.container.read(workshopSubmissionsProvider.notifier)
-        .withdraw(personalFirstId, 'Author requests withdrawal'), isTrue);
+        .withdraw(personalFirstId, '作者申请撤回'), isTrue);
       final state = harness.container.read(workshopSubmissionsProvider);
       expect(state.withdrawal.phase, WorkshopWithdrawalPhase.unknown);
       expect(state.withdrawal.error!.resultUnknown, isTrue);
@@ -222,7 +222,7 @@ void main() {
       final client = _client(http), harness = _harness(client);
       try {
         await authReady(harness.container);
-        await harness.container.read(workshopSubmissionsProvider.notifier).withdraw(personalFirstId, 'Author requests withdrawal');
+        await harness.container.read(workshopSubmissionsProvider.notifier).withdraw(personalFirstId, '作者申请撤回');
         final state = harness.container.read(workshopSubmissionsProvider);
         expect(state.withdrawal.phase, WorkshopWithdrawalPhase.unknown);
         expect(state.withdrawal.error!.code, 'workshop_bad_response');

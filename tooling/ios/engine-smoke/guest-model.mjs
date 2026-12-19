@@ -17,7 +17,7 @@ export async function startGuestModel(workspace) {
     rootdeny: "/bin/sh -c 'printf forbidden > /etc/dsh-smoke-root'",
     rootallow: "/bin/sh -c 'test ! -e /etc/dsh-smoke-root && printf approved > /etc/dsh-smoke-root && cat /etc/dsh-smoke-root'",
     rootafter: "/bin/sh -c 'test \"$(cat /etc/dsh-smoke-root)\" = approved || exit 92; if printf forbidden >> /etc/dsh-smoke-root; then exit 93; fi; test \"$(cat /etc/dsh-smoke-root)\" = approved && printf root-readonly-again'",
-    identity: "/bin/sh -c 'uname -a; cat /etc/alpine-release; printf guest-ok > \"/workspace/Chinese marker.txt\"; cat \"/workspace/Chinese marker.txt\"; if command -v python3 >/dev/null; then printf python3=present:; python3 -c \"print(1+1)\"; else printf \"python3=absent\\n\"; fi'",
+    identity: "/bin/sh -c 'uname -a; cat /etc/alpine-release; printf guest-ok > \"/workspace/中文 标记.txt\"; cat \"/workspace/中文 标记.txt\"; if command -v python3 >/dev/null; then printf python3=present:; python3 -c \"print(1+1)\"; else printf \"python3=absent\\n\"; fi'",
     exit: "/bin/sh -c 'printf exit > /workspace/exit-marker; exit 7'",
     cancel: "/bin/sh -c ': > /workspace/heartbeat; printf ready > /workspace/ready; while :; do printf x >> /workspace/heartbeat; sleep 0.1; done'",
     after: "/bin/sh -c 'printf after > /workspace/after-marker; printf guest-after-cancel'",
@@ -44,7 +44,7 @@ export async function startGuestModel(workspace) {
         res.writeHead(400); res.end('streaming chat completion required'); return;
       }
       const tools = (body.tools ?? []).map((tool) => tool.function?.name);
-      // KH Go also emits clock/runtime context as user messages; find our authored turn marker.
+      // DSH also emits clock/runtime context as user messages; find our authored turn marker.
       const lastUser = body.messages.findLastIndex((message) => message.role === 'user' &&
         JSON.stringify(message.content).includes('[DSH_IOS_SMOKE:'));
       if (tools.length && lastUser < 0) throw new Error('smoke turn marker missing');
@@ -79,7 +79,7 @@ export async function startGuestModel(workspace) {
         send({ tool_calls: [{ index: 0, function: { arguments: chars.slice(middle).join('') } }] });
         send({}, 'tool_calls');
       } else {
-        send({ content: tools.length ? 'O0 scripted round complete.' : 'Simulation test' });
+        send({ content: tools.length ? 'O0 scripted round complete.' : '仿真测试' });
         send({}, 'stop');
       }
       res.end('data: [DONE]\n\n');

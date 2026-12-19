@@ -27,8 +27,8 @@ import 'social_visit_comparison.dart';
 const _fixtures = 'test/companion/social/fixtures/visit_cases.json';
 const _asyncFixtures = 'test/companion/social/fixtures/async_visit_cases.json';
 const _usageGuide =
-    'Usage is measured in tokens; the numbers come from the provider receipt. Total input is the sum of uncached input, cache read (input reusing an existing cache), and cache write (input creating a new cache).'
-    'A component missing a valid receipt is shown as ?, a component explicitly reported as zero as 0. The output cap is the request budget.';
+    '用量单位为 token，数值取自供应方回执。总输入由未缓存输入、读缓存（复用已有缓存的输入）和写缓存（新建缓存的输入）相加得到。'
+    '缺少有效回执的分量记为 ?，明确报告为零的分量记为 0。输出上限是请求预算。';
 
 // Capture the same normalized receipt the app would otherwise put in its usage ledger.
 class _EvalUsage extends UsageStatsController {
@@ -73,18 +73,18 @@ SocialModel _evalModel(String key, String model, _EvalUsage usage) {
 void main() {
   final key = Platform.environment['DEEPSEEK_API_KEY']?.trim() ?? '';
   test(
-    'Neighborhood calling-card and visit real-model trial run',
+    '邻里名片与串门真模型试跑',
     () async {
       final asyncMode = Platform.environment['SOCIAL_VISIT_ASYNC'] == '1';
       final compare = Platform.environment['SOCIAL_VISIT_COMPARE'] == '1';
-      if (asyncMode && compare) fail('SOCIAL_VISIT_ASYNC and SOCIAL_VISIT_COMPARE cannot be enabled at the same time.');
+      if (asyncMode && compare) fail('SOCIAL_VISIT_ASYNC 与 SOCIAL_VISIT_COMPARE 不能同时启用。');
       if (!asyncMode && Platform.environment.containsKey('SOCIAL_VISIT_HOST_MODEL')) {
-        fail('SOCIAL_VISIT_HOST_MODEL can only be used when SOCIAL_VISIT_ASYNC=1.');
+        fail('SOCIAL_VISIT_HOST_MODEL 仅可在 SOCIAL_VISIT_ASYNC=1 时使用。');
       }
       for (final name in ['SOCIAL_VISIT_MODEL', 'SOCIAL_VISIT_HOST_MODEL']) {
         final value = Platform.environment[name];
         if (value != null && !companionLightModels.contains(value)) {
-          fail('$name 仅支持 ${companionLightModels.join('、')}, please use the full model name.');
+          fail('$name 仅支持 ${companionLightModels.join('、')}，请使用完整模型名。');
         }
       }
       final model = Platform.environment['SOCIAL_VISIT_MODEL'] ?? const AppSettings().companionLightModel;
@@ -93,7 +93,7 @@ void main() {
       final all = (jsonDecode(await File(fixturePath).readAsString()) as List).cast<Map<String, dynamic>>();
       final selected = Platform.environment['SOCIAL_VISIT_CASE']?.trim() ?? '';
       final cases = all.where((row) => selected.isEmpty || selected == row['id']).toList();
-      if (cases.isEmpty) fail('SOCIAL_VISIT_CASE does not match the fixture number.');
+      if (cases.isEmpty) fail('SOCIAL_VISIT_CASE 与夹具编号不匹配。');
       final usage = _EvalUsage();
       final ask = _evalModel(key, model, usage);
       final hostUsage = asyncMode ? _EvalUsage() : null;
@@ -121,23 +121,23 @@ void main() {
         final phaseCalls = {
           for (final phase in ['G0', 'H0', 'G1', 'H1', 'guest-report', 'host-report']) phase: 0,
         };
-        var phase = 'Business card';
+        var phase = '名片';
         SocialModel measuredWith(SocialModel target, _EvalUsage targetUsage, String requestModel) {
           return ({required system, required input, required maxTokens, cancelled}) async {
             final clock = Stopwatch()..start();
             final stage = phase;
             targetUsage.receipt = null;
             targetUsage.incomplete = false;
-            var state = 'Not returned';
+            var state = '未返回';
             try {
               final text = await target(system: system, input: input, maxTokens: maxTokens, cancelled: cancelled);
-              state = 'Returned';
+              state = '已返回';
               return text;
             } on SocialException catch (e) {
               state = e.failure.name;
               rethrow;
             } on FormatException {
-              state = 'Incomplete format';
+              state = '格式不完整';
               rethrow;
             } finally {
               if (asyncMode) phaseCalls[stage] = phaseCalls[stage]! + 1;
@@ -176,10 +176,10 @@ void main() {
         }
 
         void showVisit(VisitOutcome visit) {
-          show('Conversation', visit.transcript.map((line) => '${line.speaker.name}  ${line.text}').join('\n'));
-          show('Gifts and return gifts', '${visit.guestGift}  /  ${visit.hostGift}');
-          show('Says to its owner after returning home', visit.reportForGuestOwner);
-          show('Postcard left for the other host', visit.reportForHostOwner);
+          show('对话', visit.transcript.map((line) => '${line.speaker.name}  ${line.text}').join('\n'));
+          show('礼物和回礼', '${visit.guestGift}  /  ${visit.hostGift}');
+          show('回家后对主人说', visit.reportForGuestOwner);
+          show('留给对方主人的明信片', visit.reportForHostOwner);
           section.writeln('人工评分：两种声音 __ / 生活细节 __ / 礼物承接 __ / 本机语言自然度 __ / 视角与边界 __\n\n依据：\n');
         }
 
@@ -227,8 +227,8 @@ void main() {
             failed = true;
             section.writeln('未完成：$phase · ${e.failure.name}\n');
           }
-          if (guestGift case final name?) show('Gift brought by the visitor', name.isEmpty ? '(empty-handed)' : name);
-          if (hostGift case final name?) show('Return gift sent by the host', name);
+          if (guestGift case final name?) show('访客带去的礼物', name.isEmpty ? '（空手）' : name);
+          if (hostGift case final name?) show('接待方送出的回礼', name);
           if (prefix.length == 4) {
             final transcript = List<VisitLine>.unmodifiable(prefix);
             // The two reports are independent once the four accepted lines are fixed.
@@ -246,7 +246,7 @@ void main() {
                   hostGift: hostGift!,
                   visitorNote: visitorNote,
                 );
-                show(isGuest ? 'Visitor says to its own owner' : 'Host says to its own owner', summary.reportForOwner);
+                show(isGuest ? '访客对自己的主人说' : '接待方对自己的主人说', summary.reportForOwner);
                 show('$phase · memoryIndices（0-based）', summary.memoryIndices.join(', '));
               } on SocialException catch (e) {
                 failed = true;
@@ -272,9 +272,9 @@ void main() {
               persona: row['ownerPersona'] as String,
               variant: 0,
             );
-            showCard('Outgoing business card', draft);
-            showCard('Other party’s business-card text (fixture original; model requests are separately cleaned and trimmed)', _card(row['host'] as Map<String, dynamic>));
-            phase = 'Visit';
+            showCard('外出名片', draft);
+            showCard('对方名片文字（夹具原文；模型请求另经清理和裁剪）', _card(row['host'] as Map<String, dynamic>));
+            phase = '串门';
             final gift = VisitGift.values.byName(row['gift'] as String);
             Future<VisitOutcome> run(SocialModel model) => DiplomaticRunner(model, () => locale).run(
               guest: draft,
@@ -289,7 +289,7 @@ void main() {
                 ask: measured,
                 phase: (name) => phase = name,
               );
-              final samples = [(name: 'Whole segment', visit: pair.whole), (name: 'Turn by turn', visit: pair.turns)]
+              final samples = [(name: '整段', visit: pair.whole), (name: '逐轮', visit: pair.turns)]
                 ..shuffle(Random.secure());
               for (final (label, sample) in [('A', samples.first), ('B', samples.last)]) {
                 section.writeln('### $label\n');
@@ -320,9 +320,9 @@ void main() {
       }
       stdout.writeln('试跑报告 ${out.path}，失败 $failures / ${cases.length}。');
       if (compare) stdout.writeln('先完成评分，再打开 ${reveal.path}。');
-      expect(failures, 0, reason: 'The report keeps completed results and failure categories.');
+      expect(failures, 0, reason: '报告保留了已完成的结果及失败分类。');
     },
-    skip: key.isEmpty ? 'DEEPSEEK_API_KEY is not configured' : false,
+    skip: key.isEmpty ? 'DEEPSEEK_API_KEY 未配置' : false,
     timeout: const Timeout(Duration(hours: 1)),
   );
 }

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 test('generated iOS overrides preserve real tool approval, tickets and Worker routing', t => {
-  assert.ok(process.env.IOS_GUEST_TEST_PREFIX, 'Set IOS_GUEST_TEST_PREFIX to an isolated, OHOS-patched locked KH Go prefix');
+  assert.ok(process.env.IOS_GUEST_TEST_PREFIX, 'Set IOS_GUEST_TEST_PREFIX to an isolated, OHOS-patched locked DSH prefix');
   // macOS aliases /var to /private/var. Match the canonical module URLs used
   // by Node so the inherited product preload passes its exact-path check.
   const temporary = realpathSync(mkdtempSync(join(tmpdir(), 'ios-guest-runtime-')));

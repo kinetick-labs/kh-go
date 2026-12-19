@@ -64,8 +64,8 @@ void main() {
     final memory = CompanionMemory.fromJson({
       'id': '2dc91037-8de1-41af-96e0-482e7309bf34',
       'kind': 'preference',
-      'text': 'The user prefers unsweetened tea, not coffee.',
-      'keywords': ['tea', 'Coffee'],
+      'text': '用户更喜欢无糖茶，不喜欢咖啡。',
+      'keywords': ['茶', '咖啡'],
       'pinned': false,
       'source': {'kind': 'user-confirmed', 'sessionId': 'synthetic-session', 'messageId': 'synthetic-message'},
       'expiresAt': 1793986100000,
@@ -78,8 +78,8 @@ void main() {
     expect(memory.toWrite(), {
       'id': '2dc91037-8de1-41af-96e0-482e7309bf34',
       'kind': 'preference',
-      'text': 'The user prefers unsweetened tea, not coffee.',
-      'keywords': ['tea', 'Coffee'],
+      'text': '用户更喜欢无糖茶，不喜欢咖啡。',
+      'keywords': ['茶', '咖啡'],
       'pinned': false,
       'source': {'kind': 'user-confirmed', 'sessionId': 'synthetic-session', 'messageId': 'synthetic-message'},
       'expiresAt': 1793986100000,
@@ -87,13 +87,13 @@ void main() {
   });
 
   test('new manual memories keep the existing manual source and no-expiry defaults', () {
-    const memory = CompanionMemory(id: '2dc91037-8de1-41af-96e0-482e7309bf34', text: 'A synthetic fact manually added by the user.');
+    const memory = CompanionMemory(id: '2dc91037-8de1-41af-96e0-482e7309bf34', text: '用户手动添加的合成事实。');
     expect(memory.source.kind, 'manual');
     expect(memory.expiresAt, isNull);
     expect(memory.toWrite(), {
       'id': '2dc91037-8de1-41af-96e0-482e7309bf34',
       'kind': 'fact',
-      'text': 'A synthetic fact manually added by the user.',
+      'text': '用户手动添加的合成事实。',
       'keywords': <String>[],
       'pinned': false,
       'source': {'kind': 'manual'},

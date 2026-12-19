@@ -56,7 +56,7 @@ it('republishes a stuck pending submission under a new version and keeps the aut
   const item = await f.create(pet(), { previewSource: 'pet-idle' });
   const before = f.state().submissions.find((s: any) => s.submissionId === item.sid);
   expect(before.status).toBe('pending'); expect(before.preview).toBeTruthy();
-  const response = await f.rework(item.sid, { version: '1.0.1', reason: 'Admin correction: 1.0.0 has been withdrawn and changed to 1.0.1' });
+  const response = await f.rework(item.sid, { version: '1.0.1', reason: '管理员修正：1.0.0 已撤回，改为 1.0.1' });
   expect(response.status).toBe(200);
   const { submission } = await response.json() as any;
   expect(submission.status).toBe('approved');
@@ -81,7 +81,7 @@ it('keeps the author bound and refuses moving a row to another work id', async (
   const blocked = await f.rework(other.sid, { version: '2.0.0', reason: 'same id under another author' });
   expect(blocked.status).toBe(409); expect(await blocked.json()).toEqual({ error: 'workshop_owner_conflict' });
   // The archive binds its own work id; an id change needs the author to repack.
-  const moved = await f.rework(other.sid, { id: 'sample-bob', version: '1.0.0', reason: 'New work badge' });
+  const moved = await f.rework(other.sid, { id: 'sample-bob', version: '1.0.0', reason: '新作品标识' });
   expect(moved.status).toBe(400); expect(await moved.json()).toEqual({ error: 'workshop_bad_request' });
   expect(f.state().submissions.find((s: any) => s.submissionId === other.sid).status).toBe('pending');
 });
@@ -101,17 +101,17 @@ it('registers an explicitly supplied PNG preview and rejects malformed ones', as
   const item = await f.create();
   expect(f.state().submissions.find((s: any) => s.submissionId === item.sid).preview).toBeUndefined();
   const image = png(2, 2);
-  const response = await f.rework(item.sid, { version: '1.0.1', preview: image.toString('base64'), reason: 'Add preview image' });
+  const response = await f.rework(item.sid, { version: '1.0.1', preview: image.toString('base64'), reason: '补上预览图' });
   expect(response.status).toBe(200);
   const { submission } = await response.json() as any;
   expect(submission.preview).toMatchObject({ width: 2, height: 2, size: image.length });
   const served = await f.call(ADMIN + '/submissions/' + submission.submissionId + '/public-preview');
   expect(served.status).toBe(200); expect(Buffer.from(await served.arrayBuffer())).toEqual(image);
-  const bad = await f.rework(item.sid, { version: '1.0.2', preview: 'not-base64!', reason: 'Bad preview' });
+  const bad = await f.rework(item.sid, { version: '1.0.2', preview: 'not-base64!', reason: '坏预览' });
   expect(bad.status).toBe(400); expect(await bad.json()).toEqual({ error: 'workshop_bad_preview' });
   // A 20 KB body exceeds the 16 KiB default JSON cap; the bytes reach the PNG
   // check instead of being rejected as an oversized body.
-  const oversize = await f.rework(item.sid, { version: '1.0.3', preview: 'A'.repeat(20_000), reason: 'Large preview' });
+  const oversize = await f.rework(item.sid, { version: '1.0.3', preview: 'A'.repeat(20_000), reason: '大预览' });
   expect(oversize.status).toBe(400); expect(await oversize.json()).toEqual({ error: 'workshop_png_header' });
 });
 it('only repairs uploaded records and validates the replacement metadata', async () => {

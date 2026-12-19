@@ -86,8 +86,8 @@ String _checkpointJson(String pendingPrompt) => jsonEncode({
         'seq': 20,
         'val': {
           'turns': [
-            {'turn': 1, 'seq': 4, 'prompt': 'First question', 'response': 'First answer'},
-            {'turn': 2, 'seq': 14, 'prompt': pendingPrompt, 'response': 'Second answer'},
+            {'turn': 1, 'seq': 4, 'prompt': '第一问', 'response': '第一答'},
+            {'turn': 2, 'seq': 14, 'prompt': pendingPrompt, 'response': '第二答'},
           ],
           'draft': '',
         },
@@ -110,7 +110,7 @@ void main() {
     final checkpointDir = Directory('${root.path}/root/.dsh/storages/session_projcache/sessions');
     await checkpointDir.create(recursive: true);
     final checkpoint = File('${checkpointDir.path}/s1.json');
-    await checkpoint.writeAsString(_checkpointJson('Queue on disk now'));
+    await checkpoint.writeAsString(_checkpointJson('磁盘里的排队问题'));
     final guestFs = _FixtureGuestFs(root);
 
     final client = DshClient.withCarrier(FakePluginCarrier()..handlers['session/search'] = (_) => throw searchDisabled);
@@ -134,23 +134,23 @@ void main() {
     final backend = container.read(sessionContentSearchProvider);
     expect(backend, isNotNull);
 
-    final first = await backend!.search('Queue on disk');
+    final first = await backend!.search('磁盘里的排队');
     expect(first.items.map((hit) => hit.sessionId), ['s1']);
-    expect(first.items.single.snippet, contains('Queue on disk'));
+    expect(first.items.single.snippet, contains('磁盘里的排队'));
     expect(guestFs.counts.stats, 1);
     expect(guestFs.counts.reads, 1);
 
     // The unchanged file is answered from the stat cache: stat again, no read.
-    final second = await backend.search('Queue on disk');
+    final second = await backend.search('磁盘里的排队');
     expect(second.items.map((hit) => hit.sessionId), ['s1']);
     expect(guestFs.counts.stats, 2);
     expect(guestFs.counts.reads, 1);
 
     // A size change invalidates the cached entry: the new text becomes searchable.
-    await checkpoint.writeAsString(_checkpointJson('Updated queue on disk, longer content than last time'));
-    final third = await backend.search('Updated queue');
+    await checkpoint.writeAsString(_checkpointJson('更新后的排队问题，比上一次更长的内容'));
+    final third = await backend.search('更新后的排队');
     expect(third.items.map((hit) => hit.sessionId), ['s1']);
-    expect(third.items.single.snippet, contains('Updated queue'));
+    expect(third.items.single.snippet, contains('更新后的排队'));
     expect(guestFs.counts.stats, 3);
     expect(guestFs.counts.reads, 2);
   });
@@ -164,7 +164,7 @@ void main() {
       for (var i = 0; i < 513; i++) searchSession('s$i', null, DateTime(2026, 10, 20).subtract(Duration(minutes: i))),
     ];
     for (final s in sessions) {
-      await File('${checkpointDir.path}/${s.sessionId}.json').writeAsString(_checkpointJson('Question ${s.sessionId}'));
+      await File('${checkpointDir.path}/${s.sessionId}.json').writeAsString(_checkpointJson('问题 ${s.sessionId}'));
     }
     final guestFs = _FixtureGuestFs(root);
 
@@ -186,11 +186,11 @@ void main() {
     await container.read(sessionsProvider.future);
     final backend = container.read(sessionContentSearchProvider)!;
 
-    await backend.search('First answer');
+    await backend.search('第一答');
     expect(guestFs.counts.reads, 513);
-    await backend.search('First answer');
+    await backend.search('第一答');
     final settled = guestFs.counts.reads;
-    await backend.search('First answer');
+    await backend.search('第一答');
     expect(guestFs.counts.reads - settled, 1);
   });
 }

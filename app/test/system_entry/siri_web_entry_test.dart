@@ -75,7 +75,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    await sendEntry(tester, {'kind': 'new', 'text': 'Do not leave the edit page'});
+    await sendEntry(tester, {'kind': 'new', 'text': '不要离开编辑页'});
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(container.read(webOpenProvider), isNull);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextButton)));

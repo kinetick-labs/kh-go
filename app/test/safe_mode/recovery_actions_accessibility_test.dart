@@ -9,7 +9,7 @@ import '../support/test_fonts.dart';
 
 void main() {
   setUp(() => AppLocale.use(AppLocale.en));
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   for (final brightness in Brightness.values) {
     for (final scale in [1.0, 1.3, 2.0]) {

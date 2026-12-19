@@ -22,10 +22,10 @@ import 'island_theme.dart';
 
 /// How an island's WebView is drawn before it is ready. Fully see-through would
 /// mean not drawn at all, and on iOS a platform view that isn't drawn leaves the
-/// window and has no size: KH Go Web would have nothing to lay itself out for.
+/// window and has no size: DSH Web would have nothing to lay itself out for.
 double get _hiddenOpacity => defaultTargetPlatform == TargetPlatform.iOS ? 0.01 : 0;
 
-/// Probe islands: the size KH Go Web lays itself out for, off screen.
+/// Probe islands: the size DSH Web lays itself out for, off screen.
 abstract final class IslandProbeMetrics {
   static const width = 360.0;
   static const height = 640.0;
@@ -37,7 +37,7 @@ abstract final class IslandPanelMetrics {
   static const maxHeight = 360.0;
 }
 
-/// A web island in a native seat (§6): KH Go Web with only [spec]'s slot
+/// A web island in a native seat (§6): DSH Web with only [spec]'s slot
 /// showing, in one of three forms —
 ///
 /// - [IslandForm.page]: fills the box it gets; the page scrolls itself.
@@ -49,7 +49,7 @@ abstract final class IslandPanelMetrics {
 ///   whatever is underneath.
 ///
 /// Hidden behind a skeleton until the slot is on screen; [fallback] (the
-/// seat's "open in KH Go Web" row) when it can't be: no recipe, no room, no
+/// seat's "open in DSH Web" row) when it can't be: no recipe, no room, no
 /// `ready` in time, the slot missing or empty.
 class IslandView extends ConsumerStatefulWidget {
   const IslandView({
@@ -100,7 +100,7 @@ class _IslandViewState extends ConsumerState<IslandView> {
   /// fallback, until the pool changes.
   bool _noRoom = false;
 
-  /// The renderer died under this view:  "Plugin UI closed"  until reopened.
+  /// The renderer died under this view: 「插件界面已关闭」 until reopened.
   bool _closed = false;
   Uri? _url;
   int _generation = 0;
@@ -313,7 +313,7 @@ class _IslandViewState extends ConsumerState<IslandView> {
           child: IslandHitRegion(rects: handle.hitRects, child: web),
         ),
       ),
-      // Laid out at a phone's size (KH Go Web boots as it would on screen),
+      // Laid out at a phone's size (DSH Web boots as it would on screen),
       // clipped to nothing and see-through.
       IslandForm.probe => SizedBox.square(
         dimension: 1,
@@ -340,7 +340,7 @@ class _IslandViewState extends ConsumerState<IslandView> {
     IslandForm.overlay || IslandForm.probe => const SizedBox.shrink(),
   };
 
-  /// The WebView laid out at its real size from the start (KH Go Web lays
+  /// The WebView laid out at its real size from the start (DSH Web lays
   /// itself out for it while hidden), the skeleton over it until ready.
   Widget _stack(Widget web, bool ready, {int skeletonRows = 6}) => Stack(
     fit: StackFit.expand,
@@ -364,7 +364,7 @@ class _IslandViewState extends ConsumerState<IslandView> {
   );
 }
 
-/// "Plugin UI closed": the WebView renderer died and took every island
+/// 「插件界面已关闭」: the WebView renderer died and took every island
 /// with it. One tap brings them back.
 class _Closed extends StatelessWidget {
   const _Closed({required this.onReopen});
@@ -392,7 +392,7 @@ class _Closed extends StatelessWidget {
   }
 }
 
-///  "Open example.com in browser?" 
+/// 「在浏览器打开 example.com？」
 Future<bool> _confirmLink(BuildContext context, Uri url) async {
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(

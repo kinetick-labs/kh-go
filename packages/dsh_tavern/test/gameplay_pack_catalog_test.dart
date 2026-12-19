@@ -47,7 +47,7 @@ void main() {
             ],
           )
           ..['foreign'] = {
-            'keep': [false, null, 'Original text'],
+            'keep': [false, null, '原文'],
           };
     final formattedManifest = const JsonEncoder.withIndent('  ').convert(manifest).replaceAll('\n', '\r\n');
     final manifestRaw = '\uFEFF$formattedManifest\r\n';

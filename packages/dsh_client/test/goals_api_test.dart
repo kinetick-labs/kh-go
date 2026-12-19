@@ -19,7 +19,7 @@ Map<String, Object?> failure(String code, String message) => {
 Map<String, Object?> view({
   String id = 'goal-1',
   int revision = 3,
-  String objective = 'Migrate login to the new API\nand complete the tests',
+  String objective = '把登录迁到新接口\n并补齐测试',
   String phase = 'active',
   String activation = 'armed',
   int rounds = 2,
@@ -50,7 +50,7 @@ Map<String, Object?> snapshotChange(String operation, Map<String, Object?> goal,
   'updatedAt': 1792720900000,
 };
 
-Map<String, Object?> snapshot(String id, int revision, String phase, {String objective = 'Migrate login'}) => {
+Map<String, Object?> snapshot(String id, int revision, String phase, {String objective = '迁移登录'}) => {
   'id': id,
   'revision': revision,
   'objective': objective,
@@ -82,7 +82,7 @@ void main() {
       final goal = (await client.goal('s1'))!;
       expect(argsOf('goals/get'), {'agentId': 's1'});
       expect(goal.ref, const GoalRef('goal-1', 3));
-      expect(goal.goal.objective, 'Migrate login to the new API\nand complete the tests');
+      expect(goal.goal.objective, '把登录迁到新接口\n并补齐测试');
       expect(goal.goal.phase, GoalPhase.active);
       expect(goal.goal.maxGoalRounds, 256);
       expect(goal.projection.roundsStarted, 2);
@@ -100,13 +100,13 @@ void main() {
         view(
           phase: 'blocked',
           activation: 'disarmed',
-          blockedReason: {'code': 'round-budget-exhausted', 'message': 'Rounds used up'},
+          blockedReason: {'code': 'round-budget-exhausted', 'message': '轮次用完了'},
         ),
       );
       final client = await connect();
       final blocked = (await client.goal('s1'))!;
       expect(blocked.goal.phase, GoalPhase.blocked);
-      expect(blocked.goal.blockedReason!.message, 'Rounds used up');
+      expect(blocked.goal.blockedReason!.message, '轮次用完了');
       expect(blocked.activation, GoalActivation.disarmed);
 
       host.handlers['goals/get'] = (_) => ok(view(phase: 'paused', blockedReason: {'code': 'x', 'message': 'stale'}));
@@ -114,16 +114,16 @@ void main() {
     });
 
     test('edit sends the exact ref and a trimmed objective', () async {
-      host.handlers['goals/edit'] = (args) => ok(view(revision: 4, objective: 'Migrate login only'));
+      host.handlers['goals/edit'] = (args) => ok(view(revision: 4, objective: '只迁移登录'));
       final client = await connect();
-      final edited = await client.editGoal('s1', const GoalRef('goal-1', 3), objective: '  Migrate login only \n');
+      final edited = await client.editGoal('s1', const GoalRef('goal-1', 3), objective: '  只迁移登录 \n');
       expect(argsOf('goals/edit'), {
         'agentId': 's1',
         'ref': {'id': 'goal-1', 'revision': 3},
-        'request': {'objective': 'Migrate login only'},
+        'request': {'objective': '只迁移登录'},
       });
       expect(edited.ref, const GoalRef('goal-1', 4));
-      expect(edited.goal.objective, 'Migrate login only');
+      expect(edited.goal.objective, '只迁移登录');
     });
 
     test('edit can change only the round cap; it needs one of the two', () async {
@@ -174,14 +174,14 @@ void main() {
         'ref': {'id': 'goal-2', 'revision': 1},
       });
       final client = await connect();
-      final ref = await client.createGoal('s1', ' Fix the build ');
+      final ref = await client.createGoal('s1', ' 修好构建 ');
       expect(argsOf('goals/create'), {
         'agentId': 's1',
-        'request': {'objective': 'Fix the build'},
+        'request': {'objective': '修好构建'},
       });
       expect(ref, const GoalRef('goal-2', 1));
-      await client.createGoal('s1', 'Fix the build', maxGoalRounds: 12);
-      expect(argsOf('goals/create')['request'], {'objective': 'Fix the build', 'maxGoalRounds': 12});
+      await client.createGoal('s1', '修好构建', maxGoalRounds: 12);
+      expect(argsOf('goals/create')['request'], {'objective': '修好构建', 'maxGoalRounds': 12});
     });
 
     test('a stale ref surfaces the Host code', () async {
@@ -306,9 +306,9 @@ void main() {
       expect(
         foldGoalProjection(projections, [
           ...events,
-          event(6, 'goal/change', snapshotChange('create', snapshot('goal-2', 1, 'active', objective: 'New target'))),
+          event(6, 'goal/change', snapshotChange('create', snapshot('goal-2', 1, 'active', objective: '新目标'))),
         ])!.goal.objective,
-        'New target',
+        '新目标',
       );
     });
 
@@ -319,12 +319,12 @@ void main() {
         event(9, 'goal/change', {
           ...snapshotChange('block', {
             ...snapshot('goal-1', 2, 'blocked'),
-            'blockedReason': {'code': 'needs-input', 'message': 'Need you to confirm the database'},
+            'blockedReason': {'code': 'needs-input', 'message': '需要你确认数据库'},
           }),
         }),
       ])!;
       expect(goal.goal.phase, GoalPhase.blocked);
-      expect(goal.goal.blockedReason!.message, 'Need you to confirm the database');
+      expect(goal.goal.blockedReason!.message, '需要你确认数据库');
     });
 
     test('unknown shapes are ignored', () {
@@ -362,7 +362,7 @@ void main() {
         ..apply(
           event(6, 'todo/write', {
             'todos': [
-              {'content': 'Read code', 'status': 'completed'},
+              {'content': '读代码', 'status': 'completed'},
             ],
           }),
         )
@@ -373,7 +373,7 @@ void main() {
           }),
         );
       expect(transcript.goal!.goal.ref, const GoalRef('goal-1', 1));
-      expect(transcript.todos!.single.content, 'Read code', reason: 'kept after the turn ends');
+      expect(transcript.todos!.single.content, '读代码', reason: 'kept after the turn ends');
 
       transcript.apply(event(8, 'turn/start', {'turn': 2}));
       expect(transcript.todos, isNull, reason: 'the next turn clears it');
@@ -394,8 +394,8 @@ void main() {
 
   group('foldTodos', () {
     final first = [
-      {'content': 'Read code', 'status': 'completed'},
-      {'content': 'Edit code', 'status': 'in_progress'},
+      {'content': '读代码', 'status': 'completed'},
+      {'content': '改代码', 'status': 'in_progress'},
     ];
 
     test('the latest write wins; a new turn clears; a turn end keeps it', () {
@@ -407,7 +407,7 @@ void main() {
           'reason': {'kind': 'completed'},
         }),
       ];
-      expect(foldTodos(SessionProjections.empty, events)!.map((t) => t.content), ['Read code', 'Edit code']);
+      expect(foldTodos(SessionProjections.empty, events)!.map((t) => t.content), ['读代码', '改代码']);
       expect(
         foldTodos(SessionProjections.empty, [
           ...events,
@@ -433,8 +433,8 @@ void main() {
         foldTodos(seeded, [
           event(9, 'todo/write', {
             'todos': [
-              {'content': 'Read code', 'status': 'completed'},
-              {'content': 'Edit code', 'status': 'completed'},
+              {'content': '读代码', 'status': 'completed'},
+              {'content': '改代码', 'status': 'completed'},
             ],
           }),
         ])!.every((t) => t.status == 'completed'),

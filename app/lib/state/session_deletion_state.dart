@@ -175,7 +175,7 @@ class SessionDeletionController extends Notifier<bool> {
           ref.read(composerQuoteProvider.notifier).clear(id);
           if (!owned()) break;
           sessions.confirmDeleted(id);
-          // "Allow for this conversation" keeps its controller (and the whole transcript)
+          // "本对话都允许" keeps its controller (and the whole transcript)
           // alive for good; a deleted session has nothing left to approve.
           if (ref.exists(chatProvider(id))) ref.read(chatProvider(id).notifier).setAutoApprove(false);
           if (!owned()) break;

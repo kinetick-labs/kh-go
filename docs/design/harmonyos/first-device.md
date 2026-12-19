@@ -1,89 +1,89 @@
-# First Run on a Real Device
+# 第一次上真机
 
-Sign a HAP from Linux and sideload it to a HarmonyOS phone or tablet (no Mac or DevEco Studio required). For the full real-device acceptance checklist, see [device-validation.md](device-validation.md); for release and app-store signing, see [distribution-builds.md](distribution-builds.md).
+从 Linux 将 HAP 签名并旁加载到鸿蒙手机或平板（无需 Mac 或 DevEco Studio）。完整真机验收项见 [device-validation.md](device-validation.md)，发布与上架签名见 [distribution-builds.md](distribution-builds.md)。
 
-## Prerequisites
+## 准备
 
-| Item | Requirement |
+| 项 | 要求 |
 |---|---|
-| Device | HarmonyOS 7.0 (API 26) or later (current hard requirement of the oh-flutter engine; check under `Settings > About phone`) |
-| Account | Huawei developer account (debug certificate valid for 180 days after identity verification, 14 days without verification; neither can be renewed) |
-| Tools | OpenHarmony SDK and JDK 17 (see `tooling/ohos/check-arkts.sh`, includes `hdc` and `hap-sign-tool`) |
-| Package | Unsigned HAP built by `tooling/ohos/check-arkts.sh --full` (omit `--distribution` the first time) |
+| 设备 | HarmonyOS 7.0（API 26）或更新（当前 oh-flutter 引擎硬要求；在 `设置 > 关于本机` 查看） |
+| 账号 | 华为开发者账号（实名后调试证书有效期 180 天，未实名 14 天，均不可续期） |
+| 工具 | OpenHarmony SDK 与 JDK 17（见 `tooling/ohos/check-arkts.sh`，含 `hdc` 与 `hap-sign-tool`） |
+| 包 | `tooling/ohos/check-arkts.sh --full` 打出的未签名 HAP（首次不带 `--distribution`） |
 
-## Installation Steps
+## 安装步骤
 
-1. **Enable debugging**: Tap the software version 7 times under `Settings > About` → enable USB debugging in `Developer options`, connect to the computer, and tap Allow.
-2. **Check device and UDID**:
+1. **打开调试**：`设置 > 关于` 连点软件版本 7 次 → `开发者选项` 开启 USB 调试，连接电脑并点允许。
+2. **查看设备与 UDID**：
 
    ```bash
    tooling/ohos/device.sh info
    ```
 
-3. **Generate keys** (first time only; artifacts are outside the repository at `~/keys/dsh-ohos/`, and must never be committed or shared externally):
+3. **生成密钥**（仅首次；产物在仓库外 `~/keys/dsh-ohos/`，严禁入库或外发）：
 
    ```bash
    tooling/ohos/device.sh keygen
    ```
 
-4. **Apply for a debug certificate and Profile in AppGallery Connect (AGC)**:
-   1. Create a HarmonyOS app with package name `ccchimneyyy.dsh.go`;
-   2. Register the device UDID;
-   3. Upload `debug.csr`, download the debug certificate, and save it as `~/keys/dsh-ohos/debug.cer`;
-   4. Apply for a debug Profile (select the device), download it, and save it as `~/keys/dsh-ohos/debug.p7b`.
+4. **在 AppGallery Connect（AGC）申请调试证书与 Profile**：
+   1. 创建 HarmonyOS 应用，包名 `ccchimneyyy.dsh.go`；
+   2. 登记设备 UDID；
+   3. 上传 `debug.csr` 下载调试证书存为 `~/keys/dsh-ohos/debug.cer`；
+   4. 申请调试 Profile（勾选设备）下载存为 `~/keys/dsh-ohos/debug.p7b`。
 
-   > **Restricted permission notice**: HAPs that declare restricted permissions (`READ_PASTEBOARD`, `KEEP_BACKGROUND_RUNNING_SYSTEM`) or agent reminders (`PUBLISH_AGENT_REMINDER`) must use a Profile with the corresponding ACL to install. For the first on-device run, it is recommended to first use the default package without restricted permissions to verify basic startup, then apply for ACL and switch to the `--distribution debug` package to test paste, long-term background running, and reminders.
+   > **受限权限提示**：声明了受限权限（`READ_PASTEBOARD`、`KEEP_BACKGROUND_RUNNING_SYSTEM`）或代理提醒（`PUBLISH_AGENT_REMINDER`）的 HAP，必须使用具备对应 ACL 的 Profile 才能安装。首次上机建议先用无受限权限的默认包跑通基础启动，再申请 ACL 换 `--distribution debug` 包测试粘贴、长期后台与提醒。
 
-5. **Sign and install**:
+5. **签名并安装**：
 
    ```bash
    tooling/ohos/device.sh install entry-default-unsigned.hap
    ```
 
-6. **Collect logs** (manually check for sensitive data redaction before sharing externally):
+6. **采集日志**（外发前先人工检查脱敏）：
 
    ```bash
    tooling/ohos/device.sh log 120
    ```
 
-## On-device Ordered Checklist
+## 上机顺序检查
 
-Confirm each item in order; do not test the next item until the previous one passes:
+按顺序逐项确认，前项未过不测后项：
 
-| # | Check item | Troubleshooting direction on failure |
+| # | 检查项 | 失败排查方向 |
 |---|---|---|
-| 1 | Can it install | Check the signature, package name, and UDID in the Profile (sideloading has been verified on HBN-AL00 / HarmonyOS 7.0) |
-| 2 | Cold-start first screen | For crashes, first check loading of the `libnode.so` / `libc++_shared.so` native libraries |
-| 3 | Remote-host chat | Does not touch the local engine; independently confirm that Flutter/network layers work |
-| 4 | API Key persistence | Still present after restart; confirm HUKS and credential storage |
-| 5 | First round of chat with local engine | Unpacking time, Node startup, and first send/receive |
-| 6 | Foreground/background switch recovery | Switch to background during a reply and return to foreground; check pause prompt and resumption |
-| 7 | Interaction feel | Transitions, keyboard, vibration, edge back gesture, Chinese IME |
-| 8 | HMS capabilities | Sharing, voice, PDF, QR scanning, image shortcuts (depend on the real HMS SDK) |
+| 1 | 能否安装 | 核对签名、包名与 Profile 中的 UDID（已在 HBN-AL00 / HarmonyOS 7.0 验证可旁加载） |
+| 2 | 冷启动首屏 | 闪退优先排查 `libnode.so` / `libc++_shared.so` 原生库加载 |
+| 3 | 远程主机聊天 | 不触碰本机引擎，独立确认 Flutter/网络层正常 |
+| 4 | API Key 持久化 | 重启后仍在，确认 HUKS 与凭据存储 |
+| 5 | 本机引擎首轮对话 | 解包耗时、Node 启动与首轮收发 |
+| 6 | 前后台切换恢复 | 回复中切后台再回前台，核对暂停提示与续传 |
+| 7 | 交互手感 | 转场、键盘、振动、边缘返回、中文输入法 |
+| 8 | HMS 能力 | 分享、语音、PDF、扫码、图片快捷方式（依赖真实 HMS SDK） |
 
-On tablets, also check: WebView multi-process rendering crash recovery and wide-screen three-column layout.
+平板还需检查：WebView 多进程渲染崩溃恢复与宽屏三栏布局。
 
-## Animations and High Refresh Rate Troubleshooting
+## 动效与高刷排查
 
-Enable "Show refresh rate" in Developer options, and open another terminal to collect animation logs (excluding conversation content):
+在开发者选项开启「显示刷新频率」，另开终端采集动效日志（不含对话内容）：
 
 ```bash
 tooling/ohos/device.sh motion 300
 ```
 
-In "Settings → Performance", set the refresh rate to "Auto", start logging before launching the app, and confirm that `LTPO enabled` appears:
+在「设置 → 性能」将刷新率设为「自动」，先开日志再启动 App，确认出现 `LTPO enabled`：
 
-| Action | Expected refresh rate | Expected log |
+| 操作 | 预期刷新率 | 预期日志 |
 |---|---|---|
-| Fast-scrolling a list / raising a Sheet / page transition / keyboard show/hide | 120 (drops back about 0.8s after stopping) | `DshFrameRate` `start: active` → `stop: inactive` (keyboard also has `DshKeyboard`) |
-| Streaming output (not touching the screen for >3s) | Stays at 120 | No `stop` appears |
-| Cursor blinking while idle | Not 120 | No new `start` after the keyboard settles |
-| Switching to background or locking the screen | — | Immediate `stop: background`, then no `nativeLTPODispatchHighFrameRate` (otherwise there is a timer leak) |
+| 快滑列表 / 升起 Sheet / 页面转场 / 键盘升降 | 120（停手约 0.8s 回落） | `DshFrameRate` `start: active` → `stop: inactive`（键盘另有 `DshKeyboard`） |
+| 流式输出（不碰屏 >3s） | 保持 120 | 不出现 `stop` |
+| 光标闪烁静止 | 非 120 | 键盘停稳后无新 `start` |
+| 切后台或锁屏 | — | 立即 `stop: background`，之后无 `nativeLTPODispatchHighFrameRate`（否则存在定时器泄漏） |
 
-- If animations and blur turn off midway, first check the footer of the "Settings → Performance" page (whether thermal throttling triggered `stop: thermal`, which requires 30s of continuous cooling to recover), then inspect the `performance` section of the diagnostics bundle.
-- Also check: frame cache toggle switching, actual curves and durations for keyboard `willShow`/`willHide`, ownership of right-swipe from the left edge on secondary pages, and first-frame jank in the initial ripple shader.
+- 若动效与模糊中途关闭，先核对「设置 → 性能」页脚（是否触发温控 `stop: thermal`，需连续降温 30s 恢复），再检查诊断包 `performance` 节。
+- 顺手核查：帧缓存开关切换、键盘 `willShow`/`willHide` 实际曲线与时长、二级页左边缘右滑归属、首次水波着色器首帧卡顿。
 
-## Uninstall and Cleanup
+## 卸载清理
 
 ```bash
 hdc uninstall ccchimneyyy.dsh.go

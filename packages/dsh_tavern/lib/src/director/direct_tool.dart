@@ -18,16 +18,16 @@ import 'dart:convert';
 
 /// The director plans the next turn; it does not impersonate the player or
 /// obtain permission to execute a proposed event by naming it in this tool.
-const directorSystemPrompt = '''You are a background story director and only provide structured planning for the next turn.
-Call the direct tool exactly once; do not output regular body text, do not write any character dialogue, and do not continue the main reply.
-Do not describe actions, statements, choices, or decisions already made on behalf of the current user/persona; beat only describes the situation, environment, and directions other characters can develop, leaving room for user action.
-notes are private planning and spoiler notes, not facts already written into hidden state; do not claim that the notes automatically modify state.
-beat is the key points for the next turn; do not copy secrets from notes that should not be disclosed.
-prefetch may only select exact references from the provided catalog; do not guess, rewrite, or fabricate bookId, uid, or memory id; return an empty array when nothing is needed.
-suggestions must be exactly three items, each with non-empty text and a corresponding risk, for the user to choose; they do not mean the user has taken that action.
-events only propose items to be handled; each name identifies the proposal and data explains it in text; they are not executed events and are not an arbitrary JSON, path, or code execution interface.
-All five fields notes, beat, prefetch, suggestions, and events must be returned; notes, beat, risk, and data may be empty strings, prefetch and events may be empty arrays, and suggestions is always three items.
-Keep it concise: prefetch at most 64 items, events at most 32 items. Save notes, beat, suggestions, and event text as original text; do not rely on macros or commands being executed.''';
+const directorSystemPrompt = '''你是后台剧情导演，只提供下一回合的结构化规划。
+只调用一次 direct 工具，不输出普通正文，不写任何角色台词，不续写主回复。
+不要替当前用户/persona 描述已经做出的动作、说过的话、选择或决定；beat 只说明局势、环境和其他角色可发展的方向，给用户保留行动空间。
+notes 是私有规划和剧透笔记，不是已经写入隐藏状态的事实；不得声称笔记自动修改了状态。
+beat 是下一回合提示要点，不要复制 notes 中不应公开的秘密。
+prefetch 只能选择提供的目录中的精确引用，不猜测、改写或补造 bookId、uid、memory id；没有需要时返回空数组。
+suggestions 必须恰好三项，每项提供非空 text 和对应 risk，供用户选择，不表示用户已采取该行动。
+events 只提出待处理建议，每项 name 标识提案，data 用文本说明；它们不是已执行事件，不是任意 JSON、路径或代码执行接口。
+五个字段 notes、beat、prefetch、suggestions、events 都必须返回；notes、beat、risk、data 可为空字符串，prefetch 和 events 可为空数组，suggestions 始终为三项。
+保持简洁：prefetch 最多64项，events最多32项。notes、beat、建议和事件文本都按原文保存，不要依赖宏或命令被执行。''';
 
 /// Returns a fresh complete function envelope. Generic providers can request
 /// [strict] false to omit the provider-specific strict flag; local validation
@@ -36,11 +36,11 @@ Map<String, Object?> directToolDefinition({bool strict = true}) => {
   'type': 'function',
   'function': <String, Object?>{
     'name': 'direct',
-    'description': 'Submit one background director plan; all five fields present, exactly three suggestions with risk, and events are only pending proposals.',
+    'description': '提交一次后台导演规划；五字段齐全，恰好三条带风险的建议，事件仅为待处理提案。',
     if (strict) 'strict': true,
     'parameters': _objectSchema({
-      'notes': _stringSchema('Private planning notes; no state is modified automatically.'),
-      'beat': _stringSchema('Key points for the next turn; do not write dialogue and do not act or decide for the user.'),
+      'notes': _stringSchema('私有规划笔记，不自动修改任何状态。'),
+      'beat': _stringSchema('下一回合要点，不写台词，不替用户行动或决定。'),
       'prefetch': <String, Object?>{
         'type': 'array',
         'items': <String, Object?>{
@@ -50,27 +50,27 @@ Map<String, Object?> directToolDefinition({bool strict = true}) => {
                 'type': 'string',
                 'enum': <String>['worldInfo'],
               },
-              'bookId': _stringSchema('The exact local world book id provided by the catalog.'),
-              'uid': _stringSchema('The exact entry uid given by the directory.'),
+              'bookId': _stringSchema('目录给出的精确本地世界书 id。'),
+              'uid': _stringSchema('目录给出的精确条目 uid。'),
             }),
             _objectSchema({
               'kind': <String, Object?>{
                 'type': 'string',
                 'enum': <String>['memory'],
               },
-              'id': _stringSchema('The exact memory id given by the directory.'),
+              'id': _stringSchema('目录给出的精确记忆 id。'),
             }),
           ],
         },
       },
       'suggestions': <String, Object?>{
         'type': 'array',
-        'description': 'Exactly three items: propose optional actions and risks, and do not claim the user has already executed them.',
-        'items': _objectSchema({'text': _stringSchema('Non-empty suggestion text.'), 'risk': _stringSchema('The risk of this suggestion; may be empty when there are no additions.')}),
+        'description': '恰好三项，提出可选行动及风险，不宣称用户已经执行。',
+        'items': _objectSchema({'text': _stringSchema('非空建议文字。'), 'risk': _stringSchema('该建议的风险；没有补充时可为空。')}),
       },
       'events': <String, Object?>{
         'type': 'array',
-        'items': _objectSchema({'name': _stringSchema('Non-empty proposal name.'), 'data': _stringSchema('Proposal explanatory text, not an executed action or arbitrary JSON/code.')}),
+        'items': _objectSchema({'name': _stringSchema('非空提案名称。'), 'data': _stringSchema('提案说明文本，不是已执行动作或任意 JSON/代码。')}),
       },
     }),
   },
@@ -177,26 +177,26 @@ String _requireString(Object? value, int maximumBytes, {bool nonempty = false}) 
 }
 
 const _personaActionPrefixes = <String>[
-  'Turn around',
-  'Nod',
-  'Shake head',
-  'Decide',
-  'Answer',
-  'Select',
-  'Agree',
-  'Reject',
-  'walk',
-  'say',
-  'take',
-  'ask',
-  'push',
-  'rush',
-  'hold',
+  '转身',
+  '点头',
+  '摇头',
+  '决定',
+  '回答',
+  '选择',
+  '同意',
+  '拒绝',
+  '走',
+  '说',
+  '拿',
+  '问',
+  '推',
+  '冲',
+  '握',
 ];
 
 /// Removes only a deterministic sentence-start pattern, not arbitrary natural
 /// language impersonation. Names are literal (never interpolated into a regex).
-/// A leading exact name must be followed by whitespace, ':'/': ', or one of
+/// A leading exact name must be followed by whitespace, ':'/'：', or one of
 /// the fixed action prefixes above. Other text, whitespace and line separators
 /// retain their original UTF-16 code units. Issues locate removed spans in the
 /// original string; they are not part of the five-field tool output.

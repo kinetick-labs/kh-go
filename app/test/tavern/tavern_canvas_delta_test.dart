@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 TavernCanvasEntry entry(int number, {String? html, int? floor, String? name}) => TavernCanvasEntry(
   mesid: floor ?? number,
   nodeId: 'node-$number',
-  name: name ?? 'Narrator',
+  name: name ?? '讲述者',
   html: html ?? '<p>$number</p>',
 );
 
@@ -23,16 +23,16 @@ void main() {
   });
 
   test('appending or editing one floor sends only that floor across the bridge', () {
-    final history = List.generate(500, (i) => entry(i, html: 'Paragraph $i${'文' * 400}'));
-    final next = [...history, entry(500, html: '<p>Last line</p>')];
+    final history = List.generate(500, (i) => entry(i, html: '段落$i${'文' * 400}'));
+    final next = [...history, entry(500, html: '<p>最后一行</p>')];
     int bytes(String s) => utf8.encode('!!window.dsh&&dsh.page===1&&(dsh.render($s),true)').length;
     final full = tavernCanvasUpdate(null, next)!;
     final append = tavernCanvasUpdate(history, next)!;
     expect(tavernCanvasUpdate(next, List.of(next)), isNull);
     expect(bytes(append), lessThan(200));
     expect(bytes(full), greaterThan(600000));
-    expect(append, isNot(contains('Paragraph')));
-    final edited = [...next]..[250] = entry(250, html: '<p>Edit</p>');
+    expect(append, isNot(contains('段落')));
+    final edited = [...next]..[250] = entry(250, html: '<p>改</p>');
     expect(bytes(tavernCanvasUpdate(next, edited)!), lessThan(200));
   });
 
@@ -55,10 +55,10 @@ void main() {
     final states = [
       [entry(11), entry(12), entry(13)],
       [entry(11), entry(12), entry(13), entry(14)],
-      [entry(13, floor: 4), entry(12, html: '<p>Edit</p>'), entry(11, floor: 6)],
-      [entry(13, floor: 4), entry(11, floor: 5, name: 'Another person')],
+      [entry(13, floor: 4), entry(12, html: '<p>改</p>'), entry(11, floor: 6)],
+      [entry(13, floor: 4), entry(11, floor: 5, name: '另一人')],
       <TavernCanvasEntry>[],
-      [entry(0, html: '<p>New road</p>')],
+      [entry(0, html: '<p>新路</p>')],
     ];
     final data = File('${dir.path}/page.json')
       ..writeAsStringSync(

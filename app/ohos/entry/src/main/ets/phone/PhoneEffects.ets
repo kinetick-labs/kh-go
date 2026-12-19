@@ -40,7 +40,7 @@ function rawText(args: Map<string, Object>, key: string): string {
 
 function required(args: Map<string, Object>, key: string): string {
   const value = args.get(key);
-  if (typeof value !== 'string' || value.trim() === '') throw new PhoneEffectDenied('invalid_arguments', `Missing ${key}.`);
+  if (typeof value !== 'string' || value.trim() === '') throw new PhoneEffectDenied('invalid_arguments', `缺少 ${key}。`);
   return value;
 }
 
@@ -50,7 +50,7 @@ function unsupported(message: string): never { throw new PhoneEffectDenied('unsu
 // invalid days such as February 30. Local date-times use the phone's time zone.
 function timestamp(value: string): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:\d{2})?$/.exec(value);
-  if (!match) throw new PhoneEffectDenied('invalid_arguments', 'Invalid schedule time format.');
+  if (!match) throw new PhoneEffectDenied('invalid_arguments', '日程时间格式无效。');
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -61,10 +61,10 @@ function timestamp(value: string): number {
     Number(match[4]) > 23 || Number(match[5]) > 59 || Number(match[6] || '0') > 59 ||
     (zone.length > 1 && (Number(zone.substring(1, 3)) > 18 || Number(zone.substring(4)) > 59 ||
       (Number(zone.substring(1, 3)) === 18 && Number(zone.substring(4)) !== 0)))) {
-    throw new PhoneEffectDenied('invalid_arguments', 'Schedule time is out of range.');
+    throw new PhoneEffectDenied('invalid_arguments', '日程时间超出范围。');
   }
   const result = Date.parse(value.replace(' ', 'T'));
-  if (!Number.isFinite(result)) throw new PhoneEffectDenied('invalid_arguments', 'Schedule time could not be parsed.');
+  if (!Number.isFinite(result)) throw new PhoneEffectDenied('invalid_arguments', '日程时间无法解析。');
   return result;
 }
 
@@ -75,7 +75,7 @@ function calendarTimestamp(value: string): number {
   const date = new Date(result);
   if (date.getFullYear() !== Number(value.substring(0, 4)) ||
     date.getMonth() + 1 !== Number(value.substring(5, 7)) || date.getDate() !== Number(value.substring(8, 10))) {
-    throw new PhoneEffectDenied('invalid_arguments', 'The schedule date does not exist in the phone\'s time zone.');
+    throw new PhoneEffectDenied('invalid_arguments', '日程日期在手机时区中不存在。');
   }
   return result;
 }
@@ -105,29 +105,29 @@ export class PhoneEffects {
     const dispatch = (): void => { beforeEffect(); dispatched = true; };
     try {
       if (tool === 'mcp__phone__open') {
-        if (args.get('background') === true) unsupported('HarmonyOS does not support opening the background screen.');
+        if (args.get('background') === true) unsupported('鸿蒙不支持后台屏打开。');
         const app = text(args, 'app');
         const url = text(args, 'url');
-        if ((app === '') === (url === '')) throw new PhoneEffectDenied('invalid_arguments', 'Exactly one of app and url must be provided.');
+        if ((app === '') === (url === '')) throw new PhoneEffectDenied('invalid_arguments', 'app 和 url 必须恰好提供一个。');
         if (url !== '') {
           dispatch();
           await this.context.openLink(url);
         } else {
-          if (!/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/.test(app)) unsupported('Please provide the app package name; the app display name can\'t be reliably parsed.');
+          if (!/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/.test(app)) unsupported('请提供应用包名；无法可靠解析应用显示名。');
           const want: Want = { bundleName: app, action: 'ohos.want.action.home', entities: ['entity.system.home'] };
           dispatch();
           await this.context.startAbility(want);
         }
-        return outcome('succeeded', true, 'opened_ui', 'Requested to open the target screen; the operation in it was not confirmed complete.', 'opened_ui', 'opened_ui');
+        return outcome('succeeded', true, 'opened_ui', '已请求打开目标界面，未确认其中的操作完成。', 'opened_ui', 'opened_ui');
       }
       if (tool === 'mcp__phone__notify') {
         const title = required(args, 'title');
         const body = required(args, 'text');
-        if (!await notificationManager.isNotificationEnabled()) throw new PhoneEffectDenied('permission_denied', 'Please allow notifications in the system first.');
+        if (!await notificationManager.isNotificationEnabled()) throw new PhoneEffectDenied('permission_denied', '请先在系统中允许通知。');
         const slotType = notificationManager.SlotType.SERVICE_INFORMATION;
         const slot = await notificationManager.getSlot(slotType);
         if (slot && (slot.enabled === false || slot.notificationLevel === notificationManager.SlotLevel.LEVEL_NONE)) {
-          throw new PhoneEffectDenied('permission_denied', 'Service notification channel closed.');
+          throw new PhoneEffectDenied('permission_denied', '服务通知通道已关闭。');
         }
         PhoneEffects.notificationSequence = (PhoneEffects.notificationSequence % 2147483646) + 1;
         const request: notificationManager.NotificationRequest = {
@@ -140,36 +140,36 @@ export class PhoneEffects {
         // publish creates a missing slot itself; no pre-permit addSlot mutation.
         dispatch();
         await notificationManager.publish(request);
-        return outcome('succeeded', true, 'notification_published', 'Notification posted; user has not been confirmed to see it.', 'notification_published');
+        return outcome('succeeded', true, 'notification_published', '通知已发布，未确认用户已看到。', 'notification_published');
       }
       if (tool === 'mcp__phone__clipboard') {
         if (args.get('get') === true) {
-          if (args.has('set')) throw new PhoneEffectDenied('invalid_arguments', 'Cannot read and write the clipboard at the same time.');
-          unsupported('HarmonyOS phone tools do not read the clipboard.');
+          if (args.has('set')) throw new PhoneEffectDenied('invalid_arguments', '不能同时读写剪贴板。');
+          unsupported('鸿蒙手机工具不读取剪贴板。');
         }
         const value = args.get('set');
-        if (typeof value !== 'string') throw new PhoneEffectDenied('invalid_arguments', 'A set string is required.');
+        if (typeof value !== 'string') throw new PhoneEffectDenied('invalid_arguments', '需要 set 字符串。');
         const data = pasteboard.createPlainTextData(value);
         const board = pasteboard.getSystemPasteboard();
         dispatch();
         await board.setData(data);
-        return outcome('succeeded', true, 'clipboard_written', 'Text written to clipboard.', 'clipboard_written');
+        return outcome('succeeded', true, 'clipboard_written', '文字已写入剪贴板。', 'clipboard_written');
       }
-      if (tool === 'mcp__phone__handoff') unsupported('Handing back waiting and continuing must be handled by the current native owner.');
-      if (tool !== 'mcp__phone__intent') unsupported('Unimplemented phone tool.');
+      if (tool === 'mcp__phone__handoff') unsupported('交还等待与继续必须由当前原生 owner 处理。');
+      if (tool !== 'mcp__phone__intent') unsupported('未实现的手机工具。');
       const kind = required(args, 'kind').trim();
       if (kind === 'alarm' || kind === 'timer') {
         await PhoneReminders.schedule(this.context, args, dispatch);
-        return outcome('succeeded', true, 'reminder_scheduled', 'The system has accepted the reminder; the system will remind you at the scheduled time, which does not mean the engine task will run automatically.', 'reminder_scheduled');
+        return outcome('succeeded', true, 'reminder_scheduled', '系统已接受提醒；到点将由系统提醒，不代表引擎任务会自动运行。', 'reminder_scheduled');
       } else if (kind === 'dial') {
         const number = required(args, 'number').trim();
-        if (!/^\+?[0-9][0-9 ()-]{1,30}$/.test(number)) throw new PhoneEffectDenied('invalid_arguments', 'Phone number format is invalid; service codes are not supported.');
+        if (!/^\+?[0-9][0-9 ()-]{1,30}$/.test(number)) throw new PhoneEffectDenied('invalid_arguments', '电话号码格式无效，不支持服务码。');
         const phoneNumber = number.replace(/ /g, '');
         dispatch();
         await call.makeCall(this.context, phoneNumber);
       } else if (kind === 'share') {
         const content = required(args, 'text');
-        if (text(args, 'app') !== '') unsupported('The public share sheet cannot force a target app.');
+        if (text(args, 'app') !== '') unsupported('公开分享面板不能强制指定目标应用。');
         const kit = await loadShareKit();
         const data = kit.createData({ utd: 'general.plain-text', content });
         const controller = kit.createController(data);
@@ -184,9 +184,9 @@ export class PhoneEffects {
         const beginTime = calendarTimestamp(begin);
         const endText = text(args, 'end');
         const exclusiveEnd = endText === '' ? (allDay ? nextLocalDay(beginTime) : beginTime + 3600000) : calendarTimestamp(endText);
-        if (exclusiveEnd < beginTime) throw new PhoneEffectDenied('invalid_arguments', 'Schedule ends before it starts.');
+        if (exclusiveEnd < beginTime) throw new PhoneEffectDenied('invalid_arguments', '日程结束早于开始。');
         if (allDay && exclusiveEnd === beginTime) {
-          throw new PhoneEffectDenied('invalid_arguments', 'The end of an all-day event must be later than the start.');
+          throw new PhoneEffectDenied('invalid_arguments', '全天日程结束必须晚于开始。');
         }
         // Calendar Kit expands an all-day endTime to 24:00 of its own date.
         // The wire end is exclusive: midnight therefore belongs to the previous day.
@@ -198,8 +198,8 @@ export class PhoneEffects {
         const calendar = calendarManager.getCalendarManager(this.context);
         dispatch();
         const id = await calendar.editEvent(event);
-        if (id < 0) return outcome('cancelled', true, 'user_cancelled', 'User canceled event creation.');
-        if (!(id > 0)) return outcome('unknown', true, 'unknown', 'The calendar UI did not return a valid result.');
+        if (id < 0) return outcome('cancelled', true, 'user_cancelled', '用户取消了日程创建。');
+        if (!(id > 0)) return outcome('unknown', true, 'unknown', '日程界面没有返回有效结果。');
       } else if (kind === 'settings') {
         const page = required(args, 'page').trim();
         if (page === 'mobile_network') {
@@ -216,43 +216,43 @@ export class PhoneEffects {
           settings.openNfcSettingsPage(this.context);
         } else if (page === 'app_notifications') {
           const app = required(args, 'app').trim();
-          if (app !== this.context.abilityInfo.bundleName) unsupported('The public notification settings interface only supports this app and cannot replace the target app.');
+          if (app !== this.context.abilityInfo.bundleName) unsupported('公开通知设置接口只支持本应用，不能替换目标应用。');
           dispatch();
           await notificationManager.openNotificationSettings(this.context);
         } else {
-          unsupported('This settings page has no verified synonymous public system mapping yet.');
+          unsupported('此设置页尚无已验证的同义公开系统映射。');
         }
       } else if (kind === 'navigate') {
-        if (text(args, 'map') !== '') unsupported('The public navigation picker cannot force a specific map app.');
+        if (text(args, 'map') !== '') unsupported('公开导航选择器不能强制指定地图应用。');
         const lat = args.get('lat');
         const lng = args.get('lng');
-        if (lat === undefined && lng === undefined) unsupported('A plain-text destination can\'t be reliably converted into route-planning coordinates.');
+        if (lat === undefined && lng === undefined) unsupported('纯文本目的地不能可靠转换成路线规划坐标。');
         if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-          throw new PhoneEffectDenied('invalid_arguments', 'Valid GCJ-02 latitude and longitude are required.');
+          throw new PhoneEffectDenied('invalid_arguments', '需要有效的 GCJ-02 经纬度。');
         }
         const mode = text(args, 'mode') || 'drive';
         const modes: string[] = ['drive', 'walk', 'ride', 'transit'];
         const vehicleType = modes.indexOf(mode);
-        if (vehicleType < 0) throw new PhoneEffectDenied('invalid_arguments', 'Invalid travel mode.');
+        if (vehicleType < 0) throw new PhoneEffectDenied('invalid_arguments', '出行方式无效。');
         const params: Record<string, Object> = { 'sceneType': 1, 'destinationLatitude': lat, 'destinationLongitude': lng,
           'destinationName': text(args, 'destination'), 'vehicleType': vehicleType };
         let panelError = false;
         const callback: common.AbilityStartCallback = { onError: (_code: number, _name: string, _message: string): void => { panelError = true; } };
         dispatch();
         await this.context.startAbilityByType('navigation', params, callback);
-        if (panelError) return outcome('unknown', true, 'sdk_failed', 'The navigation selector did not confirm that it opened.');
+        if (panelError) return outcome('unknown', true, 'sdk_failed', '导航选择器没有确认打开。');
       } else {
-        unsupported(`HarmonyOS does not yet implement an equivalent public system transaction for ${kind}.`);
+        unsupported(`鸿蒙暂未实现 ${kind} 的同义公开系统事务。`);
       }
-      return outcome('succeeded', true, 'opened_ui', 'The system UI was opened, but the target transaction was not confirmed complete.', 'opened_ui', 'opened_ui');
+      return outcome('succeeded', true, 'opened_ui', '已打开系统界面，未确认目标事务完成。', 'opened_ui', 'opened_ui');
     } catch (error) {
       if (error instanceof PhoneReminderRefused) return outcome('failed', true, 'reminder_refused', error.message);
-      if (dispatched) return outcome('unknown', true, 'sdk_failed', 'The system call did not return a reliable result; confirm the actual state and do not retry automatically.');
+      if (dispatched) return outcome('unknown', true, 'sdk_failed', '系统调用未返回可靠结果；请确认实际状态，不要自动重试。');
       if (error instanceof PhoneEffectDenied || error instanceof PhoneReminderDenied) {
         const status = error.code === 'cancelled' ? 'cancelled' : error.code === 'deadline_expired' ? 'timed_out' : 'failed';
         return outcome(status, false, error.code, error.message);
       }
-      return outcome('failed', false, 'preparation_failed', 'System action preparation failed; nothing was dispatched.');
+      return outcome('failed', false, 'preparation_failed', '系统动作准备失败，没有派发。');
     }
   }
 }

@@ -1,4 +1,4 @@
-// The picture a submission shows in the workshop, on the submission form.
+// The picture a submission shows in the workshop, on the 投稿 form.
 //
 // A pixel pet's is cut by the workshop from the first frame of its idle
 // animation; the form can show the matching local thumbnail. Companion and
@@ -103,7 +103,7 @@ class WorkshopCoverThumb extends StatelessWidget {
   }
 }
 
-/// The form's "Preview image" (a pet) or "Cover" (a companion) group. Absent when
+/// The form's 「预览图」 (a pet) or 「封面」 (a companion) group. Absent when
 /// the workshop takes no picture for this kind — unless one is already set,
 /// which must stay removable.
 class WorkshopPublishPreviewGroup extends ConsumerStatefulWidget {
@@ -290,7 +290,7 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
   }
 }
 
-/// The packed result's "Preview image"  row: what picture, if any, will be public
+/// The packed result's 「预览图」 row: what picture, if any, will be public
 /// with it. [source] is the prepared metadata's preview source.
 class WorkshopPublishPreviewRow extends StatelessWidget {
   const WorkshopPublishPreviewRow({super.key, required this.source, this.cover});

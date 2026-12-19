@@ -2,11 +2,11 @@
   "name": "dsh-budget",
   "version": "0.4.29",
   "title": {
-    "zh": "Usage and cost budgets",
+    "zh": "用量与费用预算",
     "en": "Usage and cost budgets"
   },
   "summary": {
-    "zh": "Cost governance: track tokens and costs by model, session, and date; budget caps with threshold alerts and over-limit policies; plus carbon footprint estimates.",
+    "zh": "费用治理：按模型、会话与日期统计 token 与费用，预算上限带阈值告警与超限策略，并估算碳足迹。",
     "en": "Cost governance: token/cost metering per model, session and day, budget caps with threshold alerts and over-limit policies, plus carbon-footprint estimates."
   },
   "category": "usage",
@@ -14,11 +14,11 @@
     "quota"
   ],
   "keywords": [
-    "budget",
-    "cost",
+    "预算",
+    "费用",
     "token",
-    "alerts",
-    "carbon footprint"
+    "告警",
+    "碳足迹"
   ],
   "screenshots": [],
   "homepage": "https://github.com/PerryLink/dsh-budget"

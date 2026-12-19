@@ -1,5 +1,5 @@
 // The folded conversation list of a wide window: a
-// column of round keys, like KH Go Web's 56px sidebar rail.
+// column of round keys, like DSH Web's 56px sidebar rail.
 
 import 'dart:math' as math;
 
@@ -17,16 +17,16 @@ import '../page_frame.dart' show GlassIconButton;
 import 'adaptive_layout.dart';
 
 /// The rail: ≡ (the whole list) and search on top, level with the chat
-/// header's keys; the host, Web Version and Settings at the bottom, level with the
+/// header's keys; the host, 网页版 and 设置 at the bottom, level with the
 /// composer's lower edge — the same three the drawer's identity bar holds.
 ///
 /// ```
-///  (≡) ( Fix duplicate login submission)
+///  (≡)  ( 修复登录重复提交 )
 ///  (⌕)
 ///
 ///  (▢)
 ///  (◎)
-///  (⚙) ( Type a message...)
+///  (⚙)  ( 输入消息…        )
 /// ```
 ///
 /// No strip behind the keys: they float on the page like the header's.

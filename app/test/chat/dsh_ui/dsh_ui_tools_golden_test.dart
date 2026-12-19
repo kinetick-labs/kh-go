@@ -17,27 +17,27 @@ import '../support/harness.dart';
 final _focus = jsonEncode({
   'v': 2,
   'type': 'stack',
-  'title': 'Focus',
+  'title': '专注一下',
   'children': [
-    {'type': 'timer', 'label': 'Pomodoro timer', 'minutes': 25},
-    {'type': 'countdown', 'label': 'Postgraduate entrance exam preliminary', 'until': '2026-12-26T08:30:00+08:00'},
+    {'type': 'timer', 'label': '番茄钟', 'minutes': 25},
+    {'type': 'countdown', 'label': '考研初试', 'until': '2026-12-26T08:30:00+08:00'},
   ],
 });
 
 final _trip = jsonEncode({
   'v': 2,
   'type': 'stack',
-  'title': 'Before going out',
+  'title': '出门前',
   'children': [
     {
       'type': 'checklist',
-      'label': 'Carry',
+      'label': '随身',
       'items': [
-        'Keys',
-        {'label': 'Power bank', 'detail': 'Last night was full of', 'done': true},
-        'ID card',
-        {'label': 'Umbrella', 'detail': 'Afternoon showers'},
-        'Earphones',
+        '钥匙',
+        {'label': '充电宝', 'detail': '昨晚充满了', 'done': true},
+        '身份证',
+        {'label': '雨伞', 'detail': '下午有阵雨'},
+        '耳机',
       ],
     },
   ],
@@ -81,11 +81,11 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 600));
-        await tester.tap(find.text('Start'));
+        await tester.tap(find.text('开始'));
         now = now.add(const Duration(minutes: 8, seconds: 20));
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(find.text('Pause'));
-        await tester.tap(find.text('Keys'));
+        await tester.tap(find.text('暂停'));
+        await tester.tap(find.text('钥匙'));
         await pumpFrames(tester, 30);
         await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/dsh_ui_tools_$suffix.png'));
       });

@@ -1,4 +1,4 @@
-// Bringing DeepSeek conversations into a workspace as work sessions (KH Go 0.3
+// Bringing DeepSeek conversations into a workspace as work sessions (DSH 0.3
 // `deepseekChatImport`). The tavern has its own import for role-play chats.
 
 import 'package:dsh_client/dsh_client.dart';

@@ -616,7 +616,7 @@
         }
       ],
       "warnings": [
-        "[TavernHelper][Generate:Image Array Processing] Image processing failed; skipping this image",
+        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片",
         "substituteParams: content will be coerced to string"
       ],
       "counterCalls": [
@@ -755,7 +755,7 @@
         }
       ],
       "warnings": [
-        "[TavernHelper][Generate:Image Array Processing] Image processing failed; skipping this image"
+        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
       ],
       "counterCalls": [
         {
@@ -2087,7 +2087,7 @@
         }
       ],
       "warnings": [
-        "[TavernHelper][Generate:Image Array Processing] Image processing failed; skipping this image",
+        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片",
         "substituteParams: content will be coerced to string"
       ],
       "counterCalls": [
@@ -2226,7 +2226,7 @@
         }
       ],
       "warnings": [
-        "[TavernHelper][Generate:Image Array Processing] Image processing failed; skipping this image"
+        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
       ],
       "counterCalls": [
         {

@@ -93,10 +93,11 @@
 
 ## App 会发送哪些数据
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+不发送。KH Go 是 DSH Go 的隐私优先分支：没有产品分析、没有匿名使用统计、不会向 DeepSeek 上传对话日志，也没有 OpenTelemetry 导出器。本机运行时以 `DSH_TELEMETRY_DISABLED=1` 启动，随包配置里每个遥测插件都按 id 关闭。
 
-鸿蒙版暂不发送使用统计，此开关保持关闭且不可打开，欢迎页和升级提示也不会出现它。
+App 仍会连接你配置的模型服务、主机和服务；只有你点「检查更新」时才会访问 GitHub（自动检查默认关闭）。
+
+鸿蒙上的扫码配对使用系统扫码页；不链接 Google ML Kit 或 Play 服务。
 
 ## 手册里的入口和屏幕上不一样
 

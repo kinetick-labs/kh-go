@@ -10,7 +10,7 @@ void main() {
   test('helper settings and owner buttons adopt real carriers with narrow CAS', () async {
     final h = await ScriptFixture.open();
     final character = await h.card(
-      'Settings panel',
+      '设置台',
       extensions: {
         'tavern_helper': _container('card'),
         'foreign_extension': {
@@ -19,13 +19,13 @@ void main() {
       },
     );
     final presetRaw = scriptPreset().raw
-      ..['name'] = 'Button preset'
+      ..['name'] = '按钮预设'
       ..['extensions'] = {
         'tavern_helper': _container('preset'),
         'foreign_preset': {'keep': 1},
       };
     final preset = (await h.engine.importPreset(jsonEncode(presetRaw))).preset.id;
-    await h.engine.putLorebook('helper-book', {'name': 'Initialization data', 'entries': <String, Object?>{}});
+    await h.engine.putLorebook('helper-book', {'name': '初始化资料', 'entries': <String, Object?>{}});
     await h.engine.bindLorebooks(['helper-book']);
     await h.engine.setSettings({
       'foreign_setting': {'keep': 1},

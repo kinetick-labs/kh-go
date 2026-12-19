@@ -1,7 +1,7 @@
 /// The conversation's interactive terminals (`terminal/*`), as the official
 /// right-sidebar terminal uses them.
 ///
-/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-api-terminal-controller`
+/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-api-terminal-controller`
 /// typings and Host source, `dsh-client-ui-sidebar-terminal`, and a throwaway
 /// `dsh web`):
 /// * unary `environment`, `shells`, `create`, `rename`, `close` take

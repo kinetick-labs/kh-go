@@ -25,7 +25,7 @@ class FeatureMessage extends StatelessWidget {
 
   final IconData? icon;
 
-  /// The feature's own graphic instead of [icon] (an empty list: Nothing yet...).
+  /// The feature's own graphic instead of [icon] (an empty list: 还没有…).
   final FeatureKind? tile;
   final String title;
   final String? body;

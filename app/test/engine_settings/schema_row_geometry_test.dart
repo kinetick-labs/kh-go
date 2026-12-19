@@ -1,6 +1,6 @@
 // Measured layout of the schema form's rows at 320dp and large text: a
 // title keeps priority over its value, and the local fallback row says
-//  "Edit this item in the web version"  in full under its title with the open-external glyph
+// 「在网页版编辑此项」 in full under its title with the open-external glyph
 // on the chevrons' column.
 
 import 'package:dsh_app/ui/common/overview_card.dart' show OverviewChevron;
@@ -41,7 +41,7 @@ Future<void> pumpCatalogFields(WidgetTester tester, Map<String, Object?> values,
     goldenApp(
       brightness: Brightness.light,
       overrides: engineOverrides(DshClient.withCarrier(host)),
-      home: const EngineSettingsPage(ns: 'catalog', title: 'Plugin configuration'),
+      home: const EngineSettingsPage(ns: 'catalog', title: '插件配置'),
     ),
   );
   await flush(tester);
@@ -121,7 +121,7 @@ void main() {
       'the local fallback row: the web line in full under the title, glyph on the chevrons\' column, $scale×',
       (tester) async {
         await pumpCatalogFields(tester, {'text': 'Voice input', 'callable': null}, scale: scale);
-        const web = 'Edit this item on the web';
+        const web = '在网页版编辑此项';
         final fallback = rowOf('Callable');
         final line = find.descendant(of: fallback, matching: find.text(web));
         expect(line, findsOneWidget);

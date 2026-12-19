@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'phone_state.dart';
 
-/// Settings → Phone Control → Floating bar: idle opacity, auto-collapse when idle, screen edge glow and show in the system Dynamic Island,
+/// 设置 → 手机操控 → 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效 and 用系统灵动岛显示,
 /// kept on the native side (the overlay reads them there, live). The page shows
 /// a change at once and sends it on; without the native side the change stays
 /// for this run.
@@ -54,7 +54,7 @@ class PhoneOverlayPrefsController extends Notifier<PhoneOverlayPrefs> {
   }
 }
 
-/// Whether this phone has its own island for the task (the Show with system Dynamic Island row
+/// Whether this phone has its own island for the task (the 用系统灵动岛显示 row
 /// shows only then). Asked when the page opens and again when the app comes back.
 final phoneSystemIslandProvider = FutureProvider.autoDispose<({bool vendor, bool shows})>(
   (ref) => ref.read(phoneChannelProvider).systemIsland(),

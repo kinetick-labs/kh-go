@@ -1,5 +1,5 @@
-// Stage › Conversation › This session's tools: the chat's own override on dice and memories over
-// Tavern settings › Tools. Each follows the settings, or is on or off here; what the chat ends up with is shown as the engine works it
+// 舞台 › 会话 › 这局的工具: the chat's own override on dice and memories over
+// 酒馆设置 › 工具. Each follows the settings, or is on or off here; what the chat ends up with is shown as the engine works it
 // out, since a chat cannot turn on what the settings turned off.
 
 import 'dart:async';

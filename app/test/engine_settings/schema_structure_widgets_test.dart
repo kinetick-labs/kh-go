@@ -91,7 +91,7 @@ void main() {
             home: Builder(
               builder: (context) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-                child: const EngineSettingsPage(ns: 'structure', title: 'Voice input'),
+                child: const EngineSettingsPage(ns: 'structure', title: '语音输入'),
               ),
             ),
           ),

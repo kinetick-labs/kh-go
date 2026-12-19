@@ -10,21 +10,21 @@ import 'package:flutter/scheduler.dart';
 import '../../l10n/l10n.dart';
 import '../theme/motion.dart';
 
-/// A quiet progress halo: **a thin ring + a gradient arc with its own soft glow + a point of light at the arc's head + a slowly breathing glow behind it**,
-/// All use the same color.
+/// 安静的进度光环:**细环 + 自带柔光的渐变弧 + 弧头一点光 + 背后一团缓慢呼吸的光**,
+/// 都是同一个颜色。
 ///
-/// For first-install extraction (hundreds of MB, possibly a minute or two): a progress bar makes people stare at the number and get anxious,
-/// A ring that slowly fills up + a one-way breath every 2.4s (a full round trip every 4.8s), conveying "steadily in progress".
-/// The backlight, the arc's soft glow, and the arc-head light breathe together; when the ring fills, a ring of light spreads outward once.
+/// 给首装解包(几百 MB、可能一两分钟)用:进度条会让人盯着数字焦虑,
+/// 一个慢慢长满的环 + 每 2.4s 单向的呼吸(4.8s 一次完整来回),传达的是"在稳稳地进行"。
+/// 背后的光、弧的柔光、弧头的光一起呼吸;环填满的那一下,一圈光往外散开一次。
 ///
-/// - When [value] is null, it's indeterminate (short arc rotates slowly, one revolution per 1.6s);
-/// - Progress is reported in chunks (unpacking reports per data block, every 0.5–1 second, a few percentage points at a time):
-///   The ring catches up at a constant speed based on the most recent increase, roughly reaching it at the next tick, so it looks like it's always moving,
-///   rather than "move, stop, move, stop"; it only catches up to the reported value and never runs ahead;
-/// - At 1 it quickly fills up; going back (failure, retry) it quickly retreats;
-/// - [builder] receives the value the ring is currently drawn to: use it for the percentage in the middle; the number and ring move together;
-/// - When the system requests reduced motion: no breathing, no rotation, no chasing, no light spread; draw directly to the reported value,
-///   Indeterminate state shows a static 1/4 arc.
+/// - [value] 为 null 时是不确定态(短弧缓慢旋转,1.6s 一圈);
+/// - 进度是一段一段报上来的(解包按数据块报,半秒到一秒一次、一次几个百分点):
+///   环按最近的上涨速度匀速往前追,差不多在下一次报数时追到,看起来一直在走,
+///   而不是「动一下、停一下」;只追到报上来的值,不会跑到前面;
+/// - 到 1 时很快补满,往回(失败、重试)很快退回;
+/// - [builder] 拿到的是环此刻画到的值:中间的百分比用它,数字和环一起走;
+/// - 系统要求减少动画时:不呼吸、不旋转、不追、不散光,直接画到报上来的值,
+///   不确定态显示静止的 1/4 弧。
 class ProgressHalo extends StatefulWidget {
   const ProgressHalo({
     super.key,
@@ -36,18 +36,18 @@ class ProgressHalo extends StatefulWidget {
     this.builder,
   });
 
-  /// 0–1; null = uncertain.
+  /// 0–1;null = 不确定。
   final double? value;
   final double size;
   final double strokeWidth;
 
-  /// Defaults to `colorScheme.primary`.
+  /// 默认 `colorScheme.primary`。
   final Color? color;
 
-  /// Content in the middle of the ring (percentage, icon, stage name).
+  /// 环中间的内容(百分比、图标、阶段名)。
   final Widget? child;
 
-  /// Content in the middle of the ring that follows progress: it receives the value the ring is currently drawn to (0–1) and [child].
+  /// 环中间跟着进度走的内容:拿到环此刻画到的值(0–1)和 [child]。
   final ValueWidgetBuilder<double>? builder;
 
   @override
@@ -55,40 +55,40 @@ class ProgressHalo extends StatefulWidget {
 }
 
 class _ProgressHaloState extends State<ProgressHalo> with TickerProviderStateMixin {
-  /// Before the reporting interval has been measured, catch up one segment for this long (seconds).
+  /// 还没测出报数间隔时,按这么久(秒)追平一段。
   static const _defaultInterval = 0.5;
 
-  /// The chase speed is no lower than this fraction of the most recent rise speed: slightly slower, so the ring follows the numbers a little behind,
-  /// Rather than catching up and waiting while stopped.
+  /// 追的速度不低于最近上涨速度的这一成:略慢一点,环跟在报数后面一点点走,
+  /// 而不是追上了停着等。
   static const _paceShare = 0.85;
 
-  /// When approaching 1 or moving back, it catches up in roughly this long (seconds), moving at least [_quickest] per second.
+  /// 到 1 时、往回时,大约这么久(秒)追平,每秒至少走 [_quickest]。
   static const _finish = 0.3;
   static const _back = 0.25;
   static const _quickest = 1.0;
 
-  /// Normally moves at least this much per second, so the tail doesn't drag.
+  /// 平常每秒至少走这么多,尾巴不拖。
   static const _slowest = 0.05;
 
   late final AnimationController _breath = AnimationController(vsync: this, duration: AppMotion.breath);
   late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
 
-  /// The ring of light that spreads outward when the ring fills up.
+  /// 环填满时往外散开的那一圈光。
   late final AnimationController _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
-  /// How far the ring is drawn (0–1): chases [ProgressHalo.value] frame by frame.
+  /// 环画到哪(0–1):一帧一帧追 [ProgressHalo.value]。
   late final ValueNotifier<double> _shown = ValueNotifier(_target);
   late final Ticker _follow = createTicker(_tick);
   Duration _lastTick = Duration.zero;
 
-  /// How much it increased per second recently, how often to report (seconds), all smoothed; the time of the last report.
+  /// 最近每秒涨多少、多久报一次(秒),都做了平滑;上一次报数的时刻。
   double _rate = 0;
   double _interval = _defaultInterval;
   Duration? _lastAt;
 
   double get _target => widget.value?.clamp(0.0, 1.0) ?? 0;
 
-  /// The time of this frame: it uses the same clock as the ring. Absent when not in a frame.
+  /// 这一帧的时刻:和环走的是同一个钟。不在帧里时没有。
   Duration? get _frameTime {
     final binding = SchedulerBinding.instance;
     return binding.schedulerPhase == SchedulerPhase.idle ? null : binding.currentFrameTimeStamp;
@@ -111,13 +111,13 @@ class _ProgressHaloState extends State<ProgressHalo> with TickerProviderStateMix
     final now = _frameTime;
     final next = widget.value?.clamp(0.0, 1.0);
     if (next == null || previous == null || next < previous) {
-      // Indeterminate state, progress just appeared, or restart: measure speed from the beginning.
+      // 不确定态、刚有进度、或重新开始:速度从头测。
       _rate = 0;
       _interval = _defaultInterval;
       if (next == null) _shown.value = 0;
     } else if ((_lastAt, now) case (final at?, final now?)) {
       final seconds = (now - at).inMicroseconds / Duration.microsecondsPerSecond;
-      // Events arriving back-to-back in the same frame, or after a long gap, are not used to calculate speed.
+      // 同一帧里连着来的、或隔了很久才来的,不拿来算速度。
       if (seconds > 0.05 && seconds < 5) {
         final pace = (next - previous) / seconds;
         _rate = _rate == 0 ? pace : _rate + 0.3 * (pace - _rate);
@@ -165,7 +165,7 @@ class _ProgressHaloState extends State<ProgressHalo> with TickerProviderStateMix
     } else if (target >= 1) {
       speed = math.max(gap / _finish, _quickest);
     } else {
-      // Catch up to this segment in about one tick interval, but no slower than the most recent rise rate.
+      // 大约一个报数间隔追平这一段,但不慢于最近的上涨速度。
       speed = math.max(math.max(_rate * _paceShare, gap / _interval), _slowest);
     }
     final step = speed * dt;
@@ -194,7 +194,7 @@ class _ProgressHaloState extends State<ProgressHalo> with TickerProviderStateMix
     return Semantics(
       label: l10n.botsProgress,
       value: widget.value == null ? null : '${(widget.value!.clamp(0.0, 1.0) * 100).round()}%',
-      // Breathing and progress chasing draw every frame: use a separate layer so the whole page isn't redrawn.
+      // 呼吸和追进度每帧都在画:单独一层,不连带整页重画。
       child: RepaintBoundary(
         child: SizedBox.square(
           dimension: widget.size,
@@ -231,12 +231,12 @@ class _HaloPainter extends CustomPainter {
     required this.strokeWidth,
   }) : super(repaint: Listenable.merge([breath, spin, burst, ?value]));
 
-  /// Where the ring is drawn; null = indeterminate state.
+  /// 环画到哪;null = 不确定态。
   final ValueListenable<double>? value;
   final Animation<double> spin;
   final Animation<double> breath;
 
-  /// The ring of light that disperses when filled: runs once from 0–1, not drawn when not running.
+  /// 填满时散开的那圈光:0–1 走一次,不在走时不画。
   final Animation<double> burst;
   final Color color;
   final double glowAlpha;
@@ -250,7 +250,7 @@ class _HaloPainter extends CustomPainter {
     final bursting = burst.value > 0 && burst.value < 1;
     final out = bursting ? Curves.easeOutCubic.transform(burst.value) : 1.0;
 
-    // Backlight: radius and brightness rise and fall with the breath (±3% / half to full); when light spreads, it brightens once then falls back.
+    // 背后的光:半径与亮度随呼吸起伏(±3% / 一半到满),散光时亮一下再退回。
     final glowRadius = radius * (1.30 + 0.08 * breath);
     final glow = glowAlpha * (0.5 + 0.5 * breath + 0.6 * (1 - out));
     canvas.drawCircle(
@@ -267,7 +267,7 @@ class _HaloPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: center, radius: glowRadius)),
     );
 
-    // The moment it fills: a thin ring of light spreads outward from the ring and fades.
+    // 填满的那一下:一圈细光从环上往外散开、淡掉。
     if (bursting) {
       canvas.drawCircle(
         center,
@@ -322,7 +322,7 @@ class _HaloPainter extends CustomPainter {
       ).createShader(ring);
     }
 
-    // The arc's own glow, brightening and dimming with the breath.
+    // 弧自己的柔光,随呼吸明暗。
     final blur = strokeWidth * 1.4 + 1.5 * breath;
     canvas.drawArc(
       ring,
@@ -348,7 +348,7 @@ class _HaloPainter extends CustomPainter {
         ..shader = along(1, strokeWidth / radius),
     );
 
-    // The light on the arc head: swells, shrinks, brightens and dims as it breathes, like a comet's head. Once the ring is full, drop it.
+    // 弧头的光:随呼吸胀缩、明暗,像彗星的头。环满了就不要了。
     if (sweep >= 2 * math.pi) return;
     final head = center + Offset(math.cos(start + sweep), math.sin(start + sweep)) * radius;
     canvas.drawCircle(

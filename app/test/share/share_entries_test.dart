@@ -1,5 +1,5 @@
-// Every way into "Share"  opens the same panel, and every way out is one tap
-// from it: the key under a reply (beside Copy, the same size), a reply inside
+// Every way into 「分享」 opens the same panel, and every way out is one tap
+// from it: the key under a reply (beside 复制, the same size), a reply inside
 // a replay (shared from the replay, not from the open chat). The long-press
 // menu, the drawer and a delivered file are covered beside their own widgets
 // (message_actions_test, wiring_test, artifact_card_test).
@@ -64,11 +64,7 @@ Future<void> _settle(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 16));
     if (i > 4 && find.byType(CircularProgressIndicator).evaluate().isEmpty) break;
   }
-  // A background image placeholder may keep an indeterminate spinner alive;
-  // pump a bounded amount instead of waiting for every animation to stop.
-  for (var i = 0; i < 10; i++) {
-    await tester.pump(const Duration(milliseconds: 32));
-  }
+  await tester.pumpAndSettle();
 }
 
 Future<void> _key(WidgetTester tester, String key) async {
@@ -77,7 +73,7 @@ Future<void> _key(WidgetTester tester, String key) async {
 }
 
 Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('Back')));
+  await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('返回')));
   await tester.pumpAndSettle();
 }
 
@@ -104,7 +100,7 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('share-entries'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  testWidgets('the key under a reply: beside Copy, the same size; the panel at this reply', (tester) async {
+  testWidgets('the key under a reply: beside 复制, the same size; the panel at this reply', (tester) async {
     final out = _Out(dir);
     final state = shareChatState();
     final harness = ChatHarness(session: 's1', states: {'s1': state});
@@ -122,15 +118,15 @@ void main() {
     await pumpFrames(tester);
 
     final share = find.byKey(const ValueKey('reply-share')).last;
-    final copy = find.byTooltip('Copy').last;
+    final copy = find.byTooltip('复制').last;
     final shareBox = tester.getRect(share);
     final copyBox = tester.getRect(copy);
     expect(shareBox.size, copyBox.size, reason: 'the row\'s 36 keys');
     expect(shareBox.top, copyBox.top);
     expect(shareBox.left, moreOrLessEquals(copyBox.right), reason: 'keys sit box to box, as the row does');
     expect(tester.getSize(find.descendant(of: share, matching: find.byType(Icon))), const Size.square(20));
-    expect(find.byTooltip('Share'), findsWidgets);
-    expect(find.byTooltip('Good answer'), findsNothing);
+    expect(find.byTooltip('分享'), findsWidgets);
+    expect(find.byTooltip('好的回答'), findsNothing);
 
     await tester.tap(share);
     await pumpFrames(tester);
@@ -157,21 +153,21 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Full chat'));
+    await tester.tap(find.byTooltip('全文'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('reply-share')).last);
     await _settle(tester);
     expect(find.byType(SharePanel), findsOneWidget);
     final card = tester.widget<ShareCard>(find.byType(ShareCard)).content;
-    expect(card.title, 'Fix duplicate login submissions');
-    expect((card.blocks.first as ShareQuestion).text, startsWith('Rapid clicks on the login button cause duplicate submissions'));
+    expect(card.title, '修复登录重复提交');
+    expect((card.blocks.first as ShareQuestion).text, startsWith('登录按钮连点会重复提交'));
 
     await _key(tester, 'share-to-file');
     await _key(tester, 'share-file-send');
     final file = decodeConversationFile(out.shared.single.$1.readAsStringSync());
-    expect(file.share.title, 'Fix duplicate login submissions');
-    expect(file.share.entries.whereType<UserEntry>().single.text, startsWith('Rapid clicks on the login button cause duplicate submissions'));
+    expect(file.share.title, '修复登录重复提交');
+    expect(file.share.entries.whereType<UserEntry>().single.text, startsWith('登录按钮连点会重复提交'));
     expect(file.assets.keys, [asset.id], reason: 'the picture comes from the replayed file');
     await _back(tester);
     await _everyWayOut(tester, out);

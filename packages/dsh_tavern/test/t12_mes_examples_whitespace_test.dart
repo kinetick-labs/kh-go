@@ -47,7 +47,7 @@ void main() {
       ),
       ('NBSP and BOM trim normally', '\u00a0\ufeffX\ufeff\u00a0', 'X', '<START>\nX\n', null),
       ('ZWSP retained', '\u200bX\u200b', '\u200bX\u200b', '<START>\n\u200bX\u200b\n', null),
-      ('Unicode payload', '\u0085whale🙂\u0085', '\u0085whale🙂\u0085', '<START>\n\u0085whale🙂\u0085\n', null),
+      ('Unicode payload', '\u0085鲸🙂\u0085', '\u0085鲸🙂\u0085', '<START>\n\u0085鲸🙂\u0085\n', null),
       ('truthy chat override', 'ignored', '\u0085O\u0085', '<START>\n\u0085O\u0085\n', '\u0085O\u0085'),
       ('empty override falls back', 'plain', 'plain', '<START>\nplain\n', ''),
     ];

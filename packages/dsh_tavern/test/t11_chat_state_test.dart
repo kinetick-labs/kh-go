@@ -47,7 +47,7 @@ void main() {
             'greetingIndex': 2,
             'chat_id_hash': 42,
             'opaque': {
-              'keep': ['whale', null],
+              'keep': ['鲸', null],
             },
           },
         ),
@@ -64,7 +64,7 @@ void main() {
       expect(terminal['variables'], {'n': 3});
       (terminal['opaque']! as Map<String, Object?>)['keep'] = 'mutated';
       expect(codec.metadataForNode(store, chat)['opaque'], {
-        'keep': ['whale', null],
+        'keep': ['鲸', null],
       });
 
       final alternate = store.children(chat, path.first.nodeId)[1].message;

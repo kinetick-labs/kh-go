@@ -62,7 +62,7 @@ Map<String, Object?> _card(_Writing tavern) {
 }
 
 void main() {
-  testWidgets('Import › Write your own character takes in a blank card and opens it for writing', (tester) async {
+  testWidgets('导入 › 自己写一个角色 takes in a blank card and opens it for writing', (tester) async {
     final tavern = _Writing();
     await _home(tester, tavern);
     await tester.tap(find.byKey(const ValueKey('tavern-import')));
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final data = _card(tavern);
-    expect(data['name'], 'New character');
+    expect(data['name'], '新角色');
     expect(data['first_mes'], '');
     expect(data['description'], '');
     expect(tavern.imported.single.fileName, 'new_character.json');
@@ -85,14 +85,14 @@ void main() {
   testWidgets('an empty shelf offers to write one too, under the sample card', (tester) async {
     final tavern = _Writing(empty: true);
     await _home(tester, tavern);
-    expect(find.text('No characters yet'), findsOneWidget);
+    expect(find.text('还没有角色'), findsOneWidget);
     final sample = tester.getTopLeft(find.byKey(const ValueKey('tavern-try-sample'))).dy;
     final own = tester.getTopLeft(find.byKey(const ValueKey('tavern-write-own'))).dy;
     expect(own, greaterThan(sample));
 
     await tester.tap(find.byKey(const ValueKey('tavern-write-own')));
     await tester.pumpAndSettle();
-    expect(_card(tavern)['name'], 'New character');
+    expect(_card(tavern)['name'], '新角色');
     expect(find.byType(TavernCharacterEditPage), findsOneWidget);
   });
 }

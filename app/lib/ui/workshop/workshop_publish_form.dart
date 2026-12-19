@@ -1,7 +1,7 @@
-// The editing half of Submission: pick what to send, fill in what the workshop
+// The editing half of 投稿: pick what to send, fill in what the workshop
 // shows about it, then look at what was packed and tick the rights box.
 //
-// What the person types stays on this page until "Next"; only then is it
+// What the person types stays on this page until 「下一步」; only then is it
 // handed to workshopPublishProvider, checked with the state layer's own
 // rules and packed. A change the state layer refuses is never drawn as if it
 // had been accepted, and nothing is sent to the workshop from this file
@@ -198,7 +198,7 @@ class _SourceRow extends StatelessWidget {
   }
 }
 
-/// "Choose from file": validate a ZIP without changing what's installed.
+/// 「从文件选择」: validate a ZIP without changing what's installed.
 class _FileRow extends ConsumerStatefulWidget {
   const _FileRow({required this.onPick});
 
@@ -280,7 +280,7 @@ Future<WorkshopPublishSource?> showWorkshopPublishSources(BuildContext context) 
 
 /// The metadata form for one source. [seed] fills the fields when the form
 /// opens; after that the fields are the page's draft, and the state layer
-/// hears of them at "Next step".
+/// hears of them at 「下一步」.
 class WorkshopPublishForm extends ConsumerStatefulWidget {
   const WorkshopPublishForm({
     super.key,
@@ -304,10 +304,10 @@ class WorkshopPublishForm extends ConsumerStatefulWidget {
   /// Another cover was taken by the state layer, or none.
   final ValueChanged<WorkshopCover?> onCover;
 
-  /// "Change": the page asks about unsaved edits and shows the sources.
+  /// 「更换」: the page asks about unsaved edits and shows the sources.
   final VoidCallback onChangeSource;
 
-  ///  "Next"  was accepted: the page may show the packed result when ready.
+  /// 「下一步」 was accepted: the page may show the packed result when ready.
   final VoidCallback onNext;
 
   /// Page-level lines above the form (a consent that could not be saved).
@@ -346,7 +346,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
   ]);
   final _fieldKeys = {for (final field in PublishField.drawn) field: GlobalKey()};
 
-  /// Field → stable code, from the last "Next". Editing a field clears its own.
+  /// Field → stable code, from the last 「下一步」. Editing a field clears its own.
   Map<String, String> _errors = const {};
 
   @override
@@ -620,7 +620,7 @@ class _WorkshopPublishFormState extends ConsumerState<WorkshopPublishForm> {
                                   CapsuleChoiceChip(
                                     label: workshopLicenseText(l10n, license),
                                     selected: selected == license,
-                                    // Tapped again: none, which publishes as Author authorization.
+                                    // Tapped again: none, which publishes as 作者授权.
                                     onSelected: () {
                                       _license.value = selected == license ? '' : license;
                                       _edited(PublishField.license);
@@ -787,7 +787,7 @@ void workshopPublishTickRights(BuildContext context, WidgetRef ref) {
   if (!accepted) showBriefNotice(context, context.l10n.workshopErrorBusy);
 }
 
-/// The rights tick:  "Submit"  is only sent with it, and only the person can
+/// The rights tick: 「投稿」 is only sent with it, and only the person can
 /// give it. [error] replaces the line under it.
 class WorkshopPublishRights extends StatelessWidget {
   const WorkshopPublishRights({super.key, required this.ticked, required this.onTap, this.error, this.note});
@@ -857,7 +857,7 @@ class WorkshopPublishRights extends StatelessWidget {
 }
 
 /// What was packed, as the workshop will show it, and the rights tick that
-/// What Submission needs. Everything here is read from the state layer's prepared
+/// 「投稿」 needs. Everything here is read from the state layer's prepared
 /// result, not from the form.
 class WorkshopPublishReview extends ConsumerWidget {
   const WorkshopPublishReview({
@@ -868,7 +868,7 @@ class WorkshopPublishReview extends ConsumerWidget {
     this.notes = const [],
   });
 
-  ///  "Edit profile": back to the form.
+  /// 「修改资料」: back to the form.
   final VoidCallback onEdit;
   final VoidCallback onSubmit;
 

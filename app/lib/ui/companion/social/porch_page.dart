@@ -1,4 +1,4 @@
-// Porch: the companion room's page for the world outside her door. Her outfit
+// 门廊: the companion room's page for the world outside her door. Her outfit
 // card, the postcards neighbors' companions left, the neighbors themselves,
 // and how often she goes out. Quiet by design: nothing here asks for
 // attention except a new postcard's dot.
@@ -75,7 +75,7 @@ class _PorchPageState extends ConsumerState<PorchPage> {
     showBriefNotice(context, after.pinned ? l10n.porchNeighborPinned : l10n.porchNeighborUnpinned);
   }
 
-  /// Edits to a draft stay on this page until "Wear this out"; a new draft
+  /// Edits to a draft stay on this page until「就穿这件出门」; a new draft
   /// from the controller replaces them.
   SocialCard? _editedDraft;
   SocialCard? _editedFrom;
@@ -733,7 +733,7 @@ class _PendingRow extends StatelessWidget {
   }
 }
 
-/// Journal: every postcard, newest first, kept ones marked.
+/// 手账本: every postcard, newest first, kept ones marked.
 class _JournalPage extends ConsumerWidget {
   const _JournalPage({required this.onOpen});
 

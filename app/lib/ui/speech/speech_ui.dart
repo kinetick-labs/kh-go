@@ -1,5 +1,5 @@
 // What the speech features say when something goes wrong, and the one way
-// every Read Aloud button starts reading.
+// every 朗读 button starts reading.
 
 import 'dart:async';
 
@@ -13,8 +13,8 @@ import '../../speech/read_aloud.dart';
 import '../chat/secret_mask.dart';
 import '../common/brief_notice.dart';
 
-/// Why speech failed, in a sentence. [listening] for voice input / call (a
-/// refused recording means it heard nothing), otherwise read aloud.
+/// Why speech failed, in a sentence. [listening] for 语音输入 / 通话 (a
+/// refused recording means it heard nothing), else 朗读.
 String speechErrorText(L10n l10n, Object error, {bool listening = false}) => switch (error) {
   ReadAloudNotSetUp() => l10n.speechNotSetUp,
   CallSendFailed() => l10n.speechCallSendFailed,

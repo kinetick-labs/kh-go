@@ -3,20 +3,20 @@
   "version": "1.0.0",
   "title": {
     "en": "Continue",
-    "zh": "One-click Continue"
+    "zh": "一键继续"
   },
   "summary": {
-    "en": "One-click continue functionality for KH Go-Go sessions",
-    "zh": "One-click continue functionality for KH Go-Go sessions"
+    "en": "One-click continue functionality for DSH-Go sessions",
+    "zh": "DSH-Go 会话一键继续功能"
   },
   "category": "productivity",
   "tags": [
     "android"
   ],
   "keywords": [
-    "one-click continue",
-    "continue writing",
-    "session continuation",
+    "一键继续",
+    "续写",
+    "会话继续",
     "continue"
   ],
   "screenshots": [],

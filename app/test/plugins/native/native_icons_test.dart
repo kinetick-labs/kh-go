@@ -54,9 +54,9 @@ void main() {
     final parsed = parsePluginView({
       'type': 'list',
       'items': [
-        {'title': 'Sticker', 'icon': 'gallery'},
-        {'title': 'Group', 'icon': 'group'},
-        {'title': 'Lock', 'icon': 'lock'},
+        {'title': '贴纸', 'icon': 'gallery'},
+        {'title': '群', 'icon': 'group'},
+        {'title': '锁', 'icon': 'lock'},
       ],
     });
     final view = (parsed as DshUiParsed).view;

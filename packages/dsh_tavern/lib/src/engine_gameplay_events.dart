@@ -117,8 +117,8 @@ Map<String, Object?> _gameplayDirectToolDefinition(Map<String, Object?>? capabil
   final fields = items['properties']! as Map<String, Object?>;
   final name = fields['name']! as Map<String, Object?>;
   name['description'] =
-      'Non-empty proposal name. Use the exact wireName from the provided eventCapability.eventMap; do not substitute the package-internal name.'
-      'Existing proposals not listed in that table are still submitted under their original names, and the event remains only a pending suggestion.';
+      '非空提案名称。对提供的 eventCapability.eventMap 使用精确 wireName；不要用包内 name 代替。'
+      '未列入该表的原有提案仍按原名称提交，事件仍只是待处理建议。';
   return tool;
 }
 

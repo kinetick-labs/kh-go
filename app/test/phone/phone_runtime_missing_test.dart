@@ -1,5 +1,5 @@
 // Phone control on a phone without the on-device runtime: the status line
-// says the runtime comes first, not "Takes effect after the engine starts" (it never would).
+// says the runtime comes first, not 「引擎启动后生效」 (it never would).
 
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/ui/phone/phone_control_screen.dart';
@@ -23,13 +23,13 @@ const _stopped = RuntimeStatus(
 void main() {
   testWidgets('no runtime: points at installing it', (tester) async {
     await pumpPhone(tester, const PhoneControlScreen(), engine: _missing);
-    expect(find.text('Available after installing on this phone'), findsOneWidget);
-    expect(find.text('Takes effect when the engine starts'), findsNothing);
+    expect(find.text('安装本机运行环境后可用'), findsOneWidget);
+    expect(find.text('引擎启动后生效'), findsNothing);
   });
 
   testWidgets('installed but stopped: still waits for the engine', (tester) async {
     await pumpPhone(tester, const PhoneControlScreen(), engine: _stopped);
-    expect(find.text('Takes effect when the engine starts'), findsOneWidget);
-    expect(find.text('Available after installing on this phone'), findsNothing);
+    expect(find.text('引擎启动后生效'), findsOneWidget);
+    expect(find.text('安装本机运行环境后可用'), findsNothing);
   });
 }

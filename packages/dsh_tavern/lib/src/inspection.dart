@@ -119,10 +119,10 @@ class TavernTurnInspection {
 
   bool get tokenCountsEstimated => prompt != null && !prompt!.exactTokenCounts;
   String get tokenCountLabel => prompt == null
-      ? 'Not assembled'
+      ? '未组装'
       : tokenCountsEstimated
-      ? 'Estimate'
-      : 'Count';
+      ? '估算'
+      : '计数';
 
   TavernTurnInspection copyWith({
     String? nodeId,

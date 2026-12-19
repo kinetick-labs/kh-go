@@ -2,21 +2,21 @@
   "spec": "chara_card_v2",
   "spec_version": "2.0",
   "unknown_root": {
-    "v": "as-is"
+    "v": "原样"
   },
   "data": {
-    "name": "Legacy card",
+    "name": "旧版卡",
     "description": "V2 fixture",
-    "first_mes": "First line",
+    "first_mes": "第一句",
     "alternate_greetings": [
-      "Second line"
+      "第二句"
     ],
     "extensions": {
       "regex_scripts": [
         {
           "id": "custom",
-          "findRegex": "/sunny/g",
-          "replaceString": "rainy",
+          "findRegex": "/晴天/g",
+          "replaceString": "雨天",
           "x_keep": {
             "a": false
           }
@@ -29,14 +29,14 @@
             "scripts": [
               {
                 "type": "script",
-                "name": "String that never runs",
+                "name": "不执行的字符串",
                 "content": "const sample = 1;"
               }
             ]
           }
         ],
         "variables": {
-          "character": "whale"
+          "角色": "鲸鱼"
         }
       },
       "unrecognized": {
@@ -54,9 +54,9 @@
       "entries": [
         {
           "keys": [
-            "lighthouse"
+            "灯塔"
           ],
-          "content": "World book body text",
+          "content": "世界书正文",
           "enabled": true,
           "insertion_order": 100,
           "extensions": {

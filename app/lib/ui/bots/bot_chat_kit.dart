@@ -38,7 +38,7 @@ import 'bots_page.dart' show BotTag;
 ///
 /// ```
 /// (‹) ( ◉ Chief           )             (ⓘ)
-///     (   ● Running command)
+///     (   ● 正在运行命令  )
 /// ```
 class BotChatHeader extends StatelessWidget {
   const BotChatHeader({
@@ -591,9 +591,9 @@ class BotReplyText extends StatelessWidget {
 /// run, then the text beside the face's column.
 ///
 /// ```
-/// ◉  Chief Admin 14:05
-///    @Writer write a first draft
-///    The second sentence continues with the same person
+/// ◉  Chief  管理员  14:05
+///    @Writer 写个初稿
+///    第二句接着同一个人
 /// ```
 class GroupMessage extends StatelessWidget {
   const GroupMessage({
@@ -686,7 +686,7 @@ class GroupMessage extends StatelessWidget {
   }
 }
 
-///  "Writer is typing..."  under the last message while a member speaks.
+/// 「Writer 正在输入…」 under the last message while a member speaks.
 class BotTypingLine extends StatelessWidget {
   const BotTypingLine({super.key, required this.bot, required this.label});
 
@@ -743,7 +743,7 @@ class BotUserMessage extends StatelessWidget {
 // ── Cards ────────────────────────────────────────────────────────────────────
 
 /// A question card from `ask_user`: the options as capsules (one or several),
-/// an own answer when the Bot allows it,  "Send".
+/// an own answer when the Bot allows it, 「发送」.
 class BotQuestionCard extends StatefulWidget {
   const BotQuestionCard({super.key, required this.question, required this.onAnswer, required this.onDismiss});
 

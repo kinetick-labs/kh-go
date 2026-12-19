@@ -107,7 +107,7 @@ void main() {
   }
 
   testWidgets('the complete APK defaults to normal install and selecting Shizuku does not authorize or install', (tester) async {
-    final update = await pump(tester, _ready());
+    final update = await pump(tester, _ready(), english: true);
     expect(find.text('Normal installation (default)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('update-route-system')));
     await tester.pumpAndSettle();

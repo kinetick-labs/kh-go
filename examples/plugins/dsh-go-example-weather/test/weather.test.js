@@ -119,10 +119,10 @@ test('a broken view never fails the tool call', async () => {
 })
 
 test('selected execution host keeps public weather requests available', {
-  skip: !realDshTools && 'Set DSH_TOOLS_DIR to a KH Go install with the execution-host pipeline',
+  skip: !realDshTools && 'Set DSH_TOOLS_DIR to a DSH install with the execution-host pipeline',
 }, async (t) => {
   const { ToolsService, HostUnsupportedError } = await import(realDshTools)
-  if (!HostUnsupportedError) return t.skip('This KH Go version has no execution-host tool contract')
+  if (!HostUnsupportedError) return t.skip('This DSH version has no execution-host tool contract')
   const require = createRequire(realDshTools)
   const load = (name) => import(pathToFileURL(require.resolve(name)).href)
   const { ToolExecutionPipeline, executeToolBatch, NativeToolRegistry } = await load('@deepseek-ai/dsh-tools/pipeline')

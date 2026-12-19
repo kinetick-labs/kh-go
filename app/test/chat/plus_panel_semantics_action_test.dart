@@ -14,13 +14,13 @@ Future<void> _open(WidgetTester tester, ValueChanged<PlusChoice?> onChoice) asyn
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () async => onChoice(await showPlusPanel(context, generate: true)),
-            child: const Text('Open'),
+            child: const Text('打开'),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('Open'));
+  await tester.tap(find.text('打开'));
   await pumpFrames(tester);
 }
 
@@ -28,10 +28,10 @@ void main() {
   setUpAll(loadTestFonts);
 
   for (final (label, source) in <(String, AttachSource?)>[
-    ('Photos', AttachSource.gallery),
-    ('Take photo', AttachSource.camera),
-    ('File', AttachSource.files),
-    ('Create', null),
+    ('相册', AttachSource.gallery),
+    ('拍照', AttachSource.camera),
+    ('文件', AttachSource.files),
+    ('生成', null),
   ]) {
     testWidgets('$label semantic tap returns its choice and closes the panel', (tester) async {
       final handle = tester.ensureSemantics();
@@ -63,7 +63,7 @@ void main() {
     try {
       PlusChoice? choice;
       await _open(tester, (value) => choice = value);
-      await tester.tap(find.widgetWithText(PlusTile, 'Create'));
+      await tester.tap(find.widgetWithText(PlusTile, '生成'));
       await pumpFrames(tester);
       expect(find.byType(PlusTile), findsNothing);
       expect(choice, isA<GenerateChoice>());

@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /**
- * RuntimeController's last-good sequence: launch read → [LastKnownGood.bootedAtReady] when KH Go
+ * RuntimeController's last-good sequence: launch read → [LastKnownGood.bootedAtReady] when DSH
  * reports ready → [LastKnownGood.pinBooted] two minutes later. The disk is a variable here.
  */
 class LastKnownGoodBootTest {
@@ -21,8 +21,8 @@ class LastKnownGoodBootTest {
     private fun healthy(booted: ProfileSnapshot?) = LastKnownGood.pinBooted(booted) { pins++; pin = it }
 
     @Test fun firstBootPinsTheProfileItBootedEvenIfAnImportReplacesItBeforeTheHealthyCallback() {
-        val atLaunch = disk // no profile yet: KH Go creates it after the launch read
-        disk = a // KH Go created it and reports ready
+        val atLaunch = disk // no profile yet: DSH creates it after the launch read
+        disk = a // DSH created it and reports ready
         val booted = LastKnownGood.bootedAtReady(atLaunch, ::readDisk)
         disk = b // the app imports a newer, unproven config while RUNNING
         assertTrue(healthy(booted))

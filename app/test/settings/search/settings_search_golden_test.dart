@@ -1,5 +1,5 @@
-// Goldens of Search settings: before typing (common words, recent searches), with
-// results (a synonym hit names its synonym), and with nothing found (Ask AI),
+// Goldens of 搜索设置: before typing (common words, recent searches), with
+// results (a synonym hit names its synonym), and with nothing found (问 AI),
 // light and dark; results again at 320 dp and at 2× text.
 //
 //   flutter test --update-goldens test/settings/search/settings_search_golden_test.dart
@@ -39,7 +39,7 @@ Future<void> _idle(WidgetTester tester) async {
 void main() {
   setUp(
     () => SharedPreferences.setMockInitialValues({
-      RecentSearches.key: ['Keep alive', 'api key'],
+      RecentSearches.key: ['保活', 'api key'],
     }),
   );
 
@@ -48,13 +48,13 @@ void main() {
     'settings_search_results',
     () => const SettingsSearchPage(),
     overrides: _overrides,
-    before: _search('Do not ask me'),
+    before: _search('别问我'),
   );
   goldenBoth(
     'settings_search_empty',
     () => const SettingsSearchPage(),
     overrides: _overrides,
-    before: _search('How to export conversations to PDF'),
+    before: _search('怎么把对话导出成 PDF'),
   );
 
   for (final (name, width, scale) in [('narrow', 320.0, 1.0), ('large_text', 390.0, 2.0)]) {
@@ -78,7 +78,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      await _search('Do not ask me')(tester);
+      await _search('别问我')(tester);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/settings_search_results_${name}_light.png'),

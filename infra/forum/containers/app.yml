@@ -1,45 +1,45 @@
-## dsh-go community forum (Discourse) container configuration
+## dsh-go 社区论坛（Discourse）容器配置
 ##
-## Usage: put it at /var/discourse/containers/app.yml, then
-##   cd /var/discourse &&./launcher rebuild app
-## See docs/forum/deploy.md for deployment steps.
+## 用法：放到 /var/discourse/containers/app.yml，然后
+##   cd /var/discourse && ./launcher rebuild app
+## 部署步骤见 docs/forum/deploy.md。
 ##
-## Adapted from the official discourse_docker samples/standalone.yml (2026-10 version);
-## defaults target a 2 GB RAM VPS; recommended values for 4 GB are in comments on the corresponding lines.
+## 基于官方 discourse_docker samples/standalone.yml（2026-10 版）改写，
+## 默认值面向 2 GB 内存的 VPS；4 GB 的推荐值写在对应行的注释里。
 ##
-## All values you need to fill in are marked <<FILL: description>>; replace them all before rebuilding.
-## YAML is very sensitive to indentation: only change the values inside quotes, don't touch indentation.
+## 所有需要你填的值都标成 <<FILL: 说明>>，全部替换后再 rebuild。
+## YAML 对缩进很敏感：只改引号里的值，不要动缩进。
 
 templates:
   - "templates/postgres.template.yml"
   - "templates/redis.template.yml"
   - "templates/web.template.yml"
   - "templates/web.ratelimited.template.yml"
-  ## HTTPS: Let's Encrypt automatically issues and renews certificates (requires ports 80/443 reachable from the public internet,
-  ## and the domain's A record already points to this server)
+  ## HTTPS：Let's Encrypt 自动签发和续期证书（需要 80/443 端口可从公网访问，
+  ## 且域名 A 记录已经指向这台服务器）
   - "templates/web.ssl.template.yml"
   - "templates/web.letsencrypt.ssl.template.yml"
-  ## If you're behind a Cloudflare proxy (orange cloud), uncomment the next line
-  ## so rate limiting is calculated by the visitor's real IP, not Cloudflare's IP
+  ## 如果前面套了 Cloudflare 代理（橙色云朵），取消下一行注释，
+  ## 让限流按访客真实 IP 计算，而不是 Cloudflare 的 IP
   #- "templates/cloudflare.template.yml"
 
 expose:
-  - "80:80" # http (Let's Encrypt verification + redirect to https)
+  - "80:80" # http（Let's Encrypt 验证 + 跳转到 https）
   - "443:443" # https
 
 params:
-  ## Full-text search for Chinese sites is handled automatically by Discourse according to default_locale (zh_CN uses Jieba segmentation +
-  ## PostgreSQL's simple configuration); keep the official default here.
+  ## 中文站点的全文检索由 Discourse 按 default_locale 自动处理（zh_CN 会用结巴分词 +
+  ## PostgreSQL 的 simple 配置），这里保持官方默认即可
   db_default_text_search_config: "pg_catalog.english"
 
-  ## PostgreSQL shared buffers; official recommendation is no more than 25% of total memory
-  ##   2 GB: 256MB (default) 4 GB: 1024MB
+  ## PostgreSQL 共享缓冲区，官方建议不超过总内存的 25%
+  ##   2 GB：256MB（默认）    4 GB：1024MB
   db_shared_buffers: "256MB"
 
-  ## Sort memory per connection; keep the default on small-memory machines
+  ## 每个连接的排序内存，小内存机器保持默认
   #db_work_mem: "10MB"
 
-  ## Version: follow latest by default (official recommendation, one-click upgrade in the web admin)
+  ## 版本：默认跟随 latest（官方推荐，Web 后台一键升级）
   #version: latest
 
 env:
@@ -47,48 +47,48 @@ env:
   LANG: en_US.UTF-8
   LANGUAGE: en_US.UTF-8
 
-  ## Site default language. Once set via environment variable it can't be changed in the admin (GlobalSetting overrides site settings).
-  ## With zh_CN, search automatically enables Chinese segmentation, a minimum search term length of 1 character, and Chinese defaults for minimum title/post length, etc.
+  ## 站点默认语言。用环境变量设置后后台不可改（GlobalSetting 覆盖站点设置）。
+  ## zh_CN 时搜索自动启用中文分词、最短搜索词 1 个字、标题/正文最短长度等按中文默认值。
   DISCOURSE_DEFAULT_LOCALE: zh_CN
 
-  ## Number of web processes. Use 2 for 2 GB; use 3–4 for 4 GB with 2+ cores
+  ## Web 进程数。2 GB 用 2；4 GB 且 2 核以上用 3–4
   UNICORN_WORKERS: 2
 
-  ## Forum domain; must be a domain, not an IP. Don't change it after launch (changing it requires rebuild and migration)
-  DISCOURSE_HOSTNAME: "<<FILL: forum domain, e.g. forum.chimneys.ai>>"
+  ## 论坛域名，必须是域名，不能是 IP。上线后不要再改（改了要重建并迁移）
+  DISCOURSE_HOSTNAME: "<<FILL: 论坛域名，如 forum.chimneys.ai>>"
 
-  ## Admin emails (comma-separated). Accounts registered with these emails automatically become admins
-  DISCOURSE_DEVELOPER_EMAILS: "<<FILL: your email>>"
+  ## 管理员邮箱（逗号分隔）。用这些邮箱注册的账号自动成为管理员
+  DISCOURSE_DEVELOPER_EMAILS: "<<FILL: 你的邮箱>>"
 
-  ## Let's Encrypt account email. The current official template no longer reads this variable (certificates are renewed automatically by acme.sh);
-  ## kept only for compatibility with old templates, optional.
-  LETSENCRYPT_ACCOUNT_EMAIL: "<<FILL: your email>>"
+  ## Let's Encrypt 账户邮箱。当前官方模板已不读取这个变量（证书由 acme.sh 自动续期），
+  ## 保留只为兼容旧模板，填不填都行
+  LETSENCRYPT_ACCOUNT_EMAIL: "<<FILL: 你的邮箱>>"
 
-  ## ── Email (registration verification, notifications, digests all rely on it) ──────────────────────────────
-  ## Most VPS providers block port 25; use 587 (STARTTLS) or 465 (implicit TLS)
-  DISCOURSE_SMTP_ADDRESS: "<<FILL: SMTP server, e.g. email-smtp.ap-southeast-1.amazonaws.com>>"
+  ## ── 邮件（注册验证、通知、摘要都靠它）──────────────────────────────
+  ## 多数 VPS 封了 25 端口，用 587（STARTTLS）或 465（隐式 TLS）
+  DISCOURSE_SMTP_ADDRESS: "<<FILL: SMTP 服务器，如 email-smtp.ap-southeast-1.amazonaws.com>>"
   DISCOURSE_SMTP_PORT: 587
-  DISCOURSE_SMTP_USER_NAME: "<<FILL: SMTP username>>"
-  ## The quotes must be kept if the password contains #
-  DISCOURSE_SMTP_PASSWORD: "<<FILL: SMTP password>>"
+  DISCOURSE_SMTP_USER_NAME: "<<FILL: SMTP 用户名>>"
+  ## 密码含 # 时必须保留引号
+  DISCOURSE_SMTP_PASSWORD: "<<FILL: SMTP 密码>>"
   DISCOURSE_SMTP_ENABLE_START_TLS: true
-  ## When using port 465, change to 465 and uncomment the next line
+  ## 用 465 端口时改成 465 并取消下一行注释
   #DISCOURSE_SMTP_FORCE_TLS: true
-  ## From address; the domain must be verified with the email provider (SPF / DKIM)
-  DISCOURSE_NOTIFICATION_EMAIL: "<<FILL: from address, e.g. noreply@forum.chimneys.ai>>"
-  ## Set the HELO domain only when required by the provider
-  #DISCOURSE_SMTP_DOMAIN: "<<FILL: sending domain>>"
+  ## 发件地址，域名要在邮件服务商那里验证过（SPF / DKIM）
+  DISCOURSE_NOTIFICATION_EMAIL: "<<FILL: 发件地址，如 noreply@forum.chimneys.ai>>"
+  ## 只在服务商要求时设置 HELO 域名
+  #DISCOURSE_SMTP_DOMAIN: "<<FILL: 发件域名>>"
 
-  ## ── App API rate limits (dsh-go accesses with User API Key) ──────────────────────
-  ## Official default is 50 per key per minute and 4000 per day, enough for the App; generally no need to change
+  ## ── App 接口限流（dsh-go 用 User API Key 访问）──────────────────────
+  ## 官方默认每个 key 每分钟 50、每天 4000 次，对 App 足够；一般不用改
   #DISCOURSE_MAX_USER_API_REQS_PER_MINUTE: 50
   #DISCOURSE_MAX_USER_API_REQS_PER_DAY: 4000
 
-  ## Optional: MaxMind free geolocation database, used to show login region in the admin
-  #DISCOURSE_MAXMIND_ACCOUNT_ID: "<<FILL: MaxMind account ID>>"
+  ## 可选：MaxMind 免费地理库，用于在后台显示登录地区
+  #DISCOURSE_MAXMIND_ACCOUNT_ID: "<<FILL: MaxMind 账号 ID>>"
   #DISCOURSE_MAXMIND_LICENSE_KEY: "<<FILL: MaxMind License Key>>"
 
-## The container itself is stateless; all data (database, uploads, backups, certificates) is in the host's shared directory
+## 容器本身无状态，所有数据（数据库、上传、备份、证书）都在宿主机的 shared 目录
 volumes:
   - volume:
       host: /var/discourse/shared/standalone
@@ -97,11 +97,11 @@ volumes:
       host: /var/discourse/shared/standalone/log/var-log
       guest: /var/log
 
-## Plugins
-## Already bundled in Discourse core, no need to install here:
-##   discourse-oauth2-basic (Gitee login), discourse-openid-connect (LINUX DO login),
-##   discourse-solved ("Solved" in the help category), discourse-reactions, chat
-## Don't git clone those repositories above; they'll conflict with the bundled versions.
+## 插件
+## 已内置于 Discourse 核心、无需在这里安装：
+##   discourse-oauth2-basic（Gitee 登录）、discourse-openid-connect（LINUX DO 登录）、
+##   discourse-solved（求助区「已解决」）、discourse-reactions、chat
+## 不要再 git clone 上面这些仓库，会与内置版本冲突。
 hooks:
   after_code:
     - exec:
@@ -109,7 +109,7 @@ hooks:
         cmd:
           - git clone https://github.com/discourse/docker_manager.git
 
-## Commands to run after the build completes
+## 构建完成后执行的命令
 run:
   - exec: echo "Beginning of custom commands"
   - exec: echo "End of custom commands"

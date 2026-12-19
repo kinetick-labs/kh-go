@@ -28,7 +28,7 @@ void main() {
   });
 
   TavernMessage append(String chat, String text, {String? parent, Map<String, Object?>? state}) {
-    return store.append(chat, parentId: parent, role: TavernRole.character, speaker: 'Whale', text: text, state: state);
+    return store.append(chat, parentId: parent, role: TavernRole.character, speaker: '鲸鱼', text: text, state: state);
   }
 
   List<String> pathText(String chat) => store.path(chat, limit: 100).map((message) => message.text).toList();
@@ -52,13 +52,13 @@ void main() {
   test('chat documents round-trip without aliasing returned JSON', () {
     final id = store.createChat(
       characterId: 'card',
-      title: 'World 🌊',
+      title: '世界 🌊',
       metadata: {
-        'unknown': {'line': 'First line\r\nSecond line', 'null': null},
+        'unknown': {'line': '第一行\r\n第二行', 'null': null},
       },
       variables: {'level': 3},
       settings: {
-        'lorebooks': ['Harbor'],
+        'lorebooks': ['海港'],
         'enhanced': false,
       },
     );
@@ -67,18 +67,18 @@ void main() {
     expect(chat.currentLeafId, isNull);
     expect(chat.selectedRootId, isNull);
     expect(chat.metadata, {
-      'unknown': {'line': 'First line\r\nSecond line', 'null': null},
+      'unknown': {'line': '第一行\r\n第二行', 'null': null},
     });
     expect(chat.variables, {'level': 3});
     expect(chat.settings, {
-      'lorebooks': ['Harbor'],
+      'lorebooks': ['海港'],
       'enhanced': false,
     });
     chat.variables['level'] = 99;
     expect(store.chat(id).variables['level'], 3);
-    store.updateChat(id, title: 'Rename', personaId: 'persona', presetId: 'preset', variables: {'level': 4});
+    store.updateChat(id, title: '改名', personaId: 'persona', presetId: 'preset', variables: {'level': 4});
     store.updateChat(id, clearPersona: true, clearPreset: true);
-    expect(store.chat(id).title, 'Rename');
+    expect(store.chat(id).title, '改名');
     expect(store.chat(id).variables['level'], 4);
     expect(store.chat(id).personaId, isNull);
     expect(store.chat(id).presetId, isNull);
@@ -450,7 +450,7 @@ void main() {
       chat,
       parentId: root.nodeId,
       role: TavernRole.character,
-      speaker: 'Whale',
+      speaker: '鲸鱼',
       text: 'imported',
       makeCurrent: false,
     );
@@ -573,7 +573,7 @@ void main() {
           key: 'key-$index',
           parentKey: index == 0 ? null : 'key-${index - 1}',
           role: TavernRole.character,
-          speaker: 'Whale',
+          speaker: '鲸鱼',
           text: 'entry $index',
           at: DateTime.utc(2026),
           hidden: false,
@@ -612,7 +612,7 @@ void main() {
           chat,
           parentId: first.nodeId,
           role: TavernRole.user,
-          speaker: 'I',
+          speaker: '我',
           text: 'duplicate',
           id: first.nodeId,
         );
@@ -784,25 +784,25 @@ void main() {
       chat,
       parentId: null,
       role: TavernRole.character,
-      speaker: 'Whale',
+      speaker: '鲸鱼',
       text: '',
       extra: {
         'model_extension': ['keep', 1],
       },
       original: {'send_date': 'original date', 'future_field': null},
     );
-    store.updateMessage(chat, node.nodeId, text: 'half', reasoning: 'Thinking');
+    store.updateMessage(chat, node.nodeId, text: '半', reasoning: '思考');
     store.updateMessage(
       chat,
       node.nodeId,
-      text: 'Half a sentence 🌊',
+      text: '半句话 🌊',
       usage: const TavernUsage(promptTokens: 300, cacheHitTokens: 200, completionTokens: 10, model: 'fake-model'),
     );
-    store.edit(chat, node.nodeId, 'Edited sentence');
+    store.edit(chat, node.nodeId, '编辑过的句子');
     store.setHidden(chat, node.nodeId, true);
     final saved = store.message(chat, node.nodeId);
-    expect(saved.text, 'Edited sentence');
-    expect(saved.reasoning, 'Thinking');
+    expect(saved.text, '编辑过的句子');
+    expect(saved.reasoning, '思考');
     expect(saved.usage!.cacheHitTokens, 200);
     expect(saved.usage!.model, 'fake-model');
     expect(saved.hidden, isTrue);
@@ -842,7 +842,7 @@ void main() {
       'root',
       state: {
         'a/b': {
-          '~k': [1, 'sea'],
+          '~k': [1, '海'],
         },
         'remove': true,
       },
@@ -853,7 +853,7 @@ void main() {
       parent: root.nodeId,
       state: {
         'a/b': {
-          '~k': [2, 'sea'],
+          '~k': [2, '海'],
         },
         '~new': null,
       },
@@ -873,13 +873,13 @@ void main() {
     store.selectSibling(chat, b.nodeId, 0);
     expect(store.nodeState(chat, store.chat(chat).currentLeafId!), {
       'a/b': {
-        '~k': [2, 'sea'],
+        '~k': [2, '海'],
       },
       '~new': null,
     });
     expect(store.nodeState(chat, root.nodeId), {
       'a/b': {
-        '~k': [1, 'sea'],
+        '~k': [1, '海'],
       },
       'remove': true,
     });
@@ -919,7 +919,7 @@ void main() {
             parent: nodes.isEmpty ? null : nodes.last.nodeId,
             state: {
               'depth': depth,
-              'nested': {'Name': 'Whale 🌊'},
+              'nested': {'名字': '鲸鱼 🌊'},
             },
           ),
         );
@@ -949,7 +949,7 @@ void main() {
       expect(store.chat(chat).currentLeafId, nodes.last.nodeId);
       expect(store.nodeState(chat, nodes.last.nodeId), {
         'depth': 43,
-        'nested': {'Name': 'Whale 🌊'},
+        'nested': {'名字': '鲸鱼 🌊'},
       });
       store.selectSibling(chat, nodes[19].nodeId, 1);
       expect(store.chat(chat).currentLeafId, alternate.nodeId);

@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "Line 2, column 1: File is incomplete"
+      "message": "第 2 行第 1 列：文件不完整"
     }
   ]
 }

@@ -19,9 +19,9 @@ import '../shell/golden_harness.dart';
 
 const _noToken = 'start failed: no startup token received within 180s';
 const _noPort = 'start failed: token seen but port 3080 never accepted connections';
-const _waiting = 'Startup failed; stopping';
-const _tokenReason = 'Startup timed out (no startup token after 180 seconds). Check the logs.';
-const _portReason = "Startup token received, but the local service port isn't ready. Check the logs.";
+const _waiting = '启动失败，正在停止';
+const _tokenReason = '启动超时（180 秒未收到启动标记），请查看日志。';
+const _portReason = '已收到启动标记，但本机端口未就绪，请查看日志。';
 const _private = 'synthetic-private-token';
 const _execError = '/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address';
 
@@ -57,10 +57,10 @@ LocalRuntimeState _state(RuntimeStatus status) => LocalRuntimeState(loaded: true
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.en);
+    AppLocale.use(AppLocale.zhCN);
     SharedPreferences.setMockInitialValues({});
   });
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   Future<RecordingRuntime> pump(
     WidgetTester tester,
@@ -143,7 +143,7 @@ void main() {
   });
 
   test('the known integer storage message retains both localized numeric values', () {
-    for (final locale in [AppLocale.en, AppLocale.en]) {
+    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
       AppLocale.use(locale);
       expect(
         humanizeRuntimeError('install failed: 存储空间不足：需要约 640 MB，当前可用 212 MB'),
@@ -154,7 +154,7 @@ void main() {
   });
 
   test('storage-like private text cannot escape through the existing error mapper', () {
-    for (final locale in [AppLocale.en, AppLocale.en]) {
+    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
       AppLocale.use(locale);
       for (final raw in [
         'start failed: 存储空间不足 token=$_private',
@@ -191,7 +191,7 @@ void main() {
     expect(status.phase.isBusy, true);
     expect(EngineStatusView.of(_state(status)).label, _waiting);
     expect(engineDetail(status), contains(_portReason));
-    expect(engineDetail(status), isNot(contains('Start marker not received')));
+    expect(engineDetail(status), isNot(contains('未收到启动标记')));
     expect(EngineFailureCard.visibleFor(status), false);
   });
 
@@ -233,7 +233,7 @@ void main() {
   });
 
   test('an ordinary classified exit keeps its structured failure despite an error string', () {
-    final status = _status(phase: RuntimePhase.error, error: 'KH Go exited unexpectedly (code 1)', failure: _latest());
+    final status = _status(phase: RuntimePhase.error, error: 'DSH exited unexpectedly (code 1)', failure: _latest());
     expect(EngineFailureCard.visibleFor(status), true);
     expect(engineDetail(status), contains('old-plugin'));
     expect(EngineStatusView.of(_state(status)).label, appL10n.phoneEngineStartupFailed);
@@ -241,7 +241,7 @@ void main() {
 
   test('a fresh launchFailed on the normal exit path retains its execution diagnosis', () {
     final latest = _latest(kind: FailureKind.launchFailed);
-    final status = _status(phase: RuntimePhase.error, error: 'KH Go exited unexpectedly (code 126)', failure: latest);
+    final status = _status(phase: RuntimePhase.error, error: 'DSH exited unexpectedly (code 126)', failure: latest);
     expect(EngineFailureCard.visibleFor(status), true);
     expect(EngineStatusView.of(_state(status)).label, appL10n.phoneFailureLaunch);
     expect(engineDetail(status), contains(_execError));
@@ -371,7 +371,7 @@ void main() {
     );
   });
 
-  for (final locale in [AppLocale.en, AppLocale.en]) {
+  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
     testWidgets('failed-cleanup banner stays readable with large text in $locale', (tester) async {
       AppLocale.use(locale);
       await pump(tester, _status(safe: true), home: banner, scale: 2, narrow: true);

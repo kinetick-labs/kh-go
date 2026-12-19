@@ -1,4 +1,4 @@
-// A local dsh-go plugin. Runs inside the KH Go engine (Node); the dsh-go app draws
+// A local dsh-go plugin. Runs inside the DSH engine (Node); the dsh-go app draws
 // what package.json "dshGo" declares and calls these handlers when tapped.
 export const name = 'local-my-plugin'
 

@@ -159,7 +159,7 @@ private final class CaptureController: UIViewController {
         for size in ["small", "medium", "large"] {
           let state = PetOverlayState(["state": name, "tier": name == "juggling" ? 2 : 3,
             "packId": packID, "size": size,
-            "bubble": ["id": "fixture", "text": "Test · Waiting for your confirmation", "untilMs": 10000]])
+            "bubble": ["id": "fixture", "text": "测试 · Waiting for your confirmation", "untilMs": 10000]])
           let animation = pack.primary(state: name, tier: state.tier)
           let frame = PetOverlayFrameSelection(animation: animation,
             index: animation.frames.count / 2, nextMilliseconds: nil)

@@ -1944,7 +1944,7 @@ class L10nEs extends L10n {
   String get agentBackendGroup => 'Motor de agentes';
 
   @override
-  String get agentBackendDsh => 'KH Go';
+  String get agentBackendDsh => 'DSH';
 
   @override
   String get agentBackendDshSubtitle => 'Integrado en KH Go';
@@ -21591,7 +21591,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneLocalOcrSummary =>
-      'Reconocimiento local; los resultados pueden enviarse al modelo y el SDK recopila estadísticas de uso.';
+      'Reconocimiento en el dispositivo con modelos locales; los resultados pueden ir a tu modelo.';
 
   @override
   String get phoneLocalOcrPrivacyDetails => 'Detalles de privacidad';
@@ -21846,11 +21846,11 @@ class L10nEs extends L10n {
 
   @override
   String get phoneLocalOcrDisclosure =>
-      'El reconocimiento se realiza en el dispositivo; las capturas y el texto no se envían a Google. El SDK de Google recopila estadísticas como modelo, versión de app y latencia.';
+      'Funciona en el dispositivo con los modelos PP-OCRv4 incluidos; las capturas y el texto permanecen en este teléfono salvo que los envíes a tu modelo configurado.';
 
   @override
   String get phoneLocalOcrDetails =>
-      'Activado por defecto. Al desactivarlo no se carga ni inicializa el SDK de OCR ni se inician nuevos reconocimientos (los que estén en curso pueden terminar). El emparejamiento QR de Remote inicializa el SDK compartido de forma independiente sin activar el reconocimiento de texto.\n\nLas capturas y el texto reconocido pueden enviarse al modelo configurado. Desactivarlo no desinstala el SDK ni garantiza borrar o detener el envío de estadísticas recopiladas anteriormente.';
+      'Activado por defecto. Si lo desactivas, la OCR no cargará los modelos ni iniciará nuevas ejecuciones (las que estén en curso pueden terminar). El emparejamiento QR de Remote usa zxing-cpp de forma independiente sin activar la OCR.\n\nLas capturas y el texto reconocido pueden enviarse a tu modelo configurado. Los modelos permanecen en el APK; volver a activarlo no requiere descargar nada.';
 
   @override
   String get phoneBackgroundParallelTitle => 'Límite de tareas en segundo plano';
@@ -28645,11 +28645,11 @@ class L10nEs extends L10n {
 
   @override
   String get shellUsagePrivacyStats =>
-      'Las estadísticas anónimas están activadas por defecto y nunca incluyen chats, archivos ni datos de cuenta. Puedes desactivarlas en Ajustes › Privacidad y compartir.';
+      'KH Go no envía estadísticas de uso. Esta compilación no incluye ningún SDK de analítica ni telemetría.';
 
   @override
   String get shellUsagePrivacyAndroid =>
-      'Aunque desactives las estadísticas anónimas, Android sigue informando actividad diaria básica. El reconocimiento de texto y el emparejamiento por QR usan Google ML Kit, cuyo SDK puede enviar sus propias métricas a Google con independencia de este ajuste.';
+      'El reconocimiento de texto y el emparejamiento QR funcionan por completo en el dispositivo con modelos locales; no se enlaza ningún SDK de Google.';
 
   @override
   String get shellSearchChats => 'Buscar chats';
@@ -36646,7 +36646,7 @@ class L10nEs extends L10n {
 
   @override
   String get usageStatsFooter =>
-      'Solo registra recuentos de funciones, consumo de tokens e información de dispositivo/versión; sin chats, tarjetas, archivos ni cuentas. No controla las estadísticas de Google ML Kit SDK.';
+      'Solo cubre recuentos de funciones de KH Go, uso de tokens e información de dispositivo/versión: sin chats, tarjetas, archivos ni cuentas. Solo se ejecuta en este dispositivo.';
 
   @override
   String get usageNoticeBody => 'Sin chats ni datos personales.\nDesactívalo cuando quieras.';

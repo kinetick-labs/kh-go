@@ -26,7 +26,7 @@ final _files = <String, List<int>>{
   'runtime/cubism-framework.js': utf8.encode('fw'),
   'character/m.model3.json': utf8.encode('{}'),
   'character/m.moc3': [1, 2, 3],
-  'character/character.json': utf8.encode('{name: Whale Girl}'),
+  'character/character.json': utf8.encode('{"name":"鲸鱼娘"}'),
 };
 
 String get _runtime => runtimeDigest({
@@ -138,13 +138,13 @@ void main() {
   testWidgets('the first time, the pack inside the app unpacks while she swims over', (tester) async {
     await open(tester, () async => _zip());
     await tester.pump();
-    expect(find.text('Import asset pack'), findsNothing);
+    expect(find.text('导入素材包'), findsNothing);
     await settle(tester, until: installationSettled);
     expect(find.byKey(stageKey), findsOneWidget);
     expect(installed(), isTrue);
     // Straight on to her: the stage loading, no setup screen in between.
-    expect(find.text("She's swimming over…"), findsOneWidget);
-    expect(find.text('Bring her home'), findsNothing);
+    expect(find.text('她正在游过来…'), findsOneWidget);
+    expect(find.text('接她回家'), findsNothing);
     // Nothing left lying around next to her folder.
     expect(temporaryPacks(), isEmpty);
     await close(tester);
@@ -153,16 +153,16 @@ void main() {
   testWidgets('after the person removed it, it waits to be asked for', (tester) async {
     SharedPreferences.setMockInitialValues({'companion_pack_removed': true});
     await open(tester, () async => _zip());
-    await settle(tester, until: () => find.text('Bring her home').evaluate().isNotEmpty);
-    expect(find.text('Bring her home'), findsNWidgets(2));
-    expect(find.text('Import another pack'), findsOneWidget);
+    await settle(tester, until: () => find.text('接她回家').evaluate().isNotEmpty);
+    expect(find.text('接她回家'), findsOneWidget);
+    expect(find.text('导入别的素材包'), findsOneWidget);
     expect(installed(), isFalse);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Bring her home'));
+    await tester.tap(find.text('接她回家'));
     await settle(tester, until: installationSettled);
     expect(find.byKey(stageKey), findsOneWidget);
     expect(installed(), isTrue);
-    expect(find.text("She's swimming over…"), findsOneWidget);
+    expect(find.text('她正在游过来…'), findsOneWidget);
     expect(temporaryPacks(), isEmpty);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('companion_pack_removed'), isNull);
@@ -176,14 +176,14 @@ void main() {
     ];
     await IOOverrides.runWithIOOverrides(() async {
       await open(tester, () async => _zip());
-      await settle(tester, until: () => find.text('Bring her home').evaluate().isNotEmpty);
-      expect(find.text('Bring her home'), findsNWidgets(2));
+      await settle(tester, until: () => find.text('接她回家').evaluate().isNotEmpty);
+      expect(find.text('接她回家'), findsOneWidget);
       expect(installed(), isFalse);
       expect(leftovers(), isEmpty);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Bring her home'));
+      await tester.tap(find.text('接她回家'));
       await settle(tester, rounds: 10);
-      expect(find.text('Bring her home'), findsNWidgets(2));
+      expect(find.text('接她回家'), findsOneWidget);
       expect(leftovers(), isEmpty);
       await close(tester);
     }, _FailingWrites());
@@ -191,10 +191,10 @@ void main() {
 
   testWidgets('a build without one asks for a zip, as before', (tester) async {
     await open(tester, () async => null);
-    await settle(tester, until: () => find.text('Import asset pack').evaluate().isNotEmpty);
-    expect(find.text('Import asset pack'), findsOneWidget);
-    expect(find.text('Bring her home'), findsOneWidget);
-    expect(find.text('Import another pack'), findsNothing);
+    await settle(tester, until: () => find.text('导入素材包').evaluate().isNotEmpty);
+    expect(find.text('导入素材包'), findsOneWidget);
+    expect(find.text('接她回家'), findsNothing);
+    expect(find.text('导入别的素材包'), findsNothing);
     await close(tester);
   });
 }

@@ -1,4 +1,4 @@
-// Launch screen goldens, light and dark: the hand-over frame (the system splash redrawn), then the
+// 启动画面 goldens, light and dark: the hand-over frame (the system splash redrawn), then the
 // whale's story at its turns: the icon dropping in, the shadow under the water, the breach, the
 // blow and the bead, the whale's outline becoming the mark's, the letters coming up, the lockup at
 // rest. Drawn with the shipped launcher icon.

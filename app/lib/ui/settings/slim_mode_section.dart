@@ -1,4 +1,4 @@
-// Settings › Interface › Simple mode: one switch per part of the app it can put away
+// 设置 › 界面 › 精简模式: one switch per part of the app it can put away
 // (lib/state/slim_mode_state.dart). First run's step names them the same way
 // (ui/onboarding/slim_step.dart).
 
@@ -40,16 +40,16 @@ extension SlimFeatureText on SlimFeature {
 }
 
 /// ```
-///   Compact mode
+///   精简模式
 ///   ╭──────────────────────────────────╮
-///   │ ♡  Companion Home (●) │
-///   │    Her room, resident, and porch │
-///   │ ▢  Tavern (●) │
-///   │ ☺  Desktop Pet () │
-///   │ ⌂  Whale Isle Cards (●) │
-///   │ ⚇  Community (●) │
+///   │ ♡  伙伴小屋                 (●)  │
+///   │    她的房间、常驻和门廊            │
+///   │ ▢  酒馆                     (●)  │
+///   │ ☺  桌宠                     ( )  │
+///   │ ⌂  鲸屿卡片                 (●)  │
+///   │ ⚇  社区                     (●)  │
 ///   ╰──────────────────────────────────╯
-///   Only enabled ones appear. Disabled ones are hidden from the sidebar, settings, and tips...
+///   开着的才会出现。关掉的会从侧栏、设置和小技巧里收起…
 /// ```
 class SlimModeSection extends ConsumerWidget {
   const SlimModeSection({super.key});

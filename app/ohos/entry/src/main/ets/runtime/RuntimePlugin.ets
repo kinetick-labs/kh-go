@@ -88,31 +88,31 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       hilog.warn(0x3F00, 'DshRuntime', '%{public}s failed with %{public}s after %{public}d ms', call.method,
         error instanceof RuntimeChannelError ? error.code : 'ohos_runtime_error', Date.now() - began);
       if (error instanceof RuntimeChannelError) result.error(error.code, error.message, null);
-      else result.error('ohos_runtime_error', 'The HarmonyOS local runtime operation failed; check status or reopen the app.', null);
+      else result.error('ohos_runtime_error', '鸿蒙本机运行时操作失败，请查看状态或重新打开 App。', null);
     });
   }
 
   private async handle(call: MethodCall, result: MethodResult): Promise<void> {
-    if (this.controller === null) throw new RuntimeChannelError('ohos_detached', 'The runtime channel has been disconnected.');
+    if (this.controller === null) throw new RuntimeChannelError('ohos_detached', '运行时通道已解除连接。');
     const controller = this.controller;
     if (call.method === 'backgroundProtection') { result.success(await controller.backgroundProtection()); return; }
     // TASK_KEEPING eligibility comes from the signed build/ACL, not an App settings toggle.
     if (call.method === 'openBackgroundProtectionSettings') { result.success(false); return; }
     if (call.method === 'setBackgroundProtection') {
       const enabled: Any = call.argument('taskEnabled');
-      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_background_arguments', 'The background task protection switch must be a boolean.');
+      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_background_arguments', '后台任务保护开关必须是布尔值。');
       result.success(await controller.setBackgroundProtection(enabled)); return;
     }
     if (call.method === 'getIdleDiagnostics') { result.success(controller.getIdleDiagnostics()); return; }
     if (call.method === 'setIdleDiagnosticsEnabled') {
       const enabled: Any = call.argument('enabled');
-      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_idle_diagnostics_arguments', 'The idle diagnostics switch must be a boolean.');
+      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_idle_diagnostics_arguments', '空闲诊断开关必须是布尔值。');
       result.success(controller.setIdleDiagnosticsEnabled(enabled)); return;
     }
     if (call.method === 'guestRoot') { result.success(controller.paths.guestRoot); return; }
     if (call.method === 'reopenApp') {
       const ability = this.ability?.getAbility();
-      if (ability === undefined) throw new RuntimeChannelError('ohos_no_ability', 'Please return to the app window before reopening the App.');
+      if (ability === undefined) throw new RuntimeChannelError('ohos_no_ability', '请先回到应用窗口再重新打开 App。');
       try { this.phone?.retire(); } finally { await controller.stop(); }
       const info = ability.context.abilityInfo;
       try {
@@ -124,7 +124,7 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       result.success(null); return;
     }
     if (call.method === 'installManagedSkill') {
-      if (this.owner === null) throw new RuntimeChannelError('ohos_detached', 'The runtime channel has been disconnected.');
+      if (this.owner === null) throw new RuntimeChannelError('ohos_detached', '运行时通道已解除连接。');
       const args = new Map<string, Object | null>();
       for (const key of ['requestId', 'expectedRoot', 'expectedToken', 'expectedGeneration', 'name', 'files']) {
         args.set(key, (call.argument(key) ?? null) as Object | null);
@@ -140,7 +140,7 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       result.success(null); return;
     }
     if (call.method === 'phoneAttach') {
-      if (this.phone === null) throw new RuntimeChannelError('ohos_detached', 'The phone tool channel has been disconnected.');
+      if (this.phone === null) throw new RuntimeChannelError('ohos_detached', '手机工具通道已解除连接。');
       result.success(await this.phone.attach(call.argument('enabled') === true)); return;
     }
     if (call.method === 'phoneRetire') {
@@ -151,13 +151,13 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       result.success(null); return;
     }
     if (call.method === 'phoneExecute' || call.method === 'phoneHandoffContinue' || call.method === 'phoneCancel' || call.method === 'phoneCheck') {
-      if (this.phone === null) throw new RuntimeChannelError('ohos_detached', 'The phone tool channel has been disconnected.');
+      if (this.phone === null) throw new RuntimeChannelError('ohos_detached', '手机工具通道已解除连接。');
       const engine: Any = call.argument('engineId'); const generation: Any = call.argument('bridgeGeneration');
       const id: Any = call.argument('requestId'); const nonce: Any = call.argument('executionNonce');
       if (typeof engine !== 'string' || typeof generation !== 'number' || !Number.isSafeInteger(generation) ||
         generation <= 0 || engine.length === 0 || engine.length > 128 || typeof id !== 'string' || typeof nonce !== 'string' ||
         id.length === 0 || id.length > 64 || nonce.length === 0 || nonce.length > 64) {
-        throw new RuntimeChannelError('ohos_phone_request', 'Invalid phone operation identity format.');
+        throw new RuntimeChannelError('ohos_phone_request', '手机操作身份格式无效。');
       }
       const key: HostPhoneKey = { engineId: engine, bridgeGeneration: generation, requestId: id, executionNonce: nonce };
       if (call.method === 'phoneExecute') result.success(await this.phone.execute(key));
@@ -169,7 +169,7 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
     if (call.method === 'reset') {
       const keep: Any = call.argument('keep') ?? [];
       const reinstall: Any = call.argument('reinstall') ?? false;
-      if (!Array.isArray(keep) || typeof reinstall !== 'boolean') throw new RuntimeChannelError('ohos_reset_arguments', 'Invalid reset parameter.');
+      if (!Array.isArray(keep) || typeof reinstall !== 'boolean') throw new RuntimeChannelError('ohos_reset_arguments', '重置参数无效。');
       try { this.phone?.retire(); } finally { await controller.reset(keep as string[], reinstall); }
       return;
     }
@@ -181,21 +181,21 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
     if (call.method === 'getLinuxStatus') { result.success(await controller.getLinuxStatus()); return; }
     if (call.method === 'setLinuxEnabled') {
       const enabled: Any = call.argument('enabled');
-      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_linux_arguments', 'The Linux switch must be a boolean.');
+      if (typeof enabled !== 'boolean') throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 开关必须是布尔值。');
       result.success(await controller.setLinuxEnabled(enabled)); return;
     }
     if (call.method === 'setLinuxProxy') {
       const raw: Any = call.argument('proxy');
-      if (!(raw instanceof Map)) throw new RuntimeChannelError('ohos_linux_arguments', 'Linux proxy parameter is invalid.');
+      if (!(raw instanceof Map)) throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 代理参数无效。');
       const values = raw as Map<string, Object>;
       values.forEach((value: Object, key: string): void => {
         if (!['mode', 'httpProxy', 'httpsProxy', 'noProxy'].includes(key) || typeof value !== 'string') {
-          throw new RuntimeChannelError('ohos_linux_arguments', 'Linux proxy parameter is invalid.');
+          throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 代理参数无效。');
         }
       });
       const mode = values.get('mode');
       if (typeof mode !== 'string' || !['inherit', 'direct', 'manual'].includes(mode)) {
-        throw new RuntimeChannelError('ohos_linux_arguments', 'Linux proxy mode is invalid.');
+        throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 代理模式无效。');
       }
       const proxy: LinuxProxyConfiguration = { mode: mode };
       if (values.has('httpProxy')) proxy.httpProxy = values.get('httpProxy') as string;
@@ -213,11 +213,11 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       if (typeof instance !== 'string' || typeof attempt !== 'string' || typeof id !== 'number' ||
           !Number.isSafeInteger(id) || id < 1 || !Array.isArray(argv) || typeof cwd !== 'string' ||
           typeof input !== 'string' || !(env instanceof Map)) {
-        throw new RuntimeChannelError('ohos_linux_arguments', 'Linux job parameters or request identity are invalid.');
+        throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 作业参数或请求身份无效。');
       }
       const environmentFields: string[] = [];
       (env as Map<string, Object>).forEach((value: Object, key: string): void => {
-        if (typeof key !== 'string' || typeof value !== 'string') throw new RuntimeChannelError('ohos_linux_arguments', 'Linux environment value must be a string.');
+        if (typeof key !== 'string' || typeof value !== 'string') throw new RuntimeChannelError('ohos_linux_arguments', 'Linux 环境值必须是字符串。');
         environmentFields.push(JSON.stringify(key) + ':' + JSON.stringify(value));
       });
       // JSON parsing creates own data properties, including a legal __proto__
@@ -266,7 +266,7 @@ export class RuntimePlugin implements FlutterPlugin, MethodCallHandler, StreamHa
       case 'setDirectEngine': case 'requestStorage':
       case 'openAllFilesAccess': case 'batteryExempt': case 'requestBatteryExempt': case 'backgroundSettings':
       case 'openBackgroundSettings': case 'openVendorSettings': case 'voiceModelLine':
-        throw new RuntimeChannelError('ohos_unsupported', `HarmonyOS on-device does not yet support ${call.method}; for files use the system picker, and other tasks can be handed to a connected computer.`);
+        throw new RuntimeChannelError('ohos_unsupported', `鸿蒙本机尚不支持 ${call.method}；文件请用系统选择器，其他任务可交给已连接的电脑。`);
       default: result.notImplemented();
     }
   }

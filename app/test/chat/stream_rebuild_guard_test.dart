@@ -112,7 +112,7 @@ List<Map<String, Object?>> _history() {
     });
   }
   ev('turn/start', {'turn': 4});
-  prompt('Question 4');
+  prompt('第 4 个问题');
   step(4, 1, call: 'c4');
   return log;
 }
@@ -282,7 +282,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Answer'));
+    g.chunk(const TextDeltaChunk(0, '回答'));
     g.chunk(const ToolCallDeltaChunk(1, id: 'live-call', name: 'bash', argumentsDelta: '{'));
     await g.settle(tester);
     expect(
@@ -296,19 +296,19 @@ void main() {
       await g.settle(tester);
     });
     final title = await _count(() async {
-      g.log('session/title', {'title': 'New title'});
+      g.log('session/title', {'title': '新的标题'});
       await g.settle(tester);
     });
     debugPrint('[GUARD] unchanged draft metadata: status=$status title=$title');
     expect(status.done, 0, reason: 'an unchanged live projection must not rebuild historical rows');
     expect(status.derivations, 0);
-    expect(g.state.title, 'New title');
+    expect(g.state.title, '新的标题');
     expect(g.state.items, same(items));
     expect(tester.takeException(), isNull);
-    g.chunk(const TextDeltaChunk(0, 'Continue'));
+    g.chunk(const TextDeltaChunk(0, '继续'));
     await g.settle(tester);
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'AnswerContinue');
-    expect(items.whereType<AssistantChatItem>().last.text, 'Answer');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, '回答继续');
+    expect(items.whereType<AssistantChatItem>().last.text, '回答');
     await g.unmount(tester);
   });
 
@@ -319,7 +319,7 @@ void main() {
     g.snapshot(queued: queued);
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
     expect(g.state.pending, hasLength(queued.length));
     expect(find.byType(UserBubble), findsWidgets);
@@ -349,7 +349,7 @@ void main() {
   });
 
   testWidgets('a streaming reply with queued messages derives no rows per delta', (tester) async {
-    await streamText(tester, queued: ['Queued one', 'Queued two']);
+    await streamText(tester, queued: ['排队一', '排队二']);
   });
 
   testWidgets('text deltas leave the jump button alone', (tester) async {
@@ -359,7 +359,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
 
     // The Positioned that owns the floating button stays in both trees.
@@ -376,13 +376,13 @@ void main() {
     };
     try {
       for (var i = 0; i < _deltas; i++) {
-        g.chunk(const TextDeltaChunk(0, 'char'));
+        g.chunk(const TextDeltaChunk(0, '字'));
         await tester.pump(const Duration(milliseconds: 32));
       }
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
     debugPrint('[GUARD] jump button builds=$builds for $_deltas text deltas');
     expect(builds, 0);
     await g.unmount(tester);
@@ -395,23 +395,23 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const ReasoningDeltaChunk(0, 'Thinking'));
+    g.chunk(const ReasoningDeltaChunk(0, '思考'));
     await g.settle(tester);
     final row = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.streaming);
     final pill = find.descendant(of: row, matching: find.byType(ThinkingPill));
     expect(tester.widget<ThinkingPill>(pill).active, isTrue);
 
     g.chunk(const BlockStartChunk(1, 'text'));
-    g.chunk(const TextDeltaChunk(1, 'Ans'));
+    g.chunk(const TextDeltaChunk(1, '答'));
     await g.settle(tester);
     final stable = tester.widget<ThinkingPill>(pill);
     expect(stable.active, isFalse);
     for (var i = 0; i < 3; i++) {
-      g.chunk(const TextDeltaChunk(1, 'char'));
+      g.chunk(const TextDeltaChunk(1, '字'));
       await tester.pump(const Duration(milliseconds: 32));
       expect(tester.widget<ThinkingPill>(pill), same(stable));
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Anscharcharchar');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, '答字字字');
     await g.unmount(tester);
   });
 
@@ -423,7 +423,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
     final initialMediaBuilds = media.builds;
     media.builds = 0;
@@ -441,7 +441,7 @@ void main() {
     expect(initialMediaBuilds, 0);
     expect(media.builds, 0, reason: 'observe without keeping the auto-disposed projection alive');
     // A literal image marker exercises the observer without loading an image.
-    g.chunk(const TextDeltaChunk(0, 'here there is ![unclosed'));
+    g.chunk(const TextDeltaChunk(0, ' 这里有 ![未闭合'));
     await g.settle(tester);
     expect(media.builds, greaterThan(0));
     expect(tester.takeException(), isNull);
@@ -455,7 +455,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
 
     final history = find.byType(SliverList).first;
@@ -473,13 +473,13 @@ void main() {
     };
     try {
       for (var i = 0; i < _deltas; i++) {
-        g.chunk(const TextDeltaChunk(0, 'char'));
+        g.chunk(const TextDeltaChunk(0, '字'));
         await tester.pump(const Duration(milliseconds: 32));
       }
     } finally {
       debugOnRebuildDirtyWidget = previous;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
     expect(builds, 0);
 
     SharedPreferences.setMockInitialValues({});
@@ -497,7 +497,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
 
     final forward = tester.element(find.byType(SliverList).last);
@@ -522,14 +522,14 @@ void main() {
     final fixed = completed.widget;
     var previous = active.widget;
     for (var i = 0; i < _deltas; i++) {
-      g.chunk(const TextDeltaChunk(0, 'char'));
+      g.chunk(const TextDeltaChunk(0, '字'));
       await tester.pump(const Duration(milliseconds: 32));
       expect(forwardChild(tool), same(completed));
       expect(completed.widget, same(fixed));
       expect(active.widget, isNot(same(previous)));
       previous = active.widget;
     }
-    expect(g.state.items.whereType<AssistantChatItem>().last.text, 'Start${'char' * _deltas}');
+    expect(g.state.items.whereType<AssistantChatItem>().last.text, '开始${'字' * _deltas}');
     await g.unmount(tester);
   });
 
@@ -537,10 +537,10 @@ void main() {
     final g = _Guard();
     addTearDown(g.dispose);
     await g.mount(tester);
-    g.snapshot(queued: ['Queued one']);
+    g.snapshot(queued: ['排队一']);
     await g.settle(tester);
     g.startStream();
-    g.chunk(const ReasoningDeltaChunk(0, 'Need to look at the directory first'));
+    g.chunk(const ReasoningDeltaChunk(0, '要先看一下目录'));
     g.chunk(const BlockStartChunk(1, 'tool-call'));
     g.chunk(const ToolCallDeltaChunk(1, id: 'c5', name: 'bash', argumentsDelta: '{"command": "ls'));
     await g.settle(tester);
@@ -571,7 +571,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const ReasoningDeltaChunk(0, 'Getting ready to write the file'));
+    g.chunk(const ReasoningDeltaChunk(0, '准备写文件'));
     g.chunk(const BlockStartChunk(1, 'tool-call'));
     g.chunk(const ToolCallDeltaChunk(1, id: 'c5', name: 'write', argumentsDelta: '{"path":"a.dart","content":"'));
     await g.settle(tester);
@@ -614,7 +614,7 @@ void main() {
     g.snapshot();
     await g.settle(tester);
     g.startStream();
-    g.chunk(const TextDeltaChunk(0, 'Start'));
+    g.chunk(const TextDeltaChunk(0, '开始'));
     await g.settle(tester);
     media.clear();
     modes.clear();
@@ -646,18 +646,18 @@ void main() {
   });
 
   testWidgets('a language switch reaches the kept rows', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     final h = PendingNoticeHarness();
     addTearDown(h.dispose);
     await h.mount(tester);
     h.snapshot([
-      pendingMessage(text: 'Queued message', source: {'kind': 'user'}),
+      pendingMessage(text: '排队的消息', source: {'kind': 'user'}),
     ], slot: 'next-turn');
     h.running(true);
     await h.settle(tester);
-    expect(find.text('Queued · Next turn'), findsOneWidget);
-    expect(find.text('Send now'), findsOneWidget);
-    expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('排队中 · 本轮结束后发送'), findsOneWidget);
+    expect(find.text('立即发送'), findsOneWidget);
+    expect(find.text('撤回'), findsOneWidget);
 
     // As app.dart does: switch, then rebuild every element (no inherited
     // change, and nothing in the chat changed).
@@ -672,5 +672,6 @@ void main() {
     expect(find.text('Queued · Next turn'), findsOneWidget);
     expect(find.text('Send now'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
+    expect(find.text('撤回'), findsNothing);
   });
 }

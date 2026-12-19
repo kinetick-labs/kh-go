@@ -37,13 +37,13 @@ Future<void> _open(WidgetTester tester, Widget Function(BuildContext) builder) a
         builder: (context) => Scaffold(
           body: TextButton(
             onPressed: () => showAppSheet<void>(context, builder: builder),
-            child: const Text('Open'),
+            child: const Text('打开'),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('Open'));
+  await tester.tap(find.text('打开'));
   await tester.pump();
 }
 
@@ -74,10 +74,10 @@ void main() {
   });
 
   testWidgets('a drag stops the blur at once, and letting go brings it back', (tester) async {
-    await _open(tester, (_) => const SizedBox(height: 240, child: Text('Content')));
+    await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
     expect(_blurring(tester), isTrue);
-    final finger = await tester.startGesture(tester.getCenter(find.text('Content')));
+    final finger = await tester.startGesture(tester.getCenter(find.text('内容')));
     await finger.moveBy(const Offset(0, 30));
     await tester.pump();
     await finger.moveBy(const Offset(0, 10));
@@ -90,30 +90,30 @@ void main() {
   });
 
   testWidgets('going down it does not blur either', (tester) async {
-    await _open(tester, (_) => const SizedBox(height: 240, child: Text('Content')));
+    await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.text('Content'))).pop();
+    Navigator.of(tester.element(find.text('内容'))).pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
     expect(_blurring(tester), isFalse);
     await tester.pumpAndSettle();
-    expect(find.text('Content'), findsNothing);
+    expect(find.text('内容'), findsNothing);
   });
 
   testWidgets('a held sheet under the finger does not blur either', (tester) async {
-    final draft = TextEditingController(text: 'Unsaved');
+    final draft = TextEditingController(text: '未保存');
     addTearDown(draft.dispose);
     await _open(
       tester,
       (_) => DiscardGuard(
         listenable: draft,
         isDirty: () => draft.text.isNotEmpty,
-        child: const SizedBox(height: 240, child: Text('Content')),
+        child: const SizedBox(height: 240, child: Text('内容')),
       ),
     );
     await tester.pumpAndSettle();
     expect(_blurring(tester), isTrue);
-    final finger = await tester.startGesture(tester.getCenter(find.text('Content')));
+    final finger = await tester.startGesture(tester.getCenter(find.text('内容')));
     await finger.moveBy(const Offset(0, 30));
     await tester.pump();
     await finger.moveBy(const Offset(0, 10));
@@ -128,15 +128,15 @@ void main() {
   testWidgets('remove animations: glass from the first frame', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await _open(tester, (_) => const SizedBox(height: 240, child: Text('Content')));
+    await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     expect(_blurring(tester), isTrue);
     expect(_settled(tester), 1);
   });
 
   testWidgets('at rest the glass is the plain glass', (tester) async {
-    await _open(tester, (_) => const SizedBox(height: 240, child: Text('Content')));
+    await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
-    final glass = DshSurfaces.of(tester.element(find.text('Content'))).glass(GlassTier.sheet);
+    final glass = DshSurfaces.of(tester.element(find.text('内容'))).glass(GlassTier.sheet);
     final fill = find.descendant(of: find.byType(GlassSurface), matching: find.byType(DecoratedBox));
     final decoration = tester.widgetList<DecoratedBox>(fill).first.decoration as ShapeDecoration;
     expect(decoration.color, glass.fill);

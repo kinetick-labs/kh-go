@@ -1,5 +1,5 @@
 // A Bot's or a group's memory on its details page: the summary, every entry
-// (tap to edit or remove), and "Add memory".
+// (tap to edit or remove), and 「添加记忆」.
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -256,7 +256,7 @@ IconData _scopeIcon(String scope) => switch (scope) {
   _ => AppIcons.bookmark,
 };
 
-///  "Team · Written by you · 2026-10-24".
+/// 「团队 · 你写的 · 2026-10-24」.
 String _entryMeta(DsBotMemoryEntry entry) => [
   switch (entry.scope) {
     'team' => appL10n.botsTeam,

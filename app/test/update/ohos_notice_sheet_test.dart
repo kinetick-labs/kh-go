@@ -66,6 +66,7 @@ Future<void> _pump(WidgetTester tester, Widget child, _Notice notice) async {
 }
 
 void main() {
+  setUp(() => AppLocale.use(AppLocale.en));
   final l10n = lookupL10n(AppLocale.en);
   const page = 'https://updates.example/ohos/releases/1.2.0';
 

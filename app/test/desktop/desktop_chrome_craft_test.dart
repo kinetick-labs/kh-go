@@ -393,7 +393,7 @@ void main() {
       // Agents-only host must never query DSH session/list and must not show skeleton.
       expect(agentsCarrier.listCalls, 0);
       expect(find.bySemanticsLabel('正在加载对话'), findsNothing);
-      expect(find.text('启动 DSH 后，对话会列在这里'), findsOneWidget);
+      expect(find.text('启动 KH Go 后，对话会列在这里'), findsOneWidget);
 
       // Upgrading to a live DSH client on the same HostRef settles cleanly to empty state.
       final container = ProviderScope.containerOf(tester.element(find.byType(DrawerSessionList)));

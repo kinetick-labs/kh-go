@@ -87,7 +87,7 @@ class _ArchiveLauncher extends ConsumerWidget {
           onPicked(id);
           ref.read(currentSessionProvider.notifier).select(id);
         },
-        child: const Text('Open archive'),
+        child: const Text('打开归档'),
       ),
     ),
   );
@@ -107,7 +107,7 @@ void main() {
       final oldHost = _Carrier();
       final nextHost = _Carrier();
       for (final host in [oldHost, nextHost]) {
-        host.seedSession('a1', 'Archived old conversation', DateTime(2026, 10, 1));
+        host.seedSession('a1', '归档的旧对话', DateTime(2026, 10, 1));
         host.archived = ['a1'];
       }
       final old = _Client(oldHost);
@@ -151,7 +151,7 @@ void main() {
 
         await _frames(tester);
         final c = ProviderScope.containerOf(tester.element(find.byType(_ArchiveLauncher)));
-        await tester.tap(find.text('Open archive'));
+        await tester.tap(find.text('打开归档'));
         await _frames(tester);
         expect(opens, 1);
         expect(c.read(localConnectionProvider).value?.client, same(old));
@@ -189,13 +189,13 @@ void main() {
         // The user opens the sheet only after the initial connection transition.
         await tester.tap(find.byType(SearchResultTile));
         await _frames(tester);
-        expect(find.text('Restore and open'), findsOneWidget);
+        expect(find.text('恢复并打开'), findsOneWidget);
         if (!restoreAfterReady) {
           expect(c.read(activeConnectionProvider).isLoading, isTrue);
           expect(c.read(activeConnectionProvider).value?.client, same(old));
           expect(opening.isCompleted, isFalse);
         }
-        await tester.tap(find.text('Restore and open'));
+        await tester.tap(find.text('恢复并打开'));
         await _frames(tester);
         // Actual fake-service processing is separate from reaching the old API.
         expect(oldHost.argsOf('workspace/unarchiveSession'), isEmpty);

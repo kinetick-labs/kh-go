@@ -9,16 +9,16 @@ const _notification = {
   'id': 'notice-1',
   'createdAt': '2026-12-12T12:00:00+08:00',
   'displayUntil': null,
-  'title': 'Account notification',
-  'body': 'Notification body',
+  'title': '账户通知',
+  'body': '通知正文',
   'actions': [
     {
-      'label': 'View account',
+      'label': '查看账户',
       'style': 'primary',
       'target': {'type': 'app_route', 'name': 'account'},
     },
     {
-      'label': 'Ignore',
+      'label': '忽略',
       'style': 'secondary',
       'target': {'type': 'dismiss'},
     },
@@ -62,8 +62,8 @@ void main() {
     expect(notice.id, 'notice-1');
     expect(notice.createdAt, '2026-12-12T12:00:00+08:00');
     expect(notice.displayUntil, isNull);
-    expect(notice.title, 'Account notification');
-    expect(notice.body, 'Notification body');
+    expect(notice.title, '账户通知');
+    expect(notice.body, '通知正文');
     expect(notice.actions.first.target, AccountNotificationTarget.account);
     expect(notice.actions.last.target, AccountNotificationTarget.dismiss);
     expect(notice.actions.first.style, 'primary');

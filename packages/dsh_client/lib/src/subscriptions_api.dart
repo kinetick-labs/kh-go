@@ -1,7 +1,7 @@
 /// Subscription sign-in through dsh-app's engine-side auth bridge
 /// (`@dsh-app/auth`, service `appAuth`).
 ///
-/// KH Go 0.2.1 already carries both sign-in flows: the built-in `llm-pi-ai`
+/// DSH 0.2.1 already carries both sign-in flows: the built-in `llm-pi-ai`
 /// adapter registers one authorization flow per pi-ai provider that has a
 /// login (`llm-pi-ai/openai-codex`, `llm-pi-ai/anthropic`) and stores the
 /// grant in the local credential store. It does not expose "begin a sign-in"

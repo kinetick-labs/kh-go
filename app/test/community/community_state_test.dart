@@ -22,11 +22,11 @@ void main() {
     test('reads every section and drops what it cannot use', () {
       final feed = CommunityFeed.parse(sampleFeed());
       expect(feed.revision, 7);
-      expect(feed.tagline, 'Open-source project; stars welcome');
+      expect(feed.tagline, '开源项目，欢迎点星');
       expect(feed.plugins.map((p) => p.name), ['novel-writer', 'dsh-approval-gate', 'not-in-the-index']);
       expect(feed.prompts, hasLength(4));
-      expect(feed.prompts[1].prompt, 'Help me explain this error:\n\n', reason: 'trailing blank lines kept for the paste');
-      expect(feed.groups.map((g) => g.title), ['QQ group', 'WeChat Official Account', 'Telegram'], reason: 'empty and http links dropped');
+      expect(feed.prompts[1].prompt, '帮我解释这段报错：\n\n', reason: 'trailing blank lines kept for the paste');
+      expect(feed.groups.map((g) => g.title), ['QQ 交流群', '微信公众号', 'Telegram'], reason: 'empty and http links dropped');
       expect(feed.groups[0].copy, '123456789');
       expect(feed.groups[1].qrData, 'https://example.com/wechat');
       expect(feed.groups[2].qrData, 'https://t.me/example', reason: 'the link is the QR by default');
@@ -38,7 +38,7 @@ void main() {
       expect(feed.revision, greaterThanOrEqualTo(1));
       expect(feed.plugins, isNotEmpty);
       expect(feed.prompts, hasLength(6));
-      expect(feed.groups.map((g) => g.title), ['Feedback']);
+      expect(feed.groups.map((g) => g.title), ['问题反馈']);
     });
 
     test('wrong schema, missing revision or bad JSON are refused', () {
@@ -55,7 +55,7 @@ void main() {
         "groups": [
           {"title": "A", "url": "javascript:alert(1)"},
           {"title": "B", "qr": "http://plain.example"},
-          {"title": "C", "qr": "To join the group, search 12345"}
+          {"title": "C", "qr": "加群请搜 12345"}
         ],
         "updates": [{"date": "not a date", "title": "x"}]
       }''');
@@ -73,7 +73,7 @@ void main() {
         overrides: [
           communityHttpProvider.overrideWithValue(http),
           communitySourcesProvider.overrideWithValue(_sources),
-          communityBundleProvider.overrideWithValue(() async => bundled ?? sampleFeed(revision: 1, tagline: 'Built-in')),
+          communityBundleProvider.overrideWithValue(() async => bundled ?? sampleFeed(revision: 1, tagline: '内置')),
           communityClockProvider.overrideWithValue(() => now),
         ],
       );
@@ -100,12 +100,12 @@ void main() {
       final c = container(http);
       final state = await settled(c);
       expect(state.origin, CommunityOrigin.bundled);
-      expect(state.feed.tagline, 'Built-in');
+      expect(state.feed.tagline, '内置');
       expect(http.asked, hasLength(2), reason: 'every source tried once');
     });
 
     test('a newer revision from the network replaces it and is cached', () async {
-      final c = container(ScriptedHttp({'https://cdn.example/community.json': sampleFeed(revision: 9, tagline: 'Network')}));
+      final c = container(ScriptedHttp({'https://cdn.example/community.json': sampleFeed(revision: 9, tagline: '网络')}));
       final state = await settled(c);
       expect(state.origin, CommunityOrigin.network);
       expect(state.feed.revision, 9);
@@ -122,10 +122,10 @@ void main() {
     });
 
     test('a stale copy (older revision) never replaces a newer one', () async {
-      SharedPreferences.setMockInitialValues({'community.feed': sampleFeed(revision: 12, tagline: 'Cache')});
-      final c = container(ScriptedHttp({'https://raw.example/community.json': sampleFeed(revision: 10, tagline: 'Old')}));
+      SharedPreferences.setMockInitialValues({'community.feed': sampleFeed(revision: 12, tagline: '缓存')});
+      final c = container(ScriptedHttp({'https://raw.example/community.json': sampleFeed(revision: 10, tagline: '旧')}));
       final state = await settled(c);
-      expect(state.feed.tagline, 'Cache');
+      expect(state.feed.tagline, '缓存');
       expect(state.origin, CommunityOrigin.cached);
     });
 
@@ -133,10 +133,10 @@ void main() {
       final c = container(
         ScriptedHttp({
           'https://raw.example/community.json': '<html>blocked</html>',
-          'https://cdn.example/community.json': sampleFeed(revision: 3, tagline: 'Second source'),
+          'https://cdn.example/community.json': sampleFeed(revision: 3, tagline: '第二个源'),
         }),
       );
-      expect((await settled(c)).feed.tagline, 'Second source');
+      expect((await settled(c)).feed.tagline, '第二个源');
     });
 
     test('asks at most every six hours', () async {

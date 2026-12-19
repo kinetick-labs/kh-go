@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * [UserGate] without the accessibility overlay: a heads-up notification with
- * Allow once / Deny / Stop (120 s → timeout), and for `handoff` Continue / Stop.
+ * 允许一次 / 拒绝 / 停止 (120 s → timeout), and for `handoff` 继续 / 停止.
  *
  * The buttons fire broadcasts to a receiver registered for this one question, under an action
  * name that carries a fresh random nonce. Shared presentations also bind that nonce to the
@@ -31,7 +31,7 @@ import java.util.concurrent.atomic.AtomicReference
  */
 class NotificationGate(
     private val app: Context,
-    /** The one-line status ("KH Go 正在操作 · …"); the app shows it on the engine's notification. */
+    /** The one-line status ("DSH 正在操作 · …"); the app shows it on the engine's notification. */
     private val onStatus: (String?, (() -> Unit) -> Boolean) -> Unit,
 ) : UserGate, PhonePromptPresenter {
     private val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

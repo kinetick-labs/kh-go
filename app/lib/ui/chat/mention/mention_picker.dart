@@ -12,21 +12,21 @@ import '../slash_palette.dart';
 import 'mention_chip.dart';
 import 'mention_controller.dart';
 
-/// The quote panel above the input field: same glass overlay as the command panel, same row anatomy.
+/// 输入框上方的引用面板:和指令面板同一个玻璃浮层、同样的行解剖。
 ///
 /// ```
 /// ╭──────────────────────────────────────╮
-/// │      File │
-/// │ ▤    main.dart ↵ │   ← when text is typed, Send selects the first line
+/// │      文件                             │
+/// │ ▤    main.dart                     ↵ │   ← 打了字时,发送会选中第一行
 /// │      lib                             │
-/// │ ▢    ui/                           › │   ← Folder: tap row to select, tap › to enter
-/// │      Subagent / Conversation │
-/// │ ▭    Fix login issue │
-/// │      3 hours │
+/// │ ▢    ui/                           › │   ← 文件夹:点行选中,点 › 进入
+/// │      子代理 / 对话                    │
+/// │ ▭    修复登录问题                      │
+/// │      3小时                            │
 /// ╰──────────────────────────────────────╯
 /// ```
 ///
-/// Group titles align left with row text; the center of the leading icon aligns with the center of the ＋ key.
+/// 分组标题与行文字左对齐;行首图标的中心和 ＋ 键的中心对齐。
 class MentionPicker extends StatelessWidget {
   const MentionPicker({super.key, required this.controller});
 

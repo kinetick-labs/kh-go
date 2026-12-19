@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** What the island's card says KH Go thinks: kept per conversation, the newest words, forgotten on request. */
+/** What the island's card says DSH thinks: kept per conversation, the newest words, forgotten on request. */
 class PhoneThoughtsTest {
     @After fun tearDown() {
         PhoneThoughts.listener = null

@@ -1,5 +1,5 @@
 // The pull request of a conversation's workspace, the way Claude Code's desktop app
-// tracks it: while something shows it (the Messages row, its sheet), read when shown,
+// tracks it: while something shows it (the 信息 row, its sheet), read when shown,
 // again every minute (every five without a GitHub account, or when the hour's
 // requests refill if they run low), right after each turn ends (it may have pushed)
 // and when the App comes back to the front. Nothing watches it, nothing is asked:

@@ -1,4 +1,4 @@
-/// Companion cottage's state on the Host, through the dsh-go bridge
+/// 伙伴小屋's state on the Host, through the dsh-go bridge
 /// (runtime/bridge/dsh-go-bridge/lib/companion/, contract in
 /// docs/design/companion.md):
 ///

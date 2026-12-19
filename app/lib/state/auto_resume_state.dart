@@ -1,4 +1,4 @@
-// After the Host restarts, the sessions that were mid-turn (KH Go 0.3
+// After the Host restarts, the sessions that were mid-turn (DSH 0.3
 // `dsh-session-auto-resume`): which can be picked up, which are coming back,
 // and how earlier restarts went.
 

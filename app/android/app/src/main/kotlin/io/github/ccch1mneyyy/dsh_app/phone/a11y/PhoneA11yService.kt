@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 CikeSeven
-// SPDX-FileCopyriAccessibility service stoppedility service is off 2026 CikeSeAccessibility connection changedPDX-LiAccessibility connection changedentifierScreen is off
+// SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Local changes: registers into PhoneRegistry; stops the task on screen off, interrupt and
 // unbind through ControlListener; debug-only probe.
@@ -25,7 +25,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneRegistry
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneTasks
 
 /**
- * KH Go's accessibility service (same process as the app). While connected it is the MAIN
+ * DSH's accessibility service (same process as the app). While connected it is the MAIN
  * [io.github.ccch1mneyyy.dsh_app.phone.PhoneDriver] and the overlay
  * [io.github.ccch1mneyyy.dsh_app.phone.UserGate]. The tree is read when the bridge calls
  * the driver; input callbacks observe the focused window without reading its text.
@@ -134,7 +134,7 @@ class PhoneA11yService : AccessibilityService() {
         // A keyboard coming or going moves the control clear of it.
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) overlay?.onWindowsChanged()
         // Readable images need source/local revalidation; unreadable images retire on a window event.
-        // Only an identified control window is exempt; switching to KH Go itself is still a transition.
+        // Only an identified control window is exempt; switching to DSH itself is still a transition.
         if (event != null && invalidatesVisual(event.eventType) {
             overlay?.ownsWindow(event.windowId) == true
         }) driver?.windowChanged()

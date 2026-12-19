@@ -22,15 +22,15 @@ const _finalUsage = {
   'cache_creation_input_tokens': 0,
   'output_tokens': 12,
 };
-const _afternoon = {'local_date': '2026-11-03', 'precision': 'part_of_day', 'wording': 'tomorrow afternoon'};
-const _tuesday = {'local_date': '2026-11-03', 'precision': 'day', 'wording': 'tomorrow'};
-const _thursday = {'local_date': '2026-11-05', 'precision': 'day', 'wording': 'tomorrow'};
+const _afternoon = {'local_date': '2026-11-03', 'precision': 'part_of_day', 'wording': '明天下午'};
+const _tuesday = {'local_date': '2026-11-03', 'precision': 'day', 'wording': '明天'};
+const _thursday = {'local_date': '2026-11-05', 'precision': 'day', 'wording': '明天'};
 
 MemoryRow _exhibition(String id, String text, MemoryRow time) => {
   'source': id,
   'kind': 'episode',
   'text': text,
-  'keywords': ['paper exhibition'],
+  'keywords': ['纸展'],
   'event_time': time,
 };
 
@@ -59,7 +59,7 @@ http.Response _reply({MemoryRow? input, String? callId}) => http.Response.bytes(
         {
           'type': 'content_block_delta',
           'index': 0,
-          'delta': {'type': 'text_delta', 'text': 'Saved using the original wording.'},
+          'delta': {'type': 'text_delta', 'text': '已按原话保存。'},
         },
       {
         'type': 'message_delta',
@@ -227,18 +227,18 @@ void main() {
     final first = _Phone(saidAt);
     final later = _Phone(saidAt);
     expect(first.store.archive['id'], isNot(later.store.archive['id']));
-    final original = <MemoryRow>[first.say('paper', 'Go see the paper exhibition tomorrow afternoon.'), later.say('paper', 'Go see the paper exhibition tomorrow afternoon.')];
+    final original = <MemoryRow>[first.say('paper', '明天下午去看纸展'), later.say('paper', '明天下午去看纸展')];
     // The second archive gets no running opportunity overnight; no HTTP call
     // or reservation is invented for that period.
     expect(first.store.requests(), isEmpty);
     expect(later.store.requests(), isEmpty);
     first.now = firstCall;
-    await first.extract(_exhibition('paper', 'You plan to go see the paper exhibition on the afternoon of November 3.', _afternoon));
+    await first.extract(_exhibition('paper', '你计划在11月3日下午去看纸展。', _afternoon));
     expect(later.inputs, isEmpty);
     expect(later.store.requests(), isEmpty);
     expect(later.store.messages().single['extraction_state'], 'pending');
     later.now = laterCall;
-    await later.extract(_exhibition('paper', 'You plan to go see the paper exhibition on the afternoon of November 3.', _afternoon));
+    await later.extract(_exhibition('paper', '你计划在11月3日下午去看纸展。', _afternoon));
 
     for (var i = 0; i < 2; i++) {
       final phone = [first, later][i];
@@ -252,13 +252,13 @@ void main() {
           'source_rev': 1,
           'said_at_utc': DateTime.utc(2026, 11, 2, 15, 55).millisecondsSinceEpoch,
           'offset_minutes': 480,
-          'text': 'Go see the paper exhibition tomorrow afternoon.',
+          'text': '明天下午去看纸展',
         },
       ]);
       expect(input['cards'], isEmpty);
       final card = phone.store.cards().single;
       expect(card['event_time'], _afternoon); // Exact three keys: no invented clock hour.
-      expect(card['text'], 'You plan to go see the paper exhibition on the afternoon of November 3.');
+      expect(card['text'], '你计划在11月3日下午去看纸展。');
       final proof = (card['evidence'] as List).cast<MemoryRow>().single;
       expect(proof['said_at_utc'], saidAt);
       expect(proof['offset_minutes'], 480);
@@ -280,29 +280,29 @@ void main() {
     final fresh = _Phone(monday);
     final originals = <MemoryRow>[];
     for (final phone in [edited, fresh]) {
-      originals.add(phone.say('monday', 'Little Deer, go see the paper exhibition tomorrow.'));
+      originals.add(phone.say('monday', '小鹿，明天去看纸展'));
       phone.now = mondayCall;
-      await phone.extract(_exhibition('monday', 'You plan to go see the paper exhibition on November 3.', _tuesday));
+      await phone.extract(_exhibition('monday', '你计划在11月3日去看纸展。', _tuesday));
       expect(phone.store.cards().single['event_time'], _tuesday);
     }
 
     edited.now = wednesday;
-    final correction = edited.store.editMessage(id: 'monday', expectedSourceRev: 1, text: 'Little Dew, go see the paper exhibition tomorrow.');
+    final correction = edited.store.editMessage(id: 'monday', expectedSourceRev: 1, text: '小露，明天去看纸展');
     expect(correction['first_seq'], originals[0]['first_seq']);
     expect(correction['said_at_utc'], monday);
     expect(correction['source_rev'], 2);
     expect(correction['edited_at_utc'], wednesday);
     fresh.now = wednesday;
-    final newSource = fresh.say('wednesday', 'Little Dew, go see the paper exhibition tomorrow.');
+    final newSource = fresh.say('wednesday', '小露，明天去看纸展');
     expect(newSource['first_seq'] as int, greaterThan(originals[1]['first_seq'] as int));
     expect(newSource['source_rev'], 1);
     expect(newSource['said_at_utc'], wednesday);
     expect(newSource['edited_at_utc'], isNull);
 
     edited.now = wednesdayCall;
-    await edited.extract(_exhibition('monday', 'You plan to go see the paper exhibition on November 3.', _tuesday));
+    await edited.extract(_exhibition('monday', '你计划在11月3日去看纸展。', _tuesday));
     fresh.now = wednesdayCall;
-    await fresh.extract(_exhibition('wednesday', 'You plan to go see the paper exhibition on November 5.', _thursday));
+    await fresh.extract(_exhibition('wednesday', '你计划在11月5日去看纸展。', _thursday));
 
     expect(_sourceClocks(edited.inputs.last), [
       {
@@ -311,7 +311,7 @@ void main() {
         'source_rev': 2,
         'said_at_utc': DateTime.utc(2026, 11, 2, 15, 55).millisecondsSinceEpoch,
         'offset_minutes': 480,
-        'text': 'Little Dew, go see the paper exhibition tomorrow.',
+        'text': '小露，明天去看纸展',
         'edited_at_utc': DateTime.utc(2026, 11, 4).millisecondsSinceEpoch,
       },
     ]);
@@ -322,7 +322,7 @@ void main() {
         'source_rev': 1,
         'said_at_utc': DateTime.utc(2026, 11, 4).millisecondsSinceEpoch,
         'offset_minutes': 480,
-        'text': 'Little Dew, go see the paper exhibition tomorrow.',
+        'text': '小露，明天去看纸展',
       },
     ]);
     final kept = edited.store.cards().single;
@@ -342,7 +342,7 @@ void main() {
           'source_rev': 1,
           'said_at_utc': DateTime.utc(2026, 11, 2, 15, 55).millisecondsSinceEpoch,
           'offset_minutes': 480,
-          'text': 'Little Deer, go see the paper exhibition tomorrow.',
+          'text': '小鹿，明天去看纸展',
         },
       ]);
       expect(phone.inputs.last['processed_at_utc'], '2026-11-04T00:03:00.000Z');

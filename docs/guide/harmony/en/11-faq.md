@@ -93,10 +93,11 @@ Ensure the plugin is enabled and restart the engine if prompted. Native UI requi
 
 ## What the app sends
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`Settings › Privacy and sharing › Send anonymous usage stats` · [Open](dshgo://open/usage-stats)
+Nothing. KH Go is a privacy-first fork of DSH Go: it has no product analytics, no anonymous usage statistics, no chat-log upload to DeepSeek, and no OpenTelemetry exporter. The local runtime is started with `DSH_TELEMETRY_DISABLED=1`, and every telemetry plugin is disabled by id in the bundled profile.
 
-Usage statistics aren't sent on HarmonyOS for now. The switch stays off and locked, and neither the welcome screen nor upgrade notices offer it.
+The app still talks to the model provider, hosts and services you configure. It contacts GitHub only when you check for updates (automatic checks are off by default).
+
+HarmonyOS uses the system scan page for pairing; no Google ML Kit or Play services are linked.
 
 ## The guide doesn't match what I see
 

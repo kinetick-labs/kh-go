@@ -412,7 +412,7 @@ List<MediaPreset> mediaPresetsOf(SettingsNamespaceView view) {
 const fallbackMediaPresets = <MediaPreset>[
   MediaPreset(
     id: 'ark-image',
-    label: 'Volcengine Ark · Image',
+    label: '火山方舟 · 图片',
     labelEn: 'Volcengine Ark · Image',
     provider: 'ark',
     profile: 'ark-image',
@@ -423,7 +423,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'ark-video',
-    label: 'Volcengine Ark · Video',
+    label: '火山方舟 · 视频',
     labelEn: 'Volcengine Ark · Video',
     provider: 'ark',
     profile: 'ark-video',
@@ -434,7 +434,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'aliyun-image',
-    label: 'Alibaba Cloud Bailian · Image',
+    label: '阿里云百炼 · 图片',
     labelEn: 'Alibaba Model Studio · Image',
     provider: 'aliyun',
     profile: 'ali-wan-image',
@@ -445,7 +445,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'aliyun-video',
-    label: 'Alibaba Cloud Bailian · Video',
+    label: '阿里云百炼 · 视频',
     labelEn: 'Alibaba Model Studio · Video',
     provider: 'aliyun',
     profile: 'ali-video',
@@ -456,7 +456,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'siliconflow-image',
-    label: 'SiliconFlow · Image',
+    label: '硅基流动 · 图片',
     labelEn: 'SiliconFlow · Image',
     provider: 'siliconflow',
     profile: 'silicon-image',
@@ -467,7 +467,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'siliconflow-video',
-    label: 'SiliconFlow · Video',
+    label: '硅基流动 · 视频',
     labelEn: 'SiliconFlow · Video',
     provider: 'siliconflow',
     profile: 'silicon-video',
@@ -478,7 +478,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'openai-image',
-    label: 'OpenAI · Image',
+    label: 'OpenAI · 图片',
     labelEn: 'OpenAI · Image',
     provider: 'openai',
     profile: 'openai-gpt-image',
@@ -489,7 +489,7 @@ const fallbackMediaPresets = <MediaPreset>[
   ),
   MediaPreset(
     id: 'gemini-image',
-    label: 'Gemini · Image',
+    label: 'Gemini · 图片',
     labelEn: 'Gemini · Image',
     provider: 'gemini',
     profile: 'openai-compatible',

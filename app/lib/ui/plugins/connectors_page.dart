@@ -1,4 +1,4 @@
-// 连接器与 MCP (KH Go 0.3): the official connectors (installed, switched and
+// 连接器与 MCP (DSH 0.3): the official connectors (installed, switched and
 // signed in here, official_connectors.dart), other accounts (connector_accounts
 // .dart), and the MCP servers the Host runs with how each is doing. Custom
 // servers (the profile's own rows) are added, edited, switched, removed and

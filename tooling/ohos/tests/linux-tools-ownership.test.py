@@ -76,7 +76,7 @@ def child():
         (tools / name).mkdir(parents=True, exist_ok=True)
     content = {
         'usr/bin/fixture-tool': (b'#!/bin/sh\nprintf fixture\\n\n', 0o755),
-        'usr/share/fixture-data': ('ordinary tar fixture Chinese\n'.encode(), 0o640),
+        'usr/share/fixture-data': ('ordinary tar fixture 中文\n'.encode(), 0o640),
         'workspace/marker': (b'OWNED-SMALL-ARCHIVE\n', 0o600),
     }
     for name, (data, mode) in content.items():

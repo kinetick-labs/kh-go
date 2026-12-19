@@ -1,6 +1,6 @@
 {
   "agentBackendGroup": "エージェントエンジン",
-  "agentBackendDsh": "KH Go",
+  "agentBackendDsh": "DSH",
   "agentBackendDshSubtitle": "KH Go 内蔵",
   "agentBackendDetecting": "このホスト上のエージェントを検出中…",
   "agentBackendReady": "利用可能",

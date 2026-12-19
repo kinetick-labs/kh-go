@@ -147,7 +147,7 @@ void main() {
     expect(s.policies!.denyPackages, contains('com.eg.android.AlipayGphone'));
     expect(s.log, hasLength(4));
     // Newest first.
-    expect(s.log.first.summary, 'Tap "Route" ');
+    expect(s.log.first.summary, '点「路线」');
     expect(native.listening, isTrue);
 
     native.push(phoneStatus(a11y: true));
@@ -156,7 +156,7 @@ void main() {
   });
 
   test('a finished task refreshes the log', () async {
-    final native = FakePhoneNative(status: phoneStatus(taskActive: true, taskApp: 'Meituan'))..install();
+    final native = FakePhoneNative(status: phoneStatus(taskActive: true, taskApp: '美团'))..install();
     final c = make();
     c.read(phoneProvider);
     await settle();
@@ -166,7 +166,7 @@ void main() {
     expect(native.callsOf('actionLog').length, before + 1);
   });
 
-  test('no native side: Not ready, no event subscription, blocker notReady', () async {
+  test('no native side: 未就绪, no event subscription, blocker notReady', () async {
     removePhoneNative();
     final c = make();
     c.read(phoneProvider);

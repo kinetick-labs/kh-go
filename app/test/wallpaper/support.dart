@@ -39,7 +39,7 @@ WallpaperFrame phoneFrame(Brightness brightness, {AppAccent accent = AppAccent.m
       lightweight: lightweight,
     );
 
-/// A fixture as the stored wallpaper; [tone] sets both Brighten and Darken (else their defaults).
+/// A fixture as the stored wallpaper; [tone] sets both 提亮 and 压暗 (else their defaults).
 CustomWallpaper fixtureWallpaper(String path, {double blur = CustomWallpaper.defaultBlur, double? tone}) =>
     CustomWallpaper(
       path: path,

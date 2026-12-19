@@ -18,7 +18,7 @@ function thrown(action: () => unknown): any {
   throw new Error('Expected a rejected input');
 }
 const SID = 'a'.repeat(32), OTHER = 'b'.repeat(32), RID = 'c'.repeat(32), KEY = 'synthetic-admin-key-'.repeat(2);
-const special = '<Name "Quote"> & \'Single quote\'';
+const special = '<名字 "引号"> & \'单引号\'';
 function submission(id = SID, status = 'pending'): any {
   return { submissionId: id, status, owner: { accountOrigin: 'https://github.com', accountId: 42, username: special },
     metadata: { kind: 'pet', id: 'ordinary-pet', version: '1.0.0', minApp: '1.0.0', title: { zh: special, en: 'Example' },
@@ -28,7 +28,7 @@ function submission(id = SID, status = 'pending'): any {
     validation: { validator: 'synthetic-validator', files: 2, expandedBytes: 2345 } };
 }
 function file(index = 0, mediaType = 'image/png'): any {
-  return { index, path: 'Image/' + special + '.png', size: 90, compressedSize: 80, previewIssue: null,
+  return { index, path: '图片/' + special + '.png', size: 90, compressedSize: 80, previewIssue: null,
     preview: { url: 'https://unused.example/not-an-api', mediaType, width: 1, height: 1,
       validation: mediaType === 'image/png' ? 'full-png' : 'structure-only' } };
 }
@@ -121,13 +121,13 @@ describe('delivered admin document and pure contracts', () => {
     const L = logic(), doc = new FakeDocument();
     const helpers = runInNewContext(section('TEXT_DOM') + '\n({node,pair});', { document: doc, L });
     for (const value of [submission().metadata.title.zh, submission().metadata.description, file().path, submission().owner.username, special]) {
-      const parent = helpers.node('div'); helpers.pair(parent, 'Field', value);
-      expect(parent.textContent).toBe('Field:' + value);
+      const parent = helpers.node('div'); helpers.pair(parent, '字段', value);
+      expect(parent.textContent).toBe('字段：' + value);
       expect(parent.children[0].children[1].tagName).toBe('#text');
       expect(parent.querySelectorAll('img')).toHaveLength(0);
       const pre = helpers.node('pre', L.jsonText({ field: value })); expect(pre.textContent).toBe(JSON.stringify({ field: value }, null, 2));
     }
-    expect(L.actor('admin')).toBe('Manage key holders (admin)'); expect(L.actor(submission().owner)).toContain(special);
+    expect(L.actor('admin')).toBe('管理密钥持有人（admin）'); expect(L.actor(submission().owner)).toContain(special);
   });
   it('keeps a failed refresh or next-page read on the last successful page', () => {
     const L = logic(), first = {}, next = {}, rows = [submission()];
@@ -453,10 +453,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
     try {
       await f.login(); fail = true; await f.byId('submissions-refresh').fire('click');
       expect(f.byId('submissions-rows').textContent).toContain(special);
-      expect(f.byId('submissions-status').textContent).toContain('content from the last read is kept below'); expect(f.byId('submissions-refresh').disabled).toBe(false);
+      expect(f.byId('submissions-status').textContent).toContain('保留上一次'); expect(f.byId('submissions-refresh').disabled).toBe(false);
     } finally { await f.cleanup(); }
   });
-  it.each(['Normal review reason', special])('requires confirmation, then refreshes the exact submission after an acknowledged action: %s', async (reason) => {
+  it.each(['普通审核理由', special])('requires confirmation, then refreshes the exact submission after an acknowledged action: %s', async (reason) => {
     let status = 'pending';
     const f = browser((path, init) => {
       if (init.method === 'POST') { status = 'approved'; return response({ submission: submission(SID, status) }); }
@@ -474,12 +474,12 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(1);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'approve', reason });
       expect(f.calls.at(-1)!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}?filesLimit=50`);
-      expect(f.byId('submission-status-text').textContent).toContain('state re-read afterward'); expect(f.byId('withdraw').disabled).toBe(false);
+      expect(f.byId('submission-status-text').textContent).toContain('随后重新读取'); expect(f.byId('withdraw').disabled).toBe(false);
       expect(f.byId('submissions-rows').textContent).not.toContain(SID);
     } finally { await f.cleanup(); }
   });
   it.each(['draft', 'pending', 'rejected', 'approved'])('withdraws a %s submission only after explicit confirmation and refreshes its terminal state', async initialStatus => {
-    const before = detail(SID, initialStatus), reason = 'End this submission:' + special;
+    const before = detail(SID, initialStatus), reason = '结束这条投稿：' + special;
     if (initialStatus === 'draft') {
       delete before.submission.submittedAt; delete before.submission.validation;
       before.inspection = { status: 'not_uploaded', validator: 'synthetic-validator', summary: null, checks: [], files: [], nextFileCursor: null };
@@ -508,17 +508,17 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.byId('confirm').hidden).toBe(false); expect(f.byId('confirm-target').textContent).toContain(SID);
       expect(f.byId('confirm-reason').textContent).toBe(reason);
       const impact = f.byId('confirm-impact').textContent;
-      expect(impact).toContain('all approved records'); expect(impact).toMatch(/stop public distribution|public distribution stopped/); expect(impact).toMatch(/automatically (?:fall back|roll back) to an older version/i);
+      expect(impact).toContain('全部已批准记录'); expect(impact).toContain('停止公开分发'); expect(impact).toContain('不会自动回退到旧版本');
       if (initialStatus !== 'approved') {
-        expect(impact).toContain('If this submission has already been approved when the server processes it');
-        expect(impact).toContain('otherwise only this record is terminated, and other publications are unaffected');
+        expect(impact).toContain('若服务器处理时这条投稿已获批准');
+        expect(impact).toContain('否则只终止该记录，不影响其他发布');
       }
       await f.byId('confirm-send').fire('click');
       const posts = f.calls.filter(call => call.init.method === 'POST');
       expect(posts).toHaveLength(1); expect(posts[0]!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}/withdraw`);
       expect(JSON.parse(posts[0]!.init.body)).toEqual({ reason });
       expect(f.calls.at(-1)!.path).toBe(`/api/workshop/v1/admin/submissions/${SID}?filesLimit=50`);
-      expect(f.byId('submission-summary').textContent).toContain('Withdrawn');
+      expect(f.byId('submission-summary').textContent).toContain('已撤回');
       expect(f.byId('withdraw').hidden).toBe(true); expect(f.byId('withdraw').disabled).toBe(true);
       await f.byId('withdraw').fire('click');
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(1);
@@ -549,10 +549,10 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       await f.byId('confirm-send').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(1); expect(f.byId('approve').disabled).toBe(true);
-      expect(f.byId('submission-status-text').textContent).toContain('may have taken effect');
+      expect(f.byId('submission-status-text').textContent).toContain('可能已生效');
       await f.byId('submission-refresh').fire('click');
       expect(posts).toBe(1); expect(detailReads).toBe(2); expect(f.byId('approve').disabled).toBe(false);
-      expect(f.byId('submission-status-text').textContent).toContain('is not taken as proof that the previous request succeeded');
+      expect(f.byId('submission-status-text').textContent).toContain('不据此认定先前请求成功');
     } finally { await f.cleanup(); }
   });
   it('ignores an old detail response after another ordinary row is selected', async () => {
@@ -600,13 +600,13 @@ describe('same delivered script with controlled DOM and fetch', () => {
       await f.login(); await f.open(); await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
       expect(f.urls).toEqual([]); expect(f.byId('preview-status').textContent).toContain('console_preview_type');
       matching = true; await f.byId('submission-files').querySelectorAll('button')[0]!.fire('click');
-      expect(f.byId('preview-caption').textContent).toContain('not the same as full pixel-decode verification');
+      expect(f.byId('preview-caption').textContent).toContain('不等于完整像素解码验证');
       expect(f.byId('preview-image').onerror).not.toBeNull(); f.byId('preview-image').onerror!();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('preview-image').hidden).toBe(true);
-      expect(f.byId('preview-status').textContent).toContain('could not decode this image'); expect(f.byId('submission-files').textContent).toContain(file().path);
+      expect(f.byId('preview-status').textContent).toContain('浏览器未能解码'); expect(f.byId('submission-files').textContent).toContain(file().path);
     } finally { await f.cleanup(); }
   });
-  it.each(['Normal review reason', special])('keeps report resolution separate from withdrawing its release: %s', async (reason) => {
+  it.each(['普通审核理由', special])('keeps report resolution separate from withdrawing its release: %s', async (reason) => {
     let resolved = false;
     const f = browser((path, init) => {
       if (path.includes('/submissions?')) return response({ submissions: [], nextCursor: null });
@@ -623,11 +623,11 @@ describe('same delivered script with controlled DOM and fetch', () => {
       expect(f.document.lookupErrors).toEqual([]); expect(f.byId('confirm').hidden).toBe(false);
       expect(f.byId('confirm-title').tagName).toBe('h2'); expect(f.byId('confirm-reason').textContent).toBe(reason);
       expect(f.calls.filter(call => call.init.method === 'POST')).toHaveLength(0);
-      expect(f.byId('confirm-impact').textContent).toContain('This will not withdraw the target version'); await f.byId('confirm-send').fire('click');
+      expect(f.byId('confirm-impact').textContent).toContain('不会撤回'); await f.byId('confirm-send').fire('click');
       expect(f.calls.filter(call => call.init.method === 'POST').map(call => call.path)).toEqual([`/api/workshop/v1/admin/reports/${RID}/resolve`]);
       expect(JSON.parse(f.calls.find(call => call.init.method === 'POST')!.init.body)).toEqual({ decision: 'handled', reason });
       expect(f.byId('resolve-handled').disabled).toBe(true); expect(f.byId('report-withdraw').disabled).toBe(false);
-      expect(f.byId('report-content').textContent).toContain('Manage key holders (admin)');
+      expect(f.byId('report-content').textContent).toContain('管理密钥持有人（admin）');
     } finally { await f.cleanup(); }
   });
   it('clears private state on pagehide and ignores late reads without visibility-change logout', async () => {
@@ -661,7 +661,7 @@ describe('registered public preview in the same delivered admin script', () => {
     const f = browser(path => response(path.includes('?status=') ? { submissions: [submission()], nextCursor: null } : value));
     try {
       await f.login(); await f.open();
-      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
+      expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
       expect(f.byId('public-preview-retry').hidden).toBe(true); expect(f.byId('approve').disabled).toBe(false);
       expect(f.calls.some(call => call.path.endsWith('/public-preview'))).toBe(false); expect(f.urls).toEqual([]);
     } finally { await f.cleanup(); }
@@ -695,7 +695,7 @@ describe('registered public preview in the same delivered admin script', () => {
       expect(f.calls.filter(call => call.path.endsWith('/public-preview'))).toHaveLength(2);
       expect(f.byId('public-preview').hidden).toBe(false); expect(f.byId('public-preview-image').src).toBe('blob:synthetic-1');
       expect(f.revoked).toEqual(['blob:synthetic-0']); loadedPublicImage(f);
-      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('state re-read afterward');
+      expect(f.byId('public-preview-image').hidden).toBe(false); expect(f.byId('submission-status-text').textContent).toContain('随后重新读取');
     } finally { await f.cleanup(); }
   });
   it.each(['type', 'hash', 'declared-size', 'body-overflow', 'body-truncated'])('refuses %s mismatch before creating a public Blob and permits a manual retry', async (mode) => {
@@ -767,7 +767,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); pending = f.byId('submissions-rows').querySelectorAll('button')[0]!.fire('click');
       await started.promise;
       await f.open(OTHER); image.resolve(publicImageResponse()); await pending;
-      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
+      expect(f.urls).toEqual([]); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
       expect(f.byId('submission-summary').textContent).toContain(OTHER); expect(f.byId('approve').disabled).toBe(false);
     } finally { image.resolve(publicImageResponse()); await pending; await f.cleanup(); }
   });
@@ -779,7 +779,7 @@ describe('registered public preview in the same delivered admin script', () => {
       await f.login(); await f.open(); const lateLoad = f.byId('public-preview-image').onload!;
       await f.open(OTHER); lateLoad();
       expect(f.revoked).toEqual(['blob:synthetic-0']); expect(f.byId('public-preview-image').hidden).toBe(true);
-      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('no registered public preview image this time');
+      expect(f.byId('public-preview-image').src).toBe(''); expect(f.byId('public-preview-caption').textContent).toContain('本次没有');
     } finally { await f.cleanup(); }
   });
   it('clears the session when the authenticated registered-image read is rejected', async () => {

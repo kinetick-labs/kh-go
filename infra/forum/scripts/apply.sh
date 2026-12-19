@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run on the forum server: write settings from settings/ into the running Discourse.
+# 在论坛服务器上执行：把 settings/ 下的设置写进正在运行的 Discourse。
 #
 #   sudo infra/forum/scripts/apply.sh
 #
-# Can be run repeatedly. Requires the container to be built with containers/app.yml and running (./launcher rebuild app).
+# 可重复执行。要求容器已经用 containers/app.yml 构建并在运行（./launcher rebuild app）。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

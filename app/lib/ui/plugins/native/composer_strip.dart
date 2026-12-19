@@ -1,5 +1,5 @@
 // A plugin's status line above the composer (`composer.strip`): the plugin's
-// icon and one short line bound to its live data —  "This chat ¥0.42 · Today ¥3.1". One at a time; several plugins take turns. It
+// icon and one short line bound to its live data — 「本对话 ¥0.42 · 今日 ¥3.1」. One at a time; several plugins take turns. It
 // gives way to the activity strip while a reply is generating (same place,
 // never both).
 

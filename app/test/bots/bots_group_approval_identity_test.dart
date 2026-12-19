@@ -95,9 +95,9 @@ void main() {
       final delayed = mode.startsWith('late') || mode == 'current error' || mode == 'busy replacement';
       if (delayed) {
         if (mode == 'busy replacement') {
-          await t.tap(find.text('Allow once'));
+          await t.tap(find.text('允许本次'));
           await t.pump();
-          expect(t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed, isNull);
+          expect(t.widget<FilledButton>(find.widgetWithText(FilledButton, '允许本次')).onPressed, isNull);
         } else {
           request = answer(true);
         }
@@ -131,8 +131,8 @@ void main() {
       }
       final stateBefore = fb.endpoints.where((v) => v == 'state').length;
       if (mode == 'busy replacement') {
-        expect(t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed, isNotNull);
-        await t.tap(find.text('Allow once'));
+        expect(t.widget<FilledButton>(find.widgetWithText(FilledButton, '允许本次')).onPressed, isNotNull);
+        await t.tap(find.text('允许本次'));
         await t.pump();
       }
       if (delayed) {
@@ -149,7 +149,7 @@ void main() {
       await frames(t);
       if (mode == 'busy replacement') {
         expect(
-          t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Allow once')).onPressed,
+          t.widget<FilledButton>(find.widgetWithText(FilledButton, '允许本次')).onPressed,
           isNull,
           reason: 'old completion cannot release new pending answer',
         );

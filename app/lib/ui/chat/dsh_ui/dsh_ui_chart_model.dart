@@ -46,7 +46,7 @@ abstract final class DshUiChartLimits {
   static const candles = 250;
 }
 
-/// A set of chart data. [values] correspond one-to-one with categories; missing or non-finite positions are null.
+/// 图表的一组数据。[values] 与类别一一对应；缺的或不是有限数的位置是 null。
 final class DshUiSeries {
   const DshUiSeries({this.name, this.values = const [], this.line = false, this.right = false, this.points = const []});
 
@@ -212,8 +212,8 @@ final class DshUiCandles {
   bool get volume => candles.any((c) => c.volume != null);
 }
 
-/// `chart`: bar / horizontal bar / line / area / donut; model cards also have scatter (bubble),
-/// Radar, gauge, heatmap, Gantt, funnel, waterfall, box plot, and candlestick.
+/// `chart`：柱状 / 横向柱状 / 折线 / 面积 / 环形；模型卡另有散点（气泡）、
+/// 雷达、仪表、热力图、甘特图、漏斗、瀑布、箱线图和 K 线。
 final class DshUiChart extends DshUiNode {
   const DshUiChart({
     required super.path,
@@ -365,10 +365,10 @@ DshUiNode _chart(Map<String, Object?> raw, String path, _Ctx ctx) {
     notes.add(appL10n.viewUiFirstPoints(DshUiLimits.points));
   }
 
-  // Lenient: series written as a single object, or values written directly on the chart.
+  // 宽松：series 写成单个对象，或者 values 直接写在 chart 上。
   var rawSeries = raw['series'];
   if (rawSeries is Map) rawSeries = [rawSeries];
-  // Loose: series is written directly as an array of numbers.
+  // 宽松：series 直接写成一组数字。
   if (rawSeries is List && rawSeries.isNotEmpty && rawSeries.every((e) => e == null || e is num || e is String)) {
     rawSeries = [
       {'values': rawSeries},
@@ -388,7 +388,7 @@ DshUiNode _chart(Map<String, Object?> raw, String path, _Ctx ctx) {
   for (var i = 0; i < rawSeries.length; i++) {
     final item = rawSeries[i];
     final at = '$path.series[$i]';
-    // Lenient: an item in series is directly a number array.
+    // 宽松：series 里的一项直接是数字数组。
     final Object? values = item is Map ? item['values'] : item;
     if (values is! List) {
       ctx.note('$at.values', appL10n.viewUiSkippedSeries);
@@ -463,7 +463,7 @@ DshUiNode _chart(Map<String, Object?> raw, String path, _Ctx ctx) {
   );
 }
 
-/// Chart values: finite numbers; thousands separators and trailing % in numeric strings are also accepted.
+/// 图表值：有限数；数字字符串里的千分位逗号和末尾的 % 也认。
 double? _chartValue(Object? value, void Function() onBad) {
   if (value is DshUiMissing) return null;
   if (value is num) {
@@ -491,7 +491,7 @@ DshUiNode _scatter(Map<String, Object?> raw, String path, _Ctx ctx, {String? uni
   var rawSeries = raw['series'];
   if (rawSeries is Map) rawSeries = [rawSeries];
   if (rawSeries == null && raw['points'] is List) rawSeries = [raw['points']];
-  // Loose: series is written directly as a string of points.
+  // 宽松：series 直接写成一串点。
   if (rawSeries is List && rawSeries.isNotEmpty && rawSeries.every(_looksLikePoint)) rawSeries = [rawSeries];
   if (rawSeries is! List || rawSeries.isEmpty) {
     return ctx.broken('$path.series', appL10n.viewUiExpectedSeries('{name?, points: [[x, y]]}'), type: 'chart');
@@ -676,7 +676,7 @@ DshUiNode _heatmap(Map<String, Object?> raw, String path, _Ctx ctx, {String? uni
   if (rawValues.every((r) => r is List)) {
     grid = [for (final r in rawValues) r as List];
   } else if (columnLabels.isNotEmpty) {
-    // Lenient: wrap a one-dimensional array into rows by column count.
+    // 宽松：一维数组按列数折成行。
     final n = columnLabels.length;
     grid = [for (var i = 0; i < rawValues.length; i += n) rawValues.sublist(i, math.min(i + n, rawValues.length))];
   } else {
@@ -733,15 +733,15 @@ DshUiNode _heatmap(Map<String, Object?> raw, String path, _Ctx ctx, {String? uni
 // ── gantt ────────────────────────────────────────────
 
 final _dateTime = RegExp(
-  r'^\s*(\d{4})\s*[-/.y]\s*(\d{1,2})\s*[-/.m]\s*(\d{1,2})\s*d?'
-  r'(?:(?:\s+|T)(\d{1,2})[:: ](\d{2})(?::(\d{2})(?:\.\d+)?)?)?'
+  r'^\s*(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?'
+  r'(?:(?:\s+|T)(\d{1,2})[:：](\d{2})(?::(\d{2})(?:\.\d+)?)?)?'
   r'\s*(?:Z|[+-]\d{2}:?\d{2})?\s*$',
 );
 
 /// [raw] read as [_date] does (for a candlestick's times on its axis).
 (DateTime, bool)? dshUiParseDate(Object? raw) => _date(raw);
 
-/// `2026-12-01`, `2026-12-01T09:30`, `2026/12/1 9:30`, `December 1, 2026` as
+/// `2026-12-01`, `2026-12-01T09:30`, `2026/12/1 9:30`, `2026年12月1日` as
 /// wall-clock time kept in UTC, and whether a time of day was given.
 (DateTime, bool)? _date(Object? raw) {
   if (raw is! String) return null;
@@ -750,7 +750,7 @@ final _dateTime = RegExp(
   int at(int i) => int.parse(m.group(i) ?? '0');
   final (y, mo, d, h, mi, sec) = (at(1), at(2), at(3), at(4), at(5), at(6));
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 24 || mi > 59 || sec > 59) return null;
-  // February 30 rolls over into March: not a date.
+  // 2月30日 rolls over into March: not a date.
   if (DateTime.utc(y, mo, d).day != d) return null;
   // 24:00 is the midnight that ends the day; 24:01 is no time.
   if (h == 24 && (mi > 0 || sec > 0)) return null;
@@ -1011,7 +1011,7 @@ DshUiNode _boxplot(Map<String, Object?> raw, String path, _Ctx ctx, {String? uni
   var rawBoxes = raw['boxes'] ?? raw['series'] ?? raw['groups'] ?? raw['data'];
   if (rawBoxes is Map) rawBoxes = [rawBoxes];
   if (rawBoxes == null && raw['values'] is List) rawBoxes = [raw['values']];
-  // Lenient: a group of numbers is written directly as an array.
+  // 宽松：一组数直接写成数组。
   if (rawBoxes is List && rawBoxes.isNotEmpty && rawBoxes.every((v) => v is num || v is String)) rawBoxes = [rawBoxes];
   if (rawBoxes is! List || rawBoxes.isEmpty) {
     return ctx.broken('$path.boxes', appL10n.viewChartExpectedBoxes, type: 'chart');

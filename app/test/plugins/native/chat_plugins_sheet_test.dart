@@ -1,10 +1,10 @@
-// The chat page's "Plugins" sheet (docs/design/plugin-seams.md): the
+// The chat page's 「插件」 sheet (docs/design/plugin-seams.md): the
 // entry is the last capsule above the composer (outside the eight), there
 // only while the conversation has native chat.panel panels or web plugins'
 // chat-page parts. Native panels come first, by plugin name; the web parts
 // are one panel island under a line naming whose they are. Every way the
 // island can't come up — the route guard off, no room, a part ui.json sends
-// to the web, no ready within 8 s, the page giving up — is one "Open in Web version" 
+// to the web, no ready within 8 s, the page giving up — is one 「在网页版打开」
 // row, never an error. Geometry measured; goldens light and dark.
 // Regenerate with
 // `flutter test --update-goldens test/plugins/native/chat_plugins_sheet_test.dart`.
@@ -35,19 +35,19 @@ import '../seats/support.dart' as seats;
 import 'support.dart';
 
 /// The usage plugin with its panel on the chat page, and a notes plugin
-/// whose panel is for conversation details only.
+/// whose panel is for 对话详情 only.
 FakeBridge _bridge({bool panels = true, int capsules = 0}) {
   final bridge = FakeBridge(
     contributions([
       plugin(
         'dsh-go-example-usage',
-        title: 'Usage',
+        title: '用量',
         icon: 'chart',
         panels: [
           if (panels)
             {
               'id': 'usage',
-              'title': 'Usage',
+              'title': '用量',
               'icon': 'chart',
               'placement': ['chat.panel'],
             },
@@ -55,19 +55,19 @@ FakeBridge _bridge({bool panels = true, int capsules = 0}) {
       ),
       plugin(
         'dsh-go-example-album',
-        title: 'Album',
+        title: '相册',
         icon: 'gallery',
         panels: [
           if (panels)
             {
               'id': 'album',
-              'title': 'Album',
+              'title': '相册',
               'icon': 'gallery',
               'placement': ['chat.panel', 'features'],
             },
           {
             'id': 'notes',
-            'title': 'Notes',
+            'title': '笔记',
             'placement': ['session.tab'],
           },
         ],
@@ -76,14 +76,14 @@ FakeBridge _bridge({bool panels = true, int capsules = 0}) {
         plugin(
           'cap$i',
           composer: [
-            {'id': 'a', 'label': 'Button $i'},
+            {'id': 'a', 'label': '按钮$i'},
           ],
         ),
     ]),
   );
   for (final (pkg, id, label, value) in [
-    ('dsh-go-example-usage', 'usage', 'This conversation', '¥0.42'),
-    ('dsh-go-example-album', 'album', 'Today', '12 images'),
+    ('dsh-go-example-usage', 'usage', '本对话', '¥0.42'),
+    ('dsh-go-example-album', 'album', '今日', '12 张'),
   ]) {
     bridge.views['$pkg/$id'] = DshGoView(
       pkg: pkg,
@@ -168,7 +168,7 @@ Future<void> _openSheet(WidgetTester tester, List<Override> overrides) async {
   usePhoneView(tester);
   await tester.pumpWidget(_bar(overrides));
   await pumpFrames(tester);
-  await tester.tap(find.widgetWithText(ComposerCapsule, 'Plugins'));
+  await tester.tap(find.widgetWithText(ComposerCapsule, '插件'));
   await pumpFrames(tester, 12);
 }
 
@@ -196,14 +196,14 @@ void main() {
       expect(spec.maskOfficial, isTrue);
     });
 
-    test('no route guard on this phone\'s engine: open in the web version', () {
+    test('no route guard on this phone\'s engine: 在网页版打开', () {
       final web = _container(_overrides(_bridge(panels: false), web: _web, routeGuard: false))
           .read(chatWebPluginsProvider('s1'));
       expect(web.isEmpty, isFalse);
       expect(web.island, isNull);
     });
 
-    test('no room for the sheet\'s island: open in web version', () {
+    test('no room for the sheet\'s island: 在网页版打开', () {
       final web = _container(_overrides(_bridge(panels: false), web: _web, budget: const _NoSheetRoom()))
           .read(chatWebPluginsProvider('s1'));
       expect(web.island, isNull);
@@ -259,12 +259,12 @@ void main() {
           ]),
         );
         await pumpFrames(tester);
-        expect(_capsules(tester), ['Button 0', 'Plugins']);
+        expect(_capsules(tester), ['按钮0', '插件']);
         final c = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
         hidden = true;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
         await pumpFrames(tester, 12);
-        expect(_capsules(tester), ['Button 0']);
+        expect(_capsules(tester), ['按钮0']);
         expect(
           c.read(chatPluginsHaveContentProvider('s1')),
           isTrue,
@@ -274,7 +274,7 @@ void main() {
         hidden = false;
         c.invalidate(uiHiddenProvider(UiHideItem.pluginCapsule));
         await pumpFrames(tester);
-        expect(_capsules(tester), ['Button 0', 'Plugins']);
+        expect(_capsules(tester), ['按钮0', '插件']);
       });
     }
 
@@ -284,18 +284,18 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(_bar(_overrides(_bridge(capsules: 9))));
       await pumpFrames(tester);
-      // Native chat.panel panels by plugin name (Usage before Gallery); the
-      // The conversation-details-only one is not here.
+      // Native chat.panel panels by plugin name (用量 before 相册); the
+      // 对话详情-only one is not here.
       final container = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
-      expect(container.read(chatNativePanelsProvider).map((p) => p.id), ['album', 'usage']);
+      expect(container.read(chatNativePanelsProvider).map((p) => p.id), ['usage', 'album']);
       final labels = _capsules(tester);
       expect(labels, hasLength(9));
-      expect(labels.last, 'Plugins');
-      expect(labels.where((l) => l.startsWith('Button')), hasLength(8));
+      expect(labels.last, '插件');
+      expect(labels.where((l) => l.startsWith('按钮')), hasLength(8));
 
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false, capsules: 1))));
       await pumpFrames(tester);
-      expect(_capsules(tester), ['Button 0']);
+      expect(_capsules(tester), ['按钮0']);
 
       await tester.pumpWidget(_bar(_overrides(_bridge()), sessionId: null));
       await pumpFrames(tester);
@@ -310,12 +310,12 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false), web: _web)));
       await pumpFrames(tester);
-      expect(_capsules(tester), ['Plugins']);
+      expect(_capsules(tester), ['插件']);
     });
   });
 
   group('the side panel\'s pane', () {
-    Finder otherPages() => find.widgetWithText(ListPageRow, 'Plugins');
+    Finder otherPages() => find.widgetWithText(ListPageRow, '插件');
 
     Future<void> pane(WidgetTester tester, Map<String, List<SlotOccupant>> web, {VoidCallback? onOtherPages}) async {
       usePhoneView(tester);
@@ -356,9 +356,9 @@ void main() {
       await pane(tester, {
         ..._web,
         Slots.main: [seats.occupant(Slots.main, seats.probe, 'k4-panel')],
-        Slots.conversationView: [seats.occupant(Slots.conversationView, seats.probe, 'memory', label: 'Memory')],
+        Slots.conversationView: [seats.occupant(Slots.conversationView, seats.probe, 'memory', label: '记忆')],
       }, onOtherPages: () => opened = true);
-      expect(find.text('Memory'), findsOneWidget);
+      expect(find.text('记忆'), findsOneWidget);
       expect(otherPages(), findsOneWidget);
       await tester.tap(otherPages());
       expect(opened, isTrue);
@@ -380,11 +380,11 @@ void main() {
       tester,
     ) async {
       await _openSheet(tester, _overrides(_bridge(), web: _web));
-      expect(find.text('Plugins'), findsWidgets);
+      expect(find.text('插件'), findsWidgets);
       final frames = find.byType(PluginFrame);
       expect(frames, findsNWidgets(2));
       final names = [for (final f in tester.widgetList<PluginFrame>(frames)) f.pluginName];
-      expect(names, ['Album', 'Usage']);
+      expect(names, ['用量', '相册']);
       final sources = tester.getRect(find.byKey(const ValueKey('chat-plugins-sources')));
       final island = tester.getRect(find.byKey(const ValueKey('chat-plugins-island')));
       final last = tester.getRect(frames.last);
@@ -397,14 +397,14 @@ void main() {
       }
       final spec = tester.widget<seats.FakeIsland>(find.byType(seats.FakeIsland)).spec;
       expect(spec.slot, Slots.chatSheet);
-      expect(find.textContaining('Web plugin'), findsOneWidget);
+      expect(find.textContaining('网页插件'), findsOneWidget);
       // The ways in sit under the island, KH Go Web always last: a part that
       // opens something the island never shows still has a way in.
       expect(find.byKey(const ValueKey('chat-plugins-ways-in')), findsOneWidget);
       expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
     });
 
-    testWidgets('an island that can\'t come up is one Open in web version row into the conversation', (tester) async {
+    testWidgets('an island that can\'t come up is one 在网页版打开 row into the conversation', (tester) async {
       await _openSheet(
         tester,
         _overrides(
@@ -416,7 +416,7 @@ void main() {
       await pumpFrames(tester);
       expect(find.byType(seats.FakeIsland), findsNothing);
       expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
-      await tester.tap(find.text('Open in KH Go Web'));
+      await tester.tap(find.text('在网页版打开'));
       expect(seats.openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
     });

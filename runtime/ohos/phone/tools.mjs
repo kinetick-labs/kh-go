@@ -6,8 +6,8 @@ const rejected = (code, message) => ({ status: 'failed', effect: 'none', evidenc
 const render = value => [{ type: 'text', text: JSON.stringify(value) }];
 // handoff is itself a question to the person, so it isn't asked about first.
 const asked = {
-  mcp__phone__open: ['Open', 'Open'], mcp__phone__intent: ['System action', 'System action'],
-  mcp__phone__notify: ['Send notification', 'Send a notification'], mcp__phone__clipboard: ['Write to clipboard', 'Write to the clipboard'],
+  mcp__phone__open: ['打开', 'Open'], mcp__phone__intent: ['系统动作', 'System action'],
+  mcp__phone__notify: ['发通知', 'Send a notification'], mcp__phone__clipboard: ['写入剪贴板', 'Write to the clipboard'],
 };
 const target = args => [args?.url, args?.app, args?.kind, args?.number, args?.title, args?.destination, args?.page, args?.text, args?.set]
   .filter(value => typeof value === 'string' && value.trim()).join(' · ').slice(0, 300);
@@ -43,18 +43,18 @@ export function registerPhoneTools(ctx, queue) {
         if (invalid.length) throw new ToolArgsError(invalid);
         let result;
         if (typeof exec.agent?.id !== 'string' || !exec.agent.id || typeof exec.callId !== 'string' || !exec.callId) {
-          result = rejected('missing_call_identity', 'Phone operations require a real session and tool call identity.');
+          result = rejected('missing_call_identity', '手机操作需要真实会话和工具调用身份。');
         } else if (definition.name === 'mcp__phone__open') {
-          if (Boolean(args.app?.trim()) === Boolean(args.url?.trim())) result = rejected('invalid_args', 'open requires app or url; choose one.');
-          else if (args.background === true) result = rejected('unsupported', 'HarmonyOS does not support background screens; keep KH Go in the foreground and use background:false.');
+          if (Boolean(args.app?.trim()) === Boolean(args.url?.trim())) result = rejected('invalid_args', 'open需要app或url，二选一。');
+          else if (args.background === true) result = rejected('unsupported', '鸿蒙不支持后台屏；请让DSH保持前台，使用background:false。');
         } else if (definition.name === 'mcp__phone__clipboard') {
-          if (args.set !== undefined && args.get === true) result = rejected('invalid_args', 'Only one of clipboard set and get can be used at a time.');
-          else if (args.get === true) result = rejected('unsupported', 'HarmonyOS phone callbacks only support writing to the clipboard; please have the user paste the required content directly.');
-          else if (args.set === undefined) result = rejected('invalid_args', 'clipboard requires set to write text.');
+          if (args.set !== undefined && args.get === true) result = rejected('invalid_args', 'clipboard的set和get一次只能用一个。');
+          else if (args.get === true) result = rejected('unsupported', '鸿蒙手机回调只支持写剪贴板；请让用户直接粘贴需要的内容。');
+          else if (args.set === undefined) result = rejected('invalid_args', 'clipboard需要set写入文字。');
         } else if (definition.name === 'mcp__phone__notify' && (!args.title.trim() || !args.text.trim())) {
-          result = rejected('invalid_args', 'notify requires non-empty title and text.');
+          result = rejected('invalid_args', 'notify需要非空title和text。');
         } else if (definition.name === 'mcp__phone__handoff' && !args.reason.trim()) {
-          result = rejected('invalid_args', 'handoff requires reason to explain what the user wants to do.');
+          result = rejected('invalid_args', 'handoff需要reason说明用户要做什么。');
         }
         if (!result) {
           try { result = await queue.enqueue({ sessionId: exec.agent.id, callId: exec.callId,
@@ -70,7 +70,7 @@ export function registerPhoneTools(ctx, queue) {
         if (!phone || !result.isError || result.error.info?.code?.startsWith('OHOS_PHONE_')) return;
         // Preserve timeout/cancellation/post-policy errors. Add only bounded effect evidence, never arguments.
         const { status, effect, evidence, dispatched, code } = phone;
-        return [...result.content, { type: 'text', text: `Phone-side result evidence: ${JSON.stringify({ status, effect, evidence, dispatched, code })}` }];
+        return [...result.content, { type: 'text', text: `手机端结果证据：${JSON.stringify({ status, effect, evidence, dispatched, code })}` }];
       },
     }));
   }

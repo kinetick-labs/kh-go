@@ -19,7 +19,7 @@ class RelayAuthProvider {
   String toString() => 'RelayAuthProvider($id)';
 }
 
-/// Signed-in KH Go Remote (ds-harness-remote) account.
+/// Signed-in DSH Remote (ds-harness-remote) account.
 class RelayUser {
   const RelayUser({required this.id, required this.displayName, this.provider});
 
@@ -45,7 +45,7 @@ enum RelayTrust {
   unknown,
 }
 
-/// A Host device registered on the account (a computer running KH Go with the
+/// A Host device registered on the account (a computer running DSH with the
 /// ds-harness-remote plugin).
 class RelayHost {
   const RelayHost({
@@ -109,7 +109,7 @@ enum RelayConnectionState { connecting, handshaking, connected, reconnecting, fa
 
 typedef RelayStateCallback = void Function(RelayConnectionState state, HostLinkError? error);
 
-/// What dsh-app needs from `packages/dsh_remote` (Li Guobao's ds-harness-remote
+/// What dsh-app needs from `packages/dsh_remote` (李国宝's ds-harness-remote
 /// protocol), implemented by `DshRemoteRelayBackend`. [UnavailableRelayBackend]
 /// turns the relay off; tests use a fake.
 abstract class RelayBackend {
@@ -442,7 +442,7 @@ class RelayHostLink implements HostLink, NetworkInspectableHostLink {
     }
   }
 
-  /// 'Reconnect'. A client that stopped on a terminal failure (replaced by
+  /// "重新连接". A client that stopped on a terminal failure (replaced by
   /// another device, trust fixed, …) is restarted in place; without one, a
   /// fresh connect publishes a new client through [clients].
   @override

@@ -12,31 +12,31 @@ function hasDispatcherApi(exports) {
     && typeof Object.getOwnPropertyDescriptor(exports, 'setGlobalDispatcher')?.value === 'function';
 }
 
-// Dedicated KH Go startup seam. Independent transport factories do not change globals.
+// Dedicated DSH startup seam. Independent transport factories do not change globals.
 export function bootstrapDshNetwork(entry) {
   if (process.platform !== 'openharmony' && globalThis[Symbol.for('dsh.go.ohos.sim')] !== true) return;
   let require, binary, undiciPath, undiciRoot;
   try {
-    if (typeof entry !== 'string' || entry.length === 0) throw new Error('missing KH Go binary');
+    if (typeof entry !== 'string' || entry.length === 0) throw new Error('missing DSH binary');
     binary = realpathSync(resolve(entry));
     require = createRequire(binary);
     const packagePath = require.resolve('@deepseek-ai/dsh/package.json');
     const dsh = readManifest(packagePath);
     if (dsh.name !== '@deepseek-ai/dsh'
       || typeof dsh.bin?.dsh !== 'string' || realpathSync(join(dirname(packagePath), dsh.bin.dsh)) !== binary) {
-      throw new Error('unexpected KH Go entry');
+      throw new Error('unexpected DSH entry');
     }
     undiciPath = require.resolve('undici');
     const manifestPath = require.resolve('undici/package.json');
     undiciRoot = dirname(manifestPath);
   } catch {
-    throw failure('ERR_OHOS_NET_DSH_ENTRY', 'OHOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs');
+    throw failure('ERR_OHOS_NET_DSH_ENTRY', 'OHOS network bootstrap requires a DSH CLI entry with Undici dispatcher APIs');
   }
 
   const existing = globalThis[Symbol.for('dsh.go.ohos.net')];
   if (existing?.globalDispatcherApi) {
     if (existing.globalDispatcherApi.module !== undiciPath || existing.globalDispatcherApi.entry !== binary) {
-      throw failure('ERR_OHOS_NET_DSH_ENTRY', 'OHOS network bootstrap was initialized for another KH Go entry');
+      throw failure('ERR_OHOS_NET_DSH_ENTRY', 'OHOS network bootstrap was initialized for another DSH entry');
     }
     return existing; // A later explicit custom dispatcher must remain untouched.
   }
@@ -44,7 +44,7 @@ export function bootstrapDshNetwork(entry) {
     (path.startsWith(undiciRoot + sep) && path !== join(undiciRoot, 'package.json'))
     || hasDispatcherApi(module.exports));
   if (loaded) {
-    throw failure('ERR_OHOS_NET_BOOTSTRAP_ORDER', 'OHOS KH Go network preload must run before the first Undici/global-dispatcher API import');
+    throw failure('ERR_OHOS_NET_BOOTSTRAP_ORDER', 'OHOS DSH network preload must run before the first Undici/global-dispatcher API import');
   }
   const api = require('undici');
   if (!hasDispatcherApi(api)) {

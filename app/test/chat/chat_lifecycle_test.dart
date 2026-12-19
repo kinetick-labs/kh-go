@@ -83,7 +83,7 @@ SessionSnapshotEvent _snapshot(String text, {String? requestId}) => SessionSnaps
 
 ProviderContainer _container(_Client client) => ProviderContainer(
   overrides: [
-    activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: client, label: 'Local', isLocal: true))),
+    activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: client, label: '本机', isLocal: true))),
   ],
 );
 
@@ -95,7 +95,7 @@ class _ShareChat extends ChatController {
     ref.onDispose(onDisposed);
     return const ChatState(
       loading: false,
-      items: [AssistantChatItem(id: 'a1', seq: 1, text: 'Shared reply', reasoning: '')],
+      items: [AssistantChatItem(id: 'a1', seq: 1, text: '分享的回复', reasoning: '')],
     );
   }
 }
@@ -109,7 +109,7 @@ void main() {
       final sub = container.listen(chatProvider('a'), (_, _) {});
       final chat = container.read(chatProvider('a').notifier);
       // The passive follow keeps its baseline when an interaction starts.
-      client.watches.single.add(_snapshot('Content'));
+      client.watches.single.add(_snapshot('内容'));
       await tester.pump();
       expect(client.optionsSeen.single.activationAllowed!(), isFalse);
       var foreground = true;
@@ -142,7 +142,7 @@ void main() {
       final chat = container.read(chatProvider('a').notifier);
       for (final ready in [false, true]) {
         if (ready) {
-          client.watches.single.add(_snapshot('Content'));
+          client.watches.single.add(_snapshot('内容'));
           await tester.pump();
         }
         for (var i = 0; i < 3; i++) {
@@ -167,19 +167,19 @@ void main() {
       testApp(
         Builder(
           builder: (context) => Scaffold(
-            body: TextButton(onPressed: () => shareConversation(context, 'unopened'), child: const Text('Share')),
+            body: TextButton(onPressed: () => shareConversation(context, 'unopened'), child: const Text('分享')),
           ),
         ),
         overrides: [chatProvider.overrideWith2((id) => _ShareChat(id, () => disposed++))],
       ),
     );
-    await tester.tap(find.text('Share'));
+    await tester.tap(find.text('分享'));
     await pumpFrames(tester);
     expect(find.byType(ShareCard), findsOneWidget);
     await tester.pump(const Duration(seconds: 61));
     expect(disposed, 0);
     final card = tester.widget<ShareCard>(find.byType(ShareCard));
-    expect((card.content.blocks.single as ShareAnswer).markdown, 'Shared reply');
+    expect((card.content.blocks.single as ShareAnswer).markdown, '分享的回复');
     Navigator.of(tester.element(find.byType(ShareCard))).pop();
     await pumpFrames(tester);
     expect(disposed, 1);
@@ -190,21 +190,21 @@ void main() {
     final container = _container(client);
     final sub = container.listen(chatProvider('a'), (_, _) {});
     final chat = container.read(chatProvider('a').notifier);
-    client.watches.single.add(_snapshot('Old content'));
+    client.watches.single.add(_snapshot('旧内容'));
     await tester.pump(const Duration(milliseconds: 40));
-    unawaited(chat.send('Pending echo'));
+    unawaited(chat.send('待回显'));
     await tester.pump();
     client.watches.single.addError(StateError('gone'));
     await client.watches.single.close();
     await tester.pump();
-    expect(sub.read().error, 'Chat sync interrupted');
+    expect(sub.read().error, '对话同步中断');
     expect(sub.read().streamLost, isTrue);
-    expect(sub.read().items.whereType<UserChatItem>().single.text, 'Old content');
+    expect(sub.read().items.whereType<UserChatItem>().single.text, '旧内容');
     expect(sub.read().pending, hasLength(1));
     client.mux.connection.add(DshConnectionState.connected);
     await tester.pump();
     expect(client.watches, hasLength(2));
-    client.watches.last.add(_snapshot('Pending echo', requestId: client.requestId));
+    client.watches.last.add(_snapshot('待回显', requestId: client.requestId));
     await tester.pump(const Duration(milliseconds: 40));
     expect(sub.read().pending, isEmpty);
     expect(sub.read().streamLost, isFalse);
@@ -236,22 +236,22 @@ void main() {
     final second = _Client();
     final container = _container(first);
     final sub = container.listen(chatProvider('a'), (_, _) {});
-    first.watches.single.add(_snapshot('Old content'));
+    first.watches.single.add(_snapshot('旧内容'));
     await tester.pump(const Duration(milliseconds: 40));
     container.updateOverrides([activeConnectionProvider.overrideWithValue(const AsyncData<HostConnection?>(null))]);
     await tester.pump();
-    expect(sub.read().items.whereType<UserChatItem>().single.text, 'Old content');
+    expect(sub.read().items.whereType<UserChatItem>().single.text, '旧内容');
     expect(sub.read().loading, isFalse);
     expect(sub.read().running, isFalse);
     expect(sub.read().approvals, isEmpty);
     container.updateOverrides([
-      activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: second, label: 'Local', isLocal: true))),
+      activeConnectionProvider.overrideWithValue(AsyncData(HostConnection(client: second, label: '本机', isLocal: true))),
     ]);
     await tester.pump();
-    expect(sub.read().items.whereType<UserChatItem>().single.text, 'Old content');
-    second.watches.single.add(_snapshot('New content'));
+    expect(sub.read().items.whereType<UserChatItem>().single.text, '旧内容');
+    second.watches.single.add(_snapshot('新内容'));
     await tester.pump(const Duration(milliseconds: 40));
-    expect(sub.read().items.whereType<UserChatItem>().single.text, 'New content');
+    expect(sub.read().items.whereType<UserChatItem>().single.text, '新内容');
     sub.close();
     container.dispose();
   });
@@ -261,7 +261,7 @@ void main() {
     final container = _container(client);
     var sub = container.listen(chatProvider('a'), (_, _) {});
     final original = container.read(chatProvider('a').notifier);
-    client.watches.single.add(_snapshot('Content'));
+    client.watches.single.add(_snapshot('内容'));
     await tester.pump(const Duration(milliseconds: 40));
     sub.close();
     await tester.pump(const Duration(seconds: 30));
@@ -287,7 +287,7 @@ void main() {
           // A send is pending only after the follow supplied its baseline.
           client.watches.single.add(SessionSnapshotEvent.fromJson('a', {'cursor': -1, 'records': <Object?>[]}));
           await tester.pump(const Duration(milliseconds: 40));
-          unawaited(chat.send('Pending echo'));
+          unawaited(chat.send('待回显'));
         default:
           chat.setAutoApprove(true);
       }
@@ -299,7 +299,7 @@ void main() {
         case 'running':
           client.watches.single.add(const SessionStatusEvent('a', false));
         case 'pending':
-          client.watches.single.add(_snapshot('Pending echo', requestId: client.requestId));
+          client.watches.single.add(_snapshot('待回显', requestId: client.requestId));
         default:
           chat.setAutoApprove(false);
       }

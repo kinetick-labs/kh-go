@@ -51,11 +51,8 @@ void main() {
     testWidgets('opening a folded turn opens downward from its header', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
-      // Tall enough for the expanded process and the change card below it.
-      tester.view.physicalSize = const Size(780, 3200);
-      await pumpFrames(tester, 2);
-      final header = find.textContaining('tool calls');
-      final reply = find.textContaining('Changed', findRichText: true);
+      final header = find.textContaining('次工具调用');
+      final reply = find.textContaining('改好了', findRichText: true);
       final before = tester.getRect(header);
       final answer = tester.getRect(reply);
 
@@ -66,7 +63,7 @@ void main() {
       final opened = tester.getRect(header);
       expect(opened.top, greaterThan(100));
       expect(opened.top, lessThanOrEqualTo(before.top + 1));
-      final firstStep = tester.getRect(find.text('Thinking').first);
+      final firstStep = tester.getRect(find.text('思考').first);
       expect(firstStep.top, greaterThan(opened.bottom));
       expect(tester.getRect(reply).top, greaterThan(answer.top + 100));
 
@@ -79,53 +76,54 @@ void main() {
     testWidgets('running: header timer and the activity strip', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState()});
       await _pumpChat(tester, harness, Brightness.light);
-      expect(find.text('Generating'), findsOneWidget);
-      expect(find.textContaining('Generating · 0:'), findsNothing);
+      expect(find.text('生成中'), findsOneWidget);
+      expect(find.textContaining('生成中 · 0:'), findsNothing);
       expect(find.byType(ActivityStrip), findsOneWidget);
-      expect(find.descendant(of: find.byType(ActivityStrip), matching: find.text('Run')), findsOneWidget);
+      expect(find.text('跑'), findsOneWidget);
       // The strip counts the turn, like the header.
       expect(find.text('0:19'), findsOneWidget);
       // The todo bar above the strip carries the count (the strip leaves it
       // out).
-      expect(find.text('Progress 4/5'), findsNothing);
-      expect(find.text('4/5 · Working on: Run the tests to confirm'), findsOneWidget);
+      expect(find.text('进度 4/5'), findsNothing);
+      expect(find.text('4/5 · 正在：跑一遍测试确认'), findsOneWidget);
 
       // The clock moves the timers only.
       runClock = () => runInfoTestDispatched.add(const Duration(milliseconds: 15300));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('0:22'), findsOneWidget);
-      expect(find.text('Generating'), findsOneWidget);
-      expect(find.textContaining('Generating · 0:'), findsNothing);
+      expect(find.text('生成中'), findsOneWidget);
+      expect(find.textContaining('生成中 · 0:'), findsNothing);
 
       // Tapping the strip opens the running turn's trajectory.
       await tester.tap(find.byType(ActivityStrip));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
-      expect(find.text('In progress'), findsOneWidget);
+      expect(find.text('进行中'), findsOneWidget);
     });
 
     testWidgets('footnote → trajectory → step detail → back', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
       expect(find.byType(TurnFootnote), findsOneWidget);
-      // At this width the footnote drops the token count and speed first.
-      expect(find.text('1 min 23 sec · 5 steps'), findsOneWidget);
+      // This width drops the token count before the speed, so the footnote shows
+      // the shorter variant even though variants() still offers the full one.
+      expect(find.text('1 分 23 秒 · 5 步 · 117 tokens/秒'), findsOneWidget);
 
       await tester.tap(find.byType(TurnFootnote));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
-      expect(find.text('Waiting for approval'), findsOneWidget);
-      expect(find.text('Waiting for you 48 sec'), findsOneWidget);
+      expect(find.text('等待确认'), findsOneWidget);
+      expect(find.text('等你 48 秒'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Waiting for approval'));
+      await tester.ensureVisible(find.text('等待确认'));
       await pumpFrames(tester, 2);
-      await tester.tap(find.text('Waiting for approval'));
+      await tester.tap(find.text('等待确认'));
       await pumpFrames(tester, 8);
       expect(find.byType(StepDetailPage), findsOneWidget);
       expect(find.text('flutter test test/auth'), findsWidgets);
-      expect(find.text('48 sec · Allowed'), findsOneWidget);
-      expect(find.text('12 sec'), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
+      expect(find.text('48 秒 · 允许了'), findsOneWidget);
+      expect(find.text('12 秒'), findsOneWidget);
+      await tester.tap(find.byTooltip('返回'));
       await pumpFrames(tester, 8);
       expect(find.byType(TrajectorySheet), findsOneWidget);
     });
@@ -157,15 +155,15 @@ void main() {
     testWidgets('change card opens the change page; swipe moves the chip', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
       await _pumpChat(tester, harness, Brightness.light);
-      await tester.tap(find.text('View changes'));
+      await tester.tap(find.text('查看改动'));
       await pumpFrames(tester, 8);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
       // Line numbers come from the read that preceded the edit.
-      expect(find.text('From line 9'), findsOneWidget);
+      expect(find.text('第 9 行起'), findsOneWidget);
       expect(find.text('16'), findsWidgets);
       await tester.fling(find.byType(PageView), const Offset(-300, 0), 1200);
       await pumpFrames(tester, 8);
-      expect(find.text('New file'), findsOneWidget);
+      expect(find.text('新建文件'), findsOneWidget);
     });
   });
 
@@ -188,7 +186,7 @@ void main() {
       testWidgets('finished turn, process open', (tester) async {
         final harness = ChatHarness(session: 's1', states: {'s1': runInfoState(finished: true)});
         await _pumpChat(tester, harness, brightness);
-        await tester.tap(find.textContaining('tool calls'));
+        await tester.tap(find.textContaining('次工具调用'));
         await pumpFrames(tester, 10);
         await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/run_finished_open_$suffix.png'));
       });

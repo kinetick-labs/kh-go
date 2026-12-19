@@ -62,17 +62,17 @@ void main() {
     expect(declined, 0);
     // Decline and submit mirror each other like the approval card's pair.
     final card = tester.getRect(find.byType(QuestionCard));
-    final decline = tester.getRect(find.widgetWithText(OutlinedButton, 'Skip'));
-    final submit = tester.getRect(find.widgetWithText(FilledButton, 'Submit'));
+    final decline = tester.getRect(find.widgetWithText(OutlinedButton, '不回答'));
+    final submit = tester.getRect(find.widgetWithText(FilledButton, '提交'));
     expect(decline.size, submit.size);
     expect(decline.top, submit.top);
     expect(submit.left - decline.right, 12);
     expect(decline.left - card.left, card.right - submit.right);
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('不回答'));
     await tester.pump();
     expect(declined, 1);
     expect(answered, 0);
-    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Skip')).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '不回答')).onPressed, isNull);
     expect(find.byType(QuestionCard), findsOneWidget);
     done.complete();
     await tester.pumpAndSettle();
@@ -96,16 +96,10 @@ void main() {
         await client.close();
       });
       client.events.add(const UserQuestionRequestedEvent(request));
-      for (var i = 0; i < 100 && container.read(chatProvider('s')).questions.isEmpty; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(container.read(chatProvider('s')).questions, hasLength(1));
       final ok = await container.read(chatProvider('s').notifier).rejectQuestion(request);
-      for (var i = 0; i < 100 && (fails
-          ? container.read(chatProvider('s')).error == null
-          : container.read(chatProvider('s')).questions.isNotEmpty); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(ok, !fails);
       final state = container.read(chatProvider('s'));
       if (fails) {

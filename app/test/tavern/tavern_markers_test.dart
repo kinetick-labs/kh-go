@@ -18,60 +18,60 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/test_fonts.dart';
 
 TavernMessage _her(String text) =>
-    TavernMessage(nodeId: 'n', role: TavernRole.character, speaker: 'Lin Wan', text: text, at: DateTime(2026));
+    TavernMessage(nodeId: 'n', role: TavernRole.character, speaker: '林晚', text: text, at: DateTime(2026));
 
 void main() {
   test('a marker is read in its usual spellings and never shown', () {
-    expect(tavernMarkerIn('[emotion:happy]She smiled.'), 'happy');
-    expect(tavernMarkerIn('She smiled. [emotion:shy]'), 'shy');
+    expect(tavernMarkerIn('[表情:开心]她笑了。'), '开心');
+    expect(tavernMarkerIn('她笑了。【表情：害羞】'), '害羞');
     expect(tavernMarkerIn('[Expression: joy] She smiles.'), 'joy');
-    expect(tavernMarkerIn('[emotion: sad]'), 'sad');
-    expect(tavernMarkerIn('[Emotion: Surprised ]'), 'Surprised');
-    expect(tavernMarkerIn('She looks at [the map] and says.'), isNull);
-    expect(tavernMarkerIn('[Emoji:]'), isNull);
+    expect(tavernMarkerIn('[emotion：sad]'), 'sad');
+    expect(tavernMarkerIn('[情绪: 惊讶 ]'), '惊讶');
+    expect(tavernMarkerIn('她看着[地图]说。'), isNull);
+    expect(tavernMarkerIn('[表情:]'), isNull);
 
-    expect(tavernStripMarkers('[emotion:happy]She smiled.'), 'She smiled.');
-    expect(tavernStripMarkers('She smiled. [expression: happy]\n"Come on."'), 'She smiled.\n"Come on."');
+    expect(tavernStripMarkers('[表情:开心]她笑了。'), '她笑了。');
+    expect(tavernStripMarkers('她笑了。 [表情:开心]\n「来吧。」'), '她笑了。\n「来吧。」');
     // A line that was only a marker goes; the paragraphs keep their gap.
-    expect(tavernStripMarkers('She pushes the door open.\n\n[expression:surprised]\n\n"Who?"'), 'She pushes the door open.\n\n"Who?"');
-    const plain = 'She looked at [the map] and said.\n\nNext paragraph';
+    expect(tavernStripMarkers('她推开门。\n\n[表情:惊讶]\n\n「谁？」'), '她推开门。\n\n「谁？」');
+    const plain = '她看着[地图]说。\n\n下一段';
     expect(identical(tavernStripMarkers(plain), plain), isTrue);
-    expect(tavernStoryParagraphs('[Expression: happy] She smiled.\n[Expression: sad]'), ['She smiled.']);
+    expect(tavernStoryParagraphs('[表情:开心]她笑了。\n[表情:难过]'), ['她笑了。']);
   });
 
-  test("Visual novel's pages carry the marker in force, without its words", () {
-    final pages = tavernPages([_her('[expression:happy] She smiles and hands over tea.\n\nShe lowers her head again.\n\n[expression:sad]\nTears fall.')]);
-    expect(pages.map((p) => p.text), ['She smiles and hands over tea.', 'She lowers her head again.', 'Tears fall.']);
-    expect(pages.map((p) => p.marker), ['happy', 'happy', 'sad']);
+  test("视觉小说's pages carry the marker in force, without its words", () {
+    final pages = tavernPages([_her('[表情:开心]她笑着递过茶。\n\n她又低下头。\n\n[表情:难过]\n眼泪掉了下来。')]);
+    expect(pages.map((p) => p.text), ['她笑着递过茶。', '她又低下头。', '眼泪掉了下来。']);
+    expect(pages.map((p) => p.marker), ['开心', '开心', '难过']);
     // A marker only at the end: the whole message's.
-    final trailing = tavernPages([_her('She pushes the door open.\n\n"Who?"\n\n[expression:surprised]')]);
-    expect(trailing.map((p) => (p.text, p.marker)), [('She pushes the door open.', 'surprised'), ('"Who?"', 'surprised')]);
-    expect(tavernPages([_her('She pushes the door open.')]).single.marker, isNull);
+    final trailing = tavernPages([_her('她推开门。\n\n「谁？」\n\n[表情:惊讶]')]);
+    expect(trailing.map((p) => (p.text, p.marker)), [('她推开门。', '惊讶'), ('「谁？」', '惊讶')]);
+    expect(tavernPages([_her('她推开门。')]).single.marker, isNull);
   });
 
   test('a marker picks the sprite and the Live2D feeling before the words do', () {
-    const sprites = {'joy': '/joy.png', 'sadness': '/sad.png', 'Surprised': '/surprised.png', 'neutral': '/neutral.png'};
-    expect(tavernSpriteFor(sprites, 'She smiled.', marker: 'Surprised'), '/surprised.png'); // by name
-    expect(tavernSpriteFor(sprites, 'She lowers her head.', marker: 'Happy'), '/joy.png'); // by the feeling it names
-    expect(tavernSpriteFor(sprites, 'She cried.', marker: '???'), '/sad.png'); // unknown: the words decide
-    expect(tavernSpriteFor(sprites, 'She lowers her head.'), '/neutral.png');
+    const sprites = {'joy': '/joy.png', 'sadness': '/sad.png', '惊讶': '/surprised.png', 'neutral': '/neutral.png'};
+    expect(tavernSpriteFor(sprites, '她笑了。', marker: '惊讶'), '/surprised.png'); // by name
+    expect(tavernSpriteFor(sprites, '她低下头。', marker: '开心'), '/joy.png'); // by the feeling it names
+    expect(tavernSpriteFor(sprites, '她哭了。', marker: '???'), '/sad.png'); // unknown: the words decide
+    expect(tavernSpriteFor(sprites, '她低下头。'), '/neutral.png');
 
     String? emotion({String? marker, required String text}) => tavernStageCues(
       you: false,
       text: text,
       marker: marker,
     ).where((c) => c.$1 == 'emotion').map((c) => c.$2['name'] as String).firstOrNull;
-    expect(emotion(marker: 'shy', text: 'She smiled.'), 'shy');
-    expect(emotion(marker: 'Sad', text: 'She smiled.'), 'sad');
-    expect(emotion(text: 'She smiled.'), 'happy');
-    expect(emotion(text: 'She hands over a cup of tea.'), isNull);
+    expect(emotion(marker: 'shy', text: '她笑了。'), 'shy');
+    expect(emotion(marker: '难过', text: '她笑了。'), 'sad');
+    expect(emotion(text: '她笑了。'), 'happy');
+    expect(emotion(text: '她推开门。'), isNull);
   });
 
   testWidgets('in the transcript a marker is not a word', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final tavern = PreviewTavern(tick: Duration.zero);
     final chat = (await tester.runAsync(() => tavern.createChat('sample-innkeeper')))!;
-    await tester.runAsync(() => tavern.narrate(chat, '[Emotion: happy] She smiles and hands over a cup of tea.'));
+    await tester.runAsync(() => tavern.narrate(chat, '[表情:开心]她笑着递过一杯茶。'));
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -89,7 +89,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final bodies = tester.widgetList<MarkdownBody>(find.byType(MarkdownBody)).map((b) => b.text);
-    expect(bodies, contains('She smiles and hands over a cup of tea.'));
-    expect(bodies.where((t) => t.contains('[Emotion')), isEmpty);
+    expect(bodies, contains('她笑着递过一杯茶。'));
+    expect(bodies.where((t) => t.contains('[表情')), isEmpty);
   });
 }

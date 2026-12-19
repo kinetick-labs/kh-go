@@ -8,8 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/harness.dart';
 import '../support/sample_chat.dart';
 
-const _options = '{"type":"options","id":"plan","options":[{"label":"Option A"},{"label":"Option B"}]}';
-const _confirm = '{"type":"confirm","id":"go","confirmLabel":"Start","cancelLabel":"Think again"}';
+const _options = '{"type":"options","id":"plan","options":[{"label":"方案 A"},{"label":"方案 B"}]}';
+const _confirm = '{"type":"confirm","id":"go","confirmLabel":"开始","cancelLabel":"再想想"}';
 
 String _message(String source, bool fenced) => fenced ? '```dsh-ui\n$source\n```' : source;
 
@@ -19,7 +19,7 @@ Future<ChatHarness> _mount(WidgetTester tester, String message, {bool expired = 
   final harness = ChatHarness(
     session: 's1',
     states: {
-      's1': ChatState(loading: false, items: [user(1, 'Please select'), assistant(2, message), if (expired) user(3, 'Do not use this plan anymore')]),
+      's1': ChatState(loading: false, items: [user(1, '请选择'), assistant(2, message), if (expired) user(3, '不用这个方案了')]),
     },
   );
   await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
@@ -31,8 +31,8 @@ void main() {
   for (final fenced in [false, true]) {
     final format = fenced ? 'fenced' : 'bare';
     for (final view in [
-      (name: 'options', source: _options, label: 'Option B', reply: 'Select: Option B'),
-      (name: 'confirm', source: _confirm, label: 'Start', reply: 'Confirm: Start'),
+      (name: 'options', source: _options, label: '方案 B', reply: '选择：方案 B'),
+      (name: 'confirm', source: _confirm, label: '开始', reply: '确认：开始'),
     ]) {
       testWidgets('$format ${view.name}: the visible native answer can be sent', (tester) async {
         try {
@@ -75,12 +75,12 @@ void main() {
   }
 
   testWidgets('genuine genui under a dsh-ui fence remains read-only in ChatScreen', (tester) async {
-    const source = '{"title":"Build report","items":[{"type":"button","label":"Rerun","action":"rerun"}]}';
+    const source = '{"title":"构建报告","items":[{"type":"button","label":"重跑","action":"rerun"}]}';
     try {
       final harness = await _mount(tester, _message(source, true));
       expect(find.byType(DshUiDialectCard), findsOneWidget);
       expect(find.byType(DshUiCard), findsNothing);
-      final fallback = find.descendant(of: find.byType(DshUiDialectCard), matching: find.textContaining('View in KH Go Web'));
+      final fallback = find.descendant(of: find.byType(DshUiDialectCard), matching: find.textContaining('在网页版查看'));
       expect(fallback, findsOneWidget);
       await tester.tap(fallback);
       await pumpFrames(tester);

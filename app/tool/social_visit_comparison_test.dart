@@ -43,7 +43,7 @@ void main() {
       },
       phase: stages.add,
     );
-    expect(stages, ['Whole Segment', 'Turn-by-turn']);
+    expect(stages, ['整段', '逐轮']);
     expect(result.whole.transcript, hasLength(8));
     expect(result.turns.transcript, hasLength(8));
     expect(result.whole.transcript.first.text, whole['guest']);
@@ -136,10 +136,10 @@ void main() {
       } else if (kind == 'empty-missing') {
         raw.remove('guestGift');
       } else if (kind == 'empty-private') {
-        raw['guestGift'] = 'Key: SyntheticIgnoredField';
+        raw['guestGift'] = '密钥：SyntheticIgnoredField';
       }
       var phase = '';
-      final requests = <String, List<int>>{'Whole Segment': [], 'Turn-by-turn': []};
+      final requests = <String, List<int>>{'整段': [], '逐轮': []};
       final attempts = <String, int>{};
       ({VisitOutcome whole, VisitOutcome turns})? result;
       SocialFailure? failure;
@@ -173,7 +173,7 @@ void main() {
       expected.add({
         'case': kind,
         'calls': {
-          for (final phase in ['Whole Segment', 'Turn-by-turn']) phase: [...List.filled(dialogueCalls, 1800), 1000],
+          for (final phase in ['整段', '逐轮']) phase: [...List.filled(dialogueCalls, 1800), 1000],
         },
         'failure': null,
         'guestGifts': List.filled(2, empty ? 'Empty-handed' : gifts['guestGift']),

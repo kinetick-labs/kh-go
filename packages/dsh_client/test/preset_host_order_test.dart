@@ -43,14 +43,14 @@ void main() {
 
   test('preserves Host tie order, default and diagnostic fields', () async {
     final items = await read([
-      {'id': 'a', 'order': 2, 'isDefault': true, 'name': 'Default', 'description': 'Description'},
+      {'id': 'a', 'order': 2, 'isDefault': true, 'name': '默认', 'description': '说明'},
       {'id': 'b', 'order': 2, 'broken': 'diagnostic'},
       {'id': 'z'},
     ]);
     expect(items.map((item) => item.id), ['a', 'b', 'z']);
     expect(items.first.isDefault, isTrue);
-    expect(items.first.name, 'Default');
-    expect(items.first.description, 'Description');
+    expect(items.first.name, '默认');
+    expect(items.first.description, '说明');
     expect(items[1].broken, 'diagnostic');
     expect(items.last.order, isNull);
   });

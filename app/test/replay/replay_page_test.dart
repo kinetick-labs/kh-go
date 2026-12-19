@@ -1,5 +1,5 @@
-//  "Conversation replay": goldens (light + dark, playing and finished), the transport
-// (play / pause, speed, seek, Full text),  "Continue chatting", pictures from the file, and
+// 「对话回放」: goldens (light + dark, playing and finished), the transport
+// (play / pause, speed, seek, 全文), 「接着聊」, pictures from the file, and
 // the bar's symmetry.
 //
 //   flutter test --update-goldens test/replay/replay_page_test.dart
@@ -185,18 +185,18 @@ void main() {
     await tester.drag(bar, const Offset(600, 0));
     await tester.pumpAndSettle();
     expect(_progress(tester), 1);
-    expect(find.textContaining('All 18 login tests pass.'), findsOneWidget);
+    expect(find.textContaining('18 个登录测试全部通过'), findsOneWidget);
     // Back to the start: the answer is gone again.
     await tester.drag(bar, const Offset(-600, 0));
     await tester.pumpAndSettle();
     expect(_progress(tester), 0);
-    expect(find.textContaining('All 18 login tests pass.'), findsNothing);
+    expect(find.textContaining('18 个登录测试全部通过'), findsNothing);
 
-    // Full text: everything, paused; the key has nothing left to do.
+    // 全文: everything, paused; the key has nothing left to do.
     await tester.tap(find.byKey(const ValueKey('replay-all')));
     await tester.pumpAndSettle();
     expect(_progress(tester), 1);
-    expect(find.textContaining('All 18 login tests pass.'), findsOneWidget);
+    expect(find.textContaining('18 个登录测试全部通过'), findsOneWidget);
     expect(tester.widget<GlassIconButton>(find.byKey(const ValueKey('replay-all'))).onPressed, isNull);
   });
 
@@ -211,16 +211,16 @@ void main() {
     }
     expect(_progress(tester), 1);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('All 18 login tests pass.'), findsOneWidget);
+    expect(find.textContaining('18 个登录测试全部通过'), findsOneWidget);
     // The todo list of the last turn stays, all done.
-    expect(find.textContaining('All done', findRichText: true), findsOneWidget);
+    expect(find.textContaining('全部完成', findRichText: true), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('replay-play')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(_progress(tester), lessThan(0.05));
   });
 
-  testWidgets('Continue chatting opens a new chat with the conversation attached', (tester) async {
+  testWidgets('接着聊 opens a new chat with the conversation attached', (tester) async {
     final container = await _open(tester);
     await tester.tap(find.byKey(const ValueKey('replay-continue')));
     await tester.pumpAndSettle();
@@ -228,17 +228,17 @@ void main() {
     final request = container.read(composeInboxProvider).single;
     expect(request.text, continueChatPrompt);
     final file = request.attachments.single;
-    expect(file.name, 'Fix duplicate login submissions.md');
+    expect(file.name, '修复登录重复提交.md');
     expect(file.isImage, isFalse);
     final md = utf8.decode(file.bytes);
-    expect(md, startsWith('# Fix duplicate login submissions'));
-    expect(md, contains('## User'));
-    expect(md, contains('Rapid clicks on the login button cause duplicate submissions'));
-    expect(md, contains('- Run `flutter test test/auth`'));
-    expect(md, isNot(contains('The user says login gets submitted repeatedly')));
+    expect(md, startsWith('# 修复登录重复提交'));
+    expect(md, contains('## 用户'));
+    expect(md, contains('登录按钮连点会重复提交'));
+    expect(md, contains('- 运行 `flutter test test/auth`'));
+    expect(md, isNot(contains('用户说登录会重复提交')));
   });
 
-  testWidgets('"Continue chat" in web mode: the page opens a new chat with it, not the native composer', (tester) async {
+  testWidgets('接着聊 in web mode: the page opens a new chat with it, not the native composer', (tester) async {
     final container = await _open(tester, web: true);
     await tester.tap(find.byKey(const ValueKey('replay-continue')));
     await tester.pumpAndSettle();
@@ -246,11 +246,11 @@ void main() {
     final open = container.read(webOpenProvider)!;
     expect(open.target.newSession, isTrue);
     expect(open.compose!.text, continueChatPrompt);
-    expect(open.compose!.attachments.single.name, 'Fix duplicate login submissions.md');
+    expect(open.compose!.attachments.single.name, '修复登录重复提交.md');
     expect(container.read(composeInboxProvider), isEmpty);
   });
 
-  testWidgets('the preview has no Continue Chat', (tester) async {
+  testWidgets('the preview has no 接着聊', (tester) async {
     await _open(tester, preview: true);
     expect(find.byKey(const ValueKey('replay-continue')), findsNothing);
   });
@@ -298,15 +298,15 @@ void main() {
 
   testWidgets('a turn still running when shared stays open; no rows after its end', (tester) async {
     final running = ConversationShare(
-      title: 'Still running',
+      title: '还在跑',
       start: richStart,
       entries: const [
         TurnEntry(t: 0),
-        UserEntry(t: 10, text: 'Run it'),
+        UserEntry(t: 10, text: '跑一下'),
         ToolEntry(
           t: 500,
           name: 'bash',
-          verb: 'Run',
+          verb: '运行',
           summary: 'sleep 100',
           args: {'command': 'sleep 100'},
           status: ToolOutcome.cancelled,
@@ -316,14 +316,14 @@ void main() {
     await _open(tester, share: running);
     await tester.tap(find.byKey(const ValueKey('replay-all')));
     await tester.pumpAndSettle();
-    expect(find.text('Run it'), findsOneWidget);
+    expect(find.text('跑一下'), findsOneWidget);
     expect(find.textContaining('sleep 100'), findsOneWidget);
   });
 
-  test('markdown for Continue chatting keeps the work as one line a call', () {
+  test('markdown for 接着聊 keeps the work as one line a call', () {
     final md = conversationMarkdown(richConversation());
     expect(md.split('\n').where((l) => l.startsWith('- ')).length, 4);
-    expect(md, contains('(Attachments: 1 image)'));
+    expect(md, contains('（附件：1 张图片）'));
     expect(ToolStatus.values, isNotEmpty);
   });
 }

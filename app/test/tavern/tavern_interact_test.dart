@@ -93,14 +93,14 @@ void main() {
 
   testWidgets('/input: its words, the box with its default; OK sends what is written, empty too', (tester) async {
     final answer = await _ask(tester, TavernInteractKind.input, {
-      'text': '<p>What is your name?</p>',
-      'defaultValue': 'Traveler',
+      'text': '<p>你叫什么？</p>',
+      'defaultValue': '旅人',
       'rows': 1,
-      'okButton': 'This one',
+      'okButton': '就这个',
     });
-    expect(find.text('What is your name?'), findsOneWidget);
-    expect(find.text('This one'), findsOneWidget);
-    expect(find.text('Traveler'), findsOneWidget);
+    expect(find.text('你叫什么？'), findsOneWidget);
+    expect(find.text('就这个'), findsOneWidget);
+    expect(find.text('旅人'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('tavern-interact-field')), '');
     await tester.tap(find.byKey(const ValueKey('tavern-interact-ok')));
     await tester.pumpAndSettle();
@@ -108,9 +108,9 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-interact-input')), findsNothing);
   });
 
-  testWidgets('/input: Cancel is cancelled, a tap beside it dismissed; the app word for OK', (tester) async {
+  testWidgets('/input: 取消 is cancelled, a tap beside it dismissed; the app word for OK', (tester) async {
     var answer = await _ask(tester, TavernInteractKind.input, {'text': 'x'});
-    expect(find.text('Confirm'), findsOneWidget);
+    expect(find.text('确认'), findsOneWidget);
     // Four rows by default.
     expect(tester.widget<TextField>(find.byKey(const ValueKey('tavern-interact-field'))).minLines, 4);
     await tester.tap(find.byKey(const ValueKey('tavern-interact-cancel')));
@@ -125,8 +125,8 @@ void main() {
 
   testWidgets('/buttons: each label as given, blank and repeated ones too; the one tapped answers', (tester) async {
     final answer = await _ask(tester, TavernInteractKind.buttons, {
-      'text': 'Where to?',
-      'buttonLabels': ['Tavern', ' ', 'Tavern'],
+      'text': '去哪？',
+      'buttonLabels': ['酒馆', ' ', '酒馆'],
     });
     for (var i = 0; i < 3; i++) {
       expect(find.byKey(ValueKey('tavern-interact-button-$i')), findsOneWidget);
@@ -138,24 +138,24 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('tavern-interact-button-2')));
     await tester.pumpAndSettle();
-    expect(await answer, const TavernInteractAnswer(_submitted, buttonIndex: 2, label: 'Tavern'));
+    expect(await answer, const TavernInteractAnswer(_submitted, buttonIndex: 2, label: '酒馆'));
   });
 
   testWidgets('/popup: title and words; OK submits, put aside dismisses; Markdown when asked', (tester) async {
-    var answer = await _ask(tester, TavernInteractKind.popup, {'text': '<p>The rain stopped.</p>', 'title': 'Weather'});
-    expect(find.text('Weather'), findsOneWidget);
-    expect(find.text('The rain stopped.'), findsOneWidget);
+    var answer = await _ask(tester, TavernInteractKind.popup, {'text': '<p>雨停了。</p>', 'title': '天气'});
+    expect(find.text('天气'), findsOneWidget);
+    expect(find.text('雨停了。'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-interact-ok')));
     await tester.pumpAndSettle();
     expect(await answer, const TavernInteractAnswer(_submitted));
 
     answer = await _ask(tester, TavernInteractKind.popup, {
-      'text': '**Important**',
+      'text': '**重要**',
       'textKind': 'html',
       'renderMarkdown': true,
     });
     expect(find.textContaining('**'), findsNothing);
-    expect(find.textContaining('Important', findRichText: true), findsWidgets);
+    expect(find.textContaining('重要', findRichText: true), findsWidgets);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(await answer, const TavernInteractAnswer(_dismissed));
@@ -164,7 +164,7 @@ void main() {
   testWidgets('withdrawn while open (the script stopped): closed, answered cancelled', (tester) async {
     final withdraw = Completer<void>();
     final answer = await _ask(tester, TavernInteractKind.buttons, {
-      'text': 'Select',
+      'text': '选',
       'buttonLabels': ['A'],
     }, withdraw: withdraw.future);
     expect(find.byKey(const ValueKey('tavern-interact-buttons')), findsOneWidget);
@@ -175,17 +175,17 @@ void main() {
   });
 
   testWidgets('withdrawn before it was drawn: it does not stay up', (tester) async {
-    final answer = await _ask(tester, TavernInteractKind.input, {'text': 'Name?'}, withdraw: Future<void>.value());
+    final answer = await _ask(tester, TavernInteractKind.input, {'text': '名字？'}, withdraw: Future<void>.value());
     expect(find.byKey(const ValueKey('tavern-interact-input')), findsNothing);
     expect(await answer, const TavernInteractAnswer(_cancelled));
   });
 
   testWidgets('/echo: the app notice, answered with its words at once', (tester) async {
-    final answer = await _ask(tester, TavernInteractKind.echo, {'text': 'Saved', 'severity': 'success', 'title': 'Save'});
-    expect(await answer, const TavernInteractAnswer(_submitted, text: 'Saved'));
+    final answer = await _ask(tester, TavernInteractKind.echo, {'text': '存好了', 'severity': 'success', 'title': '存档'});
+    expect(await answer, const TavernInteractAnswer(_submitted, text: '存好了'));
     expect(find.byKey(const ValueKey('tavern-interact-echo')), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
-    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('存档'), findsOneWidget);
+    expect(find.text('存好了'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-interact-echo')), findsNothing);
@@ -193,18 +193,18 @@ void main() {
 
   testWidgets('/echo awaiting dismissal: answered when it goes, dismissed if put away', (tester) async {
     var settled = false;
-    final answer = await _ask(tester, TavernInteractKind.echo, {'text': 'Finish reading first', 'awaitDismissal': true});
+    final answer = await _ask(tester, TavernInteractKind.echo, {'text': '读完再走', 'awaitDismissal': true});
     unawaited(answer.then((_) => settled = true));
     await tester.pump();
     expect(settled, isFalse);
-    await tester.tap(find.text('Finish reading first'));
+    await tester.tap(find.text('读完再走'));
     await tester.pumpAndSettle();
-    expect(await answer, const TavernInteractAnswer(_dismissed, text: 'Finish reading first'));
+    expect(await answer, const TavernInteractAnswer(_dismissed, text: '读完再走'));
 
-    final timed = await _ask(tester, TavernInteractKind.echo, {'text': 'Wait for it to leave', 'awaitDismissal': true});
+    final timed = await _ask(tester, TavernInteractKind.echo, {'text': '等它走', 'awaitDismissal': true});
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(await timed, const TavernInteractAnswer(_submitted, text: 'Wait for it to leave'));
+    expect(await timed, const TavernInteractAnswer(_submitted, text: '等它走'));
   });
 
   testWidgets('/setinput: into the composer, its words the answer; nowhere to put them, cancelled', (tester) async {

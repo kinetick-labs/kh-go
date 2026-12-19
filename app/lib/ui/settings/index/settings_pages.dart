@@ -49,7 +49,7 @@ import 'spots.dart';
 
 export 'spots.dart';
 
-/// The page for [id]; [sessionId] is the conversation open in the chat (Permissions
+/// The page for [id]; [sessionId] is the conversation open in the chat (权限
 /// shows its preset).
 Widget settingsPage(SettingsPageId id, {String? sessionId}) => switch (id) {
   SettingsPageId.hub => const SettingsScreen(),

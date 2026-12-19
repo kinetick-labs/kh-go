@@ -8,7 +8,7 @@ import 'voice_scribe_settings_test.dart' show MemoryVoiceTransport;
 
 void main() {
   test('voice titles, count and failed-read state follow the generated app locale', () async {
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     final transport = MemoryVoiceTransport()..readHook = () async => throw StateError('injected read failure');
     final controller = VoiceScribeSettingsController(transport, () => true);
     addTearDown(controller.dispose);
@@ -17,10 +17,10 @@ void main() {
     expect(appL10n.voiceScribeHotwordRules(3), '3 rules');
     await controller.refresh();
     expect(controller.error, 'Could not read voice settings. Retry.');
-    AppLocale.use(AppLocale.en);
-    expect(voiceScribePageTitle, 'Voice settings');
-    expect(appL10n.voiceScribeHotwordRules(3), '3 rules');
+    AppLocale.use(AppLocale.zhCN);
+    expect(voiceScribePageTitle, '语音设置');
+    expect(appL10n.voiceScribeHotwordRules(3), '3 条规则');
     await controller.refresh();
-    expect(controller.error, 'Could not read voice settings. Retry.');
+    expect(controller.error, '没能读取语音设置，请重试。');
   });
 }

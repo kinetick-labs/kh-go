@@ -8,7 +8,7 @@ abstract class ProviderBackend {
   /// The on-device engine (keys typed here are also kept on the phone).
   bool get isLocal;
 
-  /// "This device", "Computer · SSH"...
+  /// "本机", "电脑 · SSH" …
   String get hostLabel;
 
   /// Fires when the pi-ai section, a credential or the route set changes.

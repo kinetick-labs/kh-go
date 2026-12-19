@@ -2,7 +2,7 @@
   "schema": 1,
   "snapshotGeneratedAt": "2026-12-10T07:49:13.416Z",
   "totalEntries": 137,
-  "reason": "Controlled categorization and topic metadata backfill for historical Workshop entries",
+  "reason": "创意工坊历史条目受控分类与主题元数据回填",
   "items": [
     {
       "kind": "companion",
@@ -939,10 +939,10 @@
         "mocha",
         "latte",
         "blue",
-        "light",
-        "dark"
+        "浅色",
+        "深色"
       ],
-      "description": "Catppuccin blue theme: dark mode uses Mocha (blue #89B4FA), light mode uses Latte (blue #1E66F5). Includes chat bubbles, code highlighting, and status colors."
+      "description": "Catppuccin 蓝色主题：深色用 Mocha（blue #89B4FA），浅色用 Latte（blue #1E66F5）。含聊天气泡、代码高亮与状态色。"
     },
     {
       "kind": "theme",
@@ -958,11 +958,11 @@
       "sha256": "dc93d44823cd38642c676bb3a73599eb48412e6e6c88606e64f124e785747cc6",
       "category": "minimal",
       "tags": [
-        "paper-ink",
-        "cobalt-blue",
-        "serif",
-        "blueprint",
-        "minimal"
+        "纸墨",
+        "钴蓝",
+        "衬线",
+        "图纸",
+        "极简"
       ]
     },
     {
@@ -972,9 +972,9 @@
       "sha256": "a82463e1b8aa0da74ad64e08e2c25ea52274c9be7fb00f34b0409c16ca16a7ee",
       "category": "other",
       "tags": [
-        "formula",
-        "logic",
-        "academic"
+        "公式",
+        "逻辑",
+        "学术"
       ]
     },
     {
@@ -984,13 +984,13 @@
       "sha256": "7a3d5b38fcee4e0c2d5aee3bfeabb4fbbfca8da2fed520943873e5451a6f223e",
       "category": "fandom",
       "tags": [
-        "Bleach",
-        "Haschwalth",
-        "Quincy",
-        "Heilig Pfeil",
-        "Balance",
-        "Night",
-        "Silver"
+        "死神",
+        "哈斯沃德",
+        "灭却师",
+        "神圣灭矢",
+        "天平",
+        "夜色",
+        "银"
       ]
     }
   ]

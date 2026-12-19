@@ -42,7 +42,7 @@ HANDLE AcquireSingleInstance(const std::wstring& appdata) {
 }
 
 void BringFirstWindowForward() {
-  HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"KH Go");
+  HWND window = ::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"DSH Go");
   if (window == nullptr) return;
   // Hidden to the tray, minimised or behind: show, restore, then ask for the foreground.
   ::ShowWindow(window, ::IsIconic(window) ? SW_RESTORE : SW_SHOW);
@@ -120,7 +120,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                          start_minimized);
     Win32Window::Point origin(10, 10);
     Win32Window::Size size(1280, 720);
-    if (!window.Create(L"KH Go", origin, size)) {
+    if (!window.Create(L"DSH Go", origin, size)) {
       render_config::AppendDiagEvent(diag_path, "window_create=failed");
       // Hard EGL/ANGLE init failure on default hardware rendering: retry once
       // with SwiftShader without altering healthy GPUs or persisting blindly.

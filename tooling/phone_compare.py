@@ -165,23 +165,23 @@ def render(rows, kind, output_format="markdown"):
     if output_format == "tsv":
         return "\n".join(["# phone-counter-comparison-v1", f"# source={kind}",
                           "\t".join(columns), *("\t".join(row) for row in cells)]) + "\n"
-    scope = {"benchmark": "Synthetic device benchmark; model_calls are scripted turns, and timings come from a fake clock.",
-             "events": "Synthetic device events; aligned by 1000ms virtual-time buckets from scenario start and by type. Missing buckets are not imputed as zero.",
-             "native": "Native task window (native_task); does not represent full evaluation-task duration."}[kind]
-    return "\n".join(["# Phone control count comparison", "", scope,
-                      "The difference is after − before; decreases are shown as negative numbers. unknown means insufficient evidence, missing means that side has no scenario; percentages are unknown when the baseline is zero.",
-                      "These differences do not prove task success, safety, or real-device speedup.", "",
+    scope = {"benchmark": "合成设备基准；model_calls 是脚本轮次，耗时来自假时钟。",
+             "events": "合成设备事件；按场景起点的 1000ms 虚拟时间桶及类型对齐。缺桶不推零。",
+             "native": "原生任务窗口（native_task）；不代表完整评测题耗时。"}[kind]
+    return "\n".join(["# 手机操控计数对比", "", scope,
+                      "差值为 after − before；减少显示负数。unknown 是证据不足，missing 是该侧没有场景；基数为零时百分比未知。",
+                      "这些差值不证明任务成功、安全或真机提速。", "",
                       "| " + " | ".join(columns) + " |", "|" + "|".join(["---"] * (len(dimensions) + 1) + ["---:"] * 4) + "|",
                       *("| " + " | ".join(row) + " |" for row in cells)]) + "\n"
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Compare two phone benchmark TSVs or two native-task JSONs; unknown values are not treated as zero.")
+    parser = argparse.ArgumentParser(description="对比两份手机基准 TSV 或两份原生任务 JSON，未知值不按零计算。")
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
-    parser.add_argument("--scenario", help="Display labels for the two native JSONs; does not verify they come from the same evaluation task")
+    parser.add_argument("--scenario", help="两份原生 JSON 的显示标签；不验证它们来自同一道评测题")
     parser.add_argument("--format", choices=("markdown", "tsv"), default="markdown")
-    parser.add_argument("--output", type=Path, help="Save the table; outputs to stdout by default")
+    parser.add_argument("--output", type=Path, help="保存表格；默认输出到 stdout")
     args = parser.parse_args(argv)
     try:
         if args.output is not None:

@@ -29,8 +29,8 @@ import 'support.dart';
 /// The presets, and two custom colours (any hue can be picked).
 final _accents = [
   ...AppAccent.presets,
-  AppAccent.derive(const Color(0xFFD9467A), label: 'Custom'),
-  AppAccent.derive(const Color(0xFF3E9E5B), label: 'Custom'),
+  AppAccent.derive(const Color(0xFFD9467A), label: '自定义'),
+  AppAccent.derive(const Color(0xFF3E9E5B), label: '自定义'),
 ];
 
 /// Ink bounds of a tile in the 96 grid, strokes included, cuts ignored: measured
@@ -222,7 +222,7 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 FeatureTile(FeatureKind.terminal, size: 48),
-                FeatureTile(FeatureKind.phone, size: 48, semanticLabel: 'Phone control'),
+                FeatureTile(FeatureKind.phone, size: 48, semanticLabel: '手机操控'),
               ],
             ),
           ),
@@ -230,7 +230,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(FeatureTile).first), const Size.square(48));
       expect(find.byType(Image), findsNothing);
-      expect(find.bySemanticsLabel('Phone control'), findsOneWidget);
+      expect(find.bySemanticsLabel('手机操控'), findsOneWidget);
 
       final container = ProviderScope.containerOf(tester.element(find.byType(FeatureTile).first));
       await container.read(tileStyleProvider.notifier).select(TileStyle.glassy);

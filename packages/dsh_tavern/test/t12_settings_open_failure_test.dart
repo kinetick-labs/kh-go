@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 const _settingsA = <String, Object?>{
   'recovery': {
     'A': {
-      'keep': [1, 'Original value'],
+      'keep': [1, '原值'],
     },
   },
 };
@@ -49,7 +49,7 @@ void main() {
         'faultOpenReturned': false,
         'recovery': {
           'A': {
-            'keep': [1, 'Original value'],
+            'keep': [1, '原值'],
           },
           'B': true,
         },
@@ -74,18 +74,18 @@ void main() {
     await h.engine.setSettings({
       'fresh': {'value': 1},
     });
-    await h.engine.setGlobalVariables({'freshGlobal': 'Save'});
+    await h.engine.setGlobalVariables({'freshGlobal': '保存'});
     expect(await h.file.exists(), isTrue);
     await h.reopen();
     expect((await h.engine.readSettings())['fresh'], {'value': 1});
-    expect(h.engine.globalVariables, {'freshGlobal': 'Save'});
+    expect(h.engine.globalVariables, {'freshGlobal': '保存'});
   });
 
   test('a successful settings read retains BOM values unknown fields nulls and arrays', () async {
     final h = await _Fixture.open();
     addTearDown(h.dispose);
     const opaque = <String, Object?>{
-      '\uFEFFkey': '\uFEFFSea 🌊',
+      '\uFEFFkey': '\uFEFF海 🌊',
       'nullable': null,
       'array': [
         null,
@@ -95,8 +95,8 @@ void main() {
       ],
     };
     const globals = <String, Object?>{
-      'text': '\uFEFFGlobal',
-      'array': [null, 'Sea 🌊'],
+      'text': '\uFEFF全局',
+      'array': [null, '海 🌊'],
     };
     await h.engine.setSettings({'opaque': opaque, 'topNull': null});
     await h.engine.setGlobalVariables(globals);
@@ -130,7 +130,7 @@ void main() {
     await h.reopen();
     final reopened = await h.engine.readSettings();
     expect(reopened['opaque'], {
-      '\uFEFFkey': '\uFEFFSea 🌊',
+      '\uFEFFkey': '\uFEFF海 🌊',
       'nullable': null,
       'array': ['replacement'],
       'later': true,

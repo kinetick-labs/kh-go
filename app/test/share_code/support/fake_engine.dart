@@ -1,4 +1,4 @@
-// A small fake KH Go Host for share-code tests: settings, plugins and presets
+// A small fake DSH Host for share-code tests: settings, plugins and presets
 // answered from in-memory state, every call recorded.
 
 import 'dart:async';
@@ -169,7 +169,7 @@ class FakeShareNet implements ShareNet {
 
   @override
   Future<String> createGist({required String token, required String fileName, required String content}) async {
-    if (token != 'good') throw const GistException('GitHub token is invalid or lacks Gist permission', unauthorized: true);
+    if (token != 'good') throw const GistException('GitHub 令牌无效或没有 Gist 权限', unauthorized: true);
     created.add((token, fileName, content));
     const id = 'aa5a315d61ae9438b18d';
     gists[id] = content;
@@ -177,10 +177,10 @@ class FakeShareNet implements ShareNet {
   }
 
   @override
-  Future<String> fetchGist(String id) async => gists[id] ?? (throw const GistException('Cannot find this Gist'));
+  Future<String> fetchGist(String id) async => gists[id] ?? (throw const GistException('找不到这个 Gist'));
 }
 
-/// A throwaway rootfs with KH Go home in it.
+/// A throwaway rootfs with DSH home in it.
 GuestFs tempGuest() {
   final runtime = Directory.systemTemp.createTempSync('share-guest-');
   final root = Directory('${runtime.path}/rootfs')..createSync();

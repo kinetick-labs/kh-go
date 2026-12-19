@@ -95,7 +95,7 @@ void main() {
       final header = rowOf(general);
 
       expect(
-        find.descendant(of: header, matching: find.text('4 settings')),
+        find.descendant(of: header, matching: find.text('4 项')),
         findsOneWidget,
         reason: 'its settings counted',
       );

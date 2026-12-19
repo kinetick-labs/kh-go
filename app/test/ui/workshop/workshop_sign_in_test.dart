@@ -62,7 +62,7 @@ void main() {
   testWidgets('asks for a code as it opens, then copies it and opens GitHub in one tap', (tester) async {
     await open(tester);
     expect(account.starts, 1);
-    expect(find.text('Getting a code from GitHub…'), findsOneWidget);
+    expect(find.text('正在向 GitHub 要验证码…'), findsOneWidget);
 
     account.show(WorkshopAccountState(
       phase: WorkshopAccountPhase.awaitingCode,
@@ -71,20 +71,20 @@ void main() {
     ));
     await settle(tester);
     expect(find.text('WDJB-MJHT'), findsOneWidget);
-    expect(find.text('Waiting for you to authorize on GitHub…'), findsOneWidget);
+    expect(find.text('等你在 GitHub 上授权…'), findsOneWidget);
 
-    await tester.tap(find.text('Copy and open GitHub'));
+    await tester.tap(find.text('复制并打开 GitHub'));
     await settle(tester);
     expect(copied, ['WDJB-MJHT']);
     expect(browser.opened, [Uri.parse('https://github.com/login/device')]);
-    expect(find.text('Code copied'), findsOneWidget);
+    expect(find.text('验证码已复制'), findsOneWidget);
   });
 
   testWidgets('closes itself once signed in, and stops waiting when closed', (tester) async {
     await open(tester);
     account.show(const WorkshopAccountState(phase: WorkshopAccountPhase.signedIn, id: 7, login: 'octo'));
     await settle(tester);
-    expect(find.text('Sign in with GitHub'), findsNothing);
+    expect(find.text('用 GitHub 登录'), findsNothing);
     expect(account.cancels, 1);
   });
 
@@ -92,13 +92,13 @@ void main() {
     await open(tester);
     account.show(const WorkshopAccountState(phase: WorkshopAccountPhase.signedOut, error: WorkshopAccountError.expired));
     await settle(tester);
-    expect(find.text('The code expired.'), findsOneWidget);
-    await tester.tap(find.text('Get a new code'));
+    expect(find.text('验证码过期了。'), findsOneWidget);
+    await tester.tap(find.text('重新获取验证码'));
     expect(account.starts, 2);
 
     account.show(const WorkshopAccountState(phase: WorkshopAccountPhase.signedOut, error: WorkshopAccountError.unconfigured));
     await settle(tester);
-    expect(find.text("This Workshop hasn't set up GitHub sign-in yet."), findsOneWidget);
-    expect(find.text('Get a new code'), findsNothing);
+    expect(find.text('这个工坊还没开通 GitHub 登录。'), findsOneWidget);
+    expect(find.text('重新获取验证码'), findsNothing);
   });
 }

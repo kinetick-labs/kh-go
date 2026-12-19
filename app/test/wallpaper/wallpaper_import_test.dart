@@ -1,7 +1,7 @@
-// Custom wallpaper import (the splash-screen path, with the wallpaper budget swapped in) and persistence: photos up to 15 MB,
-// PNG / JPEG / WebP (animated images recorded as animated), bad files rejected, replacing an image deletes the old file, reading/writing and falling back for framing and appearance. Only accept photos'
-// When (tavern background, HarmonyOS) videos are also rejected; platforms that can play video accept videos up to 30 MB, use the first frame as poster, and record whether there is one
-// Sound; images remain 15 MB as before.
+// 自定义壁纸的导入（启动画面那条链路，换成壁纸的预算）和持久化：照片 15 MB 以内、
+// PNG / JPEG / WebP（动图记成动图）、坏文件拒收、换图删旧文件、取景和观感的读写与回退。只收照片的
+// 时候（酒馆背景、鸿蒙）视频也拒收；能播视频的平台收 30 MB 以内的视频，第一帧当 poster、记下有没有
+// 声音，图片照旧 15 MB。
 
 import 'dart:async';
 import 'dart:convert';

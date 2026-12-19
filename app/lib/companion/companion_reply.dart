@@ -9,55 +9,54 @@ import 'package:flutter/foundation.dart';
 
 /// A faces the stage knows (`emotions` in app/assets/companion/stage.js).
 const _emotions = {
-  'peaceful': 'calm',
+  '平静': 'calm',
   'calm': 'calm',
-  'joyful': 'happy',
-  'glad': 'happy',
+  '开心': 'happy',
+  '高兴': 'happy',
   'happy': 'happy',
-  'bashful': 'shy',
-  'blushing': 'shy',
+  '害羞': 'shy',
+  '脸红': 'shy',
   'shy': 'shy',
-  'sorrowful': 'sad',
-  'heartbroken': 'sad',
+  '难过': 'sad',
+  '伤心': 'sad',
   'sad': 'sad',
-  'furious': 'angry',
-  'frowning': 'angry',
-  'sullen': 'angry',
+  '生气': 'angry',
+  '黑脸': 'angry',
   'angry': 'angry',
-  'astonished': 'surprised',
+  '惊讶': 'surprised',
   'surprised': 'surprised',
-  'puzzled': 'confused',
-  'baffled': 'confused',
+  '疑惑': 'confused',
+  '困惑': 'confused',
   'confused': 'confused',
-  'proud': 'smug',
+  '得意': 'smug',
   'smug': 'smug',
-  'drowsy': 'sleepy',
-  'tired': 'sleepy',
+  '困': 'sleepy',
+  '犯困': 'sleepy',
   'sleepy': 'sleepy',
-  'anxious': 'worried',
+  '担心': 'worried',
   'worried': 'worried',
 };
 
-/// The stage face for one of her built-in emotion names.
+/// The stage face for one of her built-in English or Chinese emotion names.
 String? companionEmotionName(String name) => _emotions[name] ?? _emotions[name.toLowerCase()];
 
 const _actions = {
-  'agrees': 'nod',
+  '点头': 'nod',
   'nod': 'nod',
-  'denies': 'shake',
+  '摇头': 'shake',
   'shake': 'shake',
-  'curious': 'tilt',
+  '歪头': 'tilt',
   'tilt': 'tilt',
-  'looks-up': 'lookUp',
+  '抬头': 'lookUp',
   'lookUp': 'lookUp',
-  'looks-down': 'duck',
+  '低头': 'duck',
   'duck': 'duck',
-  'greets': 'wave',
+  '挥手': 'wave',
   'wave': 'wave',
-  'jumps': 'hop',
-  'bounces': 'hop',
+  '跳一下': 'hop',
+  '蹦': 'hop',
   'hop': 'hop',
-  'wags': 'tail',
+  '摇尾巴': 'tail',
   'tail': 'tail',
 };
 
@@ -343,7 +342,7 @@ String? companionAside({DateTime? now, List<String> notes = const []}) {
   return parts.isEmpty ? null : '〔${parts.join('，')}〕';
 }
 
-const _weekday = ['x', 'x', 'x', 'x', 'x', 'x', 'x'];
+const _weekday = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
 /// The aside line [companionAside] writes: it always starts with the date.
 final _asideLine = RegExp(r'^〔\d{1,2}月\d{1,2}日 周[一二三四五六日] \d{2}:\d{2}[^\n]*〕$');

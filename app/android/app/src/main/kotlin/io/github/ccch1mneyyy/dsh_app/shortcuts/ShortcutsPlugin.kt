@@ -27,15 +27,16 @@ import java.util.concurrent.Executors
  * Entries ([EntryActivity] → MainActivity as [ACTION_ENTRY]) are pushed to Dart as `entry`
  * calls, `{kind: new | voice | chat | screenshot | companion_task, sessionId?, host?, text?, path?, taskId?, taskRev?}`, after
  * Dart's `ready` (held until then, like links/LinksPlugin). An entry without this process's
- * [token] is ignored. `text` is the text of Ask a Question that the floating pet couldn't send itself (pet/PetOverlay.kt): it waits in the composer.
+ * [token] is ignored. `text` is
+ * 问一句's text the floating pet couldn't send itself (pet/PetOverlay.kt): it waits in the composer.
  *
  * - `setRecent {items: [{id, title, host}]}`: the recent conversations as dynamic shortcuts
  *   (newest first, at most [MAX_RECENT]; an empty list clears them). Pinned copies of a
  *   conversation that is still recent are retitled with it.
  *
- * The two static shortcuts (New chat, Voice input) are res/xml/shortcuts.xml, on every launcher alias.
+ * The two static shortcuts (新对话, 语音输入) are res/xml/shortcuts.xml, on every launcher alias.
  * The recent ones belong to the alias that is the launcher entry now ([LauncherIconPlugin.entry]);
- * a new home screen icon moves them over ([rebind]) — the system drops shortcuts of a disabled entry.
+ * a new 桌面图标 moves them over ([rebind]) — the system drops shortcuts of a disabled entry.
  */
 class ShortcutsPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, PluginRegistry.NewIntentListener {
 
@@ -202,7 +203,7 @@ class ShortcutsPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHa
         const val MAX_RECENT = 3
         const val RECENT_PREFIX = "chat:"
 
-        /** New chat and voice input in res/xml/shortcuts.xml. */
+        /** 新对话 and 语音输入 in res/xml/shortcuts.xml. */
         private const val STATIC_SHORTCUTS = 2
 
         /** Per process, never leaves it: proves an entry came through [EntryActivity]. */
@@ -210,7 +211,7 @@ class ShortcutsPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHa
 
         /**
          * ShortcutManager and launcher-entry changes are binder calls: off the main thread, and
-         * one at a time (a new home-screen icon and a new recents list must not interleave).
+         * one at a time (a new 桌面图标 and a new recents list must not interleave).
          */
         internal val worker: ExecutorService =
             Executors.newSingleThreadExecutor { r -> Thread(r, "dsh-shortcuts").apply { isDaemon = true } }

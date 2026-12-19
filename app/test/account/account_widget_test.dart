@@ -50,40 +50,40 @@ void main() {
 
     testWidgets('account sign-in is the primary choice; cancel returns to it', (tester) async {
       await pumpConnect(tester);
-      expect(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Use API key'), findsOneWidget);
-      expect(find.text('Set up later'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, '使用 API Key'), findsOneWidget);
+      expect(find.text('稍后设置'), findsOneWidget);
 
-      await tester.tap(find.text('Sign in with DeepSeek'));
+      await tester.tap(find.text('用 DeepSeek 账号登录'));
       await _settle(tester);
       expect(api.calls, contains('startSignIn:web'));
-      expect(find.text('Preparing sign-in'), findsOneWidget);
+      expect(find.text('正在准备登录'), findsOneWidget);
 
       api.emit(signedOutView(attempt: attempt(SignInPhase.waitingBrowser)));
       await _settle(tester);
-      expect(find.text('Finish sign-in in your browser'), findsOneWidget);
+      expect(find.text('在浏览器中完成登录'), findsOneWidget);
       expect(browser.opened.single.queryParameters['theme'], 'light');
-      expect(find.text('Reopen sign-in'), findsOneWidget);
+      expect(find.text('重新打开登录页'), findsOneWidget);
 
-      await tester.tap(find.text('Cancel sign-in'));
+      await tester.tap(find.text('取消登录'));
       await _settle(tester);
       expect(api.calls, contains('cancelSignIn:att-1'));
-      expect(find.text('Connect DeepSeek'), findsOneWidget);
-      expect(find.text('Sign-in incomplete'), findsNothing, reason: 'cancelling is not an error');
+      expect(find.text('连接 DeepSeek'), findsOneWidget);
+      expect(find.text('登录没有完成'), findsNothing, reason: 'cancelling is not an error');
       expect(done, 0);
     });
 
     testWidgets('success shows a short confirmation, then continues and stops asking', (tester) async {
       await pumpConnect(tester);
-      await tester.tap(find.text('Sign in with DeepSeek'));
+      await tester.tap(find.text('用 DeepSeek 账号登录'));
       await _settle(tester);
       api.emit(signedOutView(attempt: attempt(SignInPhase.waitingBrowser)));
       await _settle(tester);
       api.emit(signedInView(attempt: attempt(SignInPhase.succeeded)));
       await _settle(tester);
 
-      expect(find.text('Signed in'), findsOneWidget);
-      expect(find.text('Welcome, Mist Blue'), findsOneWidget);
+      expect(find.text('登录成功'), findsOneWidget);
+      expect(find.text('欢迎，雾蓝'), findsOneWidget);
       expect(done, 0);
       await tester.pump(const Duration(seconds: 1));
       expect(done, 1);
@@ -94,19 +94,19 @@ void main() {
     testWidgets('a failure is explained inline and can be dismissed', (tester) async {
       api.onStart = () async => throw const DshRemoteException('gateway/internal', 'account: no-response');
       await pumpConnect(tester);
-      await tester.tap(find.text('Sign in with DeepSeek'));
+      await tester.tap(find.text('用 DeepSeek 账号登录'));
       await _settle(tester);
-      expect(find.text('Can’t reach DeepSeek'), findsOneWidget);
-      expect(find.text('Check your phone’s network and try again'), findsOneWidget);
+      expect(find.text('连不上 DeepSeek'), findsOneWidget);
+      expect(find.text('检查手机网络后重试'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(find.byTooltip('关闭'));
       await _settle(tester);
-      expect(find.text('Can’t reach DeepSeek'), findsNothing);
+      expect(find.text('连不上 DeepSeek'), findsNothing);
     });
 
     testWidgets('returning without a result offers to reopen the page', (tester) async {
       await pumpConnect(tester);
-      await tester.tap(find.text('Sign in with DeepSeek'));
+      await tester.tap(find.text('用 DeepSeek 账号登录'));
       await _settle(tester);
       api.emit(signedOutView(attempt: attempt(SignInPhase.waitingBrowser)));
       await _settle(tester);
@@ -114,31 +114,31 @@ void main() {
       _containerOf(tester, ConnectPage).read(accountProvider.notifier).noteAppResumed();
       await tester.pump(const Duration(seconds: 2));
       await _settle(tester);
-      expect(find.text('Still waiting for sign-in'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Reopen sign-in'));
+      expect(find.text('还没收到登录结果'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, '重新打开登录页'));
       await _settle(tester);
       expect(browser.opened, hasLength(2));
-      await tester.tap(find.text('Cancel sign-in'));
+      await tester.tap(find.text('取消登录'));
       await _settle(tester);
     });
 
-    testWidgets('’Use an API Key’ keeps the key path, with a way back', (tester) async {
+    testWidgets('"使用 API Key" keeps the key path, with a way back', (tester) async {
       await pumpConnect(tester);
-      await tester.tap(find.text('Use API key'));
+      await tester.tap(find.text('使用 API Key'));
       await _settle(tester);
       expect(find.byType(ApiKeyPage), findsOneWidget);
-      expect(find.text('Save and continue'), findsOneWidget);
+      expect(find.text('保存并继续'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byTooltip('返回'));
       await _settle(tester);
       expect(find.byType(ApiKeyPage), findsNothing);
-      expect(find.text('Sign in with DeepSeek'), findsOneWidget);
+      expect(find.text('用 DeepSeek 账号登录'), findsOneWidget);
 
-      await tester.tap(find.text('Use API key'));
+      await tester.tap(find.text('使用 API Key'));
       await _settle(tester);
       await tester.enterText(find.byType(TextField), 'sk-0123456789abcdef0123456789');
       await tester.pump();
-      await tester.tap(find.text('Save and continue'));
+      await tester.tap(find.text('保存并继续'));
       await _settle(tester);
       expect(done, 1);
     });
@@ -146,31 +146,31 @@ void main() {
     testWidgets('system back returns from key entry without finishing', (tester) async {
       await pumpConnect(tester);
       expect(tester.widget<PopScope<void>>(find.byType(PopScope<void>)).canPop, isTrue);
-      await tester.tap(find.text('Use API key'));
+      await tester.tap(find.text('使用 API Key'));
       await _settle(tester);
       await tester.binding.handlePopRoute();
       await _settle(tester);
       expect(find.byType(ApiKeyPage), findsNothing);
-      expect(find.text('Connect DeepSeek'), findsOneWidget);
+      expect(find.text('连接 DeepSeek'), findsOneWidget);
       expect(done, 0);
     });
 
     testWidgets('system back cancels a pending browser sign-in', (tester) async {
       await pumpConnect(tester);
-      await tester.tap(find.text('Sign in with DeepSeek'));
+      await tester.tap(find.text('用 DeepSeek 账号登录'));
       await _settle(tester);
       api.emit(signedOutView(attempt: attempt(SignInPhase.waitingBrowser)));
       await _settle(tester);
       await tester.binding.handlePopRoute();
       await _settle(tester);
       expect(api.calls, contains('cancelSignIn:att-1'));
-      expect(find.text('Connect DeepSeek'), findsOneWidget);
+      expect(find.text('连接 DeepSeek'), findsOneWidget);
       expect(done, 0);
     });
 
-    testWidgets('’Set up later’ continues without signing in', (tester) async {
+    testWidgets('"稍后设置" continues without signing in', (tester) async {
       await pumpConnect(tester);
-      await tester.tap(find.text('Set up later'));
+      await tester.tap(find.text('稍后设置'));
       await _settle(tester);
       expect(done, 1);
       expect(_containerOf(tester, ConnectPage).read(onboardingPrefsProvider).keySkipped, isTrue);
@@ -194,12 +194,12 @@ void main() {
 
     testWidgets('shows profile and both wallets; top-up opens the Host\'s link', (tester) async {
       final (api, browser) = await pumpPage(tester, FakeAccountApi(initial: signedInView()));
-      expect(find.text('Mist Blue'), findsOneWidget);
+      expect(find.text('雾蓝'), findsOneWidget);
       expect(find.text('138****5678'), findsOneWidget);
       expect(find.text('¥128.45'), findsOneWidget);
       expect(find.text('¥10.00'), findsOneWidget);
 
-      await tester.tap(find.text('Top up'));
+      await tester.tap(find.text('去充值'));
       await _settle(tester);
       expect(browser.opened.single.toString(), links.topUpUrl);
       expect(api.calls.where((c) => c == 'getBalance'), hasLength(1));
@@ -207,22 +207,22 @@ void main() {
 
     testWidgets('sign-out asks first, then lands on the sign-in panel', (tester) async {
       final (api, _) = await pumpPage(tester, FakeAccountApi(initial: signedInView()));
-      await tester.tap(find.text('Sign out'));
+      await tester.tap(find.text('退出登录'));
       await _settle(tester);
-      expect(find.text('Sign out of DeepSeek?'), findsOneWidget);
-      expect(find.textContaining('Your chats, files, and API key stay'), findsOneWidget);
+      expect(find.text('退出 DeepSeek 账号？'), findsOneWidget);
+      expect(find.textContaining('API Key 均会保留'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.tap(find.widgetWithText(TextButton, '取消'));
       await _settle(tester);
       expect(api.calls, isNot(contains('signOut')));
 
-      await tester.tap(find.text('Sign out'));
+      await tester.tap(find.text('退出登录'));
       await _settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
       await _settle(tester);
       expect(api.calls, contains('signOut'));
-      expect(find.text('No API key needed when signed in'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'), findsOneWidget);
+      expect(find.text('登录后无需 API Key'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'), findsOneWidget);
     });
 
     testWidgets('sign-out confirms in the danger colours', (tester) async {
@@ -235,10 +235,10 @@ void main() {
         ),
       );
       await _settle(tester);
-      await tester.ensureVisible(find.text('Sign out'));
-      await tester.tap(find.text('Sign out'));
+      await tester.ensureVisible(find.text('退出登录'));
+      await tester.tap(find.text('退出登录'));
       await _settle(tester);
-      final finder = find.widgetWithText(FilledButton, 'Sign out');
+      final finder = find.widgetWithText(FilledButton, '退出登录');
       final button = tester.widget<FilledButton>(finder);
       final colors = DshColors.of(tester.element(finder));
       expect(button.style!.backgroundColor!.resolve({}), colors.danger);
@@ -247,9 +247,9 @@ void main() {
 
     testWidgets('sign-out warns when account tasks are running', (tester) async {
       await pumpPage(tester, FakeAccountApi(initial: signedInView())..runningTasks = true);
-      await tester.tap(find.text('Sign out'));
+      await tester.tap(find.text('退出登录'));
       await _settle(tester);
-      expect(find.textContaining('Signing out will immediately interrupt active tasks using account models'), findsOneWidget);
+      expect(find.textContaining('退出会立即中断正在使用账号模型的任务'), findsOneWidget);
     });
 
     testWidgets('a wallet failure keeps the page usable', (tester) async {
@@ -257,22 +257,22 @@ void main() {
         tester,
         FakeAccountApi(initial: signedInView())..balanceError = const AccountQueryFailed('balance'),
       );
-      expect(find.text('Can’t load your balance right now'), findsOneWidget);
-      expect(find.text('Mist Blue'), findsOneWidget);
+      expect(find.text('余额暂时读不到'), findsOneWidget);
+      expect(find.text('雾蓝'), findsOneWidget);
     });
 
     testWidgets('signed out: signs in from the page', (tester) async {
       final (api, browser) = await pumpPage(tester, FakeAccountApi());
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
+      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
       await _settle(tester);
       api.emit(signedOutView(attempt: attempt(SignInPhase.waitingBrowser)));
       await _settle(tester);
-      expect(find.text('Finish sign-in in your browser'), findsOneWidget);
+      expect(find.text('在浏览器中完成登录'), findsOneWidget);
       expect(browser.opened, hasLength(1));
       api.emit(signedInView(attempt: attempt(SignInPhase.succeeded)));
       await _settle(tester);
       expect(find.text('¥128.45'), findsOneWidget);
-      expect(find.text('Signed in to DeepSeek'), findsOneWidget);
+      expect(find.text('已登录 DeepSeek 账号'), findsOneWidget);
     });
   });
 
@@ -302,7 +302,7 @@ void main() {
           links: links,
           profile: AccountProfile(
             id: 'u',
-            name: 'A DeepSeek user with a really really really long name',
+            name: '一个名字特别特别特别长的 DeepSeek 用户',
             contact: 'someone.with.a.long.mail@example.com',
           ),
         ),
@@ -356,11 +356,11 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.text('Signed out'), findsOneWidget);
+    expect(find.text('未登录'), findsOneWidget);
 
     api.emit(signedInView());
     await _settle(tester);
-    expect(find.text('Mist Blue'), findsOneWidget);
+    expect(find.text('雾蓝'), findsOneWidget);
     expect(find.text('138****5678'), findsOneWidget);
 
     await tester.tap(find.byType(AccountTile));

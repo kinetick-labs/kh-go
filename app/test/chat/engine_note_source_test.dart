@@ -1,7 +1,7 @@
-// Messages KH Go puts in the agent inbox itself (an approval-policy or plan-mode
+// Messages DSH puts in the agent inbox itself (an approval-policy or plan-mode
 // switch, a working-directory change, a subagent's result...) are context for
 // the model, never the person's words: they must not show as "my" bubble with
-// Recall, and the next send must not carry or move them (0.9.8 smoke 06g/06h/06r).
+// 撤回, and the next send must not carry or move them (0.9.8 smoke 06g/06h/06r).
 
 import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
@@ -13,7 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 import 'support/pending_notice_harness.dart';
 
-/// Every `source.kind` KH Go 0.2.1-rc.4 inserts into an inbox on its own, with
+/// Every `source.kind` DSH 0.2.1-rc.4 inserts into an inbox on its own, with
 /// the kind of text it carries (the English the model reads).
 const _engineNotes = {
   'user-approval': 'The approval policy changed from "ask" to "never" (changed by the user).',
@@ -47,7 +47,7 @@ void main() {
         expect(find.byType(UserBubble), findsNothing);
         expect(find.byType(BackgroundTaskNotice), findsNothing);
         expect(find.text(text), findsNothing);
-        for (final label in ['Not sent', 'Recall', 'Send now', 'Send', 'Interject instead']) {
+        for (final label in ['未发送', '撤回', '立即发送', '发送', '改为插话']) {
           expect(find.text(label), findsNothing);
         }
         expect(h.client.calls, isEmpty);
@@ -68,7 +68,7 @@ void main() {
     await h.settle(tester);
     expect(h.state.pending, isEmpty);
     expect(find.byType(UserBubble), findsNothing);
-    expect(find.text('Withdraw'), findsNothing);
+    expect(find.text('撤回'), findsNothing);
   });
 
   testWidgets('the next send carries only the person\'s words; the note goes with that turn unseen', (tester) async {
@@ -77,30 +77,30 @@ void main() {
     await h.mount(tester);
     h.snapshot([_note('user-approval'), _note('plan-mode', id: 'note-2')]);
     await h.settle(tester);
-    expect(await h.chat.send('Help me look at this project'), isTrue);
+    expect(await h.chat.send('帮我看看这个项目'), isTrue);
     await h.settle(tester);
-    expect(h.client.calls, ['prompt:queue:Help me look at this project']);
-    expect(h.state.pending.map((p) => p.text), ['Help me look at this project']);
+    expect(h.client.calls, ['prompt:queue:帮我看看这个项目']);
+    expect(h.state.pending.map((p) => p.text), ['帮我看看这个项目']);
     expect(find.byType(UserBubble), findsOneWidget);
-    expect(find.text('Withdraw'), findsNothing, reason: 'still on its way: no inbox entry yet');
+    expect(find.text('撤回'), findsNothing, reason: 'still on its way: no inbox entry yet');
     final requestId = h.client.sent.single.requestId;
-    // KH Go: the turn starts, takes the notes and the prompt out of the inbox and logs them.
+    // DSH: the turn starts, takes the notes and the prompt out of the inbox and logs them.
     h.splice([
-      pendingMessage(id: 'mine', text: 'Help me look at this project', source: {'kind': 'user', 'rpcId': requestId}),
+      pendingMessage(id: 'mine', text: '帮我看看这个项目', source: {'kind': 'user', 'rpcId': requestId}),
     ], slot: 'next-turn');
     await h.settle(tester);
-    expect(h.state.pending.single.text, 'Help me look at this project');
+    expect(h.state.pending.single.text, '帮我看看这个项目');
     h.running(true);
     h.splice(const [], removed: 2);
     h.splice(const [], slot: 'next-turn', removed: 1);
     h.log('user/message', _note('user-approval'));
     h.log('user/message', _note('plan-mode', id: 'note-2'));
-    h.log('user/message', pendingMessage(id: 'mine', text: 'Help me look at this project', source: {'kind': 'user', 'rpcId': requestId}));
+    h.log('user/message', pendingMessage(id: 'mine', text: '帮我看看这个项目', source: {'kind': 'user', 'rpcId': requestId}));
     await h.settle(tester);
     expect(h.state.pending, isEmpty);
-    expect(h.state.items.whereType<UserChatItem>().map((u) => u.text), ['Help me look at this project']);
+    expect(h.state.items.whereType<UserChatItem>().map((u) => u.text), ['帮我看看这个项目']);
     expect(find.text(_engineNotes['user-approval']!), findsNothing);
-    expect(h.client.calls, ['prompt:queue:Help me look at this project'], reason: 'the notes were never moved, removed or sent');
+    expect(h.client.calls, ['prompt:queue:帮我看看这个项目'], reason: 'the notes were never moved, removed or sent');
   });
 
   testWidgets('stop wakes the person\'s waiting prompt, never a note', (tester) async {
@@ -120,7 +120,7 @@ void main() {
               'inbox': {
                 'next-step': [_note('plan-mode')],
                 'next-turn': [
-                  pendingMessage(id: 'mine', text: 'Then run the tests', source: {'kind': 'user', 'rpcId': 'r1'}),
+                  pendingMessage(id: 'mine', text: '然后跑一下测试', source: {'kind': 'user', 'rpcId': 'r1'}),
                   _note('schedule', id: 'note-2'),
                 ],
               },
@@ -130,9 +130,9 @@ void main() {
       );
       h.running(true);
       await h.settle(tester);
-      expect(h.state.pending.map((p) => p.text), ['Then run the tests']);
+      expect(h.state.pending.map((p) => p.text), ['然后跑一下测试']);
       expect(await h.chat.cancel(), isEmpty);
-      expect(h.client.calls, ['cancel:s', 'remove:mine', 'prompt:queue:Then run the tests']);
+      expect(h.client.calls, ['cancel:s', 'remove:mine', 'prompt:queue:然后跑一下测试']);
     } finally {
       await h.dispose();
     }
@@ -193,8 +193,8 @@ void main() {
     await pumpFrames(tester);
     expect(find.byType(UserBubble), findsNothing);
     expect(find.text(_engineNotes['user-approval']!), findsNothing);
-    expect(find.text('Withdraw'), findsNothing);
-    expect(find.text('Not sent'), findsNothing);
+    expect(find.text('撤回'), findsNothing);
+    expect(find.text('未发送'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

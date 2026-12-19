@@ -38,41 +38,41 @@ void main() {
     expect(unitFor('maxOutputBytes', field('bash-sandbox', 'maxOutputBytes')), FieldUnit.bytes);
     expect(unitFor('fileExpiresAfterSeconds', field('llm-deepseek', 'fileExpiresAfterSeconds')), FieldUnit.seconds);
     expect(unitFor('count', field('web-deepseek-api', 'count')), FieldUnit.plain);
-    expect(formatNumber(60000, FieldUnit.milliseconds), '1 min');
-    expect(formatNumber(45000, FieldUnit.milliseconds), '45 s');
-    expect(formatNumber(1500, FieldUnit.milliseconds), '1.5 s');
-    expect(formatNumber(800, FieldUnit.milliseconds), '800 ms');
-    expect(formatNumber(604800, FieldUnit.seconds), '168 h');
+    expect(formatNumber(60000, FieldUnit.milliseconds), '1 分钟');
+    expect(formatNumber(45000, FieldUnit.milliseconds), '45 秒');
+    expect(formatNumber(1500, FieldUnit.milliseconds), '1.5 秒');
+    expect(formatNumber(800, FieldUnit.milliseconds), '800 毫秒');
+    expect(formatNumber(604800, FieldUnit.seconds), '168 小时');
     expect(formatNumber(64000, FieldUnit.bytes), '64 KB');
     expect(formatNumber(67108864, FieldUnit.bytes), '64 MB');
-    expect(formatNumber(900, FieldUnit.bytes), '900 bytes');
+    expect(formatNumber(900, FieldUnit.bytes), '900 字节');
     expect(formatNumber(256000, FieldUnit.tokens), '256K');
     expect(formatNumber(0.25, FieldUnit.ratio), '25%');
     expect(formatNumber(10, FieldUnit.plain), '10');
     expect(toEditValue(60000, FieldUnit.milliseconds), 60);
     expect(fromEditValue(1.5, FieldUnit.milliseconds), 1500);
-    expect(editUnitLabel(FieldUnit.milliseconds), 's');
+    expect(editUnitLabel(FieldUnit.milliseconds), '秒');
   });
 
   test('bounds: "no limit" and "above zero" read as such', () {
     final depth = field('subagent', 'maxDepth').meta;
     expect(meaningfulMax(depth), isNull);
-    expect(rangeText(depth, FieldUnit.plain), 'At least 0');
+    expect(rangeText(depth, FieldUnit.plain), '不小于 0');
     final count = field('web-deepseek-api', 'count').meta;
     expect(rangeText(count, FieldUnit.plain), '1–50');
     final idle = field('llm-deepseek', 'streamIdleTimeoutMs').meta;
-    expect(rangeText(idle, FieldUnit.milliseconds), startsWith('Greater than 0'));
+    expect(rangeText(idle, FieldUnit.milliseconds), startsWith('大于 0'));
   });
 
   test('numbers are checked the way the engine checks them', () {
     final depth = field('subagent', 'maxDepth').meta;
     expect(validateNumber('2', depth, FieldUnit.plain), isNull);
     expect(validateNumber('', depth, FieldUnit.plain), isNull);
-    expect(validateNumber('-1', depth, FieldUnit.plain), 'Must be at least 0');
-    expect(validateNumber('1.5', depth, FieldUnit.plain), 'Enter a whole number');
-    expect(validateNumber('abc', depth, FieldUnit.plain), 'Enter a number');
+    expect(validateNumber('-1', depth, FieldUnit.plain), '不能小于 0');
+    expect(validateNumber('1.5', depth, FieldUnit.plain), '请填整数');
+    expect(validateNumber('abc', depth, FieldUnit.plain), '请填数字');
     final count = field('web-deepseek-api', 'count').meta;
-    expect(validateNumber('51', count, FieldUnit.plain), 'Enter a number from 1 to 50');
+    expect(validateNumber('51', count, FieldUnit.plain), '请填 1–50 之间的数');
     final timeout = field('bash-sandbox', 'timeoutMs').meta;
     expect(validateNumber('1.5', timeout, FieldUnit.milliseconds), isNull, reason: 'typed in seconds');
   });
@@ -102,18 +102,18 @@ void main() {
     final language = field('cot-translation', 'targetLanguage').meta;
     expect(validateText('zh', language), isNull);
     expect(validateText('auto', language), isNull);
-    expect(validateText('zh_CN', language, patternMessage: 'Enter language code'), 'Enter language code');
+    expect(validateText('中文', language, patternMessage: '填语言代码'), '填语言代码');
     final url = field('plugin-market', 'indexes').inner!.meta;
     expect(validateText('https://example.com/i.json', url), isNull);
-    expect(validateText('ftp://x', url), 'Invalid format');
+    expect(validateText('ftp://x', url), '格式不对');
     expect(validateText('', url), isNull, reason: 'empty restores the default');
     expect(jsRegExp('(', null), isNull);
   });
 
   test('labels: page copy, short descriptions, known keys, then the key in words', () {
     final depth = field('subagent', 'maxDepth');
-    expect(labelFor('maxDepth', depth, const FieldCopy(label: 'Max recursion depth')), 'Max recursion depth');
-    expect(labelFor('baseURL', field('web-search-deepseek', 'baseURL'), const FieldCopy()), 'Service URL');
+    expect(labelFor('maxDepth', depth, const FieldCopy(label: '最大递归深度')), '最大递归深度');
+    expect(labelFor('baseURL', field('web-search-deepseek', 'baseURL'), const FieldCopy()), '服务地址');
     expect(labelFor('maxOutputBytes', field('bash-sandbox', 'maxOutputBytes'), const FieldCopy()), 'Max output bytes');
     expect(humanizeKey('sendOriginalQuestion'), 'Send original question');
     expect(humanizeKey('api_key'), 'Api key');
@@ -121,29 +121,29 @@ void main() {
     final described = SchemaNode.fromJson({
       'type': 'string',
       'meta': {
-        'description': {'en': 'Proxy', 'zh': 'Proxy address.'},
+        'description': {'en': 'Proxy', 'zh': '代理地址。'},
       },
     });
-    expect(labelFor('x', described, const FieldCopy()), 'Proxy');
+    expect(labelFor('x', described, const FieldCopy()), '代理地址');
     final long = SchemaNode.fromJson({
       'type': 'string',
-      'meta': {'description': 'This is a fairly long piece of explanatory text, longer than the title can hold. The second sentence will not appear.'},
+      'meta': {'description': '这是一段相当长的说明文字，超过了标题能放下的长度。第二句不会出现。'},
     });
     expect(labelFor('proxyUrl', long, const FieldCopy()), 'Proxy url');
-    expect(hintFor(long, const FieldCopy()), 'This is a fairly long piece of explanat…');
+    expect(hintFor(long, const FieldCopy()), '这是一段相当长的说明文字，超过了标题能放下的长度。');
   });
 
   test('choices: page copy decides what is offered; aliases read as their choice', () {
     const copy = FieldCopy(
-      choices: {'compact': 'Concise', 'standard': 'Standard', 'detailed': 'Detailed', 'verbose': 'Expand all'},
+      choices: {'compact': '简洁', 'standard': '标准', 'detailed': '详细', 'verbose': '完全展开'},
       aliases: {'normal': 'detailed', 'expanded': 'detailed'},
     );
     final transcript = field('ui-chat', 'transcriptView');
-    expect(choicesFor(transcript, copy).map((c) => c.$2), ['Concise', 'Standard', 'Detailed', 'Expand all']);
+    expect(choicesFor(transcript, copy).map((c) => c.$2), ['简洁', '标准', '详细', '完全展开']);
     expect(choiceValue('normal', copy), 'detailed');
-    expect(valueLabel('expanded', copy), 'Detailed');
+    expect(valueLabel('expanded', copy), '详细');
     expect(choicesFor(field('ui-chat', 'linkOpening'), const FieldCopy()).map((c) => c.$1), ['sidebar', 'new-tab']);
-    expect(valueLabel('system', const FieldCopy()), 'System');
-    expect(valueLabel(null, const FieldCopy()), 'Not set');
+    expect(valueLabel('system', const FieldCopy()), '跟随系统');
+    expect(valueLabel(null, const FieldCopy()), '未设置');
   });
 }

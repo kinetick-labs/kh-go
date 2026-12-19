@@ -15,7 +15,7 @@ const { OhosManagedSkillStorage } = await import(modules.installerUrl);
 const { ManagedSkillService } = await import(modules.serviceUrl);
 after(async () => { await fs.rm(temp, { recursive:true, force:true }); });
 afterEach(() => { assert.equal(managedSkillIo.opened.size, 0, 'all actual descriptors closed'); managedSkillIo.reset(); });
-const SKILL = '---\n# dsh-go:managed\nname: dsh-go-ui\n---\nChinese 🐳\n';
+const SKILL = '---\n# dsh-go:managed\nname: dsh-go-ui\n---\n中文 🐳\n';
 const TOKEN = 'fixture-only';
 const payload = (value='value', skill=SKILL) => new Map([['SKILL.md', skill], ['nested/data.txt', value]]);
 const wire = (root, id='one', files=payload(), generation=1, name='dsh-go-ui') => new Map([
@@ -26,7 +26,7 @@ const plain = value => Object.fromEntries(value);
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve=r; }); return { promise, resolve }; };
 let serial=0;
 async function fixture() {
-  const root=path.join(temp, `Chinese ${++serial}/runtime/rootfs`);
+  const root=path.join(temp, `中文 ${++serial}/runtime/rootfs`);
   await fs.mkdir(path.join(root,'root/.dsh'), { recursive:true });
   const directory=path.join(root,'root/.dsh/skills/dsh-go-ui');
   return { root, directory, storage:new OhosManagedSkillStorage(root) };
@@ -74,7 +74,7 @@ test('wire grammar, names, limits and safe generations reject before IO',async()
 
 test('actual Unicode short reads/writes, last SKILL publication and unchanged/BOM preservation',async()=>{
   const c=await fixture();managedSkillIo.maxRead=2;managedSkillIo.maxWrite=3;
-  const req=parsed(c.root,'one',payload('Chinese 🐳'));
+  const req=parsed(c.root,'one',payload('中文 🐳'));
   const result=await core.installManagedSkill(c.storage,req,()=>true);
   assert.equal(result.result,'installed');
   for(const [p,text]of req.files)assert.deepEqual(await fs.readFile(path.join(c.directory,p)),Buffer.from(text));
@@ -92,7 +92,7 @@ test('actual Unicode short reads/writes, last SKILL publication and unchanged/BO
 
 test('UTF-8 byte budgets and malformed UTF-16 fail without a managed file',async()=>{
   const c=await fixture();
-  assert.equal((await core.installManagedSkill(c.storage,parsed(c.root,'large',new Map([...payload(),['large','middle'.repeat(200000)]])),()=>true)).reason,'invalid');
+  assert.equal((await core.installManagedSkill(c.storage,parsed(c.root,'large',new Map([...payload(),['large','中'.repeat(200000)]])),()=>true)).reason,'invalid');
   assert.equal((await core.installManagedSkill(c.storage,parsed(c.root,'broken',payload('\ud800')),()=>true)).reason,'io');
   await assert.rejects(fs.access(c.directory),{code:'ENOENT'});
   assert(!managedSkillIo.calls.some(x=>x.operation==='write'||x.operation==='mkdir'));

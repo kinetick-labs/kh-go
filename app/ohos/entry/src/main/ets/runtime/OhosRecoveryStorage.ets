@@ -20,7 +20,7 @@ export class OhosRecoveryStorage implements RecoveryStorage {
     this.metadata = new OhosRuntimeStorage(context.resourceManager, context.filesDir);
   }
 
-  private invalid(): never { throw new RuntimeChannelError('ohos_recovery_path', 'The recovery path is not a managed private runtime path.'); }
+  private invalid(): never { throw new RuntimeChannelError('ohos_recovery_path', '恢复路径不是受管理的私有运行时路径。'); }
 
   private async parents(path: string): Promise<void> {
     if (!path.startsWith(this.root + '/') || path.includes('\0')) this.invalid();
@@ -100,7 +100,7 @@ export class OhosRecoveryStorage implements RecoveryStorage {
     if (!((from.startsWith(guest) && to.startsWith(kept)) || (from.startsWith(kept) && to.startsWith(guest)))) this.invalid();
     const source = await this.kind(from);
     if (source !== 'file' && source !== 'directory') this.invalid();
-    if (await this.kind(to) !== 'missing') throw new RuntimeChannelError('ohos_recovery_conflict', 'The restoration paths conflict on both ends; no data was overwritten.');
+    if (await this.kind(to) !== 'missing') throw new RuntimeChannelError('ohos_recovery_conflict', '恢复路径两端冲突，未覆盖任何数据。');
     await fs.rename(from, to);
     await this.syncDirectory(from.substring(0, from.lastIndexOf('/')));
     await this.syncDirectory(to.substring(0, to.lastIndexOf('/')));

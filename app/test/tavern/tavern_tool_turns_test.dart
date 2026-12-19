@@ -44,14 +44,14 @@ class _Tools extends PreviewTavern {
     'requestId': 'rq1',
     'executionId': 'x3',
     'candidateNodeId': reply,
-    'text': 'She is afraid of thunder',
+    'text': '她怕打雷',
     'mode': 'ask',
     'workflow': workflow,
     'sourceValidity': 'bound',
     'candidateSeq': 1,
     'candidateSourceEpoch': 0,
     'version': 2,
-    'keywords': ['thunder'],
+    'keywords': ['雷'],
     'memoryId': null,
     'ineligibleReason': eligible ? null : 'not_on_branch',
     'source': _token,
@@ -108,7 +108,7 @@ class _Tools extends PreviewTavern {
         'modifier': 1,
         'values': [3, 5],
         'total': 9,
-        'label': 'Pick the lock',
+        'label': '开锁',
         'target': 8,
         'pass': true,
       },
@@ -213,22 +213,22 @@ void main() {
   testWidgets("a reply shows the dice its turn rolled and what it would remember", (tester) async {
     final tavern = await _open(tester);
     final tools = 'tavern-tools-${tavern.reply}';
-    expect(_in(tools, find.text('Pick the lock:🎲 2d6+1 rolled 9 (3 + 5 + 1) · target 8, passed')), findsOneWidget);
+    expect(_in(tools, find.text('开锁：🎲 2d6+1 掷出 9（3 + 5 + 1） · 目标 8，成功')), findsOneWidget);
     // Not settled: said so, no number made up.
-    expect(_in(tools, find.text('🎲 1d20: result not confirmed yet')), findsOneWidget);
-    expect(_in(tools, find.text('Wants to remember: "She is afraid of thunder"')), findsOneWidget);
+    expect(_in(tools, find.text('🎲 1d20：结果还没确认')), findsOneWidget);
+    expect(_in(tools, find.text('想记住：「她怕打雷」')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-reject-p1')), findsOneWidget);
   });
 
-  testWidgets("Visual novel draws no message rows: the newest reply’s dice and memory sit over the composer", (tester) async {
+  testWidgets("视觉小说 draws no message rows: the newest reply's dice and memory sit over the composer", (tester) async {
     final tavern = await _open(tester, null, {TavernSettingsController.layoutKey: TavernLayout.visualNovel.name});
     final tools = 'tavern-tools-${tavern.reply}';
-    expect(_in(tools, find.text('Wants to remember: "She is afraid of thunder"')), findsOneWidget);
+    expect(_in(tools, find.text('想记住：「她怕打雷」')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsOneWidget);
   });
 
-  testWidgets('Remember sends the proposal as it is, under a new id, kept until it goes through', (tester) async {
+  testWidgets('记住 sends the proposal as it is, under a new id, kept until it goes through', (tester) async {
     final tavern = await _open(tester);
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')));
     await tester.pumpAndSettle();
@@ -240,18 +240,18 @@ void main() {
     expect(sent.decisionId, startsWith('dshgo-'));
     expect((await SharedPreferences.getInstance()).getString('${tavernMemoryIntentKey}p1'), isNull);
     // Read again: what the engine now says.
-    expect(find.text('Remembered'), findsOneWidget);
+    expect(find.text('已记住'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsNothing);
   });
 
-  testWidgets('one that could not be saved stays, and Retry sends the very same one', (tester) async {
+  testWidgets('one that could not be saved stays, and 重试 sends the very same one', (tester) async {
     final tavern = await _open(tester, (t) => t.failStorage = true);
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-reject-p1')));
     await tester.pumpAndSettle();
-    expect(find.text("Didn't go through: disk"), findsOneWidget);
+    expect(find.text('没确认上：disk'), findsOneWidget);
     final kept = jsonDecode((await SharedPreferences.getInstance()).getString('${tavernMemoryIntentKey}p1')!) as Map;
     expect(kept['decision'], 'reject');
-    expect(find.text("Your last decision hasn't gone through yet"), findsOneWidget);
+    expect(find.text('上次的决定还没确认上'), findsOneWidget);
 
     tavern.failStorage = false;
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-retry-p1')));
@@ -260,7 +260,7 @@ void main() {
     expect(tavern.decisions.last.decisionId, tavern.decisions.first.decisionId);
     expect(tavern.decisions.last.decision, TavernMemoryDecision.reject);
     expect((await SharedPreferences.getInstance()).getString('${tavernMemoryIntentKey}p1'), isNull);
-    expect(find.text('Not remembered'), findsOneWidget);
+    expect(find.text('没有记'), findsOneWidget);
   });
 
   testWidgets('not applied says why', (tester) async {
@@ -270,12 +270,12 @@ void main() {
     });
     await tester.tap(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')));
     await tester.pumpAndSettle();
-    expect(find.text('Not remembered: the chat has changed'), findsOneWidget);
+    expect(find.text('没记上：对话已经变了'), findsOneWidget);
   });
 
   testWidgets('one that cannot be decided now offers no buttons and says why', (tester) async {
     await _open(tester, (t) => t.eligible = false);
-    expect(find.text("Can't be decided now: not on the current branch"), findsOneWidget);
+    expect(find.text('现在不能确认：不在现在这条线上'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-tool-memory-accept-p1')), findsNothing);
   });
 
@@ -287,7 +287,7 @@ void main() {
       'requestId': 'r',
       'executionId': 'x',
       'candidateNodeId': 'n',
-      'text': 'Rainy Night',
+      'text': '雨夜',
       'mode': 'auto',
       'workflow': workflow,
       'sourceValidity': 'bound',
@@ -321,8 +321,8 @@ void main() {
       const {},
     );
     for (final (p, text) in [
-      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), 'Remembered by the automatic setting'),
-      (proposal('inactive_terminal'), 'This turn didn\'t finish normally; not remembered'),
+      (proposal('accepted', ref: {'origin': 'policy_auto', 'decisionId': 'a'}), '已按自动设置记住'),
+      (proposal('inactive_terminal'), '这一回合没有正常写完，没有记'),
     ]) {
       await tester.pumpWidget(
         ProviderScope(

@@ -33,7 +33,7 @@ void main() {
         'choices': [
           {
             'index': 0,
-            'delta': {'reasoning_content': 'think'},
+            'delta': {'reasoning_content': '思'},
             'finish_reason': null,
           },
         ],
@@ -42,23 +42,23 @@ void main() {
         'choices': [
           {
             'index': 0,
-            'delta': {'content': 'yöu'},
+            'delta': {'content': '你'},
             'finish_reason': null,
           },
         ],
       };
       final encoded = utf8.encode('data: ${jsonEncode(payload)}\n\n');
-      generationSse(response, payload, splitAt: encoded.indexOf(0xc3) + 1);
-      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'yöu');
+      generationSse(response, payload, splitAt: encoded.indexOf(0xe4) + 1);
+      await first.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你');
       final second = ScriptEvents(generation.events);
       final resumed = await second.until((event) => event.isSnapshot);
       expect(resumed.kind, TavernScriptGenerationEventKind.snapshot);
-      expect(resumed.text, 'yöu');
-      expect(resumed.reasoning, 'think');
+      expect(resumed.text, '你');
+      expect(resumed.reasoning, '思');
       expect(resumed.seq, resumed.lastSeq);
       await first.detach();
-      response.delta('good');
-      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == 'yöugood');
+      response.delta('好');
+      await second.until((event) => event.kind == TavernScriptGenerationEventKind.textDelta && event.text == '你好');
       generationSse(response, {
         'choices': <Object?>[],
         'usage': {'prompt_tokens': 3, 'completion_tokens': 2, 'total_tokens': 5},
@@ -66,8 +66,8 @@ void main() {
       response.finish();
       final result = await generation.result;
       await second.done.future;
-      expect(result.text, 'yöugood');
-      expect(result.reasoning, 'think');
+      expect(result.text, '你好');
+      expect(result.reasoning, '思');
       expect(result.usage!.promptTokens, 3);
       expect(result.usage!.completionTokens, 2);
       expect(result.finishReason, 'stop');
@@ -87,8 +87,8 @@ void main() {
       expect(late.single.isSnapshot, isTrue);
       expect(late.single.seq, terminal.seq);
       expect(late.single.lastSeq, terminal.seq);
-      expect(late.single.text, 'yöugood');
-      expect(late.single.reasoning, 'think');
+      expect(late.single.text, '你好');
+      expect(late.single.reasoning, '思');
       expect(first.values.where((event) => event.kind == TavernScriptGenerationEventKind.finished), isEmpty);
       expect(host.deliveries.where((event) => event.name == 'GENERATION_STARTED'), hasLength(1));
       expect(host.deliveries.where((event) => event.name == 'GENERATION_ENDED'), hasLength(1));

@@ -38,9 +38,9 @@ class ExtractionTests(unittest.TestCase):
     def test_regular_and_directory_content_mode(self):
         with tempfile.TemporaryDirectory() as tmp, archive([
                 (PREFIX, tarfile.DIRTYPE, ''),
-                (PREFIX + '/Chinese file', tarfile.REGTYPE, 'contents')]) as source:
+                (PREFIX + '/中文 file', tarfile.REGTYPE, 'contents')]) as source:
             build.extract_source(source, pathlib.Path(tmp))
-            path = pathlib.Path(tmp) / PREFIX / 'Chinese file'
+            path = pathlib.Path(tmp) / PREFIX / '中文 file'
             self.assertEqual(path.read_text(), 'contents')
             self.assertEqual(path.stat().st_mode & 0o777, 0o640)
 

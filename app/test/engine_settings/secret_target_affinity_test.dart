@@ -13,7 +13,7 @@ import 'support.dart';
 
 const _ns = 'secret-target';
 const _field = FieldRef(_ns, ['apiKey']);
-const _changed = 'This field changed. Reopen it to edit.';
+const _changed = '此项已变化，请重新打开后编辑。';
 
 FakeNamespace targetNamespace({String? ref = 'TARGET_A', bool field = true, bool secret = true, int revision = 1}) =>
     FakeNamespace(
@@ -176,7 +176,7 @@ void main() {
 
   test('stale-target explanation follows English app locale', () async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     final host = targetHost();
     final container = await start(host);
     final controller = container.read(engineSettingsProvider.notifier);

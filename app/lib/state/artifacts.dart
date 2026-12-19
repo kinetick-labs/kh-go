@@ -181,7 +181,7 @@ enum ArtifactOrigin {
   /// Linked from the turn's final reply, and named by its tool calls.
   linked,
 
-  /// Appeared in `/sdcard/Download/KH-Go` (or the old `KH Go`) while the turn ran (local engine).
+  /// Appeared in `/sdcard/Download/KH-Go` (or the old `DSH`) while the turn ran (local engine).
   phoneOutput,
 }
 
@@ -236,7 +236,7 @@ class Artifact {
   /// Already in the phone's public Downloads (nothing to save).
   bool get inPhoneDownloads => path.startsWith('$phoneStorageGuestPath/Download/');
 
-  /// `PDF`, `Spreadsheet · XLSX`: the kind, plus the extension when it adds something.
+  /// `PDF`, `表格 · XLSX`: the kind, plus the extension when it adds something.
   String get typeLabel {
     final ext = _extension(path).toUpperCase();
     final label = kind.label;
@@ -687,7 +687,7 @@ class FilesChannel {
   /// Android path of a local-engine file; null when it is not there.
   Future<String?> resolveGuest(String path) => channel.invokeMethod<String>('resolveGuest', {'path': path});
 
-  /// Files under [phoneOutputDir] and the old `Download/KH Go` (empty without phone
+  /// Files under [phoneOutputDir] and the old `Download/DSH` (empty without phone
   /// storage access).
   Future<List<PhoneOutput>> listOutputs({int depth = 3}) async {
     final raw = await channel.invokeListMethod<Object?>('listOutputs', {'depth': depth}) ?? const [];
@@ -746,7 +746,7 @@ bool savedInChosenPlace(String where) => where.contains('://');
 bool saveWindowDismissed(Object error) => error is PlatformException && error.code == 'cancelled';
 
 /// The local engine's output folder ([phoneOutputDir]); empty unless the
-/// engine is on this phone with "Access Phone Files" on (on HarmonyOS the folder is in
+/// engine is on this phone with "访问手机文件" on (on HarmonyOS the folder is in
 /// the app's own files and needs no such access). Scanned when first needed and
 /// again whenever a turn ends ([refresh]).
 class PhoneOutputsController extends Notifier<List<PhoneOutput>> {

@@ -14,7 +14,7 @@ import '../access/access_summary_page.dart';
 import '../access/access_walk.dart';
 import 'onboarding_scaffold.dart';
 
-/// What you want KH Go to help with → enable item by item → summary. Skip on the first page goes on
+/// 想让 KH Go 帮你做哪些事 → 逐项开启 → 汇总. 跳过 on the first page goes on
 /// with nothing changed. The picks are kept until the step is over, so a
 /// launch after the app was killed in system settings comes back to the walk.
 class AccessStepPage extends ConsumerStatefulWidget {
@@ -36,15 +36,15 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
     _walkedOnce = true;
     final readings = await ref.read(accessReadingsProvider.notifier).refresh();
     if (!mounted) return;
-    // Nothing to sum up: System operations alone asks the phone for nothing.
+    // Nothing to sum up: 系统操作 alone asks the phone for nothing.
     if (accessWalk(ref.read(accessSetupProvider).features ?? const {}, readings.vendor).isEmpty) return _finish();
     setState(() => _summary = true);
   }
 
-  /// Continue: what was picked goes on as the summary is left, so an item turned
+  /// 继续: what was picked goes on as the summary is left, so an item turned
   /// on from it counts ([AccessSetupController.finish]). If that fails (the
   /// readings could not be taken) the step is not over and nothing is lost:
-  /// it says so with Retry (over Continue while it shows), and Continue works again.
+  /// it says so with 重试 (over 继续 while it shows), and 继续 works again.
   Future<void> _finish() async {
     if (_finishing) return;
     _finishing = true;
@@ -59,7 +59,7 @@ class _AccessStepPageState extends ConsumerState<AccessStepPage> {
           ..showSnackBar(
             SnackBar(
               content: Text(l10n.accessFinishFailed),
-              // Goes by itself: Continue underneath does the same.
+              // Goes by itself: 继续 underneath does the same.
               persist: false,
               duration: const Duration(seconds: 6),
               action: SnackBarAction(label: l10n.commonRetry, onPressed: () => unawaited(_finish())),

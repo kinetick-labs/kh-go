@@ -4,25 +4,25 @@
 
 import 'package:flutter/widgets.dart';
 
-/// Continuous-curvature corner (squircle).
+/// 连续曲率圆角(超椭圆)。
 ///
-/// Ordinary rounded corners have an abrupt curvature change at the seam between the straight line and the arc—zooming in reveals a "corner"; continuous-curvature rounded corners make
-/// Smooth curvature transition; this is why iOS rounded corners look softer.
+/// 普通圆角在直线与圆弧的接缝处曲率突变,放大能看到"折角";连续曲率圆角让
+/// 曲率平滑过渡,这就是 iOS 圆角看着更柔的原因。
 ///
-/// Use the engine-native `RoundedSuperellipseBorder`:
-/// - The curve is the same as iOS continuous rounded corners, not an approximate n=5 superellipse;
-/// - Impeller has a dedicated fast path; stroke and antialiasing are handled by the engine;
-/// - Supports `lerp`: shape animations in `AnimatedContainer` / `ShapeBorderTween` do not jump;
-/// - The stroke is inset correctly according to `strokeAlign`.
+/// 用引擎原生的 `RoundedSuperellipseBorder`:
+/// - 曲线与 iOS 连续圆角同款,而不是近似的 n=5 超椭圆;
+/// - Impeller 有专门的快路径,描边与抗锯齿由引擎处理;
+/// - 支持 `lerp`:`AnimatedContainer` / `ShapeBorderTween` 的形状动画不跳变;
+/// - 描边按 `strokeAlign` 正确内缩。
 typedef SquircleBorder = RoundedSuperellipseBorder;
 
-/// Convenience constructor for common continuous corners.
+/// 常用连续圆角的快捷构造。
 abstract final class Squircle {
-  /// Continuous rounded border with the same radius on all four corners.
+  /// 四角同半径的连续圆角边框。
   static RoundedSuperellipseBorder border(double radius, {BorderSide side = BorderSide.none}) =>
       RoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(radius)), side: side);
 
-  /// Clip the subtree by continuous rounded corners (images, code wells, glass content).
+  /// 按连续圆角裁剪子树(图片、代码井、玻璃内容)。
   static Widget clip({required double radius, required Widget child, Clip clipBehavior = Clip.antiAlias}) =>
       ClipRSuperellipse(
         borderRadius: BorderRadius.all(Radius.circular(radius)),

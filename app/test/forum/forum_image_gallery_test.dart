@@ -54,7 +54,7 @@ void main() {
       find.descendant(of: find.byType(ForumImageViewer), matching: find.byType(Image)).hitTestable(),
     );
     expect((current.image as NetworkImage).url, 'https://example.test/first-full.png');
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
     expect(find.byType(ForumImageViewer), findsNothing);
     expect(tester.takeException(), isNull);
@@ -64,7 +64,7 @@ void main() {
     usePhoneView(tester);
     await tester.pumpWidget(testApp(ForumImageViewer(image: picture('single'))));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Close'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsOneWidget);
     expect(find.text('1 / 1'), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -23,27 +23,27 @@ SessionSummary searchSession(String id, String? title, DateTime at, {bool runnin
 
 /// Newest first, like [sessionsProvider].
 List<SessionSummary> sampleSearchSessions() => [
-  searchSession('s1', 'Fix duplicate submissions on login button', DateTime(2026, 10, 24, 14, 5), running: true),
-  searchSession('s2', 'Add Remember password to login page', DateTime(2026, 10, 23, 21, 40)),
-  searchSession('s3', 'Add dark mode to settings page', DateTime(2026, 10, 20, 10, 12)),
-  searchSession('s4', 'Add token refresh to Retrofit interceptor', DateTime(2026, 10, 3, 9, 30)),
-  searchSession('s5', 'Explain proot’s link2symlink', DateTime(2026, 9, 12, 19, 2)),
-  searchSession('s6', 'Translate README into English', DateTime(2025, 12, 30, 8, 45)),
+  searchSession('s1', '修复登录按钮重复提交', DateTime(2026, 10, 24, 14, 5), running: true),
+  searchSession('s2', '登录页加上记住密码', DateTime(2026, 10, 23, 21, 40)),
+  searchSession('s3', '给设置页加深色模式', DateTime(2026, 10, 20, 10, 12)),
+  searchSession('s4', 'Retrofit 拦截器加 token 刷新', DateTime(2026, 10, 3, 9, 30)),
+  searchSession('s5', '解释 proot 的 link2symlink', DateTime(2026, 9, 12, 19, 2)),
+  searchSession('s6', '把 README 翻译成英文', DateTime(2025, 12, 30, 8, 45)),
 ];
 
-List<SessionSummary> sampleArchivedSessions() => [searchSession('a1', 'Legacy login API migration notes', DateTime(2026, 8, 2, 11, 0))];
+List<SessionSummary> sampleArchivedSessions() => [searchSession('a1', '旧版登录接口迁移笔记', DateTime(2026, 8, 2, 11, 0))];
 
-/// What a Host with content search returns for Login: whole CJK runs only
-/// (FTS5 unicode61), so the hits are where Login stands between punctuation.
+/// What a Host with content search returns for 登录: whole CJK runs only
+/// (FTS5 unicode61), so the hits are where 登录 stands between punctuation.
 const loginHits = <ContentHit>[
   (
     sessionId: 's4',
     snippet:
-        '…on 401, the interceptor first exchanges the refresh token once; if successful, it replays the original request,'
-        'If refresh fails, jump back to the Login page and clear the locally cached user info, so the next launch does not still carry an expired token.',
+        '…401 的时候拦截器先用 refresh token 换一次，换成功就重放原请求，'
+        '刷新失败就跳回「登录」页，并清空本地缓存的用户信息，避免下次启动还带着过期的 token。',
   ),
-  (sessionId: 's1', snippet: 'When the user double-clicks Login, two requests are sent. The button must be disabled until the request finishes. I added an isSubmitting state in LoginButton.'),
-  (sessionId: 'sub', snippet: 'Subagent conversations should not appear in results'),
+  (sessionId: 's1', snippet: '用户双击「登录」会发两次请求，按钮在请求结束前要禁用，我在 LoginButton 里加了 isSubmitting 状态。'),
+  (sessionId: 'sub', snippet: '子代理的会话不该出现在结果里'),
 ];
 
 class SearchSessions extends FakeSessions {

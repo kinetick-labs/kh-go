@@ -124,7 +124,7 @@ final class _RegexReplacement {
     final cached = _captureReferences;
     var bytes = cached?.bytes ?? 0;
     if (bytes > maximum) {
-      throw const RegexDisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
+      throw const RegexDisplayLimit('capture-limit', '捕获引用描述超过内部传输上限。');
     }
     if (cached != null) return cached.keys;
     final keys = <String>{};
@@ -133,7 +133,7 @@ final class _RegexReplacement {
       if (!keys.add(key)) continue;
       bytes += regexUtf8Length(key, stopAfter: maximum - bytes - 16) + 16;
       if (bytes > maximum) {
-        throw const RegexDisplayLimit('capture-limit', 'Captured reference description exceeds the internal transfer limit.');
+        throw const RegexDisplayLimit('capture-limit', '捕获引用描述超过内部传输上限。');
       }
     }
     final result = keys.toList();
@@ -320,7 +320,7 @@ final class RegexEngine {
           ruleName: '',
           ruleIndex: -1,
           reason: 'input-limit',
-          message: 'Displayed original text exceeds the protection limit; returning the original text.',
+          message: '显示原文超过保护上限，返回原文。',
         ),
       );
       return finish();
@@ -410,12 +410,12 @@ final class RegexEngine {
       if (hasDepthLimit) depthLimits.add(limit);
       if (!limit.allows(depth)) continue;
       if (!script._valid) {
-        warn(script, index, 'invalid-script', 'A known field type of the regex entry is incompatible; skipped.');
+        warn(script, index, 'invalid-script', '正则条目的已知字段类型不兼容，已跳过。');
         continue;
       }
       if (script.findRegex.isEmpty) continue;
       if (rules >= limits.maxRules) {
-        warn(script, index, 'rule-limit', 'This display has reached the rule limit; subsequent rules are skipped.');
+        warn(script, index, 'rule-limit', '本次显示已达规则上限，后续规则跳过。');
         break;
       }
       rules++;
@@ -440,7 +440,7 @@ final class RegexEngine {
           return finish(cancelled: true);
         }
         if (captures.compilation.status != RegexCompileStatus.compatible || captures.skipped) {
-          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? 'Regex is incompatible or temporarily unavailable; skipped.');
+          warn(script, index, captures.code ?? 'incompatible-pattern', captures.message ?? '正则不兼容或暂不可执行，已跳过。');
           continue;
         }
         if (captures.code == 'literal-fallback') {
@@ -456,7 +456,7 @@ final class RegexEngine {
           }
           output.add(result.substring(previousEnd, match.start));
           if (replacements >= limits.maxReplacements) {
-            throw const RegexDisplayLimit('replacement-limit', 'Cumulative replacements for this display have reached the limit.');
+            throw const RegexDisplayLimit('replacement-limit', '本次显示累计替换已达上限。');
           }
           // Attempted replacements also count when a later macro/output check
           // fails. Effects already run remain in the detached display context.
@@ -479,7 +479,7 @@ final class RegexEngine {
       } on RegexDisplayLimit catch (error) {
         warn(script, index, error.code, error.message);
       } catch (_) {
-        warn(script, index, 'replacement-error', 'A display rule macro or replacement failed; keep the previous rule\'s text.');
+        warn(script, index, 'replacement-error', '显示规则的宏或替换失败，保留前一条规则的文本。');
       }
     }
     return finish();
@@ -556,14 +556,14 @@ final class RegexEngine {
       return const RegexCompileResult(
         status: RegexCompileStatus.incompatible,
         code: 'invalid-script',
-        message: 'Known field types of the regex entry are incompatible.',
+        message: '正则条目的已知字段类型不兼容。',
       );
     }
     if (script.substituteRegex == 1 || script.substituteRegex == 2) {
       return const RegexCompileResult(
         status: RegexCompileStatus.skipped,
         code: 'runtime-check',
-        message: 'The pattern depends on runtime macros and is compiled under control at execution time.',
+        message: '模式依赖运行时宏，执行时再受控编译。',
       );
     }
     return executor.compile(script.findRegex);

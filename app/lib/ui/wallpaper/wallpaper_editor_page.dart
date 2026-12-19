@@ -1,11 +1,11 @@
-// Settings › Theme › Wallpaper › Adjust position: the picture over the whole screen, as the screen will frame it.
-// Drag to move it, pinch to zoom (it always covers the screen); Done keeps the framing.
+// 设置 › 主题 › 壁纸 › 调整位置: the picture over the whole screen, as the screen will frame it.
+// Drag to move it, pinch to zoom (it always covers the screen); 完成 keeps the framing.
 //
-//   (×) ( Done)
+//   (×)                                  ( 完成 )
 //
 //               the picture, sharp
 //
-//              ( drag, pinch zoom · reset)
+//              ( 拖动、双指缩放 · 复原 )
 
 import 'dart:async';
 import 'dart:math' as math;

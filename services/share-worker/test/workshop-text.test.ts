@@ -5,7 +5,7 @@ import { loadState } from '../src/workshop-state';
 
 const baseMeta = {
   kind: 'pet', id: 'cat', version: '1.0.0', minApp: '1.0.0',
-  title: { zh: 'Kitty', en: 'Cat' }, author: 'Author', license: 'CC0-1.0',
+  title: { zh: '小猫', en: 'Cat' }, author: 'Author', license: 'CC0-1.0',
   source: 'https://source.example/cat', sha256: 'a'.repeat(64), size: 4,
   rightsConfirmed: true,
 };
@@ -18,8 +18,8 @@ describe('shared text nonblankness agrees with Dart VM trim', () => {
     { name: 'next line', value: '\u0085', accepted: false },
     { name: 'mixed blank characters', value: ' \u0085\u00a0', accepted: false },
     { name: 'BOM and next line', value: '\ufeff\u0085', accepted: false },
-    { name: 'visible title', value: 'Example', accepted: true },
-    { name: 'visible text surrounded by next line', value: '\u0085example\u0085', accepted: true },
+    { name: 'visible title', value: '示例', accepted: true },
+    { name: 'visible text surrounded by next line', value: '\u0085示例\u0085', accepted: true },
   ];
   for (const sample of cases) {
     it(sample.name, () => {
@@ -33,7 +33,7 @@ describe('shared text nonblankness agrees with Dart VM trim', () => {
 
   it('rejects blank metadata while retaining every character of nonblank text', () => {
     expect(() => metadata({ ...baseMeta, author: '\u0085' })).toThrow('bad_metadata');
-    const original = '\u0085example\u0085';
+    const original = '\u0085示例\u0085';
     const value = { ...baseMeta, title: { zh: original, en: original }, author: original };
     expect(metadata(value)).toEqual(value);
   });

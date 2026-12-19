@@ -60,7 +60,7 @@ function plan(saved: LkgProfile, current: LkgProfile): LkgPlan {
 }
 function targetPair(current: LkgPair, bundles: string[], patch: string | null): LkgPair {
   const pkg = JSON.parse(current.packageText) as Record<string, Object>;
-  if (!pkg || Array.isArray(pkg) || typeof pkg !== 'object') invalid('Main configuration is not a valid object.');
+  if (!pkg || Array.isArray(pkg) || typeof pkg !== 'object') invalid('主配置不是有效对象。');
   const dsh = pkg['dsh'] as Record<string, Object>;
   const profile = dsh['profile'] as Record<string, Object>;
   profile['bundles'] = bundles.slice();
@@ -68,7 +68,7 @@ function targetPair(current: LkgPair, bundles: string[], patch: string | null): 
 }
 
 // Capture/restore/recovery require no Node writer. Safe-running preview is read-only
-// and grants no later write permission. This class never takes over a KH Go writer lock.
+// and grants no later write permission. This class never takes over a DSH writer lock.
 export class RuntimeLastKnownGood {
   private storage: LkgStorage;
   private pending: boolean = false;
@@ -80,14 +80,14 @@ export class RuntimeLastKnownGood {
     const profile = await this.storage.profile();
     if (profile === null) return null;
     const boot: LkgBoot = { identity: await this.storage.identity(), profile };
-    if (!validBoot(boot)) invalid('Cannot confirm the startup configuration and runtime identity for this session.');
+    if (!validBoot(boot)) invalid('不能确认本次启动配置与运行时身份。');
     return JSON.parse(JSON.stringify(boot)) as LkgBoot;
   }
 
   // Called only after this normal run reached 120 seconds. No configuration read.
   async pinBooted(boot: LkgBoot | null, at: number): Promise<void> {
     if (boot === null) return;
-    if (!validBoot(boot) || !Number.isSafeInteger(at) || at < 0) invalid('Invalid health configuration record.');
+    if (!validBoot(boot) || !Number.isSafeInteger(at) || at < 0) invalid('健康配置记录无效。');
     const record: LkgRecord = { schema: 1, at, boot };
     await this.storage.writeRecord('lkg.json', JSON.stringify(record));
   }
@@ -96,7 +96,7 @@ export class RuntimeLastKnownGood {
     const text = await this.storage.readRecord('lkg.json');
     if (text === null) return null;
     const value = JSON.parse(text) as LkgRecord;
-    if (!value || value.schema !== 1 || !Number.isSafeInteger(value.at) || value.at < 0 || !validBoot(value.boot)) invalid('The last known-good configuration record is corrupted; no recovery was guessed.');
+    if (!value || value.schema !== 1 || !Number.isSafeInteger(value.at) || value.at < 0 || !validBoot(value.boot)) invalid('上次正常配置记录损坏，未猜测恢复。');
     return value;
   }
 
@@ -107,7 +107,7 @@ export class RuntimeLastKnownGood {
   }
 
   async preview(): Promise<Map<string, Object | null>> {
-    if (this.pending || await this.storage.readRecord('lkg-restore.json') !== null) throw new RuntimeChannelError('ohos_lkg_pending', 'Configuration recovery has not completed; no partial configuration was previewed.');
+    if (this.pending || await this.storage.readRecord('lkg-restore.json') !== null) throw new RuntimeChannelError('ohos_lkg_pending', '配置恢复尚未完成，未预览半套配置。');
     const record = await this.record();
     if (record === null) return this.result(null, null);
     if (record.boot.identity !== await this.storage.identity()) return this.result(record, null, 'runtime_or_hap_changed');
@@ -117,12 +117,12 @@ export class RuntimeLastKnownGood {
   }
 
   async restore(): Promise<Map<string, Object | null>> {
-    if (this.pending) throw new RuntimeChannelError('ohos_lkg_pending', 'Configuration recovery is not complete; reopen the app to continue.');
+    if (this.pending) throw new RuntimeChannelError('ohos_lkg_pending', '配置恢复尚未完成，请重新打开应用继续。');
     const record = await this.record();
-    if (record === null || record.boot.identity !== await this.storage.identity()) invalid('No valid configuration matches the current runtime and installer.');
+    if (record === null || record.boot.identity !== await this.storage.identity()) invalid('没有与当前运行时和安装包匹配的正常配置。');
     await this.storage.assertUnlocked();
     const current = await this.storage.profile();
-    if (current === null) invalid('Main configuration not found; no guessed configuration created.');
+    if (current === null) invalid('找不到主配置，未创建猜测配置。');
     const change = plan(record.boot.profile, current);
     const intent: LkgIntent = { schema: 1, identity: record.boot.identity, before: current.pair,
       target: targetPair(current.pair, change.target, record.boot.profile.pair.patchText) };
@@ -140,22 +140,22 @@ export class RuntimeLastKnownGood {
     if (text === null) { this.pending = false; return; }
     this.pending = true;
     const intent = JSON.parse(text) as LkgIntent;
-    if (!intent || intent.schema !== 1 || typeof intent.identity !== 'string' || !validPair(intent.before) || !validPair(intent.target)) invalid('Configuration recovery intent is corrupted; main configuration not written.');
+    if (!intent || intent.schema !== 1 || typeof intent.identity !== 'string' || !validPair(intent.before) || !validPair(intent.target)) invalid('配置恢复意图损坏，未写主配置。');
     await this.applyIntent(intent);
   }
 
   private async applyIntent(intent: LkgIntent): Promise<void> {
-    if (intent.identity !== await this.storage.identity()) invalid('The restore intent belongs to another runtime or installation package; configurations were not mixed.');
+    if (intent.identity !== await this.storage.identity()) invalid('恢复意图属于另一运行时或安装包，未混用配置。');
     await this.storage.assertUnlocked();
     const current = await this.storage.profile();
     if (current === null || (current.pair.packageText !== intent.before.packageText && current.pair.packageText !== intent.target.packageText) ||
       (current.pair.patchText !== intent.before.patchText && current.pair.patchText !== intent.target.patchText)) {
-      throw new RuntimeChannelError('ohos_lkg_conflict', 'The configuration changed during recovery; the backup and current file were kept, not overwritten.');
+      throw new RuntimeChannelError('ohos_lkg_conflict', '配置在恢复途中被更改，保留备份和当前文件，未覆盖。');
     }
     // Always re-establish durability after a previous uncertain rename/fsync.
     await this.storage.writePair(intent.target);
     const after = await this.storage.profile();
-    if (after === null || after.pair.packageText !== intent.target.packageText || after.pair.patchText !== intent.target.patchText) invalid('Bytes differ after configuration recovery; the intent was not cleared.');
+    if (after === null || after.pair.packageText !== intent.target.packageText || after.pair.patchText !== intent.target.patchText) invalid('配置恢复后字节不一致，未清除意图。');
     await this.storage.removeIntent();
     this.pending = false;
   }

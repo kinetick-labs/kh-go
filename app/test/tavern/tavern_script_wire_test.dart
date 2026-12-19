@@ -207,10 +207,10 @@ void main() {
               await _ask(wire, 'createChatMessages', {
                 'contextId': id,
                 'messages': [
-                  {'role': 'user', 'message': 'One'},
+                  {'role': 'user', 'message': '一'},
                   {
                     'role': 'assistant',
-                    'message': 'Two',
+                    'message': '二',
                     'data': {'hp': 1},
                   },
                 ],
@@ -219,17 +219,17 @@ void main() {
             as Map;
     expect(made['pathRevision'], isA<String>());
     expect(made['upsertMessages'], hasLength(2));
-    expect(await texts(), [greeting, 'One', 'Two']);
+    expect(await texts(), [greeting, '一', '二']);
     _result(
       await _ask(wire, 'createChatMessages', {
         'contextId': id,
         'messages': [
-          {'role': 'system', 'message': 'Zero'},
+          {'role': 'system', 'message': '零'},
         ],
         'insertBefore': 1,
       }),
     );
-    expect(await texts(), [greeting, 'Zero', 'One', 'Two']);
+    expect(await texts(), [greeting, '零', '一', '二']);
 
     // Changed and hidden by floor; the engine's own field names.
     _result(
@@ -238,7 +238,7 @@ void main() {
         'patches': [
           {
             'messageId': 2,
-            'fields': {'message': 'Changed'},
+            'fields': {'message': '一改'},
           },
           {
             'messageId': -1,
@@ -250,20 +250,20 @@ void main() {
     );
     final page = _result(await _ask(wire, 'getChatMessages', {'contextId': id})) as Map;
     final rows = [for (final m in page['messages'] as List) m as Map];
-    expect([for (final m in rows) m['message']], [greeting, 'Zero', 'Changed', 'Two']);
+    expect([for (final m in rows) m['message']], [greeting, '零', '一改', '二']);
     expect(rows.last['hidden'], isTrue);
     expect(rows.last['data'], {'hp': 1});
 
     // [1,3) and [3,4) swap places; then floors 1 and 2 go.
     _result(await _ask(wire, 'rotateChatMessages', {'contextId': id, 'begin': 1, 'middle': 3, 'end': 4}));
-    expect(await texts(), [greeting, 'Two', 'Zero', 'Changed']);
+    expect(await texts(), [greeting, '二', '零', '一改']);
     _result(
       await _ask(wire, 'deleteChatMessages', {
         'contextId': id,
         'messageIds': [1, 2],
       }),
     );
-    expect(await texts(), [greeting, 'Changed']);
+    expect(await texts(), [greeting, '一改']);
 
     // Refused, and named: data given as null; a field the engine does not know.
     final nullData = _error(
@@ -296,10 +296,10 @@ void main() {
       }),
     );
     expect(badRefresh['fieldPath'], 'options.refresh');
-    expect(await texts(), [greeting, 'Changed']);
+    expect(await texts(), [greeting, '一改']);
   });
 
-  test("asking the model as Tavern Helper: its config read by the engine's Helper requests, the Helper value back", () async {
+  test("asking the model as 酒馆助手: its config read by the engine's Helper requests, the Helper value back", () async {
     final bridge = _Generating();
     final wire = TavernScriptWire(bridge);
     final result =
@@ -308,19 +308,19 @@ void main() {
                 'contextId': 'ctx',
                 'config': {
                   'generation_id': 'g1',
-                  'user_input': 'Are you there?',
+                  'user_input': '在吗',
                   'should_stream': true,
-                  'overrides': {'scenario': 'Rainy Night'},
+                  'overrides': {'scenario': '雨夜'},
                   'custom_api': {'model': 'm', 'temperature': 'same_as_preset'},
                 },
               }),
             )!
             as Map<String, Object?>;
-    expect(result, {'id': 'g1', 'value': 'Hello', 'hookIssues': <Object?>[]});
+    expect(result, {'id': 'g1', 'value': '你好', 'hookIssues': <Object?>[]});
     final asked = bridge.asked! as TavernHelperGenerateRequest;
-    expect(asked.userInput, 'Are you there?');
+    expect(asked.userInput, '在吗');
     expect(asked.stream, isTrue);
-    expect(asked.overrides.fields, {'scenario': 'Rainy Night'});
+    expect(asked.overrides.fields, {'scenario': '雨夜'});
     expect(asked.helperOptions.customApi, isNotNull);
 
     // Raw: its ordered prompts as ST names them.
@@ -331,7 +331,7 @@ void main() {
           'generation_id': 'g2',
           'ordered_prompts': [
             'chat_history',
-            {'role': 'system', 'content': 'Say just one sentence'},
+            {'role': 'system', 'content': '只说一句'},
           ],
         },
       }),
@@ -373,12 +373,12 @@ void main() {
               await _ask(wire, 'triggerSlash', {
                 'contextId': id,
                 'source': '/setglobalvar key=weather {{arg::w}} | /getglobalvar weather',
-                'arguments': {'w': 'Xiaoyu'},
+                'arguments': {'w': '小雨'},
                 'executionId': 'weather',
               }),
             )!
             as Map<String, Object?>;
-    expect(ran, {'id': 'weather', 'pipe': 'Xiaoyu', 'completion': 'completed'});
+    expect(ran, {'id': 'weather', 'pipe': '小雨', 'completion': 'completed'});
     final global =
         _result(
               await _ask(wire, 'getVariables', {
@@ -387,9 +387,9 @@ void main() {
               }),
             )!
             as Map<String, Object?>;
-    expect((global['value']! as Map)['weather'], 'Xiaoyu');
+    expect((global['value']! as Map)['weather'], '小雨');
 
-    final stopped = _result(await _ask(wire, 'triggerSlash', {'contextId': id, 'source': '/pass halfway | /abort'}))!;
+    final stopped = _result(await _ask(wire, 'triggerSlash', {'contextId': id, 'source': '/pass 半路 | /abort'}))!;
     expect((stopped as Map)['completion'], 'aborted');
 
     expect(_error(await _ask(wire, 'triggerSlash', {'contextId': id, 'source': '/nosuchcommand'}))['code'], isNotNull);
@@ -404,15 +404,15 @@ void main() {
     expect(_result(await _ask(wire, 'stopScript', {'executionId': 'nothing'})), isFalse);
   });
 
-  test('the regexes in play, by source, in the shape Tavern Helper hands them out', () async {
+  test('the regexes in play, by source, in the shape 酒馆助手 hands them out', () async {
     await tavern.setSettings({
       'globalRegexScripts': [
         {
           'id': 'r1',
-          'scriptName': 'Remove parentheses',
+          'scriptName': '去括号',
           'findRegex': r'/\(.*?\)/g',
           'replaceString': '',
-          'trimStrings': ['A', 'B'],
+          'trimStrings': ['甲', '乙'],
           'placement': [2, 6],
           'disabled': false,
           'markdownOnly': true,
@@ -424,7 +424,7 @@ void main() {
         },
         {
           'id': 'r2',
-          'scriptName': 'Only change what was sent',
+          'scriptName': '只改发出去的',
           'findRegex': 'x',
           'replaceString': 'y',
           'trimStrings': <Object?>[],
@@ -446,12 +446,12 @@ void main() {
     expect(regexes['global'], [
       {
         'id': 'r1',
-        'script_name': 'Remove parentheses',
+        'script_name': '去括号',
         'enabled': true,
         'run_on_edit': true,
         'scope': 'global',
         'find_regex': r'/\(.*?\)/g',
-        'trim_strings': 'A\nB',
+        'trim_strings': '甲\n乙',
         'replace_string': '',
         'source': {
           'user_input': false,
@@ -460,14 +460,14 @@ void main() {
           'world_info': false,
           'reasoning': true,
         },
-        // Display checked for format only.
+        // 仅格式显示 checked.
         'destination': {'display': true, 'prompt': false},
         'min_depth': 2,
         'max_depth': null,
       },
       {
         'id': 'r2',
-        'script_name': 'Only change what was sent',
+        'script_name': '只改发出去的',
         'enabled': false,
         'run_on_edit': false,
         'scope': 'global',
@@ -537,14 +537,14 @@ void main() {
           _result(await _ask(wire, method, {'contextId': id, ...params}));
 
       final made = await ok('createBook', {
-        'name': 'Inn rumors',
+        'name': '旅店传闻',
         'raw': {
           'entries': {
             '0': {
               'uid': 0,
-              'key': ['Wine'],
-              'comment': 'Wine',
-              'content': 'The innkeeper loves to drink',
+              'key': ['酒'],
+              'comment': '酒',
+              'content': '老板娘爱喝酒',
             },
           },
         },
@@ -554,18 +554,18 @@ void main() {
       final directory = await ok('getBookDirectory') as Map<String, Object?>;
       expect([
         for (final b in (directory['books']! as List).cast<Map<String, Object?>>()) b['displayName'],
-      ], contains('Inn rumors'));
-      expect(await ok('resolveBook', {'nameOrHandle': 'Inn rumors'}), ref);
+      ], contains('旅店传闻'));
+      expect(await ok('resolveBook', {'nameOrHandle': '旅店传闻'}), ref);
       final read = await ok('readBook', {'ref': ref}) as Map<String, Object?>;
       final book = read['book']! as Map<String, Object?>;
-      ((book['entries']! as Map<String, Object?>)['0']! as Map<String, Object?>)['content'] = 'Changed';
+      ((book['entries']! as Map<String, Object?>)['0']! as Map<String, Object?>)['content'] = '改过了';
       final written = await ok('replaceBook', {
         'ref': ref,
         'book': book,
         'expectedVersion': read['version'],
       }) as Map<String, Object?>;
       final entries = (written['book']! as Map<String, Object?>)['entries']! as Map<String, Object?>;
-      expect((entries['0']! as Map<String, Object?>)['content'], 'Changed');
+      expect((entries['0']! as Map<String, Object?>)['content'], '改过了');
       // The version it was read at is gone: refused, said so.
       final stale = _error(
         await _ask(wire, 'replaceBook', {
@@ -602,12 +602,12 @@ void main() {
       expect((mvu['chatId'], mvu['enabled']), (chat, true));
       expect(mvu['issues'], isA<List<Object?>>());
       final parsed = await ok('parseMvuMessage', {
-        'message': "<UpdateVariable>_.set('Affection', 0, 10);// had a drink</UpdateVariable>",
+        'message': "<UpdateVariable>_.set('好感度', 0, 10);//喝了一杯</UpdateVariable>",
         'previousData': {
-          'stat_data': {'Affection': 0},
+          'stat_data': {'好感度': 0},
         },
       }) as Map<String, Object?>;
-      expect((parsed['data']! as Map<String, Object?>)['stat_data'], containsPair('Affection', 10));
+      expect((parsed['data']! as Map<String, Object?>)['stat_data'], containsPair('好感度', 10));
     },
   );
 
@@ -724,7 +724,7 @@ class _Generating implements TavernScriptBridge {
           kind: TavernScriptGenerationEventKind.started,
           status: TavernScriptGenerationStatus.running,
         ),
-        for (final (i, word) in ['You', 'OK'].indexed)
+        for (final (i, word) in ['你', '好'].indexed)
           TavernScriptGenerationEvent(
             id: id,
             seq: 2 + i,
@@ -745,7 +745,7 @@ class _Generating implements TavernScriptBridge {
             )
           : Future.delayed(
               const Duration(milliseconds: 5),
-              () => TavernScriptGenerationResult(id: id, text: 'Hello', origin: origin, finishReason: 'stop'),
+              () => TavernScriptGenerationResult(id: id, text: '你好', origin: origin, finishReason: 'stop'),
             ),
     );
   }

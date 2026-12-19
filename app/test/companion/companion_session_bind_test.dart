@@ -203,7 +203,7 @@ void main() {
             'asOfSeq': 4,
             'values': {
               'agentPreset': companionPresetId,
-              'title': 'Previous chat',
+              'title': '之前的聊天',
               'modelSelection': {'next': {'provider': 'deepseek', 'model': 'deepseek-chat'}},
             },
           });
@@ -436,7 +436,7 @@ void main() {
                 'sessionId': 'cur-room',
                 'updatedAt': DateTime.utc(2026, 12, 7, 8).millisecondsSinceEpoch,
                 'blank': false,
-                'projections': {'values': {'agentPreset': companionPresetId, 'title': 'Current conversation'}},
+                'projections': {'values': {'agentPreset': companionPresetId, 'title': '现在的对话'}},
               },
               {
                 'sessionId': 'old-archived',
@@ -454,7 +454,7 @@ void main() {
                 'sessionId': 'ordinary-cached',
                 'updatedAt': DateTime.utc(2026, 12, 7, 11).millisecondsSinceEpoch,
                 'blank': false,
-                'projections': {'values': {'agentPreset': 'standard', 'title': 'Work conversation'}},
+                'projections': {'values': {'agentPreset': 'standard', 'title': '工作对话'}},
               },
               {
                 'sessionId': 'ordinary-unloaded',
@@ -473,7 +473,7 @@ void main() {
                 'updatedAt': DateTime.utc(2026, 12, 7, 12).millisecondsSinceEpoch,
                 'blank': false,
                 'parentSessionId': 'old-archived',
-                'projections': {'values': {'agentPreset': companionPresetId, 'title': 'Branch'}},
+                'projections': {'values': {'agentPreset': companionPresetId, 'title': '分支'}},
               },
               {
                 'sessionId': 'subagent-room',
@@ -486,7 +486,7 @@ void main() {
                 'sessionId': 'other-char',
                 'updatedAt': DateTime.utc(2026, 12, 7, 12).millisecondsSinceEpoch,
                 'blank': false,
-                'projections': {'values': {'agentPreset': companionPresetId, 'title': 'Someone else’s room'}},
+                'projections': {'values': {'agentPreset': companionPresetId, 'title': '别人的小屋'}},
               },
             ],
           });
@@ -499,17 +499,17 @@ void main() {
             'old-archived' => {
               'sessionId': id,
               'asOfSeq': 10,
-              'values': {'agentPreset': companionPresetId, 'title': 'The old room we chatted in yesterday'},
+              'values': {'agentPreset': companionPresetId, 'title': '昨天聊过的旧小屋'},
             },
             'old-active' => {
               'sessionId': id,
               'asOfSeq': 8,
-              'values': {'agentPreset': companionPresetId, 'title': 'The old room we just left'},
+              'values': {'agentPreset': companionPresetId, 'title': '刚才脱离的旧小屋'},
             },
             'ordinary-unloaded' => {
               'sessionId': id,
               'asOfSeq': 4,
-              'values': {'agentPreset': 'standard', 'title': 'Normal unloaded conversation'},
+              'values': {'agentPreset': 'standard', 'title': '普通未加载对话'},
             },
             _ => null,
           });
@@ -538,7 +538,7 @@ void main() {
       // Cached non-companion and already-titled companion rows are never probed.
       expect(probed, unorderedEquals(['old-archived', 'old-active', 'ordinary-unloaded']));
       expect(items.map((c) => c.sessionId), ['cur-room', 'old-active', 'old-archived']);
-      expect(items.map((c) => c.title), ['Current conversation', 'The old room we just left', 'The old room we chatted in yesterday']);
+      expect(items.map((c) => c.title), ['现在的对话', '刚才脱离的旧小屋', '昨天聊过的旧小屋']);
       expect(items.map((c) => c.current), [true, false, false]);
       expect(items.map((c) => c.archived), [false, false, true]);
     });
@@ -564,13 +564,13 @@ void main() {
                   'sessionId': 'cur-room',
                   'updatedAt': DateTime(2026, 12, 7, 12, 10).millisecondsSinceEpoch,
                   'blank': false,
-                  'projections': {'values': {'agentPreset': companionPresetId, 'title': 'The session created today'}},
+                  'projections': {'values': {'agentPreset': companionPresetId, 'title': '今天新建的会话'}},
                 },
                 {
                   'sessionId': 'old-archived',
                   'updatedAt': DateTime(2026, 12, 6, 20, 30).millisecondsSinceEpoch,
                   'blank': false,
-                  'projections': {'values': {'agentPreset': companionPresetId, 'title': 'The companion room before the upgrade'}},
+                  'projections': {'values': {'agentPreset': companionPresetId, 'title': '升级前的伙伴小屋'}},
                 },
               ],
             });
@@ -616,27 +616,27 @@ void main() {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(find.text('The companion room before the upgrade'), findsNothing);
+        expect(find.text('升级前的伙伴小屋'), findsNothing);
 
         releaseBaseline.complete();
         final watch = Stopwatch()..start();
-        while (find.text('The session created today').evaluate().isEmpty && watch.elapsed < const Duration(seconds: 5)) {
+        while (find.text('今天新建的会话').evaluate().isEmpty && watch.elapsed < const Duration(seconds: 5)) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
           await tester.pump(const Duration(milliseconds: 16));
         }
         await tester.pumpAndSettle();
 
-        expect(find.text('Bind existing chat'), findsOneWidget);
-        expect(find.text('The session created today'), findsOneWidget);
-        expect(find.text('The companion room before the upgrade'), findsOneWidget);
-        expect(find.textContaining('· Current'), findsOneWidget);
-        expect(find.textContaining('· Archived'), findsOneWidget);
+        expect(find.text('绑定已有会话'), findsOneWidget);
+        expect(find.text('今天新建的会话'), findsOneWidget);
+        expect(find.text('升级前的伙伴小屋'), findsOneWidget);
+        expect(find.textContaining('· 当前绑定'), findsOneWidget);
+        expect(find.textContaining('· 已归档'), findsOneWidget);
 
         // Tapping current item does not pop.
         await tester.tap(find.byKey(const ValueKey('companion-bind-candidate-cur-room')));
         await tester.pumpAndSettle();
         expect(picked, isNull);
-        expect(find.text('Bind existing chat'), findsOneWidget);
+        expect(find.text('绑定已有会话'), findsOneWidget);
 
         // Tapping the archived earlier companion session returns it.
         await tester.tap(find.byKey(const ValueKey('companion-bind-candidate-old-archived')));
@@ -669,7 +669,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Not connected to a host right now. Connect first to pick a chat.'), findsOneWidget);
+      expect(find.text('现在连不上主机，连上以后再选吧。'), findsOneWidget);
     });
 
     testWidgets('shows empty state when host has no other companion chats', (tester) async {
@@ -683,7 +683,7 @@ void main() {
                   'sessionId': 'ordinary-1',
                   'updatedAt': DateTime(2026, 12, 7, 10).millisecondsSinceEpoch,
                   'blank': false,
-                  'projections': {'values': {'agentPreset': 'standard', 'title': 'Work conversation'}},
+                  'projections': {'values': {'agentPreset': 'standard', 'title': '工作对话'}},
                 },
               ],
             });
@@ -710,12 +710,12 @@ void main() {
           ),
         );
         final watch = Stopwatch()..start();
-        while (find.text('No other companion chats are available to bind on this host.').evaluate().isEmpty &&
+        while (find.text('这台主机上没有其他可绑定的伙伴小屋会话。').evaluate().isEmpty &&
             watch.elapsed < const Duration(seconds: 5)) {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
           await tester.pump(const Duration(milliseconds: 16));
         }
-        expect(find.text('No other companion chats are available to bind on this host.'), findsOneWidget);
+        expect(find.text('这台主机上没有其他可绑定的伙伴小屋会话。'), findsOneWidget);
       } finally {
         await tester.runAsync(peer.close);
         await tester.pumpWidget(const SizedBox());

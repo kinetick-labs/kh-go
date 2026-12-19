@@ -1,5 +1,5 @@
 // Delete after a cancel whose download has not said it stopped writing
-// (CR-62ed230 S1), Redownload's staging copy included: a stop wait that runs
+// (CR-62ed230 S1), 重新下载's staging copy included: a stop wait that runs
 // out is not a stop. Nothing is
 // deleted and nothing reports success; once the download has stopped, the
 // delete goes through. The production controller and VoiceModelFiles run
@@ -353,14 +353,14 @@ void main() {
       expect(platform.firstStopped.isCompleted, isFalse);
       expect(controller.downloadStopping, isTrue);
 
-      // Download again: the newer download finishes and the model is ready.
+      // 下载 again: the newer download finishes and the model is ready.
       await controller.download();
       expect(platform.downloads, 2);
       expect(platform.secondDone, isTrue);
       expect(c.read(voiceModelProvider).status, VoiceModelStatus.ready);
       expect(controller.downloadStopping, isTrue, reason: 'the older download has not said it stopped');
 
-      // Delete: the older one may still write after it, so nothing goes.
+      // 删除: the older one may still write after it, so nothing goes.
       expect(await controller.delete(), isFalse, reason: 'a newer finished download does not stand for an older one');
       expect(models.existsSync(), isTrue, reason: 'nothing deleted while the older download may still write');
       expect(enabled, isTrue, reason: 'nothing changed on the engine either');
@@ -377,12 +377,12 @@ void main() {
     });
   }
 
-  // Redownload (SMOKE-098-5) with CR-62ed230 / CR-7881a22: its copy comes into
+  // 重新下载 (SMOKE-098-5) with CR-62ed230 / CR-7881a22: its copy comes into
   // staging, and staging counts as "may still be written" too. Cancelled
   // while its download does not stop: the model in place stays as it was,
   // the copy stays where it is, and delete changes nothing until the
   // download has said it stopped.
-  test('Redownload cancelled, its download slow to stop: delete is refused and the model stays; once it stopped, '
+  test('重新下载 cancelled, its download slow to stop: delete is refused and the model stays; once it stopped, '
       'delete takes the model and the copy', () async {
     VoiceModelController.downloadStopWait = const Duration(milliseconds: 200);
     // The model in place, ready on the engine.
@@ -407,14 +407,14 @@ void main() {
     }
     expect(c.read(voiceModelProvider).status, VoiceModelStatus.ready);
 
-    // Redownload: its first file is coming into staging.
+    // 重新下载: its first file is coming into staging.
     final redownloading = controller.redownload();
     await platform.started.future;
     await Future<void>.delayed(Duration.zero);
     expect(platform.job.path, startsWith(staging.path));
     expect(File(platform.job.partPath).existsSync(), isTrue);
 
-    // Cancel: the download is told to stop and does not, within the wait.
+    // 取消: the download is told to stop and does not, within the wait.
     await controller.cancel();
     await platform.cancelled.future;
     expect(platform.stopped.isCompleted, isFalse);
@@ -422,7 +422,7 @@ void main() {
     expect(File(platform.job.partPath).existsSync(), isTrue, reason: 'staging may still be written: left alone');
     expect(c.read(voiceModelProvider).status, VoiceModelStatus.ready, reason: 'the model in place is still in use');
 
-    // Delete: refused, nothing changes.
+    // 删除: refused, nothing changes.
     expect(await controller.delete(), isFalse);
     expect(kept(), isTrue, reason: 'the model in place stays');
     expect(enabled, isTrue, reason: 'nothing changed on the engine');
@@ -437,7 +437,7 @@ void main() {
     expect(File(platform.job.path).existsSync(), isTrue);
     expect(kept(), isTrue);
 
-    // Delete again: now it goes through, the copy with it.
+    // 删除 again: now it goes through, the copy with it.
     expect(await controller.delete(), isTrue);
     expect(models.existsSync(), isFalse);
     expect(staging.existsSync(), isFalse);

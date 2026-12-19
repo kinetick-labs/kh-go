@@ -1,4 +1,4 @@
-// Settings → Notifications, back from the system page where Live Activities was just allowed: the
+// 设置 → 通知, back from the system page where 实时活动 was just allowed: the
 // running activity is offered again instead of waiting for it to change.
 import 'package:dsh_app/state/live_activity_state.dart';
 import 'package:dsh_app/state/notify_state.dart';
@@ -22,7 +22,7 @@ class _Prefs extends NotifyPrefsController {
 }
 
 void main() {
-  testWidgets('coming back to Settings → Notifications offers the same live activity again', (tester) async {
+  testWidgets('coming back to 设置 → 通知 offers the same live activity again', (tester) async {
     final channel = _Channel();
     const push = LivePush(enabled: true, packId: 'cat');
     await tester.pumpWidget(

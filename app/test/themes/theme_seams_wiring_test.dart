@@ -86,17 +86,17 @@ const _pack = ThemePack(
     headingStyle: ThemeHeadingStyle.marker,
     bulletStyle: ThemeBulletStyle.square,
     headerTitleFont: ThemeHeaderTitleFont.code,
-    userLabel: ThemeLocalizedText(zh: 'Traveler', en: 'Traveller'),
-    assistantLabel: ThemeLocalizedText(zh: 'Guide'),
-    composerHint: ThemeLocalizedText(zh: 'Write something'),
+    userLabel: ThemeLocalizedText(zh: '旅人', en: 'Traveller'),
+    assistantLabel: ThemeLocalizedText(zh: '向导'),
+    composerHint: ThemeLocalizedText(zh: '写点什么'),
   ),
   emptyState: ThemeEmptyStateSpec(
     layout: ThemeEmptyLayout.editorial,
     heroStyle: ThemeHeroStyle.seal,
-    heroGlyph: 'ink',
+    heroGlyph: '墨',
     heroScale: 1.5,
-    greeting: ThemeLocalizedText(zh: 'As if we meet'),
-    subtitle: ThemeLocalizedText(zh: 'Start writing'),
+    greeting: ThemeLocalizedText(zh: '见字如面'),
+    subtitle: ThemeLocalizedText(zh: '落笔吧'),
   ),
 );
 
@@ -215,33 +215,33 @@ void main() {
   });
 
   testWidgets('user bubble: corners, padding, border token and label', (tester) async {
-    await _pump(tester, _pack, const UserBubble(text: 'Hello'));
-    expect(find.text('Traveller'), findsOneWidget);
+    await _pump(tester, _pack, const UserBubble(text: '你好'));
+    expect(find.text('旅人'), findsOneWidget);
     final decoration = _decorationOf<ShapeDecoration>(tester, find.byType(UserBubble));
     final shape = decoration.shape as BeveledRectangleBorder;
     expect(shape.side.color, const Color(_red));
     final bubble = tester.getRect(
       find.descendant(of: find.byType(UserBubble), matching: find.byType(DecoratedBox)).first,
     );
-    final text = tester.getRect(find.text('Hello'));
+    final text = tester.getRect(find.text('你好'));
     expect(text.left - bubble.left, 20);
     expect(text.top - bubble.top, 12);
     // The label sits 4 above the bubble, its right end on the bubble's.
-    final label = tester.getRect(find.text('Traveller'));
+    final label = tester.getRect(find.text('旅人'));
     expect(bubble.top - label.bottom, 4);
     expect(label.right, bubble.right);
   });
 
   testWidgets('without a pack the bubble has no label and its old shape', (tester) async {
-    await _pump(tester, null, const UserBubble(text: 'Hello'));
+    await _pump(tester, null, const UserBubble(text: '你好'));
     final decoration = _decorationOf<ShapeDecoration>(tester, find.byType(UserBubble));
     expect(decoration.shape, AppShape.bubble);
     expect(find.descendant(of: find.byType(UserBubble), matching: find.byType(Row)), findsNothing);
   });
 
   testWidgets('assistant quote: full-width tinted card, rule token, label', (tester) async {
-    await _pump(tester, _pack, AssistantMessage(item: assistant(2, 'Okay.')));
-    expect(find.text('Guide'), findsOneWidget);
+    await _pump(tester, _pack, AssistantMessage(item: assistant(2, '好。')));
+    expect(find.text('向导'), findsOneWidget);
     final theme = Theme.of(tester.element(find.byType(AssistantMessage)));
     final quote = _decorationOf<BoxDecoration>(tester, find.byType(AssistantMessage));
     expect(quote.color, theme.colorScheme.primary.withValues(alpha: 0.06));
@@ -254,7 +254,7 @@ void main() {
   });
 
   testWidgets('assistant card: a short reply is as wide as the column', (tester) async {
-    await _pump(tester, ThemePack.sakuraCard, AssistantMessage(item: assistant(2, 'Okay.')));
+    await _pump(tester, ThemePack.sakuraCard, AssistantMessage(item: assistant(2, '好。')));
     final card = tester.getSize(
       find.descendant(of: find.byType(AssistantMessage), matching: find.byType(DecoratedBox)).first,
     );
@@ -276,7 +276,7 @@ void main() {
         leading: AttachButton(onPressed: () {}),
       ),
     );
-    expect(find.text('Write something'), findsOneWidget);
+    expect(find.text('写点什么'), findsOneWidget);
     final glass = tester.widget<GlassSurface>(
       find.descendant(of: find.byType(Composer), matching: find.byType(GlassSurface)).first,
     );
@@ -288,7 +288,7 @@ void main() {
     );
     expect((plus.decoration! as ShapeDecoration).shape, isA<RoundedRectangleBorder>());
 
-    input.text = 'Are you there?';
+    input.text = '在吗';
     await pumpFrames(tester, 8);
     final key = tester.widget<AnimatedContainer>(
       find.ancestor(of: find.byIcon(AppIcons.send), matching: find.byType(AnimatedContainer)).first,
@@ -306,8 +306,8 @@ void main() {
         tester,
         pack,
         ChatHeader(
-          title: 'Chat',
-          status: const HeaderStatus(StatusTone.ok, 'This device'),
+          title: '对话',
+          status: const HeaderStatus(StatusTone.ok, '本机'),
           trailing: ModelChip(selection: testCatalog.defaultSelection, onSelected: (_) {}, grouped: true),
           onOpenDrawer: () {},
         ),
@@ -368,7 +368,7 @@ void main() {
   });
 
   testWidgets('reply Markdown: link, heading and bullet styles, only in a reply', (tester) async {
-    const source = '## Title\n\n- One\n- Two\n\nSee [here](https://example.com) and `code`.\n\n```dart\nvoid a() {}\n```';
+    const source = '## 标题\n\n- 一\n- 二\n\n看 [这里](https://example.com) 和 `code`。\n\n```dart\nvoid a() {}\n```';
     await _pump(tester, _pack, const MarkdownBody(text: source, selectable: false, replyTypography: true));
     final context = tester.element(find.byType(GptMarkdown).first);
     final markdownTheme = GptMarkdownTheme.of(context);
@@ -380,7 +380,7 @@ void main() {
     expect((markdownTheme.h2!.fontWeight, markdownTheme.h2!.letterSpacing), (FontWeight.w800, 2));
     expect(markdownTheme.h2!.fontSize, closeTo(18 * 1.2, 0.001));
     final marker = tester.widget<DecoratedBox>(
-      find.ancestor(of: find.textContaining('Title', findRichText: true), matching: find.byType(DecoratedBox)).first,
+      find.ancestor(of: find.textContaining('标题', findRichText: true), matching: find.byType(DecoratedBox)).first,
     );
     expect(
       ((marker.decoration as BoxDecoration).border! as Border).left,
@@ -403,15 +403,15 @@ void main() {
 
   testWidgets('turn divider: drawn in the gap, no row changes height', (tester) async {
     ChatState conversation() => ChatState(
-      items: [user(1, 'First question'), assistant(2, 'First answer'), user(3, 'Second question'), assistant(4, 'Second answer')],
-      title: 'Chat',
+      items: [user(1, '第一问'), assistant(2, '第一答'), user(3, '第二问'), assistant(4, '第二答')],
+      title: '对话',
       loading: false,
     );
     Future<List<Rect>> rows(ThemePack pack) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversation()});
       await _pump(tester, pack, const ChatScreen(), overrides: harness.overrides);
       return [
-        for (final text in const ['First question', 'First answer', 'Second question', 'Second answer'])
+        for (final text in const ['第一问', '第一答', '第二问', '第二答'])
           tester.getRect(find.text(text, findRichText: true).first),
       ];
     }
@@ -428,37 +428,37 @@ void main() {
     expect(withDivider, without);
     // Only the second turn's first message: nothing above the first one.
     expect(divided(), findsOneWidget);
-    expect(find.descendant(of: divided(), matching: find.text('Second question', findRichText: true)), findsWidgets);
+    expect(find.descendant(of: divided(), matching: find.text('第二问', findRichText: true)), findsWidgets);
   });
 
   testWidgets('empty state: seal, copy and one left line', (tester) async {
     await _pump(
       tester,
       _pack,
-      ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: 'Project', onWorkspace: () {}, tips: const ['Prompt']),
+      ChatEmptyState(connected: true, onSuggestion: (_) {}, workspace: '项目', onWorkspace: () {}, tips: const ['提示']),
     );
-    expect(find.text('As if we meet'), findsOneWidget);
-    expect(find.text('Start writing'), findsOneWidget);
-    expect(find.text('ink'), findsOneWidget);
+    expect(find.text('见字如面'), findsOneWidget);
+    expect(find.text('落笔吧'), findsOneWidget);
+    expect(find.text('墨'), findsOneWidget);
     expect(find.byType(WhaleTail), findsNothing);
     final theme = Theme.of(tester.element(find.byType(ChatEmptyState)));
-    final seal = find.ancestor(of: find.text('ink'), matching: find.byType(DecoratedBox)).first;
+    final seal = find.ancestor(of: find.text('墨'), matching: find.byType(DecoratedBox)).first;
     final sealDecoration = tester.widget<DecoratedBox>(seal).decoration as ShapeDecoration;
     expect(sealDecoration.color, theme.colorScheme.primary);
     expect(sealDecoration.shape, isA<BeveledRectangleBorder>());
-    expect(tester.getSize(find.ancestor(of: find.text('ink'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
-    expect(find.ancestor(of: find.text('ink'), matching: find.byType(Transform)), findsWidgets);
+    expect(tester.getSize(find.ancestor(of: find.text('墨'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
+    expect(find.ancestor(of: find.text('墨'), matching: find.byType(Transform)), findsWidgets);
 
     // Greeting, subtitle, the chip's fill and the first card's badge share the line.
-    final line = tester.getRect(find.text('As if we meet')).left;
-    expect(tester.getRect(find.text('Start writing')).left, line);
+    final line = tester.getRect(find.text('见字如面')).left;
+    expect(tester.getRect(find.text('落笔吧')).left, line);
     expect(tester.getRect(find.byType(QuietChip)).left, line);
     final card = tester.getRect(find.byType(SuggestionCard).first);
     expect(card.left + SuggestionCardMetrics.padH, line);
     expect(tester.getRect(find.byIcon(AppIcons.tip).last).left, line);
     // Not connected: the pack's subtitle gives way to the connection state.
     await _pump(tester, _pack, ChatEmptyState(connected: false, connecting: true, onSuggestion: (_) {}));
-    expect(find.text('Start writing'), findsNothing);
+    expect(find.text('落笔吧'), findsNothing);
   });
 
   testWidgets('a mono pack keeps the suggestion details, wrapped if they must', (tester) async {
@@ -494,13 +494,13 @@ void main() {
         turnDivider: ThemeTurnDivider.fade,
       ),
     );
-    await _pump(tester, modern, const UserBubble(text: '> Quote the previous text\n\nGradient bubble test'));
+    await _pump(tester, modern, const UserBubble(text: '> 引用前文\n\n渐变气泡测试'));
     final bubbleDeco = _decorationOf<ShapeDecoration>(tester, find.byType(UserBubble));
     expect(bubbleDeco.gradient, isA<LinearGradient>());
     final quote = tester.widget<BubbleQuote>(find.byType(BubbleQuote));
     expect(quote.color, isNotNull);
 
-    await _pump(tester, modern, AssistantMessage(item: assistant(2, 'Frosted glass reply test')));
+    await _pump(tester, modern, AssistantMessage(item: assistant(2, '毛玻璃回复测试')));
     final glass = tester.widget<GlassSurface>(
       find.descendant(of: find.byType(AssistantMessage), matching: find.byType(GlassSurface)),
     );

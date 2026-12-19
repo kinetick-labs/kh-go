@@ -15,8 +15,8 @@ void main() {
   });
 
   test('the table matches the extracted catalog', () {
-    // Extracted from KH Go's client runner (docs/design/plugin-seams.md, appendix A);
-    // key / kind / scope / replaceRisk only. A KH Go bump brings a new extract.
+    // Extracted from DSH's client runner (docs/design/plugin-seams.md, appendix A);
+    // key / kind / scope / replaceRisk only. A DSH bump brings a new extract.
     final file = File('test/plugins/seams/fixtures/slot-catalog-$slotCatalogRelease.json');
     final rows = (jsonDecode(file.readAsStringSync()) as List).cast<Map<String, Object?>>();
     expect(rows.length, 151);
@@ -80,7 +80,7 @@ void main() {
     expect(slotInfo(Slots.pluginDetailSection)!.kind, SlotKind.list);
   });
 
-  test("rc.4’s three More menus are known, seatable at most as a web entry, and get no seat", () {
+  test("rc.4's three 「更多」 menus are known, seatable at most as a web entry, and get no seat", () {
     for (final key in [Slots.headerViewsActions, Slots.panelListActions, Slots.guideActions]) {
       final info = slotInfo(key)!;
       expect(info.kind, SlotKind.list, reason: key);

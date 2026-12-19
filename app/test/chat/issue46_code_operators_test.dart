@@ -63,7 +63,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Copy'));
+    await tester.tap(find.byTooltip('复制'));
     await tester.pump();
     expect(copied, source);
     await tester.pump(const Duration(milliseconds: 1300));

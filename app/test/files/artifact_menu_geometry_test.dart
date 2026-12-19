@@ -17,13 +17,13 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => showArtifactMenu(context, artifact: artifact, canFetch: false),
-              child: const Text('Open'),
+              child: const Text('打开'),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Open'));
+    await tester.tap(find.text('打开'));
     await tester.pumpAndSettle();
     final title = tester.getRect(find.text('report.md'));
     final group = tester.getRect(
@@ -31,7 +31,7 @@ void main() {
     );
     expect(title.left, closeTo(20, 0.01));
     expect(find.byType(SheetDragHandle), findsOneWidget);
-    expect(find.byTooltip('Close'), findsNothing);
+    expect(find.byTooltip('关闭'), findsNothing);
     expect(title.left, closeTo(group.left, 0.01));
     expect(tester.takeException(), isNull);
   });

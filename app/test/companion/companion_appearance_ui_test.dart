@@ -89,10 +89,10 @@ void main() {
                       selected: selected,
                       onSelect: (i) => setState(() => selected = i),
                       items: const [
-                        (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
-                        (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
-                        (icon: AppIcons.reminder, activeIcon: null, label: 'Requests'),
-                        (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: 'Her'),
+                        (icon: AppIcons.home, activeIcon: null, label: '小屋'),
+                        (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: '记忆'),
+                        (icon: AppIcons.reminder, activeIcon: null, label: '交代的事'),
+                        (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: '她'),
                       ],
                     ),
                   ),
@@ -104,11 +104,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Memories'));
+      await tester.tap(find.text('记忆'));
       await tester.pumpAndSettle();
       expect(selected, 1);
 
-      await tester.tap(find.text('Her'));
+      await tester.tap(find.text('她'));
       await tester.pumpAndSettle();
       expect(selected, 3);
 
@@ -140,10 +140,10 @@ void main() {
                     overNativeView: selected == 0,
                     onSelect: (i) => setState(() => selected = i),
                     items: const [
-                      (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
-                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
-                      (icon: AppIcons.reminder, activeIcon: null, label: 'Requests'),
-                      (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: 'Her'),
+                      (icon: AppIcons.home, activeIcon: null, label: '小屋'),
+                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: '记忆'),
+                      (icon: AppIcons.reminder, activeIcon: null, label: '交代的事'),
+                      (icon: AppIcons.postLike, activeIcon: AppIcons.postLikeActive, label: '她'),
                     ],
                   ),
                 ),
@@ -165,7 +165,7 @@ void main() {
     final slot0Left = pillLeft();
 
     // Switch from room (overNativeView: true) to memory (overNativeView: false).
-    await tester.tap(find.text('Memories'));
+    await tester.tap(find.text('记忆'));
     await tester.pump();
     expect(navFilter().enabled, isTrue, reason: 'blur resumes on Flutter subpages');
     expect(
@@ -187,7 +187,7 @@ void main() {
     expect(midToMemory, lessThan(slot1Left));
 
     // Switch back from memory (overNativeView: false) to room (overNativeView: true).
-    await tester.tap(find.text('Cabin'));
+    await tester.tap(find.text('小屋'));
     await tester.pump();
     expect(navFilter().enabled, isFalse);
     expect(
@@ -229,8 +229,8 @@ void main() {
                 builder: (context) => Scaffold(
                   body: Center(
                     child: FilledButton(
-                      onPressed: () => showCompanionAppearanceSheet(context, companionName: 'Little Whale'),
-                      child: const Text('Open appearance'),
+                      onPressed: () => showCompanionAppearanceSheet(context, companionName: '小鲸'),
+                      child: const Text('打开外观'),
                     ),
                   ),
                 ),
@@ -242,35 +242,35 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Open appearance'));
+    await tester.tap(find.text('打开外观'));
     await tester.pumpAndSettle();
-    expect(find.text('Room appearance'), findsOneWidget);
+    expect(find.text('小屋外观'), findsOneWidget);
 
     // Switch backdrop to curated scene and choose Warm Dusk.
-    await tester.tap(find.text('Curated scenes'));
+    await tester.tap(find.text('精选景致'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).backdrop, CompanionBackdropKind.scene);
 
-    await tester.tap(find.text('Warm dusk'));
+    await tester.tap(find.text('暖屿暮霞'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).scene, CompanionScenePreset.sunset);
 
     // Switch accent to Amber.
-    await tester.ensureVisible(find.text('Amber'));
+    await tester.ensureVisible(find.text('琥珀'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Amber'));
+    await tester.tap(find.text('琥珀'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).accent, CompanionAccentChoice.amber);
 
     // Switch brightness to light.
-    await tester.ensureVisible(find.text('Light'));
+    await tester.ensureVisible(find.text('浅色'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Light'));
+    await tester.tap(find.text('浅色'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider).brightness, CompanionBrightness.light);
 
     // Reset back to defaults.
-    await tester.tap(find.text('Reset defaults'));
+    await tester.tap(find.text('恢复默认'));
     await tester.pumpAndSettle();
     expect(container.read(companionAppearanceProvider), const CompanionAppearance());
   });
@@ -283,17 +283,17 @@ void main() {
           body: Align(
             alignment: Alignment.bottomCenter,
             child: CompanionSpeech(
-              speakerName: 'Little Whale',
+              speakerName: '小鲸',
               activity: CompanionActivity.speaking,
-              text: 'You worked hard today; would you like to make a cup of hot tea and rest a bit?',
+              text: '今天辛苦啦，要不要泡杯热茶休息一下？',
             ),
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Little Whale'), findsOneWidget);
-    expect(find.text('You worked hard today; would you like to make a cup of hot tea and rest a bit?'), findsOneWidget);
+    expect(find.text('小鲸'), findsOneWidget);
+    expect(find.text('今天辛苦啦，要不要泡杯热茶休息一下？'), findsOneWidget);
 
     // Also verifies custom image fallback does not throw when file is missing.
     await tester.pumpWidget(
@@ -453,7 +453,7 @@ void main() {
                     forSubpage: true,
                     child: child,
                   ),
-                  child: const AppPage(title: 'Memories', slivers: []),
+                  child: const AppPage(title: '记忆', slivers: []),
                 ),
               );
             },
@@ -483,7 +483,7 @@ void main() {
           home: Scaffold(
             body: Center(
               child: CompanionNamePlate(
-                name: 'Little Whale',
+                name: '小鲸',
                 activity: CompanionActivity.idle,
                 onTap: () => tapped = true,
               ),
@@ -493,13 +493,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final finder = find.bySemanticsLabel(RegExp('Little Whale'));
+      final finder = find.bySemanticsLabel(RegExp('小鲸'));
       expect(finder, findsOneWidget);
       final node = tester.getSemantics(finder);
       expect(node.flagsCollection.isButton, isTrue);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
-      tester.semantics.tap(find.semantics.byLabel(RegExp('Little Whale')));
+      tester.semantics.tap(find.semantics.byLabel(RegExp('小鲸')));
       await tester.pumpAndSettle();
       expect(tapped, isTrue);
     } finally {
@@ -523,8 +523,8 @@ void main() {
                     selected: 1,
                     onSelect: (_) {},
                     items: const [
-                      (icon: AppIcons.home, activeIcon: null, label: 'Cabin'),
-                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: 'Memories'),
+                      (icon: AppIcons.home, activeIcon: null, label: '小屋'),
+                      (icon: AppIcons.bookmark, activeIcon: AppIcons.bookmarkActive, label: '记忆'),
                     ],
                   ),
                 ),

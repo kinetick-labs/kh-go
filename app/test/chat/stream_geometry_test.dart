@@ -67,8 +67,8 @@ void main() {
       tool('g3', 'bash', {'command': 'ls'}),
     ];
     await _pump(tester, [
-      AssistantMessage(item: assistant(1, 'The body starts here.')),
-      const ThinkingPill(key: ValueKey('think'), reasoning: 'Take a look first\nthen decide'),
+      AssistantMessage(item: assistant(1, '正文从这里开始。')),
+      const ThinkingPill(key: ValueKey('think'), reasoning: '先看一下\n再说'),
       ToolRow(key: const ValueKey('run'), item: running, onRespond: _noRespond),
       ToolRow(key: const ValueKey('edit'), item: edit, onRespond: _noRespond),
       ToolGroup(key: const ValueKey('group'), tools: group, onRespond: _noRespond),
@@ -83,7 +83,7 @@ void main() {
     ]);
 
     final column = _rect(tester, find.byKey(_column));
-    final text = _rect(tester, find.text('The body starts here.'));
+    final text = _rect(tester, find.text('正文从这里开始。'));
     _near(text.left, column.left, 'answer text starts at the column');
 
     Rect glyphIn(String key, Finder glyph) =>
@@ -105,7 +105,7 @@ void main() {
     }
 
     // Labels start at the text column (24 + 8).
-    final label = _rect(tester, find.text('Run'));
+    final label = _rect(tester, find.text('运行'));
     _near(label.left, column.left + 32, 'verb at the text column');
 
     // Trailing status: the spinner, the diff count and the chevrons end on
@@ -140,13 +140,13 @@ void main() {
       tool('g2', 'grep', {'pattern': 'submit'}),
       tool('g3', 'bash', {'command': 'ls'}),
     ];
-    await _pump(tester, [const ThinkingPill(reasoning: 'Full reasoning after expansion'), ToolGroup(tools: group, onRespond: _noRespond)]);
+    await _pump(tester, [const ThinkingPill(reasoning: '展开后的思考全文'), ToolGroup(tools: group, onRespond: _noRespond)]);
     final column = _rect(tester, find.byKey(_column));
-    await tester.tap(find.text('Thinking'));
+    await tester.tap(find.text('思考'));
     await tester.tap(find.text(summarizeTools(group).label));
     await pumpFrames(tester, 4);
 
-    final thought = _rect(tester, find.textContaining('Full reasoning after expansion'));
+    final thought = _rect(tester, find.textContaining('展开后的思考全文'));
     _near(thought.left, column.left + 32, 'thinking text at the text column');
     final inner = _rect(tester, find.byType(ToolGlyph).at(1));
     _near(inner.left, column.left + 32, 'grouped rows at the text column');
@@ -179,8 +179,8 @@ void main() {
       questions: [
         UserQuestion(
           id: 'db',
-          question: 'Which database to use?',
-          options: [QuestionOption('SQLite', 'Single file'), QuestionOption('PostgreSQL', 'Requires a separate service')],
+          question: '数据库用哪一个?',
+          options: [QuestionOption('SQLite', '单文件'), QuestionOption('PostgreSQL', '需要单独的服务')],
         ),
       ],
     );
@@ -228,9 +228,9 @@ void main() {
   testWidgets('reply actions: first icon on the text edge, footnote opposite', (tester) async {
     await _pump(tester, [
       AssistantMessage(
-        item: assistant(1, 'Answer'),
+        item: assistant(1, '回答'),
         showActions: true,
-        footnote: const Text('4.3 s', key: ValueKey('foot')),
+        footnote: const Text('4.3 秒', key: ValueKey('foot')),
       ),
     ]);
     final column = _rect(tester, find.byKey(_column));

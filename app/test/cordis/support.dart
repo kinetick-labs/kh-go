@@ -1,4 +1,4 @@
-// Inventory rows shaped like `dynamicCordisRunner/inventory` on KH Go
+// Inventory rows shaped like `dynamicCordisRunner/inventory` on DSH
 // 0.2.1-rc.2 (`DynamicCordisInventoryRow`), and the pages' fixed overrides.
 
 import 'package:dsh_app/state/cordis_state.dart';
@@ -48,7 +48,7 @@ final sampleCordisRows = <Map<String, Object?>>[
   cordisRow(
     'clock-a1b2',
     's1',
-    versions: [('pkg-1', 'Desktop clock', 'Show time in sidebar'), ('pkg-2', 'Desktop clock', 'Show time and date in the sidebar')],
+    versions: [('pkg-1', '桌面时钟', '在侧边栏显示时间'), ('pkg-2', '桌面时钟', '在侧边栏显示时间和日期')],
     current: 'pkg-2',
     running: 'pkg-2',
     latest: attempt('pkg-2', 'running'),
@@ -56,13 +56,13 @@ final sampleCordisRows = <Map<String, Object?>>[
   cordisRow(
     'notify-c3d4',
     's1',
-    versions: [('pkg-3', 'Build notifications', 'Show a prompt in the top-right corner when the build ends')],
+    versions: [('pkg-3', '构建通知', '构建结束时在页面右上角提示')],
     latest: {...attempt('pkg-3', 'awaiting-approval'), 'requiresApproval': true, 'approvalRequestId': 'req-1'},
   ),
   cordisRow(
     'translate-e5f6',
     's2',
-    versions: [('pkg-4', 'Translation assistant', 'Show translation after selecting text')],
+    versions: [('pkg-4', '翻译助手', '选中文字后显示译文')],
     client: false,
     next: 'pkg-4',
     latest: attempt(
@@ -80,7 +80,7 @@ final sampleCordisRows = <Map<String, Object?>>[
   cordisRow(
     'weather-a7b8',
     's3',
-    versions: [('pkg-5', 'Weather card', '')],
+    versions: [('pkg-5', '天气卡片', '')],
     host: false,
     current: 'pkg-5',
     latest: attempt('pkg-5', 'stopped'),
@@ -99,7 +99,7 @@ SessionSummary _session(String id, String title) => SessionSummary(
   projections: SessionProjections(1, {'title': title}),
 );
 
-final cordisSessions = [_session('s1', 'Make a desktop clock plugin'), _session('s2', 'Select-to-translate'), _session('s3', 'Weather card')];
+final cordisSessions = [_session('s1', '做一个桌面时钟插件'), _session('s2', '划词翻译'), _session('s3', '天气卡片')];
 
 /// Fixed inventory (goldens): no client calls.
 List<Override> cordisOverrides({List<CordisPlugin>? plugins, CordisReach reach = CordisReach.available}) => [

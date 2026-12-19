@@ -1,5 +1,5 @@
 // Goldens of the landscape / tablet layouts: a phone on its
-// side (chat, keyboard up, drawer, conversation details page, a page, the share panel and its
+// side (chat, keyboard up, drawer, 对话详情 page, a page, the share panel and its
 // image page),
 // the chat at 600 and 840, and search and the terminal at 1280. The 1280
 // chat is test/shell/adaptive/adaptive_home_test.dart's. Regenerate with
@@ -186,14 +186,14 @@ void main() {
       overrides: [
         sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
         sessionContentSearchProvider.overrideWithValue(
-          FakeContentSearch(results: {'Sign in': (items: loginHits, hasMore: false)}),
+          FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
         ),
         currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
       ],
     ),
     only: const [Brightness.light],
     before: (tester) async {
-      await tester.enterText(find.byType(TextField), 'Sign in');
+      await tester.enterText(find.byType(TextField), '登录');
       await tester.pump(SessionSearchController.debounce);
       await pumpFrames(tester, 4);
       FocusManager.instance.primaryFocus?.unfocus();

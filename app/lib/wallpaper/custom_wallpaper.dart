@@ -1,11 +1,11 @@
-// Custom wallpaper: an image or video chosen by the user, laid behind the home page, conversations, and drawer. The file is in the App's private directory
-// (`<support>/wallpaper/`), settings are stored in shared_preferences under `wallpaper_custom` (one JSON entry).
+// 自定义壁纸：用户选的一张图片或一段视频，铺在首页、对话和抽屉后面。文件在 App 私有目录
+// （`<support>/wallpaper/`），设置存在 shared_preferences 的 `wallpaper_custom`（一条 JSON）。
 //
-// Framing (zoom + position) is stored as relative values by screen ratio, so it still lines up when screen size or orientation changes; blur a copy,
-// One brighten (light) and one darken (dark) copy. "Automatically ensure text clarity" can be turned off; when off, the image follows these three values entirely.
-// Animated images are marked as animated, and you can choose to play them or use only the first frame. Videos (MP4, unavailable on HarmonyOS) store the first frame on import
-// (poster): used for both baking and framing; during playback the video loops over it (lib/wallpaper/wallpaper_video.dart);
-// Videos with sound play at [CustomWallpaper.volume], default 0 (muted).
+// 取景（缩放 + 位置）按屏幕比例存成相对值，换屏幕尺寸、横竖屏都还对得上；模糊一份，
+// 提亮（浅色）和压暗（深色）各一份。「自动保证文字清晰」可以关掉，关掉后画面完全按这三个值来。
+// 动图记下是动图，可以选择播放还是只用第一帧。视频（MP4，鸿蒙上没有）导入时存下第一帧
+// （poster）：烘焙、取景都用它，播放时视频循环铺在上面（lib/wallpaper/wallpaper_video.dart）；
+// 有声音的视频按 [CustomWallpaper.volume] 放，默认 0（不出声）。
 
 import 'dart:convert';
 import 'dart:io';

@@ -3,7 +3,7 @@ import CoreHaptics
 import Flutter
 import UIKit
 
-// Sound & haptics: dsh/feel (lib/feel/feel.dart), after android/.../feel/FeelPlugin.kt.
+// 声音与触感: dsh/feel (lib/feel/feel.dart), after android/.../feel/FeelPlugin.kt.
 //
 // Every haptic is a few beats (lib/feel/feel_patterns.dart) — when, how strong, how
 // sharp, and for a swell how long it builds — and Core Haptics plays exactly

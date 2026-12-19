@@ -20,7 +20,7 @@ export interface LifecycleTransport {
 
 export class LifecycleFailure extends Error {
   readonly code: string;
-  constructor(code: string) { super('Local engine lifecycle synchronization did not complete.'); this.code = code; }
+  constructor(code: string) { super('本机引擎生命周期同步未完成。'); this.code = code; }
 }
 
 export class RuntimeLifecycle {

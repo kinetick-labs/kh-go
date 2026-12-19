@@ -36,8 +36,8 @@ class _GroupTools extends PreviewTavern {
   String? next;
 
   static const _rolls = {
-    'lt-a': (label: 'Stealth', dice: '1d6', values: [4], total: 4, actor: _lin),
-    'lt-b': (label: 'Persuasion', dice: '1d20', values: [17], total: 17, actor: _star),
+    'lt-a': (label: '潜行', dice: '1d6', values: [4], total: 4, actor: _lin),
+    'lt-b': (label: '说服', dice: '1d20', values: [17], total: 17, actor: _star),
   };
 
   Map<String, Object?> _token(String node) => {'nodeId': node, 'seq': 1, 'sourceEpoch': 0, 'contentVersion': 1};
@@ -158,10 +158,10 @@ void main() {
     await tester.pumpAndSettle();
     final a = 'tavern-tools-${tavern.replies['lt-a']}';
     final b = 'tavern-tools-${tavern.replies['lt-b']}';
-    expect(_in(a, find.text('Stealth:🎲 1d6 rolled 4')), findsOneWidget);
-    expect(_in(a, find.textContaining('Persuade')), findsNothing);
-    expect(_in(b, find.text('Persuasion:🎲 1d20 rolled 17')), findsOneWidget);
-    expect(_in(b, find.textContaining('Stealth')), findsNothing);
+    expect(_in(a, find.text('潜行：🎲 1d6 掷出 4')), findsOneWidget);
+    expect(_in(a, find.textContaining('说服')), findsNothing);
+    expect(_in(b, find.text('说服：🎲 1d20 掷出 17')), findsOneWidget);
+    expect(_in(b, find.textContaining('潜行')), findsNothing);
   });
 
   testWidgets('a member that rolls in the round shows it once the round is over', (tester) async {
@@ -169,7 +169,7 @@ void main() {
     final b = 'tavern-tools-${tavern.replies['lt-b']}';
     expect(find.byKey(ValueKey(b)), findsNothing);
     tavern.next = 'lt-b';
-    await tester.enterText(find.byType(TextField), 'Hello everyone');
+    await tester.enterText(find.byType(TextField), '大家好');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 200; i++) {
@@ -178,6 +178,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.known, contains('lt-b'));
     await tester.ensureVisible(find.byKey(ValueKey(b)));
-    expect(_in(b, find.text('Persuasion:🎲 1d20 rolled 17')), findsOneWidget);
+    expect(_in(b, find.text('说服：🎲 1d20 掷出 17')), findsOneWidget);
   });
 }

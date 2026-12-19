@@ -46,7 +46,7 @@ ChatState _snapshot({
 ScrollPosition _position(WidgetTester tester) =>
     tester.widget<CustomScrollView>(find.byType(CustomScrollView)).controller!.position;
 
-Finder _reading(_Head head) => find.text(head == _Head.assistant ? 'Opening text' : 'Question', findRichText: true);
+Finder _reading(_Head head) => find.text(head == _Head.assistant ? 'Opening text' : '问题', findRichText: true);
 
 Future<FakeChatController> _open(
   WidgetTester tester, {
@@ -70,7 +70,7 @@ Future<FakeChatController> _open(
       overrides: harness.overrides,
     ),
   );
-  final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == 'Final answer');
+  final reply = find.byWidgetPredicate((w) => w is AssistantMessage && w.item.text == '最终回答');
   expect(tester.getBottomRight(reply).dy, closeTo(tester.getRect(find.byType(ChatList)).bottom - 14, .5));
   await pumpFrames(tester, 20);
   final p = _position(tester);
@@ -149,7 +149,7 @@ ChatState _transcriptSnapshot(ChatTranscript transcript, {bool reasoningHead = f
   turns: transcript.turns,
   items: [
     ...transcript.items,
-    if (reasoningHead) assistant(201, '', reasoning: 'Current process reasoning') else user(201, 'Question'),
+    if (reasoningHead) assistant(201, '', reasoning: 'Current process reasoning') else user(201, '问题'),
     for (var i = 0; i < 15; i++) ...[
       ToolChatItem(callId: 'current-$i', name: 'bash', arguments: '{}', status: ToolStatus.succeeded, seq: 202 + i * 3),
       assistant(203 + i * 3, '', reasoning: 'Thinking $i'),
@@ -216,7 +216,7 @@ void main() {
             expect(harness.controllers['s1']!.loadOlderCalls, greaterThan(0));
             final reading = reasoningHead
                 ? find.textContaining('Current process reasoning', findRichText: true)
-                : find.text('Question', findRichText: true);
+                : find.text('问题', findRichText: true);
             final before = _visibleTop(tester, reading);
 
             transcript.prependHistory(

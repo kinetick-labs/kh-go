@@ -39,7 +39,7 @@ function storeRoot(dir, create = false) {
   for (const item of [manager, path]) {
     if (create && item === path) directory(manager, 'ohos');
     const info = stat(item);
-    if (!info?.isDirectory() || info.isSymbolicLink()) throw failure('The plugin transaction directory contains a link or a non-directory');
+    if (!info?.isDirectory() || info.isSymbolicLink()) throw failure('插件事务目录包含链接或非目录');
   }
   return path;
 }
@@ -93,7 +93,7 @@ function prepareRollback(root, record) {
     const path = join(backup, item.name), expected = Buffer.from(item.bytes, 'base64');
     const current = regularBytes(path);
     if (current !== null) {
-      if (!current.equals(expected)) throw failure('Rollback copy bytes do not match; preserve the scene');
+      if (!current.equals(expected)) throw failure('回滚副本字节不符，保留现场');
       syncFile(path);
       continue;
     }
@@ -109,7 +109,7 @@ function cleanupRollback(root, record) {
   if (!backup) return;
   const owned = new Set(rollbackFiles(record).filter(item => item.bytes !== null).map(item => item.name));
   for (const name of readdirSync(backup)) {
-    if (!owned.has(name)) throw failure('The rollback directory contains files from another transaction; the scene is preserved');
+    if (!owned.has(name)) throw failure('回滚目录含有非本事务文件，保留现场');
     regularBytes(join(backup, name));
   }
   rmSync(backup, { recursive: true, force: true });
@@ -127,9 +127,9 @@ function restoreFile(path, bytes, root, record, name) {
   if (before === null) { removeFile(path); return; }
   if (record.rollbackId !== undefined) {
     const backup = rollbackDirectory(root, record);
-    if (!backup) throw failure('Rollback copy is missing; preserve the scene');
+    if (!backup) throw failure('回滚副本缺失，保留现场');
     const source = join(backup, name), saved = regularBytes(source);
-    if (saved === null || !saved.equals(before)) throw failure('Rollback copy is missing or bytes do not match; preserving the scene');
+    if (saved === null || !saved.equals(before)) throw failure('回滚副本缺失或字节不符，保留现场');
     renameSync(source, path);
     // The target must be durable before a newly unselected generation is freed.
     // A later retry compares target bytes first: the backup may be consumed.
@@ -143,11 +143,11 @@ function restoreFile(path, bytes, root, record, name) {
 }
 
 function linkPath(dir, name) {
-  if (!packageName.test(name)) throw failure('Invalid plugin package name');
+  if (!packageName.test(name)) throw failure('插件包名无效');
   const parent = join(dir, 'node_modules');
   for (const path of [parent, ...(name.startsWith('@') ? [join(parent, name.split('/')[0])] : [])]) {
     const info = stat(path);
-    if (info && (!info.isDirectory() || info.isSymbolicLink())) throw failure('The plugin parent directory is not a regular directory');
+    if (info && (!info.isDirectory() || info.isSymbolicLink())) throw failure('插件父目录不是普通目录');
   }
   return join(parent, name);
 }
@@ -156,7 +156,7 @@ function ownedTarget(dir, path, target) {
   const root = join(dir, '.plugin-manager', 'ohos', 'generations') + sep;
   const absolute = resolve(dirname(path), target);
   if (!absolute.startsWith(root) || !generationName.test(absolute.slice(root.length).split(sep)[0])) {
-    throw failure('The existing plugin directory does not belong to the HarmonyOS installer and cannot be overwritten or deleted');
+    throw failure('已有插件目录不属于鸿蒙安装器，不能覆盖或删除');
   }
   return absolute;
 }
@@ -164,7 +164,7 @@ function ownedTarget(dir, path, target) {
 function currentLink(dir, path) {
   const info = stat(path);
   if (!info) return null;
-  if (!info.isSymbolicLink()) throw failure('The existing plugin is not a HarmonyOS-managed version link; it cannot be overwritten or deleted.');
+  if (!info.isSymbolicLink()) throw failure('已有插件不是鸿蒙管理的版本链接，不能覆盖或删除');
   const target = readlinkSync(path);
   ownedTarget(dir, path, target);
   return target;
@@ -172,7 +172,7 @@ function currentLink(dir, path) {
 
 function packageTarget(dir, target) {
   if (typeof target !== 'string' || isAbsolute(target) || target.split('/').some(part => !part || part === '.' || part === '..')
-    || !generationName.test(target.split('/')[0])) throw failure('Invalid plugin version path');
+    || !generationName.test(target.split('/')[0])) throw failure('插件版本路径无效');
   return join(dir, '.plugin-manager', 'ohos', 'generations', target);
 }
 
@@ -180,9 +180,9 @@ function parsePackages(dir, bytes) {
   if (bytes === null) return Object.create(null);
   const value = JSON.parse(bytes);
   if (value?.schema !== 1 || !value.packages || typeof value.packages !== 'object' || Array.isArray(value.packages))
-    throw failure('Invalid plugin version manifest');
+    throw failure('插件版本清单无效');
   for (const [name, target] of Object.entries(value.packages)) {
-    if (!packageName.test(name)) throw failure('Invalid package name in the plugin version manifest');
+    if (!packageName.test(name)) throw failure('插件版本清单包名无效');
     packageTarget(dir, target);
   }
   return Object.assign(Object.create(null), value.packages);
@@ -205,7 +205,7 @@ export function profilePackageRoots(dir) {
   return Object.entries(readPackages(dir, root)).map(([name, target]) => {
     const realPath = packageTarget(dir, target);
     if (!stat(realPath)?.isDirectory() || realpathSync(realPath) !== realPath)
-      throw failure('The release directory is not a verified real version directory');
+      throw failure('发布目录不是已验证的真实版本目录');
     return { name, realPath };
   });
 }
@@ -226,7 +226,7 @@ function refuseLegacyLinks(dir, root) {
   for (const name of names) {
     const path = linkPath(dir, name), absolute = resolve(dirname(path), readlinkSync(path));
     if (absolute.startsWith(join(root, 'generations') + sep))
-      throw failure('Found old emulator link layout; scene preserved, please reinstall the plugin');
+      throw failure('发现旧模拟器的链接布局；已保留现场，请重新安装该插件');
   }
 }
 
@@ -239,18 +239,18 @@ function validateJournal(record) {
     || record.created.some(name => !generationName.test(name))
     || record.schema === 2 && record.packages !== null && typeof record.packages !== 'string'
     || record.rollbackId !== undefined && (record.schema !== 2 || typeof record.rollbackId !== 'string' || !rollbackId.test(record.rollbackId)))
-    throw failure('Plugin transaction record is invalid; preserving the scene and stopping loading');
+    throw failure('插件事务记录无效，保留现场并停止加载');
 }
 
 function restore(dir, root, record) {
   if (record.schema === 1 && record.links.some(item => item.before !== null))
-    throw failure('The old link transaction has an installed version; the scene has been preserved, please restore the old environment and reinstall');
+    throw failure('旧链接事务有已安装版本；已保留现场，请恢复旧环境后重新安装');
   if (record.links.length || record.created.length) directory(root, 'generations');
   if (record.schema === 1) {
     const packages = readPackages(dir, root), links = [];
     for (const item of record.links) {
       const path = linkPath(dir, item.name), current = currentLink(dir, path);
-      if (current !== null && current !== item.before && current !== item.after) throw failure('The plugin link was changed by another operation and cannot be overwritten');
+      if (current !== null && current !== item.before && current !== item.after) throw failure('插件链接已由其他操作改变，不能覆盖');
       delete packages[item.name];
       if (current !== null) links.push(path);
     }
@@ -262,15 +262,15 @@ function restore(dir, root, record) {
     for (const name of new Set([...Object.keys(before), ...Object.keys(current), ...record.links.map(item => item.name)])) {
       const change = record.links.find(item => item.name === name);
       if ((current[name] ?? null) !== (before[name] ?? null) && (!change || (current[name] ?? null) !== change.after))
-        throw failure('The plugin version manifest was changed by another operation; cannot overwrite');
+        throw failure('插件版本清单已由其他操作改变，不能覆盖');
     }
     restoreFile(join(root, 'active.json'), record.packages, root, record, 'active.json');
   }
   const selected = new Set(Object.values(readPackages(dir, root)).map(target => target.split('/')[0]));
-  if (record.created.some(name => selected.has(name))) throw failure('This version is still referenced by the selection; keep the scene');
+  if (record.created.some(name => selected.has(name))) throw failure('本次版本仍被选择引用，保留现场');
   for (const name of record.created) {
     const path = join(root, 'generations', name);
-    if (stat(path)?.isSymbolicLink()) throw failure('This version directory was replaced by a link; preserving the scene');
+    if (stat(path)?.isSymbolicLink()) throw failure('本次版本目录被链接替换，保留现场');
     rmSync(path, { recursive: true, force: true });
   }
   if (existsSync(join(root, 'generations'))) syncDirectory(join(root, 'generations'));
@@ -301,15 +301,15 @@ export function recoverProfile(dir) {
 
 export function transactionFor(dir) {
   const transaction = active.get(realpathSync(dir));
-  if (!transaction) throw failure('Plugin operation is missing a profile write transaction');
+  if (!transaction) throw failure('插件操作缺少 profile 写事务');
   return transaction;
 }
 
 // The manager holds its existing package.json write lock for this entire lifetime.
 export function beginTransaction(dir) {
-  if (!isAbsolute(dir)) throw failure('The profile path must be an absolute path');
+  if (!isAbsolute(dir)) throw failure('profile 路径必须为绝对路径');
   dir = realpathSync(dir);
-  if (active.has(dir)) throw failure('profile already has an unfinished plugin operation');
+  if (active.has(dir)) throw failure('profile 已有未结束的插件操作');
   recoverProfile(dir);
   const root = storeRoot(dir, true);
   const path = join(root, 'transaction.json');
@@ -332,14 +332,14 @@ export function beginTransaction(dir) {
       return destination;
     },
     publish(name, destination) {
-      if (record.links.some(item => item.name === name)) throw failure('The same install attempt cannot publish a plugin with the same name twice');
+      if (record.links.some(item => item.name === name)) throw failure('同一次安装尝试不能重复发布同名插件');
       const targetPath = linkPath(dir, name);
-      if (stat(targetPath)) throw failure('The existing plugin directory does not belong to the HarmonyOS installer and cannot be overwritten or deleted');
+      if (stat(targetPath)) throw failure('已有插件目录不属于鸿蒙安装器，不能覆盖或删除');
       const packages = readPackages(dir, root);
       const target = destination === null ? null : relative(join(root, 'generations'), destination);
       if (target !== null) {
         const absolute = packageTarget(dir, target);
-        if (realpathSync(absolute) !== absolute || !stat(absolute)?.isDirectory()) throw failure('The release directory is not a verified real version directory');
+        if (realpathSync(absolute) !== absolute || !stat(absolute)?.isDirectory()) throw failure('发布目录不是已验证的真实版本目录');
       }
       const item = { name, before: packages[name] ?? null, after: target };
       record.links.push(item);

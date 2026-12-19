@@ -51,7 +51,7 @@ Future<void> _open(WidgetTester tester, FakeProviderBackend backend, {bool edit 
     ),
   );
   await settle(tester);
-  await tester.tap(find.text(edit ? 'open form' : 'Add provider'));
+  await tester.tap(find.text(edit ? 'open form' : '添加渠道'));
   await settle(tester);
   expect(find.byType(ProviderFormPage), findsOneWidget);
 }
@@ -126,11 +126,11 @@ void main() {
         expect(tester.widget<TextField>(_field('API Key')).controller!.text, isEmpty);
         _secretKey(await _capture(tester, 'API Key', '$label-key-hidden'), hidden: true);
         tester.testTextInput.log.clear();
-        await tester.tap(find.byTooltip('Show'));
+        await tester.tap(find.byTooltip('显示'));
         await tester.pump();
         _secretKey(await _capture(tester, 'API Key', '$label-key-shown'), hidden: false);
         expect(tester.testTextInput.log.any((call) => call.method == 'TextInput.updateConfig'), isTrue);
-        await tester.tap(find.byTooltip('Hide'));
+        await tester.tap(find.byTooltip('隐藏'));
         await tester.pump();
         _secretKey(await _capture(tester, 'API Key', '$label-key-hidden-again'), hidden: true);
         expect(backend.callNames.where((name) => name != 'read'), isEmpty);
@@ -161,12 +161,12 @@ void main() {
     final paste = FakePaste(tester, reply: FakePaste.text('  sk-g53-pasted\n'), flutterText: 'wrong');
     final backend = sampleBackend(isLocal: false);
     await _open(tester, backend, edit: true, os: 'ohos');
-    await tester.tap(find.text('Paste'));
+    await tester.tap(find.text('粘贴'));
     await settle(tester);
     expect(paste.reads, hasLength(1));
     expect(paste.flutterReads, 0);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, 'sk-g53-pasted');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('保存'));
     await settle(tester);
     expect(backend.stored[gateway.apiKeyEnv], 'sk-g53-pasted');
   });
@@ -176,7 +176,7 @@ void main() {
     final backend = sampleBackend(isLocal: false);
     await _open(tester, backend, edit: true, os: 'ohos');
     final before = tester.widget<TextField>(_field('API Key')).controller!.text;
-    await tester.tap(find.text('Paste'));
+    await tester.tap(find.text('粘贴'));
     await settle(tester);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, before);
     expect(find.byType(SnackBar), findsNothing);
@@ -188,13 +188,13 @@ void main() {
     _clipboard(tester, '  sk-g53-pasted\n', () => reads++);
     final backend = sampleBackend(isLocal: false);
     await _open(tester, backend, edit: true);
-    await tester.tap(find.text('Paste'));
+    await tester.tap(find.text('粘贴'));
     await settle(tester);
     expect(reads, 1);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, 'sk-g53-pasted');
     expect(tester.widget<TextField>(_field('Base URL')).controller!.text, gateway.baseUrl);
     _secretKey(await _capture(tester, 'API Key', 'provider-pasted-key-hidden'), hidden: true);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('保存'));
     await settle(tester);
     expect(backend.callNames.where((name) => name != 'read'), ['update', 'storeKey']);
     final update = backend.calls.firstWhere((call) => call.$1 == 'update').$2;
@@ -209,15 +209,15 @@ void main() {
     final backend = sampleBackend();
     final stored = Map<String, String>.of(backend.stored);
     await _open(tester, backend, edit: true);
-    expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
+    expect(find.text('已保存，留空则不修改'), findsOneWidget);
     _secretKey(await _capture(tester, 'API Key', 'provider-empty-key-hidden'), hidden: true);
-    await tester.tap(find.byTooltip('Show'));
+    await tester.tap(find.byTooltip('显示'));
     await tester.pump();
     _secretKey(await _capture(tester, 'API Key', 'provider-empty-key-shown'), hidden: false);
     expect(tester.widget<TextField>(_field('API Key')).controller!.text, isEmpty);
     const url = 'https://edited.example.invalid:9443/tenant/v2';
     await tester.enterText(_field('Base URL'), url);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('保存'));
     await settle(tester);
     expect(backend.callNames.where((name) => name != 'read'), ['update']);
     expect(backend.stored, stored);

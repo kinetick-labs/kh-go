@@ -1,5 +1,5 @@
 // What the on-device runtime costs, shown where the
-// person decides whether to install it (first run, Install local runtime environment).
+// person decides whether to install it (first run, 安装本机运行环境).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,8 +33,8 @@ class LocalFootprint {
   /// about 5.5 GB.
   static const lowMemoryMb = 5 * 1024;
 
-  /// What the engine (proot + Node + KH Go) takes while it runs, MiB: its peak,
-  /// rounded. PSS from `/proc/<pid>/smaps_rollup` on the x86_64 emulator (KH Go
+  /// What the engine (proot + Node + DSH) takes while it runs, MiB: its peak,
+  /// rounded. PSS from `/proc/<pid>/smaps_rollup` on the x86_64 emulator (DSH
   /// 0.2.1-rc.2): node 275–306 MB for the first minute or so after start,
   /// about 185 MB once settled and through a turn without a model; proot
   /// about 1 MB. A real turn's tool processes come on top.
@@ -44,7 +44,7 @@ class LocalFootprint {
   /// unpacked size + 15%).
   int? get requiredStorageMb => unpackedMb == null ? null : (unpackedMb! * 115 + 99) ~/ 100;
 
-  /// [requiredStorageMb] rounded up to 50, for the "Not enough storage" line.
+  /// [requiredStorageMb] rounded up to 50, for the 「存储空间不足」 line.
   int? get requiredRoundedMb => requiredStorageMb == null ? null : (requiredStorageMb! + 49) ~/ 50 * 50;
 
   bool get lowMemory => totalMemoryMb != null && totalMemoryMb! < lowMemoryMb;

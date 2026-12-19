@@ -23,7 +23,7 @@ const baseFiles = {
   'runtime/bridge/dsh-go-bridge/lib/index.js': 'export function apply() {}',
   'runtime/ohos/process/child-process.mjs': 'export const childProcess = true;',
   'runtime/ohos/.manifest.json': '{"dotfile":true}',
-  'runtime/ohos/Chinese space/client.node.js': 'Import 🐳.node.js is JavaScript',
+  'runtime/ohos/中文 空格/client.node.js': '导入 🐳 .node.js 是 JavaScript',
   'empty.txt': '',
 };
 
@@ -145,9 +145,9 @@ for(const suffix of ['library.node','library.so','library.so.1','library.SO.1.2'
 }
 
 test('short native reads and writes preserve buffer offsets and complete exact bytes',async()=>{
-  const c=await scenario('short',{...baseFiles,'data.txt':'Byte by byte\n'.repeat(50)});
+  const c=await scenario('short',{...baseFiles,'data.txt':'逐字节\n'.repeat(50)});
   observation.maxReadChunk=7; observation.maxWriteChunk=3;
-  await install(c); assert.equal(await fs.readFile(c.installer.root+'/data.txt','utf8'),'Byte by byte\n'.repeat(50));
+  await install(c); assert.equal(await fs.readFile(c.installer.root+'/data.txt','utf8'),'逐字节\n'.repeat(50));
 });
 
 test('retired raw close rejection is retried by a different storage instance before opening another descriptor',async()=>{

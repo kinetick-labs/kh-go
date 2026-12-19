@@ -79,10 +79,10 @@ final class TavernImportReport {
     this.stale = false,
   }) : counts = Map.unmodifiable(counts),
        findings = List.unmodifiable(findings) {
-    if (version != 1) throw FormatException('Unsupported import check version: $version');
+    if (version != 1) throw FormatException('不支持的导入体检版本：$version');
     final level = renderLevel;
     if (level != null && (level < 0 || level > 2)) {
-      throw const FormatException('Import check render level must be 0, 1, or 2');
+      throw const FormatException('导入体检的渲染级别必须为 0、1 或 2');
     }
   }
 

@@ -58,14 +58,14 @@ void main() {
     await tester.pump();
     // Yesterday's counts while the sheet rises.
     expect(_counts(tester), [2, 2, 2]);
-    expect(find.text('Three days in a row — the whale remembers you'), findsNothing);
+    expect(find.text('连续 3 天，鲸鱼记住你了'), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(_counts(tester), [3, 3, 3]);
-    expect(find.text('Three days in a row — the whale remembers you'), findsOneWidget);
-    expect(find.bySemanticsLabel('Dec 9, came by'), findsOneWidget);
-    expect(find.text('41,355 stars on GitHub'), findsOneWidget);
+    expect(find.text('连续 3 天，鲸鱼记住你了'), findsOneWidget);
+    expect(find.bySemanticsLabel('12月9日，来过'), findsOneWidget);
+    expect(find.text('41,355 人在 GitHub 点了 Star'), findsOneWidget);
     await tester.runAsync(() async {
       expect((await SharedPreferences.getInstance()).getInt('visits.lit'), 20261209);
     });
@@ -95,16 +95,16 @@ void main() {
     await tester.runAsync(pumpEventQueue);
     await tester.pumpAndSettle();
     bool enabled(String tip) => tester.widget<IconButton>(find.ancestor(of: find.byTooltip(tip), matching: find.byType(IconButton)).first).onPressed != null;
-    expect(find.text('December 2026'), findsOneWidget);
-    expect(enabled('Previous month'), isTrue);
-    expect(enabled('Next month'), isFalse);
+    expect(find.text('2026年12月'), findsOneWidget);
+    expect(enabled('上个月'), isTrue);
+    expect(enabled('下个月'), isFalse);
 
-    await tester.tap(find.byTooltip('Previous month'));
+    await tester.tap(find.byTooltip('上个月'));
     await tester.pumpAndSettle();
-    expect(find.text('November 2026'), findsOneWidget);
-    expect(find.bySemanticsLabel('Nov 30, came by'), findsOneWidget);
-    expect(enabled('Previous month'), isFalse);
-    expect(enabled('Next month'), isTrue);
+    expect(find.text('2026年11月'), findsOneWidget);
+    expect(find.bySemanticsLabel('11月30日，来过'), findsOneWidget);
+    expect(enabled('上个月'), isFalse);
+    expect(enabled('下个月'), isTrue);
     semantics.dispose();
   });
 
@@ -131,11 +131,11 @@ void main() {
       await tester.pumpWidget(_app(const Center(child: DrawerTopLine())));
       await tester.runAsync(pumpEventQueue);
       await tester.pumpAndSettle();
-      expect(find.text('KH'), findsNothing);
+      expect(find.text('DSH'), findsNothing);
       expect(find.byType(BrandMark), findsOneWidget);
-      expect(find.text('days here'), findsOneWidget);
+      expect(find.text('来过'), findsOneWidget);
       expect(topDays(tester), 3);
-      expect(find.bySemanticsLabel('3 days here\nDays you came by'), findsOneWidget);
+      expect(find.bySemanticsLabel('来过 3 天\n来过的日子'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -155,7 +155,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
-      expect(find.text('Days you came by'), findsOneWidget);
+      expect(find.text('来过的日子'), findsOneWidget);
       expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 0);
       expect(topDays(tester), 2);
     });

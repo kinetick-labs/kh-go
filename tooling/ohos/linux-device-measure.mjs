@@ -24,11 +24,11 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 const DIAGNOSTICS = Object.freeze({
-  dns: '"Command output indicates domain name resolution failed. Check your network, DNS, or proxy settings."',
-  connection: '"Command output indicates unable to establish a connection or connection timed out. Check your network and proxy address and port."',
-  'tls-interrupted': '"Command output indicates the TLS connection was interrupted midway. Check your network or proxy; this output alone cannot determine which side disconnected."',
-  'tls-certificate': '"Command output indicates TLS certificate verification failed. Check the device time, proxy certificate, and certificate configuration; do not disable certificate verification."',
-  unknown: '"The command failed; the error output is insufficient to determine the cause and cannot yet be classified as a DNS, connection, or TLS error."',
+  dns: '命令输出提示域名解析失败。请检查网络、DNS 或代理设置。',
+  connection: '命令输出提示无法建立连接或连接超时。请检查网络以及代理地址和端口。',
+  'tls-interrupted': '命令输出提示 TLS 连接被中途断开。请检查网络或代理；仅凭此输出无法判断断开方。',
+  'tls-certificate': '命令输出提示 TLS 证书校验失败。请检查设备时间、代理证书和证书配置，不要关闭证书验证。',
+  unknown: '命令失败；错误输出不足以确定原因，尚不能归类为 DNS、连接或 TLS 错误。',
 });
 
 export function endpoint(value) {

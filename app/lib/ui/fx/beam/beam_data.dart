@@ -3,10 +3,10 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
-/// Beam type; the name copies the original library's `size`.
+/// 光束类型，名字照搬原库的 `size`。
 ///
-/// Rotation family (light travels along the border): [md] (large, full loop), [line] (back and forth only on the bottom edge), [sm] (button size).
-/// Breathing family (no movement, breathes in place): [pulseInner] (glows inside the border), [pulseOutside] (glow spreads outward).
+/// 旋转族（光沿边框走）：[md]（大，整圈）、[line]（只在底边来回）、[sm]（按钮大小）。
+/// 呼吸族（不走，原地呼吸）：[pulseInner]（在边框里面亮）、[pulseOutside]（光晕往外散）。
 enum BorderBeamSize {
   sm,
   md,
@@ -17,7 +17,7 @@ enum BorderBeamSize {
   bool get isPulse => this == pulseInner || this == pulseOutside;
 }
 
-/// The original library's color presets. When no palette is passed, the beam follows the theme color ([BeamPalette.fromSeed]).
+/// 原库的配色预设。不传配色时光束跟主题色走（[BeamPalette.fromSeed]）。
 enum BorderBeamColorVariant {
   colorful,
   mono,
@@ -40,7 +40,7 @@ enum BorderBeamColorVariant {
   };
 }
 
-/// The beam is tuned for a dark or light background (the original library's `theme`). If omitted, it follows `Theme.of(context).brightness`.
+/// 光束按深色还是浅色底来调（原库的 `theme`）。不传就跟 `Theme.of(context).brightness`。
 enum BorderBeamTheme { dark, light }
 
 /// Per type × theme opacities and filter defaults (styles.ts `sizeThemePresets`).
@@ -388,7 +388,7 @@ class BeamPalette {
     );
   }
 
-  /// Follows the theme color: nine hues adjacent around the primary color, with lowered saturation so it is not harsh.
+  /// 跟主题色走：主色左右相邻的九个色相，饱和度压低，不刺眼。
   factory BeamPalette.fromSeed(Color seed) {
     final base = HSLColor.fromColor(seed);
     // A grey theme still gets a whisper of colour; a loud one is calmed down.

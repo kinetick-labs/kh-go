@@ -21,7 +21,7 @@ void main() {
         'message': {
           'id': id,
           'role': 'assistant',
-          'content': [{'type': 'text', 'text': 'Stay with you on this page.'}],
+          'content': [{'type': 'text', 'text': '陪你看这一页。'}],
           'source': {'kind': 'model', 'provider': 'screen-provider', 'model': 'screen-model'},
         },
       },
@@ -207,12 +207,12 @@ void main() {
 
     test('seeded from the snapshot projection, steering first', () {
       final t = seeded({
-        'next-turn': [msg('q1', 'Do later', 'r1')],
-        'next-step': [msg('s1', 'Use pnpm', 'r2')],
+        'next-turn': [msg('q1', '之后再做', 'r1')],
+        'next-step': [msg('s1', '用 pnpm', 'r2')],
       });
       expect(
         [for (final q in t.inbox) (q.id, q.steering, q.requestId, q.text)],
-        [('s1', true, 'r2', 'Use pnpm'), ('q1', false, 'r1', 'Do later')],
+        [('s1', true, 'r2', '用 pnpm'), ('q1', false, 'r1', '之后再做')],
       );
     });
 

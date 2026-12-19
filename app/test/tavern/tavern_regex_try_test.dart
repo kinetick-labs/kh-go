@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-/// The regex library with one rule ([json]), its Try it page opened.
+/// The regex library with one rule ([json]), its 试一下 page opened.
 Future<void> _openTry(WidgetTester tester, String json) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = PreviewTavern(tick: Duration.zero);
@@ -34,7 +34,7 @@ Future<void> _openTry(WidgetTester tester, String json) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey('tavern-regex-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Try it'));
+  await tester.tap(find.text('试一下'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernRegexTestPage), findsOneWidget);
 }
@@ -61,28 +61,28 @@ Future<void> _leave(WidgetTester tester) async {
 
 void main() {
   testWidgets('a rule tried on a line shows the line after it, and how many it replaced', (tester) async {
-    await _openTry(tester, r'{"scriptName": "Remove asterisks", "findRegex": "/\\*([^*]+)\\*/g", "replaceString": "($1)"}');
+    await _openTry(tester, r'{"scriptName": "去星号", "findRegex": "/\\*([^*]+)\\*/g", "replaceString": "（$1）"}');
     expect(find.text(r'/\*([^*]+)\*/g'), findsOneWidget);
-    await _try(tester, '*glances at you* Sure. *laughs*');
-    expect(find.text('After (2 replaced)'), findsOneWidget);
+    await _try(tester, '*看了你一眼* 好啊。*笑*');
+    expect(find.text('替换后（2 处）'), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data,
-      '(glances at you) Sure. (laughs)',
+      '（看了你一眼） 好啊。（笑）',
     );
     await _leave(tester);
   });
 
   testWidgets('a rule that is off still runs here; no match says so', (tester) async {
-    await _openTry(tester, r'{"scriptName": "Off rule", "findRegex": "/rain/g", "replaceString": "snow", "disabled": true}');
-    await _try(tester, 'The sky has cleared.');
+    await _openTry(tester, r'{"scriptName": "关着的", "findRegex": "/雨/g", "replaceString": "雪", "disabled": true}');
+    await _try(tester, '天晴了。');
     expect(find.byKey(const ValueKey('tavern-regex-test-none')), findsOneWidget);
-    await _try(tester, 'The rain stopped, then the rain fell again.');
-    expect(tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data, 'The snow stopped, then the snow fell again.');
+    await _try(tester, '雨停了，雨又下了。');
+    expect(tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data, '雪停了，雪又下了。');
     await _leave(tester);
   });
 
   testWidgets('a rule with macros says they are taken as written', (tester) async {
     await _openTry(tester, r'{"scriptName": "名字", "findRegex": "/{{char}}/g", "replaceString": "她"}');
-    expect(find.textContaining('taken as written'), findsOneWidget);
+    expect(find.textContaining('不展开'), findsOneWidget);
   });
 }

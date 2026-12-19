@@ -16,7 +16,7 @@ class MessageStampLine extends StatelessWidget {
   final String id;
   final ValueNotifier<String?> open;
 
-  /// Read when the line opens:  "Today"  is still today then, however long the
+  /// Read when the line opens: 「今天」 is still today then, however long the
   /// message has been on screen.
   final String Function() label;
 

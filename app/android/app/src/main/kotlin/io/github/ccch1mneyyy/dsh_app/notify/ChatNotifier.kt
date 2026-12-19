@@ -357,7 +357,7 @@ class ChatNotifier(private val app: Context) {
         unwatchUnlock()
     }
 
-    /** The system page where the person turns KH Go's notifications (or one channel) back on. */
+    /** The system page where the person turns DSH's notifications (or one channel) back on. */
     fun settingsIntent(channel: String?): Intent {
         val id = when (channel) {
             "done" -> CHANNEL_DONE

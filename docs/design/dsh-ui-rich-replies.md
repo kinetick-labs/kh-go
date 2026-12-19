@@ -1,106 +1,106 @@
-# Visual replies: streaming cards, charts, fullscreen, and HTML mini-apps
+# 可视化回复：流式出卡、图表、全屏与 HTML 小应用
 
-[`dsh-ui-live-cards.md`](dsh-ui-live-cards.md) covers interactive cards themselves (data, formulas, controls, questions, timers, checklists). This document covers what was added later: cards appearing as they are written, more charts, tap-to-open fullscreen zoom, long-press save and share, and ```` ```dsh-app ```` HTML mini-apps. Model authoring is split into two layers: the concise "Visual replies" section in the three-platform system prompt, and the on-demand `dsh-go-visual` skill (§5); the switch is still "Visual replies" in settings.
+[`dsh-ui-live-cards.md`](dsh-ui-live-cards.md) 讲交互卡本身（数据、公式、控件、题目、计时器、清单）。这一篇讲之后加上的：卡片边写边出、更多图表、点开全屏放大、长按保存与分享，以及 ```` ```dsh-app ```` 的 HTML 小应用。模型的写法分两层：三端系统提示里精简的「可视化回复」一节，和按需加载的 `dsh-go-visual` 技能（§5）；开关仍是设置里的「可视化回复」。
 
-## 1. Streaming: appearing as it is written
+## 1. 流式：边写边出
 
-While the fence is not yet closed (`dsh_ui_partial.dart`), it reads the JSON leniently as far as it can, passes only the **fully written** parts to the normal parser, and draws them into the card where they will ultimately live:
+围栏还没闭合时（`dsh_ui_partial.dart`），按 JSON 宽松地读到哪算哪，只把**写完整的**部分交给普通解析器，画进它最终会待的那张卡里：
 
-- Completed fields of the root node (`title`, etc.) and completed components in `children`; in-progress `stack` / `form` / `grid` / `collapsible` recurse the same way (they only append, so earlier content does not move). `tabs` / `accordion` / `carousel` / `timeline` work by `items`: completed sections are shown as-is, an in-progress section title appears once it is complete, and components inside appear one by one. `row`, charts, and other components appear only after they are fully written: a half row would repeatedly reflow as cells arrive, and half a chart is wrong.
-- Nothing is drawn until `data` and `calc` are fully written (the first frame must be computed correctly); while the root node has not yet written `type`, it remains a skeleton.
-- An in-progress component is drawn as a breathing gray block (its shape is guessed from the half-written source); a gray bar is shown between components. Once the whole JSON is written and only the closing fence is missing, there are no more gray blocks.
-- During streaming, an interactive card is drawn with initial data and inputs look disabled; local editing is connected only after it is fully written.
-- It is the same card from start to finish (the card content is attached to a fixed GlobalKey, and when an interactive card is fully written and swapped to the interactive host, it is moved in place): components already on screen when writing completes are not rebuilt, and charts stop growing; newly arrived top-level components fade in and move up 8dp (`AppMotion.standard`; with reduced motion they appear immediately).
-- Non-JSON things in the half-written source (`NaN`, `1e999`, bad `\u` escapes) only make reading stop there; they are never thrown to the UI.
-- Cost: it re-reads only when brackets appear in newly written text (the same applies when nothing has been read yet) (a token without brackets cannot complete anything); if the complete part read is unchanged, it does not re-parse and reuses the same card widget. Re-reading 7.5 KB of source takes about 0.25 ms (JIT).
+- 根节点的已写完字段（`title` 等）和 `children` 里写完的组件；正在写的 `stack` / `form` / `grid` / `collapsible` 也这样递归（它们只往后加，前面的不动）。`tabs` / `accordion` / `carousel` / `timeline` 按 `items` 来：写完的分区照出，正在写的分区标题写完就出现，里面的组件再一个个出。`row`、图表等其他组件要整个写完才出现：半行会随格子到来反复重排，半张图是错的。
+- `data`、`calc` 没写完前什么都不画（第一帧就要算对）；根节点还没写出 `type` 时仍是骨架。
+- 正在写的组件画成一块呼吸的灰块（按它的半截源码猜形状）；组件之间显示一行灰条。整段 JSON 写完、只差闭合围栏时不再有灰块。
+- 交互卡流式期间先按初始数据画出、输入是禁用的样子；写完才接上本地编辑。
+- 同一张卡从头到尾（卡片内容挂在固定的 GlobalKey 上，交互卡写完换成交互宿主时原地挪过去）：写完时已在屏幕上的组件不重建、图表不再生长；新到的顶层组件淡入上移 8dp（`AppMotion.standard`，减少动态时直接出现）。
+- 半截源码里不是 JSON 的东西（`NaN`、`1e999`、坏的 `\u` 转义）只会让读取停在那里，绝不抛到界面上。
+- 开销：只有新写的文字里出现括号时才重读（什么都还没读出来时也一样）（不带括号的 token 不可能让任何东西写完）；读到的完整部分不变就不重新解析、复用同一个卡片 widget。7.5 KB 的源码重读一次约 0.25 ms（JIT）。
 
-Model-side convention: use `stack` (or `form`) for the root, write `type`, `title`, `data`, `calc` first and `children` last, so the card can appear as it is written (both the persistent prompt and the skill state this); when the root is another component such as `row`, it remains a skeleton until fully written.
+模型侧的约定：根节点用 `stack`（或 `form`），先写 `type`、`title`、`data`、`calc`，最后写 `children`，卡片才能边写边出（常驻提示和技能都写明）；根节点是 `row` 等其他组件时，写完前一直是骨架。
 
-## 2. Charts
+## 2. 图表
 
-Source: `dsh_ui_chart.dart` (entry point plus shared animation and caching) + part files `dsh_ui_chart_xy.dart` (bar / horizontal bar / line / area / stacked / bar-line combo), `dsh_ui_chart_scatter.dart`, `dsh_ui_chart_radar.dart`, `dsh_ui_chart_gauge.dart`, `dsh_ui_chart_heatmap.dart`, the fourth batch's `dsh_ui_chart_gantt.dart` / `_funnel` / `_waterfall` / `_boxplot` / `_candle` and shared header and axis padding `dsh_ui_chart_frame.dart`; the model is in `dsh_ui_chart_model.dart`. For model cards only: the plugin view schema is unchanged, and any new fields written by plugins are ignored.
+代码：`dsh_ui_chart.dart`（入口与共用的动效、缓存）+ part 文件 `dsh_ui_chart_xy.dart`（柱 / 横柱 / 折线 / 面积 / 堆叠 / 柱线组合）、`dsh_ui_chart_scatter.dart`、`dsh_ui_chart_radar.dart`、`dsh_ui_chart_gauge.dart`、`dsh_ui_chart_heatmap.dart`，第四批的 `dsh_ui_chart_gantt.dart` / `_funnel` / `_waterfall` / `_boxplot` / `_candle` 和共用的表头与坐标轴留白 `dsh_ui_chart_frame.dart`；模型在 `dsh_ui_chart_model.dart`。只给模型卡用：插件视图的 schema 不变，插件写了新字段一律忽略。
 
-| kind | Syntax | Limit |
+| kind | 写法 | 上限 |
 |---|---|---|
-| `scatter` | `series: [{name?, points: [[x,y] \| [x,y,size] \| {x,y,size?,label?}]}]`, `xLabel` / `yLabel` / `xUnit` / `unit`, `trend: true` draws a least-squares dashed line per group | 6 groups, 300 points total; with size it is a bubble chart (by area); up to 16 named points are labeled directly |
-| `radar` | `categories` (axes), `series`, `min` / `max` | 3–12 axes, 4 groups; if the axis count is wrong, it draws as bars and records an issue |
-| `gauge` | `value`, `min` (default 0), `max` (default 100), `unit`, `label`, `target`, `bands: [{to, tone}]` | 6 bands; 240° arc, number rolls |
-| `heatmap` | `x`, `y`, `values: [[...]]` (null for empty cells) | 60 columns, 31 rows, 400 cells (a one-year calendar 7×53 fits); when crossing positive and negative, uses a diverging color scale centered at 0 |
-| `stacked: true` | bar / hbar / area (also accepts `stackedBar` / `stackedArea`) | Tooltip lists each layer and the total; ignored on line |
-| Bar-line combo | a series in bar with `"kind": "line"`; `"axis": "right"` uses the right axis (`unitRight`) | Only takes effect in bar; the right axis has the same number of ticks as the left and shares grid lines |
-| `gantt` | `tasks: [{name, start, end? \| days?, progress?, group?, milestone?}]`, `today` (by default drawn if today is in range; `false` does not draw it) | 40 tasks; a date-only `end` includes that day; if end is earlier than start, they are swapped first; about 10 rows in the card, more scroll vertically |
-| `funnel` | `stages: [{label, value}]` | 12 stages; adjacent stages show conversion rate; tap a stage to see "share of first stage" |
-| `waterfall` | `steps: [{label, value?, total?}]`; `total: true` draws a total (if it has `value`, the running total restarts from that number) | 40 steps; increases green, decreases red, connected by dashed lines |
-| `boxplot` | `boxes: [{label, values}]` (automatically computes quartiles, 1.5 IQR whiskers, and outliers) or `{label, min, q1, median, q3, max, outliers?}`; `horizontal: true` | 20 boxes, 2000 raw values per box |
-| `candlestick` | `candles: [{t, o, h, l, c, v?}]` or an array; `rise: "red"` (default, red for up) \| `"green"` | 250 candles (keeps the latest); if `v` is present, draws volume |
+| `scatter` | `series: [{name?, points: [[x,y] \| [x,y,size] \| {x,y,size?,label?}]}]`，`xLabel` / `yLabel` / `xUnit` / `unit`，`trend: true` 每组一条最小二乘虚线 | 6 组、共 300 点；带 size 是气泡图（按面积），≤16 个带名字的点直接标名 |
+| `radar` | `categories`（轴）、`series`、`min` / `max` | 3–12 轴、4 组；轴数不对按柱状画并记一条问题 |
+| `gauge` | `value`、`min`（默认 0）、`max`（默认 100）、`unit`、`label`、`target`、`bands: [{to, tone}]` | 6 段；240° 弧，数字滚动 |
+| `heatmap` | `x`、`y`、`values: [[…]]`（null 空格） | 60 列、31 行、400 格（一年日历 7×53 放得下）；跨正负时以 0 为中心双向色阶 |
+| `stacked: true` | bar / hbar / area（也认 `stackedBar` / `stackedArea`） | 提示里列各层和合计；写在 line 上忽略 |
+| 柱线组合 | bar 里某组 `"kind": "line"`，`"axis": "right"` 用右轴（`unitRight`） | 只在 bar 里生效；右轴与左轴刻度数相同、共用网格线 |
+| `gantt` | `tasks: [{name, start, end? \| days?, progress?, group?, milestone?}]`，`today`（默认当天在范围内就画，`false` 不画） | 40 个任务；只写日期的 `end` 含当天；结束早于开始时先对调；卡片里约 10 行，多了上下滚 |
+| `funnel` | `stages: [{label, value}]` | 12 层；相邻层标转化率，点一层看「占首层」 |
+| `waterfall` | `steps: [{label, value?, total?}]`；`total: true` 画合计（有 `value` 时从这个数重新累计） | 40 步；增绿减红，虚线连接 |
+| `boxplot` | `boxes: [{label, values}]`（自动算四分位、1.5 IQR 须线和异常值）或 `{label, min, q1, median, q3, max, outliers?}`；`horizontal: true` | 20 个箱子、每箱 2000 个原始值 |
+| `candlestick` | `candles: [{t, o, h, l, c, v?}]` 或数组；`rise: "red"`（默认，红涨）\| `"green"` | 250 根（保留最新）；有 `v` 就画成交量 |
 
-- Color scales interpolate in Oklab from the card background color to the theme primary color, and remain even in dark mode; all colors come from the theme and are never hard-coded.
-- Text measurement and geometry are cached by "data + size + style", so a data change is computed only once; growth and transitions are repainted by the painter per animation frame without rebuilding the widget tree, and ticks move smoothly along. With reduced motion, everything snaps into place.
-- Tap (or drag) to read values: scatter reads the nearest point, radar reads each group's value on one axis, heatmap reads "row · column" and the value.
-- Minimum width inside a row (`row`): gauge 150 (two can sit side by side), other charts 260.
-- Padding at both ends of a numeric axis does not cross 0: for an all-positive chart, the vertical axis will not draw into negative numbers.
-- Streaming skeleton: gantt and funnel guess horizontal bars (bar count is the number of tasks or stages already written, clamped to 3–8), horizontal boxplot is fixed at 4 bars, candlestick, waterfall, and vertical boxplot use the generic chart skeleton (gauge, heatmap, and donut have their own skeletons).
+- 色阶在 Oklab 里从卡片底色渐到主题主色，深色模式下也均匀；颜色全部来自主题，不写死。
+- 文字测量和几何按「数据 + 尺寸 + 样式」缓存，数据变一次只算一次；生长和过渡由画笔按动画重绘，不重建组件树，刻度跟着平滑移动。减少动态时一律瞬时到位。
+- 点按（或拖动）读数：散点读最近的点，雷达读一根轴上各组的值，热力图读「行 · 列」和数值。
+- 行（`row`）里的最小宽度：仪表 150（两个能并排），其他图表 260。
+- 数值轴两端留白不越过 0：全是正数的图，纵轴不会画到负数。
+- 流式骨架：甘特和漏斗按横条猜（条数取已写出的任务或分层数，夹在 3–8），横向箱线图固定 4 条，K 线、瀑布和竖向箱线图按普通图表（仪表、热力图、环形另有自己的骨架）。
 
-## 3. Fullscreen
+## 3. 全屏
 
-Source: `dsh_ui_fullscreen.dart` (`DshUiExpandable`, `dshUiOpenFullscreen`, `dshUiExpands`), `dsh_ui_fullscreen_plot.dart` (a part of `dsh_ui_plot.dart`), `dsh_ui_fullscreen_chart.dart`, `dsh_ui_fullscreen_table.dart`. Function plots, charts, and tables are uniformly wrapped in `DshUiPieceActions` (`dsh_ui_actions.dart`): those in **model cards** additionally get the `DshUiExpandable` fullscreen button; plugin views keep the layout the author drew, do not get the button, and instead enter fullscreen from the long-press menu (§6).
+代码：`dsh_ui_fullscreen.dart`（`DshUiExpandable`、`dshUiOpenFullscreen`、`dshUiExpands`）、`dsh_ui_fullscreen_plot.dart`（`dsh_ui_plot.dart` 的 part）、`dsh_ui_fullscreen_chart.dart`、`dsh_ui_fullscreen_table.dart`。函数图、图表、表格外面统一包 `DshUiPieceActions`（`dsh_ui_actions.dart`）：**模型卡**里的再加 `DshUiExpandable` 的全屏键；插件视图保持作者画的布局，不加键，改从长按菜单进全屏（§6）。
 
-- **What has a fullscreen button**: all function plots; all charts except donut and gauge; tables with more than 3 columns or 6 rows. The button sits in a 28dp strip above the top-right corner of the content (the whole button is inside the tap target) (it does not cover the legend, units, or header), is 44×44 and only handles taps; a drag starting on the button still enters chart value reading; accessibility label "View fullscreen".
-- **Opening**: it expands from the card's original position into a full page (root navigator) and shrinks back when closed; rotation repositions it; with reduced motion it appears immediately. Fullscreen is a snapshot from the moment it was opened; later edits to the card are not synced over.
-- **Function plots** (`DshUiPlotZoom`): two fingers horizontally zoom only x, vertically only y, diagonally zoom both; one-finger pan has inertia; double-tap or "Reset" returns to the original range; the scroll wheel also zooms. It resamples half a screen beyond each side of the current view (about one sample per pixel, at most once every 32ms while dragging, and once more precisely on release); asymptotes still break; the readout is the formula's exact value at that point. Ticks and decimal places are recomputed with zoom.
-- **Charts**: fill the page height (legend and axis titles are measured first and subtracted). When bar / line / area has more than 12 categories and does not fit, one-finger horizontal swipe scrolls and two-finger pinch adjusts width; horizontal bars increase row height (up to 56), and beyond that scroll vertically. Waterfalls with more than 12 steps and candlesticks with more than 60 candles can also scroll horizontally; gantt scrolls horizontally when the span is long, with task names pinned on the left. During horizontal scrolling, the legend, units, and vertical-axis ticks (including the right axis) stay pinned; only the plot area scrolls. Two-finger pinch is converted by the plot area (minus axis padding), so the category under the fingers does not drift; changing fingers mid-pinch restarts from the current width.
-- **Top bar**: besides close, there are "Save to Photos" and "Share" (function plots also have "Reset"); what is saved is the current piece redrawn using the card drawing style.
-- **Tables**: scroll both vertically and horizontally, with the header and first column pinned (cells are measured one by one first, so the pinned part and scrolling part align exactly); alternating row background, numbers right-aligned and monospaced; after horizontal scrolling, a divider line fades in on the right side of the first column.
+- **哪些有全屏键**：函数图都有；图表除环形和仪表都有；表格超过 3 列或 6 行。键在内容右上角上方一条 28dp 的带里（键整个在点击区内）（不压图例、单位、表头），44×44 只接点按，从键上开始的拖动照样进图表读数；无障碍标签「全屏查看」。
+- **打开**：从卡片原位置展开成整页（根导航器），关闭时缩回；转屏会重新定位；减少动态时直接出现。全屏里是打开那一刻的快照，卡片之后的编辑不同步过去。
+- **函数图**（`DshUiPlotZoom`）：双指横向只缩 x、竖向只缩 y、斜着一起缩；单指平移带惯性；双击或「复原」回到原范围；滚轮也能缩放。按当前视野两侧各多半屏重新采样（约一像素一个样本，拖动中最多每 32ms 一次，松手再精确采一次），渐近线照样断开；读数是公式在那一点的精确值。刻度和小数位随缩放重算。
+- **图表**：铺满页面高度（先量出图例和轴标题再扣掉）。柱 / 折线 / 面积超过 12 个类别时放不下就单指左右滑、双指捏合调宽；横向柱状把行加高（最多 56），再多就上下滚。瀑布超过 12 步、K 线超过 60 根同样能横滑；甘特图跨度长时横滑，任务名钉在左边。横滑时图例、单位和纵轴刻度（包括右轴）钉住不动，只有绘图区在滑；双指捏合按绘图区（扣掉坐标轴留白）换算，手指下的类别不漂移，捏合中换手指会从当前宽度重新开始。
+- **顶栏**：关闭之外有「保存到相册」和「分享」（函数图另有「复原」），存的是当前这一块按卡片画法重画的图。
+- **表格**：上下左右都能滚，表头和第一列钉住（单元格先逐个量好，钉住部分和滚动部分严格对齐）；隔行底色、数字右对齐等宽；横滑后第一列右侧淡出一条边线。
 
-## 4. HTML mini-apps (```` ```dsh-app ````)
+## 4. HTML 小应用（```` ```dsh-app ````）
 
-When the model cannot express something with native cards (small games, simulations, D3 / Chart.js visualizations, small tools), it writes a complete single-file HTML document that runs in place inside a WebView card in the chat. The source is in `dsh_ui_app_*.dart`; `MarkdownBody._buildCode` branches by the `dsh-app` language; ordinary ```` ```html ```` remains a code block.
+模型做不到用原生卡片表达的东西（小游戏、模拟、D3 / Chart.js 可视化、小工具）时，写一段完整的单文件 HTML，聊天里就地跑在 WebView 卡片里。代码在 `dsh_ui_app_*.dart`，`MarkdownBody._buildCode` 按语言 `dsh-app` 分流；普通 ```` ```html ```` 仍是代码块。
 
-- **Isolation**: no JS channel is opened, so the page has no way to call the app. Each app gets a fake address `https://<source-hash>.app.dsh-go.invalid/`; storage is isolated from one another, the same app can find its storage again when reopened, and relative links have nowhere to go.
-- **Only three things can be reported back**: content height, "rendered", and uncaught errors, sent back through `console` lines carrying a random code for each load. Faking them can at most change its own card height (which has bounds) or when it appears.
-- **The document's beginning is fixed**: `<!doctype html>`, charset, content policy, viewport, base styles, and reporting script, and only after that comes all the content written by the model (together with its own doctype and comments), so no app text can run before the policy.
-- **Content policy**: only https / wss are allowed (CDNs and APIs work); all http (including the local engine and SSH forwarding on 127.0.0.1), `file:` / `content:`, and form submissions are blocked; `frame-src 'self' data: blob:`, so other websites cannot be embedded (cross-origin iframes have their own policy and bypass this one). When the main frame starts loading an http(s) page outside this app (Android POST does not go through navigation callbacks), it reloads and shows a notice once; a second time within 3 seconds stops on a blank page. On Android, file access and geolocation are disabled; content access is left enabled for the file picker.
-- **Links**: in-page anchors work normally; external websites are accepted only as public https addresses (http, localhost, LAN, and link-local addresses are blocked), and only within 1.5 seconds after the user has touched this card does it show "Open example.com in browser?"; after one refusal it stops asking until reload; other schemes such as `intent:` and `javascript:` are always blocked. Camera and microphone requests are rejected outright; alert / confirm / prompt are drawn as the app's own dialogs, and repeated pop-ups are muted (including when not visible); after muting it answers only after one second; console is limited to 40 lines per second, with errors deduplicated and at most 10 per load.
-- **Appearance**: injects base styles, light/dark CSS variables (`--dsh-bg`, `--dsh-accent`, etc.), and the viewport; changing theme swaps styles in place without reloading. Font size and light/dark mode go through the existing `WebViewGuard`; if the renderer process crashes, it shows "Mini-app stopped · Reopen".
-- **Budget**: how many run at once is tiered by phone memory and shares `maxLiveIslands` with islands: low memory or unknown 1, from about 6 GB 2, from about 10 GB 3; before the phone reports memory (a few milliseconds), it only shows a skeleton and does not start one first. A WebView is created only within half a screen offscreen and is released about three screens away while remembering its height (so scrolling back does not jump). Tapping "Tap to run" evicts the least recently used one; when the system reports memory pressure, offscreen ones are closed; one in fullscreen is never evicted.
-- **Offscreen really stops**: Android's `onPause` only stops animation frames; JS timers keep running, so the prefix script includes a "quiet" shim: when the card scrolls offscreen, is covered by another page, or the app goes to the background, the app tells the page to hide—`document.hidden` becomes true and `visibilitychange` is dispatched, animation frames pause, `setInterval` is removed (on return, if it missed ticks, it only catches up one tick), `setTimeout` callbacks that were due while hidden run after returning, and playing audio/video is paused first. Game state is preserved; the clock does not stop, so a game that computes physics by frame interval will see one long frame when it returns. Promises, Workers, Web Audio, and network requests are unaffected.
-- **Main-frame navigation**: only the app's own address is allowed (including `#anchor`); `about:blank`, `about:srcdoc`, and ones with query parameters are blocked, otherwise the whole app would be replaced (a HarmonyOS fork has one place that hard-codes `isMainFrame` to true; the same applies to Android).
-- **Height and gestures**: first measure height in a hidden 480dp page; the card adapts between 160–480dp (changing at most once every 120ms), and beyond that it scrolls inside the card (if later content grows taller or shorter across this line, it switches too). Vertical swipes inside the card go to the chat list; horizontal swipes and taps go to the app; in fullscreen, all gestures go to the app. Fullscreen moves the same WebView over, so game state is not lost.
-- **When it runs by itself**: it starts automatically only in chat messages (where there is a `DshUiScope`); elsewhere (such as a tavern character card's author notes) it only shows "Tap to run" and runs after being tapped.
-- **Errors**: the card title bar shows "N errors"; expand to see the errors, copy them, or "Let AI fix" (sends a message containing the errors; also available on the fullscreen page). Over 128 KB it does not run and shows the source. When there is no WebView (tests, desktop), it shows a note and the source.
-- **Copy / share / export**: the whole HTML is replaced with a single line "[Mini-app] title" (`dshAppSummaryOf`).
+- **隔离**：不开任何 JS 通道，页面没有办法调 App。每个应用一个假地址 `https://<源码哈希>.app.dsh-go.invalid/`，存储彼此隔开、同一个应用再开还能找回，相对链接无处可去。
+- **能回报的只有三件事**：内容高度、「画好了」、未捕获的错误，经 `console` 带每次加载随机码的行传回。伪造它们最多改自己卡片的高度（有上下限）或出现时机。
+- **文档的开头是固定的**：`<!doctype html>`、字符集、内容策略、viewport、基础样式、回报脚本，之后才是模型写的全部内容（连同它自己的 doctype 和注释），所以没有任何应用文字能跑在策略前面。
+- **内容策略**：只放行 https / wss（CDN、API 能用）；所有 http（包括本机引擎和 127.0.0.1 上的 SSH 转发）、`file:` / `content:`、表单提交都拦下；`frame-src 'self' data: blob:`，不能嵌别的网站（跨域 iframe 有自己的策略，会绕开这里）。主框架开始加载本应用以外的 http(s) 页面时（安卓的 POST 不经导航回调）重新载入并提示一次，3 秒内第二次就停在空白页。安卓关掉文件访问和定位；内容访问留着给文件选择器。
+- **链接**：页内锚点正常；外部网站只认 https 的公网地址（http、localhost、局域网和链路本地地址都拦），且只在用户碰过这张卡后 1.5 秒内才弹「在浏览器打开 example.com？」，拒绝一次后到重新载入前不再问；`intent:`、`javascript:` 等其他协议一律拦。相机、麦克风请求直接拒绝；alert / confirm / prompt 画成 App 自己的对话框，连弹会被静音（看不见时也算），静音后一秒才回答；console 每秒最多 40 条，错误去重、每次加载最多 10 条。
+- **外观**：注入基础样式、深浅色 CSS 变量（`--dsh-bg`、`--dsh-accent` 等）和 viewport；换主题就地换样式不重载。字号与深浅色走现有 `WebViewGuard`，渲染进程崩了显示「小应用已停止 · 重新打开」。
+- **预算**：同时跑几个按手机内存分档，和岛屿共用 `maxLiveIslands`：低内存或未知 1 个，约 6 GB 起 2 个，约 10 GB 起 3 个；手机答复内存前（几毫秒）只显示骨架、不先启动。离屏半屏内才建 WebView，约三屏外释放并记住高度（滚回来不跳）。点「点按运行」会挤掉最久没用的那个；系统报内存紧张时关掉屏幕外的；全屏中的从不被挤。
+- **离屏真的停**：Android 的 `onPause` 只停动画帧、JS 定时器照跑，所以前缀脚本里有一段「安静」垫片：卡片滑出屏幕、被别的页面盖住或 App 退到后台时，App 通知页面隐藏——`document.hidden` 变真并派发 `visibilitychange`，动画帧暂停，`setInterval` 撤掉（回来时错过了就只补一拍），隐藏期间到点的 `setTimeout` 回来再跑，正在播的音视频先暂停。游戏状态都留着；时钟不停，按帧间隔算物理的游戏回来会看到一个长帧。Promise、Worker、Web Audio、网络请求不受影响。
+- **主框架导航**：只放行应用自己的地址（含 `#锚点`）；`about:blank`、`about:srcdoc`、带查询参数的都拦，否则会把整个应用替换掉（鸿蒙 fork 有一处把 `isMainFrame` 写死为 true，安卓同样适用）。
+- **高度与手势**：先在 480dp 的隐藏页里量高度，卡片在 160–480dp 之间自适应（每 120ms 最多变一次），超出就在卡内滚动（之后内容长高、变矮跨过这条线也会切换）。卡内竖滑归聊天列表，横滑和点按归应用；全屏时所有手势归应用。全屏把同一个 WebView 挪过去，游戏状态不丢。
+- **什么时候自己跑**：只在聊天消息里（有 `DshUiScope`）自己启动；别处（如酒馆角色卡的作者备注）只显示「点按运行」，点了才跑。
+- **出错**：卡片标题栏显示「N 个错误」，展开看错误、复制，或「让 AI 修复」（发一条带错误的消息；全屏页也有）。超过 128 KB 不运行，给出源码。没有 WebView（测试、桌面）时显示一句说明和源码。
+- **复制 / 分享 / 导出**：整段 HTML 换成一行「[小应用] 标题」（`dshAppSummaryOf`）。
 
-- **HarmonyOS** (verified against the fork source): console, dialogs, and `onPageStarted` are all present, and height and errors can be reported back; when console is unavailable, it displays 800ms after loading finishes, the card uses the full 480 and scrolls inside, and errors are not reported. The fork's `onWindowNew` would create an unrestricted WebView dialog, but the main component sets `multiWindowAccess(false)` and `window.open` is nulled out, so pop-ups cannot reach it. The fork does not expose an interface to disable file access and geolocation, so these two are not set on HarmonyOS.
+- **鸿蒙**（按 fork 源码核对）：console、对话框、`onPageStarted` 都有，高度和错误能回报；拿不到 console 时加载完 800ms 显示、卡片用满 480 在里面滚、不报错误。fork 的 `onWindowNew` 会建一个没有限制的 WebView 对话框，但主组件设了 `multiWindowAccess(false)`，`window.open` 又被置空，弹窗走不到那里。fork 没公开关闭文件访问和定位的接口，这两项在鸿蒙上没设。
 
-**Unverified**: all of the above has only been run in tests with a fake WebView; none of the three platforms has been tried on a real device. On HarmonyOS, things to check: whether iframes also go through navigation interception (if so, data:/blob: iframes may be blank), the default geolocation behavior, `<input type=file>`, and the actual power consumption of the quiet shim together with background suspension.
+**未验证**：以上都只在假 WebView 的测试里跑过；三端真机都还没试。鸿蒙上要看：iframe 会不会也走导航拦截（会的话 data:/blob: iframe 可能空白）、定位默认行为、`<input type=file>`、安静垫片配合后台暂停的实际耗电。
 
-## 5. How the model learns to write: persistent prompt + dsh-go-visual skill
+## 5. 模型怎么学会写：常驻提示 + dsh-go-visual 技能
 
-Authoring is split into two layers, divided into "needed for every reply" and "needed only when used":
+写法分两层，按「每条回复都要的」和「用到才要的」切开：
 
-- **Persistent prompt**: the three platforms write a "Visual replies (dsh-ui)" section into `$DSH_HOME/AGENTS.md`; it is included with every request and is written only while the "Visual replies" setting is on (taking effect on the engine's next start). It contains only: when to draw, the fence format, one line for common v1 components, mandatory rules (one object, ≤4 KB, real data, conclusion first, answer component last then stop, do not collect secrets, root node stack and streaming order), one example, and a sentence: "Before writing interactive cards, questions / forms, plot, timers / countdowns / checklists, charts other than bar/hbar/line/area/donut, or dsh-app, load `dsh-go-visual` first." About 1.4k Chinese characters (4.5k before splitting).
-- **Skill** `app/assets/skills/dsh-go-visual/`: `SKILL.md` (whether to draw, question → chart, mandatory authoring rules, aesthetics, self-check) + `references/` (`components.md` all components and limits, `charts.md` all charts, `examples.md` 10 example cards, `app.md` mini-apps). The body is in Chinese (like other built-in skills), the front matter has one Chinese and one English sentence; card text is written in the user's language.
-- **Installation**: like other built-in skills, on every local engine start `uiSkillAutoInstallProvider` writes it into `$DSH_HOME/skills/dsh-go-visual/` via a native transaction according to `extraSkillLoadersProvider` (`app/lib/ui_config/ui_skill.dart`). It is ordered before `companion-adapt` and `pet-theme`: the iOS and HarmonyOS whitelists do not accept those two, and after rejection this batch may end there. Assets are flat in the assets directory, and `manifest.json` maps each file to its location in the skill folder (`ref-charts.md` → `references/charts.md`); each of the three platforms has its own skill-name whitelist (`ManagedSkillInstaller.kt`, `EngineSkills.swift`, `ManagedSkillCore.ets`), so adding a new skill requires adding it in all three places, and `pubspec.yaml` must also list the directory. When SKILL.md's front matter has `# dsh-go:managed`, the app compares file by file and overwrites only when different; after the user deletes this line, the whole folder belongs to the user. Remote hosts do not install automatically.
-- **Switch**: the skill is always installed (the app never deletes a skill folder it has written; installing/removing by the switch cannot take it back). It is controlled in two places: the persistent section is written only when the switch is on, and it is the only place that tells the model to load the skill; the skill's `whenToUse` states that if the global instructions do not contain this section, do not use it and do not write dsh-ui.
+- **常驻提示**：三端写进 `$DSH_HOME/AGENTS.md` 的「可视化回复（dsh-ui）」一节，每次请求都带，只在设置「可视化回复」开着时写（引擎下次启动生效）。只放：什么时候画、围栏格式、v1 常用组件一行、必守规则（一个对象、≤4 KB、真实数据、结论在前、回答组件放最后然后停、不收秘密、根节点 stack 与流式顺序）、一个例子，以及一句「写交互卡、题目 / 表单、plot、计时器 / 倒计时 / 清单、bar/hbar/line/area/donut 以外的图表或 dsh-app 前先加载 `dsh-go-visual`」。中文约 1.4k 字（拆分前 4.5k）。
+- **技能** `app/assets/skills/dsh-go-visual/`：`SKILL.md`（要不要画、问题 → 图表、必守写法、审美、自查）+ `references/`（`components.md` 全部组件与上限、`charts.md` 全部图表、`examples.md` 10 张示例卡、`app.md` 小应用）。正文是中文（同其他内置技能），front matter 中英两句；卡片文字按用户的语言写。
+- **安装**：和其他内置技能一样，本机引擎每次启动时 `uiSkillAutoInstallProvider` 按 `extraSkillLoadersProvider`（`app/lib/ui_config/ui_skill.dart`）经原生事务写进 `$DSH_HOME/skills/dsh-go-visual/`。它排在 `companion-adapt`、`pet-theme` 前面：iOS 和鸿蒙的白名单不收那两个，被拒后这一批可能就此结束。资产平铺在 assets 目录，`manifest.json` 把每个文件映射到技能文件夹里的位置（`ref-charts.md` → `references/charts.md`）；三端原生各有一份技能名白名单（`ManagedSkillInstaller.kt`、`EngineSkills.swift`、`ManagedSkillCore.ets`），加新技能三处都要加，`pubspec.yaml` 也要列目录。SKILL.md front matter 里有 `# dsh-go:managed` 时 App 逐文件比对、不同才覆盖；用户删掉这一行后整个文件夹归用户。远程主机不自动装。
+- **开关**：技能总是安装（App 从不删除已写的技能文件夹，按开关装卸也收不回）。由两处管住：常驻一节只在开关打开时写，它是唯一叫模型加载技能的地方；技能的 `whenToUse` 写明全局指令里没有这一节就不用、也不写 dsh-ui。
 
-**How to keep them in sync**:
+**怎么保持同步**：
 
-- The persistent section is authoritative in `GuestSetup.kt`'s `DSH_UI_SECTION`, and `EngineChannel.swift` and `RuntimeController.ets` are word-for-word identical; the English `DSH_UI_SECTION_EN` exists only on Android and is equivalent in content to the Chinese.
-- This skill has no generator: the files in `app/assets/skills/dsh-go-visual/` are the source files; edit them directly (same as `dsh-go-support`, `dsh-go-ui`, and `pet-theme`; the "no manual edits" in AGENTS.md refers to script-generated ones such as `dsh-go-guide`, `dsh-go-plugin`, and `companion-adapt`).
-- When a parser field, limit, or alias changes, update the source file `ref-components.md` or `ref-charts.md` in sync (installed into the engine as `references/components.md` and `references/charts.md`); add a section there for a new component or chart kind, and add an example for commonly used ones. Only things needed for every reply go into the persistent section; the categories that require loading the skill first are named in the checklist in the last sentence of the persistent section.
-- `app/test/chat/dsh_ui/dsh_ui_skill_examples_test.dart` guards these: the skill manifest matches the files and it is a managed skill; every ```` ```dsh-ui ```` card in the skill parses with zero issues (static ≤4 KB, interactive ≤8 KB, root `type` first and `children` last); the Chinese section is line-for-line identical across the three platforms; both the Chinese and English sections point to the skill, the examples parse, and lengths stay within budget (1600 Chinese characters, 3200 English characters). Snippets (single components, formulas) use ```` ```json ```` fences; among them, chart snippets in `ref-charts.md` that start with `{"type":"chart"` are wrapped in a card and parsed with zero issues required; other snippets are not parsed.
+- 常驻一节以 `GuestSetup.kt` 的 `DSH_UI_SECTION` 为准，`EngineChannel.swift`、`RuntimeController.ets` 逐字相同；英文 `DSH_UI_SECTION_EN` 只在安卓，内容与中文等价。
+- 这个技能没有生成器：`app/assets/skills/dsh-go-visual/` 里的文件就是源文件，直接改（和 `dsh-go-support`、`dsh-go-ui`、`pet-theme` 一样；AGENTS.md「禁手改」指的是 `dsh-go-guide`、`dsh-go-plugin`、`companion-adapt` 这类由脚本生成的）。
+- 解析器的字段、上限、别名一变，同步改源文件 `ref-components.md` 或 `ref-charts.md`（装到引擎里叫 `references/components.md`、`references/charts.md`）；新组件、新图表种类在那里补一节，常用的再补一张示例。只有每条回复都用得上的东西才进常驻一节；需要先加载技能的那类，在常驻最后一句的清单里点名。
+- `app/test/chat/dsh_ui/dsh_ui_skill_examples_test.dart` 守着这些：技能清单与文件对得上、是受管技能；技能里每张 ```` ```dsh-ui ```` 卡都能解析且零问题（静态 ≤4 KB、交互 ≤8 KB，根节点 `type` 在前、`children` 在最后）；三端中文一节逐行相同；中英两节都指向技能、例子能解析、长度不超预算（中文 1600 字、英文 3200 字符）。片段（单个组件、公式）用 ```` ```json ```` 围栏；其中 `ref-charts.md` 里以 `{"type":"chart"` 开头的图表片段会套进一张卡解析、要求零问题，别的片段不解析。
 
-**Unverified**: whether the engine actually loads the skill when it should, and whether it writes accordingly after loading, can only be checked on a real device; offline tests only prove that the text and examples themselves are correct.
+**未验证**：引擎是否在该加载时真的加载技能、加载后是否照着写，只能在真机上看；离线测试只证明文字和示例本身是对的。
 
-## 6. Long-press: save, share, copy
+## 6. 长按：保存、分享、复制
 
-Source: `dsh_ui_actions.dart` (gestures and menus), `dsh_ui_actions_image.dart` (offscreen redraw into an image), `dsh_ui_actions_csv.dart`.
+代码：`dsh_ui_actions.dart`（手势与菜单）、`dsh_ui_actions_image.dart`（离屏重画成图）、`dsh_ui_actions_csv.dart`。
 
-- **Cards**: long-press where there is no control in a model card to show "Save image / Share image / Copy text" (the text is a one-line summary of the card). On press, a hit test runs first: if it lands on a `Listener` / `GestureDetector`, a hand-cursor `MouseRegion` (the only way a Material slider can be recognized), or a tappable link, the card's long-press does not participate, and holding and dragging a slider works as usual. The card is deeper in the tree, so the long-press arrives before the message's text selection; the cost is that text inside the card can no longer be long-pressed to select, so use "Copy text" or the message menu's "Select text". Long-press on the message outside the card is unchanged.
-- **Charts, function plots, tables**: long-press always shows the menu for that piece: View fullscreen (only if it has a fullscreen button) / Save image / Share image / Copy data (CSV: tables by rows and columns; bar / horizontal bar / line / area (including stacked and bar-line combo), donut, radar, funnel, and waterfall by category × series; heatmap by grid. Scatter, gauge, gantt, boxplot, candlestick, and function plots do not have it) / Copy text (model cards only). After the finger rests, chart value reading and horizontal scrolling yield. Plugin views have the same menu (no fullscreen button is added, and the layout is unchanged).
-- **Copied CSV**: text starting with `=`, `+`, `-`, `@`, tab, or carriage return is prefixed with `'`, so pasting into spreadsheet software is not treated as a formula; actual numbers (including negatives and percentages) remain numbers.
-- **Image export**: through `OverlayPortal`, it redraws a static copy offscreen in the card's own context (no animation, no fullscreen button); the interactive card's edits, answered state, plugin colors, and light/dark mode match the screen; 3x resolution, with the long side no more than 4096 px; card background color, 20dp margins, and a faint "KH Go" line at the bottom (`DshUiPicture.footer`; set to null to remove it). Whole-card export matches the screen, and wide tables are truncated at the card edge; saving a table alone uses the full width. Options that are checked but not yet sent are also drawn into the image.
-- **Save and share**: reuses `image_actions.dart`'s `saveImageToGallery` / `shareImageFile` (the `dsh/media` channel and `share_plus`) and `MenuSheet`; when saving to Photos is denied, it uses the existing prompt with "Go to Settings".
-- Long-press is not included in accessibility semantics (it does not steal the message's screen-reader long-press), so screen-reader users cannot access these menus.
+- **卡片**：在模型卡里没有控件的地方长按，弹「保存图片 / 分享图片 / 复制文字」（文字是卡片的一行摘要）。按下时先做命中测试：落在 `Listener` / `GestureDetector`、手形光标的 `MouseRegion`（Material 滑块只能这样认出）或可点链接上，卡片的长按不参与，滑块按住再拖照常。卡片在树里更深，长按比消息的选词先到；代价是卡片里的文字不能再长按选词，用「复制文字」或消息菜单的「选择文字」。卡片外面消息的长按不变。
+- **图表、函数图、表格**：长按总是弹这一块的菜单：全屏查看（有全屏键的才有）/ 保存图片 / 分享图片 / 复制数据（CSV：表格按行列；柱 / 横柱 / 折线 / 面积（含堆叠和柱线组合）、环形、雷达、漏斗、瀑布按类别 × 组；热力图按网格。散点、仪表、甘特、箱线、K 线和函数图没有）/ 复制文字（只在模型卡）。手指停住后，图表的读数和横滑让位。插件视图一样有这个菜单（不加全屏键，排版不变）。
+- **复制出去的 CSV**：以 `=`、`+`、`-`、`@`、制表符或回车开头的文字前面加 `'`，粘进表格软件不会被当成公式；真正的数（含负数、百分数）保持是数。
+- **出图**：经 `OverlayPortal` 在卡片自己的上下文里离屏重画一份静止的副本（没有动画、没有全屏键），交互卡的编辑、已作答状态、插件配色、深浅色都和屏幕上一致；3 倍清晰度，长边不超过 4096 px；卡片底色、20dp 边距，底部一行很淡的「DSH Go」（`DshUiPicture.footer`，设成 null 就去掉）。整张卡出图和屏幕上一样，宽表格在卡片边缘截断；单独存表格是完整宽度。已勾选但还没发送的选项也画进图里。
+- **存和分享**：复用 `image_actions.dart` 的 `saveImageToGallery` / `shareImageFile`（`dsh/media` 通道和 `share_plus`）和 `MenuSheet`；存相册被拒时用现有的带「去设置」的提示。
+- 长按不进无障碍语义（不抢消息的读屏长按），所以读屏用户拿不到这些菜单。
 
-**Unverified**: writing to Photos (MediaStore / HarmonyOS Photos), the system share sheet, the feel of long-press on a real device, and whether long-press inside a card can really suppress Android text selection all need to be checked on a real device.
+**未验证**：写相册（MediaStore / 鸿蒙相册）、系统分享面板、真机上长按的手感，以及卡片里长按能否真的压住安卓的选词，都要真机看。

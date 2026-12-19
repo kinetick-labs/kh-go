@@ -129,8 +129,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PluginSeatPage), findsOneWidget);
     expect(find.byType(FakeIsland), findsNothing);
-    expect(find.text('Open in KH Go Web'), findsOneWidget);
-    await tester.tap(find.text('Open in KH Go Web'));
+    expect(find.text('在网页版打开'), findsOneWidget);
+    await tester.tap(find.text('在网页版打开'));
     await tester.pumpAndSettle();
     expect(openedWeb, hasLength(1));
   });

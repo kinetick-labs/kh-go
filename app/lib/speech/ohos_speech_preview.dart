@@ -1,7 +1,7 @@
 part of 'speech_out.dart';
 
 /// The existing settings preview uses CompanionSpeaker. OH routes that
-/// entry into the same preflight, streaming and physical-owner lane as Read Aloud.
+/// entry into the same preflight, streaming and physical-owner lane as 朗读.
 /// Other encoded voice formats have no matching OH player in this build and
 /// fail before any external synthesis request.
 class OhosSpeechSpeaker implements CompanionSpeaker {

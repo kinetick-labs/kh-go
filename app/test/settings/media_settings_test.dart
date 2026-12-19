@@ -1,6 +1,6 @@
-// Settings › Capabilities › Images and video (media-generation §5.8, M6 first version): indexed
+// 设置 › 能力 › 图像与视频 (media-generation §5.8, M6 first version): indexed
 // with its synonyms, a hub row, the plugin's own form when the host has it,
-// "Install on this host" when it doesn't.
+// 「在此主机上安装」 when it doesn't.
 
 import 'dart:convert';
 import 'dart:io';
@@ -15,35 +15,35 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../engine_settings/support.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _zh = lookupL10n(AppLocale.zhCN);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
-  test('it sits in Capabilities, after Web search, and opens from dshgo://open/media', () {
+  test('it sits in 能力, after 联网搜索, and opens from dshgo://open/media', () {
     final page = SettingsIndex.page(SettingsPageId.media);
-    expect(page.title(_zh), 'Images and video');
-    expect(page.group!(_zh), 'Capabilities');
+    expect(page.title(_zh), '图像与视频');
+    expect(page.group!(_zh), '能力');
     expect(SettingsIndex.pageForLink('media')?.id, SettingsPageId.media);
-    final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_zh) == 'Capabilities').map((s) => s.id).toList();
+    final hub = SettingsIndex.on(SettingsPageId.hub).where((s) => s.group?.call(_zh) == '能力').map((s) => s.id).toList();
     expect(hub.indexOf('page:media'), hub.indexOf('page:webSearch') + 1);
   });
 
-  for (final word in ['Image Gen', 'generate images', 'text to image', 'Video generation', 'AI Art', 'image generation']) {
+  for (final word in ['生图', '画图', '文生图', '视频生成', 'AI 绘画', 'image generation']) {
     test('search finds it by 「$word」', () {
       final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en);
       expect(hits.first.spot?.id, 'page:media', reason: word);
     });
   }
 
-  testWidgets('no plugin on the host: Install on this host', (tester) async {
+  testWidgets('no plugin on the host: 在此主机上安装', (tester) async {
     final client = await fakeClient(FakeSettingsHost());
     await pumpPage(
       tester,
       const MediaSettingsPage(),
       overrides: [...engineOverrides(client), mediaPluginProvider.overrideWithValue(MediaPluginState.absent)],
     );
-    expect(find.text('This host has no image and video plugin yet'), findsOneWidget);
-    expect(find.text('Install on this host'), findsOneWidget);
+    expect(find.text('这台主机还没有图像与视频插件'), findsOneWidget);
+    expect(find.text('在此主机上安装'), findsOneWidget);
   });
 
   testWidgets('with the plugin: the curated page, with a word for a missing catalogue', (tester) async {
@@ -74,8 +74,8 @@ void main() {
     );
     // The plugin's namespace is there but its schema carries no catalogue:
     // the curated page still renders and says why nothing can be added.
-    expect(find.text('Images and video'), findsWidgets);
-    expect(find.text('Install on this host'), findsNothing);
+    expect(find.text('图像与视频'), findsWidgets);
+    expect(find.text('在此主机上安装'), findsNothing);
     expect(find.text(_zh.mediaSettingsCatalogMissing), findsOneWidget);
   });
 
@@ -99,8 +99,8 @@ void main() {
     );
     // The host renamed the namespace; the catalogue finds it and the page
     // shows the service that catalogue carries (0.2.1, no video models).
-    expect(find.text('Office'), findsOneWidget);
-    expect(find.text('Images and video'), findsWidgets);
+    expect(find.text('办公室'), findsOneWidget);
+    expect(find.text('图像与视频'), findsWidgets);
     // The M0 schema has one general default pair, not the 0.3 image/video
     // pairs: the page offers the shape that host has.
     expect(find.text(_zh.mediaSettingsDefaultModel), findsOneWidget);

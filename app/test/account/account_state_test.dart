@@ -51,7 +51,7 @@ void main() {
       api.emit(signedInView());
       await _flush();
       expect(_state(c).phase, AccountPhase.signedIn);
-      expect(_state(c).profile?.name, 'Mist Blue');
+      expect(_state(c).profile?.name, '雾蓝');
       expect(api.calls, contains('getProfile'));
     });
 
@@ -509,7 +509,7 @@ void main() {
       final p = AccountProfile.fromJson({'id': 'u', 'name': null, 'contact': 'a***@x.com', 'avatarUrl': ''});
       expect(p.displayName, 'a***@x.com');
       expect(p.avatarUrl, isNull);
-      expect(const AccountProfile().displayName, 'DeepSeek account');
+      expect(const AccountProfile().displayName, 'DeepSeek 账号');
     });
 
     test('callback origin: loopback HTTP with a port only', () {

@@ -41,7 +41,7 @@ void main() {
   test('long paragraphs reconstruct every UTF-16 unit at the default request budget', () {
     for (final source in [
       'Thinking through this step carefully. ' * 8192,
-      '😀 word\u00A0Chinese\t' * 16384,
+      '😀 word\u00A0中文\t' * 16384,
       '${'x' * 4000}${' \t\u00A0' * 5000}tail',
     ]) {
       for (final running in [false, true]) {

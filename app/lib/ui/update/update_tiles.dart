@@ -11,7 +11,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'update_sheet.dart';
 
-/// Settings → About: "Check for updates" (marked when a new version is waiting) and the
+/// 设置 → 关于: 「检查更新」 (marked when a new version is waiting) and the
 /// daily automatic check switch. Plain rows, lined up with the [InfoRow]s.
 class AppUpdateTiles extends ConsumerWidget {
   const AppUpdateTiles({super.key, this.tint});
@@ -83,7 +83,7 @@ class AppUpdateTiles extends ConsumerWidget {
 }
 
 /// The "new version" mark: a dot and a short label on a tinted pill.
-///  "New version": a small pill of liquid metal (Libraries.dev Metal), the one on the page.
+/// 「新版本」: a small pill of liquid metal (Libraries.dev Metal), the one on the page.
 class UpdateBadge extends StatelessWidget {
   const UpdateBadge(this.text, {super.key});
 

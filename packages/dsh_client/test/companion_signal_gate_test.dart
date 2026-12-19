@@ -273,7 +273,7 @@ void main() {
     expect(gate.receive(ingress, receipt.signal, provenance: proof), CompanionSignalAdmission.unavailable);
     expect(gate.receiveRun(ingress, receipt), CompanionSignalAdmission.accepted);
     final slot = gate.slots.single;
-    expect(gate.speechCandidate(slot, language: 'en')!.text, 'The test command succeeded; test counts are unknown.');
+    expect(gate.speechCandidate(slot)!.text, '测试命令执行成功，测试数量未知。');
     await sub.cancel();
     expect(gate.slotCurrent(slot), isFalse);
   });
@@ -374,7 +374,7 @@ void main() {
     });
     expect(gate.receive(token, late), CompanionSignalAdmission.accepted);
     final slot = gate.slots.single;
-    expect(gate.speechCandidate(slot, language: 'en')!.nightKey, '2026-11-07');
+    expect(gate.speechCandidate(slot)!.nightKey, '2026-11-07');
     wall = DateTime.utc(2026, 11, 8, 7);
     expect(gate.slotCurrent(slot), isFalse);
   });

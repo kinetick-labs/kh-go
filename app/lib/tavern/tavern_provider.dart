@@ -1,6 +1,6 @@
 // The app's one [Tavern]: the engine (packages/dsh_tavern) opened on
 // `<app support>/tavern`. It opens asynchronously, so the screens get a
-// [DeferredTavern] that queues calls until it is ready. It follows Tavern Settings'
+// [DeferredTavern] that queues calls until it is ready. It follows 酒馆设置's
 // channel and reads that channel's key (the app's DeepSeek key for the
 // built-in one) on every call; the engine never stores a key. Tests swap in
 // the preview stand-in (tavern_preview.dart).
@@ -53,7 +53,7 @@ final tavernProvider = Provider<Tavern>((ref) {
 });
 
 /// What the engine talks to under [settings]: the channel in use, and the
-/// Auxiliary model when one is chosen. Each key is read on every call, the built-in
+/// 辅助模型 when one is chosen. Each key is read on every call, the built-in
 /// channel's from the app's settings ([appKey]).
 TavernModelConfig tavernModelConfig(
   TavernSettings settings, {
@@ -83,7 +83,7 @@ TavernModelConfig tavernModelConfig(
     settings.activeChannel,
     settings.activeModel,
     thinking: settings.thinking,
-    // Auxiliary Model: thinking off, as the engine's own choice has it.
+    // 辅助模型: thinking off, as the engine's own choice has it.
     auxiliary: switch (settings.auxiliary) {
       tavernAuxiliaryDeepSeek => config(null, tavernModels.first),
       _ when helper != null => config(helper, helper.model),
@@ -117,7 +117,7 @@ final tavernChatsProvider = StreamProvider.family<List<TavernChatSummary>, Strin
   (ref, characterId) => ref.watch(tavernProvider).watchChats(characterId: characterId),
 );
 
-/// Saved personas (character profiles).
+/// Saved personas (人设).
 final tavernPersonasProvider = StreamProvider<List<TavernPersona>>((ref) => ref.watch(tavernProvider).watchPersonas());
 
 /// Who you are in a chat (null: outside any chat, just the default). Read

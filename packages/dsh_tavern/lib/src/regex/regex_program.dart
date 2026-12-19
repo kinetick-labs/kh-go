@@ -27,7 +27,7 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
         compilation: RegexCompileResult(
           status: RegexCompileStatus.incompatible,
           code: 'invalid-pattern',
-          message: 'Unable to read regex pattern.',
+          message: '无法读取正则模式。',
         ),
       );
     }
@@ -45,7 +45,7 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
         compilation: RegexCompileResult(
           status: RegexCompileStatus.incompatible,
           code: 'unsupported-flags',
-          message: 'This flag combination cannot be executed as an ST regex.',
+          message: '该标志组合不能按 ST 正则执行。',
         ),
       );
     }
@@ -58,12 +58,12 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
             ? const RegexCompileResult(
                 status: RegexCompileStatus.literalFallback,
                 code: 'literal-fallback',
-                message: 'The native world book treats this value as a regular keyword.',
+                message: '原生世界书将此值作为普通关键词。',
               )
             : const RegexCompileResult(
                 status: RegexCompileStatus.incompatible,
                 code: 'invalid-literal',
-                message: 'V3 regex literal format is invalid; cannot fall back to plain keywords.',
+                message: 'V3 正则字面量格式无效，不能按普通关键词回退。',
               ),
       );
     }
@@ -83,7 +83,7 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
       compilation: RegexCompileResult(
         status: RegexCompileStatus.compatible,
         code: fallback ? 'literal-fallback' : null,
-        message: fallback ? 'Use the complete string as an unflagged regex per ST historical rules.' : null,
+        message: fallback ? '按 ST 历史规则把完整字符串作为无标志正则。' : null,
       ),
       regex: regex,
       global: flags.contains('g'),
@@ -94,7 +94,7 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
       compilation: RegexCompileResult(
         status: RegexCompileStatus.incompatible,
         code: 'incompatible-pattern',
-        message: 'The current Dart runtime cannot compile this regex; keeping the original text and skipping.',
+        message: '当前 Dart 运行时无法编译此正则；保留原文并跳过。',
       ),
     );
   } on ArgumentError {
@@ -102,7 +102,7 @@ RegexProgram compileRegexProgram(String input, RegexDialect dialect, {bool caseS
       compilation: RegexCompileResult(
         status: RegexCompileStatus.incompatible,
         code: 'incompatible-pattern',
-        message: 'The current Dart runtime cannot compile this regex; keeping the original text and skipping.',
+        message: '当前 Dart 运行时无法编译此正则；保留原文并跳过。',
       ),
     );
   }

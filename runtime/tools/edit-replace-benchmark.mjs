@@ -6,7 +6,7 @@ const cases={
   tiny:{text:'a needle b',needle:'needle',replacement:'ok',all:true,n:12},
   many:{text:'needle::'.repeat(8192),needle:'needle',replacement:'value',all:true,n:8},
   large:{text:'needle::'.repeat(262144),needle:'needle',replacement:'value',all:true,n:2},
-  unicode:{text:'Chinese🙂é::'.repeat(32768),needle:'Chinese🙂é',replacement:'New🙂',all:true,n:4},
+  unicode:{text:'中🙂é::'.repeat(32768),needle:'中🙂é',replacement:'新🙂',all:true,n:4},
   single:{text:'a'.repeat(65536)+'needle',needle:'needle',replacement:'value',all:false,n:8},
   ambiguous:{text:'needle::'.repeat(8192),needle:'needle',replacement:'value',all:false,n:8,error:'FS_AMBIGUOUS_EDIT'},
   missing:{text:'a'.repeat(65536),needle:'needle',replacement:'value',all:true,n:8,error:'FS_EDIT_NOT_FOUND'},

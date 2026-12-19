@@ -217,7 +217,7 @@ String formatBytes(num bytes) {
   return appL10n.engineFieldByteCount(b);
 }
 
-/// `60000` ms → `60 seconds`, `90` s → `1.5 minutes`, `3600` s → `1 hour`.
+/// `60000` ms → `60 秒`, `90` s → `1.5 分钟`, `3600` s → `1 小时`.
 String formatSeconds(num seconds) {
   if (seconds >= 3600 && seconds % 3600 == 0) return appL10n.engineFieldHours(_trim(seconds / 3600));
   if (seconds >= 60 && seconds % 60 == 0) return appL10n.engineFieldMinutes(_trim(seconds / 60));
@@ -412,14 +412,14 @@ class FieldCopy {
   /// The field-specific "format" error.
   final String? patternMessage;
 
-  /// One item of a list ("Index source" → "Address").
+  /// One item of a list (「索引源」 → 「地址」).
   final String? itemLabel;
 
-  /// Counted unit of a plain number ( "floors"  "items"  "times").
+  /// Counted unit of a plain number (「层」「个」「次」).
   final String? suffix;
   final FieldCountUnit? countUnit;
 
-  /// How a stored text reads on its row (`auto` → "Follow interface language").
+  /// How a stored text reads on its row (`auto` → 「跟随界面语言」).
   final Map<String, String> shown;
 }
 
@@ -535,7 +535,7 @@ String humanizeKey(String key) {
 
 /// A description's Markdown as plain text, for a one-line title or hint:
 /// links keep their text, `**strong**`, `__strong__` and `` `code` `` lose
-/// their marks, and so does a leading heading or list marker. Field description shows
+/// their marks, and so does a leading heading or list marker. 字段说明 shows
 /// the Markdown itself.
 String plainSchemaText(String text) => text
     .replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)\s]*\)'), (m) => m[1]!)
@@ -570,8 +570,8 @@ String _firstSentence(String text) {
 
 /// A long description that opens with a name: Chinese text before an
 /// opening bracket, a colon, a semicolon, a line break or the end of its
-/// first sentence, and the rest that explains it ("Compatible API response format (per model catalog;
-/// GPT Image leave blank) "  →  "Compatible API response format"  /  "Follow model catalogue; GPT Image leave blank").
+/// first sentence, and the rest that explains it (「兼容接口返回格式（按模型目录；
+/// GPT Image 留空）」 → 「兼容接口返回格式」 / 「按模型目录；GPT Image 留空」).
 /// Null when that text is not 2–18 characters of Chinese: an English clause
 /// seldom reads as a name, and a comma usually ends a condition, not a name.
 ({String title, String rest})? leadingPhrase(String text) {
@@ -596,7 +596,7 @@ String _firstSentence(String text) {
     final inside = rest.substring(0, end).trim();
     final after = trimmed(rest.substring(end + 1));
     // l10n:keep schema punctuation joining a Chinese phrase
-    rest = after.isEmpty ? inside : (inside.isEmpty ? after : '$inside, $after');
+    rest = after.isEmpty ? inside : (inside.isEmpty ? after : '$inside，$after');
   }
   return (title: title, rest: trimmed(rest));
 }
@@ -659,7 +659,7 @@ String? _optionLabel(SchemaNode? node, Object? value) {
 
 /// A constant in words: page copy, the option's own description in [node],
 /// a well-known value, then the value itself (nothing and the empty string
-/// read "Not set").
+/// read 「未设置」).
 String valueLabel(Object? value, FieldCopy copy, {SchemaNode? node}) {
   final v = copy.aliases[value] ?? value;
   return copy.choices[v] ??

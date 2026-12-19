@@ -1,6 +1,6 @@
-// Tavern on DeepSeek's own channel with no key there, while the app already talks to a third-party
-// model: that provider (Custom Channel) becomes a tavern channel, key and all — the same copy Add Channel ›
-// Copy from App makes — and the tavern uses it. Nobody has to set a model up twice, and nobody is
+// 酒馆 on DeepSeek's own channel with no key there, while the app already talks to a third-party
+// model: that provider (自定义渠道) becomes a tavern channel, key and all — the same copy 添加渠道 ›
+// 从 App 复制 makes — and the tavern uses it. Nobody has to set a model up twice, and nobody is
 // told a DeepSeek key is the only way in.
 
 import 'package:flutter/foundation.dart' show mapEquals;

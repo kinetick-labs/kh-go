@@ -160,7 +160,7 @@ export function randomDna(seed = Date.now()) {
 
 export const THEME_PRESETS = {
   cream_studio: {
-    labelZh: 'Sea salt cream wooden cabin',
+    labelZh: '海盐奶油木屋',
     labelEn: 'Cream Sea-Salt Studio',
     wallTop: '#efe7d9',
     wallMid: '#e6dccb',
@@ -195,7 +195,7 @@ export const THEME_PRESETS = {
     bgMorning: 'radial-gradient(ellipse at 50% 38%, #e4f0fa 0%, #b0cde6 54%, #6e92b8 100%)',
   },
   midnight_galaxy: {
-    labelZh: 'Midnight nebula attic',
+    labelZh: '午夜星云阁楼',
     labelEn: 'Midnight Galaxy Loft',
     wallTop: '#243159',
     wallMid: '#1d284c',
@@ -230,7 +230,7 @@ export const THEME_PRESETS = {
     bgMorning: 'radial-gradient(ellipse at 50% 38%, #d2e0f7 0%, #92abd8 54%, #566d9e 100%)',
   },
   forest_letter: {
-    labelZh: 'Pine forest rain-letter study',
+    labelZh: '松林雨信书斋',
     labelEn: 'Forest Letter Study',
     wallTop: '#4c6d5d',
     wallMid: '#416051',
@@ -265,7 +265,7 @@ export const THEME_PRESETS = {
     bgMorning: 'radial-gradient(ellipse at 50% 38%, #dceee5 0%, #a0c4b4 54%, #608575 100%)',
   },
   sunset_amber: {
-    labelZh: 'Amber warm orange studio',
+    labelZh: '琥珀暖橘画室',
     labelEn: 'Sunset Amber Atelier',
     wallTop: '#ecd4be',
     wallMid: '#e2c3a8',
@@ -300,7 +300,7 @@ export const THEME_PRESETS = {
     bgMorning: 'radial-gradient(ellipse at 50% 38%, #faebdc 0%, #dcbca0 54%, #9c7961 100%)',
   },
   deepsea_cabin: {
-    labelZh: 'Deep-sea submarine cabin',
+    labelZh: '深海潜艇船舱',
     labelEn: 'Deep-Sea Brass Cabin',
     wallTop: '#244b63',
     wallMid: '#1d3e54',
@@ -335,7 +335,7 @@ export const THEME_PRESETS = {
     bgMorning: 'radial-gradient(ellipse at 50% 38%, #d4edf5 0%, #8ebcd0 54%, #4f7d94 100%)',
   },
   sakura_loft: {
-    labelZh: 'Cherry Blossom Snow and Japanese Attic',
+    labelZh: '樱吹雪和风阁楼',
     labelEn: 'Sakura Blossom Loft',
     wallTop: '#f3e3e6',
     wallMid: '#ead5d9',
@@ -373,7 +373,7 @@ export const THEME_PRESETS = {
 
 export const WHALE_PALETTE_PRESETS = {
   deepy_royal: {
-    labelZh: 'Deep Sea Royal Blue',
+    labelZh: '深海皇家蓝',
     top: '#3a63e8',
     mid: '#4a72f2',
     low: '#5a82fa',
@@ -389,7 +389,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#6db6ff',
   },
   sakura_mochi: {
-    labelZh: 'Cherry Blossom Mochi Pink',
+    labelZh: '樱花麻薯粉',
     top: '#df7e9c',
     mid: '#eb93ae',
     low: '#f5aec3',
@@ -405,7 +405,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#ff9ec4',
   },
   matcha_mint: {
-    labelZh: 'Uji matcha mint',
+    labelZh: '宇治抹茶薄荷',
     top: '#529c7d',
     mid: '#65b392',
     low: '#7ec9a8',
@@ -421,7 +421,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#78e0b8',
   },
   taro_lavender: {
-    labelZh: 'Taro milk purple',
+    labelZh: '香芋奶紫',
     top: '#7566c2',
     mid: '#8a7bd6',
     low: '#a194e6',
@@ -437,7 +437,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#a694ff',
   },
   honey_butter: {
-    labelZh: 'Honey Butter Milk',
+    labelZh: '蜂蜜黄油奶',
     top: '#d4943b',
     mid: '#e3a954',
     low: '#f0be71',
@@ -453,7 +453,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#ffc966',
   },
   glacier_cyan: {
-    labelZh: 'Glacier Clear Sea Cyan',
+    labelZh: '冰川晴海青',
     top: '#3f96ba',
     mid: '#55aed1',
     low: '#72c5e3',
@@ -469,7 +469,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#6cd5ff',
   },
   midnight_ink: {
-    labelZh: 'Starlit ink blue',
+    labelZh: '星夜墨蓝',
     top: '#253359',
     mid: '#314475',
     low: '#415991',
@@ -485,7 +485,7 @@ export const WHALE_PALETTE_PRESETS = {
     bubbleGlow: '#78a8ff',
   },
   peach_sunset: {
-    labelZh: 'White Peach Sunset Orange',
+    labelZh: '白桃落日橘',
     top: '#db7460',
     mid: '#ea8974',
     low: '#f5a38e',
@@ -504,7 +504,7 @@ export const WHALE_PALETTE_PRESETS = {
 
 export const ACCENT_PALETTE_PRESETS = {
   terracotta_oat: {
-    labelZh: 'Terracotta oatmeal',
+    labelZh: '陶土燕麦',
     primaryFabric: '#e2a666',
     secondaryFabric: '#789cb8',
     neutralFabric: '#efe7da',
@@ -522,7 +522,7 @@ export const ACCENT_PALETTE_PRESETS = {
     floorShadeTint: '#ffe5b8',
   },
   emerald_brass: {
-    labelZh: 'Emerald brass',
+    labelZh: '翡翠黄铜',
     primaryFabric: '#3f7d67',
     secondaryFabric: '#d6ad5c',
     neutralFabric: '#ece7db',
@@ -540,7 +540,7 @@ export const ACCENT_PALETTE_PRESETS = {
     floorShadeTint: '#ffebc2',
   },
   nordic_cobalt: {
-    labelZh: 'Nordic cobalt blue',
+    labelZh: '北欧钴蓝',
     primaryFabric: '#5377b0',
     secondaryFabric: '#d69d5c',
     neutralFabric: '#eaeef2',
@@ -558,7 +558,7 @@ export const ACCENT_PALETTE_PRESETS = {
     floorShadeTint: '#f5e8d4',
   },
   dusty_rose: {
-    labelZh: 'Smoky pink rose',
+    labelZh: '烟粉玫瑰',
     primaryFabric: '#c98590',
     secondaryFabric: '#879db5',
     neutralFabric: '#f3ebea',
@@ -576,7 +576,7 @@ export const ACCENT_PALETTE_PRESETS = {
     floorShadeTint: '#ffe3dc',
   },
   mustard_walnut: {
-    labelZh: 'Turmeric walnut',
+    labelZh: '姜黄胡桃',
     primaryFabric: '#d49a3f',
     secondaryFabric: '#58756c',
     neutralFabric: '#ede5d5',
@@ -594,7 +594,7 @@ export const ACCENT_PALETTE_PRESETS = {
     floorShadeTint: '#ffe4b0',
   },
   sage_linen: {
-    labelZh: 'Sage Linen',
+    labelZh: '鼠尾草亚麻',
     primaryFabric: '#7f9c7d',
     secondaryFabric: '#c7a780',
     neutralFabric: '#eeebe2',
@@ -614,38 +614,38 @@ export const ACCENT_PALETTE_PRESETS = {
 };
 
 export const LAYOUT_LABELS = {
-  classic_studio: { zh: 'Classic study', en: 'Classic Studio' },
-  window_desk: { zh: 'Window desk', en: 'Window Desk' },
-  cozy_loft: { zh: 'Lazy attic', en: 'Cozy Loft' },
-  collector_gallery: { zh: 'Star Badge Collection', en: 'Collector Gallery' },
+  classic_studio: { zh: '经典书房', en: 'Classic Studio' },
+  window_desk: { zh: '临窗工位', en: 'Window Desk' },
+  cozy_loft: { zh: '慵懒阁楼', en: 'Cozy Loft' },
+  collector_gallery: { zh: '星章收藏馆', en: 'Collector Gallery' },
 };
 
 export const WINDOW_LABELS = {
-  arched_french: { zh: 'Arched French Window', en: 'Arched French' },
-  porthole_brass: { zh: 'Brass porthole', en: 'Brass Porthole' },
-  bay_lattice: { zh: 'Grille bay window', en: 'Bay Lattice' },
+  arched_french: { zh: '拱形法式窗', en: 'Arched French' },
+  porthole_brass: { zh: '黄铜舷窗', en: 'Brass Porthole' },
+  bay_lattice: { zh: '格栅飘窗', en: 'Bay Lattice' },
 };
 
 export const ACCESSORY_LABELS = {
-  starry_cap: { zh: 'Star nightcap', en: 'Starry Cap' },
-  gold_crown: { zh: 'Gilded Mini Crown', en: 'Gold Crown' },
-  beret_artist: { zh: 'Painter Beret', en: 'Artist Beret' },
-  sprout_leaf: { zh: 'Sprouting Leaf', en: 'Sprout Leaf' },
-  sleep_mask: { zh: 'Cloud eye mask', en: 'Sleep Mask' },
+  starry_cap: { zh: '星星睡帽', en: 'Starry Cap' },
+  gold_crown: { zh: '鎏金小皇冠', en: 'Gold Crown' },
+  beret_artist: { zh: '画家贝雷帽', en: 'Artist Beret' },
+  sprout_leaf: { zh: '发芽小嫩叶', en: 'Sprout Leaf' },
+  sleep_mask: { zh: '云朵眼罩', en: 'Sleep Mask' },
 };
 
 export const PLANT_LABELS = {
-  monstera: { zh: 'Monstera', en: 'Monstera' },
-  fiddle_cactus: { zh: 'Fiddle-leaf column cactus', en: 'Fiddle Cactus' },
-  olive_tree: { zh: 'Olive sapling', en: 'Olive Tree' },
-  bonsai_pine: { zh: 'Pine bonsai', en: 'Bonsai Pine' },
+  monstera: { zh: '龟背竹', en: 'Monstera' },
+  fiddle_cactus: { zh: '琴叶柱仙人掌', en: 'Fiddle Cactus' },
+  olive_tree: { zh: '橄榄小树', en: 'Olive Tree' },
+  bonsai_pine: { zh: '松柏盆景', en: 'Bonsai Pine' },
 };
 
 export const HERO_PROP_LABELS = {
-  vinyl_turntable: { zh: 'Vinyl record player', en: 'Vinyl Turntable' },
-  brass_telescope: { zh: 'Brass Telescope', en: 'Brass Telescope' },
-  ship_bottle: { zh: 'Ship in a Bottle', en: 'Ship in Bottle' },
-  retro_arcade: { zh: 'Retro mini arcade machine', en: 'Retro Mini Arcade' },
+  vinyl_turntable: { zh: '黑胶唱机', en: 'Vinyl Turntable' },
+  brass_telescope: { zh: '黄铜望远镜', en: 'Brass Telescope' },
+  ship_bottle: { zh: '航海瓶中船', en: 'Ship in Bottle' },
+  retro_arcade: { zh: '复古迷你街机', en: 'Retro Mini Arcade' },
 };
 
 // ============================================================================
@@ -659,24 +659,24 @@ export const RUG_STYLES = ['striped_woven', 'round_braided', 'cloud_plush', 'per
 export const FLOOR_LAMP_STYLES = ['linen_cone', 'arc_fishing', 'pleated_vintage', 'akari_lantern'];
 
 export const ZONE_LABELS = {
-  geek_desk: { zh: 'Geek dual-screen workstation', en: 'Dual-Monitor Desk' },
-  hearth_library: { zh: 'Fireplace Reading Corner', en: 'Hearth & Library' },
-  tea_coffee_bar: { zh: 'Pour-over tea and coffee bar', en: 'Pour-Over Tea Bar' },
-  atelier_music: { zh: 'Studio Music Corner', en: 'Art & Music Atelier' },
+  geek_desk: { zh: '极客双屏工位', en: 'Dual-Monitor Desk' },
+  hearth_library: { zh: '暖炉书墙角', en: 'Hearth & Library' },
+  tea_coffee_bar: { zh: '手冲茶咖吧台', en: 'Pour-Over Tea Bar' },
+  atelier_music: { zh: '画室音乐角', en: 'Art & Music Atelier' },
 };
 
 export const BED_LABELS = {
-  knit_nest: { zh: 'Handwoven Braid Nest', en: 'Braided Knit Nest' },
-  cloud_cushion: { zh: 'Cloud Cotton Cushion', en: 'Cloud Plush Bed' },
-  rattan_basket: { zh: 'Woven Rattan Grid Basket', en: 'Rattan Plaid Basket' },
-  shell_pillow: { zh: 'Shell pearl cushion', en: 'Seashell Velvet Bed' },
+  knit_nest: { zh: '手编麻花窝', en: 'Braided Knit Nest' },
+  cloud_cushion: { zh: '云朵棉花垫', en: 'Cloud Plush Bed' },
+  rattan_basket: { zh: '藤编格子篮', en: 'Rattan Plaid Basket' },
+  shell_pillow: { zh: '贝壳珍珠软垫', en: 'Seashell Velvet Bed' },
 };
 
 export const NIGHT_LAMP_LABELS = {
-  crescent_moon: { zh: 'Crescent Tap Light', en: 'Crescent Moon Lamp' },
-  mushroom_lamp: { zh: 'Glass Mushroom Lamp', en: 'Murano Mushroom Lamp' },
-  star_projector: { zh: 'Starry Sky Projector', en: 'Starlight Projector' },
-  camp_lantern: { zh: 'Retro camping lantern', en: 'Vintage Camp Lantern' },
+  crescent_moon: { zh: '弯月拍拍灯', en: 'Crescent Moon Lamp' },
+  mushroom_lamp: { zh: '玻璃蘑菇灯', en: 'Murano Mushroom Lamp' },
+  star_projector: { zh: '星空投影球', en: 'Starlight Projector' },
+  camp_lantern: { zh: '复古露营提灯', en: 'Vintage Camp Lantern' },
 };
 
 const THEME_ZONE_BASE = {

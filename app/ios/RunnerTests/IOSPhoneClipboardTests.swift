@@ -781,9 +781,9 @@ final class IOSPhoneClipboardTests: XCTestCase {
     XCTAssertEqual(retireCount, 1)
     XCTAssertFalse(outcome.isError)
     XCTAssertNil(outcome.image)
-    XCTAssertTrue(outcome.text.contains("something else may have been pasted"))
-    XCTAssertTrue(outcome.text.contains("the screen-reader text or image after pasting will not be returned"))
-    XCTAssertTrue(outcome.text.contains("do not retry automatically"))
+    XCTAssertTrue(outcome.text.contains("可能粘贴了其他内容，请用户核对"))
+    XCTAssertTrue(outcome.text.contains("不回传粘贴后的读屏文字或图片"))
+    XCTAssertTrue(outcome.text.contains("不要自动重试"))
     XCTAssertFalse(outcome.text.contains("screen="))
     XCTAssertFalse(outcome.text.contains("OCR 看到了"))
   }
@@ -796,10 +796,10 @@ final class IOSPhoneClipboardTests: XCTestCase {
     XCTAssertTrue(retired)
     XCTAssertTrue(outcome.isError)
     XCTAssertNil(outcome.image)
-    XCTAssertTrue(outcome.text.contains("No Enter/Send key was dispatched this time"))
-    XCTAssertTrue(outcome.text.contains("The target app may also handle the paste itself"))
+    XCTAssertTrue(outcome.text.contains("本次未派发回车／发送按键"))
+    XCTAssertTrue(outcome.text.contains("目标应用也可能自行处理粘贴"))
     XCTAssertTrue(outcome.text.contains("handoff"))
-    XCTAssertTrue(outcome.text.contains("something else may have been pasted"))
+    XCTAssertTrue(outcome.text.contains("可能粘贴了其他内容，请用户核对"))
   }
 
   func testRestoreRequestOrCurrentRevocationDisablesBackgroundLeaseWithoutReads() async throws {

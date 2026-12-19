@@ -33,7 +33,7 @@ function fresh(): BootRecord { return { schema: 1, strikes: 0, active: null, fai
 function validId(id: string): boolean { return typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id); }
 function keptPaths(keep: string[]): string[] {
   if (!Array.isArray(keep) || keep.length > 2 || keep.some((value: string) => value !== 'uiAndSkills' && value !== 'pluginsAndSettings') || new Set(keep).size !== keep.length) {
-    fail('The restore retention option is invalid; no runtime data was deleted.');
+    fail('恢复保留选项无效，未删除任何运行时数据。');
   }
   return (keep.includes('uiAndSkills') ? UI_PATHS : []).concat(keep.includes('pluginsAndSettings') ? PLUGIN_PATHS : []);
 }
@@ -45,22 +45,22 @@ function bootRecord(text: string | null): BootRecord {
       (record.active.safeMode !== undefined && typeof record.active.safeMode !== 'boolean'))) ||
     (record.failure !== null && (!record.failure || !['killed', 'launchFailed'].includes(record.failure.kind) ||
       !Number.isSafeInteger(record.failure.at) || record.failure.at < 0 || !Number.isSafeInteger(record.failure.exitCode) || typeof record.failure.safeMode !== 'boolean' || typeof record.failure.summary !== 'string' || record.failure.summary.length > 500))) {
-    fail('The startup recovery record is corrupted; explicitly reset the runtime environment; data was not cleared automatically.');
+    fail('启动恢复记录损坏，请明确重置运行环境；未自动清空数据。');
   }
   return record;
 }
 function resetRecord(text: string): ResetRecord {
   const record = JSON.parse(text) as ResetRecord;
-  if (!record || record.schema !== 1 || !validId(record.id) || !STAGES.includes(record.stage) || typeof record.reinstall !== 'boolean' || (record.stage === 'waitingInstall' && record.reinstall)) fail('The reset transaction record is invalid; no deletion path was guessed.');
+  if (!record || record.schema !== 1 || !validId(record.id) || !STAGES.includes(record.stage) || typeof record.reinstall !== 'boolean' || (record.stage === 'waitingInstall' && record.reinstall)) fail('重置事务记录无效，未猜测删除路径。');
   const paths = keptPaths(record.keep);
   if (!Array.isArray(record.kept) || record.kept.length > paths.length || new Set(record.kept).size !== record.kept.length || record.kept.some((path: string) => !paths.includes(path))) {
-    fail('The reset retention record is invalid; retained data was not deleted.');
+    fail('重置保留记录无效，未删除保留数据。');
   }
   if (!Array.isArray(record.restored) || new Set(record.restored).size !== record.restored.length || record.restored.some((path: string) => !record.kept.includes(path)) ||
     (record.restorePending !== null && (!record.kept.includes(record.restorePending) || record.restored.includes(record.restorePending))) ||
     (record.stage !== 'restoring' && record.restorePending !== null) ||
     (record.stage === 'complete' && record.restored.length !== record.kept.length) ||
-    (['saving', 'deleting', 'waitingInstall', 'installing'].includes(record.stage) && record.restored.length !== 0)) fail('The retention item recovery receipt is invalid; the recovery step was not skipped.');
+    (['saving', 'deleting', 'waitingInstall', 'installing'].includes(record.stage) && record.restored.length !== 0)) fail('保留项恢复收据无效，未跳过恢复步骤。');
   return record;
 }
 
@@ -79,7 +79,7 @@ export class RuntimeRecovery {
   private waitingInstall: boolean = false;
 
   constructor(storage: RecoveryStorage, filesDir: string) {
-    if (!filesDir.startsWith('/') || filesDir === '/' || filesDir.endsWith('/') || filesDir.includes('\0') || filesDir.split('/').slice(1).some((part: string) => part === '' || part === '.' || part === '..')) fail('Invalid app file directory.');
+    if (!filesDir.startsWith('/') || filesDir === '/' || filesDir.endsWith('/') || filesDir.includes('\0') || filesDir.split('/').slice(1).some((part: string) => part === '' || part === '.' || part === '..')) fail('应用文件目录无效。');
     this.storage = storage;
     this.directory = filesDir + '/dsh-recovery';
     this.guestRoot = filesDir + '/runtime/rootfs';
@@ -106,7 +106,7 @@ export class RuntimeRecovery {
         const text = await this.storage.read(this.directory + '/reset.json');
         if (text !== null) {
           this.resetPending = true;
-          if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', 'The runtime native library is already loaded; reopen the app to complete the reset.');
+          if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', '运行时原生库已加载，请重新打开应用后完成重置。');
           await this.recoverReset(resetRecord(text), install, nativeLoaded);
           if (this.waitingInstall) { this.boot = fresh(); return; }
         }
@@ -127,14 +127,14 @@ export class RuntimeRecovery {
   private readMode(text: string | null): string {
     if (text === null) return 'normal';
     const record = JSON.parse(text) as ModeRecord;
-    if (!record || record.schema !== 1 || !['normal', 'safe'].includes(record.mode)) fail('The startup mode record is corrupted; the startup configuration was not guessed.');
+    if (!record || record.schema !== 1 || !['normal', 'safe'].includes(record.mode)) fail('启动模式记录损坏，未猜测启动配置。');
     return record.mode;
   }
 
   async selectMode(mode: string | null): Promise<string> {
     await this.serial(async (): Promise<void> => {
-      if (this.initialized === null || this.resetPending) fail('Startup recovery has not finished yet.');
-      if (mode !== null && mode !== 'normal' && mode !== 'safe') fail('Invalid startup mode.');
+      if (this.initialized === null || this.resetPending) fail('启动恢复尚未完成。');
+      if (mode !== null && mode !== 'normal' && mode !== 'safe') fail('启动模式无效。');
       const selected = mode ?? this.readMode(await this.storage.read(this.directory + '/mode.json'));
       if (mode !== null) {
         const record: ModeRecord = { schema: 1, mode: selected };
@@ -149,10 +149,10 @@ export class RuntimeRecovery {
 
   arm(id: string, at: number, phase: string = 'engineRun', safeMode: boolean = false): Promise<void> {
     return this.serial(async (): Promise<void> => {
-      if (!validId(id) || !Number.isSafeInteger(at) || at < 0 || !['nativeLoad', 'engineRun'].includes(phase)) fail('Invalid startup identifier.');
-      if (this.initialized === null || this.resetPending) fail('Startup recovery has not finished yet.');
+      if (!validId(id) || !Number.isSafeInteger(at) || at < 0 || !['nativeLoad', 'engineRun'].includes(phase)) fail('启动标识无效。');
+      if (this.initialized === null || this.resetPending) fail('启动恢复尚未完成。');
       const boot = bootRecord(await this.storage.read(this.directory + '/boot.json'));
-      if (boot.active !== null) fail('Startup marker already exists; cannot reuse the execution generation.');
+      if (boot.active !== null) fail('已有启动标记，不能重用执行代际。');
       boot.active = { id, at, phase, safeMode };
       await this.storage.write(this.directory + '/boot.json', JSON.stringify(boot));
       this.boot = boot;
@@ -163,7 +163,7 @@ export class RuntimeRecovery {
     return this.serial(async (): Promise<void> => {
       const boot = bootRecord(await this.storage.read(this.directory + '/boot.json'));
       if (boot.active === null || boot.active.id !== id) return;
-      if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(exitCode)) fail('Invalid exit record.');
+      if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(exitCode)) fail('退出记录无效。');
       const nativeLoad = boot.active.phase === 'nativeLoad';
       const safeMode = boot.active.safeMode === true;
       boot.active = null;
@@ -210,14 +210,14 @@ export class RuntimeRecovery {
   requestReset(keep: string[], id: string, reinstall: boolean = false): Promise<void> {
     return this.serial(async (): Promise<void> => {
       keptPaths(keep);
-      if (!validId(id) || typeof reinstall !== 'boolean') fail('The reset identifier or install selection is invalid.');
+      if (!validId(id) || typeof reinstall !== 'boolean') fail('重置标识或安装选择无效。');
       await this.storage.mkdir(this.directory);
       const previous = await this.storage.read(this.directory + '/reset.json');
       if (previous !== null) {
         resetRecord(previous);
-        throw new RuntimeChannelError('ohos_reset_pending', 'A reset request already exists; reopen the app to continue; the original kept selection was not overwritten.');
+        throw new RuntimeChannelError('ohos_reset_pending', '已有重置请求，请重新打开应用继续，未覆盖原保留选择。');
       }
-      if (await this.storage.kind(this.directory + '/keep-' + id) !== 'missing') fail('The reset retention directory already exists; unknown data was not taken over.');
+      if (await this.storage.kind(this.directory + '/keep-' + id) !== 'missing') fail('重置保留目录已存在，未接管未知数据。');
       const record: ResetRecord = { schema: 1, id, keep: keep.slice(), reinstall, stage: 'saving', kept: [], restored: [], restorePending: null };
       // A failed acknowledgement can follow a committed rename. Admission must
       // remain closed in this process even when the request reports an error.
@@ -226,7 +226,7 @@ export class RuntimeRecovery {
       catch (_) {
         // The storage boundary may fail before or after rename/fsync. Neither
         // file existence nor an exception proves a durable commit outcome.
-        throw new RuntimeChannelError('ohos_reset_commit_unknown', 'The persistent commit result of the reset request is unknown; the app was not automatically reopened.');
+        throw new RuntimeChannelError('ohos_reset_commit_unknown', '重置请求的持久提交结果未知，未自动重开应用。');
       }
     });
   }
@@ -234,10 +234,10 @@ export class RuntimeRecovery {
   installPending(install: () => Promise<void>, nativeLoaded: () => boolean): Promise<void> {
     return this.serial(async (): Promise<void> => {
       const text = await this.storage.read(this.directory + '/reset.json');
-      if (text === null) fail('There is no pending reset transaction for installation.');
+      if (text === null) fail('没有等待安装的重置事务。');
       const record = resetRecord(text);
-      if (record.stage !== 'waitingInstall') fail('Reset has not yet reached the waiting-for-install phase.');
-      if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', 'The native library is already loaded; please reopen the app before installing.');
+      if (record.stage !== 'waitingInstall') fail('重置尚未进入等待安装阶段。');
+      if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', '原生库已经加载，请重开应用后安装。');
       this.resetPending = true;
       record.stage = 'installing';
       await this.saveReset(record);
@@ -249,7 +249,7 @@ export class RuntimeRecovery {
 
   private failure(kind: string, at: number, exitCode: number, safeMode: boolean = false): RecoveryFailure {
     return { kind, at, exitCode, safeMode: safeMode,
-      summary: kind === 'launchFailed' ? 'Local engine startup didn\'t finish.' : 'The engine did not confirm a clean exit last time; the exact reason is unknown.' };
+      summary: kind === 'launchFailed' ? '本机引擎启动未完成。' : '上次引擎没有确认干净退出，具体原因未知。' };
   }
 
   private saveReset(record: ResetRecord): Promise<void> {
@@ -259,7 +259,7 @@ export class RuntimeRecovery {
   private async recoverReset(record: ResetRecord, install: () => Promise<void>, nativeLoaded: () => boolean): Promise<void> {
     const keepRoot = this.directory + '/keep-' + record.id;
     const assertUnloaded = (): void => {
-      if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', 'The native library is already loaded; deletion or installation was not continued.');
+      if (nativeLoaded()) throw new RuntimeChannelError('ohos_restart_required', '原生库已经加载，未继续删除或安装。');
     };
     assertUnloaded();
     if (record.stage === 'saving') {
@@ -269,9 +269,9 @@ export class RuntimeRecovery {
         const to = keepRoot + '/' + relative;
         const sourceKind = await this.storage.kind(from);
         const targetKind = await this.storage.kind(to);
-        if (sourceKind === 'symlink' || targetKind === 'symlink') fail('The retained item is a symbolic link; the target was not moved or deleted.');
-        if (record.kept.includes(relative) && sourceKind === 'missing' && targetKind === 'missing') fail('A recorded retained item is missing; deleting the original data was not continued.');
-        if (sourceKind !== 'missing' && targetKind !== 'missing') fail('The retained item exists on both ends; neither end was overwritten.');
+        if (sourceKind === 'symlink' || targetKind === 'symlink') fail('保留项是符号链接，未移动或删除目标。');
+        if (record.kept.includes(relative) && sourceKind === 'missing' && targetKind === 'missing') fail('已记录的保留项缺失，未继续删除原数据。');
+        if (sourceKind !== 'missing' && targetKind !== 'missing') fail('保留项两端均存在，未覆盖任何一端。');
         if (sourceKind !== 'missing') {
           await this.storage.mkdir(to.substring(0, to.lastIndexOf('/')));
           assertUnloaded();
@@ -287,7 +287,7 @@ export class RuntimeRecovery {
     if (record.stage === 'deleting' || record.stage === 'waitingInstall' || record.stage === 'installing') {
       for (const relative of record.kept) {
         const kind = await this.storage.kind(keepRoot + '/' + relative);
-        if (kind !== 'file' && kind !== 'directory') fail('The retained data can\'t be read; deletion or reinstall was not continued.');
+        if (kind !== 'file' && kind !== 'directory') fail('已保留的数据不可读取，未继续删除或重装。');
       }
     }
     if (record.stage === 'deleting') {
@@ -311,16 +311,16 @@ export class RuntimeRecovery {
         const to = this.guestRoot + '/' + relative;
         const sourceKind = await this.storage.kind(from);
         const targetKind = await this.storage.kind(to);
-        if (sourceKind === 'symlink' || targetKind === 'symlink') fail('The restore item is a symbolic link; target was not overwritten.');
+        if (sourceKind === 'symlink' || targetKind === 'symlink') fail('恢复项为符号链接，未覆盖目标。');
         if (record.restored.includes(relative)) {
-          if (sourceKind !== 'missing' || (targetKind !== 'file' && targetKind !== 'directory')) fail('The restored item does not match the receipt.');
+          if (sourceKind !== 'missing' || (targetKind !== 'file' && targetKind !== 'directory')) fail('已恢复项与收据不一致。');
           continue;
         }
-        if (sourceKind !== 'missing' && targetKind !== 'missing') fail('The restore item exists on both sides; original data is retained pending handling.');
+        if (sourceKind !== 'missing' && targetKind !== 'missing') fail('恢复项两端均存在，保留原数据等待处理。');
         if (sourceKind === 'missing') {
-          if (targetKind === 'missing' || record.restorePending !== relative) fail('Reserved data or recovery intent is missing; an unknown target was not taken over.');
+          if (targetKind === 'missing' || record.restorePending !== relative) fail('缺少已保留数据或恢复意图，未接管未知目标。');
         } else {
-          if (record.restorePending !== null && record.restorePending !== relative) fail('Another reserved item restoration has not been confirmed.');
+          if (record.restorePending !== null && record.restorePending !== relative) fail('另一个保留项恢复尚未确认。');
           await this.storage.mkdir(to.substring(0, to.lastIndexOf('/')));
           record.restorePending = relative;
           await this.saveReset(record);
@@ -337,7 +337,7 @@ export class RuntimeRecovery {
     for (const relative of record.restored) {
       const target = await this.storage.kind(this.guestRoot + '/' + relative);
       if ((target !== 'file' && target !== 'directory') || await this.storage.kind(keepRoot + '/' + relative) !== 'missing') {
-        fail('Recovered retained items do not match the completion record; the reset flag was not cleared.');
+        fail('已恢复保留项与完成记录不一致，未清除重置标记。');
       }
     }
     assertUnloaded();

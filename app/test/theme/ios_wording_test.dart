@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Widget _app(Widget home) => ProviderScope(
   child: MaterialApp(
     theme: buildLightTheme(),
-    locale: AppLocale.en,
+    locale: AppLocale.zhCN,
     supportedLocales: AppLocale.supported,
     localizationsDelegates: L10n.localizationsDelegates,
     home: home,

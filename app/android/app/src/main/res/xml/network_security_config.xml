@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cleartext only for the local KH Go server on loopback; everything else stays HTTPS-only. -->
+<!-- Cleartext only for the local DSH server on loopback; everything else stays HTTPS-only. -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">127.0.0.1</domain>

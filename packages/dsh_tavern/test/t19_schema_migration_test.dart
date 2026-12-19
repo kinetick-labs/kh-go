@@ -44,13 +44,13 @@ void main() {
       id: 'root',
       parentId: null,
       role: TavernRole.character,
-      speaker: 'whale',
+      speaker: '鲸',
       text: 'migration beacon',
       state: {
         'variables': {'n': 7},
         'nested': [
           null,
-          {'sea': true},
+          {'海': true},
         ],
       },
     );
@@ -59,7 +59,7 @@ void main() {
       'variables': {'n': 7},
       'nested': [
         null,
-        {'sea': true},
+        {'海': true},
       ],
     });
     expect(opened.search('beacon').single.nodeId, root.nodeId);
@@ -69,7 +69,7 @@ void main() {
   test('bootstrapping zero retains unrelated tables and original values', () {
     final database = sqlite3.open(path);
     database.execute('CREATE TABLE unrelated(id INTEGER PRIMARY KEY, text_value TEXT, payload BLOB)');
-    database.execute("INSERT INTO unrelated VALUES (7, 'sea {{literal}}', X'00017fff')");
+    database.execute("INSERT INTO unrelated VALUES (7, '海 {{literal}}', X'00017fff')");
     final before = _rows(database, 'SELECT * FROM unrelated');
     final opened = ChatStore.fromDatabase(database);
     store = opened;
@@ -97,7 +97,7 @@ void main() {
       id: 'root',
       parentId: null,
       role: TavernRole.character,
-      speaker: 'whale',
+      speaker: '鲸',
       text: 'root',
       state: {
         'variables': {'n': 1},
@@ -111,7 +111,7 @@ void main() {
       speaker: 'user',
       text: 'saved beacon',
       extra: {
-        'future': [false, 'sea'],
+        'future': [false, '海'],
       },
       original: {'unknown_source': null},
       state: {
@@ -146,7 +146,7 @@ void main() {
     expect(reopened.nodeState(chat, a.nodeId), expectedState);
     expect(reopened.chat(chat).variables, {'n': 3});
     expect(reopened.node(chat, a.nodeId).extra, {
-      'future': [false, 'sea'],
+      'future': [false, '海'],
     });
     expect(reopened.search('beacon').single.nodeId, a.nodeId);
     expect(_inspect(path, _chatSnapshot), before);
@@ -226,7 +226,7 @@ void main() {
       id: 'node',
       parentId: null,
       role: TavernRole.character,
-      speaker: 'whale',
+      speaker: '鲸',
       text: 'recovered beacon',
     );
     expect(recovered.search('beacon').single.nodeId, 'node');

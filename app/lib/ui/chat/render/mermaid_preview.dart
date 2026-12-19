@@ -70,7 +70,7 @@ load(0);
 </script></body></html>''';
 }
 
-/// Full-screen preview of a Mermaid chart: pinch to zoom; if offline or the syntax is invalid, a one-line explanation is shown.
+/// 全屏预览一张 Mermaid 图表:可双指缩放;没网或语法有误时一句话说明。
 class MermaidPreviewPage extends StatefulWidget {
   const MermaidPreviewPage({super.key, required this.source});
 

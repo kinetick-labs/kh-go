@@ -45,7 +45,7 @@ void main() {
       final tools = s.items.whereType<ToolChatItem>().length;
       expect(process.toolCalls, tools);
       expect(process.trace, same(s.turns.single));
-      expect(turnProcessLabel(process), startsWith('Completed · $tools tool calls'));
+      expect(turnProcessLabel(process), startsWith('已完成 · $tools 次工具调用'));
       // Nothing is lost: every tool call is somewhere inside.
       final inside = [
         for (final r in process.rows)
@@ -116,7 +116,7 @@ void main() {
       final rows = deriveRows(
         items: [
           user(1, 'q'),
-          assistant(2, 'Take a look first', reasoning: 'r1'),
+          assistant(2, '先看看', reasoning: 'r1'),
           tool('a', 'bash', {'command': 'ls'}),
           assistant(4, '', reasoning: 'r2'),
           tool('b', 'read', {'file_path': 'x'}),
@@ -128,7 +128,7 @@ void main() {
       final process = rows[1] as TurnProcessRow;
       expect(process.toolCalls, 2);
       expect(process.messages, 1);
-      expect(turnProcessLabel(process), 'Completed · 2 tool calls · 1 message');
+      expect(turnProcessLabel(process), '已完成 · 2 次工具调用 · 1 条消息');
       // The interim reply carries no actions inside the fold.
       expect(process.rows.whereType<AssistantRow>().every((r) => !r.showActions), isTrue);
     });
@@ -152,12 +152,12 @@ void main() {
 
   group('thinking preview', () {
     test('settled: the first line, without bold markers', () {
-      expect(thinkingPreview('**Look at the requirement**\nThe user wants to collapse tool calls'), 'Look at the requirement');
+      expect(thinkingPreview('**看需求**\n用户想折叠工具调用'), '看需求');
     });
 
     test('the live window keeps the tail, without bold markers or blank runs', () {
-      expect(thinkingTickerText('First paragraph\n**Second paragraph**\n\n\nThird paragraph\nWriting'), 'First paragraph\nSecond paragraph\nThird paragraph\nWriting');
-      expect(thinkingTickerText('  Take a look first\nThen '), 'Take a look first\nThen');
+      expect(thinkingTickerText('第一段\n**第二段**\n\n\n第三段\n正在写'), '第一段\n第二段\n第三段\n正在写');
+      expect(thinkingTickerText('  先看看\n然后  '), '先看看\n然后');
     });
   });
 }

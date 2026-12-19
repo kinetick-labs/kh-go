@@ -133,7 +133,7 @@ enum AccountPhase {
   signingIn,
   signedIn,
 
-  /// The engine has no account service (older KH Go).
+  /// The engine has no account service (older DSH).
   unsupported,
 }
 
@@ -816,7 +816,7 @@ class AccountController extends Notifier<AccountState> {
     var uri = Uri.tryParse(url);
     if (uri == null) return;
     if (_theme case final theme?) {
-      // As KH Go's own client does: Platform renders its login page in the app's palette.
+      // As DSH's own client does: Platform renders its login page in the app's palette.
       uri = uri.replace(
         queryParameters: {...uri.queryParameters, 'theme': theme == Brightness.dark ? 'dark' : 'light'},
       );
@@ -833,7 +833,7 @@ class AccountController extends Notifier<AccountState> {
 
   Future<void> _afterSignIn(AccountApi api, int generation) async {
     try {
-      // As KH Go's own client does: the first account model becomes the default
+      // As DSH's own client does: the first account model becomes the default
       // when no API key is configured (the Host checks that itself).
       await api.initializeDefaultModel();
     } catch (_) {

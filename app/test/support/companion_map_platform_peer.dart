@@ -15,7 +15,7 @@ class MapPlatformPeer {
     'packageName': 'test.maps',
     'componentName': 'test.maps.View',
     'uid': 12001,
-    'label': 'Actual candidate map',
+    'label': '实际候选地图',
   };
   final Database database;
   final CompanionMemoryStore store;

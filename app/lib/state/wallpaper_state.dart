@@ -1,4 +1,4 @@
-// Settings › Theme › Wallpaper: the user's own wallpaper (lib/wallpaper/custom_wallpaper.dart), whether it's
+// 设置 › 主题 › 壁纸: the user's own wallpaper (lib/wallpaper/custom_wallpaper.dart), whether it's
 // the one in use, and the picture baked for the screen it's on.
 
 import 'dart:ui' as ui;
@@ -111,14 +111,14 @@ class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
     await _store(current.copyWith(blur: blur.clamp(0.0, 1.0)));
   }
 
-  /// Lighten (light mode) or darken (dark mode).
+  /// 提亮 (light mode) or 压暗 (dark mode).
   Future<void> setTone(Brightness brightness, double tone) async {
     final current = await _current;
     if (current == null || current.toneFor(brightness) == tone) return;
     await _store(current.withTone(brightness, tone.clamp(0.0, 1.0)));
   }
 
-  /// Auto text clarity: off, the picture is only as soft and as calm as the sliders say.
+  /// 自动保证文字清晰: off, the picture is only as soft and as calm as the sliders say.
   Future<void> setGuard(bool guard) async {
     final current = await _current;
     if (current == null || current.guard == guard) return;
@@ -132,7 +132,7 @@ class CustomWallpaperController extends AsyncNotifier<CustomWallpaper?> {
     await _store(current.copyWith(volume: volume.clamp(0.0, 1.0)));
   }
 
-  /// Play animated image / play video, or its first frame only.
+  /// 播放动图 / 播放视频, or its first frame only.
   Future<void> setPlay(bool play) async {
     final current = await _current;
     if (current == null || current.play == play) return;

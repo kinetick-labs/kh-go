@@ -1,4 +1,4 @@
-// The My Submissions and Reports widget tests run the real workshop controllers over a
+// The 我的投稿 and 举报 widget tests run the real workshop controllers over a
 // client that never opens a socket (test/state/workshop_personal_test_support):
 // what the page shows is what the state layer really does with each answer.
 
@@ -66,4 +66,4 @@ void expectNoCodes(WidgetTester tester) {
 }
 
 /// The app's Chinese strings (tests run in Chinese).
-L10n get zh => lookupL10n(AppLocale.en);
+L10n get zh => lookupL10n(AppLocale.zhCN);

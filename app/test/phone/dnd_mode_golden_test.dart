@@ -1,9 +1,9 @@
-// Golden screenshots of Do Not Disturb mode's channel picker: a first visit, Sui in use,
+// Golden screenshots of 不打扰模式's channel picker: a first visit, Sui in use,
 // Sui waiting for its permission, root failing with its own reason and root
 // waiting for its manager, root unfolded before the first su and its notice,
-// self-paired ADB mid-pairing, and an old native module's three-way page; keep
+// self-paired ADB mid-pairing, and an old native module's three-way page; 保持
 // on for root (connected, unfolded), for ADB waiting for Wi-Fi and for Sui after
-// a failed reconnect; then Auto-Restore Accessibility granting through root and offering it.
+// a failed reconnect; then 自动恢复无障碍 granting through root and offering it.
 // The dense ones again at 320 dp with 1.3× text (`_320`), some in English.
 //
 //   flutter test --update-goldens test/phone/dnd_mode_golden_test.dart
@@ -54,7 +54,7 @@ void dndGolden(
 }
 
 Future<void> Function(WidgetTester) tapText(String text) => (tester) async {
-  if (text == 'Root' || text == 'Sui' || text == 'Direct ADB') {
+  if (text == 'Root' || text == 'Sui' || text == '自连 ADB') {
     await openPhoneChannel(tester, text);
   } else {
     await tester.ensureVisible(find.text(text));
@@ -82,7 +82,7 @@ Map<String, Object?> suiToGrant() => privilegedStatus(recommended: 'sui', provid
 
 Map<String, Object?> rootLost() => privilegedStatus(
   mode: 'root',
-  reason: 'The root channel has been disconnected; please select again to connect',
+  reason: 'root 通道已断开，请重新选择以连接',
   root: {'checked': true, 'available': true, 'reasonCode': 'rootDisconnected'},
   shizukuApp: true,
 );
@@ -96,7 +96,7 @@ Map<String, Object?> rootKept() => privilegedStatus(
 
 Map<String, Object?> adbKeptOffline() => privilegedStatus(
   mode: 'adb',
-  reason: 'Wireless debugging not connected',
+  reason: '无线调试未连接',
   wirelessDebugging: null,
   paired: true,
   keep: {'enabled': true, 'mode': 'adb', 'phase': 'waiting', 'reasonCode': 'networkUnavailable'},
@@ -104,27 +104,27 @@ Map<String, Object?> adbKeptOffline() => privilegedStatus(
 
 Map<String, Object?> suiKeptFailed() => privilegedStatus(
   mode: 'sui',
-  reason: 'Privileged channel not ready',
+  reason: '特权通道未就绪',
   provider: 'sui',
   running: true,
   granted: true,
   keep: {'enabled': true, 'mode': 'sui', 'phase': 'failed', 'reasonCode': 'connectFailed'},
 );
 
-/// The old field Auto-restore accessibility still reads for the computer's command.
+/// The old field 自动恢复无障碍 still reads for the computer's command.
 Map<String, Object?> withKeeper(Map<String, Object?> status) => {
   ...status,
   'a11yKeeper': {
     'granted': false,
     'path': 'setup',
-    'command': 'adb shell pm grant com.kineticklabs.khgo android.permission.WRITE_SECURE_SETTINGS',
+    'command': 'adb shell pm grant io.github.ccch1mneyyy.dsh_app android.permission.WRITE_SECURE_SETTINGS',
   },
 };
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  // Nothing set up: four quiet rows, root not checked yet.
+  // Nothing set up: four quiet rows, root 尚未检查.
   dndGolden('dnd_first_visit', firstVisit);
   dndGolden('dnd_first_visit', firstVisit, narrow: true);
 
@@ -144,7 +144,7 @@ void main() {
   // Root picked, the manager's prompt still open: waiting, not failing.
   dndGolden(
     'dnd_root_waiting',
-    () => privilegedStatus(mode: 'root', reason: 'Waiting for root authorization', root: {'checked': true, 'starting': true}),
+    () => privilegedStatus(mode: 'root', reason: '正在等待 root 授权', root: {'checked': true, 'starting': true}),
   );
 
   // Root unfolded before anything ran, then the notice its button opens.
@@ -154,7 +154,7 @@ void main() {
     firstVisit,
     before: (tester) async {
       await tapText('Root')(tester);
-      await tapText('Turn on with Root')(tester);
+      await tapText('用 Root 开启')(tester);
     },
   );
 
@@ -163,17 +163,17 @@ void main() {
     'dnd_adb_pairing',
     () => privilegedStatus(wirelessDebugging: true),
     size: const Size(390, 1500),
-    before: tapText('Direct ADB'),
+    before: tapText('自连 ADB'),
   );
   dndGolden(
     'dnd_adb_pairing',
     () => privilegedStatus(wirelessDebugging: true),
     size: const Size(390, 1500),
     narrow: true,
-    before: tapText('Direct ADB'),
+    before: tapText('自连 ADB'),
   );
 
-  // Keep on: root connected and unfolded, then two channels still reconnecting.
+  // 保持 on: root connected and unfolded, then two channels still reconnecting.
   dndGolden('dnd_keep_root', rootKept, before: tapText('Root'));
   dndGolden('dnd_keep_root', rootKept, narrow: true, before: tapText('Root'));
   dndGolden('dnd_keep_root', rootKept, narrow: true, english: true, before: tapText('Root'));
@@ -194,7 +194,7 @@ void main() {
     ),
   );
 
-  // Auto-restore accessibility through root (pm grant), and offering root with nothing else set up.
+  // 自动恢复无障碍 through root (pm grant), and offering root with nothing else set up.
   const sheet = Scaffold(body: A11yRestoreSheet());
   dndGolden(
     'a11y_restore_root',

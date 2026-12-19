@@ -15,7 +15,7 @@ void main() {
   late GuestFs fs;
   late DshClient client;
   final now = DateTime(2026, 11, 3, 12);
-  const incoming = 'Answer in Chinese.';
+  const incoming = '回答用中文。';
 
   setUp(() {
     fs = tempGuest();
@@ -28,7 +28,7 @@ void main() {
 
   Future<ImportResult> importAgents() async {
     final target = ImportTarget(
-      HostConnection(client: client, label: 'Local', isLocal: true, kind: HostKind.local),
+      HostConnection(client: client, label: '本机', isLocal: true, kind: HostKind.local),
       isActive: true,
     );
     final plan = await planImport(
@@ -44,8 +44,8 @@ void main() {
 
   for (final sample in <String, List<int>?>{
     'invalid UTF-8 existing bytes': [0xff, 0xfe, 0x41, 0x00],
-    'UTF-8 BOM existing bytes': [0xef, 0xbb, 0xbf, ...utf8.encode('Old habit')],
-    'plain UTF-8 existing bytes': utf8.encode('Old habit'),
+    'UTF-8 BOM existing bytes': [0xef, 0xbb, 0xbf, ...utf8.encode('旧习惯')],
+    'plain UTF-8 existing bytes': utf8.encode('旧习惯'),
     'absent file': null,
   }.entries) {
     test('profile import backs up ${sample.key} without decoding', () async {
@@ -78,7 +78,7 @@ void main() {
   test('a real backup destination error leaves the existing AGENTS.md unchanged', () async {
     final source = fs.file(GuestFs.importedAgentsMd);
     source.parent.createSync(recursive: true);
-    final original = utf8.encode('Old habit');
+    final original = utf8.encode('旧习惯');
     source.writeAsBytesSync(original);
     final blocked = fs.file('${GuestFs.dshHome}/backups');
     blocked.parent.createSync(recursive: true);

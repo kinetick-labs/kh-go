@@ -51,7 +51,7 @@ void main() {
   test('pack digest preserves raw manifest bytes and canonical path framing', () {
     final asset = Uint8List(65537)..last = 255;
     final entries = [
-      ArchiveFile.bytes('resource.bin', asset),
+      ArchiveFile.bytes('资源.bin', asset),
       ArchiveFile.string('pack.json', '\uFEFF{"formatVersion":1,"packId":"demo","packVersion":"1"}\n'),
       ArchiveFile.bytes('a/empty', Uint8List(0)),
     ];
@@ -61,7 +61,7 @@ void main() {
         archive.addFile(entry);
       }
       final pack = decodeGameplayPack(Uint8List.fromList(ZipEncoder().encode(archive)));
-      expect(pack.digest, '24c854db87cbd34aa2ebe253c7718175caefeff0ee2029465a7fc7506c00a601');
+      expect(pack.digest, '3c687a22d7626eb7877968dec615cea7b0a75d4f74c98a586f2fb5eea835b729');
     }
   });
 

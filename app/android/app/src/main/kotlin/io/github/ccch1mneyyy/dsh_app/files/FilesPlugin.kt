@@ -38,7 +38,7 @@ import kotlin.concurrent.thread
  *
  * - `resolveGuest {path}` → host path of a local-engine file, or null.
  * - `listOutputs {depth}` → up to 500 most recently modified `[{path, bytes, modified}]` from
- *   `/sdcard/Download/KH-Go` and the old `/sdcard/Download/KH Go`
+ *   `/sdcard/Download/KH-Go` and the old `/sdcard/Download/DSH`
  *   (guest paths; empty without phone storage).
  * - `open {path, mime, name, chooser}` → ACTION_VIEW through this app's FileProvider.
  * - `saveToDownloads {path, name, mime}` → shown location (`Download/KH-Go/x.pdf`):
@@ -341,8 +341,8 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         /** `Download/KH-Go`: saved files, and the local engine's output folder (GuestSetup). No
          *  space: the agent types this path into shell commands. */
         private const val SUBDIR = "KH-Go"
-        /** The folder before the app was called KH Go; nothing is written there any more. */
-        private const val LEGACY_SUBDIR = "KH Go"
+        /** The upstream folder before the app was renamed KH Go; nothing is written there any more. */
+        private const val LEGACY_SUBDIR = "DSH Go"
         private const val STORAGE_REQUEST = 0x5d6
         private const val MAX_OUTPUTS = 500
 

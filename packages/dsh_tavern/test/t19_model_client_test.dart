@@ -139,7 +139,7 @@ void main() {
       {
         'choices': [
           {
-            'delta': {'reasoning_content': 'Thinking'},
+            'delta': {'reasoning_content': '思考'},
           },
         ],
       },
@@ -149,7 +149,7 @@ void main() {
       {
         'choices': [
           {
-            'delta': {'content': 'Half sentence'},
+            'delta': {'content': '半句'},
           },
         ],
       },
@@ -188,8 +188,8 @@ void main() {
       );
       expect(attempts, 1);
       expect(seen.whereType<ModelFinished>(), isEmpty);
-      if (c.$1 == 'text') expect(seen.whereType<ModelText>().single.text, 'Half sentence');
-      if (c.$1 == 'reasoning') expect(seen.whereType<ModelReasoning>().single.text, 'Thinking');
+      if (c.$1 == 'text') expect(seen.whereType<ModelText>().single.text, '半句');
+      if (c.$1 == 'reasoning') expect(seen.whereType<ModelReasoning>().single.text, '思考');
       if (c.$1 == 'usage') expect(seen.whereType<ModelUsage>().single.usage.promptTokens, 1);
     });
   }
@@ -223,7 +223,7 @@ void main() {
         return _success(true);
       }),
     );
-    expect((await _generate(model)).whereType<ModelText>().single.text, 'Success');
+    expect((await _generate(model)).whereType<ModelText>().single.text, '成功');
     expect(attempts, 2);
   });
 
@@ -259,7 +259,7 @@ void main() {
       final body = <String, Object?>{
         'stream': streaming,
         'messages': [
-          {'role': 'user', 'content': 'Hello'},
+          {'role': 'user', 'content': '你好'},
         ],
       };
       final original = jsonEncode(body);
@@ -293,7 +293,7 @@ void main() {
       expect(clients.every((c) => c.closed), isTrue);
       expect(bodies.toSet(), hasLength(1));
       expect(jsonEncode(body), original);
-      expect(deltas.whereType<ModelText>().single.text, 'Success');
+      expect(deltas.whereType<ModelText>().single.text, '成功');
       expect(deltas.whereType<ModelFinished>().single.reason, 'length');
     });
   }
@@ -315,7 +315,7 @@ http.StreamedResponse _success(bool streaming) {
   final body = {
     'choices': [
       {
-        streaming ? 'delta' : 'message': {'content': 'Success'},
+        streaming ? 'delta' : 'message': {'content': '成功'},
         'finish_reason': 'length',
       },
     ],

@@ -46,7 +46,7 @@ void main() {
     expect(MarkdownBody.workspaceLinkPath('lesson01-demo.js'), 'lesson01-demo.js');
     expect(MarkdownBody.workspaceLinkPath('file:///root/work/demo.js#L4'), '/root/work/demo.js');
     expect(MarkdownBody.workspaceLinkPath('file://localhost/root/work/demo.js'), '/root/work/demo.js');
-    expect(MarkdownBody.workspaceLinkPath('notes/example.js'), 'notes/example.js');
+    expect(MarkdownBody.workspaceLinkPath('笔记/例子.js'), '笔记/例子.js');
     expect(MarkdownBody.workspaceLinkPath('out/a%20b.js'), 'out/a b.js');
     expect(MarkdownBody.workspaceLinkPath('out/a%23b.js'), 'out/a#b.js');
     expect(MarkdownBody.workspaceLinkPath('out/a%252Fb.js'), 'out/a%2Fb.js');
@@ -138,7 +138,6 @@ void main() {
       ('github.io', 'https://github.io'),
       ('deepseek.cn', 'https://deepseek.cn'),
       ('<example.org>', 'https://example.org'),
-      ('notes.com', 'https://notes.com'),
     ]) {
       expect(MarkdownBody.bareDomainLink(target), Uri.parse(site), reason: target);
     }
@@ -165,6 +164,7 @@ void main() {
       'mailto:a@example.com',
       '//example.com',
       'exa mple.com',
+      '笔记.com',
       '',
     ]) {
       expect(MarkdownBody.bareDomainLink(target), isNull, reason: target);
@@ -191,17 +191,17 @@ void main() {
   testWidgets('a bare domain with no such file asks to open the site', (tester) async {
     final observer = _Routes();
     final workspace = MemoryWorkspace();
-    await tester.pumpWidget(scoped(observer, workspace, '[Official website](example.com)'));
+    await tester.pumpWidget(scoped(observer, workspace, '[官网](example.com)'));
     final count = observer.pushed.length;
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
     expect(workspace.calls, ['stat example.com']);
-    expect(find.text('Open example.com in your browser?'), findsOneWidget);
-    // The browser prompt only: no "File Not Found"  preview behind it.
+    expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
+    // The browser prompt only: no 「文件不存在」 preview behind it.
     expect(observer.pushed.skip(count).whereType<PageRoute<dynamic>>(), isEmpty);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
-    expect(find.text('Open example.com in your browser?'), findsNothing);
+    expect(find.text('在浏览器打开 example.com？'), findsNothing);
   });
 
   testWidgets('a bare domain that is a workspace file opens the file', (tester) async {
@@ -212,7 +212,7 @@ void main() {
     tap(tester, 'example.com');
     await tester.pump();
     await tester.pump();
-    expect(find.text('Open example.com in your browser?'), findsNothing);
+    expect(find.text('在浏览器打开 example.com？'), findsNothing);
     expect(observer.pushed.length, count + 1);
     final route = observer.pushed.last as MaterialPageRoute<void>;
     final page = route.builder(tester.element(find.byType(MarkdownBody))) as ArtifactPreviewPage;
@@ -238,11 +238,11 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: buildLightTheme(),
-        home: const Scaffold(body: MarkdownBody(text: '[Official website](example.com)', selectable: false)),
+        home: const Scaffold(body: MarkdownBody(text: '[官网](example.com)', selectable: false)),
       ),
     );
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
-    expect(find.text('Open example.com in your browser?'), findsOneWidget);
+    expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
   });
 }

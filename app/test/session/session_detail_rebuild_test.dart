@@ -34,7 +34,7 @@ void main() {
   tearDown(() => runClock = DateTime.now);
 
   for (final section in const <Widget>[
-    SessionHero(sessionId: 's1', title: 'Conversation details'),
+    SessionHero(sessionId: 's1', title: '对话详情'),
     TrajectoryTab(sessionId: 's1'),
     ChangesTab(sessionId: 's1'),
     SubagentsTab(sessionId: 's1'),
@@ -87,14 +87,14 @@ void main() {
       tester,
       const Column(
         children: [
-          SessionHero(sessionId: 's1', title: 'Conversation details'),
+          SessionHero(sessionId: 's1', title: '对话详情'),
           Expanded(child: ChangesTab(sessionId: 's1')),
         ],
       ),
       ChatState(loading: false, items: [write('old.txt', ToolStatus.running)]),
     );
     String fileCount() =>
-        tester.widget<HeroStat>(find.byWidgetPredicate((widget) => widget is HeroStat && widget.label == 'Files changed')).value;
+        tester.widget<HeroStat>(find.byWidgetPredicate((widget) => widget is HeroStat && widget.label == '改动文件')).value;
     expect(fileCount(), '0');
     expect(find.text('old.txt'), findsNothing);
 
@@ -119,13 +119,13 @@ void main() {
       turns: turns,
       items: [UserChatItem(seq: 11, time: start, text: prompt, images: const [], files: const [])],
     );
-    final harness = await _pump(tester, const TrajectoryTab(sessionId: 's1'), state('Original question'));
-    expect(find.text('Original question'), findsOneWidget);
+    final harness = await _pump(tester, const TrajectoryTab(sessionId: 's1'), state('原问题'));
+    expect(find.text('原问题'), findsOneWidget);
 
-    harness.controllers['s1']!.emit(state('Question after replacement'));
+    harness.controllers['s1']!.emit(state('替换后的问题'));
     await pumpFrames(tester);
-    expect(find.text('Original question'), findsNothing);
-    expect(find.text('Question after replacement'), findsOneWidget);
+    expect(find.text('原问题'), findsNothing);
+    expect(find.text('替换后的问题'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

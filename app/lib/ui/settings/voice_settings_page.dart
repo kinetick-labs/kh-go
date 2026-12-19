@@ -34,7 +34,7 @@ String voiceModeLabel(L10n l10n, VoiceMode mode) => switch (mode) {
   VoiceMode.cloud => l10n.voiceModeCloud,
 };
 
-/// The read-aloud voice in a few words, for its row.
+/// The 朗读 voice in a few words, for its row.
 String speechVoiceLabel(L10n l10n, CompanionVoiceSettings? voice) => switch (voice) {
   null => '',
   CompanionVoiceSettings(source: CompanionVoiceSource.deepseek, deepseekVoice: 'tide') =>
@@ -62,8 +62,8 @@ String voiceModelFailureText(L10n l10n, VoiceModelFailure? failure, {int? needed
   VoiceModelFailure.unknown || null => l10n.voiceModelFailUnknown,
 };
 
-/// A download the person asked for: the card's Download, Continue Download, Retry and Redownload
-/// ([again]: the whole model comes again) and the failure notice's Retry. All of
+/// A download the person asked for: the card's 下载, 继续下载, 重试 and 重新下载
+/// ([again]: the whole model comes again) and the failure notice's 重试. All of
 /// them ask the same way before using mobile data. (The download chosen during
 /// setup, and one going on after the app was killed, start by themselves: the
 /// size was shown when the person chose it.)

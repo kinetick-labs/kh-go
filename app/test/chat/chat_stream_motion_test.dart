@@ -80,33 +80,33 @@ void main() {
   group('ThinkingLabel textShimmer gating', () {
     testWidgets('reuses TextShimmer(exclusive: true) and obeys AppMotion.textShimmer', (tester) async {
       await tester.pumpWidget(
-        _motionApp(const Scaffold(body: Center(child: ThinkingLabel('Thinking', active: true))), textShimmer: false),
+        _motionApp(const Scaffold(body: Center(child: ThinkingLabel('思考中', active: true))), textShimmer: false),
       );
       final shimmerWidget = tester.widget<TextShimmer>(find.byType(TextShimmer));
       expect(shimmerWidget.exclusive, isTrue);
       expect(shimmerWidget.active, isTrue);
 
       await _advance(tester, const Duration(milliseconds: 700));
-      expect(_maskOver('Thinking'), findsNothing);
+      expect(_maskOver('思考中'), findsNothing);
       expect(tester.binding.transientCallbackCount, 0);
 
       // Turning on AppMotion.textShimmer starts sweep after lead.
       await tester.pumpWidget(
-        _motionApp(const Scaffold(body: Center(child: ThinkingLabel('Thinking', active: true))), textShimmer: true),
+        _motionApp(const Scaffold(body: Center(child: ThinkingLabel('思考中', active: true))), textShimmer: true),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('Thinking'), findsOneWidget);
+      expect(_maskOver('思考中'), findsOneWidget);
 
       // Reduced motion overrides textShimmer and renders plain Text with zero masks.
       await tester.pumpWidget(
         _motionApp(
-          const Scaffold(body: Center(child: ThinkingLabel('Thinking', active: true))),
+          const Scaffold(body: Center(child: ThinkingLabel('思考中', active: true))),
           textShimmer: true,
           disableAnimations: true,
         ),
       );
       await tester.pump();
-      expect(_maskOver('Thinking'), findsNothing);
+      expect(_maskOver('思考中'), findsNothing);
       expect(tester.binding.transientCallbackCount, 0);
 
       await tester.pumpWidget(const SizedBox.shrink());
@@ -121,7 +121,7 @@ void main() {
     testWidgets('shimmers only main title when running; detail, clock, and waiting stay static', (tester) async {
       final running = RunActivity(
         kind: ActivityKind.tool,
-        title: 'run',
+        title: '跑',
         detail: 'flutter test',
         detailIsCode: true,
         since: now.subtract(const Duration(seconds: 9)),
@@ -136,15 +136,15 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('run'), findsOneWidget);
+      expect(_maskOver('跑'), findsOneWidget);
       expect(find.ancestor(of: find.textContaining('flutter test'), matching: find.byType(ShaderMask)), findsNothing);
       expect(_maskOver('0:47'), findsNothing);
 
       // Waiting state does not shimmer.
       final waiting = RunActivity(
         kind: ActivityKind.approval,
-        title: 'Waiting for your confirmation',
-        detail: 'Run flutter test',
+        title: '等你确认',
+        detail: '跑 flutter test',
         since: now.subtract(const Duration(seconds: 5)),
         turnStart: now.subtract(const Duration(seconds: 47)),
       );
@@ -157,7 +157,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 700));
-      expect(_maskOver('Waiting for your confirmation'), findsNothing);
+      expect(_maskOver('等你确认'), findsNothing);
 
       // Disabled textShimmer renders plain Text even when running.
       await tester.pumpWidget(
@@ -169,7 +169,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 700));
-      expect(_maskOver('run'), findsNothing);
+      expect(_maskOver('跑'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -186,7 +186,7 @@ void main() {
             body: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ThinkingLabel('Thinking', active: true),
+                const ThinkingLabel('思考中', active: true),
                 ToolRow(item: doneTool, onRespond: _noRespond),
               ],
             ),
@@ -195,8 +195,8 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('Thinking'), findsOneWidget);
-      expect(_maskOver('Read'), findsNothing);
+      expect(_maskOver('思考中'), findsOneWidget);
+      expect(_maskOver('读取'), findsNothing);
 
       // Running tool starts 200ms later and takes exclusive shimmer ownership.
       await tester.pump(const Duration(milliseconds: 200));
@@ -206,7 +206,7 @@ void main() {
             body: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ThinkingLabel('Thinking', active: true),
+                const ThinkingLabel('思考中', active: true),
                 ToolRow(item: runningTool, onRespond: _noRespond),
                 ToolRow(item: doneTool, onRespond: _noRespond),
               ],
@@ -216,9 +216,9 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('Run'), findsOneWidget);
-      expect(_maskOver('Thinking'), findsNothing);
-      expect(_maskOver('Read'), findsNothing);
+      expect(_maskOver('运行'), findsOneWidget);
+      expect(_maskOver('思考中'), findsNothing);
+      expect(_maskOver('读取'), findsNothing);
 
       // When tool succeeds, shimmer stops on it immediately.
       final completed = tool(
@@ -234,7 +234,7 @@ void main() {
             body: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const ThinkingLabel('Thinking', active: true),
+                const ThinkingLabel('思考中', active: true),
                 ToolRow(item: completed, onRespond: _noRespond),
               ],
             ),
@@ -243,7 +243,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(_maskOver('Run'), findsNothing);
+      expect(_maskOver('运行'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -305,7 +305,7 @@ void main() {
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.thinking),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.thinking),
             ),
           ),
           textShimmer: true,
@@ -318,13 +318,13 @@ void main() {
       );
       expect(find.byType(TextScramble), findsNothing);
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('Thinking'), findsOneWidget);
+      expect(_maskOver('在想'), findsOneWidget);
 
       await tester.pumpWidget(
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.speaking),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.speaking),
             ),
           ),
           textShimmer: true,
@@ -332,7 +332,7 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 700));
-      expect(_maskOver('Talking'), findsNothing);
+      expect(_maskOver('在说话'), findsNothing);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -344,7 +344,7 @@ void main() {
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.idle),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.idle),
             ),
           ),
           textShimmer: true,
@@ -362,7 +362,7 @@ void main() {
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.thinking),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.thinking),
             ),
           ),
           textShimmer: true,
@@ -370,34 +370,34 @@ void main() {
         ),
       );
       final sizeAtStart = tester.getSize(find.byType(TextScramble));
-      expect(_maskOver('Thinking'), findsNothing);
+      expect(_maskOver('在想'), findsNothing);
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.getSize(find.byType(TextScramble)), sizeAtStart);
-      expect(_maskOver('Thinking'), findsNothing);
+      expect(_maskOver('在想'), findsNothing);
 
       // After scramble settles (260ms), hands off to TextShimmer which sweeps after 600ms lead.
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byType(TextShimmer), findsOneWidget);
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('Thinking'), findsOneWidget);
+      expect(_maskOver('在想'), findsOneWidget);
 
       // thinking -> speaking: stops shimmer and scrambles into speaking status.
       await tester.pumpWidget(
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.speaking),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.speaking),
             ),
           ),
           textShimmer: true,
           textScramble: true,
         ),
       );
-      expect(_maskOver('Talking'), findsNothing);
+      expect(_maskOver('在说话'), findsNothing);
       expect(find.byType(TextScramble), findsOneWidget);
       expect(find.descendant(of: find.byType(TextScramble), matching: find.byType(Opacity)), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Talking'), findsOneWidget);
+      expect(find.text('在说话'), findsOneWidget);
       expect(find.descendant(of: find.byType(TextScramble), matching: find.byType(Opacity)), findsNothing);
 
       // Reduced motion disables both scramble and shimmer cleanly.
@@ -405,7 +405,7 @@ void main() {
         _motionApp(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: 'Little Whale', activity: CompanionActivity.thinking),
+              child: CompanionNamePlate(name: '小鲸', activity: CompanionActivity.thinking),
             ),
           ),
           textShimmer: true,
@@ -415,8 +415,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 700));
       expect(find.byType(TextScramble), findsNothing);
-      expect(_maskOver('Thinking'), findsNothing);
-      expect(find.text('Thinking'), findsOneWidget);
+      expect(_maskOver('在想'), findsNothing);
+      expect(find.text('在想'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -425,7 +425,7 @@ void main() {
       await tester.pumpWidget(
         _motionApp(
           const Scaffold(
-            body: Center(child: CompanionSpeech(speakerName: 'Little Whale', thinking: true)),
+            body: Center(child: CompanionSpeech(speakerName: '小鲸', thinking: true)),
           ),
           textShimmer: true,
           textScramble: true,
@@ -447,7 +447,7 @@ void main() {
         's1': ChatState(
           loading: false,
           approvals: approvals,
-          items: items ?? [for (var i = 10; i < 50; i++) user(i, 'Message $i\nSecond line content')],
+          items: items ?? [for (var i = 10; i < 50; i++) user(i, '第 $i 条消息\n第二行内容')],
         ),
       },
     );
@@ -513,7 +513,7 @@ void main() {
       tester,
     ) async {
       usePhoneView(tester);
-      final initial = [for (var i = 10; i < 50; i++) user(i, 'Message $i\nSecond line content')];
+      final initial = [for (var i = 10; i < 50; i++) user(i, '第 $i 条消息\n第二行内容')];
       final harness = makeHarness(items: initial);
 
       await tester.pumpWidget(
@@ -534,26 +534,26 @@ void main() {
       expect(find.byType(RollingCount), findsNothing);
 
       // Prepending older history at the top must not add unread count.
-      final withOlder = [user(1, 'Earlier history 1'), user(2, 'Earlier history 2'), ...initial];
+      final withOlder = [user(1, '更早的历史 1'), user(2, '更早的历史 2'), ...initial];
       chat.emit(ChatState(loading: false, items: withOlder));
       await pumpFrames(tester, 4);
       expect(find.byType(RollingCount), findsNothing);
 
       // 1 new trailing reply -> badge shows '1'.
-      final oneNew = [...withOlder, assistant(50, 'New reply 1', rowKey: 'm50.1', streaming: true)];
+      final oneNew = [...withOlder, assistant(50, '新回复 1', rowKey: 'm50.1', streaming: true)];
       chat.emit(ChatState(loading: false, running: true, items: oneNew));
       await pumpFrames(tester, 6);
       expect(find.byType(RollingCount), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
 
       // More tokens on the same streaming reply (same rowKey) must not increment count.
-      final sameGrowing = [...withOlder, assistant(50, 'New reply 1 continues output', rowKey: 'm50.1', streaming: true)];
+      final sameGrowing = [...withOlder, assistant(50, '新回复 1 继续输出', rowKey: 'm50.1', streaming: true)];
       chat.emit(ChatState(loading: false, running: true, items: sameGrowing));
       await pumpFrames(tester, 4);
       expect(find.text('1'), findsOneWidget);
 
       // Second new reply -> rolls 1 -> 2 in fluid tier.
-      final twoNew = [...sameGrowing, assistant(51, 'New reply 2')];
+      final twoNew = [...sameGrowing, assistant(51, '新回复 2')];
       chat.emit(ChatState(loading: false, running: true, items: twoNew));
       await tester.pump();
       await tester.pump();
@@ -566,7 +566,7 @@ void main() {
       expect(find.text('1'), findsNothing);
 
       // Adding 100 more messages caps badge at '99+'.
-      final burst = [...twoNew, for (var i = 52; i < 152; i++) assistant(i, 'Batch message $i')];
+      final burst = [...twoNew, for (var i = 52; i < 152; i++) assistant(i, '批量消息 $i')];
       chat.emit(ChatState(loading: false, items: burst));
       await pumpFrames(tester, 8);
       expect(find.text('99+'), findsOneWidget);
@@ -582,7 +582,7 @@ void main() {
       tester,
     ) async {
       usePhoneView(tester);
-      final initial = [for (var i = 10; i < 50; i++) user(i, 'Message $i\nSecond line content')];
+      final initial = [for (var i = 10; i < 50; i++) user(i, '第 $i 条消息\n第二行内容')];
       final harness = makeHarness(items: initial);
 
       await tester.pumpWidget(
@@ -599,12 +599,12 @@ void main() {
       await pumpFrames(tester, 6);
 
       final chat = harness.controllers['s1']!;
-      final oneNew = [...initial, assistant(50, 'Standard tier reply 1')];
+      final oneNew = [...initial, assistant(50, '标准档回复 1')];
       chat.emit(ChatState(loading: false, items: oneNew));
       await pumpFrames(tester, 4);
       expect(find.text('1'), findsOneWidget);
 
-      final twoNew = [...oneNew, assistant(51, 'Standard tier reply 2')];
+      final twoNew = [...oneNew, assistant(51, '标准档回复 2')];
       chat.emit(ChatState(loading: false, items: twoNew));
       await tester.pump();
       await tester.pump();
@@ -637,7 +637,7 @@ void main() {
           callId: 'c2',
           reason: 'run build',
         );
-        final initial = [for (var i = 10; i < 50; i++) user(i, 'Message $i\nSecond line content')];
+        final initial = [for (var i = 10; i < 50; i++) user(i, '第 $i 条消息\n第二行内容')];
         final harness = makeHarness(items: initial, approvals: [a1]);
 
         await tester.pumpWidget(
@@ -654,14 +654,14 @@ void main() {
         await pumpFrames(tester, 6);
 
         expect(find.byType(RollingCount), findsOneWidget);
-        expect(find.text('1 item needs approval'), findsOneWidget);
-        expect(find.bySemanticsLabel('1 item needs approval, back to bottom'), findsOneWidget);
+        expect(find.text('1 项待确认'), findsOneWidget);
+        expect(find.bySemanticsLabel('1 项待确认，回到底部'), findsOneWidget);
 
-        // Increase waiting count 1 -> 2: rolls and settles cleanly to '2 pending confirmations'.
+        // Increase waiting count 1 -> 2: rolls and settles cleanly to '2 项待确认'.
         harness.controllers['s1']!.emit(ChatState(loading: false, items: initial, approvals: [a1, a2]));
         await pumpFrames(tester, 8);
-        expect(find.text('2 items need approval'), findsOneWidget);
-        expect(find.bySemanticsLabel('2 items need approval, back to bottom'), findsOneWidget);
+        expect(find.text('2 项待确认'), findsOneWidget);
+        expect(find.bySemanticsLabel('2 项待确认，回到底部'), findsOneWidget);
       } finally {
         semantics.dispose();
       }

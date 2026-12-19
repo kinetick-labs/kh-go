@@ -1,6 +1,6 @@
 // Character cards arriving from the rest of the phone: a `.charx` opened with
 // the app, or a lone card shared to it (a PNG with a `chara` / `ccv3` text
-// chunk, a CHARX, a card JSON). They are imported into Tavern and open their
+// chunk, a CHARX, a card JSON). They are imported into 酒馆 and open their
 // page instead of landing in a new conversation (system_entry_host.dart asks
 // [isTavernCardFile] first).
 

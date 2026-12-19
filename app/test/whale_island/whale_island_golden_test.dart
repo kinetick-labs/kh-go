@@ -70,7 +70,7 @@ Future<void> _pumpPoster(
   WidgetTester tester,
   WhaleIslandPosterData data, {
   WhaleIslandTheme? paper,
-  Locale locale = AppLocale.en,
+  Locale locale = AppLocale.zhCN,
 }) async {
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = const Size(390 * 2, 560 * 2);
@@ -102,7 +102,7 @@ Future<void> _pumpPoster(
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   final claimedData = WhaleIslandPosterData(
     dna: _dna,
@@ -188,7 +188,7 @@ void main() {
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             theme: withTestFonts(buildDarkTheme()),
-            locale: AppLocale.en,
+            locale: AppLocale.zhCN,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             home: WhaleIslandStageSheet(
@@ -231,7 +231,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.en,
+          locale: AppLocale.zhCN,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(

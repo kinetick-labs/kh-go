@@ -166,7 +166,7 @@ void main() {
           'availability': 'profile',
           'version': '1.2.3',
           'meta': {
-            'title': {'en': 'Speech', 'zh': 'Voice'},
+            'title': {'en': 'Speech', 'zh': '语音'},
             'description': 'kept',
           },
           'rows': [
@@ -182,7 +182,7 @@ void main() {
         final client = connect(server, background: background);
         final bundle = (await client.listBundles()).single;
         expect(bundle.name, 'test-bundle');
-        expect(bundle.meta!.title!.resolve('zh'), 'Voice');
+        expect(bundle.meta!.title!.resolve('zh'), '语音');
         expect(bundle.rows.single.entryId, 'include:test-plugin');
         final plugin = (await client.listPlugins()).single;
         expect(plugin.entryId, 'include:test-plugin');

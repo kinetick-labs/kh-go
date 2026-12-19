@@ -354,11 +354,11 @@ void main() {
       expect(find.textContaining('冷雨【显示正则】', findRichText: true), findsOneWidget);
       final stored = await tester.runAsync(() => tavern.path(chat));
       expect(stored!.first.text, contains('冷雨'));
-      expect(stored.first.text, isNot(contains('display regex')));
+      expect(stored.first.text, isNot(contains('显示正则')));
     });
   }
 
-  testWidgets('Visual novel: the pages read each message through the display regex', (tester) async {
+  testWidgets('视觉小说: the pages read each message through the display regex', (tester) async {
     await _open(tester, _Displayed(), 'visualNovel');
     final pages = tester.widget<TavernVisualNovelView>(find.byType(TavernVisualNovelView)).pages;
     expect(pages.map((p) => p.text).join(), contains('冷雨【显示正则】'));
@@ -368,7 +368,7 @@ void main() {
     testWidgets('$layout: the reply being written shows through the display regex, a pass a beat', (tester) async {
       final tavern = _Displayed(tick: const Duration(milliseconds: 20));
       await _open(tester, tavern, layout);
-      await tester.enterText(find.byType(TextField), 'What is going on outside?');
+      await tester.enterText(find.byType(TextField), '外面怎么了？');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
 
@@ -389,7 +389,7 @@ void main() {
   testWidgets('when the display pass fails, the text shows as written', (tester) async {
     await _open(tester, _Displayed(broken: true), 'bubble');
     expect(find.textContaining('带进一阵冷雨', findRichText: true), findsOneWidget);
-    expect(find.textContaining('display regex', findRichText: true), findsNothing);
+    expect(find.textContaining('显示正则', findRichText: true), findsNothing);
   });
 }
 

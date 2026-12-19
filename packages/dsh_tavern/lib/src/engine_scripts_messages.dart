@@ -982,7 +982,7 @@ class _ScriptWorkingPage {
   final dirty = <String>{};
 }
 
-/// A detached batch plan. Field and KH Go preparation finish before the first
+/// A detached batch plan. Field and DSH preparation finish before the first
 /// SQL write; later patches see earlier planned changes but retain their
 /// originally captured target ids. Only edited pages load full state.
 class _ScriptMessagePlan {

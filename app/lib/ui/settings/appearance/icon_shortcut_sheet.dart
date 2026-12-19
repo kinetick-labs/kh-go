@@ -1,16 +1,16 @@
-// Settings › Theme › Home screen icons › Picture shortcuts: the user's own picture as a home-screen shortcut
+// 设置 › 主题 › 桌面图标 › 图片快捷方式: the user's own picture as a home-screen shortcut
 // that opens the app (lib/state/icon_shortcut_state.dart says why it's a shortcut and not the
 // icon). Pick a picture, place it in the launcher's own icon shape, name it, add it.
 //
 // ╭──────────────────────────────────────────╮
-// │ Image shortcut ×  │
+// │ 图片快捷方式                          ×  │
 // │              ╭────────╮                   │  the picture in the launcher's mask,
 // │              │  ▒▒▒▒  │                   │  drag / pinch inside it
 // │              ╰────────╯                   │
-// │           Drag or pinch to zoom · Change image │
-// │  Name [ KH Go ] │
-// │  The system does not allow... some launchers add a small badge to its corner │
-// │  [            Add to desktop ] │
+// │           拖动或双指缩放 · 换一张           │
+// │  名称  [ KH Go                       ]   │
+// │  系统不允许…部分桌面会在它的角上加一个小标  │
+// │  [            添加到桌面               ]  │
 // ╰──────────────────────────────────────────╯
 
 import 'dart:async';

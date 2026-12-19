@@ -86,10 +86,10 @@ void main() {
       ..sessions = [session('r1')]
       ..approvalCalls['call-1'] = const ToolCallPart(id: 'call-1', name: 'bash', arguments: '{"command":"echo ready"}');
     channel = FakeNotifyChannel();
-    final localConnection = HostConnection(client: localClient, label: 'Local', isLocal: true);
+    final localConnection = HostConnection(client: localClient, label: '本机', isLocal: true);
     final remoteConnection = HostConnection(
       client: remoteClient,
-      label: 'Remote',
+      label: '远程',
       isLocal: false,
       kind: HostKind.ssh,
       hostId: 'lab',
@@ -124,7 +124,7 @@ void main() {
   test('event routes to its host client and acknowledges allowOnce', () async {
     await announce();
     expect(channel.shown.single.canApprove, isTrue);
-    expect(channel.shown.single.text, 'Run: echo ready');
+    expect(channel.shown.single.text, '运行：echo ready');
     channel.actionController.add(action());
     await settle();
     expect(localClient.replies, isEmpty);
@@ -179,7 +179,7 @@ void main() {
       request,
       const ToolCallPart(id: 'call-1', name: 'bash', arguments: '{"command":"echo $key\\nnext line"}'),
     )!;
-    expect(preview.text, startsWith('Run: echo sk-12345'));
+    expect(preview.text, startsWith('运行：echo sk-12345'));
     expect(preview.text, isNot(contains('next line')));
     expect(preview.fullText, contains('next line'));
     expect(preview.fullText, isNot(contains(key.substring(8))));
@@ -191,15 +191,15 @@ void main() {
     expect(approvalPreview(request, const ToolCallPart(id: 'another', name: 'bash', arguments: '{}')), isNull);
     expect(approvalPreview(request, const ToolCallPart(id: 'call-1', name: 'bash', arguments: 'invalid')), isNull);
     for (final (tool, field, verb) in [
-      ('write', 'file_path', 'Write'),
-      ('edit', 'path', 'Edit'),
-      ('web_fetch', 'url', 'Open'),
+      ('write', 'file_path', '写入'),
+      ('edit', 'path', '修改'),
+      ('web_fetch', 'url', '打开'),
     ]) {
       final result = approvalPreview(
         ApprovalRequest(eventId: 'e', sessionId: 's', toolName: tool, callId: 'c'),
         ToolCallPart(id: 'c', name: tool, arguments: '{"$field":"target"}'),
       )!;
-      expect(result.text, '$verb: target');
+      expect(result.text, '$verb：target');
     }
   });
 

@@ -25,7 +25,7 @@ const GITHUB_URL = `https://github.com/ccch1mneyyy/dsh-go/releases/download/v${V
 const DL = 'https://dl.dshtui.com/';
 const DL_URL = `${DL}download/${VERSION}/${APK}`;
 
-function manifest(routes: unknown = ['global', 'cn', 'github'], notes = { zh: '- Chinese description', en: '- English notes' }) {
+function manifest(routes: unknown = ['global', 'cn', 'github'], notes = { zh: '- 中文说明', en: '- English notes' }) {
   return {
     schema: 1,
     version: `${VERSION}+10301000`,
@@ -167,17 +167,17 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
     }
     // One SHA-256 and size for all of them; install steps; the disclaimer.
     expect(html.match(new RegExp(SHA, 'g'))).toHaveLength(1);
-    expect(html).toContain('Same for all routes');
+    expect(html).toContain('各线路相同');
     expect(html).toContain('0.0 MB');
     expect(html).toContain('Android 8.0');
-    expect(html).toContain('Install unknown apps');
-    expect(html).toContain('Community work, not an official DeepSeek app');
+    expect(html).toContain('安装未知应用');
+    expect(html).toContain('社区作品，非 DeepSeek 官方应用');
     // What is counted, and what isn't (src/stats.ts, src/usage.ts).
-    expect(html).toContain('Privacy: we only count downloads and update checks');
-    expect(html).toContain('These statistics records contain no IPs, and accounts, conversations, and files are not collected');
-    expect(html).toContain('can be turned off in the app');
-    expect(html).toContain('Any time, Go whenever you want!');
-    expect(html).toContain('<li>Chinese description</li>');
+    expect(html).toContain('隐私：我们只统计下载和更新检查的次数');
+    expect(html).toContain('这些统计记录里没有 IP，也不收集账号、对话和文件');
+    expect(html).toContain('可在 App 里关闭');
+    expect(html).toContain('随时随刻，想go就Go！');
+    expect(html).toContain('<li>中文说明</li>');
   });
 
   it('Global by default outside mainland China', async () => {
@@ -218,7 +218,7 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
     const p = picker(html);
     expect(p.ids).toEqual([]);
     expect(p.links).toEqual([{ id: 'global', url: `/download/get?via=global&v=${VERSION}` }]);
-    expect(html).not.toContain('Same for all routes');
+    expect(html).not.toContain('各线路相同');
   });
 
   it('speaks the browser\'s language, or ?lang=', async () => {
@@ -232,7 +232,7 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
     expect(en).toContain('href="/download?lang=zh"');
     const zh = await (await fetchWorker(env, req('/download?lang=zh', { headers: { 'Accept-Language': 'en' } }))).text();
     expect(zh).toContain('<html lang="zh-CN">');
-    expect(zh).toContain('Download installer');
+    expect(zh).toContain('下载安装包');
   });
 
   it('keeps an explicit language when an old download card returns to the new release', async () => {
@@ -283,11 +283,11 @@ describe('public page (DOWNLOAD_ACCESS=public)', () => {
   it('says to open a browser inside WeChat / QQ, and when nothing is out yet', async () => {
     const { env } = await pub();
     const wechat = await (await fetchWorker(env, req('/download', { headers: { 'User-Agent': 'Mozilla/5.0 MicroMessenger/8.0.50' } }))).text();
-    expect(wechat).toContain('Open in browser');
+    expect(wechat).toContain('在浏览器打开');
     expect(wechat).not.toContain('data-route');
     resetBetaCache();
     const empty = await pub({}, null);
-    expect(await (await fetchWorker(empty.env, req('/download'))).text()).toContain('No downloadable version for now');
+    expect(await (await fetchWorker(empty.env, req('/download'))).text()).toContain('暂时没有可下载的版本');
   });
 
   it('keeps an explicit offered route when switching languages', async () => {
@@ -419,7 +419,7 @@ describe('key mode (the default)', () => {
     const p = picker(body.card);
     expect(p.checked).toBe('cn');
     expect(p.links.map((l) => l.url)).toEqual([CN_URL, body.url, GITHUB_URL]);
-    expect(body.card).toContain('<h2>Install</h2>');
+    expect(body.card).toContain('<h2>安装</h2>');
 
     resetBetaCache();
     const abroad = (await (await fetchWorker(env, unlockReq({ country: 'US', lang: 'en' }))).json()) as { selected: string; card: string };
@@ -530,8 +530,8 @@ describe('public files', () => {
 
 describe('release notes', () => {
   it('render what the changelog uses, escaped', () => {
-    expect(renderNotes('### New features\n- **Pets**: they move\n- a < b & "c"\n\nParagraph <script>alert(1)</script>')).toBe(
-      '<h3>New features</h3><ul><li><strong>Pets</strong>: they move</li><li>a &lt; b &amp; &quot;c&quot;</li></ul><p>Paragraph &lt;script&gt;alert(1)&lt;/script&gt;</p>',
+    expect(renderNotes('### 新功能\n- **宠物**：会动\n- a < b & "c"\n\n段落 <script>alert(1)</script>')).toBe(
+      '<h3>新功能</h3><ul><li><strong>宠物</strong>：会动</li><li>a &lt; b &amp; &quot;c&quot;</li></ul><p>段落 &lt;script&gt;alert(1)&lt;/script&gt;</p>',
     );
     expect(renderNotes('')).toBe('');
   });

@@ -77,7 +77,7 @@ void main() {
   Future<void> answer(WidgetTester t, String kind) async {
     await t.tap(find.text(kind == 'question' ? 'Synthetic A' : 'A'));
     await t.pump();
-    await t.tap(find.text('Send'));
+    await t.tap(find.text('发送'));
     await frames(t);
   }
 
@@ -97,7 +97,7 @@ void main() {
     };
     await c.read(dsBotProvider.notifier).refresh();
     await frames(t);
-    final send = find.ancestor(of: find.text('Send'), matching: find.byType(FilledButton));
+    final send = find.ancestor(of: find.text('发送'), matching: find.byType(FilledButton));
     expect(t.widget<FilledButton>(send).onPressed, isNotNull);
   });
   for (final failed in [false, true]) {
@@ -171,7 +171,7 @@ void main() {
         expect(old.endpoints.where((e) => e == 'state').length, before + (failed ? 0 : 1));
         if (failed) {
           old.handlers[endpoint(kind)] = (_) => true;
-          await t.tap(find.text('Send'));
+          await t.tap(find.text('发送'));
           await frames(t);
           expect(old.endpoints.where((e) => e == endpoint(kind)), hasLength(2));
         }
@@ -190,7 +190,7 @@ void main() {
       expect(next.endpoints.where((e) => e == endpoint(kind)), hasLength(1));
       oldPending.completeError(failure(kind));
       await frames(t);
-      final send = find.ancestor(of: find.text('Send'), matching: find.byType(FilledButton));
+      final send = find.ancestor(of: find.text('发送'), matching: find.byType(FilledButton));
       expect(t.widget<FilledButton>(send).onPressed, isNull);
       expect(find.byType(SnackBar), findsNothing);
       newPending.complete(true);

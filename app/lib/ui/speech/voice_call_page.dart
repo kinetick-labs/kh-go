@@ -1,8 +1,8 @@
-// Voice call: one page over the conversation, lit like Siri but quieter: a
+// 语音通话: one page over the conversation, lit like Siri but quieter: a
 // sphere of clear glass with soft colour drifting inside, the same colour
 // running faintly round the screen's edge, all of it made from the theme's
 // colour and following its light or dark (call/call_visuals.dart). Behind it a dark field, the person's own picture,
-// or Companion Cottage's character mouthing the reply (call/call_backdrop.dart). What was
+// or 伙伴小屋's character mouthing the reply (call/call_backdrop.dart). What was
 // heard and what she says arrive underneath; mute, hang up and loudspeaker sit
 // at the bottom; an approval or question the conversation waits on comes up
 // above them and is answered right here.
@@ -219,7 +219,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       keepInBackground: () async => (await callSettings.ready()).background,
       callTitle: widget.title,
     )..addListener(_changed);
-    // Changed in Call settings (or anywhere) during the call: from the next sentence on.
+    // Changed in 通话设置 (or anywhere) during the call: from the next sentence on.
     ref.listenManual(speechVoiceSettingsProvider, (_, _) => unawaited(_settleVoice()));
     ref.listenManual(voiceSettingsProvider, (_, _) => unawaited(_call.refreshRecognizer()));
     ref.listenManual(cloudAsrProvider, (_, _) => unawaited(_call.refreshRecognizer()));
@@ -368,7 +368,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
         _call.ended == CallEnd.hungUp ? const Duration(milliseconds: 380) : const Duration(milliseconds: 2600),
         () {
           if (!mounted) return;
-          // The call page itself, not a sheet open over it (Subtitles, Background).
+          // The call page itself, not a sheet open over it (字幕, 背景).
           final route = ModalRoute.of(context);
           // Already left (Back just before this): nothing of anyone else's is closed.
           if (route == null || !route.isActive) return;
@@ -829,7 +829,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
 }
 
 /// The top bar: the clock and the conversation's name in one frosted capsule,
-/// between two frosted round keys, Subtitles and Background, all three the same height.
+/// between two frosted round keys, 字幕 and 背景, all three the same height.
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,

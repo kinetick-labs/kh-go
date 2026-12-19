@@ -26,7 +26,7 @@ const manifest = {
   schema: 1,
   version: `${VERSION}+10301000`,
   publishedAt: '2026-10-30T02:00:00Z',
-  notesByLocale: { zh: '- Description', en: '- notes' },
+  notesByLocale: { zh: '- 说明', en: '- notes' },
   routes: ['global', 'cn', 'github'],
   assets: { arm64: { name: APK, size: 10, sha256: 'ab'.repeat(32) } },
 };

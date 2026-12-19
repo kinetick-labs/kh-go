@@ -65,7 +65,7 @@ void main() {
     final row = find.byKey(const ValueKey('mention-Chief'));
     final face = tester.getRect(find.descendant(of: row, matching: find.byType(BotAvatar)));
     final tag = tester.getRect(find.descendant(of: row, matching: find.byType(BotTag)));
-    final title = tester.getRect(find.text('Members'));
+    final title = tester.getRect(find.text('成员'));
     near(face.left - picker.left, picker.right - tag.right, 'row insets');
     near(title.left, face.left, 'section title on the faces\' edge');
     final rowRect = tester.getRect(row);
@@ -173,7 +173,7 @@ void main() {
     final capsule = tester.getRect(find.byType(Composer));
     final field = tester.getRect(find.byType(TextField));
     near(field.left - capsule.left, 18, 'text starts without an empty key');
-    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, 'Message Writer…');
+    expect(tester.widget<TextField>(find.byType(TextField)).decoration!.hintText, '给 Writer 发消息…');
     final send = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.send), matching: find.byType(AnimatedContainer)).first,
     );
@@ -185,13 +185,13 @@ void main() {
 
   testWidgets('new rows align with the avatar rows', (tester) async {
     await pump(tester, const BotsPage());
-    for (final (add, title) in [('New bot', 'Chief'), ('New group', 'Launch event')]) {
+    for (final (add, title) in [('新建 Bot', 'Chief'), ('新建群聊', '发布会')]) {
       near(tester.getRect(find.text(add)).left, tester.getRect(find.text(title)).left, 'title edges');
       final addRow = find.widgetWithText(ListPageRow, add);
       final row = find.widgetWithText(ListPageRow, title);
       final icon = tester.getRect(find.descendant(of: addRow, matching: find.byType(Icon)).first);
       final avatar = tester.getRect(
-        find.descendant(of: row, matching: find.byType(add == 'New bot' ? BotAvatar : RoomAvatar)).first,
+        find.descendant(of: row, matching: find.byType(add == '新建 Bot' ? BotAvatar : RoomAvatar)).first,
       );
       near(icon.center.dx, avatar.center.dx, 'leading centres');
     }
@@ -201,8 +201,8 @@ void main() {
     await pump(tester, const RoomChatPage(roomId: 'r1'), transport: approvalTransport());
     final card = tester.getRect(find.byType(GroupApprovalCard));
     final composer = tester.getRect(find.byType(Composer));
-    final a = tester.getRect(find.widgetWithText(OutlinedButton, 'Decline'));
-    final b = tester.getRect(find.widgetWithText(FilledButton, 'Allow once'));
+    final a = tester.getRect(find.widgetWithText(OutlinedButton, '拒绝'));
+    final b = tester.getRect(find.widgetWithText(FilledButton, '允许本次'));
     near(card.left, composer.left, 'card and composer left');
     near(card.right, composer.right, 'card and composer right');
     near(a.left - card.left, 16, 'left padding');
@@ -224,7 +224,7 @@ void main() {
       ),
     );
     final title = tester.getRect(find.byKey(const ValueKey('bot-title')));
-    final status = tester.getRect(find.text('3 members'));
+    final status = tester.getRect(find.text('3 位成员'));
     expect(status.top, greaterThanOrEqualTo(title.top));
     expect(status.bottom, lessThanOrEqualTo(title.bottom));
     expect(tester.takeException(), isNull);

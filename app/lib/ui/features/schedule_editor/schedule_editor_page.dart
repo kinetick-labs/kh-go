@@ -1,11 +1,11 @@
-// New / Edit automation task (a form page): name, instruction,
-// the run time (repeat choice, clock, days, interval, date, Advanced cron, time
+// 新建 / 编辑自动化任务 (a form page): name, instruction,
+// the run time (repeat choice, clock, days, interval, date, 高级 cron, time
 // zone) with a live description and the next runs, and — for a new task —
 // where it runs (conversation, workspace, model). One pinned primary button.
 //
 // Edits go through `schedule/update` (the stored record as `expected`, a
 // `change` only when the run time changed). The Host has no create Remote:
-// like the official "New", a new task is created by the conversation's
+// like the official 「新建」, a new task is created by the conversation's
 // model with `schedule_create`, from an exact request this page writes; the
 // page waits for the task to appear in the catalog.
 
@@ -758,7 +758,7 @@ String scheduleUpdateError(String? code) => switch (code) {
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
 
-/// Seven round keys, Mon... Sun, spread edge to edge with equal gaps.
+/// Seven round keys, 一 … 日, spread edge to edge with equal gaps.
 class WeekdayPicker extends StatelessWidget {
   const WeekdayPicker({super.key, required this.selected, required this.onChanged});
 
@@ -791,7 +791,7 @@ class WeekdayPicker extends StatelessWidget {
   }
 }
 
-///  "Interval": a number and its unit.
+/// 「间隔」: a number and its unit.
 class IntervalRow extends StatelessWidget {
   const IntervalRow({
     super.key,
@@ -853,7 +853,7 @@ class IntervalRow extends StatelessWidget {
   }
 }
 
-///  "Advanced": the raw five-field expression, checked as it is typed.
+/// 「高级」: the raw five-field expression, checked as it is typed.
 class CronField extends StatelessWidget {
   const CronField({super.key, required this.controller, required this.enabled, required this.onChanged});
 

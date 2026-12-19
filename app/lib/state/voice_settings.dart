@@ -6,8 +6,8 @@ import 'android_features.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 
-/// How Voice Input listens. [deepseek]: DeepSeek's recognizer (the signed-in account or
-/// the API key); [cloud]: an OpenAI-compatible service set up in Settings › Voice; auto
+/// How 语音输入 listens. [deepseek]: DeepSeek's recognizer (the signed-in account or
+/// the API key); [cloud]: an OpenAI-compatible service set up in 设置 › 语音; auto
 /// uses DeepSeek's when someone can pay for it, else as before.
 enum VoiceMode { auto, deepseek, system, engine, cloud }
 

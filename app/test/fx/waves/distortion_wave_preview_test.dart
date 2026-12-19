@@ -49,11 +49,11 @@ class _Home extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Work',
+              '工作',
               style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: ink),
             ),
             const SizedBox(height: 18),
-            for (final line in ['Organize this week’s meeting notes', 'Split the expense reports into three categories', 'Write an onboarding guide for a new colleague', 'Check why the build got slower'])
+            for (final line in ['整理这周的会议纪要', '把报销单拆成三类', '给新同事写一份上手说明', '检查一下构建为什么变慢'])
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
@@ -69,7 +69,7 @@ class _Home extends StatelessWidget {
                 borderRadius: BorderRadius.circular(29),
               ),
               alignment: Alignment.center,
-              child: const Text('Enter the companion cabin', style: TextStyle(fontSize: 17, color: Colors.white)),
+              child: const Text('进入伙伴小屋', style: TextStyle(fontSize: 17, color: Colors.white)),
             ),
           ],
         ),
@@ -111,11 +111,11 @@ class _Room extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            'Companion Cabin',
+            '伙伴小屋',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: ink),
           ),
           const SizedBox(height: 12),
-          Text('What would you like to talk about today?', style: TextStyle(fontSize: 16, color: ink.withValues(alpha: 0.7))),
+          Text('今天想聊点什么?', style: TextStyle(fontSize: 16, color: ink.withValues(alpha: 0.7))),
         ],
       ),
     );

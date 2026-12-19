@@ -18,12 +18,12 @@ const _request = UserQuestionRequest(
   eventId: 'question-event',
   sessionId: 's1',
   waitCallId: 'question-call',
-  questions: [UserQuestion(id: 'submit', question: 'Submit now?', header: 'Submit confirmation')],
+  questions: [UserQuestion(id: 'submit', question: '现在提交吗？', header: '提交确认')],
 );
 
 const _arguments = {
   'questions': [
-    {'id': 'submit', 'question': 'Submit now?', 'header': 'Submit confirmation'},
+    {'id': 'submit', 'question': '现在提交吗？', 'header': '提交确认'},
   ],
 };
 
@@ -34,7 +34,7 @@ Map<String, Object?> _answer(String text) => {
 };
 
 ToolChatItem _tool({Object? result, ToolStatus status = ToolStatus.succeeded, String name = 'ask_user_question'}) =>
-    tool('question-call', name, _arguments, status: status, result: jsonEncode(result ?? _answer('Run tests first')));
+    tool('question-call', name, _arguments, status: status, result: jsonEncode(result ?? _answer('先运行测试')));
 
 ChatTranscript _history() {
   final transcript = ChatTranscript();
@@ -56,7 +56,7 @@ ChatTranscript _history() {
       'role': 'tool',
       'toolCallId': 'question-call',
       'content': [
-        {'type': 'text', 'text': jsonEncode(_answer('Run tests first'))},
+        {'type': 'text', 'text': jsonEncode(_answer('先运行测试'))},
       ],
     },
   });
@@ -176,8 +176,8 @@ void main() {
       'ask_user_question',
       {
         'questions': [
-          {'id': 'db', 'question': 'Database'},
-          {'id': 'delivery', 'question': 'Delivery requirements'},
+          {'id': 'db', 'question': '数据库'},
+          {'id': 'delivery', 'question': '交付要求'},
         ],
       },
       result: jsonEncode({
@@ -185,9 +185,9 @@ void main() {
           {
             'id': 'db',
             'selected': ['SQLite', 'PostgreSQL'],
-            'custom': 'Keep old data',
+            'custom': '保留旧数据',
           },
-          {'id': 'delivery', 'selected': [], 'custom': 'Run tests first'},
+          {'id': 'delivery', 'selected': [], 'custom': '先运行测试'},
         ],
       }),
     );
@@ -199,10 +199,10 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('Answered'), findsOneWidget);
-    expect(find.text('SQLite\nPostgreSQL\nKeep old data'), findsOneWidget);
-    expect(find.text('Delivery requirements'), findsOneWidget);
-    expect(find.text('Run tests first'), findsOneWidget);
+    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('SQLite\nPostgreSQL\n保留旧数据'), findsOneWidget);
+    expect(find.text('交付要求'), findsOneWidget);
+    expect(find.text('先运行测试'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -218,29 +218,29 @@ void main() {
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
     final field = find.descendant(of: find.byType(Composer), matching: find.byType(TextField));
-    await tester.enterText(field, 'Run tests first');
+    await tester.enterText(field, '先运行测试');
     await pumpFrames(tester, 2);
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
     final controller = harness.controllers['s1']!;
     expect(controller.answers.single.$1.eventId, _request.eventId);
-    expect(controller.answers.single.$2.single.custom, 'Run tests first');
+    expect(controller.answers.single.$2.single.custom, '先运行测试');
     expect(controller.sent, isEmpty);
-    expect(find.text('Answered'), findsNothing, reason: 'an RPC acknowledgement alone is not a saved answer');
+    expect(find.text('已回答'), findsNothing, reason: 'an RPC acknowledgement alone is not a saved answer');
     controller.emit(_restored());
     await pumpFrames(tester);
-    expect(find.text('Answered'), findsOneWidget);
-    expect(find.text('Run tests first'), findsOneWidget);
-    expect(find.text('Sending text will answer the pending question'), findsNothing);
+    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('先运行测试'), findsOneWidget);
+    expect(find.text('发送文字将回答待答问题'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await pumpFrames(tester);
     final replay = ChatHarness(session: 's1', states: {'s1': _restored()});
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: replay.overrides));
     await pumpFrames(tester);
-    expect(find.text('Answered'), findsOneWidget);
-    expect(find.text('Submit confirmation'), findsOneWidget);
-    expect(find.text('Run tests first'), findsOneWidget);
+    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('提交确认'), findsOneWidget);
+    expect(find.text('先运行测试'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -260,7 +260,7 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      expect(find.text('Answered'), findsOneWidget);
+      expect(find.text('已回答'), findsOneWidget);
       expect(find.text(value), findsNothing);
       expect(find.bySemanticsLabel(value.substring(0, 8) + '*' * (value.length - 8)), findsOneWidget);
       expect(find.bySemanticsLabel(value), findsNothing);

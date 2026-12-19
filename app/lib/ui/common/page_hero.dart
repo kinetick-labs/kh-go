@@ -7,12 +7,12 @@ import '../theme/theme.dart';
 ///
 /// ```dart
 /// AppPage(
-///   title: 'Engine',                       // shown in the bar once the hero is gone
+///   title: '引擎',                       // shown in the bar once the hero is gone
 ///   hero: PageHero(
 ///     leading: EngineRing(...),
-///     title: 'Local engine',
-///     subtitle: const Text('Running · KH Go 0.2.1'),
-///     stats: const [('2 hours', 'Running'), ('34', 'Chats'), ('1.2 GB', 'Used')],
+///     title: '本机引擎',
+///     subtitle: const Text('运行中 · DSH 0.2.1'),
+///     stats: const [('2 小时', '已运行'), ('34', '对话'), ('1.2 GB', '占用')],
 ///   ),
 ///   slivers: [...],
 /// )
@@ -21,7 +21,7 @@ import '../theme/theme.dart';
 /// Inside [AppPage.hero] it fades out as the page scrolls and the page title
 /// moves into the bar; on its own it is a plain header.
 ///
-/// [stats] values are `(value, label)`. A value like `12 min` is split into the
+/// [stats] values are `(value, label)`. A value like `12 分钟` is split into the
 /// number (tabular figures) and a smaller, quieter unit.
 class PageHero extends StatelessWidget {
   const PageHero({
@@ -120,7 +120,7 @@ class HeroStat extends StatelessWidget {
   final String value;
   final String label;
 
-  /// `12 minutes`, `1.2 GB`, `85%` → number + unit. The unit must start with a
+  /// `12 分钟`, `1.2 GB`, `85%` → number + unit. The unit must start with a
   /// non-digit, so a bare `34` or `3080` stays whole; nor with `-` / `+`, so a
   /// version like `0.2.1-rc.2` stays whole too.
   static final _numberThenUnit = RegExp(r'^([0-9][0-9.,:]*)(\s*)([^0-9\s.,:+\-].*)$');
@@ -138,7 +138,7 @@ class HeroStat extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(text: match.group(1), style: numberStyle),
-                // Keep the author's spacing: `2 hours` has a space, `85%` none.
+                // Keep the author's spacing: `2 小时` has a space, `85%` none.
                 TextSpan(text: '${match.group(2)}${match.group(3)}', style: unitStyle),
               ],
             ),

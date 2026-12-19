@@ -1,4 +1,4 @@
-// Recognizers in the cloud for Voice input and Voice call: DeepSeek's (the signed-in
+// Recognizers in the cloud for 语音输入 and 语音通话: DeepSeek's (the signed-in
 // account or the API key, deepseek_speech.dart), or an OpenAI-compatible
 // `/audio/transcriptions` service the person set up (speech_settings.dart).
 // Both take a whole recording; nothing is recognized while still speaking.
@@ -183,7 +183,7 @@ class EngineVoiceCloud implements VoiceCloud {
   }
 }
 
-/// The recognizer a Voice call uses: it needs one that takes a recording (the
+/// The recognizer a 语音通话 uses: it needs one that takes a recording (the
 /// phone's own service can't). The chosen mode's first, then DeepSeek's, then
 /// the engine's voice model.
 final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {

@@ -1,6 +1,6 @@
-// Goldens (light + dark) of Plugins: the installed list, the market as
+// Goldens (light + dark) of 插件: the installed list, the market as
 // app-store rows, and the detail sheet with its head, the three figures and
-// the one primary button, and the Uninstalled undo notice. Regenerate with
+// the one primary button, and the 已卸载 undo notice. Regenerate with
 // `flutter test --update-goldens test/plugins/plugins_golden_test.dart`.
 
 import 'package:dsh_app/ui/plugins/market_tab.dart';
@@ -47,14 +47,14 @@ void main() {
 
       testWidgets('market', (tester) async {
         await pump(tester, PluginsTab.market, brightness);
-        await tester.tap(find.text('Community'));
+        await tester.tap(find.text('社区目录'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plugins_market_$mode.png'));
       });
 
       testWidgets('detail sheet', (tester) async {
         await pump(tester, PluginsTab.market, brightness);
-        await tester.tap(find.text('Community'));
+        await tester.tap(find.text('社区目录'));
         await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(
@@ -66,18 +66,18 @@ void main() {
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plugins_detail_$mode.png'));
       });
 
-      // uninstall confirmed: the row leaves at once and "Uninstalled..." with Undo stands
+      // 卸载 confirmed: the row leaves at once and 已卸载「…」 with 撤销 stands
       // for the undo window (nothing has reached the Host yet).
       testWidgets('uninstall undo', (tester) async {
         await pump(tester, PluginsTab.installed, brightness);
         await tester.tap(find.text('dsh-approval-gate'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Uninstall'));
+        await tester.tap(find.widgetWithText(OutlinedButton, '卸载'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
+        await tester.tap(find.widgetWithText(FilledButton, '卸载'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plugins_uninstall_undo_$mode.png'));
-        await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+        await tester.tap(find.widgetWithText(SnackBarAction, '撤销'));
         await tester.pumpAndSettle();
         expect(carrier.argsOf('pluginManager/removeBundle'), isEmpty);
       });

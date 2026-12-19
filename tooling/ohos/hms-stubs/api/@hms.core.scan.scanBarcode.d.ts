@@ -1,4 +1,4 @@
-// Unofficial; only for checking caller logic. Source: Huawei developer docs scanBarcode (default UI barcode scan); ultimately subject to compilation against the real HMS SDK.
+// 非官方，只为检查调用方逻辑。来源：华为开发者文档 scanBarcode（默认界面扫码）；最终以真实 HMS SDK 编译为准。
 // NONOFFICIAL stub: only startScanForResult (Promise form) and the fields the caller uses.
 import common from '@ohos.app.ability.common';
 import scanCore from './@hms.core.scan.scanCore';

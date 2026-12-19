@@ -1,4 +1,4 @@
-// Paste on a field. Android reads Flutter's clipboard as ever. A plain HarmonyOS
+// 粘贴 on a field. Android reads Flutter's clipboard as ever. A plain HarmonyOS
 // package can't: the system's own paste button has to say yes first, in a window
 // of its own ([PasteReader]), so a read can come back with nothing for several
 // reasons, and can outlive what it was for.

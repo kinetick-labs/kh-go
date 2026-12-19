@@ -1,4 +1,4 @@
-// Deterministic procedural DNA model for the 3D Whale Island diorama ("Whale Island").
+// Deterministic procedural DNA model for the 3D Whale Island diorama ("鲸屿").
 //
 // All nine trait enums, wire IDs, order, and JSON field names are kept
 // byte-for-byte identical with `tooling/whale-island/src/dna.js` and
@@ -13,12 +13,12 @@ const int whaleIslandDnaSchemaVersion = 1;
 
 // l10n:keep-begin Pure-Dart bilingual trait labels for DNA tags and non-UI callers.
 enum WhaleIslandTheme {
-  creamStudio('cream_studio', 'Cream studio', 'Cream Studio', 0xFF2B221E, 0xFFF3E2C7, 0xFFD9A76A),
-  midnightGalaxy('midnight_galaxy', 'Stargazing Observatory', 'Midnight Galaxy', 0xFF0E162B, 0xFF1F2D54, 0xFFD6B56E),
-  forestLetter('forest_letter', 'Forest study', 'Forest Letter', 0xFF14231C, 0xFF294335, 0xFFCFA764),
-  sunsetAmber('sunset_amber', 'Sunset Amber Hall', 'Sunset Amber', 0xFF2B1816, 0xFF6B3626, 0xFFF0A860),
-  deepseaCabin('deepsea_cabin', 'Deep sea wooden cabin', 'Deepsea Cabin', 0xFF0B1C2B, 0xFF16384E, 0xFF6CC7D9),
-  sakuraLoft('sakura_loft', 'Cherry mist tea house', 'Sakura Loft', 0xFF2B1C26, 0xFF5A374C, 0xFFF2B3C6);
+  creamStudio('cream_studio', '奶油画室', 'Cream Studio', 0xFF2B221E, 0xFFF3E2C7, 0xFFD9A76A),
+  midnightGalaxy('midnight_galaxy', '星空观测站', 'Midnight Galaxy', 0xFF0E162B, 0xFF1F2D54, 0xFFD6B56E),
+  forestLetter('forest_letter', '林间书屋', 'Forest Letter', 0xFF14231C, 0xFF294335, 0xFFCFA764),
+  sunsetAmber('sunset_amber', '落日琥珀馆', 'Sunset Amber', 0xFF2B1816, 0xFF6B3626, 0xFFF0A860),
+  deepseaCabin('deepsea_cabin', '深海木舱', 'Deepsea Cabin', 0xFF0B1C2B, 0xFF16384E, 0xFF6CC7D9),
+  sakuraLoft('sakura_loft', '樱雾茶寮', 'Sakura Loft', 0xFF2B1C26, 0xFF5A374C, 0xFFF2B3C6);
 
   const WhaleIslandTheme(
     this.wireId,
@@ -48,10 +48,10 @@ enum WhaleIslandTheme {
 }
 
 enum WhaleIslandLayout {
-  classicStudio('classic_studio', 'Classic study', 'Classic Studio'),
-  windowDesk('window_desk', 'Window desk', 'Window Desk'),
-  cozyLoft('cozy_loft', 'Warm living room', 'Cozy Loft'),
-  collectorGallery('collector_gallery', 'Collection gallery', 'Collector Gallery');
+  classicStudio('classic_studio', '经典书房', 'Classic Studio'),
+  windowDesk('window_desk', '临窗书桌', 'Window Desk'),
+  cozyLoft('cozy_loft', '暖阁客厅', 'Cozy Loft'),
+  collectorGallery('collector_gallery', '藏品画廊', 'Collector Gallery');
 
   const WhaleIslandLayout(this.wireId, this.labelZh, this.labelEn);
 
@@ -71,9 +71,9 @@ enum WhaleIslandLayout {
 }
 
 enum WhaleIslandWindowStyle {
-  archedFrench('arched_french', 'French arch window', 'Arched French'),
-  portholeBrass('porthole_brass', 'Brass porthole', 'Brass Porthole'),
-  bayLattice('bay_lattice', 'Grille bay window', 'Bay Lattice');
+  archedFrench('arched_french', '法式拱窗', 'Arched French'),
+  portholeBrass('porthole_brass', '黄铜舷窗', 'Brass Porthole'),
+  bayLattice('bay_lattice', '格栅飘窗', 'Bay Lattice');
 
   const WhaleIslandWindowStyle(this.wireId, this.labelZh, this.labelEn);
 
@@ -93,14 +93,14 @@ enum WhaleIslandWindowStyle {
 }
 
 enum WhaleIslandWhalePalette {
-  deepyRoyal('deepy_royal', 'Deep Sea Royal Blue Whale', 'Deepy Royal', 0xFF3E6AE1, 0xFFF3F6FC),
-  sakuraMochi('sakura_mochi', 'Cherry Blossom Mochi Whale', 'Sakura Mochi', 0xFFF2A7BE, 0xFFFFF6F8),
-  matchaMint('matcha_mint', 'Matcha Mint Whale', 'Matcha Mint', 0xFF83BFA0, 0xFFF4FBF7),
-  taroLavender('taro_lavender', 'Taro Lavender Whale', 'Taro Lavender', 0xFFA896E6, 0xFFF7F4FF),
-  honeyButter('honey_butter', 'Honey Cream Whale', 'Honey Butter', 0xFFEBC173, 0xFFFFFAF0),
-  glacierCyan('glacier_cyan', 'Glacier Clear Blue Whale', 'Glacier Cyan', 0xFF6BC4DB, 0xFFF2FBFE),
-  midnightInk('midnight_ink', 'Starry Night Ink Blue Whale', 'Midnight Ink', 0xFF2D3C63, 0xFFECF1FA),
-  peachSunset('peach_sunset', 'White Peach Sunset Whale', 'Peach Sunset', 0xFFF19D7E, 0xFFFFF6F2);
+  deepyRoyal('deepy_royal', '深海皇家蓝鲸', 'Deepy Royal', 0xFF3E6AE1, 0xFFF3F6FC),
+  sakuraMochi('sakura_mochi', '樱花麻薯鲸', 'Sakura Mochi', 0xFFF2A7BE, 0xFFFFF6F8),
+  matchaMint('matcha_mint', '抹茶薄荷鲸', 'Matcha Mint', 0xFF83BFA0, 0xFFF4FBF7),
+  taroLavender('taro_lavender', '芋泥薰衣草鲸', 'Taro Lavender', 0xFFA896E6, 0xFFF7F4FF),
+  honeyButter('honey_butter', '蜂蜜奶油鲸', 'Honey Butter', 0xFFEBC173, 0xFFFFFAF0),
+  glacierCyan('glacier_cyan', '冰川晴蓝鲸', 'Glacier Cyan', 0xFF6BC4DB, 0xFFF2FBFE),
+  midnightInk('midnight_ink', '星夜墨蓝鲸', 'Midnight Ink', 0xFF2D3C63, 0xFFECF1FA),
+  peachSunset('peach_sunset', '白桃晚霞鲸', 'Peach Sunset', 0xFFF19D7E, 0xFFFFF6F2);
 
   const WhaleIslandWhalePalette(this.wireId, this.labelZh, this.labelEn, this.bodyArgb, this.bellyArgb);
 
@@ -122,11 +122,11 @@ enum WhaleIslandWhalePalette {
 }
 
 enum WhaleIslandWhaleAccessory {
-  starryCap('starry_cap', 'Star nightcap', 'Starry Cap'),
-  goldCrown('gold_crown', 'Gilded Mini Crown', 'Gold Crown'),
-  beretArtist('beret_artist', 'Painter Beret', 'Artist Beret'),
-  sproutLeaf('sprout_leaf', 'Sprout leaf', 'Sprout Leaf'),
-  sleepMask('sleep_mask', 'Cloud eye mask', 'Sleep Mask');
+  starryCap('starry_cap', '星星睡帽', 'Starry Cap'),
+  goldCrown('gold_crown', '鎏金小王冠', 'Gold Crown'),
+  beretArtist('beret_artist', '画家贝雷帽', 'Artist Beret'),
+  sproutLeaf('sprout_leaf', '嫩芽小叶', 'Sprout Leaf'),
+  sleepMask('sleep_mask', '云朵眼罩', 'Sleep Mask');
 
   const WhaleIslandWhaleAccessory(this.wireId, this.labelZh, this.labelEn);
 
@@ -146,12 +146,12 @@ enum WhaleIslandWhaleAccessory {
 }
 
 enum WhaleIslandAccentPalette {
-  terracottaOat('terracotta_oat', 'Terracotta oatmeal', 'Terracotta Oat', 0xFFC96D4B),
-  emeraldBrass('emerald_brass', 'Emerald Brass', 'Emerald Brass', 0xFF2E8B6E),
-  nordicCobalt('nordic_cobalt', 'Nordic cobalt blue', 'Nordic Cobalt', 0xFF3E66B5),
-  dustyRose('dusty_rose', 'Smoky pink rose', 'Dusty Rose', 0xFFC47A8A),
-  mustardWalnut('mustard_walnut', 'Mustard walnut', 'Mustard Walnut', 0xFFD19A36),
-  sageLinen('sage_linen', 'Sage Linen', 'Sage Linen', 0xFF7B9B82);
+  terracottaOat('terracotta_oat', '陶土燕麦', 'Terracotta Oat', 0xFFC96D4B),
+  emeraldBrass('emerald_brass', '祖母绿黄铜', 'Emerald Brass', 0xFF2E8B6E),
+  nordicCobalt('nordic_cobalt', '北欧钴蓝', 'Nordic Cobalt', 0xFF3E66B5),
+  dustyRose('dusty_rose', '烟粉玫瑰', 'Dusty Rose', 0xFFC47A8A),
+  mustardWalnut('mustard_walnut', '芥末胡桃', 'Mustard Walnut', 0xFFD19A36),
+  sageLinen('sage_linen', '鼠尾草亚麻', 'Sage Linen', 0xFF7B9B82);
 
   const WhaleIslandAccentPalette(this.wireId, this.labelZh, this.labelEn, this.accentArgb);
 
@@ -172,10 +172,10 @@ enum WhaleIslandAccentPalette {
 }
 
 enum WhaleIslandPlantStyle {
-  monstera('monstera', 'Monstera', 'Monstera'),
-  fiddleCactus('fiddle_cactus', 'Fiddle-leaf Fig Cactus', 'Fiddle Cactus'),
-  oliveTree('olive_tree', 'Olive potted plant', 'Olive Tree'),
-  bonsaiPine('bonsai_pine', 'Pine bonsai', 'Bonsai Pine');
+  monstera('monstera', '龟背竹', 'Monstera'),
+  fiddleCactus('fiddle_cactus', '琴叶榕仙人掌', 'Fiddle Cactus'),
+  oliveTree('olive_tree', '橄榄盆栽', 'Olive Tree'),
+  bonsaiPine('bonsai_pine', '松柏盆景', 'Bonsai Pine');
 
   const WhaleIslandPlantStyle(this.wireId, this.labelZh, this.labelEn);
 
@@ -195,10 +195,10 @@ enum WhaleIslandPlantStyle {
 }
 
 enum WhaleIslandHeroProp {
-  vinylTurntable('vinyl_turntable', 'Vinyl record player', 'Vinyl Turntable'),
-  brassTelescope('brass_telescope', 'Brass Telescope', 'Brass Telescope'),
-  shipBottle('ship_bottle', 'Ship in a Glass Bottle', 'Ship in a Bottle'),
-  retroArcade('retro_arcade', 'Retro mini arcade', 'Retro Arcade');
+  vinylTurntable('vinyl_turntable', '黑胶唱机', 'Vinyl Turntable'),
+  brassTelescope('brass_telescope', '黄铜望远镜', 'Brass Telescope'),
+  shipBottle('ship_bottle', '玻璃瓶帆船', 'Ship in a Bottle'),
+  retroArcade('retro_arcade', '复古迷你街机', 'Retro Arcade');
 
   const WhaleIslandHeroProp(this.wireId, this.labelZh, this.labelEn);
 
@@ -218,9 +218,9 @@ enum WhaleIslandHeroProp {
 }
 
 enum WhaleIslandMood {
-  night('night', 'Late night', 'Night'),
-  sunset('sunset', 'Sunset', 'Sunset'),
-  morning('morning', 'Morning', 'Morning');
+  night('night', '深夜', 'Night'),
+  sunset('sunset', '落日', 'Sunset'),
+  morning('morning', '清晨', 'Morning');
 
   const WhaleIslandMood(this.wireId, this.labelZh, this.labelEn);
 

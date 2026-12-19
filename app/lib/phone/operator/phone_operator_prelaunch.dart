@@ -61,8 +61,8 @@ PhoneLaunchApp? phoneLaunchApp(String goal, String text) => phoneLaunchSelection
     final operand = quotedToken ?? literal;
     if (instruction == literal) return true;
     final target = '(${word(operand)})';
-    // “View in WeChat…” / “Open Maps, then…”. In particular, a leading
-    // subordinate “Before opening Maps, …” does not identify the first action.
+    // “在微信里查看…” / “打开 Maps，然后…”. In particular, a leading
+    // subordinate “打开 Maps 前，…” does not identify the first action.
     final direct = RegExp(directPrefix + target, caseSensitive: false).firstMatch(instruction);
     if (direct?.group(1) == operand) {
       final tail = instruction.substring(direct!.end).trim();
@@ -177,7 +177,7 @@ class PhoneOperatorPrelaunch {
           matchesApp: _matchesApp,
           screen: result.screen,
           verifies: (_) => false,
-          notice: 'The target app is already open, and the launch receipt has no readable elements. Please verify against the new screen; do not open it again.', // l10n:keep
+          notice: '目标应用已打开，启动回执没有可读元素。请根据新屏幕核对，不要重复打开。', // l10n:keep
         ));
         return;
       }
@@ -197,7 +197,7 @@ class PhoneOperatorPrelaunch {
               matchesApp: _matchesApp,
               screen: result.screen,
               verifies: verifies,
-              notice: 'The target app is already open, but the opening step’s expectation was not verified. Please check the current screen; do not open it again.', // l10n:keep
+              notice: '目标应用已打开，但打开步骤的预期未核实。请核对当前屏幕，不要重复打开。', // l10n:keep
             ));
             return;
           }

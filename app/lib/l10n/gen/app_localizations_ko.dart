@@ -1839,7 +1839,7 @@ class L10nKo extends L10n {
   String get agentBackendGroup => '에이전트 엔진';
 
   @override
-  String get agentBackendDsh => 'KH Go';
+  String get agentBackendDsh => 'DSH';
 
   @override
   String get agentBackendDshSubtitle => 'KH Go 기본 내장';
@@ -20461,7 +20461,7 @@ class L10nKo extends L10n {
   String get phoneSelfCheckTechnicalDetails => '기술 상세';
 
   @override
-  String get phoneLocalOcrSummary => '기기 내 인식 · 결과가 모델로 전송될 수 있으며 SDK가 사용 통계를 수집해요.';
+  String get phoneLocalOcrSummary => '기기 내 로컬 모델로 인식하며 결과가 모델로 전송될 수 있어요.';
 
   @override
   String get phoneLocalOcrPrivacyDetails => '개인정보 상세';
@@ -20705,12 +20705,11 @@ class L10nKo extends L10n {
   String get phoneLocalOcrUnknown => '지금은 로컬 텍스트 인식 설정을 읽을 수 없어요. 새로고침한 뒤 다시 시도해 주세요.';
 
   @override
-  String get phoneLocalOcrDisclosure =>
-      '인식은 기기 내에서 완료되며 스크린샷과 텍스트는 Google로 전송되지 않아요. Google SDK는 기기 모델, 앱 버전, 소요 시간 같은 통계를 수집해요.';
+  String get phoneLocalOcrDisclosure => '함께 제공되는 PP-OCRv4 모델로 기기 내에서 인식해요. 스크린샷과 텍스트는 설정한 모델로 보내지 않는 한 이 휴대폰에 남아요.';
 
   @override
   String get phoneLocalOcrDetails =>
-      '기본값은 켜짐이에요. 끄면 텍스트 인식 SDK를 로드하거나 초기화하지 않으며 새 인식을 시작하지 않아요(진행 중인 작업은 마무리될 수 있어요). 원격 QR 페어링은 필요할 때 공용 SDK를 독립적으로 초기화할 뿐 텍스트 인식을 켜지 않아요.\n\n스크린샷과 인식된 텍스트는 설정한 모델로 전송될 수 있어요. 꺼도 SDK가 삭제되지는 않으며 이전에 수집된 SDK 통계가 지워지거나 전송이 중단된다고 보장하지 않아요.';
+      '기본값은 켜짐이에요. 끄면 모델을 불러오지 않고 새 인식도 시작하지 않아요(진행 중인 작업은 마무리될 수 있어요). Remote QR 페어링은 zxing-cpp를 따로 사용하며 문자 인식을 켜지 않아요.\n\n스크린샷과 인식된 텍스트는 설정한 모델로 전송될 수 있어요. 모델은 APK에 남아 있으므로 다시 켜도 다운로드가 필요 없어요.';
 
   @override
   String get phoneBackgroundParallelTitle => '백그라운드 작업 한도';
@@ -27109,11 +27108,10 @@ class L10nKo extends L10n {
       '엔진이 기기에서 실행된다고 해서 모델이 오프라인으로 동작하는 것은 아니에요. 클라우드 모델, 원격 호스트, 서드파티 플러그인은 해당 서비스로 데이터를 전송할 수 있으며, 화면 읽기 등의 기능을 켜면 화면 내용이 선택한 모델로 전달될 수 있어요.';
 
   @override
-  String get shellUsagePrivacyStats => '익명 사용 통계는 기본적으로 켜져 있으며 대화, 파일, 계정 정보는 포함되지 않아요. \'설정 › 개인정보 및 공유\'에서 끌 수 있어요.';
+  String get shellUsagePrivacyStats => 'KH Go는 사용 통계를 보내지 않아요. 이 빌드에는 분석이나 텔레메트리 SDK가 없어요.';
 
   @override
-  String get shellUsagePrivacyAndroid =>
-      '익명 통계를 꺼도 Android에서는 기본 일일 활성 수가 집계돼요. 텍스트 인식과 QR 페어링은 Google ML Kit를 사용하며, 이 스위치와 무관하게 SDK 자체 지표를 Google에 전송할 수 있어요.';
+  String get shellUsagePrivacyAndroid => '텍스트 인식과 QR 페어링은 로컬 모델로 완전히 기기 내에서 실행되며 Google SDK를 연결하지 않아요.';
 
   @override
   String get shellSearchChats => '채팅 검색';
@@ -34570,8 +34568,7 @@ class L10nKo extends L10n {
   String get usageStatsSection => 'KH Go 개선';
 
   @override
-  String get usageStatsFooter =>
-      '기능 사용 횟수, 토큰 사용량, 기기/버전 정보만 집계하며 대화, 캐릭터 카드, 파일, 계정은 포함되지 않아요. Google ML Kit SDK 통계에는 영향을 주지 않아요.';
+  String get usageStatsFooter => 'KH Go 기능 사용 횟수, 토큰 사용량, 기기/버전 정보만 집계하며 대화, 캐릭터 카드, 파일, 계정은 포함되지 않아요. 이 기기에서만 실행돼요.';
 
   @override
   String get usageNoticeBody => '대화나 개인 정보는 포함되지 않으며 언제든 끌 수 있어요';

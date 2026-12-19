@@ -1,8 +1,8 @@
 // From a plugin's native configuration page to KH Go Web, which edits the same
 // configuration through its own page: never while a save is reloading the
 // plugin (it would land on a plugin in the middle of its reload), held edits
-// asked about and dropped before going (kept, a later Save would write them
-// over what was set there), and the form's own "Edit this item on the web" rows going
+// asked about and dropped before going (kept, a later 保存 would write them
+// over what was set there), and the form's own 「在网页版编辑此项」 rows going
 // the same way, to the plugin's card rather than to an entry id no card has.
 
 import 'dart:async';
@@ -29,16 +29,16 @@ const _primary = ValueKey('plugin-config-primary');
 const _status = ValueKey('plugin-config-status');
 
 /// The weather plugin's card on KH Go Web's Plugins page.
-const _card = ['Weather', 'Weather', '@acme/dsh-weather'];
+const _card = ['天气', 'Weather', '@acme/dsh-weather'];
 
-/// Weather with one more field the app can't draw (a number or a word): KH Go
+/// 天气 with one more field the app can't draw (a number or a word): DSH
 /// Web edits it.
 MemoryPluginEntry _weatherWithWebField() => MemoryPluginEntry(
   ns: 'weather',
   autoGenerate: false,
   schema: fields({
-    'city': str(zh: 'City', en: 'City', required: true),
-    'units': choice(['metric', 'imperial'], def: 'metric', zh: 'Unit', en: 'Units'),
+    'city': str(zh: '城市', en: 'City', required: true),
+    'units': choice(['metric', 'imperial'], def: 'metric', zh: '单位', en: 'Units'),
     'refresh': {
       'type': 'union',
       'list': [
@@ -46,7 +46,7 @@ MemoryPluginEntry _weatherWithWebField() => MemoryPluginEntry(
         {'type': 'const', 'value': 'auto'},
       ],
       'meta': {
-        'description': {'zh': 'Refresh interval', 'en': 'Refresh'},
+        'description': {'zh': '刷新间隔', 'en': 'Refresh'},
       },
     },
   }),
@@ -67,54 +67,54 @@ Future<List<DshWebTarget>> _open(WidgetTester tester, MemoryPluginConfigApi api)
   return opened;
 }
 
-/// A held edit: Units → imperial (applies on a reload).
+/// A held edit: 单位 → imperial (applies on a reload).
 Future<void> _holdEdit(WidgetTester tester) async {
-  await tester.tap(find.text('Units'));
+  await tester.tap(find.text('单位'));
   await settle(tester);
   await tester.tap(find.text('imperial').last);
   await settle(tester);
-  expect(find.text('Unsaved'), findsOneWidget);
+  expect(find.text('未保存'), findsOneWidget);
 }
 
 PluginConfigState _state(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(PluginConfigPage))).read(pluginConfigProvider).value!;
 
 void main() {
-  testWidgets('held edits: In Web version settings asks first; Continue editing stays and nothing opens', (tester) async {
+  testWidgets('held edits: 在网页版设置 asks first; 继续编辑 stays and nothing opens', (tester) async {
     final api = sampleConfigApi();
     final opened = await _open(tester, api);
     await _holdEdit(tester);
 
-    await tester.tap(find.text('Set up on the web'));
+    await tester.tap(find.text('在网页版设置'));
     await settle(tester);
-    expect(find.text('Discard changes?'), findsOneWidget);
+    expect(find.text('放弃修改？'), findsOneWidget);
     expect(opened, isEmpty);
-    await tester.tap(find.text('Keep editing'));
+    await tester.tap(find.text('继续编辑'));
     await settle(tester);
     expect(opened, isEmpty);
-    expect(find.text('Unsaved'), findsOneWidget, reason: 'the edit is still there');
+    expect(find.text('未保存'), findsOneWidget, reason: 'the edit is still there');
   });
 
-  testWidgets('held edits: Discard drops them, then lands on the plugin\'s card; nothing written', (tester) async {
+  testWidgets('held edits: 放弃 drops them, then lands on the plugin\'s card; nothing written', (tester) async {
     final api = sampleConfigApi();
     final opened = await _open(tester, api);
     await _holdEdit(tester);
 
-    await tester.tap(find.text('Set up on the web'));
+    await tester.tap(find.text('在网页版设置'));
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('plugin-config-web-discard')));
     await settle(tester);
     expect(opened.single.pluginItem, _card);
-    expect(_state(tester).hasDraft('weather'), isFalse, reason: 'no later save over what KH Go Web sets');
-    expect(find.text('Unsaved'), findsNothing);
+    expect(_state(tester).hasDraft('weather'), isFalse, reason: 'no later 保存 over what KH Go Web sets');
+    expect(find.text('未保存'), findsNothing);
     expect(api.calls.where((c) => c.$1 == 'apply'), isEmpty);
   });
 
   testWidgets('no held edits: straight there, no question', (tester) async {
     final opened = await _open(tester, sampleConfigApi());
-    await tester.tap(find.text('Set up on the web'));
+    await tester.tap(find.text('在网页版设置'));
     await settle(tester);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('放弃修改？'), findsNothing);
     expect(opened.single.pluginItem, _card);
   });
 
@@ -124,12 +124,12 @@ void main() {
     await _holdEdit(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(tester.widget<Text>(find.byKey(_status)).data, 'Saving…');
+    expect(tester.widget<Text>(find.byKey(_status)).data, '正在保存…');
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isFalse);
-    await tester.tap(find.text('Set up on the web'), warnIfMissed: false);
+    await tester.tap(find.text('在网页版设置'), warnIfMissed: false);
     await settle(tester);
     expect(opened, isEmpty);
-    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('放弃修改？'), findsNothing);
 
     final first = api.gate!;
     api.gate = Completer<void>();
@@ -138,18 +138,18 @@ void main() {
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isFalse, reason: 'still reloading');
     api.gate!.complete();
     await settle(tester);
-    expect(tester.widget<Text>(find.byKey(_status)).data, 'Applied');
+    expect(tester.widget<Text>(find.byKey(_status)).data, '已生效');
     expect(tester.widget<EngineFieldRow>(find.byKey(_web)).enabled, isTrue);
-    await tester.tap(find.text('Set up on the web'));
+    await tester.tap(find.text('在网页版设置'));
     await settle(tester);
-    expect(find.text('Discard changes?'), findsNothing, reason: 'the save took them');
+    expect(find.text('放弃修改？'), findsNothing, reason: 'the save took them');
     expect(opened.single.pluginItem, _card);
   });
 
   testWidgets('a field only KH Go Web edits goes the page\'s way: asks, then the plugin\'s card', (tester) async {
     final api = MemoryPluginConfigApi([voiceEntry(), translatorEntry(), _weatherWithWebField()]);
     final opened = await _open(tester, api);
-    final row = find.text('Edit this item on the web');
+    final row = find.text('在网页版编辑此项');
     expect(row, findsOneWidget);
 
     await tester.tap(row);
@@ -159,13 +159,13 @@ void main() {
     await _holdEdit(tester);
     await tester.tap(row);
     await settle(tester);
-    expect(find.text('Discard changes?'), findsOneWidget);
-    await tester.tap(find.text('Keep editing'));
+    expect(find.text('放弃修改？'), findsOneWidget);
+    await tester.tap(find.text('继续编辑'));
     await settle(tester);
     expect(opened, hasLength(1));
   });
 
-  testWidgets('elsewhere, an entry id still lands on its plugin\'s card (Web mode)', (tester) async {
+  testWidgets('elsewhere, an entry id still lands on its plugin\'s card (网页模式)', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pumpPage(
       tester,
@@ -187,6 +187,6 @@ void main() {
     await tester.runAsync(() => c.read(uiModeProvider.notifier).set(UiMode.web));
     await tester.tap(find.text('go'));
     await settle(tester);
-    expect(c.read(webOpenProvider)!.target.pluginItem, ['weather', 'Weather', '@acme/dsh-weather']);
+    expect(c.read(webOpenProvider)!.target.pluginItem, ['weather', ..._card]);
   });
 }

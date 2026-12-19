@@ -164,11 +164,11 @@ void main() {
       ..remove('name')
       ..remove('author')
       ..remove('license');
-    pack['source'] = 'Original author description';
+    pack['source'] = '作者原创说明';
     final result = PetPackValidator.validateParts(pack, {'idle.png': png(32, 16)});
     expect(
       (result.pack.name, result.pack.scale, result.pack.author, result.pack.license, result.pack.source),
-      ('cat', 1, null, null, 'Original author description'),
+      ('cat', 1, null, null, '作者原创说明'),
     );
     expect(
       () => PetPackValidator.validateParts(pack, {'idle.png': png(32, 16)}, profile: PetValidationProfile.market),

@@ -205,8 +205,8 @@ void main() {
       await client.appendCompanionScreenLine(
         sessionId: 'session-1',
         id: id,
-        text: 'We just laughed together.',
-        saw: 'Captain’s coat',
+        text: '我们刚才一起笑了。',
+        saw: '船长的雨衣',
         saidAtUtc: 1796126400000,
         source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
       );
@@ -215,8 +215,8 @@ void main() {
           'kind': 'companion-screen-line',
           'sessionId': 'session-1',
           'id': id,
-          'text': 'We just laughed together.',
-          'saw': 'Captain’s coat',
+          'text': '我们刚才一起笑了。',
+          'saw': '船长的雨衣',
           'saidAtUtc': 1796126400000,
           'source': {'provider': 'phone-provider', 'model': 'phone-model'},
         },
@@ -241,12 +241,12 @@ void main() {
         };
         const id = 'screen:session-1:550e8400-e29b-41d4-a716-446655440000';
         const original = {'kind': 'companion-screen-line', 'sessionId': 'session-1', 'id': id,
-          'text': 'We just laughed together.', 'saidAtUtc': 1796126400000,
+          'text': '我们刚才一起笑了。', 'saidAtUtc': 1796126400000,
           'source': {'provider': 'phone-provider', 'model': 'phone-model'}};
-        await client.appendCompanionScreenLine(sessionId: 'session-1', id: id, text: 'We just laughed together.',
+        await client.appendCompanionScreenLine(sessionId: 'session-1', id: id, text: '我们刚才一起笑了。',
           saidAtUtc: 1796126400000, source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
-          saw: 'Captain’s coat');
-        expect(writes, [{...original, 'saw': 'Captain’s coat'}, original]);
+          saw: '船长的雨衣');
+        expect(writes, [{...original, 'saw': '船长的雨衣'}, original]);
         expect(admitted, [original]);
       });
     }
@@ -257,8 +257,8 @@ void main() {
         final client = await account.connectHost(target, muxOptions: fastMux);
         host.handlers['session/prompt'] = (args) => {'ok': false, 'error': {'code': code, 'message': code}};
         await expectLater(client.appendCompanionScreenLine(sessionId: 'session-1',
-          id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000', text: 'We just laughed together.', saidAtUtc: 1796126400000,
-          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: 'Captain’s coat'),
+          id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000', text: '我们刚才一起笑了。', saidAtUtc: 1796126400000,
+          source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'), saw: '船长的雨衣'),
           throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', code)));
         expect(host.calls.where((call) => call.$1 == 'session/prompt'), hasLength(1));
       });
@@ -279,7 +279,7 @@ void main() {
         client.appendCompanionScreenLine(
           sessionId: 'session-1',
           id: 'screen:session-1:550e8400-e29b-41d4-a716-446655440000',
-          text: 'Say it only once.',
+          text: '只说一次。',
           saidAtUtc: 1796126400000,
           source: const ModelSelection(provider: 'phone-provider', model: 'phone-model'),
         ),

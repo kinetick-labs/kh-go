@@ -1,8 +1,8 @@
-// Interface: Compact mode (which parts of the app show), which home the app opens to
-// (Native / Web), the native start page, then everything about the
+// 界面: 精简模式 (which parts of the app show), which home the app opens to
+// (原生 / 网页), the native start page, then everything about the
 // web app — opening it once, its phone layout, and the display and sending
 // preferences the official General settings keep on the host's engine (only
-// the web app reads them; they were General Settings).
+// the web app reads them; they were 通用设置).
 
 import 'dart:async';
 
@@ -65,7 +65,7 @@ class InterfacePage extends ConsumerWidget {
       title: l10n.hubSettingsInterface,
       children: [
         const SlimModeSection(),
-        // Nothing to choose with Companions and Tavern both put away.
+        // Nothing to choose with 伙伴 and 酒馆 both put away.
         if (modes.length > 1)
           SettingsSection(
             title: l10n.modeSheetTitle,
@@ -75,7 +75,7 @@ class InterfacePage extends ConsumerWidget {
                 title: l10n.modeStartup,
                 segments: [for (final m in modes) PillSegment(m, appModeShortLabel(l10n, m))],
                 selected: modes.contains(startup) ? startup : AppMode.work,
-                // Work stands in for a mode put away: tapping it makes it the choice.
+                // 工作 stands in for a mode put away: tapping it makes it the choice.
                 onReselect: modes.contains(startup)
                     ? null
                     : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
@@ -121,7 +121,7 @@ class InterfacePage extends ConsumerWidget {
           children: [
             SettingsTile(
               spot: Spots.openWeb,
-              // The active host's KH Go Web; in Web mode it is the home underneath.
+              // The active host's DSH Web; in 网页模式 it is the home underneath.
               onTap: () => mode == UiMode.web
                   ? Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst)
                   : openDshWeb(context, ref),
@@ -245,7 +245,7 @@ class InterfacePage extends ConsumerWidget {
                     TableTint.fill => l10n.hubTableTintFillHint,
                     TableTint.none => l10n.hubTableTintNoneHint,
                   },
-                  // See at a glance what this tier looks like: the thumbnail and body table share the same color scheme.
+                  // 一眼看出这一档长什么样：缩略图和正文表格同一套配色。
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -292,8 +292,8 @@ class InterfacePage extends ConsumerWidget {
   }
 }
 
-/// Mini previews of each table background level: two columns, three rows, header one level, alternating rows one level, matching the body table
-/// Uses the same color set, matching both light and dark themes.
+/// 表格底色每档的迷你示意：两列三行，表头一档、隔行一档，和正文表格
+/// 用同一套颜色，深浅主题都对得上。
 class _TableTintPreview extends StatelessWidget {
   const _TableTintPreview({required this.tint, required this.selected});
 
@@ -340,7 +340,7 @@ class _TableTintPainter extends CustomPainter {
     final row = size.height / 3;
     final outline = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(5));
 
-    // Both the fill and grid are clipped to the rounded corners, following the same rule as the fixed body table.
+    // 填充和网格都裁进圆角里，和修好之后的正文表格一个规矩。
     canvas.save();
     canvas.clipRRect(outline);
     final fill = Paint();

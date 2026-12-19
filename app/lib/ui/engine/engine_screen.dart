@@ -127,7 +127,7 @@ class EngineScreen extends ConsumerWidget {
         // Leading letters keep the figures whole (a bare number would be read
         // as "number + unit").
         stats: [
-          (status.dshVersion == null ? '—' : 'v${status.dshVersion}', 'KH Go'),
+          (status.dshVersion == null ? '—' : 'v${status.dshVersion}', 'DSH'),
           (status.nodeVersion == null ? '—' : 'v${status.nodeVersion}', 'Node.js'),
         ],
       ),
@@ -189,7 +189,7 @@ class EngineScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            // Their home is Settings; the way in from here keeps the name.
+            // Their home is 设置; the way in from here keeps the name.
             SettingsSection(
               title: l10n.commonMore,
               children: [
@@ -241,7 +241,7 @@ class EngineScreen extends ConsumerWidget {
   }
 }
 
-/// "Start · Stop · Restart": three equal-width capsules. Starting is the one
+/// 「启动 · 停止 · 重启」: three equal-width capsules. Starting is the one
 /// primary action when the engine is down; while it runs all three are quiet.
 class EngineActions extends ConsumerWidget {
   const EngineActions({super.key, required this.phase});
@@ -407,8 +407,8 @@ class _Capsule extends StatelessWidget {
   }
 }
 
-/// 'Reset runtime environment': the dialog says what goes and offers to keep the parts
-/// the user wrote (interface configuration and skills, on by default) or installed (plugins and settings).
+/// 「重置运行环境」: the dialog says what goes and offers to keep the parts
+/// the user wrote (界面配置和技能, on by default) or installed (插件和设置).
 class _ResetRow extends ConsumerWidget {
   const _ResetRow({required this.enabled});
 
@@ -450,7 +450,7 @@ class _ResetRow extends ConsumerWidget {
   }
 }
 
-/// What a reset with [keep] deletes, as one phrase: 'conversations, workspaces, plugins and settings'.
+/// What a reset with [keep] deletes, as one phrase: 「对话、工作区、插件和设置」.
 @visibleForTesting
 String resetDeletes(ResetKeep keep) {
   return switch ((keep.uiAndSkills, keep.pluginsAndSettings)) {
@@ -461,7 +461,7 @@ String resetDeletes(ResetKeep keep) {
   };
 }
 
-/// Pops the chosen [ResetKeep], or null on Cancel.
+/// Pops the chosen [ResetKeep], or null on 取消.
 class _ResetDialog extends StatefulWidget {
   const _ResetDialog({required this.harmony});
 

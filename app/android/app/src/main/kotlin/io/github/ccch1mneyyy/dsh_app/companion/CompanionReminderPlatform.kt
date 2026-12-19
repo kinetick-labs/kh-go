@@ -13,7 +13,7 @@ import java.io.FileNotFoundException
 import java.io.RandomAccessFile
 import java.util.UUID
 
-/** The main process only reads platform capabilities; the task store of the same installation is accessed by a separate native process. */
+/** 主进程只读平台能力；同一安装的任务库由独立原生进程访问。 */
 internal object CompanionReminderPlatform {
     @Synchronized
     fun executorId(context: Context): String {

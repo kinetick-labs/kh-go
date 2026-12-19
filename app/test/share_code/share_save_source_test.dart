@@ -124,12 +124,12 @@ void main() {
     }
 
     await save();
-    expect(find.text('Couldn’t save. Try again.'), findsNothing);
-    expect(find.text('Saved'), findsNothing);
+    expect(find.text('没能保存，请重试'), findsNothing);
+    expect(find.text('已保存'), findsNothing);
 
     failure = PlatformException(code: 'failed');
     await save();
-    expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
+    expect(find.text('没能保存，请重试'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

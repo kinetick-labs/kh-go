@@ -1,4 +1,4 @@
-// One manifest used by the executor, the O6 capability protocol, and the bash tool description.
+// 一个清单供执行器、O6 能力协议和 bash 工具说明使用。
 export const shellCommands = Object.freeze([
   'echo', 'cat', 'printf', 'ls', 'mkdir', 'mktemp', 'rmdir', 'touch', 'rm',
   'cp', 'mv', 'ln', 'chmod', 'pwd', 'readlink', 'head', 'tail', 'wc', 'stat',
@@ -12,12 +12,12 @@ export const shellCommands = Object.freeze([
 ]);
 
 export const subprocessCommands = Object.freeze(['bash', 'sh', 'rg', 'git', 'node']);
-export const unavailableMessage = 'This command is unavailable on HarmonyOS itself; connect a computer to run it';
+export const unavailableMessage = '这个命令在鸿蒙本机不可用，可以连接电脑执行';
 
 export const capabilities = Object.freeze({
   kind: 'virtual',
   commands: shellCommands,
-  // Completed outer shell statements are delivered piece by piece; single commands and the inside of compound statements are still buffered.
+  // 已完成的外层 shell 语句逐段交付；单个命令和复合语句内部仍缓冲。
   streamingOutput: true,
   stdin: 'batch',
   pty: false,

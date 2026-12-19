@@ -372,11 +372,11 @@ function createLuxuryPlaqueBedMaps({ serialNo, githubId, handle, daysTogether, s
 
   const topMicro = starLit && validSerial
     ? `第 ${validSerial} 号鲸屿   ·   WHALE ISLAND COLLECTOR EDITION`
-    : (starLit ? '"Star badge lit · syncing exclusive number · WHALE ISLAND"' : '"WHALE ISLAND COLLECTOR EDITION · Light up STAR to engrave an exclusive relief number"');
+    : (starLit ? '星章已点亮 · 正在同步专属编号   ·   WHALE ISLAND' : 'WHALE ISLAND COLLECTOR EDITION   ·   点亮 STAR 铭刻专属浮雕编号');
 
   const botMicro = starLit
-    ? `★ VERIFIED STARGAZER   ·   ${safeDays} DAYS TOGETHER   ·   KH Go-GO`
-    : `☆ PREVIEW EDITION   ·   STAR CCCH1MNEYYY/KH Go-GO TO CLAIM`;
+    ? `★ VERIFIED STARGAZER   ·   ${safeDays} DAYS TOGETHER   ·   DSH-GO`
+    : `☆ PREVIEW EDITION   ·   STAR CCCH1MNEYYY/DSH-GO TO CLAIM`;
 
   c.textAlign = 'center';
   c.textBaseline = 'middle';

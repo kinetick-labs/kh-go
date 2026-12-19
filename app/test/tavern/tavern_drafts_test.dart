@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/gen/app_localizations_en.dart';
+import 'package:dsh_app/l10n/gen/app_localizations_zh.dart';
 import 'package:dsh_app/tavern/tavern_authoring.dart';
 import 'package:dsh_app/tavern/tavern_preview.dart';
 import 'package:dsh_app/tavern/tavern_provider.dart';
@@ -37,9 +37,9 @@ class _Drafts extends PreviewTavern {
 
   var revision = 4;
   var changes = [
-    _set('c1', '/data/first_mes', 'You are here again.'),
-    _set('c2', '/data/character_book/entries/0/content', 'The bell in the old city rings once every night'),
-    _set('c3', '/data/character_book/entries/0/keys', ['bell'], dependsOn: ['c2']),
+    _set('c1', '/data/first_mes', '你又来了。'),
+    _set('c2', '/data/character_book/entries/0/content', '旧城的钟每晚响一次'),
+    _set('c3', '/data/character_book/entries/0/keys', ['钟'], dependsOn: ['c2']),
   ];
 
   /// What apply and rebase were called with.
@@ -69,7 +69,7 @@ class _Drafts extends PreviewTavern {
         sourceFormat: 'chara_card_v3',
         base: const {
           'spec': 'chara_card_v3',
-          'data': {'name': 'Lin Wan', 'first_mes': 'Welcome.'},
+          'data': {'name': '林晚', 'first_mes': '欢迎。'},
         },
         authorityRevision: _authority,
         applySupported: true,
@@ -262,13 +262,13 @@ Checkbox _box(WidgetTester tester, String id) =>
     tester.widget<Checkbox>(find.descendant(of: _change(id), matching: find.byType(Checkbox)));
 
 void main() {
-  final l10n = L10nEn();
+  final l10n = L10nZh();
 
   test('a change is placed in the words the card pages use; elsewhere it stays a pointer', () {
-    expect(tavernDraftPlace(l10n, '/data/first_mes'), isNotEmpty);
-    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), 'Greeting 2');
-    expect(tavernDraftPlace(l10n, '/data/character_book/entries/2/content'), 'Lorebook › Entry 3 › Text');
-    expect(tavernDraftPlace(l10n, '/entries/0/keys'), 'Entry 1 › Keys');
+    expect(tavernDraftPlace(l10n, '/data/first_mes'), '开场白');
+    expect(tavernDraftPlace(l10n, '/data/alternate_greetings/0'), '开场白 2');
+    expect(tavernDraftPlace(l10n, '/data/character_book/entries/2/content'), '世界书 › 第 3 条 › 内容');
+    expect(tavernDraftPlace(l10n, '/entries/0/keys'), '第 1 条 › 关键词');
     expect(tavernDraftPlace(l10n, '/data/extensions/x~1y'), '/data/extensions/x~1y');
   });
 
@@ -292,27 +292,27 @@ void main() {
     expect(tavernDraftWithDependents(['c1'], changes), {'c1'});
   });
 
-  testWidgets('apply sends the ticked changes with the saved authority; after it, Continue with current version keeps the rest', (
+  testWidgets('apply sends the ticked changes with the saved authority; after it, 按现在的版本继续 keeps the rest', (
     tester,
   ) async {
     final tavern = _Drafts();
     await _open(tester, tavern);
-    expect(find.descendant(of: _change('c1'), matching: find.text('Greeting')), findsOneWidget);
-    expect(find.descendant(of: _change('c1'), matching: find.text('You are here again.')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('开场白')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('你又来了。')), findsOneWidget);
 
     // c3's keys go with c2's content: unticking c2 unticks c3 too.
     await tester.tap(find.descendant(of: _change('c2'), matching: find.byType(Checkbox)));
     await tester.pumpAndSettle();
     expect(_box(tester, 'c2').value, isFalse);
     expect(_box(tester, 'c3').value, isFalse);
-    expect(find.text('Apply 1'), findsOneWidget);
+    expect(find.text('应用 1 处'), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1']);
     expect(tavern.applied.single.expected, _authority);
-    expect(find.text('Applied to Lin Wan'), findsOneWidget);
-    expect(find.descendant(of: _change('c1'), matching: find.text('Applied')), findsOneWidget);
+    expect(find.text('已应用到「林晚」'), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('已应用')), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -320,13 +320,13 @@ void main() {
     expect(_change('c1'), findsNothing);
   });
 
-  testWidgets('a card changed since the draft began: it says so, and Continue with current version keeps every change', (tester) async {
+  testWidgets('a card changed since the draft began: it says so, and 按现在的版本继续 keeps every change', (tester) async {
     final tavern = _Drafts()..applyError = const TavernAuthoringException('authority_conflict', 'moved');
     await _open(tester, tavern);
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1', 'c2', 'c3']);
-    expect(find.textContaining('changed since this draft started'), findsOneWidget);
+    expect(find.textContaining('起草后又被改过了'), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -338,16 +338,16 @@ void main() {
   ) async {
     final tavern = _Drafts();
     await _open(tester, tavern);
-    await tester.enterText(find.byKey(const ValueKey('tavern-draft-ask')), 'Make the opening colder');
+    await tester.enterText(find.byKey(const ValueKey('tavern-draft-ask')), '开场白冷淡一点');
     await tester.tap(find.byKey(const ValueKey('tavern-draft-send')));
     await tester.pump();
-    expect(tavern.asked!.instruction, 'Make the opening colder');
+    expect(tavern.asked!.instruction, '开场白冷淡一点');
     expect(tavern.asked!.draftId, 'draft1');
     expect(tavern.asked!.draftRevision, 4);
 
-    tavern.run.say('Opening updated.');
+    tavern.run.say('改好了开场白。');
     await tester.pump();
-    expect(find.text('Opening updated.'), findsOneWidget);
+    expect(find.text('改好了开场白。'), findsOneWidget);
 
     tavern.run.done.complete(
       TavernAuthoringRunSnapshot(
@@ -356,7 +356,7 @@ void main() {
         startRevision: 4,
         currentRevision: 5,
         status: TavernAuthoringRunStatus.completed,
-        answer: 'Opening updated.',
+        answer: '改好了开场白。',
         request: tavern.asked!.toJson(),
         model: const {},
         requests: const [],
@@ -371,29 +371,29 @@ void main() {
     expect(find.text(l10n.tavernDraftAiDone), findsOneWidget);
   });
 
-  testWidgets('a card with no drafts: New draft starts one on it and opens it', (tester) async {
+  testWidgets('a card with no drafts: 新草稿 starts one on it and opens it', (tester) async {
     final tavern = _Drafts();
     await _open(tester, tavern, home: const TavernDraftsPage(characterId: 'lin'));
     expect(find.byKey(const ValueKey('tavern-drafts-empty')), findsOneWidget);
-    await tester.tap(find.text('New draft').last);
+    await tester.tap(find.text('新草稿').last);
     await tester.pumpAndSettle();
     expect(tavern.created!.single.physicalResourceId, _card.physicalResourceId);
     expect(find.byType(TavernDraftPage), findsOneWidget);
     expect(_change('c1'), findsOneWidget);
   });
 
-  testWidgets('Try it out plays the ticked changes for the lines typed, then shows the reply and what it used', (tester) async {
+  testWidgets('试玩 plays the ticked changes for the lines typed, then shows the reply and what it used', (tester) async {
     final tavern = _Drafts();
     await _open(
       tester,
       tavern,
       home: TavernDraftTrialPage(draft: tavern._draft, changeIds: const ['c1']),
     );
-    await tester.enterText(find.byKey(const ValueKey('tavern-draft-trial-line-0')), 'Hello');
+    await tester.enterText(find.byKey(const ValueKey('tavern-draft-trial-line-0')), '你好');
     await tester.tap(find.byKey(const ValueKey('tavern-draft-trial-play')));
     await tester.pump();
     final asked = tavern.tried!;
-    expect(asked.userInputs, ['Hello']);
+    expect(asked.userInputs, ['你好']);
     expect(asked.changeIds, ['c1']);
     expect(asked.draftRevision, 4);
     expect(asked.context.characterResourceId, _card.physicalResourceId);
@@ -405,15 +405,15 @@ void main() {
         turns: [
           TavernAuthoringSimulationTurn(
             index: 1,
-            input: 'Hello',
+            input: '你好',
             status: TavernAuthoringSimulationStatus.completed,
             helpers: const [],
             hookIssues: const [],
             message: TavernMessage(
               nodeId: 'n2',
               role: TavernRole.character,
-              speaker: 'Lin Wan',
-              text: 'You’re here again.',
+              speaker: '林晚',
+              text: '你又来了。',
               at: DateTime.utc(2026, 11, 14),
             ),
           ),
@@ -430,8 +430,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('You’re here again.'), findsOneWidget);
-    expect(find.textContaining('In 120 (cached 0) · out 8'), findsOneWidget);
+    expect(find.text('你又来了。'), findsOneWidget);
+    expect(find.textContaining('输入 120（缓存 0）· 输出 8'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-draft-trial-play')), findsOneWidget);
   });
 }

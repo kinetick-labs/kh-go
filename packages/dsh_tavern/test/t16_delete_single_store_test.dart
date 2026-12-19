@@ -55,7 +55,7 @@ void main() {
           extra: {
             'future': {
               'name': id,
-              'values': [null, 1, 'sea'],
+              'values': [null, 1, '海'],
             },
           },
           original: {'unknown': id, 'futureNull': null},
@@ -404,7 +404,7 @@ void main() {
                   ],
                 },
                 'a/b~c': {
-                  'values': [depth, 'sea', false],
+                  'values': [depth, '海', false],
                 },
                 if (depth % 3 != 0) 'intermittent': depth,
                 if (depth.isEven) 'even': true,

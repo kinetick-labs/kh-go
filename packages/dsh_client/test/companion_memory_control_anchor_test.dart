@@ -58,12 +58,12 @@ void main() {
 
   for (final mode in ['less', 'never']) {
     test('$mode control survives sole-proof withdrawal and restart without becoming fact evidence', () {
-      final old = remember('old', 'I have a follow-up on Friday and will go to the park on Saturday.', ['follow-up']);
+      final old = remember('old', '我周五复诊，周六去公园。', ['复诊']);
       final topic = old['topic_id'] as String;
       store.applyControl(topicIds: [topic], kind: mode);
-      expect(anchors(topic), ['follow-up']);
+      expect(anchors(topic), ['复诊']);
       now += 60000;
-      store.editMessage(id: 'old', expectedSourceRev: 1, text: 'I have a follow-up on Friday and will go to the park on Sunday.');
+      store.editMessage(id: 'old', expectedSourceRev: 1, text: '我周五复诊，周日去公园。');
       expect(store.cards(), isEmpty);
       reopen();
       final withdrawn = store.cards(includeInactive: true).single;
@@ -71,8 +71,8 @@ void main() {
       expect(withdrawn['status'], 'withdrawn');
       expect(withdrawn['keywords'], isEmpty);
       expect(withdrawn['evidence'], isEmpty);
-      expect(anchors(topic), ['follow-up']);
-      final current = remember('new', 'I have a follow-up appointment on Saturday.', ['follow-up']);
+      expect(anchors(topic), ['复诊']);
+      final current = remember('new', '我周六复诊。', ['复诊']);
       expect(current['topic_id'], topic);
       expect(current['topic_mode'], mode);
       expect((current['evidence'] as List<Object?>).cast<MemoryRow>().map((proof) => proof['message_id']), ['new']);
@@ -81,18 +81,18 @@ void main() {
   }
 
   test('reaffirming and switching less or never retains proved anchors until explicit normal', () {
-    final old = remember('old', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final old = remember('old', '我周五复诊。', ['复诊']);
     final topic = old['topic_id'] as String;
-    say('control', 'Do not mention the follow-up again');
+    say('control', '别主动提复诊');
     store.applyControl(topicIds: [topic], kind: 'never', controlMessageId: 'control');
-    store.editMessage(id: 'old', expectedSourceRev: 1, text: 'I have a follow-up appointment on Saturday.');
+    store.editMessage(id: 'old', expectedSourceRev: 1, text: '我周六复诊。');
     expect(store.cards(), isEmpty);
     final revision = store.archive['control_revision'];
     store.applyControl(topicIds: [topic], kind: 'never', controlMessageId: 'control');
     expect(store.archive['control_revision'], revision);
-    expect(anchors(topic), ['follow-up']);
+    expect(anchors(topic), ['复诊']);
     var commandNumber = 0;
-    for (final text in ['Do not mention the follow-up again', 'Mention follow-up less', 'Mention follow-up less', 'Do not mention the follow-up again']) {
+    for (final text in ['别主动提复诊', '少提复诊', '少提复诊', '别主动提复诊']) {
       final source = say('repeat-${commandNumber++}', text);
       final control = parseMemoryControl(text, store.cards(), topicControls: store.topicControls())!;
       expect(control['ambiguous'], isFalse);
@@ -103,9 +103,9 @@ void main() {
         controlMessageId: source['id'] as String,
       );
       reopen();
-      expect(anchors(topic), ['follow-up'], reason: text);
+      expect(anchors(topic), ['复诊'], reason: text);
     }
-    const release = 'We can talk about the follow-up later';
+    const release = '以后可以聊复诊';
     final source = say('release', release);
     final control = parseMemoryControl(release, store.cards(), topicControls: store.topicControls())!;
     expect(control['ambiguous'], isFalse);
@@ -122,19 +122,19 @@ void main() {
     );
     expect(anchors(topic), isEmpty);
     reopen();
-    final fresh = remember('fresh', 'I have a follow-up appointment on Sunday.', ['follow-up']);
+    final fresh = remember('fresh', '我周日复诊。', ['复诊']);
     expect(fresh['topic_id'], isNot(topic));
     expect(fresh['topic_mode'], 'normal');
   });
 
   test('control-only anchors do not make a forgotten fact or cancelled plan target', () {
-    final old = remember('old', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final old = remember('old', '我周五复诊。', ['复诊']);
     store.applyControl(topicIds: [old['topic_id'] as String], kind: 'never');
-    store.editMessage(id: 'old', expectedSourceRev: 1, text: 'I have a follow-up appointment on Saturday.');
+    store.editMessage(id: 'old', expectedSourceRev: 1, text: '我周六复诊。');
     final controls = store.topicControls();
     expect(controls.single.keys, unorderedEquals(['topic_id', 'mode', 'anchors']));
     expect(store.cards(), isEmpty);
-    for (final text in ['Forget follow-up visit', 'Follow-up was cancelled', 'Follow-up appointment was rescheduled; the time is not set yet']) {
+    for (final text in ['忘掉复诊', '复诊取消了', '复诊改期了，时间还没定']) {
       final parsed = parseMemoryControl(text, store.cards(), topicControls: controls)!;
       expect(parsed['ambiguous'], isTrue, reason: text);
       expect(parsed['topic_ids'], isEmpty);
@@ -143,34 +143,34 @@ void main() {
   });
 
   test('two saved control topics with the same literal anchor remain ambiguous', () {
-    final a = remember('a', 'I have a follow-up appointment on Friday.', ['follow-up']);
-    final b = remember('b', 'I have a follow-up appointment on Saturday.', ['follow-up']);
+    final a = remember('a', '我周五复诊。', ['复诊']);
+    final b = remember('b', '我周六复诊。', ['复诊']);
     expect(a['topic_id'], isNot(b['topic_id']));
     store.applyControl(topicIds: [a['topic_id'] as String, b['topic_id'] as String], kind: 'never');
-    store.editMessage(id: 'a', expectedSourceRev: 1, text: 'I have a follow-up appointment on Sunday.');
-    store.editMessage(id: 'b', expectedSourceRev: 1, text: 'I have a follow-up appointment on Monday.');
+    store.editMessage(id: 'a', expectedSourceRev: 1, text: '我周日复诊。');
+    store.editMessage(id: 'b', expectedSourceRev: 1, text: '我周一复诊。');
     expect(store.cards(), isEmpty);
-    final parsed = parseMemoryControl('We can talk about the follow-up later', store.cards(), topicControls: store.topicControls())!;
+    final parsed = parseMemoryControl('以后可以聊复诊', store.cards(), topicControls: store.topicControls())!;
     expect(parsed['ambiguous'], isTrue);
     expect(parsed['topic_ids'], isEmpty);
   });
 
   test('a generated card cannot widen the saved control vocabulary to an independent fact', () {
-    final old = remember('old', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final old = remember('old', '我周五复诊。', ['复诊']);
     final topic = old['topic_id'] as String;
     store.applyControl(topicIds: [topic], kind: 'never');
-    final combined = remember('combined', 'I go to the park after my follow-up appointment.', ['Follow-up', 'Park']);
+    final combined = remember('combined', '我复诊后去公园。', ['复诊', '公园']);
     expect(combined['topic_id'], topic);
-    expect(anchors(topic), ['follow-up']);
-    final park = remember('park', 'I go to the park on Sunday.', ['Park']);
+    expect(anchors(topic), ['复诊']);
+    final park = remember('park', '我周日去公园。', ['公园']);
     expect(park['topic_mode'], 'normal');
     expect(park['topic_id'], isNot(topic));
   });
 
   for (final deleteChat in [false, true]) {
     test('forget deletes the final controlled topic and its anchors (raw=$deleteChat)', () {
-      final clinic = remember('clinic', 'I have a follow-up appointment on Friday.', ['follow-up']);
-      final coffee = remember('coffee', 'I take my coffee sugar-free.', ['Coffee']);
+      final clinic = remember('clinic', '我周五复诊。', ['复诊']);
+      final coffee = remember('coffee', '我喝咖啡选无糖。', ['咖啡']);
       final topic = clinic['topic_id'] as String;
       store.applyControl(topicIds: [topic], kind: 'never');
       store.applyControl(topicIds: [topic], kind: 'forget', deleteChat: deleteChat);
@@ -179,7 +179,7 @@ void main() {
       expect(store.messages().any((source) => source['id'] == 'clinic'), !deleteChat);
       expect(store.messages().any((source) => source['id'] == 'coffee'), isTrue);
       reopen();
-      final fresh = remember('fresh', 'I have a follow-up appointment on Saturday.', ['follow-up']);
+      final fresh = remember('fresh', '我周六复诊。', ['复诊']);
       expect(fresh['topic_mode'], 'normal');
       expect(fresh['topic_id'], isNot(topic));
       expect(database.select("SELECT id FROM memory_topics WHERE control_anchors!='[]'"), isEmpty);
@@ -187,7 +187,7 @@ void main() {
   }
 
   test('deleting the original proved source also deletes its final controlled topic', () {
-    final clinic = remember('clinic', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final clinic = remember('clinic', '我周五复诊。', ['复诊']);
     final topic = clinic['topic_id'] as String;
     store.applyControl(topicIds: [topic], kind: 'never');
     store.deleteMessage(id: 'clinic', expectedSourceRev: 1);
@@ -196,7 +196,7 @@ void main() {
   });
 
   test('a real v8 upgrade recovers only the still-proved vocabulary of existing controls', () {
-    final old = remember('old', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final old = remember('old', '我周五复诊。', ['复诊']);
     final topic = old['topic_id'] as String;
     store.applyControl(topicIds: [topic], kind: 'never');
     final before = store.cards();
@@ -210,18 +210,18 @@ void main() {
     expect(store.cards(), [
       for (final card in before) {...card, 'cleanup_history_complete': 0},
     ]);
-    expect(anchors(topic), ['follow-up']);
-    store.editMessage(id: 'old', expectedSourceRev: 1, text: 'I have a follow-up appointment on Saturday.');
-    final fresh = remember('fresh', 'I have a follow-up appointment on Sunday.', ['follow-up']);
+    expect(anchors(topic), ['复诊']);
+    store.editMessage(id: 'old', expectedSourceRev: 1, text: '我周六复诊。');
+    final fresh = remember('fresh', '我周日复诊。', ['复诊']);
     expect(fresh['topic_id'], topic);
     expect(fresh['topic_mode'], 'never');
   });
 
   test('a damaged v8 control does not invent lost anchors from withdrawn fact text', () {
-    final old = remember('old', 'I have a follow-up appointment on Friday.', ['follow-up']);
+    final old = remember('old', '我周五复诊。', ['复诊']);
     final topic = old['topic_id'] as String;
     store.applyControl(topicIds: [topic], kind: 'never');
-    store.editMessage(id: 'old', expectedSourceRev: 1, text: 'I have a follow-up appointment on Saturday.');
+    store.editMessage(id: 'old', expectedSourceRev: 1, text: '我周六复诊。');
     restoreOldMemorySchema(database, 8); // Real old schema has already lost the sole keyword.
     reopen();
     expect(database.select('PRAGMA user_version').single['user_version'], 25);
@@ -234,8 +234,8 @@ void main() {
   });
 
   test('merging two less topics preserves both explicit control vocabularies', () {
-    final a = remember('a', 'I only buy plain yogurt.', ['Yogurt']);
-    final b = remember('b', 'I buy original flavor yogurt.', ['Yogurt', 'Original flavor']);
+    final a = remember('a', '酸奶我只买原味。', ['酸奶']);
+    final b = remember('b', '我买原味酸奶。', ['酸奶', '原味']);
     store.applyControl(topicIds: [a['topic_id'] as String], kind: 'less');
     store.applyControl(topicIds: [b['topic_id'] as String], kind: 'less');
     final batch = store.nextMergeBatch(estimateTokens: fixture.estimate)!;
@@ -266,7 +266,7 @@ void main() {
       batch,
     );
     expect(store.commitMerge(batch, proposal), isTrue);
-    expect(anchors(target['topic_id'] as String), unorderedEquals(['original flavor', 'yogurt']));
+    expect(anchors(target['topic_id'] as String), unorderedEquals(['原味', '酸奶']));
     expect(database.select('SELECT * FROM memory_topics WHERE id=?', [from['topic_id']]), isEmpty);
   });
 }

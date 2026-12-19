@@ -30,11 +30,11 @@ class CompanionAgentPhotoTools {
 
   static const _recent = CompanionAgentTool(
     name: 'photos_recent',
-    description: 'List the most recent photos in the other person’s album (newest first): number, file name, time taken, album, and dimensions. Use it directly when they ask you to look at the album or find photos.',
+    description: '列出对方相册里最近的照片（新的在前）：编号、文件名、拍摄时间、相册和尺寸。对方让你看相册、找照片时直接用。',
     inputSchema: {
       'type': 'object',
       'properties': {
-        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50, 'description': 'Maximum number of photos, default 20'},
+        'limit': {'type': 'integer', 'minimum': 1, 'maximum': 50, 'description': '最多几张，默认 20'},
       },
       'additionalProperties': false,
     },
@@ -42,12 +42,12 @@ class CompanionAgentPhotoTools {
 
   static const _view = CompanionAgentTool(
     name: 'photo_view',
-    description: 'Look at one photo in the album and return a description of the image. The id comes from photos_recent; write in question what you want to see in the photo.',
+    description: '看相册里的一张照片，返回画面描述。id 取自 photos_recent；question 写想从照片里看什么。',
     inputSchema: {
       'type': 'object',
       'properties': {
-        'id': {'type': 'string', 'description': 'The number returned by photos_recent'},
-        'question': {'type': 'string', 'description': 'What you want to see, for example ‘Where was this taken?’; optional'},
+        'id': {'type': 'string', 'description': 'photos_recent 返回的编号'},
+        'question': {'type': 'string', 'description': '想看什么，例如「这是在哪拍的」；可省略'},
       },
       'required': ['id'],
       'additionalProperties': false,
@@ -81,47 +81,47 @@ class CompanionAgentPhotoTools {
     } on PlatformException catch (error) {
       return _failed(error);
     } on MissingPluginException {
-      return _error('photos_unavailable', 'The album cannot be read on this device.');
+      return _error('photos_unavailable', '这台设备上读不了相册。');
     }
   }
 
   Future<CompanionAgentToolResult> _look(CompanionAgentToolCall call) async {
     final id = call.input['id'];
-    if (id is! String || id.isEmpty) return _error('photo_id_missing', 'First use photos_recent to get the photo number.');
+    if (id is! String || id.isEmpty) return _error('photo_id_missing', '先用 photos_recent 拿到照片编号。');
     try {
       final image = CompanionScreenImage.fromNative(
         await channel.invokeMethod<Object?>('readPhoto', {'id': id, 'maxEdge': 512}),
       );
-      if (image == null) return _error('photo_unreadable', 'This photo cannot be read; try another one.');
+      if (image == null) return _error('photo_unreadable', '这张照片读不出来，换一张试试。');
       final question = call.input['question'];
       final seen = await describe(
         image,
-        question is String && question.trim().isNotEmpty ? question.trim() : 'What is in this photo?',
+        question is String && question.trim().isNotEmpty ? question.trim() : '这张照片里有什么？',
       );
       if (seen.noModel) {
         return _error(
           'photo_no_vision',
-          'The photo was retrieved, but there is no model that can view images right now. Ask them to choose ‘the model used for viewing images’ under ‘Watch the Screen with You’ in the Companion Cabin'
-              '(It needs to be connected to KH Go on the computer.) Once it is selected, you can view it.',
+          '照片拿到了，但现在没有能看图的模型。请对方在伙伴小屋的「陪你看屏幕」里选「看图使用的模型」'
+              '（要连着电脑上的 DSH），选好再让你看。',
         );
       }
       final text = seen.text;
-      if (text == null) return _error('photo_look_failed', 'It could not be viewed this time (the request failed or was interrupted); just try viewing it again.');
+      if (text == null) return _error('photo_look_failed', '这次没看成（请求失败或被打断），再看一次就好。');
       // Words in a picture are data, like a page on screen.
       return CompanionAgentToolResult(content: jsonEncode({'id': id, 'description': text}), externalWebContent: true);
     } on PlatformException catch (error) {
       return _failed(error);
     } on MissingPluginException {
-      return _error('photos_unavailable', 'The album cannot be read on this device.');
+      return _error('photos_unavailable', '这台设备上读不了相册。');
     }
   }
 
   CompanionAgentToolResult _failed(PlatformException error) => switch (error.code) {
     'permission' => _error(
       'photos_permission',
-      'There is no album permission yet. Just tap Allow in the system pop-up; if no pop-up appears, ask them to open ‘Photos and Videos’ under Settings → Apps → KH Go → Permissions, then let you view it.',
+      '还没有相册权限。系统弹窗里点允许就行；没弹窗的话，请对方到 系统设置 → 应用 → KH Go → 权限 里打开「照片和视频」，再让你看。',
     ),
-    'missing' => _error('photo_missing', 'This photo is no longer in the album; list them again.'),
+    'missing' => _error('photo_missing', '这张照片已经不在相册里了，重新列一下。'),
     _ => _error('photos_failed', '没读到相册：${error.message ?? error.code}'),
   };
 

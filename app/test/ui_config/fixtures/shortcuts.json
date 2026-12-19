@@ -11,7 +11,7 @@
     { "keys": "ctrl+ctrl+j", "action": { "type": "open", "page": "files" } },
     { "keys": "ctrl+space", "action": { "type": "open", "page": "files" } },
     { "keys": "ctrl+", "action": { "type": "open", "page": "files" } },
-    { "keys": "alt+/", "action": { "type": "send", "text": "Help" } },
+    { "keys": "alt+/", "action": { "type": "send", "text": "帮助" } },
     { "keys": "ctrl+shift+z", "action": { "type": "open", "page": "files" } },
     { "keys": "ctrl+j" },
     { "keys": ["ctrl", "j"], "action": { "type": "open", "page": "files" } }

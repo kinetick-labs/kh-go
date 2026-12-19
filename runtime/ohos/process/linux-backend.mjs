@@ -62,29 +62,29 @@ export class LinuxCommandBackend {
 
   prepare(argv, policy, signal) {
     signal?.throwIfAborted();
-    if (isLogicalWorkspacePath(policy.workspaceRoot)) throw fail('ERR_WORKSPACE_SCOPE_UNSUPPORTED', 'Linux commands do not yet have access to user-authorized directories; run them inside the app workspace');
+    if (isLogicalWorkspacePath(policy.workspaceRoot)) throw fail('ERR_WORKSPACE_SCOPE_UNSUPPORTED', 'Linux 命令尚未接入用户授权的目录；请在 App 工作区内运行');
     return [...argv];
   }
 
   async resolveExecutable(command, _env, signal) {
     signal?.throwIfAborted();
     // Whether the guest has it is known only by running it; whether Linux is on is known now.
-    if (!this.#control.status().enabled) throw new SubprocessExecutableNotFoundError(`${command} runs in the in-App Linux environment; the Linux environment is not enabled`);
+    if (!this.#control.status().enabled) throw new SubprocessExecutableNotFoundError(`${command} 在 App 内 Linux 环境中运行；Linux 环境未开启`);
     return command;
   }
 
   #mounts(cwd, policy) {
     const workspaceRoot = policy?.workspaceRoot ?? cwd, readOnly = policy?.mode === 'read-only';
     if (isLogicalWorkspacePath(workspaceRoot) || isLogicalWorkspacePath(cwd)) {
-      throw fail('ERR_WORKSPACE_SCOPE_UNSUPPORTED', 'Linux commands do not yet have access to user-authorized directories; run them inside the app workspace', 126);
+      throw fail('ERR_WORKSPACE_SCOPE_UNSUPPORTED', 'Linux 命令尚未接入用户授权的目录；请在 App 工作区内运行', 126);
     }
     const mounts = distinctRoots([realpathSync(workspaceRoot), this.temporaryRoot]).map(target => {
       const exported = this.#control.exports.find(item => isInside(item.path, target));
-      if (!exported) throw fail('ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE', `${target} is not within the workspace assigned by the App to the Linux environment`, 126);
+      if (!exported) throw fail('ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE', `${target} 不在 App 交给 Linux 环境的工作区内`, 126);
       return { tag: exported.tag, source: relative(exported.path, target), target, readOnly };
     });
     if (!mounts.some(item => isInside(item.target, cwd))) {
-      throw fail('ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE', `Working directory ${cwd} is not within the workspace of this command`, 126);
+      throw fail('ERR_OHOS_LINUX_WORKSPACE_UNAVAILABLE', `工作目录 ${cwd} 不在本次命令的工作区内`, 126);
     }
     return mounts;
   }
@@ -96,9 +96,9 @@ export class LinuxCommandBackend {
   }
 
   spawn(spec) {
-    if (this.closed) throw fail('ERR_OHOS_PROCESS_CLOSED', 'The in-app Linux command service is closed');
-    if (!spec.argv?.length || spec.argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('argv must be a string array without NUL, and the command name must be non-empty');
-    if (spec.stdio.control === 'pipe') throw fail('ERR_OHOS_STREAM_UNAVAILABLE', 'The Linux command has no control channel');
+    if (this.closed) throw fail('ERR_OHOS_PROCESS_CLOSED', 'App 内 Linux 命令服务已关闭');
+    if (!spec.argv?.length || spec.argv.some(value => typeof value !== 'string' || value.includes('\0'))) throw new TypeError('argv 必须是无 NUL 的字符串数组，且命令名非空');
+    if (spec.stdio.control === 'pipe') throw fail('ERR_OHOS_STREAM_UNAVAILABLE', 'Linux 命令没有控制通道');
     spec.signal?.throwIfAborted();
     const admission = new AbortController(), started = deferred(), done = deferred();
     const input = spec.stdio.stdin === 'pipe' ? new PassThrough() : undefined;
@@ -124,7 +124,7 @@ export class LinuxCommandBackend {
       input?.destroy();
       try { for (const collector of Object.values(collected)) collector.seal(); } catch (cause) { error ??= cause; }
       for (const stream of Object.values(output)) stream.end();
-      started.reject(Object.assign(new Error('Task ended before starting'), { code: 'ERR_OHOS_NOT_STARTED' }));
+      started.reject(Object.assign(new Error('任务在启动前已结束'), { code: 'ERR_OHOS_NOT_STARTED' }));
       this.live.delete(handle);
       this.#outputDrains.delete(drainOutput);
       if (error) { this.#failures.add(error); done.reject(error); } else done.resolve(outcome);
@@ -211,7 +211,7 @@ export class LinuxCommandBackend {
       output.stderr.push(Buffer.from(`${error.code ?? 'ERR_OHOS_LINUX_UNKNOWN'}: ${error.message}\n`));
       outcome = { exitCode: 1 };
     }
-    if (overflow) output.stderr.push(Buffer.from('ERR_OHOS_LINUX_OUTPUT_LIMIT: Linux command output exceeded 64 MiB\n'));
+    if (overflow) output.stderr.push(Buffer.from('ERR_OHOS_LINUX_OUTPUT_LIMIT: Linux 命令输出超过 64 MiB\n'));
     // A signalled command reports 128+N to the shell, as a POSIX shell would.
     const exitCode = overflow ? 1 : outcome.exitCode ?? 128 + (constants.signals[outcome.signal] ?? constants.signals.SIGKILL);
     return { stdout: Buffer.concat(output.stdout), stderr: Buffer.concat(output.stderr), exitCode };
@@ -225,7 +225,7 @@ export class LinuxCommandBackend {
     this.#disposal = Promise.allSettled(jobs.map(job => job.done)).then(() => {
       const errors = [...this.#failures];
       if (errors.length === 1) throw errors[0];
-      if (errors.length) throw new AggregateError(errors, 'Linux command resources were not all confirmed exited');
+      if (errors.length) throw new AggregateError(errors, 'Linux 命令资源未全部确认退出');
     });
     for (const job of jobs) job.terminate();
     for (const drain of this.#outputDrains) drain();

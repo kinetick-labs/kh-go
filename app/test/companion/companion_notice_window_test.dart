@@ -74,7 +74,7 @@ void main() {
         now: () => wall,
       );
       try {
-        channel.post('a', 'key', published, 'Messages');
+        channel.post('a', 'key', published, '消息');
         triage.start();
         await sampled.future.timeout(const Duration(seconds: 3));
         wall = wall.add(Duration(hours: forward ? 1 : -1));
@@ -129,7 +129,7 @@ void main() {
         elapsedMilliseconds: () => sample.elapsed,
       );
       try {
-        channel.post('a', 'key', published, 'Messages');
+        channel.post('a', 'key', published, '消息');
         triage.start();
         await pumpEventQueue();
         expect(model.calls, sample.ready ? ['key'] : isEmpty);

@@ -14,7 +14,7 @@ void main() {
       expect(uri!.host, 'example.com');
       expect(validateText(unsafe, const SchemaMeta()), isNull, reason: 'an ordinary string field accepts this text');
       final engine = FakeEngine()
-        ..addSettings('web-search-deepseek', user: {'endpoint': unsafe, 'title': 'Keep this name', 'enabled': true})
+        ..addSettings('web-search-deepseek', user: {'endpoint': unsafe, 'title': '保留此名称', 'enabled': true})
         ..addSettings('subagent', user: {'maxDepth': 3});
       engine.settings['web-search-deepseek']!['schema'] = {
         'type': 'object',
@@ -26,10 +26,10 @@ void main() {
       };
       final client = DshClient.withCarrier(engine);
       try {
-        final source = await loadProfileExport(client, hostLabel: 'Test Host', isLocal: false);
+        final source = await loadProfileExport(client, hostLabel: '测试Host', isLocal: false);
         expect(engine.argsOf('settings/describe'), hasLength(1));
         expect(source.settings, {
-          'web-search-deepseek': {'title': 'Keep this name', 'enabled': true},
+          'web-search-deepseek': {'title': '保留此名称', 'enabled': true},
           'subagent': {'maxDepth': 3},
         });
         expect(source.defaultSelection, containsAll(['settings:web-search-deepseek', 'settings:subagent']));
@@ -50,7 +50,7 @@ void main() {
       );
     final client = DshClient.withCarrier(engine);
     try {
-      final source = await loadProfileExport(client, hostLabel: 'Test Host', isLocal: false);
+      final source = await loadProfileExport(client, hostLabel: '测试Host', isLocal: false);
       expect(source.settings, {
         'web-search-deepseek': {'endpoint': valid, 'count': 2},
       });

@@ -1,6 +1,7 @@
 import 'package:dsh_app/app.dart';
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/appearance_state.dart';
+import 'package:dsh_app/state/locale_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/onboarding/appearance_step.dart';
 import 'package:dsh_app/ui/settings/appearance/appearance_page.dart';
@@ -27,8 +28,12 @@ Future<ProviderContainer> _pump(
   Widget home = const AppearancePage(),
 }) async {
   SharedPreferences.setMockInitialValues({});
-  AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(AppLocale.en));
+  AppLanguageController.initial = english ? AppLanguage.en : AppLanguage.zh;
+  AppLocale.use(english ? AppLocale.en : AppLocale.zhCN);
+  addTearDown(() {
+    AppLanguageController.initial = AppLanguage.zh;
+    AppLocale.use(AppLocale.zhCN);
+  });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 844);
   addTearDown(tester.view.reset);

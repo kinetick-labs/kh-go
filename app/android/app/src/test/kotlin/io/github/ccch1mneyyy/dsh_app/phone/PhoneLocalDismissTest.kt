@@ -398,7 +398,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.EXPECT_FAILED, result.outcome)
             assertEquals(listOf("Continue", "Skip"), f.tapped)
             assertEquals(false, result.steps.single().localActions.single().closed)
-            assertFalse(f.last!!.text.contains("This device turned off"))
+            assertFalse(f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -414,7 +414,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.DONE, local.outcome)
             assertEquals(false, local.closed)
             assertNull(local.resolved)
-            assertFalse(f.last!!.text, f.last!!.text.contains("This device turned off"))
+            assertFalse(f.last!!.text, f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -427,7 +427,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.DONE, local.outcome)
             assertNull(local.closed)
             assertNull(local.resolved)
-            assertFalse(f.last!!.text, f.last!!.text.contains("This device turned off"))
+            assertFalse(f.last!!.text, f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -491,11 +491,9 @@ class PhoneLocalDismissTest {
             for (message in messages) {
                 assertFalse(message, message.contains(inputText))
                 assertEquals(message, revocation == "none", message.contains(inputName))
-                var readable = message
-                repeat(3) { readable = readable.replace("\\\"", "\"") }
-                assertEquals(message, revocation == "none", readable.contains(detailed))
+                assertEquals(message, revocation == "none", message.contains(detailed))
                 assertTrue(message, message.contains(PhoneTasks.CANCELLED_MESSAGE))
-                assertTrue("the input acknowledgement remains visible: $message", message.contains("Entered in") || message.contains("输入"))
+                assertTrue("the input acknowledgement remains visible: $message", message.contains("输入"))
             }
         }
     }
@@ -998,7 +996,7 @@ class PhoneLocalDismissTest {
             val text = ((wire["content"] as List<*>).single() as Map<*, *>)["text"] as String
             assertEquals(out.text, text)
             assertEquals(1, text.split(checkNotNull(step.output)).size - 1)
-            assertTrue(text, text.contains("This device turned off \"Skip\""))
+            assertTrue(text, text.contains("本机关了「Skip」"))
             assertEquals("Skip", step.localActions.single().label)
         }
     }
@@ -1027,7 +1025,7 @@ class PhoneLocalDismissTest {
             assertNull(action.resolved)
             assertNull(action.packageName)
             assertNull(action.traceIndex)
-            assertFalse(f.last!!.text.contains("This device turned off"))
+            assertFalse(f.last!!.text.contains("本机关了"))
         }
     }
 
@@ -1124,7 +1122,7 @@ class PhoneLocalDismissTest {
             assertTrue(step.completed)
             assertEquals(listOf(LocalActionResult("Skip")), step.localActions)
             assertTrue(out.text.contains("Skip"))
-            assertFalse(out.text.contains("This device turned off"))
+            assertFalse(out.text.contains("本机关了"))
         }
     }
 
@@ -1139,7 +1137,7 @@ class PhoneLocalDismissTest {
             assertEquals(PlanOutcome.STOPPED, out.nativePlanResult!!.outcome)
             assertEquals(listOf(LocalActionResult("Skip")), out.nativePlanResult!!.steps.single().localActions)
             assertTrue(out.text.contains("Skip"))
-            assertFalse(out.text.contains("This device turned off"))
+            assertFalse(out.text.contains("本机关了"))
         }
     }
 

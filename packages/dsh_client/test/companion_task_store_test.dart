@@ -9,7 +9,7 @@ import 'companion_memory_flow_test.dart' as fixture;
 import 'support/old_memory_schema.dart';
 
 const _eight = CompanionReminderSpec(
-  text: 'bring my ID',
+  text: '带证件',
   localDate: '2026-11-03',
   localTime: '08:00',
   zoneId: 'Asia/Shanghai',
@@ -17,7 +17,7 @@ const _eight = CompanionReminderSpec(
   epochMs: 1793664000000,
 );
 const _eightThirty = CompanionReminderSpec(
-  text: 'bring my ID',
+  text: '带证件',
   localDate: '2026-11-03',
   localTime: '08:30',
   zoneId: 'Asia/Shanghai',
@@ -43,7 +43,7 @@ void main() {
 
   MemoryRow say(
     String id, {
-    String text = 'Remind me to bring my ID at eight tomorrow morning.',
+    String text = '明早八点提醒我带证件。',
     String session = 'room:original',
     String role = 'user',
     String scope = 'real',
@@ -157,7 +157,7 @@ void main() {
   });
 
   test('a second item and an independent identical message remain independent tasks', () {
-    const two = 'Remind me to bring my ID at eight tomorrow morning; add another reminder to bring my ID at eight tomorrow morning.';
+    const two = '明早八点提醒我带证件；再加一条明早八点提醒我带证件。';
     say('source', text: two);
     final first = create('source');
     final secondItem = create('source', itemNo: 1);
@@ -206,7 +206,7 @@ void main() {
 
   test('create uses the current source revision and its literal reminder subject', () {
     say('source');
-    store.editMessage(id: 'source', expectedSourceRev: 1, text: 'Remind me to bring my keys at eight tomorrow morning.');
+    store.editMessage(id: 'source', expectedSourceRev: 1, text: '明早八点提醒我带钥匙。');
     expect(() => create('source'), error('companion/conflict'));
     expect(() => create('source', sourceRev: 2), error('companion/task-invalid-request'));
     expect(() => create('missing'), error('companion/conflict'));
@@ -228,14 +228,14 @@ void main() {
       for (var index = 0; index < 100; index++) {
         now++;
         final source = 'map-$index';
-        say(source, text: 'Open the map and go to Qingqiao Square.');
+        say(source, text: '打开地图去青桥广场。');
         store.createMapOpenFromMessage(
           messageId: source,
           expectedSourceRev: 1,
           itemNo: 0,
           roomMode: 'light',
           executorId: 'installation-one',
-          map: const CompanionMapSpec(address: 'Qingqiao Square'),
+          map: const CompanionMapSpec(address: '青桥广场'),
         );
       }
     }
@@ -258,13 +258,13 @@ void main() {
       expect(displayed.every((row) => row['kind'] == 'phone.map_open'), isTrue);
       final before = taskRows();
       final changes = database.select('SELECT total_changes() AS n').single['n'];
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [original]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带证件'), [original]);
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [original]);
       expect(database.select('SELECT total_changes() AS n').single['n'], changes);
       expect(taskRows(), before);
       reopen();
       final reopenedChanges = database.select('SELECT total_changes() AS n').single['n'];
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [original]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带证件'), [original]);
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [original]);
       expect(database.select('SELECT total_changes() AS n').single['n'], reopenedChanges);
       expect(taskRows(), before);
@@ -282,20 +282,20 @@ void main() {
       expect(displayed.map((row) => row['task_id']), isNot(contains(old)));
       expect(displayed.where((row) => row['kind'] == 'phone.reminder').single['task_id'], recent);
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID').map((row) => row['task_id']),
+        store.reminderTargets(sourceSessionId: 'room:original', text: '带证件').map((row) => row['task_id']),
         unorderedEquals([old, recent]),
       );
       final before = taskRows();
       reopen();
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID').map((row) => row['task_id']),
+        store.reminderTargets(sourceSessionId: 'room:original', text: '带证件').map((row) => row['task_id']),
         unorderedEquals([old, recent]),
       );
       expect(taskRows(), before);
       now++;
       say('third');
       final third = create('third')['task_id'] as String;
-      final witnesses = store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID');
+      final witnesses = store.reminderTargets(sourceSessionId: 'room:original', text: '带证件');
       expect(witnesses, hasLength(2));
       expect(witnesses.map((row) => row['task_id']).toSet(), hasLength(2));
       expect(witnesses.every((row) => {old, recent, third}.contains(row['task_id'])), isTrue);
@@ -311,7 +311,7 @@ void main() {
         final id = create(source)['task_id'] as String;
         now++;
         final command = 'cancel-$index';
-        say(command, text: 'Cancel the reminder.');
+        say(command, text: '取消提醒。');
         expect(cancel(id, command)['cancel_requested'], 1);
       }
       final displayed = store.tasks(sourceSessionId: 'room:original');
@@ -332,12 +332,12 @@ void main() {
       final id = create('original')['task_id'] as String;
       say('elsewhere', session: 'room:other');
       final elsewhere = create('elsewhere');
-      say('rename', text: 'Change it to remind me to bring my keys at eight tomorrow morning.');
+      say('rename', text: '改成明早八点提醒我带钥匙。');
       final revised = amend(
         id,
         'rename',
         reminder: const CompanionReminderSpec(
-          text: 'bring my keys',
+          text: '带钥匙',
           localDate: '2026-11-03',
           localTime: '08:00',
           zoneId: 'Asia/Shanghai',
@@ -346,11 +346,11 @@ void main() {
         ),
       );
       expect(revised['task_rev'], 2);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my keys'), [revised]);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), isEmpty);
-      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'bring my ID'), [elsewhere]);
-      expect(store.reminderTargets(sourceSessionId: 'room:other', text: 'bring my keys'), isEmpty);
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my keys '), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带钥匙'), [revised]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带证件'), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:other', text: '带证件'), [elsewhere]);
+      expect(store.reminderTargets(sourceSessionId: 'room:other', text: '带钥匙'), isEmpty);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带钥匙 '), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original', text: ''), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original', text: "' OR 1=1 --"), isEmpty);
       expect(store.reminderTargets(sourceSessionId: 'room:original '), isEmpty);
@@ -397,12 +397,12 @@ void main() {
       expect(current['state'], 'done');
       expect(current['epoch_ms'] as int, lessThan(now));
       expect(current['notification_claim_id'], 'notification-one');
-      expect(store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'), [current]);
+      expect(store.reminderTargets(sourceSessionId: 'room:original', text: '带证件'), [current]);
       reopen();
       expect(store.reminderTargets(sourceSessionId: 'room:original'), [current]);
       expect(store.taskReceipts(id), facts);
       expect(taskRows(), before);
-      say('cancel', text: 'Cancel the reminder to bring my ID.');
+      say('cancel', text: '取消带证件的提醒。');
       final stopped = cancel(id, 'cancel');
       expect(stopped['state'], 'queued');
       expect(stopped['cancel_requested'], 1);
@@ -419,7 +419,7 @@ void main() {
       database.execute("UPDATE companion_task_revisions SET state='unknown' WHERE task_id=? AND task_rev=1", [id]);
       final pending = store.task(id)!;
       expect(
-        store.reminderTargets(sourceSessionId: 'room:original', text: 'bring my ID'),
+        store.reminderTargets(sourceSessionId: 'room:original', text: '带证件'),
         unorderedEquals([original, pending]),
       );
     });
@@ -431,7 +431,7 @@ void main() {
     expect(() => say('source', offsetSeconds: 28801), error('companion/conflict'));
     expect(() => say('bad-offset', offsetSeconds: 0), error('companion/invalid-request'));
     now += const Duration(days: 2).inMilliseconds;
-    store.editMessage(id: 'source', expectedSourceRev: 1, text: 'Remind me to bring my ID at eight tomorrow morning; do not forget.');
+    store.editMessage(id: 'source', expectedSourceRev: 1, text: '明早八点提醒我带证件，别忘了。');
     reopen();
     final edited = store.messages().single;
     expect(edited['said_at_utc'], original['said_at_utc']);
@@ -446,11 +446,11 @@ void main() {
   });
 
   test('waiting for a missing time is amended on the same task using a new command clock', () {
-    say('source', text: 'Remind me to bring my ID tomorrow.');
+    say('source', text: '明天提醒我带证件。');
     final waiting = create(
       'source',
       reminder: const CompanionReminderSpec(
-        text: 'bring my ID',
+        text: '带证件',
         localDate: '2026-11-03',
         zoneId: 'Asia/Shanghai',
         waitReason: 'time_missing',
@@ -460,7 +460,7 @@ void main() {
     expect(waiting['epoch_ms'], isNull);
     expect(waiting['offset_seconds'], isNull);
     now += const Duration(hours: 12).inMilliseconds;
-    say('amend', text: 'Change it to eight thirty.', zone: 'America/New_York', offsetSeconds: -18000, offsetMinutes: -300);
+    say('amend', text: '改到八点半。', zone: 'America/New_York', offsetSeconds: -18000, offsetMinutes: -300);
     final revised = amend(waiting['task_id'] as String, 'amend');
     expect(revised['task_id'], waiting['task_id']);
     expect(revised['task_rev'], 2);
@@ -476,27 +476,27 @@ void main() {
 
   for (final invalid in <String, CompanionReminderSpec>{
     'nonexistent calendar date': const CompanionReminderSpec(
-      text: 'bring my ID',
+      text: '带证件',
       localDate: '2026-02-30',
       zoneId: 'Asia/Shanghai',
       waitReason: 'time_missing',
     ),
     'invalid clock': const CompanionReminderSpec(
-      text: 'bring my ID',
+      text: '带证件',
       localDate: '2026-11-03',
       localTime: '24:00',
       zoneId: 'Asia/Shanghai',
       waitReason: 'time_gap',
     ),
     'epoch without selected offset': const CompanionReminderSpec(
-      text: 'bring my ID',
+      text: '带证件',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
       epochMs: 1793664000000,
     ),
     'inconsistent epoch and explicit offset': const CompanionReminderSpec(
-      text: 'bring my ID',
+      text: '带证件',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
@@ -504,7 +504,7 @@ void main() {
       epochMs: 1793665800000,
     ),
     'no actual missing field': const CompanionReminderSpec(
-      text: 'bring my ID',
+      text: '带证件',
       localDate: '2026-11-03',
       localTime: '08:00',
       zoneId: 'Asia/Shanghai',
@@ -528,13 +528,13 @@ void main() {
       final id = create('source')['task_id'] as String;
       receipt(id);
       database.execute("UPDATE companion_task_revisions SET state='unknown' WHERE task_id=? AND task_rev=1", [id]);
-      say('amend', text: 'Change it to ${unresolved.date} ${unresolved.time}.');
+      say('amend', text: '改到 ${unresolved.date} ${unresolved.time}。');
       // The native resolver owns this classification; this checks storage only.
       final task = amend(
         id,
         'amend',
         reminder: CompanionReminderSpec(
-          text: 'bring my ID',
+          text: '带证件',
           localDate: unresolved.date,
           localTime: unresolved.time,
           zoneId: 'America/Los_Angeles',
@@ -557,18 +557,18 @@ void main() {
       say('source');
       final accepted = create('source', roomMode: 'full', hostKey: 'host-one', hostSessionId: 'host-session-one');
       final id = accepted['task_id'] as String;
-      say('elsewhere', text: 'Change it to eight thirty.', session: 'room:other');
+      say('elsewhere', text: '改到八点半。', session: 'room:other');
       expect(
         () => operation == 'amend' ? amend(id, 'elsewhere') : cancel(id, 'elsewhere'),
         error('companion/conflict'),
       );
       expect(store.task(id), accepted);
       expect(store.taskForCommand('elsewhere', 0), isNull);
-      say('stale', text: 'Change it to eight thirty.');
-      store.editMessage(id: 'stale', expectedSourceRev: 1, text: 'Change it to eight thirty, bring ID.');
+      say('stale', text: '改到八点半。');
+      store.editMessage(id: 'stale', expectedSourceRev: 1, text: '改到八点半，带证件。');
       expect(() => operation == 'amend' ? amend(id, 'stale') : cancel(id, 'stale'), error('companion/conflict'));
       expect(store.task(id), accepted);
-      say('original', text: operation == 'amend' ? 'Change it to eight thirty.' : 'Cancel the reminder.');
+      say('original', text: operation == 'amend' ? '改到八点半。' : '取消提醒。');
       final revised = operation == 'amend' ? amend(id, 'original') : cancel(id, 'original');
       expect(revised['source_session_id'], 'room:original');
       expect(revised['room_mode'], 'full');
@@ -583,7 +583,7 @@ void main() {
   test('accepted command retries return the current agreement after amendment and raw source deletion', () {
     say('source');
     final id = create('source')['task_id'] as String;
-    say('amend', text: 'Change it to eight thirty.');
+    say('amend', text: '改到八点半。');
     final revised = amend(id, 'amend');
     store.deleteMessage(id: 'source', expectedSourceRev: 1);
     store.deleteMessage(id: 'amend', expectedSourceRev: 1);
@@ -598,7 +598,7 @@ void main() {
   test('ordinary source edits do not amend an accepted task or replace its command key', () {
     say('source');
     final original = create('source');
-    store.editMessage(id: 'source', expectedSourceRev: 1, text: 'Remind me to bring my ID at eight thirty tomorrow morning.');
+    store.editMessage(id: 'source', expectedSourceRev: 1, text: '明早八点半提醒我带证件。');
     expect(store.task(original['task_id'] as String), original);
     expect(() => create('source', sourceRev: 2, reminder: _eightThirty), error('companion/conflict'));
     expect(store.taskForCommand('source', 0), original);
@@ -607,9 +607,9 @@ void main() {
   test('new stale commands cannot modify the current revision and an accepted cancel retries once', () {
     say('source');
     final id = create('source')['task_id'] as String;
-    say('amend', text: 'Change it to eight thirty.');
+    say('amend', text: '改到八点半。');
     final revised = amend(id, 'amend');
-    say('cancel', text: 'Cancel the reminder.');
+    say('cancel', text: '取消提醒。');
     expect(() => cancel(id, 'cancel'), error('companion/conflict'));
     expect(store.task(id), revised);
     expect(store.taskForCommand('cancel', 0), isNull);
@@ -625,7 +625,7 @@ void main() {
     say('source');
     final accepted = create('source');
     final id = accepted['task_id'] as String;
-    say('amend', text: 'Change it to eight thirty.');
+    say('amend', text: '改到八点半。');
     database.execute('''
       CREATE TRIGGER fail_task_head BEFORE UPDATE OF current_rev ON companion_tasks
       BEGIN SELECT RAISE(ABORT,'task head fixture'); END
@@ -655,7 +655,7 @@ void main() {
     final id = create('source')['task_id'] as String;
     receipt(id);
     database.execute("UPDATE companion_task_revisions SET state='unknown' WHERE task_id=? AND task_rev=1", [id]);
-    say('cancel', text: 'Cancel the reminder.');
+    say('cancel', text: '取消提醒。');
     final stopped = cancel(id, 'cancel');
     expect(stopped['state'], 'queued');
     expect(stopped['cancel_requested'], 1);
@@ -674,7 +674,7 @@ void main() {
     final id = create('source')['task_id'] as String;
     receipt(id);
     final firstSeq = store.taskReceipts(id).single['runner_receipt_seq'] as int;
-    say('amend', text: 'Change it to eight thirty.');
+    say('amend', text: '改到八点半。');
     amend(id, 'amend');
     // This fixture writes the old revision, as the native transaction must.
     receipt(id, event: 'returned', outcome: 'succeeded', at: now - 1000);
@@ -698,7 +698,7 @@ void main() {
 
   for (final raw in [false, true]) {
     test('memory forget with raw=$raw preserves the independent reminder and its receipts', () {
-      final source = say('mixed', text: 'I only drink unsweetened coffee. Remind me to bring my ID at eight tomorrow morning.');
+      final source = say('mixed', text: '我咖啡只喝无糖。明早八点提醒我带证件。');
       final task = create('mixed');
       final id = task['task_id'] as String;
       receipt(id);
@@ -707,12 +707,12 @@ void main() {
         store.commitExtraction(
           batch,
           fixture.parsed(batch, [
-            fixture.create(source, text: 'I only drink unsweetened coffee.', quote: 'I only drink unsweetened coffee.', keywords: ['Coffee']),
+            fixture.create(source, text: '我咖啡只喝无糖。', quote: '我咖啡只喝无糖。', keywords: ['咖啡']),
           ]),
         ),
         isTrue,
       );
-      final text = raw ? 'Forget that I only drink unsweetened coffee, and delete the original words too' : 'Forget that I only drink unsweetened coffee';
+      final text = raw ? '忘掉我咖啡只喝无糖，连原话也删' : '忘掉我咖啡只喝无糖';
       say('forget', text: text);
       final control = parseMemoryControl(
         text,
@@ -739,22 +739,22 @@ void main() {
   }
 
   test('task acceptance leaves the other part of a mixed source available to extraction', () {
-    say('mixed', text: 'Remind me to bring my ID at eight tomorrow morning; I only drink unsweetened coffee.');
+    say('mixed', text: '明早八点提醒我带证件；我咖啡只喝无糖。');
     create('mixed');
     expect(store.messages().single['extraction_state'], 'pending');
     final batch = store.nextBatch(forceTail: true, estimateTokens: fixture.estimate)!;
     expect(batch.sources.single['id'], 'mixed');
-    expect(batch.sources.single['text'], contains('I only drink unsweetened coffee.'));
+    expect(batch.sources.single['text'], contains('我咖啡只喝无糖。'));
   });
 
   test('a genuine v10 store upgrades without inventing a source zone or replacing existing facts', () {
-    final source = say('old', text: 'I only drink unsweetened coffee.');
+    final source = say('old', text: '我咖啡只喝无糖。');
     final batch = store.nextBatch(forceTail: true, estimateTokens: fixture.estimate)!;
     expect(
       store.commitExtraction(
         batch,
         fixture.parsed(batch, [
-          fixture.create(source, keywords: ['Coffee']),
+          fixture.create(source, keywords: ['咖啡']),
         ]),
       ),
       isTrue,

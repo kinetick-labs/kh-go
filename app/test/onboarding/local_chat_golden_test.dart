@@ -1,5 +1,5 @@
-// The chat page on This device when it won't come up by itself: no runtime (install)
-// or stopped with Auto-start when opening the app off (start).
+// The chat page on 本机 when it won't come up by itself: no runtime (install)
+// or stopped with 打开 App 时自动启动 off (start).
 //
 //   flutter test --update-goldens test/onboarding/local_chat_golden_test.dart
 
@@ -58,8 +58,8 @@ void main() {
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
-    expect(find.text('Engine isn’t running'), findsOneWidget);
-    await tester.tap(find.text('Start engine'));
+    expect(find.text('引擎未运行'), findsOneWidget);
+    await tester.tap(find.text('启动引擎'));
     await tester.pump();
     final runtime = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)))
         .read(localRuntimeProvider.notifier);
@@ -76,14 +76,14 @@ void main() {
     );
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: harness.overrides));
     await pumpFrames(tester);
-    expect(find.text('Start engine'), findsNothing);
+    expect(find.text('启动引擎'), findsNothing);
   });
 
   testWidgets('stopped, auto start off (light)', (tester) async {
     usePhoneView(tester);
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: _harness(stoppedStatus).overrides));
     await pumpFrames(tester);
-    expect(find.text('Start engine'), findsOneWidget);
+    expect(find.text('启动引擎'), findsOneWidget);
     await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/chat_stopped_light.png'));
   });
 }

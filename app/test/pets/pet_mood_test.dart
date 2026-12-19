@@ -254,7 +254,7 @@ void main() {
         t0,
       );
       bus.alert(
-        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: 'This turn failed'),
+        ChatAlert(host: local, sessionId: 'a', kind: AlertKind.failed, key: turnKey, title: 't', text: '这一轮出错了'),
         t0,
       );
       expect(seen.map((e) => e.kind), [PetEventKind.stopped, PetEventKind.failed]);
@@ -446,17 +446,17 @@ void main() {
   group('bubbles (§2.6)', () {
     test('words, with the title for another conversation', () {
       final d = Drive();
-      d.set(events: [event(PetEventKind.failed, 'b', t0, title: 'Fix login')]);
-      expect(d.mood.bubble!.text, 'Fix login · Something went wrong');
+      d.set(events: [event(PetEventKind.failed, 'b', t0, title: '修复登录重复提交')]);
+      expect(d.mood.bubble!.text, '修复登录重复提交 · 出错了');
       expect(d.mood.bubble!.target, const PetTarget(local, 'b'));
     });
 
     test('long titles are cut at 12', () {
       final d = Drive();
       d.set(
-        events: [event(PetEventKind.approval, 'b', t0, title: 'one two three four five six seven eight nine ten eleven twelve thirteen', key: 'e1')],
+        events: [event(PetEventKind.approval, 'b', t0, title: '一二三四五六七八九十十一十二十三', key: 'e1')],
       );
-      expect(d.mood.bubble!.text, 'one two thre… · Needs approval');
+      expect(d.mood.bubble!.text, '一二三四五六七八九十十一… · 等你确认');
     });
 
     test('nothing for alerts that did not reach the person', () {
@@ -483,14 +483,14 @@ void main() {
       }
     });
 
-    test('several within 2 s merge: "3 chats finished"', () {
+    test('several within 2 s merge: 「3 个对话做完了」', () {
       final d = Drive();
       d.set(events: [event(PetEventKind.done, 'a', t0), event(PetEventKind.done, 'b', t0)]);
       d.wait(const Duration(milliseconds: 1500));
       d.set(events: [event(PetEventKind.done, 'c', d.now)]);
       d.wait(const Duration(milliseconds: 1600));
       expect(d.mood.bubble!.count, 3);
-      expect(d.mood.bubble!.text, '3 chats finished');
+      expect(d.mood.bubble!.text, '3 个对话做完了');
     });
 
     test('a waiting request goes first; the earlier one waits its turn', () {
@@ -582,7 +582,7 @@ void main() {
         bubble: PetBubble(
           id: 'b1',
           kind: PetBubbleKind.done,
-          title: 'Title',
+          title: '标题',
           target: const PetTarget(local, 's'),
           until: DateTime.fromMillisecondsSinceEpoch(1000),
         ),
@@ -603,7 +603,7 @@ void main() {
       expect((map['target']! as Map)['sessionId'], 's');
       expect((map['target']! as Map)['host'], local.encode());
       final bubble = map['bubble']! as Map;
-      expect(bubble['text'], 'Title · Done');
+      expect(bubble['text'], '标题 · 做完了');
       expect(bubble['untilMs'], 1000);
       expect(bubble.containsKey('approve'), isFalse);
     });

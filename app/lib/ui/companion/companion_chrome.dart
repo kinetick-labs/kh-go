@@ -1,4 +1,4 @@
-// Everything Companion Hut draws in Flutter on top of her: the top bar with her name and
+// Everything 伙伴小屋 draws in Flutter on top of her: the top bar with her name and
 // what she's up to, her speech card, the user's bubble, floating pills, invitations,
 // the composer, and the first-run / arriving / failure screens. All surfaces follow
 // the room's active CompanionAppearance theme (accent, brightness, backdrop).
@@ -136,7 +136,7 @@ class CompanionNamePlate extends StatelessWidget {
   final String name;
   final CompanionActivity activity;
 
-  /// Says more than [activity]'s word would ( "Went over to A-Zhe's place").
+  /// Says more than [activity]'s word would (「去阿哲家串门了」).
   final String? status;
   final VoidCallback? onTap;
 
@@ -228,7 +228,7 @@ class CompanionNamePlate extends StatelessWidget {
       ),
     );
 
-    final label = '$name, $status';
+    final label = '$name，$status';
     if (onTap != null) {
       return Pressable(onTap: onTap, semanticLabel: label, child: plate);
     }
@@ -239,8 +239,8 @@ class CompanionNamePlate extends StatelessWidget {
   }
 }
 
-/// Container for the status word when the companion nameplate enables text scramble ([AppMotion.textScramble]):
-/// For state transitions, first do a 0px jitter-free decode; after entering the thinking state and the decode settles, [TextShimmer] softly takes over; the two do not play over each other.
+/// 伙伴名牌开启字符解码（[AppMotion.textScramble]）时的状态词容器：
+/// 状态切换先做 0px 零抖动解码，进入思考态解码落定后再柔和接棒 [TextShimmer]，两者不叠播。
 class _CompanionScrambleStatus extends StatefulWidget {
   const _CompanionScrambleStatus({required this.text, required this.style, required this.shimmer});
 
@@ -253,7 +253,7 @@ class _CompanionScrambleStatus extends StatefulWidget {
 }
 
 class _CompanionScrambleStatusState extends State<_CompanionScrambleStatus> {
-  // TextScramble default 220ms / 35ms = 7 steps (245ms); only after decoding fully settles does the thinking sweep follow.
+  // TextScramble 默认 220ms / 35ms = 7 步 (245ms)，待解码完全落定后再接思考扫光。
   static const _settleDelay = Duration(milliseconds: 260);
 
   Timer? _timer;
@@ -1050,7 +1050,7 @@ class CompanionComposer extends StatelessWidget {
     this.onCall,
   });
 
-  /// Voice call with her; null hides the key.
+  /// 语音通话 with her; null hides the key.
   final VoidCallback? onCall;
 
   /// The person tapped into the field or typed: not text set by the page.
@@ -1327,7 +1327,7 @@ class CompanionWelcome extends StatelessWidget {
   final String? secondary;
   final VoidCallback? onSecondary;
 
-  /// One more way in under the others (Workshop).
+  /// One more way in under the others (创意工坊).
   final String? tertiary;
   final VoidCallback? onTertiary;
   final PetStateName state;

@@ -1,4 +1,4 @@
-﻿; Inno Setup 6 script for KH Go Windows Desktop one-click installer.
+﻿; Inno Setup 6 script for DSH Go Windows Desktop one-click installer.
 ; Built by tooling/build-desktop.ps1 with:
 ;   ISCC.exe /DAppVersion=... /DStageDir=... /DArtDir=... /DOutputDir=... /DOutputBaseFilename=... installer.iss
 
@@ -21,15 +21,15 @@
 [Setup]
 ; Fixed GUID so upgrades cleanly replace previous installations in place.
 AppId={{B4E73E3A-7F1B-4D4B-9C1E-6D49A7C9D3A1}
-AppName=KH Go
+AppName=DSH Go
 AppVersion={#AppVersion}
-AppVerName=KH Go {#AppVersion}
-AppPublisher=KH Go
+AppVerName=DSH Go {#AppVersion}
+AppPublisher=DSH Go
 AppPublisherURL=https://github.com/ccch1mneyyy/dsh-Go
 AppSupportURL=https://github.com/ccch1mneyyy/dsh-Go/issues
 AppUpdatesURL=https://github.com/ccch1mneyyy/dsh-Go/releases
-DefaultDirName={localappdata}\Programs\KH Go
-DefaultGroupName=KH Go
+DefaultDirName={localappdata}\Programs\DSH Go
+DefaultGroupName=DSH Go
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -41,7 +41,7 @@ WizardImageFile={#ArtDir}\wizard-banner.bmp,{#ArtDir}\wizard-banner-200.bmp
 WizardSmallImageFile={#ArtDir}\wizard-small.bmp,{#ArtDir}\wizard-small-200.bmp
 SetupIconFile=..\..\app\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\dsh_go.exe
-UninstallDisplayName=KH Go
+UninstallDisplayName=DSH Go
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
 CloseApplications=yes
@@ -66,22 +66,22 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 [CustomMessages]
 zh.TaskDesktopIcon=创建桌面快捷方式
 zh.TaskAutoStart=开机自动启动并最小化到托盘
-zh.LaunchApp=立即启动 KH Go
+zh.LaunchApp=立即启动 DSH Go
 en.TaskDesktopIcon=Create a desktop shortcut
 en.TaskAutoStart=Start automatically minimized to system tray
-en.LaunchApp=Launch KH Go now
+en.LaunchApp=Launch DSH Go now
 ja.TaskDesktopIcon=デスクトップにショートカットを作成
 ja.TaskAutoStart=Windows 起動時にトレイへ最小化して自動起動
-ja.LaunchApp=今すぐ KH Go を起動
+ja.LaunchApp=今すぐ DSH Go を起動
 ko.TaskDesktopIcon=바탕 화면에 바로 가기 만들기
 ko.TaskAutoStart=Windows 시작 시 트레이로 최소화하여 자동 실행
-ko.LaunchApp=지금 KH Go 실행
+ko.LaunchApp=지금 DSH Go 실행
 ru.TaskDesktopIcon=Создать ярлык на рабочем столе
 ru.TaskAutoStart=Запускать автоматически свёрнутым в трей
-ru.LaunchApp=Запустить KH Go сейчас
+ru.LaunchApp=Запустить DSH Go сейчас
 es.TaskDesktopIcon=Crear un acceso directo en el escritorio
 es.TaskAutoStart=Iniciar automáticamente minimizado en la bandeja
-es.LaunchApp=Iniciar KH Go ahora
+es.LaunchApp=Iniciar DSH Go ahora
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:TaskDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -91,8 +91,8 @@ Name: "autostart"; Description: "{cm:TaskAutoStart}"; GroupDescription: "{cm:Add
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\KH Go"; Filename: "{app}\dsh_go.exe"
-Name: "{autodesktop}\KH Go"; Filename: "{app}\dsh_go.exe"; Tasks: desktopicon
+Name: "{autoprograms}\DSH Go"; Filename: "{app}\dsh_go.exe"
+Name: "{autodesktop}\DSH Go"; Filename: "{app}\dsh_go.exe"; Tasks: desktopicon
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DSHGo"; ValueData: """{app}\dsh_go.exe"" --minimized"; Tasks: autostart; Flags: uninsdeletevalue

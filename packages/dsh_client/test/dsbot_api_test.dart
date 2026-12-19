@@ -212,7 +212,7 @@ void main() {
               'members': ['m1', 'b2'],
               'admin': 'm1',
               'mode': 'admin',
-              'preview': 'Writer: draft ready',
+              'preview': 'Writer：draft ready',
             },
           ],
           'questions': {
@@ -396,11 +396,11 @@ void main() {
         // One event split across writes.
         'event: room\nda',
         'ta: {"roomId":"r1"}\n\n',
-        sse('stream', {'botId': 'm1', 'sessionId': 'm1c', 'attemptId': 'a1', 'text': 'Hello'}),
+        sse('stream', {'botId': 'm1', 'sessionId': 'm1c', 'attemptId': 'a1', 'text': '你好'}),
         sse('message', {
           'botId': 'm1',
           'sessionId': 'm1c',
-          'item': {'kind': 'bot', 'text': 'Hello', 'time': 5},
+          'item': {'kind': 'bot', 'text': '你好', 'time': 5},
         }),
         sse('later-kind', {'x': 1}),
         sse('live', {}),
@@ -429,7 +429,7 @@ void main() {
       expect((hello.revision, hello.api, hello.boot, hello.seq), (3, 1, 'b1', 2));
       expect((events[1] as DsBotFeedNotice).notice.text, 'Hi');
       expect((events[2] as DsBotFeedRoom).roomId, 'r1');
-      expect((events[3] as DsBotFeedStream).text, 'Hello');
+      expect((events[3] as DsBotFeedStream).text, '你好');
       expect((events[4] as DsBotFeedMessage).item.kind, DsBotItemKind.bot);
       expect(host.requests.first['accept'], 'text/event-stream');
     });
@@ -503,7 +503,7 @@ void main() {
       'b2': ('cyan', 2402036085),
       '01JB7Q8XYZ': ('green', 1701597717),
       '019a1b2c-3d4e-7f80-9abc-def012345678': ('cyan', 2794792167),
-      'Session': ('yellow', 541641879),
+      '会话': ('blue', 861184368),
       '🐳x': ('cyan', 2621675451),
     };
     for (final MapEntry(key: id, value: (color, hash)) in expected.entries) {

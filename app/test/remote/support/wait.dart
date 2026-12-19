@@ -22,7 +22,7 @@ Future<T> until<T>(
     return await done.future.timeout(
       timeout,
       onTimeout: () {
-        fail('Wait timed out: $what; last value: $last');
+        fail('等待超时：$what；最后的值：$last');
       },
     );
   } finally {
@@ -36,6 +36,6 @@ Future<HostLinkStatus> nextStatus(HostLink link, bool Function(HostLinkStatus) o
     .timeout(
       const Duration(seconds: 5),
       onTimeout: () {
-        fail('Wait timed out: $what; last value: ${link.status}');
+        fail('等待超时：$what；最后的值：${link.status}');
       },
     );

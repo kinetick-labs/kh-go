@@ -268,7 +268,7 @@ void main() {
       expect(where, 'Download/KH-Go/dsh-go-diagnostics-20261024-153012.zip');
       expect(files.saved.single.name, 'dsh-go-diagnostics-20261024-153012.zip');
       expect(files.saved.single.mime, 'application/zip');
-      expect(diagnosticsSavedText(where), 'Saved to Downloads/KH-Go/dsh-go-diagnostics-20261024-153012.zip');
+      expect(diagnosticsSavedText(where), '已存到 下载/KH-Go/dsh-go-diagnostics-20261024-153012.zip');
       expect(steps.last, DiagnosticsStep.saving);
     });
 
@@ -352,9 +352,9 @@ void main() {
     });
 
     test('errors in words', () {
-      expect(diagnosticsErrorText(PlatformException(code: 'permission')), 'No storage permission to save to Downloads');
-      expect(diagnosticsErrorText(const FileSystemException('no space')), 'Not enough storage to create the diagnostics bundle');
-      expect(diagnosticsErrorText(StateError('x')), 'Couldn’t export diagnostics bundle');
+      expect(diagnosticsErrorText(PlatformException(code: 'permission')), '没有存储权限，存不进「下载」');
+      expect(diagnosticsErrorText(const FileSystemException('no space')), '存储空间不足，没能生成诊断包');
+      expect(diagnosticsErrorText(StateError('x')), '没能导出诊断包');
     });
   });
 }

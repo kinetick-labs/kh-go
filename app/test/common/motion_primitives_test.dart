@@ -413,12 +413,12 @@ void main() {
 
   group('TextShimmer', () {
     testWidgets('returns plain Text when inactive or gated off', (tester) async {
-      await tester.pumpWidget(_harness(textShimmer: false, child: const TextShimmer('Thinking', active: true)));
+      await tester.pumpWidget(_harness(textShimmer: false, child: const TextShimmer('正在思考', active: true)));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('Thinking'), findsOneWidget);
+      expect(find.text('正在思考'), findsOneWidget);
       expect(find.byType(ShaderMask), findsNothing);
 
-      await tester.pumpWidget(_harness(textShimmer: true, child: const TextShimmer('Completed', active: false)));
+      await tester.pumpWidget(_harness(textShimmer: true, child: const TextShimmer('已完成', active: false)));
       await tester.pump(const Duration(seconds: 2));
       expect(find.byType(ShaderMask), findsNothing);
     });
@@ -431,14 +431,14 @@ void main() {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextShimmer(
-                'Thinking 1',
+                '思考一',
                 exclusive: true,
                 lead: Duration(milliseconds: 200),
                 sweep: Duration(milliseconds: 400),
                 period: Duration(milliseconds: 1000),
               ),
               TextShimmer(
-                'Thinking 2',
+                '思考二',
                 exclusive: true,
                 lead: Duration(milliseconds: 300),
                 sweep: Duration(milliseconds: 400),
@@ -471,7 +471,7 @@ void main() {
 
   group('TextScramble', () {
     test('scrambleTextFrame preserves scripts, punctuation, and resolves cleanly', () {
-      const sample = 'Fix API-42 · Login!';
+      const sample = '修复 API-42 · 登录！';
       final mid = scrambleTextFrame(sample, 0.25, random: math.Random(7));
       final sampleRunes = sample.runes.toList();
       final midRunes = mid.runes.toList();
@@ -479,30 +479,30 @@ void main() {
       // Spaces and punctuation remain identical.
       for (var i = 0; i < sampleRunes.length; i++) {
         final ch = String.fromCharCode(sampleRunes[i]);
-        if (ch == ' ' || ch == '-' || ch == '·' || ch == '!') {
+        if (ch == ' ' || ch == '-' || ch == '·' || ch == '！') {
           expect(String.fromCharCode(midRunes[i]), ch);
         }
       }
       // Resolved prefix stays exact, and progress 1.0 returns target verbatim.
-      expect(mid.startsWith('Fix '), isTrue);
+      expect(mid.startsWith('修复 '), isTrue);
       expect(scrambleTextFrame(sample, 1.0, random: math.Random(7)), sample);
     });
 
     testWidgets('degrades to FluidTextSwap when disabled', (tester) async {
-      await tester.pumpWidget(_harness(textScramble: false, child: const TextScramble('New chat')));
+      await tester.pumpWidget(_harness(textScramble: false, child: const TextScramble('新对话')));
       expect(find.byType(FluidTextSwap), findsOneWidget);
-      expect(find.text('New chat'), findsOneWidget);
+      expect(find.text('新对话'), findsOneWidget);
     });
 
     testWidgets('locks bounding box size with zero jitter and settles cleanly when enabled', (tester) async {
       await tester.pumpWidget(
-        _harness(textScramble: true, child: const TextScramble('New chat', key: ValueKey('scramble'))),
+        _harness(textScramble: true, child: const TextScramble('新对话', key: ValueKey('scramble'))),
       );
-      expect(find.text('New chat'), findsOneWidget);
+      expect(find.text('新对话'), findsOneWidget);
 
       // Switch to new title -> scramble runs with locked final box size.
       await tester.pumpWidget(
-        _harness(textScramble: true, child: const TextScramble('Fix duplicate login button submissions', key: ValueKey('scramble'))),
+        _harness(textScramble: true, child: const TextScramble('修复登录按钮重复提交', key: ValueKey('scramble'))),
       );
       final midSize = tester.getSize(find.byKey(const ValueKey('scramble')));
       // Mid-scramble uses dual-layer Stack with hidden final Text.
@@ -519,7 +519,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 220));
       final finalSize = tester.getSize(find.byKey(const ValueKey('scramble')));
       expect(finalSize, midSize);
-      expect(find.text('Fix duplicate login button submissions'), findsOneWidget);
+      expect(find.text('修复登录按钮重复提交'), findsOneWidget);
       expect(find.descendant(of: find.byKey(const ValueKey('scramble')), matching: find.byType(Opacity)), findsNothing);
     });
   });
@@ -609,19 +609,19 @@ void main() {
           builder: (context) => glassSelectionToolbar(
             context,
             const TextSelectionToolbarAnchors(primaryAnchor: Offset(160, 120)),
-            [ContextMenuButtonItem(label: 'Copy', onPressed: () {})],
+            [ContextMenuButtonItem(label: '复制', onPressed: () {})],
           ),
         ),
       );
 
       await tester.pumpWidget(buildSelection(false));
       expect(find.byType(DynamicToolbar), findsNothing);
-      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('复制'), findsOneWidget);
 
       await tester.pumpWidget(buildSelection(true));
       expect(find.byType(DynamicToolbar), findsOneWidget);
       await tester.pumpAndSettle();
-      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('复制'), findsOneWidget);
     });
   });
 }

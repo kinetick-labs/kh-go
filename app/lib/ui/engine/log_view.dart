@@ -75,7 +75,7 @@ class LogView extends StatelessWidget {
 ///
 /// ```
 /// ╭──────────────────────────────────────╮
-/// │ Log 14 lines ⧉   ⇪ │
+/// │ 日志  14 行                  ⧉   ⇪ │
 /// │ [gateway] listening on 127.0.0.1…   │
 /// ╰──────────────────────────────────────╯
 /// ```
@@ -97,7 +97,7 @@ class TerminalCard extends StatelessWidget {
   /// A command shown under the title row (`\$ npm run dev`).
   final String? command;
 
-  /// Replaces 'N lines' next to the title.
+  /// Replaces 「N 行」 next to the title.
   final String? countLabel;
   final String? shareSubject;
 

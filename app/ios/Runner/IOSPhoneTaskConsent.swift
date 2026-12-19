@@ -54,7 +54,7 @@ final class IOSPhoneTaskConsent {
   /// confirmation snapshots it before awaiting UI; a later invocation cannot
   /// donate its cleanup hook to an older answer. This never revokes a grant.
   var onClipboardRefusal: (() -> Void)?
-  private(set) var targetWaitFailureMessage = "Timed out waiting for the target UI; no action was dispatched."
+  private(set) var targetWaitFailureMessage = "等待目标界面超时，没有派发动作。"
 
   init(actions: IOSPhoneActions, now: @escaping () -> TimeInterval? = IOSPhoneContinuousTime.now,
        isForeground: (() -> Bool)? = nil) {
@@ -121,9 +121,9 @@ final class IOSPhoneTaskConsent {
     // Only the first grant requires our UI. Reusing an owned task must not
     // wait for this app and pull the person out of the target again.
     guard live(), await waitForForeground(request, current: live), live() else { return false }
-    let granted = await actions.confirm(request, title: "Allow AI to control this phone?",
-      detail: "Authorize phone-control tasks for this conversation for up to 30 minutes from now. The AI can read the screen, open apps, tap, scroll and type ordinary text; no more pop-ups within this task, and no need to keep switching back to KH Go.\n\nPasswords, verification codes and payment steps are still up to you. Closing the connection, pausing or ending the task revokes the authorization; after you switch to another app, the system's persistent task continues it, and the system may still interrupt background work.\n\nFirst action:\n" + detail,
-      allow: "Allow for 30 minutes", deny: "Reject", preview: preview)
+    let granted = await actions.confirm(request, title: "允许 AI 操控这台手机？",
+      detail: "授权本次对话接下来最多 30 分钟的手机操控任务。AI 可读取屏幕、打开应用、点击、滚动和输入普通文字；本任务内不再逐次弹窗，也不需要反复返回 DSH Go。\n\n密码、验证码和支付步骤仍交给你处理。关闭连接、暂停或结束任务会撤销授权；切到其他 App 后由系统持续任务接续，系统仍可能中断后台工作。\n\n首次动作：\n" + detail,
+      allow: "允许 30 分钟", deny: "拒绝", preview: preview)
     guard granted, live(), foreground, let now = self.now(), now.isFinite, now >= 0,
       (now + 30 * 60).isFinite, now + 30 * 60 > now else { return false }
     grantOwner = owner; grantedAt = now; grantedUntil = now + 30 * 60; lastGrantSample = now
@@ -136,7 +136,7 @@ final class IOSPhoneTaskConsent {
   }
 
   /// A focus check in the target must precede this additional staging sheet.
-  /// Returning to KH Go alone does not authorize a clipboard replacement.
+  /// Returning to DSH Go alone does not authorize a clipboard replacement.
   func prepareClipboard(_ request: IOSPhoneRequest, current: @escaping () -> Bool) async -> Bool {
     guard (try? IOSPhoneOperation(request))?.usesClipboard == true else { return false }
     let operation = generation
@@ -149,12 +149,12 @@ final class IOSPhoneTaskConsent {
     var admitted = false
     defer { if !admitted { refused?() } }
     guard await waitForForeground(request, current: live,
-      notificationBody: "Checked the keyboard clues for this input target. Please return to KH Go to confirm the temporary clipboard; the clipboard and input text have not been modified yet."),
+      notificationBody: "已检查本次输入目标的键盘线索。请回到 DSH Go 确认临时剪贴板；尚未修改剪贴板或输入文字。"),
       live(), foreground else { return false }
     let windowSeconds = Int(IOSPhoneClipboard.pasteLifetime)
     let allowed = await actions.confirm(request, title: "准备本次非 ASCII 粘贴？",
-      detail: "刚才已复核目标画面并检查键盘和敏感输入线索；这些线索不是输入焦点或安全性的证明。\n\n现在会在前台保存原剪贴板，并临时写入本次已批准的全文。原内容只保存在本 App 内存，不发送给模型。\n\n允许后请在 \(windowSeconds) 秒内自行切回刚才的输入界面，期间不要复制其他内容。KH Go 会再次核对画面；后台无法回读剪贴板，不能保证发现其他 App 的并发复制。\n\n粘贴后只返回固定状态，不回传新的读屏文字或图片，也不会自动派发回车／发送按键；请你核对目标应用的实际结果。\n\n粘贴后请回到 KH Go 核对并恢复原剪贴板；App 终止会丢失保存的原内容。取消不会撤回已派发的焦点点击。",
-      allow: "Prepare clipboard", deny: "Cancel input")
+      detail: "刚才已复核目标画面并检查键盘和敏感输入线索；这些线索不是输入焦点或安全性的证明。\n\n现在会在前台保存原剪贴板，并临时写入本次已批准的全文。原内容只保存在本 App 内存，不发送给模型。\n\n允许后请在 \(windowSeconds) 秒内自行切回刚才的输入界面，期间不要复制其他内容。DSH Go 会再次核对画面；后台无法回读剪贴板，不能保证发现其他 App 的并发复制。\n\n粘贴后只返回固定状态，不回传新的读屏文字或图片，也不会自动派发回车／发送按键；请你核对目标应用的实际结果。\n\n粘贴后请回到 DSH Go 核对并恢复原剪贴板；App 终止会丢失保存的原内容。取消不会撤回已派发的焦点点击。",
+      allow: "准备剪贴板", deny: "取消输入")
     admitted = allowed && live() && foreground
     return admitted
   }
@@ -163,7 +163,7 @@ final class IOSPhoneTaskConsent {
   /// A protected-data lock or retired task stops admission immediately.
   func waitForTarget(_ request: IOSPhoneRequest, current: () -> Bool) async -> Bool {
     let operation = generation
-    targetWaitFailureMessage = "Timed out waiting for the target UI; no action was dispatched."
+    targetWaitFailureMessage = "等待目标界面超时，没有派发动作。"
     guard var wait = IOSPhoneTargetWait(start: now(),
       requestRemaining: request.expiresAt / 1000 - Date().timeIntervalSince1970) else { return false }
     #if DSH_PHONE_SELF_RUNNER_DIAGNOSTICS
@@ -182,9 +182,9 @@ final class IOSPhoneTaskConsent {
         protectedDataAvailable: unlocked, eligible: eligible)
       switch decision {
       case .refused:
-        if !unlocked { targetWaitFailureMessage = "The phone is locked, so no action was dispatched; unlock it and try again." }
-        else if !eligible { targetWaitFailureMessage = "This request was canceled, expired, or paused, so no action was dispatched; this does not mean the enhancement switch is off." }
-        else if !background { targetWaitFailureMessage = "KH Go is still in the foreground; the target screen was not obtained and no action was dispatched." }
+        if !unlocked { targetWaitFailureMessage = "手机已锁定，没有派发动作；请解锁后重新发起。" }
+        else if !eligible { targetWaitFailureMessage = "本次请求已取消、过期或暂停，没有派发动作；这不表示增强开关关闭。" }
+        else if !background { targetWaitFailureMessage = "DSH Go 仍在前台，未取得目标画面，没有派发动作。" }
         #if DSH_PHONE_SELF_RUNNER_DIAGNOSTICS
         IOSPhoneSelfRunner.diagnostic("target wait refused bg=\(background) eligible=\(eligible)")
         #endif
@@ -204,13 +204,13 @@ final class IOSPhoneTaskConsent {
   }
 
   private func waitForForeground(_ request: IOSPhoneRequest, current: () -> Bool,
-                                notificationBody: String = "Return to KH Go to authorize this phone control task. Tapping this notification only opens the app; it will not approve or execute.") async -> Bool {
+                                notificationBody: String = "请回到 DSH Go 授权本次手机操控任务。点这条通知只打开 App，不会批准或执行。") async -> Bool {
     if foreground { return current() }
     let center = UNUserNotificationCenter.current()
     let settings = await center.notificationSettings()
     if current(), [.authorized, .provisional, .ephemeral].contains(settings.authorizationStatus) {
       let content = UNMutableNotificationContent()
-      content.title = "Phone control is waiting for your confirmation"
+      content.title = "手机操控等待你确认"
       content.body = notificationBody
       // No action/category identifiers and no tool arguments or clipboard data.
       try? await center.add(UNNotificationRequest(identifier: request.id, content: content, trigger: nil))

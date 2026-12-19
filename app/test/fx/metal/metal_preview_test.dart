@@ -112,7 +112,7 @@ class _Card extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   MetalText(
-                    'Hello, welcome back',
+                    '你好，欢迎回来',
                     style: theme.textTheme.displaySmall?.copyWith(height: 1.35),
                     textAlign: TextAlign.center,
                   ),
@@ -120,13 +120,13 @@ class _Card extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Settings', style: theme.textTheme.titleMedium),
+                      Text('设置', style: theme.textTheme.titleMedium),
                       const SizedBox(width: 10),
-                      const MetalBadge(text: 'new'),
+                      const MetalBadge(text: '新'),
                       const SizedBox(width: 28),
                       const MetalBadge(),
                       const SizedBox(width: 28),
-                      const MetalBadge(text: 'New version'),
+                      const MetalBadge(text: '新版本'),
                     ],
                   ),
                   const SizedBox(height: 40),
@@ -134,7 +134,7 @@ class _Card extends StatelessWidget {
                     child: SizedBox(
                       width: 180,
                       height: 44,
-                      child: Center(child: Text('Get started', style: theme.textTheme.titleSmall)),
+                      child: Center(child: Text('开始使用', style: theme.textTheme.titleSmall)),
                     ),
                   ),
                   const SizedBox(height: 36),

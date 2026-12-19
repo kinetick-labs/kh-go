@@ -1,4 +1,4 @@
-// What a share card shows (Share Results), built from the conversation, and the text work
+// What a share card shows (晒成果), built from the conversation, and the text work
 // done before it is drawn: the same redaction as a shared file or link
 // (credentials, home folders, app storage), visual replies summarised,
 // pictures gathered into galleries and long code lines folded.
@@ -52,7 +52,7 @@ final class ShareFile extends ShareBlock {
 
   final String name;
 
-  /// `Image · PNG · 84.2 KB`.
+  /// `图片 · PNG · 84.2 KB`.
   final String typeLabel;
   final String? description;
   final ImageProvider? image;
@@ -190,7 +190,7 @@ abstract final class ShareGalleryLayout {
 
 // ── The card's content ──────────────────────────────────────────────────────
 
-/// One kind of work in the turns behind a card:  "Web search 3".
+/// One kind of work in the turns behind a card: 「联网搜索 3」.
 @immutable
 class ShareProcessItem {
   const ShareProcessItem(this.label, this.count, {required this.tool});
@@ -232,7 +232,7 @@ class ShareContent {
   /// `deepseek-v4-pro`.
   final String? model;
 
-  /// `53 sec · 8 steps`: one capsule per part.
+  /// `53 秒 · 8 步`: one capsule per part.
   final String? stats;
 
   /// What the agent did on the way (most frequent first), under the meta.
@@ -470,7 +470,7 @@ List<_Chunk> _chunks(String markdown) {
 
 // ── From the conversation ────────────────────────────────────────────────────
 
-/// `53s · 8 steps` for the turn [trace].
+/// `53 秒 · 8 步` for the turn [trace].
 String? shareStats(TurnTrace? trace) {
   if (trace == null) return null;
   final parts = [
@@ -668,7 +668,7 @@ ShareContent shareContentForItems(
 }
 
 /// The reply and the question above it: what a card that starts from one
-/// reply shows, and the picks it starts "Selected messages"  with.
+/// reply shows, and the picks it starts 「选中消息」 with.
 Set<String> initialSelection(List<ChatItem> items, AssistantChatItem reply) => {
   ?questionFor(items, reply)?.key,
   reply.key,

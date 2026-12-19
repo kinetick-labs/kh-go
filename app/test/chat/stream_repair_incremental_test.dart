@@ -57,7 +57,7 @@ void main() {
   test('replacement, truncation, empty input and varying chunk boundaries reset safely', () {
     final random = Random(41);
     final repair = StreamingMarkdownRepair();
-    const pieces = ['abc', '\n', '\n\n', '```', '~~~~', '*', '**', '_', '`', '[', '](url', '|', '>', ' ', '\r', 'Chinese🎉'];
+    const pieces = ['abc', '\n', '\n\n', '```', '~~~~', '*', '**', '_', '`', '[', '](url', '|', '>', ' ', '\r', '中文🎉'];
     var text = '';
     for (var step = 0; step < 2000; step++) {
       switch (random.nextInt(8)) {

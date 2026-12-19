@@ -12,23 +12,23 @@ import 'voice_style.dart';
 export 'voice_driver.dart' show VoiceBeamMotion, VoiceLevelScale;
 export 'voice_style.dart' show VoiceBandColors, VoiceBeamColorVariant, VoiceBeamType;
 
-/// Colored light that rises from the bottom edge with the voice (Libraries.dev's Voice / `voice-glow`).
+/// 随人声从底边升起的彩色光（Libraries.dev 的 Voice / `voice-glow`）。
 ///
-/// The light is centered along the bottom edge of [child], rising, widening, and spreading with [level].
+/// 光沿 [child] 的底边居中，随 [level] 升起、变宽、泛开。
 ///
-/// - Input field dictation: `type: standard`, [level] receives the dictation volume.
-/// - Bottom of the call page: `type: mobile`, uses microphone volume while listening and read-aloud volume while she speaks —
-///   When changing audio source, replace [levelScale] as well.
+/// - 输入框听写：`type: standard`，[level] 接听写音量。
+/// - 通话页底部：`type: mobile`，听时接麦克风音量，她说话时接朗读音量——
+///   换音源时把 [levelScale] 一起换掉。
 ///
-/// The author's MIT package does not have the "processing" left-right sweep (that's Libraries Pro's); it only has
-/// Underlying [motion]: gather light into a beam and place it somewhere.
-/// The light is drawn above [child] and below [foreground]: put text and buttons that must stay clear into
-/// [foreground] (the author's approach is to give them `z-index: 5`). Just by [borderRadius]
-/// Clipped to rounded corners; [child] itself is not clipped.
+/// 作者的 MIT 包里没有「处理中」那段左右扫（那是 Libraries Pro 的），只有
+/// 底层的 [motion]：把光收成一束、放到某处。
+/// 光画在 [child] 上面、[foreground] 下面：要保持清晰的文字和按钮放进
+/// [foreground]（作者的做法是给它们 `z-index: 5`）。光按 [borderRadius]
+/// 裁成圆角，[child] 本身不裁。
 ///
-/// Volume is supplied from outside; the component does not touch the microphone. Read [level] once per frame; it does not cause an outer rebuild.
-/// No loops when the system asks to reduce motion: no breathing, no flowing; only on [level] or [motion]
-/// Switch a frame when it changes (light is just a volume meter; volume is still shown).
+/// 音量从外面给，组件不碰麦克风。每帧读一次 [level]，不会让外面重建。
+/// 系统要求减少动画时没有循环：不呼吸、不流动，只在 [level] 或 [motion]
+/// 变化时换一帧（光是音量表，音量照样显示）。
 class VoiceBeam extends StatefulWidget {
   const VoiceBeam({
     super.key,
@@ -68,109 +68,109 @@ class VoiceBeam extends StatefulWidget {
     this.hueDuration,
   });
 
-  /// What's under the light (host background color, border). Determines the component's size.
+  /// 光下面的东西（宿主的底色、边框）。决定组件的大小。
   final Widget child;
 
-  /// Things above the glow: text, buttons. Fill the size of [child].
+  /// 光上面的东西：文字、按钮。铺满 [child] 的大小。
   final Widget? foreground;
 
-  /// Host type: input field, recording capsule, bottom of full phone screen.
+  /// 宿主类型：输入框、录音胶囊、手机整屏底部。
   final VoiceBeamType type;
 
-  /// Volume from 0–1, read once per frame. See [levelScale] for how to interpret this value.
+  /// 0–1 的音量，每帧读一次。怎么理解这个数看 [levelScale]。
   final ValueListenable<double>? level;
 
-  /// What scale [level] is on: the system recognizer's 0–1 uses [VoiceLevelScale.linear];
-  /// Call capture uses [VoiceLevelScale.callCapture]; read-aloud playback and cloud dictation recording use
+  /// [level] 是什么刻度：系统识别器的 0–1 用 [VoiceLevelScale.linear]；
+  /// 通话采音用 [VoiceLevelScale.callCapture]；朗读播放和云端听写录音用
   /// [VoiceLevelScale.playback]。
   final VoiceLevelScale levelScale;
 
-  /// The light's large-scale pose, read once per frame (the author's `motion`); if absent, it is sound-driven light.
+  /// 光的大尺度姿态，每帧读一次（作者的 `motion`）；不给就是随声的光。
   final ValueListenable<VoiceBeamMotion>? motion;
 
-  /// Fades out when turned off (0.5 s), fades in when turned on (0.6 s); stops rendering after the fade.
+  /// 关掉时光淡出（0.5 s），打开时淡入（0.6 s）；淡完就停帧。
   final bool active;
 
-  /// Freeze on the current frame; do not fade out.
+  /// 定格在当前这一帧，不淡出。
   final bool paused;
 
-  /// One of the author's eight palettes; if not provided, follow the theme color (primary and adjacent hues, with saturation lowered).
+  /// 作者的八套配色之一；不给就跟主题色走（主色和相邻色相，饱和度压低）。
   final VoiceBeamColorVariant? colorVariant;
 
-  /// The colors of its own seven light blobs, center first, then in pairs outward; missing positions come from the palette.
+  /// 自己的七团光的颜色，中心在前、再往外成对；缺的位置用配色里的。
   final List<Color>? colors;
 
-  /// The color of the light band; when omitted, follows [colorVariant]: theme palettes use the theme hue, author palettes use the author's.
+  /// 光带的颜色；不给时跟 [colorVariant]：主题配色用主题色相，作者配色用作者的。
   final VoiceBandColors? bandColors;
 
-  /// Tuned for dark or light backgrounds; if omitted, follows `Theme.of(context).brightness`.
+  /// 按深色还是浅色背景调；不给就跟 `Theme.of(context).brightness`。
   final Brightness? theme;
 
-  /// Corner radius of [child]; light is clipped and bends according to it.
+  /// [child] 的圆角，光按它裁、按它拐弯。
   final double borderRadius;
 
-  /// Overall size; all pixel dimensions are multiplied together. The author tuned it for an input box about 371 wide; when narrower, pass
-  /// `min(1, width / 371)`. If not provided, use the type's (`mobile` 1.25, `pill` 0.45).
+  /// 整体大小，所有像素尺寸一起乘。作者按约 371 宽的输入框调，更窄时传
+  /// `min(1, width / 371)`。不给就用类型的（`mobile` 1.25、`pill` 0.45）。
   final double? scale;
 
-  /// Input gain; applies only to volume on the dBFS scale.
+  /// 输入增益，只作用于 dBFS 刻度的音量。
   final double sensitivity;
 
-  /// Noise gate, 0–1: below it counts as quiet.
+  /// 噪声门，0–1：低于它算安静。
   final double threshold;
 
-  /// Seconds for rising.
+  /// 升起用的秒数。
   final double attack;
 
-  /// Seconds for falling back.
+  /// 回落用的秒数。
   final double release;
 
-  /// Breathing presence when quiet, 0–1; 0 means completely invisible when quiet.
+  /// 安静时的呼吸存在感，0–1；0 表示安静时完全不见。
   final double? idle;
 
-  /// Breathing period in seconds.
+  /// 呼吸的周期，秒。
   final double breatheDuration;
 
-  /// The low / mid / high bands each drive different light blobs (synthesized from volume when there's no spectrum).
+  /// 低 / 中 / 高三段分别推动不同的光团（没有频谱时由音量合成）。
   final bool bands;
 
-  /// Multiple of the resting height when at full volume.
+  /// 满音量时升高到静止高度的几倍。
   final double? reach;
 
-  /// How much wider at full volume (ratio of resting width).
+  /// 满音量时变宽多少（静止宽度的比例）。
   final double? spread;
 
-  /// Speed at which colors flow to the side while speaking, px/s; negative flows left, 0 does not flow.
+  /// 说话时颜色往侧边流的速度，px/s；负数往左，0 不流。
   final double? flow;
 
-  /// How many px the top edge of the full-volume light arches up in the middle.
+  /// 满音量时光的顶边在中间拱起多少 px。
   final double? bend;
 
-  /// Opacity of the light band; 0 hides it.
+  /// 光带的不透明度，0 隐藏。
   final double? bandStrength;
 
-  /// Thickness of the light band.
+  /// 光带的粗细。
   final double? bandWidth;
 
-  /// Multiplier for the glow blur radius.
+  /// 光晕模糊半径的倍数。
   final double? glowSize;
 
-  /// Overall strength, 0–1.
+  /// 整体强度，0–1。
   final double? strength;
 
-  /// Light brightness multiplier.
+  /// 光的亮度倍数。
   final double? brightness;
 
-  /// Light saturation multiplier.
+  /// 光的饱和度倍数。
   final double? saturation;
 
-  /// Disable the slow hue drift.
+  /// 关掉缓慢的色相漂移。
   final bool staticColors;
 
-  /// Hue drift amplitude, in degrees.
+  /// 色相漂移的幅度，度。
   final double? hueRange;
 
-  /// Hue drift period, in seconds.
+  /// 色相漂移的周期，秒。
   final double? hueDuration;
 
   @override

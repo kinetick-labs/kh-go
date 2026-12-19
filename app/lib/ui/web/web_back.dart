@@ -1,9 +1,9 @@
 // System back on a web page (WebViewPage), one press one step, the way it
 // goes on a native page: what the page has open first, then the page's own
-// history, then out — off the page, or (as the app's home, Web mode) out of
+// history, then out — off the page, or (as the app's home, 网页模式) out of
 // the app.
 //
-// KH Go Web keeps where the person is in component state, never in its URL or
+// DSH Web keeps where the person is in component state, never in its URL or
 // history (0.2.1-rc.4: no pushState anywhere), so the WebView's history alone
 // let back skip straight past an open settings sheet and leave the app. The
 // page itself is asked first (`assets/web/dsh_web_back.js`): its dialogs and
@@ -73,7 +73,7 @@ class WebBackDispatcher {
   });
 
   /// Runs [WebBack.script] in the page; null when the page can't be asked
-  /// (still loading, an error page, not KH Go Web).
+  /// (still loading, an error page, not DSH Web).
   final Future<Object?>? Function() askPage;
   final Future<bool> Function() canGoBack;
   final Future<void> Function() goBack;

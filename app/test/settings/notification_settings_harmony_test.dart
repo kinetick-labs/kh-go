@@ -1,4 +1,4 @@
-// Notifications on HarmonyOS: what the page says must be true there. A running turn gets
+// 通知 on HarmonyOS: what the page says must be true there. A running turn gets
 // a plain progress notification rather than a live card, an alert needs the app
 // running, and the way to the switch is that system's. Its half-sheet may bring
 // no resume, so the status is read again when it closes.
@@ -93,7 +93,7 @@ class _Blocked extends _Unsupported {
 }
 
 void main() {
-  final zh = lookupL10n(AppLocale.en);
+  final zh = lookupL10n(AppLocale.zhCN);
   final en = lookupL10n(AppLocale.en);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -157,7 +157,7 @@ void main() {
       await pump(tester, 'ohos', channel: _SlotOff());
       expect(find.text(zh.harmonyLiveBlockedTitle), findsOneWidget);
       expect(find.text(zh.harmonyLiveBlockedText), findsOneWidget);
-      expect(find.text(zh.liveBlockedText), findsNothing, reason: 'Fluid cloud is someone else\'s word');
+      expect(find.text(zh.liveBlockedText), findsNothing, reason: '流体云 is someone else\'s word');
       await tester.tap(find.widgetWithText(TextButton, zh.pluginsTurnOn).last);
       await tester.pumpAndSettle();
       expect(find.text(zh.harmonyLiveBlockedTitle), findsNothing);
@@ -177,7 +177,7 @@ void main() {
       expect(find.text(zh.harmonyLiveBlockedTitle), findsNothing);
     });
 
-    testWidgets('on Android: a live activity held back still says Fluid Cloud', (tester) async {
+    testWidgets('on Android: a live activity held back still says 流体云', (tester) async {
       await pump(tester, 'android', channel: _AndroidBlocked());
       expect(find.text(zh.liveBlockedText), findsOneWidget);
     });
@@ -212,8 +212,8 @@ void main() {
   });
 
   test('the footer keeps what is true and promises no roadmap', () {
-    expect(zh.harmonyLiveFooter, contains('stops updating'));
-    expect(zh.harmonyLiveFooter, isNot(contains('Live window')));
+    expect(zh.harmonyLiveFooter, contains('不再更新'));
+    expect(zh.harmonyLiveFooter, isNot(contains('实况窗')));
     expect(en.harmonyLiveFooter, isNot(contains('Live View')));
   });
 
@@ -309,7 +309,7 @@ void main() {
         l.harmonyNotificationSettingsFailed,
         l.harmonySearchUnavailable,
       ]) {
-        for (final word in ['Android', 'Xiaomi', 'OPPO', 'Xiaomi']) {
+        for (final word in ['Android', 'Xiaomi', 'OPPO', '小米']) {
           expect(text, isNot(contains(word)), reason: text);
         }
       }

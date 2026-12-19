@@ -19,75 +19,75 @@ String j(Object json) => jsonEncode(json);
 
 final gantt = j({
   'type': 'chart',
-  'title': 'New version launch plan',
+  'title': '新版本上线计划',
   'kind': 'gantt',
   'today': '2026-12-11',
   'tasks': [
-    {'name': 'Requirements review', 'start': '2026-12-01', 'end': '2026-12-03', 'progress': 1, 'group': 'Design'},
-    {'name': 'Interaction draft', 'start': '2026-12-03', 'end': '2026-12-09', 'progress': 1, 'group': 'Design'},
-    {'name': 'Client development', 'start': '2026-12-08', 'end': '2026-12-22', 'progress': 0.45, 'group': 'Development'},
-    {'name': 'Server API', 'start': '2026-12-07', 'end': '2026-12-17', 'progress': 0.6, 'group': 'Development'},
-    {'name': 'Integration testing', 'start': '2026-12-18', 'end': '2026-12-26', 'group': 'Test'},
-    {'name': 'Release', 'start': '2026-12-28', 'milestone': true, 'group': 'Test'},
+    {'name': '需求评审', 'start': '2026-12-01', 'end': '2026-12-03', 'progress': 1, 'group': '设计'},
+    {'name': '交互稿', 'start': '2026-12-03', 'end': '2026-12-09', 'progress': 1, 'group': '设计'},
+    {'name': '客户端开发', 'start': '2026-12-08', 'end': '2026-12-22', 'progress': 0.45, 'group': '开发'},
+    {'name': '服务端接口', 'start': '2026-12-07', 'end': '2026-12-17', 'progress': 0.6, 'group': '开发'},
+    {'name': '联调测试', 'start': '2026-12-18', 'end': '2026-12-26', 'group': '测试'},
+    {'name': '发版', 'start': '2026-12-28', 'milestone': true, 'group': '测试'},
   ],
 });
 
 final funnel = j({
   'type': 'chart',
-  'title': 'Conversions this week',
+  'title': '本周转化',
   'kind': 'funnel',
-  'unit': 'person',
+  'unit': '人',
   'stages': [
-    {'label': 'Visits', 'value': 12800},
-    {'label': 'Sign-ups', 'value': 4620},
-    {'label': 'Trial', 'value': 2210},
-    {'label': 'Paid', 'value': 538},
+    {'label': '访问', 'value': 12800},
+    {'label': '注册', 'value': 4620},
+    {'label': '试用', 'value': 2210},
+    {'label': '付费', 'value': 538},
   ],
 });
 
 final waterfall = j({
   'type': 'chart',
-  'title': 'Quarterly profit breakdown',
+  'title': '季度利润拆解',
   'kind': 'waterfall',
-  'unit': '10k yuan',
+  'unit': '万元',
   'steps': [
-    {'label': 'Revenue', 'value': 860},
-    {'label': 'Refund', 'value': -45},
-    {'label': 'Cost', 'value': -380},
-    {'label': 'Gross profit', 'total': true},
-    {'label': 'Marketing', 'value': -160},
-    {'label': 'Subsidy', 'value': 40},
-    {'label': 'Net profit', 'total': true},
+    {'label': '营收', 'value': 860},
+    {'label': '退款', 'value': -45},
+    {'label': '成本', 'value': -380},
+    {'label': '毛利', 'total': true},
+    {'label': '营销', 'value': -160},
+    {'label': '补贴', 'value': 40},
+    {'label': '净利', 'total': true},
   ],
 });
 
 final boxes = j({
   'type': 'chart',
-  'title': 'Scores of three classes',
+  'title': '三个班的成绩',
   'kind': 'boxplot',
-  'unit': 'cent',
+  'unit': '分',
   'boxes': [
     {
-      'label': 'Class 1',
+      'label': '一班',
       'values': [for (var i = 0; i < 40; i++) 62 + (i * 37 % 31) + (i == 7 ? -30 : 0)],
     },
     {
-      'label': 'Class 2',
+      'label': '二班',
       'values': [for (var i = 0; i < 40; i++) 70 + (i * 23 % 22)],
     },
-    {'label': 'Class 3', 'min': 55, 'q1': 68, 'median': 76, 'q3': 84, 'max': 97},
+    {'label': '三班', 'min': 55, 'q1': 68, 'median': 76, 'q3': 84, 'max': 97},
   ],
 });
 
 final lying = j({
   'type': 'chart',
-  'title': 'API latency',
+  'title': '接口耗时',
   'kind': 'boxplot',
   'horizontal': true,
   'unit': 'ms',
   'boxes': [
     {
-      'label': 'Sign In',
+      'label': '登录',
       'min': 42,
       'q1': 61,
       'median': 75,
@@ -95,9 +95,9 @@ final lying = j({
       'max': 140,
       'outliers': [210, 260],
     },
-    {'label': 'List', 'min': 80, 'q1': 110, 'median': 128, 'q3': 160, 'max': 230},
+    {'label': '列表', 'min': 80, 'q1': 110, 'median': 128, 'q3': 160, 'max': 230},
     {
-      'label': 'Upload',
+      'label': '上传',
       'min': 120,
       'q1': 180,
       'median': 240,
@@ -110,9 +110,9 @@ final lying = j({
 
 final candles = j({
   'type': 'chart',
-  'title': 'Last 30 trading days',
+  'title': '近 30 个交易日',
   'kind': 'candlestick',
-  'unit': 'yuan',
+  'unit': '元',
   'candles': [
     for (var i = 0; i < 30; i++)
       () {
@@ -136,17 +136,17 @@ final candles = j({
 final wide = jsonDecode(
   j({
     'type': 'chart',
-    'title': 'Two months of daily active users',
+    'title': '两个月的日活',
     'kind': 'line',
-    'unit': 'person',
+    'unit': '人',
     'categories': [for (var i = 0; i < 60; i++) '${i ~/ 30 + 11}/${i % 30 + 1}'],
     'series': [
       {
-        'name': 'DAU',
+        'name': '日活',
         'values': [for (var i = 0; i < 60; i++) 3200 + (900 * math.sin(i / 6)).round() + i * 20],
       },
       {
-        'name': 'New',
+        'name': '新增',
         'values': [for (var i = 0; i < 60; i++) 600 + (240 * math.cos(i / 5)).round()],
       },
     ],

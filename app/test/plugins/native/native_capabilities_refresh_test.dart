@@ -41,7 +41,7 @@ class _FeatureBridge extends FakeBridge {
           menu: [
             {
               'id': 'read',
-              'label': 'Read aloud',
+              'label': '朗读',
               'requires': ['audio'],
               'ready': ready,
             },

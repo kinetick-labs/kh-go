@@ -35,7 +35,7 @@ void main() {
 
   Future<NavigatorState> open(WidgetTester tester, Widget page, List<Override> overrides) async {
     usePhoneView(tester);
-    await tester.pumpWidget(testApp(const Scaffold(body: Text('Home')), overrides: overrides));
+    await tester.pumpWidget(testApp(const Scaffold(body: Text('首页')), overrides: overrides));
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
     navigator.push(MaterialPageRoute<void>(builder: (_) => page));
     await pumpFrames(tester, 12);
@@ -46,19 +46,19 @@ void main() {
     expect(find.byType(DiscardGuard), findsOneWidget);
     expect(await navigator.maybePop(), isTrue);
     await tester.pumpAndSettle();
-    expect(find.text('Discard changes?'), findsNothing);
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('放弃修改？'), findsNothing);
+    expect(find.text('首页'), findsOneWidget);
     expect(find.byType(DiscardGuard), findsNothing);
   }
 
-  testWidgets('Channel form just opened and directly returned', (tester) async {
+  testWidgets('渠道表单刚打开直接返回', (tester) async {
     await leave(
       tester,
       await open(tester, const ProviderFormPage(), providers.providerOverrides(providers.FakeProviderBackend())),
     );
   });
 
-  testWidgets('Return directly after the preset loads asynchronously', (tester) async {
+  testWidgets('预设异步加载完成后直接返回', (tester) async {
     final carrier = FakePluginCarrier();
     carrier.handlers['agentPresets/list'] = (_) => {
       'presets': [
@@ -82,7 +82,7 @@ void main() {
     await leave(tester, navigator);
   });
 
-  testWidgets('Return directly after the scheduled initialization time', (tester) async {
+  testWidgets('计划初始化时间后直接返回', (tester) async {
     await leave(
       tester,
       await open(tester, const ScheduleEditorPage(), [
@@ -94,7 +94,7 @@ void main() {
     );
   });
 
-  testWidgets('SSH edit reads the saved secret and returns directly', (tester) async {
+  testWidgets('SSH 编辑读取已保存秘密后直接返回', (tester) async {
     final navigator = await open(tester, const SshHostFormPage(existing: sampleSsh), [
       secretStoreProvider.overrideWithValue(
         MemorySecretStore({SshSecrets.passwordKey(sampleSsh.id): 'saved-password'}),
@@ -108,11 +108,11 @@ void main() {
     await leave(tester, navigator);
   });
 
-  testWidgets('New Bot returns immediately after opening', (tester) async {
+  testWidgets('新建 Bot 刚打开直接返回', (tester) async {
     await leave(tester, await open(tester, const NewBotPage(), bots.dsBotOverrides(bots.FakeDsBotTransport())));
   });
 
-  testWidgets('Closing the drawer pauses the running dot; opening it resumes breathing', (tester) async {
+  testWidgets('关闭抽屉暂停运行圆点，打开后继续呼吸', (tester) async {
     usePhoneView(tester);
     await tester.pumpWidget(
       shell.goldenApp(
@@ -122,7 +122,7 @@ void main() {
             data: MediaQuery.of(context).copyWith(disableAnimations: false),
             child: HomeShell(
               chatBuilder: (open) => Center(
-                child: TextButton(onPressed: open, child: const Text('Open drawer')),
+                child: TextButton(onPressed: open, child: const Text('打开抽屉')),
               ),
             ),
           ),
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(find.byType(StatusDot), findsNothing);
-    await tester.tap(find.text('Open drawer'));
+    await tester.tap(find.text('打开抽屉'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     final busy = find.byWidgetPredicate((widget) => widget is StatusDot && widget.tone == StatusTone.busy);
@@ -151,7 +151,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('The real HomeShell has only one layer of background', (tester) async {
+  testWidgets('真实 HomeShell 只有一层背景', (tester) async {
     usePhoneView(tester);
     await tester.pumpWidget(
       shell.goldenApp(
@@ -170,7 +170,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Return after editing: continue editing to keep the text; discard to leave', (tester) async {
+  testWidgets('修改后返回：继续编辑保留文字，放弃才离开', (tester) async {
     final text = TextEditingController();
     addTearDown(text.dispose);
     final navigator = await open(
@@ -182,20 +182,20 @@ void main() {
       ),
       [],
     );
-    await tester.enterText(find.byType(TextField), 'Unsaved changes');
+    await tester.enterText(find.byType(TextField), '未保存的修改');
     await tester.pump();
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('Discard changes?'), findsOneWidget);
-    await tester.tap(find.text('Keep editing'));
+    expect(find.text('放弃修改？'), findsOneWidget);
+    await tester.tap(find.text('继续编辑'));
     await tester.pumpAndSettle();
-    expect(text.text, 'Unsaved changes');
+    expect(text.text, '未保存的修改');
     expect(find.byType(TextField), findsOneWidget);
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Discard'));
+    await tester.tap(find.text('放弃'));
     await tester.pumpAndSettle();
-    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('首页'), findsOneWidget);
     expect(find.byType(DiscardGuard), findsNothing);
   });
 }

@@ -1,6 +1,6 @@
-// The rows that say where replies come from — Channel, Model, Thinking — shared by
-// Tavern settings and the stage panel's This session. DeepSeek's own channel offers its two
-// models as pills and "Custom"  for any other name; an added channel's model
+// The rows that say where replies come from — 渠道, 模型, 思考 — shared by
+// 酒馆设置 and the stage panel's 本局. DeepSeek's own channel offers its two
+// models as pills and 「自定义」 for any other name; an added channel's model
 // is edited on that channel.
 
 import 'dart:async';

@@ -17,7 +17,7 @@ import 'island_theme.dart';
 
 /// Where an island is in its life.
 enum IslandPhase {
-  /// Loading KH Go Web, navigating, waiting for the slot (hidden, skeleton on
+  /// Loading DSH Web, navigating, waiting for the slot (hidden, skeleton on
   /// top).
   loading,
 
@@ -45,9 +45,9 @@ abstract final class IslandTiming {
   /// first open come up instead of falling back.
   static const viewReady = Duration(seconds: 12);
 
-  /// The chat page's "Plugins" sheet island (`recipes.json` "ready":
+  /// The chat page's 「插件」 sheet island (`recipes.json` "ready":
   /// "sheet"). The same measurements (0.8–3.4 s typically, 11.3 s at
-  /// worst); a sheet is a glance, so past 8 s it is the way to KH Go Web.
+  /// worst); a sheet is a glance, so past 8 s it is the way to DSH Web.
   static const sheetReady = Duration(seconds: 8);
 
   /// A recipe's `ready` name; null (unnamed or unknown): [ready].
@@ -68,7 +68,7 @@ abstract final class IslandTiming {
   static const themeSettle = Duration(milliseconds: 160);
 }
 
-/// One island: a WebView on the host's KH Go Web, isolated to one slot. Lives
+/// One island: a WebView on the host's DSH Web, isolated to one slot. Lives
 /// in the [IslandHost]'s pool and outlives the views that show it (a warm
 /// island comes back without a reload). Views listen to it.
 class IslandHandle extends ChangeNotifier {

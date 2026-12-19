@@ -1,10 +1,10 @@
-//  "Installed": what on this phone came from the workshop, read from the local
+// 「已安装」: what on this phone came from the workshop, read from the local
 // records. The public catalogue only adds to a row (an update, a withdrawal);
 // it never decides whether a row is listed, so the list stays as it is
 // offline, with no workshop configured, and after an item is taken down
 // (docs/design/workshop.md).
 //
-// Uninstall is confirmed in the row's sheet, then handed to
+// 卸载 is confirmed in the row's sheet, then handed to
 // workshopInstalledProvider with the row's own object. How it went is read
 // from the controller's removal state, never from the call's return value.
 
@@ -40,8 +40,8 @@ final _installedWorkshopShareItemsProvider = FutureProvider.autoDispose<List<Sha
   loadInstalledWorkshopShareItems,
 );
 
-/// The slivers of the Installed tab. [onBrowse] is offered when nothing is
-/// installed: it takes the person to Discover.
+/// The slivers of the 已安装 tab. [onBrowse] is offered when nothing is
+/// installed: it takes the person to 发现.
 class WorkshopInstalledSliver extends ConsumerStatefulWidget {
   const WorkshopInstalledSliver({super.key, this.onBrowse});
 

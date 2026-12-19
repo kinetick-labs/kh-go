@@ -57,7 +57,7 @@ Future<(_Noting, String)> _open(WidgetTester tester) async {
 Future<void> _send(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump();
-  await tester.tap(find.bySemanticsLabel('Send'));
+  await tester.tap(find.bySemanticsLabel('发送'));
   for (var i = 0; i < 200; i++) {
     await tester.pump(const Duration(milliseconds: 5));
   }
@@ -66,13 +66,13 @@ Future<void> _send(WidgetTester tester, String text) async {
 
 void main() {
   test('a slash command is known by its word; anything else is a line', () {
-    expect(tavernSlashOf('/sys The rain stopped.'), (command: TavernSlash.narrate, rest: 'The rain stopped.'));
-    expect(tavernSlashOf('/NAR\nThe door opened'), (command: TavernSlash.narrate, rest: 'The door opened'));
-    expect(tavernSlashOf('  /send Hello '), (command: TavernSlash.sendOnly, rest: 'Hello'));
+    expect(tavernSlashOf('/sys 雨停了。'), (command: TavernSlash.narrate, rest: '雨停了。'));
+    expect(tavernSlashOf('/NAR\n门开了'), (command: TavernSlash.narrate, rest: '门开了'));
+    expect(tavernSlashOf('  /send 你好  '), (command: TavernSlash.sendOnly, rest: '你好'));
     expect(tavernSlashOf('/continue'), (command: TavernSlash.continueReply, rest: ''));
     expect(tavernSlashOf('/regen'), (command: TavernSlash.regenerate, rest: ''));
     expect(tavernSlashOf('/imp'), (command: TavernSlash.impersonate, rest: ''));
-    for (final line in ['/sys', '/send   ', '/regen now', '/hello there', 'a /sys b', '/', '//sys x', 'Hello']) {
+    for (final line in ['/sys', '/send   ', '/regen now', '/hello there', 'a /sys b', '/', '//sys x', '你好']) {
       expect(tavernSlashOf(line), isNull, reason: line);
     }
   });
@@ -91,10 +91,10 @@ void main() {
 
   testWidgets('/sys narrates and /send goes in as yours, neither with a reply', (tester) async {
     final (tavern, chat) = await _open(tester);
-    await _send(tester, '/sys The rain stopped.');
-    await _send(tester, '/send I fold up the umbrella.');
+    await _send(tester, '/sys 雨停了。');
+    await _send(tester, '/send 我把伞收起来。');
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
-    expect(path.map((m) => (m.role, m.text)).skip(1), [(TavernRole.narrator, 'The rain stopped.'), (TavernRole.user, 'I fold up the umbrella.')]);
+    expect(path.map((m) => (m.role, m.text)).skip(1), [(TavernRole.narrator, '雨停了。'), (TavernRole.user, '我把伞收起来。')]);
   });
 
   testWidgets('/regen and /continue act on the latest reply; an unknown one is a line', (tester) async {
@@ -105,9 +105,9 @@ void main() {
     await _send(tester, '/regen');
     expect(tavern.calls.last, startsWith('regen '));
 
-    await _send(tester, '/hello Hello');
+    await _send(tester, '/hello 你好');
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
-    expect(path.where((m) => m.role == TavernRole.user).single.text, '/hello Hello');
+    expect(path.where((m) => m.role == TavernRole.user).single.text, '/hello 你好');
   });
 
   testWidgets('a reply being continued keeps what it said while the rest comes', (tester) async {
@@ -116,7 +116,7 @@ void main() {
     final opening = greeting.text.trim().split('\n').first.replaceAll('*', '').substring(0, 6);
     await tester.enterText(find.byType(TextField), '/continue');
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Send'));
+    await tester.tap(find.bySemanticsLabel('发送'));
     // Part way: the added words have begun, the old ones are still there.
     final row = find.byWidgetPredicate(
       (w) => w.runtimeType.toString() == '_StreamingReply' && w.key == ValueKey('stream-${greeting.nodeId}'),

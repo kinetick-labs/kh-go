@@ -72,7 +72,7 @@ class _Bridge {
   Object? list = {
     'v': 1,
     'entries': [
-      {'entryId': 'speech-to-text-sensevoice', 'package': '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice', 'label': {'zh': 'On-device speech recognition', 'en': 'On-device recognition'}, 'state': 'active', 'configurable': true},
+      {'entryId': 'speech-to-text-sensevoice', 'package': '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice', 'label': {'zh': '本机语音识别', 'en': 'On-device recognition'}, 'state': 'active', 'configurable': true},
       {'entryId': 'nested', 'state': 'unsupported', 'configurable': false, 'reason': 'nested-include'},
       {'state': 'active'},
     ],
@@ -190,7 +190,7 @@ void main() {
           'bundle': '@deepseek-ai/dsh-experimental-voice-input-bundle',
           'kind': 'plugin',
           'source': 'official-optional-bundle',
-          'label': {'en': 'Voice input', 'zh': 'Voice input'},
+          'label': {'en': 'Voice input', 'zh': '语音输入'},
           'state': 'active',
           'configurable': true,
           'writable': false,
@@ -224,7 +224,7 @@ void main() {
         'overridden',
       ),
     );
-    expect(voice.label!.resolve('zh'), 'Voice input', reason: 'the bundle title');
+    expect(voice.label!.resolve('zh'), '语音输入', reason: 'the bundle title');
     expect((phone.owner, phone.bundle, phone.kind, phone.writable), ('overlay', null, 'overlay', false));
     expect((older.owner, older.bundle, older.kind, older.source, older.writable), (null, null, null, null, null));
   });

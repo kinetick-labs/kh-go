@@ -21,7 +21,7 @@ void _refreshOn(Ref ref, DshClient client, Set<String> events) {
   ref.onDispose(() => unawaited(sub.cancel()));
 }
 
-// ── Automated tasks ──────────────────────────────────────────────────────────
+// ── 自动化任务 ────────────────────────────────────────────────────────────────
 
 /// Every automation task on the active host (`schedule/catalog`), refreshed
 /// on `schedule/changed`. Null while not connected.
@@ -47,7 +47,7 @@ final scheduleHistoryProvider = FutureProvider.autoDispose.family<ScheduleHistor
   return client.scheduleHistory(task);
 });
 
-// ── Background tasks ──────────────────────────────────────────────────────────
+// ── 后台任务 ──────────────────────────────────────────────────────────────────
 
 /// A session's background jobs (`job/list`): the whole set on every change,
 /// running ones first. The chat header and side panel watch it, so like the
@@ -70,7 +70,7 @@ final jobsProvider = StreamProvider.autoDispose.family<List<JobInfo>, String>((r
   });
 });
 
-// ── Skills ──────────────────────────────────────────────────────────────────────
+// ── 技能 ──────────────────────────────────────────────────────────────────────
 
 /// Skills the user can call with `/name` in [sessionId]; refreshed when a
 /// plugin changes the command catalog.
@@ -82,7 +82,7 @@ final skillsProvider = FutureProvider.autoDispose.family<List<SkillInfo>?, Strin
   return skills..sort((a, b) => a.name.compareTo(b.name));
 });
 
-// ── Agent presets ────────────────────────────────────────────────────────────────
+// ── Agent 预设 ────────────────────────────────────────────────────────────────
 
 /// Agent presets in the Host's order; refreshed when the default changes.
 final agentPresetsProvider = FutureProvider.autoDispose<List<AgentPresetInfo>?>((ref) async {
@@ -99,7 +99,7 @@ final agentPresetDocumentProvider = FutureProvider.autoDispose.family<AgentPrese
   return client.readAgentPreset(id);
 });
 
-// ── Permission presets ────────────────────────────────────────────────────────
+// ── 权限预设 ──────────────────────────────────────────────────────────────────
 
 /// One selectable permission preset.
 class PermissionOption {
@@ -109,7 +109,7 @@ class PermissionOption {
   final String? description;
 }
 
-/// What the Permissions page shows: the presets, the session's current one and
+/// What the 权限 page shows: the presets, the session's current one and
 /// the default for new sessions.
 class PermissionState {
   const PermissionState({

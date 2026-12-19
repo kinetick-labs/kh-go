@@ -58,13 +58,13 @@ void main() {
     Future<void> send(Map<String, Object?> command) async => sent.add(command);
 
     audio.report({
-      'bgm': _channel('Rainy Night', settings: {'enabled': false, 'mode': 'shuffle', 'volume': 300}),
+      'bgm': _channel('雨夜', settings: {'enabled': false, 'mode': 'shuffle', 'volume': 300}),
       'ambient': 'not a player',
       'voice': _channel('x'),
     });
     final now = container.read(tavernCanvasAudioProvider('c1'));
     expect(now.keys, ['bgm']);
-    expect(now['bgm'], const TavernAudioNow(title: 'Rainy Night', playing: true, tracks: 2, enabled: false, mode: 'shuffle'));
+    expect(now['bgm'], const TavernAudioNow(title: '雨夜', playing: true, tracks: 2, enabled: false, mode: 'shuffle'));
     expect(container.read(tavernCanvasAudioProvider('c2')), isEmpty);
 
     // Nothing up to tell yet.
@@ -91,7 +91,7 @@ void main() {
     expect(sent, hasLength(2));
   });
 
-  group('Stage › Session › Music and sound effects', () {
+  group('舞台 › 会话 › 音乐和音效', () {
     late ProviderContainer container;
     late List<Map<String, Object?>> sent;
 
@@ -125,7 +125,7 @@ void main() {
     testWidgets('no canvas page up: no section', (tester) async {
       await pump(tester, null);
       expect(find.byType(SettingsSection), findsNothing);
-      expect(find.text('Music and sound'), findsNothing);
+      expect(find.text('音乐和音效'), findsNothing);
     });
 
     testWidgets('a page with nothing to play: only a way to add music of your own', (tester) async {
@@ -133,8 +133,8 @@ void main() {
         'bgm': _channel('', playing: false, tracks: 0),
         'ambient': _channel('', playing: false, tracks: 0),
       });
-      expect(find.text('Music and sound'), findsOneWidget);
-      expect(find.text('Music'), findsNothing);
+      expect(find.text('音乐和音效'), findsOneWidget);
+      expect(find.text('背景音乐'), findsNothing);
       expect(find.byKey(const ValueKey('tavern-audio-add')), findsOneWidget);
     });
 
@@ -142,15 +142,15 @@ void main() {
       await pump(tester, {'bgm': _channel('', playing: false, tracks: 0)});
       await tester.tap(find.byKey(const ValueKey('tavern-audio-add')));
       await tester.pumpAndSettle();
-      expect(find.text('Link to the music'), findsOneWidget);
+      expect(find.text('背景音乐的链接'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'file:///sdcard/a.mp3');
-      await tester.tap(find.text('Add'));
+      await tester.tap(find.text('加入'));
       await tester.pumpAndSettle();
-      expect(find.text('Starts with http:// or https://'), findsOneWidget);
+      expect(find.text('要以 http:// 或 https:// 开头'), findsOneWidget);
       expect(sent, isEmpty);
 
       await tester.enterText(find.byType(TextField), ' https://example.com/rain.mp3 ');
-      await tester.tap(find.text('Add'));
+      await tester.tap(find.text('加入'));
       await tester.pumpAndSettle();
       expect(sent, [
         {
@@ -180,7 +180,7 @@ void main() {
         }
         expect(toggle, findsOneWidget);
         expect(tester.widget<IconButton>(toggle).onPressed, isNotNull);
-        expect(find.byTooltip('Pause'), findsOneWidget);
+        expect(find.byTooltip('暂停'), findsOneWidget);
         await tester.tap(toggle);
         expect(sent, [
           {'type': 'bgm', 'action': 'toggle'},
@@ -190,7 +190,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(toggle, findsOneWidget);
         expect(tester.widget<IconButton>(toggle).onPressed, isNotNull);
-        expect(find.byTooltip('Play'), findsOneWidget);
+        expect(find.byTooltip('播放'), findsOneWidget);
         await tester.tap(toggle);
         expect(sent, [
           {'type': 'bgm', 'action': 'toggle'},
@@ -198,7 +198,7 @@ void main() {
         ]);
         audio().report(states['resumed']);
         await tester.pumpAndSettle();
-        expect(find.byTooltip('Pause'), findsOneWidget);
+        expect(find.byTooltip('暂停'), findsOneWidget);
 
         audio().report(states['disabled']);
         await tester.pumpAndSettle();
@@ -209,18 +209,18 @@ void main() {
     }
 
     testWidgets("each player with something on: what it is on, and the person's controls", (tester) async {
-      await pump(tester, {'bgm': _channel('Rainy Night'), 'ambient': _channel('', playing: false, tracks: 1)});
-      expect(find.text('Music and sound'), findsOneWidget);
-      expect(find.text('Music'), findsOneWidget);
-      expect(find.text('Rainy Night'), findsOneWidget);
-      expect(find.text('Sound effects'), findsOneWidget);
-      expect(find.text('Not playing'), findsOneWidget);
-      expect(find.byTooltip('Pause'), findsOneWidget);
-      expect(find.byTooltip('Play'), findsOneWidget);
+      await pump(tester, {'bgm': _channel('雨夜'), 'ambient': _channel('', playing: false, tracks: 1)});
+      expect(find.text('音乐和音效'), findsOneWidget);
+      expect(find.text('背景音乐'), findsOneWidget);
+      expect(find.text('雨夜'), findsOneWidget);
+      expect(find.text('音效'), findsOneWidget);
+      expect(find.text('没在放'), findsOneWidget);
+      expect(find.byTooltip('暂停'), findsOneWidget);
+      expect(find.byTooltip('播放'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('Shuffle')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-audio-ambient-mode')), matching: find.text('随机')),
       );
       await tester.tap(
         find.descendant(of: find.byKey(const ValueKey('tavern-audio-bgm-allow')), matching: find.byType(Switch)),
@@ -256,7 +256,7 @@ void main() {
 
     testWidgets('a player the card may not use cannot be started from here', (tester) async {
       await pump(tester, {
-        'bgm': _channel('Rainy Night', playing: false, settings: {'enabled': false}),
+        'bgm': _channel('雨夜', playing: false, settings: {'enabled': false}),
       });
       final toggle = tester.widget<IconButton>(find.byKey(const ValueKey('tavern-audio-bgm-toggle')));
       expect(toggle.onPressed, isNull);

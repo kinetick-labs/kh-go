@@ -1,4 +1,4 @@
-// "Time's Up" of a live card's countdown (lib/ui/chat/dsh_ui/dsh_ui_timer.dart),
+// 「时间到」 of a live card's countdown (lib/ui/chat/dsh_ui/dsh_ui_timer.dart),
 // set with the system when the timer starts so it comes with KH Go in the
 // background or its process gone. Native: `scheduleTimer` / `cancelTimer` on
 // `dsh/notify` (Android notify/TimerAlarm.kt, iOS DshPlugin.swift, HarmonyOS
@@ -87,7 +87,7 @@ class TimerAlarms {
   /// system's dialog on iOS and HarmonyOS; on Android, whose dialog came with
   /// the first launch, [explain] shows a note with the way to settings and
   /// says whether it could. Only an ask that was made counts: none while the
-  /// timer is no longer [current]. If refused, the timer still says Time's up in the
+  /// timer is no longer [current]. Refused, the timer still says 时间到 in the
   /// app, and nothing asks again. True when notifications are on afterwards.
   Future<bool> askOnce({required bool Function() current, required bool Function() explain}) {
     final previous = _asking;

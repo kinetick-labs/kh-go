@@ -254,10 +254,10 @@ void main() {
       'Political affiliation.',
       'Sexual orientation.',
       'Spouse filed for divorce.',
-      'The hospital sent the test results.',
-      'Your bank statement for this month.',
-      'This is your verification code.',
-      'Temporary password.',
+      '醫院通知檢查結果。',
+      '您本月的銀行帳單。',
+      '這是您的驗證碼。',
+      '臨時密碼。',
     ]) {
       expect(
         () => remember(1, text: text),
@@ -398,7 +398,7 @@ void main() {
     final path = '${directory.path}/future.sqlite';
     final prepared = CompanionMemoryStore(sqlite3.open(path), nowMilliseconds: () => now);
     final original = prepared.submitMessage(id: 'future-source', sessionId: prepared.lightSessionId,
-        text: 'Bring an umbrella tomorrow.', saidAtUtc: now, offsetMinutes: 0);
+        text: '明天带伞。', saidAtUtc: now, offsetMinutes: 0);
     prepared.close();
     final future = sqlite3.open(path)..execute('PRAGMA user_version=26');
     expect(

@@ -18,7 +18,7 @@ Map<String, Object?> _view() => {
   'v': 2,
   'accent': 'app',
   'type': 'stack',
-  'title': 'This week',
+  'title': '本周',
   'children': [
     {
       'type': 'stack',
@@ -26,28 +26,28 @@ Map<String, Object?> _view() => {
       'children': [
         {
           'type': 'text',
-          'text': 'Completed 7 / 10',
+          'text': '完成 7 / 10',
           'style': {'size': 'title', 'weight': 'bold', 'color': 'accent'},
         },
         {
           'type': 'text',
-          'text': '3 items left',
+          'text': '还剩 3 项',
           'spans': [
-            {'text': 'Remaining '},
+            {'text': '还剩 '},
             {'text': '3', 'mono': true, 'background': 'accent'},
-            {'text': ' items'},
+            {'text': ' 项'},
           ],
         },
       ],
     },
-    {'type': 'progress', 'value': 70, 'label': 'Progress'},
+    {'type': 'progress', 'value': 70, 'label': '进度'},
   ],
 };
 
 void main() {
   tearDown(() => DshUiAppAccent.set(DshUiAppAccent.fallback));
 
-  test("the default is the app's default palette, Mist Blue", () {
+  test("the default is the app's default palette, 雾蓝", () {
     expect(DshUiAppAccent.fallback, _rgb(AppAccent.mist.seed));
     final view = (parsePluginView(_view()) as DshUiParsed).view;
     expect(view.styles[view.root.path]!.accent.light, _rgb(AppAccent.mist.seed), reason: 'already ≥ 4.5:1 on the light surface');
@@ -97,7 +97,7 @@ void main() {
   group('golden', () {
     setUpAll(loadTestFonts);
     for (final brightness in Brightness.values) {
-      testWidgets('follows Daiqing (${brightness.name})', (tester) async {
+      testWidgets('follows 黛青 (${brightness.name})', (tester) async {
         DshUiAppAccent.set(_rgb(AppAccent.daiqing.seed));
         usePhoneView(tester);
         tester.view.physicalSize = const Size(780, 760);
@@ -107,7 +107,7 @@ void main() {
               body: AppBackdrop(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
-                  children: [PluginFrame(pluginName: 'Progress', icon: 'chart', child: PluginView(view: _view()))],
+                  children: [PluginFrame(pluginName: '进度', icon: 'chart', child: PluginView(view: _view()))],
                 ),
               ),
             ),

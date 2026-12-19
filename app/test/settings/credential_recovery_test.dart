@@ -1,4 +1,4 @@
-// Clear Saved Keys on HarmonyOS: asked for, once, in the person's own words; what
+// 清除已保存的密钥 on HarmonyOS: asked for, once, in the person's own words; what
 // was read from the vault doesn't come back; Android never sees any of it.
 
 import 'package:dsh_app/forum/forum_auth.dart';
@@ -33,7 +33,7 @@ import '../engine_settings/support.dart' as engine;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.en);
+final _zh = lookupL10n(AppLocale.zhCN);
 
 /// The `dsh/secrets` channel. [failure] is what every read and write says
 /// until a recover clears the file; [recoverFailure] what a recover says.
@@ -201,7 +201,7 @@ void main() {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      for (final words in ['API keys', 'KH Go Remote', 'SSH passwords', 'clear and start fresh', 'Chats and hosts stay']) {
+      for (final words in ['API Key', 'KH Go Remote 登录', 'SSH 密码', '重填', '对话与主机列表保留']) {
         expect(_zh.harmonyCredentialsClearBody, contains(words));
       }
       final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, _zh.harmonyCredentialsClearAction));
@@ -400,7 +400,7 @@ void main() {
           id: 'l1',
           key: 'old-key',
           deleteToken: 'old-token',
-          title: 'Old link',
+          title: '旧链接',
           createdAt: DateTime.utc(2026, 10, 1),
           ttl: HostedTtl.month,
           origin: 'https://go.example',

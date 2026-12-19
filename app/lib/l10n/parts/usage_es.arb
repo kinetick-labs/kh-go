@@ -1,7 +1,7 @@
 {
   "usageStatsTitle": "Enviar estadísticas anónimas de uso",
   "usageStatsSection": "Mejorar KH Go",
-  "usageStatsFooter": "Solo registra recuentos de funciones, consumo de tokens e información de dispositivo/versión; sin chats, tarjetas, archivos ni cuentas. No controla las estadísticas de Google ML Kit SDK.",
+  "usageStatsFooter": "Solo cubre recuentos de funciones de KH Go, uso de tokens e información de dispositivo/versión: sin chats, tarjetas, archivos ni cuentas. Solo se ejecuta en este dispositivo.",
   "usageNoticeBody": "Sin chats ni datos personales.\nDesactívalo cuando quieras.",
   "usageUpgradeNotice": "Novedad: estadísticas anónimas de uso para mejorar KH Go.\nSin chats ni datos personales.",
   "usageV4Welcome": "Resúmenes diarios de funciones y consumo de tokens. Sin chats. Desactívalo cuando quieras.",

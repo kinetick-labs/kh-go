@@ -62,7 +62,7 @@ function setup() {
 describe('Workshop controlled category validation', () => {
   const basePet = {
     kind: 'pet', id: 'sample', version: '1.0.0', minApp: '1.0.0',
-    title: { zh: 'Example', en: 'Sample' }, author: 'Author', license: 'CC0-1.0',
+    title: { zh: '示例', en: 'Sample' }, author: 'Author', license: 'CC0-1.0',
     source: 'https://source.example/sample', sha256: 'a'.repeat(64), size: 1, rightsConfirmed: true,
   };
 
@@ -93,14 +93,14 @@ describe('Workshop catalog projection and admin patch-meta', () => {
     const caps = (await (await f.call(`${API}/capabilities`, 'GET', undefined, false)).json()) as any;
     expect(caps.categories).toEqual(CATEGORIES);
 
-    await f.publish(pet(), { category: 'ai', tags: ['Big fat fish'] });
+    await f.publish(pet(), { category: 'ai', tags: ['大肥鱼'] });
     const cat = await f.catalog();
     expect(cat.entries).toHaveLength(1);
     expect(cat.entries[0]).toMatchObject({
       kind: 'pet',
       id: 'sample',
       category: 'ai',
-      tags: ['Big fat fish'],
+      tags: ['大肥鱼'],
     });
     expect(typeof cat.entries[0].publishedAt).toBe('string');
     expect(typeof cat.entries[0].updatedAt).toBe('string');
@@ -124,8 +124,8 @@ describe('Workshop catalog projection and admin patch-meta', () => {
     const res = await f.call(`${ADMIN}/submissions/patch-meta`, 'POST', {
       reason: 'Batch taxonomy backfill',
       patches: [
-        { submissionId: petItem.sid, category: 'game', tags: ['Pixel', 'Fan art'], description: 'Add description' },
-        { submissionId: compItem.sid, category: 'dsh', title: { zh: 'Little fat fish', en: 'Little Whale' } },
+        { submissionId: petItem.sid, category: 'game', tags: ['像素', '同人'], description: '补充简介' },
+        { submissionId: compItem.sid, category: 'dsh', title: { zh: '小肥鱼', en: 'Little Whale' } },
       ],
     });
     expect(res.status).toBe(200);
@@ -143,8 +143,8 @@ describe('Workshop catalog projection and admin patch-meta', () => {
     const cat = await f.catalog();
     const petRow = cat.entries.find((e: any) => e.id === 'sample');
     const compRow = cat.entries.find((e: any) => e.id === 'comp-a');
-    expect(petRow).toMatchObject({ category: 'game', tags: ['Pixel', 'Fan art'], description: 'Add description' });
-    expect(compRow).toMatchObject({ category: 'dsh', title: { zh: 'Little fat fish', en: 'Little Whale' } });
+    expect(petRow).toMatchObject({ category: 'game', tags: ['像素', '同人'], description: '补充简介' });
+    expect(compRow).toMatchObject({ category: 'dsh', title: { zh: '小肥鱼', en: 'Little Whale' } });
 
     // Clearing optional fields omits them cleanly.
     const clearRes = await f.call(`${ADMIN}/submissions/patch-meta`, 'POST', {

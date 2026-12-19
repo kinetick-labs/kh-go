@@ -10,30 +10,20 @@
           "id": "0198abc3-0001-7abc-8123-123456789abc",
           "type": "ping",
           "timestamp": 1786000000000,
-          "payload": {
-            "nonce": "fixture-nonce"
-          }
+          "payload": { "nonce": "fixture-nonce" }
         },
-        "limits": {
-          "maxControlFrameBytes": 512
-        }
+        "limits": { "maxControlFrameBytes": 512 }
       },
-      "expect": {
-        "accepted": true
-      }
+      "expect": { "accepted": true }
     },
     {
       "name": "accept-decoded-control-frame-with-negotiated-limit",
       "operation": "decodeControlFrameWithLimits",
       "input": {
         "data": "{\"v\":1,\"id\":\"0198abc3-0010-7abc-8123-123456789abc\",\"type\":\"ping\",\"timestamp\":1786000000000,\"payload\":{\"nonce\":\"fixture-nonce\"}}",
-        "limits": {
-          "maxControlFrameBytes": 512
-        }
+        "limits": { "maxControlFrameBytes": 512 }
       },
-      "expect": {
-        "accepted": true
-      }
+      "expect": { "accepted": true }
     },
     {
       "name": "reject-encoded-control-frame-above-negotiated-limit",
@@ -48,26 +38,18 @@
             "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           }
         },
-        "limits": {
-          "maxControlFrameBytes": 128
-        }
+        "limits": { "maxControlFrameBytes": 128 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-decoded-control-frame-above-negotiated-limit",
       "operation": "decodeControlFrameWithLimits",
       "input": {
         "data": "{\"v\":1,\"id\":\"0198abc3-0003-7abc-8123-123456789abc\",\"type\":\"ping\",\"timestamp\":1786000000000,\"payload\":{\"nonce\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}}",
-        "limits": {
-          "maxControlFrameBytes": 128
-        }
+        "limits": { "maxControlFrameBytes": 128 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-encoded-control-frame-above-utf8-byte-limit",
@@ -80,29 +62,21 @@
           "timestamp": 1786000000000,
           "payload": {
             "code": "INVALID_FRAME",
-            "message": "BoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundary"
+            "message": "界界界界界界界界界界界界界界界界界界界界"
           }
         },
-        "limits": {
-          "maxControlFrameBytes": 180
-        }
+        "limits": { "maxControlFrameBytes": 180 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-decoded-control-frame-above-utf8-byte-limit",
       "operation": "decodeControlFrameWithLimits",
       "input": {
-        "data": "{\"v\":1,\"id\":\"0198abc3-0013-7abc-8123-123456789abc\",\"type\":\"error\",\"timestamp\":1786000000000,\"payload\":{\"code\":\"INVALID_FRAME\",\"message\":\"BoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundaryBoundary\"}}",
-        "limits": {
-          "maxControlFrameBytes": 180
-        }
+        "data": "{\"v\":1,\"id\":\"0198abc3-0013-7abc-8123-123456789abc\",\"type\":\"error\",\"timestamp\":1786000000000,\"payload\":{\"code\":\"INVALID_FRAME\",\"message\":\"界界界界界界界界界界界界界界界界界界界界\"}}",
+        "limits": { "maxControlFrameBytes": 180 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "accept-relay-above-control-limit",
@@ -125,9 +99,7 @@
           "maxRelayFrameBytes": 512
         }
       },
-      "expect": {
-        "accepted": true
-      }
+      "expect": { "accepted": true }
     },
     {
       "name": "accept-decoded-relay-above-control-limit",
@@ -139,9 +111,7 @@
           "maxRelayFrameBytes": 512
         }
       },
-      "expect": {
-        "accepted": true
-      }
+      "expect": { "accepted": true }
     },
     {
       "name": "reject-encoded-relay-above-negotiated-limit",
@@ -159,26 +129,18 @@
             "ciphertext": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           }
         },
-        "limits": {
-          "maxRelayFrameBytes": 128
-        }
+        "limits": { "maxRelayFrameBytes": 128 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-decoded-relay-above-negotiated-limit",
       "operation": "decodeControlFrameWithLimits",
       "input": {
         "data": "{\"v\":1,\"id\":\"0198abc3-0006-7abc-8123-123456789abc\",\"type\":\"relay\",\"timestamp\":1786000000000,\"payload\":{\"connectionId\":\"0198abc3-1001-7abc-8123-123456789abc\",\"targetDeviceId\":\"0198abc3-2001-7abc-8123-123456789abc\",\"counter\":1,\"ciphertext\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}}",
-        "limits": {
-          "maxRelayFrameBytes": 128
-        }
+        "limits": { "maxRelayFrameBytes": 128 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-zero-control-frame-limit",
@@ -189,17 +151,11 @@
           "id": "0198abc3-0007-7abc-8123-123456789abc",
           "type": "ping",
           "timestamp": 1786000000000,
-          "payload": {
-            "nonce": "fixture-nonce"
-          }
+          "payload": { "nonce": "fixture-nonce" }
         },
-        "limits": {
-          "maxControlFrameBytes": 0
-        }
+        "limits": { "maxControlFrameBytes": 0 }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-hello-ack-above-control-protocol-limit",
@@ -218,9 +174,7 @@
           "maxRelayFrameBytes": 1048576
         }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     },
     {
       "name": "reject-hello-ack-above-relay-protocol-limit",
@@ -239,9 +193,7 @@
           "maxRelayFrameBytes": 1048577
         }
       },
-      "expect": {
-        "accepted": false
-      }
+      "expect": { "accepted": false }
     }
   ]
 }

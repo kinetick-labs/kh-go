@@ -28,7 +28,7 @@ const apk = Uint8Array.from({ length: 300_000 }, (_, i) => (i * 31 + 7) & 0xff);
 const apkSha = createHash('sha256').update(apk).digest('hex');
 const APK_PATH = '/beta/9.9.9/dsh-go-9.9.9-arm64.apk';
 const release = {
-  schema: 1, version: '9.9.9+1', tag: 'v9.9.9', notes: '- smoke', notesByLocale: { zh: '- Smoke', en: '- smoke' },
+  schema: 1, version: '9.9.9+1', tag: 'v9.9.9', notes: '- smoke', notesByLocale: { zh: '- 冒烟', en: '- smoke' },
   assets: { arm64: { name: 'dsh-go-9.9.9-arm64.apk', size: apk.length, sha256: apkSha, url: `http://127.0.0.1:${port}${APK_PATH}` } },
 };
 writeFileSync(join(state, 'app.apk'), apk);
@@ -95,13 +95,13 @@ try {
 
   // Beta: page, unlock, signed download with resume, channel token, old mirror gone.
   const page = await fetch(`${base}/beta`);
-  if (page.status !== 200 || !(await page.text()).includes('Get installer')) throw new Error(`/beta: ${page.status}`);
+  if (page.status !== 200 || !(await page.text()).includes('获取安装包')) throw new Error(`/beta: ${page.status}`);
   const unlock = (key, ip) => fetch(`${base}/beta/api/unlock`, { method: 'POST', body: JSON.stringify({ key }), headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip } });
   const wrong = await unlock('dsh-zzzzzzzz', '192.0.2.1');
   if (wrong.status !== 403) throw new Error(`wrong key: ${wrong.status}`);
-  const ok = await unlock(' KH Go-SM9KE234 ', '192.0.2.2');
+  const ok = await unlock(' DSH-SM9KE234 ', '192.0.2.2');
   const grant = await ok.json();
-  if (ok.status !== 200 || grant.sha256 !== apkSha || grant.notes.zh !== '- Smoke') throw new Error(`unlock: ${ok.status} ${JSON.stringify(grant)}`);
+  if (ok.status !== 200 || grant.sha256 !== apkSha || grant.notes.zh !== '- 冒烟') throw new Error(`unlock: ${ok.status} ${JSON.stringify(grant)}`);
   const file = await fetch(base + grant.url);
   const got = new Uint8Array(await file.arrayBuffer());
   if (file.status !== 200 || file.headers.get('content-type') !== 'application/vnd.android.package-archive' || createHash('sha256').update(got).digest('hex') !== apkSha) {
@@ -120,7 +120,7 @@ try {
   if (appGet.status !== 206) throw new Error(`channel download: ${appGet.status}`);
   const guesses = [];
   for (let i = 0; i < 6; i++) guesses.push((await unlock(`dsh-zzzzzzz${'abcdef'[i]}`, '192.0.2.9')).status);
-  const afterBlock = (await unlock(' KH Go-SM9KE234 ', '192.0.2.9')).status;
+  const afterBlock = (await unlock(' DSH-SM9KE234 ', '192.0.2.9')).status;
   if (guesses.join(' ') !== '403 403 403 403 403 429' || afterBlock !== 429) throw new Error(`wrong-key limit: ${guesses.join(' ')} then ${afterBlock}`);
   for (const p of ['/download', '/update.json', '/download/9.9.9/dsh-go-9.9.9-arm64.apk']) {
     if ((await fetch(base + p, { redirect: 'manual' })).status !== 404) throw new Error(`${p} is back`);

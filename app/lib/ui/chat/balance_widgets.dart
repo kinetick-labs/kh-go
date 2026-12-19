@@ -26,7 +26,7 @@ String formatThreshold(double value, [String symbol = '¥']) {
   return '$symbol$text';
 }
 
-/// Open the DeepSeek Open Platform top-up page (external browser).
+/// 打开 DeepSeek 开放平台的充值页(外部浏览器)。
 Future<void> openTopUp(BuildContext context) async {
   try {
     if (await launchUrl(Uri.parse(deepSeekTopUpUrl), mode: LaunchMode.externalApplication)) return;
@@ -44,10 +44,10 @@ Future<void> openTopUp(BuildContext context) async {
   );
 }
 
-/// A line of balance under API Key in Settings → Models & Keys.
+/// 设置 → 模型与密钥里、API Key 下面的一行余额。
 ///
-/// Only appears when there is something to say: balance found → "Balance ¥110.00"; invalid Key → a warning;
-/// No network / not fetched yet → draw nothing (quiet failure). Tapping it opens the balance popover (warning threshold, top up).
+/// 只在有话可说时出现:查到余额 → "余额 ¥110.00";Key 无效 → 一句警告;
+/// 没联网 / 还没查到 → 什么也不画(安静失败)。点它打开余额弹层(提醒线、充值)。
 class BalanceSettingsLine extends ConsumerStatefulWidget {
   const BalanceSettingsLine({super.key});
 
@@ -118,7 +118,7 @@ class _BalanceSettingsLineState extends ConsumerState<BalanceSettingsLine> {
   }
 }
 
-/// Balance popup (entered from Settings): balance card + reminder line.
+/// 余额弹层(设置页进入):余额卡片 + 提醒线。
 Future<void> showBalanceSheet(BuildContext context) {
   return showAppSheet<void>(
     context,
@@ -140,23 +140,23 @@ Future<void> showBalanceSheet(BuildContext context) {
   );
 }
 
-/// Balance card: amount, breakdown, top up, low-balance warning line. Shared by the usage sheet and the balance sheet.
+/// 余额卡片:金额、构成、去充值、低余额提醒线。用量弹层和余额弹层共用。
 ///
 /// ```
-///     DeepSeek balance
+///     DeepSeek 余额
 ///   ╭──────────────────────────────────╮
-///   │ ¥110.00 Top up ↗ │
-///   │ Top up ¥100.00 · Bonus ¥10.00 │
-///   │ Low balance alert below ¥5 ⇕ │
+///   │ ¥110.00                 去充值 ↗ │
+///   │ 充值 ¥100.00 · 赠送 ¥10.00         │
+///   │ 低余额提醒               低于 ¥5 ⇕ │
 ///   ╰──────────────────────────────────╯
 /// ```
 class BalanceCard extends ConsumerStatefulWidget {
   const BalanceCard({super.key, this.title, this.margin = const EdgeInsets.symmetric(horizontal: AppSpace.gutter)});
 
-  /// The small title above the card (in the usage popover it is "DeepSeek balance").
+  /// 卡片上方的小标题(用量弹层里是"DeepSeek 余额")。
   final String? title;
 
-  /// Card's distance from both sides; subheading is 8 further in.
+  /// 卡片离两边的距离;小标题再往里 8。
   final EdgeInsets margin;
 
   @override
@@ -323,7 +323,7 @@ class _BalanceCardState extends ConsumerState<BalanceCard> {
   }
 }
 
-/// "Top up ↗": opens the DeepSeek open platform top-up page in an external browser.
+/// "去充值 ↗":外部浏览器打开 DeepSeek 开放平台的充值页。
 class _TopUpButton extends StatelessWidget {
   const _TopUpButton();
 
@@ -336,11 +336,11 @@ class _TopUpButton extends StatelessWidget {
   );
 }
 
-/// Low-balance hint above the input bar: a quiet glass capsule (same family as the activity capsule above the input bar), wallet icon
-/// Use warning color with the amount; at the right end "Top up"  and close (won't appear again in this run).
+/// 输入条上方的低余额提示:一颗安静的玻璃胶囊(和输入条上方的活动胶囊同一族),钱包图标
+/// 与金额用警示色;右端「去充值」和关闭(本次运行不再出现)。
 ///
 /// ```
-/// ( ▣ Only ¥3.20 balance left · below ¥5 Top up ×)
+/// ( ▣ 余额仅剩 ¥3.20 · 低于 ¥5            去充值  × )
 /// ```
 class LowBalanceBanner extends ConsumerWidget {
   const LowBalanceBanner({super.key});
@@ -406,7 +406,7 @@ class LowBalanceBanner extends ConsumerWidget {
                   onPressed: () {
                     final balance = ref.read(balanceProvider.notifier);
                     balance.dismissBanner();
-                    // Permanently: the same as "Do not remind"  in the balance sheet.
+                    // For good: the same as 「不提醒」 in the balance sheet.
                     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
                       SnackBar(
                         content: Text(l10n.viewBalanceBannerHidden),

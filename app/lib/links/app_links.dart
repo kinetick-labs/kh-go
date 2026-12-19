@@ -8,7 +8,7 @@
 //   final router = ref.read(linkRouterProvider);
 //   final off = router.registerLinkHandler('forum', (uri) async {
 //     … ;
-//     return true; // took it; false → the calm "Cannot open this link" toast
+//     return true; // took it; false → the calm 「无法打开这个链接」 toast
 //   });
 //   router.registerLinkHandler('forum/auth', …); // host + path prefix, longest wins
 //   router.registerLinkHandler('example.com/s', …); // https: the URL's host
@@ -19,7 +19,7 @@
 //   router.context — a BuildContext under the home route (sheets, dialogs,
 //   toasts), null while the home shell isn't on screen.
 //
-// Reserved hosts: `share` (Share Code, lib/share_code), `forum` (community login,
+// Reserved hosts: `share` (分享码, lib/share_code), `forum` (community login,
 // e.g. `dshgo://forum/auth?payload=…`), `open` (a page of the app,
 // links/page_links.dart), and the share host's own name for
 // hosted conversation links (`dshgo://go.dshtui.com/c/…`, the same as its
@@ -84,7 +84,7 @@ class _LinkHostState extends ConsumerState<LinkHost> {
     _offComputers = registerComputerLinks(_router);
     _offSocial = registerSocialInviteLinks(_router, ref.read(pendingSocialInviteProvider.notifier));
     unawaited(resumeExistingSocial(ref));
-    // Her room back from Compact mode: the porch syncs again without a restart.
+    // Her room back from 精简模式: the porch syncs again without a restart.
     ref.listenManual(slimModeProvider.select((s) => s.shows(SlimFeature.companion)), (was, shown) {
       if (was == false && shown) unawaited(resumeExistingSocial(ref));
     });

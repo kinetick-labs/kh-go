@@ -8,15 +8,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const serviceReason = 'Engine service isn’t ready. Check logs or export diagnostics.';
-  const operationReason = 'Engine can’t run this right now. Check the engine logs.';
+  const serviceReason = '引擎服务未就绪，请查看日志或导出诊断包';
+  const operationReason = '引擎暂无法执行此操作，请查看日志';
   const privateMessage = 'answered 403; could not reach; fetch failed; aborted; private-sentinel';
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AppLocale.use(AppLocale.en);
+    AppLocale.use(AppLocale.zhCN);
   });
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   for (final (code, reason) in const [
     ('gateway/service-unavailable', serviceReason),
@@ -25,8 +25,8 @@ void main() {
     ('gateway/definition-unavailable', operationReason),
     ('gateway/invocation-unavailable', operationReason),
     ('gateway/method-unavailable', operationReason),
-    ('gateway/cancelled', 'Cancelled'),
-    ('gateway/peer-disposed', 'Can’t reach the engine'),
+    ('gateway/cancelled', '已取消'),
+    ('gateway/peer-disposed', '没能连上引擎'),
   ]) {
     test('$code keeps its meaning ahead of endpoint message guesses', () {
       final error = DshRemoteException(code, privateMessage, {'token': 'synthetic-private-token'});

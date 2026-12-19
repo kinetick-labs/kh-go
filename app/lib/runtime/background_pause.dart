@@ -23,7 +23,7 @@ import '../state/sessions_state.dart';
 /// The decision, without timers or the platform (unit-tested).
 abstract final class BackgroundPausePolicy {
   /// Away this long and the app may well have been suspended. The system only
-  /// says "A few seconds"  (best practices, background tasks), and a running turn's grant
+  /// says 「几秒」 (best practices, background tasks), and a running turn's grant
   /// can run longer: well past the first, so a quick look at another app isn't
   /// told about a pause it most likely never had.
   static const suspendedAfter = Duration(seconds: 10);

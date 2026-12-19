@@ -40,12 +40,12 @@ void main() {
     final server = FakeSshServer();
     final config = sampleSsh.copyWith(dshMode: SshDshMode.attachOnly, remotePort: 4080);
     final container = await pump(tester, config, server);
-    expect(find.text('Start command'), findsNothing);
-    expect(find.text('Restart managed KH Go'), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, 'Test'));
+    expect(find.text('启动命令'), findsNothing);
+    expect(find.text('重启托管 KH Go'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, '测试连接'));
     await tester.pumpAndSettle();
     expect(server.connects, isEmpty);
-    expect(find.text('Enter a valid remote KH Go port and launch token'), findsOneWidget);
+    expect(find.text('请填写有效的远端 KH Go 端口和登录令牌'), findsOneWidget);
     final token = find.byWidgetPredicate(
       (widget) => widget is TextField && widget.obscureText && widget.keyboardType != TextInputType.visiblePassword,
     );
@@ -54,7 +54,7 @@ void main() {
     await tester.ensureVisible(find.byType(Switch));
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.tap(find.widgetWithText(FilledButton, '保存'));
     await tester.pumpAndSettle();
     final saved = container.read(hostsProvider).ssh.single;
     expect(saved.dshMode, SshDshMode.attachOnly);
@@ -69,18 +69,18 @@ void main() {
     final server = FakeSshServer();
     server.remote.dshInstalled = false;
     await pump(tester, sampleSsh, server);
-    final restart = find.widgetWithText(TextButton, 'Restart managed KH Go');
+    final restart = find.widgetWithText(TextButton, '重启托管 KH Go');
     await tester.ensureVisible(restart);
     await tester.pumpAndSettle();
     await tester.tap(restart);
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(server.connects, isEmpty);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('取消'));
     await tester.pumpAndSettle();
     expect(server.connects, isEmpty);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Test'));
+    await tester.tap(find.widgetWithText(FilledButton, '测试连接'));
     await tester.pump();
     expect(server.connects, hasLength(1), reason: 'normal test reached the fake SSH transport');
     expect(server.last.scripts, hasLength(2), reason: 'normal test completed probe and start');
@@ -93,13 +93,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(server.last.scripts.any((script) => script.contains(r'kill "$P"')), isFalse);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Test')).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '测试连接')).onPressed, isNotNull);
 
     await tester.ensureVisible(restart);
     await tester.pumpAndSettle();
     await tester.tap(restart);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Restart managed KH Go'));
+    await tester.tap(find.widgetWithText(FilledButton, '重启托管 KH Go'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
     expect(server.last.scripts.single, contains(r'kill "$P"'));
@@ -116,9 +116,9 @@ void main() {
     await tester.tap(modePill);
     await tester.pumpAndSettle();
     expect(find.text('启动命令'), findsNothing);
-    expect(find.text('重启托管 DSH'), findsNothing);
-    expect(find.text('远端 DSH 端口'), findsNothing);
-    expect(find.text('DSH 登录令牌'), findsNothing);
+    expect(find.text('重启托管 KH Go'), findsNothing);
+    expect(find.text('远端 KH Go 端口'), findsNothing);
+    expect(find.text('KH Go 登录令牌'), findsNothing);
     expect(find.textContaining('npm i -g @deepseek-ai/dsh'), findsNothing);
 
     await tester.tap(find.widgetWithText(FilledButton, '测试连接'));

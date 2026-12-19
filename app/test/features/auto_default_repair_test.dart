@@ -16,7 +16,7 @@ import '../plugins/support/fake_plugin_host.dart';
 import '../remote/support/wait.dart';
 
 /// The main profile once an older app saved Auto as the default for new chats
-/// (KH Go's settings forms write it this way).
+/// (DSH's settings forms write it this way).
 const _poisoned = '''
 # Your patch layer for this dsh profile, applied after every bundle layer:
 - id: model
@@ -29,7 +29,7 @@ const _poisoned = '''
 ''';
 
 /// The on-device engine: it reads the profile when it starts, and an Auto
-/// default fails its permission presets (KH Go 0.2.1 `PermissionPresetService`).
+/// default fails its permission presets (DSH 0.2.1 `PermissionPresetService`).
 class _Engine extends LocalRuntimeController {
   _Engine(this.patch);
 
@@ -134,7 +134,7 @@ void main() {
 
   test('an Auto default an older app saved comes out once, and the presets load', () async {
     final c = connect(_poisoned);
-    await until(c, localConnectionProvider, (s) => s.value != null && connects == 2, what: 'Reconnect after restart');
+    await until(c, localConnectionProvider, (s) => s.value != null && connects == 2, what: '重启后再连上');
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     expect(engine.boots, [true, false]);
@@ -161,7 +161,7 @@ void main() {
   test('a normal default is never touched', () async {
     final ordinary = _poisoned.replaceFirst('defaultPreset: auto', 'defaultPreset: danger-full-access');
     final c = connect(ordinary);
-    await until(c, localConnectionProvider, (s) => s.value != null, what: 'Connected');
+    await until(c, localConnectionProvider, (s) => s.value != null, what: '连上');
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     expect(engine.calls, isEmpty);

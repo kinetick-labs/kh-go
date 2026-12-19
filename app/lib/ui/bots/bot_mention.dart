@@ -3,7 +3,7 @@
 // See THIRD_PARTY_NOTICES.md.
 // Modified: the mention rules of `ds-bot/src/shared/mentions.js` (the everyone word, no
 // mention right after an address character) applied to a Flutter `@` picker.
-// The `@` picker of a group chat: the group's members (and "Everyone") above
+// The `@` picker of a group chat: the group's members (and 「所有人」) above
 // the composer while the caret is in an `@` word; a pick writes `@Name ` the
 // way DS Bot reads a mention. Self-contained: it only listens to a
 // TextEditingController, so any composer can host it.
@@ -55,7 +55,7 @@ class BotMentionOption {
 
 /// The word DS Bot reads as "every member".
 // l10n:keep engine mention token
-const mentionEveryone = 'Everyone';
+const mentionEveryone = '所有人';
 
 /// Follows [input]; [members] are the group's Bots, the admin first.
 class BotMentionController extends ChangeNotifier {
@@ -188,10 +188,10 @@ class BotMentionController extends ChangeNotifier {
 ///
 /// ```
 /// ╭──────────────────────────────────╮
-/// │  Members │
-/// │  ◉  Chief Administrator │
+/// │  成员                            │
+/// │  ◉  Chief            管理员      │
 /// │  ◉  Writer                       │
-/// │  ◎  Everyone │
+/// │  ◎  所有人                       │
 /// ╰──────────────────────────────────╯
 /// ```
 class BotMentionPicker extends StatelessWidget {

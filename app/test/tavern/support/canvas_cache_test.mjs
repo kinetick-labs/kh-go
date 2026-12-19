@@ -224,13 +224,13 @@ test('button writes settle against accepted lists for each script owner', async 
     for (const first of [false, true]) {
       for (const second of [false, true]) {
         const { w, calls, answer } = page();
-        w.dsh.setScripts([scriptWithButtons('A', 'Original button'), scriptWithButtons('B', 'Other')]);
-        const a = w.replaceScriptButtons('A', ['A']);
-        const b = w.replaceScriptButtons('A', ['B']);
+        w.dsh.setScripts([scriptWithButtons('A', '原按钮'), scriptWithButtons('B', '其他')]);
+        const a = w.replaceScriptButtons('A', ['甲']);
+        const b = w.replaceScriptButtons('A', ['乙']);
         const outcomes = Promise.allSettled([a, b]);
         const pending = [first, second];
-        const names = ['A (saved)', 'B (saved)'];
-        assert.equal(w.getScriptButtons('A')[0].name, 'B');
+        const names = ['甲（已存）', '乙（已存）'];
+        assert.equal(w.getScriptButtons('A')[0].name, '乙');
         for (const i of reverse ? [1, 0] : [0, 1]) {
           const { id } = calls[i];
           if (pending[i]) answer(id, { buttons: [{ name: names[i], visible: true }] });
@@ -238,8 +238,8 @@ test('button writes settle against accepted lists for each script owner', async 
         }
         const settled = await outcomes;
         assert.deepEqual(settled.map(r => r.status), pending.map(ok => ok ? 'fulfilled' : 'rejected'));
-        assert.equal(w.getScriptButtons('A')[0].name, second ? names[1] : first ? names[0] : 'Original button');
-        assert.equal(w.getScriptButtons('B')[0].name, 'Other');
+        assert.equal(w.getScriptButtons('A')[0].name, second ? names[1] : first ? names[0] : '原按钮');
+        assert.equal(w.getScriptButtons('B')[0].name, '其他');
       }
     }
   }
@@ -253,55 +253,55 @@ test('catalog edits and a replacement script keep ownership of their buttons', a
   w.MutationObserver = class { observe() {} };
   w.document.body = { appendChild() {} };
   w.document.createElement = () => ({ dataset: {}, style: { setProperty() {} }, setAttribute() {}, remove() {} });
-  const script = scriptWithButtons('A', 'Original button');
+  const script = scriptWithButtons('A', '原按钮');
   w.dsh.setScripts([script]);
   w.dsh.render([]);
   snapshot(0, 'r0');
   await tick();
-  const before = w.replaceScriptButtons('A', ['Pending confirmation']);
+  const before = w.replaceScriptButtons('A', ['待确认']);
   const failure = assert.rejects(before, { code: 'storage' });
   const id = calls.at(-1).id;
-  w.dsh.setScripts([scriptWithButtons('A', 'External changes')]);
+  w.dsh.setScripts([scriptWithButtons('A', '外部修改')]);
   await tick();
-  assert.equal(w.getScriptButtons('A')[0].name, 'Pending confirmation');
+  assert.equal(w.getScriptButtons('A')[0].name, '待确认');
   w.dsh.answer({ id, ok: false, error: { code: 'storage', committed: false } });
   await failure;
-  assert.equal(w.getScriptButtons('A')[0].name, 'External changes');
+  assert.equal(w.getScriptButtons('A')[0].name, '外部修改');
 
-  const early = w.appendInexistentScriptButtons('A', ['Old instance button']);
+  const early = w.appendInexistentScriptButtons('A', ['旧实例按钮']);
   const earlyId = calls.at(-1).id;
   let finish;
   const updater = w.updateScriptButtonsWith(() => new Promise(resolve => { finish = resolve; }), 'A');
   const stale = assert.rejects(updater, { code: 'noContext' });
-  w.dsh.setScripts([scriptWithButtons('A', 'New instance button', 'changed')]);
+  w.dsh.setScripts([scriptWithButtons('A', '新实例按钮', 'changed')]);
   await tick();
-  assert.equal(w.getScriptButtons('A')[0].name, 'New instance button');
+  assert.equal(w.getScriptButtons('A')[0].name, '新实例按钮');
   const count = calls.filter(c => c.method === 'replaceScriptButtons').length;
-  finish(['Stale update']);
+  finish(['过期更新']);
   await stale;
   assert.equal(calls.filter(c => c.method === 'replaceScriptButtons').length, count);
-  w.dsh.answer({ id: earlyId, ok: true, result: { buttons: [{ name: 'Late confirmation', visible: true }] } });
+  w.dsh.answer({ id: earlyId, ok: true, result: { buttons: [{ name: '迟到确认', visible: true }] } });
   await early;
-  assert.equal(w.getScriptButtons('A')[0].name, 'New instance button');
+  assert.equal(w.getScriptButtons('A')[0].name, '新实例按钮');
 });
 
 test('catalog replacement retires explicit button writes before the hidden frame starts', async () => {
   const { w, calls } = page();
-  w.dsh.setScripts([scriptWithButtons('A', 'Original instance')]);
-  const write = w.replaceScriptButtons('A', ['Unconfirmed']);
+  w.dsh.setScripts([scriptWithButtons('A', '原实例')]);
+  const write = w.replaceScriptButtons('A', ['未确认']);
   const oldId = calls.at(-1).id;
   let finish;
   const updating = w.updateScriptButtonsWith(() => new Promise(resolve => { finish = resolve; }), 'A');
   const retired = assert.rejects(updating, { code: 'noContext' });
-  w.dsh.setScripts([scriptWithButtons('A', 'Takeover instance', 'other')]);
-  assert.equal(w.getScriptButtons('A')[0].name, 'Takeover instance');
+  w.dsh.setScripts([scriptWithButtons('A', '接替实例', 'other')]);
+  assert.equal(w.getScriptButtons('A')[0].name, '接替实例');
   const count = calls.length;
-  finish(['Should not send']);
+  finish(['不应发出']);
   await retired;
   assert.equal(calls.length, count);
   w.dsh.answer({ id: oldId, ok: true, result: { buttons: [] } });
   await write;
-  assert.equal(w.getScriptButtons('A')[0].name, 'Takeover instance');
+  assert.equal(w.getScriptButtons('A')[0].name, '接替实例');
 });
 
 

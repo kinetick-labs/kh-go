@@ -53,9 +53,9 @@ final single = only<DshUiPlot>({
 
 DshUiTable table(int columns, int rows) => only<DshUiTable>({
   'type': 'table',
-  'columns': [for (var c = 0; c < columns; c++) c == 0 ? 'Name' : 'Column $c'],
+  'columns': [for (var c = 0; c < columns; c++) c == 0 ? '名称' : '列$c'],
   'rows': [
-    for (var r = 0; r < rows; r++) [for (var c = 0; c < columns; c++) c == 0 ? 'Row $r' : '${r * 100 + c}'],
+    for (var r = 0; r < rows; r++) [for (var c = 0; c < columns; c++) c == 0 ? '行$r' : '${r * 100 + c}'],
   ],
 });
 
@@ -142,7 +142,7 @@ void main() {
         child: DshUiPlotView(node: single),
       ),
     );
-    final key = find.bySemanticsLabel('View full screen');
+    final key = find.bySemanticsLabel('全屏查看');
     expect(key, findsOneWidget);
     final size = tester.getSize(key);
     expect(size.width, greaterThanOrEqualTo(44));
@@ -168,13 +168,13 @@ void main() {
   testWidgets('small content gets no key', (tester) async {
     final small = table(3, 4);
     await pumpPage(tester, DshUiExpandable(node: small, child: const SizedBox(height: 100)));
-    expect(find.bySemanticsLabel('View full screen'), findsNothing);
+    expect(find.bySemanticsLabel('全屏查看'), findsNothing);
   });
 
   testWidgets('the page closes with its close key and with system back', (tester) async {
     await openDirect(tester, parabola);
     expect(find.byType(DshUiPlotZoom), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('关闭'));
     await tester.pumpAndSettle();
     expect(find.byType(DshUiPlotZoom), findsNothing);
 
@@ -265,20 +265,20 @@ void main() {
     Set<double> tops(String text) => {for (final o in at(text)) o.dy};
     Set<double> lefts(String text) => {for (final o in at(text)) o.dx};
 
-    final headerTop = topOf('Column 3');
-    final firstLeft = tester.getTopLeft(find.text('Row 1').first).dx;
+    final headerTop = topOf('列3');
+    final firstLeft = tester.getTopLeft(find.text('行1').first).dx;
 
     await tester.dragFrom(const Offset(250, 500), const Offset(0, -300));
     await tester.pumpAndSettle();
     // The scrolling copy went up; the pinned one did not.
-    expect(tops('Column 3'), contains(headerTop));
-    expect(tops('Column 3').any((t) => t < headerTop), isTrue);
+    expect(tops('列3'), contains(headerTop));
+    expect(tops('列3').any((t) => t < headerTop), isTrue);
 
     await tester.dragFrom(const Offset(250, 500), const Offset(-200, 0));
     await tester.pumpAndSettle();
-    expect(lefts('Row 20'), contains(firstLeft));
-    expect(lefts('Row 20').any((l) => l < firstLeft), isTrue);
-    expect(tops('Column 3'), contains(headerTop));
+    expect(lefts('行20'), contains(firstLeft));
+    expect(lefts('行20').any((l) => l < firstLeft), isTrue);
+    expect(tops('列3'), contains(headerTop));
   });
 
   testWidgets('a pinch never ends in a flick; a one-finger fling does', (tester) async {
@@ -433,7 +433,7 @@ void main() {
   testWidgets('a table that grows past the key\'s limit keeps its scroll', (tester) async {
     DshUiTable wide(int rows) => only<DshUiTable>({
       'type': 'table',
-      'columns': ['Full names of cities and districts', 'Resident population and registered population', 'Regional GDP and growth rate'],
+      'columns': ['城市与地区的全称', '常住人口与户籍人口', '地区生产总值与增速'],
       'rows': [
         for (var r = 0; r < rows; r++) ['第$r个城市的名字很长', '${r * 1000}万人口很长很长', '${r * 37}亿元很长很长'],
       ],
@@ -450,7 +450,7 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('View full screen'), findsNothing);
+    expect(find.bySemanticsLabel('全屏查看'), findsNothing);
     final scroll = find.descendant(of: find.byType(DshUiTableBlock), matching: find.byType(Scrollable));
     final state = tester.state<ScrollableState>(scroll);
     await tester.dragFrom(tester.getCenter(scroll), const Offset(-120, 0));
@@ -460,7 +460,7 @@ void main() {
 
     node.value = wide(7);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('View full screen'), findsOneWidget);
+    expect(find.bySemanticsLabel('全屏查看'), findsOneWidget);
     expect(tester.state<ScrollableState>(scroll), same(state));
     expect(state.position.pixels, offset);
   });
@@ -469,19 +469,19 @@ void main() {
     final chart = only<DshUiChart>({
       'type': 'chart',
       'kind': 'bar',
-      'unit': '10k yuan',
-      'categories': ['January', 'February', 'March', 'April', 'May'],
+      'unit': '万元',
+      'categories': ['一月', '二月', '三月', '四月', '五月'],
       'series': [
         {
-          'name': 'Income',
+          'name': '收入',
           'values': [12, 18, 9, 22, 15],
         },
         {
-          'name': 'Expenses',
+          'name': '支出',
           'values': [8, 11, 7, 13, 10],
         },
       ],
-      'caption': 'Over the five months, income stayed above expenses; April was the highest and March the lowest; expenses fluctuated much less than income.',
+      'caption': '五个月里收入一直高于支出，四月最高，三月最低；支出的起伏比收入小得多。',
     });
     await openDirect(tester, chart);
     useShortPage(tester);
@@ -495,7 +495,7 @@ void main() {
     await tester.pump();
     final viewport = tester.getRect(find.byType(DshUiFullscreenFill));
     expect(tester.getRect(view).bottom, lessThanOrEqualTo(viewport.bottom));
-    expect(tester.getRect(find.textContaining('five months')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+    expect(tester.getRect(find.textContaining('五个月')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
 
     // Upright, normal text: it fills the page, nothing to scroll.
     tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -504,7 +504,7 @@ void main() {
     expect(pageScroll(tester).maxScrollExtent, 0);
     expect(
       tester.getRect(find.byType(DshUiFullscreenFill)).bottom,
-      closeTo(tester.getRect(find.textContaining('five months')).bottom, 1),
+      closeTo(tester.getRect(find.textContaining('五个月')).bottom, 1),
     );
   });
 
@@ -514,12 +514,12 @@ void main() {
       'type': 'plot',
       'x': [-3, 3],
       'fn': [
-        {'fn': 'x^2', 'name': 'Square'},
-        {'fn': 'x^3', 'name': 'Cube'},
+        {'fn': 'x^2', 'name': '平方'},
+        {'fn': 'x^3', 'name': '立方'},
       ],
       'xLabel': 'x',
       'yLabel': 'y',
-      'caption': 'The square curve is symmetric about the vertical axis, and the cube curve is symmetric about the origin; the two curves intersect at zero and one, the cube grows faster farther out, and on the negative half-axis they go in opposite directions.',
+      'caption': '平方曲线关于纵轴对称，立方曲线关于原点对称；两条曲线在零和一处相交，越往外立方增长得越快，负半轴上两者方向相反。',
     });
     await openDirect(tester, plot);
     useShortPage(tester);

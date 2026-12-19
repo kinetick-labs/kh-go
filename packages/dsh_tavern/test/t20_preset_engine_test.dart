@@ -10,7 +10,7 @@ import 'package:test/test.dart';
 void main() {
   test('import keeps exact source and unknown data without choosing a default', () async {
     final h = await _open();
-    const text = '\uFEFF{\r\n "temperature":0.3,"foreign":{"v":[1,"cat"]}}\r\n';
+    const text = '\uFEFF{\r\n  "temperature":0.3,"foreign":{"v":[1,"猫"]}}\r\n';
     final imported = await h.engine.importPreset(text, fileName: 'community.json');
     expect(imported.preset.sourceText, text);
     expect(imported.preset.name, 'community');
@@ -18,14 +18,14 @@ void main() {
     final copy = imported.preset.raw;
     (copy['foreign']! as Map<String, Object?>)['v'] = false;
     expect((await h.engine.preset(imported.preset.id))!.raw['foreign'], {
-      'v': [1, 'cat'],
+      'v': [1, '猫'],
     });
     await h.engine.updatePreset(imported.preset.id, {'top_p': 0.7});
     await h.reopen();
     final restored = (await h.engine.preset(imported.preset.id))!;
     expect(restored.sourceText, text);
     expect(restored.raw['foreign'], {
-      'v': [1, 'cat'],
+      'v': [1, '猫'],
     });
     expect(restored.raw['top_p'], 0.7);
   });

@@ -48,7 +48,7 @@ void main() {
         'character_name': 'Guide',
         'chat_metadata': {
           'variables': {'kept': 7},
-          'vendor_header': [null, 'sea'],
+          'vendor_header': [null, '海'],
         },
       },
       messages: [
@@ -110,7 +110,7 @@ void main() {
     expect(rootRows, isNotEmpty);
     for (final row in rootRows) {
       expect(row['vendor_message'], {
-        'keep': [null, 'Original text'],
+        'keep': [null, '原文'],
       });
     }
     final imported = (await h.engine.importChats(h.characterId, files)).chatIds.single;
@@ -223,13 +223,13 @@ void main() {
     final store = ChatStore.inMemory(clock: () => T24Harness.at);
     addTearDown(store.close);
     final chat = store.createChat(characterId: 'card');
-    const body = '\ufeffbody\u0000sea🌊\r\ntail';
+    const body = '\ufeffbody\u0000海🌊\r\n尾';
     const reasoning = '\ufeff\ufeffreason';
     final extra = <String, Object?>{
       'foreign': {
         'list': [
           1,
-          {'value': 'sea'},
+          {'value': '海'},
         ],
       },
       'dshgo': {
@@ -383,7 +383,7 @@ Map<String, Object?> _swipes(List<String> texts, int selected, {bool vendor = fa
   'extra': <String, Object?>{},
   if (vendor)
     'vendor_message': {
-      'keep': [null, 'Original text'],
+      'keep': [null, '原文'],
     },
 };
 

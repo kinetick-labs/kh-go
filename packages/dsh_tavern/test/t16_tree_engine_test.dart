@@ -67,12 +67,12 @@ void main() {
     final selection = (await h.engine.path(chat)).map((node) => node.nodeId).toList();
     final Tavern facade = h.engine;
     final notification = facade.pathChanges(chat).first;
-    await facade.nameBranch(chat, first.nodeId, '  Rainy night 🌧  ');
+    await facade.nameBranch(chat, first.nodeId, '  雨夜 🌧  ');
     await notification.timeout(const Duration(seconds: 5));
-    await facade.nameBranch(chat, second.nodeId, 'Sunny');
+    await facade.nameBranch(chat, second.nodeId, '晴天');
     var nodes = await facade.tree(chat);
-    expect(nodes.singleWhere((node) => node.nodeId == first.nodeId).branchName, 'Rainy night 🌧');
-    expect(nodes.singleWhere((node) => node.nodeId == second.nodeId).branchName, 'Sunny');
+    expect(nodes.singleWhere((node) => node.nodeId == first.nodeId).branchName, '雨夜 🌧');
+    expect(nodes.singleWhere((node) => node.nodeId == second.nodeId).branchName, '晴天');
     expect((await facade.path(chat)).map((node) => node.nodeId), selection);
     expect(h.engine.variables(chat), isEmpty);
     await facade.nameBranch(chat, first.nodeId, ' \n\t ');
@@ -266,8 +266,8 @@ void main() {
     final otherBefore = _treeFields(otherNodes);
 
     await h.engine.setHidden(chat, ids[4], true);
-    await h.engine.nameBranch(chat, ids[4], 'Offline route');
-    await h.engine.nameBranch(chat, ids[1], 'Main root');
+    await h.engine.nameBranch(chat, ids[4], '离线路');
+    await h.engine.nameBranch(chat, ids[1], '主根');
     expect(_treeFields(await h.engine.tree(chat)), _swipeTreeExpected(ids));
     final selected = [ids[1], ids[2], ids[5], ids[6], ids[8]];
     expect((await h.engine.path(chat)).map((node) => node.nodeId), selected);
@@ -296,8 +296,8 @@ void main() {
     final chat = await h.importChat(character.id, _swipeTreeRows(), variables: {'n': 7});
     final ids = await _swipeTreeIds(h.engine, chat);
     await h.engine.setHidden(chat, ids[4], true);
-    await h.engine.nameBranch(chat, ids[4], 'Offline route');
-    await h.engine.nameBranch(chat, ids[1], 'Main root');
+    await h.engine.nameBranch(chat, ids[4], '离线路');
+    await h.engine.nameBranch(chat, ids[1], '主根');
     await h.reopen();
     expect(_treeFields(await h.engine.tree(chat)), _swipeTreeExpected(ids));
 
@@ -323,19 +323,19 @@ void main() {
     expect(rows.map((row) => row['is_user']), [false, true, false, true, false]);
     expect(rows.map((row) => row['name']), ['Guide', 'User', 'Guide', 'User', 'Guide']);
     expect(rows.map((row) => row['send_date']), List.filled(5, _at.toIso8601String()));
-    expect(_map(rows[2]['extra'])['reasoning'], '\ufeffThinking🌙');
+    expect(_map(rows[2]['extra'])['reasoning'], '\ufeff思考🌙');
     expect(_map(rows[2]['extra'])['foreign'], {
-      'keep': [null, 'value'],
+      'keep': [null, '值'],
     });
     final infos = rows[2]['swipe_info']! as List<Object?>;
     expect(infos, hasLength(3));
-    expect(_map(_map(infos[0])['extra'])['reasoning'], '\ufeffOld thought🐋');
+    expect(_map(_map(infos[0])['extra'])['reasoning'], '\ufeff旧思考🐋');
     expect(_map(_map(infos[0])['extra'])['foreign'], {'old': true});
     final hiddenOwn = _map(_map(_map(infos[1])['extra'])['dshgo']);
-    expect(hiddenOwn['branchName'], 'Offline route');
+    expect(hiddenOwn['branchName'], '离线路');
     expect(_map(hiddenOwn['chatJsonl'])['hidden'], isTrue);
     expect(rows[2]['is_system'], isFalse);
-    expect(_map(_map(rows[0]['extra'])['dshgo'])['branchName'], 'Main root');
+    expect(_map(_map(rows[0]['extra'])['dshgo'])['branchName'], '主根');
     expect(_map(document.header['chat_metadata'])['variables'], {'n': 7});
     expect(_treeFields(await h.engine.tree(chat)), _swipeTreeExpected(ids));
     expect((await h.engine.path(chat)).map((node) => node.nodeId), [ids[1], ids[2], ids[5], ids[6], ids[8]]);
@@ -496,7 +496,7 @@ Uint8List _card([Map<String, Object?> fields = const {}]) => Uint8List.fromList(
   ),
 );
 
-const _swipeTreeBodies = ['\ufeffRoot zero🌊', 'Root 1', 'Question 1', '\ufeffAnswer zero🐋', 'Answer 1', 'Answer 2', 'Question 2', 'Trailing zero', '\ufeffTail one🌙'];
+const _swipeTreeBodies = ['\ufeff根零🌊', '根一', '问一', '\ufeff答零🐋', '答一', '答二', '问二', '尾零', '\ufeff尾一🌙'];
 
 Map<String, Object?> _swipeTreeRow(
   String text, {
@@ -525,16 +525,16 @@ List<Map<String, Object?>> _swipeTreeRows() => [
     swipes: [_swipeTreeBodies[3], _swipeTreeBodies[4], _swipeTreeBodies[5]],
     selected: 2,
     extra: {
-      'reasoning': '\ufeffThinking🌙',
+      'reasoning': '\ufeff思考🌙',
       'foreign': {
-        'keep': [null, 'value'],
+        'keep': [null, '值'],
       },
     },
     swipeInfo: [
       {
         'send_date': _at.toIso8601String(),
         'extra': {
-          'reasoning': '\ufeffOld thought🐋',
+          'reasoning': '\ufeff旧思考🐋',
           'foreign': {'old': true},
         },
       },
@@ -576,10 +576,10 @@ List<List<Object?>> _treeFields(List<TavernTreeNode> nodes) => [
 // the result. The two flags select the three explicit lifecycle expectations.
 List<List<Object?>> _swipeTreeExpected(List<String> id, {bool deleted = false, bool stopped = false}) => [
   [id[0], null, TavernRole.character, 'Guide', _swipeTreeBodies[0], _at, false, 0, 2, false, null],
-  [id[1], null, TavernRole.character, 'Guide', _swipeTreeBodies[1], _at, true, 1, 2, false, 'Main root'],
+  [id[1], null, TavernRole.character, 'Guide', _swipeTreeBodies[1], _at, true, 1, 2, false, '主根'],
   [id[2], id[1], TavernRole.user, 'User', _swipeTreeBodies[2], _at, true, 0, 1, false, null],
   [id[3], id[2], TavernRole.character, 'Guide', _swipeTreeBodies[3], _at, stopped, 0, deleted ? 2 : 3, false, null],
-  if (!deleted) [id[4], id[2], TavernRole.character, 'Guide', _swipeTreeBodies[4], _at, false, 1, 3, true, 'Offline route'],
+  if (!deleted) [id[4], id[2], TavernRole.character, 'Guide', _swipeTreeBodies[4], _at, false, 1, 3, true, '离线路'],
   [
     id[5],
     id[2],

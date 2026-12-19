@@ -10,10 +10,10 @@ import 'metal_glow.dart';
 import 'metal_material.dart';
 import 'metal_shader.dart';
 
-/// Liquid metal in the glyphs (metal-fx v2's `<MetalText>`): the text is drawn first in [color], and the metal is
-/// `strength × metalOpacity` is laid over the glyphs, with a thin bright line along the top edge. Use it on the page's main title, once per page.
+/// 字形里的液态金属（metal-fx v2 的 `<MetalText>`）：文字先按 [color] 画出来，金属按
+/// `strength × metalOpacity` 盖在字形上，字形顶边有一道细亮线。用在页面的主标题上，一页一处。
 ///
-/// Lays out like [Text] (wraps, aligns, follows system font size); the semantics are the text itself.
+/// 和 [Text] 一样排版（可换行、对齐、跟随系统字号），语义就是文字本身。
 class MetalText extends StatefulWidget {
   const MetalText(
     this.text, {
@@ -36,33 +36,33 @@ class MetalText extends StatefulWidget {
 
   final String text;
 
-  /// Merge onto [DefaultTextStyle]; use [color] for color.
+  /// 合并在 [DefaultTextStyle] 上；颜色用 [color]。
   final TextStyle? style;
 
-  /// Text color under the metal. Default dark #E2E2E2 (original), light is a graphite color with a hint of theme hue.
+  /// 金属底下的字色。默认深色 #E2E2E2（原作），浅色是带一点主题色相的石墨色。
   final Color? color;
   final TextAlign? textAlign;
   final int? maxLines;
 
-  /// Original color scheme; when null, use theme-following graphite silver.
+  /// 原作配色；null 时用跟主题的石墨银。
   final MetalPreset? preset;
   final MetalMaterial? material;
   final Brightness? brightness;
 
-  /// 0..1, multiplied onto metal and highlights.
+  /// 0..1，乘在金属和高光上。
   final double strength;
 
-  /// How much metallic overlay covers the text color (0..1), then multiplied by [strength]. Default dark 0.62 (original); light 0.34—
-  /// The material is mostly bright silver; too much coverage makes text on white backgrounds look gray and unreadable; the light color only lets a sheen flow over dark text.
+  /// 金属盖在字色上的量（0..1），再乘 [strength]。默认深色 0.62（原作）；浅色 0.34——
+  /// 材质大部分是亮银，盖多了白底上的字会发灰看不清，浅色只让它在深色字上流过一层光泽。
   final double? metalOpacity;
 
-  /// Scaling of the metal in the glyph.
+  /// 字形里金属的缩放。
   final double shaderScale;
 
-  /// Thin bright line on the top edge of the glyph.
+  /// 字形顶边的细亮线。
   final bool innerShadow;
 
-  /// A roving highlight on the glyph. Off by default in the original (not in the design draft).
+  /// 字形上的游走高光。原作默认关（设计稿里没有）。
   final bool glow;
   final double glowGain;
   final bool paused;

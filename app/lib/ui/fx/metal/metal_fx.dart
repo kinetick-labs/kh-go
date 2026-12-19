@@ -11,14 +11,14 @@ import 'metal_glow.dart';
 import 'metal_material.dart';
 import 'metal_shader.dart';
 
-/// [MetalFx]'s two shapes: capsule button (1 px metal ring), circular icon button (2 px ring).
+/// [MetalFx] 的两种外形：胶囊按钮（1 px 金属环），圆形图标按钮（2 px 环）。
 enum MetalFxVariant { button, circle }
 
-/// Liquid metal ring (metal-fx v2's `<MetalFx>`): wraps [child] into a button with a metal outline; the ring has
-/// Slowly wandering highlight; when pressed, the ring bends like liquid under the finger and springs back on release.
+/// 液态金属环（metal-fx v2 的 `<MetalFx>`）：把 [child] 包成一个金属描边的按钮，环上有
+/// 缓慢游走的高光；按下时环像液体一样被手指压弯，松手弹回。
 ///
-/// Used on the single premium action button per screen (things like "Upgrade" and "Start"); only one metallic element per page.
-/// Size follows [child]; for icon buttons, give the child fixed width and height. The highlight overflows the widget by about 50 px, so ancestors must not clip.
+/// 用在一屏唯一的高级行动按钮上（「升级」「开始」这类），一页只放一个金属元素。
+/// 尺寸跟着 [child] 走；图标按钮请给 child 定宽高。高光会溢出控件约 50 px，祖先别裁剪。
 class MetalFx extends StatefulWidget {
   const MetalFx({
     super.key,
@@ -43,46 +43,46 @@ class MetalFx extends StatefulWidget {
   final Widget child;
   final MetalFxVariant variant;
 
-  /// Original color scheme; when null, use theme-following graphite silver ([MetalMaterial.themed]).
+  /// 原作配色；null 时用跟主题的石墨银（[MetalMaterial.themed]）。
   final MetalPreset? preset;
 
-  /// Provide material parameters directly; takes precedence over [preset].
+  /// 直接给材质参数，优先于 [preset]。
   final MetalMaterial? material;
 
-  /// Which light/dark tuning to use; null follows the theme (the original's `theme="auto"`).
+  /// 用哪一套深浅调校；null 跟主题（原作的 `theme="auto"`）。
   final Brightness? brightness;
 
-  /// 0..1, multiplied onto metal opacity and highlight.
+  /// 0..1，乘在金属不透明度和高光上。
   final double strength;
 
-  /// Material scale; default 1.6 for buttons, 1.3 for round buttons.
+  /// 材质缩放；默认按钮 1.6、圆钮 1.3。
   final double? shaderScale;
 
-  /// Ring width, px; default button 1, round button 2.
+  /// 环宽，px；默认按钮 1、圆钮 2。
   final double? ringWidth;
 
-  /// Corner radius; default fully rounded (pill). Round buttons are always perfect circles.
+  /// 圆角；默认全圆（胶囊）。圆钮总是正圆。
   final double? borderRadius;
 
-  /// A thin bright line along the inner top edge of the ring (Figma inner shadow). The original's round knob example is on.
+  /// 环顶内沿的一道细亮线（Figma 内阴影）。原作的圆钮示例是开的。
   final bool innerShadow;
 
-  /// Wandering highlight (the opposite of the original `disableGlow`).
+  /// 游走的高光（原作 `disableGlow` 的反面）。
   final bool glow;
 
-  /// Coefficient applied only to the highlight; multiplied with [strength] and clamped to 0..1.
+  /// 只乘在高光上的系数，和 [strength] 相乘后截到 0..1。
   final double glowGain;
 
-  /// Stops at current frame.
+  /// 停在当前帧。
   final bool paused;
 
-  /// The light it sweeps itself (replacing the cursor light source on desktop); null turns it off.
+  /// 自己扫过的光（代替桌面上的光标光源）；null 关掉。
   final MetalSweep? sweep;
 
-  /// The ring bends when pressed (instead of the cursor bending on desktop). Only listens to touches on [child]; the button itself can handle them.
+  /// 按下时环被压弯（代替桌面上的光标弯折）。只听按在 [child] 上的触点，按钮本身就接得住。
   final bool pressBend;
 
-  /// Background color inside the ring; default dark #272727, light white.
+  /// 环里面的底色；默认深色 #272727、浅色白。
   final Color? fill;
 
   @override

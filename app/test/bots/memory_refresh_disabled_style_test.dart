@@ -48,7 +48,7 @@ void main() {
         final c = ProviderScope.containerOf(t.element(find.byType(BotMemoryCard)));
         final key = (botId: entity == 'bot' ? 'writer' : null, roomId: entity == 'room' ? 'r1' : null);
         final initial = 'SYNTHETIC_${entity}_MEMORY_INITIAL';
-        for (final target in [row(initial), row('Add memory')]) {
+        for (final target in [row(initial), row('添加记忆')]) {
           expect(t.widget<ListPageRow>(target).onTap, isNotNull);
           expect(opacity(t, target), 1);
         }
@@ -56,18 +56,18 @@ void main() {
         fake.handlers['memory-view'] = (_) => pending.future;
         c.invalidate(dsBotMemoryProvider(key));
         await frames(t);
-        for (final target in [row(initial), row('Add memory')]) {
+        for (final target in [row(initial), row('添加记忆')]) {
           expect(t.widget<ListPageRow>(target).onTap, isNull);
           expect(opacity(t, target), 0.5);
           await t.tap(target);
           await t.pump();
         }
         expect(find.byType(TextField), findsNothing);
-        expect(find.text('Edit'), findsNothing);
+        expect(find.text('编辑'), findsNothing);
         if (failed) {
           pending.completeError(Exception('synthetic failed refresh'));
           await frames(t);
-          for (final target in [row(initial), row('Add memory')]) {
+          for (final target in [row(initial), row('添加记忆')]) {
             expect(t.widget<ListPageRow>(target).onTap, isNull);
             expect(opacity(t, target), 0.5);
           }
@@ -78,16 +78,16 @@ void main() {
         }
         await frames(t);
         final refreshed = 'SYNTHETIC_${entity}_MEMORY_REFRESHED';
-        for (final target in [row(refreshed), row('Add memory')]) {
+        for (final target in [row(refreshed), row('添加记忆')]) {
           expect(t.widget<ListPageRow>(target).onTap, isNotNull);
           expect(opacity(t, target), 1);
         }
         await t.tap(row(refreshed));
         await frames(t);
-        expect(find.text('Edit'), findsOneWidget);
-        Navigator.of(t.element(find.text('Edit'))).pop();
+        expect(find.text('编辑'), findsOneWidget);
+        Navigator.of(t.element(find.text('编辑'))).pop();
         await frames(t);
-        await t.tap(row('Add memory'));
+        await t.tap(row('添加记忆'));
         await frames(t);
         expect(find.byType(TextField), findsOneWidget);
         expect(t.takeException(), isNull);
@@ -119,7 +119,7 @@ void main() {
       final entry = row('SYNTHETIC_${entity}_MEMORY_INITIAL');
       expect(t.widget<ListPageRow>(entry).onTap, isNull);
       expect(opacity(t, entry), 1);
-      expect(row('Add memory'), findsNothing);
+      expect(row('添加记忆'), findsNothing);
       expect(t.takeException(), isNull);
     });
   }

@@ -798,7 +798,7 @@ extension _AuthoringPromptContexts on TavernEngine {
     }
     final host = cards[chat.characterId], actor = cards[actorId];
     if (host == null || actor == null) {
-      throw const TavernImportError('Role does not exist.');
+      throw const TavernImportError('角色不存在。');
     }
 
     for (final id in presetRows.keys) {

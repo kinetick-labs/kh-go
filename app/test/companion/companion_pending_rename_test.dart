@@ -49,7 +49,7 @@ void main() {
     final root = Directory.systemTemp.createTempSync('pending-rename');
     addTearDown(() => root.deleteSync(recursive: true));
     final pack = CompanionPackStore(root, expectedRuntime: workshopRuntimeDigest());
-    for (final name in ['Character B', 'Character A']) {
+    for (final name in ['角色 B', '角色 A']) {
       final zip = workshopZip(root, {...workshopRuntime(), ...workshopCharacter(name: name)});
       await settleMixed(tester, pack.install(zip.path));
     }
@@ -60,13 +60,12 @@ void main() {
     final chat = <Map<String, Object?>>[];
     final client = MockClient.streaming((request, body) async {
       final payload = jsonDecode(await body.bytesToString()) as Map<String, Object?>;
-      if (!(payload['system']! as String).startsWith('You are writing short lines') &&
-          !(payload['system']! as String).startsWith('You write the short things')) {
+      if (!(payload['system']! as String).startsWith('你在为一个陪伴角色写')) {
         chat.add(payload);
       }
       const response =
           'event: content_block_delta\ndata: {"type":"content_block_delta","index":0,'
-          '"delta":{"type":"text_delta","text":"Here."}}\n\n'
+          '"delta":{"type":"text_delta","text":"在呢。"}}\n\n'
           'event: message_stop\ndata: {"type":"message_stop"}\n\n';
       return http.StreamedResponse(Stream.value(utf8.encode(response)), 200);
     });
@@ -106,20 +105,20 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
     for (final switchRooms in [false, true]) {
-      final name = switchRooms ? 'The second name for A' : 'The first name for A';
+      final name = switchRooms ? '给甲的第二个名字' : '给甲的第一个名字';
       final before = chat.length;
-      await tester.tap(find.text('Her').last);
+      await tester.tap(find.text('她').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('About her'));
+      await tester.tap(find.text('她的设定'));
       await tester.pumpAndSettle();
-      final nameField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == 'Character A');
+      final nameField = find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == '角色 A');
       await tester.enterText(nameField, name);
-      Navigator.of(tester.element(find.text('What she calls you'))).pop();
+      Navigator.of(tester.element(find.text('她怎么叫你'))).pop();
       await tester.pumpAndSettle();
-      final renamedLine = '"$name"... okay, that\'s my name from now on.';
+      final renamedLine = '「$name」……好，以后我就叫这个名字啦。';
       expect(find.text(renamedLine), findsNothing, reason: 'the delayed acknowledgement has not run yet');
       if (switchRooms) {
-        final row = find.byWidgetPredicate((w) => w is CompanionRosterRow && !w.active && w.name == 'Character B');
+        final row = find.byWidgetPredicate((w) => w is CompanionRosterRow && !w.active && w.name == '角色 B');
         await _until(tester, () => row.evaluate().isNotEmpty);
         await tester.ensureVisible(row);
         stage = null;
@@ -130,15 +129,15 @@ void main() {
         stage!.onReady();
         await _until(
           tester,
-          () => find.byWidgetPredicate((w) => w is CompanionNamePlate && w.name == 'Character B').evaluate().isNotEmpty,
+          () => find.byWidgetPredicate((w) => w is CompanionNamePlate && w.name == '角色 B').evaluate().isNotEmpty,
         );
       } else {
-        await tester.tap(find.text('Room').last);
+        await tester.tap(find.text('小屋').last);
       }
       await tester.pump(const Duration(milliseconds: 600));
       final showedRename = find.text(renamedLine).evaluate().isNotEmpty;
       await tester.pump(const Duration(seconds: 10));
-      await tester.enterText(find.byType(TextField), 'Are you there?');
+      await tester.enterText(find.byType(TextField), '在吗');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send).last);
       await _until(tester, () => chat.length > before);
@@ -148,7 +147,7 @@ void main() {
         expect(saved['name'], name);
       }
       final request = chat.last;
-      expect(request['system'], contains(switchRooms ? 'Character B' : name));
+      expect(request['system'], contains(switchRooms ? '角色 B' : name));
       final messages = (request['messages']! as List<Object?>).cast<Map<String, Object?>>();
       final parts = (messages.last['content']! as List<Object?>).cast<Map<String, Object?>>();
       const open = '<companion_context>';
@@ -161,7 +160,7 @@ void main() {
       final events = (fields['events'] as List<Object?>? ?? const []).cast<Map<String, Object?>>();
       final caught = events.any((e) => e['kind'] == 'renamed' && (e['detail'] as String? ?? '').contains(name));
       expect((showedRename, caught), (!switchRooms, !switchRooms));
-      await _until(tester, () => find.text('Here.').evaluate().isNotEmpty);
+      await _until(tester, () => find.text('在呢。').evaluate().isNotEmpty);
     }
   });
 }

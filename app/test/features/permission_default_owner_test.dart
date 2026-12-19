@@ -94,7 +94,7 @@ void main() {
               localRuntimeProvider.overrideWith(
                 () => FakeRuntime(LocalRuntimeState(loaded: true, status: runningStatus)),
               ),
-              petHostChoicesProvider.overrideWithValue(const [PetHostChoice(HostRef.local, 'Local')]),
+              petHostChoicesProvider.overrideWithValue(const [PetHostChoice(HostRef.local, '本机')]),
             ],
           ),
         );
@@ -107,19 +107,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(settingsProvider).autoApproveCommands, restoreLocal);
         if (restoreLocal) {
-          expect(find.text('New chats: Full access'), findsOneWidget);
-          await tester.tap(find.text('Use for new chats'));
+          expect(find.text('新对话默认：完全权限'), findsOneWidget);
+          await tester.tap(find.text('设为新对话默认'));
           await tester.pumpAndSettle();
-          expect(find.text('New chats: Workspace write'), findsOneWidget);
-          expect(find.text('Use for new chats'), findsNothing);
+          expect(find.text('新对话默认：工作区内修改'), findsOneWidget);
+          expect(find.text('设为新对话默认'), findsNothing);
           expect(container.read(settingsProvider).autoApproveCommands, isFalse);
           expect(localCarrier.argsOf('settings/mutate'), hasLength(1));
           expect(tester.takeException(), isNull);
           return;
         }
-        await tester.tap(find.text(surface == 'settings' ? 'Full access' : 'Use for new chats').last);
+        await tester.tap(find.text(surface == 'settings' ? '完全权限' : '设为新对话默认').last);
         await tester.pumpAndSettle();
-        expect(find.text('Turn on Full access?'), findsOneWidget);
+        expect(find.text('开启完全权限？'), findsOneWidget);
         if (scenario == 'switch to local') {
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
@@ -134,10 +134,10 @@ void main() {
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
           tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
           await tester.pumpAndSettle();
-          expect(find.text('Turn on Full access?'), findsOneWidget);
+          expect(find.text('开启完全权限？'), findsOneWidget);
           expect(container.read(activeConnectionProvider).value!.client, same(local));
         }
-        await tester.tap(find.widgetWithText(FilledButton, 'Turn on Full access'));
+        await tester.tap(find.widgetWithText(FilledButton, '开启完全权限'));
         await tester.pumpAndSettle();
         final prefs = await SharedPreferences.getInstance();
         expect(
@@ -147,8 +147,8 @@ void main() {
         expect(remoteCarrier.argsOf('settings/mutate').length, scenario == 'same remote' ? 1 : 0);
         expect(localCarrier.argsOf('settings/mutate'), isEmpty);
         if (surface == 'session' && scenario == 'same local') {
-          expect(find.text('New chats: Full access'), findsOneWidget);
-          expect(find.text('Use for new chats'), findsNothing);
+          expect(find.text('新对话默认：完全权限'), findsOneWidget);
+          expect(find.text('设为新对话默认'), findsNothing);
         }
         expect(tester.takeException(), isNull);
       });

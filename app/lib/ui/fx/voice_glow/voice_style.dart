@@ -7,19 +7,19 @@
 
 import 'package:flutter/material.dart';
 
-/// Host type: geometry that adjusts light based on what it wraps (the author's `type`).
+/// 宿主类型：按包住的东西调光的几何（作者的 `type`）。
 enum VoiceBeamType {
-  /// The chat input box or card, about 350 wide (the author's `default`; the SwiftUI version calls it `standard`).
+  /// 聊天输入框或卡片，约 350 宽（作者的 `default`，SwiftUI 版叫 `standard`）。
   standard,
 
-  /// About 150×44 recording capsule.
+  /// 约 150×44 的录音胶囊。
   pill,
 
-  /// Bottom of the full phone screen: wider range, rises higher.
+  /// 手机整屏的底部：范围更宽、升得更高。
   mobile,
 }
 
-/// The author's eight color schemes, the same set as border-beam.
+/// 作者的八套配色，和 border-beam 同一套。
 enum VoiceBeamColorVariant { colorful, mono, ocean, sunset, forest, candy, ice, gold }
 
 /// One soft ellipse fanning out from the bottom centre, in px for a ~350px
@@ -225,10 +225,10 @@ List<Color> voicePalette(VoiceBeamColorVariant variant, {required bool dark}) {
   return dark ? darkColors : lightColors;
 }
 
-/// Default palette: follows the theme color—the primary hue and its adjacent hues, with reduced saturation; lightness follows the theme
-/// (same idea as `CallPalette.of` on the call page). The center is the primary color; each pair outward shifts a little,
-/// So as it flows, adjacent hues on screen are always adjacent; no rainbow appears. On a light background, pale colors blend into
-/// toward white, so in light mode it's a bit more saturated and darker (the author's light palette is like this too).
+/// 默认配色：跟着主题色走——主色和它两侧相邻的色相，饱和度压低，亮暗跟主题
+/// （和通话页 `CallPalette.of` 同一个思路）。中心是主色，往外每对各偏一点，
+/// 所以流动时屏幕上相邻的总是相邻的色相，不会出现彩虹。浅色背景上淡色会化进
+/// 白里，所以浅色时饱和度高一点、颜色深一点（作者的浅色配色也是这样）。
 List<Color> voiceThemeColors(ColorScheme scheme, {required bool dark}) {
   final base = HSLColor.fromColor(scheme.primary);
   final sat = dark ? (base.saturation * 0.62).clamp(0.28, 0.5) : (base.saturation * 0.8).clamp(0.4, 0.6);

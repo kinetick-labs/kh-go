@@ -2,7 +2,7 @@ import audio from '@ohos.multimedia.audio';
 import { retiredVoice } from './VoiceTypes';
 
 // One CallOwner owns this app-level preference, including CoreSpeech's renderer.
-// No scene or media routing change. API 20; not verified on a real device.
+// No scene or media routing change. API 20; 未在真机核实。
 export class OhosCallRoute {
   private session: audio.AudioSessionManager | undefined;
   private previous: audio.DeviceType = audio.DeviceType.DEFAULT;

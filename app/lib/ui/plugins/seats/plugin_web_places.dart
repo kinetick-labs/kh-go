@@ -1,5 +1,5 @@
-// Plugin details › Web UI (docs/design/plugin-seams.md): where a plugin's web
-// part lives that the app has no seat for, in plain words, each a way to KH Go
+// 插件详情 › 网页版界面 (docs/design/plugin-seams.md): where a plugin's web
+// part lives that the app has no seat for, in plain words, each a way to DSH
 // Web. Nothing is dropped silently: an installed plugin with a browser half
 // always has at least one way to be seen.
 
@@ -14,7 +14,7 @@ import '../../theme/app_icons.dart';
 import '../../web/web_target.dart';
 import 'seat_links.dart' show seatWebOpenerProvider;
 
-/// A place in KH Go Web, in the order the section lists them.
+/// A place in DSH Web, in the order the section lists them.
 enum WebPlace {
   besideComposer,
   header,
@@ -46,7 +46,7 @@ enum WebPlace {
     unknown => appL10n.plugslotsPlaceUnknown,
   };
 
-  /// Where [slot] sits in KH Go Web.
+  /// Where [slot] sits in DSH Web.
   static WebPlace of(String slot) {
     if (slot.startsWith('conversation.input.') || slot.startsWith('conversation.composer')) return besideComposer;
     if (slot.startsWith('conversation.session.header') || slot == 'conversation.header.leading') return header;
@@ -66,7 +66,7 @@ enum WebPlace {
     return elsewhere;
   }
 
-  /// Where 'Web version' lands for this place.
+  /// Where 「网页版」 lands for this place.
   DshWebTarget target({String? sessionId, List<String> pluginNames = const []}) => switch (this) {
     besideComposer || header || messages || rightbar || files => DshWebTarget(sessionId: sessionId),
     sidebar => const DshWebTarget(sidebar: true),
@@ -78,7 +78,7 @@ enum WebPlace {
 }
 
 /// The places of [package]'s web part the app can't show, in order. Empty
-/// without a browser half, on a host without KH Go Web, or when every place it
+/// without a browser half, on a host without DSH Web, or when every place it
 /// uses has a seat. Without the bridge's occupancy table (remote hosts) the
 /// app can't tell where it is: one [WebPlace.unknown].
 List<WebPlace> pluginWebPlaces(
@@ -111,7 +111,7 @@ class PluginWebPlacesSection extends ConsumerWidget {
 
   final String package;
 
-  /// The plugin's names on KH Go Web's Plugins page (its titles, its package).
+  /// The plugin's names on DSH Web's Plugins page (its titles, its package).
   final List<String> pluginNames;
 
   @override

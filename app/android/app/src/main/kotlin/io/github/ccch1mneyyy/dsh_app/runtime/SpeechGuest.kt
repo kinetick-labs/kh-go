@@ -11,7 +11,7 @@ import java.io.IOException
  * few seconds on a phone), so 90 s still covers a run of dictations in one conversation.
  *
  * A patch row replaces the entry's whole `config`, so it repeats the bundle's `dataRoot`. While the
- * bundle is off the row matches no entry: KH Go logs a warning and skips it (cordis-plugin-include
+ * bundle is off the row matches no entry: DSH logs a warning and skips it (cordis-plugin-include
  * `applyEntryPatches`), and switching the bundle on later applies it live.
  */
 object SpeechGuest {
@@ -23,7 +23,7 @@ object SpeechGuest {
     private const val DSH_WEB = "/usr/local/bin/dsh web"
 
     // l10n:keep guest config comment
-    val PATCH_YAML = """# dsh-app: on-device voice input. The KH Go App rewrites this file at every engine start and passes
+    val PATCH_YAML = """# dsh-app: on-device voice input. The DSH App rewrites this file at every engine start and passes
 # it with --patch on normal launches (never in safe mode). Edits do not survive.
 - id: speech-to-text-sensevoice
   config:

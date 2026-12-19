@@ -15,27 +15,27 @@ void main() {
   group('speakable', () {
     test('drops code, tables, images and link addresses; keeps the words', () {
       const reply = '''
-## Result
+## 结果
 
-First look at the **key point**: the [document](https://example.com/doc) explains it clearly.
+先看**重点**：[文档](https://example.com/doc) 写得很清楚。
 
 ```dart
-print('skip');
+print('不读');
 ```
 
-| Column | Value |
+| 列 | 值 |
 | --- | --- |
 | a | 1 |
 
-![Image](x.png)
-- First item
-- Second item `inline` is also read
+![图](x.png)
+- 第一条
+- 第二条 `inline` 也读
 ''';
       final text = speakable(reply);
-      expect(text, contains('Result'));
-      expect(text, contains('First look at the key point: the document explains it clearly.'));
-      expect(text, contains('First item'));
-      expect(text, contains('Second item inline is also read'));
+      expect(text, contains('结果'));
+      expect(text, contains('先看重点：文档 写得很清楚。'));
+      expect(text, contains('第一条'));
+      expect(text, contains('第二条 inline 也读'));
       expect(text, isNot(contains('print')));
       expect(text, isNot(contains('|')));
       expect(text, isNot(contains('example.com')));
@@ -49,12 +49,12 @@ print('skip');
   group('SpeechChunker', () {
     test('the first piece is short; later ones are grouped', () {
       final chunker = SpeechChunker(first: 3, target: 20, max: 60);
-      chunker.add('Okay. It rains.');
+      chunker.add('好的。我来看看今天的天气情况。北京晴，');
       final now = chunker.take();
-      expect(now, ['Okay.']);
-      chunker.add(' Today is warm. Tomorrow will be cold.');
+      expect(now, ['好的。']);
+      chunker.add('最高二十度。上海有雨，记得带伞。');
       final rest = [...now.skip(1), ...chunker.take(final_: true)];
-      expect(rest.join(' '), 'It rains. Today is warm. Tomorrow will be cold.');
+      expect(rest.join(), '我来看看今天的天气情况。北京晴，最高二十度。上海有雨，记得带伞。');
       for (final piece in rest.take(rest.length - 1)) {
         expect(piece.length, greaterThanOrEqualTo(12));
       }
@@ -62,35 +62,35 @@ print('skip');
 
     test('waits for a sentence end while text is still coming', () {
       final chunker = SpeechChunker(first: 4);
-      chunker.add('The weather is ');
+      chunker.add('今天天气');
       expect(chunker.take(), isEmpty);
-      chunker.add('very good today.');
-      expect(chunker.take(), ['The weather is very good today.']);
+      chunker.add('很好。');
+      expect(chunker.take(), ['今天天气很好。']);
     });
 
     test('a very long sentence is cut at a pause before max', () {
       final chunker = SpeechChunker(first: 4, max: 20);
-      chunker.add('This is a very, very long sentence with no period and it keeps going and going');
+      chunker.add('这是一个非常非常长的句子，里面没有句号一直说下去一直说下去');
       final pieces = chunker.take();
-      expect(pieces.first, endsWith(','));
+      expect(pieces.first, endsWith('，'));
       expect(pieces.first.length, lessThanOrEqualTo(20));
     });
 
     test('the first piece goes at a comma once long enough; later ones wait for a sentence', () {
-      final chunker = SpeechChunker(first: 8, target: 80, max: 100);
-      chunker.add('Okay, Beijing will be mostly sunny this weekend, with a high of twenty degrees on Saturday');
+      final chunker = SpeechChunker(first: 8, target: 20, max: 60);
+      chunker.add('好的，这周末北京以晴为主，周六最高二十度');
       // 「好的，」 is too short to go alone; the next comma is far enough.
-      expect(chunker.take(), ['Okay, Beijing will be mostly sunny this weekend,']);
-      chunker.add(', and light rain on Sunday.');
+      expect(chunker.take(), ['好的，这周末北京以晴为主，']);
+      chunker.add('，周日有小雨。');
       // Later pieces stop at sentence ends only.
       expect(chunker.take(), isEmpty);
-      expect(chunker.take(final_: true), ['with a high of twenty degrees on Saturday, and light rain on Sunday.']);
+      expect(chunker.take(final_: true), ['周六最高二十度，周日有小雨。']);
     });
 
     test('a number or a time is not a pause', () {
       final chunker = SpeechChunker(first: 4);
-      chunker.add('Tickets are 1,000 yuan, and it opens at 3:30');
-      expect(chunker.take(), ['Tickets are 1,000 yuan,']);
+      chunker.add('门票是1,000元，3:30开门');
+      expect(chunker.take(), ['门票是1,000元，']);
     });
 
     test('pieces with no letters or digits are dropped', () {
@@ -113,10 +113,10 @@ print('skip');
       final audio = FakeAudio();
       final speech = FakeDeepSeek();
       final out = DeepSeekOut(() async => speech, audio, call: true);
-      out.add('Beijing is sunny today. The high is twenty degrees, good for a walk outside.');
+      out.add('今天北京是晴天。最高气温二十度，适合出门散步。');
       out.finish();
       await pumpEventQueue();
-      expect(speech.asked, ['Beijing is sunny today.', 'The high is twenty degrees, good for a walk outside.']);
+      expect(speech.asked, ['今天北京是晴天。', '最高气温二十度，适合出门散步。']);
       expect(writes.isCompleted, false);
       expect(audio.calls, ['open:${out.id}:call=true', 'end:${out.id}']);
       out.stop();
@@ -127,12 +127,12 @@ print('skip');
       final out = DeepSeekOut(() async => speech, audio, call: true);
       final events = <SpeechOutEvent>[];
       out.events.listen(events.add);
-      out.add('Beijing is sunny today. The high is twenty degrees,');
-      out.add(' good for a walk outside.');
+      out.add('今天北京是晴天。最高气温二十度，');
+      out.add('适合出门散步。');
       out.finish();
       await pumpEventQueue();
-      expect(speech.asked.first, 'Beijing is sunny today.');
-      expect(speech.asked, ['Beijing is sunny today.', 'The high is twenty degrees, good for a walk outside.']);
+      expect(speech.asked.first, '今天北京是晴天。');
+      expect(speech.asked, ['今天北京是晴天。', '最高气温二十度，适合出门散步。']);
       final id = out.id;
       expect(audio.calls, ['open:$id:call=true', 'end:$id']);
       final played = String.fromCharCodes([
@@ -152,20 +152,20 @@ print('skip');
       final audio = FakeAudio();
       final out = DeepSeekOut(() async => _Seconds(), audio, call: true, levels: true);
       out
-        ..add('The first sentence is finished.')
-        ..add('The second sentence is also very long.')
+        ..add('第一句话说完了。')
+        ..add('第二句也很长很长。')
         ..finish();
       await pumpEventQueue();
       expect(out.heard, '');
       // Each piece is 80 ms of audio here; each level tick is 40 ms heard.
       audio.emit(PlayLevel(out.id, 0.5));
-      expect(out.heard, 'The first sente');
+      expect(out.heard, '第一句话');
       audio.emit(PlayLevel(out.id, 0.5));
-      expect(out.heard, 'The first sentence is finished.');
+      expect(out.heard, '第一句话说完了。');
       audio.emit(PlayLevel(out.id, 0.5));
-      expect(out.heard, 'The first sentence is finished. The second sentence');
+      expect(out.heard, '第一句话说完了。第二句也');
       audio.emit(PlayEvent(out.id, PlayPhase.done));
-      expect(out.heard, 'The first sentence is finished. The second sentence is also very long.');
+      expect(out.heard, '第一句话说完了。第二句也很长很长。');
     });
 
     test('nobody to pay: fails before any sound', () async {
@@ -174,7 +174,7 @@ print('skip');
       final events = <SpeechOutEvent>[];
       out.events.listen(events.add);
       out
-        ..add('Hello.')
+        ..add('你好。')
         ..finish();
       await pumpEventQueue();
       expect(events.single, isA<SpeechOutFailed>());
@@ -192,15 +192,15 @@ print('skip');
       out.events.listen((e) {
         if (e is SpeechOutDone) done.complete();
       });
-      out.add('The first sentence is already long enough.');
+      out.add('第一句已经够长了。');
       await pumpEventQueue();
       out.stop();
-      out.add('The second sentence is very, very, very, very, very, very, very, very, very, very, very, very long.');
+      out.add('第二句很长很长很长很长很长很长很长很长很长很长很长很长很长。');
       out.finish();
       await done.future;
       await pumpEventQueue();
       expect(audio.calls, contains('stop'));
-      expect(speech.asked, ['The first sentence is already long enough.']);
+      expect(speech.asked, ['第一句已经够长了。']);
     });
   });
 }

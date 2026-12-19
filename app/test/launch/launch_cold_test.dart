@@ -1,6 +1,6 @@
-// Cold start and warm start: on every cold app start, play the animation through one full cycle before dismissing it—custom screens use their own duration, with no upper limit; the default
-// Little Whale 4.3 s—whether the engine is running, just started, not started, or the home page is connected to a remote host, it's the same. Only when reducing motion (the default animation on lightweight phones also
-// computed) stops at a still icon and does not wait. Tap to skip at any time; warm start (process still alive) has no splash screen. All timings are measured in frames.
+// 冷启动与热启动：每次 App 冷启动都把动画播完一轮再收——自定义画面按它本身的长度，不设上限；默认的
+// 小鲸鱼 4.3 s——引擎在跑、现起、没开，首页连远程主机都一样。只有减少动画时（默认动画在轻量手机上也
+// 算）停在静止的图标、不等。轻点随时跳过；热启动（进程还在）没有启动画面。时间点都按帧量出来。
 
 import 'dart:convert';
 import 'dart:io';
@@ -279,7 +279,7 @@ void main() {
       await wholeRound(tester, await start(tester, cold: false, custom: _custom));
     });
 
-    testWidgets('a light phone (the app\'s own Reduce Motion, not the system\'s): its whole round', (tester) async {
+    testWidgets('a light phone (the app\'s own 减少动画, not the system\'s): its whole round', (tester) async {
       await wholeRound(tester, await start(tester, cold: false, reduceMotion: true, custom: _custom));
     });
 
@@ -323,7 +323,7 @@ void main() {
       expect(LaunchController.active.value, isNull);
     });
 
-    testWidgets('system Reduce Motion with a custom picture: its first frame, not played, not waited for', (tester) async {
+    testWidgets('系统的减少动画 with a custom picture: its first frame, not played, not waited for', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       final c = await start(tester, cold: true, reduceMotion: true, custom: _custom);
@@ -347,7 +347,7 @@ void main() {
       expect(c.phase, LaunchPhase.gone);
     });
 
-    testWidgets('Reduce motion on a cold start: nothing plays, nothing is waited for', (tester) async {
+    testWidgets('减少动画 on a cold start: nothing plays, nothing is waited for', (tester) async {
       final c = await start(tester, cold: true, reduceMotion: true);
       await tester.pump();
       expect(c.reduced, isTrue);
@@ -357,7 +357,7 @@ void main() {
       expect(c.phase, LaunchPhase.gone);
     });
 
-    testWidgets('Reduce motion arriving late (a light phone\'s own setting) releases a held cold start', (tester) async {
+    testWidgets('减少动画 arriving late (a light phone\'s own setting) releases a held cold start', (tester) async {
       usePhone(tester);
       final ui.Image icon = (await tester.runAsync(() => flatImage(320, 320, const Color(0xFF4F68B7))))!;
       final c = LaunchController(

@@ -2,14 +2,14 @@
 """Lists Dart string literals that still contain Chinese (i18n leftovers).
 
 Comments are skipped. A literal is kept on purpose when its line, or the
-line above, carries `l10n:keep` (e.g. `// l10n:keep engine output prefix`), or when it
+line above, carries `l10n:keep` (e.g. `// l10n:keep 引擎输出前缀`), or when it
 sits between `// l10n:keep-begin` and `// l10n:keep-end`.
 
 Usage:
-  tool/l10n_scan.py [paths...] # default: lib/
-  tool/l10n_scan.py --count lib/ui # per-file counts, biggest first
-  tool/l10n_scan.py --dirs lib # per-directory counts
-  tool/l10n_scan.py --json out.json lib # machine-readable
+  tool/l10n_scan.py [paths...]            # default: lib/
+  tool/l10n_scan.py --count lib/ui        # per-file counts, biggest first
+  tool/l10n_scan.py --dirs lib            # per-directory counts
+  tool/l10n_scan.py --json out.json lib   # machine-readable
 """
 from __future__ import annotations
 

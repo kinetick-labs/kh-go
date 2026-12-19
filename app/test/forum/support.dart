@@ -201,7 +201,7 @@ class FakeForumAuth extends ForumAuthController {
 const sampleUser = ForumCurrentUser(
   id: 7,
   username: 'chimney',
-  name: 'Chimney',
+  name: '烟囱',
   allUnread: 3,
   unreadNotifications: 3,
   trustLevel: 1,
@@ -227,12 +227,12 @@ List<Override> forumOverrides(
 // ── Sample forum ─────────────────────────────────────────────────────────────
 
 const sampleCategories = [
-  ForumCategory(id: 1, name: 'Announcements', slug: 'announcements', color: 'E45735', position: 0, permission: 3),
-  ForumCategory(id: 2, name: 'Plugins', slug: 'plugins', color: '0088CC', position: 1, permission: 1),
-  ForumCategory(id: 3, name: 'Config sharing', slug: 'profiles', color: '25AAE2', position: 2, permission: 1),
-  ForumCategory(id: 4, name: 'Tips', slug: 'ideas', color: 'F7941D', position: 3, permission: 1),
-  ForumCategory(id: 5, name: 'Help', slug: 'help', color: '12A89D', position: 4, permission: 1),
-  ForumCategory(id: 6, name: 'Feedback', slug: 'feedback', color: '808281', position: 5, permission: 1),
+  ForumCategory(id: 1, name: '公告', slug: 'announcements', color: 'E45735', position: 0, permission: 3),
+  ForumCategory(id: 2, name: '插件', slug: 'plugins', color: '0088CC', position: 1, permission: 1),
+  ForumCategory(id: 3, name: '配置分享', slug: 'profiles', color: '25AAE2', position: 2, permission: 1),
+  ForumCategory(id: 4, name: '玩法', slug: 'ideas', color: 'F7941D', position: 3, permission: 1),
+  ForumCategory(id: 5, name: '求助', slug: 'help', color: '12A89D', position: 4, permission: 1),
+  ForumCategory(id: 6, name: '反馈', slug: 'feedback', color: '808281', position: 5, permission: 1),
 ];
 
 const sampleSite = ForumSite(
@@ -243,9 +243,9 @@ const sampleSite = ForumSite(
 ForumUser _u(int id, String name, [String? full]) => ForumUser(id: id, username: name, name: full);
 
 final _people = [
-  _u(1, 'xiamu', 'Natsume'),
-  _u(2, 'liguobao', 'Li Guobao'),
-  _u(3, 'chimney', 'Chimney'),
+  _u(1, 'xiamu', '夏目'),
+  _u(2, 'liguobao', '李国宝'),
+  _u(3, 'chimney', '烟囱'),
   _u(4, 'mika'),
   _u(5, 'deepblue'),
   _u(6, 'kiwi'),
@@ -284,20 +284,20 @@ ForumTopic sampleTopic(
 }
 
 List<ForumTopic> sampleTopics() => [
-  sampleTopic(100, 'Welcome to the dsh-go forum: newcomers start here', category: 1, posts: 1, ago: const Duration(days: 3), pinned: true),
+  sampleTopic(100, '欢迎来到 dsh-go 论坛：新手先看这里', category: 1, posts: 1, ago: const Duration(days: 3), pinned: true),
   sampleTopic(
     101,
-    'Sharing an online search plugin: install it and look up real-time info',
+    '分享一个联网搜索插件，装上就能查实时资料',
     posts: 13,
     ago: const Duration(minutes: 12),
     posters: [3, 1, 2],
     unseen: true,
   ),
-  sampleTopic(102, 'Battery-saving config for running KH Go on a phone (share code attached)', category: 3, posts: 6, ago: const Duration(hours: 2), posters: [4, 5]),
-  sampleTopic(103, 'Have KH Go put together a news briefing every morning', category: 4, posts: 21, ago: const Duration(hours: 5), posters: [2, 6, 1]),
-  sampleTopic(104, 'Remote connecting to the home computer shows ’Could not connect to the engine’', category: 5, posts: 4, ago: const Duration(hours: 26), posters: [6, 3]),
-  sampleTopic(105, 'Suggestion: plugin marketplace should support sorting by rating', category: 6, posts: 9, ago: const Duration(days: 4), posters: [5, 4, 2]),
-  sampleTopic(106, 'A tip for batch-renaming photo files with dsh-go', category: 4, posts: 2, ago: const Duration(days: 6), posters: [1]),
+  sampleTopic(102, '手机上跑 DSH 的省电配置（附分享码）', category: 3, posts: 6, ago: const Duration(hours: 2), posters: [4, 5]),
+  sampleTopic(103, '让 DSH 每天早上整理一份新闻简报', category: 4, posts: 21, ago: const Duration(hours: 5), posters: [2, 6, 1]),
+  sampleTopic(104, '远程连接家里电脑时提示「没能连上引擎」', category: 5, posts: 4, ago: const Duration(hours: 26), posters: [6, 3]),
+  sampleTopic(105, '建议：插件市场支持按评分排序', category: 6, posts: 9, ago: const Duration(days: 4), posters: [5, 4, 2]),
+  sampleTopic(106, '用 dsh-go 批量改照片文件名的小技巧', category: 4, posts: 2, ago: const Duration(days: 6), posters: [1]),
 ];
 
 ForumTopicListPage sampleTopicPage({bool more = false}) =>
@@ -313,9 +313,9 @@ ShareLink samplePluginLink() => ShareLink.inline(
         source: PluginSourceKind.npm,
         spec: '@liustack/modsearch@1.4.2',
         version: '1.4.2',
-        title: 'ModSearch online search',
+        title: 'ModSearch 联网搜索',
         author: 'liustack',
-        summary: 'Free online search',
+        summary: '免费的联网搜索',
       ),
     ),
   ),
@@ -352,11 +352,11 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
         samplePost(
           1001,
           1,
-          '<p>I’ve been using this plugin lately. <strong>No API Key needed</strong>—install it and KH Go can look up real-time info'
+          '<p>最近一直在用这个插件，<strong>不用 API Key</strong>，装上就能让 DSH 查实时资料 '
           '<img src="/images/emoji/twitter/tada.png?v=12" title=":tada:" class="emoji" alt=":tada:"></p>'
           '<p><a href="${link.webLink}">插件：ModSearch 联网搜索</a></p>'
-          '<p>After installing, just ask in the chat:</p>'
-          '<pre><code class=’lang-text’>Check today’s weather for me and give clothing advice</code></pre>',
+          '<p>装好后在对话里直接问：</p>'
+          '<pre><code class="lang-text">帮我查一下今天的天气，并给出穿衣建议</code></pre>',
           user: 3,
           likes: 12,
           ago: const Duration(hours: 3),
@@ -366,9 +366,9 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
           2,
           '<aside class="quote" data-username="chimney" data-post="1" data-topic="101">'
           '<div class="title"><img alt="" width="24" height="24" src="/user_avatar/forum.test/chimney/48/1_2.png" class="avatar"> chimney:</div>'
-          '<blockquote><p>No API Key needed—install it and KH Go can look up real-time info</p></blockquote></aside>'
-          '<p>Tried it—works great <img src=’/images/emoji/twitter/+1.png?v=12’ title=’:+1:’ class=’emoji’ alt=’:+1:’>'
-          '<a class=’mention’ href=’/u/chimney’>@chimney</a> Can search results include source links?</p>',
+          '<blockquote><p>不用 API Key，装上就能让 DSH 查实时资料</p></blockquote></aside>'
+          '<p>试了一下，确实好用 <img src="/images/emoji/twitter/+1.png?v=12" title=":+1:" class="emoji" alt=":+1:"> '
+          '<a class="mention" href="/u/chimney">@chimney</a> 搜索结果能带上来源链接吗？</p>',
           user: 1,
           likes: 3,
           liked: true,
@@ -377,7 +377,7 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
         samplePost(
           1003,
           3,
-          '<p>Yes. The author’s repository has instructions:</p>'
+          '<p>可以，作者的仓库里有说明：</p>'
           '<aside class="onebox githubrepo" data-onebox-src="https://github.com/liustack/modsearch">'
           '<header class="source"><a href="https://github.com/liustack/modsearch">github.com</a></header>'
           '<article class="onebox-body"><h3><a href="https://github.com/liustack/modsearch">liustack/modsearch</a></h3>'
@@ -390,7 +390,7 @@ ForumTopicDetail sampleTopicDetail({List<int>? stream, List<ForumPost>? posts}) 
       ];
   return ForumTopicDetail(
     id: 101,
-    title: 'Sharing an online search plugin: install it and look up real-time info',
+    title: '分享一个联网搜索插件，装上就能查实时资料',
     slug: 'topic-101',
     categoryId: 2,
     postsCount: 13,
@@ -423,11 +423,11 @@ ForumNotificationPage sampleNotifications() {
   );
   return ForumNotificationPage(
     notifications: [
-      n(1, 2, 'xiamu', 'Sharing an online search plugin: install it and look up real-time info', const Duration(minutes: 5)),
-      n(2, 5, 'liguobao', 'Battery-saving config for running KH Go on a phone (share code attached)', const Duration(minutes: 50), extra: {'count': 3}),
-      n(3, 1, 'mika', 'Have KH Go put together a news briefing every morning', const Duration(hours: 4)),
-      n(4, 12, 'system', '', const Duration(days: 1), read: true, extra: {'badge_name': 'New here'}),
-      n(5, 3, 'kiwi', 'Remote connecting to the home computer shows ’Could not connect to the engine’', const Duration(days: 2), read: true),
+      n(1, 2, 'xiamu', '分享一个联网搜索插件，装上就能查实时资料', const Duration(minutes: 5)),
+      n(2, 5, 'liguobao', '手机上跑 DSH 的省电配置（附分享码）', const Duration(minutes: 50), extra: {'count': 3}),
+      n(3, 1, 'mika', '让 DSH 每天早上整理一份新闻简报', const Duration(hours: 4)),
+      n(4, 12, 'system', '', const Duration(days: 1), read: true, extra: {'badge_name': '初来乍到'}),
+      n(5, 3, 'kiwi', '远程连接家里电脑时提示「没能连上引擎」', const Duration(days: 2), read: true),
     ],
     total: 5,
   );

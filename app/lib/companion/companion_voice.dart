@@ -575,7 +575,7 @@ final companionSpeakerProvider = Provider<CompanionSpeaker>((ref) {
   return speaker;
 });
 
-/// The same kind of speaker for read-aloud and voice calls when their voice isn't
+/// The same kind of speaker for 朗读 and 语音通话 when their voice isn't
 /// DeepSeek's (that one streams: speech_out.dart). Its own queue: reading a
 /// reply aloud never cuts into her lines' bookkeeping.
 final speechSpeakerProvider = Provider<CompanionSpeaker>((ref) {
@@ -806,7 +806,7 @@ class CompanionPhoneLines {
     _steps = steps;
     // What was read holds up to the first change. A retry can take words
     // back, and what was said stays said; the Host's saved reply can rewrite
-    // them (“East.” saved as “West.”), and that is read again from the change.
+    // them ("东。" saved as "西。"), and that is read again from the change.
     final appended = words.startsWith(_words);
     final extendedStep = appended && _lineFrom == _words.length ? _extendedStopEnd(words, _lineFrom) : null;
     final read = min(max(_said, _lineFrom), min(words.length, _words.length));

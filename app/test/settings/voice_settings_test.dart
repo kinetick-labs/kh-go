@@ -21,7 +21,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   test('saved route is ready before first use and persists across provider recreation', () async {
     SharedPreferences.setMockInitialValues({VoiceSettingsController.preferenceKey: 'engine'});
@@ -42,8 +42,8 @@ void main() {
     expect(await container.read(voiceSettingsProvider.notifier).ready(), VoiceMode.auto);
   });
 
-  group('Voice model on HarmonyOS', () {
-    final zh = lookupL10n(AppLocale.en);
+  group('语音模型 on HarmonyOS', () {
+    final zh = lookupL10n(AppLocale.zhCN);
     Future<void> page(
       WidgetTester tester,
       String os, {
@@ -72,7 +72,7 @@ void main() {
 
     const engine = ValueKey('voice-mode-engine');
 
-    testWidgets('System says it is the system\'s, and Chinese only when that is all it takes', (tester) async {
+    testWidgets('系统 says it is the system\'s, and Chinese only when that is all it takes', (tester) async {
       await page(tester, 'ohos', languages: const ['zh-CN']);
       expect(find.text(zh.harmonyVoiceSystemHintChinese), findsOneWidget);
       expect(find.text(zh.voiceModeSystemHint), findsNothing);
@@ -127,7 +127,7 @@ void main() {
       expect(find.text(zh.harmonyVoiceLocalLine), findsNothing);
     });
 
-    testWidgets('Read aloud, live captions on the system recognizer, and Calls are there; DeepSeek and a cloud service still listen', (tester) async {
+    testWidgets('朗读, 实时字幕 on the system recognizer and 通话 are there; DeepSeek and a cloud service still listen', (tester) async {
       await page(tester, 'ohos', height: 4000);
       expect(find.byKey(const ValueKey('speech-voice')), findsOneWidget);
       expect(find.text(zh.speechLiveSection), findsOneWidget);
@@ -140,7 +140,7 @@ void main() {
       expect(find.byKey(const ValueKey('voice-mode-cloud')), findsOneWidget);
     });
 
-    testWidgets('on Android, read-aloud and calls stay', (tester) async {
+    testWidgets('on Android 朗读 and 通话 stay', (tester) async {
       await page(tester, 'android', height: 4000);
       expect(find.byKey(const ValueKey('speech-voice')), findsOneWidget);
       expect(find.text(zh.speechLiveSection), findsOneWidget);
@@ -198,7 +198,7 @@ void main() {
   }
 
   group('the HarmonyOS captions card', () {
-    final zh = lookupL10n(AppLocale.en);
+    final zh = lookupL10n(AppLocale.zhCN);
 
     Future<void> card(WidgetTester tester, Future<SystemAsrReadiness> Function() probe) => tester.pumpWidget(
       ProviderScope(

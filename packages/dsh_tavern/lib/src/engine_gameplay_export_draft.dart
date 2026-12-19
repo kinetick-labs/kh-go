@@ -245,7 +245,7 @@ extension _GameplayDraftExports on TavernEngine {
         issues.add({
           ..._gameplayExportIssue(
             'export_dshgo_diagnostic',
-            'The original KH Go declaration has a native diagnostic.',
+            'The original DSH declaration has a native diagnostic.',
             blocking: false,
             source: primarySource,
           ),

@@ -11,7 +11,7 @@ void main() {
       "https://go.chimneys.ai/f#v1.${card['fishId']}.${card['publicKey']}.${card['signingKey']}.AAAAAAAAAAAAAAAAAAAAAA";
 
   test('finds complete invitations in shared chat text', () {
-    for (final text in [link, 'Pact code:$link', 'Come add me $link.', 'Meet me at $link.', '「$link」', '"$link"', 'Pact code: [$link]']) {
+    for (final text in [link, '结契码:$link', '来加我$link。', 'Meet me at $link.', '「$link」', '"$link"', '结契码：[$link]']) {
       expect(SocialInviteCode.fromText(text)?.fishId, card['fishId']);
     }
   });

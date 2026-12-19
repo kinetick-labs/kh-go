@@ -1,10 +1,10 @@
 // Goldens of a plugin's configuration page (light + dark): a long official
-// plugin (search, groups,  "Advanced"  folded, then open, then searched), held
+// plugin (search, groups, 「高级」 folded, then open, then searched), held
 // edits with the save bar, the reload in progress, a failed reload the Host
 // undid, and a market plugin that ships its own web page. Then the
 // voice-input kit as an r14 Host (bridge R7) serves it, where it is listed —
-// Settings › Engine parameters › Plugins and the kit's sheet — and the covered entry's page:
-// three names apart, the covered one "Fixed by config file".
+// 设置 › 引擎参数 › 插件 and the kit's sheet — and the covered entry's page:
+// three names apart, the covered one 「由配置文件固定」.
 //
 //   flutter test --update-goldens test/plugin_config/plugin_config_golden_test.dart
 
@@ -61,7 +61,7 @@ void main() {
     () => const PluginConfigPage(ns: 'speech-to-text-sensevoice'),
     height: 1640,
     before: (tester, api) async {
-      await tester.tap(find.text('Advanced'));
+      await tester.tap(find.text('高级'));
       await settle(tester);
     },
   );
@@ -70,7 +70,7 @@ void main() {
     'plugin_config_search',
     () => const PluginConfigPage(ns: 'speech-to-text-sensevoice'),
     before: (tester, api) async {
-      await tester.enterText(find.byType(TextField), 'Timeout');
+      await tester.enterText(find.byType(TextField), '超时');
       await settle(tester);
     },
   );

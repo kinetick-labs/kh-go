@@ -25,7 +25,7 @@ Map<String, Object?> _definition({List<Object?> rules = const [], int step = 5})
         'x-dsh-step': step,
         'x-dsh-show': 'number',
         'x-dsh-pin': true,
-        'description': 'Public count',
+        'description': '公开计数',
       },
       'label': {'type': 'string', 'default': _literal},
       'secret': {
@@ -275,7 +275,7 @@ void main() {
     _map(snapshot.values)['count'] = 99;
     _map(_map(_map(snapshot.schema)['properties'])['count'])['description'] = 'caller';
     expect(_count(snapshot), 0);
-    expect(_map(_map(_map(snapshot.schema)['properties'])['count'])['description'], 'Public count');
+    expect(_map(_map(_map(snapshot.schema)['properties'])['count'])['description'], '公开计数');
     expect(_count(await facade.readState(created.chatId)), 0);
     expect(await facade.readAgentRuns(created.chatId), isEmpty);
     expect(_rows(h), before);
@@ -285,7 +285,7 @@ void main() {
   });
 
   test(
-    'import and reads do not initialize a missing KH Go value and manual append preserves foreign neighbors',
+    'import and reads do not initialize a missing DSH value and manual append preserves foreign neighbors',
     () async {
       final h = await T24Harness.open(thinking: false);
       addTearDown(h.dispose);
@@ -359,7 +359,7 @@ void main() {
     expect((await h.engine.readState(created.chatId)).values, isNull);
   });
 
-  test('an explicit invalid schema stays KH Go and cannot fall back to editing ST variables', () async {
+  test('an explicit invalid schema stays DSH and cannot fall back to editing ST variables', () async {
     final h = await T24Harness.open(thinking: false);
     addTearDown(h.dispose);
     final created = await _stateChat(
@@ -654,7 +654,7 @@ void main() {
       final events = T24Events(h.engine.send(created.chatId, ''));
       await _listening(call, events);
       final request = jsonEncode(call.body);
-      expect(request, contains('Public count'));
+      expect(request, contains('公开计数'));
       expect(request, contains(_literal));
       expect(request, isNot(contains(_secret)));
       expect(request, isNot(contains('HIDDEN-DESCRIPTION-SENTINEL')));

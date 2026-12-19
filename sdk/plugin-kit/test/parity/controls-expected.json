@@ -5,7 +5,7 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -15,7 +15,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "Unknown component \"textField\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image"
+    "message": "未知组件 \"textField\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image"
    }
   ]
  },
@@ -25,7 +25,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "This component is not supported here"
+    "message": "此处不支持这个组件"
    }
   ]
  },
@@ -35,7 +35,7 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -45,7 +45,7 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -55,7 +55,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Plugins cannot use password fields"
+    "message": "插件不能使用密码输入框"
    }
   ]
  },
@@ -65,7 +65,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Plugins cannot use password fields"
+    "message": "插件不能使用密码输入框"
    }
   ]
  },
@@ -75,7 +75,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Plugins cannot use password fields"
+    "message": "插件不能使用密码输入框"
    }
   ]
  },
@@ -85,7 +85,7 @@
   "issues": [
    {
     "path": "view.pattern",
-    "message": "Use a built-in validation pattern"
+    "message": "只支持内置的格式校验"
    }
   ]
  },
@@ -95,7 +95,7 @@
   "issues": [
    {
     "path": "view.bind",
-    "message": "Input binding must be a field path under data"
+    "message": "输入绑定必须是 data 下的字段路径"
    }
   ]
  },
@@ -105,7 +105,7 @@
   "issues": [
    {
     "path": "view.bind",
-    "message": "Input binding must be a field path under data"
+    "message": "输入绑定必须是 data 下的字段路径"
    }
   ]
  },
@@ -115,11 +115,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[1].bind",
-    "message": "Each field can bind to only one input"
+    "message": "一个字段只能绑定一个输入组件"
    }
   ]
  },
@@ -129,11 +129,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[1].bind",
-    "message": "Each field can bind to only one input"
+    "message": "一个字段只能绑定一个输入组件"
    }
   ]
  },
@@ -143,39 +143,39 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[1].children[12]",
-    "message": "33 items, exceeding the limit of 32"
+    "message": "33 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[13]",
-    "message": "34 items, exceeding the limit of 32"
+    "message": "34 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[14]",
-    "message": "35 items, exceeding the limit of 32"
+    "message": "35 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[15]",
-    "message": "36 items, exceeding the limit of 32"
+    "message": "36 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[16]",
-    "message": "37 items, exceeding the limit of 32"
+    "message": "37 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[17]",
-    "message": "38 items, exceeding the limit of 32"
+    "message": "38 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[18]",
-    "message": "39 items, exceeding the limit of 32"
+    "message": "39 项，超过上限 32"
    },
    {
     "path": "view.children[1].children[19]",
-    "message": "40 items, exceeding the limit of 32"
+    "message": "40 项，超过上限 32"
    }
   ]
  },
@@ -185,11 +185,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.options",
-    "message": "30 items, exceeding the limit of 24"
+    "message": "30 项，超过上限 24"
    }
   ]
  },
@@ -199,19 +199,19 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.options[1]",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    },
    {
     "path": "view.options[2]",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    },
    {
     "path": "view.options[3]",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -221,23 +221,23 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.maxLength",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    },
    {
     "path": "view.minLength",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    },
    {
     "path": "view.maxLines",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    },
    {
     "path": "view.min",
-    "message": "Expected a finite number"
+    "message": "应该是有限的数"
    }
   ]
  },
@@ -247,7 +247,7 @@
   "issues": [
    {
     "path": "view.max",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -257,7 +257,7 @@
   "issues": [
    {
     "path": "view.step",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -267,11 +267,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.min",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -281,7 +281,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Choose a valid date"
+    "message": "请选择有效日期"
    }
   ]
  },
@@ -291,7 +291,7 @@
   "issues": [
    {
     "path": "view",
-    "message": "Choose a valid date"
+    "message": "请选择有效日期"
    }
   ]
  },
@@ -301,11 +301,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[1]",
-    "message": "Forms cannot be nested"
+    "message": "表单不能嵌套"
    }
   ]
  },
@@ -315,7 +315,7 @@
   "issues": [
    {
     "path": "view.submit",
-    "message": "Form needs a submit action"
+    "message": "表单缺少提交动作"
    }
   ]
  },
@@ -325,7 +325,7 @@
   "issues": [
    {
     "path": "view.children[0].type",
-    "message": "Unknown component \"bogus\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image, textField, number, stepper, toggle, slider, select, segmented, chips, date, time, rating, form, tabs, collapsible, accordion, carousel, timeline, grid, badge, tag, avatar, codeBlock, divider, spacer, emptyState, gallery"
+    "message": "未知组件 \"bogus\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image, textField, number, stepper, toggle, slider, select, segmented, chips, date, time, rating, form, tabs, collapsible, accordion, carousel, timeline, grid, badge, tag, avatar, codeBlock, divider, spacer, emptyState, gallery"
    }
   ]
  },
@@ -335,11 +335,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.items",
-    "message": "12 items, exceeding the limit of 8"
+    "message": "12 项，超过上限 8"
    }
   ]
  },
@@ -349,15 +349,15 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.items[10].children",
-    "message": "Exceeded 120 components; last 2 items truncated"
+    "message": "超过 120 个组件，后 2 项已截断"
    },
    {
     "path": "view.items",
-    "message": "24 items, exceeding the limit of 24"
+    "message": "24 项，超过上限 24"
    }
   ]
  },
@@ -367,7 +367,7 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -377,11 +377,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.src",
-    "message": "Images take a plugin asset (asset:<path>, png, jpg, webp or gif) or a data:image/… URL"
+    "message": "图片只收插件资源 asset:<路径>（png、jpg、webp、gif）或 data:image/…"
    }
   ]
  },
@@ -391,11 +391,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.code",
-    "message": "9000 characters, exceeding the limit of 8000"
+    "message": "9000 个字符，超过上限 8000"
    }
   ]
  },
@@ -405,11 +405,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.value",
-    "message": "5000 characters, exceeding the limit of 2000"
+    "message": "5000 个字符，超过上限 2000"
    }
   ]
  },
@@ -419,7 +419,7 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -429,11 +429,11 @@
   "issues": [
    {
     "path": "view.value",
-    "message": "Invalid formula or formula limit exceeded"
+    "message": "公式无效或超出上限"
    },
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -443,11 +443,11 @@
   "issues": [
    {
     "path": "view.text",
-    "message": "Invalid formula or formula limit exceeded"
+    "message": "公式无效或超出上限"
    },
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    }
   ]
  },
@@ -457,7 +457,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "Missing type; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image, textField, number, stepper, toggle, slider, select, segmented, chips, date, time, rating, form, tabs, collapsible, accordion, carousel, timeline, grid, badge, tag, avatar, codeBlock, divider, spacer, emptyState, gallery"
+    "message": "缺少 type；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image, textField, number, stepper, toggle, slider, select, segmented, chips, date, time, rating, form, tabs, collapsible, accordion, carousel, timeline, grid, badge, tag, avatar, codeBlock, divider, spacer, emptyState, gallery"
    }
   ]
  },
@@ -467,7 +467,7 @@
   "issues": [
    {
     "path": "view.text",
-    "message": "Expected a string"
+    "message": "应该是字符串"
    }
   ]
  },
@@ -477,11 +477,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.onChange.args",
-    "message": "Action args exceed 1024 bytes; ignored"
+    "message": "动作参数超过 1024 字节，已忽略"
    }
   ]
  },
@@ -491,7 +491,7 @@
   "issues": [
    {
     "path": "view.step",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -501,7 +501,7 @@
   "issues": [
    {
     "path": "view.step",
-    "message": "Invalid value"
+    "message": "此处的值无效"
    }
   ]
  },
@@ -511,19 +511,19 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[0].children[0].palette.other",
-    "message": "light: #9AA0AA adjusted to #8C919B, contrast at least 3:1"
+    "message": "light：#9AA0AA 已校正为 #8C919B，对比度至少 3:1"
    },
    {
     "path": "view.children[0].children[0].palette.other",
-    "message": "dark: #6B707A adjusted to #6E737C, contrast at least 3:1"
+    "message": "dark：#6B707A 已校正为 #6E737C，对比度至少 3:1"
    },
    {
     "path": "view.children[0].children[1].style.color",
-    "message": "dark: #258051 adjusted to #599E7A, contrast at least 4.5:1"
+    "message": "dark：#258051 已校正为 #599E7A，对比度至少 4.5:1"
    }
   ]
  },
@@ -533,75 +533,75 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[0].palette.other",
-    "message": "light: #9AA0AA adjusted to #8C919B, contrast at least 3:1"
+    "message": "light：#9AA0AA 已校正为 #8C919B，对比度至少 3:1"
    },
    {
     "path": "view.children[0].palette.other",
-    "message": "dark: #6B707A adjusted to #6E737C, contrast at least 3:1"
+    "message": "dark：#6B707A 已校正为 #6E737C，对比度至少 3:1"
    },
    {
     "path": "view.children[0].shape",
-    "message": "Invalid style; expected bar / ring"
+    "message": "样式无效，支持 bar / ring"
    },
    {
     "path": "view.children[1].trend",
-    "message": "trend takes 2–30 numbers (nulls allowed); ignored"
+    "message": "trend 要 2–30 个数字（可以有 null），已忽略"
    },
    {
     "path": "view.children[2].trend",
-    "message": "trend takes 2–30 numbers (nulls allowed); ignored"
+    "message": "trend 要 2–30 个数字（可以有 null），已忽略"
    },
    {
     "path": "view.children[3].trend",
-    "message": "trend takes 2–30 numbers (nulls allowed); ignored"
+    "message": "trend 要 2–30 个数字（可以有 null），已忽略"
    },
    {
     "path": "view.children[4].items[0]",
-    "message": "Expected {src, alt?, caption?, action?}; item skipped"
+    "message": "应该是 {src, alt?, caption?, action?}，这项已跳过"
    },
    {
     "path": "view.children[4].items[1].src",
-    "message": "Images take a plugin asset (asset:<path>, png, jpg, webp or gif) or a data:image/… URL"
+    "message": "图片只收插件资源 asset:<路径>（png、jpg、webp、gif）或 data:image/…"
    },
    {
     "path": "view.children[4].items[2].action",
-    "message": "Invalid action id \"bad id\"; this element isn’t tappable"
+    "message": "动作 id \"bad id\" 不合规，这个元素不可点"
    },
    {
     "path": "view.children[4].columns",
-    "message": "Invalid style; expected 2–4"
+    "message": "样式无效，支持 2–4"
    },
    {
     "path": "view.children[4].aspect",
-    "message": "Invalid style; expected 0.5–2"
+    "message": "样式无效，支持 0.5–2"
    },
    {
     "path": "view.children[5].title",
-    "message": "41 characters, exceeding the limit of 40"
+    "message": "41 个字符，超过上限 40"
    },
    {
     "path": "view.children[5].message",
-    "message": "121 characters, exceeding the limit of 120"
+    "message": "121 个字符，超过上限 120"
    },
    {
     "path": "view.children[5].action.action",
-    "message": "An action must be an id string or {id, args?}; ignored"
+    "message": "动作应该是 id 字符串或 {id, args?}，已忽略"
    },
    {
     "path": "view.children[5].icon",
-    "message": "Unknown icon \"lock\"; drawn with the default icon"
+    "message": "未知图标 \"lock\"，画默认图标"
    },
    {
     "path": "view.children[6].action.label",
-    "message": "Expected a non-empty string; item skipped"
+    "message": "应该是非空字符串，这项已跳过"
    },
    {
     "path": "view.children[7].action",
-    "message": "An action must be an id string or {label, action}; ignored"
+    "message": "动作应该是 id 字符串或 {label, action}，已忽略"
    }
   ]
  },
@@ -611,27 +611,27 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.children[0].title",
-    "message": "Expected a string"
+    "message": "应该是字符串"
    },
    {
     "path": "view.children[1].items[0]",
-    "message": "Expected {src, alt?, caption?, action?}; item skipped"
+    "message": "应该是 {src, alt?, caption?, action?}，这项已跳过"
    },
    {
     "path": "view.children[1].items[1]",
-    "message": "Expected {src, alt?, caption?, action?}; item skipped"
+    "message": "应该是 {src, alt?, caption?, action?}，这项已跳过"
    },
    {
     "path": "view.children[1].items",
-    "message": "No items to draw"
+    "message": "没有一项能画"
    },
    {
     "path": "view.children[2].items",
-    "message": "Expected an array of {src, alt?, caption?, action?}"
+    "message": "应该是数组，每项是 {src, alt?, caption?, action?}"
    }
   ]
  },
@@ -641,11 +641,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.items",
-    "message": "10 items, exceeding the limit of 8"
+    "message": "10 项，超过上限 8"
    }
   ]
  },
@@ -655,11 +655,11 @@
   "issues": [
    {
     "path": "view.accent",
-    "message": "dark: #3D6FD6 adjusted to #698FDF, contrast at least 4.5:1"
+    "message": "dark：#3D6FD6 已校正为 #698FDF，对比度至少 4.5:1"
    },
    {
     "path": "view.items",
-    "message": "26 items, exceeding the limit of 24"
+    "message": "26 项，超过上限 24"
    }
   ]
  },
@@ -674,7 +674,7 @@
   "issues": [
    {
     "path": "view.type",
-    "message": "Unknown component \"gallery\"; available: stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image"
+    "message": "未知组件 \"gallery\"；可用：stack, row, text, metric, chart, compare, steps, callout, options, confirm, list, keyValue, progress, table, actions, image"
    }
   ]
  }

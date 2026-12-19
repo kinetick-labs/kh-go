@@ -18,7 +18,7 @@ final _html = GptMarkdownConfig(
 
 MarkdownBlockSplit _split([int minLength = 0]) => MarkdownBlockSplit(html: _html, minLength: minLength);
 
-final _paragraphs = [for (var i = 0; i < 12; i++) 'Paragraph $i: ${'正文写长一点，' * 4}End.'];
+final _paragraphs = [for (var i = 0; i < 12; i++) '第 $i 段：${'正文写长一点，' * 4}结束。'];
 
 /// Every construct the samples have, with prose between them.
 final _reply = [
@@ -34,14 +34,14 @@ final _reply = [
   _paragraphs[4],
   quotesReply,
   _paragraphs[5],
-  '- Loose list one\n\n- Loose list two\n\n Indented continuation line\n\n- Loose list three',
+  '- 松散列表一\n\n- 松散列表二\n\n  缩进的续行\n\n- 松散列表三',
   _paragraphs[6],
 ].join('\n\n');
 
 void main() {
   group('MarkdownBlockSplit', () {
     test('a text shorter than a block is one block, the text itself', () {
-      const text = 'One paragraph.\n\nTwo paragraphs.';
+      const text = '一段。\n\n两段。';
       final blocks = _split(100).update(text);
       expect(blocks, hasLength(1));
       expect(identical(blocks.single, text), isTrue);
@@ -154,7 +154,7 @@ void main() {
       };
       addTearDown(() => debugOnRebuildDirtyWidget = previous);
       for (var token = 0; token < 10; token++) {
-        text.value = '${text.value}Add a few more words';
+        text.value = '${text.value}再加几个字';
         await tester.pump(const Duration(milliseconds: 32));
       }
       debugOnRebuildDirtyWidget = previous;
@@ -164,7 +164,7 @@ void main() {
       for (var i = 0; i < before.length - 1; i++) {
         expect(identical(after[i], before[i]), isTrue, reason: 'block $i');
       }
-      expect(after.last.data, contains('Add a few more words'));
+      expect(after.last.data, contains('再加几个字'));
       expect(builds, 10, reason: 'one block per update, however long the reply');
       await tester.pumpWidget(const SizedBox());
     });
@@ -179,7 +179,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(markdowns(tester), hasLength(1));
 
-      text.value = '$first\n\nSecond paragraph.';
+      text.value = '$first\n\n第二段。';
       await tester.pump();
       var blocks = markdowns(tester);
       expect(blocks, hasLength(2));
@@ -187,12 +187,12 @@ void main() {
       expect(blocks.last.data, isEmpty, reason: 'mounted empty, so its words are revealed');
       await tester.pump();
       blocks = markdowns(tester);
-      expect(blocks.last.data, 'Second paragraph.');
+      expect(blocks.last.data, '第二段。');
       expect(blocks.last.isStreaming, isTrue);
 
       final settled = blocks.first;
       for (var token = 0; token < 5; token++) {
-        text.value = '${text.value}Another sentence.';
+        text.value = '${text.value}又一句。';
         await tester.pump(const Duration(milliseconds: 32));
         expect(identical(markdowns(tester).first, settled), isTrue);
       }

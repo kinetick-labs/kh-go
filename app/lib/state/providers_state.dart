@@ -39,14 +39,14 @@ export 'provider_backend.dart';
 bool isSubscriptionRoute(ProviderProfile profile) =>
     Subscription.fromWire(profile.route) != null && (profile.apiKeyEnv == null || profile.apiKeyEnv!.isEmpty);
 
-/// The protocol's name in the UI.
+/// 协议在界面上的名字。
 String protocolLabel(ProviderApi api) => switch (api) {
   ProviderApi.openaiCompletions => appL10n.stateProviderOpenAi,
   ProviderApi.anthropicMessages => appL10n.stateProviderAnthropic,
   ProviderApi.openaiResponses => 'Responses',
 };
 
-/// A custom provider (custom channel) as the app shows it: one `llm-pi-ai` route
+/// A custom provider (自定义渠道) as the app shows it: one `llm-pi-ai` route
 /// of the **active** engine. The engine's settings are the source of truth;
 /// this is a read-back, rebuilt on every change.
 class CustomProvider {
@@ -320,7 +320,7 @@ String? modelIdError(String raw, Iterable<String> taken) {
 }
 
 /// Lower-case ASCII letters and digits of [text], runs joined by `-`, at most
-/// [max] characters: `My GW (test) 2` → `my-gw-2`; all-Chinese text → ``.
+/// [max] characters: `My GW (测试) 2` → `my-gw-2`; all-Chinese text → ``.
 String providerSlug(String text, {int max = 24}) {
   final words = RegExp(r'[a-z0-9]+').allMatches(text.toLowerCase()).map((m) => m.group(0)!);
   var slug = words.join('-');

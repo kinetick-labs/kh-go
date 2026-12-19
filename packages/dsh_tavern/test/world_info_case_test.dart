@@ -45,7 +45,7 @@ void main() {
     // Literal expected values from Unicode default SpecialCasing and the
     // retained fixed-ST/Node design evidence; no candidate-derived oracle.
     const cases = <(String, String)>[
-      ('CAP Sea🌊', 'cap sea🌊'),
+      ('CAP海🌊', 'cap海🌊'),
       ('\u03a3', '\u03c3'),
       ('\u039f\u03a3\u0391', '\u03bf\u03c3\u03b1'),
       ('\u03a3\u03a3', '\u03c3\u03c2'),

@@ -45,40 +45,40 @@ ToolChatItem _call(int seq, String id, String name, Map<String, Object?> args, {
 
 const _forecast = {
   'type': 'stack',
-  'title': 'Tokyo · Weekend',
+  'title': '东京 · 周末',
   'children': [
     {
       'type': 'row',
       'children': [
-        {'type': 'metric', 'label': 'Saturday', 'value': '21° / 15°', 'caption': 'Sunny · 10% precipitation'},
-        {'type': 'metric', 'label': 'Sunday', 'value': '18° / 13°', 'caption': 'Light rain · 70% precipitation', 'tone': 'warn'},
+        {'type': 'metric', 'label': '周六', 'value': '21° / 15°', 'caption': '晴 · 降水 10%'},
+        {'type': 'metric', 'label': '周日', 'value': '18° / 13°', 'caption': '小雨 · 降水 70%', 'tone': 'warn'},
       ],
     },
-    {'type': 'text', 'text': 'Data: Open-Meteo', 'tone': 'muted'},
+    {'type': 'text', 'text': '数据：Open-Meteo', 'tone': 'muted'},
   ],
 };
 
 ChatState _state() => ChatState(
   items: [
-    user(1, 'I want to go out this weekend. Any nearby recommendations?'),
-    assistant(2, '', reasoning: 'Search for places around Tokyo that are good for the weekend.'),
-    _call(2, 'search', 'web_search', {'query': 'Tokyo area weekend day trip'}, result: 'Kamakura, Hakone, Nikko...'),
-    assistant(4, 'Kamakura and Hakone are both great: Kamakura is close, with sea views and temples; Hakone is a bit farther and good for hot springs.'),
-    user(6, 'So what is the weather like this weekend?'),
-    assistant(7, '', reasoning: 'Check the weather in Tokyo this weekend.'),
+    user(1, '周末想出去走走，附近有什么推荐？'),
+    assistant(2, '', reasoning: '搜一下东京周边适合周末的地方。'),
+    _call(2, 'search', 'web_search', {'query': '东京周边 周末 一日游'}, result: '镰仓、箱根、日光……'),
+    assistant(4, '镰仓和箱根都很合适：镰仓近，看海和寺院；箱根远一点，泡温泉。'),
+    user(6, '那这周末天气怎么样？'),
+    assistant(7, '', reasoning: '查一下东京周末的天气。'),
     _call(
       7,
       'weather',
       'weather_forecast',
-      {'city': 'Tokyo', 'days': 2},
+      {'city': '东京', 'days': 2},
       result: 'Sat: clear 21/15, Sun: light rain 18/13',
       meta: {'dsh-go/view': _forecast},
     ),
-    assistant(9, '**Saturday** is better for going out, and Kamakura is perfect; Sunday has rain, so save it for the hot springs in Hakone.'),
+    assistant(9, '**周六**更适合出门，去镰仓正好；周日有雨，可以留给箱根的温泉。'),
   ],
   turns: [_turn(0, 5, 18), _turn(5, 10, 9)],
   running: false,
-  title: 'Where to go this weekend',
+  title: '周末去哪儿',
   loading: false,
   model: const ModelSelection(provider: 'deepseek-official', model: 'deepseek-v4-pro', reasoningEffort: 'high'),
 );
@@ -104,7 +104,7 @@ void main() {
     expect(find.byType(TurnProcess), findsNWidgets(2));
     // The card is in the stream, alone: no tool line above it.
     expect(find.byType(PluginToolCard), findsOneWidget);
-    expect(find.text('Tokyo · Weekend'), findsOneWidget);
+    expect(find.text('东京 · 周末'), findsOneWidget);
     expect(find.text('21° / 15°'), findsOneWidget);
     final card = tester.getRect(find.byType(PluginToolCard));
     // The list builds bottom-up: the second turn's fold is the lower one.
@@ -121,18 +121,18 @@ void main() {
     }
 
     final folds = secondFold();
-    final answer = tester.getRect(find.textContaining('better for going out'));
+    final answer = tester.getRect(find.textContaining('更适合出门'));
     expect(card.top, greaterThan(tester.getRect(folds).bottom));
     expect(card.bottom, lessThan(answer.top));
     // The first turn had no card: nothing of it is outside its fold.
-    expect(find.text('Kamakura, Hakone, Nikko...'), findsNothing);
+    expect(find.text('镰仓、箱根、日光……'), findsNothing);
     // Opening the fold shows the tool row (titled), not a second card.
     await tester.tap(folds);
     await pumpFrames(tester, 16);
     final opened = secondFold();
     expect(find.byType(PluginToolCard), findsOneWidget);
     expect(find.descendant(of: opened, matching: find.byType(ToolRow)), findsOneWidget);
-    expect(find.descendant(of: opened, matching: find.text('Tokyo · Weekend')), findsOneWidget);
+    expect(find.descendant(of: opened, matching: find.text('东京 · 周末')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

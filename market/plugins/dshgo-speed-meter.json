@@ -6,7 +6,7 @@
     "en": "dshgo-speed-meter"
   },
   "summary": {
-    "zh": "Self-contained model output speed meter",
+    "zh": "自包含的模型输出速度计",
     "en": "Self-contained output speed meter"
   },
   "category": "usage",
@@ -14,9 +14,9 @@
     "android"
   ],
   "keywords": [
-    "speedometer",
+    "速度计",
     "tokens/s",
-    "output speed"
+    "输出速度"
   ],
   "screenshots": [],
   "homepage": "https://github.com/ccch1mneyyy/dsh-go-market"

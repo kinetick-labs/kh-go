@@ -25,8 +25,8 @@ const policy = { officialPackages: [], blockedVersions: {} };
 const entry = (name, version, extra = {}) => ({
   name,
   version,
-  title: { en: 'Search', zh: 'Search' },
-  summary: { en: 'Search the web', zh: 'Search web' },
+  title: { en: 'Search', zh: '搜索' },
+  summary: { en: 'Search the web', zh: '搜索网页' },
   category: 'search',
   tags: ['web-search'],
   keywords: ['web search'],
@@ -97,7 +97,7 @@ test('makeIndex orders categories/labels canonically and omits absent optional m
   const e2 = {
     name: 'plain-plugin',
     version: '1.0.0',
-    title: { en: 'Plain', zh: 'Normal' },
+    title: { en: 'Plain', zh: '普通' },
     summary: { en: 'No tags' },
     category: 'usage',
   };
@@ -164,7 +164,7 @@ test('schema rejects spoofed tiers, ranges, urls, unknown fields and invalid tag
     { version: '^1.2.3' },
     { screenshots: ['http://x'] },
     { homepage: 'https://user:password@example.com' },
-    { title: { zh: 'Missing English' } },
+    { title: { zh: '缺英文' } },
     { risk: { level: 'low' } },
     { name: '../oops' },
     { category: 'unknown' },

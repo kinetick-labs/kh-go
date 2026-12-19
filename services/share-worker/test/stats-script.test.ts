@@ -111,15 +111,15 @@ describe('stats.sh', () => {
     expect(seen.every((s) => s.path === `/client/v4/accounts/${ACCOUNT}/analytics_engine/sql` && s.auth === `Bearer ${TOKEN}`)).toBe(true);
     expect(out).not.toContain(TOKEN);
     const text = squash(out);
-    expect(text).toContain('KH Go 统计 · 2026-10-24 – 2026-11-06（UTC+8）');
+    expect(text).toContain('DSH Go 统计 · 2026-10-24 – 2026-11-06（UTC+8）');
     // Downloads: clicks, people (distinct codes), per route, before the window left out.
     expect(text).toContain('2026-11-05 5 4 3 1 1 0.9.8×5');
     expect(text).toContain('2026-11-06 2 1 1 1 0 0.9.8×2');
-    expect(text).toContain('Total 7 4 2 1');
+    expect(text).toContain('合计 7 4 2 1');
     expect(text).toContain('国家/地区：CN 71% · US 14% · HK 14%');
     // Update checks: distinct devices, checks, versions by device.
-    expect(text).toContain('2026-11-05 3 4 Not reported 67% · 0.9.9+10301000 33%');
-    expect(text).toContain('2026-11-06 1 1 Not reported 100%');
+    expect(text).toContain('2026-11-05 3 4 未上报 67% · 0.9.9+10301000 33%');
+    expect(text).toContain('2026-11-06 1 1 未上报 100%');
     // App: a device once a day, the larger counts; u5 isn't new on 10-28.
     expect(text).toContain('2026-10-28 6 20 6 0 0 0 12');
     expect(text).toContain('2026-11-04 2 9 2 0 0 0 4');
@@ -128,9 +128,9 @@ describe('stats.sh', () => {
     expect(text).toContain('2026-11-05 2 1 5 2 3 1 1');
     expect(text).toContain('2026-11-05 1 15,000 900 15,000 900');
     expect(text).toContain('分布（窗口内 6 个安装，各取最近一次上报）');
-    expect(text).toContain('Version：0.9.9 83% · 0.9.10 17%');
-    expect(text).toContain('Manufacturer：vivo 67% · xiaomi 17% · huawei 17%');
-    expect(text).toContain('Runtime：proot 83% · direct 17%');
+    expect(text).toContain('版本：0.9.9 83% · 0.9.10 17%');
+    expect(text).toContain('厂商：vivo 67% · xiaomi 17% · huawei 17%');
+    expect(text).toContain('运行方式：proot 83% · direct 17%');
     expect(text).toContain('ABI：arm64-v8a 83% · x86_64 17%');
   });
 
@@ -161,8 +161,8 @@ describe('stats.sh', () => {
     });
     expect(code, out).toBe(0);
     expect(seen).toHaveLength(3);
-    expect(out).toContain('KH Go 统计 · 2026-10-31 – 2026-11-06（UTC+8）');
-    expect(out.match(/(No data)/g)).toHaveLength(3);
+    expect(out).toContain('DSH Go 统计 · 2026-10-31 – 2026-11-06（UTC+8）');
+    expect(out.match(/（没有数据）/g)).toHaveLength(3);
     expect(out).not.toContain(TOKEN);
   });
 
@@ -179,7 +179,7 @@ describe('stats.sh', () => {
     const { code, out } = await sh('stats.sh', [], { CF_TOKEN_FILE: join(dir, 'token'), CF_API_BASE: api });
     expect(code, out).toBe(1);
     expect(out).toContain(`downloads: HTTP ${status}: ${body.replaceAll('{table}', 'dshgo_downloads')}`);
-    expect(out).not.toContain('KH Go Statistics');
+    expect(out).not.toContain('DSH Go 统计');
     expect(out).not.toContain(TOKEN);
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every(({ sql }) => sql.includes('FROM dshgo_downloads\n'))).toBe(true);

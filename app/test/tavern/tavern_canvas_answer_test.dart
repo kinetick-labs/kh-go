@@ -14,7 +14,7 @@ Map<String, Object?> _reply(List<Object?> messages) => {
 
 void main() {
   test('a snapshot omits one copy of a long selected text and delivers the complete ordered reply', () async {
-    final text = List.filled(128, 'The guest said "The rain stopped"🌧\n"\\').join();
+    final text = List.filled(128, '客人说「雨停了」🌧\n"\\').join();
     final selected = Map.unmodifiable({'ref': 'b', 'text': text, 'data': null});
     final row = Map.unmodifiable({
       'messageId': 2155,
@@ -59,7 +59,7 @@ if (observed.length !== 2 || observed[0] !== observed[1]) throw Error('reply cha
   });
 
   test('a short UTF-16 string can still save bytes when its UTF-8 encoding is long', () {
-    final text = List.filled(70, 'Tea').join();
+    final text = List.filled(70, '茶').join();
     final reply = _reply([
       {'message': text, 'swipeId': 0, 'swipes': [{'text': text}]},
     ]);
@@ -68,7 +68,7 @@ if (observed.length !== 2 || observed[0] !== observed[1]) throw Error('reply cha
 
   test('short snapshots, failed replies and other RPC methods keep their direct commands', () {
     final short = _reply([
-      {'message': 'OK', 'swipeId': 0, 'swipes': [{'text': 'OK'}]},
+      {'message': '好', 'swipeId': 0, 'swipes': [{'text': '好'}]},
     ]);
     final text = List.filled(512, 'a').join();
     final long = _reply([

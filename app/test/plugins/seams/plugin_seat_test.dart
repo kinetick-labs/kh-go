@@ -230,7 +230,7 @@ void main() {
       final c = ProviderContainer(
         overrides: [
           activeConnectionProvider.overrideWithValue(
-            AsyncData(client == null ? null : HostConnection(client: client, label: 'Computer · SSH', isLocal: false)),
+            AsyncData(client == null ? null : HostConnection(client: client, label: '电脑 · SSH', isLocal: false)),
           ),
           installedPluginsProvider.overrideWith(() => _Installed(installed)),
           webBootProvider.overrideWith((ref) async => boot),
@@ -272,7 +272,7 @@ void main() {
         'routeGuard': true,
         'slots': {
           Slots.settingsSection: [
-            {'package': 'dsh-pet', 'cell': 'pet', 'label': 'Desktop pet'},
+            {'package': 'dsh-pet', 'cell': 'pet', 'label': '桌宠'},
           ],
         },
       });
@@ -280,7 +280,7 @@ void main() {
       expect(inventory.tier, ClientInventoryTier.bridge);
       expect(inventory.routeGuard, isTrue);
       expect(inventory.needsProbe, isFalse);
-      expect(inventory.occupantsFor(Slots.settingsSection).single.label, 'Desktop pet');
+      expect(inventory.occupantsFor(Slots.settingsSection).single.label, '桌宠');
     });
   });
 }

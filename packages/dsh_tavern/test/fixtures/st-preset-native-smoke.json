@@ -2,7 +2,7 @@
   {
     "id": "23-native-import",
     "name": "DSH_PRESET_23_NATIVE_IMPORT",
-    "coverage": "Native preset UI import/selection entry smoke; not used for full-request verbatim acceptance",
+    "coverage": "原生预设 UI 导入/选择入口 smoke；不作整请求逐字验收",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -20,7 +20,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "KH Go synthetic fixture",
+        "creator": "DSH synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unofficial; only for checking caller logic. Prepare a private SDK; never edit the input SDK."""
+"""非官方，只为检查调用方逻辑。Prepare a private SDK; never edit the input SDK."""
 import hashlib
 import json
 from pathlib import Path
@@ -83,7 +83,7 @@ if actual != expected:
     raise RuntimeError(f'Private SDK content changed: {target}')
 (work / 'hms-stubs.json').write_text(json.dumps({
     'status': 'UNCOMPILED_HMS',
-    'notice': 'Unofficial; only for checking caller logic; does not prove HMS SDK types, linking, or real-device availability',
+    'notice': '非官方，只为检查调用方逻辑；不证明 HMS SDK 类型、链接或真机可用性',
     'sdk_digest': sdk_digest, 'private_sdk': str(target),
     'files': {str(entry.relative_to(stubs)): digest for entry, relative, digest in inputs},
 }, ensure_ascii=False, indent=2) + '\n')

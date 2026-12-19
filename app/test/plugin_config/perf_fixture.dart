@@ -35,155 +35,155 @@ const bigNs = 'big-assistant';
 MemoryPluginEntry bigEntry() => MemoryPluginEntry(
   ns: bigNs,
   schema: fields({
-    'enabled': boolean(def: true, zh: 'Enable', en: 'Enabled', live: true),
+    'enabled': boolean(def: true, zh: '启用', en: 'Enabled', live: true),
     'provider': choice(
       ['openai', 'azure', 'deepseek', 'local', 'custom'],
       def: 'deepseek',
-      zh: 'Service',
+      zh: '服务',
       en: 'Service',
       live: true,
     ),
-    'model': str(def: 'deepseek-chat', zh: 'Model', en: 'Model', live: true),
+    'model': str(def: 'deepseek-chat', zh: '模型', en: 'Model', live: true),
     'apiKey': str(zh: 'API Key', en: 'API Key', role: 'secret'),
-    'mode': choice(['fast', 'balanced', 'accurate'], def: 'balanced', zh: 'Mode', en: 'Mode'),
-    'temperature': number(def: 0.7, min: 0, max: 2, zh: 'Temperature', en: 'Temperature'),
-    'streaming': boolean(def: true, zh: 'Streaming output', en: 'Streaming'),
-    'language': choice(['auto', 'zh', 'en'], def: 'auto', zh: 'Language', en: 'Language', live: true),
-    'stopWords': strings(def: [], zh: 'Stop words', en: 'Stop words'),
-    'systemPrompt': str(def: '', zh: 'System prompt', en: 'System prompt'),
-    'requestTimeoutMs': natural(def: 30000, min: 1, zh: 'Request timeout', en: 'Request timeout'),
-    'maxRetries': natural(def: 3, zh: 'Retry count', en: 'Retries'),
-    'debugLog': boolean(def: false, zh: 'Debug logs', en: 'Debug log'),
-    'cacheDir': str(zh: 'Cache directory', en: 'Cache directory'),
+    'mode': choice(['fast', 'balanced', 'accurate'], def: 'balanced', zh: '模式', en: 'Mode'),
+    'temperature': number(def: 0.7, min: 0, max: 2, zh: '温度', en: 'Temperature'),
+    'streaming': boolean(def: true, zh: '流式输出', en: 'Streaming'),
+    'language': choice(['auto', 'zh', 'en'], def: 'auto', zh: '语言', en: 'Language', live: true),
+    'stopWords': strings(def: [], zh: '停止词', en: 'Stop words'),
+    'systemPrompt': str(def: '', zh: '系统提示', en: 'System prompt'),
+    'requestTimeoutMs': natural(def: 30000, min: 1, zh: '请求超时', en: 'Request timeout'),
+    'maxRetries': natural(def: 3, zh: '重试次数', en: 'Retries'),
+    'debugLog': boolean(def: false, zh: '调试日志', en: 'Debug log'),
+    'cacheDir': str(zh: '缓存目录', en: 'Cache directory'),
     'network': fields(
       {
-        'proxyUrl': str(zh: 'Proxy', en: 'Proxy'),
-        'keepAlive': boolean(def: true, zh: 'Keep-alive', en: 'Keep alive'),
-        'concurrency': natural(def: 4, min: 1, zh: 'Concurrency', en: 'Concurrency'),
+        'proxyUrl': str(zh: '代理', en: 'Proxy'),
+        'keepAlive': boolean(def: true, zh: '保持连接', en: 'Keep alive'),
+        'concurrency': natural(def: 4, min: 1, zh: '并发', en: 'Concurrency'),
         'userAgent': str(def: 'dsh', zh: 'UA', en: 'User agent'),
-        'endpoint': str(def: 'https://api.example.com', zh: 'Address', en: 'Endpoint'),
-        'connectTimeoutMs': natural(def: 5000, min: 1, zh: 'Connection timeout', en: 'Connect timeout'),
-        'readTimeoutMs': natural(def: 60000, min: 1, zh: 'Read timeout', en: 'Read timeout'),
-        'retryBackoffMs': natural(def: 500, min: 1, zh: 'Retry interval', en: 'Retry backoff'),
+        'endpoint': str(def: 'https://api.example.com', zh: '地址', en: 'Endpoint'),
+        'connectTimeoutMs': natural(def: 5000, min: 1, zh: '连接超时', en: 'Connect timeout'),
+        'readTimeoutMs': natural(def: 60000, min: 1, zh: '读取超时', en: 'Read timeout'),
+        'retryBackoffMs': natural(def: 500, min: 1, zh: '重试间隔', en: 'Retry backoff'),
       },
-      zh: 'Network',
+      zh: '网络',
       en: 'Network',
     ),
     'audio': fields(
       {
-        'sampleRate': choice(['16000', '24000', '48000'], def: '16000', zh: 'Sample rate', en: 'Sample rate'),
-        'channels': natural(def: 1, min: 1, max: 2, zh: 'Channel', en: 'Channels'),
-        'denoise': boolean(def: true, zh: 'Noise reduction', en: 'Denoise'),
-        'gain': number(def: 1, min: 0, max: 4, role: 'slider', zh: 'Gain', en: 'Gain'),
+        'sampleRate': choice(['16000', '24000', '48000'], def: '16000', zh: '采样率', en: 'Sample rate'),
+        'channels': natural(def: 1, min: 1, max: 2, zh: '声道', en: 'Channels'),
+        'denoise': boolean(def: true, zh: '降噪', en: 'Denoise'),
+        'gain': number(def: 1, min: 0, max: 4, role: 'slider', zh: '增益', en: 'Gain'),
         'vad': fields(
           {
-            'enabled': boolean(def: true, zh: 'Voice detection', en: 'Voice detection'),
-            'threshold': number(def: 0.5, min: 0, max: 1, role: 'slider', zh: 'Sensitivity', en: 'Sensitivity'),
-            'minSpeechSeconds': number(def: 0.25, min: 0, zh: 'Minimum speech', en: 'Shortest speech'),
-            'minSilenceSeconds': number(def: 0.5, min: 0.01, zh: 'Pause detection', en: 'Pause length'),
-            'onsetPaddingSeconds': number(def: 0.3, min: 0, max: 1, zh: 'Leading silence', en: 'Lead-in'),
+            'enabled': boolean(def: true, zh: '语音检测', en: 'Voice detection'),
+            'threshold': number(def: 0.5, min: 0, max: 1, role: 'slider', zh: '灵敏度', en: 'Sensitivity'),
+            'minSpeechSeconds': number(def: 0.25, min: 0, zh: '最短语音', en: 'Shortest speech'),
+            'minSilenceSeconds': number(def: 0.5, min: 0.01, zh: '停顿判定', en: 'Pause length'),
+            'onsetPaddingSeconds': number(def: 0.3, min: 0, max: 1, zh: '起始留白', en: 'Lead-in'),
           },
-          zh: 'Voice detection',
+          zh: '语音检测',
           en: 'Voice detection',
         ),
         'segments': fields(
           {
-            'segmentSeconds': number(def: 30, min: 1, max: 120, zh: 'Segment length', en: 'Segment length'),
-            'maxPending': natural(def: 4, min: 1, zh: 'Queue limit', en: 'Queue limit'),
-            'overlapSeconds': number(def: 0.5, min: 0, zh: 'Overlap', en: 'Overlap'),
-            'mergeShort': boolean(def: true, zh: 'Merge short sentences', en: 'Merge short'),
+            'segmentSeconds': number(def: 30, min: 1, max: 120, zh: '分段长度', en: 'Segment length'),
+            'maxPending': natural(def: 4, min: 1, zh: '排队上限', en: 'Queue limit'),
+            'overlapSeconds': number(def: 0.5, min: 0, zh: '重叠', en: 'Overlap'),
+            'mergeShort': boolean(def: true, zh: '合并短句', en: 'Merge short'),
           },
-          zh: 'Chunking',
+          zh: '分段',
           en: 'Segments',
         ),
       },
-      zh: 'Audio',
+      zh: '音频',
       en: 'Audio',
     ),
     'ui': fields(
       {
-        'theme': choice(['system', 'light', 'dark'], def: 'system', zh: 'Theme', en: 'Theme', live: true),
-        'compact': boolean(def: false, zh: 'Compact', en: 'Compact', live: true),
-        'fontScale': number(def: 1, min: 0.5, max: 2, zh: 'Font size', en: 'Font scale'),
-        'showTimestamps': boolean(def: true, zh: 'Show time', en: 'Timestamps'),
-        'accentColor': str(def: '#3366ff', zh: 'Accent color', en: 'Accent'),
-        'avatarStyle': choice(['round', 'square', 'none', 'emoji'], def: 'round', zh: 'Avatar', en: 'Avatar'),
-        'notifications': boolean(def: true, zh: 'Notifications', en: 'Notifications'),
-        'sound': boolean(def: false, zh: 'Notification sound', en: 'Sound'),
+        'theme': choice(['system', 'light', 'dark'], def: 'system', zh: '主题', en: 'Theme', live: true),
+        'compact': boolean(def: false, zh: '紧凑', en: 'Compact', live: true),
+        'fontScale': number(def: 1, min: 0.5, max: 2, zh: '字号', en: 'Font scale'),
+        'showTimestamps': boolean(def: true, zh: '显示时间', en: 'Timestamps'),
+        'accentColor': str(def: '#3366ff', zh: '强调色', en: 'Accent'),
+        'avatarStyle': choice(['round', 'square', 'none', 'emoji'], def: 'round', zh: '头像', en: 'Avatar'),
+        'notifications': boolean(def: true, zh: '通知', en: 'Notifications'),
+        'sound': boolean(def: false, zh: '提示音', en: 'Sound'),
       },
-      zh: 'Interface',
+      zh: '界面',
       en: 'Interface',
     ),
     'limits': fields(
       {
-        'maxInputTokens': natural(def: 32000, min: 1, zh: 'Input limit', en: 'Input limit'),
-        'maxOutputTokens': natural(def: 4000, min: 1, zh: 'Output limit', en: 'Output limit'),
-        'maxAudioBytes': natural(def: 4194304, min: 46, zh: 'Audio limit', en: 'Audio limit'),
-        'maxResponseBytes': natural(def: 131072, min: 1, zh: 'Result limit', en: 'Result limit'),
-        'maxLogBytes': natural(def: 65536, min: 1, zh: 'Log limit', en: 'Log limit'),
-        'maxHistory': natural(def: 50, min: 1, zh: 'History limit', en: 'History limit'),
-        'maxAttachments': natural(def: 8, min: 0, zh: 'Attachment limit', en: 'Attachments'),
-        'minIntervalMs': natural(def: 100, min: 0, zh: 'Minimum interval', en: 'Shortest interval'),
+        'maxInputTokens': natural(def: 32000, min: 1, zh: '输入上限', en: 'Input limit'),
+        'maxOutputTokens': natural(def: 4000, min: 1, zh: '输出上限', en: 'Output limit'),
+        'maxAudioBytes': natural(def: 4194304, min: 46, zh: '音频上限', en: 'Audio limit'),
+        'maxResponseBytes': natural(def: 131072, min: 1, zh: '结果上限', en: 'Result limit'),
+        'maxLogBytes': natural(def: 65536, min: 1, zh: '日志上限', en: 'Log limit'),
+        'maxHistory': natural(def: 50, min: 1, zh: '历史上限', en: 'History limit'),
+        'maxAttachments': natural(def: 8, min: 0, zh: '附件上限', en: 'Attachments'),
+        'minIntervalMs': natural(def: 100, min: 0, zh: '最短间隔', en: 'Shortest interval'),
       },
-      zh: 'Limit',
+      zh: '限制',
       en: 'Limits',
     ),
     'storage': fields(
       {
-        'dataRoot': str(zh: 'Data directory', en: 'Data directory', required: true),
-        'modelDirectory': str(zh: 'Model directory', en: 'Model directory'),
-        'tempDirectory': str(zh: 'Temp directory', en: 'Temp directory'),
-        'historyFile': str(zh: 'History file', en: 'History file'),
-        'exportPath': str(zh: 'Export location', en: 'Export path'),
-        'keepDays': natural(def: 30, min: 1, zh: 'Retention days', en: 'Keep days'),
-        'compress': boolean(def: true, zh: 'Compress', en: 'Compress'),
+        'dataRoot': str(zh: '数据目录', en: 'Data directory', required: true),
+        'modelDirectory': str(zh: '模型目录', en: 'Model directory'),
+        'tempDirectory': str(zh: '临时目录', en: 'Temp directory'),
+        'historyFile': str(zh: '历史文件', en: 'History file'),
+        'exportPath': str(zh: '导出位置', en: 'Export path'),
+        'keepDays': natural(def: 30, min: 1, zh: '保留天数', en: 'Keep days'),
+        'compress': boolean(def: true, zh: '压缩', en: 'Compress'),
       },
-      zh: 'Storage',
+      zh: '存储',
       en: 'Storage',
     ),
     'experimental': fields(
       {
-        'enableBeta': boolean(def: false, zh: 'Test features', en: 'Beta features'),
+        'enableBeta': boolean(def: false, zh: '测试功能', en: 'Beta features'),
         'flags': fields(
           {
             for (final (key, zh) in const [
-              ('fastStart', 'Quick start'),
-              ('prefetch', 'Prefetch'),
-              ('parallelTools', 'Parallel tools'),
-              ('memory', 'Memory'),
-              ('vision', 'Vision'),
-              ('autoTitle', 'Auto title'),
+              ('fastStart', '快速启动'),
+              ('prefetch', '预取'),
+              ('parallelTools', '并行工具'),
+              ('memory', '记忆'),
+              ('vision', '视觉'),
+              ('autoTitle', '自动标题'),
             ])
               key: boolean(def: false, zh: zh, en: key),
           },
-          zh: 'Toggle',
+          zh: '开关',
           en: 'Flags',
         ),
         'sampling': fields(
           {
             'topP': number(def: 1, min: 0, max: 1, zh: 'Top P', en: 'Top P'),
             'topK': natural(def: 40, min: 1, zh: 'Top K', en: 'Top K'),
-            'presencePenalty': number(def: 0, min: -2, max: 2, zh: 'Presence penalty', en: 'Presence penalty'),
-            'frequencyPenalty': number(def: 0, min: -2, max: 2, zh: 'Frequency penalty', en: 'Frequency penalty'),
-            'seed': natural(def: 0, zh: 'Random seed', en: 'Seed'),
+            'presencePenalty': number(def: 0, min: -2, max: 2, zh: '存在惩罚', en: 'Presence penalty'),
+            'frequencyPenalty': number(def: 0, min: -2, max: 2, zh: '频率惩罚', en: 'Frequency penalty'),
+            'seed': natural(def: 0, zh: '随机种子', en: 'Seed'),
           },
-          zh: 'Sampling',
+          zh: '采样',
           en: 'Sampling',
         ),
       },
-      zh: 'Experiments',
+      zh: '实验',
       en: 'Experimental',
     ),
     'integrations': fields(
       {
         'webhookUrl': str(zh: 'Webhook', en: 'Webhook'),
-        'webhookSecret': str(zh: 'Webhook secret', en: 'Webhook secret', role: 'secret'),
-        'slackChannel': str(zh: 'Slack channel', en: 'Slack channel'),
-        'emailTo': str(zh: 'Email', en: 'Email'),
-        'retryOnFailure': boolean(def: true, zh: 'Retry on failure', en: 'Retry on failure'),
-        'events': strings(def: ['done'], zh: 'Events', en: 'Events'),
+        'webhookSecret': str(zh: 'Webhook 密钥', en: 'Webhook secret', role: 'secret'),
+        'slackChannel': str(zh: 'Slack 频道', en: 'Slack channel'),
+        'emailTo': str(zh: '邮件', en: 'Email'),
+        'retryOnFailure': boolean(def: true, zh: '失败重发', en: 'Retry on failure'),
+        'events': strings(def: ['done'], zh: '事件', en: 'Events'),
       },
-      zh: 'Integration',
+      zh: '集成',
       en: 'Integrations',
     ),
   }),
@@ -206,7 +206,7 @@ Map<String, Object?> bigBundle() => {
   'version': '2.0.0',
   'source': 'npm',
   'meta': {
-    'title': {'zh': 'Big assistant', 'en': 'Big assistant'},
+    'title': {'zh': '大助手', 'en': 'Big assistant'},
   },
   'enabled': true,
   'installed': true,
@@ -309,12 +309,12 @@ void perfReportTests(List<String> report) {
     open.stop();
     report.add('open: ${open.summary}');
 
-    final held = await measure(tester, () => tester.tap(find.text('Streaming output')));
+    final held = await measure(tester, () => tester.tap(find.text('流式输出')));
     report.add('held toggle: ${held.summary}');
-    final heldAgain = await measure(tester, () => tester.tap(find.text('Streaming output')));
+    final heldAgain = await measure(tester, () => tester.tap(find.text('流式输出')));
     report.add('held toggle (again): ${heldAgain.summary}');
 
-    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('启用')), async: true);
     report.add('live toggle (write + refresh): ${live.summary}');
 
     final keyboard = await measure(tester, () => slideKeyboardIn(tester));
@@ -323,14 +323,14 @@ void perfReportTests(List<String> report) {
     await settle(tester);
 
     final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Audio'), 200, scrollable: scrollable);
+    await tester.scrollUntilVisible(find.text('音频'), 200, scrollable: scrollable);
     await settle(tester);
-    final expand = await measure(tester, () => tester.tap(find.text('Audio')));
-    report.add('open group audio: ${expand.summary}');
+    final expand = await measure(tester, () => tester.tap(find.text('音频')));
+    report.add('open group 音频: ${expand.summary}');
 
-    await tester.scrollUntilVisible(find.text('Noise reduction'), 200, scrollable: scrollable);
+    await tester.scrollUntilVisible(find.text('降噪'), 200, scrollable: scrollable);
     await settle(tester);
-    final inGroup = await measure(tester, () => tester.tap(find.text('Noise reduction')));
+    final inGroup = await measure(tester, () => tester.tap(find.text('降噪')));
     report.add('held toggle in the open group: ${inGroup.summary}');
 
     await tester.scrollUntilVisible(find.byType(TextField), -200, scrollable: scrollable);
@@ -357,11 +357,11 @@ void perfReportTests(List<String> report) {
     );
     await tester.tap(find.text('open'));
     await flush(tester);
-    final push = await measure(tester, () => tester.tap(find.text('Settings')), async: true);
+    final push = await measure(tester, () => tester.tap(find.text('设置')), async: true);
     report.add('sheet → page: ${push.summary}');
-    final held = await measure(tester, () => tester.tap(find.text('Streaming output')));
+    final held = await measure(tester, () => tester.tap(find.text('流式输出')));
     report.add('sheet below, held toggle: ${held.summary}');
-    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('启用')), async: true);
     report.add('sheet below, live toggle: ${live.summary}');
   });
 
@@ -421,7 +421,7 @@ void perfReportTests(List<String> report) {
     ];
     String us(double v) => '${v.toStringAsFixed(0)} us';
     report
-      ..add('fields ${layout.fieldCount}, sections ${layout.sections.length}, under Advanced ${layout.advancedCount}')
+      ..add('fields ${layout.fieldCount}, sections ${layout.sections.length}, under 高级 ${layout.advancedCount}')
       ..add('pluginConfigLayout: ${us(time(() => pluginConfigLayout(form)))}')
       ..add('pluginConfigLayout "ma": ${us(time(() => pluginConfigLayout(form, query: 'ma')))}')
       ..add('hasPluginConfig: ${us(time(() => hasPluginConfig(state, bigNs)))}')

@@ -1,6 +1,6 @@
-// Components in messages (docs/design/roleplay.md): the
-// model writes <dsh-letter from="Lin" date="March 7">A letter, as if we met......</dsh-letter>,
-// <dsh-item name="Copper Key" take>...</dsh-item> and the like. Outside an HTML block
+// 消息里的组件 (docs/design/roleplay.md): the
+// model writes <dsh-letter from="林" date="三月初七">见字如面……</dsh-letter>,
+// <dsh-item name="铜钥匙" take>…</dsh-item> and the like. Outside an HTML block
 // they are drawn natively, in the story's colours; the whole-page canvas
 // draws them as Web Components. A dsh- tag of a kind not drawn here reads as
 // its text, as SillyTavern shows an unknown tag.
@@ -110,7 +110,7 @@ final _outTag = RegExp(r'</?dsh-[a-z][^<>]*>', caseSensitive: false);
 final _outTail = RegExp(r'<(?:/?(?:d(?:s(?:h(?:-[^<>]*)?)?)?)?)?$', caseSensitive: false);
 
 /// [text] with its dsh- tags taken out and their words kept, for where
-/// components are not drawn (a reply still being written, Visual novel). A tag
+/// components are not drawn (a reply still being written, 视觉小说). A tag
 /// still being written at the end goes too.
 String tavernComponentTagsOut(String text) {
   if (!text.contains('<')) return text;

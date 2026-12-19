@@ -20,7 +20,7 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final tavern = PreviewTavern(tick: Duration.zero);
   final id = (await tester.runAsync(
-    () => tavern.importPreset('{"temperature": 1.3, "openai_max_context": 16384}', fileName: 'Novel.json'),
+    () => tavern.importPreset('{"temperature": 1.3, "openai_max_context": 16384}', fileName: '长篇小说.json'),
   ))!.preset.id;
   tester.view.physicalSize = const Size(390, 844) * 2;
   tester.view.devicePixelRatio = 2;
@@ -50,14 +50,14 @@ Future<void> _reveal(WidgetTester tester, Key key) async {
 }
 
 void main() {
-  testWidgets('Models and connections come first, then Generate with the default preset on top', (tester) async {
+  testWidgets('模型与连接 comes first, then 生成 with the default preset on top', (tester) async {
     await _open(tester);
-    expect(find.text('Model & connection'), findsOneWidget);
+    expect(find.text('模型与连接'), findsOneWidget);
     final connection = tester.getTopLeft(find.byKey(const ValueKey('tavern-connection'))).dy;
     final generation = tester.getTopLeft(find.byKey(const ValueKey('tavern-generation'))).dy;
     expect(connection, lessThan(generation));
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern default')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern 默认预设')),
       findsOneWidget,
     );
   });
@@ -69,20 +69,20 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset')));
     await tester.pumpAndSettle();
-    expect(find.text('The preset new chats use'), findsOneWidget);
+    expect(find.text('新对话用的预设'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('tavern-default-preset-$id')));
     await tester.pumpAndSettle();
 
     final selection = (await tester.runAsync(() => tavern.presetSelection()))!;
     expect(selection.defaultPresetId, id);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('Novel')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('长篇小说')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tavern-max-context')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-temperature')), findsNothing);
-    expect(find.text("Change Novel's settings"), findsOneWidget);
-    expect(find.textContaining('New chats use “Novel”'), findsOneWidget);
+    expect(find.text('改「长篇小说」的参数'), findsOneWidget);
+    expect(find.textContaining('新对话默认用「长篇小说」'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset-edit')));
     await tester.pumpAndSettle();
@@ -100,7 +100,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-default-preset-edit')), findsNothing);
   });
 
-  testWidgets('Data says how much room the tavern takes, and what it goes to', (tester) async {
+  testWidgets('数据 says how much room the tavern takes, and what it goes to', (tester) async {
     await _open(tester);
     await _reveal(tester, const ValueKey('tavern-storage'));
     final tile = find.byKey(const ValueKey('tavern-storage'));
@@ -108,7 +108,7 @@ void main() {
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
-    expect(find.text('Storage · 44 MB'), findsOneWidget);
+    expect(find.text('存储占用 · 44 MB'), findsOneWidget);
     String size(String part) => tester
         .widgetList<Text>(
           find.descendant(of: find.byKey(ValueKey('tavern-storage-$part')), matching: find.byType(Text)),
@@ -119,7 +119,7 @@ void main() {
     expect(size('chats'), '512 KB');
     expect(size('live2d'), '40 MB');
     expect(size('other'), '2 KB');
-    expect(find.textContaining('Stored on this device only'), findsOneWidget);
+    expect(find.textContaining('换机或卸载前'), findsOneWidget);
   });
 
   test('the folder is measured by part, all the way down; a missing one is empty', () async {

@@ -1,4 +1,4 @@
-// Tavern Assistant host interfaces answered by the engine: world books and their
+// 酒馆助手 host interfaces answered by the engine: world books and their
 // bindings, world info settings, presets, regexes to write, a script's buttons,
 // the character's card and picture, the synchronous macro and regex helpers,
 // initializeGlobal, and MVU's Mvu as a local module the engine's native MVU answers. A piece of
@@ -72,7 +72,7 @@ const _js = r'''
     return waitForGlobal(name,activeFront&&activeFront._dshGlobalScope||script&&script.globalScope);
   }
   share('initializeGlobal',initializeGlobal);share('waitGlobalInitialized',waitGlobalInitialized);
-  // The bundled zod and YAML, as SillyTavern Helper gives them: on every script's frame,
+  // The bundled zod and YAML, as 酒馆助手 gives them: on every script's frame,
   // and what waitGlobalInitialized('z') waits for.
   ['z','YAML'].forEach(function(n){if(window[n]!==undefined)initializeGlobal(n,window[n]);});
 
@@ -136,7 +136,7 @@ const _js = r'''
     return fb;
   }
 
-  // Macros, at once (substitudeMacros, as Tavern Helper spells it): from this
+  // Macros, at once (substitudeMacros, as 酒馆助手 spells it): from this
   // page's copy. {{get_message_variable::path}} and
   // {{format_message_variable::path}} read the message the caller is in (or
   // the latest); a path that is not there leaves the macro as written.
@@ -155,7 +155,7 @@ const _js = r'''
   share('formatAsTavernRegexedString',formatAsTavernRegexedString);
 
   // getTavernRegexes' copy: the engine's regexes for this context by source,
-  // in Tavern Helper's shape (its ST fields renamed). ST's old placement 0 is
+  // in 酒馆助手's shape (its ST fields renamed). ST's old placement 0 is
   // everywhere, for display and for the prompt, as the engine runs it.
   var regexPlaces={1:'user_input',2:'ai_output',3:'slash_command',5:'world_info',6:'reasoning'};
   function helperRegex(rule){
@@ -218,7 +218,7 @@ const _js = r'''
       var inLibrary={};both[0].items.forEach(function(i){if(i.raw&&i.raw.id!=null)inLibrary[i.raw.id]=i;});
       var inline={};both[1].items.forEach(function(i){if(i.raw&&i.raw.id!=null)inline[i.raw.id]=i;});
       var library=list.filter(function(h){return inLibrary[h.id];});
-      var rest=list.filter(function(h){return!inLibrary[h.id];});
+      var rest=list.filter(function(h){return !inLibrary[h.id];});
       var libraryItems=library.map(function(h){
         var old=inLibrary[h.id];return {engineId:old.engineId,raw:rawRegex(h,old.raw)};
       });
@@ -405,7 +405,7 @@ const _js = r'''
     if(e)['sticky','cooldown','delay'].forEach(function(k){if(e[k]!==undefined)f[k]=e[k]||0;});
     return f;
   }
-  // SillyTavern Helper's older lorebook entries (getLorebookEntries and kin).
+  // 酒馆助手's older lorebook entries (getLorebookEntries and kin).
   function toOldEntry(f){
     var h=toHelperEntry(f),pos=h.position.type;
     if(pos==='at_depth')pos='at_depth_as_'+h.position.role;
@@ -498,8 +498,8 @@ const _js = r'''
     return call('readBookBindings',{target:{scope:scope,targetId:targetId}}).then(function(cur){
       var want=edit(cur);
       return Promise.all([want.primary===undefined?Promise.resolve(cur.primary):refOf(want.primary)]
-.concat(want.additional===undefined?cur.additional.map(function(r){return Promise.resolve(r);}):want.additional.map(refOf)))
-.then(function(refs){
+        .concat(want.additional===undefined?cur.additional.map(function(r){return Promise.resolve(r);}):want.additional.map(refOf)))
+        .then(function(refs){
           return call('updateBookBindings',{expectedVersion:cur.version,
             edit:{scope:scope,targetId:targetId,primary:refs[0],additional:refs.slice(1).filter(Boolean)}});
         });
@@ -562,7 +562,7 @@ const _js = r'''
     if(now)return Promise.resolve(now);
     var book=name==null?'Chat Book '+id:String(name);
     return (bookExists(book)?Promise.resolve():call('createBook',{name:book,raw:{entries:{}}}))
-.then(function(){return rebindChatWorldbook(id,book);}).then(function(){return book;});
+      .then(function(){return rebindChatWorldbook(id,book);}).then(function(){return book;});
   });}
   function getLorebookSettings(){return clone((res.worldInfoSettings||{}).value||{});}
   // selected_global_lorebooks are which books are on globally: a binding.
@@ -617,11 +617,11 @@ const _js = r'''
    ['getLorebookEntries',watched(getLorebookEntries)],['setLorebookEntries',watched(setLorebookEntries)],
    ['createLorebookEntries',watched(createLorebookEntries)],['deleteLorebookEntries',watched(deleteLorebookEntries)],
    ['createLorebook',watched(function(name){return createWorldbook(name,[]);})],['deleteLorebook',watched(deleteWorldbook)]]
-.forEach(function(f){share(f[0],f[1]);});
+    .forEach(function(f){share(f[0],f[1]);});
 
-  // Presets (Tavern Helper's preset pages): 'in_use' is the chat's preset as it is
+  // Presets (酒馆助手's 预设 pages): 'in_use' is the chat's preset as it is
   // being used (written, it stays so until the chat is opened afresh); by
-  // name, the one kept in the library. In Tavern Helper's shape — settings,
+  // name, the one kept in the library. In 酒馆助手's shape — settings,
   // prompts in order, the prompts not in use, extensions — made from the
   // ST preset and written back over it, what it does not show kept.
   var SETTINGS={max_context:'openai_max_context',max_completion_tokens:'openai_max_tokens',reply_count:'n',
@@ -747,9 +747,9 @@ const _js = r'''
   });}
   [['getPresetNames',getPresetNames],['getLoadedPresetName',getLoadedPresetName],['getPreset',getPreset],
    ['replacePreset',watched(replacePreset)],['updatePresetWith',watched(updatePresetWith)],['setPreset',watched(setPreset)]]
-.forEach(function(f){share(f[0],f[1]);});
+    .forEach(function(f){share(f[0],f[1]);});
 
-  // The chat's character written (Tavern Helper's replaceCharacter /
+  // The chat's character written (酒馆助手's replaceCharacter /
   // updateCharacterWith): its card first, then a picture given as a Blob.
   // Those are two writes; the card kept and the picture not is said so.
   function base64Of(blob){

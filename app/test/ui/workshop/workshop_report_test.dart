@@ -50,23 +50,23 @@ Future<void> _send(WidgetTester tester, String reason) async {
 }
 
 void main() {
-  testWidgets('Form: title, work name and version on one line, reason and count, one submit button', (tester) async {
+  testWidgets('表单：标题、作品名和版本一行、原因和计数、一个提交按钮', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     await _open(tester, world);
 
     expect(find.text(zh.workshopReport), findsOneWidget);
-    expect(find.text(zh.workshopReportTarget('Cat', '1.0.0')), findsOneWidget);
+    expect(find.text(zh.workshopReportTarget('小猫', '1.0.0')), findsOneWidget);
     expect(find.text(zh.workshopReportReason), findsOneWidget);
     expect(find.text('0/2000'), findsOneWidget);
     expect(find.byType(FilledButton), findsOneWidget);
     expect(find.text(zh.workshopReportSubmit), findsOneWidget);
-    // Only says a moderator will look, promises no result.
+    // 只说审核员会看，不许诺结果。
     expect(find.text(zh.workshopReportNote), findsOneWidget);
     expectNoCodes(tester);
   });
 
-  testWidgets('Reason: not sent when empty; line breaks become spaces; counted by code point', (tester) async {
+  testWidgets('原因：没写不发；换行变成空格；按码点计数', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     await _open(tester, world);
@@ -76,23 +76,23 @@ void main() {
     expect(find.text(zh.workshopMineReasonEmpty), findsOneWidget);
     expect(world.client.reports, isEmpty);
 
-    await tester.enterText(find.byType(TextField), 'Copied someone else’s image\nwithout permission');
+    await tester.enterText(find.byType(TextField), '抄了别人的图\n没有授权');
     await tester.pump();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Copied someone else’s image without permission');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '抄了别人的图 没有授权');
     expect(find.text(zh.workshopMineReasonEmpty), findsNothing);
 
     await tester.enterText(find.byType(TextField), '😀😀');
     await tester.pump();
     expect(find.text('2/2000'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'chars' * 2001);
+    await tester.enterText(find.byType(TextField), '字' * 2001);
     await tester.tap(find.text(zh.workshopReportSubmit));
     await settle(tester, 3);
     expect(find.text(zh.workshopMineReasonTooLong('2000')), findsOneWidget);
     expect(world.client.reports, isEmpty);
   });
 
-  testWidgets('Not signed in: explains an account is needed, offers sign-in, no form', (tester) async {
+  testWidgets('没登录：说明要账号，给出登录，不给表单', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld(account: authSignedOut);
     await _open(tester, world);
@@ -108,7 +108,7 @@ void main() {
     expect(find.text('TEST-CODE'), findsOneWidget);
   });
 
-  testWidgets('Hasn’t agreed to hand over credentials yet: explanation first, the form comes only after agreeing', (tester) async {
+  testWidgets('还没同意交出凭据：先看说明，同意后才有表单', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld(consent: false);
     await _open(tester, world);
@@ -128,26 +128,26 @@ void main() {
     expect(find.text(zh.workshopReportSubmit), findsOneWidget);
   });
 
-  testWidgets('Delivered: sent once only, the sheet closes, one line of confirmation', (tester) async {
+  testWidgets('送达：只发一次，弹层收起，一句提示', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld();
     await _open(tester, world);
 
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     expect(find.text(zh.workshopReportDone), findsOneWidget);
     await settle(tester);
-    expect(world.client.reports, [(kind: 'pet', id: 'cat', version: '1.0.0', reason: 'Copied someone else’s image')]);
+    expect(world.client.reports, [(kind: 'pet', id: 'cat', version: '1.0.0', reason: '抄了别人的图')]);
     expect(find.byType(WorkshopReportSheet), findsNothing);
     expectNoCodes(tester);
   });
 
-  testWidgets('While sending: the button is disabled, no second send', (tester) async {
+  testWidgets('发送途中：按钮停用，不会发第二次', (tester) async {
     usePhoneView(tester);
     final answer = Completer<String>();
     final world = WorkshopPageWorld()..client.sendReport = (kind, id, version, reason) => answer.future;
     await _open(tester, world);
 
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     expect(find.text(zh.workshopReportSending), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
     expect(world.client.reports, hasLength(1));
@@ -158,20 +158,20 @@ void main() {
     expect(world.client.reports, hasLength(1));
   });
 
-  testWidgets('Explicitly rejected: a plain-language line, no error code, can submit again', (tester) async {
+  testWidgets('被明确拒绝：一句人话，没有错误码，可以再提交', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()
       ..client.sendReport = (kind, id, version, reason) async => throw const WorkshopException('workshop_rate_limited');
     await _open(tester, world);
 
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     await settle(tester, 3);
     expect(find.text(zh.workshopErrorRateLimited), findsOneWidget);
     expect(find.byType(WorkshopReportSheet), findsOneWidget);
     expect(find.text(zh.workshopReportDone), findsNothing);
     expectNoCodes(tester);
 
-    // The server does not accept this reason: the error is under the field.
+    // 服务端不收这段原因：错在字段下面。
     world.client.sendReport = (kind, id, version, reason) async => throw const WorkshopException('workshop_bad_reason');
     await tester.tap(find.text(zh.workshopReportSubmit));
     await settle(tester, 3);
@@ -187,12 +187,12 @@ void main() {
     expect(find.byType(WorkshopReportSheet), findsNothing);
   });
 
-  testWidgets('Result unknown: says it may have arrived and resending may duplicate; only tapping that button returns to the form, and returning doesn’t auto-send', (tester) async {
+  testWidgets('结果未知：说可能已收到、再发可能重复；点了那个按钮才回到表单，回到表单也不自动发', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()..client.sendReport = (kind, id, version, reason) async => throw _lost;
     final container = await _open(tester, world);
 
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     await settle(tester, 3);
     expect(find.text(zh.workshopReportUnknownTitle), findsOneWidget);
     expect(find.text(zh.workshopReportUnknownMessage), findsOneWidget);
@@ -208,10 +208,10 @@ void main() {
     final shown = container.read(workshopReportProvider).attempt;
     await tester.tap(find.text(zh.workshopReportUnknownAgain));
     await settle(tester, 3);
-    // It only starts a new one: what was written is still there, nothing was sent.
+    // 只是开始新的一次：原来写的还在，什么都没发。
     expect(container.read(workshopReportProvider).phase, WorkshopReportPhase.idle);
     expect(shown, isNotNull);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Copied someone else’s image');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '抄了别人的图');
     expect(world.client.reports, hasLength(1));
 
     world.client.sendReport = null;
@@ -221,11 +221,11 @@ void main() {
     expect(find.byType(WorkshopReportSheet), findsNothing);
   });
 
-  testWidgets('After an unknown result, close and reopen: still explains first, can’t resend straight away', (tester) async {
+  testWidgets('结果未知后关掉再打开：还是先说明，不能直接再发', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()..client.sendReport = (kind, id, version, reason) async => throw _lost;
     await _open(tester, world);
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     await settle(tester, 3);
 
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -237,20 +237,20 @@ void main() {
     expect(find.text(zh.workshopReportSubmit), findsNothing);
     expect(world.client.reports, hasLength(1));
 
-    // After the explanation it returns to the form, bringing back the last reason written.
+    // 说明后回到表单，带回上次写的原因。
     await tester.tap(find.text(zh.workshopReportUnknownAgain));
     await settle(tester, 3);
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Copied someone else’s image');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '抄了别人的图');
     expect(world.client.reports, hasLength(1));
   });
 
-  testWidgets('The last unknown report was for another work: says plainly which one', (tester) async {
+  testWidgets('上一次未知的举报是别的作品：说清是哪一个', (tester) async {
     usePhoneView(tester);
     final world = WorkshopPageWorld()..client.sendReport = (kind, id, version, reason) async => throw _lost;
     await tester.pumpWidget(world.app(const Scaffold(body: SizedBox())));
     await settle(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    await container.read(workshopReportProvider.notifier).submit(_other(), 'Another issue');
+    await container.read(workshopReportProvider.notifier).submit(_other(), '别的问题');
     expect(container.read(workshopReportProvider).phase, WorkshopReportPhase.unknown);
 
     unawaited(showWorkshopReportSheet(tester.element(find.byType(Scaffold)), personalEntry()));
@@ -267,17 +267,17 @@ void main() {
     expect(world.client.reports, hasLength(1));
   });
 
-  testWidgets('While another report is still sending, this one can’t be sent; once it finishes this one sends as usual, no need to reopen the sheet', (tester) async {
+  testWidgets('另一条举报还在发时这里发不出去；它结束后这一条照常发，不用重开弹层', (tester) async {
     usePhoneView(tester);
     final gate = Completer<String>();
     final world = WorkshopPageWorld();
     world.client.sendReport = (kind, id, version, reason) =>
         id == _other().metadata.id ? gate.future : Future.value('r-2');
     final container = await _open(tester, world);
-    await tester.enterText(find.byType(TextField), 'Copied someone else’s image');
+    await tester.enterText(find.byType(TextField), '抄了别人的图');
 
-    // While the form is open, another report has no result yet: the button is disabled, nothing is sent.
-    unawaited(container.read(workshopReportProvider.notifier).submit(_other(), 'Another issue'));
+    // 表单开着时，另一条举报还没有结果：按钮停用，什么也不发。
+    unawaited(container.read(workshopReportProvider.notifier).submit(_other(), '别的问题'));
     await settle(tester);
     expect(world.client.reports, hasLength(1));
     expect(find.text(zh.workshopReportSubmit), findsNothing);
@@ -285,7 +285,7 @@ void main() {
     await tester.pump();
     expect(world.client.reports, hasLength(1));
 
-    // That one finished (success): it is not this item's report, the sheet does not accept it and does not block this one.
+    // 那一条结束了（成功）：它不是这一项的举报，弹层不收，也不挡这一条。
     gate.complete('r-1');
     await settle(tester);
     expect(find.byType(WorkshopReportSheet), findsOneWidget);
@@ -295,18 +295,18 @@ void main() {
     await settle(tester);
     expect(find.text(zh.workshopErrorBusy), findsNothing);
     expect(world.client.reports, hasLength(2));
-    expect(world.client.reports.last.reason, 'Copied someone else’s image');
+    expect(world.client.reports.last.reason, '抄了别人的图');
     expect(find.byType(WorkshopReportSheet), findsNothing);
     await tester.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('360dp wide, font size 1.3: neither the form nor the unknown-result explanation overflows', (tester) async {
+  testWidgets('360dp 宽、字号 1.3：表单和未知说明都不溢出', (tester) async {
     useNarrowLargeText(tester);
     final world = WorkshopPageWorld()..client.sendReport = (kind, id, version, reason) async => throw _lost;
     await _open(tester, world);
     expect(tester.takeException(), isNull);
 
-    await _send(tester, 'Copied someone else’s image');
+    await _send(tester, '抄了别人的图');
     await settle(tester, 3);
     expect(find.text(zh.workshopReportUnknownTitle), findsOneWidget);
     expect(tester.takeException(), isNull);

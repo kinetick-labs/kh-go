@@ -426,7 +426,7 @@ def build_font(names, codepoints):
     })
     fb.setupOS2(version=4, sTypoAscender=EM, sTypoDescender=0, sTypoLineGap=0,
                 usWinAscent=EM, usWinDescent=0, fsSelection=0x80 | 0x40,  # USE_TYPO_METRICS | REGULAR
-                achVendID='KH Go ', fsType=0)
+                achVendID='DSH ', fsType=0)
     fb.setupPost(keepGlyphNames=True)
     fb.setupMaxp()
     # Fixed dates keep the bytes reproducible.

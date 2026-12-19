@@ -12,20 +12,20 @@ import 'beam_painter.dart';
 
 export 'beam_data.dart' show BeamPalette, BorderBeamColorVariant, BorderBeamSize, BorderBeamTheme;
 
-/// A light traveling along the border (port of Libraries.dev Border beam). Wraps [child] without changing its layout.
+/// 沿边框走的一道光（Libraries.dev Border beam 的移植）。包住 [child]，不改它的布局。
 ///
-/// Usage follows original library:
-/// - Work that takes more than 3 seconds (streaming reply output, agent running): wrap the input box, `size: md` or `line`,
-///   [active] hooks up the real state; no light for short waits.
-/// - Highlight a button: `size: pulseInner`; highlight an input field: `size: pulseOutside`.
+/// 用法照原库：
+/// - 等待超过 3 秒的工作（回复流式输出、代理在跑）：包住输入框，`size: md` 或 `line`，
+///   [active] 接真实的状态；短等待不要光。
+/// - 突出一个按钮：`size: pulseInner`；突出一个输入框：`size: pulseOutside`。
 ///
-/// The glow is drawn above the child (pulseOutside's halo is drawn below and overflows the bounds; the child must have an opaque background,
-/// the outer layer must not clip either). Except for pulseOutside, the glow is clipped inside the rounded rectangle of [borderRadius]; the corner radius must
-/// Matches the child widget's own corner radius; the original library reads it automatically, here it must be passed.
+/// 光画在子组件上面（pulseOutside 的光晕画在下面并溢出边界，子组件要有不透明背景，
+/// 外层也不能裁剪）。除 pulseOutside 外，光都裁在 [borderRadius] 的圆角矩形里；圆角要
+/// 和子组件自己的圆角一致，原库能自动读，这里得传。
 ///
-/// When [colorVariant] isn't passed, the colors follow the theme's primary color (the rotating family drifts only slightly around the primary hue; the breathing family doesn't shift hue);
-/// Light/dark follows `Theme.of(context).brightness`. When the system requests reduced motion, draw only one still frame of light; the switch does not fade.
-/// Several mask and blur layers are redrawn every frame; put only a few on a screen, and turn off [active] when done.
+/// 不传 [colorVariant] 时配色跟主题主色走（旋转族只在主色左右小幅漂移，呼吸族不转色相）；
+/// 深浅色跟 `Theme.of(context).brightness`。系统要求减少动画时只画一帧静止的光，开关不渐变。
+/// 每帧要重画几层遮罩和模糊，一屏只放几个，用完把 [active] 关掉。
 class BorderBeam extends StatefulWidget {
   const BorderBeam({
     super.key,

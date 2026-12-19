@@ -42,7 +42,7 @@ void main() {
       expect(partials, isNotEmpty);
       expect(finals, hasLength(2));
       for (final result in finals) {
-        expect(result.text, contains('First type'));
+        expect(result.text, contains('第一种'));
         expect(result.text.toUpperCase(), contains('ALWAYS'));
       }
       expect(asr.active, isFalse);

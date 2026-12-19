@@ -68,7 +68,7 @@ void main() {
       expect(book.recipeFor('main')!.stretch, IslandStretch.child);
       expect(book.recipeFor('conversation.input.dock')!.forms, {IslandForm.panel});
       expect(book.recipeFor('shell.overlay')!.forms, {IslandForm.overlay});
-      expect(book.labels['pluginsBack'], contains('Back to plugins'));
+      expect(book.labels['pluginsBack'], contains('返回插件'));
     });
 
     test('settings: official ids directly, third-party by label', () {
@@ -76,10 +76,10 @@ void main() {
         'web': {'settings': 'models'},
       });
       expect(book.targetFor(_spec('settings.section', cell: 'pet')), isNull, reason: 'nothing to find it by');
-      expect(book.targetFor(_spec('settings.section', cell: 'pet'), labels: ['Desktop pet settings', ' ']), {
+      expect(book.targetFor(_spec('settings.section', cell: 'pet'), labels: ['桌宠配置', ' ']), {
         'web': {'settings': true},
         'then': {
-          'settings': ['Desktop pet settings'],
+          'settings': ['桌宠配置'],
         },
       });
       expect(book.targetFor(_spec('settings.section', cell: 'pet'), labels: ['Desktop\n  pet', '\t']), {
@@ -132,12 +132,12 @@ void main() {
       expect(
         book.targetFor(
           _spec('sidebar.right.pane.tab', cell: 'pet-chat', session: 's1'),
-          labels: ['Pet'],
+          labels: ['宠物'],
         ),
         {
           'session': 's1',
           'then': {
-            'rightbar': ['Pet'],
+            'rightbar': ['宠物'],
           },
         },
       );
@@ -278,7 +278,7 @@ void main() {
       expect(seen.first, '/dsh-go/v1/inventory cookie=null');
     });
 
-    test('launch URL is the web version one', () {
+    test('launch URL is the 网页版 one', () {
       expect(islandLaunchUri('http://127.0.0.1:3080', 't0k').toString(), 'http://127.0.0.1:3080/?token=t0k');
     });
   });

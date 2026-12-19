@@ -1,5 +1,5 @@
 // What sits where the composer would in a conversation that can't take
-// messages (a one-shot subagent: KH Go Web shows it read-only).
+// messages (a one-shot subagent: DSH Web shows it read-only).
 
 import 'package:flutter/material.dart';
 

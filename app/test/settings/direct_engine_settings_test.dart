@@ -45,7 +45,7 @@ void main() {
     WidgetTester tester,
     _Runtime runtime,
     _Bridge bridge, {
-    Locale locale = AppLocale.en,
+    Locale locale = AppLocale.zhCN,
     double scale = 1,
   }) async {
     tester.view.physicalSize = const Size(320, 800);
@@ -88,7 +88,7 @@ void main() {
       ),
       bridge,
     );
-    final entry = find.text(lookupL10n(AppLocale.en).phoneReturnCompatible);
+    final entry = find.text(lookupL10n(AppLocale.zhCN).phoneReturnCompatible);
     expect(entry, findsOneWidget);
     await tester.tap(entry);
     await tester.pump();
@@ -116,7 +116,7 @@ void main() {
       bridge,
     );
     // Already compatible: the switch's hint says so, no second way back.
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     expect(find.text(l10n.phoneReturnCompatible), findsNothing);
     expect(tile(tester).subtitle, l10n.phoneDirectCompatibleHint);
     expect(tile(tester).value, isTrue);
@@ -140,7 +140,7 @@ void main() {
       ),
       _Bridge(),
     );
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     expect(find.text(l10n.phoneReturnCompatible), findsNothing);
     expect(tile(tester).subtitle, l10n.phoneDirectSafeHint);
     expect(tile(tester).onChanged, isNotNull);
@@ -172,7 +172,7 @@ void main() {
     await show(tester, _Runtime(status), _Bridge());
     expect(tile(tester).value, isTrue);
     expect(tile(tester).onChanged, isNull);
-    expect(find.text(lookupL10n(AppLocale.en).phoneDirectCompatibleHint), findsOneWidget);
+    expect(find.text(lookupL10n(AppLocale.zhCN).phoneDirectCompatibleHint), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -189,7 +189,7 @@ void main() {
     final runtime = _Runtime(fellBack);
     final bridge = _Bridge();
     await show(tester, runtime, bridge);
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     expect(tile(tester).value, isFalse);
     expect(tile(tester).subtitle, l10n.phoneDirectFailedHint);
     expect(find.text(l10n.phoneReturnCompatible), findsNothing);
@@ -227,7 +227,7 @@ void main() {
       ),
       _Bridge(),
     );
-    expect(tile(tester).subtitle, lookupL10n(AppLocale.en).phoneDirectFailedHint);
+    expect(tile(tester).subtitle, lookupL10n(AppLocale.zhCN).phoneDirectFailedHint);
     expect(tile(tester).onChanged, isNull);
   });
 
@@ -279,7 +279,7 @@ void main() {
     await tester.tap(find.byType(Switch).first);
     await tester.pumpAndSettle();
     expect(tile(tester).value, isFalse);
-    expect(find.text(lookupL10n(AppLocale.en).phoneDirectChangeFailed), findsOneWidget);
+    expect(find.text(lookupL10n(AppLocale.zhCN).phoneDirectChangeFailed), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -289,7 +289,7 @@ void main() {
   testWidgets('tawcroot switch is off by default and turns on through the bridge', (tester) async {
     final bridge = _Bridge();
     await show(tester, _Runtime(const RuntimeStatus(phase: RuntimePhase.installed, tawcEngineAvailable: true)), bridge);
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     expect(tawcTile(tester).value, isFalse);
     expect(tawcTile(tester).subtitle, l10n.phoneTawcHint);
     await tester.tap(find.byType(Switch).last);
@@ -299,7 +299,7 @@ void main() {
   });
 
   testWidgets('tawcroot switch explains a build without it and a failed start', (tester) async {
-    final l10n = lookupL10n(AppLocale.en);
+    final l10n = lookupL10n(AppLocale.zhCN);
     final runtime = _Runtime(const RuntimeStatus(phase: RuntimePhase.installed));
     await show(tester, runtime, _Bridge());
     expect(tawcTile(tester).subtitle, l10n.phoneTawcUnavailable);

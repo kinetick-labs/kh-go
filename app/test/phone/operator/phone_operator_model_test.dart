@@ -129,7 +129,7 @@ void main() {
     expect(cancellations, [true]);
     expect(client.closed, isTrue);
     expect(result.completed, isFalse);
-    expect(result.reason, contains('Time budget'));
+    expect(result.reason, contains('时间预算'));
   });
 
   test('prelaunch is notified after send starts without waiting for response headers', () async {
@@ -542,7 +542,7 @@ void main() {
   test('SSE data is reassembled across UTF8 byte and event line boundaries', () async {
     final bytes = utf8.encode(
       'data: {"type":"content_block_delta",\n'
-      'data: "delta":{"type":"text_delta","text":"Hello"}}\n\n'
+      'data: "delta":{"type":"text_delta","text":"你好"}}\n\n'
       'data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n\n'
       'data: {"type":"message_stop"}\n\n',
     );
@@ -556,7 +556,7 @@ void main() {
         ),
       ),
     );
-    expect(await _stream(client, ProviderApi.anthropicMessages).toList(), ['Hello']);
+    expect(await _stream(client, ProviderApi.anthropicMessages).toList(), ['你好']);
   });
 
   test('cancel closes the physical request and does not expose late text', () async {

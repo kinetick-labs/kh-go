@@ -3,9 +3,9 @@
 // in the skill folder).
 //
 // - On-device engine: written into `$DSH_HOME/skills/dsh-go-ui/` each time the
-//   engine comes up. KH Go watches that root, so the skill appears without a
+//   engine comes up. DSH watches that root, so the skill appears without a
 //   restart. The app keeps the folder current while SKILL.md carries the
-//   managed line (a YAML comment inside the front matter — KH Go only reads a
+//   managed line (a YAML comment inside the front matter — DSH only reads a
 //   skill whose first line is `---`); once the person deletes that line the
 //   folder is theirs.
 // - Remote hosts: only after the person confirms ([UiSkillRemoteInstaller]):
@@ -57,7 +57,7 @@ const companionAdaptSkillName = 'companion-adapt';
 const petThemeSkillName = 'pet-theme';
 
 /// The full manual for visual replies (```dsh-ui cards, ```dsh-app mini apps).
-/// Installed whatever the Visual replies setting: a folder the app wrote is never
+/// Installed whatever the 可视化回复 setting: a folder the app wrote is never
 /// taken back, so the setting gates it in the skill's own `whenToUse` and in
 /// the AGENTS.md section that points to it (written only while it is on).
 const visualSkillName = 'dsh-go-visual';
@@ -82,7 +82,7 @@ class UiSkillBundle {
 
   String get skillMd => files['SKILL.md'] ?? '';
 
-  /// SKILL.md last, so KH Go never sees the skill before its files.
+  /// SKILL.md last, so DSH never sees the skill before its files.
   List<MapEntry<String, String>> get writeOrder => [
     ...files.entries.where((e) => e.key != 'SKILL.md'),
     ...files.entries.where((e) => e.key == 'SKILL.md'),
@@ -135,7 +135,7 @@ enum UiSkillInstallResult {
   /// The person took the folder over (managed line removed): left alone.
   userOwned,
 
-  /// KH Go home doesn't exist yet (the engine never ran).
+  /// DSH home doesn't exist yet (the engine never ran).
   noHome,
 }
 

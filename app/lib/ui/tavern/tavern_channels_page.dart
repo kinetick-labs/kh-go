@@ -1,4 +1,4 @@
-// Tavern settings › Channels: which endpoint the tavern talks to. DeepSeek's own is
+// 酒馆设置 › 渠道: which endpoint the tavern talks to. DeepSeek's own is
 // built in (the app's key); the person adds any OpenAI-compatible one with
 // its Base URL, key and model, the model typed or picked from its /models.
 
@@ -138,7 +138,7 @@ class _TavernChannelEditPageState extends ConsumerState<TavernChannelEditPage> {
   /// The stored key of the channel being edited, so the field can say so.
   bool _keyStored = false;
 
-  /// Clear was tapped: saving removes the stored key.
+  /// 清除 was tapped: saving removes the stored key.
   bool _clearKey = false;
 
   @override
@@ -175,7 +175,7 @@ class _TavernChannelEditPageState extends ConsumerState<TavernChannelEditPage> {
   Future<String?> _currentKey() async {
     final typed = _key.text.trim();
     if (typed.isNotEmpty) return typed;
-    // Clear tapped: the channel will have none, so neither does the lookup.
+    // 清除 tapped: the channel will have none, so neither does the lookup.
     if (_clearKey) return null;
     final channel = widget.channel;
     return channel == null ? null : ref.read(tavernChannelKeysProvider).read(channel.id);
@@ -540,8 +540,8 @@ class _ModelPickerState extends State<_ModelPicker> {
   }
 }
 
-/// Tavern Settings › Auxiliary model: where Director, picking who speaks in a group and secrets
-/// go. Auto leaves it to the engine (the main channel; DeepSeek's flash on
+/// 酒馆设置 › 辅助模型: where 导演, picking who speaks in a group and secrets
+/// go. 自动 leaves it to the engine (the main channel; DeepSeek's flash on
 /// DeepSeek); a cheaper channel saves on them.
 class TavernAuxiliaryTile extends ConsumerWidget {
   const TavernAuxiliaryTile({super.key});

@@ -3,7 +3,7 @@
 //
 //   node settings_page_harness.mjs <bridge.js> <scenario JSON>
 //
-// KH Go Web: sidebar Settings, or Account menu -> Settings; a portal dialog
+// DSH Web: sidebar Settings, or Account menu -> Settings; a portal dialog
 // [data-shortcut-modal=settings] with nav buttons (labels in spans, no ids).
 // Selecting a section updates aria-current and the section content later.
 //
@@ -124,8 +124,8 @@ const button = (label, name, onClick, attrs = {}, icon) => {
 
 const sections = s.sections || [];
 const english = s.locale === 'en';
-const settingsName = english ? 'Settings' : 'Settings';
-const accountName = english ? 'Account menu' : 'Account menu';
+const settingsName = english ? 'Settings' : '设置';
+const accountName = english ? 'Account menu' : '账号菜单';
 let activeId = s.active ?? sections[0]?.id ?? 'general';
 let dialogRequestedAt = s.opened ? t0 - (s.dialogMs ?? 16) : null;
 let menuRequestedAt = null;

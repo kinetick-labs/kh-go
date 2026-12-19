@@ -97,7 +97,7 @@ void main() {
     expect(await h.engine.readVariables(h.chatId), {'route': 'B2'});
   });
 
-  test('selection restores local and KH Go state without rerunning once rules or changing sibling audits', () async {
+  test('selection restores local and DSH state without rerunning once rules or changing sibling audits', () async {
     final h = await _open(thinking: false);
     final chat = await _stateChat(h);
     final a = await _run(h, h.engine.send(chat, '{{setvar::route::A}}Q'), 'A');

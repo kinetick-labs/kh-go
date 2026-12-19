@@ -1,7 +1,7 @@
-// Native mirror of the official Automated tasks page (`dsh-client-ui-schedule`):
-// the Host's task catalog with an All / Enabled / Ended filter,  "New", and a
-// detail page with the rule, the instruction, Edit (name, instruction, run
-// time: `schedule/update`), Run now, the run history and delete. A new task
+// Native mirror of the official 自动化任务 page (`dsh-client-ui-schedule`):
+// the Host's task catalog with an 全部 / 已开启 / 已结束 filter, 「新建」, and a
+// detail page with the rule, the instruction, 编辑 (name, instruction, run
+// time: `schedule/update`), 立即运行, the run history and delete. A new task
 // is created by its conversation's model (`schedule_create`), from the exact
 // request the editor writes (schedule_editor/).
 

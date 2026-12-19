@@ -67,7 +67,7 @@ class _InputPhone {
               {
                 'type': 'content_block_delta',
                 'index': 0,
-                'delta': {'type': 'text_delta', 'text': 'Original wording checked; no new entries.'},
+                'delta': {'type': 'text_delta', 'text': '原话已检查，没有新增条目。'},
               },
               {'type': 'content_block_stop', 'index': 0},
               {
@@ -116,7 +116,7 @@ class _InputPhone {
 }
 
 void main() {
-  for (final entry in {'whitespace': 'Original words ${' ' * 100000}', 'emoji': '🙂' * 10000}.entries) {
+  for (final entry in {'whitespace': '原话${' ' * 100000}', 'emoji': '🙂' * 10000}.entries) {
     test('${entry.key}: oversized raw source stays exact without an auxiliary POST or a format retry', () async {
       final phone = _InputPhone();
       try {
@@ -146,7 +146,7 @@ void main() {
     // The Messages envelope now includes the actual tool definitions. This
     // shorter whole source keeps the same repeated escaping categories; no
     // saved source is shortened or split to make a request fit.
-    final raw = '  Original words🙂: ${'\\"\t\n' * 128}';
+    final raw = '  原话🙂：${'\\"\t\n' * 128}';
     try {
       phone.store.submitMessage(
         id: 'source',

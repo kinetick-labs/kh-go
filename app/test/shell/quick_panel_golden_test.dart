@@ -1,4 +1,4 @@
-// Golden screenshots of Quick access over the real chat, and of the sheet that picks
+// Golden screenshots of 快捷入口 over the real chat, and of the sheet that picks
 // its rows: at a phone's width, then at 320 dp with 1.3× text, some in English
 // (its labels are the longest), every destination listed.
 //

@@ -1,7 +1,7 @@
 // The drawer's workspace switcher: one quiet row above the conversations
-// ( "All conversations ⌄"  /  "dsh-app ⌄") that opens a sheet of the host's workspaces —
-// pinned first, then groups, then the rest — with "Add workspace" and
-//  "Manage workspace". Picking one filters the drawer and new conversations start
+// (「全部对话 ⌄」 / 「dsh-app ⌄」) that opens a sheet of the host's workspaces —
+// pinned first, then groups, then the rest — with 「添加工作区」 and
+// 「管理工作区」. Picking one filters the drawer and new conversations start
 // there (official sidebar: `dsh-client-ui-workspace`).
 
 import 'package:flutter/material.dart';
@@ -102,7 +102,7 @@ class WorkspaceSwitcher extends ConsumerWidget {
 
 enum _SheetAction { add, manage }
 
-///  "Workspace": All Conversations, the host's workspaces,  "Add Workspace",  "Manage Workspaces".
+/// 「工作区」: 全部对话, the host's workspaces, 「添加工作区」, 「管理工作区」.
 Future<void> showWorkspaceSheet(BuildContext context, {required VoidCallback onManage}) async {
   final action = await showAppSheet<_SheetAction>(
     context,
@@ -293,7 +293,7 @@ class _ChoiceRow extends StatelessWidget {
           title: title,
           subtitle: subtitle,
           meta: count == 0 ? null : '$count',
-          // The ✓'s ink ends on the edge "Manage workspaces" 's › ends on.
+          // The ✓'s ink ends on the edge 「管理工作区」's › ends on.
           trailing: RowCheck(visible: selected),
           onTap: onTap,
         ),

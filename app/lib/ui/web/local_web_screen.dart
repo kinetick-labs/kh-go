@@ -20,11 +20,11 @@ import '../theme/theme.dart';
 import 'web_target.dart';
 import 'web_view_page.dart';
 
-/// `http://127.0.0.1:3080/?token=…` — the official KH Go Web UI's launch URL.
+/// `http://127.0.0.1:3080/?token=…` — the official DSH Web UI's launch URL.
 Uri localWebUri(String baseUrl, String token) =>
     Uri.parse(baseUrl).replace(path: '/', queryParameters: {'token': token});
 
-/// The official KH Go Web UI served by the local engine: the fallback for anything
+/// The official DSH Web UI served by the local engine: the fallback for anything
 /// the native UI doesn't do yet (plugins, advanced settings…).
 class LocalWebScreen extends ConsumerWidget {
   const LocalWebScreen({super.key, this.target, this.handle, this.link, this.onSession});
@@ -32,7 +32,7 @@ class LocalWebScreen extends ConsumerWidget {
   /// Page to land on (a session, a panel, a settings section…).
   final DshWebTarget? target;
 
-  /// Web mode: the page is the app's home; [handle] takes the back button's
+  /// 网页模式: the page is the app's home; [handle] takes the back button's
   /// seat (and a place in the engine page's bar while the engine is down).
   final Widget Function(double size)? handle;
 
@@ -90,7 +90,7 @@ class _NotRunning extends ConsumerWidget {
         GlassIconButton(
           icon: AppIcons.engine,
           tooltip: context.l10n.webEngineStatus,
-          // As the home (web mode) it stays underneath; as a page it gives way.
+          // As the home (网页模式) it stays underneath; as a page it gives way.
           onPressed: () {
             final route = MaterialPageRoute<void>(builder: (_) => const EngineScreen());
             final navigator = Navigator.of(context);

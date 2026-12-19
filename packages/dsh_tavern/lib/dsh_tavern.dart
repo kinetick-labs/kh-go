@@ -1,4 +1,4 @@
-/// The tavern: SillyTavern-compatible role play that runs on the phone.
+/// The tavern (酒馆): SillyTavern-compatible role play that runs on the phone.
 /// Design: docs/design/roleplay.md.
 library;
 

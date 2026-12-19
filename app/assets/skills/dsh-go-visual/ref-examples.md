@@ -1,83 +1,83 @@
-# Example cards
+# 示例卡片
 
-Each one has passed the app's parser check (with no warnings at all), so you can copy and adapt them. In a real reply, give the conclusion in a sentence or two before the card; replace the numbers with the user's real data and put estimates in `caption`.
+每张都经过 App 的解析器校验（没有任何问题提示），可以照着改。真实回复里，卡片前面先用一两句话给出结论；数字换成用户的真实数据，估算写进 `caption`。
 
-## 1. Study · projectile demo (interactive card + plot)
+## 1. 学习 · 斜抛演示（交互卡 + plot）
 
-The sliders change the angle and speed; the trajectory, landing point and the two numbers update on the spot. The curve is drawn only up to the landing point (the curve's own `x` domain).
+滑块改角度和速度，轨迹、落点和两个数字当场跟着变；曲线只画到落点（曲线自己的 `x` 定义域）。
 
 ```dsh-ui
-{"v":2,"type":"stack","title":"Projectile motion: same speed, 45° travels farthest","data":{"speed":12,"deg":45},"calc":{"rad":"deg*pi/180","R":"speed^2*sin(2*rad)/9.8","H":"(speed*sin(rad))^2/19.6"},"children":[{"type":"row","children":[{"type":"metric","label":"Range","value":{"=":"R","suffix":" m","digits":1}},{"type":"metric","label":"Max height","value":{"=":"H","suffix":" m","digits":1}}]},{"type":"plot","x":[0,24],"y":[0,12],"fn":[{"fn":"x*tan(rad)-9.8*x^2/(2*speed^2*cos(rad)^2)","name":"Trajectory","x":[0,{"=":"R"}]}],"marks":[{"x":{"=":"R/2"},"y":{"=":"H"},"label":"Highest point"},{"x":{"=":"R"},"y":0,"label":"Landing point"}],"xLabel":"Distance m","yLabel":"Height m","caption":"Air resistance ignored; g = 9.8"},{"type":"slider","label":"Angle","bind":"deg","min":15,"max":75,"step":5,"unit":"°"},{"type":"slider","label":"Initial speed","bind":"speed","min":5,"max":15,"step":1,"unit":"m/s"}]}
+{"v":2,"type":"stack","title":"斜抛：同样的速度，45° 飞得最远","data":{"speed":12,"deg":45},"calc":{"rad":"deg*pi/180","R":"speed^2*sin(2*rad)/9.8","H":"(speed*sin(rad))^2/19.6"},"children":[{"type":"row","children":[{"type":"metric","label":"射程","value":{"=":"R","suffix":" m","digits":1}},{"type":"metric","label":"最高","value":{"=":"H","suffix":" m","digits":1}}]},{"type":"plot","x":[0,24],"y":[0,12],"fn":[{"fn":"x*tan(rad)-9.8*x^2/(2*speed^2*cos(rad)^2)","name":"轨迹","x":[0,{"=":"R"}]}],"marks":[{"x":{"=":"R/2"},"y":{"=":"H"},"label":"最高点"},{"x":{"=":"R"},"y":0,"label":"落点"}],"xLabel":"距离 m","yLabel":"高度 m","caption":"忽略空气阻力，g 取 9.8"},{"type":"slider","label":"角度","bind":"deg","min":15,"max":75,"step":5,"unit":"°"},{"type":"slider","label":"初速度","bind":"speed","min":5,"max":15,"step":1,"unit":"m/s"}]}
 ```
 
-## 2. Learning · Quiz (quiz)
+## 2. 学习 · 小测（quiz）
 
-Questions are graded right or wrong on the phone on the spot, without spending tokens; when there are multiple correct answers, write an array in `answer`.
+题目在手机上当场判对错，不花 token；多个正确答案时 `answer` 写数组。
 
 ```dsh-ui
-{"v":2,"type":"stack","title":"Redox · Quiz","children":[{"type":"quiz","question":"Which of the following reactions is a redox reaction?","options":["CaCO₃ decomposes at high temperature","Zn + H₂SO₄ → ZnSO₄ + H₂↑","NaOH + HCl → NaCl + H₂O","CO₂ + H₂O → H₂CO₃"],"answer":1,"explain":"Zinc goes from oxidation state 0 to +2, hydrogen goes from +1 to 0: there is a change in oxidation state."},{"type":"quiz","question":"Which of the following substances often act as an **oxidizing agent** in reactions? (Select all that apply)","options":["O₂","KMnO₄","H₂","Concentrated H₂SO₄"],"answer":[0,1,3],"explain":"H₂ usually acts as a reducing agent."}]}
+{"v":2,"type":"stack","title":"氧化还原 · 小测","children":[{"type":"quiz","question":"下列反应中，属于氧化还原反应的是？","options":["CaCO₃ 高温分解","Zn + H₂SO₄ → ZnSO₄ + H₂↑","NaOH + HCl → NaCl + H₂O","CO₂ + H₂O → H₂CO₃"],"answer":1,"explain":"锌从 0 价升到 +2 价，氢从 +1 价降到 0 价：有化合价变化。"},{"type":"quiz","question":"下列物质在反应中常作**氧化剂**的是？（多选）","options":["O₂","KMnO₄","H₂","浓 H₂SO₄"],"answer":[0,1,3],"explain":"H₂ 通常作还原剂。"}]}
 ```
 
-## 3. Study · check-in heatmap (static card)
+## 3. 学习 · 打卡热力图（静态卡）
 
-The title is the conclusion; two or three numbers first, the heatmap after.
+标题就是结论；两三个数字在前，热力图在后。
 
 ```dsh-ui
-{"type":"stack","title":"22 hours studied over the last 6 weeks, less on weekends","children":[{"type":"row","children":[{"type":"metric","label":"Weekday average","value":"35 min"},{"type":"metric","label":"Weekend average","value":"22 min","tone":"warn"}]},{"type":"chart","kind":"heatmap","x":["Week 1","Week 2","Week 3","Week 4","Week 5","Week 6"],"y":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"values":[[30,45,40,50,35,60],[20,0,35,40,30,45],[40,50,45,30,50,40],[0,30,20,45,40,35],[25,40,60,30,0,50],[0,0,90,0,60,0],[60,0,30,0,0,20]],"unit":"minutes"}]}
+{"type":"stack","title":"近 6 周学了 22 小时，周末偏少","children":[{"type":"row","children":[{"type":"metric","label":"工作日日均","value":"35 分钟"},{"type":"metric","label":"周末日均","value":"22 分钟","tone":"warn"}]},{"type":"chart","kind":"heatmap","x":["第1周","第2周","第3周","第4周","第5周","第6周"],"y":["一","二","三","四","五","六","日"],"values":[[30,45,40,50,35,60],[20,0,35,40,30,45],[40,50,45,30,50,40],[0,30,20,45,40,35],[25,40,60,30,0,50],[0,0,90,0,60,0],[60,0,30,0,0,20]],"unit":"分钟"}]}
 ```
 
-## 4. Personal finance · Mortgage calculator (interactive card)
+## 4. 理财 · 房贷计算器（交互卡）
 
-Formulas are written in `calc` and evaluated in order; the ring chart's values are formulas too and change with the slider. The estimation basis is written in `caption`.
+公式写在 `calc` 里按顺序算；环形图的数值也是公式，跟着滑块变。估算口径写在 `caption`。
 
 ```dsh-ui
-{"v":2,"type":"stack","title":"Mortgage payment","data":{"loan":100,"rate":3.1,"years":"30"},"calc":{"r":"rate/1200","n":"years*12","k":"(1+r)^n","pay":"loan*10000*r*k/(k-1)","interest":"pay*n-loan*10000"},"children":[{"type":"row","children":[{"type":"metric","label":"Monthly payment","value":{"=":"pay","prefix":"¥","digits":0},"caption":"Equal monthly installments, estimate"},{"type":"metric","label":"Total interest","value":{"=":"interest","prefix":"¥","digits":0}}]},{"type":"chart","kind":"donut","categories":["Principal","Interest"],"series":[{"values":[{"=":"loan*10000"},{"=":"interest"}]}],"unit":"CNY"},{"type":"slider","label":"Loan","bind":"loan","min":10,"max":300,"step":10,"unit":"10k"},{"type":"slider","label":"Annual rate","bind":"rate","min":2.5,"max":5,"step":0.05,"unit":"%"},{"type":"segmented","label":"Term","bind":"years","options":[{"label":"10 years","value":"10"},{"label":"20 years","value":"20"},{"label":"30 years","value":"30"}]}]}
+{"v":2,"type":"stack","title":"房贷月供","data":{"loan":100,"rate":3.1,"years":"30"},"calc":{"r":"rate/1200","n":"years*12","k":"(1+r)^n","pay":"loan*10000*r*k/(k-1)","interest":"pay*n-loan*10000"},"children":[{"type":"row","children":[{"type":"metric","label":"月供","value":{"=":"pay","prefix":"¥","digits":0},"caption":"等额本息，估算"},{"type":"metric","label":"总利息","value":{"=":"interest","prefix":"¥","digits":0}}]},{"type":"chart","kind":"donut","categories":["本金","利息"],"series":[{"values":[{"=":"loan*10000"},{"=":"interest"}]}],"unit":"元"},{"type":"slider","label":"贷款","bind":"loan","min":10,"max":300,"step":10,"unit":"万"},{"type":"slider","label":"年利率","bind":"rate","min":2.5,"max":5,"step":0.05,"unit":"%"},{"type":"segmented","label":"年限","bind":"years","options":[{"label":"10 年","value":"10"},{"label":"20 年","value":"20"},{"label":"30 年","value":"30"}]}]}
 ```
 
-## 5. Finances · Monthly spending (static card)
+## 5. 理财 · 月度支出（静态卡）
 
-A donut chart carries a single series whose slices add up to the whole; if there is only one point worth flagging, use a single `callout`.
+环形图只放一组、各块加起来是整体；只有一个值得提醒的点，用一个 `callout`。
 
 ```dsh-ui
-{"type":"stack","title":"November spending ¥6,240","children":[{"type":"chart","kind":"donut","categories":["Rent","Dining","Transport","Shopping","Other"],"series":[{"values":[2800,1650,420,870,500]}],"unit":"yuan","caption":"From the bill you exported, transfers removed"},{"type":"callout","tone":"warn","text":"Dining is ¥460 more than October, mainly takeout."}]}
+{"type":"stack","title":"11 月支出 ¥6,240","children":[{"type":"chart","kind":"donut","categories":["房租","餐饮","交通","购物","其他"],"series":[{"values":[2800,1650,420,870,500]}],"unit":"元","caption":"来自你导出的账单，已去掉转账"},{"type":"callout","tone":"warn","text":"餐饮比 10 月多 ¥460，主要是外卖。"}]}
 ```
 
-## 6. Fitness · Interval training (timer + checklist)
+## 6. 健身 · 间歇训练（timer + checklist）
 
-The timer and checklist only work on the phone and won't send you messages.
+计时器和清单都只在手机上动，不会发消息给你。
 
 ```dsh-ui
-{"v":2,"type":"stack","title":"HIIT: 4 exercises × 4 rounds","children":[{"type":"text","text":"40 seconds per exercise, 20 seconds rest; check off each one as you finish."},{"type":"timer","label":"40-second set","seconds":40},{"type":"checklist","label":"Exercises","items":["Jumping jacks",{"label":"Squats","detail":"Keep knees aligned with toes"},"Push-ups","Mountain climbers"]}]}
+{"v":2,"type":"stack","title":"HIIT：4 个动作 × 4 轮","children":[{"type":"text","text":"每个动作 40 秒、休息 20 秒，做完一个勾一个。"},{"type":"timer","label":"一组 40 秒","seconds":40},{"type":"checklist","label":"动作","items":["开合跳",{"label":"深蹲","detail":"膝盖对准脚尖方向"},"俯卧撑","登山跑"]}]}
 ```
 
-## 7. Fitness · Fitness test comparison (radar)
+## 7. 健身 · 体测对比（radar）
 
-Several dimensions on the same scale, compared across two sessions; the title calls out the one with the biggest change.
+几个维度同一分制，两次对比；标题点出变化最大的那一项。
 
 ```dsh-ui
-{"type":"stack","title":"Three-month fitness test: core improved the most","children":[{"type":"chart","kind":"radar","categories":["Endurance","Strength","Flexibility","Speed","Core"],"series":[{"name":"September","values":[62,55,40,58,50]},{"name":"December","values":[74,63,46,60,68]}],"max":100,"caption":"Fitness test scores converted to a 100-point scale"}]}
+{"type":"stack","title":"三个月体测：核心进步最大","children":[{"type":"chart","kind":"radar","categories":["耐力","力量","柔韧","速度","核心"],"series":[{"name":"9月","values":[62,55,40,58,50]},{"name":"12月","values":[74,63,46,60,68]}],"max":100,"caption":"体测分数换算成百分制"}]}
 ```
 
-## 8. Travel · Let the user choose after comparing options (compare + options)
+## 8. 出行 · 方案对比后让用户选（compare + options）
 
-The title gives the recommendation first; put `options` last, and end the turn once this card is written.
+标题先给推荐；`options` 放最后，写完这张卡就结束这一轮。
 
 ```dsh-ui
-{"type":"stack","title":"Shanghai → Hangzhou: high-speed rail is easiest","children":[{"type":"compare","items":[{"title":"High-speed rail","badge":"Recommended","rows":[["Door-to-door","about 1.5 hours"],["One-way","about ¥73"],["On-time","High"]]},{"title":"Driving","rows":[["Door-to-door","2–3 hours"],["One-way","about ¥250 (fuel + tolls)"],["On-time","Depends on traffic"]]},{"title":"Bus","rows":[["Door-to-door","about 3 hours"],["One-way","about ¥68"],["On-time","Average"]]}]},{"type":"options","id":"trip","options":[{"label":"High-speed rail","description":"Check tomorrow morning's trains for me"},{"label":"Driving","description":"Plan the route and parking"},{"label":"Compare again"}],"freetext":"Something else"}]}
+{"type":"stack","title":"上海 → 杭州：高铁最省心","children":[{"type":"compare","items":[{"title":"高铁","badge":"推荐","rows":[["门到门","约 1.5 小时"],["单程","约 ¥73"],["准点","高"]]},{"title":"自驾","rows":[["门到门","2–3 小时"],["单程","约 ¥250（油费+过路费）"],["准点","看路况"]]},{"title":"大巴","rows":[["门到门","约 3 小时"],["单程","约 ¥68"],["准点","一般"]]}]},{"type":"options","id":"trip","options":[{"label":"高铁","description":"帮我看明早的车次"},{"label":"自驾","description":"规划路线和停车"},{"label":"再比较一下"}],"freetext":"有别的想法"}]}
 ```
 
-## 9. Work report · Quarterly operations (metric + bar-line combo)
+## 9. 工作汇报 · 季度经营（metric + 柱线组合）
 
-Three numbers in a row carry the conclusion: revenue is the bars, gross margin is the line on the right axis.
+一行三个数字带出结论，营收是柱、毛利率是右轴的线。
 
 ```dsh-ui
-{"type":"stack","title":"Q3 revenue ¥12.8M, +12% QoQ","children":[{"type":"row","children":[{"type":"metric","label":"Revenue","value":"¥12.8M","tone":"good","caption":"+12% QoQ"},{"type":"metric","label":"Gross margin","value":"41.5%","caption":"−1.2 pt QoQ"},{"type":"metric","label":"New customers","value":"3,420"}]},{"type":"chart","kind":"bar","categories":["Jul","Aug","Sep"],"series":[{"name":"Revenue","values":[392,418,470]},{"name":"Gross margin","kind":"line","axis":"right","values":[42.3,41.8,40.6]}],"unit":"¥10k","unitRight":"%","caption":"September data through Sep 28"}]}
+{"type":"stack","title":"Q3 营收 ¥1,280 万，环比 +12%","children":[{"type":"row","children":[{"type":"metric","label":"营收","value":"¥1,280 万","tone":"good","caption":"环比 +12%"},{"type":"metric","label":"毛利率","value":"41.5%","caption":"环比 −1.2 pt"},{"type":"metric","label":"新客","value":"3,420"}]},{"type":"chart","kind":"bar","categories":["7月","8月","9月"],"series":[{"name":"营收","values":[392,418,470]},{"name":"毛利率","kind":"line","axis":"right","values":[42.3,41.8,40.6]}],"unit":"万元","unitRight":"%","caption":"9 月数据截至 9 月 28 日"}]}
 ```
 
-## 10. Life tools · Group meal sign-up (form)
+## 10. 生活工具 · 聚餐登记（form）
 
-The root node is directly `form`; only when the user taps Submit is it sent back as "Submit: date=...; time slot=...". The form goes at the end of the reply.
+根节点直接是 `form`；用户点提交才发回「提交：日期=…；时段=…」。表单放在回复最后。
 
 ```dsh-ui
-{"v":2,"type":"form","title":"Team dinner: set time and cuisine","submitLabel":"Let me arrange it","data":{"people":8,"slot":"Dinner"},"children":[{"type":"date","label":"Date","bind":"day","required":true},{"type":"segmented","label":"Time slot","bind":"slot","options":["Lunch","Dinner"]},{"type":"stepper","label":"Number of people","bind":"people","min":2,"max":30},{"type":"chips","label":"Cuisine","bind":"taste","multi":true,"options":["Sichuan","Cantonese","Japanese","Hot pot","Western"]},{"type":"textField","label":"Dietary restrictions","bind":"avoid","placeholder":"Leave blank if none"}]}
+{"v":2,"type":"form","title":"团建聚餐：定时间和口味","submitLabel":"交给我安排","data":{"people":8,"slot":"晚饭"},"children":[{"type":"date","label":"日期","bind":"day","required":true},{"type":"segmented","label":"时段","bind":"slot","options":["午饭","晚饭"]},{"type":"stepper","label":"人数","bind":"people","min":2,"max":30},{"type":"chips","label":"口味","bind":"taste","multi":true,"options":["川菜","粤菜","日料","火锅","西餐"]},{"type":"textField","label":"忌口","bind":"avoid","placeholder":"没有可以不填"}]}
 ```

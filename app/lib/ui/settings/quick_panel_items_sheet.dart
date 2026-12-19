@@ -1,4 +1,4 @@
-// What Quick Access lists: every destination it can, ticked or not, with a handle
+// What 快捷入口 lists: every destination it can, ticked or not, with a handle
 // to put them in order.
 
 import 'dart:async';

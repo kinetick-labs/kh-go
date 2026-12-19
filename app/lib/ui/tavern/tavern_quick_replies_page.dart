@@ -1,4 +1,4 @@
-// Quick replies: add, change and remove the lines that sit above the composer in
+// 快速回复: add, change and remove the lines that sit above the composer in
 // every tavern chat (tap sends one, long-press puts it in the box to edit).
 
 import 'dart:async';

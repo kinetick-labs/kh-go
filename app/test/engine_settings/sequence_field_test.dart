@@ -70,13 +70,13 @@ void main() {
     await tester.tap(find.text('Tuple'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('sequence-0')), '');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await settle(tester);
     expect(host.mutates(), isEmpty);
     await tester.enterText(find.byKey(const ValueKey('sequence-0')), 'edited');
     await tester.enterText(find.byKey(const ValueKey('sequence-1')), '2');
     await tester.tap(find.byType(SwitchListTile));
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await flush(tester);
     expect(host.mutates().single['ops'], [
       {
@@ -95,7 +95,7 @@ void main() {
     await tester.tap(find.text(appL10n.commonAdd));
     await settle(tester);
     expect(find.byType(SwitchListTile), findsNWidgets(2));
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await flush(tester);
     expect((host.mutates().single['ops'] as List).single['value'], [true, false]);
     await tester.tap(find.text('Toggles'));
@@ -103,7 +103,7 @@ void main() {
     await tester.tap(find.byTooltip(appL10n.commonDelete).last);
     await settle(tester);
     await tester.tap(find.byTooltip(appL10n.commonDelete));
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await settle(tester);
     expect(find.byType(SequenceFieldSheet), findsOneWidget);
     expect(host.mutates(), hasLength(1), reason: 'min=1 refuses an empty list');
@@ -115,11 +115,11 @@ void main() {
     await tester.tap(find.text('Data'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('schema-json-input')), '{');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await settle(tester);
     expect(host.mutates(), isEmpty);
     await tester.enterText(find.byKey(const ValueKey('schema-json-input')), 'null');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await flush(tester);
     expect(host.mutates().single['ops'], [
       {
@@ -132,7 +132,7 @@ void main() {
     await settle(tester);
     final field = tester.widget<TextFormField>(find.byKey(const ValueKey('schema-json-input')));
     expect(field.controller!.text, 'null', reason: 'explicit null must not display the inherited object');
-    await tester.tap(find.text('Reset to default'));
+    await tester.tap(find.text('恢复默认'));
     await flush(tester);
     expect(host.mutates().last['ops'], [
       {
@@ -164,12 +164,12 @@ void main() {
     await tester.tap(find.text('Data'));
     await settle(tester);
     await tester.enterText(find.byKey(const ValueKey('schema-json-input')), '[1, true]');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await flush(tester);
     expect(find.byType(SequenceFieldSheet), findsOneWidget);
     expect(find.text(appL10n.commonSaveFailed), findsWidgets);
     host.beforeMutate = null;
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await flush(tester);
     expect(find.byType(SequenceFieldSheet), findsNothing);
     expect((host.mutates().last['ops'] as List).single['value'], [1, true]);

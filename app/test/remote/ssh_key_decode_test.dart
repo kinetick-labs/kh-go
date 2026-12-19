@@ -23,7 +23,7 @@ VVwpX3EgreaQ3xbjFvjn5QEUKUewk3HVOru67mB0OaU/1h8rAUGwNF20ED
 const passphrase = 'wave5-test-only-passphrase';
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
 
   test('decrypting a real encrypted key leaves the caller event loop responsive', () async {
     var ticks = 0;
@@ -65,7 +65,7 @@ void main() {
     expect(ticks, greaterThan(0));
   });
 
-  for (final locale in [AppLocale.en, AppLocale.en]) {
+  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
     test('key errors keep the caller locale ($locale)', () async {
       AppLocale.use(locale);
       for (final (pem, password, message) in [

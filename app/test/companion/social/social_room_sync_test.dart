@@ -72,7 +72,7 @@ class _HeldDrafter implements SocialCardDrafter {
     calls++;
     entered.complete();
     await release.future;
-    return base.copyWith(publicPersona: 'Walking in the rain');
+    return base.copyWith(publicPersona: '在雨中散步');
   }
 }
 
@@ -110,7 +110,7 @@ void main() {
         socialIdentityStoreProvider.overrideWithValue(MemorySecretStore()),
         socialStoreProvider.overrideWith((_) async => store),
         workshopAccountStoreProvider.overrideWithValue(MemorySecretStore()),
-        companionPackNameProvider.overrideWith((_) async => 'Ah Bai'),
+        companionPackNameProvider.overrideWith((_) async => '阿白'),
         socialCardDrafterProvider.overrideWithValue(drafter),
         socialNowProvider.overrideWithValue(() => now),
         socialClientProvider.overrideWithValue(
@@ -122,7 +122,7 @@ void main() {
     container.read(companionSocialProvider.notifier);
     await controller.settle();
 
-    store.saveDraft(const SocialCard(fishId: 'old', fishName: 'Ah Lan', ownerAlias: ''));
+    store.saveDraft(const SocialCard(fishId: 'old', fishName: '阿蓝', ownerAlias: ''));
     await (await SharedPreferences.getInstance()).setString('companion_identity_owner', 'B');
     inboxGets = 0;
     final firstMail = enteredMail = Completer<void>();
@@ -150,7 +150,7 @@ void main() {
     drafter.release.complete();
     await Future.wait([first, second, third, fourth]);
     expect(completed, 4);
-    expect(container.read(companionSocialProvider).draft?.publicPersona, 'Walking in the rain');
+    expect(container.read(companionSocialProvider).draft?.publicPersona, '在雨中散步');
   });
 
   test('sharing the ocean count does not poll the mailbox again while the porch stays open', () async {

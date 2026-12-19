@@ -187,7 +187,7 @@ void main() {
       final h = await _open();
       final context = await _stateChat(h);
       await h.engine.setGlobalVariables({'privateGlobal': 'T18-GLOBAL-SECRET'});
-      const literal = 'Wind sound {{incvar::directorMustStayLiteral}}{{getglobalvar::privateGlobal}}';
+      const literal = '风声 {{incvar::directorMustStayLiteral}}{{getglobalvar::privateGlobal}}';
       final output = _output(
         notes: '$_notes {{incvar::notesMustStayLiteral}}',
         beat: 'User: chooses an answer. $literal',

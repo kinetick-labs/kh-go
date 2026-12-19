@@ -1,5 +1,5 @@
 // The star prompt: after half an hour with the app in front, the whale girl asks for a star on GitHub, in a dialog, when
-// the person is idle in the chat; "Ask me later" asks again at 2, 5, 10 and 20
+// the person is idle in the chat; 「下次再说」 asks again at 2, 5, 10 and 20
 // hours of use, each time in other words (the last says it is the last), and
 // that is all. Apart from those, the public beta's first month is marked once
 // for everyone, starred or not ([StarPromptRules.monthUntil]).
@@ -32,13 +32,13 @@ const starPromptEnabled = bool.fromEnvironment('DSH_STAR_PROMPT');
 /// The switch as the app reads it (tests turn it on).
 final starPromptGateProvider = Provider<bool>((ref) => starPromptEnabled);
 
-/// Where "Star on GitHub"  goes: the public repository's page (its releases
+/// Where 「去 GitHub 点 Star」 goes: the public repository's page (its releases
 /// are the app's updates).
 final starProjectPage = Uri.https('github.com', '/$updateRepo');
 
 /// The numbers behind the prompt, with their reasons in the design note.
 abstract final class StarPromptRules {
-  /// The time in front at which each ask comes (after "Ask me later" or back for
+  /// The time in front at which each ask comes (after 「下次再说」 or back for
   /// the ones before it); each has its own words, the last says it is the last.
   static const asks = [
     Duration(minutes: 30),
@@ -92,7 +92,7 @@ class StarPromptRecord {
   /// [used] when it last came up.
   final Duration? askedAt;
 
-  ///  "Star us on GitHub",  "Already starred", or the settings row: never again.
+  /// 「去 GitHub 点 Star」, 「已经点过啦」 or the settings row: never again.
   final bool finished;
 
   /// The one-month ask came up (whatever the answer).
@@ -220,7 +220,7 @@ final starPromptClockProvider = Provider<Duration Function()>((ref) {
 /// The record, loaded once; every change is written back. With the switch on
 /// it counts time in front: from resumed to anything else, written down every
 /// [StarPromptRules.tick] and on leaving. A read that fails starts a fresh
-/// record kept for this run only, so nothing stored earlier ("Already tapped"
+/// record kept for this run only, so nothing stored earlier (「已经点过啦」
 /// above all) is overwritten; a write that fails keeps the change for this run.
 class StarPromptController extends Notifier<StarPromptRecord> {
   late Future<void> _loaded;
@@ -328,13 +328,13 @@ class StarPromptController extends Notifier<StarPromptRecord> {
   }
 
   /// The dialog came up (written at once: a kill while it is up counts as
-  /// "Maybe later").
+  /// 「下次再说」).
   Future<void> shown() {
     _note();
     return _apply((r) => r.copyWith(shows: r.shows + 1, askedAt: r.used));
   }
 
-  ///  "Star us on GitHub",  "Already starred", or the settings row: never again.
+  /// 「去 GitHub 点 Star」, 「已经点过啦」 or the settings row: never again.
   Future<void> finish() => _apply((r) => r.copyWith(finished: true));
 }
 

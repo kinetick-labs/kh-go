@@ -134,40 +134,40 @@ List<Map<String, Object?>> sampleLog() => [
   {
     'time': DateTime(2025, 10, 20, 14, 6).millisecondsSinceEpoch,
     'tool': 'tap',
-    'app': 'Amap',
-    'summary': 'Tap "Route" ',
+    'app': '高德地图',
+    'summary': '点「路线」',
     'decision': 'allowed',
   },
   {
     'time': DateTime(2025, 10, 20, 14, 5).millisecondsSinceEpoch,
     'tool': 'mcp__phone__type',
-    'app': 'WeChat',
-    'summary': 'Send to Zhang San: "See you tonight"',
+    'app': '微信',
+    'summary': '给 张三 发送：“晚上见”',
     'decision': 'confirmed',
   },
   {
     'time': DateTime(2025, 10, 20, 14, 2).millisecondsSinceEpoch,
     'tool': 'open',
-    'app': 'Alipay',
-    'summary': 'Open "Alipay"',
+    'app': '支付宝',
+    'summary': '打开「支付宝」',
     'decision': 'refused:deny-list',
   },
   {
     'time': DateTime(2025, 10, 20, 13, 58).millisecondsSinceEpoch,
     'tool': 'screen',
-    'app': 'JD',
+    'app': '京东',
     'summary': '',
     'decision': 'ok',
   },
 ];
 
 const sampleScreenText =
-    'Screen s7 · JD · My Orders\n'
-    '[1] button Back\n'
-    '[2] Tab All · Pending payment · Pending receipt\n'
-    '[3] list Orders\n'
-    '  [4] Text Xiaomi charger 67W ¥89.00 Delivered\n'
-    '  [5] Text facial tissues 3-ply 24 packs ¥39.90 In transit';
+    '屏幕 s7 · 京东 · 我的订单\n'
+    '[1] 按钮 返回\n'
+    '[2] 标签 全部 · 待付款 · 待收货\n'
+    '[3] 列表 订单\n'
+    '  [4] 文字 小米充电器 67W ¥89.00 已签收\n'
+    '  [5] 文字 抽纸 3 层 24 包 ¥39.90 运输中';
 
 class FakePhoneNative {
   FakePhoneNative({Map<String, Object?>? status, Map<String, Object?>? policies, List<Map<String, Object?>>? log})
@@ -204,7 +204,7 @@ class FakePhoneNative {
   Future<bool> Function()? onRetryInterruption;
   Future<bool> Function(int)? onRetryCleanup;
 
-  /// The floating bar settings as the native side keeps them.
+  /// The 悬浮条 settings as the native side keeps them.
   Map<String, Object?> overlay = {'idleOpacity': 0.7, 'autoCollapse': false};
 
   /// Whether the phone has its own island (`systemIsland`): none by default.
@@ -493,7 +493,7 @@ class FixedHosts extends HostsController {
     ssh: [
       SshHostConfig(
         id: 'lab',
-        name: 'Lab server',
+        name: '实验室服务器',
         host: 'lab.example.com',
         port: 22,
         user: 'root',

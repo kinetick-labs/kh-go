@@ -1,13 +1,13 @@
-/// Interactive replies (dsh-ui): the model writes a ```` ```dsh-ui ```` fence in its reply, inside which is a
-/// JSON blueprint; the app draws it with native components.
+/// 可交互回复（dsh-ui）：模型在回复里写 ```` ```dsh-ui ```` 围栏，里面是一份
+/// JSON 蓝图，App 用原生组件画出来。
 ///
-/// Access point:
-/// - `MarkdownBody._codeBuilder`: returns [DshUiBlock] when the language is `dsh-ui`;
-/// - `MarkdownBody.repairBareViews`: when the model forgets to write fences, bare JSON is also rendered as a view
-///   ([fenceBareDshUiViews] adds fences);
-/// - Wrap `AssistantMessage` in [DshUiScope] (state pushed with [dshUiStateFor]);
-/// - User bubble: [parseDshUiReply] recognizes the reply and draws [DshUiReply.chipLabel];
-/// - Copy / share / export: [dshUiPlainText] turns the block into a one-line summary.
+/// 接入点：
+/// - `MarkdownBody._codeBuilder`：语言是 `dsh-ui` 时返回 [DshUiBlock]；
+/// - `MarkdownBody.repairBareViews`：模型忘了写围栏时，裸 JSON 也按视图画
+///   （[fenceBareDshUiViews] 补围栏）；
+/// - `AssistantMessage` 外面包 [DshUiScope]（状态用 [dshUiStateFor] 推）；
+/// - 用户气泡：[parseDshUiReply] 认出回复，画 [DshUiReply.chipLabel]；
+/// - 复制 / 分享 / 导出：[dshUiPlainText] 把块换成一行摘要。
 library;
 
 export 'dsh_ui_block.dart' show DshUiBlock, DshUiFallback, dshUiReplyChip;

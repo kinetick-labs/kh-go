@@ -1,4 +1,4 @@
-// Launch screen: the layer over the whole app at a cold start (lib/launch/launch_state.dart has the
+// 启动画面: the layer over the whole app at a cold start (lib/launch/launch_state.dart has the
 // story). Its first frame is the system's launch picture redrawn pixel for pixel; then a small
 // whale leaps out of the water and becomes the mark (lib/launch/whale_motion.dart), or the user's
 // own launch screen fades in and plays once. Once that has played and the app is usable, the whole
@@ -138,7 +138,7 @@ class LaunchOverlay extends StatefulWidget {
 
   final LaunchController controller;
 
-  /// Overrides the system's Reduce Motion (tests, previews); null reads it from MediaQuery.
+  /// Overrides the system's 减少动画 (tests, previews); null reads it from MediaQuery.
   final bool? reduceMotion;
 
   /// The layer's tap target (a tap skips the launch screen).
@@ -197,7 +197,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
 
   bool get _reduced => widget.reduceMotion ?? AppMotion.reduced(context);
 
-  /// The system's own Reduce Motion, without a light phone's (which [_reduced] has too): the user's
+  /// The system's own 减少动画, without a light phone's (which [_reduced] has too): the user's
   /// launch screen is their own choice, and only this keeps it to its first frame.
   bool get _systemReduced =>
       widget.reduceMotion ?? WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
@@ -249,7 +249,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     if (media == null || _mediaPlaying) return;
     _mediaPlaying = true;
     if (_systemReduced) {
-      // Reduce motion: its first frame, still.
+      // 减少动画: its first frame, still.
       _custom.value = 1;
       _c.mediaFinished();
     } else {
@@ -268,7 +268,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
   @override
   Widget build(BuildContext context) {
     if (_c.phase == LaunchPhase.gone) return const SizedBox.shrink();
-    // Reduce motion (the system's, or the app's own on a light phone, which can arrive a moment
+    // 减少动画 (the system's, or the app's own on a light phone, which can arrive a moment
     // late): the controller then waits for nothing. The user's own picture still plays on a light
     // phone.
     final reduced = _c.showsCustom ? _systemReduced : _reduced;
@@ -276,7 +276,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _c.reduced = reduced;
-        // Reduce motion turned off mid-launch: the motion it held back starts now.
+        // 减少动画 turned off mid-launch: the motion it held back starts now.
         _sync();
       });
     }
@@ -286,7 +286,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     final leaving = _c.phase == LaunchPhase.leaving;
     final cover = _c.phase == LaunchPhase.cover;
     final custom = _c.custom;
-    // The default motion, once the system has handed over: the whale. Before it, with Reduce Motion, or
+    // The default motion, once the system has handed over: the whale. Before it, with 减少动画, or
     // under the user's own picture: the system's icon, still.
     final whale = !cover && !_c.showsCustom && !reduced;
     final scene = whale
@@ -330,7 +330,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
                           snapshot: snapshot,
                           icon: square,
                           // The system's picture had the icon: it is there from the start. Else
-                          // nothing at first (the page alone, like the system's); with Reduce motion it is
+                          // nothing at first (the page alone, like the system's); with 减少动画 it is
                           // simply there once the launch screen takes over. A custom picture takes
                           // its place instead.
                           iconOpacity: _c.systemIcon
@@ -377,7 +377,7 @@ class LaunchBackground extends StatelessWidget {
 }
 
 /// The system's icon, still, in its square: the launch window's picture before the motion, and
-/// all there is with Reduce Motion.
+/// all there is with 减少动画.
 class LaunchMark extends StatelessWidget {
   const LaunchMark({super.key, required this.snapshot, required this.icon, this.iconOpacity = 1});
 

@@ -7,7 +7,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 
 /**
- * Subscription sign-in (ChatGPT, Claude) for the local engine. KH Go 0.2.1 carries both flows in its
+ * Subscription sign-in (ChatGPT, Claude) for the local engine. DSH 0.2.1 carries both flows in its
  * built-in `llm-pi-ai` adapter but gives clients no way to start one; the app's auth bridge plugin
  * (`app/assets/engine/auth/`, Remote service `appAuth`) does, and declares the provider's route
  * once a sign-in succeeds.
@@ -15,7 +15,7 @@ import java.nio.file.LinkOption
  * Written at every engine start like message search (no rootfs rebuild): the bridge modules go to
  * [GUEST_DIR] straight from the Flutter asset bundle, then the overlay that inserts the plugin by
  * absolute path. The overlay is passed with --patch on normal launches only, never in safe mode,
- * and only when everything was written. A plugin that fails to load leaves KH Go running (it reports
+ * and only when everything was written. A plugin that fails to load leaves DSH running (it reports
  * "entries did not activate"); only the `appAuth` methods are missing then.
  */
 object AppAuthGuest {
@@ -30,7 +30,7 @@ object AppAuthGuest {
     private const val WEB_PATCH_ARG = "--patch /etc/dsh-app/dsh-web.patch.yml"
     private const val DSH_WEB = "/usr/local/bin/dsh web"
 
-    val PATCH_YAML = """# dsh-app: subscription sign-in (ChatGPT, Claude). The KH Go App rewrites this directory at every
+    val PATCH_YAML = """# dsh-app: subscription sign-in (ChatGPT, Claude). The DSH App rewrites this directory at every
 # engine start and passes this file with --patch on normal launches (never in safe mode). Edits do
 # not survive.
 - insert:

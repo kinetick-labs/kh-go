@@ -80,24 +80,24 @@
 
 ## App 会发送哪些数据
 
-<!-- nav: commonSettings,hubPrivacy,usageStatsTitle -->
-`设置 › 隐私与分享 › 发送匿名使用统计` · [打开](dshgo://open/usage-stats)
+不发送。KH Go 是 DSH Go 的隐私优先分支：没有产品分析、没有匿名使用统计、不会向 DeepSeek 上传对话日志，也没有 OpenTelemetry 导出器。本机运行时以 `DSH_TELEMETRY_DISABLED=1` 启动，随包配置里每个遥测插件都按 id 关闭。
 
-匿名使用统计默认开启（可在首次欢迎页或此设置随时关闭），每天最多发送一次前几天的汇总，用每 90 天轮换的随机编号区分设备：
+App 仍会连接你配置的模型服务、主机和服务；只有你点「检查更新」时才会访问 GitHub（自动检查默认关闭）。
 
-- 包含：App 与系统版本、CPU 架构、手机品牌型号、厂商系统版本、界面语言、本机引擎启动方式；每日消息数、语音输入次数（不含语音通话）、手机操控/生成/分享次数、已装插件数、酒馆消息数、打开伙伴小屋次数、接通语音通话次数，以及模型回复里主动报告的输入/输出 token 总数（不估算）。开启期间，从插件市场或创意工坊安装作品后，也会由本机独立的匿名密钥上报一次去重安装计数，用于市场热度排序。Android 另按日汇总前台活跃、首次统计日期、功能结果及系统确认的崩溃与无响应（不能推算实时在线）。
-- 绝不含：账号、API Key、对话、角色卡、文件、提示词、主机地址、具体模型名，以及手机号、IMEI 等设备标识。
-- 关闭后：停止功能、安装与模型统计并删除本地未发送数据；Android 仍会发送一次不含内容的匿名日活计数；服务端已收到的历史日包无法撤回。
+文字识别与扫码完全在本机运行。App 随包提供 PP-OCRv4 ONNX 模型和 zxing-cpp，不链接 Google ML Kit、Play 服务或分析 SDK。
 
-## 本机文字识别与 Google ML Kit
+## 本机文字识别
 
 <!-- nav: commonSettings,hubSettingsPhoneControl -->
 `设置 › 手机操控`
 
-- Android 手机操控默认使用内置 Google ML Kit 中文文字识别（`com.google.mlkit:text-recognition-chinese:16.0.1`），可在**更多设置**的**文字识别**中关闭。识别在本机完成，截图与文字不发给 Google（但可能发给你配置的模型）；Google SDK 会自行收集机型、版本、耗时等使用统计，不受上方匿名统计开关控制。
-- 关闭本机文字识别后不再触发新的识别或 SDK 初始化（进行中的可能收尾），但不会卸载 SDK 或清除历史统计。
-- KH Go Remote「扫码配对电脑」也会在打开扫码页时按需初始化共用 ML Kit SDK，不受手机操控开关影响；不想使用扫码时可改用账号登录配对。
-- 详见 [Google ML Kit 条款](https://developers.google.com/ml-kit/terms) 与 [Android SDK 数据披露](https://developers.google.com/ml-kit/android-data-disclosure)。
+手机操控使用随包提供的 PP-OCRv4 中文文字识别，默认开启，可以展开这一页的 **更多设置**，在 **文字识别** 里单独关闭。模型是本机资产，由 ONNX Runtime 执行；截图和识别文字只留在本机，除非你让手机操控把它们发给你配置的模型。这条路径没有 Google SDK，也没有遥测。
+
+手机操控可能将截图和识别文字发给你配置的模型。关闭时，识别请求不会加载模型。关闭本机识别后不再开始新的识别，已经开始的工作可能仍在收尾。模型文件仍留在 APK 中，重新开启不需要下载。
+
+Remote 的「扫码配对电脑」使用 zxing-cpp，边界同样是纯本机；相机扫码和相册识码不要求先使用手机操控或开启文字识别，也不会改变本机文字识别开关。
+
+OCR 模型使用 Apache-2.0；来源与哈希见 `app/android/app/src/main/assets/ocr/README.md`。
 
 ## 手册里的入口和屏幕上不一样
 

@@ -70,7 +70,7 @@ class _Backed extends PreviewTavern {
 
 late Directory _temp;
 
-/// Tavern Settings with the files and the share sheet swapped: backups go to a
+/// 酒馆设置 with the files and the share sheet swapped: backups go to a
 /// temporary folder, [picked] is what the picker returns, [restore] stands in
 /// for closing, restoring and reopening the engine.
 Future<List<(String, String)>> _open(
@@ -151,7 +151,7 @@ void main() {
     expect(tavernBackupName(DateTime(2026, 11, 11, 8, 5)), 'dshgo-tavern-20261111-0805.zip');
   });
 
-  testWidgets('Backup writes one ZIP, hands it on, and says how much is in it', (tester) async {
+  testWidgets('备份 writes one ZIP, hands it on, and says how much is in it', (tester) async {
     final tavern = _Backed();
     final missing = Directory('${_temp.path}/not-yet-created/nested');
     final shared = await _open(tester, tavern, backupDirectory: missing);
@@ -163,7 +163,7 @@ void main() {
     expect(path, tavern.paths.single);
     expect(name, matches(RegExp(r'^dshgo-tavern-\d{8}-\d{4}\.zip$')));
     expect(File(path).existsSync(), isTrue);
-    expect(find.text('Backed up: 12 files, 3.5 MB'), findsOneWidget);
+    expect(find.text('备份好了：12 个文件，3.5 MB'), findsOneWidget);
   });
 
   testWidgets('later exports keep the ZIP already handed to a share recipient', (tester) async {
@@ -192,24 +192,24 @@ void main() {
 
   testWidgets('a backup that fails says so and hands nothing on', (tester) async {
     final shared = await _open(tester, PreviewTavern(tick: Duration.zero));
-    await _tap(tester, 'tavern-backup', completed: () => find.textContaining("Couldn't back up").evaluate().isNotEmpty);
+    await _tap(tester, 'tavern-backup', completed: () => find.textContaining('没能备份').evaluate().isNotEmpty);
     expect(shared, isEmpty);
     expect(_temp.listSync(), isEmpty);
-    expect(find.textContaining("Couldn't back up"), findsOneWidget);
+    expect(find.textContaining('没能备份'), findsOneWidget);
   });
 
   testWidgets('an unusable backup directory leaves its file alone and reports failure', (tester) async {
     final blocker = File('${_temp.path}/cache')..writeAsStringSync('keep');
     final tavern = _Backed();
     final shared = await _open(tester, tavern, backupDirectory: Directory(blocker.path));
-    await _tap(tester, 'tavern-backup', completed: () => find.textContaining("Couldn't back up").evaluate().isNotEmpty);
-    expect(find.textContaining("Couldn't back up"), findsOneWidget);
+    await _tap(tester, 'tavern-backup', completed: () => find.textContaining('没能备份').evaluate().isNotEmpty);
+    expect(find.textContaining('没能备份'), findsOneWidget);
     expect(tavern.paths, isEmpty);
     expect(shared, isEmpty);
     expect(blocker.readAsStringSync(), 'keep');
   });
 
-  testWidgets('Restore asks first; only on Restore does it replace the tavern', (tester) async {
+  testWidgets('恢复 asks first; only on 恢复 does it replace the tavern', (tester) async {
     final restored = <String>[];
     await _open(
       tester,
@@ -221,16 +221,16 @@ void main() {
       },
     );
     await _tap(tester, 'tavern-restore');
-    expect(find.text('Replace this tavern with this backup?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    expect(find.text('用这份备份替换现在的酒馆？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
     await tester.pumpAndSettle();
     expect(restored, isEmpty);
 
     await _tap(tester, 'tavern-restore');
-    await tester.tap(find.widgetWithText(TextButton, 'Restore'));
+    await tester.tap(find.widgetWithText(TextButton, '恢复'));
     await tester.pumpAndSettle();
     expect(restored, ['/backups/dshgo-tavern.zip']);
-    expect(find.text('Restored: 30 files'), findsOneWidget);
+    expect(find.text('恢复好了：30 个文件'), findsOneWidget);
   });
 
   testWidgets('nothing picked, nothing asked', (tester) async {
@@ -247,8 +247,8 @@ void main() {
       restore: (path) async => throw const FormatException('not a tavern backup'),
     );
     await _tap(tester, 'tavern-restore');
-    await tester.tap(find.widgetWithText(TextButton, 'Restore'));
+    await tester.tap(find.widgetWithText(TextButton, '恢复'));
     await tester.pumpAndSettle();
-    expect(find.textContaining("Couldn't restore; nothing here changed"), findsOneWidget);
+    expect(find.textContaining('没能恢复，现在的数据没动'), findsOneWidget);
   });
 }

@@ -2,12 +2,12 @@
   "name": "dsh-mcp-panel",
   "version": "0.6.36",
   "title": {
-    "zh": "MCP management panel",
+    "zh": "MCP 管理面板",
     "en": "MCP management panel"
   },
   "summary": {
-    "zh": "Management console for the official KH Go MCP client: the /mcp command provides health diagnostics and pipeline trial calls, and the MCP tab in Settings manages servers; writes require approval and are backed up automatically.",
-    "en": "Management console for the official KH Go MCP client: /mcp command with health diagnostics and pipeline trial calls, plus a Settings MCP tab; configuration writes are approval-gated and backed up."
+    "zh": "官方 DSH MCP 客户端的管理控制台：/mcp 命令提供健康诊断与流水线试调用，设置页的 MCP 页签管理服务器；写入需审批并自动备份。",
+    "en": "Management console for the official DSH MCP client: /mcp command with health diagnostics and pipeline trial calls, plus a Settings MCP tab; configuration writes are approval-gated and backed up."
   },
   "category": "tools",
   "tags": [
@@ -16,8 +16,8 @@
   ],
   "keywords": [
     "MCP",
-    "health diagnostics",
-    "server management"
+    "健康诊断",
+    "服务器管理"
   ],
   "screenshots": [],
   "homepage": "https://github.com/PerryLink/dsh-mcp-panel"

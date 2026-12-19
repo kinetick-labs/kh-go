@@ -57,7 +57,7 @@ void main() {
       chat,
       parentId: null,
       role: TavernRole.character,
-      speaker: 'whale',
+      speaker: '鲸',
       text: 'migration beacon',
       state: {
         'variables': {'n': 2},
@@ -208,7 +208,7 @@ void main() {
     final database = sqlite3.open(path);
     final first = ChatStore.fromDatabase(database, clock: () => now);
     store = first;
-    const source = '\uFEFF{\r\n "sea": "🌊 {{user}}"\r\n}\r\n';
+    const source = '\uFEFF{\r\n "海": "🌊 {{user}}"\r\n}\r\n';
     final preset = first.createPreset(
       name: 'saved',
       sourceText: source,
@@ -227,7 +227,7 @@ void main() {
       id: 'root',
       parentId: null,
       role: TavernRole.user,
-      speaker: 'I',
+      speaker: '我',
       text: 'saved beacon',
       state: {
         'variables': {'n': 3},
@@ -382,7 +382,7 @@ void _legacyDatabase(Database database) {
   database.execute('PRAGMA application_id = 765');
   database.execute('ALTER TABLE chats ADD COLUMN future_column TEXT');
   database.execute('CREATE TABLE unrelated(value TEXT, payload BLOB)');
-  database.execute("INSERT INTO unrelated VALUES ('sea {{literal}}', X'0102ff')");
+  database.execute("INSERT INTO unrelated VALUES ('海 {{literal}}', X'0102ff')");
   database.execute(
     '''INSERT INTO chats
     (id, character_id, title, created_at, updated_at, persona_id, preset_id, metadata, variables, settings, future_column)
@@ -425,11 +425,11 @@ void _legacyDatabase(Database database) {
         entry.$2,
         entry.$3,
         entry.$4,
-        'whale',
+        '鲸',
         entry.$5,
         1000,
         jsonEncode({
-          'unknown': [false, 'sea'],
+          'unknown': [false, '海'],
         }),
         jsonEncode({'source': null}),
       ],

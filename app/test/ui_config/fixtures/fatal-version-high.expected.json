@@ -5,7 +5,7 @@
     {
       "pointer": "/version",
       "kind": "fatal",
-      "message": "Update the app to use version 2"
+      "message": "需要更新 App 才能使用版本 2"
     }
   ]
 }

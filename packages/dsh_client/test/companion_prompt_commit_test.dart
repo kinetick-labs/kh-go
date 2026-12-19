@@ -141,12 +141,12 @@ void main() {
     final now = DateTime.utc(2026, 11, 8, 5);
     final touch = CompanionContextEvent(id: 'touch', kind: 'pet', at: now);
     final feed = CompanionContextEvent(id: 'later-feed', kind: 'feed', at: now.add(const Duration(seconds: 1)));
-    const raw = '  Text I typed myself\n Keep line breaks and spaces.  ';
+    const raw = '  我自己输入的文字\n 保留换行和空格。  ';
     final plan = companionFullContextPlan(
       text: raw,
       sessionId: 's',
       requestId: 'chosen-id',
-      profile: const CompanionContextProfile(persona: 'Remember to check the weather.', name: 'Little whale', callMe: 'A Zhou'),
+      profile: const CompanionContextProfile(persona: '记得看天气。', name: '小鲸', callMe: '阿周'),
       supported: true,
       instanceId: 'boot',
       now: now,
@@ -160,13 +160,13 @@ void main() {
     expect(request['content'], [
       {'type': 'text', 'text': raw},
     ]);
-    expect(plan.update!['profile'], {'persona': 'Remember to check the weather.', 'name': 'Little whale', 'callMe': 'A Zhou', 'moves': ''});
+    expect(plan.update!['profile'], {'persona': '记得看天气。', 'name': '小鲸', 'callMe': '阿周', 'moves': ''});
     expect(f.received, isEmpty, reason: 'A prompt ACK is only inbox acceptance');
     final pending = [touch, feed];
     final queue = await f.event(type: 'inbox/splice');
     expect(receipt.committedEventIds(queue.event, from: queue.from, current: f.scope), isEmpty);
     // Queue editing changes text while the request and physical touch persist.
-    final commit = await f.event(text: 'Original words after the user actively edited them');
+    final commit = await f.event(text: '用户主动编辑后的原话');
     final ids = receipt.committedEventIds(commit.event, from: commit.from, current: f.scope);
     expect(ids, ['touch']);
     expect(companionConsumeEvents(pending, ids).map((e) => e.id), ['later-feed']);

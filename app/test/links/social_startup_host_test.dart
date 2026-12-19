@@ -50,16 +50,16 @@ void main() {
     final sender = await SocialIdentity.load(MemorySecretStore());
     const codec = SocialCardCodec();
     final recipient = await codec.sign(
-      SocialCard(fishId: self.fishId, fishName: 'river', ownerAlias: ''),
+      SocialCard(fishId: self.fishId, fishName: '河', ownerAlias: ''),
       self,
       updatedAtMs: 1,
     );
     neighbor = await codec.sign(
-      SocialCard(fishId: sender.fishId, fishName: 'star', ownerAlias: ''),
+      SocialCard(fishId: sender.fishId, fishName: '星', ownerAlias: ''),
       sender,
       updatedAtMs: 1,
     );
-    renamed = await codec.sign(neighbor.card.copyWith(fishName: 'moon'), sender, updatedAtMs: 2);
+    renamed = await codec.sign(neighbor.card.copyWith(fishName: '月'), sender, updatedAtMs: 2);
     incoming = encodeSocialBase64(
       sealSocialMail(self: sender, from: renamed, to: recipient, kind: 'card', at: 2, body: const {}),
     );

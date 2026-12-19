@@ -1,4 +1,4 @@
-// System back inside KH Go Web, one step at a time. Injected by dsh-app's
+// System back inside DSH Web, one step at a time. Injected by dsh-app's
 // WebView page after every load (phone layout on or off); idempotent.
 //
 // The official client keeps where the person is in component state: no URL
@@ -12,7 +12,7 @@
 //   'popup'   a popover that closes on a touch elsewhere (the composer's
 //             suggestions, pickers, the Cordis panel) got one
 //   'drawer'  the sidebar as a drawer closed: the app's (phone layout) or
-//             KH Go Web's own (official layout, phone widths)
+//             DSH Web's own (official layout, phone widths)
 //   'panel'   the right panel covering the conversation (files, terminal)
 //             folded away
 //   'page'    the main area went up a level: a plugin's page to the list, a
@@ -134,7 +134,7 @@
       }
     }
 
-    // 3. The sidebar as a drawer: the app's with the phone layout, KH Go Web's
+    // 3. The sidebar as a drawer: the app's with the phone layout, DSH Web's
     //    own in the official layout at phone widths (its toggle in the
     //    sidebar's logo row is the way a person folds it). Only the official
     //    layout: with the phone layout the frame is a drawer too, and its

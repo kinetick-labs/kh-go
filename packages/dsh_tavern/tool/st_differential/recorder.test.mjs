@@ -11,7 +11,7 @@ import { compareRecordingSets, compactComparisonReport } from './compare-all.mjs
 test('origin-form double slash from native ST DeepSeek reaches the active fixture unchanged', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-st-native-route-'));
   const recorder = await createRecorder({ outputDirectory: directory, fixtures: [{ id: 'native' }], port: 0, log: () => {} });
-  const raw = '{ "messages": [{"role":"user","content":"sea🐳"}], "stream": true }';
+  const raw = '{ "messages": [{"role":"user","content":"海🐳"}], "stream": true }';
   // HTTP options.path is the actual request-target. Do not resolve this string
   // with URL(relative, base), which would reproduce the old test blind spot.
   const sendRawTarget = () => new Promise((resolve, reject) => {
@@ -54,7 +54,7 @@ test('records exact request bytes, independent attempts, and valid fake response
     assert.equal(driver.status, 200);
     assert.match(driver.headers.get('content-type'), /^text\/javascript/);
     assert.match(await driver.text(), /export async function runFixture/);
-    const raw = '{ "model": "fixture", "messages": [{"role":"user","content":"whale🐋\\nsecond line"}], "stream": false }';
+    const raw = '{ "model": "fixture", "messages": [{"role":"user","content":"鲸鱼🐋\\n第二行"}], "stream": false }';
     const response = await fetch(`${recorder.url}/cases/cjk/chat/completions`, { method: 'POST', body: raw,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer synthetic-only' } });
     assert.equal(response.status, 200);
@@ -86,7 +86,7 @@ test('records exact request bytes, independent attempts, and valid fake response
 });
 
 test('strict comparator does not hide JSON-equivalent serialization differences', () => {
-  const equal = compareRequests('{"x":"Whale🐋"}', '{"x":"Whale🐋"}');
+  const equal = compareRequests('{"x":"鲸🐋"}', '{"x":"鲸🐋"}');
   assert.equal(equal.rawEqual, true);
   const numeric = compareRequests('{"x":1}', '{"x":1.0}');
   assert.equal(numeric.rawEqual, false);
@@ -101,7 +101,7 @@ test('strict comparator does not hide JSON-equivalent serialization differences'
 });
 
 test('compact replies keep failed byte verdicts and bound Unicode diagnostics below 18KB', () => {
-  const comparison = compareRequests(JSON.stringify({ x: 'Whale🐋'.repeat(10000) }), JSON.stringify({ x: 'other' }));
+  const comparison = compareRequests(JSON.stringify({ x: '鲸🐋'.repeat(10000) }), JSON.stringify({ x: 'other' }));
   const report = { complete: false, expectedCount: 20, passed: 0, failed: 20,
     cases: Array.from({ length: 20 }, (_, index) => ({ id: `case-${index}`, status: 'different', ...comparison })) };
   const compact = compactComparisonReport(report);

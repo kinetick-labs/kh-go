@@ -11,7 +11,7 @@ final _now = DateTime(2026, 10, 24, 15, 20);
 
 ScheduleTask _task(
   String kind, {
-  String title = 'Daily report reminder',
+  String title = '日报提醒',
   DateTime? next,
   String? time,
   String? zone,
@@ -23,7 +23,7 @@ ScheduleTask _task(
   sessionId: 's1',
   kind: kind,
   title: title,
-  prompt: 'Organize it',
+  prompt: '整理一下',
   active: true,
   record: {'id': 'sch-$kind', 'kind': kind},
   scheduledAt: next,
@@ -37,14 +37,14 @@ ScheduleTask _task(
 void main() {
   group('scheduleStamp', () {
     final cases = {
-      DateTime(2026, 10, 24, 21, 30): 'Today 21:30',
-      DateTime(2026, 10, 25, 9): 'Tomorrow 09:00',
-      DateTime(2026, 10, 23, 21, 15): 'Yesterday 21:15',
-      DateTime(2026, 10, 27, 9): 'Tue 09:00',
-      DateTime(2026, 10, 30, 9): 'Fri 09:00',
-      DateTime(2026, 10, 31, 9): 'Oct 31 09:00',
-      DateTime(2026, 10, 20, 9): 'Oct 20 09:00',
-      DateTime(2027, 1, 4, 9): 'Jan 4, 2027 09:00',
+      DateTime(2026, 10, 24, 21, 30): '今天 21:30',
+      DateTime(2026, 10, 25, 9): '明天 09:00',
+      DateTime(2026, 10, 23, 21, 15): '昨天 21:15',
+      DateTime(2026, 10, 27, 9): '周二 09:00',
+      DateTime(2026, 10, 30, 9): '周五 09:00',
+      DateTime(2026, 10, 31, 9): '10月31日 09:00',
+      DateTime(2026, 10, 20, 9): '10月20日 09:00',
+      DateTime(2027, 1, 4, 9): '2027年1月4日 09:00',
     };
     for (final MapEntry(key: at, value: text) in cases.entries) {
       test(text, () => expect(scheduleStamp(at, _now), text));
@@ -52,7 +52,7 @@ void main() {
 
     test('a UTC instant reads on the local clock', () {
       final at = DateTime(2026, 10, 24, 21, 30);
-      expect(scheduleStamp(at.toUtc(), _now), 'Today 21:30');
+      expect(scheduleStamp(at.toUtc(), _now), '今天 21:30');
     });
 
     test('the day turns at local midnight', () {
@@ -64,22 +64,22 @@ void main() {
 
   group('scheduleRelative', () {
     final cases = {
-      const Duration(hours: 3): 'In 3 h',
-      const Duration(hours: 2, minutes: 30): 'In 3 h',
-      const Duration(hours: 1): 'In 1 h',
-      const Duration(minutes: 59): 'In 59 min',
-      const Duration(hours: 23, minutes: 30): 'In 24 h',
-      // From a day on: calendar days, agreeing with "Tomorrow / Tuesday".
-      const Duration(days: 1, seconds: 1): 'In 1 day',
-      const Duration(hours: 30): 'In 1 day',
-      const Duration(days: 2, hours: 17, minutes: 40): 'In 3 days',
-      const Duration(seconds: 10): 'In 10 sec',
-      const Duration(milliseconds: 300): 'In 1 sec',
-      const Duration(minutes: -5): '5 min overdue',
-      const Duration(minutes: -5, seconds: -59): '5 min overdue',
-      const Duration(hours: -26): '1 day overdue',
-      const Duration(milliseconds: -500): '1 sec overdue',
-      Duration.zero: 'Due now',
+      const Duration(hours: 3): '3 小时后',
+      const Duration(hours: 2, minutes: 30): '3 小时后',
+      const Duration(hours: 1): '1 小时后',
+      const Duration(minutes: 59): '59 分钟后',
+      const Duration(hours: 23, minutes: 30): '24 小时后',
+      // From a day on: calendar days, agreeing with 「明天 / 周二」.
+      const Duration(days: 1, seconds: 1): '1 天后',
+      const Duration(hours: 30): '1 天后',
+      const Duration(days: 2, hours: 17, minutes: 40): '3 天后',
+      const Duration(seconds: 10): '10 秒后',
+      const Duration(milliseconds: 300): '1 秒后',
+      const Duration(minutes: -5): '已逾期 5 分钟',
+      const Duration(minutes: -5, seconds: -59): '已逾期 5 分钟',
+      const Duration(hours: -26): '已逾期 1 天',
+      const Duration(milliseconds: -500): '已逾期 1 秒',
+      Duration.zero: '即将运行',
     };
     for (final MapEntry(key: offset, value: text) in cases.entries) {
       test('$offset → $text', () {
@@ -132,7 +132,7 @@ void main() {
   });
 
   group('scheduleNextRuns', () {
-    test('a custom rule has only the Host\'s committed run and reads Custom', () {
+    test('a custom rule has only the Host\'s committed run and reads 自定义', () {
       final task = ScheduleTask.fromJson({
         'id': 'r',
         'kind': 'rrule',
@@ -145,7 +145,7 @@ void main() {
       })!;
       expect(task.recurring, isTrue);
       expect(scheduleNextRuns(task, deviceZone: 'Asia/Shanghai'), [DateTime.parse('2026-10-25T01:00:00.000Z')]);
-      expect(scheduleRuleLine(task), 'Custom');
+      expect(scheduleRuleLine(task), '自定义');
     });
 
     test('daily: the committed target, then the next days', () {
@@ -199,25 +199,25 @@ void main() {
   group('scheduleRuleLine', () {
     test('names a zone only when its clock differs from the phone', () {
       final shanghai = _task('daily', time: '21:30', zone: 'Asia/Shanghai');
-      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Shanghai'), 'Daily at 21:30');
+      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Shanghai'), '每天 21:30');
       // Same offset, another name: the same clock.
-      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Hong_Kong', at: _now), 'Daily at 21:30');
+      expect(scheduleRuleLine(shanghai, deviceZone: 'Asia/Hong_Kong', at: _now), '每天 21:30');
       final tokyo = _task('daily', time: '09:00', zone: 'Asia/Tokyo');
-      expect(scheduleRuleLine(tokyo, deviceZone: 'Asia/Shanghai', at: _now), 'Daily at 09:00 (Tokyo · UTC+09:00)');
-      expect(scheduleRuleLine(tokyo), 'Daily at 09:00');
+      expect(scheduleRuleLine(tokyo, deviceZone: 'Asia/Shanghai', at: _now), '每天 09:00（东京 · UTC+09:00）');
+      expect(scheduleRuleLine(tokyo), '每天 09:00');
     });
 
     test('interval and one-shot rules carry no zone', () {
-      expect(scheduleRuleLine(_task('every', every: 7200), deviceZone: 'UTC'), 'Every 2 hours');
-      expect(scheduleRuleLine(_task('at', next: DateTime.utc(2026, 10, 25)), deviceZone: 'UTC'), 'Once');
+      expect(scheduleRuleLine(_task('every', every: 7200), deviceZone: 'UTC'), '每 2 小时');
+      expect(scheduleRuleLine(_task('at', next: DateTime.utc(2026, 10, 25)), deviceZone: 'UTC'), '仅一次');
     });
   });
 
   test('headerScheduleLabel names one task, counts more', () {
     final one = _task('daily', next: DateTime(2026, 10, 24, 21, 30));
-    expect(headerScheduleLabel([one], _now), 'Automation: Daily report reminder, next Today 21:30');
-    final other = _task('every', title: 'Check build');
-    expect(headerScheduleLabel([one, other], _now), '2 automations, next Today 21:30');
-    expect(headerScheduleLabel([_task('daily', title: '')], _now), 'Automation: Untitled automation');
+    expect(headerScheduleLabel([one], _now), '自动化任务：日报提醒，下次今天 21:30');
+    final other = _task('every', title: '检查构建');
+    expect(headerScheduleLabel([one, other], _now), '2 个自动化任务，下次今天 21:30');
+    expect(headerScheduleLabel([_task('daily', title: '')], _now), '自动化任务：未命名任务');
   });
 }

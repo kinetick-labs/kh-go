@@ -17,7 +17,7 @@ import '../../pets/pet_state.dart';
 import '../theme/motion.dart';
 
 /// Device pixels per art pixel for [size]: whole numbers, one apart at
-/// least, so the three presets always differ. Custom rounds [customHeight]
+/// least, so the three presets always differ. 自定义 rounds [customHeight]
 /// on its own.
 int petDevicePixels(PetPack pack, PetSize size, double devicePixelRatio, {double customHeight = 30}) {
   int at(double dp) => math.max(1, (dp * devicePixelRatio / pack.contentBox.height).round());

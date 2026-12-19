@@ -197,7 +197,7 @@ class TavernScriptWire {
         return null;
       case 'listInjections':
         return [for (final v in await bridge.listInjections(p.string('contextId'))) tavernScriptInjectionViewJson(v)];
-      // Asking the model as Tavern Assistant's generate / generateRaw: its config as
+      // Asking the model as 酒馆助手's generate / generateRaw: its config as
       // the page left it (after GENERATION_REQUESTED), read by the engine's
       // Helper requests; the reply is the Helper value (a string, or
       // {content, reasoning, tool_calls…}). Its events reach the page as the
@@ -248,7 +248,7 @@ class TavernScriptWire {
         return {'id': result.id, 'pipe': result.pipe, 'completion': result.completion.name};
       case 'stopScript':
         return bridge.stopScript(p.string('executionId'));
-      // The regexes in play for this context, as Tavern Assistant's getTavernRegexes
+      // The regexes in play for this context, as 酒馆助手's getTavernRegexes
       // hands them out, by where each comes from (global, the preset in use,
       // the chat's character, the chat's own), in the order they apply.
       case 'getTavernRegexes':
@@ -428,13 +428,13 @@ class TavernScriptWire {
   }
 }
 
-/// [r] in Tavern Helper's TavernRegex shape, as the engine runs it (its parsed
+/// [r] in 酒馆助手's TavernRegex shape, as the engine runs it (its parsed
 /// [TavernScriptRegex.execution]: a legacy placement 0 or 4 already spread
 /// to what it means, a placement that is not a whole number dropped):
 /// its ST fields renamed; where it runs (ST's placements 1 user input, 2 AI
 /// output, 3 slash command, 5 world info, 6 reasoning); and its destination,
-/// which is ST's two checkboxes as they are (display is Show formatting only,
-/// markdownOnly; prompt is Format prompt only, promptOnly; neither, it changes the
+/// which is ST's two checkboxes as they are (display is 仅格式显示,
+/// markdownOnly; prompt is 仅格式提示词, promptOnly; neither, it changes the
 /// message itself).
 Map<String, Object?> tavernHelperRegexJson(TavernScriptRegex r) {
   final script = r.execution;

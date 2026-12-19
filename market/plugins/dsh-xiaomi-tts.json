@@ -3,11 +3,11 @@
   "version": "5.7.3",
   "title": {
     "en": "Voice Studio",
-    "zh": "Voice Studio"
+    "zh": "音色工坊"
   },
   "summary": {
-    "en": "Multi-engine TTS & ASR plugin for KH Go supporting Xiaomi MiMo, Doubao, Breeze, DeepSeek, local MOSS, streaming read-aloud, live subtitles & orb, multi-role audio drama studio, and ecosystem integrations.",
-    "zh": "Multi-engine TTS and recording-studio plugin for KH Go: supports Xiaomi MiMo, Doubao, Breeze, DeepSeek, and local MOSS; provides streaming read-aloud, real-time subtitle response orb, /director multi-role audio drama synthesis, and ecosystem integrations."
+    "en": "Multi-engine TTS & ASR plugin for DSH supporting Xiaomi MiMo, Doubao, Breeze, DeepSeek, local MOSS, streaming read-aloud, live subtitles & orb, multi-role audio drama studio, and ecosystem integrations.",
+    "zh": "DSH 多引擎语音朗读与录音棚插件：支持小米 MiMo、豆包、Breeze、DeepSeek 与本地 MOSS，提供流式朗读、实时字幕响应球、/director 多角色有声剧合成及生态联动。"
   },
   "category": "media",
   "tags": [
@@ -16,11 +16,11 @@
   ],
   "keywords": [
     "TTS",
-    "voice read-aloud",
+    "语音朗读",
     "MiMo",
-    "Doubao",
+    "豆包",
     "MOSS",
-    "audio drama"
+    "有声剧"
   ],
   "screenshots": [
     "https://raw.githubusercontent.com/ppy-web/dsh-plugin-xiaomi-mimo-tts/main/assets/social.webp"

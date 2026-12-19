@@ -501,7 +501,7 @@ async function adminRoute(request: Request, env: Env, ctx: Ctx, url: URL): Promi
     approve(state, submission, now, explanation);
     // Only a live pending row is superseded; approved/rejected/withdrawn rows
     // stay as retained history for the same author.
-    if (source.status === 'pending') withdrawSubmission(state, source, now, `Superseded by admin-corrected version ${fresh}`, 'admin');
+    if (source.status === 'pending') withdrawSubmission(state, source, now, `已被管理员修正版 ${fresh} 取代`, 'admin');
     await commitState(env, previous, state, now);
     return json(200, { submission, replaced: source.submissionId });
   }
@@ -554,7 +554,7 @@ function largeArchiveLease(size: number): () => void {
   largeLease = lease;
   return () => { if (largeLease === lease) largeLease = null; };
 }
-export const AUTO_APPROVE_REASON = 'Auto-approve';
+export const AUTO_APPROVE_REASON = '自动通过';
 /** The archive checks are the whole review. A version conflict (an id another
  *  author holds, a withdrawn or rewritten version) stays pending for a person. */
 function autoApprove(state: State, submission: Submission, now: string) {

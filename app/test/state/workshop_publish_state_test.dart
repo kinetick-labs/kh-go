@@ -58,7 +58,7 @@ class _PreflightPublishClient extends PublishClient {
 Future<void> _prepareCompanion(PublishHarness h) async {
   await h.start();
   expect(h.controller.selectSource(const WorkshopPublishSource(
-    kind: 'companion', localId: 'companion', name: 'Kitten companion')), isTrue);
+    kind: 'companion', localId: 'companion', name: '小猫伙伴')), isTrue);
   expect(h.controller.setInput(publishInput()), isTrue);
   await h.controller.prepare();
   expect(h.state.phase, WorkshopPublishPhase.ready);
@@ -477,7 +477,7 @@ void main() {
         h.state.input.copyWith(author: 'Another author'),
         h.state.input.copyWith(license: 'CC-BY-4.0'),
         h.state.input.copyWith(source: 'https://source.example/another'),
-        h.state.input.copyWith(titleZh: 'Another cat'),
+        h.state.input.copyWith(titleZh: '另一只猫'),
         h.state.input.copyWith(titleEn: 'Another cat'),
         h.state.input.copyWith(version: '2.0.0'),
         h.state.input.copyWith(minApp: '2.0.0'),

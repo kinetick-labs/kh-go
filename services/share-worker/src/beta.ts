@@ -249,7 +249,7 @@ export async function beta(request: Request, env: Env, ctx: Ctx): Promise<Respon
   if (!VERSION.test(version) || !FILE.test(name)) return plain(404, 'Not found');
   const signed = url.searchParams.has('sig');
   const allowed = signed ? await linkAuthorized(env, url) : await channelAuthorized(env, request);
-  if (!allowed) return signed ? plain(403, 'This link has expired, please go back to /beta to get a new one.\nThis link has expired.\n') : unauthorized();
+  if (!allowed) return signed ? plain(403, '链接已过期，请回到 /beta 重新获取。\nThis link has expired.\n') : unauthorized();
   return serveObject(request, env, ctx, {
     key: `${BETA_PREFIX}${version}/${name}`,
     name,

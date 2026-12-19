@@ -3,8 +3,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'companion_notes_peer.dart';
 
 const receiptSpokenExample =
-    'Wait until the computer is on; organize these four tickets I selected under ‘Hangzhou travel’ into date, item, and amount; '
-    'Before eight tonight, create a new ‘Travel expenses.xlsx’ in this folder; do not touch the originals. I’ll go eat first.';
+    '等电脑开了，把我选的‘杭州差旅’这四张票整理成日期、项目、金额。'
+    '今晚八点前，在这个文件夹新建《差旅小表.xlsx》，原件别动。我先去吃饭。';
 
 /// Controlled App HTTP observations; these values are not a Host FS run.
 final receiptsCapability = <String, Object?>{

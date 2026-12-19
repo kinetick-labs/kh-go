@@ -1,6 +1,6 @@
-// First run, right after This device or Remote host (Work): Keep it lean? Full keeps
-// everything; Slim goes on to what won't be used, and that is put away
-// (lib/state/slim_mode_state.dart). Settings › Interface › Slim mode changes it after.
+// First run, right after 本机 or 远程主机 (工作): 要精简一点吗? 完整 keeps
+// everything; 精简 goes on to what won't be used, and that is put away
+// (lib/state/slim_mode_state.dart). 设置 › 界面 › 精简模式 changes it after.
 
 import 'dart:async';
 
@@ -17,20 +17,20 @@ import 'onboarding_scaffold.dart';
 import 'runtime_choice.dart' show RuntimeOptionCard;
 
 /// ```
-///   ▣  Want to trim it down?                      ▣  Which ones don't you need?
-///      The ones you don't use can be put aside first Checked ones are put aside first...
-///   ╭ ▣ Full ◉ ╮        ╭──────────────────────────╮
-///   │   All features are present │        │ ♡ Companion room ☐ │
-///   ╰──────────────────────────╯        │ ▢ Tavern ☑ │
-///   ╭ ▣ Compact mode ○ ╮   →    │ ☺ Desktop pet ☐ │
-///   │   Remove the unused │        │ ⌂ Whale Island cards ☐ │
-///   ╰──────────────────────────╯        │ ⚇ Community ☑ │
-///   (           Continue) ╰──────────────────────────╯
-///                                        (         Collapse selected)
-///                                                    Back
+///   ▣  要精简一点吗？                      ▣  哪些用不上？
+///      用不上的可以先收起来                    勾上的先收起来…
+///   ╭ ▣ 完整                  ◉ ╮        ╭──────────────────────────╮
+///   │   所有功能都在               │        │ ♡ 伙伴小屋            ☐ │
+///   ╰──────────────────────────╯        │ ▢ 酒馆                ☑ │
+///   ╭ ▣ 精简模式              ○ ╮   →    │ ☺ 桌宠                ☐ │
+///   │   挑掉用不上的               │        │ ⌂ 鲸屿卡片            ☐ │
+///   ╰──────────────────────────╯        │ ⚇ 社区                ☑ │
+///   (           继续           )         ╰──────────────────────────╯
+///                                        (         收起所选         )
+///                                                    返回
 /// ```
 ///
-/// Full is chosen to begin with, so Continue changes nothing; on the second page
+/// 完整 is chosen to begin with, so 继续 changes nothing; on the second page
 /// nothing is ticked until the person ticks it.
 class SlimStepPage extends ConsumerStatefulWidget {
   const SlimStepPage({super.key, required this.onDone});

@@ -1,4 +1,4 @@
-// "Live2D appearance" on a character's page: import a model for her (a model's
+// 「Live2D 形象」 on a character's page: import a model for her (a model's
 // folder zipped, as in the companion room), replace it, or take it away. The
 // visual novel layout draws her with it (tavern_vn_view.dart).
 

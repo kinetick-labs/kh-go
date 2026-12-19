@@ -136,7 +136,7 @@ class ScenarioReportTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(outer["fixture_error"], saved["fixture_error"])
 
     async def test_complete_success_keeps_peer_counts_and_cleanup(self):
-        saved, outer = await self.exercise("success", goal="Read the value shown for cell P.")
+        saved, outer = await self.exercise("success", goal="Read the value shown for 仓格 P.")
         expected = {"main_model_calls": 1, "fast_model_calls": 1, "main_tool_output_chars": 15,
                     "fast_observation_chars": 4, "native_internal_output_chars": 11, "elapsed_ms": 77}
         self.assertEqual(saved["counts"], expected)

@@ -45,7 +45,7 @@ class SessionGoal {
   final int? maxRounds;
 }
 
-/// Session-level panels and continuation eligibility from KH Go projections.
+/// Session-level panels and continuation eligibility from DSH projections.
 class SessionPanels {
   const SessionPanels({
     this.goal,
@@ -81,7 +81,7 @@ class SessionPanels {
   /// Failed turn/end that the Host currently permits an empty prompt to retry.
   final int? conversationContinuation;
 
-  /// KH Go 0.3's Timeline view; null when the plugin is off or the host is older.
+  /// DSH 0.3's Timeline view; null when the plugin is off or the host is older.
   final TimelineView? timeline;
 }
 

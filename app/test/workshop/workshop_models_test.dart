@@ -37,7 +37,7 @@ void main() {
     expect(WorkshopMetadata.fromJson(atLimit).description.runes.length, 512);
     final invalid = <Map<String, Object?>>[
       {'description': '🙂' * 513}, {'description': ' \u0085'}, {'description': null}, {'description': 7},
-      {'tags': ['Cat' * 33]}, {'tags': List.generate(9, (i) => '$i')}, {'tags': ['same', 'same']},
+      {'tags': ['猫' * 33]}, {'tags': List.generate(9, (i) => '$i')}, {'tags': ['same', 'same']},
       {'tags': ['']}, {'tags': [' \u0085']}, {'tags': [7]}, {'tags': null}, {'tags': 'tag'},
     ];
     for (final fields in invalid) {
@@ -145,7 +145,7 @@ void main() {
   });
 
   test('nonblank metadata retains surrounding next-line characters exactly', () {
-    const original = '\u0085example\u0085';
+    const original = '\u0085示例\u0085';
     final value = {...workshopMeta(), 'title': {'zh': original, 'en': original}, 'author': original};
     final metadata = WorkshopMetadata.fromJson(value);
     expect(workshopText(original, 120), isTrue);

@@ -257,7 +257,7 @@ void main() {
     final at = DateTime.utc(2024, 1, 2, 3, 4, 5);
     const speaker = '\ufeffWhale\u0001';
     const character = '\ufeffactor';
-    const text = '\ufeffoldword\u0000sea🌊';
+    const text = '\ufeffoldword\u0000海🌊';
     const reasoning = '\ufeff\ufeffold reasoning';
     final opaque = List<String>.filled(4096, 'opaque').join();
     store.append(

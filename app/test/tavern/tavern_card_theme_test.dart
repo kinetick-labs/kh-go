@@ -68,7 +68,7 @@ Future<String> _open(WidgetTester tester, PreviewTavern tavern, {Map<String, Obj
 
 /// The colour the story draws the innkeeper's name in (novel layout).
 Color? _nameColor(WidgetTester tester) =>
-    tester.widget<Text>(find.descendant(of: find.byType(TavernReading), matching: find.text('Lin Wan')).first).style?.color;
+    tester.widget<Text>(find.descendant(of: find.byType(TavernReading), matching: find.text('林晚')).first).style?.color;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -111,7 +111,7 @@ void main() {
         theme: {
           'accent': 'rgb(1.2.3,0,0)',
           'layout': 'novel',
-          'names': {'bad': 'rgba(0,0,0,.)', 'Lin Wan': '#123456'},
+          'names': {'bad': 'rgba(0,0,0,.)', '林晚': '#123456'},
           'background': 'scene',
           'fonts': {'body': 'story', 'names': 'speaker'},
         },
@@ -124,21 +124,21 @@ void main() {
     );
     expect(theme.accent, isNull);
     expect(theme.layout, TavernLayout.novel);
-    expect(theme.names, {'Lin Wan': const Color(0xff123456)});
+    expect(theme.names, {'林晚': const Color(0xff123456)});
     expect((theme.background, theme.bodyFont, theme.nameFont), ('/scene.png', '/story.ttf', '/speaker.otf'));
   });
 
   test('a theme reads leniently: accent, layout, name colours and a local background', () {
-    const sunny = TavernCharacterAsset(type: 'background', name: 'Sunny day', localPath: '/a.png');
-    const rain = TavernCharacterAsset(type: 'background', name: 'Rainy night', localPath: '/b.png');
-    const remote = TavernCharacterAsset(type: 'background', name: 'Faraway', uri: 'https://example.invalid/x.png');
+    const sunny = TavernCharacterAsset(type: 'background', name: '晴天', localPath: '/a.png');
+    const rain = TavernCharacterAsset(type: 'background', name: '雨夜', localPath: '/b.png');
+    const remote = TavernCharacterAsset(type: 'background', name: '远方', uri: 'https://example.invalid/x.png');
     final theme = TavernCardTheme.of(
       _card(
         theme: {
           'accent': '#8a2be2',
           'layout': 'vn',
-          'names': {'Lin Wan': '#ff0000', 'bad': 'nope', 3: '#fff'},
-          'background': 'Rainy night',
+          'names': {'林晚': '#ff0000', 'bad': 'nope', 3: '#fff'},
+          'background': '雨夜',
           'fonts': {'body': 'x'},
         },
         assets: [sunny, rain, remote],
@@ -146,13 +146,13 @@ void main() {
     );
     expect(theme.accent, const Color(0xff8a2be2));
     expect(theme.layout, TavernLayout.visualNovel);
-    expect(theme.names, {'Lin Wan': const Color(0xffff0000)});
+    expect(theme.names, {'林晚': const Color(0xffff0000)});
     expect(theme.background, '/b.png');
 
     // No background named: the first background on this phone.
     expect(TavernCardTheme.of(_card(theme: const {}, assets: [remote, sunny, rain])).background, '/a.png');
     // Named, but only remote: none, never fetched.
-    expect(TavernCardTheme.of(_card(theme: {'background': 'Faraway'}, assets: [remote, sunny])).background, isNull);
+    expect(TavernCardTheme.of(_card(theme: {'background': '远方'}, assets: [remote, sunny])).background, isNull);
     expect(TavernCardTheme.of(_card(theme: {'layout': 'novel'})).layout, TavernLayout.novel);
     expect(TavernCardTheme.of(_card(theme: {'layout': 'bubble'})).layout, TavernLayout.bubble);
     expect(TavernCardTheme.of(_card(theme: {'layout': 'grid'})).layout, isNull);
@@ -171,7 +171,7 @@ void main() {
       _Themed({
         'layout': 'novel',
         'accent': 'rgb(1.2.3,0,0)',
-        'names': {'bad': 'rgba(0,0,0,.)', 'Lin Wan': '#123456'},
+        'names': {'bad': 'rgba(0,0,0,.)', '林晚': '#123456'},
       }),
     );
     expect(find.byType(TavernReading), findsOneWidget);
@@ -200,7 +200,7 @@ void main() {
       _Themed({
         'layout': 'novel',
         'accent': '#8a2be2',
-        'names': {'Lin Wan': '#123456'},
+        'names': {'林晚': '#123456'},
       }),
     );
     expect(_nameColor(tester), const Color(0xff123456));

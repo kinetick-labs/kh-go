@@ -1,4 +1,4 @@
-// The key page's Paste is the first thing a person does on a phone, and on a plain HarmonyOS
+// The key page's 粘贴 is the first thing a person does on a phone, and on a plain HarmonyOS
 // package Flutter's clipboard comes back empty, through a fake `dsh/paste` here.
 
 import 'dart:async';
@@ -29,7 +29,7 @@ void main() {
   }
 
   Future<void> tapPaste(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(TextButton, 'Paste'));
+    await tester.tap(find.widgetWithText(TextButton, '粘贴'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -94,7 +94,7 @@ void main() {
     await pump(tester, os: 'ohos');
     await tapPaste(tester);
     expect(value(tester).text, isEmpty);
-    expect(find.text('Couldn’t read clipboard. Retry or type it in.'), findsOneWidget);
+    expect(find.text('读不到剪贴板，请重试或手动输入'), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 3));
   });
 

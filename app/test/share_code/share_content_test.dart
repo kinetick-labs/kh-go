@@ -17,9 +17,9 @@ void main() {
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
     const profile = ProfileShare(
       skills: [
-        SharedSkill(name: 'quick', files: {'extra.txt': 'Another copy of content', 'SKILL.md': 'Full skill text'}),
+        SharedSkill(name: 'quick', files: {'extra.txt': '另一份内容', 'SKILL.md': '技能全文'}),
       ],
-      agentsMd: 'Preference first line\nPreference last line',
+      agentsMd: '偏好第一行\n偏好最后一行',
     );
     await tester.pumpWidget(
       goldenApp(
@@ -50,7 +50,7 @@ void main() {
     await tester.tap(view);
     await tester.pumpAndSettle();
     expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == profile.agentsMd), findsOneWidget);
-    await tester.tap(find.byTooltip('Close').last);
+    await tester.tap(find.byTooltip('关闭').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-view-skill:quick')));
     await tester.pumpAndSettle();
@@ -59,7 +59,7 @@ void main() {
     expect(first.top, lessThan(second.top));
     await tester.tap(find.byKey(const ValueKey('share-file-SKILL.md')));
     await tester.pumpAndSettle();
-    expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == 'Full skill text'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == '技能全文'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

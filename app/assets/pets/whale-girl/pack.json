@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "whale-girl",
-  "name": "Whale Girl",
-  "author": "KH Go-TUI",
-  "license": "KH Go-TUI mascot, licensed by the author for dsh-go use",
+  "name": "鲸娘",
+  "author": "DSH-TUI",
+  "license": "DSH-TUI 吉祥物，作者授权 dsh-go 使用",
   "source": "https://dshtui.com/pets/whale-girl-emoji/",
   "pixelArt": true,
   "scale": 1,

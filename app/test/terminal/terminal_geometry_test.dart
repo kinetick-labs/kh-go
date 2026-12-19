@@ -152,7 +152,7 @@ void main() {
     expect(back.width, 44);
     expect(back.left, moreOrLessEquals(screen.width - more.right));
     expect(back.center.dy, moreOrLessEquals(more.center.dy));
-    final title = _rect(tester, find.text('Terminal'));
+    final title = _rect(tester, find.text('终端'));
     expect(title.center.dx, moreOrLessEquals(screen.width / 2, epsilon: 0.5));
     // The card lines up with the round keys.
     final card = _card(tester);

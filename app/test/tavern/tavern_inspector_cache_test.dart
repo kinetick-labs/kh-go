@@ -111,7 +111,7 @@ void main() {
     });
   });
 
-  testWidgets('Inspect marks the part where the cache broke', (tester) async {
+  testWidgets('检视 marks the part where the cache broke', (tester) async {
     final tavern = _Recorded({
       'r1': _turn('r1', 'h1', [_main, _part('wi', 'system', 'Lore A', 50), _card, _part('h1', 'user', 'H1', 10)]),
       'r2': _turn('r2', 'h2', [
@@ -126,8 +126,8 @@ void main() {
     await _open(tester, tavern, 'r2');
 
     final cache = find.byKey(const ValueKey('tavern-inspect-cache'));
-    expect(find.descendant(of: cache, matching: find.text('Changed from part 2')), findsOneWidget);
-    expect(find.descendant(of: cache, matching: find.textContaining('~420 tokens')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.text('从第 2 段起变了')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.textContaining('约 420 tokens 未命中缓存')), findsOneWidget);
     final mark = find.byKey(const ValueKey('tavern-inspect-cache-break'));
     expect(mark, findsOneWidget);
     expect(
@@ -136,7 +136,7 @@ void main() {
     );
   });
 
-  testWidgets('Inspect says so when the turn only added to the last one', (tester) async {
+  testWidgets('检视 says so when the turn only added to the last one', (tester) async {
     final before = [_main, _card, _part('h1', 'user', 'H1', 10)];
     final tavern = _Recorded({
       'r1': _turn('r1', 'h1', before),
@@ -144,13 +144,13 @@ void main() {
     });
     await _open(tester, tavern, 'r2');
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('Same start as the last turn')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('和上一回合同前缀')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tavern-inspect-cache-break')), findsNothing);
   });
 
-  testWidgets('Inspect on a first turn has nothing to compare', (tester) async {
+  testWidgets('检视 of a first turn has nothing to compare', (tester) async {
     await _open(
       tester,
       _Recorded({

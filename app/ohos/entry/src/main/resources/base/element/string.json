@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "phone_reminder_close",
-      "value": "Close"
+      "value": "关闭"
     },
     {
       "name": "module_desc",
@@ -14,11 +14,11 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "KH Go"
+      "value": "DSH Go"
     },
     {
       "name": "mic_reason",
-      "value": "Used for voice input and recording that you start yourself."
+      "value": "用于您主动开始的语音输入和录音。"
     },
     {
       "name": "shortcut_new_chat",
@@ -30,51 +30,51 @@
     },
     {
       "name": "dsh_pasteboard_reason",
-      "value": "Used to read clipboard content when you tap Paste yourself."
+      "value": "用于您主动点击粘贴时读取剪贴板内容。"
     },
     {
       "name": "dsh_paste_prompt",
-      "value": "Tap the system Paste button to allow reading the clipboard this time."
+      "value": "请点击系统粘贴按钮，允许本次读取剪贴板。"
     },
     {
       "name": "dsh_paste_cancel",
-      "value": "Cancel"
+      "value": "取消"
     },
     {
       "name": "dsh_voice_stop",
-      "value": "Plugin is listening, tap here to stop"
+      "value": "插件在听，点这里停止"
     },
     {
       "name": "dsh_paste_denied",
-      "value": "Paste permission was not granted by the system. Tap the Paste button again."
+      "value": "系统未授予粘贴权限，请重新点击粘贴按钮。"
     },
     {
       "name": "dsh_paste_empty",
-      "value": "There is no text to paste in the clipboard."
+      "value": "剪贴板中没有可粘贴的文本。"
     },
     {
       "name": "dsh_paste_failed",
-      "value": "Unable to read the clipboard. Try again or enter text manually."
+      "value": "无法读取剪贴板，请重试或手动输入。"
     },
     {
       "name": "companion_widget_label",
-      "value": "Companion Cottage"
+      "value": "伙伴小屋"
     },
     {
       "name": "companion_widget_description",
-      "value": "She's on your desktop, tap to visit her"
+      "value": "她在你的桌面上，点一下去看她"
     },
     {
       "name": "companion_widget_name",
-      "value": "Whale Girl"
+      "value": "鲸鱼娘"
     },
     {
       "name": "companion_widget_waiting",
-      "value": "Waiting for you in the cottage"
+      "value": "在小屋里等你"
     },
     {
       "name": "companion_widget_asleep",
-      "value": "Asleep"
+      "value": "睡着了"
     }
   ]
 }

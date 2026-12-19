@@ -47,21 +47,21 @@ void main() {
   for (final modifier in [LogicalKeyboardKey.controlLeft, LogicalKeyboardKey.metaLeft]) {
     testWidgets('${modifier.keyLabel} + Enter sends once without adding a newline', (tester) async {
       var sends = 0;
-      final (input, _) = await pump(tester, text: 'Draft', send: () => sends++);
+      final (input, _) = await pump(tester, text: '草稿', send: () => sends++);
       await tester.sendKeyDownEvent(modifier);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.sendKeyUpEvent(modifier);
       expect(sends, 1);
-      expect(input.text, 'Draft');
+      expect(input.text, '草稿');
     });
   }
 
   testWidgets('opt-in Enter sends once; Shift+Enter and software IME keep newlines', (tester) async {
     var sends = 0;
-    final (input, _) = await pump(tester, text: 'Draft', enterSends: true, send: () => sends++);
+    final (input, _) = await pump(tester, text: '草稿', enterSends: true, send: () => sends++);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(sends, 1);
-    expect(input.text, 'Draft');
+    expect(input.text, '草稿');
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
@@ -73,7 +73,7 @@ void main() {
 
   testWidgets('holding Enter does not send repeatedly or insert repeat newlines', (tester) async {
     var sends = 0;
-    final (_, node) = await pump(tester, text: 'Draft', enterSends: true, send: () => sends++);
+    final (_, node) = await pump(tester, text: '草稿', enterSends: true, send: () => sends++);
     final focus = tester.widget<Focus>(
       find.byWidgetPredicate((w) => w is Focus && !w.canRequestFocus && w.skipTraversal && w.onKeyEvent != null).first,
     );
@@ -93,12 +93,8 @@ void main() {
 
   testWidgets('opt-in Enter leaves IME composition alone and supports numpad Enter', (tester) async {
     var sends = 0;
-    final (input, _) = await pump(tester, text: 'spell', enterSends: true, send: () => sends++);
-    input.value = const TextEditingValue(
-      text: 'spell',
-      selection: TextSelection.collapsed(offset: 5),
-      composing: TextRange(start: 0, end: 1),
-    );
+    final (input, _) = await pump(tester, text: '拼', enterSends: true, send: () => sends++);
+    input.value = const TextEditingValue(text: '拼', composing: TextRange(start: 0, end: 1));
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(sends, 0);
     input.clearComposing();
@@ -111,7 +107,7 @@ void main() {
       var sends = 0;
       await pump(
         tester,
-        text: disabled == 'empty' ? '' : 'Draft',
+        text: disabled == 'empty' ? '' : '草稿',
         enterSends: true,
         connected: disabled != 'disconnected',
         busy: disabled == 'busy',
@@ -174,11 +170,7 @@ void main() {
       ),
       KeyEventResult.ignored,
     );
-    input.value = const TextEditingValue(
-      text: 'spell',
-      selection: TextSelection.collapsed(offset: 5),
-      composing: TextRange(start: 0, end: 1),
-    );
+    input.value = const TextEditingValue(text: '拼', composing: TextRange(start: 0, end: 1));
     expect(
       focus.onKeyEvent!(
         node,

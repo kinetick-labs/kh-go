@@ -22,7 +22,7 @@ import 'plugin_detail_sheet.dart';
 import 'plugin_widgets.dart';
 import 'plugins_screen.dart';
 
-///  "Installed": third-party bundles of the profile, then KH Go's own optional
+/// 「已安装」: third-party bundles of the profile, then DSH's own optional
 /// and on-demand bundles. Infrastructure bundles (dsh-base, web-app, ...)
 /// are not listed.
 class InstalledPluginsSliver extends ConsumerStatefulWidget {
@@ -178,7 +178,7 @@ class _InstalledPluginsSliverState extends ConsumerState<InstalledPluginsSliver>
   }
 }
 
-/// One bundle: icon · title (+ Official) · version / summary / problem · switch.
+/// One bundle: icon · title (+ 官方) · version / summary / problem · switch.
 class BundleTile extends ConsumerWidget {
   const BundleTile({super.key, required this.bundle, this.job, this.readOnly = false, this.displaySnapshot = false});
 

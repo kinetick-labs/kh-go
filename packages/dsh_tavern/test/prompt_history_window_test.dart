@@ -49,7 +49,7 @@ void main() {
     test('an unreadable older body stays outside the needed page when longNewest=$longNewest', () async {
       final h = await _Harness.open();
       final hugeIndex = longNewest ? 95 : 94;
-      await h.importHistory([for (var i = 0; i < 96; i++) _message(i == hugeIndex ? 'whale' * 8192 : 't$i')]);
+      await h.importHistory([for (var i = 0; i < 96; i++) _message(i == hugeIndex ? '鲸' * 8192 : 't$i')]);
       final path = await h.engine.path(h.chat, limit: 96);
       final unread = path[longNewest ? 91 : 63];
       final database = sqlite3.open('${h.root.path}/tavern.sqlite3');

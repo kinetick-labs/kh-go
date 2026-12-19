@@ -1,6 +1,6 @@
-// Goldens for first run's "What would you like KH Go to help you with?" beside the unpack (the
+// Goldens for first run's 「想让 KH Go 帮你做哪些事」 beside the unpack (the
 // pick, a step, a step after a denial, a maker's switch after the trip, the
-// restricted-settings steps, the summary) and Settings › System permissions, on a vivo.
+// restricted-settings steps, the summary) and 设置 › 系统权限, on a vivo.
 //
 //   flutter test --update-goldens test/access/access_golden_test.dart
 
@@ -128,7 +128,7 @@ void main() {
     brightness: Brightness.dark,
   );
 
-  // Continue failed (the readings could not be taken): the notice with Retry.
+  // 继续 failed (the readings could not be taken): the notice with 重试.
   late FlakyAccessDriver flaky;
   goldenBoth(
     'access_summary_finish_failed',

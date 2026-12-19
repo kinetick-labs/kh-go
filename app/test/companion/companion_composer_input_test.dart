@@ -54,7 +54,7 @@ void main() {
         child: CompanionComposer(
           input: input,
           focus: focus,
-          hint: 'Say something to her',
+          hint: '和她说点什么',
           running: false,
           busy: false,
           listening: false,
@@ -71,7 +71,7 @@ void main() {
     await tester.pump();
     final parentBuilds = probe.currentState!.builds;
 
-    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
     expect(find.byKey(const ValueKey('send')), findsOneWidget);
     // The page around the composer is not built for a key.
@@ -112,7 +112,7 @@ void main() {
         CompanionComposer(
           input: input,
           focus: focus,
-          hint: 'Say something to her',
+          hint: '和她说点什么',
           running: true,
           busy: false,
           listening: false,
@@ -131,7 +131,7 @@ void main() {
     expect(stopped, 1);
 
     // Typing takes the key back: stop is for nobody writing.
-    await tester.enterText(find.byType(TextField), 'Wait');
+    await tester.enterText(find.byType(TextField), '等等');
     await tester.pump();
     // Let the stop key's switch-out animation finish before the negative read.
     await tester.pump(const Duration(milliseconds: 300));

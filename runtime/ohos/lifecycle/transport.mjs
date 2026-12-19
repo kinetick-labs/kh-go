@@ -34,7 +34,7 @@ export function createLifecycleTransport(network = globalThis[networkSymbol]) {
       }
       const policy = network.dispatcher?.[policySymbol];
       if (policy?.protocolVersion === 1) {
-        // The pinned KH Go proxy owns route selection. Renew its internal pools
+        // The pinned DSH proxy owns route selection. Renew its internal pools
         // in place; replacing this wrapper with a direct dispatcher would lose
         // the selected proxy/no_proxy policy and its teardown ownership.
         policy.renew(); policyOwner = policy; generation++;

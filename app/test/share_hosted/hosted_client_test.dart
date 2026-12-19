@@ -59,21 +59,21 @@ class FakeHost {
 }
 
 void main() {
-  final file = Uint8List.fromList(utf8.encode('{"dshgo":2,"kind":"conversation","name":"Fix login"}'));
+  final file = Uint8List.fromList(utf8.encode('{"dshgo":2,"kind":"conversation","name":"修复登录"}'));
   final now = DateTime.utc(2026, 10, 25, 8);
 
   test('upload: only ciphertext leaves, and the link opens it', () async {
     final host = FakeHost();
     final client = HostedShareClient(client: host.client, origin: 'https://go.example', clock: () => now);
-    final link = await client.upload(file, HostedTtl.week, title: '  Fix login ');
+    final link = await client.upload(file, HostedTtl.week, title: '  修复登录  ');
     final sent = host.requests.single;
     expect(sent.url.toString(), 'https://go.example/api/v1/c?ttl=7d');
     expect(sent.bodyBytes.sublist(0, 4), hostedMagic);
-    expect(utf8.decode(sent.bodyBytes, allowMalformed: true), isNot(contains('Fix login')));
+    expect(utf8.decode(sent.bodyBytes, allowMalformed: true), isNot(contains('修复登录')));
     expect(sent.url.toString(), isNot(contains(link.key)));
 
     expect(link.id, 'A000000001');
-    expect(link.title, 'Fix login');
+    expect(link.title, '修复登录');
     expect(link.createdAt, now);
     expect(link.expiresAt, DateTime.utc(2026, 11, 24));
     expect(link.url, startsWith('https://go.example/c/A000000001#k='));
@@ -89,7 +89,7 @@ void main() {
     final a = await client.upload(file, HostedTtl.forever);
     final b = await client.upload(file, HostedTtl.month);
     expect(a.expiresAt, isNull);
-    expect(a.title, 'Chat');
+    expect(a.title, '对话');
     expect(host.requests.last.url.queryParameters['ttl'], '30d');
     expect(a.key, isNot(b.key));
   });
@@ -111,10 +111,10 @@ void main() {
     final limited = await failing(429);
     expect(limited.kind, HostedShareError.rateLimited);
     expect(limited.retryAfter, const Duration(seconds: 120));
-    expect(limited.message, 'Sharing too often. Try again later.');
+    expect(limited.message, '分享太频繁，稍后再试');
     expect((await failing(503)).kind, HostedShareError.unavailable);
     expect((await failing(400)).kind, HostedShareError.rejected);
-    expect((await failing(415)).message, 'Couldn’t create link');
+    expect((await failing(415)).message, '没能生成链接');
   });
 
   test('network trouble is one error', () async {
@@ -174,7 +174,7 @@ void main() {
       id: 'M000000001',
       key: encodeHostedKey(newHostedKey()),
       deleteToken: 'tok',
-      title: 'Title',
+      title: '标题',
       createdAt: now,
       ttl: HostedTtl.month,
       expiresAt: now.add(const Duration(days: 30)),

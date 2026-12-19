@@ -1,5 +1,5 @@
 // Native mirror of the official session-log download
-// (`dsh-session-log-export`: the session header's "Download Session log" and
+// (`dsh-session-log-export`: the session header's "下载 Session 日志" and
 // `/export`): the conversation tree as a ZIP, shared or saved to Downloads.
 
 import 'package:flutter/material.dart';

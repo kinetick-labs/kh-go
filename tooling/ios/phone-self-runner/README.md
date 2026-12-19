@@ -1,41 +1,41 @@
 # tooling/ios/phone-self-runner
 
-Single-instance Rust native component shared by CoreDevice and XCTest on iOS (co-located Remote Pairing, RSD tunneling, DDI personalized mounting, and bounded HID/screenshot), with C ABI definitions in [include/dsh_phone_self_runner.h](include/dsh_phone_self_runner.h) and the Swift/UI contract in [../phone-control/UI-CONTRACT.md](../phone-control/UI-CONTRACT.md).
+iOS 端上 CoreDevice 与 XCTest 共用的单实例 Rust 原生组件（同源 Remote Pairing、RSD 隧道、DDI 个性化挂载与有限 HID/截图），C ABI 定义见 [include/dsh_phone_self_runner.h](include/dsh_phone_self_runner.h)，Swift/UI 合同见 [../phone-control/UI-CONTRACT.md](../phone-control/UI-CONTRACT.md)。
 
-## Two paths and boundaries
+## 两条路线与边界
 
-- **CoreDevice (default)**: PNG screenshots (direct capture or DVT over the same tunnel), app listing and launch, bounded HID touch/keyboard/paste.
-- **XCTest (optional enhancement)**: Requires iOS 17+, Developer Mode, an RP pairing record, LocalDevVPN loopback (`10.7.0.1`), and a signed-installed PhoneRunner; if the system shows **Enable UI Automation**, the user must enter the password in person on the phone lock screen, and it must never be passed to the app or logs.
-- This library does not choose a path itself, does not retry across paths, and does not constitute terminal permission UI (authorization is controlled by the Swift host).
+- **CoreDevice（默认）**：PNG 截图（直接 capture 或同隧道 DVT）、应用列表与启动、有界 HID 触摸/键盘/粘贴。
+- **XCTest（可选增强）**：需 iOS 17+、开发者模式、RP 配对记录、LocalDevVPN 回环（`10.7.0.1`）与已签名安装的 PhoneRunner；若系统弹出 **Enable UI Automation**，须用户在手机锁屏亲自输入密码，绝不传给 App 或日志。
+- 本库不自行选路、不跨路线重试，也不构成终端权限 UI（授权由 Swift 宿主控制）。
 
-## Build, licensing, and verification
+## 构建、许可与验证
 
-The Rust toolchain is pinned in [rust-toolchain.toml](rust-toolchain.toml) (1.99.1). `prepare_upstream.py` verifies the upstream archive, the patch (`idevice-rsd-xctest.patch`), and the `.upstream` tree fingerprint; on mismatch it refuses to overwrite and provides manual backup guidance.
+Rust 工具链钉死于 [rust-toolchain.toml](rust-toolchain.toml)（1.99.1）。`prepare_upstream.py` 校验上游归档、补丁（`idevice-rsd-xctest.patch`）与 `.upstream` 树指纹，不匹配时拒绝覆盖并给出手动备份指引。
 
 ```sh
-# Offline static library, Rust unit tests, C ABI smoke, and license manifest checks
+# 离线静态库、Rust 单测、C ABI smoke 与许可清单检查
 bash tooling/ios/build-phone-self-runner.sh --check
 
-# Mac + Xcode build device/simulator static libraries to app/ios/PhoneSelfRunnerNative/
+# Mac + Xcode 构建 device/simulator 静态库至 app/ios/PhoneSelfRunnerNative/
 bash tooling/ios/build-phone-self-runner.sh
 
-# Optional: offline verification of 8 fixed DDI files (no mounting, no device connection)
+# 可选：离线校验 8 份固定 DDI 文件（不挂载、不连设备）
 (cd tooling/ios/phone-self-runner && DSH_TEST_DDI_CACHE=/abs/catalog \
   cargo test --locked real_pinned_catalog_files_pass_independent_native_validation -- --ignored)
 ```
 
-- **Third-party licensed artifacts**: The build uses `cargo metadata --locked` + `notice-supplements.json` (referencing 4 supplementary files under [notice-texts/](notice-texts/), **must not be deleted**) to generate `LICENSE.idevice.txt`, `SOURCE.json`, `THIRD_PARTY_CRATES.json`, and `NOTICES.txt`, whose byte identity is verified by `embed-phone-self-runner-notices.sh` and `check-archive.sh`.
+- **第三方许可产物**：构建通过 `cargo metadata --locked` + `notice-supplements.json`（引用 [notice-texts/](notice-texts/) 4 份补充文件，**不可删**）生成 `LICENSE.idevice.txt`、`SOURCE.json`、`THIRD_PARTY_CRATES.json`、`NOTICES.txt`，由 `embed-phone-self-runner-notices.sh` 与 `check-archive.sh` 核验字节身份。
 
-## Core C ABI and pairing memory contract
+## 核心 C ABI 与配对内存合同
 
-- `dsh_phone_core_build_identity()`: Returns a read-only version marker (`dsh-phone-core:1;idevice=...`) without touching I/O or pairing material.
-- **Pairing input and lifetime**: Supports in-memory bytes via `dsh_phone_{core,xctest}_start_bytes` (preferred; native zero-on-disk, avoiding Swift base64 copies) and a compatible legacy path via `pairingBase64` / `pairingFile` (≤ 64 KiB decoded; accepts only `public_key`/`private_key`/`identifier`/optional `alt_irk`, and validates the Ed25519 key pair). Native-owned buffers and typed plist fields are `zeroize`d on release; a single verification is consumed once.
-- **Synchronous admission and Rust unwind protection**: All `dsh_phone_{xctest,core}_{start,start_bytes,request,stop,cancel}` entry points are wrapped in `catch_unwind` to prevent panics across FFI; on startup, create the worker before publishing the global handle, enqueue requests into a no-callback placeholder before committing, and safely reclaim the permit when the receiver closes. Synchronous return code `0` only indicates acceptance (`1–8` correspond to invalid input/busy/stale handle/not ready/stopping/faulted/over limit/internal error).
-- **Events and results**: Configuration ≤ 96 KiB, request ≤ 16 KiB; callbacks run on the worker thread with borrowed buffers (JSON ≤ 8 KiB, PNG ≤ 16 MiB, apps ≤ 1 MiB). Event types: `0` phase progress, `1` ready, `2` stopped and cleanup confirmed, `3` failed and cleanup confirmed, `4` cleanup unconfirmed (owner permanently poisoned until app restart), `5` DDI byte progress.
+- `dsh_phone_core_build_identity()`：返回只读版本标记（`dsh-phone-core:1;idevice=…`），不触碰 I/O 或配对材料。
+- **配对输入与生命周期**：支持内存字节 `dsh_phone_{core,xctest}_start_bytes`（优先，原生零落盘，避免 Swift base64 复制）与兼容旧路径 `pairingBase64` / `pairingFile`（≤ 64 KiB 解码，仅接受 `public_key`/`private_key`/`identifier`/可选 `alt_irk`，校验 Ed25519 密钥对）。原生自有缓冲区与类型化 plist 字段在释放时 `zeroize`，单次校验单次消费。
+- **同步准入与 Rust Unwind 防护**：所有 `dsh_phone_{xctest,core}_{start,start_bytes,request,stop,cancel}` 入口包在 `catch_unwind` 内防止跨 FFI panic；启动时先建 worker 再发布全局句柄，请求先入无回调占位再提交，接收端关闭时安全回收许可。同步返回码 `0` 仅表受理（`1–8` 对应非法输入/忙/过期句柄/未就绪/停止中/faulted/超限/内部错误）。
+- **事件与结果**：配置 ≤ 96 KiB、请求 ≤ 16 KiB；回调在 worker 线程持借用缓冲区（JSON ≤ 8 KiB、PNG ≤ 16 MiB、apps ≤ 1 MiB）。事件类型：`0` 阶段进度、`1` 就绪、`2` 已停且清理确认、`3` 失败且清理确认、`4` 清理未确认（owner 永久 poisoned 至 App 重启）、`5` DDI 字节进度。
 
-## Frame binding, resource budgets, and upstream patch invariants
+## 帧绑定、资源预算与上游补丁不变量
 
-- **Explicit preparation and frame clock**: After Swift confirms, first call the private `prepareInput`, then `screenshot` binds a `nativeFrameId` UUID; input actions must consume the latest frame with frame age ≤ 30 seconds (use sleep-inclusive `mach_continuous_time` / Linux `CLOCK_BOOTTIME`; `CLOCK_UPTIME_RAW` is forbidden), and verify SpringBoard orientation before and after.
-- **Input restrictions**: Touch/swipe normalized coordinates `[0,1]` allow portrait only (`orientation == 1`, otherwise report `ERR_PHONE_TOUCH_ORIENTATION_UNVERIFIED`); ASCII is limited to `0x20..0x7e` (1–1024 B, LF/TAB forbidden); `paste` sends only Command+V and does not read the clipboard; `replace: true` sends Command+A first and immediately sets `mayHaveActed` (no retry after failure).
-- **RemoteXPC and HTTP/2 budgets** (`idevice-rsd-xctest.patch`): A single control message body ≤ 16 MiB, channel buffer ≤ 16 MiB + 24 B header; XPC object depth ≤ 64, total object count ≤ 65,536, total string/Data bytes ≤ 16 MiB; consume both control channels concurrently to prevent deadlock.
-- **Bounded TSS personalized requests**: Personalized/Cryptex DDI uniformly uses `https://gs.apple.com/TSS/controller?action=2` (`ring`/rustls + webpki certificate and hostname verification), with a total end-to-end timeout of 30 seconds and HTTP response ≤ 1 MiB (headers ≤ 16 KiB); a single send does not follow redirects.
+- **显式准备与帧时钟**：Swift 确认后先调私有 `prepareInput`，随后 `screenshot` 绑定 `nativeFrameId` UUID；输入动作须消费最新帧且帧龄 ≤ 30 秒（使用含睡眠的 `mach_continuous_time` / Linux `CLOCK_BOOTTIME`，禁用 `CLOCK_UPTIME_RAW`），前后核对 SpringBoard 方向。
+- **输入限制**：触摸/滑动归一化坐标 `[0,1]` 仅允许 portrait（`orientation == 1`，否则报 `ERR_PHONE_TOUCH_ORIENTATION_UNVERIFIED`）；ASCII 限 `0x20..0x7e`（1–1024 B，禁 LF/TAB）；`paste` 只发 Command+V 不读剪贴板；`replace: true` 先发 Command+A 并立即置 `mayHaveActed`（失败后不重试）。
+- **RemoteXPC 与 HTTP/2 预算**（`idevice-rsd-xctest.patch`）：单条控制消息体 ≤ 16 MiB、通道缓冲 ≤ 16 MiB + 24 B header；XPC 对象深度 ≤ 64、对象总数 ≤ 65,536、字符串/Data 总字节 ≤ 16 MiB；同时消费双控制通道防死锁。
+- **有界 TSS 个性化请求**：Personalized/Cryptex DDI 统一走 `https://gs.apple.com/TSS/controller?action=2`（`ring`/rustls + webpki 证书与主机名校验），全链路总超时 30 秒，HTTP 响应 ≤ 1 MiB（头 ≤ 16 KiB），单次发送不跟随重定向。

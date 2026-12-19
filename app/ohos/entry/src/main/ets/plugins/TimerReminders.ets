@@ -1,7 +1,7 @@
-//  "Time's up"  of a live card's countdown (lib/notify/timer_alarms.dart): `scheduleTimer` /
+// 「时间到」 of a live card's countdown (lib/notify/timer_alarms.dart): `scheduleTimer` /
 // `cancelTimer` on `dsh/notify`. A system agent reminder rings while the app is frozen or
 // gone. It needs PUBLISH_AGENT_REMINDER, which only non-store packages request
-// (tooling/ohos/hap-distribution.py); refused, the card still says Time's up on screen.
+// (tooling/ohos/hap-distribution.py); refused, the card still says 时间到 on screen.
 import notificationManager from '@ohos.notificationManager';
 import reminderAgentManager from '@ohos.reminderAgentManager';
 

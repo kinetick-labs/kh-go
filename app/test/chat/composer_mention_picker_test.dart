@@ -103,12 +103,12 @@ void main() {
 
     expect(find.byType(MentionPicker), findsOneWidget);
     expect(find.byType(SlashPalette), findsNothing);
-    for (final title in ['File', 'Subagent', 'Chat']) {
+    for (final title in ['文件', '子代理', '对话']) {
       expect(find.text(title), findsOneWidget);
     }
     final files = tester.getRect(find.text('README.md'));
-    final subagent = tester.getRect(find.text('Check dependencies'));
-    final conversation = tester.getRect(find.text('Fix duplicate login submission'));
+    final subagent = tester.getRect(find.text('检查依赖'));
+    final conversation = tester.getRect(find.text('修复登录重复提交'));
     expect(files.top, lessThan(subagent.top));
     expect(subagent.top, lessThan(conversation.top));
     // Another workspace says where it is.
@@ -122,28 +122,28 @@ void main() {
   testWidgets('typing filters; sending picks the marked row; then it sends', (tester) async {
     final setup = _Setup();
     await setup.pump(tester);
-    await _type(tester, 'Check @mai');
+    await _type(tester, '看看 @mai');
     expect(find.text('main.dart'), findsOneWidget);
     expect(find.text('README.md'), findsNothing);
-    expect(find.text('Fix duplicate login submission'), findsNothing);
+    expect(find.text('修复登录重复提交'), findsNothing);
 
     await tester.tap(find.byIcon(AppIcons.send));
     await _settle(tester);
     final draft = _draft(tester);
-    expect(draft.text, 'Check @lib/main.dart ');
+    expect(draft.text, '看看 @lib/main.dart ');
     expect(find.byType(MentionChip), findsOneWidget);
     expect(find.byType(MentionPicker), findsNothing);
     expect(setup.harness.controllers['main']!.sent, isEmpty);
 
     // The rest of the message, then a real send: the wire text goes out.
     draft.value = TextEditingValue(
-      text: '${draft.text}Why is it erroring?',
-      selection: TextSelection.collapsed(offset: draft.text.length + 18),
+      text: '${draft.text}为什么报错',
+      selection: TextSelection.collapsed(offset: draft.text.length + 4),
     );
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     await pumpFrames(tester, 2);
-    expect(setup.harness.controllers['main']!.sent, ['Check @lib/main.dart Why is it erroring?']);
+    expect(setup.harness.controllers['main']!.sent, ['看看 @lib/main.dart 为什么报错']);
   });
 
   testWidgets('sending a changed query without current results preserves literal sending', (tester) async {
@@ -166,15 +166,15 @@ void main() {
   testWidgets('a conversation goes in as its canonical mention', (tester) async {
     final setup = _Setup();
     await setup.pump(tester);
-    await _type(tester, '@fix');
-    await tester.tap(find.text('Fix duplicate login submission'));
+    await _type(tester, '@修复');
+    await tester.tap(find.text('修复登录重复提交'));
     await _settle(tester);
-    expect(_draft(tester).text, '${formatSessionMention('login', 'Fix duplicate login submission')} ');
-    expect(find.text('Fix duplicate login submission'), findsOneWidget); // the chip
-    // Picked lately: first under "Recent"  on the next bare @.
+    expect(_draft(tester).text, '${formatSessionMention('login', '修复登录重复提交')} ');
+    expect(find.text('修复登录重复提交'), findsOneWidget); // the chip
+    // Picked lately: first under 「最近」 on the next bare @.
     await _type(tester, '@');
-    expect(find.text('Recent'), findsOneWidget);
-    final recent = tester.getRect(find.descendant(of: find.byType(MentionPicker), matching: find.text('Fix duplicate login submission')));
+    expect(find.text('最近'), findsOneWidget);
+    final recent = tester.getRect(find.descendant(of: find.byType(MentionPicker), matching: find.text('修复登录重复提交')));
     expect(recent.top, lessThan(tester.getRect(find.text('README.md')).top));
   });
 
@@ -189,7 +189,7 @@ void main() {
     expect(find.text('main.dart'), findsOneWidget);
     expect(find.text('ui/'), findsOneWidget);
     // A path lists files only.
-    expect(find.text('Chat'), findsNothing);
+    expect(find.text('对话'), findsNothing);
     // Picking the folder row itself makes a folder chip.
     await tester.tap(find.text('ui/'));
     await _settle(tester);
@@ -228,26 +228,26 @@ void main() {
           running: false,
           blank: false,
           agentAvailable: false,
-          projections: const SessionProjections(1, {'title': 'Fix duplicate login submission'}),
+          projections: const SessionProjections(1, {'title': '修复登录重复提交'}),
         ),
       ],
     );
     await setup.pump(tester);
     await _type(tester, '@');
-    expect(find.text('Fix duplicate login submission'), findsOneWidget);
-    expect(find.text('3 h'), findsOneWidget);
-    expect(find.text('File'), findsNothing);
+    expect(find.text('修复登录重复提交'), findsOneWidget);
+    expect(find.text('3小时'), findsOneWidget);
+    expect(find.text('文件'), findsNothing);
     expect(setup.carrier.calls, isEmpty);
-    await tester.tap(find.text('Fix duplicate login submission'));
+    await tester.tap(find.text('修复登录重复提交'));
     await _settle(tester);
-    expect(_draft(tester).text, '${formatSessionMention('login', 'Fix duplicate login submission')} ');
+    expect(_draft(tester).text, '${formatSessionMention('login', '修复登录重复提交')} ');
   });
 
   for (final brightness in Brightness.values) {
     testWidgets('golden: picker over the chat (${brightness.name})', (tester) async {
       final setup = _Setup();
       await setup.pump(tester, brightness: brightness);
-      await _type(tester, 'View @');
+      await _type(tester, '看看 @');
       await pumpFrames(tester, 4);
       await expectLater(
         find.byType(ChatScreen),
@@ -258,23 +258,21 @@ void main() {
     testWidgets('golden: chips in the draft (${brightness.name})', (tester) async {
       final setup = _Setup();
       await setup.pump(tester, brightness: brightness);
-      await _type(tester, 'Compare @');
-      await tester.tap(find.text('Fix duplicate login submission'));
+      await _type(tester, '对比 @');
+      await tester.tap(find.text('修复登录重复提交'));
       await _settle(tester);
       final draft = _draft(tester);
-      final withAt = '${draft.text} and @';
       draft.value = TextEditingValue(
-        text: withAt,
-        selection: TextSelection.collapsed(offset: withAt.length),
+        text: '${draft.text}和 @',
+        selection: TextSelection.collapsed(offset: draft.text.length + 3),
       );
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump();
       await tester.tap(find.text('README.md'));
       await _settle(tester);
-      final followup = '${draft.text}What is different?';
       draft.value = TextEditingValue(
-        text: followup,
-        selection: TextSelection.collapsed(offset: followup.length),
+        text: '${draft.text}有什么不同',
+        selection: TextSelection.collapsed(offset: draft.text.length + 5),
       );
       await pumpFrames(tester, 4);
       await expectLater(

@@ -15,17 +15,17 @@ void main() {
     final fs = tempGuest();
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
     writeGuest(fs, '/root/.dsh/AGENTS.md', '$managedAgentsMarker -->\nmanaged');
-    const text = 'Answer in Chinese.\nKeep blank lines.\n';
+    const text = '回答用中文。\n保留空行。\n';
     await fs.writeImportedAgentsMd(text);
     expect(await fs.readImportedAgentsMd(), text);
     expect(await fs.readUserAgentsMd(), text);
     final plan = await planImport(
-      const ProfileShare(agentsMd: 'Another set of preferences'),
+      const ProfileShare(agentsMd: '另一份偏好'),
       localTarget(DshClient.withCarrier(FakeEngine())),
       net: FakeShareNet(),
       fs: fs,
     );
-    expect(plan.changes.single.detail, 'Replace existing content');
+    expect(plan.changes.single.detail, '替换现有内容');
     expect(plan.defaultSelection, isEmpty);
     await fs.deleteImportedAgentsMd();
     expect(fs.file(GuestFs.importedAgentsMd).existsSync(), isFalse);
@@ -44,27 +44,27 @@ void main() {
             body: TextButton(
               onPressed: () =>
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReplyPrefsPage())),
-              child: const Text('Open preferences'),
+              child: const Text('打开偏好'),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Open preferences'));
+    await tester.tap(find.text('打开偏好'));
     await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey('reply-prefs-save'));
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await tester.enterText(find.byKey(const ValueKey('reply-prefs-input')), 'Answer in Chinese.');
+    await tester.enterText(find.byKey(const ValueKey('reply-prefs-input')), '用中文回答。');
     await tester.pump();
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.byType(ReplyPrefsPage), findsNothing);
-    expect(await fs.readImportedAgentsMd(), 'Answer in Chinese.');
-    expect(find.text('Saved'), findsOneWidget);
+    expect(await fs.readImportedAgentsMd(), '用中文回答。');
+    expect(find.text('已保存'), findsOneWidget);
   });
 
-  for (final text in ['', 'Answer in Chinese.\nI mainly write Flutter.']) {
+  for (final text in ['', '用中文回答。\n我主要写 Flutter。']) {
     GuestFs? fs;
     goldenBoth(
       'reply_prefs_${text.isEmpty ? 'empty' : 'filled'}',

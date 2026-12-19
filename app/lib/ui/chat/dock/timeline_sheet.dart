@@ -1,4 +1,4 @@
-// The Timeline sheet: the task tree the agent keeps (KH Go 0.3 `dsh-timeline`)
+// The Timeline sheet: the task tree the agent keeps (DSH 0.3 `dsh-timeline`)
 // under an overview of the plan, and the chronicle (时间脉络): reports, task
 // updates and discussions on one axis. A task or a report opens on a page of
 // its own inside the sheet. It follows the session live; editing the plan

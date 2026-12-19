@@ -6,8 +6,8 @@ import 'package:flutter/painting.dart';
 
 import 'reveal.dart';
 
-/// Stages of the placeholder card (the phase of `onCycle` in the original library): `idle` has only the mosaic (or the churn of regeneration),
-/// `reveal` is dissolving the image in, `visible` shows the image fully, `hide` fades the image back to mosaic.
+/// 占位卡片的阶段（原库 `onCycle` 的 phase）：`idle` 只有马赛克（或再生成的翻涌），
+/// `reveal` 正在溶解出图，`visible` 图完整显示，`hide` 图淡回马赛克。
 enum ImageGenerationPhase { idle, reveal, visible, hide }
 
 /// cycle.ts `createCycle`, the paths a card driven by its image uses:

@@ -58,7 +58,7 @@ Widget _wrap(Widget child, {required ThemeData theme, bool fluid = false, bool d
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocale.supported,
-        locale: AppLocale.en,
+        locale: AppLocale.zhCN,
         builder: (context, inner) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
           child: inner!,
@@ -319,19 +319,19 @@ void main() {
       final dark = brightness == Brightness.dark;
       testWidgets('embedded text fields soften only under wallpaper (${brightness.name})', (tester) async {
         const freeJson =
-            '{"type":"stack","title":"Choose one","children":['
+            '{"type":"stack","title":"选一个","children":['
             '{"type":"options","id":"pick","freetext":true,"options":[{"label":"A"}]}]}';
         const question = UserQuestionRequest(
           eventId: 'q1',
           sessionId: 's1',
-          questions: [UserQuestion(id: 'q', question: 'Which part do you want to see first?')],
+          questions: [UserQuestion(id: 'q', question: '想先看哪块？')],
         );
         const pluginInput = DshUiInput(
           path: 'view.children[0]',
           kind: 'textField',
-          label: 'Note',
+          label: '备注',
           value: null,
-          placeholder: 'Input content',
+          placeholder: '输入内容',
           bind: 'data.note',
         );
 
@@ -543,10 +543,10 @@ void main() {
 
   group('Rendered wallpaper surfaces contrast verification', () {
     const freeJson =
-        '{"type":"stack","title":"Which part should we start with?","children":['
-        '{"type":"options","id":"start","freetext":true,"freetextHint":"Other (fill in yourself)",'
-        '"options":[{"label":"Interface details and feel","description":"wallpaper adaptation, card hierarchy, and motion polish"},'
-        '{"label":"Code and Terminal Experience","description":"Blending of inline code and code blocks on the wallpaper"}]}]}';
+        '{"type":"stack","title":"先从哪块动起？","children":['
+        '{"type":"options","id":"start","freetext":true,"freetextHint":"其他（自己填）",'
+        '"options":[{"label":"界面细节与质感","description":"壁纸适配、卡片层次与动效打磨"},'
+        '{"label":"代码与终端体验","description":"行内代码与代码块在壁纸上的融合"}]}]}';
 
     for (final (name, path, brightness) in [
       ('bright_light', brightFixture, Brightness.light),
@@ -558,7 +558,7 @@ void main() {
           CustomWallpaper.prefsKey: jsonOf(fixtureWallpaper(path, blur: 0, tone: 0)),
         });
         shell.usePhoneSurface(tester);
-        const approval = ApprovalRequest(eventId: 'a1', sessionId: 's1', toolName: 'bash', reason: 'Verify wallpaper surface contrast');
+        const approval = ApprovalRequest(eventId: 'a1', sessionId: 's1', toolName: 'bash', reason: '验证壁纸表面对比度');
         final toolView = ToolView.of(
           ToolChatItem(
             callId: 'c1',
@@ -579,7 +579,7 @@ void main() {
                     key: const ValueKey('surface-showcase'),
                     padding: const EdgeInsets.fromLTRB(16, 48, 16, 32),
                     children: [
-                      const MarkdownBody(text: 'Render inline code with `DshSurfaces.hasWallpaper` and `codeWellBg` on the wallpaper, without harsh pure-white blocks.'),
+                      const MarkdownBody(text: '在壁纸上渲染 `DshSurfaces.hasWallpaper` 与 `codeWellBg` 行内代码，无生硬纯白块。'),
                       const SizedBox(height: 12),
                       DshUiScope(
                         sessionId: 's1',
@@ -623,7 +623,7 @@ void main() {
 
         // Card background strip inside the top card padding above the title text.
         final cardRect = tester.getRect(find.byType(DshUiCard));
-        final titleRect = tester.getRect(find.text('Which part should we start with?'));
+        final titleRect = tester.getRect(find.text('先从哪块动起？'));
         final cardStrip = Rect.fromLTRB(cardRect.left + 20, cardRect.top + 4, cardRect.right - 20, titleRect.top - 2);
         expect(cardStrip.width, greaterThan(20), reason: 'card sample strip must be non-empty');
         expect(cardStrip.height, greaterThan(4), reason: 'card sample strip must be non-empty');

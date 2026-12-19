@@ -116,7 +116,7 @@ export class LinuxInstallationOwner {
 }
 export const createLinuxInstallationOwner=(options)=>new LinuxInstallationOwner(options);
 
-// The explicit Reinstall Linux: deletes every retained instance under the same
+// The explicit 重新安装 Linux: deletes every retained instance under the same
 // trusted root and real flock an owner would take; no VM, download or manifest.
 // Callers must first know that no owner of this process holds the data.
 export function discardLinuxInstallation({directory},internals={}){

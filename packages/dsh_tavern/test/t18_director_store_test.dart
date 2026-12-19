@@ -220,7 +220,7 @@ void main() {
       '_dshgoInvalidMemoryJson': true,
       'content': '{{incvar::not-run}}',
       'future': {
-        'nested': <Object?>[null, 'sea'],
+        'nested': <Object?>[null, '海'],
       },
     };
     h.memory('z-first', chat, jsonEncode(first));

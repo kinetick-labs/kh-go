@@ -138,7 +138,7 @@ void main() {
           chunk(
             index,
             index.isEven
-                ? const ReasoningDeltaChunk(0, 'Let me think about this')
+                ? const ReasoningDeltaChunk(0, '我想一想这个')
                 : const ToolCallDeltaChunk(1, id: 'c1', argumentsDelta: '{"command'),
             time: now,
           ),

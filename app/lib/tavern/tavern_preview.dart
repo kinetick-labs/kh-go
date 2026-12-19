@@ -1,6 +1,6 @@
 // In-memory preview [Tavern] stand-in (used in preview mode / tests): two
 // sample characters, an in-memory tree, and canned replies that stream like a
-// model. Nothing is stored and no model is called ([TavernPreview] -> preview banner).
+// model. Nothing is stored and no model is called ([TavernPreview] -> 预览 banner).
 
 import 'dart:async';
 import 'dart:convert';
@@ -172,7 +172,7 @@ class PreviewTavern implements Tavern, TavernPreview {
   Future<List<TavernToolTurnSummary>> recentToolTurns(String chatId, {int limit = 20}) =>
       _noTool('recentToolTurns', chatId: chatId);
 
-  // Card-making draft (stage 2A): the preview keeps none; there is nothing to list or
+  // 做卡草稿 (stage 2A): the preview keeps none; there is nothing to list or
   // read, and nothing is made up for a draft that would be written.
   static Future<T> _noDraft<T>() => Future<T>.error(UnsupportedError('The preview keeps no authoring drafts.'));
 
@@ -556,9 +556,9 @@ class PreviewTavern implements Tavern, TavernPreview {
   }
 
   // Group chats, in memory: the roster and its settings, and a batch that has each planned member reply in turn on the shared path.
-  // The plan is simpler than the engine's: List and Natural both take the
-  // unmuted members in order (Natural puts one named in your line first), Random
-  // the next who has not spoken since your line, Manual no one unless named.
+  // The plan is simpler than the engine's: 列表 and 自然 both take the
+  // unmuted members in order (自然 puts one named in your line first), 随机
+  // the next who has not spoken since your line, 手动 no one unless named.
 
   final _groups = <String, _Group>{};
 
@@ -589,7 +589,7 @@ class PreviewTavern implements Tavern, TavernPreview {
         hostCharacterId ?? (ids.isEmpty ? throw TavernGroupException(TavernGroupError.invalidMembers) : ids.first);
     if (maxSpeakersPerTurn < 1) throw TavernGroupException(TavernGroupError.invalidLimit);
     final now = _clock();
-    final name = title ?? [for (final id in ids) _characters[id]!.name].join(',');
+    final name = title ?? [for (final id in ids) _characters[id]!.name].join('、');
     final chat = _Chat(_id('chat'), host, name, now);
     _chats[chat.id] = chat;
     _groups[chat.id] = _Group(
@@ -996,9 +996,9 @@ class PreviewTavern implements Tavern, TavernPreview {
 
   @override
   Stream<TavernEvent> impersonate(String chatId) async* {
-    yield const TavernTextDelta('', 'I pushed open the door and looked around.');
+    yield const TavernTextDelta('', '我推开门，四下看了看。');
     yield TavernTurnDone(
-      TavernMessage(nodeId: '', role: TavernRole.user, speaker: 'You', text: 'I pushed open the door and looked around.', at: _clock()),
+      TavernMessage(nodeId: '', role: TavernRole.user, speaker: 'You', text: '我推开门，四下看了看。', at: _clock()),
     );
   }
 
@@ -1354,7 +1354,7 @@ class PreviewTavern implements Tavern, TavernPreview {
   @override
   void configure(TavernModelConfig config) => _thinking = config.thinking;
 
-  /// Thinking is on: replies think a little first.
+  /// 思考 is on: replies think a little first.
   var _thinking = false;
 
   /// Settings as the engine keeps them: the global ones, and each chat's over
@@ -1794,7 +1794,7 @@ class PreviewTavern implements Tavern, TavernPreview {
   /// An edit in place, as the engine makes it: the patch copied when called,
   /// merged into the rule (maps by key, the rest replaced, null kept), its
   /// id, place and first source kept. The preview checks nothing: the rule
-  /// keeps the findings it had (none), not a fresh “compatible”.
+  /// keeps the findings it had (none), not a fresh 「compatible」.
   @override
   Future<TavernRegexScript> updateRegexScript(String regexId, Map<String, Object?> patch) {
     final captured = jsonDecode(jsonEncode(patch)) as Map<String, Object?>;
@@ -2191,9 +2191,9 @@ class _Chat {
 
 Iterable<String> _pieces(String text) => RegExp(r'.{1,3}', dotAll: true).allMatches(text).map((m) => m[0]!);
 
-const _sampleReasoning = 'She is waiting for an answer, but does not want to say too much. Answer what is in front of her first, then leave a little suspense.';
+const _sampleReasoning = '她在等一个答案，但不想说得太多。先回应眼前的问题，再留一点悬念。';
 
-String _cannedFor(String text) => text.contains('?') || text.contains('?') ? _canned[1] : _canned[0];
+String _cannedFor(String text) => text.contains('?') || text.contains('？') ? _canned[1] : _canned[0];
 
 const _canned = [
   '*她把手里的杯子放下，抬眼看你。*\n\n「你来得正好。外面的雨一直没停，镇上的人都躲在屋里。」\n\n她往壁炉那边挪了挪，给你让出一个位置。「坐吧，我去给你倒点热的。」',
@@ -2204,26 +2204,26 @@ const _canned = [
 const _samples = [
   _Card(
     id: 'sample-innkeeper',
-    name: 'Lin Wan',
+    name: '林晚',
     creator: 'KH Go',
-    tags: ['Sample', 'Mystery'],
-    description: 'The owner of an inn in a rainy little town. She knows a lot, but only tells half of it.',
-    creatorNotes: 'This is a sample card, used to preview the tavern interface.',
+    tags: ['示例', '悬疑'],
+    description: '雨夜小镇上一家旅店的老板娘，知道很多事，但只说一半。',
+    creatorNotes: '这是一张示例卡，用来预览酒馆的界面。',
     book: {
-      'name': 'Rain Town',
+      'name': '雨镇',
       'entries': [
         {
-          'keys': ['Basement', 'Wine cellar'],
-          'comment': 'Basement',
-          'content': 'The inn’s basement is nominally a wine cellar; only Lin Wan has the key.',
+          'keys': ['地下室', '酒窖'],
+          'comment': '地下室',
+          'content': '旅店地下室名义上是酒窖，钥匙只有林晚有。',
           'insertion_order': 100,
           'enabled': true,
           'constant': false,
         },
         {
-          'keys': ['Rain'],
-          'comment': 'Days of rain',
-          'content': 'It has been raining for three days, and the bridge has been washed out.',
+          'keys': ['雨'],
+          'comment': '连雨',
+          'content': '雨已经下了三天，桥被冲断了。',
           'insertion_order': 90,
           'enabled': true,
           'constant': true,
@@ -2237,10 +2237,10 @@ const _samples = [
   ),
   _Card(
     id: 'sample-navigator',
-    name: 'Star chart',
+    name: '星图',
     creator: 'KH Go',
-    tags: ['Sample', 'Sci-fi'],
-    description: 'The navigation AI aboard a long-haul starship. Speaks briefly, and occasionally tells bad jokes.',
+    tags: ['示例', '科幻'],
+    description: '远航飞船上的导航 AI，说话简短，偶尔会讲冷笑话。',
     greetings: ['「舰桥欢迎你，舰长。航线已经算好，还有三十七个小时抵达。要听个笑话打发时间吗？」'],
   ),
 ];

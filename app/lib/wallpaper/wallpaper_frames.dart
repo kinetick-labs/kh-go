@@ -1,13 +1,13 @@
-// Background images are decoded frame by frame: one decoder, animated images loop to the next frame according to frame duration, and only the current frame is kept at any time. The painter
-// (the painter in lib/ui/theme/backdrop.dart) treats it as a repaint signal: a new frame only repaints, does not rebuild. Still image (theme pack
-// background image) also goes through here: stop once a unique frame is resolved.
+// 背景图逐帧解码：一路解码器，动图按帧时长循环取下一帧，任何时候只留当前这一帧。画它的人
+// （lib/ui/theme/backdrop.dart 的 painter）把它当重绘信号：换帧只重绘，不重建。静图（主题包
+// 的背景图）也走这里：解出唯一一帧就收工。
 //
-// Static images are decoded at the size the screen needs. Animated images cannot be: the engine ignores the target size when decoding animated images, every frame is at the original size, so
-// Animated images that are too large are not played; only the first frame is used (FrameSource.maxSide).
+// 静图按屏幕需要的尺寸解码。动图不行：引擎解动图时不理会目标尺寸，每帧都是原始大小，所以
+// 太大的动图不播放，只用第一帧（FrameSource.maxSide）。
 //
-// The same image at the same size shares one stream across the whole App (pictureFramesProvider): stop and release when nobody is watching; when the App goes to
-// Pause in the background, resume playing when back. Just losing focus (tapping the other side in split screen, pulling down the notification shade) is still visible and doesn't stop. First frame
-// Decode regardless of pause: a still image has only this frame.
+// 同一张图、同一个尺寸全 App 共用一路（pictureFramesProvider）：没人看就停下、释放；App 退到
+// 后台暂停，回来接着放。只是失去焦点（分屏时点了另一边、拉下通知栏）还看得见，不停。第一帧
+// 不管暂停与否都解：静图只有这一帧。
 
 import 'dart:async';
 import 'dart:math' as math;

@@ -1,4 +1,4 @@
-// World Book: the entries a card carries in its own V3 character_book, listed by order
+// 世界书: the entries a card carries in its own V3 character_book, listed by order
 // with a switch each; one opens to edit, a new one is added, an old one deleted. Each edit goes to the card by the entry's place
 // in the book (its index), so entries keep their identity.
 
@@ -138,7 +138,7 @@ class TavernLorebookPage extends ConsumerWidget {
   }
 }
 
-/// An entry in the list: its name, its keys, Always on if always on, and a switch.
+/// An entry in the list: its name, its keys, 常驻 if always on, and a switch.
 /// [entry] in the card's field names.
 class TavernBookEntryRow extends StatelessWidget {
   const TavernBookEntryRow({super.key, required this.entry, required this.onOpen, required this.onEnabled});
@@ -268,8 +268,8 @@ class _TavernLorebookEntryPageState extends ConsumerState<TavernLorebookEntryPag
   Map<String, Object?> get _old => widget.entry?.entry ?? const {};
 
   late final _name = TextEditingController(text: _old['comment'] is String ? _old['comment'] as String : '');
-  late final _keys = TextEditingController(text: _strings(_old['keys']).join(','));
-  late final _secondary = TextEditingController(text: _strings(_old['secondary_keys']).join(','));
+  late final _keys = TextEditingController(text: _strings(_old['keys']).join('，'));
+  late final _secondary = TextEditingController(text: _strings(_old['secondary_keys']).join('，'));
   late final _content = TextEditingController(text: _old['content'] is String ? _old['content'] as String : '');
   late final _order = TextEditingController(text: '${_old['insertion_order'] is num ? _old['insertion_order'] : 100}');
   late bool _constant = _old['constant'] == true;
@@ -327,7 +327,7 @@ class _TavernLorebookEntryPageState extends ConsumerState<TavernLorebookEntryPag
   }
 
   static List<String> _split(String text) => [
-    for (final part in text.split(RegExp(r'[,,, \n]')))
+    for (final part in text.split(RegExp(r'[,，、\n]')))
       if (part.trim().isNotEmpty) part.trim(),
   ];
 
@@ -342,7 +342,7 @@ class _TavernLorebookEntryPageState extends ConsumerState<TavernLorebookEntryPag
       'content': _content.text,
       'constant': _constant,
       'enabled': _enabled,
-      // The card's own field, as ST writes it (only Before character is before_char);
+      // The card's own field, as ST writes it (only 角色前 is before_char);
       // the engine goes by extensions.position, so that is written too.
       'position': _position == 0 ? 'before_char' : 'after_char',
       'insertion_order': int.tryParse(_order.text.trim()) ?? 100,
@@ -410,7 +410,7 @@ class _TavernLorebookEntryPageState extends ConsumerState<TavernLorebookEntryPag
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = e is ArgumentError || e is TavernImportError ? '${l10n.commonSaveFailed}: $e' : l10n.commonSaveFailed;
+          _error = e is ArgumentError || e is TavernImportError ? '${l10n.commonSaveFailed}：$e' : l10n.commonSaveFailed;
         });
       }
     }
@@ -533,7 +533,7 @@ class _TavernLorebookEntryPageState extends ConsumerState<TavernLorebookEntryPag
           ],
         ],
       ),
-      // More (docs/design/roleplay.md): the rest of ST's entry, as it
+      // 更多 (docs/design/roleplay.md): the rest of ST's entry, as it
       // counts the keys and how often it fires.
       SettingsSection(
         key: const ValueKey('tavern-lore-more'),

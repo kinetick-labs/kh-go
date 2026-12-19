@@ -79,14 +79,14 @@ void main() {
     local: false,
   );
 
-  engineGolden('plugin_settings_generated', () => const EngineSettingsPage(ns: 'cot-translation', title: 'Machine translation of reasoning process'));
+  engineGolden('plugin_settings_generated', () => const EngineSettingsPage(ns: 'cot-translation', title: '思考过程机器翻译'));
 
   engineGolden(
     'number_sheet',
     () => const ShellSettingsPage(),
     host: customized,
     before: (tester) async {
-      await tester.tap(find.text('Command timeout'));
+      await tester.tap(find.text('命令超时'));
       await settle(tester);
     },
   );

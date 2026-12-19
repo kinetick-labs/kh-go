@@ -176,7 +176,7 @@ void main() {
         );
         await tester.tap(find.text('open preset editor'));
         await pumpFrames(tester, 8);
-        await tester.enterText(find.widgetWithText(TextField, 'For example: Code review'), 'Owned Review');
+        await tester.enterText(find.widgetWithText(TextField, '比如：代码审查'), 'Owned Review');
         await pumpFrames(tester, 2);
         final pageContext = tester.element(find.byType(PresetEditorPage));
         final container = ProviderScope.containerOf(pageContext);
@@ -188,8 +188,8 @@ void main() {
           expect(container.read(_connectionProvider).isLoading, isTrue);
           expect(container.read(_connectionProvider).value, same(first));
         }
-        await tester.tap(find.text('Start creating'));
-        if (change == 'double tap') await tester.tap(find.text('Start creating'));
+        await tester.tap(find.text('开始创建'));
+        if (change == 'double tap') await tester.tap(find.text('开始创建'));
         await pumpFrames(tester, 2);
         if (change.startsWith('initial ')) {
           // Release any wrongly submitted create so a baseline failure does
@@ -286,7 +286,7 @@ void main() {
             await pumpFrames(tester, 4);
             expect(find.byType(PresetEditorPage), findsOneWidget);
             expect(
-              tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Start creating')).onPressed,
+              tester.widget<FilledButton>(find.widgetWithText(FilledButton, '开始创建')).onPressed,
               isNotNull,
               reason: 'retiring publication must still release this attempt busy state',
             );

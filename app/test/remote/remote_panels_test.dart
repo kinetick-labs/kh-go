@@ -100,7 +100,7 @@ void main() {
     };
     await show(tester, const ConnectorsEntry());
     expect(relay.streams.ids, isNot(contains('mcpManager/watch')));
-    await tester.tap(find.text('Connectors & MCP'));
+    await tester.tap(find.text('连接器与 MCP'));
     await pumpFrames(tester);
     relay.streams.send('mcpManager/watch', [
       {
@@ -114,8 +114,8 @@ void main() {
     relay.streams.finish('mcpManager/watch');
     await pumpFrames(tester);
     expect(find.text('writer'), findsOneWidget);
-    for (final label in ['Restart', 'Test connection']) {
-      await tester.tap(find.byTooltip('More actions'));
+    for (final label in ['重启', '测试连接']) {
+      await tester.tap(find.byTooltip('更多操作'));
       await pumpFrames(tester);
       await tester.tap(find.text(label));
       await pumpFrames(tester);
@@ -139,7 +139,7 @@ void main() {
       'earlierRuns': [],
     });
     await pumpFrames(tester);
-    await tester.tap(find.text('Resume all'));
+    await tester.tap(find.text('全部接着做'));
     await pumpFrames(tester);
     expect(relay.argsOf('sessionAutoResume/decide').single, {
       'decision': {

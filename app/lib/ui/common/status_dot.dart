@@ -11,28 +11,28 @@ import '../../performance/refresh_rate.dart';
 import '../theme/motion.dart';
 import '../theme/semantic_colors.dart';
 
-/// Status semantics. The business layer maps its own enums (engine status, remote connection status) to here.
+/// 状态语义。业务层把自己的枚举(引擎状态、远程连接状态)映射到这里。
 enum StatusTone {
-  /// Running / connected.
+  /// 运行中 / 已连接。
   ok,
 
-  /// Starting / connecting / installing (breathes).
+  /// 启动中 / 连接中 / 安装中(会呼吸)。
   busy,
 
-  /// Degraded; needs attention.
+  /// 降级、需要注意。
   warn,
 
-  /// Failed / Crashed.
+  /// 失败 / 已崩溃。
   error,
 
-  /// Stopped / not connected.
+  /// 已停止 / 未连接。
   idle,
 }
 
-/// Status dot. Breathes slowly when [StatusTone.busy] (opacity 1 ↔ 0.35).
+/// 状态圆点。[StatusTone.busy] 时缓慢呼吸(透明度 1 ↔ 0.35)。
 ///
-/// Color is **not the only signal**: always pair it with text ("Running"/"Stopped"),
-/// Color-blind users and screen readers both rely on text.
+/// 颜色**不是唯一信号**:旁边总要配文字("运行中"/"已停止"),
+/// 色弱用户和读屏都靠文字。
 class StatusDot extends StatefulWidget {
   const StatusDot({super.key, required this.tone, this.size = 8, this.animateColor = false});
 

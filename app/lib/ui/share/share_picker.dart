@@ -17,7 +17,7 @@ import '../common/scroll_edge_fade.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
-///  "Select messages": every prompt and reply with a round check; returns the picked
+/// 「选择消息」: every prompt and reply with a round check; returns the picked
 /// `ChatItem.key`s (null when dismissed).
 ///
 /// A tap picks or drops one message. A long press picks the whole stretch
@@ -41,7 +41,7 @@ class MessagePicker extends StatefulWidget {
   final List<ChatItem> items;
   final Set<String> selected;
 
-  ///  "Done"  with the picks; null pops the route with them (a sheet of its
+  /// 「完成」 with the picks; null pops the route with them (a sheet of its
   /// own). The share panel pushes the picker as a page and takes them here.
   final ValueChanged<Set<String>>? onDone;
 
@@ -314,7 +314,7 @@ class MessagePickRow extends StatelessWidget {
         .replaceAll(RegExp(r'^\s{0,3}#{1,6}\s+', multiLine: true), '')
         .replaceAll(RegExp(r'\s*\n\s*'), ' ')
         .trim();
-    // A prompt's pictures lead its line:  "〔2 images〕 Help me adjust it".
+    // A prompt's pictures lead its line: 「〔2 张图片〕 帮我调一下」.
     if (item is UserChatItem && item.images.isNotEmpty) {
       final n = item.images.length;
       return [

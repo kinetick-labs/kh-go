@@ -2,21 +2,22 @@
   "name": "@xmanrui/dsh-im",
   "version": "5.12.0",
   "title": {
-    "zh": "Messaging channels",
+    "zh": "消息渠道",
     "en": "Messaging"
   },
   "summary": {
-    "zh": "Connect Feishu, WeChat, and QQ bots to KH Go",
-    "en": "Connect messaging channels to KH Go"
+    "zh": "把飞书、微信、QQ 机器人接进 DSH",
+    "en": "Connect messaging channels to DSH"
   },
   "category": "communication",
   "tags": [
     "im"
   ],
   "keywords": [
-    "Feishu",
-    "WeChat",
+    "飞书",
+    "微信",
     "QQ",
+    "机器人",
     "bot"
   ],
   "screenshots": []

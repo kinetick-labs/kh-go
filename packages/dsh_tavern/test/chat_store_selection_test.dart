@@ -15,7 +15,7 @@ void main() {
   });
 
   String append(String chatId, String text, [String? parent]) => store
-      .append(chatId, parentId: parent, role: TavernRole.character, speaker: 'whale', text: text, makeCurrent: false)
+      .append(chatId, parentId: parent, role: TavernRole.character, speaker: '鲸', text: text, makeCurrent: false)
       .nodeId;
   Map<String, String?> choices(String chatId) => {
     for (final node in store.allNodes(chatId)) node.message.nodeId: node.selectedChildId,

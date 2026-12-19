@@ -1,6 +1,6 @@
 {
   "agentBackendGroup": "에이전트 엔진",
-  "agentBackendDsh": "KH Go",
+  "agentBackendDsh": "DSH",
   "agentBackendDshSubtitle": "KH Go 기본 내장",
   "agentBackendDetecting": "이 호스트에서 에이전트를 찾는 중…",
   "agentBackendReady": "사용 가능",

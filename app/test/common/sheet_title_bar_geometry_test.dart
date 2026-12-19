@@ -31,30 +31,30 @@ void main() {
                       root: (sheet) => Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SheetHeader('Heading 1'),
-                          const SheetGroup(title: 'Group heading', children: [SizedBox(height: 16)]),
+                          const SheetHeader('一级标题'),
+                          const SheetGroup(title: '组内标题', children: [SizedBox(height: 16)]),
                           TextButton(
-                            onPressed: () => SheetNavigator.of(sheet).push((_) => const SheetHeader('Heading 2')),
-                            child: const Text('Next page'),
+                            onPressed: () => SheetNavigator.of(sheet).push((_) => const SheetHeader('二级标题')),
+                            child: const Text('下一页'),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                child: const Text('Open'),
+                child: const Text('打开'),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('打开'));
       await tester.pumpAndSettle();
       void measure(String label, bool secondary) {
         final bar = tester.getRect(find.byType(SheetTitleBar));
         final text = tester.getRect(find.text(label));
         final close = tester.getRect(
-          find.descendant(of: find.byTooltip('Close'), matching: find.byType(DecoratedBox)).first,
+          find.descendant(of: find.byTooltip('关闭'), matching: find.byType(DecoratedBox)).first,
         );
         expect(text.left - bar.left, closeTo(secondary ? 62 : 20, 0.01));
         expect(bar.right - close.right, closeTo(20, 0.01));
@@ -63,7 +63,7 @@ void main() {
         expect(tester.getSemantics(find.text(label)), isSemantics(label: label, isHeader: true));
         if (secondary) {
           final back = tester.getRect(
-            find.descendant(of: find.byTooltip('Back'), matching: find.byType(DecoratedBox)).first,
+            find.descendant(of: find.byTooltip('返回'), matching: find.byType(DecoratedBox)).first,
           );
           expect(back.left - bar.left, closeTo(20, 0.01));
           expect(back.center.dy, closeTo(close.center.dy, 0.01));
@@ -72,15 +72,15 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      measure('Heading 1', false);
-      expect(tester.getRect(find.text('Group heading')).left, closeTo(28, 0.01));
-      await tester.tap(find.text('Next page'));
+      measure('一级标题', false);
+      expect(tester.getRect(find.text('组内标题')).left, closeTo(28, 0.01));
+      await tester.tap(find.text('下一页'));
       await tester.pumpAndSettle();
-      measure('Heading 2', true);
-      tester.semantics.tap(find.semantics.byLabel('Back'));
+      measure('二级标题', true);
+      tester.semantics.tap(find.semantics.byLabel('返回'));
       await tester.pumpAndSettle();
-      expect(find.text('Heading 1'), findsOneWidget);
-      tester.semantics.tap(find.semantics.byLabel('Close'));
+      expect(find.text('一级标题'), findsOneWidget);
+      tester.semantics.tap(find.semantics.byLabel('关闭'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsNothing);
       semantics.dispose();
@@ -94,10 +94,10 @@ void main() {
         brightness: Brightness.light,
         home: Scaffold(
           body: SheetHeader(
-            'Title',
+            '标题',
             actions: [
-              SheetIconButton(icon: AppIcons.copy, tooltip: 'Copy', onPressed: () {}),
-              SheetIconButton(icon: AppIcons.share, tooltip: 'Share', onPressed: () {}),
+              SheetIconButton(icon: AppIcons.copy, tooltip: '复制', onPressed: () {}),
+              SheetIconButton(icon: AppIcons.share, tooltip: '分享', onPressed: () {}),
             ],
           ),
         ),
@@ -105,9 +105,9 @@ void main() {
     );
     Rect circle(String tooltip) =>
         tester.getRect(find.descendant(of: find.byTooltip(tooltip), matching: find.byType(DecoratedBox)).first);
-    final copy = circle('Copy');
-    final share = circle('Share');
-    final close = circle('Close');
+    final copy = circle('复制');
+    final share = circle('分享');
+    final close = circle('关闭');
     expect(share.left - copy.right, closeTo(12, 0.01));
     expect(close.left - share.right, closeTo(12, 0.01));
     expect(tester.getRect(find.byType(SheetTitleBar)).right - close.right, closeTo(20, 0.01));
@@ -127,19 +127,19 @@ void main() {
           body: Column(
             children: [
               SegmentedPill<int>(
-                segments: const [PillSegment(0, 'Option A'), PillSegment(1, 'Option B')],
+                segments: const [PillSegment(0, '选项甲'), PillSegment(1, '选项乙')],
                 selected: 0,
                 onChanged: (value) => picked = value,
               ),
-              StatusChip(tone: StatusTone.ok, label: 'Status button', onTap: () => statusTaps++),
+              StatusChip(tone: StatusTone.ok, label: '状态按钮', onTap: () => statusTaps++),
             ],
           ),
         ),
       ),
     );
     expectAllButtonsTappable();
-    tester.semantics.tap(find.semantics.byLabel('Option B'));
-    tester.semantics.tap(find.semantics.byLabel('Status button'));
+    tester.semantics.tap(find.semantics.byLabel('选项乙'));
+    tester.semantics.tap(find.semantics.byLabel('状态按钮'));
     await tester.pump();
     expect(picked, 1);
     expect(statusTaps, 1);

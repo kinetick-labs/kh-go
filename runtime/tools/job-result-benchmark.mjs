@@ -5,13 +5,13 @@ const [prefix,label,scenario,baseline]=process.argv.slice(2);
 const cases={
  'output-tiny':['output',{text:'a'.repeat(64)},1000],
  'output-large':['output',{text:'a'.repeat(131072)},80],
- 'output-unicode':['output',{text:'middle'.repeat(32768)},80],
+ 'output-unicode':['output',{text:'中'.repeat(32768)},80],
  'output-over':['output',{text:'a'.repeat(1048576)},8],
  'output-unlimited':['output',{text:'a'.repeat(131072),cap:null},80],
  'notice-tiny':['notice',{label:'a'.repeat(64)},500],
- 'notice-large':['notice',{label:'middle'.repeat(32768)},50],
- 'notice-over':['notice',{label:'middle'.repeat(400000),cap:256},3],
- 'notice-unlimited':['notice',{label:'middle'.repeat(32768),cap:null},50],
+ 'notice-large':['notice',{label:'中'.repeat(32768)},50],
+ 'notice-over':['notice',{label:'中'.repeat(400000),cap:256},3],
+ 'notice-unlimited':['notice',{label:'中'.repeat(32768),cap:null},50],
  'notice-min':['notice',{label:'long label',cap:1},500],
 };
 const [phase,options,iterations]=cases[scenario];

@@ -19,20 +19,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../shell/golden_harness.dart';
 
-final _target = SettingSpot('test-target', page: SettingsPageId.hub, title: (_) => 'Goal');
+final _target = SettingSpot('test-target', page: SettingsPageId.hub, title: (_) => '目标');
 
 Widget _longPage() => AppPage.list(
-  title: 'Long Page',
+  title: '长页',
   children: [
     for (var g = 0; g < 8; g++)
       SettingsSection(
-        title: 'Group $g',
+        title: '分组 $g',
         children: [
           for (var i = 0; i < 5; i++)
             if (g == 6 && i == 2)
               SettingsSwitchTile(spot: _target, value: false, onChanged: (_) {})
             else
-              SettingsTile(title: 'Row $g-$i', onTap: () {}),
+              SettingsTile(title: '行 $g-$i', onTap: () {}),
         ],
       ),
   ],
@@ -120,7 +120,7 @@ void main() {
   testWidgets('a page opened plainly highlights nothing', (tester) async {
     await _pump(tester, _longPage());
     await tester.pump(const Duration(milliseconds: 600));
-    expect(tester.getRect(find.text('Row 0-0')).top, lessThan(400), reason: 'stays at the top');
+    expect(tester.getRect(find.text('行 0-0')).top, lessThan(400), reason: 'stays at the top');
   });
 
   testWidgets('a row link opens the hub near its end', (tester) async {

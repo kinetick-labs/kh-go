@@ -1,5 +1,5 @@
 // Tool cards: a plugin tool's `presentationMeta` returns
-// {"dsh-go/view": View}; KH Go stores it as `tool/result.data.meta`; the app
+// {"dsh-go/view": View}; DSH stores it as `tool/result.data.meta`; the app
 // draws it in the tool row (docs/design/native-plugins-views.md §8).
 
 import 'dart:convert';
@@ -19,10 +19,10 @@ import 'support.dart';
 
 Future<void> _noRespond(ApprovalRequest _, ApprovalDecision _) async {}
 
-const _args = {'city': 'Tokyo', 'days': 3};
+const _args = {'city': '东京', 'days': 3};
 
 ToolChatItem weather(String id, {Object? meta, ToolStatus status = ToolStatus.succeeded}) =>
-    tool(id, 'weather_forecast', _args, status: status, result: '{"city":"Tokyo","high":21}', meta: meta);
+    tool(id, 'weather_forecast', _args, status: status, result: '{"city":"东京","high":21}', meta: meta);
 
 Future<void> pumpRows(
   WidgetTester tester,
@@ -59,7 +59,7 @@ Future<void> expand(WidgetTester tester, String id) async {
 
 Finder inRow(String id, Finder f) => find.descendant(of: find.byKey(ValueKey(id)), matching: f);
 
-/// The events KH Go writes for one plugin tool call.
+/// The events DSH writes for one plugin tool call.
 List<SessionLogEvent> events(Object? meta) => [
   for (final (seq, type, data) in [
     (1, 'turn/start', {'turn': 1}),
@@ -80,7 +80,7 @@ List<SessionLogEvent> events(Object? meta) => [
           'role': 'tool',
           'toolCallId': 'call-1',
           'content': [
-            {'type': 'text', 'text': '{"city":"Tokyo","high":21}'},
+            {'type': 'text', 'text': '{"city":"东京","high":21}'},
           ],
         },
         'meta': ?meta,
@@ -121,7 +121,7 @@ void main() {
       expect(ToolView.of(weather('a', meta: {'diffs': []})).pluginView, isNull);
       final ok = ToolView.of(weather('a', meta: {'dsh-go/view': weatherCard}));
       expect(ok.pluginView, isA<DshUiParsed>());
-      expect(ok.pluginTitle, 'Tokyo · Next 3 days');
+      expect(ok.pluginTitle, '东京 · 未来 3 天');
       final failed = ToolView.of(weather('a', meta: {'dsh-go/view': weatherCard}, status: ToolStatus.failed));
       expect(failed.pluginView, isNull);
       expect(ToolView.of(weather('a', meta: {'dsh-go/view': 'garbage'})).pluginView, isA<DshUiInvalid>());
@@ -130,9 +130,9 @@ void main() {
     test('8 KiB: a bigger card is not drawn', () {
       final big = {
         'type': 'stack',
-        'title': 'Big',
+        'title': '大',
         'children': [
-          {'type': 'text', 'text': 'Character' * 3000},
+          {'type': 'text', 'text': '字' * 3000},
         ],
       };
       expect(ToolView.of(weather('a', meta: {'dsh-go/view': big})).pluginView, isA<DshUiInvalid>());
@@ -141,7 +141,7 @@ void main() {
     test('the session log carries the view through a reload', () {
       final item = replayed({'dsh-go/view': weatherCard});
       expect((item.meta as Map)['dsh-go/view'], weatherCard);
-      expect(ToolView.of(item).pluginTitle, 'Tokyo · Next 3 days');
+      expect(ToolView.of(item).pluginTitle, '东京 · 未来 3 天');
       expect(replayed(null).meta, isNull);
     });
   });
@@ -149,7 +149,7 @@ void main() {
   group('ToolRow', () {
     testWidgets('no view: nothing changes', (tester) async {
       await pumpRows(tester, [weather('plain')]);
-      expect(inRow('plain', find.text('Tokyo')), findsOneWidget);
+      expect(inRow('plain', find.text('东京')), findsOneWidget);
       await expand(tester, 'plain');
       expect(find.byType(PluginToolCard), findsNothing);
       expect(inRow('plain', find.byType(ToolDetail)), findsOneWidget);
@@ -160,21 +160,21 @@ void main() {
         weather('card', meta: {'dsh-go/view': weatherCard}),
       ]);
       expect(inRow('card', find.byType(PluginToolCard)), findsOneWidget);
-      expect(inRow('card', find.text('Max')), findsOneWidget);
+      expect(inRow('card', find.text('最高')), findsOneWidget);
       expect(inRow('card', find.text('21°')), findsOneWidget);
       // The title is on the card; the row says what was asked.
-      expect(inRow('card', find.text('Tokyo · Next 3 days')), findsOneWidget);
-      expect(inRow('card', find.text('Tokyo')), findsOneWidget);
-      // Parameters and result wait under "Details".
+      expect(inRow('card', find.text('东京 · 未来 3 天')), findsOneWidget);
+      expect(inRow('card', find.text('东京')), findsOneWidget);
+      // Parameters and result wait under 「详情」.
       expect(inRow('card', find.byType(ToolDetail)), findsNothing);
-      await tester.tap(inRow('card', find.text('Details')));
+      await tester.tap(inRow('card', find.text('详情')));
       await pumpFrames(tester, 12);
       expect(inRow('card', find.byType(ToolDetail)), findsOneWidget);
       // Closing the row folds the whole thing; the row takes the title.
       await expand(tester, 'card');
-      expect(inRow('card', find.text('Max')), findsNothing);
-      expect(inRow('card', find.text('Tokyo · Next 3 days')), findsOneWidget);
-      expect(inRow('card', find.text('Tokyo')), findsNothing);
+      expect(inRow('card', find.text('最高')), findsNothing);
+      expect(inRow('card', find.text('东京 · 未来 3 天')), findsOneWidget);
+      expect(inRow('card', find.text('东京')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -182,25 +182,25 @@ void main() {
       final running = weather('late', status: ToolStatus.running);
       final done = weather('late', meta: {'dsh-go/view': weatherCard});
       await pumpRows(tester, [running]);
-      expect(inRow('late', find.text('Max')), findsNothing);
+      expect(inRow('late', find.text('最高')), findsNothing);
       await pumpRows(tester, [done]);
       await pumpFrames(tester, 12);
-      expect(inRow('late', find.text('Max')), findsOneWidget);
+      expect(inRow('late', find.text('最高')), findsOneWidget);
       // Closed by hand: it stays closed while the row updates.
       await expand(tester, 'late');
       await pumpRows(tester, [
         weather('late', meta: {'dsh-go/view': weatherCard, 'n': 2}),
       ]);
       await pumpFrames(tester, 12);
-      expect(inRow('late', find.text('Max')), findsNothing);
+      expect(inRow('late', find.text('最高')), findsNothing);
     });
 
     testWidgets('inside a folded turn: a plain row, the card is elsewhere', (tester) async {
       await pumpRows(tester, [
         weather('in', meta: {'dsh-go/view': weatherCard}),
       ], card: ToolCardPlacement.rowOnly);
-      expect(inRow('in', find.text('Tokyo · Next 3 days')), findsOneWidget);
-      expect(inRow('in', find.text('Max')), findsNothing);
+      expect(inRow('in', find.text('东京 · 未来 3 天')), findsOneWidget);
+      expect(inRow('in', find.text('最高')), findsNothing);
       await expand(tester, 'in');
       expect(inRow('in', find.byType(PluginToolCard)), findsNothing);
       expect(inRow('in', find.byType(ToolDetail)), findsOneWidget);
@@ -210,11 +210,11 @@ void main() {
       await pumpRows(tester, [
         weather('out', meta: {'dsh-go/view': weatherCard}),
       ], card: ToolCardPlacement.cardOnly);
-      expect(inRow('out', find.text('Max')), findsOneWidget);
-      expect(inRow('out', find.text('Tokyo · Next 3 days')), findsOneWidget);
-      // No tool line, no "Details".
+      expect(inRow('out', find.text('最高')), findsOneWidget);
+      expect(inRow('out', find.text('东京 · 未来 3 天')), findsOneWidget);
+      // No tool line, no 「详情」.
       expect(inRow('out', find.byType(StreamRowFrame)), findsNothing);
-      expect(inRow('out', find.text('Details')), findsNothing);
+      expect(inRow('out', find.text('详情')), findsNothing);
       final row = tester.getRect(find.byKey(const ValueKey('out')));
       final card = tester.getRect(inRow('out', find.byType(PluginToolCard)));
       expect(card.top - row.top, 4);
@@ -226,11 +226,11 @@ void main() {
         weather(
           'untitled',
           meta: {
-            'dsh-go/view': {'type': 'metric', 'label': 'Max', 'value': '21°'},
+            'dsh-go/view': {'type': 'metric', 'label': '最高', 'value': '21°'},
           },
         ),
       ]);
-      expect(inRow('untitled', find.text('Tokyo')), findsOneWidget);
+      expect(inRow('untitled', find.text('东京')), findsOneWidget);
     });
 
     testWidgets('a broken view: one line, then the usual detail', (tester) async {
@@ -242,9 +242,9 @@ void main() {
           },
         ),
       ]);
-      expect(inRow('broken', find.text('Tokyo')), findsOneWidget);
+      expect(inRow('broken', find.text('东京')), findsOneWidget);
       await expand(tester, 'broken');
-      expect(inRow('broken', find.text('Plugin view has an error')), findsOneWidget);
+      expect(inRow('broken', find.text('插件界面有误')), findsOneWidget);
       expect(inRow('broken', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -281,10 +281,10 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(inRow('a', find.text('21°')), findsOneWidget);
-      expect(inRow('b', find.text('Plugin view has an error')), findsOneWidget);
-      expect(inRow('c', find.text('Plugin view has an error')), findsOneWidget);
-      expect(inRow('d', find.text('Can’t display image')), findsOneWidget);
-      expect(inRow('e', find.text('Can’t display this section')), findsOneWidget);
+      expect(inRow('b', find.text('插件界面有误')), findsOneWidget);
+      expect(inRow('c', find.text('插件界面有误')), findsOneWidget);
+      expect(inRow('d', find.text('图片无法显示')), findsOneWidget);
+      expect(inRow('e', find.text('这部分无法显示')), findsOneWidget);
       expect(inRow('f', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -295,15 +295,15 @@ void main() {
           meta: {
             'dsh-go/view': {
               'type': 'stack',
-              'title': 'Read-only',
+              'title': '只读',
               'children': [actionsView, choiceView, listView],
             },
           },
         ),
       ]);
-      expect(inRow('ro', find.text('Renew')), findsNothing);
-      expect(inRow('ro', find.text('Reset')), findsNothing);
-      expect(inRow('ro', find.text('Last 7 days')), findsOneWidget);
+      expect(inRow('ro', find.text('续费')), findsNothing);
+      expect(inRow('ro', find.text('重置')), findsNothing);
+      expect(inRow('ro', find.text('近 7 天')), findsOneWidget);
       final card = find.descendant(
         of: find.descendant(of: find.byType(PluginToolCard), matching: find.byType(GlassSurface)),
         matching: find.byType(InkWell),
@@ -311,7 +311,7 @@ void main() {
       expect(card.evaluate().where((e) => (e.widget as InkWell).onTap != null), isEmpty);
     });
 
-    testWidgets('a session log written by KH Go 0.2.1-rc.2', (tester) async {
+    testWidgets('a session log written by DSH 0.2.1-rc.2', (tester) async {
       // fixtures/live_tool_card.jsonl: a real `dsh headless` run (fake model,
       // a plugin tool with presentationMeta), system prompts and paths
       // removed. The tool result's data.meta is presentationMeta's value.
@@ -324,16 +324,16 @@ void main() {
       expect(item.name, 'weather_card');
       expect((item.meta as Map)['other'], 'kept');
       await pumpRows(tester, [item]);
-      expect(inRow(item.callId, find.text('Tokyo · Today')), findsOneWidget);
+      expect(inRow(item.callId, find.text('东京 · 今天')), findsOneWidget);
       expect(inRow(item.callId, find.text('14°')), findsOneWidget);
-      expect(inRow(item.callId, find.text('Precipitation probability')), findsOneWidget);
+      expect(inRow(item.callId, find.text('降水概率')), findsOneWidget);
     });
 
     testWidgets('history: the card is back after reloading the session', (tester) async {
       await pumpRows(tester, [
         replayed({'dsh-go/view': weatherCard, 'other': 1}),
       ]);
-      expect(inRow('call-1', find.text('Tokyo · Next 3 days')), findsOneWidget);
+      expect(inRow('call-1', find.text('东京 · 未来 3 天')), findsOneWidget);
       expect(inRow('call-1', find.text('21°')), findsOneWidget);
     });
   });

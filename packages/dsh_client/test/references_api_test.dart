@@ -23,8 +23,8 @@ void main() {
       // `sessionReferenceResolver/candidates` on a throwaway `dsh web`.
       const id = 'session-82738f84-e2e3-4f58-aa10-83114d56ab4a';
       expect(
-        formatSessionMention(id, 'Fix login] issue'),
-        r'@[Fix login\] issue](dsh-session:InNlc3Npb24tODI3MzhmODQtZTJlMy00ZjU4LWFhMTAtODMxMTRkNTZhYjRhIg)',
+        formatSessionMention(id, '修复 登录] 问题'),
+        r'@[修复 登录\] 问题](dsh-session:InNlc3Npb24tODI3MzhmODQtZTJlMy00ZjU4LWFhMTAtODMxMTRkNTZhYjRhIg)',
       );
       expect(
         decodeSessionReferenceUri('dsh-session:InNlc3Npb24tODI3MzhmODQtZTJlMy00ZjU4LWFhMTAtODMxMTRkNTZhYjRhIg'),
@@ -35,7 +35,7 @@ void main() {
     });
 
     test('pattern and label escapes', () {
-      final m = sessionMentionPattern.firstMatch(r'See @[a\]b\\c](dsh-session:ImEi)')!;
+      final m = sessionMentionPattern.firstMatch(r'看 @[a\]b\\c](dsh-session:ImEi) 吧')!;
       expect(unescapeMentionLabel(m[1]!), r'a]b\c');
       expect(m[2], 'dsh-session:ImEi');
     });
@@ -53,10 +53,10 @@ void main() {
           {
             'sessionId': 's1',
             'label': 'child',
-            'displayTitle': 'Check dependencies',
+            'displayTitle': '检查依赖',
             'sameWorkspace': true,
             'createdAt': 1792821424113,
-            'mention': '@[Check dependencies](dsh-session:InMxIg)',
+            'mention': '@[检查依赖](dsh-session:InMxIg)',
           },
           {'sessionId': 's2', 'label': 'no mention'},
         ],
@@ -74,7 +74,7 @@ void main() {
       expect(carrier.calls.last.$1, 'sessionReferenceResolver/candidates');
       expect(carrier.calls.last.$2, {'agentId': 'main', 'query': ''});
       expect(sessions, hasLength(1));
-      expect(sessions.single.title, 'Check dependencies');
+      expect(sessions.single.title, '检查依赖');
       expect(sessions.single.createdAt, DateTime.fromMillisecondsSinceEpoch(1792821424113));
     });
 
@@ -97,7 +97,7 @@ void main() {
           'maxAudioBytes': 4194304,
           'maxDurationSeconds': 120,
         },
-        'speech/transcribe': (_) => {'text': ' Hello ', 'audioSeconds': 1.5, 'inferenceSeconds': 0.2},
+        'speech/transcribe': (_) => {'text': ' 你好 ', 'audioSeconds': 1.5, 'inferenceSeconds': 0.2},
       });
       final client = DshClient.withCarrier(carrier);
       final catalog = (await client.speechCatalog())!;
@@ -107,7 +107,7 @@ void main() {
       expect(catalog.maxSeconds, 120);
       final wav = Uint8List.fromList([1, 2, 3, 4]);
       final transcript = await client.transcribe(wav, providerId: 'sensevoice-local', language: 'auto');
-      expect(transcript.text, 'Hello');
+      expect(transcript.text, '你好');
       expect(carrier.calls.last.$1, 'speech/transcribe');
       expect(carrier.calls.last.$2, {
         'request': {'audioBase64': base64Encode(wav), 'providerId': 'sensevoice-local', 'language': 'auto'},
@@ -213,7 +213,7 @@ void main() {
     });
 
     test('speech preparation: download progress, failure details, prepare / cancel / configure args', () async {
-      // Shapes as answered by KH Go 0.2.1-rc.2 (`dsh web`, voice-input bundle on).
+      // Shapes as answered by DSH 0.2.1-rc.2 (`dsh web`, voice-input bundle on).
       final downloading = SpeechCatalog.fromJson({
         'providers': [
           {

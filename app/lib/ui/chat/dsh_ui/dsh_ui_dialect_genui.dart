@@ -4,7 +4,7 @@
 // same fence name: a root `{title?, items}` without `type`, and components
 // such as `stat`, `card`, `col`, `keyvalue`. Its blocks map onto a read-only
 // plugin view (v2) drawn by the app's renderer; a part with no native
-// counterpart becomes one quiet "... · View on web" tag, never an error.
+// counterpart becomes one quiet 「… · 在网页版查看」 tag, never an error.
 //
 // Pure: decoded JSON in, plugin-view JSON out. The vocabulary follows the
 // plugin's published SKILL.md (0.15.0); none of its code is used.
@@ -24,7 +24,7 @@ const genuiOnlyTypes = {
   'link', 'submit', 'svg', 'mermaid', 'diagram', 'scene3d', 'quiz', 'map',
 };
 
-/// Interactive genui parts: in the app they are one "Interactive content" tag, since
+/// Interactive genui parts: in the app they are one 「可交互内容」 tag, since
 /// a tap would have to go back as genui's own action message.
 const _interactive = {
   'button', 'input', 'select', 'checkbox', 'radio', 'switch', 'slider', 'textarea', 'submit', 'quiz', //
@@ -56,7 +56,7 @@ final class GenuiMapping {
 
   final Map<String, Object?>? view;
 
-  /// JSON paths of the parts drawn as "View on Web"  or dropped.
+  /// JSON paths of the parts drawn as 「在网页版查看」 or dropped.
   final List<String> notes;
 }
 

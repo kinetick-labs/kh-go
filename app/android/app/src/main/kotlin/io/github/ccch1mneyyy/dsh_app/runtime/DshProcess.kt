@@ -134,8 +134,7 @@ class DshProcess(
         val launchArgv = DirectLaunch.prootArguments(rootfs, manifest.launchArgv, direct)
         val allBinds = binds.filterNot { expand(it) == sameBind }.distinct()
         // PRoot's Node resolves through glibc, which fails A with a refused AAAA (#152): add Direct's resolver.
-        val effectiveGuestEnv = guestEnv +
-            ("DSH_GO_RUNTIME_ROOT" to rootfs.canonicalPath) +
+        val effectiveGuestEnv = guestEnv + ("DSH_GO_RUNTIME_ROOT" to rootfs.canonicalPath) +
             // KH Go: force the kill switches last, so no user/profile env can turn telemetry back on.
             ("DSH_TELEMETRY_DISABLED" to "1") +
             ("DSH_TELEMETRY_MODE" to "DISABLED") +
@@ -145,7 +144,7 @@ class DshProcess(
         var bindsPlaced = false
         var profileSelected = false
         // Only overlays successfully prepared for this launch; cleanup may leave an old file behind.
-        // Also require the file in place (a missing --patch file stops KH Go).
+        // Also require the file in place (a missing --patch file stops DSH).
         var searchPending = !safe && searchOverlay && SessionSearchGuest.file(rootfs).isFile
         // Subscription sign-in: the same rule for the auth bridge overlay.
         var authPending = !safe && authOverlay && AppAuthGuest.file(rootfs).isFile
@@ -347,7 +346,7 @@ class DshProcess(
     }
 
     /**
-     * proot ignores SIGTERM, so stop KH Go itself first (pid file written by the launch
+     * proot ignores SIGTERM, so stop DSH itself first (pid file written by the launch
      * command), then SIGQUIT proot, which kills every remaining tracee.
      */
     @Synchronized fun stop(expected: Boolean = true) {

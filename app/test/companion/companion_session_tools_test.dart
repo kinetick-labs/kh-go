@@ -74,8 +74,8 @@ void main() {
         definition: const CompanionAgentTool(name: 'reminder', description: 'test', inputSchema: {'type': 'object'}),
         execute: (call) async {
           calls.add(call.id);
-          expect(call.input, {'text': 'Lunch'});
-          return const CompanionAgentToolResult(content: 'Registered');
+          expect(call.input, {'text': '午饭'});
+          return const CompanionAgentToolResult(content: '已登记');
         },
       ),
     ];
@@ -87,8 +87,8 @@ void main() {
       definition: const CompanionAgentTool(name: 'recall', description: 'memory', inputSchema: {'type': 'object'}),
       execute: (_) async => CompanionAgentToolResult(externalNoticeContent: true, content: jsonEncode({
         'selection': {'items': [
-          {'id': 'fact', 'text': 'Preference'},
-          {'id': 'private', 'text': 'Notification body', 'source': {'kind': 'notice'}},
+          {'id': 'fact', 'text': '偏好'},
+          {'id': 'private', 'text': '通知正文', 'source': {'kind': 'notice'}},
         ]},
       })),
     ));
@@ -97,18 +97,18 @@ void main() {
     );
     expect(phone, isNotNull);
     await flushed.future;
-    stream.writeln(jsonEncode({'type': 'call', 'callId': 'one', 'name': 'reminder', 'input': {'text': 'Lunch'}}));
+    stream.writeln(jsonEncode({'type': 'call', 'callId': 'one', 'name': 'reminder', 'input': {'text': '午饭'}}));
     await stream.flush();
     expect(await resultFrames.moveNext(), isTrue);
     expect(resultFrames.current, {
-      'sessionId': 'cabin', 'requestId': 'turn', 'token': 'owner', 'callId': 'one', 'content': 'Registered', 'isError': false,
+      'sessionId': 'cabin', 'requestId': 'turn', 'token': 'owner', 'callId': 'one', 'content': '已登记', 'isError': false,
     });
     expect(calls, ['one']);
     stream.writeln(jsonEncode({'type': 'call', 'callId': 'two', 'name': 'recall', 'input': {}}));
     await stream.flush();
     expect(await resultFrames.moveNext(), isTrue);
     expect(jsonDecode(resultFrames.current['content']! as String), {
-      'selection': {'items': [{'id': 'fact', 'text': 'Preference'}]},
+      'selection': {'items': [{'id': 'fact', 'text': '偏好'}]},
     });
     await resultFrames.cancel();
     await replies.close();
@@ -181,14 +181,14 @@ void main() {
       now: () => DateTime.fromMillisecondsSinceEpoch(1000),
       readSummaries: () {
         reads++;
-        return [row('allowed', 'Arrival', 2000), row('other', 'Other apps', 2000), row('allowed', 'Expired', 500),
-          row('allowed', 'Forbidden', 2000, 'never')];
+        return [row('allowed', '到货', 2000), row('other', '其他应用', 2000), row('allowed', '过期', 500),
+          row('allowed', '禁提', 2000, 'never')];
       },
     );
     final call = CompanionAgentToolCall(id: 'read', name: binding.definition.name, input: const {});
     final answer = await binding.execute(call);
     expect((jsonDecode(answer.content) as Map)['retainedSummaryCount'], 1);
-    expect(answer.content, isNot(contains('Arrival')));
+    expect(answer.content, isNot(contains('到货')));
     notices.enabled = false;
     expect((await binding.execute(call)).isError, isTrue);
     expect(reads, 1);
@@ -197,8 +197,8 @@ void main() {
   test('a local notification reports the actual resident delivery acknowledgement', () async {
     final sent = <String>[];
     final binding = companionNotifyTool(deliver: (id, text) async { sent.add('$id/$text'); return false; });
-    final call = CompanionAgentToolCall(id: 'abc', name: binding.definition.name, input: const {'text': 'Lunch is ready'});
+    final call = CompanionAgentToolCall(id: 'abc', name: binding.definition.name, input: const {'text': '午饭好了'});
     expect((await binding.execute(call)).isError, isTrue);
-    expect(sent, ['companion:abc/Lunch is ready']);
+    expect(sent, ['companion:abc/午饭好了']);
   });
 }

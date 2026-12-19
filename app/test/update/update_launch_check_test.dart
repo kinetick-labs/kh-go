@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:dsh_app/state/notify_state.dart';
 import 'package:dsh_app/state/star_prompt.dart';
+import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/update_state.dart';
 import 'package:dsh_app/ui/update/update_launch_check.dart';
 import 'package:dsh_app/ui/update/update_sheet.dart';
@@ -90,6 +91,7 @@ void _foreground(WidgetTester tester) =>
     _lifecycle(tester, const [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
 
 void main() {
+  setUp(() => AppLocale.use(AppLocale.en));
   testWidgets('Later leaves the offer intact; resume checks again only after 24 hours', (tester) async {
     var now = DateTime.utc(2026, 11, 26);
     var version = '1.2.0';

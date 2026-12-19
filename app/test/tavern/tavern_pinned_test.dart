@@ -46,27 +46,27 @@ class _Pinning extends PreviewTavern {
 void main() {
   test('pinned values on one line, by their last step; nothing pinned or present is no line', () {
     final values = {
-      'Affection': 8,
-      'where': {'Location': 'Inn second floor'},
-      'Inventory': ['Key', 'Half a map'],
+      '好感': 8,
+      'where': {'地点': '旅店二楼'},
+      '背包': ['钥匙', '半张地图'],
       'a/b': 'slash',
-      'Secret': 'She is a fugitive',
+      '秘密': '她是逃犯',
     };
     expect(
-      tavernPinnedLine(_state(values, pins: ['/Affection', '/where/Location', '/Inventory', '/a~1b'])),
-      'Affection 8 · Location Inn second floor · Inventory Key、Half a map · a/b slash',
+      tavernPinnedLine(_state(values, pins: ['/好感', '/where/地点', '/背包', '/a~1b'])),
+      '好感 8 · 地点 旅店二楼 · 背包 钥匙、半张地图 · a/b slash',
     );
     // A pin the model may not see stays off the header; a missing one is skipped.
-    expect(tavernPinnedLine(_state(values, pins: ['/Affection', '/Secret', '/Nope'], hidden: ['/Secret'])), 'Affection 8');
+    expect(tavernPinnedLine(_state(values, pins: ['/好感', '/秘密', '/没有'], hidden: ['/秘密'])), '好感 8');
     expect(tavernPinnedLine(_state(values)), isNull);
-    expect(tavernPinnedLine(_state(values, pins: ['/Nope'])), isNull);
+    expect(tavernPinnedLine(_state(values, pins: ['/没有'])), isNull);
     // Before anything is saved, the card's starting values.
-    expect(tavernPinnedLine(_state({'Affection': 0}, pins: ['/Affection'], saved: false)), 'Affection 0');
+    expect(tavernPinnedLine(_state({'好感': 0}, pins: ['/好感'], saved: false)), '好感 0');
   });
 
   testWidgets("the header's line carries what the card pins, read again with the story", (tester) async {
     SharedPreferences.setMockInitialValues({});
-    final inner = _Pinning({'Affection': 5, 'Location': 'Lobby'}, ['/Affection', '/Location']);
+    final inner = _Pinning({'好感': 5, '地点': '大堂'}, ['/好感', '/地点']);
     final chat = (await tester.runAsync(() => inner.createChat('sample-innkeeper')))!;
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -84,11 +84,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Affection 5 · Location Lobby'), findsOneWidget);
+    expect(find.text('好感 5 · 地点 大堂'), findsOneWidget);
 
-    inner.values = {'Affection': 6, 'Location': 'Second floor'};
-    await tester.runAsync(() => inner.sendOnly(chat, 'I went upstairs.'));
+    inner.values = {'好感': 6, '地点': '二楼'};
+    await tester.runAsync(() => inner.sendOnly(chat, '我上楼了。'));
     await tester.pumpAndSettle();
-    expect(find.text('Affection 6 · Location Second floor'), findsOneWidget);
+    expect(find.text('好感 6 · 地点 二楼'), findsOneWidget);
   });
 }

@@ -116,11 +116,11 @@ final class IOSPhoneOperationTests: XCTestCase {
   func testIntegralJSONNumbersKeepTheirValidatedValueInThePlanAndDescription() throws {
     let tap = try IOSPhoneOperation(request(method: "tap", raw: "{\"screen\":\"s1\",\"id\":1.0}"))
     XCTAssertEqual(tap.parameters["id"] as? Int, 1)
-    XCTAssertTrue(tap.consentDescription(targetLabel: nil).contains("number 1"))
+    XCTAssertTrue(tap.consentDescription(targetLabel: nil).contains("编号 1"))
     let collect = try IOSPhoneOperation(request(method: "collect", raw: "{\"screen\":\"s1\",\"list\":1,\"max_pages\":30.0}"))
     XCTAssertEqual(collect.pages, 30)
-    XCTAssertTrue(collect.consentDescription(targetLabel: nil).contains("30 pages"))
-    XCTAssertTrue(collect.consentDescription(targetLabel: nil).contains("29 times"))
+    XCTAssertTrue(collect.consentDescription(targetLabel: nil).contains("30 页"))
+    XCTAssertTrue(collect.consentDescription(targetLabel: nil).contains("29 次"))
   }
 
   func testIntegerRangesAcceptBothBoundariesAndRejectOutsideValues() throws {
@@ -283,24 +283,24 @@ final class IOSPhoneOperationTests: XCTestCase {
     let raw = "Synthetic \"name\"\\suffix"
     let quoted = "\"Synthetic \\\"name\\\"\\\\suffix\""
     let open = try plan("open", ["app": raw])
-    XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("Open app: " + quoted + "."))
+    XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("打开应用：" + quoted + "。"))
     XCTAssertEqual(open.parameters["app"] as? String, raw)
     let apps = try plan("apps", ["query": raw])
-    XCTAssertTrue(apps.consentDescription(targetLabel: nil).hasSuffix("Filter: " + quoted))
+    XCTAssertTrue(apps.consentDescription(targetLabel: nil).hasSuffix("筛选：" + quoted))
     XCTAssertEqual(apps.parameters["query"] as? String, raw)
     let tap = try plan("tap", ["screen": raw, "id": 1])
-    XCTAssertTrue(tap.consentDescription(targetLabel: nil).contains("Screen " + quoted + " number"))
+    XCTAssertTrue(tap.consentDescription(targetLabel: nil).contains("屏幕 " + quoted + " 的编号"))
     XCTAssertEqual(tap.screen, raw)
     let xy = try plan("tap_xy", ["observation": raw, "x": 1, "y": 2])
-    XCTAssertTrue(xy.consentDescription(targetLabel: nil).contains("screenshot " + quoted + " at pixel coordinates"))
+    XCTAssertTrue(xy.consentDescription(targetLabel: nil).contains("截图 " + quoted + " 中的像素"))
     let input = try plan("type", ["screen": raw, "id": 1, "text": "full approved text"])
-    XCTAssertTrue(input.consentDescription(targetLabel: nil).contains("screen " + quoted + " number"))
+    XCTAssertTrue(input.consentDescription(targetLabel: nil).contains("屏幕 " + quoted + " 的编号"))
   }
 
   func testDisplayIsBoundedButApprovedTextAndIdentifiersAreNeverTruncated() throws {
     let app = String(repeating: "a", count: 256)
     let open = try plan("open", ["app": app])
-    XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("Open app: \"" + String(repeating: "a", count: 80) + "…\"."))
+    XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("打开应用：\"" + String(repeating: "a", count: 80) + "…\"。"))
     XCTAssertFalse(open.consentDescription(targetLabel: nil).contains(String(repeating: "a", count: 81)))
     XCTAssertEqual(open.parameters["app"] as? String, app)
     let exact = try plan("apps", ["query": String(repeating: "中", count: 80)])
@@ -319,7 +319,7 @@ final class IOSPhoneOperationTests: XCTestCase {
     let value = try plan("tap", ["screen": "s1", "id": 1])
     let label = "first\nsecond\t\u{202e}\u{2028}\u{2029}\"\\"
     let description = value.consentDescription(targetLabel: label)
-    XCTAssertTrue(description.hasSuffix("Target from the last observation: \"first\\u000Asecond\\u0009\\u202E\\u2028\\u2029\\\"\\\\\""))
+    XCTAssertTrue(description.hasSuffix("上次观察中的目标：\"first\\u000Asecond\\u0009\\u202E\\u2028\\u2029\\\"\\\\\""))
     XCTAssertEqual(description.filter { $0 == "\n" }.count, 1)
     XCTAssertFalse(description.contains("\u{202e}"))
     XCTAssertFalse(description.contains("\u{2028}"))
@@ -339,17 +339,17 @@ final class IOSPhoneOperationTests: XCTestCase {
     let value = try type(input, submit: true)
     let description = value.consentDescription(targetLabel: "Synthetic destination")
     XCTAssertTrue(description.contains(input), "approval omitted part of the validated input")
-    XCTAssertTrue(description.contains("replace the original content"))
+    XCTAssertTrue(description.contains("替换原内容"))
     XCTAssertTrue(description.contains("Synthetic destination"))
-    XCTAssertTrue(description.contains("the clipboard is used temporarily"))
-    XCTAssertTrue(description.contains("CoreDevice route"))
-    XCTAssertTrue(description.contains("not sent to the model"))
-    XCTAssertTrue(description.contains("return to KH Go to restore the original content"))
-    XCTAssertTrue(description.contains("if this app terminates before restoration"))
-    XCTAssertTrue(description.contains("also requests pressing Enter/Send"))
-    XCTAssertTrue(description.contains("enter the following full text"))
-    XCTAssertTrue(description.contains("will not automatically dispatch the Enter/Send key"))
-    XCTAssertTrue(description.contains("only a fixed status is returned"))
+    XCTAssertTrue(description.contains("临时使用剪贴板"))
+    XCTAssertTrue(description.contains("CoreDevice 路线"))
+    XCTAssertTrue(description.contains("不发送给模型"))
+    XCTAssertTrue(description.contains("回到 DSH Go 恢复原内容"))
+    XCTAssertTrue(description.contains("本 App 在恢复前终止"))
+    XCTAssertTrue(description.contains("还请求按回车／发送"))
+    XCTAssertTrue(description.contains("完整输入文字"))
+    XCTAssertTrue(description.contains("不会自动派发回车／发送按键"))
+    XCTAssertTrue(description.contains("只返回固定状态"))
     XCTAssertTrue(value.usesClipboard)
     XCTAssertTrue(value.submits)
   }
@@ -358,9 +358,9 @@ final class IOSPhoneOperationTests: XCTestCase {
     let value = try type("synthetic ASCII")
     let description = value.consentDescription(targetLabel: nil)
     XCTAssertTrue(description.contains("synthetic ASCII"))
-    XCTAssertTrue(description.contains("replace the original content"))
-    XCTAssertFalse(description.contains("clipboard"))
-    XCTAssertFalse(description.contains("Enter/Send"))
+    XCTAssertTrue(description.contains("替换原内容"))
+    XCTAssertFalse(description.contains("剪贴板"))
+    XCTAssertFalse(description.contains("回车／发送"))
     XCTAssertFalse(value.usesClipboard)
     XCTAssertFalse(value.submits)
   }
@@ -370,26 +370,26 @@ final class IOSPhoneOperationTests: XCTestCase {
     let description = value.consentDescription(targetLabel: nil)
     XCTAssertFalse(value.usesClipboard)
     XCTAssertTrue(value.submits)
-    XCTAssertTrue(description.contains("Continue only if a fresh screen read can verify the complete input text"))
-    XCTAssertFalse(description.contains("only a fixed status is returned"))
+    XCTAssertTrue(description.contains("只有新的读屏能核对完整输入文字时才继续"))
+    XCTAssertFalse(description.contains("只返回固定状态"))
   }
 
   func testReadAndTapDescriptionsPreserveTheRequestedScope() throws {
     let textOnly = try plan("screen", ["image": false])
     let withImage = try plan("screen", ["image": true])
-    XCTAssertFalse(textOnly.consentDescription(targetLabel: nil).contains("labeled screenshot"))
-    XCTAssertTrue(withImage.consentDescription(targetLabel: nil).contains("labeled screenshot"))
+    XCTAssertFalse(textOnly.consentDescription(targetLabel: nil).contains("标号截图"))
+    XCTAssertTrue(withImage.consentDescription(targetLabel: nil).contains("标号截图"))
     let tap = try plan("tap", ["screen": "s7", "id": 12, "long": true])
     let tapDescription = tap.consentDescription(targetLabel: "Synthetic label")
-    XCTAssertTrue(tapDescription.hasPrefix("Long press"))
+    XCTAssertTrue(tapDescription.hasPrefix("长按"))
     XCTAssertTrue(tapDescription.contains("s7"))
-    XCTAssertTrue(tapDescription.contains("number 12"))
+    XCTAssertTrue(tapDescription.contains("编号 12"))
     XCTAssertTrue(tapDescription.contains("Synthetic label"))
     let coordinates = try plan("tap_xy", ["observation": "s9", "x": 123, "y": 456])
     XCTAssertTrue(coordinates.consentDescription(targetLabel: nil).contains("s9"))
     XCTAssertTrue(coordinates.consentDescription(targetLabel: nil).contains("(123, 456)"))
     let open = try plan("open", ["app": "test.synthetic.app"])
-    XCTAssertTrue(open.consentDescription(targetLabel: nil).contains("does not mean the app is in the foreground"))
+    XCTAssertTrue(open.consentDescription(targetLabel: nil).contains("不代表应用已到前台"))
   }
 
   func testListedInvisibleScalarsRefuseTheWholeTextBeforeExecution() throws {
@@ -453,7 +453,7 @@ final class IOSPhoneOperationTests: XCTestCase {
     let value = try plan("tap", ["screen": "s1", "id": 1])
     for (raw, visible) in cases {
       let description = value.consentDescription(targetLabel: "A" + raw + "B")
-      XCTAssertTrue(description.hasSuffix("Target from the last observation: \"A" + visible + "B\""))
+      XCTAssertTrue(description.hasSuffix("上次观察中的目标：\"A" + visible + "B\""))
       XCTAssertFalse(description.contains(raw))
       XCTAssertEqual(description.filter { $0 == "\n" }.count, 1)
     }
@@ -483,12 +483,12 @@ final class IOSPhoneOperationTests: XCTestCase {
       XCTAssertEqual(Array(stored.utf8), Array(raw.utf8))
       let description = input.consentDescription(targetLabel: raw)
       XCTAssertTrue(description.contains("\n" + expected))
-      XCTAssertTrue(description.contains("Target from the last observation: " + expected))
+      XCTAssertTrue(description.contains("上次观察中的目标：" + expected))
       XCTAssertFalse(description.contains(quote))
       let open = try plan("open", ["app": raw])
       let storedApp = try XCTUnwrap(open.parameters["app"] as? String)
       XCTAssertEqual(Array(storedApp.utf8), Array(raw.utf8))
-      XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("Open app: " + expected + "."))
+      XCTAssertTrue(open.consentDescription(targetLabel: nil).hasPrefix("打开应用：" + expected + "。"))
     }
   }
 
@@ -516,9 +516,9 @@ final class IOSPhoneOperationTests: XCTestCase {
     XCTAssertEqual(Array(stored.utf8), Array(raw.utf8))
     let description = value.consentDescription(targetLabel: "A" + whitespace + "B")
     XCTAssertTrue(description.contains("\n\"BEGIN END\""))
-    XCTAssertTrue(description.contains("Target from the last observation: \"A B\""))
-    XCTAssertTrue(description.contains("consecutive whitespace is shown as a single space"))
-    XCTAssertTrue(description.contains("Actual input preserves the original text"))
+    XCTAssertTrue(description.contains("上次观察中的目标：\"A B\""))
+    XCTAssertTrue(description.contains("连续空白显示为一个空格"))
+    XCTAssertTrue(description.contains("实际输入保留原文"))
     XCTAssertFalse(description.contains("\u{3000}"))
     XCTAssertFalse(description.contains(raw))
   }

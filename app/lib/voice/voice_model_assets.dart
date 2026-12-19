@@ -18,10 +18,10 @@ import 'dart:io';
 /// The recognizer id the voice-input bundle registers (`sensevoice-local`).
 const voiceModelProviderId = 'sensevoice-local';
 
-/// The optional KH Go bundle that serves `speech/*` with that recognizer.
+/// The optional DSH bundle that serves `speech/*` with that recognizer.
 const voiceInputBundle = '@deepseek-ai/dsh-experimental-voice-input-bundle';
 
-/// Guest paths (KH Go home is `/root/.dsh`; the bundle sets the provider's
+/// Guest paths (DSH home is `/root/.dsh`; the bundle sets the provider's
 /// `dataRoot` to `dshHomePath('speech-to-text', 'sensevoice')`).
 abstract final class VoiceModelPaths {
   static const dataRoot = '/root/.dsh/speech-to-text/sensevoice';
@@ -34,7 +34,7 @@ abstract final class VoiceModelPaths {
   /// Suffix of the app's resumable partial files (the provider's own are `.<uuid>.part`).
   static const partSuffix = '.dsh-go.part';
 
-  /// Where redownload puts the new files (laid out as under [models]) until
+  /// Where 重新下载 puts the new files (laid out as under [models]) until
   /// every one is in and checked. The same file system as [models], so each
   /// takes its place with a rename; outside it, so the provider never sees
   /// a half-downloaded copy.
@@ -154,14 +154,14 @@ class VoiceModelFiles {
   });
 
   /// Removes the models (also the provider's and the app's partial files,
-  /// and a re-download copy in [VoiceModelPaths.staging]).
+  /// and a 重新下载 copy in [VoiceModelPaths.staging]).
   Future<void> delete() async {
     await clearStaging();
     final dir = Directory(host(VoiceModelPaths.models).path);
     if (await dir.exists()) await dir.delete(recursive: true);
   }
 
-  /// Where [asset] comes in during re-download.
+  /// Where [asset] comes in during 重新下载.
   File staged(VoiceModelAsset asset) {
     final under = asset.guestPath.startsWith('${VoiceModelPaths.models}/')
         ? asset.guestPath.substring(VoiceModelPaths.models.length)
@@ -169,7 +169,7 @@ class VoiceModelFiles {
     return host('${VoiceModelPaths.staging}$under');
   }
 
-  /// Removes a re-download copy, finished or not.
+  /// Removes a 重新下载 copy, finished or not.
   Future<void> clearStaging() async {
     final dir = Directory(host(VoiceModelPaths.staging).path);
     if (await dir.exists()) await dir.delete(recursive: true);

@@ -89,7 +89,7 @@ void main() {
           'bot-name' => appL10n.botsBotName,
           'room-name' => appL10n.botsGroupName,
           'room-member' => 'Coder',
-          'memory-edit' || 'memory-delete' => 'Keep replies as short as possible and state the conclusion first',
+          'memory-edit' || 'memory-delete' => '回复尽量简短，先说结论',
           _ => appL10n.botsAddMemory,
         };
         await tester.scrollUntilVisible(find.text(label), 250, scrollable: find.byType(Scrollable).first);

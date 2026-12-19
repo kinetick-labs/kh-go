@@ -24,7 +24,7 @@ import '../speech/deepseek_speech.dart';
 enum CompanionVoiceSource { deepseek, system, preset, openai, custom }
 
 /// Her style, for services that take one, when the person hasn't written their own.
-const companionVoiceStyleDefault = 'Speak in a natural, gentle, slightly playful girl’s tone, like chatting with a friend.';
+const companionVoiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
 
 /// A voice a preset offers: its id at the service, and what kind it is.
 typedef CompanionPresetVoice = ({String id, String? kind});
@@ -67,15 +67,15 @@ String _jsonText(Object value) => jsonEncode(value);
 final companionVoicePresets = <CompanionVoicePreset>[
   CompanionVoicePreset(
     id: 'mimo',
-    name: 'Xiaomi MiMo',
+    name: '小米 MiMo',
     site: 'platform.xiaomimimo.com',
     styled: true,
     clones: true,
     voices: const [
-      (id: 'Rock Sugar', kind: 'f'),
-      (id: 'Jasmine', kind: 'f'),
-      (id: 'Soda', kind: 'm'),
-      (id: 'Birch', kind: 'm'),
+      (id: '冰糖', kind: 'f'),
+      (id: '茉莉', kind: 'f'),
+      (id: '苏打', kind: 'm'),
+      (id: '白桦', kind: 'm'),
       (id: 'mimo_default', kind: null),
       (id: 'Mia', kind: 'f'),
       (id: 'Chloe', kind: 'f'),
@@ -130,7 +130,7 @@ final companionVoicePresets = <CompanionVoicePreset>[
   ),
   CompanionVoicePreset(
     id: 'siliconflow',
-    name: 'SiliconFlow',
+    name: '硅基流动',
     site: 'cloud.siliconflow.cn',
     voices: const [
       (id: 'claire', kind: 'f'),
@@ -154,7 +154,7 @@ final companionVoicePresets = <CompanionVoicePreset>[
   ),
   CompanionVoicePreset(
     id: 'bailian',
-    name: 'Alibaba Cloud Bailian',
+    name: '阿里云百炼',
     site: 'bailian.console.aliyun.com',
     voices: const [
       (id: 'Cherry', kind: 'f'),
@@ -207,12 +207,12 @@ class CompanionVoiceSettings {
 
   final bool on;
 
-  /// Her voice is whatever Settings › Voice › Read aloud uses (speech_settings.dart);
+  /// Her voice is whatever 设置 › 语音 › 朗读 uses (speech_settings.dart);
   /// the rest of these settings wait for when she has her own again.
   final bool follow;
   final CompanionVoiceSource source;
 
-  /// [deepSeekVoices]: stella (starfish) or tide (dark tide).
+  /// [deepSeekVoices]: stella (海星) or tide (暗潮).
   final String deepseekVoice;
 
   /// The chosen [companionVoicePresets] id, and per preset its key (secure
@@ -372,8 +372,8 @@ class CompanionVoiceSettings {
   }
 }
 
-/// Where one set of voice settings is kept: her voice (Companion Room) and the
-/// app's read-aloud voice (speech_settings.dart) each have their own.
+/// Where one set of voice settings is kept: her voice (伙伴小屋) and the
+/// app's 朗读 voice (speech_settings.dart) each have their own.
 class VoiceSettingsKeys {
   const VoiceSettingsKeys({
     required this.on,
@@ -475,7 +475,7 @@ abstract class VoiceOutputSettingsController extends Notifier<CompanionVoiceSett
   }
 }
 
-/// Her voice: off, and the same as read-aloud's, until the person says otherwise.
+/// Her voice: off, and the same as 朗读's, until the person says otherwise.
 class CompanionVoiceSettingsController extends VoiceOutputSettingsController {
   @override
   VoiceSettingsKeys get keys => companionVoiceKeys;

@@ -58,8 +58,8 @@ Future<WorkshopCatalogState> browseLoaded() => _browseLoaded();
 Future<WorkshopCatalogState> browseEmpty() => _browseLoaded(entries: []);
 Future<WorkshopCatalogState> browseFilteredByKind() => _browseLoaded(kind: WorkshopKindFilter.companion);
 Future<WorkshopCatalogState> browseFilteredByName() => _browseLoaded(query: ' EVENING ');
-Future<WorkshopCatalogState> browseFilteredByAuthor() => _browseLoaded(query: 'Acheng');
-Future<WorkshopCatalogState> browseNoSearchResults() => _browseLoaded(query: 'Nonexistent character name');
+Future<WorkshopCatalogState> browseFilteredByAuthor() => _browseLoaded(query: '阿澄');
+Future<WorkshopCatalogState> browseNoSearchResults() => _browseLoaded(query: '不存在的角色名');
 
 /// Fresh disabled projections omit companion entries, rather than showing an
 /// imaginary disabled companion entry that the current Worker never publishes.

@@ -27,37 +27,37 @@ T only<T>(DshUiView view) => view.nodes.whereType<T>().single;
 final budget = {
   'v': 2,
   'type': 'stack',
-  'title': 'Budget',
+  'title': '预算',
   'data': {'price': 5000, 'qty': 2},
   'calc': {'total': 'price*qty', 'half': 'total/2'},
   'children': [
     {
       'type': 'metric',
-      'label': 'Total',
+      'label': '合计',
       'value': {'=': 'total', 'prefix': '¥', 'digits': 0},
     },
-    {'type': 'stepper', 'label': 'Quantity', 'bind': 'qty', 'min': 1, 'max': 9},
+    {'type': 'stepper', 'label': '数量', 'bind': 'qty', 'min': 1, 'max': 9},
   ],
 };
 
 final trip = {
   'v': 2,
   'type': 'form',
-  'title': 'Travel preferences',
-  'submitLabel': 'Generate itinerary',
+  'title': '旅行偏好',
+  'submitLabel': '生成行程',
   'children': [
     {
       'type': 'segmented',
-      'label': 'Pace',
+      'label': '节奏',
       'bind': 'pace',
       'value': 'easy',
       'options': [
-        {'label': 'Relaxed', 'value': 'easy'},
-        {'label': 'Compact', 'value': 'tight'},
+        {'label': '悠闲', 'value': 'easy'},
+        {'label': '紧凑', 'value': 'tight'},
       ],
     },
-    {'type': 'stepper', 'label': 'Days', 'bind': 'days', 'value': 3, 'min': 1, 'max': 9, 'unit': 'day'},
-    {'type': 'toggle', 'label': 'With kids', 'bind': 'kids'},
+    {'type': 'stepper', 'label': '天数', 'bind': 'days', 'value': 3, 'min': 1, 'max': 9, 'unit': '天'},
+    {'type': 'toggle', 'label': '带小孩', 'bind': 'kids'},
   ],
 };
 
@@ -404,11 +404,11 @@ void main() {
 
   group('form replies', () {
     test('a form reply reads back as one', () {
-      final reply = DshUiReply.form([('Pace', 'Relaxed'), ('Days', '3 days')], title: 'Travel preferences');
-      expect(reply.text, '[dsh-ui reply] Travel preferences\nSubmit: Pace=Relaxed;Days=3 days');
+      final reply = DshUiReply.form([('节奏', '悠闲'), ('天数', '3 天')], title: '旅行偏好');
+      expect(reply.text, '[dsh-ui reply] 旅行偏好\n提交：节奏=悠闲；天数=3 天');
       final parsed = parseDshUiReply(reply.text)!;
       expect(parsed.kind, DshUiReplyKind.form);
-      expect(parsed.chipLabel, 'Submitted: Pace=Relaxed;Days=3 days');
+      expect(parsed.chipLabel, '已提交：节奏=悠闲；天数=3 天');
       expect(dshUiAnswerFor(live(trip), parsed)?.nodePath, 'view');
     });
   });
@@ -472,14 +472,14 @@ void main() {
     testWidgets('a form answers with what the card shows, then locks', (tester) async {
       final sent = <String>[];
       await pumpCard(tester, card(trip, sent: sent));
-      await tester.tap(find.text('Compact'));
+      await tester.tap(find.text('紧凑'));
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
-      await tester.tap(find.text('Generate itinerary'));
+      await tester.tap(find.text('生成行程'));
       await pumpFrames(tester, 20);
-      expect(sent.single, '[dsh-ui reply] Travel preferences\nSubmit: Pace=Compact;Days=4 day;With kids=No');
-      expect(find.text('Generate itinerary'), findsNothing);
-      expect(find.text('Submitted'), findsOneWidget);
+      expect(sent.single, '[dsh-ui reply] 旅行偏好\n提交：节奏=紧凑；天数=4 天；带小孩=否');
+      expect(find.text('生成行程'), findsNothing);
+      expect(find.text('已提交'), findsOneWidget);
 
       // Read back from the transcript: still answered, inputs locked.
       await tester.pumpWidget(testApp(const Scaffold(body: SizedBox())));
@@ -491,10 +491,10 @@ void main() {
           message: 'a3',
         ),
       );
-      expect(find.text('Submitted'), findsOneWidget);
+      expect(find.text('已提交'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
-      expect(find.text('3 day'), findsOneWidget);
+      expect(find.text('3 天'), findsOneWidget);
     });
 
     testWidgets('while a form is sending its fields hold still', (tester) async {
@@ -513,20 +513,20 @@ void main() {
           child: SingleChildScrollView(child: DshUiBlock(source: jsonEncode(trip))),
         ),
       );
-      await tester.tap(find.text('Generate itinerary'));
+      await tester.tap(find.text('生成行程'));
       await pumpFrames(tester);
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
-      expect(find.text('3 day'), findsOneWidget);
+      expect(find.text('3 天'), findsOneWidget);
       reply.complete(true);
       await pumpFrames(tester, 20);
-      expect(sent.single, contains('Days=3 day'));
+      expect(sent.single, contains('天数=3 天'));
     });
 
     testWidgets('while the turn runs a form waits', (tester) async {
       await pumpCard(tester, card(trip, state: DshUiState.running));
-      expect(find.text('Generate itinerary'), findsNothing);
-      expect(find.text('Submit when the reply is complete'), findsOneWidget);
+      expect(find.text('生成行程'), findsNothing);
+      expect(find.text('回复结束后可以提交'), findsOneWidget);
     });
 
     testWidgets('a quiz checks itself and can be tried again', (tester) async {
@@ -539,7 +539,7 @@ void main() {
             'question': '1 + 1 = ?',
             'options': ['1', '2', '3'],
             'answer': 1,
-            'explain': 'One plus one equals two.',
+            'explain': '一加一等于二。',
           },
         ],
       };
@@ -547,13 +547,13 @@ void main() {
       await pumpCard(tester, card(quiz, sent: sent));
       await tester.tap(find.text('3'));
       await pumpFrames(tester, 30);
-      expect(find.text('Answer: 2'), findsOneWidget);
-      expect(find.text('One plus one equals two.'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
+      expect(find.text('正确答案：2'), findsOneWidget);
+      expect(find.text('一加一等于二。'), findsOneWidget);
+      await tester.tap(find.text('再试一次'));
       await pumpFrames(tester, 30);
       await tester.tap(find.text('2'));
       await pumpFrames(tester, 30);
-      expect(find.text('Correct'), findsOneWidget);
+      expect(find.text('答对了'), findsOneWidget);
       expect(sent, isEmpty);
     });
   });

@@ -13,7 +13,7 @@ import 'hosts_state.dart';
 
 /// Where a slash command runs.
 enum SlashCommandKind {
-  /// A KH Go command (`commands/list`), run with `commands/execute`.
+  /// A DSH command (`commands/list`), run with `commands/execute`.
   host,
 
   /// Handled by the app itself (`/new`, `/model`).
@@ -44,7 +44,7 @@ class SlashCommand {
   /// Registered name without the slash (`compact`); what gets executed.
   final String name;
 
-  /// Short Chinese title (`compress`); also accepted as a typed alias (`/compress`).
+  /// Short Chinese title (`压缩`); also accepted as a typed alias (`/压缩`).
   final String label;
   final String description;
 
@@ -104,7 +104,7 @@ List<SlashCommand> appSlashCommands({bool harmony = false}) => [
   ),
 ];
 
-/// Chinese faces for KH Go's first-party commands, selected by `definitionId`
+/// Chinese faces for DSH's first-party commands, selected by `definitionId`
 /// like the official web client does (`dsh-client-ui-commands` locales), so a
 /// plugin's same-name override keeps its own copy.
 Map<String, ({String name, String label, String description, String? hint})> get _firstParty => {

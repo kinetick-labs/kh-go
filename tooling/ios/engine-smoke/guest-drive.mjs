@@ -247,7 +247,7 @@ async function main() {
         approval=(await waitFrame(f=>f.value?.type==='waterfall'&&f.value.event==='approval/request')).value;
         verifyApproval(approval,sessionId,model.calls.get(mode));
         assert.equal(existsSync(join(workspace,'deny-marker')),false);
-        if(mode==='identity')assert.equal(existsSync(join(workspace,'Chinese marker.txt')),false);
+        if(mode==='identity')assert.equal(existsSync(join(workspace,'中文 标记.txt')),false);
         if(mode==='cancel')assert.equal(existsSync(join(workspace,'ready')),false);
         if(mode==='exit'||mode==='after')assert.equal(existsSync(join(workspace,mode+'-marker')),false);
         const decision=mode==='deny'?'rejected':'allowed-once';
@@ -282,16 +282,16 @@ async function main() {
         if(mode!=='cancel')assert.equal(results.length,1);
         for(const event of results)assert.equal(event.data.message?.source?.callId,approval.request.callId);
         const text=results.flatMap(e=>e.data.message?.content??[]).map(part=>part.text??'').join('\n');
-        if(mode==='deny'){assert.equal(existsSync(join(workspace,'deny-marker')),false);assert.ok(/reject|denied|refused|unapproved/i.test(text),'deny result must report refusal');}
+        if(mode==='deny'){assert.equal(existsSync(join(workspace,'deny-marker')),false);assert.ok(/reject|denied|拒绝|未批准/i.test(text),'deny result must report refusal');}
         if(mode==='identity'){
-          assert.match(text,/Linux/);assert.match(text,/(?:^|\n)3\.24\.4(?:\r?\n|$)/);assert.equal(await readFile(join(workspace,'Chinese marker.txt'),'utf8'),'guest-ok');
+          assert.match(text,/Linux/);assert.match(text,/(?:^|\n)3\.24\.4(?:\r?\n|$)/);assert.equal(await readFile(join(workspace,'中文 标记.txt'),'utf8'),'guest-ok');
           assert.ok(text.includes('python3=absent')||text.includes('python3=present:2'),'optional Python observation missing');
           assert.equal(results[0].data.message.isError,false);
         }
         if(mode==='osrelease'||mode==='pipeline')assert.match(text,/(?:^|\n)ID=alpine(?:\r?\n|$)/);
         if(mode==='apkpath')assert.match(text,/\/sbin\/apk(?:\r?\n|$)/);
         if(mode==='full')assert.match(text,/apk-tools/);
-        if(mode==='rootdeny')assert.ok(/reject|denied|refused|unapproved/i.test(text),'root denial must report refusal');
+        if(mode==='rootdeny')assert.ok(/reject|denied|拒绝|未批准/i.test(text),'root denial must report refusal');
         if(mode==='rootreadonly'||mode==='rootafter') {
           assert.match(text,/Read-only file system/i);
           assert.match(text,mode==='rootreadonly'?/root-readonly/:/root-readonly-again/);

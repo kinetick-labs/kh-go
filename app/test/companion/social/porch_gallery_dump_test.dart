@@ -1,4 +1,4 @@
-// A screenshot tool, not a test: renders Porch (the porch page, its postcard,
+// A screenshot tool, not a test: renders 门廊 (the porch page, its postcard,
 // packing, pairing and pace sheets, and the room with her away) to PNGs in
 // light and dark, so the porch can be judged by eye on a machine with no phone.
 //
@@ -174,7 +174,7 @@ Future<GlobalKey> _porch(
             body: CompanionRoomBackdrop(
               appearance: appearance,
               forSubpage: true,
-              child: const PorchPage(herName: 'Whale Girl'),
+              child: const PorchPage(herName: '鲸鱼娘'),
             ),
           ),
         ),
@@ -186,7 +186,7 @@ Future<GlobalKey> _porch(
 }
 
 Future<void> _openPorch(WidgetTester tester) async {
-  await tester.tap(find.text('Porch').last);
+  await tester.tap(find.text('门廊').last);
   await _settle(tester, 12);
 }
 
@@ -209,7 +209,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{’name’:’Whale Girl’}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
     });
 
     for (final light in [false, true]) {
@@ -230,10 +230,10 @@ void main() {
 
         await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 1600));
         await _settle(tester, 6);
-        await tester.tap(find.text('Xiaoxi came to visit'));
+        await tester.tap(find.text('小汐 来串门了'));
         await _settle(tester, 12);
         await _dump(tester, shot, 'postcard-$mode.png');
-        await tester.tap(find.textContaining('Look through their conversation'));
+        await tester.tap(find.textContaining('翻看它俩的对话'));
         await _settle(tester, 10);
         await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -500));
         await _settle(tester, 6);
@@ -242,24 +242,24 @@ void main() {
 
         await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -560));
         await _settle(tester, 6);
-        await tester.tap(find.text('Visit').first);
+        await tester.tap(find.text('串门').first);
         await _settle(tester, 12);
         await _dump(tester, shot, 'visit-$mode.png');
         await _closeSheet(tester);
 
-        await tester.tap(find.text('Bond with a new neighbor'));
+        await tester.tap(find.text('结契新邻居'));
         await _settle(tester, 12);
-        await tester.tap(find.text('My bonding code'));
+        await tester.tap(find.text('我的结契码'));
         await _settle(tester, 12);
         await _dump(tester, shot, 'pair-$mode.png');
         await _closeSheet(tester);
 
-        await tester.tap(find.text('Visit rhythm'));
+        await tester.tap(find.text('串门节奏'));
         await _settle(tester, 12);
         await _dump(tester, shot, 'pace-$mode.png');
         await _closeSheet(tester);
 
-        await tester.tap(find.text('Xiaoxi').first);
+        await tester.tap(find.text('小汐').first);
         await _settle(tester, 12);
         await _dump(tester, shot, 'neighbor-$mode.png');
 
@@ -287,10 +287,10 @@ void main() {
         await _settle(tester, 6);
         await _dump(tester, shot, 'pending-rows-$mode.png');
 
-        await tester.tap(find.text('Bond with a new neighbor'));
+        await tester.tap(find.text('结契新邻居'));
         await _settle(tester, 12);
         await tester.enterText(find.byType(TextField).last, 'https://go.chimneys.ai/f#v1.sample');
-        await tester.tap(find.widgetWithText(FilledButton, 'Bond'));
+        await tester.tap(find.widgetWithText(FilledButton, '结契'));
         await _settle(tester, 12);
         await _dump(tester, shot, 'pair-waiting-$mode.png');
         fake.refuse(sampleStrangers[0].fishId, SocialFailure.inviteExpired);
@@ -311,9 +311,9 @@ void main() {
           postcards: samplePostcards,
           neighbors: [
             ...sampleNeighbors,
-            for (final (i, name) in ['Sea Salt', 'Coral', 'Xiaowu', 'Pomegranate'].indexed)
+            for (final (i, name) in ['海盐', '珊瑚', '小雾', '石榴'].indexed)
               SocialNeighbor(
-                card: SocialCard(fishId: 'f$i', fishName: name, ownerAlias: '阿$name', publicPersona: 'Likes napping by the rocks.'),
+                card: SocialCard(fishId: 'f$i', fishName: name, ownerAlias: '阿$name', publicPersona: '喜欢在礁石边打盹。'),
                 pairedAt: DateTime(2026, 12, 9),
               ),
           ],
@@ -326,20 +326,20 @@ void main() {
         await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -560));
         await _settle(tester, 6);
         await _dump(tester, shot, 'neighbors-many-$mode.png');
-        await tester.enterText(find.byType(TextField).first, 'Ashan');
+        await tester.enterText(find.byType(TextField).first, '阿珊');
         await _settle(tester, 6);
         await _dump(tester, shot, 'neighbors-search-$mode.png');
-        await tester.enterText(find.byType(TextField).first, 'No such person');
+        await tester.enterText(find.byType(TextField).first, '没有这个人');
         await _settle(tester, 6);
         await _dump(tester, shot, 'neighbors-search-empty-$mode.png');
         await tester.enterText(find.byType(TextField).first, '');
         await _settle(tester, 6);
 
-        await tester.ensureVisible(find.text('Bond with a new neighbor'));
+        await tester.ensureVisible(find.text('结契新邻居'));
         await _settle(tester, 6);
-        await tester.tap(find.text('Bond with a new neighbor'));
+        await tester.tap(find.text('结契新邻居'));
         await _settle(tester, 12);
-        await tester.tap(find.text('My bonding code'));
+        await tester.tap(find.text('我的结契码'));
         await _settle(tester, 12);
         fake
           ..arrive(sampleStrangers[0])
@@ -382,9 +382,9 @@ void main() {
         final fake = FakeSocialController(social);
         final shot = await _porch(tester, social: social, light: light, controller: fake);
         fake.converse(const [
-          VisitLine(VisitSpeaker.guest, 'I brought some tea; your lamp is so warm.'),
-          VisitLine(VisitSpeaker.host, 'Come in and sit; the water just boiled. The chair by the window is the softest.'),
-          VisitLine(VisitSpeaker.guest, 'What is that plant on your windowsill? The leaves smell so good.'),
+          VisitLine(VisitSpeaker.guest, '我带了点茶来，你家的灯好暖。'),
+          VisitLine(VisitSpeaker.host, '快进来坐，刚好烧了水。窗边那张椅子最软。'),
+          VisitLine(VisitSpeaker.guest, '你窗台上那盆是什么？叶子好香。'),
         ], waiting: true);
         await _settle(tester, 12);
         await _dump(tester, shot, 'visit-live-$mode.png');
@@ -392,7 +392,7 @@ void main() {
         await _settle(tester, 6);
         await _dump(tester, shot, 'visit-stalled-$mode.png');
         await tester.dragUntilVisible(
-          find.text('You can talk about your own matters when visiting'),
+          find.text('串门时可以聊起你们的事'),
           find.byType(CustomScrollView).last,
           const Offset(0, -300),
         );

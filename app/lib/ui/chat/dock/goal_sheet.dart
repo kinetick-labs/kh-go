@@ -1,5 +1,5 @@
-// The goal bar's actions: a sheet with the whole goal and Edit / Pause / Resume /
-// Clear (KH GoalBar's icon actions), the multi-line editor, and the Clear
+// The goal bar's actions: a sheet with the whole goal and 编辑 / 暂停 / 恢复 /
+// 清除 (KH GoalBar's icon actions), the multi-line editor, and the 清除
 // confirmation.
 
 import 'package:flutter/material.dart';
@@ -23,8 +23,8 @@ enum GoalAction { edit, pause, resume, clear }
 Future<GoalAction?> showGoalSheet(BuildContext context, String sessionId) =>
     showAppSheet<GoalAction>(context, isScrollControlled: true, builder: (_) => GoalSheet(sessionId: sessionId));
 
-/// Popover: title "Goal"  → full goal text → one status line (in progress · round 3 / 256;
-/// When blocked, the reason is below) → a set of actions.
+/// 弹层:标题「目标」→ 完整的目标文字 → 一行状态(进行中 · 第 3 / 256 轮;
+/// 受阻时下面是原因)→ 一组操作。
 class GoalSheet extends ConsumerWidget {
   const GoalSheet({super.key, required this.sessionId});
 
@@ -136,7 +136,7 @@ class GoalSheet extends ConsumerWidget {
   }
 }
 
-///  "Edit target": multiline input, preserves newlines; can't save when empty or unchanged. Resolves to the
+/// 「编辑目标」:多行输入,保留换行;空的或没改时不能保存。Resolves to the
 /// new text (trimmed), or null.
 Future<String?> showGoalEditor(BuildContext context, {required String initial}) => showAppDialog<String>(
   context: context,
@@ -193,7 +193,7 @@ class _GoalEditorState extends State<_GoalEditor> {
   }
 }
 
-///  "Clear target?", with the target text as body; confirm button uses danger color.
+/// 「清除目标？」,目标文字作正文;确认键是危险色。
 Future<bool> confirmClearGoal(BuildContext context, String objective) async {
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(

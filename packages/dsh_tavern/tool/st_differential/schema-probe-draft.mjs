@@ -5,7 +5,7 @@ const PROBE = Object.freeze({
   cardName: 'DSH_SCHEMA_PROBE_ONLY',
   marker: 'dsh_schema_probe',
   markerValue: 'synthetic-laboratory-v1',
-  greeting: 'KH Go schema probe: synthetic laboratory opening.',
+  greeting: 'DSH schema probe: synthetic laboratory opening.',
   runButton: 'Schema probe: run once',
   exportButton: 'Schema probe: export log',
   stVersion: '1.19.0',
@@ -242,20 +242,20 @@ function report() {
 
 function emitReport() {
   // Only our descriptor records and primitives are serialized, never the subject graph.
-  console.info('[KH Go-SCHEMA-PROBE] REPORT_JSON', JSON.stringify(report()));
+  console.info('[DSH-SCHEMA-PROBE] REPORT_JSON', JSON.stringify(report()));
 }
 
 function fail(error) {
   failure = true;
   record('failure', { error: describe(error) });
   stopObservers();
-  console.error('[KH Go-SCHEMA-PROBE] Stopped. Inspect the descriptor-only REPORT_JSON.');
+  console.error('[DSH-SCHEMA-PROBE] Stopped. Inspect the descriptor-only REPORT_JSON.');
   emitReport();
 }
 
 async function runOnce() {
   if (used || failure) {
-    console.warn('[KH Go-SCHEMA-PROBE] No second run is allowed in this script session.');
+    console.warn('[DSH-SCHEMA-PROBE] No second run is allowed in this script session.');
     return;
   }
   used = true;
@@ -312,7 +312,7 @@ async function start() {
   eventOn(getButtonEvent(PROBE.runButton), runOnce);
   eventOn(getButtonEvent(PROBE.exportButton), exportLog);
   record('armed', { card: PROBE.cardName, expectedOpeningMeter: 0, expectedDefaultLabel: 'sample' });
-  console.info('[KH Go-SCHEMA-PROBE] Observers armed; waiting for Mvu provider.');
+  console.info('[DSH-SCHEMA-PROBE] Observers armed; waiting for Mvu provider.');
   await waitForMvu();
   await assertSynthetic();
   floorSnapshot('floor-before-schema-registration');
@@ -332,7 +332,7 @@ async function start() {
   registrationInvoked = true;
   record('registration-invoked', { returned: describe(returned), readiness: 'Not inferred from the return value or promise.' });
   region = 'awaiting-operator';
-  console.info('[KH Go-SCHEMA-PROBE] Check the module public registration-success log, then click "Schema probe: run once". No candidate runs automatically.');
+  console.info('[DSH-SCHEMA-PROBE] Check the module public registration-success log, then click "Schema probe: run once". No candidate runs automatically.');
 }
 
 window.addEventListener('pagehide', stopObservers, { once: true });

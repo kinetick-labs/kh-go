@@ -1,4 +1,4 @@
-// Goldens of the Model Channels pages (light + dark): the list, the add / edit form
+// Goldens of the 模型渠道 pages (light + dark): the list, the add / edit form
 // (empty-save errors, filled after a fetch), the model picker and a detail page.
 //
 //   flutter test --update-goldens test/providers
@@ -124,7 +124,7 @@ void main() {
     overrides: () => providerOverrides(FakeProviderBackend()),
     before: (tester) async {
       await tester.enterText(find.byType(TextField).at(1), 'gw.example.com');
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('保存'));
       await settle(tester);
     },
   );
@@ -142,9 +142,9 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'My Gateway');
       await tester.enterText(find.byType(TextField).at(1), 'https://gw.example.com/');
       await tester.enterText(find.byType(TextField).at(2), 'sk-or-v1-0123456789abcdef');
-      await tester.tap(find.text('Fetch models'));
+      await tester.tap(find.text('获取模型'));
       await settle(tester);
-      await tester.tap(find.text('Add 3 models'));
+      await tester.tap(find.text('添加 3 个模型'));
       await settle(tester);
     },
   );
@@ -164,9 +164,9 @@ void main() {
     before: (tester) async {
       await tester.enterText(find.byType(TextField).at(1), 'https://gw.example.com/v1');
       await tester.enterText(find.byType(TextField).at(2), 'sk-or-v1-0123456789abcdef');
-      await tester.ensureVisible(find.text('Fetch models'));
+      await tester.ensureVisible(find.text('获取模型'));
       await tester.pump();
-      await tester.tap(find.text('Fetch models'));
+      await tester.tap(find.text('获取模型'));
       await settle(tester);
       await tester.tap(find.text('qwen3-coder'));
       await tester.tap(find.text('deepseek-v4-pro'));
@@ -179,7 +179,7 @@ void main() {
     () => const ProviderDetailPage(providerId: 'custom-mygw'),
     overrides: () => providerOverrides(sampleBackend()..discoverResult = discovered),
     before: (tester) async {
-      await tester.tap(find.text('Test connection'));
+      await tester.tap(find.text('测试连接'));
       await settle(tester);
     },
   );
@@ -245,7 +245,7 @@ void main() {
     ],
   );
 
-  // The catalog couldn't be read: the error with "Retry", not "No models"  (D5).
+  // The catalog couldn't be read: the error with 「重试」, not 「暂无模型」 (D5).
   goldenBoth(
     'subscription_page_models_failed',
     () => const SubscriptionPage(subscription: Subscription.chatgpt),

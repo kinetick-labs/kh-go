@@ -30,7 +30,7 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 ProfileShare _importProfile() => const ProfileShare(
-  name: 'Writing settings',
+  name: '写作配置',
   settings: {
     'subagent': {'maxDepth': 3, 'maxActiveSubagents': 4},
     'agent-default-model': {'model': 'deepseek-v4-pro'},
@@ -42,33 +42,33 @@ ProfileShare _importProfile() => const ProfileShare(
       name: 'dsh-writer',
       source: PluginSourceKind.github,
       spec: 'github:acme/dsh-writer#v2.0.0',
-      title: 'Long-form writing',
+      title: '长文写作',
     ),
     SharedPlugin(
       name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
       source: PluginSourceKind.official,
-      title: 'Conversation title',
+      title: '对话标题',
     ),
   ],
-  presets: [SharedPreset(id: 'writer', name: 'Writing', bundle: '@acme/dsh-notes')],
+  presets: [SharedPreset(id: 'writer', name: '写作', bundle: '@acme/dsh-notes')],
   skills: [
-    SharedSkill(name: 'outline', files: {'SKILL.md': 'New outline skill'}),
-    SharedSkill(name: 'weekly', files: {'SKILL.md': 'Summarize by project.'}),
+    SharedSkill(name: 'outline', files: {'SKILL.md': '新的提纲技能'}),
+    SharedSkill(name: 'weekly', files: {'SKILL.md': '按项目汇总。'}),
   ],
-  agentsMd: '# My habits\nAnswer in Chinese.\n',
+  agentsMd: '# 我的习惯\n回答用中文。\n',
 );
 
 FakeEngine _importEngine() => FakeEngine()
   ..addSettings('subagent', base: {'maxDepth': 1, 'maxActiveSubagents': 8})
   ..addSettings('agent-default-model', base: {'provider': 'deepseek', 'model': 'deepseek-v4-flash'})
-  ..addBundle('@acme/dsh-notes', version: '1.2.0', source: '@acme/dsh-notes@1.2.0', title: 'Reading notes')
+  ..addBundle('@acme/dsh-notes', version: '1.2.0', source: '@acme/dsh-notes@1.2.0', title: '读书笔记')
   ..addBundle(
     '@deepseek-ai/dsh-experimental-session-titles-bundle',
     official: true,
     optional: true,
     enabled: false,
     installed: false,
-    title: 'Conversation title',
+    title: '对话标题',
   );
 
 void main() {
@@ -99,7 +99,7 @@ void main() {
   Future<void> loadSource(WidgetTester tester) async {
     await tester.runAsync(() async {
       fs = sampleGuest();
-      source = await loadProfileExport(DshClient.withCarrier(exportEngine()), hostLabel: 'Local', isLocal: true, fs: fs);
+      source = await loadProfileExport(DshClient.withCarrier(exportEngine()), hostLabel: '本机', isLocal: true, fs: fs);
     });
     addTearDown(() => fs!.root.parent.deleteSync(recursive: true));
   }
@@ -224,7 +224,7 @@ Future<void> showSharePluginSheetLarge(BuildContext context) {
         SharedSkill(
           name: 'skill-$i',
           files: {
-            'SKILL.md': [for (var j = 0; j < 120; j++) 'Line $j: ${'内容不重复的说明 $i-$j ' * 2}'].join('\n'),
+            'SKILL.md': [for (var j = 0; j < 120; j++) '第 $j 行：${'内容不重复的说明 $i-$j ' * 2}'].join('\n'),
           },
         ),
     ],

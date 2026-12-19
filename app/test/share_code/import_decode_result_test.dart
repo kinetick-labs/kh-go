@@ -68,7 +68,7 @@ Future<File> _file(WidgetTester tester, List<int> bytes) async {
 }
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.en));
+  tearDown(() => AppLocale.use(AppLocale.zhCN));
   final png = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGPwTt/yHxkzkC4AAAPnJlH/osXzAAAAAElFTkSuQmCC',
   );
@@ -79,7 +79,7 @@ void main() {
     entries: [
       UserEntry(
         t: 0,
-        text: 'Hello 👋',
+        text: '你好 👋',
         images: [
           ImageRef(id: asset.id),
           const ImageRef(id: 'AAAAAAAAAAAA'),
@@ -107,7 +107,7 @@ void main() {
       await _until(tester, find.byType(ReplayPage));
       final page = tester.widget<ReplayPage>(find.byType(ReplayPage));
       expect(page.share.title, appL10n.pluginsChat);
-      expect(page.share.entries.single.toJson()['text'], 'Hello 👋');
+      expect(page.share.entries.single.toJson()['text'], '你好 👋');
       expect(page.assets.keys, [asset.id]);
       expect(page.assets[asset.id]!.bytes, png);
     });

@@ -52,7 +52,7 @@ Future<(DrawerHost, ProviderContainer)> _openArchive(
 }) async {
   SharedPreferences.setMockInitialValues({});
   final host = DrawerHost();
-  host.seedSession('a1', 'Archived old conversation', DateTime(2026, 10, 1));
+  host.seedSession('a1', '归档的旧对话', DateTime(2026, 10, 1));
   host.archived = ['a1'];
   if (backend != null) backend.host = host;
   usePhoneSurface(tester);
@@ -74,12 +74,12 @@ Future<(DrawerHost, ProviderContainer)> _openArchive(
   if (archivedOnly) {
     await tester.tap(find.byType(DrawerViewButton));
     await settle(tester);
-    await tester.tap(find.text('Archived'));
+    await tester.tap(find.text('已归档'));
     await settle(tester);
   } else {
-    await tester.tap(find.bySemanticsLabel('Search chats'));
+    await tester.tap(find.bySemanticsLabel('搜索对话'));
     await settle(tester);
-    await tester.enterText(find.byType(TextField), 'Archive');
+    await tester.enterText(find.byType(TextField), '归档');
     await settle(tester);
   }
   expect(find.byType(SessionSearchPage), findsOneWidget);
@@ -95,7 +95,7 @@ Future<void> _openActions(WidgetTester tester) async {
   await tester.tap(find.byType(SearchResultTile));
   await settle(tester);
   expect(_deleteAction, findsOneWidget);
-  expect(find.text('Restore and open'), findsOneWidget);
+  expect(find.text('恢复并打开'), findsOneWidget);
 }
 
 Future<void> _askDelete(WidgetTester tester) async {
@@ -104,7 +104,7 @@ Future<void> _askDelete(WidgetTester tester) async {
   await tester.tap(_deleteAction);
   await settle(tester);
   expect(_confirmation, findsOneWidget);
-  expect(find.text('Permanently delete “Archived old conversation”?'), findsOneWidget);
+  expect(find.text('永久删除「归档的旧对话」？'), findsOneWidget);
 }
 
 void main() {
@@ -113,7 +113,7 @@ void main() {
     await tester.tap(find.byType(SearchResultTile));
     await settle(tester);
     expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
-    await tester.tap(find.text('Restore and open'));
+    await tester.tap(find.text('恢复并打开'));
     await settle(tester);
     expect(host.argsOf('workspace/unarchiveSession'), hasLength(1));
     expect(host.archived, isEmpty);
@@ -130,7 +130,7 @@ void main() {
       container.read(activeHostProvider.notifier).select(const HostRef.ssh('other'));
       if (roundTrip) container.read(activeHostProvider.notifier).select(HostRef.local);
       await settle(tester);
-      await tester.tap(find.text('Restore and open'));
+      await tester.tap(find.text('恢复并打开'));
       await settle(tester);
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
       expect(host.archived, ['a1']);
@@ -148,7 +148,7 @@ void main() {
       final backend = _DeletionBackend()..reply = reply;
       final (host, container) = await _openArchive(tester, backend: backend, archivedOnly: archivedOnly);
       await _askDelete(tester);
-      expect(find.textContaining('This can’t be undone'), findsOneWidget);
+      expect(find.textContaining('无法撤销'), findsOneWidget);
       expect(backend.calls, isEmpty);
       expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
       await tester.tap(_confirm);
@@ -172,7 +172,7 @@ void main() {
     final backend = _DeletionBackend();
     final (host, container) = await _openArchive(tester, backend: backend);
     await _askDelete(tester);
-    await tester.tap(find.descendant(of: _confirmation, matching: find.text('Cancel')));
+    await tester.tap(find.descendant(of: _confirmation, matching: find.text('取消')));
     await settle(tester);
     expect(backend.calls, isEmpty);
     expect(host.archived, ['a1']);
@@ -187,8 +187,8 @@ void main() {
     await _openActions(tester);
     expect(tester.widget<ListTile>(_deleteAction).enabled, isFalse);
     expect(tester.widget<ListTile>(_deleteAction).onTap, isNull);
-    expect(find.text('Permanent deletion isn’t supported on this host. Use Archive instead.'), findsOneWidget);
-    await tester.tap(find.text('Restore and open'));
+    expect(find.text('这台主机不支持永久删除，可以先用归档。'), findsOneWidget);
+    await tester.tap(find.text('恢复并打开'));
     await settle(tester);
     expect(host.argsOf('workspace/unarchiveSession'), hasLength(1));
     expect(backend.calls, isEmpty);
@@ -205,7 +205,7 @@ void main() {
     expect(container.read(sessionsProvider.notifier).archivedSessions.single.sessionId, 'a1');
     expect(host.archived, ['a1']);
     expect(host.argsOf('workspace/unarchiveSession'), isEmpty);
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('完成'));
     await settle(tester);
     expect(find.byType(SearchResultTile), findsOneWidget);
     expect(tester.takeException(), isNull);

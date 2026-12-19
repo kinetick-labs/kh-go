@@ -137,7 +137,7 @@ export function createReceiptsToSheetRunner({ctx, store, execution}) {
     if (!requestedMode) throw new ReceiptTaskError('output_policy_unavailable');
     guard(record.taskId, record.taskRev, signal, owner, store.stored);
     return owner.approve('writeSheet', {requestedMode,
-      justification: `Create '${record.agreement.args.outputName}' only in ${directory.target.displayPath}, and organize the four receipts selected by the user into date, item, amount, and source; do not overwrite existing files or modify the original receipts.`}, signal);
+      justification: `只在 ${directory.target.displayPath} 新建《${record.agreement.args.outputName}》，将本人选定的四份票据整理为日期、项目、金额和来源；不覆盖已有文件，不改原票。`}, signal);
   }
   async function verifyOriginal(observation, signal) {
     if (!observation.sha256) return false;

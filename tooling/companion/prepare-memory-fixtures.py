@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicitly rebuild the hash manifest for the current synthetic fixture source; doesn't run tests and produces no passing result."""
+"""明确重建当前合成夹具源的哈希清单；不运行测试，不产生通过结果。"""
 import argparse
 from hashlib import sha256
 import json

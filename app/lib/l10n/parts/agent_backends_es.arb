@@ -1,6 +1,6 @@
 {
   "agentBackendGroup": "Motor de agentes",
-  "agentBackendDsh": "KH Go",
+  "agentBackendDsh": "DSH",
   "agentBackendDshSubtitle": "Integrado en KH Go",
   "agentBackendDetecting": "Buscando agentes en este host…",
   "agentBackendReady": "Listo",

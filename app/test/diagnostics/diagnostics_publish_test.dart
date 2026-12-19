@@ -37,8 +37,8 @@ void main() {
     final call = calls.single;
     expect(call.method, 'publishDiagnostics');
     final markdown = (call.arguments as Map<Object?, Object?>)['markdown'] as String;
-    expect(markdown, contains('# KH Go Local Diagnostics'));
-    expect(markdown, contains('## Environment'));
+    expect(markdown, contains('# KH Go 本机诊断'));
+    expect(markdown, contains('## 环境'));
   });
 
   testWidgets('a missing runtime (null reply) is reported as not published', (tester) async {

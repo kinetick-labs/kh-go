@@ -13,7 +13,7 @@ internal class LocalOcrEngine private constructor(context: Context) : LocalOcr {
     private var epoch = 0L
     private var generation: Generation? = null
     private var active: Job? = null
-    // Never shut down on driver retirement or OFF: an admitted worker may finish later.
+    // Never shut down on driver retirement or OFF: the original worker may finish later.
     private val cleanup = Executors.newSingleThreadExecutor { work ->
         Thread(work, "dsh-local-ocr-close").apply { isDaemon = true }
     }
@@ -98,7 +98,7 @@ internal class LocalOcrEngine private constructor(context: Context) : LocalOcr {
                 synchronized(gate) { job.generation.session = it }
             }
             failure(job, deadlineUptimeMs, cancelled)?.let { return finishBeforeSubmit(job, it) }
-            // Prepare the owned bitmap synchronously before claiming worker admission. Registration
+            // Prepare InputImage synchronously before claiming process admission. Registration
             // may invoke completion inline; no job state is installed after start returns.
             val started = session.start(owned,
                 beforeProcess = {
@@ -146,7 +146,7 @@ internal class LocalOcrEngine private constructor(context: Context) : LocalOcr {
     }
 
     private fun failure(job: Job?, deadline: Long, cancelled: () -> Boolean): LocalOcrResult? {
-        // Caller code runs outside our gate and is never retained by the worker callback.
+        // Caller code runs outside our gate and is never retained by an SDK callback.
         val stopped = Thread.currentThread().isInterrupted || cancelled()
         val expired = SystemClock.uptimeMillis() >= deadline
         return synchronized(gate) {
@@ -198,7 +198,7 @@ internal class LocalOcrEngine private constructor(context: Context) : LocalOcr {
         if (!submitted) finish(job, result)
     }
 
-    /** Called only before process submission or from the worker's terminal callback. */
+    /** Called only before process or from its original Task's terminal callback. */
     private fun finish(job: Job, result: LocalOcrResult) {
         synchronized(gate) {
             if (job.terminalClaimed) return

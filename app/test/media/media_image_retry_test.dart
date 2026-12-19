@@ -54,17 +54,17 @@ void main() {
         overrides: [workspaceImageReaderProvider.overrideWithValue(CachedImageReader(reader))],
       ),
     );
-    expect(find.text('Loading image'), findsOneWidget);
+    expect(find.text('正在加载图片'), findsOneWidget);
     first.completeError(const ArtifactError('offline'));
     await tester.pump();
-    expect(find.text('Reload image'), findsOneWidget);
-    await tester.tap(find.text('Reload image'));
+    expect(find.text('重新加载'), findsOneWidget);
+    await tester.tap(find.text('重新加载'));
     await pumpFrames(tester);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await pumpFrames(tester);
     expect(reader.calls, hasLength(2));
     expect(generated, 0);
-    expect(find.text('Reload image'), findsNothing);
+    expect(find.text('重新加载'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -88,11 +88,11 @@ void main() {
     expect(reader.calls.map((e) => e.$1), ['s1', 's2']);
     old.completeError(const ArtifactError('missing'));
     await tester.pump();
-    expect(find.text('Loading image'), findsOneWidget);
-    expect(find.text('File is gone'), findsNothing);
+    expect(find.text('正在加载图片'), findsOneWidget);
+    expect(find.text('文件已不在'), findsNothing);
     next.completeError(const ArtifactError('offline'));
     await tester.pump();
-    expect(find.text('Reload image'), findsOneWidget);
+    expect(find.text('重新加载'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -109,13 +109,13 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('Reload image'), findsOneWidget);
-    await tester.tap(find.text('Reload image'));
+    expect(find.text('重新加载'), findsOneWidget);
+    await tester.tap(find.text('重新加载'));
     await pumpFrames(tester);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
     await pumpFrames(tester);
     expect(reader.calls, hasLength(2));
-    expect(find.text('Reload image'), findsNothing);
+    expect(find.text('重新加载'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -135,7 +135,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(MediaViewerPage)));
     container.updateOverrides([workspaceImageReaderProvider.overrideWithValue(CachedImageReader(other))]);
     await tester.pump();
-    await tester.tap(find.text('Reload image'));
+    await tester.tap(find.text('重新加载'));
     await pumpFrames(tester);
     expect(original.calls, hasLength(2));
     expect(other.calls, isEmpty);
@@ -154,7 +154,7 @@ void main() {
               child: MediaQuery.withClampedTextScaling(
                 minScaleFactor: 2,
                 maxScaleFactor: 2,
-                child: MediaImageFeedback(error: 'Image failed to load', onRetry: () {}),
+                child: MediaImageFeedback(error: '图片加载失败', onRetry: () {}),
               ),
             ),
           ),

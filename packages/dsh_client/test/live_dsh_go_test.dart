@@ -34,7 +34,7 @@ void main() {
       expect(c, isNotNull, reason: 'the bridge serves dshGo');
       final quick = c!.plugins.firstWhere((p) => p.pkg == 'dsh-go-example-quick');
       final usage = c.plugins.firstWhere((p) => p.pkg == 'dsh-go-example-usage');
-      expect((quick.state, quick.native, quick.title), ('ok', true, 'Shortcut'));
+      expect((quick.state, quick.native, quick.title), ('ok', true, '快捷'));
       expect(quick.wants, containsAll(['clipboard', 'message']));
       final summarize = quick.composerActions.firstWhere((a) => a.id == 'summarize');
       expect(summarize.effects.single['type'], 'insert', reason: 'static effect, run by the app');
@@ -81,7 +81,7 @@ void main() {
           pkg: 'dsh-go-example-quick',
           id: 'translate',
           surface: DshGoSurfaces.composerActions,
-          clipboard: 'Hello, world',
+          clipboard: '你好，世界',
           locale: 'zh-CN',
           stream: conn,
         ),
@@ -112,7 +112,7 @@ void main() {
             id: 'copy-md',
             surface: DshGoSurfaces.messageActions,
             scope: DshGoScope(sessionId: 'live-session', messageId: 'm1'),
-            message: '**bold** and `code`',
+            message: '**粗体**和`代码`',
             locale: 'zh-CN',
           ),
         );

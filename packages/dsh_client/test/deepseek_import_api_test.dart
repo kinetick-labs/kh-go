@@ -12,11 +12,11 @@ Map<String, Object?> done({bool reused = false}) => {
   'outcome': {
     'ok': true,
     'value': {
-      'workspaceId': 'space / Chinese', 'workspacePath': '/workspace/Chinese',
+      'workspaceId': 'space / 中文', 'workspacePath': '/workspace/中文',
       'sessionIds': ['s-2', 's-1'], 'conversationCount': 4, 'omittedByLimit': 1,
       'skipped': [
         {'conversationId': 'bad-json', 'title': null, 'reason': 'invalid JSON'},
-        {'conversationId': 'bad-tree', 'title': 'Incomplete🙂', 'reason': 'missing parent'},
+        {'conversationId': 'bad-tree', 'title': '不完整🙂', 'reason': 'missing parent'},
       ],
     },
     if (reused) 'reusedExportAt': 1700000000123,
@@ -138,7 +138,7 @@ void main() {
       expect(request.uri.path, '/host/api/deepseek-chat-import/account');
       expect(request.headers.contentType?.mimeType, 'application/json');
       final body = jsonDecode(await request.cast<List<int>>().transform(utf8.decoder).join()) as Map<String, dynamic>;
-      expect(body['workspaceId'], 'space / Chinese');
+      expect(body['workspaceId'], 'space / 中文');
       final metadata = body['client'] as Map<String, dynamic>;
       const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '0.1.0');
       expect(metadata['version'], version.split('+').first);
@@ -150,7 +150,7 @@ void main() {
         {'type': 'progress', 'done': 2, 'total': 3}, done(reused: true),
       ], splitUtf8: true);
     });
-    final events = await client.importDeepSeekFromAccount(workspaceId: 'space / Chinese').toList();
+    final events = await client.importDeepSeekFromAccount(workspaceId: 'space / 中文').toList();
     expect(events, hasLength(6));
     expect((events[0] as DeepSeekImportExport).state, 'requesting');
     expect((events[1] as DeepSeekImportExport).state, 'waiting');
@@ -160,23 +160,23 @@ void main() {
     expect((events[4] as DeepSeekImportProgress).done, 2);
     expect((events[4] as DeepSeekImportProgress).total, 3);
     final result = events.last as DeepSeekImportDone;
-    expect(result.workspaceId, 'space / Chinese'); expect(result.workspacePath, '/workspace/Chinese');
+    expect(result.workspaceId, 'space / 中文'); expect(result.workspacePath, '/workspace/中文');
     expect(result.sessionIds, ['s-2', 's-1']); expect(result.conversationCount, 4);
     expect(result.omittedByLimit, 1); expect(result.reusedExportAt, 1700000000123);
     expect(result.skipped.map((s) => [s.conversationId, s.title, s.reason]), [
-      ['bad-json', null, 'invalid JSON'], ['bad-tree', 'Incomplete🙂', 'missing parent'],
+      ['bad-json', null, 'invalid JSON'], ['bad-tree', '不完整🙂', 'missing parent'],
     ]);
   });
 
   test('archive sends an encoded workspace query and a streamed binary body', () async {
     final client = await serverClient((request) async {
       expect(request.uri.path, '/host/api/deepseek-chat-import/archive');
-      expect(request.uri.queryParameters, {'workspaceId': 'space / Chinese'});
+      expect(request.uri.queryParameters, {'workspaceId': 'space / 中文'});
       expect(request.headers.contentType?.mimeType, 'application/octet-stream'); expect(request.contentLength, 5);
       expect(await request.expand((chunk) => chunk).toList(), [0, 255, 1, 2, 3]);
       await replyLines(request, [done()]);
     });
-    final events = await client.importDeepSeekArchive(workspaceId: 'space / Chinese', bytes: Stream.fromIterable([[0, 255], [1], [2, 3]]), length: 5).toList();
+    final events = await client.importDeepSeekArchive(workspaceId: 'space / 中文', bytes: Stream.fromIterable([[0, 255], [1], [2, 3]]), length: 5).toList();
     expect(events.single, isA<DeepSeekImportDone>());
     expect((events.single as DeepSeekImportDone).reusedExportAt, isNull);
   });

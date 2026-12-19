@@ -1,5 +1,5 @@
 // How many turns you had with KH Go each day, kept on this phone only: the
-// heatmap under Days Together draws them (lib/ui/shell/talk_heatmap.dart). A turn
+// heatmap under 来过的日子 draws them (lib/ui/shell/talk_heatmap.dart). A turn
 // is a message of yours that went out — in a chat (regenerating there resends
 // yours, so it counts), in the tavern, or to her in the companion room. A
 // tavern reply rerolled or continued, and her own words, don't count. Only the

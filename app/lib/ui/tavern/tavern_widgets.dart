@@ -155,7 +155,7 @@ Future<bool> deleteTavernChat(BuildContext context, WidgetRef ref, String chatId
 }
 
 /// Asks before something is deleted (or replaced) for good. True to go ahead.
-/// [action] names the button; Delete unless given.
+/// [action] names the button; 删除 unless given.
 Future<bool> confirmTavernDelete(
   BuildContext context, {
   required String title,
@@ -243,7 +243,7 @@ final tavernHttpClientProvider = Provider<http.Client>((ref) {
 
 enum _ImportFrom { file, link, deepSeek, blank }
 
-/// Import: from a file, from a link to a card file, or a blank card of your
+/// 导入: from a file, from a link to a card file, or a blank card of your
 /// own. Returns the character so the caller can open it ([blank]: open it
 /// for writing).
 Future<({TavernCharacter character, bool blank})?> showTavernImport(BuildContext context, WidgetRef ref) async {
@@ -313,7 +313,7 @@ Future<({TavernCharacter character, bool blank})?> showTavernImport(BuildContext
   return character == null ? null : (character: character, blank: from == _ImportFrom.blank);
 }
 
-/// A character of your own: a blank V2 card (only its name, New character), taken
+/// A character of your own: a blank V2 card (only its name, 新角色), taken
 /// in as any card is, for you to write. Null when it couldn't be.
 Future<TavernCharacter?> createBlankTavernCharacter(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
@@ -563,7 +563,7 @@ class _LinkDialogState extends State<_LinkDialog> {
   }
 }
 
-/// A figure at a glance: a small label over a number (Stage › This Turn, Usage).
+/// A figure at a glance: a small label over a number (舞台 › 本回合, 用量).
 class TavernFigure extends StatelessWidget {
   const TavernFigure({super.key, required this.label, required this.value});
 

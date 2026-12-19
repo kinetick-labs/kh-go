@@ -136,7 +136,7 @@ class UserPetsController extends AsyncNotifier<List<PetPack>> {
 final userPetsProvider = AsyncNotifierProvider<UserPetsController, List<PetPack>>(UserPetsController.new);
 
 /// The chosen pack; null for none (or while it loads, or when it is broken,
-/// or put away by compact mode).
+/// or put away by 精简模式).
 final currentPetPackProvider = Provider<PetPack?>((ref) {
   if (!ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.pets)))) return null;
   final (loaded, id) = ref.watch(petPrefsProvider.select((p) => (p.loaded, p.packId)));
@@ -161,7 +161,7 @@ class PetEventBus {
 
   /// One alert. [bubble]: it may raise a bubble (it went to the pet or to the
   /// system, not to the conversation on screen, not switched off). [asked]:
-  /// the turn answered Ask a question, its bubble shows the reply.
+  /// the turn answered 问一句, its bubble shows the reply.
   void alert(ChatAlert alert, DateTime now, {bool bubble = false, bool asked = false}) {
     final kind = switch (alert.kind) {
       AlertKind.done => PetEventKind.done,
@@ -224,7 +224,7 @@ void petHearAlert(Ref ref, ChatAlert alert, {bool bubble = false}) {
   ref.read(petEventBusProvider).alert(alert, ref.read(petClockProvider)(), bubble: bubble, asked: asked);
 }
 
-/// Conversations Ask a Question sent to whose turn hasn't ended yet: that turn's end
+/// Conversations 问一句 sent to whose turn hasn't ended yet: that turn's end
 /// bubble shows the reply's first lines (pet_overlay_actions.dart).
 class PetAskedController extends Notifier<Set<PetTarget>> {
   @override
@@ -521,7 +521,7 @@ final petCompactingProvider = NotifierProvider.autoDispose.family<PetCompactingC
 
 /// The conversation the native chat page shows, and what it is doing. The
 /// chat page's pet stage reports it ([PetFocusController.report]); null when
-/// no chat page is up (Web mode, before the first frame). Read from the page,
+/// no chat page is up (网页模式, before the first frame). Read from the page,
 /// not from `chatProvider`, so nothing here opens a conversation's stream.
 class PetFocusController extends Notifier<PetFocus?> {
   @override
@@ -841,7 +841,7 @@ final petTimingsProvider = Provider<PetTimings>((ref) {
   return ref.watch(appForegroundProvider) ? timings : timings.away();
 });
 
-/// The app's Sound & Haptics choices, for the floating pet's result bubble.
+/// The app's 声音与触感 choices, for the floating pet's result bubble.
 final petFeelProvider = Provider<FeelPrefs>((ref) {
   void changed() => ref.invalidateSelf();
   Feel.prefs.addListener(changed);
@@ -958,6 +958,6 @@ final petScopedStateProvider = Provider.family<PetState, PetScope>((ref, scope) 
 final petStateProvider = Provider<PetState>((ref) => ref.watch(petScopedStateProvider(PetScope.global)));
 
 /// The pet is drawn on the chat page: the empty state's still whale tail
-/// steps aside — one mascot per screen. Hidden, Don't show or Web mode: the whale
+/// steps aside — one mascot a screen. Hidden, 不显示 or 网页模式: the whale
 /// is back.
 final petTakesWhaleProvider = Provider<bool>((ref) => ref.watch(petLayerShownProvider));

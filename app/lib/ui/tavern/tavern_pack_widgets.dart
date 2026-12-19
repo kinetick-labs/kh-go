@@ -1,4 +1,4 @@
-// What the Gameplay pack pages share: asking before a step that sticks, a list of
+// What the 玩法包 pages share: asking before a step that sticks, a list of
 // diagnostics in a sheet, and making a character from a pack's cast.
 
 import 'dart:async';

@@ -1,4 +1,4 @@
-// The project's star count on GitHub, for the footer of Days Visited, asked only
+// The project's star count on GitHub, for the foot of 来过的日子, asked only
 // when the calendar opens: nothing is sent while nobody looks.
 //
 // First the share host (GET /api/github/stars, which keeps GitHub's answer ten

@@ -1,4 +1,4 @@
-// A text field's own Paste reads through flutter/platform. On HarmonyOS that one message is
+// A text field's own 粘贴 reads through flutter/platform. On HarmonyOS that one message is
 // answered through the system's paste button; everything else, and every other OS, is untouched.
 
 import 'package:dsh_app/clipboard/paste_button_messenger.dart';
@@ -64,7 +64,7 @@ void main() {
     });
 
     test('text, emoji and an odd replacement character paste as they are', () async {
-      const text = 'Chinese 😀 a\ufffdb\n ';
+      const text = '中文 😀 a\ufffdb\n  ';
       final messenger = answering(text);
       expect(await answer(messenger.send(platform, call('Clipboard.getData', 'text/plain'))), {'text': text});
     });
@@ -84,10 +84,10 @@ void main() {
       inner,
       read: () async {
         reads++;
-        return const PasteResult(PasteStatus.text, text: '  Chinese\n');
+        return const PasteResult(PasteStatus.text, text: '  中文\n');
       },
     );
-    expect(await answer(messenger.send(platform, call('Clipboard.getData', 'text/plain'))), {'text': '  Chinese\n'});
+    expect(await answer(messenger.send(platform, call('Clipboard.getData', 'text/plain'))), {'text': '  中文\n'});
     expect(reads, 1);
     expect(inner.sent, isEmpty);
   });

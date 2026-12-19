@@ -1,6 +1,6 @@
 // The chat page tells the pet what its conversation does even with the app in
 // the background, where Flutter draws no frames: the out-of-app pet must see
-// the turn end, or it keeps working and swallows the turn's "Done".
+// the turn end, or it keeps working and swallows the turn's 做完了.
 
 import 'package:dsh_app/pets/pet_overlay_bridge.dart';
 import 'package:dsh_app/pets/pet_prefs.dart';

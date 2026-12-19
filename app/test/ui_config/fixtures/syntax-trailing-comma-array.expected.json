@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "Line 1, column 38: Extra comma"
+      "message": "第 1 行第 38 列：多余的逗号"
     }
   ]
 }

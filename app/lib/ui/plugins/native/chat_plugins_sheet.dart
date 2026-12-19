@@ -1,4 +1,4 @@
-// The chat page's "Plugins"  sheet (docs/design/plugin-seams.md): the
+// The chat page's 「插件」 sheet (docs/design/plugin-seams.md): the
 // conversation's native `chat.panel` panels, sorted by plugin name, then the
 // web plugins' chat-page parts (the seven slots of [Slots.chatPanel]) in one
 // panel island under a line naming whose they are. The entry is the last
@@ -9,7 +9,7 @@
 // island on its own (this phone's route guard, the bridge's occupancy, no
 // ui.json asking for the web) and the budget has room; it gets 8 s to show
 // (IslandTiming.sheetReady).
-// Anything else — and an island that gives up — is one "Open on the web" row.
+// Anything else — and an island that gives up — is one 「在网页版打开」 row.
 //
 // Under the island every web plugin gets its ways into the app as rows: the
 // conversation tabs it registered (`sidebar.right.pane.tab`, its own page)
@@ -108,7 +108,7 @@ class ChatWebPlugins {
   /// Their entries, in page order ([chatSheetSlots]).
   final List<SeatItem> items;
 
-  /// The one island for all of them; null:  "Open in web version".
+  /// The one island for all of them; null: 「在网页版打开」.
   final IslandSpec? island;
 
   bool get isEmpty => items.isEmpty;
@@ -244,7 +244,7 @@ class ChatWebPluginsPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final web = ref.watch(chatWebPluginsProvider(sessionId));
-    // What Conversation details' tab holds. A conversation's own pages of these plugins are rows under
+    // What 对话详情's tab holds. A conversation's own pages of these plugins are rows under
     // their parts; global pages, even beside those views, are listed nowhere here.
     final plan = ref.watch(sessionPluginPlanProvider(sessionId));
     final others = plan.visible.where(
@@ -272,7 +272,7 @@ class ChatWebPluginsPane extends ConsumerWidget {
 const chatPluginsCapsuleId = 'dsh-go:plugins';
 
 /// The web plugins' part: whose they are, then their island or the way to
-/// KH Go Web.
+/// DSH Web.
 class _WebPlugins extends ConsumerStatefulWidget {
   const _WebPlugins({required this.web, required this.sessionId});
 
@@ -327,7 +327,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
       final o = item.occupant;
       final bundle = seatBundleOf(bundles, o.package);
       final title = seatEntryTitle(o, bundle: bundle);
-      // Nothing native or on an island: the tab is the way to KH Go Web.
+      // Nothing native or on an island: the tab is the way to DSH Web.
       final onWeb = item.mode == SeatMode.webLink;
       return Builder(
         key: ValueKey('chat-plugins-page|${o.package}|${o.cell}'),
@@ -359,7 +359,7 @@ class _WebPluginsState extends ConsumerState<_WebPlugins> {
       );
     }
 
-    // The ways in: one row per conversation tab, its settings, KH Go Web.
+    // The ways in: one row per conversation tab, its settings, DSH Web.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

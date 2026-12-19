@@ -33,20 +33,20 @@ void main() {
 
     test('a section keeps registered names, never its bundle title', () {
       final target = seatWebTarget(
-        occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Probe settings'),
+        occupant(Slots.settingsSection, probe, 'k4-probe', label: '探针设置'),
         bundle: probeBundle,
-        labels: ['Probe settings', 'Probe settings alias'],
+        labels: ['Probe settings', '探针设置'],
       );
       expect(target.toJson(), {
         'settings': 'k4-probe',
         'settingsPackage': probe,
-        'settingsLabels': ['Probe settings', 'Probe settings alias'],
+        'settingsLabels': ['探针设置', 'Probe settings'],
       });
     });
 
     test('a plugin\'s config: its card on the Plugins page, by every name', () {
       expect(seatWebTarget(occupant(Slots.bundleConfig, probe, probe), bundle: probeBundle).pluginItem, [
-        'Island Probe',
+        '岛屿探针',
         'Island probe',
         probe,
       ]);
@@ -84,12 +84,12 @@ void main() {
     final inventory = seatInventory(occupancy: fullOccupancy);
 
     test('a row\'s name: label, then the entry naming it, then the bundle, then the package', () {
-      expect(seatEntryTitle(occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Probe')), 'Probe');
-      expect(seatEntryTitle(occupant(Slots.main, probe, 'k4-panel'), inventory: inventory), 'Probe panel');
-      expect(seatEntryTitle(occupant(Slots.rightPaneTab, probe, 'k4-tab'), inventory: inventory), 'Probe tab');
-      expect(seatEntryTitle(occupant(Slots.main, probe, 'other'), bundle: probeBundle), 'Island Probe');
+      expect(seatEntryTitle(occupant(Slots.settingsSection, probe, 'k4-probe', label: '探针')), '探针');
+      expect(seatEntryTitle(occupant(Slots.main, probe, 'k4-panel'), inventory: inventory), '探针面板');
+      expect(seatEntryTitle(occupant(Slots.rightPaneTab, probe, 'k4-tab'), inventory: inventory), '探针页签');
+      expect(seatEntryTitle(occupant(Slots.main, probe, 'other'), bundle: probeBundle), '岛屿探针');
       expect(seatEntryTitle(occupant(Slots.main, 'dsh-x', 'other')), 'dsh-x');
-      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe)), 'Settings');
+      expect(seatConfigTitle(occupant(Slots.bundleConfig, probe, probe)), '设置');
     });
 
     test('an island looks for every language of the label, and a panel by its sidebar entry', () {
@@ -101,13 +101,13 @@ void main() {
               slot: Slots.panelList,
               package: probe,
               cell: 'k4-panel',
-              label: LocalizedText.fromJson({'zh': 'Probe panel', 'en': 'Probe panel (sidebar)'}),
+              label: LocalizedText.fromJson({'zh': '探针面板', 'en': 'Probe panel'}),
             ),
             ClientSlotOccupant(
               slot: Slots.panelList,
               package: pet,
               cell: 'k4-panel',
-              label: LocalizedText.fromJson('Another user’s'),
+              label: LocalizedText.fromJson('别人的'),
             ),
           ],
         },
@@ -116,7 +116,7 @@ void main() {
         occupant(Slots.main, probe, 'k4-panel'),
         const IslandSpec(host: HostRef.local, form: IslandForm.page, slot: Slots.main, cell: 'k4-panel'),
       );
-      expect(seatIslandLabels([item], bridge), ['Probe panel', 'Probe panel (sidebar)']);
+      expect(seatIslandLabels([item], bridge), ['探针面板', 'Probe panel']);
       expect(seatIslandLabels([item], null), isEmpty);
     });
   });

@@ -51,7 +51,7 @@ void main() {
   }
 
   /// No `ready`: one `empty` after a navigation that missed, which falls
-  /// back to Open in web version.
+  /// back to 在网页版打开.
   void fellBack(Map<String, Object?> out) {
     final said = messages(out);
     expect(said.map((m) => m['t']), ['empty'], reason: '${out['trace']}');
@@ -59,7 +59,7 @@ void main() {
   }
 
   group('a sidebar panel (main)', () {
-    const plugins = {'id': 'plugins', 'label': 'Plugin'};
+    const plugins = {'id': 'plugins', 'label': '插件'};
     const notes = {'id': 'notes', 'label': 'Notes'};
     Map<String, Object?> panel(List<Map<String, Object?>> panels, [Map<String, Object?> extra = const {}]) => {
       'target': 'panel',
@@ -149,7 +149,7 @@ void main() {
   });
 
   group('a settings section', () {
-    const general = {'id': 'general', 'label': 'General'};
+    const general = {'id': 'general', 'label': '通用'};
     const memo = {'id': 'memo', 'label': 'Memo'};
     Map<String, Object?> section(List<Map<String, Object?>> sections, [Map<String, Object?> extra = const {}]) => {
       'target': 'settings',
@@ -231,7 +231,7 @@ void main() {
     }, skip: skip);
 
     for (final live in <Map<String, Object?>>[
-      {'label': 'Current memo'},
+      {'label': '当前备忘'},
       {'label': 'Live Memo', 'masked': false},
       {'label': '  Live   Memo  ', 'masked': false},
     ]) {

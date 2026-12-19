@@ -26,8 +26,8 @@ Future<void> _settle(WidgetTester tester, [int rounds = 6]) async {
 
 void main() {
   testWidgets('companion greets with one-shot easter egg echo and lights cabin_confidant badge', (tester) async {
-    AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    AppLocale.use(AppLocale.zhCN);
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -38,7 +38,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
 
     final initialEgg = const EasterEggState(
       unlockedAtMs: 1796630400000,
@@ -88,7 +88,7 @@ void main() {
     await _settle(tester, 8);
 
     // First visit after unlocking speaks the Easter Egg line and lights cabin_confidant.
-    expect(find.text('I heard ten knocks over on the About page... did you find the hidden pass?'), findsOneWidget);
+    expect(find.text('刚才听见你在关于页敲了十下门……找到藏起来的船票啦？'), findsOneWidget);
     final afterFirst = container.read(easterEggProvider);
     expect(afterFirst.pendingCompanionEcho, isFalse);
     expect(afterFirst.hasBadge(EasterEggBadgeId.cabinConfidant), isTrue);
@@ -103,15 +103,15 @@ void main() {
     }
     events!.onReady();
     await _settle(tester, 8);
-    expect(find.text('I heard ten knocks over on the About page... did you find the hidden pass?'), findsNothing);
+    expect(find.text('刚才听见你在关于页敲了十下门……找到藏起来的船票啦？'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
   });
 
   testWidgets('companion greets with Stargazer thank-you line once after verifying GitHub Star', (tester) async {
-    AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    AppLocale.use(AppLocale.zhCN);
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -122,7 +122,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
 
     const initialEgg = EasterEggState(
       stargazer: StargazerRecord(
@@ -174,7 +174,7 @@ void main() {
     events!.onReady();
     await _settle(tester, 8);
 
-    expect(find.text("Whoa, I saw the star you lit for KH Go! With your light ahead, the deep sea isn't dark at all."), findsOneWidget);
+    expect(find.text('哇，看到你给 KH Go 点亮的那颗星星啦！有你在前面打光，深海一点都不黑了。'), findsOneWidget);
     expect(container.read(easterEggProvider).pendingStargazerEcho, isFalse);
 
     await tester.pumpWidget(const SizedBox());
@@ -182,8 +182,8 @@ void main() {
   });
 
   testWidgets('companion greets with Workshop creator milestone echo once', (tester) async {
-    AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.en));
+    AppLocale.use(AppLocale.zhCN);
+    addTearDown(() => AppLocale.use(AppLocale.zhCN));
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -194,7 +194,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': 'Whale Girl'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
 
     const initialEgg = EasterEggState(
       badges: {EasterEggBadgeId.workshopCreator: 1796083200000},
@@ -203,7 +203,7 @@ void main() {
         kind: WorkshopMilestoneKind.likes,
         milestone: 50,
         total: 53,
-        topWorkTitle: 'Deep Blue Manuscript',
+        topWorkTitle: '深蓝手稿',
       ),
     );
     SharedPreferences.setMockInitialValues({
@@ -246,7 +246,7 @@ void main() {
     events!.onReady();
     await _settle(tester, 8);
 
-    expect(find.text('Good news! Your “Deep Blue Manuscript” has reached 53 likes — people really love it.'), findsOneWidget);
+    expect(find.text('好消息呀！你的「深蓝手稿」已经收获 53 个喜欢啦，大家都挺喜欢的呢。'), findsOneWidget);
     expect(container.read(easterEggProvider).pendingWorkshopEcho, isNull);
 
     await tester.pumpWidget(const SizedBox());
