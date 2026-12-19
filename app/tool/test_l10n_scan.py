@@ -33,20 +33,20 @@ class ScannerPortabilityTest(unittest.TestCase):
     def test_chinese_literal_output_is_utf8_in_legacy_pipes(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'fixture.dart'
-            source.write_text("final label = '你好';\n", encoding='utf-8')
+            source.write_text("final label = '\u4f60\u597d';\n", encoding='utf-8')
             for encoding in ('cp1252', 'cp936'):
                 with self.subTest(encoding=encoding):
                     result = subprocess.run(
                         [sys.executable, str(Path(l10n_scan.__file__)), str(source)],
                         env={**os.environ, 'PYTHONIOENCODING': encoding}, capture_output=True)
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn('你好', result.stdout.decode('utf-8'))
+                    self.assertIn('\u4f60\u597d', result.stdout.decode('utf-8'))
                     self.assertIn('# 1 literals in 1 files', result.stderr.decode('utf-8'))
 
     def test_json_output_uses_utf8_even_when_default_text_files_are_ascii(self):
         with tempfile.TemporaryDirectory() as directory:
             source, output = Path(directory) / 'fixture.dart', Path(directory) / 'result.json'
-            source.write_text("final label = '你好';\n", encoding='utf-8')
+            source.write_text("final label = '\u4f60\u597d';\n", encoding='utf-8')
             environment = {**os.environ, 'LC_ALL': 'C', 'LANG': 'C',
                            'PYTHONUTF8': '0', 'PYTHONCOERCECLOCALE': '0',
                            'PYTHONIOENCODING': 'cp1252'}
@@ -54,7 +54,7 @@ class ScannerPortabilityTest(unittest.TestCase):
                 [sys.executable, str(Path(l10n_scan.__file__)), '--json', str(output), str(source)],
                 env=environment, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(json.loads(output.read_bytes().decode('utf-8')), {str(source): [[1, '你好']]})
+            self.assertEqual(json.loads(output.read_bytes().decode('utf-8')), {str(source): [[1, '\u4f60\u597d']]})
 
 
 if __name__ == '__main__':

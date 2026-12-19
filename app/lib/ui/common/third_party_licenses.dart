@@ -27,7 +27,7 @@ void registerThirdPartyLicenses({String? os}) {
     }
     final unicodeNotice = await rootBundle.loadString('assets/licenses/unicode-15.0.txt');
     yield LicenseEntryWithLineBreaks(<String>['Unicode Character Database (15.0.0)'], unicodeNotice);
-    // The libraries a card's scripts find on the tavern's canvas page, as 酒馆助手's pages
+    // The libraries a card's scripts find on the tavern's canvas page, as Tavern Assistant's pages
     // give them; each package's own LICENSE file, verbatim.
     yield LicenseEntryWithLineBreaks(<String>[
       'jQuery',
@@ -41,7 +41,7 @@ void registerThirdPartyLicenses({String? os}) {
     yield LicenseEntryWithLineBreaks(<String>[
       'YAML (eemeli/yaml)',
     ], await rootBundle.loadString('assets/licenses/yaml-2.9.1-LICENSE.txt'));
-    // The streaming recognizer's model, downloaded on demand (語音 › 实时识别). HarmonyOS
+    // The streaming recognizer's model, downloaded on demand (Voice › Real-time Recognition). HarmonyOS
     // has no streaming recognizer (sherpa-onnx ships Android's libraries only).
     if (!harmony) {
       yield LicenseEntryWithLineBreaks(<String>[
@@ -54,7 +54,7 @@ void registerThirdPartyLicenses({String? os}) {
 /// Code copied or adapted into the source.
 const _copiedCode = <LicenseEntry>[
   LicenseEntryWithLineBreaks(<String>['PiPilot'], _pipilotMit),
-  LicenseEntryWithLineBreaks(<String>['DeepSeek Harness'], _dshMit),
+  LicenseEntryWithLineBreaks(<String>['KH Go'], _dshMit),
   LicenseEntryWithLineBreaks(<String>['Phase'], _phaseNotice),
   LicenseEntryWithLineBreaks(<String>['DS Bot'], _dsBotNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['ds-harness-remote'], _dshRemoteMit),
@@ -65,7 +65,8 @@ const _copiedCode = <LicenseEntry>[
 
 /// Libraries bundled by Gradle.
 const _inTheApk = <LicenseEntry>[
-  LicenseEntryWithLineBreaks(<String>['Google ML Kit Text Recognition (Chinese)'], _mlkitNotice),
+  LicenseEntryWithLineBreaks(<String>['PP-OCRv4 (PaddleOCR)'], _ppocrNotice + _apache2),
+  LicenseEntryWithLineBreaks(<String>['zxing-cpp'], _zxingCppNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['Shizuku-API'], _shizukuMit),
   LicenseEntryWithLineBreaks(<String>['libadb-android'], _libadbNotice + _apache2),
   LicenseEntryWithLineBreaks(<String>['spake2-android'], '$_spake2Notice$_lgpl3\n$_gpl3'),
@@ -147,7 +148,7 @@ Copyright (c) 2026 CikeSeven
 
 $_mitTerms''';
 
-/// DeepSeek Harness: the files headed `Portions derived from DeepSeek Harness` (secret mask,
+/// KH Go: the files headed `Portions derived from KH Go` (secret mask,
 /// think glyph, deliverables, session search, cron dialect, settings copy and others).
 const _dshMit = '''
 MIT License
@@ -185,7 +186,7 @@ Apache License 2.0:
 const _dshRemoteMit = '''
 MIT License
 
-Copyright (c) 2026 DSH Remote contributors
+Copyright (c) 2026 KH Go Remote contributors
 
 $_mitTerms''';
 
@@ -1546,25 +1547,23 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 ''';
 
-const _mlkitNotice = '''
-Google ML Kit Text Recognition (Chinese)
-com.google.mlkit:text-recognition-chinese:16.0.1
+const _zxingCppNotice = '''
+zxing-cpp native barcode engine, bundled by flutter_zxing
+Copyright (c) 2014-2026 zxing-cpp authors
+Source: https://github.com/zxing-cpp/zxing-cpp
+Runs entirely on this device; no network code.
+''';
 
-This bundled Google SDK is subject to the Google ML Kit terms:
-https://developers.google.com/ml-kit/terms
-Android SDK data disclosure:
-https://developers.google.com/ml-kit/android-data-disclosure
+const _ppocrNotice = '''
+PP-OCRv4 detection and recognition models, bundled as ONNX assets
+ch_PP-OCRv4_det_mobile.onnx and ch_PP-OCRv4_rec_mobile.onnx
 
-Recognition runs on-device. Screenshots and recognized text are not sent to
-Google by this SDK. The SDK collects usage statistics such as device model,
-app version and processing time. Phone control may send screenshots and
-recognized text to the user's configured model.
+Converted to ONNX by RapidOCR from the PaddleOCR PP-OCRv4 mobile models.
+Model weights and the ppocr_keys_v1.txt dictionary are Apache-2.0; copyright
+in the weights is held by Baidu and/or the PaddleOCR rights holders.
+Sources and SHA-256 hashes: app/android/app/src/main/assets/ocr/README.md
 
-Local recognition is enabled by default. While off, recognition requests do not
-trigger SDK loading or initialization. Turning it off prevents new recognition,
-but does not uninstall
-the SDK or promise to clear or stop sending previously accumulated SDK statistics.
-The dsh-go anonymous usage statistics switch does not control this SDK.
-The Apache 2.0 license for documentation sample code is not the license for
-this SDK binary. This notice does not replace Google's SDK terms.
+Recognition runs entirely on this device with ONNX Runtime. No Google ML Kit
+SDK is linked by KH Go. Screenshots and recognized text do not leave the
+phone unless phone control sends them to the user's configured model.
 ''';

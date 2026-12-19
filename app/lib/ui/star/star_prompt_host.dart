@@ -1,4 +1,4 @@
-// When the star prompt comes up: the record says it is due (half an hour in front; then 2, 5, 10, 20 hours after 「下次再说」),
+// When the star prompt comes up: the record says it is due (half an hour in front; then 2, 5, 10, 20 hours after "Not now"),
 // and for three seconds the person has been idle in the chat — the app in
 // front, nothing over the chat, the drawer closed, the conversation on screen
 // not running, nothing waiting on them, no phone control, no dictation, no
@@ -28,7 +28,7 @@ class StarPromptHost extends ConsumerStatefulWidget {
   /// The shell's drawer (0: closed). Open, nothing comes up.
   final ValueListenable<double>? drawer;
 
-  /// The shell's 快捷入口 panel, the same.
+  /// The shell's Quick Access panel, the same.
   final ValueListenable<double>? quickPanel;
 
   @override

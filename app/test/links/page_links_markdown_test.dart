@@ -56,7 +56,7 @@ void main() {
       tester.widget<GptMarkdown>(find.byType(GptMarkdown)).onLinkTap!(url, '');
 
   testWidgets('tapping a page link in a reply opens the page', (tester) async {
-    await pumpReply(tester, '在这里改：[打开手机操控](dshgo://open/phone)');
+    await pumpReply(tester, 'Edit here: [Open phone control](dshgo://open/phone)');
     tapLink(tester, 'dshgo://open/phone');
     await tester.pumpAndSettle();
     expect(opened, ['phone']);
@@ -64,11 +64,11 @@ void main() {
   });
 
   testWidgets('an unknown page shows one line and opens nothing', (tester) async {
-    await pumpReply(tester, '[打开](dshgo://open/nope)');
+    await pumpReply(tester, '[Open](dshgo://open/nope)');
     tapLink(tester, 'dshgo://open/nope');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(opened, isEmpty);
-    expect(find.text('无法打开这个链接'), findsOneWidget);
+    expect(find.text('Can’t open this link'), findsOneWidget);
   });
 }

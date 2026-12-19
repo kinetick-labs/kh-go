@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "第 1 行第 18 列：后面还有多余的内容"
+      "message": "Line 1, column 18: Extra content at the end"
     }
   ]
 }

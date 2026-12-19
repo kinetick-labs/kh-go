@@ -227,7 +227,7 @@ class EngagementLikeButton extends ConsumerWidget {
   }
 }
 
-/// Interactive 「大家怎么看」 structured reaction capsules (0..2 picks per device).
+/// Interactive "What people think" structured reaction capsules (0..2 picks per device).
 class EngagementReactionsSection extends ConsumerWidget {
   const EngagementReactionsSection({
     super.key,

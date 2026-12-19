@@ -17,15 +17,15 @@ void main() {
         expect(defaultTargetPlatform, TargetPlatform.iOS);
         await tester.longPress(find.byKey(const ValueKey('terminal-tab-a')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('重命名'));
+        await tester.tap(find.text('Rename'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsOneWidget);
         final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
-        await tester.enterText(find.byType(TextField), '  新终端  ');
-        await tester.tap(find.text(save ? '保存' : '取消'));
+        await tester.enterText(find.byType(TextField), '  New terminal ');
+        await tester.tap(find.text(save ? 'Save' : 'Cancel'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(backend.host['a']!['title'], save ? '新终端' : 'Original terminal');
+        expect(backend.host['a']!['title'], save ? 'New terminal' : 'Original terminal');
         expect(() => controller.addListener(() {}), throwsFlutterError);
       } finally {
         await tester.pumpWidget(const SizedBox());

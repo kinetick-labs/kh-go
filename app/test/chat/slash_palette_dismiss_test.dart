@@ -43,7 +43,7 @@ void main() {
     await mount(tester);
     await enter(tester, '/');
     final slot = tester.element(find.byType(SlashPalette)).findAncestorWidgetOfExactType<LayoutId>()!.id;
-    await enter(tester, '字' * 2048);
+    await enter(tester, 'character' * 2048);
     final controller = input(tester);
     var builds = 0;
     final previous = debugOnRebuildDirtyWidget;
@@ -57,7 +57,7 @@ void main() {
     for (final typing in [true, false]) {
       builds = 0;
       for (var i = 0; i < 20; i++) {
-        final text = typing ? '${controller.text}字' : controller.text;
+        final text = typing ? '${controller.text} characters' : controller.text;
         final value = TextEditingValue(
           text: text,
           selection: TextSelection.collapsed(offset: typing ? text.length : text.length - i - 1),

@@ -59,7 +59,7 @@ void main() {
       final files = presentedFilesOf(second)!;
       expect(
         [for (final f in files) (f.path, f.description, f.index)],
-        [('/root/workspace/out/report.pdf', '季度销售报告(终版)', 0), ('out/data.xlsx', '原始数据', 1)],
+        [('/root/workspace/out/report.pdf', 'Quarterly Sales Report (Final)', 0), ('out/data.xlsx', 'Original data', 1)],
       );
       expect(files.first.callId, 'c-present2');
       expect(files.first.turn, 1);
@@ -87,7 +87,7 @@ void main() {
         [for (final f in files) f.path],
         ['/root/workspace/out/report.pdf', '/root/workspace/out/chart.png', 'out/data.xlsx'],
       );
-      expect(files[0].description, '季度销售报告(终版)');
+      expect(files[0].description, 'Quarterly Sales Report (Final)');
       expect(files[0].callId, 'c-present2');
       expect(files[1].description, isNull);
       expect(files[1].callId, 'c-present');
@@ -113,7 +113,7 @@ void main() {
     test('relative paths join the working directory; dots fold', () {
       expect(resolveSessionPath('out/data.xlsx', cwd: '/root/workspace'), '/root/workspace/out/data.xlsx');
       expect(resolveSessionPath('./a/../b.pdf', cwd: '/root/workspace/'), '/root/workspace/b.pdf');
-      expect(resolveSessionPath('/sdcard//Download/DSH/./r.pdf'), '/sdcard/Download/DSH/r.pdf');
+      expect(resolveSessionPath('/sdcard//Download/KH Go/./r.pdf'), '/sdcard/Download/KH Go/r.pdf');
       expect(resolveSessionPath('file:///tmp/a%20b.png'), '/tmp/a b.png');
     });
 
@@ -290,7 +290,7 @@ void main() {
         {
           'officeToPdf/render': (_) => {
             'data': base64Encode(bytes),
-            'missingFonts': ['Calibri', '思源宋体'],
+            'missingFonts': ['Calibri', 'Source Han Serif'],
           },
         },
         allowed: {'officeToPdf/render'},
@@ -300,7 +300,7 @@ void main() {
 
       final rendered = await client.renderOfficePdf('s', 'deck.pptx');
       expect(rendered.pdf, bytes);
-      expect(rendered.missingFonts, ['Calibri', '思源宋体']);
+      expect(rendered.missingFonts, ['Calibri', 'Source Han Serif']);
       expect(carrier.calls.map((call) => call.$1), ['officeToPdf/render']);
       expect(carrier.calls.single.$2, {'workspaceFileScopeId': 's', 'path': 'deck.pptx', 'priority': 'foreground'});
     });

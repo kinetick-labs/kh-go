@@ -25,7 +25,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.a11y.ImageObservation
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrBoundary
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrResult
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrVisual
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrEngine
 import io.github.ccch1mneyyy.dsh_app.phone.VisualTarget
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDispatch
 import io.github.ccch1mneyyy.dsh_app.phone.runtime.RuntimeDriverResult
@@ -48,7 +48,7 @@ class BackgroundDisplay internal constructor(
     private val admitUse: ((() -> Unit) -> Boolean),
     private val viewport: BackgroundPolicy.Viewport = BackgroundPolicy.Viewport.PORTRAIT,
     private val onResourceReady: (PrivilegedChannel) -> Unit = {},
-    private val localOcr: MlKitLocalOcr? = null,
+    private val localOcr: LocalOcrEngine? = null,
     private val localOcrAllowed: (PhoneAppIdentity) -> Boolean = { false },
     private val installedPackage: String = SafetyRules.OWN_PACKAGE,
     private val elapsedRealtime: () -> Long = SystemClock::elapsedRealtime,
@@ -1001,7 +1001,7 @@ class BackgroundDisplay internal constructor(
     private fun performCoordinates(action: PhoneAction.TapXY, target: PhoneAppIdentity, allowed: () -> Boolean, after: AfterRead,
                                    deadlineElapsedMs: Long?): ActionResult {
         // l10n:keep agent coordinate protocol
-        if (!coordinateSupported) return ActionResult(false, "当前后台通道不支持截图坐标，请更新并重新连接；未执行，也不会转到主屏。")
+        if (!coordinateSupported) return ActionResult(false, "The current background channel doesn't support screenshot coordinates; please update and reconnect. Nothing was executed, and it won't fall back to the main screen.")
         if (!allowed()) return ActionResult(false, PhoneTasks.STOPPED_MESSAGE)
         if (!coordinateEpochCurrent()) return ActionResult(false, Reasons.of("staleSnapshot"), staleSnapshot = true)
         val swipe = action.gesture == PhoneAction.CoordinateGesture.SWIPE
@@ -1551,7 +1551,7 @@ class BackgroundDisplay internal constructor(
     private fun shownNote(shown: PhoneAppIdentity, appLabel: String?, placement: String?): String {
         val opened = openedTarget ?: return ""
         if (opened.packageName == shown.packageName) return ""
-        val name = appLabel?.let { "「$it」（${shown.packageName}）" } ?: shown.packageName
+        val name = appLabel?.let { " \"$it\"  (${shown.packageName}) " } ?: shown.packageName
         // l10n:keep agent target identity
         return "\n注意：后台屏上现在是$name，不是当初打开的 ${opened.packageName}" + placementNote(placement) +
             // l10n:keep agent target identity

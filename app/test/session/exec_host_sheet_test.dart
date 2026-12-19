@@ -110,7 +110,7 @@ void main() {
         child: const ExecHostRow(sessionId: _session, under: false, readOnly: false),
       );
       expect(find.byKey(const ValueKey('overview-exec-host')), findsOneWidget);
-      expect(find.text('这台手机'), findsOneWidget);
+      expect(find.text('This phone'), findsOneWidget);
     });
 
     testWidgets('names the computer and folder chosen', (tester) async {
@@ -133,7 +133,7 @@ void main() {
         state: const ExecHostState(hosts: [], selection: null),
         child: const ExecHostSheet(sessionId: _session),
       );
-      expect(find.text('还没有可以用来执行的电脑'), findsOneWidget);
+      expect(find.text('No computers to run on yet'), findsOneWidget);
       expect(find.byKey(const ValueKey('exec-host-add')), findsOneWidget);
       expect(find.textContaining('~/.ssh/config'), findsNothing);
     });
@@ -145,7 +145,7 @@ void main() {
         state: const ExecHostState(hosts: [], selection: null),
         child: const ExecHostSheet(sessionId: _session),
       );
-      expect(find.text('这台主机'), findsOneWidget);
+      expect(find.text('This host'), findsOneWidget);
       expect(find.textContaining('Host build'), findsOneWidget);
       expect(find.byKey(const ValueKey('exec-host-add')), findsNothing);
     });
@@ -182,7 +182,7 @@ void main() {
       };
       await tester.tap(find.byKey(const ValueKey('exec-host-ssh-build')));
       await settle(tester);
-      expect(find.text('登录被拒绝，检查用户名和密钥'), findsOneWidget);
+      expect(find.text('Sign-in was refused. Check the user name and key'), findsOneWidget);
       expect(find.textContaining('Permission denied'), findsOneWidget);
       refuse = false;
       await tester.tap(find.byKey(const ValueKey('exec-host-retry')));
@@ -201,13 +201,13 @@ void main() {
           _listing(args['path'] as String? ?? '/home/me', [('src', false)]);
       await tester.tap(find.byKey(const ValueKey('exec-host-ssh-build')));
       await settle(tester);
-      await tester.tap(find.byTooltip('输入路径'));
+      await tester.tap(find.byTooltip('Enter a path'));
       await settle(tester);
       await tester.enterText(find.byKey(const ValueKey('exec-host-path')), '/srv/app');
       await tester.testTextInput.receiveAction(TextInputAction.go);
       await settle(tester);
       expect(carrier.argsOf('execHostOption/listDirectories').last['path'], '/srv/app');
-      expect(find.text('在「app」执行'), findsOneWidget);
+      expect(find.text('Run in “app”'), findsOneWidget);
     });
   });
 }

@@ -30,7 +30,7 @@ class _Logged extends PreviewTavern {
     initialized: true,
     valueExists: true,
     automaticEnabled: true,
-    values: const {'好感': 55},
+    values: const {'Favor': 55},
   );
 
   @override
@@ -61,7 +61,7 @@ Future<void> _openRuns(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('tavern-state-runs')));
   await tester.pumpAndSettle();
@@ -82,28 +82,28 @@ void main() {
     });
 
     test('what a run changed, and what went wrong', () {
-      expect(tavernRunChanges(_run('a', 'state.user', {'path': '/stat_data/体力', 'value': 9})), ['stat_data › 体力 → 9']);
+      expect(tavernRunChanges(_run('a', 'state.user', {'path': '/stat_data/stamina', 'value': 9})), ['stat_data › stamina → 9']);
       expect(
         tavernRunChanges(
           _run('b', 'state.rules', {
             'changes': [
-              {'path': '/mood', 'oldExists': true, 'newExists': true, 'old': '平静', 'new': '亲近'},
+              {'path': '/mood', 'oldExists': true, 'newExists': true, 'old': 'Calm', 'new': 'Close'},
               {'path': '/a~1b', 'oldExists': true, 'newExists': false, 'old': 1},
             ],
           }),
         ),
-        ['mood → 亲近', 'a/b → —'],
+        ['mood → Close', 'a/b → —'],
       );
       final refused = _run('c', 'state.user', {
-        'path': '/好感',
+        'path': '/affection',
         'value': 500,
         'committed': false,
         'issues': [
-          {'code': 'range', 'message': '超出 0–100'},
+          {'code': 'range', 'message': 'Exceeds 0–100'},
         ],
       });
       expect(tavernRunKept(refused), isFalse);
-      expect(tavernRunIssue(refused), '超出 0–100');
+      expect(tavernRunIssue(refused), 'Exceeds 0–100');
       expect(tavernRunKept(_run('d', 'director.success', const {})), isTrue);
       expect(
         tavernRunIssue(
@@ -118,15 +118,15 @@ void main() {
     });
   });
 
-  testWidgets('后台记录 lists who changed what, newest first; one opens whole', (tester) async {
+  testWidgets('Background records lists who changed what, newest first; one opens whole', (tester) async {
     final tavern = _Logged([
-      _run('u1', 'state.user', {'path': '/好感', 'value': 55, 'committed': true}),
+      _run('u1', 'state.user', {'path': '/affection', 'value': 55, 'committed': true}),
       _run('u0', 'state.user', {
-        'path': '/好感',
+        'path': '/affection',
         'value': 500,
         'committed': false,
         'issues': [
-          {'message': '超出 0–100'},
+          {'message': 'Exceeds 0–100'},
         ],
       }),
       _run('m1', 'state.rules', {
@@ -142,15 +142,15 @@ void main() {
 
     expect(tavern.limits, [100]);
     expect(find.byKey(const ValueKey('tavern-runs')), findsOneWidget);
-    expect(find.descendant(of: _row('u1'), matching: find.text('你改的')), findsOneWidget);
-    expect(find.descendant(of: _row('u1'), matching: find.textContaining('好感 → 55')), findsOneWidget);
+    expect(find.descendant(of: _row('u1'), matching: find.text('You')), findsOneWidget);
+    expect(find.descendant(of: _row('u1'), matching: find.textContaining('affection → 55')), findsOneWidget);
     // Refused: why, and that it was not kept.
-    expect(find.descendant(of: _row('u0'), matching: find.textContaining('好感 → 500 · 没收下：超出 0–100')), findsOneWidget);
+    expect(find.descendant(of: _row('u0'), matching: find.textContaining('affection → 500 · Not kept: Exceeds 0–100')), findsOneWidget);
     // Three changes shown, the rest counted.
-    expect(find.descendant(of: _row('m1'), matching: find.text('卡的规则')), findsOneWidget);
-    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1；b → 1；c → 1；等 2 处')), findsOneWidget);
+    expect(find.descendant(of: _row('m1'), matching: find.text('Card rules')), findsOneWidget);
+    expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1;b → 1;c → 1;and 2 more')), findsOneWidget);
     // A run whose message was deleted says so; a kind we do not know keeps its name.
-    expect(find.descendant(of: _row('d1'), matching: find.textContaining('那条消息已删')), findsOneWidget);
+    expect(find.descendant(of: _row('d1'), matching: find.textContaining('Its message is gone')), findsOneWidget);
     expect(find.descendant(of: _row('x1'), matching: find.text('future.kind')), findsOneWidget);
     expect(tester.getTopLeft(_row('u1')).dy, lessThan(tester.getTopLeft(_row('x1')).dy));
 
@@ -161,9 +161,9 @@ void main() {
     expect(whole, contains('"note": "kept as is"'));
   });
 
-  testWidgets('后台记录 with nothing yet says so', (tester) async {
+  testWidgets('Background record with nothing yet says so', (tester) async {
     await _openRuns(tester, _Logged(const []));
     expect(find.byKey(const ValueKey('tavern-runs-empty')), findsOneWidget);
-    expect(find.text('还没有记录'), findsOneWidget);
+    expect(find.text('Nothing yet'), findsOneWidget);
   });
 }

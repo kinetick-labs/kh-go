@@ -31,8 +31,8 @@ final fixtureItems = <ChatItem>[
     id: 'a3',
     seq: 3,
     time: at(5200),
-    text: '我先跑一下测试。',
-    reasoning: '用户说测试挂了，先跑 npm test 看看。',
+    text: 'Let me run the tests first.',
+    reasoning: 'The user says tests are failing; run npm test first to see.',
     model: 'deepseek-v4-pro',
   ),
   ToolChatItem(
@@ -52,7 +52,7 @@ final fixtureItems = <ChatItem>[
     model: 'deepseek-v4-pro',
   ),
   // Turn 2 (seq 10 …).
-  UserChatItem(seq: 11, time: at(90000), text: '好的，修一下', images: const [], files: const []),
+  UserChatItem(seq: 11, time: at(90000), text: 'OK, let me fix it', images: const [], files: const []),
   ToolChatItem(
     callId: 'call-2',
     name: 'edit',
@@ -73,11 +73,11 @@ final fixtureItems = <ChatItem>[
     id: 'a15',
     seq: 15,
     time: at(140000),
-    text: '修好了，重复提交现在会被拦下。',
-    reasoning: '改完了。',
+    text: 'Fixed; duplicate submissions will now be blocked.',
+    reasoning: 'Done editing.',
     model: 'deepseek-v4-pro',
   ),
-  const NoticeChatItem(seq: 16, kind: 'retry', text: '网络波动，已重试'),
+  const NoticeChatItem(seq: 16, kind: 'retry', text: 'Network hiccup; retried'),
 ];
 
 TraceSpan model(int seq, int start, int first, int last) => TraceSpan(
@@ -119,15 +119,15 @@ final fixtureEvents = [
   event(1, 100, 'turn/start', {'turn': 1}),
   event(5, 5250, 'todo/write', {
     'todos': [
-      {'content': '跑测试', 'status': 'completed'},
-      {'content': '修复 /home/user/code/app 的登录', 'status': 'in_progress'},
+      {'content': 'Run tests', 'status': 'completed'},
+      {'content': 'Fix login for /home/user/code/app', 'status': 'in_progress'},
     ],
   }),
   event(9, 31000, 'turn/end', {'turn': 1}),
   event(10, 89900, 'turn/start', {'turn': 2}),
   event(14, 95500, 'goal/change', {
     'operation': 'set',
-    'goal': {'id': 'g1', 'revision': 1, 'objective': '登录不再重复提交', 'phase': 'active', 'maxGoalRounds': 3},
+    'goal': {'id': 'g1', 'revision': 1, 'objective': 'Login no longer submits twice', 'phase': 'active', 'maxGoalRounds': 3},
   }),
   event(16, 140500, 'llm/retry', {}),
   event(17, 141000, 'turn/end', {'turn': 2}),
@@ -136,7 +136,7 @@ final fixtureEvents = [
 final fixtureCommands = [const CommandNotice(id: 'x1', name: 'compact', seq: 8, done: true, text: 'Compacted.')];
 
 ConversationSource fixtureSource() => ConversationSource(
-  title: '修复登录重复提交',
+  title: 'Fix duplicate login submissions',
   items: fixtureItems,
   turns: fixtureTurns,
   commands: fixtureCommands,

@@ -29,14 +29,14 @@ void main() {
 
   test('the observation and the quoted aside each end at a whole visible character', () {
     final oversized = 'e${'\u0301' * 20}';
-    expect(companionScreenNote('一起走', saw: oversized), companionScreenNote('一起走'));
+    expect(companionScreenNote('Walk together', saw: oversized), companionScreenNote('Walk together'));
     for (final observed in [false, true]) {
       for (final glyph in ['🇲🇽', '👍🏾', 'e\u0301', '👩‍👩‍👧‍👦']) {
         for (final remaining in [glyph.runes.length - 1, glyph.runes.length]) {
           final detail = '${'蓝' * (20 - remaining)}$glyph门';
           final seen = '${'蓝' * (20 - remaining)}${remaining == glyph.runes.length ? glyph : ''}';
           final opening = '你看着对方的屏幕${observed ? '（看到：$seen）' : ''}主动说了：「';
-          final prefix = '灯' * (158 - opening.runes.length - remaining);
+          final prefix = 'x' * (158 - opening.runes.length - remaining);
           final line = '$prefix$glyph再往前走。';
           final retained = remaining == glyph.runes.length ? glyph : '';
           final note = companionScreenNote(line, saw: observed ? detail : null);
@@ -50,13 +50,13 @@ void main() {
   test('her line about the screen is a valid event, on one line and within bounds', () {
     final now = DateTime.utc(2026, 11, 8, 12);
     final note = companionScreenNote('又在刷\n短视频\t呀', app: 'tv.danmaku.bili', scene: 'video');
-    expect(note, '你看着对方的屏幕（tv.danmaku.bili，video）主动说了：「又在刷 短视频 呀」');
-    expect(companionScreenNote('早点睡'), '你看着对方的屏幕主动说了：「早点睡」');
-    final long = companionScreenNote('话' * 400, app: 'example.app');
+    expect(note, '你看着对方的屏幕（tv.danmaku.bili,video）主动说了：「又在刷 短视频 呀」');
+    expect(companionScreenNote('Go to bed early'), '你看着对方的屏幕主动说了：「Go to bed early」');
+    final long = companionScreenNote('words' * 400, app: 'example.app');
     expect(long.runes, hasLength(160));
     expect(long, endsWith('…」'));
     // Where she said it gives way before any of her words do.
-    final words = '话' * 140;
+    final words = 'w' * 140;
     expect(
       companionScreenNote(words, app: 'com.example.a.long.package.name', scene: 'reading'),
       '你看着对方的屏幕主动说了：「$words」',

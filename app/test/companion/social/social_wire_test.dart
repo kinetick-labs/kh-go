@@ -540,7 +540,7 @@ void main() {
       expect(usage.receipts.length, bodies.length);
       expect(usage.receipts.map((r) => r.partial), everyElement(false));
       if (visit != null) {
-        expect(visit.guestGift, gift == VisitGift.none ? '空手' : expectedGuest);
+        expect(visit.guestGift, gift == VisitGift.none ? 'Empty-handed' : expectedGuest);
         expect(visit.hostGift, expectedHost);
         final input = ((bodies.last['messages'] as List).single as Map)['content'] as String;
         final open = RegExp(r'<untrusted_peer_fish nonce="[a-f0-9]{32}">').firstMatch(input)!;
@@ -689,8 +689,8 @@ void main() {
 
   test('word slashes and explicit paths keep their meaning through the configured route', () async {
     for (final (text, shown) in [
-      ('热茶/冷茶；晴天/雨天', '热茶/冷茶；晴天/雨天'),
-      ('看/账本/备忘.txt；在/home/a；在/tmp/b。', '看•••；在•••；在•••。'),
+      ('Hot tea/Cold tea; sunny/rainy', 'Hot tea/Cold tea; sunny/rainy'),
+      ('View/Ledger/Notes.txt; at /home/a; at /tmp/b.', 'View/Ledger/Notes.txt; at •••; at •••.'),
     ]) {
       final usage = _Usage();
       final bodies = <Map<String, dynamic>>[];

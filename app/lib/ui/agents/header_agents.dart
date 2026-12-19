@@ -1,5 +1,5 @@
-// The chat header's multi-agent pieces (DSH Web shows
-// them in its session header: the lineage breadcrumb, 「N 个子代理」 and the
+// The chat header's multi-agent pieces (KH Go Web shows
+// them in its session header: the lineage breadcrumb, "N subagents" and the
 // Agent Teams action).
 //
 // Each piece reads the current conversation itself, so the header only places
@@ -28,14 +28,14 @@ final _currentAgentsProvider = Provider.autoDispose<(String, HeaderAgents)?>((re
   return (sessionId, ref.watch(headerAgentsProvider(sessionId)));
 });
 
-/// The left key: [menu] (the drawer), or 「‹ 上级对话」 in a subagent
+/// The left key: [menu] (the drawer), or "‹ Parent conversation"  in a subagent
 /// conversation.
 class HeaderLeadSlot extends ConsumerWidget {
   const HeaderLeadSlot({super.key, required this.menu, this.back});
 
   final Widget menu;
 
-  /// The page this chat was opened over (伙伴小屋): its 「‹」 replaces the menu.
+  /// The page this chat was opened over (Companion Cabin): its "‹"  replaces the menu.
   final HeaderBack? back;
 
   @override
@@ -53,7 +53,7 @@ class HeaderLeadSlot extends ConsumerWidget {
 typedef HeaderBack = ({String label, VoidCallback onTap});
 
 /// The title pill's first line: a subagent conversation is named by the task
-/// its parent gave it (its creation label, as DSH Web's breadcrumb does).
+/// its parent gave it (its creation label, as KH Go Web's breadcrumb does).
 class HeaderTitleText extends ConsumerWidget {
   const HeaderTitleText(this.title, {super.key, this.style});
 
@@ -98,7 +98,7 @@ class HeaderTrailingSlot extends ConsumerWidget {
   }
 }
 
-/// 「‹ 上级对话标题」:回到派出这个子代理的对话。
+///  "‹ Parent conversation title": go back to the conversation that spawned this subagent.
 class HeaderBackKey extends ConsumerWidget {
   const HeaderBackKey({super.key, required this.parent});
 
@@ -109,7 +109,7 @@ class HeaderBackKey extends ConsumerWidget {
       HeaderBackPill(label: parent.parentTitle, onTap: () => selectConversation(ref, parent.address.parentSessionId));
 }
 
-/// 「‹ 标题」 in the header's lead slot.
+/// '‹ Title' in the header's lead slot.
 class HeaderBackPill extends StatelessWidget {
   const HeaderBackPill({super.key, required this.label, required this.onTap});
 
@@ -161,7 +161,7 @@ class HeaderBackPill extends StatelessWidget {
 }
 
 /// The agents capsule: the team (members) when the Agent Teams bundle is on,
-/// else the subagents (「N 个子代理」; on a phone the compact form DSH Web
+/// else the subagents ("N subagents"; on a phone the compact form KH Go Web
 /// also uses in a narrow header: glyph + count). A breathing dot on the glyph
 /// while any of them runs.
 class HeaderAgentsKey extends StatelessWidget {

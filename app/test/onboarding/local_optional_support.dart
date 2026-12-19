@@ -14,7 +14,7 @@ const bundled = 'r5-dsh0.2.1-rc.2-node24.22.1-ubuntu24.04.5-b3f6c96ee2f2';
 /// Android's report of a phone without the runtime.
 const missingStatus = RuntimeStatus(phase: RuntimePhase.notInstalled, bundledVersion: bundled, abi: 'arm64-v8a');
 
-/// Installed and stopped (打开 App 时自动启动 off).
+/// Installed and stopped (Auto-start when opening App off).
 const stoppedStatus = RuntimeStatus(
   phase: RuntimePhase.installed,
   bundledVersion: bundled,

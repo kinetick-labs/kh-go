@@ -15,18 +15,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-/// A 酒馆助手 export: a folder with one script, and one script on its own.
+/// A Tavern assistant export: a folder with one script, and one script on its own.
 final _export = jsonEncode([
   {
     'type': 'folder',
     'id': 'f1',
-    'name': '工具',
+    'name': 'Tools',
     'enabled': true,
     'scripts': [
-      {'type': 'script', 'id': 's2', 'name': '掷骰', 'enabled': true, 'content': 'y'},
+      {'type': 'script', 'id': 's2', 'name': 'Roll dice', 'enabled': true, 'content': 'y'},
     ],
   },
-  {'type': 'script', 'id': 's1', 'name': '状态栏', 'enabled': true, 'content': 'x'},
+  {'type': 'script', 'id': 's1', 'name': 'Status bar', 'enabled': true, 'content': 'x'},
 ]);
 
 Future<List<List<TavernChatFile>>> _open(WidgetTester tester, PreviewTavern tavern) async {
@@ -67,17 +67,17 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-scripts-import')));
     await tester.pumpAndSettle();
-    expect(find.text('2 个脚本加入了脚本库'), findsOneWidget);
-    expect(find.text('工具'), findsOneWidget);
-    expect(find.text('状态栏'), findsOneWidget);
+    expect(find.text('Added 2 scripts to the library'), findsOneWidget);
+    expect(find.text('Tools'), findsOneWidget);
+    expect(find.text('Status bar'), findsOneWidget);
 
     // Off: it says so, and the chat no longer runs it.
     await tester.tap(find.byKey(const ValueKey('tavern-script-s1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('停用'));
+    await tester.tap(find.text('Turn off'));
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-script-s1')), matching: find.text('关')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-script-s1')), matching: find.text('Off')),
       findsOneWidget,
     );
     expect([for (final s in (await tavern.chatScripts('c')).scripts) s.owner.scriptId], ['s2']);
@@ -85,22 +85,22 @@ void main() {
     // Exported as the engine gives it.
     await tester.tap(find.byKey(const ValueKey('tavern-script-s1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出'));
+    await tester.tap(find.text('Export'));
     await tester.pumpAndSettle();
-    expect(shared.single.single.fileName, '状态栏.json');
+    expect(shared.single.single.fileName, 'Status bar.json');
     expect(jsonDecode(utf8.decode(shared.single.single.bytes)), containsPair('enabled', false));
 
     // A folder opens on its own scripts.
     await tester.tap(find.byKey(const ValueKey('tavern-script-f1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('打开文件夹'));
+    await tester.tap(find.text('Open folder'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-script-s2')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-script-s2')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-script-s2')), findsNothing);
     expect(tavernScriptCount(await tavern.listGlobalScripts()), 1);

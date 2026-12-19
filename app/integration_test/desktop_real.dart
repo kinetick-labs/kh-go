@@ -114,7 +114,7 @@ Future<bool> _walk() async {
 
   await step('the app starts and the first run opens', () async {
     _facts['bundled node'] = LocalHostPlace.ofThisComputer().bundledNode;
-    await _until(() => _texts().contains('欢迎使用 DSH Go'), 60, 'the welcome of the first run');
+    await _until(() => _texts().contains('欢迎使用 KH Go'), 60, 'the welcome of the first run');
     return {'language': Platform.localeName};
   });
 

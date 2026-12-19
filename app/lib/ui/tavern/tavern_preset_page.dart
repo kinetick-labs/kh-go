@@ -1,4 +1,4 @@
-// 资源库 › 预设 › one preset: its numbers (context, reply length, temperature), its prefill (the text a
+// Library › Presets › one preset: its numbers (context, reply length, temperature), its prefill (the text a
 // reply starts from, and whether it goes in the reply or the thinking), and
 // its prompts in the order they are sent: each opened to edit its text,
 // switched on or off, the order changed by dragging, as the engine edits them.
@@ -388,7 +388,7 @@ class _PromptSheetState extends ConsumerState<_PromptSheet> {
         messenger?.showBriefNotice(issue.message);
       }
     } on TavernPresetImportError catch (e) {
-      messenger?.showBriefNotice(e.issues.map((issue) => issue.message).join('；'));
+      messenger?.showBriefNotice(e.issues.map((issue) => issue.message).join(';'));
     } on Object catch (e) {
       messenger?.showBriefNotice('$e'.split('\n').first);
     }

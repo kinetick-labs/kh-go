@@ -380,7 +380,7 @@ void main() {
     expect(platform.downloads, isEmpty);
     expect(engine.enabled, isFalse);
     expect(events.single.kind, VoiceModelEventKind.failed);
-    expect(s.wanted, isFalse, reason: 'a failure waits for 重试, it does not loop');
+    expect(s.wanted, isFalse, reason: 'a failure waits for Retry, it does not loop');
   });
 
   test('cancel stops the download, keeps the files and forgets the wish', () async {
@@ -555,7 +555,7 @@ void main() {
     expect(platform.fetched, 0, reason: 'nothing comes over the network');
     expect(part.existsSync(), isFalse);
     expect(files.complete(assets), isTrue);
-    expect(events.map((e) => e.kind), [VoiceModelEventKind.ready], reason: 'nothing left to download: no 继续下载 notice');
+    expect(events.map((e) => e.kind), [VoiceModelEventKind.ready], reason: 'nothing left to download: no Continue download notice');
   });
 
   test('the wish waits for the engine and starts when it connects', () async {
@@ -577,7 +577,7 @@ void main() {
     expect(platform.downloads, isEmpty);
   });
 
-  test('an engine-side failure maps to a reason and asks for 重试', () async {
+  test('an engine-side failure maps to a reason and asks for Retry', () async {
     platform.failWith = VoiceDownloadError.http;
     engine.afterPrepare = [
       {
@@ -646,7 +646,7 @@ void main() {
     expect(platform.notices.last, (null, null));
   });
 
-  group('重新下载', () {
+  group('Download again', () {
     /// The model in place, ready, each file marked so a replacement shows.
     Future<(ProviderContainer, VoiceModelFiles, List<VoiceModelAsset>)> ready() async {
       final c = container();
@@ -711,7 +711,7 @@ void main() {
       expect(events.first.bytes, _total, reason: 'the whole model comes again');
     });
 
-    test('a failed download keeps the model and offers 重试 for the same thing', () async {
+    test('a failed download keeps the model and offers Retry for the same thing', () async {
       final (c, files, assets) = await ready();
       final events = <VoiceModelEvent>[];
       c.read(voiceModelProvider.notifier).events.listen(events.add);

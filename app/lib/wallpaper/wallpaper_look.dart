@@ -1,14 +1,14 @@
-// 壁纸上的字怎么保证读得清：一条亮度界限，两头各管一半。
+// How to keep text on wallpaper readable: one brightness threshold, each end handles half.
 //
-//   壁纸那头（wallpaper_render.dart）：每一小格背景都烘到界限之内 —— 浅色不暗于、深色不亮于
-//   「二级文字恰好 4.6:1」的亮度（深色按卡片、胶囊那层薄白算，卡片里的字也够）。不够的格子叠一层页面色（浅色是晨雾、深色是石板），只叠到
-//   刚好够，再扩散、抹匀成渐变；顶上（状态栏 + 顶栏）和底下（输入区 + 导航条）的界限更靠近
-//   页面本色，所以那两条在需要时会自己长出一层渐变遮罩。
+//   Wallpaper side (wallpaper_render.dart): every small grid background is baked within bounds — light is no darker than, dark is no brighter than
+//   the brightness of "secondary text at exactly 4.6:1" (in dark mode it is calculated against the thin white layer of cards and capsules, and text inside cards is sufficient too). Cells that fall short get a page-color overlay (Morning Mist in light, Slate in dark), overlaid only until
+//   just enough, then spreads and smooths into a gradient; the boundaries at the top (status bar + top bar) and bottom (input area + navigation bar) are closer
+//   the page's own color, so those two grow a gradient mask themselves when needed.
 //
-//   文字那头（guardTheme）：比二级文字还淡的颜色（三级文字、主色、状态色）在壁纸上挪一点
-//   明度，挪到对这条界限也有 4.6:1。主文字和二级文字本来就够。
+//   On the text side (guardTheme): colors lighter than secondary text (tertiary text, primary, status colors) shift a bit on the wallpaper
+//   lightness, moving it also gives 4.6:1 against this boundary. Primary and secondary text already pass.
 //
-// 4.6 而不是 4.5：留一点给 8 位取整和合成。
+// 4.6 instead of 4.5: leave a little room for 8-bit rounding and compositing.
 
 import 'dart:math' as math;
 

@@ -3,7 +3,7 @@
 // - Geometry: three equal columns, equal gaps, equal padding; square previews
 //   whose 2 × 2 tiles sit at equal insets on every side; labels centred under
 //   their previews.
-// - Behaviour: the default (扁平双色) is selected first; a tap selects and stores.
+// - Behaviour: the default (Flat two-tone) is selected first; a tap selects and stores.
 // - Narrow phone at large text: nothing overflows.
 // - Goldens in a settings card, light and dark.
 //
@@ -31,7 +31,7 @@ Widget _page({double textScale = 1}) => Builder(
         alignment: Alignment.topCenter,
         child: Padding(
           padding: EdgeInsets.only(top: 24),
-          child: SettingsSection(title: '功能图标', children: [TileStylePicker()]),
+          child: SettingsSection(title: 'Feature icons', children: [TileStylePicker()]),
         ),
       ),
     ),
@@ -97,14 +97,14 @@ void main() {
     await tester.pump();
 
     expect(TileStyle.values.first, TileStyle.duotone);
-    expect(tester.getSemantics(find.bySemanticsLabel('扁平双色')).flagsCollection.isSelected, Tristate.isTrue);
-    expect(tester.getSemantics(find.bySemanticsLabel('极简几何')).flagsCollection.isSelected, Tristate.isFalse);
+    expect(tester.getSemantics(find.bySemanticsLabel('Duotone')).flagsCollection.isSelected, Tristate.isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Geometric')).flagsCollection.isSelected, Tristate.isFalse);
 
-    await tester.tap(find.text('极简几何'));
+    await tester.tap(find.text('Geometric'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(TileStylePicker)));
     expect(container.read(tileStyleProvider), TileStyle.geometric);
-    expect(tester.getSemantics(find.bySemanticsLabel('极简几何')).flagsCollection.isSelected, Tristate.isTrue);
+    expect(tester.getSemantics(find.bySemanticsLabel('Geometric')).flagsCollection.isSelected, Tristate.isTrue);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('tile_style'), 'geometric');
     // The ring is drawn inside the edge: choosing moves nothing.
@@ -112,7 +112,7 @@ void main() {
       find.descendant(of: find.byKey(const ValueKey('tile-style-duotone')), matching: find.byType(FeatureTile)).first,
     );
     final before = (_preview(tester, TileStyle.duotone), firstTile());
-    await tester.tap(find.text('扁平双色'));
+    await tester.tap(find.text('Duotone'));
     await tester.pumpAndSettle();
     expect((_preview(tester, TileStyle.duotone), firstTile()), before);
     handle.dispose();

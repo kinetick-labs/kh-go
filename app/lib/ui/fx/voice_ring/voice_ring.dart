@@ -24,30 +24,30 @@ export 'aura.dart' show auraSpectrum;
 export 'frame.dart' show SpectrumStop;
 export 'voice.dart' show VoiceRingEmotion, VoiceRingLevel;
 
-/// 光环的画法：`ring` 一条带光谱的玻璃光带；`mono` 两圈灰色管子，有声音时张开成转动的球。
+/// Halo rendering: `ring` is a glassy light band with a spectrum; `mono` is two gray tubes that open into a rotating sphere when there is sound.
 enum VoiceRingType { ring, mono }
 
-/// 对话状态：
-/// - `idle` 等人开口：不听输入，很慢地漂；
-/// - `listening` 轮到用户：跟着 [VoiceRing.level]（通常是麦克风）；
-/// - `speaking` 轮到助手：跟着 [VoiceRing.level]（通常是朗读播放）；
-/// - `processing` 在想：不听输入，各自的「干活」动作（光谱转圈、高光扫过）。
+/// Conversation status:
+/// - `idle` waiting for someone to speak: not listening to input, drifting very slowly;
+/// - `listening` when it's the user's turn: follows [VoiceRing.level] (usually the microphone);
+/// - `speaking` when it's the assistant's turn: follows [VoiceRing.level] (usually read-aloud playback);
+/// - `processing` is thinking: ignores input, each has its own "working"  action (spectrum spin, highlight sweep).
 enum VoiceRingState { idle, listening, speaking, processing }
 
-/// 深浅：`auto` 跟 `Theme.of(context).brightness`。
+/// Light/dark: `auto` follows `Theme.of(context).brightness`.
 enum VoiceRingTheme { auto, dark, light }
 
-/// 光环的颜色：`ring` 的光谱，和一个可选的整体染色（作者的 `color`）。
+/// Halo color: the spectrum of `ring`, plus an optional overall tint (the author's `color`).
 @immutable
 class VoiceRingPalette {
   const VoiceRingPalette({required this.spectrum, this.tint});
 
-  /// 作者原版的光谱：珊瑚、粉、紫、蓝。
+  /// The author's original spectrum: coral, pink, purple, blue.
   static const VoiceRingPalette original = VoiceRingPalette(spectrum: auraSpectrum);
 
-  /// 跟主题色走：作者的光谱换成主色相邻的几种色相（作者给情绪换色的同一套算法，
-  /// 左右各摆 36°），再在 OKLab 里把彩度压到 0.65；灰主题（石墨）只留一点颜色。
-  /// 明暗沿用作者每一档自己的亮度，所以光带的冷暖起伏还在。
+  /// Follow theme color: the author's spectrum is replaced with hues adjacent to the primary (the same algorithm the author uses to recolor emotions,
+  /// 36° to each side), then in OKLab reduce chroma to 0.65; the gray theme (graphite) keeps only a little color.
+  /// Light and dark follow each author tier's own brightness, so the warm-cool undulation of the light band remains.
   factory VoiceRingPalette.of(ColorScheme scheme) {
     final p = scheme.primary;
     final r = p.r * 255;
@@ -61,10 +61,10 @@ class VoiceRingPalette {
     return VoiceRingPalette(spectrum: gradeSpectrum(themed, chroma: 0.65 * (0.18 + 0.82 * colourful)));
   }
 
-  /// `[offset 0–1, r, g, b(0–255)]`，从正上方顺时针读，最后一档回到第一档。
+  /// `[offset 0–1, r, g, b(0–255)]`, read clockwise from directly above; the last stop returns to the first.
   final List<SpectrumStop> spectrum;
 
-  /// 整体染色：`ring` 的光谱往它靠 85%，`mono` 的灰管换成它的明暗。
+  /// Overall tint: the `ring` spectrum shifts 85% toward it; `mono`'s gray tube takes its light/dark.
   final Color? tint;
 
   @override
@@ -75,14 +75,14 @@ class VoiceRingPalette {
   int get hashCode => Object.hash(tint, Object.hashAll(spectrum));
 }
 
-/// 会听的光环（Libraries.dev Voice ring 的移植）。
+/// A voice ring that listens (a port of Libraries.dev Voice ring).
 ///
-/// 只画，不开麦克风：[level] 由外面给，每帧读一次。App 的通话电平是 dB 映射过的，
-/// 先过 [VoiceRingLevel.mic] / [VoiceRingLevel.playback] 再给它。
+/// Draw only, no microphone: [level] comes from outside and is read once per frame. The app's call level is dB-mapped,
+/// Pass through [VoiceRingLevel.mic] / [VoiceRingLevel.playback] first, then give it.
 ///
-/// 布局占 [size]×[size]；给了 [direction] 时会朝那边倾、画到盒子外面去（最多到屏幕
-/// 边缘前 32 像素），盒子本身不变。系统「减弱动态」时环境动作全停，只有声音还会让它
-/// 变大变亮，和作者一样；没声音可跟时只画一张静止帧。
+/// The layout occupies [size]×[size]; when [direction] is given, it tilts that way and draws outside the box (up to the screen
+/// the first 32 pixels before the edge), the box itself does not change. With the system's "Reduce Motion" on, ambient motion stops completely; only sound still makes it
+/// Grows bigger and brighter, like the author; when there's no sound to follow, draw a single still frame.
 class VoiceRing extends StatefulWidget {
   const VoiceRing({
     super.key,
@@ -102,33 +102,33 @@ class VoiceRing extends StatefulWidget {
 
   final VoiceRingType type;
 
-  /// 状态切换是缓过去的，不会跳。
+  /// State transitions ease over; they do not jump.
   final VoiceRingState state;
 
-  /// 逻辑像素，按 200 设计。
+  /// Logical pixels, designed at 200.
   final double size;
 
-  /// 0–1 的音量，每帧读一次；`listening` / `speaking` 才听。
+  /// Volume from 0–1, read once per frame; only listens when `listening` / `speaking`.
   final double Function()? level;
 
-  /// 输入增益，安静的来源调高。
+  /// Input gain; boost quiet sources.
   final double sensitivity;
 
-  /// 时钟倍速。
+  /// Clock speed.
   final double speed;
 
   final VoiceRingTheme theme;
 
-  /// 情绪：颜色缓缓染进来、互相交叉淡变，null 时淡出。
+  /// Mood: colors slowly bleed in and cross-fade into each other; fades out when null.
   final VoiceRingEmotion? emotion;
 
-  /// 声音从哪边来，−1 左 … 1 右；有声音时朝那边倾，静下来回中间。null 不倾。
+  /// Which side the sound comes from, −1 left... 1 right; when there is sound, lean that way, and return to center when quiet. null means no lean.
   final double? direction;
 
-  /// null 时跟主题色（[VoiceRingPalette.of]）；[VoiceRingPalette.original] 是作者原色。
+  /// When null, follows the theme color ([VoiceRingPalette.of]); [VoiceRingPalette.original] is the author's original color.
   final VoiceRingPalette? palette;
 
-  /// 停在当前帧。
+  /// Stops at current frame.
   final bool paused;
 
   final String? semanticLabel;

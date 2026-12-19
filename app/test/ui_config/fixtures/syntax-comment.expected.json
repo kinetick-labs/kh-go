@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "第 2 行第 3 列：不支持注释"
+      "message": "Line 2, column 3: Comments aren’t supported"
     }
   ]
 }

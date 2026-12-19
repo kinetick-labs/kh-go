@@ -1,4 +1,4 @@
-// Whale Island ("鲸屿") entry surfaces: the About page card, the Settings Hub
+// Whale Island ("Whale Island") entry surfaces: the About page card, the Settings Hub
 // banner and the keepsake medallion.
 //
 // Both entries are plain native rows — cover thumbnail, title, subtitle,
@@ -31,7 +31,7 @@ import '../common/app_sheet.dart' show SheetGroup;
 import 'settings_widgets.dart' show SettingsTile;
 import 'voxel_badge.dart';
 
-/// Identity hue for the Whale Island row. 2 (藕荷) is the one tint no group on
+/// Identity hue for the Whale Island row. 2 (lilac) is the one tint no group on
 /// the Settings Hub uses, so the row reads as its own thing without shouting.
 const whaleIslandHue = 2;
 

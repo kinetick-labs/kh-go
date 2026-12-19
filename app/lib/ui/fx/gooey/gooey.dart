@@ -1,7 +1,7 @@
 // Portions derived from Libraries.dev Gooey (https://github.com/Jakubantalik/Libraries.dev), MIT, Copyright (c) 2026 Jakub Antalik. See THIRD_PARTY_NOTICES.md.
 
-/// 液态融合(Libraries.dev Gooey 的移植):`Liquid` 组 + `LiquidItem` 片,
-/// morph 融合分裂、move 拖尾拉伸、bend 拖动弯曲。
+/// Liquid merge (port of Libraries.dev Gooey): `Liquid` group + `LiquidItem` piece,
+/// morph merges and splits, move stretches with a trail, bend curves while dragging.
 library;
 
 export 'liquid.dart';

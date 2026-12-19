@@ -45,7 +45,7 @@ void main() {
       // 80 lines of yours: more than the first page of 60 the chat reads.
       await tester.runAsync(() async {
         for (var i = 1; i <= 80; i++) {
-          await tavern.sendOnly(chat, '第$i句话，这是一段足够长的话，好让每一行都占些地方。');
+          await tavern.sendOnly(chat, 'Sentence $i, this is a long enough sentence so that each line takes up some space.');
         }
       });
       tester.view.physicalSize = const Size(390, 844) * 2;
@@ -64,12 +64,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final target = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.startsWith('第$n句话'));
+      final target = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.startsWith('Sentence $n'));
       expect(target, findsNothing); // not built: paged back to, or off screen
 
       unawaited(Navigator.of(tester.element(find.byType(TavernChatPage))).push(TavernSearchPage.route(chat)));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '第$n句话，');
+      await tester.enterText(find.byType(TextField), 'Sentence $n,');
       await tester.pump(const Duration(milliseconds: 300));
       await _settle(tester);
       final hit = find.byWidgetPredicate(

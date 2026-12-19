@@ -24,13 +24,13 @@ void main() {
       await show(
         const SessionUsage(pressureTokens: 840, projectedTokens: 400, contextWindow: 1000, messageTokens: 300),
       );
-      expect(find.text('预计下次请求'), findsOneWidget);
+      expect(find.text('Estimated next request'), findsOneWidget);
       expect(find.text('40%'), findsOneWidget);
       expect(find.text('400 / 1K'), findsOneWidget);
-      expect(find.text('累计输入'), findsOneWidget);
+      expect(find.text('Total input'), findsOneWidget);
 
       await show(const SessionUsage(pressureTokens: 840, contextWindow: 1000));
-      expect(find.text('上次请求'), findsOneWidget);
+      expect(find.text('Last request'), findsOneWidget);
       expect(find.text('84%'), findsOneWidget);
       expect(find.text('840 / 1K'), findsOneWidget);
 

@@ -1,5 +1,5 @@
 // Picker sheet for binding an existing companion-full session on the active
-// host back into 伙伴小屋. Lists non-blank companion sessions (including archived
+// host back into Companion Cabin. Lists non-blank companion sessions (including archived
 // ones), excludes forks/subagents and sessions bound to another companion.
 
 import 'dart:async';

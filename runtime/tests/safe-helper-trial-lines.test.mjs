@@ -127,7 +127,7 @@ test('trial keeps bounded line prefixes without losing a later login marker', t 
   run.exit();
   assert.equal(run.status, 0);
   assert.equal(run.stdout.includes('warning: '), true);
-  assert.equal(run.stdout.includes('…'), true);
+  assert.equal(run.stdout.includes('...'), true);
   assert.equal(run.stdout.includes('fixture-only'), false);
   assert.ok(run.stdout.length < 3000, 'a single unterminated line must not grow the failure tail');
 });

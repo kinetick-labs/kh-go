@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import 'support/t24_engine_harness.dart' show t24Card, t24Preset;
 
 const _bom = <int>[0xef, 0xbb, 0xbf];
-const _text = '海🌊';
+const _text = 'Sea🌊';
 const _question = 'BOM QUESTION';
 final _at = DateTime.utc(2026, 11, 11);
 final _first = jsonEncode(_chunk(content: 'FIRST'));
@@ -52,7 +52,7 @@ void main() {
       final done = _expectCompleted(events);
 
       // First defect-specific oracle, after common successful completion.
-      // The parent produces FIRST海🌊 with the same one POST and stop Done.
+      // The parent produces FIRST sea🌊 with the same one POST and stop Done.
       // A missing terminal, HTTP error or timeout does not reproduce this.
       expect(events.whereType<TavernTextDelta>().map((delta) => delta.text).join(), _text);
       await _expectStoredSuccess(h, done, _text);

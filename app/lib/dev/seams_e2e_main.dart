@@ -1,5 +1,5 @@
 // Development entry point (plugin seats end to end): the real app, with its
-// on-device engine swapped for a DSH reached through `adb reverse` — a staged
+// on-device engine swapped for a KH Go reached through `adb reverse` — a staged
 // runtime (route guard + dsh-go-bridge) running on the build machine. Not part
 // of any release.
 //

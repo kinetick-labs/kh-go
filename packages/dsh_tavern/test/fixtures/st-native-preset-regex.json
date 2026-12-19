@@ -2,7 +2,7 @@
   {
     "id": "rx-a",
     "name": "DSHRXPRESETA",
-    "coverage": "原生预设 regex 激活/阶段 smoke；同一 chat 的 A 启用、A 只禁 P、空 B、返回 A；不作 full rawEqual",
+    "coverage": "Native preset regex activation/stage smoke; same chat: A enabled, A with only P disabled, empty B, back to A; no full rawEqual",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -20,7 +20,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }
@@ -361,7 +361,7 @@
   {
     "id": "rx-b",
     "name": "DSHRXPRESETB",
-    "coverage": "原生预设 regex 激活/阶段 smoke；同一 chat 的 A 启用、A 只禁 P、空 B、返回 A；不作 full rawEqual",
+    "coverage": "Native preset regex activation/stage smoke; same chat: A enabled, A disables only P, empty B, back to A; no full rawEqual",
     "recordingStatus": "unrecorded",
     "generationType": "normal",
     "card": {
@@ -379,7 +379,7 @@
         "post_history_instructions": "",
         "alternate_greetings": [],
         "tags": [],
-        "creator": "DSH synthetic fixture",
+        "creator": "KH Go synthetic fixture",
         "character_version": "1",
         "extensions": {}
       }

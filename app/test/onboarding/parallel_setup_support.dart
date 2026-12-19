@@ -167,25 +167,25 @@ Future<GateRig> pumpGate(
   return GateRig(fake, account, ProviderScope.containerOf(tester.element(find.byType(RootGate))), starts);
 }
 
-/// 外观's 继续, then 跳过 on 想让 DSH Go 帮你做哪些事: on to what comes next.
+/// Appearance's Continue, then Skip on What would you like KH Go to help with: on to what comes next.
 Future<void> pastAppearance(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
-  await tester.tap(find.widgetWithText(TextButton, '跳过'));
+  await tester.tap(find.widgetWithText(TextButton, 'Skip'));
   await frames(tester);
 }
 
-/// On the choice: 「本机」 is suggested on a roomy phone; 继续. Then, unless
-/// [atSlim] (or the notice is kept over it), 要精简一点吗 keeps 完整: on to 外观.
+/// On the choice:  "This phone"  is suggested on a roomy phone; Continue. Then, unless
+/// [atSlim] (or the notice is kept over it), Slim it down? keeps Full: on to Appearance.
 Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false, bool atSlim = false}) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
   if (keepNotice) return;
   await closeUsagePrivacyNotice(tester);
   if (!atSlim) await keepEverything(tester);
 }
 
-/// 要精简一点吗: 继续 with 完整.
+/// Want it more concise: continue with full.
 Future<void> keepEverything(WidgetTester tester) async {
   await tester.tap(find.byKey(const ValueKey('slim-continue')));
   await frames(tester);
@@ -193,7 +193,7 @@ Future<void> keepEverything(WidgetTester tester) async {
 
 Future<void> closeUsagePrivacyNotice(WidgetTester tester) async {
   await tester.tap(
-    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('关闭')),
+    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('Close')),
   );
   await frames(tester);
 }

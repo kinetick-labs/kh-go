@@ -238,7 +238,7 @@ void main() {
     transport.readHook = () async => throw StateError('unavailable');
     expect(await controller.save(controller.generation, VoiceScribeField.language, 'zh'), isTrue);
     expect(controller.data!.language, 'zh');
-    expect(controller.error, contains('已保存'));
+    expect(controller.error, contains('Saved'));
   });
 
   test('old refresh and old plugin generation cannot publish or write', () async {

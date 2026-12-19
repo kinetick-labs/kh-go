@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import 'support/t24_engine_harness.dart' show t24Card, t24Preset;
 
-const _text = '海🌊';
+const _text = 'Sea🌊';
 const _question = 'UTF8 QUESTION';
 final _at = DateTime.utc(2026, 11, 10, 23);
 final _content = jsonEncode(_chunk(content: _text));

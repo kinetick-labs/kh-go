@@ -40,17 +40,17 @@ class PerformanceSnapshot {
   Map<String, Object?> toMap() => {'available': available, 'loaded': loaded, 'device': device, 'thermal': thermal};
 }
 
-/// 屏幕刷新率(设置 → 性能)。有些系统把第三方 App 默认压在 60Hz;App 一旦声明
-/// 自己管刷新率,系统就会把开关显示成「应用内设置」——所以这里必须真的给用户一个
-/// 选择,包括「跟随系统」把决定权还回去。
+/// Screen refresh rate (Settings → Performance). Some systems cap third-party apps at 60Hz by default; once the app declares
+/// If you manage the refresh rate yourself, the system shows the switch as "In-app settings" — so here you must actually give the user a
+/// Selection, including "Follow system" to hand the decision back.
 enum RefreshRateMode {
-  /// 动画、滚动、流式输出时用屏幕最高刷新率;停下来交回系统。
+  /// Use the screen's highest refresh rate during animation, scrolling, and streaming output; hand control back to the system when stopped.
   auto,
 
-  /// 一直用最高刷新率。
+  /// Always use the highest refresh rate.
   max,
 
-  /// 不声明偏好,完全由系统的刷新率设置决定。
+  /// Does not declare a preference; determined entirely by the system refresh rate setting.
   system,
 }
 
@@ -74,19 +74,19 @@ class PerformancePrefs {
   final bool? blur;
   final bool? animations;
 
-  /// 灵动动效(见 `AppMotion.fluid`)。
+  /// Fluid motion (see `AppMotion.fluid`).
   final bool? fluid;
 
-  /// 渐进边缘模糊(见 `AppMotion.progressiveBlur`)。
+  /// Progressive edge blur (see `AppMotion.progressiveBlur`).
   final bool? progressiveBlur;
 
-  /// 思考与执行状态文字扫光(见 `AppMotion.textShimmer`)。
+  /// Shimmer on thinking and execution status text (see `AppMotion.textShimmer`).
   final bool? textShimmer;
 
-  /// 标题与状态切换字符解码出场(见 `AppMotion.textScramble`,默认关闭)。
+  /// Titles and status transitions enter with character decoding (see `AppMotion.textScramble`, off by default).
   final bool? textScramble;
 
-  /// 弹出与展开工具栏弹簧动效(见 `AppMotion.dynamicToolbar`)。
+  /// Spring animation for showing and expanding the toolbar (see `AppMotion.dynamicToolbar`).
   final bool? dynamicToolbar;
   final RefreshRateMode refreshRate;
 
@@ -177,19 +177,19 @@ class PerformanceDefaults {
   final bool blur;
   final bool reduceMotion;
 
-  /// 灵动档:动效没关,且用户选了或当前档位默认开(低端机、发热时默认关)。
+  /// Dynamic tier: animations are not off, and the user selected it or the current tier defaults to on (defaults off on low-end devices and when hot).
   final bool fluidMotion;
 
-  /// 渐进边缘模糊:模糊与动效都未关时按档位或覆盖生效。
+  /// Progressive edge blur: applies by level or override when neither blur nor motion is disabled.
   final bool progressiveBlur;
 
-  /// 思考与执行状态文字扫光。
+  /// Shimmer sweep for thinking and execution status text.
   final bool textShimmer;
 
-  /// 标题与状态切换字符解码出场(默认关闭,保留原效果)。
+  /// Character-decode entrance for title and status switches (off by default; preserves the original effect).
   final bool textScramble;
 
-  /// 弹出与展开工具栏弹簧过渡。
+  /// Spring transition for popping out and expanding the toolbar.
   final bool dynamicToolbar;
   final bool petEnabled;
   final bool autoStartLocal;

@@ -11,7 +11,7 @@ import 'memory_workspace.dart';
 
 export 'memory_workspace.dart';
 
-/// Overrides that put [workspace] behind the 文件 page and previews.
+/// Overrides that put [workspace] behind the Files page and previews.
 List<Override> workspaceOverrides(MemoryWorkspace workspace, {bool knownRoot = true, HostConnection? connection}) => [
   workspaceSourceProvider.overrideWith((ref, id) => workspace),
   workspaceRootProvider.overrideWith((ref, id) => knownRoot ? workspace.root : null),
@@ -40,14 +40,14 @@ Widget filesApp(
 /// A small project used by the page tests and goldens.
 MemoryWorkspace sampleWorkspace() => MemoryWorkspace(
   files: {
-    'README.md': '# 登录演示\n\n一个最小的 Flutter 登录页。\n\n## 运行\n\nflutter pub get\nflutter run\n',
+    'README.md': '# Login Demo\n\nA minimal Flutter login page.\n\n## Run\n\nflutter pub get\nflutter run\n',
     'pubspec.yaml': 'name: login_demo\nversion: 1.0.0\n',
     '.gitignore': 'build/\n.dart_tool/\n',
     'lib/main.dart': "import 'package:flutter/material.dart';\n\nvoid main() => runApp(const App());\n",
     'lib/login_page.dart': 'class LoginPage {}\n',
     'test/login_test.dart': 'void main() {}\n',
-    'out/销售报告.pdf': '%PDF-1.7',
-    'out/sales.csv': '地区,一月,二月\n华东,120,132\n华南,98,101\n',
+    'out/sales-report.pdf': '%PDF-1.7',
+    'out/sales.csv': 'Region,January,February\nEast China,120,132\nSouth China,98,101\n',
     'out/chart.png': 'png',
     'notes 2.txt': 'two',
     'notes 10.txt': 'ten',

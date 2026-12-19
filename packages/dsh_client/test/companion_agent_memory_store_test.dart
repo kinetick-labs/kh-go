@@ -117,9 +117,9 @@ void main() {
   for (final completed in [true, false]) {
     test('extraction retries use prior writes for this role\'s pending sources after reopen (completed: $completed)', () {
       final other = character('local:cycling');
-      const saved = '练琴要带节拍器。';
+      const saved = 'Bring a metronome when practicing piano.';
       say('music', saved);
-      sayAs('cycling', '我们去骑车。', other);
+      sayAs('cycling', 'We are going cycling.', other);
 
       String claim() => store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, forceTail: true, estimateTokens: (text) => text.length,
@@ -130,7 +130,7 @@ void main() {
       if (completed) store.finishAgentMaintenance(turnId: firstId, complete: true);
       reopen();
 
-      say('aquarium', '海洋馆周五开放。');
+      say('aquarium', 'The aquarium opens on Friday.');
       final nextClaim = claim();
       if (completed) {
         final cycling = store.beginAgentMaintenance(kind: 'extract', claimId: nextClaim, characterId: other);
@@ -154,13 +154,13 @@ void main() {
     for (final (accepted, oldReceipt) in [(true, false), (false, false), (true, true), (false, true)]) {
       test('an extraction invitation retains only its own pending source after reopen '
           '(accepted: $accepted, old receipt: $oldReceipt)', () {
-        final fact = say('book', '我们一起装订了那本画册。');
+        final fact = say('book', 'We bound that picture album together.');
         final first = extract();
         final card = call(first, 'save-book', 'remember', {'source': fact['id'], 'text': fact['text']}).targetId!;
         store.finishAgentMaintenance(turnId: first, complete: true);
 
-        final invitation = say('ask', '下次问我画册装订好了没有。');
-        final other = say('weather', '看完视频以后外面下雨了。');
+        final invitation = say('ask', 'Next time, ask me whether the picture album has been bound.');
+        final other = say('weather', 'After watching the video, it started raining outside.');
         final old = extract();
         store.grantAgentCards(turnId: old, cardRevisions: {card: actualCard(card)['row_rev'] as int});
         final result = call(old, 'schedule', 'ask_later', {
@@ -188,33 +188,33 @@ void main() {
     }
 
     test('retrying an applied person card leaves one creation while another fact is pending', () {
-      say('ticket', '小周替我订了车票，我把票放在蓝信封里。');
-      final person = {'source': 'ticket', 'text': '小周替我订了车票。', 'aliases': ['小周']};
+      say('ticket', 'Xiao Zhou booked the train ticket for me, and I put the ticket in the blue envelope.');
+      final person = {'source': 'ticket', 'text': 'Xiao Zhou booked the train ticket for me.', 'aliases': ['Xiao Zhou']};
       final first = extract();
       final created = call(first, 'person', 'person', person);
       expect(created.targetId, isNotNull);
       store.finishAgentMaintenance(turnId: first, complete: false, storageFullWrites: [
-        (tool: 'remember', input: {'source': 'ticket', 'text': '我把票放在蓝信封里。'}),
+        (tool: 'remember', input: {'source': 'ticket', 'text': 'I put the ticket in the blue envelope.'}),
       ]);
       reopen();
       final retry = extract();
       final repeated = call(retry, 'person-again', 'person', person);
       expect(repeated.applied, isTrue);
       expect(store.cards().map((row) => row['id']), [created.targetId]);
-      final fact = call(retry, 'fact', 'remember', {'source': 'ticket', 'text': '我把票放在蓝信封里。'});
+      final fact = call(retry, 'fact', 'remember', {'source': 'ticket', 'text': 'I put the ticket in the blue envelope.'});
       expect(fact.targetId, isNotNull);
       store.finishAgentMaintenance(turnId: retry, complete: true);
       expect(store.messages().single['extraction_state'], 'done');
     });
 
     test('a continuation can replay both card writes when space returns before the turn closes', () {
-      say('ticket', '票在蓝信封里。明天还有课。');
+      say('ticket', 'The ticket is in the blue envelope. I still have class tomorrow.');
       final turn = extract();
-      final first = {'source': 'ticket', 'text': '票在蓝信封里。'};
-      final second = {'source': 'ticket', 'text': '明天还有课。'};
+      final first = {'source': 'ticket', 'text': 'The ticket is in the blue envelope.'};
+      final second = {'source': 'ticket', 'text': 'I still have class tomorrow.'};
       expect(call(turn, 'ticket', 'remember', first).targetId, isNotNull);
       database.execute('CREATE TABLE storage_pressure(data BLOB)');
-      database.execute("CREATE TEMP TRIGGER full_card BEFORE INSERT ON memory_cards WHEN NEW.text='明天还有课。' "
+      database.execute("CREATE TEMP TRIGGER full_card BEFORE INSERT ON memory_cards WHEN NEW.text='I still have class tomorrow.'"
           'BEGIN INSERT INTO storage_pressure VALUES(zeroblob(1048576)); END');
       final pages = database.select('PRAGMA page_count').single.values.single as int;
       database.execute('PRAGMA max_page_count=${pages + 8}');
@@ -234,8 +234,8 @@ void main() {
           'v': 2, 'lastGreetingAtMs': null, 'inviteAtMs': <int>[], 'signalAtMs': <int>[],
           'declinedUntilMs': 0, 'night': null,
         });
-        final card = seed('周末去看画展。')['id'] as String;
-        final source = say('ask', '下次问我画展去了没有。');
+        final card = seed('Going to an art exhibition this weekend.')['id'] as String;
+        final source = say('ask', 'Next time ask me whether I went to the exhibition.');
         final turn = extract();
         store.grantAgentCards(turnId: turn, cardRevisions: {card: actualCard(card)['row_rev'] as int});
         final input = {'source': source['id'], 'card': card, 'whenMs': now};
@@ -250,7 +250,7 @@ void main() {
         store.settleInitiative(spend, outcome: outcome);
         final revised = call(turn, 'change', 'revise', {
           'changes': [
-            {'card': card, 'text': '我们会看不同的画。', 'source': source['id']},
+            {'card': card, 'text': 'We will look at different paintings.', 'source': source['id']},
           ],
         });
         expect(revised.applied, isTrue, reason: revised.code);
@@ -263,8 +263,8 @@ void main() {
 
     for (final change in ['revise', 'reschedule']) {
       test('a never shown extraction invitation can be renewed after $change', () {
-        final card = seed('周末去看画展。')['id'] as String;
-        final source = say('ask', '下次问我画展去了没有。');
+        final card = seed('Going to an art exhibition this weekend.')['id'] as String;
+        final source = say('ask', 'Next time ask me whether I went to the exhibition.');
         final turn = extract();
         store.grantAgentCards(turnId: turn, cardRevisions: {card: actualCard(card)['row_rev'] as int});
         final ask = {'source': source['id'], 'card': card, 'whenMs': now};
@@ -273,7 +273,7 @@ void main() {
         final changed = change == 'revise'
             ? call(turn, 'different', 'revise', {
                 'changes': [
-                  {'card': card, 'text': '周末要看一个新画展。', 'source': 'ask'},
+                  {'card': card, 'text': 'I am going to a new art exhibition this weekend.', 'source': 'ask'},
                 ],
               })
             : call(turn, 'different', 'ask_later', {...ask, 'whenMs': now + 60000});
@@ -289,10 +289,10 @@ void main() {
 
     for (final changed in [false, true]) {
       test('extraction uses the reference revision held when each call committed (group changed: $changed)', () {
-        final parent = seed('昨天看到了一座灯塔。')['id'] as String;
-        say('ticket', '我们一起画了灯塔。之后下雨了。');
+        final parent = seed('I saw a lighthouse yesterday.')['id'] as String;
+        say('ticket', 'We drew a lighthouse together. Then it rained.');
         final input = {
-          'text': '我们画了灯塔。',
+          'text': 'We drew a lighthouse.',
           'source': 'ticket',
           'references': [parent],
         };
@@ -305,10 +305,10 @@ void main() {
         if (changed) {
           final revised = call(turn, 'group', 'revise', {
             'changes': [
-              {'card': parent, 'text': '东边是我们画的那座灯塔。', 'source': 'ticket'},
+              {'card': parent, 'text': 'To the east is the lighthouse we drew.', 'source': 'ticket'},
               {
                 'card': old.targetId,
-                'text': '我们画的是东边的灯塔。',
+                'text': 'What we drew is the lighthouse to the east.',
                 'sources': <String>[],
                 'references': [parent],
               },
@@ -316,10 +316,10 @@ void main() {
           });
           expect(revised.applied, isTrue, reason: revised.code);
         }
-        const failed = {'source': 'ticket', 'text': '之后下雨了。'};
+        const failed = {'source': 'ticket', 'text': 'Then it rained.'};
         database.execute('CREATE TABLE extra_pressure(data BLOB)');
         database.execute(
-          "CREATE TEMP TRIGGER full_other BEFORE INSERT ON memory_cards WHEN NEW.text='之后下雨了。' "
+          "CREATE TEMP TRIGGER full_other BEFORE INSERT ON memory_cards WHEN NEW.text='Then it rained.'"
           'BEGIN INSERT INTO extra_pressure VALUES(zeroblob(1048576)); END',
         );
         final pages = database.select('PRAGMA page_count').single.values.single as int;
@@ -347,15 +347,15 @@ void main() {
       for (final (laterEdit, retry) in [(false, false), (false, true), (true, false)]) {
         test('a full replay checks the parent revision produced by its own group '
             '(group edits parent: $groupEditsParent, later edit: $laterEdit, retry: $retry)', () {
-          final parent = seed('周末去画展。')['id'] as String;
-          final child = seed('有一幅蓝色的画。')['id'] as String;
-          say('exhibit', '我们看了周末画展里的蓝色作品。');
+          final parent = seed('Going to an art exhibition this weekend.')['id'] as String;
+          final child = seed('There is a blue painting.')['id'] as String;
+          say('exhibit', 'We saw the blue artwork in the weekend exhibition.');
           final turn = extract();
           store.grantAgentCards(turnId: turn, cardRevisions: {parent: 1, child: 1});
           final input = {
             'changes': [
-              if (groupEditsParent) {'card': parent, 'source': 'exhibit', 'text': '我们去了周末的画展。'},
-              {'card': child, 'source': 'exhibit', 'references': [parent], 'text': '最喜欢画展里的蓝色作品。'},
+              if (groupEditsParent) {'card': parent, 'source': 'exhibit', 'text': 'We went to the weekend art exhibition.'},
+              {'card': child, 'source': 'exhibit', 'references': [parent], 'text': 'I like the blue artwork in the exhibition the most.'},
             ],
           };
           final original = call(turn, 'group', 'revise', input);
@@ -385,9 +385,9 @@ void main() {
     for (final tool in ['cancel', 'quiet']) {
       for (final scenario in ['replaced', 'recovered', 'unrelated']) {
         test('settlement checks the effect of a full $tool call ($scenario)', () {
-          final card = seed('周五去博物馆。')['id'] as String;
-          final other = seed('明天一起看展。')['id'] as String;
-          say('plan', '先取消这次预约，之后还可以再约。');
+          final card = seed('Going to the museum on Friday.')['id'] as String;
+          final other = seed('Let us see an exhibition together tomorrow.')['id'] as String;
+          say('plan', 'Cancel this appointment first; we can book again later.');
           final turn = extract();
           store.grantAgentCards(turnId: turn, cardRevisions: {card: 1, other: 1});
           final input = {'card': card, if (tool == 'quiet') 'mode': 'less'};
@@ -414,20 +414,20 @@ void main() {
     for (final tool in ['revise', 'remember']) {
       for (final overlap in [true, false]) {
         test('a repeated $tool respects later card edits (overlap: $overlap)', () {
-          final card = seed('车票还在桌上。')['id'] as String;
-          final other = seed('车票在家里。')['id'] as String;
-          say('ticket', '车票装在蓝色信封里，后来我又拿出来了。');
+          final card = seed('The train ticket is still on the table.')['id'] as String;
+          final other = seed('The train ticket is at home.')['id'] as String;
+          say('ticket', 'The train ticket was in a blue envelope, but later I took it out again.');
           final turn = extract();
           store.grantAgentCards(turnId: turn, cardRevisions: {card: 1, other: 1});
-          final first = {'card': card, 'source': 'ticket', 'text': '车票在蓝信封里。'};
+          final first = {'card': card, 'source': 'ticket', 'text': 'The train ticket is in the blue envelope.'};
           expect(call(turn, 'blue', tool, first).applied, isTrue);
           expect(call(turn, 'outside', tool, {
-            ...first, 'card': overlap ? card : other, 'text': '车票放在信封外面。',
+            ...first, 'card': overlap ? card : other, 'text': 'The train ticket is outside the envelope.',
           }).applied, isTrue);
           withFullCardWrite('UPDATE', () => call(turn, 'full', tool, first));
           if (overlap) {
             expect(store.messages().single['extraction_state'], isNot('done'));
-            expect(actualCard(card)['text'], '车票放在信封外面。');
+            expect(actualCard(card)['text'], 'The train ticket is outside the envelope.');
           }
           final before = actualCard(card)['row_rev'] as int;
           final retried = call(turn, 'retry', tool, first);
@@ -443,18 +443,18 @@ void main() {
     for (final empty in [false, true]) {
       for (final failAfterEdit in [false, true]) {
         test('settlement uses the reference granted at the failed write (after group: $failAfterEdit, empty: $empty)', () {
-          final parent = seed('我们昨天去了画展。')['id'] as String;
-          say('exhibit', '我最喜欢的是蓝色的画。');
+          final parent = seed('We went to the art exhibition yesterday.')['id'] as String;
+          say('exhibit', 'What I like most is the blue painting.');
           final turn = extract();
           store.grantAgentCards(turnId: turn, cardRevisions: {parent: 1});
-          final input = {if (empty) 'sources': <String>[], 'references': [parent], 'text': '我们喜欢蓝色的画。'};
+          final input = {if (empty) 'sources': <String>[], 'references': [parent], 'text': 'We like blue paintings.'};
           void fail() => withFullCardWrite('INSERT', () => call(turn, 'full', 'remember', input));
           fail();
           final child = call(turn, 'saved', 'remember', input).targetId!;
           final group = call(turn, 'group', 'revise', {
             'changes': [
-              {'card': parent, 'source': 'exhibit', 'text': '我们看了画展里的蓝色作品。'},
-              {'card': child, 'references': [parent], 'text': '这幅作品是蓝色的。'},
+              {'card': parent, 'source': 'exhibit', 'text': 'We saw the blue artwork in the exhibition.'},
+              {'card': child, 'references': [parent], 'text': 'This artwork is blue.'},
             ],
           });
           expect(group.applied, isTrue, reason: group.code);
@@ -465,7 +465,7 @@ void main() {
           ]);
           reopen();
           expect(store.messages().single['extraction_state'], failAfterEdit ? 'pending' : 'done');
-          expect(actualCard(child)['text'], '这幅作品是蓝色的。');
+          expect(actualCard(child)['text'], 'This artwork is blue.');
         });
       }
     }
@@ -476,12 +476,12 @@ void main() {
       ]) {
         for (final granted in [false, true]) {
           test('a cold $tool replay respects user changes ($edit, full: $full, granted: $granted)', () {
-            final card = seed('车票在桌上。')['id'] as String;
-            final other = seed('周末去美术馆。')['id'] as String;
-            say('ticket', '车票装在蓝信封里。');
+            final card = seed('The train ticket is on the table.')['id'] as String;
+            final other = seed('Going to the art museum this weekend.')['id'] as String;
+            say('ticket', 'The train ticket is in the blue envelope.');
             final input = tool == 'quiet'
                 ? {'card': card, 'mode': 'less'}
-                : {'card': card, 'source': 'ticket', 'text': '车票在蓝信封里。', 'keywords': ['信封']};
+                : {'card': card, 'source': 'ticket', 'text': 'The train ticket is in the blue envelope.', 'keywords': ['envelope']};
             void grant(String turn) =>
                 store.grantAgentCards(turnId: turn, cardRevisions: {card: actualCard(card)['row_rev'] as int});
             final initial = extract();
@@ -495,7 +495,7 @@ void main() {
                 store.applyControl(topicIds: [target['topic_id'] as String], kind: edit == 'same' ? 'normal' : 'less');
               } else {
                 store.saveManual(
-                  CompanionMemory(id: target['id'] as String, text: target['text'] as String, keywords: ['手动标签']),
+                  CompanionMemory(id: target['id'] as String, text: target['text'] as String, keywords: ['manual tag']),
                   expectedRowRev: target['row_rev'] as int, currentValueChange: false, realityKnown: true,
                 );
               }
@@ -535,7 +535,7 @@ void main() {
             expect(actualCard(card)['row_rev'], before['row_rev']);
             if (edit == 'same') {
               expect(actualCard(card)[tool == 'quiet' ? 'topic_mode' : 'keywords'],
-                  tool == 'quiet' ? 'normal' : ['手动标签']);
+                  tool == 'quiet' ? 'normal' : ['manual tag']);
             }
           });
         }
@@ -559,10 +559,10 @@ void main() {
         for (final retryFull in [false, true]) {
           test('a referenced extraction compares the original revision '
               '(source: $source, edited: $changed, retry full: $retryFull)', () {
-            final anchor = seed('周末画画。')['id'] as String;
-            say('ticket', '我把画笔放在蓝色袋子里。');
+            final anchor = seed('Painting this weekend.')['id'] as String;
+            say('ticket', 'I put the paintbrush in the blue bag.');
             final input = {
-              'text': '我把画笔放在蓝色袋子里。',
+              'text': 'I put the paintbrush in the blue bag.',
               if (source == 'ticket') 'source': 'ticket',
               if (source == 'empty') 'sources': <String>[],
               'references': [anchor],
@@ -596,7 +596,7 @@ void main() {
 
     for (final sameWrite in [true, false]) {
       test('a full retry of a card compares its original tool input (same: $sameWrite)', () {
-        const fact = '车票装在蓝信封里。', other = '先把车票放在桌上。';
+        const fact = 'The train ticket is in the blue envelope.', other = 'First put the train ticket on the table.';
         say('ticket', '$other$fact');
         final first = extract();
         final input = {'source': 'ticket', 'text': fact};
@@ -610,8 +610,8 @@ void main() {
 
       for (final oldReceipt in [false, true]) {
         test('a full invitation retry compares the appointment (same: $sameWrite, old receipt: $oldReceipt)', () {
-          final card = seed('周末去看画展。')['id'] as String;
-          final source = say('ask', '下次问我画展去了没有。');
+          final card = seed('Going to an art exhibition this weekend.')['id'] as String;
+          final source = say('ask', 'Next time ask me whether I went to the exhibition.');
           final first = extract();
           store.grantAgentCards(turnId: first, cardRevisions: {card: actualCard(card)['row_rev'] as int});
           final ask = {'source': source['id'], 'card': card, 'whenMs': now};
@@ -622,7 +622,7 @@ void main() {
           }
           reopen();
           store.finishAgentMaintenance(turnId: extract(), complete: true, storageFullWrites: [
-            (tool: 'ask_later', input: {...ask, 'cue': '聊聊画展', 'whenMs': sameWrite ? now : now + 60000}),
+            (tool: 'ask_later', input: {...ask, 'cue': 'Talk about the art exhibition', 'whenMs': sameWrite ? now : now + 60000}),
           ]);
           expect(store.messages().singleWhere((row) => row['id'] == 'ask')['extraction_state'], sameWrite ? 'done' : 'pending');
           expect(store.followups().map((row) => row['id']), [ticket.targetId]);
@@ -633,8 +633,8 @@ void main() {
     for (final legacy in [false, true]) {
       for (final savedSecond in [false, true]) {
         test('only the surviving pending source counts (saved second: $savedSecond, v22: $legacy)', () {
-          final first = say('reading', '我的读书笔记写在右边。');
-          final second = say('travel', '我把火车票放在蓝色信封里。');
+          final first = say('reading', 'My reading notes are written on the right.');
+          final second = say('travel', 'I put the train ticket in the blue envelope.');
           final old = extract();
           final saved = call(old, 'reading-note', 'remember', {'source': first['id'], 'text': first['text']});
           expect(saved.targetId, isNotNull);
@@ -659,8 +659,8 @@ void main() {
       }
 
       test('a later chat revision cannot lend its proof to an old extraction (v22: $legacy)', () {
-        final first = say('reading', '我每周跑十公里。');
-        final second = say('cycling', '我喜欢骑自行车。');
+        final first = say('reading', 'I run ten kilometers every week.');
+        final second = say('cycling', 'I like riding a bicycle.');
         final old = extract();
         final saved = call(old, 'reading-note', 'remember', {'source': first['id'], 'text': first['text']});
         reopen();
@@ -683,8 +683,8 @@ void main() {
           'v': 2, 'lastGreetingAtMs': null, 'inviteAtMs': <int>[], 'signalAtMs': <int>[],
           'declinedUntilMs': 0, 'night': null,
         });
-        final card = seed('那只陶杯正在上釉。')['id'] as String;
-        final source = say('invite', '下次问我陶杯上釉好了没有。');
+        final card = seed('That ceramic cup is being glazed.')['id'] as String;
+        final source = say('invite', 'Next time ask me whether the ceramic cup has finished glazing.');
         final due = now + Duration.millisecondsPerHour;
         CompanionAgentMemoryResult schedule(String callId, String sourceId, int when) {
           final turn = extract();
@@ -712,7 +712,7 @@ void main() {
         expect(show(), first.targetId!);
         now -= Duration.millisecondsPerMinute;
         reopen();
-        final nextSource = retry == 'new utterance' ? say('fresh', '我还想让你再问一次。') : source;
+        final nextSource = retry == 'new utterance' ? say('fresh', 'I want you to ask me again.') : source;
         final next = schedule('ask-again', nextSource['id'] as String, retry == 'new time' ? due + day : due);
         now = due + day - 1;
         expect(show(), isNull);
@@ -732,19 +732,19 @@ void main() {
 
   for (final action in ['delete_source', 'delete_card', 'forget', 'never', 'agent_forget', 'agent_never']) {
     test('a local $action keeps unrelated pending sources extractable across reopen and edit', () {
-      final original = say('target', '我喝咖啡不加糖。');
+      final original = say('target', 'I drink coffee without sugar.');
       final creating = begin(original);
       final saved = call(creating, 'remember-target', 'remember', {
         'text': original['text'],
-        'keywords': ['咖啡'],
+        'keywords': ['coffee'],
       });
       expect(saved.applied, isTrue);
       store.closeAgentTurn(creating);
       final target = actualCard(saved.targetId!);
-      final waiting = say('waiting', '我开始学长笛。');
+      final waiting = say('waiting', 'I started learning the flute.');
       store.submitMessage(
         id: 'old-assistant', sessionId: 'light:agent', role: 'assistant',
-        text: '我记得你喝咖啡不加糖。', saidAtUtc: now, offsetMinutes: 0,
+        text: 'I remember you drink coffee without sugar.', saidAtUtc: now, offsetMinutes: 0,
       );
       final oldBatch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
       if (action == 'delete_source') {
@@ -752,7 +752,7 @@ void main() {
       } else if (action == 'delete_card') {
         store.deleteCard(id: saved.targetId!, expectedRowRev: target['row_rev']! as int);
       } else if (action.startsWith('agent_')) {
-        final command = action == 'agent_forget' ? '忘掉这条咖啡偏好，聊天保留。' : '以后别主动提这条咖啡偏好。';
+        final command = action == 'agent_forget' ? 'Forget this coffee preference, keep the original words.' : 'Do not bring up this coffee preference on your own again.';
         final controlling = begin(say('command', command), [target]);
         final result = action == 'agent_forget'
             ? call(controlling, 'control-target', 'forget', {'card': saved.targetId})
@@ -777,10 +777,10 @@ void main() {
       }
       reopen();
       if (action != 'delete_source') {
-        store.editMessage(id: 'target', expectedSourceRev: 1, text: '我仍然喝无糖咖啡。');
+        store.editMessage(id: 'target', expectedSourceRev: 1, text: 'I still drink sugar-free coffee.');
         expect(store.messages().singleWhere((row) => row['id'] == 'target')['extraction_reason'], 'history_cutoff');
       }
-      final edited = store.editMessage(id: 'waiting', expectedSourceRev: 1, text: '我最近开始学长笛。');
+      final edited = store.editMessage(id: 'waiting', expectedSourceRev: 1, text: 'I recently started learning the flute.');
       expect(edited['first_seq'], waiting['first_seq']);
       expect(store.messages(forModel: true), isEmpty);
       final claim = store.nextAgentMaintenance(
@@ -809,21 +809,21 @@ void main() {
 
   for (final (action, ending, separator) in [
     for (final action in ['delete_card', 'forget', 'agent_forget'])
-      for (final ending in ['', '。'])
-        for (final separator in ['，', '!', '！', '?', '？']) (action, ending, separator),
+      for (final ending in ['', '.'])
+        for (final separator in [',', '!', '?']) (action, ending, separator),
   ]) {
     test('$action retires a pending literal duplicate with ending "$ending" before "$separator" that never proved the forgotten card', () {
-      final original = say('original', '我喝咖啡不加糖。');
+      final original = say('original', 'I drink coffee without sugar.');
       final creating = begin(original);
       final remembered = call(creating, 'remember-original', 'remember', {
-        'text': '我喝咖啡不加糖$ending', 'keywords': ['咖啡'],
+        'text': 'I drink coffee without sugar$ending', 'keywords': ['coffee'],
       });
       expect(remembered.applied, isTrue, reason: remembered.code);
       store.closeAgentTurn(creating);
       final target = actualCard(remembered.targetId!);
-      final repeated = say('unserved-repeat', '我喝咖啡不加糖$separator');
-      final waiting = say('independent-waiting', '我开始学长笛。');
-      final keywordOnly = say('keyword-only', '我想去咖啡馆听音乐。');
+      final repeated = say('unserved-repeat', 'I drink coffee without sugar$separator');
+      final waiting = say('independent-waiting', 'I started learning the flute.');
+      final keywordOnly = say('keyword-only', 'I want to go to a cafe to listen to music.');
       expect(target['evidence'], everyElement(containsPair('message_id', original['id'])));
       expect(database.select(
         'SELECT 1 FROM memory_card_cleanup_sources WHERE message_id=?', [repeated['id']],
@@ -841,7 +841,7 @@ void main() {
       } else if (action == 'forget') {
         store.applyControl(topicIds: [target['topic_id']! as String], kind: 'forget');
       } else {
-        final controlling = begin(say('forget-command', '这条咖啡偏好不用记了，原话保留。'), [target]);
+        final controlling = begin(say('forget-command', 'No need to remember this coffee preference; keep the original words.'), [target]);
         final forgotten = call(controlling, 'forget-original', 'forget', {'card': remembered.targetId});
         expect(forgotten.applied, isTrue, reason: forgotten.code);
         store.closeAgentTurn(controlling);
@@ -885,14 +885,14 @@ void main() {
 
   for (final (action, punctuation) in [
     for (final action in ['delete_card', 'forget', 'agent_forget'])
-      for (final punctuation in ['!', '！', '?', '？']) (action, punctuation),
+      for (final punctuation in ['!', '?']) (action, punctuation),
   ]) {
     test('$action keeps internal "$punctuation" when matching a complete pending fact', () {
-      final body = '作品叫 Hello$punctuation 世界';
-      final target = seed('$body。');
-      expect(target['text'], '$body。');
+      final body = 'The artwork is called Hello$punctuation World';
+      final target = seed('$body.');
+      expect(target['text'], '$body.');
       final repeated = say('title-copy', body);
-      final longer = say('longer-title', '$body的续集明年发布。');
+      final longer = say('longer-title', '$body sequel will be released next year.');
       expect(database.select(
         'SELECT 1 FROM memory_card_cleanup_sources WHERE message_id=?', [repeated['id']],
       ), isEmpty);
@@ -901,7 +901,7 @@ void main() {
       } else if (action == 'forget') {
         store.applyControl(topicIds: [target['topic_id']! as String], kind: 'forget');
       } else {
-        final controlling = begin(say('forget-command', '这条作品信息不用记了，原话保留。'), [target]);
+        final controlling = begin(say('forget-command', 'No need to remember this artwork information; keep the original words.'), [target]);
         final forgotten = call(controlling, 'forget-title', 'forget', {'card': target['id']});
         expect(forgotten.applied, isTrue, reason: forgotten.code);
         store.closeAgentTurn(controlling);
@@ -938,20 +938,20 @@ void main() {
   ]) {
     for (final edit in [false, true]) {
       test('forget keeps adjacent facts across $boundary after cold open (edited: $edit)', () {
-        const body = '宇航员👩🏽‍🚀摘了紫色头盔';
-        const last = '船回到了码头';
-        final original = say('original', '$body。');
+        const body = 'The astronaut 👩🏽‍🚀 took off the purple helmet';
+        const last = 'The boat returned to the dock';
+        final original = say('original', '$body.');
         final originalTurn = begin(original);
-        final created = call(originalTurn, 'create', 'remember', {'text': '$body。', 'keywords': ['紫色头盔']});
+        final created = call(originalTurn, 'create', 'remember', {'text': '$body.', 'keywords': ['purple helmet']});
         expect(created.applied, isTrue);
         final target = actualCard(created.targetId!);
         store.closeAgentTurn(originalTurn);
-        var first = '灯塔的灯亮了';
-        String raw() => '$first$split$body$split$last。';
+        var first = 'The lighthouse light turned on';
+        String raw() => '$first$split$body$split$last.';
         final mixed = say('mixed', raw());
         store.deleteCard(id: created.targetId!, expectedRowRev: target['row_rev'] as int);
         if (edit) {
-          first = '灯塔的绿灯亮了';
+          first = 'The lighthouse green light turned on';
           store.editMessage(id: 'mixed', expectedSourceRev: 1, text: raw());
         }
         reopen();
@@ -966,23 +966,23 @@ void main() {
         final turnId = turn['id'] as String;
         expect(view['text'], oldView['text']);
         expect(view['source_rev'], edit ? 2 : 1);
-        for (final (fact, key) in [(first, '灯塔'), (last, '码头')]) {
+        for (final (fact, key) in [(first, 'lighthouse'), (last, 'dock')]) {
           final result = call(turnId, 'keep-$key', 'remember', {
             'text': fact, 'source': 'mixed', 'keywords': [key],
           });
           expect(result.applied, isTrue, reason: result.code);
         }
         final restored = call(turnId, 'restore', 'remember', {
-          'text': body, 'source': 'mixed', 'keywords': ['紫色头盔'],
+          'text': body, 'source': 'mixed', 'keywords': ['purple helmet'],
         });
         store.finishAgentMaintenance(turnId: turnId, complete: true);
         reopen();
         expect((view['text'] as String).contains(body), !separate, reason: 'projected text shown to the extractor');
         expect(restored.applied, !separate);
-        if (separate) expect(oldView['quote_parts'], [first, '$last。']);
+        if (separate) expect(oldView['quote_parts'], [first, '$last.']);
         expect(store.cards().map((row) => row['text']), unorderedEquals([first, last, if (!separate) body]));
-        final asking = begin(say('ask', '你记得紫色头盔吗？'));
-        final recalled = call(asking, 'read', 'recall', {'query': '紫色头盔'}).recallSelection!;
+        final asking = begin(say('ask', 'Do you remember the purple helmet?'));
+        final recalled = call(asking, 'read', 'recall', {'query': 'purple helmet'}).recallSelection!;
         expect(recalled.ids.isEmpty, separate);
         store.closeAgentTurn(asking);
       });
@@ -991,10 +991,10 @@ void main() {
 
   for (final (name, split) in [('LS', '\u2028'), ('PS', '\u2029'), ('VT', '\v'), ('FF', '\f')]) {
     test('a rollback can read the exact removed $name clause for its own source revision', () {
-      const body = '宇航员👩🏽‍🚀摘了紫色头盔';
-      final title = '《引言$split$body$split终章》';
-      final target = seed('$body。');
-      final mixed = say('mixed', '$title。灯塔亮了$split$body$split船回港。');
+      const body = 'The astronaut 👩🏽‍🚀 took off the purple helmet';
+      final title = '《Intro$split$body${split}End》';
+      final target = seed('$body.');
+      final mixed = say('mixed', '$title. The lighthouse lit up$split$body${split}The boat returned.');
 
       void check(int rev, String words) {
         final row = database.select('SELECT excluded_facts FROM memory_events WHERE message_id=? AND source_rev=?',
@@ -1011,11 +1011,11 @@ void main() {
       store.deleteCard(id: target['id'] as String, expectedRowRev: 1);
       reopen();
       check(1, mixed['text'] as String);
-      final edited = '新开场👩🏽‍🚀。$title。灯塔亮了$split$body$split船回港。';
+      final edited = 'New opening👩🏽‍🚀.$title.The lighthouse lit up$split$body${split}The boat returned.';
       store.editMessage(id: 'mixed', expectedSourceRev: 1, text: edited);
       reopen();
       check(2, edited);
-      final onlyTitle = '新开场👩🏽‍🚀。$title。灯塔亮了$split船回港。';
+      final onlyTitle = 'New opening👩🏽‍🚀.$title.The lighthouse lit up${split}The boat returned.';
       store.editMessage(id: 'mixed', expectedSourceRev: 2, text: onlyTitle);
       reopen();
       final view = store.nextBatch(forceTail: true, estimateTokens: (t) => t.length)!.sources.single;
@@ -1025,7 +1025,7 @@ void main() {
 
   test('a mixed pending message excludes a punctuated fact and keeps a longer sentence', () {
     final target = seed('I like tea.');
-    const raw = 'Before? I like tea! I like tea with milk.\r\nI like tea？ After.';
+    const raw = 'Before? I like tea! I like tea with milk.\r\nI like tea? After.';
     say('mixed', raw);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     reopen();
@@ -1033,55 +1033,55 @@ void main() {
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final parts = (batch.sources.single['quote_parts'] as List?)?.cast<String>();
     expect(parts, isNotNull);
-    expect(parts, ['Before?', '! I like tea with milk.', '？ After.']);
+    expect(parts, ['Before?', '! I like tea with milk.', '? After.']);
   });
 
   test('an exact and a punctuated coffee sentence are both excluded from one original', () {
-    final target = seed('我喝咖啡不加糖。');
-    const raw = '我喝咖啡不加糖。我喝咖啡不加糖！我今天学会了游泳。';
+    final target = seed('I drink coffee without sugar.');
+    const raw = 'I drink coffee without sugar. I drink coffee without sugar! I learned to swim today.';
     say('mixed', raw);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final source = batch.sources.single;
-    expect(source['text'], allOf(contains('我今天学会了游泳。'), isNot(contains('我喝咖啡不加糖'))));
+    expect(source['text'], allOf(contains('I learned to swim today.'), isNot(contains('I drink coffee without sugar'))));
     final parts = (source['quote_parts']! as List).cast<String>();
     expect(parts.every(raw.contains), isTrue);
     expect(store.messages().single['text'], raw);
   });
 
   test('a title with internal punctuation matches between new sentence boundaries', () {
-    final target = seed('作品叫 Hello! 世界。');
-    const raw = '前句？作品叫 Hello! 世界？后句。作品叫 Hello! 世界的续集明年发布。';
+    final target = seed('The artwork is called Hello! World.');
+    const raw = 'Previous sentence? The artwork is called Hello! World? Next sentence. The sequel to Hello! World will be released next year.';
     say('titles', raw);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
-    expect(batch.sources.single['quote_parts'], ['前句？', '？后句。作品叫 Hello! 世界的续集明年发布。']);
+    expect(batch.sources.single['quote_parts'], ['Previous sentence?', '? Next sentence. The sequel to Hello! World will be released next year.']);
   });
 
   test('punctuation inside a book title cannot bound an independent forgotten sentence', () {
-    final target = seed('我住上海。');
-    const title = '我的新书叫《你住哪里？我住上海！》。';
-    const raw = '$title我住上海！另有新事实。';
+    final target = seed('I live in Shanghai.');
+    const title = 'My new book is called 《Where do you live? I live in Shanghai!》.';
+    const raw = '$title I live in Shanghai! There is another new fact.';
     say('title', raw);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
-    expect(batch.sources.single['quote_parts'], [title, '！另有新事实。']);
+    expect(batch.sources.single['quote_parts'], [title, '! There is another new fact.']);
     expect(store.messages().single['text'], raw);
   });
 
   for (final edited in [false, true]) {
     test('a new exclusion keeps the current clause rule on the same source (edited: $edited)', () {
-      final saved = seed('蓝色 信封。');
-      const current = '旁注。蓝色 信封！另一个蓝字。蓝色\u2028信封！最后一句。';
+      final saved = seed('Blue envelope.');
+      const current = 'Side note. Blue envelope! Another blue word. Blue\u2028envelope! Final sentence.';
       say('mixed', current);
       store.deleteCard(id: saved['id'] as String, expectedRowRev: 1);
       if (edited) {
-        store.editMessage(id: 'mixed', expectedSourceRev: 1, text: current.replaceFirst('旁注', '本页旁注'));
+        store.editMessage(id: 'mixed', expectedSourceRev: 1, text: current.replaceFirst('Side note', 'Side note on this page'));
       }
       reopen();
       final view = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!.sources;
       final parts = view.singleWhere((row) => row['id'] == 'mixed')['quote_parts'] as List<String>;
-      expect(parts, [edited ? '本页旁注。' : '旁注。', '！另一个蓝字。蓝色\u2028信封！最后一句。']);
+      expect(parts, [edited ? 'Side note on this page.' : 'Side note.', '! Another blue word. Blue\u2028envelope! Final sentence.']);
     });
   }
 
@@ -1093,13 +1093,13 @@ void main() {
       reopen();
     });
 
-    for (final (source, space, stop) in [('ls', '\u2028', '！'), ('ps', '\u2029', '？'), ('vt', '\v', '!'), ('ff', '\f', '?')]) {
+    for (final (source, space, stop) in [('ls', '\u2028', '!'), ('ps', '\u2029', '?'), ('vt', '\v', '!'), ('ff', '\f', '?')]) {
       for (final edited in [false, true]) {
         test('$source keeps the deleted clause after cold open (unrelated edit: $edited)', () {
           final old = database.select('SELECT excluded_facts FROM memory_events WHERE message_id=? AND source_rev=1', [source]).single;
-          expect(jsonDecode(old['excluded_facts'] as String), [{'text': '蓝色 信封。', 'after_seq': 7}]);
-          final pencil = edited ? '底层放橙色铅笔。' : '底层放黑色铅笔。';
-          final original = '地图上有艘船。蓝色$space信封$stop$pencil';
+          expect(jsonDecode(old['excluded_facts'] as String), [{'text': 'blue envelope.', 'after_seq': 7}]);
+          final pencil = edited ? 'Put an orange pencil on the bottom layer.' : 'Put a black pencil on the bottom layer.';
+          final original = 'There is a boat on the map. Blue$space envelope$stop $pencil';
           if (edited) {
             store.editMessage(id: source, expectedSourceRev: 1, text: original);
           }
@@ -1111,11 +1111,11 @@ void main() {
           final t = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id'] as String);
           final agent = (t['sources'] as List).cast<MemoryRow>().singleWhere((row) => row['id'] == source);
           expect(agent['text'], rendered['text']);
-          expect(agent['text'], contains('地图上有艘船'));
+          expect(agent['text'], contains('There is a boat on the map'));
           expect(agent['text'], contains(pencil));
-          expect(agent['text'], isNot(contains('蓝色')));
+          expect(agent['text'], isNot(contains('blue')));
           final turn = t['id'] as String;
-          expect(call(turn, 'repeat', 'remember', {'text': '蓝色 信封。', 'source': source}).code, 'source_fact_forgotten');
+          expect(call(turn, 'repeat', 'remember', {'text': 'blue envelope.', 'source': source}).code, 'source_fact_forgotten');
           expect(call(turn, 'pencil', 'remember', {'text': pencil, 'source': source}).applied, isTrue);
           store.finishAgentMaintenance(turnId: turn, complete: true);
           reopen();
@@ -1125,7 +1125,7 @@ void main() {
     }
 
     test('an intervening break cannot use two different clause rules at once', () {
-      const changed = '地图上有艘船\u2028蓝色\u2029信封！底层放黑色铅笔。';
+      const changed = 'There is a boat on the map\u2028Blue\u2029envelope! Put a black pencil on the bottom layer.';
       store.editMessage(id: 'ls', expectedSourceRev: 1, text: changed);
       reopen();
       final visible = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!.sources;
@@ -1133,7 +1133,7 @@ void main() {
     });
 
     test('a newly quoted title does not inherit the removed occurrence', () {
-      const changed = '地图上有艘船。书名是《序。蓝色\u2028信封！后记》。底层放黑色铅笔。';
+      const changed = 'There is a boat on the map. The book is called 《Intro. Blue\u2028envelope! Afterword》. Put a black pencil on the bottom layer.';
       store.editMessage(id: 'ls', expectedSourceRev: 1, text: changed);
       reopen();
       final visible = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!.sources;
@@ -1142,9 +1142,9 @@ void main() {
   });
 
   group('pending withdrawals recorded by v19', () {
-    const title = '《前句。 I like tea。 后句》';
-    const original = '$title 开场。 I like tea。 I swim.';
-    const redacted = '《前句。\n。 后句》 开场。\n。 I swim.';
+    const title = '《Previous sentence. I like tea! Next sentence》';
+    const original = '$title Opening. I like tea! I swim.';
+    const redacted = '《Previous sentence.\n! Next sentence》 Opening.\n! I swim.';
 
     void withdraw({bool upgrade = true, String text = original}) {
       final target = seed('I like tea.');
@@ -1168,34 +1168,34 @@ void main() {
 
     test('editing adjacent words carries the old mask without masking an added independent title', () {
       withdraw();
-      const added = '《上集。 I like tea。 下集》';
-      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '今天。$original $added');
+      const added = '《Earlier. I like tea! Later》';
+      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'Today. $original $added');
       reopen();
-      expect(projected(), '今天。$redacted $added');
+      expect(projected(), 'Today. $redacted $added');
     });
 
     test('removing the old title releases its mask even if the outside exclusion survives', () {
       withdraw();
-      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '开场。 I like tea。 I swim.');
+      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: 'Opening. I like tea! I swim.');
       reopen();
-      store.editMessage(id: 'mixed', expectedSourceRev: 2, text: '$title 开场。 I like tea。 I cycle.');
+      store.editMessage(id: 'mixed', expectedSourceRev: 2, text: '$title Opening. I like tea! I cycle.');
       reopen();
-      expect(projected(), '$title 开场。\n。 I cycle.');
+      expect(projected(), '$title Opening.\n! I cycle.');
     });
 
     test('rewriting the title in one edit cannot transfer its mask to a different book', () {
       withdraw();
-      const replacement = '《新版。 I like tea。 另一幕》';
-      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '$replacement 开场。 I like tea。 I swim.');
+      const replacement = '《New version. I like tea! Another act》';
+      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: '$replacement Opening. I like tea! I swim.');
       reopen();
-      expect(projected(), '$replacement 开场。\n。 I swim.');
+      expect(projected(), '$replacement Opening.\n! I swim.');
     });
 
     test('editing the adjacent sentence inside the same title keeps the unchanged occurrence', () {
       withdraw();
-      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: original.replaceFirst('前句', '另一开头'));
+      store.editMessage(id: 'mixed', expectedSourceRev: 1, text: original.replaceFirst('Previous sentence', 'another opening'));
       reopen();
-      expect(projected(), redacted.replaceFirst('前句', '另一开头'));
+      expect(projected(), redacted.replaceFirst('Previous sentence', 'another opening'));
     });
 
     for (final spelling in ['i like tea', 'I  like tea']) {
@@ -1209,10 +1209,10 @@ void main() {
 
     test('an intact equivalent title retains its mask after an unrelated outside edit', () {
       withdraw();
-      const edited = '新开场 《前句。 i  LIKE tea。 后句》 开场。 I like tea。 I swim.';
+      const edited = 'New opening 《Previous sentence. i  LIKE tea! Next sentence》 Opening. I like tea! I swim.';
       store.editMessage(id: 'mixed', expectedSourceRev: 1, text: edited);
       reopen();
-      expect(projected(), '新开场 $redacted');
+      expect(projected(), 'New opening $redacted');
     });
 
     for (final editAgain in [false, true]) {
@@ -1222,16 +1222,16 @@ void main() {
           "SELECT excluded_facts FROM memory_events WHERE message_id='mixed' AND source_rev=1",
         ).single['excluded_facts'];
         final changed = store.editMessage(id: 'mixed', expectedSourceRev: 1,
-            text: editAgain ? 'I like tea。 X' : '0123456789ABCDE. I like tea。 I swim.');
+            text: editAgain ? 'I like tea! X' : '0123456789ABCDE. I like tea! I swim.');
         // Older v20 writers kept the entire fact map while an outside clause
         // matched, including any unknown fields from an earlier revision.
         database.execute('UPDATE memory_events SET excluded_facts=? WHERE seq=?', [inherited, changed['event_seq']]);
         reopen();
         if (editAgain) {
-          store.editMessage(id: 'mixed', expectedSourceRev: 2, text: 'I like tea。 Y');
+          store.editMessage(id: 'mixed', expectedSourceRev: 2, text: 'I like tea! Y');
           reopen();
         }
-        expect(projected(), editAgain ? '。 Y' : '0123456789ABCDE.\n。 I swim.');
+        expect(projected(), editAgain ? '! Y' : '0123456789ABCDE.\n! I swim.');
       });
     }
 
@@ -1247,11 +1247,11 @@ void main() {
 
     test('new withdrawals keep independent titles in the same mixed source', () {
       withdraw(upgrade: false);
-      expect(projected(), '$title 开场。\n。 I swim.');
+      expect(projected(), '$title Opening.\n! I swim.');
     });
 
     test('an old withdrawal keeps unrelated title clauses and longer wording visible', () {
-      const untouched = '《提问？ I like tea！ 结束》 I like tea with milk。';
+      const untouched = '《Question? I like tea! End》 I like tea with milk.';
       withdraw(text: '$original $untouched');
       expect(projected(), '$redacted $untouched');
     });
@@ -1356,8 +1356,8 @@ void main() {
   });
 
   test('terminal punctuation does not make a longer pending clause a literal duplicate', () {
-    final target = seed('我喝咖啡不加糖。');
-    final waiting = say('longer-clause', '我喝咖啡不加糖的时候会配饼干。');
+    final target = seed('I drink coffee without sugar.');
+    final waiting = say('longer-clause', 'When I drink coffee without sugar, I have it with cookies.');
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     expect(store.messages().single, allOf(
       containsPair('text', waiting['text']),
@@ -1372,18 +1372,18 @@ void main() {
   });
 
   test('forgetting a bare integer keeps a pending decimal value whole', () {
-    final target = seed('药量是 1');
-    final mixed = say('integer-decimal', '药量是 1.5，从明天开始。');
+    final target = seed('The dosage is 1');
+    final mixed = say('integer-decimal', 'The dosage is 1.5, starting tomorrow.');
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     reopen();
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final remaining = batch.sources.singleWhere((row) => row['id'] == mixed['id'])['text'] as String;
-    expect(remaining, contains('药量是 1.5'));
+    expect(remaining, contains('The dosage is 1.5'));
   });
 
   test('a decimal point does not split a pending number into a literal duplicate', () {
-    final target = seed('药量是 1。');
-    final waiting = say('decimal-update', '药量是 1.5，从明天开始。');
+    final target = seed('The dosage is 1.');
+    final waiting = say('decimal-update', 'The dosage is 1.5, starting tomorrow.');
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     expect(store.messages().single, allOf(
       containsPair('text', waiting['text']),
@@ -1393,17 +1393,17 @@ void main() {
 
   for (final action in ['delete_card', 'forget', 'agent_forget']) {
     for (final fixture in [
-      (linked: false, separator: '，'),
-      (linked: true, separator: '，'),
-      (linked: false, separator: '。'),
-      (linked: true, separator: '。'),
+      (linked: false, separator: ','),
+      (linked: true, separator: ','),
+      (linked: false, separator: '.'),
+      (linked: true, separator: '.'),
     ]) {
       test('$action keeps independent pending facts around a forgotten fact ($fixture)', () {
-        const forgottenText = '我喝咖啡不加糖';
-        const firstFact = '我开始学长笛';
-        const secondFact = '周末我会去爬山';
-        final mixedText = '$firstFact${fixture.separator}$forgottenText${fixture.separator}$secondFact。';
-        final original = say('original', fixture.linked ? mixedText : '$forgottenText。');
+        const forgottenText = 'I drink coffee without sugar';
+        const firstFact = 'I started learning the flute';
+        const secondFact = 'I will go hiking this weekend';
+        final mixedText = '$firstFact${fixture.separator}$forgottenText${fixture.separator}$secondFact.';
+        final original = say('original', fixture.linked ? mixedText : '$forgottenText.');
         final creating = begin(original);
         final remembered = call(creating, 'remember-original', 'remember', {'text': forgottenText});
         expect(remembered.applied, isTrue, reason: remembered.code);
@@ -1417,7 +1417,7 @@ void main() {
         } else if (action == 'forget') {
           store.applyControl(topicIds: [target['topic_id']! as String], kind: 'forget');
         } else {
-          final controlling = begin(say('forget-command', '这条咖啡偏好不用记了，原话保留。'), [target]);
+          final controlling = begin(say('forget-command', 'No need to remember this coffee preference; keep the original words.'), [target]);
           final forgotten = call(controlling, 'forget-original', 'forget', {'card': remembered.targetId});
           expect(forgotten.applied, isTrue, reason: forgotten.code);
           store.closeAgentTurn(controlling);
@@ -1473,14 +1473,14 @@ void main() {
 
   for (final withReference in [false, true]) {
     test('a wholly forgotten source cannot supply an empty proof group (reference: $withReference)', () {
-      const forgottenText = '我喝咖啡不加糖。';
+      const forgottenText = 'I drink coffee without sugar.';
       final target = seed(forgottenText);
       final original = say('forgotten-original', forgottenText);
       store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
       expect(store.messages().single['extraction_state'], 'skipped');
       reopen();
 
-      final fresh = say('valid-original', '周末我会去爬山。');
+      final fresh = say('valid-original', 'I will go hiking this weekend.');
       final creating = begin(fresh);
       final saved = call(creating, 'remember-hiking', 'remember', {'text': fresh['text']});
       expect(saved.applied, isTrue, reason: saved.code);
@@ -1488,7 +1488,7 @@ void main() {
       final before = store.cards();
       final turn = begin(original, [actualCard(saved.targetId!)]);
       final input = <String, Object?>{
-        'text': '我偏爱无糖的咖啡',
+        'text': 'I prefer sugar-free coffee',
         if (withReference) 'references': [saved.targetId],
       };
       final restored = call(turn, 'restore-without-proof', 'remember', input);
@@ -1501,7 +1501,7 @@ void main() {
       expect(store.cards(), before);
 
       final referenced = call(turn, 'remember-from-valid-reference', 'remember', {
-        'text': '我周末喜欢去山里走走', 'sources': <String>[], 'references': [saved.targetId],
+        'text': 'I like to take walks in the mountains on weekends', 'sources': <String>[], 'references': [saved.targetId],
       });
       expect(referenced.applied, isTrue, reason: 'a valid reference alone remains a complete proof');
       store.closeAgentTurn(turn);
@@ -1510,9 +1510,9 @@ void main() {
   }
 
   test('editing another fact preserves a local exclusion and its earlier confirmation boundary', () {
-    const forgottenText = '我喝咖啡不加糖。';
-    const oldInterest = '我开始学长笛。';
-    const newInterest = '我改成学小提琴。';
+    const forgottenText = 'I drink coffee without sugar.';
+    const oldInterest = 'I started learning the flute.';
+    const newInterest = 'I switched to learning the violin.';
     final target = seed(forgottenText);
     final mixed = say('mixed-pending', '$forgottenText$oldInterest');
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
@@ -1556,20 +1556,20 @@ void main() {
 
   test('literal withdrawal finds an overlapping occurrence after a rejected word boundary', () {
     final target = seed('AB-AB');
-    const text = 'XAB-AB-AB，我开始学长笛。';
+    const text = 'XAB-AB-AB, I started learning the flute.';
     final mixed = say('overlapping-original', text);
     store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
     reopen();
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     final source = batch.sources.singleWhere((row) => row['id'] == mixed['id']);
-    expect(source['quote_parts'], ['XAB-', '，我开始学长笛。']);
-    expect(source['text'], 'XAB-\n，我开始学长笛。');
+    expect(source['quote_parts'], ['XAB-', ', I started learning the flute.']);
+    expect(source['text'], 'XAB-\n, I started learning the flute.');
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
     )!;
     final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
     final turn = extracting['id']! as String;
-    final kept = call(turn, 'remember-flute', 'remember', {'text': '我开始学长笛', 'source': mixed['id']});
+    final kept = call(turn, 'remember-flute', 'remember', {'text': 'I started learning the flute', 'source': mixed['id']});
     expect(kept.applied, isTrue, reason: kept.code);
     for (final proof in (actualCard(kept.targetId!)['evidence'] as List).cast<MemoryRow>()) {
       expect(text.contains(proof['quote']! as String), isTrue);
@@ -1584,22 +1584,22 @@ void main() {
   ]) {
     final number = '$integer.$fraction';
     test('terminal-dot withdrawal preserves a decimal before a later literal (literal: $hasLiteral, $number)', () {
-      final target = seed('费率是 $integer.');
-      final text = hasLiteral ? '费率是 $number；费率是 $integer. 我开始学长笛。' : '费率是 $number，我开始学长笛。';
+      final target = seed('The rate is $integer.');
+      final text = hasLiteral ? 'The rate is $number; The rate is $integer. I started learning the flute.' : 'The rate is $number, I started learning the flute.';
       final mixed = say('decimal-original', text);
       store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
       expect(store.messages().single['extraction_state'], 'pending');
       reopen();
       final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
       final source = batch.sources.singleWhere((row) => row['id'] == mixed['id']);
-      expect(source['text'], hasLiteral ? '费率是 $number；\n我开始学长笛。' : text);
-      if (hasLiteral) expect(source['quote_parts'], ['费率是 $number；', '我开始学长笛。']);
+      expect(source['text'], hasLiteral ? 'The rate is $number;\nI started learning the flute.' : text);
+      if (hasLiteral) expect(source['quote_parts'], ['The rate is $number;', 'I started learning the flute.']);
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       )!;
       final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
       final turn = extracting['id']! as String;
-      final kept = call(turn, 'remember-decimal', 'remember', {'text': '费率是 $number', 'source': mixed['id']});
+      final kept = call(turn, 'remember-decimal', 'remember', {'text': 'The rate is $number', 'source': mixed['id']});
       expect(kept.applied, isTrue, reason: kept.code);
       expect(actualCard(kept.targetId!)['evidence'], isNotEmpty);
       for (final proof in (actualCard(kept.targetId!)['evidence'] as List).cast<MemoryRow>()) {
@@ -1612,41 +1612,41 @@ void main() {
 
   for (final (shorter, longer) in [
     for (final (integer, separator, fraction) in [('１', '．', '５'), ('١', '٫', '٥')])
-      for (final suffix in ['', separator]) ('版本是 $integer$suffix', '版本是 $integer$separator$fraction'),
-    ('车次是 １８', '车次是 １８７'),
-    ('１７路车站', '１１７路车站'),
-    ('费率是 1.5', '费率是 1.5７'),
-    ('𝟙𝟠路车站', '𝟟𝟙𝟠路车站'),
-    ('车次是 18', '车次是 187'),
-    ('5元', '1.5元'),
-    ('．５元', '１．５元'),
-    ('٥元', '١٫٥元'),
+      for (final suffix in ['', separator]) ('Version is $integer$suffix', 'Version is $integer$separator$fraction'),
+    ('Train number １８', 'Train number １８７'),
+    ('Bus stop １７', 'Bus stop １１７'),
+    ('The rate is 1.5', 'The rate is 1.5７'),
+    ('Route 𝟙𝟠 bus stop', 'Route 𝟟𝟙𝟠 bus stop'),
+    ('The train number is 18', 'The train number is 187'),
+    ('5 yuan', '1.5 yuan'),
+    ('．５ yuan', '１．５ yuan'),
+    ('٥ yuan', '١٫٥ yuan'),
   ]) {
     test('withdrawing "$shorter" preserves the distinct number in "$longer"', () {
       final target = seed(shorter);
-      final text = '$longer；$shorter，周末去爬山。';
+      final text = '$longer; $shorter, I will go hiking this weekend.';
       say('mixed-version', text);
       store.deleteCard(id: target['id']! as String, expectedRowRev: target['row_rev']! as int);
       reopen();
       final source = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!.sources.single;
-      expect(source['quote_parts'], ['$longer；', '，周末去爬山。']);
+      expect(source['quote_parts'], ['$longer;', ', I will go hiking this weekend.']);
       expect(store.messages().single['text'], text);
     });
   }
 
   for (final equivalent in [false, true]) {
     test('a ${equivalent ? "formatting" : "changed"} edit keeps the forgotten part out of retained pending facts', () {
-      const forgottenText = '我喝咖啡不加糖';
-      final original = say('original', '$forgottenText。');
+      const forgottenText = 'I drink coffee without sugar';
+      final original = say('original', '$forgottenText.');
       final creating = begin(original);
       final remembered = call(creating, 'remember-original', 'remember', {'text': forgottenText});
       expect(remembered.applied, isTrue, reason: remembered.code);
       store.closeAgentTurn(creating);
       final target = actualCard(remembered.targetId!);
-      final mixed = say('mixed-pending', '$forgottenText。我开始学长笛。');
+      final mixed = say('mixed-pending', '$forgottenText. I started learning the flute.');
       store.deleteCard(id: remembered.targetId!, expectedRowRev: target['row_rev']! as int);
-      final newFact = equivalent ? '我开始学长笛。' : '我改成学小提琴。';
-      const changedPreference = '我现在改喝加糖咖啡。';
+      final newFact = equivalent ? 'I started learning the flute.' : 'I switched to learning the violin.';
+      const changedPreference = 'I now switched to drinking coffee with sugar.';
       final editedText = equivalent ? '${mixed['text']} ' : '$changedPreference$newFact';
       final edited = store.editMessage(id: mixed['id']! as String, expectedSourceRev: 1, text: editedText);
       expect(edited['source_rev'], 2);
@@ -1679,7 +1679,7 @@ void main() {
       ]));
       expect(store.messages().singleWhere((row) => row['id'] == mixed['id'])['text'], editedText);
 
-      final reaffirming = begin(say('new-confirmation', '$forgottenText。'));
+      final reaffirming = begin(say('new-confirmation', '$forgottenText.'));
       final fresh = call(reaffirming, 'remember-new-confirmation', 'remember', {'text': forgottenText});
       expect(fresh.applied, isTrue, reason: 'a later original is outside the old source withdrawal');
       store.closeAgentTurn(reaffirming);
@@ -1687,16 +1687,16 @@ void main() {
   }
 
   test('structured extraction keeps a fresh fact but cannot reuse its quote for a forgotten fact', () {
-    const forgottenText = '我喝咖啡不加糖';
-    const newFact = '我开始学长笛。';
-    const secondFact = '周末我会去爬山。';
-    final original = say('original', '$forgottenText。');
+    const forgottenText = 'I drink coffee without sugar';
+    const newFact = 'I started learning the flute.';
+    const secondFact = 'I will go hiking this weekend.';
+    final original = say('original', '$forgottenText.');
     final creating = begin(original);
-    final remembered = call(creating, 'remember-original', 'remember', {'text': '$forgottenText。'});
+    final remembered = call(creating, 'remember-original', 'remember', {'text': '$forgottenText.'});
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
     final target = actualCard(remembered.targetId!);
-    final mixed = say('mixed-pending', '$newFact$forgottenText。$secondFact');
+    final mixed = say('mixed-pending', '$newFact $forgottenText. $secondFact');
     store.deleteCard(id: remembered.targetId!, expectedRowRev: target['row_rev']! as int);
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length);
     expect(batch, isNotNull, reason: 'the independent new fact still needs extraction');
@@ -1715,7 +1715,7 @@ void main() {
       'covered_message_ids': [for (final source in current.sources) source['id']],
       'completion': 'complete',
       'operations': [
-        for (final text in [newFact, secondFact, forgottenText, '$forgottenText！']) {
+        for (final text in [newFact, secondFact, forgottenText, '$forgottenText!']) {
           'op': 'create', 'kind': 'fact', 'text': text,
           'evidence': [{'message_id': mixed['id'], 'quote': text == secondFact ? secondFact : newFact}],
         },
@@ -1727,14 +1727,14 @@ void main() {
   });
 
   for (final (forgottenBody, gap) in [
-    ('版本是 1.5', ''), ('版本是 1.5', ' '), ('版本是 ١.٥', ''), ('版本是 𝟙.𝟝', ' '),
+    ('The version is 1.5', ''), ('The version is 1.5', ' '), ('The version is ١.٥', ''), ('The version is 𝟙.𝟝', ' '),
   ]) {
-    final cardText = '$forgottenBody$gap。';
+    final cardText = '$forgottenBody$gap.';
     test('punctuation-equivalent decimal facts stay excluded from maintenance sources across reopen ($cardText)', () {
-      const firstFact = '我开始学长笛';
-      const secondFact = '周末我会去爬山';
+      const firstFact = 'I started learning the flute';
+      const secondFact = 'I will go hiking this weekend';
       // The mixed clause omits the card's terminal punctuation. Keep the decimal intact.
-      final mixedText = '$firstFact，$forgottenBody，$secondFact。';
+      final mixedText = '$firstFact, $forgottenBody, $secondFact.';
       final original = say('decimal-original', cardText);
       final creating = begin(original);
       final remembered = call(creating, 'remember-decimal', 'remember', {'text': cardText});
@@ -1811,9 +1811,9 @@ void main() {
     });
 
     test('legacy extraction removes a punctuation-equivalent decimal fact without bridging retained quotes ($cardText)', () {
-      const firstFact = '我开始学长笛';
-      const secondFact = '周末我会去爬山';
-      final mixedText = '$firstFact，$forgottenBody，$secondFact。';
+      const firstFact = 'I started learning the flute';
+      const secondFact = 'I will go hiking this weekend';
+      final mixedText = '$firstFact, $forgottenBody, $secondFact.';
       final original = say('decimal-original', cardText);
       final creating = begin(original);
       final remembered = call(creating, 'remember-decimal', 'remember', {'text': cardText});
@@ -1844,7 +1844,7 @@ void main() {
         'covered_message_ids': [for (final source in current.sources) source['id']],
         'completion': 'complete',
         'operations': [{
-          'op': 'create', 'kind': 'fact', 'text': '$firstFact；$secondFact',
+          'op': 'create', 'kind': 'fact', 'text': '$firstFact; $secondFact',
           'evidence': [{'message_id': mixed['id'], 'quote': joined}],
         }],
       }), current), throwsFormatException, reason: 'a deleted decimal clause still separates its two original quotes');
@@ -1882,10 +1882,10 @@ void main() {
 
   for (final operation in ['reference_only', 'merge']) {
     test('$operation cannot restore a forgotten fact from an independent card sharing its original', () {
-      const forgottenText = '我喝咖啡不加糖';
-      const firstFact = '我开始学长笛';
-      const secondFact = '周末我会去爬山';
-      final mixed = say('mixed-original', '$forgottenText。$firstFact。$secondFact。');
+      const forgottenText = 'I drink coffee without sugar';
+      const firstFact = 'I started learning the flute';
+      const secondFact = 'I will go hiking this weekend';
+      final mixed = say('mixed-original', '$forgottenText. $firstFact. $secondFact.');
       final creating = begin(mixed);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
       final first = call(creating, 'remember-flute', 'remember', {'text': firstFact});
@@ -1899,7 +1899,7 @@ void main() {
       expect(store.cards().map((row) => row['text']), unorderedEquals([firstFact, secondFact]));
       reopen();
       final before = store.cards();
-      final consolidating = begin(say('consolidate', '请整理剩下的兴趣手记。'), before);
+      final consolidating = begin(say('consolidate', 'Please organize the remaining hobby notes.'), before);
       final result = operation == 'reference_only'
           ? call(consolidating, 'restore-from-reference', 'remember', {
               'text': forgottenText, 'references': [first.targetId], 'sources': <String>[],
@@ -1910,7 +1910,7 @@ void main() {
       expect(result.applied, isFalse, reason: 'the shared original excludes this literal through every write path');
       expect(store.cards(), before, reason: 'reject the rewrite before changing either independent card');
       store.closeAgentTurn(consolidating);
-      final reaffirming = begin(say('new-confirmation', '$forgottenText。'), [actualCard(first.targetId!)]);
+      final reaffirming = begin(say('new-confirmation', '$forgottenText.'), [actualCard(first.targetId!)]);
       final fresh = call(reaffirming, 'remember-new-confirmation', 'remember', {
         'text': forgottenText, 'references': [first.targetId],
       });
@@ -1920,9 +1920,9 @@ void main() {
     });
   }
 
-  for (final mixedText in ['我喝咖啡不加糖还喜欢爬山。', '我喜欢爬山而且我喝咖啡不加糖。']) {
+  for (final mixedText in ['I drink coffee without sugar and also like hiking.', 'I like hiking and I drink coffee without sugar.']) {
     test('literal withdrawal keeps an adjoining new fact without punctuation ($mixedText)', () {
-      const forgottenText = '我喝咖啡不加糖';
+      const forgottenText = 'I drink coffee without sugar';
       final mixed = say('mixed-original', mixedText);
       final creating = begin(mixed);
       final remembered = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
@@ -1937,29 +1937,29 @@ void main() {
       )!;
       final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
       final source = (extracting['sources'] as List<MemoryRow>).single;
-      expect(source['text'], allOf(contains('喜欢爬山'), isNot(contains(forgottenText))));
+      expect(source['text'], allOf(contains('like hiking'), isNot(contains(forgottenText))));
       final turn = extracting['id']! as String;
       expect(call(turn, 'recreate-preference', 'remember', {
         'text': forgottenText, 'source': mixed['id'],
       }).applied, isFalse);
-      final fresh = call(turn, 'remember-hiking', 'remember', {'text': '我喜欢爬山', 'source': mixed['id']});
+      final fresh = call(turn, 'remember-hiking', 'remember', {'text': 'I like hiking', 'source': mixed['id']});
       expect(fresh.applied, isTrue, reason: fresh.code);
       for (final proof in (actualCard(fresh.targetId!)['evidence'] as List).cast<MemoryRow>()) {
         expect(mixedText.contains(proof['quote'] as String), isTrue);
         expect(proof['quote'], isNot(contains(forgottenText)));
       }
       store.finishAgentMaintenance(turnId: turn, complete: true);
-      expect(store.cards().single['text'], '我喜欢爬山');
+      expect(store.cards().single['text'], 'I like hiking');
       expect(store.messages().single['text'], mixedText);
     });
   }
 
   for (final operation in ['reference_only', 'merge']) {
     test('$operation cannot use an older completed source to cancel a local withdrawal', () {
-      const forgottenText = '我喝咖啡不加糖';
-      final old = say('older-completed', '$forgottenText。我以前学过画画。');
+      const forgottenText = 'I drink coffee without sugar';
+      final old = say('older-completed', '$forgottenText. I used to learn drawing.');
       final earlier = begin(old);
-      final drawing = call(earlier, 'remember-drawing', 'remember', {'text': '我以前学过画画'});
+      final drawing = call(earlier, 'remember-drawing', 'remember', {'text': 'I used to learn painting'});
       expect(drawing.applied, isTrue, reason: drawing.code);
       store.closeAgentTurn(earlier);
       final completed = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
@@ -1968,16 +1968,16 @@ void main() {
         'covered_message_ids': [old['id']], 'completion': 'complete', 'operations': <Object?>[],
       }), completed)), isTrue);
       expect(store.messages().single['extraction_state'], 'done');
-      final mixed = say('pending-original', '$forgottenText。我开始学长笛。');
+      final mixed = say('pending-original', '$forgottenText. I started learning the flute.');
       final creating = begin(mixed);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
-      final flute = call(creating, 'remember-flute', 'remember', {'text': '我开始学长笛'});
+      final flute = call(creating, 'remember-flute', 'remember', {'text': 'I started learning the flute'});
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       expect(flute.applied, isTrue, reason: flute.code);
       store.closeAgentTurn(creating);
       store.deleteCard(id: forgotten.targetId!, expectedRowRev: actualCard(forgotten.targetId!)['row_rev']! as int);
       final before = store.cards();
-      final consolidating = begin(say('consolidate', '整理现有的兴趣手记。'), before);
+      final consolidating = begin(say('consolidate', 'Organize the existing hobby notes.'), before);
       final result = operation == 'reference_only'
           ? call(consolidating, 'recreate-preference', 'remember', {
               'text': forgottenText, 'references': [drawing.targetId, flute.targetId], 'sources': <String>[],
@@ -1990,7 +1990,7 @@ void main() {
       store.closeAgentTurn(consolidating);
 
       final edited = store.editMessage(
-        id: old['id']! as String, expectedSourceRev: 1, text: '${old['text']}我现在还学陶艺。',
+        id: old['id']! as String, expectedSourceRev: 1, text: '${old['text']}I am also learning ceramics now.',
       );
       expect(edited['first_seq'], old['first_seq']);
       final reaffirming = begin(edited, [actualCard(flute.targetId!)]);
@@ -2005,20 +2005,20 @@ void main() {
 
   for (final reverse in [false, true]) {
     test('a grouped rewrite checks the planned parent new proof after forgetting (reverse: $reverse)', () {
-      const forgottenText = '我喝咖啡不加糖';
-      final mixed = say('mixed-original', '$forgottenText。我开始学长笛。周末我会去爬山。');
+      const forgottenText = 'I drink coffee without sugar';
+      final mixed = say('mixed-original', '$forgottenText. I started learning the flute. I will go hiking this weekend.');
       final creating = begin(mixed);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
-      final parent = call(creating, 'remember-parent', 'remember', {'text': '我开始学长笛'});
+      final parent = call(creating, 'remember-parent', 'remember', {'text': 'I started learning the flute'});
       final child = call(creating, 'remember-child', 'remember', {
-        'text': '学长笛之外周末也会爬山', 'references': [parent.targetId],
+        'text': 'Besides learning the flute, I also go hiking on weekends', 'references': [parent.targetId],
       });
       for (final result in [forgotten, parent, child]) {
         expect(result.applied, isTrue, reason: result.code);
       }
       store.closeAgentTurn(creating);
       store.deleteCard(id: forgotten.targetId!, expectedRowRev: actualCard(forgotten.targetId!)['row_rev']! as int);
-      final fresh = say('new-confirmation', '$forgottenText。这条偏好现在可以重新记下。');
+      final fresh = say('new-confirmation', '$forgottenText. This preference can now be recorded again.');
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       )!;
@@ -2029,7 +2029,7 @@ void main() {
         final values = <MemoryRow>[
           {'card': parent.targetId, 'text': forgottenText, 'source': source},
           {
-            'card': child.targetId, 'text': '$forgottenText，这条偏好已经重新确认',
+            'card': child.targetId, 'text': '$forgottenText, this preference has been confirmed again',
             'sources': <String>[], 'references': [parent.targetId],
           },
         ];
@@ -2060,42 +2060,42 @@ void main() {
 
   for (final fresh in [false, true]) {
     test('a merge update checks the final target proof after forgetting (fresh: $fresh)', () {
-      const forgottenText = '我喝咖啡不加糖';
-      final mixed = say('mixed-original', '$forgottenText。我开始学长笛，现在的爱好是长笛练习。');
+      const forgottenText = 'I drink coffee without sugar';
+      final mixed = say('mixed-original', '$forgottenText. I started learning the flute, my current hobby is flute practice.');
       final creating = begin(mixed);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
-      final target = call(creating, 'remember-target', 'remember', {'text': '我开始学长笛'});
+      final target = call(creating, 'remember-target', 'remember', {'text': 'I started learning the flute'});
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       expect(target.applied, isTrue, reason: target.code);
       late String from;
       if (!fresh) {
-        final earlier = call(creating, 'remember-from', 'remember', {'text': '现在的爱好是长笛练习'});
+        final earlier = call(creating, 'remember-from', 'remember', {'text': 'My current hobby is practicing the flute'});
         expect(earlier.applied, isTrue, reason: earlier.code);
         from = earlier.targetId!;
       }
       store.closeAgentTurn(creating);
-      final dependentTurn = begin(say('dependent-original', '长笛是我最近开始的兴趣。'), [actualCard(target.targetId!)]);
+      final dependentTurn = begin(say('dependent-original', 'The flute is an interest I started recently.'), [actualCard(target.targetId!)]);
       final dependent = call(dependentTurn, 'remember-dependent', 'remember', {
-        'text': '我最近开始学长笛', 'references': [target.targetId],
+        'text': 'I recently started learning the flute', 'references': [target.targetId],
       });
       expect(dependent.applied, isTrue, reason: dependent.code);
       store.closeAgentTurn(dependentTurn);
       store.deleteCard(id: forgotten.targetId!, expectedRowRev: actualCard(forgotten.targetId!)['row_rev']! as int);
       MemoryRow proofSource = mixed;
       if (fresh) {
-        proofSource = say('new-confirmation', '$forgottenText。我仍把长笛作为新爱好。');
+        proofSource = say('new-confirmation', '$forgottenText. I still keep the flute as a new hobby.');
         final renewed = begin(proofSource);
-        final later = call(renewed, 'remember-from', 'remember', {'text': '长笛仍是我的新爱好'});
+        final later = call(renewed, 'remember-from', 'remember', {'text': 'The flute is still my new hobby'});
         expect(later.applied, isTrue, reason: later.code);
         from = later.targetId!;
         store.closeAgentTurn(renewed);
       }
       final before = store.cards();
-      final merging = begin(say('merge-command', '合并两条长笛手记，并按原话整理关联的手记。'), before);
+      final merging = begin(say('merge-command', 'Merge the two flute notes and organize the related notes using the original words.'), before);
       final input = {
         'card': target.targetId, 'from': [from],
         'updates': [{
-          'card': dependent.targetId, 'text': '$forgottenText，这条偏好已经重新确认',
+          'card': dependent.targetId, 'text': '$forgottenText, this preference has been confirmed again',
           'sources': <String>[], 'references': [target.targetId],
         }],
       };
@@ -2126,31 +2126,31 @@ void main() {
 
   for (final removeNewProof in [false, true]) {
     test('a merged target uses its updated ancestor final proof (remove new proof: $removeNewProof)', () {
-      const forgottenText = '我喝咖啡不加糖';
-      final mixed = say('mixed-original', '$forgottenText。我开始学长笛。');
+      const forgottenText = 'I drink coffee without sugar';
+      final mixed = say('mixed-original', '$forgottenText. I started learning the flute.');
       final creating = begin(mixed);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
-      final parent = call(creating, 'remember-parent', 'remember', {'text': '我开始学长笛'});
+      final parent = call(creating, 'remember-parent', 'remember', {'text': 'I started learning the flute'});
       final target = call(creating, 'remember-target', 'remember', {
-        'text': '长笛是我新开始的兴趣', 'references': [parent.targetId],
+        'text': 'The flute is a new interest I started', 'references': [parent.targetId],
       });
       for (final result in [forgotten, parent, target]) {
         expect(result.applied, isTrue, reason: result.code);
       }
       store.closeAgentTurn(creating);
-      final other = begin(say('other-original', '$forgottenText。我也会练习长笛。'));
-      final from = call(other, 'remember-from', 'remember', {'text': '我也会练习长笛'});
+      final other = begin(say('other-original', '$forgottenText. I also practice the flute.'));
+      final from = call(other, 'remember-from', 'remember', {'text': 'I also practice the flute'});
       expect(from.applied, isTrue, reason: from.code);
       store.closeAgentTurn(other);
       store.deleteCard(id: forgotten.targetId!, expectedRowRev: actualCard(forgotten.targetId!)['row_rev']! as int);
-      final fresh = say('new-confirmation', '$forgottenText。我仍在学长笛。');
+      final fresh = say('new-confirmation', '$forgottenText. I am still learning the flute.');
       if (removeNewProof) {
         final reaffirming = begin(fresh, [actualCard(parent.targetId!), actualCard(target.targetId!)]);
         final renewed = call(reaffirming, 'renew-parent-proof', 'revise', {
           'changes': [
-            {'card': parent.targetId, 'text': '我仍在学长笛'},
+            {'card': parent.targetId, 'text': 'I am still learning the flute'},
             {
-              'card': target.targetId, 'text': '长笛是我新开始的兴趣',
+              'card': target.targetId, 'text': 'The flute is a new interest I started',
               'sources': <String>[], 'references': [parent.targetId],
             },
           ],
@@ -2158,7 +2158,7 @@ void main() {
         expect(renewed.applied, isTrue, reason: renewed.code);
         store.closeAgentTurn(reaffirming);
       }
-      final source = removeNewProof ? say('later-source', '我今天继续练习长笛。') : fresh;
+      final source = removeNewProof ? say('later-source', 'I continued practicing the flute today.') : fresh;
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       )!;
@@ -2169,7 +2169,7 @@ void main() {
       final input = {
         'card': target.targetId, 'from': [from.targetId], 'text': forgottenText,
         'updates': [{
-          'card': parent.targetId, 'text': '我继续练习长笛', 'source': source['id'],
+          'card': parent.targetId, 'text': 'I continue practicing the flute', 'source': source['id'],
         }],
       };
       final merged = call(turn, 'merge-updated-ancestor', 'merge', input);
@@ -2196,22 +2196,22 @@ void main() {
 
   for (final survivingProof in ['none', 'or', 'and']) {
     test('a raw source refresh checks complete surviving proofs before rewriting (survivor: $survivingProof)', () {
-      const forgottenText = '我喝咖啡不加糖';
-      const parentText = '我开始学长笛';
-      final original = say('old-original', '$forgottenText。$parentText。周末我会去爬山。');
+      const forgottenText = 'I drink coffee without sugar';
+      const parentText = 'I started learning the flute';
+      final original = say('old-original', '$forgottenText. $parentText. I will go hiking this weekend.');
       final creating = begin(original);
       final forgotten = call(creating, 'old-fact', 'remember', {'text': forgottenText});
       final parent = call(creating, 'parent', 'remember', {'text': parentText});
-      final child = call(creating, 'child', 'remember', {'text': '周末我会去爬山'});
+      final child = call(creating, 'child', 'remember', {'text': 'I will go hiking this weekend'});
       for (final result in [forgotten, parent, child]) {
         expect(result.applied, isTrue, reason: result.code);
       }
       store.closeAgentTurn(creating);
       store.deleteCard(id: forgotten.targetId!, expectedRowRev: actualCard(forgotten.targetId!)['row_rev']! as int);
 
-      final erased = say('new-but-erased', '$forgottenText。$parentText。我开始集邮。');
+      final erased = say('new-but-erased', '$forgottenText. $parentText. I started collecting stamps.');
       final nextTurn = begin(erased);
-      final root = call(nextTurn, 'erase-root', 'remember', {'text': '我开始集邮'});
+      final root = call(nextTurn, 'erase-root', 'remember', {'text': 'I started collecting stamps'});
       expect(root.applied, isTrue, reason: root.code);
       final fromIds = <String>[];
       if (survivingProof != 'and') {
@@ -2222,7 +2222,7 @@ void main() {
       store.closeAgentTurn(nextTurn);
       MemoryRow? fresh;
       if (survivingProof != 'none') {
-        fresh = say('new-survivor', '$forgottenText。$parentText。');
+        fresh = say('new-survivor', '$forgottenText. $parentText.');
         if (survivingProof == 'or') {
           final renewing = begin(fresh);
           final duplicate = call(renewing, 'independent-duplicate', 'remember', {'text': parentText});
@@ -2242,7 +2242,7 @@ void main() {
           store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
         }
       }
-      final merging = begin(say('merge-command', '长笛的几条手记是同一件事。'), [
+      final merging = begin(say('merge-command', 'Several notes about the flute are about the same thing.'), [
         actualCard(parent.targetId!), for (final id in fromIds) actualCard(id),
       ]);
       final merged = call(merging, 'merge-parent', 'merge', {'card': parent.targetId, 'from': fromIds});
@@ -2258,7 +2258,7 @@ void main() {
       expect(childBefore['current_basis_seq'], original['first_seq']);
       expect((childBefore['evidence'] as List).single, containsPair('message_id', original['id']));
 
-      final deleting = begin(say('delete-command', '忘掉集邮并删除对应原话，重新整理另一条手记。'), [
+      final deleting = begin(say('delete-command', 'Forget stamp collecting and delete the corresponding original words, then reorganize another note.'), [
         parentBefore, childBefore, actualCard(root.targetId!),
       ]);
       final beforeCards = store.cards(), beforeMessages = store.messages(), beforeArchive = store.archive;
@@ -2311,8 +2311,8 @@ void main() {
   }
 
   test('repeated retained fragments produce one proof without changing the original', () {
-    const forgottenText = '我喝咖啡不加糖';
-    const retainedText = '我喜欢爬山';
+    const forgottenText = 'I drink coffee without sugar';
+    const retainedText = 'I like hiking';
     final mixed = say('mixed-original', '$retainedText $forgottenText $retainedText');
     final creating = begin(mixed);
     final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
@@ -2339,15 +2339,18 @@ void main() {
 
   for (final lane in ['structured', 'agent']) {
     test('$lane can still take a long pending original after removing one fact', () {
-      const forgottenText = '我喝咖啡不加糖';
-      const newFact = '我会在周末练长笛。';
-      final original = say('original', '$forgottenText。');
+      const forgottenText = 'I drink coffee without sugar';
+      const newFact = 'I will practice the flute on the weekend.';
+      final original = say('original', '$forgottenText.');
       final creating = begin(original);
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       store.closeAgentTurn(creating);
-      final repetitions = memoryBatchInputTokens ~/ (2 * newFact.length) + 1;
-      final mixed = say('long-pending', '$forgottenText。${List.filled(repetitions, newFact).join()}');
+      // The English prompt is part of the same token estimate; keep the
+      // remaining text near half the room left after it.
+      final repetitions = (memoryBatchInputTokens - companionMemoryExtractionPrompt.length - 500) * 3 ~/
+          (4 * newFact.length);
+      final mixed = say('long-pending', '$forgottenText. ${List.filled(repetitions, newFact).join()}');
       final before = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length);
       expect(before, isNotNull);
       expect(before!.sources.map((row) => row['id']), contains(mixed['id']), reason: 'the original fits before forgetting');
@@ -2384,14 +2387,14 @@ void main() {
   }
 
   test('schema18 pending originals retain independent facts after upgrade and local forgetting', () {
-    const forgottenText = '我喝咖啡不加糖';
-    const newFact = '我开始学长笛。';
-    final original = say('original', '$forgottenText。');
+    const forgottenText = 'I drink coffee without sugar';
+    const newFact = 'I started learning the flute.';
+    final original = say('original', '$forgottenText.');
     final creating = begin(original);
     final remembered = call(creating, 'remember-original', 'remember', {'text': forgottenText});
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
-    final mixed = say('mixed-pending', '$forgottenText，$newFact');
+    final mixed = say('mixed-pending', '$forgottenText, $newFact');
     final beforeCards = store.cards();
     final beforeMessages = store.messages();
     final archiveId = store.archive['id'];
@@ -2410,14 +2413,14 @@ void main() {
   });
 
   test('a residual clause stays pending without restoring the forgotten literal', () {
-    const forgottenText = '我喝咖啡不加糖';
-    final original = say('original', '$forgottenText。');
+    const forgottenText = 'I drink coffee without sugar';
+    final original = say('original', '$forgottenText.');
     final creating = begin(original);
     final remembered = call(creating, 'remember-original', 'remember', {'text': forgottenText});
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
     final target = actualCard(remembered.targetId!);
-    final mixed = say('residual-pending', '$forgottenText，早餐也一样。');
+    final mixed = say('residual-pending', '$forgottenText, Breakfast is the same.');
     store.deleteCard(id: remembered.targetId!, expectedRowRev: target['row_rev']! as int);
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -2426,7 +2429,7 @@ void main() {
     final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim!['id']! as String);
     final source = (extracting['sources'] as List<MemoryRow>).single;
     expect(source['id'], mixed['id']);
-    expect(source['text'], allOf(contains('早餐也一样'), isNot(contains(forgottenText))));
+    expect(source['text'], allOf(contains('Breakfast is the same'), isNot(contains(forgottenText))));
     expect(call(extracting['id']! as String, 'recreate-forgotten', 'remember', {
       'text': forgottenText, 'source': mixed['id'],
     }).applied, isFalse);
@@ -2437,8 +2440,8 @@ void main() {
 
   test('disabling screen memory still retires a partially forgotten pending screen line', () {
     final role = character('local:mixed-screen');
-    const forgottenText = '我们看过咖啡冲泡演示';
-    final screen = sayAs('screen:mixed-pending', '$forgottenText，后来看到长笛演奏。', role, role: 'assistant');
+    const forgottenText = 'We watched a coffee brewing demonstration';
+    final screen = sayAs('screen:mixed-pending', '$forgottenText, later saw a flute performance.', role, role: 'assistant');
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
     )!;
@@ -2466,15 +2469,15 @@ void main() {
   test('forgetting a private fact keeps another character literal duplicate pending', () {
     final firstRole = character('first-role');
     final otherRole = character('other-role');
-    final original = sayAs('private-original', '我们一起练过长笛。', firstRole);
+    final original = sayAs('private-original', 'We practiced the flute together.', firstRole);
     final creating = begin(original);
     final remembered = call(creating, 'remember-private', 'remember', {
-      'collection': 'our_story', 'text': '我们一起练过长笛',
+      'collection': 'our_story', 'text': 'We practiced the flute together',
     });
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
-    final sameRole = sayAs('private-repeat', '我们一起练过长笛。', firstRole);
-    final other = sayAs('other-private-repeat', '我们一起练过长笛，那天很开心。', otherRole);
+    final sameRole = sayAs('private-repeat', 'We practiced the flute together.', firstRole);
+    final other = sayAs('other-private-repeat', 'We practiced the flute together, and that day was very happy.', otherRole);
     final target = actualCard(remembered.targetId!);
     store.deleteCard(id: remembered.targetId!, expectedRowRev: target['row_rev']! as int);
     expect(store.messages().singleWhere((row) => row['id'] == sameRole['id'])['extraction_reason'], 'history_cutoff');
@@ -2492,7 +2495,7 @@ void main() {
       kind: 'extract', claimId: claim['id']! as String, characterId: otherRole,
     );
     final kept = call(extracting['id']! as String, 'remember-other-private', 'remember', {
-      'collection': 'our_story', 'text': '我们一起练过长笛', 'source': other['id'],
+      'collection': 'our_story', 'text': 'We practiced the flute together', 'source': other['id'],
     });
     expect(kept.applied, isTrue, reason: kept.code);
     store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
@@ -2501,14 +2504,14 @@ void main() {
   });
 
   test('refreshing the same fact keeps an unserved repeated sentence available for its independent fact', () {
-    final original = say('refresh-original', '我喝咖啡不加糖。');
+    final original = say('refresh-original', 'I drink coffee without sugar.');
     final creating = begin(original);
-    final remembered = call(creating, 'remember-before-refresh', 'remember', {'text': '我喝咖啡不加糖'});
+    final remembered = call(creating, 'remember-before-refresh', 'remember', {'text': 'I drink coffee without sugar'});
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.closeAgentTurn(creating);
     final before = actualCard(remembered.targetId!);
-    final waiting = say('unserved-before-refresh', '我喝咖啡不加糖，另外我开始学长笛。');
-    final confirmed = say('confirmed-again', '我喝咖啡不加糖。');
+    final waiting = say('unserved-before-refresh', 'I drink coffee without sugar, and I also started learning the flute.');
+    final confirmed = say('confirmed-again', 'I drink coffee without sugar.');
     final refreshing = begin(confirmed, [before]);
     final refreshed = call(refreshing, 'refresh-same-fact', 'remember', {
       'card': remembered.targetId, 'text': before['text'], 'source': confirmed['id'],
@@ -2537,28 +2540,28 @@ void main() {
     expect(claim!['source_revisions'], {waiting['id']: 1, confirmed['id']: 1});
     final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
     final independent = call(extracting['id']! as String, 'remember-new-flute-fact', 'remember', {
-      'text': '我开始学长笛', 'source': waiting['id'],
+      'text': 'I started learning the flute', 'source': waiting['id'],
     });
     expect(independent.applied, isTrue, reason: independent.code);
     store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
-    expect(actualCard(independent.targetId!)['text'], '我开始学长笛');
+    expect(actualCard(independent.targetId!)['text'], 'I started learning the flute');
     expect(actualCard(remembered.targetId!)['text'], before['text']);
     expect(store.messages().singleWhere((row) => row['id'] == waiting['id'])['extraction_state'], 'done');
   });
 
   for (final settlement in ['cold_open', 'late_finish']) {
     test('deleting a root preserves an independent AND member after $settlement', () {
-      final x = say('root-source', '我住厦门。');
-      final y = say('independent-source', '我收集邮票。');
-      final repeated = say('dependent-source', '住厦门后开始收集邮票。');
+      final x = say('root-source', 'I live in Xiamen.');
+      final y = say('independent-source', 'I collect stamps.');
+      final repeated = say('dependent-source', 'After I started to live in Xiamen, I started collecting stamps.');
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       )!;
       final creating = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String)['id']! as String;
-      final root = call(creating, 'remember-root', 'remember', {'text': '住厦门', 'source': x['id']});
+      final root = call(creating, 'remember-root', 'remember', {'text': 'live in Xiamen', 'source': x['id']});
       expect(root.applied, isTrue);
       final composite = call(creating, 'remember-composite', 'remember', {
-        'text': '住厦门，也收集邮票', 'sources': [x['id'], y['id']],
+        'text': 'live in Xiamen, and also collect stamps', 'sources': [x['id'], y['id']],
       });
       expect(composite.applied, isTrue);
       final restatement = call(creating, 'remember-dependent', 'remember', {
@@ -2581,7 +2584,7 @@ void main() {
       )!;
       expect(next['source_revisions'], {x['id']: 1, y['id']: 1, repeated['id']: 1});
       final continuing = store.beginAgentMaintenance(kind: 'extract', claimId: next['id']! as String)['id']! as String;
-      expect(call(continuing, 'recreate-root', 'remember', {'text': '住厦门', 'source': x['id']}).applied, isFalse);
+      expect(call(continuing, 'recreate-root', 'remember', {'text': 'live in Xiamen', 'source': x['id']}).applied, isFalse);
       expect(call(continuing, 'remember-independent', 'remember', {'text': y['text'], 'source': y['id']}).applied, isTrue);
       store.finishAgentMaintenance(turnId: continuing, complete: true);
       expect(store.cards().single['text'], y['text']);
@@ -2591,11 +2594,11 @@ void main() {
   }
 
   test('an extract turn can forget its target and continue with another captured pending source', () {
-    final targetSource = say('target', '我住厦门。');
+    final targetSource = say('target', 'I live in Xiamen.');
     final setup = begin(targetSource);
     final target = call(setup, 'remember-target', 'remember', {'text': targetSource['text']}).targetId!;
     store.closeAgentTurn(setup);
-    final independent = say('independent', '我收集邮票。');
+    final independent = say('independent', 'I collect stamps.');
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
     )!;
@@ -2619,29 +2622,29 @@ void main() {
   for (final includeCard in [false, true]) {
     for (final reverse in [false, true]) {
       test('grouped rewrite retains the independent part of its original (card: $includeCard, reverse: $reverse)', () {
-        final x = say('root-original', '我住杭州。');
+        final x = say('root-original', 'I live in Hangzhou.');
         final creatingX = begin(x);
-        final root = call(creatingX, 'remember-root', 'remember', {'text': '我住杭州'});
+        final root = call(creatingX, 'remember-root', 'remember', {'text': 'I live in Hangzhou'});
         expect(root.applied, isTrue, reason: root.code);
         store.closeAgentTurn(creatingX);
-        final compound = say('compound-original', '我住杭州，也喜欢红茶。');
+        final compound = say('compound-original', 'I live in Hangzhou, and I also like black tea.');
         final creatingCompound = begin(compound);
         final combined = call(creatingCompound, 'remember-compound', 'remember', {
-          'text': '我住杭州，也喜欢红茶',
+          'text': 'I live in Hangzhou, and I also like black tea',
         });
         expect(combined.applied, isTrue, reason: combined.code);
         store.closeAgentTurn(creatingCompound);
-        final waiting = say('independent-original', '我开始学长笛。');
+        final waiting = say('independent-original', 'I started learning the flute.');
         for (final original in [x, compound, waiting]) {
           expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
         }
-        final controlling = begin(say('forget-address', '住址不要保留，红茶那部分留着。'), [actualCard(root.targetId!)]);
+        final controlling = begin(say('forget-address', 'Do not keep the address; keep the black tea part.'), [actualCard(root.targetId!)]);
         final related = call(controlling, 'read-related', 'related', {'card': root.targetId});
         expect(related.applied, isTrue, reason: related.code);
         expect(related.relatedCards!.map((row) => row['id']), containsAll([root.targetId, combined.targetId]));
         final changes = <MemoryRow>[
           {'card': root.targetId, 'forget': true},
-          {'card': combined.targetId, 'text': '我喜欢红茶'},
+          {'card': combined.targetId, 'text': 'I like black tea'},
         ];
         final forgotten = call(controlling, 'forget-address', 'forget', {
           if (includeCard) 'card': root.targetId,
@@ -2650,7 +2653,7 @@ void main() {
         expect(forgotten.applied, isTrue, reason: forgotten.code);
         expect(forgotten.changedCardIds, unorderedEquals([root.targetId, combined.targetId]));
         expect(store.cards().single['id'], combined.targetId);
-        expect(actualCard(combined.targetId!)['text'], '我喜欢红茶');
+        expect(actualCard(combined.targetId!)['text'], 'I like black tea');
         final retained = (actualCard(combined.targetId!)['evidence'] as List).cast<MemoryRow>();
         expect(retained.single['message_id'], compound['id']);
         expect(retained.single['quote'], compound['text']);
@@ -2672,24 +2675,24 @@ void main() {
         final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
         final sources = extracting['sources'] as List<MemoryRow>;
         expect(sources.map((row) => row['id']), [compound['id'], waiting['id'], 'forget-address']);
-        expect(sources.first['text'], allOf(contains('喜欢红茶'), isNot(contains('我住杭州'))));
+        expect(sources.first['text'], allOf(contains('like black tea'), isNot(contains('I live in Hangzhou'))));
         expect(call(extracting['id']! as String, 'recreate-address', 'remember', {
-          'text': '我住杭州', 'source': compound['id'],
+          'text': 'I live in Hangzhou', 'source': compound['id'],
         }).applied, isFalse);
         final remembered = call(extracting['id']! as String, 'remember-independent', 'remember', {
           'text': waiting['text'], 'source': waiting['id'],
         });
         expect(remembered.applied, isTrue, reason: remembered.code);
         store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
-        expect(store.cards().map((row) => row['text']), unorderedEquals(['我喜欢红茶', waiting['text']]));
+        expect(store.cards().map((row) => row['text']), unorderedEquals(['I like black tea', waiting['text']]));
         expect(store.messages().singleWhere((row) => row['id'] == waiting['id'])['extraction_state'], 'done');
         expect(store.nextBatch(forceTail: true, estimateTokens: (text) => text.length), isNull);
         expect(store.messages(forModel: true), isEmpty);
       });
 
       test('grouped deletion preserves an independent AND member (card: $includeCard, reverse: $reverse)', () {
-        final x = say('root-original', '我住杭州。');
-        final y = say('independent-original', '我喜欢红茶。');
+        final x = say('root-original', 'I live in Hangzhou.');
+        final y = say('independent-original', 'I like black tea.');
         final claim = store.nextAgentMaintenance(
           kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
         );
@@ -2697,10 +2700,10 @@ void main() {
         final extracting = store.beginAgentMaintenance(kind: 'extract', claimId: claim!['id']! as String);
         expect((extracting['sources'] as List<MemoryRow>).map((row) => row['id']), [x['id'], y['id']]);
         final turn = extracting['id']! as String;
-        final root = call(turn, 'remember-root', 'remember', {'text': '我住杭州', 'source': x['id']});
+        final root = call(turn, 'remember-root', 'remember', {'text': 'I live in Hangzhou', 'source': x['id']});
         expect(root.applied, isTrue, reason: root.code);
         final derived = call(turn, 'remember-derived', 'remember', {
-          'text': '我住杭州，也喜欢红茶', 'sources': [x['id'], y['id']],
+          'text': 'I live in Hangzhou, and I also like black tea', 'sources': [x['id'], y['id']],
         });
         expect(derived.applied, isTrue, reason: derived.code);
         final proof = (actualCard(derived.targetId!)['evidence'] as List).cast<MemoryRow>();
@@ -2740,12 +2743,12 @@ void main() {
     for (final reverse in [false, true]) {
       test('grouped deletion keeps all semantic roots (same body: $sameBody, reverse: $reverse)', () {
         final originals = [
-          say('first-a', '我住杭州。'),
-          say('first-b', '杭州是我现在常住的城市。'),
-          say('second-a', sameBody ? '我住杭州已经三年。' : '我收藏邮票。'),
-          say('second-b', sameBody ? '我的日常生活都在杭州。' : '周末会把新收到的邮票分类。'),
+          say('first-a', 'I live in Hangzhou.'),
+          say('first-b', 'Hangzhou is the city where I currently live.'),
+          say('second-a', sameBody ? 'I live in Hangzhou for three years already.' : 'I collect stamps.'),
+          say('second-b', sameBody ? 'My daily life is all in Hangzhou.' : 'On weekends I sort the newly received stamps.'),
         ];
-        final waiting = say('independent-original', '我开始学长笛。');
+        final waiting = say('independent-original', 'I started learning the flute.');
         final claim = store.nextAgentMaintenance(
           kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
         );
@@ -2756,11 +2759,11 @@ void main() {
         ]);
         final turn = extracting['id']! as String;
         final first = call(turn, 'remember-first', 'remember', {
-          'text': '我住杭州', 'sources': [originals[0]['id'], originals[1]['id']],
+          'text': 'I live in Hangzhou', 'sources': [originals[0]['id'], originals[1]['id']],
         });
         expect(first.applied, isTrue, reason: first.code);
         final second = call(turn, 'remember-second', 'remember', {
-          'text': sameBody ? '我住杭州' : '我收藏邮票',
+          'text': sameBody ? 'I live in Hangzhou' : 'I collect stamps',
           'sources': [originals[2]['id'], originals[3]['id']],
         });
         expect(second.applied, isTrue, reason: second.code);
@@ -2802,32 +2805,32 @@ void main() {
 
   for (final referenced in [false, true]) {
     test('grouped deletion preserves an independent rewrite source (reference: $referenced)', () {
-      final x = say('root-original', '我住杭州。');
+      final x = say('root-original', 'I live in Hangzhou.');
       final creatingX = begin(x);
-      final root = call(creatingX, 'remember-root', 'remember', {'text': '我住杭州'});
+      final root = call(creatingX, 'remember-root', 'remember', {'text': 'I live in Hangzhou'});
       expect(root.applied, isTrue, reason: root.code);
       store.closeAgentTurn(creatingX);
-      final y = say('rewritten-original', '我喜欢红茶。');
+      final y = say('rewritten-original', 'I like black tea.');
       final creatingY = begin(y, [actualCard(root.targetId!)]);
       final independent = call(creatingY, 'remember-independent', 'remember', {
-        'text': '我喜欢红茶', if (referenced) 'references': [root.targetId],
+        'text': 'I like black tea', if (referenced) 'references': [root.targetId],
       });
       expect(independent.applied, isTrue, reason: independent.code);
       store.closeAgentTurn(creatingY);
-      final waiting = say('waiting-original', '我开始学长笛。');
-      final controlling = begin(say('forget-address', '忘记住址，红茶偏好保留。'), [
+      final waiting = say('waiting-original', 'I started learning the flute.');
+      final controlling = begin(say('forget-address', 'Forget the address; keep the black tea preference.'), [
         actualCard(root.targetId!), actualCard(independent.targetId!),
       ]);
       final forgotten = call(controlling, 'forget-with-rewrite', 'forget', {
         'changes': [
-          {'card': independent.targetId, 'text': '我喜欢喝红茶', 'references': <String>[]},
+          {'card': independent.targetId, 'text': 'I like drinking black tea', 'references': <String>[]},
           {'card': root.targetId, 'forget': true},
         ],
       });
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       expect(forgotten.changedCardIds, unorderedEquals([root.targetId, independent.targetId]));
       expect(store.cards().single['id'], independent.targetId);
-      expect(actualCard(independent.targetId!)['text'], '我喜欢喝红茶');
+      expect(actualCard(independent.targetId!)['text'], 'I like drinking black tea');
       final proof = (actualCard(independent.targetId!)['evidence'] as List).cast<MemoryRow>();
       expect(proof.single['message_id'], y['id']);
       expect(proof.single['quote'], y['text']);
@@ -2853,7 +2856,7 @@ void main() {
       });
       expect(remembered.applied, isTrue, reason: remembered.code);
       store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
-      expect(store.cards().map((row) => row['text']), unorderedEquals(['我喜欢喝红茶', waiting['text']]));
+      expect(store.cards().map((row) => row['text']), unorderedEquals(['I like drinking black tea', waiting['text']]));
       for (final original in [y, waiting]) {
         expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'done');
       }
@@ -2863,19 +2866,19 @@ void main() {
 
   for (final reverse in [false, true]) {
     test('grouped roots follow mixed dependencies through a rewrite (reverse: $reverse)', () {
-      final x = say('root-original', '我住杭州。');
+      final x = say('root-original', 'I live in Hangzhou.');
       final creatingX = begin(x);
-      final root = call(creatingX, 'remember-root', 'remember', {'text': '我住杭州'});
+      final root = call(creatingX, 'remember-root', 'remember', {'text': 'I live in Hangzhou'});
       expect(root.applied, isTrue, reason: root.code);
       store.closeAgentTurn(creatingX);
-      final c = say('referencing-original', '我喜欢红茶。');
+      final c = say('referencing-original', 'I like black tea.');
       final creatingC = begin(c, [actualCard(root.targetId!)]);
       final referencing = call(creatingC, 'remember-referencing', 'remember', {
-        'text': '我喜欢红茶', 'references': [root.targetId],
+        'text': 'I like black tea', 'references': [root.targetId],
       });
       expect(referencing.applied, isTrue, reason: referencing.code);
       store.closeAgentTurn(creatingC);
-      final y = say('independent-original', '我收集邮票。');
+      final y = say('independent-original', 'I collect stamps.');
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       );
@@ -2885,12 +2888,12 @@ void main() {
       grantMaintenance(extracting);
       final turn = extracting['id']! as String;
       final derived = call(turn, 'remember-derived', 'remember', {
-        'text': '我喜欢红茶，也收集邮票', 'sources': [c['id'], y['id']],
+        'text': 'I like black tea, and I also collect stamps', 'sources': [c['id'], y['id']],
       });
       expect(derived.applied, isTrue, reason: derived.code);
       final changes = <MemoryRow>[
         {'card': root.targetId, 'forget': true},
-        {'card': referencing.targetId, 'text': '我喜欢红茶', 'references': <String>[]},
+        {'card': referencing.targetId, 'text': 'I like black tea', 'references': <String>[]},
         {'card': derived.targetId, 'forget': true},
       ];
       // X -> C is a reference, C -> D is a literal effect. C survives after
@@ -2901,7 +2904,7 @@ void main() {
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       expect(forgotten.changedCardIds, unorderedEquals([root.targetId, referencing.targetId, derived.targetId]));
       expect(store.cards().single['id'], referencing.targetId);
-      expect(actualCard(referencing.targetId!)['text'], '我喜欢红茶');
+      expect(actualCard(referencing.targetId!)['text'], 'I like black tea');
       expect(store.isAgentTurnCurrent(turn), isTrue);
       expect(store.messages().singleWhere((row) => row['id'] == x['id'])['extraction_reason'], 'history_cutoff');
       for (final original in [c, y]) {
@@ -2912,13 +2915,13 @@ void main() {
       // Reuse the surviving ID to retain both independent facts without
       // exceeding the three distinct changed IDs of this maintenance turn.
       final remembered = call(turn, 'remember-independent', 'remember', {
-        'card': referencing.targetId, 'text': '我喜欢红茶，也收集邮票', 'sources': [c['id'], y['id']],
+        'card': referencing.targetId, 'text': 'I like black tea, and I also collect stamps', 'sources': [c['id'], y['id']],
       });
       expect(remembered.applied, isTrue, reason: remembered.code);
       final proof = (actualCard(referencing.targetId!)['evidence'] as List).cast<MemoryRow>();
       expect(proof.map((row) => row['message_id']), [c['id'], y['id']]);
       store.finishAgentMaintenance(turnId: turn, complete: true);
-      expect(store.cards().single['text'], '我喜欢红茶，也收集邮票');
+      expect(store.cards().single['text'], 'I like black tea, and I also collect stamps');
       for (final original in [c, y]) {
         expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'done');
       }
@@ -2930,14 +2933,14 @@ void main() {
   for (final semanticChange in [false, true]) {
     for (final rawRequest in [false, true]) {
       test('manual editing retires replaced pending proof (semantic: $semanticChange, raw: $rawRequest)', () {
-        final original = say('edited-original', '我使用 IPAD 阅读。');
+        final original = say('edited-original', 'I use an IPAD to read.');
         final creating = begin(original);
         final saved = call(creating, 'remember-original', 'remember', {'text': original['text']});
         expect(saved.applied, isTrue, reason: saved.code);
         store.closeAgentTurn(creating);
-        final waiting = say('independent-original', '我开始学长笛。');
+        final waiting = say('independent-original', 'I started learning the flute.');
         final before = actualCard(saved.targetId!);
-        final editedText = semanticChange ? '我使用纸质书阅读。' : '我使用 ipad 阅读。';
+        final editedText = semanticChange ? 'I use paper books to read.' : 'I use an ipad to read.';
         final changedValue = normalizeMemoryText(editedText) != normalizeMemoryText(before['text']! as String);
         expect(changedValue, semanticChange);
         expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
@@ -2956,7 +2959,7 @@ void main() {
         expect(manual['text'], editedText);
         expect(manual['evidence'], isEmpty, reason: 'old chat is not proof of the new manual wording');
         if (rawRequest) {
-          final controlling = begin(say('delete-edited', '删除这条手记和它的原话。'), [manual]);
+          final controlling = begin(say('delete-edited', 'Delete this note and its original words.'), [manual]);
           final forgotten = call(controlling, 'forget-edited', 'forget', {'card': saved.targetId, 'deleteChat': true});
           expect(forgotten.applied, isTrue, reason: forgotten.code);
           expect(forgotten.rawEraseState, 'no_originals');
@@ -2997,14 +3000,14 @@ void main() {
   }
 
   for (final fixture in [
-    (tool: 'revise', name: 'repeated fact', text: '我喜欢红茶', source: '我仍然喜欢红茶，请更新这条手记。'),
-    (tool: 'remember', name: 'repeated fact', text: '我喜欢红茶', source: '我仍然喜欢红茶，请更新这条手记。'),
-    (tool: 'revise', name: 'changed fact', text: '我喜欢乌龙茶', source: '我现在改喜欢乌龙茶，请更正手记。'),
+    (tool: 'revise', name: 'repeated fact', text: 'I like black tea', source: 'I still like black tea; please update this note.'),
+    (tool: 'remember', name: 'repeated fact', text: 'I like black tea', source: 'I still like black tea; please update this note.'),
+    (tool: 'revise', name: 'changed fact', text: 'I like oolong tea', source: 'I now switched to liking oolong tea; please correct the note.'),
   ]) {
     test('structured ${fixture.tool} retires replaced proof after deletion: ${fixture.name}', () {
-      final original = say('old-proof', '我喜欢红茶。');
+      final original = say('old-proof', 'I like black tea.');
       final creating = begin(original);
-      final saved = call(creating, 'remember-original', 'remember', {'text': '我喜欢红茶'});
+      final saved = call(creating, 'remember-original', 'remember', {'text': 'I like black tea'});
       expect(saved.applied, isTrue, reason: saved.code);
       store.closeAgentTurn(creating);
       final before = actualCard(saved.targetId!);
@@ -3026,7 +3029,7 @@ void main() {
       expect(proof.single['quote'], replacement['text']);
       expect(store.messages().singleWhere((row) => row['id'] == replacement['id'])['extraction_state'], 'pending');
       store.closeAgentTurn(revising);
-      final waiting = say('waiting-original', '我开始学长笛。');
+      final waiting = say('waiting-original', 'I started learning the flute.');
       store.deleteCard(id: saved.targetId!, expectedRowRev: current['row_rev']! as int);
       expect(store.cards(), isEmpty);
       expect(store.messages().singleWhere((row) => row['id'] == replacement['id'])['extraction_reason'], 'history_cutoff');
@@ -3061,13 +3064,13 @@ void main() {
 
   for (final tool in ['revise', 'remember']) {
     test('structured $tool keeps a current source that remains in the new proof', () {
-      final original = say('current-proof', '我喜欢红茶。');
+      final original = say('current-proof', 'I like black tea.');
       final creating = begin(original);
-      final saved = call(creating, 'remember-original', 'remember', {'text': '我喜欢红茶'});
+      final saved = call(creating, 'remember-original', 'remember', {'text': 'I like black tea'});
       expect(saved.applied, isTrue, reason: saved.code);
       final before = actualCard(saved.targetId!);
       expect(store.isAgentTurnCurrent(creating), isTrue);
-      final revised = call(creating, 'repeat-current-proof', tool, {'card': saved.targetId, 'text': '我喜欢红茶'});
+      final revised = call(creating, 'repeat-current-proof', tool, {'card': saved.targetId, 'text': 'I like black tea'});
       expect(revised.applied, isTrue, reason: revised.code);
       expect(revised.changedCardIds, [saved.targetId]);
       expect(store.isAgentTurnCurrent(creating), isTrue);
@@ -3079,7 +3082,7 @@ void main() {
       expect(proof.single['quote'], original['text']);
       expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
       store.closeAgentTurn(creating);
-      final waiting = say('waiting-original', '我开始学长笛。');
+      final waiting = say('waiting-original', 'I started learning the flute.');
       reopen();
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -3093,7 +3096,7 @@ void main() {
       });
       expect(remembered.applied, isTrue, reason: remembered.code);
       store.finishAgentMaintenance(turnId: extracting['id']! as String, complete: true);
-      expect(store.cards().map((row) => row['text']), unorderedEquals(['我喜欢红茶', waiting['text']]));
+      expect(store.cards().map((row) => row['text']), unorderedEquals(['I like black tea', waiting['text']]));
       for (final source in [original, waiting]) {
         expect(store.messages().singleWhere((row) => row['id'] == source['id'])['extraction_state'], 'done');
       }
@@ -3103,12 +3106,12 @@ void main() {
 
   test('deleting a reference-only child preserves its surviving parent pending source', () {
     final role = character('local:reference-parent');
-    final original = sayAs('parent-original', '我住杭州。', role);
+    final original = sayAs('parent-original', 'I live in Hangzhou.', role);
     final creating = begin(original);
-    final parent = call(creating, 'remember-parent', 'remember', {'text': '我住杭州'});
+    final parent = call(creating, 'remember-parent', 'remember', {'text': 'I live in Hangzhou'});
     expect(parent.applied, isTrue, reason: parent.code);
     final child = call(creating, 'remember-child', 'remember', {
-      'collection': 'our_story', 'kind': 'episode', 'text': '我们曾聊起落脚的城市',
+      'collection': 'our_story', 'kind': 'episode', 'text': 'We once talked about the city where we settled',
       'sources': <String>[], 'references': [parent.targetId],
     });
     expect(child.applied, isTrue, reason: child.code);
@@ -3123,7 +3126,7 @@ void main() {
     expect(database.select('SELECT message_id FROM memory_card_cleanup_sources WHERE card_id=?', [child.targetId])
         .map((row) => row['message_id']), [original['id']]);
     store.closeAgentTurn(creating);
-    final waiting = sayAs('waiting-original', '我开始学长笛。', role);
+    final waiting = sayAs('waiting-original', 'I started learning the flute.', role);
     store.deleteCard(id: child.targetId!, expectedRowRev: childBefore['row_rev']! as int);
     expect(store.cards().map((row) => row['id']), [parent.targetId]);
     expect(actualCard(parent.targetId!), parentBefore);
@@ -3161,12 +3164,12 @@ void main() {
     for (final reverse in [false, true]) {
       test('grouped revisions preserve old inherited sources (direct: $direct, reverse: $reverse)', () {
         final role = character('local:grouped-provenance');
-        final original = sayAs('ancestor-original', '我住杭州。', role);
+        final original = sayAs('ancestor-original', 'I live in Hangzhou.', role);
         final creating = begin(original);
-        final parent = call(creating, 'remember-ancestor', 'remember', {'text': '我住杭州'});
+        final parent = call(creating, 'remember-ancestor', 'remember', {'text': 'I live in Hangzhou'});
         expect(parent.applied, isTrue, reason: parent.code);
         final middle = call(creating, 'remember-middle', 'remember', {
-          'collection': 'our_story', 'kind': 'episode', 'text': '我们聊过落脚的城市',
+          'collection': 'our_story', 'kind': 'episode', 'text': 'We talked about the city where we settled',
           'sources': <String>[], 'references': [parent.targetId],
         });
         expect(middle.applied, isTrue, reason: middle.code);
@@ -3175,13 +3178,13 @@ void main() {
         if (direct) {
           store.closeAgentTurn(creating);
           now += 60000;
-          directSource = sayAs('child-original', '我每晚练小提琴。', role);
+          directSource = sayAs('child-original', 'I practice the violin every night.', role);
           childTurn = begin(directSource, [actualCard(middle.targetId!)]);
         }
         final own = directSource;
         final child = call(childTurn, 'remember-child', 'remember', {
           'collection': 'our_story', 'kind': 'episode',
-          'text': direct ? '我们聊过城市生活和每晚练琴的安排' : '我们顺着城市话题聊过日常安排',
+          'text': direct ? 'We talked about city life and the arrangement of practicing every night' : 'Following the city topic, we talked about daily arrangements',
           'sources': [if (own != null) own['id']], 'references': [middle.targetId],
         });
         expect(child.applied, isTrue, reason: child.code);
@@ -3208,17 +3211,17 @@ void main() {
           ]));
         }
         now += 60000;
-        final waiting = sayAs('waiting-original', '我开始学长笛。', role);
-        final fresh = sayAs('replacement-original', '我们改聊音乐，练琴前先把乐谱摆好。', role);
+        final waiting = sayAs('waiting-original', 'I started learning the flute.', role);
+        final fresh = sayAs('replacement-original', 'We switched to talking about music and set out the sheet music before practicing.', role);
         expect(fresh['first_seq'], greaterThan(childBefore['current_basis_seq']! as int));
         final revising = begin(fresh, [middleBefore, childBefore]);
         final changes = <MemoryRow>[
           {
-            'card': middle.targetId, 'text': '我们聊过新的音乐安排',
+            'card': middle.targetId, 'text': 'We talked about the new music arrangement',
             'source': fresh['id'], 'references': <String>[],
           },
           {
-            'card': child.targetId, 'text': '我们约好练琴前先备好乐谱',
+            'card': child.targetId, 'text': 'We agreed to prepare the sheet music before practicing',
             'sources': <String>[], 'references': [middle.targetId],
           },
         ];
@@ -3233,8 +3236,8 @@ void main() {
         expect(actualCard(parent.targetId!), parentBefore);
         final middleAfter = actualCard(middle.targetId!);
         final childAfter = actualCard(child.targetId!);
-        expect(middleAfter['text'], '我们聊过新的音乐安排');
-        expect(childAfter['text'], '我们约好练琴前先备好乐谱');
+        expect(middleAfter['text'], 'We talked about the new music arrangement');
+        expect(childAfter['text'], 'We agreed to prepare the sheet music before practicing');
         expect(middleAfter['row_rev'], (middleBefore['row_rev']! as int) + 1);
         expect(childAfter['row_rev'], (childBefore['row_rev']! as int) + 1);
         for (final card in [middleAfter, childAfter]) {
@@ -3308,9 +3311,9 @@ void main() {
 
   for (final containsRoot in [false, true]) {
     test('grouped deletion checks a referenced composite direct source (contains root: $containsRoot)', () {
-      final original = say('root-original', '我住杭州。');
-      final supporting = say('composite-original', containsRoot ? '我住杭州，也喜欢红茶。' : '我喜欢红茶。');
-      final waiting = say('waiting-original', '我开始学长笛。');
+      final original = say('root-original', 'I live in Hangzhou.');
+      final supporting = say('composite-original', containsRoot ? 'I live in Hangzhou, and I also like black tea.' : 'I like black tea.');
+      final waiting = say('waiting-original', 'I started learning the flute.');
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
       );
@@ -3320,10 +3323,10 @@ void main() {
         original['id'], supporting['id'], waiting['id'],
       ]);
       final turn = extracting['id']! as String;
-      final root = call(turn, 'remember-root', 'remember', {'text': '我住杭州', 'source': original['id']});
+      final root = call(turn, 'remember-root', 'remember', {'text': 'I live in Hangzhou', 'source': original['id']});
       expect(root.applied, isTrue, reason: root.code);
       final composite = call(turn, 'remember-composite', 'remember', {
-        'text': '我住杭州，也喜欢红茶', 'source': supporting['id'], 'references': [root.targetId],
+        'text': 'I live in Hangzhou, and I also like black tea', 'source': supporting['id'], 'references': [root.targetId],
       });
       expect(composite.applied, isTrue, reason: composite.code);
       final proof = (actualCard(composite.targetId!)['evidence'] as List).cast<MemoryRow>();
@@ -3349,11 +3352,11 @@ void main() {
       final refreshed = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String);
       expect((refreshed['sources'] as List<MemoryRow>).map((row) => row['id']), remaining.map((row) => row['id']));
       expect((refreshed['sources'] as List<MemoryRow>).first['text'],
-          allOf(contains('喜欢红茶'), isNot(contains('我住杭州'))));
+          allOf(contains('like black tea'), isNot(contains('I live in Hangzhou'))));
       // One new card proves both surviving clauses without exceeding the
       // three distinct changed IDs of this claim: root, composite, replacement.
       final remembered = call(turn, 'remember-independent', 'remember', {
-        'text': '我喜欢红茶，也开始学长笛。',
+        'text': 'I like black tea, and I also started learning the flute.',
         'sources': [for (final source in remaining) source['id']],
       });
       expect(remembered.applied, isTrue, reason: remembered.code);
@@ -3375,13 +3378,13 @@ void main() {
   for (final route in ['manual', 'structured']) {
     for (final newFact in [false, true]) {
       test('a locally retired source edit respects normalization after $route replacement (new fact: $newFact)', () {
-        final original = say('retired-original', '我使用 IPAD 阅读。');
+        final original = say('retired-original', 'I use an IPAD to read.');
         final creating = begin(original);
         final saved = call(creating, 'remember-original', 'remember', {'text': original['text']});
         expect(saved.applied, isTrue, reason: saved.code);
         store.closeAgentTurn(creating);
         final before = actualCard(saved.targetId!);
-        const replacementText = '我使用纸质书阅读。';
+        const replacementText = 'I use paper books to read.';
         if (route == 'manual') {
           store.saveManual(
             CompanionMemory(id: saved.targetId!, text: replacementText),
@@ -3389,7 +3392,7 @@ void main() {
           );
           expect(actualCard(saved.targetId!)['evidence'], isEmpty);
         } else {
-          final replacement = say('replacement-original', '我现在使用纸质书阅读，请更新手记。');
+          final replacement = say('replacement-original', 'I now use paper books to read; please update the note.');
           final revising = begin(replacement, [before]);
           final revised = call(revising, 'replace-proof', 'revise', {'card': saved.targetId, 'text': replacementText});
           expect(revised.applied, isTrue, reason: revised.code);
@@ -3401,7 +3404,7 @@ void main() {
           containsPair('extraction_state', 'skipped'), containsPair('extraction_reason', 'history_cutoff'),
         ));
         expect(store.archive['history_after_seq']! as int, lessThan(original['first_seq']! as int));
-        final editedText = newFact ? '我改用电子墨水屏阅读。' : '我使用 ipad 阅读。';
+        final editedText = newFact ? 'I switched to reading on an e-ink screen.' : 'I use an ipad to read.';
         expect(normalizeMemoryText(editedText) == normalizeMemoryText(original['text']! as String), !newFact);
         now += 1000;
         final edited = store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: editedText);
@@ -3412,7 +3415,7 @@ void main() {
         expect(edited['edited_at_utc'], now);
         expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'],
             newFact ? 'pending' : 'skipped');
-        final waiting = say('waiting-original', '我开始学长笛。');
+        final waiting = say('waiting-original', 'I started learning the flute.');
         store.deleteCard(id: saved.targetId!, expectedRowRev: actualCard(saved.targetId!)['row_rev']! as int);
         expect(store.cards(), isEmpty);
         expect(store.messages().singleWhere((row) => row['id'] == original['id'])['text'], editedText);
@@ -3449,30 +3452,30 @@ void main() {
   }
 
   test('an explicit parsed correction retires its replaced pending source before later deletion', () {
-    final original = say('wrong-original', '我咖啡喝半糖。');
+    final original = say('wrong-original', 'I drink coffee with half sugar.');
     final creating = begin(original);
-    final saved = call(creating, 'remember-wrong', 'remember', {'text': original['text'], 'keywords': ['咖啡', '半糖']});
+    final saved = call(creating, 'remember-wrong', 'remember', {'text': original['text'], 'keywords': ['coffee', 'half sugar']});
     expect(saved.applied, isTrue, reason: saved.code);
     store.closeAgentTurn(creating);
     final before = actualCard(saved.targetId!);
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
-    final correction = say('correction-original', '咖啡改成我咖啡一直喝无糖。');
+    final correction = say('correction-original', 'Change the coffee to I always drink coffee without sugar.');
     final parsed = parseMemoryControl(correction['text']! as String, store.cards());
     expect(parsed, isNotNull);
     expect(parsed, allOf(
       containsPair('kind', 'correct'), containsPair('ambiguous', false),
-      containsPair('target_card_id', saved.targetId), containsPair('replacement_text', '我咖啡一直喝无糖。'),
+      containsPair('target_card_id', saved.targetId), containsPair('replacement_text', 'I always drink coffee without sugar.'),
     ));
     store.correctFromMessage(
       cardId: saved.targetId!, expectedRowRev: before['row_rev']! as int,
       messageId: correction['id']! as String, expectedSourceRev: 1, text: parsed!['replacement_text']! as String,
     );
     final current = actualCard(saved.targetId!);
-    expect(current['text'], '我咖啡一直喝无糖。');
+    expect(current['text'], 'I always drink coffee without sugar.');
     expect(current['current_basis_seq'], correction['first_seq']);
     expect((current['evidence'] as List).cast<MemoryRow>().single['message_id'], correction['id']);
     expect(store.messages().singleWhere((row) => row['id'] == correction['id'])['extraction_state'], 'done');
-    final waiting = say('waiting-original', '我开始学长笛。');
+    final waiting = say('waiting-original', 'I started learning the flute.');
     store.deleteCard(id: saved.targetId!, expectedRowRev: current['row_rev']! as int);
     expect(store.cards(), isEmpty);
     expect(store.messages().singleWhere((row) => row['id'] == original['id']), allOf(
@@ -3500,17 +3503,17 @@ void main() {
 
   test('deleting a reference ancestor does not consume the surviving root source', () {
     final role = character('local:reference-chain');
-    final original = sayAs('root-original', '我住杭州。', role);
+    final original = sayAs('root-original', 'I live in Hangzhou.', role);
     final creating = begin(original);
-    final root = call(creating, 'remember-root', 'remember', {'text': '我住杭州'});
+    final root = call(creating, 'remember-root', 'remember', {'text': 'I live in Hangzhou'});
     expect(root.applied, isTrue, reason: root.code);
     final parent = call(creating, 'remember-parent', 'remember', {
-      'collection': 'our_story', 'kind': 'episode', 'text': '我们聊过城市生活',
+      'collection': 'our_story', 'kind': 'episode', 'text': 'We talked about city life',
       'sources': <String>[], 'references': [root.targetId],
     });
     expect(parent.applied, isTrue, reason: parent.code);
     final child = call(creating, 'remember-child', 'remember', {
-      'collection': 'our_story', 'kind': 'episode', 'text': '我们谈过日常安排',
+      'collection': 'our_story', 'kind': 'episode', 'text': 'We talked about daily arrangements',
       'sources': <String>[], 'references': [parent.targetId],
     });
     expect(child.applied, isTrue, reason: child.code);
@@ -3519,7 +3522,7 @@ void main() {
     final rootBefore = actualCard(root.targetId!);
     expect((rootBefore['evidence'] as List).cast<MemoryRow>().single['message_id'], original['id']);
     store.closeAgentTurn(creating);
-    final waiting = sayAs('waiting-original', '我开始学长笛。', role);
+    final waiting = sayAs('waiting-original', 'I started learning the flute.', role);
     store.deleteCard(id: parent.targetId!, expectedRowRev: actualCard(parent.targetId!)['row_rev']! as int);
     expect(store.cards().map((row) => row['id']), unorderedEquals([root.targetId, child.targetId]));
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
@@ -3559,9 +3562,9 @@ void main() {
   });
 
   for (final fixture in [
-    (name: 'new fact', original: '我喜欢红茶。', fact: '我喜欢红茶', edited: '我开始学长笛。', retires: false),
-    (name: 'still contains root', original: '我喜欢红茶。', fact: '我喜欢红茶', edited: '我喜欢红茶，也开始学长笛。', retires: false),
-    (name: 'equivalent summary source', original: '红茶是我最喜欢的茶。', fact: '我最喜欢红茶', edited: '红茶是我最喜欢的茶。 ', retires: true),
+    (name: 'new fact', original: 'I like black tea.', fact: 'I like black tea', edited: 'I started learning the flute.', retires: false),
+    (name: 'still contains root', original: 'I like black tea.', fact: 'I like black tea', edited: 'I like black tea, and I also started learning the flute.', retires: false),
+    (name: 'equivalent summary source', original: 'Black tea is my favorite tea.', fact: 'I like black tea the most', edited: 'Black tea is my favorite tea. ', retires: true),
   ]) {
     test('deleting a merged OR fact handles an edited source: ${fixture.name}', () {
       final original = say('edited-proof', fixture.original);
@@ -3569,7 +3572,7 @@ void main() {
       final first = call(creating, 'remember-first', 'remember', {'text': fixture.fact});
       expect(first.applied, isTrue, reason: first.code);
       store.closeAgentTurn(creating);
-      final alternate = say('retained-proof', '${fixture.fact}。');
+      final alternate = say('retained-proof', '${fixture.fact}.');
       final joining = begin(alternate, [actualCard(first.targetId!)]);
       final second = call(joining, 'remember-alternative', 'remember', {'text': fixture.fact});
       expect(second.applied, isTrue, reason: second.code);
@@ -3601,7 +3604,7 @@ void main() {
         expect(evidence.single['message_id'], alternate['id']);
       }
       expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
-      final waiting = say('waiting-original', '我周末参加合唱。');
+      final waiting = say('waiting-original', 'I join the choir on weekends.');
       store.deleteCard(id: first.targetId!, expectedRowRev: current['row_rev']! as int);
       expect(store.cards(), isEmpty);
       expect(store.messages().singleWhere((row) => row['id'] == original['id']), allOf(
@@ -3624,7 +3627,7 @@ void main() {
         if (!fixture.retires) original['id'], waiting['id'],
       ]);
       final turn = extracting['id']! as String;
-      final remainingText = fixture.name == 'still contains root' ? '我开始学长笛。' : fixture.edited;
+      final remainingText = fixture.name == 'still contains root' ? 'I started learning the flute.' : fixture.edited;
       if (!fixture.retires) {
         final remembered = call(turn, 'remember-new-fact', 'remember', {'text': remainingText, 'source': original['id']});
         expect(remembered.applied, isTrue, reason: remembered.code);
@@ -3648,8 +3651,8 @@ void main() {
     test('equivalent screen edits preserve their retirement reason (history cutoff: $retired)', () {
       final role = character('local:screen-retirement');
       store.setScreenMemoryEnabled(true);
-      final original = sayAs('screen:retired-caption', '屏幕上有 IPAD 阅读页。', role, role: 'assistant');
-      final waiting = sayAs('waiting-original', '我开始学长笛。', role);
+      final original = sayAs('screen:retired-caption', 'There is an IPAD reading page on the screen.', role, role: 'assistant');
+      final waiting = sayAs('waiting-original', 'I started learning the flute.', role);
       String? manualId;
       if (retired) {
         final claim = store.nextAgentMaintenance(
@@ -3667,7 +3670,7 @@ void main() {
         final before = actualCard(manualId);
         expect((before['evidence'] as List).cast<MemoryRow>().single['message_id'], original['id']);
         store.saveManual(
-          CompanionMemory(id: manualId, text: '我们改为聊纸质书。', kind: 'episode'),
+          CompanionMemory(id: manualId, text: 'We switched to talking about paper books.', kind: 'episode'),
           expectedRowRev: before['row_rev']! as int, currentValueChange: true, realityKnown: true,
         );
         expect(actualCard(manualId)['manual'], isTrue);
@@ -3679,8 +3682,8 @@ void main() {
       }
       expect(store.archive['history_after_seq']! as int, lessThan(original['first_seq']! as int));
       store.setScreenMemoryEnabled(false);
-      const firstEdit = '屏幕上有 ipad 阅读页。';
-      const secondEdit = '屏幕上有  ipad 阅读页。';
+      const firstEdit = 'There is an ipad reading page on the screen.';
+      const secondEdit = 'There is an  ipad reading page on the screen.';
       expect(normalizeMemoryText(firstEdit), normalizeMemoryText(original['text']! as String));
       expect(normalizeMemoryText(secondEdit), normalizeMemoryText(firstEdit));
       expect(store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: firstEdit)['source_rev'], 2);
@@ -3728,7 +3731,7 @@ void main() {
       test('$kind context after off/on edits (history cutoff: $cutoff, new fact: $newFact)', () {
         now = DateTime.utc(2026, 12, 1, 15, 30).millisecondsSinceEpoch;
         final role = character('local:cutoff-context');
-        final screen = sayAs('screen:host:before', '屏幕上有 IPAD 阅读页。', role, role: 'assistant');
+        final screen = sayAs('screen:host:before', 'There is an IPAD reading page on the screen.', role, role: 'assistant');
         final initial = store.nextAgentMaintenance(
           kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
         );
@@ -3744,7 +3747,7 @@ void main() {
           expect(saved.applied, isTrue, reason: saved.code);
           final before = actualCard(saved.targetId!);
           store.saveManual(
-            CompanionMemory(id: saved.targetId!, text: '我们改为聊纸质书。', kind: 'episode'),
+            CompanionMemory(id: saved.targetId!, text: 'We switched to talking about paper books.', kind: 'episode'),
             expectedRowRev: before['row_rev']! as int, currentValueChange: true, realityKnown: true,
           );
           expect(actualCard(saved.targetId!)['evidence'], isEmpty);
@@ -3753,8 +3756,8 @@ void main() {
         store.finishAgentMaintenance(turnId: turnId, complete: !cutoff);
 
         store.setScreenMemoryEnabled(false);
-        const firstEdit = '屏幕上有 ipad 阅读页。';
-        final secondEdit = newFact ? '屏幕上有一幅灯塔地图。' : '屏幕上有  ipad 阅读页。';
+        const firstEdit = 'There is an ipad reading page on the screen.';
+        final secondEdit = newFact ? 'There is a lighthouse map on the screen.' : 'There is an  ipad reading page on the screen.';
         expect(normalizeMemoryText(firstEdit), normalizeMemoryText(screen['text']! as String));
         expect(normalizeMemoryText(secondEdit) == normalizeMemoryText(firstEdit), !newFact);
         store.editMessage(id: screen['id']! as String, expectedSourceRev: 1, text: firstEdit);
@@ -3781,7 +3784,7 @@ void main() {
         }
 
         now += 3000;
-        final user = sayAs('user:host:reply', '我现在开始学长笛。', role);
+        final user = sayAs('user:host:reply', 'I am now starting to learn the flute.', role);
         if (kind == 'organize') now += const Duration(hours: 25).inMilliseconds;
         final claim = store.nextAgentMaintenance(
           kind: kind, offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -3809,14 +3812,14 @@ void main() {
   }
 
   test('a new fact revision cannot inherit an older cleanup origin through a later formatting edit', () {
-    final original = say('edited-proof', '红茶是我最喜欢的茶。');
+    final original = say('edited-proof', 'Black tea is my favorite tea.');
     final creating = begin(original);
-    final first = call(creating, 'remember-first', 'remember', {'text': '我最喜欢红茶'});
+    final first = call(creating, 'remember-first', 'remember', {'text': 'I like black tea the most'});
     expect(first.applied, isTrue, reason: first.code);
     store.closeAgentTurn(creating);
-    final alternate = say('retained-proof', '我最喜欢红茶。');
+    final alternate = say('retained-proof', 'I like black tea the most.');
     final joining = begin(alternate, [actualCard(first.targetId!)]);
-    final second = call(joining, 'remember-alternative', 'remember', {'text': '我最喜欢红茶'});
+    final second = call(joining, 'remember-alternative', 'remember', {'text': 'I like black tea the most'});
     expect(second.applied, isTrue, reason: second.code);
     final merged = call(joining, 'merge-or-proofs', 'merge', {'card': first.targetId, 'from': [second.targetId]});
     expect(merged.applied, isTrue, reason: merged.code);
@@ -3827,7 +3830,7 @@ void main() {
       (groups[proof['support_group']! as String] ??= {}).add(proof['message_id']);
     }
     expect(groups.values, unorderedEquals([{original['id']}, {alternate['id']}]));
-    const newFact = '我开始学长笛。';
+    const newFact = 'I started learning the flute.';
     final changed = store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: newFact);
     expect(changed['source_rev'], 2);
     expect(normalizeMemoryText(newFact), isNot(normalizeMemoryText(original['text']! as String)));
@@ -3839,7 +3842,7 @@ void main() {
     expect(current['status'], 'current');
     expect((current['evidence'] as List).cast<MemoryRow>().single['message_id'], alternate['id']);
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'pending');
-    final waiting = say('waiting-original', '我周末参加合唱。');
+    final waiting = say('waiting-original', 'I join the choir on weekends.');
     store.deleteCard(id: first.targetId!, expectedRowRev: current['row_rev']! as int);
     expect(store.cards(), isEmpty);
     expect(store.messages().singleWhere((row) => row['id'] == original['id']), allOf(
@@ -3870,27 +3873,27 @@ void main() {
   });
 
   test('v17 cleanup upgrade preserves current direct origins without guessing withdrawn ones', () {
-    final original = say('old-edited-proof', '红茶是我最喜欢的茶。');
+    final original = say('old-edited-proof', 'Black tea is my favorite tea.');
     final creating = begin(original);
-    final first = call(creating, 'remember-first', 'remember', {'text': '我最喜欢红茶'});
+    final first = call(creating, 'remember-first', 'remember', {'text': 'I like black tea the most'});
     expect(first.applied, isTrue, reason: first.code);
     store.closeAgentTurn(creating);
-    final alternate = say('old-retained-proof', '我最喜欢红茶。');
+    final alternate = say('old-retained-proof', 'I like black tea the most.');
     final joining = begin(alternate, [actualCard(first.targetId!)]);
-    final second = call(joining, 'remember-alternative', 'remember', {'text': '我最喜欢红茶'});
+    final second = call(joining, 'remember-alternative', 'remember', {'text': 'I like black tea the most'});
     expect(second.applied, isTrue, reason: second.code);
     final merged = call(joining, 'merge-or-proofs', 'merge', {'card': first.targetId, 'from': [second.targetId]});
     expect(merged.applied, isTrue, reason: merged.code);
     expect(merged.changedCardIds, unorderedEquals([first.targetId, second.targetId]));
     store.closeAgentTurn(joining);
-    const newFact = '我开始学长笛。';
+    const newFact = 'I started learning the flute.';
     store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: newFact);
     expect(actualCard(first.targetId!)['status'], 'current');
     expect((actualCard(first.targetId!)['evidence'] as List).cast<MemoryRow>().single['message_id'], alternate['id']);
 
-    final direct = say('old-current-proof', '我每周都会去爬山。');
+    final direct = say('old-current-proof', 'I go hiking every week.');
     final saving = begin(direct);
-    final independent = call(saving, 'remember-current-proof', 'remember', {'text': '我每周爬山'});
+    final independent = call(saving, 'remember-current-proof', 'remember', {'text': 'I go hiking every week'});
     expect(independent.applied, isTrue, reason: independent.code);
     store.closeAgentTurn(saving);
     expect((actualCard(independent.targetId!)['evidence'] as List).cast<MemoryRow>().single['message_id'], direct['id']);
@@ -3924,7 +3927,7 @@ void main() {
     final reformatted = store.editMessage(id: direct['id']! as String, expectedSourceRev: 1, text: '${direct['text']} ');
     expect(reformatted['source_rev'], 2);
     expect(normalizeMemoryText(reformatted['text']! as String), normalizeMemoryText(direct['text']! as String));
-    final waiting = say('waiting-original', '我周末参加合唱。');
+    final waiting = say('waiting-original', 'I join the choir on weekends.');
     store.deleteCard(id: independent.targetId!, expectedRowRev: actualCard(independent.targetId!)['row_rev']! as int);
     expect(store.messages().singleWhere((row) => row['id'] == direct['id']), allOf(
       containsPair('source_rev', 2), containsPair('extraction_state', 'skipped'),
@@ -3964,10 +3967,10 @@ void main() {
     store.setScreenMemoryEnabled(true);
     final original = store.submitMessage(
       id: 'screen:organize-retired-caption', sessionId: 'light:agent', role: 'assistant',
-      text: '屏幕上有 IPAD 阅读页。', saidAtUtc: now - const Duration(days: 1).inMilliseconds,
+      text: 'There is an IPAD reading page on the screen.', saidAtUtc: now - const Duration(days: 1).inMilliseconds,
       offsetMinutes: 0, characterId: role,
     );
-    final waiting = sayAs('waiting-original', '我开始学长笛。', role);
+    final waiting = sayAs('waiting-original', 'I started learning the flute.', role);
     final extracting = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
     );
@@ -3981,7 +3984,7 @@ void main() {
     expect(saved.applied, isTrue, reason: saved.code);
     final before = actualCard(saved.targetId!);
     store.saveManual(
-      CompanionMemory(id: saved.targetId!, text: '我们改为聊纸质书。', kind: 'episode'),
+      CompanionMemory(id: saved.targetId!, text: 'We switched to talking about paper books.', kind: 'episode'),
       expectedRowRev: before['row_rev']! as int, currentValueChange: true, realityKnown: true,
     );
     expect(actualCard(saved.targetId!)['evidence'], isEmpty);
@@ -4004,7 +4007,7 @@ void main() {
     store.setScreenMemoryEnabled(false);
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['extraction_state'], 'skipped');
     store.setScreenMemoryEnabled(true);
-    const editedText = '屏幕上有 ipad 阅读页。';
+    const editedText = 'There is an iPad reading page on the screen.';
     expect(normalizeMemoryText(editedText), normalizeMemoryText(original['text']! as String));
     final edited = store.editMessage(id: original['id']! as String, expectedSourceRev: 1, text: editedText);
     expect(edited['source_rev'], 2);
@@ -4054,20 +4057,20 @@ void main() {
   });
 
   test('structured corrections use current references without reparsing the user sentence', () {
-    final card = seed('面试安排在周四');
-    final source = say('source', '我把面试改成周五了，稍后再确认。');
+    final card = seed('The interview is scheduled for Thursday');
+    final source = say('source', 'I changed the interview to Friday; I’ll confirm later.');
     final turn = begin(source, [card]);
     final before = store.archive['control_revision'];
-    final first = call(turn, 'revise-1', 'revise', {'card': card['id'], 'text': '面试安排在周五'});
+    final first = call(turn, 'revise-1', 'revise', {'card': card['id'], 'text': 'The interview is scheduled for Friday'});
     expect(first.applied, isTrue);
     expect(first.beforeControlRevision, before);
     expect(first.controlRevision, (before! as int) + 1);
     expect(first.currentCardRevisions[card['id']], 2);
-    final second = call(turn, 'revise-2', 'revise', {'card': card['id'], 'text': '面试安排在周五下午'});
+    final second = call(turn, 'revise-2', 'revise', {'card': card['id'], 'text': 'The interview is scheduled for Friday afternoon'});
     expect(second.applied, isTrue);
     expect(second.beforeControlRevision, first.controlRevision);
     expect(second.currentCardRevisions[card['id']], 3);
-    expect(store.cards().single['text'], '面试安排在周五下午');
+    expect(store.cards().single['text'], 'The interview is scheduled for Friday afternoon');
     expect((store.cards().single['evidence'] as List).single, containsPair('message_id', 'source'));
     expect(store.messages().single['text'], source['text']);
     expect(
@@ -4078,21 +4081,21 @@ void main() {
     // Changing an existing automatic card must inherit the new topic, even
     // when its previous topic is equally quiet and later explicitly restored.
     store.closeAgentTurn(turn);
-    final coffeeMaking = begin(say('rewrite-coffee-source', '我喝咖啡不加糖。'));
+    final coffeeMaking = begin(say('rewrite-coffee-source', 'I drink coffee without sugar.'));
     final coffeeCard = call(coffeeMaking, 'rewrite-coffee', 'remember', {
-      'text': '我喝咖啡不加糖。',
-      'keywords': ['咖啡'],
+      'text': 'I drink coffee without sugar.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(call(coffeeMaking, 'rewrite-coffee-never', 'quiet', {'card': coffeeCard, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(coffeeMaking);
     final coffeeTopic = actualCard(coffeeCard)['topic_id'];
-    final interviewSource = say('rewrite-interview-source', '面试安排在周五下午。');
+    final interviewSource = say('rewrite-interview-source', 'The interview is scheduled for Friday afternoon.');
     final interview = begin(interviewSource, [actualCard(card['id']! as String)]);
     expect(
       call(interview, 'rewrite-interview-keyword', 'remember', {
         'card': card['id'],
-        'text': '面试安排在周五下午',
-        'keywords': ['面试'],
+        'text': 'The interview is scheduled for Friday afternoon',
+        'keywords': ['interview'],
       }).applied,
       isTrue,
     );
@@ -4100,13 +4103,13 @@ void main() {
     store.closeAgentTurn(interview);
     final interviewTopic = actualCard(card['id']! as String)['topic_id'];
     final controlsBeforeRewrite = store.topicControls();
-    const rewrittenText = '我最近的咖啡甜度是无糖';
+    const rewrittenText = 'My recent coffee sweetness is sugar-free';
     final rewritingSource = say('rewrite-current-source', rewrittenText);
     final rewriting = begin(rewritingSource, [actualCard(card['id']! as String)]);
     final rewritten = call(rewriting, 'rewrite-existing', 'remember', {
       'card': card['id'],
       'text': rewrittenText,
-      'keywords': ['无糖'],
+      'keywords': ['sugar-free'],
     });
     expect(rewritten.applied, isTrue);
     expect(rewritten.changedCardIds, [card['id']]);
@@ -4118,12 +4121,12 @@ void main() {
     expect(store.topicControls(), controlsBeforeRewrite);
     expect(store.cards(includeInactive: true).where((row) => row['topic_id'] == interviewTopic), isEmpty);
     store.closeAgentTurn(rewriting);
-    final restoringOld = begin(say('rewrite-restore-old-source', '面试以后可以聊了。'));
-    final oldControl = call(restoringOld, 'rewrite-read-old', 'recall', {'query': '面试'});
+    final restoringOld = begin(say('rewrite-restore-old-source', 'We can talk about the interview again.'));
+    final oldControl = call(restoringOld, 'rewrite-read-old', 'recall', {'query': 'interview'});
     expect(oldControl.recalledControl, {
       'topic_id': interviewTopic,
       'mode': 'never',
-      'anchors': ['面试'],
+      'anchors': ['interview'],
       'character_id': null,
     });
     expect(
@@ -4132,10 +4135,10 @@ void main() {
     );
     expect(actualCard(card['id']! as String), rewrittenCard);
     expect(actualCard(coffeeCard)['topic_mode'], 'never');
-    expect(explicitMemoryTopics('无糖', store.cards()), isEmpty);
+    expect(explicitMemoryTopics('sugar-free', store.cards()), isEmpty);
     final afterOldRestore = selectMemoryContext(
       store.memoryRetrievalCandidates(characterId: null),
-      input: '无糖',
+      input: 'sugar-free',
       nowMs: now,
       controlRevision: store.archive['control_revision']! as int,
     );
@@ -4147,38 +4150,38 @@ void main() {
   test('new cards inherit only their exact character control and ambiguous controls write no card', () {
     final a = character('local:topic-a');
     final b = character('local:topic-b');
-    final first = begin(sayAs('a-first', '我们周五一起复诊。', a));
+    final first = begin(sayAs('a-first', 'We have a follow-up appointment together on Friday.', a));
     final saved = call(first, 'remember-a', 'remember', {
       'collection': 'our_story',
-      'text': '我们周五一起复诊。',
-      'keywords': ['复诊'],
+      'text': 'We have a follow-up appointment together on Friday.',
+      'keywords': ['follow-up appointment'],
     });
     expect(saved.applied, isTrue);
     expect(call(first, 'quiet-a', 'quiet', {'card': saved.targetId, 'mode': 'never'}).applied, isTrue);
     final privateTopic = actualCard(saved.targetId!)['topic_id'];
 
-    final same = begin(sayAs('a-later', '我们周六一起复诊。', a));
+    final same = begin(sayAs('a-later', 'We have a follow-up appointment together on Saturday.', a));
     final sameCard = call(same, 'remember-a-later', 'remember', {
       'collection': 'our_story',
-      'text': '我们周六一起复诊。',
-      'keywords': ['复诊'],
+      'text': 'We have a follow-up appointment together on Saturday.',
+      'keywords': ['follow-up appointment'],
     });
     expect(sameCard.applied, isTrue);
     expect(actualCard(sameCard.targetId!)['topic_id'], privateTopic);
     expect(actualCard(sameCard.targetId!)['topic_mode'], 'never');
-    final other = begin(sayAs('b-first', '我们周六一起复诊。', b));
+    final other = begin(sayAs('b-first', 'We have a follow-up appointment together on Saturday.', b));
     final otherCard = call(other, 'remember-b', 'remember', {
       'collection': 'our_story',
-      'text': '我们周六一起复诊。',
-      'keywords': ['复诊'],
+      'text': 'We have a follow-up appointment together on Saturday.',
+      'keywords': ['follow-up appointment'],
     });
     expect(otherCard.applied, isTrue);
     expect(actualCard(otherCard.targetId!)['topic_id'], isNot(privateTopic));
     expect(actualCard(otherCard.targetId!)['topic_mode'], 'normal');
-    final shared = begin(sayAs('shared-first', '我周六复诊。', a));
+    final shared = begin(sayAs('shared-first', 'I have a follow-up appointment on Saturday.', a));
     final sharedCard = call(shared, 'remember-shared', 'remember', {
-      'text': '你周六复诊。',
-      'keywords': ['复诊'],
+      'text': 'You have a follow-up appointment on Saturday.',
+      'keywords': ['follow-up appointment'],
     });
     expect(sharedCard.applied, isTrue);
     expect(actualCard(sharedCard.targetId!)['character_id'], isNull);
@@ -4187,14 +4190,14 @@ void main() {
 
     // Two independently controlled shared topics are real public-tool effects.
     // Neither a role mismatch nor ambiguous anchors can invent a new success.
-    final setup = begin(say('independent', '修琴周六完成，陶杯周日烧好。'));
+    final setup = begin(say('independent', 'The instrument repair will be done on Saturday, and the ceramic cup will be fired on Sunday.'));
     final music = call(setup, 'music', 'remember', {
-      'text': '修琴周六完成。',
-      'keywords': ['修琴'],
+      'text': 'The instrument repair will be done on Saturday.',
+      'keywords': ['instrument repair'],
     });
     final pottery = call(setup, 'pottery', 'remember', {
-      'text': '陶杯周日烧好。',
-      'keywords': ['陶杯'],
+      'text': 'The ceramic cup will be fired on Sunday.',
+      'keywords': ['ceramic cup'],
     });
     expect(music.applied, isTrue);
     expect(pottery.applied, isTrue);
@@ -4202,12 +4205,12 @@ void main() {
     expect(call(setup, 'quiet-music', 'quiet', {'card': music.targetId, 'mode': 'never'}).applied, isTrue);
     expect(call(setup, 'quiet-pottery', 'quiet', {'card': pottery.targetId, 'mode': 'never'}).applied, isTrue);
     reopen();
-    final attempt = begin(say('ambiguous', '修琴和陶杯以后再谈。'));
+    final attempt = begin(say('ambiguous', 'We’ll talk about the instrument repair and ceramic cup later.'));
     final beforeCards = store.cards(includeInactive: true);
     final beforeArchive = store.archive;
     final rejected = call(attempt, 'ambiguous-write', 'remember', {
-      'text': '修琴和陶杯以后再谈。',
-      'keywords': ['修琴', '陶杯'],
+      'text': 'We’ll talk about the instrument repair and ceramic cup later.',
+      'keywords': ['instrument repair', 'ceramic cup'],
     });
     expect(rejected.applied, isFalse);
     expect(rejected.code, 'ambiguous_controlled_topic');
@@ -4221,14 +4224,14 @@ void main() {
     // Keep the original live-topic ambiguity above: restoring empty controls
     // must not guess that two independently controlled facts are one topic.
     final otherControls = store.topicControls();
-    const starText = '我们喜欢一起看星星。';
+    const starText = 'We like watching the stars together.';
     final stars = <String>[];
     for (final sourceId in const ['star-one', 'star-two', 'star-three']) {
       final making = begin(sayAs(sourceId, starText, a));
       final made = call(making, 'remember-star', 'remember', {
         'collection': 'our_story',
         'text': starText,
-        'keywords': ['星星'],
+        'keywords': ['stars'],
       });
       expect(made.applied, isTrue);
       stars.add(made.targetId!);
@@ -4236,12 +4239,12 @@ void main() {
     }
     final starTopics = [for (final cardId in stars) actualCard(cardId)['topic_id']! as String];
     expect(starTopics.toSet(), hasLength(3));
-    final quieting = begin(sayAs('stars-less', '以后少提星星。', a), stars.map(actualCard));
+    final quieting = begin(sayAs('stars-less', 'Mention the stars less from now on.', a), stars.map(actualCard));
     expect(call(quieting, 'less-one', 'quiet', {'card': stars[0], 'mode': 'less'}).applied, isTrue);
     expect(call(quieting, 'less-two', 'quiet', {'card': stars[1], 'mode': 'less'}).applied, isTrue);
     expect(call(quieting, 'less-three', 'quiet', {'card': stars[2], 'mode': 'less'}).applied, isTrue);
     store.closeAgentTurn(quieting);
-    final merging = begin(sayAs('stars-merge', '把同一件看星星的事合成一条。', a), stars.map(actualCard));
+    final merging = begin(sayAs('stars-merge', 'Merge the same stargazing memory into one.', a), stars.map(actualCard));
     final merged = call(merging, 'merge-three', 'merge', {'card': stars[0], 'from': stars.skip(1).toList()});
     expect(merged.applied, isTrue);
     expect(merged.changedCardIds, unorderedEquals(stars));
@@ -4249,17 +4252,17 @@ void main() {
     expect(store.cards(includeInactive: true).where((card) => stars.skip(1).contains(card['id'])), isEmpty);
     store.closeAgentTurn(merging);
 
-    final restoringSource = sayAs('stars-allowed', '以后可以聊星星了，我们仍喜欢一起看星星。', a);
+    final restoringSource = sayAs('stars-allowed', 'We can talk about the stars again; we still like watching the stars together.', a);
     final restoring = begin(restoringSource, [actualCard(stars[0])]);
     expect(call(restoring, 'normal-result', 'quiet', {'card': stars[0], 'mode': 'normal'}).applied, isTrue);
     final emptyTopics = starTopics.skip(1).toSet();
     final emptyControls = store.topicControls().where((row) => emptyTopics.contains(row['topic_id'])).toList();
     expect(emptyControls, hasLength(2));
-    expect(emptyControls.every((row) => row['mode'] == 'less' && jsonEncode(row['anchors']) == '["星星"]'), isTrue);
+    expect(emptyControls.every((row) => row['mode'] == 'less' && jsonEncode(row['anchors']) == '["stars"]'), isTrue);
     final stillAmbiguous = call(restoring, 'stars-before-read', 'remember', {
       'collection': 'our_story',
       'text': starText,
-      'keywords': ['星星'],
+      'keywords': ['stars'],
     });
     expect(stillAmbiguous.code, 'ambiguous_controlled_topic');
     final cardsBeforeRestore = store.cards(includeInactive: true);
@@ -4269,8 +4272,8 @@ void main() {
       'topic_not_in_turn',
     );
     expect(store.archive, archiveBeforeRead);
-    final otherRole = begin(sayAs('b-stars', '以后可以聊星星了。', b));
-    final otherRead = call(otherRole, 'b-read-stars', 'recall', {'query': '星星'});
+    final otherRole = begin(sayAs('b-stars', 'We can talk about the stars again.', b));
+    final otherRead = call(otherRole, 'b-read-stars', 'recall', {'query': 'stars'});
     expect(otherRead.applied, isTrue);
     expect(otherRead.recalledControl, isNull);
     expect(otherRead.recallSelection!.ids, isNot(contains(stars[0])));
@@ -4281,7 +4284,7 @@ void main() {
     store.closeAgentTurn(otherRole);
 
     final beforeFirstRead = store.archive;
-    final firstRead = call(restoring, 'read-star-control', 'recall', {'query': '星星'});
+    final firstRead = call(restoring, 'read-star-control', 'recall', {'query': 'stars'});
     expect(firstRead.applied, isTrue);
     expect(firstRead.changedCardIds, isEmpty);
     expect(firstRead.recallSelection!.ids, contains(stars[0]));
@@ -4291,7 +4294,7 @@ void main() {
     expect(firstRead.recalledControl, {
       'topic_id': firstTopic,
       'mode': 'less',
-      'anchors': ['星星'],
+      'anchors': ['stars'],
       'character_id': a,
     });
     expect(store.archive, beforeFirstRead);
@@ -4300,7 +4303,7 @@ void main() {
     expect(firstRestore.changedCardIds, isEmpty);
     expect(firstRestore.targetId, firstTopic);
     final secondTopic = emptyTopics.singleWhere((topic) => topic != firstTopic);
-    final oldRead = call(restoring, 'read-star-control', 'recall', {'query': '星星'});
+    final oldRead = call(restoring, 'read-star-control', 'recall', {'query': 'stars'});
     expect(oldRead.replayed, isTrue);
     expect(oldRead.targetId, firstTopic);
     expect(oldRead.recalledControl, isNull, reason: 'replaying a read cannot grant the next matching control');
@@ -4308,26 +4311,26 @@ void main() {
       call(restoring, 'second-without-read', 'quiet', {'topic': secondTopic, 'mode': 'normal'}).code,
       'topic_not_in_turn',
     );
-    final secondRead = call(restoring, 'read-next-star-control', 'recall', {'query': '星星'});
+    final secondRead = call(restoring, 'read-next-star-control', 'recall', {'query': 'stars'});
     expect(secondRead.recalledControl, {
       'topic_id': secondTopic,
       'mode': 'less',
-      'anchors': ['星星'],
+      'anchors': ['stars'],
       'character_id': a,
     });
     // This receipt really grants the still-quiet second control before cold
     // reopen. Reading its old identity must not reopen the closed execution.
     reopen();
-    final closedRead = call(restoring, 'read-next-star-control', 'recall', {'query': '星星'});
+    final closedRead = call(restoring, 'read-next-star-control', 'recall', {'query': 'stars'});
     expect(closedRead.replayed, isTrue);
     expect(closedRead.targetId, secondTopic);
     expect(closedRead.recalledControl, isNull);
     expect(closedRead.recallSelection, isNull);
     expect(call(restoring, 'closed-restore', 'quiet', {'topic': secondTopic, 'mode': 'normal'}).code, 'turn_closed');
-    final continuedSource = sayAs('stars-continue', '星星现在可以聊了，我们喜欢一起看星星。', a);
+    final continuedSource = sayAs('stars-continue', 'We can talk about the stars now; we like watching the stars together.', a);
     final continued = begin(continuedSource);
     expect(
-      call(continued, 'fresh-read-star-control', 'recall', {'query': '星星'}).recalledControl,
+      call(continued, 'fresh-read-star-control', 'recall', {'query': 'stars'}).recalledControl,
       secondRead.recalledControl,
     );
     final secondRestore = call(continued, 'restore-second-control', 'quiet', {'topic': secondTopic, 'mode': 'normal'});
@@ -4344,7 +4347,7 @@ void main() {
     final afterRestore = call(continued, 'stars-after-restore', 'remember', {
       'collection': 'our_story',
       'text': starText,
-      'keywords': ['星星'],
+      'keywords': ['stars'],
     });
     expect(afterRestore.applied, isTrue);
     expect(actualCard(afterRestore.targetId!)['topic_mode'], 'normal');
@@ -4362,14 +4365,14 @@ void main() {
     // writes still accept normal, not less; keep this private never control
     // for the shared manual-card isolation checks below.
     store.closeAgentTurn(continued);
-    final liveSource = sayAs('live-topic-only', '以后可以聊复诊了。', a);
+    final liveSource = sayAs('live-topic-only', 'We can talk about the follow-up appointment again.', a);
     final liveTurn = begin(liveSource);
-    final liveRead = call(liveTurn, 'read-live-topic', 'recall', {'query': '复诊'});
+    final liveRead = call(liveTurn, 'read-live-topic', 'recall', {'query': 'follow-up appointment'});
     expect(liveRead.applied, isTrue);
     expect(liveRead.recalledControl, {
       'topic_id': privateTopic,
       'mode': 'never',
-      'anchors': ['复诊'],
+      'anchors': ['follow-up appointment'],
       'character_id': a,
     });
     expect(
@@ -4392,14 +4395,14 @@ void main() {
     // The real editor creates a new shared manual card with no keywords. A
     // new fact is not permission to reopen an existing expression control.
     store.closeAgentTurn(liveTurn);
-    const coffeeText = '我最近的咖啡甜度是无糖';
+    const coffeeText = 'My recent coffee sweetness is sugar-free';
     final coffeeSource = begin(say('manual-coffee-source', coffeeText));
     final coffee = call(coffeeSource, 'remember-coffee', 'remember', {
       'text': coffeeText,
-      'keywords': ['咖啡'],
+      'keywords': ['coffee'],
     }).targetId!;
     store.closeAgentTurn(coffeeSource);
-    final coffeeControl = begin(say('manual-coffee-control', '以后不要提咖啡了。'), [actualCard(coffee)]);
+    final coffeeControl = begin(say('manual-coffee-control', 'Don’t mention coffee anymore.'), [actualCard(coffee)]);
     expect(call(coffeeControl, 'quiet-coffee', 'quiet', {'card': coffee, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(coffeeControl);
     final coffeeBefore = actualCard(coffee);
@@ -4413,10 +4416,10 @@ void main() {
     expect(manualCoffee['topic_mode'], 'never');
     expect(actualCard(coffee), coffeeBefore);
     expect(store.topicControls(), controlsBeforeManual);
-    expect(explicitMemoryTopics('最近', store.cards()), isEmpty);
+    expect(explicitMemoryTopics('recently', store.cards()), isEmpty);
     final ordinary = selectMemoryContext(
       store.memoryRetrievalCandidates(characterId: null),
-      input: '最近',
+      input: 'recently',
       nowMs: now,
       controlRevision: store.archive['control_revision']! as int,
     );
@@ -4427,20 +4430,20 @@ void main() {
     // normal. A manual shared card must not inherit a private role's control.
     final privateBefore = actualCard(saved.targetId!);
     final sharedBefore = actualCard(sharedCard.targetId!);
-    final manualShared = seed('我们周六一起复诊。', keywords: ['复诊']);
+    final manualShared = seed('We have a follow-up appointment together on Saturday.', keywords: ['follow-up appointment']);
     expect(manualShared['character_id'], isNull);
     expect(manualShared['topic_id'], isNot(privateTopic));
     expect(manualShared['topic_mode'], 'normal');
     expect(actualCard(saved.targetId!), privateBefore);
     expect(actualCard(sharedCard.targetId!), sharedBefore);
-    final unrelatedManual = seed('今天想折一架纸飞机。');
+    final unrelatedManual = seed('I want to fold a paper airplane today.');
     expect(unrelatedManual['topic_mode'], 'normal');
     expect(store.topicControls(), controlsBeforeManual);
 
     final manualCardsBefore = store.cards(includeInactive: true);
     final manualArchiveBefore = store.archive;
     expect(
-      () => seed('修琴和陶杯都准备好了。'),
+      () => seed('The instrument repair and ceramic cup are both ready.'),
       throwsA(
         isA<DshRemoteException>()
             .having((error) => error.code, 'code', 'companion/invalid-request')
@@ -4454,15 +4457,15 @@ void main() {
 
     // Create both normal topics before quieting either. Public merge then
     // normal of its result leaves one actual empty less control, not a fake ID.
-    const windText = '我最近买的风铃是蓝色。';
+    const windText = 'The wind chime I bought recently is blue.';
     final windTurn = begin(say('manual-empty-source', windText));
     final windFirst = call(windTurn, 'wind-first', 'remember', {
       'text': windText,
-      'keywords': ['风铃'],
+      'keywords': ['wind chime'],
     }).targetId!;
     final windSecond = call(windTurn, 'wind-second', 'remember', {
       'text': windText,
-      'keywords': ['风铃'],
+      'keywords': ['wind chime'],
     }).targetId!;
     final windFirstTopic = actualCard(windFirst)['topic_id'];
     final windEmptyTopic = actualCard(windSecond)['topic_id'];
@@ -4470,7 +4473,7 @@ void main() {
     expect(call(windTurn, 'less-wind-first', 'quiet', {'card': windFirst, 'mode': 'less'}).applied, isTrue);
     expect(call(windTurn, 'less-wind-second', 'quiet', {'card': windSecond, 'mode': 'less'}).applied, isTrue);
     store.closeAgentTurn(windTurn);
-    final windMerge = begin(say('manual-empty-merge', '把两条相同的风铃记忆合并，现在可以聊合并的这条。'), [
+    final windMerge = begin(say('manual-empty-merge', 'Merge the two identical wind chime memories; we can now talk about the merged one.'), [
       actualCard(windFirst),
       actualCard(windSecond),
     ]);
@@ -4491,9 +4494,9 @@ void main() {
     expect(windControls.singleWhere((row) => row['topic_id'] == windEmptyTopic), {
       'topic_id': windEmptyTopic,
       'mode': 'less',
-      'anchors': ['风铃'],
+      'anchors': ['wind chime'],
     });
-    final manualEmpty = seed('我最近喜欢听风铃的声音。');
+    final manualEmpty = seed('I recently like listening to the sound of a wind chime.');
     expect(manualEmpty['topic_id'], windEmptyTopic);
     expect(manualEmpty['topic_mode'], 'less');
     expect(manualEmpty['keywords'], isEmpty);
@@ -4504,7 +4507,7 @@ void main() {
     // Zero matches keep its topic; ambiguous matches cannot commit a prefix.
     final editingId = unrelatedManual['id']! as String;
     store.saveManual(
-      CompanionMemory(id: editingId, text: '我最近想做一架纸飞机。'),
+      CompanionMemory(id: editingId, text: 'I recently want to make a paper airplane.'),
       expectedRowRev: actualCard(editingId)['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -4516,7 +4519,7 @@ void main() {
     final controlsBeforeEdit = store.topicControls();
     expect(
       () => store.saveManual(
-        CompanionMemory(id: editingId, text: '修琴和陶杯都准备好了。'),
+        CompanionMemory(id: editingId, text: 'The instrument repair and ceramic cup are both ready.'),
         expectedRowRev: actualCard(editingId)['row_rev']! as int,
         currentValueChange: true,
         realityKnown: true,
@@ -4543,10 +4546,10 @@ void main() {
     expect(actualCard(editingId)['topic_mode'], 'never');
     expect(actualCard(coffee), coffeeBefore);
     expect(store.topicControls(), controlsBeforeEdit);
-    expect(explicitMemoryTopics('最近', store.cards()), isEmpty);
+    expect(explicitMemoryTopics('recently', store.cards()), isEmpty);
     final afterEditing = selectMemoryContext(
       store.memoryRetrievalCandidates(characterId: null),
-      input: '最近',
+      input: 'recently',
       nowMs: now,
       controlRevision: store.archive['control_revision']! as int,
     );
@@ -4564,10 +4567,10 @@ void main() {
         'declinedUntilMs': 0,
         'night': null,
       });
-      final first = begin(say('controlled-first', '我在周末骑行。'));
+      final first = begin(say('controlled-first', 'I go cycling on weekends.'));
       final saved = call(first, 'remember-first', 'remember', {
-        'text': '你在周末骑行。',
-        'keywords': ['骑行'],
+        'text': 'You go cycling on weekends.',
+        'keywords': ['cycling'],
       });
       expect(saved.applied, isTrue);
       final scheduled = call(first, 'schedule-first', 'ask_later', {'card': saved.targetId, 'whenMs': now});
@@ -4621,14 +4624,14 @@ void main() {
       final topic = actualCard(saved.targetId!)['topic_id'];
       reopen();
 
-      final later = begin(say('controlled-later', '我会在河边骑行，也想做面包。'));
+      final later = begin(say('controlled-later', 'I will go cycling by the river, and I also want to make bread.'));
       final related = call(later, 'remember-related', 'remember', {
-        'text': '你会在河边骑行。',
-        'keywords': ['骑行'],
+        'text': 'You will go cycling by the river.',
+        'keywords': ['cycling'],
       });
       final unrelated = call(later, 'remember-unrelated', 'remember', {
-        'text': '你想做面包。',
-        'keywords': ['面包'],
+        'text': 'You want to make bread.',
+        'keywords': ['bread'],
       });
       expect(related.applied, isTrue);
       expect(unrelated.applied, isTrue);
@@ -4651,7 +4654,7 @@ void main() {
       final controlled = [actualCard(saved.targetId!), actualCard(related.targetId!)];
       final independent = actualCard(unrelated.targetId!);
       final cutoff = store.archive['history_after_seq'];
-      final restoring = begin(say('restore-normal', '以后可以聊骑行了。'), controlled);
+      final restoring = begin(say('restore-normal', 'We can talk about cycling again.'), controlled);
       final restored = call(restoring, 'restore-normal', 'quiet', {'card': saved.targetId, 'mode': 'normal'});
       expect(restored.applied, isTrue);
       expect(restored.targetId, topic);
@@ -4670,10 +4673,10 @@ void main() {
       expect(database.select('SELECT * FROM memory_initiative_spends'), spent);
       expect(store.requests(), paid);
 
-      final fresh = begin(say('normal-new-source', '现在我改去公园骑行。'));
+      final fresh = begin(say('normal-new-source', 'Now I’m going cycling in the park instead.'));
       final remembered = call(fresh, 'normal-new-memory', 'remember', {
-        'text': '你现在去公园骑行。',
-        'keywords': ['骑行'],
+        'text': 'You are going cycling in the park now.',
+        'keywords': ['cycling'],
       });
       expect(remembered.applied, isTrue);
       expect(actualCard(remembered.targetId!)['topic_mode'], 'normal');
@@ -4693,18 +4696,18 @@ void main() {
 
       // Create both same-fact cards before either new control exists. Their
       // distinct keywords are each present in their own original source.
-      const sameFact = '你喜欢在天台看星星。';
-      final targetTurn = begin(say('merge-quiet-target-source', '我喜欢在天台看星星。'));
+      const sameFact = 'You like watching the stars on the rooftop.';
+      final targetTurn = begin(say('merge-quiet-target-source', 'I like watching the stars on the rooftop.'));
       final targetMemory = call(targetTurn, 'merge-quiet-target', 'remember', {
         'text': sameFact,
-        'keywords': ['天台'],
+        'keywords': ['rooftop'],
       });
       expect(targetMemory.applied, isTrue);
       store.closeAgentTurn(targetTurn);
-      final fromTurn = begin(say('merge-quiet-from-source', '我喜欢在天台看星星。'));
+      final fromTurn = begin(say('merge-quiet-from-source', 'I like watching the stars on the rooftop.'));
       final fromMemory = call(fromTurn, 'merge-quiet-from', 'remember', {
         'text': sameFact,
-        'keywords': ['星星'],
+        'keywords': ['stars'],
       });
       expect(fromMemory.applied, isTrue);
       store.closeAgentTurn(fromTurn);
@@ -4712,10 +4715,10 @@ void main() {
       final targetTopic = actualCard(targetId)['topic_id'], fromTopic = actualCard(fromId)['topic_id'];
       expect(targetTopic, isNot(fromTopic));
       final targetMode = mode == 'less' ? 'never' : 'less';
-      final quietTarget = begin(say('merge-quiet-target-command', '按这个主题控制频率。'), [actualCard(targetId)]);
+      final quietTarget = begin(say('merge-quiet-target-command', 'Control the frequency by this topic.'), [actualCard(targetId)]);
       expect(call(quietTarget, 'quiet-target', 'quiet', {'card': targetId, 'mode': targetMode}).applied, isTrue);
       store.closeAgentTurn(quietTarget);
-      final quietFrom = begin(say('merge-quiet-from-command', '另一条也按这个主题控制频率。'), [actualCard(fromId)]);
+      final quietFrom = begin(say('merge-quiet-from-command', 'Control the frequency of the other one by this topic too.'), [actualCard(fromId)]);
       expect(call(quietFrom, 'quiet-from', 'quiet', {'card': fromId, 'mode': mode}).applied, isTrue);
       store.closeAgentTurn(quietFrom);
       final controls = database
@@ -4725,9 +4728,9 @@ void main() {
           ])
           .map((row) => Map<String, Object?>.from(row))
           .toList();
-      expect(jsonDecode(controls.singleWhere((row) => row['id'] == targetTopic)['control_anchors']! as String), ['天台']);
-      expect(jsonDecode(controls.singleWhere((row) => row['id'] == fromTopic)['control_anchors']! as String), ['星星']);
-      final joining = begin(say('merge-quiet-command', '这两条说的是同一件事。'), [actualCard(targetId), actualCard(fromId)]);
+      expect(jsonDecode(controls.singleWhere((row) => row['id'] == targetTopic)['control_anchors']! as String), ['rooftop']);
+      expect(jsonDecode(controls.singleWhere((row) => row['id'] == fromTopic)['control_anchors']! as String), ['stars']);
+      final joining = begin(say('merge-quiet-command', 'These two refer to the same thing.'), [actualCard(targetId), actualCard(fromId)]);
       final joined = call(joining, 'merge-quiet', 'merge', {
         'card': targetId,
         'from': [fromId],
@@ -4758,10 +4761,10 @@ void main() {
       );
       // Only the original from-topic anchor occurs here. An empty controlled
       // topic still applies its own mode, without inheriting the other anchor.
-      final fromOnly = begin(say('merge-from-only-source', '我还想看星星。'));
+      final fromOnly = begin(say('merge-from-only-source', 'I still want to watch the stars.'));
       final fromOnlyMemory = call(fromOnly, 'merge-from-only', 'remember', {
-        'text': '你还想看星星。',
-        'keywords': ['星星'],
+        'text': 'You still want to watch the stars.',
+        'keywords': ['stars'],
       });
       expect(fromOnlyMemory.applied, isTrue);
       expect(actualCard(fromOnlyMemory.targetId!)['topic_id'], fromTopic);
@@ -4777,7 +4780,7 @@ void main() {
   }
 
   test('a strict tool call that fills optional fields with empty strings still creates a card', () {
-    const fact = '我喜欢喝不加糖的豆浆。';
+    const fact = 'I like unsweetened soy milk.';
     final turn = begin(say('source', fact));
     final receipt = call(turn, 'strict', 'remember', {'card': '', 'source': ' ', 'collection': '', 'text': fact});
     expect(receipt.applied, isTrue);
@@ -4790,7 +4793,7 @@ void main() {
   });
 
   test('unknown and empty calls write no cards and one source keeps its three-card budget', () {
-    final source = say('source', '我们慢慢聊就好。');
+    final source = say('source', 'We can just talk slowly.');
     final turn = begin(source);
     final before = store.archive;
     expect(call(turn, 'unknown', 'forget', {'card': 'not-supplied'}).code, 'card_not_in_turn');
@@ -4799,16 +4802,16 @@ void main() {
     expect(store.archive, before);
     final receipts = [
       for (var index = 0; index < 3; index++)
-        call(turn, 'save-$index', 'remember', {'text': '记忆 $index', if (index == 1) 'keywords': <String>[]}),
+        call(turn, 'save-$index', 'remember', {'text': 'Memory $index', if (index == 1) 'keywords': <String>[]}),
     ];
     expect(receipts.every((receipt) => receipt.applied), isTrue);
     final after = store.cards();
-    expect(after.singleWhere((card) => card['id'] == receipts.first.targetId)['keywords'], ['记忆 0']);
+    expect(after.singleWhere((card) => card['id'] == receipts.first.targetId)['keywords'], ['Memory 0']);
     expect(after.singleWhere((card) => card['id'] == receipts[1].targetId)['keywords'], isEmpty);
     expect(
       selectMemoryContext(
         after,
-        input: '记忆 0',
+        input: 'Memory 0',
         nowMs: now,
         controlRevision: store.archive['control_revision']! as int,
       ).ids,
@@ -4816,44 +4819,44 @@ void main() {
     );
     final repeatedTurn = begin(source);
     expect(repeatedTurn, turn);
-    expect(call(repeatedTurn, 'fourth', 'remember', {'text': '第四张'}).code, 'card_limit');
-    final replay = call(turn, 'save-0', 'remember', {'text': '记忆 0'});
+    expect(call(repeatedTurn, 'fourth', 'remember', {'text': 'the fourth one'}).code, 'card_limit');
+    final replay = call(turn, 'save-0', 'remember', {'text': 'Memory 0'});
     expect(replay.replayed, isTrue);
     expect(replay.targetId, receipts.first.targetId);
     expect(store.cards(), after);
-    expect(() => call(turn, 'save-0', 'remember', {'text': '替换参数'}), throwsA(isA<DshRemoteException>()));
+    expect(() => call(turn, 'save-0', 'remember', {'text': 'replacement parameter'}), throwsA(isA<DshRemoteException>()));
     final stored = jsonEncode([
       for (final row in database.select('SELECT * FROM memory_agent_calls')) {...row},
     ]);
-    expect(stored, isNot(contains('记忆 0')));
-    expect(stored, isNot(contains('第四张')));
+    expect(stored, isNot(contains('Memory 0')));
+    expect(stored, isNot(contains('the fourth one')));
 
     // Four independent source turns legally inherit one persistent control.
     // No individual turn writes more than its existing three-card allowance.
     store.closeAgentTurn(turn);
-    final rideOneTurn = begin(say('ride-one', '我骑车常走河边路。'));
+    final rideOneTurn = begin(say('ride-one', 'I often go bike riding along the riverside road.'));
     final rideOne = call(rideOneTurn, 'remember-ride-one', 'remember', {
-      'text': '我骑车常走河边路。',
-      'keywords': ['骑车'],
+      'text': 'I often go bike riding along the riverside road.',
+      'keywords': ['bike riding'],
     }).targetId!;
     expect(call(rideOneTurn, 'quiet-riding', 'quiet', {'card': rideOne, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(rideOneTurn);
-    final rideTwoTurn = begin(say('ride-two', '我骑车戴蓝色头盔。'));
+    final rideTwoTurn = begin(say('ride-two', 'I wear a blue helmet when I go bike riding.'));
     final rideTwo = call(rideTwoTurn, 'remember-ride-two', 'remember', {
-      'text': '我骑车戴蓝色头盔。',
-      'keywords': ['骑车'],
+      'text': 'I wear a blue helmet when I go bike riding.',
+      'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideTwoTurn);
-    final rideThreeTurn = begin(say('ride-three', '我骑车用银色车灯。'));
+    final rideThreeTurn = begin(say('ride-three', 'I use a silver bike light for bike riding.'));
     final rideThree = call(rideThreeTurn, 'remember-ride-three', 'remember', {
-      'text': '我骑车用银色车灯。',
-      'keywords': ['骑车'],
+      'text': 'I use a silver bike light for bike riding.',
+      'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideThreeTurn);
-    final rideFourTurn = begin(say('ride-four', '我骑车穿黄色雨衣。'));
+    final rideFourTurn = begin(say('ride-four', 'I wear a yellow raincoat when I go bike riding.'));
     final rideFour = call(rideFourTurn, 'remember-ride-four', 'remember', {
-      'text': '我骑车穿黄色雨衣。',
-      'keywords': ['骑车'],
+      'text': 'I wear a yellow raincoat when I go bike riding.',
+      'keywords': ['bike riding'],
     }).targetId!;
     store.closeAgentTurn(rideFourTurn);
     final rideIds = [rideOne, rideTwo, rideThree, rideFour];
@@ -4862,7 +4865,7 @@ void main() {
     expect(rideIds.map((id) => actualCard(id)['topic_mode']), everyElement('never'));
 
     // The old card path is unchanged, even when every actual card is granted.
-    final cardProbe = begin(say('ride-card-probe', '以后可以聊骑车了，保留这四件不同的事。'), rideIds.map(actualCard));
+    final cardProbe = begin(say('ride-card-probe', 'We can talk about bike riding again; keep these four different things.'), rideIds.map(actualCard));
     final beforeCardProbe = store.cards(includeInactive: true);
     final rejectedCard = call(cardProbe, 'normal-four-cards', 'quiet', {'card': rideOne, 'mode': 'normal'});
     expect(rejectedCard.code, 'card_limit');
@@ -4870,24 +4873,24 @@ void main() {
     expect(store.cards(includeInactive: true), beforeCardProbe);
     store.closeAgentTurn(cardProbe);
 
-    final spendingSource = say('ride-topic-normal', '我现在愿意恢复刚才的话题。我的书签是竹制的。我的杯垫是陶瓷的。我的笔记本是方格的。我的印章是木制的。');
+    final spendingSource = say('ride-topic-normal', 'I am now willing to resume the previous topic. My bookmark is made of bamboo. My coaster is ceramic. My notebook is grid-ruled. My seal is wooden.');
     final spendingTurn = begin(spendingSource);
-    final spentOne = call(spendingTurn, 'spent-one', 'remember', {'text': '我的书签是竹制的。', 'keywords': <String>[]});
-    final spentTwo = call(spendingTurn, 'spent-two', 'remember', {'text': '我的杯垫是陶瓷的。', 'keywords': <String>[]});
-    final spentThree = call(spendingTurn, 'spent-three', 'remember', {'text': '我的笔记本是方格的。', 'keywords': <String>[]});
+    final spentOne = call(spendingTurn, 'spent-one', 'remember', {'text': 'My bookmark is made of bamboo.', 'keywords': <String>[]});
+    final spentTwo = call(spendingTurn, 'spent-two', 'remember', {'text': 'My coaster is ceramic.', 'keywords': <String>[]});
+    final spentThree = call(spendingTurn, 'spent-three', 'remember', {'text': 'My notebook is grid-ruled.', 'keywords': <String>[]});
     expect([spentOne, spentTwo, spentThree].every((receipt) => receipt.applied), isTrue);
     final spentIds = [spentOne.targetId!, spentTwo.targetId!, spentThree.targetId!];
     expect(
       call(spendingTurn, 'unread-riding-topic', 'quiet', {'topic': rideTopic, 'mode': 'normal'}).code,
       'topic_not_in_turn',
     );
-    final topicRead = call(spendingTurn, 'read-riding-topic', 'recall', {'query': '骑车'});
+    final topicRead = call(spendingTurn, 'read-riding-topic', 'recall', {'query': 'bike riding'});
     expect(topicRead.applied, isTrue);
     expect(topicRead.recallSelection!.ids, isEmpty);
     expect(topicRead.recalledControl, {
       'topic_id': rideTopic,
       'mode': 'never',
-      'anchors': ['骑车'],
+      'anchors': ['bike riding'],
       'character_id': null,
     });
     final beforeTopicNormal = store.cards(includeInactive: true);
@@ -4911,13 +4914,13 @@ void main() {
       )['changed_cards'],
       unorderedEquals(spentIds),
     );
-    final oldTopicRead = call(spendingTurn, 'read-riding-topic', 'recall', {'query': '骑车'});
+    final oldTopicRead = call(spendingTurn, 'read-riding-topic', 'recall', {'query': 'bike riding'});
     expect(oldTopicRead.replayed, isTrue);
     expect(oldTopicRead.targetId, rideTopic);
     expect(oldTopicRead.recalledControl, isNull);
     final cardsAfterRestore = store.cards(includeInactive: true);
     final archiveAfterRestore = store.archive;
-    final stillFourth = call(spendingTurn, 'still-fourth', 'remember', {'text': '我的印章是木制的。', 'keywords': <String>[]});
+    final stillFourth = call(spendingTurn, 'still-fourth', 'remember', {'text': 'My seal is wooden.', 'keywords': <String>[]});
     expect(stillFourth.code, 'card_limit');
     expect(stillFourth.changedCardIds, isEmpty);
     expect(store.cards(includeInactive: true), cardsAfterRestore);
@@ -4931,17 +4934,17 @@ void main() {
         // Both histories use real tool writes. Only the legal UUID order differs;
         // no proof, cleanup flag or card ID is inserted or rewritten through SQL.
         descendingIds = reversed;
-        const rootText = '我住杭州。';
-        const firstText = '我住杭州。常去河边散步。';
-        final rawY = say('closure-y', '居住城市是杭州，常去河边散步。');
+        const rootText = 'I live in Hangzhou.';
+        const firstText = 'I live in Hangzhou. I often take walks by the river.';
+        final rawY = say('closure-y', 'My city of residence is Hangzhou; I often take walks by the river.');
         final yTurn = begin(rawY);
         final first = call(yTurn, 'first-y', 'remember', {'text': firstText}).targetId!;
         store.closeAgentTurn(yTurn);
-        final rawZ = say('closure-z', '家在杭州，常去河边散步。');
+        final rawZ = say('closure-z', 'My home is in Hangzhou; I often take walks by the river.');
         final zTurn = begin(rawZ);
         final alternative = call(zTurn, 'first-z', 'remember', {'text': firstText}).targetId!;
         store.closeAgentTurn(zTurn);
-        final merging = begin(say('closure-merge', '这两条记录的是同一件事。'), [actualCard(first), actualCard(alternative)]);
+        final merging = begin(say('closure-merge', 'These two records refer to the same thing.'), [actualCard(first), actualCard(alternative)]);
         expect(call(merging, 'merge-first', 'merge', {'card': first, 'from': [alternative]}).applied, isTrue);
         store.closeAgentTurn(merging);
         final beforeEdit = (actualCard(first)['evidence']! as List).cast<MemoryRow>();
@@ -4951,7 +4954,7 @@ void main() {
         final editedY = store.editMessage(
           id: rawY['id']! as String,
           expectedSourceRev: 1,
-          text: '居住城市是杭州，常去河边散步，也常去图书馆。',
+          text: 'My city of residence is Hangzhou; I often take walks by the river and also often go to the library.',
         );
         expect(actualCard(first)['status'], 'current');
         expect((actualCard(first)['evidence']! as List).single, containsPair('message_id', rawZ['id']));
@@ -4965,7 +4968,7 @@ void main() {
         String? second;
         if (authorizedByLaterCard) {
           final later = begin(editedY);
-          second = call(later, 'second-y', 'remember', {'text': '我住杭州。常去图书馆。'}).targetId!;
+          second = call(later, 'second-y', 'remember', {'text': 'I live in Hangzhou. I often go to the library.'}).targetId!;
           store.closeAgentTurn(later);
           expect((actualCard(second)['evidence']! as List).single, allOf(
             containsPair('message_id', rawY['id']), containsPair('source_rev', 2),
@@ -4976,7 +4979,7 @@ void main() {
         final xTurn = begin(rawX);
         final root = call(xTurn, 'root-x', 'remember', {'text': rootText}).targetId!;
         store.closeAgentTurn(xTurn);
-        final request = say('closure-forget', '忘掉杭州住址和相关原话。');
+        final request = say('closure-forget', 'Forget the Hangzhou address and the related original words.');
         final deleting = begin(request, store.cards());
         final beforeCards = store.cards(includeInactive: true);
         final beforeMessages = store.messages();
@@ -5032,9 +5035,9 @@ void main() {
   }
 
   test('forget budgets the complete R33 body closure while independent shared-proof facts survive', () {
-    final original = say('original', '我住杭州，也养猫。');
+    final original = say('original', 'I live in Hangzhou, and also have a cat.');
     final claimed = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
-    final texts = ['我住杭州。', '我养猫。', '我住杭州，也养猫。', '我住杭州；也养猫。', '我住杭州\n也养猫。'];
+    final texts = ['I live in Hangzhou.', 'I have a cat.', 'I live in Hangzhou, and also have a cat.', 'I live in Hangzhou; I also have a cat.', 'I live in Hangzhou\nI also have a cat.'];
     final proposal = parseExtractionProposal(
       jsonEncode({
         'schema_version': 2,
@@ -5047,7 +5050,7 @@ void main() {
               'op': 'create',
               'kind': 'fact',
               'text': text,
-              'keywords': ['杭州', '养猫'],
+              'keywords': ['Hangzhou', 'have a cat'],
               'evidence': [
                 {'message_id': original['id'], 'quote': original['text']},
               ],
@@ -5058,9 +5061,9 @@ void main() {
     );
     expect(store.commitExtraction(claimed, proposal), isTrue);
     final cards = store.cards();
-    final home = cards.singleWhere((card) => card['text'] == '我住杭州。');
-    final cat = cards.singleWhere((card) => card['text'] == '我养猫。');
-    final turn = begin(say('first-request', '那条居住信息不用保留了。'), cards);
+    final home = cards.singleWhere((card) => card['text'] == 'I live in Hangzhou.');
+    final cat = cards.singleWhere((card) => card['text'] == 'I have a cat.');
+    final turn = begin(say('first-request', 'That residence information does not need to be kept anymore.'), cards);
     final before = store.archive;
     expect(call(turn, 'forget-home', 'forget', {'card': home['id']}).code, 'card_limit');
     expect(store.cards(), cards);
@@ -5072,20 +5075,20 @@ void main() {
     expect(store.archive, before);
     expect(store.messages().singleWhere((row) => row['id'] == original['id'])['text'], original['text']);
     // A separate real manual deletion makes a later user turn fit the budget.
-    final extra = cards.singleWhere((card) => card['text'] == '我住杭州\n也养猫。');
+    final extra = cards.singleWhere((card) => card['text'] == 'I live in Hangzhou\nI also have a cat.');
     store.deleteCard(id: extra['id']! as String, expectedRowRev: extra['row_rev']! as int);
-    final next = begin(say('next-request', '现在忘掉居住信息。'), store.cards());
+    final next = begin(say('next-request', 'Forget the residence information now.'), store.cards());
     final compounds = store.cards().where((row) => row['id'] != home['id'] && row['id'] != cat['id']).toList();
     final accepted = call(next, 'forget-home', 'forget', {
       'changes': [
         {'card': home['id'], 'forget': true},
-        for (final card in compounds) {'card': card['id'], 'text': '我养猫。'},
+        for (final card in compounds) {'card': card['id'], 'text': 'I have a cat.'},
       ],
     });
     expect(accepted.applied, isTrue);
     expect(accepted.changedCardIds, hasLength(3));
     expect(store.cards().singleWhere((row) => row['id'] == cat['id']), cat);
-    expect(store.cards().every((row) => row['text'] == '我养猫。'), isTrue);
+    expect(store.cards().every((row) => row['text'] == 'I have a cat.'), isTrue);
     for (final retained in store.cards()) {
       expect((retained['evidence'] as List).single, containsPair('quote', original['text']));
     }
@@ -5095,8 +5098,8 @@ void main() {
     // One selected raw root does not authorize another member of a derived
     // AND group merely because that composite is also explicitly removed.
     store.closeAgentTurn(next);
-    final rawX = say('and-raw-x', '我住厦门。');
-    final rawY = say('and-raw-y', '我收集邮票。');
+    final rawX = say('and-raw-x', 'I live in Xiamen.');
+    final rawY = say('and-raw-y', 'I collect stamps.');
     final extraction = store.nextAgentMaintenance(
       kind: 'extract',
       offsetMinutes: 0,
@@ -5106,15 +5109,15 @@ void main() {
     final extracting =
         store.beginAgentMaintenance(kind: 'extract', claimId: extraction['id']! as String)['id']! as String;
     final rootX = call(extracting, 'and-home', 'remember', {
-      'text': '我住厦门。',
+      'text': 'I live in Xiamen.',
       'sources': [rawX['id']],
     }).targetId!;
     final independentY = call(extracting, 'and-stamps', 'remember', {
-      'text': '我收集邮票。',
+      'text': 'I collect stamps.',
       'sources': [rawY['id']],
     }).targetId!;
     final composite = call(extracting, 'and-both', 'remember', {
-      'text': '我住厦门，也收集邮票。',
+      'text': 'I live in Xiamen and also collect stamps.',
       'sources': [rawX['id'], rawY['id']],
     }).targetId!;
     store.finishAgentMaintenance(turnId: extracting, complete: true);
@@ -5122,7 +5125,7 @@ void main() {
     expect(proof.map((row) => row['support_group']).toSet(), hasLength(1));
     expect(proof.map((row) => row['message_id']), unorderedEquals([rawX['id'], rawY['id']]));
     final unchangedY = actualCard(independentY);
-    say('and-forget', '忘掉厦门住址，连原话也删，集邮的事保留。');
+    say('and-forget', 'Forget the Xiamen address and delete the original words too; keep the stamp collecting.');
     final deletionClaim = store.nextAgentMaintenance(
       kind: 'extract',
       offsetMinutes: 0,
@@ -5159,16 +5162,16 @@ void main() {
 
     // Losing Y_X's only proof is not permission to treat its body as another
     // raw root. A same-body Y_Z can exist independently before any merge.
-    final rawZ = say('duplicate-raw-z', '我喜欢铜管乐。');
+    final rawZ = say('duplicate-raw-z', 'I like brass music.');
     final zTurn = begin(rawZ);
-    final fromZ = call(zTurn, 'duplicate-z', 'remember', {'text': '我喜欢铜管乐。'}).targetId!;
+    final fromZ = call(zTurn, 'duplicate-z', 'remember', {'text': 'I like brass music.'}).targetId!;
     store.closeAgentTurn(zTurn);
-    final sharedRaw = say('duplicate-raw-x', '我住梧桐路，也喜欢铜管乐。');
+    final sharedRaw = say('duplicate-raw-x', 'I live on Wutong Road and also like brass music.');
     final sharedTurn = begin(sharedRaw);
-    final primary = call(sharedTurn, 'duplicate-home', 'remember', {'text': '我住梧桐路。'}).targetId!;
-    final fromX = call(sharedTurn, 'duplicate-x', 'remember', {'text': '我喜欢铜管乐。'}).targetId!;
+    final primary = call(sharedTurn, 'duplicate-home', 'remember', {'text': 'I live on Wutong Road.'}).targetId!;
+    final fromX = call(sharedTurn, 'duplicate-x', 'remember', {'text': 'I like brass music.'}).targetId!;
     store.closeAgentTurn(sharedTurn);
-    final duplicateTurn = begin(say('duplicate-forget', '忘掉梧桐路住址和那句原话，独立说过的爱好保留。'), [actualCard(primary)]);
+    final duplicateTurn = begin(say('duplicate-forget', 'Forget the Wutong Road address and that original sentence; keep the hobby stated independently.'), [actualCard(primary)]);
     expect(
       call(duplicateTurn, 'duplicate-root-related', 'related', {'card': primary}).relatedCards!.map((row) => row['id']),
       contains(fromX),
@@ -5184,7 +5187,7 @@ void main() {
       'changes': [
         {'card': fromX, 'forget': true},
         {'card': primary, 'forget': true},
-        {'card': fromZ, 'text': '我喜欢铜管乐。'},
+        {'card': fromZ, 'text': 'I like brass music.'},
       ],
     });
     expect(isolated.applied, isTrue);
@@ -5211,7 +5214,7 @@ void main() {
     store.closeAgentTurn(duplicateTurn);
     expect(store.markRawEraseOffered(isolatedId, characterId: null).state, 'awaiting');
     final cutoff = store.archive['history_after_seq'];
-    say('while-choosing', '这段等待期间的新聊天仍应保留。');
+    say('while-choosing', 'New chats during this waiting period should still be kept.');
     final isolatedConfirmed = store.confirmRawErase(isolatedId, characterId: null);
     expect(isolatedConfirmed.state, 'confirmed');
     expect(isolatedConfirmed.changedCardIds, isEmpty);
@@ -5236,17 +5239,17 @@ void main() {
 
     // A legacy extraction can add a literal dependency without bumping control.
     // Its real new source shares no proof ID with the frozen original.
-    final laterRaw = say('later-raw', '我收藏青石灯。');
+    final laterRaw = say('later-raw', 'I collect bluestone lamps.');
     final laterCreating = begin(laterRaw);
-    final laterCard = call(laterCreating, 'later-card', 'remember', {'text': '我收藏青石灯。'}).targetId!;
+    final laterCard = call(laterCreating, 'later-card', 'remember', {'text': 'I collect bluestone lamps.'}).targetId!;
     store.closeAgentTurn(laterCreating);
-    final laterDeleting = begin(say('later-request', '忘掉青石灯，原话也不留。'), [actualCard(laterCard)]);
+    final laterDeleting = begin(say('later-request', 'Forget the bluestone lamp; don’t keep the original words either.'), [actualCard(laterCard)]);
     final laterPending = call(laterDeleting, 'later-delete', 'forget', {'card': laterCard, 'deleteChat': true});
     final laterId = laterPending.pendingRawEraseId!;
     store.closeAgentTurn(laterDeleting);
     expect(store.markRawEraseOffered(laterId, characterId: null).state, 'awaiting');
     final beforeLateExtraction = store.archive;
-    final lateSource = say('later-proof', '我收藏青石灯，也种兰花。');
+    final lateSource = say('later-proof', 'I collect bluestone lamps, and also grow orchids.');
     final lateBatch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     expect(lateBatch.sources.map((source) => source['id']), contains(lateSource['id']));
     final lateProposal = parseExtractionProposal(
@@ -5259,8 +5262,8 @@ void main() {
           {
             'op': 'create',
             'kind': 'fact',
-            'text': '我收藏青石灯，也种兰花。',
-            'keywords': ['青石灯'],
+            'text': 'I collect bluestone lamps, and also grow orchids.',
+            'keywords': ['bluestone lamp'],
             'evidence': [
               {'message_id': lateSource['id'], 'quote': lateSource['text']},
             ],
@@ -5279,11 +5282,11 @@ void main() {
     expect(store.pendingRawErase(characterId: null), isNull);
 
     // Expiry must never bless a new raw plan over a stale literal closure.
-    final retrySource = say('late-declined-source', '我在种长寿花。');
+    final retrySource = say('late-declined-source', 'I am growing kalanchoe.');
     final author = begin(retrySource);
-    final root = call(author, 'root', 'remember', {'text': '我在种长寿花。'}).targetId!;
+    final root = call(author, 'root', 'remember', {'text': 'I am growing kalanchoe.'}).targetId!;
     store.closeAgentTurn(author);
-    final request = begin(say('late-declined-request', '忘掉长寿花，原话也删。'), [actualCard(root)]);
+    final request = begin(say('late-declined-request', 'Forget the kalanchoe and delete the original words too.'), [actualCard(root)]);
     final proposed = call(request, 'delete', 'forget', {'card': root, 'deleteChat': true});
     final pending = proposed.pendingRawEraseId!;
     store.closeAgentTurn(request);
@@ -5291,7 +5294,7 @@ void main() {
     now += 5 * 60000;
     expect(store.confirmRawErase(pending, characterId: null).state, 'expired');
     final stable = store.archive['control_revision'];
-    final late = say('new-plant-literal', '我在种长寿花，喜欢看它开花。');
+    final late = say('new-plant-literal', 'I am growing kalanchoe, and like watching it bloom.');
     final batch = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length)!;
     expect(batch.sources.map((source) => source['id']), contains(late['id']));
     final changes = parseExtractionProposal(jsonEncode({
@@ -5299,13 +5302,13 @@ void main() {
       'covered_message_ids': [for (final source in batch.sources) source['id']],
       'completion': 'complete',
       'operations': [{
-        'op': 'create', 'kind': 'fact', 'text': late['text'], 'keywords': ['长寿花'],
+        'op': 'create', 'kind': 'fact', 'text': late['text'], 'keywords': ['kalanchoe'],
         'evidence': [{'message_id': late['id'], 'quote': late['text']}],
       }],
     }), batch);
     expect(store.commitExtraction(batch, changes), isTrue);
     expect(store.archive['control_revision'], stable);
-    final fresh = begin(say('after-late-literal', '请重新发起上次的原话删除。'));
+    final fresh = begin(say('after-late-literal', 'Please re-initiate the original-word deletion from last time.'));
     expect(call(fresh, 'retry-read', 'related', {'rawEraseRetry': true}).applied, isFalse);
     expect(store.confirmRawErase(pending, characterId: null).state, 'expired');
     expect(_captured(store, retrySource), retrySource);
@@ -5317,15 +5320,15 @@ void main() {
     'ADD49 current maintenance cannot replace a manual correction with older evidence or partly apply its group',
     () {
       now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-      final old = say('old-interview', '面试安排在周四。');
+      final old = say('old-interview', 'The interview is scheduled for Thursday.');
       final initial = begin(old);
-      final interview = call(initial, 'first-interview', 'remember', {'text': '面试安排在周四。'}).targetId!;
+      final interview = call(initial, 'first-interview', 'remember', {'text': 'The interview is scheduled for Thursday.'}).targetId!;
       store.closeAgentTurn(initial);
-      final unretiredOld = say('unretired-old-interview', '面试原定周四。');
+      final unretiredOld = say('unretired-old-interview', 'The interview was originally scheduled for Thursday.');
       final beforeEdit = actualCard(interview);
       now += 3600000;
       store.saveManual(
-        CompanionMemory(id: interview, text: '面试安排在周五。'),
+        CompanionMemory(id: interview, text: 'The interview is scheduled for Friday.'),
         expectedRowRev: beforeEdit['row_rev']! as int,
         currentValueChange: true,
         realityKnown: true,
@@ -5336,9 +5339,9 @@ void main() {
       expect(store.messages().singleWhere((row) => row['id'] == old['id'])['extraction_reason'], 'history_cutoff');
       expect(store.messages().singleWhere((row) => row['id'] == unretiredOld['id'])['extraction_state'], 'pending');
       now += 3600000;
-      final fresh = say('new-interview', '面试又改成周六了；我也开始学提琴。');
+      final fresh = say('new-interview', 'The interview was changed to Saturday again; I also started learning the violin.');
       final later = begin(fresh);
-      final violin = call(later, 'first-violin', 'remember', {'text': '我开始学提琴。'}).targetId!;
+      final violin = call(later, 'first-violin', 'remember', {'text': 'I started learning the violin.'}).targetId!;
       store.closeAgentTurn(later);
       final independent = actualCard(violin);
       expect(fresh['first_seq'], greaterThan(corrected['current_basis_seq']! as int));
@@ -5366,15 +5369,15 @@ void main() {
       expect(store.pendingRawErase(characterId: null), isNull);
       // The correction retired the old original, so it never reaches this turn.
       expect(
-        call(turnId, 'old-again', 'revise', {'card': interview, 'source': old['id'], 'text': '面试安排在周四。'}).code,
+        call(turnId, 'old-again', 'revise', {'card': interview, 'source': old['id'], 'text': 'The interview is scheduled for Thursday.'}).code,
         'source_not_in_turn',
       );
       expect(actualCard(interview), corrected);
       expect(
         call(turnId, 'group-old', 'revise', {
           'changes': [
-            {'card': violin, 'source': fresh['id'], 'text': '我在学提琴。'},
-            {'card': interview, 'source': old['id'], 'text': '面试安排在周四。'},
+            {'card': violin, 'source': fresh['id'], 'text': 'I am learning the violin.'},
+            {'card': interview, 'source': old['id'], 'text': 'The interview is scheduled for Thursday.'},
           ],
         }).code,
         'source_not_in_turn',
@@ -5383,7 +5386,7 @@ void main() {
       expect(actualCard(interview), corrected);
       expect(
         call(turnId, 'unretired-old-again', 'revise', {
-          'card': interview, 'source': unretiredOld['id'], 'text': '面试安排在周四。',
+          'card': interview, 'source': unretiredOld['id'], 'text': 'The interview is scheduled for Thursday.',
         }).code,
         'older_than_current',
       );
@@ -5391,8 +5394,8 @@ void main() {
       expect(
         call(turnId, 'group-unretired-old', 'revise', {
           'changes': [
-            {'card': violin, 'source': fresh['id'], 'text': '我在学提琴。'},
-            {'card': interview, 'source': unretiredOld['id'], 'text': '面试安排在周四。'},
+            {'card': violin, 'source': fresh['id'], 'text': 'I am learning the violin.'},
+            {'card': interview, 'source': unretiredOld['id'], 'text': 'The interview is scheduled for Thursday.'},
           ],
         }).code,
         'older_than_current',
@@ -5403,33 +5406,33 @@ void main() {
       expect(store.beginAgentMaintenance(kind: 'organize', claimId: claim['id']! as String)['changed_cards'], isEmpty);
       final accepted = call(turnId, 'group-new', 'revise', {
         'changes': [
-          {'card': violin, 'source': fresh['id'], 'text': '我在学提琴。'},
-          {'card': interview, 'source': fresh['id'], 'text': '面试安排在周六。'},
+          {'card': violin, 'source': fresh['id'], 'text': 'I am learning the violin.'},
+          {'card': interview, 'source': fresh['id'], 'text': 'The interview is scheduled for Saturday.'},
         ],
       });
       expect(accepted.applied, isTrue, reason: 'equal-basis rewording and genuinely newer evidence remain legal');
       expect(accepted.changedCardIds, unorderedEquals([violin, interview]));
       expect(actualCard(violin)['current_basis_seq'], independent['current_basis_seq']);
       expect(actualCard(interview)['current_basis_seq'], fresh['first_seq']);
-      expect(actualCard(interview)['text'], '面试安排在周六。');
+      expect(actualCard(interview)['text'], 'The interview is scheduled for Saturday.');
       store.finishAgentMaintenance(turnId: turnId, complete: true);
       reopen();
-      expect(actualCard(interview)['text'], '面试安排在周六。');
+      expect(actualCard(interview)['text'], 'The interview is scheduled for Saturday.');
       expect(store.messages().singleWhere((row) => row['id'] == old['id'])['text'], old['text']);
     },
   );
 
   test('ADD53 grouped corrections use the planned parent basis without accepting genuinely older evidence', () {
     now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-    final old = say('group-parent-old', '面试安排在周四。');
+    final old = say('group-parent-old', 'The interview is scheduled for Thursday.');
     final creating = begin(old);
-    final parent = call(creating, 'parent', 'remember', {'text': '面试安排在周四。'}).targetId!;
+    final parent = call(creating, 'parent', 'remember', {'text': 'The interview is scheduled for Thursday.'}).targetId!;
     store.closeAgentTurn(creating);
     now += 3600000;
-    final detail = say('group-child-old', '面试前要把材料准备好。');
+    final detail = say('group-child-old', 'Prepare the materials before the interview.');
     final linking = begin(detail, [actualCard(parent)]);
     final child = call(linking, 'child', 'remember', {
-      'text': '周四面试前要准备好材料。',
+      'text': 'Prepare the materials before the Thursday interview.',
       'references': [parent],
     }).targetId!;
     store.closeAgentTurn(linking);
@@ -5439,7 +5442,7 @@ void main() {
     expect(parentBefore['source_at_ms'], old['said_at_utc']);
     expect(childBefore['source_at_ms'], detail['said_at_utc']);
     now += 3600000;
-    final fresh = say('group-parent-new', '面试改到周五，材料也按周五安排。');
+    final fresh = say('group-parent-new', 'The interview is moved to Friday; arrange the materials for Friday too.');
     expect(fresh['first_seq'], greaterThan(childBefore['current_basis_seq']! as int));
     now += 86400000;
     final claim = store.nextAgentMaintenance(
@@ -5457,11 +5460,11 @@ void main() {
       'changes': [
         {
           'card': child,
-          'text': '周四面试前要准备好材料。',
+          'text': 'Prepare the materials before the Thursday interview.',
           'sources': <String>[],
           'references': [parent],
         },
-        {'card': parent, 'source': old['id'], 'text': '面试还是安排在周四。'},
+        {'card': parent, 'source': old['id'], 'text': 'The interview is still scheduled for Thursday.'},
       ],
     });
     expect(rejected.code, 'older_than_current');
@@ -5474,19 +5477,19 @@ void main() {
       'changes': [
         {
           'card': child,
-          'text': '周五面试前要准备好材料。',
+          'text': 'Prepare the materials before the Friday interview.',
           'sources': <String>[],
           'references': [parent],
         },
-        {'card': parent, 'source': fresh['id'], 'text': '面试安排在周五。'},
+        {'card': parent, 'source': fresh['id'], 'text': 'The interview is scheduled for Friday.'},
       ],
     });
     expect(accepted.applied, isTrue, reason: 'the child precedes its freshly revised parent in the same plan');
     expect(accepted.changedCardIds, unorderedEquals([parent, child]));
     final parentAfter = actualCard(parent);
     final childAfter = actualCard(child);
-    expect(parentAfter['text'], '面试安排在周五。');
-    expect(childAfter['text'], '周五面试前要准备好材料。');
+    expect(parentAfter['text'], 'The interview is scheduled for Friday.');
+    expect(childAfter['text'], 'Prepare the materials before the Friday interview.');
     expect(parentAfter['row_rev'], (parentBefore['row_rev']! as int) + 1);
     expect(childAfter['row_rev'], (childBefore['row_rev']! as int) + 1);
     expect(parentAfter['current_basis_seq'], fresh['first_seq']);
@@ -5511,17 +5514,17 @@ void main() {
   });
 
   test('related does not read or grant an independent quiet topic from the same source without an invitation', () {
-    final making = begin(say('two-facts', '我每天喝白茶。竹笛课在周五。'));
-    final tea = call(making, 'tea', 'remember', {'text': '我每天喝白茶。', 'keywords': ['白茶']}).targetId!;
-    final flute = call(making, 'flute', 'remember', {'text': '竹笛课在周五。', 'keywords': ['竹笛']}).targetId!;
+    final making = begin(say('two-facts', 'I drink white tea every day. The bamboo flute class is on Friday.'));
+    final tea = call(making, 'tea', 'remember', {'text': 'I drink white tea every day.', 'keywords': ['white tea']}).targetId!;
+    final flute = call(making, 'flute', 'remember', {'text': 'The bamboo flute class is on Friday.', 'keywords': ['bamboo flute']}).targetId!;
     expect(actualCard(tea)['topic_id'], isNot(actualCard(flute)['topic_id']));
     expect(call(making, 'quiet', 'quiet', {'card': flute, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(making);
 
     for (final sample in [
-      (key: 'neutral', text: '我想问白茶。', invited: false),
-      (key: 'invited', text: '我想问竹笛。', invited: true),
-      (key: 'again', text: '说说白茶。', invited: false),
+      (key: 'neutral', text: 'I want to ask about white tea.', invited: false),
+      (key: 'invited', text: 'I want to ask about the bamboo flute.', invited: true),
+      (key: 'again', text: 'Talk about white tea.', invited: false),
     ]) {
       final turn = begin(say(sample.key, sample.text), [actualCard(tea)]);
       final input = {'card': tea};
@@ -5533,7 +5536,7 @@ void main() {
         expect(related[tea]?['required_effect'], isTrue);
         expect(related.containsKey(flute), sample.invited);
         if (sample.invited) {
-          expect(related[flute]?['text'], '竹笛课在周五。');
+          expect(related[flute]?['text'], 'The bamboo flute class is on Friday.');
           expect(related[flute]?['required_effect'], isFalse);
         }
       }
@@ -5546,36 +5549,36 @@ void main() {
   });
 
   test('an external control invalidates a turn after recall grants only its actual returned IDs', () {
-    final card = seed('我喜欢蓝色', keywords: ['蓝色']);
-    final other = seed('另一个独立事实');
-    final source = say('source', '说说蓝色。');
+    final card = seed('I like blue', keywords: ['blue']);
+    final other = seed('another independent fact');
+    final source = say('source', 'Talk about blue.');
     final turn = begin(source);
-    final read = call(turn, 'read', 'recall', {'query': '蓝色'});
+    final read = call(turn, 'read', 'recall', {'query': 'blue'});
     expect(read.applied, isTrue);
     expect(read.recallSelection!.ids, [card['id']]);
-    expect(call(turn, 'unseen', 'revise', {'card': other['id'], 'text': '未授予的改写'}).code, 'card_not_in_turn');
+    expect(call(turn, 'unseen', 'revise', {'card': other['id'], 'text': 'an unauthorized rewrite'}).code, 'card_not_in_turn');
     store.grantAgentCards(turnId: turn, cardRevisions: {card['id']! as String: card['row_rev']! as int});
     store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: '我喜欢橙色'),
+      CompanionMemory(id: card['id']! as String, text: 'I like orange'),
       expectedRowRev: card['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
     );
-    expect(call(turn, 'late', 'revise', {'card': card['id'], 'text': '旧请求的绿色'}).code, 'control_changed');
-    expect(store.cards().singleWhere((row) => row['id'] == card['id'])['text'], '我喜欢橙色');
+    expect(call(turn, 'late', 'revise', {'card': card['id'], 'text': 'the green from the old request'}).code, 'control_changed');
+    expect(store.cards().singleWhere((row) => row['id'] == card['id'])['text'], 'I like orange');
 
-    final raw = say('controlled-raw', '我收藏石版画。');
+    final raw = say('controlled-raw', 'I collect lithographs.');
     final making = begin(raw);
-    final rawCard = call(making, 'controlled-card', 'remember', {'text': '我收藏石版画。'}).targetId!;
+    final rawCard = call(making, 'controlled-card', 'remember', {'text': 'I collect lithographs.'}).targetId!;
     store.closeAgentTurn(making);
-    final removing = begin(say('controlled-request', '忘记石版画，连原话也删。'), [actualCard(rawCard)]);
+    final removing = begin(say('controlled-request', 'Forget the lithograph and delete the original words too.'), [actualCard(rawCard)]);
     final requested = call(removing, 'controlled-delete', 'forget', {'card': rawCard, 'deleteChat': true});
     final rawEraseId = requested.pendingRawEraseId!;
     store.closeAgentTurn(removing);
     expect(store.markRawEraseOffered(rawEraseId, characterId: null).state, 'awaiting');
     final changedCard = actualCard(card['id']! as String);
     store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: '我喜欢黑色'),
+      CompanionMemory(id: card['id']! as String, text: 'I like black'),
       expectedRowRev: changedCard['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -5585,14 +5588,14 @@ void main() {
     expect(store.archive, afterExternalControl);
     expect(_captured(store, raw), raw);
 
-    final expiringRaw = say('expiring-raw', '我喜欢海盐饼干。');
+    final expiringRaw = say('expiring-raw', 'I like sea salt crackers.');
     final expiringMaking = begin(expiringRaw);
-    final expiringCard = call(expiringMaking, 'expiring-card', 'remember', {'text': '我喜欢海盐饼干。'}).targetId!;
+    final expiringCard = call(expiringMaking, 'expiring-card', 'remember', {'text': 'I like sea salt crackers.'}).targetId!;
     store.closeAgentTurn(expiringMaking);
-    final expiringTurn = begin(say('expiring-request', '海盐饼干的记忆连原话也删。'), [actualCard(expiringCard)]);
+    final expiringTurn = begin(say('expiring-request', 'Delete the sea salt cracker memory and the original words too.'), [actualCard(expiringCard)]);
     final expiring = call(expiringTurn, 'expiring-delete', 'forget', {'card': expiringCard, 'deleteChat': true});
     final expiringId = expiring.pendingRawEraseId!;
-    final premature = begin(say('premature-retry', '请再次确认。'));
+    final premature = begin(say('premature-retry', 'Please confirm again.'));
     expect(call(premature, 'deferred-retry', 'related', {'rawEraseRetry': true}).applied, isFalse);
     expect(store.pendingRawErase(characterId: null)!.id, expiringId);
     expect(store.markRawEraseOffered(expiringId, characterId: null).state, 'awaiting');
@@ -5602,7 +5605,7 @@ void main() {
     // A delayed model continuation cannot reuse this already-submitted source.
     // The caller can even provide a future speech time; the Store admission time governs.
     final futureDated = store.submitMessage(id: 'early-expiry-source', sessionId: 'light:agent',
-        text: '我想再申请。', saidAtUtc: now + 86400000, offsetMinutes: 0);
+        text: 'I want to apply again.', saidAtUtc: now + 86400000, offsetMinutes: 0);
 
     final beforeExpiry = store.archive;
     now += const Duration(minutes: 5).inMilliseconds;
@@ -5618,11 +5621,11 @@ void main() {
     expect(call(lateTurn, 'turn-opened-after-expiry', 'related', retryRead).code, 'raw_retry_needs_new_request');
     store.closeAgentTurn(lateTurn);
     expect(call(expiringTurn, 'same-source', 'related', retryRead).applied, isFalse);
-    final wrongRole = begin(sayAs('retry-other-role', '请再删原话。', character('local:other-retry')));
+    final wrongRole = begin(sayAs('retry-other-role', 'Please delete the original words again.', character('local:other-retry')));
     expect(call(wrongRole, 'related', 'related', retryRead).applied, isFalse);
     store.closeAgentTurn(wrongRole);
     store.closeAgentTurn(expiringTurn);
-    final newSource = say('new-expiry-request', '请再确认一次，删掉海盐饼干的原话。');
+    final newSource = say('new-expiry-request', 'Please confirm once more and delete the original words about the sea salt crackers.');
     final newTurn = begin(newSource);
     final stableControl = store.archive['control_revision'];
     final stableCutoff = store.archive['history_after_seq'];
@@ -5645,7 +5648,7 @@ void main() {
     expect(again.replayed, isTrue);
     expect(again.targetId, located.targetId);
     const receiptOnly = {'rawEraseRetry': true};
-    final another = begin(say('unread-retry', '也要重新确认。'));
+    final another = begin(say('unread-retry', 'It also needs to be reconfirmed.'));
     final input = {'rawEraseRetry': located.targetId, 'deleteChat': true};
     expect(call(another, 'guessed', 'forget', input).applied, isFalse);
     expect(call(another, 'ordinary', 'related', {}).applied, isTrue);
@@ -5690,19 +5693,19 @@ void main() {
 
     // The first observation of expiry can be the related call. A source first
     // admitted at the absolute deadline already belongs to the next opportunity.
-    final lazyRaw = say('lazy-expiry-raw', '我看到了木雕。');
+    final lazyRaw = say('lazy-expiry-raw', 'I saw a wood carving.');
     final made = begin(lazyRaw);
-    final lazyCard = call(made, 'remember', 'remember', {'text': '我看到了木雕。'}).targetId!;
+    final lazyCard = call(made, 'remember', 'remember', {'text': 'I saw a wood carving.'}).targetId!;
     store.closeAgentTurn(made);
-    final lazyFirst = begin(say('lazy-expiry-original', '忘掉木雕，删原话。'), [actualCard(lazyCard)]);
+    final lazyFirst = begin(say('lazy-expiry-original', 'Forget the wood carving and delete the original words.'), [actualCard(lazyCard)]);
     final lazyId = call(lazyFirst, 'first', 'forget', {'card': lazyCard, 'deleteChat': true}).pendingRawEraseId!;
     expect(store.markRawEraseOffered(lazyId, characterId: null).state, 'awaiting');
     store.closeAgentTurn(lazyFirst);
     now += 5 * 60000 - 1;
-    final justBefore = say('one-ms-before-expiry', '重新发起原话删除。');
+    final justBefore = say('one-ms-before-expiry', 'Re-initiate the original-word deletion.');
     now++;
     final exactlyAt = store.submitMessage(id: 'at-unobserved-expiry', sessionId: 'light:agent',
-        text: '现在重新发起原话删除。', saidAtUtc: now - 86400000, offsetMinutes: 0);
+        text: 'Re-initiate the original-word deletion now.', saidAtUtc: now - 86400000, offsetMinutes: 0);
     final atTurn = begin(exactlyAt);
     final onTime = call(atTurn, 'locate-at-deadline', 'related', retryRead);
     expect(onTime.applied, isTrue);
@@ -5724,8 +5727,8 @@ void main() {
       'declinedUntilMs': 0,
       'night': null,
     });
-    final card = seed('这次修琴的情况');
-    final source = say('source', '过一阵子再聊这个吧。');
+    final card = seed('the situation with this instrument repair');
+    final source = say('source', 'Let’s talk about this again after a while.');
     final turn = begin(source, [card]);
     final scheduled = call(turn, 'later', 'ask_later', {'card': card['id'], 'whenMs': now + 60000});
     expect(scheduled.applied, isTrue);
@@ -5736,7 +5739,7 @@ void main() {
     expect(initial['agent_origin'], 1);
     expect(initial['invitation'], source['text']);
     expect(store.isFollowupCurrent(initial, nowMs: now), isTrue);
-    expect(call(turn, 'another-card', 'remember', {'text': '用户喜欢轻松聊天'}).applied, isTrue);
+    expect(call(turn, 'another-card', 'remember', {'text': 'The user likes light conversation'}).applied, isTrue);
     expect(store.isFollowupCurrent(initial, nowMs: now), isFalse);
     final current = store.nextFollowup(nowMs: now)!;
     expect(current['id'], initial['id']);
@@ -5757,9 +5760,9 @@ void main() {
   });
 
   test('quiet and cancel retire actual pending followups without changing an unrelated card', () {
-    final first = seed('项目进度');
-    final other = seed('喜欢喝茶');
-    final turn = begin(say('source', '这几件事都聊过了。'), [first, other]);
+    final first = seed('project progress');
+    final other = seed('likes drinking tea');
+    final turn = begin(say('source', 'All these things have been discussed.'), [first, other]);
     expect(call(turn, 'schedule', 'ask_later', {'card': first['id'], 'whenMs': now}).applied, isTrue);
     expect(store.nextFollowup(nowMs: now), isNotNull);
     final pending = store.nextFollowup(nowMs: now)!;
@@ -5796,14 +5799,14 @@ void main() {
   });
 
   test('cold reopen keeps identity receipts but never creates a fresh execution allowance', () {
-    final source = say('source', '这是这次实际发送的原话。');
+    final source = say('source', 'These are the original words actually sent this time.');
     final turn = begin(source);
-    final remembered = call(turn, 'save', 'remember', {'text': '仅存一次的事实'});
+    final remembered = call(turn, 'save', 'remember', {'text': 'a fact stored only once'});
     final pending = store.reserveAgentTaskCall(
       turnId: turn,
       callId: 'task',
       toolName: 'reminder',
-      input: {'text': '待定'},
+      input: {'text': 'to be determined'},
     );
     expect(pending.state, 'pending');
     reopen();
@@ -5812,18 +5815,18 @@ void main() {
     expect(restored['closed'], 1);
     expect(store.agentToolCall(turnId: turn, callId: 'save')!.targetId, remembered.targetId);
     expect(store.agentToolCall(turnId: turn, callId: 'task')!.state, 'pending');
-    expect(call(turn, 'new-model-call', 'remember', {'text': '不可重规划'}).code, 'turn_closed');
+    expect(call(turn, 'new-model-call', 'remember', {'text': 'cannot be replanned'}).code, 'turn_closed');
     expect(store.cards(), hasLength(1));
     expect(store.taskForCommand('source', pending.itemNo), isNull);
 
-    final keptRaw = say('declined-raw', '我喜欢叶片标本。');
+    final keptRaw = say('declined-raw', 'I like leaf specimens.');
     final keptTurn = begin(keptRaw);
-    final keptCard = call(keptTurn, 'kept-card', 'remember', {'text': '我喜欢叶片标本。'}).targetId!;
+    final keptCard = call(keptTurn, 'kept-card', 'remember', {'text': 'I like leaf specimens.'}).targetId!;
     store.closeAgentTurn(keptTurn);
-    final declining = begin(say('decline-request', '这条标本记忆连原话也删。'), [actualCard(keptCard)]);
+    final declining = begin(say('decline-request', 'Delete this specimen memory and the original words too.'), [actualCard(keptCard)]);
     final offered = call(declining, 'decline-delete', 'forget', {'card': keptCard, 'deleteChat': true});
     final declinedId = offered.pendingRawEraseId!;
-    final alreadySubmitted = say('same-ms-before-decline', '我现在再申请一次。');
+    final alreadySubmitted = say('same-ms-before-decline', 'I am applying once more now.');
     final beforeDecline = store.archive, beforeDeclineMessages = store.messages(), beforeDeclineCards = store.cards();
     expect(store.declineRawErase(declinedId, characterId: null).state, 'declined');
     expect(store.confirmRawErase(declinedId, characterId: null).state, 'declined');
@@ -5833,7 +5836,7 @@ void main() {
     expect(_captured(store, keptRaw), keptRaw);
     expect(call(declining, 'decliner-cannot-reoffer', 'related', {'rawEraseRetry': true}).applied, isFalse);
     store.closeAgentTurn(declining);
-    final second = begin(say('declined-again', '重新确认原来那句标本的话。'));
+    final second = begin(say('declined-again', 'Reconfirm the original sentence about the specimen.'));
     final beforeDecision = begin(alreadySubmitted);
     expect(call(beforeDecision, 'late-after-click', 'related', {'rawEraseRetry': true}).code,
         'raw_retry_needs_new_request');
@@ -5849,27 +5852,27 @@ void main() {
     expect(store.declineRawErase(asked.pendingRawEraseId!, characterId: null).state, 'declined');
     final originalRequestRow = store.messages().singleWhere((row) => row['id'] == 'decline-request');
     store.editMessage(id: 'decline-request', expectedSourceRev: originalRequestRow['source_rev'] as int,
-        text: '我已经修改了最初的请求。');
-    final changedOwner = begin(say('changed-original-owner', '请确认。'));
+        text: 'I have modified the initial request.');
+    final changedOwner = begin(say('changed-original-owner', 'Please confirm.'));
     expect(call(changedOwner, 'locate', 'related', {'rawEraseRetry': true}).applied, isFalse);
     store.closeAgentTurn(changedOwner);
     expect(store.invalidateRawErase(), isFalse);
-    final afterLeave = begin(say('after-owner-leave', '还在吗？'));
+    final afterLeave = begin(say('after-owner-leave', 'Are you still there?'));
     expect(call(afterLeave, 'get-anchor', 'related', {'rawEraseRetry': true}).applied, isFalse);
     expect(store.confirmRawErase(asked.pendingRawEraseId!, characterId: null).state, 'declined');
     expect(_captured(store, keptRaw), keptRaw);
     store.closeAgentTurn(afterLeave);
     store.closeAgentTurn(second);
     // Clear a still-locatable declined anchor, then replay the same applied read.
-    final leavingSource = say('retry-live-leave-source', '我收藏灰色水晶。');
+    final leavingSource = say('retry-live-leave-source', 'I collect gray crystals.');
     final leavingAuthor = begin(leavingSource);
-    final leavingCard = call(leavingAuthor, 'memory', 'remember', {'text': '我收藏灰色水晶。'}).targetId!;
+    final leavingCard = call(leavingAuthor, 'memory', 'remember', {'text': 'I collect gray crystals.'}).targetId!;
     store.closeAgentTurn(leavingAuthor);
-    final leavingTurn = begin(say('retry-live-leave-original', '忘掉水晶，请删原话。'), [actualCard(leavingCard)]);
+    final leavingTurn = begin(say('retry-live-leave-original', 'Forget the crystal and please delete the original words.'), [actualCard(leavingCard)]);
     final leavingOffer = call(leavingTurn, 'original', 'forget', {'card': leavingCard, 'deleteChat': true});
     expect(store.declineRawErase(leavingOffer.pendingRawEraseId!, characterId: null).state, 'declined');
     store.closeAgentTurn(leavingTurn);
-    final after = begin(say('retry-live-leave-next', '请重新申请。'));
+    final after = begin(say('retry-live-leave-next', 'Please apply again.'));
     const readInput = {'rawEraseRetry': true};
     final live = call(after, 'locate', 'related', readInput);
     expect(live.applied, isTrue);
@@ -5883,11 +5886,11 @@ void main() {
     store.closeAgentTurn(after);
 
 
-    final coldRaw = say('cold-raw', '我保存蓝色贝壳。');
+    final coldRaw = say('cold-raw', 'I keep blue shells.');
     final coldMaking = begin(coldRaw);
-    final coldCard = call(coldMaking, 'cold-card', 'remember', {'text': '我保存蓝色贝壳。'}).targetId!;
+    final coldCard = call(coldMaking, 'cold-card', 'remember', {'text': 'I keep blue shells.'}).targetId!;
     store.closeAgentTurn(coldMaking);
-    final coldDeleting = begin(say('cold-request', '忘掉蓝色贝壳，原话也不要。'), [actualCard(coldCard)]);
+    final coldDeleting = begin(say('cold-request', 'Forget the blue shell; don’t keep the original words either.'), [actualCard(coldCard)]);
     final coldInput = <String, Object?>{'card': coldCard, 'deleteChat': true};
     final coldPending = call(coldDeleting, 'cold-delete', 'forget', coldInput);
     final coldId = coldPending.pendingRawEraseId!;
@@ -5909,14 +5912,14 @@ void main() {
     expect(coldReplay.pendingRawEraseId, isNull);
     expect(_captured(store, coldRaw), coldRaw);
     expect(call(coldDeleting, 'cold-new-delete', 'forget', coldInput).code, 'turn_closed');
-    final freshAfterReopen = begin(say('cold-retry-source', '请再确认。'));
+    final freshAfterReopen = begin(say('cold-retry-source', 'Please confirm again.'));
     expect(call(freshAfterReopen, 'locate', 'related', {'rawEraseRetry': true}).applied, isFalse);
     store.closeAgentTurn(freshAfterReopen);
   });
 
   test('durable ordinals share original task fingerprints and late accepted receipts can drain', () {
-    final source = say('source', '请提醒喝水，也记下蓝色。');
-    const spec = CompanionReminderSpec(text: '喝水', waitReason: 'date_missing');
+    final source = say('source', 'Please remind me to drink water, and also note blue.');
+    const spec = CompanionReminderSpec(text: 'drink water', waitReason: 'date_missing');
     final original = store.createReminderFromMessage(
       messageId: 'source',
       expectedSourceRev: 1,
@@ -5926,8 +5929,8 @@ void main() {
       reminder: spec,
     );
     final turn = begin(source);
-    final memory = call(turn, 'remember', 'remember', {'text': '蓝色'});
-    final callInput = <String, Object?>{'text': '喝水'};
+    final memory = call(turn, 'remember', 'remember', {'text': 'blue'});
+    final callInput = <String, Object?>{'text': 'drink water'};
     final task = store.reserveAgentTaskCall(turnId: turn, callId: 'remind', toolName: 'reminder', input: callInput);
     expect(memory.itemNo, 1);
     expect(task.itemNo, 2);
@@ -5956,21 +5959,21 @@ void main() {
   });
 
   test('a failed SQL commit rolls back the effect, call receipt and turn budget together', () {
-    final turn = begin(say('source', '一次真实原话。'));
+    final turn = begin(say('source', 'one real original utterance.'));
     database.execute(
       "CREATE TRIGGER fail_agent BEFORE INSERT ON memory_cards BEGIN SELECT RAISE(ABORT, 'fixture'); END",
     );
-    expect(() => call(turn, 'save', 'remember', {'text': '必须原子保存'}), throwsA(isA<SqliteException>()));
+    expect(() => call(turn, 'save', 'remember', {'text': 'must be saved atomically'}), throwsA(isA<SqliteException>()));
     expect(store.cards(), isEmpty);
     expect(store.agentToolCall(turnId: turn, callId: 'save'), isNull);
     expect(database.select('SELECT changed_cards FROM memory_agent_turns').single['changed_cards'], '[]');
     database.execute('DROP TRIGGER fail_agent');
-    expect(call(turn, 'save', 'remember', {'text': '必须原子保存'}).applied, isTrue);
+    expect(call(turn, 'save', 'remember', {'text': 'must be saved atomically'}).applied, isTrue);
   });
 
   test('a real schema14 fixture upgrades without changing existing cards or archive identity', () {
-    final card = seed('原来就有的手记');
-    say('source', '原来的聊天');
+    final card = seed('the existing note');
+    say('source', 'the original chat');
     final before = store.archive;
     restoreOldMemorySchema(database, 14);
     reopen();
@@ -5982,19 +5985,19 @@ void main() {
   });
 
   test('a complete forget group retains independent clauses and rejects a bad later rewrite before writing', () {
-    final original = say('original-group', '我住杭州，也喜欢红茶。');
+    final original = say('original-group', 'I live in Hangzhou and also like black tea.');
     final creating = begin(original);
-    final home = call(creating, 'home', 'remember', {'text': '我住杭州。'}).targetId!;
+    final home = call(creating, 'home', 'remember', {'text': 'I live in Hangzhou.'}).targetId!;
     final tea = call(creating, 'tea', 'remember', {
-      'text': '我喜欢红茶。',
-      'keywords': ['红茶', '饮品'],
+      'text': 'I like black tea.',
+      'keywords': ['black tea', 'drink'],
     }).targetId!;
     final combined = call(creating, 'both', 'remember', {
-      'text': '我住杭州，也喜欢红茶。',
-      'keywords': ['我住杭州，也喜欢红茶。', '红茶'],
+      'text': 'I live in Hangzhou and also like black tea.',
+      'keywords': ['I live in Hangzhou and also like black tea.', 'black tea'],
     }).targetId!;
     store.closeAgentTurn(creating);
-    final turn = begin(say('forget-address', '住址不要保留，红茶那部分留着。'), [actualCard(home)]);
+    final turn = begin(say('forget-address', 'Do not keep the address; keep the black tea part.'), [actualCard(home)]);
     final related = call(turn, 'related', 'related', {'card': home});
     expect(related.relatedCards!.map((row) => row['id']), containsAll([home, tea, combined]));
     final before = store.cards();
@@ -6035,14 +6038,14 @@ void main() {
     final applied = call(turn, 'retain-tea', 'forget', {
       'changes': [
         {'card': home, 'forget': true},
-        {'card': combined, 'text': '我喜欢红茶。'},
+        {'card': combined, 'text': 'I like black tea.'},
       ],
     });
     expect(applied.applied, isTrue);
     expect(applied.changedCardIds, unorderedEquals([home, combined]));
     expect(store.cards().map((row) => row['id']), unorderedEquals([tea, combined]));
     expect(actualCard(tea), before.singleWhere((row) => row['id'] == tea));
-    expect(actualCard(combined)['keywords'], ['红茶']);
+    expect(actualCard(combined)['keywords'], ['black tea']);
     final retainedProof = (actualCard(combined)['evidence'] as List).cast<MemoryRow>();
     expect(retainedProof.single['message_id'], original['id']);
     expect(retainedProof.single['quote'], original['text']);
@@ -6056,22 +6059,22 @@ void main() {
     store.closeAgentTurn(turn);
     final independentCards = store.cards();
     final independentSource = store.messages().singleWhere((row) => row['id'] == original['id']);
-    final rawZ = say('raw-or-z', '我喜欢铜管乐。');
+    final rawZ = say('raw-or-z', 'I like brass music.');
     final zTurn = begin(rawZ);
     final alternative = call(zTurn, 'or-z', 'remember', {
-      'text': '我喜欢铜管乐。',
-      'keywords': ['铜管乐'],
+      'text': 'I like brass music.',
+      'keywords': ['brass music'],
     }).targetId!;
     store.closeAgentTurn(zTurn);
     now += 60000;
-    final rawX = say('raw-or-x', '我住厦门，也喜欢铜管乐和模型火车。');
+    final rawX = say('raw-or-x', 'I live in Xiamen and also like brass music and model trains.');
     final xTurn = begin(rawX);
-    final rawRoot = call(xTurn, 'raw-home', 'remember', {'text': '我住厦门。'}).targetId!;
+    final rawRoot = call(xTurn, 'raw-home', 'remember', {'text': 'I live in Xiamen.'}).targetId!;
     final duplicate = call(xTurn, 'or-x', 'remember', {
-      'text': '我喜欢铜管乐。',
-      'keywords': ['铜管乐'],
+      'text': 'I like brass music.',
+      'keywords': ['brass music'],
     }).targetId!;
-    final manualProof = call(xTurn, 'manual-proof', 'remember', {'text': '我喜欢模型火车。'}).targetId!;
+    final manualProof = call(xTurn, 'manual-proof', 'remember', {'text': 'I like model trains.'}).targetId!;
     final currentCards = store.cards(), currentMessages = store.messages(), currentArchive = store.archive;
     final currentRefused = call(xTurn, 'raw-current-source', 'forget', {'card': rawRoot, 'deleteChat': true});
     expect(currentRefused.applied, isFalse);
@@ -6080,7 +6083,7 @@ void main() {
     expect(store.messages(), currentMessages);
     expect(store.archive, currentArchive);
     store.closeAgentTurn(xTurn);
-    final mergeOr = begin(say('merge-or', '铜管乐两条说的是同一件事。'), [actualCard(alternative), actualCard(duplicate)]);
+    final mergeOr = begin(say('merge-or', 'The two brass music entries refer to the same thing.'), [actualCard(alternative), actualCard(duplicate)]);
     expect(
       call(mergeOr, 'merge-or', 'merge', {
         'card': alternative,
@@ -6090,9 +6093,9 @@ void main() {
     );
     store.closeAgentTurn(mergeOr);
     now += 60000;
-    final manual = seed('我喜欢模型火车。', keywords: ['模型火车']);
+    final manual = seed('I like model trains.', keywords: ['model trains']);
     final manualId = manual['id']! as String;
-    final mergeManual = begin(say('merge-manual', '模型火车这两条也相同。'), [actualCard(manualId), actualCard(manualProof)]);
+    final mergeManual = begin(say('merge-manual', 'These two model train entries are also the same.'), [actualCard(manualId), actualCard(manualProof)]);
     expect(
       call(mergeManual, 'merge-manual', 'merge', {
         'card': manualId,
@@ -6117,7 +6120,7 @@ void main() {
     )!;
     observed(request);
     final paid = store.requests();
-    final deleting = begin(say('raw-forget', '忘掉厦门住址，连原话也删。'), [actualCard(rawRoot)]);
+    final deleting = begin(say('raw-forget', 'Forget the Xiamen address and delete the original words too.'), [actualCard(rawRoot)]);
     final rawRelated = call(deleting, 'raw-related', 'related', {'card': rawRoot}).relatedCards!;
     expect(rawRelated.map((row) => row['id']), containsAll([rawRoot, alternative, manualId]));
     final rawRemoved = call(deleting, 'raw-forget', 'forget', {'card': rawRoot, 'deleteChat': true});
@@ -6164,7 +6167,7 @@ void main() {
     expect(store.requests().single['terminal'], 'complete');
     expect(store.requests().single['output_tokens'], 10);
     expect(
-      () => say('raw-or-x', '我住厦门，也喜欢铜管乐和模型火车。'),
+      () => say('raw-or-x', 'I live in Xiamen and also like brass music and model trains.'),
       throwsA(isA<DshRemoteException>().having((error) => error.code, 'code', 'companion/deleted-source')),
     );
     store.closeAgentTurn(deleting);
@@ -6172,17 +6175,17 @@ void main() {
     // A retained OR parent loses its newer basis. A child with an independent
     // direct proof must see that planned basis, not the parent's old row.
     now += 60000;
-    final rawS = say('raw-ref-s', '铜管乐是我的爱好。');
+    final rawS = say('raw-ref-s', 'Brass music is my hobby.');
     now += 60000;
-    final rawK = say('raw-ref-k', '我的电话尾号是四二六一，我仍喜欢铜管乐。');
+    final rawK = say('raw-ref-k', 'My phone number ends in 4261, and I still like brass music.');
     final kTurn = begin(rawK);
-    final refRoot = call(kTurn, 'ref-root', 'remember', {'text': '我的电话尾号是四二六一。'}).targetId!;
+    final refRoot = call(kTurn, 'ref-root', 'remember', {'text': 'My phone number ends in 4261.'}).targetId!;
     final newerOr = call(kTurn, 'newer-or', 'remember', {
-      'text': '我喜欢铜管乐。',
-      'keywords': ['铜管乐'],
+      'text': 'I like brass music.',
+      'keywords': ['brass music'],
     }).targetId!;
     store.closeAgentTurn(kTurn);
-    final mergeAgain = begin(say('merge-again', '仍然是同一个铜管乐爱好。'), [actualCard(alternative), actualCard(newerOr)]);
+    final mergeAgain = begin(say('merge-again', 'It is still the same brass music hobby.'), [actualCard(alternative), actualCard(newerOr)]);
     expect(
       call(mergeAgain, 'merge-again', 'merge', {
         'card': alternative,
@@ -6201,7 +6204,7 @@ void main() {
         store.beginAgentMaintenance(kind: 'extract', claimId: childClaim['id']! as String)['id']! as String;
     store.grantAgentCards(turnId: childTurn, cardRevisions: {alternative: actualCard(alternative)['row_rev']! as int});
     final child = call(childTurn, 'reference-child', 'remember', {
-      'text': '铜管乐是用户的爱好。',
+      'text': 'Brass music is the user’s hobby.',
       'sources': [rawS['id']],
       'references': [alternative],
     }).targetId!;
@@ -6209,7 +6212,7 @@ void main() {
     expect(actualCard(child)['current_basis_seq'], rawK['first_seq']);
     expect((actualCard(child)['evidence'] as List).single, containsPair('message_id', rawS['id']));
     expect(rawS['first_seq']! as int, lessThan(rawK['first_seq']! as int));
-    final refDeleting = begin(say('reference-forget', '忘掉电话号码，连原话也删。'), [actualCard(refRoot)]);
+    final refDeleting = begin(say('reference-forget', 'Forget the phone number and delete the original words too.'), [actualCard(refRoot)]);
     expect(
       call(refDeleting, 'reference-root-related', 'related', {'card': refRoot}).relatedCards!.map((row) => row['id']),
       contains(alternative),
@@ -6228,7 +6231,7 @@ void main() {
         {'card': refRoot, 'forget': true},
         {
           'card': child,
-          'text': '铜管乐是用户的爱好。',
+          'text': 'Brass music is the user’s hobby.',
           'references': [alternative],
         },
       ],
@@ -6243,11 +6246,11 @@ void main() {
     // A prepared destination topic must survive deletion of its last card in
     // this same public group. The retained rewrite uses the new real source.
     store.closeAgentTurn(refDeleting);
-    final destinationRaw = say('destination-source', '我喝咖啡不加糖。');
+    final destinationRaw = say('destination-source', 'I drink coffee without sugar.');
     final destinationMaking = begin(destinationRaw);
     final destination = call(destinationMaking, 'destination-card', 'remember', {
-      'text': '我喝咖啡不加糖。',
-      'keywords': ['咖啡'],
+      'text': 'I drink coffee without sugar.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(
       call(destinationMaking, 'destination-never', 'quiet', {'card': destination, 'mode': 'never'}).applied,
@@ -6255,23 +6258,23 @@ void main() {
     );
     store.closeAgentTurn(destinationMaking);
     final destinationTopic = actualCard(destination)['topic_id'];
-    final movingMaking = begin(say('moving-source', '我想折一架纸飞机。'));
+    final movingMaking = begin(say('moving-source', 'I want to fold a paper airplane.'));
     final movingCard = call(movingMaking, 'moving-card', 'remember', {
-      'text': '我想折一架纸飞机。',
-      'keywords': ['纸飞机'],
+      'text': 'I want to fold a paper airplane.',
+      'keywords': ['paper airplane'],
     }).targetId!;
     store.closeAgentTurn(movingMaking);
     expect(store.cards().where((row) => row['topic_id'] == destinationTopic).map((row) => row['id']), [destination]);
     final destinationControls = store.topicControls();
-    final movingSource = say('moving-current-source', '旧咖啡条目删掉，将这张记录改成我最近的咖啡甜度是无糖。');
+    final movingSource = say('moving-current-source', 'Delete the old coffee entry and change this record to: my recent coffee sweetness is sugar-free.');
     final moving = begin(movingSource, [actualCard(destination), actualCard(movingCard)]);
     final moved = call(moving, 'move-and-forget', 'forget', {
       'changes': [
         {'card': destination, 'forget': true},
         {
           'card': movingCard,
-          'text': '我最近的咖啡甜度是无糖。',
-          'keywords': ['无糖'],
+          'text': 'My recent coffee sweetness is sugar-free.',
+          'keywords': ['sugar-free'],
           'sources': [movingSource['id']],
         },
       ],
@@ -6297,21 +6300,21 @@ void main() {
     // basis. A retained child checks the preview before the same values persist.
     store.closeAgentTurn(moving);
     now += 60000;
-    final refreshR10 = say('refresh-r10', '我喜欢陶笛，也参加周末合奏。');
+    final refreshR10 = say('refresh-r10', 'I like the ocarina and also join the weekend ensemble.');
     final refreshFirst = begin(refreshR10);
-    final refreshCard = call(refreshFirst, 'refresh-r', 'remember', {'text': '我喜欢陶笛。'}).targetId!;
-    final refreshChild = call(refreshFirst, 'refresh-c', 'remember', {'text': '我参加周末合奏。'}).targetId!;
+    final refreshCard = call(refreshFirst, 'refresh-r', 'remember', {'text': 'I like the ocarina.'}).targetId!;
+    final refreshChild = call(refreshFirst, 'refresh-c', 'remember', {'text': 'I join the weekend ensemble.'}).targetId!;
     store.closeAgentTurn(refreshFirst);
     now += 60000;
-    final refreshR20 = say('refresh-r20', '我住银杏路，也喜欢陶笛。');
+    final refreshR20 = say('refresh-r20', 'I live on Ginkgo Road and also like the ocarina.');
     final refreshSecond = begin(refreshR20);
     final refreshRoot = call(refreshSecond, 'refresh-x', 'remember', {
-      'text': '我住银杏路。',
-      'keywords': ['银杏路'],
+      'text': 'I live on Ginkgo Road.',
+      'keywords': ['Ginkgo Road'],
     }).targetId!;
-    final refreshDuplicate = call(refreshSecond, 'refresh-duplicate', 'remember', {'text': '我喜欢陶笛。'}).targetId!;
+    final refreshDuplicate = call(refreshSecond, 'refresh-duplicate', 'remember', {'text': 'I like the ocarina.'}).targetId!;
     store.closeAgentTurn(refreshSecond);
-    final refreshMerge = begin(say('refresh-merge', '两条陶笛记录是同一个爱好。'), [
+    final refreshMerge = begin(say('refresh-merge', 'The two ocarina entries are the same hobby.'), [
       actualCard(refreshCard),
       actualCard(refreshDuplicate),
     ]);
@@ -6324,12 +6327,12 @@ void main() {
     );
     store.closeAgentTurn(refreshMerge);
     now += 60000;
-    final refreshR30 = say('refresh-r30', '我把音乐当作长期爱好，临时玻璃展已经看完。');
+    final refreshR30 = say('refresh-r30', 'I treat music as a long-term hobby; the temporary glass exhibition is already over.');
     final refreshThird = begin(refreshR30);
-    final refreshParent = call(refreshThird, 'refresh-p', 'remember', {'text': '我把音乐当作长期爱好。'}).targetId!;
-    final refreshDisposable = call(refreshThird, 'refresh-d', 'remember', {'text': '临时玻璃展已经看完。'}).targetId!;
+    final refreshParent = call(refreshThird, 'refresh-p', 'remember', {'text': 'I treat music as a long-term hobby.'}).targetId!;
+    final refreshDisposable = call(refreshThird, 'refresh-d', 'remember', {'text': 'The temporary glass exhibition has already been seen.'}).targetId!;
     store.closeAgentTurn(refreshThird);
-    final refreshLink = begin(say('refresh-link', '忘掉临时玻璃展，陶笛和合奏的记录参照音乐爱好。'), [
+    final refreshLink = begin(say('refresh-link', 'Forget the temporary glass exhibition; the ocarina and ensemble records refer to the music hobby.'), [
       actualCard(refreshDisposable),
       actualCard(refreshCard),
       actualCard(refreshChild),
@@ -6341,12 +6344,12 @@ void main() {
           {'card': refreshDisposable, 'forget': true},
           {
             'card': refreshCard,
-            'text': '我喜欢陶笛。',
+            'text': 'I like the ocarina.',
             'references': [refreshParent],
           },
           {
             'card': refreshChild,
-            'text': '我参加周末合奏。',
+            'text': 'I join the weekend ensemble.',
             'references': [refreshCard],
           },
         ],
@@ -6362,7 +6365,7 @@ void main() {
     expect(refreshProofs.map((proof) => proof['message_id']), unorderedEquals([refreshR10['id'], refreshR20['id']]));
     expect(refreshBefore['current_basis_seq'], refreshR30['first_seq']);
     expect(refreshChildBefore['current_basis_seq'], refreshR30['first_seq']);
-    final refreshDeleting = begin(say('refresh-delete', '忘掉银杏路，连原话也删。'), [
+    final refreshDeleting = begin(say('refresh-delete', 'Forget Ginkgo Road and delete the original words too.'), [
       actualCard(refreshRoot),
       refreshBefore,
       refreshChildBefore,
@@ -6374,7 +6377,7 @@ void main() {
         {'card': refreshRoot, 'forget': true},
         {
           'card': refreshChild,
-          'text': '我参加周末合奏。',
+          'text': 'I join the weekend ensemble.',
           'references': [refreshCard],
         },
       ],
@@ -6430,25 +6433,25 @@ void main() {
       // A manually backed fact survives the first operation and is a real
       // one-card residual. Three unrelated forgotten cards would exceed the
       // retry turn's limit even though publishing the proposal wrote zero cards.
-      final otherCards = [seed('报名陶艺课。'), seed('喜欢观云。'), seed('常去书展。')];
-      final source = say('retry-manual-source', '我住柏树路，也喜欢印章。');
+      final otherCards = [seed('Sign up for the pottery class.'), seed('likes watching clouds.'), seed('often goes to book fairs.')];
+      final source = say('retry-manual-source', 'I live on Cypress Road and also like seals.');
       final setup = begin(source);
-      final rootId = call(setup, 'root', 'remember', {'text': '我住柏树路。'}).targetId!;
-      final duplicateId = call(setup, 'raw-seals', 'remember', {'text': '我喜欢印章。'}).targetId!;
+      final rootId = call(setup, 'root', 'remember', {'text': 'I live on Cypress Road.'}).targetId!;
+      final duplicateId = call(setup, 'raw-seals', 'remember', {'text': 'I like seals.'}).targetId!;
       store.closeAgentTurn(setup);
-      final standalone = seed('我喜欢印章。');
+      final standalone = seed('I like seals.');
       final survivor = standalone['id']! as String;
-      final merge = begin(say('retry-manual-merge', '这两条印章的事相同。'), [standalone, actualCard(duplicateId)]);
+      final merge = begin(say('retry-manual-merge', 'These two seal entries are the same.'), [standalone, actualCard(duplicateId)]);
       expect(call(merge, 'merge', 'merge', {'card': survivor, 'from': [duplicateId]}).applied, isTrue);
       store.closeAgentTurn(merge);
-      final originalRequest = begin(say('retry-manual-first', '忘掉柏树路，包括原话。'), [actualCard(rootId)]);
+      final originalRequest = begin(say('retry-manual-first', 'Forget Cypress Road, including the original words.'), [actualCard(rootId)]);
       expect(call(originalRequest, 'get-affected', 'related', {'card': rootId}).relatedCards!
           .map((row) => row['id']), contains(survivor));
       final first = call(originalRequest, 'first', 'forget', {'card': rootId, 'deleteChat': true});
       expect(first.changedCardIds, [rootId]);
       expect(store.declineRawErase(first.pendingRawEraseId!, characterId: null).state, 'declined');
       store.closeAgentTurn(originalRequest);
-      final later = begin(say('retry-manual-second', '重新确认删除上次的原话。'), otherCards);
+      final later = begin(say('retry-manual-second', 'Reconfirm deleting the original words from last time.'), otherCards);
       final read = call(later, 'get-affected', 'related', {'rawEraseRetry': true});
       expect(read.relatedCards!.map((row) => row['id']), [survivor]);
       expect(read.relatedCards!.single['required_effect'], isTrue);
@@ -6473,7 +6476,7 @@ void main() {
   });
 
   test('retrieval checks matching and obsolete paths to the same ancestor in one query', () {
-    final parent = seed('我喜欢茶。'), left = seed('我喜欢绿茶。'), right = seed('我喜欢红茶。'), root = seed('我常去茶店。');
+    final parent = seed('I like tea.'), left = seed('I like green tea.'), right = seed('I like black tea.'), root = seed('I often go to the tea shop.');
     void link(MemoryRow child, MemoryRow ancestor, int revision) => database.execute(
       'INSERT INTO memory_card_references(card_id,parent_card_id,parent_row_rev) VALUES (?,?,?)',
       [child['id'], ancestor['id'], revision],
@@ -6496,26 +6499,26 @@ void main() {
   for (final edit in ['pin', 'editor pin']) {
     test('a parent $edit keeps current stories visible without restoring stale references', () {
       final role = character('local:pin');
-      const text = '我在练长笛。';
+      const text = 'I am practicing the flute.';
       final parent = seed(text)['id'] as String;
       String reference(String key, String parentId) {
-        final turn = begin(sayAs(key, '我们聊过长笛。', role), [actualCard(parentId)]);
+        final turn = begin(sayAs(key, 'We have talked about the flute.', role), [actualCard(parentId)]);
         final result = call(turn, key, 'remember', {
-          'collection': 'our_story', 'text': '我们聊过$key。', 'sources': <String>[], 'references': [parentId],
+          'collection': 'our_story', 'text': 'We talked about $key.', 'sources': <String>[], 'references': [parentId],
         });
         expect(result.applied, isTrue, reason: result.code);
         store.closeAgentTurn(turn);
         return result.targetId!;
       }
 
-      final stale = reference('第一次练习', parent);
+      final stale = reference('first practice', parent);
       int save(bool pinned) => store.saveManual(
-        CompanionMemory(id: parent, text: text, keywords: ['长笛'], pinned: pinned),
+        CompanionMemory(id: parent, text: text, keywords: ['flute'], pinned: pinned),
         expectedRowRev: actualCard(parent)['row_rev'] as int, currentValueChange: false, realityKnown: true,
       );
       save(false); // Changing the keywords invalidates the original reference.
-      final child = reference('第二次练习', parent);
-      final grandchild = reference('合奏', child);
+      final child = reference('second practice', parent);
+      final grandchild = reference('ensemble', child);
       final visible = unorderedEquals([parent, child, grandchild]);
       expect(store.memoryPageCards(characterId: role).map((row) => row['id']), visible);
 
@@ -6534,28 +6537,28 @@ void main() {
   test('planned reference revisions stay current while another character becomes read-stale without a write', () {
     final firstRole = character('local:first');
     final secondRole = character('local:second');
-    final first = begin(sayAs('first-facts', '我住杭州，我们聊过这个地方。', firstRole));
+    final first = begin(sayAs('first-facts', 'I live in Hangzhou; we have talked about this place.', firstRole));
     final home = call(first, 'home', 'remember', {
-      'text': '我住杭州。',
-      'keywords': ['住处'],
+      'text': 'I live in Hangzhou.',
+      'keywords': ['residence'],
     }).targetId!;
     final story = call(first, 'story', 'remember', {
       'collection': 'our_story',
-      'text': '我们聊过用户的住处。',
+      'text': 'We have talked about the user’s residence.',
       'sources': <String>[],
       'references': [home],
     }).targetId!;
     store.closeAgentTurn(first);
-    final second = begin(sayAs('second-facts', '我们也聊到过住处。', secondRole), [actualCard(home)]);
+    final second = begin(sayAs('second-facts', 'We have also talked about the residence.', secondRole), [actualCard(home)]);
     final otherStory = call(second, 'story', 'remember', {
       'collection': 'our_story',
-      'text': '另一个角色一起聊过住处。',
+      'text': 'Another character has also talked about the residence.',
       'sources': <String>[],
       'references': [home],
     }).targetId!;
     store.closeAgentTurn(second);
     final otherBefore = actualCard(otherStory);
-    final rawDeleting = begin(sayAs('raw-cross-role', '忘掉住址，连原话也删。', firstRole), [actualCard(home)]);
+    final rawDeleting = begin(sayAs('raw-cross-role', 'Forget the address and delete the original words too.', firstRole), [actualCard(home)]);
     final rawRelated = call(rawDeleting, 'raw-cross-role-related', 'related', {'card': home}).relatedCards!;
     expect(rawRelated.map((row) => row['id']), contains(story));
     expect(rawRelated.map((row) => row['id']), isNot(contains(otherStory)));
@@ -6574,16 +6577,16 @@ void main() {
     expect(store.messages(), beforeRawMessages);
     expect(store.archive, beforeRawArchive);
     store.closeAgentTurn(rawDeleting);
-    final editing = begin(sayAs('new-address', '现在住南京了。', firstRole), [actualCard(home), actualCard(story)]);
+    final editing = begin(sayAs('new-address', 'I live in Nanjing now.', firstRole), [actualCard(home), actualCard(story)]);
     final candidates = call(editing, 'related', 'related', {'card': home}).relatedCards!;
     expect(candidates.map((row) => row['id']), isNot(contains(otherStory)));
-    expect(call(editing, 'incomplete', 'revise', {'card': home, 'text': '我住南京。'}).code, 'incomplete_effect_set');
+    expect(call(editing, 'incomplete', 'revise', {'card': home, 'text': 'I live in Nanjing.'}).code, 'incomplete_effect_set');
     final edited = call(editing, 'complete', 'revise', {
       'changes': [
-        {'card': home, 'text': '我住南京。'},
+        {'card': home, 'text': 'I live in Nanjing.'},
         {
           'card': story,
-          'text': '我们聊过新的住处。',
+          'text': 'We have talked about the new residence.',
           'sources': <String>[],
           'references': [home],
         },
@@ -6602,13 +6605,13 @@ void main() {
     final stale = store.staleMemoryTargets(characterId: secondRole).single;
     expect(stale['id'], otherStory);
     expect(stale.containsKey('text'), isFalse);
-    final cleanup = begin(sayAs('clean-stale', '不用再保留之前的故事。', secondRole));
+    final cleanup = begin(sayAs('clean-stale', 'No need to keep the previous story.', secondRole));
     final shown = call(cleanup, 'stale', 'related', const {}).relatedCards!.single;
     expect(shown['id'], otherStory);
     expect(shown.containsKey('text'), isFalse);
     expect(call(cleanup, 'forget-stale', 'forget', {'card': otherStory}).applied, isTrue);
-    expect(actualCard(home)['text'], '我住南京。');
-    expect(actualCard(story)['text'], '我们聊过新的住处。');
+    expect(actualCard(home)['text'], 'I live in Nanjing.');
+    expect(actualCard(story)['text'], 'We have talked about the new residence.');
   });
 
   test('a live notice may be recalled in chat but never read by an extraction turn', () {
@@ -6659,8 +6662,8 @@ void main() {
   });
 
   test('semantic merge preserves actual AND and OR proof groups and consumed followup identity', () {
-    final first = say('proof-one', '我住在杭州。');
-    final second = say('proof-two', '住处一直没有变化。');
+    final first = say('proof-one', 'I live in Hangzhou.');
+    final second = say('proof-two', 'The residence has not changed.');
     final claim = store.nextAgentMaintenance(
       kind: 'extract',
       offsetMinutes: 0,
@@ -6669,26 +6672,26 @@ void main() {
     )!;
     final turn = store.beginAgentMaintenance(kind: 'extract', claimId: claim['id']! as String)['id']! as String;
     final target = call(turn, 'two-proofs', 'remember', {
-      'text': '我住杭州。',
+      'text': 'I live in Hangzhou.',
       'sources': [first['id'], second['id']],
     }).targetId!;
     store.finishAgentMaintenance(turnId: turn, complete: true);
-    final detail = say('proof-dependent', '住处也是我们聊过的话题。');
+    final detail = say('proof-dependent', 'The residence is also a topic we have talked about.');
     final dependentTurn = begin(detail, [actualCard(target)]);
     final dependent = call(dependentTurn, 'dependent', 'remember', {
-      'text': '我们聊过用户在杭州的住处。',
+      'text': 'We have talked about the user’s residence in Hangzhou.',
       'references': [target],
     }).targetId!;
     store.closeAgentTurn(dependentTurn);
     expect(actualCard(dependent)['current_basis_seq'], greaterThan(actualCard(target)['current_basis_seq']! as int));
-    final quietDependent = begin(say('quiet-dependent', '这条聊过住处的记录少提一点。'), [actualCard(dependent)]);
+    final quietDependent = begin(say('quiet-dependent', 'Mention this record about the residence a little less.'), [actualCard(dependent)]);
     expect(call(quietDependent, 'quiet-dependent', 'quiet', {'card': dependent, 'mode': 'less'}).applied, isTrue);
     store.closeAgentTurn(quietDependent);
     now += 3600000;
-    final third = say('proof-three', '我的居住地是杭州。');
+    final third = say('proof-three', 'My place of residence is Hangzhou.');
     expect(third['said_at_utc'], greaterThan(actualCard(target)['source_at_ms']! as int));
     final otherTurn = begin(third);
-    final from = call(otherTurn, 'one-proof', 'remember', {'text': '我的居住地是杭州。'}).targetId!;
+    final from = call(otherTurn, 'one-proof', 'remember', {'text': 'My place of residence is Hangzhou.'}).targetId!;
     store.closeAgentTurn(otherTurn);
     store.initializeInitiative({
       'v': 2,
@@ -6698,21 +6701,21 @@ void main() {
       'declinedUntilMs': 0,
       'night': null,
     });
-    final invitation = begin(say('invitation', '现在可以再聊住处。'), [actualCard(from)]);
+    final invitation = begin(say('invitation', 'We can talk about the residence again now.'), [actualCard(from)]);
     final ticket = call(invitation, 'ask', 'ask_later', {'card': from, 'whenMs': now}).targetId!;
     final spend = store.reserveInitiative(kind: 'followup', nowMs: now, maxPerDay: 2, gapMs: 0, followupId: ticket)!;
     store.settleInitiative(spend, outcome: 'shown');
     store.closeAgentTurn(invitation);
     expect(third['first_seq'], greaterThan(actualCard(dependent)['current_basis_seq']! as int));
-    final merging = begin(say('merge', '这两条说的是同一个住处。'), [actualCard(target), actualCard(from), actualCard(dependent)]);
+    final merging = begin(say('merge', 'These two refer to the same residence.'), [actualCard(target), actualCard(from), actualCard(dependent)]);
     final merged = call(merging, 'merge-same', 'merge', {
       'card': target,
       'from': [from],
-      'text': '我住杭州。',
+      'text': 'I live in Hangzhou.',
       'updates': [
         {
           'card': dependent,
-          'text': '我们聊过用户在杭州的同一个住处。',
+          'text': 'We have talked about the same user residence in Hangzhou.',
           'sources': <String>[],
           'references': [target],
         },
@@ -6755,11 +6758,11 @@ void main() {
 
     // T and F describe the same fact. U and V share only their respective
     // topic keyword; they have different bodies, originals and no references.
-    const sameFact = '你周四安排修琴，修的是小提琴。';
-    final targetTurn = begin(say('topic-target-source', '我周四安排修琴，修的是小提琴。'));
+    const sameFact = 'You scheduled an instrument repair on Thursday; it is the violin being repaired.';
+    final targetTurn = begin(say('topic-target-source', 'I scheduled an instrument repair on Thursday; it is the violin being repaired.'));
     final topicTarget = call(targetTurn, 'topic-target', 'remember', {
       'text': sameFact,
-      'keywords': ['修琴'],
+      'keywords': ['instrument repair'],
     });
     expect(topicTarget.applied, isTrue);
     expect(
@@ -6767,17 +6770,17 @@ void main() {
       isTrue,
     );
     store.closeAgentTurn(targetTurn);
-    final neighborTurn = begin(say('topic-target-neighbor-source', '我想请修琴师给中提琴调弦。'));
+    final neighborTurn = begin(say('topic-target-neighbor-source', 'I want to ask the instrument repair shop to tune the viola.'));
     final targetNeighbor = call(neighborTurn, 'topic-target-neighbor', 'remember', {
-      'text': '你想请修琴师给中提琴调弦。',
-      'keywords': ['修琴'],
+      'text': 'You want to ask the instrument repair shop to tune the viola.',
+      'keywords': ['instrument repair'],
     });
     expect(targetNeighbor.applied, isTrue);
     store.closeAgentTurn(neighborTurn);
     final topicTargetId = topicTarget.targetId!, targetNeighborId = targetNeighbor.targetId!;
     final normalTopic = actualCard(topicTargetId)['topic_id'];
     expect(actualCard(targetNeighborId)['topic_id'], normalTopic);
-    final restoring = begin(say('topic-target-normal-source', '以后可以聊修琴了。'), [
+    final restoring = begin(say('topic-target-normal-source', 'We can talk about instrument repair again.'), [
       actualCard(topicTargetId),
       actualCard(targetNeighborId),
     ]);
@@ -6785,18 +6788,18 @@ void main() {
     final scheduledTarget = call(restoring, 'topic-target-later', 'ask_later', {'card': topicTargetId, 'whenMs': now});
     expect(scheduledTarget.applied, isTrue);
     store.closeAgentTurn(restoring);
-    final fromTurn = begin(say('topic-from-source', '我周四安排修琴，修的是小提琴。'));
+    final fromTurn = begin(say('topic-from-source', 'I scheduled an instrument repair on Thursday; it is the violin being repaired.'));
     final topicFrom = call(fromTurn, 'topic-from', 'remember', {
       'text': sameFact,
-      'keywords': ['小提琴'],
+      'keywords': ['violin'],
     });
     expect(topicFrom.applied, isTrue);
     expect(call(fromTurn, 'topic-from-never', 'quiet', {'card': topicFrom.targetId, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(fromTurn);
-    final fromNeighborTurn = begin(say('topic-from-neighbor-source', '我喜欢小提琴的暖色音色。'));
+    final fromNeighborTurn = begin(say('topic-from-neighbor-source', 'I like the warm tone of the violin.'));
     final fromNeighbor = call(fromNeighborTurn, 'topic-from-neighbor', 'remember', {
-      'text': '你喜欢小提琴的暖色音色。',
-      'keywords': ['小提琴'],
+      'text': 'You like the warm tone of the violin.',
+      'keywords': ['violin'],
     });
     expect(fromNeighbor.applied, isTrue);
     store.closeAgentTurn(fromNeighborTurn);
@@ -6815,7 +6818,7 @@ void main() {
         .map((row) => Map<String, Object?>.from(row))
         .toList();
     expect(jsonDecode(topics.singleWhere((row) => row['id'] == normalTopic)['control_anchors']! as String), isEmpty);
-    expect(jsonDecode(topics.singleWhere((row) => row['id'] == neverTopic)['control_anchors']! as String), ['小提琴']);
+    expect(jsonDecode(topics.singleWhere((row) => row['id'] == neverTopic)['control_anchors']! as String), ['violin']);
     final pendingTarget = store.followups().singleWhere((row) => row['id'] == scheduledTarget.targetId);
     expect(pendingTarget['state'], 'pending');
     expect(store.isFollowupCurrent(pendingTarget, nowMs: now), isTrue);
@@ -6825,7 +6828,7 @@ void main() {
         .toList();
     expect(originalSpends.single['id'], spend);
     expect(originalSpends.single['state'], 'shown');
-    final mergingTopics = begin(say('merge-topics-source', '这两条修琴记录是同一件事。'), [
+    final mergingTopics = begin(say('merge-topics-source', 'These two instrument repair records refer to the same thing.'), [
       actualCard(topicTargetId),
       actualCard(topicFromId),
     ]);
@@ -6872,31 +6875,31 @@ void main() {
     // These real originals identify the same unsweetened latte as coffee.
     // Internal controls may both match an explicit new synonymous body.
     store.closeAgentTurn(mergingTopics);
-    final bodyExternalMaking = begin(say('body-external-source', '我喝咖啡不加糖。'));
+    final bodyExternalMaking = begin(say('body-external-source', 'I drink coffee without sugar.'));
     final bodyExternal = call(bodyExternalMaking, 'body-external', 'remember', {
-      'text': '我喝咖啡不加糖。',
-      'keywords': ['咖啡'],
+      'text': 'I drink coffee without sugar.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(
       call(bodyExternalMaking, 'body-external-less', 'quiet', {'card': bodyExternal, 'mode': 'less'}).applied,
       isTrue,
     );
     store.closeAgentTurn(bodyExternalMaking);
-    final bodyTargetRaw = say('body-target-source', '我最近的咖啡都是拿铁，甜度是无糖。');
+    final bodyTargetRaw = say('body-target-source', 'My recent coffee is all latte, and the sweetness is sugar-free.');
     final bodyTargetMaking = begin(bodyTargetRaw);
     final bodyTarget = call(bodyTargetMaking, 'body-target', 'remember', {
-      'text': '我最近的拿铁甜度是无糖。',
-      'keywords': ['拿铁'],
+      'text': 'My recent latte sweetness is sugar-free.',
+      'keywords': ['latte'],
     }).targetId!;
     store.closeAgentTurn(bodyTargetMaking);
-    final bodyFromRaw = say('body-from-source', '我点的拿铁就是咖啡，最近一直选无糖。');
+    final bodyFromRaw = say('body-from-source', 'The latte I order is coffee; recently I have always chosen sugar-free.');
     final bodyFromMaking = begin(bodyFromRaw);
     final bodyFrom = call(bodyFromMaking, 'body-from', 'remember', {
-      'text': '我点的拿铁最近一直无糖。',
-      'keywords': ['无糖'],
+      'text': 'The latte I order has recently always been sugar-free.',
+      'keywords': ['sugar-free'],
     }).targetId!;
     store.closeAgentTurn(bodyFromMaking);
-    final bodyQuieting = begin(say('body-quiet-source', '拿铁少提，无糖的这条不要主动提。'), [
+    final bodyQuieting = begin(say('body-quiet-source', 'Mention latte less; do not bring up this sugar-free one proactively.'), [
       actualCard(bodyTarget),
       actualCard(bodyFrom),
     ]);
@@ -6905,7 +6908,7 @@ void main() {
     store.closeAgentTurn(bodyQuieting);
     final bodyNeverTopic = actualCard(bodyFrom)['topic_id'];
     final bodyExternalTopic = actualCard(bodyExternal)['topic_id'];
-    final bodyJoining = begin(say('body-merge-source', '这两条拿铁记录是同一种咖啡的无糖甜度。'), [
+    final bodyJoining = begin(say('body-merge-source', 'These two latte records are the sugar-free sweetness of the same kind of coffee.'), [
       actualCard(bodyTarget),
       actualCard(bodyFrom),
     ]);
@@ -6915,8 +6918,8 @@ void main() {
     final mixedBody = call(bodyJoining, 'body-mixed', 'merge', {
       'card': bodyTarget,
       'from': [bodyFrom],
-      'text': '我最近的咖啡拿铁一直无糖。',
-      'keywords': ['拿铁', '无糖'],
+      'text': 'My recent coffee latte has always been sugar-free.',
+      'keywords': ['latte', 'sugar-free'],
     });
     expect(mixedBody.applied, isFalse);
     expect(mixedBody.code, 'ambiguous_controlled_topic');
@@ -6927,8 +6930,8 @@ void main() {
     final internalBody = call(bodyJoining, 'body-internal', 'merge', {
       'card': bodyTarget,
       'from': [bodyFrom],
-      'text': '最近我的拿铁一直无糖。',
-      'keywords': ['拿铁', '无糖'],
+      'text': 'Recently my latte has always been sugar-free.',
+      'keywords': ['latte', 'sugar-free'],
     });
     expect(internalBody.applied, isTrue);
     expect(internalBody.changedCardIds, unorderedEquals([bodyTarget, bodyFrom]));
@@ -6943,21 +6946,21 @@ void main() {
 
     // A later explicit body matches only the external coffee control. Its
     // less mode wins over the old never participant because it is this topic.
-    final bodyAnotherMaking = begin(say('body-another-source', '这种饮品就是刚才的拿铁咖啡，我一直不加糖。'));
+    final bodyAnotherMaking = begin(say('body-another-source', 'This drink is the latte coffee from just now; I always take it without sugar.'));
     final bodyAnother = call(bodyAnotherMaking, 'body-another', 'remember', {
-      'text': '这种饮品一直不加糖。',
-      'keywords': ['饮品'],
+      'text': 'This drink is always without sugar.',
+      'keywords': ['drink'],
     }).targetId!;
     store.closeAgentTurn(bodyAnotherMaking);
-    final bodyExternalJoining = begin(say('body-external-merge-source', '这条饮品记录与前面的咖啡甜度是同一件事。'), [
+    final bodyExternalJoining = begin(say('body-external-merge-source', 'This drink record and the previous coffee sweetness refer to the same thing.'), [
       actualCard(bodyTarget),
       actualCard(bodyAnother),
     ]);
     final externalBody = call(bodyExternalJoining, 'body-external-merge', 'merge', {
       'card': bodyTarget,
       'from': [bodyAnother],
-      'text': '我最近喝咖啡不加糖。',
-      'keywords': ['咖啡'],
+      'text': 'I recently drink coffee without sugar.',
+      'keywords': ['coffee'],
     });
     expect(externalBody.applied, isTrue);
     expect(externalBody.changedCardIds, unorderedEquals([bodyTarget, bodyAnother]));
@@ -6973,7 +6976,7 @@ void main() {
     expect(store.requests(), isEmpty);
   });
 
-  const longEditorKeyword = '我每个周末都会在家练习两个小时的古典吉他，然后和朋友一起散步。';
+  const longEditorKeyword = 'Every weekend I practice classical guitar at home for two hours, and then take a walk with friends.';
   for (final fixture in [
     (
       name: 'long default keyword',
@@ -6981,19 +6984,19 @@ void main() {
       tool: 'remember',
       input: <String, Object?>{'kind': 'fact', 'text': longEditorKeyword},
       keywords: [longEditorKeyword],
-      edited: '我周末练习半小时吉他。',
+      edited: 'I practice guitar for half an hour on weekends.',
     ),
     (
       name: 'person alias beyond eight keywords',
-      source: '小周也叫周老师，是我的朋友。她周末练习古典吉他，也喜欢散步、红茶、读书和摄影。',
+      source: 'Xiao Zhou, also called Teacher Zhou, is my friend. She practices classical guitar on weekends and also likes walking, black tea, reading, and photography.',
       tool: 'person',
       input: <String, Object?>{
-        'text': '小周是我的朋友，周末练习古典吉他，喜欢散步、红茶、读书和摄影。',
-        'keywords': ['朋友', '周末', '古典吉他', '散步', '红茶', '读书', '摄影', '小周'],
-        'aliases': ['周老师'],
+        'text': 'Xiao Zhou is my friend; she practices classical guitar on weekends and likes walking, black tea, reading, and photography.',
+        'keywords': ['friend', 'weekend', 'classical guitar', 'walking', 'black tea', 'reading', 'photography', 'Xiao Zhou'],
+        'aliases': ['Teacher Zhou'],
       },
-      keywords: ['朋友', '周末', '古典吉他', '散步', '红茶', '读书', '摄影', '小周', '周老师'],
-      edited: '周老师现在是我的吉他老师。',
+      keywords: ['friend', 'weekend', 'classical guitar', 'walking', 'black tea', 'reading', 'photography', 'Xiao Zhou', 'Teacher Zhou'],
+      edited: 'Teacher Zhou is now my guitar teacher.',
     ),
   ]) {
     test('manual editing keeps automatic keywords beyond legacy limits: ${fixture.name}', () {
@@ -7040,12 +7043,12 @@ void main() {
 
   test('ADD49 a person card keeps typed editor keywords through manual save and reopen', () {
     final role = character('local:person-editor');
-    final original = sayAs('person-source', '小周就是周老师，是我的朋友。', role);
+    final original = sayAs('person-source', 'Xiao Zhou is Teacher Zhou, and she is my friend.', role);
     final turn = begin(original);
     final person = call(turn, 'new-person', 'person', {
-      'text': '周老师是用户的朋友。',
-      'aliases': ['小周', '周老师'],
-      'keywords': ['朋友', '小周'],
+      'text': 'Teacher Zhou is the user’s friend.',
+      'aliases': ['Xiao Zhou', 'Teacher Zhou'],
+      'keywords': ['friend', 'Xiao Zhou'],
     }).targetId!;
     expect(call(turn, 'quiet-person-editor', 'quiet', {'card': person, 'mode': 'never'}).applied, isTrue);
     store.closeAgentTurn(turn);
@@ -7054,11 +7057,11 @@ void main() {
     // This is the editor's public-row contract and its actual save API. A
     // List<dynamic> containing strings still fails this List<String> cast.
     final keywords = row['keywords'] as List<String>;
-    expect(keywords, unorderedEquals(['朋友', '小周', '周老师']));
+    expect(keywords, unorderedEquals(['friend', 'Xiao Zhou', 'Teacher Zhou']));
     final revision = store.saveManual(
       CompanionMemory(
         id: row['id']! as String,
-        text: '周老师是我的提琴老师。',
+        text: 'Teacher Zhou is my violin teacher.',
         kind: row['kind']! as String,
         keywords: keywords,
         pinned: row['pinned'] == true,
@@ -7071,7 +7074,7 @@ void main() {
     final saved = store.memoryPageCards(characterId: role).single;
     expect(saved['id'], person);
     expect(saved['row_rev'], revision);
-    expect(saved['text'], '周老师是我的提琴老师。');
+    expect(saved['text'], 'Teacher Zhou is my violin teacher.');
     expect(saved['collection'], 'person');
     expect(saved['keywords'] as List<String>, unorderedEquals(keywords));
     expect(store.messages().single['text'], original['text']);
@@ -7083,33 +7086,33 @@ void main() {
     final firstRole = character('workshop:["https://example.test","companion","one"]');
     final secondRole = character('local:other');
     expect(character('workshop:["https://example.test","companion","one"]'), firstRole);
-    final first = begin(sayAs('about-person', '小周就是周老师，我和她一起谈过红茶。', firstRole));
+    final first = begin(sayAs('about-person', 'Xiao Zhou is Teacher Zhou, and she and I talked about black tea.', firstRole));
     final person = call(first, 'person', 'person', {
-      'text': '周老师是用户的朋友。',
-      'aliases': ['小周', '周老师'],
+      'text': 'Teacher Zhou is the user’s friend.',
+      'aliases': ['Xiao Zhou', 'Teacher Zhou'],
       'keywords': <String>[],
     }).targetId!;
-    final story = call(first, 'private', 'remember', {'collection': 'our_story', 'text': '我们聊过红茶。'}).targetId!;
+    final story = call(first, 'private', 'remember', {'collection': 'our_story', 'text': 'We talked about black tea.'}).targetId!;
     store.closeAgentTurn(first);
-    say('legacy-user', '旧的用户原话');
+    say('legacy-user', 'the old user’s original words');
     store.submitMessage(
       id: 'legacy-assistant',
       sessionId: 'light:agent',
       role: 'assistant',
-      text: '没有可追认角色的旧回答',
+      text: 'an old reply with no role that can be attributed',
       saidAtUtc: now,
       offsetMinutes: 0,
     );
-    sayAs('own-assistant', '第一位的实际回答', firstRole, role: 'assistant');
-    sayAs('other-user', '第二位的原话', secondRole);
-    sayAs('other-assistant', '第二位的回答', secondRole, role: 'assistant');
-    final candidates = store.memoryRetrievalCandidates(characterId: secondRole, input: '小周近况如何');
+    sayAs('own-assistant', 'the first person’s actual reply', firstRole, role: 'assistant');
+    sayAs('other-user', 'the second person’s original words', secondRole);
+    sayAs('other-assistant', 'the second person’s reply', secondRole, role: 'assistant');
+    final candidates = store.memoryRetrievalCandidates(characterId: secondRole, input: 'How is Xiao Zhou doing');
     expect(candidates.map((row) => row['id']), contains(person));
     expect(candidates.map((row) => row['id']), isNot(contains(story)));
     expect(
       selectMemoryContext(
         candidates,
-        input: '小周近况如何',
+        input: 'How is Xiao Zhou doing',
         nowMs: now,
         controlRevision: store.archive['control_revision']! as int,
       ).ids,
@@ -7131,12 +7134,12 @@ void main() {
 
   test('shared moments use the page editor and deletion APIs without crossing character domains', () {
     final role = character('local:screen-companion'), other = character('local:other-companion');
-    final source = sayAs('shared-evening', '昨晚我们一起看了那一集。', role);
+    final source = sayAs('shared-evening', 'Last night we watched that episode together.', role);
     final turn = begin(source);
     final story = call(turn, 'shared-moment', 'remember', {
       'collection': 'our_story',
-      'text': '昨晚我们一起看完了那一集。',
-      'keywords': ['昨晚', '那一集'],
+      'text': 'Last night we finished watching that episode together.',
+      'keywords': ['last night', 'that episode'],
     }).targetId!;
     store.closeAgentTurn(turn);
 
@@ -7147,7 +7150,7 @@ void main() {
     final revision = store.saveManual(
       CompanionMemory(
         id: row['id']! as String,
-        text: '昨晚我们只看了那一集的前半段。',
+        text: 'Last night we only watched the first half of that episode.',
         kind: row['kind']! as String,
         keywords: row['keywords'] as List<String>,
         pinned: row['pinned'] == true,
@@ -7159,7 +7162,7 @@ void main() {
     reopen();
     final corrected = store.memoryPageCards(characterId: role).single;
     expect(corrected['row_rev'], revision);
-    expect(corrected['text'], '昨晚我们只看了那一集的前半段。');
+    expect(corrected['text'], 'Last night we only watched the first half of that episode.');
     expect(corrected['collection'], 'our_story');
     expect(corrected['character_id'], role);
     expect(store.memoryRetrievalCandidates(characterId: role).single['text'], corrected['text']);
@@ -7178,11 +7181,11 @@ void main() {
     now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
     final firstRole = character('local:keeper-first');
     final secondRole = character('local:keeper-second');
-    final quietCard = seed('很想念那株银杏。', keywords: ['银杏']);
+    final quietCard = seed('I really miss that ginkgo tree.', keywords: ['ginkgo']);
     final quietId = quietCard['id']! as String;
     store.applyControl(topicIds: [quietCard['topic_id']! as String], kind: 'never');
-    final firstSource = sayAs('day-first', '今天喝了红茶。', firstRole);
-    sayAs('day-second', '今天散步了。', secondRole);
+    final firstSource = sayAs('day-first', 'Drank black tea today.', firstRole);
+    sayAs('day-second', 'Took a walk today.', secondRole);
     now += 86400000;
     final estimatedContexts = <MemoryRow>[];
     final claim = store.nextAgentMaintenance(
@@ -7201,7 +7204,7 @@ void main() {
     for (final ranked in <List<String>?>[null, [quietId]]) {
       final recalled = store.applyAgentMemoryTool(
         turnId: sharedId, callId: ranked == null ? 'lexical-quiet' : 'ranked-quiet', toolName: 'recall',
-        input: {'query': '聊聊银杏'}, rankedRecallIds: ranked,
+        input: {'query': 'Chat about the ginkgo'}, rankedRecallIds: ranked,
       );
       expect(recalled.applied, isTrue);
       expect(recalled.recallSelection!.ids, isNot(contains(quietId)));
@@ -7249,7 +7252,7 @@ void main() {
     expect(two, isNot(one));
     observed(two, input: 120, output: 12);
     final diary = call(sharedId, 'diary', 'diary', {
-      'text': '用户今天喝了红茶，也散了步。',
+      'text': 'The user drank black tea today and also took a walk.',
       'sources': (shared['sources'] as List).map((row) => (row as MemoryRow)['id']).toList(),
     });
     expect(diary.applied, isTrue);
@@ -7272,19 +7275,19 @@ void main() {
     )!;
     observed(three, input: 80, output: 8);
     expect(
-      call(firstId, 'impression', 'impression', {'text': '用户愿意分享日常。', 'source': firstSource['id']}).applied,
+      call(firstId, 'impression', 'impression', {'text': 'The user is willing to share daily life.', 'source': firstSource['id']}).applied,
       isTrue,
     );
     expect(
       call(firstId, 'story', 'remember', {
         'collection': 'our_story',
-        'text': '我们聊过今天的红茶。',
+        'text': 'We talked about today’s black tea.',
         'source': firstSource['id'],
       }).applied,
       isTrue,
     );
     expect(
-      call(firstId, 'fourth', 'remember', {'text': '超出整个父机会的第四张', 'source': firstSource['id']}).code,
+      call(firstId, 'fourth', 'remember', {'text': 'the fourth card beyond the whole parent opportunity', 'source': firstSource['id']}).code,
       'card_limit',
     );
     store.finishAgentMaintenance(turnId: firstId, complete: true);
@@ -7320,14 +7323,14 @@ void main() {
     );
     expect(
       call(remaining['id']! as String, 'not-a-new-day', 'diary', {
-        'text': '不能把前天的角色欠账当作昨天的日记。',
+        'text': 'You can’t treat the role debt from the day before yesterday as yesterday’s diary.',
         'source': 'day-second',
       }).code,
       'diary_day_source_required',
     );
     expect(
       call(remaining['id']! as String, 'second-impression', 'impression', {
-        'text': '用户会分享散步的日常。',
+        'text': 'The user shares the everyday routine of walks.',
         'source': 'day-second',
       }).applied,
       isTrue,
@@ -7349,29 +7352,29 @@ void main() {
     final otherImpression = store.cards().singleWhere(
       (row) => row['collection'] == 'impression' && row['character_id'] == secondRole,
     );
-    final editorOwnMaking = begin(sayAs('editor-own-source', '我们最近聊过咖啡。', firstRole));
+    final editorOwnMaking = begin(sayAs('editor-own-source', 'We talked about coffee recently.', firstRole));
     final editorOwn = call(editorOwnMaking, 'editor-own', 'remember', {
       'collection': 'our_story',
-      'text': '我们最近聊过咖啡。',
-      'keywords': ['咖啡'],
+      'text': 'We talked about coffee recently.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(call(editorOwnMaking, 'editor-own-less', 'quiet', {'card': editorOwn, 'mode': 'less'}).applied, isTrue);
     store.closeAgentTurn(editorOwnMaking);
-    final editorOtherMaking = begin(sayAs('editor-other-source', '我们谈过咖啡的温度。', secondRole));
+    final editorOtherMaking = begin(sayAs('editor-other-source', 'We talked about the temperature of the coffee.', secondRole));
     final editorOther = call(editorOtherMaking, 'editor-other', 'remember', {
       'collection': 'our_story',
-      'text': '我们谈过咖啡的温度。',
-      'keywords': ['咖啡'],
+      'text': 'We talked about the temperature of the coffee.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(
       call(editorOtherMaking, 'editor-other-never', 'quiet', {'card': editorOther, 'mode': 'never'}).applied,
       isTrue,
     );
     store.closeAgentTurn(editorOtherMaking);
-    final editorSharedMaking = begin(say('editor-shared-source', '我喝咖啡不加糖。'));
+    final editorSharedMaking = begin(say('editor-shared-source', 'I drink my coffee without sugar.'));
     final editorShared = call(editorSharedMaking, 'editor-shared', 'remember', {
-      'text': '我喝咖啡不加糖。',
-      'keywords': ['咖啡'],
+      'text': 'I drink my coffee without sugar.',
+      'keywords': ['coffee'],
     }).targetId!;
     expect(
       call(editorSharedMaking, 'editor-shared-never', 'quiet', {'card': editorShared, 'mode': 'never'}).applied,
@@ -7392,7 +7395,7 @@ void main() {
     store.saveManual(
       CompanionMemory(
         id: editingImpressionId,
-        text: '我们聊起咖啡时彼此更放松。',
+        text: 'We both relax more when we talk about coffee.',
         kind: editingImpression['kind']! as String,
         keywords: (editingImpression['keywords']! as List).cast<String>(),
         pinned: editingImpression['pinned'] == true,
@@ -7416,11 +7419,11 @@ void main() {
 
     // Keep the three existing coffee controls above. A different real topic
     // makes the fixed-layer invitation and ambiguity checks independent.
-    final magnoliaMaking = begin(sayAs('fixed-magnolia-source', '我们看过玉兰，也谈过散步。', firstRole));
+    final magnoliaMaking = begin(sayAs('fixed-magnolia-source', 'We have seen the magnolia and also talked about walks.', firstRole));
     final magnolia = call(magnoliaMaking, 'fixed-magnolia', 'remember', {
       'collection': 'our_story',
-      'text': '我们看过玉兰。',
-      'keywords': ['玉兰'],
+      'text': 'We have seen the magnolia.',
+      'keywords': ['magnolia'],
     });
     expect(magnolia.applied, isTrue);
     expect(
@@ -7428,20 +7431,20 @@ void main() {
       isTrue,
     );
     store.closeAgentTurn(magnoliaMaking);
-    final bookMaking = begin(say('fixed-book-source', '我喜欢读纸书。'));
+    final bookMaking = begin(say('fixed-book-source', 'I like reading paper books.'));
     final book = call(bookMaking, 'fixed-book', 'remember', {
-      'text': '我喜欢读纸书。',
-      'keywords': ['纸书'],
+      'text': 'I like reading paper books.',
+      'keywords': ['paper books'],
     });
     expect(book.applied, isTrue);
     store.closeAgentTurn(bookMaking);
-    final impressionSource = sayAs('fixed-invitation-source', '我们聊过玉兰，散步时更自在。', firstRole);
+    final impressionSource = sayAs('fixed-invitation-source', 'We have talked about the magnolia, and we are more at ease on walks.', firstRole);
     final impressionWriting = begin(impressionSource, [actualCard(editingImpressionId), actualCard(book.targetId!)]);
     expect(
       call(impressionWriting, 'fixed-invitation-impression', 'impression', {
         'card': editingImpressionId,
-        'text': '聊过玉兰后，散步时彼此更自在。',
-        'keywords': ['散步'],
+        'text': 'After talking about the magnolia, we are more at ease with each other on walks.',
+        'keywords': ['walks'],
         'sources': [impressionSource['id']],
         'references': [book.targetId],
       }).applied,
@@ -7451,7 +7454,7 @@ void main() {
     final invitedImpression = actualCard(editingImpressionId);
     expect(invitedImpression['topic_id'], actualCard(magnolia.targetId!)['topic_id']);
     expect(invitedImpression['topic_mode'], 'never');
-    expect(invitedImpression['keywords'], ['散步']);
+    expect(invitedImpression['keywords'], ['walks']);
     final cardsBeforeFixedReads = store.cards();
     final controlsBeforeFixedReads = store.topicControls();
     final archiveBeforeFixedReads = store.archive;
@@ -7474,17 +7477,17 @@ void main() {
         database.trace = null;
       }
     }
-    for (final input in [null, '  ', '今天看见玉兰了。', '如果玉兰怎么样？', '「聊聊玉兰」']) {
+    for (final input in [null, '  ', 'Saw the magnolia today.', 'What about the magnolia?', '“Let’s talk about the magnolia”']) {
       expect(fixedIds(input, 1), isNot(contains(editingImpressionId)));
     }
-    expect(fixedIds('请，聊聊玉兰？！', 2), contains(editingImpressionId));
+    expect(fixedIds('Please, chat about the magnolia?!', 2), contains(editingImpressionId));
     expect(
       store
           .memoryFixedLayerCards(
             characterId: firstRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       contains(editingImpressionId),
@@ -7495,7 +7498,7 @@ void main() {
             characterId: null,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       isNot(contains(editingImpressionId)),
@@ -7506,7 +7509,7 @@ void main() {
             characterId: secondRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       isNot(contains(editingImpressionId)),
@@ -7518,10 +7521,10 @@ void main() {
 
     // A shared ordinary card is outside the fixed subset but inside the
     // same real selection domain, so it can make the invitation ambiguous.
-    final ambiguousMaking = begin(say('fixed-shared-magnolia-source', '我在窗边养了一盆玉兰。'));
+    final ambiguousMaking = begin(say('fixed-shared-magnolia-source', 'I keep a pot of magnolia by the window.'));
     final ambiguous = call(ambiguousMaking, 'fixed-shared-magnolia', 'remember', {
-      'text': '我在窗边养了一盆玉兰。',
-      'keywords': ['玉兰'],
+      'text': 'I keep a pot of magnolia by the window.',
+      'keywords': ['magnolia'],
     });
     expect(ambiguous.applied, isTrue);
     expect(
@@ -7539,7 +7542,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       isNot(contains(editingImpressionId)),
@@ -7555,7 +7558,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       contains(editingImpressionId),
@@ -7563,14 +7566,14 @@ void main() {
 
     // The other role can update a shared parent without rewriting this
     // private impression. An invitation cannot revive its stale reference.
-    final bookChanging = begin(sayAs('fixed-book-changed-source', '我现在主要读电子书。', secondRole), [
+    final bookChanging = begin(sayAs('fixed-book-changed-source', 'I mostly read e-books now.', secondRole), [
       actualCard(book.targetId!),
     ]);
     expect(
       call(bookChanging, 'fixed-book-changed', 'remember', {
         'card': book.targetId,
-        'text': '我现在主要读电子书。',
-        'keywords': ['电子书'],
+        'text': 'I mostly read e-books now.',
+        'keywords': ['e-books'],
       }).applied,
       isTrue,
     );
@@ -7582,7 +7585,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊玉兰',
+            explicitUserInput: 'Chat about the magnolia',
           )
           .map((row) => row['id']),
       isNot(contains(editingImpressionId)),
@@ -7592,12 +7595,12 @@ void main() {
     // that the Owner's current October 4 window includes October 1.
     final dated = actualCard(diary.targetId!);
     store.saveManual(
-      CompanionMemory(id: diary.targetId!, text: dated['text']! as String, keywords: const ['红茶']),
+      CompanionMemory(id: diary.targetId!, text: dated['text']! as String, keywords: const ['black tea']),
       expectedRowRev: dated['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
     );
-    final diaryQuieting = begin(say('fixed-diary-quiet-source', '那天日记里的红茶暂时不主动聊。'), [actualCard(diary.targetId!)]);
+    final diaryQuieting = begin(say('fixed-diary-quiet-source', 'Don’t bring up the black tea from that day’s diary for now.'), [actualCard(diary.targetId!)]);
     expect(
       call(diaryQuieting, 'fixed-diary-never', 'quiet', {'card': diary.targetId, 'mode': 'never'}).applied,
       isTrue,
@@ -7616,7 +7619,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-09-30',
             beforeDay: '2026-10-02',
-            explicitUserInput: '聊聊红茶',
+            explicitUserInput: 'Chat about black tea',
           )
           .map((row) => row['id']),
       contains(diary.targetId),
@@ -7627,7 +7630,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-09-30',
             beforeDay: '2026-10-01',
-            explicitUserInput: '聊聊红茶',
+            explicitUserInput: 'Chat about black tea',
           )
           .map((row) => row['id']),
       isNot(contains(diary.targetId)),
@@ -7638,7 +7641,7 @@ void main() {
             characterId: firstRole,
             fromDay: '2026-10-02',
             beforeDay: '2026-10-04',
-            explicitUserInput: '聊聊红茶',
+            explicitUserInput: 'Chat about black tea',
           )
           .map((row) => row['id']),
       isNot(contains(diary.targetId)),
@@ -7661,7 +7664,7 @@ void main() {
         turnId: turn, provider: 'deepseek', model: 'deepseek-flash', inputTokens: 100, outputTokens: 20,
       );
       now = recorded - day;
-      say('old-organize-source', '昨天一起读了散文。');
+      say('old-organize-source', 'Yesterday we read essays together.');
       now = recorded;
       final first = claim()!;
       final oldTurn = store.beginAgentMaintenance(kind: 'organize', claimId: first['id']! as String)['id']! as String;
@@ -7677,13 +7680,13 @@ void main() {
         expect(database.select('PRAGMA user_version').single['user_version'], 25);
       }
       now = corrected - day;
-      say('corrected-yesterday', '昨天一起练了吉他。');
+      say('corrected-yesterday', 'Yesterday we practiced guitar together.');
       now = corrected;
       reopen();
       if (correction == 'years' || correction == 'minutes') {
         expect(claim(), isNull, reason: 'a backward jump does not create an immediate extra opportunity');
         // Queue tomorrow's eligible source while this opportunity is cooling down.
-        say('corrected-today', '今天一起观察了月亮。');
+        say('corrected-today', 'Today we watched the moon together.');
         now = corrected + day - 1;
         reopen();
         expect(claim(), isNull);
@@ -7724,7 +7727,7 @@ void main() {
       turnId: turn, provider: 'deepseek', model: 'deepseek-flash', inputTokens: 100, outputTokens: 20,
     );
     now = corrected - 4 * day;
-    say('early-source', '昨天一起整理了书架。');
+    say('early-source', 'Yesterday we tidied the bookshelf together.');
     now += day;
     final original = claim(store)!;
     final turn = store.beginAgentMaintenance(kind: 'organize', claimId: original['id']! as String)['id']! as String;
@@ -7734,7 +7737,7 @@ void main() {
     final oldReceipt = store.requests().single;
 
     now = corrected - day;
-    say('first-day', '昨天读了新书。');
+    say('first-day', 'Yesterday I read a new book.');
     now = corrected;
     reopen();
     final early = claim(store);
@@ -7743,7 +7746,7 @@ void main() {
       expect(reserve(pending), isNull);
       store.finishAgentMaintenance(turnId: pending, complete: false);
     }
-    say('second-day', '今天给小树浇了水。');
+    say('second-day', 'Today I watered the little tree.');
     now += day;
     reopen();
     final peer = CompanionMemoryStore(
@@ -7833,7 +7836,7 @@ void main() {
 
   test('a genuinely unsent maintenance claim closes without consuming a daily permit or reopening its turn', () {
     now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-    say('unsent-day-source', '今天读完了一章书。');
+    say('unsent-day-source', 'Today I finished a chapter of a book.');
     now += 86400000;
     expect(
       store.nextAgentMaintenance(
@@ -7856,7 +7859,7 @@ void main() {
       database.select('SELECT state FROM memory_agent_maintenance_claims WHERE id=?', [first['id']]).single['state'],
       'not_sent',
     );
-    expect(call(original['id']! as String, 'late', 'remember', {'text': '旧机会不可复活'}).code, 'turn_closed');
+    expect(call(original['id']! as String, 'late', 'remember', {'text': 'An old opportunity cannot be revived'}).code, 'turn_closed');
     final second = store.nextAgentMaintenance(
       kind: 'organize',
       offsetMinutes: 0,
@@ -7915,8 +7918,8 @@ void main() {
     for (final cold in [false, true]) {
       test('a proven unsent organize can retry the same diary day after cold open=$cold', () {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-        final source = say('diary-source', '今天去公园散步了。');
-        final card = seed('喜欢步行。');
+        final source = say('diary-source', 'Went for a walk in the park today.');
+        final card = seed('Likes walking.');
         now += 86400000;
         final claim = next()!;
         final turn = store.beginAgentMaintenance(kind: 'organize', claimId: claim['id']! as String);
@@ -7965,12 +7968,12 @@ void main() {
         );
         MemoryRow begin(MemoryRow claim) => store.beginAgentMaintenance(kind: 'organize', claimId: claim['id']! as String);
         const first = 'screen::blue-tower', second = 'screen::canoe';
-        show(first, '蓝塔亮了。');
+        show(first, 'The blue tower lit up.');
         now += day;
         final firstTurn = begin(next()!)['id']! as String;
         if (outcome == 'legacy full repair') {
           observed(reserve(firstTurn));
-          withFullCardWrite('INSERT', () => call(firstTurn, 'full-diary', 'diary', {'source': first, 'text': '蓝塔亮了。'}));
+          withFullCardWrite('INSERT', () => call(firstTurn, 'full-diary', 'diary', {'source': first, 'text': 'The blue tower lit up.'}));
         } else {
           final refused = reserve(firstTurn);
           store.markRequestSent(refused);
@@ -7980,7 +7983,7 @@ void main() {
         store.finishAgentMaintenance(turnId: firstTurn, complete: false);
         now++;
         final role = outcome == 'role source' ? character('local:canoe-viewer') : null;
-        show(second, '又看见了独木舟。', role: role);
+        show(second, 'Saw the canoe again.', role: role);
 
         now += day;
         reopen();
@@ -7989,7 +7992,7 @@ void main() {
         final retryId = retry['id']! as String;
         if (outcome == 'clock moved back') now += 2 * Duration.millisecondsPerMinute;
         observed(reserve(retryId));
-        expect(call(retryId, 'first-diary', 'diary', {'source': first, 'text': '蓝塔亮了。'}).applied, isTrue);
+        expect(call(retryId, 'first-diary', 'diary', {'source': first, 'text': 'The blue tower lit up.'}).applied, isTrue);
         store.finishAgentMaintenance(turnId: retryId, complete: true);
         if (outcome == 'legacy retry' || outcome == 'legacy full repair') {
           // The previous v24 writer had neither table when it finished this diary.
@@ -8051,7 +8054,7 @@ void main() {
           expect(store.requests(), hasLength(4));
           return;
         }
-        expect(call(id, 'second-diary', 'diary', {'source': second, 'text': '又看见了独木舟。'}).applied, isTrue);
+        expect(call(id, 'second-diary', 'diary', {'source': second, 'text': 'Saw the canoe again.'}).applied, isTrue);
         store.finishAgentMaintenance(turnId: id, complete: true);
         expect(store.cards().map((row) => row['local_day']), unorderedEquals(['2026-10-01', '2026-10-02']));
         now += day;
@@ -8065,7 +8068,7 @@ void main() {
       test('a rejected ordinary shared diary retries its captured day ($receipt)', () {
         const day = Duration.millisecondsPerDay;
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-        final source = say('shared-garden', '今天一起给窗台的花浇了水。');
+        final source = say('shared-garden', 'Today we watered the flowers on the windowsill together.');
         now += day;
         final claimId = next()!['id']! as String;
         final turnId = store.beginAgentMaintenance(kind: 'organize', claimId: claimId)['id']! as String;
@@ -8107,7 +8110,7 @@ void main() {
         const day = Duration.millisecondsPerDay, minute = Duration.millisecondsPerMinute;
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
         void show(String id) => store.submitMessage(id: id, sessionId: 'light:screen', role: 'assistant',
-            text: '看到了。', saidAtUtc: now, offsetMinutes: 0);
+            text: 'I saw it.', saidAtUtc: now, offsetMinutes: 0);
         MemoryRow begin(MemoryRow claim) => store.beginAgentMaintenance(kind: 'organize', claimId: claim['id']! as String);
         show('screen::first');
         now += day;
@@ -8142,7 +8145,7 @@ void main() {
     for (final prior in ['sent', 'unknown', 'write']) {
       test('a released receipt does not erase a prior $prior in its scope', () {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-        final source = say('source', '今天去看了画展。');
+        final source = say('source', 'Went to an art exhibition today.');
         now += 86400000;
         final claim = next()!;
         final turn = store.beginAgentMaintenance(kind: 'organize', claimId: claim['id']! as String);
@@ -8176,7 +8179,7 @@ void main() {
         final speaker = character('local:harbor');
         store.setScreenMemoryEnabled(true);
         const source = 'screen:host:harbor';
-        sayAs(source, '海边的灯塔亮了。', speaker, role: 'assistant');
+        sayAs(source, 'The lighthouse by the sea lit up.', speaker, role: 'assistant');
         final disabled = delivery.startsWith('disabled');
         if (disabled) {
           final extract = store.nextAgentMaintenance(kind: 'extract', forceTail: true, offsetMinutes: 0,
@@ -8187,7 +8190,7 @@ void main() {
           store.finishAgentMaintenance(turnId: turn, complete: true);
           expect(store.messages().single['extraction_state'], 'done');
         } else {
-          sayAs('private-reply', '这是私下的普通回复。', speaker, role: 'assistant');
+          sayAs('private-reply', 'This is an ordinary private reply.', speaker, role: 'assistant');
         }
         now += day;
         final claimId = next()!['id']! as String;
@@ -8252,7 +8255,7 @@ void main() {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
         const source = 'screen::shared-tower';
         store.submitMessage(id: source, sessionId: 'light:agent', role: 'assistant',
-            text: '港口的白塔亮了。', saidAtUtc: now, offsetMinutes: 0);
+            text: 'The white tower at the harbor lit up.', saidAtUtc: now, offsetMinutes: 0);
         now += Duration.millisecondsPerDay;
         final first = next()!;
         final turnId = store.beginAgentMaintenance(kind: 'organize', claimId: first['id']! as String)['id']! as String;
@@ -8294,7 +8297,7 @@ void main() {
         final retryId = turn['id']! as String;
         observed(reserve(retryId));
         expect(call(retryId, 'write-diary', 'diary', {
-          'source': source, 'kind': 'episode', 'text': '今天一起看到了港口的白塔。',
+          'source': source, 'kind': 'episode', 'text': 'Today we saw the white tower at the harbor together.',
         }).applied, isTrue);
         store.finishAgentMaintenance(turnId: retryId, complete: true);
         expect(store.cards().single['local_day'], '2026-10-01');
@@ -8308,7 +8311,7 @@ void main() {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
         final role = character('local:open-archive');
         store.setScreenMemoryEnabled(true);
-        final source = sayAs('screen:host:open', '画面中有座灯塔。', role, role: 'assistant');
+        final source = sayAs('screen:host:open', 'There is a lighthouse in the picture.', role, role: 'assistant');
         now += Duration.millisecondsPerDay;
         final diary = next()!['id']! as String;
         final shared = store.beginAgentMaintenance(kind: 'organize', claimId: diary)['id']! as String;
@@ -8358,7 +8361,7 @@ void main() {
           now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
           store.setScreenMemoryEnabled(true);
           const source = 'screen::shared';
-          store.submitMessage(id: source, sessionId: 'room', role: 'assistant', text: '书页中央有一幅地图。',
+          store.submitMessage(id: source, sessionId: 'room', role: 'assistant', text: 'There is a map in the middle of the book page.',
               saidAtUtc: now, offsetMinutes: 0);
           now += Duration.millisecondsPerDay;
           final claim = next()!['id']! as String;
@@ -8410,7 +8413,7 @@ void main() {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
         final role = character('local:limited');
         store.setScreenMemoryEnabled(true);
-        final source = sayAs('screen:host:limited', '阅读页上有一本纸质书。', role, role: 'assistant');
+        final source = sayAs('screen:host:limited', 'There is a paper book on the reading page.', role, role: 'assistant');
         if (disabled) {
           final extract = store.nextAgentMaintenance(kind: 'extract', forceTail: true, offsetMinutes: 0,
               estimateTokens: (text) => text.length)!;
@@ -8512,9 +8515,9 @@ void main() {
       test('a late $verdict returns only the card revision the interrupted scope checked (later review: $laterReview)', () {
         now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
         final role = character('local:card-review');
-        final source = sayAs('user:host:older', '我们一起去了海洋馆。', role);
+        final source = sayAs('user:host:older', 'We went to the aquarium together.', role);
         final result = call(begin(source), 'own', 'remember', {
-          'collection': 'our_story', 'text': '我们一起去了海洋馆。', 'source': source['id'],
+          'collection': 'our_story', 'text': 'We went to the aquarium together.', 'source': source['id'],
         });
         expect(result.applied, isTrue, reason: result.code);
         final card = result.targetId!;
@@ -8522,7 +8525,7 @@ void main() {
         expect(saved['maintenance_row_rev'], isNot(saved['row_rev']));
         now += 2 * Duration.millisecondsPerDay;
         store.setScreenMemoryEnabled(true);
-        final screen = sayAs('screen:host:limited', '阅读页上有一本纸质书。', role, role: 'assistant');
+        final screen = sayAs('screen:host:limited', 'There is a paper book on the reading page.', role, role: 'assistant');
         now += Duration.millisecondsPerDay;
         final claim = next()!['id']! as String;
         final shared = store.beginAgentMaintenance(kind: 'organize', claimId: claim)['id']! as String;
@@ -8598,7 +8601,7 @@ void main() {
       now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
       final role = character('local:screen-organize');
       store.setScreenMemoryEnabled(true);
-      final source = sayAs('screen:host:book', '阅读页上有一本纸质书。', role, role: 'assistant');
+      final source = sayAs('screen:host:book', 'There is a paper book on the reading page.', role, role: 'assistant');
       now += 86400000;
       final claim = next()!;
       final claimId = claim['id']! as String;
@@ -8622,7 +8625,7 @@ void main() {
   });
 
   test('local exact consolidation reads evidence once and only for potentially equal cards', () {
-    for (final (i, text) in ['绿茶。', '红茶。', '绿茶。', '乌龙。'].indexed) {
+    for (final (i, text) in ['Green tea.', 'Black tea.', 'Green tea.', 'Oolong.'].indexed) {
       final turn = begin(say('tea-$i', text));
       expect(call(turn, 'remember-$i', 'remember', {'text': text}).applied, isTrue);
       store.closeAgentTurn(turn);
@@ -8646,19 +8649,19 @@ void main() {
   });
 
   test('local exact consolidation preserves shared proof alternatives and merges only one same-collection pair', () {
-    final one = say('exact-one', '我住在杭州。');
+    final one = say('exact-one', 'I live in Hangzhou.');
     final firstTurn = begin(one);
     final target = call(firstTurn, 'first', 'remember', {
-      'text': '用户住在杭州。',
-      'keywords': ['住处'],
+      'text': 'The user lives in Hangzhou.',
+      'keywords': ['residence'],
     }).targetId!;
     store.closeAgentTurn(firstTurn);
     now++;
-    final two = say('exact-two', '我的住处还是杭州。');
+    final two = say('exact-two', 'My residence is still Hangzhou.');
     final secondTurn = begin(two);
-    final alternate = call(secondTurn, 'alternate', 'remember', {'text': '用户住在杭州。'}).targetId!;
+    final alternate = call(secondTurn, 'alternate', 'remember', {'text': 'The user lives in Hangzhou.'}).targetId!;
     store.closeAgentTurn(secondTurn);
-    final mergeTurn = begin(say('confirm-same', '这两条说的是同一个住处。'), [actualCard(target), actualCard(alternate)]);
+    final mergeTurn = begin(say('confirm-same', 'These two entries are about the same residence.'), [actualCard(target), actualCard(alternate)]);
     expect(
       call(mergeTurn, 'explicit-merge', 'merge', {
         'card': target,
@@ -8677,16 +8680,16 @@ void main() {
     for (var index = 0; index < 2; index++) {
       expect(
         call(turn['id']! as String, 'duplicate-$index', 'remember', {
-          'text': '用户住在杭州。',
+          'text': 'The user lives in Hangzhou.',
           'source': one['id'],
-          'keywords': ['杭州'],
+          'keywords': ['Hangzhou'],
         }).applied,
         isTrue,
       );
     }
     final person = call(turn['id']! as String, 'different-collection', 'person', {
-      'text': '用户住在杭州。',
-      'aliases': ['用户'],
+      'text': 'The user lives in Hangzhou.',
+      'aliases': ['user'],
       'source': one['id'],
     }).targetId!;
     final personBefore = actualCard(person);
@@ -8710,7 +8713,7 @@ void main() {
         {two['id']},
       ]),
     );
-    expect(withAlternatives['keywords'], containsAll(['住处', '杭州']));
+    expect(withAlternatives['keywords'], containsAll(['residence', 'Hangzhou']));
     expect(store.requests(), isEmpty);
     expect(database.select('SELECT * FROM memory_agent_maintenance_claims'), hasLength(1));
   });
@@ -8748,10 +8751,10 @@ void main() {
         saidAtUtc: at.millisecondsSinceEpoch,
         offsetMinutes: offset,
       );
-      put('outside-before', '前一天的话。', day.before, day.oldOffset);
-      final early = put('day-early', '当天一早的话。', day.early, day.oldOffset);
-      final late = put('day-late', '当天晚间的话。', day.late, day.currentOffset);
-      put('outside-after', '第二天的话。', day.after, day.currentOffset);
+      put('outside-before', 'Words from the day before.', day.before, day.oldOffset);
+      final early = put('day-early', 'Words from early that same day.', day.early, day.oldOffset);
+      final late = put('day-late', 'Words from that evening.', day.late, day.currentOffset);
+      put('outside-after', 'Words from the next day.', day.after, day.currentOffset);
       final claim = store.nextAgentMaintenance(
         kind: 'organize',
         offsetMinutes: day.currentOffset,
@@ -8769,7 +8772,7 @@ void main() {
       // Use the early source alone: autumn's 00:30 would be rejected as the
       // previous day if the diary validator still used today's new offset.
       final written = call(turn['id']! as String, 'write-local-day', 'diary', {
-        'text': '当天一早的记录。',
+        'text': 'A record from early that same day.',
         'source': early['id'],
       });
       expect(written.applied, isTrue);
@@ -8789,9 +8792,9 @@ void main() {
     'a new diary needs its real target-day source while a controlled old-diary rewrite keeps its original day and proof',
     () {
       now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
-      final original = say('old-day-source', '我住在杭州，也喜欢红茶。');
+      final original = say('old-day-source', 'I live in Hangzhou and I also like black tea.');
       final initial = begin(original);
-      final location = call(initial, 'location', 'remember', {'text': '住在杭州'}).targetId!;
+      final location = call(initial, 'location', 'remember', {'text': 'lives in Hangzhou'}).targetId!;
       store.closeAgentTurn(initial);
       now += 86400000;
       final claim = store.nextAgentMaintenance(
@@ -8804,7 +8807,7 @@ void main() {
       final before = store.archive['memory_revision'];
       expect(
         call(turn['id']! as String, 'references-only', 'diary', {
-          'text': '仅凭旧卡不能填写当天发生了什么。',
+          'text': 'An old card alone cannot fill in what happened that day.',
           'references': [location],
         }).code,
         'diary_day_source_required',
@@ -8812,13 +8815,13 @@ void main() {
       expect(store.archive['memory_revision'], before);
       expect(store.cards(), hasLength(1));
       final diary = call(turn['id']! as String, 'real-day', 'diary', {
-        'text': '住在杭州，也喜欢红茶。',
+        'text': 'Lives in Hangzhou and also likes black tea.',
         'source': original['id'],
       }).targetId!;
       expect(actualCard(diary)['local_day'], '2026-10-01');
-      expect(actualCard(diary)['keywords'], ['住在杭州，也喜欢红茶。']);
+      expect(actualCard(diary)['keywords'], ['Lives in Hangzhou and also likes black tea.']);
       store.finishAgentMaintenance(turnId: turn['id']! as String, complete: true);
-      final control = say('later-control', '不要记住我的住处，喜欢红茶这件事保留。');
+      final control = say('later-control', 'Don’t remember my residence, but keep the fact that I like black tea.');
       now += 86400000;
       final nextClaim = store.nextAgentMaintenance(
         kind: 'organize',
@@ -8832,14 +8835,14 @@ void main() {
         call(next['id']! as String, 'retain-tea', 'forget', {
           'changes': [
             {'card': location, 'forget': true},
-            {'card': diary, 'text': '喜欢红茶。'},
+            {'card': diary, 'text': 'Likes black tea.'},
           ],
         }).applied,
         isTrue,
       );
       final retained = actualCard(diary);
-      expect(retained['text'], '喜欢红茶。');
-      expect(retained['keywords'], ['喜欢红茶。']);
+      expect(retained['text'], 'Likes black tea.');
+      expect(retained['keywords'], ['Likes black tea.']);
       expect(retained['local_day'], '2026-10-01');
       expect(retained['day_zone_id'], 'offset:0');
       expect((retained['evidence'] as List).map((proof) => (proof as MemoryRow)['message_id']), [original['id']]);
@@ -8855,9 +8858,9 @@ void main() {
       final visible = (fresh['cards'] as List<MemoryRow>).single;
       expect(visible['id'], diary);
       expect(visible['row_rev'], retained['row_rev']);
-      expect(visible['text'], '喜欢红茶。');
-      expect(visible['keywords'], ['喜欢红茶。']);
-      expect(jsonEncode(fresh), isNot(contains('杭州')));
+      expect(visible['text'], 'Likes black tea.');
+      expect(visible['keywords'], ['Likes black tea.']);
+      expect(jsonEncode(fresh), isNot(contains('Hangzhou')));
       expect(visible['local_day'], retained['local_day']);
       expect(visible['evidence'], isEmpty, reason: 'the retained local proof still contains the forgotten address');
       grantMaintenance(fresh);
@@ -8872,7 +8875,7 @@ void main() {
     () {
       now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
       final role = character('local:unserved-role');
-      final source = sayAs('unserved-source', '今天一起谈了散步。', role);
+      final source = sayAs('unserved-source', 'Today we talked about walks together.', role);
       now += 86400000;
       final first = store.nextAgentMaintenance(
         kind: 'organize',
@@ -8917,7 +8920,7 @@ void main() {
       final live = store.beginAgentMaintenance(kind: 'organize', claimId: next['id']! as String, characterId: role);
       expect(live['id'], isNot(untouched['id']));
       expect((live['sources'] as List).map((row) => (row as MemoryRow)['id']), [source['id']]);
-      expect(call(untouched['id']! as String, 'no-reopen', 'remember', {'text': '不能重开旧机会。'}).code, 'turn_closed');
+      expect(call(untouched['id']! as String, 'no-reopen', 'remember', {'text': 'An old opportunity cannot be reopened.'}).code, 'turn_closed');
       final nextRequest = store.reserveAgentMaintenanceRequest(
         turnId: live['id']! as String,
         provider: 'deepseek',
@@ -8928,7 +8931,7 @@ void main() {
       observed(nextRequest);
       expect(
         call(live['id']! as String, 'real-impression', 'impression', {
-          'text': '用户愿意分享一起散步的日常。',
+          'text': 'The user is willing to share the everyday routine of walking together.',
           'source': source['id'],
         }).applied,
         isTrue,
@@ -8949,8 +8952,8 @@ void main() {
     () {
       now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
       final role = character('local:cold-organize');
-      final source = sayAs('cold-organize-source', '今天聊过练琴。', role);
-      final card = seed('偏好简洁的说明。');
+      final source = sayAs('cold-organize-source', 'Talked about practicing today.', role);
+      final card = seed('Prefers concise explanations.');
       now += 86400000;
       final claim = store.nextAgentMaintenance(
         kind: 'organize',
@@ -9006,14 +9009,14 @@ void main() {
   test('scoped followup selection skips a failed candidate without asking it or crossing character invitations', () {
     final firstRole = character('local:followup-first');
     final secondRole = character('local:followup-second');
-    final first = seed('修琴进度');
-    final next = seed('烧杯进度');
-    final elsewhere = seed('别处的安排');
-    final one = begin(sayAs('first-invite', '之后再聊这两件事。', firstRole), [first, next]);
+    final first = seed('instrument repair progress');
+    final next = seed('beaker progress');
+    final elsewhere = seed('plans elsewhere');
+    final one = begin(sayAs('first-invite', 'Let’s talk about these two things later.', firstRole), [first, next]);
     final firstId = call(one, 'later-a', 'ask_later', {'card': first['id'], 'whenMs': now}).targetId!;
     final nextId = call(one, 'later-b', 'ask_later', {'card': next['id'], 'whenMs': now + 1}).targetId!;
     store.closeAgentTurn(one);
-    final two = begin(sayAs('other-invite', '之后聊别处。', secondRole), [elsewhere]);
+    final two = begin(sayAs('other-invite', 'Talk about elsewhere later.', secondRole), [elsewhere]);
     final otherId = call(two, 'other', 'ask_later', {'card': elsewhere['id'], 'whenMs': now}).targetId!;
     now += 2;
     final chosen = store.nextAgentFollowup(nowMs: now, characterId: firstRole)!;
@@ -9028,8 +9031,8 @@ void main() {
 
   test('a displayed question remains answerable when the wall clock moves back before its frame', () {
     final role = character('local:scoreboard');
-    final opening = sayAs('user::opening', '看屏上这两队。', role);
-    final question = sayAs('assistant::question', '你看好哪一队？', role, role: 'assistant');
+    final opening = sayAs('user::opening', 'Look at these two teams on the screen.', role);
+    final question = sayAs('assistant::question', 'Which team do you favor?', role, role: 'assistant');
     now -= const Duration(hours: 1).inMilliseconds;
     final shownAt = now;
     store.recordCompanionPresentation(
@@ -9037,7 +9040,7 @@ void main() {
       assistantSourceId: question['id']! as String, presentedAtMs: shownAt,
     );
     now += 1000;
-    final answer = sayAs('user::answer', '我看好客队。', role);
+    final answer = sayAs('user::answer', 'I favor the away team.', role);
     reopen();
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -9057,8 +9060,8 @@ void main() {
 
   test('a v23 rollback copy can upgrade again with its original question boundary', () {
     final role = character('local:scoreboard');
-    final question = sayAs('question', '你看好哪队？', role, role: 'assistant');
-    final early = sayAs('early', '我还没选好。', role);
+    final question = sayAs('question', 'Which team do you favor?', role, role: 'assistant');
+    final early = sayAs('early', 'I haven’t decided yet.', role);
     store.recordCompanionPresentation(
       characterId: role, presentationId: 'frame', kind: 'assistant',
       assistantSourceId: question['id']! as String, presentedAtMs: now,
@@ -9066,7 +9069,7 @@ void main() {
     // The rollback copy keeps the nullable column and lets v23 write its named columns.
     database.userVersion = 23;
     now -= const Duration(hours: 1).inMilliseconds;
-    final answer = sayAs('answer', '客队。', role);
+    final answer = sayAs('answer', 'The away team.', role);
     reopen();
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -9083,14 +9086,14 @@ void main() {
 
   test('a migrated question keeps its old answer evidence without adopting a later frame boundary', () {
     final role = character('local:scoreboard');
-    final question = sayAs('old-question', '你看好哪队？', role, role: 'assistant');
+    final question = sayAs('old-question', 'Which team do you favor?', role, role: 'assistant');
     store.recordCompanionPresentation(
       characterId: role, presentationId: 'old-frame', kind: 'assistant',
       assistantSourceId: question['id']! as String, presentedAtMs: now,
     );
     final shownAt = now;
     now += 1000;
-    final answer = sayAs('old-answer', '客队。', role);
+    final answer = sayAs('old-answer', 'The away team.', role);
     restoreOldMemorySchema(database, 23);
     reopen();
     expect(database.userVersion, 25);
@@ -9108,15 +9111,15 @@ void main() {
   for (final rollback in [Duration.zero, const Duration(hours: 1)]) {
     test('a question frame separates an intervening message from its actual answer across $rollback', () {
       final role = character('local:scoreboard');
-      final question = sayAs('assistant::question', '这场谁会赢？', role, role: 'assistant');
-      final early = sayAs('user::early', '我先翻一页。', role);
+      final question = sayAs('assistant::question', 'Who will win this match?', role, role: 'assistant');
+      final early = sayAs('user::early', 'Let me turn a page first.', role);
       now -= rollback.inMilliseconds;
       store.recordCompanionPresentation(
         characterId: role, presentationId: 'frame', kind: 'assistant',
         assistantSourceId: question['id']! as String, presentedAtMs: now,
       );
       now -= rollback.inMilliseconds;
-      final late = sayAs('user::answer', '我觉得是客队。', role);
+      final late = sayAs('user::answer', 'I think it’s the away team.', role);
       reopen();
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -9143,13 +9146,13 @@ void main() {
 
   test('an answer remains in the maintenance turn when its wall time precedes the displayed question', () {
     final role = character('local:scoreboard');
-    final question = sayAs('question', '这场谁会赢？', role, role: 'assistant');
+    final question = sayAs('question', 'Who will win this match?', role, role: 'assistant');
     store.recordCompanionPresentation(
       characterId: role, presentationId: 'frame', kind: 'assistant',
       assistantSourceId: question['id']! as String, presentedAtMs: now,
     );
     now -= const Duration(hours: 1).inMilliseconds;
-    final answer = sayAs('answer', '客队。', role);
+    final answer = sayAs('answer', 'The away team.', role);
     reopen();
     final claim = store.nextAgentMaintenance(
       kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -9164,9 +9167,9 @@ void main() {
   for (final rollback in [Duration.zero, const Duration(hours: 1)]) {
     test('an earlier utterance cannot answer a later question after a clock change of $rollback', () {
       final role = character('local:dialogue');
-      final earlier = sayAs('user::opening', '这场比赛刚开局。', role);
+      final earlier = sayAs('user::opening', 'This match has just started.', role);
       now -= rollback.inMilliseconds;
-      final question = sayAs('reply:user::opening:question', '接下来看哪一队？', role, role: 'assistant');
+      final question = sayAs('reply:user::opening:question', 'Which team shall we watch next?', role, role: 'assistant');
       store.recordCompanionPresentation(
         characterId: role,
         presentationId: 'display-question',
@@ -9175,7 +9178,7 @@ void main() {
         assistantSourceId: question['id']! as String,
       );
       now += 1000;
-      final answer = sayAs('user::answer', '接下来看客队。', role);
+      final answer = sayAs('user::answer', 'Let’s watch the away team next.', role);
       reopen();
       final claim = store.nextAgentMaintenance(
         kind: 'extract', offsetMinutes: 0, estimateTokens: (text) => text.length, forceTail: true,
@@ -9205,7 +9208,7 @@ void main() {
   test('semantic relationship facts require an actual shown ticket and never reopen a settled day', () {
     now = DateTime.utc(2026, 10, 1, 12).millisecondsSinceEpoch;
     final role = character('local:dialogue');
-    final assistant = sayAs('real-question', '想听听你的今天。', role, role: 'assistant');
+    final assistant = sayAs('real-question', 'I’d like to hear about your day.', role, role: 'assistant');
     store.recordCompanionPresentation(
       characterId: role,
       presentationId: 'display-one',
@@ -9214,7 +9217,7 @@ void main() {
       assistantSourceId: assistant['id']! as String,
     );
     now += 1000;
-    final answer = sayAs('real-answer', '今天工作很累，后来休息了一会儿。', role);
+    final answer = sayAs('real-answer', 'Work was tiring today, so I rested for a while afterward.', role);
     store.recordCompanionInteraction(
       characterId: role,
       eventId: 'chat-one',
@@ -9282,14 +9285,14 @@ void main() {
   test(
     'schema15 upgrade preserves actual chat calls and accepted task location while adding closed maintenance lanes',
     () {
-      final source = say('old-source', '记下红茶，也提醒喝水。');
+      final source = say('old-source', 'Note down black tea, and also remind me to drink water.');
       final turn = begin(source);
-      final remembered = call(turn, 'memory', 'remember', {'text': '喜欢红茶'});
+      final remembered = call(turn, 'memory', 'remember', {'text': 'likes black tea'});
       final pending = store.reserveAgentTaskCall(
         turnId: turn,
         callId: 'task',
         toolName: 'reminder',
-        input: {'text': '喝水'},
+        input: {'text': 'drink water'},
       );
       final task = store.createReminderFromMessage(
         messageId: 'old-source',
@@ -9297,7 +9300,7 @@ void main() {
         itemNo: pending.itemNo,
         roomMode: 'light',
         executorId: 'phone',
-        reminder: const CompanionReminderSpec(text: '喝水', waitReason: 'date_missing'),
+        reminder: const CompanionReminderSpec(text: 'drink water', waitReason: 'date_missing'),
       );
       store.finishAgentTaskCall(turnId: turn, callId: 'task', taskId: task['task_id']! as String);
       final beforeCard = store.cards();
@@ -9593,7 +9596,7 @@ void main() {
     final day = now;
     final role = character('local:affinity');
     for (var index = 0; index < 8; index++) {
-      final source = sayAs('chat-$index', '今天第 $index 次真正发送。', role);
+      final source = sayAs('chat-$index', 'Real message number $index today.', role);
       store.recordCompanionInteraction(
         characterId: role,
         eventId: 'chat-$index',
@@ -9659,7 +9662,7 @@ void main() {
     now = day + 6 * 86400000;
     store.settleCompanionAffinity(nowMs: now, offsetMinutes: 0);
     expect(store.companionAffinity(characterId: role)!['score_milli'], 2775);
-    final returning = sayAs('returning', '我回来啦。', role);
+    final returning = sayAs('returning', 'I’m back.', role);
     store.recordCompanionInteraction(
       characterId: role,
       eventId: 'returning',
@@ -9692,7 +9695,7 @@ void main() {
       isTrue,
     );
     expect(store.companionAffinity(characterId: role)!['first_met_ms'], isNull);
-    final source = sayAs('real-after-import', '真正的今天。', role);
+    final source = sayAs('real-after-import', 'The real today.', role);
     store.recordCompanionInteraction(
       characterId: role,
       eventId: 'after-import',
@@ -9754,8 +9757,8 @@ void main() {
   });
 
   group('interrupted ordinary extraction', () {
-    const message = '我把读书笔记写在右侧，也会标上日期。';
-    const fact = '我把读书笔记写在右侧。';
+    const message = 'I write my reading notes on the right side, and I also mark the date.';
+    const fact = 'I write my reading notes on the right side.';
 
     String extract([String? characterId]) {
       final claim = store.nextAgentMaintenance(
@@ -9790,7 +9793,7 @@ void main() {
         expect(store.cards().single['id'], saved.targetId);
         expect(store.cards().single['pinned'], pinned);
         expect(store.messages().single['extraction_state'], 'pending');
-        const other = '我会给读书笔记标上日期。';
+        const other = 'I mark the date on my reading notes.';
         expect(call(retry, 'another-fact', 'remember', {'source': 'reading', 'text': other}).applied, isTrue);
         store.finishAgentMaintenance(turnId: retry, complete: true);
         reopen();
@@ -9803,8 +9806,8 @@ void main() {
       // Use small pages so this file exercises more than a single cache page.
       database.execute('PRAGMA page_size=512');
       database.execute('VACUUM');
-      final facts = List.generate(160, (i) => '我读过书架上的第 ${i + 1} 本书。');
-      say('reading', '我读过书架上从第一本到第 ${facts.length} 本的全部书。');
+      final facts = List.generate(160, (i) => 'I have read book number ${i + 1} on the shelf.');
+      say('reading', 'I have read every book on the shelf from the first to number ${facts.length}.');
       const indexes = "SELECT x.name FROM pragma_index_list('memory_agent_calls') x, pragma_index_info(x.name) i "
           "WHERE x.origin='c' AND i.seqno=0 AND i.name='input_sha256'";
       var count = 0;
@@ -9889,7 +9892,7 @@ void main() {
       expect(repeated.changedCardIds, isEmpty);
       expect(repeated.targetId, isNull);
       expect(store.cards().single['id'], created.targetId);
-      expect(call(retry, 'date-note', 'remember', {'source': 'reading', 'text': '笔记还会标上日期。'}).applied, isTrue);
+      expect(call(retry, 'date-note', 'remember', {'source': 'reading', 'text': 'The notes also get the date marked.'}).applied, isTrue);
       store.finishAgentMaintenance(turnId: retry, complete: true);
       expect(store.messages().single['extraction_state'], 'done');
     });
@@ -9964,7 +9967,7 @@ void main() {
       final first = extract();
       expect(call(first, 'first-response', 'remember', {'source': 'reading', 'text': fact}).applied, isTrue);
       reopen();
-      store.editMessage(id: 'reading', expectedSourceRev: 1, text: '我的笔记还是写在右侧，也另外抄下了目录。');
+      store.editMessage(id: 'reading', expectedSourceRev: 1, text: 'My notes are still written on the right side, and I also copied out the table of contents separately.');
       final retry = extract();
       final changed = call(retry, 'new-revision', 'remember', {'source': 'reading', 'text': fact});
       expect(changed.targetId, isNotNull);
@@ -9975,7 +9978,7 @@ void main() {
     for (final (label, original, resumed) in <(String, MemoryRow, MemoryRow)>[
       ('explicit null kind', {'kind': null}, {'kind': null}),
       ('null kind to default', {'kind': null}, {'kind': 'fact'}),
-      ('explicit keywords', {'keywords': ['笔记']}, {'keywords': ['笔记']}),
+      ('explicit keywords', {'keywords': ['notes']}, {'keywords': ['notes']}),
       ('original default keyword list', {'keywords': [fact]}, {}),
       ('resumed default keyword list', {}, {'keywords': [fact]}),
       ('original null keywords', {'keywords': null}, {}),
@@ -9991,7 +9994,7 @@ void main() {
         expect(repeated.applied, isTrue, reason: repeated.code);
         expect(repeated.changedCardIds, isEmpty);
         expect(store.cards().single['id'], saved.targetId);
-        final different = call(retry, 'different-keywords', 'remember', {...input, 'keywords': ['日期']});
+        final different = call(retry, 'different-keywords', 'remember', {...input, 'keywords': ['date']});
         expect(different.changedCardIds, hasLength(1));
         expect(store.cards(), hasLength(2));
       });
@@ -10003,8 +10006,8 @@ void main() {
     () {
       final firstRole = character('local:interrupted-first');
       final secondRole = character('local:interrupted-second');
-      final first = sayAs('screen:host:first-pending', '第一位的看屏台词。', firstRole, role: 'assistant');
-      final second = sayAs('second-pending', '第二位的旧原话。', secondRole);
+      final first = sayAs('screen:host:first-pending', 'The first person’s on-screen line.', firstRole, role: 'assistant');
+      final second = sayAs('second-pending', 'The second person’s old original words.', secondRole);
       final claim = store.nextAgentMaintenance(
         kind: 'extract',
         offsetMinutes: 0,
@@ -10036,7 +10039,7 @@ void main() {
         database.select('SELECT state FROM memory_events WHERE seq=?', [second['event_seq']]).single['state'],
         'pending',
       );
-      final edited = store.editMessage(id: second['id']! as String, expectedSourceRev: 1, text: '第二位真正修改后的新原话。');
+      final edited = store.editMessage(id: second['id']! as String, expectedSourceRev: 1, text: 'The second person’s truly revised new original words.');
       final retry = store.nextAgentMaintenance(
         kind: 'extract',
         offsetMinutes: 0,

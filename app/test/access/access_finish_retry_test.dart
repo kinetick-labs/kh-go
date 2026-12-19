@@ -1,5 +1,5 @@
-// 继续 on the first-run summary: when finishing fails (the readings could not
-// be taken), the step says so with 重试, and 继续 works again instead of
+// Continue on the first-run summary: when finishing fails (the readings could not
+// be taken), the step says so with Retry, and Continue works again instead of
 // staying pressed for good.
 
 import 'package:dsh_app/state/access_state.dart';
@@ -24,7 +24,7 @@ const _done = ValueKey('access-summary-done');
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a failed 继续 can be pressed again, and says so', (tester) async {
+  testWidgets('a failed Continue can be pressed again, and says so', (tester) async {
     final driver = FlakyAccessDriver(offPhone, answer: (item, r) => item == AccessItem.mic ? readingsWith(r, mic: true) : r);
     var done = 0;
     usePhoneSurface(tester);
@@ -48,13 +48,13 @@ void main() {
     await tester.tap(find.byKey(_done));
     await _frames(tester);
     expect(done, 0);
-    expect(find.text('没能完成设置'), findsOneWidget);
+    expect(find.text('Couldn’t finish setup'), findsOneWidget);
     expect(c.read(accessSetupProvider).features, {AccessFeature.voice}, reason: 'the step is not over');
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.widgetWithText(SnackBarAction, '重试'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
     await _frames(tester);
-    expect(done, 1, reason: '重试 goes on');
+    expect(done, 1, reason: 'Retry goes on');
     expect(c.read(accessSetupProvider).features, isNull);
   });
 
@@ -85,7 +85,7 @@ void main() {
     expect(find.text('Couldn’t finish setup'), findsOneWidget);
     expect(find.widgetWithText(SnackBarAction, 'Retry'), findsOneWidget);
     expect(done, 0);
-    // The notice goes by itself; 继续 works again.
+    // The notice goes by itself; Continue works again.
     await _frames(tester, 80);
     expect(find.text('Couldn’t finish setup'), findsNothing);
     await tester.tap(find.byKey(_done));

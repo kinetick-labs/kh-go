@@ -1,5 +1,5 @@
-// 宠物设置 › 大小 › 自定义: the chosen pet standing at the dragged size, and
-// the slider under it, as a share of 标准. Dragging only redraws the preview;
+// Pet settings › Size › Custom: the chosen pet standing at the dragged size, and
+// the slider under it, as a share of Standard. Dragging only redraws the preview;
 // letting go saves, and the pet on the chat page follows.
 
 import 'dart:async';
@@ -19,7 +19,7 @@ import 'pet_sprite.dart';
 class PetCustomSizePanel extends ConsumerStatefulWidget {
   const PetCustomSizePanel({super.key});
 
-  /// Steps of 5 % of 标准 between [PetSize.customMin] and [PetSize.customMax].
+  /// Steps of 5 % of Standard between [PetSize.customMin] and [PetSize.customMax].
   static double snap(double dp) {
     final step = PetSize.medium.bodyHeight / 20;
     return ((dp / step).round() * step).clamp(PetSize.customMin, PetSize.customMax).toDouble();

@@ -1,13 +1,13 @@
-// 壁纸烘焙：解码一次（按屏幕需要的尺寸，动图只取首帧）→ 取景、模糊画进一张屏幕大小的位图 →
-// 逐格量背景亮度，算出每格最少要叠多少页面色才让字够清楚（wallpaper_look.dart）→ 扩散、
-// 抹匀成一张小遮罩 → 和用户的提亮 / 压暗取大，叠上去，得到最终一张位图。
+// Wallpaper baking: decode once (at the size the screen needs; for animated images, take only the first frame) → crop and blur into a screen-sized bitmap →
+// Measure background brightness cell by cell, calculate the minimum page-color overlay each cell needs for text to stay legible (wallpaper_look.dart) → spread,
+// Smear into a small mask → take the max with the user's brighten / darken, overlay it, and get the final bitmap.
 //
-// 每帧只画这一张图：没有实时 BackdropFilter，也不再解码。越模糊烘得越小（模糊本来就不需要
-// 细节），轻量档（低端机、过热、用户选了轻量）模糊减半、封顶，按每 dp 一个像素烘。
+// Only this one image is drawn each frame: no real-time BackdropFilter, and no more decoding. The blurrier it is, the smaller the baked image (blur doesn't need
+// detail), lightweight tier (low-end device, overheating, user chose lightweight) halves and caps blur, baked at one pixel per dp.
 //
-// 用户关掉「自动保证文字清晰」（CustomWallpaper.guard）：不量、不叠遮罩，只有模糊和提亮 / 压暗，
-// 两个都是 0 就是原图；按屏幕自己的密度烘，轻量档也不降、模糊也不折减。正在播放的动图
-// （wallpaper_frames.dart）垫在底下的那张首帧同样不叠遮罩，和它的每一帧一个样。
+// The user turns off "Auto-ensure text clarity" (CustomWallpaper.guard): no measuring, no overlay, only blur and brighten / darken,
+// If both are 0, it's the original image; baked at the screen's own density, with no reduction in the lightweight tier and no reduction when blurred. An animated image currently playing
+// (wallpaper_frames.dart) the first frame underneath also has no mask overlaid, just like every frame of it.
 
 import 'dart:async';
 import 'dart:math' as math;

@@ -75,7 +75,7 @@ void main() {
     final source = store.submitMessage(
       id: 'diary-source',
       sessionId: store.lightSessionId,
-      text: '今天一起看了海边灯塔。',
+      text: 'Today we watched the seaside lighthouse together.',
       saidAtUtc: now - _day,
       offsetMinutes: 0,
       characterId: character,
@@ -90,7 +90,7 @@ void main() {
       turnId: turn['id']! as String,
       callId: 'diary',
       toolName: 'diary',
-      input: {'text': '这一天一起看了海边灯塔。', 'source': source['id']},
+      input: {'text': 'On this day we watched the seaside lighthouse together.', 'source': source['id']},
     );
     expect(remembered.applied, isTrue, reason: remembered.code);
     store.finishAgentMaintenance(turnId: turn['id']! as String, complete: true);
@@ -133,7 +133,7 @@ void main() {
   });
 
   test('shared memory supplies a next-day topic without manufacturing a user invitation', () {
-    final saved = story('海边灯塔');
+    final saved = story('seaside lighthouse');
     final candidate = choose()!;
     expect(candidate['card_id'], saved['id']);
     expect(store.nextAgentFollowup(nowMs: now, characterId: character), isNull);
@@ -165,7 +165,7 @@ void main() {
   }
 
   test('a cold reserved memory signal becomes unknown and cannot be shown under a new reservation', () {
-    story('保留的展示');
+    story('retained display');
     final candidate = choose()!;
     reserve(candidate);
     reopen();
@@ -175,7 +175,7 @@ void main() {
   });
 
   test('released memory attempts get fresh identities and old receipts cannot settle the retry', () {
-    story('还没显示');
+    story('not displayed yet');
     final candidate = choose()!;
     final first = reserve(candidate)!;
     store.settleInitiative(first, outcome: 'released');
@@ -193,7 +193,7 @@ void main() {
   });
 
   test('two simultaneous SQLite connections reserve the same memory topic only once', () async {
-    story('同时看到的片段');
+    story('the clip watched at the same time');
     final path = '${directory.path}/memory.sqlite';
     final one = ReceivePort(), two = ReceivePort();
     final first = StreamIterator<Object?>(one), second = StreamIterator<Object?>(two);
@@ -223,10 +223,10 @@ void main() {
   });
 
   test('correction and deletion immediately fence captured wording and its late reservation', () {
-    final saved = story('第一集');
+    final saved = story('episode one');
     final captured = choose()!;
     store.saveManual(
-      CompanionMemory(id: saved['id']! as String, text: '一起看的是第二集。', kind: 'episode', keywords: const []),
+      CompanionMemory(id: saved['id']! as String, text: 'What we watched together was episode two.', kind: 'episode', keywords: const []),
       expectedRowRev: saved['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -234,11 +234,11 @@ void main() {
     expect(store.isMemoryInitiativeCurrent(captured, nowMs: now, characterId: character), isFalse);
     expect(store.memoryInitiativeCard(captured, nowMs: now, characterId: character), isNull);
     expect(reserve(captured), isNull);
-    expect(store.memoryRetrievalCandidates(characterId: character).single['text'], '一起看的是第二集。');
+    expect(store.memoryRetrievalCandidates(characterId: character).single['text'], 'What we watched together was episode two.');
     now += _day;
     final corrected = choose()!;
     expect(corrected['key'], isNot(captured['key']));
-    expect(store.memoryInitiativeCard(corrected, nowMs: now, characterId: character)!['text'], '一起看的是第二集。');
+    expect(store.memoryInitiativeCard(corrected, nowMs: now, characterId: character)!['text'], 'What we watched together was episode two.');
     final current = card(saved['id']! as String);
     store.deleteCard(id: current['id']! as String, expectedRowRev: current['row_rev']! as int);
     expect(store.isMemoryInitiativeCurrent(corrected, nowMs: now, characterId: character), isFalse);
@@ -247,20 +247,20 @@ void main() {
   });
 
   test('editing an original source removes its old episode from optional memory topics', () {
-    story('原始说法');
+    story('original wording');
     final captured = choose()!;
-    store.editMessage(id: 'source:原始说法', expectedSourceRev: 1, text: '那不是我们一起看的片段。');
+    store.editMessage(id: 'source:original wording', expectedSourceRev: 1, text: 'That is not the clip we watched together.');
     expect(store.isMemoryInitiativeCurrent(captured, nowMs: now, characterId: character), isFalse);
     expect(reserve(captured), isNull);
     expect(choose(), isNull);
   });
 
   test('an episode with a corrected parent reference cannot be selected through its old body', () {
-    final parent = story('原来的片段');
+    final parent = story('the original clip');
     final source = store.submitMessage(
       id: 'dependent-source',
       sessionId: store.lightSessionId,
-      text: '我们也聊过那个镜头。',
+      text: 'We also talked about that shot.',
       saidAtUtc: now - _day,
       offsetMinutes: 0,
       characterId: character,
@@ -277,26 +277,26 @@ void main() {
       input: {
         'collection': 'our_story',
         'kind': 'episode',
-        'text': '我们聊过那个镜头的灯光。',
+        'text': 'We talked about the lighting in that shot.',
         'references': [parent['id']],
       },
     );
     expect(dependent.applied, isTrue, reason: dependent.code);
     store.closeAgentTurn(turn['id']! as String);
     store.saveManual(
-      CompanionMemory(id: parent['id']! as String, text: '原来聊的是另一部片子。', kind: 'episode', keywords: const []),
+      CompanionMemory(id: parent['id']! as String, text: 'We were originally talking about another film.', kind: 'episode', keywords: const []),
       expectedRowRev: parent['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
     );
     // The corrected parent belongs to today; the old dependent remains stored
     // but cannot lend its invalid reference to a new optional topic.
-    expect(card(dependent.targetId!)['text'], '我们聊过那个镜头的灯光。');
+    expect(card(dependent.targetId!)['text'], 'We talked about the lighting in that shot.');
     expect(choose(), isNull);
   });
 
   test('memory topics keep private episodes in their role while diaries remain shared', () {
-    final saved = story('角色自己的片段');
+    final saved = story('the character’s own clip');
     final other = store.ensureCompanionCharacter(sourceKey: 'local:other')['id']! as String;
     final own = choose()!;
     expect(own['card_id'], saved['id']);
@@ -316,7 +316,7 @@ void main() {
     final candidate = choose()!;
     store.settleInitiative(reserve(candidate)!, outcome: 'shown');
     store.saveManual(
-      CompanionMemory(id: saved['id']! as String, text: '这一天看的是港口，不是灯塔。', keywords: const []),
+      CompanionMemory(id: saved['id']! as String, text: 'What we watched on this day was the port, not the lighthouse.', keywords: const []),
       expectedRowRev: saved['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -324,13 +324,13 @@ void main() {
     expect(store.isMemoryInitiativeCurrent(candidate, nowMs: now, characterId: character), isFalse);
     expect(choose(), isNull, reason: 'organization or correction must not ask about the same diary day twice');
     final current = store.memoryFixedLayerCards(characterId: character, fromDay: '2026-11-29', beforeDay: '2026-12-01');
-    expect(current.single['text'], '这一天看的是港口，不是灯塔。');
+    expect(current.single['text'], 'What we watched on this day was the port, not the lighthouse.');
     expect(current.single['local_day'], '2026-11-30');
   });
 
   for (final mode in ['less', 'never']) {
     test('a $mode topic is not converted into an unsolicited memory signal', () {
-      final saved = story('不要主动提起');
+      final saved = story('do not bring it up proactively');
       final captured = choose()!;
       store.applyControl(topicIds: [saved['topic_id']! as String], kind: mode);
       expect(choose(), isNull);
@@ -356,10 +356,10 @@ void main() {
       now = boundary.now.millisecondsSinceEpoch;
       final firstAt = boundary.first.millisecondsSinceEpoch;
       final todayAt = boundary.today.millisecondsSinceEpoch;
-      story('太早', sourceAt: firstAt - 1, sourceOffset: boundary.offset);
-      final oldest = story('最早仍有效', sourceAt: firstAt, sourceOffset: boundary.offset);
-      final newest = story('昨天最后一刻', sourceAt: todayAt - 1, sourceOffset: boundary.offset);
-      story('今天的片段', sourceAt: todayAt, sourceOffset: boundary.offset);
+      story('too early', sourceAt: firstAt - 1, sourceOffset: boundary.offset);
+      final oldest = story('earliest still valid', sourceAt: firstAt, sourceOffset: boundary.offset);
+      final newest = story('the last moment yesterday', sourceAt: todayAt - 1, sourceOffset: boundary.offset);
+      story('today’s clip', sourceAt: todayAt, sourceOffset: boundary.offset);
       final first = choose(offsetMinutes: boundary.offset)!;
       expect(first['card_id'], newest['id']);
       final second = choose(offsetMinutes: boundary.offset, excludedKeys: {first['key']! as String})!;
@@ -380,7 +380,7 @@ void main() {
       for (final (time, offset) in captures) {
         final id = 'screen::capture-${ids.length}';
         store.submitMessage(
-          id: id, sessionId: store.lightSessionId, role: 'assistant', text: '那条小船靠岸了。',
+          id: id, sessionId: store.lightSessionId, role: 'assistant', text: 'That little boat reached the shore.',
           saidAtUtc: time.millisecondsSinceEpoch, offsetMinutes: offset, characterId: character,
         );
         ids.add(id);
@@ -394,7 +394,7 @@ void main() {
       final turnId = turn['id']! as String;
       final saved = store.applyAgentMemoryTool(
         turnId: turnId, callId: 'remember', toolName: 'remember',
-        input: {'collection': 'our_story', 'kind': 'episode', 'text': '我们看着小船靠岸。', 'sources': ids},
+        input: {'collection': 'our_story', 'kind': 'episode', 'text': 'We watched the little boat reach the shore.', 'sources': ids},
       );
       expect(saved.applied, isTrue, reason: saved.code);
       store.finishAgentMaintenance(turnId: turnId, complete: true);
@@ -432,7 +432,7 @@ void main() {
       now = DateTime.utc(2026, 3, 8, 18).millisecondsSinceEpoch;
       final parent = screenStory([(spring, -300)]);
       final source = store.submitMessage(
-        id: 'after-screen', sessionId: store.lightSessionId, text: '记住那条小船。', saidAtUtc: now,
+        id: 'after-screen', sessionId: store.lightSessionId, text: 'Remember that little boat.', saidAtUtc: now,
         offsetMinutes: -240, characterId: character,
       );
       final turn = store.beginAgentTurn(
@@ -441,7 +441,7 @@ void main() {
       );
       final derived = store.applyAgentMemoryTool(
         turnId: turn['id']! as String, callId: 'linked', toolName: 'remember',
-        input: {'collection': 'our_story', 'text': '我们说起了小船。', 'sources': <String>[], 'references': [parent['id']]},
+        input: {'collection': 'our_story', 'text': 'We talked about the little boat.', 'sources': <String>[], 'references': [parent['id']]},
       );
       expect(derived.applied, isTrue, reason: derived.code);
       store.closeAgentTurn(turn['id']! as String);
@@ -455,11 +455,7 @@ void main() {
       now = DateTime.utc(2026, 3, 8, 18).millisecondsSinceEpoch;
       final saved = screenStory([(spring, -300)]);
       // Real planner statistics for many unrelated originals and proof rows.
-      database.execute('''
-        WITH RECURSIVE numbers(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM numbers WHERE n<4000)
-        INSERT INTO memory_messages(id,session_id,first_seq,source_rev,event_seq,role,scope,text,said_at_utc,offset_minutes)
-        SELECT 'other:'||n,'old',10000+n,1,10000+n,'user','real','其他话题',10000+n,0 FROM numbers
-      ''');
+      database.execute('''WITH RECURSIVE numbers(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM numbers WHERE n<4000) INSERT INTO memory_messages(id,session_id,first_seq,source_rev,event_seq,role,scope,text,said_at_utc,offset_minutes) SELECT 'other:'||n,'old',10000+n,1,10000+n,'user','real','other topics',10000+n,0 FROM numbers''');
       database.execute('''
         INSERT INTO memory_cards(id,row_rev,kind,text,eligible,manual,topic_id,source_at_ms,created_at_ms,updated_at_ms)
         SELECT id,1,'fact',text,1,0,?,said_at_utc,said_at_utc,said_at_utc FROM memory_messages WHERE session_id='old'
@@ -485,16 +481,16 @@ void main() {
     test('an edit instant does not borrow the offset recorded for the original speech', () {
       now = spring.millisecondsSinceEpoch;
       final source = store.submitMessage(
-        id: 'edited-source', sessionId: store.lightSessionId, text: '那条小船。', saidAtUtc: now - _day,
+        id: 'edited-source', sessionId: store.lightSessionId, text: 'that little boat.', saidAtUtc: now - _day,
         offsetMinutes: -300, characterId: character,
       );
-      store.editMessage(id: source['id']! as String, expectedSourceRev: 1, text: '那条纸船。');
+      store.editMessage(id: source['id']! as String, expectedSourceRev: 1, text: 'that paper boat.');
       final turn = store.beginAgentTurn(
         messageId: source['id']! as String, expectedSourceRev: 2, shownCardRevisions: const {},
       );
       final saved = store.applyAgentMemoryTool(
         turnId: turn['id']! as String, callId: 'edited', toolName: 'remember',
-        input: {'collection': 'our_story', 'text': '我们想起纸船。'},
+        input: {'collection': 'our_story', 'text': 'We thought of the paper boat.'},
       );
       expect(saved.applied, isTrue, reason: saved.code);
       store.closeAgentTurn(turn['id']! as String);
@@ -507,8 +503,8 @@ void main() {
   });
 
   test('memory signals share invitation spacing and the existing daily presentation budget', () {
-    story('共同片段一');
-    story('共同片段二');
+    story('shared clip one');
+    story('shared clip two');
     final invite = store.reserveInitiative(kind: 'invite', nowMs: now, maxPerDay: 2, gapMs: 21600000)!;
     store.settleInitiative(invite, outcome: 'shown');
     final memory = choose()!;

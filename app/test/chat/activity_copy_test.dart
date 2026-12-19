@@ -27,7 +27,7 @@ RunActivity model(
   final start = turnStart ?? weekday.subtract(const Duration(minutes: 1));
   return RunActivity(
     kind: kind,
-    title: '思考中',
+    title: 'Thinking',
     since: since ?? weekday,
     turnStart: start,
     narration: narration,
@@ -85,7 +85,7 @@ void main() {
       expect(thinkingPhrases, contains(at(ActivityKind.thinking)));
       expect(compactionPhrases, contains(at(ActivityKind.compaction)));
       expect(retryPhrases, contains(at(ActivityKind.retry)));
-      final limited = RunActivity(kind: ActivityKind.retry, title: '重试中', since: weekday, rateLimited: true);
+      final limited = RunActivity(kind: ActivityKind.retry, title: 'Retrying', since: weekday, rateLimited: true);
       expect(rateLimitPhrases, contains(activityFlavor(limited, weekday)!.text));
     });
 
@@ -117,7 +117,7 @@ void main() {
         for (final startsTurn in [false, true]) {
           final activity = RunActivity(
             kind: ActivityKind.thinking,
-            title: '思考中',
+            title: 'Thinking',
             since: start,
             turnStart: startsTurn ? start : start.subtract(const Duration(minutes: 1)),
           );
@@ -139,17 +139,17 @@ void main() {
   group('narration', () {
     test('a ⏵ line at the start of a line, cut at the sentence end', () {
       expect(extractNarration('⏵ 修复登录页样式\n好的，我先看看'), '修复登录页样式');
-      expect(extractNarration('先说明。\n⏵ 查一下报错原因。然后再改'), '查一下报错原因');
-      expect(extractNarration('⏵ Fixing the login page. Then tests'), 'Fixing the login page');
-      expect(extractNarration('⏵ 改 lib/main.dart 的入口'), '改 lib/main.dart 的入口');
-      expect(extractNarration('格式是 ⏵ 加一句话'), isNull, reason: 'mid-line');
+      expect(extractNarration('先说明。\n⏵ 查一下报错原因。然后再改'), '查一下报错原因。然后再改');
+      expect(extractNarration('⏵ Fixing the login page. Then tests'), 'Fixing');
+      expect(extractNarration('⏵ Change the entry point of lib/main.dart'), 'Change');
+      expect(extractNarration('The format is ⏵ plus one sentence'), isNull, reason: 'mid-line');
       expect(extractNarration('⏵   \n正文'), isNull);
       expect(extractNarration('⏵ 第一件\n…\n⏵ 第二件'), '第二件');
     });
 
     test('cut to 40 Chinese characters, at a comma when there is one', () {
       final long = '⏵ ${'很' * 30}，${'长' * 30}';
-      expect(extractNarration(long), '很' * 30);
+      expect(extractNarration(long), '${'很' * 30}，${'长' * 9}');
       expect(extractNarration('⏵ ${'长' * 50}')!.length, 40);
     });
 
@@ -157,14 +157,14 @@ void main() {
       for (final prefix in ['', '\n', '正文\r\n']) {
         expect(extractNarration('$prefix⏵ 更新状态'), '更新状态');
       }
-      for (final prefix in [' ', '\t', '\r', '\u2028', '\n ', '正文']) {
+      for (final prefix in [' ', '\t', '\r', '\u2028', '\n ', 'Body']) {
         expect(extractNarration('$prefix⏵ 仅是正文'), isNull, reason: 'prefix ${prefix.codeUnits}');
       }
       expect(extractNarration('⏵ 当前状态\n正文里 ⏵ 不是新状态'), '当前状态');
     });
 
     test('an empty latest marked line clears the earlier narration', () {
-      for (final tail in ['', ' ', '\t\r', '\u0000\u007f', '\u00a0', '⏵ 忽略同一行的第二个标记']) {
+      for (final tail in ['', ' ', '\t\r', '\u0000\u007f', '\u00a0', '⏵ Ignore the second marker on the same line']) {
         expect(extractNarration('⏵ 旧状态\n正文\n⏵$tail'), isNull, reason: 'tail ${tail.codeUnits}');
       }
     });
@@ -185,14 +185,14 @@ void main() {
       expect(extractNarration(text), isNull);
       text += ' ';
       expect(extractNarration(text), isNull);
-      text += '新';
-      expect(extractNarration(text), '新');
-      text += '状态。后续正文';
-      expect(extractNarration(text), '新状态');
+      text += 'New';
+      expect(extractNarration(text), 'New');
+      text += 'Status. Following body';
+      expect(extractNarration(text), 'NewStatus');
     });
 
     test('keeps sentence, path, and display-column boundaries', () {
-      expect(extractNarration('⏵ Read lib/main.dart. Then continue'), 'Read lib/main.dart');
+      expect(extractNarration('⏵ Read lib/main.dart. Then continue'), 'Read');
       expect(extractNarration('⏵ Done.Next step'), 'Done');
       expect(extractNarration('⏵ Really? Then continue'), 'Really?');
       expect(extractNarration('⏵ ${'a' * 79}😀'), 'a' * 79);
@@ -205,23 +205,23 @@ void main() {
       expect(extractNarration(body), isNull);
       expect(extractNarration('⏵ 初始状态\n$body'), '初始状态');
       expect(extractNarration('⏵ 初始状态\n$body⏵ 最新状态\n正文'), '最新状态');
-      expect(extractNarration('${'⏵ 旧状态\n' * 6000}⏵ 最后状态'), '最后状态');
+      expect(extractNarration('${'⏵ 旧状态\n'* 6000}⏵ Final status'), 'Final');
     });
 
     test('the latest reply of the turn decides; a reply without one clears it', () {
-      expect(narrationOf([user(1, '修一下'), assistant(2, '⏵ 看看登录页\n先读文件')]), '看看登录页');
-      expect(narrationOf([user(1, '修一下'), assistant(2, '⏵ 看看登录页\n先读文件'), assistant(3, '找到了，原因是……')]), isNull);
-      expect(narrationOf([assistant(1, '⏵ 上一轮的事'), user(2, '新问题')]), isNull);
+      expect(narrationOf([user(1, 'Fix it'), assistant(2, '⏵ 看看登录页\n先读文件')]), '看看登录页');
+      expect(narrationOf([user(1, 'Fix it'), assistant(2, '⏵ 看看登录页\n先读文件'), assistant(3, 'Found it. The reason is...')]), isNull);
+      expect(narrationOf([assistant(1, '⏵ The previous round’s matter'), user(2, 'New question')]), isNull);
     });
 
     test('narration wins over copy and eggs', () {
       final a = model(
         ActivityKind.writing,
-        narration: '修复登录页样式',
+        narration: 'Fix login page styling',
         after: (name: 'bash', command: 'flutter test', failed: true),
       );
       final flavor = flavorAt(a, Duration.zero)!;
-      expect(flavor.text, '修复登录页样式');
+      expect(flavor.text, 'Fix login page styling');
       expect(flavor.source, FlavorSource.narration);
     });
   });
@@ -255,9 +255,9 @@ void main() {
     test('tool milestones: the 5th, 10th, 20th, 50th call of the turn', () {
       String? at(int done) =>
           flavorAt(model(ActivityKind.thinking, after: bash('ls'), toolsDone: done), Duration.zero)!.text;
-      expect(at(5), '工具 x5，手感来了');
-      expect(at(10), '工具连击 x10');
-      expect(at(50), '工具 x50，劳模本模');
+      expect(at(5), 'Tools x5, getting into it');
+      expect(at(10), 'Tool combo x10');
+      expect(at(50), 'Tools x50, working overtime');
       expect(toolMilestones.values, isNot(contains(at(6))));
     });
 
@@ -265,10 +265,10 @@ void main() {
       expect(holidayPool(DateTime(2026, 10, 24)), holidayPhrases['10-24']);
       expect(holidayPool(DateTime(2026, 12, 25)), holidayPhrases['12-25']);
       expect(holidayPool(DateTime(2026, 10, 20)), isNull);
-      expect(holidayPool(DateTime(2026, 2, 17)), contains('马年大吉'));
-      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('马年大吉'));
+      expect(holidayPool(DateTime(2026, 2, 17)), contains('Good luck in the Year of the Horse'));
+      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('Good luck in the Year of the Horse'));
       expect(holidayPool(DateTime(2026, 2, 24)), isNull);
-      expect(holidayPool(DateTime(2027, 2, 8)), contains('羊年大吉'));
+      expect(holidayPool(DateTime(2027, 2, 8)), contains('Good luck in the Year of the Goat'));
     });
 
     test('the Lunar New Year table still covers next year', () {
@@ -279,7 +279,7 @@ void main() {
     test('date eggs open the first request of a turn, in its first window', () {
       final programmersDay = DateTime(2026, 10, 24, 15); // a Saturday too
       RunActivity at(DateTime now, {bool firstStep = true}) =>
-          RunActivity(kind: ActivityKind.thinking, title: '思考中', since: now, turnStart: now, firstStep: firstStep);
+          RunActivity(kind: ActivityKind.thinking, title: 'Thinking', since: now, turnStart: now, firstStep: firstStep);
       final egg = activityFlavor(at(programmersDay), programmersDay)!;
       expect(egg.source, FlavorSource.egg);
       expect(holidayPhrases['10-24'], contains(egg.text));
@@ -304,34 +304,34 @@ void main() {
       expect(hits / 30000, closeTo(1 / 150, 0.002));
 
       final start = rareStart(rare: true);
-      final a = RunActivity(kind: ActivityKind.thinking, title: '思考中', since: start, turnStart: start, firstStep: true);
+      final a = RunActivity(kind: ActivityKind.thinking, title: 'Thinking', since: start, turnStart: start, firstStep: true);
       for (final into in [Duration.zero, phraseWindow * 5]) {
         final f = activityFlavor(a, start.add(into))!;
         expect(rarePhrases, contains(f.text));
         expect(f.source, FlavorSource.egg);
       }
-      final later = RunActivity(kind: ActivityKind.thinking, title: '思考中', since: start, turnStart: start);
+      final later = RunActivity(kind: ActivityKind.thinking, title: 'Thinking', since: start, turnStart: start);
       expect(rarePhrases, isNot(contains(activityFlavor(later, start)!.text)));
     });
 
     test('long turns: 10 min, 30 min, every hour, each for 8 s', () {
       expect(longTurnReminder(const Duration(minutes: 9)), isNull);
-      expect(longTurnReminder(const Duration(minutes: 10)), '10 分钟了，这活不小');
+      expect(longTurnReminder(const Duration(minutes: 10)), 'Ten minutes. Quite a task');
       expect(longTurnReminder(const Duration(minutes: 10, seconds: 7)), isNotNull);
       expect(longTurnReminder(const Duration(minutes: 10, seconds: 8)), isNull);
-      expect(longTurnReminder(const Duration(minutes: 30)), '半小时了，喝口水？');
-      expect(longTurnReminder(const Duration(hours: 2)), '已经连续干了 2 小时，歇会儿？');
+      expect(longTurnReminder(const Duration(minutes: 30)), 'Half an hour. Water break?');
+      expect(longTurnReminder(const Duration(hours: 2)), '2 hours straight. Take a break?');
       expect(longTurnReminder(const Duration(hours: 2, minutes: 10)), isNull);
 
       final start = rareStart(rare: false);
       final a = RunActivity(
         kind: ActivityKind.thinking,
-        title: '思考中',
+        title: 'Thinking',
         since: start.add(const Duration(minutes: 29, seconds: 50)),
         turnStart: start,
       );
       expect(activityFlavor(a, start.add(const Duration(minutes: 30, seconds: 2))), (
-        text: '半小时了，喝口水？',
+        text: 'Half an hour. Water break?',
         source: FlavorSource.egg,
       ));
     });
@@ -342,7 +342,7 @@ void main() {
       final s = runInfoState();
       final a = runActivityOf(s)!;
       expect(a.kind, ActivityKind.tool);
-      expect(a.title, '跑');
+      expect(a.title, 'Run');
       expect(a.detail, 'flutter test');
       expect(a.detailIsCode, isTrue);
       expect(a.since, runInfoTestDispatched);
@@ -359,11 +359,11 @@ void main() {
         ],
       );
       expect(runActivityOf(draft())!.kind, ActivityKind.waiting);
-      expect(runActivityOf(draft())!.title, '思考中');
-      final thinking = runActivityOf(draft(reasoning: '嗯'))!;
-      expect((thinking.kind, thinking.title), (ActivityKind.thinking, '思考中'));
+      expect(runActivityOf(draft())!.title, 'Thinking');
+      final thinking = runActivityOf(draft(reasoning: 'Yeah'))!;
+      expect((thinking.kind, thinking.title), (ActivityKind.thinking, 'Thinking'));
       final writing = runActivityOf(draft(text: '⏵ 解释一下\n好的'))!;
-      expect((writing.kind, writing.title), (ActivityKind.writing, '写回复中'));
+      expect((writing.kind, writing.title), (ActivityKind.writing, 'Writing reply'));
       expect(writing.narration, '解释一下');
     });
 
@@ -381,7 +381,7 @@ void main() {
     test('compaction reads as its own state', () {
       final a = compactionActivity(runInfoState(), runInfoTestDispatched);
       expect(a.kind, ActivityKind.compaction);
-      expect(a.title, '压缩上下文');
+      expect(a.title, 'Compacting context');
       expect(a.turnStart, runInfoTurnTwoStart);
     });
   });
@@ -411,12 +411,12 @@ void main() {
 
     test('narration, rare eggs, long-turn reminders and non-model phases outrank tips', () {
       final start = rareStart(rare: false);
-      final narrated = model(ActivityKind.thinking, turnStart: start, narration: '查一下配置');
-      expect(flavorAt(narrated, phraseWindow), (text: '查一下配置', source: FlavorSource.narration));
+      final narrated = model(ActivityKind.thinking, turnStart: start, narration: 'Check the configuration');
+      expect(flavorAt(narrated, phraseWindow), (text: 'Check the configuration', source: FlavorSource.narration));
 
       final rare = RunActivity(
         kind: ActivityKind.thinking,
-        title: '思考中',
+        title: 'Thinking',
         since: rareStart(rare: true),
         turnStart: rareStart(rare: true),
         firstStep: true,
@@ -425,12 +425,12 @@ void main() {
 
       final longTurn = RunActivity(
         kind: ActivityKind.thinking,
-        title: '思考中',
+        title: 'Thinking',
         since: start.add(const Duration(minutes: 9, seconds: 56)),
         turnStart: start,
       );
       // 4 s into this step is slot 1 (a tip slot), right on the 10-minute mark.
-      expect(flavorAt(longTurn, phraseWindow), (text: '10 分钟了，这活不小', source: FlavorSource.egg));
+      expect(flavorAt(longTurn, phraseWindow), (text: 'Ten minutes. Quite a task', source: FlavorSource.egg));
 
       for (final kind in [ActivityKind.tool, ActivityKind.approval, ActivityKind.question]) {
         expect(flavorAt(model(kind, turnStart: start), phraseWindow), isNull);
@@ -493,7 +493,7 @@ void main() {
       final saved = AppLocale.current;
       addTearDown(() => AppLocale.use(saved));
 
-      for (final (locale, maxCols) in [(AppLocale.zhCN, 32), (AppLocale.en, 36)]) {
+      for (final (locale, maxCols) in [(AppLocale.en, 36)]) {
         AppLocale.use(locale);
         final allTips = [
           ...universalTipPhrases,

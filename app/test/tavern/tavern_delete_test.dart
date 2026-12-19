@@ -34,7 +34,7 @@ Future<void> _openAfterOneExchange(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
-  await _send(tester, '外面怎么了？');
+  await _send(tester, 'What is going on outside?');
   expect(find.textContaining('地下室', findRichText: true), findsWidgets);
 }
 
@@ -62,7 +62,7 @@ Future<void> _bringBack(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Long-presses [text] and picks 删除这条及以后.
+/// Long-presses [text] and picks Delete this and following.
 Future<void> _deleteFrom(WidgetTester tester, String text) async {
   await tester.longPress(find.textContaining(text, findRichText: true).last);
   await tester.pumpAndSettle();
@@ -71,76 +71,76 @@ Future<void> _deleteFrom(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('a few messages go at once, and 撤销 brings them back', (tester) async {
+  testWidgets('a few messages go at once, and Undo brings them back', (tester) async {
     await _openAfterOneExchange(tester);
 
     // Your line and her reply: two, gone without asking.
-    await _deleteFrom(tester, '外面怎么了');
+    await _deleteFrom(tester, 'What is going on outside');
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.textContaining('外面怎么了', findRichText: true), findsNothing);
+    expect(find.textContaining('What is going on outside', findRichText: true), findsNothing);
     expect(find.textContaining('地下室', findRichText: true), findsNothing);
-    expect(find.text('删掉了 2 条'), findsOneWidget);
+    expect(find.text('Deleted 2 messages'), findsOneWidget);
 
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets);
+    expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets);
     expect(find.textContaining('地下室', findRichText: true), findsWidgets);
   });
 
-  testWidgets('the last message alone is one; once 撤销 has gone, so has it', (tester) async {
+  testWidgets('the last message alone is one; once Undo has gone, so has it', (tester) async {
     await _openAfterOneExchange(tester);
     await _deleteFrom(tester, '地下室');
-    expect(find.text('删掉了 1 条'), findsOneWidget);
+    expect(find.text('Deleted 1 message'), findsOneWidget);
     await tester.pump(tavernUndoWindow + const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('撤销'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
     expect(find.textContaining('地下室', findRichText: true), findsNothing);
-    expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets);
+    expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets);
   });
 
   testWidgets('just this one asks first, and keeps what came after it', (tester) async {
     await _openAfterOneExchange(tester);
-    await tester.longPress(find.textContaining('外面怎么了', findRichText: true).last);
+    await tester.longPress(find.textContaining('What is going on outside', findRichText: true).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-deleteOne')));
     await tester.pumpAndSettle();
-    expect(find.text('只删除这一条消息？'), findsOneWidget);
-    expect(find.textContaining('不能撤销'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    expect(find.text('Delete just this message?'), findsOneWidget);
+    expect(find.textContaining("can't be undone"), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets); // kept
+    expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets); // kept
 
-    await tester.longPress(find.textContaining('外面怎么了', findRichText: true).last);
+    await tester.longPress(find.textContaining('What is going on outside', findRichText: true).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-menu-deleteOne')));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('外面怎么了', findRichText: true), findsNothing);
+    expect(find.textContaining('What is going on outside', findRichText: true), findsNothing);
     // Her reply stays, now after the greeting; no undo for this one.
     expect(find.textContaining('地下室', findRichText: true), findsWidgets);
-    expect(find.text('撤销'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
   });
 
   testWidgets('ten or more ask first, saying they can still be undone', (tester) async {
     await _openAfterOneExchange(tester);
-    for (final line in ['你是谁？', '这里是哪？', '有吃的吗？', '我能住一晚吗？']) {
+    for (final line in ['Who are you?', 'Where is this?', 'Is there food?', 'Can I stay one night?']) {
       await _send(tester, line);
     }
     // From your first line: five exchanges, ten messages.
-    await _bringBack(tester, '外面怎么了');
-    await _deleteFrom(tester, '外面怎么了');
-    expect(find.text('删除这 10 条消息？'), findsOneWidget);
-    expect(find.textContaining('几秒内可以撤销'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await _bringBack(tester, 'What is going on outside');
+    await _deleteFrom(tester, 'What is going on outside');
+    expect(find.text('Delete these 10 messages?'), findsOneWidget);
+    expect(find.textContaining('You can undo for a few seconds'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('外面怎么了', findRichText: true), findsWidgets); // kept
+    expect(find.textContaining('What is going on outside', findRichText: true), findsWidgets); // kept
 
-    await _bringBack(tester, '外面怎么了');
-    await _deleteFrom(tester, '外面怎么了');
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _bringBack(tester, 'What is going on outside');
+    await _deleteFrom(tester, 'What is going on outside');
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('外面怎么了', findRichText: true), findsNothing);
-    expect(find.text('删掉了 10 条'), findsOneWidget);
+    expect(find.textContaining('What is going on outside', findRichText: true), findsNothing);
+    expect(find.text('Deleted 10 messages'), findsOneWidget);
   });
 }

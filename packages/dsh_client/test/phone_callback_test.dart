@@ -36,7 +36,7 @@ const _written = DshPhoneResult(
   evidence: DshPhoneEvidence.unknown,
   dispatched: true,
   code: 'clipboard_written',
-  message: '已写入剪贴板',
+  message: 'Written to clipboard',
 );
 
 class _Host {
@@ -278,7 +278,7 @@ void main() {
           'evidence': 'unknown',
           'dispatched': false,
           'code': 'user_stopped',
-          'message': '已停止',
+          'message': 'Stopped',
         },
       });
     };
@@ -292,7 +292,7 @@ void main() {
       evidence: DshPhoneEvidence.userConfirmed,
       dispatched: true,
       code: 'user_confirmed',
-      message: '已继续',
+      message: 'Resumed',
     );
     final receipt = await client.report(claim, confirmation);
     expect(receipt.accepted, isFalse);

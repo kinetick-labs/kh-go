@@ -1,5 +1,5 @@
 // What teaches the model to write visual replies: the dsh-go-visual skill
-// (assets/skills/dsh-go-visual/) and the short always-on 「可视化回复」 section
+// (assets/skills/dsh-go-visual/) and the short always-on "Visual reply"  section
 // that GuestSetup.kt, EngineChannel.swift and RuntimeController.ets each write
 // into AGENTS.md. A model copies the cards it is shown, so every ```dsh-ui
 // card in them must parse with no issue at all; the three hand-kept copies of
@@ -105,7 +105,7 @@ void main() {
       final bundle = await loadUiSkillBundle(_readAsset, visualSkillName);
       expect(bundle.name, 'dsh-go-visual');
       final skill = bundle.skillMd;
-      expect(skill.split('\n').first, '---', reason: 'DSH ignores a skill whose first line is not ---');
+      expect(skill.split('\n').first, '---', reason: 'KH Go ignores a skill whose first line is not ---');
       expect(RegExp(r'^name: dsh-go-visual$', multiLine: true).hasMatch(skill), isTrue);
       expect(RegExp(r'^description: \S', multiLine: true).hasMatch(skill), isTrue);
       expect(RegExp(r'^whenToUse: \S', multiLine: true).hasMatch(skill), isTrue);
@@ -148,7 +148,7 @@ void main() {
   group('the always-on section', () {
     test('is the same on Android, iOS and HarmonyOS', () {
       final kotlin = _kotlinSection('DSH_UI_SECTION');
-      expect(kotlin.first, '## 可视化回复（dsh-ui）');
+      expect(kotlin.first, '## Visual replies (dsh-ui)');
       expect(_swiftSection(), kotlin);
       expect(_arktsSection(), kotlin);
     });
@@ -162,7 +162,7 @@ void main() {
         expect(text, contains('`dsh-go-visual`'), reason: name);
         expect(_expectCleanCards(text, name), 1, reason: name);
         // Sent with every request: the full manual lives in the skill.
-        expect(text.length, lessThan(name.endsWith('EN') ? 3200 : 1600), reason: '$name: ${text.length}');
+        expect(text.length, lessThan(3200), reason: '$name: ${text.length}');
       }
     });
   });

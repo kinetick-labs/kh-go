@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// How long a one-line confirmation (「已复制」「已保存」) stays up, enter and
+/// How long a one-line confirmation ("Copied", "Saved") stays up, enter and
 /// exit animation not counted. Longer text gets a little more, up to
 /// [kBriefNoticeMaxDuration], so a saved-to path can still be read.
 ///
@@ -40,13 +40,13 @@ SnackBar briefNoticeBar(String text, {EdgeInsetsGeometry? margin}) => SnackBar(
 
 extension BriefNotice on ScaffoldMessengerState {
   /// Shows [text] as a brief confirmation, taking the place of whatever is
-  /// up: tapping 复制 twice doesn't queue two.
+  /// up: tapping Copy twice doesn't queue two.
   void showBriefNotice(String text) {
     removeCurrentSnackBar();
     showSnackBar(briefNoticeBar(text));
   }
 
-  /// [text] with 撤销 for exactly [window], put up at once in place of
+  /// [text] with Undo for exactly [window], put up at once in place of
   /// anything shown or queued, so the notice and the undo window end
   /// together.
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoNotice(

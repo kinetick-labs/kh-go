@@ -1,4 +1,4 @@
-// 手机操控 → 本机连接 (iOS): the pairing record, the developer connection switch, connection
+// Phone control → Local connection (iOS): the pairing record, the developer connection switch, connection
 // checks and the developer disk image, through lib/phone/ios_phone_link.dart. The native side
 // asks the user every question itself; this only starts each step and shows what came back.
 

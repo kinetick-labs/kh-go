@@ -61,19 +61,19 @@ void main() {
 
     test('nothing worth keeping: a dated name', () {
       expect(galleryFileName(null, 'image/png', now: now), 'DSH_20261024_153012.png');
-      expect(galleryFileName('图片', 'image/gif', now: now), 'DSH_20261024_153012.gif');
+      expect(galleryFileName('image', 'image/gif', now: now), 'DSH_20261024_153012.gif');
       expect(galleryFileName('  ', 'image/jpeg', now: now), 'DSH_20261024_153012.jpg');
     });
 
     test('UTF-16 cap never splits a supplementary character', () {
-      final prefix = '图' * 79;
+      final prefix = 'a' * 79;
       final name = galleryFileName('$prefix😀.png', 'image/png');
       expect(utf8.decode(utf8.encode(name)), name, reason: 'a valid title must remain valid through UTF-8');
       expect(name, '$prefix.png');
     });
 
     test('UTF-16 cap preserves complete pairs and the original size budget', () {
-      final prefix = '图' * 78;
+      final prefix = 'a' * 78;
       expect(galleryFileName('$prefix😀suffix.png', 'image/png'), '$prefix😀.png');
       expect(galleryFileName('${'图' * 81}.webp', 'image/webp'), '${'图' * 80}.webp');
       expect(galleryFileName('${'a' * 81}.jpeg', 'image/jpeg'), '${'a' * 80}.jpg');
@@ -133,9 +133,9 @@ void main() {
 
   group('saveToGallery', () {
     test('sends the bytes, the name and the type; returns the place', () async {
-      final calls = _mockMedia((_) async => 'Pictures/DSH Go/chart.png');
+      final calls = _mockMedia((_) async => 'Pictures/KH Go/chart.png');
       final where = await saveToGallery(const MediaChannel(), _png, name: 'chart.png');
-      expect(where, 'Pictures/DSH Go/chart.png');
+      expect(where, 'Pictures/KH Go/chart.png');
       expect(calls.single.method, 'saveImage');
       final args = calls.single.arguments as Map;
       expect(args['name'], 'chart.png');
@@ -193,11 +193,11 @@ void main() {
         return saved;
       }
 
-      for (final (os, place) in [('android', 'Pictures/DSH Go/a.png'), ('ohos', 'file://media/Photo/1/a.png')]) {
+      for (final (os, place) in [('android', 'Pictures/KH Go/a.png'), ('ohos', 'file://media/Photo/1/a.png')]) {
         testWidgets('$os: saved says so, whatever the place looks like', (tester) async {
           _mockMedia((_) async => place);
           expect(await save(tester, os), isTrue);
-          expect(find.text('已保存到相册'), findsOneWidget);
+          expect(find.text('Saved to Photos'), findsOneWidget);
           expect(find.textContaining('file://'), findsNothing);
           await tester.pumpAndSettle(const Duration(seconds: 3));
         });
@@ -205,31 +205,31 @@ void main() {
         testWidgets('$os: a real failure still says so', (tester) async {
           _mockMedia((_) async => throw PlatformException(code: 'failed'));
           expect(await save(tester, os), isFalse);
-          expect(find.text('保存失败，请重试'), findsOneWidget);
+          expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
           await tester.pumpAndSettle(const Duration(seconds: 5));
         });
       }
 
       testWidgets('ohos: backing out of the album window reads as nothing, neither failed nor saved', (tester) async {
-        _mockMedia((_) async => throw PlatformException(code: 'cancelled', message: '保存图片已取消。'));
+        _mockMedia((_) async => throw PlatformException(code: 'cancelled', message: 'Saving image canceled.'));
         expect(await save(tester, 'ohos'), isFalse);
         expect(find.byType(SnackBar), findsNothing);
       });
     });
 
     test('UTF-16 cap does not send a replacement character through the media channel', () async {
-      final prefix = '图' * 79;
+      final prefix = 'a' * 79;
       final expected = '$prefix.png';
       final calls = _mockMedia((call) async {
         final args = call.arguments as Map;
-        return 'Pictures/DSH Go/${args['name']}';
+        return 'Pictures/KH Go/${args['name']}';
       });
       final where = await saveToGallery(const MediaChannel(), _png, name: '$prefix😀.png');
       final args = calls.single.arguments as Map;
       expect(args['name'], expected);
       expect(args['bytes'], _png);
       expect(args['mime'], 'image/png');
-      expect(where, 'Pictures/DSH Go/$expected');
+      expect(where, 'Pictures/KH Go/$expected');
     });
   });
 
@@ -247,35 +247,35 @@ void main() {
       );
     }
 
-    testWidgets('saved: 已保存到相册, and the key shows a tick for a moment', (tester) async {
-      _mockMedia((_) async => 'Pictures/DSH Go/chart.png');
+    testWidgets('saved: Saved to gallery, and the key shows a tick for a moment', (tester) async {
+      _mockMedia((_) async => 'Pictures/KH Go/chart.png');
       await pumpButton(tester);
-      await tester.tap(find.byTooltip('保存到相册'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester, 2);
-      expect(find.text('已保存到相册'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
       expect(find.byIcon(AppIcons.done), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       expect(find.byIcon(AppIcons.save), findsOneWidget);
     });
 
-    testWidgets('refused storage: the reason and 去设置', (tester) async {
+    testWidgets('refused storage: the reason and Go to settings', (tester) async {
       final calls = _mockMedia((call) async {
         if (call.method == 'openSettings') return true;
         throw PlatformException(code: 'permission');
       });
       await pumpButton(tester);
-      await tester.tap(find.byTooltip('保存到相册'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester, 2);
-      expect(find.text('没有存储权限，未能保存'), findsOneWidget);
+      expect(find.text('Couldn’t save. Storage access is off.'), findsOneWidget);
       expect(find.byIcon(AppIcons.done), findsNothing);
       await pumpFrames(tester);
-      await tester.tap(find.text('去设置'));
+      await tester.tap(find.text('Open settings'));
       await tester.pump();
       expect([for (final c in calls) c.method], ['saveImage', 'openSettings']);
     });
 
     testWidgets('long-press menu: save goes through the same path', (tester) async {
-      final calls = _mockMedia((_) async => 'Pictures/DSH Go/chart.png');
+      final calls = _mockMedia((_) async => 'Pictures/KH Go/chart.png');
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -286,19 +286,19 @@ void main() {
                 child: TextButton(
                   onPressed: () =>
                       showImageActions(context, image: MemoryImage(_png), load: () async => _png, name: 'chart.png'),
-                  child: const Text('长按'),
+                  child: const Text('Long press'),
                 ),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('长按'));
+      await tester.tap(find.text('Long press'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('保存到相册'));
+      await tester.tap(find.text('Save to Photos'));
       await pumpFrames(tester);
       expect(calls.single.method, 'saveImage');
-      expect(find.text('已保存到相册'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
     });
   });
 }

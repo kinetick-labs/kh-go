@@ -74,7 +74,7 @@ class _Gate extends LocalRootController {
 }
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   List<Override> rooted({required bool unlocked}) => [
     operatingSystemProvider.overrideWithValue('android'),
@@ -108,7 +108,7 @@ void main() {
 
   testWidgets('the complete APK defaults to normal install and selecting Shizuku does not authorize or install', (tester) async {
     final update = await pump(tester, _ready());
-    expect(find.text('正常安装（默认）'), findsOneWidget);
+    expect(find.text('Normal installation (default)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('update-route-system')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shizuku').last);
@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('update-authorize-shizuku')));
     await tester.pump();
     expect(update.calls, ['status', 'permission']);
-    expect(find.textContaining('授权 Shizuku 不等于直接安装'), findsOneWidget);
+    expect(find.textContaining('Authorizing Shizuku doesn’t approve installation'), findsOneWidget);
   });
 
   for (final phase in [UpdateTaskPhase.ready, UpdateTaskPhase.needsPermission, UpdateTaskPhase.failed]) {
@@ -129,7 +129,7 @@ void main() {
         installRoute: UpdateInstallRoute.adb,
         problem: () => phase == UpdateTaskPhase.failed ? UpdateProblem.installFailed : null,
       ));
-      final label = phase == UpdateTaskPhase.failed ? '重试' : '安装';
+      final label = phase == UpdateTaskPhase.failed ? 'Retry' : 'Install';
       final submit = tester.widget<FilledButton>(find.widgetWithText(FilledButton, label)).onPressed!;
       final field = find.byKey(const ValueKey('update-adb-port'));
       for (final invalid in ['0', '65536', '9' * 48]) {
@@ -149,13 +149,13 @@ void main() {
     final update = await pump(tester, _ready(pending: const SelfUpdatePending(
       state: SelfUpdatePendingState.unknown, backend: UpdateInstallRoute.adb, versionCode: 2, canAcknowledge: true,
     )));
-    expect(find.text('安装结果未知'), findsOneWidget);
-    expect(find.text('重试'), findsNothing);
+    expect(find.text('Installation outcome unknown'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     expect(find.byKey(const ValueKey('update-system-installer')), findsNothing);
     expect(find.byKey(const ValueKey('update-route-system')), findsNothing);
-    expect(find.textContaining('不会取消系统安装'), findsOneWidget);
-    await tester.ensureVisible(find.text('读取实际安装状态'));
-    await tester.tap(find.text('读取实际安装状态'));
+    expect(find.textContaining('without cancelling the system install'), findsOneWidget);
+    await tester.ensureVisible(find.text('Read actual installed state'));
+    await tester.tap(find.text('Read actual installed state'));
     await tester.pump();
     await tester.ensureVisible(find.byKey(const ValueKey('update-end-waiting')));
     await tester.tap(find.byKey(const ValueKey('update-end-waiting')));
@@ -168,7 +168,7 @@ void main() {
       state: SelfUpdatePendingState.pending, backend: UpdateInstallRoute.adb, versionCode: 2, canAcknowledge: true,
     )));
     expect(find.byKey(const ValueKey('update-end-waiting')), findsNothing);
-    expect(find.text('读取实际安装状态'), findsOneWidget);
+    expect(find.text('Read actual installed state'), findsOneWidget);
   });
 
   testWidgets('startup recovery without a cached offer still shows actual current version and read controls in English', (tester) async {

@@ -30,7 +30,7 @@ void main() {
   setUpAll(loadTestFonts);
 
   testWidgets('sweeps after the lead, then rests with its ticker stopped', (tester) async {
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考中', active: true)]));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking', active: true)]));
     expect(find.byType(ShaderMask), findsNothing);
     expect(tester.binding.transientCallbackCount, 0);
 
@@ -39,11 +39,11 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
 
     await _advance(tester, const Duration(milliseconds: 2));
-    expect(_maskOver('思考中'), findsOneWidget);
+    expect(_maskOver('Thinking'), findsOneWidget);
     expect(tester.binding.transientCallbackCount, 1);
 
     await tester.pump(const Duration(milliseconds: 500));
-    expect(_maskOver('思考中'), findsOneWidget);
+    expect(_maskOver('Thinking'), findsOneWidget);
 
     // Sweep over: the 3 s rest asks for no frames, and no layer stays behind.
     await tester.pump(const Duration(milliseconds: 501));
@@ -57,24 +57,24 @@ void main() {
 
     // 4 s after the first one, the next.
     await _advance(tester, const Duration(milliseconds: 150));
-    expect(_maskOver('思考中'), findsOneWidget);
+    expect(_maskOver('Thinking'), findsOneWidget);
     expect(tester.binding.transientCallbackCount, 1);
   });
 
   testWidgets('rests in the plain label colour and masks only the label', (tester) async {
-    await tester.pumpWidget(testApp(const Scaffold(body: Center(child: ThinkingLabel('思考中', active: true)))));
-    final colors = Theme.of(tester.element(find.text('思考中'))).colorScheme;
-    expect(tester.widget<Text>(find.text('思考中')).style?.color, colors.onSurfaceVariant);
+    await tester.pumpWidget(testApp(const Scaffold(body: Center(child: ThinkingLabel('Thinking', active: true)))));
+    final colors = Theme.of(tester.element(find.text('Thinking'))).colorScheme;
+    expect(tester.widget<Text>(find.text('Thinking')).style?.color, colors.onSurfaceVariant);
 
     await _advance(tester, const Duration(milliseconds: 601));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(tester.widget<ShaderMask>(_maskOver('思考中')).blendMode, BlendMode.srcIn);
+    expect(tester.widget<ShaderMask>(_maskOver('Thinking')).blendMode, BlendMode.srcIn);
     final boundary = find.ancestor(of: find.byType(ShaderMask), matching: find.byType(RepaintBoundary)).first;
-    expect(tester.getSize(boundary), tester.getSize(find.text('思考中')));
+    expect(tester.getSize(boundary), tester.getSize(find.text('Thinking')));
   });
 
   testWidgets('animations off: still text, no timer, no mask, no boundary', (tester) async {
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考中', active: true)], reduced: true));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking', active: true)], reduced: true));
     await _advance(tester, const Duration(milliseconds: 601));
     expect(find.byType(ShaderMask), findsNothing);
     expect(find.byType(RepaintBoundary), findsNothing);
@@ -85,19 +85,19 @@ void main() {
   });
 
   testWidgets('turning animations off mid-sweep stops at the plain label', (tester) async {
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考中', active: true)]));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking', active: true)]));
     await _advance(tester, const Duration(milliseconds: 601));
     expect(find.byType(ShaderMask), findsOneWidget);
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考中', active: true)], reduced: true));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking', active: true)], reduced: true));
     await tester.pump();
     expect(find.byType(ShaderMask), findsNothing);
     expect(tester.binding.transientCallbackCount, 0);
   });
 
   testWidgets('a finished row stops at once and carries nothing', (tester) async {
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考中', active: true)]));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking', active: true)]));
     await _advance(tester, const Duration(milliseconds: 601));
-    await tester.pumpWidget(_labels([const ThinkingLabel('思考')]));
+    await tester.pumpWidget(_labels([const ThinkingLabel('Thinking')]));
     await tester.pump();
     expect(find.byType(ShaderMask), findsNothing);
     expect(find.byType(RepaintBoundary), findsNothing);
@@ -109,50 +109,50 @@ void main() {
   testWidgets('only one sweeps at a time: the newest, then the one still thinking', (tester) async {
     await tester.pumpWidget(
       _labels([
-        const ThinkingLabel('甲', key: ValueKey('a'), active: true),
-        const ThinkingLabel('乙', key: ValueKey('b')),
+        const ThinkingLabel('A', key: ValueKey('a'), active: true),
+        const ThinkingLabel('B', key: ValueKey('b')),
       ]),
     );
     await _advance(tester, const Duration(milliseconds: 601));
-    expect(_maskOver('甲'), findsOneWidget);
+    expect(_maskOver('A'), findsOneWidget);
 
-    // 乙 starts thinking 300 ms into 甲's sweep and takes over when it first sweeps.
+    // B starts thinking 300 ms into A's sweep and takes over when it first sweeps.
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpWidget(
       _labels([
-        const ThinkingLabel('甲', key: ValueKey('a'), active: true),
-        const ThinkingLabel('乙', key: ValueKey('b'), active: true),
+        const ThinkingLabel('A', key: ValueKey('a'), active: true),
+        const ThinkingLabel('B', key: ValueKey('b'), active: true),
       ]),
     );
     await _advance(tester, const Duration(milliseconds: 601));
-    expect(_maskOver('乙'), findsOneWidget);
-    expect(_maskOver('甲'), findsNothing);
+    expect(_maskOver('B'), findsOneWidget);
+    expect(_maskOver('A'), findsNothing);
     expect(find.byType(ShaderMask), findsOneWidget);
 
-    // 甲's next turn comes and goes untouched while 乙 holds it.
+    // A's next turn comes and goes untouched while B holds it.
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-      expect(_maskOver('甲'), findsNothing, reason: 'at ${i * 100} ms');
+      expect(_maskOver('A'), findsNothing, reason: 'at ${i * 100} ms');
     }
 
-    // 乙 finishes: 甲 sweeps again on its next beat.
+    // B finishes: A sweeps again on its next beat.
     await tester.pumpWidget(
       _labels([
-        const ThinkingLabel('甲', key: ValueKey('a'), active: true),
-        const ThinkingLabel('乙', key: ValueKey('b')),
+        const ThinkingLabel('A', key: ValueKey('a'), active: true),
+        const ThinkingLabel('B', key: ValueKey('b')),
       ]),
     );
     var swept = false;
     for (var i = 0; i < 45 && !swept; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-      swept = _maskOver('甲').evaluate().isNotEmpty;
+      swept = _maskOver('A').evaluate().isNotEmpty;
     }
     expect(swept, isTrue);
-    expect(_maskOver('乙'), findsNothing);
+    expect(_maskOver('B'), findsNothing);
   });
 
   testWidgets('growing reasoning leaves the header alone and updates the ticker', (tester) async {
-    final thought = ValueNotifier('推');
+    final thought = ValueNotifier('push');
     addTearDown(thought.dispose);
     await tester.pumpWidget(
       testApp(
@@ -166,11 +166,11 @@ void main() {
     );
     final labels = {tester.widget<ThinkingLabel>(find.byType(ThinkingLabel))};
     for (var i = 0; i < 20; i++) {
-      thought.value += '理';
+      thought.value += 'reason';
       await tester.pump(const Duration(milliseconds: 32));
       labels.add(tester.widget<ThinkingLabel>(find.byType(ThinkingLabel)));
     }
-    expect(tester.widget<ThinkingTicker>(find.byType(ThinkingTicker)).text, '推${'理' * 20}');
+    expect(tester.widget<ThinkingTicker>(find.byType(ThinkingTicker)).text, 'push${'reason' * 20}');
     expect(labels, hasLength(1));
     await tester.pumpWidget(const SizedBox());
   });
@@ -180,7 +180,7 @@ void main() {
     (tester) async {
       Widget pill(bool active) => testApp(
         Scaffold(
-          body: ThinkingPill(reasoning: '第一段\n第二段', active: active, streaming: active),
+          body: ThinkingPill(reasoning: 'First paragraph\nSecond paragraph', active: active, streaming: active),
         ),
       );
       await tester.pumpWidget(pill(true));

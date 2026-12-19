@@ -1,4 +1,4 @@
-// 故事书: hand the story on. The whole of it as a book (EPUB for reading
+// Storybook: hand the story on. The whole of it as a book (EPUB for reading
 // apps, or plain text), or its latest lines as one long image to save or
 // share. The image is drawn here, the books in lib/tavern/tavern_storybook.dart.
 

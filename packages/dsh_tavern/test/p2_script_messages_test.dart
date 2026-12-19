@@ -1074,7 +1074,7 @@ void main() {
     h.expectNoGeneration();
   });
 
-  test('an added swipe inherits its target full state without repeating DSH rules or inventing a model run', () async {
+  test('an added swipe inherits its target full state without repeating KH Go rules or inventing a model run', () async {
     final h = await ScriptFixture.open();
     final character = await h.card('State pages', greeting: 'S', extensions: scriptStateExtension());
     final chat = await h.engine.createChat(character);

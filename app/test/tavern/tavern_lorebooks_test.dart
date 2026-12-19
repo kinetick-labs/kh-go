@@ -20,13 +20,13 @@ final _world = jsonEncode({
   'entries': {
     '0': {
       'uid': 0,
-      'key': ['雨镇'],
-      'content': '镇上的雨下了三天。',
+      'key': ['Rain Town'],
+      'content': 'It rained in town for three days.',
     },
     '1': {
       'uid': 1,
-      'key': ['地下室'],
-      'content': '地下室锁着。',
+      'key': ['Basement'],
+      'content': 'The basement is locked.',
     },
   },
 });
@@ -87,44 +87,44 @@ void main() {
 
   testWidgets('an ST lorebook imports named after its file, with its entries counted', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('雨镇.json', _world)]);
+    await _open(tester, tavern, picked: [_file('Rain Town.json', _world)]);
     await _import(tester);
     final books = await tavern.listLorebooks();
-    expect(books.single.name, '雨镇');
-    expect(find.text('已导入「雨镇」，2 条'), findsOneWidget);
-    expect(find.text('2 条'), findsOneWidget);
+    expect(books.single.name, 'Rain Town');
+    expect(find.text('Imported “Rain Town”, 2 entries'), findsOneWidget);
+    expect(find.text('2 entries'), findsOneWidget);
   });
 
   testWidgets('a lorebook is used in every chat, then not; exported as it is', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    final shared = await _open(tester, tavern, picked: [_file('雨镇.json', _world)]);
+    final shared = await _open(tester, tavern, picked: [_file('Rain Town.json', _world)]);
     await _import(tester);
     final id = (await tavern.listLorebooks()).single.id;
     final row = find.byKey(ValueKey('tavern-lorebook-$id'));
 
-    await _act(tester, id, '对所有对话生效');
+    await _act(tester, id, 'Use in every chat');
     expect(await _global(tavern), [id]);
-    expect(find.descendant(of: row, matching: find.text('全局')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Global')), findsOneWidget);
 
-    await _act(tester, id, '不再对所有对话生效');
+    await _act(tester, id, 'Stop using in every chat');
     expect(await _global(tavern), isEmpty);
-    expect(find.descendant(of: row, matching: find.text('全局')), findsNothing);
+    expect(find.descendant(of: row, matching: find.text('Global')), findsNothing);
 
-    await _act(tester, id, '导出世界书');
-    expect(shared.single.single.fileName, '雨镇.json');
-    expect(utf8.decode(shared.single.single.bytes), contains('地下室锁着'));
+    await _act(tester, id, 'Export lorebook');
+    expect(shared.single.single.fileName, 'Rain Town.json');
+    expect(utf8.decode(shared.single.single.bytes), contains('The basement is locked'));
   });
 
   testWidgets('deleting asks first, and takes it out of every chat too', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('雨镇.json', _world)]);
+    await _open(tester, tavern, picked: [_file('Rain Town.json', _world)]);
     await _import(tester);
     final id = (await tavern.listLorebooks()).single.id;
-    await _act(tester, id, '对所有对话生效');
+    await _act(tester, id, 'Use in every chat');
 
-    await _act(tester, id, '删除世界书');
-    expect(find.text('删除世界书「雨镇」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _act(tester, id, 'Delete lorebook');
+    expect(find.text('Delete the lorebook “Rain Town”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await tavern.listLorebooks(), isEmpty);
     expect(await _global(tavern), isEmpty);
@@ -132,9 +132,9 @@ void main() {
 
   testWidgets('a file that is not a lorebook says it could not be imported', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('预设.json', '{"temperature": 1}')]);
+    await _open(tester, tavern, picked: [_file('Preset.json', '{"temperature": 1}')]);
     await _import(tester);
     expect(await tavern.listLorebooks(), isEmpty);
-    expect(find.textContaining('没能导入'), findsOneWidget);
+    expect(find.textContaining("Couldn't import"), findsOneWidget);
   });
 }

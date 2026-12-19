@@ -7,15 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const serviceReason = '引擎服务未就绪，请查看日志或导出诊断包';
-  const operationReason = '引擎暂无法执行此操作，请查看日志';
+  const serviceReason = 'Engine service isn’t ready. Check logs or export diagnostics.';
+  const operationReason = 'Engine can’t run this right now. Check the engine logs.';
   const privateMessage = 'expected number >= private-key read-only no longer /private/profile';
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
   });
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   // The main45 real Host probe with duplicate workspace paths returned this
   // error for session/create. HTTP login had succeeded. No credentials or
@@ -27,7 +27,7 @@ void main() {
       'details': {'endpoint': 'session/create'},
     });
     expect(engineErrorReason(error), serviceReason);
-    expect(chatErrorText(error, action: '新建对话失败'), '新建对话失败：$serviceReason');
+    expect(chatErrorText(error, action: 'Failed to create conversation'), 'Failed to create conversation: $serviceReason');
     expect(describeSettingsError(error), serviceReason);
   });
 
@@ -39,7 +39,7 @@ void main() {
     test('$code takes precedence over private settings message guesses', () {
       final error = DshRemoteException(code, privateMessage, {'token': 'test-secret'});
       expect(engineErrorReason(error), serviceReason);
-      expect(chatErrorText(error, action: '提交失败'), '提交失败：$serviceReason');
+      expect(chatErrorText(error, action: 'Submission failed'), 'Submission failed: $serviceReason');
       expect(describeSettingsError(error), serviceReason);
       expect(describeSettingsError(error), isNot(contains('private-key')));
       expect(describeSettingsError(error), isNot(contains('test-secret')));
@@ -54,7 +54,7 @@ void main() {
     test('$code does not guess the engine version or a transient network failure', () {
       final error = DshRemoteException(code, privateMessage);
       expect(engineErrorReason(error), operationReason);
-      expect(chatErrorText(error, action: '提交失败'), '提交失败：$operationReason');
+      expect(chatErrorText(error, action: 'Submission failed'), 'Submission failed: $operationReason');
       expect(describeSettingsError(error), operationReason);
     });
   }
@@ -89,7 +89,7 @@ void main() {
     test('$code keeps the neutral page fallback without exposing raw details', () {
       final error = DshRemoteException(code, 'unclassified private-value');
       expect(engineErrorReason(error), isNull);
-      expect(chatErrorText(error, action: '提交失败'), '提交失败');
+      expect(chatErrorText(error, action: 'Submission failed'), 'Submission failed');
       expect(describeSettingsError(error), appL10n.stateSettingsRejected);
     });
   }

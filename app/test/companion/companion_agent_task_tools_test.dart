@@ -167,7 +167,7 @@ class _Archive {
     source = memory.store.submitMessage(
       id: 'actual-user-source',
       sessionId: memory.store.lightSessionId,
-      text: 'Bring 带伞 and 带钥匙; 青桥美术馆 needs checking. Address: 上海市黄浦区人民大道 201 号. Please use the selected originals.',
+      text: 'Bring an umbrella and Bring the keys; 青桥美术馆 needs checking. Address: 上海市黄浦区人民大道 201 号. Please use the selected originals.',
       saidAtUtc: _now,
       offsetMinutes: 480,
       zoneId: 'Asia/Shanghai',
@@ -177,7 +177,7 @@ class _Archive {
       memory: memory,
       source: source,
       isCurrent: () => current,
-      forgottenNotice: '已忘记。',
+      forgottenNotice: 'Forgotten.',
       onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) {},
     );
   }
@@ -323,7 +323,7 @@ void main() {
       const call = CompanionAgentToolCall(
         id: 'first',
         name: 'reminder',
-        input: {'operation': 'create', 'text': '带伞', 'localDate': '2026-11-22', 'localTime': '08:00'},
+        input: {'operation': 'create', 'text': 'Bring an umbrella', 'localDate': '2026-11-22', 'localTime': '08:00'},
       );
       final first = tools.execute(call);
       try {
@@ -333,7 +333,7 @@ void main() {
           const CompanionAgentToolCall(
             id: 'first',
             name: 'reminder',
-            input: {'operation': 'create', 'text': '带钥匙', 'localDate': '2026-11-22', 'localTime': '08:00'},
+            input: {'operation': 'create', 'text': 'Bring the keys', 'localDate': '2026-11-22', 'localTime': '08:00'},
           ),
         );
         expect(conflict.isError, isTrue);
@@ -345,7 +345,7 @@ void main() {
         expect(saved['room_mode'], 'light');
         expect(saved['host_key'], isNull);
         expect(saved['source_session_id'], archive.source['session_id']);
-        expect(saved['reminder_text'], '带伞');
+        expect(saved['reminder_text'], 'Bring an umbrella');
         expect(saved['zone_id'], 'Asia/Shanghai');
         expect(nativeCalls.where((entry) => entry.method == 'wake'), hasLength(1));
         expect(_body(await tools.execute(call)), containsPair('replayed', true));
@@ -354,7 +354,7 @@ void main() {
           const CompanionAgentToolCall(
             id: 'second-round',
             name: 'reminder',
-            input: {'operation': 'create', 'text': '带钥匙', 'localDate': '2026-11-22', 'localTime': '09:00'},
+            input: {'operation': 'create', 'text': 'Bring the keys', 'localDate': '2026-11-22', 'localTime': '09:00'},
           ),
         );
         final firstReceipt = archive.memory.store.agentToolCall(turnId: archive.memoryTools.turnId, callId: 'first')!;
@@ -433,7 +433,7 @@ void main() {
         name: 'reminder',
         input: {
           'operation': 'create',
-          'text': '带伞',
+          'text': 'Bring an umbrella',
           'localDate': '2027-11-07',
           'localTime': '01:30',
           'zoneId': 'America/New_York',
@@ -450,7 +450,7 @@ void main() {
     final wording = CompanionAgentToolCall(
       id: 'overlap-wording',
       name: 'reminder',
-      input: {'operation': 'amend', 'taskId': id, 'expectedTaskRev': 1, 'text': '带钥匙'},
+      input: {'operation': 'amend', 'taskId': id, 'expectedTaskRev': 1, 'text': 'Bring the keys'},
     );
     final amended = await tools.execute(wording);
     expect(amended.isError, isFalse);
@@ -458,7 +458,7 @@ void main() {
     expect(_body(amended)['receiptError'], isNull);
     final after = archive.memory.store.task(id)!;
     expect(after['task_rev'], 2);
-    expect(after['reminder_text'], '带钥匙');
+    expect(after['reminder_text'], 'Bring the keys');
     expect(after['state'], 'queued');
     expect(after['wait_reason'], isNull);
     for (final field in ['local_date', 'local_time', 'zone_id', 'offset_seconds', 'epoch_ms']) {
@@ -504,7 +504,7 @@ void main() {
     const pending = CompanionAgentToolCall(
       id: 'old-pending',
       name: 'reminder',
-      input: {'operation': 'create', 'text': '带伞', 'localDate': '2026-11-22', 'localTime': '08:00'},
+      input: {'operation': 'create', 'text': 'Bring an umbrella', 'localDate': '2026-11-22', 'localTime': '08:00'},
     );
     archive.memory.store.reserveAgentTaskCall(
       turnId: archive.memoryTools.turnId,
@@ -549,12 +549,12 @@ void main() {
             expect((_body(pending)['task']! as Map)['result'], isNull);
             return _json({
               'results': [
-                {'url': 'https://museum.example/notice', 'title': '青桥美术馆馆方公告', 'snippet': '搜索摘要', 'date': '2026-11-20'},
+                {'url': 'https://museum.example/notice', 'title': '青桥美术馆馆方公告', 'snippet': 'Search snippet', 'date': '2026-11-20'},
               ],
             });
           }
           if (request.url.path.endsWith('/fetch')) {
-            return _json({'title': '馆方公告', 'content': '2026-11-21临时闭馆一天。'});
+            return _json({'title': 'Official announcement', 'content': 'Temporarily closed for one day on 2026-11-21.'});
           }
           final saved = archive.memory.store.tasks().single;
           final fetch = archive.memory.store
@@ -562,10 +562,10 @@ void main() {
               .singleWhere((row) => row['kind'] == 'fetch');
           return _answer({
             'status': 'done',
-            'conclusion': '所问日期临时闭馆。',
+            'conclusion': 'Temporarily closed on the date asked about.',
             'applicable_date': '2026-11-21',
             'evidence': [
-              {'fetchRequestId': fetch['request_id'], 'quote': '2026-11-21临时闭馆一天。'},
+              {'fetchRequestId': fetch['request_id'], 'quote': 'Temporarily closed for one day on 2026-11-21.'},
             ],
           });
         }),
@@ -643,7 +643,7 @@ void main() {
         placeName: '青桥美术馆',
         localDate: '2026-11-21',
         zoneId: 'Asia/Shanghai',
-        question: '今天是否开放？',
+        question: 'Is it open today?',
         deadlineAtMs: _now + 120000,
       ),
     );
@@ -1273,7 +1273,7 @@ void main() {
         memory: archive.memory,
         source: source,
         isCurrent: () => archive.current,
-        forgottenNotice: '已忘记。',
+        forgottenNotice: 'Forgotten.',
         onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) {},
       );
       amendmentMemory = memoryTools;

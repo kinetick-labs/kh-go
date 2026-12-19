@@ -48,7 +48,7 @@ void main() {
     remoteEnv = {'HOME': home.path, 'DSH_HOME': '${home.path}/.dsh'};
     config = SshHostConfig(
       id: 'ssh-live',
-      name: '本机 SSH',
+      name: 'Local SSH',
       host: env['DSH_APP_LIVE_SSH_HOST'] ?? '127.0.0.1',
       port: int.parse(env['DSH_APP_LIVE_SSH_PORT'] ?? '22'),
       user: env['DSH_APP_LIVE_SSH_USER'] ?? env['USER']!,
@@ -198,7 +198,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
       final conn = c.read(activeConnectionProvider).value!;
-      expect(conn.label, '本机 SSH · SSH');
+      expect(conn.label, 'Local SSH · SSH');
       expect(conn.workingDirectory, '${home.path}/work');
 
       final sessions = c.listen(sessionsProvider, (_, _) {});

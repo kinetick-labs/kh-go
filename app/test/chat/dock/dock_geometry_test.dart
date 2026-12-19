@@ -62,9 +62,9 @@ void main() {
 
       testWidgets('text starts where the strip text does', (tester) async {
         await _pumpFull(tester, textScale: scale);
-        final stripText = tester.getRect(find.text('跑')).left - tester.getRect(find.byType(ActivityStrip)).left;
-        final todoText = tester.getRect(find.text('3/7 · 正在：跑测试')).left - _glass(tester, TodoBar).left;
-        final goalText = tester.getRect(find.text('目标')).left - _glass(tester, GoalBar).left;
+        final stripText = tester.getRect(find.text('run')).left - tester.getRect(find.byType(ActivityStrip)).left;
+        final todoText = tester.getRect(find.text('3/7 · Working on: Run tests')).left - _glass(tester, TodoBar).left;
+        final goalText = tester.getRect(find.text('Goal')).left - _glass(tester, GoalBar).left;
         expect(todoText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
         expect(goalText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
         expect(stripText, moreOrLessEquals(DockMetrics.textStart, epsilon: 0.5));
@@ -91,7 +91,7 @@ void main() {
         await tester.tap(find.byType(TodoBar));
         await pumpFrames(tester, 6);
         final header = tester.getCenter(find.byIcon(AppIcons.todo));
-        final headerText = tester.getRect(find.text('3/7 · 正在：跑测试')).left;
+        final headerText = tester.getRect(find.text('3/7 · Working on: Run tests')).left;
         for (final row in tester.widgetList<TodoDockRow>(find.byType(TodoDockRow)).take(4)) {
           final glyph = tester.getCenter(find.descendant(of: find.byWidget(row), matching: find.byType(Icon)));
           final text = tester.getRect(find.text(row.todo.content));
@@ -116,8 +116,8 @@ void main() {
       state: ChatState(
         loading: false,
         running: true,
-        todos: const [...todosDone, TodoItem('把所有登录相关的接口迁移到新的认证服务并且补齐所有测试', 'in_progress')],
-        goal: goalOf(objective: '把登录、注册和找回密码全部迁到新的认证服务，并且在迁移过程中保持旧接口可用'),
+        todos: const [...todosDone, TodoItem('Migrate all login-related interfaces to the new authentication service and complete all tests', 'in_progress')],
+        goal: goalOf(objective: 'Migrate login, registration, and password recovery entirely to the new authentication service, while keeping the old APIs available during the migration'),
       ),
     ).pump(tester, textScale: 1.3, viewSize: const Size(360, 700));
     expect(tester.takeException(), isNull);

@@ -120,7 +120,7 @@ void main() {
       nativeEntered[index].complete(args);
       try {
         await nativeRelease[index].future;
-        return 'Download/DSH-Go/${args['name']}';
+        return 'Download/KH-Go/${args['name']}';
       } finally {
         nativeFinished[index].complete();
       }
@@ -151,13 +151,13 @@ void main() {
           (widget) => widget is ArtifactTile && widget.artifact.path == _artifacts[index].path,
         );
         expect(tile, findsOneWidget);
-        final menu = find.descendant(of: tile, matching: find.byTooltip('更多操作'));
+        final menu = find.descendant(of: tile, matching: find.byTooltip('More actions'));
         expect(menu, findsOneWidget);
         await tester.runAsync(() => tester.tap(menu));
         await tester.pump();
         // Virtual animation time only; the first tile may already be spinning.
         await tester.pump(const Duration(seconds: 1));
-        await tester.runAsync(() => tester.tap(find.text('存到「下载」')));
+        await tester.runAsync(() => tester.tap(find.text('Save to Downloads')));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(files.started, contains(index), reason: 'menu must start the real save before waiting for IO');

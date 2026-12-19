@@ -44,15 +44,15 @@ class _Run {
 void main() {
   test('a predicted row completes in the action response after its first number changes', () async {
     final run = _Run();
-    const actual = '    [2] 文本 Saved';
+    const actual = '    [2] Text Saved';
     final result = await run.run(
       (_) => Stream.value(
         '{"do":"tap","on":{"text":"保存","role":"button"}}\n'
-        '{"done":true,"evidence_rows":[" [1] 文本 Saved "]}\n',
+        '{"done":true,"evidence_rows":[" [1] Text Saved "]}\n',
       ),
       (_, _) => PhoneOperatorStepResult(
         PhoneOperatorOutcome.done,
-        PhoneOperatorScreen('屏幕 s2 · App\n  [1] 文本 Other\n$actual'),
+        PhoneOperatorScreen('屏幕 s2 · App\n  [1] Text Other\n$actual'),
       ),
     );
     expect(result.completed, true);
@@ -93,15 +93,15 @@ void main() {
       expect(run.actions, hasLength(1));
       expect(run.requests, hasLength(1));
       if (ending == 'complete') expect(result.evidence, ['  [1] Saved']);
-      if (ending == 'error') expect(result.reason, contains('模型请求中断'));
-      if (ending == 'trailing') expect(result.reason, contains('计划格式错误'));
-      if (ending == 'cancel') expect(result.reason, contains('已停止'));
+      if (ending == 'error') expect(result.reason, contains('Model request interrupted'));
+      if (ending == 'trailing') expect(result.reason, contains('Plan format error or incomplete return'));
+      if (ending == 'cancel') expect(result.reason, contains('Task stopped'));
     }
   });
 
   test('number-independent completion accepts native tap confirmation and respects disclosure checks', () async {
-    const before = '屏幕 s1 · App · 竖屏 · 键盘收起 · 共 1 项\n  [1] 按钮 Send';
-    const after = '屏幕 s2 · App · 竖屏 · 键盘收起 · 共 2 项\n  [1] 文本 Other\n  [2] 文本 Completed';
+    const before = '屏幕 s1 · App · 竖屏 · 键盘收起 · 共 1 项\n  [1] Button Send';
+    const after = '屏幕 s2 · App · 竖屏 · 键盘收起 · 共 2 项\n  [1] Text Other\n  [2] Text Completed';
     for (final mode in ['verified', 'missing-expect', 'already-met', 'protected', 'restricted']) {
       var nativeCalls = 0, requests = 0;
       final adapter = PhoneOperatorLegacy(
@@ -144,7 +144,7 @@ void main() {
         execute: adapter.execute,
         request: (_, _, _) {
           requests++;
-          return Stream.value('${jsonEncode(command)}\n{"done":true,"evidence_rows":["[1] 文本 Completed"]}\n');
+          return Stream.value('${jsonEncode(command)}\n{"done":true,"evidence_rows":["[1] Text Completed"]}\n');
         },
       );
       // An expectation that already held before the tap cannot show the send happened.
@@ -154,9 +154,9 @@ void main() {
       expect(requests, 1);
       if (mode == 'already-met') {
         expect(result.confirmedActions, ['tap']);
-        expect(result.reason, contains('效果未核实'));
+        expect(result.reason, contains('effect is unverified'));
       }
-      if (confirmed) expect(result.evidence, ['  [2] 文本 Completed']);
+      if (confirmed) expect(result.evidence, ['  [2] Text Completed']);
       if (mode == 'protected') expect(result.screen.text, isEmpty);
       if (!confirmed) expect(result.evidence, isEmpty);
     }
@@ -228,7 +228,7 @@ void main() {
       expect(requests, 2);
       expect(reads, 2);
       expect(result.completed, newPage);
-      if (!newPage) expect(result.reason, contains('缺少完成证据'));
+      if (!newPage) expect(result.reason, contains('lacks completion evidence'));
     }
   });
 
@@ -251,7 +251,7 @@ void main() {
           PhoneOperatorStepResult(PhoneOperatorOutcome.done, _screen(reads + 2, '当前页面 ${++reads}')),
     );
     expect(reads, 32);
-    expect(result.reason, contains('步数预算'));
+    expect(result.reason, contains('Step budget exhausted'));
     expect(result.confirmedActions, List.filled(32, 'read'));
     expect(calls.map((c) => (c['steps'] as List).length), [0, 30]);
     expect(calls.every((c) => (c['previous_completed_steps'] as List).length == 32), true);
@@ -294,7 +294,7 @@ void main() {
       },
       maxSteps: 10,
     );
-    expect(result.reason, contains('连续三次屏幕重复'));
+    expect(result.reason, contains('Screen repeated three times in a row'));
     expect(run.actions.map((step) => step.action), ['key', 'read', 'tap', 'wait', 'key', 'tap']);
     expect(run.requests, hasLength(1));
   });
@@ -453,7 +453,7 @@ void main() {
       final run = _Run();
       const missing = '{"do":"read","expect":{"exists":{"text":"Missing"}}}';
       const expected = {'exists': {'text': 'Saved'}};
-      final screen = PhoneOperatorScreen('屏幕 s2·App·竖屏·键盘收起·共 2 项\n  [1] 文本 Saved\n  [2] 文本 Other');
+      final screen = PhoneOperatorScreen('屏幕 s2·App·竖屏·键盘收起·共 2 项\n  [1] Text Saved\n  [2] Text Other');
       final result = await run.run(
         (round) => Stream.value(switch (round) {
           3 => '{"do":"tap","on":{"text":"Save"},"expect":${jsonEncode(expected)}}\n',
@@ -539,7 +539,7 @@ void main() {
     );
     expect(run.requests.length, 4);
     expect(run.actions, hasLength(4));
-    expect(end.reason, contains('连续三次屏幕重复'));
+    expect(end.reason, contains('Screen repeated three times in a row'));
   });
 
   test('a new action screen resets the consecutive repeated-screen count', () async {
@@ -551,7 +551,7 @@ void main() {
     );
     expect(run.requests, hasLength(6));
     expect(run.actions, hasLength(6));
-    expect(end.reason, contains('连续三次屏幕重复'));
+    expect(end.reason, contains('Screen repeated three times in a row'));
   });
 
   test('step budget stops the next buffered action', () async {
@@ -561,7 +561,7 @@ void main() {
       (_, n) => PhoneOperatorStepResult(PhoneOperatorOutcome.done, _screen(n + 1, '当前页面')),
       maxSteps: 1,
     );
-    expect(end.reason, contains('步数预算'));
+    expect(end.reason, contains('Step budget exhausted'));
     expect(run.actions.length, 1);
     expect(run.requests.length, 1);
   });
@@ -572,7 +572,7 @@ void main() {
       run.time = const Duration(seconds: 2);
       return PhoneOperatorStepResult(PhoneOperatorOutcome.done, _screen(n + 1, '当前页面'));
     });
-    expect(end.reason, contains('时间预算'));
+    expect(end.reason, contains('Time budget exhausted'));
     expect(end.steps, hasLength(1));
     expect(run.aborts, [1]);
   });
@@ -601,7 +601,7 @@ void main() {
     cancellation.cancel();
     final end = await result;
     expect(end.completed, isFalse);
-    expect(end.reason, contains('已停止'));
+    expect(end.reason, contains('Task stopped'));
     expect(aborted, isTrue);
   });
 
@@ -666,7 +666,7 @@ void main() {
       expect(end.completed, finish);
       expect(end.collected, ['[7] 仅采集到的数据', '第二批数据']);
       expect(end.evidence, finish ? ['  [1] 页面3'] : isEmpty);
-      expect(end.message, contains('采集数据（资料）：\n[7] 仅采集到的数据\n\n第二批数据'));
+      expect(end.message, contains('Collected data (materials):\n[7] 仅采集到的数据\n\n第二批数据'));
     });
   }
 
@@ -678,7 +678,7 @@ void main() {
         (_, _) => PhoneOperatorStepResult(PhoneOperatorOutcome.done, _screen(2, '另一页')),
       );
       expect(end.completed, isFalse);
-      expect(end.reason, contains('缺少完成证据'));
+      expect(end.reason, contains('lacks completion evidence'));
     });
   }
 }

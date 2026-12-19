@@ -62,13 +62,13 @@ void main() {
     );
   });
   test('valid UTF8 split writes retain Unicode and BOM response acceptance', () async {
-    final fixture = await _server(200, [0xef, 0xbb, 0xbf, ...utf8.encode('{"account":"用户😀"}')]);
+    final fixture = await _server(200, [0xef, 0xbb, 0xbf, ...utf8.encode('{"account":"User😀"}')]);
     final api = RemoteServerApi(fixture.url);
     addTearDown(() async {
       api.close();
       await fixture.server.close(force: true);
     });
-    expect(await api.accountMe('fixture-token'), '用户😀');
+    expect(await api.accountMe('fixture-token'), 'User😀');
   });
   test('valid UTF8 malformed JSON preserves success and error status fallbacks', () async {
     for (final (status, code, retryable) in [

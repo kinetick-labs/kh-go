@@ -15,13 +15,13 @@ const _plugin = SharedPlugin(
   version: '1.4.2',
   integrity:
       'sha512-Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYmFyYmF6cXV4Zm9vYg==',
-  title: '读书笔记',
+  title: 'Reading notes',
   author: 'Acme',
-  summary: '把对话整理成读书笔记',
+  summary: 'Turn the conversation into reading notes',
 );
 
 ProfileShare _profile() => ProfileShare(
-  name: '写作配置',
+  name: 'Writing configuration',
   created: DateTime.utc(2026, 10, 24, 9),
   settings: {
     'subagent': {'maxDepth': 3},
@@ -32,11 +32,11 @@ ProfileShare _profile() => ProfileShare(
     SharedPlugin(name: 'dsh-writer', source: PluginSourceKind.github, spec: 'github:acme/dsh-writer#v2.0.0'),
     SharedPlugin(name: '@deepseek-ai/dsh-experimental-session-titles-bundle', source: PluginSourceKind.official),
   ],
-  presets: const [SharedPreset(id: 'writer', name: '写作', bundle: 'dsh-writer')],
+  presets: const [SharedPreset(id: 'writer', name: 'Writing', bundle: 'dsh-writer')],
   skills: const [
-    SharedSkill(name: 'outline', files: {'SKILL.md': '---\nname: outline\ndescription: 列提纲\n---\n先列提纲。'}),
+    SharedSkill(name: 'outline', files: {'SKILL.md': '---\nname: outline\ndescription: Make an outline\n---\nMake an outline first.'}),
   ],
-  agentsMd: '回答用中文。',
+  agentsMd: 'Answer in Chinese.',
 );
 
 void main() {
@@ -51,7 +51,7 @@ void main() {
       expect(profile.toJson(), _profile().toJson());
       expect(profile.plugins[1].repository, 'acme/dsh-writer');
       expect(profile.plugins[1].gitRef, 'v2.0.0');
-      expect(profile.skills.single.files['SKILL.md'], contains('先列提纲'));
+      expect(profile.skills.single.files['SKILL.md'], contains('Make an outline first'));
     });
 
     test('reads a code made by another implementation (zlib raw deflate + SHA-256)', () {
@@ -73,7 +73,7 @@ void main() {
         throwsA(isA<ShareDecodeException>()),
       );
       expect(() => decodeShareCode(code.substring(0, dot)), throwsA(isA<ShareDecodeException>()));
-      expect(() => decodeShareCode('不是分享码'), throwsA(isA<ShareDecodeException>()));
+      expect(() => decodeShareCode('Not a share code'), throwsA(isA<ShareDecodeException>()));
     });
 
     test('a decompression bomb stops at the limit', () {
@@ -99,8 +99,8 @@ void main() {
       final json = jsonDecode(text) as Map<String, Object?>;
       expect(json['dshgo'], 1);
       expect(json['kind'], 'profile');
-      expect(json['name'], '写作配置');
-      expect((decodeShareFile(text) as ProfileShare).name, '写作配置');
+      expect(json['name'], 'Writing configuration');
+      expect((decodeShareFile(text) as ProfileShare).name, 'Writing configuration');
       // A bare code saved as a file works too.
       expect(decodeShareFile(encodeShareCode(const PluginShare(_plugin))), isA<PluginShare>());
       expect(() => decodeShareFile('{"hello": 1}'), throwsA(isA<ShareDecodeException>()));
@@ -220,7 +220,7 @@ void main() {
       final text = '试试这个插件：$shareLandingUrl#p=$code 很好用';
       expect(ShareLink.find(text)?.code, code);
       expect(ShareLink.find('dshgo://share/plugin?p=$code\n')?.kind, ShareKind.plugin);
-      expect(ShareLink.find('没有链接'), isNull);
+      expect(ShareLink.find('No link'), isNull);
     });
   });
 

@@ -2,11 +2,11 @@
   "name": "dsh-go-files",
   "version": "0.3.0",
   "title": {
-    "zh": "工作区",
+    "zh": "Workspace",
     "en": "Workspace"
   },
   "summary": {
-    "zh": "在侧栏浏览主机工作区：文本 / 图片 / 视频预览、手机上传、移动和删除，全部限制在工作区内",
+    "zh": "Browse the host workspace in the sidebar: text / image / video previews, mobile upload, move, and delete—all confined to the workspace.",
     "en": "Browse the host workspace from the sidebar: preview text, images and videos, upload from the phone, move and delete files, all confined to the workspace"
   },
   "category": "tools",
@@ -14,10 +14,10 @@
     "android"
   ],
   "keywords": [
-    "工作区",
-    "文件管理",
-    "上传",
-    "预览"
+    "Workspace",
+    "File Management",
+    "Upload",
+    "Preview"
   ],
   "screenshots": [],
   "homepage": "https://github.com/boyexquisite/dsh-go-files"

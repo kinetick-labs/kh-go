@@ -15,9 +15,9 @@ void main() {
       const secret = 'shareOnlyCredential1234567890';
       final command = 'curl -H "Authorization: $scheme $secret" https://example.invalid/api';
       final source = ConversationSource(
-        title: 'API 调试求助',
+        title: 'API debugging help',
         items: [
-          UserChatItem(seq: 2, time: at(200), text: '检查请求为什么返回 401', images: const [], files: const []),
+          UserChatItem(seq: 2, time: at(200), text: 'Check why the request returns 401', images: const [], files: const []),
           ToolChatItem(
             callId: 'call-1',
             name: 'bash',

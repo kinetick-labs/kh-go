@@ -1,4 +1,4 @@
-// 发送匿名使用统计: anonymous, per-day counts kept on the phone and sent once
+// Send anonymous usage statistics: anonymous, per-day counts kept on the phone and sent once
 // each, the day after (contracts v1–v3, usage_ledger.dart, and Android's v4
 // daily ledger). On by default; seeing the switch only records that it was
 // shown. Android daily activity is counted for every install, the switch on or
@@ -133,8 +133,8 @@ class UsageStatsController extends Notifier<UsageStatsState> {
   DateTime _now() => ref.read(usageClockProvider)();
   bool get _v4Platform => ref.read(operatingSystemProvider) == 'android';
 
-  /// Android's daily activity: counted for every install, whatever the switch
-  /// says. With the switch off only the foreground flags go out.
+  /// KH Go: false in production (`UsageBuild.active` is false), so Android's
+  /// daily activity is never counted or sent. Tests flip the build flag.
   bool get observesDaily => UsageBuild.active && _v4Platform;
 
   /// Model usage and operation results: the full statistics are on.
@@ -427,7 +427,7 @@ class UsageStatsController extends Notifier<UsageStatsState> {
     unawaited(foreground());
   }
 
-  /// 发送匿名使用统计. Off drops the full statistics and their local data at
+  /// Send anonymous usage statistics. Off drops the full statistics and their local data at
   /// once; Android's daily activity keeps going, carrying just the foreground
   /// flags (see [observesDaily]).
   Future<void> setEnabled(bool enabled) async {

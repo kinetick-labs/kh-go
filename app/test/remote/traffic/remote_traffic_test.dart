@@ -1,4 +1,4 @@
-// What DSH Go sends and pulls over DSH Remote, flow by flow: the real home
+// What KH Go sends and pulls over KH Go Remote, flow by flow: the real home
 // shell and chat screen on a relay Host, with a metered fake tunnel under
 // the client (fake_host.dart) and fake time. Each test prints its traffic
 // (`TRAFFIC <flow>`) and pins what must not come back:
@@ -71,7 +71,7 @@ class _App {
 /// long conversation `S0` on screen (restored as the last one).
 Future<_App> _open(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({
-    'active_host': const HostRef.relay('mac', name: '家里的 Mac').encode(),
+    'active_host': const HostRef.relay('mac', name: 'Home Mac').encode(),
     'last_session_id': 'S0',
   });
   usePhoneSurface(tester);
@@ -143,7 +143,7 @@ void main() {
       await app.wait(const Duration(seconds: 2));
     }
     for (var i = 1; i < 4; i++) {
-      // DSH re-announces a conversation whenever its agent comes or goes.
+      // KH Go re-announces a conversation whenever its agent comes or goes.
       app.host.emit('api-session/added', [app.host.sessions['S$i']!.summary()]);
       await app.wait(const Duration(seconds: 2));
     }
@@ -209,7 +209,7 @@ void main() {
   ) async {
     final app = await _open(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
-    const host = HostRef.relay('mac', name: '家里的 Mac');
+    const host = HostRef.relay('mac', name: 'Home Mac');
     container.read(callChatProvider.notifier).set((host: host, sessionId: 'S0'));
     await tester.pump();
 

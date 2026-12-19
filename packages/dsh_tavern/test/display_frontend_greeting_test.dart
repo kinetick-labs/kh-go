@@ -20,13 +20,13 @@ Uint8List _frontendCard() => Uint8List.fromList(
         'personality': '',
         'scenario': '',
         'first_mes':
-            '<maintext>\r\n<content>\r\n{{user}}推门进来。\r\n</content>\r\n</maintext>\r\n\r\n<StatusPlaceHolderImpl/>',
+            '<maintext>\r\n<content>\r\n{{user}} pushes the door open.\r\n</content>\r\n</maintext>\r\n\r\n<StatusPlaceHolderImpl/>',
         'mes_example': '',
         'creator_notes': '',
         'system_prompt': '',
         'post_history_instructions': '',
         'alternate_greetings': [
-          '<maintext>\r\n<content>\r\n早。\r\n</content>\r\n</maintext>\r\n\r\n'
+          '<maintext>\r\n<content>\r\nMorning.\r\n</content>\r\n</maintext>\r\n\r\n'
               '<UpdateVariable>\r\n[{"op":"replace"}]\r\n</UpdateVariable>\r\n\r\n<StatusPlaceHolderImpl/>',
         ],
         'tags': <String>[],
@@ -35,21 +35,21 @@ Uint8List _frontendCard() => Uint8List.fromList(
         'extensions': {
           'regex_scripts': [
             _rule(
-              '正文',
+              'Body',
               r'<maintext>[\s\S]*?</maintext>',
               "```html\n<!DOCTYPE html>\n<html><head><style>\n.a{}\n\n.b{}\n</style></head>\n<body><script>\nvar who='{{user}}';\n\n"
                   "s=s.replace(/x/g,'<b>\$1</b>');\n</script></body></html>\n```",
             ),
             _rule(
-              '状态栏',
+              'Status bar',
               '<StatusPlaceHolderImpl/>',
-              '```\n<!DOCTYPE html>\n<html><body><div>状态</div></body></html>\n```',
+              '```\n<!DOCTYPE html>\n<html><body><div>Status</div></body></html>\n```',
             ),
-            _rule('隐藏状态栏', '<StatusPlaceHolderImpl/>', '', markdownOnly: false, promptOnly: true),
+            _rule('Hide status bar', '<StatusPlaceHolderImpl/>', '', markdownOnly: false, promptOnly: true),
             _rule(
-              '变量',
+              'Variable',
               r'/<update(?:variable)?>\s*(.*)\s*<\/update(?:variable)?>/gsi',
-              '<div><details><summary>变量</summary>\$1</details></div>\n<style>\n.x{}\n\n.y{}\n</style>',
+              '<div><details><summary>Variables</summary>\$1</details></div>\n<style>\n.x{}\n\n.y{}\n</style>',
             ),
           ],
         },
@@ -97,13 +97,13 @@ void main() {
     expect(first, startsWith('```html\n<!DOCTYPE html>'));
     expect(first, contains("var who='User';"));
     expect(first, contains("s=s.replace(/x/g,'<b></b>');"));
-    expect(first, contains('```\n\n```\n<!DOCTYPE html>\n<html><body><div>状态</div>'));
+    expect(first, contains('```\n\n```\n<!DOCTYPE html>\n<html><body><div>Status</div>'));
     expect(first, isNot(contains('<StatusPlaceHolderImpl/>')));
     expect(first, isNot(contains('\r')));
 
     // The other greeting: the variable update a <div>/<style> panel too.
     final second = await shown(1);
-    expect(second, contains('<div><details><summary>变量</summary>[{"op":"replace"}]'));
-    expect(second, contains('```\n<!DOCTYPE html>\n<html><body><div>状态</div>'));
+    expect(second, contains('<div><details><summary>Variables</summary>[{"op":"replace"}]'));
+    expect(second, contains('```\n<!DOCTYPE html>\n<html><body><div>Status</div>'));
   });
 }

@@ -1,5 +1,5 @@
-// First run, 「想让 DSH Go 帮你做哪些事」: what DSH Go should do, by feature
-// (docs: lib/state/access_state.dart). Nothing is picked to begin with; 跳过
+// First run, "What do you want KH Go to help with?": what KH Go should do, by feature
+// (docs: lib/state/access_state.dart). Nothing is picked to begin with; Skip
 // leaves everything as it is.
 
 import 'dart:async';
@@ -23,32 +23,32 @@ import 'access_widgets.dart';
 import 'phone_mode_sheet.dart';
 
 /// ```
-///   ▣  想让 DSH Go 帮你做哪些事
-///      选好后逐项开启
+///   ▣  What would you like KH Go to help you with
+///      After selecting, enable each item one by one
 ///   ╭──────────────────────────────────╮
-///   │ ▢ 读写手机里的文件            ☐  │
-///   │   需要文件访问权限                │
-///   │ ▢ 桌宠与悬浮窗               ☐  │
-///   │ ▢ 手机操控                   ☐  │
-///   │ ▢ 后台持续运行               ☐  │
-///   │ ▢ 语音输入                   ☐  │
-///   │   需要麦克风权限                  │
-///   │   离线识别，需下载约 241 MB 语音模型 │
+///   │ ▢ Read and write files on the phone ☐  │
+///   │   Requires file access permission │
+///   │ ▢ Desktop pet and floating window ☐  │
+///   │ ▢ Phone control ☐  │
+///   │ ▢ Keep running in background ☐  │
+///   │ ▢ Voice input ☐  │
+///   │   Microphone permission required │
+///   │   Offline recognition; downloads about 241 MB speech model │
 ///   ╰──────────────────────────────────╯
-///   (             开启所选             )
-///                 跳过
+///   (             Enable selected)
+///                 Skip
 /// ```
 ///
-/// Picking 手机操控 shows its disclosure and then asks how it confirms
-/// (关键步骤先问我 / 全程自动), and 读写手机里的文件 what AI may then do, right
+/// Picking Phone control shows its disclosure and then asks how it confirms
+/// (Ask me before key steps / Fully automatic), and Read/write files on the phone what AI may then do, right
 /// there, the way their switches in settings do; declining either leaves the
-/// box empty. HarmonyOS lists fewer ([accessFeaturesFor]); its 系统操作 shows the
-/// same disclosure, with no 确认方式 to choose (it follows the permission page),
+/// box empty. HarmonyOS lists fewer ([accessFeaturesFor]); its System actions shows the
+/// same disclosure, with no confirmation method to choose (it follows the permission page),
 /// and its voice input has nothing to download.
 class AccessPickPage extends ConsumerStatefulWidget {
   const AccessPickPage({super.key, required this.onPicked, required this.onSkip});
 
-  /// The features, and 手机操控's 确认方式 when it is among them.
+  /// The features, and Phone Control's confirmation method when it is among them.
   final void Function(Set<AccessFeature> features, PhoneConfirmMode? phoneMode) onPicked;
   final VoidCallback onSkip;
 
@@ -60,7 +60,7 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
   final _picked = <AccessFeature>{};
   bool _asking = false;
 
-  /// 手机操控's 确认方式, chosen right after its disclosure.
+  /// Phone control's confirmation method, chosen right after its disclosure.
   PhoneConfirmMode? _phoneMode;
 
   Future<void> _toggle(AccessFeature feature) async {
@@ -101,7 +101,7 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
     return true;
   }
 
-  /// 关键步骤先问我 / 全程自动, every time 手机操控 is picked: closed without
+  /// Ask me before key steps / Fully automatic, every time Phone control is picked: closed without
   /// one, the box stays empty.
   Future<bool> _chooseMode() async {
     if (!mounted) return false;
@@ -117,7 +117,7 @@ class _AccessPickPageState extends ConsumerState<AccessPickPage> {
     final colors = DshColors.of(context);
     final metered = ref.watch(accessReadingsProvider.select((r) => r.value?.metered == true));
     final os = ref.watch(operatingSystemProvider);
-    // The pet put away by 精简模式 a step before: nothing to ask for it.
+    // The pet put away by Simple mode a step before: nothing to ask for it.
     final pets = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.pets)));
     return OnboardingScaffold(
       children: [

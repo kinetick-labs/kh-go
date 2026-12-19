@@ -34,21 +34,21 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '门';
-    expect(passes.calls, ['门']);
+    live.text = 'Door';
+    expect(passes.calls, ['Door']);
     passes.answer();
     await tester.pump();
 
-    live.text = '门开';
-    live.text = '门开了';
+    live.text = 'Door open';
+    live.text = 'The door opened';
     await tester.pump(const Duration(milliseconds: 60));
-    expect(passes.calls, ['门']);
+    expect(passes.calls, ['Door']);
     await tester.pump(const Duration(milliseconds: 60));
-    expect(passes.calls, ['门', '门开了']);
+    expect(passes.calls, ['Door', 'The door opened']);
     passes.answer();
     await tester.pump(const Duration(milliseconds: 200));
     // Nothing new, nothing passed again.
-    expect(passes.calls, ['门', '门开了']);
+    expect(passes.calls, ['Door', 'The door opened']);
     live.dispose();
   });
 
@@ -56,13 +56,13 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '门';
-    live.text = '门开了';
+    live.text = 'Door';
+    live.text = 'The door opened';
     await tester.pump(const Duration(milliseconds: 300));
-    expect(passes.calls, ['门']);
+    expect(passes.calls, ['Door']);
     passes.answer();
     await tester.pump();
-    expect(passes.calls, ['门', '门开了']);
+    expect(passes.calls, ['Door', 'The door opened']);
     passes.answer();
     await tester.pump();
     live.dispose();
@@ -72,25 +72,25 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '她笑了。';
-    expect(live.shown, '她笑了。');
+    live.text = 'She smiled.';
+    expect(live.shown, 'She smiled.');
     passes.answer();
     await tester.pump();
-    live.text = '她笑了。<status>心情：好';
+    live.text = 'She smiled.<status>Mood: good';
     // The last pass changed nothing: no waiting for this one.
-    expect(live.shown, '她笑了。<status>心情：好');
+    expect(live.shown, 'She smiled.<status>Mood: good');
 
     await tester.pump(const Duration(milliseconds: 120));
     passes.answer();
     await tester.pump();
-    expect(live.shown, '她笑了。');
-    live.text = '她笑了。<status>心情：好</status>';
+    expect(live.shown, 'She smiled.');
+    live.text = 'She smiled.<status>Mood: good</status>';
     // A beat behind, but the block never shows raw.
-    expect(live.shown, '她笑了。');
+    expect(live.shown, 'She smiled.');
     await tester.pump(const Duration(milliseconds: 120));
     passes.answer();
     await tester.pump();
-    expect(live.shown, '她笑了。');
+    expect(live.shown, 'She smiled.');
     live.dispose();
   });
 
@@ -98,10 +98,10 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '<status>x</status>门';
+    live.text = '<status>x</status>door';
     passes.answer(superseded: true);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(live.shown, '<status>x</status>门');
+    expect(live.shown, '<status>x</status>door');
     expect(passes.calls, hasLength(1));
     live.dispose();
   });
@@ -110,13 +110,13 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '<status>x</status>门';
+    live.text = '<status>x</status>door';
     passes.answer(fail: true);
     await tester.pump();
-    live.text = '<status>x</status>门开了';
+    live.text = '<status>x</status>The door opened';
     await tester.pump(const Duration(milliseconds: 500));
     expect(passes.calls, hasLength(1));
-    expect(live.shown, '<status>x</status>门开了');
+    expect(live.shown, '<status>x</status>The door opened');
     live.dispose();
   });
 
@@ -124,18 +124,18 @@ void main() {
     final passes = _Passes();
     final live = TavernLiveDisplay(passes.call);
 
-    live.text = '<status>旧</status>上一条';
+    live.text = '<status>Old</status>Previous one';
     live.reset();
     passes.answer();
     await tester.pump();
     expect(live.shown, '');
 
     // The new reply is passed at once, not after the old one's beat.
-    live.text = '新的一条';
-    expect(passes.calls.last, '新的一条');
+    live.text = 'New item';
+    expect(passes.calls.last, 'New item');
     passes.answer();
     await tester.pump();
-    expect(live.shown, '新的一条');
+    expect(live.shown, 'New item');
     live.dispose();
   });
 }

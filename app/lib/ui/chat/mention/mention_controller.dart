@@ -1,4 +1,4 @@
-// The `@` picker's state, after DSH's `dsh-client-ui-reference` source: files
+// The `@` picker's state, after KH Go's `dsh-client-ui-reference` source: files
 // first, then the current conversation's subagents, then other conversations;
 // one domain failing leaves the others listed.
 
@@ -69,11 +69,11 @@ class MentionSection {
   final List<MentionItem> items;
 }
 
-/// `@` 面板的状态:跟着输入框里光标所在的 `@` 词,查候选、排序、选中。
+/// State of the `@` panel: follows the `@` word at the cursor in the input box, queries candidates, sorts, and selects.
 ///
-/// 只有一个 `@` 时列出各类的前几项(「最近」在最前);继续打字就过滤
-/// (文件由引擎模糊匹配,对话在本地模糊匹配并补上引擎的子串结果)。
-/// 打了字时第一行是"发送"会选中的那一行。
+/// With only one `@`, list the first few items of each category ( "Recent"  first); keep typing to filter
+/// (Files are fuzzy-matched by the engine; conversations are fuzzy-matched locally and the engine's substring results are appended).
+/// When text is entered, the first line is the row that "Send" will select.
 class MentionPickerController extends ChangeNotifier {
   MentionPickerController({
     required this.input,

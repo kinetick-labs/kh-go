@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 class _Rig {
-  final input = TextEditingController(text: '未发送的草稿');
+  final input = TextEditingController(text: 'Unsent draft');
   final focus = FocusNode();
   late BuildContext context;
 
@@ -88,7 +88,7 @@ void main() {
         expect(tester.testTextInput.isVisible, isFalse);
         expect(rig.focus.hasFocus, hiddenKeyboard);
 
-        await tester.tap(find.bySemanticsLabel('图片'));
+        await tester.tap(find.bySemanticsLabel('Image'));
         await pumpFrames(tester);
         expect(find.byType(ImagePager), findsOneWidget);
         expect(rig.focus.hasFocus, isFalse);
@@ -103,7 +103,7 @@ void main() {
         expect(find.byType(ImagePager), findsNothing);
         expect(
           {'focused': rig.focus.hasFocus, 'keyboardVisible': tester.testTextInput.isVisible, 'draft': rig.input.text},
-          {'focused': false, 'keyboardVisible': false, 'draft': '未发送的草稿'},
+          {'focused': false, 'keyboardVisible': false, 'draft': 'Unsent draft'},
         );
         expect(tester.takeException(), isNull);
       });

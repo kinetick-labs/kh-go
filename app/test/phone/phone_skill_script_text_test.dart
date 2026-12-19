@@ -4,31 +4,31 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final words = ScriptStepText(lookupL10n(const Locale('zh')), appLabels: {'com.example.map': '地图'});
+  final words = ScriptStepText(lookupL10n(const Locale('en')), appLabels: {'com.example.map': 'Map'});
 
   test('steps read as plain words, with parameters as slots', () {
-    expect(words.describe({'do': 'open', 'app': 'com.example.map'}), ('打开地图', null));
-    expect(words.describe({'do': 'open', 'app': 'com.example.other'}).$1, '打开com.example.other');
+    expect(words.describe({'do': 'open', 'app': 'com.example.map'}), ('Open Map', null));
+    expect(words.describe({'do': 'open', 'app': 'com.example.other'}).$1, 'Open com.example.other');
     expect(
       words.describe({
         'do': 'type',
-        'on': {'text': '搜索', 'role': 'input'},
+        'on': {'text': 'Search', 'role': 'input'},
         'text': {'parameter': 'query'},
         'submit': true,
         'expect': {
-          'exists': {'text': '综合', 'role': 'tab'},
+          'exists': {'text': 'General', 'role': 'tab'},
         },
       }),
-      ('在「搜索」输入〔query〕并提交', '应看到：出现「综合」'),
+      ('Type 〔query〕 into “Search” and submit', 'Then: “General” appears'),
     );
-    expect(words.describe({'do': 'type', 'text': '例会'}).$1, '输入「例会」');
+    expect(words.describe({'do': 'type', 'text': 'Meeting'}).$1, 'Type “Meeting”');
     expect(
       words.describe({
         'do': 'tap',
-        'on': {'text': '以后再说'},
+        'on': {'text': 'Later'},
         'optional': true,
       }).$1,
-      '点「以后再说」（有就做）',
+      'Tap “Later” (if present)',
     );
     expect(
       words.describe({
@@ -36,23 +36,23 @@ void main() {
         'on': {'role': 'button'},
         'long': true,
       }).$1,
-      '长按按钮',
+      'Long-press button',
     );
-    expect(words.describe({'do': 'scroll', 'dir': 'up'}).$1, '向上滑');
-    expect(words.describe({'do': 'key', 'key': 'back'}).$1, '按返回键');
-    expect(words.describe({'do': 'read'}).$1, '读一下屏幕');
+    expect(words.describe({'do': 'scroll', 'dir': 'up'}).$1, 'Scroll up');
+    expect(words.describe({'do': 'key', 'key': 'back'}).$1, 'Press Back');
+    expect(words.describe({'do': 'read'}).$1, 'Read the screen');
   });
 
   test('targets keep their container and position', () {
     expect(
       words.target({
-        'text': '路线',
-        'in': {'text': '科技园店', 'view_id': 'com.example.map:id/row'},
+        'text': 'Route',
+        'in': {'text': 'Science Park Store', 'view_id': 'com.example.map:id/row'},
       }),
-      '「科技园店」里的「路线」',
+      '“Route” in “Science Park Store”',
     );
-    expect(words.target({'desc': '关闭', 'role': 'button', 'index': 0}), '第 1 个「关闭」');
-    expect(words.target({'view_id': 'com.example:id/x'}), '某个控件');
+    expect(words.target({'desc': 'Close', 'role': 'button', 'index': 0}), '“Close” #1');
+    expect(words.target({'view_id': 'com.example:id/x'}), 'a control');
   });
 
   test('waits, collections and combined conditions', () {
@@ -60,18 +60,18 @@ void main() {
       words.describe({
         'do': 'wait',
         'until': {
-          'gone': {'text': '加载中'},
+          'gone': {'text': 'Loading'},
         },
       }).$1,
-      '等到「加载中」消失',
+      'Wait until “Loading” disappears',
     );
     expect(
       words.describe({
         'do': 'collect',
         'on': {'role': 'list'},
-        'until': '结束',
+        'until': 'End',
       }).$1,
-      '采集列表里的内容，直到出现「结束」',
+      'Collect the items in list until “End” appears',
     );
     expect(
       words.describe({
@@ -80,7 +80,7 @@ void main() {
         'max_pages': 3,
         'until': '  ',
       }).$1,
-      '采集列表里的内容，最多翻 3 页',
+      'Collect the items in list, up to 3 pages',
     );
     expect(
       words.describe({
@@ -88,36 +88,36 @@ void main() {
         'dir': 'down',
         'on': {'role': 'list'},
       }).$1,
-      '在列表里向下滑',
+      'Scroll down in list',
     );
     expect(
       words.condition({
         'all': [
           {
-            'exists': {'text': '订单'},
+            'exists': {'text': 'Order'},
           },
           {
             'any': [
               {
-                'exists': {'text': '已支付'},
+                'exists': {'text': 'Paid'},
               },
               {'changed': true},
             ],
           },
         ],
       }),
-      '出现「订单」且（出现「已支付」或界面变化）',
+      '“Order” appears and (“Paid” appears or the screen changes)',
     );
     expect(
       words.condition({
         'any': [
           {
-            'exists': {'text': '已保存'},
+            'exists': {'text': 'Saved'},
           },
           {'changed': true},
         ],
       }),
-      '出现「已保存」或界面变化',
+      '“Saved” appears or the screen changes',
     );
     expect(
       words.condition({
@@ -131,7 +131,7 @@ void main() {
           },
         ],
       }),
-      '进入地图且输入框显示为〔title〕',
+      'Map is open and text field shows 〔title〕',
     );
   });
 }

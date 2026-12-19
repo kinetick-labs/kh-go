@@ -38,12 +38,12 @@ void main() {
     await settleTerminal(tester);
     expect(attach.written, isEmpty);
     tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: '  中', selection: TextSelection.collapsed(offset: 3)),
+      const TextEditingValue(text: '  middle', selection: TextSelection.collapsed(offset: 3)),
     );
     await settleTerminal(tester);
     await tester.testTextInput.receiveAction(TextInputAction.newline);
     await settleTerminal(tester);
-    expect(attach.written, '中\r');
+    expect(attach.written, 'middle\r');
   });
 
   testWidgets('a real touch reopens Android IME; copy, scrolling and mouse selection do not', (tester) async {
@@ -78,7 +78,7 @@ void main() {
     final view = tester.getRect(find.byType(TerminalView));
     await tester.longPressAt(view.topLeft + const Offset(14, 8));
     await settleTerminal(tester);
-    await tester.tap(find.text('复制'));
+    await tester.tap(find.text('Copy'));
     await settleTerminal(tester);
     expect(copied, 'hello');
     expect(attach.written, isEmpty);
@@ -91,7 +91,7 @@ void main() {
     await mouse.moveBy(const Offset(12, 0));
     await mouse.up();
     await settleTerminal(tester);
-    expect(find.text('复制'), findsOneWidget, reason: 'the precise drag still selects characters');
+    expect(find.text('Copy'), findsOneWidget, reason: 'the precise drag still selects characters');
     expect(tester.testTextInput.log.map((call) => call.method), isNot(contains('TextInput.show')));
 
     tester.testTextInput.log.clear();
@@ -160,10 +160,10 @@ void main() {
     expect(attach.written, isEmpty);
 
     tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: '  中', selection: TextSelection.collapsed(offset: 3)),
+      const TextEditingValue(text: '  middle', selection: TextSelection.collapsed(offset: 3)),
     );
     await settleTerminal(tester);
-    expect(attach.written, '中');
+    expect(attach.written, 'middle');
   });
 
   testWidgets('the terminal actions can reopen a dismissed keyboard', (tester) async {
@@ -178,9 +178,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
     tester.testTextInput.log.clear();
-    await tester.tap(find.text('唤起键盘'));
+    await tester.tap(find.text('Show keyboard'));
     await settleTerminal(tester);
-    expect(find.text('唤起键盘'), findsNothing);
+    expect(find.text('Show keyboard'), findsNothing);
     expect(
       tester.testTextInput.log.map((call) => call.method),
       containsAllInOrder(['TextInput.setClient', 'TextInput.setEditingState', 'TextInput.show']),
@@ -192,16 +192,16 @@ void main() {
     await pumpTerminalPage(tester, backend);
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
-    await tester.tap(find.text('重命名'));
+    await tester.tap(find.text('Rename'));
     await settleTerminal(tester);
     final configuration = tester.testTextInput.setClientArgs!;
 
     expect(configuration['inputType']['name'], 'TextInputType.text');
     expect(configuration['obscureText'], isFalse);
     expect(configuration['enableSuggestions'], isTrue);
-    await tester.enterText(find.byType(TextField), '编译终端');
+    await tester.enterText(find.byType(TextField), 'Compile terminal');
     await settleTerminal(tester);
-    expect(find.text('编译终端'), findsOneWidget);
+    expect(find.text('Compile terminal'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await settleTerminal(tester);
   });

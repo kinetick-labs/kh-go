@@ -4,7 +4,7 @@ import 'dart:io';
 
 Future<void> main() async {
   if ((Platform.environment['DEEPSEEK_API_KEY'] ?? '').trim().isEmpty) {
-    stdout.writeln('已跳过串门试跑，缺少 DEEPSEEK_API_KEY。');
+    stdout.writeln('Skipped the visit trial run because DEEPSEEK_API_KEY is missing.');
     return;
   }
   final child = await Process.start(

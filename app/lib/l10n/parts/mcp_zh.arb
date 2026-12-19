@@ -5,7 +5,7 @@
   "mcpUnrecognized": "无法识别的配置，只能在主机上改",
   "mcpNotEditable": "这个服务器由连接器提供，不能在这里改",
   "mcpEnableFailed": "没能打开连接器插件",
-  "mcpUnsupported": "这台主机的 DSH 不能在这里管理 MCP 服务器",
+  "mcpUnsupported": "这台主机的 KH Go 不能在这里管理 MCP 服务器",
   "mcpChangedElsewhere": "这个服务器刚在别处改过，关掉重新打开再改",
   "mcpConflict": "服务器列表刚变过，请再试一次",
   "mcpSignIn": "登录",
@@ -122,7 +122,7 @@
     }
   },
   "mcpBlockedAppEntry": "由 Codex 应用提供，只能在 Codex 里运行",
-  "mcpBlockedTemplate": "含有 DSH 留不住的 ${…} 表达式",
+  "mcpBlockedTemplate": "含有 KH Go 留不住的 ${…} 表达式",
   "mcpBlockedDirectory": "所属的项目文件夹已经不在了",
   "mcpBlockedTransport": "不支持 {detail} 连接方式",
   "@mcpBlockedTransport": {
@@ -156,7 +156,7 @@
       }
     }
   },
-  "mcpBlockedDraft": "DSH 不接受这项配置：",
+  "mcpBlockedDraft": "KH Go 不接受这项配置：",
   "connectorsOfficial": "官方连接器",
   "connectorFeishu": "飞书",
   "connectorWecom": "企业微信",

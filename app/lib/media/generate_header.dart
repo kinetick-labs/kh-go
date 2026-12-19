@@ -1,11 +1,11 @@
 // The parameter header generation mode puts on the first line of an ordinary
 // chat message — grammar v1, docs/design/media-generation.md §4.6:
 //
-//   〔生成图像 · 3:4 · 2 张 · 质量=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕
-//   画一只在窗台上打盹的橘猫
+//   〔Generate image · 3:4 · 2 images · quality=2k · Seedream 5.0〈ark/doubao-seedream-5-0-pro〉〕
+//   Draw an orange cat napping on the windowsill
 //
-//   〔生成视频 · 16:9 · 5 秒 · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕
-//   镜头缓慢推近，猫抬头看向窗外
+//   〔Generate video · 16:9 · 5 sec · 720p · Seedance 2.0〈ark/doubao-seedance-2-0〉〕
+//   The camera slowly pushes in; the cat looks up out the window
 //
 // The host's dsh-media plugin reads the same grammar (its src/header.js); both
 // ends run app/test/media/fixtures/header_grammar_v1.json case by case. The
@@ -184,7 +184,7 @@ class GenerateHeader {
   }
 
   /// The kind [text] starts with, when the kind word ends at a token boundary
-  /// (`〕`, `·`, whitespace or the end): 〔生成图像的方法〕 is ordinary text.
+  /// (`〕`, `·`, whitespace or the end): 〔Method for generating images〕 is ordinary text.
   static GenerateKind? _kindAt(String text) {
     for (final (word, kind) in const [(imageWord, GenerateKind.image), (videoWord, GenerateKind.video)]) {
       final prefix = '$open$word';
@@ -407,7 +407,7 @@ class GenerateHeader {
 
   /// A conversation title that starts with a request's header (§4.6.6): its
   /// kind and what follows the header ('' when the title was cut inside the
-  /// header or nothing follows). DSH's fallback title is the first message,
+  /// header or nothing follows). KH Go's fallback title is the first message,
   /// whitespace runs folded to one space, cut short. Null for any other
   /// title, which shows as it is.
   static ({GenerateKind kind, String rest})? splitTitle(String title) {

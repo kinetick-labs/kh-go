@@ -1,4 +1,4 @@
-// The row model between DSH ChatItems and the chat list.
+// The row model between KH Go ChatItems and the chat list.
 
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -8,14 +8,14 @@ import '../../state/chat_state.dart';
 import 'tool_view.dart';
 import 'turn_summary.dart';
 
-/// 消息列表的一行。由 [deriveRows] 从 transcript 派生。
+/// One row of the message list. Derived from the transcript by [deriveRows].
 sealed class ChatRow {
   const ChatRow();
 
-  /// 稳定主键(列表 diff、视口锚定都靠它)。
+  /// Stable primary key (used by list diff and viewport anchoring).
   String get key;
 
-  /// 用作视口分界锚点的候选:内容不会再被合并 / 替换的行。
+  /// Candidates used as viewport boundary anchors: rows whose content will no longer be merged / replaced.
   bool get stable => false;
 }
 
@@ -24,7 +24,7 @@ final class UserRow extends ChatRow {
   final UserChatItem item;
 
   /// The optimistic bubble's key once echoed: the row keeps its element, so
-  /// the bubble eases from "发送中" into place instead of being swapped.
+  /// the bubble eases from 'Sending' into place instead of being swapped.
   @override
   String get key => switch (item.requestId) {
     final id? => 'p$id',
@@ -34,7 +34,7 @@ final class UserRow extends ChatRow {
   bool get stable => true;
 }
 
-/// 本机刚发出、DSH 还没回显的消息。
+/// Message just sent locally that KH Go hasn't echoed yet.
 final class PendingRow extends ChatRow {
   const PendingRow(this.prompt);
   final PendingPrompt prompt;
@@ -46,10 +46,10 @@ final class AssistantRow extends ChatRow {
   const AssistantRow(this.item, {this.showActions = false, this.footnote});
   final AssistantChatItem item;
 
-  /// 一轮的最后一条助手正文:下面挂复制键。
+  /// Last assistant body text in a turn: the copy button is attached below.
   final bool showActions;
 
-  /// 这一轮在这里结束:操作行右端挂回合脚注(用时、步数……)。
+  /// The round ends here: a turn footnote (time taken, steps...) hangs at the right end of the action row.
   final TurnTrace? footnote;
   @override
   String get key => item.key;
@@ -61,15 +61,15 @@ final class ToolCallRow extends ChatRow {
   const ToolCallRow(this.item, {this.card = ToolCardPlacement.inline});
   final ToolChatItem item;
 
-  /// 带原生卡片时卡片画在哪;不带卡片的调用永远是 inline。
-  /// 折叠后外露的卡片沿用这次调用的主键:同一个元素从「工具行 + 卡片」
-  /// 变成「只有卡片」,不当新内容播入场。
+  /// Where the card is drawn when there is a native card; calls without a card are always inline.
+  /// The card exposed after collapsing keeps this call's primary key: the same element goes from "tool row + card"
+  /// Turns into "only a card"; don't play it as new content entering.
   final ToolCardPlacement card;
   @override
   String get key => item.key;
 }
 
-/// 连续 ≥ [toolGroupThreshold] 次工具调用收成一组。
+/// Consecutive ≥ [toolGroupThreshold] tool calls are collapsed into one group.
 final class ToolGroupRow extends ChatRow {
   const ToolGroupRow(this.tools, {this.live = false});
   final List<ToolChatItem> tools;
@@ -103,7 +103,7 @@ final class NoticeRowData extends ChatRow {
   bool get stable => true;
 }
 
-/// 没挂在任何可见工具行上的审批(asker 没给 callId,或工具行还没出现)。
+/// Approvals not attached to any visible tool row (the asker didn't provide a callId, or the tool row hasn't appeared yet).
 final class ApprovalRow extends ChatRow {
   const ApprovalRow(this.request);
   final ApprovalRequest request;
@@ -118,19 +118,19 @@ final class QuestionRow extends ChatRow {
   String get key => 'q${request.eventId}';
 }
 
-/// 一轮结束时的改动卡:这一轮改了哪些文件,各自 +/−。
+/// The changes card at the end of a round: which files changed in this round, with +/− for each.
 final class ChangeCardRow extends ChatRow {
   const ChangeCardRow(this.files, {required this.anchor});
   final List<FileChange> files;
 
-  /// 这一轮第一个改动工具的 callId(稳定主键)。
+  /// callId of the first modifying tool in this turn (stable primary key).
   final String anchor;
   @override
   String get key => 'chg$anchor';
 }
 
-/// 一轮结束时的产物卡:这一轮交付(`present`)或生成的文件(见
-/// `state/artifacts.dart`)。接在改动卡后面,留在整轮折叠外面。
+/// Artifact card at the end of a turn: files delivered (`present`) or generated in this turn (see
+/// `state/artifacts.dart`). Attached after the change card, left outside the whole-turn collapse.
 final class ArtifactCardRow extends ChatRow {
   const ArtifactCardRow(this.group);
   final TurnArtifacts group;
@@ -138,28 +138,28 @@ final class ArtifactCardRow extends ChatRow {
   String get key => 'art${group.endSeq}';
 }
 
-/// 正常结束的一轮:思考、工具调用和中间消息收成一行摘要,最终回答留在
-/// 外面(官方 Web 的 foldCompletedTurns)。点开后 [rows] 长在这一行里面。
-/// 被停下、出错的轮不收,停在哪一步要一眼看得到。
+/// A normally finished turn: reasoning, tool calls, and interim messages collapse into a one-line summary; the final answer stays
+/// outside (the official Web's foldCompletedTurns). After expanding, [rows] grow inside this row.
+/// Stopped or failed turns are not collected; you should see at a glance which step it stopped at.
 ///
-/// 运行中插话把一轮切成几片时,每一片各收一行:插话之前的片 [cut] 是那条
-/// 插话的 seq,最后一片(带最终回答和脚注)[cut] 为 null。
+/// When an interjection during a run splits a turn into pieces, each piece gets one line: for the piece before the interjection, [cut] is that
+/// Seq of the interjection; the last slice (with the final answer and footnote) has [cut] as null.
 final class TurnProcessRow extends ChatRow {
   const TurnProcessRow(this.trace, this.rows, {required this.toolCalls, required this.messages, this.cut});
   final TurnTrace trace;
   final List<ChatRow> rows;
 
-  /// 收进来的工具调用次数。
+  /// Number of tool calls collected.
   final int toolCalls;
 
-  /// 收进来的、有正文的助手消息条数。
+  /// Number of received assistant messages with body text.
   final int messages;
 
-  /// 这一片结束在哪条插话(用户消息的 seq);一轮的最后一片为 null。
+  /// Which interjection this slice ends at (the seq of a user message); the last slice of a turn is null.
   final int? cut;
 
-  /// 最后一片沿用 `tp<轮起点>`(列表的收起动画、展开状态都按它认);
-  /// 插话之前的片再带上插话的 seq,各片互不相串。
+  /// The last slice keeps using `tp<turn start>` (the list's collapse animation and expansion state identify by it);
+  /// Pre-interjection chunks also carry the interjection's seq; chunks don't interleave.
   @override
   String get key => switch (cut) {
     final seq? => 'tp${trace.startSeq}@$seq',
@@ -169,8 +169,8 @@ final class TurnProcessRow extends ChatRow {
   bool get stable => true;
 }
 
-/// 结束的一轮没有可挂脚注的回复(出错、被停下、只有工具调用):
-/// 脚注单独占一行。
+/// A finished turn has no reply to attach a footnote to (error, stopped, tool calls only):
+/// The footnote takes its own line.
 final class TurnFootnoteRow extends ChatRow {
   const TurnFootnoteRow(this.trace);
   final TurnTrace trace;
@@ -180,7 +180,7 @@ final class TurnFootnoteRow extends ChatRow {
   bool get stable => true;
 }
 
-/// 斜杠指令的执行记录(`command/run` + `command/done`,或本机刚发出的)。
+/// Execution records of slash commands (`command/run` + `command/done`, or ones just sent from this device).
 final class CommandNoticeRow extends ChatRow {
   const CommandNoticeRow(this.notice);
   final CommandNotice notice;
@@ -196,27 +196,27 @@ const toolGroupThreshold = 3;
 @visibleForTesting
 int debugDeriveRowsCount = 0;
 
-/// 把 transcript 折成列表行:
-/// - 按 seq 把内容分到 [turns] 的各轮(`turn/start` 到 `turn/end`);一段
-///   (两条用户消息之间)里挤了几轮(自动触发的轮、目标轮次、后台任务回调)
-///   就各轮分开收尾;运行中插话把一轮切成几片,插话之前的片也各自收尾;
-/// - 连续 ≥ 3 次工具调用合成 [ToolGroupRow];带原生卡片的调用不进组,
-///   把连续的调用切开(卡片默认展开,不能藏在组里);
-/// - 每一片最后一条助手正文标记 `showActions`(轮未结束、后面也没有插话
-///   则不标);
-/// - 改了文件的轮,在这一轮内容之后接一张 [ChangeCardRow];有 [artifacts]
-///   的轮再接一张 [ArtifactCardRow](按 `turn/end` 对位);
-/// - 结束了的轮带回合脚注:挂在这一轮最后一条回复的操作行上,没有这样的
-///   回复时单独一行 [TurnFootnoteRow];
-/// - [foldTurns] 时,正常结束的一轮每一片把过程收进一行 [TurnProcessRow]:
-///   最后一片留最终回答,插话之前的片留它最后说的那句话(回答自己的思考也
-///   收进去);用户消息不会被收进去;带原生卡片的调用,工具行收进去、卡片
-///   本身留在外面(接在过程行后面);
-/// - 斜杠指令按 seq 插进它执行时的位置,本机还没落盘的接在末尾;
-/// - 被中断的助手正文后面那条"已停止"提示省掉(正文末尾已有标记);
-/// - 游离的审批、提问卡、未回显的乐观消息依次接在末尾(等待中由输入条上的
-///   胶囊表示,列表里不插三点:它在步骤之间忽隐忽现,整列跟着跳);
-///   已被"本对话都允许"自动放行的审批不再单独出卡片。
+/// Fold the transcript into list rows:
+/// - Split content into the turns of [turns] by seq (`turn/start` to `turn/end`); one segment
+///   (between two user messages) how many rounds were squeezed in (auto-triggered rounds, target rounds, background task callbacks)
+///   then each turn ends separately; an interjection during running splits a turn into slices, and slices before the interjection also end separately;
+/// - 3 or more consecutive tool calls are merged into [ToolGroupRow]; calls with native cards don't join the group,
+///   Split consecutive calls apart (cards are expanded by default and cannot be hidden in a group);
+/// - The last assistant body in each slice is marked `showActions` (the turn has not ended and nothing is inserted after it
+///   then not marked);
+/// - For a turn that changed files, append a [ChangeCardRow] after this turn's content; if there are [artifacts]
+///   the turn is followed by another [ArtifactCardRow] (matched by `turn/end`);
+/// - A finished turn carries a turn footnote: attached to the action row of the last reply in that turn; if there is no such
+///   a separate line [TurnFootnoteRow] when replying;
+/// - With [foldTurns], each piece of a normally ended turn folds its process into one row [TurnProcessRow]:
+///   The last slice keeps the final answer; the slice before an interjection keeps the last thing it said (the answer's own thinking is also
+///   included); user messages are not included; for calls with native cards, the tool row is included, while the card
+///   itself stays outside (attached after the process line);
+/// - Slash commands are inserted at the position when they execute, by seq; those not yet persisted locally are appended at the end;
+/// - Omit the "Stopped" notice after an interrupted assistant body (the body already has a marker at the end);
+/// - Floating approvals, question cards, and optimistic messages without echoes are appended at the end in order (while waiting, by the input bar's
+///    represented by a pill; no three-dot item is inserted into the list: it flickers in and out between steps and makes the whole column jump);
+///   Approvals already auto-allowed by "allow all for this conversation" no longer get their own card.
 List<ChatRow> deriveRows({
   required List<ChatItem> items,
   List<ApprovalRequest> approvals = const [],
@@ -231,7 +231,7 @@ List<ChatRow> deriveRows({
   bool compactTools = false,
 }) {
   debugDeriveRowsCount++;
-  // Her conversation (伙伴小屋): what she used is folded away, one call or many,
+  // Her conversation (Companion Room): what she used is folded away, one call or many,
   // and so is every ended turn's process, however it ended.
   final groupAt = compactTools ? 1 : toolGroupThreshold;
   final rows = <ChatRow>[];
@@ -239,20 +239,20 @@ List<ChatRow> deriveRows({
   var tools = <ToolChatItem>[];
   var nextCommand = 0;
 
-  // 当前这一片(同一轮里,上一个收尾点之后)在 rows 里的起点,还没有内容
-  // 时为 null;这一片内容的结束位置;最后一条有正文的助手消息的下标。
+  // The starting point in rows of the current slice (within the same turn, after the previous closing point); there is no content yet
+  // is null at that time; the end position of this content slice; the index of the last assistant message with body text.
   int? pieceStart;
   var pieceEnd = 0;
   int? lastText;
-  // 当前这一轮([turns] 里没加载到时为 null)和它的全部工具调用(插话切开
-  // 的几片合起来算,改动卡按整轮出)。
+  // The current turn (null when not loaded in [turns]) and all its tool calls (split by an interjection
+  // are counted together, and change cards are output per full turn).
   TurnTrace? turn;
   var turnTools = <ToolChatItem>[];
 
   void flushTools({bool live = false}) {
     if (tools.isEmpty) return;
     pieceStart ??= rows.length;
-    // 带原生卡片的调用单独成行,把前后切成几段,每段照旧(≥ 3 次成组)。
+    // Calls with native cards get their own row, splitting the surrounding content into segments, each treated as before (groups of ≥ 3).
     var run = <ToolChatItem>[];
     void flushRun({bool live = false}) {
       if (run.length >= groupAt) {
@@ -299,8 +299,8 @@ List<ChatRow> deriveRows({
     pieceEnd = rows.length;
   }
 
-  // 每一轮占的 seq:turn/start 到 turn/end;没有 turn/end 的(还在跑,或
-  // Host 中途没了)到下一轮开始。[turns] 按起点排好(traceTurns 的顺序)。
+  // The seq occupied by each turn: turn/start to turn/end; those without turn/end (still running, or
+  // Host disappeared midway) until the next round starts. [turns] are sorted by start point (the order of traceTurns).
   var cursor = 0;
   TurnTrace? turnAt(int seq) {
     if (turns.isEmpty) return null;
@@ -316,7 +316,7 @@ List<ChatRow> deriveRows({
     return trace;
   }
 
-  // 产物卡:按 turn/end 取。
+  // Artifact card: fetched by turn/end.
   var nextArtifacts = 0;
   List<TurnArtifacts> takeArtifacts(int? beforeSeq) {
     final start = nextArtifacts;
@@ -326,8 +326,8 @@ List<ChatRow> deriveRows({
     return artifacts.sublist(start, nextArtifacts);
   }
 
-  /// 收起当前片的过程,保留显式正式答案;没有标记时用 [reply] 回退。
-  /// 返回最后一条外露回复的新下标(全收进去时 null)。[cut]:这一片结束在哪条插话。
+  /// Collapse the process of the current slice while keeping the explicit formal answer; when there is no marker, fall back to [reply].
+  /// Returns the new index of the last exposed reply (null when all are folded in). [cut]: which interjection this slice ends at.
   int? fold(TurnTrace trace, int? reply, {int? cut}) {
     final start = pieceStart!;
     // Prefer explicit final answers: a late subagent result can produce another
@@ -355,7 +355,7 @@ List<ChatRow> deriveRows({
     for (var i = start; i < end; i++) {
       switch (rows[i]) {
         case final ToolCallRow row when hasToolCard(row.item):
-          // 原生卡片是给人看的:工具行收进去,卡片留在外面。
+          // Native cards are for humans: tool rows are collapsed inside, cards stay outside.
           toolCalls++;
           process.add(ToolCallRow(row.item, card: ToolCardPlacement.rowOnly));
           kept.add(ToolCallRow(row.item, card: ToolCardPlacement.cardOnly));
@@ -389,7 +389,7 @@ List<ChatRow> deriveRows({
       process.add(AssistantRow(thinking));
       answerRow = AssistantRow(reply);
     }
-    // 只有一段思考(普通问答):思考胶囊本来就是一行,不必再收一层。
+    // Only one thinking segment (ordinary Q&A): the thinking pill is already one line, so no need to wrap it in another layer.
     if (toolCalls == 0 && messages == 0 && process.length <= 1) return reply;
     final replacement = [
       TurnProcessRow(trace, List.unmodifiable(process), toolCalls: toolCalls, messages: messages, cut: cut),
@@ -403,10 +403,10 @@ List<ChatRow> deriveRows({
     return keptAnswer == null ? null : start + 1 + keptAnswer;
   }
 
-  /// 收尾当前这一片。[cut] 为 null:这一轮到这里结束(不知道属于哪一轮的
-  /// 内容也按结束算),挂脚注、接改动卡和 [artifactsBefore] 之前结束的轮的
-  /// 产物卡(null = 剩下的全部);否则是插话 [cut] 把这一轮切开的地方,
-  /// 只收这一片的过程。
+  /// Finish off the current segment. [cut] is null: this turn ends here (for segments whose turn is unknown
+  /// content also counts as ended), attach footnotes, connect change cards, and the turn that ended before [artifactsBefore]
+  /// Artifact card (null = all the rest); otherwise, where the interjection [cut] splits this turn,
+  /// Process for collecting only this slice.
   void close({int? cut, int? artifactsBefore}) {
     flushTools();
     final last = cut == null;
@@ -446,7 +446,7 @@ List<ChatRow> deriveRows({
     pieceEnd = rows.length;
   }
 
-  /// 指令行:落盘的按 seq 插在 [beforeSeq] 之前,null = 剩下的全部。
+  /// Instruction lines: persisted ones are inserted before [beforeSeq] by seq, null = all the rest.
   void emitCommands(int? beforeSeq) {
     var flushed = false;
     while (nextCommand < commands.length) {
@@ -471,11 +471,11 @@ List<ChatRow> deriveRows({
 
   for (var i = 0; i < items.length; i++) {
     final item = items[i];
-    // 没有 seq 的(还在流式输出的草稿)跟着前面的内容走。
+    // Those without a seq (drafts still streaming out) follow the content before them.
     if (seqOf(item) case final seq?) {
       final owner = turnAt(seq);
       if (!identical(owner, turn)) {
-        // 换了一轮:上一轮(或不知道属于哪一轮的内容)到此为止。
+        // New turn: the previous turn (or content whose turn is unknown) ends here.
         close(artifactsBefore: (turn?.endSeq ?? seq - 1) + 1);
         turn = owner;
       }
@@ -489,8 +489,8 @@ List<ChatRow> deriveRows({
         tools.add(item);
         turnTools.add(item);
       case UserChatItem():
-        // 同一轮里的用户消息是运行中插话:插话之前的那一片单独收尾。
-        // 不知道属于哪一轮时,一条用户消息就是一轮的分界。
+        // User messages in the same round are mid-run interjections: the segment before the interjection gets its own ending.
+        // When it's unclear which turn something belongs to, one user message marks a turn boundary.
         close(cut: turn == null ? null : item.seq, artifactsBefore: item.seq);
         rows.add(UserRow(item));
         pieceEnd = rows.length;
@@ -529,7 +529,7 @@ List<ChatRow> deriveRows({
     rows.add(QuestionRow(question));
   }
   for (final prompt in pending) {
-    // DSH's own context for the model is nobody's message (the controller
+    // KH Go's own context for the model is nobody's message (the controller
     // leaves it out already).
     if (prompt.isEngineNote) continue;
     rows.add(PendingRow(prompt));
@@ -537,7 +537,7 @@ List<ChatRow> deriveRows({
   return rows;
 }
 
-/// 回答自己的思考收进过程行:拆成只有思考的一条和只有正文的一条。
+/// The answer's own thinking is folded into process rows: split into one entry with only thinking and one with only body text.
 (AssistantChatItem, AssistantChatItem) _splitReasoning(AssistantChatItem item) => (
   AssistantChatItem(
     id: '${item.id}#r',

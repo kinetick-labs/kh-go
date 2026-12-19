@@ -51,15 +51,14 @@ class ConsoleEncodingTest(unittest.TestCase):
             shutil.copyfile(TOOLS / 'l10n_merge.py', app / 'tool/l10n_merge.py')
             parts = app / 'lib/l10n/parts'
             parts.mkdir(parents=True)
-            (parts / 'probe_zh.arb').write_text(json.dumps({'onlyZh': '仅中文'}), encoding='utf-8')
-            (parts / 'probe_en.arb').write_text('{}', encoding='utf-8')
+            (parts / 'probe_en.arb').write_text(json.dumps({'emptyOne': ''}), encoding='utf-8')
             for encoding in LEGACY:
                 with self.subTest(encoding=encoding):
                     code, out, err = cli(app / 'tool/l10n_merge.py', '--check', encoding=encoding)
                     self.assertEqual(code, 1)
-                    self.assertIn('✗ probe: "onlyZh" has zh but no en', out)
+                    self.assertIn('✗ probe: "emptyOne" en is empty', out)
                     self.assertEqual(err, '')
-                    self.assertFalse((app / 'lib/l10n/app_zh.arb').exists())
+                    self.assertFalse((app / 'lib/l10n/app_en.arb').exists())
 
 
 if __name__ == '__main__':

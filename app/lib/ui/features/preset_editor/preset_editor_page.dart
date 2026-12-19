@@ -1,10 +1,10 @@
-// 新建 / 复制 / 编辑 Agent 预设 (a form page): name, id, description, the
+// New / Copy / Edit Agent preset (a form page): name, id, description, the
 // preset it starts from, the system prompt (the persona's `prefix`, optionally
 // the whole prompt) and every row of its plugin list as a switch, named with
 // the official package names.
 //
 // The Host has no Remote that writes a preset (`dsh-agent-preset-registry`:
-// "没有任何接口接受 YAML 写回"); the official page hands creation to creator
+// "No interface accepts YAML write-back"); the official page hands creation to creator
 // mode. Saving here does the same, with the exact bundle (package.json +
 // cordis.patch.yml) to write and install, then opens that conversation.
 

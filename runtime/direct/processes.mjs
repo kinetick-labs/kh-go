@@ -82,8 +82,8 @@ export function createCommands(config, paths) {
 }
 
 /**
- * Cover the public APIs used by DSH, execa, plugins, and child Nodes. node-pty
- * calls execvp in native code and uses the separately pinned DSH seam patch.
+ * Cover the public APIs used by KH Go, execa, plugins, and child Nodes. node-pty
+ * calls execvp in native code and uses the separately pinned KH Go seam patch.
  * Native spawn/execFile retain validation, AbortSignal, timeout, detached PGID,
  * stdio, IPC descriptors, and result/ChildProcess ownership.
  */

@@ -42,21 +42,21 @@ void main() {
   });
 
   test('values with units', () {
-    expect(dshUiWithUnit(3800, '元'), '3,800 元');
+    expect(dshUiWithUnit(3800, 'yuan'), '3,800 yuan');
     expect(dshUiWithUnit(38, '%'), '38%');
-    expect(dshUiWithUnit(null, '元'), '—');
+    expect(dshUiWithUnit(null, 'yuan'), '—');
     expect(dshUiWithUnit(1.25, null), '1.25');
   });
 
   group('skeleton shape from half a block', () {
     test('reads the root title and the component types so far', () {
       final shape = guessDshUiShape(
-        '{"type":"stack","title":"近 6 个月\\"支出\\"","children":[\n'
+        '{"type":"stack","title":"Last 6 months\\"Expenses\\"","children":[\n'
         ' {"type":"row","children":[\n'
-        '  {"type":"metric","label":"月均","value":"¥4,180"},\n'
-        '  {"type":"metric","label":"最高"',
+        '  {"type":"metric","label":"Monthly average","value":"¥4,180"},\n'
+        '  {"type":"metric","label":"Highest"',
       );
-      expect(shape.title, '近 6 个月"支出"');
+      expect(shape.title, 'Last 6 months"Expenses"');
       expect(shape.parts, [const DshUiGhostPart(DshUiGhost.metrics, 2)]);
     });
 
@@ -98,7 +98,7 @@ void main() {
 
     test('nothing yet is one block; a child title is not the root title', () {
       expect(guessDshUiShape('{"ty').parts, const [DshUiGhostPart(DshUiGhost.block)]);
-      final shape = guessDshUiShape('{"type":"stack","children":[{"type":"compare","items":[{"title":"方案 A"');
+      final shape = guessDshUiShape('{"type":"stack","children":[{"type":"compare","items":[{"title":"Option A"');
       expect(shape.title, isNull);
     });
   });

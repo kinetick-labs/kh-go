@@ -1,4 +1,4 @@
-// 酒馆设置 › 数据: the whole tavern backed up to one ZIP and handed to the share
+// Tavern settings › Data: the whole tavern backed up to one ZIP and handed to the share
 // sheet; a ZIP restored over it after asking. Files go by path, not through
 // memory: a backup holds every card, chat and Live2D model.
 

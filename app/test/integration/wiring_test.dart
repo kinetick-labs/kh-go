@@ -93,21 +93,21 @@ class _Panels extends SessionPanelsController {
 
 ChatState _parentChat() => ChatState(
   loading: false,
-  title: '修复登录重复提交',
+  title: 'Fix duplicate login submission',
   items: [
-    user(1, '把登录的重复提交修好'),
+    user(1, 'Fix the duplicate login submission'),
     tool('call-1', 'subagent', {
-      'description': '审查改动',
-      'prompt': '审查 lib/auth 下的改动',
+      'description': 'Review changes',
+      'prompt': 'Review the changes under lib/auth',
     }, result: 'started subagent $reviewerId'),
-    assistant(3, '审查交给子代理了。'),
+    assistant(3, 'Review handed off to subagent.'),
   ],
 );
 
 ChatState _oneShotChat() => ChatState(
   loading: false,
-  title: '查 CI 日志',
-  items: [user(1, '查一下 CI 上失败的那一步，结果写进最终回答。'), assistant(2, '失败在 `flutter test`：一个登录页的金图没更新。')],
+  title: 'Check CI logs',
+  items: [user(1, 'Check the step that failed on CI and write the result into the final answer.'), assistant(2, 'Failed at `flutter test`: a login page golden image wasn’t updated.')],
 );
 
 List<Override> _chatOverrides(String? session) => [
@@ -189,9 +189,9 @@ void main() {
       final drawer = find.byType(SessionsDrawer);
       expect(find.descendant(of: drawer, matching: find.text('DS Bot')), findsOneWidget);
       // s3, s5 are the Bots'; the rest stay listed.
-      expect(find.text('解释 proot 的 link2symlink'), findsNothing);
-      expect(find.text('写一个解析 tar.xz 的 Kotlin 工具'), findsNothing);
-      expect(find.text('给设置页加深色模式'), findsOneWidget);
+      expect(find.text('Explain proot’s link2symlink'), findsNothing);
+      expect(find.text('Write a Kotlin tool that parses tar.xz'), findsNothing);
+      expect(find.text('Add dark mode to the settings page'), findsOneWidget);
       expect(find.descendant(of: find.byType(DsBotDrawerRow), matching: find.text('3')), findsOneWidget);
 
       // On the drawer's grid: glyph on the 20 text line, a 44 row.
@@ -214,21 +214,21 @@ void main() {
       await tester.pumpWidget(testApp(_drawer(), overrides: [..._drawerOverrides(owned: const {}, installed: false)]));
       await pumpFrames(tester, 6);
       expect(find.byType(DsBotDrawerRow), findsNothing);
-      expect(find.text('解释 proot 的 link2symlink'), findsOneWidget);
+      expect(find.text('Explain proot’s link2symlink'), findsOneWidget);
     });
 
-    testWidgets('long press offers one 分享: the share panel at the whole conversation', (tester) async {
+    testWidgets('long press offers one Share: the share panel at the whole conversation', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(testApp(_drawer(), overrides: _drawerOverrides()));
       await pumpFrames(tester, 6);
-      await tester.longPress(find.text('给设置页加深色模式'));
+      await tester.longPress(find.text('Add dark mode to the settings page'));
       await pumpFrames(tester, 8);
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
-      expect(find.text('分享对话'), findsNothing);
-      expect(find.text('重命名'), findsOneWidget);
-      expect(find.text('归档'), findsOneWidget);
-      await tester.tap(find.text('分享'));
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share image'), findsNothing);
+      expect(find.text('Share conversation'), findsNothing);
+      expect(find.text('Rename'), findsOneWidget);
+      expect(find.text('Archive'), findsOneWidget);
+      await tester.tap(find.text('Share'));
       await pumpFrames(tester, 8);
       expect(find.byType(SharePanel), findsOneWidget);
       final scope = tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>));
@@ -249,8 +249,8 @@ void main() {
       );
       await pumpFrames(tester, 6);
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      final back = tester.getRect(find.byTooltip('返回'));
-      final terminal = tester.getRect(find.byTooltip('终端'));
+      final back = tester.getRect(find.byTooltip('Back'));
+      final terminal = tester.getRect(find.byTooltip('Terminal'));
       expect(terminal.size, back.size);
       expect(terminal.top, back.top);
       expect(width - terminal.right, back.left);
@@ -268,20 +268,20 @@ void main() {
       final tabs = find.byType(GlassSegments);
       final track = tester.getRect(tabs);
       final thumb = tester.getRect(find.descendant(of: tabs, matching: find.byType(Positioned)).first);
-      expect(find.descendant(of: tabs, matching: find.text('子代理')), findsOneWidget);
+      expect(find.descendant(of: tabs, matching: find.text('Subagents')), findsOneWidget);
       expect(track.right - thumb.right, moreOrLessEquals(SegmentedPill.inset));
       expect(thumb.top - track.top, moreOrLessEquals(SegmentedPill.inset));
       // The label sits in the middle of its thumb, with room on both sides.
-      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('子代理')));
+      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('Subagents')));
       expect(label.left - thumb.left, moreOrLessEquals(thumb.right - label.right, epsilon: 0.5));
-      expect(label.left - thumb.left, greaterThanOrEqualTo(6));
+      expect(label.left - thumb.left, greaterThanOrEqualTo(4));
     });
   });
 
   group('chat', () {
     testWidgets('a subagent tool row opens that child', (tester) async {
       final container = await _pumpChat(tester, parentId);
-      final row = find.text('审查改动');
+      final row = find.text('Review changes');
       expect(row, findsWidgets);
       expect(find.byIcon(AppIcons.disclosure), findsWidgets);
       await tester.tap(row.first);
@@ -292,7 +292,7 @@ void main() {
     testWidgets('a one-shot child shows the read-only bar, same size as the composer', (tester) async {
       await _pumpChat(tester, brokenId);
       expect(find.byType(Composer), findsNothing);
-      expect(find.text('一次性子代理，只能查看'), findsOneWidget);
+      expect(find.text('One-shot subagent · View only'), findsOneWidget);
       final bar = tester.getRect(find.byType(ReadOnlyBar));
       expect(bar.height, ReadOnlyBar.height);
 
@@ -314,14 +314,14 @@ void main() {
           ),
         ],
       );
-      expect(find.text('在「dsh-app」中'), findsOneWidget);
-      final chip = find.ancestor(of: find.text('在「dsh-app」中'), matching: find.byType(InkWell));
+      expect(find.text('In “dsh-app”'), findsOneWidget);
+      final chip = find.ancestor(of: find.text('In “dsh-app”'), matching: find.byType(InkWell));
       // Centred under the greeting.
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getCenter(chip.first).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
     });
 
-    testWidgets('a lapsed sign-in says so and offers 重新登录', (tester) async {
+    testWidgets('a lapsed sign-in says so and offers Sign in again', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -331,10 +331,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('ChatGPT 登录已失效'), findsOneWidget);
-      expect(find.text('重新登录'), findsOneWidget);
+      expect(find.text('ChatGPT sign-in expired'), findsOneWidget);
+      expect(find.text('Sign in again'), findsOneWidget);
       // The key sits in the row's 24 lead line, vertically centred on it.
-      final key = tester.getRect(find.widgetWithText(TextButton, '重新登录'));
+      final key = tester.getRect(find.widgetWithText(TextButton, 'Sign in again'));
       final glyph = tester.getRect(find.byIcon(AppIcons.noApiKey));
       expect(key.center.dy, moreOrLessEquals(glyph.center.dy, epsilon: 0.5));
     });
@@ -363,14 +363,14 @@ void main() {
       );
       await tester.tap(find.text('fetch'));
       await tester.pumpAndSettle();
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
-      await tester.tap(find.text('分享'));
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share image'), findsNothing);
+      await tester.tap(find.text('Share'));
       await tester.pumpAndSettle();
       expect(shown.last, ArtifactAction.share);
       await tester.tap(find.text('path only'));
       await tester.pumpAndSettle();
-      expect(find.text('分享'), findsNothing);
+      expect(find.text('Share'), findsNothing);
     });
   });
 

@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
-    <img src="docs/assets/hero-en-light.webp" alt="DSH Go: ваши ИИ-агенты всегда под рукой" width="100%">
+    <img src="docs/assets/hero-en-light.webp" alt="KH Go: ваши ИИ-агенты всегда под рукой" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go: #1 в суточном рейтинге Trendshift по всем языкам (2026-10-30)" width="240" height="53"></a>
+  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="KH Go: #1 в суточном рейтинге Trendshift по всем языкам (2026-10-30)" width="240" height="53"></a>
 </p>
 
 <a id="download"></a>
@@ -167,14 +167,14 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 - **Смежный проект:** **[DSH-TUI](https://tui.chimneys.ai/)** ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)) — терминальный интерфейс для DeepSeek Harness от того же автора.
 
 <p align="center">
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="Группа QQ DSH-Go!!, номер 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="Группа WeChat DSHGo 2群"></picture>
+  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="Группа QQ KH-Go!!, номер 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="Группа WeChat DSHGo 2群"></picture>
 </p>
 
 ## Лицензия и благодарности
 
 - **Код:** основа под [AGPL-3.0](LICENSE); `sdk/` и `examples/` под **MIT**. Сторонние компоненты перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **Бренд и графика:** название DSH Go, логотип и маскоты (Дипи и Девочка-кит) не входят в AGPL-3.0; публикуйте изменённые сборки под своим именем и со своей графикой ([ASSETS.md](ASSETS.md)).
+- **Бренд и графика:** название KH Go, логотип и маскоты (Дипи и Девочка-кит) не входят в AGPL-3.0; публикуйте изменённые сборки под своим именем и со своей графикой ([ASSETS.md](ASSETS.md)).
 - **Производные проекты:** форки для обучения и личного использования приветствуются. Перед выпуском производного продукта свяжитесь с [ccch1mneyyy](https://github.com/ccch1mneyyy) через [Issues](https://github.com/ccch1mneyyy/dsh-go/issues) или [сообщество](#community) и укажите исходный репозиторий.
 - **Благодарности:** [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI) и [ds-harness-remote](https://github.com/liguobao/ds-harness-remote).
 
-<p align="center"><sub>DSH Go — неофициальный клиент сообщества, не связанный с DeepSeek и не одобренный им.</sub></p>
+<p align="center"><sub>KH Go — неофициальный клиент сообщества, не связанный с DeepSeek и не одобренный им.</sub></p>

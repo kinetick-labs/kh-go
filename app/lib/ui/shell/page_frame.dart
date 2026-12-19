@@ -13,7 +13,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
 /// Supplies a custom backdrop to descendant [AppPage] widgets in place of the
-/// default [AppBackdrop] (e.g. 伙伴小屋's scene or custom image behind subpages).
+/// default [AppBackdrop] (e.g. Companion Cabin's scene or custom image behind subpages).
 class AppPageBackdrop extends InheritedWidget {
   const AppPageBackdrop({super.key, required this.token, required this.builder, required super.child});
 
@@ -81,7 +81,7 @@ class AppPage extends StatefulWidget {
   final bool solidBar;
 
   /// Takes the back button's seat (a page that is the app's home, with
-  /// nothing to go back to: 网页模式's native handle).
+  /// nothing to go back to: Web mode's native handle).
   final Widget? leading;
 
   /// The widest the page's column gets: the chat's reading width.

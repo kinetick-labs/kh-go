@@ -77,7 +77,7 @@ void main() {
         final item = InventoryItem(
           entryId: 'include:voice',
           moduleName: 'dsh-voice-scribe',
-          title: 'Voice Scribe 语音输入与润色',
+          title: 'Voice Scribe voice input and polish',
           status: InventoryStatus.values.first,
         );
         await tester.pumpWidget(
@@ -94,16 +94,16 @@ void main() {
         await flush(tester);
         await tester.ensureVisible(find.text(voiceScribePageTitle));
         await tester.tap(find.text(voiceScribePageTitle));
-        await voiceReady(tester, () => find.text('识别语言').evaluate().isNotEmpty, 'initial settings');
+        await voiceReady(tester, () => find.text('Recognition language').evaluate().isNotEmpty, 'initial settings');
         expect(find.byType(VoiceScribeSettingsPage), findsOneWidget);
-        expect(find.text('识别语言'), findsOneWidget);
+        expect(find.text('Recognition language'), findsOneWidget);
         if (const bool.fromEnvironment('W3_VOICE_GOLDENS')) {
           await expectLater(
             find.byType(VoiceScribeSettingsPage),
             matchesGoldenFile('goldens/voice_scribe_${brightness.name}_${scale.toString().replaceAll('.', '_')}.png'),
           );
         }
-        await tester.tap(find.text('识别语言'));
+        await tester.tap(find.text('Recognition language'));
         await flush(tester);
         await tester.enterText(find.byKey(const ValueKey('text-input')), 'zh');
         server.rejectWrites = true;
@@ -121,33 +121,33 @@ void main() {
         await voiceReady(tester, () => find.byType(TextFieldSheet).evaluate().isEmpty, 'acknowledged retry');
         expect(find.byType(TextFieldSheet), findsNothing);
         expect(server.value['language'], 'zh');
-        await tester.tap(find.text('识别语言'));
+        await tester.tap(find.text('Recognition language'));
         await flush(tester);
         await tester.enterText(find.byKey(const ValueKey('text-input')), '');
         await tester.tap(find.text(appL10n.commonDone));
         await voiceReady(tester, () => find.byType(TextFieldSheet).evaluate().isEmpty, 'cleared language');
         expect(server.value['language'], '');
-        await tester.tap(find.text('润色提示词'));
+        await tester.tap(find.text('Polish prompt'));
         await flush(tester);
-        await tester.enterText(find.byKey(const ValueKey('text-input')), 'Keep words.\n保留原意。');
+        await tester.enterText(find.byKey(const ValueKey('text-input')), 'Keep words.\nKeep the original meaning.');
         server.failReadsAfterWrite = true;
         await tester.tap(find.text(appL10n.commonDone));
         await voiceReady(
           tester,
-          () => find.byType(TextFieldSheet).evaluate().isEmpty && find.text('已保存，刷新后可查看最新设置。').evaluate().isNotEmpty,
+          () => find.byType(TextFieldSheet).evaluate().isEmpty && find.text('Saved. Refresh to see the latest settings.').evaluate().isNotEmpty,
           'acknowledged save with failed reread',
         );
         expect(find.byType(TextFieldSheet), findsNothing);
-        expect(find.text('已保存，刷新后可查看最新设置。'), findsOneWidget);
-        expect(server.value['polishPrompt'], 'Keep words.\n保留原意。');
+        expect(find.text('Saved. Refresh to see the latest settings.'), findsOneWidget);
+        expect(server.value['polishPrompt'], 'Keep words.\nKeep the original meaning.');
         server.failReadsAfterWrite = false;
-        await tester.tap(find.byTooltip('刷新'));
+        await tester.tap(find.byTooltip('Refresh'));
         await voiceReady(
           tester,
-          () => refreshEnabled() && find.text('已保存，刷新后可查看最新设置。').evaluate().isEmpty,
+          () => refreshEnabled() && find.text('Saved. Refresh to see the latest settings.').evaluate().isEmpty,
           'completed refresh',
         );
-        await tester.tap(find.text('润色提示词'));
+        await tester.tap(find.text('Polish prompt'));
         await flush(tester);
         await tester.tap(find.text(appL10n.engineFieldRestoreDefault));
         await voiceReady(tester, () => find.byType(TextFieldSheet).evaluate().isEmpty, 'restored default');
@@ -200,9 +200,9 @@ void main() {
           home: VoiceScribeSettingsPage(source: source, entryId: 'include:voice'),
         ),
       );
-      await voiceReady(tester, () => find.text('识别语言').evaluate().isNotEmpty, 'initial settings');
+      await voiceReady(tester, () => find.text('Recognition language').evaluate().isNotEmpty, 'initial settings');
       final container = ProviderScope.containerOf(tester.element(find.byType(VoiceScribeSettingsPage)));
-      await tester.tap(find.text('识别语言'));
+      await tester.tap(find.text('Recognition language'));
       await flush(tester);
       await tester.enterText(find.byKey(const ValueKey('text-input')), 'obsolete');
       if (mode == 'plugin-restart') {
@@ -264,8 +264,8 @@ void main() {
     );
     await network(tester);
     expect(find.text(appL10n.webRelayUnavailable), findsOneWidget);
-    expect(find.text('识别语言'), findsNothing);
-    expect(find.byTooltip('刷新'), findsNothing);
+    expect(find.text('Recognition language'), findsNothing);
+    expect(find.byTooltip('Refresh'), findsNothing);
     expect(server.requests, isEmpty);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

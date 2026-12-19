@@ -14,7 +14,7 @@ import '../chat/support/harness.dart';
 import '../shell/golden_harness.dart' show goldenApp;
 import 'support.dart';
 
-const project = '/srv/projects/Project 中国';
+const project = '/srv/projects/Project China';
 const old = '/srv/previous';
 Future<void> frames(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
@@ -48,7 +48,7 @@ void main() {
           'team': '/srv/team',
           'picker': null,
           'folders': [
-            {'title': 'Project 中国', 'path': project},
+            {'title': 'Project China', 'path': project},
           ],
         };
     fake.handlers['update-bot'] = fake.handlers['update-room'] = (_) => true;
@@ -148,7 +148,7 @@ void main() {
       expect(tester.widget<FilledButton>(save).onPressed, isNull);
       pending.completeError(DshRemoteException('bot/refused', 'Directory no longer exists'));
       await frames(tester);
-      expect(find.textContaining('主机拒绝了此目录'), findsOneWidget);
+      expect(find.textContaining('The host refused this folder'), findsOneWidget);
       expect(tester.widget<RadioGroup<String>>(find.byType(RadioGroup<String>)).groupValue, project);
       expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
       expect(h.fake.endpoints.where((e) => e == endpoint), hasLength(1));
@@ -208,7 +208,7 @@ void main() {
   testWidgets('cancelling full path confirmation retains choice without writing', (tester) async {
     final h = await open(tester);
     await select(tester);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await frames(tester);
     expect(h.fake.endpoints, isNot(contains('update-bot')));
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
@@ -235,7 +235,7 @@ void main() {
     final h = await open(tester, folders: (_) => throw StateError('folder offline'));
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     h.fake.handlers['folders'] = (_) => {'team': '/srv/team', 'folders': []};
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await frames(tester);
     expect(find.byKey(const ValueKey('folder-default')), findsOneWidget);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);

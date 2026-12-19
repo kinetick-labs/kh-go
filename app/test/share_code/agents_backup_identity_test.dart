@@ -19,7 +19,7 @@ void main() {
     fs = tempGuest();
     client = DshClient.withCarrier(FakeEngine());
     target = ImportTarget(
-      HostConnection(client: client, label: '本机', isLocal: true, kind: HostKind.local),
+      HostConnection(client: client, label: 'Local', isLocal: true, kind: HostKind.local),
       isActive: false,
     );
   });

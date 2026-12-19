@@ -80,7 +80,7 @@ class DsBotStatus {
 
   bool get ready => availability == DsBotAvailability.ready && team != null;
 
-  /// Another DSH holds the team: it shows but cannot change.
+  /// Another KH Go holds the team: it shows but cannot change.
   String? get readOnly => team?.readOnly ?? hello?.readOnly;
 
   bool supports(String capability) => hello?.supports(capability) ?? false;
@@ -477,7 +477,7 @@ class DsBotController extends Notifier<DsBotStatus> {
     }
   }
 
-  /// Asks DS Bot again now (「重试」, after an install).
+  /// Asks DS Bot again now ( "Retry", after an install).
   void retry() => ref.invalidateSelf();
 
   /// Reads the team again after a change made here.
@@ -489,7 +489,7 @@ class DsBotController extends Notifier<DsBotStatus> {
 
 final dsBotProvider = NotifierProvider<DsBotController, DsBotStatus>(DsBotController.new);
 
-/// Every DSH Session the active host's team uses (Bots' chats in all their
+/// Every KH Go Session the active host's team uses (Bots' chats in all their
 /// parts, groups, members' hidden group Sessions). The sessions drawer leaves
 /// them out; empty without DS Bot.
 final dsBotOwnedSessionsProvider = Provider<Set<String>>(

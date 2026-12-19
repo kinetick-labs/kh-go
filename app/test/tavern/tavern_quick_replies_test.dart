@@ -41,38 +41,38 @@ void main() {
   testWidgets('quick replies are added, changed and removed, and kept', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _open(tester, _tavern(), const TavernQuickRepliesPage());
-    expect(find.text('还没有快速回复'), findsOneWidget);
+    expect(find.text('No quick replies yet'), findsOneWidget);
 
-    await tester.tap(find.text('加一条'));
+    await tester.tap(find.text('Add one'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*环顾四周*');
+    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*looks around*');
     await tester.tap(find.byKey(const ValueKey('tavern-qr-save')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-qr-add')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '你叫什么名字？');
+    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), 'What is your name?');
     await tester.tap(find.byKey(const ValueKey('tavern-qr-save')));
     await tester.pumpAndSettle();
 
     // Change the first, then remove it.
-    await tester.tap(find.text('*环顾四周*'));
+    await tester.tap(find.text('*looks around*'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*推开门*');
+    await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*pushes the door open*');
     await tester.tap(find.byKey(const ValueKey('tavern-qr-save')));
     await tester.pumpAndSettle();
-    expect(find.text('*推开门*'), findsOneWidget);
+    expect(find.text('*pushes the door open*'), findsOneWidget);
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList(TavernQuickReplies.key), ['*推开门*', '你叫什么名字？']);
+    expect(prefs.getStringList(TavernQuickReplies.key), ['*pushes the door open*', 'What is your name?']);
 
     await tester.tap(find.byKey(const ValueKey('tavern-qr-delete-0')));
     await tester.pumpAndSettle();
-    expect(prefs.getStringList(TavernQuickReplies.key), ['你叫什么名字？']);
+    expect(prefs.getStringList(TavernQuickReplies.key), ['What is your name?']);
   });
 
   testWidgets('in a chat, a quick reply sends on tap and fills the box on long-press', (tester) async {
     SharedPreferences.setMockInitialValues({
-      TavernQuickReplies.key: ['外面怎么了？', '*坐到壁炉边*'],
+      TavernQuickReplies.key: ['What is going on outside?', '*sits down by the fireplace*'],
     });
     final tavern = _tavern();
     final chat = await tavern.createChat('sample-innkeeper');
@@ -81,21 +81,21 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-quick-replies')), findsOneWidget);
     await tester.longPress(find.byKey(const ValueKey('tavern-qr-1')));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(TextField, '*坐到壁炉边*'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '*sits down by the fireplace*'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-qr-0')));
     await _settle(tester);
     final path = await tavern.path(chat);
-    expect(path.map((m) => m.text), contains('外面怎么了？'));
+    expect(path.map((m) => m.text), contains('What is going on outside?'));
     expect(find.textContaining('地下室'), findsOneWidget); // the reply to it
     // The box keeps what was being written.
-    expect(find.widgetWithText(TextField, '*坐到壁炉边*'), findsOneWidget);
+    expect(find.widgetWithText(TextField, '*sits down by the fireplace*'), findsOneWidget);
   });
 
-  testWidgets('全部 shows every quick reply whole: a tap sends, the pencil fills the box', (tester) async {
-    const long = '我把湿透的外套挂在门边，抖掉帽檐上的雨水，然后走到柜台前，问她今晚还有没有空房。';
+  testWidgets('All shows every quick reply whole: a tap sends, the pencil fills the box', (tester) async {
+    const long = 'I hang my soaked coat by the door, shake the rain off the brim of my hat, then walk up to the counter and ask her whether there is still a room free tonight.';
     SharedPreferences.setMockInitialValues({
-      TavernQuickReplies.key: ['外面怎么了？', long],
+      TavernQuickReplies.key: ['What is going on outside?', long],
     });
     final tavern = _tavern();
     final chat = await tavern.createChat('sample-innkeeper');
@@ -123,10 +123,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-qr-all-0')));
     await _settle(tester);
-    expect((await tavern.path(chat)).map((m) => m.text), contains('外面怎么了？'));
+    expect((await tavern.path(chat)).map((m) => m.text), contains('What is going on outside?'));
   });
 
-  testWidgets('with no quick replies there is no 全部', (tester) async {
+  testWidgets('with no quick replies there is no All', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final tavern = _tavern();
     final chat = await tavern.createChat('sample-innkeeper');

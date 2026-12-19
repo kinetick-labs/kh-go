@@ -9,9 +9,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-/// 横向滚动区域两端还有内容时,那一端淡出 24。
+/// When content remains at either end of a horizontal scroll area, fade out 24 at that end.
 ///
-/// 只听自己那一层(depth 0)的滚动通知,不拦截,外层照常收到。
+/// Only listen to scroll notifications from its own layer (depth 0), don't intercept; outer layers receive them as usual.
 class HorizontalEdgeFade extends StatefulWidget {
   const HorizontalEdgeFade({super.key, required this.child});
 
@@ -25,7 +25,7 @@ class _HorizontalEdgeFadeState extends State<HorizontalEdgeFade> {
   double _start = 0;
   double _end = 0;
 
-  /// 不到 1 的余量是浮点误差,不算有内容。
+  /// A remainder below 1 is floating-point error and does not count as content.
   static double _edge(double extent) => extent < 1 ? 0 : math.min(extent / 24, 1);
 
   bool _onMetrics(ScrollMetrics metrics) {
@@ -51,8 +51,8 @@ class _HorizontalEdgeFadeState extends State<HorizontalEdgeFade> {
   );
 }
 
-/// Markdown 里的横向滚动(表格、成块公式)套上 [HorizontalEdgeFade];
-/// 自己已经套好的(代码井、diff)不重复套。
+/// Horizontal scrolling in Markdown (tables, block formulas) is wrapped in [HorizontalEdgeFade];
+/// Don't wrap again what is already wrapped (code well, diff).
 class EdgeFadeScrollBehavior extends MaterialScrollBehavior {
   const EdgeFadeScrollBehavior();
 

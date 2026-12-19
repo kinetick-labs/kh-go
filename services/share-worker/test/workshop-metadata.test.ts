@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { metadata, validMeta } from '../src/workshop-common';
 
 const base = {
-  kind: 'pet', id: 'sample', version: '1.0.0', minApp: '1.0.0', title: { zh: '示例', en: 'Sample' },
+  kind: 'pet', id: 'sample', version: '1.0.0', minApp: '1.0.0', title: { zh: 'Example', en: 'Sample' },
   author: 'Author', license: 'CC0-1.0', source: 'https://source.example/sample',
   sha256: 'a'.repeat(64), size: 1, rightsConfirmed: true,
 };

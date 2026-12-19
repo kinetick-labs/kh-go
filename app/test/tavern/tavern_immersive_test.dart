@@ -32,7 +32,7 @@ Future<void> _openLong(WidgetTester tester, String layout) async {
     ),
   );
   await tester.pumpAndSettle();
-  for (final line in ['外面怎么了？', '你认识他吗', '地下室在哪？', '我们走吧']) {
+  for (final line in ['What’s happening outside?', 'Do you know him?', 'Where is the basement?', 'Let’s go']) {
     await tester.enterText(find.byType(TextField), line);
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
@@ -56,7 +56,7 @@ Future<void> _drag(WidgetTester tester, double dy) async {
 }
 
 void main() {
-  testWidgets('小说: reading back, the header and the box step aside; a tap brings them back', (tester) async {
+  testWidgets('Novel: reading back, the header and the box step aside; a tap brings them back', (tester) async {
     await _openLong(tester, 'novel');
     expect(_hidden(tester, 'tavern-chrome-top'), isFalse);
 
@@ -77,7 +77,7 @@ void main() {
     expect(_hidden(tester, 'tavern-chrome-top'), isFalse);
   });
 
-  testWidgets('气泡 keeps its header and box while reading back', (tester) async {
+  testWidgets('Bubble keeps its header and box while reading back', (tester) async {
     await _openLong(tester, 'bubble');
     await _drag(tester, 500);
     expect(_hidden(tester, 'tavern-chrome-top'), isFalse);

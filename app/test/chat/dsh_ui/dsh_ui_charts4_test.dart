@@ -113,53 +113,53 @@ final plan = {
   'type': 'chart',
   'kind': 'gantt',
   'tasks': [
-    {'name': '设计', 'start': '2026-12-01', 'end': '2026-12-05', 'progress': 0.6, 'group': '一期'},
-    {'name': '开发', 'start': '2026-12-06', 'days': 10, 'progress': '40%', 'group': '一期'},
-    {'name': '评审', 'start': '2026-12-16', 'milestone': true, 'group': '二期'},
-    {'name': '上线', 'start': '2026-12-18', 'end': '2026-12-20', 'group': '二期'},
+    {'name': 'Design', 'start': '2026-12-01', 'end': '2026-12-05', 'progress': 0.6, 'group': 'Phase 1'},
+    {'name': 'Development', 'start': '2026-12-06', 'days': 10, 'progress': '40%', 'group': 'Phase 1'},
+    {'name': 'Review', 'start': '2026-12-16', 'milestone': true, 'group': 'Phase 2'},
+    {'name': 'Launch', 'start': '2026-12-18', 'end': '2026-12-20', 'group': 'Phase 2'},
   ],
 };
 
 final funnel = {
   'type': 'chart',
   'kind': 'funnel',
-  'unit': '人',
+  'unit': 'person',
   'stages': [
-    {'label': '访问', 'value': 1000},
-    {'label': '注册', 'value': 400},
-    {'label': '下单', 'value': 120},
+    {'label': 'Visits', 'value': 1000},
+    {'label': 'Sign-ups', 'value': 400},
+    {'label': 'Orders', 'value': 120},
   ],
 };
 
 final waterfall = {
   'type': 'chart',
   'kind': 'waterfall',
-  'unit': '万',
+  'unit': 'ten thousand',
   'steps': [
-    {'label': '收入', 'value': 100},
-    {'label': '补贴', 'value': 30},
-    {'label': '成本', 'value': -40},
-    {'label': '利润', 'total': true},
+    {'label': 'Revenue', 'value': 100},
+    {'label': 'Subsidy', 'value': 30},
+    {'label': 'Cost', 'value': -40},
+    {'label': 'Profit', 'total': true},
   ],
 };
 
 final boxes = {
   'type': 'chart',
   'kind': 'boxplot',
-  'unit': '分',
+  'unit': 'cent',
   'boxes': [
     {
-      'label': '一班',
+      'label': 'Class 1',
       'values': [1, 2, 3, 4, 5, 6, 7, 8, 9, 30],
     },
-    {'label': '二班', 'min': 2, 'q1': 4, 'median': 6, 'q3': 7, 'max': 9},
+    {'label': 'Class 2', 'min': 2, 'q1': 4, 'median': 6, 'q3': 7, 'max': 9},
   ],
 };
 
 final candles = {
   'type': 'chart',
   'kind': 'candlestick',
-  'unit': '元',
+  'unit': 'yuan',
   'candles': [
     {'t': '2026-12-01', 'o': 10, 'h': 12, 'l': 9, 'c': 11, 'v': 1200},
     ['2026-12-02', 11, 11.5, 10, 10.5, 900],
@@ -176,11 +176,11 @@ void main() {
         ...plan,
         'tasks': [
           ...plan['tasks']! as List,
-          {'name': '复盘', 'start': '2026年12月21日 14:30'},
+          {'name': 'Retrospective', 'start': '2026-12-21 14:30'},
         ],
       });
       final g = chart.gantt!;
-      expect(chart.categories, ['设计', '开发', '评审', '上线', '复盘']);
+      expect(chart.categories, ['Design', 'Development', 'Review', 'Launch', 'Retrospective']);
       // A date alone runs to the end of its day.
       expect((g.tasks[0].start, g.tasks[0].end), (DateTime.utc(2026, 12, 1), DateTime.utc(2026, 12, 6)));
       expect(g.tasks[0].progress, 0.6);
@@ -189,7 +189,7 @@ void main() {
       // No end and no days: a point in time.
       expect((g.tasks[4].milestone, g.tasks[4].start), (true, DateTime.utc(2026, 12, 21, 14, 30)));
       expect(g.timed, isTrue);
-      expect(g.groups, ['一期', '二期']);
+      expect(g.groups, ['Phase 1', 'Phase 2']);
       expect(dshUiGanttSpan(chartOf(plan).gantt!), (DateTime.utc(2026, 12, 1), DateTime.utc(2026, 12, 20)));
     });
 
@@ -222,7 +222,7 @@ void main() {
 
     test('a funnel and a waterfall read stages and steps every way they come', () {
       final f = chartOf(funnel);
-      expect(f.categories, ['访问', '注册', '下单']);
+      expect(f.categories, ['Visits', 'Sign-ups', 'Orders']);
       expect(f.series.single.values, [1000.0, 400.0, 120.0]);
       final pairs = ok({
         'type': 'chart',
@@ -325,12 +325,12 @@ void main() {
     });
 
     test('each reads as one line', () {
-      expect(summary(plan), '[视图] 图表：甘特图，4 项，12/1 到 12/20');
-      expect(summary(funnel), '[视图] 图表：访问=1,000 人, 注册=400 人, 下单=120 人');
+      expect(summary(plan), '[View] Chart: Gantt chart, 4 tasks, 12/1 to 12/');
+      expect(summary(funnel), '[View] Chart: Visits=1,000 person, Sign-ups=400');
       // (Clipped where every summary is.)
-      expect(summary(waterfall), startsWith('[视图] 图表：收入=+100 万, 补贴=+30 万, 成本=−40 万, 利润=90'));
-      expect(summary(boxes), '[视图] 图表：一班 中位数 5.5 分, 二班 中位数 6 分');
-      expect(summary(candles), '[视图] 图表：K 线 3 根，最后收盘 12.6 元（+20%）');
+      expect(summary(waterfall), '[View] Chart: Revenue=+100 ten thousand, Subsid');
+      expect(summary(boxes), '[View] Chart: Class 1 median 5.5 cent, Class 2 ');
+      expect(summary(candles), '[View] Chart: 3 candles, last close 12.6 yuan (');
     });
   });
 
@@ -358,22 +358,22 @@ void main() {
 
       await tapAt(plan, '_GanttPainter', (r) => Offset(r.center.dx, r.top + 14));
       expect(find.text('12/1 – 12/5'), findsOneWidget);
-      expect(find.text('5 天'), findsOneWidget);
-      expect(find.text('进度'), findsOneWidget);
+      expect(find.text('5 days'), findsOneWidget);
+      expect(find.text('Progress'), findsOneWidget);
 
       await tapAt(funnel, '_FunnelPainter', (r) => Offset(r.center.dx, r.top + 60));
-      expect(find.text('转化率'), findsOneWidget);
+      expect(find.text('Conversion'), findsOneWidget);
       expect(find.textContaining('40%', findRichText: true), findsWidgets);
 
       await tapAt(waterfall, '_WaterfallPainter', (r) => Offset(r.left + r.width * 0.62, r.center.dy));
-      expect(find.text('累计'), findsOneWidget);
+      expect(find.text('Running total'), findsOneWidget);
 
       await tapAt(boxes, '_BoxPainter', (r) => Offset(r.left + r.width * 0.4, r.center.dy));
-      expect(find.text('中位数'), findsOneWidget);
-      expect(find.text('异常值'), findsOneWidget);
+      expect(find.text('Median'), findsOneWidget);
+      expect(find.text('Outliers'), findsOneWidget);
 
       await tapAt(candles, '_CandlePainter', (r) => Offset(r.right - 20, r.center.dy));
-      expect(find.text('收盘'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
       expect(find.textContaining('+20%', findRichText: true), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -402,7 +402,7 @@ void main() {
         'type': 'chart',
         'kind': 'gantt',
         'tasks': [
-          for (var i = 0; i < n; i++) {'name': '任务$i', 'start': '2026-12-${i % 20 + 1}', 'days': 3},
+          for (var i = 0; i < n; i++) {'name': 'Task $i', 'start': '2026-12-${i % 20 + 1}', 'days': 3},
         ],
       };
       final rows = find.descendant(of: find.byType(DshUiChartView), matching: find.byType(SingleChildScrollView));
@@ -419,11 +419,11 @@ void main() {
     testWidgets('each kind says what it is', (tester) async {
       final handle = tester.ensureSemantics();
       for (final (json, label) in [
-        (plan, RegExp('^甘特图。设计：12/1 到 12/5，进度 60%')),
-        (funnel, RegExp('^漏斗图。访问 1,000 人，注册 400 人，转化 40%')),
-        (waterfall, RegExp('^瀑布图。收入 \\+100 万，累计 100 万.*利润：合计 90 万')),
-        (boxes, RegExp('^箱线图。一班：最小 1 分，下四分位 3.25 分，中位数 5.5 分.*1 个异常值')),
-        (candles, RegExp('^K 线图。3 根，2026-12-01 到 2026-12-03：最高 13 元，最低 9 元')),
+        (plan, RegExp('^Gantt chart. Design: 12/1 to 12/5, progress 60%')),
+        (funnel, RegExp(r'^Funnel chart\. Visits 1,000 person, Sign-ups 400 person, conversion 40%')),
+        (waterfall, RegExp(r'^Waterfall chart\. Revenue \+100 ten thousand, running total 100 ten thousand.*Profit: total 90 ten thousand')),
+        (boxes, RegExp(r'^Box plot\. Class 1: min 1 cent, Q1 3\.25 cent, median 5\.5 cent.*1 outlier')),
+        (candles, RegExp(r'^Candlestick chart\. 3 candles, 2026-12-01 to 2026-12-03: high 13 yuan, low 9 yuan')),
       ]) {
         await tester.pumpWidget(host(DshUiChartView(chart: chartOf(json))));
         expect(find.bySemanticsLabel(label), findsOneWidget, reason: '${json['kind']}');
@@ -435,7 +435,7 @@ void main() {
       DshUiChart at(double progress) => chartOf({
         ...plan,
         'tasks': [
-          {'name': '设计', 'start': '2026-12-01', 'end': '2026-12-05', 'progress': progress},
+          {'name': 'Design', 'start': '2026-12-01', 'end': '2026-12-05', 'progress': progress},
         ],
       });
       final shown = ValueNotifier(at(0.2));
@@ -465,15 +465,15 @@ void main() {
     DshUiChart long(int n, {String kind = 'line'}) => chartOf({
       'type': 'chart',
       'kind': kind,
-      'unit': '件',
+      'unit': 'piece',
       'categories': [for (var i = 0; i < n; i++) 'c$i'],
       'series': [
         {
-          'name': '销量',
+          'name': 'Sales',
           'values': [for (var i = 0; i < n; i++) 1000 + i * 37 % 400],
         },
         {
-          'name': '退货',
+          'name': 'Returns',
           'values': [for (var i = 0; i < n; i++) 100 + i * 13 % 90],
         },
       ],
@@ -481,13 +481,13 @@ void main() {
 
     testWidgets('a wide chart keeps its key and value axis in view while it scrolls', (tester) async {
       await open(tester, long(40));
-      final key = tester.getRect(find.text('销量'));
+      final key = tester.getRect(find.text('Sales'));
       final scroll = sideways(tester);
       expect(scroll.maxScrollExtent, greaterThan(0));
       await tester.dragFrom(Offset(300, tester.getCenter(find.byType(DshUiChartView)).dy), const Offset(-300, 0));
       await tester.pumpAndSettle();
       expect(scroll.pixels, greaterThan(100));
-      expect(tester.getRect(find.text('销量')), key);
+      expect(tester.getRect(find.text('Sales')), key);
       // The numbers sit just inside the page's left edge, however far it went.
       final labels = calls(tester, painter('_PinnedTicks')).where((c) => c.$1 == #drawParagraph);
       expect(labels, isNotEmpty);
@@ -561,8 +561,8 @@ void main() {
           'type': 'chart',
           'kind': 'gantt',
           'tasks': [
-            {'name': '备考', 'start': '2026-01-05', 'end': '2026-06-20', 'progress': 0.5},
-            {'name': '冲刺', 'start': '2026-06-01', 'end': '2026-07-10'},
+            {'name': 'Exam prep', 'start': '2026-01-05', 'end': '2026-06-20', 'progress': 0.5},
+            {'name': 'Sprint', 'start': '2026-06-01', 'end': '2026-07-10'},
           ],
         }),
       );
@@ -571,7 +571,7 @@ void main() {
       await tester.dragFrom(Offset(300, tester.getCenter(find.byType(DshUiChartView)).dy), const Offset(-400, 0));
       await tester.pumpAndSettle();
       final names = calls(tester, painter('_GanttPainter')).where((c) => c.$1 == #drawParagraph).toList();
-      // 备考, 冲刺 (and a progress label): the names at the page's left edge.
+      // Exam prep, Sprint (and a progress label): the names at the page's left edge.
       expect((names.last.$2[1] as Offset).dx, moreOrLessEquals(scroll.pixels));
       expect(tester.takeException(), isNull);
     });
@@ -766,7 +766,7 @@ void main() {
       });
       final g = (view.root as DshUiChart).gantt!;
       expect(g.tasks[0].end, DateTime.utc(2026, 12, 1).add(const Duration(days: 36500)));
-      expect(view.issues.single.message, '1 项任务长过 100 年，按 100 年画');
+      expect(view.issues.single.message, '1 task is longer than 100 years; drawn as 100 years');
       expect(g.timed, isFalse);
       expect([for (final t in g.tasks.skip(1)) t.progress], [0.01, 1.0, 0.4, 0.4]);
 
@@ -777,7 +777,7 @@ void main() {
       };
       final h = chartOf(half).gantt!;
       expect((h.tasks.single.end, h.timed), (DateTime.utc(2026, 12, 1, 12), true));
-      expect(summary(half), '[视图] 图表：甘特图，1 项，12/1 00:00 到 12/1 12:00');
+      expect(summary(half), '[View] Chart: Gantt chart, 1 task, 12/1 00:00 t');
     });
 
     test('ends put the right way round keep how precisely each was given', () {
@@ -794,7 +794,7 @@ void main() {
     test('a plan of whole days ends on its last day, a milestone after it included', () {
       Map<String, Object?> plan(List<Map<String, Object?>> tasks) => {'type': 'chart', 'kind': 'gantt', 'tasks': tasks};
       final work = {'name': 'a', 'start': '2026-12-01', 'end': '2026-12-20'};
-      expect(summary(plan([work])), '[视图] 图表：甘特图，1 项，12/1 到 12/20');
+      expect(summary(plan([work])), '[View] Chart: Gantt chart, 1 task, 12/1 to 12/2');
       expect(
         summary(
           plan([
@@ -802,7 +802,7 @@ void main() {
             {'name': 'm', 'start': '2026-12-21', 'milestone': true},
           ]),
         ),
-        '[视图] 图表：甘特图，2 项，12/1 到 12/21',
+        '[View] Chart: Gantt chart, 2 tasks, 12/1 to 12/',
       );
     });
 
@@ -816,7 +816,7 @@ void main() {
           {'label': 'c'},
         ],
       });
-      expect(view.issues.single.message, '2 个值不是有限的数，已留空');
+      expect(view.issues.single.message, '2 non-finite values left blank');
     });
 
     testWidgets('a box plot says how many outliers there are, not how many are drawn', (tester) async {
@@ -834,7 +834,7 @@ void main() {
       final box = chart.boxplot!.boxes.single;
       expect((box.outliers.length, box.outlierCount), (DshUiChartLimits.boxOutliers, 300));
       await tester.pumpWidget(host(DshUiChartView(chart: chart)));
-      expect(find.bySemanticsLabel(RegExp('300 个异常值')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('300 outliers')), findsOneWidget);
       await tester.tapAt(tester.getCenter(painter('_BoxPainter')));
       await tester.pump();
       expect(find.text('300'), findsOneWidget);
@@ -918,8 +918,8 @@ void main() {
           'kind': 'gantt',
           'today': false,
           'tasks': [
-            {'name': '一个名字非常长的任务' * 4, 'start': '2026-01-05', 'end': '2026-06-20'},
-            {'name': '冲刺', 'start': '2026-06-01', 'end': '2026-07-10'},
+            {'name': 'A task with a very long name' * 4, 'start': '2026-01-05', 'end': '2026-06-20'},
+            {'name': 'Sprint', 'start': '2026-06-01', 'end': '2026-07-10'},
           ],
         }),
       );
@@ -971,8 +971,8 @@ void main() {
           'kind': 'gantt',
           'today': false,
           'tasks': [
-            {'name': '备考', 'start': '2026-01-05', 'end': '2026-06-20'},
-            {'name': '冲刺', 'start': '2026-06-01', 'end': '2026-07-10'},
+            {'name': 'Exam prep', 'start': '2026-01-05', 'end': '2026-06-20'},
+            {'name': 'Sprint', 'start': '2026-06-01', 'end': '2026-07-10'},
           ],
         }),
       );
@@ -1088,7 +1088,7 @@ void main() {
       };
       final g = chartOf(json).gantt!;
       expect((g.tasks.single.end, g.timed), (DateTime.utc(2026, 12, 1, 0, 1), true));
-      expect(summary(json), '[视图] 图表：甘特图，1 项，12/1 00:00 到 12/1 00:01');
+      expect(summary(json), '[View] Chart: Gantt chart, 1 task, 12/1 00:00 t');
     });
 
     test('axis numbers too small for decimals read as powers of ten', () {

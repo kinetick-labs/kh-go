@@ -47,11 +47,11 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
   await tester.pumpAndSettle();
 }
 
-/// Taps [row], then 导入体检 in its actions.
+/// Taps [row], then Import health check in its actions.
 Future<void> _report(WidgetTester tester, String row) async {
   await tester.tap(find.byKey(ValueKey(row)));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('导入体检'));
+  await tester.tap(find.text('Import check'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernImportReportPage), findsOneWidget);
 }
@@ -59,7 +59,7 @@ Future<void> _report(WidgetTester tester, String row) async {
 void main() {
   testWidgets('a preset opens its import report', (tester) async {
     final tavern = _Asked();
-    final id = (await tester.runAsync(() => tavern.importPreset('{"temperature": 1}', fileName: '社区预设.json')))!
+    final id = (await tester.runAsync(() => tavern.importPreset('{"temperature": 1}', fileName: 'CommunityPreset.json')))!
         .preset
         .id;
     await _open(tester, tavern, const TavernPresetsPage());
@@ -69,7 +69,7 @@ void main() {
 
   testWidgets('a lorebook opens its import report', (tester) async {
     final tavern = _Asked();
-    final id = (await tester.runAsync(() => tavern.importLorebook('{"entries": {}}', fileName: '雨镇.json')))!.book.id;
+    final id = (await tester.runAsync(() => tavern.importLorebook('{"entries": {}}', fileName: 'Rain Town.json')))!.book.id;
     await _open(tester, tavern, const TavernLorebooksPage());
     await _report(tester, 'tavern-lorebook-$id');
     expect(tavern.asked, contains((TavernImportKind.lorebook, id)));
@@ -78,7 +78,7 @@ void main() {
   testWidgets('a regex script opens its import report', (tester) async {
     final tavern = _Asked();
     final id = (await tester.runAsync(
-      () => tavern.importRegexScripts('{"scriptName": "去星号", "findRegex": "/\\\\*/g", "replaceString": ""}'),
+      () => tavern.importRegexScripts('{"scriptName": "Remove asterisks", "findRegex": "/\\\\*/g", "replaceString": ""}'),
     ))!.scripts.single.id;
     await _open(tester, tavern, const TavernRegexPage());
     await _report(tester, 'tavern-regex-$id');

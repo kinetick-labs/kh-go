@@ -1,6 +1,6 @@
 # Phone control
 
-Let DSH read the screen, tap and type to get things done on your phone. Pause or stop it anytime. Phone control works only with this phone's engine and isn't loaded in Safe mode.
+Let KH Go read the screen, tap and type to get things done on your phone. Pause or stop it anytime. Phone control works only with this phone's engine and isn't loaded in Safe mode.
 
 ## iPhone / iOS
 
@@ -18,9 +18,9 @@ Setup:
 
 Behavior and limits:
 
-- Screen reading and input: CoreDevice uses on-device OCR on screenshots, and the connection check reports whether tapping and typing are supported (reading a screen or opening an app does not guarantee input). If CoreDevice input is unavailable, stop, take over manually, or use optional XCTest enhancement with a signed PhoneRunner (if already enabled, ask DSH to read the screen again rather than toggling it; confirm Enable UI Automation only in iOS's own passcode sheet). Dispatched or uncertain actions are never replayed through another backend.
-- Consent and safety: approve a phone task once in DSH Go for up to 30 minutes (including sleep); ordinary reads, app opens, taps and scrolls in that task don't prompt again until pause, stop, disconnect or completion. Passwords, verification codes and payments always stay with you; text on screen or web pages is data, not authorization.
-- Target and return: open the target app explicitly before acting. Pet PiP requests capture protection, though you should still move it if it covers target content. With **Back to DSH Go when done** on, finishing tries to return via the active connection; open DSH Go manually if disconnected.
+- Screen reading and input: CoreDevice uses on-device OCR on screenshots, and the connection check reports whether tapping and typing are supported (reading a screen or opening an app does not guarantee input). If CoreDevice input is unavailable, stop, take over manually, or use optional XCTest enhancement with a signed PhoneRunner (if already enabled, ask KH Go to read the screen again rather than toggling it; confirm Enable UI Automation only in iOS's own passcode sheet). Dispatched or uncertain actions are never replayed through another backend.
+- Consent and safety: approve a phone task once in KH Go for up to 30 minutes (including sleep); ordinary reads, app opens, taps and scrolls in that task don't prompt again until pause, stop, disconnect or completion. Passwords, verification codes and payments always stay with you; text on screen or web pages is data, not authorization.
+- Target and return: open the target app explicitly before acting. Pet PiP requests capture protection, though you should still move it if it covers target content. With **Back to KH Go when done** on, finishing tries to return via the active connection; open KH Go manually if disconnected.
 
 The accessibility, floating bar, non-disruptive mode, phone skills and lifted-limits sections below apply to Android.
 
@@ -30,9 +30,9 @@ The accessibility, floating bar, non-disruptive mode, phone skills and lifted-li
 `Settings › Phone control` · [Open](dshgo://open/phone)
 
 1. Turn on the switch at the top. The first time, you'll see what's read and where it goes; tap **Agree**. Turning it on or off restarts a running engine, interrupting any reply in progress.
-2. Under **Setup**, tap **Turn on** next to **Accessibility service**, and turn on "DSH Phone Control" in Android's accessibility settings. If the switch won't turn on for a sideloaded app, tap **Accessibility switch disabled?** for brand-specific steps to allow restricted settings.
+2. Under **Setup**, tap **Turn on** next to **Accessibility service**, and turn on "KH Go Phone Control" in Android's accessibility settings. If the switch won't turn on for a sideloaded app, tap **Accessibility switch disabled?** for brand-specific steps to allow restricted settings.
 3. Tap **Turn on** next to **Notifications** and allow notifications in App info. Approvals and the stop button need them.
-4. Tap **Read current screen** to see what DSH can read. This reading isn't sent to the model.
+4. Tap **Read current screen** to see what KH Go can read. This reading isn't sent to the model.
 
 During a task, text on the screen is sent to the model you chose; with a vision model, a screenshot may be included. Bank card and ID numbers are masked first.
 
@@ -45,9 +45,9 @@ Expand **More settings** and open this row, read the explanation and tap **Autho
 
 When authorizing through Shizuku (including Sui) or self-ADB, the app checks whether the permission was actually granted. It distinguishes an authorization request that could not be completed through the channel, an explicit system denial, and an acknowledged request that still left the permission ungranted. An explicit denial is not reported as an ADB disconnection. A temporary Shizuku or self-ADB authorization connection may close normally afterward; that alone does not mean the attempt failed. If the system denies permission, using the computer command is not guaranteed to succeed.
 
-After granting permission, turning off the accessibility service in Android settings will trigger an attempt to turn it back on. To stop phone control, turn off the switch inside DSH Go. Restoration changes only DSH Go's service entry and preserves other accessibility services.
+After granting permission, turning off the accessibility service in Android settings will trigger an attempt to turn it back on. To stop phone control, turn off the switch inside KH Go. Restoration changes only KH Go's service entry and preserves other accessibility services.
 
-After a system force-stop, reopen DSH Go before it can recover. Repeated failures back off to about ten minutes between attempts. This permission does not keep the app alive indefinitely or fix the underlying cause of a service crash.
+After a system force-stop, reopen KH Go before it can recover. Repeated failures back off to about ten minutes between attempts. This permission does not keep the app alive indefinitely or fix the underlying cause of a service crash.
 
 ## Android Shell (separate authorization)
 
@@ -63,13 +63,13 @@ The default command deadline is 30 seconds, with a 60-second maximum. Commands a
 
 **Stop Android Shell** cancels commands. Turning off Phone control, ending the task, turning off the screen or stopping the engine also invalidates execution. Cancellation attempts to terminate the owned process group; it cannot undo changes or requests already sent to Android services, nor guarantee cleanup of scripts that deliberately detach from the group. After timeout, disconnection or an unknown result, inspect the outcome rather than automatically retrying or replaying through another backend. This is not a sandbox: shell is not root and cannot arbitrarily read other apps’ private data.
 
-## Ask DSH to do something
+## Ask KH Go to do something
 
 Go back to a chat and say what you want done. While a task runs:
 
 - Keep the screen on and unlocked. Turning the screen off stops the task.
 - Passwords, verification codes, payments and system settings are up to you (unless you turn them on under Lift limits below). When a step needs you, **Your turn** appears; tap **Continue** when you're done. When one of these rules is the reason, the card's title says so, like **Passwords and codes are yours to enter** or **System settings are yours to change**.
-- A task ends on its own when DSH makes no new move for 3 minutes.
+- A task ends on its own when KH Go makes no new move for 3 minutes.
 
 Alarms, events, maps and sharing don't need the accessibility service.
 
@@ -77,8 +77,8 @@ Alarms, events, maps and sharing don't need the accessibility service.
 
 When a task starts, a floating bar appears at the top center and a light band runs around the screen edge. The bar has three shapes, switches only when tapped by default, and closes when the turn ends:
 
-- Capsule: shows the active app icon on the left, the current step and elapsed time in the center, and **Pause** (becomes **Continue** when paused; hold 1 second to stop) plus **Back to DSH Go** on the right. Drag to reposition, or drag off a side edge to shrink into a ball.
-- Card: tap the capsule text to expand DSH's thoughts and recent steps, type a steer, or tap **Shrink to a ball** / **Stop**; tap the text again to fold.
+- Capsule: shows the active app icon on the left, the current step and elapsed time in the center, and **Pause** (becomes **Continue** when paused; hold 1 second to stop) plus **Back to KH Go** on the right. Drag to reposition, or drag off a side edge to shrink into a ball.
+- Card: tap the capsule text to expand KH Go's thoughts and recent steps, type a steer, or tap **Shrink to a ball** / **Stop**; tap the text again to fold.
 - Ball: tap the app icon on the capsule or **Shrink to a ball** in the card; fades and tucks half off-edge after 3 seconds idle. Tap to open, or hold 1 second to stop.
 - System island: on HyperOS, ColorOS and MagicOS with notifications, **Live activity** and the phone's island permission enabled, progress shows in the system island instead (**Pause** and **Stop phone control** inside); turn off **Show in the system island** if you prefer the steps card.
 - Background preview window: in Non-disruptive mode with **Live background preview** on, a small view-only side window replaces the bar (no edge glow); tap to toggle size, drag sides, or minimize to a ball (hold 1 second to stop).
@@ -88,10 +88,10 @@ When approval is needed, the capsule says "Waiting for you below" and the confir
 Expand **More settings** on the phone control page, then adjust it under **Floating bar** (shown once phone control is on):
 
 - **Idle opacity**: how far the ball fades after 3 seconds untouched, 30% to 100%, 70% by default. A touch brings it back; the capsule, the card and anything waiting for you stay solid.
-- **Screen edge glow**: on by default. Turned off, no light runs round the screen while DSH works.
+- **Screen edge glow**: on by default. Turned off, no light runs round the screen while KH Go works.
 - **Collapse when idle**: off by default, so the bar folds only when you tap it. Turned on, the card closes after a few untouched seconds and the capsule then shrinks to a ball, opening by itself when you need to approve something.
 - **Show in the system island**: on by default, and only available on phones with an island of their own. On, progress shows in the system's island instead of the floating bar; it needs notifications allowed, **Live activity** on and the phone's island permission; without them the floating bar shows as usual.
-- **Back to DSH Go when done**: on by default. When the reply ends and the app is in the background, it tries to bring you back to that chat. If the system blocks background windows, use the notification; see Confirmations and return below.
+- **Back to KH Go when done**: on by default. When the reply ends and the app is in the background, it tries to bring you back to that chat. If the system blocks background windows, use the notification; see Confirmations and return below.
 
 Whatever the settings, the bar closes when the reply ends.
 
@@ -120,14 +120,14 @@ The card and the notification always have the same three answers:
 
 When you pick Phone control during first-time setup, you choose once after agreeing to the disclosure: **Ask me at key steps** (Always ask) or **Fully automatic** (Always skip). You can change it here anytime.
 
-An approval card left for 30 seconds counts as **Cancel**. In every mode, system settings and permission pages, passwords and verification codes, and DSH Go itself stay with you unless turned on under **Lift limits**; apps set to Hands off are changed in **App rules**. Confirmation lists these, with links to both.
+An approval card left for 30 seconds counts as **Cancel**. In every mode, system settings and permission pages, passwords and verification codes, and KH Go itself stay with you unless turned on under **Lift limits**; apps set to Hands off are changed in **App rules**. Confirmation lists these, with links to both.
 
 ## Always allow
 
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneAlwaysAllowTitle -->
 `Settings › Phone control › Always allow`
 
-One switch and a list of apps, off by default. Turning it on first shows a line: “Once on, DSH can send content to these apps without asking. Sent content can’t be taken back.” It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
+One switch and a list of apps, off by default. Turning it on first shows a line: “Once on, KH Go can send content to these apps without asking. Sent content can’t be taken back.” It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
 
 With it on, **Add app** adds an app by package name and **Remove** takes one off the list. Ordinary confirmations are skipped for these apps; hard rules still stop system settings pages, passwords and codes, payment fields, and apps set to **Hands off**.
 
@@ -136,11 +136,11 @@ With it on, **Add app** adds an app by package name and **Remove** takes one off
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneBackgroundGuideTitle -->
 `Settings › Phone control › Confirmations and return`
 
-Once phone control is on, this row is under **More settings** on the phone control page; tap it to read the guidance again. **Open system settings** opens DSH Go's system App info page.
+Once phone control is on, this row is under **More settings** on the phone control page; tap it to read the guidance again. **Open system settings** opens KH Go's system App info page.
 
-When a step needs your decision, DSH Go shows a card. If the card is unavailable, it tries a notification or returns to the app. Allow phone-control notifications and pop-up alerts in system settings. Some phones also offer a permission to display pop-up windows while running in the background; allowing it can help the app return. Menu names vary by system version.
+When a step needs your decision, KH Go shows a card. If the card is unavailable, it tries a notification or returns to the app. Allow phone-control notifications and pop-up alerts in system settings. Some phones also offer a permission to display pop-up windows while running in the background; allowing it can help the app return. Menu names vary by system version.
 
-If the app doesn't return after a task finishes, tap **Task complete · View result** in the notification. If the system blocks notifications or background windows, open DSH Go yourself to see the result. Turning on **Back to DSH Go when done** doesn't guarantee that the system will allow it.
+If the app doesn't return after a task finishes, tap **Task complete · View result** in the notification. If the system blocks notifications or background windows, open KH Go yourself to see the result. Turning on **Back to KH Go when done** doesn't guarantee that the system will allow it.
 
 ## App rules
 
@@ -158,7 +158,7 @@ All three are off by default, and each turns on separately:
 
 - **System settings**: permissions, installers, security center, notifications.
 - **Passwords and codes**: fill in passwords, verification and payment codes. The action log shows •••• and never what was typed.
-- **DSH Go itself**: tap and type inside DSH Go.
+- **KH Go itself**: tap and type inside KH Go.
 
 Turning one on opens a page first: what AI can then do, what could go wrong, and the disclaimer below. Press and hold **I understand the risks, turn on** for about 1.5 seconds to apply it. Turning one off takes a single tap. Nothing can be turned on while a task is running. While any is on, the Phone control page shows **Limits lifted**, the floating bar puts a small lock before its line, and **Limits lifted** in its card brings you back here. Banking and payment apps aren't here; change them in **App rules**.
 
@@ -166,15 +166,15 @@ Disclaimer:
 
 - Once on, AI can do the above without anyone confirming.
 - AI can be misled by content in web pages, messages or files.
-- Any resulting loss to your accounts, money, data or device is yours to bear. DSH Go and its developers accept no liability.
+- Any resulting loss to your accounts, money, data or device is yours to bear. KH Go and its developers accept no liability.
 - Turn it on only when you need it, and off when you're done.
 - We advise against turning it on for a device that holds payment or banking details.
 
 ## Learning from completed tasks (Android)
 
-When a phone task ends normally and the phone has accepted at least three actions, DSH can ask the same model and provider to draft a reusable procedure. Learning is on by default. If you take over, decline a confirmation, stop the task, or complete it by following an existing skill, DSH skips the new draft.
+When a phone task ends normally and the phone has accepted at least three actions, KH Go can ask the same model and provider to draft a reusable procedure. Learning is on by default. If you take over, decline a confirmation, stop the task, or complete it by following an existing skill, KH Go skips the new draft.
 
-The drafting model receives your original goal, the final DSH answer, a summary of phone actions, and short descriptions of existing skills. The action summary omits screen text, images and coordinates, and replaces typed input with a placeholder. The model is asked to turn names, numbers, amounts, addresses and message text into parameters. Before saving the draft, DSH checks for secret fields and masks quoted values, groups of digits and amounts.
+The drafting model receives your original goal, the final KH Go answer, a summary of phone actions, and short descriptions of existing skills. The action summary omits screen text, images and coordinates, and replaces typed input with a placeholder. The model is asked to turn names, numbers, amounts, addresses and message text into parameters. Before saving the draft, KH Go checks for secret fields and masks quoted values, groups of digits and amounts.
 
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneSkillsTitle -->
 A draft appears in the chat the task ran in (a card above the composer) and under **To review** in `Settings › Phone control › Phone skills`; tap **Accept**, **Edit** or **Discard**. Up to 20 drafts survive a restart and expire after 30 days. **Edit** lets you change its five sections before accepting. An update shows the added and removed lines. If the saved skill has changed since the proposal, review the newer version. Accepting a skill starts its trial. To choose an enabled skill explicitly in chat, enter its name, such as `/phone-find-item`.
@@ -206,6 +206,6 @@ Expand **More settings**. **Recent actions** logs every step, without screen con
 
 Requires Android 14 or later. Only Shizuku and Direct ADB appear initially; Root / Sui are under **More connections (Root / Sui)**. Open one connection to see only the next setup step. Opening the page or expanding an option never authorizes or switches a connection. Direct ADB instructions and manual pairing are under **Pairing help / manual entry**; after pairing, **Cannot connect?** offers manual connection-port entry. Once enabled, only the current connection is shown; expand **Change connection** to switch. Root still requires the risk notice and root-manager authorization; su never runs before that. Connection errors remain visible when options are collapsed.
 
-Keep the screen on and unlocked; Shizuku and Direct ADB also need Wi-Fi and wireless debugging. This page’s **More settings** holds connection keeping, background capacity, screen orientation and requirements. “Keep … channel” is off by default: without it, re-enable the mode after restarting the app or phone. Only turning it on allows DSH Go to try restoring this connection after disconnection, reopening the app or restarting the phone. Root requests authorization again; Shizuku / Sui use existing permission and wait for their service; Direct ADB uses existing pairing. After a system force-stop, open DSH Go yourself. Folding options changes none of these permissions or keeping settings.
+Keep the screen on and unlocked; Shizuku and Direct ADB also need Wi-Fi and wireless debugging. This page’s **More settings** holds connection keeping, background capacity, screen orientation and requirements. “Keep … channel” is off by default: without it, re-enable the mode after restarting the app or phone. Only turning it on allows KH Go to try restoring this connection after disconnection, reopening the app or restarting the phone. Root requests authorization again; Shizuku / Sui use existing permission and wait for their service; Direct ADB uses existing pairing. After a system force-stop, open KH Go yourself. Folding options changes none of these permissions or keeping settings.
 - **Background running**: prevents Android from turning off accessibility; opens the phone settings guide.
 - **Confirmations and return**: see confirmations and task results in time; see Confirmations and return above.

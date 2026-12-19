@@ -1,7 +1,7 @@
-// 「问 AI」 (state/ask_ai.dart, ui/common/ask_ai.dart): what goes into the new
+//  "Ask AI"  (state/ask_ai.dart, ui/common/ask_ai.dart): what goes into the new
 // conversation's composer on each kind of host, that every entry closes the
 // pages above the chat and queues its own question, that the bar key mirrors
-// the back key, and that 网页模式 shows no entry at all.
+// the back key, and that Web mode shows no entry at all.
 
 import 'dart:convert';
 import 'dart:io';
@@ -35,9 +35,10 @@ import '../shell/golden_harness.dart';
 
 /// The bundled guide pages, as a map (tests don't read the asset bundle).
 Future<String> _pages(String asset) async => switch (asset) {
-  'assets/skills/dsh-go-guide/zh-04-phone-control.md' => '# 手机操控\n让 DSH 看屏幕。',
-  'assets/skills/dsh-go-guide/en-04-phone-control.md' => '# Phone control\nLet DSH read the screen.',
-  'assets/skills/dsh-go-guide/zh-03-engine-hosts.md' => '# 本机引擎与远程主机',
+  'assets/skills/dsh-go-guide/zh-04-phone-control.md' => '# Phone control\nLet KH Go see the screen.',
+  'assets/skills/dsh-go-guide/en-04-phone-control.md' => '# Phone control\nLet KH Go read the screen.',
+  'assets/skills/dsh-go-guide/zh-03-engine-hosts.md' => '# Local engine and remote host',
+  'assets/skills/dsh-go-guide/en-03-engine-hosts.md' => '# Local engine and remote host',
   _ => throw StateError('no asset $asset'),
 };
 
@@ -56,18 +57,18 @@ void main() {
 
     test("this phone's engine: the skill's /name and the question", () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.skill, read: _pages);
-      expect(request.text, '/dsh-go-guide 手机操控是怎么工作的？有什么风险？');
+      expect(request.text, '/dsh-go-guide How does phone control work, and what are the risks?');
       expect(request.attachments, isEmpty);
       expect(request.note, isNull);
     });
 
     test('a remote host that takes files: the matching guide page rides along', () async {
       final request = await askAiRequest(AskAiTopic.phoneControl, route: GuideRoute.attachment, read: _pages);
-      expect(request.text, '关于 DSH Go App：手机操控是怎么工作的？有什么风险？\n请按附件里的使用说明回答。');
+      expect(request.text, 'About the KH Go app: How does phone control work, and what are the risks?\nPlease answer from the attached guide.');
       final file = request.attachments.single;
       expect(file.name, 'dsh-go-guide-phone-control.md');
       expect(file.isImage, isFalse);
-      expect(utf8.decode(file.bytes), '# 手机操控\n让 DSH 看屏幕。');
+      expect(utf8.decode(file.bytes), '# Phone control\nLet KH Go read the screen.');
       expect(request.note, isNull);
     });
 
@@ -86,9 +87,9 @@ void main() {
         await askAiRequest(AskAiTopic.remote, route: GuideRoute.none, read: _pages),
         await askAiRequest(AskAiTopic.plugins, route: GuideRoute.attachment, read: _pages),
       ]) {
-        expect(request.text, startsWith('关于 DSH Go App：'));
+        expect(request.text, startsWith('About the KH Go app:'));
         expect(request.attachments, isEmpty);
-        expect(request.note, '这台主机没有 DSH Go 使用说明，回答可能不准确');
+        expect(request.note, 'This host doesn’t have the KH Go guide, so answers may be off');
       }
     });
 
@@ -101,7 +102,8 @@ void main() {
       for (final topic in AskAiTopic.values) {
         for (final english in [false, true]) {
           final asset = guidePageAsset(topic.guidePage, english: english);
-          expect(files.keys, contains(asset.split('/').last), reason: '$topic → $asset');
+          final manifestName = asset.split('/').last.replaceFirst(RegExp(r'^(zh|en)-'), '');
+          expect(files.keys, contains(manifestName), reason: '$topic → $asset');
         }
         expect(topic.question, isNotEmpty);
       }
@@ -131,64 +133,67 @@ void main() {
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => AppPage.list(
-                        title: '远程主机',
+                        title: 'Remote host',
                         actions: const [AskAiButton(AskAiTopic.remote)],
                         children: const [SizedBox(height: 400)],
                       ),
                     ),
                   ),
-                  child: const Text('进入'),
+                  child: const Text('Enter'),
                 ),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('进入'));
+      await tester.tap(find.text('Enter'));
       await tester.pumpAndSettle();
     }
 
     testWidgets('mirrors the back key: same 44 circle, same distance from its edge', (tester) async {
       await pumpPage(tester);
-      final back = tester.getRect(find.byTooltip('返回'));
-      final ask = tester.getRect(find.byTooltip('问 AI'));
+      final back = tester.getRect(find.byTooltip('Back'));
+      final ask = tester.getRect(find.byTooltip('Ask AI'));
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(ask.size, const Size(44, 44));
       expect(ask.size, back.size);
       expect(ask.top, back.top);
       expect(width - ask.right, moreOrLessEquals(back.left, epsilon: .01));
-      expect(find.descendant(of: find.byTooltip('问 AI'), matching: find.byIcon(AppIcons.askAi)), findsOneWidget);
+      expect(find.descendant(of: find.byTooltip('Ask AI'), matching: find.byIcon(AppIcons.askAi)), findsOneWidget);
     });
 
     testWidgets('closes the page and queues the question with the guide page for an SSH host', (tester) async {
       await pumpPage(tester);
-      await tester.tap(find.byTooltip('问 AI'));
+      await tester.tap(find.byTooltip('Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(AppPage), findsNothing, reason: 'back at the chat');
       final request = _container(tester).read(composeInboxProvider).single;
-      expect(request.text, startsWith('关于 DSH Go App：怎么连接自己的电脑或服务器？'));
+      expect(
+        request.text,
+        startsWith('About the KH Go app: How do I connect my own computer or server, and how is that different from this phone?'),
+      );
       expect(request.attachments.single.name, 'dsh-go-guide-engine-hosts.md');
     });
 
-    testWidgets('on DSH Remote, which takes no files: the question and the note', (tester) async {
+    testWidgets('on KH Go Remote, which takes no files: the question and the note', (tester) async {
       await pumpPage(tester, host: const HostRef.relay('r'));
-      await tester.tap(find.byTooltip('问 AI'));
+      await tester.tap(find.byTooltip('Ask AI'));
       await tester.pumpAndSettle();
       final request = _container(tester).read(composeInboxProvider).single;
       expect(request.attachments, isEmpty);
       expect(request.note, isNotNull);
     });
 
-    testWidgets('not in 网页模式', (tester) async {
+    testWidgets('not in web mode', (tester) async {
       await pumpPage(tester, overrides: [askAiAvailableProvider.overrideWithValue(false)]);
-      expect(find.byTooltip('问 AI'), findsNothing);
+      expect(find.byTooltip('Ask AI'), findsNothing);
       // The title stays centred on the bar.
-      final title = tester.getRect(find.descendant(of: find.byType(NavigationToolbar), matching: find.text('远程主机')));
+      final title = tester.getRect(find.descendant(of: find.byType(NavigationToolbar), matching: find.text('Remote host')));
       expect(title.center.dx, moreOrLessEquals(195, epsilon: .5));
     });
   });
 
-  group('设置', () {
+  group('Settings', () {
     Future<FakeSettings> pumpSettings(WidgetTester tester, {List<Override> overrides = const []}) async {
       usePhoneSurface(tester);
       final settings = FakeSettings(const AppSettings(loaded: true));
@@ -210,29 +215,29 @@ void main() {
       return settings;
     }
 
-    testWidgets('关于 › 使用帮助 asks the overview question', (tester) async {
+    testWidgets('About › Help asks the overview question', (tester) async {
       await pumpSettings(tester);
-      await tester.scrollUntilVisible(find.text('使用帮助'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Help'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '使用帮助');
-      expect(find.descendant(of: row, matching: find.text('问 AI')), findsOneWidget);
+      final row = find.widgetWithText(SettingsTile, 'Help');
+      expect(find.descendant(of: row, matching: find.text('Ask AI')), findsOneWidget);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide DSH Go 能做什么？我该从哪里开始？');
+      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide What can KH Go do, and where should I start?');
     });
 
-    testWidgets('使用帮助 is not there in 网页模式', (tester) async {
+    testWidgets('Usage Help is not there in web mode', (tester) async {
       await pumpSettings(tester, overrides: [askAiAvailableProvider.overrideWithValue(false)]);
-      await tester.scrollUntilVisible(find.text('社区'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Community'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(SettingsTile, '社区'), findsOneWidget);
-      expect(find.widgetWithText(SettingsTile, '使用帮助'), findsNothing);
+      expect(find.widgetWithText(SettingsTile, 'Community'), findsOneWidget);
+      expect(find.widgetWithText(SettingsTile, 'Help'), findsNothing);
     });
   });
 
-  group('权限', () {
+  group('Permissions', () {
     late FakePluginCarrier carrier;
     late DshClient client;
 
@@ -280,10 +285,10 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('完全权限 for new conversations asks every time; × leaves it off', (tester) async {
+    testWidgets('Full permissions for new conversations asks every time; × leaves it off', (tester) async {
       await pumpPermission(tester);
       Future<void> pick() async {
-        final row = find.text('完全权限');
+        final row = find.text('Full access');
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row);
@@ -293,7 +298,7 @@ void main() {
       await pick();
       final notice = tester.widget<RiskNoticeSheet>(find.byType(RiskNoticeSheet)).notice;
       expect(notice.id, 'permission.full-access');
-      expect(find.text('开启完全权限？'), findsOneWidget);
+      expect(find.text('Turn on Full access?'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(_container(tester).read(settingsProvider).autoApproveCommands, isFalse);
@@ -301,33 +306,36 @@ void main() {
       await pick();
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await tester.pumpAndSettle();
-      // On this phone, 完全权限 for new conversations is the app's own switch.
+      // On this phone, Full permissions for new conversations is the app's own switch.
       expect(_container(tester).read(settingsProvider).autoApproveCommands, isTrue);
     });
 
-    testWidgets('访问手机文件 names what AI may touch before asking the system', (tester) async {
+    testWidgets('Access Phone Files names what AI may touch before asking the system', (tester) async {
       await pumpPermission(tester);
-      final row = find.widgetWithText(ListPageRow, '访问手机文件');
+      final row = find.widgetWithText(ListPageRow, 'Access phone files');
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
       await tester.pumpAndSettle();
-      expect(find.text('让 AI 访问手机文件？'), findsOneWidget);
-      expect(find.text('AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '允许读写'), findsOneWidget);
-      // 问 AI from here: the switch stays off, the question goes to the chat.
-      await tester.tap(find.text('不确定？问 AI'));
+      expect(find.text('Let AI access phone files?'), findsOneWidget);
+      expect(find.text('AI can read and change your photos, downloads and documents. The engine restarts once.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Allow access'), findsOneWidget);
+      // Ask AI from here: the switch stays off, the question goes to the chat.
+      await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(RiskNoticeSheet), findsNothing);
-      expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide 「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？');
+      expect(
+        _container(tester).read(composeInboxProvider).single.text,
+        '/dsh-go-guide With “Access phone files” on, which files can AI read and change, and how do I turn it off?',
+      );
     });
   });
 
   test('English questions exist for every topic', () {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     for (final topic in AskAiTopic.values) {
-      expect(topic.question, isNot(contains('？')), reason: '$topic');
+      expect(RegExp(r'\?').allMatches(topic.question).length, 1, reason: '$topic');
       expect(topic.question, endsWith('?'));
     }
   });

@@ -1,4 +1,4 @@
-// 设置 › 界面 › 左滑快捷入口: the switch, and the sheet that picks and orders
+// Settings › Interface › Swipe-left shortcuts: the switch, and the sheet that picks and orders
 // the destinations. What's stored is the destinations' names, in order.
 //
 //   flutter test test/settings/quick_panel_settings_test.dart
@@ -24,7 +24,7 @@ Future<void> _pump(WidgetTester tester) => engine.pumpPage(
   tester,
   const InterfacePage(),
   overrides: engine.engineOverrides(DshClient.withCarrier(engine.FakeSettingsHost())),
-  // Tall enough for the rows under 精简模式 to be built.
+  // Tall enough for the rows under Compact mode to be built.
   height: 2200,
 );
 
@@ -81,13 +81,13 @@ Future<void> _drag(WidgetTester tester, DrawerDestination destination, int rows)
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('an install that never chose anything: on, 插件、本机引擎、设置, nothing stored', (tester) async {
+  testWidgets('an install that never chose anything: on, Plugins, Local engine, Settings, nothing stored', (tester) async {
     await _pump(tester);
     expect(
       tester.widget<Switch>(find.descendant(of: find.byKey(_swipeRow), matching: find.byType(Switch))).value,
       isTrue,
     );
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('插件、本机引擎、设置')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, Local engine, Settings')), findsOneWidget);
     expect(await _stored(), isNull);
     expect((await SharedPreferences.getInstance()).getBool(QuickPanelController.swipeKey), isNull);
   });
@@ -145,7 +145,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('插件、本机引擎、设置、远程主机')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Plugins, Local engine, Settings, Remote host')), findsOneWidget);
   });
 
   testWidgets('the handle reorders; what is ticked is stored in the rows\' order', (tester) async {
@@ -178,7 +178,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('没有选择，左滑不会打开')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text("Nothing chosen: a left swipe won't open it")), findsOneWidget);
 
     await _openSheet(tester);
     await tester.tap(_sheetRow(DrawerDestination.web));

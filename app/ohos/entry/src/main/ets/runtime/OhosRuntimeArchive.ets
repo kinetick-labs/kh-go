@@ -15,7 +15,7 @@ class RawArchiveSource implements RuntimeArchiveSource {
     if (!Number.isSafeInteger(descriptor.fd) || descriptor.fd < 0 || !Number.isSafeInteger(descriptor.offset) ||
         descriptor.offset < 0 || !Number.isSafeInteger(descriptor.length) || descriptor.length < 0 ||
         !Number.isSafeInteger(descriptor.offset + descriptor.length)) {
-      throw new RuntimeChannelError('ohos_archive_invalid', '运行时原始资源描述符无效。');
+      throw new RuntimeChannelError('ohos_archive_invalid', 'Runtime raw resource descriptor is invalid.');
     }
     this.descriptor = descriptor;
     this.length = descriptor.length;
@@ -24,7 +24,7 @@ class RawArchiveSource implements RuntimeArchiveSource {
   async read(offset: number, length: number): Promise<ArrayBuffer> {
     if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || offset < 0 || length < 0 ||
         offset > this.length || length > this.length - offset || length > 32 * 1024 * 1024) {
-      throw new RuntimeChannelError('ohos_archive_invalid', '运行时归档读取越界。');
+      throw new RuntimeChannelError('ohos_archive_invalid', 'Runtime archive read out of bounds.');
     }
     const buffer = new ArrayBuffer(length);
     let done = 0;
@@ -36,7 +36,7 @@ class RawArchiveSource implements RuntimeArchiveSource {
         offset: this.descriptor.offset + offset + done, length: length - done
       });
       if (!Number.isSafeInteger(count) || count <= 0 || count > length - done) {
-        throw new RuntimeChannelError('ohos_read_failed', '运行时归档提前结束或读取长度无效。');
+        throw new RuntimeChannelError('ohos_read_failed', 'The runtime archive ended early or the read length is invalid.');
       }
       if (done !== 0) new Uint8Array(buffer).set(new Uint8Array(part, 0, count), done);
       done += count;
@@ -84,7 +84,7 @@ export class OhosRuntimeArchive {
   }
 
   private requireIndex(): RuntimeZip {
-    if (this.index === null) throw new RuntimeChannelError('ohos_archive_not_open', '运行时归档尚未打开。');
+    if (this.index === null) throw new RuntimeChannelError('ohos_archive_not_open', 'Runtime archive not opened yet.');
     return this.index;
   }
 
@@ -92,7 +92,7 @@ export class OhosRuntimeArchive {
     const operation = OhosRuntimeArchive.queue.then(async () => {
       for (const pending of Array.from(OhosRuntimeArchive.pendingInflates)) {
         const status = await pending.zip.inflateEnd({});
-        if (status !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_close', '运行时解压状态未成功释放。');
+        if (status !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_close', 'Runtime decompression state was not successfully released.');
         OhosRuntimeArchive.pendingInflates.delete(pending);
       }
       if (OhosRuntimeArchive.pendingRaw !== null) {
@@ -106,7 +106,7 @@ export class OhosRuntimeArchive {
         this.source = new RawArchiveSource(descriptor);
         if (this.index === null) this.index = await RuntimeZip.read(this.source);
         else if (this.index.length !== this.source.length) {
-          throw new RuntimeChannelError('ohos_archive_changed', '进程内运行时归档长度发生变化，请重开应用。');
+          throw new RuntimeChannelError('ohos_archive_changed', 'The in-process runtime archive length changed; reopen the app.');
         }
         await work();
       } finally {
@@ -154,7 +154,7 @@ export class OhosRuntimeArchive {
     let initialized = false;
     try {
       const init = await zip.inflateInit2({ nextIn: input, availableIn: 0, nextOut: output, availableOut: outputCapacity }, -15);
-      if (init !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_inflate', '运行时解压初始化失败。');
+      if (init !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_inflate', 'Runtime extraction initialization failed.');
       initialized = true;
       let loaded = 0;
       let available = 0;
@@ -180,18 +180,18 @@ export class OhosRuntimeArchive {
             !Number.isSafeInteger(state.availableIn) || !Number.isSafeInteger(state.availableOut) ||
             state.availableIn < 0 || state.availableIn > available ||
             state.availableOut < 0 || state.availableOut > outputCapacity) {
-          throw new RuntimeChannelError('ohos_archive_inflate', '运行时解压状态无效。');
+          throw new RuntimeChannelError('ohos_archive_inflate', 'Runtime extraction state is invalid.');
         }
         const used = available - state.availableIn;
         const count = outputCapacity - state.availableOut;
         if (state.totalIn !== consumed + used || state.totalOut !== produced + count ||
             produced + count > entry.size) {
-          throw new RuntimeChannelError('ohos_size_mismatch', '运行时解压长度超过清单或内部计数不一致。');
+          throw new RuntimeChannelError('ohos_size_mismatch', 'The runtime extraction length exceeds the manifest or internal counts are inconsistent.');
         }
         if (produced < 4 && count > 0) {
           magic.set(new Uint8Array(output, 0, Math.min(count, 4 - produced)), produced);
           if (produced + count >= 4 && magic[0] === 127 && magic[1] === 69 && magic[2] === 76 && magic[3] === 70) {
-            throw new RuntimeChannelError('ohos_native_payload', '原生 ELF 必须随 HAP 的 libs 交付，不能落地到可写目录。');
+            throw new RuntimeChannelError('ohos_native_payload', 'Native ELF must be delivered with the HAP\'s libs and must not land in a writable directory.');
           }
         }
         if (count > 0) {
@@ -207,13 +207,13 @@ export class OhosRuntimeArchive {
         if (status === zlib.ReturnStatus.STREAM_END) {
           if (loaded !== entry.packedSize || available !== 0 || consumed !== entry.packedSize ||
               produced !== entry.size || crc !== entry.crc) {
-            throw new RuntimeChannelError('ohos_checksum_failed', '运行时归档成员的长度或 CRC 校验失败。');
+            throw new RuntimeChannelError('ohos_checksum_failed', 'Length or CRC validation failed for a runtime archive member.');
           }
           return;
         }
         if (status !== zlib.ReturnStatus.OK || (used === 0 && count === 0) ||
             (available === 0 && loaded === entry.packedSize && count < outputCapacity)) {
-          throw new RuntimeChannelError('ohos_archive_inflate', '运行时压缩流未正常结束。');
+          throw new RuntimeChannelError('ohos_archive_inflate', 'The runtime compression stream did not end normally.');
         }
       }
     } finally {
@@ -221,7 +221,7 @@ export class OhosRuntimeArchive {
         const pending = new PendingInflate(zip, input, output);
         OhosRuntimeArchive.pendingInflates.add(pending);
         const status = await zip.inflateEnd({});
-        if (status !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_close', '运行时解压状态未成功释放。');
+        if (status !== zlib.ReturnStatus.OK) throw new RuntimeChannelError('ohos_archive_close', 'Runtime decompression state was not successfully released.');
         OhosRuntimeArchive.pendingInflates.delete(pending);
       }
     }

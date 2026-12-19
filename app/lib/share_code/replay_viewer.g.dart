@@ -2,7 +2,7 @@
 // Do not edit: change the sources and run the tool again.
 // ignore_for_file: lines_longer_than_80_chars
 
-/// The self-contained conversation page 「导出为网页」 fills in
+/// The self-contained conversation page "Export as web page"  fills in
 /// (`__DSHGO_TITLE__`, `__DSHGO_DATA__`; see conversation_html.dart).
 const replayViewerPage = r'''<!doctype html>
 <html lang="zh-CN">
@@ -16,7 +16,7 @@ const replayViewerPage = r'''<!doctype html>
 <title>__DSHGO_TITLE__</title>
 <style>/* dsh-go conversation viewer (viewer.js). Shared by the landing page and the
    self-contained page the app exports (app/tool/make_replay_viewer.py inlines
-   it). Colours follow the app's default theme (雾蓝), light and dark. */
+   it). Colours follow the app's default theme (Fog Blue), light and dark. */
 
 .dv {
   --dv-bg-top: #ebf1fe;
@@ -1998,4 +1998,4 @@ DshgoViewer.boot();
 ''';
 
 /// What the page was built from (test/share_code/replay_viewer_sync_test.dart).
-const replayViewerSourceHash = '0cd8e665d47c7b51a809a078b82ff2de0b91218e4f26584468e1a1955053e307';
+const replayViewerSourceHash = 'b10e231d7e15b4ef55a62daa93270afdff8eea4f6734addf8691e9e1d933826b';

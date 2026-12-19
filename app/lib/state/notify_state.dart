@@ -30,7 +30,7 @@ final notifyChannelProvider = Provider<NotifyChannel>((ref) => NotifyChannel());
 
 // ── Settings ─────────────────────────────────────────────────────────────────
 
-/// 设置 → 通知: a master switch plus one per kind of event.
+/// Settings → Notifications: a master switch plus one per kind of event.
 class NotifyPrefs {
   const NotifyPrefs({
     this.enabled = true,
@@ -44,19 +44,19 @@ class NotifyPrefs {
 
   final bool enabled;
 
-  /// 一轮正常完成.
+  /// One normal turn completed.
   final bool done;
 
-  /// 一轮出错或被停下.
+  /// A round errored or was stopped.
   final bool failed;
 
-  /// 等你确认（审批）.
+  /// Waiting for your confirmation (approval).
   final bool approval;
 
-  /// 向你提问.
+  /// Asks you a question.
   final bool question;
 
-  /// 实时活动: the status bar chip / island while DSH works (lib/notify/live_activity.dart).
+  /// Live Activity: the status bar chip / island while KH Go works (lib/notify/live_activity.dart).
   final bool live;
   final bool loaded;
 
@@ -545,7 +545,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
     }
   }
 
-  /// The host a remote connection belongs to; null for 本机.
+  /// The host a remote connection belongs to; null for Local.
   HostRef? _remoteRef(HostConnection connection) {
     final id = connection.hostId;
     if (connection.isLocal || id == null) return null;

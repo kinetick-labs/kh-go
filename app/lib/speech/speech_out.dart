@@ -1,11 +1,11 @@
-// Speaking text as it comes: a whole reply for 朗读, or a reply still being
-// written during a 语音通话. Text is cut into short pieces at sentence ends;
+// Speaking text as it comes: a whole reply for Read Aloud, or a reply still being
+// written during a Voice call. Text is cut into short pieces at sentence ends;
 // each piece is asked for while the one before plays, so the first words are
 // heard after one short request.
 //
 // DeepSeek's voice streams PCM into one native stream (speech_audio.dart), so
 // pieces join without gaps. Any other voice goes sentence by sentence through
-// the same speaker as her voice in 伙伴小屋 (companion_voice.dart).
+// the same speaker as her voice in Companion Hut (companion_voice.dart).
 
 import 'dart:async';
 import 'dart:collection';
@@ -123,7 +123,7 @@ String speakable(String markdown) {
   return s.replaceAll(RegExp(r'\n{2,}'), '\n').trim();
 }
 
-final _sentenceEnd = RegExp(r'[。！？!?…~～；;\n]+|[.](?=\s)');
+final _sentenceEnd = RegExp(r'[。！？!?…~～；;\n]+|[.](?=\s|$)');
 final _pause = RegExp(r'[，,、：:）)」』]');
 
 /// Where the first piece may end before its sentence does: a comma or a colon

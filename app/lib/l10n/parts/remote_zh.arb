@@ -3,27 +3,27 @@
   "remoteManaged": "托管启动",
   "remoteAttachOnly": "只连接",
   "remoteAgentsOnly": "仅 Agent",
-  "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
-  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
-  "remoteAgentsOnlyHelp": "跳过 DSH，仅连接远端 Agent 主机（Antigravity、Codex、Claude、蜂群等），需要 Node 22+。",
+  "remoteManagedHelp": "自动启动或复用托管 KH Go；若已有实例无法复用，不会自动替换。",
+  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 KH Go。",
+  "remoteAgentsOnlyHelp": "跳过 KH Go，仅连接远端 Agent 主机（Antigravity、Codex、Claude、蜂群等），需要 Node 22+。",
   "remoteAgentsOnlyConnected": "已连接 SSH（仅 Agent）",
-  "remoteDshPort": "远端 DSH 端口",
-  "remoteDshToken": "DSH 登录令牌",
+  "remoteDshPort": "远端 KH Go 端口",
+  "remoteDshToken": "KH Go 登录令牌",
   "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
-  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。",
+  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 KH Go 默认目录。",
   "remoteSshCompression": "SSH 压缩",
   "remoteSshCompressionHelp": "默认开启；认证后协商压缩，服务器不支持时自动回退无压缩。",
-  "remoteRestartManaged": "重启托管 DSH",
-  "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 DSH，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
-  "remoteErrSharedInstance": "远端托管 DSH 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 DSH」。",
-  "remoteErrAttachSettings": "请填写有效的远端 DSH 端口和登录令牌",
-  "remoteDshAttached": "已连接既有 DSH",
+  "remoteRestartManaged": "重启托管 KH Go",
+  "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 KH Go，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
+  "remoteErrSharedInstance": "远端托管 KH Go 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 KH Go」。",
+  "remoteErrAttachSettings": "请填写有效的远端 KH Go 端口和登录令牌",
+  "remoteDshAttached": "已连接既有 KH Go",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
   "remoteAutoConnectOnStartupHint": "关闭后从本机开始",
   "remoteStepConnect": "连接服务器",
   "remoteStepVerifyHostKey": "验证主机指纹",
-  "remoteStepStartDsh": "启动 DSH",
+  "remoteStepStartDsh": "启动 KH Go",
   "remoteStepTunnel": "建立隧道",
   "remoteConnecting": "正在连接",
   "remoteConnected": "已连接",
@@ -41,7 +41,7 @@
   "remoteErrHostNotInAccount": "账号下找不到这台主机",
   "remoteHostFallback": "这台主机",
   "remoteErrHostOffline": "主机现在不在线",
-  "remoteErrHostRemoved": "{name} 已不在你的 DSH Remote 账号下",
+  "remoteErrHostRemoved": "{name} 已不在你的 KH Go Remote 账号下",
   "@remoteErrHostRemoved": {
     "placeholders": {
       "name": {
@@ -49,14 +49,14 @@
       }
     }
   },
-  "remoteErrRelaySignInExpired": "DSH Remote 登录已失效",
+  "remoteErrRelaySignInExpired": "KH Go Remote 登录已失效",
   "remoteErrIdentityKeyChanged": "主机身份密钥和上次不一致",
   "remoteErrIdentityUnconfirmed": "还没有确认主机身份指纹",
   "remoteErrConnectionReplaced": "远程连接已被替换",
   "remoteErrHostRejected": "主机拒绝了连接",
-  "remoteErrHostNotOwned": "主机不在你的 DSH Remote 账号下",
-  "remoteErrUpdateNeeded": "版本不匹配，请更新 DSH Go 和主机上的远程插件",
-  "remoteErrVersionIncompatible": "主机上的 DSH 或远程插件需要更新",
+  "remoteErrHostNotOwned": "主机不在你的 KH Go Remote 账号下",
+  "remoteErrUpdateNeeded": "版本不匹配，请更新 KH Go 和主机上的远程插件",
+  "remoteErrVersionIncompatible": "主机上的 KH Go 或远程插件需要更新",
   "remoteErrSignInTimeout": "登录超时",
   "remoteSignInCancelled": "已取消登录",
   "remoteErrBrowserSignInUnsupported": "服务器不支持浏览器登录",
@@ -68,7 +68,7 @@
   "remoteUnavailable": "暂不可用",
   "remoteErrHostNotFound": "找不到这台主机",
   "remoteConnectionStopped": "远程连接已停止",
-  "remoteBootstrapReusePort": "复用已在运行的 DSH（端口 {port}）",
+  "remoteBootstrapReusePort": "复用已在运行的 KH Go（端口 {port}）",
   "@remoteBootstrapReusePort": {
     "placeholders": {
       "port": {
@@ -76,7 +76,7 @@
       }
     }
   },
-  "remoteBootstrapStarting": "正在远端启动 DSH…",
+  "remoteBootstrapStarting": "正在远端启动 KH Go…",
   "remoteErrCommandNotFound": "远端找不到「{command}」",
   "@remoteErrCommandNotFound": {
     "placeholders": {
@@ -87,9 +87,9 @@
   },
   "remoteErrDshMissing": "主机未安装 dsh，请安装后重试，或在启动命令填完整路径",
   "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
-  "remoteErrDshStartTimeout": "远端 DSH 启动超时",
-  "remoteErrDshExited": "远端 DSH 启动后立即退出",
-  "remoteErrDshStart": "没能在远端启动 DSH",
+  "remoteErrDshStartTimeout": "远端 KH Go 启动超时",
+  "remoteErrDshExited": "远端 KH Go 启动后立即退出",
+  "remoteErrDshStart": "没能在远端启动 KH Go",
   "remoteExitCode": "退出码 {code}",
   "@remoteExitCode": {
     "placeholders": {
@@ -102,15 +102,15 @@
   "remoteErrFingerprintChanged": "主机指纹和上次不一致，已断开",
   "remoteErrFingerprintUnconfirmed": "还没有确认主机指纹",
   "remoteHostTrustCancelled": "已取消信任主机",
-  "remoteCheckingDsh": "检查远端的 DSH…",
-  "remoteErrDshPort": "远端 DSH 端口连不上",
-  "remoteDshReused": "复用了远端已在运行的 DSH",
-  "remoteDshStarted": "已在远端启动 DSH",
-  "remoteErrDshTokenRejected": "远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
-  "remoteErrDshSignIn": "没能登录远端 DSH",
-  "remoteErrDshTunnel": "没能通过隧道连接 DSH",
-  "remoteErrDshSignInExpired": "远端 DSH 登录已失效",
-  "remoteErrDshStopped": "远端 DSH 已停止运行",
+  "remoteCheckingDsh": "检查远端的 KH Go…",
+  "remoteErrDshPort": "远端 KH Go 端口连不上",
+  "remoteDshReused": "复用了远端已在运行的 KH Go",
+  "remoteDshStarted": "已在远端启动 KH Go",
+  "remoteErrDshTokenRejected": "远端 KH Go 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
+  "remoteErrDshSignIn": "没能登录远端 KH Go",
+  "remoteErrDshTunnel": "没能通过隧道连接 KH Go",
+  "remoteErrDshSignInExpired": "远端 KH Go 登录已失效",
+  "remoteErrDshStopped": "远端 KH Go 已停止运行",
   "remoteErrSshDisconnected": "SSH 连接已断开",
   "remoteErrSshUnresponsive": "SSH 连接没有响应",
   "remoteRetryCount": "已重试 {count} 次",
@@ -570,7 +570,7 @@
     }
   },
   "remoteSwitchHost": "切换主机",
-  "remoteThisPhoneDsh": "这台手机上的 DSH",
+  "remoteThisPhoneDsh": "这台手机上的 KH Go",
   "remoteRemoteLabel": "远程",
   "remoteRemotePlatform": "远程 · {platform}",
   "@remoteRemotePlatform": {
@@ -580,10 +580,10 @@
       }
     }
   },
-  "remoteRelaySwitchWarning": "DSH Remote 一次只连一台主机，切换会断开上一台",
+  "remoteRelaySwitchWarning": "KH Go Remote 一次只连一台主机，切换会断开上一台",
   "remoteConnectComputer": "连接电脑或服务器",
   "remoteManageHosts": "管理远程主机",
-  "remoteConnectionMethods": "通过 SSH 或 DSH Remote",
+  "remoteConnectionMethods": "通过 SSH 或 KH Go Remote",
   "remoteRelayLoginRequired": "填写服务器地址、邮箱和密码",
   "remoteErrSignIn": "没能登录",
   "remoteSelfHostedServer": "自建服务器",
@@ -594,9 +594,9 @@
   "remotePassword": "密码",
   "remoteRestoreServer": "改回默认服务器 dsh.r2049.cn",
   "remoteConsole": "远程控制台",
-  "remoteHostsIntro": "在手机上接着用电脑或服务器上的 DSH",
+  "remoteHostsIntro": "在手机上接着用电脑或服务器上的 KH Go",
   "remoteSshHosts": "SSH 主机",
-  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 DSH",
+  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 KH Go",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteSshDirect": "不经过第三方服务器",
   "remoteWebConsole": "网页版远程控制台",
@@ -644,7 +644,7 @@
   },
   "remoteErrRefreshHosts": "没能刷新主机列表",
   "remoteSwitchWarning": "一次只连一台主机，切换会断开上一台",
-  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 DSH 后重试",
+  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 KH Go 后重试",
   "@remoteHostOfflineHint": {
     "placeholders": {
       "name": {
@@ -656,10 +656,10 @@
   "remoteSignOut": "退出",
   "remoteErrHostsRetry": "没能获取主机列表 · 轻点重试",
   "remoteNoHosts": "还没有主机",
-  "remoteRelaySetupHelp": "在主机的 DSH 里装好远程插件并登录",
-  "remoteRelaySignOutTitle": "退出 DSH Remote？",
-  "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。",
-  "remoteRelaySignInTitle": "登录 DSH Remote",
+  "remoteRelaySetupHelp": "在主机的 KH Go 里装好远程插件并登录",
+  "remoteRelaySignOutTitle": "退出 KH Go Remote？",
+  "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 KH Go 和对话不受影响，随时可重登。",
+  "remoteRelaySignInTitle": "登录 KH Go Remote",
   "remoteRelaySignInHelp": "无需配置网络，连接端到端加密",
   "remoteBrowserSignIn": "在浏览器中登录",
   "remoteSignInWithProvider": "使用 {provider} 登录",
@@ -689,7 +689,7 @@
       }
     }
   },
-  "remoteDeleteHostBody": "将删除这台主机的配置及手机上保存的密码与私钥；主机上的 DSH 和对话不受影响。",
+  "remoteDeleteHostBody": "将删除这台主机的配置及手机上保存的密码与私钥；主机上的 KH Go 和对话不受影响。",
   "remoteErrReadKey": "没能读取：{error}",
   "@remoteErrReadKey": {
     "placeholders": {
@@ -701,7 +701,7 @@
   "remoteErrPublicKeyFile": "这不是私钥文件，请选不带 .pub 的那个（例如 id_ed25519）",
   "remotePrivateKeyImported": "已导入私钥，原文件可以删掉了",
   "remoteEditHost": "编辑主机",
-  "remoteSshHostIntro": "连接你电脑或服务器上的 DSH",
+  "remoteSshHostIntro": "连接你电脑或服务器上的 KH Go",
   "remoteHostBasicInfo": "基本信息",
   "remoteHostNameHint": "比如：电脑、家里的 Mac",
   "remoteHost": "主机",
@@ -989,7 +989,7 @@
       }
     }
   },
-  "remoteSshInstallCommand": "还没装 DSH？在主机上运行 {command}",
+  "remoteSshInstallCommand": "还没装 KH Go？在主机上运行 {command}",
   "@remoteSshInstallCommand": {
     "placeholders": {
       "command": {
@@ -999,7 +999,7 @@
   },
   "remoteRelayProvider": "服务由 {project} 提供",
   "@remoteRelayProvider": {
-    "description": "Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
+    "description": "Under the KH Go Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
     "placeholders": {
       "project": {
         "type": "String"
@@ -1215,7 +1215,7 @@
   "devicesSignOutShort": "退出",
   "execHostTitle": "执行在",
   "execHostLocal": "这台主机",
-  "execHostLocalHint": "命令和文件读写都在 DSH 所在的机器上",
+  "execHostLocalHint": "命令和文件读写都在 KH Go 所在的机器上",
   "execHostHint": "这个会话的命令和文件读写在哪台机器上进行。其他电脑通过 SSH 连接，选好电脑再选目录。",
   "execHostPickFolder": "选一个目录",
   "execHostFailed": "没换成，请重试",
@@ -1227,7 +1227,7 @@
   "execHostLocalPhone": "这台手机",
   "execHostLocalPhoneHint": "命令和文件读写都在这台手机上",
   "execHostEmptyTitle": "还没有可以用来执行的电脑",
-  "execHostEmptyRemote": "在 DSH 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
+  "execHostEmptyRemote": "在 KH Go 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
   "execHostEmptyLocal": "在「远程」里添加的电脑会出现在这里。选中之后，命令在那台电脑上跑，对话还留在手机上。",
   "execHostAdd": "添加电脑",
   "execHostConnecting": "正在连接 {host}…",

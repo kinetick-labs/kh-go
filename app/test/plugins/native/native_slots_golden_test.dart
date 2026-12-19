@@ -30,20 +30,20 @@ import 'support.dart';
 /// The strings a bridge would give in each language.
 class _Copy {
   const _Copy.zh()
-    : quick = '快捷指令',
-      translate = '译成英文',
-      hello = '打招呼',
-      speak = '朗读',
-      summary = '要点',
-      usage = '用量',
-      strip = '本对话 ¥0.42 · 今日 ¥3.1',
-      summarize = '总结',
-      compact = '压缩',
-      reply = '可以。先把超时从 30 秒调到 60 秒，再给重试加上幂等键，这样服务端处理过的请求不会被再执行一次。',
-      session = '本对话',
-      today = '今日',
-      models = '按模型',
-      reset = '清零';
+    : quick = 'Quick Commands',
+      translate = 'Translate to English',
+      hello = 'Say hello',
+      speak = 'Read aloud',
+      summary = 'Key points',
+      usage = 'Usage',
+      strip = 'This chat ¥0.42 · Today ¥3.1',
+      summarize = 'Summarize',
+      compact = 'Compress',
+      reply = 'Sure. First increase the timeout from 30 seconds to 60 seconds, then add an idempotency key to retries, so requests the server has already processed are not executed again.',
+      session = 'This chat',
+      today = 'Today',
+      models = 'By model',
+      reset = 'Reset';
 
   const _Copy.en()
     : quick = 'Quick actions',
@@ -174,7 +174,7 @@ void main() {
       final c = english ? c1 : c0;
 
       // No seats unless a test brings its own: the capsule row asks them
-      // whether to show 「插件」, and the real ones would open a connection.
+      // whether to show 'Plugins', and the real ones would open a connection.
       Widget app(
         Widget home,
         FakeBridge bridge, {
@@ -289,8 +289,8 @@ void main() {
         );
         await pumpFrames(tester);
         // ⋯ under the reply: a long-press selects text now, and on a narrow
-        // English toolbar 「More」 folds into the overflow.
-        await tester.tap(find.byTooltip(english ? 'More' : '更多'));
+        // English toolbar 'More' folds into the overflow.
+        await tester.tap(find.byTooltip(english ? 'More' : 'More'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/message_menu_$suffix.png'));
       });

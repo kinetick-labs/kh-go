@@ -2,7 +2,7 @@
 /// (`schedule/*`), background jobs (`job/*`), skills (`skills/list`), agent
 /// presets (`agentPresets/*`) and settings namespaces (`settings/*`).
 ///
-/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-schedule`,
+/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-schedule`,
 /// `dsh-api-job-controller`, `dsh-jobs`, `dsh-api-session-controller`,
 /// `dsh-agent-preset-registry`, `dsh-api-settings-controller` typings, and a
 /// throwaway `dsh web`).

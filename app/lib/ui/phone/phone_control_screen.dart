@@ -71,16 +71,16 @@ extension PhoneConfirmModeText on PhoneConfirmMode {
   };
 }
 
-/// Where a row of 确认方式's 「这些由你来操作」 goes.
+/// Where a row of confirmation methods' "These are for you to do" goes.
 enum _ConfirmLink { appRules, unlocks }
 
-/// 设置 → 手机操控: the master switch behind
-/// the 显著披露, permission status with fixes, a test read, 不打扰模式, the app
+/// Settings → Phone control: the master switch behind
+/// the Prominent disclosure, permission status with fixes, a test read, Do not disturb mode, the app
 /// list and the action log.
 class PhoneControlScreen extends ConsumerStatefulWidget {
   const PhoneControlScreen({super.key});
 
-  /// Entries shown in 「最近操作」 on this page.
+  /// Entries shown in "Recent actions" on this page.
   static const recentCount = 3;
 
   @override
@@ -123,7 +123,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
 
   Future<void> _onResume() async {
     unawaited(ref.read(phoneLinkProvider.notifier).refresh());
-    // Notifications, 实时活动 or the vendor's permission may have changed in the system settings.
+    // Notifications, Live Activities or the vendor's permission may have changed in the system settings.
     ref.invalidate(phoneSystemIslandProvider);
     final read = ++_resumeRead;
     await _phone.refreshStatus();
@@ -171,8 +171,8 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  /// 确认方式: the three ways, then what stays with the person whichever is
-  /// picked (so 全程自动 stopping at a password isn't taken for a fault),
+  /// Confirmation method: the three ways, then what stays with the person whichever is
+  /// picked (so Fully automatic stopping at a password isn't taken for a fault),
   /// with the two places those are changed.
   Future<void> _pickConfirmMode(PhoneConfirmMode current) async {
     final picked = await showAppSheet<Object>(
@@ -226,7 +226,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
     }
     final next = picked is PhoneConfirmMode ? picked : null;
     if (next == null || next == current) return;
-    // 本任务免确认 needs no notice: each task still asks once, at its start.
+    // "Skip confirmation for this task" needs no notice: each task still asks once, at its start.
     if (next == PhoneConfirmMode.always) {
       final ok = await confirmRisk(context, RiskNotices.phoneConfirmAlways);
       if (!ok || !mounted) return;
@@ -831,7 +831,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen> {
 
   Future<void> _setSystemIsland(bool on) => ref.read(phoneOverlayPrefsProvider.notifier).setSystemIsland(on);
 
-  /// 悬浮条: 闲置时不透明度, 闲置时自动收起, 屏幕边缘光效, 用系统灵动岛显示, 完成后返回 dsh-go.
+  /// Floating bar: opacity when idle, auto-collapse when idle, screen-edge glow, shown via the system Dynamic Island, returns to dsh-go when done.
   Widget _floatingBar() {
     final overlay = ref.watch(phoneOverlayPrefsProvider);
     final returnAfterDone = ref.watch(phoneReturnPrefProvider);
@@ -1109,8 +1109,8 @@ class _WhatItDoes extends StatelessWidget {
   }
 }
 
-/// 确认方式's 「这些由你来操作」: the hard rules still in place (a lifted one
-/// drops out), the 不碰 list, and where each is changed. The lines start where
+/// Confirmation method's "You handle these": the hard rules still in place (a lifted one
+/// drops out), the Do not touch list, and where each is changed. The lines start where
 /// the rows' titles do.
 class _YoursGroup extends ConsumerWidget {
   const _YoursGroup({required this.onLink});
@@ -1184,7 +1184,7 @@ class _YoursGroup extends ConsumerWidget {
   }
 }
 
-/// 手机技能 · 已学会 6 项 · 2 份待确认 (docs/design/phone-control.md).
+/// Phone skills · 6 learned · 2 pending confirmation (docs/design/phone-control.md).
 class _SkillsRow extends ConsumerWidget {
   const _SkillsRow();
 

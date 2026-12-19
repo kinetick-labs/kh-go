@@ -1,4 +1,4 @@
-// 导入体检: what an imported card, preset, lorebook or regex script holds, how much of it runs here, and
+// Import checkup: what an imported card, preset, lorebook or regex script holds, how much of it runs here, and
 // what is kept but not run. Read from the report the import filed; an asset
 // imported before reports existed is checked on request.
 
@@ -165,20 +165,20 @@ class _TavernImportReportPageState extends ConsumerState<TavernImportReportPage>
 String _countName(BuildContext context, String key) {
   final zh = Localizations.localeOf(context).languageCode == 'zh';
   const names = {
-    'worldInfoBooks': ('世界书', 'Lorebooks'),
-    'entriesStored': ('世界书条目', 'Lorebook entries'),
-    'entriesEnabled': ('启用的条目', 'Entries on'),
-    'entriesDisabled': ('关闭的条目', 'Entries off'),
-    'regexScripts': ('正则脚本', 'Regex scripts'),
-    'regexIncompatible': ('不兼容的正则', 'Regex that will not run'),
-    'scripts': ('脚本', 'Scripts'),
-    'helperScripts': ('酒馆助手脚本', 'Helper scripts'),
-    'htmlFragments': ('HTML 片段', 'HTML fragments'),
-    'assets': ('资源', 'Assets'),
-    'embeddedFiles': ('内嵌文件', 'Embedded files'),
-    'prompts': ('提示词', 'Prompts'),
-    'macroOccurrences': ('宏', 'Macros'),
-    'decoratorLines': ('装饰器', 'Decorators'),
+    'worldInfoBooks': ('World book', 'Lorebooks'),
+    'entriesStored': ('World book entry', 'Lorebook entries'),
+    'entriesEnabled': ('Enabled entries', 'Entries on'),
+    'entriesDisabled': ('Disabled entries', 'Entries off'),
+    'regexScripts': ('Regex script', 'Regex scripts'),
+    'regexIncompatible': ('Incompatible regex', 'Regex that will not run'),
+    'scripts': ('Script', 'Scripts'),
+    'helperScripts': ('Tavern assistant script', 'Helper scripts'),
+    'htmlFragments': ('HTML snippet', 'HTML fragments'),
+    'assets': ('Resource', 'Assets'),
+    'embeddedFiles': ('Embedded file', 'Embedded files'),
+    'prompts': ('Prompt', 'Prompts'),
+    'macroOccurrences': ('macro', 'Macros'),
+    'decoratorLines': ('Decorator', 'Decorators'),
   };
   final name = names[key];
   return name == null ? key : (zh ? name.$1 : name.$2);

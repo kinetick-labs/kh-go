@@ -2,11 +2,11 @@
   "name": "dsh-go-shusheng-edu",
   "version": "1.0.2",
   "title": {
-    "zh": "书生额度·账号池",
+    "zh": "Shusheng Quota · Account Pool",
     "en": "Shusheng Edu Pool"
   },
   "summary": {
-    "zh": "书生·端砚多账号额度管理：查余额、自动建 API Key、额度不足自动切号",
+    "zh": "Multi-account quota management for Shusheng · Duanyan: check balances, auto-create API keys, and switch accounts automatically when quota runs low",
     "en": "Multi-account balance pool for Intern InkStone with automatic API key creation and switching"
   },
   "category": "models",
@@ -16,10 +16,10 @@
     "android"
   ],
   "keywords": [
-    "书生",
-    "端砚",
-    "账号池",
-    "自动切号"
+    "Shusheng",
+    "Duanyan",
+    "account pool",
+    "automatic account switching"
   ],
   "screenshots": [
     "https://raw.githubusercontent.com/xjscum/dsh-go-shusheng-edu/main/docs/img/panel.jpg",

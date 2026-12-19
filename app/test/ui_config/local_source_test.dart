@@ -107,7 +107,7 @@ void main() {
     config().writeAsStringSync('{"version": 1, "x": "${'a' * (65 * 1024)}"}');
     start();
     await until(() => reads.isNotEmpty);
-    expect(reads.last, isA<UiConfigBroken>().having((b) => b.message, 'message', '文件超过 64 KiB'));
+    expect(reads.last, isA<UiConfigBroken>().having((b) => b.message, 'message', 'File exceeds 64 KiB'));
   });
 
   test('before the runtime is installed: noRuntime; afterwards a kick finds the file', () async {
@@ -128,7 +128,7 @@ void main() {
     await until(() => lastText()?.contains('comfortable') ?? false);
   });
 
-  test('DSH home missing (engine never ran): no directory is made', () async {
+  test('KH Go home missing (engine never ran): no directory is made', () async {
     root.deleteSync(recursive: true);
     root = tempRootfs(withHome: false);
     rootfs = root;
@@ -186,7 +186,7 @@ void main() {
     expect(body['applied'], 0);
     expect(body['fatal'], false);
     expect(body['issues'], [
-      {'pointer': '/density', 'kind': 'invalid', 'message': '不支持的值「cozy」，可选：compact、comfortable'},
+      {'pointer': '/density', 'kind': 'invalid', 'message': 'Unsupported value “cozy”, options: compact, comfortable'},
     ]);
     expect(body['readAt'], isA<String>());
     await source.writeStatus(null);

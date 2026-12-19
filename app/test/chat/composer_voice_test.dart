@@ -107,18 +107,18 @@ void main() {
     final touch = await tester.startGesture(tester.getCenter(find.byType(TextField)));
     await tester.pump(const Duration(milliseconds: 600));
     expect(rig.bridge.calls, ['permission', 'recognizer']);
-    rig.bridge.emit(const VoicePartial('先看'));
+    rig.bridge.emit(const VoicePartial('Take a look first'));
     await _settle(tester);
-    expect(rig.input.text, '先看');
+    expect(rig.input.text, 'Take a look first');
     expect(rig.voice.phase, VoicePhase.listening);
     await touch.up();
     await _settle(tester);
     expect(tester.testTextInput.isVisible, isFalse);
     expect(rig.bridge.calls, ['permission', 'recognizer', 'stop']);
     expect(rig.voice.phase, VoicePhase.transcribing);
-    rig.bridge.emit(const VoiceFinal('先看一下'));
+    rig.bridge.emit(const VoiceFinal('Take a quick look'));
     await _settle(tester);
-    expect(rig.input.text, '先看一下');
+    expect(rig.input.text, 'Take a quick look');
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.sent, 0);
   });
@@ -156,7 +156,7 @@ void main() {
     await rig.pump(tester);
     final touch = await tester.startGesture(tester.getCenter(find.byType(TextField)));
     await tester.pump(const Duration(milliseconds: 600));
-    rig.bridge.emit(const VoicePartial('不要保留'));
+    rig.bridge.emit(const VoicePartial('Don’t keep it'));
     await _settle(tester);
     await touch.cancel();
     await _settle(tester);
@@ -228,17 +228,17 @@ void main() {
     final rig = _Rig();
     await rig.pump(tester);
     expect(_mic, findsOneWidget);
-    expect(find.bySemanticsLabel('语音输入'), findsOneWidget);
-    rig.input.value = const TextEditingValue(text: '今天见', selection: TextSelection.collapsed(offset: 2));
+    expect(find.bySemanticsLabel('Voice input'), findsOneWidget);
+    rig.input.value = const TextEditingValue(text: 'See you Sunday', selection: TextSelection.collapsed(offset: 8));
     await _settle(tester);
     expect(_mic, findsNothing);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
     unawaited(rig.voice.start());
     await _settle(tester);
-    rig.bridge.emit(const VoiceFinal('下午'));
+    rig.bridge.emit(const VoiceFinal('this afternoon'));
     await _settle(tester);
-    expect(rig.input.text, '今天下午见');
-    expect(rig.input.selection, const TextSelection.collapsed(offset: 4));
+    expect(rig.input.text, 'See you this afternoon Sunday');
+    expect(rig.input.selection, const TextSelection.collapsed(offset: 22));
     expect(rig.sent, 0);
     await tester.tap(find.byIcon(AppIcons.send));
     expect(rig.sent, 1);
@@ -246,14 +246,14 @@ void main() {
 
   testWidgets('cancel in the expanding composer restores the draft and selection', (tester) async {
     final rig = _Rig();
-    const draft = TextEditingValue(text: '一二三', selection: TextSelection.collapsed(offset: 1));
+    const draft = TextEditingValue(text: 'One two three', selection: TextSelection.collapsed(offset: 4));
     rig.input.value = draft;
     await rig.pump(tester, withFooter: true);
     unawaited(rig.voice.start());
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('加'));
+    rig.bridge.emit(const VoicePartial('plus'));
     await tester.pump();
-    expect(rig.input.text, '一加二三');
+    expect(rig.input.text, 'One plus two three');
     await tester.tap(_cancel);
     await _settle(tester);
     expect(rig.input.value, draft);
@@ -325,19 +325,19 @@ void main() {
     expect(_cancel, findsOneWidget);
     expect(_stop, findsOneWidget);
     expect(find.byType(VoiceWaveform), findsOneWidget);
-    expect(find.text('正在聆听…'), findsOneWidget);
+    expect(find.text('Listening…'), findsOneWidget);
     expect(find.byIcon(AppIcons.add), findsNothing);
 
     rig.bridge.emit(const VoiceLevel(0.8));
-    rig.bridge.emit(const VoicePartial('帮我看看'));
+    rig.bridge.emit(const VoicePartial('Take a look for me'));
     await tester.pump();
-    expect(rig.input.text, '帮我看看');
-    expect(rig.input.provisional, const TextRange(start: 0, end: 4));
+    expect(rig.input.text, 'Take a look for me');
+    expect(rig.input.provisional, const TextRange(start: 0, end: 18));
 
-    rig.bridge.emit(const VoicePartial('帮我看看日志'));
-    rig.bridge.emit(const VoiceFinal('帮我看看日志'));
+    rig.bridge.emit(const VoicePartial('Take a look at the logs for me'));
+    rig.bridge.emit(const VoiceFinal('Take a look at the logs for me'));
     await _settle(tester);
-    expect(rig.input.text, '帮我看看日志');
+    expect(rig.input.text, 'Take a look at the logs for me');
     expect(rig.input.provisional, TextRange.empty);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(find.byIcon(AppIcons.add), findsOneWidget);
@@ -350,17 +350,17 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('明天'));
+    rig.bridge.emit(const VoicePartial('Tomorrow'));
     await tester.pump();
     await tester.tap(_stop);
     await tester.pump();
     expect(rig.bridge.calls.last, 'stop');
     expect(rig.voice.phase, VoicePhase.transcribing);
-    expect(find.text('明天'), findsOneWidget);
-    rig.bridge.emit(const VoiceFinal('明天下午三点'));
+    expect(find.text('Tomorrow'), findsOneWidget);
+    rig.bridge.emit(const VoiceFinal('Tomorrow at 3 PM'));
     rig.bridge.emit(const VoiceEnd());
     await _settle(tester);
-    expect(rig.input.text, '明天下午三点');
+    expect(rig.input.text, 'Tomorrow at 3 PM');
     expect(rig.voice.phase, VoicePhase.idle);
   });
 
@@ -369,7 +369,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    rig.bridge.emit(const VoicePartial('算了'));
+    rig.bridge.emit(const VoicePartial('Never mind'));
     await tester.pump();
     await tester.tap(_cancel);
     await _settle(tester);
@@ -385,7 +385,7 @@ void main() {
     await _settle(tester);
     rig.bridge.emit(const VoiceError(7));
     await _settle(tester);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
     expect(rig.input.text, '');
     expect(rig.voice.phase, VoicePhase.idle);
   });
@@ -395,7 +395,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('需要麦克风权限才能语音输入'), findsOneWidget);
+    expect(find.text('Voice input needs microphone access'), findsOneWidget);
     expect(rig.bridge.calls, ['permission']);
     expect(rig.voice.phase, VoicePhase.idle);
 
@@ -404,8 +404,8 @@ void main() {
     await _settle(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('麦克风权限已关闭'), findsOneWidget);
-    await tester.tap(find.text('去设置'));
+    expect(find.text('Microphone access is off'), findsOneWidget);
+    await tester.tap(find.text('Open settings'));
     await tester.pump();
     expect(rig.bridge.calls.last, 'settings');
   });
@@ -440,7 +440,7 @@ void main() {
   testWidgets('no system recognizer: the engine records, then transcribes', (tester) async {
     final carrier = FakeRpcCarrier({
       'speech/catalog': (_) => readySpeechCatalog(),
-      'speech/transcribe': (_) => {'text': '把测试再跑一遍', 'audioSeconds': 1.0, 'inferenceSeconds': 0.3},
+      'speech/transcribe': (_) => {'text': 'Run the tests again', 'audioSeconds': 1.0, 'inferenceSeconds': 0.3},
     });
     // A ROM without Google: no recognition service.
     final bridge = FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: false, recorder: true))
@@ -457,7 +457,7 @@ void main() {
     await tester.tap(_stop);
     await tester.pump();
     await _settle(tester);
-    expect(rig.input.text, '把测试再跑一遍');
+    expect(rig.input.text, 'Run the tests again');
     final request = carrier.argsOf('speech/transcribe').single['request'] as Map;
     expect(request['providerId'], 'sensevoice-local');
     expect(request['language'], 'auto');
@@ -475,7 +475,7 @@ void main() {
     await tester.tap(_stop);
     await _settle(tester);
     expect(carrier.argsOf('speech/transcribe'), isEmpty);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
   });
 
   testWidgets('Latin words get a space at the seam, CJK does not', (tester) async {
@@ -489,11 +489,11 @@ void main() {
     await tester.pump();
     expect(input.text, 'run the tests');
 
-    input.value = const TextEditingValue(text: '跑一下', selection: TextSelection.collapsed(offset: 3));
+    input.value = const TextEditingValue(text: 'Run it', selection: TextSelection.collapsed(offset: 3));
     await voice.start();
-    bridge.emit(const VoiceFinal('测试'));
+    bridge.emit(const VoiceFinal('Tests'));
     await tester.pump();
-    expect(input.text, '跑一下测试');
+    expect(input.text, 'Run Tests it');
   });
 
   for (final brightness in Brightness.values) {
@@ -507,7 +507,7 @@ void main() {
         rig.bridge.emit(VoiceLevel(level));
         await tester.pump(const Duration(milliseconds: 60));
       }
-      rig.bridge.emit(const VoicePartial('帮我看看昨天的构建日志'));
+      rig.bridge.emit(const VoicePartial('Take a look at yesterday’s build logs for me'));
       await _settle(tester);
       await expectLater(
         find.byType(Composer),

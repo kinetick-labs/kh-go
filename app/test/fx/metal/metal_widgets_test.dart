@@ -26,7 +26,7 @@ void main() {
           child: SizedBox(
             width: 160,
             height: 44,
-            child: TextButton(onPressed: () => taps++, child: const Text('升级到 Pro')),
+            child: TextButton(onPressed: () => taps++, child: const Text('Upgrade to Pro')),
           ),
         ),
       ),
@@ -34,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.binding.hasScheduledFrame, isTrue);
 
-    final gesture = await tester.startGesture(tester.getCenter(find.text('升级到 Pro')) - const Offset(0, 14));
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Upgrade to Pro')) - const Offset(0, 14));
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -65,16 +65,16 @@ void main() {
   });
 
   testWidgets('reduced motion and paused show a still frame without a loop', (tester) async {
-    await tester.pumpWidget(_host(const MetalText('欢迎回来', glow: true), reduced: true));
+    await tester.pumpWidget(_host(const MetalText('Welcome back', glow: true), reduced: true));
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
 
-    await tester.pumpWidget(_host(const MetalBadge(text: '新', paused: true)));
+    await tester.pumpWidget(_host(const MetalBadge(text: 'new', paused: true)));
     await tester.pump();
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
 
-    await tester.pumpWidget(_host(const MetalBadge(text: '新')));
+    await tester.pumpWidget(_host(const MetalBadge(text: 'new')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.binding.hasScheduledFrame, isTrue);
     expect(tester.takeException(), isNull);
@@ -87,8 +87,8 @@ void main() {
         const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            MetalText('你好，欢迎回来', style: style, textAlign: TextAlign.center),
-            Text('你好，欢迎回来', style: style, textAlign: TextAlign.center),
+            MetalText('Hello, welcome back', style: style, textAlign: TextAlign.center),
+            Text('Hello, welcome back', style: style, textAlign: TextAlign.center),
           ],
         ),
         brightness: Brightness.light,
@@ -97,7 +97,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     final sizes = tester.renderObjectList<RenderBox>(find.byType(RichText)).map((b) => b.size).toList();
     expect(sizes[0], sizes[1]);
-    expect(find.bySemanticsLabel('你好，欢迎回来'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Hello, welcome back'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
@@ -107,11 +107,11 @@ void main() {
     final first = tester.getSize(find.byType(MetalBadge));
     expect(first.width, moreOrLessEquals(45, epsilon: 0.5));
     expect(first.height, 25);
-    await tester.pumpWidget(_host(const MetalBadge(text: '新版本可用', scale: 1.2)));
+    await tester.pumpWidget(_host(const MetalBadge(text: 'New version available', scale: 1.2)));
     final size = tester.getSize(find.byType(MetalBadge));
     expect(size.height, 30);
     expect(size.width, greaterThan(54));
-    expect(find.text('新版本可用'), findsOneWidget);
+    expect(find.text('New version available'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -5,21 +5,21 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import java.util.concurrent.Executors
 
-/** Process owner. Construction/settings never enter ML Kit; only an admitted recognize does. */
-internal class MlKitLocalOcr private constructor(context: Context) : LocalOcr {
+/** Process owner. Construction/settings never enter the OCR engine; only an admitted recognize does. */
+internal class LocalOcrEngine private constructor(context: Context) : LocalOcr {
     private val app = context.applicationContext
     private val gate = Object()
     private var switchedOn = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY, true)
     private var epoch = 0L
     private var generation: Generation? = null
     private var active: Job? = null
-    // Never shut down on driver retirement or OFF: the original SDK Task may finish later.
+    // Never shut down on driver retirement or OFF: an admitted worker may finish later.
     private val cleanup = Executors.newSingleThreadExecutor { work ->
         Thread(work, "dsh-local-ocr-close").apply { isDaemon = true }
     }
 
     private class Generation {
-        var session: MlKitSession? = null
+        var session: PaddleOcrSession? = null
         var retired = false
         var closing = false
         var failed = false
@@ -93,12 +93,12 @@ internal class MlKitLocalOcr private constructor(context: Context) : LocalOcr {
             // Entry admission, not a claim that OFF can stop an already admitted factory call.
             val entering = synchronized(gate) { acceptingLocked(job) }
             if (!entering) return finishBeforeSubmit(job, resultWhenRevoked(job))
-            val session = job.generation.session ?: MlKitSession.create(app).also {
+            val session = job.generation.session ?: PaddleOcrSession.create(app).also {
                 // Retain even if OFF happened inside initialize/getClient, so it can be closed.
                 synchronized(gate) { job.generation.session = it }
             }
             failure(job, deadlineUptimeMs, cancelled)?.let { return finishBeforeSubmit(job, it) }
-            // Prepare InputImage synchronously before claiming process admission. Registration
+            // Prepare the owned bitmap synchronously before claiming worker admission. Registration
             // may invoke completion inline; no job state is installed after start returns.
             val started = session.start(owned,
                 beforeProcess = {
@@ -146,7 +146,7 @@ internal class MlKitLocalOcr private constructor(context: Context) : LocalOcr {
     }
 
     private fun failure(job: Job?, deadline: Long, cancelled: () -> Boolean): LocalOcrResult? {
-        // Caller code runs outside our gate and is never retained by an SDK callback.
+        // Caller code runs outside our gate and is never retained by the worker callback.
         val stopped = Thread.currentThread().isInterrupted || cancelled()
         val expired = SystemClock.uptimeMillis() >= deadline
         return synchronized(gate) {
@@ -198,7 +198,7 @@ internal class MlKitLocalOcr private constructor(context: Context) : LocalOcr {
         if (!submitted) finish(job, result)
     }
 
-    /** Called only before process or from its original Task's terminal callback. */
+    /** Called only before process submission or from the worker's terminal callback. */
     private fun finish(job: Job, result: LocalOcrResult) {
         synchronized(gate) {
             if (job.terminalClaimed) return
@@ -264,9 +264,9 @@ internal class MlKitLocalOcr private constructor(context: Context) : LocalOcr {
         private const val MAX_PIXELS = MAX_COPY_BYTES / 4
         internal fun acceptsCopyDimensions(width: Int, height: Int): Boolean =
             width > 0 && height > 0 && width.toLong() * height.toLong() <= MAX_PIXELS
-        @Volatile private var instance: MlKitLocalOcr? = null
-        fun get(context: Context): MlKitLocalOcr = instance ?: synchronized(this) {
-            instance ?: MlKitLocalOcr(context).also { instance = it }
+        @Volatile private var instance: LocalOcrEngine? = null
+        fun get(context: Context): LocalOcrEngine = instance ?: synchronized(this) {
+            instance ?: LocalOcrEngine(context).also { instance = it }
         }
         private fun unavailable(reason: LocalOcrResult.Reason) = LocalOcrResult.Unavailable(reason)
         private fun engineFailure() = LocalOcrResult.Failed(LocalOcrResult.Failure.ENGINE)

@@ -1,5 +1,5 @@
-// 桌面快捷方式。入口是 resources/base/profile/shortcuts_config.json 的静态声明，点击后系统带
-// dshShortcut 参数启动 EntryAbility；Dart 协议与 Android ShortcutsPlugin 相同。
+// Home screen shortcuts. The entry is the static declaration in resources/base/profile/shortcuts_config.json; after a tap, the system takes
+// dshShortcut launches EntryAbility with parameters; the Dart protocol is the same as Android ShortcutsPlugin.
 import AbilityConstant from '@ohos.app.ability.AbilityConstant';
 import Want from '@ohos.app.ability.Want';
 import {
@@ -27,14 +27,14 @@ export default class ShortcutsPlugin implements FlutterPlugin, MethodCallHandler
     this.channel = undefined;
   }
 
-  // 由 EntryAbility 的 onCreate、onNewWant 调用，所以每次点击只到这里一次。启动原因只在
-  // LaunchParam 里，UIAbility 不保留，插件自己在 attach 时拿不到。
+  // Called by EntryAbility's onCreate and onNewWant, so each tap reaches here only once. The launch reason is only in
+  // In LaunchParam, UIAbility is not retained; the plugin cannot get it when attaching itself.
   static receive(want: Want, launch: AbilityConstant.LaunchParam): boolean {
     const kind: Any = want.parameters?.['dshShortcut'];
     if (kind !== 'new' && kind !== 'voice') return false;
     const event: Map<string, Any> = new Map<string, Any>();
-    // EntryAbility 对外导出，任何应用都能带这个参数启动它。原因串只有系统应用能设，桌面才能
-    // 直接打开麦克风（Android 用 EntryActivity 的 token 防同一件事）；其他来源只开新对话。
+    // EntryAbility is exported, so any app can launch it with this parameter. Only system apps can set the reason string; only the launcher can
+    // Open the microphone directly (Android uses EntryActivity's token to prevent the same thing); other sources only open a new conversation.
     event.set('kind', launch.launchReasonMessage === 'ReasonMessage_DesktopShortcut' ? kind : 'new');
     ShortcutsPlugin.pending.push(event);
     ShortcutsPlugin.flush();
@@ -57,8 +57,8 @@ export default class ShortcutsPlugin implements FlutterPlugin, MethodCallHandler
         ShortcutsPlugin.flush();
         return;
       case 'setRecent':
-        // 公开的 shortcutManager 只有显隐和查询，发布不了动态快捷方式，最近对话没有地方放。
-        // 答成功而不做事：false 表示被限流，Dart 会在下次变化时重试。
+        // The public shortcutManager only supports showing/hiding and querying; it cannot publish dynamic shortcuts, so there is nowhere to put recent conversations.
+        // Responds success without doing anything: false means rate-limited; Dart retries on the next change.
         result.success(true);
         return;
       default: result.notImplemented();

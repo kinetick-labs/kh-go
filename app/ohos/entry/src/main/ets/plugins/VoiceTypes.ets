@@ -1,4 +1,4 @@
-// dsh/voice 使用已有 Dart / Android 的错误数字，不把 HMS 错误号冒充 Android ERROR_*。
+// dsh/voice uses existing Dart / Android error numbers and does not pass off HMS error codes as Android ERROR_*.
 export class VoiceFailure extends Error {
   code: string;
   voiceCode: number;
@@ -21,5 +21,5 @@ export interface VoiceResource {
 }
 
 export function retiredVoice(): VoiceFailure {
-  return new VoiceFailure('cancelled', '语音会话已取消。', 5);
+  return new VoiceFailure('cancelled', 'Voice session canceled.', 5);
 }

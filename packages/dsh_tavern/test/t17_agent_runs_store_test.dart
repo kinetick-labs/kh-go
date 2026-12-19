@@ -13,14 +13,14 @@ void main() {
       h.node(chat, 'node');
       final usage = <String, Object?>{
         'tokens': 2,
-        'future': <Object?>[null, '原文'],
+        'future': <Object?>[null, 'Original text'],
       };
       final result = <String, Object?>{
         'version': 1,
         'invocationId': 'invocation',
         'elapsedMs': 7,
         'unknown': <String, Object?>{
-          'literal': <Object?>['{{keep}}', '\uFEFF海🐋', null],
+          'literal': <Object?>['{{keep}}', '\uFEFFSea🐋', null],
         },
       };
       final run = _run('run', chat, node: 'node', usage: usage, result: result);
@@ -36,17 +36,17 @@ void main() {
       expect(saved.at, _at);
       expect(saved.usage, {
         'tokens': 2,
-        'future': [null, '原文'],
+        'future': [null, 'Original text'],
       });
       expect(saved.result['unknown'], {
-        'literal': ['{{keep}}', '\uFEFF海🐋', null],
+        'literal': ['{{keep}}', '\uFEFFSea🐋', null],
       });
       (saved.result['unknown']! as Map<String, Object?>).clear();
       saved.usage!.clear();
       expect(h.store.agentRuns(chat).single.result, saved.result);
       expect(saved.usage, {
         'tokens': 2,
-        'future': [null, '原文'],
+        'future': [null, 'Original text'],
       });
     });
   });
@@ -157,7 +157,7 @@ void main() {
             id: 'candidate',
             parentId: 'root',
             role: TavernRole.character,
-            speaker: '鲸',
+            speaker: 'whale',
             text: 'candidate',
             state: {
               'variables': {'old': 1},
@@ -283,7 +283,7 @@ void main() {
         'version': 1,
         'invocationId': 'same-reply',
         'future': {
-          'opaque': [null, 3, '海'],
+          'opaque': [null, 3, 'sea'],
         },
       };
       h.store.writeAgentRun(_run('visible', chat, node: 'root', result: result));
@@ -359,7 +359,7 @@ class _StoreFixture {
   String chat(String id) => store.createChat(id: id, characterId: 'card');
 
   void node(String chat, String id, {String? parent, Map<String, Object?>? state}) {
-    store.append(chat, id: id, parentId: parent, role: TavernRole.character, speaker: '鲸', text: id, state: state);
+    store.append(chat, id: id, parentId: parent, role: TavernRole.character, speaker: 'whale', text: id, state: state);
   }
 }
 

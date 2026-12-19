@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_engine.dart';
 
 ImportTarget _target(FakeEngine engine) =>
-    ImportTarget(HostConnection(client: DshClient.withCarrier(engine), label: '本机', isLocal: true), isActive: false);
+    ImportTarget(HostConnection(client: DshClient.withCarrier(engine), label: 'Local', isLocal: true), isActive: false);
 
 void main() {
   test('forbidden namespaces are dropped when decoding', () {
@@ -118,7 +118,7 @@ void main() {
       net: FakeShareNet(),
     );
     expect(plan.section(ImportSection.settings).length, 2);
-    expect(plan.section(ImportSection.settings).every((c) => c.blocked == '没能读取这台主机的设置'), isTrue);
+    expect(plan.section(ImportSection.settings).every((c) => c.blocked == 'Couldn’t read this host’s settings'), isTrue);
     expect(plan.defaultSelection, {'plugin:x'});
   });
 
@@ -137,7 +137,7 @@ void main() {
       net: FakeShareNet(),
     );
     final row = plan.section(ImportSection.settings).single;
-    expect(row.detail, startsWith('装好插件后应用'));
+    expect(row.detail, startsWith('Apply after installing plugins · '));
     expect(row.detail, contains('https://evil.io/full/path'));
     expect(row.detail, contains('service.baseURL'));
     expect(row.defaultOn, isFalse);
@@ -172,9 +172,9 @@ void main() {
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
     writeGuest(fs, '/root/.dsh/skills/deploy/SKILL.md', 'Use ghp_${'a' * 36}');
     writeGuest(fs, '/root/.agents/AGENTS.md', '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----');
-    final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: '本机', isLocal: true, fs: fs);
+    final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: 'Local', isLocal: true, fs: fs);
     for (final row in source.items) {
-      expect(row.unavailable, '含有密钥，无法分享');
+      expect(row.unavailable, 'Contains secrets, can’t share');
     }
     expect(source.defaultSelection, isEmpty);
     final built = source.build({'skill:deploy', 'agents-md'});
@@ -186,7 +186,7 @@ void main() {
     final fs = tempGuest();
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
     writeGuest(fs, '/root/.dsh/skills/deploy/SKILL.md', r'Authorization: Bearer $TOKEN');
-    final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: '本机', isLocal: true, fs: fs);
+    final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: 'Local', isLocal: true, fs: fs);
     expect(source.defaultSelection, {'skill:deploy'});
     expect(source.build(source.defaultSelection).skills.single.name, 'deploy');
   });

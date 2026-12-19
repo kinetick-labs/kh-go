@@ -1,6 +1,6 @@
 // The plugin market's own download (fetchMarketIndex): a connection that
 // fails while securing it (TLS handshake, certificate) is a network problem
-// with 重试, not 「目录格式有误」 (0.9.8 smoke 06n).
+// with Retry, not "Invalid directory format"  (0.9.8 smoke 06n).
 
 import 'dart:async';
 import 'dart:io';
@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 import 'support/fake_plugin_host.dart';
 
-const _insecure = '没能和插件目录建立安全连接';
+const _insecure = 'Couldn’t connect securely to the plugin catalog';
 
 /// An HttpClient whose every request fails with [error] (the TLS layer
 /// throws from `getUrl` or `close`, depending on where the handshake stops).
@@ -83,12 +83,12 @@ void main() {
     await HttpOverrides.runZoned(() async {
       await expectLater(
         fetchMarketIndex(Uri.parse('https://api.dshfind.com/market/dsh-index.json')),
-        throwsA(isA<MarketFetchException>().having((e) => e.message, 'message', '没能连上插件目录')),
+        throwsA(isA<MarketFetchException>().having((e) => e.message, 'message', 'Can’t reach the plugin catalog')),
       );
     }, createHttpClient: _Overrides(const OSError('Network is unreachable', 101)).createHttpClient);
   });
 
-  testWidgets('the market tab says so and offers 重试', (tester) async {
+  testWidgets('the market tab says so and offers Retry', (tester) async {
     usePhoneView(tester);
     final carrier = FakePluginCarrier();
     carrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
@@ -114,14 +114,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('社区目录'));
+    await tester.tap(find.text('Community'));
     await tester.pumpAndSettle();
-    expect(find.text('插件目录没打开'), findsOneWidget);
+    expect(find.text('Couldn’t open the plugin directory'), findsOneWidget);
     expect(find.text(_insecure), findsOneWidget);
-    expect(find.text('目录格式有误'), findsNothing);
+    expect(find.text('Invalid directory format'), findsNothing);
     final mirrors = CommunityMarketSource.dshMarketPro.urls.length;
     expect(attempts, mirrors);
-    await tester.tap(find.widgetWithText(OutlinedButton, '重试'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
     await tester.pumpAndSettle();
     expect(attempts, mirrors * 2);
     expect(find.text(_insecure), findsOneWidget);

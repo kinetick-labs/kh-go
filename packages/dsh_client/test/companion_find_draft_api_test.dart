@@ -33,7 +33,7 @@ Map<String, Object?> _source(String status) => {
   'sourceRef': 'registered-source',
   'taskRev': 1,
   'stepKey': 'readInputs',
-  'relativePath': '开场 A.md',
+  'relativePath': 'Opening A.md',
   'version': 'original-inode-version',
   'mediaType': 'text/markdown',
   'status': status,
@@ -79,16 +79,16 @@ void main() {
     expect(capability.sourceRead, isTrue);
     respond = (request, body) {
       expect(request.headers.value(HttpHeaders.cookieHeader), 'dsh-auth-test=fixture-cookie');
-      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/演讲稿/这一层🙂'});
+      expect(body, {'v': 1, 'hostStoreId': 'original-store', 'path': '/speech-draft/this-layer🙂'});
       return _json(request, {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'actually-bound-directory',
-        'displayPath': '/演讲稿/这一层🙂',
+        'displayPath': '/speech-draft/this-layer🙂',
       }, status: 201);
     };
     expect(
-      (await client.bindCompanionNotesDirectory(capability, '/演讲稿/这一层🙂'))['folderRef'],
+      (await client.bindCompanionNotesDirectory(capability, '/speech-draft/this-layer🙂'))['folderRef'],
       'actually-bound-directory',
     );
     expect(requests.map((item) => item.uri.path), ['$_path/capabilities', '$_path/folders']);

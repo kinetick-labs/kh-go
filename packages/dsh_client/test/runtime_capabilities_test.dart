@@ -31,7 +31,7 @@ const _sample = {
 };
 
 void main() {
-  test('Worker路径重定位是独立协议值，不把Dart枚举拼写当作合法wire值', () {
+  test('Worker path relocation is an independent protocol value; do not treat Dart enum spellings as valid wire values', () {
     final cases = {
       'worker': RuntimeNodeScripts.worker,
       'worker-rebased': RuntimeNodeScripts.workerRebased,
@@ -45,7 +45,7 @@ void main() {
     }
   });
 
-  test('完整v1、发布熔断和未来可选字段', () {
+  test('Complete v1, release circuit breaker, and future optional fields', () {
     final value = RuntimeCapabilities.fromJson(_sample)!;
     expect(
       (value.bootId, value.platform, value.arch, value.nodeVersion, value.simulated),
@@ -70,7 +70,7 @@ void main() {
     expect(() => value.nativeModules!.clear(), throwsUnsupportedError);
   });
 
-  test('缺失字段是unknown，空清单与未知清单不同，布尔与字符串不强制互转', () {
+  test('Missing fields are unknown; an empty list differs from an unknown list; booleans and strings are not forcibly converted to each other', () {
     final empty = RuntimeCapabilities.fromJson({'v': 1})!;
     expect(empty.shell.kind, RuntimeShellKind.unknown);
     expect(empty.shell.commands, isNull);
@@ -104,7 +104,7 @@ void main() {
     );
   });
 
-  test('协议版本严格、未知枚举不推测，新boot不沿用旧快照', () {
+  test('Protocol version is strict; unknown enums are not guessed; a new boot does not reuse the old snapshot', () {
     for (final raw in [
       null,
       [],
@@ -132,7 +132,7 @@ void main() {
     expect(unknown.bootId, isNot(RuntimeCapabilities.fromJson(_sample)!.bootId));
   });
 
-  test('原生模块仅按状态解析：重复名字保守unknown、坏行不变成已知空数组', () {
+  test('Native modules are parsed by status only: duplicate names conservatively become unknown; bad lines do not become a known empty array', () {
     final modules = RuntimeCapabilities.fromJson({
       'v': 1,
       'nativeModules': [
@@ -156,7 +156,7 @@ void main() {
     expect(RuntimeCapabilities.fromJson({'v': 1, 'nativeModules': 'loaded'})!.nativeModules, isNull);
   });
 
-  group('真实HTTP兼容', () {
+  group('Real HTTP compatibility', () {
     late HttpServer server;
     late DshClient client;
     late int status;
@@ -203,7 +203,7 @@ void main() {
       await server.close(force: true);
     });
 
-    test('复用Cookie与挂载路径，每次重新取，保留旧的不可变快照', () async {
+    test('Reuse cookies and mount paths, fetch fresh each time, and keep the old immutable snapshot', () async {
       expect(client.canReadRuntimeCapabilities, isTrue);
       final first = await client.readRuntimeCapabilities();
       body = {
@@ -221,7 +221,7 @@ void main() {
       expect(origins, everyElement(isNull));
     });
 
-    test('能力读取沿用注入的HttpClient及其代理策略', () async {
+    test('Capability reads use the injected HttpClient and its proxy policy', () async {
       var proxyChecks = 0;
       final transport = HttpClient()
         ..findProxy = (uri) {
@@ -244,7 +244,7 @@ void main() {
       }
     });
 
-    test('404/405/501与未知主版本是协议未知，401/403/5xx仍抛原状态', () async {
+    test('404/405/501 and unknown major versions are protocol-unknown; 401/403/5xx still throw the original status', () async {
       for (final code in [404, 405, 501]) {
         status = code;
         expect(await client.readRuntimeCapabilities(), isNull);
@@ -267,7 +267,7 @@ void main() {
       expect((await client.readRuntimeCapabilities())!.bootId, 'boot-a');
     });
 
-    test('非JSON、坏信封、超大正文与重定向是失败，不能永久缓存为不支持', () async {
+    test('Non-JSON, bad envelopes, oversized bodies, and redirects are failures and must not be permanently cached as unsupported', () async {
       for (final invalid in [
         '<html>',
         'not JSON',

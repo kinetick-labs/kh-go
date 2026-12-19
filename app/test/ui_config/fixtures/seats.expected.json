@@ -5,17 +5,17 @@
     {
       "pointer": "/plugins/other",
       "kind": "ignored",
-      "message": "未知的键，已忽略"
+      "message": "Unknown key, ignored"
     },
     {
       "pointer": "/plugins/seats/settings.section/@acme~1a~1b",
       "kind": "invalid",
-      "message": "包名格式不对"
+      "message": "Invalid package name format"
     },
     {
       "pointer": "/plugins/seats/sidebar.right.pane.tab",
       "kind": "invalid",
-      "message": "应该是对象"
+      "message": "Expected an object"
     }
   ]
 }

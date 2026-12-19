@@ -1,6 +1,6 @@
 // A Bot's own chat: the whole conversation across its parts as DS Bot lays
 // it out, the reply it is writing, its cards (a question, a view, a model to
-// pick, a DSH approval) and the chat's composer.
+// pick, a KH Go approval) and the chat's composer.
 
 import 'dart:async';
 
@@ -339,7 +339,7 @@ class _Intro extends StatelessWidget {
   }
 }
 
-/// DSH's own approval requests in the Bot's chat (a member's in a group are
+/// KH Go's own approval requests in the Bot's chat (a member's in a group are
 /// answered in the group's details).
 class _OwnApprovals extends ConsumerStatefulWidget {
   const _OwnApprovals({required this.sessionId});

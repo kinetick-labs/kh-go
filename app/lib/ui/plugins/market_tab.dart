@@ -21,8 +21,8 @@ import 'plugin_detail_sheet.dart';
 import 'plugin_widgets.dart';
 import 'plugins_screen.dart';
 
-/// 「插件市场」: shared search, decoupled dual-view switch (「DSH Go 市场」 /
-/// 「社区目录」), independent category & tag filters per view, and 提交插件.
+/// "Plugin marketplace": shared search, decoupled dual-view switch ("KH Go Marketplace" /
+/// "Community directory"), independent category & tag filters per view, and Submit plugin.
 class MarketSliver extends ConsumerStatefulWidget {
   const MarketSliver({super.key});
 
@@ -478,7 +478,7 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
 }
 
 /// The market repository's submission guide (GitHub), at the bottom.
-const marketSubmitUrl = 'https://github.com/ccch1mneyyy/dsh-go-market#提交插件';
+const marketSubmitUrl = 'https://github.com/ccch1mneyyy/dsh-go-market#submit-plugin';
 
 class _SubmitPlugin extends StatelessWidget {
   const _SubmitPlugin();
@@ -606,7 +606,7 @@ class _TagChip extends StatelessWidget {
 }
 
 /// One market entry, app-store style: icon · name / author · category · summary ·
-/// the 获取 capsule, inside the lazily built segmented card.
+/// the Get capsule, inside the lazily built segmented card.
 class MarketCard extends ConsumerWidget {
   const MarketCard({super.key, required this.entry});
 

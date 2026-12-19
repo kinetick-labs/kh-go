@@ -75,7 +75,7 @@
   "catalogEngineSummary": "ローカルエンジンの状態とログ",
   "catalogDiagnostics": "診断",
   "catalogDiagnosticsSummary": "診断パックをエクスポート",
-  "catalogWebSummary": "DSH公式インターフェース",
+  "catalogWebSummary": "KH Go公式インターフェース",
   "catalogPluginPanel": "プラグインパネル",
   "catalogHostPluginMissing": "このホストにはこのプラグインがありません",
   "catalogAllFeatures": "すべての機能",

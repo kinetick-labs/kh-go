@@ -1,6 +1,6 @@
 # dsh-go-agent-host
 
-DSH Go 的独立外部 agent 主机，常驻管理 Claude Code、Codex 和 ACP 会话。
+KH Go 的独立外部 agent 主机，常驻管理 Claude Code、Codex 和 ACP 会话。
 观察者断开只取消订阅，会话继续运行；重新连接后可以附着到同一会话。
 运行需要 Node.js 22 或更新版本，包本身没有 npm 运行时依赖。
 
@@ -48,7 +48,7 @@ WebSocket 接受同源或没有 Origin 的请求；SSH 客户端使用自己的�
 
 接口为 `/dsh-go/v1/agent-backends`，会话目录与图片分别在 `/sessions`、`/image`，
 WebSocket 在 `/channel`。channel 首帧为 `{op:'ready',v:1}`，操作和事件沿用
-DSH Go 的外部 agent 协议。输入不会自动重发。
+KH Go 的外部 agent 协议。输入不会自动重发。
 
 agent-host 可以在没有安装或启动 DSH 的主机上独立使用。DSH 是可选对端，
 不负责 agent-host 的启动、鉴权或数据目录。

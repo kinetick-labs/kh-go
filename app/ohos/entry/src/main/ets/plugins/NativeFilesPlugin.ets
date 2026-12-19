@@ -83,7 +83,7 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
     this.engine = binding; this.ability = null;
     this.channel = new MethodChannel(binding.getBinaryMessenger(), 'dsh/native-files');
     this.channel.setMethodCallHandler({ onMethodCall: (call: MethodCall, result: MethodResult): void => {
-      if (this.engine !== binding) { this.error(result, new NativeFileError('cancelled', '文件通道已关闭。')); return; }
+      if (this.engine !== binding) { this.error(result, new NativeFileError('cancelled', 'File channel closed.')); return; }
       if (call.method === 'capabilities') {
         const value: Map<string, Any> = new Map<string, Any>(); value.set('files', canIUse('SystemCapability.FileManagement.UserFileService'));
         this.success(result, value);
@@ -110,12 +110,12 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
     return value.active && this.selection === value && this.engine === value.engine && this.ability === value.ability;
   }
   private assertCurrent(value: NativeSelection): void {
-    if (!this.current(value)) throw new NativeFileError('cancelled', '文件选择已取消或过期。');
+    if (!this.current(value)) throw new NativeFileError('cancelled', 'File selection was canceled or expired.');
   }
   private error(result: MethodResult, error: Error | NativeFileError): void {
     try {
       if (error instanceof NativeFileError) result.error(error.code, error.message, null);
-      else result.error('failed', '无法读取所选文件，请重试。', null);
+      else result.error('failed', 'Cannot read the selected file; please try again.', null);
     } catch (_) { /* Never turn a failed transport into a second method reply. */ }
   }
   private success(result: MethodResult, value: Any): void {
@@ -127,7 +127,7 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
       const request = NativeFileRequest.parse(call.args);
       const engine = this.engine; const ability = this.ability;
       if (engine === null || ability === null || !foregroundAbilities.has(ability.getAbility())) {
-        throw new NativeFileError('unavailable', '请在应用前台点击选择文件。');
+        throw new NativeFileError('unavailable', 'Tap to select a file with the app in the foreground.');
       }
       if (fileLease !== null) {
         // A detached plugin has no method handler left to retry a failed close.
@@ -136,11 +136,11 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
         if (this.selection !== fileLease || fileLease.engine !== engine || fileLease.request.owner !== request.owner) {
           this.closeWhenIdle(fileLease);
         }
-        throw new NativeFileError('busy', '上一项文件选择或读取尚未关闭，请稍后重试。');
+        throw new NativeFileError('busy', 'The previous file selection or read has not been closed yet; please try again later.');
       }
       const photos = request.images || request.visual;
       const syscap = photos ? 'SystemCapability.FileManagement.PhotoAccessHelper.Core' : 'SystemCapability.FileManagement.UserFileService';
-      if (!canIUse(syscap)) throw new NativeFileError('unavailable', '当前设备没有所需的系统文件选择器。');
+      if (!canIUse(syscap)) throw new NativeFileError('unavailable', 'The current device does not have the required system file picker.');
       const selected = new NativeSelection(request, engine, ability, result);
       fileLease = selected; this.selection = selected;
       selected.timer = setTimeout((): void => this.revoke(selected), 5 * 60 * 1000);
@@ -175,7 +175,7 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
         selected.picking = false;
         const reply = selected.pending; selected.pending = null;
         this.revoke(selected);
-        if (reply !== null) this.error(reply, new NativeFileError('unavailable', '系统文件选择未完成。'));
+        if (reply !== null) this.error(reply, new NativeFileError('unavailable', 'System file selection didn\'t finish.'));
       });
     } catch (error) { this.error(result, error as Error); }
   }
@@ -185,22 +185,22 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
     const handle: Any = call.argument('handle');
     const entry = selected?.files.find((value: SelectedNativeFile): boolean => value.handle === handle);
     if (selected === null || !this.current(selected) || selected.request.owner !== call.argument('owner') || entry === undefined) {
-      this.error(result, new NativeFileError('cancelled', '文件选择已取消或过期。')); return;
+      this.error(result, new NativeFileError('cancelled', 'File selection was canceled or expired.')); return;
     }
     if (selected.ioBusy || selected.closing || selected.picking) {
-      this.error(result, new NativeFileError('busy', '文件读取尚未结束。')); return;
+      this.error(result, new NativeFileError('busy', 'File read has not finished yet.')); return;
     }
     selected.ioBusy = true;
     this.readChunk(selected, entry).then((value: Uint8Array | null): void => {
       selected.ioBusy = false;
       if (this.current(selected)) this.success(result, value);
-      else this.error(result, new NativeFileError('cancelled', '文件选择已取消或过期。'));
+      else this.error(result, new NativeFileError('cancelled', 'File selection was canceled or expired.'));
       this.closeWhenIdle(selected);
     }, (error: Error): void => {
       selected.ioBusy = false;
       const active = this.current(selected);
       this.revoke(selected);
-      this.error(result, active ? error : new NativeFileError('cancelled', '文件选择已取消或过期。'));
+      this.error(result, active ? error : new NativeFileError('cancelled', 'File selection was canceled or expired.'));
     });
   }
 
@@ -213,14 +213,14 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
       this.assertCurrent(selected);
       const stat = await fs.stat(entry.file.fd);
       this.assertCurrent(selected);
-      if (!stat.isFile()) throw new NativeFileError('invalid', '所选资源不是普通文件。');
+      if (!stat.isFile()) throw new NativeFileError('invalid', 'The selected resource is not a regular file.');
       selected.request.budget.known(entry.handle, stat.size);
     }
     const countLimit = selected.request.budget.chunkSize(entry.handle);
     const buffer = new ArrayBuffer(countLimit);
     const count = await fs.read(entry.file.fd, buffer, { offset: entry.offset, length: countLimit });
     this.assertCurrent(selected);
-    if (!Number.isSafeInteger(count) || count < 0 || count > countLimit) throw new NativeFileError('failed', '文件读取返回了无效长度。');
+    if (!Number.isSafeInteger(count) || count < 0 || count > countLimit) throw new NativeFileError('failed', 'File read returned an invalid length.');
     if (count === 0) {
       await fs.close(entry.file); entry.file = null; entry.ended = true;
       this.assertCurrent(selected); return null;
@@ -251,7 +251,7 @@ export default class NativeFilesPlugin implements FlutterPlugin, AbilityAware {
     for (const entry of selected.files) {
       if (entry.file === null) continue;
       try { await fs.close(entry.file); entry.file = null; }
-      catch (_) { hilog.warn(0x3F00, 'DshNativeFiles', '所选文件句柄关闭失败，保留物理占用'); }
+      catch (_) { hilog.warn(0x3F00, 'DshNativeFiles', 'Failed to close the selected file handle; physical usage is retained'); }
     }
   }
 }

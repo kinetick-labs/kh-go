@@ -1,7 +1,7 @@
-// The chat header at phone widths: ≡ and 新对话 mirror each other, every
+// The chat header at phone widths: ≡ and New chat mirror each other, every
 // piece sits on one line, and when the bar is crowded (a long title, the
 // agents capsule, large text) the pieces give way in a fixed order: the
-// model chip's 「· 高」 first, then the title down to its first characters
+// model chip's "· High"  first, then the title down to its first characters
 // and the host, then the model's name down to ✦ ⌄. Measured with real fonts.
 
 import 'package:dsh_app/state/agents_state.dart';
@@ -20,8 +20,8 @@ Future<void> _pump(
   WidgetTester tester, {
   required double width,
   required double scale,
-  String title = '修复登录重复提交',
-  String status = '连接已断开',
+  String title = 'Fix duplicate login submission',
+  String status = 'Disconnected',
   String? detail,
   bool chip = true,
   bool agents = false,
@@ -82,22 +82,22 @@ void main() {
         tester.renderObject<RenderParagraph>(find.textContaining(text).first).didExceedMaxLines;
 
     testWidgets('a long workspace shortens, the status does not', (tester) async {
-      await _pump(tester, width: 360, scale: 1, chip: false, detail: '一个名字特别特别特别特别特别特别特别特别特别长的工作区');
-      expect(cut(tester, '连接已断开'), isFalse);
-      expect(cut(tester, '工作区'), isTrue);
+      await _pump(tester, width: 360, scale: 1, chip: false, detail: 'A workspace with a really really really really really really really really long name');
+      expect(cut(tester, 'Disconnected'), isFalse);
+      expect(cut(tester, 'workspace'), isTrue);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('a short workspace leaves the status all the room', (tester) async {
-      await _pump(tester, width: 360, scale: 1, chip: false, status: '正在重新连接到远程主机', detail: 'dsh');
-      expect(cut(tester, '正在重新连接到远程主机'), isFalse);
+      await _pump(tester, width: 360, scale: 1, chip: false, status: 'Reconnecting to remote host', detail: 'dsh');
+      expect(cut(tester, 'Reconnecting to remote host'), isFalse);
       expect(cut(tester, 'dsh'), isFalse);
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('a status wider than the bar shortens itself, nothing overflows', (tester) async {
-      await _pump(tester, width: 320, scale: 1, chip: false, status: '正在重新连接' * 10, detail: 'dsh');
-      expect(cut(tester, '正在重新连接'), isTrue);
+      await _pump(tester, width: 320, scale: 1, chip: false, status: 'Reconnecting' * 10, detail: 'dsh');
+      expect(cut(tester, 'Reconnecting'), isTrue);
       expect(tester.takeException(), isNull);
     });
   });
@@ -114,7 +114,7 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final status = tester.getRect(find.text('连接已断开'));
+        final status = tester.getRect(find.text('Disconnected'));
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
         expect(menu.size, const Size.square(44));
         expect(fresh.size, menu.size);
@@ -125,35 +125,35 @@ void main() {
         expect(tester.getRect(find.byType(ModelChip)).center.dy, closeTo(pill.center.dy, 0.1));
         expect(status.top, greaterThanOrEqualTo(pill.top));
         expect(status.bottom, lessThanOrEqualTo(pill.bottom));
-        expect(_paragraph(tester, '连接已断开').didExceedMaxLines, isFalse);
+        expect(_paragraph(tester, 'Disconnected').didExceedMaxLines, isFalse);
         // No automation task: no clock, the pill's own 16 on both sides.
         expect(find.byKey(const ValueKey('chat-schedule')), findsNothing);
-        final title = tester.getRect(find.text('修复登录重复提交'));
+        final title = tester.getRect(find.text('Fix duplicate login submission'));
         final text = title.right > status.right ? title.right : status.right;
         expect(title.left - pill.left, moreOrLessEquals(16, epsilon: 0.5));
         expect(pill.right - text, moreOrLessEquals(16, epsilon: 0.5));
         if (scale == 1) expect(bar.height, 56);
         final live = find.byWidgetPredicate((w) => w is Semantics && w.properties.liveRegion == true);
-        expect(tester.getSemantics(live).getSemanticsData().label, '连接已断开');
+        expect(tester.getSemantics(live).getSemanticsData().label, 'Disconnected');
         expect(tester.getSemantics(live).getSemanticsData().flagsCollection.isLiveRegion, isTrue);
         await tester.pump(const Duration(seconds: 2));
-        expect(tester.getSemantics(live).getSemanticsData().label, '连接已断开');
+        expect(tester.getSemantics(live).getSemanticsData().label, 'Disconnected');
         semantics.dispose();
       });
     }
   }
 
   group('crowded', () {
-    const long = '修复登录页重复提交并补上连点测试';
+    const long = 'Fix duplicate submissions on the login page and add double-click tests';
     for (final width in [360.0, 390.0]) {
       for (final scale in [1.0, 1.3, 1.5, 2.0]) {
         for (final agents in [false, true]) {
-          for (final title in ['修复登录重复提交', long]) {
+          for (final title in ['Fix duplicate login submission', long]) {
             final name =
                 '$width × $scale${agents ? ', agents' : ''}'
                 '${title == long ? ', long title' : ''}';
             testWidgets('gives way in order: $name', (tester) async {
-              await _pump(tester, width: width, scale: scale, title: title, status: '本机', agents: agents);
+              await _pump(tester, width: width, scale: scale, title: title, status: 'Local', agents: agents);
               expect(tester.takeException(), isNull);
               final pill = _rect(tester, 'chat-title-pill');
               final menu = _rect(tester, 'chat-menu');
@@ -179,7 +179,7 @@ void main() {
               }
 
               // The host is always whole.
-              expect(_paragraph(tester, '本机').didExceedMaxLines, isFalse);
+              expect(_paragraph(tester, 'Local').didExceedMaxLines, isFalse);
 
               final titleText = _paragraph(tester, title);
               final words = _chipWords(tester);
@@ -190,7 +190,7 @@ void main() {
               final depth = words?.text.toPlainText().contains('·') ?? false;
               final em = scale * 15;
 
-              // 「· 高」 goes before anything is cut, so it never shows
+              //  "· High"  goes before anything is cut, so it never shows
               // cut itself (no 「V41 Flash · …」).
               if (depth) {
                 expect(words!.didExceedMaxLines, isFalse);
@@ -237,20 +237,20 @@ void main() {
     }
 
     testWidgets('a short title leaves the chip whole, depth included', (tester) async {
-      await _pump(tester, width: 360, scale: 1, title: '新对话', status: '本机');
+      await _pump(tester, width: 360, scale: 1, title: 'New', status: 'Local');
       final words = _chipWords(tester)!;
-      expect(words.text.toPlainText(), 'V4 Pro · 高');
+      expect(words.text.toPlainText(), 'V4 Pro · High');
       expect(words.didExceedMaxLines, isFalse);
-      expect(_paragraph(tester, '新对话').didExceedMaxLines, isFalse);
+      expect(_paragraph(tester, 'New').didExceedMaxLines, isFalse);
     });
 
     testWidgets('the depth is still read out when it is not shown', (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, width: 360, scale: 1, title: long, status: '本机');
-      expect(find.text('V4 Pro · 高'), findsNothing);
+      await _pump(tester, width: 360, scale: 1, title: long, status: 'Local');
+      expect(find.text('V4 Pro · High'), findsNothing);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('模型：V4 Pro，思考深度高')),
+        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro, Thinking effort High')),
         isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();

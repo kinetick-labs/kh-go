@@ -1,12 +1,12 @@
 # dsh-go 使用说明（鸿蒙版） · User guide (HarmonyOS)
 
-> dsh-go 2.1.2
+> dsh-go 2.2.0-beta.1
 
 ## 中文
 
 - [对话](zh/01-chat.md)：新对话、模型、图片与语音通话、生成图视频、插话排队与时间线、划词引用与网页预览、右侧面板与 PR、来过的日子热力图、外接键盘
 - [模型与渠道](zh/02-models.md)：切换模型、思考深度、自定义渠道、模型设置、DeepSeek 账号与 API Key
-- [本机引擎与远程主机](zh/03-engine-hosts.md)：本机或远程、启动与重启后恢复、索引救援、Linux 环境、重置与卸载、SSH、DSH Remote 与已登录设备、对话备份
+- [本机引擎与远程主机](zh/03-engine-hosts.md)：本机或远程、启动与重启后恢复、索引救援、Linux 环境、重置与卸载、SSH、KH Go Remote 与已登录设备、对话备份
 - [系统操作](zh/04-phone-control.md)：鸿蒙版用它代替手机操控，开启、能做什么、做不到什么、确认方式、交还给你、记录
 - [网页模式](zh/05-web.md)：从切换模式进入网页界面、网页里的 App 功能、手机布局
 - [宠物与创意工坊](zh/06-pets.md)：选择状态宠物、气泡、让 AI 做宠物、创意工坊发现与投稿
@@ -28,7 +28,7 @@
 
 - [Chat](en/01-chat.md): new chats, models, images and voice calls, image/video generation, steering/queueing and timeline, passage quotes and HTML preview, side panel and PRs, visit calendar and heatmap, hardware keyboard
 - [Models and providers](en/02-models.md): switching models, thinking effort, custom providers, model settings, DeepSeek account and API key
-- [Engine and remote hosts](en/03-engine-hosts.md): this phone or remote, starting and resume after restart, index recovery, Linux environment, reset and uninstall, SSH, DSH Remote and signed-in devices, backups
+- [Engine and remote hosts](en/03-engine-hosts.md): this phone or remote, starting and resume after restart, index recovery, Linux environment, reset and uninstall, SSH, KH Go Remote and signed-in devices, backups
 - [System actions](en/04-phone-control.md): what HarmonyOS has instead of phone control; turning it on, what it can and can't do, confirmation, handing back, the log
 - [Web mode](en/05-web.md): switching via Mode, app features in Web, Web phone layout
 - [Pets and Workshop](en/06-pets.md): choosing a status pet, bubbles, making a pet with AI, Workshop browse and uploads
@@ -40,7 +40,7 @@
 - [Troubleshooting](en/11-faq.md): connection, crashes and automatic failure analysis, the keyboard covering the input, pausing in the background, engine start, headless credentials, system actions, Linux environment, pets, plugins, what the app sends
 - [DS Bot](en/12-bots.md): mobile support, quoting passages, working directories, duplicating a Bot
 - [Tavern](en/13-tavern.md): importing character cards, third-party channels, shelf and chats, stage, group chats, play packs and scripts, layout and backups
-- [All features](en/14-all-features.md): the index of DSH Web features on the phone, current-chat entries, plugin panels, share profiles
+- [All features](en/14-all-features.md): the index of KH Go Web features on the phone, current-chat entries, plugin panels, share profiles
 - [Subagents and agent teams](en/15-agents.md): subagent lineage, the three team columns, per-chat team switching, subagent settings
 - [Terminal](en/16-terminal.md): no interactive terminal on HarmonyOS's own engine; tabs and keys on an SSH host
 - [Workspaces](en/17-workspaces.md): adding and switching folders, importing DeepSeek chats, rich file preview, renaming, pinning and groups, removing

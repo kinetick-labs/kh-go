@@ -18,7 +18,7 @@ final _png = base64Decode(
 
 DraftAttachment _image(String name) => DraftAttachment.sniff(name, _png);
 
-DraftAttachment _file(String name) => DraftAttachment.sniff(name, Uint8List.fromList(utf8.encode('内容')));
+DraftAttachment _file(String name) => DraftAttachment.sniff(name, Uint8List.fromList(utf8.encode('Content')));
 
 class _Drafts extends DraftStore {
   _Drafts(this.initial);
@@ -37,7 +37,7 @@ void main() {
       final request = await ComposeRequest.fromShare(
         const IncomingShare(
           text: 'https://example.com/a',
-          subject: '报价',
+          subject: 'Quote',
           files: [
             SharedFile(path: '/c/1/a.png', name: 'a.png'),
             SharedFile(path: '/c/1/报价单.pdf', name: '报价单.pdf'),
@@ -57,9 +57,9 @@ void main() {
         },
       );
       expect(read, hasLength(4));
-      expect(request.text, '报价\nhttps://example.com/a');
+      expect(request.text, 'Quote\nhttps://example.com/a');
       expect(request.attachments.map((a) => (a.name, a.isImage)), [('a.png', true), ('报价单.pdf', false)]);
-      expect(request.problems, ['「movie.mp4」太大，未添加', '没能读取「gone.txt」', '「empty.txt」是空文件']);
+      expect(request.problems, ['“movie.mp4” is too large and wasn’t added', 'Couldn’t read “gone.txt”', '“empty.txt” is empty']);
       expect(request.voice, isFalse);
     });
 
@@ -81,10 +81,10 @@ void main() {
     });
 
     test('says what each skip means', () {
-      expect(skippedText(const SkippedShare(ShareSkipReason.tooMany)), '每条消息最多 9 个附件');
-      expect(skippedText(const SkippedShare(ShareSkipReason.tooLarge)), '有文件太大，未添加');
-      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable, 'a.doc')), '没能读取「a.doc」');
-      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable)), '有文件没能读取');
+      expect(skippedText(const SkippedShare(ShareSkipReason.tooMany)), 'Up to 9 attachments per message');
+      expect(skippedText(const SkippedShare(ShareSkipReason.tooLarge)), 'A file was too large and wasn’t added');
+      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable, 'a.doc')), 'Couldn’t read “a.doc”');
+      expect(skippedText(const SkippedShare(ShareSkipReason.unreadable)), 'Couldn’t read a file');
     });
   });
 
@@ -96,19 +96,19 @@ void main() {
       read: (_) async => throw const FileSystemException('x'),
     );
     expect(failed.attachments, isEmpty);
-    expect(failed.problems, ['没能读取「a.bin」']);
+    expect(failed.problems, ['Couldn’t read “a.bin”']);
   });
 
   group('mergeIntoDraft', () {
     test('adds the shared text under the draft and attachments after its own', () {
       final own = _image('mine.png');
       final merged = mergeIntoDraft(
-        text: '先写了一句  ',
+        text: 'Wrote one sentence first',
         attachments: [own],
-        request: ComposeRequest(text: '分享来的', attachments: [_file('a.txt')]),
+        request: ComposeRequest(text: 'Shared from', attachments: [_file('a.txt')]),
         filesAllowed: true,
       );
-      expect(merged.text, '先写了一句\n\n分享来的');
+      expect(merged.text, 'Wrote one sentence first\n\nShared from');
       expect(merged.attachments.map((a) => a.name), ['mine.png', 'a.txt']);
       expect(merged.problem, isNull);
     });
@@ -118,19 +118,19 @@ void main() {
         mergeIntoDraft(
           text: '',
           attachments: const [],
-          request: const ComposeRequest(text: '  只有这句 '),
+          request: const ComposeRequest(text: 'Only this sentence'),
           filesAllowed: true,
         ).text,
-        '只有这句',
+        'Only this sentence',
       );
       expect(
         mergeIntoDraft(
-          text: '草稿',
+          text: 'Draft',
           attachments: const [],
           request: ComposeRequest(attachments: [_image('a.png')]),
           filesAllowed: true,
         ).text,
-        '草稿',
+        'Draft',
       );
     });
 
@@ -143,7 +143,7 @@ void main() {
       );
       expect(merged.attachments, hasLength(maxAttachments));
       expect(merged.attachments.last.name, 'b.png');
-      expect(merged.problem, '每条消息最多 9 个附件');
+      expect(merged.problem, 'Up to 9 attachments per message');
     });
 
     test('a host that takes only images keeps the images', () {
@@ -154,28 +154,28 @@ void main() {
         filesAllowed: false,
       );
       expect(merged.attachments.map((a) => a.name), ['b.png']);
-      expect(merged.problem, '当前主机只能发送图片');
+      expect(merged.problem, 'This host can only send images');
     });
 
     test('the request’s own problems come first', () {
       final merged = mergeIntoDraft(
         text: '',
         attachments: const [],
-        request: ComposeRequest(attachments: [_file('a.pdf')], problems: const ['「x」太大，未添加']),
+        request: ComposeRequest(attachments: [_file('a.pdf')], problems: const ['’x’ is too large and was not added']),
         filesAllowed: false,
       );
-      expect(merged.problem, '「x」太大，未添加');
+      expect(merged.problem, '’x’ is too large and was not added');
     });
 
     test('a very long text becomes a text file, or is cut where files cannot go', () {
-      final long = '字' * (maxComposerShareChars + 10);
+      final long = 'characters' * (maxComposerShareChars + 10);
       final asFile = mergeIntoDraft(
-        text: '总结一下',
+        text: 'Summarize',
         attachments: const [],
         request: ComposeRequest(text: long, attachments: [_image('a.png')]),
         filesAllowed: true,
       );
-      expect(asFile.text, '总结一下');
+      expect(asFile.text, 'Summarize');
       expect(asFile.attachments.map((a) => a.name), [sharedTextFileName, 'a.png']);
       expect(utf8.decode(asFile.attachments.first.bytes), long);
       expect(asFile.problem, isNull);
@@ -187,7 +187,7 @@ void main() {
         filesAllowed: false,
       );
       expect(cut.text.length, maxComposerShareChars);
-      expect(cut.problem, '文字太长，只保留了前 $maxComposerShareChars 字');
+      expect(cut.problem, 'Text is too long. Kept the first $maxComposerShareChars characters.');
     });
 
     test('never cuts an emoji in half', () {
@@ -205,7 +205,7 @@ void main() {
   test('canStageFiles asks the connection, else the host kind', () {
     final connection = HostConnection(
       client: DshClient(DshConnection(Uri.parse('http://127.0.0.1:9'))),
-      label: '本机',
+      label: 'This device',
       isLocal: true,
     );
     expect(canStageFiles(connection, HostRef.local), isTrue);
@@ -220,9 +220,9 @@ void main() {
       addTearDown(container.dispose);
       final inbox = container.read(composeInboxProvider.notifier);
       inbox
-        ..push(const ComposeRequest(text: '一'))
+        ..push(const ComposeRequest(text: 'One'))
         ..push(const ComposeRequest.newChat(voice: true));
-      expect(inbox.take()?.text, '一');
+      expect(inbox.take()?.text, 'One');
       expect(inbox.take()?.voice, isTrue);
       expect(inbox.take(), isNull);
     });
@@ -233,13 +233,13 @@ void main() {
       addTearDown(container.dispose);
       final seen = <String?>[];
       container.listen(readyComposeProvider, (_, next) => seen.add(next?.text), fireImmediately: true);
-      container.read(composeInboxProvider.notifier).push(const ComposeRequest(text: '分享'));
+      container.read(composeInboxProvider.notifier).push(const ComposeRequest(text: 'Share'));
       expect(container.read(readyComposeProvider), isNull);
       drafts.load();
-      expect(container.read(readyComposeProvider)?.text, '分享');
+      expect(container.read(readyComposeProvider)?.text, 'Share');
       container.read(composeInboxProvider.notifier).take();
       expect(container.read(readyComposeProvider), isNull);
-      expect(seen, [null, '分享', null]);
+      expect(seen, [null, 'Share', null]);
     });
   });
 }

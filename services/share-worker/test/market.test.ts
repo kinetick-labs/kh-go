@@ -6,8 +6,8 @@ let counter = 0;
 const entry = {
   version: '1.2.3',
   tier: 'community',
-  title: { zh: '搜索', en: 'Search' },
-  summary: { zh: '搜索网页', en: 'Search the web' },
+  title: { zh: 'Search', en: 'Search' },
+  summary: { zh: 'Search web', en: 'Search the web' },
   risk: { level: 'medium', flags: ['network', 'shell'] },
   integrity: 'sha512-' + 'A'.repeat(86) + '==',
   checkedAt: '2026-10-30T00:00:00Z',
@@ -18,7 +18,7 @@ const entry = {
 const docs = () => ({
   index: {
     format: 1,
-    title: { en: 'DSH Go' },
+    title: { en: 'KH Go' },
     plugins: [{ name: '@scope/plugin', versions: [{ version: '1.2.3', source: { type: 'npm' } }] }],
   },
   sidecar: { schema: 1, generatedAt: '2026-10-30T00:00:00Z', plugins: { '@scope/plugin': structuredClone(entry) } },
@@ -147,7 +147,7 @@ describe('market routes', () => {
     expect(r.status).toBe(200);
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
-    expect(html).toContain('执行命令');
+    expect(html).toContain('Execute command');
     // Preserves deep-link compatibility with shipped v1.6.1 clients while v1.6.2+ accepts both hosts.
     expect(html).toContain('dshgo://go.dshtui.com/p/%40scope%2Fplugin');
     expect(html).toContain('href="/download"');
@@ -208,39 +208,39 @@ describe('market routes', () => {
     const d = docs();
     const indexWithTaxonomy = {
       ...d.index,
-      title: { zh: 'DSH Go 插件市场', en: 'DSH Go plugins' },
+      title: { zh: 'KH Go Plugin Marketplace', en: 'KH Go plugins' },
       metadata: {
         categories: {
-          usage: { title: { zh: '用量与费用', en: 'Usage & Cost' } },
-          memory: { title: { zh: '记忆与上下文', en: 'Memory & Context' } },
-          models: { title: { zh: '模型与渠道', en: 'Models & Providers' } },
-          media: { title: { zh: '媒体与语音', en: 'Media & Voice' } },
-          search: { title: { zh: '搜索与知识', en: 'Search & Knowledge' } },
-          productivity: { title: { zh: '效率与写作', en: 'Productivity & Writing' } },
-          communication: { title: { zh: '消息与互联', en: 'Messaging & Bridges' } },
-          tools: { title: { zh: '系统与开发工具', en: 'Dev & System Tools' } },
-          fun: { title: { zh: '游戏与趣味', en: 'Games & Fun' } },
-          other: { title: { zh: '其他', en: 'Other' } },
+          usage: { title: { zh: 'Usage and costs', en: 'Usage & Cost' } },
+          memory: { title: { zh: 'Memory and context', en: 'Memory & Context' } },
+          models: { title: { zh: 'Models and channels', en: 'Models & Providers' } },
+          media: { title: { zh: 'Media and voice', en: 'Media & Voice' } },
+          search: { title: { zh: 'Search and knowledge', en: 'Search & Knowledge' } },
+          productivity: { title: { zh: 'Productivity and writing', en: 'Productivity & Writing' } },
+          communication: { title: { zh: 'Messaging and connectivity', en: 'Messaging & Bridges' } },
+          tools: { title: { zh: 'System and development tools', en: 'Dev & System Tools' } },
+          fun: { title: { zh: 'Games and fun', en: 'Games & Fun' } },
+          other: { title: { zh: 'Other', en: 'Other' } },
         },
         labels: {
-          quota: { title: { zh: '余额与额度', en: 'Quota & Balance' } },
-          context: { title: { zh: '上下文管理', en: 'Context' } },
-          'long-memory': { title: { zh: '长期记忆', en: 'Long-term Memory' } },
-          provider: { title: { zh: '模型渠道', en: 'Model Provider' } },
-          'web-search': { title: { zh: '联网搜索', en: 'Web Search' } },
-          image: { title: { zh: '图像与视觉', en: 'Image & Vision' } },
-          video: { title: { zh: '视频', en: 'Video' } },
-          voice: { title: { zh: '语音', en: 'Voice & TTS' } },
+          quota: { title: { zh: 'Balance and quota', en: 'Quota & Balance' } },
+          context: { title: { zh: 'Context management', en: 'Context' } },
+          'long-memory': { title: { zh: 'Long-term memory', en: 'Long-term Memory' } },
+          provider: { title: { zh: 'Model channel', en: 'Model Provider' } },
+          'web-search': { title: { zh: 'Web search', en: 'Web Search' } },
+          image: { title: { zh: 'Images and vision', en: 'Image & Vision' } },
+          video: { title: { zh: 'Video', en: 'Video' } },
+          voice: { title: { zh: 'Voice', en: 'Voice & TTS' } },
           mcp: { title: { zh: 'MCP', en: 'MCP' } },
-          preset: { title: { zh: '预设与提示词', en: 'Presets & Prompts' } },
-          import: { title: { zh: '导入与迁移', en: 'Import & Migration' } },
-          im: { title: { zh: '即时通讯', en: 'IM & Chatbots' } },
-          remote: { title: { zh: '远程与跨端', en: 'Remote & Sync' } },
-          android: { title: { zh: '手机增强', en: 'Android & Mobile' } },
-          desktop: { title: { zh: '桌面端', en: 'Desktop' } },
-          dev: { title: { zh: '开发与调试', en: 'Dev & Debug' } },
-          research: { title: { zh: '科研与文档', en: 'Research & Docs' } },
-          game: { title: { zh: '游戏与二游', en: 'Games & Gacha' } },
+          preset: { title: { zh: 'Presets and prompts', en: 'Presets & Prompts' } },
+          import: { title: { zh: 'Import and migration', en: 'Import & Migration' } },
+          im: { title: { zh: 'Instant messaging', en: 'IM & Chatbots' } },
+          remote: { title: { zh: 'Remote and cross-device', en: 'Remote & Sync' } },
+          android: { title: { zh: 'Phone enhancement', en: 'Android & Mobile' } },
+          desktop: { title: { zh: 'Desktop', en: 'Desktop' } },
+          dev: { title: { zh: 'Development and debugging', en: 'Dev & Debug' } },
+          research: { title: { zh: 'Research and documents', en: 'Research & Docs' } },
+          game: { title: { zh: 'Games and anime games', en: 'Games & Gacha' } },
         },
       },
       plugins: [
@@ -249,9 +249,9 @@ describe('market routes', () => {
           metadata: {
             category: 'search',
             labels: ['web-search', 'mcp'],
-            keywords: ['联网搜索', 'web search'],
+            keywords: ['Web search', 'web search'],
             platforms: {
-              ohos: { status: 'partial', label: '部分可用', deviceValidated: false },
+              ohos: { status: 'partial', label: 'Partially available', deviceValidated: false },
             },
           },
         },
@@ -263,7 +263,7 @@ describe('market routes', () => {
         '@scope/plugin': {
           ...d.sidecar.plugins['@scope/plugin'],
           platforms: {
-            ohos: { status: 'partial', label: '部分可用', deviceValidated: false },
+            ohos: { status: 'partial', label: 'Partially available', deviceValidated: false },
           },
         },
       },
@@ -273,10 +273,10 @@ describe('market routes', () => {
     const idxRes = await worker.fetch(request('/market/index.json'), c.env, c.ctx);
     expect(idxRes.status).toBe(200);
     const servedIndex = (await idxRes.json()) as typeof indexWithTaxonomy;
-    expect(servedIndex.metadata.categories.search.title.zh).toBe('搜索与知识');
-    expect(servedIndex.metadata.labels['web-search'].title.zh).toBe('联网搜索');
+    expect(servedIndex.metadata.categories.search.title.zh).toBe('Search and knowledge');
+    expect(servedIndex.metadata.labels['web-search'].title.zh).toBe('Web search');
     expect(servedIndex.plugins[0]!.metadata.labels).toEqual(['web-search', 'mcp']);
-    expect(servedIndex.plugins[0]!.metadata.keywords).toEqual(['联网搜索', 'web search']);
+    expect(servedIndex.plugins[0]!.metadata.keywords).toEqual(['Web search', 'web search']);
     const sideRes = await worker.fetch(request('/market/dsh-go.json'), c.env, c.ctx);
     expect(sideRes.status).toBe(200);
     expect((await sideRes.json()).schema).toBe(1);

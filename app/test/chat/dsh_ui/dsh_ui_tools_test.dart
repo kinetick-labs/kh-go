@@ -23,8 +23,8 @@ void main() {
   });
 
   test('a timer, a stopwatch and a countdown', () {
-    final tea = root({'type': 'timer', 'label': '泡茶', 'seconds': 90}) as DshUiTimer;
-    expect((tea.mode, tea.seconds, tea.label), (DshUiTimerMode.down, 90, '泡茶'));
+    final tea = root({'type': 'timer', 'label': 'Brew tea', 'seconds': 90}) as DshUiTimer;
+    expect((tea.mode, tea.seconds, tea.label), (DshUiTimerMode.down, 90, 'Brew tea'));
     expect((root({'type': 'timer', 'minutes': 25}) as DshUiTimer).seconds, 1500);
     expect((root({'type': 'timer', 'minutes': 1e308}) as DshUiTimer).seconds, dshUiTimerLongest);
     expect((root({'type': 'timer', 'seconds': 1e308}) as DshUiTimer).seconds, dshUiTimerLongest);
@@ -43,24 +43,24 @@ void main() {
     await withClock(Clock(() => now), () async {
       usePhoneView(tester);
       await tester.pumpWidget(
-        testApp(Scaffold(body: DshUiBlock(source: jsonEncode({'type': 'timer', 'label': '泡茶', 'seconds': 90})))),
+        testApp(Scaffold(body: DshUiBlock(source: jsonEncode({'type': 'timer', 'label': 'Brew tea', 'seconds': 90})))),
       );
       await tester.pump();
       expect(find.text('01:30'), findsOneWidget);
-      await tester.tap(find.text('开始'));
+      await tester.tap(find.text('Start'));
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
-      await tester.tap(find.text('暂停'));
+      await tester.tap(find.text('Pause'));
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
-      expect(find.text('已暂停'), findsOneWidget);
-      await tester.tap(find.text('继续'));
+      expect(find.text('Paused'), findsOneWidget);
+      await tester.tap(find.text('Resume'));
       now = now.add(const Duration(seconds: 61));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('时间到'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(find.text('00:00'), findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.restart));
       await tester.pump(const Duration(milliseconds: 100));
@@ -75,12 +75,12 @@ void main() {
       await tester.pumpWidget(
         testApp(
           Scaffold(
-            body: DshUiBlock(source: jsonEncode({'type': 'countdown', 'label': '跨年', 'until': '2027-01-01T00:00:00Z'})),
+            body: DshUiBlock(source: jsonEncode({'type': 'countdown', 'label': 'New Year countdown', 'until': '2027-01-01T00:00:00Z'})),
           ),
         ),
       );
       await tester.pump();
-      expect(find.text('跨年'), findsOneWidget);
+      expect(find.text('New Year countdown'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
       expect(find.text('12:00:00'), findsOneWidget);
     });
@@ -89,17 +89,17 @@ void main() {
   test('a checklist keeps its lines and what is already done', () {
     final list = root({
       'type': 'checklist',
-      'label': '出门',
+      'label': 'Going out',
       'items': [
-        '钥匙',
-        {'label': '充电宝', 'detail': '满电', 'done': true},
+        'Keys',
+        {'label': 'Power bank', 'detail': 'Fully charged', 'done': true},
         '',
-        {'text': '伞'},
+        {'text': 'Umbrella'},
       ],
     }) as DshUiChecklist;
-    expect([for (final i in list.items) i.label], ['钥匙', '充电宝', '伞']);
+    expect([for (final i in list.items) i.label], ['Keys', 'Power bank', 'Umbrella']);
     expect([for (final i in list.items) i.done], [false, true, false]);
-    expect(list.items[1].detail, '满电');
+    expect(list.items[1].detail, 'Fully charged');
     expect(parseDshUiUncached(jsonEncode({'type': 'checklist', 'items': []})), isA<DshUiInvalid>());
   });
 
@@ -107,10 +107,10 @@ void main() {
     usePhoneView(tester);
     final source = jsonEncode({
       'type': 'checklist',
-      'label': '出门',
+      'label': 'Going out',
       'items': [
-        '钥匙',
-        {'label': '充电宝', 'done': true},
+        'Keys',
+        {'label': 'Power bank', 'done': true},
       ],
     });
     Widget card(Key key) => testApp(
@@ -126,23 +126,23 @@ void main() {
     await tester.pumpWidget(card(const ValueKey(1)));
     await tester.pump();
     expect(find.text('1/2'), findsOneWidget);
-    await tester.tap(find.text('钥匙'));
+    await tester.tap(find.text('Keys'));
     await pumpFrames(tester, 20);
     expect(find.text('2/2'), findsOneWidget);
     // A new card for the same message (scrolled away and back).
     await tester.pumpWidget(card(const ValueKey(2)));
     await tester.pump();
     expect(find.text('2/2'), findsOneWidget);
-    await tester.tap(find.text('清空勾选'));
+    await tester.tap(find.text('Clear ticks'));
     await pumpFrames(tester, 20);
     expect(find.text('0/2'), findsOneWidget);
   });
 
   test('a mini app is one line when a reply is copied', () {
-    const reply = '做好了：\n\n```dsh-app\n<!doctype html>\n<title> 贪吃蛇 </title>\n<canvas></canvas>\n```\n\n玩得开心';
-    expect(dshUiPlainText(reply), '做好了：\n\n[小应用] 贪吃蛇\n\n玩得开心');
-    expect(dshUiPlainText('```dsh-app\n<p>hi</p>\n```'), '[小应用] 小应用');
-    expect(dshUiPlainText('```dsh-app demo\n<TITLE>计时</TITLE>\n```'), '[小应用] 计时');
+    const reply = 'Done:\n\n```dsh-app\n<!doctype html>\n<title> Snake </title>\n<canvas></canvas>\n```\n\nHave fun';
+    expect(dshUiPlainText(reply), 'Done:\n\n[Mini app] Snake\n\nHave fun');
+    expect(dshUiPlainText('```dsh-app\n<p>hi</p>\n```'), '[Mini app] Mini app');
+    expect(dshUiPlainText('```dsh-app demo\n<TITLE>Timer</TITLE>\n```'), '[Mini app] Timer');
     final hostile = '```dsh-app\n${'<title' * 20000}\n```';
     final watch = Stopwatch()..start();
     dshUiPlainText(hostile);
@@ -176,11 +176,11 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('开始').last);
+      await tester.tap(find.text('Start').last);
       now = now.add(const Duration(minutes: 6));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('时间到'), findsOneWidget);
+      expect(find.text("Time's up"), findsOneWidget);
       expect(find.text('25:00'), findsOneWidget);
     });
   });

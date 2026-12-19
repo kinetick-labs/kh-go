@@ -155,7 +155,7 @@ Future<bool> deleteTavernChat(BuildContext context, WidgetRef ref, String chatId
 }
 
 /// Asks before something is deleted (or replaced) for good. True to go ahead.
-/// [action] names the button; 删除 unless given.
+/// [action] names the button; Delete unless given.
 Future<bool> confirmTavernDelete(
   BuildContext context, {
   required String title,
@@ -213,7 +213,7 @@ Future<void> showTavernActions(BuildContext context, List<(IconData, String, Voi
       ),
     );
 
-/// Our own sample card (assets/tavern), written for DSH Go: two greetings,
+/// Our own sample card (assets/tavern), written for KH Go: two greetings,
 /// example lines and a small lorebook to try the tavern with.
 const tavernSampleCardAsset = 'assets/tavern/sample_innkeeper.json';
 
@@ -243,7 +243,7 @@ final tavernHttpClientProvider = Provider<http.Client>((ref) {
 
 enum _ImportFrom { file, link, deepSeek, blank }
 
-/// 导入: from a file, from a link to a card file, or a blank card of your
+/// Import: from a file, from a link to a card file, or a blank card of your
 /// own. Returns the character so the caller can open it ([blank]: open it
 /// for writing).
 Future<({TavernCharacter character, bool blank})?> showTavernImport(BuildContext context, WidgetRef ref) async {
@@ -313,7 +313,7 @@ Future<({TavernCharacter character, bool blank})?> showTavernImport(BuildContext
   return character == null ? null : (character: character, blank: from == _ImportFrom.blank);
 }
 
-/// A character of your own: a blank V2 card (only its name, 新角色), taken
+/// A character of your own: a blank V2 card (only its name, New character), taken
 /// in as any card is, for you to write. Null when it couldn't be.
 Future<TavernCharacter?> createBlankTavernCharacter(BuildContext context, WidgetRef ref) async {
   final l10n = context.l10n;
@@ -563,7 +563,7 @@ class _LinkDialogState extends State<_LinkDialog> {
   }
 }
 
-/// A figure at a glance: a small label over a number (舞台 › 本回合, 用量).
+/// A figure at a glance: a small label over a number (Stage › This Turn, Usage).
 class TavernFigure extends StatelessWidget {
   const TavernFigure({super.key, required this.label, required this.value});
 

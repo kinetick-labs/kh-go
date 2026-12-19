@@ -1,5 +1,5 @@
-// 「跳到这一轮」 and a message's time on a tap, on the real chat screen: a turn
-// picked in 对话详情's trajectory lands with its prompt just under the header,
+//  "Jump to this turn"  and a message's time on a tap, on the real chat screen: a turn
+// picked in Conversation details' trajectory lands with its prompt just under the header,
 // whether it is on screen (a glide), far up the list (a fade across) or not
 // loaded yet (older pages first); the page over the chat steps back for it.
 // A tap on a message opens one quiet line with its time, one message at a
@@ -75,7 +75,7 @@ void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  group('跳到这一轮', () {
+  group('Jump to this turn', () {
     testWidgets('a turn far up the list lands under the header', (tester) async {
       final container = await _pump(tester, ChatState(items: _turns(0, 30), loading: false));
       expect(find.text('Prompt 29').hitTestable(), findsOneWidget, reason: 'opens at the newest line');
@@ -156,7 +156,7 @@ void main() {
     });
   });
 
-  group('点消息看时间', () {
+  group('Tap a message to see time', () {
     testWidgets('a tap opens the line, the next tap folds it; one message at a time', (tester) async {
       await _pump(tester, ChatState(items: _turns(0, 2), loading: false));
       final sent = formatWhen(_prompt(1).time);

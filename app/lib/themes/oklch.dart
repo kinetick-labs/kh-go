@@ -6,10 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/painting.dart';
 
-/// 一个 OKLCH 颜色:明度 [l](0–1)、彩度 [c]、色相 [h](度)。
+/// An OKLCH color: lightness [l] (0–1), chroma [c], hue [h] (degrees).
 ///
-/// 整套配色都在这里推:同一个明度在任何色相上看起来一样亮,所以「换色相、
-/// 留明度」就能让六套配色的对比度落在同一档。
+/// The whole palette is derived here: the same lightness looks equally bright at any hue, so "change hue,
+/// keeping lightness" can put the contrast of all six palettes in the same range.
 @immutable
 class Oklch {
   const Oklch(this.l, this.c, this.h);
@@ -35,7 +35,7 @@ class Oklch {
 
   Oklch copyWith({double? l, double? c, double? h}) => Oklch(l ?? this.l, c ?? this.c, h ?? this.h);
 
-  /// 转回 sRGB。超出色域时**只降彩度**(明度和色相不动),所以对比度不受影响。
+  /// Convert back to sRGB. When out of gamut, **only reduce chroma** (lightness and hue stay unchanged), so contrast is unaffected.
   Color toColor({double alpha = 1}) {
     final l = this.l.clamp(0.0, 1.0);
     var c = math.max(0.0, this.c);
@@ -97,11 +97,11 @@ class Oklch {
   String toString() => 'Oklch(${l.toStringAsFixed(3)}, ${c.toStringAsFixed(4)}, ${h.toStringAsFixed(1)})';
 }
 
-/// 把 [color] 换到另一种色调上:明度不变,色相转 [hueShift] 度,彩度乘
-/// [chromaScale]。透明度保留。
+/// Move [color] to another hue: lightness unchanged, hue rotated by [hueShift] degrees, chroma multiplied by
+/// [chromaScale]. Opacity is preserved.
 ///
-/// 中性色(页面、文字、玻璃)跟着配色走就靠它:雾蓝的整条中性色阶原样
-/// 转到别的色相上,明度一点不动,各级文字的对比度也就跟着不动。
+/// This is what makes neutrals (page, text, glass) follow the palette: the entire neutral scale of mist blue as-is
+/// Rotate to another hue without moving lightness at all, so the contrast of text at every level stays the same.
 Color retint(Color color, {required double hueShift, required double chromaScale}) {
   if (hueShift == 0 && chromaScale == 1) return color;
   final o = Oklch.fromColor(color);

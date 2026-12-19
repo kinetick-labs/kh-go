@@ -61,7 +61,7 @@ class PluginDraftController extends ChangeNotifier {
   /// form was sent or can no longer be.
   bool formsOpen = true;
 
-  /// Said under a form that cannot be sent (「回复结束后可以提交」, 「已提交」).
+  /// Said under a form that cannot be sent ( "You can submit after the reply ends",  "Submitted").
   String? submitNote;
 
   /// A live chat card sends one form at a time and holds its fields still

@@ -162,7 +162,7 @@ List<(String, Map<String, Object?>)> tavernStageCues({required bool you, require
   return [
     const ('mood', {'mood': 'idle'}),
     ('say', {'chars': text.runes.length}),
-    // A marker ([表情:x]) first: one of the stage's feelings by name, or the
+    // A marker ([expression:x]) first: one of the stage's feelings by name, or the
     // feeling its word names; else what the words show.
     if ((marker == null
                 ? null
@@ -190,11 +190,11 @@ String? tavernEmotionIn(String text) {
 }
 
 const _emotionWords = {
-  'happy': r'笑|开心|高兴|欣喜|雀跃|\bsmil|\blaugh|\bgrin|\bgiggl',
-  'shy': r'脸红|害羞|羞涩|红了脸|耳根.{0,2}红|\bblush',
-  'surprised': r'惊讶|吃惊|愣住|一愣|诧异|瞪大|\bgasp|\bsurprised|\bstartled',
-  'angry': r'生气|愤怒|恼火|发火|怒|\bangry|\bglare',
-  'sad': r'哭|泪|难过|伤心|哽咽|\bcr(y|ies|ied)\b|\btears|\bsob',
-  'worried': r'担心|不安|紧张|忧虑|\bworr|\bnervous|\banxious',
-  'confused': r'疑惑|困惑|歪头|不解|茫然|\bconfus|\bpuzzl|\bfrown',
+  'happy': r'laugh|happy|glad|joyful|cheerful|\bsmil|\blaugh|\bgrin|\bgiggl',
+  'shy': r'blush|shy|shy|blushed|ears?.{0,2}red|\bblush',
+  'surprised': r'surprised|shocked|stunned|startled|astonished|wide-eyed|\bgasp|\bsurprised|\bstartled',
+  'angry': r'anger|fury|annoyed|lose it|wrath|\bangry|\bglare',
+  'sad': r'cry|tears|sad|heartbroken|choked up|\bcr(y|ies|ied)\b|\btears|\bsob',
+  'worried': r'worry|unease|tense|anxious|\bworr|\bnervous|\banxious',
+  'confused': r'confused|puzzled|head tilt|uncomprehending|blank|\bconfus|\bpuzzl|\bfrown',
 };

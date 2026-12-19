@@ -75,13 +75,13 @@ void main() {
     await _open(tester);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
 
-    await tester.tap(_mode('深色'));
+    await tester.tap(_mode('Dark'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
     expect(_brightness(tester), Brightness.dark);
-    expect(_selected(tester, '深色'), isTrue);
+    expect(_selected(tester, 'Dark'), isTrue);
 
-    await tester.tap(_mode('跟随系统'));
+    await tester.tap(_mode('System'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
     expect(_brightness(tester), Brightness.light);
@@ -94,7 +94,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
-    expect(find.descendant(of: find.byType(AppearanceEntryTile), matching: find.text('雾蓝 · 深色')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppearanceEntryTile), matching: find.text('Mist · Dark')), findsOneWidget);
   });
 
   testWidgets('mode selection follows the file, including its removal', (tester) async {
@@ -105,14 +105,14 @@ void main() {
     await _open(tester);
 
     expect(_brightness(tester), Brightness.dark);
-    expect(_selected(tester, '深色'), isTrue);
-    expect(_selected(tester, '跟随系统'), isFalse);
+    expect(_selected(tester, 'Dark'), isTrue);
+    expect(_selected(tester, 'System'), isFalse);
 
     source.push(const UiConfigAbsent());
     await tester.pumpAndSettle();
-    expect(_selected(tester, '跟随系统'), isTrue);
+    expect(_selected(tester, 'System'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
-    await tester.tap(_mode('深色'));
+    await tester.tap(_mode('Dark'));
     await tester.pumpAndSettle();
     expect(_brightness(tester), Brightness.dark);
   });
@@ -125,12 +125,12 @@ void main() {
     await _open(tester);
 
     // This preview is intentionally disabled while the file decides.
-    await tester.tapAt(tester.getCenter(_mode('浅色')));
+    await tester.tapAt(tester.getCenter(_mode('Light')));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.system);
     expect(_brightness(tester), Brightness.dark);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsOneWidget);
-    expect(tester.getSemantics(_mode('浅色')).getSemanticsData().flagsCollection.isEnabled, ui.Tristate.isFalse);
+    expect(tester.getSemantics(_mode('Light')).getSemanticsData().flagsCollection.isEnabled, ui.Tristate.isFalse);
   });
 
   testWidgets('source sheet restores manual choice without rewriting the file or other overrides', (tester) async {
@@ -145,7 +145,7 @@ void main() {
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
     expect(container.read(uiConfigProvider(HostRef.local)).load!.config.themeMode, UiThemeMode.dark);
     expect(container.read(uiOverridesProvider).fromUiJson(UiSettingKey.density), isTrue);
-    await tester.tap(_mode('深色'));
+    await tester.tap(_mode('Dark'));
     await tester.pumpAndSettle();
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
     expect(_brightness(tester), Brightness.dark);
@@ -155,7 +155,7 @@ void main() {
     source.text('{"version":1,"theme":{"mode":"light"},"density":"compact"}');
     await tester.pumpAndSettle();
     expect(_brightness(tester), Brightness.light);
-    expect(_selected(tester, '浅色'), isTrue);
+    expect(_selected(tester, 'Light'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsOneWidget);
   });
 
@@ -174,13 +174,13 @@ void main() {
     other.text('{"version":1,"theme":{"mode":"dark"}}');
     await tester.pumpAndSettle();
     expect(_brightness(tester), Brightness.dark);
-    expect(_selected(tester, '深色'), isTrue);
+    expect(_selected(tester, 'Dark'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsOneWidget);
 
     container.read(activeHostProvider.notifier).select(HostRef.local);
     await tester.pumpAndSettle();
     expect(_brightness(tester), Brightness.light);
-    expect(_selected(tester, '跟随系统'), isTrue);
+    expect(_selected(tester, 'System'), isTrue);
     expect(find.byKey(const ValueKey('from-ui-json-theme.mode')), findsNothing);
   });
 }

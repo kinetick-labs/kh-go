@@ -2,8 +2,8 @@
   "name": "dsh-go-example-readaloud",
   "version": "0.1.0",
   "private": true,
-  "description": "DSH plugin example for the dsh-go app: read a reply aloud, stop when the person speaks, with a live floating caption (native plugin capabilities v1.2).",
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "description": "KH Go plugin example for the dsh-go app: read a reply aloud, stop when the person speaks, with a live floating caption (native plugin capabilities v1.2).",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -16,7 +16,7 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {

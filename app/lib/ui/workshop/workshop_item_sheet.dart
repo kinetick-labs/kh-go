@@ -35,7 +35,7 @@ import 'workshop_text.dart';
 import 'workshop_theme_preview_sheet.dart';
 import 'workshop_widgets.dart';
 
-/// Opens [item]'s detail. [onReport] shows 举报 in the title row.
+/// Opens [item]'s detail. [onReport] shows Report in the title row.
 Future<void> showWorkshopItemSheet(BuildContext context, WorkshopItemState item, {ValueChanged<WorkshopEntry>? onReport}) {
   return showAppSheet<void>(
     context,
@@ -66,7 +66,7 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
   void initState() {
     super.initState();
     // An install that reached its replacement question while no sheet was up
-    // is still waiting for the answer: ask it now, not after another 获取.
+    // is still waiting for the answer: ask it now, not after another Fetch.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final now = ref.read(workshopInstallProvider);
@@ -436,7 +436,7 @@ class _ClickableTagChip extends StatelessWidget {
 }
 
 /// The bottom of the sheet at rest: why the last try failed (if it did),
-/// optional live preview for themes, and 获取 / 更新到 x / 已安装.
+/// optional live preview for themes, and Get / Update to x / Installed.
 class _Action extends StatelessWidget {
   const _Action({
     super.key,
@@ -502,7 +502,7 @@ class _Action extends StatelessWidget {
 }
 
 /// The bottom of the sheet while this item installs: the phase, a bar that
-/// only shows a fraction when the bytes are known, and 取消.
+/// only shows a fraction when the bytes are known, and Cancel.
 class _Progress extends ConsumerWidget {
   const _Progress({super.key, required this.install});
 

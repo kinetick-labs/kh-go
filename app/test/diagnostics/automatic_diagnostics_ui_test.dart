@@ -74,8 +74,8 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(find.text(appL10n.automaticDiagnosticsConsent), findsOneWidget);
-    expect(appL10n.automaticDiagnosticsConsent, contains('可能产生费用'));
-    expect(appL10n.automaticDiagnosticsConsent, contains('不含聊天、录音、凭据'));
+    expect(appL10n.automaticDiagnosticsConsent, contains('model charges may apply'));
+    expect(appL10n.automaticDiagnosticsConsent, contains('Never includes chats, recordings, credentials'));
     expect(container.read(settingsProvider).automaticDiagnostics, isFalse);
     await tester.tap(find.text(appL10n.automaticDiagnosticsEnable));
     await tester.pumpAndSettle();

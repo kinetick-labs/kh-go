@@ -1,5 +1,5 @@
 // Golden screenshots of phone control: the main page (mid-setup and off), the
-// 显著披露 sheet, the restricted-settings guide and the app list (不打扰模式 is
+// Prominent disclosure sheet, the restricted-settings guide and the app list (Do Not Disturb mode is
 // dnd_mode_golden_test.dart).
 //
 //   flutter test --update-goldens test/phone/phone_golden_test.dart
@@ -54,7 +54,7 @@ void main() {
         'a11yKeeper': {
           'granted': false,
           'path': 'shizuku',
-          'command': 'adb shell pm grant io.github.ccch1mneyyy.dsh_app android.permission.WRITE_SECURE_SETTINGS',
+          'command': 'adb shell pm grant com.kineticklabs.khgo android.permission.WRITE_SECURE_SETTINGS',
         },
       },
     ),
@@ -80,9 +80,9 @@ void main() {
     'phone_confirm_mode',
     () => const PhoneControlScreen(),
     before: (tester) async {
-      await tester.ensureVisible(find.text('确认方式'));
+      await tester.ensureVisible(find.text('Confirmation'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认方式'));
+      await tester.tap(find.text('Confirmation'));
       await tester.pumpAndSettle();
     },
   );
@@ -91,7 +91,7 @@ void main() {
 
   phoneGolden('phone_app_rules', () => const PhoneAppRulesPage(), size: const Size(390, 1000));
 
-  // 解除限制: all off, one on (its tag on the main page), the confirmation page and its hold.
+  // Remove restrictions: all off, one on (its tag on the main page), the confirmation page and its hold.
   phoneGolden('phone_unlocks', () => const PhoneUnlockPage());
 
   phoneGolden(

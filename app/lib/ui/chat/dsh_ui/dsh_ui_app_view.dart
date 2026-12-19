@@ -1,7 +1,7 @@
 // A closed ```dsh-app fence in the reply: the card that runs the app inline.
 //
 // The WebView is made only near the screen, and only while the budget has
-// room (DshAppBudget: two at once); others show 「点按运行」. Off screen it is
+// room (DshAppBudget: two at once); others show "Tap to run". Off screen it is
 // paused; far off screen, or closed for another app, it goes (its height is
 // remembered, so the list doesn't jump when it comes back). Full screen takes
 // the same WebView (DshAppPage) and gives it back.
@@ -62,7 +62,7 @@ class _DshAppLiveState extends State<DshAppLive> {
 
   DshAppSession? _session;
 
-  /// Wants to run, no room (or closed for another): 「点按运行」.
+  /// Wants to run, no room (or closed for another):  "Tap to run".
   bool _waiting = false;
 
   /// Within half a screen of the viewport / overlapping it.
@@ -377,7 +377,7 @@ class _DshAppLiveState extends State<DshAppLive> {
     });
   }
 
-  /// How 「让 AI 修复」 is sent: only while the reply can be answered.
+  /// How "Have AI fix"  is sent: only while the reply can be answered.
   DshUiSend? _fixSend() {
     final scope = DshUiScope.maybeOf(context);
     return scope != null && scope.state.canAnswer ? scope.onAskResend : null;

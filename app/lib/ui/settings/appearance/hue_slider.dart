@@ -12,8 +12,8 @@ List<Color> hueWheelColors(Brightness brightness) => _wheels[brightness] ??= [
 
 final _wheels = <Brightness, List<Color>>{};
 
-/// 色相条:一条守卫后的色相渐变,一颗圆钮(里面是当前色)。拖动时圆钮
-/// 跟手,主题每 ~100ms 跟一次,松手落定。
+/// Hue bar: a guarded hue gradient, a round knob (with the current color inside). While dragging, the knob
+/// Follows the finger; theme follows every ~100ms and settles on release.
 class HueSlider extends StatefulWidget {
   const HueSlider({super.key, required this.hue, required this.brightness, required this.onChanged});
 

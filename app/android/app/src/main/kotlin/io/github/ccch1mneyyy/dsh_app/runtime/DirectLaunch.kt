@@ -88,7 +88,7 @@ object DirectLaunch {
         else -> null
     }
 
-    /** Locked DSH addons use these directories for native dependencies. Loading
+    /** Locked KH Go addons use these directories for native dependencies. Loading
      * the addon itself through a verified FD cannot retain its original $ORIGIN.
      * Never add user profile directories to the process-wide library search. */
     fun libraryDirectories(abi: String): List<String> {

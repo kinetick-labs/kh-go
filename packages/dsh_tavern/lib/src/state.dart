@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// A saved leaf's state panel. Reading never initializes or runs card rules.
 /// Schema and values are separate: [initialValues] is only a read-only preview
-/// when no saved DSH value exists. JSON getters return detached copies.
+/// when no saved KH Go value exists. JSON getters return detached copies.
 class TavernStateSnapshot {
   TavernStateSnapshot({
     required this.chatId,

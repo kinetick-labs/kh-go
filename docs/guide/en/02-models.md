@@ -36,7 +36,7 @@ Providers come in three groups:
 - **Official**: DeepSeek. Tap it to open your account, where you sign in or enter an API key. On a remote host, this only shows whether that host is set up; configure it on that host.
 - OpenAI under **Official**: shown when the local engine supports official ChatGPT sign-in. Sign in with ChatGPT in your browser and allow subscription usage, then choose a model available to that account. This is separate from ChatGPT (Codex) under Subscriptions; existing sign-ins and chats are not migrated. Manage usage and app access in [ChatGPT usage settings](https://chatgpt.com/settings/usage). After signing out, reconnect the same account to keep its app limits, or choose another account. Resetting the local engine does not sign you out of OpenAI; use this provider’s sign-out control to disconnect.
 - **Subscriptions**: shown when the engine supports them and is connected. Tap **Sign in** and follow the steps in your browser. Open a signed-in subscription to see its models or **Sign out**, which removes its models from the model list.
-- **Custom**: providers you add, plus ones configured in DSH Web or the engine's config file. Connect to the engine to add one.
+- **Custom**: providers you add, plus ones configured in KH Go Web or the engine's config file. Connect to the engine to add one.
 
 ## Add a custom provider
 
@@ -70,11 +70,11 @@ Tap a provider in the list to open it:
 - To edit, tap the pencil at the top right, or the API key row. Leave the API key blank to keep the saved one.
 - **Delete provider**: deletes the provider and its API key. Chats using it will need another model.
 
-Providers configured in DSH Web can only be viewed or deleted here. Providers from the engine's config file can't be deleted here.
+Providers configured in KH Go Web can only be viewed or deleted here. Providers from the engine's config file can't be deleted here.
 
 ## DeepSeek account and API key
 
 Tap DeepSeek under **Official**, or the account card at the top of Settings ([Open](dshgo://open/account)):
 
-- **Sign in with DeepSeek**: sign in with your browser. Needs DSH installed on this phone.
-- **DeepSeek API key**: enter one if you haven't; otherwise **Replace key** or **Clear**. Clearing while this phone's engine is running deletes the engine's key too. If the engine isn't running, the engine keeps its key; remove it in DSH Web's model settings.
+- **Sign in with DeepSeek**: sign in with your browser. Needs KH Go installed on this phone.
+- **DeepSeek API key**: enter one if you haven't; otherwise **Replace key** or **Clear**. Clearing while this phone's engine is running deletes the engine's key too. If the engine isn't running, the engine keeps its key; remove it in KH Go Web's model settings.

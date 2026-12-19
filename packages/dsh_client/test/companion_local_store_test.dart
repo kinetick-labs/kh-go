@@ -16,7 +16,7 @@ const id3 = '44444444-4444-4444-8444-444444444444';
 File disk(Directory dir) => File('${dir.path}/light-state.json');
 CompanionMemory item(
   String id, {
-  String text = '合成确认记忆',
+  String text = 'Synthetic confirmation memory',
   bool pinned = false,
   DateTime? expiresAt,
   List<String> keywords = const [],
@@ -180,15 +180,15 @@ void main() {
 
   test('input is detached before queueing and returned memories do not change disk', () async {
     final read = await store.companionSnapshot();
-    final keywords = ['原值'];
+    final keywords = ['Original value'];
     final pending = store.saveCompanionMemory(read.storeId, read.revision, item(id1, keywords: keywords));
-    keywords[0] = '后来改动';
+    keywords[0] = 'Later change';
     await pending;
     var list = await store.companionMemories();
-    expect(list.memories.single.keywords, ['原值']);
-    list.memories.single.keywords[0] = '返回对象改动';
+    expect(list.memories.single.keywords, ['Original value']);
+    list.memories.single.keywords[0] = 'Return object changes';
     list = await store.companionMemories();
-    expect(list.memories.single.keywords, ['原值']);
+    expect(list.memories.single.keywords, ['Original value']);
   });
 
   test('source and expiry survive shared model read/write; no-op keeps versions and times', () async {
@@ -213,13 +213,13 @@ void main() {
   test('delete and clear remove current exits; reset rotates identity and rejects queued old writes', () async {
     var read = await store.companionSnapshot();
     read = await store.companionEvent(read.storeId, read.revision, 'pet');
-    await store.saveCompanionMemory(read.storeId, read.revision, item(id1, text: '仅供删除测试-secret', pinned: true));
+    await store.saveCompanionMemory(read.storeId, read.revision, item(id1, text: 'Delete test only-secret', pinned: true));
     var list = await store.companionMemories();
     await store.deleteCompanionMemory(list.storeId, list.revision, id1.toUpperCase());
     expect((await store.companionMemories()).memories, isEmpty);
     expect((await store.pinnedCompanionContext()).memories, isEmpty);
-    expect(jsonEncode(await store.exportCompanion()), isNot(contains('仅供删除测试-secret')));
-    expect(await disk(dir).readAsString(), isNot(contains('仅供删除测试-secret')));
+    expect(jsonEncode(await store.exportCompanion()), isNot(contains('Delete test only-secret')));
+    expect(await disk(dir).readAsString(), isNot(contains('Delete test only-secret')));
     list = await store.companionMemories();
     final unchanged = await store.deleteCompanionMemory(list.storeId, list.revision, id1);
     expect(unchanged, list.revision);
@@ -244,14 +244,14 @@ void main() {
     await store.saveCompanionMemory(
       read.storeId,
       read.revision,
-      item(id1, text: '旧', pinned: true, expiresAt: DateTime.fromMillisecondsSinceEpoch(now + 100)),
+      item(id1, text: 'old', pinned: true, expiresAt: DateTime.fromMillisecondsSinceEpoch(now + 100)),
     );
     read = await store.companionSnapshot();
     now++;
-    await store.saveCompanionMemory(read.storeId, read.revision, item(id2, text: '中' * 300, pinned: true));
+    await store.saveCompanionMemory(read.storeId, read.revision, item(id2, text: 'm' * 300, pinned: true));
     read = await store.companionSnapshot();
     now++;
-    await store.saveCompanionMemory(read.storeId, read.revision, item(id3, text: '新' * 300, pinned: true));
+    await store.saveCompanionMemory(read.storeId, read.revision, item(id3, text: 'n' * 300, pinned: true));
     final saved = await disk(dir).readAsString();
     var context = await store.pinnedCompanionContext();
     expect(context.memories.map((m) => m.id), [id3]);
@@ -358,7 +358,7 @@ void main() {
         disk(dir).uri.pathSegments.last,
       ]);
       expect((await store.companionSnapshot()).revision, current.revision);
-      expect((await store.companionMemories()).memories.single.text, '合成确认记忆');
+      expect((await store.companionMemories()).memories.single.text, 'Synthetic confirmation memory');
       final retried = await store.companionEvent(current.storeId, current.revision, 'pet');
       expect(retried.revision, current.revision + 1);
       expect(retried.vitals.closeness, 0.01);

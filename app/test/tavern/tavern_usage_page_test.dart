@@ -17,8 +17,8 @@ import '../support/test_fonts.dart';
 TavernMessage _reply(String id, int prompt, int cache, int out, {String? model}) => TavernMessage(
   nodeId: id,
   role: TavernRole.character,
-  speaker: '林晚',
-  text: '答',
+  speaker: 'Lin Wan',
+  text: 'Answer',
   at: DateTime.utc(2026, 11, 11, 2),
   reportedUsage: TavernUsage(promptTokens: prompt, cacheHitTokens: cache, completionTokens: out, model: model),
 );
@@ -32,13 +32,13 @@ class _Three extends PreviewTavern {
   final lines = {
     'long': [for (var i = 0; i < 4; i++) _reply('l$i', 20000, 10000, 1000, model: 'deepseek-v4-flash')],
     'short': [_reply('s0', 3000, 0, 500)],
-    'quiet': [TavernMessage(nodeId: 'q0', role: TavernRole.character, speaker: '星图', text: '嗯', at: DateTime(2026))],
+    'quiet': [TavernMessage(nodeId: 'q0', role: TavernRole.character, speaker: 'Star Map', text: 'Yeah', at: DateTime(2026))],
   };
 
   @override
   Stream<List<TavernChatSummary>> watchChats({String? characterId}) => Stream.value([
-    TavernChatSummary(id: 'short', characterId: 'sample-innkeeper', title: '雨夜', updatedAt: _at),
-    TavernChatSummary(id: 'long', characterId: 'sample-innkeeper', title: '旅店', updatedAt: _at),
+    TavernChatSummary(id: 'short', characterId: 'sample-innkeeper', title: 'Rainy Night', updatedAt: _at),
+    TavernChatSummary(id: 'long', characterId: 'sample-innkeeper', title: 'Inn', updatedAt: _at),
     TavernChatSummary(id: 'quiet', characterId: 'sample-navigator', title: '', updatedAt: _at),
   ]);
 
@@ -87,7 +87,7 @@ void main() {
     expect(long, lessThan(short));
     expect(find.byKey(const ValueKey('tavern-usage-quiet')), findsNothing);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('林晚 · 旅店')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-long')), matching: find.text('Lin Wan · Inn')),
       findsOneWidget,
     );
     expect(
@@ -102,25 +102,25 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-cost')),
-        matching: find.textContaining('约 US\$0.0170（'),
+        matching: find.textContaining('≈ US\$0.0170'),
       ),
       findsOneWidget,
     );
-    expect(find.text('1 条回复用的模型不在价目表里，没算进费用'), findsOneWidget);
+    expect(find.text("1 reply used a model not on the price list and isn't in the cost"), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-long')),
-        matching: find.text('4 条回复 · 回复 4000\n约\u00a0US\$0.0170'),
+        matching: find.text('4 replies · 4000 out\nabout\u00a0US\$0.0170'),
       ),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 条回复 · 回复 500')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 replies · 500 out')),
       findsOneWidget,
     );
   });
 
-  testWidgets('酒馆设置 › 数据 opens it', (tester) async {
+  testWidgets('Tavern Settings › Data opens it', (tester) async {
     await _show(tester, const TavernSettingsPage());
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('tavern-usage-stats')),

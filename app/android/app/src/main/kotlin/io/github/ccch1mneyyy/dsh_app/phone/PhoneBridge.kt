@@ -73,7 +73,7 @@ class PhoneBridge(
         private set
 
     val listening: Boolean get() = running
-    /** Connections that passed uid + token since [start] (DSH's probe plus the serving relay). */
+    /** Connections that passed uid + token since [start] (KH Go's probe plus the serving relay). */
     val authenticatedConnections: Int get() = authed.get()
 
     /** Binds a fresh abstract socket (and TCP when [withTcp]); returns what the relay needs. */

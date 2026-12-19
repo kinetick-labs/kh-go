@@ -38,7 +38,7 @@ export function createRootWriteGrants({ root, identity, readMetadata }) {
       signal.throwIfAborted(); checkGeneration();
       const workspace = realpathSync(policy.workspaceRoot), directory = realpathSync(cwd);
       const mode = policy.mode, session = agent.session;
-      const scope = '仅本次命令：允许修改已安装 Linux 的持久系统盘（包括软件包与系统配置），更改会保留到后续命令；不扩大宿主工作区权限。';
+      const scope = 'This command only: allow modifying the installed Linux persistent system disk (including packages and system configuration); changes persist into later commands; host workspace permissions are not expanded.';
       const outcome = await approver.request({ agent, toolName: 'bash', callId, signal,
         reason: scope + ' ' + reason.trim() });
       signal.throwIfAborted(); checkGeneration();

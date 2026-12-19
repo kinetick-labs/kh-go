@@ -1,4 +1,4 @@
-// 「保存到相册」: pictures from a conversation into the
+// "Save to album": pictures from a conversation into the
 // phone's gallery through `media/MediaPlugin.kt` (MediaStore on Android 10+,
 // the public Pictures folder before).
 
@@ -21,16 +21,16 @@ class MediaChannel {
   final MethodChannel channel;
 
   /// Saves [bytes] (PNG, JPEG, GIF or WebP, of type [mime]) into the
-  /// gallery's DSH Go album as [name]; returns where it landed
-  /// (`Pictures/DSH Go/chart.png`).
+  /// gallery's KH Go album as [name]; returns where it landed
+  /// (`Pictures/KH Go/chart.png`).
   Future<String> saveImage(Uint8List bytes, {required String name, required String mime}) async =>
       await channel.invokeMethod<String>('saveImage', {'bytes': bytes, 'name': name, 'mime': mime}) ??
-      'Pictures/DSH Go/$name';
+      'Pictures/KH Go/$name';
 
   /// Streams an already materialized local video into the gallery.
   Future<String> saveVideoFile(String path, {required String name}) async =>
       await channel.invokeMethod<String>('saveVideoFile', {'path': path, 'name': name}) ??
-      'Movies/DSH Go/$name';
+      'Movies/KH Go/$name';
 
   /// The app's page in system settings (storage was refused for good).
   Future<bool> openSettings() async => await channel.invokeMethod<bool>('openSettings') ?? false;
@@ -69,7 +69,7 @@ String galleryFileName(String? name, String mime, {DateTime? now}) {
   final dot = base.lastIndexOf('.');
   if (dot > 0) base = base.substring(0, dot);
   base = base.replaceAll(RegExp(r'[\x00-\x1f\\:*?"<>|]'), '_').replaceAll(RegExp(r'\s+'), ' ').trim();
-  // A bare 「图片」 placeholder or nothing at all: a dated name instead.
+  // A bare "Image" placeholder or nothing at all: a dated name instead.
   if (base.isEmpty ||
       base == '图片' || // l10n:keep the Chinese placeholder, whatever the app language
       base == appL10n.fileImageName ||

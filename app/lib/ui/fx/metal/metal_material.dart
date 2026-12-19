@@ -4,11 +4,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// 原作的三套配色（metal-fx v2 `presets.ts`）：同一种银色材质，靠颜色加深（color-burn）
-/// 的色调和红蓝色散区分。不传预设时用 [MetalMaterial.themed]（跟主题的石墨银）。
+/// The original's three color schemes (metal-fx v2 `presets.ts`): the same silver material, deepened by color-burn
+/// tone and red/blue dispersion. When no preset is passed, use [MetalMaterial.themed] (graphite silver that follows the theme).
 enum MetalPreset { chromatic, silver, gold }
 
-/// Paper Shaders `liquidMetal` 的参数，加上 metal-fx 合成时乘的整体不透明度。
+/// Parameters for Paper Shaders `liquidMetal`, plus the overall opacity multiplied in during metal-fx compositing.
 @immutable
 class MetalMaterial {
   const MetalMaterial({
@@ -48,8 +48,8 @@ class MetalMaterial {
     };
   }
 
-  /// 默认的石墨银：原作 silver 的材质，色调取主题主色的色相、饱和度压得很低，
-  /// 色散也收一点，深浅主题都不扎眼。
+  /// Default graphite silver: the original silver material, with hue taken from the theme primary and saturation kept very low,
+  /// Reduce the dispersion a bit too, so it doesn't stand out in light or dark themes.
   factory MetalMaterial.themed(Color primary, Brightness brightness) {
     final base = HSLColor.fromColor(primary);
     final tint = HSLColor.fromAHSL(0.55, base.hue, (base.saturation * 0.3).clamp(0.04, 0.14), 0.72).toColor();

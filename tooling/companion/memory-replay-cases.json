@@ -1,7 +1,7 @@
 {
   "fixture_version": 1,
   "ruleset": "09e-r2+r2.1",
-  "scope": "固定15组、编译进真实产品测试的合成提案和API夹具；不是原52段通用步骤DSL或任意模型回包注入器。 A2保留15组；ADD47纳入Page v3 golden后共53来源，更新Worker真实展开名、已迁移夹具及owner4974的真实phone/route机制说明；版本门不改。映射与哈希不等于执行，owner显式skip仍按原runner为NOT_RUN。 ADD47恢复四条延后检查并补维护增量边界，全部仍须运行，恢复active不等于通过。",
+  "scope": "Fixed 15 groups of synthetic proposal and API fixtures compiled into real product tests; not the original 52-segment generic step DSL or an arbitrary model-response injector. A2 retains 15 groups; after ADD47 incorporates the Page v3 golden, there are 53 sources total, updating the Worker's real expanded name, migrated fixtures, and owner4974's real phone/route mechanism description; the version gate is unchanged. Mapping and hashing are not execution; an explicit owner skip remains NOT_RUN per the original runner. ADD47 restores the four deferred checks and adds maintenance incremental boundaries; all must still run; restoring active does not mean passing.",
   "suites": {
     "sdk": {
       "cwd": "packages/dsh_client",
@@ -52,7 +52,7 @@
   "cases": [
     {
       "id": 1,
-      "title": "旧手记迁入、严格快照和有据清理",
+      "title": "Legacy note import, strict snapshot, and evidence-based cleanup",
       "original_ids": [
         "07-48"
       ],
@@ -92,7 +92,7 @@
           "suite": "sdk",
           "name": "test/companion_migration_recovery_test.dart actual SDK HTTP migration resumes after one strict delete and SQLite reopen",
           "file": "packages/dsh_client/test/companion_migration_recovery_test.dart",
-          "scope": "实际 SDK + loopback HTTP；不是实际远程 Host。"
+          "scope": "Real SDK + loopback HTTP; not a real remote Host."
         },
         {
           "id": "lost-ack-fresh-proof",
@@ -120,13 +120,13 @@
         }
       ],
       "limits": [
-        "不含真实手机/主机部署；模拟网络与临时 SQLite 使用产品清理 API。"
+        "Does not include real phone/host deployment; simulated network and temporary SQLite use the product cleanup API."
       ],
       "required_gaps": []
     },
     {
       "id": 2,
-      "title": "只说一次、原时与退出恢复",
+      "title": "Say It Once, Original Time, and Exit Recovery",
       "original_ids": [
         "07-37",
         "07-52",
@@ -145,7 +145,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart durable source and ordered queue source save failure rolls back the message and sequence before any request can leave",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "存储事务失败；此测试没有真实 Page 发送器。"
+          "scope": "Storage transaction failure; this test has no real Page sender."
         },
         {
           "id": "editing-preserves-original-clock",
@@ -164,21 +164,21 @@
           "suite": "app",
           "name": "test/companion/companion_memory_input_test.dart escaped input fits the actual SDK envelope and preserves the original clock and text",
           "file": "app/test/companion/companion_memory_input_test.dart",
-          "scope": "真实 phone Messages 完整 UTF-8 body（system/messages/tools/转义）与原 estimator/reservation，source 原文/原时刻保持；正例 escaped 重复128，超长 whitespace/emoji 原规模不变且零请求。稳定名称中的 SDK 字样不表示仍测旧 Host JSON operations 协议；NOT_RUN。"
+          "scope": "Real phone Messages full UTF-8 body (system/messages/tools/escaped) and original estimator/reservation, source original text/original timestamp preserved; positive case escaped repeated 128, oversized whitespace/emoji unchanged in original scale and zero requests. The SDK wording in the stable name does not mean it still tests the old Host JSON operations protocol; NOT_RUN."
         },
         {
           "id": "owner-reopen",
           "suite": "app",
           "name": "test/companion/companion_memory_lifecycle_test.dart one path gives one owner across visits, and an ordinary container restart reopens its archive",
           "file": "app/test/companion/companion_memory_lifecycle_test.dart",
-          "scope": "原 owner/container 重开正文与名称保留，真实 SQLite 路径和唯一 owner；同文件前两维护例另迁 actual Light/Owner/Worker，未执行。"
+          "scope": "Original owner/container reopen body and name preserved, real SQLite path and unique owner; the first two maintenance cases in the same file were separately migrated to actual Light/Owner/Worker and not executed."
         },
         {
           "id": "dispose-keeps-late-receipt",
           "suite": "app",
           "name": "test/companion/companion_memory_lifecycle_test.dart ordinary light chat drains its real SSE finally receipt before owner disposal closes SQLite",
           "file": "app/test/companion/companion_memory_lifecycle_test.dart",
-          "scope": "原普通 light chat 真实 SSE finally/owner disposal 断言保持。新维护取消例只保存已见 usage，未见 final 不伪造；未监听 controller 的 teardown 显式消费后关闭，全部 NOT_RUN。"
+          "scope": "Original ordinary light chat real SSE finally/owner disposal assertions preserved. The new maintenance cancellation case only saves usage already seen and does not fabricate a final if none was seen; teardown of a controller that was not listened to is closed after explicit consumption; all NOT_RUN."
         },
         {
           "id": "page-save-failure-no-post-2",
@@ -199,14 +199,14 @@
           "suite": "app",
           "name": "test/companion/companion_memory_dates_replay_test.dart fixture 2 original time crosses midnight in actual extraction POST and usage receipt",
           "file": "app/test/companion/companion_memory_dates_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker 与 maintenance tools、实际 phone Messages body/每 HTTP receipt；event_time 结构由原校验器校验，首 source 的 said_at_utc/offset_minutes/原 wording 与 processed_at_utc 分开断言。编辑保原时、独立新源另定日期；固定回包不证明模型会理解日期，未运行时区/native/后台调度。"
+          "scope": "Real SQLite/Owner/Worker and maintenance tools, actual phone Messages body/per-HTTP receipt; event_time structure is validated by the original validator; the first source's said_at_utc/offset_minutes/original wording and processed_at_utc are asserted separately. Editing preserves the original time, and an independent new source sets a different date; a fixed response does not prove the model understands dates, and timezone/native/background scheduling were not run."
         },
         {
           "id": "monday-edit-vs-wednesday-new-statement-2",
           "suite": "app",
           "name": "test/companion/companion_memory_dates_replay_test.dart fixture 2 editing Monday text keeps Tuesday while a new Wednesday source stores Thursday",
           "file": "app/test/companion/companion_memory_dates_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker 与 maintenance tools、实际 phone Messages body/每 HTTP receipt；event_time 结构由原校验器校验，首 source 的 said_at_utc/offset_minutes/原 wording 与 processed_at_utc 分开断言。编辑保原时、独立新源另定日期；固定回包不证明模型会理解日期，未运行时区/native/后台调度。"
+          "scope": "Real SQLite/Owner/Worker and maintenance tools, actual phone Messages body/per HTTP receipt; the event_time structure is validated by the original validator, and the first source's said_at_utc/offset_minutes/original wording are asserted separately from processed_at_utc. Editing preserves original time; independent new sources get their own date; a fixed response does not prove the model understands dates, and time zone/native/background scheduling was not run."
         },
         {
           "id": "ui-merged-lines-stable-source-ids-1",
@@ -220,31 +220,31 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart ADD46 character extraction completes two remembered originals with a fully metered continuation",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实Owner/Worker/SQLite/HTTP工具续轮，保两条原话、原始时刻、完整proof、每次完整wire估算预留与独立结算；不替代Page/Log/重开回归，固定SSE非真模型，NOT_RUN。"
+          "scope": "Real Owner/Worker/SQLite/HTTP tool continuation round, preserving two original utterances, original times, complete proof, full wire estimate reservation and independent settlement for each request; it does not replace Page/Log/reopen regression; fixed SSE is not a real model; NOT_RUN."
         },
         {
           "id": "worker-maintenance-increment-6500",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart ADD47 maintenance continuation input 6500 keeps full accounting and a bounded increment",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "沿现有estimate注入口，首体5500，续体6500可发且完整预留/11501因新增6001不发。受控估算器边界回归，不是真provider成本或实际预算观测；真实HTTP替身、工具、SQLite及usage路径，NOT_RUN。"
+          "scope": "Using the existing estimate injection point, first body 5500, continuation body 6500 can be sent with full reservation/11501 is not sent because it adds 6001. Controlled estimator boundary regression, not real provider cost or actual budget observation; real HTTP stub, tools, SQLite, and usage path; NOT_RUN."
         },
         {
           "id": "worker-maintenance-increment-11501",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart ADD47 maintenance continuation input 11501 keeps full accounting and a bounded increment",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "沿现有estimate注入口，首体5500，续体6500可发且完整预留/11501因新增6001不发。受控估算器边界回归，不是真provider成本或实际预算观测；真实HTTP替身、工具、SQLite及usage路径，NOT_RUN。"
+          "scope": "Using the existing estimate injection point, first body 5500, continuation body 6500 can be sent with full reservation/11501 is not sent because it adds 6001. Controlled estimator boundary regression, not real provider cost or actual budget observation; real HTTP stub, tools, SQLite, and usage path; NOT_RUN."
         }
       ],
       "limits": [
-        "当前Log真实行为是连续同说话人只显示一次名字，正文仍为独立行；不声称产品有另一种拼成单行的UI功能。"
+        "Current real Log behavior is that consecutive utterances from the same speaker show the name only once; the body still remains on separate lines; it does not claim the product has another UI feature that merges them into a single line."
       ],
       "required_gaps": []
     },
     {
       "id": 3,
-      "title": "门槛、完整无工具结果、有限失败收尾和超长放行",
+      "title": "Thresholds, complete no-tool results, bounded failure wrap-up, and overlong pass-through",
       "original_ids": [
         "07-38",
         "07-39",
@@ -274,14 +274,14 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 a complete no-tool answer processes the exact original sources and preserves provider usage",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "A2 Messages 完整无工具 end_turn：实际原话/原时刻、整 body reservation、event done、原始 start/final usage；不造维护聊天。不是旧 JSON operations 包装。"
+          "scope": "A2 Messages complete no-tool end_turn: actual original utterances/original times, whole body reservation, event done, original start/final usage; does not fabricate maintenance chat. Not the old JSON operations wrapper."
         },
         {
           "id": "two-invalid-stable-batch",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 a failed held extract keeps captured and newer sources for the next request",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实 held extract 捕获 u1 后提交 u2；一次损坏 tool 参数后两条原事件都保持 pending，下一次整理用独立 parent/receipt 一起完成；不在失败机会内自动重试，也不是 Page 新提交取消集成。"
+          "scope": "Real held extract captures u1 then submits u2; after one corrupted tool parameter, both original events stay pending, and the next consolidation completes them together with an independent parent/receipt; it does not automatically retry within the failure opportunity, nor is it a Page new submission canceling integration."
         },
         {
           "id": "wait-does-not-spend-format",
@@ -294,7 +294,7 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 incomplete keeps its actual usage and cannot complete source processing",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "精确 incomplete 展开：已发非完整维护不能标 done；原事件 pending、format_failures=0，下一次整理在完整响应后标 done。该展开未单独逐字比较 raw_usage；实际 raw 对象由 complete-empty-worker/sse-to-stored-raw 的真实分支核。"
+          "scope": "Exact incomplete expansion: a dispatched incomplete maintenance cannot be marked done; the original event remains pending, format_failures=0, and the next consolidation is marked done after a complete response. This expansion does not separately compare raw_usage word for word; the actual raw object is checked by the real branches of complete-empty-worker/sse-to-stored-raw."
         },
         {
           "id": "same-complete-reply-once",
@@ -322,14 +322,14 @@
         }
       ],
       "limits": [
-        "推进模拟时钟只提供运行机会；没有操作系统两分钟准时后台调度或一期长文分片承诺。",
-        "原低层SDK格式/队列兼容检查不代表A2 Worker仍执行两次格式重试；A2的已派发不完整终态见各active check scope。"
+        "Advancing the simulated clock only provides run opportunities; there is no promise of OS two-minute punctual background scheduling or phase-one long-text chunking.",
+        "The original low-level SDK format/queue compatibility check does not mean the A2 Worker still performs two format retries; for A2's dispatched incomplete terminal state, see each active check scope."
       ],
       "required_gaps": []
     },
     {
       "id": 4,
-      "title": "纠正、取消、旧编辑与本人改口",
+      "title": "Corrections, cancellation, old edits, and user retractions",
       "original_ids": [
         "07-21",
         "07-27",
@@ -355,14 +355,14 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart current values and atomic proposal commit editing an old statement cannot undo a later independent current value",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "已明确 target_id 的同事项 replace；不证明所有 targetless create 的一般语义资格。"
+          "scope": "Replace for the same item with an explicit target_id; does not prove the general semantic eligibility of all targetless creates."
         },
         {
           "id": "literal-create-after-manual-true",
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart current values and atomic proposal commit A3 create without proposed keywords cannot bypass a later manual value (true)",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "有限字面锚；独立无交集事实保留。",
+          "scope": "Limited literal anchor; independent disjoint facts are preserved.",
           "source_template": "A3 create without proposed keywords cannot bypass a later manual value ($manualBeforeClaim)"
         },
         {
@@ -370,7 +370,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart current values and atomic proposal commit A3 create without proposed keywords cannot bypass a later manual value (false)",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "有限字面锚；独立无交集事实保留。",
+          "scope": "Limited literal anchor; independent disjoint facts are preserved.",
           "source_template": "A3 create without proposed keywords cannot bypass a later manual value ($manualBeforeClaim)"
         },
         {
@@ -403,7 +403,7 @@
           "suite": "app",
           "name": "test/companion/companion_stream_state_test.dart fixture 4 a composer correction retires a late full reply before speech and last-line writes",
           "file": "app/test/companion/companion_stream_state_test.dart",
-          "scope": "新 owner 的实际 Page/phone Agent/SQLite/voice-widget channel 边界，固定 Messages/模型 revise 工具与迟到回复；保原名称，不能仍称旧 Host ChatController 帧机制。无 provider/native 执行证明。"
+          "scope": "The actual Page/phone Agent/SQLite/voice-widget channel boundary of the new owner, pinning Messages/model revise tools and late replies; keeps the original name and must not still be called the old Host ChatController frame mechanism. No provider/native execution proof."
         },
         {
           "id": "writing-group-vs-explicit-preference-change-1",
@@ -421,13 +421,13 @@
         }
       ],
       "limits": [
-        "一般targetless同事项仍BLOCKED_SCOPE；本组有限断言通过不关闭该要求，不把它记为NOT_APPLICABLE。"
+        "General targetless same-item cases remain BLOCKED_SCOPE; the limited assertions passing in this group do not close that requirement, and it is not recorded as NOT_APPLICABLE."
       ],
       "required_gaps": []
     },
     {
       "id": 5,
-      "title": "少提、禁提、忘记与旧序号分界",
+      "title": "Less, Never, Forget, and Old-Sequence Boundary",
       "original_ids": [
         "07-16",
         "07-17",
@@ -446,7 +446,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart immediate controls and deletion forget removes controlled working copies, retains disjoint proof and cuts global history through the command",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "此测试先占满辅助额度，控制不发新请求；被忘目标的复合旧源编辑后仍排除，无关 waiting 保持 pending 并与 after 一起重新抽取；聊天历史仍按全局边界过滤。"
+          "scope": "This test first exhausts the auxiliary budget so the control sends no new request; after the composite old source of the forgotten target is edited it is still excluded, unrelated waiting stays pending and is re-extracted together with after; chat history is still filtered by the global boundary."
         },
         {
           "id": "forget-raw-delete-independent-proof",
@@ -459,7 +459,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart durable source and ordered queue model history cutoff leaves unrelated pending extraction intact across rooms",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "此条用 SQL 单独设模型历史边界；未被删除的 pending 原话及其编辑仍可抽取。真正控制事务由同组另外测试覆盖。"
+          "scope": "This case sets the model history boundary separately with SQL; pending original utterances that were not deleted and their edits can still be extracted. The actual control transaction is covered by another test in the same group."
         },
         {
           "id": "controlled-create-never",
@@ -509,371 +509,371 @@
           "suite": "app",
           "name": "test/companion/companion_memory_control_replay_test.dart fixture 5 never survives editing old mixed source across reopen and all three actual request paths",
           "file": "app/test/companion/companion_memory_control_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance 与 Messages tool_use/tool_result 续轮、原 light chat/usage；持续 never、显式公开 normal 解除、旧源 cutoff/重开/独立证明断言保留。卡写通过真实工具；本卡正文只匹配 exact character 域。固定模型回包，不是 Page 的控制意图识别或自然语义运行证明。"
+          "scope": "Real SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance and Messages tool_use/tool_result continuation turns, original light chat/usage; persistent never, explicit public normal release, old-source cutoff/reopen/independent-proof assertions retained. Card writes go through real tools; this card's body only matches the exact character domain. Fixed model responses; not a proof of Page control-intent recognition or natural-language semantic execution."
         },
         {
           "id": "never-old-mixed-edit-all-three-outbounds-2",
           "suite": "app",
           "name": "test/companion/companion_memory_control_replay_test.dart fixture 5 forget keeps the edited old source out but admits a new source across all three actual request paths",
           "file": "app/test/companion/companion_memory_control_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance 与 Messages tool_use/tool_result 续轮、原 light chat/usage；持续 never、显式公开 normal 解除、旧源 cutoff/重开/独立证明断言保留。卡写通过真实工具；本卡正文只匹配 exact character 域。固定模型回包，不是 Page 的控制意图识别或自然语义运行证明。"
+          "scope": "Real SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance and Messages tool_use/tool_result continuation turns, original light chat/usage; persistent never, explicit public normal release, old-source cutoff/reopen/independent-proof assertions retained. Card writes go through real tools; this card's body only matches the exact character domain. Fixed model responses; not a proof of Page control-intent recognition or natural-language semantic execution."
         },
         {
           "id": "never-old-mixed-edit-all-three-outbounds-3",
           "suite": "app",
           "name": "test/companion/companion_memory_control_replay_test.dart fixture 5 natural normal command releases the saved control before new source extraction and actual chat",
           "file": "app/test/companion/companion_memory_control_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance 与 Messages tool_use/tool_result 续轮、原 light chat/usage；持续 never、显式公开 normal 解除、旧源 cutoff/重开/独立证明断言保留。卡写通过真实工具；本卡正文只匹配 exact character 域。固定模型回包，不是 Page 的控制意图识别或自然语义运行证明。"
+          "scope": "Real SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance and Messages tool_use/tool_result continuation turns, original light chat/usage; persistent never, explicit public normal release, old-source cutoff/reopen/independent-proof assertions retained. Card writes go through real tools; this card's body only matches the exact character domain. Fixed model responses; not a proof of Page control-intent recognition or natural-language semantic execution."
         },
         {
           "id": "control-anchor-lifecycle-1",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart less control survives sole-proof withdrawal and restart without becoming fact evidence",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is separated from fact evidence; deletion after editing is separately listed as the R16 real lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-2",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart never control survives sole-proof withdrawal and restart without becoming fact evidence",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is separated from fact evidence; deletion after editing is separately listed as the R16 real lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-3",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart reaffirming and switching less or never retains proved anchors until explicit normal",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is separated from fact evidence; deletion after editing is separately listed as the R16 real lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-4",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart control-only anchors do not make a forgotten fact or cancelled plan target",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-5",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart two saved control topics with the same literal anchor remain ambiguous",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-6",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart a generated card cannot widen the saved control vocabulary to an independent fact",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-7",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart forget deletes the final controlled topic and its anchors (raw=false)",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-8",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart forget deletes the final controlled topic and its anchors (raw=true)",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-9",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart deleting the original proved source also deletes its final controlled topic",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-10",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart a real v8 upgrade recovers only the still-proved vocabulary of existing controls",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-11",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart a damaged v8 control does not invent lost anchors from withdrawn fact text",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "control-anchor-lifecycle-12",
           "suite": "sdk",
           "name": "test/companion_memory_control_anchor_test.dart merging two less topics preserves both explicit control vocabularies",
           "file": "packages/dsh_client/test/companion_memory_control_anchor_test.dart",
-          "scope": "控制元数据与事实证明分离；编辑后删除另列R16真实生命周期回归。"
+          "scope": "Control metadata is kept separate from fact proof; post-edit deletion is separately covered by the R16 real-lifecycle regression."
         },
         {
           "id": "edited-source-cleanup-1",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart deleting an edited original removes its withdrawn facts and final control while preserving independent coffee",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-2",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart an edited member withdraws its whole AND proof and deleting the other original cleans the card",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-3",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart deleting a historical source keeps a complete independent OR proof",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-4",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart merge transfers the removed card cleanup identity before its cascade",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-5",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart replace and a separately sourced past sentence keep only their own new source identities",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-6",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart an explicit correction replaces its cleanup source as well as its factual proof",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-7",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart manual current wording is independent of the former automatic source",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-8",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart exact withdrawn forget deletes one fact and only deletes its original when requested (raw=false)",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-9",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart exact withdrawn forget deletes one fact and only deletes its original when requested (raw=true)",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-10",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart an active and withdrawn fact with the same full sentence are two ambiguous forget targets",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-11",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart withdrawn cleanup wording does not become a cancellation correction or topic-word forget target",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-12",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart real v9 migration backfills current identities before a later edit and raw deletion",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-13",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart lost v9 original identity cannot be invented or reported as a successful raw deletion",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-14",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart v9 partial OR history backfill does not invent its previously removed source edge",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-15",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart partial legacy OR loss rejects natural raw forget without deleting cards sources or recording success",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-16",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart merge preserves incomplete history and pinning cannot certify it",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relation closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost legacy history must not be recovered by guessing."
         },
         {
           "id": "edited-source-cleanup-17",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a replace with its own new basis can replace incomplete legacy history",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-18",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a correct with its own new basis can replace incomplete legacy history",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-19",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a manual with its own new basis can replace incomplete legacy history",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-20",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart same-body replace preserves cleanup history when legacy uncertainty is false",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-21",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart same-body correct preserves cleanup history when legacy uncertainty is false",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-22",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart same-body replace preserves cleanup history when legacy uncertainty is true",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-23",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart same-body correct preserves cleanup history when legacy uncertainty is true",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-24",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a manual label cannot bypass an incomplete source history",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-25",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart legacy imported manual values without phone sources have complete local cleanup history",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-26",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart raw forget checks a copied-proof card that will lose its last group (legacy=false)",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-27",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart raw forget checks a copied-proof card that will lose its last group (legacy=true)",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-28",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a copied-proof card with independent G4 stays outside raw cleanup even with legacy=false",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be run, and lost legacy history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-29",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a copied-proof card with independent G4 stays outside raw cleanup even with legacy=true",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-30",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart a newly selected raw source expands cleanup through a second nonliteral proof-dependent card",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-31",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart raw forget rejects incomplete legacy history anywhere in the literal deletion closure",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-32",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart raw forget follows a new withdrawn composite identity when its current original still contains the root sentence",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-33",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart unproved historical AND contribution refuses raw cleanup without deleting its independent source",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-34",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart fresh complete AND cleanup preserves the independent Y message and card",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-35",
           "suite": "sdk",
-          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with 。 keeps its lost role through a new AND proof and merge",
+          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with . keeps its lost role through a new AND proof and merge",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-36",
           "suite": "sdk",
-          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with ！ keeps its lost role through a new AND proof and merge",
+          "name": "test/companion_memory_delete_lineage_test.dart a reused historical source with ! keeps its lost role through a new AND proof and merge",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-37",
           "suite": "sdk",
           "name": "test/companion_memory_delete_lineage_test.dart editing another AND member marks an unchanged source even when it already has a separate Y role",
           "file": "packages/dsh_client/test/companion_memory_delete_lineage_test.dart",
-          "scope": "新v10有限关系闭包已独立源码推导；真实存储/重开/迁移/AND-OR/manual测试仍须执行，旧丢失历史不得猜恢复。"
+          "scope": "The new v10 finite relationship closure has been independently derived from source; real storage/reopen/migration/AND-OR/manual tests still must be executed, and lost old history must not be guessed or restored."
         },
         {
           "id": "edited-source-cleanup-outbounds",
           "suite": "app",
           "name": "test/companion/companion_memory_control_replay_test.dart fixture 16 deleting edited raw source removes withdrawn facts before extraction consolidation and actual chat",
           "file": "app/test/companion/companion_memory_control_replay_test.dart",
-          "scope": "真实 SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance 与 Messages tool_use/tool_result 续轮、原 light chat/usage；持续 never、显式公开 normal 解除、旧源 cutoff/重开/独立证明断言保留。卡写通过真实工具；本卡正文只匹配 exact character 域。固定模型回包，不是 Page 的控制意图识别或自然语义运行证明。"
+          "scope": "Real SQLite/Owner/Worker/CompanionAgentMemoryTools.maintenance and Messages tool_use/tool_result continuation turns, original light chat/usage; persistent never, explicit public normal release, old source cutoff/reopen/independent proof assertions remain. Card writes go through real tools; this card's body only matches the exact character domain. Fixed model responses; not proof of Page's control-intent recognition or natural semantic execution."
         }
       ],
       "limits": [],
@@ -881,7 +881,7 @@
     },
     {
       "id": 6,
-      "title": "现实与故事、手工置顶不作归属证明",
+      "title": "Reality and story; manual pinning is not proof of attribution",
       "original_ids": [
         "07-11",
         "07-44",
@@ -934,13 +934,13 @@
         }
       ],
       "limits": [
-        "ADD04覆盖旧手记归属规则：App旧手记一律real。generic SDK未确认行与显式story行仍测过滤，不把它们冒充owner旧手记迁入结果。"
+        "ADD04 covers the legacy-note ownership rule: App legacy notes are always real. Generic SDK unconfirmed lines and explicit story lines are still tested for filtering; they are not passed off as owner legacy notes when migrated into results."
       ],
       "required_gaps": []
     },
     {
       "id": 7,
-      "title": "两遍选择、空块和实例绑定",
+      "title": "Two-pass selection, empty blocks, and instance binding",
       "original_ids": [
         "07-42",
         "07-45",
@@ -1001,7 +1001,7 @@
           "suite": "app",
           "name": "test/companion/companion_page_test.dart page light mode selected phone memories travel beside this request, outside her stable persona",
           "file": "app/test/companion/companion_page_test.dart",
-          "scope": "隔离修正：明示关键词点心正例，再发零命中下一请求；两次实际轻量HTTP请求体，MockClient边界。"
+          "scope": "Isolation fix: explicitly mention the keyword snack positive example, then send a zero-hit next request; two actual lightweight HTTP request bodies, MockClient boundary."
         },
         {
           "id": "exact-request-id-prepare",
@@ -1045,63 +1045,63 @@
           "suite": "engine",
           "name": "actual main loop sends the exact phone JSON once, then zero times for empty; Session keeps original humans",
           "file": "runtime/tests/companion-phone-memory-integration.test.mjs",
-          "scope": "真实锁定engine与实际adapter POST；供应商HTTP回包合成，DSH_PREFIX缺失必须NOT_RUN。"
+          "scope": "Real locked engine and actual adapter POST; provider HTTP response synthesized; missing DSH_PREFIX must be NOT_RUN."
         },
         {
           "id": "actual-engine-boundary-2",
           "suite": "engine",
           "name": "actual unmarked auxiliary LlmRuntime calls cannot inherit an active phone selection",
           "file": "runtime/tests/companion-phone-memory-integration.test.mjs",
-          "scope": "真实锁定engine与实际adapter POST；供应商HTTP回包合成，DSH_PREFIX缺失必须NOT_RUN。"
+          "scope": "Real locked engine and actual adapter POST; provider HTTP response synthesized; missing DSH_PREFIX must be NOT_RUN."
         },
         {
           "id": "actual-engine-boundary-3",
           "suite": "engine",
           "name": "control received during actual provider credential await prevents the physical POST",
           "file": "runtime/tests/companion-phone-memory-integration.test.mjs",
-          "scope": "真实锁定engine与实际adapter POST；供应商HTTP回包合成，DSH_PREFIX缺失必须NOT_RUN。"
+          "scope": "Real locked engine and actual adapter POST; provider HTTP response synthesized; missing DSH_PREFIX must be NOT_RUN."
         },
         {
           "id": "actual-engine-boundary-4",
           "suite": "engine",
           "name": "actual Session replay and compaction contain no request-only phone selection",
           "file": "runtime/tests/companion-phone-memory-integration.test.mjs",
-          "scope": "真实锁定engine与实际adapter POST；供应商HTTP回包合成，DSH_PREFIX缺失必须NOT_RUN。"
+          "scope": "Real locked engine and actual adapter POST; provider HTTP response synthesized; missing DSH_PREFIX must be NOT_RUN."
         },
         {
           "id": "actual-engine-lifecycle-1",
           "suite": "engine",
           "name": "fixture 7 shared golden reaches actual engine bytes and same HTTP entry rejects a replaced actual Agent",
           "file": "runtime/tests/companion-phone-memory-replay.test.mjs",
-          "scope": "同一shared golden；实际dispose/recreate及两OS子进程snapshot/seed，不等于完整WebHost自动磁盘恢复。"
+          "scope": "Same shared golden; actual dispose/recreate and two-OS subprocess snapshot/seed, not equivalent to full WebHost automatic disk recovery."
         },
         {
           "id": "actual-engine-lifecycle-2",
           "suite": "engine",
           "name": "fixture 7 actual process restart rejects old instance and never restores phone data into final requests",
           "file": "runtime/tests/companion-phone-memory-replay.test.mjs",
-          "scope": "同一shared golden；实际dispose/recreate及两OS子进程snapshot/seed，不等于完整WebHost自动磁盘恢复。"
+          "scope": "Same shared golden; actual dispose/recreate and two-OS subprocess snapshot/seed, not equivalent to full WebHost automatic disk recovery."
         },
         {
           "id": "B03-companion_host_memory_transport_test-1",
           "suite": "app",
           "name": "test/companion/companion_host_memory_transport_test.dart B03 full followup uses the real auxiliary HTTP and ledger",
           "file": "app/test/companion/companion_host_memory_transport_test.dart",
-          "scope": "实际 worker.followup/Host auxiliary HTTP/原 SQLite 收据与原 B03 入口；本文件迁移不把 A2 手机维护伪装为 Host extract。固定网络边界，不是实际 Host/provider/native 或完整 Page 运行成绩。"
+          "scope": "Actual worker.followup/Host auxiliary HTTP/original SQLite receipt and original B03 entry; this file migration does not disguise A2 phone maintenance as Host extract. Fixed network boundary, not an actual Host/provider/native or full Page run result."
         },
         {
           "id": "B03-companion_host_memory_transport_test-2",
           "suite": "app",
           "name": "test/companion/companion_host_memory_transport_test.dart B03 full followup old-host rejection is silent",
           "file": "app/test/companion/companion_host_memory_transport_test.dart",
-          "scope": "实际 worker.followup/Host auxiliary HTTP/原 SQLite 收据与原 B03 入口；本文件迁移不把 A2 手机维护伪装为 Host extract。固定网络边界，不是实际 Host/provider/native 或完整 Page 运行成绩。"
+          "scope": "Actual worker.followup/Host auxiliary HTTP/original SQLite receipt and original B03 entry; this file migration does not disguise A2 phone maintenance as Host extract. Fixed network boundary, not an actual Host/provider/native or full Page run result."
         },
         {
           "id": "B03-full-page-1",
           "suite": "app",
           "name": "test/companion/companion_stream_state_test.dart full Page drafts its actual followup through the phone memory route, covered=false",
           "file": "app/test/companion/companion_stream_state_test.dart",
-          "scope": "真实 full Page→Owner→Worker→phone Messages followup→SQLite 收据；当前可见房间实际呈现一次，Host discovery/posts 为零。固定 HTTP 回包；不声称仍走旧 Host auxiliary，也不证明模型语义或原生播放。"
+          "scope": "Real full Page→Owner→Worker→phone Messages followup→SQLite receipt; the currently visible room actually renders once, Host discovery/posts are zero. Fixed HTTP response; does not claim it still uses the old Host auxiliary, nor prove model semantics or native playback."
         },
         {
           "id": "B03-sdk-transport-1",
@@ -1117,14 +1117,14 @@
         }
       ],
       "limits": [
-        "真实完整回答是否用对偏好属于live-answer，offline不评价语义或体验。",
-        "默认6与硬限12不意味着新增产品入口强行测12。"
+        "Whether a real complete answer uses the right preferences belongs to live-answer; offline does not evaluate semantics or experience.",
+        "The default 6 and hard limit 12 do not mean new product entry points should be forced to test 12."
       ],
       "required_gaps": []
     },
     {
       "id": 8,
-      "title": "原始用量、未知保留、重复回执和新请求",
+      "title": "Raw usage, unknown preservation, duplicate receipts, and new requests",
       "original_ids": [
         "07-39",
         "07-41",
@@ -1154,14 +1154,14 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 HTTP 401 configuration failure settles its sent receipt without a format retry",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "精确 HTTP 401 展开：sent_at/finished、原事件 pending、无即时格式重试；随后空 key 请求总数仍为1，配置恢复后新请求消费原来源。不是未派发零成本。"
+          "scope": "Exact HTTP 401 expansion: sent_at/finished, original event pending, no immediate format retry; afterwards the total number of empty-key requests is still 1, and after configuration recovery a new request consumes the original source. Not a zero-cost undispatched case."
         },
         {
           "id": "sse-to-stored-raw",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 a complete no-tool answer processes the exact original sources and preserves provider usage",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "与 case3 同一真实用例：final_usage 原对象、input_uncached=20、start_usage={input_tokens:900}，不累加。重复引用不算另一测试。"
+          "scope": "Same real case as case3: final_usage original object, input_uncached=20, start_usage={input_tokens:900}, not accumulated. Repeated references do not count as another test."
         },
         {
           "id": "receipt-idempotent",
@@ -1180,7 +1180,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart request receipts and rolling reservations ten real extraction attempts include retries and failures even when actual usage is zero",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "存储账本入口的多attempt/receipt规则；实际HTTP重试由本组另列engine测试观察。"
+          "scope": "Multi-attempt/receipt rules at the storage ledger entry point; actual HTTP retries are observed by a separate engine test in this group."
         },
         {
           "id": "late-cancelled-usage",
@@ -1193,7 +1193,7 @@
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart durable ordinary host chat receipts one prompt with two physical fetches keeps two exact raw receipts and no auxiliary reservation",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "存储账本入口的多attempt/receipt规则；实际HTTP重试由本组另列engine测试观察。"
+          "scope": "Multi-attempt/receipt rules at the storage ledger entry point; actual HTTP retries are observed by a separate engine test in this group."
         },
         {
           "id": "shared-root-no-double-charge",
@@ -1212,7 +1212,7 @@
           "suite": "app",
           "name": "test/companion/companion_host_memory_transport_test.dart selected generic provider can complete with unknown dispatch and raw usage",
           "file": "app/test/companion/companion_host_memory_transport_test.dart",
-          "scope": "保留实际 Host auxiliary/generic-provider 收据边界。A2维护不再借 Host worker.extract；本文件错误变体转实际 followup，保 uncertain/proven-unsent、raw usage、预算与零自动重试，8个原展开正文保持。不是全模式模型运行证明。"
+          "scope": "Preserves the actual Host auxiliary/generic-provider receipt boundary. A2 maintenance no longer borrows Host worker.extract; the error variants in this file become actual followups, preserving uncertain/proven-unsent, raw usage, budget, and zero automatic retries; the 8 originally expanded bodies are kept. This is not proof of a full-mode model run."
         },
         {
           "id": "owner-raw-retained",
@@ -1231,25 +1231,25 @@
           "suite": "engine",
           "name": "actual full-engine ordinary turn closes one physical receipt without writing accounting metadata or phone context into Session",
           "file": "runtime/tests/companion-chat-usage-integration.test.mjs",
-          "scope": "真正adapter HTTP调用和真实ReactLoop重试/工具续轮；合成供应商回包，未用真实账户。"
+          "scope": "Real adapter HTTP calls and real ReactLoop retries/tool continuation rounds; synthetic provider responses, no real account used."
         },
         {
           "id": "actual-engine-physical-receipt-2",
           "suite": "engine",
           "name": "actual ReactLoop retry and tool continuation remain enabled and produce three separate physical receipts",
           "file": "runtime/tests/companion-chat-usage-integration.test.mjs",
-          "scope": "真正adapter HTTP调用和真实ReactLoop重试/工具续轮；合成供应商回包，未用真实账户。"
+          "scope": "Real adapter HTTP calls and real ReactLoop retries/tool continuation rounds; synthetic provider responses, no real account used."
         }
       ],
       "limits": [
-        "供应商原始对象是合成fixture，不能充实际账单；generic normalized统计与原厂计费分项分开。",
-        "本模式外部调用应为0，但必须先有禁网guard证据；真实charged_amount仍null。"
+        "The provider's raw object is a synthetic fixture and cannot serve as an actual bill; generic normalized accounting is kept separate from the vendor's billing line items.",
+        "External calls in this mode should be 0, but there must first be offline-guard evidence; the real charged_amount remains null."
       ],
       "required_gaps": []
     },
     {
       "id": 9,
-      "title": "明确邀约与只有日期的计划",
+      "title": "Explicit invitations and date-only plans",
       "original_ids": [
         "07-25",
         "07-26"
@@ -1266,7 +1266,7 @@
           "suite": "sdk",
           "name": "test/companion_followup_store_test.dart current invitation, one presentation, original time wording limits stay in the complete invitation for generation; no local question is substituted",
           "file": "packages/dsh_client/test/companion_followup_store_test.dart",
-          "scope": "ADD06改为真实拟文，原话限制完整交给生成；不再用有限本地模板决定是否能开口。"
+          "scope": "ADD06 is changed to real drafting; the original wording limits are handed to generation in full; a limited local template no longer decides whether to speak."
         },
         {
           "id": "unknown-time-token-not-substring",
@@ -1365,147 +1365,147 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart B03 actual followup POST carries original invitation support and persona with a separate usage receipt",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-companion_invite_test-1",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 offline wording stays silent without a display debit or idle request loop",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-companion_invite_test-2",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 silent wording stays silent without a display debit or idle request loop",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-companion_invite_test-3",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 invalid wording stays silent without a display debit or idle request loop",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-companion_invite_test-4",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 max_tokens wording stays silent without a display debit or idle request loop",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-companion_invite_test-5",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 a later room visit can retry failed wording and show the new actual line",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics require separate evidence."
         },
         {
           "id": "B03-envelope-1",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope a single line is returned verbatim and silent is distinct from an empty line",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response structure/single line/question mark count; does not infer that structural validity means the model obeys all semantic constraints."
         },
         {
           "id": "B03-envelope-2",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects missing text",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response structure/single line/question mark count; does not infer that structural validity means the model obeys all semantic constraints."
         },
         {
           "id": "B03-envelope-3",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects extra topic authority",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-4",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects empty line",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-5",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects blank line",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-6",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects silent with words",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-7",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects unknown action",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-8",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects multiline",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-9",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects next line",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-10",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects unicode line break",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-11",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects two questions",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-12",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects control character",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-13",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects wrong text type",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-14",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope rejects array envelope",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         },
         {
           "id": "B03-envelope-15",
           "suite": "sdk",
           "name": "test/companion_memory_rules_test.dart 09s D followup response envelope prose or fenced JSON is not repaired into permission to speak",
           "file": "packages/dsh_client/test/companion_memory_rules_test.dart",
-          "scope": "只检查固定响应结构/单行/问号数量，不将结构合法推成模型遵守全部语义限制。"
+          "scope": "Only checks the fixed response envelope / single line / question-mark count; does not treat structural validity as the model obeying all semantic constraints."
         }
       ],
       "limits": [],
@@ -1513,7 +1513,7 @@
     },
     {
       "id": 10,
-      "title": "最后呈现检查深夜与审批占用",
+      "title": "Final presentation checks: late night and approval occupancy",
       "original_ids": [
         "07-30",
         "07-31"
@@ -1524,14 +1524,14 @@
           "suite": "app",
           "name": "test/companion/companion_signal_owner_test.dart last current callback crosses 23:00 and fresh staging rejects the ordinary signal",
           "file": "app/test/companion/companion_signal_owner_test.dart",
-          "scope": "实际owner，但候选为普通signal，不是存储captured followup。"
+          "scope": "Actual owner, but the candidate is an ordinary signal, not a stored captured followup."
         },
         {
           "id": "approval-between-offer-present",
           "suite": "app",
           "name": "test/companion/companion_initiative_test.dart approval arriving between offer and present prevents show without spending quota",
           "file": "app/test/companion/companion_initiative_test.dart",
-          "scope": "生产纯controller事件与quota；不是Page真实审批事件。"
+          "scope": "Production pure controller events and quota; not real Page approval events."
         },
         {
           "id": "ordinary-night-separate",
@@ -1562,63 +1562,63 @@
           "suite": "app",
           "name": "test/companion/companion_stream_state_test.dart fixture 10 a captured followup waits while the tasks page covers the room",
           "file": "app/test/companion/companion_stream_state_test.dart",
-          "scope": "真实 Page 捕获机会后打开实际 CompanionTasksPage；route 持续覆盖期间无 generation HTTP、无 presentation/展示扣额，原机会仍 pending。测试新的任务页覆盖机制，不声称生成了原房内真实 approval 卡；无模型或设备运行证明。"
+          "scope": "After a real Page captures an opportunity, it opens the actual CompanionTasksPage; while the route keeps covering, there is no generation HTTP and no presentation/display deduction, and the original opportunity remains pending. Tests the new task-page coverage mechanism; does not claim that a real approval card was generated in the original room; no model or device run proof."
         },
         {
           "id": "captured-followup-23-page-2",
           "suite": "app",
           "name": "test/companion/companion_stream_state_test.dart fixture 10 a captured followup is not shown after the actual clock reaches 23",
           "file": "app/test/companion/companion_stream_state_test.dart",
-          "scope": "实际 Page、捕获的 followup、注入生产时钟与 SQLite，真实时间越23后不呈现/不扣展示额；不声称该例生成房内 approval 卡。固定边界，NOT_RUN。"
+          "scope": "Actual Page, captured followup, injected production clock and SQLite; after real time passes 23:00 it is not presented and no presentation quota is deducted; does not claim this case generated an in-room approval card. Fixed boundary, NOT_RUN."
         },
         {
           "id": "B03-companion_signal_owner_test-1",
           "suite": "app",
           "name": "test/companion/companion_signal_owner_test.dart B03 preparation waits for the real quiet offer and reserves only after a fresh observation",
           "file": "app/test/companion/companion_signal_owner_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_signal_owner_test-2",
           "suite": "app",
           "name": "test/companion/companion_signal_owner_test.dart B03 failed preparation retires its offer so another real signal can present",
           "file": "app/test/companion/companion_signal_owner_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_signal_owner_test-3",
           "suite": "app",
           "name": "test/companion/companion_signal_owner_test.dart B03 leaving during preparation discards the completed wording without a reservation",
           "file": "app/test/companion/companion_signal_owner_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_invite_test-8",
           "suite": "app",
-          "name": "test/companion/companion_invite_test.dart B03 修琴取消了 arriving during generation fences the late wording but retains usage",
+          "name": "test/companion/companion_invite_test.dart B03 The instrument repair was canceled arriving during generation fences the late wording but retains usage",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_invite_test-9",
           "suite": "app",
-          "name": "test/companion/companion_invite_test.dart B03 以后别提修琴 arriving during generation fences the late wording but retains usage",
+          "name": "test/companion/companion_invite_test.dart B03 Do not mention the instrument repair again arriving during generation fences the late wording but retains usage",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-companion_invite_test-10",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 wording completed after 23:00 is not presented or spent",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model tone and semantics must be separately verified."
         },
         {
           "id": "B03-full-page-2",
           "suite": "app",
           "name": "test/companion/companion_stream_state_test.dart full Page drafts its actual followup through the phone memory route, covered=true",
           "file": "app/test/companion/companion_stream_state_test.dart",
-          "scope": "真实 full Page 先发 phone Messages followup，再由普通 Scaffold route 覆盖房间；迟到实际回包保留 receipt 而不显示/扣展示额。不是房内真实 approval 卡，也不是 Host auxiliary；固定 HTTP，NOT_RUN。"
+          "scope": "The real full Page first sends a phone Messages followup, then an ordinary Scaffold route overrides the room; a late actual response keeps the receipt without showing/deducting the display quota. It is not a real in-room approval card, nor a Host auxiliary; HTTP is fixed, NOT_RUN."
         }
       ],
       "limits": [],
@@ -1626,7 +1626,7 @@
     },
     {
       "id": 11,
-      "title": "沉默后不重问、展示前告别",
+      "title": "No re-asking after silence; farewell before display",
       "original_ids": [
         "07-32",
         "07-36"
@@ -1662,7 +1662,7 @@
           "suite": "app",
           "name": "test/companion/companion_initiative_owner_test.dart anything the person does first means no invitation this visit",
           "file": "app/test/companion/companion_initiative_owner_test.dart",
-          "scope": "原owner普通activation；不是具体告别句的Page路由。"
+          "scope": "Original owner ordinary activation; not a Page route for a specific farewell line."
         },
         {
           "id": "farewell-before-followup-presentation-1",
@@ -1726,7 +1726,7 @@
     },
     {
       "id": 12,
-      "title": "取消与时间未定的延期",
+      "title": "Cancellation and postponement with undetermined timing",
       "original_ids": [
         "07-27",
         "07-28"
@@ -1772,13 +1772,13 @@
         }
       ],
       "limits": [
-        "口语定位只覆盖已支持的明确词法/独立真实来源；一般同义表达不因此获保证。"
+        "Colloquial targeting covers only supported explicit lexical/standalone real sources; general synonymous expressions are not guaranteed by this."
       ],
       "required_gaps": []
     },
     {
       "id": 13,
-      "title": "合并同义预写提案并保留生日例外",
+      "title": "Merge synonymous prewritten proposals and preserve birthday exceptions",
       "original_ids": [
         "07-01",
         "07-02",
@@ -1836,13 +1836,13 @@
         }
       ],
       "limits": [
-        "冻结提案接收/拒绝可测；模型等义判断属live-merge，不计offline通过。"
+        "Frozen proposal acceptance/rejection is testable; model equivalence judgment is live-merge and does not count as an offline pass."
       ],
       "required_gaps": []
     },
     {
       "id": 14,
-      "title": "删后旧维护不复活、酒馆故事不成现实",
+      "title": "Deleted old maintenance stays gone, and tavern stories do not become reality",
       "original_ids": [
         "07-17",
         "07-18",
@@ -1855,14 +1855,14 @@
           "suite": "sdk",
           "name": "test/companion_memory_merge_test.dart fixture 14 deletes a source before the reply; restart and the next actual input omit it and roleplay",
           "file": "packages/dsh_client/test/companion_memory_merge_test.dart",
-          "scope": "这里next actual input是consolidationInput，不是最终聊天请求。"
+          "scope": "Here the next actual input is consolidationInput, not the final chat request."
         },
         {
           "id": "cancelled-late-worker-merge",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 extract and organize share the lane and cancellation preserves the original receipt",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实 Worker/SQLite/MockClient：held organize 时其它维护 idle；stop 加真实删原话后释放旧 merge，stale 且不回填，已发 receipt 收尾；无关 s3 保持 pending 并由下一次实际 extract 请求完成，聊天历史边界保留；不是 Page 取消集成。"
+          "scope": "Real Worker/SQLite/MockClient: while organize is held, other maintenance is idle; after stop plus actually deleting the original text, the old merge is released, is stale and is not backfilled, and the sent receipt is finalized; unrelated s3 stays pending and is completed by the next actual extract request, with the chat history boundary preserved; this is not Page cancellation integration."
         },
         {
           "id": "story-excluded-from-merge-evidence",
@@ -1885,13 +1885,13 @@
         }
       ],
       "limits": [
-        "酒馆scope=story的旧隔离合同仍保留；A2的真实our_story和diary另有产品入口，其角色/证明/删除机制由独立A2用例验收，不冒称本组旧15案例已经覆盖。"
+        "The old isolation contract for Tavern scope=story is still retained; A2's real our_story and diary have separate product entry points, and their role/proof/deletion mechanisms are verified by independent A2 cases; we do not claim that this group's old 15 cases already cover them."
       ],
       "required_gaps": []
     },
     {
       "id": 15,
-      "title": "没有变化不整理、滚动额度与不编结果",
+      "title": "No changes means no consolidation, rolling quota, and no invented outcomes",
       "original_ids": [
         "07-09",
         "07-40"
@@ -1908,56 +1908,56 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 safe exact local consolidation needs no credentials and an oversized model envelope leaves other cards untouched",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "保留原 oracle：真实相同有效 proof 两卡、无 key，经真实 Worker/Store 本地合一对，0 HTTP/0 cloud claim。另一独立非 exact 两卡遇真实完整 envelope 超额，保持两卡/0请求/0claim；不把不同文本直接并掉。"
+          "scope": "Keep the original oracle: two cards with genuinely identical valid proof, no key, are locally merged by the real Worker/Store as one pair, with 0 HTTP/0 cloud claim. Another independent non-exact pair of two cards encounters a genuinely complete envelope overage and remains two cards/0 requests/0 claim; different texts are not directly merged away."
         },
         {
           "id": "no-self-trigger-after-24h",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 organize does not trigger itself across an unchanged day but accepts a later day with real new sources",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "首轮覆盖已完整日后，模型 merge+续轮有2物理HTTP/1parent；无外部来源/卡变化再过86400001ms仍idle/仍2HTTP，含自己写入不自触发。随后真实新当日原话先idle、次日完整才增1HTTP/新parent。保留零云原oracle，不误把新完整日材料视为日期自触发。"
+          "scope": "After the first round covers an already complete day, the model merge + continuation round has 2 physical HTTP/1 parent; with no external source/card changes, after another 86400001 ms it is still idle/still 2 HTTP, including no self-trigger from its own writes. Then a real new same-day original utterance first stays idle, and only becomes complete the next day, adding 1 HTTP/new parent. Keep the zero-cloud original oracle, and do not mistakenly treat new complete-day material as a date self-trigger."
         },
         {
           "id": "new-change-still-one-per-window",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 organize uses completed tool results, one parent, and one receipt for each physical request",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "实际前一完整日源：merge+tool_result续轮2张不同receipt同1parent；pin外部变化不能在24h内领第二parent，跨86400001ms后才第3HTTP。A2日上限单位是实际parent机会，每物理HTTP独立收费，不冒称一天只能1HTTP。"
+          "scope": "Actual previous complete-day source: merge + tool_result continuation round has 2 different receipts under the same 1 parent; pinning an external change cannot claim a second parent within 24h, and only after 86400001 ms does the 3rd HTTP occur. A2's daily limit unit is the actual parent opportunity, and each physical HTTP is charged independently; do not claim that only 1 HTTP is allowed per day."
         },
         {
           "id": "bad-complete-no-auto-retry",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart A2 a sent malformed tool turn closes without an automatic format retry or mutation",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "实际完整工具帧而参数JSON损坏：waiting、两卡不变、child关闭、无自动格式重试；新原话仍pending/format0，不能把旧完整JSON提案协议当现执行入口。"
+          "scope": "An actual complete tool frame with corrupted parameter JSON: waiting, both cards unchanged, child closed, no automatic format retry; the new original utterance remains pending/format0, and the old complete JSON proposal protocol cannot be treated as the current execution entry point."
         },
         {
           "id": "common-token-reservation-chat-independent",
           "suite": "sdk",
           "name": "test/companion_memory_flow_test.dart request receipts and rolling reservations extraction and organization share token reservations, while chat retains a separate receipt",
           "file": "packages/dsh_client/test/companion_memory_flow_test.dart",
-          "scope": "真实预算API；未发送正常聊天。"
+          "scope": "Real budget API; no normal chat was sent."
         },
         {
           "id": "organize-wire-kind",
           "suite": "app",
           "name": "test/companion/companion_host_memory_transport_test.dart the organize ledger category uses the actual consolidate host wire kind",
           "file": "app/test/companion/companion_host_memory_transport_test.dart",
-          "scope": "保留原公开 Host transport 的 organize→consolidate wire-kind/ledger 检查；这是兼容 transport 边界，不声称 A2 当前 extract/organize Worker 走 Host。NOT_RUN。"
+          "scope": "Keep the original public Host transport's organize→consolidate wire-kind/ledger check; this is a compatibility transport boundary, and it does not claim that A2's current extract/organize Worker goes through Host. NOT_RUN."
         },
         {
           "id": "empty-archive-24h-no-cloud-1",
           "suite": "app",
           "name": "test/companion/companion_memory_idle_replay_test.dart fixture 15 empty archive makes no auxiliary HTTP request across 24 hours of opportunities",
           "file": "app/test/companion/companion_memory_idle_replay_test.dart",
-          "scope": "真实 Owner/Worker/maintenance tools/phone Messages。空库25机会（含0与24h）零 HTTP/receipt；非空先公开 Store 工具准备两卡，完成真实 extract 与完整日日 organize 各一 receipt，再跨24h25机会零新增。保零云原 oracle，不把尚未完成日材料混成无变化；固定 HTTP，NOT_RUN。"
+          "scope": "Real Owner/Worker/maintenance tools/phone Messages. An empty library with 25 opportunities (including 0 and 24h) has zero HTTP/receipt; a non-empty one first uses public Store tools to prepare two cards, completes one real extract and one complete-day organize receipt each, then across 24h and 25 opportunities has zero new additions. Keep the zero-cloud original oracle, and do not mix incomplete-day material into 'no changes'; fixed HTTP, NOT_RUN."
         },
         {
           "id": "empty-archive-24h-no-cloud-2",
           "suite": "app",
           "name": "test/companion/companion_memory_idle_replay_test.dart fixture 15 an examined unchanged archive makes no auxiliary HTTP request across 24 hours",
           "file": "app/test/companion/companion_memory_idle_replay_test.dart",
-          "scope": "真实 Owner/Worker/maintenance tools/phone Messages。空库25机会（含0与24h）零 HTTP/receipt；非空先公开 Store 工具准备两卡，完成真实 extract 与完整日日 organize 各一 receipt，再跨24h25机会零新增。保零云原 oracle，不把尚未完成日材料混成无变化；固定 HTTP，NOT_RUN。"
+          "scope": "Real Owner/Worker/maintenance tools/phone Messages. An empty library with 25 opportunities (including 0 and 24h) has zero HTTP/receipt; a non-empty one first uses public Store tools to prepare two cards, completes one real extract and one complete-day organize receipt each, then across 24h and 25 opportunities has zero new additions. Keep the zero-cloud original oracle, and do not mix incomplete-day material into 'no changes'; fixed HTTP, NOT_RUN."
         },
         {
           "id": "ordinary-chat-after-organize-limit-1",
@@ -1971,28 +1971,28 @@
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart B03 extraction and wording share one actual request lane while a late cancelled answer is still charged",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model wording and semantics must be verified separately."
         },
         {
           "id": "B03-companion_memory_worker_test-3",
           "suite": "app",
           "name": "test/companion/companion_memory_worker_test.dart B03 oversize whole input and an absent key never create a request or truncate evidence",
           "file": "app/test/companion/companion_memory_worker_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model wording and semantics must be verified separately."
         },
         {
           "id": "B03-companion_invite_test-6",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 absent credentials keep the current invitation pending without any HTTP",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "真实worker/owner/Page/transport与收据；仅最终HTTP/系统边界合成，模型口吻和语义须另取证。"
+          "scope": "Real worker/owner/Page/transport and receipts; only the final HTTP/system boundary is synthesized; model wording and semantics must be verified separately."
         },
         {
           "id": "B03-companion_invite_test-7",
           "suite": "app",
           "name": "test/companion/companion_invite_test.dart B03 actual auxiliary usage exhausting the shared output budget suppresses the Page wording POST",
           "file": "app/test/companion/companion_invite_test.dart",
-          "scope": "新 owner 单例后继沿真实 Owner/phone Messages maintenance 与实际独立 usage receipts 耗尽共享 output 预算，再真实房间观察 followup POST 被128预留门抑制。原名/预算 oracle 保留；固定回包，非模型/native运行。"
+          "scope": "The new owner singleton successor follows the real Owner/phone Messages maintenance and actual independent usage receipts to exhaust the shared output budget, then in a real room observes the followup POST being suppressed by the 128 reservation gate. Original name/budget oracle retained; fixed responses, not a model/native run."
         },
         {
           "id": "B03-sdk-ledger-1",
@@ -2020,7 +2020,7 @@
         }
       ],
       "limits": [
-        "无变化零云及安全exact本地合并继续有效。parent额度是上限而非每天必发；真实新完整日材料是允许的新任务。模型同义判断、设备后台时机与真实费用仍单独NOT_RUN。"
+        "Zero-cloud no-change and safe exact local merging remain in effect. The parent quota is an upper limit, not a required daily send; a genuinely new full-day material set is an allowed new task. Model synonym judgment, device background timing, and real cost remain separately NOT_RUN."
       ],
       "required_gaps": []
     }
@@ -2037,7 +2037,7 @@
         "status_at_inventory": "NOT_RUN"
       },
       "disposition": "SUPERSEDED_BY_ADDENDUM_04",
-      "reason": "owner手记页只保留改一改和忘掉；相应底层控制/收据仍另有真实检查。"
+      "reason": "The owner notes page only keeps edit and forget; the corresponding underlying controls/receipts still have separate real checks."
     },
     {
       "case_id": 4,
@@ -2050,7 +2050,7 @@
         "status_at_inventory": "NOT_RUN"
       },
       "disposition": "SUPERSEDED_BY_ADDENDUM_04",
-      "reason": "owner手记页只保留改一改和忘掉；相应底层控制/收据仍另有真实检查。"
+      "reason": "The owner notes page only keeps edit and forget; the corresponding underlying controls/receipts still have separate real checks."
     },
     {
       "case_id": 5,
@@ -2063,7 +2063,7 @@
         "status_at_inventory": "NOT_RUN"
       },
       "disposition": "SUPERSEDED_BY_ADDENDUM_04",
-      "reason": "owner手记页只保留改一改和忘掉；相应底层控制/收据仍另有真实检查。"
+      "reason": "The owner notes page keeps only Edit and Forget; the corresponding underlying controls/receipts still have separate real checks."
     },
     {
       "case_id": 6,
@@ -2076,7 +2076,7 @@
         "status_at_inventory": "NOT_RUN"
       },
       "disposition": "SUPERSEDED_BY_ADDENDUM_04",
-      "reason": "owner手记页只保留改一改和忘掉；相应底层控制/收据仍另有真实检查。"
+      "reason": "The owner notes page keeps only Edit and Forget; the corresponding underlying controls/receipts still have separate real checks."
     },
     {
       "case_id": 8,
@@ -2089,7 +2089,7 @@
         "status_at_inventory": "NOT_RUN"
       },
       "disposition": "SUPERSEDED_BY_ADDENDUM_04",
-      "reason": "owner手记页只保留改一改和忘掉；相应底层控制/收据仍另有真实检查。"
+      "reason": "The owner notes page keeps only Edit and Forget; the corresponding underlying controls/receipts still have separate real checks."
     },
     {
       "case_id": 3,
@@ -2100,7 +2100,7 @@
         "file": "app/test/companion/companion_memory_worker_test.dart"
       },
       "disposition": "A2_WIRE_ENVELOPE_ONLY_SUPERSEDED",
-      "reason": "旧schema2空operations包装退役；完整无工具结果完成真实源与原始收据的要求由同id active check保留。",
+      "reason": "The old schema2 empty-operations wrapper is retired; the requirement that a complete no-tool result commits the real source and raw receipt is retained by the same-id active check.",
       "replacement_check_id": "complete-empty-worker",
       "status": "HISTORICAL_SCOPE_NOT_EXECUTED"
     },
@@ -2113,7 +2113,7 @@
         "file": "app/test/companion/companion_memory_worker_test.dart"
       },
       "disposition": "A2_TWO_FORMAT_RETRY_POLICY_SUPERSEDED",
-      "reason": "A2不再自动两次JSON格式重试；已发不完整scope保守退休，不吞后提交u2的风险由同id真实held用例承接。",
+      "reason": "A2 no longer automatically retries the JSON format twice; an already-sent incomplete scope is conservatively retired, and the risk of not swallowing a later-submitted u2 is covered by a real held case with the same id.",
       "replacement_check_id": "two-invalid-stable-batch",
       "status": "HISTORICAL_SCOPE_NOT_EXECUTED"
     },
@@ -2126,7 +2126,7 @@
         "file": "app/test/companion/companion_memory_worker_test.dart"
       },
       "disposition": "A2_SENT_INCOMPLETE_RETIREMENT_SUPERSEDES_PENDING_RETRY",
-      "reason": "旧已派发缺stop继续pending规则改为维护scope skipped/maintenance_incomplete，不标processed、不自动重规划；实际原话和收据保留。",
+      "reason": "The old rule that a dispatched message missing stop stays pending is changed to maintaining scope skipped/maintenance_incomplete, without marking it processed or automatically replanning; the actual original message and receipt are preserved.",
       "replacement_check_id": "missing-stop-keeps-pending",
       "status": "HISTORICAL_SCOPE_NOT_EXECUTED"
     },
@@ -2139,7 +2139,7 @@
         "file": "app/test/companion/companion_memory_worker_test.dart"
       },
       "disposition": "A2_DAILY_UNIT_IS_PARENT_NOT_ONE_HTTP",
-      "reason": "旧一天一次物理整理请求改为一天一个真实parent工具机会；每HTTP仍独立receipt与总预算，新变化不能买第二parent的原风险保留。",
+      "reason": "The old one physical organize request per day is changed to one real parent tool opportunity per day; each HTTP still has an independent receipt and total budget, and the original risk that a new change cannot buy a second parent is retained.",
       "replacement_check_id": "new-change-still-one-per-window",
       "status": "HISTORICAL_SCOPE_NOT_EXECUTED"
     },
@@ -2152,7 +2152,7 @@
         "file": "app/test/companion/companion_memory_worker_test.dart"
       },
       "disposition": "A2_JSON_PROPOSAL_ENVELOPE_SUPERSEDED",
-      "reason": "旧完整JSON consolidation包装退役，保留已发坏工具参数不自动重试/不写卡的同id active check。",
+      "reason": "The old complete JSON consolidation wrapper is retired; the same-id active check is retained: already-sent bad tool arguments are not automatically retried and no card is written.",
       "replacement_check_id": "bad-complete-no-auto-retry",
       "status": "HISTORICAL_SCOPE_NOT_EXECUTED"
     },
@@ -2163,7 +2163,7 @@
         "suite": "app",
         "name": "test/companion/companion_stream_state_test.dart full Page drafts its actual followup through the selected auxiliary route, approval=false",
         "file": "app/test/companion/companion_stream_state_test.dart",
-        "scope": "真实full Page→owner→worker→HTTP→SDK收据；审批期间迟到拟文不得显示，明确固定最终HTTP peer。"
+        "scope": "Real full Page→owner→worker→HTTP→SDK receipts; a late draft during approval must not be displayed; explicitly pin the final HTTP peer."
       },
       "disposition": "OWNER_4974_PHONE_ROUTE_AND_TASKS_PAGE_COVERAGE_REPLACES_OLD_ENTRY",
       "reason": "Owner moved full-room wording to the phone route and approvals out of the room. Active check keeps its ID and describes actual covered-route assertions; it does not claim the former Host transport or in-room approval-card mechanism.",
@@ -2191,7 +2191,7 @@
         "suite": "app",
         "name": "test/companion/companion_stream_state_test.dart full Page drafts its actual followup through the selected auxiliary route, approval=true",
         "file": "app/test/companion/companion_stream_state_test.dart",
-        "scope": "真实full Page→owner→worker→HTTP→SDK收据；审批期间迟到拟文不得显示，明确固定最终HTTP peer。"
+        "scope": "Real full Page→owner→worker→HTTP→SDK receipt; late draft text during approval must not be displayed, explicitly pinning the final HTTP peer."
       },
       "disposition": "OWNER_4974_PHONE_ROUTE_AND_TASKS_PAGE_COVERAGE_REPLACES_OLD_ENTRY",
       "reason": "Owner moved full-room wording to the phone route and approvals out of the room. Active check keeps its ID and describes actual covered-route assertions; it does not claim the former Host transport or in-room approval-card mechanism.",
@@ -2203,8 +2203,8 @@
     {
       "case_id": 4,
       "status": "BLOCKED_SCOPE",
-      "reason": "所有 targetless create 的同主体同事项判定仍是已声明有限字面范围；已有 source 曾抽过也没有可用谱系硬保证。不可将显式 replace 测试扩称一般语义闭环。",
-      "settles_with": "真实同主体同事项反例能被生产写入规则阻挡的独立证据，或明确缩窄该一般语义合同的产品决定。"
+      "reason": "The same-subject/same-item determination for all targetless creates remains the declared limited literal scope; even where existing sources were previously extracted, there is no usable hard lineage guarantee. The explicit replace test must not be expanded into a claim of general semantic closure.",
+      "settles_with": "Independent evidence that a real same-subject/same-item counterexample is blocked by production write rules, or a product decision that explicitly narrows this general semantic contract."
     }
   ],
   "source_reviews": [
@@ -2245,10 +2245,10 @@
     }
   ],
   "limits": [
-    "所有数据合成，未使用真实账户/用户数据库/模型费用。",
-    "Dart HTTP guard不覆盖编译/pub/native资产/任意native sockets；依赖准备单列。",
-    "一个测试可被多组引用；unique_test_counts按suite+完整名去重，非断言数。",
-    "有限offline通过不关闭unresolved_requirements，不替代live提案/回答/设备评价。"
+    "All data is synthetic; no real accounts/user databases/model costs were used.",
+    "The Dart HTTP guard does not cover compilation/pub/native assets/arbitrary native sockets; dependency preparation is listed separately.",
+    "A single test can be referenced by multiple groups; unique_test_counts is deduplicated by suite + full name, not assertion count.",
+    "A limited offline pass does not close unresolved_requirements and does not replace live proposal/answer/device evaluation."
   ],
   "fixture_sources": [
     "app/test/companion/companion_host_memory_transport_test.dart",
@@ -2324,7 +2324,7 @@
       {
         "case_id": 14,
         "previous_limits": [
-          "无日记产品入口的独立日记删除分支属于原长期能力，本期不为测试新增。"
+          "The standalone diary deletion branch without a diary product entry is part of the original long-term capability and is not added for testing in this cycle."
         ],
         "reason": "ADD38 explicitly adds diary and real role-scoped stories; old no-diary-product limit no longer describes A2."
       }

@@ -378,7 +378,7 @@ class PetActionsProbe {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   final probe = await PetActionsProbe.start(
     controlPort: const int.fromEnvironment('PET_PROBE_PORT', defaultValue: 38080),
   );
@@ -386,7 +386,7 @@ Future<void> main() async {
     UncontrolledProviderScope(
       container: probe.container,
       child: MaterialApp(
-        locale: AppLocale.zhCN,
+        locale: AppLocale.en,
         localizationsDelegates: L10n.localizationsDelegates,
         supportedLocales: AppLocale.supported,
         home: Scaffold(
@@ -397,7 +397,7 @@ Future<void> main() async {
                 const PetOverlayBridge(),
                 const Padding(
                   padding: EdgeInsets.all(8),
-                  child: Text('原生浮窗动作 → 真实 Dart / HTTP / mux。语音固定回填 probe voice words；不会调用模型或自动发送。'),
+                  child: Text('Native floating-window actions → real Dart / HTTP / mux. Voice always fills in probe voice words; it does not call the model or send automatically.'),
                 ),
                 Wrap(
                   children: [

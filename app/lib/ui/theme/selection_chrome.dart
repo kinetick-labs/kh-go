@@ -14,14 +14,14 @@ import 'motion.dart';
 import 'shapes.dart';
 import 'surfaces.dart';
 
-/// 选择手柄的边长。Material 默认是 22,这里放大一点更好按,也留得下内衬。
+/// Side length of the selection handle. Material defaults to 22; enlarged a bit here for easier tapping, while still leaving room for the inset.
 const glassSelectionHandleSize = 26.0;
 
-/// 玻璃质感的选择手柄。
+/// Glass-style selection handle.
 ///
-/// 形状与 Material 相同(圆 + 左上象限的方块,再按选区方向旋转),所以框架
-/// 用的 [TextSelectionControls.getHandleAnchor] 锚点语义原样成立;换掉的是
-/// 画法:主色渐变、白色内衬、顶部反光和一圈柔影,出现时轻轻弹一下。
+/// Same shape as Material (circle + square in the top-left quadrant, rotated per the selection direction), so the framework
+/// The anchor semantics of [TextSelectionControls.getHandleAnchor] used still hold as-is; what is replaced is
+/// Drawing: primary color gradient, white inner lining, top reflection, and a soft shadow ring; bounces gently when appearing.
 final TextSelectionControls glassSelectionControls = _GlassSelectionControls();
 
 class _GlassSelectionControls extends TextSelectionControls with TextSelectionHandleControls {
@@ -56,8 +56,8 @@ class _GlassHandle extends StatefulWidget {
 }
 
 class _GlassHandleState extends State<_GlassHandle> with SingleTickerProviderStateMixin {
-  /// 入场后轻呼吸两下，停在一点常亮的辉光上。只呼吸有限次：无限循环会让
-  /// 任何 pumpAndSettle 永远等不到静止。
+  /// After entering, breathe gently twice, then settle on a steadily lit glow. Breathe only a finite number of times: an infinite loop would
+  /// Any pumpAndSettle will never settle.
   late final _breath = AnimationController(vsync: this, duration: _pulseStep, value: 0.3);
 
   static const _pulseStep = Duration(milliseconds: 500);
@@ -75,7 +75,7 @@ class _GlassHandleState extends State<_GlassHandle> with SingleTickerProviderSta
         await _breath.animateTo(0.3, duration: _pulseStep, curve: Curves.easeIn).orCancel;
       }
     } on TickerCanceled {
-      // 手柄先消失：呼吸到此为止。
+      // The handle disappears first: breathing ends here.
     }
   }
 
@@ -90,7 +90,7 @@ class _GlassHandleState extends State<_GlassHandle> with SingleTickerProviderSta
     final scheme = Theme.of(context).colorScheme;
     final color = TextSelectionTheme.of(context).selectionHandleColor ?? scheme.primary;
     return TweenAnimationBuilder<double>(
-      // 和工具栏的淡入同一个节拍:先小一号,再弹到位。
+      // Same beat as the toolbar fade-in: one size smaller first, then spring into place.
       tween: Tween(begin: 0.72, end: 1),
       duration: const Duration(milliseconds: 160),
       curve: Curves.easeOutBack,
@@ -123,7 +123,7 @@ class _GlassHandlePainter extends CustomPainter {
       ..addOval(Rect.fromCircle(center: Offset(radius, radius), radius: radius))
       ..addRect(Rect.fromLTWH(0, 0, radius, radius));
 
-    // 呼吸辉光：压在形状外面一圈同色柔光，随动画变亮变宽。
+    // Breathing glow: a soft same-color halo outside the shape, brightening and widening with the animation.
     final glow = breath.value;
     canvas.drawPath(
       path,
@@ -132,7 +132,7 @@ class _GlassHandlePainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 + 3 * glow),
     );
 
-    // 柔影:玻璃是浮在字上的,不是贴上去的。
+    // Soft shadow: glass floats above the text, not stuck onto it.
     canvas.drawPath(
       path.shift(const Offset(0, 1.4)),
       Paint()
@@ -140,8 +140,8 @@ class _GlassHandlePainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.6),
     );
 
-    // 主体:同色系里由亮到深的斜向渐变。浅色主题不能往白里提 —— 手柄压在
-    // 白页面和气泡上,提亮会把轮廓洗掉(对比度掉到 2.6:1);深色反过来要提亮。
+    // Body: a diagonal gradient from light to dark within the same hue. In light theme it can't be lifted toward white — the handle sits on
+    // On white pages and bubbles, brightening washes out the outline (contrast drops to 2.6:1); on dark, it's the opposite—brighten instead.
     final body = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -152,7 +152,7 @@ class _GlassHandlePainter extends CustomPainter {
     );
     canvas.drawPath(path, Paint()..shader = body.createShader(Offset.zero & size));
 
-    // 内衬:白色发丝边,玻璃的边必须亮一下。
+    // Inner lining: white hairline edge; the glass edge must catch the light.
     canvas.drawPath(
       path,
       Paint()
@@ -161,7 +161,7 @@ class _GlassHandlePainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: dark ? 0.50 : 0.70),
     );
 
-    // 顶部反光:只在形状内部的一片椭圆,压住边缘会脏。
+    // Top highlight: an ellipse only inside the shape; overlapping the edge looks dirty.
     canvas.save();
     canvas.clipPath(path);
     canvas.drawOval(
@@ -177,8 +177,8 @@ class _GlassHandlePainter extends CustomPainter {
   bool shouldRepaint(_GlassHandlePainter oldDelegate) => oldDelegate.color != color || oldDelegate.dark != dark;
 }
 
-/// 选中文字后的操作条：内容还是框架的 [TextSelectionToolbarTextButton]，
-/// 定位和溢出交给 [TextSelectionToolbar]；换掉的只有外层那张 Material 卡片。
+/// The action bar after selecting text: the content is still the framework's [TextSelectionToolbarTextButton],
+/// Positioning and overflow are left to [TextSelectionToolbar]; only the outer Material card is replaced.
 Widget glassSelectionToolbar(
   BuildContext context,
   TextSelectionToolbarAnchors anchors,
@@ -188,7 +188,7 @@ Widget glassSelectionToolbar(
   return TextSelectionToolbar(
     anchorAbove: anchors.primaryAnchor,
     anchorBelow: anchors.secondaryAnchor ?? anchors.primaryAnchor,
-    // 框架的按钮是 TextButton，必须有 Material 祖先；玻璃本身不是 Material。
+    // The framework's buttons are TextButton and must have a Material ancestor; the glass itself is not Material.
     toolbarBuilder: (context, child) {
       final dynamicMotion = AppMotion.dynamicToolbar(context);
       final glass = GlassSurface(
@@ -207,8 +207,8 @@ Widget glassSelectionToolbar(
       if (!dynamicMotion) return glass;
       return DynamicToolbar(alignment: Alignment.bottomCenter, animateSize: false, child: glass);
     },
-    // 系统给的 item 常常没有 label（由框架用 MaterialLocalizations 补），
-    // 照它的映射来，不然按钮会是空白。
+    // Items from the system often have no label (the framework fills it in with MaterialLocalizations),
+    // Follow its mapping, or the button will be blank.
     children: [
       for (var i = 0; i < items.length; i++)
         TextSelectionToolbarTextButton(

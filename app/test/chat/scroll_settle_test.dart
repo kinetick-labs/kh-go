@@ -86,7 +86,7 @@ void main() {
     expect(_top(tester, AssistantMessage), lessThan(before));
   });
 
-  testWidgets('a message is echoed: "发送中" folds as the strip rises', (tester) async {
+  testWidgets('a message is echoed: "Sending" folds as the strip rises', (tester) async {
     final done = runInfoState(finished: true);
     final chat = await _open(tester, done);
     chat.emit(
@@ -94,16 +94,16 @@ void main() {
         items: done.items,
         loading: false,
         turns: done.turns,
-        pending: [PendingPrompt(requestId: 'r2', text: '再跑一遍测试', time: DateTime(2026))],
+        pending: [PendingPrompt(requestId: 'r2', text: 'Run the tests again', time: DateTime(2026))],
       ),
     );
     await _settle(tester, UserBubble, frames: 12);
-    expect(find.text('发送中'), findsOneWidget);
+    expect(find.text('Sending'), findsOneWidget);
 
     final echo = UserChatItem(
       seq: 100,
       time: DateTime(2026),
-      text: '再跑一遍测试',
+      text: 'Run the tests again',
       images: const [],
       files: const [],
       requestId: 'r2',
@@ -120,7 +120,7 @@ void main() {
       ),
     );
     await _settle(tester, UserBubble);
-    expect(find.text('发送中'), findsNothing);
+    expect(find.text('Sending'), findsNothing);
   });
 
   testWidgets('a quote unfolds above the composer and folds away', (tester) async {
@@ -156,9 +156,9 @@ void main() {
       }
     }
 
-    await change(() => quotes.set('s1', '超时重试多发了一次请求'));
-    expect(find.text('超时重试多发了一次请求'), findsOneWidget);
+    await change(() => quotes.set('s1', 'Timeout retry sent one extra request'));
+    expect(find.text('Timeout retry sent one extra request'), findsOneWidget);
     await change(() => quotes.clear('s1'));
-    expect(find.text('超时重试多发了一次请求'), findsNothing);
+    expect(find.text('Timeout retry sent one extra request'), findsNothing);
   });
 }

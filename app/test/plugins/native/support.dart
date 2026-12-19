@@ -226,35 +226,35 @@ Map<String, Object?> plugin(
 /// The quick-actions plugin of the examples: two capsules, two menu items.
 Map<String, Object?> quickPlugin({List<String> wants = const []}) => plugin(
   'dsh-go-example-quick',
-  title: '快捷指令',
+  title: 'Shortcuts',
   icon: 'bolt',
   wants: wants,
   composer: [
-    {'id': 'translate', 'label': '译成英文', 'icon': 'translate'},
+    {'id': 'translate', 'label': 'To English', 'icon': 'translate'},
     {
       'id': 'hello',
-      'label': '打招呼',
+      'label': 'Say hi',
       'effect': [
-        {'type': 'insert', 'text': '你好'},
+        {'type': 'insert', 'text': 'Hello'},
       ],
     },
   ],
   menu: [
-    {'id': 'speak', 'label': '朗读', 'icon': 'speaker'},
-    {'id': 'summary', 'label': '要点', 'icon': 'summary'},
+    {'id': 'speak', 'label': 'Read aloud', 'icon': 'speaker'},
+    {'id': 'summary', 'label': 'Key points', 'icon': 'summary'},
   ],
 );
 
 /// The usage plugin of the examples: a status line and a panel.
 Map<String, Object?> usagePlugin({List<String> placement = const ['session.tab', 'features']}) => plugin(
   'dsh-go-example-usage',
-  title: '用量',
+  title: 'Usage',
   icon: 'chart',
   strip: [
     {'id': 'cost', 'icon': 'coin', 'panel': 'usage', 'tappable': true, 'live': true},
   ],
   panels: [
-    {'id': 'usage', 'title': '用量', 'icon': 'chart', 'placement': placement, 'live': true},
+    {'id': 'usage', 'title': 'Usage', 'icon': 'chart', 'placement': placement, 'live': true},
   ],
 );
 

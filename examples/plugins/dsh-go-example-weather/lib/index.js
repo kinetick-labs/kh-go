@@ -16,7 +16,7 @@ const nullableNumber = { oneOf: [{ type: 'number' }, { type: 'null' }] }
 const CARD_MAX_BYTES = 8 * 1024
 
 /**
- * Wrap a view builder for `presentationMeta`. DSH fails the whole tool call
+ * Wrap a view builder for `presentationMeta`. KH Go fails the whole tool call
  * when presentationMeta throws or returns anything that is not lossless JSON
  * (undefined, NaN, Infinity, -0), so: catch, round-trip through JSON, cap the
  * size, and fall back to no card. Same as `toolCard()` in @dsh-go/plugin-kit.

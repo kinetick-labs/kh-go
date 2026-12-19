@@ -23,16 +23,16 @@ final probeBundle = PluginBundle.fromJson(
   bundleJson(
     probe,
     version: '0.1.0',
-    title: {'zh': '岛屿探针', 'en': 'Island probe'},
-    description: {'zh': '在原生界面里试一试网页插件的设置、面板和页签。', 'en': 'Tries plugin seats.'},
+    title: {'zh': 'Island Probe', 'en': 'Island probe'},
+    description: {'zh': 'Try a web plugin’s settings, panels, and tabs inside the native UI.', 'en': 'Tries plugin seats.'},
   ),
 );
-final petBundle = PluginBundle.fromJson(bundleJson(pet, version: '0.4.2', title: {'zh': '桌宠', 'en': 'Desktop pet'}));
+final petBundle = PluginBundle.fromJson(bundleJson(pet, version: '0.4.2', title: {'zh': 'Desktop pet', 'en': 'Desktop pet'}));
 
 SlotOccupant occupant(String slot, String package, String cell, {String? label}) =>
     SlotOccupant(slot: slot, package: package, cell: cell, label: label);
 
-/// A host with the bridge (Tier B), the route guard and DSH Web.
+/// A host with the bridge (Tier B), the route guard and KH Go Web.
 SeatInventory seatInventory({
   Map<String, List<SlotOccupant>> occupancy = const {},
   ClientInventoryTier tier = ClientInventoryTier.bridge,
@@ -50,15 +50,15 @@ SeatInventory seatInventory({
 
 /// Every occupant the page tests seat.
 final fullOccupancy = <String, List<SlotOccupant>>{
-  Slots.settingsSection: [occupant(Slots.settingsSection, probe, 'k4-probe', label: '岛屿探针')],
-  Slots.generalItem: [occupant(Slots.generalItem, pet, 'pet-reminder', label: '桌宠提醒')],
+  Slots.settingsSection: [occupant(Slots.settingsSection, probe, 'k4-probe', label: 'Island Probe')],
+  Slots.generalItem: [occupant(Slots.generalItem, pet, 'pet-reminder', label: 'Desktop pet reminder')],
   Slots.main: [occupant(Slots.main, probe, 'k4-panel'), occupant(Slots.main, pet, 'pet-panel')],
   Slots.panelList: [
-    occupant(Slots.panelList, probe, 'k4-panel', label: '探针面板'),
-    occupant(Slots.panelList, pet, 'pet-panel', label: '桌宠面板'),
+    occupant(Slots.panelList, probe, 'k4-panel', label: 'Probe panel'),
+    occupant(Slots.panelList, pet, 'pet-panel', label: 'Desktop pet panel'),
   ],
   Slots.rightPaneTab: [occupant(Slots.rightPaneTab, probe, 'k4-tab')],
-  Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: '探针页签')],
+  Slots.rightPaneTabTitle: [occupant(Slots.rightPaneTabTitle, probe, 'k4-tab', label: 'Probe tab')],
   Slots.cordisView: [occupant(Slots.cordisView, 'clock-a1b2', 'clock-a1b2')],
 };
 
@@ -92,7 +92,7 @@ class NoEngineSettings extends EngineSettingsController {
   Future<EngineSettings?> build() async => null;
 }
 
-/// Where the seats tried to open DSH Web.
+/// Where the seats tried to open KH Go Web.
 final openedWeb = <DshWebTarget>[];
 
 /// The real web entries; [island] stands in for the IslandView.
@@ -154,13 +154,13 @@ class FakeIsland extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('探针', style: theme.textTheme.titleMedium),
+            Text('Probe', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            line('提醒频率', '每小时'),
-            line('安静时段', '22:00–8:00'),
-            line('跟随主题', '开'),
+            line('Reminder frequency', 'Hourly'),
+            line('Quiet hours', '22:00–8:00'),
+            line('Follow theme', 'On'),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: () {}, child: const Text('点我')),
+            OutlinedButton(onPressed: () {}, child: const Text('Tap me')),
           ],
         ),
       ),

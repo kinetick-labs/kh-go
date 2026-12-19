@@ -236,7 +236,7 @@ void main() {
     await _using(tester, (h) async {
       final result = _Outcome(h.bootstrap.start());
       await tester.pump();
-      for (final byte in utf8.encode('DSHAPP home /家/测试\nDSHAPP url http://127.0.0.1:43123/?token=synthetic-')) {
+      for (final byte in utf8.encode('DSHAPP home /home/test\nDSHAPP url http://127.0.0.1:43123/?token=synthetic-')) {
         h.execution.channel.bytes([byte]);
       }
       await tester.pump();
@@ -245,7 +245,7 @@ void main() {
       for (final byte in utf8.encode(h.execution.frame())) {
         h.execution.channel.bytes([byte]);
       }
-      h.execution.channel.text('late stderr 完整\n', stderr: true);
+      h.execution.channel.text('late stderr complete\n', stderr: true);
       await tester.pump();
       expect(result.settled, isFalse);
       final frame = h.execution.frame(stderr: true);
@@ -255,7 +255,7 @@ void main() {
       h.execution.channel.text('\n', stderr: true);
       await tester.pump();
       expect(result.value?.token, 'synthetic-full-token');
-      expect(result.value?.home, '/家/测试');
+      expect(result.value?.home, '/home/test');
       expect(result.error, isNull);
     });
   });
@@ -575,7 +575,7 @@ void main() {
     await _using(tester, banner: windowsBanner, (h) async {
       final result = _Outcome(h.bootstrap.probe());
       await tester.pump();
-      h.execution.channel.text('DSH Go found no Git Bash on this Windows host.\n', stderr: true);
+      h.execution.channel.text('KH Go found no Git Bash on this Windows host.\n', stderr: true);
       h.execution.channel.finish(127);
       await tester.pump();
       expect((result.error! as HostLinkError).kind, HostLinkErrorKind.noShell);

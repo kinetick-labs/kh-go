@@ -21,7 +21,7 @@ void main() {
   MemoryRow seed() {
     final cardId = nextId();
     memory.store.saveManual(
-      CompanionMemory(id: cardId, text: '我喜欢蓝色', keywords: const ['蓝色']),
+      CompanionMemory(id: cardId, text: 'I like blue', keywords: const ['Blue']),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -45,7 +45,7 @@ void main() {
 
   test('the bound executor confirms the actual own commit before notifying the shared owner', () async {
     final card = seed();
-    final source = say('source', '蓝色现在有了不同的意义。');
+    final source = say('source', 'Blue now means something different.');
     final before = memory.store.archive['control_revision']! as int;
     var known = before;
     final events = <Map<String, Object?>>[];
@@ -53,7 +53,7 @@ void main() {
       memory: memory,
       source: source,
       isCurrent: () => true,
-      forgottenNotice: '好，忘掉了。',
+      forgottenNotice: 'Okay, forgotten.',
       onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) {
         events.add({
           'event': 'confirm',
@@ -68,7 +68,7 @@ void main() {
     memory.addListener(() {
       events.add({'event': 'changed', 'actual': memory.store.archive['control_revision'], 'known': known});
     });
-    tools.grantSelection(memory.select('蓝色'));
+    tools.grantSelection(memory.select('Blue'));
     final binding = tools.bindings.singleWhere((entry) => entry.definition.name == 'revise');
     final result = await binding.execute(
       CompanionAgentToolCall(
@@ -76,8 +76,8 @@ void main() {
         name: 'revise',
         input: {
           'card': card['id'],
-          'text': '我喜欢深蓝色',
-          'keywords': ['蓝色'],
+          'text': 'I like dark blue',
+          'keywords': ['Blue'],
         },
       ),
     );
@@ -88,33 +88,33 @@ void main() {
       {'event': 'changed', 'actual': before + 1, 'known': before + 1},
     ]);
     expect(tools.isCurrent, isTrue);
-    expect(memory.store.cards().single['text'], '我喜欢深蓝色');
+    expect(memory.store.cards().single['text'], 'I like dark blue');
     final edited = memory.store.cards().single;
     memory.store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: '我现在喜欢绿色'),
+      CompanionMemory(id: card['id']! as String, text: 'I like green now'),
       expectedRowRev: edited['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
     );
     final late = await binding.execute(
-      CompanionAgentToolCall(id: 'late', name: 'revise', input: {'card': card['id'], 'text': '旧的蓝色'}),
+      CompanionAgentToolCall(id: 'late', name: 'revise', input: {'card': card['id'], 'text': 'The old blue'}),
     );
     expect(late.isError, isTrue);
     expect(jsonDecode(late.content), containsPair('applied', false));
-    expect(memory.store.cards().single['text'], '我现在喜欢绿色');
+    expect(memory.store.cards().single['text'], 'I like green now');
     expect(events, hasLength(2));
     tools.close();
   });
 
   test('recall grants returned IDs and successful deletion supplies a natural notice', () async {
     final card = seed();
-    final source = say('source', '那件事暂时不用保留了。');
+    final source = say('source', 'That thing does not need to be kept for now.');
     final commits = <int>[];
     final tools = CompanionAgentMemoryTools(
       memory: memory,
       source: source,
       isCurrent: () => true,
-      forgottenNotice: '好，忘掉了。',
+      forgottenNotice: 'Okay, forgotten.',
       onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) =>
           commits.add(revision),
     );
@@ -138,13 +138,13 @@ void main() {
     expect(refused.notice, isNull);
     expect(memory.store.cards(), [card]);
     final recall = tools.bindings.singleWhere((entry) => entry.definition.name == 'recall').execute;
-    final recalled = await recall(const CompanionAgentToolCall(id: 'recall', name: 'recall', input: {'query': '蓝色'}));
+    final recalled = await recall(const CompanionAgentToolCall(id: 'recall', name: 'recall', input: {'query': 'Blue'}));
     final selection = (jsonDecode(recalled.content) as Map)['selection'] as Map;
     expect((selection['items'] as List).single, containsPair('id', card['id']));
     expect(commits, isEmpty);
     final accepted = await forget(CompanionAgentToolCall(id: 'forget', name: 'forget', input: {'card': card['id']}));
     expect(accepted.isError, isFalse);
-    expect(accepted.notice, '好，忘掉了。');
+    expect(accepted.notice, 'Okay, forgotten.');
     expect(jsonDecode(accepted.content), containsPair('changedCardIds', [card['id']]));
     expect(memory.store.cards(), isEmpty);
     expect(memory.store.messages().single['text'], source['text']);
@@ -157,24 +157,24 @@ void main() {
 
   test('an awaited semantic rank rechecks the actual turn and never falls back after cancellation', () async {
     final card = seed();
-    final source = say('source-rank', '蓝色那条先看一下。');
+    final source = say('source-rank', 'Take a look at the blue one first.');
     final held = Completer<List<String>?>();
     var queries = 0;
     final tools = CompanionAgentMemoryTools(
       memory: memory,
       source: source,
       isCurrent: () => true,
-      forgottenNotice: '好，忘掉了。',
+      forgottenNotice: 'Okay, forgotten.',
       semanticRecall: (query) {
         queries++;
         return held.future;
       },
       onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) {},
     );
-    final pending = tools.execute(const CompanionAgentToolCall(id: 'rank', name: 'recall', input: {'query': '蓝色'}));
+    final pending = tools.execute(const CompanionAgentToolCall(id: 'rank', name: 'recall', input: {'query': 'Blue'}));
     expect(queries, 1);
     memory.store.saveManual(
-      CompanionMemory(id: card['id']! as String, text: '现在改成绿色'),
+      CompanionMemory(id: card['id']! as String, text: 'Change it to green now'),
       expectedRowRev: card['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
@@ -184,18 +184,18 @@ void main() {
     expect(stale.isError, isTrue);
     expect(jsonDecode(stale.content), containsPair('code', 'turn_not_current'));
     expect(memory.store.agentToolCall(turnId: tools.turnId, callId: 'rank'), isNull);
-    expect(memory.store.cards().single['text'], '现在改成绿色');
+    expect(memory.store.cards().single['text'], 'Change it to green now');
     tools.close();
     final cancelled = CompanionAgentMemoryTools(
       memory: memory,
-      source: say('cancelled-rank', '再看看绿色。'),
+      source: say('cancelled-rank', 'Take another look at green.'),
       isCurrent: () => true,
-      forgottenNotice: '好，忘掉了。',
+      forgottenNotice: 'Okay, forgotten.',
       semanticRecall: (_) => Future<List<String>?>.error(StateError('retrieval cancelled')),
       onCommitted: ({required memory, required sourceId, required beforeRevision, required revision}) {},
     );
     final failed = await cancelled.execute(
-      const CompanionAgentToolCall(id: 'fail', name: 'recall', input: {'query': '绿色'}),
+      const CompanionAgentToolCall(id: 'fail', name: 'recall', input: {'query': 'Green'}),
     );
     expect(failed.isError, isTrue);
     expect(jsonDecode(failed.content), containsPair('code', 'recall_unavailable'));
@@ -206,7 +206,7 @@ void main() {
   test(
     'the actual maintenance adapter confirms its claim before changed and gives one physical receipt per round',
     () async {
-      final source = say('actual-maintenance-source', '用户喜欢安静喝红茶。');
+      final source = say('actual-maintenance-source', 'The user likes drinking black tea quietly.');
       final claim = memory.store.nextAgentMaintenance(
         kind: 'extract',
         offsetMinutes: 0,
@@ -221,7 +221,7 @@ void main() {
         memory: memory,
         turn: turn,
         isCurrent: () => true,
-        forgottenNotice: '好，忘掉了。',
+        forgottenNotice: 'Okay, forgotten.',
         onMaintenanceCommitted: ({required memory, required turnId, required beforeRevision, required revision}) {
           events.add({
             'event': 'confirm',
@@ -261,9 +261,9 @@ void main() {
           id: 'remember',
           name: 'remember',
           input: {
-            'text': '用户喜欢安静喝红茶。',
+            'text': 'The user likes drinking black tea quietly.',
             'source': source['id'],
-            'keywords': ['红茶'],
+            'keywords': ['Black tea'],
           },
         ),
       );
@@ -303,7 +303,7 @@ void main() {
         isNull,
       );
       final late = await tools.execute(
-        CompanionAgentToolCall(id: 'late', name: 'remember', input: {'text': '不可复活旧维护', 'source': source['id']}),
+        CompanionAgentToolCall(id: 'late', name: 'remember', input: {'text': 'Cannot revive an old maintenance', 'source': source['id']}),
       );
       expect(late.isError, isTrue);
       expect(memory.store.cards(), hasLength(1));

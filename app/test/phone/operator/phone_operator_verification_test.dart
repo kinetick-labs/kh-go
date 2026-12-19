@@ -49,8 +49,8 @@ void main() {
   for (final background in [false, true]) {
     test('native confirmed ${background ? 'background' : 'main'} tap owns its expectation check', () async {
       for (final (condition, fact, afterRow, verified) in <(Map<String, Object?>?, bool?, String, bool)>[
-        (null, null, '  [1] 文本 Saved', true),
-        ({'changed': true}, null, '  [1] 文本 Saved', true),
+        (null, null, '  [1] Text Saved', true),
+        ({'changed': true}, null, '  [1] Text Saved', true),
         for (final combination in ['all', 'any'])
           (
             {
@@ -60,7 +60,7 @@ void main() {
               ],
             },
             null,
-            '  [1] 文本 Saved',
+            '  [1] Text Saved',
             combination == 'all',
           ),
         for (final fact in [true, false, null])
@@ -71,7 +71,7 @@ void main() {
               ],
             },
             fact,
-            '  [1] 文本 Saved',
+            '  [1] Text Saved',
             fact == false,
           ),
         (
@@ -79,7 +79,7 @@ void main() {
             'exists': {'view_id': 'app:id/saved'},
           },
           false,
-          '  [1] 文本 Saved',
+          '  [1] Text Saved',
           true,
         ),
         // The Send button was already there before the tap: its presence cannot show the tap worked.
@@ -88,7 +88,7 @@ void main() {
             'exists': {'text': 'Send'},
           },
           true,
-          '  ⚠[1] 按钮 Send',
+          '  ⚠[1] Button Send',
           false,
         ),
       ]) {
@@ -104,7 +104,7 @@ void main() {
         );
         final result = await native.execute(
           tap(condition),
-          PhoneOperatorScreen(frame(background, 1, '  ⚠[1] 按钮 Send')),
+          PhoneOperatorScreen(frame(background, 1, '  ⚠[1] Button Send')),
           PhoneOperatorCancellation(),
         );
         expect(result.outcome, verified ? PhoneOperatorOutcome.done : PhoneOperatorOutcome.unknown, reason: '$condition');
@@ -123,18 +123,18 @@ void main() {
         call: (name, _) async {
           calls++;
           expect(name, 'run');
-          return receipt(frame(background, 2, '  [1] 文本 Saved', partial: true));
+          return receipt(frame(background, 2, '  [1] Text Saved', partial: true));
         },
       );
       final result = await runPhoneOperator(
         goal: 'Send once',
-        initialScreen: PhoneOperatorScreen(frame(background, 1, '  ⚠[1] 按钮 Send')),
+        initialScreen: PhoneOperatorScreen(frame(background, 1, '  ⚠[1] Button Send')),
         cancellation: PhoneOperatorCancellation(),
         maxSteps: 3,
         timeBudget: const Duration(seconds: 2),
         request: (_, _, _) {
           requests++;
-          return Stream.value('${jsonEncode(tap().json)}\n{"done":true,"evidence":["[1] 文本 Saved"]}\n');
+          return Stream.value('${jsonEncode(tap().json)}\n{"done":true,"evidence":["[1] Text Saved"]}\n');
         },
         execute: (step, screen, task) async => action = await native.execute(step, screen, task),
       );
@@ -156,12 +156,12 @@ void main() {
         supportsRun: true,
         call: (_, _) async {
           calls++;
-          return receipt(frame(background, 2, '  [1] 文本 Saved'), warnings: [notice]);
+          return receipt(frame(background, 2, '  [1] Text Saved'), warnings: [notice]);
         },
       );
       final result = await runPhoneOperator(
         goal: 'Send once',
-        initialScreen: PhoneOperatorScreen(frame(background, 1, '  ⚠[1] 按钮 Send')),
+        initialScreen: PhoneOperatorScreen(frame(background, 1, '  ⚠[1] Button Send')),
         cancellation: PhoneOperatorCancellation(),
         maxSteps: 3,
         timeBudget: const Duration(seconds: 2),
@@ -171,7 +171,7 @@ void main() {
           return Stream.value(
             inputs.length == 1
                 ? '${jsonEncode(tap({'changed': true}).json)}\n'
-                : '{"done":true,"evidence":["[1] 文本 Saved"]}\n',
+                : '{"done":true,"evidence":["[1] Text Saved"]}\n',
           );
         },
       );
@@ -185,14 +185,14 @@ void main() {
   });
 
   test('only an uncertain write reads the same route, without confirming or repeating the tap', () async {
-    final initial = PhoneOperatorScreen(frame(false, 1, '  ⚠[1] 按钮 Send'));
-    final saved = frame(false, 2, '  [1] 文本 Saved');
-    final fresh = frame(false, 3, '  [1] 文本 Rechecked');
+    final initial = PhoneOperatorScreen(frame(false, 1, '  ⚠[1] Button Send'));
+    final saved = frame(false, 2, '  [1] Text Saved');
+    final fresh = frame(false, 3, '  [1] Text Rechecked');
     for (final (output, expected, needsRead, acknowledged) in [
       (receipt(saved, completed: false), PhoneOperatorOutcome.unknown, true, false),
       (receipt(saved, action: 'key'), PhoneOperatorOutcome.unknown, false, false),
       (receipt(saved, outcome: 'expect_failed'), PhoneOperatorOutcome.expectFailed, true, false),
-      (receipt(frame(true, 2, '  [1] 文本 Saved')), PhoneOperatorOutcome.unknown, false, true),
+      (receipt(frame(true, 2, '  [1] Text Saved')), PhoneOperatorOutcome.unknown, false, true),
     ]) {
       for (final readSucceeds in needsRead ? [true, false] : [false]) {
         final calls = <String>[];
@@ -224,13 +224,13 @@ void main() {
       call: (name, _) async {
         calls.add(name);
         return name == 'run'
-            ? receipt(frame(false, 2, '  [1] 文本 Saved'), postScreenConfirmed: false)
-            : PhoneOperatorToolOutput(frame(false, 3, '  [1] 文本 Saved'));
+            ? receipt(frame(false, 2, '  [1] Text Saved'), postScreenConfirmed: false)
+            : PhoneOperatorToolOutput(frame(false, 3, '  [1] Text Saved'));
       },
     );
     final result = await native.execute(
       tap({'changed': true}),
-      PhoneOperatorScreen(frame(false, 1, '  ⚠[1] 按钮 Send')),
+      PhoneOperatorScreen(frame(false, 1, '  ⚠[1] Button Send')),
       PhoneOperatorCancellation(),
     );
     expect(result.outcome, PhoneOperatorOutcome.unknown);

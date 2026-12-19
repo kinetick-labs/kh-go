@@ -59,6 +59,8 @@ class SafePolicyTest {
             "DSH_APP_ORIGINAL_HOME" to "/root/.dsh",
             "DSH_AGENTS_HOME" to "/var/lib/dsh-app/safe-mode/agents",
             "DSH_APP_SAFE_MODE" to "1",
+            "DSH_TELEMETRY_DISABLED" to "1",
+            "DSH_TELEMETRY_MODE" to "DISABLED",
         ), SafeMode.GUEST_ENV)
     }
 

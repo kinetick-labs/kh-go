@@ -113,7 +113,7 @@ internal fun decideFinishAction(hasOwnDecision: Boolean, result: String): Finish
  * and a redelivered request updates in place. With two or more in a group a silent summary
  * (id [SUMMARY_ID]) bundles them.
  *
- * Lock screen: every notification is VISIBILITY_PRIVATE with a public version ("DSH Go · 有一轮完成了"),
+ * Lock screen: every notification is VISIBILITY_PRIVATE with a public version ("KH Go · 有一轮完成了"),
  * which Android shows when the person's lock-screen setting hides sensitive content. Posted while
  * the device is locked, the notification itself carries only that public text whatever the
  * setting, and gets its real title and text once the person unlocks (USER_PRESENT), silently.
@@ -357,7 +357,7 @@ class ChatNotifier(private val app: Context) {
         unwatchUnlock()
     }
 
-    /** The system page where the person turns DSH's notifications (or one channel) back on. */
+    /** The system page where the person turns KH Go's notifications (or one channel) back on. */
     fun settingsIntent(channel: String?): Intent {
         val id = when (channel) {
             "done" -> CHANNEL_DONE

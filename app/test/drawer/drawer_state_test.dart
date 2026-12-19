@@ -101,12 +101,12 @@ void main() {
       expect(_ids(blocks[3]), ['d']);
     });
 
-    test('a conversation shows once: its folder wins over 置顶 and its day', () {
+    test('a conversation shows once: its folder wins over Pinned and its day', () {
       const view = DrawerView(
         loaded: true,
         folders: [
-          DrawerFolder(id: 'f1', name: '工作', sessionIds: ['b', 'd']),
-          DrawerFolder(id: 'f2', name: '空的'),
+          DrawerFolder(id: 'f1', name: 'Work', sessionIds: ['b', 'd']),
+          DrawerFolder(id: 'f2', name: 'Empty'),
         ],
       );
       final blocks = _blocks(view: view, pinned: ['d', 'e']);
@@ -126,8 +126,8 @@ void main() {
       const view = DrawerView(
         loaded: true,
         folders: [
-          DrawerFolder(id: 'f1', name: '工作', sessionIds: ['b']),
-          DrawerFolder(id: 'f2', name: '别处', sessionIds: ['zz']),
+          DrawerFolder(id: 'f1', name: 'Work', sessionIds: ['b']),
+          DrawerFolder(id: 'f2', name: 'Elsewhere', sessionIds: ['zz']),
         ],
       );
       final blocks = _blocks(view: view, scoped: true);
@@ -169,7 +169,7 @@ void main() {
       expect(empty.items, isEmpty);
     });
 
-    test('创建时间 sorts and groups by creation, falling back to activity', () {
+    test('Created time sorts and groups by creation, falling back to activity', () {
       final blocks = _blocks(
         view: const DrawerView(loaded: true, sort: DrawerSort.created),
         created: {'a': _now.subtract(const Duration(days: 30)), 'e': _now.subtract(const Duration(minutes: 2))},
@@ -181,11 +181,11 @@ void main() {
       expect((blocks.last as DayBlock).day, SessionDay.earlier);
     });
 
-    test('全选 skips members of a collapsed folder', () {
+    test('Select all skips members of a collapsed folder', () {
       const view = DrawerView(
         loaded: true,
         folders: [
-          DrawerFolder(id: 'f1', name: '工作', collapsed: true, sessionIds: ['b', 'c']),
+          DrawerFolder(id: 'f1', name: 'Work', collapsed: true, sessionIds: ['b', 'c']),
         ],
       );
       expect(drawerSelectableIds(_blocks(view: view)), ['a', 'd', 'e']);
@@ -203,10 +203,10 @@ void main() {
       final c = container();
       final view = c.read(drawerViewProvider.notifier);
       await view.ready();
-      final work = (await view.createFolder('  工作  ', tint: 2, sessionIds: ['a', 'b']))!;
-      final read = await view.createFolder('阅读', emoji: '📚');
+      final work = (await view.createFolder('  Work ', tint: 2, sessionIds: ['a', 'b']))!;
+      final read = await view.createFolder('Reading', emoji: '📚');
       var state = c.read(drawerViewProvider);
-      expect(state.folders.map((f) => f.name), ['阅读', '工作']);
+      expect(state.folders.map((f) => f.name), ['Reading', 'Work']);
       expect(state.byId(work)!.tint, 2);
       expect(state.folderOf, {'a': work, 'b': work});
 
@@ -239,7 +239,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final stored = DrawerView.fromJson(jsonDecode(prefs.getString('drawer.view.local.local')!));
       expect(stored.sort, DrawerSort.created);
-      expect(stored.folders.map((f) => f.name), ['工作', '阅读']);
+      expect(stored.folders.map((f) => f.name), ['Work', 'Reading']);
       expect(stored.byId(read)!.emoji, '📚');
 
       // Another host starts empty; coming back finds the folders again.
@@ -248,7 +248,7 @@ void main() {
       expect(c.read(drawerViewProvider).folders, isEmpty);
       c.read(activeHostProvider.notifier).select(HostRef.local);
       await c.read(drawerViewProvider.notifier).ready();
-      expect(c.read(drawerViewProvider).folders.map((f) => f.name), ['工作', '阅读']);
+      expect(c.read(drawerViewProvider).folders.map((f) => f.name), ['Work', 'Reading']);
     });
 
     test('a damaged entry starts empty; forgetMissing prunes members', () async {
@@ -257,7 +257,7 @@ void main() {
       final view = c.read(drawerViewProvider.notifier);
       await view.ready();
       expect(c.read(drawerViewProvider).loaded, isTrue);
-      final id = await view.createFolder('工作', sessionIds: ['a', 'gone']);
+      final id = await view.createFolder('Work', sessionIds: ['a', 'gone']);
       await view.forgetMissing({'a', 'b'});
       expect(c.read(drawerViewProvider).byId(id)!.sessionIds, ['a']);
     });
@@ -309,7 +309,7 @@ void main() {
           'questions': [
             {
               'id': 'q',
-              'question': '执行这个计划？',
+              'question': 'Execute this plan?',
               'options': const [],
               'intent': {'kind': 'plan-review'},
             },

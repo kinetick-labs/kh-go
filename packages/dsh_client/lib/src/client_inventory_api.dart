@@ -10,7 +10,7 @@
 /// Both pages are HTTP routes, so over the relay tunnel only the bundle list
 /// is left ([ClientInventoryTier.bundles]).
 ///
-/// Boot graph shape verified against DSH 0.2.1-rc.2
+/// Boot graph shape verified against KH Go 0.2.1-rc.2
 /// (`dsh-client-modules/lib/types/client/manifest.d.ts` `WebBootGraph`;
 /// `dsh-host-webserver` renders it as
 /// `<script>globalThis["__DSH_BOOT__"] = {...}</script>` with `<` escaped).
@@ -469,7 +469,7 @@ class ClientInventory {
   bool isOfficial(String package) => packages[package]?.official ?? isOfficialPackageName(package);
 }
 
-/// Ships with DSH (the `@deepseek-ai` scope), or is the app's bridge.
+/// Ships with KH Go (the `@deepseek-ai` scope), or is the app's bridge.
 bool isOfficialPackageName(String name) => name.startsWith('@deepseek-ai/') || name == dshGoBridgePackage;
 
 // -----------------------------------------------------------------------------

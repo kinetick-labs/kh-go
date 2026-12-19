@@ -32,37 +32,37 @@ APP_EXEC_PRELOAD = "await import('./local-web-preload.mjs');\n"
 # Keep platform diagnostics local to the iOS output; each exact edit must match once.
 DIAGNOSTIC_EDITS = {
     'runtime/ohos/process/rg.mjs': (
-        ('鸿蒙本机尚不支持', 'iOS 本机尚不支持'),
+        ("HarmonyOS on this device does not yet support", "iOS on this device does not yet support"),
     ),
     'runtime/ohos/process/commands.mjs': (
-        ('这个命令在鸿蒙本机不可用，可以连接电脑执行', '这个命令在 iOS 本机不可用，可以连接电脑执行'),
+        ("This command is unavailable on HarmonyOS itself; connect a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
     ),
     'runtime/ohos/process/git.mjs': (
-        ('这个命令在鸿蒙本机不可用，可以连接电脑执行', '这个命令在 iOS 本机不可用，可以连接电脑执行'),
+        ("This command is unavailable on HarmonyOS on-device; connect to a computer to run it", "This command is unavailable on the iOS device; connect to a computer to run it"),
         ('(OHOS subset)', '(iOS subset)'),
     ),
     'runtime/ohos/process/rg-select.mjs': (
-        ('遍历检查超过鸿蒙本机上限', '遍历检查超过 iOS 本机上限'),
-        ('候选文件数超过鸿蒙本机上限', '候选文件数超过 iOS 本机上限'),
+        ("Traversal check exceeded the HarmonyOS local limit", "Traversal check exceeded the iOS local limit"),
+        ("The number of candidate files exceeds the HarmonyOS local limit", "The number of candidate files exceeds the iOS local limit"),
     ),
     'runtime/ohos/process/runtime.mjs': (
         ("import { randomUUID } from 'node:crypto';", "import { randomUUID } from 'node:crypto';\nimport { workerEnvironment } from '../../ios/process/worker-env.mjs';"),
         ("          const workerEnv = { ...env };", "          const workerEnv = workerEnvironment(env);"),
-        ("prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭')", "prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('iOS 虚拟进程服务已关闭')"),
-        ('鸿蒙本机没有 PTY，可以连接电脑执行', 'iOS 本机没有 PTY，可以连接电脑执行'),
-        ("spawn(spec) {\n    if (this.closed) throw new Error('鸿蒙虚拟进程服务已关闭')", "spawn(spec) {\n    if (this.closed) throw new Error('iOS 虚拟进程服务已关闭')"),
-        ('无效或已使用的鸿蒙执行票据', '无效或已使用的 iOS 执行票据'),
-        ('鸿蒙虚拟进程临时根的身份已改变，拒绝删除替换目录', 'iOS 虚拟进程临时根的身份已改变，拒绝删除替换目录'),
+        ("  prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');", "  prepare(argv, policy, signal) {\n    if (this.closed) throw new Error('iOS virtual process service is closed');"),
+        ("HarmonyOS on-device has no PTY; you can connect to a computer to execute", "iOS on-device has no PTY; you can connect to a computer to execute"),
+        ("  spawn(spec) {\n    if (this.closed) throw new Error('HarmonyOS virtual process service is closed');", "  spawn(spec) {\n    if (this.closed) throw new Error('iOS virtual process service is closed');"),
+        ("Invalid or already used HarmonyOS execution ticket", "Invalid or already used iOS execution ticket"),
+        ("The identity of the HarmonyOS virtual process temporary root has changed; refusing to delete the replacement directory", "The identity of the iOS virtual process temporary root has changed; refusing to delete the replacement directory"),
     ),
     'runtime/ohos/process/child-process.mjs': (
         ('OS child processes are unavailable on OpenHarmony; use the virtual runtime or a remote service.', 'OS child processes are unavailable on iOS; use the virtual runtime or a remote service.'),
     ),
     'runtime/ohos/process/index.mjs': (
-        ('鸿蒙虚拟进程后端只能由鸿蒙 profile 或仿真显式启用', 'iOS 虚拟进程后端只能由 iOS profile 或仿真显式启用'),
-        ('鸿蒙虚拟进程无法保留完整输出', 'iOS 虚拟进程无法保留完整输出'),
+        ("The HarmonyOS virtual process backend can only be explicitly enabled by a HarmonyOS profile or simulation", "The iOS virtual process backend can only be explicitly enabled by an iOS profile or simulation"),
+        ("The HarmonyOS virtual process cannot retain complete output", "The iOS virtual process cannot retain complete output"),
     ),
     'runtime/ohos/process/sandbox.mjs': (
-        ('鸿蒙沙箱后端只能由鸿蒙 profile 或仿真显式启用', 'iOS 沙箱后端只能由 iOS profile 或仿真显式启用'),
+        ("The HarmonyOS sandbox backend can only be explicitly enabled by a HarmonyOS profile or simulation", "The iOS sandbox backend can only be explicitly enabled by an iOS profile or simulation"),
     ),
     'runtime/ohos/publication/index.mjs': (
         ('OpenHarmony publication requires Node', 'iOS publication requires Node'),
@@ -83,11 +83,11 @@ DIAGNOSTIC_EDITS = {
         ('This native product is not packaged for OpenHarmony', 'This native product is not packaged for iOS'),
     ),
     'node_modules/proxy-agent-negotiate/dist/index.js': (
-        ('鸿蒙不提供 Kerberos 原生认证', 'iOS 不提供 Kerberos 原生认证'),
+        ("鸿蒙不提供 Kerberos 原生认证；请使用其他代理认证方式或连接电脑。", "iOS does not provide native Kerberos authentication; use another proxy authentication method or connect to a computer."),
     ),
     'node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js': (
-        ('鸿蒙搜索需要提供受限执行票据的 subprocess 后端', 'iOS 搜索需要提供受限执行票据的 subprocess 后端'),
-        ('鸿蒙本机不读取全局 gitignore 或 core.excludesFile', 'iOS 本机不读取全局 gitignore 或 core.excludesFile'),
+        ("鸿蒙搜索需要提供受限执行票据的 subprocess 后端", "iOS search requires a subprocess backend that provides restricted execution tickets"),
+        ("鸿蒙本机不读取全局 gitignore 或 core.excludesFile；外部排除和反向放行规则均不参与，结果可能与桌面不同。", "iOS does not read global gitignore or core.excludesFile; external excludes and negative allow rules do not participate, so results may differ from desktop."),
     ),
     'node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js': (
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
@@ -97,13 +97,13 @@ DIAGNOSTIC_EDITS = {
         ('OpenHarmony publication preload is required', 'iOS publication preload is required'),
     ),
     'node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js': (
-        ('鸿蒙本机使用虚拟 shell', 'iOS 本机使用虚拟 shell'),
+        ("鸿蒙本机使用虚拟 shell", "iOS uses a virtual shell on-device"),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js': (
-        ('鸿蒙本机不支持安装、更新或卸载插件包', 'iOS 本机不支持安装、更新或卸载插件包'),
+        ("鸿蒙本机不支持安装、更新或卸载插件包；可启停随包插件，或连接电脑管理插件。", "iOS does not support installing, updating, or uninstalling plugin packages; bundled plugins can still be enabled or disabled, or plugins can be managed from a connected computer."),
     ),
     'node_modules/@deepseek-ai/dsh-plugin-manager/lib/types/operations.js': (
-        ('鸿蒙本机不支持安装、更新或卸载插件包', 'iOS 本机不支持安装、更新或卸载插件包'),
+        ("鸿蒙本机不支持安装、更新或卸载插件包；可启停随包插件，或连接电脑管理插件。", "iOS does not support installing, updating, or uninstalling plugin packages; bundled plugins can still be enabled or disabled, or plugins can be managed from a connected computer."),
     ),
     'runtime/ohos/process/git-index.mjs': (
         ('OHOS Git currently supports index version 2 and 3', 'iOS Git currently supports index version 2 and 3'),
@@ -117,10 +117,10 @@ DIAGNOSTIC_EDITS = {
         ('Node scripts require the inherited OHOS product preload', 'Node scripts require the inherited iOS product preload'),
     ),
     'runtime/ohos/net/bootstrap.mjs': (
-        ('OHOS network bootstrap requires a DSH CLI entry with Undici dispatcher APIs', 'iOS network bootstrap requires a DSH CLI entry with Undici dispatcher APIs'),
+        ('OHOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs', 'iOS network bootstrap requires a KH Go CLI entry with Undici dispatcher APIs'),
         ('OHOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher', 'iOS network bootstrap requires Undici getGlobalDispatcher/setGlobalDispatcher'),
-        ('OHOS network bootstrap was initialized for another DSH entry', 'iOS network bootstrap was initialized for another DSH entry'),
-        ('OHOS DSH network preload must run before the first Undici/global-dispatcher API import', 'iOS DSH network preload must run before the first Undici/global-dispatcher API import'),
+        ('OHOS network bootstrap was initialized for another KH Go entry', 'iOS network bootstrap was initialized for another KH Go entry'),
+        ('OHOS KH Go network preload must run before the first Undici/global-dispatcher API import', 'iOS KH Go network preload must run before the first Undici/global-dispatcher API import'),
     ),
     'node_modules/@deepseek-ai/dsh-http-proxy/lib/index.js': (
         ('OHOS network preload is required', 'iOS network preload is required'),

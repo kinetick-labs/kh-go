@@ -1,4 +1,4 @@
-// What 语音通话 draws, after Siri's light but quieter: a sphere of clear glass
+// What Voice Call draws, after Siri's light but quieter: a sphere of clear glass
 // with soft colour drifting inside it, a fine rim of light, and the same colour
 // running faintly round the edge of the screen. The colours come from the
 // app's theme colour — a few neighbouring hues, pale and low in saturation — so

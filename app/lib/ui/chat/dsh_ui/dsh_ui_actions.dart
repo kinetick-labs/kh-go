@@ -1,8 +1,8 @@
 // Long-press on a dsh-ui card: a small sheet of what can be done with it.
 //
-//   card     保存图片 · 分享图片 · 复制文字 (its one-line summary)
-//   piece    全屏查看 (where full screen adds something) · 保存图片 ·
-//            分享图片 · 复制数据 (CSV, charts and tables) · 复制文字 (model cards)
+//   card Save image · Share image · Copy text (its one-line summary)
+//   piece View full screen (where full screen adds something) · Save image ·
+//            Share image · Copy data (CSV, charts and tables) · Copy text (model cards)
 //
 // A piece is a chart, plot or table ([DshUiPieceActions], wrapped round it by
 // `DshUiNodeView`), in a model card or a plugin view alike: a plugin view

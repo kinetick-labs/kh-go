@@ -24,7 +24,7 @@ Map<String, Object?> receipt({
   'evidence': evidence,
   'dispatched': dispatched,
   'code': 'reminder_scheduled',
-  'message': '系统已接受提醒，不代表引擎任务会运行。',
+  'message': 'The system has accepted the reminder; this does not mean the engine task will run.',
 };
 void main() {
   test('public result parser accepts honest alarm and timer reminder receipts', () {

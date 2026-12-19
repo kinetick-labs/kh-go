@@ -1,4 +1,4 @@
-// 「从 Codex / Claude Code 导入」: the servers in the Codex config.toml and
+// "Import from Codex / Claude Code": the servers in the Codex config.toml and
 // the Claude Code .claude.json the Host reads, one file at a time. Picks
 // start as the official dialog's: everything importable except local-scope
 // servers and those the source has off, and at most one of names that only

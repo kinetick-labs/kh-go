@@ -85,12 +85,12 @@ void main() {
             expect(await File(path).readAsBytes(), [0x50, 0x4b, 1, 1]);
             if (missingAtCleanup) await File(path).parent.delete(recursive: true);
             if (failure) throw original;
-            return 'Download/DSH-Go/dsh-session-S.zip';
+            return 'Download/KH-Go/dsh-session-S.zip';
           }).saveToDownloads('S');
           if (failure) {
             await expectLater(operation, throwsA(same(original)));
           } else {
-            expect(await operation, 'Download/DSH-Go/dsh-session-S.zip');
+            expect(await operation, 'Download/KH-Go/dsh-session-S.zip');
           }
           expect(source, isNotNull);
           expect(await File(source!).parent.exists(), isFalse);
@@ -176,7 +176,7 @@ void main() {
           // file.inputStream/copyTo. Hold this same pre-read boundary explicitly.
           if (saves.length == 1) await save.release.future;
           save.consumed = await File(save.path).readAsBytes();
-          return 'Download/DSH-Go/${(call.arguments as Map)['name']}';
+          return 'Download/KH-Go/${(call.arguments as Map)['name']}';
         });
         usePhoneView(tester);
         try {
@@ -208,7 +208,7 @@ void main() {
           );
           await tester.tap(find.text('open export'));
           await pumpFrames(tester, 12);
-          await tester.tap(find.text('存到「下载」'));
+          await tester.tap(find.text('Save to Downloads'));
           await _until(tester, () => saves.length == 1, 'A handed its path to native channel');
           final a = saves.single;
           expect(a.consumed, isNull);
@@ -216,12 +216,12 @@ void main() {
           expect(bytesAtHandoff, [0x50, 0x4b, 1, 1]);
           payload = [0x50, 0x4b, 2, 2];
           if (reopen) {
-            await tester.tap(find.byTooltip('返回'));
+            await tester.tap(find.byTooltip('Back'));
             await pumpFrames(tester, 16);
             expect(find.byType(SessionExportPage), findsNothing);
             await tester.tap(find.text('open export'));
             await pumpFrames(tester, 12);
-            await tester.tap(find.text('存到「下载」'));
+            await tester.tap(find.text('Save to Downloads'));
             await _until(
               tester,
               () => saves.length == 2 && saves[1].consumed != null,
@@ -231,7 +231,7 @@ void main() {
             expect(saves[1].path.split('/').last, a.path.split('/').last);
             expect(requests, 2);
           } else {
-            await tester.tap(find.text('存到「下载」'));
+            await tester.tap(find.text('Save to Downloads'));
             await pumpFrames(tester, 8);
             expect(requests, 1);
             expect(saves.length, 1);

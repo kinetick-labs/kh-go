@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import 'support/t24_engine_harness.dart' show t24Card, t24Preset;
 
-const _partial = '前半句🐋';
+const _partial = 'First half🐋';
 const _question = 'QUESTION';
 final _at = DateTime.utc(2026, 11, 10, 22);
 final _prefix = 'data: ${jsonEncode(_chunk(content: _partial))}\n\n';
@@ -26,8 +26,8 @@ void main() {
         final prefix =
             '\uFEFF: keepalive$end'
             'data: {"text":$end'
-            'data: "前半句🐋"}$end$end';
-        const first = '{"text":\n"前半句🐋"}';
+            'data: "First half🐋"}$end$end';
+        const first = '{"text":\n"First half🐋"}';
         for (final payload in ['{"finish_reason":"stop"}', '[DONE]']) {
           final pending = 'data: $payload';
           // A complete JSON value (or DONE marker) is still an incomplete

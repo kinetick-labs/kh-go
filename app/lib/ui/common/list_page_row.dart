@@ -11,17 +11,17 @@ import '../theme/theme.dart';
 import 'app_sheet.dart' show groupTitleStyle;
 import 'overview_card.dart' show OverviewChevron;
 
-/// 列表页的行:
+/// Rows on the list page:
 ///
 /// ```
-/// │ ◌  主标题(一行)                 元信息 › │
-/// │    副标题(一行)                          │
+/// │ ◌  Main title (one line) metadata › │
+/// │    Subtitle (one line) │
 /// ```
 ///
-/// - 左边 32 宽的图形位:默认 20 号线性图标、次要色,**不带底色**;也可以
-///   放状态点、头像这类自定义图形([leading]);
-/// - 单行最低 52、两行最低 64;左右可见内容离卡片边都是 16;
-/// - 右侧放元信息文字([meta])或任意组件([trailing]),最后是可选的 ›。
+/// - A 32-wide graphic slot on the left: by default a size-20 linear icon in the secondary color, **without a background**; it can also
+///   for custom graphics such as status dots and avatars ([leading]);
+/// - Minimum 52 for one line, 64 for two; visible content is 16 from the card edge on both sides;
+/// - On the right, put metadata text ([meta]) or any widget ([trailing]), and finally an optional ›.
 class ListPageRow extends StatelessWidget {
   const ListPageRow({
     super.key,

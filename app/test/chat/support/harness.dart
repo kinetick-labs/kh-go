@@ -54,8 +54,8 @@ Widget testApp(Widget home, {Brightness brightness = Brightness.light, List<Over
       theme: testTheme(Brightness.light),
       darkTheme: testTheme(Brightness.dark),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // As the app's root does (lib/app.dart).
       builder: (context, child) => MirroredSideInsets(child: child!),
@@ -81,7 +81,7 @@ final testCatalog = ModelCatalog(
         provider: 'deepseek-official',
         id: 'deepseek-v4-pro',
         name: 'DeepSeek-V4-Pro',
-        description: '更强的推理与编码',
+        description: 'Stronger reasoning and coding',
         efforts: [
           ReasoningEffort('off', 'Off', null),
           ReasoningEffort('low', 'Low', null),
@@ -94,7 +94,7 @@ final testCatalog = ModelCatalog(
         provider: 'deepseek-official',
         id: 'deepseek-flash',
         name: 'DeepSeek-V41-Flash',
-        description: '更快、更省',
+        description: 'Faster, cheaper',
         efforts: [
           ReasoningEffort('off', 'Off', null),
           ReasoningEffort('low', 'Low', null),
@@ -283,7 +283,7 @@ class FakeChatController extends ChatController {
   /// Reply seq -> fork cut, for [branchPointAfter].
   final branchPoints = <int, int>{};
 
-  /// Reply seq -> DSH message id, for [replyMessageId].
+  /// Reply seq -> KH Go message id, for [replyMessageId].
   final replyIds = <int, String>{};
   final branched = <int>[];
   final edited = <int>[];
@@ -310,7 +310,7 @@ class FakeChatController extends ChatController {
   @override
   Future<ForkOutcome?> forkBeforePrompt(UserChatItem item, {String? action}) async {
     edited.add(item.seq);
-    forkActions.add(action ?? '分叉失败');
+    forkActions.add(action ?? 'Fork failed');
     return forkOutcome;
   }
 
@@ -390,7 +390,7 @@ class FakeUsage extends SessionUsageController {
   SessionUsage build() => usage;
 }
 
-/// `commands/list` as DSH 0.2.x returns it (descriptor JSON).
+/// `commands/list` as KH Go 0.2.x returns it (descriptor JSON).
 final testHostCommands = parseCommandList([
   {
     'definitionId': '@deepseek-ai/dsh-command-goal',

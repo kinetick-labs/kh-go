@@ -7,7 +7,7 @@ package io.github.ccch1mneyyy.dsh_app.runtime
  * background chain, vendor deny chains). The engine inside proot runs as this uid and only sees
  * failed requests and retries; the default network callback's blocked status says the system did
  * it. A running foreground service keeps the uid allowed on stock Android (process state FGS is
- * below TOP_SLEEPING, the background chain's threshold), so a block while DSH runs points at the
+ * below TOP_SLEEPING, the background chain's threshold), so a block while KH Go runs points at the
  * vendor's battery / background-network policy.
  */
 internal class NetworkAccess {

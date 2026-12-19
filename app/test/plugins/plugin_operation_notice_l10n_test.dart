@@ -3,8 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('retired plugin operation notice uses the requested Chinese copy', () {
-    expect(lookupL10n(const Locale('zh', 'CN')).pluginsOperationHostChanged, '主机已切换，未执行');
+  test('retired plugin operation notice uses the English copy for a Chinese device', () {
+    final locale = AppLocale.resolve(const Locale('zh', 'CN'), const [Locale('zh', 'CN')]);
+    expect(lookupL10n(locale).pluginsOperationHostChanged, 'Host changed — nothing was done');
   });
 
   test('retired plugin operation notice uses the requested English copy', () {

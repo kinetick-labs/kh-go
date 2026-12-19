@@ -1,4 +1,4 @@
-// 系统操作's page and handoff prompt: true about what it can and can't do, no
+// System Operations' page and handoff prompt: true about what it can and can't do, no
 // switch without the disclosure, and only continue tells the AI to go on.
 
 import 'package:dsh_app/l10n/l10n.dart';
@@ -23,7 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../shell/golden_harness.dart';
 import 'support.dart' show FixedActiveHost, FixedHosts;
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 class _Actions extends SystemActionsController {
   _Actions(this.initial);
@@ -113,7 +113,7 @@ DshPhoneRequest _handoff([String id = '11111111-1111-4111-8111-111111111111']) =
   'sessionId': 'session',
   'callId': 'call',
   'tool': 'mcp__phone__handoff',
-  'args': {'reason': '请完成短信验证'},
+  'args': {'reason': 'Complete SMS verification'},
   'timeoutMs': 600000,
   'deadlineMs': 601000,
 });
@@ -137,12 +137,12 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     // The name and the promise of Android's page are nowhere on it.
-    expect(find.text('手机操控'), findsNothing);
-    expect(find.textContaining('无障碍'), findsNothing);
-    expect(find.textContaining('悬浮'), findsNothing);
+    expect(find.text('Phone control'), findsNothing);
+    expect(find.textContaining('Accessibility'), findsNothing);
+    expect(find.textContaining('Floating'), findsNothing);
   });
 
-  group('闹钟和计时器 say what is true of this build', () {
+  group('Alarms and timers say what is true of this build', () {
     Finder under(String card, String title) => find.descendant(
       of: find.ancestor(of: find.text(card), matching: find.byType(ListPageCard)),
       matching: find.text(title),
@@ -170,11 +170,11 @@ void main() {
   test('what the native side refuses isn\'t on the can-do list', () {
     final can = [_zh.systemActionsCanOpen, _zh.systemActionsCanPages, _zh.systemActionsCanSettings];
     for (final line in can) {
-      expect(line, isNot(contains('短信')), reason: 'sms_draft says unsupported');
-      expect(line, isNot(contains('闹钟')), reason: 'alarms have their own row, by what this build can do');
+      expect(line, isNot(contains('SMS')), reason: 'sms_draft says unsupported');
+      expect(line, isNot(contains('Alarm')), reason: 'alarms have their own row, by what this build can do');
     }
-    expect(_zh.systemActionsCannotOther, allOf(contains('短信'), contains('读剪贴板')));
-    expect(_zh.systemActionsCannotOther, isNot(contains('闹钟')), reason: 'there is a public way now');
+    expect(_zh.systemActionsCannotOther, allOf(contains('SMS'), contains('Read the clipboard')));
+    expect(_zh.systemActionsCannotOther, isNot(contains('Alarm')), reason: 'there is a public way now');
   });
 
   group('the switch', () {
@@ -288,7 +288,7 @@ void main() {
 
     testWidgets('shows the reason and both answers; continue closes it', (tester) async {
       final actions = await prompt(tester);
-      expect(find.text('请完成短信验证'), findsOneWidget);
+      expect(find.text('Complete SMS verification'), findsOneWidget);
       expect(find.text(_zh.systemActionsHandoffNote), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('handoff-continue')));
       await tester.pumpAndSettle();

@@ -1,15 +1,15 @@
 {
-  "localEnvChooseTitle": "DSH를 어디에서 실행할까요?",
+  "localEnvChooseTitle": "KH Go를 어디에서 실행할까요?",
   "localEnvChooseMessage": "나중에 설정에서 바꿀 수 있어요",
   "localEnvThisPhoneDetail": "저장 공간 약 {storage} MB · 메모리 약 {memory} MB",
   "localEnvThisPhoneDetailShort": "실행 시 메모리 약 {memory} MB",
   "localEnvLowStorage": "저장 공간이 부족해요(약 {needed} MB 필요)",
-  "localEnvRemoteDetail": "컴퓨터나 서버의 DSH에 연결해요",
-  "localEnvUnavailable": "이 기기에서는 아직 DSH를 로컬로 실행할 수 없어요",
+  "localEnvRemoteDetail": "컴퓨터나 서버의 KH Go에 연결해요",
+  "localEnvUnavailable": "이 기기에서는 아직 KH Go를 로컬로 실행할 수 없어요",
   "localEnvUnsupported": "지원되지 않음",
   "localEnvRecommended": "추천",
   "localEnvInstallTitle": "이 기기에 런타임 설치",
-  "localEnvInstallMessage": "이 휴대폰에서 직접 DSH를 실행해요",
+  "localEnvInstallMessage": "이 휴대폰에서 직접 KH Go를 실행해요",
   "localEnvFactStorage": "저장 공간 약 {storage} MB",
   "localEnvFactMemory": "실행 시 메모리 약 {memory} MB",
   "localEnvUseRemote": "원격 호스트 대신 사용",
@@ -36,7 +36,7 @@
   "engineCapYes": "가능",
   "engineCapNone": "불가",
   "marketInstallRefused": "이 엔진에서는 마켓 플러그인을 설치할 수 없어요",
-  "localEnvChooseUseTitle": "DSH Go를 어떻게 사용하고 싶나요?",
+  "localEnvChooseUseTitle": "KH Go를 어떻게 사용하고 싶나요?",
   "localEnvTavernTitle": "캐릭터와 채팅하기",
   "localEnvTavernDetail": "DeepSeek 대화 이어가기도 여기서 · 별도 설치 없음"
 }

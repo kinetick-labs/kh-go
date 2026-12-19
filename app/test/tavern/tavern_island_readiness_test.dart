@@ -94,7 +94,7 @@ void main() {
     final settings = _Settings(false);
     platform.firstSetup = first;
     try {
-      await _mount(tester, () => const Stream.empty(), html: '<p>同一张卡</p>', settings: settings);
+      await _mount(tester, () => const Stream.empty(), html: '<p>The same card</p>', settings: settings);
       final controller = platform.controllers.single;
       expect(controller.documents, isEmpty);
       settings.enableLowPower();
@@ -117,7 +117,7 @@ void main() {
   testWidgets('a retained navigation delegate can still color the currently loaded island', (tester) async {
     final settings = _Settings(false);
     try {
-      await _mount(tester, () => const Stream.empty(), html: '<p>同一张卡</p>', settings: settings);
+      await _mount(tester, () => const Stream.empty(), html: '<p>The same card</p>', settings: settings);
       final controller = platform.controllers.single;
       final retained = controller.delegate!;
       controller.keepDelegate = true;

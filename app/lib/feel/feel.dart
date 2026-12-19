@@ -1,4 +1,4 @@
-// 声音与触感 (设置 → 界面): what the hand feels and the ear hears when something
+// Sound and haptics (Settings → Interface): what the hand feels and the ear hears when something
 // happens. The haptics are a small grammar (feel_patterns.dart); the sounds
 // keep their beats (assets/sounds/, made by tool/make_feel_sounds.py).
 //

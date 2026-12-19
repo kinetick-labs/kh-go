@@ -6,22 +6,22 @@ import 'package:dsh_app/companion/social/social_types.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const _own = SocialCard(fishId: 'me', fishName: '小蓝', ownerAlias: '岛主', tags: ['茶']);
-const _peer = SocialCard(fishId: 'friend', fishName: '小鲸', ownerAlias: '屋主', tags: ['云']);
+const _own = SocialCard(fishId: 'me', fishName: 'Little Blue', ownerAlias: 'Island Owner', tags: ['tea']);
+const _peer = SocialCard(fishId: 'friend', fishName: 'Little Whale', ownerAlias: 'Host', tags: ['cloud']);
 final _at = DateTime(2026, 12, 10, 10);
 const _first = 'received.friend.visit-0';
 
-VisitPostcard _post(int number, {bool kept = true, String report = '原来的回忆。', DateTime? at}) => VisitPostcard(
+VisitPostcard _post(int number, {bool kept = true, String report = 'Original memory.', DateTime? at}) => VisitPostcard(
   id: 'visit-$number',
   kind: PostcardKind.received,
   guest: _peer,
   host: _own,
   at: at ?? _at.add(Duration(seconds: number)),
   report: report,
-  guestGift: '茶',
-  hostGift: '石子',
+  guestGift: 'tea',
+  hostGift: 'Pebble',
   kept: kept,
-  transcript: const [VisitLine(VisitSpeaker.guest, '来喝杯茶吧。'), VisitLine(VisitSpeaker.host, '窗边的云很漂亮。')],
+  transcript: const [VisitLine(VisitSpeaker.guest, 'Come have a cup of tea.'), VisitLine(VisitSpeaker.host, 'The clouds by the window are lovely.')],
 );
 
 // Counts bytes in actual returned data cells, not inferred query text. Missing
@@ -84,7 +84,7 @@ void _replaceBody(Database writer) {
   writer.execute('BEGIN IMMEDIATE');
   final encoded = writer.select('SELECT data FROM postcards WHERE id=?', [_first]).single['data'] as String;
   final body = jsonDecode(encoded) as Map<String, dynamic>;
-  body['report'] = '外部连接写入的新回忆。';
+  body['report'] = 'A new memory written by an external connection.';
   writer.execute('UPDATE postcards SET data=?,at=?,seen=1,kept=1 WHERE id=?', [
     jsonEncode(body),
     _at.add(const Duration(days: 1)).millisecondsSinceEpoch,
@@ -99,8 +99,8 @@ List<Object> _projection(CompanionSocialState state) {
   return [state.hidden, card.report, card.read, card.kept, card.at.millisecondsSinceEpoch];
 }
 
-List<Object> get _old => [false, '原来的回忆。', false, false, _at.millisecondsSinceEpoch];
-List<Object> get _new => [true, '外部连接写入的新回忆。', true, true, _at.add(const Duration(days: 1)).millisecondsSinceEpoch];
+List<Object> get _old => [false, 'Original memory.', false, false, _at.millisecondsSinceEpoch];
+List<Object> get _new => [true, 'A new memory written by an external connection.', true, true, _at.add(const Duration(days: 1)).millisecondsSinceEpoch];
 
 void main() {
   test('warm journal changes return no unchanged postcard body bytes', () {
@@ -203,11 +203,11 @@ void main() {
       expect(_projection(store.snapshot(_at)), _new);
 
       restored.addNeighbor(_peer, {'updatedAtMs': 1}, _at);
-      restored.receivePostcard(_post(0, report: '从合法 SQLite 备份恢复的正文。'));
+      restored.receivePostcard(_post(0, report: 'Body text restored from a valid SQLite backup.'));
       await restoreDb.backup(writer).drain<void>();
       final afterRestore = store.snapshot(_at);
       expect(afterRestore.hidden, isFalse);
-      expect(afterRestore.postcards.single.report, '从合法 SQLite 备份恢复的正文。');
+      expect(afterRestore.postcards.single.report, 'Body text restored from a valid SQLite backup.');
       expect(afterRestore.postcards.single.read, isFalse);
     } finally {
       restored.close();
@@ -233,13 +233,13 @@ void main() {
       expect(store.receivePostcard(_post(i, at: _at)), isTrue);
     }
     expect(store.reconcileRoster('second'), isTrue);
-    store.savePublished(_own.copyWith(fishName: '后来换住的新伙伴'), {'updatedAtMs': 2});
-    expect(store.updateNeighbor(_peer.copyWith(fishName: '后来改名的邻居'), {'updatedAtMs': 2}), isTrue);
+    store.savePublished(_own.copyWith(fishName: 'The new companion who moved in later'), {'updatedAtMs': 2});
+    expect(store.updateNeighbor(_peer.copyWith(fishName: 'Neighbor who later changed their name'), {'updatedAtMs': 2}), isTrue);
     counted.resetCounts();
 
     final shown = store.snapshot(_at);
-    expect(shown.card!.fishName, '后来换住的新伙伴');
-    expect(shown.neighbors.single.card.fishName, '后来改名的邻居');
+    expect(shown.card!.fishName, 'The new companion who moved in later');
+    expect(shown.neighbors.single.card.fishName, 'Neighbor who later changed their name');
     expect(shown.postcards.map((card) => card.id), [for (var i = addedCount; i >= 0; i--) 'received.friend.visit-$i']);
     expect(shown.postcards.every((card) => card.kept && card.at == _at), isTrue);
     expect(shown.postcards.every((card) => card.guest.fishName == _peer.fishName), isTrue);
@@ -268,13 +268,13 @@ void main() {
       _first,
       for (var i = 3; i <= SocialStore.recentPostcards + 2; i++) 'received.friend.visit-$i',
     ]);
-    expect(store.receivePostcard(_post(1, report: '重投不能重新出现。')), isFalse);
-    expect(store.receivePostcard(_post(0, kept: false, report: '重投不能改写已收藏内容。')), isFalse);
+    expect(store.receivePostcard(_post(1, report: 'A resubmission cannot reappear.')), isFalse);
+    expect(store.receivePostcard(_post(0, kept: false, report: 'A resubmission cannot overwrite favorited content.')), isFalse);
 
     final afterDuplicate = store.snapshot(_at).postcards;
     expect(afterDuplicate.map((card) => card.id), trimmed.map((card) => card.id));
     final kept = afterDuplicate.singleWhere((card) => card.id == _first);
-    expect((kept.report, kept.read, kept.kept), ('原来的回忆。', true, true));
+    expect((kept.report, kept.read, kept.kept), ('Original memory.', true, true));
   });
 
   test('corrupt external postcard bodies keep failing until repaired instead of reusing old content', () {
@@ -291,7 +291,7 @@ void main() {
       final other = jsonDecode(
         writer.select('SELECT data FROM postcards WHERE id=?', [otherId]).single['data'] as String,
       ) as Map<String, dynamic>;
-      other['report'] = '同次提交中有效的更新。';
+      other['report'] = 'An update valid in the same commit.';
       writer.execute('BEGIN IMMEDIATE');
       writer.execute('UPDATE postcards SET data=? WHERE id=?', [jsonEncode(other), otherId]);
       writer.execute('UPDATE postcards SET data=? WHERE id=?', ['{', _first]);
@@ -301,13 +301,13 @@ void main() {
         expect(() => store.snapshot(_at), throwsFormatException);
       }
       final repaired = jsonDecode(original) as Map<String, dynamic>;
-      repaired['report'] = '修复后的回忆。';
+      repaired['report'] = 'Memory after repair.';
       writer.execute('UPDATE postcards SET data=? WHERE id=?', [jsonEncode(repaired), _first]);
 
       final recovered = store.snapshot(_at).postcards;
       expect(recovered, hasLength(2));
-      expect(recovered.singleWhere((card) => card.id == _first).report, '修复后的回忆。');
-      expect(recovered.singleWhere((card) => card.id == otherId).report, '同次提交中有效的更新。');
+      expect(recovered.singleWhere((card) => card.id == _first).report, 'Memory after repair.');
+      expect(recovered.singleWhere((card) => card.id == otherId).report, 'An update valid in the same commit.');
     } finally {
       writer.close();
       store.close();

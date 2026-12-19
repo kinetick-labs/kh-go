@@ -1,4 +1,4 @@
-// The 玩法包 pages against a stand-in engine: install, a scope's edits as
+// The Gameplay packs pages against a stand-in engine: install, a scope's edits as
 // one batch on its snapshot, and the two-step export taking exactly what
 // was previewed.
 
@@ -40,7 +40,7 @@ TavernPackVersion _version(String id, String version, {bool removed = false}) =>
       'cast': [
         {
           'id': 'guard',
-          'card': {'name': '守卫'},
+          'card': {'name': 'Guard'},
         },
       ],
     },
@@ -59,7 +59,7 @@ TavernPackVersion _version(String id, String version, {bool removed = false}) =>
             'report': {
               'kind': 'regex',
               'findings': [
-                {'code': 'regex_flag', 'message': '不认识的标志', 'path': r'$.findRegex', 'kind': 'warning'},
+                {'code': 'regex_flag', 'message': 'Unknown marker', 'path': r'$.findRegex', 'kind': 'warning'},
               ],
             },
           },
@@ -161,7 +161,7 @@ class _Packs extends PreviewTavern {
     idMappings: [],
     resourceMappings: [],
     issues: [
-      {'code': 'export_asset_selection_required', 'blocking': true, 'message': '要选附件'},
+      {'code': 'export_asset_selection_required', 'blocking': true, 'message': 'Select attachment'},
     ],
   );
   final previewed = <TavernGameplayExportRequest>[];
@@ -244,14 +244,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.imported.single, [7]);
     expect(find.byKey(const ValueKey('tavern-pack-cast-m-guard')), findsOneWidget);
-    expect(find.text('守卫'), findsOneWidget);
+    expect(find.text('Guard'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 条提示')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 notes')),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('tavern-pack-resource-rules')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('不认识的标志'), findsOneWidget);
+    expect(find.textContaining('Unknown marker'), findsOneWidget);
     await tester.tapAt(const Offset(20, 20));
     await tester.pumpAndSettle();
 
@@ -280,7 +280,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-pack-binding-b')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('上移'));
+    await tester.tap(find.text('Move up'));
     await tester.pumpAndSettle();
     // A new one too: the reorder names the saved two, so it goes first.
     await tester.tap(find.byKey(const ValueKey('tavern-pack-add')));
@@ -301,7 +301,7 @@ void main() {
     ]);
     expect(edits.last, containsPair('kind', 'create'));
     expect(edits, hasLength(3));
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
   testWidgets('changed elsewhere: the snapshot is read again and nothing is resent', (tester) async {
@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-pack-save')));
     await tester.pumpAndSettle();
     expect(tavern.reads, greaterThan(before));
-    expect(find.text('配置在别处变了，已刷新，请重新确认这次修改'), findsOneWidget);
+    expect(find.text('Changed elsewhere. Refreshed: please make this change again'), findsOneWidget);
     expect(tester.widget<GlassIconButton>(find.byKey(const ValueKey('tavern-pack-save'))).onPressed, isNull);
     expect(tavern.saves, hasLength(1));
   });
@@ -331,7 +331,7 @@ void main() {
       tester,
       tavern,
       const TavernPackCardExportPage(
-        character: TavernCharacter(id: 'lin', name: '林晚'),
+        character: TavernCharacter(id: 'lin', name: 'Lin Wan'),
       ),
       overrides: [
         tavernCardSinkProvider.overrideWith(
@@ -349,7 +349,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-pack-export-preview')));
     await tester.pumpAndSettle();
     expect(tavern.previewed.single.packResources.single.localId, 'book');
-    expect(find.textContaining('要选附件'), findsOneWidget);
+    expect(find.textContaining('Select attachment'), findsOneWidget);
     expect(tester.widget<SettingsTile>(go).onTap, isNull);
 
     tavern.preview = const TavernGameplayExportPreview(
@@ -366,7 +366,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tavern.exported.single.$2, 'p2');
     expect(identical(tavern.exported.single.$1, tavern.previewed.last), isTrue);
-    expect(shared.single, '林晚.png');
+    expect(shared.single, 'Lin Wan.png');
   });
 
   testWidgets('a preview answered after an option changed is not shown, and export stays off', (tester) async {
@@ -385,7 +385,7 @@ void main() {
       tester,
       tavern,
       const TavernPackCardExportPage(
-        character: TavernCharacter(id: 'lin', name: '林晚'),
+        character: TavernCharacter(id: 'lin', name: 'Lin Wan'),
       ),
     );
     await tester.scrollUntilVisible(find.byKey(const ValueKey('tavern-pack-export-preview')), 200);
@@ -415,11 +415,11 @@ void main() {
           target: card,
           sourceFormat: 'chara_card_v3',
           base: {
-            'data': {'name': '林晚'},
+            'data': {'name': 'Lin Wan'},
           },
           applySupported: true,
         ),
-        TavernAuthoringSource(target: book, sourceFormat: 'lorebook', base: {'name': '旧城'}, applySupported: true),
+        TavernAuthoringSource(target: book, sourceFormat: 'lorebook', base: {'name': 'Old Town'}, applySupported: true),
       ],
       changes: const [],
       createdAt: DateTime.utc(2026),
@@ -464,7 +464,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tavern.exported.single.$1.draftResources, isEmpty);
-    expect(shared.single, '林晚 1.dshpack');
+    expect(shared.single, 'Lin Wan 1.dshpack');
     expect(find.byKey(const ValueKey('tavern-pack-draft-install')), findsNothing);
   });
 }

@@ -17,22 +17,22 @@ String j(Object json) => jsonEncode(json);
 
 final scatter = j({
   'type': 'chart',
-  'title': '身高与体重',
+  'title': 'Height & Weight',
   'kind': 'scatter',
-  'xLabel': '身高',
+  'xLabel': 'Height',
   'xUnit': 'cm',
-  'yLabel': '体重',
+  'yLabel': 'Weight',
   'unit': 'kg',
   'trend': true,
   'series': [
     {
-      'name': '男',
+      'name': 'male',
       'points': [
         for (var i = 0; i < 18; i++) [168 + (i * 7) % 20, 58 + ((i * 7) % 20) * 0.7 + (i * 13 % 9) - 4],
       ],
     },
     {
-      'name': '女',
+      'name': 'female',
       'points': [
         for (var i = 0; i < 18; i++) [154 + (i * 5) % 18, 46 + ((i * 5) % 18) * 0.55 + (i * 11 % 7) - 3],
       ],
@@ -42,22 +42,22 @@ final scatter = j({
 
 final bubble = j({
   'type': 'chart',
-  'title': '城市：人均收入与房价',
+  'title': 'City: per capita income and housing prices',
   'kind': 'bubble',
-  'xLabel': '人均可支配收入',
-  'xUnit': '万元',
-  'yLabel': '房价',
-  'unit': '万元/㎡',
+  'xLabel': 'Per capita disposable income',
+  'xUnit': '10k yuan',
+  'yLabel': 'Housing price',
+  'unit': '10k yuan/㎡',
   'series': [
     {
       'points': [
-        {'x': 8.4, 'y': 6.6, 'size': 2185, 'label': '上海'},
-        {'x': 8.1, 'y': 6.1, 'size': 2189, 'label': '北京'},
-        {'x': 7.6, 'y': 5.9, 'size': 1766, 'label': '深圳'},
-        {'x': 7.2, 'y': 3.4, 'size': 1882, 'label': '广州'},
-        {'x': 7.0, 'y': 3.3, 'size': 1252, 'label': '杭州'},
-        {'x': 6.0, 'y': 2.0, 'size': 1213, 'label': '成都'},
-        {'x': 5.6, 'y': 1.6, 'size': 1374, 'label': '武汉'},
+        {'x': 8.4, 'y': 6.6, 'size': 2185, 'label': 'Shanghai'},
+        {'x': 8.1, 'y': 6.1, 'size': 2189, 'label': 'Beijing'},
+        {'x': 7.6, 'y': 5.9, 'size': 1766, 'label': 'Shenzhen'},
+        {'x': 7.2, 'y': 3.4, 'size': 1882, 'label': 'Guangzhou'},
+        {'x': 7.0, 'y': 3.3, 'size': 1252, 'label': 'Hangzhou'},
+        {'x': 6.0, 'y': 2.0, 'size': 1213, 'label': 'Chengdu'},
+        {'x': 5.6, 'y': 1.6, 'size': 1374, 'label': 'Wuhan'},
       ],
     },
   ],
@@ -65,9 +65,9 @@ final bubble = j({
 
 final radar = j({
   'type': 'chart',
-  'title': '两款手机',
+  'title': 'Two phones',
   'kind': 'radar',
-  'categories': ['性能', '续航', '影像', '屏幕', '重量', '价格'],
+  'categories': ['Performance', 'Battery life', 'Camera', 'Screen', 'Weight', 'Price'],
   'max': 10,
   'series': [
     {
@@ -97,16 +97,16 @@ final gauges = j({
         {'to': 100, 'tone': 'bad'},
       ],
     },
-    {'type': 'chart', 'kind': 'gauge', 'value': 3260, 'max': 5000, 'unit': '步', 'label': '今日步数'},
+    {'type': 'chart', 'kind': 'gauge', 'value': 3260, 'max': 5000, 'unit': 'step', 'label': 'Steps today'},
   ],
 });
 
 final calendar = j({
   'type': 'chart',
-  'title': '过去一年的提交',
+  'title': 'Commits over the past year',
   'kind': 'heatmap',
-  'x': [for (var w = 0; w < 53; w++) w % 9 == 0 ? '${(w ~/ 4.4) + 1}月' : ''],
-  'y': ['', '一', '', '三', '', '五', ''],
+  'x': [for (var w = 0; w < 53; w++) w % 9 == 0 ? '${(w ~/ 4.4) + 1}month' : ''],
+  'y': ['', 'one', '', 'three', '', 'five', ''],
   'values': [
     for (var d = 0; d < 7; d++)
       [
@@ -114,15 +114,15 @@ final calendar = j({
           if (w == 52 && d > 3) null else ((math.sin(w * 0.37 + d) + 1) * 3 + (w * d % 5)).floor() % 11,
       ],
   ],
-  'unit': '次',
+  'unit': 'times',
 });
 
 final matrix = j({
   'type': 'chart',
-  'title': '相关系数',
+  'title': 'Correlation coefficient',
   'kind': 'heatmap',
-  'x': ['收入', '支出', '储蓄', '年龄', '负债'],
-  'y': ['收入', '支出', '储蓄', '年龄', '负债'],
+  'x': ['Income', 'Expense', 'Savings', 'Age', 'Debt'],
+  'y': ['Income', 'Expense', 'Savings', 'Age', 'Debt'],
   'values': [
     [1, 0.82, 0.64, 0.31, -0.42],
     [0.82, 1, 0.12, 0.18, 0.05],
@@ -134,65 +134,65 @@ final matrix = j({
 
 final stacked = j({
   'type': 'chart',
-  'title': '各渠道收入',
+  'title': 'Revenue by Channel',
   'kind': 'bar',
   'stacked': true,
-  'categories': ['1月', '2月', '3月', '4月', '5月', '6月'],
+  'categories': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
   'series': [
     {
-      'name': '线上',
+      'name': 'Online',
       'values': [32, 38, 41, 45, 52, 58],
     },
     {
-      'name': '门店',
+      'name': 'Store',
       'values': [24, 22, 26, 25, 27, 29],
     },
     {
-      'name': '批发',
+      'name': 'Wholesale',
       'values': [12, 15, 11, 14, 16, 18],
     },
   ],
-  'unit': '万元',
+  'unit': '10k yuan',
 });
 
 final combo = j({
   'type': 'chart',
-  'title': '营收与增速',
+  'title': 'Revenue & Growth',
   'kind': 'bar',
   'categories': ['2020', '2021', '2022', '2023', '2024', '2025'],
   'series': [
     {
-      'name': '营收',
+      'name': 'Revenue',
       'values': [120, 156, 171, 210, 268, 301],
     },
     {
-      'name': '同比增速',
+      'name': 'Year-over-year growth',
       'kind': 'line',
       'axis': 'right',
       'values': [8, 30, 9.6, 22.8, 27.6, 12.3],
     },
   ],
-  'unit': '亿元',
+  'unit': '100m yuan',
   'unitRight': '%',
 });
 
 final area = j({
   'type': 'chart',
-  'title': '一天的流量构成',
+  'title': 'Daily traffic breakdown',
   'kind': 'area',
   'stacked': true,
-  'categories': ['0时', '4时', '8时', '12时', '16时', '20时', '24时'],
+  'categories': ['0h', '4h', '8h', '12:00', '16:00', '20:00', '24:00'],
   'series': [
     {
-      'name': '视频',
+      'name': 'Video',
       'values': [3.2, 1.1, 4.5, 6.8, 6.1, 9.4, 5.2],
     },
     {
-      'name': '网页',
+      'name': 'Web',
       'values': [1.2, 0.4, 2.8, 3.1, 3.4, 2.6, 1.5],
     },
     {
-      'name': '其他',
+      'name': 'Other',
       'values': [0.6, 0.3, 1.1, 1.4, 1.2, 1.3, 0.8],
     },
   ],
@@ -201,21 +201,21 @@ final area = j({
 
 final hbar = j({
   'type': 'chart',
-  'title': '各部门预算',
+  'title': 'Department Budgets',
   'kind': 'hbar',
   'stacked': true,
-  'categories': ['研发', '市场', '销售', '运营'],
+  'categories': ['R&D', 'Marketing', 'Sales', 'Operations'],
   'series': [
     {
-      'name': '人力',
+      'name': 'HR',
       'values': [420, 160, 220, 120],
     },
     {
-      'name': '其他',
+      'name': 'Other',
       'values': [130, 210, 90, 60],
     },
   ],
-  'unit': '万元',
+  'unit': '10k yuan',
 });
 
 Future<bool> _ok(String _) async => true;

@@ -79,14 +79,14 @@ class _ProbeState extends State<_Probe> {
       _log('models: ${models.groups.map((g) => '${g.id}(${g.models.length})').join(', ')}');
 
       // Optional real turn: a key pushed with `run-as … files/probe-key` (deleted after reading).
-      final keyFile = File('/data/user/0/io.github.ccch1mneyyy.dsh_app/files/probe-key');
+      final keyFile = File('/data/user/0/com.kineticklabs.khgo/files/probe-key');
       if (keyFile.existsSync()) {
         final key = keyFile.readAsStringSync().trim();
         keyFile.deleteSync();
         await client.setProviderKey(key);
         _log('provider key set');
         await _turn(client, created.sessionId);
-        // Restart DSH and check the session survived on disk (link2symlink path).
+        // Restart KH Go and check the session survived on disk (link2symlink path).
         await client.close();
         await _bridge.stop();
         while ((await _bridge.status()).phase != RuntimePhase.installed) {
@@ -140,7 +140,7 @@ class _ProbeState extends State<_Probe> {
       if (sawRunning && !transcript.running && !done.isCompleted) done.complete();
     });
     final t = Stopwatch()..start();
-    await client.prompt(sessionId, '请用 bash 工具运行 `echo hello-from-phone && uname -m`，然后用一句话告诉我结果。');
+    await client.prompt(sessionId, 'Please use the bash tool to run `echo hello-from-phone && uname -m`, then tell me the result in one sentence.');
     await done.future.timeout(const Duration(minutes: 3));
     await sub.cancel();
     _log('turn finished in ${t.elapsed.inSeconds}s');

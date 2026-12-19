@@ -1,4 +1,4 @@
-// The 文件 page's symmetry, measured: path capsules with equal insets and
+// The Files page's symmetry, measured: path capsules with equal insets and
 // one height, chevrons centred between them, the search field, capsules and
 // list card on the same 16 margins, the search field's two end slots
 // mirrored and its height unchanged by typing, glyphs centred in their slot.

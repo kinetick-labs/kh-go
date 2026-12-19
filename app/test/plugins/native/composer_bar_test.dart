@@ -1,7 +1,7 @@
 // The row above the composer: ui.json's capsules and the plugins' in one
 // row, the plugins' status line above it, and what a tap does — insert,
 // never send; static effects without asking the plugin; the 3 s window;
-// the one-time 「要读取剪贴板」; deferred results with a working capsule
+// the one-time 'Wants to read clipboard'; deferred results with a working capsule
 // that a tap cancels.
 
 import 'dart:async';
@@ -29,8 +29,8 @@ import '../../chat/support/harness.dart';
 import 'support.dart';
 
 const _quick = [
-  UiQuickAction(label: '总结', action: UiSendAction('总结上面的对话')),
-  UiQuickAction(label: '压缩', action: UiCommandAction('compact')),
+  UiQuickAction(label: 'Summarize', action: UiSendAction('Summarize the conversation above')),
+  UiQuickAction(label: 'Compress', action: UiCommandAction('compact')),
 ];
 
 /// The bar over a stand-in composer, at the bottom of a phone screen.
@@ -104,14 +104,14 @@ void main() {
         ),
       ]),
     );
-    final many = [for (var i = 0; i < 5; i++) UiQuickAction(label: '模板$i', action: UiSendAction('t$i')), ..._quick];
+    final many = [for (var i = 0; i < 5; i++) UiQuickAction(label: 'Template $i', action: UiSendAction('t$i')), ..._quick];
     await tester.pumpWidget(bar(bridge, quick: many));
     await pumpFrames(tester);
-    expect(capsuleLabels(tester), ['模板0', '模板1', '模板2', '模板3', '模板4', '总结', '压缩', '译成英文']);
+    expect(capsuleLabels(tester), ['Template 0', 'Template 1', 'Template 2', 'Template 3', 'Template 4', 'Summarize', 'Compress', 'To English']);
 
     await tester.pumpWidget(bar(bridge, quick: _quick, sessionId: null));
     await pumpFrames(tester);
-    expect(capsuleLabels(tester), ['总结', '译成英文', '打招呼', 'A', 'B'], reason: 'no 压缩 on the new-chat screen');
+    expect(capsuleLabels(tester), ['Summarize', 'To English', 'Say hi', 'A', 'B'], reason: 'no Compress on the new-chat screen');
   });
 
   testWidgets('a ui.json capsule fills the composer and never sends', (tester) async {
@@ -119,9 +119,9 @@ void main() {
     final composer = FakeComposer();
     await tester.pumpWidget(bar(FakeBridge(), composer: composer, quick: _quick));
     await pumpFrames(tester);
-    await tester.tap(find.text('总结'));
+    await tester.tap(find.text('Summarize'));
     await pumpFrames(tester);
-    expect(composer.inserted, ['总结上面的对话']);
+    expect(composer.inserted, ['Summarize the conversation above']);
   });
 
   testWidgets('a plugin capsule asks the plugin and puts its answer in the composer', (tester) async {
@@ -136,7 +136,7 @@ void main() {
       });
     await tester.pumpWidget(bar(bridge, composer: composer));
     await pumpFrames(tester);
-    await tester.tap(find.text('译成英文'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester);
     final call = bridge.invocations.single;
     expect((call.pkg, call.id, call.surface), ('dsh-go-example-quick', 'translate', 'composer.actions'));
@@ -152,9 +152,9 @@ void main() {
     final bridge = FakeBridge(contributions([quickPlugin()]));
     await tester.pumpWidget(bar(bridge, composer: composer));
     await pumpFrames(tester);
-    await tester.tap(find.text('打招呼'));
+    await tester.tap(find.text('Say hi'));
     await pumpFrames(tester);
-    expect(composer.inserted, ['你好']);
+    expect(composer.inserted, ['Hello']);
     expect(bridge.invocations, isEmpty);
   });
 
@@ -175,11 +175,11 @@ void main() {
     await tester.pumpWidget(bar(bridge, composer: composer, clock: () => now));
     await pumpFrames(tester);
     container = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
-    await tester.tap(find.text('译成英文'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester);
     expect(composer.inserted, isEmpty);
     final issues = container.read(nativePluginDiagnosticsProvider('dsh-go-example-quick')).issues;
-    expect(issues.single.message, '点按 3 秒后才返回，已忽略');
+    expect(issues.single.message, 'Came back more than 3 s after the tap; ignored');
     expect(issues.single.pointer, '/runtime/translate/effects');
   });
 
@@ -187,7 +187,7 @@ void main() {
     usePhoneView(tester);
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
-      (call) async => call.method == 'Clipboard.getData' ? {'text': '你好世界'} : null,
+      (call) async => call.method == 'Clipboard.getData' ? {'text': 'Hello world'} : null,
     );
     final bridge = FakeBridge(
       contributions([
@@ -197,22 +197,22 @@ void main() {
     await tester.pumpWidget(bar(bridge));
     await pumpFrames(tester);
 
-    await tester.tap(find.text('译成英文'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester);
-    expect(find.text('「快捷指令」要读取剪贴板'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('Shortcuts wants to read your clipboard'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await pumpFrames(tester);
     expect(bridge.invocations, isEmpty);
 
-    await tester.tap(find.text('译成英文'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester);
-    await tester.tap(find.text('允许'));
+    await tester.tap(find.text('Allow'));
     await pumpFrames(tester);
-    expect(bridge.invocations.single.clipboard, '你好世界');
+    expect(bridge.invocations.single.clipboard, 'Hello world');
 
-    await tester.tap(find.text('译成英文'));
+    await tester.tap(find.text('To English'));
     await pumpFrames(tester);
-    expect(find.text('「快捷指令」要读取剪贴板'), findsNothing, reason: 'asked once');
+    expect(find.text('Shortcuts wants to read your clipboard'), findsNothing, reason: 'asked once');
     expect(bridge.invocations, hasLength(2));
   });
 
@@ -231,30 +231,30 @@ void main() {
     }
 
     Future<void> tapAndAllow(WidgetTester tester) async {
-      await tester.tap(find.text('译成英文'));
+      await tester.tap(find.text('To English'));
       await pumpFrames(tester);
-      if (find.text('允许').evaluate().isNotEmpty) {
-        await tester.tap(find.text('允许'));
+      if (find.text('Allow').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Allow'));
         await pumpFrames(tester);
       }
     }
 
     testWidgets('允许 is not the system\'s grant: the paste button still opens, then the text travels', (tester) async {
-      final paste = FakePaste(tester, reply: FakePaste.text('你好世界'), flutterText: 'wrong');
+      final paste = FakePaste(tester, reply: FakePaste.text('Hello world'), flutterText: 'wrong');
       final bridge = await allowed(tester);
-      await tester.tap(find.text('译成英文'));
+      await tester.tap(find.text('To English'));
       await pumpFrames(tester);
-      expect(find.text('「快捷指令」要读取剪贴板'), findsOneWidget);
-      expect(paste.reads, isEmpty, reason: 'nothing read before 允许');
-      await tester.tap(find.text('允许'));
+      expect(find.text('Shortcuts wants to read your clipboard'), findsOneWidget);
+      expect(paste.reads, isEmpty, reason: 'nothing read before Allow');
+      await tester.tap(find.text('Allow'));
       await pumpFrames(tester);
       expect(paste.reads, hasLength(1));
       expect(paste.flutterReads, 0);
-      expect(bridge.invocations.single.clipboard, '你好世界');
+      expect(bridge.invocations.single.clipboard, 'Hello world');
 
-      await tester.tap(find.text('译成英文'));
+      await tester.tap(find.text('To English'));
       await pumpFrames(tester);
-      expect(paste.reads, hasLength(2), reason: 'each tap asks the system again, though 允许 is remembered');
+      expect(paste.reads, hasLength(2), reason: 'each tap asks the system again, though Allow is remembered');
       expect(bridge.invocations, hasLength(2));
     });
 
@@ -271,7 +271,7 @@ void main() {
       final bridge = await allowed(tester);
       await tapAndAllow(tester);
       expect(bridge.invocations, isEmpty);
-      expect(find.text('读不到剪贴板，请重试或手动输入'), findsOneWidget);
+      expect(find.text('Couldn’t read clipboard. Retry or type it in.'), findsOneWidget);
     });
 
     testWidgets('an empty clipboard goes on without one, as on Android; the toast has said it', (tester) async {
@@ -284,7 +284,7 @@ void main() {
 
     testWidgets('time spent in the window doesn\'t age the tap: the paste button is the gesture', (tester) async {
       var now = DateTime(2026, 10, 25, 12);
-      final paste = FakePaste(tester, reply: FakePaste.text('你好'))..gate = Completer<void>();
+      final paste = FakePaste(tester, reply: FakePaste.text('Hello'))..gate = Completer<void>();
       final bridge = await allowed(tester, clock: () => now);
       await tapAndAllow(tester);
       expect(bridge.invocations, isEmpty);
@@ -303,11 +303,11 @@ void main() {
       ..answer = (_) => DshGoInvokeResult.fromJson({
         'v': 1,
         'effects': [],
-        'pending': {'id': 'p${++next}', 'label': '翻译中', 'timeoutMs': 30000},
+        'pending': {'id': 'p${++next}', 'label': 'Translating', 'timeoutMs': 30000},
       });
     await tester.pumpWidget(bar(bridge, composer: composer));
     await pumpFrames(tester);
-    final capsule = find.widgetWithText(ComposerCapsule, '译成英文');
+    final capsule = find.widgetWithText(ComposerCapsule, 'To English');
     final before = tester.getRect(capsule);
 
     // 1. Done: the result lands in the composer.
@@ -340,7 +340,7 @@ void main() {
     expect(bridge.socket.sent.last, {'t': 'cancel', 'pending': 'p2'});
     bridge.socket.push({'t': 'void', 'pending': 'p2', 'reason': 'cancelled'});
     await pumpFrames(tester, 3);
-    expect(find.text('没完成'), findsNothing);
+    expect(find.text("Didn't finish"), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     // 3. Void (timed out on the host): one short note.
@@ -348,7 +348,7 @@ void main() {
     await pumpFrames(tester, 3);
     bridge.socket.push({'t': 'void', 'pending': 'p3', 'reason': 'timeout'});
     await pumpFrames(tester, 3);
-    expect(find.text('没完成'), findsOneWidget);
+    expect(find.text("Didn't finish"), findsOneWidget);
     expect(composer.inserted, ['Hello']);
     await tester.pump(const Duration(seconds: 3));
   });
@@ -443,8 +443,8 @@ void main() {
     bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
       pkg: 'dsh-go-example-usage',
       id: 'usage',
-      title: '用量',
-      view: {'type': 'metric', 'label': '本对话', 'value': '¥0.42'},
+      title: 'Usage',
+      view: {'type': 'metric', 'label': 'This chat', 'value': '¥0.42'},
     );
     await tester.pumpWidget(bar(bridge));
     await pumpFrames(tester);
@@ -453,7 +453,7 @@ void main() {
     expect(bridge.socket.sent.first, {
       't': 'hello',
       'v': [1],
-      'locale': 'zh-CN',
+      'locale': 'en',
     });
     expect(find.byType(ComposerStrip), findsNothing, reason: 'nothing to say yet');
 
@@ -461,12 +461,12 @@ void main() {
       't': 'data',
       'sub': sub['sub'],
       'rev': '1',
-      'data': {'text': '本对话 ¥0.42 · 今日 ¥3.1', 'tone': 'warn'},
+      'data': {'text': 'Chat ¥0.42 · Today ¥3.1', 'tone': 'warn'},
     });
     await pumpFrames(tester);
-    expect(find.text('本对话 ¥0.42 · 今日 ¥3.1'), findsOneWidget);
+    expect(find.text('Chat ¥0.42 · Today ¥3.1'), findsOneWidget);
     final strip = tester.widget<ComposerStrip>(find.byType(ComposerStrip));
-    expect((strip.tone, strip.icon, strip.title), ('warn', 'coin', '用量'));
+    expect((strip.tone, strip.icon, strip.title), ('warn', 'coin', 'Usage'));
 
     await tester.tap(find.byType(ComposerStrip));
     await pumpFrames(tester);
@@ -489,7 +489,7 @@ void main() {
     );
     await tester.pumpWidget(bar(bridge));
     await pumpFrames(tester);
-    for (final (id, text) in [('cost', '本对话 ¥0.42'), ('left', '余额 ¥12.00')]) {
+    for (final (id, text) in [('cost', 'This chat ¥0.42'), ('left', 'Balance ¥12.00')]) {
       bridge.socket.push({
         't': 'data',
         'sub': bridge.socket.subOf(id)!['sub'],
@@ -498,11 +498,11 @@ void main() {
       });
     }
     await pumpFrames(tester);
-    expect(find.text('本对话 ¥0.42'), findsOneWidget);
+    expect(find.text('This chat ¥0.42'), findsOneWidget);
     await tester.pump(StripMetrics.turn);
     await pumpFrames(tester, 4);
-    expect(find.text('余额 ¥12.00'), findsOneWidget);
-    expect(find.text('本对话 ¥0.42'), findsNothing);
+    expect(find.text('Balance ¥12.00'), findsOneWidget);
+    expect(find.text('This chat ¥0.42'), findsNothing);
     expect(find.byType(ComposerStrip), findsOneWidget, reason: 'one line at a time');
   });
 
@@ -512,13 +512,13 @@ void main() {
     await tester.pumpWidget(bar(bridge, quick: _quick));
     await pumpFrames(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(NativeComposerBar)));
-    expect(capsuleLabels(tester), ['总结', '压缩', '译成英文', '打招呼']);
+    expect(capsuleLabels(tester), ['Summarize', 'Compress', 'To English', 'Say hi']);
     unawaited(
       container
           .read(nativeSurfacePrefsProvider.notifier)
           .set(container.read(activeHostProvider), 'dsh-go-example-quick', NativeSurface.composerActions, false),
     );
     await pumpFrames(tester);
-    expect(capsuleLabels(tester), ['总结', '压缩']);
+    expect(capsuleLabels(tester), ['Summarize', 'Compress']);
   });
 }

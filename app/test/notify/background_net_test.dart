@@ -31,7 +31,7 @@ class _Bridge extends RuntimeBridge {
   Future<bool?> batteryExempt() async => exempt;
 
   @override
-  Future<BackgroundSettingsInfo?> backgroundSettings() async => BackgroundSettingsInfo(vendor: vendor, label: 'DSH');
+  Future<BackgroundSettingsInfo?> backgroundSettings() async => BackgroundSettingsInfo(vendor: vendor, label: 'KH Go');
 
   @override
   Future<String?> openBackgroundSettings() async => 'vendor';
@@ -290,7 +290,7 @@ void main() {
         final pill = tester.getRect(find.byType(GlassSurface));
         final glyph = tester.getRect(find.byKey(const ValueKey('background-net-glyph')));
         final action = tester.getRect(find.byKey(const ValueKey('background-net-action')));
-        final text = tester.getRect(find.text('后台联网被系统限制'));
+        final text = tester.getRect(find.text('Background network access is restricted'));
         expect(glyph.left - pill.left, moreOrLessEquals(12, epsilon: 0.01));
         expect(pill.right - action.right, moreOrLessEquals(12, epsilon: 0.01));
         for (final part in [glyph, action, text]) {
@@ -302,7 +302,7 @@ void main() {
       });
     }
 
-    testWidgets('a tap dismisses; 去放行 opens 后台保活', (tester) async {
+    testWidgets('a tap dismisses; Go allow opens background keep-alive', (tester) async {
       var dismissed = 0;
       var opened = 0;
       await tester.pumpWidget(
@@ -310,9 +310,9 @@ void main() {
           BackgroundNetPill(reason: BackgroundNetReason.failures, onDismiss: () => dismissed++, onOpen: () => opened++),
         ),
       );
-      await tester.tap(find.text('后台联网被系统限制'));
+      await tester.tap(find.text('Background network access is restricted'));
       expect((dismissed, opened), (1, 0));
-      await tester.tap(find.text('去放行'));
+      await tester.tap(find.text('Allow access'));
       expect((dismissed, opened), (1, 1));
     });
   });
@@ -343,11 +343,11 @@ void main() {
       expect(find.byType(BackgroundNetPill), findsNothing);
     });
 
-    testWidgets('去放行 opens 后台保活 and the line is gone on the way back', (tester) async {
+    testWidgets('Allow opens Background keep-alive and the line is gone on the way back', (tester) async {
       shell.usePhoneSurface(tester);
       await tester.pumpWidget(app(BackgroundNetReason.failures));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('去放行'));
+      await tester.tap(find.text('Allow access'));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundGuidePage), findsOneWidget);
       expect(find.byType(BackgroundNetPill), findsNothing);
@@ -360,14 +360,14 @@ void main() {
       shell.usePhoneSurface(tester);
       await tester.pumpWidget(app(BackgroundNetReason.intro));
       await tester.pumpAndSettle();
-      expect(find.text('让对话在后台也能跑完'), findsOneWidget);
+      expect(find.text('Let chats finish in the background'), findsOneWidget);
       Navigator.of(tester.element(find.byType(BackgroundNetHost)))
-          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('设置'))));
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Settings'))));
       await tester.pumpAndSettle();
       expect(find.byType(BackgroundNetPill), findsNothing);
-      Navigator.of(tester.element(find.text('设置'))).pop();
+      Navigator.of(tester.element(find.text('Settings'))).pop();
       await tester.pumpAndSettle();
-      expect(find.text('让对话在后台也能跑完'), findsOneWidget);
+      expect(find.text('Let chats finish in the background'), findsOneWidget);
     });
   });
 

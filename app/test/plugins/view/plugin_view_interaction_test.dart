@@ -41,7 +41,7 @@ Future<void> pumpView(
       Scaffold(
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: frame ? PluginFrame(pluginName: '测试', child: body) : body,
+          child: frame ? PluginFrame(pluginName: 'Test', child: body) : body,
         ),
       ),
     ),
@@ -56,8 +56,8 @@ void main() {
     testWidgets('buttons send their id and args', (tester) async {
       final r = _Recorder();
       await pumpView(tester, usagePanel, data: usageData, onAction: r.call);
-      await tester.tap(find.text('刷新'));
-      await tester.tap(find.text('查看明细'));
+      await tester.tap(find.text('Refresh'));
+      await tester.tap(find.text('View details'));
       await pumpFrames(tester);
       expect(r.calls.map((a) => '${a.id} ${jsonEncode(a.args)} ${a.source.name}'), [
         'refresh {} button',
@@ -69,17 +69,17 @@ void main() {
     testWidgets('list rows with an action are tappable, with a spinner while waiting', (tester) async {
       final r = _Recorder()..pending = Completer<bool>();
       await pumpView(tester, usagePanel, data: usageData, onAction: r.call);
-      await tester.tap(find.text('周报整理'));
+      await tester.tap(find.text('Weekly report'));
       await tester.pump();
       expect(r.calls, isEmpty, reason: 'rows without an action do nothing');
-      await tester.tap(find.text('重构登录流程'));
+      await tester.tap(find.text('Refactor login flow'));
       await tester.pump();
       expect(r.calls.single.id, 'openSession');
       expect(r.calls.single.args, {'id': 's1'});
       expect(r.calls.single.source, PluginActionSource.row);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       // A second tap while waiting is ignored.
-      await tester.tap(find.text('重构登录流程'));
+      await tester.tap(find.text('Refactor login flow'));
       await tester.pump();
       expect(r.calls, hasLength(1));
       r.pending!.complete(true);
@@ -93,14 +93,14 @@ void main() {
       bool picked(String label) => tester
           .widget<DshUiOptionRow>(find.ancestor(of: find.text(label), matching: find.byType(DshUiOptionRow)))
           .selected;
-      expect(picked('近 30 天'), isTrue);
-      await tester.tap(find.text('今年'));
+      expect(picked('Last 30 days'), isTrue);
+      await tester.tap(find.text('This year'));
       await pumpFrames(tester);
       expect(r.calls.single.args, {'value': 'year'});
       expect(r.calls.single.source, PluginActionSource.option);
       // The plugin said no: back to what it last pushed.
-      expect(picked('近 30 天'), isTrue);
-      expect(picked('今年'), isFalse);
+      expect(picked('Last 30 days'), isTrue);
+      expect(picked('This year'), isFalse);
     });
 
     testWidgets('multi options send the whole selection', (tester) async {
@@ -109,19 +109,19 @@ void main() {
         'type': 'options',
         'id': 'tags',
         'multi': true,
-        'options': ['工作', '生活', '学习'],
-        'selected': ['生活'],
+        'options': ['Work', 'Life', 'Study'],
+        'selected': ['Life'],
       }, onAction: r.call);
-      await tester.tap(find.text('工作'));
+      await tester.tap(find.text('Work'));
       await pumpFrames(tester);
-      await tester.tap(find.text('生活'));
+      await tester.tap(find.text('Life'));
       await pumpFrames(tester);
       expect(r.calls.map((a) => a.args), [
         {
-          'values': ['工作', '生活'],
+          'values': ['Work', 'Life'],
         },
         {
-          'values': ['工作'],
+          'values': ['Work'],
         },
       ]);
     });
@@ -129,9 +129,9 @@ void main() {
     testWidgets('confirm sends confirmed: true / false', (tester) async {
       final r = _Recorder();
       await pumpView(tester, choiceView, data: const {}, onAction: r.call);
-      await tester.tap(find.text('保留'));
+      await tester.tap(find.text('Keep'));
       await pumpFrames(tester);
-      await tester.tap(find.text('重置'));
+      await tester.tap(find.text('Reset'));
       await pumpFrames(tester);
       expect(r.calls.map((a) => '${a.id} ${jsonEncode(a.args)}'), [
         'reset {"confirmed":false}',
@@ -141,7 +141,7 @@ void main() {
 
     testWidgets('a throwing handler counts as a failure', (tester) async {
       await pumpView(tester, actionsView, onAction: (_) => throw StateError('x'));
-      await tester.tap(find.text('续费'));
+      await tester.tap(find.text('Renew'));
       await pumpFrames(tester);
       expect(tester.takeException(), isNull);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -154,21 +154,21 @@ void main() {
       {
         'type': 'stack',
         'children': [
-          {'type': 'text', 'text': '上'},
+          {'type': 'text', 'text': 'Up'},
           {
             'type': 'actions',
             'items': {r'$': 'data.buttons'},
           },
-          {'type': 'text', 'text': '下'},
+          {'type': 'text', 'text': 'Down'},
         ],
       },
       data: {'buttons': []},
       onAction: (_) async => true,
       frame: false,
     );
-    expect(find.text('暂无数据'), findsNothing);
-    final top = tester.getRect(find.text('上'));
-    final bottom = tester.getRect(find.text('下'));
+    expect(find.text('No data yet'), findsNothing);
+    final top = tester.getRect(find.text('Up'));
+    final bottom = tester.getRect(find.text('Down'));
     // One gap (16) between the two texts, as if the group were not there.
     expect(bottom.top - top.bottom, lessThan(24));
   });
@@ -183,9 +183,9 @@ void main() {
         },
         data: {'range': '7d'},
       );
-      expect(find.text('续费'), findsNothing);
-      expect(find.text('重置'), findsNothing);
-      expect(find.text('近 7 天'), findsOneWidget);
+      expect(find.text('Renew'), findsNothing);
+      expect(find.text('Reset'), findsNothing);
+      expect(find.text('Last 7 days'), findsOneWidget);
       final taps = find.byType(InkWell).evaluate().map((e) => e.widget as InkWell);
       expect(taps.where((w) => w.onTap != null), isEmpty);
     });
@@ -196,8 +196,8 @@ void main() {
       await pumpView(tester, textView);
       expect(find.byType(MarkdownBody), findsNothing);
       final shown = tester.widgetList<RichText>(find.byType(RichText)).map((t) => t.text.toPlainText()).join('\n');
-      expect(shown, contains('已同步'));
-      expect(shown, contains('详情见 设置 图。'));
+      expect(shown, contains('Synced'));
+      expect(shown, contains('Next sync at 18:00; see Settings for details'));
       expect(shown, isNot(contains('https://')));
       expect(shown, isNot(contains('**')));
     });
@@ -223,14 +223,14 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await pumpFrames(tester);
       expect(asked, {'asset:photos/a.png'});
-      expect(find.text('图片无法显示'), findsOneWidget);
-      expect(find.bySemanticsLabel('黄昏的海面'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sea at dusk'), findsOneWidget);
       semantics.dispose();
     });
 
     testWidgets('no resolver: an asset image is a placeholder', (tester) async {
       await pumpView(tester, {'type': 'image', 'src': 'asset:photos/a.png'});
-      expect(find.text('图片无法显示'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
     });
   });
 
@@ -260,7 +260,7 @@ void main() {
                     (weatherCard, null),
                   ])
                     PluginFrame(
-                      pluginName: '一个名字相当长的插件，长到放不下',
+                      pluginName: 'A plugin with a fairly long name, too long to fit',
                       trailing: const SizedBox.square(dimension: 24),
                       child: PluginView(view: view, data: data, onAction: (_) async => true),
                     ),
@@ -298,12 +298,12 @@ void main() {
     testWidgets('list rows: 52 single, 64 two lines; icons and titles in columns', (tester) async {
       await pumpView(tester, listView, onAction: (_) async => true, frame: false);
       final well = tester.getRect(find.byType(DshUiListBlock));
-      final single = tester.getRect(find.ancestor(of: find.text('单行'), matching: find.byType(ConstrainedBox)).first);
-      final twoLine = tester.getRect(find.ancestor(of: find.text('两行'), matching: find.byType(ConstrainedBox)).first);
+      final single = tester.getRect(find.ancestor(of: find.text('Single line'), matching: find.byType(ConstrainedBox)).first);
+      final twoLine = tester.getRect(find.ancestor(of: find.text('Two lines'), matching: find.byType(ConstrainedBox)).first);
       expect(single.height, DshUiListBlock.rowHeight);
       expect(twoLine.height, DshUiListBlock.twoLineHeight);
       expect(well.height, DshUiListBlock.rowHeight * 2 + DshUiListBlock.twoLineHeight);
-      final titles = ['单行', '两行', '可点'].map((t) => tester.getRect(find.text(t)).left).toSet();
+      final titles = ['Single line', 'Two lines', 'Clickable'].map((t) => tester.getRect(find.text(t)).left).toSet();
       expect(titles, hasLength(1), reason: 'a row without an icon keeps the title column');
       final icon = tester.getRect(find.byType(Icon).first);
       expect(icon.left - well.left, 12);
@@ -314,7 +314,7 @@ void main() {
     testWidgets('frame: the mark and the name share a centre line', (tester) async {
       await pumpView(tester, keyValueView);
       final mark = tester.getRect(find.byType(PluginMark));
-      final name = tester.getRect(find.text('测试'));
+      final name = tester.getRect(find.text('Test'));
       expect(mark.size, const Size.square(PluginFrame.markSize));
       expect(mark.center.dy, moreOrLessEquals(name.center.dy, epsilon: 0.75));
       final card = tester.getRect(find.byType(PluginFrame));

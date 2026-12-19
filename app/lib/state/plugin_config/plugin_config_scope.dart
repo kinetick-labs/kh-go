@@ -1,6 +1,6 @@
 // Deny-by-default allowlist of profile entries configurable as user plugins.
 // An entry is listed/read/written only when BOTH sources agree (either refusing
-// is a refusal); DSH core rows, app-mounted rows, and unknown rows are excluded:
+// is a refusal); KH Go core rows, app-mounted rows, and unknown rows are excluded:
 //
 //   * Confirmed plugin list (`pluginManager/listBundles`): only the Host's last
 //     confirmed answer on this connection counts ([PluginScopeStatus]); stale,

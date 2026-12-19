@@ -74,7 +74,7 @@ void main() {
       );
       await frames(t);
       final c = ProviderScope.containerOf(t.element(find.byType(BotDetailsPage)));
-      await t.tap(find.text('模型'));
+      await t.tap(find.text('Model'));
       await frames(t);
       switch (change) {
         case 'host':

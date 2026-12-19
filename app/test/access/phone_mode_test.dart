@@ -1,6 +1,6 @@
-// First run's 确认方式 for 手机操控: picked right after its disclosure,
-// nothing chosen to begin with, 全程自动 saying what stays with the person;
-// written through the same `setPolicies` as 设置 › 手机操控 › 确认方式, kept
+// First run's Confirmation method for Phone control: picked right after its disclosure,
+// nothing chosen to begin with, Fully automatic saying what stays with the person;
+// written through the same `setPolicies` as Settings › Phone control › Confirmation method, kept
 // when the phone can't take it yet or the write fails, and written on the
 // next read of the policies.
 
@@ -66,18 +66,18 @@ void main() {
     }
 
     void expectPicked(WidgetTester tester, bool on) =>
-        expect(tester.getSemantics(find.text('手机操控')), isSemantics(isChecked: on, hasCheckedState: true));
+        expect(tester.getSemantics(find.text('Phone control')), isSemantics(isChecked: on, hasCheckedState: true));
 
     testWidgets('after the disclosure: two ways, neither chosen, the key waits for one', (tester) async {
       await pump(tester);
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '同意并开启');
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Agree');
       expect(find.byType(PhoneModeSheet), findsOneWidget);
-      expect(find.text('选择确认方式'), findsOneWidget);
-      expect(find.text('随时可在设置里更改'), findsOneWidget);
-      expect(find.text('关键步骤先问我'), findsOneWidget);
-      expect(find.text('进新 App、发送、删除、付款前先问'), findsOneWidget);
-      expect(find.text('全程自动'), findsOneWidget);
+      expect(find.text('How KH Go confirms'), findsOneWidget);
+      expect(find.text('You can change this in Settings anytime'), findsOneWidget);
+      expect(find.text('Ask me at key steps'), findsOneWidget);
+      expect(find.text('Before a new app, sending, deleting or paying'), findsOneWidget);
+      expect(find.text('Fully automatic'), findsOneWidget);
       for (final mode in ['ask', 'always']) {
         expect(
           tester.getSemantics(find.byKey(ValueKey('phone-mode-$mode'))),
@@ -85,26 +85,26 @@ void main() {
         );
       }
       expect(tester.widget<FilledButton>(find.byKey(const ValueKey('phone-mode-confirm'))).onPressed, isNull);
-      expect(find.text('这些仍由你来操作'), findsNothing);
+      expect(find.text('These stay with you'), findsNothing);
     });
 
-    testWidgets('全程自动 says what stays with you, and is confirmed by name', (tester) async {
+    testWidgets('Fully Automatic says what stays with you, and is confirmed by name', (tester) async {
       final c = await pump(tester);
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '同意并开启');
-      await _tapText(tester, '全程自动');
-      expect(find.text('这些仍由你来操作'), findsOneWidget);
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Agree');
+      await _tapText(tester, 'Fully automatic');
+      expect(find.text('These stay with you'), findsOneWidget);
       expect(
         find.text(
-          '系统设置和权限页面、密码和验证码、DSH Go 自身仍由你来操作；银行、支付类 App 默认不碰，可在设置里调整。\n'
-          '如需让 AI 操作系统设置、密码等，可在 设置 › 手机操控 › 解除限制 中开启。',
+          'System settings and permission pages, passwords and verification codes, and KH Go itself stay with you. Banking and payment apps are off limits by default; you can change that in Settings.\n'
+          'To let AI handle system settings, passwords and the like, turn it on in Settings › Phone control › Lift limits.',
         ),
         findsOneWidget,
       );
-      expect(find.text('开启全程自动'), findsOneWidget);
+      expect(find.text('Go fully automatic'), findsOneWidget);
       // Nothing is written by choosing alone.
       expect(native.callsOf('setPolicies'), isEmpty);
-      await _tapText(tester, '开启全程自动');
+      await _tapText(tester, 'Go fully automatic');
       expect(find.byType(PhoneModeSheet), findsNothing);
       expectPicked(tester, true);
       expect(native.callsOf('setPolicies'), isEmpty);
@@ -116,13 +116,13 @@ void main() {
       expect(await _pending(), isNull);
     });
 
-    testWidgets('关键步骤先问我 is written the same way', (tester) async {
+    testWidgets('Ask me first for key steps is written the same way', (tester) async {
       await pump(tester);
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '同意并开启');
-      await _tapText(tester, '关键步骤先问我');
-      expect(find.text('这些仍由你来操作'), findsNothing);
-      await _tapText(tester, '继续');
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Agree');
+      await _tapText(tester, 'Ask me at key steps');
+      expect(find.text('These stay with you'), findsNothing);
+      await _tapText(tester, 'Continue');
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       await _frames(tester);
       expect(_modes(native), ['ask']);
@@ -130,27 +130,27 @@ void main() {
 
     testWidgets('closed without a choice: not picked; picked again, asked again', (tester) async {
       await pump(tester);
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '同意并开启');
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Agree');
       await tester.tapAt(const Offset(195, 60));
       await _frames(tester);
       expect(find.byType(PhoneModeSheet), findsNothing);
       expectPicked(tester, false);
 
       // The disclosure was accepted: only the choice comes back.
-      await _tapText(tester, '手机操控');
-      expect(find.text('开启手机操控前'), findsNothing);
+      await _tapText(tester, 'Phone control');
+      expect(find.text('Before turning on Phone control'), findsNothing);
       expect(find.byType(PhoneModeSheet), findsOneWidget);
     });
 
     testWidgets('unpicked after choosing: nothing is written', (tester) async {
       await pump(tester);
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '同意并开启');
-      await _tapText(tester, '全程自动');
-      await _tapText(tester, '开启全程自动');
-      await _tapText(tester, '手机操控');
-      await _tapText(tester, '语音输入');
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Agree');
+      await _tapText(tester, 'Fully automatic');
+      await _tapText(tester, 'Go fully automatic');
+      await _tapText(tester, 'Phone control');
+      await _tapText(tester, 'Voice input');
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       await _frames(tester);
       expect(native.callsOf('setPolicies'), isEmpty);
@@ -211,7 +211,7 @@ void main() {
       expect(_modes(native), ['always']);
     });
 
-    test('a failed write is kept and tried again (the summary\'s 继续, the next start)', () async {
+    test('a failed write is kept and tried again (the summary\'s Continue, the next start)', () async {
       final native = FakePhoneNative()
         ..accept = false
         ..install();
@@ -256,7 +256,7 @@ void main() {
       expect(_modes(native).last, 'ask');
     });
 
-    test('without 手机操控 among the picks, no mode is written', () async {
+    test('without Phone control among the picks, no mode is written', () async {
       final native = FakePhoneNative()..install();
       final c = container();
       await c.read(accessSetupProvider.notifier).choose({AccessFeature.voice}, phoneMode: PhoneConfirmMode.always);

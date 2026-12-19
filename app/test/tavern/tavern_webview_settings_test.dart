@@ -67,7 +67,7 @@ void main() {
             valueListenable: appearance,
             child: canvas
                 ? TavernCanvasView(entries: const [], streaming: streaming, onMenu: (_) {})
-                : const TavernHtmlIsland(html: '<b>字号</b>'),
+                : const TavernHtmlIsland(html: '<b>Font size</b>'),
             builder: (context, settings, child) => Theme(
               data: testTheme(settings.$2),
               child: MediaQuery(

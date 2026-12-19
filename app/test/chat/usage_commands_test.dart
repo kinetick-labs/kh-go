@@ -24,10 +24,10 @@ void main() {
   group('slash commands', () {
     final all = mergeSlashCommands(testHostCommands);
 
-    test('/export: Android says 下载; HarmonyOS, where the system asks where, says 保存到文件', () {
+    test('/export: Android says Download; HarmonyOS, where the system asks where, says Save to file', () {
       String export(List<SlashCommand> commands) => commands.firstWhere((c) => c.name == 'export').description;
-      expect(export(all), '把这个对话的完整记录打包成 ZIP，分享或存到「下载」');
-      expect(export(mergeSlashCommands(testHostCommands, harmony: true)), '把这个对话的完整记录打包成 ZIP，分享或保存到文件');
+      expect(export(all), 'Export this chat’s full history as a ZIP to share or save to Downloads');
+      expect(export(mergeSlashCommands(testHostCommands, harmony: true)), 'Export this chat’s full history as a ZIP to share or save to a file');
 
       String palette(String os) {
         final container = ProviderContainer(
@@ -40,17 +40,17 @@ void main() {
         return export(container.read(slashCommandsProvider(null)));
       }
 
-      expect(palette('android'), '把这个对话的完整记录打包成 ZIP，分享或存到「下载」');
-      expect(palette('ohos'), '把这个对话的完整记录打包成 ZIP，分享或保存到文件');
+      expect(palette('android'), 'Export this chat’s full history as a ZIP to share or save to Downloads');
+      expect(palette('ohos'), 'Export this chat’s full history as a ZIP to share or save to a file');
     });
 
     test('catalog: Chinese faces by definitionId, Web-only /export hidden', () {
       expect(testHostCommands.map((c) => c.name), ['goal', 'plan', 'feedback', 'compact', 'permission']);
       final compact = testHostCommands.firstWhere((c) => c.name == 'compact');
-      expect(compact.label, '压缩');
+      expect(compact.label, 'Compact');
       expect(compact.takesInput, isFalse);
       final permission = testHostCommands.firstWhere((c) => c.name == 'permission');
-      expect(permission.hint, '<预设名>');
+      expect(permission.hint, '<preset name>');
       expect(permission.takesInput, isTrue);
     });
 
@@ -96,7 +96,7 @@ void main() {
       List<String> names(String q) => filterSlashCommands(all, q).map((c) => c.name).toList();
       expect(names(''), hasLength(all.length));
       expect(names('p'), ['permission', 'plan', 'compact', 'export']);
-      expect(names('压'), ['compact']);
+      expect(names('Compact'), ['compact']);
       expect(names('cpt'), ['compact']);
       expect(names('MOD'), ['model']);
       expect(names('zzz'), isEmpty);
@@ -111,7 +111,7 @@ void main() {
       final indented = parseSlashInput(' \t/permission read-only')!;
       expect((indented.token, indented.rest), ('permission', ' read-only'));
       expect(parseSlashInput(' \thello /permission'), isNull);
-      expect(resolveSlashCommand(all, '压缩')?.name, 'compact');
+      expect(resolveSlashCommand(all, 'Compact')?.name, 'compact');
       expect(resolveSlashCommand(all, 'perm'), isNull);
     });
 
@@ -122,11 +122,11 @@ void main() {
       expect(hint, isA<PaletteHint>());
       expect((hint! as PaletteHint).command.name, 'permission');
       expect(PaletteContent.of(all, '/compact now'), isNull);
-      expect(PaletteContent.of(all, '/sdcard/a.txt 看看'), isNull);
+      expect(PaletteContent.of(all, '/sdcard/a.txt take a look'), isNull);
     });
 
     test('palette filters the first token only up to the caret', () {
-      final inserted = PaletteContent.of(all, '/已有文字', caret: 1) as PaletteMatches;
+      final inserted = PaletteContent.of(all, '/existing text', caret: 1) as PaletteMatches;
       expect(inserted.commands, all);
       expect(inserted.typed, isFalse);
       expect(PaletteContent.of(all, ' \t/已有文字', caret: 3), isA<PaletteMatches>());
@@ -204,7 +204,7 @@ void main() {
     });
 
     test('token and percent formatting', () {
-      // K/M in every language: no 万/亿, whatever the UI language is.
+      // K/M in every language: no ten-thousand/hundred-million units, whatever the UI language is.
       expect(formatTokens(0), '0');
       expect(formatTokens(999), '999');
       expect(formatTokens(1000), '1K');
@@ -324,7 +324,7 @@ void main() {
         expect(prefs.getDouble('low_balance_threshold'), 10);
       });
 
-      test('「不提醒」 also silences a balance that can no longer pay', () async {
+      test('<Do not remind> also silences a balance that can no longer pay', () async {
         answer = const BalanceOk(DeepSeekBalance(currency: 'CNY', total: 0, available: false));
         final c = container();
         await settle();

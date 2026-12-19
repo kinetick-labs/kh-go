@@ -59,14 +59,14 @@ test('a growing card keeps its draft without moving the reader and releases it o
     { calls: 1, cardWrites: 0, writes: 0, frames: 0, reads: 0, scrolls: 0 });
   assert.equal(chat.children.length, 1);
   height = 1100;
-  w.dsh.stream('speaker', '<p>文字</p>');
+  w.dsh.stream('speaker', '<p>Text</p>');
   assert.equal(w.scrollY, 0);
   w.scrollY = 120;
-  w.dsh.stream('speaker', '<p>文字继续</p>');
+  w.dsh.stream('speaker', '<p>Text continues</p>');
   assert.equal(w.scrollY, 120);
   w.scrollY = 490; // Near the bottom again: still the reader's position.
   height = 1300;
-  w.dsh.stream('speaker', '<p>文字继续增长</p>');
+  w.dsh.stream('speaker', '<p>Text keeps growing</p>');
   assert.equal(w.scrollY, 490);
   assert.deepEqual({ writes, reads, scrolls }, { writes: 3, reads: 0, scrolls: 0 });
   w.dsh.stream('', null);

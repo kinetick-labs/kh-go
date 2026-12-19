@@ -130,9 +130,9 @@ void main() {
     await tester.tap(find.descendant(of: tabs, matching: find.text(appL10n.botsMembers)));
     await pumpFrames(tester, 8);
     expect(find.text('lead'), findsOneWidget);
-    expect(find.text('审查改动'), findsOneWidget);
-    expect(find.text('补连点的测试'), findsOneWidget);
-    expect(find.text('查 CI 日志'), findsNothing);
+    expect(find.text('Review changes'), findsOneWidget);
+    expect(find.text('Add rapid-click tests'), findsOneWidget);
+    expect(find.text('Check CI logs'), findsNothing);
   });
 
   for (final failure in [_Read.failed, _Read.closed]) {

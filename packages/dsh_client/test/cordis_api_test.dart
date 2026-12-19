@@ -13,13 +13,13 @@ Map<String, Object?> fail(String code, String message) => {
 };
 
 /// An inventory row as `dynamicCordisRunner/inventory` returns it
-/// (`DynamicCordisInventoryRow`, DSH 0.2.1-rc.2).
+/// (`DynamicCordisInventoryRow`, KH Go 0.2.1-rc.2).
 const _clock = {
   'pluginId': 'clock-a1b2',
   'agentId': 'session-1',
   'packages': [
-    {'packageId': 'pkg-1', 'name': '桌面时钟', 'purpose': '在侧边栏显示时间', 'hasHostHalf': true, 'hasClientHalf': true},
-    {'packageId': 'pkg-2', 'name': '桌面时钟', 'purpose': '在侧边栏显示时间和日期', 'hasHostHalf': true, 'hasClientHalf': true},
+    {'packageId': 'pkg-1', 'name': 'Desktop clock', 'purpose': 'Show time in sidebar', 'hasHostHalf': true, 'hasClientHalf': true},
+    {'packageId': 'pkg-2', 'name': 'Desktop clock', 'purpose': 'Show time and date in the sidebar', 'hasHostHalf': true, 'hasClientHalf': true},
   ],
   'currentPackageId': 'pkg-1',
   'activeRun': {'pluginRunId': 'run-7', 'packageId': 'pkg-1'},
@@ -62,8 +62,8 @@ void main() {
       expect(clock.agentId, 'session-1');
       expect(clock.packages.map((p) => p.packageId), ['pkg-1', 'pkg-2']);
       expect(clock.shown!.packageId, 'pkg-1');
-      expect(clock.name, '桌面时钟');
-      expect(clock.purpose, '在侧边栏显示时间');
+      expect(clock.name, 'Desktop clock');
+      expect(clock.purpose, 'Show time in sidebar');
       expect(clock.running, isTrue);
       expect(clock.active!.packageId, 'pkg-1');
       expect(clock.hasInterface, isTrue);
@@ -110,7 +110,7 @@ void main() {
         },
       });
       expect(failed.shown!.packageId, 'pkg-2');
-      expect(failed.purpose, '在侧边栏显示时间和日期');
+      expect(failed.purpose, 'Show time and date in the sidebar');
       expect(failed.status, CordisPluginStatus.failed);
       expect(failed.failure!.phase, 'host-apply');
       expect(failed.failure!.message, 'ctx.fs is not a function');

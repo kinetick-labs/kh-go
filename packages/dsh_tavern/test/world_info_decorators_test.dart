@@ -14,10 +14,10 @@ void main() {
   test('unknown decorators follow more than five fallbacks and strip adjacent CRLF', () async {
     final result = await _run(
       '@@unknown\r\n@@@instruct_depth 4\r\n@@@missing_one\r\n@@@missing_two\r\n'
-      '@@@missing_three\r\n@@@missing_four\r\n@@@activate\r\n\r\n 文本🐳 \r\n',
+      '@@@missing_three\r\n@@@missing_four\r\n@@@activate\r\n\r\n text🐳 \r\n',
       text: 'absent',
     );
-    expect(result.beforeText, ' 文本🐳 \r\n');
+    expect(result.beforeText, ' text🐳 \r\n');
     expect(result.activated.single.reason, 'decorator-activate');
   });
 
@@ -68,11 +68,11 @@ void main() {
     expect(section.sections['before_desc']!.single.content, 'body');
     final fallback = await _run('@@position scenario\n@@@position after_desc\nbody');
     expect(fallback.sections.containsKey('after_desc'), isTrue);
-    expect((await _run('@@position scenario\nbody', scenario: '背景')).sections['scenario']!.single.content, 'body');
+    expect((await _run('@@position scenario\nbody', scenario: 'Background')).sections['scenario']!.single.content, 'body');
     expect(
       (await _run(
         '@@position scenario\n@@@position after_desc\nbody',
-        scenario: '背景',
+        scenario: 'Background',
         sections: const {},
       )).sections['after_desc']!.single.content,
       'body',

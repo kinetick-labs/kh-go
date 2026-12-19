@@ -41,8 +41,8 @@ void main() {
     engine = await open();
     final summary = (await engine.watchCharacters().first).single;
     expect(summary.id, imported.id);
-    expect(summary.name, '知更');
-    expect(summary.tags, ['fixture', '中文']);
+    expect(summary.name, 'Robin');
+    expect(summary.tags, ['fixture', 'Chinese']);
     expect(summary.avatarPath, '${_cardDirectory(root, imported.id).path}/portrait.png');
     expect(summary.description, isEmpty);
     expect(summary.creatorNotes, isEmpty);
@@ -193,10 +193,10 @@ void main() {
     await File('${root.path}/character-index/${imported.id}.json').delete();
     await _removeStoredFiles(root, imported.id, keepJson: true);
     engine = await open();
-    expect((await engine.watchCharacters().first).single.name, '知更');
+    expect((await engine.watchCharacters().first).single.name, 'Robin');
     expect(await File('${root.path}/character-index/${imported.id}.json').exists(), true);
     // Detail reads use metadata-only JSON without touching original or media bytes.
-    expect((await engine.character(imported.id))!.name, '知更');
+    expect((await engine.character(imported.id))!.name, 'Robin');
     // Full export still requires the binary media/original files on disk.
     await expectLater(engine.exportCard(imported.id, format: TavernCardFormat.charx), throwsA(isA<FileSystemException>()));
   });

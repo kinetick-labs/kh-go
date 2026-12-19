@@ -28,7 +28,7 @@ The bottom bar has five tabs:
 
 - **How she talks** and **Her model**:
   - **Light**: chat only, the phone calling **Her model** directly (no local engine needed). History stays on this phone, and **Start over** begins fresh. By default it uses the DeepSeek API key saved in Settings; you can also pick a model of this phone's own providers (listed while the engine runs, if their key was entered on this phone), or **Another model**: the address, key and model name of any OpenAI- or Anthropic-compatible service, with **Try it** to check first. Unavailable if signed in with a DeepSeek account without a key.
-  - **Full**: runs as a dedicated conversation on the active host's DSH (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); on this phone's engine she can also operate the phone without toggling Phone control's main switch, while sensitive actions still require your tap confirmation. **Start over** archives the old chat and starts clean.
+  - **Full**: runs as a dedicated conversation on the active host's KH Go (kept out of the main chat list). Supports host tools and third-party providers configured on the local engine (switch under **Her model**, or adopt an existing bound chat); on this phone's engine she can also operate the phone without toggling Phone control's main switch, while sensitive actions still require your tap confirmation. **Start over** archives the old chat and starts clean.
   - Defaults to **Full** while a host is connected and **Light** otherwise.
 - **Her voice**: open under the **Her** tab and enable **Let her speak** (mutes immediately when you type or speak). Choose **The phone's own**, **Popular services** (Xiaomi MiMo with voice cloning, OpenAI, SiliconFlow, Alibaba Model Studio), or your own OpenAI-compatible / custom HTTP endpoint, and test with **Preview**. External services receive what she says.
 - Persona, bond and pace: edit her name, what she calls you and her full persona (with **Reset**) under **Her**; **You two** tracks closeness; **How often she speaks up** sets spontaneous prompts and other-chat alerts (**Now and then** by default, or **Often**, **Chatty** or **Quiet**).
@@ -39,7 +39,7 @@ Android-only capabilities:
 
 - **Watch the screen with me**: turn on under **Her** so she follows your screen and remarks on interesting moments (screenshots and raw screen text are never saved; falls back to text when vision is unavailable). Turn on **Remember what you watch together** to keep screen remarks in long-term memory.
 - App notices: after granting Android notification access, choose per-app alerts or recent-memory summaries (off with an empty list by default). Selected excerpts go to her configured model and count toward usage; raw text is never persisted, watching pauses on the lock screen, and recent memories fade after 7 days (deletable under **Memories**). Reply drafts always require your full review and phone-control confirmation before sending.
-- **System digital assistant**: under **Her**, open **System digital assistant** → **Choose the default assistant** and pick "DSH Go Companion" so your system assistant gesture opens the room listening. Optionally enable **Include page text on wake** and **Allow calendar access** (results go to her active model; revocable anytime in Android permissions).
+- **System digital assistant**: under **Her**, open **System digital assistant** → **Choose the default assistant** and pick "KH Go Companion" so your system assistant gesture opens the room listening. Optionally enable **Include page text on wake** and **Allow calendar access** (results go to her active model; revocable anytime in Android permissions).
 
 ## Porch: pairing, visits and postcards
 
@@ -55,9 +55,9 @@ Switch to the **Porch** tab so your companion can visit friends across devices.
 ## Whale Island · 3D Cabin
 
 <!-- nav: commonSettings,hubAbout -->
-`Settings › About DSH Go` · [Open](dshgo://open/about)
+`Settings › About KH Go` · [Open](dshgo://open/about)
 
-Open **Whale Island · 3D Cabin** from the Settings Hub banner or the top card in **About DSH Go** (offline procedural 3D diorama; releases rendering resources immediately on exit):
+Open **Whale Island · 3D Cabin** from the Settings Hub banner or the top card in **About KH Go** (offline procedural 3D diorama; releases rendering resources immediately on exit):
 
 - Claim your serial number: after starring the GitHub repo, verify your public star with zero repo write scope to claim a unique global serial and light up the 3D voxel Stargazer plaque in About (if the claiming service is temporarily unreachable, tap **Sync island number** later).
 - 360° view: drag to orbit, switch between **Night**, **Sunset** and **Morning** moods, and jump between **Overview**, **Whale** and **Plaque** cameras.

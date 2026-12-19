@@ -199,7 +199,7 @@ class ShareExporter {
     ),
   );
 
-  /// Into the shared pictures the album shows (`Download/DSH-Go`, indexed as an
+  /// Into the shared pictures the album shows (`Download/KH-Go`, indexed as an
   /// image by MediaStore); returns where it landed.
   Future<String> save(Uint8List png) async {
     final dir = await Directory('${(await _cacheRoot()).path}/share').create(recursive: true);

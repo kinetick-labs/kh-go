@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
-    <img src="docs/assets/hero-en-light.webp" alt="DSH Go: 주머니 속의 AI 에이전트" width="100%">
+    <img src="docs/assets/hero-en-light.webp" alt="KH Go: 주머니 속의 AI 에이전트" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go: Trendshift 전체 언어 일간 1위 (2026-10-30)" width="240" height="53"></a>
+  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="KH Go: Trendshift 전체 언어 일간 1위 (2026-10-30)" width="240" height="53"></a>
 </p>
 
 <a id="download"></a>
@@ -167,14 +167,14 @@ AI 응답과 도구 호출은 틀리거나 신뢰할 수 없는 페이지·파�
 - **자매 프로젝트:** **[DSH-TUI](https://tui.chimneys.ai/)** ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)) — 같은 작성자의 DeepSeek Harness 터미널 UI.
 
 <p align="center">
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="QQ 그룹 DSH-Go!! 번호 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="WeChat 그룹 DSHGo 2群"></picture>
+  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="QQ 그룹 KH-Go!! 번호 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="WeChat 그룹 DSHGo 2群"></picture>
 </p>
 
 ## 라이선스 및 감사
 
 - **코드:** 핵심 코드는 [AGPL-3.0](LICENSE), `sdk/`와 `examples/`는 **MIT**입니다. 서드파티 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
-- **브랜드 및 에셋:** DSH Go 이름, 로고, 마스코트(디피·고래소녀)는 AGPL-3.0 범위에 포함되지 않으며, 수정 배포 시 자체 이름과 에셋을 써야 합니다([ASSETS.md](ASSETS.md)).
+- **브랜드 및 에셋:** KH Go 이름, 로고, 마스코트(디피·고래소녀)는 AGPL-3.0 범위에 포함되지 않으며, 수정 배포 시 자체 이름과 에셋을 써야 합니다([ASSETS.md](ASSETS.md)).
 - **파생 프로젝트:** 학습이나 개인 호스팅용 포크는 환영합니다. 파생 제품을 배포하기 전에 [Issues](https://github.com/ccch1mneyyy/dsh-go/issues)나 [커뮤니티](#community)를 통해 [ccch1mneyyy](https://github.com/ccch1mneyyy)에게 알려 주시고 원본 저장소를 표시해 주세요.
 - **감사:** [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI), [ds-harness-remote](https://github.com/liguobao/ds-harness-remote).
 
-<p align="center"><sub>DSH Go는 비공식 커뮤니티 클라이언트이며 DeepSeek과 제휴하거나 승인받은 프로젝트가 아닙니다.</sub></p>
+<p align="center"><sub>KH Go는 비공식 커뮤니티 클라이언트이며 DeepSeek과 제휴하거나 승인받은 프로젝트가 아닙니다.</sub></p>

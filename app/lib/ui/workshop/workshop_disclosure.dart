@@ -1,11 +1,11 @@
-// 凭据说明: what leaves the phone when the person acts as their GitHub account
-// (投稿, 我的投稿, 举报), shown before anything is sent
+// Credential notes: what leaves the phone when the person acts as their GitHub account
+// (Submissions, My submissions, Report), shown before anything is sent
 // (docs/design/workshop.md).
 //
 // The workshop checks who is asking by receiving the GitHub token (no scopes:
 // public profile only) and asking GitHub whose it is. The two
 // addresses on screen are the ones in the offer the state layer made; the
-// very same offer object goes back with 「同意并继续」, so a consent can never
+// very same offer object goes back with "Agree and continue", so a consent can never
 // land on an address the person did not see.
 //
 // One view, two places: the publish page shows it as a step of its own, the
@@ -56,7 +56,7 @@ class WorkshopDisclosureView extends StatelessWidget {
   final ValueChanged<WorkshopDisclosure> onAccept;
   final VoidCallback onDecline;
 
-  /// The last 「同意」 was for an offer that had been replaced: say so, and
+  /// The last "Agree"  was for an offer that had been replaced: say so, and
   /// show the current one.
   final bool stale;
 

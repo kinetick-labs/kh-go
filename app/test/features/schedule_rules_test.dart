@@ -16,8 +16,8 @@ ScheduleTask _task(String kind, Map<String, Object?> fields) => ScheduleTask.fro
   'id': 'sch-1',
   'sessionId': 's1',
   'kind': kind,
-  'title': '日报',
-  'prompt': '写日报',
+  'title': 'Daily report',
+  'prompt': 'Write daily report',
   'status': 'active',
   'scheduledAt': '2026-10-25T01:00:00.000Z',
   ...fields,
@@ -42,14 +42,14 @@ void main() {
 
     test('refuses names, out-of-range values, wrong field counts, padding', () {
       final cases = {
-        '0 9 * * MON': '第 5 段（星期）写法不对',
-        '0 9 32 * *': '第 3 段（日期）写法不对',
-        '60 * * * *': '第 1 段（分钟）写法不对',
-        '0 9 * *': '需要 5 段，现在是 4 段',
-        ' 0 9 * * *': '首尾不能有空格',
-        '0 9 5-1 * *': '第 3 段（日期）写法不对',
-        '*/0 * * * *': '第 1 段（分钟）写法不对',
-        '': '填写 5 段 Cron 表达式',
+        '0 9 * * MON': 'Field 5 (Day of week) is invalid',
+        '0 9 32 * *': 'Field 3 (Date) is invalid',
+        '60 * * * *': 'Field 1 (Minutes) is invalid',
+        '0 9 * *': 'Expected 5 fields, got 4',
+        ' 0 9 * * *': 'No leading or trailing spaces',
+        '0 9 5-1 * *': 'Field 3 (Date) is invalid',
+        '*/0 * * * *': 'Field 1 (Minutes) is invalid',
+        '': 'Enter a 5-field Cron expression',
       };
       for (final MapEntry(:key, :value) in cases.entries) {
         final result = parseCron(key);
@@ -64,18 +64,18 @@ void main() {
 
     test('describes with the official zh sentences', () {
       final cases = {
-        '0 9 * * 1-5': '周一至周五 09:00',
-        '*/15 * * * *': '每 15 分钟',
-        '* * * * *': '每分钟',
-        '0 * * * *': '每小时',
-        '0 */2 * * *': '每 2 小时',
-        '5 * * * *': '每天 每小时的第 5 分钟',
-        '0 9 1 * *': '每月 1 日 09:00',
-        '0 9 1 * 1': '每月 1 日或周一 09:00',
-        '30 8 * * 1,3': '周一、周三 08:30',
-        '0 9 * 1,7 *': '每天（一月、七月） 09:00',
-        '0 9-17 * * *': '每天 09 至 17 点的第 0 分钟',
-        '0 9,18 * * *': '每天 09:00、18:00',
+        '0 9 * * 1-5': 'Mon–Fri 09:00',
+        '*/15 * * * *': 'Every 15 minutes',
+        '* * * * *': 'Every minute',
+        '0 * * * *': 'Every hour',
+        '0 */2 * * *': 'Every 2 hours',
+        '5 * * * *': 'Every day At minute 5 of every hour',
+        '0 9 1 * *': 'Monthly on 1 09:00',
+        '0 9 1 * 1': 'Monthly on 1 or Mon 09:00',
+        '30 8 * * 1,3': 'Mon, Wed 08:30',
+        '0 9 * 1,7 *': 'Every day (January, July) 09:00',
+        '0 9-17 * * *': 'Every day At minute 0 during hour 09 to 17',
+        '0 9,18 * * *': 'Every day 09:00, 18:00',
       };
       for (final MapEntry(:key, :value) in cases.entries) {
         expect(cronPreview(tryParseCron(key)!), value, reason: key);
@@ -118,10 +118,10 @@ void main() {
       expect(d.kind, RepeatKind.daily);
       expect(d.clock, '07:15:30');
       expect(d.timeZone, 'Europe/Berlin');
-      expect(d.describe(), '每天 07:15:30');
+      expect(d.describe(), 'Daily at 07:15:30');
     });
 
-    test('weekly Mon–Fri opens as 工作日; other sets as 每周', () {
+    test('weekly Mon–Fri opens as Weekdays; other sets as Weekly', () {
       final workdays = ScheduleDraft.fromTask(
         _task('weekly', {
           'time': '09:00:00.000',
@@ -132,7 +132,7 @@ void main() {
         now: _now,
       );
       expect(workdays.kind, RepeatKind.weekdays);
-      expect(workdays.describe(), '每个工作日 09:00');
+      expect(workdays.describe(), 'Weekdays at 09:00');
       final some = ScheduleDraft.fromTask(
         _task('weekly', {
           'time': '18:30:00.000',
@@ -143,10 +143,10 @@ void main() {
         now: _now,
       );
       expect(some.kind, RepeatKind.weekly);
-      expect(some.describe(), '每周一、三、五 18:30');
+      expect(some.describe(), 'Every Mon, Wed, Fri at 18:30');
     });
 
-    test('cron opens as the shape it states, else stays 高级', () {
+    test('cron opens as the shape it states, else stays Advanced', () {
       ScheduleDraft cron(String e) =>
           ScheduleDraft.fromTask(_task('cron', {'expression': e, 'timeZone': _sh}), deviceZone: _sh, now: _now);
       expect(cron('0 9 1,15 * *').kind, RepeatKind.monthly);
@@ -162,7 +162,7 @@ void main() {
       expect((every(7200).interval, every(7200).unit), (2, IntervalUnit.hour));
       expect((every(1800).interval, every(1800).unit), (30, IntervalUnit.minute));
       expect((every(90).interval, every(90).unit), (90, IntervalUnit.second));
-      expect(every(3600).describe(), '每小时');
+      expect(every(3600).describe(), 'Every hour');
     });
 
     test('one-shot reads its instant in the device zone', () {
@@ -173,7 +173,7 @@ void main() {
       );
       expect(d.kind, RepeatKind.once);
       expect((d.date, d.hour, d.minute), (DateTime.utc(2026, 12, 1), 10, 0));
-      expect(d.describe(now: _now), '仅一次 · 12月1日 10:00');
+      expect(d.describe(now: _now), 'Once · Dec 1 10:00');
     });
   });
 
@@ -219,14 +219,14 @@ void main() {
     });
 
     test('create arguments carry exactly one selector', () {
-      expect(scheduleCreateArguments(title: '日报', prompt: '写日报', timing: const EveryTiming(3600)), {
-        'title': '日报',
-        'prompt': '写日报',
+      expect(scheduleCreateArguments(title: 'Daily report', prompt: 'Write daily report', timing: const EveryTiming(3600)), {
+        'title': 'Daily report',
+        'prompt': 'Write daily report',
         'every_seconds': 3600,
       });
     });
 
-    test('entering 高级 writes the rule; leaving reads it back', () {
+    test('entering Advanced writes the rule; leaving reads it back', () {
       final weekly = base.copyWith(kind: RepeatKind.weekly, weekdays: {1, 3}, hour: 8, minute: 30);
       final cron = weekly.withKind(RepeatKind.cron);
       expect(cron.expression, '30 8 * * 1,3');
@@ -241,18 +241,18 @@ void main() {
 
     test('short reasons', () {
       expect(base.validate(_now), isNull);
-      expect(base.copyWith(kind: RepeatKind.weekly, weekdays: {}).validate(_now), '至少选一天');
+      expect(base.copyWith(kind: RepeatKind.weekly, weekdays: {}).validate(_now), 'Choose at least one day');
       expect(
         base.copyWith(kind: RepeatKind.interval, interval: 30, unit: IntervalUnit.second).validate(_now),
-        '至少 1 分钟',
+        'At least 1 minute',
       );
       expect(
         base.copyWith(kind: RepeatKind.once, date: DateTime.utc(2026, 10, 24), hour: 9, minute: 0).validate(_now),
-        '选一个以后的时间',
+        'Choose a future time',
       );
-      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 0 31 2 *').validate(_now), '这个表达式不会运行');
-      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 9 * *').validate(_now), '需要 5 段，现在是 4 段');
-      expect(base.copyWith(timeZone: 'Mars/Base').validate(_now), '时区不可用');
+      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 0 31 2 *').validate(_now), 'This expression never runs');
+      expect(base.copyWith(kind: RepeatKind.cron, expression: '0 9 * *').validate(_now), 'Expected 5 fields, got 4');
+      expect(base.copyWith(timeZone: 'Mars/Base').validate(_now), 'Time zone unavailable');
     });
   });
 
@@ -263,24 +263,24 @@ void main() {
     test('weekdays skip the weekend', () {
       expect(
         fmt(base.withKind(RepeatKind.weekdays).nextRuns(_now)),
-        '10月26日 周一 09:00 / 10月27日 周二 09:00 / 10月28日 周三 09:00',
+        'Mon, Oct 26 09:00 / Tue, Oct 27 09:00 / Wed, Oct 28 09:00',
       );
     });
 
     test('daily starts tomorrow once today has passed', () {
-      expect(fmt(base.nextRuns(_now)), '明天 09:00 / 10月26日 周一 09:00 / 10月27日 周二 09:00');
-      expect(fmt(base.copyWith(hour: 18).nextRuns(_now)), '今天 18:00 / 明天 18:00 / 10月26日 周一 18:00');
+      expect(fmt(base.nextRuns(_now)), 'Tomorrow 09:00 / Mon, Oct 26 09:00 / Tue, Oct 27 09:00');
+      expect(fmt(base.copyWith(hour: 18).nextRuns(_now)), 'Today 18:00 / Tomorrow 18:00 / Mon, Oct 26 18:00');
     });
 
     test('monthly skips months without the day', () {
       final d = base.copyWith(kind: RepeatKind.monthly, monthDays: {31});
-      expect(fmt(d.nextRuns(_now)), '10月31日 周六 09:00 / 12月31日 周四 09:00 / 2027年1月31日 周日 09:00');
+      expect(fmt(d.nextRuns(_now)), 'Sat, Oct 31 09:00 / Thu, Dec 31 09:00 / Sun, Jan 31, 2027 09:00');
     });
 
     test('other zones resolve through their own rules', () {
       // 09:00 in New York is 21:00 in Shanghai until 1 November, then 22:00.
       final ny = base.copyWith(timeZone: 'America/New_York');
-      expect(fmt(ny.nextRuns(_now, count: 3)), '今天 21:00 / 明天 21:00 / 10月26日 周一 21:00');
+      expect(fmt(ny.nextRuns(_now, count: 3)), 'Today 21:00 / Tomorrow 21:00 / Mon, Oct 26 21:00');
       final later = DateTime.utc(2026, 11, 2);
       expect(ny.nextRuns(later, count: 1).single, DateTime.utc(2026, 11, 2, 14));
     });
@@ -298,12 +298,12 @@ void main() {
 
     test('cron in a zone', () {
       final d = base.copyWith(kind: RepeatKind.cron, expression: '30 8 * * 1-5');
-      expect(fmt(d.nextRuns(_now)), '10月26日 周一 08:30 / 10月27日 周二 08:30 / 10月28日 周三 08:30');
+      expect(fmt(d.nextRuns(_now)), 'Mon, Oct 26 08:30 / Tue, Oct 27 08:30 / Wed, Oct 28 08:30');
     });
 
     test('one-shot runs once', () {
       final d = base.copyWith(kind: RepeatKind.once, date: DateTime.utc(2026, 10, 25), hour: 10, minute: 0);
-      expect(fmt(d.nextRuns(_now)), '明天 10:00');
+      expect(fmt(d.nextRuns(_now)), 'Tomorrow 10:00');
     });
   });
 
@@ -363,14 +363,14 @@ void main() {
     test('offset labels and city names', () {
       expect(formatUtcOffset(const Duration(hours: 8)), 'UTC+08:00');
       expect(formatUtcOffset(const Duration(hours: -3, minutes: -30)), 'UTC−03:30');
-      expect(zoneCity('Asia/Shanghai'), '上海');
+      expect(zoneCity('Asia/Shanghai'), 'Shanghai');
       expect(zoneCity('Asia/Kathmandu'), 'Kathmandu');
       final zones = allZones(at: _now);
       expect(zones.any((z) => z.name == 'UTC'), isTrue);
       expect(zones.any((z) => z.name.startsWith('Etc/')), isFalse);
       final sh = zones.firstWhere((z) => z.name == _sh);
       expect(sh.offsetLabel, 'UTC+08:00');
-      expect(sh.matches('上海'), isTrue);
+      expect(sh.matches('Shanghai'), isTrue);
       expect(sh.matches('shanghai'), isTrue);
       expect(sh.matches('+08'), isTrue);
     });

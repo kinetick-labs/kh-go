@@ -16,7 +16,7 @@ import 'support/fake_relay.dart';
 
 const _server = 'https://relay.example.com';
 const _host = HostRef.relay('mac', name: 'Mac');
-const _expired = HostLinkError(HostLinkErrorKind.notLoggedIn, 'DSH Remote 登录已失效');
+const _expired = HostLinkError(HostLinkErrorKind.notLoggedIn, 'KH Go Remote login has expired');
 
 class _PasswordBackend extends FakeRelayBackend {
   _PasswordBackend(String? provider)
@@ -109,8 +109,8 @@ Future<_Fixture> _openFailedHost(WidgetTester tester, {String? provider = 'passw
 }
 
 Future<void> _openPasswordSheet(WidgetTester tester, {String server = _server}) async {
-  await tester.ensureVisible(find.text('重新登录'));
-  await tester.tap(find.text('重新登录'));
+  await tester.ensureVisible(find.text('Sign in again'));
+  await tester.tap(find.text('Sign in again'));
   await _frames(tester);
   expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
   final fields = find.descendant(of: find.byType(SelfHostedLoginSheet), matching: find.byType(TextField));
@@ -145,7 +145,7 @@ void main() {
     final f = await _openFailedHost(tester);
     final backend = f.backend;
     await _openPasswordSheet(tester);
-    final close = find.descendant(of: find.byType(SelfHostedLoginSheet), matching: find.byTooltip('关闭'));
+    final close = find.descendant(of: find.byType(SelfHostedLoginSheet), matching: find.byTooltip('Close'));
     await tester.tap(close);
     await _frames(tester);
     expect(find.byType(SelfHostedLoginSheet), findsNothing);
@@ -158,7 +158,7 @@ void main() {
     final f = await _openFailedHost(tester);
     final backend = f.backend;
     await _openPasswordSheet(tester);
-    await tester.tap(find.widgetWithText(TextButton, '使用此服务器'));
+    await tester.tap(find.widgetWithText(TextButton, 'Use this server'));
     await _frames(tester);
     expect(find.byType(SelfHostedLoginSheet), findsNothing);
     expect(f.container.read(relayServerProvider), _server);
@@ -168,10 +168,10 @@ void main() {
 
   testWidgets('password rejection stays visible without retrying', (tester) async {
     final f = await _openFailedHost(tester);
-    final backend = f.backend..passwordError = const HostLinkError(HostLinkErrorKind.notLoggedIn, '测试密码错误');
+    final backend = f.backend..passwordError = const HostLinkError(HostLinkErrorKind.notLoggedIn, 'Test password incorrect');
     await _openPasswordSheet(tester);
     await _submit(tester);
-    expect(find.text('测试密码错误'), findsOneWidget);
+    expect(find.text('Test password incorrect'), findsOneWidget);
     expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
     expect(f.retries, isEmpty);
     expect(backend.loginProviderIds, isEmpty);
@@ -227,8 +227,8 @@ void main() {
     testWidgets('browser relogin stays available for $provider at $server', (tester) async {
       final f = await _openFailedHost(tester, provider: provider, server: server);
       final backend = f.backend;
-      await tester.ensureVisible(find.text('重新登录'));
-      await tester.tap(find.text('重新登录'));
+      await tester.ensureVisible(find.text('Sign in again'));
+      await tester.tap(find.text('Sign in again'));
       await _frames(tester);
       expect(find.byType(SelfHostedLoginSheet), findsNothing);
       expect(backend.loginProviderIds, [null]);

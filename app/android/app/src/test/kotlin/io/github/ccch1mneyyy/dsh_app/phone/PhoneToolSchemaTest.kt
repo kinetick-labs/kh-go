@@ -184,7 +184,7 @@ class PhoneToolSchemaTest {
         assertEquals(0, confirmations)
         assertFalse(core.call(PhoneToolCatalog.TAP_XY, base + ("action" to "long")).isError)
         assertEquals(PhoneAction.CoordinateGesture.LONG, (actions.last() as PhoneAction.TapXY).gesture)
-        assertTrue(confirmationText.last().contains("长按"))
+        assertTrue(confirmationText.last().contains("Long-press"))
         assertFalse(core.call(PhoneToolCatalog.TAP_XY, base + mapOf("action" to "swipe", "x2" to 30, "y2" to 40, "duration_ms" to 2000)).isError)
         assertEquals(PhoneAction.TapXY("s1", 10, 20, PhoneAction.CoordinateGesture.SWIPE, 30, 40, 2000), actions.last())
         assertTrue(confirmationText.last().contains("(30,40)"))

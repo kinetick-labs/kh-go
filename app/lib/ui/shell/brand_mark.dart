@@ -119,7 +119,7 @@ class _BrandPainter extends CustomPainter {
 /// - the glyph is [glyphScale] × the word's size tall;
 /// - its visual centre ([BrandMark.visualCentre]) sits on the centre of the word's
 ///   main band: the x-height for a lowercase word (「dsh-go」), the cap height for
-///   capitals (「DSH」);
+///   capitals (「KH Go」);
 /// - [gapScale] × the word's size separates the glyph's ink from the word.
 class BrandLockup extends StatelessWidget {
   const BrandLockup({

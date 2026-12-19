@@ -90,7 +90,7 @@ function pluginConfigUnavailable(req) {
   try {
     const path = new URL(req.url ?? "/", "http://dsh-go.invalid").pathname;
     if (path === PLUGIN_CONFIG_BASE || path.startsWith(`${PLUGIN_CONFIG_BASE}/`)) {
-      return { v: 1, error: { code: "host-unavailable", message: "主机配置服务暂不可用，请稍后重试。" } };
+      return { v: 1, error: { code: "host-unavailable", message: "The host configuration service is temporarily unavailable; please try again later." } };
     }
   } catch {}
 }

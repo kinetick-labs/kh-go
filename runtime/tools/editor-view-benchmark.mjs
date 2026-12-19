@@ -7,7 +7,7 @@ const cases={
  tiny:{text:'abc\nxyz',cap:16000,n:16},
  many:{text:row.repeat(10000),cap:16000,n:6},
  large:{text:row.repeat(100000),cap:16000,n:2},
- unicode:{text:'中文🙂é hello world\n'.repeat(50000),cap:16000,n:4},
+ unicode:{text:'Chinese🙂é hello world\n'.repeat(50000),cap:16000,n:4},
  range:{text:row.repeat(100000),cap:16000,n:3,range:[90000,90010]},
  longline:{text:'a'.repeat(3*1024*1024),cap:16000,n:3},
  uncapped:{text:row.repeat(10000),cap:2000000,n:4},

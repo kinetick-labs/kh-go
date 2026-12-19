@@ -61,8 +61,8 @@
         "https://fixture.invalid/3.png"
       ],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片",
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image",
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image"
       ]
     },
     {
@@ -95,8 +95,8 @@
         "https://fixture.invalid/3.png"
       ],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片",
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image",
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image"
       ]
     },
     {
@@ -112,7 +112,7 @@
         "https://fixture.invalid/0.png"
       ],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image"
       ]
     },
     {
@@ -128,7 +128,7 @@
         "https://fixture.invalid/0.png"
       ],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 图片处理失败，跳过该图片"
+        "[TavernHelper][Generate:Image array processing] Image processing failed, skipping this image"
       ]
     },
     {
@@ -137,7 +137,7 @@
       "content": "NO MARKER",
       "calls": [],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 未找到包含图片标记的用户消息"
+        "[TavernHelper][Generate:Image array processing] No user message containing the image marker was found"
       ]
     },
     {
@@ -146,7 +146,7 @@
       "content": "Q__IMG_ARRAY_MARKER_",
       "calls": [],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 未找到包含图片标记的用户消息"
+        "[TavernHelper][Generate:Image array processing] No user message containing the image marker was found"
       ]
     },
     {
@@ -160,7 +160,7 @@
       ],
       "calls": [],
       "warnings": [
-        "[TavernHelper][Generate:图片数组处理] 未找到包含图片标记的用户消息"
+        "[TavernHelper][Generate:Image array processing] No user message containing the image marker was found"
       ]
     }
   ]

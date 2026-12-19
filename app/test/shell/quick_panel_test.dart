@@ -1,4 +1,4 @@
-// 快捷入口: a left swipe over the chat pulls it in from the right, the mirror of
+// Quick access: a left swipe over the chat pulls it in from the right, the mirror of
 // the drawer's swipe, through the real home screen and chat. Fingers move in
 // small steps at Android's touch slop (8dp, what FlutterView reports), as on a
 // phone: a single big move would cross every threshold at once and hide who
@@ -40,7 +40,7 @@ const _wide = Size(1280, 800);
 /// short of the 56 left for the chat.
 const _panelWidth = 334.0;
 
-/// At [_wide] the sidebar fits while 对话详情 is folded away.
+/// At [_wide] the sidebar fits while Conversation details is folded away.
 const _foldedDetail = LayoutPrefs(loaded: true, panelOpen: false);
 
 /// Android's touch slop in the view [useWindow] sets up (DPR 2).
@@ -384,7 +384,7 @@ void main() {
       expect(_panel, findsOneWidget);
     });
 
-    testWidgets('对话详情 on a phone is a page of its own: its tabs keep the swipe', (tester) async {
+    testWidgets('Conversation details on a phone is a page of its own: its tabs keep the swipe', (tester) async {
       await _pump(tester);
       SessionDetailPage.open(tester.element(find.byType(ChatScreen)), 's1');
       await pumpFrames(tester, 8);
@@ -394,7 +394,7 @@ void main() {
       expect(_panel, findsNothing);
     });
 
-    testWidgets('对话详情 beside the chat is outside the swipe; its tabs keep theirs', (tester) async {
+    testWidgets('Conversation details beside the chat is outside the swipe; its tabs keep theirs', (tester) async {
       await _pump(tester, size: _wide, prefs: const LayoutPrefs(loaded: true, sidebarOpen: false));
       await _swipe(tester, const Offset(1100, 420), const Offset(-6, 0));
       expect(_panel, findsNothing);
@@ -405,7 +405,7 @@ void main() {
     });
   });
 
-  testWidgets('a figure that opens 对话详情 beside the chat moves the panel out of its way', (tester) async {
+  testWidgets('a figure that opens Conversation details beside the chat moves the panel out of its way', (tester) async {
     await _pump(tester, size: _wide, prefs: const LayoutPrefs(loaded: true, sidebarOpen: false));
     await _swipe(tester, const Offset(500, 420), const Offset(-6, 0));
     expect(_panel, findsOneWidget);
@@ -497,7 +497,7 @@ void main() {
   });
 
   group('the rows', () {
-    testWidgets('an install that never chose anything: 插件, 本机引擎, 设置, in that order', (tester) async {
+    testWidgets('an install that never chose anything: Plugins, Local engine, Settings, in that order', (tester) async {
       await _pump(tester);
       await _swipeOpen(tester);
       final rows = QuickPanelPrefs.defaultItems.map(_row).toList();
@@ -506,9 +506,9 @@ void main() {
       }
       expect(tester.getTopLeft(rows[0]).dx, lessThan(tester.getTopLeft(rows[1]).dx));
       expect(tester.getTopLeft(rows[1]).dx, lessThan(tester.getTopLeft(rows[2]).dx));
-      expect(find.byTooltip('插件'), findsOneWidget);
-      expect(find.byTooltip('本机引擎'), findsOneWidget);
-      expect(find.byTooltip('设置'), findsOneWidget);
+      expect(find.byTooltip('Plugins'), findsOneWidget);
+      expect(find.byTooltip('Local engine'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       for (final other in [
         DrawerDestination.web,
         DrawerDestination.remote,

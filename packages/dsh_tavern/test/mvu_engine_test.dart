@@ -93,7 +93,7 @@ void main() {
     final turn = await _complete(h, h.engine.send(opening.chatId, 'Please record the current value.'), 'Recorded.');
     expect(turn.done.hookIssues, isEmpty);
     final request = jsonEncode(turn.request);
-    expect(request, contains('当前记录：15'));
+    expect(request, contains('Current record: 15'));
     expect(request, contains('OPENINGWORLDVISIBLECONTROL'));
     expect(request, isNot(contains('from-book')));
     expect(h.model.generated, 1);
@@ -203,13 +203,13 @@ void main() {
 
     final first = await _complete(
       h,
-      h.engine.send(chatId, '请登记一项。'),
-      '已增加一项记录。\n<UpdateVariable>\n'
+      h.engine.send(chatId, 'Please register one item.'),
+      'Added one record.\n<UpdateVariable>\n'
       "_.add('counter', 1);\n"
       '</UpdateVariable>',
     );
     expect(first.done.hookIssues, isEmpty);
-    expect(jsonEncode(first.request), contains('当前记录：10'));
+    expect(jsonEncode(first.request), contains('Current record: 10'));
     final firstData = await _read(bridge, context.id, chatId, first.done.message.nodeId);
     _expectMvu(firstData.value, 11, card.id);
     expect(firstData.value['display_data'], {'counter': '10->11 ', 'label': 'from-greeting'});
@@ -217,14 +217,14 @@ void main() {
 
     final second = await _complete(
       h,
-      h.engine.send(chatId, '请将记录数定为十二。'),
-      '已核对记录。\n<UpdateVariable>\n<JSONPatch>\n'
+      h.engine.send(chatId, 'Please set the record count to twelve.'),
+      'Records verified.\n<UpdateVariable>\n<JSONPatch>\n'
       '[{"op":"replace","path":"/counter","value":12}]\n'
       '</JSONPatch>\n'
       "_.add('missing', 1);\n"
       '</UpdateVariable>',
     );
-    expect(jsonEncode(second.request), contains('当前记录：11'));
+    expect(jsonEncode(second.request), contains('Current record: 11'));
     expect(second.done.hookIssues, hasLength(1));
     expect(second.done.hookIssues.single.code, 'command_path_missing');
     expect(second.done.hookIssues.single.stage, 'mvu');
@@ -237,14 +237,14 @@ void main() {
     final alternate = await _complete(
       h,
       h.engine.regenerate(chatId, second.done.message.nodeId),
-      '另存一份记录。\n<UpdateVariable>\n'
+      'Save another copy of the record.\n<UpdateVariable>\n'
       "_.add('counter', 5);\n"
       '</UpdateVariable>',
     );
     expect(alternate.done.hookIssues, isEmpty);
     expect(alternate.done.message.nodeId, isNot(second.done.message.nodeId));
     expect(alternate.done.message.parentId, second.done.message.parentId);
-    expect(jsonEncode(alternate.request), contains('当前记录：11'));
+    expect(jsonEncode(alternate.request), contains('Current record: 11'));
     final alternateData = await _read(bridge, context.id, chatId, alternate.done.message.nodeId);
     _expectMvu(alternateData.value, 16, card.id);
     expect(alternateData.value['delta_data'], {'counter': '11->16 '});
@@ -292,8 +292,8 @@ void main() {
     final greeting = (await h.engine.path(chatId)).single;
     final off = await _complete(
       h,
-      h.engine.send(chatId, '保持原记录。'),
-      "未启用的正文。\n<UpdateVariable>_.add('counter', 1);</UpdateVariable>",
+      h.engine.send(chatId, 'Keep original record.'),
+      "Disabled body text.\n<UpdateVariable>_.add('counter', 1);</UpdateVariable>",
     );
     expect(off.done.hookIssues, isEmpty);
     final bridge = h.engine.scripts;
@@ -311,8 +311,8 @@ void main() {
     await bridge.closeContext(context.id);
     final on = await _complete(
       h,
-      h.engine.send(chatId, '继续登记。'),
-      "已启用的正文。\n<UpdateVariable>_.add('counter', 1);</UpdateVariable>",
+      h.engine.send(chatId, 'Continue registration.'),
+      "Enabled body text.\n<UpdateVariable>_.add('counter', 1);</UpdateVariable>",
     );
     expect(on.done.hookIssues, isEmpty);
     final observer = await bridge.openContext(
@@ -386,10 +386,10 @@ void main() {
     expect(enabled.issues, isEmpty);
     _expectMvu((await _read(bridge, context.id, chatId, greeting.nodeId)).value, 10, card.id);
     const firstBody =
-        '先登记一项。\n<UpdateVariable>\n'
+        'First register one item.\n<UpdateVariable>\n'
         "_.add('counter', 1);\n"
         '</UpdateVariable>';
-    final first = await _complete(h, h.engine.send(chatId, '开始登记。'), firstBody);
+    final first = await _complete(h, h.engine.send(chatId, 'Start registration.'), firstBody);
     expect(first.done.hookIssues, isEmpty);
     _expectMvu((await _read(bridge, context.id, chatId, first.done.message.nodeId)).value, 11, card.id);
     final directParentId = first.done.message.parentId!;
@@ -397,7 +397,7 @@ void main() {
     _expectMvu(directParent.value, 10, card.id);
 
     const continuation =
-        '\n再登记两项。\n<UpdateVariable>\n'
+        '\nAdd two more records.\n<UpdateVariable>\n'
         "_.add('counter', 2);\n"
         '</UpdateVariable>';
     final continued = await _complete(h, h.engine.continueReply(chatId, first.done.message.nodeId), continuation);
@@ -408,7 +408,7 @@ void main() {
     expect(continued.done.message.text, endsWith(continuation));
     expect(
       jsonEncode(continued.request),
-      contains('当前记录：11'),
+      contains('Current record: 11'),
       reason: 'Continue prompt macros still read the current target page.',
     );
     final continuedData = await _read(bridge, context.id, chatId, continued.done.message.nodeId);
@@ -422,10 +422,10 @@ void main() {
     // message-variable write must invalidate the pending native candidate.
     writeOnEnded = true;
     const conflictBody =
-        '候选再增加四项。\n<UpdateVariable>\n'
+        'Add four more candidates.\n<UpdateVariable>\n'
         "_.add('counter', 4);\n"
         '</UpdateVariable>';
-    final conflicted = await _complete(h, h.engine.send(chatId, '请生成下一份记录。'), conflictBody);
+    final conflicted = await _complete(h, h.engine.send(chatId, 'Please generate the next record.'), conflictBody);
     expect(writeOnEnded, isFalse);
     expect(offeredCounter, 17);
     expect(savedBeforeWrite, 13);
@@ -556,7 +556,7 @@ void main() {
       final cardJson = _object(jsonDecode(utf8.decode(_mvuCard(enabled: false))));
       final cardData = _object(cardJson['data']);
       final entry = _object((_object(cardData['character_book'])['entries']! as List<Object?>).single);
-      entry['comment'] = '[initvar]历史宏';
+      entry['comment'] = '[initvar]history macro';
       final range = mode == 'legacy' ? '|{{allChatRange}}' : '';
       entry['content'] =
           'counter: 1\nlabel: from-book\n'
@@ -693,7 +693,7 @@ Map<String, Object?> _historyRow(
       ? 'User'
       : narrator
       ? 'Stage'
-      : 'MVU计数台',
+      : 'MVU counter station',
   'is_user': user,
   'is_system': hidden,
   'send_date': DateTime.utc(2026, 11, 10, 11, minute).toIso8601String(),
@@ -755,12 +755,12 @@ Uint8List _mvuCard({bool enabled = true, String? initComment}) => Uint8List.from
       'spec': 'chara_card_v3',
       'spec_version': '3.0',
       'data': {
-        'name': 'MVU计数台',
-        'description': '当前记录：{{get_message_variable::stat_data.counter}}',
+        'name': 'MVU counter station',
+        'description': 'Current record: {{get_message_variable::stat_data.counter}}',
         'personality': '',
         'scenario': '',
         'first_mes':
-            '这是第一份记录。\n<initvar>\ncounter: 10\n'
+            'This is the first record.\n<initvar>\ncounter: 10\n'
             'label: from-greeting\n</initvar>',
         'mes_example': '',
         'creator_notes': '',
@@ -781,7 +781,7 @@ Uint8List _mvuCard({bool enabled = true, String? initComment}) => Uint8List.from
           'entries': [
             {
               'id': 1,
-              'name': '[initvar]计数初值',
+              'name': '[initvar]initial count value',
               'comment': ?initComment,
               'keys': <String>[],
               'enabled': false,

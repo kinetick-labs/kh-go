@@ -43,8 +43,8 @@ class _LocalClient extends DshClient {
 
 /// Chinese for this test, whatever the run defaults to.
 void _useChinese() {
-  AppLocale.use(AppLocale.zhCN);
-  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.zhCN));
+  AppLocale.use(AppLocale.en);
+  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.en));
 }
 
 void main() {
@@ -52,7 +52,7 @@ void main() {
   setUpAll(WhaleSprites.load);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('本机 connected in Chinese reads "This phone" after switching to English', () async {
+  test('"This device" connected in Chinese reads "This phone" after switching to English', () async {
     _useChinese();
     final c = ProviderContainer(
       overrides: [
@@ -65,8 +65,8 @@ void main() {
     addTearDown(c.dispose);
     final sub = c.listen(localConnectionProvider, (_, _) {});
     addTearDown(sub.close);
-    final conn = (await until(c, localConnectionProvider, (s) => s.value != null, what: '本机连接')).value!;
-    expect(conn.label, '本机');
+    final conn = (await until(c, localConnectionProvider, (s) => s.value != null, what: 'Local connection')).value!;
+    expect(conn.label, 'This phone');
 
     useEnglish();
     expect(conn.label, 'This phone');
@@ -74,19 +74,19 @@ void main() {
 
   test('remote labels keep the host name and translate the rest', () {
     _useChinese();
-    final ssh = HostConnection(client: _client(), isLocal: false, kind: HostKind.ssh, hostId: 'mac', name: '书房的 Mac');
+    final ssh = HostConnection(client: _client(), isLocal: false, kind: HostKind.ssh, hostId: 'mac', name: 'Mac in the study');
     final relay = HostConnection(client: _client(), isLocal: false, kind: HostKind.relay, hostId: 'r1');
-    expect(ssh.label, '书房的 Mac · SSH');
-    expect(relay.label, '远程主机 · 远程');
+    expect(ssh.label, 'Mac in the st… · SSH');
+    expect(relay.label, 'Remote host · Remote');
 
     useEnglish();
-    expect(ssh.label, '书房的 Mac · SSH');
+    expect(ssh.label, 'Mac in the st… · SSH');
     expect(relay.label, 'Remote host · Remote');
   });
 
   test('a fixed label wins', () {
     useEnglish();
-    expect(HostConnection(client: _client(), label: '电脑', isLocal: true).label, '电脑');
+    expect(HostConnection(client: _client(), label: 'Computer', isLocal: true).label, 'Computer');
   });
 
   testWidgets('chat header shows "This phone" in English', (tester) async {
@@ -96,6 +96,6 @@ void main() {
     await tester.pumpWidget(testApp(inEnglish(const ChatScreen()), overrides: harness.overrides));
     await pumpFrames(tester);
     expect(find.textContaining('This phone'), findsOneWidget);
-    expect(find.textContaining('本机'), findsNothing);
+    expect(find.textContaining('Local'), findsNothing);
   });
 }

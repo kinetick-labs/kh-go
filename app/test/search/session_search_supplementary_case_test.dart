@@ -60,7 +60,7 @@ void main() {
   });
 
   test('BMP letters, full width, emoji and unpaired units keep their behavior', () {
-    expect(foldForSearch('ＡＰＩ Key　登录Ü'), 'api key 登录ü');
+    expect(foldForSearch('ＡＰＩ Key LoginÜ'), 'api key loginü');
     expect(foldForSearch('a😀B'), 'a😀b');
     const unpaired = '\uD801x\uDC00';
     expect(foldForSearch(unpaired), unpaired);

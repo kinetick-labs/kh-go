@@ -60,8 +60,8 @@ void main() {
     await until(() => read().selected?.phase == TerminalPhase.live && read().selected!.id != id, 'bash live');
     final bashId = read().selected!.id;
     workspace().resize(bashId, 60, 20);
-    read().selected!.terminal.textInput('echo "中文-\$((6*7))"; stty size\r');
-    await until(() => screen().contains('中文-42') && screen().contains('20 60'), 'echo and stty output');
+    read().selected!.terminal.textInput('echo "Chinese-\$((6*7))"; stty size\r');
+    await until(() => screen().contains('Chinese-42') && screen().contains('20 60'), 'echo and stty output');
 
     // Leave the page: the shell keeps running and comes back with its screen.
     container.dispose();
@@ -69,7 +69,7 @@ void main() {
     await until(() => read().tabs.length == 2 && !read().loading, 'restored tabs');
     workspace().select(bashId);
     await until(() => read().selected?.phase == TerminalPhase.live, 'bash reattached');
-    expect(screen(), contains('中文-42'));
+    expect(screen(), contains('Chinese-42'));
 
     read().selected!.terminal.textInput('exit 3\r');
     await until(() => read().selected?.phase == TerminalPhase.ended, 'exit');

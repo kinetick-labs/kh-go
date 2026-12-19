@@ -2,11 +2,11 @@
   "name": "dsh-compact-manager",
   "version": "1.0.6",
   "title": {
-    "zh": "压缩管理",
+    "zh": "Compaction",
     "en": "Compaction"
   },
   "summary": {
-    "zh": "接管上下文压缩，可选模型压缩或本地机械折页",
+    "zh": "Take over context compaction, optionally with model compaction or local mechanical folding",
     "en": "Take over context compaction with a model or a local fold"
   },
   "category": "memory",
@@ -14,9 +14,9 @@
     "context"
   ],
   "keywords": [
-    "压缩管理",
-    "上下文压缩",
-    "折页",
+    "compaction management",
+    "context compaction",
+    "folding",
     "compaction"
   ],
   "screenshots": [],

@@ -2,7 +2,7 @@
   "provenance": {
     "repo": "Fei2411/DS-Bot",
     "official": "4a7b55069ad300eae8be42a74f31bc170b40ead7",
-    "scope": "Official v0.2.3 Fetch endpoint + actual roster/createBot + temporary filesystem, fakeContext sessions. No model calls. Not full DSH Host."
+    "scope": "Official v0.2.3 Fetch endpoint + actual roster/createBot + temporary filesystem, fakeContext sessions. No model calls. Not full KH Go Host."
   },
   "original": {
     "ok": true,

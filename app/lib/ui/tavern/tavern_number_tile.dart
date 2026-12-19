@@ -1,4 +1,4 @@
-// A number setting: a few common values as pills, and 「自定义」 for any other
+// A number setting: a few common values as pills, and "Custom" for any other
 // within the setting's bounds, typed in a dialog. Once a typed value is in
 // use its pill shows it; tapping that pill again edits it.
 
@@ -81,7 +81,7 @@ class TavernNumberTile extends StatelessWidget {
   /// How a typed value reads on its pill (`$0.20`).
   final String Function(num value) label;
 
-  /// How a preset reads, when not as [label] has it (`16K`, 「大」).
+  /// How a preset reads, when not as [label] has it (`16K`,  "Large").
   final String Function(num value)? presetLabel;
 
   @override

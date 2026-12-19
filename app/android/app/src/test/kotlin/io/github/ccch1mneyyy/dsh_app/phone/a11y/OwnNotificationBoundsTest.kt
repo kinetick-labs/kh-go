@@ -99,7 +99,7 @@ class OwnNotificationBoundsTest {
 
     @Test fun eventTextOrApplicationLabelDoesNotInventTheNativeMarkerFact() {
         assertTrue(bounds(row(UiNode(text = PhoneNotificationMarker.label("old event"), bounds = buttonBounds))).isEmpty())
-        assertTrue(bounds(row(UiNode(text = "DSH", viewId = "android:id/app_name_text", bounds = buttonBounds))).isEmpty())
+        assertTrue(bounds(row(UiNode(text = "KH Go", viewId = "android:id/app_name_text", bounds = buttonBounds))).isEmpty())
     }
 
     @Test fun gestureCrossingTheNotificationIsProtectedEvenWhenBothEndpointsAreOutside() {

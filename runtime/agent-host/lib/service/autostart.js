@@ -29,7 +29,7 @@ const cronArg = text => `'${text.replaceAll("'", "'\\''").replaceAll('%', '\\%')
 const systemd = (node, exec) => {
   const file = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'systemd', 'user', `${NAME}.service`);
   const text = script => `[Unit]
-Description=DSH Go agents
+Description=KH Go agents
 
 [Service]
 ExecStart=${unitArg(node)} ${unitArg(script)}

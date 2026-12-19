@@ -26,14 +26,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
 
-const _replies = ['*环顾四周，看看还有没有别的客人*', '你叫什么名字？', '*坐到壁炉边，把湿透的斗篷搭在椅背上*'];
+const _replies = ['*Looks around to see if there are any other guests*', 'What is your name?', '*Sits by the fireplace and drapes the soaked cloak over the chair back*'];
 
 Future<PreviewTavern> _tavern(WidgetTester tester, {int turns = 2}) async {
   final tavern = PreviewTavern(tick: Duration.zero);
   await tester.runAsync(() async {
     final chat = await tavern.createChat('sample-innkeeper');
     for (var i = 0; i < turns; i++) {
-      await tavern.send(chat, '外面怎么了？这么晚还有人赶路吗？第 $i 次问').drain<void>();
+      await tavern.send(chat, '外面怎么了? 这么晚还有人赶路吗? 第 $i 次问').drain<void>();
     }
   });
   return tavern;
@@ -106,7 +106,7 @@ void main() {
     final chat = await tester.runAsync(() => _chat(tavern));
     await _narrow(tester, tavern, TavernChatPage(chatId: chat!));
 
-    // 舞台, its 本局 page first, scrolled through.
+    // Stage, its This session page first, scrolled through.
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
     await _through(tester, find.byKey(const ValueKey('tavern-stage')));
@@ -142,9 +142,9 @@ void main() {
       const TavernQuickRepliesPage(),
       const TavernLorebookPage(characterId: 'sample-innkeeper'),
       const TavernCharacterEditPage(characterId: 'sample-innkeeper'),
-      TavernStorybookPage(chatId: chat, character: '林晚'),
+      TavernStorybookPage(chatId: chat, character: 'Lin Wan'),
       TavernInspectorPage(chatId: chat),
-      const TavernMessageEditPage(speaker: '林晚', text: '「这么晚了还在赶路？进来吧，炉子还热着。」'),
+      const TavernMessageEditPage(speaker: 'Lin Wan', text: '’Traveling this late? Come in, the stove is still warm.’'),
     ]) {
       await _narrow(tester, tavern, page);
       await _through(tester, find.byType(Scrollable).first);

@@ -53,7 +53,7 @@ void main() {
     const before = AuthoringResourceSnapshot(present: false);
     const after = AuthoringResourceSnapshot(
       present: true,
-      rawText: '\ufeff{ "name": "Sample", "note": "海🌊" }\r\n',
+      rawText: '\ufeff{ "name": "Sample", "note": "Sea🌊" }\r\n',
       identityText: '\ufeff{"version":1}',
     );
     final first = ticket('first', before, after);

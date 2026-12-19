@@ -77,13 +77,13 @@ void main() {
 
       final r0 = await run([ok.path]);
       expect(r0.exitCode, 0);
-      expect(r0.stdout, 'ui.json：已应用 1 项\n');
+      expect(r0.stdout, 'ui.json: Applied 1 item\n');
       final r1 = await run([bad.path]);
       expect(r1.exitCode, 1);
-      expect(r1.stdout, 'ui.json：已应用 0 项，1 处没生效\n错误 /density：不支持的值「cozy」，可选：compact、comfortable\n');
+      expect(r1.stdout, 'ui.json: Applied 0 items, 1 issue not applied\nError /density: Unsupported value “cozy”, options: compact, comfortable\n');
       final r2 = await run([broken.path]);
       expect(r2.exitCode, 2);
-      expect(r2.stdout, 'ui.json 没有生效：第 1 行第 14 列：多余的逗号\n');
+      expect(r2.stdout, 'ui.json did not take effect: Line 1, column 14: Extra comma\n');
       final r3 = await run(['${dir.path}/missing.json']);
       expect(r3.exitCode, 3);
     }, skip: skip);

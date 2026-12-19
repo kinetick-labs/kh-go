@@ -1,15 +1,15 @@
 {
-  "localEnvChooseTitle": "DSHをどこで実行しますか？",
+  "localEnvChooseTitle": "KH Goをどこで実行しますか？",
   "localEnvChooseMessage": "あとから設定で変更できます",
   "localEnvThisPhoneDetail": "ストレージ約 {storage} MB · メモリ約 {memory} MB",
   "localEnvThisPhoneDetailShort": "実行時メモリ約 {memory} MB",
   "localEnvLowStorage": "空き容量が不足しています（約 {needed} MB必要）",
-  "localEnvRemoteDetail": "PCやサーバー上のDSHに接続",
-  "localEnvUnavailable": "この端末ではまだDSHをローカル実行できません",
+  "localEnvRemoteDetail": "PCやサーバー上のKH Goに接続",
+  "localEnvUnavailable": "この端末ではまだKH Goをローカル実行できません",
   "localEnvUnsupported": "非対応",
   "localEnvRecommended": "おすすめ",
   "localEnvInstallTitle": "ローカル実行環境をインストール",
-  "localEnvInstallMessage": "このスマホ上でDSHを実行します",
+  "localEnvInstallMessage": "このスマホ上でKH Goを実行します",
   "localEnvFactStorage": "約 {storage} MBのストレージ容量",
   "localEnvFactMemory": "実行時に約 {memory} MBのメモリ",
   "localEnvUseRemote": "リモートホストを使う",
@@ -36,7 +36,7 @@
   "engineCapYes": "利用可",
   "engineCapNone": "利用不可",
   "marketInstallRefused": "このエンジンではマーケットプラグインをインストールできません",
-  "localEnvChooseUseTitle": "DSH Goをどのように使いますか？",
+  "localEnvChooseUseTitle": "KH Goをどのように使いますか？",
   "localEnvTavernTitle": "キャラクターと話す",
   "localEnvTavernDetail": "DeepSeekのチャット引き継ぎもこちら · インストール不要"
 }

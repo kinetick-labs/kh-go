@@ -1,4 +1,4 @@
-// 资源库 › 脚本库: the global 酒馆助手 scripts, as the engine keeps their tree
+// Resource library › Script library: the global Tavern Assistant scripts, as the engine keeps their tree
 // (scripts and folders). Each on or off, moved among its siblings, exported
 // or deleted; taken in through the tavern's one import door. The ones on run
 // on the whole-page canvas of every chat, before the preset's and the card's.

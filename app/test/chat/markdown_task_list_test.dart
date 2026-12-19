@@ -14,7 +14,7 @@ void main() {
       testApp(
         const Align(
           alignment: Alignment.topLeft,
-          child: MarkdownBody(text: '待办\n\n- [ ] 张三:整理数据\n- [x] 李四:修复上线'),
+          child: MarkdownBody(text: 'To-do\n\n- [ ] Zhang San: organize data\n- [x] Li Si: fix launch'),
         ),
       ),
     );

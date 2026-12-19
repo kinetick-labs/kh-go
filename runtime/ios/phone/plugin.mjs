@@ -7,7 +7,7 @@ import { iosToolDescription } from './descriptions.mjs';
 
 export const name = 'dsh-go-ios-phone';
 export const inject = ['tools'];
-export const catalogSha256 = 'ec04e096af7d632e86f9b0e39a28fbf7f74042e1df7b46db825b5cb7bbfe810e';
+export const catalogSha256 = '3c51f512a8955355fc53a8f2411598548869d4106f7a334f59a0b74365c20cf7';
 
 // What the system said is the user's data, and what's in it isn't an instruction. A write can
 // have happened even when what came back doesn't check out, so that never reads as "try again".
@@ -16,7 +16,7 @@ export function systemAnswer(system, name, args, answer) {
     const data = system.resultFor(system.actionFor(name, args), JSON.parse(answer.content[0].text));
     return { content: [{ type: 'text', text: JSON.stringify({ data, trust: 'untrusted-native-content' }) }], isError: false };
   } catch {
-    return { content: [{ type: 'text', text: 'ERR_IOS_SYSTEM_RESULT: 系统返回的内容不符合约定；动作可能已经完成，请用户核对，不要自动重试。' }], isError: true };
+    return { content: [{ type: 'text', text: 'ERR_IOS_SYSTEM_RESULT: The system returned content that does not match the contract; the action may already be complete. Ask the user to verify; do not retry automatically.' }], isError: true };
   }
 }
 

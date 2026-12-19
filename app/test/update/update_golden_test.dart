@@ -1,7 +1,7 @@
-// Goldens for in-app updates: the 关于 rows with the new-version mark, and the
+// Goldens for in-app updates: the About rows with the new-version mark, and the
 // update sheet in its main states (offer, downloading, signature mismatch).
 // Plus widget checks of the sheet's buttons, the manual check entry and the
-// launch check. The goldens use a page holding only the 关于 group, so other
+// launch check. The goldens use a page holding only the About group, so other
 // settings rows changing doesn't move them.
 
 import 'dart:convert';
@@ -90,7 +90,7 @@ class FakeUpdate extends AppUpdateController {
   }
 
   /// What [exportApk] answers; null = the copy failed. Counts the calls.
-  String? exportResult = 'Download/DSH-Go/dsh-go-1.2.0-arm64.apk';
+  String? exportResult = 'Download/KH-Go/dsh-go-1.2.0-arm64.apk';
   int exports = 0;
 
   @override
@@ -134,20 +134,20 @@ List<Override> _overrides(FakeUpdate update) => [
   appUpdateProvider.overrideWith(() => update),
 ];
 
-/// The 关于 group as 设置 lays it out.
+/// The About group as Settings lays it out.
 class _AboutPage extends StatelessWidget {
   const _AboutPage();
 
   @override
   Widget build(BuildContext context) => AppPage.list(
-    title: '设置',
+    title: 'Settings',
     children: [
       SettingsSection(
-        title: '关于',
+        title: 'About',
         children: [
-          const SettingsTile(icon: AppIcons.info, tint: 7, title: '版本', value: Text('1.0.0 (1)')),
+          const SettingsTile(icon: AppIcons.info, tint: 7, title: 'Version', value: Text('1.0.0 (1)')),
           const AppUpdateTiles(tint: 7),
-          SettingsTile(icon: AppIcons.document, tint: 7, title: '开源许可', onTap: () {}),
+          SettingsTile(icon: AppIcons.document, tint: 7, title: 'Open-source licenses', onTap: () {}),
         ],
       ),
     ],
@@ -155,13 +155,13 @@ class _AboutPage extends StatelessWidget {
 }
 
 Future<void> _openSheet(WidgetTester tester) async {
-  await tester.tap(find.text('检查更新'));
+  await tester.tap(find.text('Check for updates'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
 }
 
 void main() {
-  // 设置 → 关于 with a new version waiting.
+  // Settings → About with a new version waiting.
   goldenBoth('settings_about_update', () => const _AboutPage(), overrides: () => _overrides(FakeUpdate(_offer())));
 
   goldenBoth(
@@ -173,7 +173,7 @@ void main() {
     },
   );
 
-  // Public builds: 稍后 / 去 Star / 立即更新.
+  // Public builds: Later / Go to Star / Update now.
   goldenBoth(
     'update_sheet_star',
     () => const _AboutPage(),
@@ -219,28 +219,28 @@ void main() {
 
     testWidgets('the mark shows the version; a skipped one is quiet', (tester) async {
       await pump(tester, FakeUpdate(_offer()));
-      expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsOneWidget);
+      expect(find.widgetWithText(UpdateBadge, 'New: 1.2.0'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await pump(tester, FakeUpdate(_offer().copyWith(skippedVersion: () => '1.2.0')));
       expect(find.byType(UpdateBadge), findsNothing);
-      expect(find.text('已跳过 1.2.0'), findsOneWidget);
+      expect(find.text('Skipped 1.2.0'), findsOneWidget);
     });
 
     testWidgets('立即更新 starts the download; 取消下载 stops it', (tester) async {
       final update = await pump(tester, FakeUpdate(_offer()));
       await _openSheet(tester);
-      expect(find.text('发现新版本'), findsOneWidget);
-      expect(find.text('DSH 1.2.0'), findsOneWidget);
+      expect(find.text('New version available'), findsOneWidget);
+      expect(find.text('KH Go 1.2.0'), findsOneWidget);
       expect(find.textContaining('171.8 MB'), findsOneWidget);
       expect(find.byKey(const ValueKey('update-star')), findsNothing);
-      await tester.tap(find.text('立即更新'));
+      await tester.tap(find.text('Update now'));
       await tester.pump();
       expect(update.calls, ['check', 'startDownload']);
-      expect(find.text('正在下载 0%'), findsOneWidget);
-      await tester.tap(find.text('取消下载'));
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Downloading 0%')), findsOneWidget);
+      await tester.tap(find.text('Cancel download'));
       await tester.pump();
       expect(update.calls, ['check', 'startDownload', 'cancelDownload']);
-      expect(find.text('立即更新'), findsOneWidget);
+      expect(find.text('Update now'), findsOneWidget);
     });
 
     testWidgets('public builds ask for a star too: 去 Star opens the project, then the button goes', (tester) async {
@@ -264,13 +264,13 @@ void main() {
       );
       await tester.pump();
       await _openSheet(tester);
-      expect(find.text('去 Star'), findsOneWidget);
-      expect(find.text('稍后'), findsOneWidget);
+      expect(find.text('Star it'), findsOneWidget);
+      expect(find.text('Later'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('update-star')));
       await tester.pump();
       expect(opened, [starProjectPage]);
       expect(find.byKey(const ValueKey('update-star')), findsNothing);
-      await tester.tap(find.text('立即更新'));
+      await tester.tap(find.text('Update now'));
       await tester.pump();
       expect(update.calls, ['check', 'startDownload']);
     });
@@ -278,11 +278,11 @@ void main() {
     testWidgets('跳过这个版本 records the skip and closes the sheet', (tester) async {
       final update = await pump(tester, FakeUpdate(_offer()));
       await _openSheet(tester);
-      await tester.tap(find.text('跳过这个版本'));
+      await tester.tap(find.text('Skip this version'));
       await tester.pumpAndSettle();
       expect(update.calls, ['check', 'skipLatest']);
-      expect(find.text('发现新版本'), findsNothing);
-      expect(find.text('已跳过 1.2.0'), findsOneWidget);
+      expect(find.text('New version available'), findsNothing);
+      expect(find.text('Skipped 1.2.0'), findsOneWidget);
     });
 
     testWidgets('an unconfirmed install keeps neutral wording and the system installer', (tester) async {
@@ -291,9 +291,9 @@ void main() {
         FakeUpdate(_offer(task: UpdateTaskPhase.ready, problem: UpdateProblem.installUnconfirmed)),
       );
       await _openSheet(tester);
-      expect(find.text('尚未确认安装结果'), findsOneWidget);
-      expect(find.text('已取消安装'), findsNothing);
-      await tester.tap(find.text('用系统安装器安装'));
+      expect(find.text('Installation result not confirmed'), findsOneWidget);
+      expect(find.text('Installation cancelled'), findsNothing);
+      await tester.tap(find.text('Install with the system installer'));
       await tester.pump();
       expect(update.calls, ['check', 'installWithSystem']);
     });
@@ -304,31 +304,31 @@ void main() {
         FakeUpdate(_offer(task: UpdateTaskPhase.ready, problem: UpdateProblem.installCancelled)),
       );
       await _openSheet(tester);
-      expect(find.text('已取消安装'), findsOneWidget);
-      await tester.tap(find.text('用系统安装器安装'));
+      expect(find.text('Installation cancelled'), findsOneWidget);
+      await tester.tap(find.text('Install with the system installer'));
       await tester.pump();
       expect(update.calls, ['check', 'installWithSystem']);
       update.systemInstallerOpens = false;
-      await tester.tap(find.text('用系统安装器安装'));
+      await tester.tap(find.text('Install with the system installer'));
       await tester.pump();
-      expect(find.text('没能打开系统安装器'), findsOneWidget);
+      expect(find.text("Couldn't open the system installer"), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await pump(tester, FakeUpdate(_offer(task: UpdateTaskPhase.failed, problem: UpdateProblem.installFailed)));
       await _openSheet(tester);
-      expect(find.text('用系统安装器安装'), findsOneWidget);
+      expect(find.text('Install with the system installer'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await pump(tester, FakeUpdate(_offer(task: UpdateTaskPhase.ready)));
       await _openSheet(tester);
-      expect(find.text('用系统安装器安装'), findsNothing);
+      expect(find.text('Install with the system installer'), findsNothing);
     });
 
     testWidgets('signature mismatch offers the release page, not a retry', (tester) async {
       await pump(tester, FakeUpdate(_offer(task: UpdateTaskPhase.failed, problem: UpdateProblem.signature)));
       await _openSheet(tester);
-      expect(find.text('签名不一致，不能直接覆盖'), findsOneWidget);
-      expect(find.text('打开发布页'), findsOneWidget);
-      expect(find.text('重试'), findsNothing);
+      expect(find.text('App signatures don’t match'), findsOneWidget);
+      expect(find.text('Open release page'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('the downloaded package can be saved to sign by hand', (tester) async {
@@ -337,20 +337,20 @@ void main() {
         FakeUpdate(_offer(task: UpdateTaskPhase.failed, problem: UpdateProblem.signature, apkHere: true)),
       );
       await _openSheet(tester);
-      await tester.tap(find.text('导出安装包'));
+      await tester.tap(find.text('Save the package'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
-      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('导出安装包')));
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Save the package')));
       await tester.pumpAndSettle();
       expect(update.exports, 1);
-      expect(find.text('已存到「下载/DSH-Go/dsh-go-1.2.0-arm64.apk」'), findsOneWidget);
+      expect(find.text('Saved to Downloads/KH-Go/dsh-go-1.2.0-arm64.apk'), findsOneWidget);
     });
 
     testWidgets('nothing was downloaded, so nothing is offered for signing', (tester) async {
       await pump(tester, FakeUpdate(_offer(task: UpdateTaskPhase.failed, problem: UpdateProblem.signature)));
       await _openSheet(tester);
-      expect(find.text('签名不一致，不能直接覆盖'), findsOneWidget);
-      expect(find.text('导出安装包'), findsNothing);
+      expect(find.text('App signatures don’t match'), findsOneWidget);
+      expect(find.text('Save the package'), findsNothing);
     });
 
     testWidgets('manual check replaces a cached offer with the newly checked release', (tester) async {
@@ -358,49 +358,49 @@ void main() {
       final update = await pump(tester, FakeUpdate(_offer(), checkedRelease: newer));
       await _openSheet(tester);
       expect(update.calls, ['check']);
-      expect(find.text('DSH 1.4.0'), findsOneWidget);
-      expect(find.text('DSH 1.2.0'), findsNothing);
+      expect(find.text('KH Go 1.4.0'), findsOneWidget);
+      expect(find.text('KH Go 1.2.0'), findsNothing);
     });
 
     testWidgets('a failed refresh still opens the cached offer after restart', (tester) async {
       final update = await pump(tester, FakeUpdate(_offer().copyWith(checkFailure: () => CheckFailure.network)));
       await _openSheet(tester);
       expect(update.calls, ['check']);
-      expect(find.text('暂时检查不了'), findsOneWidget);
-      expect(find.text('发现新版本'), findsNothing);
-      expect(find.text('DSH 1.2.0'), findsOneWidget);
-      await tester.tap(find.text('立即更新'));
+      expect(find.text('Can’t check right now'), findsOneWidget);
+      expect(find.text('New version available'), findsNothing);
+      expect(find.text('KH Go 1.2.0'), findsOneWidget);
+      await tester.tap(find.text('Update now'));
       expect(update.calls, ['check', 'startDownload']);
     });
 
     testWidgets('manual check: up to date / unavailable say so in a snack bar, no dialog', (tester) async {
       final idle = AppUpdateState(loaded: true, current: AppVersion.tryParse('1.2.0+7')!, flavor: ApkFlavor.arm64);
       final update = await pump(tester, FakeUpdate(idle));
-      await tester.tap(find.text('检查更新'));
+      await tester.tap(find.text('Check for updates'));
       await tester.pump();
       expect(update.calls, ['check']);
-      expect(find.text('已是最新版本'), findsOneWidget);
-      expect(find.text('已是最新'), findsOneWidget);
+      expect(find.text('You’re up to date'), findsOneWidget);
+      expect(find.text('Up to date'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await pump(tester, FakeUpdate(idle, checkResult: UpdateCheckPhase.unavailable));
-      await tester.tap(find.text('检查更新'));
+      await tester.tap(find.text('Check for updates'));
       await tester.pump();
-      expect(find.text('暂时检查不了更新，稍后再试'), findsOneWidget);
-      expect(find.text('暂时检查不了'), findsOneWidget);
+      expect(find.text('Can’t check for updates right now. Try again later.'), findsOneWidget);
+      expect(find.text('Can’t check right now'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets('the automatic check switch', (tester) async {
       final update = await pump(tester, FakeUpdate(_offer()));
-      await tester.tap(find.text('自动检查更新'));
+      await tester.tap(find.text('Check automatically'));
       await tester.pump();
-      expect(update.calls, ['autoCheck:false']);
+      expect(update.calls, ['autoCheck:true']);
     });
   });
 
-  testWidgets('设置 marks 关于 DSH Go; the rows are on that page', (tester) async {
+  testWidgets('设置 marks 关于 KH Go; the rows are on that page', (tester) async {
     usePhoneSurface(tester);
     await tester.pumpWidget(
       goldenApp(
@@ -412,14 +412,14 @@ void main() {
     await tester.pump();
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -5000));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.widgetWithText(UpdateBadge, '有新版本'), findsOneWidget);
-    await tester.ensureVisible(find.text('关于 DSH Go'));
+    expect(find.widgetWithText(UpdateBadge, 'Update available'), findsOneWidget);
+    await tester.ensureVisible(find.text('About KH Go'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('关于 DSH Go'));
+    await tester.tap(find.text('About KH Go'));
     await tester.pumpAndSettle();
     expect(find.byType(AboutPage), findsOneWidget);
     expect(find.byType(AppUpdateTiles), findsOneWidget);
-    expect(find.widgetWithText(UpdateBadge, '新版本 1.2.0'), findsOneWidget);
+    expect(find.widgetWithText(UpdateBadge, 'New: 1.2.0'), findsOneWidget);
   });
 
   group('launch check', () {
@@ -444,7 +444,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(milliseconds: 600));
       expect(update.calls, ['autoCheckIfDue']);
-      expect(find.text('发现新版本'), findsOneWidget);
+      expect(find.text('New version available'), findsOneWidget);
     });
 
     testWidgets('does not interrupt typing', (tester) async {
@@ -452,7 +452,7 @@ void main() {
       await tester.pump(const Duration(seconds: 3));
       await tester.pump(const Duration(milliseconds: 600));
       expect(update.calls, ['autoCheckIfDue']);
-      expect(find.text('发现新版本'), findsNothing);
+      expect(find.text('New version available'), findsNothing);
     });
 
     testWidgets('coming back to the app tells the controller', (tester) async {

@@ -377,7 +377,7 @@ export function makeIndex(rows) {
   }
   const index = {
     format: 1,
-    title: { zh: 'DSH Go 插件市场', en: 'DSH Go plugins' },
+    title: { zh: 'KH Go Plugin Marketplace', en: 'KH Go plugins' },
     metadata: { categories, ...(Object.keys(labels).length ? { labels } : {}) },
     plugins: rows.map(({ entry, report }) => ({
       name: entry.name,

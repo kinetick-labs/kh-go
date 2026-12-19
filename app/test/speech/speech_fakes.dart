@@ -97,7 +97,7 @@ class FakeDeepSeek implements DeepSeekSpeech {
   final DeepSeekSpeechError? fail;
   final asked = <String>[];
   final heard = <Uint8List>[];
-  String transcript = '你好';
+  String transcript = 'Hello';
   bool closed = false;
 
   @override
@@ -208,7 +208,7 @@ class FakeConversation implements CallConversation {
 }
 
 class FakeCloud implements VoiceCloud {
-  FakeCloud([this.text = '今天天气怎么样']);
+  FakeCloud([this.text = 'How is the weather today']);
   String text;
   Object? fail;
   final heard = <Uint8List>[];

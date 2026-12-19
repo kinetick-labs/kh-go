@@ -47,7 +47,7 @@ List<MethodCall> _mockGallery(WidgetTester tester) {
   const channel = MethodChannel('dsh/media');
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
     calls.add(call);
-    return 'Pictures/DSH Go/saved.png';
+    return 'Pictures/KH Go/saved.png';
   });
   addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
   return calls;
@@ -66,7 +66,7 @@ void main() {
       await tester.pumpWidget(testApp(Scaffold(body: Center(child: source))));
       await pumpFrames(tester);
       expect(find.text('notes.txt'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('图片').at(1));
+      await tester.tap(find.bySemanticsLabel('Image').at(1));
       await pumpFrames(tester);
       _expectPage(2, 3);
       expect(find.text('second.png'), findsOneWidget);
@@ -111,7 +111,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    await tester.tap(find.bySemanticsLabel('图片').at(1));
+    await tester.tap(find.bySemanticsLabel('Image').at(1));
     await pumpFrames(tester);
     _expectPage(2, 3);
     expect(find.text('stored-1.png'), findsOneWidget);
@@ -161,7 +161,7 @@ void main() {
     );
     await pumpFrames(tester);
     final container = ProviderScope.containerOf(tester.element(find.byType(SentAttachments)), listen: false);
-    await tester.tap(find.bySemanticsLabel('图片').at(1));
+    await tester.tap(find.bySemanticsLabel('Image').at(1));
     await pumpFrames(tester);
     _expectPage(2, 5);
     updateSource(() => visible = false);
@@ -205,9 +205,9 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      await tester.tap(find.bySemanticsLabel('图片').at(1));
+      await tester.tap(find.bySemanticsLabel('Image').at(1));
       await pumpFrames(tester);
-      await tester.tap(find.byTooltip('保存到相册'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester);
       expect(saves, hasLength(1));
       expect((saves[0].arguments as Map)['name'], 'second.png');
@@ -215,12 +215,12 @@ void main() {
 
       await _swipe(tester, next: true);
       _expectPage(3, 3);
-      expect(find.byTooltip('保存到相册'), findsOneWidget, reason: 'saved tick belongs to the previous picture');
+      expect(find.byTooltip('Save to Photos'), findsOneWidget, reason: 'saved tick belongs to the previous picture');
       await tester.longPress(find.byType(ImagePager));
       await pumpFrames(tester);
-      expect(find.widgetWithText(SettingsTile, '保存到相册'), findsOneWidget);
+      expect(find.widgetWithText(SettingsTile, 'Save to Photos'), findsOneWidget);
       expect(find.text('third.png'), findsWidgets);
-      await tester.tap(find.widgetWithText(SettingsTile, '保存到相册'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Save to Photos'));
       await pumpFrames(tester);
       expect(saves, hasLength(2));
       expect((saves[1].arguments as Map)['name'], 'third.png');

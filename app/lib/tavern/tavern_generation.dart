@@ -1,4 +1,4 @@
-// 酒馆设置 › 生成: how much of the story goes to the model, how long a reply
+// Tavern settings › Generation: how much of the story goes to the model, how long a reply
 // may be, and how freely it writes. The engine's global preset numbers are
 // read through readSettings and edited in the preset write queue; a chat can select its
 // own library preset (tavern_presets_page.dart).

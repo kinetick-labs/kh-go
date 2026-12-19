@@ -1,6 +1,6 @@
 // Measured symmetry inside the field sheets: the color swatches as a 2 × 4
 // grid spanning the field with equal outer insets, and an array row's ⊖
-// inked to the trailing edge of 添加 under it.
+// inked to the trailing edge of Add under it.
 
 import 'package:dsh_app/ui/engine_settings/field_sheets.dart';
 import 'package:dsh_app/ui/engine_settings/sequence_field.dart';
@@ -58,9 +58,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('array rows: the ⊖ ink ends on 添加\'s trailing edge, 320 wide at $scale×', (tester) async {
+    testWidgets('array rows: the ⊖ ink ends on Add\'s trailing edge, 320 wide at $scale×', (tester) async {
       await pumpCatalogScene(tester, scene('toggles'), brightness: Brightness.light, scale: scale);
-      final add = tester.getRect(find.widgetWithText(OutlinedButton, '添加'));
+      final add = tester.getRect(find.widgetWithText(OutlinedButton, 'Add'));
       final keys = find.byType(RemoveItemKey);
       expect(keys, findsNWidgets(2));
       for (var i = 0; i < 2; i++) {
@@ -70,7 +70,7 @@ void main() {
         final glyph = tester.getRect(find.descendant(of: keys.at(i), matching: find.byType(Icon)));
         // minus-circle's ink: x 13.6–242.4 of the font's 256 grid.
         final inkRight = glyph.left + 242.4 / 256 * glyph.width;
-        expect(inkRight, closeTo(add.right, 0.5), reason: 'row $i: ink ends at $inkRight, 添加 at ${add.right}');
+        expect(inkRight, closeTo(add.right, 0.5), reason: 'row $i: ink ends at $inkRight, Add at ${add.right}');
       }
       expect(tester.takeException(), isNull);
     });

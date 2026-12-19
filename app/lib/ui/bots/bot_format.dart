@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../l10n/l10n.dart';
 
-/// 「正在运行命令」 for what a Bot's turn does now; null when it is idle.
+/// "Running command" for what a Bot's turn does now; null when it is idle.
 String? workPhrase(DsBotWork? work, {String? activity, DsBotTeam? team}) {
   if (work == null) return activity == 'thinking' ? appL10n.botsThinking : null;
   if (work.switching) return appL10n.botsOrganizingNotes;
@@ -15,7 +15,7 @@ String? workPhrase(DsBotWork? work, {String? activity, DsBotTeam? team}) {
   return _toolWorkPhrase(tool);
 }
 
-/// The verb for a tool, as the chat says it: 「运行命令」.
+/// The verb for a tool, as the chat says it:  "Run command".
 String toolVerb(String tool) => switch (tool) {
   'bash' || 'pwsh' || 'shell' || 'run_code' => appL10n.botsToolRun,
   'read' || 'read_file' || 'fs_read' || 'view' || 'list' || 'glob' || 'grep' => appL10n.botsToolRead,
@@ -34,7 +34,7 @@ String toolVerb(String tool) => switch (tool) {
 /// The wall clock Bot timestamps read (tests freeze it).
 DateTime Function() botClock = DateTime.now;
 
-/// 「刚刚」「14:05」「昨天」「10月3日」.
+///  "Just now"  "14:05"  "Yesterday"  "October 3".
 String shortTime(DateTime? time, {DateTime? now}) {
   if (time == null) return '';
   final at = now ?? botClock();
@@ -50,7 +50,7 @@ String shortTime(DateTime? time, {DateTime? now}) {
   return '${time.year}/${time.month}/${time.day}';
 }
 
-/// `12345` → `1.2 万`, `980` → `980`.
+/// `12345` → `12k`, `980` → `980`.
 String compactCount(int value) {
   final catalogLang = appL10n.localeName.split('_').first;
   if (catalogLang != 'zh' && catalogLang != 'ja' && catalogLang != 'ko') {
@@ -79,14 +79,14 @@ String monogramOf(String name) {
   return first.toUpperCase();
 }
 
-/// A group's last line: 「Writer：……」, the user's own as 「你：……」.
+/// A group's last line:  "Writer:......", the user's own as "You:......".
 String roomPreview(DsBotRoom room, DsBotTeam team) {
   final preview = room.preview?.replaceAll(RegExp(r'\s+'), ' ').trim();
   if (preview == null || preview.isEmpty) return '';
   for (final id in room.members) {
     final name = team.bot(id)?.name;
     // l10n:keep engine preview prefix
-    if (name != null && preview.startsWith('$name：')) {
+    if (name != null && preview.startsWith('$name:')) {
       return appL10n.botsSenderPreview(name, preview.substring(name.length + 1));
     }
   }

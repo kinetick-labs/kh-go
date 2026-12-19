@@ -18,23 +18,23 @@ enum IOSPhoneSelfRunnerError: Error {
   var message: String {
     switch self {
     case .unavailable:
-      return "此构建的手机原生组件不可用。请使用包含共享原生库的新构建；XCTest 增强还需在设置里明确启用并安装 PhoneRunner。"
+      return "The phone-native components are unavailable in this build. Use a new build that includes the shared native library; XCTest enhancements also require explicitly enabling them in Settings and installing PhoneRunner."
     case .cancelled:
-      return "这个手机操控调用已经结束，没有执行动作。"
+      return "This phone-control call has ended without executing an action."
     case .timedOut:
-      return "端上 XCTest 启动超时，没有执行动作。请保持 iPhone 解锁；如手机显示 Enable UI Automation，请直接在手机输入锁屏密码确认，然后重试。若仍失败，请检查配对文件、LocalDevVPN、开发者模式、已签名的 PhoneRunner 和开发者镜像。"
+      return "On-device XCTest timed out while starting, so no action was performed. Keep the iPhone unlocked; if the phone shows Enable UI Automation, enter the lock-screen passcode directly on the phone to confirm, then retry. If it still fails, check the pairing file, LocalDevVPN, Developer Mode, the signed PhoneRunner, and the developer disk image."
     case .stopping:
-      return "上一份端上 XCTest 会话还在停止，没有启动新的运行器。请等待停止完成，不要自动重复这一步。"
+      return "The previous on-device XCTest session is still stopping; a new runner was not started. Wait for stopping to finish, and do not automatically repeat this step."
     case .faulted:
-      return "无法确认旧 PhoneRunner 已退出，本次不会继续操控或切换后端。请先结束旧运行器，再完全退出并重新打开 DSH Go。"
+      return "Cannot confirm the old PhoneRunner has exited; this time it will not continue controlling or switch backends. End the old runner first, then fully quit and reopen KH Go."
     case .developerImageRequired:
-      return "本机开发者镜像（DDI）尚未就绪。请回到手机连接设置，由用户选择下载并挂载；这一步不会自动安装镜像或重试操控。"
+      return "The local developer disk image (DDI) is not ready yet. Please return to the phone connection settings and let the user choose to download and mount it; this step will not automatically install the image or retry control."
     case .setup:
-      return "端上 XCTest 尚未就绪：配置不完整，或配对记录无法读取／校验。记录存在不代表可以使用；请解锁设备后检查配对记录、运行器包名和本机开发者服务端口。"
+      return "On-device XCTest is not ready yet: the configuration is incomplete, or the pairing record cannot be read/validated. The record existing does not mean it is usable; unlock the device, then check the pairing record, runner bundle ID, and local developer service port."
     case .failed:
-      return "端上 XCTest 没有连接成功，没有执行动作。请保持 iPhone 解锁；如手机显示 Enable UI Automation，请直接在手机输入锁屏密码确认，然后重试。若仍失败，请检查配对、LocalDevVPN、开发者模式、匹配的开发者镜像和已签名安装的 PhoneRunner。"
+      return "On-device XCTest did not connect, so no action was performed. Keep the iPhone unlocked; if the phone shows Enable UI Automation, enter the lock-screen passcode directly on the phone to confirm, then retry. If it still fails, check pairing, LocalDevVPN, Developer Mode, a matching developer disk image, and a signed installed PhoneRunner."
     case .invalidHandshake:
-      return "端上 XCTest 返回的就绪握手无效，没有执行动作。请重新启动运行器。"
+      return "The readiness handshake returned by XCTest on the device is invalid; no action was executed. Restart the runner."
     }
   }
 }

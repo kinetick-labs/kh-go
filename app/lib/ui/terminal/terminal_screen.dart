@@ -296,7 +296,7 @@ class TerminalScreenState extends ConsumerState<TerminalScreen> with FieldPaste<
     final range = _selection.selection;
     if (range == null) return;
     // xterm's word selector can stop at the second cell of a wide glyph
-    // (e.g. 中). getText omits a glyph when its cells are only partly selected.
+    // (e.g. Chinese). getText omits a glyph when its cells are only partly selected.
     final normalized = range.normalized;
     final text = _terminal.buffer.getText(
       normalized is BufferRangeLine && normalized.begin != normalized.end
@@ -358,7 +358,7 @@ class TerminalScreenState extends ConsumerState<TerminalScreen> with FieldPaste<
     }
   }
 
-  /// Where the 复制 / 粘贴 bar goes: just above the selection, or just below
+  /// Where the Copy / Paste bar goes: just above the selection, or just below
   /// it when the selection starts near the top. Null without a selection.
   Offset? _selectionBarAnchor() {
     final range = _selection.selection?.normalized;
@@ -604,7 +604,7 @@ class _Divider extends StatelessWidget {
   Widget build(BuildContext context) => Container(height: 0.5, color: TerminalPalette.of(context).hairline);
 }
 
-/// 「复制 | 粘贴」 over the selection.
+///  "Copy | Paste"  over the selection.
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({required this.onCopy, this.onPaste});
 

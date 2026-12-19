@@ -11,58 +11,58 @@ import 'package:test/test.dart';
 void main() {
   test('the imported filename retains native sticky identity independently of display title after reopen', () async {
     final h = await _open();
-    final raw = _book('仅供显示的标题');
-    final imported = await h.engine.importLorebook(jsonEncode(raw), fileName: r'C:\exports\原生来源.JSON');
+    final raw = _book('Display-only title');
+    final imported = await h.engine.importLorebook(jsonEncode(raw), fileName: r'C:\exports\Native source.JSON');
     final id = imported.book.id;
-    expect(id, isNot('原生来源'));
-    expect(imported.book.name, '仅供显示的标题');
+    expect(id, isNot('Native source'));
+    expect(imported.book.name, 'Display-only title');
     expect(imported.book.raw, raw);
     await h.engine.bindLorebooks([id]);
-    final chat = await h.chatWithSticky(raw, '原生来源');
+    final chat = await h.chatWithSticky(raw, 'Native source');
     await h.reopen();
-    await h.expectSticky(chat, raw, '原生来源', id, source: WorldInfoSource.global);
+    await h.expectSticky(chat, raw, 'Native source', id, source: WorldInfoSource.global);
     expect(await h.engine.lorebook(id), raw);
     expect(jsonDecode(await h.engine.exportLorebook(id)), raw);
-    expect((await h.engine.listLorebooks()).single.name, '仅供显示的标题');
+    expect((await h.engine.listLorebooks()).single.name, 'Display-only title');
   });
 
   test('the exact current chat mapping overrides file identity even when the book is also globally bound', () async {
     final h = await _open();
-    final raw = _book('显示名');
-    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '文件来源.json')).book.id;
+    final raw = _book('Display name');
+    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: 'file-source.json')).book.id;
     await h.engine.bindLorebooks([id]);
-    final chat = await h.chatWithSticky(raw, '当前聊天来源', worldName: '当前聊天来源', mapping: {'不能任取的第一个别名': id, '当前聊天来源': id});
+    final chat = await h.chatWithSticky(raw, 'Current chat source', worldName: 'Current chat source', mapping: {'The first alias cannot be taken arbitrarily': id, 'Current chat source': id});
     await h.reopen();
-    await h.expectSticky(chat, raw, '当前聊天来源', id, source: WorldInfoSource.global);
-    expect((await h.metadata(chat))['world_info'], '当前聊天来源');
+    await h.expectSticky(chat, raw, 'Current chat source', id, source: WorldInfoSource.global);
+    expect((await h.metadata(chat))['world_info'], 'Current chat source');
     expect(jsonDecode(await h.engine.exportLorebook(id)), raw);
   });
 
   test('two chats sharing one local book retain separate active aliases across later turns and reopening', () async {
     final h = await _open();
-    final raw = _book('同一本书的显示名');
-    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '文件来源.json')).book.id;
+    final raw = _book('Display name of the same book');
+    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: 'file-source.json')).book.id;
     await h.engine.bindLorebooks([id]);
-    final aliases = {'甲来源': id, '乙来源': id};
-    final first = await h.chatWithSticky(raw, '甲来源', worldName: '甲来源', mapping: aliases);
-    final second = await h.chatWithSticky(raw, '乙来源', worldName: '乙来源', mapping: aliases);
-    await h.expectSticky(first, raw, '甲来源', id, source: WorldInfoSource.global);
-    await h.expectSticky(second, raw, '乙来源', id, source: WorldInfoSource.global);
+    final aliases = {'Source A': id, 'Source B': id};
+    final first = await h.chatWithSticky(raw, 'Source A', worldName: 'Source A', mapping: aliases);
+    final second = await h.chatWithSticky(raw, 'Source B', worldName: 'Source B', mapping: aliases);
+    await h.expectSticky(first, raw, 'Source A', id, source: WorldInfoSource.global);
+    await h.expectSticky(second, raw, 'Source B', id, source: WorldInfoSource.global);
     await h.reopen();
-    await h.expectSticky(first, raw, '甲来源', id, source: WorldInfoSource.global);
-    await h.expectSticky(second, raw, '乙来源', id, source: WorldInfoSource.global);
-    expect((await h.metadata(first))['world_info'], '甲来源');
-    expect((await h.metadata(second))['world_info'], '乙来源');
+    await h.expectSticky(first, raw, 'Source A', id, source: WorldInfoSource.global);
+    await h.expectSticky(second, raw, 'Source B', id, source: WorldInfoSource.global);
+    expect((await h.metadata(first))['world_info'], 'Source A');
+    expect((await h.metadata(second))['world_info'], 'Source B');
   });
 
   test('put keeps imported source identity while publishing only a complete raw revision', () async {
     final h = await _open();
-    final raw = _book('旧显示名');
-    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '/exports/原文件.json')).book.id;
+    final raw = _book('Old display name');
+    final id = (await h.engine.importLorebook(jsonEncode(raw), fileName: '/exports/Original file.json')).book.id;
     await h.engine.bindLorebooks([id]);
-    final chat = await h.chatWithSticky(raw, '原文件');
-    await h.expectSticky(chat, raw, '原文件', id);
-    final edited = <String, Object?>{...raw, 'name': '新显示名', 'futureRevision': 2};
+    final chat = await h.chatWithSticky(raw, 'Original file');
+    await h.expectSticky(chat, raw, 'Original file', id);
+    final edited = <String, Object?>{...raw, 'name': 'New display name', 'futureRevision': 2};
     final obstruction = Directory('${h.directory.path}/lorebooks/$id.json.writing');
     await obstruction.create();
     await expectLater(
@@ -79,15 +79,15 @@ void main() {
     await obstruction.delete();
     await h.engine.putLorebook(id, edited);
     await h.reopen();
-    await h.expectSticky(chat, edited, '原文件', id);
-    expect((await h.engine.listLorebooks()).single.name, '新显示名');
+    await h.expectSticky(chat, edited, 'Original file', id);
+    expect((await h.engine.listLorebooks()).single.name, 'New display name');
     expect(await h.engine.lorebook(id), edited);
     expect(jsonDecode(await h.engine.exportLorebook(id)), edited);
   });
 
   test('an import without source filename uses its stable local id instead of the display title', () async {
     final h = await _open();
-    final raw = _book('未知来源的展示名');
+    final raw = _book('Display name from unknown source');
     final id = (await h.engine.importLorebook(jsonEncode(raw))).book.id;
     await h.engine.bindLorebooks([id]);
     final chat = await h.chatWithSticky(raw, id);
@@ -100,7 +100,7 @@ void main() {
   test('a legacy raw book keeps its id fallback through reopen and put without exporting local metadata', () async {
     final h = await _open();
     const id = 'legacy-native-book';
-    final raw = _book('旧文件的展示名');
+    final raw = _book('Display name of old file');
     final file = File('${h.directory.path}/lorebooks/$id.json');
     await file.parent.create(recursive: true);
     await file.writeAsString(jsonEncode(raw), flush: true);
@@ -108,7 +108,7 @@ void main() {
     final chat = await h.chatWithSticky(raw, id);
     await h.reopen();
     await h.expectSticky(chat, raw, id, id);
-    final edited = <String, Object?>{...raw, 'name': '旧文件改名'};
+    final edited = <String, Object?>{...raw, 'name': 'Old file renamed'};
     await h.engine.putLorebook(id, edited);
     await h.reopen();
     await h.expectSticky(chat, edited, id, id);
@@ -232,7 +232,7 @@ class _Harness {
           'is_user': true,
           'is_system': false,
           'send_date': '2026-11-10T00:00:00Z',
-          'mes': '不含触发词的历史',
+          'mes': 'History without trigger words',
           'extra': <String, Object?>{},
         },
       ],

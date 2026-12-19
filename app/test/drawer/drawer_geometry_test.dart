@@ -1,6 +1,6 @@
 // Measured alignment of the drawer's folders, filters and multi-select:
 // the 10 / 20 grid, equal row heights, folder members on the folder name's
-// line, 完成 exactly where 新对话 was, the action bar as tall as the identity
+// line, Done exactly where New chat was, the action bar as tall as the identity
 // bar. Numbers, not eyeballing.
 //
 //   flutter test test/drawer/drawer_geometry_test.dart
@@ -74,14 +74,14 @@ void main() {
     testWidgets('header on the row grid; members line up with the folder name', (tester) async {
       await _pump(tester);
       final drawer = _rect(tester, find.byType(SessionsDrawer));
-      final header = find.widgetWithText(DrawerFolderHeader, '工作');
+      final header = find.widgetWithText(DrawerFolderHeader, 'Work');
       final headerRect = _rect(tester, header);
       final mark = _rect(tester, find.descendant(of: header, matching: find.byType(FolderMarkGlyph)));
-      final name = _rect(tester, find.descendant(of: header, matching: find.text('工作')));
-      final member = find.widgetWithText(SessionTile, '解释 proot 的 link2symlink');
-      final memberTitle = _rect(tester, find.descendant(of: member, matching: find.text('解释 proot 的 link2symlink')));
-      final loose = find.widgetWithText(SessionTile, '修复登录按钮重复提交');
-      final looseTitle = _rect(tester, find.descendant(of: loose, matching: find.text('修复登录按钮重复提交')));
+      final name = _rect(tester, find.descendant(of: header, matching: find.text('Work')));
+      final member = find.widgetWithText(SessionTile, 'Explain proot’s link2symlink');
+      final memberTitle = _rect(tester, find.descendant(of: member, matching: find.text('Explain proot’s link2symlink')));
+      final loose = find.widgetWithText(SessionTile, 'Fix duplicate login button submission');
+      final looseTitle = _rect(tester, find.descendant(of: loose, matching: find.text('Fix duplicate login button submission')));
 
       // Equal heights, same 10 edges as a conversation row.
       expect(headerRect.height, _near(SessionTile.height));
@@ -100,11 +100,11 @@ void main() {
 
     testWidgets('a closed folder hides its members; opening reveals them', (tester) async {
       final container = await _pump(tester);
-      expect(find.text('把 README 翻译成英文'), findsNothing);
-      await tester.tap(find.widgetWithText(DrawerFolderHeader, '学习'));
+      expect(find.text('Translate the README into English'), findsNothing);
+      await tester.tap(find.widgetWithText(DrawerFolderHeader, 'Study'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('把 README 翻译成英文'), findsOneWidget);
+      expect(find.text('Translate the README into English'), findsOneWidget);
       expect(container.read(drawerViewProvider).byId('f2')!.collapsed, isFalse);
     });
   });
@@ -181,9 +181,9 @@ void main() {
       expect(done.height, _near(newChat.height));
       expect(done.right, _near(newChat.right));
       expect(done.center.dy, _near(newChat.center.dy));
-      final all = _rect(tester, find.descendant(of: find.byType(DrawerSelectionHeader), matching: find.text('全选')));
+      final all = _rect(tester, find.descendant(of: find.byType(DrawerSelectionHeader), matching: find.text('Select all')));
       expect(all.left - drawer.left, _near(20));
-      final count = _rect(tester, find.text('已选 1 个'));
+      final count = _rect(tester, find.text('1 selected'));
       expect(count.center.dx, _near(drawer.center.dx));
     });
 
@@ -193,11 +193,11 @@ void main() {
       container.read(drawerSelectionProvider.notifier).start('s2');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      final loose = find.widgetWithText(SessionTile, '给设置页加深色模式');
-      final title = _rect(tester, find.descendant(of: loose, matching: find.text('给设置页加深色模式')));
+      final loose = find.widgetWithText(SessionTile, 'Add dark mode to the settings page');
+      final title = _rect(tester, find.descendant(of: loose, matching: find.text('Add dark mode to the settings page')));
       expect(title.left - drawer.left, _near(20 + SessionTile.checkSlot));
-      final member = find.widgetWithText(SessionTile, '解释 proot 的 link2symlink');
-      final memberTitle = _rect(tester, find.descendant(of: member, matching: find.text('解释 proot 的 link2symlink')));
+      final member = find.widgetWithText(SessionTile, 'Explain proot’s link2symlink');
+      final memberTitle = _rect(tester, find.descendant(of: member, matching: find.text('Explain proot’s link2symlink')));
       expect(memberTitle.left - drawer.left, _near(20 + SessionTile.folderIndent + SessionTile.checkSlot));
     });
 
@@ -212,7 +212,7 @@ void main() {
       expect(bar.height, _near(identity.height));
       expect(bar.bottom, _near(identity.bottom));
       final keys = [
-        for (final label in ['移到文件夹', '置顶', '归档', '删除'])
+        for (final label in ['Move to folder', 'Pin', 'Archive', 'Delete'])
           _rect(tester, find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first),
       ];
       expect(keys.first.left - drawer.left, _near(10));

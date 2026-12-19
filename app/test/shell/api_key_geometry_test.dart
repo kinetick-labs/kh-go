@@ -19,10 +19,10 @@ void main() {
         ),
       );
       await tester.pump();
-      return tester.getRect(find.byTooltip('返回'));
+      return tester.getRect(find.byTooltip('Back'));
     }
 
-    final expected = await pump(AppPage.list(title: '基准', children: const []));
+    final expected = await pump(AppPage.list(title: 'Baseline', children: const []));
     final settings = await pump(const ApiKeyPage(onboarding: false));
     expect(settings, expected);
     expect(settings, const Rect.fromLTWH(12, 38, 44, 44));

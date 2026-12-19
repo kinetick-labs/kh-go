@@ -1,7 +1,7 @@
 // Dart side of the `dsh/phone` method channel and `dsh/phone/events` event
 // channel (the native side is PhonePlugin.kt). The native module is
 // built separately; every call here tolerates it being absent
-// (MissingPluginException → "未就绪") or failing (PlatformException → a reason).
+// (MissingPluginException → "Not ready") or failing (PlatformException → a reason).
 
 import 'dart:async';
 import 'dart:io' show Platform;
@@ -40,7 +40,7 @@ String get phoneNotReadyReason => appL10n.statePhoneNotReady;
 
 // ── Status ───────────────────────────────────────────────────────────────────
 
-/// Where 不打扰模式 gets its shell identity from.
+/// Where Do Not Disturb mode gets its shell identity from.
 enum PhoneBackgroundMode {
   off,
   shizuku,
@@ -179,7 +179,7 @@ class PhoneA11yStatus {
   factory PhoneA11yStatus.fromMap(Map<Object?, Object?> m) =>
       PhoneA11yStatus(enabled: _flag(m['enabled']), serviceConnected: _flag(m['serviceConnected']));
 
-  /// The user turned DSH on in the system accessibility settings.
+  /// The user turned KH Go on in the system accessibility settings.
   final bool enabled;
 
   /// The service is bound and answering (false right after a force stop).
@@ -451,7 +451,7 @@ class PhoneTaskStatus {
   /// USER, SCREEN_OFF or ENVIRONMENT; null only when absent on older native.
   final String? stopSource;
 
-  /// 本任务免确认 was granted: the rest of this task asks nothing.
+  /// This task was granted confirmation exemption: the rest of this task asks nothing.
   final bool waived;
 
   /// Explicit owner supplied by the authenticated iOS engine bridge.
@@ -472,14 +472,14 @@ PhoneTaskStatus _selectedPhoneTask(Map<Object?, Object?> m) {
   return PhoneTaskStatus.fromMap(_map(m['task']));
 }
 
-/// Where Android 13+'s 「受限制的设置」 stands for this app (native
+/// Where Android 13+'s "Restricted settings"  stands for this app (native
 /// `RestrictedSettings.kt`).
 enum RestrictedSettingsState {
   /// The accessibility switch is greyed out, and App info's ⋮ has nothing yet:
-  /// a tap on the switch comes first (it shows the 「受限制的设置」 dialog).
+  /// a tap on the switch comes first (it shows the "Restricted settings" dialog).
   guarded,
 
-  /// The dialog was seen: App info's ⋮ offers 「允许受限制的设置」.
+  /// The dialog was seen: App info's ⋮ offers "Allow restricted settings".
   acknowledged,
 
   /// Not restricted (a store install, an older Android, or allowed already).
@@ -638,7 +638,7 @@ class PhoneStatus {
     this.taskInterruption = const PhoneTaskInterruption(),
   });
 
-  /// The native module isn't there (or failed to answer): "未就绪".
+  /// The native module isn't there (or failed to answer): "Not ready".
   const PhoneStatus.notReady([this.error])
     : ready = false,
       statusRevision = null,
@@ -698,14 +698,14 @@ class PhoneStatus {
   /// Why it didn't, when it said.
   final String? error;
 
-  /// The master switch 「手机操控」.
+  /// The master switch "Phone control".
   final bool enabled;
   final bool bridgeListening;
   final PhoneA11yStatus a11y;
   final A11yKeeperStatus a11yKeeper;
   final bool overlay;
 
-  /// The app may post notifications (confirmations, 停止, ADB pairing code).
+  /// The app may post notifications (confirmations, Stop, ADB pairing code).
   final bool notifications;
 
   /// Dedicated phone-confirmation channel is available at high importance.
@@ -723,7 +723,7 @@ class PhoneStatus {
   final PhoneTaskInterruption taskInterruption;
 
   /// Some task may still act, the selected one or any other conversation's: active, a call
-  /// waiting to start, or one still draining. Mirrors the native refusal of 解除限制.
+  /// waiting to start, or one still draining. Mirrors the native refusal of Remove Limit.
   bool get anyTaskBusy => task.active || tasks.any((t) => t.active || t.pendingCalls > 0 || t.draining);
 
   PhoneStatus copyWith({bool? enabled, bool? ready, Object? error = _keepError}) => PhoneStatus(
@@ -750,11 +750,11 @@ class PhoneStatus {
   );
 }
 
-// ── 悬浮条 ───────────────────────────────────────────────────────────────────
+// ── Floating bar ──────────────────────────────────────────────────────────────
 
-/// 设置 → 手机操控 → 悬浮条 (`overlayPrefs` / `setOverlayPrefs`): how opaque the
+/// Settings → Phone control → Floating bar (`overlayPrefs` / `setOverlayPrefs`): how opaque the
 /// ball is when idle, whether the island gets out of the way by itself (off
-/// unless the person turns it on), whether the screen's edge glows while DSH
+/// unless the person turns it on), whether the screen's edge glows while KH Go
 /// works and whether the phone's own island shows the task instead of the
 /// floating bar (both on unless turned off), as OverlayPrefs.kt. A showing
 /// overlay follows changes at once.
@@ -776,7 +776,7 @@ class PhoneOverlayPrefs {
   /// Off: the island stays as the person left it and folds into the ball only by hand.
   static const defaultAutoCollapse = false;
 
-  /// On: the screen's edge glows while DSH operates the phone.
+  /// On: the screen's edge glows while KH Go operates the phone.
   static const defaultEdgeGlow = true;
 
   /// On: where the phone has its own island (HyperOS, ColorOS, MagicOS), the task shows there.
@@ -791,16 +791,16 @@ class PhoneOverlayPrefs {
   static double clampOpacity(double v) =>
       v.isNaN ? defaultOpacity : (v.clamp(minOpacity, maxOpacity) * 100).round() / 100;
 
-  /// 闲置时不透明度, 0.3–1 (1: never fades).
+  /// Opacity when idle, 0.3–1 (1: never fades).
   final double idleOpacity;
 
-  /// 闲置时自动收起.
+  /// Auto-collapse when idle.
   final bool autoCollapse;
 
-  /// 屏幕边缘光效.
+  /// Screen edge glow effect.
   final bool edgeGlow;
 
-  /// 用系统灵动岛显示.
+  /// Display using the system Dynamic Island.
   final bool systemIsland;
 
   int get percent => (idleOpacity * 100).round();
@@ -929,7 +929,7 @@ class ScreenTestResult {
 
 // ── Policies ─────────────────────────────────────────────────────────────────
 
-/// What DSH may do in one app.
+/// What KH Go may do in one app.
 enum AppRule {
   /// Neither read nor act (banks, payment by default).
   deny,
@@ -947,26 +947,26 @@ Map<String, String> get knownAppLabels => AppLocale.isChinese ? _knownAppLabelsZ
 
 // l10n:keep-begin the apps' Chinese names (what Chinese systems show)
 const _knownAppLabelsZh = <String, String>{
-  'com.eg.android.AlipayGphone': '支付宝',
-  'com.unionpay': '云闪付',
-  'com.tencent.mm': '微信',
+  'com.eg.android.AlipayGphone': 'Alipay',
+  'com.unionpay': 'UnionPay',
+  'com.tencent.mm': 'WeChat',
   'com.tencent.mobileqq': 'QQ',
-  'com.icbc': '中国工商银行',
-  'com.chinamworld.main': '中国建设银行',
-  'com.android.bankabc': '中国农业银行',
-  'com.chinamworld.bocmbci': '中国银行',
-  'cmb.pb': '招商银行',
-  'com.bankcomm.Bankcomm': '交通银行',
-  'com.yitong.mbank.psbc': '中国邮政储蓄银行',
-  'com.jd.jrapp': '京东金融',
-  'com.taobao.taobao': '淘宝',
-  'com.jingdong.app.mall': '京东',
-  'com.xunmeng.pinduoduo': '拼多多',
-  'com.sankuai.meituan': '美团',
-  'com.autonavi.minimap': '高德地图',
-  'com.ss.android.ugc.aweme': '抖音',
-  'com.xingin.xhs': '小红书',
-  'com.MobileTicket': '铁路12306',
+  'com.icbc': 'Industrial and Commercial Bank of China',
+  'com.chinamworld.main': 'China Construction Bank',
+  'com.android.bankabc': 'Agricultural Bank of China',
+  'com.chinamworld.bocmbci': 'Bank of China',
+  'cmb.pb': 'China Merchants Bank',
+  'com.bankcomm.Bankcomm': 'Bank of Communications',
+  'com.yitong.mbank.psbc': 'Postal Savings Bank of China',
+  'com.jd.jrapp': 'JD Finance',
+  'com.taobao.taobao': 'Taobao',
+  'com.jingdong.app.mall': 'JD',
+  'com.xunmeng.pinduoduo': 'Pinduoduo',
+  'com.sankuai.meituan': 'Meituan',
+  'com.autonavi.minimap': 'Amap',
+  'com.ss.android.ugc.aweme': 'TikTok',
+  'com.xingin.xhs': 'Xiaohongshu',
+  'com.MobileTicket': 'Railway 12306',
 }; // l10n:keep-end
 
 const _knownAppLabelsEn = <String, String>{
@@ -992,7 +992,7 @@ const _knownAppLabelsEn = <String, String>{
   'com.MobileTicket': 'China Railway 12306',
 };
 
-/// A hard rule the person may lift (解除限制, `unlocks` in the policies; the
+/// A hard rule the person may lift (Lift restrictions, `unlocks` in the policies; the
 /// wire key is the name). All are off until turned on behind the
 /// confirmation page; the native side reads anything else as off.
 enum PhoneUnlock {
@@ -1003,29 +1003,29 @@ enum PhoneUnlock {
   /// Password, verification-code and payment-code inputs.
   secretFields,
 
-  /// DSH Go's own screens.
+  /// KH Go's own screens.
   ownApp,
 }
 
-/// How much the person is asked before DSH acts (`confirmMode`; the wire
+/// How much the person is asked before KH Go acts (`confirmMode`; the wire
 /// value is the name). The hard rules refuse in every mode, unless lifted
 /// ([PhoneUnlock]).
 enum PhoneConfirmMode {
-  /// 每次都询问: a new app, sending, deleting, paying… ask first.
+  /// Ask every time: a new app, sending, deleting, paying... ask first.
   ask,
 
-  /// 本任务免确认 (本轮允许): the first question of a round can waive the
+  /// No confirmation for this task (allowed this round): the first question of a round can waive the
   /// rest of it.
   task,
 
-  /// 始终免确认: nothing is asked.
+  /// Always skip confirmation: nothing is asked.
   always;
 
   /// Unknown or missing values read as [ask], the strictest.
   static PhoneConfirmMode parse(Object? wire) => values.firstWhere((m) => m.name == wire, orElse: () => ask);
 }
 
-/// `getPolicies` / `setPolicies`. Only the two lists, 始终允许 and
+/// `getPolicies` / `setPolicies`. Only the two lists, Always allow and
 /// [confirmMode] go back over the wire; [labels] and the defaults are optional
 /// extras the native side may send. [unlocks] never rides along: it changes
 /// only through [PhoneChannel.setUnlock], so a stale copy can't lift or
@@ -1075,7 +1075,7 @@ class PhonePolicies {
   final List<String> denyPackages;
   final List<String> confirmEveryWritePackages;
 
-  /// 始终允许: send content to these apps without asking.
+  /// Always allow: send content to these apps without asking.
   final bool alwaysAllowEnabled;
   final List<String> alwaysAllowPackages;
 
@@ -1205,7 +1205,7 @@ class PhonePolicies {
     );
   }
 
-  /// 始终允许: the switch and the app list, written together.
+  /// Always allow: the switch and the app list, written together.
   PhonePolicies withAlwaysAllow({required bool enabled, required List<String> packages}) => PhonePolicies(
     denyPackages: denyPackages,
     confirmEveryWritePackages: confirmEveryWritePackages,
@@ -1587,7 +1587,7 @@ class PhoneChannel {
 
   Future<bool> requestShizukuPermission() => _bool('requestShizukuPermission');
 
-  /// Posts the notification with a code field for 「使用配对码配对设备」.
+  /// Posts the notification with a code field for "Pair device using pairing code".
   Future<PhoneResult> adbStartPairing() => _result('adbStartPairing');
 
   /// The in-app fallback: the six-digit code (and port) typed here.
@@ -1718,7 +1718,7 @@ class PhoneChannel {
     }
   }
 
-  /// The 悬浮条 settings; null without the native side.
+  /// The floating bar settings; null without the native side.
   Future<PhoneOverlayPrefs?> overlayPrefs() => _overlay('overlayPrefs');
 
   /// Writes what is given (the rest stays); the stored result, null without the native side.
@@ -1734,8 +1734,8 @@ class PhoneChannel {
     'systemIsland': ?systemIsland,
   });
 
-  /// Whether this phone has its own island the task can show in (HyperOS 超级岛,
-  /// ColorOS 流体云, MagicOS): `vendor`; and whether it does now (`shows`: the
+  /// Whether this phone has its own island the task can show in (HyperOS Super Island,
+  /// ColorOS Fluid Cloud, MagicOS): `vendor`; and whether it does now (`shows`: the
   /// live activity is on and the system promotes it). False without the native side.
   /// Installed apps' names and icons (PNG) by package; apps not installed are left out.
   Future<Map<String, ({String label, Uint8List icon})>> appInfo(List<String> packages) async {
@@ -1764,7 +1764,7 @@ class PhoneChannel {
     }
   }
 
-  /// What DSH last said in [sessionId], the conversation driving the phone, for
+  /// What KH Go last said in [sessionId], the conversation driving the phone, for
   /// the island's card (null forgets it). Best effort: an older native side ignores it.
   Future<void> setPhoneThought(String sessionId, String? text) async {
     try {

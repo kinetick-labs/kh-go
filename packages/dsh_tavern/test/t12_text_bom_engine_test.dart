@@ -82,8 +82,8 @@ void main() {
       _file('retained-bom.jsonl', [_row(_body, reasoning: _reasoning)]),
     ])).chatIds.single;
     final root = (await h.engine.path(chat)).single.nodeId;
-    const input = '\uFEFF分支问题🐋';
-    const answer = '\uFEFF分支回答🌊';
+    const input = '\uFEFFbranch question🐋';
+    const answer = '\uFEFFbranch answer🌊';
     final branch = await _start(h, h.engine.send(chat, input));
     final leaf = await _complete(branch, text: answer);
     expect((await h.engine.path(chat)).map((message) => message.text), [_body, input, answer]);
@@ -128,8 +128,8 @@ void main() {
 
   test('continuation and editing retain BOM prefixes and reasoning through SQL writeback and reopening', () async {
     final h = await _open();
-    const body = '\uFEFF原正文🐋';
-    const reasoning = '\uFEFF原思考🌊';
+    const body = '\uFEFFOriginal body🐋';
+    const reasoning = '\uFEFFOriginal thought🌊';
     final chat = (await h.engine.importChats(h.characterId, [
       _file('continue-bom.jsonl', [_row(body, reasoning: reasoning)]),
     ])).chatIds.single;
@@ -137,8 +137,8 @@ void main() {
     final active = await _start(h, h.engine.continueReply(chat, id));
     _expectChannels(await _live(h, chat), body, reasoning);
     _expectChannels(active.events.values.whereType<TavernTurnStarted>().single.message, body, reasoning);
-    const tail = '\uFEFF续正文';
-    const thoughtTail = '\uFEFF续思考';
+    const tail = '\uFEFFContinued body';
+    const thoughtTail = '\uFEFFContinued thinking';
     active.call.add(const ModelText(tail));
     active.call.add(const ModelReasoning(thoughtTail));
     _expectChannels(await _live(h, chat), '$body$tail', '$reasoning$thoughtTail');
@@ -154,7 +154,7 @@ void main() {
     await h.reopen();
     _expectChannels((await h.engine.path(chat)).single, '$body$tail', '$reasoning$thoughtTail');
 
-    const replacement = '\uFEFF\uFEFF改正文\u0001内\uFEFF文';
+    const replacement = '\uFEFF\uFEFFrevise body\u0001inner\uFEFFtext';
     await h.engine.edit(chat, id, replacement);
     _expectChannels((await h.engine.path(chat)).single, replacement, '$reasoning$thoughtTail');
     expect(_storedBytes(h, id)['text_bytes'], utf8.encode(replacement));
@@ -178,8 +178,8 @@ void main() {
     () => _withTimers((timers) async {
       final h = await _open();
       final active = await _start(h, h.engine.send(h.chatId, 'stream question'));
-      const body = '\uFEFF流正文🐋';
-      const reasoning = '\uFEFF流思考🌊';
+      const body = '\uFEFFStreaming body🐋';
+      const reasoning = '\uFEFFStreaming thought🌊';
       active.call.add(const ModelText(body));
       active.call.add(const ModelReasoning(reasoning));
       // The sync model has updated both buffers, but send and resumeTurn use
@@ -202,33 +202,33 @@ void main() {
       _expectChannels((await h.engine.path(h.chatId)).last, body, reasoning);
       _expectRow(await _exportedRow(h, h.chatId, live.nodeId), body, reasoning);
 
-      active.call.add(const ModelText('\uFEFF尾'));
-      active.call.add(const ModelReasoning('\uFEFF思尾'));
+      active.call.add(const ModelText('\uFEFFtail'));
+      active.call.add(const ModelReasoning('\uFEFFThought tail'));
       h.engine.stop(h.chatId);
       await active.events.done.future;
       final failure = active.events.values.whereType<TavernTurnFailed>().single;
       expect(failure.kind, TavernFailure.cancelled);
       expect(active.events.values.whereType<TavernTurnDone>(), isEmpty);
-      _expectChannels(failure.partial!, '$body\uFEFF尾', '$reasoning\uFEFF思尾');
+      _expectChannels(failure.partial!, '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
       expect(timers.single.isActive, isFalse);
       final terminal = _storedBytes(h, live.nodeId);
-      expect(terminal['text_bytes'], utf8.encode('$body\uFEFF尾'));
-      expect(terminal['reasoning_bytes'], utf8.encode('$reasoning\uFEFF思尾'));
+      expect(terminal['text_bytes'], utf8.encode('$body\uFEFFtail'));
+      expect(terminal['reasoning_bytes'], utf8.encode('$reasoning\uFEFFThought tail'));
       expect(terminal['stream_text_bytes'], isNull);
       expect(terminal['stream_reasoning_bytes'], isNull);
       await h.reopen();
-      _expectChannels((await h.engine.path(h.chatId)).last, '$body\uFEFF尾', '$reasoning\uFEFF思尾');
-      _expectRow(await _exportedRow(h, h.chatId, live.nodeId), '$body\uFEFF尾', '$reasoning\uFEFF思尾');
+      _expectChannels((await h.engine.path(h.chatId)).last, '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
+      _expectRow(await _exportedRow(h, h.chatId, live.nodeId), '$body\uFEFFtail', '$reasoning\uFEFFThought tail');
     }),
     timeout: const Timeout(Duration(seconds: 15)),
   );
 }
 
-const _body = '\uFEFF正文鲸🐋\r\n内\uFEFF部';
-const _speaker = '\uFEFF讲述者🌊';
-const _reasoning = '\uFEFF思考鲸🐋\r\n内\uFEFF部';
+const _body = '\uFEFFBody whale🐋\r\nIn\uFEFFside';
+const _speaker = '\uFEFFNarrator🌊';
+const _reasoning = '\uFEFFThinking whale🐋\r\nIn\uFEFFside';
 const _unknown = <String, Object?>{
-  'text': '\uFEFF未知🐋',
+  'text': '\uFEFFUnknown🐋',
   'list': <Object?>[null, true, '\uFEFF'],
 };
 

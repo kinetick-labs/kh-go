@@ -100,7 +100,7 @@ Future<void> _switchB(WidgetTester tester, ProviderContainer container, DrawerVi
 Future<void> _openFolderActions(WidgetTester tester) async {
   await tester.longPress(find.widgetWithText(DrawerFolderHeader, 'A folder'));
   await _settle(tester);
-  expect(find.text('删除文件夹'), findsOneWidget);
+  expect(find.text('Delete folder'), findsOneWidget);
 }
 
 void main() {
@@ -116,7 +116,7 @@ void main() {
         completed = true;
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.text('删除文件夹'));
+      await tester.tap(find.text('Delete folder'));
       await tester.idle();
       expect(container.read(drawerViewProvider).folders, isEmpty);
       expect(completed, isFalse);
@@ -138,7 +138,7 @@ void main() {
     await _switchB(tester, container, bView);
     await tester.tap(find.byType(DrawerViewButton));
     await _settle(tester);
-    await tester.tap(find.text('新建文件夹'));
+    await tester.tap(find.text('New folder'));
     await _settle(tester);
     await tester.enterText(find.byType(TextField), 'B new folder');
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
@@ -156,8 +156,8 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await _settle(tester);
-    expect(find.text('创建').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('创建'));
+    expect(find.text('Create').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Create'));
     await _settle(tester);
     final prefs = await SharedPreferences.getInstance();
     expect(jsonDecode(prefs.getString(DrawerViewController.keyFor(HostRef.local))!), _aView.toJson());
@@ -170,11 +170,11 @@ void main() {
     final (container, bView) = await _start(tester, sameFolderId: false);
     await tester.tap(find.byType(DrawerViewButton));
     await _settle(tester);
-    await tester.tap(find.text('新建文件夹'));
+    await tester.tap(find.text('New folder'));
     await _settle(tester);
     await tester.enterText(find.byType(TextField), 'new folder');
     await tester.pump();
-    await tester.tap(find.text('创建'));
+    await tester.tap(find.text('Create'));
     await _settle(tester);
     final prefs = await SharedPreferences.getInstance();
     final saved = DrawerView.fromJson(jsonDecode(prefs.getString(DrawerViewController.keyFor(HostRef.local))!));
@@ -189,8 +189,8 @@ void main() {
     await _openFolderActions(tester);
     await _switchB(tester, container, bView);
     // The still-visible old sheet is the real user entry, not a retained callback.
-    expect(find.text('删除文件夹').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('删除文件夹'));
+    expect(find.text('Delete folder').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).toJson(), bView.toJson());
     final prefs = await SharedPreferences.getInstance();
@@ -202,13 +202,13 @@ void main() {
   testWidgets('old folder undo cannot restore A folder into B persisted view', (tester) async {
     final (container, bView) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).folders, isEmpty);
-    expect(find.text('撤销').hitTestable(), findsOneWidget);
+    expect(find.text('Undo').hitTestable(), findsOneWidget);
     await _switchB(tester, container, bView);
-    expect(find.text('撤销').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('撤销'));
+    expect(find.text('Undo').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).toJson(), bView.toJson());
     final prefs = await SharedPreferences.getInstance();
@@ -219,10 +219,10 @@ void main() {
   testWidgets('old folder undo cannot write B preferences (prefs first)', (tester) async {
     final (container, bView) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     await _switchB(tester, container, bView);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     final prefs = await SharedPreferences.getInstance();
     expect(jsonDecode(prefs.getString(DrawerViewController.keyFor(const HostRef.ssh('pc')))!), bView.toJson());
@@ -232,13 +232,13 @@ void main() {
   testWidgets('A to B to A permanently retires old folder Undo', (tester) async {
     final (container, bView) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     await _switchB(tester, container, bView);
     container.read(activeHostProvider.notifier).select(HostRef.local);
     await _settle(tester);
     expect(container.read(drawerViewProvider).folders, isEmpty);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).folders, isEmpty);
   });
@@ -246,7 +246,7 @@ void main() {
   testWidgets('disposed container retires retained folder Undo callback', (tester) async {
     await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     final undo = tester.widget<SnackBarAction>(find.byType(SnackBarAction)).onPressed;
     await tester.pumpWidget(const SizedBox());
@@ -259,11 +259,11 @@ void main() {
   testWidgets('same Host undo preserves newly assigned members', (tester) async {
     final (container, _) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     final view = container.read(drawerViewProvider.notifier);
     final newId = await view.createFolder('new owner', sessionIds: ['s1']);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).byId('f1')!.sessionIds, isEmpty);
     expect(container.read(drawerViewProvider).folderOf['s1'], newId);
@@ -272,11 +272,11 @@ void main() {
   testWidgets('same Host undo does not overwrite a replacement with same id', (tester) async {
     final (container, _) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     const replacement = DrawerFolder(id: 'f1', name: 'replacement', sessionIds: ['s2']);
     await container.read(drawerViewProvider.notifier).restoreFolder(replacement, 0);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).byId('f1')!.toJson(), replacement.toJson());
   });
@@ -284,12 +284,12 @@ void main() {
   testWidgets('offline same Host folder undo needs no live connection', (tester) async {
     final (container, _) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     container.read(switchConnectionProvider.notifier).set(null);
     await tester.pump();
     expect(container.read(activeConnectionProvider).value, isNull);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).toJson(), _aView.toJson());
   });
@@ -317,11 +317,11 @@ void main() {
   testWidgets('same Host folder delete and undo restores the original persisted view', (tester) async {
     final (container, _) = await _start(tester, sameFolderId: false);
     await _openFolderActions(tester);
-    await tester.tap(find.text('删除文件夹'));
+    await tester.tap(find.text('Delete folder'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).folders, isEmpty);
-    expect(find.text('撤销').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('撤销'));
+    expect(find.text('Undo').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(container.read(drawerViewProvider).toJson(), _aView.toJson());
     final prefs = await SharedPreferences.getInstance();

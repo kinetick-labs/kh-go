@@ -38,11 +38,11 @@ void main() {
     before: (tester) async {
       await tester.tap(find.text('open'));
       await settle(tester);
-      await tester.enterText(find.byType(TextField).at(0), '手机上跑 DSH 的省电配置');
-      await tester.tap(find.text('配置分享'));
+      await tester.enterText(find.byType(TextField).at(0), 'Power-saving configuration for running KH Go on a phone');
+      await tester.tap(find.text('Config sharing'));
       await tester.enterText(
         find.byType(TextField).at(1),
-        '后台保活 + 低功耗模型，一晚上只掉 3% 电。\n\n[配置：省电模式](https://ccch1mneyyy.github.io/dsh-go/share/#p=…)',
+        'Background keep-alive + low-power model, only drops 3% battery overnight.\n\n[Settings: Power saving mode](https://ccch1mneyyy.github.io/dsh-go/share/#p=...)',
       );
       await settle(tester);
       // The caret blinks: park focus so both themes freeze the same frame.

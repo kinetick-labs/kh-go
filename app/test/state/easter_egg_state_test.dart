@@ -200,7 +200,7 @@ void main() {
       hasApprovedWork: true,
       totalLikes: 3,
       totalDownloads: 4,
-      topWorkTitle: '大肥鱼',
+      topWorkTitle: 'Big Fat Fish',
       now: now,
     );
     expect(first.badgeUnlocked, isTrue);
@@ -210,7 +210,7 @@ void main() {
         kind: WorkshopMilestoneKind.likes,
         milestone: 1,
         total: 3,
-        topWorkTitle: '大肥鱼',
+        topWorkTitle: 'Big Fat Fish',
       ),
     );
     final state1 = container.read(easterEggProvider);
@@ -241,7 +241,7 @@ void main() {
       hasApprovedWork: true,
       totalLikes: 1,
       totalDownloads: 9,
-      topWorkTitle: '大肥鱼',
+      topWorkTitle: 'Big Fat Fish',
       now: now,
     );
     expect(repeat.badgeUnlocked, isFalse);
@@ -253,7 +253,7 @@ void main() {
       hasApprovedWork: true,
       totalLikes: 5,
       totalDownloads: 15,
-      topWorkTitle: '大肥鱼',
+      topWorkTitle: 'Big Fat Fish',
       now: now,
     );
     expect(
@@ -262,7 +262,7 @@ void main() {
         kind: WorkshopMilestoneKind.downloads,
         milestone: 10,
         total: 15,
-        topWorkTitle: '大肥鱼',
+        topWorkTitle: 'Big Fat Fish',
       ),
     );
     expect(restarted.read(easterEggProvider).workshopDownloadMilestone, 10);

@@ -64,7 +64,7 @@ void main() {
   test('presets: unique ids and names, mist first', () {
     expect(AppAccent.presets.first, AppAccent.mist);
     expect(AppAccent.presets.map((p) => p.id).toSet(), hasLength(6));
-    expect(AppAccent.presets.map((p) => p.label), ['雾蓝', '黛青', '暮紫', '松石', '琥珀', '石墨']);
+    expect(AppAccent.presets.map((p) => p.label), ['Mist', 'Teal', 'Dusk', 'Aqua', 'Amber', 'Slate']);
     expect(AppAccent.preset('nope'), AppAccent.mist);
     expect(AppAccent.preset('amber'), AppAccent.amber);
   });

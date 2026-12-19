@@ -1,4 +1,4 @@
-// 设置 › 主题 › 壁纸: the two phones are measured (a symmetric pair on the page's picker grid,
+// Settings › Theme › Wallpaper: the two phones are measured (a symmetric pair on the page's picker grid,
 // column for column with the launch screen's), the rows and sliders sit 16 from the card on both
 // sides, choosing / switching / sliding work through the stored state, a refused file says why,
 // and the card is drawn light and dark with and without a picture. Goldens:
@@ -57,11 +57,11 @@ Widget _page() => Scaffold(
     child: ListView(
       children: [
         Builder(
-          builder: (context) => const SettingsSection(title: '启动画面', children: [LaunchScreenSection()]),
+          builder: (context) => const SettingsSection(title: 'Splash screen', children: [LaunchScreenSection()]),
         ),
         Builder(
           builder: (context) => SettingsSection(
-            title: '壁纸',
+            title: 'Wallpaper',
             footer: Text(context.l10n.wallpaperFooter),
             children: const [WallpaperSection()],
           ),
@@ -125,8 +125,8 @@ void main() {
       expect(a.top, b.top);
       expect(a.top - card.top, moreOrLessEquals(PickerGrid.inset + 4, epsilon: 0.6));
       expect(a.width / a.height, moreOrLessEquals(390 / 844, epsilon: 0.002));
-      expect(tester.getCenter(find.text('默认').last).dx, moreOrLessEquals(a.center.dx, epsilon: 0.01));
-      expect(tester.getCenter(find.text('自定义').last).dx, moreOrLessEquals(b.center.dx, epsilon: 0.01));
+      expect(tester.getCenter(find.text('Default').last).dx, moreOrLessEquals(a.center.dx, epsilon: 0.01));
+      expect(tester.getCenter(find.text('Custom').last).dx, moreOrLessEquals(b.center.dx, epsilon: 0.01));
       // Column for column with the launch screen's phones in the card above.
       final la = screenOf(tester, 'launch-default');
       final lb = screenOf(tester, 'launch-custom');
@@ -151,16 +151,16 @@ void main() {
         expect(title.center.dy, moreOrLessEquals(value.center.dy, epsilon: 0.6), reason: key);
       }
       // The plain rows' titles on the same line as the sliders' titles.
-      final frameTitle = tester.getRect(find.text('调整位置'));
+      final frameTitle = tester.getRect(find.text('Reposition'));
       expect(frameTitle.left - card.left, moreOrLessEquals(16, epsilon: 0.01));
     });
   });
 
   group('choosing', () {
-    testWidgets('no picture yet: 自定义 picks one; it is chosen and its rows open', (tester) async {
+    testWidgets('no picture yet: Custom picks one; it is chosen and its rows open', (tester) async {
       await pump(tester);
       expect(selected(tester, 'wallpaper-default'), isTrue);
-      expect(find.text('调整位置'), findsNothing);
+      expect(find.text('Reposition'), findsNothing);
       final dir = Directory.systemTemp.createTempSync('wallpaper-section');
       addTearDown(() => dir.deleteSync(recursive: true));
       final copy = File('${dir.path}/w.jpg')..writeAsBytesSync(File(brightFixture).readAsBytesSync());
@@ -169,8 +169,8 @@ void main() {
       await settle(tester);
       expect(import.picks, 1);
       expect(selected(tester, 'wallpaper-custom'), isTrue);
-      expect(find.text('调整位置'), findsOneWidget);
-      expect(find.text('壁纸已更换'), findsOneWidget);
+      expect(find.text('Reposition'), findsOneWidget);
+      expect(find.text('Wallpaper changed'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(CustomWallpaper.prefsKey), contains(copy.path));
     });
@@ -178,9 +178,9 @@ void main() {
     testWidgets('a refused file says why; nothing changes', (tester) async {
       await pump(tester);
       for (final (problem, text) in [
-        (LaunchImportProblem.tooLarge, '图片超过 15 MB'),
-        (LaunchImportProblem.unsupported, '支持 PNG、JPEG、WebP、GIF 和 MP4'),
-        (LaunchImportProblem.unreadable, '无法读取这张图片'),
+        (LaunchImportProblem.tooLarge, 'The picture is over 15 MB'),
+        (LaunchImportProblem.unsupported, 'Use a PNG, JPEG, WebP, GIF or MP4'),
+        (LaunchImportProblem.unreadable, 'Couldn’t read this picture'),
       ]) {
         import.next = (null, problem);
         await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
@@ -192,13 +192,13 @@ void main() {
       }
     });
 
-    testWidgets('默认 puts the default back and keeps the picture to return to', (tester) async {
+    testWidgets('Default puts the default back and keeps the picture to return to', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture));
       expect(selected(tester, 'wallpaper-custom'), isTrue);
       await tester.tap(find.byKey(const ValueKey('wallpaper-default')));
       await settle(tester);
       expect(selected(tester, 'wallpaper-default'), isTrue);
-      expect(find.text('调整位置'), findsNothing);
+      expect(find.text('Reposition'), findsNothing);
       expect((await CustomWallpaper.load())!.on, isFalse);
       // Back: no picker, the same picture.
       await tester.tap(find.byKey(const ValueKey('wallpaper-custom')));
@@ -208,9 +208,9 @@ void main() {
       expect((await CustomWallpaper.load())!.path, brightFixture);
     });
 
-    testWidgets('sliders: blur, and 提亮 in light / 压暗 in dark, each stored when let go', (tester) async {
+    testWidgets('sliders: blur, and Brighten in light / Darken in dark, each stored when let go', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture, tone: 0.2));
-      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('提亮')), findsOne);
+      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Lighten')), findsOne);
       await scrollToWallpaper(tester);
       await tester.drag(
         find.descendant(of: find.byKey(const ValueKey('wallpaper-blur')), matching: find.byType(Slider)),
@@ -237,17 +237,17 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('自动保证文字清晰 is stored when switched; a still has no 播放动图', (tester) async {
+    testWidgets('Automatically ensure text legibility is stored when switched; a still has no Play animation', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture));
       await flip(tester, 'wallpaper-guard');
       expect((await CustomWallpaper.load())!.guard, isFalse);
       expect(find.byKey(const ValueKey('wallpaper-play')), findsNothing);
     });
 
-    testWidgets('an animation: 播放动图 is stored when switched; the guard\'s note on it only while guarded', (
+    testWidgets('an animation: Play GIF is stored when switched; the guard\'s note on it only while guarded', (
       tester,
     ) async {
-      const note = '播放动图时只调文字颜色，画面不加遮罩';
+      const note = 'While an animation plays, only text colours are adjusted; nothing is laid over the picture';
       const gif = CustomWallpaper(path: gifFixture, width: 120, height: 200, animated: true);
       await pump(tester, stored: gif, animations: true);
       await scrollToWallpaper(tester);
@@ -259,7 +259,7 @@ void main() {
       expect((stored.play, stored.guard), (false, false));
     });
 
-    testWidgets('a clip with sound: 播放视频, and 视频声音 stored when let go', (tester) async {
+    testWidgets('a clip with sound: Play video, and video sound stored when let go', (tester) async {
       final dir = Directory.systemTemp.createTempSync('wallpaper-clip');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/w.mp4')..writeAsBytesSync(const [0]);
@@ -267,7 +267,7 @@ void main() {
       await pump(tester, stored: clip);
       await scrollToWallpaper(tester);
       final play = find.byKey(const ValueKey('wallpaper-play'));
-      expect(find.descendant(of: play, matching: find.text('播放视频')), findsOne);
+      expect(find.descendant(of: play, matching: find.text('Play video')), findsOne);
       final volume = find.byKey(const ValueKey('wallpaper-volume'));
       await tester.ensureVisible(volume);
       await tester.pump();
@@ -279,10 +279,10 @@ void main() {
       await tester.drag(find.descendant(of: volume, matching: find.byType(Slider)), const Offset(2000, 0));
       await settle(tester);
       expect((await CustomWallpaper.load())!.volume, 1);
-      expect(find.text('更换图片或视频'), findsOne);
+      expect(find.text('Replace picture or video'), findsOne);
     });
 
-    testWidgets('a silent clip: 播放视频, no 视频声音', (tester) async {
+    testWidgets('a silent clip: play video, no video sound', (tester) async {
       final dir = Directory.systemTemp.createTempSync('wallpaper-clip');
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/w.mp4')..writeAsBytesSync(const [0]);
@@ -295,12 +295,12 @@ void main() {
       expect(find.byKey(const ValueKey('wallpaper-volume')), findsNothing);
     });
 
-    testWidgets('dark: the tone slider is 压暗', (tester) async {
+    testWidgets('dark: the tone slider is dimmed', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture), brightness: Brightness.dark);
-      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('压暗')), findsOne);
+      expect(find.descendant(of: find.byKey(const ValueKey('wallpaper-tone')), matching: find.text('Dim')), findsOne);
     });
 
-    testWidgets('调整位置 and 预览 open their pages', (tester) async {
+    testWidgets('Adjust position and Preview open their pages', (tester) async {
       await pump(tester, stored: fixtureWallpaper(brightFixture));
       await scrollToWallpaper(tester);
       await tester.tap(find.byKey(const ValueKey('wallpaper-frame')));
@@ -345,7 +345,7 @@ void main() {
       expect(find.descendant(of: customPhone, matching: find.byType(BackdropClipView)), findsNothing);
       await tester.tap(find.byKey(const ValueKey('wallpaper-preview')));
       await settle(tester);
-      expect(find.text('预览 · 已暂停动态播放'), findsOneWidget);
+      expect(find.text('Preview · Motion paused'), findsOneWidget);
     });
 
     testWidgets('a picture that can no longer be read: the phone says so, nothing breaks', (tester) async {
@@ -354,7 +354,7 @@ void main() {
         find.descendant(of: find.byKey(const ValueKey('wallpaper-custom')), matching: find.byType(Text)),
         findsWidgets,
       );
-      expect(find.text('无法读取'), findsOneWidget);
+      expect(find.text('Can’t be read'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -383,7 +383,7 @@ Future<void> settle(WidgetTester tester) async {
     final custom = find.byKey(const ValueKey('wallpaper-custom'));
     if (custom.evaluate().isEmpty) return true;
     return find.descendant(of: custom, matching: find.byType(RawImage)).evaluate().isNotEmpty ||
-        find.descendant(of: custom, matching: find.text('无法读取')).evaluate().isNotEmpty ||
+        find.descendant(of: custom, matching: find.text('Can’t be read')).evaluate().isNotEmpty ||
         find.descendant(of: custom, matching: find.byIcon(AppIcons.addImage)).evaluate().isNotEmpty;
   }
 

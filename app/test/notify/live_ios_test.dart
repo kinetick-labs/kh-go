@@ -15,9 +15,9 @@ const _target = PetTarget(HostRef.local, 'root');
 LiveActivity _activity(LiveKind kind, {PetTarget target = _target}) => LiveActivity(
   kind: kind,
   title: 'Private conversation',
-  text: '正在思考',
-  chip: '思考中',
-  publicText: 'DSH 正在干活',
+  text: 'Thinking',
+  chip: 'Thinking',
+  publicText: 'KH Go is working',
   mood: PetStateName.thinking,
   target: target,
 );
@@ -97,7 +97,7 @@ void main() {
     expect(channel.sent.last['enabled'], isFalse);
   });
 
-  test('停止 only where the floating pet could stop, on the card about its conversation', () {
+  test('Stop only where the floating pet could stop, on the card about its conversation', () {
     bool canStop(PetState pet, {PetTarget target = _target}) {
       final container = _container(_Channel(), pet: pet);
       addTearDown(container.dispose);

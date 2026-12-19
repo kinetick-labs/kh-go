@@ -103,7 +103,7 @@ Future<void> _oneTurn(WidgetTester tester, Map<String, Object> prefs, [TavernUsa
   addTearDown(tester.view.reset);
   await tester.pumpWidget(_app(tavern, TavernChatPage(chatId: chat)));
   await tester.pumpAndSettle();
-  await tester.enterText(find.byType(TextField), '外面怎么了？');
+  await tester.enterText(find.byType(TextField), 'What is going on outside?');
   await tester.pump();
   await tester.tap(find.byIcon(AppIcons.send));
   for (var i = 0; i < 100; i++) {
@@ -112,23 +112,25 @@ Future<void> _oneTurn(WidgetTester tester, Map<String, Object> prefs, [TavernUsa
   await tester.pumpAndSettle();
 }
 
-const _said = '这一回合约\u00a0US\$0.1663，超过了提醒线 US\$0.10';
+const _said = 'This turn cost about\u00a0US\$0.1663, over your reminder line of US\$0.10';
 
 void main() {
-  testWidgets('a turn over the line is said over the composer; 看看发了什么 opens what went in', (tester) async {
+  testWidgets('a turn over the line is said over the composer; See what was sent opens what went in', (tester) async {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
     final notice = find.byKey(const ValueKey('tavern-notice'));
     expect(find.descendant(of: notice, matching: find.text(_said)), findsOneWidget);
-    await tester.tap(find.descendant(of: notice, matching: find.text('看看发了什么')));
+    await tester.tap(find.descendant(of: notice, matching: find.text('See what was sent')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernInspectorPage), findsOneWidget);
   });
 
   testWidgets('its button sits beside the words with room, under them when narrow and large', (tester) async {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
+    tester.view.physicalSize = const Size(480, 844) * 2;
+    await tester.pumpAndSettle();
     final notice = find.byKey(const ValueKey('tavern-notice'));
     final words = find.descendant(of: notice, matching: find.text(_said));
-    final button = find.descendant(of: notice, matching: find.text('看看发了什么'));
+    final button = find.descendant(of: notice, matching: find.text('See what was sent'));
     expect(tester.getRect(button).left, greaterThan(tester.getRect(words).right));
 
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
@@ -157,7 +159,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-notice')), findsNothing);
   });
 
-  testWidgets('酒馆设置 › 生成 picks the line, off until chosen, and keeps it', (tester) async {
+  testWidgets('Tavern settings › Generation picks the line, off until chosen, and keeps it', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(390, 844) * 2;
     tester.view.devicePixelRatio = 2;
@@ -195,7 +197,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(tavern, TavernChatPage(chatId: chat)));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '大家好');
+    await tester.enterText(find.byType(TextField), 'Hello everyone');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));
     for (var i = 0; i < 200; i++) {

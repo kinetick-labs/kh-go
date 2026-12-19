@@ -1,5 +1,5 @@
 // Agent preset compositions as the editor reads and writes them, against the
-// documents a DSH 0.2.1-rc.2 Host returns from `agentPresets/read`
+// documents a KH Go 0.2.1-rc.2 Host returns from `agentPresets/read`
 // (fixtures/preset_*.yaml): rows, official names, the persona prompt, the
 // rendered list and the bundle files.
 
@@ -46,11 +46,11 @@ void main() {
         'tool-plugin-market',
       ]);
       final byId = {for (final r in standard.rows) r.id: r};
-      expect(byId['tool-bash']!.label, 'Bash 命令工具');
+      expect(byId['tool-bash']!.label, 'Bash command tool');
       expect(byId['tool-bash']!.condition, "process.platform === 'win32'");
       expect(byId['tool-bash']!.windowsOnly, isFalse);
       expect(byId['tool-pwsh']!.windowsOnly, isTrue);
-      expect(byId['planning']!.label, '计划模式');
+      expect(byId['planning']!.label, 'Plan mode');
       expect(byId['delegation']!.children, contains('@deepseek-ai/dsh-tool-subagent'));
       expect(byId['skill-filesystem']!.kind, PresetRowKind.skill);
       expect(byId['tool-web']!.kind, PresetRowKind.tool);
@@ -72,16 +72,16 @@ void main() {
         ..remove('tool-web')
         ..remove('tool-bash')
         ..add('tool-plugin-manager');
-      final yaml = standard.render(enabled: enabled, prompt: '你是代码审查员，只读不改。\n逐条列出问题。', complete: true);
+      final yaml = standard.render(enabled: enabled, prompt: 'You are a code reviewer; read-only, do not modify.\nList issues one by one.', complete: true);
       final rows = <Object?, dynamic>{for (final r in _load(yaml)! as List) (r as Map)['id']: r};
       expect(rows['tool-web']['disabled'], isTrue);
       expect(rows['tool-bash']['disabled'], isTrue, reason: 'a !!js switch becomes off');
       expect(rows['tool-plugin-manager'].containsKey('disabled'), isFalse);
       expect(rows['tool-pwsh']['disabled'], "!!js process.platform !== 'win32'", reason: 'untouched');
-      expect(rows['persona']['config'], {'prefix': '你是代码审查员，只读不改。\n逐条列出问题。', 'complete': true});
+      expect(rows['persona']['config'], {'prefix': 'You are a code reviewer; read-only, do not modify.\nList issues one by one.', 'complete': true});
       final again = PresetComposition.parse(yaml);
       expect(again.enabled, enabled);
-      expect(again.prompt, '你是代码审查员，只读不改。\n逐条列出问题。');
+      expect(again.prompt, 'You are a code reviewer; read-only, do not modify.\nList issues one by one.');
     });
   });
 
@@ -90,7 +90,7 @@ void main() {
     expect(minimal.completePrompt, isTrue);
     expect(minimal.persona['includeRuntimeContext'], isFalse);
     final shell = minimal.rows.firstWhere((r) => r.id == 'persistent-shell');
-    expect(shell.label, '持久终端');
+    expect(shell.label, 'Persistent terminal');
     expect(shell.kind, PresetRowKind.tool);
     final yaml = minimal.render(enabled: minimal.enabled, prompt: 'Be brief.');
     expect((_load(yaml)! as List).first['config'], {
@@ -113,8 +113,8 @@ void main() {
     final standard = PresetComposition.parse(_fixture('standard'));
     final bundle = PresetBundle(
       id: 'review',
-      name: '代码审查',
-      description: '只读审查改动',
+      name: 'Code review',
+      description: 'Read-only review of changes',
       order: 10,
       plugins: standard.render(enabled: {...standard.enabled}..remove('tool-web')),
     );
@@ -139,8 +139,8 @@ void main() {
       expect(row['name'], '@deepseek-ai/dsh-agent-preset');
       final config = row['config'] as Map;
       expect(config['id'], 'review');
-      expect(config['name'], '代码审查');
-      expect(config['description'], '只读审查改动');
+      expect(config['name'], 'Code review');
+      expect(config['description'], 'Read-only review of changes');
       expect(config['order'], 10);
       final plugins = config['plugins'] as List;
       expect(plugins.length, standard.rows.length);
@@ -154,19 +154,19 @@ void main() {
 
     test('the request carries both files verbatim', () {
       final text = bundle.request();
-      expect(text, startsWith('新建 Agent 预设「代码审查」（review）：'));
+      expect(text, startsWith('Create agent preset “Code review” (review):'));
       expect(text, contains('```json\n${bundle.packageJson}\n```'));
       expect(text, contains('```yaml\n${bundle.patch}\n```'));
-      expect(bundle.request(replacing: '@local/dsh-preset-review'), contains('先移除组合包 `@local/dsh-preset-review`'));
+      expect(bundle.request(replacing: '@local/dsh-preset-review'), contains('remove bundle `@local/dsh-preset-review`, then use install_bundle'));
     });
   });
 
   test('ids', () {
     expect(presetIdFromName('Code Review!'), 'code-review');
-    expect(presetIdFromName('代码审查'), isNull);
+    expect(presetIdFromName('Code review'), 'code-review');
     expect(presetIdError('review', {'standard'}), isNull);
-    expect(presetIdError('Review', {}), '只用小写字母、数字和连字符');
-    expect(presetIdError('standard', {'standard'}), '这个标识已被使用');
-    expect(presetIdError('', {}), '填写标识');
+    expect(presetIdError('Review', {}), 'Use lowercase letters, numbers, and hyphens');
+    expect(presetIdError('standard', {'standard'}), 'This ID is already in use');
+    expect(presetIdError('', {}), 'Enter an ID');
   });
 }

@@ -49,7 +49,7 @@ String? _codeOf(String fileText) {
   }
 }
 
-/// Engines an import can go to: 本机 when its engine runs, and the active
+/// Engines an import can go to: This device when its engine runs, and the active
 /// remote host when connected. The active host comes first.
 final importTargetsProvider = Provider.autoDispose<List<ImportTarget>>((ref) {
   final local = ref.watch(localConnectionProvider).value;
@@ -108,7 +108,7 @@ Future<List<SharedWorkshopItem>> loadInstalledWorkshopShareItems(Ref ref) async 
   }
 }
 
-/// The checklist for 「分享配置」 on the active engine; null while disconnected
+/// The checklist for "Share Configuration" on the active engine; null while disconnected
 /// and no installed Workshop creations are available.
 final profileExportProvider = FutureProvider.autoDispose<ProfileExportSource?>((ref) async {
   final connection = ref.watch(activeConnectionProvider).value;

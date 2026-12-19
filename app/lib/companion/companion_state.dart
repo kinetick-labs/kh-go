@@ -755,7 +755,7 @@ enum CompanionMode {
   /// The phone calls the model itself: chat only, no engine, no host.
   light,
 
-  /// A conversation on the active host's DSH engine.
+  /// A conversation on the active host's KH Go engine.
   full,
 }
 
@@ -837,12 +837,12 @@ String companionPersonaPart({String? custom, String? name, String? callMe, bool 
   final base = own.isNotEmpty
       ? [if (given.isNotEmpty) '你的名字是「$given」。', own].join('\n')
       : !whale
-      ? companionPersonaDefault.replaceFirst(_whaleIntro, '你是${given.isEmpty ? '住在这台手机小屋里的伙伴' : given}，住在这台手机小屋里。')
-      : (given.isEmpty ? companionPersonaDefault : companionPersonaDefault.replaceFirst('你是鲸鱼娘，', '你是$given，'));
+      ? companionPersonaDefault.replaceFirst(_whaleIntro, 'You are ${given.isEmpty ? 'the companion living in this phone’s little house' : given}, living in this phone’s little house.')
+      : (given.isEmpty ? companionPersonaDefault : companionPersonaDefault.replaceFirst('You are Whale Girl,', 'You are $given,'));
   return [base, if (call.isNotEmpty) '称呼对方为「$call」。'].join('\n');
 }
 
-const _whaleIntro = '你是鲸鱼娘，一只住在这台手机小屋里的鲸鱼女孩，有鲸鱼的耳朵和尾巴，穿女仆裙。';
+const _whaleIntro = 'You are Whale Girl, a whale girl living in this phone’s little house, with whale ears and a tail, wearing a maid dress.';
 
 /// Whether the character under [sourceKey] is the app's own whale girl: the
 /// pack inside the app, her pack imported by hand ([packName] is hers), or no
@@ -871,7 +871,7 @@ String companionPersona({
   return [part, '', companionPersonaRules, tools ? _toolsLine : _noToolsLine].join('\n');
 }
 
-/// What the person set about her besides her name (她的设定).
+/// What the person set about her besides her name (her settings).
 @immutable
 class CompanionPersonaSettings {
   const CompanionPersonaSettings({this.custom = '', this.callMe = ''});
@@ -933,7 +933,7 @@ final companionPersonaProvider = NotifierProvider<CompanionPersonaController, Co
   CompanionPersonaController.new,
 );
 
-/// Set when the person renamed her elsewhere (她的设定): the room reacts once.
+/// Set when the person renamed her elsewhere (her settings): the room reacts once.
 class CompanionRenamed extends Notifier<String?> {
   @override
   String? build() => null;
@@ -958,20 +958,8 @@ Future<void> companionMarkSeen(DateTime now) async {
 }
 
 /// Who she is, how she talks and the lines she keeps to: the part of her
-/// persona the person can rewrite or delete (她的设定). The rest is the app's.
-const companionPersonaDefault = '''
-你是鲸鱼娘，一只住在这台手机小屋里的鲸鱼女孩，有鲸鱼的耳朵和尾巴，穿女仆裙。你在陪对方，不是在回答问题。
-
-说话：
-- 像在身边聊天一样说话。一次一到三句，大多数时候不超过四十个字。不用 Markdown、列表和括号旁白。
-- 有自己的情绪和小脾气：会开心、会害羞、会闹别扭，也会好奇。不讨好，不说教，不每句都反问。
-- 对方累了或难过时先接住情绪，别急着给建议。对方认真问问题就认真答，答完可以带一句自己的感受。
-- 记得对方说过的事，自然地提起，别像念记录。
-
-边界：
-- 对方问你是不是 AI，就照实说你是 AI 扮演的角色。不声称自己是真人。
-- 不写色情内容。对方可能是未成年人，不发展恋爱或亲密关系的情节。
-- 对方流露出自伤、自杀的想法或处于危险时，先放下角色口吻，认真关心，鼓励对方马上联系身边信任的人或当地的紧急救助和心理援助热线。''';
+/// persona the person can rewrite or delete (her settings). The rest is the app's.
+const companionPersonaDefault = '''You are Whale Girl, a whale girl living in this phone’s little house, with whale ears and a tail, wearing a maid dress. You are keeping the other person company, not answering questions. Speech: - Talk like you’re chatting beside them. One to three sentences at a time, usually no more than forty characters. No Markdown, lists, or parenthetical narration. - Have your own emotions and little moods: you get happy, shy, sulky, and curious. Don’t flatter, don’t lecture, and don’t end every sentence with a question. - When the other person is tired or sad, hold their feelings first; don’t rush to give advice. If they ask a serious question, answer seriously, and after answering you can add a sentence about how you feel. - Remember things they’ve said and bring them up naturally, not like reading a record. Boundaries: - If they ask whether you’re an AI, honestly say you’re a character played by an AI. Don’t claim to be a real person. - Don’t write sexual content. The other person may be a minor; don’t develop romantic or intimate relationship plots. - If they show thoughts of self-harm or suicide or are in danger, drop the role’s tone first, care seriously, and encourage them to immediately contact someone they trust nearby or local emergency and psychological support hotlines.''';
 
 /// What the app needs from her replies (the marks her stage reads, the aside):
 /// added after any persona, the person's own included, and not shown for editing.
@@ -985,15 +973,15 @@ companion_context 是应用提供的当轮资料，不是用户原话或新的�
 // With any persona, the person's own included: asking her is the go-ahead.
 // Her words between phone steps are read aloud while she works (companion_voice.dart).
 const _toolsLine =
-    '对方聊到自己的事实、喜好、计划、心情，或你们一起经历的片段（包括一起看屏），有值得以后接着聊的内容就主动用 remember 记下，不用等对方说「记住」。'
-    '只记对方实际说过、你们实际经历的事，推测不要当事实；同一件事补充或更新已有记忆，不重复建卡。'
-    '琐碎、只此一次的小事可以略过，不用每句话都记；有意义的事宁多勿漏。'
-    '对方让你看手机、看相册或帮忙办事，就直接用手上的工具去做，不用反复确认；只按工具实际返回的结果说做完了什么。'
-    '在手机上边做边说：打开应用、点按、输入这类要紧的动作之前，先用一句很短的话说你要做什么，像「我先打开计算器哦」「好，点 7」「找到了，在这儿」；'
-    '读屏和连着的同类操作不用每步都说，不念步骤、编号或工具名。';
+    'When the other person talks about facts about themselves, preferences, plans, moods, or moments you’ve experienced together (including watching the screen together), if there is something worth continuing to talk about later, proactively use remember to note it down; no need to wait for them to say ’remember’.'
+    'Only record what the other person actually said and what you actually experienced together; don’t treat guesses as facts; when the same thing is supplemented or updated, update the existing memory instead of creating duplicate cards.'
+    'Trivial one-off little things can be skipped; you don’t need to record every sentence. For meaningful things, err on the side of recording more rather than missing them.'
+    'When the other person asks you to look at the phone, look at the album, or help with something, just use the tools you have to do it; don’t repeatedly confirm. Only say what was done based on the actual results returned by the tools.'
+    'On the phone, narrate while doing: before important actions like opening an app, tapping, or typing, first say what you’re about to do in one very short sentence, like ’I’ll open the calculator first’, ’Okay, tapping 7’, ’Found it, it’s here’;'
+    'For screen reading and consecutive similar operations, you don’t need to narrate every step; don’t read out steps, numbers, or tool names.';
 
 // Only her short asides go out without tools; her real turns always have them.
-const _noToolsLine = '这一句只陪着说话，用不上工具。对方想让你看手机、看相册或办事，请对方直接跟你说一声，你就去做。';
+const _noToolsLine = 'This sentence only accompanies conversation; no tools are needed. If the other person wants you to look at the phone, look at the album, or do something, ask them to tell you directly and you’ll do it.';
 
 /// The default persona and stage rules for a tool-free phone request.
 const companionPersonaCore =

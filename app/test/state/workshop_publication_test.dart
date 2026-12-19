@@ -3,7 +3,7 @@ import 'package:dsh_app/state/workshop_publish_sources.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 WorkshopPublicationInput _valid() => WorkshopPublicationInput(
-  id: 'cat', titleZh: '小猫', titleEn: 'Cat', author: 'Author',
+  id: 'cat', titleZh: 'Little Cat', titleEn: 'Cat', author: 'Author',
   license: 'CC0-1.0', source: 'https://source.example/cat',
 );
 
@@ -26,7 +26,7 @@ void main() {
     expect(() => input.tags.add('later'), throwsUnsupportedError);
     expect(input.copyWith(description: '🙂' * 513).errors()['description'], 'workshop_bad_description');
     expect(input.copyWith(description: '\n').errors()['description'], 'workshop_bad_description');
-    for (final invalid in [<String>['same', 'same'], [''], ['猫' * 33], List.generate(9, (i) => '$i')]) {
+    for (final invalid in [<String>['same', 'same'], [''], ['cat' * 33], List.generate(9, (i) => '$i')]) {
       expect(input.copyWith(tags: invalid).errors()['tags'], 'workshop_bad_tags');
     }
     expect(input.copyWith(tags: ['Cat', 'cat', 'é', 'e\u0301']).errors(includeRights: false), isEmpty);
@@ -81,21 +81,21 @@ void main() {
   });
 
   test('only a name is needed: the rest is filled from the account, typed values stay', () {
-    final filled = WorkshopPublicationInput(titleZh: '小猫 Cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123');
-    expect(filled.titleEn, '小猫 Cat');
-    expect(filled.id, 'cat');
+    final filled = WorkshopPublicationInput(titleZh: 'Kitten Cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123');
+    expect(filled.titleEn, 'Kitten Cat');
+    expect(filled.id, 'kitten-cat');
     expect(filled.author, 'octo');
     expect(filled.license, 'LicenseRef-Author-Permission');
     expect(filled.source, 'https://github.com/octo');
     expect(filled.version, '1.0.0');
     expect(filled.errors(includeRights: false), isEmpty);
-    expect(WorkshopPublicationInput(titleEn: '我的猫').withDefaults(login: 'octo', fallbackId: 'pet-abc123').id, 'pet-abc123');
+    expect(WorkshopPublicationInput(titleEn: 'My cat').withDefaults(login: 'octo', fallbackId: 'pet-abc123').id, 'my-cat');
     expect(_valid().withDefaults(login: 'octo', fallbackId: 'x').errors(includeRights: false), isEmpty);
     expect(_valid().withDefaults(login: 'octo', fallbackId: 'x').source, 'https://source.example/cat');
     // Without an account the author and source still have to be typed.
-    expect(WorkshopPublicationInput(titleZh: '猫').withDefaults(fallbackId: 'pet-1').errors(includeRights: false).keys,
+    expect(WorkshopPublicationInput(titleZh: 'cat').withDefaults(fallbackId: 'pet-1').errors(includeRights: false).keys,
       containsAll(['author', 'source']));
-    expect(WorkshopPublicationInput(titleZh: '猫', id: 'Bad Id').withDefaults(login: 'o', fallbackId: 'p').errors(includeRights: false).keys,
+    expect(WorkshopPublicationInput(titleZh: 'cat', id: 'Bad Id').withDefaults(login: 'o', fallbackId: 'p').errors(includeRights: false).keys,
       contains('id'));
   });
 }

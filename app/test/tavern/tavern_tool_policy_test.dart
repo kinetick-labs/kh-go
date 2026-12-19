@@ -91,7 +91,7 @@ Future<void> _flip(WidgetTester tester, String key) async {
 }
 
 void main() {
-  testWidgets("工具 shows the engine's scope; turning dice off sends that and reads back", (tester) async {
+  testWidgets("Tools shows the engine's scope; turning dice off sends that and reads back", (tester) async {
     final engine = _Policy();
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-remember');
@@ -116,14 +116,14 @@ void main() {
     });
     await _show(tester, 'tavern-tool-remember-mode');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('自动')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Automatically')),
     );
     await tester.pumpAndSettle();
     expect(engine.patches.last, {
       'remember': {'mode': 'auto'},
     });
 
-    // Off and on again: the chosen 自动 stays.
+    // Off and on again: the chosen Auto stays.
     await _show(tester, 'tavern-tool-remember');
     await _flip(tester, 'tavern-tool-remember');
     await _flip(tester, 'tavern-tool-remember');
@@ -145,7 +145,7 @@ void main() {
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-roll');
     await _flip(tester, 'tavern-tool-roll');
-    expect(find.text('没改成：invalid_stored_policy'), findsOneWidget);
+    expect(find.text("Didn't change: invalid_stored_policy"), findsOneWidget);
     expect(_on(tester, 'tavern-tool-roll'), isTrue);
   });
 
@@ -156,10 +156,10 @@ void main() {
       ];
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-remember');
-    expect(find.text('设置里有一部分读不懂，对应的工具先关着'), findsOneWidget);
+    expect(find.text("Part of this setting couldn't be read; the tool it belongs to is off for now"), findsOneWidget);
   });
 
-  testWidgets('the preview keeps no tools, so there is no 工具', (tester) async {
+  testWidgets('the preview keeps no tools, so there is no Tools', (tester) async {
     await _settings(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-tool-policy')), findsNothing);
   });

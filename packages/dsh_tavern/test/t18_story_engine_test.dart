@@ -128,13 +128,13 @@ void main() {
   test('definition size counts UTF-8 bytes instead of Dart string code units', () {
     const limit = 1024 * 1024;
     final overhead = utf8.encode(jsonEncode({'outline': ''})).length;
-    final text = List.filled((limit - overhead) ~/ 3, '界').join();
+    final text = List.filled((limit - overhead) ~/ 3, '€').join();
     final exactText = '$text${''.padRight(limit - overhead - utf8.encode(text).length)}';
     final exact = <String, Object?>{'outline': exactText};
     expect(utf8.encode(jsonEncode(exact)), hasLength(limit));
     expect(jsonEncode(exact).length, lessThan(limit));
     expect(StoryDefinition.parse(exact).executable, isTrue);
-    final rejected = StoryDefinition.parse({'outline': '$exactText界'});
+    final rejected = StoryDefinition.parse({'outline': '$exactText€'});
     expect(_codes(rejected.issues), contains('story_definition_limit'));
     expect(rejected.executable, isFalse);
   });
@@ -451,7 +451,7 @@ void main() {
     }
   });
 
-  test('conditions read the supplied final DSH value without modifying it', () {
+  test('conditions read the supplied final KH Go value without modifying it', () {
     final state = <String, Object?>{
       'nested': <String, Object?>{'score': 7},
       'local': 'untouched',

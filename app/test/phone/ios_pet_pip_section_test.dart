@@ -86,19 +86,19 @@ void main() {
   testWidgets('the Android overlay shows nothing here', (tester) async {
     current = {'enabled': true, 'permission': 'granted', 'sdk': 34, 'manufacturer': 'Xiaomi'};
     await show(tester);
-    expect(find.text('宠物画中画'), findsNothing);
+    expect(find.text('Pet picture-in-picture'), findsNothing);
   }, variant: ios);
 
   testWidgets('off: the optional window stays off, and enabling asks the native side', (tester) async {
     current = _ios();
     await show(tester);
-    expect(find.text('宠物画中画'), findsOneWidget);
-    expect(find.text('可选，默认关闭'), findsOneWidget);
-    expect(find.text('任务结束后也留着'), findsNothing);
+    expect(find.text('Pet picture-in-picture'), findsOneWidget);
+    expect(find.text('Optional, off by default'), findsOneWidget);
+    expect(find.text('Keep it after tasks end'), findsNothing);
     await tapAndSettle(tester, find.byType(Switch));
     expect(calls.last, 'setEnabled {enabled: true}');
-    expect(find.text('已就绪，手机任务开始时出现'), findsOneWidget);
-    expect(find.text('任务结束后也留着'), findsOneWidget);
+    expect(find.text('Ready; it appears when a phone task starts'), findsOneWidget);
+    expect(find.text('Keep it after tasks end'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('a refused confirmation reads the status again instead of hiding the card', (tester) async {
@@ -111,62 +111,62 @@ void main() {
     });
     await tapAndSettle(tester, find.byType(Switch));
     expect(calls, containsAllInOrder(['setEnabled', 'status']));
-    expect(find.text('可选，默认关闭'), findsOneWidget);
+    expect(find.text('Optional, off by default'), findsOneWidget);
   }, variant: ios);
 
-  testWidgets('stopped when the phone locked: it says so, and 恢复 brings it back', (tester) async {
+  testWidgets('stopped when the phone locked: it says so, and Resume brings it back', (tester) async {
     current = _ios(enabled: true, error: 'overlay_device_locked');
     await show(tester);
-    expect(find.text('锁屏时画中画停了'), findsOneWidget);
-    expect(find.text('重新准备画中画'), findsOneWidget);
-    await tapAndSettle(tester, find.text('恢复'));
+    expect(find.text('Picture-in-picture stopped when the phone locked'), findsOneWidget);
+    expect(find.text('Get picture-in-picture ready again'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Resume'));
     expect(calls.last, 'unsnooze');
-    expect(find.text('已就绪，手机任务开始时出现'), findsOneWidget);
-    expect(find.text('重新准备画中画'), findsNothing);
+    expect(find.text('Ready; it appears when a phone task starts'), findsOneWidget);
+    expect(find.text('Get picture-in-picture ready again'), findsNothing);
   }, variant: ios);
 
   testWidgets('no visible source between tasks is waiting, not a failure', (tester) async {
     current = _ios(enabled: true, usable: true, always: true, error: 'overlay_source_missing');
     await show(tester);
-    expect(find.text('已就绪，手机任务开始时出现'), findsOneWidget);
-    expect(find.text('恢复'), findsNothing);
+    expect(find.text('Ready; it appears when a phone task starts'), findsOneWidget);
+    expect(find.text('Resume'), findsNothing);
   }, variant: ios);
 
   testWidgets('no visible source during a task is a failure to start', (tester) async {
     current = _ios(enabled: true, usable: true, always: true, task: true, error: 'overlay_source_missing');
     await show(tester);
-    expect(find.text('已就绪，手机任务开始时出现'), findsNothing);
-    expect(find.text('恢复'), findsOneWidget);
+    expect(find.text('Ready; it appears when a phone task starts'), findsNothing);
+    expect(find.text('Resume'), findsOneWidget);
   }, variant: ios);
 
   testWidgets('no pet chosen: it points to pet settings', (tester) async {
     current = _ios(enabled: true, error: 'overlay_pet_not_selected');
     await show(tester);
-    expect(find.text('先选一只宠物'), findsOneWidget);
-    expect(find.text('选宠物'), findsOneWidget);
-    expect(find.text('恢复'), findsNothing);
+    expect(find.text('Choose a pet first'), findsOneWidget);
+    expect(find.text('Choose'), findsOneWidget);
+    expect(find.text('Resume'), findsNothing);
   }, variant: ios);
 
   testWidgets('a task paused from picture-in-picture is resumed or stopped in the app', (tester) async {
     current = _ios(enabled: true, usable: true, task: true, active: true, paused: true);
     await show(tester);
-    expect(find.text('手机任务在画中画里暂停了'), findsOneWidget);
-    await tapAndSettle(tester, find.text('继续或停止'));
+    expect(find.text('The phone task was paused from picture-in-picture'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Resume or stop'));
     expect(calls.last, 'reviewPausedTask');
   }, variant: ios);
 
   testWidgets('a task without picture-in-picture offers to start it', (tester) async {
     current = _ios(enabled: true, usable: true, task: true);
     await show(tester);
-    await tapAndSettle(tester, find.text('开始画中画'));
+    await tapAndSettle(tester, find.text('Start picture-in-picture'));
     expect(calls, contains('startPictureInPicture'));
   }, variant: ios);
 
   testWidgets('picture-in-picture up during a task: it says it keeps the app running', (tester) async {
     current = _ios(enabled: true, usable: true, task: true, active: true, keepingAlive: true);
     await show(tester);
-    expect(find.text('正在让 App 在后台继续运行'), findsOneWidget);
-    expect(find.text('开始画中画'), findsNothing);
+    expect(find.text('Keeping the app running in the background'), findsOneWidget);
+    expect(find.text('Start picture-in-picture'), findsNothing);
   }, variant: ios);
 
   test('the status map from Android carries none of the iOS fields', () {

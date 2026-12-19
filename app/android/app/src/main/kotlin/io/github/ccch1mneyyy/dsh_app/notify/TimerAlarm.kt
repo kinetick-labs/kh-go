@@ -18,7 +18,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneNotificationMarker
 import io.github.ccch1mneyyy.dsh_app.theme.ThemeAccent
 
 /**
- * 「时间到」 of a live card's countdown (lib/notify/timer_alarms.dart): `scheduleTimer` /
+ * "Time's up" of a live card's countdown (lib/notify/timer_alarms.dart): `scheduleTimer` /
  * `cancelTimer` on `dsh/notify`. The alarm's intent carries the whole notification, so it is
  * posted even when the process that set it is gone. A reboot drops it, as it drops the timer.
  */

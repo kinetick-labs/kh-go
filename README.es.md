@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-en-dark.webp">
-    <img src="docs/assets/hero-en-light.webp" alt="DSH Go: tus agentes de IA, en tu bolsillo" width="100%">
+    <img src="docs/assets/hero-en-light.webp" alt="KH Go: tus agentes de IA, en tu bolsillo" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go: #1 en el ranking diario global de Trendshift (2026-10-30)" width="240" height="53"></a>
+  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="KH Go: #1 en el ranking diario global de Trendshift (2026-10-30)" width="240" height="53"></a>
 </p>
 
 <a id="download"></a>
@@ -167,14 +167,14 @@ Por ahora no se aceptan Pull Requests externos; puedes reportar errores o propon
 - **Proyecto hermano:** **[DSH-TUI](https://tui.chimneys.ai/)** ([GitHub](https://github.com/ccch1mneyyy/dsh-TUI)) — interfaz de terminal para DeepSeek Harness del mismo autor.
 
 <p align="center">
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="Grupo QQ DSH-Go!!, número 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="Grupo WeChat DSHGo 2群"></picture>
+  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-en-dark.webp"><img src="docs/assets/qr-qq-en-light.webp" width="260" alt="Grupo QQ KH-Go!!, número 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-en-dark.webp"><img src="docs/assets/qr-wechat-en-light.webp" width="260" alt="Grupo WeChat DSHGo 2群"></picture>
 </p>
 
 ## Licencia y créditos
 
 - **Código:** núcleo bajo [AGPL-3.0](LICENSE); `sdk/` y `examples/` bajo **MIT**. Avisos de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-- **Marca y recursos:** el nombre DSH Go, el logotipo y las mascotas (Deepy y la chica ballena) no están cubiertos por AGPL-3.0; usa tu propio nombre y recursos al publicar versiones modificadas ([ASSETS.md](ASSETS.md)).
+- **Marca y recursos:** el nombre KH Go, el logotipo y las mascotas (Deepy y la chica ballena) no están cubiertos por AGPL-3.0; usa tu propio nombre y recursos al publicar versiones modificadas ([ASSETS.md](ASSETS.md)).
 - **Derivados:** puedes hacer fork para aprender o alojarlo por tu cuenta. Antes de publicar un producto derivado, avisa a [ccch1mneyyy](https://github.com/ccch1mneyyy) por [Issues](https://github.com/ccch1mneyyy/dsh-go/issues) o la [comunidad](#community) y enlaza al repositorio original.
 - **Créditos:** [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI) y [ds-harness-remote](https://github.com/liguobao/ds-harness-remote).
 
-<p align="center"><sub>DSH Go es un cliente comunitario no oficial y no está afiliado ni respaldado por DeepSeek.</sub></p>
+<p align="center"><sub>KH Go es un cliente comunitario no oficial y no está afiliado ni respaldado por DeepSeek.</sub></p>

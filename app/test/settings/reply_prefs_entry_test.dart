@@ -17,10 +17,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final host in [HostRef.local, const HostRef.ssh('pc'), const HostRef.relay('pc')]) {
-    testWidgets('个性化 › 个人偏好 is local only: $host', (tester) async {
+    testWidgets('Personalization › Personal preferences is local only: $host', (tester) async {
       final fs = tempGuest();
       addTearDown(() => fs.root.parent.deleteSync(recursive: true));
-      writeGuest(fs, GuestFs.importedAgentsMd, '用中文回答。\n保留格式。');
+      writeGuest(fs, GuestFs.importedAgentsMd, 'Answer in Chinese.\nKeep the format.');
       usePhoneSurface(tester);
       await tester.pumpWidget(
         goldenApp(
@@ -37,22 +37,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final entry = find.widgetWithText(SettingsTile, '个人偏好');
+      final entry = find.widgetWithText(SettingsTile, 'Personal preferences');
       expect(entry, host.isLocal ? findsOneWidget : findsNothing);
       if (!host.isLocal) return;
-      expect(tester.widget<SettingsTile>(entry).subtitle, '用中文回答。');
+      expect(tester.widget<SettingsTile>(entry).subtitle, 'Answer in Chinese.');
       await tester.ensureVisible(entry);
       await tester.pumpAndSettle();
       expect(entry.hitTestable(), findsOneWidget);
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(find.byType(ReplyPrefsPage), findsOneWidget);
-      await tester.enterText(find.byKey(const ValueKey('reply-prefs-input')), '回答简短。');
+      await tester.enterText(find.byKey(const ValueKey('reply-prefs-input')), 'Answer briefly.');
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('reply-prefs-save')));
       await tester.pumpAndSettle();
       expect(find.byType(ReplyPrefsPage), findsNothing);
-      expect(tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, '个人偏好')).subtitle, '回答简短。');
+      expect(tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, 'Personal preferences')).subtitle, 'Answer briefly.');
     });
   }
 }

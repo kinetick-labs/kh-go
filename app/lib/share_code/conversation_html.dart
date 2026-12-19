@@ -1,4 +1,4 @@
-// 「导出为网页」: one `.html` file that opens anywhere, offline, and replays the
+// "Export as Web Page": one `.html` file that opens anywhere, offline, and replays the
 // conversation. The page is the shared viewer (site/share/viewer.js) inlined at
 // build time (replay_viewer.g.dart); the conversation file goes inside it as
 // JSON.
@@ -22,7 +22,7 @@ String conversationHtml(String fileText, {required String title}) {
       .replaceAll('\u2029', r'\u2029');
   return replayViewerPage.replaceAllMapped(
     RegExp('__DSHGO_(TITLE|DATA)__'),
-    (match) => match[1] == 'TITLE' ? '${_escape(title)} · DSH Go' : data,
+    (match) => match[1] == 'TITLE' ? '${_escape(title)} · KH Go' : data,
   );
 }
 

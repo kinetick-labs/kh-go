@@ -27,7 +27,7 @@ enum UsageCount {
 
   /// v3: messages the person sent in the tavern (typed, a quick reply, or
   /// calling on a character in a group). Regenerating, continuing and
-  /// 帮我写 are not messages.
+  ///  "Help me write"  are not messages.
   tavern,
 
   /// v3: times the companion room was opened.

@@ -17,7 +17,7 @@ String j(Object json) => jsonEncode(json);
 final budget = j({
   'v': 2,
   'type': 'stack',
-  'title': '购物预算',
+  'title': 'Shopping budget',
   'data': {'price': 5000, 'discount': 20, 'qty': 2},
   'calc': {'total': 'price*qty*(1-discount/100)', 'saved': 'price*qty-total'},
   'children': [
@@ -26,27 +26,27 @@ final budget = j({
       'children': [
         {
           'type': 'metric',
-          'label': '实付',
+          'label': 'Paid',
           'value': {'=': 'total', 'prefix': '¥', 'digits': 0},
         },
         {
           'type': 'metric',
-          'label': '省下',
+          'label': 'Saved',
           'value': {'=': 'saved', 'prefix': '¥', 'digits': 0},
           'tone': 'good',
         },
       ],
     },
-    {'type': 'slider', 'label': '单价', 'bind': 'price', 'min': 500, 'max': 10000, 'step': 100, 'prefix': '¥'},
-    {'type': 'slider', 'label': '折扣', 'bind': 'discount', 'min': 0, 'max': 50, 'step': 5, 'unit': '%'},
-    {'type': 'stepper', 'label': '数量', 'bind': 'qty', 'min': 1, 'max': 10},
+    {'type': 'slider', 'label': 'Unit price', 'bind': 'price', 'min': 500, 'max': 10000, 'step': 100, 'prefix': '¥'},
+    {'type': 'slider', 'label': 'Discount', 'bind': 'discount', 'min': 0, 'max': 50, 'step': 5, 'unit': '%'},
+    {'type': 'stepper', 'label': 'Quantity', 'bind': 'qty', 'min': 1, 'max': 10},
   ],
 });
 
 final projectile = j({
   'v': 2,
   'type': 'stack',
-  'title': '抛体运动',
+  'title': 'Projectile motion',
   'data': {'angle': 53, 'v': 14},
   'calc': {'rad': 'angle*pi/180', 'range': 'v^2*sin(2*rad)/9.8', 'height': '(v*sin(rad))^2/(2*9.8)'},
   'children': [
@@ -60,13 +60,13 @@ final projectile = j({
           0,
           {'=': 'range'},
         ],
-        'name': '轨迹',
+        'name': 'Route',
       },
       'marks': [
         {
           'x': {'=': 'range/2'},
           'y': {'=': 'height'},
-          'label': '最高点',
+          'label': 'Highest point',
         },
         {
           'x': {'=': 'range'},
@@ -74,33 +74,33 @@ final projectile = j({
           'label': {'=': 'range', 'digits': 1, 'suffix': ' m'},
         },
       ],
-      'xLabel': '距离 (m)',
-      'yLabel': '高度 (m)',
+      'xLabel': 'Distance (m)',
+      'yLabel': 'Height (m)',
     },
     {
       'type': 'row',
       'children': [
         {
           'type': 'metric',
-          'label': '射程',
+          'label': 'Range',
           'value': {'=': 'range', 'digits': 1, 'suffix': ' m'},
         },
         {
           'type': 'metric',
-          'label': '最大高度',
+          'label': 'Max height',
           'value': {'=': 'height', 'digits': 1, 'suffix': ' m'},
         },
       ],
     },
-    {'type': 'slider', 'label': '发射角度', 'bind': 'angle', 'min': 15, 'max': 75, 'step': 1, 'unit': '°'},
-    {'type': 'slider', 'label': '初速度', 'bind': 'v', 'min': 5, 'max': 20, 'step': 1, 'unit': 'm/s'},
+    {'type': 'slider', 'label': 'Launch angle', 'bind': 'angle', 'min': 15, 'max': 75, 'step': 1, 'unit': '°'},
+    {'type': 'slider', 'label': 'Initial velocity', 'bind': 'v', 'min': 5, 'max': 20, 'step': 1, 'unit': 'm/s'},
   ],
 });
 
 final curves = j({
   'v': 2,
   'type': 'stack',
-  'title': '二次函数',
+  'title': 'Quadratic function',
   'data': {'a': 1, 'b': 0},
   'children': [
     {
@@ -108,7 +108,7 @@ final curves = j({
       'x': [-4, 4],
       'fn': [
         {'fn': 'a*x^2 + b', 'name': 'y = ax² + b'},
-        {'fn': '2*a*x', 'name': '导数'},
+        {'fn': '2*a*x', 'name': 'Derivative'},
       ],
     },
     {
@@ -127,37 +127,37 @@ final curves = j({
 
 final area = j({
   'type': 'chart',
-  'title': '本周活跃',
+  'title': 'Active this week',
   'kind': 'area',
-  'categories': ['一', '二', '三', '四', '五', '六', '日'],
+  'categories': ['one', 'two', 'three', 'four', 'five', 'six', 'day'],
   'series': [
     {
-      'name': '本周',
+      'name': 'This week',
       'values': [32, 41, 38, 52, 49, 66, 58],
     },
     {
-      'name': '上周',
+      'name': 'Last week',
       'values': [28, 30, 35, 33, 40, 44, 47],
     },
   ],
-  'unit': '分钟',
+  'unit': 'Minutes',
 });
 
 final quiz = j({
   'v': 2,
   'type': 'stack',
-  'title': '小测验',
+  'title': 'Quiz',
   'children': [
     {
       'type': 'quiz',
-      'question': '光在真空中的速度大约是多少？',
-      'options': ['3 万 km/s', '30 万 km/s', '300 万 km/s'],
+      'question': 'What is the approximate speed of light in a vacuum?',
+      'options': ['30,000 km/s', '300,000 km/s', '3 million km/s'],
       'answer': 1,
-      'explain': '约 **299,792 km/s**，通常记作 30 万 km/s。',
+      'explain': 'about **299,792 km/s**, usually written as 300,000 km/s.',
     },
     {
       'type': 'quiz',
-      'question': '下面哪些是质数？',
+      'question': 'Which of the following are prime numbers?',
       'options': ['2', '9', '11', '15'],
       'answer': [0, 2],
     },
@@ -167,35 +167,35 @@ final quiz = j({
 final form = j({
   'v': 2,
   'type': 'form',
-  'title': '旅行偏好',
-  'submitLabel': '生成行程',
+  'title': 'Travel preferences',
+  'submitLabel': 'Generate itinerary',
   'children': [
     {
       'type': 'segmented',
-      'label': '节奏',
+      'label': 'Pace',
       'bind': 'pace',
       'value': 'easy',
       'options': [
-        {'label': '悠闲', 'value': 'easy'},
-        {'label': '适中', 'value': 'mid'},
-        {'label': '紧凑', 'value': 'tight'},
+        {'label': 'Relaxed', 'value': 'easy'},
+        {'label': 'Moderate', 'value': 'mid'},
+        {'label': 'Compact', 'value': 'tight'},
       ],
     },
     {
       'type': 'chips',
-      'label': '想去',
+      'label': 'Want to go',
       'bind': 'likes',
       'multi': true,
       'value': ['food', 'museum'],
       'options': [
-        {'label': '美食', 'value': 'food'},
-        {'label': '博物馆', 'value': 'museum'},
-        {'label': '自然', 'value': 'nature'},
-        {'label': '购物', 'value': 'shop'},
+        {'label': 'Food', 'value': 'food'},
+        {'label': 'Museum', 'value': 'museum'},
+        {'label': 'Nature', 'value': 'nature'},
+        {'label': 'Shopping', 'value': 'shop'},
       ],
     },
-    {'type': 'stepper', 'label': '天数', 'bind': 'days', 'value': 3, 'min': 1, 'max': 14},
-    {'type': 'toggle', 'label': '带小孩', 'bind': 'kids'},
+    {'type': 'stepper', 'label': 'Days', 'bind': 'days', 'value': 3, 'min': 1, 'max': 14},
+    {'type': 'toggle', 'label': 'With kids', 'bind': 'kids'},
   ],
 });
 
@@ -242,7 +242,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         if (name == 'quiz') {
           // The first answered wrong (the right one shows); the second half picked.
-          await tester.tap(find.text('3 万 km/s'));
+          await tester.tap(find.text('30,000 km/s'));
           await tester.tap(find.text('11'));
           await pumpFrames(tester, 30);
         }

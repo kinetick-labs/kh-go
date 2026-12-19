@@ -48,7 +48,7 @@ String _compactSpan(int ms) {
   return h < 10 && m % 60 > 0 ? '${h}h${m % 60}m' : '${h}h';
 }
 
-/// 「7 天 10 小时」「17 小时」「3 小时 05 分」「45 分钟」: a long stretch, to the
+///  "7 days 10 hours"  "17 hours"  "3 hours 05 minutes"  "45 minutes": a long stretch, to the
 /// minute only while it is under a day.
 String _longSpan(L10n l10n, int ms) {
   final minutes = ms ~/ 60000;
@@ -62,7 +62,7 @@ String _longSpan(L10n l10n, int ms) {
   return minutes % 60 == 0 ? l10n.chatTimelineReportHours(hours) : formatSpan(Duration(minutes: minutes));
 }
 
-/// 「15 分钟」「4 小时」: the cadence in words.
+///  "15 minutes"  "4 hours": the cadence in words.
 String _periodWords(L10n l10n, int ms) {
   final minutes = (ms / 60000).round();
   return minutes >= 60 && minutes % 60 == 0
@@ -70,7 +70,7 @@ String _periodWords(L10n l10n, int ms) {
       : l10n.chatTimelineReportMinutes(minutes);
 }
 
-/// 「周期报告 · 15 分钟」.
+///  "Periodic report · 15 minutes".
 String _reportName(L10n l10n, TimelineReport report) =>
     [l10n.chatTimelineChronicleReports, if (report.periodMs case final period?) _periodWords(l10n, period)].join(' · ');
 
@@ -398,7 +398,7 @@ class _ChronicleViewState extends State<_ChronicleView> {
   }
 }
 
-/// 「12月2日周三 ─────────」
+/// "Wed, Dec 2 ─────────"
 class _DayHeader extends StatelessWidget {
   const _DayHeader(this.label, {required this.top});
 
@@ -429,7 +429,7 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-/// 「┊ 休止 7 天 10 小时」: an idle stretch, the axis dashed through it.
+/// "┊ Paused for 7 days 10 hours": an idle stretch, the axis dashed through it.
 class _GapRow extends StatelessWidget {
   const _GapRow({required this.text});
 
@@ -803,7 +803,7 @@ class _Bullet extends StatelessWidget {
   }
 }
 
-/// 「待你处理：…」 in a line, the label in its colour.
+///  "Waiting for you:..."  in a line, the label in its colour.
 class _Flagged extends StatelessWidget {
   const _Flagged({required this.label, required this.text, required this.color, this.maxLines});
 
@@ -820,7 +820,7 @@ class _Flagged extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: context.l10n.localeName.startsWith('zh') ? '$label：' : '$label: ',
+            text: context.l10n.localeName.startsWith('zh') ? '$label:' : '$label: ',
             style: style.copyWith(color: color, fontWeight: FontWeight.w600),
           ),
           TextSpan(text: text),
@@ -869,7 +869,7 @@ class _Callout extends StatelessWidget {
   }
 }
 
-/// 「时间线功能演示 67→65%」: a task a report moved, a way to its page.
+///  "Timeline feature demo 67→65%": a task a report moved, a way to its page.
 class _TaskLink extends StatelessWidget {
   const _TaskLink(this.event, {required this.onTap});
 

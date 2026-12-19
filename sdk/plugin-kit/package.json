@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Author kit for dsh-go native plugins: view and manifest types, component builders, tool cards, caps helpers and the `check` command. Zero runtime dependencies.",
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -33,7 +33,7 @@
     "types",
     "schema",
     "README.md",
-    "README.en.md",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {

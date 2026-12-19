@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, Object?> _card(Map<String, Object?> extensions) => {
   'spec': 'chara_card_v3',
   'spec_version': '3.0',
-  'data': {'name': '林晚', 'description': '店主。', 'first_mes': '进来吧。', 'extensions': extensions},
+  'data': {'name': 'Lin Wan', 'description': 'Shopkeeper.', 'first_mes': 'Come in.', 'extensions': extensions},
 };
 
 Map<String, Object?> _script(
@@ -35,7 +35,7 @@ Map<String, Object?> _script(
 void main() {
   test('a card uses MVU when it says so, or anything in it loads MagVarUpdate', () {
     expect(tavernUsesMvu(null), isFalse);
-    expect(tavernUsesMvu({'name': '林晚'}), isFalse);
+    expect(tavernUsesMvu({'name': 'Lin Wan'}), isFalse);
     expect(
       tavernUsesMvu({
         'extensions': {
@@ -69,12 +69,12 @@ void main() {
     });
     final card = _card({
       'tavern_helper': {
-        'scripts': [_script('s1', name: '变量初始化', content: 'await initVars();'), _script('s2', enabled: false)],
+        'scripts': [_script('s1', name: 'Variable initialization', content: 'await initVars();'), _script('s2', enabled: false)],
         'variables': {'hp': 10},
       },
     });
     final id = (await tavern.importCard(utf8.encode(jsonEncode(card)), fileName: 'card.json')).id;
-    await tavern.importGlobalScripts(jsonEncode(_script('s1', name: '全局')));
+    await tavern.importGlobalScripts(jsonEncode(_script('s1', name: 'Global')));
     final chat = await tavern.createChat(id);
     final container = ProviderContainer(overrides: [tavernProvider.overrideWithValue(tavern)]);
     addTearDown(container.dispose);
@@ -83,7 +83,7 @@ void main() {
     final chosen = await container.read(tavernChatScriptsProvider((chat, id)).future);
     expect(
       [for (final s in chosen.scripts) (s.owner.kind, s.name)],
-      [(TavernScriptOwnerKind.global, '全局'), (TavernScriptOwnerKind.character, '变量初始化')],
+      [(TavernScriptOwnerKind.global, 'Global'), (TavernScriptOwnerKind.character, 'Variable initialization')],
     );
     final [global, own] = chosen.scripts;
     expect(tavernScriptKey(global.owner), isNot(tavernScriptKey(own.owner)));
@@ -102,14 +102,14 @@ void main() {
         ],
       },
     });
-    expect((await buttons(global, '全局按钮'))['ok'], isTrue);
-    expect((await buttons(own, '卡按钮'))['ok'], isTrue);
+    expect((await buttons(global, 'Global button'))['ok'], isTrue);
+    expect((await buttons(own, 'Stuck button'))['ok'], isTrue);
     final after = await tavern.chatScripts(chat, characterId: id);
     expect(
       [for (final s in after.scripts) tavernScriptButtons(s)],
       [
-        ['全局按钮'],
-        ['卡按钮'],
+        ['Global button'],
+        ['Stuck button'],
       ],
     );
     // A script the page no longer runs: its context is gone, not reopened.
@@ -120,12 +120,12 @@ void main() {
     final dataSub = container.listen(tavernCardDataProvider(id), (_, _) {});
     addTearDown(dataSub.close);
     final data = (await container.read(tavernCardDataProvider(id).future))!;
-    expect((data['name'], data['first_mes']), ('林晚', '进来吧。'));
+    expect((data['name'], data['first_mes']), ('Lin Wan', 'Come in.'));
     expect(((data['extensions']! as Map)['tavern_helper']! as Map)['variables'], {'hp': 10});
   });
 
   test("a card's fields: under data for V2/V3, the top level for V1, none for what is not a card", () {
-    expect(tavernCardData(_card({}))!['name'], '林晚');
+    expect(tavernCardData(_card({}))!['name'], 'Lin Wan');
     expect(tavernCardData({'name': 'v1', 'description': 'x'}), {'name': 'v1', 'description': 'x'});
     expect(tavernCardData('not a card'), isNull);
     expect(tavernCardData(null), isNull);

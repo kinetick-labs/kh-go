@@ -404,7 +404,7 @@ void main() {
     expect(draws, 11);
 
     h.json('last');
-    final cjk = await h.engine.sendGroup(chat, '你好，鲸鱼！').toList();
+    final cjk = await h.engine.sendGroup(chat, 'Hello, whale!').toList();
     expect(_done(cjk).single.speakerCharacterId, c);
     expect(draws, 18);
   });

@@ -43,7 +43,7 @@ void main() {
       } else {
         secondDone.complete();
       }
-      return 'Download/DSH-Go/$name';
+      return 'Download/KH-Go/$name';
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
     final out = ShareOut(
@@ -124,12 +124,12 @@ void main() {
     }
 
     await save();
-    expect(find.text('没能保存，请重试'), findsNothing);
-    expect(find.text('已保存'), findsNothing);
+    expect(find.text('Couldn’t save. Try again.'), findsNothing);
+    expect(find.text('Saved'), findsNothing);
 
     failure = PlatformException(code: 'failed');
     await save();
-    expect(find.text('没能保存，请重试'), findsOneWidget);
+    expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

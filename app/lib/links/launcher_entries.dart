@@ -1,6 +1,6 @@
 // The ways in from outside the app other than links and
-// shares — the launcher icon's long-press shortcuts (新对话, 语音输入, the
-// three latest conversations), the Quick Settings tile (新对话), and a
+// shares — the launcher icon's long-press shortcuts (New conversation, Voice input, the
+// three latest conversations), the Quick Settings tile (New conversation), and a
 // screenshot taken explicitly from the floating pet. Native
 // side: android/.../shortcuts/ (EntryActivity, ShortcutsPlugin — MethodChannel
 // `dsh/shortcuts`) and tile/NewChatTileService.kt. Routed by
@@ -61,7 +61,7 @@ sealed class LauncherEntry {
   static final _draftUuid = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
 
   /// Her full-mode session works the phone too. Its way back (a finished
-  /// task, 回到 DSH Go, a prompt) is her room like her own runs', never a chat.
+  /// task, Back to KH Go, a prompt) is her room like her own runs', never a chat.
   /// Her room shows the [active] host's conversation: one on another host
   /// opens as the chat it is there.
   LauncherEntry forCompanion(bool Function(HostRef host, String sessionId) hers, {required HostRef active}) =>
@@ -106,7 +106,7 @@ class OpenChatEntry extends LauncherEntry {
   final String? draftId;
 }
 
-/// Back from a companion phone task (it finished, 回到 DSH Go, a prompt
+/// Back from a companion phone task (it finished, return to KH Go, a prompt
 /// opened): her [room] when it was asked for there; from her floating self or
 /// her notification, the app as the person left it.
 class OpenCompanionEntry extends LauncherEntry {

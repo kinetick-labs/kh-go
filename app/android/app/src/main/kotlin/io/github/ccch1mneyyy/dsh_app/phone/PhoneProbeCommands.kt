@@ -43,7 +43,7 @@ internal data class PhoneProbeFacts(val id: String, val pkg: String?, val secure
 
 /** The native formatter quotes ambiguous labels. Skip JSON strings, including input values, while finding row starts. */
 internal object ProbeDisplayedRow {
-    private val tokens = Regex("""("(?:\\.|[^"\\])*")|(?:^| {3})(?:\+?⚠?|列表 )\[(\d+)](?= |$)""")
+    private val tokens = Regex("""("(?:\\.|[^"\\])*")|(?:^| {3})(?:\+?⚠?|(?:list|列表) )\[(\d+)](?= |$)""")
 
     fun find(text: String, id: Int): String? {
         var found: String? = null

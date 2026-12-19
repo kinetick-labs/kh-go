@@ -3,7 +3,7 @@
 // use them. Any model, not only hers: these are what make an imported model
 // more than a face that follows the cursor. The stage plays them by their raw
 // names (stage.js `playMotion`, own expressions); the AI writes the labels as
-// marks, `[表情:脸红]` or `[动作:挥手]`, like her built-in ones.
+// marks, `[Emotion:Blush]` or `[Action:Wave]`, like her built-in ones.
 
 import 'dart:convert';
 
@@ -53,7 +53,7 @@ class CompanionMove {
 }
 
 /// A readable name for one of a model's own: no folder, no `.exp3.json`, no
-/// leading numbering (`04 脸红` → `脸红`).
+/// leading numbering (`04 Blush` → `Blush`).
 String companionMoveLabel(String raw) {
   var name = raw.split('/').last;
   name = name.replaceAll(RegExp(r'\.(exp3|motion3)\.json$', caseSensitive: false), '');
@@ -68,7 +68,7 @@ final _switchLike = RegExp(r'消失|隐藏|水印|切换|开关|显示|hide|togg
 /// A model's idle loops: hers is her own, so they aren't offered either.
 final _idleLike = RegExp(r'^idle', caseSensitive: false);
 
-/// A name that reads as a word (`脸红`, `TapBody`), not a glyph (`》《`, `X X`):
+/// A name that reads as a word (`blush`, `TapBody`), not a glyph (`"  "`, `X X`):
 /// only those are offered to the AI unless the person renames them.
 final _wordLike = RegExp(r'\p{L}{2,}', unicode: true);
 
@@ -108,7 +108,7 @@ class CompanionMoves {
   }
 
   /// Two moves of a kind never share a label (a mark could only reach one of
-  /// them): later ones get a number, `脸红 2`.
+  /// them): later ones get a number, `Blush 2`.
   static List<CompanionMove> _distinct(List<CompanionMove> moves) {
     final taken = <String>{};
     return [
@@ -183,13 +183,13 @@ class CompanionMoves {
 
   /// Told to the AI after her built-in marks; null when nothing is offered.
   String? rules() {
-    final faces = [for (final m in offeredExpressions) '[表情:${m.label}]'];
-    final moves = [for (final m in offeredMotions) '[动作:${m.label}]'];
+    final faces = [for (final m in offeredExpressions) '[Emoji:${m.label}]'];
+    final moves = [for (final m in offeredMotions) '[Action:${m.label}]'];
     if (faces.isEmpty && moves.isEmpty) return null;
     return [
-      '这个角色还有自己的表情和动作，同样写成标记，界面会执行：',
-      if (faces.isNotEmpty) '- 表情：${faces.join(' ')}',
-      if (moves.isNotEmpty) '- 动作：${moves.join(' ')}',
+      'This character also has its own expressions and actions, also written as tags, and the interface will execute them:',
+      if (faces.isNotEmpty) '- Emoji: ${faces.join(' ')}',
+      if (moves.isNotEmpty) '- Actions: ${moves.join(' ')}',
     ].join('\n');
   }
 

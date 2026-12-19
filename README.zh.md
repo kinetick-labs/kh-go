@@ -5,7 +5,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-zh-dark.webp">
-    <img src="docs/assets/hero-zh-light.webp" alt="DSH Go：你的 AI Agent，手机和电脑一起用" width="100%">
+    <img src="docs/assets/hero-zh-light.webp" alt="KH Go：你的 AI Agent，手机和电脑一起用" width="100%">
   </picture>
 </p>
 
@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go：Trendshift 全语言日榜第一（2026-10-30）" width="240" height="53"></a>
+  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="KH Go：Trendshift 全语言日榜第一（2026-10-30）" width="240" height="53"></a>
 </p>
 
 <a id="download"></a>
@@ -146,7 +146,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 <summary><b>常见问题</b></summary>
 <br>
 
-- **是 DeepSeek 官方出的吗？收费吗？** 不是。DSH Go 是免费开源的社区客户端，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 开发；模型请求直连你自己配的提供方，按提供方计费。
+- **是 DeepSeek 官方出的吗？收费吗？** 不是。KH Go 是免费开源的社区客户端，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 开发；模型请求直连你自己配的提供方，按提供方计费。
 - **一定要装本机引擎吗？** 不用。可以直接通过 SSH、DSH Remote 或 Windows 桌面端局域网网关连电脑；电脑没装 DSH 也能经 SSH 直接部署独立 Agent 主机。
 - **用不上伙伴小屋、酒馆或桌宠怎么办？** 去 **设置 › 界面 › 精简模式** 按项关掉就行，本地数据和记忆不会丢，想用再开。
 - **隐私和统计怎么处理？** 模型请求只发给你自己配的提供方。匿名聚合统计可以在 **设置 › 隐私与分享** 随时关掉（鸿蒙默认关闭不上报），绝不含对话、提示词、密钥或文件。更多看[常见问题](docs/guide/zh/11-faq.md)。
@@ -167,14 +167,14 @@ AI 回答和工具执行可能会出错，也可能被外部网页或文件里�
 - **姊妹项目**：**[DSH-TUI](https://tui.chimneys.ai/)**（[GitHub](https://github.com/ccch1mneyyy/dsh-TUI)）—— 同一作者的 DeepSeek Harness 终端界面。
 
 <p align="center">
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-zh-dark.webp"><img src="docs/assets/qr-qq-zh-light.webp" width="260" alt="QQ 群 DSH-Go！！，群号 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-zh-dark.webp"><img src="docs/assets/qr-wechat-zh-light.webp" width="260" alt="微信群 DSHGo 2群"></picture>
+  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-zh-dark.webp"><img src="docs/assets/qr-qq-zh-light.webp" width="260" alt="QQ 群 KH-Go！！，群号 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-zh-dark.webp"><img src="docs/assets/qr-wechat-zh-light.webp" width="260" alt="微信群 DSHGo 2群"></picture>
 </p>
 
 ## 授权与致谢
 
 - **代码许可**：主体采用 [AGPL-3.0](LICENSE)，`sdk/` 和 `examples/` 采用 **MIT**，第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- **品牌与素材**：DSH Go 名称、标识及 Deepy / 鲸娘形象不在 AGPL 授权范围内，发修改版请换用自己的名称和素材（[ASSETS.md](ASSETS.md)）。
+- **品牌与素材**：KH Go 名称、标识及 Deepy / 鲸娘形象不在 AGPL 授权范围内，发修改版请换用自己的名称和素材（[ASSETS.md](ASSETS.md)）。
 - **衍生发布**：欢迎 fork 学习或自用；若要发布衍生产品，请提前通过 [Issues](https://github.com/ccch1mneyyy/dsh-go/issues) 或[社区](#community)联系原作者 [ccch1mneyyy](https://github.com/ccch1mneyyy) 并标注本仓库。
 - **致谢**：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI)、[ds-harness-remote](https://github.com/liguobao/ds-harness-remote)。
 
-<p align="center"><sub>DSH Go 是社区开发的非官方客户端，与 DeepSeek 没有关联，也不代表 DeepSeek。</sub></p>
+<p align="center"><sub>KH Go 是社区开发的非官方客户端，与 DeepSeek 没有关联，也不代表 DeepSeek。</sub></p>

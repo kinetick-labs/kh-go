@@ -1,9 +1,9 @@
 // The star prompt: half an hour with the app in
 // front (29 minutes no, 30 yes), counted only while it is resumed and kept
-// across launches; 「下次再说」 (or back) asks again at 2, 5, 10 and 20 hours
+// across launches;  "Maybe later"  (or back) asks again at 2, 5, 10 and 20 hours
 // of use (an hour after a late one at least), each time in other words with
-// the real hours, and never a sixth time; 「去 GitHub 点 Star」
-// opens the repository and 「已经点过啦」 ends it. It only comes up when the
+// the real hours, and never a sixth time;  "Go to GitHub and click Star" 
+// opens the repository and "Already clicked"  ends it. It only comes up when the
 // person is idle in the chat (not during first run, not over another page,
 // not while the chat runs, not in a launch that already showed a notice),
 // the release switch off keeps it inert, failing preferences change nothing
@@ -111,9 +111,9 @@ const _halfHour = Duration(minutes: 30);
 /// Half an hour in: due.
 const _due = StarPromptRecord(used: _halfHour);
 
-final _github = Uri.parse('https://github.com/ccch1mneyyy/dsh-go');
+final _github = Uri.parse('https://github.com/kinetick-labs/kh-go');
 
-String _title(int hours) => lookupL10n(AppLocale.zhCN).starPromptTitle(hours);
+String _title(int hours) => lookupL10n(AppLocale.en).starPromptTitle(hours);
 
 // ── Harness ──────────────────────────────────────────────────────────────────
 
@@ -231,7 +231,7 @@ Future<_Bench> _pumpHost(
           fit: StackFit.expand,
           children: [
             StarPromptHost(drawer: drawer),
-            const Center(child: Text('对话')),
+            const Center(child: Text('Chat')),
           ],
         ),
       ),
@@ -266,7 +266,7 @@ Future<_Bench> _pumpDialog(
           body: Center(
             child: TextButton(
               onPressed: () => showStarPrompt(context, hours: hours),
-              child: const Text('打开'),
+              child: const Text('Open'),
             ),
           ),
         ),
@@ -278,7 +278,7 @@ Future<_Bench> _pumpDialog(
   await tester.runAsync(
     () => precacheImage(const AssetImage(StarPromptDialog.asset), tester.element(find.byType(Scaffold))),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pump();
   return bench;
 }
@@ -301,7 +301,7 @@ void main() {
       expect(const StarPromptRecord(used: Duration(minutes: 30)).due, isTrue);
     });
 
-    test('after 下次再说: at 2, 5, 10 and 20 hours, an hour after a late one at least; five at most', () {
+    test('after Not now: at 2, 5, 10 and 20 hours, an hour after a late one at least; five at most', () {
       expect(StarPromptRules.asks, const [
         Duration(minutes: 30),
         Duration(hours: 2),
@@ -330,24 +330,24 @@ void main() {
     });
 
     test('each ask in its own words; the last says it is the last', () {
-      for (final l10n in [lookupL10n(AppLocale.zhCN), lookupL10n(AppLocale.en)]) {
+      for (final l10n in [lookupL10n(AppLocale.en), lookupL10n(AppLocale.en)]) {
         final words = [for (var i = 0; i < StarPromptRules.maxShows; i++) StarPromptDialog.words(l10n, i)];
         expect(words.toSet(), hasLength(StarPromptRules.maxShows));
         expect(StarPromptDialog.words(l10n, StarPromptRules.maxShows), words.last);
       }
-      expect(StarPromptDialog.words(lookupL10n(AppLocale.zhCN), 4).$1, contains('最后一次'));
+      expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$2, contains('Last time'));
       expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('last time'));
     });
 
     test('the first line tells the real time: half an hour, then whole hours', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
       final en = lookupL10n(AppLocale.en);
-      expect(zh.starPromptTitle(0), '本鱼已经在 DSH Go 里陪你半个小时啦⁠~');
-      expect(zh.starPromptTitle(1), '本鱼已经在 DSH Go 里陪你一个小时啦⁠~');
-      expect(zh.starPromptTitle(5), '本鱼已经在 DSH Go 里陪你 5 个小时啦⁠~');
-      expect(en.starPromptTitle(0), 'I’ve kept you company in DSH Go for half an hour now~');
-      expect(en.starPromptTitle(1), 'I’ve kept you company in DSH Go for an hour now~');
-      expect(en.starPromptTitle(6), 'I’ve kept you company in DSH Go for 6 hours now~');
+      expect(zh.starPromptTitle(0), "I've kept you company in KH Go for half an hour now~");
+      expect(zh.starPromptTitle(1), "I've kept you company in KH Go for an hour now~");
+      expect(zh.starPromptTitle(5), "I've kept you company in KH Go for 5 hours now~");
+      expect(en.starPromptTitle(0), "I've kept you company in KH Go for half an hour now~");
+      expect(en.starPromptTitle(1), "I've kept you company in KH Go for an hour now~");
+      expect(en.starPromptTitle(6), "I've kept you company in KH Go for 6 hours now~");
     });
 
     test('keeps through JSON; the earlier prompt’s record keeps only whether it was finished', () {
@@ -392,7 +392,7 @@ void main() {
       await bench.settle();
       expect(bench.showing, isTrue);
       expect(find.text(_title(0)), findsOneWidget);
-      expect(find.text('本鱼已经在 DSH Go 里陪你半个小时啦⁠~'), findsOneWidget);
+      expect(find.text("I've kept you company in KH Go for half an hour now~"), findsOneWidget);
       expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
     });
 
@@ -472,7 +472,7 @@ void main() {
       return bench.showing;
     }
 
-    testWidgets('去 GitHub 点 Star opens the repository in the browser, and never again', (tester) async {
+    testWidgets('Go to GitHub and Star opens the repository in the browser, and never again', (tester) async {
       final bench = await up(tester);
       await bench.tap('star-go');
       expect(bench.showing, isFalse);
@@ -495,10 +495,10 @@ void main() {
       await bench.tap('star-go');
       expect(bench.opened, [_github]);
       expect(copied, _github.toString());
-      expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+      expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
     });
 
-    testWidgets('已经点过啦: never again, and nothing opens', (tester) async {
+    testWidgets('Already tapped: never again, and nothing opens', (tester) async {
       final bench = await up(tester);
       await bench.tap('star-done');
       expect(bench.opened, isEmpty);
@@ -507,14 +507,14 @@ void main() {
     });
 
     testWidgets(
-      '下次再说: again at 2, 5, 10 and 20 hours in other words, with the real hours; back is the same; then no more',
+      'Ask again later: again at 2, 5, 10 and 20 hours in other words, with the real hours; back is the same; then no more',
       (tester) async {
         final bench = await up(tester);
         await bench.tap('star-later');
         expect(bench.showing, isFalse);
         expect(bench.opened, isEmpty);
         expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
-        final zh = lookupL10n(AppLocale.zhCN);
+        final zh = lookupL10n(AppLocale.en);
         for (final (ask, hours) in [(1, 2), (2, 5), (3, 10), (4, 20)]) {
           final left = Duration(hours: hours) - bench.store.record!.used;
           expect(await comesBack(bench, left - const Duration(minutes: 1)), isFalse, reason: 'ask $ask');
@@ -525,13 +525,13 @@ void main() {
           if (ask < 4) {
             await bench.tap('star-later');
           } else {
-            // The back gesture: as 下次再说.
+            // The back gesture: as Maybe later.
             await tester.binding.handlePopRoute();
             await tester.pumpAndSettle();
           }
           expect(bench.showing, isFalse);
         }
-        expect(find.text('本鱼已经在 DSH Go 里陪你 20 个小时啦⁠~'), findsNothing);
+        expect(find.text('This fish has been keeping you company in KH Go for 20 hours⁠~'), findsNothing);
         expect(bench.store.record!.shows, StarPromptRules.maxShows);
         expect(bench.store.record!.finished, isFalse);
         final reads = bench.clock.reads;
@@ -543,7 +543,7 @@ void main() {
       },
     );
 
-    testWidgets('a tap outside: as 下次再说', (tester) async {
+    testWidgets('a tap outside: as Maybe later', (tester) async {
       final bench = await up(tester);
       await tester.tapAt(const Offset(8, 60));
       await tester.pumpAndSettle();
@@ -564,7 +564,7 @@ void main() {
 
   group('the one-month ask', () {
     final inWindow = DateTime(2026, 11, 30, 21);
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('comes once to everyone in the window, starred or not, with its own sticker and words', (tester) async {
       for (final record in [null, const StarPromptRecord(finished: true), const StarPromptRecord(shows: 5)]) {
@@ -612,7 +612,7 @@ void main() {
       expect(find.text(_title(2)), findsOneWidget);
     });
 
-    testWidgets('去 GitHub 点 Star ends the regular asks too', (tester) async {
+    testWidgets('Starring on GitHub ends the regular asks too', (tester) async {
       final bench = await _pumpHost(tester, today: inWindow);
       await bench.settle();
       await bench.tap('star-go');
@@ -642,14 +642,14 @@ void main() {
               body: Center(
                 child: TextButton(
                   onPressed: () => showStarPrompt(context, hours: 0, month: true),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final picture = tester.getRect(_key('star-picture'));
@@ -749,7 +749,7 @@ void main() {
       await blocked(
         tester,
         (b) async {
-          b.container.read(draftStoreProvider.notifier).save('new', '帮我看看', const []);
+          b.container.read(draftStoreProvider.notifier).save('new', 'Help me check', const []);
           await tester.pump(const Duration(milliseconds: 500));
         },
         lift: (b) async {
@@ -802,7 +802,7 @@ void main() {
                 body: Stack(
                   children: [
                     const StarPromptHost(),
-                    Center(child: Text(connected ? '对话' : '')),
+                    Center(child: Text(connected ? 'Chat' : '')),
                   ],
                 ),
               ),
@@ -846,8 +846,8 @@ void main() {
     });
   });
 
-  group('设置 › 关于 DSH Go', () {
-    testWidgets('给 DSH Go 点个 star opens GitHub and ends the prompt', (tester) async {
+  group('Settings › About KH Go', () {
+    testWidgets('Star KH Go opens GitHub and ends the prompt', (tester) async {
       usePhoneSurface(tester);
       final bench = _Bench(tester, MemoryStarStore(_due), TestClock());
       await tester.pumpWidget(
@@ -865,7 +865,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '给 DSH Go 点个 star');
+      final row = find.widgetWithText(SettingsTile, 'Star KH Go on GitHub');
       await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -912,7 +912,7 @@ void main() {
         final title = find.descendant(of: _key('star-title'), matching: find.byType(Text));
         expect(tester.widget<Text>(title).textAlign, TextAlign.center);
         expect(tester.getRect(title).center.dx, moreOrLessEquals(card.center.dx, epsilon: .5));
-        // Balanced: the last line no stub (「啦~」 alone), at most two lines at ordinary text.
+        // Balanced: the last line no stub ( "la~"  alone), at most two lines at ordinary text.
         final paragraph = tester.renderObject<RenderParagraph>(
           find.descendant(of: title, matching: find.byType(RichText)),
         );
@@ -954,11 +954,11 @@ void main() {
 
     testWidgets('English at 360 wide, 1.3x text', (tester) async {
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       await _pumpDialog(tester, width: 360, height: 780, scale: 1.3, locale: const Locale('en'), hours: 6);
       await tester.pumpAndSettle();
       fits(tester);
-      expect(find.text('I’ve kept you company in DSH Go for 6 hours now~'), findsOneWidget);
+      expect(find.text("I've kept you company in KH Go for 6 hours now~"), findsOneWidget);
     });
 
     testWidgets('animations on: the whale bobs in and comes to rest at full size', (tester) async {

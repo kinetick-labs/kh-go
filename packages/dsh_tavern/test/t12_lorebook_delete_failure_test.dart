@@ -240,7 +240,7 @@ Future<void> _deleteActuallyMissing(_Harness h, File file, String id) async {
 Map<String, Object?> _book(String name) => {
   'name': name,
   'opaque': {
-    'kept': [null, '海 🌊', false],
+    'kept': [null, 'Sea 🌊', false],
   },
   'entries': {
     '0': {
@@ -303,13 +303,13 @@ class _Harness {
 
   Future<_SavedBook> importA() async {
     final raw = _book('A');
-    final imported = await engine.importLorebook(jsonEncode(raw), fileName: r'exports\来源-A.json');
+    final imported = await engine.importLorebook(jsonEncode(raw), fileName: r'exports\Source-A.json');
     final id = imported.book.id;
     await bind(id);
     final file = File('${root.path}/lorebooks/$id.json');
     final view = await snapshot(id);
     expect(imported.book.raw, raw);
-    expect(imported.book.stWorldName, '来源-A');
+    expect(imported.book.stWorldName, 'Source-A');
     expect(view['report'], isNotNull);
     expect(view['raw'], raw);
     return _SavedBook(id, file, raw, await file.readAsBytes(), view);

@@ -68,7 +68,7 @@ Future<void> _hold(WidgetTester tester, Offset at) async {
 
 Future<void> _copyFromToolbar(WidgetTester tester) async {
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '复制'));
+  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'Copy'));
   await tester.pumpAndSettle();
 }
 

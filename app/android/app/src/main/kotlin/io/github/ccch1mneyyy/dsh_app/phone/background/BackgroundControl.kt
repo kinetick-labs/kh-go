@@ -15,7 +15,7 @@ import android.net.NetworkRequest
 import android.provider.Settings
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.phone.PhoneAppIdentity
-import io.github.ccch1mneyyy.dsh_app.phone.a11y.MlKitLocalOcr
+import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrEngine
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.FutureTask
@@ -267,8 +267,8 @@ class BackgroundControl private constructor(context: Context) {
         readShizuku = shizuku::status,
         readAdb = adb::status,
         readRoot = root::status,
-        shizukuReason = shizuku::reason,
-        adbReason = adb::reason,
+        shizukuReason = { shizuku.reason() },
+        adbReason = { adb.reason() },
         rootReason = ::rootReason,
         connectionReason = ::connectionReason,
         providerMismatch = { expected, actual -> AppStrings.get(app, R.string.background_provider_mismatch, expected, actual) },
@@ -676,7 +676,7 @@ class BackgroundControl private constructor(context: Context) {
         val channelReason = when (mode) {
             "shizuku", "sui" -> {
                 val status = shizuku.status()
-                shizuku.reason(status) ?: when (status.provider) {
+                shizuku.reason() ?: when (status.provider) {
                     mode -> connectionReason()
                     ShizukuStatus.SUI -> AppStrings.get(app, R.string.background_provider_mismatch, "Shizuku", "Sui")
                     ShizukuStatus.SHIZUKU -> AppStrings.get(app, R.string.background_provider_mismatch, "Sui", "Shizuku")
@@ -738,7 +738,7 @@ class BackgroundControl private constructor(context: Context) {
         // Bootstrap before the lease was only preparation. Capture this invocation's actual peer;
         // no controller monitor is held while checking or establishing the authorized channel.
         val peer = activeChannel(::allowed) ?: return null
-        val ocr = MlKitLocalOcr.get(app) // First preference read stays outside resource monitors.
+        val ocr = LocalOcrEngine.get(app) // First preference read stays outside resource monitors.
         val acquired = synchronized(this) {
             synchronized(keepGuard) {
                 if (!allowed() || channel !== peer || selfCheckBorrow != null || interruptRequested ||

@@ -97,7 +97,7 @@ class SeatInventory {
 
   final ClientInventoryTier tier;
 
-  /// DSH release label of the host.
+  /// KH Go release label of the host.
   final String? release;
   final String? bootRev;
   final Map<String, PluginClientInfo> packages;
@@ -113,11 +113,11 @@ class SeatInventory {
   /// local engine.
   final bool routeGuard;
 
-  /// The host serves DSH Web to this connection.
+  /// The host serves KH Go Web to this connection.
   final bool webReachable;
 
   /// Native panels the host's plugins declare (switched-on ones): they
-  /// occupy 对话详情's 「插件」 tab (`session.tab`) and 全部功能 (`features`)
+  /// occupy Conversation details' "Plugins" tab (`session.tab`) and All features (`features`)
   /// as cells `dsh-go:<id>`, ahead of their package's web entries.
   final List<NativePanel> nativePanels;
 

@@ -5,7 +5,7 @@ import { actionFor } from './actions.mjs';
 
 const result = (text, isError = false) => ({ content: [{ type: 'text', text }], isError });
 const failure = (code, text) => result(`${code}: ${text}`, true);
-// These need nobody on screen in DSH Go, and answer with a page or a screenshot, a good deal
+// These need nobody on screen in KH Go, and answer with a page or a screenshot, a good deal
 // larger than anything else here.
 const isBrowser = request => /^(browser|runner)-/.test(request.action.kind);
 const isSystem = request => request.action.kind.startsWith('system-');
@@ -97,7 +97,7 @@ export async function createPhoneBridge({ token, runId, timeoutMs = 120000, brow
   return {
     endpoint: Object.freeze({ v: 1, runId, baseUrl: `http://127.0.0.1:${server.address().port}` }),
     call(name, args, execution) {
-      if (closed) return Promise.resolve(failure('ERR_IOS_PHONE_RETIRED', '本轮引擎已结束。'));
+      if (closed) return Promise.resolve(failure('ERR_IOS_PHONE_RETIRED', 'The engine for this round has ended.'));
       let action;
       try {
         if (name.startsWith('browser:')) action = browserAction(name.slice('browser:'.length), args);
@@ -105,18 +105,18 @@ export async function createPhoneBridge({ token, runId, timeoutMs = 120000, brow
         else action = actionFor(name, args);
       } catch (error) { return Promise.resolve(failure(error.code, error.message)); }
       const { signal, callId, agent } = execution;
-      if (!signal || signal.aborted || !callId || !agent?.session?.id) return Promise.resolve(failure('ERR_IOS_PHONE_OWNER', '没有仍有效的会话工具调用。'));
-      if (pending.size >= 8) return Promise.resolve(failure('ERR_IOS_PHONE_BUSY', '手机动作等待队列已满，请等用户处理。'));
+      if (!signal || signal.aborted || !callId || !agent?.session?.id) return Promise.resolve(failure('ERR_IOS_PHONE_OWNER', 'There are no still-valid session tool calls.'));
+      if (pending.size >= 8) return Promise.resolve(failure('ERR_IOS_PHONE_BUSY', 'Phone action wait queue is full; please wait for the user to handle it.'));
       const id = randomUUID();
       const limit = /-handoff$/.test(action.kind) ? Math.max(timeoutMs, HANDOFF_MS) : timeoutMs;
       const request = Object.freeze({ v: 1, runId, id, owner: { sessionId: agent.session.id, callId },
         action: JSON.parse(JSON.stringify(action)), expiresAt: Date.now() + limit });
       return new Promise(resolve => {
-        const abort = () => finish(id, failure('ERR_IOS_PHONE_CANCELLED', '原工具调用已取消；已开始的系统动作可能无法撤销，不要自动重试。'));
+        const abort = () => finish(id, failure('ERR_IOS_PHONE_CANCELLED', 'The original tool call was cancelled; system actions already started may not be undoable; do not retry automatically.'));
         const timer = setTimeout(() => {
           const row = pending.get(id);
           finish(id, failure('ERR_IOS_PHONE_TIMEOUT', row?.state === 'executing'
-            ? '系统动作结果未知；请用户核对，不能自动重试。' : '等待用户超时，没有获准执行动作。'));
+            ? 'The system action result is unknown; ask the user to verify; do not retry automatically.' : 'Timed out waiting for the user; no action was approved.'));
         }, limit);
         pending.set(id, { request, resolve, signal, abort, timer, state: 'pending' });
         signal.addEventListener('abort', abort, { once: true });
@@ -125,7 +125,7 @@ export async function createPhoneBridge({ token, runId, timeoutMs = 120000, brow
     },
     async close() {
       closed = true;
-      for (const id of pending.keys()) finish(id, failure('ERR_IOS_PHONE_RETIRED', '本轮引擎已结束；不得重放旧动作。'));
+      for (const id of pending.keys()) finish(id, failure('ERR_IOS_PHONE_RETIRED', 'The engine for this round has ended; old actions must not be replayed.'));
       server.closeAllConnections();
       await new Promise(resolve => server.close(resolve));
     },

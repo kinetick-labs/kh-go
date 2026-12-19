@@ -22,7 +22,7 @@ ConversationAsset richAsset() => ConversationAsset.of(richPicture, mediaType: 'i
 ConversationShare richConversation() {
   final picture = richAsset();
   return ConversationShare(
-    title: '修复登录重复提交',
+    title: 'Fix duplicate login submissions',
     start: richStart,
     model: 'deepseek-v4-pro',
     app: 'dsh-go 1.0.0',
@@ -31,29 +31,29 @@ ConversationShare richConversation() {
       const TurnEntry(t: 0, d: 96000, end: 'completed', steps: 5, tokens: 48210),
       UserEntry(
         t: 120,
-        text: '登录按钮连点会重复提交，帮我看看是哪里的问题，顺便修一下。',
-        images: [ImageRef(id: picture.id, width: 96, height: 60, name: '截图.png')],
+        text: 'Rapid clicks on the login button cause duplicate submissions. Please look into where the problem is and fix it while you are at it.',
+        images: [ImageRef(id: picture.id, width: 96, height: 60, name: 'screenshot.png')],
       ),
       const ReplyEntry(
         t: 2400,
         d: 2600,
-        thinking: '用户说登录会重复提交。先看 login_controller 里 submit 的写法，再找调用点。',
-        text: '先看一下登录控制器和相关的调用点。',
+        thinking: 'The user says login submits twice. First look at how submit is written in login_controller, then find the call sites.',
+        text: 'First look at the login controller and related call sites.',
         model: 'deepseek-v4-pro',
       ),
       const TodosEntry(
         t: 5100,
         items: [
-          (text: '找到重复提交的原因', status: 'in_progress'),
-          (text: '修复 submit()', status: 'pending'),
-          (text: '跑登录相关测试', status: 'pending'),
+          (text: 'Find the cause of duplicate submissions', status: 'in_progress'),
+          (text: 'Fix submit()', status: 'pending'),
+          (text: 'Run login-related tests', status: 'pending'),
         ],
       ),
       const ToolEntry(
         t: 5200,
         d: 180,
         name: 'read',
-        verb: '读取',
+        verb: 'Read',
         summary: 'app/lib/auth/login_controller.dart',
         args: {'file_path': '/root/workspace/app/lib/auth/login_controller.dart'},
         result:
@@ -63,7 +63,7 @@ ConversationShare richConversation() {
         t: 5400,
         d: 420,
         name: 'grep',
-        verb: '搜索',
+        verb: 'Search',
         summary: r'submit\( · app/lib',
         args: {'pattern': r'submit\(', 'path': '/root/workspace/app/lib'},
         result: 'app/lib/auth/login_page.dart:48:  onPressed: controller.submit,',
@@ -93,7 +93,7 @@ ConversationShare richConversation() {
         t: 18500,
         d: 300,
         name: 'edit',
-        verb: '编辑',
+        verb: 'Edit',
         summary: 'app/lib/auth/login_controller.dart',
         args: {
           'file_path': '/root/workspace/app/lib/auth/login_controller.dart',
@@ -105,16 +105,16 @@ ConversationShare richConversation() {
       const TodosEntry(
         t: 18900,
         items: [
-          (text: '找到重复提交的原因', status: 'completed'),
-          (text: '修复 submit()', status: 'completed'),
-          (text: '跑登录相关测试', status: 'in_progress'),
+          (text: 'Find the cause of duplicate submissions', status: 'completed'),
+          (text: 'Fix submit()', status: 'completed'),
+          (text: 'Run login-related tests', status: 'in_progress'),
         ],
       ),
       const ToolEntry(
         t: 19200,
         d: 41000,
         name: 'bash',
-        verb: '运行',
+        verb: 'Run',
         summary: 'flutter test test/auth',
         args: {'command': 'flutter test test/auth'},
         result: '00:12 +18: All tests passed!',
@@ -122,18 +122,18 @@ ConversationShare richConversation() {
       const TodosEntry(
         t: 60400,
         items: [
-          (text: '找到重复提交的原因', status: 'completed'),
-          (text: '修复 submit()', status: 'completed'),
-          (text: '跑登录相关测试', status: 'completed'),
+          (text: 'Find the cause of duplicate submissions', status: 'completed'),
+          (text: 'Fix submit()', status: 'completed'),
+          (text: 'Run login-related tests', status: 'completed'),
         ],
       ),
-      const GoalEntry(t: 61000, text: '登录不再重复提交', phase: 'active'),
+      const GoalEntry(t: 61000, text: 'Login no longer submits twice', phase: 'active'),
       const ReplyEntry(
         t: 62000,
         d: 6000,
         model: 'deepseek-v4-pro',
-        thinking: '测试都过了，总结一下改动。',
-        text: '改好了，18 个登录测试全部通过。现在连点只会发出一次请求，请求结束后按钮恢复可点。',
+        thinking: 'All tests passed. Summarize the changes.',
+        text: 'Fixed. All 18 login tests pass. Now rapid clicking sends only one request, and the button becomes clickable again after the request finishes.',
       ),
     ],
   );

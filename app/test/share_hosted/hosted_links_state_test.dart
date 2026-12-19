@@ -29,7 +29,7 @@ HostedLink link(String id, {DateTime? expires, bool deleting = false, String? to
   id: id,
   key: encodeHostedKey(newHostedKey()),
   deleteToken: token ?? 'token-$id-0123456789',
-  title: '对话 $id',
+  title: 'Conversation $id',
   createdAt: DateTime.utc(2026, 10, 1),
   ttl: HostedTtl.month,
   expiresAt: expires,
@@ -59,10 +59,10 @@ void main() {
     final (container, host, store) = setUpContainer([link('M000000099')]);
     final links = container.read(hostedLinksProvider.notifier);
     await links.ready;
-    final made = await links.publish(file, title: '修复登录', ttl: HostedTtl.week);
+    final made = await links.publish(file, title: 'Fix login', ttl: HostedTtl.week);
     expect(container.read(hostedLinksProvider).visible.map((l) => l.id), [made.id, 'M000000099']);
     expect(store.saved.first.id, made.id);
-    expect(store.saved.first.title, '修复登录');
+    expect(store.saved.first.title, 'Fix login');
     expect(host.blobs, contains(made.id));
   });
 

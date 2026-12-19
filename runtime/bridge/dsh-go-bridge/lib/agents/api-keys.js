@@ -1,14 +1,14 @@
-// Keys configured from DSH Go live in the DSH credential store. Claude Code
+// Keys configured from KH Go live in the DSH credential store. Claude Code
 // and Codex use dsh-TUI relay channels; agy keeps its own key metadata and
 // receives GEMINI_API_KEY at spawn. Existing processes keep their route.
 // With no active key, the CLI keeps its own environment and sign-in.
 // A key never leaves the host: views carry its last four characters.
 //
-// Token refs are DSH Go's own (CHANNEL_DSH_GO_<BACKEND>_<ID>_TOKEN): dsh-TUI
+// Token refs are KH Go's own (CHANNEL_DSH_GO_<BACKEND>_<ID>_TOKEN): dsh-TUI
 // keeps its channels elsewhere but shares the credential store, and removing
 // a key here must not erase a token one of its channels still uses.
 //
-// pi keeps compatible endpoints in its own models.json, key included; DSH Go's
+// pi keeps compatible endpoints in its own models.json, key included; KH Go's
 // live there under provider ids it owns (`dsh-go-<id>`), the rest of the file
 // is the user's. pi picks a model per session, so none is active.
 import { createHash, randomUUID } from 'node:crypto';

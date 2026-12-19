@@ -1660,12 +1660,12 @@ _ToolPolicyCapture _captureToolPolicy(
         (data) => captureToolCardPolicy(data, characterId: hostId),
       );
       capture.check();
-      if (host == null) throw const TavernImportError('角色不存在。');
+      if (host == null) throw const TavernImportError('Role does not exist.');
       final actor = actorId == hostId
           ? host
           : await engine._library.readAuthority(actorId, (data) => captureToolCardPolicy(data, characterId: actorId));
       capture.check();
-      if (actor == null) throw const TavernImportError('角色不存在。');
+      if (actor == null) throw const TavernImportError('Role does not exist.');
       return captureToolPolicy(scope: scope, host: host, actor: actor);
     }),
   );

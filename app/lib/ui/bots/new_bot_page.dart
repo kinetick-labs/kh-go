@@ -1,5 +1,5 @@
-// 新建 Bot: a name, a role, how it works, a
-// color and a model; 「创建」 stays above the keyboard.
+// New Bot: a name, a role, how it works, a
+// color and a model;  "Create"  stays above the keyboard.
 
 import 'dart:convert';
 

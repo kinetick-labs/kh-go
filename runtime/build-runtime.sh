@@ -128,7 +128,7 @@ fetch() {
   if [[ "$fetched" != 1 ]]; then
     rm -f "$dest.part"
     if [[ -n "$want" && -z "$RUNTIME_INPUT_STORE_URL" ]]; then
-      log "自留回落不可用：未配置 RUNTIME_INPUT_STORE_URL"
+      log "Self-hosted fallback unavailable: RUNTIME_INPUT_STORE_URL is not configured"
     fi
     die "download failed for $dest"
   fi

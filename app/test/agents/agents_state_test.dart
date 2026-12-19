@@ -1,5 +1,5 @@
 // The lineage, header facts and team roster derived from the host session
-// list (support.dart mirrors DSH 0.2.1-rc.2's `session/list`).
+// list (support.dart mirrors KH Go 0.2.1-rc.2's `session/list`).
 
 import 'package:dsh_app/state/agents_state.dart';
 import 'package:dsh_app/state/connection_state.dart';
@@ -25,12 +25,12 @@ void main() {
   group('lineage', () {
     test('catalog order, states, modes and the nested child', () {
       final nodes = buildLineage(parentId, sampleAgentSessions());
-      expect(nodes.map((n) => n.label), ['审查改动', '补连点的测试', '查 CI 日志']);
+      expect(nodes.map((n) => n.label), ['Review changes', 'Add rapid-click tests', 'Check CI logs']);
       expect(nodes.map((n) => n.state), [AgentRunState.completed, AgentRunState.running, AgentRunState.failed]);
       expect(nodes[2].mode, SubagentMode.oneShot);
       expect(nodes.first.title, 'Review the login fix');
       expect(nodes.first.timing!.total, const Duration(seconds: 83));
-      expect(nodes.first.children.single.label, '对照官方文档');
+      expect(nodes.first.children.single.label, 'Check against official docs');
       expect(nodes.first.children.single.parentId, reviewerId);
       expect(nodes.first.flattened.length, 2);
       expect(nodes[1].children, isEmpty);
@@ -53,11 +53,11 @@ void main() {
         parentSessionId: parentId,
         origin: 'subagent',
         projections: const SessionProjections(1, {
-          'subagent': {'mode': 'continuable', 'label': '刚派出去', 'seq': 0},
+          'subagent': {'mode': 'continuable', 'label': 'Just dispatched', 'seq': 0},
         }),
       );
       final nodes = buildLineage(parentId, sessions);
-      expect(nodes.last.label, '刚派出去');
+      expect(nodes.last.label, 'Just dispatched');
       expect(nodes.last.running, isTrue);
       // No catalog and no identity: a generic name, never an empty row.
       expect(
@@ -72,7 +72,7 @@ void main() {
             origin: 'subagent',
           ),
         }).single.label,
-        '子代理',
+        'Subagent',
       );
     });
 
@@ -112,8 +112,8 @@ void main() {
       final container = _container(sampleAgentSessions());
       final agents = container.read(headerAgentsProvider(reviewerId));
       expect(agents.isChild, isTrue);
-      expect(agents.parent!.label, '审查改动');
-      expect(agents.parent!.parentTitle, '修复登录重复提交');
+      expect(agents.parent!.label, 'Review changes');
+      expect(agents.parent!.parentTitle, 'Fix duplicate login submissions');
       expect(agents.parent!.address.mode, SubagentMode.continuable);
       expect(agents.children, 1);
     });
@@ -135,8 +135,8 @@ void main() {
         projections: const SessionProjections(12, {
           'agentTeam': {'enabled': true, 'tasks': sampleTasks},
           'subagentCatalog': [
-            {'id': testsId, 'mode': 'continuable', 'name': ' tester ', 'label': '补测试'},
-            {'id': reviewerId, 'mode': 'continuable', 'label': '审查'},
+            {'id': testsId, 'mode': 'continuable', 'name': ' tester ', 'label': 'Add tests'},
+            {'id': reviewerId, 'mode': 'continuable', 'label': 'Review'},
             {'id': reviewerId, 'mode': 'continuable', 'name': 'duplicate'},
             {'id': parentId, 'mode': 'continuable'},
             {'id': brokenId, 'mode': 'one-shot'},
@@ -151,7 +151,7 @@ void main() {
         expect(header.children, 2);
         expect(header.running, 1);
         final board = header.team!;
-        expect(board.members.map((m) => m.name), ['lead', 'tester', '审查']);
+        expect(board.members.map((m) => m.name), ['lead', 'tester', 'Review']);
         expect(board.teammates.map((m) => m.id), [testsId, reviewerId]);
         expect(board.tasks, hasLength(4));
       }
@@ -178,7 +178,7 @@ void main() {
       final members = teamMembers(sampleTeam(), sampleAgentSessions(withTeam: true));
       expect(members.map((m) => m.member.name), ['lead', 'reviewer', 'tester']);
       expect(members[2].running, isTrue);
-      expect(members[2].stateLabel, '运行中');
+      expect(members[2].stateLabel, 'Running');
       expect(members[1].state, AgentRunState.idle);
       expect(members[1].model!.model, 'deepseek-flash');
       const failed = TeamMemberView(
@@ -186,12 +186,12 @@ void main() {
         running: false,
       );
       expect(failed.state, AgentRunState.failed);
-      expect(failed.stateLabel, '失败');
+      expect(failed.stateLabel, 'Failed');
       const provisioning = TeamMemberView(
         member: TeamMember(id: 'p', name: 'p', lead: false, phase: 'provisioning'),
         running: false,
       );
-      expect(provisioning.stateLabel, '准备中');
+      expect(provisioning.stateLabel, 'Provisioning');
     });
 
     test('tasks parse with readiness and owners', () {

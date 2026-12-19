@@ -38,9 +38,9 @@ import 'phone_keeper_fake.dart';
 import 'initiative_memory.dart';
 import 'companion_test_settle.dart';
 
-const _invite = '要不要陪我在软垫上歇一会儿？';
-const _followup = '对了，今天那把琴修好了吗？';
-const _genericFollowup = '上次提到的这件事，现在想聊聊吗？';
+const _invite = 'Rest on the cushion with me for a bit?';
+const _followup = 'By the way, was that instrument repaired today?';
+const _genericFollowup = 'Do you want to talk about the thing mentioned last time now?';
 
 class _Settings extends SettingsController {
   _Settings(this.apiKey);
@@ -123,11 +123,11 @@ Future<http.Response> _conversationReply(Map<String, Object?> body) async {
   if (_requestKind(body) == 'followup') {
     return _generated(jsonEncode({'action': 'line', 'text': _followup}));
   }
-  return _generated('我听到了。');
+  return _generated('I heard you.');
 }
 
 void _seedFollowup(CompanionMemoryOwner memory, {bool invited = true}) {
-  final raw = invited ? '我今天去修琴，今天可以问我琴修好没' : '我今天去修琴';
+  final raw = invited ? 'I went to repair the instrument today; you can ask me today whether it is fixed' : 'I went to repair the instrument today';
   memory.store.submitMessage(
     id: 'room-invitation',
     sessionId: memory.store.lightSessionId,
@@ -148,15 +148,15 @@ void _seedFollowup(CompanionMemoryOwner memory, {bool invited = true}) {
         {
           'op': 'create',
           'kind': 'episode',
-          'text': '我今天去修琴',
-          'keywords': ['修琴', '琴'],
+          'text': 'I went to repair the instrument today',
+          'keywords': ['repair the instrument', 'instrument'],
           'evidence': [
             {'message_id': 'room-invitation', 'quote': raw},
           ],
           'followup': {
             'local_date': '2026-11-05',
             'precision': 'day',
-            'wording': invited ? '今天可以问我琴修好没' : raw,
+            'wording': invited ? 'you can ask me today whether it is fixed' : raw,
             'basis': 'explicit_invitation',
           },
         },
@@ -286,7 +286,7 @@ class _Room {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
     // Both clocks follow the test's fake time, timers and all.
     final start = _clockStarted ??= tester.binding.clock.now();
     CompanionInitiativeClock clock() {
@@ -498,7 +498,7 @@ void main() {
             expect(candidate != null, invited);
           },
         );
-        expect(room.memory.store.cards().single['text'], '我今天去修琴');
+        expect(room.memory.store.cards().single['text'], 'I went to repair the instrument today');
         var appearances = 0;
         var previouslyVisible = false;
         // Known virtual room opportunities exceed every existing pace's quiet
@@ -533,8 +533,8 @@ void main() {
           expect(request['system'], companionMemoryFollowupPrompt);
           expect(request['max_tokens'], 128);
           final input = jsonDecode(((request['messages']! as List).single as Map)['content']! as String) as Map;
-          expect(input['card'], {'text': '我今天去修琴'});
-          expect((input['invitation'] as Map)['quote'], '我今天去修琴，今天可以问我琴修好没');
+          expect(input['card'], {'text': 'I went to repair the instrument today'});
+          expect((input['invitation'] as Map)['quote'], 'I went to repair the instrument today; you can ask me today whether it is fixed');
           expect(requests.single['category'], 'followup');
           expect(requests.single['state'], 'finished');
           expect(((requests.single['raw_usage']! as Map)['final_usage'] as Map)['output_tokens'], 12);
@@ -545,12 +545,12 @@ void main() {
   }
 
   for (final (label, raw, farewell) in [
-    ('farewell', '晚安，我先走了', true),
+    ('farewell', 'Good night, I am leaving first', true),
     ('English farewell', 'Good night.', true),
-    ('ordinary chat', '我今天想聊点别的', false),
-    ('quoted farewell', '“晚安，我先走了”这句话怎么翻译？', false),
-    ('negated farewell', '我还不想说再见，我们继续聊。', false),
-    ('story dialogue', '故事里我说：“晚安，我先走了”。', false),
+    ('ordinary chat', 'I want to talk about something else today', false),
+    ('quoted farewell', '“Good night, I am leaving first” — how do you translate this sentence?', false),
+    ('negated farewell', 'I do not want to say goodbye yet; let’s keep talking.', false),
+    ('story dialogue', 'In the story I said: “Good night, I am leaving first”.', false),
   ]) {
     testWidgets(
       label == 'farewell'
@@ -569,7 +569,7 @@ void main() {
         expect(jsonEncode(chats.single), contains(raw));
         expect(room.memory.store.messages().where((row) => row['role'] == 'user' && row['text'] == raw), hasLength(1));
         expect(
-          room.memory.store.messages().where((row) => row['role'] == 'assistant' && row['text'] == '我听到了。'),
+          room.memory.store.messages().where((row) => row['role'] == 'assistant' && row['text'] == 'I heard you.'),
           hasLength(1),
         );
         expect(receipt['sent_at_ms'], isNotNull);
@@ -644,7 +644,7 @@ void main() {
       "CREATE TRIGGER reject_farewell BEFORE INSERT ON memory_events BEGIN SELECT RAISE(ABORT,'fixture'); END",
     );
     db.close();
-    await tester.enterText(find.byType(TextField), '晚安，我先走了');
+    await tester.enterText(find.byType(TextField), 'Good night, I am leaving first');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send).last);
     await room.settle();
@@ -652,8 +652,8 @@ void main() {
     expect(room.requests, isEmpty);
     expect(room.memory.store.messages(), before);
     expect(room.memory.store.requests(), isEmpty);
-    expect(find.text('这句话没送出去，要不要再说一次？'), findsOneWidget);
-    expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).input.text, '晚安，我先走了');
+    expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
+    expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).input.text, 'Good night, I am leaving first');
     final recovered = sqlite3.open('${root.path}/memory.sqlite');
     recovered.execute('DROP TRIGGER reject_farewell');
     recovered.close();
@@ -690,7 +690,7 @@ void main() {
     expect(followupRequest['category'], 'followup');
     expect(followupRequest['sent_at_ms'], isNotNull);
     expect(room.memory.store.initiativeRecord()!['signalAtMs'], isEmpty);
-    await room.sendChat('晚安，我先走了');
+    await room.sendChat('Good night, I am leaving first');
     var composer = tester.widget<CompanionComposer>(find.byType(CompanionComposer));
     expect(composer.input.text, isEmpty);
     expect(composer.busy, isFalse);
@@ -733,14 +733,14 @@ void main() {
     final messages = request['messages']! as List;
     expect(messages, hasLength(1));
     final input = jsonDecode((messages.single as Map)['content'] as String) as Map;
-    expect(input['card'], {'text': '我今天去修琴'});
-    expect(input['persona'], contains('鲸鱼娘'));
+    expect(input['card'], {'text': 'I went to repair the instrument today'});
+    expect(input['persona'], contains('Whale Girl'));
     expect(input['invitation'], {
       'message_id': 'room-invitation',
       'source_rev': 1,
       'said_at_utc': DateTime.fromMillisecondsSinceEpoch(1793899800000, isUtc: true).toIso8601String(),
       'offset_minutes': 0,
-      'quote': '我今天去修琴，今天可以问我琴修好没',
+      'quote': 'I went to repair the instrument today; you can ask me today whether it is fixed',
     });
     expect(input['support'], isEmpty);
     expect(input.containsKey('history'), isFalse);
@@ -835,7 +835,7 @@ void main() {
         expect(body['max_tokens'], 800);
         // A real complete end_turn with no tool calls finishes this source;
         // each physical Messages request reports its actual fixed usage.
-        return _generated('这轮没有新增记忆。', outputTokens: 720);
+        return _generated('No new memories were added this round.', outputTokens: 720);
       };
     await room.open(seed: (memory) {
       memory.store.setRequestBudget(budget);
@@ -891,7 +891,7 @@ void main() {
     await room.close();
   });
 
-  for (final control in ['修琴取消了', '以后别提修琴']) {
+  for (final control in ['The instrument repair was canceled', 'Do not mention the instrument repair again']) {
     testWidgets('B03 $control arriving during generation fences the late wording but retains usage', (tester) async {
       final answer = Completer<http.Response>();
       final room = _Room(tester, root)..answer = (_) => answer.future;
@@ -935,7 +935,7 @@ void main() {
     await room.close();
   });
 
-  for (final (control, state) in [('修琴取消了', 'cancelled'), ('修琴改期，时间还没定', 'postponed')]) {
+  for (final (control, state) in [('The instrument repair was canceled', 'cancelled'), ('The instrument repair was rescheduled; the time is not set yet', 'postponed')]) {
     // A plan change is now the model's tool call on the card it was shown,
     // not a phrase the room recognizes itself. The chat turn costs its own
     // receipts; the memory question costs nothing.
@@ -950,7 +950,7 @@ void main() {
           if (chats.length == 1) {
             return _toolUse('call-plan', state == 'cancelled' ? 'cancel' : 'postpone', {'card': _cardId!});
           }
-          return _generated('好，那就不问啦。');
+          return _generated('Okay, then I won’t ask.');
         };
       await room.open(seed: _seedFollowup);
       _cardId = room.memory.store.cards().single['id']! as String;
@@ -1021,6 +1021,7 @@ void main() {
     expect(calls.where((call) => call.method == 'speak' && (call.arguments as Map)['text'] == _followup), hasLength(1));
     // No completion callback for that sentence: its speech is still pending.
     await room.wait(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 700));
     expect(find.text(_followup), findsNothing);
     final stops = calls.where((call) => call.method == 'stop').length;
     // The framework only accepts the real path from resumed to paused.
@@ -1034,7 +1035,7 @@ void main() {
   });
 
   testWidgets('a failed same-source preview releases room speech for the next memory question', (tester) async {
-    const reply = '我在听，慢慢说。';
+    const reply = 'I am listening; take your time.';
     final chatEntered = Completer<void>();
     final chatReply = Completer<http.Response>();
     final speechEntered = Completer<void>();
@@ -1076,15 +1077,15 @@ void main() {
         voice.update(const CompanionVoiceSettings(on: true, source: CompanionVoiceSource.openai)),
       );
       await room.settle();
-      await tester.enterText(find.byType(TextField), '我想和你聊一会儿');
+      await tester.enterText(find.byType(TextField), 'I want to chat with you for a while');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send).last);
       await settleMixed(tester, chatEntered.future);
 
-      await tester.tap(find.text('她').last);
+      await tester.tap(find.text('Her').last);
       await room.settle();
-      await tester.ensureVisible(find.text('她的声音'));
-      await tester.tap(find.text('她的声音'));
+      await tester.ensureVisible(find.text('Her voice'));
+      await tester.tap(find.text('Her voice'));
       await room.settle();
       expect(find.byType(CompanionVoicePage), findsOneWidget);
       // This ordinary reply arrives only after her voice page covers the
@@ -1094,15 +1095,15 @@ void main() {
 
       // No field or source changes. Even an unsuccessful preview stops the
       // shared Speaker queue and must retire the room's pending sentence.
-      await tester.scrollUntilVisible(find.text('试听'), 300, scrollable: find.byType(Scrollable).first);
-      await tester.tap(find.text('试听'));
+      await tester.scrollUntilVisible(find.text('Preview'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Preview'));
       await room.settle();
-      expect(find.text('没成功：HTTP 503 controlled voice failure'), findsOneWidget);
+      expect(find.text("Didn't work: HTTP 503 controlled voice failure"), findsOneWidget);
       speechReply.complete(unavailable());
       await room.settle();
-      await tester.tap(find.byTooltip('返回'));
+      await tester.tap(find.byTooltip('Back'));
       await room.settle();
-      await tester.tap(find.text('小屋'));
+      await tester.tap(find.text('Room'));
       await room.settle();
       await room.waitForFollowup();
     } finally {
@@ -1126,15 +1127,16 @@ void main() {
     final shownAt = room.commands.lastIndexWhere((c) => c.$1 == 'beckon');
     expect(room.names.skip(shownAt).where((n) => n == 'say'), isEmpty);
     expect(tester.binding.focusManager.primaryFocus?.context?.widget, isNot(isA<EditableText>()));
+    await room.wait(const Duration(seconds: 1));
 
-    await tester.tap(find.text('好呀'));
+    await tester.tap(find.text('Sure'));
     await room.settle();
     expect(room.phone.events.where((e) => e == 'rest'), hasLength(1));
     expect(room.commands.where((c) => c.$1 == 'prop').single.$2, {'name': 'rest'});
     expect(room.commands.where((c) => c.$1 == 'beckon').last.$2, {'prop': null});
     await room.wait(const Duration(seconds: 2));
     expect(find.text(_invite), findsNothing);
-    expect(find.textContaining(RegExp('歇一小会儿|躺好啦')), findsOneWidget);
+    expect(find.textContaining(RegExp(r"Hehe, just for a little while|I'll get comfy")), findsOneWidget);
 
     // One per visit.
     await room.wait(const Duration(minutes: 2));
@@ -1148,8 +1150,9 @@ void main() {
     await room.wait(const Duration(seconds: 52));
     expect(find.text(_invite), findsOneWidget);
     room.commands.clear();
+    await room.wait(const Duration(seconds: 1));
 
-    await tester.tap(find.text('等会儿'));
+    await tester.tap(find.text('Not now'));
     await room.settle();
     expect(room.commands.where((c) => c.$1 == 'action').single.$2, {'name': 'nodSmall'});
     expect(room.phone.events, isNot(contains('rest')));

@@ -129,7 +129,7 @@
         "ok": false,
         "error": {
           "code": "bot/refused",
-          "message": "/tmp/ds-bot-mobile-uO1REl holds DeepSeek Harness data, so Bots cannot work there",
+          "message": "/tmp/ds-bot-mobile-uO1REl holds KH Go data, so Bots cannot work there",
           "details": {}
         }
       }

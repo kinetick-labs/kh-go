@@ -29,14 +29,13 @@ void main() {
 
   test('distinct Unicode and Windows paths retain order without normalizing case or whitespace', () {
     const markdown =
-        '[a](report.pdf%20) [b](report.pdf) [c](报告.pdf) '
-        '[d](REPORT.pdf) [e](C:/work/报告.pdf#L2) [f](C:/work/报告.pdf) [again](报告.pdf)';
+        '[a](report.pdf%20) [b](report.pdf) [c](report.pdf) '
+        '[d](REPORT.pdf) [e](C:/work/report.pdf#L2) [f](C:/work/report.pdf) [again](report.pdf)';
     expect(linkedPaths(markdown, cwd: '/work'), [
       '/work/report.pdf ',
       '/work/report.pdf',
-      '/work/报告.pdf',
       '/work/REPORT.pdf',
-      'C:/work/报告.pdf',
+      'C:/work/report.pdf',
     ]);
   });
 }

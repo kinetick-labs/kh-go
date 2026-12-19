@@ -18,7 +18,7 @@ ReleaseInfo _release({String? page}) => parseUpdateManifest({
   'schema': 1,
   'version': '1.2.0+7',
   'tag': 'v1.2.0',
-  'notes': '- 新东西',
+  'notes': '- New stuff',
   'page': ?page,
   'assets': {
     'arm64': {'name': 'dsh-go-1.2.0-arm64.apk', 'url': 'https://go.dshtui.com/dsh-go-1.2.0-arm64.apk', 'size': 1},
@@ -66,7 +66,7 @@ Future<void> _pump(WidgetTester tester, Widget child, _Notice notice) async {
 }
 
 void main() {
-  final l10n = lookupL10n(AppLocale.zhCN);
+  final l10n = lookupL10n(AppLocale.en);
   const page = 'https://updates.example/ohos/releases/1.2.0';
 
   testWidgets('a page the feed names: open it, later or skip, nothing to download', (tester) async {
@@ -74,8 +74,8 @@ void main() {
     expect(find.text(l10n.harmonyUpdateNoticeTitle), findsOneWidget);
     expect(find.text(l10n.harmonyUpdateNoticeText), findsOneWidget);
     // Whether a phone can install a HAP by hand isn't for this to promise.
-    expect(l10n.harmonyUpdateNoticeText, isNot(contains('手动安装')));
-    expect(l10n.harmonyUpdateNoticeTitle, contains('获取方式'));
+    expect(l10n.harmonyUpdateNoticeText, isNot(contains('Manual install')));
+    expect(l10n.harmonyUpdateNoticeTitle, contains('release page'));
     expect(find.text(l10n.updateOpenReleasePage), findsOneWidget);
     expect(find.text(l10n.commonLater), findsOneWidget);
     expect(find.text(l10n.updateSkipVersion), findsOneWidget);

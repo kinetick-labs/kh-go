@@ -66,10 +66,10 @@ Resolution Resolve(const std::vector<std::string>& args,
 std::vector<std::string> FilterDartArguments(
     const std::vector<std::string>& args);
 
-// Resolves `<appdata>\DSH Go\DSH Go\render_mode.txt` (empty if appdata is empty).
+// Resolves `<appdata>\KH Go\KH Go\render_mode.txt` (empty if appdata is empty).
 std::wstring ConfigFilePath(const std::wstring& appdata);
 
-// Resolves `<appdata>\DSH Go\DSH Go\render_diag.log` (empty if appdata is empty).
+// Resolves `<appdata>\KH Go\KH Go\render_diag.log` (empty if appdata is empty).
 std::wstring DiagLogPath(const std::wstring& appdata);
 
 // Reads persisted preference from |config_path| (returns kAuto if missing/unreadable).

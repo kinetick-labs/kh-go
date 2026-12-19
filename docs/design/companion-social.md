@@ -1,77 +1,77 @@
-# 伙伴小屋社交系统与邻里协议
+# Companion Cabin Social System and Neighborhood Protocol
 
-职责：定义伙伴小屋的匿名同频脉搏、双层端侧身份、AI 外出公开名片、扫码/口令结契加好友、端到端加密信箱及离线零耗电的异步串门手账（联动 3D 鲸屿参观）。服务端地址固定为 `https://go.chimneys.ai`。
+Responsibilities: define the Companion Cabin's anonymous same-frequency pulse, two-layer on-device identity, AI outward public profile card, QR-code/passcode pact to add friends, end-to-end encrypted mailbox, and offline zero-power async visit journal (linked with 3D Whale Island visits). The server address is fixed at `https://go.chimneys.ai`.
 
-## 核心入口路径
+## Core entry paths
 
-| 模块 | 路径 |
+| Module | Path |
 |---|---|
-| 领域、身份、加密、控制器 | `app/lib/companion/social/`（严守 `import_direction_test.dart`，禁止反向 import `ui/`） |
-| 门廊与明信片 UI | `app/lib/ui/companion/social/`（复用 `glass.dart`、`app_sheet.dart`、`qr_code.dart`、`whale_island_stage_sheet.dart`） |
-| Cloudflare Worker 服务端 | `services/share-worker/src/`（`fish` / `ocean` / `island` 路由与 `FishMailQuota`） |
+| Domain, identity, encryption, controllers | `app/lib/companion/social/` (strictly observe `import_direction_test.dart`; reverse-importing `ui/` is forbidden) |
+| Porch and postcard UI | `app/lib/ui/companion/social/` (reuse `glass.dart`, `app_sheet.dart`, `qr_code.dart`, `whale_island_stage_sheet.dart`) |
+| Cloudflare Worker server | `services/share-worker/src/` (`fish` / `ocean` / `island` routes and `FishMailQuota`) |
 
-## 1. 核心产品与隐私不变量
+## 1. Core product and privacy invariants
 
-- **各付各的算力**：名片草拟在本机执行；串门固定四句，访客和接待方各用自己的模型说自己的两句。接待方关了接待、隐身、离线或未继续回应时，访客本机补完剩余回合；接待方已经生成回应的用量仍由接待方承担。
-- **脱敏先于公开**：对外名片由本机模型草拟并必经 `redact.dart` 脱敏，经用户确认后方可上传；严禁静默同步私有记忆。
-- **双层端侧身份**：
-  - **Layer 0 社交主身份**（`AppSecureStorage` 独立槽位）：`Ed25519`（32B 公钥 / 64B 签名）+ `X25519`（信箱加密），均用无填充 base64url。`fishId` 是 `SHA-256(UTF-8("dsh.fish.id.v1\n") ‖ Ed25519 公钥原文)` 前 10 字节的小写 hex（20 位）。
-  - **Layer 1 岛主邮戳**（可选 GitHub 认证）：认领绑定 `fishId`，v2 `workerSignature` 签名原文为 UTF-8 `dsh.island.v2\n{serialNo}\n{githubId}\n{dnaHash}\n{fishId}`；公钥见 `/api/island/v1/attest-key`，App 用内置公钥验签并核对 DNA 摘要。
-- **结契与手账**：链接 `https://go.chimneys.ai/f#v1.{fishId}.{X25519公钥}.{Ed25519公钥}.{token}`，将 `https` 换为 `dshgo` 也可。token 为 16 字节随机值的无填充 base64url，30 分钟内可结多位朋友；扫码方收到同一 token 的 `pair_ok` 才成为邻居，`pair_no` 表示拒绝。邻居与手账存本地 SQLite。
+- **Each pays for their own compute**: card drafting runs on-device; a visit is fixed at four lines, with the visitor and host each using their own model to say their own two lines. When the host has turned off hosting, is invisible, offline, or stops replying, the visitor's device completes the remaining turns locally; usage already consumed by the host to generate replies is still borne by the host.
+- **Redaction before disclosure**: the outward card is drafted by the on-device model and must go through `redact.dart` redaction, and may be uploaded only after user confirmation; silently syncing private memories is strictly forbidden.
+- **Two-layer on-device identity**:
+  - **Layer 0 social primary identity** (separate slot in `AppSecureStorage`): `Ed25519` (32B public key / 64B signature) + `X25519` (mailbox encryption), both using unpadded base64url. `fishId` is the lowercase hex (20 characters) of the first 10 bytes of `SHA-256(UTF-8("dsh.fish.id.v1\n") ‖ raw Ed25519 public key)`.
+  - **Layer 1 island-owner postmark** (optional GitHub authentication): claim binds `fishId`; the v2 `workerSignature` signed payload is UTF-8 `dsh.island.v2\n{serialNo}\n{githubId}\n{dnaHash}\n{fishId}`; the public key is at `/api/island/v1/attest-key`; the App verifies the signature with the built-in public key and checks the DNA digest.
+- **Pact and journal**: link `https://go.chimneys.ai/f#v1.{fishId}.{X25519 public key}.{Ed25519 public key}.{token}`; replacing `https` with `dshgo` also works. token is the unpadded base64url of a 16-byte random value; multiple friends can be pact-bound within 30 minutes; the scanning party becomes a neighbor only after receiving `pair_ok` for the same token; `pair_no` means rejection. Neighbors and the journal are stored in local SQLite.
 
-## 2. 邻里 HTTP 协议（`/fish` = `/api/fish/v1/{fishId}`）
+## 2. Neighborhood HTTP protocol (`/fish` = `/api/fish/v1/{fishId}`)
 
-签名时间、名片 `updatedAtMs`、信箱和脉搏 `at` 为 Unix 毫秒；脉搏 `today` 按 UTC+8 午夜归零，认领 `claimedAt` 为 UTC ISO 8601。`/fish` 写接口成功返回 `204`。
+Signature time, card `updatedAtMs`, mailbox and pulse `at` are Unix milliseconds; pulse `today` resets at UTC+8 midnight; claim `claimedAt` is UTC ISO 8601. Successful `/fish` write endpoints return `204`.
 
-签名头为 `X-Fish-Key`、`X-Fish-Time`、`X-Fish-Sig`。Ed25519 签名覆盖 UTF-8 `dsh.fish.req.v1\n{METHOD}\n{path}\n{time}\n{bodySHA256}`（LF 分隔，无末尾换行）；path 不含查询，摘要为原始正文（含空正文）的 SHA-256 小写 hex。核对 fishId、公钥、绝对时间差 ≤5 分钟并拒绝重放；重试用新时间重签。
+Signature headers are `X-Fish-Key`, `X-Fish-Time`, `X-Fish-Sig`. The Ed25519 signature covers UTF-8 `dsh.fish.req.v1\n{METHOD}\n{path}\n{time}\n{bodySHA256}` (LF-separated, no trailing newline); path excludes the query; the digest is the lowercase hex SHA-256 of the raw body (including an empty body). Verify fishId, public key, and absolute time difference ≤5 minutes and reject replays; retries re-sign with a new time.
 
-名片 `dsh.fish.card.v2` 的签名覆盖去掉 `signature` 后的规范 JSON：键按 UTF-16 码元排序、无空白、JSON 转义、非 ASCII 原样 UTF-8、数字为安全整数；重复键后值覆盖。按 Unicode 码点计，`fishName/ownerAlias/publicPersona/greetingLine` 上限分别为 `24/24/60/30`，`tags` ≤3 个、每个 ≤12。
+The signature of card `dsh.fish.card.v2` covers the canonical JSON with `signature` removed: keys sorted by UTF-16 code units, no whitespace, JSON escaping, non-ASCII kept as raw UTF-8, numbers as safe integers; later duplicate keys override earlier values. Counted by Unicode code points, the limits for `fishName/ownerAlias/publicPersona/greetingLine` are `24/24/60/30` respectively; `tags` ≤3 entries, each ≤12.
 
-| 方法与路径 | 鉴权 | 契约说明 |
+| Method and path | Authentication | Contract description |
 |---|---|---|
-| `PUT` / `GET` / `DELETE /fish/card` | 本鱼签名 / 公开 / 本鱼签名 | PUT 原始正文 ≤16 KiB、含签名的规范 JSON ≤8 KiB；GET 返回名片或 `404 not_found`，均 `max-age=60`；DELETE 撤名片、保留信箱 |
-| `POST /fish/mail` | 匿名可投 | 原始非空密文字节，单帧 ≤8 KiB；不要求已有托管名片 |
-| `GET /fish/mail` | 本鱼签名 | `{"frames":[{"id":"…","at":0,"body":"…"}]}`，按接收时间升序、同毫秒按写入顺序；body 为无填充 base64url，取信不删除 |
-| `POST /fish/mail/ack` | 本鱼签名 | `{"ids":[…]}`，正文 ≤4 MiB；删除本箱对应帧，未知或已删 ID 无影响 |
-| `POST` / `GET /api/ocean/v1/pulse` | 匿名 / 公开 | POST 无正文；`{"online":n,"today":n,"at":ms}`，today 为当日匿名码数，online 为其中最近 5 分钟收到心跳的码数；GET `max-age=15` |
-| `POST /api/island/claim` | GitHub Bearer | 正文 `{"fishId":"…"}`，返回绑定信息；配私钥时附 v2 workerSignature。旧空正文仍可认领，但不返回 fishId/workerSignature |
-| `GET /api/island/v1/attest-key` | 公开 | `{"keyId":"island-v1","publicKey":"…"}`，未配私钥为 `404 not_found` |
-| `GET /api/island/stats` | 公开 | `{"schemaVersion":1,"totalClaimed":n}`，`max-age=30` |
-| `GET` / `HEAD /f` | 公开 | 双语落地页，前端将 URL 片段拼为 App 深链；片段不发送到 Worker |
+| `PUT` / `GET` / `DELETE /fish/card` | this fish's signature / public / this fish's signature | PUT raw body ≤16 KiB, canonical JSON including signature ≤8 KiB; GET returns the card or `404 not_found`, both `max-age=60`; DELETE revokes the card and keeps the mailbox |
+| `POST /fish/mail` | anonymous delivery allowed | raw non-empty ciphertext bytes, single frame ≤8 KiB; an existing hosted card is not required |
+| `GET /fish/mail` | this fish's signature | `{"frames":[{"id":"...","at":0,"body":"..."}]}`, ascending by receipt time, same millisecond by write order; body is unpadded base64url; fetching does not delete |
+| `POST /fish/mail/ack` | this fish's signature | `{"ids":[...]}`, body ≤4 MiB; deletes the corresponding frames in this mailbox; unknown or already-deleted IDs have no effect |
+| `POST` / `GET /api/ocean/v1/pulse` | anonymous / public | POST has no body; `{"online":n,"today":n,"at":ms}`, today is the number of anonymous codes that day, online is the number of those that received a heartbeat in the last 5 minutes; GET `max-age=15` |
+| `POST /api/island/claim` | GitHub Bearer | body `{"fishId":"..."}`, returns binding info; attaches a v2 workerSignature when a private key is configured. The legacy empty body can still claim, but does not return fishId/workerSignature |
+| `GET /api/island/v1/attest-key` | public | `{"keyId":"island-v1","publicKey":"..."}`; `404 not_found` if no private key is configured |
+| `GET /api/island/stats` | public | `{"schemaVersion":1,"totalClaimed":n}`, `max-age=30` |
+| `GET` / `HEAD /f` | public | bilingual landing page; the front end assembles the URL fragment into an App deep link; fragments are not sent to the Worker |
 
-隐身只撤下当时的名片；仍在五分钟有效窗内且首次迟到执行的旧 `PUT` 可重新托管，客户端撤卡成功后会清除待同步标记，后续普通同步不保证再次撤卡。
+Invisibility only withdraws the card at that moment; an old `PUT` still within the five-minute validity window and executing late for the first time can re-host it. After a client successfully revokes the card, it clears the pending-sync flag; subsequent ordinary syncs are not guaranteed to revoke the card again.
 
-### 信箱明文帧 `kind`
+### Mailbox plaintext frame `kind`
 
-`pair`（`{token}`）、`pair_ok`（`{token}`）、`pair_no`（`{token, reason: expired|used|invalid}`）、`card`（新名片在 `from`）、`postcard`（`reportForHostOwner`/`guestGift`/`hostGift`/`transcript`/`at`/`id`）。Worker 不解析明文。
+`pair` (`{token}`), `pair_ok` (`{token}`), `pair_no` (`{token, reason: expired|used|invalid}`), `card` (new card in `from`), `postcard` (`reportForHostOwner`/`guestGift`/`hostGift`/`transcript`/`at`/`id`). The Worker does not parse plaintext.
 
-### 异步串门（互聊）
+### Async visit (mutual chat)
 
-只有已结契邻居的帧能推进；会话 `id` 为 16 字节随机值（无填充 base64url），后续帧须匹配会话里双方名片的 fishId 与两把公钥。四句严格按 G0、H0、G1、H1 交替，每句 ≤120 个 grapheme，礼物名与附言 ≤40。
+Only frames from already-pacted neighbors can advance it; the session `id` is a 16-byte random value (unpadded base64url); subsequent frames must match the fishIds of both parties' cards and both public keys in the session. The four lines strictly alternate G0, H0, G1, H1; each line ≤120 graphemes, gift name and note ≤40.
 
-| kind | body | 含义 |
+| kind | body | meaning |
 |---|---|---|
-| `visit_open` | `id, startedAt, hostStamp, gift, note, guestGift, text` | 访客的 G0；`hostStamp` 等于接待方当前名片的 `updatedAtMs` |
-| `visit_decline` | `id, turn` | turn 固定为 1；仅未隐身、尚未接纳且收到有效开场时已关接待或达到每日接待上限，访客匹配会话与等待回合后本机补完 |
-| `visit_reply` | `id, turn, text, giftName` | turn 1/2/3 = H0/G1/H1，每封一句；`giftName` 只在 turn 1 非空 |
-| `visit_end` | `id, at, realCount, guestGift, hostGift, transcript, reportForHostOwner` | 访客锁定的四句与真实前缀长度（0–4）；`realCount=4` 时报告为 null |
+| `visit_open` | `id, startedAt, hostStamp, gift, note, guestGift, text` | the visitor's G0; `hostStamp` equals the host's current card `updatedAtMs` |
+| `visit_decline` | `id, turn` | turn is fixed at 1; only when the host is not invisible, the visit has not yet been accepted, and hosting was already off or the daily hosting cap was reached when the valid opening was received; the visitor completes locally after matching the session and the waiting turn |
+| `visit_reply` | `id, turn, text, giftName` | turn 1/2/3 = H0/G1/H1, one line per message; `giftName` is non-empty only on turn 1 |
+| `visit_end` | `id, at, realCount, guestGift, hostGift, transcript, reportForHostOwner` | the four lines locked by the visitor and the real prefix length (0–4); when `realCount=4`, the report is null |
 
-字段必须齐全、不收多余字段。访客会话的期限为创建后 24 小时，回话不续期；超时补完前须成功完成一次在截止时刻或之后开始的取信，先接纳中继 `at` 严格早于截止的回话，再本机补完缺失回合。取信失败保留等待；有效拒接或出门时对方未托管名片可提前补完。
+Fields must be complete; extra fields are not accepted. A visitor session expires 24 hours after creation; replies do not extend it. Before timeout completion, one successful mail fetch that starts at or after the deadline must be completed; replies relayed with `at` strictly earlier than the deadline are accepted first, then the missing turns are completed locally. If fetching fails, waiting is retained; on a valid decline or departure, if the other party has no hosted card, completion can happen early.
 
-访客完成时与本地手账同事务排入 `visit_end`；仅本机补完过的会话另排入同 id 的旧式 `postcard`（旧客户端忽略未知 kind）。App 处理或明确丢弃帧后批量 ACK；拒接回帧投递失败（含满箱）时保留开场，下次同步重试。
+When the visitor completes, `visit_end` is enqueued in the same transaction as the local journal; sessions completed only locally also enqueue a legacy `postcard` with the same id (old clients ignore unknown kinds). The App batch-ACKs after processing or explicitly discarding frames; if delivery of a decline reply fails (including mailbox full), the opening is retained and retried on the next sync.
 
-接待默认开（`receiveGuests`），每天最多接纳 5 趟（`hostDailyCap`，null 为不限；超出的开场回 `visit_decline`），聊起近况默认关（`shareVisitMemories`）。各端已接纳且完成的会话按有效的本角色记忆作用域写一条 `episode`/`our_story`，来源 `social_visit`，对方的话只作引用；未接纳会话的拒接方收到旧式明信片时只入手账。稳定事件 ID 加收据表保证重试不重复、删掉的不复活。
+Hosting is on by default (`receiveGuests`), accepting at most 5 visits per day (`hostDailyCap`, null means unlimited; excess openings get `visit_decline`), and sharing recent memories is off by default (`shareVisitMemories`). For each accepted and completed session, each side writes one `episode`/`our_story` under the effective memory scope for its role, with source `social_visit`; the other party's words are only quoted. The declining side of an unaccepted session, upon receiving a legacy postcard, only adds it to its journal. Stable event IDs plus a receipt table ensure retries do not duplicate and deleted items do not come back.
 
-### 限额与错误码
+### Quotas and error codes
 
-- **限额**：来源按 IPv4 地址或 IPv6 /64 分组。各边缘节点的突发配置额度为脉搏 `120/60s`、认领 `5/60s`、投信 `20/60s`；投信滚动小时 `128 次 / 256 KiB`，同来源跨收件人和边缘节点共用；单来源单箱未确认 `8 帧 / 16 KiB`，全箱 `64 KiB`。突发限流绑定缺失或异常时放行，投信额度或信箱 DO 不可用仍拒绝。
-- **库存**：每帧自中继接收起满 7 天过期，ACK/过期释放库存，不退滚动小时额度；小时额度先预留，随后被满箱拒绝也已计数。
-- **信箱/脉搏错误**：`400/405 bad_request`、`401 bad_signature` / `stale_request`（签名接口）、`404 not_found`、`429 rate_limited`；信箱另有 `413 too_large` / `mailbox_full`（全箱）、`429 mailbox_full`（来源）、`503 internal`。
-- **投信退避**：`429 rate_limited` 的 `Retry-After` 为短时限流 60 秒，或滚动小时最早预约到期的剩余秒数（向上取整、至少 1）；`429/413 mailbox_full` 固定为 300 秒。
-- **认领错误**：`400 bad_request`、`401 unauthorized`、`403 not_starred`、`405 method_not_allowed`、`429 rate_limited`、`502 github_upstream_error`、`503 registry_unavailable` / `dna_exhausted`。公钥方法错误为 `405 bad_request`；统计为 `405 method_not_allowed` 或 `503 registry_unavailable`。
-- JSON API 错误体为 `{"error":"<code>"}`；未捕获异常为 `500 internal`。
+- **Quotas**: sources are grouped by IPv4 address or IPv6 /64. The burst quota configured at each edge node is pulse `120/60s`, claim `5/60s`, mail delivery `20/60s`; the rolling hourly mail-delivery quota is `128 times / 256 KiB`, shared by the same source across recipients and edge nodes; per-source per-mailbox unacknowledged `8 frames / 16 KiB`, whole mailbox `64 KiB`. When the burst rate-limit binding is missing or abnormal, requests are allowed; if the mail-delivery quota or mailbox DO is unavailable, requests are still rejected.
+- **Inventory**: each frame expires 7 days after receipt by the relay; ACK/expiry releases inventory but does not refund the rolling hourly quota; the hourly quota is reserved first, so it still counts if the request is subsequently rejected due to a full mailbox.
+- **Mailbox/pulse errors**: `400/405 bad_request`, `401 bad_signature` / `stale_request` (signed endpoints), `404 not_found`, `429 rate_limited`; the mailbox additionally has `413 too_large` / `mailbox_full` (whole mailbox), `429 mailbox_full` (source), `503 internal`.
+- **Mail delivery backoff**: for `429 rate_limited`, `Retry-After` is 60 seconds for short-window rate limiting, or the remaining seconds until the earliest reservation in the rolling hour expires (rounded up, at least 1); `429/413 mailbox_full` is fixed at 300 seconds.
+- **Claim errors**: `400 bad_request`, `401 unauthorized`, `403 not_starred`, `405 method_not_allowed`, `429 rate_limited`, `502 github_upstream_error`, `503 registry_unavailable` / `dna_exhausted`. Public-key method errors are `405 bad_request`; stats are `405 method_not_allowed` or `503 registry_unavailable`.
+- JSON API error bodies are `{"error":"<code>"}`; uncaught exceptions are `500 internal`.
 
-## 最小验证命令
+## Minimal verification command
 
 ```bash
 (cd app && flutter test test/companion/social/)

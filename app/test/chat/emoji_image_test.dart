@@ -296,7 +296,7 @@ void main() {
     images.fail = true;
     await tester.pumpWidget(scene());
     await tester.pump();
-    final retry = find.textContaining('重试');
+    final retry = find.textContaining('Tap to retry');
     expect(retry, findsOneWidget);
     images.fail = false;
     images.pending = Completer<LoadedImage>();
@@ -314,9 +314,9 @@ void main() {
     await _decode(tester);
     await tester.longPress(find.byType(MarkdownImage));
     await pumpFrames(tester, 4);
-    expect(find.text('保存到相册'), findsOneWidget);
-    expect(find.text('分享'), findsOneWidget);
-    Navigator.of(tester.element(find.text('分享'))).pop();
+    expect(find.text('Save to Photos'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Share'))).pop();
     await pumpFrames(tester, 4);
     await tester.tap(find.byType(MarkdownImage));
     await pumpFrames(tester, 4);
@@ -387,7 +387,7 @@ void main() {
     await tester.pumpWidget(scene());
     await _decode(tester);
     expect(_rect(tester, find.byType(MarkdownImage)).size, const Size(24, 24));
-    expect(find.textContaining('重试'), findsNothing);
+    expect(find.textContaining('Tap to retry'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

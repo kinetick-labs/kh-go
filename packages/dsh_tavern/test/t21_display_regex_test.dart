@@ -243,7 +243,7 @@ void main() {
       'ruleName': 'rule',
       'ruleIndex': 200,
       'reason': 'rule-limit',
-      'message': '本次显示已达规则上限，后续规则跳过。',
+      'message': 'This display has reached the rule limit; subsequent rules are skipped.',
     });
   });
 
@@ -431,7 +431,7 @@ void main() {
       'xxx',
       placement: 1,
       worker: small,
-      expand: (text, {characterOverride, postProcess}) => ++calls == 6 ? '界' : 'A',
+      expand: (text, {characterOverride, postProcess}) => ++calls == 6 ? 'world' : 'A',
     );
     expect(exceeds.text, 'xxx');
     expect(exceeds.replacements, 3);

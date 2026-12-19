@@ -35,7 +35,7 @@ class _Rig {
     bool bargeIn = true,
     Duration confirmAfter = const Duration(milliseconds: 60),
     Duration cueAfter = const Duration(milliseconds: 40),
-    // 快: the timings these tests were written for.
+    // Fast: the timings these tests were written for.
     CallPause pause = CallPause.quick,
     bool background = false,
     String? title,
@@ -51,10 +51,10 @@ class _Rig {
         outs.add(out);
         return out;
       },
-      choices: () async => (bargeIn: bargeIn, speaker: true, spokenHint: '（语音通话）', pause: pause),
+      choices: () async => (bargeIn: bargeIn, speaker: true, spokenHint: '(Voice call)', pause: pause),
       keepInBackground: () async => background,
       callTitle: title,
-      cutNote: (heard) => '（被打断在：$heard）',
+      cutNote: (heard) => '(I cut you off at “$heard”; I didn’t hear the rest.)',
       thinkingCue: () async => cues++,
       confirmAfter: confirmAfter,
       cueAfter: cueAfter,
@@ -140,24 +140,24 @@ void main() {
     rig.audio.emit(Utterance(_Rig.second, const Duration(seconds: 1)));
     await pumpEventQueue();
     expect(rig.call.phase, CallPhase.thinking);
-    expect(rig.call.heard, '今天天气怎么样');
-    expect(rig.conversation.sent, ['（语音通话）\n今天天气怎么样']);
+    expect(rig.call.heard, 'How is the weather today');
+    expect(rig.conversation.sent, ['(Voice call)\nHow is the weather today']);
 
-    rig.conversation.reply('北京晴，');
+    rig.conversation.reply('Beijing is sunny,');
     expect(rig.outs, hasLength(1));
     rig.outs.single.emit(const SpeechOutStarted());
     expect(rig.call.phase, CallPhase.speaking);
-    rig.conversation.reply('北京晴，最高二十度。');
-    rig.conversation.reply('北京晴，最高二十度。', done: true);
-    expect(rig.outs.single.added, ['北京晴，', '最高二十度。']);
+    rig.conversation.reply('Beijing is sunny, with a high of twenty degrees.');
+    rig.conversation.reply('Beijing is sunny, with a high of twenty degrees.', done: true);
+    expect(rig.outs.single.added, ['Beijing is sunny,', ' with a high of twenty degrees.']);
     expect(rig.outs.single.finished, isTrue);
     rig.outs.single.emit(const SpeechOutDone());
     expect(rig.call.phase, CallPhase.listening);
 
     // The next message goes without the hint.
-    rig.cloud.text = '那上海呢';
+    rig.cloud.text = 'What about Shanghai';
     await rig.say();
-    expect(rig.conversation.sent.last, '那上海呢');
+    expect(rig.conversation.sent.last, 'What about Shanghai');
   });
 
   Future<_Rig> speaking({
@@ -168,9 +168,9 @@ void main() {
     final rig = _Rig(confirmAfter: confirmAfter, verbatim: verbatim, makeVoice: makeVoice);
     await rig.call.start();
     await rig.say();
-    rig.conversation.reply('好的，我来详细说一说。');
+    rig.conversation.reply('Okay, let me explain in detail.');
     rig.outs.single.emit(const SpeechOutStarted());
-    rig.outs.single.heard = '好的，';
+    rig.outs.single.heard = 'Okay,';
     return rig;
   }
 
@@ -178,17 +178,17 @@ void main() {
     final rig = await speaking(verbatim: true);
     addTearDown(rig.call.dispose);
     final old = rig.outs.single;
-    rig.conversation.reply('改在明天。');
+    rig.conversation.reply('Change it to tomorrow.');
     expect(old.stopped, isTrue);
     expect(rig.outs, hasLength(2));
     final corrected = rig.outs.last;
-    expect(corrected.added, ['改在明天。']);
-    expect(rig.call.turns.single.her, '改在明天。');
+    expect(corrected.added, ['Change it to tomorrow.']);
+    expect(rig.call.turns.single.her, 'Change it to tomorrow.');
     old.emit(const SpeechOutDone());
-    rig.conversation.reply('改在明天。九点。', done: true);
-    expect(corrected.added, ['改在明天。', '九点。']);
+    rig.conversation.reply('Change it to tomorrow. Nine o’clock.', done: true);
+    expect(corrected.added, ['Change it to tomorrow.', ' Nine o’clock.']);
     expect(corrected.finished, isTrue);
-    expect(rig.call.reply, '改在明天。九点。');
+    expect(rig.call.reply, 'Change it to tomorrow. Nine o’clock.');
     expect(rig.conversation.interrupts, 0);
   });
 
@@ -209,7 +209,7 @@ void main() {
       rig.audio.emit(const SpeechStart(over: true));
       final old = rig.outs.single;
       expect(old.ducks, [true]);
-      rig.conversation.reply('改在周五。');
+      rig.conversation.reply('Change it to Friday.');
       final replacement = rig.outs.last;
       expect(old.stopped, isTrue);
       expect(replacement.ducks, isEmpty);
@@ -222,7 +222,7 @@ void main() {
       rig.call.hangUp();
       old.emit(const SpeechOutStarted());
       replacement.emit(const SpeechOutStarted());
-      rig.conversation.reply('挂断后迟到的文字。');
+      rig.conversation.reply('Text that arrives late after hanging up.');
       expect(rig.call.phase, CallPhase.ended);
       expect(rig.outs, hasLength(2));
       expect(replacement.ducks, stillTalking ? [true] : isEmpty);
@@ -237,13 +237,13 @@ void main() {
     );
     addTearDown(rig.call.dispose);
     rig.audio.emit(const SpeechStart(over: true));
-    rig.conversation.reply('新声音刚开始。');
+    rig.conversation.reply('The new voice has just begun.');
     final replacement = rig.outs.last;
     replacement.emit(const SpeechOutStarted());
     expect(replacement.stopped, isTrue);
     expect(rig.call.phase, CallPhase.hearing);
     expect(rig.conversation.interrupts, 1);
-    rig.conversation.reply('同一轮迟到的话。');
+    rig.conversation.reply('Words that arrive late in the same turn.');
     expect(rig.outs, hasLength(2));
   });
 
@@ -259,7 +259,7 @@ void main() {
     rig.audio.emit(const SpeechStart(over: true));
     expect(rig.outs.single.ducks, [true]);
     expect(rig.call.phase, CallPhase.speaking);
-    rig.cloud.text = '嗯嗯，对';
+    rig.cloud.text = 'Mm-hmm, right';
     rig.audio.emit(Utterance(_Rig.second, const Duration(milliseconds: 600)));
     await pumpEventQueue();
     expect(rig.outs.single.ducks, [true, false]);
@@ -271,29 +271,29 @@ void main() {
 
   test('words over her: she stops, the turn too, and the next message says where she was cut off', () async {
     final rig = await speaking();
-    await over(rig, '换个话题吧');
+    await over(rig, 'Let’s change the subject');
     expect(rig.outs.single.stopped, isTrue);
     expect(rig.conversation.interrupts, 1);
-    expect(rig.conversation.sent.last, '（被打断在：好的，）\n换个话题吧');
+    expect(rig.conversation.sent.last, '(I cut you off at “Okay,”; I didn’t hear the rest.)\nLet’s change the subject');
   });
 
   test('verbatim companion call keeps app hint and cut-off assistant words out of the human prompt', () async {
     final rig = await speaking(verbatim: true);
-    expect(rig.conversation.sent.single, '今天天气怎么样');
-    await over(rig, '换个话题吧');
+    expect(rig.conversation.sent.single, 'How is the weather today');
+    await over(rig, 'Let’s change the subject');
     expect(rig.conversation.interrupts, 1);
-    expect(rig.conversation.sent, ['今天天气怎么样', '换个话题吧']);
+    expect(rig.conversation.sent, ['How is the weather today', 'Let’s change the subject']);
     rig.call.dispose();
   });
 
   test('the turns: what was said and her reply, cut where she stopped', () async {
     final rig = await speaking();
-    expect(rig.call.turns.single.you, '今天天气怎么样');
-    expect(rig.call.turns.single.her, '好的，我来详细说一说。');
-    await over(rig, '我想问别的');
-    expect(rig.call.turns.first.her, '好的，');
+    expect(rig.call.turns.single.you, 'How is the weather today');
+    expect(rig.call.turns.single.her, 'Okay, let me explain in detail.');
+    await over(rig, 'I want to ask something else');
+    expect(rig.call.turns.first.her, 'Okay,');
     expect(rig.call.turns.first.cut, isTrue);
-    expect(rig.call.turns.last.you, '我想问别的');
+    expect(rig.call.turns.last.you, 'I want to ask something else');
     expect(rig.call.turns.last.her, isEmpty);
     rig.call.hangUp();
   });
@@ -301,13 +301,13 @@ void main() {
   test('another recognition setting during the call takes the next sentence', () async {
     final rig = _Rig();
     await rig.call.start();
-    final other = FakeCloud('换了识别方式');
+    final other = FakeCloud('Changed the recognition method');
     rig.next = other;
     await rig.call.refreshRecognizer();
     await rig.say();
     expect(other.heard, hasLength(1));
     expect(rig.cloud.heard, isEmpty);
-    expect(rig.conversation.sent.last, endsWith('换了识别方式'));
+    expect(rig.conversation.sent.last, endsWith('Changed the recognition method'));
     rig.call.hangUp();
   });
 
@@ -315,8 +315,8 @@ void main() {
     final rig = _Rig();
     await rig.call.start();
     final slow = Completer<void>();
-    final first = FakeCloud('先选的');
-    final second = FakeCloud('后选的');
+    final first = FakeCloud('Selected first');
+    final second = FakeCloud('Selected later');
     var calls = 0;
     rig.pick = () async {
       calls++;
@@ -339,8 +339,8 @@ void main() {
   test('a recognition change while the call starts: the latest is used from the first sentence', () async {
     final rig = _Rig();
     final slow = Completer<void>();
-    final first = FakeCloud('先选的');
-    final second = FakeCloud('后选的');
+    final first = FakeCloud('Selected first');
+    final second = FakeCloud('Selected later');
     var calls = 0;
     rig.pick = () async {
       calls++;
@@ -361,20 +361,20 @@ void main() {
     rig.call.hangUp();
   });
 
-  test('停 over her: she stops and nothing is sent; the next message still says where', () async {
+  test('Stop over her: she stops and nothing is sent; the next message still says where', () async {
     final rig = await speaking();
-    await over(rig, '等一下！');
+    await over(rig, 'Wait a moment!');
     expect(rig.outs.single.stopped, isTrue);
     expect(rig.conversation.interrupts, 1);
     expect(rig.conversation.sent, hasLength(1));
     expect(rig.call.phase, CallPhase.listening);
     // What she was still writing is no longer read.
-    rig.conversation.reply('好的，我来详细说一说。第一点', done: true);
+    rig.conversation.reply('Okay, let me explain in detail. First point', done: true);
     expect(rig.outs, hasLength(1));
 
-    rig.cloud.text = '我想问别的';
+    rig.cloud.text = 'I want to ask something else';
     await rig.say();
-    expect(rig.conversation.sent.last, '（被打断在：好的，）\n我想问别的');
+    expect(rig.conversation.sent.last, '(I cut you off at “Okay,”; I didn’t hear the rest.)\nI want to ask something else');
   });
 
   test('talking on over her takes the turn before the words are known', () async {
@@ -399,13 +399,13 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 100));
     expect(rig.cues, 1);
 
-    rig.conversation.reply('好。', done: true);
+    rig.conversation.reply('Okay.', done: true);
     rig.outs.single
       ..emit(const SpeechOutStarted())
       ..emit(const SpeechOutDone());
-    rig.cloud.text = '再说一个';
+    rig.cloud.text = 'One more';
     await rig.say();
-    rig.conversation.reply('行，');
+    rig.conversation.reply('Okay,');
     await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(rig.cues, 1);
     rig.call.hangUp();
@@ -415,21 +415,21 @@ void main() {
     final rig = _Rig();
     await rig.call.start();
     rig.audio.emit(const SpeechStart(over: false));
-    rig.call.live('今天天气');
-    expect(rig.call.heard, '今天天气');
-    rig.call.live('今天天气怎么样');
+    rig.call.live('Today’s weather');
+    expect(rig.call.heard, 'Today’s weather');
+    rig.call.live('How is the weather today');
     rig.audio.emit(Utterance(_Rig.second, const Duration(seconds: 1)));
-    expect(rig.call.heard, '今天天气怎么样');
+    expect(rig.call.heard, 'How is the weather today');
     await pumpEventQueue();
-    expect(rig.conversation.sent.single, endsWith('今天天气怎么样'));
+    expect(rig.conversation.sent.single, endsWith('How is the weather today'));
   });
 
   test('over her, a few live words take the turn at once; agreement does not', () async {
     final rig = await speaking();
     rig.audio.emit(const SpeechStart(over: true));
-    rig.call.live('嗯嗯');
+    rig.call.live('Mm-hmm');
     expect(rig.outs.single.stopped, isFalse);
-    rig.call.live('换个话题');
+    rig.call.live('Change the subject');
     expect(rig.outs.single.stopped, isTrue);
     expect(rig.conversation.interrupts, 1);
     expect(rig.call.phase, CallPhase.hearing);
@@ -439,9 +439,9 @@ void main() {
     final rig = await speaking();
     expect(rig.call.caption, '');
     rig.outs.single.emit(const SpeechOutLevel(0.4));
-    expect(rig.call.caption, '好的，');
+    expect(rig.call.caption, 'Okay,');
     rig.call.skip();
-    expect(rig.call.caption, '好的，我来详细说一说。');
+    expect(rig.call.caption, 'Okay, let me explain in detail.');
   });
 
   test('a knock is not a sentence', () async {
@@ -524,7 +524,7 @@ void main() {
     expect(rig.audio.calls, containsAllInOrder(['mute:true', 'speaker:false', 'callStop']));
   });
 
-  test('停顿多久算说完: the chosen one opens the call; a change reaches the microphone at once', () async {
+  test('How long a pause counts as finished: the chosen one opens the call; a change reaches the microphone at once', () async {
     final rig = _Rig(pause: CallPause.normal);
     await rig.call.start();
     expect(rig.audio.calls, contains('callStart:pause=normal'));
@@ -536,17 +536,17 @@ void main() {
     expect(rig.audio.calls.where((c) => c.startsWith('callPause:')), ['callPause:patient']);
   });
 
-  test('耐心: a short 嗯嗯 over her, arriving after the longer pause, does not stop her', () async {
+  test('Patience: a short Mm-hmm over her, arriving after the longer pause, does not stop her', () async {
     final rig = _Rig(confirmAfter: const Duration(milliseconds: 60), pause: CallPause.patient);
     await rig.call.start();
     await rig.say();
-    rig.conversation.reply('一段很长的回答。');
+    rig.conversation.reply('A very long answer.');
     rig.outs.single.emit(const SpeechOutStarted());
     rig.audio.emit(const SpeechStart(over: true));
-    // Past confirmAfter, within 耐心's extra second: still waiting for the words.
+    // Past confirmAfter, within Patient's extra second: still waiting for the words.
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(rig.outs.single.stopped, isFalse);
-    rig.cloud.text = '嗯嗯';
+    rig.cloud.text = 'Mm-hmm';
     rig.audio.emit(Utterance(_Rig.second, const Duration(seconds: 1)));
     await pumpEventQueue();
     expect(rig.outs.single.stopped, isFalse);
@@ -554,11 +554,11 @@ void main() {
     rig.call.hangUp();
   });
 
-  test('changed to 耐心 while talking over her: the confirmation waits the longer pause too', () async {
+  test('changed to Patience while talking over her: the confirmation waits the longer pause too', () async {
     final rig = _Rig(confirmAfter: const Duration(milliseconds: 150));
     await rig.call.start();
     await rig.say();
-    rig.conversation.reply('一段很长的回答。');
+    rig.conversation.reply('A very long answer.');
     rig.outs.single.emit(const SpeechOutStarted());
     rig.audio.emit(const SpeechStart(over: true));
     rig.call.setPause(CallPause.patient);
@@ -571,7 +571,7 @@ void main() {
     final rig = _Rig();
     await rig.call.start();
     await rig.say();
-    rig.conversation.reply('一段很长的回答。');
+    rig.conversation.reply('A very long answer.');
     rig.outs.single.emit(const SpeechOutStarted());
     rig.call.skip();
     expect(rig.outs.single.stopped, isTrue);
@@ -583,18 +583,18 @@ void main() {
     final rig = _Rig();
     await rig.call.start();
     await rig.say();
-    rig.conversation.reply('北京晴，');
+    rig.conversation.reply('Beijing is sunny,');
     expect(rig.call.phase, CallPhase.thinking);
     rig.call.skip();
     expect(rig.outs.single.stopped, isTrue);
     expect(rig.call.phase, CallPhase.listening);
-    rig.conversation.reply('北京晴，最高二十度。', done: true);
-    expect(rig.outs.single.added, ['北京晴，']);
+    rig.conversation.reply('Beijing is sunny, with a high of twenty degrees.', done: true);
+    expect(rig.outs.single.added, ['Beijing is sunny,']);
 
     // Before any text: none comes to her voice either.
     await rig.say();
     rig.call.skip();
-    rig.conversation.reply('好的。', done: true);
+    rig.conversation.reply('Okay.', done: true);
     expect(rig.outs, hasLength(1));
     expect(rig.call.phase, CallPhase.listening);
     expect(rig.conversation.interrupts, 0);
@@ -610,32 +610,32 @@ void main() {
     rig.call.skip();
     gate.complete();
     await pumpEventQueue();
-    expect(rig.conversation.sent.single, endsWith('今天天气怎么样'));
+    expect(rig.conversation.sent.single, endsWith('How is the weather today'));
     expect(rig.call.phase, CallPhase.listening);
-    rig.conversation.reply('晴。', done: true);
+    rig.conversation.reply('Sunny.', done: true);
     expect(rig.outs, isEmpty);
     expect(rig.call.phase, CallPhase.listening);
 
     // The next one is read again.
     rig.cloud.wait = null;
     await rig.say();
-    rig.conversation.reply('好的。');
+    rig.conversation.reply('Okay.');
     expect(rig.outs, hasLength(1));
     rig.call.hangUp();
   });
 
   test('background call keeps listening and speaking when app is backgrounded', () async {
-    final rig = _Rig(background: true, title: '周末讨论');
+    final rig = _Rig(background: true, title: 'Weekend discussion');
     await rig.call.start();
     expect(rig.call.backgroundActive, isTrue);
     expect(rig.audio.calls, contains('callStart:background=true'));
-    expect(rig.audio.calls, contains('callStart:title=周末讨论'));
+    expect(rig.audio.calls, contains('callStart:title=Weekend discussion'));
 
     rig.call.backgrounded();
     expect(rig.call.phase, CallPhase.listening);
     await rig.say();
-    expect(rig.conversation.sent.single, endsWith('今天天气怎么样'));
-    rig.conversation.reply('晴天。', done: true);
+    expect(rig.conversation.sent.single, endsWith('How is the weather today'));
+    rig.conversation.reply('Sunny.', done: true);
     rig.outs.single
       ..emit(const SpeechOutStarted())
       ..emit(const SpeechOutDone());

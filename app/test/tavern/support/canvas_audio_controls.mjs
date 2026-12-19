@@ -43,7 +43,7 @@ function now() {
   return messages.filter(m => m.type === 'audioNow').at(-1).now;
 }
 const states = { empty: now() };
-const track = unnamed ? { url: 'https://example.test/' } : { title: '雨声', url: 'rain.ogg' };
+const track = unnamed ? { url: 'https://example.test/' } : { title: 'Rain sound', url: 'rain.ogg' };
 page.playAudio('bgm', track);
 assert.equal(page.getCurrentAudio('bgm').playing, true);
 page.replaceAudioList('bgm', []);

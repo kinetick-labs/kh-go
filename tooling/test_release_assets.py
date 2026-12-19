@@ -42,7 +42,7 @@ FAKE_GH = """#!{python}
 import json, os, shutil, sys
 args = sys.argv[1:]
 open(os.environ["FAKE_LOG"], "a").write(" ".join(args) + "\\n")
-assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "ccch1mneyyy/dsh-go", args
+assert args[:1] == ["release"] and args[args.index("--repo") + 1] == "kinetick-labs/kh-go", args
 if args[1] == "list":
     print(os.environ["FAKE_RELEASES"])
 elif args[1] == "download":
@@ -126,7 +126,7 @@ class ReleaseBuildTest(unittest.TestCase):
             for value in (
                 r"C:\\Users\\用户\\u1234\\Android SDK",
                 r"C\:\\Users\\\u7528\u6237\\u1234\\Android SDK",
-                "C:/Users/用户/u1234/Android SDK",
+                "C:/Users/user/u1234/Android SDK",
             ):
                 expected = sdk if "\\" in value else value
                 with self.subTest(value=value):
@@ -178,19 +178,19 @@ class ReleaseBuildTest(unittest.TestCase):
             check_abis("arm64", ["lib/arm64-v8a/"])
 
     def test_badging_line(self):
-        line = ("package: name='io.github.ccch1mneyyy.dsh_app' versionCode='10251234' versionName='1.2.0-beta.1' "
+        line = ("package: name='com.kineticklabs.khgo' versionCode='10251234' versionName='1.2.0-beta.1' "
                 "platformBuildVersionName='16'\nminSdkVersion:'26'\n")
         m = BADGING_RE.search(line)
         self.assertEqual((m.group(1), m.group(2)), ("10251234", "1.2.0-beta.1"))
-        self.assertEqual(PACKAGE_RE.search(line).group(1), "io.github.ccch1mneyyy.dsh_app")
+        self.assertEqual(PACKAGE_RE.search(line).group(1), "com.kineticklabs.khgo")
 
     def test_package_matches_channel(self):
-        check_package("release", "arm64", "io.github.ccch1mneyyy.dsh_app")
-        check_package("run", "arm64", "io.github.ccch1mneyyy.dsh_app.run")
-        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.ccch1mneyyy.dsh_app.run'"):
-            check_package("run", "arm64", "io.github.ccch1mneyyy.dsh_app")
-        with self.assertRaisesRegex(ReleaseError, "expected 'io.github.ccch1mneyyy.dsh_app'"):
-            check_package("release", "arm64", "io.github.ccch1mneyyy.dsh_app.run")
+        check_package("release", "arm64", "com.kineticklabs.khgo")
+        check_package("run", "arm64", "com.kineticklabs.khgo.run")
+        with self.assertRaisesRegex(ReleaseError, "expected 'com.kineticklabs.khgo.run'"):
+            check_package("run", "arm64", "com.kineticklabs.khgo")
+        with self.assertRaisesRegex(ReleaseError, "expected 'com.kineticklabs.khgo'"):
+            check_package("release", "arm64", "com.kineticklabs.khgo.run")
 
     def test_run_patch_prefix_and_local_cache(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -198,15 +198,15 @@ class ReleaseBuildTest(unittest.TestCase):
             out = root / "out"
             cache = root / "run-cache"
             out.mkdir()
-            old = apk(root / "dsh-run-1.6.2-run.1-arm64.apk", 1)
-            new = apk(root / "dsh-run-1.6.2-run.2-arm64.apk", 2, libapp_seed=1)
+            old = apk(root / "kh-run-1.6.2-run.1-arm64.apk", 1)
+            new = apk(root / "kh-run-1.6.2-run.2-arm64.apk", 2, libapp_seed=1)
             remember_run_apk(cache, old, keep=2)
             found = cached_run_apks(cache, sha(new), 3)
             self.assertEqual([p.name for p in found], [old.name])
             with contextlib.redirect_stdout(io.StringIO()):
-                patch = patch_from(old, "1.6.2-run.1+12052100", new, "1.6.2-run.2", out, prefix="dsh-run")
+                patch = patch_from(old, "1.6.2-run.1+12052100", new, "1.6.2-run.2", out, prefix="kh-run")
             self.assertIsNotNone(patch)
-            self.assertEqual(patch["name"], "dsh-run-1.6.2-run.2-from-1.6.2-run.1-arm64.dshdelta")
+            self.assertEqual(patch["name"], "kh-run-1.6.2-run.2-from-1.6.2-run.1-arm64.dshdelta")
 
     def test_same_version_name_delta_bases_get_distinct_filenames(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -224,13 +224,13 @@ class ReleaseBuildTest(unittest.TestCase):
             patches = []
             with contextlib.redirect_stdout(io.StringIO()):
                 for old, old_name, old_code, _, label in labeled:
-                    p = patch_from(old, f"{old_name}+{old_code}", new, "1.6.2-run.2", out, prefix="dsh-run", from_label=label)
+                    p = patch_from(old, f"{old_name}+{old_code}", new, "1.6.2-run.2", out, prefix="kh-run", from_label=label)
                     self.assertIsNotNone(p)
                     patches.append(p)
             names = [p["name"] for p in patches]
             self.assertEqual(names, [
-                "dsh-run-1.6.2-run.2-from-1.6.2-run.1-12052101-arm64.dshdelta",
-                "dsh-run-1.6.2-run.2-from-1.6.2-run.1-12052102-arm64.dshdelta",
+                "kh-run-1.6.2-run.2-from-1.6.2-run.1-12052101-arm64.dshdelta",
+                "kh-run-1.6.2-run.2-from-1.6.2-run.1-12052102-arm64.dshdelta",
             ])
             for p in patches:
                 disk = out / p["name"]
@@ -248,7 +248,7 @@ class DeltaTest(unittest.TestCase):
         old, new = apk(self.dir / "old.apk", 1), apk(self.dir / "new.apk", 2, libapp_seed=1)
         with contextlib.redirect_stdout(io.StringIO()):
             patch = patch_from(old, "1.0.7+10311844", new, "1.0.8", self.dir / "out")
-        name = "dsh-go-1.0.8-from-1.0.7-arm64.dshdelta"
+        name = "kh-go-1.0.8-from-1.0.7-arm64.dshdelta"
         path = self.dir / "out" / name
         self.assertEqual(patch, {"from": sha(old), "fromVersion": "1.0.7+10311844", "name": name, "size": path.stat().st_size, "sha256": sha(path)})
         self.assertLess(patch["size"], 0.1 * new.stat().st_size)
@@ -326,7 +326,7 @@ class PublishedTest(unittest.TestCase):
     def release(self, tag, sums_for=None):
         folder = self.assets / tag
         folder.mkdir(parents=True)
-        name = f"dsh-go-{tag[1:]}-arm64.apk"
+        name = f"kh-go-{tag[1:]}-arm64.apk"
         path = apk(folder / name, 7)
         (folder / "SHA256SUMS").write_text(f"{sums_for or sha(path)}  {name}\n")
         return path
@@ -343,7 +343,7 @@ class PublishedTest(unittest.TestCase):
         original = self.release("v1.0.7")
         cache = self.dir / "cache"
         got = published_apk("v1.0.7", cache)
-        self.assertEqual(got, cache / "v1.0.7" / "dsh-go-1.0.7-arm64.apk")
+        self.assertEqual(got, cache / "v1.0.7" / "kh-go-1.0.7-arm64.apk")
         self.assertEqual(got.read_bytes(), original.read_bytes())
         self.assertEqual(published_apk("v1.0.7", cache), got)
         self.assertEqual(self.log.read_text().count("release download v1.0.7"), 1)

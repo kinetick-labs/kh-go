@@ -236,10 +236,10 @@ test('direct shell file and stdin argv route before the virtual interpreter read
 test('installed guest tool description does not advertise virtual Linux limitations', async t => {
   const { ctx } = await setup(t);
   const description = ctx.tools.get('bash').description;
-  assert.match(description, /默认整段在 Linux/);
+  assert.match(description, /by default the whole segment runs in Linux/);
   assert.match(description, /Alpine ash/);
-  assert.doesNotMatch(description, /iOS 本机使用虚拟 shell/);
-  assert.doesNotMatch(description, /没有系统进程、PTY、Python 或 WASM/);
+  assert.doesNotMatch(description, /iOS uses a virtual shell on-device/);
+  assert.doesNotMatch(description, /no system processes, PTY, Python, or WASM/);
 });
 
 test('without a guest, full-access preserves the existing virtual backend', async t => {
@@ -250,7 +250,7 @@ test('without a guest, full-access preserves the existing virtual backend', asyn
   assert.equal(await readFile(join(work, 'output'), 'utf8'), 'virtual');
   assert.equal(requests.length, 0);
   assert.equal(ctx.subprocess.guestMetadata, null);
-  assert.match(ctx.tools.get('bash').description, /iOS 本机使用虚拟 shell/);
+  assert.match(ctx.tools.get('bash').description, /iOS uses a virtual shell on-device/);
 });
 
 for (const mode of ['read-only', 'workspace-write', 'danger-full-access']) {
@@ -262,7 +262,7 @@ for (const mode of ['read-only', 'workspace-write', 'danger-full-access']) {
     t.after(off);
     const running = execute('echo persistent > /etc/test-root-grant', { linux_root_write: 'Test one persistent Linux change.' });
     const question = await asked.promise;
-    assert.match(question.reason, /仅本次命令/);
+    assert.match(question.reason, /This command only/);
     assert.equal(requests.length, 0);
     assert.equal(ctx.subprocess.backend.prepared.size, 0);
     answer.resolve('allowed-once');
@@ -399,7 +399,7 @@ test('guest workdir aliases resolve before one-call Linux root approval', { time
   t.after(off);
   const running = execute('pwd', { workdir: '/workspace/project', linux_root_write: 'Test one-call Linux root permission.' });
   const question = await asked.promise;
-  assert.match(question.reason, /仅本次命令/);
+  assert.match(question.reason, /This command only/);
   assert.equal(requests.length, 0);
   answer.resolve('allowed-once');
   const result = await running;

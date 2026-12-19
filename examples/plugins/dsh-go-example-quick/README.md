@@ -1,57 +1,57 @@
 # dsh-go-example-quick
 
-[English](README.en.md) | 中文
+English | [Chinese](README.md)
 
-一个 dsh-go 原生插件示例：输入框上方两个胶囊，助手消息长按菜单里两项。
+A dsh-go native plugin example: two capsules above the composer and two items in a reply's long-press menu.
 
-| 位置 | 项 | 做什么 | 怎么实现 |
+| Where | Item | Does | How |
 |---|---|---|---|
-| 胶囊 | 总结 | 把「总结上面的对话，列三条要点。」放进输入框 | 清单里的静态 `effect`，App 直接执行，没有宿主代码 |
-| 胶囊 | 译成英文 | 用你在 DSH 里设的默认模型翻译剪贴板，译文放进输入框 | invoke → **延后效果**：先显示「正在翻译」，最多 60 秒后插入译文；主机没有模型服务时，改为把「请翻译……」放进输入框 |
-| 消息菜单 | 复制为 Markdown | 这条回复去掉原生卡片（` ```dsh-ui `）后复制 | invoke → `copy` + `toast` |
-| 消息菜单 | 存进笔记 | 这条回复追加到对话工作目录的 `notes/今天.md` | invoke → 宿主上写文件 → `toast` |
+| Capsule | Summarize | Puts "Summarize the conversation above and list three key points." into the composer | A static `effect` in the manifest; the app runs it, no host code |
+| Capsule | To English | Translates the clipboard with your default KH Go model and puts the English into the composer | invoke → **deferred result**: shows "Translating", inserts the translation up to 60 s later; on a host without a model service it inserts a translation request instead |
+| Reply menu | Copy as MD | Copies the reply without its native cards (` ```dsh-ui `) | invoke → `copy` + `toast` |
+| Reply menu | Save note | Appends the reply to `notes/<today>.md` in the chat's working directory | invoke → writes on the host → `toast` |
 
-所有动作都不自动发送：放进输入框的东西由你自己点发送。
+Nothing is sent automatically: what goes into the composer waits for you to tap Send.
 
-`wants: ["clipboard", "message"]`：点「译成英文」时附带剪贴板，点消息菜单时附带那条回复的正文。App 在第一次点按前问一次，你不同意就不附带。「译成英文」会用掉一次模型调用的额度。
+`wants: ["clipboard", "message"]`: To English carries the clipboard, the reply menu carries that reply's text. The app asks once before the first tap; say no and nothing is attached. To English uses one model call of your quota.
 
-## 安装
+## Install
 
-只在装了 dsh-go 桥接的主机上显示（手机本机引擎自带）。需要 DSH 0.2.1-rc.2 及以上。
+Shows on hosts with the dsh-go bridge (the on-device engine ships it). Requires KH Go 0.2.1-rc.2 or later.
 
 ```sh
-dsh plugin --profile web add /绝对路径/dsh-go-example-quick
+dsh plugin --profile web add /absolute/path/to/dsh-go-example-quick
 ```
 
-手机本机引擎：把文件夹放进本机环境（例如 `/root/.dsh/dsh-go/plugins/`，重置引擎时保留），在 App 的「终端」里执行。卸载：`dsh plugin --profile web remove dsh-go-example-quick`。
+On-device engine: put the folder inside the on-device environment (e.g. `/root/.dsh/dsh-go/plugins/`, kept when the engine is reset) and run the command in the app's Terminal. Uninstall: `dsh plugin --profile web remove dsh-go-example-quick`.
 
-## 怎么做的
+## How it works
 
-| 文件 | 作用 |
+| File | Role |
 |---|---|
-| `package.json` 的 `dshGo` | 两个胶囊（一个带静态 `effect`）、两个菜单项、`wants` |
-| `lib/index.js` | `ctx.inject(['dshGo'], …)` 里注册三个 `on(id)` |
-| `lib/actions.js` | 三个处理函数：返回效果（简写）或延后效果 |
-| `lib/model.js` | 用 DSH 的 `agentDefaultModel` 和 `llm` 服务发一次无历史、无工具的模型调用，响应 `signal` 取消 |
+| `package.json` → `dshGo` | Two capsules (one with a static `effect`), two menu items, `wants` |
+| `lib/index.js` | Registers three `on(id)` handlers inside `ctx.inject(['dshGo'], …)` |
+| `lib/actions.js` | The three handlers: effects (shorthand) or a deferred result |
+| `lib/model.js` | One history-free, tool-free model call through KH Go's `agentDefaultModel` and `llm` services, cancelled by `signal` |
 
-延后效果的写法：
+A deferred result:
 
 ```js
 return {
-  pending: { label: '正在翻译', timeoutMs: 60_000 },
+  pending: { label: 'Translating', timeoutMs: 60_000 },
   result: async (signal) => ({ insert: await model.complete(text, signal) }),
 }
 ```
 
-结果里只能放 `insert`、`copy`、`toast`、`patch`；用户取消、超时、断开时 `signal` 触发，结果作废。详见 [`docs/plugins/actions.md`](../../../docs/plugins/actions.md)。
+The result may carry only `insert`, `copy`, `toast` and `patch`; cancel, timeout or disconnect fire `signal` and void the result. See [`docs/plugins/actions.md`](../../../docs/plugins/actions.md).
 
-## 自查
+## Check
 
 ```sh
-npm test                       # 用 sdk/plugin-kit 的测试宿主跑，含延后效果的完成、失败、取消
+npm test                       # against the sdk/plugin-kit test host, incl. deferred done / failed / cancelled
 npm run check -- --load
 ```
 
-## 许可
+## License
 
-MIT © DSH-TUI (ccch1mneyyy)
+MIT © KH Go-TUI (ccch1mneyyy)

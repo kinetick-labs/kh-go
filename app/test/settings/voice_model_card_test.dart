@@ -71,9 +71,9 @@ const states = <String, VoiceModelState>{
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
-  // The card sits below 朗读 and the recognition choices: in view before the picture.
+  // The card sits below Read aloud and the recognition choices: in view before the picture.
   Future<void> toCard(WidgetTester tester) async {
     final card = find.byKey(const ValueKey('voice-model-card'));
     await tester.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
@@ -132,7 +132,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final card = find.byKey(const ValueKey('voice-model-card'));
-    // Below 朗读 and the recognition choices: not built until scrolled to.
+    // Below Read aloud and the recognition choices: not built until scrolled to.
     await tester.scrollUntilVisible(card, 200, scrollable: find.byType(Scrollable).first);
     await tester.ensureVisible(card);
     await tester.pumpAndSettle();
@@ -204,9 +204,9 @@ void main() {
     final model = await pumpCard(tester, states['absent']!, metered: true);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
     await tester.pumpAndSettle();
-    expect(find.text('用移动数据下载？'), findsOneWidget);
-    expect(find.text('语音模型约 241 MB，会使用移动数据流量。'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('Download over mobile data?'), findsOneWidget);
+    expect(find.text('The voice model is about 241 MB and will use mobile data.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(model.actions, isEmpty);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
@@ -224,17 +224,17 @@ void main() {
     expect(model.actions, ['download']);
   });
 
-  testWidgets('a partly downloaded model offers 继续下载 with what is left', (tester) async {
+  testWidgets('a partly downloaded model offers Continue Download with what is left', (tester) async {
     final model = await pumpCard(
       tester,
       const VoiceModelState(status: VoiceModelStatus.absent, doneBytes: 141000000),
       metered: true,
     );
-    expect(find.text('继续下载'), findsOneWidget);
-    expect(find.text('141 MB / 241 MB'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('141 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-download')));
     await tester.pumpAndSettle();
-    expect(find.text('语音模型约 100 MB，会使用移动数据流量。'), findsOneWidget);
+    expect(find.text('The voice model is about 100 MB and will use mobile data.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-metered-ok')));
     await tester.pumpAndSettle();
     expect(model.actions, ['download']);
@@ -244,7 +244,7 @@ void main() {
     final model = await pumpCard(tester, states['ready']!);
     await tester.tap(find.byKey(const ValueKey('voice-model-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('删除语音模型？'), findsOneWidget);
+    expect(find.text('Delete the voice model?'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-delete-ok')));
     await tester.pumpAndSettle();
     expect(model.actions, ['delete']);
@@ -260,7 +260,7 @@ void main() {
         testApp(const VoiceSettingsPage(), overrides: [voiceModelProvider.overrideWith(() => model)]),
       );
       await tester.pumpAndSettle();
-      // Below 朗读 and the recognition choices: built once scrolled to.
+      // Below Read aloud and the recognition choices: built once scrolled to.
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('voice-model-delete')),
         200,
@@ -273,22 +273,22 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('voice-model-delete-ok')));
       await tester.pumpAndSettle();
       expect(model.actions, ['delete']);
-      expect(find.text('下载还在停止，请稍后再删'), stopping ? findsOneWidget : findsNothing);
-      expect(find.text('没能删除语音模型，请重试'), stopping ? findsNothing : findsOneWidget);
+      expect(find.text('The download is still stopping. Delete again in a moment.'), stopping ? findsOneWidget : findsNothing);
+      expect(find.text('Couldn’t delete the voice model. Try again.'), stopping ? findsNothing : findsOneWidget);
     });
   }
 
   testWidgets('cancel goes straight to the controller', (tester) async {
     final model = await pumpCard(tester, states['downloading']!);
     expect(find.text('44%'), findsOneWidget);
-    expect(find.text('108 MB / 241 MB'), findsOneWidget);
+    expect(find.text('108 MB of 241 MB'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-cancel')));
     expect(model.actions, ['cancel']);
   });
 
   testWidgets('a failure says why and retries in one tap', (tester) async {
     final model = await pumpCard(tester, states['failed']!, metered: false);
-    expect(find.text('网络连接失败'), findsOneWidget);
+    expect(find.text('Couldn’t reach the download source'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-retry')));
     await tester.pumpAndSettle();
     expect(model.actions, ['download']);
@@ -296,7 +296,7 @@ void main() {
 
   testWidgets('waiting for the engine with a download asked for offers cancel', (tester) async {
     final model = await pumpCard(tester, const VoiceModelState(status: VoiceModelStatus.waiting, wanted: true));
-    expect(find.text('下载会在引擎启动后开始'), findsOneWidget);
+    expect(find.text('The download starts once the engine is running'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('voice-model-cancel')));
     expect(model.actions, ['cancel']);
   });
@@ -316,7 +316,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('当前引擎不支持语音模型'), findsOneWidget);
+    expect(find.text('This engine has no voice model'), findsOneWidget);
     expect(find.byKey(const ValueKey('voice-model-actions')), findsNothing);
   });
 }

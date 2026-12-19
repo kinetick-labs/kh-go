@@ -21,8 +21,8 @@ void main() {
         'ok': true,
         'value': {
           'hosts': [
-            {'handle': 'ssh:work', 'displayName': '工作主机'},
-            {'handle': 'ssh:lab', 'displayName': '实验室'},
+            {'handle': 'ssh:work', 'displayName': 'Work host'},
+            {'handle': 'ssh:lab', 'displayName': 'Laboratory'},
           ],
           'selection': null,
         },
@@ -31,7 +31,7 @@ void main() {
     final client = await connect();
     final state = (await client.execHostState('s1'))!;
     expect(state.hosts.map((e) => e.handle), ['ssh:work', 'ssh:lab']);
-    expect(state.hosts.first.displayName, '工作主机');
+    expect(state.hosts.first.displayName, 'Work host');
     expect(state.selection, isNull);
     host.handlers['execHostOption/state'] = (_) => {
       'ok': true,

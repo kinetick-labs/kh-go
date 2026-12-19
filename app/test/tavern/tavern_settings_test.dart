@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/test_fonts.dart';
 
 void main() {
-  testWidgets('酒馆设置 keeps the model and thinking', (tester) async {
+  testWidgets('Tavern settings keeps the model and thinking', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('未填'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
     await tester.tap(find.text('V4 Pro'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-thinking')));

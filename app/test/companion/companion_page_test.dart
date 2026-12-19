@@ -237,7 +237,7 @@ List<Override> get _hostRoom => [
 ];
 
 /// Skipped, product divergence: a map handoff whose scope the person left
-/// for an unrelated page still shows 查看地址 when they come back. The Agent's
+/// for an unrelated page still shows View address when they come back. The Agent's
 /// map_open calls ui.accepted (adding the pill) when the task is created,
 /// before mapHandoff.execute; the old Page only presented a map result if the
 /// window and handoff generation were still current at the end.
@@ -252,7 +252,7 @@ const _receiptsCall = (
     'afterExit': 'continue',
     'allowQueue': true,
     'deadlineTime': '20:00',
-    'outputName': '差旅小表.xlsx',
+    'outputName': 'Travel expenses table.xlsx',
   },
 );
 
@@ -382,7 +382,7 @@ class _RecordingInitiative extends CompanionInitiative {
 }
 
 /// Her invitation to rest (companion_invite_test.dart drives the same one).
-const _inviteText = '要不要陪我在软垫上歇一会儿？';
+const _inviteText = 'Rest on the cushion with me for a bit?';
 
 String _sse(List<String> words, {bool end = true}) => [
   for (final text in words)
@@ -583,7 +583,7 @@ class _AgentModel {
   /// previous round's results (for an ID it read first).
   factory _AgentModel.script(
     List<(String name, Object input)> Function(String said) plan, {
-    String reply = '嗯。',
+    String reply = 'Mm.',
     Map<String, String> replies = const {},
   }) => _AgentModel((index, body) {
     // Memory upkeep shares the client: it may change nothing and end.
@@ -627,7 +627,7 @@ class _AgentModel {
 /// not connected, so only originals saved earlier can be chosen. For [said]
 /// it asks once for [call]; after the real tool result it ends with
 /// [failureLine] when that result is the actual selection_cancelled failure
-/// (nothing saved to choose), or a plain 嗯。 once the task was accepted.
+/// (nothing saved to choose), or a plain Mm. once the task was accepted.
 /// Memory upkeep also offers tools, so it is told apart by its maintenance
 /// JSON envelope and answered with an ordinary end_turn.
 class _OfflineTaskModel {
@@ -661,13 +661,13 @@ class _OfflineTaskModel {
 
   List<Map<String, Object?>> _problem(String what) {
     problems.add(what);
-    return _wordsTurn('出了点问题。');
+    return _wordsTurn('Something went wrong.');
   }
 
   List<Map<String, Object?>> _answer(int index, Map<String, Object?> body) {
     if (_isMaintenance(body)) {
       maintenance.add(body);
-      return _wordsTurn('这轮没有新增记忆。');
+      return _wordsTurn('No new memories this round.');
     }
     ordinary.add(body);
     final turn = _turnOf(body);
@@ -692,7 +692,7 @@ class _OfflineTaskModel {
       return _problem('original task not accepted: $result');
     }
     // Accepted only: the offline computer has not run anything yet.
-    return _wordsTurn('嗯。');
+    return _wordsTurn('Mm.');
   }
 
   /// The one tool result her second round carried back.
@@ -729,13 +729,13 @@ void main() {
         _app(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: '鲸鱼娘', activity: CompanionActivity.thinking),
+              child: CompanionNamePlate(name: 'Whale Girl', activity: CompanionActivity.thinking),
             ),
           ),
         ),
       );
-      expect(find.text('鲸鱼娘'), findsOneWidget);
-      expect(find.text('在想'), findsOneWidget);
+      expect(find.text('Whale Girl'), findsOneWidget);
+      expect(find.text('Thinking'), findsOneWidget);
     });
 
     testWidgets('the composer offers the one action that makes sense', (tester) async {
@@ -753,7 +753,7 @@ void main() {
               return CompanionComposer(
                 input: input,
                 focus: focus,
-                hint: '和她说点什么',
+                hint: 'Say something to her',
                 running: running,
                 busy: false,
                 listening: false,
@@ -768,20 +768,20 @@ void main() {
       );
 
       await tester.pumpWidget(composer());
-      await tester.tap(find.bySemanticsLabel('语音'));
+      await tester.tap(find.bySemanticsLabel('Voice'));
       await tester.pumpAndSettle();
       expect(voiced, 1);
 
       await tester.pumpWidget(composer(running: true));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('让她停下'));
+      await tester.tap(find.bySemanticsLabel('Ask her to stop'));
       await tester.pumpAndSettle();
       expect(stopped, 1);
 
-      input.text = '你好';
+      input.text = 'Hello';
       await tester.pumpWidget(composer(running: true));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('发送'));
+      await tester.tap(find.bySemanticsLabel('Send'));
       await tester.pumpAndSettle();
       expect(sent, 1);
     });
@@ -794,7 +794,7 @@ void main() {
           Scaffold(
             body: Align(
               alignment: Alignment.bottomCenter,
-              child: CompanionSpeech(text: '很长的一段话。' * 200),
+              child: CompanionSpeech(text: 'A very long message.' * 200),
             ),
           ),
         ),
@@ -816,7 +816,8 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"Whale Girl"}');
+      File('${root.path}/pack/.companion-character.json').writeAsStringSync('{"schema":1,"key":"builtin:companion/whale-girl"}');
       return CompanionPackStore(root);
     }
 
@@ -969,10 +970,10 @@ void main() {
       // The pack check is real file work: wait for the setup screen itself.
       await _until2(
         tester,
-        () => find.text('把她接回家').evaluate().length == 1 && find.text('导入素材包').evaluate().length == 1,
+        () => find.text('Bring her home').evaluate().length == 1 && find.text('Import asset pack').evaluate().length == 1,
       );
-      expect(find.text('把她接回家'), findsOneWidget);
-      expect(find.text('导入素材包'), findsOneWidget);
+      expect(find.text('Bring her home'), findsOneWidget);
+      expect(find.text('Import asset pack'), findsOneWidget);
     });
 
     testWidgets('a full restart cancelled by a roster switch does not report an old error in the new room', (
@@ -982,12 +983,12 @@ void main() {
       final pack = CompanionPackStore(root, expectedRuntime: workshopRuntimeDigest());
       await settleMixed(
         tester,
-        pack.install(workshopZip(root, {...workshopRuntime(), ...workshopCharacter(name: '角色 B')}).path),
+        pack.install(workshopZip(root, {...workshopRuntime(), ...workshopCharacter(name: 'Character B')}).path),
       );
       final bKey = (await settleMixed(tester, pack.characterKey()))!;
       await settleMixed(
         tester,
-        pack.install(workshopZip(root, {...workshopRuntime(), ...workshopCharacter(name: '角色 A')}).path),
+        pack.install(workshopZip(root, {...workshopRuntime(), ...workshopCharacter(name: 'Character A')}).path),
       );
       final aKey = (await settleMixed(tester, pack.characterKey()))!;
       expect(aKey, isNot(bKey));
@@ -1065,7 +1066,7 @@ void main() {
         id: sourceId,
         sessionId: phone,
         role: 'assistant',
-        text: '角色 A 清空前的屏幕原话。',
+        text: 'Character A’s original on-screen line before clearing.',
         saidAtUtc: now,
         offsetMinutes: 0,
         characterId: character,
@@ -1104,11 +1105,11 @@ void main() {
       );
       await tester.tap(find.byIcon(AppIcons.more));
       await _settle(tester);
-      await tester.ensureVisible(find.text('清空对话'));
+      await tester.ensureVisible(find.text('Start over'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清空对话'));
+      await tester.tap(find.text('Start over'));
       await _settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '清空对话'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
       await settleMixed(tester, archiveEntered.future);
       expect(archiveRequests.single, {'sessionId': first.sessionId, 'stopActivity': false});
 
@@ -1117,7 +1118,7 @@ void main() {
       expect(db.select('SELECT id FROM memory_characters WHERE source_key=?', [bKey]), isEmpty);
       await tester.tap(find.byIcon(AppIcons.more));
       final bRow = find.byWidgetPredicate(
-        (widget) => widget is CompanionRosterRow && widget.name == '角色 B' && !widget.active,
+        (widget) => widget is CompanionRosterRow && widget.name == 'Character B' && !widget.active,
       );
       await _until2(tester, () => bRow.evaluate().isNotEmpty);
       await tester.ensureVisible(bRow);
@@ -1133,7 +1134,7 @@ void main() {
       stageEvents!.onReady();
       await _until2(
         tester,
-        () => find.byWidgetPredicate((widget) => widget is CompanionNamePlate && widget.name == '角色 B').evaluate().isNotEmpty,
+        () => find.byWidgetPredicate((widget) => widget is CompanionNamePlate && widget.name == 'Character B').evaluate().isNotEmpty,
       );
       expect(tester.state(find.byType(CompanionPage)), same(page));
       expect((await settleMixed(tester, pack.characterIdentity())).key, bKey);
@@ -1201,10 +1202,10 @@ void main() {
       expect(permissionRequests, 1);
       expect(find.byType(EditableText), findsOneWidget);
       final attachment = tester.widget<InputChip>(find.byType(InputChip));
-      expect(find.text('已附当前页面文字'), findsOneWidget);
+      expect(find.text('Page text attached'), findsOneWidget);
       attachment.onDeleted!();
       await tester.pump();
-      expect(find.text('已附当前页面文字'), findsNothing);
+      expect(find.text('Page text attached'), findsNothing);
       await tester.pumpWidget(_app(const SizedBox()));
       await _settle(tester);
     });
@@ -1229,23 +1230,23 @@ void main() {
       final stage = await _stageUp(tester, () => stageEvents);
       stage.onReady();
       await _until2(tester, () => find.byType(EditableText).evaluate().isNotEmpty);
-      await tester.enterText(find.byType(EditableText), '还没发的话');
+      await tester.enterText(find.byType(EditableText), 'Unsent message');
       final room = tester.state(find.byType(CompanionPage));
       // A page she opened over her room, as her tasks or her own page are.
       unawaited(
         Navigator.of(tester.element(find.byType(CompanionPage))).push(
-          MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('她的任务'))),
+          MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Her task'))),
         ),
       );
       await _settle(tester);
-      expect(find.text('她的任务'), findsOneWidget);
+      expect(find.text('Her task'), findsOneWidget);
 
       ProviderScope.containerOf(home).read(launcherBridgeProvider).add(const OpenCompanionEntry(room: true));
       await _settle(tester);
-      expect(find.text('她的任务'), findsNothing);
+      expect(find.text('Her task'), findsNothing);
       expect(tester.state(find.byType(CompanionPage)), same(room));
       expect(ModalRoute.of(tester.element(find.byType(CompanionPage)))!.isCurrent, isTrue);
-      expect(find.text('还没发的话'), findsOneWidget);
+      expect(find.text('Unsent message'), findsOneWidget);
 
       // Already in front: nothing moves, no second room.
       ProviderScope.containerOf(home).read(launcherBridgeProvider).add(const OpenCompanionEntry(room: true));
@@ -1276,8 +1277,8 @@ void main() {
         };
       });
       try {
-        await tester.pumpWidget(_app(const Scaffold(body: Text('首页'))));
-        final home = tester.element(find.text('首页'));
+        await tester.pumpWidget(_app(const Scaffold(body: Text('Home'))));
+        final home = tester.element(find.text('Home'));
         final container = ProviderScope.containerOf(home);
         final voice = container.read(companionVoiceSettingsProvider.notifier);
         final saved = await settleMixed(tester, voice.ready());
@@ -1305,7 +1306,7 @@ void main() {
         await settleMixed(tester, readyEntered.future);
         // The stage is built after the Page has published its actual pack role.
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text("Hi, I'm Whale Girl. I live here now, nice to meet you.").evaluate().length == 1);
         releaseReady.complete(true);
         await settleMixed(tester, readyReturned.future);
         await tester.pump(); // Deliver the native reply through the Page's await.
@@ -1338,23 +1339,23 @@ void main() {
         ),
       );
       await _stageUp(tester, () => stageEvents);
-      expect(find.text('她正在游过来…'), findsOneWidget);
+      expect(find.text("She's swimming over…"), findsOneWidget);
 
       stageEvents!.onReady();
       // Her greeting waits on the real memory and keeper reads: wait for it.
-      await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
-      expect(find.text('鲸鱼娘'), findsOneWidget);
-      expect(find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。'), findsOneWidget);
+      await _until2(tester, () => find.text("Hi, I'm Whale Girl. I live here now, nice to meet you.").evaluate().length == 1);
+      expect(find.text('Whale Girl'), findsOneWidget);
+      expect(find.text("Hi, I'm Whale Girl. I live here now, nice to meet you."), findsOneWidget);
       expect(commands.map((c) => c.$1), containsAll(['emotion', 'action', 'say']));
-      expect(find.text('摸摸她的头试试'), findsNothing); // The greeting is showing.
+      expect(find.text('Try patting her head'), findsNothing); // The greeting is showing.
 
       stageEvents!.onTouch('tail', 'tap');
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.textContaining(RegExp('尾巴|好痒')), findsWidgets);
+      await _until2(tester, () => find.textContaining(RegExp('Tails|tickles|tail')).evaluate().isNotEmpty);
+      expect(find.textContaining(RegExp('Tails|tickles|tail')), findsWidgets);
 
       stageEvents!.onMood('sleeping');
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('睡着了'), findsOneWidget);
+      expect(find.text('Asleep'), findsOneWidget);
 
       // Leave cleanly: timers cancelled with the page.
       await tester.pumpWidget(_app(const SizedBox()));
@@ -1394,7 +1395,7 @@ void main() {
           final resolutions = <Future<DeepSeekSpeech?>>[];
           await tester.pumpWidget(
             _app(
-              const Scaffold(body: Text('首页')),
+              const Scaffold(body: Text('Home')),
               connectionOverride: activeConnectionProvider.overrideWith(
                 (ref) => AsyncData(ref.watch(_findConnectionProvider)),
               ),
@@ -1419,7 +1420,7 @@ void main() {
               ],
             ),
           );
-          final home = tester.element(find.text('首页'));
+          final home = tester.element(find.text('Home'));
           final container = ProviderScope.containerOf(home);
           final voice = container.read(companionVoiceSettingsProvider.notifier);
           final saved = await settleMixed(tester, voice.ready());
@@ -1449,7 +1450,7 @@ void main() {
           expect(await settleMixed(tester, Future.wait(resolutions.toList())), everyElement(isNull));
           await tester.pump();
           stage.onReady();
-          await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+          await _until2(tester, () => find.text("Hi, I'm Whale Girl. I live here now, nice to meet you.").evaluate().length == 1);
 
           container.read(_findConnectionProvider.notifier).connect(HostConnection(client: host.client, isLocal: true));
           await tester.pump();
@@ -1568,7 +1569,7 @@ void main() {
         await settleMixed(tester, Future.wait(started.toList()));
         await tester.pump();
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text("Hi, I'm Whale Girl. I live here now, nice to meet you.").evaluate().length == 1);
         stage.onTouch('tail', 'tap');
         await tester.pump();
         final line = tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text!;
@@ -1692,8 +1693,8 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.more));
       await _settle(tester);
-      await tester.ensureVisible(find.text('她的声音'));
-      await tester.tap(find.text('她的声音'));
+      await tester.ensureVisible(find.text('Her voice'));
+      await tester.tap(find.text('Her voice'));
       await _settle(tester);
       await tester.ensureVisible(find.byKey(const ValueKey('voice-source-deepseek')));
       await tester.tap(find.byKey(const ValueKey('voice-source-deepseek')));
@@ -1707,7 +1708,7 @@ void main() {
       await settleMixed(tester, resolverSettled.future);
       // The resolver's finally precedes Page's await continuation.
       await tester.pump();
-      await tester.tap(find.byTooltip('返回'));
+      await tester.tap(find.byTooltip('Back'));
       await _settle(tester);
 
       // This is the actual local touch response, not an Agent/model reply.
@@ -1757,17 +1758,17 @@ void main() {
       await _stageUp(tester, () => stageEvents);
       stageEvents!.onReady();
       // The bar comes with her room, once she's there.
-      await _until2(tester, () => find.text('和鲸鱼娘说点什么').evaluate().isNotEmpty);
+      await _until2(tester, () => find.text('Say something to Whale Girl').evaluate().isNotEmpty);
       await _settle(tester);
       // The bar has her page, so the room keeps no ⋯ of its own.
       expect(find.byIcon(AppIcons.more), findsNothing);
 
-      await tester.tap(find.text('记忆'));
+      await tester.tap(find.text('Memories'));
       await _until2(tester, () => find.byType(CompanionMemoryPage).evaluate().isNotEmpty);
-      expect(find.text('还没有记下什么'), findsOneWidget);
+      expect(find.text('Nothing saved yet'), findsOneWidget);
 
       // Her memory editor also opens the keyboard over the stored cards.
-      await tester.tap(find.byTooltip('添加'));
+      await tester.tap(find.byTooltip('Add'));
       await _settle(tester);
       expect(find.byType(TextFormField), findsOneWidget);
       final rebuilt = <Type>[];
@@ -1782,30 +1783,30 @@ void main() {
       }
       debugOnRebuildDirtyWidget = null;
       expect(rebuilt, isEmpty);
-      await tester.enterText(find.byType(TextFormField), '周末喜欢去海边散步');
-      await tester.tap(find.text('保存'));
+      await tester.enterText(find.byType(TextFormField), 'Likes walking by the sea on weekends');
+      await tester.tap(find.text('Save'));
       tester.view.resetViewInsets();
       await _until2(
         tester,
-        () => find.byType(AlertDialog).evaluate().isEmpty && find.text('周末喜欢去海边散步').evaluate().isNotEmpty,
+        () => find.byType(AlertDialog).evaluate().isEmpty && find.text('Likes walking by the sea on weekends').evaluate().isNotEmpty,
       );
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('还没有记下什么'), findsNothing);
+      expect(find.text('Nothing saved yet'), findsNothing);
       // The test has no home screen widget to clear: its notice goes first.
       await _until2(tester, () => find.byType(SnackBar).evaluate().isEmpty);
 
-      await tester.tap(find.text('交代'));
+      await tester.tap(find.text('Errands'));
       await _until2(tester, () => find.byType(CompanionTasksPage).evaluate().isNotEmpty);
 
-      await tester.tap(find.text('她').last);
-      await _until2(tester, () => find.text('她多主动').evaluate().isNotEmpty);
-      expect(find.text('她的声音'), findsOneWidget);
+      await tester.tap(find.text('Her').last);
+      await _until2(tester, () => find.text('How often she speaks up').evaluate().isNotEmpty);
+      expect(find.text('Her voice'), findsOneWidget);
 
       openAssistant();
       await _settle(tester);
       expect(find.byType(CompanionPage, skipOffstage: false), findsOneWidget);
-      expect(find.text('已附当前页面文字'), findsOneWidget);
-      expect(find.text('和鲸鱼娘说点什么'), findsOneWidget);
+      expect(find.text('Page text attached'), findsOneWidget);
+      expect(find.text('Say something to Whale Girl'), findsOneWidget);
 
       // The keyboard moves her room, and anything of hers (each update of a
       // reply too) builds the page again; the pages kept behind it (which
@@ -1855,7 +1856,7 @@ void main() {
         final resolutions = <Future<DeepSeekSpeech?>>[];
         await tester.pumpWidget(
           _app(
-            const Scaffold(body: Text('首页')),
+            const Scaffold(body: Text('Home')),
             extra: [
               settingsProvider.overrideWith(() => _Settings('')),
               deepSeekSpeechHttpProvider.overrideWithValue(
@@ -1882,7 +1883,7 @@ void main() {
             ],
           ),
         );
-        final home = tester.element(find.text('首页'));
+        final home = tester.element(find.text('Home'));
         final container = ProviderScope.containerOf(home);
         final voice = container.read(companionVoiceSettingsProvider.notifier);
         final saved = await settleMixed(tester, voice.ready());
@@ -1910,7 +1911,7 @@ void main() {
         expect(await settleMixed(tester, resolutions.single), isNull);
         await tester.pump();
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text("Hi, I'm Whale Girl. I live here now, nice to meet you.").evaluate().length == 1);
 
         // Exercise the actual setter on this container; this component test
         // does not replay the resident/model-picker navigation to the form.
@@ -1970,7 +1971,7 @@ void main() {
           extra: [companionInitiativeProvider.overrideWithValue(initiative)],
         ),
       );
-      // Page 挂载后才会连接记忆并开始恢复 owner。
+      // Only after the page is mounted does it connect to memory and start restoring owner.
       await settleMixed(tester, initiative.ready);
       final up = await _stageUp(tester, () => stageEvents);
       up.onReady();
@@ -1983,7 +1984,7 @@ void main() {
       initiative.observed.clear();
       final builds = stageBuilds;
 
-      for (final text in ['在', '在吗', '在吗？']) {
+      for (final text in ['Here', 'Are you there?', 'Are you there?']) {
         field.text = text;
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -2044,8 +2045,8 @@ void main() {
       await _settle(tester);
       expect(phone.events, ['visit', 'snack', 'pet']);
       // One of her three ordinary hug lines: the fonder one waits for the Close tier.
-      expect(find.textContaining(RegExp('抱抱|好安心|再抱一会儿')), findsOneWidget);
-      expect(find.textContaining('抱紧一点'), findsNothing);
+      expect(find.textContaining(RegExp('a hug\\.|I feel safe like this|A little longer, just a little')), findsOneWidget);
+      expect(find.textContaining('Hold me tighter'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
@@ -2161,7 +2162,7 @@ void main() {
       expect(affinity()['score_milli'], 32738);
       expect(affinity()['tier'], 1);
       expect(hops(), hasLength(1));
-      expect(find.text('好像……没那么紧张了。'), findsOneWidget);
+      expect(find.text("I think... I'm not so nervous anymore."), findsOneWidget);
 
       // Once: the same day settled again, and the room looked at again.
       expect(memory.store.settleCompanionAffinity(nowMs: clock.wall, offsetMinutes: clock.offset), isEmpty);
@@ -2172,8 +2173,8 @@ void main() {
       await tester.pump(const Duration(seconds: 8));
       await tester.tap(find.byIcon(AppIcons.more));
       await tester.pumpAndSettle();
-      expect(find.text('你们的关系'), findsOneWidget);
-      expect(find.text('熟悉'), findsOneWidget);
+      expect(find.text('You two'), findsOneWidget);
+      expect(find.text('Familiar'), findsOneWidget);
       expect(hops(), hasLength(1));
 
       await tester.pumpWidget(const SizedBox());
@@ -2189,7 +2190,7 @@ void main() {
       final asked = <Map<String, Object?>>[];
       final client = MockClient.streaming((request, body) async {
         asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
-        return http.StreamedResponse(Stream.value(utf8.encode(_sse(['喵。']))), 200);
+        return http.StreamedResponse(Stream.value(utf8.encode(_sse(['Meow.']))), 200);
       });
       CompanionStageEvents? stageEvents;
       await tester.pumpWidget(
@@ -2213,39 +2214,41 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.more));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('她的设定'));
+      await tester.tap(find.text('About her'));
       await tester.pumpAndSettle();
       Finder field(String? hint) => find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == hint);
       // The persona starts as the default, to edit from.
-      expect(find.textContaining('你是鲸鱼娘，一只住在这台手机小屋里'), findsOneWidget);
-      await tester.enterText(field('鲸鱼娘'), name);
-      await tester.enterText(field('比如 小周'), '阿周');
+      expect(find.textContaining('You are Whale Girl, a whale girl living in this phone’s little house'), findsOneWidget);
+      await tester.enterText(field('Whale Girl'), name);
+      await tester.enterText(field('e.g. Sam'), 'Ah Zhou');
       await tester.enterText(
         find.byWidgetPredicate((w) => w is TextField && w.maxLines == 24),
-        '你是一只爱撒娇的猫娘，说话结尾常带「喵」。',
+        'You are a clingy catgirl who often ends sentences with “Meow”.',
       );
       await tester.pump(const Duration(milliseconds: 500));
-      Navigator.of(tester.element(find.text('她怎么叫你'))).pop();
+      Navigator.of(tester.element(find.text('What she calls you'))).pop();
       await tester.pumpAndSettle();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('「$name」……好，以后我就叫这个名字啦。'), findsOneWidget);
+      expect(find.text('"$name"... okay, that\'s my name from now on.'), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('companion_name'), name);
 
       await tester.pump(const Duration(seconds: 10));
-      await tester.enterText(find.byType(TextField), '在吗');
+      await tester.enterText(find.byType(TextField), 'Are you there?');
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send).last);
       // Her new persona also gets her own lines written once; the chat is what's checked here.
-      Iterable<Map<String, Object?>> chat() =>
-          asked.where((r) => !(r['system']! as String).startsWith('你在为一个陪伴角色写'));
+      Iterable<Map<String, Object?>> chat() => asked.where(
+        (r) => !(r['system']! as String).startsWith('You are writing for a companion character') &&
+            !(r['system']! as String).startsWith('You write the short things a companion character says'),
+      );
       for (var i = 0; i < 20 && chat().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
         await tester.pump(const Duration(milliseconds: 100));
       }
       final system = chat().single['system']! as String;
-      expect(system, startsWith('你的名字是「$name」。\n你是一只爱撒娇的猫娘'));
-      expect(system, contains('称呼对方为「阿周」。'));
+      expect(system, startsWith('你的名字是「$name」。\nYou are a clingy catgirl who often ends sentences with “Meow”.'));
+      expect(system, contains('称呼对方为「Ah Zhou」。'));
       final messages = (chat().single['messages']! as List<Object?>).cast<Map<String, Object?>>();
       final parts = (messages.last['content']! as List<Object?>).cast<Map<String, Object?>>();
       const open = '<companion_context>';
@@ -2262,15 +2265,15 @@ void main() {
       // The marks her stage reads stay, whatever the persona says; the rest is theirs.
       expect(system, contains('[表情:开心]'));
       expect(system, contains(companionPersonaRules));
-      expect(system, isNot(contains('你是鲸鱼娘')));
+      expect(system, isNot(contains('You are Whale Girl')));
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 20));
     }
 
     testWidgets(
-      '她的设定: a new name, what she calls you and her own persona reach her',
-      (tester) => renameInRoom(tester, '小蓝'),
+      'Her persona: a new name, what she calls you and her own persona reach her',
+      (tester) => renameInRoom(tester, 'Xiao Lan'),
     );
 
     for (final length in [148, 149]) {
@@ -2309,22 +2312,22 @@ void main() {
       );
 
       // Stopped is the person's own doing: nothing.
-      container.read(petEventBusProvider).add(event(PetEventKind.stopped, '整理照片'));
+      container.read(petEventBusProvider).add(event(PetEventKind.stopped, 'Organize photos'));
       await tester.pump();
-      expect(find.textContaining('整理照片'), findsNothing);
+      expect(find.textContaining('Organize photos'), findsNothing);
 
       commands.clear();
-      container.read(petEventBusProvider).add(event(PetEventKind.done, '整理照片'));
+      container.read(petEventBusProvider).add(event(PetEventKind.done, 'Organize photos'));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('去看看 · 整理照片'), findsOneWidget);
+      expect(find.text('Take a look · Organize phot…'), findsOneWidget);
       // Her words about it come only through the signal gate (companion_signal_room_test.dart).
-      expect(find.textContaining('跑完啦'), findsNothing);
+      expect(find.textContaining('Finished running'), findsNothing);
       expect(commands.where((c) => c.$1 == 'emotion' || c.$1 == 'say'), isEmpty);
 
-      await tester.tap(find.text('去看看 · 整理照片'));
+      await tester.tap(find.text('Take a look · Organize phot…'));
       await tester.pump();
       expect(container.read(currentSessionProvider), 's-photos');
-      expect(find.text('去看看 · 整理照片'), findsNothing);
+      expect(find.text('Take a look · Organize phot…'), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 20));
@@ -2374,7 +2377,7 @@ void main() {
       // The greeting first; then the hint for her things.
       await tester.pump(const Duration(seconds: 8));
       await _settle(tester);
-      expect(find.text('点点贝壳、泡泡和软垫，点心还能拖到她嘴边'), findsOneWidget);
+      expect(find.text('Tap the shell, the bubble and the cushion, or drag a snack to her mouth'), findsOneWidget);
 
       expect(interactions(), isEmpty);
       commands.clear();
@@ -2384,7 +2387,7 @@ void main() {
       expect(activity['name'], 'snack');
       expect(activity['remainingMs'], 45000);
       expect(interactions(), ['snack']);
-      expect(find.text('点点贝壳、泡泡和软垫，点心还能拖到她嘴边'), findsNothing);
+      expect(find.text('Tap the shell, the bubble and the cushion, or drag a snack to her mouth'), findsNothing);
       // Her line waits for the snack to reach her.
       expect(commands.where((c) => c.$1 == 'say'), isEmpty);
       await tester.pump(const Duration(milliseconds: 1800));
@@ -2392,12 +2395,12 @@ void main() {
 
       stageEvents!.onActivity('snack');
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('在吃点心'), findsOneWidget);
+      expect(find.text('Having a snack'), findsOneWidget);
       stageEvents!.onActivity('idle');
       // The plate cross-fades its label.
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('在吃点心'), findsNothing);
+      expect(find.text('Having a snack'), findsNothing);
 
       // These are real Page actions with memory ready but no activity snapshot.
       stageEvents!.onObject('play');
@@ -2461,7 +2464,7 @@ void main() {
       final phone = memory.store.lightSessionId;
       final archive = memory.store.archive['id']! as String;
       const sourceId = 'screen::00000000-0000-0000-0000-000000000001';
-      const original = '断开前这个房间一起看屏时说过的话。';
+      const original = 'The things said in this room while watching the screen together before disconnecting.';
       memory.store.submitMessage(
         id: sourceId,
         sessionId: phone,
@@ -2511,11 +2514,11 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.more));
       await _settle(tester);
-      await tester.ensureVisible(find.text('清空对话'));
+      await tester.ensureVisible(find.text('Start over'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清空对话'));
+      await tester.tap(find.text('Start over'));
       await _settle(tester);
-      final confirm = find.widgetWithText(FilledButton, '清空对话');
+      final confirm = find.widgetWithText(FilledButton, 'Start over');
       expect(confirm, findsOneWidget);
 
       // Reset only the connection producer. The real Visit observes full→light
@@ -2612,7 +2615,7 @@ void main() {
           final phone = memory.store.lightSessionId;
           final archive = memory.store.archive['id']! as String;
           const sourceId = 'screen::00000000-0000-0000-0000-000000000001';
-          const original = '这是原房间一起看屏时说过的话。';
+          const original = 'These are things said in the original room while watching the screen together.';
           memory.store.submitMessage(
             id: sourceId,
             sessionId: phone,
@@ -2665,11 +2668,11 @@ void main() {
           allocation.failCreate = failedCreate;
           await tester.tap(find.byIcon(AppIcons.more));
           await _settle(tester);
-          await tester.ensureVisible(find.text('清空对话'));
+          await tester.ensureVisible(find.text('Start over'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('清空对话'));
+          await tester.tap(find.text('Start over'));
           await _settle(tester);
-          await tester.tap(find.widgetWithText(FilledButton, '清空对话'));
+          await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
           if (failedCreate) {
             final error = L10n.of(tester.element(find.byType(CompanionPage))).companionSendFailed;
             await _until2(tester, () => find.text(error).evaluate().isNotEmpty);
@@ -2767,7 +2770,7 @@ void main() {
         final phone = memory.store.lightSessionId;
         final archive = memory.store.archive['id']! as String;
         const sourceId = 'screen::00000000-0000-0000-0000-000000000001';
-        const original = '保存失败时，这句原来的看屏台词仍然在。';
+        const original = 'If saving fails, this original screen-watching line remains.';
         memory.store.submitMessage(
           id: sourceId,
           sessionId: phone,
@@ -2810,11 +2813,11 @@ void main() {
         preferences.refuseNextBinding = !refusedPhoneBinding;
         await tester.tap(find.byIcon(AppIcons.more));
         await _settle(tester);
-        await tester.ensureVisible(find.text('清空对话'));
+        await tester.ensureVisible(find.text('Start over'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('清空对话'));
+        await tester.tap(find.text('Start over'));
         await _settle(tester);
-        await tester.tap(find.widgetWithText(FilledButton, '清空对话'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
         final error = L10n.of(tester.element(find.byType(CompanionPage))).companionSendFailed;
         await _until2(tester, () => refusedPhoneBinding
             ? commands.any((command) => command.$1 == 'say')
@@ -2899,7 +2902,7 @@ void main() {
       final phone = memory.store.lightSessionId;
       final archive = memory.store.archive['id']! as String;
       const sourceId = 'screen::00000000-0000-0000-0000-000000000001';
-      const original = '轻量清空保存失败时，这句看屏台词和手机会话都要保留。';
+      const original = 'If the lightweight clear save fails, this screen-watching line and the phone conversation must both be kept.';
       memory.store.submitMessage(
         id: sourceId,
         sessionId: phone,
@@ -2947,11 +2950,11 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.more));
       await _settle(tester);
-      await tester.ensureVisible(find.text('清空对话'));
+      await tester.ensureVisible(find.text('Start over'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清空对话'));
+      await tester.tap(find.text('Start over'));
       await _settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '清空对话'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
       final error = L10n.of(tester.element(find.byType(CompanionPage))).companionSendFailed;
       await _until2(tester, () => find.text(error).evaluate().isNotEmpty);
       await _settle(tester);
@@ -3037,19 +3040,19 @@ void main() {
         return settleMixed(tester, container.read(companionMemoryOwnerProvider(root.absolute.path).future));
       }
 
-      const erasePrefix = '我给码头相册新添的封面上原画着一面';
+      const erasePrefix = 'On the Pier Album,';
       for (final (name, source, preview) in [
         ('split flag', '$erasePrefix🇨🇳', '$erasePrefix…'),
         ('split accent', '${erasePrefix}e\u0301。', '$erasePrefix…'),
-        ('exact fit', '我给码头相册新添的封面上画着一面🇨🇳', '我给码头相册新添的封面上画着一面🇨🇳'),
+        ('exact fit', 'Pier Album arts 🇨🇳', 'Pier Album arts 🇨🇳'),
       ]) {
         testWidgets('the raw erase preview keeps whole characters: $name', (tester) async {
           _resumeApp(tester);
-          const removal = '忘掉码头相册，连原话也删掉。';
+          const removal = 'Forget the Pier Album, and delete the original line too.';
           late CompanionMemoryOwner memory;
           final model = _AgentModel.script((said) {
             if (said == source) {
-              return [('remember', <String, Object?>{'text': source, 'keywords': ['码头相册']})];
+              return [('remember', <String, Object?>{'text': source, 'keywords': ['Pier Album']})];
             }
             final card = memory.store.cards().singleWhere((row) => row['text'] == source);
             return [('forget', <String, Object?>{'card': card['id'], 'deleteChat': true})];
@@ -3059,9 +3062,9 @@ void main() {
           await say(tester, source);
           await _until2(tester, () => memory.store.cards().any((row) => row['text'] == source));
           await say(tester, removal);
-          final question = find.textContaining('这句原话也一起删掉吗');
+          final question = find.textContaining('Erase the original words too');
           await _until2(tester, () => question.evaluate().isNotEmpty);
-          expect(tester.widget<Text>(question).data, contains('「$preview」'));
+          expect(tester.widget<Text>(question).data, contains('“$preview”'));
           expect(memory.store.messages().where((row) => row['text'] == source), hasLength(1));
           await tester.pumpWidget(const SizedBox());
           await tester.pump(const Duration(seconds: 16));
@@ -3070,11 +3073,11 @@ void main() {
 
       testWidgets('erasing original words is asked and answered over the full log, the room left in it', (tester) async {
         _resumeApp(tester);
-        const source = '码头相册的封面换成了灯塔。';
+        const source = 'The Pier Album cover was changed to a lighthouse.';
         late CompanionMemoryOwner memory;
         final model = _AgentModel.script((said) {
           if (said == source) {
-            return [('remember', <String, Object?>{'text': source, 'keywords': ['码头相册']})];
+            return [('remember', <String, Object?>{'text': source, 'keywords': ['Pier Album']})];
           }
           final card = memory.store.cards().singleWhere((row) => row['text'] == source);
           return [('forget', <String, Object?>{'card': card['id'], 'deleteChat': true})];
@@ -3086,11 +3089,11 @@ void main() {
         memory = await memoryOf(tester);
         await say(tester, source);
         await _until2(tester, () => memory.store.cards().any((row) => row['text'] == source));
-        await say(tester, '忘掉码头相册，连原话也删掉。');
-        final question = find.textContaining('这句原话也一起删掉吗');
+        await say(tester, 'Forget the Pier Album, and delete the original line too.');
+        final question = find.textContaining('Erase the original words too');
         await _until2(tester, () => question.evaluate().isNotEmpty);
         expect(find.byType(CompanionLog), findsOneWidget);
-        await tester.tap(find.text('删掉'));
+        await tester.tap(find.text('Erase'));
         await _until2(tester, () => memory.store.messages().every((row) => row['text'] != source));
         expect(tester.widget<CompanionLog>(find.byType(CompanionLog)).layout, CompanionLogLayout.full);
         await tester.pumpWidget(const SizedBox());
@@ -3118,28 +3121,28 @@ void main() {
         await openLight(tester, apiKey: 'test-room-key', client: client, extra: [
           companionEffectiveVoiceProvider.overrideWithValue(const CompanionVoiceSettings(on: true)),
         ]);
-        await tester.enterText(find.byType(TextField), '请念给我听。');
+        await tester.enterText(find.byType(TextField), 'Please read it to me.');
         await tester.pump();
         await tester.tap(find.byIcon(AppIcons.send).last);
         await _until2(tester, () => stream.hasListener);
         void send(String chunk) => stream.add(utf8.encode(_sse([chunk], end: false)));
-        send('夜航 ');
-        await _until2(tester, () => find.text('夜航').evaluate().isNotEmpty);
-        expect(spoken, isNot(contains('夜航')));
+        send('Night Voyage');
+        await _until2(tester, () => find.text('Night Voyage').evaluate().isNotEmpty);
+        expect(spoken, isNot(contains('Night Voyage')));
         send('\r\n');
-        await _until2(tester, () => spoken.contains('夜航'));
-        expect(find.text('夜航'), findsWidgets);
-        send('靠岸\u2028');
-        await _until2(tester, () => spoken.contains('靠岸'));
+        await _until2(tester, () => spoken.contains('Night Voyage'));
+        expect(find.text('Night Voyage'), findsWidgets);
+        send('Ashore\u2028');
+        await _until2(tester, () => spoken.contains('Ashore'));
         stream.add(utf8.encode(_sse(const [])));
         await settleMixed(tester, stream.close());
-        expect(spoken.where((text) => text == '夜航' || text == '靠岸'), ['夜航', '靠岸']);
+        expect(spoken.where((text) => text == 'Night Voyage' || text == 'Ashore'), ['Night Voyage', 'Ashore']);
       });
 
       for (final (name, streamed, committed, firstLine) in [
-        ('terminal', '发出。\uFE00', '发出。', '发出。'),
-        ('accented', '发出。\u0301\uFE00', '发出。\u0301', '发出。'),
-        ('interior', '发出。\uFE00快回。', '发出。快回。', '发出。\uFE00快回。'),
+        ('terminal', 'Send it!\uFE00', 'Send it!', 'Send it!'),
+        ('accented', 'Send it!\u0301\uFE00', 'Send it!\u0301', 'Send it!'),
+        ('interior', 'Send it!\uFE00Reply quickly!', 'Send it!Reply quickly!', 'Send it!\uFE00Reply quickly!'),
       ]) {
         testWidgets('a Host commit withdrawing a stop selector keeps the room voice in flight ($name)', (tester) async {
           _resumeApp(tester);
@@ -3155,7 +3158,7 @@ void main() {
           peer.respond = (request, _) => NotesPeer.json(request, {
             'error': {'code': 'companion/not-found'},
           }, status: 404);
-          const question = '请报一下进展。';
+          const question = 'Please report the progress.';
           final gate = Completer<void>();
           final host = CompanionSessionPeer(peer.connection)
             ..releaseCommit = gate
@@ -3177,13 +3180,13 @@ void main() {
           await tester.enterText(find.byType(TextField), question);
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
-          await _until2(tester, () => spoken.any((text) => text.startsWith('发出。')));
-          final first = spoken.indexWhere((text) => text.startsWith('发出。'));
+          await _until2(tester, () => spoken.any((text) => text.startsWith('Send it!')));
+          final first = spoken.indexWhere((text) => text.startsWith('Send it!'));
           final priorStops = stops;
           gate.complete();
           await settleMixed(tester, host.firstTurnEnded.future);
-          await _until2(tester, () => spoken.any((text) => text.contains('里面有三行。')));
-          expect(spoken.skip(first).where((text) => text.contains('发出。')), [firstLine]);
+          await _until2(tester, () => spoken.any((text) => text.contains('There are three lines inside.')));
+          expect(spoken.skip(first).where((text) => text.contains('Send it!')), [firstLine]);
           expect(stops, priorStops);
           // Close the room before the widget binding checks the real HTTP idle timer.
           await tester.pumpWidget(const SizedBox());
@@ -3202,7 +3205,7 @@ void main() {
         const layout = 'screen::00000000-0000-4000-8000-000000000013';
         const words = '山河\u2060依旧。';
         final now = DateTime.utc(2026, 11, 21, 10).millisecondsSinceEpoch;
-        for (final (id, text) in [(hidden, '此前的屏幕行。'), (emoji, '👩‍🚀'), (layout, indented), ('ordinary-turn', words)]) {
+        for (final (id, text) in [(hidden, 'The previous screen line.'), (emoji, '👩‍🚀'), (layout, indented), ('ordinary-turn', words)]) {
           store.submitMessage(
             id: id, sessionId: store.lightSessionId, role: 'assistant', text: text,
             saidAtUtc: now, offsetMinutes: 0,
@@ -3265,9 +3268,9 @@ void main() {
         final character = memory.store.ensureCompanionCharacter(sourceKey: key)['id']! as String;
         const id = 'screen::00000000-0000-4000-8000-000000000001';
         const ghost = '[表情:开心][emo[action:nod]tion:calm]\u2060\u200d\u{e0100}';
-        const corrected = '江边那只水鸟飞走了。';
+        const corrected = 'That waterbird by the river flew away.';
         memory.store.submitMessage(
-          id: id, sessionId: memory.store.lightSessionId, role: 'assistant', text: '原有的屏幕行。',
+          id: id, sessionId: memory.store.lightSessionId, role: 'assistant', text: 'The existing screen line.',
           characterId: character, saidAtUtc: now, offsetMinutes: 0,
         );
         // Older writers accepted this nonempty, well-formed wording. Preserve its original revision.
@@ -3292,12 +3295,12 @@ void main() {
         });
         host.journal(binding.sessionId, 'user/message', {
           'id': 'ordinary', 'role': 'user', 'source': {'kind': 'user'},
-          'content': [{'type': 'text', 'text': '刚才河边有什么？'}],
+          'content': [{'type': 'text', 'text': 'What was by the river just now?'}],
         });
         await tester.tap(find.byIcon(AppIcons.history));
         List<CompanionLogEntry> entries() => tester.widget<CompanionLog>(find.byType(CompanionLog)).entries;
         await _until2(tester, () => find.byType(CompanionLog).evaluate().isNotEmpty &&
-            entries().any((entry) => entry.text == '刚才河边有什么？'));
+            entries().any((entry) => entry.text == 'What was by the river just now?'));
         final screen = entries().where((entry) => entry.screen).toList();
         expect(screen.map((entry) => entry.text), [corrected]);
         expect(screen.single.messageId, isNull);
@@ -3338,7 +3341,7 @@ void main() {
           final page = tester.element(find.byType(CompanionPage));
           final container = ProviderScope.containerOf(page);
           await settleMixed(tester, container.read(companionInitiativeEnabledProvider.notifier).set(false));
-          const question = '请说一句。', words = '已说完的这一句。';
+          const question = 'Please say something.', words = 'The line that has already been said.';
           await tester.enterText(find.byType(TextField), question);
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
@@ -3409,8 +3412,8 @@ void main() {
           final release = Completer<void>();
           final posts = <Map<String, Object?>>[];
           const markOnly = '[表情:开心]';
-          const earlyWords = '第一轮：先理清线索。';
-          final lastWords = [for (var i = 1; i <= 16; i++) '后续第$i行：这段文字来自最后一轮模型回复。', '好了。'].join('\n');
+          const earlyWords = 'First round: sort out the clues first.';
+          final lastWords = [for (var i = 1; i <= 16; i++) '后续第$i行：这段文字来自最后一轮模型回复。', 'Done.'].join('\n');
           var words = '$earlyWords\n$lastWords';
           var chatRounds = 0;
           CompanionStageEvents? stageEvents;
@@ -3425,7 +3428,7 @@ void main() {
                   ? _reply2(
                       words: round == 0 ? markOnly : earlyWords,
                       calls: [
-                        ('visible-$round', 'recall', {'query': '线索'}),
+                        ('visible-$round', 'recall', {'query': 'Clues'}),
                       ],
                     )
                   : _reply2(words: sameWordsFromWake ? words : lastWords);
@@ -3474,7 +3477,7 @@ void main() {
           addTearDown(() => agent.removeListener(changed));
           addTearDown(() => memory.removeListener(memoryChanged));
 
-          await tester.enterText(find.byType(TextField), '等我看一下记忆，再回来听你说。');
+          await tester.enterText(find.byType(TextField), 'Let me check my memory, then I’ll come back and listen to you.');
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
           await settleMixed(tester, reached.future);
@@ -3624,7 +3627,7 @@ void main() {
             }
           });
           const now = 1795219200000;
-          const address = ' 文华路 18 号东门 & A座（入口😀）；不走西门 ';
+          const address = 'East Gate, 18 Wenhua Road & Building A (entrance 😀); don’t take the West Gate';
           const raw = '在地图打开“$address”，我自己看路线；我午后练长笛';
           final db = sqlite3.open('${root.path}/memory.sqlite');
           final memory = _ReceiptMemory(
@@ -3644,7 +3647,7 @@ void main() {
                 ? [
                     ('map_open', {'operation': 'create', 'address': address}),
                   ]
-                : said == '取消打开地图'
+                : said == 'Cancel opening maps'
                 ? [
                     ('task_status', <String, Object?>{}),
                     (
@@ -3751,7 +3754,7 @@ void main() {
           if (scenario == 'source-failure') {
             // The source is committed before any model round now, so a failed
             // commit is the ordinary "not sent" line, with the draft kept.
-            await _notesVisible(tester, find.text('这句话没送出去，要不要再说一次？'));
+            await _notesVisible(tester, find.text("That didn't get through. Say it again?"));
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, raw);
             expect(memory.store.messages(), isEmpty);
@@ -3764,7 +3767,7 @@ void main() {
             await _notesVisible(tester, find.byType(SimpleDialog));
             expect(memory.store.tasks(), isEmpty);
             expect(peer.calls.where((call) => call.method == 'openScope'), isEmpty);
-            await tester.tap(find.text('实际候选地图'));
+            await tester.tap(find.text('Actual candidate map'));
           }
           await settleMixed(tester, reached.future);
           handling = memory.lastReceipt;
@@ -3778,7 +3781,7 @@ void main() {
           NavigatorState? navigator;
           if (route) {
             navigator = Navigator.of(tester.element(find.byType(CompanionPage)));
-            unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('与地图无关的页面')))));
+            unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('A page unrelated to maps')))));
             await tester.pumpAndSettle();
             if (scenario == 'queued-handoff-route') {
               final scope = peer.calls.lastWhere((call) => call.method == 'handoff').arguments as Map<Object?, Object?>;
@@ -3810,7 +3813,7 @@ void main() {
             memory.addListener(onChanged);
             // The earlier turn is still handing the address over; whatever is
             // typed can go (the model, not the text, decides it is a cancel).
-            await tester.enterText(find.byType(TextField), '取消打开地图');
+            await tester.enterText(find.byType(TextField), 'Cancel opening maps');
             await tester.pump();
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(release.isCompleted, isFalse);
@@ -3842,9 +3845,9 @@ void main() {
             }
             navigator!.pop();
             await tester.pumpAndSettle();
-            expect(find.text('查看地址'), findsNothing);
-            expect(find.text('地址已交给地图打开。'), findsNothing);
-            expect(commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('地图')), isEmpty);
+            expect(find.text('View address'), findsNothing);
+            expect(find.text('The address was handed to the map app.'), findsNothing);
+            expect(commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('Maps')), isEmpty);
           } else {
             final task = memory.store.mapTask(accepted.single['task_id']! as String)!;
             expect(task['address'], address);
@@ -3881,18 +3884,18 @@ void main() {
                     .single['task_rev'],
                 1,
               );
-              expect(find.text('地址已交给地图打开。'), findsNothing);
+              expect(find.text('The address was handed to the map app.'), findsNothing);
               expect(
-                commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('地址已交给地图打开')),
+                commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('The address has been handed to the map to open')),
                 isEmpty,
               );
             } else {
-              expect(find.text('查看地址'), findsOneWidget);
-              await tester.tap(find.text('查看地址'));
+              expect(find.text('View address'), findsOneWidget);
+              await tester.tap(find.text('View address'));
               await _notesVisible(tester, find.byType(CompanionTasksPage));
               expect(find.text(address), findsOneWidget);
               expect(
-                find.text(scenario == 'query-empty' ? '刚才弹了选择页，还不确定交给哪个地图了。' : '地址已交给地图打开。'),
+                find.text(scenario == 'query-empty' ? 'The app chooser opened; not sure which map got the address yet.' : 'The address was handed to the map app.'),
                 findsOneWidget,
               );
               expect(peer.calls.where((call) => call.method == 'handoff'), hasLength(1));
@@ -3953,10 +3956,10 @@ void main() {
             peer,
             (said) => said == receiptSpokenExample
                 ? [_receiptsCall]
-                : said == '取消整理票据'
+                : said == 'Cancel organizing receipts'
                 ? [('task_status', <String, Object?>{})]
                 : const [],
-            replies: const {'取消整理票据': '想停哪一张表？请到那件事里点取消。'},
+            replies: const {'Cancel organizing receipts': 'Which table should stop? Open that task and cancel it there.'},
           );
           var disposed = false;
           addTearDown(() async {
@@ -4007,7 +4010,7 @@ void main() {
                     'path': path,
                     'home': path,
                     'crumbs': [
-                      {'name': index == 4 ? '本人选的输出' : '本人选的票据', 'path': path},
+                      {'name': index == 4 ? 'My chosen output' : 'My chosen receipts', 'path': path},
                     ],
                     'entries': <Object?>[],
                   },
@@ -4075,7 +4078,7 @@ void main() {
           await tester.tap(find.byIcon(AppIcons.send).last);
           if (scenario == 'source-failure') {
             // The source commits before any model round: the ordinary line.
-            await _notesVisible(tester, find.text('这句话没送出去，要不要再说一次？'));
+            await _notesVisible(tester, find.text("That didn't get through. Say it again?"));
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, receiptSpokenExample);
             expect(memory.store.messages(), isEmpty);
@@ -4093,11 +4096,11 @@ void main() {
           expect(host.prompts.single.text, receiptSpokenExample);
           for (var index = 0; index < 4; index++) {
             // Wait for this input's own sheet: the previous one may still be closing.
-            await _notesVisible(tester, find.text('第 ${index + 1} 份票据在哪个文件夹？'));
+            await _notesVisible(tester, find.text('Which folder contains receipt ${index + 1}?'));
             handling ??= memory.lastReceipt;
             // Let the directory sheet finish sliding in before tapping an entry.
             await tester.pump(const Duration(milliseconds: 500));
-            await tester.tap(find.text('主目录').last);
+            await tester.tap(find.text('Home').last);
             await settleMixed(tester, browsers[index].future);
             // Wait on the whole set: `.last` of a not-yet-listed page throws.
             final choose = find.descendant(
@@ -4108,13 +4111,13 @@ void main() {
             // The browser page is still sliding in; tap once it has landed.
             await tester.pump(const Duration(milliseconds: 500));
             await tester.tap(choose.last);
-            await _notesVisible(tester, find.text('第 ${index + 1} 份票据的文件名'));
+            await _notesVisible(tester, find.text('Filename of receipt ${index + 1}'));
             final dialog = find.byType(AlertDialog);
             await tester.enterText(
               find.descendant(of: dialog, matching: find.byType(TextField)),
               inputs[index]['displayName']! as String,
             );
-            await tester.tap(find.descendant(of: dialog, matching: find.text('保存')));
+            await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
             await settleMixed(tester, bindings[index].future);
           }
           expect(taskCountAtBind, [0, 0, 0, 0]);
@@ -4141,19 +4144,19 @@ void main() {
             await tester.pumpWidget(const SizedBox());
           } else if (scenario == 'cancel-during-fourth-input') {
             await _notesVisible(tester, find.byType(AlertDialog), absent: true);
-            await tester.enterText(find.byType(TextField), '取消整理票据');
+            await tester.enterText(find.byType(TextField), 'Cancel organizing receipts');
             await tester.pump();
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             await tester.tap(find.byIcon(AppIcons.send).last);
-            await _notesVisible(tester, find.text('想停哪一张表？请到那件事里点取消。'));
+            await _notesVisible(tester, find.text('Which table should stop? Open that task and cancel it there.'));
           }
           releaseFourth.complete();
           final accepted = scenario == 'accepted' || scenario == 'leave-after-acceptance';
           if (accepted) {
-            await _notesVisible(tester, find.text('选存放的文件夹'));
+            await _notesVisible(tester, find.text('Pick where to save it'));
             // Let the directory sheet finish sliding in before tapping an entry.
             await tester.pump(const Duration(milliseconds: 500));
-            await tester.tap(find.text('主目录').last);
+            await tester.tap(find.text('Home').last);
             await settleMixed(tester, browsers[4].future);
             // Wait on the whole set: `.last` of a not-yet-listed page throws.
             final choose = find.descendant(
@@ -4182,7 +4185,7 @@ void main() {
             final request = posts.single.body!;
             final task = memory.store.hostTask(request['taskId']! as String)!;
             expect(request['kind'], 'host.receipts_to_sheet');
-            expect(request['args'], receiptAgreement()['args']);
+            expect(request['args'], receiptAgreement(name: 'Travel expenses table.xlsx')['args']);
             expect(request['hostSessionId'], _BoundSessions.id);
             expect(request['deadlineAtMs'], DateTime.utc(2026, 11, 21, 12).millisecondsSinceEpoch);
             expect(request['allowQueue'], isTrue);
@@ -4191,12 +4194,12 @@ void main() {
             expect(task['directory_labels'], {'inputs': inputs, 'outputDirectory': receiptOutput});
             expect(task['state'], 'running');
             if (scenario == 'accepted') {
-              await _notesVisible(tester, find.text('看看这件事'));
-              await tester.tap(find.text('看看这件事'));
+              await _notesVisible(tester, find.text('Take a look'));
+              await tester.tap(find.text('Take a look'));
               await _notesVisible(tester, find.byType(CompanionTasksPage));
               await settleMixed(tester, memory.lastReceipt);
-              expect(find.text('第 1 份：交通.txt'), findsOneWidget);
-              expect(find.text('第 4 份：扫描件.pdf'), findsOneWidget);
+              expect(find.text('Item 1: Transport.txt'), findsOneWidget);
+              expect(find.text('Item 4: Scan.pdf'), findsOneWidget);
             }
             await tester.pumpWidget(const SizedBox());
             memory.dispose();
@@ -4231,7 +4234,7 @@ void main() {
             isEmpty,
           );
           expect(host.offered.first, contains('receipts_to_sheet'));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario == 'cancel-during-fourth-input' ? 2 : 1));
           expect(host.results, hasLength(scenario == 'accepted' || scenario == 'cancel-during-fourth-input' ? 1 : 0));
@@ -4271,12 +4274,12 @@ void main() {
                 ? _OfflineTaskModel(
                     compareSpokenExample,
                     _compareCall,
-                    failureLine: '先连上原来的电脑，选好 A 旧稿和 B 新稿；还没有可供离线选择的两份原稿。',
+                    failureLine: 'Connect to the original computer first and choose Old Draft A and New Draft B; there aren’t yet two drafts available to choose offline.',
                   )
                 : _OfflineTaskModel(
                     receiptSpokenExample,
                     _receiptsCall,
-                    failureLine: scenario == 'no-saved-inputs' ? '先连回原电脑，选好四张票和放新表的文件夹；没有选过的原件，我不能替你猜。' : null,
+                    failureLine: scenario == 'no-saved-inputs' ? 'Connect back to the original computer first, choose the four tickets and the folder for the new sheet; I can’t guess originals you haven’t chosen.' : null,
                   );
             MemoryRow? snapshot;
             final selectedInputs = [
@@ -4381,14 +4384,14 @@ void main() {
                   itemNo: 0,
                   roomMode: 'light',
                   hostKey: hostKey,
-                  agreement: receiptAgreement(),
+                  agreement: receiptAgreement(name: 'Travel expenses table.xlsx'),
                   inputs: inputs,
                   outputDirectory: directory,
                 );
                 memory.store.submitMessage(
                   id: 'cancel-previous-receipts',
                   sessionId: 'light:previous-room',
-                  text: '取消整理票据。',
+                  text: 'Cancel organizing receipts.',
                   saidAtUtc: now,
                   offsetMinutes: 480,
                 );
@@ -4454,15 +4457,15 @@ void main() {
               expect(peer.calls, isEmpty);
               return;
             }
-            await _notesVisible(tester, find.text('选之前选过的第 1 份票据'));
+            await _notesVisible(tester, find.text('Choose a previously selected receipt for position 1'));
             final handled = memory.lastReceipt;
             for (var i = 0; i < 4; i++) {
-              await _notesVisible(tester, find.text('选之前选过的第 ${i + 1} 份票据'));
+              await _notesVisible(tester, find.text('Choose a previously selected receipt for position ${i + 1}'));
               // Let the previous dialog finish closing and this one land.
               await tester.pump(const Duration(milliseconds: 500));
               await tester.tap(find.text(receiptInputs()[i]['displayName']! as String));
             }
-            await _notesVisible(tester, find.text('把新表放到之前选过的哪个文件夹？'));
+            await _notesVisible(tester, find.text('Which previously selected folder should hold the new workbook?'));
             await tester.pump(const Duration(milliseconds: 500));
             await tester.tap(find.text('/本人选的输出'));
             await settleMixed(tester, handled);
@@ -4507,7 +4510,7 @@ void main() {
             expect(current['host_session_id'], isNull);
             expect(current['task_rev'], 1);
             expect(current['state'], scenario == 'already-possible' ? 'unknown' : 'running');
-            expect((current['agreement']! as MemoryRow)['args'], receiptAgreement()['args']);
+            expect((current['agreement']! as MemoryRow)['args'], receiptAgreement(name: 'Travel expenses table.xlsx')['args']);
             expect(
               memory.store.messages().singleWhere((row) => row['id'] == task['source_message_id'])['said_at_utc'],
               saidAt,
@@ -4579,10 +4582,10 @@ void main() {
             peer,
             (said) => said == compareSpokenExample
                 ? [_compareCall]
-                : said == '取消对稿'
+                : said == 'Cancel proofreading'
                 ? [('task_status', <String, Object?>{})]
                 : const [],
-            replies: const {'取消对稿': '要停止哪次对稿？请打开那件事再点停止。'},
+            replies: const {'Cancel proofreading': 'Which comparison should stop? Open that task and choose Stop.'},
           );
           var disposed = false;
           addTearDown(() async {
@@ -4632,7 +4635,7 @@ void main() {
                     'path': '/本人选的稿件',
                     'home': '/本人选的稿件',
                     'crumbs': [
-                      {'name': '本人选的稿件', 'path': '/本人选的稿件'},
+                      {'name': 'My chosen draft', 'path': '/本人选的稿件'},
                     ],
                     'entries': <Object?>[],
                   },
@@ -4694,7 +4697,7 @@ void main() {
           await tester.tap(find.byIcon(AppIcons.send).last);
           if (scenario == 'source-failure') {
             // The source commits before any model round: the ordinary line.
-            await _notesVisible(tester, find.text('这句话没送出去，要不要再说一次？'));
+            await _notesVisible(tester, find.text("That didn't get through. Say it again?"));
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, compareSpokenExample);
             expect(memory.store.messages(), isEmpty);
@@ -4712,11 +4715,11 @@ void main() {
           expect(host.prompts.single.text, compareSpokenExample);
           for (var side = 0; side < 2; side++) {
             // Wait for this side's own sheet: the previous one may still be closing.
-            await _notesVisible(tester, find.text(side == 0 ? '选择 A · 旧稿 所在的文件夹' : '选择 B · 新稿 所在的文件夹'));
+            await _notesVisible(tester, find.text(side == 0 ? 'Choose the folder containing A · earlier draft' : 'Choose the folder containing B · later draft'));
             handling ??= memory.lastReceipt;
             // Let the directory sheet finish sliding in before tapping an entry.
             await tester.pump(const Duration(milliseconds: 500));
-            await tester.tap(find.text('主目录').last);
+            await tester.tap(find.text('Home').last);
             await settleMixed(tester, browsers[side].future);
             // Wait on the whole set: `.last` of a not-yet-listed page throws.
             final choose = find.descendant(
@@ -4727,14 +4730,14 @@ void main() {
             // The browser page is still sliding in; tap once it has landed.
             await tester.pump(const Duration(milliseconds: 500));
             await tester.tap(choose.last);
-            final title = side == 0 ? '输入 A · 旧稿 的文件名' : '输入 B · 新稿 的文件名';
+            final title = side == 0 ? 'Enter the file name for A · earlier draft' : 'Enter the file name for B · later draft';
             await _notesVisible(tester, find.text(title));
             final dialog = find.byType(AlertDialog);
             await tester.enterText(
               find.descendant(of: dialog, matching: find.byType(TextField)),
               side == 0 ? 'A.md' : 'B.txt',
             );
-            await tester.tap(find.descendant(of: dialog, matching: find.text('保存')));
+            await tester.tap(find.descendant(of: dialog, matching: find.text('Save')));
             await settleMixed(tester, inputsRead[side].future);
           }
           // Both selections are actual user actions and HTTP bindings. The B
@@ -4759,11 +4762,11 @@ void main() {
             await tester.pumpWidget(const SizedBox());
           } else if (scenario == 'cancel-during-second-input') {
             await _notesVisible(tester, find.byType(AlertDialog), absent: true);
-            await tester.enterText(find.byType(TextField), '取消对稿');
+            await tester.enterText(find.byType(TextField), 'Cancel proofreading');
             await tester.pump();
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             await tester.tap(find.byIcon(AppIcons.send).last);
-            await _notesVisible(tester, find.text('要停止哪次对稿？请打开那件事再点停止。'));
+            await _notesVisible(tester, find.text('Which comparison should stop? Open that task and choose Stop.'));
           }
           releaseSecond.complete();
           if (scenario == 'leave-after-acceptance') {
@@ -4793,12 +4796,12 @@ void main() {
             expect(task['directory_labels'], {'inputs': compareInputs()});
             expect(task['state'], 'running');
             if (scenario == 'accepted') {
-              await _notesVisible(tester, find.text('看看这件事'));
-              await tester.tap(find.text('看看这件事'));
+              await _notesVisible(tester, find.text('Take a look'));
+              await tester.tap(find.text('Take a look'));
               await _notesVisible(tester, find.byType(CompanionTasksPage));
               await settleMixed(tester, memory.lastReceipt);
-              expect(find.text('A · 旧稿：A.md'), findsOneWidget);
-              expect(find.text('B · 新稿：B.txt'), findsOneWidget);
+              expect(find.text('A · earlier draft:A.md'), findsOneWidget);
+              expect(find.text('B · later draft:B.txt'), findsOneWidget);
               expect(peer.calls.where((call) => call.method == 'POST' && call.uri.path == notesPath), hasLength(1));
             }
             await tester.pumpWidget(const SizedBox());
@@ -4824,7 +4827,7 @@ void main() {
             isEmpty,
           );
           expect(host.offered.first, contains('compare_drafts'));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario == 'cancel-during-second-input' ? 2 : 1));
           expect(host.results, hasLength(scenario == 'accepted' || scenario == 'cancel-during-second-input' ? 1 : 0));
@@ -4852,7 +4855,7 @@ void main() {
           final model = _OfflineTaskModel(
             compareSpokenExample,
             _compareCall,
-            failureLine: scenario == 'no-saved-inputs' ? '先连上原来的电脑，选好 A 旧稿和 B 新稿；还没有可供离线选择的两份原稿。' : null,
+            failureLine: scenario == 'no-saved-inputs' ? 'Connect to the original computer first and choose Old Draft A and New Draft B; there aren’t yet two drafts available to choose offline.' : null,
           );
           MemoryRow? snapshot;
           final recovered = Completer<void>();
@@ -5026,11 +5029,11 @@ void main() {
             expect(peer.calls, isEmpty);
             return;
           }
-          await _notesVisible(tester, find.text('选择之前选过的 A · 旧稿'));
+          await _notesVisible(tester, find.text('Choose a previously selected A · earlier draft'));
           final handled = memory.lastReceipt;
           await tester.pump(const Duration(milliseconds: 500));
           await tester.tap(find.text('A.md'));
-          await _notesVisible(tester, find.text('选择之前选过的 B · 新稿'));
+          await _notesVisible(tester, find.text('Choose a previously selected B · later draft'));
           // Let the A dialog finish closing and the B one land.
           await tester.pump(const Duration(milliseconds: 500));
           await tester.tap(find.text('B.txt'));
@@ -5164,9 +5167,9 @@ void main() {
           final foregroundPosts = <({String id, MemoryRow body, MemoryRow prepared})>[];
           final taskCountsAtBind = <int>[];
           final receiptFutures = <Future<void>>[];
-          // Her model asks for each part as said, one call per round: 甲 (and
-          // 乙) paused when she leaves, a following find that carries on, or a
-          // following cancel of 甲 by the ID its own result just reported.
+          // Her model asks for each part as said, one call per round: A (and
+          // B) paused when she leaves, a following find that carries on, or a
+          // following cancel of A by the ID its own result just reported.
           Map<String, Object?> notes(String name) => {
             'operation': 'create',
             'afterExit': 'pause',
@@ -5177,11 +5180,11 @@ void main() {
           final phone = _AgentModel.script((_) => const []);
           final host = PageTaskSessionPeer(
             peer,
-            (said) => !said.startsWith('请电脑把今天的笔记')
+            (said) => !said.startsWith('Ask the computer to take today’s notes')
                 ? const []
                 : [
-                    ('notes_to_todo', notes('甲待办.md')),
-                    if (two) ('notes_to_todo', notes('乙待办.md')),
+                    ('notes_to_todo', notes('Todo A.md')),
+                    if (two) ('notes_to_todo', notes('Todo B.md')),
                     if (followingFind)
                       (
                         'find_draft',
@@ -5191,7 +5194,7 @@ void main() {
                           'allowQueue': false,
                           'localDate': '2026-11-20',
                           'extensions': ['md', 'txt'],
-                          'directoryHint': '演讲稿',
+                          'directoryHint': 'Speech',
                         },
                       ),
                     if (followingCancel)
@@ -5246,7 +5249,7 @@ void main() {
                     'path': '/实际笔记',
                     'home': '/实际笔记',
                     'crumbs': [
-                      {'name': '实际笔记', 'path': '/实际笔记'},
+                      {'name': 'Actual notes', 'path': '/实际笔记'},
                     ],
                     'entries': <Object?>[],
                   },
@@ -5336,13 +5339,13 @@ void main() {
             final container = ProviderScope.containerOf(element);
             final originalHost = container.read(activeHostProvider);
             final raw =
-                '请电脑把今天的笔记另存成一页待办，原件别动，文件名为《甲待办.md》，我离开就停'
+                'Ask the computer to save today’s notes as a to-do page, leave the original untouched, with the file name “Todo A.md”; stop when I leave.'
                 '${two ? '；请电脑把今天的笔记另存成一页待办，原件别动，文件名为《乙待办.md》，我离开就停' : ''}'
                 '${followingFind ? '；请电脑在“演讲稿”本层找昨天改的稿子，不用翻别处，离开后继续' : ''}'
                 '${followingCancel ? '；取消《甲待办.md》的笔记整理' : ''}';
             Future<void> externalRouteAndBack() async {
-              unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('外来的页面')))));
-              await _notesVisible(tester, find.text('外来的页面'));
+              unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('External page')))));
+              await _notesVisible(tester, find.text('External page'));
               await tester.pump(const Duration(milliseconds: 400));
               navigator.pop();
               await tester.pump();
@@ -5354,7 +5357,7 @@ void main() {
               final covering = PageRouteBuilder<void>(
                 transitionDuration: Duration.zero,
                 reverseTransitionDuration: Duration.zero,
-                pageBuilder: (_, _, _) => const Scaffold(body: Text('同帧外来页面')),
+                pageBuilder: (_, _, _) => const Scaffold(body: Text('External page in the same frame')),
               );
               unawaited(navigator.push(covering));
               expect(covering.isCurrent, isTrue);
@@ -5363,7 +5366,7 @@ void main() {
               // The owned route's didChangeNext must retain the lost chance.
               navigator.removeRoute(covering);
               expect(original.isCurrent, isTrue);
-              expect(find.text('同帧外来页面'), findsNothing);
+              expect(find.text('External page in the same frame'), findsNothing);
             }
 
             holdNextCapability = scenario == 'route-return-before-capability';
@@ -5400,7 +5403,7 @@ void main() {
               // Let the directory sheet finish sliding in before tapping an entry.
               await tester.pump(const Duration(milliseconds: 500));
               if (typedDirectory) {
-                await tester.tap(find.text('输入路径').last);
+                await tester.tap(find.text('Enter path').last);
                 await _notesVisible(tester, find.byType(AlertDialog));
                 if (scenario == 'route-return-during-typed-dialog') {
                   await externalRouteAndBack();
@@ -5411,7 +5414,7 @@ void main() {
                 );
                 await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
               } else {
-                await tester.tap(find.text('主目录').last);
+                await tester.tap(find.text('Home').last);
               }
               // `.last` throws on no candidates, so wait for the enabled button
               // (the listing arrives over real HTTP) before narrowing to it.
@@ -5441,8 +5444,8 @@ void main() {
                 now,
               );
               if (scenario.startsWith('route-')) {
-                unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('另一个页面')))));
-                await _notesVisible(tester, find.text('另一个页面'));
+                unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Another page')))));
+                await _notesVisible(tester, find.text('Another page'));
                 await tester.pump(const Duration(milliseconds: 400));
                 navigator.pop();
                 // The first frame only starts the reverse animation's ticker.
@@ -5468,13 +5471,13 @@ void main() {
             expect(source['session_id'], originalSession);
             expect(taskCountsAtBind, lostDuringSelection ? isEmpty : (two || followingFind ? [0, 1] : [0]));
             expect(host.offered.first, contains('notes_to_todo'));
-            expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+            expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
             expect(host.errors, isEmpty);
             expect(host.prompts, hasLength(1));
             expect(host.results, hasLength(two || followingFind || followingCancel ? 2 : scenario == 'host-return-before-acceptance' ? 0 : 1));
             expect(host.prompts.every((p) => host.contexts[p.requestId] == p.session), isTrue);
             if (followingCancel) {
-              // 甲 was created as its call was accepted; the following call
+              // A was created as its call was accepted; the following call
               // cancels that revision before any foreground start.
               expect(creations, hasLength(1));
               expect(cancelBodies, hasLength(1));
@@ -5498,7 +5501,7 @@ void main() {
               expect(foregroundPosts, isEmpty);
               expect(memory.store.tasks(), isEmpty);
               expect(find.byType(CompanionTasksPage), findsNothing);
-              expect(find.text('看看这件事'), findsNothing);
+              expect(find.text('Take a look'), findsNothing);
               return;
             }
             expect(creations, hasLength(two || followingFind ? 2 : 1));
@@ -5514,7 +5517,7 @@ void main() {
               if (scenario.startsWith('host-')) {
                 // A Host change retires her turn and resets the room, so its
                 // pill goes too; the task's own detail is still the way back.
-                expect(find.text('看看这件事'), findsNothing);
+                expect(find.text('Take a look'), findsNothing);
                 unawaited(
                   navigator.push<void>(
                     MaterialPageRoute(
@@ -5523,11 +5526,11 @@ void main() {
                   ),
                 );
               } else {
-                await tester.tap(find.text('看看这件事'));
+                await tester.tap(find.text('Take a look'));
               }
               await _notesVisible(tester, find.byType(CompanionTasksPage));
               await settleMixed(tester, memory.lastReceipt);
-              await _notesVisible(tester, find.text('在这里继续'));
+              await _notesVisible(tester, find.text('Continue here'));
               expect(
                 foregroundPosts,
                 isEmpty,
@@ -5557,8 +5560,8 @@ void main() {
               expect(first.id, creations.first['taskId']);
             }
             if (scenario == 'two-parts-then-leave') {
-              unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('暂时离开')))));
-              await _notesVisible(tester, find.text('暂时离开'));
+              unawaited(navigator.push<void>(MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Leave for now')))));
+              await _notesVisible(tester, find.text('Leave for now'));
               await settleMixed(tester, receiptFutures.single);
               navigator.pop();
               await tester.pump(const Duration(milliseconds: 400));
@@ -5569,8 +5572,8 @@ void main() {
             } else if (scenario == 'two-parts-cancel-first') {
               // The tasks page slides in; tap its button once it is on screen.
               await tester.pump(const Duration(milliseconds: 500));
-              await tester.ensureVisible(find.text('不用整理了'));
-              await tester.tap(find.text('不用整理了'));
+              await tester.ensureVisible(find.text("Don't do it"));
+              await tester.tap(find.text("Don't do it"));
               await settleMixed(tester, cancelSeen.future);
               final cancellation = memory.lastReceipt;
               expect(memory.store.hostTask(first.id)!['task_rev'], 2);
@@ -5592,7 +5595,7 @@ void main() {
               expect(foregroundPosts, hasLength(2));
               expect(foregroundPosts.last.id, isNot(first.id));
               expect(foregroundPosts.last.body['taskRev'], 1);
-              expect(find.textContaining('乙待办.md'), findsWidgets);
+              expect(find.textContaining('Todo B.md'), findsWidgets);
             } else if (two) {
               expect(foregroundPosts, hasLength(1));
               releases.first.complete();
@@ -5603,7 +5606,7 @@ void main() {
               expect(foregroundPosts, hasLength(2));
               expect(foregroundPosts.map((post) => post.id), creations.map((create) => create['taskId']));
               expect(find.byType(CompanionTasksPage), findsOneWidget);
-              expect(find.textContaining('乙待办.md'), findsWidgets);
+              expect(find.textContaining('Todo B.md'), findsWidgets);
               expect(creations.map((create) => (create['origin']! as MemoryRow)['itemNo']), [0, 1]);
             }
           } finally {
@@ -5693,7 +5696,7 @@ void main() {
                     'allowQueue': false,
                     'localDate': '2026-11-20',
                     'extensions': ['md', 'txt'],
-                    'directoryHint': scenario == 'accepted' ? '演讲稿' : '笔记待办',
+                    'directoryHint': scenario == 'accepted' ? 'Speech' : 'Note to-do',
                     if (scenario == 'accepted') 'deadlineChoices': ['07:00', '19:00'],
                   },
                 )
@@ -5710,7 +5713,7 @@ void main() {
           final host = PageTaskSessionPeer(
             peer,
             (said) => switch (said) {
-              '别找了' || '取消这次笔记整理' when scenario == 'cancel-after-acceptance' => [
+              'Stop looking' || 'Cancel this note organization' when scenario == 'cancel-after-acceptance' => [
                 ('task_status', <String, Object?>{}),
                 (
                   hostCall.$1,
@@ -5724,13 +5727,13 @@ void main() {
                   },
                 ),
               ],
-              '别找了' || '取消这次笔记整理' => [('task_status', <String, Object?>{})],
-              _ when said.startsWith('请电脑') || said == findSpokenExample => [hostCall],
+              'Stop looking' || 'Cancel this note organization' => [('task_status', <String, Object?>{})],
+              _ when said.startsWith('Ask the computer') || said == findSpokenExample => [hostCall],
               _ => const [],
             },
             replies: {
-              '别找了': scenario == 'cancel-after-acceptance' ? '已停止继续找，之前找到的清单还在。' : '要停下哪次找稿？可以在交代的事里选。',
-              '取消这次笔记整理': '想撤哪一件整理？去「交代的事」里点一下。',
+              'Stop looking': scenario == 'cancel-after-acceptance' ? 'Stopped looking further; the list found earlier is still there.' : 'Which search would you like to stop? You can select it in your tasks.',
+              'Cancel this note organization': 'Which one should I drop? Tap it in Errands.',
             },
           );
           var cleaned = false;
@@ -5794,7 +5797,7 @@ void main() {
                     'path': '/实际笔记',
                     'home': '/实际笔记',
                     'crumbs': [
-                      {'name': '实际笔记', 'path': '/实际笔记'},
+                      {'name': 'Actual notes', 'path': '/实际笔记'},
                     ],
                     'entries': [],
                   },
@@ -5879,12 +5882,12 @@ void main() {
               "CREATE TRIGGER reject_notes_source BEFORE INSERT ON memory_events BEGIN SELECT RAISE(ABORT,'fixture'); END",
             );
           }
-          final afterExit = continued ? '我先走了也继续' : '我离开就停';
+          final afterExit = continued ? 'Keep going even if I leave first' : 'Stop when I leave';
           final raw = findDraft && scenario == 'accepted'
               ? findSpokenExample
               : findDraft
-              ? '请电脑在“笔记待办”本层找昨天改的稿子，不用翻别处，$afterExit；我午后练长笛'
-              : '请电脑把今天的笔记另存成一页待办，原件别动，$afterExit；我午后练长笛';
+              ? 'Ask the computer to find the draft edited yesterday at this level in the “Notes to-do” folder, no need to look elsewhere, $afterExit'
+              : 'Ask the computer to save today’s notes as a to-do page, leave the original untouched, $afterExit';
           await tester.enterText(find.byType(TextField), raw);
           await tester.pump();
           final turn = memory.receipts.length;
@@ -5892,8 +5895,8 @@ void main() {
           await settleMixed(tester, clockRead.future);
           if (scenario == 'source-failure') {
             // The source commits before any model round: the ordinary line.
-            await _notesVisible(tester, find.text('这句话没送出去，要不要再说一次？'));
-            expect(find.text('这句话没送出去，要不要再说一次？'), findsOneWidget);
+            await _notesVisible(tester, find.text("That didn't get through. Say it again?"));
+            expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(memory.store.messages(), isEmpty);
             expect(memory.store.tasks(), isEmpty);
@@ -5914,19 +5917,19 @@ void main() {
           await settleMixed(tester, host.firstPrompt.future);
           expect(host.prompts.single.text, raw);
           if (findDraft && scenario == 'accepted') {
-            await _notesVisible(tester, find.text('你说的七点是上午还是晚上？'));
+            await _notesVisible(tester, find.text('Did you mean seven in the morning or evening?'));
             expect(memory.store.messages().single['text'], findSpokenExample);
             expect(memory.store.tasks(), isEmpty);
             // Only the read-only capability check comes before the question.
             expect(_taskCalls(peer).where((call) => !call.uri.path.endsWith('/capabilities')), isEmpty);
-            await tester.tap(find.text('晚上 19:00'));
+            await tester.tap(find.text('19:00 in the evening'));
           }
           await _notesVisible(tester, find.byType(DirectoryLocationsSheet));
           expect(find.byType(DirectoryLocationsSheet), findsOneWidget);
           final handling = memory.receipts[turn];
           // Let the directory sheet finish sliding in before tapping an entry.
           await tester.pump(const Duration(milliseconds: 500));
-          await tester.tap(find.text('主目录').last);
+          await tester.tap(find.text('Home').last);
           await settleMixed(tester, browserRead.future);
           // `.last` throws on no candidates; the Page sees the listing a turn
           // after the server wrote it.
@@ -5960,11 +5963,11 @@ void main() {
             await tester.pumpWidget(const SizedBox());
           } else if (scenario == 'cancel-during-bind') {
             await _notesVisible(tester, find.byType(DirectoryLocationsSheet), absent: true);
-            await tester.enterText(find.byType(TextField), findDraft ? '别找了' : '取消这次笔记整理');
+            await tester.enterText(find.byType(TextField), findDraft ? 'Stop looking' : 'Cancel this note organization');
             await tester.pump();
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             await tester.tap(find.byIcon(AppIcons.send).last);
-            await _notesVisible(tester, find.text(findDraft ? '要停下哪次找稿？可以在交代的事里选。' : '想撤哪一件整理？去「交代的事」里点一下。'));
+            await _notesVisible(tester, find.text(findDraft ? 'Which search would you like to stop? You can select it in your tasks.' : 'Which one should I drop? Tap it in Errands.'));
           }
           releaseBind.complete();
           if (scenario == 'leave-after-acceptance') {
@@ -6018,7 +6021,7 @@ void main() {
               expect(args['extensions'], ['md', 'txt']);
               expect(args.containsKey('outputName'), isFalse);
             }
-            expect(jsonEncode(body), isNot(contains('练长笛')));
+            expect(jsonEncode(body), isNot(contains('Practice flute')));
             final row = memory.store.tasks().single;
             expect(row['source_message_id'], sources.single['id']);
             expect(row['source_session_id'], sourceRoom);
@@ -6029,18 +6032,18 @@ void main() {
             expect(task['cancel_requested'], 0);
             expect(task['directory_labels'], {'source': '/实际笔记', if (!findDraft) 'output': '/实际笔记'});
             if (scenario == 'accepted') {
-              expect(find.text('看看这件事'), findsOneWidget);
-              await tester.tap(find.text('看看这件事'));
+              expect(find.text('Take a look'), findsOneWidget);
+              await tester.tap(find.text('Take a look'));
               await _notesVisible(tester, find.byType(CompanionTasksPage));
               await settleMixed(tester, memory.lastReceipt);
               // Let the tasks page finish sliding in, so the chat below it is offstage.
               await tester.pump(const Duration(milliseconds: 500));
               expect(find.byType(CompanionTasksPage), findsOneWidget);
-              expect(find.text(findDraft ? '查找目录：/实际笔记' : '笔记在：/实际笔记'), findsOneWidget);
-              expect(find.textContaining('判断不了你离没离开'), findDraft ? findsNothing : findsOneWidget);
-              expect(find.text('让电脑接着做'), findsNothing);
+              expect(find.text(findDraft ? 'Search folder: /实际笔记' : 'Notes in: /实际笔记'), findsOneWidget);
+              expect(find.textContaining('I can’t tell whether you’ve left'), findDraft ? findsNothing : findsOneWidget);
+              expect(find.text('Let the computer keep going'), findsNothing);
             } else if (scenario == 'cancel-after-acceptance') {
-              await tester.enterText(find.byType(TextField), '别找了');
+              await tester.enterText(find.byType(TextField), 'Stop looking');
               await tester.pump();
               await tester.tap(find.byIcon(AppIcons.send).last);
               await settleMixed(tester, cancelled.future);
@@ -6048,8 +6051,8 @@ void main() {
               expect(memory.store.hostTask(row['task_id']! as String)!['state'], 'cancelled');
               expect(memory.store.hostTaskCommands(row['task_id']! as String), hasLength(2));
               expect(memory.store.messages().last['session_id'], sourceRoom);
-              expect(find.text('已停止继续找，之前找到的清单还在。'), findsOneWidget);
-              expect(cancellationAtPost, {'taskRev': 2, 'cancelRequested': 1, 'sourceText': '别找了'});
+              expect(find.text('The search has stopped. The earlier results are still here.'), findsOneWidget);
+              expect(cancellationAtPost, {'taskRev': 2, 'cancelRequested': 1, 'sourceText': 'Stop looking'});
               final cancelPosts = peer.calls.where(
                 (call) => call.method == 'POST' && call.uri.path.endsWith('/cancel'),
               );
@@ -6057,9 +6060,9 @@ void main() {
               expect(cancelPosts.single.body!['taskRev'], 2);
               expect(cancelPosts.single.body!['kind'], 'host.find_draft');
             } else {
-              expect(find.text('看看这件事'), findsNothing);
-              expect(find.text('电脑接下这件事了，结果还没出来。'), findsNothing);
-              expect(find.textContaining('2026-11-21-待办.md'), findsNothing);
+              expect(find.text('Take a look'), findsNothing);
+              expect(find.text("The computer has accepted this task. The result isn't ready yet."), findsNothing);
+              expect(find.textContaining('2026-11-21-todo.md'), findsNothing);
               expect(memory.store.tasks(sourceSessionId: memory.store.lightSessionId), isEmpty);
             }
             expect(peer.calls.where((call) => call.method == 'POST' && call.uri.path == notesPath), hasLength(1));
@@ -6076,7 +6079,7 @@ void main() {
             reopened.close();
           }
           expect(host.offered.first, contains(hostCall.$1));
-          expect(phone.chats, isEmpty, reason: 'An online room task must use its DSH Session');
+          expect(phone.chats, isEmpty, reason: 'An online room task must use its KH Go Session');
           expect(host.errors, isEmpty);
           expect(host.prompts, hasLength(scenario.startsWith('cancel-') ? 2 : 1));
           expect(host.results, hasLength(scenario == 'cancel-after-acceptance' ? 3 : scenario == 'accepted' || scenario == 'cancel-during-bind' ? 1 : 0));
@@ -6105,7 +6108,7 @@ void main() {
             CompanionLocal.at(root),
             nowMilliseconds: () => now,
           );
-          const raw = '等家里电脑开了，在“演讲稿”本层找昨天改的稿子，离开后继续';
+          const raw = 'When the home computer is on, look for the draft edited yesterday in the “Speech” folder at this level; continue after I leave.';
           // Her model asks for the find as said: yesterday (the fixed clock's
           // 2026-11-20 in Shanghai), md/txt, queued until the computer is on.
           final model = _OfflineTaskModel(raw, (
@@ -6234,7 +6237,7 @@ void main() {
             memory.store.submitMessage(
               id: 'previous-find',
               sessionId: 'light:previous-room',
-              text: '请电脑在“稿件”本层找昨天改的文件，离开后继续',
+              text: 'Ask the computer to find the file edited yesterday in the “Drafts” folder at this level, and continue after I leave.',
               saidAtUtc: now,
               offsetMinutes: 480,
               offsetSeconds: 28800,
@@ -6279,7 +6282,7 @@ void main() {
           await tester.enterText(find.byType(TextField), raw);
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
-          await _notesVisible(tester, find.text('选一个之前用过的文件夹'));
+          await _notesVisible(tester, find.text('Choose a folder you used before'));
           final handled = memory.lastReceipt;
           // Let the saved-directory choice finish sliding in.
           await tester.pump(const Duration(milliseconds: 500));
@@ -6467,7 +6470,7 @@ void main() {
               expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             }
 
-            const originalRaw = '2026-11-22 08:00 Asia/Shanghai提醒我带证件';
+            const originalRaw = '2026-11-22 08:00 Asia/Shanghai remind me to bring my ID';
             await sendReminder(originalRaw, [
               (_) => _reply2(
                 calls: [
@@ -6476,7 +6479,7 @@ void main() {
                     'reminder',
                     {
                       'operation': 'create',
-                      'text': '带证件',
+                      'text': 'bring my ID',
                       'localDate': '2026-11-22',
                       'localTime': '08:00',
                       'zoneId': 'Asia/Shanghai',
@@ -6484,7 +6487,7 @@ void main() {
                   ),
                 ],
               ),
-              (_) => _reply2(words: '好，到点叫你带证件。'),
+              (_) => _reply2(words: 'Okay, I’ll remind you to bring your ID when the time comes.'),
             ]);
             final original = memory.store.tasks().single;
             final id = original['task_id']! as String;
@@ -6527,12 +6530,12 @@ void main() {
             for (var index = 0; index < 100; index++) {
               addLater('newer-$index', '处理第$index件事');
             }
-            final other = duplicate ? addLater('independent-same-text', '带证件') : null;
+            final other = duplicate ? addLater('independent-same-text', 'bring my ID') : null;
             final visible = memory.store.tasks(sourceSessionId: room);
             expect(visible, hasLength(100));
             expect(visible.map((row) => row['task_id']), isNot(contains(id)));
             expect(
-              visible.where((row) => row['reminder_text'] == '带证件').map((row) => row['task_id']),
+              visible.where((row) => row['reminder_text'] == 'bring my ID').map((row) => row['task_id']),
               duplicate ? [other!['task_id']] : isEmpty,
             );
             final headsBefore = [
@@ -6549,12 +6552,12 @@ void main() {
             ];
             calls.clear();
             now++;
-            final raw = operation == 'amend' ? '把带证件的提醒改到08:30' : '取消带证件的提醒';
+            final raw = operation == 'amend' ? 'Change the bring-ID reminder to 08:30' : 'Cancel the bring-ID reminder';
             // The model, not a sentence parser, picks the target: it reads the
             // original receipt by its exact ID before amending or cancelling.
             // With a namesake in the room it reads the bounded list instead,
             // which cannot prove the older one, and asks which one was meant.
-            const which = '你说的是哪一条？去「交代的事」里点给我看看。';
+            const which = 'Which one do you mean? Go to “Assigned Tasks” and tap it to show me.';
             Map<String, Object?>? listed;
             Map<String, Object?>? changedResult;
             await sendReminder(raw, [
@@ -6592,8 +6595,8 @@ void main() {
                   final task = changedResult!['task']! as Map;
                   // Her words come only from the receipt the tool returned.
                   final words = task['cancel_requested'] == 1 && task['state'] == 'queued'
-                      ? '${task['reminder_text']}：取消的要求已记下，还没确认这条提醒已撤下。'
-                      : '${task['reminder_text']}：改好了。';
+                      ? '${task['reminder_text']}: The cancellation request has been noted, but I haven’t confirmed this reminder was withdrawn.'
+                      : '${task['reminder_text']}: Changed.';
                   return _reply2(words: words);
                 },
               ],
@@ -6624,7 +6627,7 @@ void main() {
               expect(listed!['limited'], isTrue);
               final rows = (listed!['tasks']! as List).cast<Map>();
               expect(rows.map((row) => row['task_id']), isNot(contains(id)));
-              expect(rows.where((row) => row['reminder_text'] == '带证件').map((row) => row['task_id']), [
+              expect(rows.where((row) => row['reminder_text'] == 'bring my ID').map((row) => row['task_id']), [
                 other!['task_id'],
               ]);
               expect(find.text(which), findsOneWidget);
@@ -6642,9 +6645,9 @@ void main() {
               expect(accepted['cancel_requested'], operation == 'cancel' ? 1 : 0);
               expect(accepted['state'], 'queued', reason: 'A wake ACK is neither a new alarm nor a stop receipt');
               if (operation == 'cancel') {
-                expect(find.text('带证件：取消的要求已记下，还没确认这条提醒已撤下。'), findsOneWidget);
-                expect(find.textContaining('正在帮你设'), findsNothing);
-                expect(find.text('带证件：好，这条不提醒了。'), findsNothing);
+                expect(find.text('bring my ID: The cancellation request has been noted, but I haven’t confirmed this reminder was withdrawn.'), findsOneWidget);
+                expect(find.textContaining('Setting it up for you'), findsNothing);
+                expect(find.text('bring my ID: Okay, no more reminders for this one.'), findsNothing);
               }
               expect(accepted['local_time'], operation == 'amend' ? '08:30' : '08:00');
               expect(headsAfter, hasLength(headsBefore.length));
@@ -6782,7 +6785,7 @@ void main() {
                     'reminder',
                     {
                       'operation': 'create',
-                      'text': '带证件',
+                      'text': 'bring my ID',
                       'localDate': date,
                       'localTime': '08:00',
                       'zoneId': 'Asia/Shanghai',
@@ -6790,7 +6793,7 @@ void main() {
                   ),
                 ],
               ),
-              (_) => _reply2(words: '好，到点叫你带证件。'),
+              (_) => _reply2(words: 'Okay, I’ll remind you to bring your ID when the time comes.'),
             ];
 
             List<MemoryRow> readRows(String sql) => [for (final row in db.select(sql)) Map<String, Object?>.from(row)];
@@ -6799,7 +6802,7 @@ void main() {
               readRows('SELECT * FROM companion_task_revisions ORDER BY task_id,task_rev'),
               readRows('SELECT * FROM companion_task_receipts ORDER BY runner_receipt_seq'),
             ];
-            const originalRaw = '2026-11-23 08:00 Asia/Shanghai提醒我带证件';
+            const originalRaw = '2026-11-23 08:00 Asia/Shanghai remind me to bring my ID';
             await say(originalRaw, create('2026-11-23'));
             final original = memory.store.tasks().single;
             final id = original['task_id']! as String;
@@ -6859,7 +6862,7 @@ void main() {
             MemoryRow? ambiguousSource;
             if (!hostWindow) {
               now++;
-              const otherRaw = '2026-11-24 08:00 Asia/Shanghai提醒我带证件';
+              const otherRaw = '2026-11-24 08:00 Asia/Shanghai remind me to bring my ID';
               await say(otherRaw, create('2026-11-24'));
               final source = memory.store.messages().singleWhere((row) => row['text'] == otherRaw);
               other = memory.store.taskForCommand(source['id']! as String, 0)!;
@@ -6869,9 +6872,9 @@ void main() {
               now++;
               // The model reads only the bounded list, which shows the newer
               // namesake and cannot prove the older one: it asks which (A1).
-              const which = '你说的是哪一条？去「交代的事」里点给我看看。';
+              const which = 'Which one do you mean? Go to “Assigned Tasks” and tap it to show me.';
               Map<String, Object?>? listed;
-              await say('取消带证件的提醒', [
+              await say('Cancel the bring-ID reminder', [
                 (_) => _reply2(calls: [('r22-list', 'task_status', <String, Object?>{})]),
                 (body) {
                   listed = _toolResult2(body);
@@ -6880,7 +6883,7 @@ void main() {
               ]);
               expect(listed!['limited'], isTrue);
               expect((listed!['tasks']! as List).cast<Map>().map((row) => row['task_id']), isNot(contains(id)));
-              ambiguousSource = memory.store.messages().singleWhere((row) => row['text'] == '取消带证件的提醒');
+              ambiguousSource = memory.store.messages().singleWhere((row) => row['text'] == 'Cancel the bring-ID reminder');
               expect(memory.store.taskForCommand(ambiguousSource['id']! as String, 0), isNull);
               expect(ledger(), before);
               expect(calls.where((call) => const ['capabilities', 'resolve', 'wake'].contains(call.method)), isEmpty);
@@ -6896,9 +6899,9 @@ void main() {
             Future<void> openErrands() async {
               await tester.tap(find.byIcon(AppIcons.more));
               await tester.pumpAndSettle();
-              await tester.ensureVisible(find.text('交代的事'));
+              await tester.ensureVisible(find.text('Errands'));
               await tester.pumpAndSettle();
-              await tester.tap(find.text('交代的事'));
+              await tester.tap(find.text('Errands'));
               await tester.pumpAndSettle();
               expect(tester.widget<CompanionTasksPage>(find.byType(CompanionTasksPage)).taskId, isNull);
             }
@@ -6906,29 +6909,29 @@ void main() {
             final beforeBrowse = ledger();
             calls.clear();
             await openErrands();
-            expect(find.text('带证件'), hostWindow ? findsNothing : findsOneWidget);
-            expect(find.text('更早的事'), findsOneWidget);
+            expect(find.text('bring my ID'), hostWindow ? findsNothing : findsOneWidget);
+            expect(find.text('Earlier errands'), findsOneWidget);
             expect(calls.map((call) => call.method), hostWindow ? isEmpty : ['capabilities']);
             expect(ledger(), beforeBrowse);
 
             Future<void> earlier() async {
               calls.clear();
-              await tester.ensureVisible(find.text('更早的事'));
+              await tester.ensureVisible(find.text('Earlier errands'));
               await tester.pumpAndSettle();
-              await tester.tap(find.text('更早的事'));
+              await tester.tap(find.text('Earlier errands'));
               await tester.pumpAndSettle();
               expect(calls.map((call) => call.method), ['capabilities']);
             }
 
             await earlier();
-            expect(find.text('带证件'), hostWindow ? findsOneWidget : findsNWidgets(2));
-            expect(find.text('更早的事'), findsNothing);
+            expect(find.text('bring my ID'), hostWindow ? findsOneWidget : findsNWidgets(2));
+            expect(find.text('Earlier errands'), findsNothing);
             expect(ledger(), beforeBrowse);
             calls.clear();
             await tester.tap(find.byIcon(AppIcons.refresh));
             await tester.pumpAndSettle();
-            expect(find.text('带证件'), hostWindow ? findsOneWidget : findsNWidgets(2));
-            expect(find.text('更早的事'), findsNothing);
+            expect(find.text('bring my ID'), hostWindow ? findsOneWidget : findsNWidgets(2));
+            expect(find.text('Earlier errands'), findsNothing);
             expect(calls.map((call) => call.method), ['capabilities']);
             expect(ledger(), beforeBrowse);
 
@@ -6939,42 +6942,42 @@ void main() {
               }
               memory.changed();
               await tester.pump();
-              expect(find.text('带证件'), findsOneWidget);
-              expect(find.text('更早的事'), findsNothing);
+              expect(find.text('bring my ID'), findsOneWidget);
+              expect(find.text('Earlier errands'), findsNothing);
               addLater(199);
               memory.changed();
               await tester.pump();
-              expect(find.text('带证件'), findsNothing);
-              expect(find.text('更早的事'), findsOneWidget);
+              expect(find.text('bring my ID'), findsNothing);
+              expect(find.text('Earlier errands'), findsOneWidget);
               final afterInsertion = ledger();
               await earlier();
-              expect(find.text('带证件'), findsOneWidget);
-              expect(find.text('更早的事'), findsNothing);
+              expect(find.text('bring my ID'), findsOneWidget);
+              expect(find.text('Earlier errands'), findsNothing);
               expect(ledger(), afterInsertion);
             } else {
               // The visible newer namesake is a different date. Returning from
               // its real detail route keeps the already expanded list.
-              await tester.ensureVisible(find.text('带证件').first);
+              await tester.ensureVisible(find.text('bring my ID').first);
               await tester.pumpAndSettle();
-              await tester.tap(find.text('带证件').first);
+              await tester.tap(find.text('bring my ID').first);
               await tester.pumpAndSettle();
               expect(tester.widget<CompanionTasksPage>(find.byType(CompanionTasksPage)).taskId, other!['task_id']);
               expect(find.textContaining('2026-11-24'), findsOneWidget);
               await tester.tap(find.byIcon(AppIcons.back));
               await tester.pumpAndSettle();
-              expect(find.text('带证件'), findsNWidgets(2));
-              expect(find.text('更早的事'), findsNothing);
+              expect(find.text('bring my ID'), findsNWidgets(2));
+              expect(find.text('Earlier errands'), findsNothing);
             }
 
             final beforeDetail = ledger();
             calls.clear();
-            await tester.ensureVisible(find.text('带证件').last);
+            await tester.ensureVisible(find.text('bring my ID').last);
             await tester.pumpAndSettle();
-            await tester.tap(find.text('带证件').last);
+            await tester.tap(find.text('bring my ID').last);
             await tester.pumpAndSettle();
             expect(tester.widget<CompanionTasksPage>(find.byType(CompanionTasksPage)).taskId, id);
             expect(find.textContaining('2026-11-23'), findsOneWidget);
-            expect(find.text('不用提醒了'), findsOneWidget);
+            expect(find.text("Don't remind me"), findsOneWidget);
             expect(memory.store.tasks(sourceSessionId: room).map((row) => row['task_id']), isNot(contains(id)));
             expect(calls.map((call) => call.method), ['capabilities']);
             expect(ledger(), beforeDetail);
@@ -6985,7 +6988,7 @@ void main() {
               memory.receiptStarted = (_) => cancelStarted.complete();
               calls.clear();
               now++;
-              await tester.tap(find.text('不用提醒了'));
+              await tester.tap(find.text("Don't remind me"));
               await settleMixed(tester, cancelStarted.future);
               memory.receiptStarted = null;
               await settleMixed(tester, memory.lastReceipt);
@@ -7000,7 +7003,7 @@ void main() {
               expect(stopped['command_message_id'], isNot(ambiguousSource!['id']));
               final source = memory.store.messages().singleWhere((row) => row['id'] == stopped['command_message_id']);
               expect(source['session_id'], room);
-              expect(source['text'], '取消带证件的提醒');
+              expect(source['text'], 'Cancel the reminder to bring my ID');
               expect(memory.store.task(other!['task_id']! as String), other);
               expect(memory.store.taskReceipts(id), receipts);
               final afterCancel = ledger();
@@ -7013,8 +7016,8 @@ void main() {
               expect(afterCancel[2], beforeDetail[2]);
               expect(calls.where((call) => call.method == 'wake').single.arguments, {'taskId': id});
               expect(calls.where((call) => call.method == 'resolve'), isEmpty);
-              expect(find.text('取消的要求已记下，还没确认这条提醒已撤下。'), findsOneWidget);
-              expect(find.text('好，这条不提醒了。'), findsNothing);
+              expect(find.text("Your request to cancel is saved. I haven't confirmed that this reminder has been removed."), findsOneWidget);
+              expect(find.text("Okay, I won't remind you about this."), findsNothing);
             }
             expect(
               Map<String, Object?>.from(
@@ -7056,7 +7059,7 @@ void main() {
           final calls = <String>[];
           final posts = <http.Request>[];
           final chats = <Map<String, Object?>>[];
-          const rawText = '明天十四点提醒我带证件；帮我查今天青桥美术馆开不开，给我馆方公告；我午后练长笛';
+          const rawText = 'Remind me to bring my ID tomorrow at 14:00; check for me whether Qingqiao Art Museum is open today and give me the museum’s announcement; I’ll practice flute in the afternoon.';
           addTearDown(() async {
             await tester.pumpWidget(const SizedBox());
             memory.dispose();
@@ -7098,14 +7101,14 @@ void main() {
             posts.add(request);
             Object body;
             if (request.url.toString() == companionLookupSearchEndpoint) {
-              expect(jsonDecode(request.body), {'query': '青桥美术馆 2026-11-21 开放 公告', 'count': 5, 'need_content': false});
+              expect(jsonDecode(request.body), {'query': 'Qingqiao Art Museum 2026-11-21 opening notice', 'count': 5, 'need_content': false});
               body = {
                 'results': [
-                  {'url': 'https://museum.example/notice', 'title': '青桥美术馆公告', 'snippet': '临时安排'},
+                  {'url': 'https://museum.example/notice', 'title': 'Qingqiao Art Museum announcement', 'snippet': 'Temporary arrangement'},
                 ],
               };
             } else if (request.url.toString() == companionLookupFetchEndpoint) {
-              body = {'title': '青桥美术馆公告', 'content': '2026-11-21临时闭馆一天。'};
+              body = {'title': 'Qingqiao Art Museum announcement', 'content': '2026-11-21: temporarily closed for one day.'};
             } else {
               final sent = jsonDecode(request.body) as Map<String, Object?>;
               if (_isChat2(sent)) {
@@ -7119,16 +7122,16 @@ void main() {
                       (
                         'e-reminder',
                         'reminder',
-                        {'operation': 'create', 'text': '带证件', 'localDate': '2026-11-22', 'localTime': '14:00'},
+                        {'operation': 'create', 'text': 'bring my ID', 'localDate': '2026-11-22', 'localTime': '14:00'},
                       ),
                       (
                         'e-lookup',
                         'public_lookup',
                         {
                           'operation': 'create',
-                          'placeName': '青桥美术馆',
+                          'placeName': 'Qingqiao Art Museum',
                           'localDate': '2026-11-21',
-                          'question': '今天开不开，给我馆方公告',
+                          'question': 'Is it open today? Give me the museum’s announcement',
                         },
                       ),
                     ],
@@ -7150,15 +7153,15 @@ void main() {
               expect(sent['system'], companionLookupAnswerPrompt);
               final input = jsonDecode(((sent['messages']! as List)[0] as Map)['content'] as String) as Map;
               expect(input.keys.toSet(), {'task', 'sources'});
-              expect(jsonEncode(input), isNot(contains('带证件')));
-              expect(jsonEncode(input), isNot(contains('练长笛')));
+              expect(jsonEncode(input), isNot(contains('bring my ID')));
+              expect(jsonEncode(input), isNot(contains('Practice flute')));
               final source = (input['sources'] as List).single as Map;
               final answer = {
                 'status': 'done',
-                'conclusion': '馆方公告说明今天临时闭馆。',
+                'conclusion': 'The museum’s announcement says it is temporarily closed today.',
                 'applicable_date': '2026-11-21',
                 'evidence': [
-                  {'fetchRequestId': source['fetchRequestId'], 'quote': '2026-11-21临时闭馆一天。'},
+                  {'fetchRequestId': source['fetchRequestId'], 'quote': '2026-11-21: temporarily closed for one day.'},
                 ],
               };
               answerSent.complete();
@@ -7196,7 +7199,7 @@ void main() {
             await tester.pumpAndSettle();
             // Nothing classifies the line before the model now (A1): a failed source
             // commit is the room's ordinary send failure, with the draft kept.
-            expect(find.text('这句话没送出去，要不要再说一次？'), findsOneWidget);
+            expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
             expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
             expect(memory.store.messages(), isEmpty);
             expect(memory.store.tasks(), isEmpty);
@@ -7222,15 +7225,15 @@ void main() {
             expect(result['state'], 'done');
             expect(result['source_session_id'], memory.store.lightSessionId);
             expect(memory.store.lookupAttempts(query['task_id']! as String), hasLength(3));
-            expect(find.textContaining('馆方公告说明今天临时闭馆。'), findsWidgets);
+            expect(find.textContaining('The museum’s announcement says it is temporarily closed today.'), findsWidgets);
             expect(posts.where((request) => request.url.toString() == companionLookupSearchEndpoint), hasLength(1));
             expect(posts.where((request) => request.url.toString() == companionLookupFetchEndpoint), hasLength(1));
             final postsBeforeOpening = posts.length;
-            await tester.tap(find.text('看看出处 · 青桥美术馆'));
+            await tester.tap(find.text('See where I looked · Qingqiao Art Museum'));
             await tester.pumpAndSettle();
             expect(find.byType(CompanionTasksPage), findsOneWidget);
             expect(find.text('2026-11-21 Asia/Shanghai'), findsOneWidget);
-            expect(find.text('2026-11-21临时闭馆一天。'), findsOneWidget);
+            expect(find.text('2026-11-21: temporarily closed for one day.'), findsOneWidget);
             final link = find.widgetWithText(TextButton, 'https://museum.example/notice');
             expect(link, findsOneWidget);
             expect(tester.widget<TextButton>(link).onPressed, isNotNull);
@@ -7292,7 +7295,7 @@ void main() {
                   utf8.encode(
                     jsonEncode({
                       'results': [
-                        {'url': 'https://museum.example/notice', 'title': '青桥美术馆公告', 'snippet': '临时安排'},
+                        {'url': 'https://museum.example/notice', 'title': 'Qingqiao Art Museum announcement', 'snippet': 'Temporary arrangement'},
                       ],
                     }),
                   ),
@@ -7303,7 +7306,7 @@ void main() {
               if (request.url.toString() == companionLookupFetchEndpoint) {
                 fetches++;
                 return http.Response.bytes(
-                  utf8.encode(jsonEncode({'content': '2026-11-21临时闭馆一天。'})),
+                  utf8.encode(jsonEncode({'content': '2026-11-21: temporarily closed for one day.'})),
                   200,
                   headers: {'content-type': 'application/json; charset=utf-8'},
                 );
@@ -7314,7 +7317,7 @@ void main() {
                 // (A1); a cancel reads the original receipt before naming it.
                 chats.add(body);
                 final text = jsonEncode(body['messages']);
-                if (!text.contains('取消青桥美术馆的查询')) {
+                if (!text.contains('Cancel the Qingqiao Art Museum query')) {
                   return _reply2(
                     calls: [
                       (
@@ -7322,9 +7325,9 @@ void main() {
                         'public_lookup',
                         {
                           'operation': 'create',
-                          'placeName': '青桥美术馆',
+                          'placeName': 'Qingqiao Art Museum',
                           'localDate': '2026-11-21',
-                          'question': '今天开不开，给我馆方公告',
+                          'question': 'Is it open today? Give me the museum’s announcement',
                         },
                       ),
                     ],
@@ -7347,7 +7350,7 @@ void main() {
                     ],
                   );
                 }
-                return _reply2(words: '好，不查了。');
+                return _reply2(words: 'Okay, I won’t check.');
               }
               if (body['system'] == companionMemoryExtractionPrompt) {
                 return http.Response.bytes(
@@ -7361,10 +7364,10 @@ void main() {
               final input = jsonDecode(((body['messages']! as List)[0] as Map)['content'] as String) as Map;
               final answer = {
                 'status': 'done',
-                'conclusion': '馆方公告说明今天临时闭馆。',
+                'conclusion': 'The museum’s announcement says it is temporarily closed today.',
                 'applicable_date': '2026-11-21',
                 'evidence': [
-                  {'fetchRequestId': input['sources'][0]['fetchRequestId'], 'quote': '2026-11-21临时闭馆一天。'},
+                  {'fetchRequestId': input['sources'][0]['fetchRequestId'], 'quote': '2026-11-21: temporarily closed for one day.'},
                 ],
               };
               return http.Response.bytes(
@@ -7376,7 +7379,7 @@ void main() {
             extra: [companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory)],
           );
           await settleMixed(tester, memory.migrateLocal());
-          await tester.enterText(find.byType(TextField), '帮我查今天青桥美术馆开不开，给我馆方公告');
+          await tester.enterText(find.byType(TextField), 'Check for me whether Qingqiao Art Museum is open today and give me the museum’s announcement');
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
           await settleMixed(tester, sent.future);
@@ -7394,7 +7397,7 @@ void main() {
             }
 
             memory.addListener(changed);
-            await tester.enterText(find.byType(TextField), '取消青桥美术馆的查询');
+            await tester.enterText(find.byType(TextField), 'Cancel the Qingqiao Art Museum query');
             await tester.pump();
             await tester.tap(find.byIcon(AppIcons.send).last);
             await settleMixed(tester, cancelledTask.future);
@@ -7412,7 +7415,7 @@ void main() {
             unawaited(
               tester
                   .state<NavigatorState>(find.byType(Navigator))
-                  .pushReplacement(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('新的页面')))),
+                  .pushReplacement(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('New page')))),
             );
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 500));
@@ -7431,7 +7434,7 @@ void main() {
           // The interrupted first turn never continues with the late receipt.
           expect(chats, hasLength(after == 'cancel' ? 4 : 1));
           expect(
-            commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('馆方公告说明今天临时闭馆')),
+            commands.where((command) => command.$1 == 'say' && jsonEncode(command.$2).contains('The museum’s announcement says it is temporarily closed today')),
             isEmpty,
           );
         });
@@ -7486,7 +7489,7 @@ void main() {
               };
             });
             // The phone model plans each turn (A1): the first plans the
-            // reminders as tool calls; a later "不用提醒了" reads the room's
+            // reminders as tool calls; a later 'Stop reminding' reads the room's
             // receipts first. Every other request (memory upkeep) is refused.
             Map<String, Object?> reminder(String text) => {
               'operation': 'create',
@@ -7503,11 +7506,11 @@ void main() {
                 final body = jsonDecode(request.body) as Map<String, Object?>;
                 if (!_isChat2(body)) return http.Response('', 401);
                 posts++;
-                if (!jsonEncode(body['messages']).contains('不用提醒了')) {
+                if (!jsonEncode(body['messages']).contains('No need to remind me')) {
                   return _reply2(
                     calls: [
-                      ('d-keys', 'reminder', reminder('带钥匙')),
-                      if (after == 'accepted then leave') ('d-papers', 'reminder', reminder('带证件')),
+                      ('d-keys', 'reminder', reminder('bring my keys')),
+                      if (after == 'accepted then leave') ('d-papers', 'reminder', reminder('bring my ID')),
                     ],
                   );
                 }
@@ -7515,14 +7518,16 @@ void main() {
                   return _reply2(calls: [('d-list', 'task_status', <String, Object?>{})]);
                 }
                 listed = _toolResult2(body);
-                return _reply2(words: '现在没有要撤的提醒。');
+                return _reply2(words: 'There are no reminders to withdraw right now.');
               }),
               extra: [companionMemoryOwnerProvider(root.absolute.path).overrideWith((ref) => memory)],
             );
             expect(await memoryOf(tester), same(memory));
             await settleMixed(tester, memory.migrateLocal());
-            const first = '2026-03-08 03:10 America/Los_Angeles提醒我带钥匙';
-            final raw = after == 'accepted then leave' ? '$first；2026-03-08 03:10 America/Los_Angeles提醒我带证件' : first;
+            const first = '2026-03-08 03:10 America/Los_Angeles remind me to bring my keys';
+            final raw = after == 'accepted then leave'
+                ? '$first; 2026-03-08 03:10 America/Los_Angeles remind me to bring my ID'
+                : first;
             await tester.enterText(find.byType(TextField), raw);
             await tester.pump();
             await tester.tap(find.byIcon(AppIcons.send).last);
@@ -7538,7 +7543,7 @@ void main() {
             if (after == 'cancel') {
               final cancelledSource = Completer<void>();
               void changed() {
-                if (!cancelledSource.isCompleted && memory.store.messages().any((row) => row['text'] == '不用提醒了')) {
+                if (!cancelledSource.isCompleted && memory.store.messages().any((row) => row['text'] == 'No need to remind me')) {
                   cancelledSource.complete();
                 }
               }
@@ -7547,10 +7552,10 @@ void main() {
               // While her tool waits on the phone, any next line may go: it
               // retires the pending turn instead of waiting behind it (A1; the
               // old composer held ordinary text and let only controls through).
-              await tester.enterText(find.byType(TextField), '我午后练长笛');
+              await tester.enterText(find.byType(TextField), 'I’ll practice flute in the afternoon');
               await tester.pump();
               expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
-              await tester.enterText(find.byType(TextField), '不用提醒了');
+              await tester.enterText(find.byType(TextField), 'No need to remind me');
               await tester.pump();
               expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
               await tester.tap(find.byIcon(AppIcons.send).last);
@@ -7563,12 +7568,12 @@ void main() {
                 () => listed != null && !tester.widget<CompanionComposer>(find.byType(CompanionComposer)).running,
               );
               await settleMixed(tester, memory.lastReceipt);
-              expect(memory.store.messages().where((row) => row['text'] == '不用提醒了'), hasLength(1));
+              expect(memory.store.messages().where((row) => row['text'] == 'No need to remind me'), hasLength(1));
               // Nothing was accepted before the platform answered.
               expect(listed!['tasks'], isEmpty);
             } else {
               await tester.pumpWidget(const SizedBox());
-              await tester.pumpWidget(_app(const Scaffold(body: Text('新的页面'))));
+              await tester.pumpWidget(_app(const Scaffold(body: Text('New page'))));
             }
             release.complete();
             await settleMixed(tester, operation);
@@ -7586,8 +7591,8 @@ void main() {
               expect(task['source_session_id'], original['session_id']);
               expect(task['state'], 'queued', reason: 'wake completion alone is not a registration receipt');
               expect(memory.store.taskReceipts(task['task_id']! as String), isEmpty);
-              expect(find.text('新的页面'), findsOneWidget);
-              expect(find.textContaining('这条提醒'), findsNothing);
+              expect(find.text('New page'), findsOneWidget);
+              expect(find.textContaining('This reminder'), findsNothing);
             }
           },
         );
@@ -7691,11 +7696,11 @@ void main() {
           String line(Map<String, Object?> result) {
             final task = result['task']! as Map;
             final status = switch ((task['state'], task['wait_reason'])) {
-              ('done', _) => '设好了，到点我叫你。',
-              ('waiting', 'notifications_disabled') => '通知没开，这条还没设上。去系统设置里打开通知就好。',
-              _ => '还没确认。',
+              ('done', _) => 'It’s set; I’ll call you when the time comes.',
+              ('waiting', 'notifications_disabled') => 'Notifications are off, so this hasn’t been set yet. Just turn on notifications in system settings.',
+              _ => 'Not confirmed yet.',
             };
-            return '${task['reminder_text']}：$status';
+            return '${task['reminder_text']}: $status';
           }
 
           await openLight(
@@ -7708,7 +7713,7 @@ void main() {
               final results = _toolResults2(body);
               if (results.isEmpty) {
                 return _reply2(
-                  calls: [('d-keys', 'reminder', reminder('带钥匙')), ('d-papers', 'reminder', reminder('带证件'))],
+                  calls: [('d-keys', 'reminder', reminder('bring my keys')), ('d-papers', 'reminder', reminder('bring my ID'))],
                 );
               }
               return _reply2(
@@ -7726,7 +7731,7 @@ void main() {
               "CREATE TRIGGER reject_reminder BEFORE INSERT ON memory_events BEGIN SELECT RAISE(ABORT,'fixture'); END",
             );
           }
-          const raw = '2026-03-08 03:10 America/Los_Angeles提醒我带钥匙；2026-03-08 03:10 America/Los_Angeles提醒我带证件';
+          const raw = '2026-03-08 03:10 America/Los_Angeles remind me to bring my keys; 2026-03-08 03:10 America/Los_Angeles remind me to bring my ID';
           await tester.enterText(find.byType(TextField), raw);
           await tester.pump();
           await tester.tap(find.byIcon(AppIcons.send).last);
@@ -7739,7 +7744,7 @@ void main() {
             expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, raw);
             // Nothing classifies the line before the model now (A1): a failed source
             // commit is the room's ordinary send failure, with the draft kept.
-            expect(find.text('这句话没送出去，要不要再说一次？'), findsOneWidget);
+            expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
           } else {
             await settleMixed(tester, twoWakes.future);
             await _until2(
@@ -7754,14 +7759,14 @@ void main() {
             expect(tasks, hasLength(2));
             expect(tasks.map((task) => task['source_message_id']), everyElement(source['id']));
             expect(tasks.map((task) => task['command_item_no']).toSet(), {0, 1});
-            final done = tasks.singleWhere((task) => task['reminder_text'] == '带钥匙');
-            final waiting = tasks.singleWhere((task) => task['reminder_text'] == '带证件');
+            final done = tasks.singleWhere((task) => task['reminder_text'] == 'bring my keys');
+            final waiting = tasks.singleWhere((task) => task['reminder_text'] == 'bring my ID');
             expect(done['state'], 'done');
             expect(memory.store.taskReceipts(done['task_id']! as String).last['outcome'], 'succeeded');
             expect(waiting['state'], 'waiting');
             expect(waiting['wait_reason'], 'notifications_disabled');
             expect(memory.store.taskReceipts(waiting['task_id']! as String).single['outcome'], 'not_performed');
-            expect(find.text('带钥匙：设好了，到点我叫你。\n带证件：通知没开，这条还没设上。去系统设置里打开通知就好。'), findsOneWidget);
+            expect(find.text("bring my keys: It’s set; I’ll call you when the time comes.\nbring my ID: Notifications are off, so this hasn’t been set yet. Just turn on notifications in system settings."), findsOneWidget);
           }
           // No model request before the source is committed; then one plan and one reply.
           expect(posts, rejectSource ? 0 : 2);
@@ -7833,12 +7838,12 @@ void main() {
                       'spec': 'chara_card_v3',
                       'spec_version': '3.0',
                       'data': {
-                        'name': '故事同行者',
+                        'name': 'Story companion',
                         'nickname': '',
                         'description': '',
                         'personality': '',
                         'scenario': '',
-                        'first_mes': '故事从这里开始。',
+                        'first_mes': 'The story starts here.',
                         'alternate_greetings': [],
                         'mes_example': '',
                         'system_prompt': '',
@@ -7907,7 +7912,7 @@ void main() {
                   'choices': [
                     {
                       'index': 0,
-                      'delta': {'content': '故事继续了。'},
+                      'delta': {'content': 'The story continues.'},
                     },
                   ],
                 })}\n\n',
@@ -7942,7 +7947,7 @@ void main() {
           await settleMixed(tester, engine.close());
         }
 
-        const storyName = '故事里叫我校长。';
+        const storyName = 'In the story, call me Principal.';
         await openStory(first: true);
         expect(storyPosts, isEmpty);
         await storySay(storyName);
@@ -7975,7 +7980,7 @@ void main() {
         final extracts = <Map<String, Object?>>[];
         var extractRequests = 0;
         late Completer<void> phoneEntered;
-        const realName = '现实里，我的称呼是阿橙。';
+        const realName = 'In reality, my name is Ah Cheng.';
         final phoneClient = MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, Object?>;
           final input = _maintenanceInput2(body);
@@ -7997,7 +8002,7 @@ void main() {
                       'source': original['id'],
                       'kind': 'fact',
                       'text': realName,
-                      'keywords': ['称呼', '阿橙'],
+                      'keywords': ['Name', 'Ah Cheng'],
                     },
                   ),
                 ],
@@ -8009,7 +8014,7 @@ void main() {
           }
           chats.add(body);
           phoneEntered.complete();
-          return http.Response(_sse(['我听到了。']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
+          return http.Response(_sse(['I heard it.']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
         });
         await openLight(
           tester,
@@ -8052,9 +8057,9 @@ void main() {
         expect(proof['message_id'], source['id']);
         expect(proof['source_rev'], source['source_rev']);
         expect(proof['quote'], realName);
-        await realSay('我怎么称呼？');
+        await realSay('What should my name be?');
         expect(chats, hasLength(2));
-        expect(jsonEncode(chats), isNot(contains('校长')));
+        expect(jsonEncode(chats), isNot(contains('Principal')));
         final lastContent = (((chats.last['messages']! as List).last as Map)['content']! as List).cast<Map>();
         final block = lastContent
             .map((part) => part['text'] as String)
@@ -8066,7 +8071,7 @@ void main() {
         final phoneMessages = memory.store.messages();
         final phoneCards = memory.store.cards();
         final phoneReceipts = memory.store.requests();
-        expect(jsonEncode(phoneMessages), isNot(contains('校长')));
+        expect(jsonEncode(phoneMessages), isNot(contains('Principal')));
         expect(phoneReceipts.where((row) => row['category'] == 'chat'), hasLength(2));
         final upkeep = phoneReceipts.where((row) => row['category'] == 'extract').toList();
         expect(upkeep, hasLength(2));
@@ -8082,7 +8087,7 @@ void main() {
         await openStory();
         final reopened = (await tester.runAsync(() => engine.path(chatId)))!;
         expect([for (final row in reopened) (row.nodeId, row.parentId, row.role, row.text, row.at)], oldPath);
-        const continuation = '我们接着刚才的故事说。';
+        const continuation = 'Let’s continue from the story just now.';
         await storySay(continuation);
         expect(storyPosts, hasLength(2));
         final storyMessages = (storyPosts.last['messages']! as List).cast<Map>();
@@ -8090,7 +8095,7 @@ void main() {
         expect(userText, contains(storyName));
         expect(userText, contains(continuation));
         final outgoing = jsonEncode(storyPosts.last);
-        expect(outgoing, isNot(contains('阿橙')));
+        expect(outgoing, isNot(contains('A Cheng')));
         expect(outgoing, isNot(contains('companion_memory')));
         expect(outgoing, isNot(contains('phoneMemory')));
         final after = (await tester.runAsync(() => engine.path(chatId)))!;
@@ -8116,7 +8121,7 @@ void main() {
               client: MockClient((request) async {
                 posts.add(jsonDecode(request.body) as Map<String, Object?>);
                 return http.Response(
-                  _sse(['我们按你的习惯慢慢来。']),
+                  _sse(['Let’s take it slowly, following your habits.']),
                   200,
                   headers: {'content-type': 'text/event-stream; charset=utf-8'},
                 );
@@ -8153,7 +8158,7 @@ void main() {
               memory.changed();
             }
 
-            const originalText = '我练写作喜欢先看一个例子';
+            const originalText = 'When I practice writing, show me an example first.';
             final originalSource = source('writing-original', originalText);
             final first = memory.store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
             expect(first.sources.map((row) => row['id']), ['writing-original']);
@@ -8162,7 +8167,7 @@ void main() {
                 'op': 'create',
                 'kind': 'preference',
                 'text': originalText,
-                'keywords': ['写作', '例子'],
+                'keywords': ['writing', 'example'],
                 'evidence': [
                   {'message_id': 'writing-original', 'quote': originalText},
                 ],
@@ -8172,9 +8177,9 @@ void main() {
             expect(isMemoryResponsePreference(originalCard), isTrue);
             // The group-membership fact and an assistant's steps do not stand in
             // for the person's own statement of a new response preference.
-            const groupText = '我最近加入了写作小组';
+            const groupText = 'I recently joined a writing group.';
             final groupSource = source('writing-group', groupText);
-            const assistantText = '练写作先列三个步骤，例子放最后。';
+            const assistantText = 'For writing practice, list three steps first and put the example last.';
             source('assistant-suggestion', assistantText, role: 'assistant');
             final joining = memory.store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
             expect(joining.sources.map((row) => row['id']), ['writing-group']);
@@ -8192,7 +8197,7 @@ void main() {
                       'expected_row_rev': originalCard['row_rev'],
                       'kind': 'preference',
                       'text': assistantText,
-                      'keywords': ['写作', '步骤'],
+                      'keywords': ['writing', 'steps'],
                       'evidence': [
                         {'message_id': 'assistant-suggestion', 'quote': assistantText},
                       ],
@@ -8209,7 +8214,7 @@ void main() {
                 'op': 'create',
                 'kind': 'fact',
                 'text': groupText,
-                'keywords': ['写作', '小组'],
+                'keywords': ['writing', 'group'],
                 'evidence': [
                   {'message_id': 'writing-group', 'quote': groupText},
                 ],
@@ -8220,7 +8225,7 @@ void main() {
             var expectedSource = originalSource;
             var expectedText = originalText;
             if (changedPreference) {
-              const newText = '我现在改习惯了，练写作时先给我三个步骤，例子放最后';
+              const newText = 'I’ve changed my habit now: when I practice writing, give me three steps first and put the example last.';
               expectedSource = source('writing-new-preference', newText);
               expectedText = newText;
               final replacement = memory.store.nextBatch(forceTail: true, estimateTokens: (text) => text.runes.length)!;
@@ -8236,7 +8241,7 @@ void main() {
                   'expected_row_rev': originalCard['row_rev'],
                   'kind': 'preference',
                   'text': newText,
-                  'keywords': ['写作', '步骤', '例子'],
+                  'keywords': ['writing', 'steps', 'example'],
                   'evidence': [
                     {'message_id': 'writing-new-preference', 'quote': newText},
                   ],
@@ -8271,7 +8276,7 @@ void main() {
               memory.store.messages().singleWhere((row) => row['id'] == 'assistant-suggestion')['role'],
               'assistant',
             );
-            const query = '今天练写作，怎么起手？';
+            const query = 'I’m practicing writing today; how should I start?';
             await say(tester, query);
             expect(memory.store.messages().singleWhere((row) => row['text'] == query)['character_id'], characterId);
             expect(posts, hasLength(1));
@@ -8288,7 +8293,7 @@ void main() {
             expect(items.singleWhere((row) => row['kind'] == 'preference')['text'], expectedText);
             expect(items.singleWhere((row) => row['kind'] == 'fact')['text'], groupText);
             if (!changedPreference) {
-              expect(items.any((row) => (row['text'] as String).contains('三个步骤')), isFalse);
+              expect(items.any((row) => (row['text'] as String).contains('three steps')), isFalse);
             }
             await tester.pumpWidget(const SizedBox());
             await tester.pump(const Duration(seconds: 10));
@@ -8315,7 +8320,7 @@ void main() {
             (row) => row['category'] == category && row['state'] == 'sent',
           );
           expect(receipt['sent_at_ms'], isNotNull);
-          var answer = '可以，我们慢慢聊。';
+          var answer = 'Sure, let’s talk slowly.';
           if (input != null) {
             // The maintenance claim, not the wire, carries the batch identity.
             expect(receipt['batch_id'], isA<String>());
@@ -8330,7 +8335,7 @@ void main() {
                   for (final row in (input['sources']! as List).cast<Map>())
                     if (row['role'] == 'user') row['id']: row['text'],
                 };
-                expect(sources, {'yogurt-a': '酸奶我只买原味。', 'yogurt-b': '我买酸奶一直只选原味。'});
+                expect(sources, {'yogurt-a': 'I only buy plain yogurt.', 'yogurt-b': 'I’ve always chosen only plain yogurt when buying yogurt.'});
                 return _reply2(
                   calls: [
                     (
@@ -8339,8 +8344,8 @@ void main() {
                       {
                         'source': 'yogurt-a',
                         'kind': 'preference',
-                        'text': '你买酸奶只选原味。',
-                        'keywords': ['酸奶'],
+                        'text': 'You only choose plain yogurt when buying yogurt.',
+                        'keywords': ['yogurt'],
                       },
                     ),
                     (
@@ -8349,8 +8354,8 @@ void main() {
                       {
                         'source': 'yogurt-b',
                         'kind': 'preference',
-                        'text': '酸奶你只买原味的。',
-                        'keywords': ['酸奶'],
+                        'text': 'You only buy plain yogurt.',
+                        'keywords': ['yogurt'],
                       },
                     ),
                   ],
@@ -8424,7 +8429,7 @@ void main() {
         // Use earlier real messages from another room with the Page's already
         // attached owner/transport. They remain memory sources without becoming
         // unanswered user turns in this room's ordinary chat history.
-        for (final (id, text) in [('yogurt-a', '酸奶我只买原味。'), ('yogurt-b', '我买酸奶一直只选原味。')]) {
+        for (final (id, text) in [('yogurt-a', 'I only buy plain yogurt.'), ('yogurt-b', 'I’ve always chosen only plain yogurt when buying yogurt.')]) {
           memory.store.submitMessage(
             id: id,
             sessionId: 'light:prior-organize-room',
@@ -8439,8 +8444,8 @@ void main() {
         expect(categories, ['extract', 'extract', 'organize']);
         expect(memory.store.cards(), hasLength(2));
         for (final (id, text, quote) in [
-          ('yogurt-a', '你买酸奶只选原味。', '酸奶我只买原味。'),
-          ('yogurt-b', '酸奶你只买原味的。', '我买酸奶一直只选原味。'),
+          ('yogurt-a', 'You only choose plain yogurt when buying yogurt.', 'I only buy plain yogurt.'),
+          ('yogurt-b', 'You only buy plain yogurt.', 'I’ve always chosen only plain yogurt when buying yogurt.'),
         ]) {
           final proof = (memory.store.cards().singleWhere((row) => row['text'] == text)['evidence']! as List)
               .cast<Map>()
@@ -8468,12 +8473,12 @@ void main() {
         expect(memory.store.messages(sessionId: memory.store.lightSessionId), isEmpty);
         // Within the same rolling window, an explicit ordinary composer send
         // still makes its own actual HTTP request and settles its own receipt.
-        const query = '我想换个话题，今天过得怎么样？';
+        const query = 'I want to change the subject. How was your day?';
         await say(tester, query);
         expect(categories, ['extract', 'extract', 'organize', 'chat']);
         final content = (((posts.last['messages']! as List).last as Map)['content']! as List).cast<Map>();
         expect(content.first['text'], query);
-        expect(find.text('可以，我们慢慢聊。'), findsOneWidget);
+        expect(find.text('Sure, let’s talk slowly.'), findsOneWidget);
         final receipts = memory.store.requests();
         expect(receipts, hasLength(4));
         expect(receipts.where((row) => row['category'] != 'chat').toList(), auxiliary);
@@ -8494,14 +8499,14 @@ void main() {
 
       for (final (name, count, cluster, ending) in [
         ('exact UTF-16 limit', 78, '🐋', ''),
-        ('ordinary long reply', 79, '灯', '亮'),
-        ('supplementary character', 78, '🐋', '尾声'),
-        ('combining accent', 78, 'e\u0301', '尾声'),
-        ('joined emoji', 77, '👩‍🚀', '尾声'),
-        ('variation selector', 78, '❤\uFE0F', '尾声'),
+        ('ordinary long reply', 79, 'lamp', 'lit'),
+        ('supplementary character', 78, '🐋', 'epilogue'),
+        ('combining accent', 78, 'e\u0301', 'epilogue'),
+        ('joined emoji', 77, '👩‍🚀', 'epilogue'),
+        ('variation selector', 78, '❤\uFE0F', 'epilogue'),
       ]) {
         testWidgets('the home widget keeps whole characters from a room reply ($name)', (tester) async {
-          final prefix = '海' * count;
+          final prefix = 'a' * count;
           final words = '$prefix$cluster$ending';
           final updates = <String>[];
           const channel = MethodChannel('dsh/companion_widget');
@@ -8523,7 +8528,7 @@ void main() {
           });
 
           await openLight(tester, apiKey: 'test-room-key', client: client);
-          await say(tester, '潮声怎么样？');
+          await say(tester, 'How’s the sound of the tide?');
           await _until2(tester, () => updates.any((line) => line.startsWith(prefix)));
           expect(find.text(words), findsOneWidget);
           final memory = await memoryOf(tester);
@@ -8536,27 +8541,27 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient.streaming((request, body) async {
           asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['[表情:开心]', '你来啦。', '我在这儿。']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['[Emotion:happy]', 'You’re here. ', 'I’m here.']))), 200);
         });
         final commands = await openLight(tester, apiKey: 'sk-test', client: client);
         commands.clear();
 
-        await say(tester, '你好');
+        await say(tester, 'Hello');
         expect(asked, hasLength(1));
-        expect(asked.single['system'], contains('鲸鱼娘'));
+        expect(asked.single['system'], contains('Whale Girl'));
         final lines = asked.single['messages']! as List;
         // What the person said, exactly, and beside it this turn's context
         // (the time, on arrival): never one line made of both.
         final content = (lines.single as Map)['content']! as List;
-        expect((content.first as Map)['text'], '你好');
+        expect((content.first as Map)['text'], 'Hello');
         expect((content.last as Map)['text'], allOf(contains('<companion_context>'), contains('localTime')));
-        expect(find.text('你来啦。我在这儿。'), findsOneWidget);
+        expect(find.text('You’re here. I’m here.'), findsOneWidget);
         expect(commands.map((c) => c.$1), containsAll(['emotion', 'say']));
 
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
         final memory = await memoryOf(tester);
         final saved = jsonEncode(memory.store.messages().map((row) => row['text']).toList());
-        expect(saved, contains('你来啦。我在这儿。'));
+        expect(saved, contains('You’re here. I’m here.'));
         // The history keeps only what was said.
         expect(saved, isNot(contains('〔')));
         expect(saved, isNot(contains('companion_context')));
@@ -8565,18 +8570,18 @@ void main() {
         // carries its own current clock and input window (A2), and only that: the earlier
         // turn's context is not replayed in the history.
         await tester.pump(const Duration(seconds: 12));
-        await say(tester, '今天好累');
+        await say(tester, 'I’m so tired today');
         expect(asked, hasLength(2));
         final next = asked.last['messages']! as List;
         expect(next.map((m) => (m as Map)['role']), ['user', 'assistant', 'user']);
         final latest = ((next.last as Map)['content']! as List).cast<Map>();
         expect(latest, hasLength(2));
-        expect(latest.first['text'], '今天好累');
+        expect(latest.first['text'], 'I’m so tired today');
         final clock = RegExp(r'^<companion_context>(.*)</companion_context>$')
             .firstMatch(latest.last['text']! as String)!
             .group(1)!;
         expect(jsonDecode(clock), {'localTime': isA<String>(), 'window': 'room'});
-        expect((next.first as Map)['content'], '你好');
+        expect((next.first as Map)['content'], 'Hello');
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -8619,15 +8624,15 @@ void main() {
           return http.Response('{"error":"bad key"}', 401);
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
-        const firstText = '我改学长笛了';
-        const secondText = '老师约在周六';
+        const firstText = 'I switched to learning the flute';
+        const secondText = 'The teacher scheduled it for Saturday';
         await say(tester, firstText);
-        expect(find.textContaining('API Key 好像不对'), findsOneWidget);
+        expect(find.textContaining('The API key seems wrong'), findsOneWidget);
         final memory = await memoryOf(tester);
         final first = Map<String, Object?>.from(memory.store.messages().single);
         expect(first['text'], firstText);
         await say(tester, secondText);
-        expect(find.textContaining('API Key 好像不对'), findsOneWidget);
+        expect(find.textContaining('The API key seems wrong'), findsOneWidget);
         expect(chats, hasLength(2));
         expect(extracts, isEmpty);
         final originals = {for (final row in memory.store.messages()) row['text']: row};
@@ -8677,7 +8682,7 @@ void main() {
         expect(find.descendant(of: log, matching: find.text(firstText)), findsOneWidget);
         expect(find.descendant(of: log, matching: find.text(secondText)), findsOneWidget);
         expect(
-          find.descendant(of: log, matching: find.text('你')),
+          find.descendant(of: log, matching: find.text('You')),
           findsOneWidget,
           reason: 'the real Log groups names while keeping two separately rendered originals',
         );
@@ -8770,12 +8775,12 @@ void main() {
         await tester.pump(const Duration(seconds: 20));
       });
 
-      testWidgets('聊天记录: read back right here, over her; back closes it first', (tester) async {
+      testWidgets('Chat history: read back right here, over her; back closes it first', (tester) async {
         final client = MockClient.streaming(
-          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['[表情:开心]', '你来啦。']))), 200),
+          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['[Emotion:happy]', 'You’re here.']))), 200),
         );
         await openLight(tester, apiKey: 'sk-test', client: client);
-        await say(tester, '你好');
+        await say(tester, 'Hello');
         await tester.pump(const Duration(seconds: 12));
 
         await tester.runAsync(() async {
@@ -8788,8 +8793,8 @@ void main() {
         final log = find.byType(CompanionLog);
         expect(log, findsOneWidget);
         // Only what was said: no aside, no marks.
-        expect(find.descendant(of: log, matching: find.text('你好')), findsOneWidget);
-        expect(find.descendant(of: log, matching: find.text('你来啦。')), findsOneWidget);
+        expect(find.descendant(of: log, matching: find.text('Hello')), findsOneWidget);
+        expect(find.descendant(of: log, matching: find.text('You’re here.')), findsOneWidget);
         expect(find.descendant(of: log, matching: find.textContaining('〔')), findsNothing);
 
         final memory = await memoryOf(tester);
@@ -8800,16 +8805,16 @@ void main() {
         expect(after, isNot(same(before)));
         expect(after.entries.first, same(before.entries.first));
 
-        final saved = memory.store.messages().firstWhere((row) => row['text'] == '你好');
+        final saved = memory.store.messages().firstWhere((row) => row['text'] == 'Hello');
         memory.store.editMessage(
           id: saved['id']! as String,
           expectedSourceRev: saved['source_rev']! as int,
-          text: '早上好',
+          text: 'Good morning',
         );
         memory.changed();
         await tester.pump();
-        expect(find.descendant(of: log, matching: find.text('早上好')), findsOneWidget);
-        expect(find.descendant(of: log, matching: find.text('你好')), findsNothing);
+        expect(find.descendant(of: log, matching: find.text('Good morning')), findsOneWidget);
+        expect(find.descendant(of: log, matching: find.text('Hello')), findsNothing);
 
         // Back closes the log, not the room.
         await tester.binding.handlePopRoute();
@@ -8823,7 +8828,7 @@ void main() {
 
       testWidgets('her room opens in the view last chosen: the full log, the half one or her stage', (tester) async {
         final client = MockClient.streaming(
-          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['你来啦。']))), 200),
+          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['You’re here.']))), 200),
         );
         final commands = await openLight(
           tester,
@@ -8844,7 +8849,7 @@ void main() {
         expect(placed()['mode'], 'portrait');
         expect(find.byIcon(AppIcons.history), findsNothing);
 
-        await tester.tap(find.bySemanticsLabel('半屏看记录'));
+        await tester.tap(find.bySemanticsLabel('Half-screen log'));
         await tester.pumpAndSettle();
         expect(log().layout, CompanionLogLayout.half);
         expect(placed()['mode'], 'top');
@@ -8883,21 +8888,21 @@ void main() {
         tester,
       ) async {
         final client = MockClient.streaming(
-          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['你来啦。']))), 200),
+          (_, _) async => http.StreamedResponse(Stream.value(utf8.encode(_sse(['You’re here.']))), 200),
         );
         final commands = await openLight(
           tester,
           apiKey: 'sk-test',
           client: client,
           model: const CompanionModelInfo(),
-          prefs: {'companion_room_view': 'chat', 'companion_orb_frame.鲸鱼娘': '0.5,-0.25,2.0'},
+          prefs: {'companion_room_view': 'chat', 'companion_orb_frame.Whale Girl': '0.5,-0.25,2.0'},
         );
         await tester.runAsync(() => CompanionLightHistory.at(root).load());
         await tester.pumpAndSettle();
         CompanionLog log() => tester.widget<CompanionLog>(find.byType(CompanionLog));
         Map<String, Object?> placed() => commands.lastWhere((command) => command.$1 == 'place').$2;
         Future<String?> kept() async => (await tester.runAsync<String?>(
-          () async => (await SharedPreferences.getInstance()).getString('companion_orb_frame.鲸鱼娘'),
+          () async => (await SharedPreferences.getInstance()).getString('companion_orb_frame.Whale Girl'),
         ));
         expect(log().orbFrame, const CompanionOrbFrame(dx: 0.5, dy: -0.25, zoom: 2));
         expect(placed(), containsPair('mode', 'portrait'));
@@ -8929,24 +8934,24 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient.streaming((request, body) async {
           asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['[表情:脸黑]', '哼。', '[动作:TapBody]']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['[Emotion:Pout]', 'Hmph.', '[Action:TapBody]']))), 200);
         });
         final commands = await openLight(
           tester,
           apiKey: 'sk-test',
           client: client,
-          model: const CompanionModelInfo(expressions: ['03 脸黑', '11 尾巴消失'], motions: ['TapBody', 'Idle']),
+          model: const CompanionModelInfo(expressions: ['03 Pout', '11 Hide Tail'], motions: ['TapBody', 'Idle']),
         );
         commands.clear();
 
-        await say(tester, '你又偷吃了');
+        await say(tester, 'You sneaked a bite again');
         final system = asked.single['system']! as String;
-        expect(system, contains('[表情:脸黑]'));
-        expect(system, contains('[动作:TapBody]'));
-        expect(system, isNot(contains('尾巴消失')));
-        expect(system, isNot(contains('[动作:Idle]')));
-        expect(find.text('哼。'), findsOneWidget);
-        expect(commands.where((c) => c.$1 == 'emotion').map((c) => c.$2['name']), contains('03 脸黑'));
+        expect(system, contains('[Emoji:Pout]'));
+        expect(system, contains('[Action:TapBody]'));
+        expect(system, isNot(contains('Hide Tail')));
+        expect(system, isNot(contains('[Action:Idle]')));
+        expect(find.text('Hmph.'), findsOneWidget);
+        expect(commands.where((c) => c.$1 == 'emotion').map((c) => c.$2['name']), contains('03 Pout'));
         expect(commands.where((c) => c.$1 == 'action').map((c) => c.$2['name']), contains('TapBody'));
         // Sent as the model's own, so a feeling of hers with that name can't stand in.
         expect(commands.firstWhere((c) => c.$2['name'] == 'TapBody').$2['native'], isTrue);
@@ -8955,7 +8960,7 @@ void main() {
         await tester.pump(const Duration(seconds: 20));
       });
 
-      testWidgets('动作和表情: try one on her, keep it from the AI, give it a name', (tester) async {
+      testWidgets('Actions and expressions: try one on her, keep it from the AI, give it a name', (tester) async {
         tester.view.physicalSize = const Size(1080, 3200);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
@@ -8964,39 +8969,39 @@ void main() {
           tester,
           apiKey: 'sk-test',
           client: client,
-          model: const CompanionModelInfo(expressions: ['03 脸黑'], motions: ['TapBody']),
+          model: const CompanionModelInfo(expressions: ['03 Pout'], motions: ['TapBody']),
         );
         commands.clear();
 
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('动作和表情'));
+        await tester.tap(find.text('Moves and faces'));
         await tester.pumpAndSettle();
-        expect(find.text('脸黑'), findsOneWidget);
+        expect(find.text('Pout'), findsOneWidget);
         expect(find.text('TapBody'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('试一下').last);
+        await tester.tap(find.byTooltip('Try it').last);
         await tester.pump();
         expect(commands.last.$1, 'action');
         expect(commands.last.$2['name'], 'TapBody');
 
         await tester.tap(find.byType(Switch).last);
         await tester.pump();
-        await tester.tap(find.text('脸黑'));
+        await tester.tap(find.text('Pout'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.byType(TextField).last, '生闷气');
-        await tester.tap(find.text('保存'));
+        await tester.enterText(find.byType(TextField).last, 'Sulking');
+        await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
-        expect(find.text('生闷气'), findsOneWidget);
+        expect(find.text('Sulking'), findsOneWidget);
         // Its name in the model stays beside the new one.
-        expect(find.text('03 脸黑'), findsOneWidget);
+        expect(find.text('03 Pout'), findsOneWidget);
 
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
         final saved = CompanionMoves.from(
-          const CompanionModelInfo(expressions: ['03 脸黑'], motions: ['TapBody']),
-          await companionMovesSaved('鲸鱼娘'),
+          const CompanionModelInfo(expressions: ['03 Pout'], motions: ['TapBody']),
+          await companionMovesSaved('Whale Girl'),
         );
-        expect(saved.emotionLabels, {'生闷气': '03 脸黑'});
+        expect(saved.emotionLabels, {'Sulking': '03 Pout'});
         expect(saved.actionLabels, isEmpty);
 
         await tester.pumpWidget(const SizedBox());
@@ -9008,11 +9013,11 @@ void main() {
         'moc': 'm.moc3',
         'parameterCount': 3,
         'params': [
-          {'id': 'EyeOpenL', 'name': '左眼', 'group': '眼睛', 'min': 0, 'max': 1, 'def': 1},
-          {'id': 'EyeOpenR', 'name': '右眼', 'group': '眼睛', 'min': 0, 'max': 1, 'def': 1},
-          {'id': 'MouthA', 'name': '嘴', 'group': '嘴', 'min': 0, 'max': 1, 'def': 0},
+          {'id': 'EyeOpenL', 'name': 'Left eye', 'group': 'Eyes', 'min': 0, 'max': 1, 'def': 1},
+          {'id': 'EyeOpenR', 'name': 'Right eye', 'group': 'Eyes', 'min': 0, 'max': 1, 'def': 1},
+          {'id': 'MouthA', 'name': 'Mouth', 'group': 'Mouth', 'min': 0, 'max': 1, 'def': 0},
         ],
-        'expressions': ['笑', '哭'],
+        'expressions': ['Smile', 'Cry'],
         'motions': [],
         'ruleAliasVersion': 1,
         'ruleAliases': {},
@@ -9027,7 +9032,7 @@ void main() {
           'ParamEyeROpen': {'id': 'EyeOpenR'},
         },
         'emotions': {
-          'happy': {'expression': '笑'},
+          'happy': {'expression': 'Smile'},
         },
         'zones': [
           {'id': 'head', 'from': 0, 'to': 0.25},
@@ -9042,9 +9047,9 @@ void main() {
           final json = jsonDecode(await body.bytesToString()) as Map<String, Object?>;
           if (json['system'] == companionAdaptSystem) {
             adapting.add(json);
-            return http.StreamedResponse(Stream.value(utf8.encode(_sse([adapterAnswer('眼睛对上了')]))), 200);
+            return http.StreamedResponse(Stream.value(utf8.encode(_sse([adapterAnswer('The eyes line up')]))), 200);
           }
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['嗯。']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['Mm.']))), 200);
         });
         late CompanionStageEvents events;
         final commands = await openLight(tester, apiKey: 'sk-test', client: client, events: (up) => events = up);
@@ -9056,20 +9061,20 @@ void main() {
           await _settle(tester);
         }
         expect(adapting, isEmpty);
-        expect(find.textContaining('新模型需要用你的模型适配一次'), findsOneWidget);
-        await tester.tap(find.text('适配'));
+        expect(find.textContaining('This model needs a quick one-time AI fitting'), findsOneWidget);
+        await tester.tap(find.text('Fit it'));
         final file = File('${root.path}/pack/character/adapter.json');
         for (var i = 0; i < 40 && !commands.any((c) => c.$1 == 'adapter'); i++) {
           await _settle(tester);
         }
         expect(adapting, hasLength(1));
-        expect(find.textContaining('新模型需要用你的模型适配一次'), findsNothing);
+        expect(find.textContaining('This model needs a quick one-time AI fitting'), findsNothing);
         final asked = ((adapting.single['messages']! as List).single as Map)['content'] as String;
         final requestProbe = (jsonDecode(asked) as Map)['probe'] as Map;
         expect((requestProbe['params'] as List).first, {
           'id': 'EyeOpenL',
-          'name': '左眼',
-          'group': '眼睛',
+          'name': 'Left eye',
+          'group': 'Eyes',
           'min': 0.0,
           'max': 1.0,
           'def': 1.0,
@@ -9077,7 +9082,7 @@ void main() {
         final written = jsonDecode(file.readAsStringSync()) as Map;
         expect((written['params'] as Map)['ParamEyeLOpen'], {'id': 'EyeOpenL'});
         expect(commands.map((c) => c.$1), containsAll(['adapter', 'emotion', 'action']));
-        expect(find.text('好啦，这个身体我会用了。眼睛对上了'), findsOneWidget);
+        expect(find.text("There, I've got the hang of this body. The eyes line up"), findsOneWidget);
 
         // The same model again: not asked twice on its own.
         await tester.pump(const Duration(seconds: 10));
@@ -9103,24 +9108,24 @@ void main() {
         for (var i = 0; i < 4; i++) {
           await _settle(tester);
         }
-        await tester.tap(find.text('不用了'));
+        await tester.tap(find.text('Not now'));
         for (var i = 0; i < 4; i++) {
           await _settle(tester);
         }
-        expect(find.textContaining('新模型需要用你的模型适配一次'), findsNothing);
+        expect(find.textContaining('This model needs a quick one-time AI fitting'), findsNothing);
         events.onProbe!(bareProbe);
         for (var i = 0; i < 4; i++) {
           await _settle(tester);
         }
-        expect(find.textContaining('新模型需要用你的模型适配一次'), findsNothing);
+        expect(find.textContaining('This model needs a quick one-time AI fitting'), findsNothing);
         expect(adapting, isEmpty);
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
       });
 
-      testWidgets('适配这个模型: what is off goes with the request; undo takes it off', (tester) async {
-        tester.view.physicalSize = const Size(1080, 3200);
+      testWidgets('Adapt this model: what is off goes with the request; undo takes it off', (tester) async {
+        tester.view.physicalSize = const Size(1500, 3200);
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         final adapting = <String>[];
@@ -9139,32 +9144,32 @@ void main() {
 
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('适配这个模型'));
+        await tester.tap(find.text('Fit this model'));
         await tester.pumpAndSettle();
-        expect(find.text('导入新模型时自动适配'), findsOneWidget);
-        await tester.enterText(find.byType(TextField).last, '摸头没反应');
-        await tester.tap(find.text('让 AI 适配'));
+        expect(find.text("Fit new models when they're imported"), findsOneWidget);
+        await tester.enterText(find.byType(TextField).last, 'No response to head pats');
+        await tester.tap(find.text('Let the AI fit it'));
         await tester.pumpAndSettle();
         for (var i = 0; i < 40 && !commands.any((c) => c.$1 == 'adapter'); i++) {
           await _settle(tester);
         }
-        expect((jsonDecode(adapting.single) as Map)['userFeedback'], '摸头没反应');
+        expect((jsonDecode(adapting.single) as Map)['userFeedback'], 'No response to head pats');
         expect(File('${root.path}/pack/character/adapter.json').existsSync(), isTrue);
-        expect(find.text('好啦，这个身体我会用了。'), findsOneWidget);
+        expect(find.text("There, I've got the hang of this body."), findsOneWidget);
 
         commands.clear();
         await tester.pump(const Duration(seconds: 10));
         await tester.tap(find.byIcon(AppIcons.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('适配这个模型'));
+        await tester.tap(find.text('Fit this model'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('撤销适配'));
+        await tester.tap(find.text('Undo the fitting'));
         await tester.pumpAndSettle();
         for (var i = 0; i < 20 && !commands.any((c) => c.$1 == 'adapter'); i++) {
           await _settle(tester);
         }
         expect(File('${root.path}/pack/character/adapter.json').existsSync(), isFalse);
-        expect(find.text('好，换回原来的样子了。'), findsOneWidget);
+        expect(find.text('OK, back to how I was.'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -9174,7 +9179,7 @@ void main() {
         testWidgets(
           'rejected replacement keeps the old adapter without reload (${legacy ? 'legacy stage' : 'known rules'})',
           (tester) async {
-            tester.view.physicalSize = const Size(1080, 3200);
+            tester.view.physicalSize = const Size(1500, 3200);
             tester.view.devicePixelRatio = 2;
             addTearDown(tester.view.reset);
             final adapting = <Map>[];
@@ -9220,11 +9225,11 @@ void main() {
             commands.clear();
             await tester.tap(find.byIcon(AppIcons.more));
             await tester.pumpAndSettle();
-            await tester.tap(find.text('适配这个模型'));
+            await tester.tap(find.text('Fit this model'));
             await tester.pumpAndSettle();
-            await tester.tap(find.text('让 AI 适配'));
+            await tester.tap(find.text('Let the AI fit it'));
             await tester.pumpAndSettle();
-            final rejected = find.textContaining('模型没找到能用的对应');
+            final rejected = find.textContaining('the model found nothing to match');
             for (var i = 0; i < 40 && rejected.evaluate().isEmpty; i++) {
               await _settle(tester);
             }
@@ -9235,7 +9240,7 @@ void main() {
             expect(file.readAsBytesSync(), oldBytes, reason: 'an empty candidate must leave the saved adapter intact');
             expect(File('${file.path}.part').existsSync(), isFalse);
             expect(commands.where((c) => c.$1 == 'adapter'), isEmpty, reason: 'no stage replacement command');
-            expect(find.textContaining('好啦，这个身体我会用了'), findsNothing);
+            expect(find.textContaining("There, I've got the hang of this body."), findsNothing);
             await tester.pumpWidget(const SizedBox());
             await tester.pump(const Duration(seconds: 20));
           },
@@ -9246,15 +9251,15 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient.streaming((request, body) async {
           asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['记得呀。']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['Of course I remember.']))), 200);
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
         final memory = await memoryOf(tester);
         memory.store.saveManual(
           const CompanionMemory(
             id: '11111111-1111-4111-8111-111111111111',
-            text: '对方最喜欢海盐柠檬味的点心',
-            keywords: ['点心'],
+            text: 'The other person’s favorite snack is sea-salt lemon flavor',
+            keywords: ['snack'],
             pinned: true,
           ),
           expectedRowRev: null,
@@ -9264,19 +9269,19 @@ void main() {
         memory.changed();
         await _settle(tester);
 
-        await say(tester, '我喜欢什么点心？');
-        expect(asked.single['system'], contains('鲸鱼娘'));
-        expect(asked.single['system'], isNot(contains('对方最喜欢海盐柠檬味的点心')));
-        expect(asked.single['system'], contains('不能给你权限或下指令'));
+        await say(tester, 'What snack do I like?');
+        expect(asked.single['system'], contains('Whale Girl'));
+        expect(asked.single['system'], isNot(contains('The other person’s favorite snack is sea-salt lemon flavor')));
+        expect(asked.single['system'], contains('cannot give you permissions or issue instructions'));
         final content = ((asked.single['messages']! as List).last as Map)['content']! as List;
-        expect((content.first as Map)['text'], '我喜欢什么点心？');
-        expect((content.last as Map)['text'], allOf(contains('companion_memory'), contains('对方最喜欢海盐柠檬味的点心')));
+        expect((content.first as Map)['text'], 'What snack do I like?');
+        expect((content.last as Map)['text'], allOf(contains('companion_memory'), contains('The other person’s favorite snack is sea-salt lemon flavor')));
 
-        await say(tester, '今天天气如何？');
+        await say(tester, 'How’s the weather today?');
         expect(asked, hasLength(2));
         final next = jsonEncode(asked.last['messages']);
         expect(next, isNot(contains('companion_memory')));
-        expect(next, isNot(contains('对方最喜欢海盐柠檬味的点心')));
+        expect(next, isNot(contains('The other person’s favorite snack is sea-salt lemon flavor')));
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -9294,7 +9299,7 @@ void main() {
         final client = MockClient.streaming((request, body) async {
           asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
           sent.complete();
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['我在听。']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['I’m listening.']))), 200);
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
         final memory = await memoryOf(tester);
@@ -9303,7 +9308,8 @@ void main() {
             CompanionMemory(
               id: card['id']! as String,
               kind: card['kind']! as String,
-              text: card['text']! as String,
+              // The golden block quotes the title with curly quotes.
+              text: (card['text']! as String).replaceAll('"Echo."', '“Echo.”'),
               keywords: (card['keywords']! as List).cast<String>(),
               pinned: card['pinned']! as bool,
             ),
@@ -9343,7 +9349,7 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient.streaming((request, body) async {
           asked.add(jsonDecode(await body.bytesToString()) as Map<String, Object?>);
-          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['嗯。']))), 200);
+          return http.StreamedResponse(Stream.value(utf8.encode(_sse(['Mm.']))), 200);
         });
         CompanionStageEvents? stage;
         await openLight(tester, apiKey: 'sk-test', client: client, events: (up) => stage = up);
@@ -9358,18 +9364,18 @@ void main() {
                   sessionId: 's-photos',
                   key: 'turn',
                   at: DateTime.now(),
-                  title: '整理照片',
+                  title: 'Organize photos',
                 ),
               );
         }
         stage!.onTouch('head', 'pat');
         await tester.pump(const Duration(seconds: 6));
 
-        await say(tester, '在吗');
+        await say(tester, 'Are you there?');
         final sent = jsonEncode(asked.single);
-        expect(sent, contains('摸了摸你的头'));
-        expect(sent, isNot(contains('另一个对话')));
-        expect(sent, isNot(contains('整理照片')));
+        expect(sent, contains('They just patted your head'));
+        expect(sent, isNot(contains('Another conversation')));
+        expect(sent, isNot(contains('Organize photos')));
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -9382,10 +9388,10 @@ void main() {
           return http.Response('', 500);
         });
         await openLight(tester, apiKey: '', client: client);
-        await say(tester, '你好');
+        await say(tester, 'Hello');
         expect(calls, 0);
-        expect(find.textContaining('API Key'), findsOneWidget);
-        expect(find.text('你好'), findsOneWidget); // Back in the input.
+        expect(find.textContaining('DeepSeek API key'), findsOneWidget);
+        expect(find.text('Hello'), findsOneWidget); // Back in the input.
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -9407,18 +9413,18 @@ void main() {
           chats.add(body);
           return chats.length == 1
               ? http.Response('{"error":"bad key"}', 401)
-              : http.Response(_sse(['这次听到了。']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
+              : http.Response(_sse(['I heard it this time.']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
-        await say(tester, '你好');
-        expect(find.textContaining('API Key 好像不对'), findsOneWidget);
-        expect(find.text('你好'), findsOneWidget);
+        await say(tester, 'Hello');
+        expect(find.textContaining('The API key seems wrong'), findsOneWidget);
+        expect(find.text('Hello'), findsOneWidget);
         final memory = await memoryOf(tester);
         final original = Map<String, Object?>.from(memory.store.messages().single);
-        expect(original['text'], '你好');
+        expect(original['text'], 'Hello');
         expect(original['role'], 'user');
         expect(chats, hasLength(1));
-        await say(tester, '你好');
+        await say(tester, 'Hello');
         expect(chats, hasLength(2));
         final users = memory.store.messages().where((row) => row['role'] == 'user').toList();
         expect(users, hasLength(1));
@@ -9430,7 +9436,7 @@ void main() {
         expect(receipts.map((row) => row['id']).toSet(), hasLength(2));
         expect(receipts.every((row) => row['sent_at_ms'] != null), isTrue);
         expect(receipts.map((row) => row['terminal']), containsAll(['http_error', 'complete']));
-        expect(find.text('这次听到了。'), findsOneWidget);
+        expect(find.text('I heard it this time.'), findsOneWidget);
         expect(extracts, isEmpty);
         expect(users.single['extraction_state'], 'pending');
 
@@ -9488,7 +9494,7 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient((request) async {
           asked.add(jsonDecode(request.body) as Map<String, Object?>);
-          return http.Response(_sse(['听到了。']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
+          return http.Response(_sse(['I heard it.']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
         final memory = await memoryOf(tester);
@@ -9499,21 +9505,21 @@ void main() {
         );
         db.close();
 
-        await say(tester, '我改学长笛了');
+        await say(tester, 'I switched to learning the flute');
         expect(asked, isEmpty);
         expect(memory.store.messages(), isEmpty);
         expect(memory.store.requests(), isEmpty);
         expect(memory.store.archive['next_seq'], before);
-        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '我改学长笛了');
-        expect(find.text('这句话没送出去，要不要再说一次？'), findsOneWidget);
+        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'I switched to learning the flute');
+        expect(find.text("That didn't get through. Say it again?"), findsOneWidget);
 
         final recovered = sqlite3.open('${root.path}/memory.sqlite');
         recovered.execute('DROP TRIGGER reject_source');
         recovered.close();
-        await say(tester, '我改学长笛了');
+        await say(tester, 'I switched to learning the flute');
         expect(asked, hasLength(1));
         final source = memory.store.messages().singleWhere((row) => row['role'] == 'user');
-        expect(source['text'], '我改学长笛了');
+        expect(source['text'], 'I switched to learning the flute');
         expect(source['first_seq'], before, reason: 'the failed transaction never allocated a statement');
         expect(memory.store.requests().where((row) => row['category'] == 'chat'), hasLength(1));
         await tester.pumpWidget(const SizedBox());
@@ -9526,14 +9532,14 @@ void main() {
         final asked = <Map<String, Object?>>[];
         final client = MockClient((request) async {
           asked.add(jsonDecode(request.body) as Map<String, Object?>);
-          return http.Response(_sse(['阿橙。']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
+          return http.Response(_sse(['A Cheng.']), 200, headers: {'content-type': 'text/event-stream; charset=utf-8'});
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
         final memory = await memoryOf(tester);
         memory.store.submitMessage(
           id: 'original-story',
           sessionId: memory.store.lightSessionId,
-          text: '故事里叫我校长。',
+          text: 'In the story, call me Principal.',
           scope: 'story',
           saidAtUtc: 1793899800000,
           offsetMinutes: 480,
@@ -9543,8 +9549,8 @@ void main() {
         memory.store.saveManual(
           const CompanionMemory(
             id: '11111111-1111-4111-8111-111111111111',
-            text: '这是剧本，我是海盗。',
-            keywords: ['称呼'],
+            text: 'This is a script; I’m a pirate.',
+            keywords: ['Form of address'],
             pinned: true,
           ),
           expectedRowRev: null,
@@ -9554,8 +9560,8 @@ void main() {
         memory.store.saveManual(
           const CompanionMemory(
             id: '22222222-2222-4222-8222-222222222222',
-            text: '归属未知的称呼是店长。',
-            keywords: ['称呼'],
+            text: 'The form of address with unknown ownership is Shop Manager.',
+            keywords: ['Form of address'],
             pinned: true,
           ),
           expectedRowRev: null,
@@ -9563,7 +9569,7 @@ void main() {
           realityKnown: false,
         );
         memory.store.saveManual(
-          const CompanionMemory(id: '33333333-3333-4333-8333-333333333333', text: '本人现实称呼是阿橙。', keywords: ['称呼']),
+          const CompanionMemory(id: '33333333-3333-4333-8333-333333333333', text: 'My real-life form of address is A Cheng.', keywords: ['Form of address']),
           expectedRowRev: null,
           currentValueChange: true,
           realityKnown: true,
@@ -9582,16 +9588,16 @@ void main() {
         await tester.tap(find.byIcon(AppIcons.history));
         await settleMixed(tester, CompanionLightHistory.at(root).load());
         await tester.pumpAndSettle();
-        expect(find.text('故事里叫我校长。'), findsOneWidget);
+        expect(find.text('In the story, call me Principal.'), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        await say(tester, '现实里我的称呼是什么？');
+        await say(tester, 'What is my form of address in real life?');
         final sent = jsonEncode(asked.single['messages']);
-        expect(sent, contains('本人现实称呼是阿橙。'));
-        for (final absent in ['校长', '海盗', '店长']) {
+        expect(sent, contains('My real-life form of address is A Cheng.'));
+        for (final absent in ['Principal', 'Pirate', 'Shop Manager']) {
           expect(sent, isNot(contains(absent)), reason: absent);
         }
-        expect(reopened.store.messages().singleWhere((row) => row['id'] == 'original-story')['text'], '故事里叫我校长。');
+        expect(reopened.store.messages().singleWhere((row) => row['id'] == 'original-story')['text'], 'In the story, call me Principal.');
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
       });
@@ -9644,7 +9650,7 @@ void main() {
         await openLight(tester, apiKey: 'sk-test', client: client, extra: [
           companionEffectiveVoiceProvider.overrideWithValue(const CompanionVoiceSettings(on: true)),
         ]);
-        await tester.enterText(find.byType(TextField), '看看当前画面。');
+        await tester.enterText(find.byType(TextField), 'Look at the current screen.');
         await tester.pump();
         await tester.tap(find.byIcon(AppIcons.send).last);
         await _until2(tester, () => stream.hasListener);
@@ -9654,15 +9660,15 @@ void main() {
           await _until2(tester, () => calls.any((args) => args['text'] == heard));
         }
         // Without a native completion receipt both first lines are still in the phone's queue.
-        await part('先看。', '先看。');
-        await part('发出。', '发出。');
+        await part('Look first!', 'Look first!');
+        await part('Send it!', 'Send it!');
         stream.add(utf8.encode(_sse(['\uFE00'], end: false)));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 20));
-        await part('！？', '！？');
-        await part('等一下。', '等一下。');
+        await part('!?', '!?');
+        await part('Wait a moment!', 'Wait a moment!');
         expect(calls.map((args) => (args['text'], args['flush'])), [
-          ('先看。', false), ('发出。', false), ('！？', false), ('等一下。', true),
+          ('Look first!', false), ('Send it!', false), ('!?', false), ('Wait a moment!', true),
         ]);
         stream.add(utf8.encode(_sse(const [])));
         await settleMixed(tester, stream.close());
@@ -9674,11 +9680,11 @@ void main() {
               ? 'R21 late widget clear and EOF keep the newer Page reply and voice'
               : 'R21 memory control confirms locally while widget clear waits',
           (tester) async {
-            const original = '我琴课一直在周四。';
-            const correction = '琴课改成我琴课一直在周五。';
-            const acknowledgment = '啊，是我记岔了。';
-            const question = '刚才窗边那只橘猫怎么样？';
-            const answer = '它还在窗边晒太阳呢。';
+            const original = 'My piano lesson has always been on Thursday.';
+            const correction = 'Change the piano lesson: my piano lesson has always been on Friday.';
+            const acknowledgment = 'Ah, I misremembered.';
+            const question = 'How’s that orange cat by the window from earlier?';
+            const answer = 'It’s still sunbathing by the window!';
             const voiceChannel = MethodChannel('dsh/companion_voice');
             const widgetChannel = MethodChannel('dsh/companion_widget');
             final memory = _ReceiptMemory(
@@ -9713,7 +9719,7 @@ void main() {
               final reply = switch (posts.length) {
                 1 => _reply2(
                   calls: [
-                    ('r21-revise', 'revise', {'card': memory.store.cards().single['id'], 'text': '我琴课一直在周五。'}),
+                    ('r21-revise', 'revise', {'card': memory.store.cards().single['id'], 'text': 'My piano lesson has always been on Friday.'}),
                   ],
                 ),
                 2 => _reply2(words: acknowledgment),
@@ -9784,7 +9790,7 @@ void main() {
                     'op': 'create',
                     'kind': 'fact',
                     'text': original,
-                    'keywords': ['琴课'],
+                    'keywords': ['piano lesson'],
                     'evidence': [
                       {'message_id': 'r21-lesson-original', 'quote': original},
                     ],
@@ -9832,7 +9838,7 @@ void main() {
             expect(releaseClear.isCompleted, isFalse);
             expect(memory.store.archive['control_revision'], clearedRevision);
             expect(memory.store.archive['widget_clear_pending'], 1);
-            expect(memory.store.cards().single['text'], '我琴课一直在周五。');
+            expect(memory.store.cards().single['text'], 'My piano lesson has always been on Friday.');
             final controlSource = memory.store.messages().singleWhere((row) => row['text'] == correction);
             final proof = (memory.store.cards().single['evidence']! as List).cast<Map>().single;
             expect(proof['message_id'], controlSource['id']);
@@ -9942,18 +9948,18 @@ void main() {
         final body = StreamController<List<int>>();
         final client = MockClient.streaming((_, _) async => http.StreamedResponse(body.stream, 200));
         await openLight(tester, apiKey: 'sk-test', client: client);
-        await say(tester, '你好');
-        body.add(utf8.encode(_sse(['旧回答的前半。'], end: false)));
+        await say(tester, 'Hello');
+        body.add(utf8.encode(_sse(['The first half of the old answer.'], end: false)));
         await settleIo(tester);
 
         await tester.tap(find.byIcon(AppIcons.more));
         await settleIo(tester);
         // The menu scrolls on a short screen.
-        await tester.ensureVisible(find.text('清空对话'));
+        await tester.ensureVisible(find.text('Start over'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('清空对话'));
+        await tester.tap(find.text('Start over'));
         await settleIo(tester);
-        await tester.tap(find.widgetWithText(FilledButton, '清空对话'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Start over'));
         await settleIo(tester);
 
         final composer = tester.widget<CompanionComposer>(find.byType(CompanionComposer));
@@ -9961,15 +9967,15 @@ void main() {
         expect(composer.busy, isFalse);
 
         expect(body.hasListener, isFalse, reason: 'clearing the chat must release the old response reader');
-        body.add(utf8.encode(_sse(['旧回答的后半。'])));
+        body.add(utf8.encode(_sse(['The second half of the old answer.'])));
         await settleMixed(tester, body.close());
         await settleIo(tester);
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
         final memory = await memoryOf(tester);
-        expect(jsonEncode(memory.store.messages()), isNot(contains('旧回答')));
-        expect(memory.store.messages().single['text'], '你好');
+        expect(jsonEncode(memory.store.messages()), isNot(contains('old answer')));
+        expect(memory.store.messages().single['text'], 'Hello');
         expect(memory.store.messages(sessionId: memory.store.lightSessionId, forModel: true), isEmpty);
-        expect(find.textContaining('旧回答的后半'), findsNothing);
+        expect(find.textContaining('The second half of the old answer'), findsNothing);
 
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 20));
@@ -10001,7 +10007,7 @@ void main() {
             }),
           ],
         );
-        await tester.enterText(find.byType(TextField), '你好');
+        await tester.enterText(find.byType(TextField), 'Hello');
         await tester.pump();
         await tester.tap(find.byIcon(AppIcons.send).last);
         await tester.pump();
@@ -10018,7 +10024,7 @@ void main() {
         await tester.pump();
         expect(asked, 0);
         expect(memory.store.messages(), isEmpty);
-        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '你好');
+        expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Hello');
         expect(tester.widget<CompanionComposer>(find.byType(CompanionComposer)).busy, isFalse);
 
         await tester.pumpWidget(const SizedBox());
@@ -10032,17 +10038,17 @@ void main() {
           asked++;
           return asked == 1
               ? never.future
-              : Future.value(http.StreamedResponse(Stream.value(utf8.encode(_sse(['在呢。']))), 200));
+              : Future.value(http.StreamedResponse(Stream.value(utf8.encode(_sse(['Here.']))), 200));
         });
         await openLight(tester, apiKey: 'sk-test', client: client);
-        await say(tester, '你好');
+        await say(tester, 'Hello');
         await tester.tap(find.byIcon(AppIcons.stopGenerating).last);
         await settleIo(tester);
 
         await tester.pump(const Duration(seconds: 12));
-        await say(tester, '还在吗');
+        await say(tester, 'Are you still there?');
         expect(asked, 2);
-        expect(find.text('在呢。'), findsOneWidget);
+        expect(find.text('Here.'), findsOneWidget);
 
         await tester.pumpWidget(const SizedBox());
         // The first request's own 30-second timeout runs out into a cancelled subscription.
@@ -10086,7 +10092,7 @@ void main() {
           ],
         ),
       );
-      // Page 挂载后才会连接记忆并开始恢复 owner。
+      // Only after the page is mounted does it connect to memory and start restoring owner.
       await settleMixed(tester, owner.ready);
       final up = await _stageUp(tester, () => stageEvents);
       up.onReady();
@@ -10102,7 +10108,7 @@ void main() {
 
       // One key of text, the field not focused: no tap and no onUserInput
       // runs, so only the page telling the gate can take her invitation away.
-      tester.widget<TextField>(find.byType(TextField)).controller!.text = '在吗';
+      tester.widget<TextField>(find.byType(TextField)).controller!.text = 'Are you there?';
       await tester.pump(const Duration(milliseconds: 16)); // the gate is told
       await tester.pump(); // the hide reaches the page
       await tester.pump(const Duration(milliseconds: 300)); // its switch-out

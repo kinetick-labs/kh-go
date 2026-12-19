@@ -1,13 +1,13 @@
-// 对话终端的状态层。一个对话一组终端页签;每个页签是 Host 上的一个 PTY,
-// 外加本地的 xterm 屏幕模型。
+// State layer for the conversation terminal. One conversation has one set of terminal tabs; each tab is a PTY on the Host,
+// Plus the local xterm screen model.
 //
-// 行为与官方 TerminalView 一致:
-// * 打开时先列出 Host 保留的终端并逐个恢复;一个都没有就新建一个;
-// * 新建前先定好 id(重复 create 幂等,关闭过的 id 不能再用);
-// * 先 retain 再 attach;每次 attach 都从完整屏幕快照开始,换一块新屏幕;
-// * 断线只丢输入权,进程还在:连接恢复(新的 mux 代)或回到前台时重新 attach;
-// * 进程退出不自动重开,页签停在「已结束」,由用户在原位置新建。
-// 页面离开只断开连接,不结束进程;关闭页签才结束进程。
+// Behavior matches the official TerminalView:
+// * On open, first list the terminals retained by the Host and restore them one by one; if there are none, create a new one;
+// * Decide the id before creating (repeated create is idempotent; an id that has been closed cannot be reused);
+// * Retain first, then attach; each attach starts from a full screen snapshot and switches to a new screen;
+// * Disconnection only loses input rights; the process remains: re-attach when the connection recovers (new mux generation) or when returning to the foreground;
+// * Processes do not restart automatically on exit; the tab stays at "Ended", and the user creates a new one in the same place.
+// Leaving the page only disconnects; it doesn't end the process; closing the tab ends the process.
 
 import 'dart:async';
 import 'dart:async' as dart_async show AsyncError; // Riverpod exports its own AsyncError.

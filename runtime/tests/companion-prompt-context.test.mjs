@@ -48,12 +48,12 @@ test('memory guidance stays active with a custom full-mode persona', () => {
     });
     if (current) assert.equal(sections.get('deployment:persona-prefix').text({ agent: {} }), current.persona);
     const rules = sections.get('deployment:persona-suffix').text;
-    assert.match(rules, /主动用 companion_remember/);
-    assert.match(rules, /不用等对方说「记住」/);
-    assert.match(rules, /事实、喜好、计划、心情/);
-    assert.match(rules, /一起看屏/);
-    assert.match(rules, /不重复建卡/);
-    assert.match(rules, /真实点按/);
+    assert.match(rules, /proactively note it down with companion_remember/);
+    assert.match(rules, /no need to wait for them to say "remember this"/);
+    assert.match(rules, /facts about themselves, preferences, plans, moods/);
+    assert.match(rules, /watching the screen together/);
+    assert.match(rules, /instead of creating a duplicate card/);
+    assert.match(rules, /a real tap/);
   }
 });
 
@@ -69,14 +69,14 @@ test('full-mode prompt preserves earlier screen remarks with either persona', ()
     });
     const rules = sections.get('deployment:persona-suffix').text;
     const surface = sections.get('app:web-surface').text;
-    assert.match(rules, /开着「陪你看屏幕」时/);
-    assert.match(rules, /会话里没有用户提问、单独出现的你的话.*当时看着屏幕说的/);
-    assert.match(rules, /可以接着聊，不要否认/);
-    assert.doesNotMatch(rules, /不假装已经看到屏幕/);
-    assert.match(surface, /除了你看屏时说过的话，界面没有隐式提供屏幕、DOM 或截图/);
-    assert.match(surface, /只有本轮工具实际返回的内容才是已观察到的结果/);
-    assert.match(rules, /执行操作后的状态要重新观察/);
-    assert.match(rules, /真实点按/);
+    assert.match(rules, /When "Watch the screen with you" is on/);
+    assert.match(rules, /any of your lines that appear in the conversation on their own, with no user question.*what you said while watching the screen at that time/);
+    assert.match(rules, /you can keep chatting from them, don't deny them/);
+    assert.doesNotMatch(rules, /pretend.*already saw the screen/i);
+    assert.match(surface, /Apart from what you said when viewing the screen, the interface does not implicitly provide the screen, DOM, or screenshots/);
+    assert.match(surface, /only content actually returned by tools in this turn counts as observed results/);
+    assert.match(rules, /state after performing operations must be observed again/);
+    assert.match(rules, /a real tap/);
   }
 });
 
@@ -108,7 +108,7 @@ test('ten ordinary turns do not repeat names or timestamps in dynamic context', 
     assert(prompt.includes('{{unknown}}'));
     service.end('s');
   }
-  assert(companionFullRules.includes('真实点按'));
+  assert(companionFullRules.includes('a real tap'));
 });
 
 test('events bind to exact owner rpcId, never another session or principal', () => {

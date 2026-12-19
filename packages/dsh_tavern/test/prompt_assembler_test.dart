@@ -156,10 +156,10 @@ void main() {
       'names_behavior': 1,
       'openai_max_context': 20,
       'openai_max_tokens': 0,
-      'send_if_empty': 'EMPTY 等待🌊',
+      'send_if_empty': 'EMPTY waiting🌊',
       'new_chat_prompt': 'SOLO must not appear',
-      'new_group_chat_prompt': 'NEW 群聊🐋',
-      'group_nudge_prompt': 'GROUP 接续🧭',
+      'new_group_chat_prompt': 'NEW Group chat🐋',
+      'group_nudge_prompt': 'GROUP continuation🧭',
       'squash_system_messages': false,
     }).raw;
     (raw['prompts'] as List<Object?>).whereType<Map<String, Object?>>().firstWhere(
@@ -172,12 +172,12 @@ void main() {
       deepseek: false,
       groupNames: ['Whale', 'Other'],
       history: const [
-        PromptHistoryMessage(id: 'h1', role: 'user', name: 'User one', content: '一{{visit::h1}}🐋'),
-        PromptHistoryMessage(id: 'h2', role: 'assistant', name: 'Whale-2', content: '二{{visit::h2}}🌊'),
-        PromptHistoryMessage(id: 'h3', role: 'user', name: 'User_3', content: '三{{visit::h3}}🧭'),
-        PromptHistoryMessage(id: 'h4', role: 'assistant', name: 'Other.4', content: '四{{visit::h4}}🐋'),
-        PromptHistoryMessage(id: 'h5', role: 'user', name: 'User five', content: '五{{visit::h5}}🌊'),
-        PromptHistoryMessage(id: 'h6', role: 'assistant', name: 'Whale six', content: '六{{visit::h6}}🧭'),
+        PromptHistoryMessage(id: 'h1', role: 'user', name: 'User one', content: 'One{{visit::h1}}🐋'),
+        PromptHistoryMessage(id: 'h2', role: 'assistant', name: 'Whale-2', content: 'Two{{visit::h2}}🌊'),
+        PromptHistoryMessage(id: 'h3', role: 'user', name: 'User_3', content: 'Three{{visit::h3}}🧭'),
+        PromptHistoryMessage(id: 'h4', role: 'assistant', name: 'Other.4', content: 'Four{{visit::h4}}🐋'),
+        PromptHistoryMessage(id: 'h5', role: 'user', name: 'User five', content: 'Five{{visit::h5}}🌊'),
+        PromptHistoryMessage(id: 'h6', role: 'assistant', name: 'Whale six', content: 'Six{{visit::h6}}🧭'),
       ],
       expansion: (text, _) => text.replaceAllMapped(RegExp(r'\{\{visit::(h[1-6])\}\}'), (match) {
         visits.add(match[1]!);
@@ -207,15 +207,15 @@ void main() {
     // history or replay the expansion callback to construct the oracle.
     final expected = [
       segment('main', 'system', 'MAIN', 'preset', 'main', label: 'Main Prompt'),
-      segment('newMainChat', 'system', 'NEW 群聊🐋', 'control', 'new_group_chat_prompt'),
-      segment('h1', 'user', '一6🐋', 'history', 'h1', name: 'User_one', label: 'User one'),
-      segment('h2', 'assistant', '二5🌊', 'history', 'h2', name: 'Whale_2', label: 'Whale-2'),
-      segment('h3', 'user', '三4🧭', 'history', 'h3', name: 'User_3', label: 'User_3'),
-      segment('h4', 'assistant', '四3🐋', 'history', 'h4', name: 'Other_4', label: 'Other.4'),
-      segment('h5', 'user', '五2🌊', 'history', 'h5', name: 'User_five', label: 'User five'),
-      segment('h6', 'assistant', '六1🧭', 'history', 'h6', name: 'Whale_six', label: 'Whale six'),
-      segment('emptyUserMessageReplacement', 'user', 'EMPTY 等待🌊', 'control', 'send_if_empty'),
-      segment('groupNudge', 'system', 'GROUP 接续🧭', 'control', 'group_nudge_prompt'),
+      segment('newMainChat', 'system', 'NEW Group chat🐋', 'control', 'new_group_chat_prompt'),
+      segment('h1', 'user', 'One6🐋', 'history', 'h1', name: 'User_one', label: 'User one'),
+      segment('h2', 'assistant', 'Two5🌊', 'history', 'h2', name: 'Whale_2', label: 'Whale-2'),
+      segment('h3', 'user', 'Three4🧭', 'history', 'h3', name: 'User_3', label: 'User_3'),
+      segment('h4', 'assistant', 'Four3🐋', 'history', 'h4', name: 'Other_4', label: 'Other.4'),
+      segment('h5', 'user', 'Five2🌊', 'history', 'h5', name: 'User_five', label: 'User five'),
+      segment('h6', 'assistant', 'Six1🧭', 'history', 'h6', name: 'Whale_six', label: 'Whale six'),
+      segment('emptyUserMessageReplacement', 'user', 'EMPTY waiting🌊', 'control', 'send_if_empty'),
+      segment('groupNudge', 'system', 'GROUP continuation🧭', 'control', 'group_nudge_prompt'),
     ];
     expect(result.beforePostProcessing.map((item) => item.toJson()).toList(), expected);
     expect(result.afterPostProcessing.map((item) => item.toJson()).toList(), expected);
@@ -344,10 +344,10 @@ void main() {
         PromptHistoryMessage(id: 'hidden', role: 'user', content: 'hidden', hidden: true),
         PromptHistoryMessage(id: 'sys', role: 'system', content: 'system', isSystem: true),
         PromptHistoryMessage(id: 'n', role: 'narrator', content: 'scene\r\nline'),
-        PromptHistoryMessage(id: 'a', role: 'assistant', name: '鲸 鱼', content: 'reply'),
+        PromptHistoryMessage(id: 'a', role: 'assistant', name: 'Whale fish', content: 'reply'),
       ],
     );
-    expect(result.beforePostProcessing.last.message['name'], '___');
+    expect(result.beforePostProcessing.last.message['name'], 'Whale_fish');
     expect(_contents(result), contains('scene\nline'));
     expect(result.excluded.map((item) => item.id), containsAll(['hidden', 'sys']));
   });
@@ -538,7 +538,7 @@ void main() {
 
   test('default counter visibly estimates CJK and non-CJK text', () {
     const counter = EstimatedTokenCounter();
-    expect(counter.countText('你好'), 2);
+    expect(counter.countText('Hello'), 2);
     expect(counter.countText('abcdefg'), 2);
     final result = const PromptAssembler().assemble(
       PromptInput(preset: _preset(), card: const {'name': 'Whale'}, history: const [], model: 'configured'),

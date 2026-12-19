@@ -21,7 +21,7 @@ import '../support/test_fonts.dart';
 
 final _t = DateTime(2026, 11, 9, 22);
 
-TavernMessage _m(TavernRole role, String text, {String speaker = '林晚', bool hidden = false, int day = 0}) =>
+TavernMessage _m(TavernRole role, String text, {String speaker = 'Lin Wan', bool hidden = false, int day = 0}) =>
     TavernMessage(
       nodeId: 'n${text.hashCode}',
       role: role,
@@ -31,8 +31,8 @@ TavernMessage _m(TavernRole role, String text, {String speaker = '林晚', bool 
       hidden: hidden,
     );
 
-const _words = TavernBookWords(language: 'zh-CN', contents: '目录', chapter: _chapter, madeWith: '用 DSH Go 酒馆写成');
-String _chapter(int n) => '第 $n 章';
+const _words = TavernBookWords(language: 'en', contents: 'Contents', chapter: _chapter, madeWith: 'Written with KH Go Tavern');
+String _chapter(int n) => 'Chapter $n';
 
 final _png = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 
@@ -42,23 +42,23 @@ void main() {
       final story = TavernStory.of(
         [
           _m(TavernRole.character, '「炉子还热着。」'),
-          _m(TavernRole.system, '（系统）'),
-          _m(TavernRole.user, '外面怎么了？', speaker: 'You'),
-          _m(TavernRole.character, '不该看的', hidden: true),
+          _m(TavernRole.system, '(system)'),
+          _m(TavernRole.user, 'What is going on outside?', speaker: 'You'),
+          _m(TavernRole.character, 'Not meant to be seen', hidden: true),
           _m(TavernRole.character, '   '),
           _m(TavernRole.character, '「地下室。」', day: 1),
         ],
-        title: '雨夜',
-        byline: '林晚 和 阿青',
-        you: '阿青',
+        title: 'Rainy Night',
+        byline: 'Lin Wan and A Qing',
+        you: 'A Qing',
       );
-      expect(story.lines.map((l) => l.speaker), ['林晚', '阿青', '林晚']);
+      expect(story.lines.map((l) => l.speaker), ['Lin Wan', 'A Qing', 'Lin Wan']);
       expect(story.lines[1].you, isTrue);
       expect(story.dates, '2026-11-09 – 2026-11-10');
     });
 
     test('reads without a card frontend\'s markup, blank lines dropped', () {
-      expect(tavernStoryParagraphs('*推开门*\n\n<div class="status">HP 10</div>\n「进来吧。」'), ['*推开门*', 'HP 10', '「进来吧。」']);
+      expect(tavernStoryParagraphs('*pushes the door open*\n\n<div class="status">HP 10</div>\n「进来吧。」'), ['*pushes the door open*', 'HP 10', '「进来吧。」']);
     });
 
     test('becomes XHTML with actions in italics and everything else escaped', () {
@@ -67,14 +67,14 @@ void main() {
 
     test('as plain text: the title, who and when, each line under its speaker', () {
       final story = TavernStory.of(
-        [_m(TavernRole.character, '「炉子还热着。」'), _m(TavernRole.user, '外面怎么了？')],
-        title: '雨夜',
-        byline: '林晚 和 你',
-        you: '你',
+        [_m(TavernRole.character, '「炉子还热着。」'), _m(TavernRole.user, 'What is going on outside?')],
+        title: 'Rainy Night',
+        byline: 'Lin Wan and you',
+        you: 'you',
       );
       expect(
-        buildTavernStoryText(story, madeWith: '用 DSH Go 酒馆写成'),
-        '雨夜\n\n林晚 和 你 · 2026-11-09\n\n林晚：\n「炉子还热着。」\n\n你：\n外面怎么了？\n\n—— 用 DSH Go 酒馆写成\n',
+        buildTavernStoryText(story, madeWith: 'Written with KH Go Tavern'),
+        'Rainy Night\n\nLin Wan and you · 2026-11-09\n\nLin Wan:\n「炉子还热着。」\n\nyou:\nWhat is going on outside?\n\n—— Written with KH Go Tavern\n',
       );
     });
   });
@@ -85,7 +85,7 @@ void main() {
     String text(Archive a, String name) => utf8.decode(a.findFile(name)!.content);
 
     test('starts with its stored mimetype and points at its package', () {
-      final a = book(const TavernStory(title: '雨夜', byline: '林晚 和 你', lines: []));
+      final a = book(const TavernStory(title: 'Rainy Night', byline: 'Lin Wan and you', lines: []));
       expect(a.files.first.name, 'mimetype');
       expect(a.files.first.compression, CompressionType.none);
       expect(text(a, 'mimetype'), 'application/epub+zip');
@@ -94,32 +94,32 @@ void main() {
 
     test('has a chapter for every forty lines, listed in the spine and both tables of contents', () {
       final story = TavernStory.of(
-        [for (var i = 0; i < 85; i++) _m(i.isEven ? TavernRole.character : TavernRole.user, '第 $i 句 <b>x</b>')],
-        title: '雨夜 & 雪',
-        byline: '林晚 和 你',
-        you: '你',
+        [for (var i = 0; i < 85; i++) _m(i.isEven ? TavernRole.character : TavernRole.user, 'Sentence $i <b>x</b>')],
+        title: 'Rainy Night & Snow',
+        byline: 'Lin Wan and you',
+        you: 'you',
       );
       final a = book(story);
       for (final n in [1, 2, 3]) {
         expect(a.findFile('OEBPS/chapter-$n.xhtml'), isNotNull);
         expect(text(a, 'OEBPS/content.opf'), contains('<itemref idref="c$n"/>'));
-        expect(text(a, 'OEBPS/nav.xhtml'), contains('<a href="chapter-$n.xhtml">第 $n 章</a>'));
+        expect(text(a, 'OEBPS/nav.xhtml'), contains('<a href="chapter-$n.xhtml">Chapter $n</a>'));
         expect(text(a, 'OEBPS/toc.ncx'), contains('<content src="chapter-$n.xhtml"/>'));
       }
       expect(a.findFile('OEBPS/chapter-4.xhtml'), isNull);
       final opf = text(a, 'OEBPS/content.opf');
-      expect(opf, contains('<dc:title>雨夜 &amp; 雪</dc:title>'));
+      expect(opf, contains('<dc:title>Rainy Night &amp; Snow</dc:title>'));
       expect(opf, contains('<dc:identifier id="bookid">urn:uuid:b1d2</dc:identifier>'));
       expect(opf, contains('<meta property="dcterms:modified">2026-11-10T00:00:00Z</meta>'));
       final last = text(a, 'OEBPS/chapter-3.xhtml');
-      expect(last, contains('<p class="who">林晚</p>'));
-      expect(last, contains('<p>第 84 句 x</p>'));
-      expect(text(a, 'OEBPS/title.xhtml'), contains('<h1 class="book">雨夜 &amp; 雪</h1>'));
+      expect(last, contains('<p class="who">Lin Wan</p>'));
+      expect(last, contains('<p>Sentence 84 x</p>'));
+      expect(text(a, 'OEBPS/title.xhtml'), contains('<h1 class="book">Rainy Night &amp; Snow</h1>'));
       expect(a.findFile('OEBPS/cover.xhtml'), isNull); // no picture, no cover page
     });
 
     test('takes the character\'s picture as its cover', () {
-      final a = book(TavernStory(title: '雨夜', byline: '林晚 和 你', lines: const [], cover: _png));
+      final a = book(TavernStory(title: 'Rainy Night', byline: 'Lin Wan and you', lines: const [], cover: _png));
       expect(a.findFile('OEBPS/images/cover.png'), isNotNull);
       expect(text(a, 'OEBPS/content.opf'), contains('properties="cover-image"'));
       expect(text(a, 'OEBPS/cover.xhtml'), contains('<img src="images/cover.png"'));
@@ -167,7 +167,7 @@ void main() {
 
     Future<void> converse(int turns) async {
       for (var i = 0; i < turns; i++) {
-        await tavern.send(chat, '第 $i 问').drain<void>();
+        await tavern.send(chat, 'Question $i').drain<void>();
       }
     }
 
@@ -176,7 +176,7 @@ void main() {
       chat = await tavern.createChat('sample-innkeeper');
     });
 
-    testWidgets('舞台 › 本局 opens it', (tester) async {
+    testWidgets('Stage › This session opens it', (tester) async {
       await open(tester, TavernChatPage(chatId: chat));
       await tester.tap(find.byKey(const ValueKey('bot-action')));
       await tester.pumpAndSettle();
@@ -190,42 +190,42 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tavern-chat-storybook')));
       await tester.pumpAndSettle();
       expect(find.byType(TavernStorybookPage), findsOneWidget);
-      expect(find.text('林晚的故事'), findsWidgets); // the title until one is typed
+      expect(find.text('A story with Lin Wan'), findsWidgets); // the title until one is typed
     });
 
     testWidgets('the whole story goes out as an EPUB or as text, under the title typed', (tester) async {
       await tester.runAsync(() => converse(2));
-      await open(tester, TavernStorybookPage(chatId: chat, character: '林晚'));
-      expect(find.text('一共 5 句，隐藏的消息不放进去'), findsOneWidget);
+      await open(tester, TavernStorybookPage(chatId: chat, character: 'Lin Wan'));
+      expect(find.text('5 lines; hidden messages are left out.'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const ValueKey('tavern-book-title')), '雨夜');
+      await tester.enterText(find.byKey(const ValueKey('tavern-book-title')), 'Rainy Night');
       await tester.pump();
       expect(find.byKey(const ValueKey('tavern-book-card-title')), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-book-card-title'))).data, '雨夜');
+      expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-book-card-title'))).data, 'Rainy Night');
 
       await tester.tap(find.byKey(const ValueKey('tavern-book-epub')));
       await tester.pumpAndSettle();
-      expect(handed.single.fileName, '雨夜.epub');
+      expect(handed.single.fileName, 'Rainy Night.epub');
       final book = ZipDecoder().decodeBytes(handed.single.bytes);
-      expect(utf8.decode(book.findFile('OEBPS/content.opf')!.content), contains('<dc:title>雨夜</dc:title>'));
+      expect(utf8.decode(book.findFile('OEBPS/content.opf')!.content), contains('<dc:title>Rainy Night</dc:title>'));
       expect(tavernFileMime(handed.single.fileName), 'application/epub+zip');
 
       handed.clear();
       await tester.tap(find.byKey(const ValueKey('tavern-book-text')));
       await tester.pumpAndSettle();
-      expect(handed.single.fileName, '雨夜.txt');
+      expect(handed.single.fileName, 'Rainy Night.txt');
       final text = utf8.decode(handed.single.bytes);
-      expect(text, startsWith('雨夜\n\n林晚 和 你'));
-      expect(text, contains('你：\n第 1 问'));
+      expect(text, startsWith('Rainy Night\n\nLin Wan and You'));
+      expect(text, contains('You:\nQuestion 1'));
     });
 
     testWidgets('export waits for the initial persona selection', (tester) async {
       final pending = Completer<PersonaSelection>();
-      final persona = await tavern.createPersona(name: '阿青');
+      final persona = await tavern.createPersona(name: 'A Qing');
       await tavern.bindPersona(chat, persona.id);
       await open(
         tester,
-        TavernStorybookPage(chatId: chat, character: '林晚'),
+        TavernStorybookPage(chatId: chat, character: 'Lin Wan'),
         pendingSelection: pending.future,
       );
       await tester.pump();
@@ -233,49 +233,49 @@ void main() {
 
       pending.complete(await tavern.personaSelection(chatId: chat));
       await tester.pumpAndSettle();
-      expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story.byline, '林晚 和 阿青');
+      expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story.byline, 'Lin Wan and A Qing');
     });
 
     testWidgets('the card and text follow a new chat persona without editing the title', (tester) async {
       await tester.runAsync(() => converse(1));
-      await open(tester, TavernStorybookPage(chatId: chat, character: '林晚'));
+      await open(tester, TavernStorybookPage(chatId: chat, character: 'Lin Wan'));
       TavernStory card() => tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).story;
-      expect(card().byline, '林晚 和 你');
+      expect(card().byline, 'Lin Wan and You');
 
-      final persona = await tavern.createPersona(name: '阿青');
+      final persona = await tavern.createPersona(name: 'A Qing');
       await tavern.bindPersona(chat, persona.id);
       await tester.pumpAndSettle();
-      expect(card().byline, '林晚 和 阿青');
-      expect(card().lines.singleWhere((line) => line.you).speaker, '阿青');
+      expect(card().byline, 'Lin Wan and A Qing');
+      expect(card().lines.singleWhere((line) => line.you).speaker, 'A Qing');
 
       await tester.tap(find.byKey(const ValueKey('tavern-book-text')));
       await tester.pumpAndSettle();
       final text = utf8.decode(handed.single.bytes);
-      expect(text, contains('林晚 和 阿青'));
-      expect(text, contains('阿青：\n第 0 问'));
+      expect(text, contains('Lin Wan and A Qing'));
+      expect(text, contains('A Qing:\nQuestion 0'));
     });
 
     testWidgets('the long image holds the latest lines and says how many came before', (tester) async {
       await tester.runAsync(() => converse(6)); // the greeting and twelve more
-      await open(tester, TavernStorybookPage(chatId: chat, character: '林晚'));
+      await open(tester, TavernStorybookPage(chatId: chat, character: 'Lin Wan'));
       await tester.ensureVisible(find.byKey(const ValueKey('tavern-book-excerpt')));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 句')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 lines')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('前面还有 3 句没放进图里，整段请导出电子书。'), findsOneWidget);
-      expect(find.text('…… 前面还有 3 句 ……'), findsOneWidget);
+      expect(find.text('3 earlier lines are left out of the image; export the e-book for all of it.'), findsOneWidget);
+      expect(find.text('… 3 lines before this …'), findsOneWidget);
       final card = tester.widget<TavernStoryCard>(find.byType(TavernStoryCard));
       expect(card.lines, hasLength(10));
       expect(card.lines.last.text, isNot(isEmpty));
 
       await tester.tap(
-        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 句')),
+        find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('20 lines')),
       );
       await tester.pumpAndSettle();
       expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).lines, hasLength(13));
-      expect(find.text('…… 前面还有 3 句 ……'), findsNothing);
+      expect(find.text('… 3 lines before this …'), findsNothing);
     });
   });
 }

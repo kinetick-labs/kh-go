@@ -52,7 +52,7 @@ data class LkgPlan(
             }
             val target = lkg.bundles.filter { name ->
                 when {
-                    name !in lkg.deps -> true // ships with DSH
+                    name !in lkg.deps -> true // ships with KH Go
                     name !in current.deps -> false // uninstalled since
                     else -> sameVersion(name)
                 }
@@ -85,7 +85,7 @@ object LastKnownGood {
 
     fun webDir(rootfs: File): File = File(rootfs, "root/.dsh/profiles/web")
 
-    /** The main profile as it is now; null before DSH has created it. */
+    /** The main profile as it is now; null before KH Go has created it. */
     fun read(rootfs: File): ProfileSnapshot? {
         val dir = webDir(rootfs)
         val pkg = profileSource(rootfs, "package.json") ?: return null
@@ -100,7 +100,7 @@ object LastKnownGood {
 
     /**
      * What a normal run booted with, fixed when it reports ready: [atLaunch], or on a first boot
-     * (DSH creates the profile after the launch read found none) the profile [readNow] returns.
+     * (KH Go creates the profile after the launch read found none) the profile [readNow] returns.
      * Null when it is still missing or can't be read.
      */
     fun bootedAtReady(atLaunch: ProfileSnapshot?, readNow: () -> ProfileSnapshot?): ProfileSnapshot? =
@@ -175,7 +175,7 @@ object LastKnownGood {
     }
 
     /**
-     * Applies [LkgPlan.of] to the main profile under DSH's `package.json.lock`. The settings
+     * Applies [LkgPlan.of] to the main profile under KH Go's `package.json.lock`. The settings
      * layer being replaced is kept as `cordis.patch.yml.bak-<stamp>`.
      */
     fun restore(
@@ -194,7 +194,7 @@ object LastKnownGood {
                 val dsh = json.optJSONObject("dsh") ?: JSONObject().also { json.put("dsh", it) }
                 val profile = dsh.optJSONObject("profile") ?: JSONObject().also { dsh.put("profile", it) }
                 profile.put("bundles", JSONArray(plan.target))
-                // Android's org.json escapes every '/' as "\/"; undo that so the file stays as DSH writes it.
+                // Android's org.json escapes every '/' as "\/"; undo that so the file stays as KH Go writes it.
                 SafeMode.writeAtomic(pkg, json.toString(2).replace("\\/", "/") + "\n")
             }
             if (plan.patchChanged) {
@@ -226,7 +226,7 @@ object LastKnownGood {
     }
 
     /**
-     * Removes enabled third-party bundles from `profiles/web/package.json` under DSH's lock
+     * Removes enabled third-party bundles from `profiles/web/package.json` under KH Go's lock
      * without uninstalling packages or touching `cordis.patch.yml`. Returns the disabled names.
      */
     fun disableThirdPartyBundles(
@@ -256,7 +256,7 @@ object LastKnownGood {
     }
 
     /**
-     * Whether the holder of a DSH lock record (`<pid>\n` or `<pid>\n<boot_id>:<starttime>\n`)
+     * Whether the holder of a KH Go lock record (`<pid>\n` or `<pid>\n<boot_id>:<starttime>\n`)
      * is gone. A recorded identity that no longer matches means the PID was reused.
      */
     internal fun lockHolderExited(record: String, proc: File = File("/proc")): Boolean {
@@ -275,8 +275,8 @@ object LastKnownGood {
     }
 
     /**
-     * DSH's writer lock (`dsh-atomic-write`): a sibling `<file>.lock` created exclusively,
-     * holding the writer's pid (and, from DSH Go's 0.3 patch, its boot/start identity);
+     * KH Go's writer lock (`dsh-atomic-write`): a sibling `<file>.lock` created exclusively,
+     * holding the writer's pid (and, from KH Go's 0.3 patch, its boot/start identity);
      * a lock whose holder is gone is taken over.
      */
     private fun <T> withLock(

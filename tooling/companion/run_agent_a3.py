@@ -19,7 +19,7 @@ import threading
 import time
 import uuid
 
-PACKAGE = "io.github.ccch1mneyyy.dsh_app.test"
+PACKAGE = "com.kineticklabs.khgo.test"
 PARENT = "89011333285efa14b525708ff652eaf2ed1d2309"
 CONFIG_NAME = "dsh-a3-config.json"
 RESULT_NAMES = ("events.jsonl", "summary.json", "human-review.md")
@@ -49,7 +49,7 @@ class _KeyHandoff:
 
             def do_POST(self):
                 claim_hash = hashlib.sha256(
-                    self.headers.get("X-DSH-A3-Token", "").encode("utf-8")).hexdigest()
+                    self.headers.get("X-KH Go-A3-Token", "").encode("utf-8")).hexdigest()
                 if (self.path != "/a3-key" or owner.stopping.is_set()
                         or owner.consumed or time.monotonic() >= owner.expires
                         or not secrets.compare_digest(claim_hash, owner.claim_hash)):

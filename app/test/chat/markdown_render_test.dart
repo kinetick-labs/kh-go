@@ -199,7 +199,7 @@ void main() {
     test('display names', () {
       expect(imageDisplayName('out/test-image.jpg'), 'test-image.jpg');
       expect(imageDisplayName('https://example.com/img/cat.png?size=2'), 'cat.png');
-      expect(imageDisplayName('data:image/png;base64,AAAA'), '图片');
+      expect(imageDisplayName('data:image/png;base64,AAAA'), 'Image');
     });
   });
 
@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('test-image.jpg'), findsOneWidget);
-      expect(find.text('找不到图片 · 轻点重试'), findsOneWidget);
+      expect(find.text('Image not found · Tap to retry'), findsOneWidget);
       expect(find.byIcon(AppIcons.imageBroken), findsOneWidget);
       await tester.tap(find.text('test-image.jpg'));
       await tester.pump();
@@ -269,7 +269,7 @@ void main() {
 
   group('the rest of a reply', () {
     testWidgets('a task item: its box takes the bullet\'s place, its text stays on the column', (tester) async {
-      await tester.pumpWidget(testApp(_reply('- 普通一项\n- [ ] 待办一项\n  - [x] 子任务\n- 又一项')));
+      await tester.pumpWidget(testApp(_reply('- A normal item\n- [ ] A to-do item\n  - [x] Subtask\n- Another item')));
       await tester.pump();
       double left(String label) => tester
           .renderObjectList<RenderParagraph>(find.byType(RichText))
@@ -277,26 +277,27 @@ void main() {
           .localToGlobal(Offset.zero)
           .dx;
       final margin = tester.getTopLeft(find.byType(MarkdownBody)).dx;
-      final column = left('普通一项');
+      final column = left('A normal item');
       final gutter = column - margin;
-      expect(left('待办一项'), moreOrLessEquals(column, epsilon: 0.5));
+      expect(left('A to-do item'), moreOrLessEquals(column, epsilon: 0.5));
       // The box hangs into the gutter, TaskBox.gap before the text.
       final box = tester.getRect(find.byIcon(AppIcons.checkboxOff));
       expect(box.right + TaskBox.gap, moreOrLessEquals(column, epsilon: 0.5));
       expect(box.left, greaterThanOrEqualTo(margin - 0.5));
       // A nested task keeps its level: one gutter further in.
-      expect(left('子任务'), moreOrLessEquals(column + gutter, epsilon: 0.5));
+      expect(left('Subtask'), moreOrLessEquals(column + gutter, epsilon: 0.5));
     });
 
-    testWidgets('GitHub alerts are tinted callouts with Chinese titles', (tester) async {
+    testWidgets('GitHub alerts are tinted callouts with English titles', (tester) async {
       await tester.pumpWidget(testApp(_reply(quotesReply)));
       await tester.pump();
       final text = _paintedText(tester);
-      for (final title in ['注意', '提示', '重要', '警告', '小心']) {
+      for (final title in ['Note', 'Tip', 'Important', 'Warning', 'Caution']) {
         expect(text, contains(title));
       }
-      expect(text, isNot(contains('[!NOTE]')));
-      expect(text, isNot(contains('Note')));
+      for (final marker in ['[!NOTE]', '[!TIP]', '[!IMPORTANT]', '[!WARNING]', '[!CAUTION]']) {
+        expect(text, isNot(contains(marker)));
+      }
     });
 
     testWidgets('HTML bits render, never as raw tags', (tester) async {
@@ -307,17 +308,17 @@ void main() {
       for (final tag in ['<sup>', '<sub>', '<kbd>', '<u>', '<mark>', '<br>', '<details>', '<summary>']) {
         expect(text, isNot(contains(tag)), reason: tag);
       }
-      expect(text, contains('状态: 运行中'));
+      expect(text, contains('Status: Running'));
     });
 
     testWidgets('details start closed and open on tap', (tester) async {
       await tester.pumpWidget(testApp(_reply(miscReply)));
       await tester.pump();
       expect(find.byType(MarkdownDisclosure), findsOneWidget);
-      expect(_paintedText(tester), isNot(contains('折叠起来的内容')));
-      await tester.tap(find.text('展开细节'));
+      expect(_paintedText(tester), isNot(contains('Collapsed content')));
+      await tester.tap(find.text('Expand details'));
       await tester.pumpAndSettle();
-      expect(_paintedText(tester), contains('折叠起来的内容'));
+      expect(_paintedText(tester), contains('Collapsed content'));
     });
 
     testWidgets('long URLs and words wrap instead of overflowing', (tester) async {
@@ -348,16 +349,16 @@ void main() {
           findsOneWidget,
         );
         // Inline Markdown inside cells renders as such.
-        expect(_paintedText(tester), isNot(contains('**默认**')));
+        expect(_paintedText(tester), isNot(contains('**Default**')));
       }
     });
 
     testWidgets('one-digit lists keep the 1.375 em column', (tester) async {
-      await tester.pumpWidget(testApp(_reply('1. 甲\n2. 乙\n\n- 圆点项')));
+      await tester.pumpWidget(testApp(_reply('1. A\n2. B\n\n- Bullet item')));
       await tester.pump();
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
       final body = AppType.chatBody(tester.element(find.byType(MarkdownBody))).fontSize!;
-      for (final text in ['甲', '乙', '圆点项']) {
+      for (final text in ['A', 'B', 'Bullet item']) {
         expect(tester.getTopLeft(find.text(text, findRichText: true)).dx - start, closeTo(body * listGutterEm, 0.01));
       }
     });
@@ -412,32 +413,32 @@ void main() {
           )
           .dx;
       String reply(int count) =>
-          '1. 上面的列表\n2. 已经读过\n\n- 圆点项\n\n${List.generate(count, (i) => '${i + 1}. 第 ${i + 1} 项').join('\n')}';
+          '1. The list above\n2. Already read\n\n- Bullet item\n\n${List.generate(count, (i) => '${i + 1}. Item ${i + 1}').join('\n')}';
       await tester.pumpWidget(testApp(_reply(reply(9), streaming: true)));
       await tester.pump();
-      final above = textX('上面的列表');
-      final bullet = textX('圆点项');
-      final nine = textX('第 9 项');
+      final above = textX('The list above');
+      final bullet = textX('Bullet item');
+      final nine = textX('Item 9');
       expect(nine, above);
 
       await tester.pumpWidget(testApp(_reply(reply(10), streaming: true)));
       await tester.pump();
       expect(tester.takeException(), isNull);
       // Nothing outside the growing list moved.
-      expect(textX('上面的列表'), above);
-      expect(textX('已经读过'), above);
-      expect(textX('圆点项'), bullet);
+      expect(textX('The list above'), above);
+      expect(textX('Already read'), above);
+      expect(textX('Bullet item'), bullet);
       // The growing list widened once, all of its items together.
-      final widened = textX('第 10 项');
+      final widened = textX('Item 10');
       expect(widened, greaterThan(nine));
       for (var i = 1; i <= 9; i++) {
-        expect(textX('第 $i 项'), widened, reason: '第 $i 项');
+        expect(textX('Item $i'), widened, reason: 'Item $i');
       }
     });
 
     testWidgets('a nested list measures its own numbers', (tester) async {
-      final nested = List.generate(10, (i) => '   ${i + 1}. 子项 ${i + 1}').join('\n');
-      await tester.pumpWidget(testApp(_reply('1. 父项\n$nested\n2. 父项二')));
+      final nested = List.generate(10, (i) => '   ${i + 1}. Child ${i + 1}').join('\n');
+      await tester.pumpWidget(testApp(_reply('1. Parent\n$nested\n2. Parent two')));
       await tester.pump();
       expect(tester.takeException(), isNull);
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
@@ -445,18 +446,18 @@ void main() {
       Finder starting(String text) =>
           find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText().startsWith(text)).last;
       // The parent list is one-digit: it keeps the standard column.
-      final parent = tester.getTopLeft(starting('父项二')).dx;
+      final parent = tester.getTopLeft(starting('Parent two')).dx;
       expect(parent - start, closeTo(body * listGutterEm, 0.01));
       // The nested list widened its own column, relative to the parent text.
-      final one = tester.getTopLeft(find.text('子项 1', findRichText: true)).dx;
-      final ten = tester.getTopLeft(find.text('子项 10', findRichText: true)).dx;
+      final one = tester.getTopLeft(find.text('Child 1', findRichText: true)).dx;
+      final ten = tester.getTopLeft(find.text('Child 10', findRichText: true)).dx;
       // (The paragraph places its last placeholder a quarter pixel apart.)
       expect(ten, closeTo(one, 0.5));
       expect(one - parent, greaterThan(body * listGutterEm));
     });
 
     testWidgets('a nested list reaching 10 while streaming widens all its items at once', (tester) async {
-      String reply(int count) => '1. 父项\n${List.generate(count, (i) => '   ${i + 1}. 子项 ${i + 1}').join('\n')}';
+      String reply(int count) => '1. Parent\n${List.generate(count, (i) => '   ${i + 1}. Child ${i + 1}').join('\n')}';
       double textX(String text) => tester
           .getTopLeft(
             find.byWidgetPredicate(
@@ -466,26 +467,26 @@ void main() {
           .dx;
       await tester.pumpWidget(testApp(_reply(reply(9), streaming: true)));
       await tester.pump();
-      final parent = textX('父项');
-      final narrow = textX('子项 1');
+      final parent = textX('Parent');
+      final narrow = textX('Child 1');
       await tester.pumpWidget(testApp(_reply(reply(10), streaming: true)));
       await tester.pump();
-      expect(textX('父项'), parent);
-      final wide = textX('子项 10');
+      expect(textX('Parent'), parent);
+      final wide = textX('Child 10');
       expect(wide, greaterThan(narrow));
       for (var i = 1; i <= 9; i++) {
-        expect(textX('子项 $i'), closeTo(wide, 0.5), reason: '子项 $i');
+        expect(textX('Child $i'), closeTo(wide, 0.5), reason: 'Child $i');
       }
     });
 
     testWidgets('a nested list hangs its markers under the parent text', (tester) async {
-      await tester.pumpWidget(testApp(_reply('- 父项\n  - 子项')));
+      await tester.pumpWidget(testApp(_reply('- Parent\n  - Child')));
       await tester.pump();
       final start = tester.getTopLeft(find.byType(MarkdownBody)).dx;
       Finder starting(String text) =>
           find.byWidgetPredicate((w) => w is RichText && w.text.toPlainText().startsWith(text)).last;
-      final parent = tester.getTopLeft(starting('父项')).dx;
-      final child = tester.getTopLeft(starting('子项')).dx;
+      final parent = tester.getTopLeft(starting('Parent')).dx;
+      final child = tester.getTopLeft(starting('Child')).dx;
       // One gutter per level.
       expect(child - parent, closeTo(parent - start, 0.5));
     });
@@ -494,8 +495,8 @@ void main() {
       await tester.pumpWidget(testApp(Material(child: _reply(codeReply))));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Mermaid 图表'), findsOneWidget);
-      expect(find.text('预览'), findsOneWidget);
+      expect(find.text('Mermaid chart'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
       // Diff lines carry the diff colours across the whole row.
       final rows = tester.widgetList<Container>(
         find.descendant(of: find.byType(CodeBlock).at(1), matching: find.byType(Container)),
@@ -508,7 +509,7 @@ void main() {
         matching: find.byWidgetPredicate((w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal),
       );
       expect(sideways(), findsOneWidget);
-      await tester.tap(find.descendant(of: first, matching: find.byTooltip('自动换行')));
+      await tester.tap(find.descendant(of: first, matching: find.byTooltip('Wrap lines')));
       await tester.pump();
       expect(sideways(), findsNothing);
     });
@@ -517,25 +518,25 @@ void main() {
       await tester.pumpWidget(
         testApp(
           _reply(
-            '看这里：\n\n```dsh-ui\n{"type":"stack","title":"选一个方案","children":[\n'
-            ' {"type":"options","id":"plan","options":[{"label":"方案 A"},{"label":"方案 B"}]}]}\n```',
+            'See here:\n\n```dsh-ui\n{"type":"stack","title":"Pick an option","children":[\n'
+            ' {"type":"options","id":"plan","options":[{"label":"Option A"},{"label":"Option B"}]}]}\n```',
           ),
         ),
       );
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.byType(CodeBlock), findsNothing);
-      expect(find.text('选一个方案', findRichText: true), findsOneWidget);
+      expect(find.text('Pick an option', findRichText: true), findsOneWidget);
     });
   });
 
   group('streaming', () {
     testWidgets('half-written markup never shows its markers', (tester) async {
       for (final (text, hidden) in [
-        ('这是 **重点', '**'),
-        ('运行 `npm ins', '`'),
+        ('This is **key', '**'),
+        ('Run `npm ins', '`'),
         ('前文\n\n| 模型 | 价格 |', '|'),
-        ('见[文档](https://exa', 'https://exa'),
+        ('See [the docs](https://exa', 'https://exa'),
       ]) {
         await tester.pumpWidget(testApp(_reply(text, streaming: true)));
         await tester.pump();
@@ -567,7 +568,7 @@ void main() {
         ..add('正文第 $i 段，含 **粗体**、`code`、公式 \$x_$i^2\$ 和价格 \$5 与 \$10。')
         ..add('')
         ..add('- 列表项 $i')
-        ..add('- 另一项')
+        ..add('- another item')
         ..add('')
         ..add('```dart')
         ..add('final v$i = $i;')

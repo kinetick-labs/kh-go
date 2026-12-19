@@ -14,9 +14,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
-String _json(String status, String effect, String evidence, bool dispatched, String code, [String message = '原生说明']) =>
+String _json(String status, String effect, String evidence, bool dispatched, String code, [String message = 'Native description']) =>
     jsonEncode({
       'status': status,
       'effect': effect,
@@ -97,7 +97,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', true, 'reminder_refused', '系统没有接受提醒：有效提醒已达上限，或这个版本还没开通系统代理提醒。')}',
       _zh.systemActionsNotRun,
-      '系统没有接受提醒：有效提醒已达上限，或这个版本还没开通系统代理提醒。',
+      _zh.harmonyReminderRefused,
       true,
     ),
     (
@@ -105,7 +105,7 @@ void main() {
       ToolStatus.failed,
       'Error: ${_json('failed', 'none', 'unknown', false, 'permission_denied', '系统提醒权限尚未授予；请检查应用签名和提醒权限。')}',
       _zh.systemActionsNotRun,
-      '系统提醒权限尚未授予；请检查应用签名和提醒权限。',
+      _zh.systemActionsResultNotRun,
       true,
     ),
     (
@@ -141,7 +141,7 @@ void main() {
       'Error: ${_json('failed', 'none', 'unknown', true, 'reminder_refused', '系统没有接受提醒。')}',
     );
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final en = lookupL10n(AppLocale.en);
     expect(ToolView.of(view).phoneResult!.sentence, en.harmonyReminderRefused);
     expect(ToolView.of(view).phoneResult!.word, en.systemActionsNotRun);
@@ -159,7 +159,7 @@ void main() {
 
   group('everything else is untouched', () {
     for (final (what, item) in <(String, ToolChatItem)>[
-      ('Android\'s prose', _item(ToolStatus.succeeded, '已打开 微信')),
+      ('Android\'s prose', _item(ToolStatus.succeeded, 'WeChat opened')),
       ('Android\'s JSON of another shape', _item(ToolStatus.succeeded, '{"ok":true,"screen":"x"}')),
       (
         'another tool with the same text',

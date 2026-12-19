@@ -156,7 +156,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     expect(bridge.invocations.map((i) => i.id), contains('translate'));
-    expect(composer.inserted, ['你好']);
+    expect(composer.inserted, ['Hello']);
   });
 
   testWidgets('the status line rises: it hops up onto it; the bars give way: back to the composer', (tester) async {
@@ -169,7 +169,7 @@ void main() {
       't': 'data',
       'sub': bridge.socket.subOf('cost')!['sub'],
       'rev': '1',
-      'data': {'text': '本对话 1.2k · 今日 8k'},
+      'data': {'text': 'This conversation 1.2k · Today 8k'},
     });
     await _settle(tester);
     final strip = tester.getRect(find.byType(ComposerStrip));

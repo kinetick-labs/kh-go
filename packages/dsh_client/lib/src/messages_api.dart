@@ -1,7 +1,7 @@
 /// Message-level actions: branching a conversation at a message
 /// (`session/fork`) and per-reply feedback (`messageFeedback/*`).
 ///
-/// DSH 0.2.1 has no in-place edit, regenerate or rewind — a session log is
+/// KH Go 0.2.1 has no in-place edit, regenerate or rewind — a session log is
 /// append-only. What it does have is `session/fork` at an exact event prefix,
 /// which covers both "branch from this reply" ([forkPointAfterReply], the
 /// official web client's branch button) and "edit this prompt and resend"
@@ -25,7 +25,7 @@ enum FeedbackRating {
   };
 }
 
-/// The fixed DSH feedback taxonomy (`dsh-command-feedback`), in the order the
+/// The fixed KH Go feedback taxonomy (`dsh-command-feedback`), in the order the
 /// official dialog lists it.
 enum FeedbackCategory {
   taskResult('task-result'),

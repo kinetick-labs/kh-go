@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""只在新建 shadow 中测量候选裁剪；不修改源 prefix 或产品打包规则。"""
+"""Measure candidate clipping only in a new shadow; do not modify the source prefix or product packaging rules."""
 import argparse
 import hashlib
 import json
@@ -38,7 +38,7 @@ def main():
     shadow = out / 'shadow'
     mods = shadow / 'node_modules'
     mods.mkdir(parents=True)
-    report = {'scope': '独立 shadow 功能子集的裁剪实验；不是最终 HAP/O2 验收', 'node': str(args.node), 'stages': []}
+    report = {'scope': 'Trimming experiment for an independent shadow feature subset; not final HAP/O2 acceptance', 'node': str(args.node), 'stages': []}
     version = subprocess.check_output([str(args.node), '--version'], text=True).strip()
     assert version == 'v24.22.1', version
     report['nodeVersion'] = version
@@ -104,7 +104,7 @@ def main():
     for package in manifest['packages']:
         assert before[package['path']] == files(args.process_prefix / package['path']), package['path']
     report.update(sourceFilesUnchanged=True, noSharedFileInodes=True, removedBytes=sum(item['bytes'] for item in removed), finalHap='NOT_RUN', sqliteEnabledAfterPruning='UNAVAILABLE_AS_EXPECTED')
-    # 只回收本次新建目录中自己复制的依赖；保留全部报告、精确文件清单。
+    # Only reclaim dependencies that this run copied itself in newly created directories; keep all reports and exact file manifests.
     shutil.rmtree(shadow)
     report['shadowRemoved'] = True
     save(out, 'report.json', report)

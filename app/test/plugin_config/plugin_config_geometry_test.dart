@@ -1,6 +1,6 @@
 // Measured symmetry of a plugin's configuration page: the save bar's two
 // equal, mirrored buttons on the cards' gutter with the status centred over
-// them; the search capsule, the web row and the folded 「高级」 card on the
+// them; the search capsule, the web row and the folded "Advanced"  card on the
 // same column as the fields; and a narrow phone at large text that neither
 // overflows nor squeezes the buttons apart.
 
@@ -22,13 +22,13 @@ const _secondary = ValueKey('plugin-config-secondary');
 void main() {
   testWidgets('save bar: two equal mirrored buttons, the status centred over them', (tester) async {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
-    await tester.tap(find.text('自动加标点'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
 
     final screen = tester.getRect(find.byType(MaterialApp));
     final left = tester.getRect(find.byKey(_secondary));
     final right = tester.getRect(find.byKey(_primary));
-    final field = _card(tester, find.text('识别语言'));
+    final field = _card(tester, find.text('Language'));
     expect(left.size, right.size, reason: 'equal buttons');
     expect(right.height, PluginConfigSaveBar.buttonHeight);
     expect(left.top, right.top);
@@ -44,12 +44,12 @@ void main() {
     expect(screen.bottom - right.bottom, closeTo(12 + bottomInset, 0.5), reason: 'above the gesture bar');
   });
 
-  testWidgets('search, the web row, the fields and 高级 share one column', (tester) async {
+  testWidgets('search, the web row, the fields and Advanced share one column', (tester) async {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
     final screen = tester.getRect(find.byType(MaterialApp));
     final search = tester.getRect(find.byKey(const ValueKey('plugin-config-search')));
-    final fields = _card(tester, find.text('识别语言'));
-    final advanced = _card(tester, find.text('高级'));
+    final fields = _card(tester, find.text('Language'));
+    final advanced = _card(tester, find.text('Advanced'));
     expect(search.left, fields.left);
     expect(search.right, fields.right);
     expect(advanced.left, fields.left);
@@ -58,8 +58,8 @@ void main() {
     expect(fields.left - screen.left, 16);
 
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'weather'), sampleConfigApi());
-    final web = _card(tester, find.text('在网页版设置'));
-    final form = _card(tester, find.text('城市'));
+    final web = _card(tester, find.text('Set up on the web'));
+    final form = _card(tester, find.text('City'));
     expect(web.left, form.left);
     expect(web.right, form.right);
     expect(form.top - web.bottom, 24, reason: 'the gap between groups');
@@ -80,7 +80,7 @@ void main() {
     );
     tester.view.physicalSize = const Size(360 * 2, 780 * 2);
     await settle(tester);
-    await tester.tap(find.text('自动加标点'));
+    await tester.tap(find.text('Add punctuation'));
     await settle(tester);
     expect(tester.takeException(), isNull);
     final left = tester.getRect(find.byKey(_secondary));

@@ -60,7 +60,7 @@ export class PhoneQueue {
     }
     const uncertain = started !== false && row.request.tool !== 'mcp__phone__handoff';
     this.#finish(row, outcome(uncertain ? 'unknown' : status, code,
-      uncertain ? `${message} 动作可能已经派发，结果未知；不会自动重试。` : message, started !== false));
+      uncertain ? `${message} The action may already have been dispatched, and the outcome is unknown; it will not be retried automatically.` : message, started !== false));
   }
 
   #notify() {
@@ -77,20 +77,20 @@ export class PhoneQueue {
         !Number.isSafeInteger(state.bridgeGeneration) || state.bridgeGeneration <= 0 ||
         !Number.isSafeInteger(state.nowMs) || state.nowMs < 0 ||
         (this.#scope === key(state.engineId, state.bridgeGeneration) && state.nowMs < this.#lastNow)) {
-      for (const row of [...this.#pending.values()]) this.#stop(row, 'failed', 'native_unavailable', '本机手机回调或持续计时不可用。');
+      for (const row of [...this.#pending.values()]) this.#stop(row, 'failed', 'native_unavailable', 'Local phone callback or continuous timing is unavailable.');
       // Off screen the app has no owner attached, and that is the reason worth giving.
-      if (state?.foreground === false) throw fail('not_foreground', 'DSH不在前台，不能执行手机操作。');
-      throw fail('native_unavailable', '本机手机回调或持续计时不可用。', 503);
+      if (state?.foreground === false) throw fail('not_foreground', 'KH Go is not in the foreground; cannot perform phone actions.');
+      throw fail('native_unavailable', 'Local phone callback or continuous timing is unavailable.', 503);
     }
     const scope = key(state.engineId, state.bridgeGeneration);
     if (this.#scope !== scope) {
-      for (const row of [...this.#pending.values()]) this.#stop(row, 'failed', 'owner_retired', '本次手机回调已退役。');
+      for (const row of [...this.#pending.values()]) this.#stop(row, 'failed', 'owner_retired', 'This phone callback has been retired.');
       this.#scope = scope;
     }
     this.#lastNow = state.nowMs;
     for (const row of [...this.#pending.values()]) {
-      if (state.nowMs >= row.request.deadlineMs) this.#stop(row, 'timed_out', 'deadline_expired', '手机操作等待超时。');
-      else if (!state.foreground && !row.nonce) this.#stop(row, 'failed', 'not_foreground', 'DSH已不在前台，此操作没有派发。');
+      if (state.nowMs >= row.request.deadlineMs) this.#stop(row, 'timed_out', 'deadline_expired', 'Phone action timed out while waiting.');
+      else if (!state.foreground && !row.nonce) this.#stop(row, 'failed', 'not_foreground', 'KH Go is no longer in the foreground; this action was not dispatched.');
     }
     return state;
   }
@@ -106,32 +106,32 @@ export class PhoneQueue {
   }
 
   #authorize(auth, foreground) {
-    if (this.#closed) throw fail('closed', '手机回调已关闭。', 410);
+    if (this.#closed) throw fail('closed', 'Phone callback closed.', 410);
     const state = this.#sync();
     if (!auth || !sameScope(auth, state) || typeof auth.owner !== 'string' || !/^[a-f0-9]{64}$/.test(auth.owner) ||
         typeof state.ownerHash !== 'string' || !/^[a-f0-9]{64}$/.test(state.ownerHash) ||
         !timingSafeEqual(createHash('sha256').update(auth.owner).digest(), Buffer.from(state.ownerHash, 'hex'))) {
-      throw fail('wrong_owner', '手机回调身份无效。', 403);
+      throw fail('wrong_owner', 'Invalid phone callback identity.', 403);
     }
-    if (foreground && !state.foreground) throw fail('not_foreground', '请回到DSH前台再操作。');
+    if (foreground && !state.foreground) throw fail('not_foreground', 'Please return to KH Go in the foreground before operating.');
     return state;
   }
 
   enqueue({ sessionId, callId, tool, args, signal }) {
-    if (this.#closed) throw fail('closed', '手机回调已关闭。', 410);
+    if (this.#closed) throw fail('closed', 'Phone callback closed.', 410);
     const state = this.#sync();
-    if (!state.foreground) throw fail('not_foreground', 'DSH不在前台，不能执行手机操作。');
-    if (signal.aborted) return Promise.resolve(outcome('cancelled', 'cancelled', '手机操作已取消，没有派发。'));
+    if (!state.foreground) throw fail('not_foreground', 'KH Go is not in the foreground; cannot perform phone actions.');
+    if (signal.aborted) return Promise.resolve(outcome('cancelled', 'cancelled', 'Phone action canceled; not dispatched.'));
     const callKey = JSON.stringify([sessionId, callId]);
-    if (this.#calls.has(callKey)) throw fail('duplicate_call', '同一工具调用不能重新派发。');
-    if (this.#pending.size >= PHONE_PENDING_LIMIT) throw fail('busy', '等待中的手机操作过多，请等当前操作结束。');
+    if (this.#calls.has(callKey)) throw fail('duplicate_call', 'The same tool call cannot be dispatched again.');
+    if (this.#pending.size >= PHONE_PENDING_LIMIT) throw fail('busy', 'Too many pending phone operations; wait for the current operation to finish.');
     const timeoutMs = tool === 'mcp__phone__handoff' ? HANDOFF_MS : ORDINARY_MS;
     const request = { v: 1, engineId: state.engineId, bridgeGeneration: state.bridgeGeneration,
       requestId: randomUUID(), sessionId, callId, tool, args, timeoutMs, deadlineMs: state.nowMs + timeoutMs };
-    if (Buffer.byteLength(JSON.stringify(request)) > PHONE_WIRE_BYTES - 1024) throw fail('too_large', '手机请求超过4MiB传输上限。', 413);
+    if (Buffer.byteLength(JSON.stringify(request)) > PHONE_WIRE_BYTES - 1024) throw fail('too_large', 'Phone request exceeds the 4 MiB transfer limit.', 413);
     const pending = Promise.withResolvers();
     const row = { request, callKey, signal, resolve: pending.resolve, phase: 'queued', nonce: null };
-    row.abort = () => this.#stop(row, 'cancelled', 'cancelled', '手机操作已取消。');
+    row.abort = () => this.#stop(row, 'cancelled', 'cancelled', 'Phone operation canceled.');
     signal.addEventListener('abort', row.abort, { once: true });
     this.#calls.set(callKey, request.requestId); this.#pending.set(request.requestId, row);
     this.#arm(); this.#notify();
@@ -154,10 +154,10 @@ export class PhoneQueue {
   claim(auth, requestId) {
     this.#authorize(auth, true);
     const row = this.#pending.get(requestId);
-    if (!row || row.phase !== 'queued') throw fail('not_pending', '请求已领取、结束或不存在。', 410);
+    if (!row || row.phase !== 'queued') throw fail('not_pending', 'The request has been claimed, ended, or does not exist.', 410);
     const executionNonce = randomUUID();
     // Synchronous native registration repeats foreground/generation/deadline checks.
-    if (this.native.claim({ ...row.request, executionNonce }) !== true) throw fail('native_busy', '前一次原生手机操作还没有退出。');
+    if (this.native.claim({ ...row.request, executionNonce }) !== true) throw fail('native_busy', 'The previous native phone operation has not exited yet.');
     row.nonce = executionNonce; row.phase = 'claimed';
     this.#notify();
     return { request: structuredClone(row.request), executionNonce };
@@ -166,7 +166,7 @@ export class PhoneQueue {
   waiting(auth, requestId, executionNonce) {
     this.#authorize(auth, false);
     const row = this.#pending.get(requestId);
-    if (!row || !row.nonce || row.nonce !== executionNonce || row.request.tool !== 'mcp__phone__handoff') throw fail('stale', '交还提示已失效。', 410);
+    if (!row || !row.nonce || row.nonce !== executionNonce || row.request.tool !== 'mcp__phone__handoff') throw fail('stale', 'Handback prompt expired.', 410);
     row.phase = 'waiting_user'; this.#notify();
     return { accepted: true, phase: row.phase };
   }
@@ -175,12 +175,12 @@ export class PhoneQueue {
     const state = this.#authorize(auth, false);
     const old = this.#recent.get(requestId);
     if (old) {
-      if (old.nonce !== executionNonce || !sameScope(old.request, auth)) throw fail('stale', '手机回执身份已失效。', 410);
-      if (old.submitted && !isDeepStrictEqual(old.submitted, result)) throw fail('conflicting_result', '同一请求不能报告不同结果。');
+      if (old.nonce !== executionNonce || !sameScope(old.request, auth)) throw fail('stale', 'The phone receipt identity is no longer valid.', 410);
+      if (old.submitted && !isDeepStrictEqual(old.submitted, result)) throw fail('conflicting_result', 'The same request cannot report different results.');
       return { accepted: old.submitted !== undefined, result: structuredClone(old.result) };
     }
     const row = this.#pending.get(requestId);
-    if (!row || !row.nonce || row.nonce !== executionNonce) throw fail('stale', '手机回执身份已失效。', 410);
+    if (!row || !row.nonce || row.nonce !== executionNonce) throw fail('stale', 'The phone receipt identity is no longer valid.', 410);
     const expected = result?.effect === 'reminder_scheduled' && row.request.tool === 'mcp__phone__intent' &&
       ['alarm', 'timer'].includes(row.request.args.kind) ? ['reminder_scheduled', 'unknown'] : success[row.request.tool];
     if (validateJsonSchemaValue(phoneResultSchema, result).length || !/^[a-z][a-z0-9_]{0,63}$/.test(result.code) ||
@@ -188,13 +188,13 @@ export class PhoneQueue {
         (result.status === 'succeeded' && (!result.dispatched ||
           result.effect !== expected?.[0] || result.evidence !== expected?.[1])) ||
         (result.status !== 'succeeded' && (result.effect !== 'none' || result.evidence !== 'unknown'))) {
-      throw fail('bad_result', '手机回执格式或结果证据无效。', 400);
+      throw fail('bad_result', 'The phone receipt format or result evidence is invalid.', 400);
     }
     if (row.request.tool === 'mcp__phone__handoff' && result.evidence === 'user_confirmed' && !state.foreground) {
-      throw fail('not_foreground', '请回到DSH前台再点继续。');
+      throw fail('not_foreground', 'Return to KH Go in the foreground before tapping Continue.');
     }
     // Native rejects a success before dispatch and keeps a still-running system action occupied.
-    if (this.native.complete({ ...row.request, executionNonce, result }) !== true) throw fail('not_completed', '原生手机操作尚未确认结束。');
+    if (this.native.complete({ ...row.request, executionNonce, result }) !== true) throw fail('not_completed', 'The native phone action has not been confirmed as finished.');
     const value = structuredClone(result);
     this.#finish(row, value, structuredClone(value));
     return { accepted: true, result: structuredClone(value) };
@@ -203,7 +203,7 @@ export class PhoneQueue {
   cancel(auth, requestId) {
     this.#authorize(auth, false);
     const row = this.#pending.get(requestId);
-    if (row) this.#stop(row, 'cancelled', 'user_stopped', '用户停止了本次手机操作。');
+    if (row) this.#stop(row, 'cancelled', 'user_stopped', 'The user stopped this phone operation.');
     return { accepted: row !== undefined };
   }
 
@@ -212,7 +212,7 @@ export class PhoneQueue {
   close() {
     if (this.#closed) return;
     this.#closed = true;
-    for (const row of [...this.#pending.values()]) this.#stop(row, 'cancelled', 'closed', '引擎手机回调已关闭。');
+    for (const row of [...this.#pending.values()]) this.#stop(row, 'cancelled', 'closed', 'The engine phone callback is closed.');
     clearTimeout(this.#timer); this.#timer = undefined; this.#listeners.clear(); this.#recent.clear(); this.#calls.clear();
   }
 }

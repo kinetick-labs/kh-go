@@ -57,19 +57,19 @@ void main() {
       tester,
       ListPageCard(
         children: [
-          ListPageRow(icon: AppIcons.folder, title: '已选', meta: '4', trailing: const RowCheck(), onTap: () {}),
+          ListPageRow(icon: AppIcons.folder, title: 'Selected', meta: '4', trailing: const RowCheck(), onTap: () {}),
           ListPageRow(
             icon: AppIcons.folder,
-            title: '未选',
+            title: 'Unselected',
             meta: '1',
             trailing: const RowCheck(visible: false),
             onTap: () {},
           ),
-          ListPageRow(icon: AppIcons.configure, title: '管理', onTap: () {}),
+          ListPageRow(icon: AppIcons.configure, title: 'Manage', onTap: () {}),
         ],
       ),
     );
-    final card = _card(tester, find.text('已选'));
+    final card = _card(tester, find.text('Selected'));
     final check = _inkInset(tester, card, AppIcons.selected, _checkInkRight);
     final chevron = _inkInset(tester, card, AppIcons.disclosure, _chevronInkRight);
     expect(check, moreOrLessEquals(ListPageRow.horizontal, epsilon: _tol));
@@ -83,12 +83,12 @@ void main() {
       tester,
       Column(
         children: [
-          ListPageCard(children: [InventoryRow(item: _item('插件'))]),
-          SystemComponentsCard(items: [_item('系统', system: true)], open: false, onToggle: () {}),
+          ListPageCard(children: [InventoryRow(item: _item('Plugin'))]),
+          SystemComponentsCard(items: [_item('System', system: true)], open: false, onToggle: () {}),
         ],
       ),
     );
-    final card = _card(tester, find.text('插件'));
+    final card = _card(tester, find.text('Plugin'));
     final dot = tester.getRect(find.byType(AnimatedStatusDot).first);
     final arrowBox = tester.getRect(find.byIcon(AppIcons.expand));
     final arrowRight = card.right - (arrowBox.left + _arrowInkRight);
@@ -97,7 +97,7 @@ void main() {
     expect(arrowRight, moreOrLessEquals(card.right - dot.right, epsilon: _tol));
     expect(arrowCentre, moreOrLessEquals(dot.center.dx, epsilon: 1));
     // The count sits a row gap before the arrow's ink.
-    expect(arrowBox.left + _arrowInkLeft - tester.getRect(find.text('1 个')).right, moreOrLessEquals(12, epsilon: _tol));
+    expect(arrowBox.left + _arrowInkLeft - tester.getRect(find.text('1 item')).right, moreOrLessEquals(12, epsilon: _tol));
   });
 
   testWidgets('agent rows end like list rows: chevron 16 in, chips in one column', (tester) async {
@@ -108,15 +108,15 @@ void main() {
           AgentRow(
             name: 'reviewer',
             title: 'reviewer',
-            subtitle: const Text('审查改动'),
+            subtitle: const Text('Review changes'),
             tone: StatusTone.idle,
-            stateLabel: '未运行',
+            stateLabel: 'Not running',
             onTap: () {},
           ),
-          const AgentRow(name: 'lead', title: 'lead', subtitle: Text('负责人'), tone: StatusTone.idle, stateLabel: '空闲'),
+          const AgentRow(name: 'lead', title: 'lead', subtitle: Text('Owner'), tone: StatusTone.idle, stateLabel: 'Idle'),
           ListPageRow(
-            title: '任务',
-            trailing: const StatusChip(tone: StatusTone.ok, label: '完成'),
+            title: 'Task',
+            trailing: const StatusChip(tone: StatusTone.ok, label: 'Done'),
             chevron: true,
             onTap: () {},
           ),

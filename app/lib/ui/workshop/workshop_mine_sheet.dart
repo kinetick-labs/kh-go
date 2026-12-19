@@ -7,7 +7,7 @@
 //
 // Withdrawing asks for a reason, then confirms, then calls the controller.
 // When the answer is lost on the way the result is unknown: the sheet says
-// so and offers 查询结果, a read of the same submission. Withdrawing again is
+// so and offers Query Results, a read of the same submission. Withdrawing again is
 // only offered after such a read found it not withdrawn (contract §9.1).
 
 import 'dart:async';
@@ -108,7 +108,7 @@ class _WorkshopSubmissionSheetState extends ConsumerState<WorkshopSubmissionShee
     return widget.opened;
   }
 
-  /// 刷新这一条 and 查询结果: one read of this submission.
+  /// Refresh this item and Query results: one read of this submission.
   Future<void> _reread() async {
     final accepted = await ref.read(workshopSubmissionsProvider.notifier).refreshSubmission(_id);
     if (!mounted) return;
@@ -173,12 +173,12 @@ class _WorkshopSubmissionSheetState extends ConsumerState<WorkshopSubmissionShee
           _reason.clear();
         });
         showBriefNotice(context, l10n.workshopMineWithdrawDone);
-        // A public release just left the catalogue: let 发现 read it again.
+        // A public release just left the catalogue: let Discover read it again.
         if (submission.status == WorkshopSubmissionStatus.approved && ref.exists(workshopCatalogProvider)) {
           unawaited(ref.read(workshopCatalogProvider.notifier).refresh());
         }
       case WorkshopWithdrawalPhase.unknown:
-        // Back to 查询结果; the reason stays for a later, informed try.
+        // Back to Query results; the reason stays for a later, informed try.
         setState(() {
           _asking = false;
           _stillThere = false;

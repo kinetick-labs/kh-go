@@ -97,13 +97,13 @@ class _Phone {
 Future<void> _edit(WidgetTester tester, String text, {bool save = true}) async {
   await tester.enterText(find.byType(TextField), text);
   if (save) {
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
   }
 }
 
 Future<void> _menu(WidgetTester tester, String action) async {
-  await tester.tap(find.byTooltip('这件事的选项').first);
+  await tester.tap(find.byTooltip('Options for this memory').first);
   await tester.pumpAndSettle();
   await tester.tap(find.text(action).last);
   await tester.pumpAndSettle();
@@ -148,7 +148,7 @@ void main() {
         return store.beginAgentMaintenance(kind: 'extract', claimId: claim['id'] as String, characterId: role);
       }
       try {
-        original.submitMessage(id: screen, sessionId: original.lightSessionId, role: 'assistant', text: '原主机的旁白。',
+        original.submitMessage(id: screen, sessionId: original.lightSessionId, role: 'assistant', text: 'Narration from the original host.',
             saidAtUtc: 100, offsetMinutes: 0, characterId: role, sourceHostKey: receipt);
         origins.select(archive: archive, role: role, session: room, host: 'ssh:a', possibleHosts: {'ssh:a'},
             rows: [{'id': screen}]);
@@ -165,7 +165,7 @@ void main() {
       addTearDown(container.dispose);
       final owner = await container.read(companionMemoryOwnerProvider(root.path).future);
       final store = owner.store;
-      store.submitMessage(id: user, sessionId: store.lightSessionId, role: 'user', text: '看到了。',
+      store.submitMessage(id: user, sessionId: store.lightSessionId, role: 'user', text: 'I see it.',
           saidAtUtc: 105, offsetMinutes: 0, characterId: role, sourceHostKey: userHost);
       final sources = extract(store)['sources'] as List;
       expect([store.screenMessageAnswered(screen), sources.map((row) => (row as Map)['id']).toList()],
@@ -175,7 +175,7 @@ void main() {
 
   testWidgets('local consolidation notifies the real memories page when the host has no model route', (tester) async {
     final phone = _Phone();
-    const text = '我只买原味酸奶';
+    const text = 'I only buy plain yogurt';
     phone.store.submitMessage(
       id: 'duplicate-source',
       sessionId: phone.store.lightSessionId,
@@ -196,7 +196,7 @@ void main() {
               'op': 'create',
               'kind': 'preference',
               'text': text,
-              'keywords': ['酸奶'],
+              'keywords': ['Yogurt'],
               'evidence': [
                 {'message_id': 'duplicate-source', 'quote': text},
               ],
@@ -223,46 +223,46 @@ void main() {
     final phone = _Phone();
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    expect(find.textContaining('两种模式共用'), findsOneWidget);
-    await tester.tap(find.byTooltip('添加'));
+    expect(find.textContaining('shared by both modes'), findsOneWidget);
+    await tester.tap(find.byTooltip('Add'));
     await tester.pumpAndSettle();
-    await _edit(tester, '我的咖啡甜度是无糖');
-    expect(phone.store.cards().single['text'], '我的咖啡甜度是无糖');
-    expect(phone.owner.select('咖啡甜度').ids, hasLength(1));
+    await _edit(tester, 'My coffee sweetness is sugar-free');
+    expect(phone.store.cards().single['text'], 'My coffee sweetness is sugar-free');
+    expect(phone.owner.select('Coffee sweetness').ids, hasLength(1));
     expect(phone.store.messages(), isEmpty, reason: 'A manual edit must not invent a user chat source');
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('a dialog keeps row revision and cannot overwrite a later same-phone change', (tester) async {
     final phone = _Phone();
-    final initial = phone.manual('我的咖啡甜度是低糖');
+    final initial = phone.manual('My coffee sweetness is low sugar');
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('我的咖啡甜度是低糖'));
+    await tester.tap(find.text('My coffee sweetness is low sugar'));
     await tester.pumpAndSettle();
-    await _edit(tester, '我的咖啡甜度是无糖', save: false);
+    await _edit(tester, 'My coffee sweetness is sugar-free', save: false);
     phone.store.saveManual(
-      const CompanionMemory(id: _id, text: '我的咖啡甜度是半糖'),
+      const CompanionMemory(id: _id, text: 'My coffee sweetness is half sugar'),
       expectedRowRev: initial['row_rev']! as int,
       currentValueChange: true,
       realityKnown: true,
     );
     phone.owner.changed();
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
-    expect(phone.store.cards().single['text'], '我的咖啡甜度是半糖');
-    expect(find.text('刚才另一处改过了，已经刷新'), findsOneWidget);
+    expect(phone.store.cards().single['text'], 'My coffee sweetness is half sugar');
+    expect(find.text("It was just changed elsewhere, so it's been refreshed"), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('editing what she remembers is a new current value, without inventing history', (tester) async {
     final phone = _Phone();
-    final initial = phone.manual('我的咖啡甜度是低糖');
+    final initial = phone.manual('My coffee sweetness is low sugar');
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('我的咖啡甜度是低糖'));
+    await tester.tap(find.text('My coffee sweetness is low sugar'));
     await tester.pumpAndSettle();
-    await _edit(tester, '我的咖啡甜度是半糖');
+    await _edit(tester, 'My coffee sweetness is half sugar');
     expect(phone.store.cards().single['current_basis_seq'], greaterThan(initial['current_basis_seq']! as int));
     expect(phone.store.cards(), hasLength(1));
     expect(phone.store.messages(), isEmpty);
@@ -271,13 +271,13 @@ void main() {
 
   testWidgets('the page offers only edit and forget, no mechanism controls', (tester) async {
     final phone = _Phone();
-    phone.automatic('我的咖啡甜度是无糖');
+    phone.automatic('My coffee sweetness is sugar-free');
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('这件事的选项').first);
+    await tester.tap(find.byTooltip('Options for this memory').first);
     await tester.pumpAndSettle();
     expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
-    expect(find.byTooltip('模型用量'), findsNothing);
+    expect(find.byTooltip('Model usage'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -293,7 +293,7 @@ void main() {
           {
             'id': _id,
             'kind': 'fact',
-            'text': '我的咖啡甜度是无糖',
+            'text': 'My coffee sweetness is sugar-free',
             'keywords': [],
             'pinned': false,
             'source': {'kind': 'manual'},
@@ -306,20 +306,20 @@ void main() {
       realityKnownIds: {_id},
     );
     expect(phone.store.cards().single['eligible'], isTrue);
-    expect(phone.owner.select('咖啡甜度').ids, hasLength(1));
+    expect(phone.owner.select('Coffee sweetness').ids, hasLength(1));
   });
 
   testWidgets('forget removes the card and clears line and saidAt with native acknowledgement', (tester) async {
     final phone = _Phone();
-    phone.automatic('我的咖啡甜度是无糖');
+    phone.automatic('My coffee sweetness is sugar-free');
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
     native.clear();
-    await _menu(tester, '忘掉');
-    await tester.tap(find.widgetWithText(FilledButton, '忘掉'));
+    await _menu(tester, 'Forget');
+    await tester.tap(find.widgetWithText(FilledButton, 'Forget'));
     await tester.pumpAndSettle();
     expect(phone.store.cards(), isEmpty);
-    expect(phone.store.messages().single['text'], '我的咖啡甜度是无糖');
+    expect(phone.store.messages().single['text'], 'My coffee sweetness is sugar-free');
     expect(native.last['line'], isNull);
     expect(native.last.containsKey('line'), isTrue);
     expect(native.last['saidAt'], isNull);
@@ -330,19 +330,19 @@ void main() {
 
   testWidgets('native failure leaves clear pending after a successful forget', (tester) async {
     final phone = _Phone();
-    phone.manual('我的咖啡甜度是无糖');
+    phone.manual('My coffee sweetness is sugar-free');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       _channel,
       (_) async => null,
     );
     await tester.pumpWidget(phone.app());
     await tester.pumpAndSettle();
-    await _menu(tester, '忘掉');
-    await tester.tap(find.widgetWithText(FilledButton, '忘掉'));
+    await _menu(tester, 'Forget');
+    await tester.tap(find.widgetWithText(FilledButton, 'Forget'));
     await tester.pumpAndSettle();
     expect(phone.store.cards(), isEmpty);
     expect(phone.store.archive['widget_clear_pending'], 1);
-    expect(find.text('小组件上那句旧话稍后会清掉。'), findsOneWidget);
+    expect(find.text('The old line on the widget will clear shortly.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

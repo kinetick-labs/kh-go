@@ -69,7 +69,7 @@ void main() {
     () => const BackgroundGuidePage(),
     overrides: () => [batteryExemptProvider.overrideWith((ref) async => false)],
     before: (tester) async {
-      await tester.tap(find.text('小米 / Redmi（HyperOS、MIUI）'));
+      await tester.tap(find.text('Xiaomi / Redmi (HyperOS, MIUI)'));
       await tester.pump(const Duration(milliseconds: 600));
     },
   );

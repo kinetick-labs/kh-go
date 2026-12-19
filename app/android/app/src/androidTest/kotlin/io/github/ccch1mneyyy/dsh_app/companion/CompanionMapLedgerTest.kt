@@ -347,7 +347,7 @@ class CompanionMapLedgerTest : AndroidTestCase() {
                     if (choice && !cancelled) "map_target_choice" else null, if (cancelled) 1 else 0, NOW, NOW))
                 sql.execSQL("""INSERT INTO companion_map_revisions(task_id,task_rev,address,place_name,target_kind,
                     package_name,component_name,package_uid,target_label,reopens_task_id)
-                    VALUES('t',?,?,?, ?,?,?,?, ?,NULL)""", arrayOf<Any?>(revision, ADDRESS, "东门",
+                    VALUES('t',?,?,?, ?,?,?,?, ?,NULL)""", arrayOf<Any?>(revision, ADDRESS, 'East Gate',
                     if (choice) "choice" else "selected", if (choice) null else "example.maps",
                     if (choice) null else "example.maps.GeoActivity", if (choice) null else 10234,
                     if (choice) null else "测试地图"))

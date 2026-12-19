@@ -1,6 +1,6 @@
 // The ＋ panel (settings-ia §4.4, media-generation §4.2): tiles equal and 8
-// apart, 16 from the sides, the 本对话 card lined up with them; 权限 goes
-// through `/permission`, 计划模式 through `/plan` and `/plan off`, 确认方式
+// apart, 16 from the sides, the This conversation card lined up with them; Permissions goes
+// through `/permission`, Plan mode through `/plan` and `/plan off`, Confirmation method
 // through `setPolicies`; and the permission pill on the composer's edge.
 
 import 'package:dsh_app/l10n/l10n.dart';
@@ -25,7 +25,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../phone/support.dart';
 import 'support/harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 class _Actions extends SystemActionsController {
   _Actions(this.enabled);
@@ -91,7 +91,7 @@ Future<ChatHarness> _openPanel(
               child: Center(
                 child: TextButton(
                   onPressed: () => showPlusPanel(context, files: files, generate: generate, sessionId: session),
-                  child: const Text('打开'),
+                  child: const Text('Open'),
                 ),
               ),
             ),
@@ -106,7 +106,7 @@ Future<ChatHarness> _openPanel(
       ],
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await pumpFrames(tester);
   return harness;
 }
@@ -157,11 +157,11 @@ void main() {
 
     testWidgets('a new chat has tiles only', (tester) async {
       await _openPanel(tester, session: null);
-      expect(find.text('本对话'), findsNothing);
+      expect(find.text('This chat'), findsNothing);
       expect(find.byType(ListPageCard), findsNothing);
     });
 
-    testWidgets('生成 closes the panel with its choice', (tester) async {
+    testWidgets('Generate closes the panel with its choice', (tester) async {
       PlusChoice? picked;
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(780, 1688);
@@ -172,41 +172,41 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () async => picked = await showPlusPanel(context, generate: true),
-                child: const Text('打开'),
+                child: const Text('Open'),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await pumpFrames(tester);
-      await tester.tap(find.text('生成'));
+      await tester.tap(find.text('Create'));
       await pumpFrames(tester);
       expect(picked, isA<GenerateChoice>());
     });
   });
 
-  group('本对话', () {
-    testWidgets('权限 shows the preset and opens its page; a pick runs /permission', (tester) async {
+  group('This chat', () {
+    testWidgets('Permissions shows the preset and opens its page; a pick runs /permission', (tester) async {
       final harness = await _openPanel(tester);
-      final row = find.ancestor(of: find.text('权限'), matching: find.byType(ListPageRow));
-      expect(find.descendant(of: row, matching: find.text('工作区内修改')), findsOneWidget);
+      final row = find.ancestor(of: find.text('Permissions'), matching: find.byType(ListPageRow));
+      expect(find.descendant(of: row, matching: find.text('Workspace write')), findsOneWidget);
       await tester.tap(row);
       await pumpFrames(tester);
-      expect(find.text('本对话的权限'), findsOneWidget);
-      expect(find.text('新对话默认：工作区内修改'), findsOneWidget);
-      await tester.tap(find.text('仅可查看'));
+      expect(find.text('Permissions for this chat'), findsOneWidget);
+      expect(find.text('New chats: Workspace write'), findsOneWidget);
+      await tester.tap(find.text('Read only'));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.commandLines, ['/permission read-only']);
-      // Now looser than the default would not be; 只读 is offered as default.
-      expect(find.text('设为新对话默认'), findsOneWidget);
+      // Now looser than the default would not be; Read-only is offered as default.
+      expect(find.text('Use for new chats'), findsOneWidget);
     });
 
-    testWidgets('完全权限 asks first', (tester) async {
+    testWidgets('Full access asks first', (tester) async {
       final harness = await _openPanel(tester);
-      await tester.tap(find.text('权限'));
+      await tester.tap(find.text('Permissions'));
       await pumpFrames(tester);
-      await tester.tap(find.text('完全权限'));
+      await tester.tap(find.text('Full access'));
       await tester.pumpAndSettle();
       expect(harness.controllers['s1']?.commandLines ?? const <String>[], isEmpty);
       await tester.tap(find.widgetWithText(FilledButton, appL10n.riskFullAccessAction));
@@ -214,10 +214,10 @@ void main() {
       expect(harness.controllers['s1']!.commandLines, ['/permission danger-full-access']);
     });
 
-    testWidgets('计划模式 runs /plan, then /plan off', (tester) async {
+    testWidgets('Plan mode runs /plan, then /plan off', (tester) async {
       final harness = await _openPanel(tester);
       final toggle = find.descendant(
-        of: find.ancestor(of: find.text('计划模式'), matching: find.byType(ListPageRow)),
+        of: find.ancestor(of: find.text('Plan mode'), matching: find.byType(ListPageRow)),
         matching: find.byType(Switch),
       );
       expect(tester.widget<Switch>(toggle).value, isFalse);
@@ -232,14 +232,14 @@ void main() {
     testWidgets('a plan mode already on reads on', (tester) async {
       await _openPanel(tester, modes: const SessionModes(preset: 'workspace-write', plan: true));
       final toggle = find.descendant(
-        of: find.ancestor(of: find.text('计划模式'), matching: find.byType(ListPageRow)),
+        of: find.ancestor(of: find.text('Plan mode'), matching: find.byType(ListPageRow)),
         matching: find.byType(Switch),
       );
       expect(tester.widget<Switch>(toggle).value, isTrue);
     });
   });
 
-  group('系统操作', () {
+  group('System actions', () {
     List<Override> on(String os, {required bool enabled}) => [
       operatingSystemProvider.overrideWithValue(os),
       systemActionsProvider.overrideWith(() => _Actions(enabled)),
@@ -265,25 +265,25 @@ void main() {
     });
   });
 
-  group('手机操控', () {
+  group('Phone control', () {
     testWidgets('hidden while phone control is off', (tester) async {
       FakePhoneNative(status: phoneStatus(enabled: false)).install();
       await _openPanel(tester);
-      expect(find.text('确认方式'), findsNothing);
+      expect(find.text('Confirmation'), findsNothing);
     });
 
-    testWidgets('确认方式 picks a mode through setPolicies', (tester) async {
+    testWidgets('Confirmation mode picks a mode through setPolicies', (tester) async {
       final native = FakePhoneNative(status: phoneStatus(enabled: true))..install();
       await _openPanel(tester);
       await tester.pumpAndSettle();
-      expect(find.text('确认方式'), findsOneWidget);
-      expect(find.text('每次都询问'), findsOneWidget);
+      expect(find.text('Confirmation'), findsOneWidget);
+      expect(find.text('Always ask'), findsOneWidget);
       // The two cards line up with each other.
       expect(_card(tester, index: 1).left, _card(tester).left);
       expect(_card(tester, index: 1).right, _card(tester).right);
-      await tester.tap(find.text('确认方式'));
+      await tester.tap(find.text('Confirmation'));
       await pumpFrames(tester);
-      await tester.tap(find.text('本任务免确认'));
+      await tester.tap(find.text('This task'));
       await pumpFrames(tester);
       final call = native.callsOf('setPolicies').single;
       expect((call.arguments as Map)['confirmMode'], 'task');
@@ -307,7 +307,7 @@ void main() {
       return harness;
     }
 
-    testWidgets('nothing for 工作区内修改', (tester) async {
+    testWidgets('nothing for Edit within workspace', (tester) async {
       await pumpChat(tester, const SessionModes(preset: 'workspace-write'));
       expect(find.byType(PermissionPill), findsNothing);
     });
@@ -341,13 +341,13 @@ void main() {
 
     testWidgets('a tap opens this chat\'s permissions', (tester) async {
       await pumpChat(tester, const SessionModes(preset: 'auto'));
-      expect(find.text('自动审查'), findsOneWidget);
+      expect(find.text('Auto review'), findsOneWidget);
       await tester.tap(find.byType(PermissionPill));
       await pumpFrames(tester);
-      expect(find.text('本对话的权限'), findsOneWidget);
+      expect(find.text('Permissions for this chat'), findsOneWidget);
     });
 
-    testWidgets('自动允许中 wins while this client allows everything', (tester) async {
+    testWidgets('Auto-allow on wins while this client allows everything', (tester) async {
       usePhoneView(tester);
       final harness = ChatHarness(newChatCatalogs: true, session: 's1', states: {'s1': const ChatState(loading: false, autoApprove: true)});
       await tester.pumpWidget(
@@ -389,7 +389,7 @@ void goldens() {
 
       testWidgets('本对话的权限 ($suffix)', (tester) async {
         await _openPanel(tester, brightness: brightness);
-        await tester.tap(find.text('权限'));
+        await tester.tap(find.text('Permissions'));
         await tester.pumpAndSettle();
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/plus_panel_permission_$suffix.png'));
       });

@@ -113,9 +113,9 @@ test('non-shell subprocesses are not redirected by the shell transform', async (
 
 test('ready metadata explains the real backend, ash semantics and no-fallback rule', () => {
   const description = guestDescription({ source: 'ios-native-owner', available: true, enforcement: 'partial' });
-  assert.match(description, /默认整段在 Linux \/bin\/sh/);
+  assert.match(description, /by default the whole segment runs in Linux \/bin\/sh/);
   assert.match(description, /Alpine ash/);
-  assert.match(description, /失败不会回退/);
+  assert.match(description, /failure does not fall back/);
   assert.match(description, /Node Worker/);
-  assert.match(description, /完全权限也不会扩大/);
+  assert.match(description, /full permissions will not be expanded/);
 });

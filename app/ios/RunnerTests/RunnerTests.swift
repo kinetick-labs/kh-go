@@ -375,7 +375,7 @@ final class NativeToolsTests: XCTestCase {
     let picture = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 300)).pngData { context in
       UIColor.white.setFill()
       context.fill(CGRect(x: 0, y: 0, width: 900, height: 300))
-      NSString(string: "DSH Go 工具检查 12345").draw(
+      NSString(string: "KH Go 工具检查 12345").draw(
         at: CGPoint(x: 40, y: 100),
         withAttributes: [.font: UIFont.systemFont(ofSize: 72), .foregroundColor: UIColor.black])
     }
@@ -454,7 +454,7 @@ final class NativeToolsTests: XCTestCase {
           guard browser.webView === view, view.isDescendant(of: sheet.view),
             view.isUserInteractionEnabled
           else { return false }
-          let choices = Self.buttons(in: sheet.view).filter { $0.currentTitle == "完成" }
+          let choices = Self.buttons(in: sheet.view).filter { $0.currentTitle == "Done" }
           guard choices.count == 1, let done = choices.first else { return false }
           done.sendActions(for: .touchUpInside)
           return true
@@ -549,7 +549,7 @@ final class NativeToolsTests: XCTestCase {
     try await Task.sleep(nanoseconds: 3_000_000_000)
     let answer = try await web(browser, "read", ["maxBytes": 49152])
     // Whichever call comes next after the blocked jump carries the note, and only that one.
-    XCTAssertTrue((clicked.text + answer.text).contains("还没有批准"), "no note about the blocked link: \(clicked.text.prefix(300))")
+    XCTAssertTrue((clicked.text + answer.text).contains("has not been approved"), "no note about the blocked link: \(clicked.text.prefix(300))")
     XCTAssertEqual(parsed(answer)["title"] as? String, "Example Domain")
 
     // A page of ours, with a clock ticking in it the way ads and tickers do.

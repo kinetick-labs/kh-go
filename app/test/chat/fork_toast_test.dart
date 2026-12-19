@@ -1,5 +1,5 @@
-// After a fork (重新回答, 编辑后重发, 从这里分叉) the 「已在新对话中…」
-// toast with 返回原对话 floats above the composer — it neither covers it nor
+// After a fork (Regenerate, Resend after edit, Branch from here) the "Already in a new conversation..."
+// toast with Back to original conversation floats above the composer — it neither covers it nor
 // pushes the layout — and goes away on its own.
 
 import 'package:dsh_app/state/chat_state.dart';
@@ -17,15 +17,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/harness.dart';
 
-const _question = '帮我看看测试为什么失败';
-const _answer = '是**超时重试**多发了一次请求。';
+const _question = 'Help me see why the test failed';
+const _answer = 'It was **timeout retry** that sent one extra request.';
 
 ChatState _state(String prompt) => ChatState(
   items: [
     UserChatItem(seq: 1, time: DateTime(2026, 10, 24, 9), text: prompt, images: const [], files: const []),
     AssistantChatItem(id: 'a2', seq: 2, time: DateTime(2026, 10, 24, 9), text: _answer, reasoning: ''),
   ],
-  title: '测试失败',
+  title: 'Test failed',
   loading: false,
 );
 
@@ -57,15 +57,15 @@ void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('重新回答: the toast floats above the composer and leaves on its own', (tester) async {
+  testWidgets('Answer again: the toast floats above the composer and leaves on its own', (tester) async {
     await _pump(tester);
     final composer = tester.getRect(find.byType(Composer));
-    await tester.tap(find.byTooltip('重新回答'));
+    await tester.tap(find.byTooltip('Regenerate'));
     await pumpFrames(tester);
 
     expect(_container(tester).read(currentSessionProvider), 'fork-session');
-    expect(find.text('正在重新回答'), findsOneWidget);
-    expect(find.text('返回原对话'), findsOneWidget);
+    expect(find.text('Regenerating reply'), findsOneWidget);
+    expect(find.text('Back to original chat'), findsOneWidget);
     // Clear of the composer, which stays where it was.
     expect(_gap(tester), moreOrLessEquals(composerToastGap + 8, epsilon: 1));
     expect(tester.getRect(find.byType(Composer)), composer);
@@ -75,47 +75,53 @@ void main() {
       moreOrLessEquals(tester.view.physicalSize.width / tester.view.devicePixelRatio - 16, epsilon: 0.5),
     );
 
-    // It doesn't wait for 返回原对话 (persist: false).
+    // It doesn't wait for Return to original conversation (persist: false).
     await tester.pump(composerToastActionDuration);
     await pumpFrames(tester, 8);
-    expect(find.text('返回原对话'), findsNothing);
+    expect(find.text('Back to original chat'), findsNothing);
     expect(_container(tester).read(currentSessionProvider), 'fork-session');
   });
 
   testWidgets('a conversation left before the toast shows takes the toast with it', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byTooltip('重新回答'));
+    await tester.tap(find.byTooltip('Regenerate'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
     expect(_container(tester).read(currentSessionProvider), 'fork-session');
-    expect(find.text('正在重新回答'), findsNothing, reason: 'still waiting for the composer');
+    expect(find.text('Regenerating reply'), findsNothing, reason: 'still waiting for the composer');
 
     _container(tester).read(currentSessionProvider.notifier).select('s1');
     await pumpFrames(tester);
-    expect(find.text('正在重新回答'), findsNothing);
+    expect(find.text('Regenerating reply'), findsNothing);
   });
 
-  testWidgets('返回原对话 goes back to the source conversation', (tester) async {
+  testWidgets('Back to original conversation goes back to the source conversation', (tester) async {
     await _pump(tester);
-    await tester.tap(find.byTooltip('重新回答'));
+    await tester.tap(find.byTooltip('Regenerate'));
     await pumpFrames(tester);
-    await tester.tap(find.text('返回原对话'));
+    await tester.tap(find.text('Back to original chat'));
     await pumpFrames(tester);
     expect(_container(tester).read(currentSessionProvider), 's1');
   });
 
-  testWidgets('编辑后重发: measured after the text went into the composer', (tester) async {
-    const prompt = '第一行：重试的间隔\n第二行：超时的设置\n第三行：日志里看到的';
+  testWidgets('Edit and resend: measured after the text went into the composer', (tester) async {
+    const prompt = 'First line: retry interval\nSecond line: timeout setting\nThird line: what you see in the logs';
     await _pump(tester, prompt: prompt);
-    await tester.longPress(find.textContaining('第一行'));
+    await tester.longPress(find.textContaining('First line'));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+    if (find.widgetWithText(TextSelectionToolbarTextButton, 'More').evaluate().isEmpty) {
+      await tester.tap(
+        find.descendant(of: find.byType(TextSelectionToolbar), matching: find.byTooltip('More')),
+      );
+      await pumpFrames(tester);
+    }
+    await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
     await pumpFrames(tester);
-    await tester.tap(find.widgetWithText(SettingsTile, '编辑后重发'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
     await pumpFrames(tester);
 
     expect(_container(tester).read(currentSessionProvider), 'fork-session');
-    expect(find.text('正在编辑，发送后保留为新版本'), findsOneWidget);
+    expect(find.text('Editing. Send to save a new version.'), findsOneWidget);
     // The three lines grew the composer; the toast still clears it.
     expect(_gap(tester), greaterThanOrEqualTo(composerToastGap - 0.5));
   });
@@ -124,10 +130,10 @@ void main() {
     final suffix = brightness == Brightness.dark ? 'dark' : 'light';
     testWidgets('golden: fork toast ($suffix)', (tester) async {
       await _pump(tester, brightness: brightness);
-      await tester.tap(find.byTooltip('重新回答'));
+      await tester.tap(find.byTooltip('Regenerate'));
       await pumpFrames(tester);
       // Keep the long copy as a layout fixture; the live wording is asserted above.
-      tester.widget<ChatList>(find.byType(ChatList)).onToast!('已在新对话中重新回答', actionLabel: '返回原对话', onAction: () {});
+      tester.widget<ChatList>(find.byType(ChatList)).onToast!('Answered again in a new conversation', actionLabel: 'Return to original conversation', onAction: () {});
       await pumpFrames(tester);
       await expectLater(find.byType(ChatScreen), matchesGoldenFile('goldens/fork_toast_$suffix.png'));
     });

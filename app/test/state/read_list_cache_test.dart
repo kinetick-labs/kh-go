@@ -216,7 +216,7 @@ void main() {
         'overrides': ['SECRET-OVERRIDE'],
         'error': {'code': 'SECRET-ERROR'},
         'meta': {
-          'title': {'en': 'Plugin', 'zh': '插件'},
+          'title': {'en': 'Plugin', 'zh': 'Plugin'},
           'icon': 'SECRET-ICON',
         },
       }),
@@ -227,7 +227,7 @@ void main() {
     expect(bundle.source, isNull);
     expect(bundle.rows, isEmpty);
     expect(bundle.error, isNull);
-    expect(bundle.title('zh'), '插件');
+    expect(bundle.title('zh'), 'Plugin');
     expect(jsonEncode(data.toJson()), isNot(contains('SECRET')));
   });
 
@@ -286,7 +286,7 @@ void main() {
   });
 
   test('zero-allocation byte accounting matches utf8(jsonEncode(toJson)) across all ReadListData subtypes', () {
-    const tricky = '中文 "quote" \\slash\n\r\t\b\f\x00\x1f😀';
+    const tricky = 'Chinese "quote" \\slash\n\r\t\b\f\x00\x1f😀';
     final cases = <ReadListData>[
       CachedModels(
         ModelCatalog(
@@ -299,7 +299,7 @@ void main() {
                 id: 'm\\2',
                 name: tricky,
                 description: 'desc\t😀',
-                efforts: [ReasoningEffort('high', '高', 'think\nfast')],
+                efforts: [ReasoningEffort('high', 'high', 'think\nfast')],
                 defaultEffort: 'high',
               ),
               const ModelInfo(provider: 'p"1', id: 'm3', name: 'plain'),

@@ -145,7 +145,7 @@ void main() {
     'drawer',
     (_) => homeApp(),
     before: (tester, win) async {
-      final menu = find.byTooltip('对话列表');
+      final menu = find.byTooltip('Conversation list');
       final rail = find.byKey(const ValueKey('rail-menu'));
       if (menu.evaluate().isNotEmpty) {
         await tester.tap(menu.first);
@@ -164,7 +164,7 @@ void main() {
     before: (tester, win) async {
       await tester.tap(find.byKey(const ValueKey('chat-menu')));
       await pumpFrames(tester, 8);
-      await tester.drag(find.text('给设置页加深色模式').last, const Offset(0, -240));
+      await tester.drag(find.text('Add dark mode to the settings page').last, const Offset(0, -240));
       await pumpFrames(tester, 8);
     },
   );
@@ -255,7 +255,7 @@ void main() {
   );
   capture(
     'confirm_dialog',
-    (_) => testApp(_Launcher((context) => confirmDelete(context, title: '删除这个任务？', body: '删除后不能恢复，历史记录也会一起清掉。'))),
+    (_) => testApp(_Launcher((context) => confirmDelete(context, title: 'Delete this task?', body: 'This can’t be undone after deletion, and the history will be cleared too.'))),
     before: _tapOpen,
   );
   capture('replay', (_) {
@@ -272,7 +272,7 @@ void main() {
       overrides: [
         sessionsProvider.overrideWith(() => SearchSessions(sampleSearchSessions(), sampleArchivedSessions())),
         sessionContentSearchProvider.overrideWithValue(
-          FakeContentSearch(results: {'登录': (items: loginHits, hasMore: false)}),
+          FakeContentSearch(results: {'Sign in': (items: loginHits, hasMore: false)}),
         ),
         currentSessionProvider.overrideWith(() => FakeCurrentSession('s2')),
       ],

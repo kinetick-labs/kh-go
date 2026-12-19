@@ -266,12 +266,12 @@ print('{"ok": true}')
         self.routes[self.primary] = [0, self.payload]
         result = self.fetch()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("自留回落不可用", result.stderr)
+        self.assertNotIn("Self-hosted fallback unavailable", result.stderr)
         self.dest.unlink()
         self.routes = {self.primary: [22, "missing"], self.backup: [22, "missing"]}
         result = self.fetch()
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("自留回落不可用", result.stderr)
+        self.assertIn("Self-hosted fallback unavailable", result.stderr)
         self.assertIn("RUNTIME_INPUT_STORE_URL", result.stderr)
         self.assertEqual(self.calls(), [self.primary, self.primary, self.backup])
 

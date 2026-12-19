@@ -14,7 +14,7 @@ Future<({VisitOutcome whole, VisitOutcome turns})> compareVisitWriting({
   required void Function(String) phase,
 }) async {
   String? firstInput;
-  phase('整段');
+  phase('Whole Segment');
   final whole = await visit(({required system, required input, required maxTokens, cancelled}) {
     firstInput ??= input;
     return ask(system: system, input: input, maxTokens: maxTokens, cancelled: cancelled);
@@ -24,10 +24,10 @@ Future<({VisitOutcome whole, VisitOutcome turns})> compareVisitWriting({
   // the complete production envelope before adding quoted previous turns.
   final envelope = RegExp(r'^([^\n]*)\n<untrusted_peer_fish nonce="[0-9a-f]{32}">([^\n]*)</untrusted_peer_fish>$');
   final scene = envelope.firstMatch(firstInput!);
-  if (scene == null) throw StateError('串门请求格式已变化，请更新对照工具。');
+  if (scene == null) throw StateError('The visit request format has changed; please update the comparison tool.');
   final peer = socialJson(scene[2]!);
   final random = Random.secure();
-  phase('逐轮');
+  phase('Turn-by-turn');
   final turns = await visit(({required system, required input, required maxTokens, cancelled}) async {
     final quotedScene = socialJson(envelope.firstMatch(input)![2]!);
     if (quotedScene.containsKey('rounds')) {

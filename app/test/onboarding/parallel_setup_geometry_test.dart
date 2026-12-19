@@ -79,7 +79,7 @@ Future<UnpackingRuntime> _pump(
 }) async {
   final fake = UnpackingRuntime(runtime);
   if (english) AppLocale.use(AppLocale.en);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   tester.view.devicePixelRatio = 2;
   tester.view.physicalSize = size * 2;
   tester.view.padding = const FakeViewPadding(top: 32 * 2, bottom: 24 * 2);
@@ -90,7 +90,7 @@ Future<UnpackingRuntime> _pump(
   await tester.pumpWidget(
     _app(
       home,
-      locale: english ? AppLocale.en : AppLocale.zhCN,
+      locale: english ? AppLocale.en : AppLocale.en,
       overrides: [localRuntimeProvider.overrideWith(() => fake), ...overrides],
     ),
   );
@@ -140,7 +140,7 @@ void main() {
     testWidgets('its slot holds still through progress, done, hidden and failed', (tester) async {
       final runtime = await _pump(tester, _beside(AppearanceStepPage(onDone: () {})), runtime: unpackingState(0.1));
       Rect slot() => tester.getRect(find.byKey(_slot));
-      Rect button() => tester.getRect(find.widgetWithText(FilledButton, '继续'));
+      Rect button() => tester.getRect(find.widgetWithText(FilledButton, 'Continue'));
       final (s0, b0) = (slot(), button());
       final heights = <double>[tester.getSize(find.byKey(_capsule)).height];
 
@@ -149,14 +149,14 @@ void main() {
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       runtime.finish();
       await frames(tester, 2);
-      expect(find.text('运行环境已就绪'), findsOneWidget);
+      expect(find.text('Runtime ready'), findsOneWidget);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       await tester.pump(SetupProgressCapsule.readyHold);
       await frames(tester, 4);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
       runtime.fail();
       await frames(tester, 2);
-      expect(find.text('安装未完成'), findsOneWidget);
+      expect(find.text('Install failed'), findsOneWidget);
       heights.add(tester.getSize(find.byKey(_capsule)).height);
 
       expect(heights.toSet(), hasLength(1), reason: '$heights');
@@ -195,20 +195,20 @@ void main() {
     Rect retry(WidgetTester tester) => tester.getRect(find.byKey(const ValueKey('setup-retry')));
 
     testWidgets('the two ways on are twins, centred, when both names fit', (tester) async {
-      final sheet = await open(tester);
+      final sheet = await open(tester, size: const Size(640, 844));
       final (r, t) = (remote(tester), retry(tester));
-      expect(find.descendant(of: find.byKey(const ValueKey('setup-use-remote')), matching: find.text('改用远程主机')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('setup-use-remote')), matching: find.text('Use a remote host instead')), findsOneWidget);
       expect(r.size, t.size);
       expect(r.top, t.top);
       expect(t.left - r.right, moreOrLessEquals(12, epsilon: 0.01));
       expect(r.left - sheet.left, moreOrLessEquals(sheet.right - t.right, epsilon: 0.01));
-      final logs = tester.getRect(find.widgetWithText(TextButton, '查看日志'));
+      final logs = tester.getRect(find.widgetWithText(TextButton, 'View logs'));
       expect(logs.center.dx, moreOrLessEquals(sheet.center.dx, epsilon: 0.01));
       _expectNothingCut(tester, 'twins');
     });
 
     for (final (english, width, scale) in [(true, 390.0, 1.0), (false, 320.0, 2.0), (true, 320.0, 1.3)]) {
-      testWidgets('a name that would wrap stacks them, 重试 on top (${english ? 'en' : 'zh'}, ${width.round()} dp, ×$scale)', (
+      testWidgets('a name that would wrap stacks them, Retry on top (${english? 'en' : 'zh'}, ${width.round()} dp, ×$scale)', (
         tester,
       ) async {
         final sheet = await open(tester, size: Size(width, 844), scale: scale, english: english);

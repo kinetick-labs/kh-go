@@ -7,7 +7,7 @@ import 'support/fake_dsh.dart';
 
 const fastMux = MuxOptions(readyTimeout: Duration(seconds: 2), retryCaps: [Duration(milliseconds: 20)]);
 
-/// Shapes captured from DSH 0.2.1-rc.2 (`pluginManager/*`, throwaway DSH_HOME).
+/// Shapes captured from KH Go 0.2.1-rc.2 (`pluginManager/*`, throwaway DSH_HOME).
 const _novelWriterBundle = {
   'name': 'novel-writer',
   'official': false,
@@ -37,8 +37,8 @@ const _optionalBundle = {
   'availability': 'installation',
   'version': '0.2.1-rc.2',
   'meta': {
-    'title': {'en': 'Session search', 'zh': '会话搜索'},
-    'description': {'en': 'Give Agents tools to search earlier sessions.', 'zh': '为智能体提供搜索历史会话的工具。'},
+    'title': {'en': 'Session search', 'zh': 'Session search'},
+    'description': {'en': 'Give Agents tools to search earlier sessions.', 'zh': 'A tool that lets the agent search historical conversations.'},
     'icon': 'data:image/svg+xml;base64,PHN2Zy8+',
   },
   'enabled': false,
@@ -55,7 +55,7 @@ const _onDemandBundle = {
   'availability': 'missing',
   'installTarget': {'spec': '@deepseek-ai/dsh-subagent-codex@0.2.1-rc.2', 'version': '0.2.1-rc.2'},
   'meta': {
-    'title': {'en': 'Codex subagent', 'zh': 'Codex 子智能体'},
+    'title': {'en': 'Codex subagent', 'zh': 'Codex subagent'},
   },
   'enabled': false,
   'installed': false,
@@ -144,10 +144,10 @@ void main() {
 
       final search = bundles[1];
       expect(search.official && search.optional, isTrue);
-      expect(search.title('zh'), '会话搜索');
+      expect(search.title('zh'), 'Session search');
       expect(search.title('en'), 'Session search');
-      expect(search.title('zh-Hans-CN'), '会话搜索');
-      expect(search.summary(), '为智能体提供搜索历史会话的工具。');
+      expect(search.title('zh-Hans-CN'), 'Session search');
+      expect(search.summary(), 'A tool that lets the agent search historical conversations.');
       expect(search.meta!.icon, startsWith('data:image/svg+xml'));
 
       final codex = bundles[2];
@@ -390,9 +390,9 @@ void main() {
 
   group('LocalizedText', () {
     test('resolution order', () {
-      final text = LocalizedText.fromJson({'en': 'Hello', 'zh-cn': '你好', 'ja': ''})!;
-      expect(text.resolve('zh'), '你好');
-      expect(text.resolve('zh-CN'), '你好');
+      final text = LocalizedText.fromJson({'en': 'Hello', 'zh-cn': 'Hello', 'ja': ''})!;
+      expect(text.resolve('zh'), 'Hello');
+      expect(text.resolve('zh-CN'), 'Hello');
       expect(text.resolve('ko'), 'Hello');
       expect(text.values.containsKey('ja'), isFalse, reason: 'blank members dropped');
       expect(LocalizedText.fromJson('  '), isNull);
@@ -406,22 +406,22 @@ void main() {
       final retries = LocalizedText.fromJson({'': '最大重试次数', 'en': 'Maximum retries'})!;
       expect(retries.resolve('zh'), '最大重试次数');
       expect(retries.resolve('en'), 'Maximum retries');
-      final endpoint = LocalizedText.fromJson({'': 'Upstream endpoint', 'zh-CN': '上游地址', 'en': 'Upstream'})!;
-      expect(endpoint.resolve('zh'), '上游地址');
+      final endpoint = LocalizedText.fromJson({'': 'Upstream endpoint', 'zh-CN': 'Upstream address', 'en': 'Upstream'})!;
+      expect(endpoint.resolve('zh'), 'Upstream address');
       expect(endpoint.resolve('en'), 'Upstream');
-      final english = LocalizedText.fromJson({'': 'Retries', 'ja': 'リトライ'})!;
+      final english = LocalizedText.fromJson({'': 'Retries', 'ja': 'Retry'})!;
       expect(english.resolve('zh'), 'Retries', reason: 'no Chinese: plain text before an unrelated language');
     });
 
     test('underscore ids and English variants', () {
-      final region = LocalizedText.fromJson({'en_US': 'Region', 'zh_CN': '区域'})!;
+      final region = LocalizedText.fromJson({'en_US': 'Region', 'zh_CN': 'Region'})!;
       expect(region.values.keys, ['en-us', 'zh-cn']);
-      expect(region.resolve('zh'), '区域');
-      expect(region.resolve('zh_CN'), '区域');
+      expect(region.resolve('zh'), 'Region');
+      expect(region.resolve('zh_CN'), 'Region');
       expect(region.resolve('en'), 'Region');
-      expect(LocalizedText.fromJson({'ja': 'リトライ', 'en-US': 'Retries'})!.resolve('zh'), 'Retries');
+      expect(LocalizedText.fromJson({'ja': 'Retry', 'en-US': 'Retries'})!.resolve('zh'), 'Retries');
       // Strict market text keeps its keys as written; resolving still matches.
-      expect(const LocalizedText({'en': 'Weather', 'zh-CN': '天气'}).resolve('zh'), '天气');
+      expect(const LocalizedText({'en': 'Weather', 'zh-CN': 'Weather'}).resolve('zh'), 'Weather');
     });
   });
 }

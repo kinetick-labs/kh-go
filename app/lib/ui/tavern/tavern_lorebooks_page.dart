@@ -1,4 +1,4 @@
-// 资源库 › 世界书: standalone lorebooks, exported from SillyTavern, imported as they are; each can be
+// Library › World Info: standalone lorebooks, exported from SillyTavern, imported as they are; each can be
 // used in every chat (the global binding), exported or deleted. A card's own
 // lorebook goes with the card (its page shows it), not here.
 

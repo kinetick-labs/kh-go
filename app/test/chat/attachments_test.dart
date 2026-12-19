@@ -19,7 +19,7 @@ Future<void> pumpScreen(WidgetTester tester, ChatHarness harness) async {
 }
 
 Future<void> attachFrom(WidgetTester tester, String menuLabel) async {
-  await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+  await tester.tap(find.bySemanticsLabel('Add image or file'));
   await pumpFrames(tester);
   await tester.tap(find.text(menuLabel));
   await pumpFrames(tester);
@@ -51,27 +51,27 @@ void main() {
     });
 
     test('empty and oversized attachments are refused with a reason', () {
-      expect(attachmentProblem(textFile('a.txt', '')), contains('空文件'));
+      expect(attachmentProblem(textFile('a.txt', '')), '“a.txt” is empty');
       expect(
         attachmentProblem(DraftAttachment(name: 'big.zip', bytes: Uint8List(maxFileBytes + 1))),
-        contains('200 MB'),
+        'File “big.zip” exceeds 200 MB',
       );
       expect(attachmentProblem(textFile('ok.txt')), isNull);
     });
   });
 
   group('composer', () {
-    testWidgets('＋ offers 相册 / 拍照 / 文件, and a picked file waits in the tray', (tester) async {
+    testWidgets('＋ offers Gallery / Take photo / Files, and a picked file waits in the tray', (tester) async {
       final harness = ChatHarness(session: 's1')..picker.files = [textFile('notes.md')];
       await pumpScreen(tester, harness);
 
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('相册'), findsOneWidget);
-      expect(find.text('拍照'), findsOneWidget);
-      expect(find.text('文件'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
 
-      await tester.tap(find.text('文件'));
+      await tester.tap(find.text('File'));
       await pumpFrames(tester);
       expect(harness.picker.calls, ['files']);
       expect(find.byType(ComposerTray), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
     testWidgets('an attachment alone can be sent, and the tray empties', (tester) async {
       final harness = ChatHarness(session: 's1')..picker.images = [DraftAttachment.sniff('cat.png', tinyPng)];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '相册');
+      await attachFrom(tester, 'Photos');
       expect(harness.picker.calls, ['images:$maxAttachments']);
 
       await tester.tap(find.byIcon(AppIcons.send));
@@ -98,25 +98,25 @@ void main() {
     testWidgets('removing from the tray drops just that one', (tester) async {
       final harness = ChatHarness(session: 's1')..picker.files = [textFile('a.txt'), textFile('b.txt')];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '文件');
+      await attachFrom(tester, 'File');
 
-      await tester.tap(find.bySemanticsLabel('移除「a.txt」'));
+      await tester.tap(find.bySemanticsLabel('Remove “a.txt”'));
       await pumpFrames(tester);
       expect(find.text('a.txt'), findsNothing);
       expect(find.text('b.txt'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), '看看这个');
+      await tester.enterText(find.byType(TextField), 'Look at this');
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       final controller = harness.controllers['s1']!;
-      expect(controller.sent, ['看看这个']);
+      expect(controller.sent, ['Look at this']);
       expect([for (final a in controller.sentAttachments.single) a.name], ['b.txt']);
     });
 
     testWidgets('with attachments a "/" line is a message, not a command', (tester) async {
       final harness = ChatHarness(session: 's1')..picker.files = [textFile('log.txt')];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '文件');
+      await attachFrom(tester, 'File');
 
       await tester.enterText(find.byType(TextField), '/compact');
       await tester.pump();
@@ -131,16 +131,16 @@ void main() {
       final harness = ChatHarness(session: 's1')
         ..picker.files = [DraftAttachment(name: 'huge.bin', bytes: Uint8List(maxFileBytes + 1)), textFile('small.txt')];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '文件');
+      await attachFrom(tester, 'File');
       expect(find.text('small.txt'), findsOneWidget);
       expect(find.text('huge.bin'), findsNothing);
-      expect(find.textContaining('超过 200 MB'), findsOneWidget);
+      expect(find.text('File “huge.bin” exceeds 200 MB'), findsOneWidget);
     });
 
     testWidgets('a cancelled camera adds nothing', (tester) async {
       final harness = ChatHarness(session: 's1');
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '拍照');
+      await attachFrom(tester, 'Take photo');
       expect(harness.picker.calls, ['camera']);
       expect(find.byType(ComposerTray), findsNothing);
     });
@@ -148,9 +148,9 @@ void main() {
     testWidgets('disconnected: the ＋ is disabled', (tester) async {
       final harness = ChatHarness(session: 's1', connected: false);
       await pumpScreen(tester, harness);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('相册'), findsNothing);
+      expect(find.text('Photos'), findsNothing);
     });
   });
 
@@ -164,7 +164,7 @@ void main() {
             pending: [
               PendingPrompt(
                 requestId: 'r1',
-                text: '帮我看看',
+                text: 'Help me check',
                 time: DateTime(2026, 10, 23, 9),
                 attachments: [DraftAttachment.sniff('cat.png', tinyPng), textFile('report.pdf')],
               ),
@@ -175,10 +175,10 @@ void main() {
       await pumpScreen(tester, harness);
       expect(find.byType(SentAttachments), findsOneWidget);
       expect(find.text('report.pdf'), findsOneWidget);
-      expect(find.text('帮我看看'), findsOneWidget);
+      expect(find.text('Help me check'), findsOneWidget);
       // Images sit above the text, not inside the bubble.
-      final image = tester.getCenter(find.bySemanticsLabel('图片').first);
-      final text = tester.getCenter(find.text('帮我看看'));
+      final image = tester.getCenter(find.bySemanticsLabel('Image').first);
+      final text = tester.getCenter(find.text('Help me check'));
       expect(image.dy, lessThan(text.dy));
     });
   });

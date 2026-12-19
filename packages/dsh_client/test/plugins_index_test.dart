@@ -10,22 +10,22 @@ const _commit = '0123456789abcdef0123456789abcdef01234567';
 
 Map<String, Object?> _index(List<Object?> plugins, {Object? metadata}) => {
   'format': 1,
-  'title': {'en': 'dshfind · DSH Plugin Directory', 'zh': 'dshfind · DSH 插件目录'},
-  'description': {'en': 'Community plugins', 'zh': '社区插件'},
+  'title': {'en': 'dshfind · KH Go Plugin Directory', 'zh': 'dshfind · KH Go plugin directory'},
+  'description': {'en': 'Community plugins', 'zh': 'Community plugins'},
   'metadata':
       metadata ??
       {
         'categories': {
           'tools': {
-            'title': {'en': 'Tools & Integrations', 'zh': '工具集成'},
+            'title': {'en': 'Tools & Integrations', 'zh': 'Tool integrations'},
           },
           'skin': {
-            'title': {'en': 'Skins & Themes', 'zh': '皮肤主题'},
+            'title': {'en': 'Skins & Themes', 'zh': 'Skin themes'},
           },
         },
         'labels': {
           'featured': {
-            'title': {'en': "Editor's pick", 'zh': '编辑推荐'},
+            'title': {'en': "Editor's pick", 'zh': 'Editor’s picks'},
           },
         },
         'sortKeys': {
@@ -53,7 +53,7 @@ void main() {
           {
             'name': 'novel-writer',
             'title': 'novel-writer',
-            'description': '小说创作模式：一个统筹队长统领全局',
+            'description': 'Novel writing mode: one coordinating captain commands the whole picture.',
             'icon': 'https://avatars.githubusercontent.com/sailoumili?s=96',
             'author': 'sailoumili',
             'homepage': 'https://dshfind.com/en/plugins/sailoumili/novel-writer',
@@ -61,7 +61,7 @@ void main() {
             'metadata': {
               'category': 'tools',
               'labels': ['featured'],
-              'keywords': ['写作', 'novel'],
+              'keywords': ['Writing', 'novel'],
               'sortKeys': {'stars': 31},
             },
             'versions': [_npm('1.0.2')],
@@ -69,24 +69,24 @@ void main() {
         ]),
         _url,
       );
-      expect(index.title.resolve('zh'), 'dshfind · DSH 插件目录');
-      expect(index.description!.resolve(), '社区插件');
+      expect(index.title.resolve('zh'), 'dshfind · KH Go plugin directory');
+      expect(index.description!.resolve(), 'Community plugins');
       expect(index.categories.keys, ['tools', 'skin']);
-      expect(index.categories['tools']!.title.resolve(), '工具集成');
-      expect(index.labels['featured']!.title.resolve(), '编辑推荐');
+      expect(index.categories['tools']!.title.resolve(), 'Tool integrations');
+      expect(index.labels['featured']!.title.resolve(), 'Editor’s picks');
       expect(index.sortKeys['stars']!.descending, isTrue);
       expect(index.issues, isEmpty);
 
       final plugin = index.plugins.single;
       expect(plugin.name, 'novel-writer');
       expect(plugin.displayTitle(), 'novel-writer');
-      expect(plugin.displayDescription(), startsWith('小说创作模式'));
+      expect(plugin.displayDescription(), startsWith('Novel writing mode'));
       expect(plugin.icon, 'https://avatars.githubusercontent.com/sailoumili?s=96');
       expect(plugin.author, 'sailoumili');
       expect(plugin.repositoryUrl, 'https://github.com/sailoumili/novel-writer');
       expect(plugin.category, 'tools');
       expect(plugin.labels, ['featured']);
-      expect(plugin.keywords, ['写作', 'novel']);
+      expect(plugin.keywords, ['Writing', 'novel']);
       expect(plugin.sortKeys, {'stars': 31});
       expect(plugin.latest.version, '1.0.2');
       expect(plugin.latest.published, DateTime.utc(2026, 9, 15, 10, 56));
@@ -100,7 +100,7 @@ void main() {
         _index([
           {
             'name': '@scope/pkg',
-            'title': {'en': 'Pkg', 'zh': '包'},
+            'title': {'en': 'Pkg', 'zh': 'Package'},
             'versions': [
               _npm('1.0.0-rc.1'),
               _npm('1.0.0', registry: 'https://registry.npmmirror.com/', engines: '>=0.2.1'),
@@ -123,7 +123,7 @@ void main() {
       );
       final scoped = index.plugins[0];
       expect(scoped.versions.map((v) => v.version), ['1.0.0', '1.0.0-rc.10', '1.0.0-rc.1', '0.9.10']);
-      expect(scoped.displayTitle('zh'), '包');
+      expect(scoped.displayTitle('zh'), 'Package');
       expect(scoped.latest.enginesDsh, '>=0.2.1');
       final npm = scoped.latest.installTarget(scoped.name);
       expect(npm.spec, '@scope/pkg@1.0.0');
@@ -165,7 +165,7 @@ void main() {
             'icon': 'http://evil.example/icon.png',
             'homepage': 'ftp://x',
             'author': '   ',
-            'title': {'zh': '只有中文'},
+            'title': {'zh': 'Chinese only'},
             'metadata': {
               'category': 'undeclared',
               'labels': ['featured', 'featured', 'nope'],
@@ -186,7 +186,7 @@ void main() {
       expect(good.icon, isNull, reason: 'cross-origin icons must be https');
       expect(good.homepage, isNull);
       expect(good.author, isNull);
-      expect(good.title!.resolve('zh'), '只有中文', reason: 'plugin text is read leniently');
+      expect(good.title!.resolve('zh'), 'Chinese only', reason: 'plugin text is read leniently');
       expect(good.category, isNull);
       expect(good.labels, ['featured']);
       expect(good.sortKeys, isEmpty);

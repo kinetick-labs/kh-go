@@ -48,7 +48,7 @@ Future<Object?> handleFilesChannel(String method, Object? arguments) async {
       }
       return null;
     case 'saveToDownloads':
-      final folder = Directory('${(await getDownloadsDirectory())!.path}\\DSH-Go');
+      final folder = Directory('${(await getDownloadsDirectory())!.path}\\KH-Go');
       await folder.create(recursive: true);
       final name = (args['name'] as String).split(RegExp(r'[\\/]')).last;
       return saveDownload(File(args['path'] as String), folder, name);

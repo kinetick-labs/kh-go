@@ -1,5 +1,5 @@
 name: dsh_app
-description: "DSH — DeepSeek Harness on your phone"
+description: "KH Go — a telemetry-free DeepSeek Harness client for your phone"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -20,7 +20,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # dsh-go: only the version name is kept here. `+1` is a placeholder: the
 # versionCode is the build minute, stamped by tooling/build-apk.sh (see
 # docs/release.md「构建号」). Don't bump it by hand.
-version: 2.1.2+1
+version: 2.2.0-beta.1+1
 
 environment:
   sdk: ^3.13.4
@@ -101,7 +101,9 @@ dependencies:
   archive: ^4.6.0
   # Full image decoding in the pet importer's background isolate. MIT.
   image: 4.12.0
-  mobile_scanner: ^7.5.0
+  # QR pairing scanner on zxing-cpp. No Play services, no network.
+  # MIT package; zxing-cpp is Apache-2.0.
+  flutter_zxing: ^4.0.0
   # Windows desktop only (lib/desktop/window.dart): own title bar and the tray icon. Pinned to
   # 0.5.x on purpose: from 0.6 / 0.8 they sit on nativeapi, whose build hook compiles C++ into
   # every platform's build, Android's and HarmonyOS's included. 0.5.x is plain method-channel

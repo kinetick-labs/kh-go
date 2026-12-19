@@ -1,4 +1,4 @@
-// 对话 › 新建群聊 (docs/design/roleplay.md): pick who is in it, in the order they first speak; a name if you like (theirs, joined, if
+// Chat › New Group Chat (docs/design/roleplay.md): pick who is in it, in the order they first speak; a name if you like (theirs, joined, if
 // not); and how they take turns. The first picked hosts it: their card holds
 // the story's shared state.
 
@@ -18,7 +18,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'tavern_chat_page.dart';
 
-/// How a group takes turns, as the reader picks it; 导演 is the director's
+/// How a group takes turns, as the reader picks it; Director is the director's
 /// call, chosen from the group's own settings once it has one.
 String tavernGroupActivationName(BuildContext context, TavernGroupActivation activation) {
   final l10n = context.l10n;

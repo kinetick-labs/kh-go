@@ -9,7 +9,6 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/performance/performance_state.dart';
 import 'package:dsh_app/pets/pet_pack.dart';
 import 'package:dsh_app/pets/pet_sheets.dart';
-import 'package:dsh_app/state/locale_state.dart';
 import 'package:dsh_app/state/ui_mode_state.dart';
 import 'package:dsh_app/ui/common/app_sheet.dart';
 import 'package:dsh_app/ui/common/display_image.dart';
@@ -35,13 +34,6 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import '../web/support/fake_webview.dart';
 import 'support.dart';
 
-class _Language extends AppLanguageController {
-  _Language(this.language);
-  final AppLanguage language;
-  @override
-  AppLanguage build() => language;
-}
-
 class _AvailableRuntime extends LocalRuntimeController {
   @override
   LocalRuntimeState build() => const LocalRuntimeState(loaded: true);
@@ -51,7 +43,6 @@ Future<ProviderContainer> mount(
   WidgetTester tester,
   Widget home, {
   DeviceTier tier = DeviceTier.high,
-  AppLanguage language = AppLanguage.zh,
   List<Override> overrides = const [],
   FakePerformanceChannel? channel,
 }) async {
@@ -59,7 +50,6 @@ Future<ProviderContainer> mount(
   final container = ProviderContainer(
     overrides: [
       performanceChannelProvider.overrideWithValue(native),
-      appLanguageProvider.overrideWith(() => _Language(language)),
       noUiJson,
       ...overrides,
     ],
@@ -283,11 +273,11 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    for (final language in [AppLanguage.zh, AppLanguage.en]) {
+    for (final language in const ['en']) {
       for (final scale in [1.0, 2.0]) {
-        testWidgets('performance choices fit 320dp ${brightness.name} ${language.name} at ${scale}x', (tester) async {
+        testWidgets('performance choices fit 320dp ${brightness.name} $language at ${scale}x', (tester) async {
           window(tester, width: 320, height: 1400, brightness: brightness, scale: scale);
-          final c = await mount(tester, const PerformancePage(), language: language);
+          final c = await mount(tester, const PerformancePage());
           await tester.pumpAndSettle();
           final widths = <double>[];
           for (final mode in PerformanceMode.values) {
@@ -412,6 +402,7 @@ void main() {
       final scramble = find.byKey(const ValueKey('performance-text-scramble'));
       expect(scramble, findsOneWidget);
       await tester.ensureVisible(scramble);
+      await tester.pumpAndSettle();
       await tester.tap(scramble);
       await tester.pumpAndSettle();
 
@@ -422,6 +413,7 @@ void main() {
       // Turning blur off also disables progressiveBlur.
       final blur = find.byKey(const ValueKey('performance-blur'));
       await tester.ensureVisible(blur);
+      await tester.pumpAndSettle();
       await tester.tap(blur);
       await tester.pumpAndSettle();
       expect(scope(tester).progressiveBlur, isFalse);
@@ -430,6 +422,7 @@ void main() {
       // Reset returns to profile defaults.
       final reset = find.byKey(const ValueKey('performance-reset-effects'));
       await tester.ensureVisible(reset);
+      await tester.pumpAndSettle();
       await tester.tap(reset);
       await tester.pumpAndSettle();
       expect(c.read(performancePrefsProvider).hasEffectOverrides, isFalse);

@@ -1,4 +1,4 @@
-// The drawer's word after a Host restart (DSH 0.3 session auto-resume): the
+// The drawer's word after a Host restart (KH Go 0.3 session auto-resume): the
 // sessions left mid-turn, a way to pick them all up at once, and a sheet to
 // choose, follow them coming back, and clear what is settled.
 

@@ -200,7 +200,7 @@ void main() {
       await tester.pumpAndSettle();
       // Older than the year: not in it.
       expect(_shown(tester), 18);
-      expect(find.text('最多的一天聊了 12 轮'), findsOneWidget);
+      expect(find.text('Most in a day: 12 turns'), findsOneWidget);
 
       final grid = tester.getRect(
         find.descendant(of: find.byType(TalkHeatmap), matching: find.byType(CustomPaint)).last,
@@ -208,15 +208,15 @@ void main() {
       final pitch = (grid.width - 8 + 3) / 53;
       Offset square(int col, int row) => grid.topLeft + Offset(4 + col * pitch + pitch / 2 - 1.5, 4 + row * pitch + pitch / 2 - 1.5);
 
-      await tester.tapAt(square(52, 3)); // Thursday, yesterday.
+      await tester.tapAt(square(52, 4)); // Thursday, yesterday (Sunday-first week).
       await tester.pumpAndSettle();
       expect(_shown(tester), 12);
-      expect(find.textContaining('12月10日'), findsOneWidget);
+      expect(find.textContaining('Dec 10'), findsOneWidget);
 
-      await tester.tapAt(square(52, 3)); // Again: back to the year.
+      await tester.tapAt(square(52, 4)); // Again: back to the year.
       await tester.pumpAndSettle();
       expect(_shown(tester), 18);
-      expect(find.text('过去一年的对话'), findsOneWidget);
+      expect(find.text('Conversations this past year'), findsOneWidget);
     });
 
     testWidgets('holds the count until today\'s square deepens, then rolls on and remembers', (tester) async {
@@ -244,7 +244,7 @@ void main() {
       await tester.runAsync(pumpEventQueue);
       await tester.pumpAndSettle();
       expect(_shown(tester), 0);
-      expect(find.text('聊一轮，今天这格就会亮起来'), findsOneWidget);
+      expect(find.text("Have a chat and today's square lights up"), findsOneWidget);
     });
 
     testWidgets('isolates heatmap painter in RepaintBoundary and fades reversed scroll via EdgeFadeMask', (

@@ -9,11 +9,11 @@ import 'package:flutter/material.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
-/// 选中行的 ✓,放进 `ListPageRow.trailing`。
+/// The selected row's ✓, placed in `ListPageRow.trailing`.
 ///
-/// 20 号 `check_rounded` 的笔画右边空 2.85,往外挪这么多,笔画就和箭头、
-/// 数值收在同一条右边线上。没选中的行传 `RowCheck(visible: false)`,占住
-/// 同样的宽度,前面的元信息列不跳。
+/// The stroke of `check_rounded` at 20 has 2.85 of space on the right; shift out by that much and the stroke aligns with the arrow,
+/// Values align on the same right edge. Rows that are not selected pass `RowCheck(visible: false)`, holding
+/// Same width, so the preceding metadata column doesn't jump.
 class RowCheck extends StatelessWidget {
   const RowCheck({super.key, this.visible = true});
 
@@ -37,10 +37,10 @@ class RowCheck extends StatelessWidget {
   );
 }
 
-/// 原地展开的行尾 ⌄:[open] 时转半圈。
+/// In-place expand chevron at line end ⌄: rotates half a turn when [open].
 ///
-/// 布局宽度只算笔画(20 号 `expand_more_rounded` 两侧各空 5.35),所以行的
-/// 右内边距量到的就是笔画的右缘,和状态点、数值、箭头的右缘对齐。
+/// The layout width counts only the strokes (5.35 of space on each side of the 20px `expand_more_rounded`), so the row's
+/// The right padding measures the right edge of the stroke, aligned with the right edges of the status dot, value, and arrow.
 class RowExpandArrow extends StatelessWidget {
   const RowExpandArrow({super.key, required this.open});
 

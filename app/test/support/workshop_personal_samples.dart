@@ -5,13 +5,13 @@ WorkshopSubmission _sampleSubmission(WorkshopMetadata metadata, {
   WorkshopSubmissionStatus status = WorkshopSubmissionStatus.pending,
 }) => WorkshopSubmission.fromJson({
   'submissionId': id, 'metadata': metadata.toJson(), 'status': status.name,
-  'owner': {'accountOrigin': authAccount.toString(), 'accountId': 42, 'username': '月白创作室'},
+  'owner': {'accountOrigin': authAccount.toString(), 'accountId': 42, 'username': 'Moonwhite Studio'},
   'createdAt': '2026-11-12T00:00:00.000Z', 'updatedAt': '2026-11-12T00:00:00.000Z',
   if (status == WorkshopSubmissionStatus.approved || status == WorkshopSubmissionStatus.rejected)
     'review': {'at': '2026-11-12T00:00:00.000Z',
-      'reason': status == WorkshopSubmissionStatus.approved ? '资源与公开声明一致。' : '请补充纹理图片的许可来源，修改后可重新投稿。'},
+      'reason': status == WorkshopSubmissionStatus.approved ? 'The resource matches the public statement.' : 'Please add the license source of the texture image; you can resubmit after making changes.'},
   if (status == WorkshopSubmissionStatus.withdrawn)
-    'withdrawal': {'at': '2026-11-12T00:00:00.000Z', 'reason': '作者准备更新动作适配，先撤回这一版。'},
+    'withdrawal': {'at': '2026-11-12T00:00:00.000Z', 'reason': 'The author is preparing an action-adaptation update; this version is withdrawn for now.'},
 });
 
 WorkshopSubmission _sampleRow({WorkshopSubmissionStatus status = WorkshopSubmissionStatus.pending,
@@ -147,7 +147,7 @@ Future<WorkshopSubmissionsSample> _withdrawal({bool sending = false, bool fail =
   };
   final controller = harness.container.read(workshopSubmissionsProvider.notifier);
   await controller.refresh();
-  final pending = controller.withdraw(personalFirstId, badReason ? ' ' : '作者准备更新动作适配，先撤回这一版。');
+  final pending = controller.withdraw(personalFirstId, badReason ? ' ' : 'The author is preparing an action-adaptation update; this version is withdrawn for now.');
   if (sending) return _sampleWhile(pending, gate, () => _readSubmissions(harness));
   await pending;
   if (reconcile) {
@@ -176,7 +176,7 @@ Future<WorkshopReportSample> _report({bool idle = false, bool sending = false,
   bool unknown = false, bool fail = false, bool invalidReason = false, bool newAfterUnknown = false,
   bool throttled = false, bool futureError = false}) => _withPersonal((harness, client) async {
   final entry = workshopSampleEntry(text: WorkshopSampleText.emoji), gate = _SampleGate();
-  final reason = invalidReason ? ' ' : '资源页没有说明纹理图片的授权来源，希望管理员核对。';
+  final reason = invalidReason ? ' ' : 'The resource page does not state the licensing source of the texture image; please have an administrator check it.';
   client.sendReport = (_, _, _, _) async {
     if (sending) await gate.wait();
     if (unknown || newAfterUnknown) throw const WorkshopException('workshop_timeout', resultUnknown: true);

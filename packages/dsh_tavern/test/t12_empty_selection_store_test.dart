@@ -30,7 +30,7 @@ void main() {
           'kept': [id, null],
         },
         metadata: {
-          'unknown': ['海', id],
+          'unknown': ['sea', id],
         },
         settings: {'foreign': true},
       );

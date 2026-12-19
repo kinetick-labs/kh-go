@@ -165,7 +165,7 @@ Future<void> tavernForgetMemoryIntent(String proposalId) async =>
     (await SharedPreferences.getInstance()).remove('$tavernMemoryIntentKey$proposalId');
 
 /// The decision on [proposalId] that has not gone through yet, if any: what
-/// 重试 sends again, unchanged.
+/// Retry sends again, unchanged.
 final tavernMemoryIntentProvider = FutureProvider.autoDispose.family<TavernMemoryIntent?, String>((
   ref,
   proposalId,

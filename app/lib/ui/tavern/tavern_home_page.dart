@@ -1,6 +1,6 @@
-// 酒馆's home (docs/design/roleplay.md), in four sections: 书架 (the chats to pick up again, then every character), 对话
-// (every chat, newest first), 资源库 (what a story is built with) and 我的
-// (酒馆设置). Back returns to 工作; the 模式 key switches elsewhere.
+// Tavern's home (docs/design/roleplay.md), in four sections: Bookshelf (the chats to pick up again, then every character), Conversations
+// (every chat, newest first), Resources (what a story is built with) and My
+// (Tavern settings). Back returns to Work; the Mode key switches elsewhere.
 
 import 'dart:async';
 
@@ -64,7 +64,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
   final _search = TextEditingController();
   String _query = '';
 
-  /// 对话's own search: who, the chat's title, its last line.
+  /// Conversation's own search: who, the chat's title, its last line.
   final _chatSearch = TextEditingController();
   String _chatQuery = '';
   String? _tag;
@@ -103,7 +103,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
     super.dispose();
   }
 
-  /// 导入 (a file or a link), then the card's page.
+  /// Import (a file or a link), then the card's page.
   Future<void> _import() async {
     final navigator = Navigator.of(context);
     final result = await showTavernImport(context, ref);
@@ -113,7 +113,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
     if (result.blank) unawaited(navigator.push(TavernCharacterEditPage.route(result.character.id)));
   }
 
-  /// 自己写一个角色: a blank card, open for writing.
+  /// Write a character yourself: a blank card, open for writing.
   Future<void> _writeOwn() async {
     final navigator = Navigator.of(context);
     final character = await createBlankTavernCharacter(context, ref);
@@ -182,7 +182,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
           TavernSection.shelf => _shelf(characters, chats, byId),
           TavernSection.chats => _chats(chats, byId),
           TavernSection.library => [_library()],
-          // 酒馆设置, right here.
+          // Tavern settings, right here.
           TavernSection.me => [
             SliverPadding(
               key: const ValueKey('tavern-me'),
@@ -196,7 +196,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
     );
   }
 
-  /// 书架: the chats to pick up again, then every character.
+  /// Bookshelf: the chats to pick up again, then every character.
   List<Widget> _shelf(
     AsyncValue<List<TavernCharacter>> characters,
     List<TavernChatSummary> chats,
@@ -363,10 +363,10 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
     ];
   }
 
-  /// 对话: every chat, the newest first.
+  /// Conversations: every chat, the newest first.
   List<Widget> _chats(List<TavernChatSummary> chats, Map<String, TavernCharacter> byId) {
     final l10n = context.l10n;
-    // 新建群聊: two characters or more on the shelf.
+    // New group chat: two characters or more on the shelf.
     final canGroup = byId.length >= 2;
     final newGroup = SliverToBoxAdapter(
       child: SheetGroup(
@@ -451,7 +451,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
     ];
   }
 
-  /// 资源库: what stories are built with: presets, lorebooks, regex scripts,
+  /// Resource library: what stories are built with: presets, lorebooks, regex scripts,
   /// personas and quick replies.
   Widget _library() {
     final l10n = context.l10n;
@@ -543,7 +543,7 @@ class _TavernHomePageState extends ConsumerState<TavernHomePage> with SingleTick
   }
 }
 
-/// A chat in 对话: who, when, how long, and the last line on its path.
+/// A chat in Conversations: who, when, how long, and the last line on its path.
 class _ChatRow extends ConsumerWidget {
   const _ChatRow({required this.chat, required this.character});
 
@@ -640,7 +640,7 @@ class _SectionLabel extends StatelessWidget {
   );
 }
 
-/// 角色, and how they are ordered: a tap picks another order.
+/// Characters, and how they are ordered: a tap picks another order.
 class _ShelfLabel extends ConsumerWidget {
   const _ShelfLabel({
     required this.order,
@@ -736,7 +736,7 @@ class _ShelfLabel extends ConsumerWidget {
               icon: Icon(AppIcons.dropdown, size: 16, color: dsh.textTertiary),
               label: Text(
                 name(order),
-                semanticsLabel: '${l10n.tavernShelfSort}：${name(order)}',
+                semanticsLabel: '${l10n.tavernShelfSort}: ${name(order)}',
                 style: theme.textTheme.labelMedium?.copyWith(color: dsh.textTertiary),
               ),
             ),
@@ -766,7 +766,7 @@ class _CharacterTile extends ConsumerWidget {
     return Semantics(
       button: true,
       selected: picked,
-      label: favorite ? '${character.name}，${l10n.tavernFavorited}' : character.name,
+      label: favorite ? '${character.name}, ${l10n.tavernFavorited}' : character.name,
       child: GestureDetector(
         key: ValueKey('tavern-character-${character.id}'),
         onTap: picked != null ? onPick : () => Navigator.of(context).push(TavernCharacterPage.route(character.id)),

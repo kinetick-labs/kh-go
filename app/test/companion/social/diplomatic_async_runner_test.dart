@@ -346,7 +346,7 @@ void main() {
           locale = 'en';
           return '{"REJECTED_ASYNC_REPLY":';
         }
-        return jsonEncode({'text': '蓝边杯刚擦干，先坐窗边。', 'giftName': '木勺'});
+        return jsonEncode({'text': 'The blue-rimmed cup has just been dried; sit by the window first.', 'giftName': 'Wooden Spoon'});
       },
       () {
         languageReads++;
@@ -365,7 +365,7 @@ void main() {
       recentContext: ' \n\t ',
     );
     expect(reply.line.speaker, VisitSpeaker.host);
-    expect(reply.giftName, '木勺');
+    expect(reply.giftName, 'Wooden Spoon');
     expect(languageReads, 1);
     expect(requests.map((request) => request.maxTokens), [3000, 3000]);
     expect(socialInput(persona).length, greaterThan(1200));
@@ -530,7 +530,7 @@ void main() {
         [' ', 'The tea was warm. We sat.', '', 'The cup was blue.', 'Ignored.'],
         'The tea was warm. We sat. The cup was blue.',
       ),
-      ('zh_CN', [' ', '茶还热着。我们坐了一会。', '', '杯沿是蓝的。', '忽略这一句。'], '茶还热着。我们坐了一会。杯沿是蓝的。'),
+      ('zh_CN', [' ', 'The tea is still hot. We sat for a while.', '', 'The rim of the cup is blue.', 'Ignore this sentence.'], 'The tea is still hot. We sat for a while.The rim of the cup is blue.'),
     ]) {
       final requests = <_Request>[];
       final result = await _invoke(
@@ -652,7 +652,7 @@ void main() {
     final requests = <_Request>[];
     final runner = DiplomaticRunner(
       _script([
-        {'text': grapheme * 121, 'giftName': '茶' * 41},
+        {'text': grapheme * 121, 'giftName': 'tea' * 41},
         {
           'lines': [grapheme * 121],
         },
@@ -668,7 +668,7 @@ void main() {
       gift: VisitGift.tea,
     );
     expect(reply.line.text, grapheme * 120);
-    expect(reply.giftName, '茶' * 40);
+    expect(reply.giftName, '${'tea' * 13}t');
     final completion = await runner.completeRemaining(
       guest: _guest,
       host: _host,

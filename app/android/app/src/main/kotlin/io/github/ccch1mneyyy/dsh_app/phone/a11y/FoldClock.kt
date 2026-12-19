@@ -6,19 +6,19 @@ import java.util.EnumSet
  * Which of the control's three forms is due, and when the next one is. Plain Kotlin: the overlay
  * supplies the clock, runs one timer at [nextAt] and animates from what is on screen to [form].
  *
- * - [Form.CAPSULE], the default: what DSH does now, 暂停 and 回到 DSH Go. Left alone it fades to
- *   the 闲置时不透明度 after [dimMs], unless 「闲置时自动收起」 folds it first.
- * - [Form.CARD]: the capsule grown out with the second layer (what DSH thinks, its steps, lifted
- *   limits, 插话). Opened from the capsule's line and open until the line is tapped again: it is
- *   there to watch DSH work. Only with 「闲置时自动收起」 does it go back to the capsule [cardMs]
+ * - [Form.CAPSULE], the default: what KH Go does now, Pause and Back to KH Go. Left alone it fades to
+ *   the idle opacity after [dimMs], unless 'Auto-fold when idle' folds it first.
+ * - [Form.CARD]: the capsule grown out with the second layer (what KH Go thinks, its steps, lifted
+ *   limits, chiming in). Opened from the capsule's line and open until the line is tapped again: it is
+ *   there to watch KH Go work. Only with 'Auto-fold when idle' does it go back to the capsule [cardMs]
  *   after the last touch (never while the person is typing).
  * - [Form.BALL]: only the state. The capsule's mark folds it ([foldByHand]), until the person
- *   taps the ball, for the rest of the task. With 「闲置时自动收起」 ([autoFold], off unless the
+ *   taps the ball, for the rest of the task. With 'Auto-fold when idle' ([autoFold], off unless the
  *   person turns it on) an idle capsule folds after [foldMs]. A ball that is left alone fades like
  *   the capsule; a touch brings either back. The card never fades.
  *
  * What needs the person's eyes or hands holds the form and stops every count: a confirm card, a
- * handoff card, 插话 being typed, the 已停止 note. All but typing fold the card back to the
+ * handoff card, chiming in being typed, the Stopped note. All but typing fold the card back to the
  * capsule (the card would compete with the confirm card for attention); an automatic fold opens
  * for the first three ([OPENING]), a fold by hand stays. When the last hold goes, the counts
  * start over. Status lines from the agent are not touches.
@@ -30,7 +30,7 @@ class FoldClock(val dimMs: Long = DIM_MS, val foldMs: Long = FOLD_MS, val cardMs
 
     enum class Tick { NONE, DIM, FOLD, COLLAPSE }
 
-    /** 「闲置时自动收起」. */
+    /**  "Auto-collapse when idle". */
     var autoFold = false
         private set
 
@@ -155,7 +155,7 @@ class FoldClock(val dimMs: Long = DIM_MS, val foldMs: Long = FOLD_MS, val cardMs
         return true
     }
 
-    /** 「闲置时自动收起」 switched (applies at once to the control on screen). */
+    /** "Auto-collapse when idle" switched (applies at once to the control on screen). */
     fun setAutoFold(on: Boolean, now: Long) {
         if (autoFold == on) return
         autoFold = on
@@ -202,7 +202,7 @@ class FoldClock(val dimMs: Long = DIM_MS, val foldMs: Long = FOLD_MS, val cardMs
         collapseAt = null
     }
 
-    /** One count per form: the card goes back, an idle capsule folds (自动收起) or else dims, a ball dims. */
+    /** One count per form: the card goes back, an idle capsule folds (auto-collapse) or else dims, a ball dims. */
     private fun arm(now: Long) {
         dimAt = null
         foldAt = null
@@ -219,7 +219,7 @@ class FoldClock(val dimMs: Long = DIM_MS, val foldMs: Long = FOLD_MS, val cardMs
         /** 3 s: a ball or a capsule left alone fades after this long. */
         const val DIM_MS = 3_000L
 
-        /** 3.5 s for 「闲置时自动收起」. */
+        /** 3.5 s for "Auto-collapse when idle". */
         const val FOLD_MS = 3_500L
 
         /** 8 s: long enough to read the card, then it gets out of the way. */

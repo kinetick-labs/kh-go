@@ -1,8 +1,8 @@
 # dsh_remote
 
-Pure-Dart client for [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (李国宝, MIT). It reaches a remote Host's DSH Harness API through the Server Relay, or directly over a WebRTC DataChannel (LAN / P2P / TURN) when the app supplies a WebRTC stack, end-to-end encrypted with `Noise_IK_25519_ChaChaPoly_SHA256` either way. The result is an ordinary `DshClient` from `package:dsh_client`, so chat, watch, approvals, models and keys work exactly as they do with the local engine.
+Pure-Dart client for [ds-harness-remote](https://github.com/liguobao/ds-harness-remote) (Li Guobao, MIT). It reaches a remote Host's KH Go Harness API through the Server Relay, or directly over a WebRTC DataChannel (LAN / P2P / TURN) when the app supplies a WebRTC stack, end-to-end encrypted with `Noise_IK_25519_ChaChaPoly_SHA256` either way. The result is an ordinary `DshClient` from `package:dsh_client`, so chat, watch, approvals, models and keys work exactly as they do with the local engine.
 
-Protocol coverage: Noise IK (`fixtures/crypto/v1/noise-ik.json`), control/negotiation (`fixtures/protocol/v1`), per-Host gateway discovery, Relay transport (Control WS & `transport.relay.attach`), WebRTC direct/LAN/TURN (`WebRtcTransport` via app-supplied `peerConnector` with automatic Relay fallback), chunked transfers, file receipts and binary workspace transfers, conversation snapshots, remote DSH Web, and QR device pairing v1.
+Protocol coverage: Noise IK (`fixtures/crypto/v1/noise-ik.json`), control/negotiation (`fixtures/protocol/v1`), per-Host gateway discovery, Relay transport (Control WS & `transport.relay.attach`), WebRTC direct/LAN/TURN (`WebRtcTransport` via app-supplied `peerConnector` with automatic Relay fallback), chunked transfers, file receipts and binary workspace transfers, conversation snapshots, remote KH Go Web, and QR device pairing v1.
 
 ## Quick start (Flutter app)
 
@@ -75,7 +75,7 @@ await client.close();                                // or account.logout()
 | `Stream<RemoteConnectionState> connectionStates`, `connectionState`, `activeClient` | Follow whichever connection is currently active |
 | `Future<void> close()` | Closes the active connection and the HTTP client |
 
-`RemoteHost` fields: `id`, `name` (untrusted, escape it in the UI), `platform`, `online`, `harnessVersion` (DSH on the Host), `pluginVersion` (ds-harness-remote), `lastSeenAt`, `identityKey`, `fingerprint` (`ABCD EF01 2345`), `pinnedIdentityKey`, and `trust` (`pinned | unpinned | keyChanged | unknown`).
+`RemoteHost` fields: `id`, `name` (untrusted, escape it in the UI), `platform`, `online`, `harnessVersion` (KH Go on the Host), `pluginVersion` (ds-harness-remote), `lastSeenAt`, `identityKey`, `fingerprint` (`ABCD EF01 2345`), `pinnedIdentityKey`, and `trust` (`pinned | unpinned | keyChanged | unknown`).
 
 ### `connectHost`
 
@@ -88,7 +88,7 @@ It returns once the first `$events` generation is ready. It throws `RemoteConnec
 
    **Direct path** (with `peerConnector`): a direct-only ICE attempt comes first. A subsequent TURN-only attempt uses a new Control tunnel and relay-only ICE. If the last DataChannel never opened, Relay can use the same tunnel; if it opened before failing, Relay needs a new one. The negotiated WebRTC timeout is capped at 15 s. The client announces `transport.selected` before starting Noise, once, on the final path.
 3. Noise IK as initiator. The Host's static key must equal the pin, and the prologue binds the connection and both device ids.
-4. `harness.transport.describe`. The Host must declare `harness.remote.v3` (DSH 0.2.x Session V3). Older or ApiProxy-only Hosts fail with `HARNESS_VERSION_INCOMPATIBLE`. Messages start at 4 MiB. Only `remote.secure.16m.v1` and a matching `remote.secure.negotiate` response enable 16 MiB for this Noise session.
+4. `harness.transport.describe`. The Host must declare `harness.remote.v3` (KH Go 0.2.x Session V3). Older or ApiProxy-only Hosts fail with `HARNESS_VERSION_INCOMPATIBLE`. Messages start at 4 MiB. Only `remote.secure.16m.v1` and a matching `remote.secure.negotiate` response enable 16 MiB for this Noise session.
 5. When `remote.history.compact.v1` is present, await encrypted `remote.history.configure({compact: compactHistory})` and verify its exact echo before exposing the session or opening streams. Unsupported Hosts receive no configuration RPC. The Host summarizes historical tool details only; live events, approvals and original records are unchanged. The first successfully negotiated mode stays fixed for one `DshClient` (including automatic reconnects), avoiding mixed full/compact transcript caches: an initially unsupported Host stays full even if it later gains the capability, while losing compact support ends a compact client with terminal `HISTORY_MODE_CHANGED`. Changing the preference or recovering from that error requires a new client and transcript. Wire reference: [upstream protocol §17](https://github.com/liguobao/ds-harness-remote/blob/479b94341c0d0de63846f21d0fcca26997d158d1/docs/protocol.md#17-capability).
 
 Cache a successful route for five minutes per Server, account, client device and Host; reads do not renew it. The exact Control close `1013 / rediscover gateway` takes priority over lease recovery: discard the route and establish fresh Noise without counting the migration as a direct-path failure. Retryable setup failures also invalidate a cached route, even without a close hint.
@@ -110,13 +110,13 @@ You can read it from `onState`, `account.connectionStates`, `client.remoteStates
 | `failure.code` | Kind | Suggested UI |
 |---|---|---|
 | `HOST_OFFLINE` | retrying | "Host offline" |
-| `CONNECTION_FAILED`, `SECURE_CHANNEL_FAILED`, `RPC_TIMEOUT`, `TOKEN_EXPIRED`, `RATE_LIMITED` | retrying | "Reconnecting…" |
+| `CONNECTION_FAILED`, `SECURE_CHANNEL_FAILED`, `RPC_TIMEOUT`, `TOKEN_EXPIRED`, `RATE_LIMITED` | retrying | "Reconnecting..." |
 | `ACCOUNT_AUTH_REQUIRED` | terminal | Sign in again |
 | `PEER_IDENTITY_MISMATCH` | terminal | Warn: the key changed; offer `forgetHost` only after explicit confirmation |
 | `HOST_NOT_TRUSTED` | terminal | First-use confirmation declined |
 | `CONNECTION_REPLACED` | terminal | "Used on another device"; offer to take over |
 | `CONNECTION_REJECTED`, `MEMBERSHIP_REQUIRED`, `DEVICE_NOT_FOUND`, `DEVICE_REVOKED` | terminal | Host refused this phone / removed from the account |
-| `HARNESS_VERSION_INCOMPATIBLE` | terminal | Update DSH (0.2.x) or the plugin on the Host |
+| `HARNESS_VERSION_INCOMPATIBLE` | terminal | Update KH Go (0.2.x) or the plugin on the Host |
 
 A terminal failure **sticks**: the client stops reconnecting, so it never fights another device for the connection. After the user has fixed the cause, call `client.remoteCarrier!.reconnect()`.
 
@@ -128,7 +128,7 @@ A terminal failure **sticks**: the client stops reconnecting, so it never fights
 | Uplink stream items | yes | **no**: `MuxStream.supportsUplink == false` and `send()` throws `UnsupportedError` |
 | Size | 300 MiB HTTP body | Calls above 2 MiB start on `harness.remote.transfer.*` (512 KiB chunks, 288 MiB maximum). Only explicit read operations can retry once on Host `RESPONSE_TOO_LARGE` with transfer support. Writes and unknown operations never replay |
 | Binary results | multipart (rejected) | `workspaceFiles/readBytes`, `officeToPdf/render` return `data` as a base64 string |
-| Tunnel failures | HTTP 401/403/404 | Host refusals (`RPC_TIMEOUT`, `RATE_LIMITED`, `TERMINAL_DISABLED`, ...) become `DshRemoteException` with `details.remote = true`. A lost connection or a local deadline becomes `DshTransportException`, meaning the outcome is unknown, so don't blindly retry mutations |
+| Tunnel failures | HTTP 401/403/404 | Host refusals (`RPC_TIMEOUT`, `RATE_LIMITED`, `TERMINAL_DISABLED`,...) become `DshRemoteException` with `details.remote = true`. A lost connection or a local deadline becomes `DshTransportException`, meaning the outcome is unknown, so don't blindly retry mutations |
 | Streams | unlimited | 16 per connection (Host limit) |
 | `client.connection` | `DshConnection` | throws `StateError`; use `client.remoteCarrier` |
 
@@ -156,9 +156,9 @@ Protocol reference: [ds-harness-remote `7487b22b`](https://github.com/liguobao/d
 
 `restore` validates the saved length and SHA-256, uploads sequential chunks and awaits `beforeCommit` so the caller can durably record the target device, batch and request IDs. Cancellation or failure before commit aborts the handle. An unknown commit outcome raises `SessionImportOutcomeUnknownException`: retain the pending record and query `status` with the original device identity after reconnecting. `null` means unknown or expired, not permission to retry. A false `workspaceAttached` still means history was restored; show the returned conversation ID instead of importing again. Mutations are never replayed automatically. When commit or status reports `SESSION_TRANSFER_WRITE_FAILED` with `details.sessionId`, keep it separately as `partialSessionId` alongside the pending identity. It is neither a completed import nor permission to start over.
 
-The app encrypts snapshots and its catalog in private storage, with the key in platform secret storage. Copies use backup-to-phone followed by switching hosts and restoring, because one client device can connect to only one Host. Attachments and workspace source files are not transferred. See the [upstream session-transfer protocol](https://github.com/liguobao/ds-harness-remote/blob/main/docs/protocol.md#跨机器会话传输).
+The app encrypts snapshots and its catalog in private storage, with the key in platform secret storage. Copies use backup-to-phone followed by switching hosts and restoring, because one client device can connect to only one Host. Attachments and workspace source files are not transferred. See the [upstream session-transfer protocol](https://github.com/liguobao/ds-harness-remote/blob/main/docs/protocol.md#cross-machine-session-transfer).
 
-### Remote DSH Web
+### Remote KH Go Web
 
 `RemoteDshWeb(session)` uses the current live `dsh.web.v1` capability. `open()` returns a validated HTTPS tunnel root and operation-local grant; `takeExchangePage()` consumes the grant exactly once into a self-submitting form that the WebView loads at `exchangeBase` (same origin as the tunnel), so the POST to `/__remote/session` carries the tunnel's origin: a native POST (Android `postUrl`, iOS URLRequest) can send an opaque `Origin: null` that the Worker refuses. The same WebView then takes the session cookie and follows the 303 to `/`. Never put the grant into URLs, logs or persistent storage. Refresh uses a plain root GET, not the original POST.
 
@@ -213,7 +213,7 @@ dart test                      # Noise vectors, protocol conformance, DSHF, RTCH
 tool/e2e/run_e2e.sh            # real stack, isolated temp HOME/DSH_HOME, loopback only, no prompts
 ```
 
-`run_e2e.sh` bundles upstream `apps/server` from a checkout (`UPSTREAM`, default `../../.refs/ds-harness-remote-upstream`) with esbuild. It installs `ds-harness-remote@$PLUGIN_VERSION` (default 0.5.23) from npm, or `PLUGIN_SPEC`, into a fresh DSH profile and points that profile at the local Server with a profile `cordis.patch.yml`. Terminal, Codex and ACP are disabled there; the bundled patch hard-codes `https://dsh.r2049.cn`, so the override is required. It pre-provisions the Host credentials (`tool/e2e/provision-host.mjs`; the plugin CLI only does QR or code login), starts `dsh web` (`DSH_BIN` selects the version) and runs `test/live_remote_test.dart`. That test covers connect, list/create/rename/archive sessions, live follow events, model/permission/key, workspaces, host events, the transfer path, reconnect/resync and token rotation. The open-source Server has no Relay node, so `RELAY_ATTACH=1` mounts `tool/e2e/relay-node.ts` on it (`tool/e2e/patch-relay-attach.mjs`): the Server then negotiates `transport.relay.attach`, and the run fails unless both sides attached, answered the node's ping and sent frames through it. That mode needs a 0.6.0 Host plugin.
+`run_e2e.sh` bundles upstream `apps/server` from a checkout (`UPSTREAM`, default `../../.refs/ds-harness-remote-upstream`) with esbuild. It installs `ds-harness-remote@$PLUGIN_VERSION` (default 0.5.23) from npm, or `PLUGIN_SPEC`, into a fresh KH Go profile and points that profile at the local Server with a profile `cordis.patch.yml`. Terminal, Codex and ACP are disabled there; the bundled patch hard-codes `https://dsh.r2049.cn`, so the override is required. It pre-provisions the Host credentials (`tool/e2e/provision-host.mjs`; the plugin CLI only does QR or code login), starts `dsh web` (`DSH_BIN` selects the version) and runs `test/live_remote_test.dart`. That test covers connect, list/create/rename/archive sessions, live follow events, model/permission/key, workspaces, host events, the transfer path, reconnect/resync and token rotation. The open-source Server has no Relay node, so `RELAY_ATTACH=1` mounts `tool/e2e/relay-node.ts` on it (`tool/e2e/patch-relay-attach.mjs`): the Server then negotiates `transport.relay.attach`, and the run fails unless both sides attached, answered the node's ping and sent frames through it. That mode needs a 0.6.0 Host plugin.
 
 Both the published 0.5.23 Host and the 0.6.0 source expose the WebRTC answering path: they lazily load native `@roamhq/wrtc`, falling back to bundled werift. STUN/TURN configuration comes from the authorized connection's `/api/v1/turn/credentials` response; it is not hard-coded in the app.
 
@@ -225,6 +225,6 @@ Not covered live: TURN, WAN/NAT traversal, direct-failure Relay fallback, approv
 
 ## License and attribution
 
-Protocol, framing, validation and connection logic are ported from ds-harness-remote, Copyright (c) 2026 DSH Remote contributors, MIT. The full text is in [LICENSE-ds-harness-remote](LICENSE-ds-harness-remote), and each ported file names its upstream source. The Noise state machine is our own implementation, with the author's agreement, and is verified against the upstream golden vectors. Fixtures under `test/fixtures` are copied from upstream.
+Protocol, framing, validation and connection logic are ported from ds-harness-remote, Copyright (c) 2026 KH Go Remote contributors, MIT. The full text is in [LICENSE-ds-harness-remote](LICENSE-ds-harness-remote), and each ported file names its upstream source. The Noise state machine is our own implementation, with the author's agreement, and is verified against the upstream golden vectors. Fixtures under `test/fixtures` are copied from upstream.
 
 The optional Flutter app adapter bundles native WebRTC dependencies even when the direct-path preference is off. Attribution and bundled upstream notices are tracked in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) and `app/assets/licenses/webrtc-150.7871.04.md`.

@@ -60,9 +60,9 @@ const _question = UserQuestionRequest(
   questions: [
     UserQuestion(
       id: 'q-db',
-      question: '数据库用哪一个?',
-      header: '存储',
-      options: [QuestionOption('SQLite', '单文件,零配置'), QuestionOption('PostgreSQL', '需要单独的服务')],
+      question: 'Which database should we use?',
+      header: 'Storage',
+      options: [QuestionOption('SQLite', 'Single file, zero configuration'), QuestionOption('PostgreSQL', 'Requires a separate service')],
     ),
   ],
 );
@@ -76,11 +76,11 @@ Widget _sheet() {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             UserBubble(
-              text: '帮我跑一下测试',
+              text: 'Run the tests for me',
               attachments: SentAttachments.pending([DraftAttachment(name: 'crash.log', bytes: Uint8List(2048))]),
             ),
             const SizedBox(height: 8),
-            const UserBubble(text: '再看看依赖有没有过期', pendingLabel: '排队中 · 本轮结束后发送'),
+            const UserBubble(text: 'Also check whether dependencies are outdated', pendingLabel: 'Queued · will send after this round ends'),
             const SizedBox(height: 16),
             const ThinkingPill(reasoning: '先跑一遍测试,看看失败的是哪一个用例。\n然后对照最近的改动定位原因', active: true),
             const SizedBox(height: 8),
@@ -93,7 +93,7 @@ Widget _sheet() {
             ToolRow(item: _failed, onRespond: _noRespond),
             ToolRow(item: _denied, onRespond: _noRespond),
             const SizedBox(height: 8),
-            AssistantMessage(item: assistant(9, '有一个用例失败:**超时重试**会多发一次请求。', interrupted: true)),
+            AssistantMessage(item: assistant(9, 'One test case failed: **timeout retry** sends one extra request.', interrupted: true)),
             const SizedBox(height: 12),
             const NoticeRow(
               item: NoticeChatItem(
@@ -110,7 +110,7 @@ Widget _sheet() {
             const SizedBox(height: 12),
             const QuestionCard(request: _question, onAnswer: _noAnswer),
             const SizedBox(height: 12),
-            ErrorBanner(message: '发送失败：连接已断开', onDismiss: () {}),
+            ErrorBanner(message: 'Send failed: connection disconnected', onDismiss: () {}),
           ],
         ),
       ),

@@ -9,7 +9,7 @@ import 'package:dsh_app/state/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _notice = '\n…（诊断文件过长，已截断；完整内容用 设置 → 诊断 的导出包）\n';
+const _notice = '\n...(The diagnostic file is too long and has been truncated; for the full content, use the export package from Settings → Diagnostics)\n';
 
 DiagnosticsSnapshot _snapshot({List<String> engineLog = const []}) => DiagnosticsSnapshot(
   at: DateTime(2026, 11, 3, 12),
@@ -24,16 +24,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('a report that fits its exact UTF-8 budget remains unchanged and redacted', () {
-    final snapshot = _snapshot(engineLog: ['中文 😀 token=synthetic-budget-secret']);
+    final snapshot = _snapshot(engineLog: ['Chinese 😀 token=synthetic-budget-secret']);
     final full = diagnosticsMarkdown(snapshot, maxBytes: 1000000);
-    expect(full, contains('中文 😀'));
+    expect(full, contains('Chinese 😀'));
     expect(full, isNot(contains('synthetic-budget-secret')));
     expect(diagnosticsMarkdown(snapshot, maxBytes: utf8.encode(full).length), full);
     expect(() => diagnosticsMarkdown(snapshot, maxBytes: -1), throwsRangeError);
   });
 
-  test('the default byte cap also bounds a CJK report below the code-unit cap', () {
-    final snapshot = _snapshot(engineLog: List.generate(8, (_) => '汉' * 1000));
+  test('the default byte cap also bounds a 3-byte Unicode report below the code-unit cap', () {
+    final snapshot = _snapshot(engineLog: List.generate(8, (_) => '€' * 1000));
     final full = diagnosticsMarkdown(snapshot, maxBytes: 1000000);
     expect(full.length, lessThan(diagnosticsMarkdownBytes));
     expect(utf8.encode(full).length, greaterThan(diagnosticsMarkdownBytes));
@@ -44,7 +44,7 @@ void main() {
   });
 
   test('content and notice share the byte budget without splitting Unicode scalars', () {
-    for (final (character, width) in [('汉', 3), ('😀', 4)]) {
+    for (final (character, width) in [('€', 3), ('😀', 4)]) {
       final snapshot = _snapshot(engineLog: ['BUDGET_LOG:${character * 500}']);
       final full = diagnosticsMarkdown(snapshot, maxBytes: 1000000);
       final prefix = full.substring(0, full.indexOf('BUDGET_LOG:') + 'BUDGET_LOG:'.length);
@@ -78,7 +78,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(DiagnosticsPublisher.channel, null));
 
     final result = await DiagnosticsPublisher(
-      collect: (_) async => _snapshot(engineLog: List.generate(8, (_) => '汉' * 1000)),
+      collect: (_) async => _snapshot(engineLog: List.generate(8, (_) => '€' * 1000)),
     ).publish();
     final markdown = received.single;
     expect(utf8.encode(markdown).length, lessThanOrEqualTo(diagnosticsMarkdownBytes));

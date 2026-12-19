@@ -199,7 +199,7 @@ class ChatTranscript {
 
   /// Prompts accepted by the Host but not yet in the transcript: steering
   /// messages (picked up at the running turn's next step) first, then those
-  /// queued for the next turn. DSH writes `user/message` only once a prompt
+  /// queued for the next turn. KH Go writes `user/message` only once a prompt
   /// leaves the inbox.
   List<QueuedPrompt> get inbox => [
     for (final m in _inbox['next-step'] ?? const <Message>[]) QueuedPrompt(m, steering: true),
@@ -707,7 +707,7 @@ enum TraceKind {
   question,
 }
 
-/// Token use summed over model requests (DSH reports uncached input apart
+/// Token use summed over model requests (KH Go reports uncached input apart
 /// from cache reads and writes; billed input is all three).
 class TraceUsage {
   const TraceUsage({
@@ -793,7 +793,7 @@ class TraceSpan {
 
   final TraceKind kind;
 
-  /// DSH step number (one model request plus the tool calls it made).
+  /// KH Go step number (one model request plus the tool calls it made).
   final int step;
 
   /// The event that names the span: `assistant/message` (model; -1 while the
@@ -905,7 +905,7 @@ class TurnTrace {
   bool get running => end == null;
   Duration? get duration => end?.difference(start);
 
-  /// Model requests made (DSH steps that reached the model).
+  /// Model requests made (KH Go steps that reached the model).
   late final int steps = spans.where((s) => s.kind == TraceKind.model && s.seq >= 0).length;
 
   late final TraceUsage usage = spans.fold(TraceUsage.zero, (sum, s) => sum.add(s.usage));

@@ -1,5 +1,5 @@
 // Golden screenshots of the notification UI, light and dark: the in-app
-// banner (every kind, and in place over a page) and 设置 → 通知.
+// banner (every kind, and in place over a page) and Settings → Notifications.
 //
 //   flutter test --update-goldens test/notify/notify_golden_test.dart
 
@@ -41,8 +41,8 @@ const _approval = ChatAlert(
   sessionId: 's1',
   kind: AlertKind.approval,
   key: 'e1',
-  title: '修复登录按钮重复提交',
-  text: '等你确认：运行命令 · flutter test test/auth --reporter compact',
+  title: 'Fix duplicate login button submissions',
+  text: 'Waiting for your confirmation: run command · flutter test test/auth --reporter compact',
   eventId: 'e1',
 );
 
@@ -52,8 +52,8 @@ const _gallery = [
     sessionId: 's2',
     kind: AlertKind.done,
     key: turnKey,
-    title: '给设置页加深色模式',
-    text: '已完成 · 深色模式已经接上系统设置，切换时不会闪白。改了 theme.dart 和 settings_screen.dart 两个文件，测试都过了。',
+    title: 'Add dark mode to the settings page',
+    text: 'Done · Dark mode is now wired to system settings, with no white flash when switching. Changed theme.dart and settings_screen.dart, and all tests passed.',
   ),
   _approval,
   ChatAlert(
@@ -61,24 +61,24 @@ const _gallery = [
     sessionId: 's3',
     kind: AlertKind.question,
     key: 'q1',
-    title: '数据库选型',
-    text: '问你：用 SQLite 还是 Postgres？（共 2 个）',
+    title: 'Database selection',
+    text: 'Asking you: SQLite or Postgres? (2 total)',
   ),
   ChatAlert(
     host: HostRef.local,
     sessionId: 's4',
     kind: AlertKind.failed,
     key: turnKey,
-    title: '整理 Flutter 3.47 的新特性',
-    text: '出错了 · 还没有配置 DeepSeek API Key',
+    title: 'Summarize the new features in Flutter 3.47',
+    text: 'Something went wrong · DeepSeek API Key is not configured yet',
   ),
   ChatAlert(
     host: HostRef.local,
     sessionId: 's5',
     kind: AlertKind.stopped,
     key: turnKey,
-    title: '把 README 翻译成英文',
-    text: '已停止',
+    title: 'Translate the README into English',
+    text: 'Stopped',
   ),
 ];
 
@@ -117,7 +117,7 @@ class _Gallery extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 80, 24, 0),
               child: Text(
-                '这里是对话内容。' * 60,
+                'Here is the conversation content.' * 60,
                 style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -133,10 +133,10 @@ class _Gallery extends StatelessWidget {
                     sessionId: 'r1',
                     kind: AlertKind.done,
                     key: turnKey,
-                    title: '服务器上跑回归测试',
-                    text: '已完成 · 312 个用例全部通过',
+                    title: 'Run regression tests on the server',
+                    text: 'Completed · All 312 test cases passed',
                   ),
-                  hostName: hostLabel(HostKind.ssh, '实验室'),
+                  hostName: hostLabel(HostKind.ssh, 'Lab'),
                   onTap: () {},
                 ),
               ],
@@ -148,7 +148,7 @@ class _Gallery extends StatelessWidget {
   }
 }
 
-/// 设置 → 对话 → 通知 in its three states, each in its own scope.
+/// Settings → Conversation → Notifications in its three states, each in its own scope.
 class _TileGallery extends StatelessWidget {
   const _TileGallery();
 
@@ -163,9 +163,9 @@ class _TileGallery extends StatelessWidget {
       child: SafeArea(
         child: ListView(
           children: [
-            tile('开启', _settings()),
-            tile('系统关闭了通知', _settings(system: const NotifySystemStatus(enabled: false))),
-            tile('在 App 里关闭', _settings(prefs: const NotifyPrefs(enabled: false, loaded: true))),
+            tile('Enable', _settings()),
+            tile('The system turned off notifications', _settings(system: const NotifySystemStatus(enabled: false))),
+            tile('Turn off in the App', _settings(prefs: const NotifyPrefs(enabled: false, loaded: true))),
           ],
         ),
       ),

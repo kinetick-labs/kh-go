@@ -59,10 +59,10 @@ Map<String, Object?> _album({bool empty = false}) => {
     {
       'type': 'row',
       'children': [
-        {'type': 'progress', 'shape': 'ring', 'value': 72, 'label': '本月额度'},
+        {'type': 'progress', 'shape': 'ring', 'value': 72, 'label': 'Monthly quota'},
         {
           'type': 'metric',
-          'label': '今日',
+          'label': 'Today',
           'value': '¥3.1',
           'tone': 'good',
           'trend': [1.2, 2.0, 1.4, null, 2.6, 3.1],
@@ -73,19 +73,19 @@ Map<String, Object?> _album({bool empty = false}) => {
       {
         'type': 'emptyState',
         'icon': 'gallery',
-        'title': '还没有贴纸',
-        'message': '从相册导入，或让 AI 画一张',
-        'action': {'label': '导入', 'action': 'import'},
+        'title': 'No stickers yet',
+        'message': 'Import from album, or ask AI to draw one',
+        'action': {'label': 'Import', 'action': 'import'},
       }
     else
       {
         'type': 'gallery',
         'items': [
-          {'src': _sea, 'alt': '海', 'caption': '海边'},
-          {'src': _sunset, 'alt': '日落', 'caption': '日落', 'action': 'pick'},
-          {'src': _moss, 'alt': '苔'},
-          {'src': _dusk, 'alt': '黄昏', 'caption': '黄昏'},
-          {'src': 'https://example.com/x.png', 'alt': '外链'},
+          {'src': _sea, 'alt': 'Sea', 'caption': 'Seaside'},
+          {'src': _sunset, 'alt': 'Sunset', 'caption': 'Sunset', 'action': 'pick'},
+          {'src': _moss, 'alt': 'Moss'},
+          {'src': _dusk, 'alt': 'Dusk', 'caption': 'Dusk'},
+          {'src': 'https://example.com/x.png', 'alt': 'External link'},
         ],
       },
   ],
@@ -106,7 +106,7 @@ Future<void> _pump(
   usePhoneView(tester);
   tester.view.physicalSize = Size(width * 2, height * 2);
   final body = PluginFrame(
-    pluginName: '相册',
+    pluginName: 'Album',
     icon: 'gallery',
     child: PluginView(view: view, onAction: onAction),
   );
@@ -156,15 +156,15 @@ void main() {
     test('emptyState: title required; one button made of label + action', () {
       final view = _parse(_album(empty: true));
       final empty = view.nodes.whereType<DshUiEmptyState>().single;
-      expect(empty.title, '还没有贴纸');
+      expect(empty.title, 'No stickers yet');
       expect(empty.icon, 'gallery');
-      expect(empty.actions!.items.single.label, '导入');
+      expect(empty.actions!.items.single.label, 'Import');
       expect(empty.actions!.items.single.action.id, 'import');
       final broken = _parse({
         'v': 2,
         'type': 'stack',
         'children': [
-          {'type': 'emptyState', 'message': '没有标题'},
+          {'type': 'emptyState', 'message': 'Untitled'},
           {'type': 'text', 'text': 'x'},
         ],
       });
@@ -228,7 +228,7 @@ void main() {
           expect(rects[c].left - rects[c - 1].right, moreOrLessEquals(DshUiGalleryMetrics.gap, epsilon: 0.5));
         }
         // The row's height is its tallest cell's: the caption room is kept in
-        // every cell of a row with any caption (海 and 日落 have one, 苔 not).
+        // every cell of a row with any caption (Sea and Sunset have one, Moss not).
         expect(rects[columns].top - rects[0].bottom, moreOrLessEquals(DshUiGalleryMetrics.gap, epsilon: 0.5));
         for (var start = 0; start + columns <= rects.length; start += columns) {
           for (var c = 1; c < columns; c++) {
@@ -248,8 +248,8 @@ void main() {
       await _pump(tester, _album(empty: true), onAction: (_) async => true);
       final box = tester.getRect(find.byKey(const ValueKey('dsh-ui-empty-state')));
       final badge = tester.getRect(find.byKey(const ValueKey('dsh-ui-empty-badge')));
-      final title = tester.getRect(find.text('还没有贴纸'));
-      final line = tester.getRect(find.text('从相册导入，或让 AI 画一张'));
+      final title = tester.getRect(find.text('No stickers yet'));
+      final line = tester.getRect(find.text('Import from album, or ask AI to draw one'));
       final button = tester.getRect(find.byKey(const ValueKey('dsh-ui-empty-button')));
       for (final r in [badge, title, line]) {
         expect(r.center.dx, moreOrLessEquals(box.center.dx, epsilon: 0.5));
@@ -273,7 +273,7 @@ void main() {
           return true;
         },
       );
-      await tester.tap(find.text('导入'));
+      await tester.tap(find.text('Import'));
       await pumpFrames(tester);
       expect(actions.single.id, 'import');
       expect(actions.single.path, 'view.children[1].action');
@@ -290,7 +290,7 @@ void main() {
       expect(figure.center.dy, moreOrLessEquals(ring.center.dy, epsilon: 1));
       final trend = tester.getRect(find.byKey(const ValueKey('dsh-ui-trend')));
       expect(trend.height, DshUiFigureMetrics.trendHeight);
-      final label = tester.getRect(find.text('今日'));
+      final label = tester.getRect(find.text('Today'));
       expect(trend.left, moreOrLessEquals(label.left, epsilon: 0.5));
     });
 
@@ -298,7 +298,7 @@ void main() {
       await _pump(tester, _album(), width: 320, scale: 2, height: 1600);
       expect(tester.takeException(), isNull);
       final ring = tester.getRect(find.byKey(const ValueKey('dsh-ui-ring')));
-      expect(tester.getRect(find.text('今日')).top, greaterThan(ring.bottom));
+      expect(tester.getRect(find.text('Today')).top, greaterThan(ring.bottom));
       // The figure shrinks to the ring's hole rather than over its stroke.
       final figure = tester.getRect(find.text('72%'));
       final hole = ring.deflate(DshUiFigureMetrics.ringStroke);
@@ -322,17 +322,17 @@ void main() {
           return true;
         },
       );
-      await tester.tap(find.bySemanticsLabel('日落'));
+      await tester.tap(find.bySemanticsLabel('Sunset'));
       await pumpFrames(tester);
       expect(actions.single.id, 'pick');
       expect(actions.single.path, 'view.children[1].items[1]');
       expect(find.byType(MediaViewerPage), findsNothing);
-      await tester.tap(find.bySemanticsLabel('黄昏'));
+      await tester.tap(find.bySemanticsLabel('Dusk'));
       await pumpFrames(tester);
       final page = tester.widget<MediaViewerPage>(find.byType(MediaViewerPage));
-      expect(page.pictures!.map((p) => p.name), ['海', '日落', '苔', '黄昏']);
+      expect(page.pictures!.map((p) => p.name), ['Sea', 'Sunset', 'Moss', 'Dusk']);
       expect(page.initial, 3);
-      expect(page.source, '相册');
+      expect(page.source, 'Album');
       expect(find.text('4 / 4'), findsOneWidget);
       expect(
         await page.pictures!.first.bytes!(),
@@ -344,10 +344,10 @@ void main() {
       tester,
     ) async {
       await _pump(tester, _album(empty: true));
-      expect(find.text('导入'), findsNothing);
+      expect(find.text('Import'), findsNothing);
       expect(find.byKey(const ValueKey('dsh-ui-empty-badge')), findsOneWidget);
       await _pump(tester, _album());
-      await tester.tap(find.bySemanticsLabel('日落'));
+      await tester.tap(find.bySemanticsLabel('Sunset'));
       await pumpFrames(tester);
       expect(find.text('2 / 4'), findsOneWidget);
     });
@@ -362,7 +362,7 @@ void main() {
           return true;
         },
       );
-      await tester.longPress(find.bySemanticsLabel('日落'));
+      await tester.longPress(find.bySemanticsLabel('Sunset'));
       await pumpFrames(tester);
       expect(actions, isEmpty);
       expect(find.text('2 / 4'), findsOneWidget);
@@ -413,25 +413,25 @@ void main() {
       await tester.pumpWidget(
         testApp(
           MediaViewerPage.pictures(
-            pictures: [ViewerPicture(image: MemoryImage(first.bytes), name: '海', bytes: () async => first.bytes)],
-            source: '相册',
+            pictures: [ViewerPicture(image: MemoryImage(first.bytes), name: 'Sea', bytes: () async => first.bytes)],
+            source: 'Album',
           ),
         ),
       );
       await pumpFrames(tester);
-      expect(find.text('海'), findsOneWidget, reason: 'one picture: its name is the title');
-      expect(find.text('相册'), findsOneWidget);
+      expect(find.text('Sea'), findsOneWidget, reason: 'one picture: its name is the title');
+      expect(find.text('Album'), findsOneWidget);
       expect(find.byType(GallerySaveButton), findsOneWidget);
 
       await tester.pumpWidget(
         testApp(
           MediaViewerPage.pictures(
-            pictures: [ViewerPicture(image: MemoryImage(first.bytes), name: '海')],
+            pictures: [ViewerPicture(image: MemoryImage(first.bytes), name: 'Sea')],
           ),
         ),
       );
       await pumpFrames(tester);
-      expect(find.byType(GallerySaveButton), findsNothing, reason: 'no bytes at hand: no 保存, no 分享');
+      expect(find.byType(GallerySaveButton), findsNothing, reason: 'no bytes at hand: no Save, no Share');
 
       // A plugin's own (asset) picture is saved as the PNG of what it draws.
       final png = (await tester.runAsync(() => dshUiImageBytes(MemoryImage(first.bytes))))!;

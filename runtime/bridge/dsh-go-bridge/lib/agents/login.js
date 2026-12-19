@@ -1,4 +1,4 @@
-// Signing an agent CLI in from DSH Go before any session exists. Codex has a
+// Signing an agent CLI in from KH Go before any session exists. Codex has a
 // device-code flow: the hub runs `codex login --device-auth` and hands the App
 // the link and one-time code it prints; the code never enters a session log.
 // agy (`agy login --no-browser`) and Claude Code (`claude auth login`) print a

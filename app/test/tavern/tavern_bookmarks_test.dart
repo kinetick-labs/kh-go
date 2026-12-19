@@ -100,7 +100,7 @@ void main() {
     }
 
     await menu();
-    expect(find.text('加书签'), findsOneWidget);
+    expect(find.text('Bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
@@ -111,7 +111,7 @@ void main() {
     expect(tag, findsOneWidget);
 
     await menu();
-    expect(find.text('去掉书签'), findsOneWidget);
+    expect(find.text('Remove bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     expect(prefs.getString('tavern.bookmarks.$chat'), isNull);
@@ -208,7 +208,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
     expect(felt, ['HapticFeedbackType.lightImpact']); // went nowhere: only the row's tap
-    expect(find.textContaining('已经不在了'), findsOneWidget);
+    expect(find.textContaining('That line is gone'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-bookmarks-empty')), findsOneWidget);
   });
 
@@ -225,7 +225,7 @@ void main() {
     await _frames(tester, 10);
     expect(prefs.getString(key), saved);
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
-    expect(find.text('正在备份…'), findsOneWidget);
+    expect(find.text('Backing up…'), findsOneWidget);
     expect(find.text('第3句话'), findsOneWidget);
 
     preview.capturing = false;

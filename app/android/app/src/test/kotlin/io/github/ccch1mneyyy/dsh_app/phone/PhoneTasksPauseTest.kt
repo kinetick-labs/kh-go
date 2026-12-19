@@ -8,7 +8,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
-/** A pause holds the task: the idle limit never ends it, so DSH can't go on by itself. */
+/** A pause holds the task: the idle limit never ends it, so KH Go can't go on by itself. */
 class PhoneTasksPauseTest {
     @Volatile private var now = 1_000L
     private fun tasks() = PhoneTasks(clock = { now })

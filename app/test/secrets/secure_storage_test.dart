@@ -57,14 +57,14 @@ void main() {
 
   test('OH four-method consumer uses the exact channel contract, including null write as delete', () async {
     const store = AppSecureStorage.forPlatform('ohos');
-    expect(await store.read(key: 'remote.中文'), isNull);
-    await store.write(key: 'remote.中文', value: 'SSH 私钥🔐\nline two');
-    expect(await store.read(key: 'remote.中文'), 'SSH 私钥🔐\nline two');
-    expect(await store.readAll(), {'remote.中文': 'SSH 私钥🔐\nline two'});
-    await store.write(key: 'remote.中文', value: null);
+    expect(await store.read(key: 'remote.Chinese'), isNull);
+    await store.write(key: 'remote.Chinese', value: 'SSH private key🔐\nline two');
+    expect(await store.read(key: 'remote.Chinese'), 'SSH private key🔐\nline two');
+    expect(await store.readAll(), {'remote.Chinese': 'SSH private key🔐\nline two'});
+    await store.write(key: 'remote.Chinese', value: null);
     expect(await store.readAll(), isEmpty);
     expect(calls.map((call) => call.method), ['read', 'write', 'read', 'readAll', 'delete', 'readAll']);
-    expect(calls[1].arguments, {'key': 'remote.中文', 'value': 'SSH 私钥🔐\nline two'});
+    expect(calls[1].arguments, {'key': 'remote.Chinese', 'value': 'SSH private key🔐\nline two'});
   });
 
   test('OH malformed reply and explicit errors stay failures rather than empty data', () async {
@@ -74,7 +74,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (_) async => 7);
     await expectLater(store.read(key: 'k'), throwsFormatException);
     messenger.setMockMethodCallHandler(channel, (_) async {
-      throw PlatformException(code: 'secrets_unreadable', message: '原加密数据未被覆盖。');
+      throw PlatformException(code: 'secrets_unreadable', message: 'Original encrypted data was not overwritten.');
     });
     await expectLater(store.write(key: 'hosted_links', value: '[]'),
         throwsA(isA<PlatformException>().having((error) => error.code, 'code', 'secrets_unreadable')));

@@ -11,7 +11,7 @@ void main() {
     final h = await _Fixture.open();
     addTearDown(h.dispose);
     final before = await h.snapshot();
-    expect(before['aTexts'], ['A greeting', 'kept A 海🌊']);
+    expect(before['aTexts'], ['A greeting', 'kept A sea🌊']);
     expect(before['aVariables'], {'marker': 'kept'});
     final cardBytes = await h.cardFile.readAsBytes();
     final denied = PathAccessException(
@@ -144,7 +144,7 @@ class _Fixture {
       final b = await owner.importCard(t24Card(greeting: 'B greeting'));
       final chatA = await owner.createChat(a.id);
       final chatB = await owner.createChat(b.id);
-      await owner.sendOnly(chatA, '{{setvar::marker::kept}}kept A 海🌊');
+      await owner.sendOnly(chatA, '{{setvar::marker::kept}}kept A sea🌊');
       await owner.sendOnly(chatB, 'kept B');
       return _Fixture(root, owner, a.id, b.id, chatA, chatB);
     } catch (_) {

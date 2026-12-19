@@ -373,7 +373,7 @@ void main() {
       const child = 'b';
       final ownedExtra = <String, Object?>{
         'foreign': {
-          'kept': [null, '海'],
+          'kept': [null, 'sea'],
         },
         'dshgo': {
           'branchName': 'kept branch',

@@ -1,83 +1,83 @@
-# 鲸屿 3D 微缩盒庭（Whale Island）
+# Whale Island 3D Miniature Box Garden
 
-> 2026-12-07。围绕「设置 › 关于」GitHub Stargazer 收藏仪式打造的千人千面程序化 3D 微缩盒庭架构设计：涵盖 9 维约束程序化 DNA 协议、Cloudflare Durable Object 全球顺序发号与 DNA 查重服务、纯离线 Three.js + CC0 KayKit 渲染内核，以及 Flutter 静态 WebP 缓存与按需 WebView 生命周期。
+> 2026-12-07. Architecture design for a personalized procedural 3D miniature box garden built around the "Settings › About" GitHub Stargazer collection ritual: covering the 9-dimensional constrained procedural DNA protocol, Cloudflare Durable Object global sequential number issuance and DNA deduplication service, pure offline Three.js + CC0 KayKit rendering kernel, and Flutter static WebP caching with on-demand WebView lifecycle.
 
-## 0. 结论
+## 0. Conclusion
 
-- **关于页零常驻显存，按需进入 360° 盒庭。** 关于页静止时只渲染本地缓存的静态 WebP 预览图或轻量纯 Flutter 微缩收藏卡片（零常驻 WebView / WebGL 开销）；点开 `WhaleIslandStageSheet` 时才拉起 `127.0.0.1` 随机端口 + 单次令牌的本地回环服务托管纯离线单文件 `app/assets/whale_island/index.html`，退出立即调用 `window.__WHALE_API__.dispose()` 并关闭端口。
-- **9 维约束程序化 DNA：千人千面且严格零穿模。** `WhaleIslandDNA v1`（`schemaVersion: 1`）由 `6 themes × 4 layouts × 3 windows × 8 whalePalettes × 5 whaleAccessories × 6 accentPalettes × 4 plants × 4 heroProps × 3 moods = 829,440` 种完整组合构成（其中不含初始时段 `defaultMood` 的 8 维空间与物件形态组合为 `276,480` 种）。4 套家具布局均采用预校验插槽坐标，杜绝随机堆砌导致的穿模或悬空。
-- **Cloudflare SQLite Durable Object 权威顺序发号与全局查重。** 增量扩展现有 `services/share-worker`（`https://go.chimneys.ai`），新增 `WhaleIslandRegistry`（`v3` SQLite DO 迁移）。服务端仅对经 GitHub `GET /user/starred/ccch1mneyyy/dsh-go` 返回 `204` 实锤的账号按顺序颁发全局递增 `serialNo`（`1, 2, 3, ...`）并在 `attempt = 0..63` 碰撞规避后锁定唯一 `dnaHash`；同一 `github_id` 重复认领绝对幂等（仅刷新改名后的 `github_login`，永不变号、不变房）。
-- **先预览种草、零写权限一键点 Star 转化。** 严守零 write scope 隐私底线（复用工坊零权限 GitHub OAuth App，绝不申请 `public_repo` 等仓库写权限）。未点星用户同样可在关于页预览卡片并进入 360° 盒庭自由旋转（底座铭牌为低调磨砂钛灰素体 `NO. ????? · 点亮 Star 领取专属编号`）；点击「一键前往点 Star」跳转 GitHub 后，切回前台自动复验 `204` 并领号（未登录则一步拉起零权限 Device Flow），现场触发墙面星章与底座铭牌的鎏金点亮动效。
-- **纯离线资产与 Android / 鸿蒙全端一致。** Three.js 与精选 CC0 1.0 KayKit 家具模型在构建期离线打入单个 HTML（目标体积约 `1.2–1.8 MB`，零外网 CDN 请求）；Android 与鸿蒙共用同一套 Flutter UI、`WhaleIslandServer` 与 `webview_flutter` 协议，无平台专属 hack。
-- **完全兼容既有彩蛋与勋章体系。** 向后兼容扩展 `StargazerRecord`，保留「设置 › 关于」10 连击作者行触发的深海藏品匣彩蛋与 `EasterEggBadgeId.wireId`（见 [companion-social.md](companion-social.md) 与 `app/lib/state/star_prompt.dart`）。
+- **Zero persistent GPU memory on the About page; enter the 360° box garden on demand.** When the About page is idle, it only renders a locally cached static WebP preview or a lightweight pure-Flutter miniature collection card (zero persistent WebView / WebGL overhead); only when `WhaleIslandStageSheet` is opened does it spin up a local loopback server on a random `127.0.0.1` port with a one-time token to host the fully offline single-file `app/assets/whale_island/index.html`, and on exit it immediately calls `window.__WHALE_API__.dispose()` and closes the port.
+- **9-dimensional constrained procedural DNA: personalized per user with strictly zero clipping.** `WhaleIslandDNA v1` (`schemaVersion: 1`) consists of `6 themes × 4 layouts × 3 windows × 8 whalePalettes × 5 whaleAccessories × 6 accentPalettes × 4 plants × 4 heroProps × 3 moods = 829,440` full combinations (of which the 8-dimensional spatial and object-form combinations excluding the initial period `defaultMood` are `276,480`). All 4 furniture layouts use pre-validated slot coordinates, eliminating clipping or floating caused by random placement.
+- **Cloudflare SQLite Durable Object authoritative sequential number issuance and global deduplication.** Incrementally extend the existing `services/share-worker` (`https://go.chimneys.ai`) and add `WhaleIslandRegistry` (`v3` SQLite DO migration). The server only issues a globally incrementing `serialNo` (`1, 2, 3,...`) in order to accounts verified by GitHub `GET /user/starred/ccch1mneyyy/dsh-go` returning `204`, and after `attempt = 0..63` collision avoidance locks a unique `dnaHash`; repeated claims by the same `github_id` are absolutely idempotent (only refresh `github_login` after a rename; never change the number or the room).
+- **Preview first to seed interest, one-click Star conversion with zero write permissions.** Strictly adhere to the zero write scope privacy baseline (reuse the workshop's zero-permission GitHub OAuth App; never request repository write permissions such as `public_repo`). Users who have not starred can also preview the card on the About page and enter the 360° box garden to rotate freely (the base nameplate is an understated matte titanium-gray blank body: `NO.????? · Light the Star to claim your exclusive number`); after clicking "one-click go Star" to jump to GitHub, returning to the foreground automatically re-verifies `204` and claims a number (if not logged in, launches the zero-permission Device Flow in one step), triggering on the spot the gilded lighting animation of the wall star badge and base nameplate.
+- **Pure offline assets consistent across Android / HarmonyOS.** Three.js and selected CC0 1.0 KayKit furniture models are bundled offline into a single HTML at build time (target size approx. `1.2–1.8 MB`, zero external CDN requests); Android and HarmonyOS share the same Flutter UI, `WhaleIslandServer`, and `webview_flutter` protocol, with no platform-specific hacks.
+- **Fully compatible with the existing easter egg and badge system.** Backward-compatibly extend `StargazerRecord`, preserving the deep-sea collection box easter egg triggered by 10 consecutive taps on the author row in "Settings › About" and `EasterEggBadgeId.wireId` (see [companion-social.md](companion-social.md) and `app/lib/state/star_prompt.dart`).
 
 ---
 
-## 1. 全局架构总览
+## 1. Global Architecture Overview
 
 ```text
-┌──────────────────────── 构建期离线打包（tooling/whale-island/）────────────────────────┐
+┌──────────────────────── Build-time offline bundling (tooling/whale-island/)────────────────────────┐
 │  pack_kaykit.mjs (CC0 1.0 KayKit .gltf) + build.mjs (Three.js + src/*)                │
 │         │                                                                             │
-│         ├─► app/assets/whale_island/index.html          （~1.2–1.8 MB 纯离线单文件）    │
-│         └─► app/assets/licenses/kaykit-furniture-bits.txt（CC0 1.0 上游许可全文）       │
+│         ├─► app/assets/whale_island/index.html (~1.2–1.8 MB fully offline single file) │
+│         └─► app/assets/licenses/kaykit-furniture-bits.txt (full text of upstream CC0 1.0 license) │
 └───────────────────────────────────────┬───────────────────────────────────────────────┘
-                                        │ 随 APK / HAP 资产打包
-┌─────────────────────── Flutter App（Android / 鸿蒙共用一套 Dart）───────────────────────┐
+│ Bundled with APK / HAP assets
+┌─────────────────────── Flutter App (Android / HarmonyOS share one Dart codebase)───────────────────────┐
 │                                                                                       │
 │  AboutPage                                                                            │
-│   └─ StargazerPlaqueCard ── 优先读 ──► WhaleIslandPreviewCache（静态 WebP，零 WebGL）   │
-│        │ 点击「进入 360° 鲸屿」                                                         │
+│   └─ StargazerPlaqueCard ── preferentially reads ──► WhaleIslandPreviewCache (static WebP, zero WebGL) │
+│        │ Click 'Enter 360° Whale Island'                                                         │
 │        ▼                                                                              │
 │  WhaleIslandStageSheet                                                                │
-│   ├─ WhaleIslandServer（127.0.0.1:<随机端口>/<随机令牌>/index.html）                    │
+│   ├─ WhaleIslandServer (127.0.0.1:<random port>/<random token>/index.html) │
 │   ├─ WebViewController                                                                │
 │   │    ── runJavaScript: window.__WHALE_API__.applyConfig / setMood /                 │
 │   │                      captureWebP / playStarUnlockFx / dispose                     │
 │   │    ◄── JS Channel WhaleIslandBridge: ready / preview / event                      │
-│   │        (whale_pet / letter_open / star_unlocked ──► 触觉反馈 + WebP 缓存落盘)       │
+│   │        (whale_pet / letter_open / star_unlocked ──► haptic feedback + WebP cache persisted to disk) │
 │   └─ EasterEggController / StargazerVerifyController                                  │
 │        └─ WhaleIslandClient ── HTTPS Bearer <zero-scope GitHub token> ──┐             │
 └─────────────────────────────────────────────────────────────────────────┼─────────────┘
                                                                           ▼
-┌───────────────────── Cloudflare services/share-worker（go.chimneys.ai）───────────────┐
+┌───────────────────── Cloudflare services/share-worker (go.chimneys.ai) ───────────────┐
 │  POST /api/island/claim   ──► GitHub API (/user + /user/starred/... == 204)           │
-│                                └─► WhaleIslandRegistry (SQLite DO, 单实例原子事务)      │
+│                                └─► WhaleIslandRegistry (SQLite DO, single-instance atomic txn) │
 │                                     • islands (serial_no AUTOINCREMENT, github_id     │
 │                                       UNIQUE, dna_hash UNIQUE, dna_json, claimed_at)  │
 │                                     • meta (dna_salt: 32-byte random hex)             │
-│  GET  /api/island/stats   ──► 公开只读 { schemaVersion: 1, totalClaimed }（无 PII）    │
+│  GET /api/island/stats ──► public read-only { schemaVersion: 1, totalClaimed } (no PII) │
 └───────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 2. 9 维约束程序化 DNA 协议（`WhaleIslandDNA v1`）
+## 2. 9-Dimension Constrained Procedural DNA Protocol (`WhaleIslandDNA v1`)
 
-### 2.1 三端字节级统一枚举表
+### 2.1 Byte-Level Unified Enum Table Across All Three Implementations
 
-以下 9 组枚举的名称、书写顺序与 JSON 键名在三个实现端必须**字节级一致**：
-- 3D 渲染引擎：`tooling/whale-island/src/dna.js`
-- Cloudflare 服务端：`services/share-worker/src/whale-island-dna.ts`
-- Flutter 客户端：`app/lib/whale_island/whale_island_dna.dart`
+The names, writing order, and JSON key names of the following 9 enum groups must be **byte-for-byte identical** across the three implementations:
+- 3D rendering engine: `tooling/whale-island/src/dna.js`
+- Cloudflare backend: `services/share-worker/src/whale-island-dna.ts`
+- Flutter client: `app/lib/whale_island/whale_island_dna.dart`
 
-总组合空间：`6 × 4 × 3 × 8 × 5 × 6 × 4 × 4 × 3 = 829,440`（其中前 8 维决定小屋建筑、摆放、小鲸鱼形象、配色与收藏物件，共 `276,480` 种静态形态；第 9 维 `defaultMood` 决定首次推门进入时的默认光影时段，`× 3`）。
+Total combination space: `6 × 4 × 3 × 8 × 5 × 6 × 4 × 4 × 3 = 829,440` (the first 8 dimensions determine the cabin architecture, placement, little-whale appearance, color scheme, and collectible objects, for `276,480` static forms; the 9th dimension `defaultMood` determines the default lighting period when first pushing the door open, `× 3`).
 
-| # | JSON 键名 | 取值数 | 完整枚举（严格保序） | 视觉 / 空间职责与零穿模约束 |
+| # | JSON key | Value count | Full enum (strict order) | Visual / spatial responsibility and zero-clipping constraint |
 |---|---|---|---|---|
-| 1 | `theme` | 6 | `cream_studio`、`midnight_galaxy`、`forest_letter`、`sunset_amber`、`deepsea_cabin`、`sakura_loft` | 整体建筑风格：墙面材质、地板拼花、木作色温、窗外远景及底座珍稀金属铭牌配色联动（古董拉丝黄铜 / 星空黑曜钛金 / 玫瑰金 / 香槟铂金） |
-| 2 | `layout` | 4 | `classic_studio`、`window_desk`、`cozy_loft`、`collector_gallery` | 真实家具空间排布：4 套独立手校插槽坐标表，每件 KayKit 家具与定制道具经包围盒间距校验，保证零重叠、零穿墙、零悬空 |
-| 3 | `windowStyle` | 3 | `arched_french`、`porthole_brass`、`bay_lattice` | 真实挖空建筑窗型：法式拱窗、黄铜舷窗、格栅飘窗；内嵌对应窗框、窗台与窗外景深层 |
-| 4 | `whalePalette` | 8 | `deepy_royal`、`sakura_mochi`、`matcha_mint`、`taro_lavender`、`honey_butter`、`glacier_cyan`、`midnight_ink`、`peach_sunset` | 哑光麻薯毛绒小鲸鱼配色：统一保留原版白肚、腮红、绣线闭眼与呼吸膨胀的虹彩睡眠泡泡（对齐 `app/assets/pets/deepy-whale/sleeping.png`） |
-| 5 | `whaleAccessory` | 5 | `starry_cap`、`gold_crown`、`beret_artist`、`sprout_leaf`、`sleep_mask` | 小鲸鱼头顶睡眠 / 潮流配饰：挂接在鲸鱼头部专属骨骼锚点上，随呼吸与弹跳同步运动，正面零穿洞 |
-| 6 | `accentPalette` | 6 | `terracotta_oat`、`emerald_brass`、`nordic_cobalt`、`dusty_rose`、`mustard_walnut`、`sage_linen` | 织物与点缀色盘：动态重染 CC0 KayKit 沙发/扶手椅/地毯/抱枕贴图，并同步驱动毯子、台灯罩、黑胶封套与咖啡杯釉色 |
-| 7 | `plantStyle` | 4 | `monstera`、`fiddle_cactus`、`olive_tree`、`bonsai_pine` | 精雕绿植（龟背竹 / 琴叶仙人掌 / 橄榄树 / 造型松盆景），按布局绿植插槽放置，禁止球体凑数 |
-| 8 | `heroProp` | 4 | `vinyl_turntable`、`brass_telescope`、`ship_bottle`、`retro_arcade` | 角落主题收藏摆件（黑胶唱机 / 黄铜望远镜 / 瓶中帆船 / 复古街机），落在各布局预留的独立展示槽位 |
-| 9 | `defaultMood` | 3 | `night`、`sunset`、`morning` | 首次进入默认光影时段（深夜 / 落日 / 清晨）；用户可在 360° 视检内随时切换三时段 |
+| 1 | `theme` | 6 | `cream_studio`, `midnight_galaxy`, `forest_letter`, `sunset_amber`, `deepsea_cabin`, `sakura_loft` | Overall architectural style: wall materials, floor parquet, wood tone temperature, outdoor scenery, and coordinated base rare-metal plaque finishes (antique brushed brass / starry obsidian titanium / rose gold / champagne platinum) |
+| 2 | `layout` | 4 | `classic_studio`, `window_desk`, `cozy_loft`, `collector_gallery` | Real furniture spatial arrangement: 4 independent hand-tuned slot coordinate tables; every KayKit furniture piece and custom prop is validated with bounding-box spacing to guarantee zero overlap, zero wall clipping, and zero floating |
+| 3 | `windowStyle` | 3 | `arched_french`, `porthole_brass`, `bay_lattice` | Real cut-out architectural window types: French arched window, brass porthole, lattice bay window; with matching window frame, sill, and outdoor depth layer |
+| 4 | `whalePalette` | 8 | `deepy_royal`, `sakura_mochi`, `matcha_mint`, `taro_lavender`, `honey_butter`, `glacier_cyan`, `midnight_ink`, `peach_sunset` | Matte mochi plush little-whale colors: all retain the original white belly, blush, embroidered closed eyes, and the iridescent sleep bubble that swells with breathing (aligned with `app/assets/pets/deepy-whale/sleeping.png`) |
+| 5 | `whaleAccessory` | 5 | `starry_cap`, `gold_crown`, `beret_artist`, `sprout_leaf`, `sleep_mask` | Sleep / trendy accessories on the little whale's head: attached to the whale's dedicated head bone anchor, moving in sync with breathing and bouncing, with zero poke-through from the front |
+| 6 | `accentPalette` | 6 | `terracotta_oat`, `emerald_brass`, `nordic_cobalt`, `dusty_rose`, `mustard_walnut`, `sage_linen` | Fabric and accent palette: dynamically re-tints CC0 KayKit sofa / armchair / rug / cushion textures, and drives the blanket, lamp shade, vinyl sleeve, and coffee-cup glaze colors in sync |
+| 7 | `plantStyle` | 4 | `monstera`, `fiddle_cactus`, `olive_tree`, `bonsai_pine` | Finely sculpted plants (monstera / fiddle-leaf cactus / olive tree / shaped pine bonsai), placed in the layout's plant slots; no sphere stand-ins |
+| 8 | `heroProp` | 4 | `vinyl_turntable`, `brass_telescope`, `ship_bottle`, `retro_arcade` | Corner thematic collectible ornaments (vinyl turntable / brass telescope / ship in a bottle / retro arcade), placed in the dedicated display slots reserved by each layout |
+| 9 | `defaultMood` | 3 | `night`, `sunset`, `morning` | Default lighting period on first entry (late night / sunset / morning); users can switch between the three periods at any time in the 360° inspection |
 
-### 2.2 规范化 DNA 载荷与认领响应契约
+### 2.2 Normalized DNA Payload and Claim Response Contract
 
-协议版本固定字段为 `schemaVersion: 1`。认领接口与客户端持久化共用以下顶层字段名（严禁擅自改名或增删必填键）：
+The protocol version fixed field is `schemaVersion: 1`. The claim API and client persistence share the following top-level field names (renaming, adding, or removing required keys is strictly prohibited):
 
 ```json
 {
@@ -103,31 +103,31 @@
 }
 ```
 
-### 2.3 本地预览 DNA 与服务端权威 DNA 的边界
+### 2.3 Boundary Between Local Preview DNA and Server-Authoritative DNA
 
-- **未认领 / 离线预览**：`app/lib/whale_island/whale_island_dna.dart` 提供纯 Dart 确定性派生（FNV / SHA-256 种子映射到上述 9 组枚举），使未点 Star 或离线状态也能展示稳定一致的小屋预览。每个人只看自己的那一间，360° 视检里不提供浏览他人小屋的入口。
-- **已认领权威锁定**：用户完成 GitHub `204` 核验并经 `POST /api/island/claim` 领号后，以服务端返回的 `serialNo`、`dna` 与 `dnaHash` 为唯一权威并写入本地 `StargazerRecord`，之后无论重装或换机，只要同一 `githubId` 重新认领均还原同一顺号与同一间屋子。
+- **Unclaimed / offline preview**: `app/lib/whale_island/whale_island_dna.dart` provides pure Dart deterministic derivation (FNV / SHA-256 seeds mapped to the above 9 enum groups), so users who have not starred or are offline can still display a stable, consistent room preview. Everyone only sees their own room; the 360° inspection view provides no entry to browse others' rooms.
+- **Claimed authoritative lock**: After the user completes GitHub `204` verification and claims a number via `POST /api/island/claim`, the server-returned `serialNo`, `dna`, and `dnaHash` are the sole authority and are written to the local `StargazerRecord`; afterward, regardless of reinstall or device switch, as long as the same `githubId` claims again, the same sequence number and the same room are restored.
 
 ---
 
-## 3. Cloudflare `WhaleIslandRegistry` 顺序发号与 DNA 查重协议
+## 3. Cloudflare `WhaleIslandRegistry` Sequential Number Issuance and DNA Deduplication Protocol
 
-### 3.1 承载服务与 Wrangler 迁移
+### 3.1 Hosting Service and Wrangler Migration
 
-直接挂接在现有 `services/share-worker`（自定义域名 `go.chimneys.ai`），不新建独立后端域名或服务器：
+Directly attach to the existing `services/share-worker` (custom domain `go.chimneys.ai`); do not create a separate backend domain or server:
 
-- `services/share-worker/wrangler.jsonc` 新增 Durable Object 绑定：
+- `services/share-worker/wrangler.jsonc` adds a new Durable Object binding:
   - `binding`: `WHALE_ISLAND_REGISTRY`
   - `class_name`: `WhaleIslandRegistry`
-- 在 `migrations` 数组追加 `v3` SQLite 类迁移（完整保留既有 `v1` `BetaGuard` 与 `v2` `StatsSalt`，不破坏线上状态）：
+- Append a `v3` SQLite class migration to the `migrations` array (fully preserving the existing `v1` `BetaGuard` and `v2` `StatsSalt`, without breaking production state):
   ```jsonc
   { "tag": "v3", "new_sqlite_classes": ["WhaleIslandRegistry"] }
   ```
-- `services/share-worker/src/env.ts` 增加可选绑定 `WHALE_ISLAND_REGISTRY?: DurableObjectNamespace`，`src/index.ts` 导出 `WhaleIslandRegistry` 并分发 `/api/island/*` 路由。
+- `services/share-worker/src/env.ts` adds the optional binding `WHALE_ISLAND_REGISTRY?: DurableObjectNamespace`, and `src/index.ts` exports `WhaleIslandRegistry` and dispatches `/api/island/*` routes.
 
-### 3.2 SQLite Schema（单全局 DO 实例强一致事务）
+### 3.2 SQLite Schema (Single Global DO Instance with Strongly Consistent Transactions)
 
-所有发号与 DNA 查重收敛至同一个全局命名 DO 实例（如 `idFromName('global')`），利用 Cloudflare SQLite DO 单线程串行事务天然保证 `serial_no` 严格递增无间隙竞争、`dna_hash` 全局不撞车：
+All number issuance and DNA deduplication converge on the same globally named DO instance (e.g., `idFromName('global')`), leveraging Cloudflare SQLite DO's single-threaded serial transactions to naturally guarantee that `serial_no` strictly increases with no gap races and `dna_hash` never collides globally:
 
 ```sql
 CREATE TABLE IF NOT EXISTS meta (
@@ -145,183 +145,183 @@ CREATE TABLE IF NOT EXISTS islands (
 );
 ```
 
-- **服务端盐初始化**：首次访问时若 `meta` 缺少 `dna_salt`，立即用 `crypto.getRandomValues(new Uint8Array(32))` 生成 32 字节随机十六进制盐并持久化至 `meta`。该盐永不对客户端暴露，防止外部提前离线枚举或撞库预测他人的房型。
-- **确定性 DNA 派生（`deriveWhaleIslandDna`）**：
-  - `services/share-worker/src/whale-island-dna.ts` 导出纯函数 `deriveWhaleIslandDna(githubId: number, saltHex: string, attempt = 0)`，使用 Web Crypto `HMAC-SHA256` 将 `(githubId, saltHex, attempt)` 确定性映射到 9 维索引，并通过 `computeWhaleIslandDnaHash`（`SHA-256`）基于规范化 DNA 字段计算稳定 `dnaHash`。
-  - 新用户认领时按 `attempt = 0..63` 顺次派生并查询 `islands.dna_hash` 是否已占用；找到首个无碰撞组合后在同一事务内原子 `INSERT` 获得 `serial_no`（64 次均碰撞时回滚不跳号并返回 `503 dna_exhausted`）。
+- **Server-side salt initialization**: On first access, if `meta` lacks `dna_salt`, immediately use `crypto.getRandomValues(new Uint8Array(32))` to generate a 32-byte random hex salt and persist it to `meta`. This salt is never exposed to clients, preventing outsiders from offline enumeration or credential-stuffing prediction of others' room types in advance.
+- **Deterministic DNA derivation (`deriveWhaleIslandDna`)**:
+  - `services/share-worker/src/whale-island-dna.ts` exports the pure function `deriveWhaleIslandDna(githubId: number, saltHex: string, attempt = 0)`, which uses Web Crypto `HMAC-SHA256` to deterministically map `(githubId, saltHex, attempt)` to 9-dimensional indices, and computes a stable `dnaHash` from canonical DNA fields via `computeWhaleIslandDnaHash` (`SHA-256`).
+  - When a new user claims, derive sequentially with `attempt = 0..63` and query whether `islands.dna_hash` is already taken; after finding the first collision-free combination, atomically `INSERT` in the same transaction to obtain `serial_no` (if all 64 attempts collide, roll back without skipping numbers and return `503 dna_exhausted`).
 
-### 3.3 HTTP 接口契约
+### 3.3 HTTP Interface Contract
 
-#### `POST /api/island/claim`（认领 / 查询自己的专属鲸屿）
+#### `POST /api/island/claim` (claim / query your own exclusive Whale Island)
 
-1. **鉴权提取**：读取请求头 `Authorization: Bearer <token>`。缺失、空串或格式非法时直接返回 `401 { "error": "unauthorized" }`。
-   - **安全铁律**：严禁在 `console.log` / `console.error`、错误响应体或 SQLite 中记录、回显、持久化用户的 GitHub Token。
-2. **GitHub 上游实时核验**（支持在测试中注入 fetcher 替代网络请求）：
-   - `GET https://api.github.com/user` → 获取不可变数字 `id`（`githubId`）与当前 `login`（`handle`）；
-   - `GET https://api.github.com/user/starred/ccch1mneyyy/dsh-go` → 核验真实点星状态：
+1. **Auth extraction**: Read the request header `Authorization: Bearer <token>`. If missing, empty, or malformed, directly return `401 { "error": "unauthorized" }`.
+   - **Security iron rule**: Never log, echo, or persist the user's GitHub Token in `console.log` / `console.error`, error response bodies, or SQLite.
+2. **Real-time GitHub upstream verification** (supports injecting a fetcher in tests to replace network requests):
+   - `GET https://api.github.com/user` → obtain the immutable numeric `id` (`githubId`) and current `login` (`handle`);
+   - `GET https://api.github.com/user/starred/ccch1mneyyy/dsh-go` → verify the actual starred status:
 
-| GitHub 上游返回 | Worker HTTP 状态码 | 响应 JSON | 含义 |
+| GitHub upstream response | Worker HTTP status code | Response JSON | Meaning |
 |---|---|---|---|
-| 缺少/非法 `Bearer` 头，或 GitHub 返回 `401` | `401` | `{ "error": "unauthorized" }` | Token 无效或已失效，客户端标记重登 |
-| `/user/starred/...` 返回 `404` | `403` | `{ "error": "not_starred" }` | 账号尚未给 `ccch1mneyyy/dsh-go` 点 Star |
-| 其他非 `204` 状态码、网络异常或响应畸形 | `502` | `{ "error": "github_upstream_error" }` | GitHub 上游暂不可用，稍后重试 |
-| DO 绑定缺失或 64 次碰撞探测耗尽 | `503` | `{ "error": "registry_unavailable" \| "dna_exhausted" }` | 服务未配置注册表或尝试耗尽（不跳号） |
-| `/user/starred/...` 返回 `204` | `200` | 见 §2.2 完整 JSON | 核验通过，返回权威顺号与 DNA |
+| Missing/invalid `Bearer` header, or GitHub returns `401` | `401` | `{ "error": "unauthorized" }` | Token invalid or expired; client marks for re-login |
+| `/user/starred/...` returns `404` | `403` | `{ "error": "not_starred" }` | Account has not starred `ccch1mneyyy/dsh-go` |
+| Other non-`204` status codes, network errors, or malformed responses | `502` | `{ "error": "github_upstream_error" }` | GitHub upstream temporarily unavailable; retry later |
+| DO binding missing or 64 collision probes exhausted | `503` | `{ "error": "registry_unavailable" \| "dna_exhausted" }` | Service registry not configured or attempts exhausted (no number skipping) |
+| `/user/starred/...` returns `204` | `200` | See §2.2 for full JSON | Verification passed; returns authoritative sequence number and DNA |
 
-3. **DO 原子幂等写入**：
-   - 若 `github_id` 已在 `islands` 中：若 `github_login` 发生变化则仅 `UPDATE islands SET github_login = ? WHERE github_id = ?`，原样返回既有 `serialNo`、`dna`、`dnaHash`、`claimedAt` 与当前 `totalClaimed`。
-   - 若 `github_id` 不存在：执行 `attempt = 0..63` 碰撞规避并 `INSERT`，返回 `200` JSON。
+3. **DO atomic idempotent write**:
+   - If `github_id` already exists in `islands`: if `github_login` has changed, only `UPDATE islands SET github_login =? WHERE github_id =?`, and return the existing `serialNo`, `dna`, `dnaHash`, `claimedAt`, and current `totalClaimed` unchanged.
+   - If `github_id` does not exist: perform `attempt = 0..63` collision avoidance and `INSERT`, returning `200` JSON.
 
-#### `GET /api/island/stats`（公开只读统计）
+#### `GET /api/island/stats` (public read-only stats)
 
-- 无需鉴权、不含任何 PII，返回：
+- No auth required, contains no PII, returns:
   ```json
   { "schemaVersion": 1, "totalClaimed": 42 }
   ```
 
 ---
 
-## 4. 3D 盒庭引擎、双态铭牌与移动端自适应渲染
+## 4. 3D Diorama Engine, Dual-State Plaque, and Mobile-Adaptive Rendering
 
-### 4.1 纯离线单文件构建与工艺要素
+### 4.1 Fully Offline Single-File Build and Craft Details
 
-`tooling/whale-island/` 使用 `pack_kaykit.mjs` + `build.mjs` 将 Three.js、`three/addons` 后处理组件与精选 CC0 1.0 KayKit `.gltf` 家具离线编译进单文件 `app/assets/whale_island/index.html`（体积控制在约 `1.2–1.8 MB`，运行期零外网请求）。
+`tooling/whale-island/` uses `pack_kaykit.mjs` + `build.mjs` to compile Three.js, the `three/addons` post-processing components, and curated CC0 1.0 KayKit `.gltf` furniture offline into the single file `app/assets/whale_island/index.html` (size kept around `1.2–1.8 MB`, zero external requests at runtime).
 
-小屋保留以下核心工艺与情绪价值细节：
-- **建筑与光影**：双层倒角博物馆木底座、外墙 360° 剖面（暖光壁灯、动态编号门牌、花箱）、3 种真实挖空建筑窗型、清晨/落日/深夜三套完整灯光与后处理参数（克制 `UnrealBloomPass`，清晨不泛白）。
-- **个性化真实记忆物件**：
-  - 木质翻页台历动态渲染真实 `daysTogether`（≥ 1 天）与当前日期；
-  - 拍立得麻绳回忆墙写入用户 `@handle` 与 `NO. xxxxx` 顺号；
-  - 茶几红火漆欢迎信可点击拆开，信纸正文动态融入 `@handle`、全球唯一第 `N` 号鲸屿、同行天数、小屋主题名与小鲸鱼毛色/配饰名；
-  - 防眩光双屏 DSH-Go 终端（副屏 `Deepy 对话屏`）与点击小鲸鱼的暖心陪伴语随本地时段（深夜 / 清晨 / 午后 / 傍晚）动态切换；
-  - 带专直射灯的 3D 多面体 GitHub Star 鎏金星章暗盒、热气心形拿铁与曲奇、萤火虫生态瓶与垂坠绿萝。
-- **撸鲸连击互动**：单击触发 Q 弹轻跳、腮红加深、飘粉金爱心与暖心台词；连续轻撸 3 次触发开心星尘爱心雨、睡眠泡泡化作星光散开与特别台词，并经 `WhaleIslandBridge` 向宿主发送 `{ type: 'event', name: 'whale_pet', combo }`。
+The cabin retains the following core craft and emotional-value details:
+- **Architecture and lighting**: double-layer chamfered museum wood base, 360° cutaway of the exterior walls (warm wall lamps, dynamic numbered doorplate, flower boxes), 3 real cut-out architectural window types, three complete lighting and post-processing presets for morning / sunset / late night (restrained `UnrealBloomPass`, no washout in the morning).
+- **Personalized real memory objects**:
+  - Wooden flip calendar dynamically renders the real `daysTogether` (≥ 1 day) and the current date;
+  - Polaroid hemp-rope memory wall carries the user's `@handle` and sequential `NO. xxxxx`;
+  - The red wax-sealed welcome letter on the coffee table can be clicked open, its body dynamically incorporating `@handle`, the globally unique Whale Island No. `N`, days together, the cabin theme name, and the little whale's fur color / accessory name;
+  - Anti-glare dual-screen KH Go-Go terminal (secondary screen `Deepy chat screen`) and the warm companion lines shown when clicking the little whale switch dynamically with the local time of day (late night / morning / afternoon / evening);
+  - A 3D polyhedral GitHub Star gilded badge display case with dedicated spotlight, a steaming heart latte and cookies, a firefly terrarium, and trailing pothos.
+- **Whale-petting combo interaction**: a single click triggers a bouncy little hop, deeper blush, floating pink-gold hearts, and a warm line; 3 consecutive pets trigger a happy stardust heart rain, sleep bubbles scattering into starlight, and a special line, and sends `{ type: 'event', name: 'whale_pet', combo }` to the host via `WhaleIslandBridge`.
 
-### 4.2 收藏级双态金属铭牌
+### 4.2 Collector-Grade Dual-State Metal Plaque
 
-| 状态 | 底座正面金属铭牌材质与工艺 | 铭牌刻字与动效 |
+| State | Base front metal plaque material and finish | Plaque engraving and animation |
 |---|---|---|
-| **未点 Star 素体（`starLit: false`）** | 低调磨砂钛灰素体，保留斜切倒角外框与 4 颗微型铆钉，小屋主体仍全细节可旋转 | `NO. ????? · 点亮 Star 领取专属编号` |
-| **已点 Star 鎏金（`starLit: true`）** | 按 `theme` 联动珍稀金属饰面（古董拉丝黄铜 / 玫瑰金 / 星空黑曜钛金 / 香槟铂金），配斜切倒角外框、4 颗微型铆钉、3D 微缩五角星徽章与斜向拉丝扫光 | `NO. 00042 · 第 42 号鲸屿` + `@handle · ★ VERIFIED STARGAZER · N DAYS`；调用 `playStarUnlockFx()` 时播放墙面星章点亮、铭牌柔光扫过、暖金星尘升起与小鲸鱼庆贺弹跳 |
+| **Unstarred blank body (`starLit: false`)** | Understated matte titanium-grey blank, retaining the chamfered outer frame and 4 miniature rivets; the cabin body remains fully detailed and rotatable | `NO.????? · Star it to claim your exclusive number` |
+| **Starred gilded (`starLit: true`)** | Rare-metal finish driven by `theme` (antique brushed brass / rose gold / starry obsidian titanium / champagne platinum), with chamfered outer frame, 4 miniature rivets, a 3D miniature five-pointed-star badge, and a diagonal brushed-metal light sweep | `NO. 00042 · Whale Island No. 42` + `@handle · ★ VERIFIED STARGAZER · N DAYS`; calling `playStarUnlockFx()` plays the wall star badge lighting up, a soft light sweep across the plaque, warm-gold stardust rising, and the little whale's celebratory bounce |
 
-### 4.3 移动端性能自适应与内存回收
+### 4.3 Mobile Performance Adaptation and Memory Reclamation
 
-通过 `quality: 'auto' | 'high' | 'balanced'` 自动适配手机 WebView 与桌面浏览器：
-- **像素比与阴影**：移动端封顶 `pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5)`，阴影贴图 `1024`（桌面端 `2048`）；
-- **渲染管线**：单遍物理透明（禁止高开销 `transmission`）；移动端按需启用轻量化单遍渲染或 2x MSAA，桌面端使用 4x MSAA WebGL2 `EffectComposer`；
-- **动态帧率节流**：画面静止无拖拽时节流至 `30fps` 降发热，手势拖拽或播放解锁动效时立刻切回满帧 `60fps`；
-- **彻底显存释放**：`applyConfig()` 切换整屋及关闭页面调用 `dispose()` 时，递归释放全部 `BufferGeometry`、`Material`、`Texture`、`RenderTarget` 与 WebGL 上下文，杜绝反复开关导致显存上涨。
+The `quality: 'auto' | 'high' | 'balanced'` setting automatically adapts to phone WebViews and desktop browsers:
+- **Pixel ratio and shadows**: on mobile capped at `pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5)`, shadow map `1024` (desktop `2048`);
+- **Render pipeline**: single-pass physically based transparency (high-cost `transmission` disabled); on mobile, lightweight single-pass rendering or 2x MSAA enabled on demand; on desktop, 4x MSAA WebGL2 `EffectComposer`;
+- **Dynamic frame-rate throttling**: when the scene is static with no dragging, throttle to `30fps` to reduce heat; immediately return to full `60fps` on gesture drag or unlock-animation playback;
+- **Thorough VRAM release**: when `applyConfig()` switches the whole room and when closing the page calls `dispose()`, recursively release all `BufferGeometry`, `Material`, `Texture`, `RenderTarget`, and the WebGL context, preventing VRAM growth from repeated open/close cycles.
 
-### 4.4 统一 JS ↔ Flutter 桥接协议
+### 4.4 Unified JS ↔ Flutter Bridge Protocol
 
-- **宿主调用渲染器（`window.__WHALE_API__`）**：
+- **Host calls renderer (`window.__WHALE_API__`)**:
   - `ready`: `boolean`
   - `applyConfig({ serialNo, handle, daysTogether, starLit, dna, mood, quality? })`
   - `setMood(mood)` / `setCamera(preset)` / `setHudVisible(bool)` / `randomizePreview()` / `playStarUnlockFx()` / `captureWebP(w, h, cam?)` / `renderAt(t, dt)` / `dispose()`
-  - 页面自带的 HUD（顶部编号条 + 底部按钮条）默认不显示，只有在浏览器里单独打开 `index.html` 时才由 `boot.js` 打开；App 以 `?embed=1` 加载，自己画标题行与底部分段控件，页面 HUD 不会闪现在手机状态栏上。
-  - `captureWebP` 的第三个参数指定取景机位（App 传 `overview`）：缓存预览图因此总是拍到屋内，不会定格在用户恰好转到的外墙上。
-  - 第三个参数传 `'cutout'` 时拍的是鲸屿卡片用的透明底整屋：按目标像素单独渲染一帧（不是从屏幕画布裁），以全览角度把整座盒庭连底座框进画面，去掉屋外光斑与底座光晕、保留接触阴影，四边各羽化 6% 免得阴影在纸上留下硬边；换尺寸、渲染、还原都在同一个任务里完成，屏幕上看不到中间帧。
-- **渲染器通知宿主（`window.WhaleIslandBridge?.postMessage(json)`）**：
-  - `{ type: 'ready' }`：WebGL 舞台初始化完毕，可接收首次 `applyConfig`
-  - `{ type: 'preview', dataUrl | base64, mimeType, width, height }`：`captureWebP` 输出的静态预览载荷
-  - `{ type: 'event', name: 'whale_pet' | 'letter_open' | 'star_unlocked', combo? }`：交互事件，供 Flutter 触发触觉反馈与状态同步
+  - The page's built-in HUD (top number bar + bottom button bar) is hidden by default and only enabled by `boot.js` when `index.html` is opened standalone in a browser; the App loads it with `?embed=1` and draws its own title row and bottom segmented control, so the page HUD never flashes over the phone's status bar.
+  - The third parameter of `captureWebP` specifies the camera framing (the App passes `overview`): the cached preview therefore always captures the interior, never freezing on an exterior wall the user happened to rotate to.
+  - When the third parameter is `'cutout'`, it captures the transparent-background whole room used for the Whale Island card: rendering a separate frame at the target pixel size (not cropping from the screen canvas), framing the entire diorama including its base from a full overview angle, removing the outdoor light spots and base glow while keeping contact shadows, with 6% feathering on all four edges so the shadow leaves no hard edge on paper; resizing, rendering, and restoring all happen in the same task, so no intermediate frame is visible on screen.
+- **Renderer notifies host (`window.WhaleIslandBridge?.postMessage(json)`)**:
+  - `{ type: 'ready' }`: WebGL stage initialization complete, ready to receive the first `applyConfig`
+  - `{ type: 'preview', dataUrl | base64, mimeType, width, height }`: static preview payload output by `captureWebP`
+  - `{ type: 'event', name: 'whale_pet' | 'letter_open' | 'star_unlocked', combo? }`: interaction events, for Flutter to trigger haptic feedback and state sync
 
 ---
 
-## 5. Flutter 静态 WebP 缓存、按需 WebView 生命周期与双端一致性
+## 5. Flutter Static WebP Caching, On-Demand WebView Lifecycle, and Cross-Platform Consistency
 
-### 5.1 静态 WebP 缓存（关于页零 WebGL 常驻）
+### 5.1 Static WebP Cache (Zero Persistent WebGL on the About Page)
 
-- `app/lib/whale_island/whale_island_preview_cache.dart` 在应用缓存目录下按组合键 `(dnaHash, serialNo, starLit)` 持久化静态 WebP/PNG 预览图。
-- `AboutPage` 顶部的 `StargazerPlaqueCard` 展示规则：
-  1. 若命中当前状态的本地缓存图 → 入口行本身不放图：和设置里其他行一样是「圆形色块图标 + 标题 + 一行状态 + 箭头」（已领号时状态行是 `第 42 号鲸屿 · 进入 360° 盒庭`）；缓存的 3D 静态 WebP 只用在点 Star 弹窗的预览卡上；
-  2. 若用户尚未打开过 3D 视检（缓存未命中）→ 渲染轻量纯 Flutter 微缩收藏卡片与温柔微文案，配「进入 360° 鲸屿」入口；
-  3. 整个关于页静止期间**绝不创建 WebView，零 GPU/WebGL 常驻占用**。
+- `app/lib/whale_island/whale_island_preview_cache.dart` persists static WebP/PNG previews in the app cache directory keyed by the composite `(dnaHash, serialNo, starLit)`.
+- Display rules for `StargazerPlaqueCard` at the top of `AboutPage`:
+  1. If a local cached image for the current state hits → the entry row itself shows no image: like other rows in Settings, it is "circular color-block icon + title + one status line + chevron" (once a number has been claimed the status line reads `Whale Island No. 42 · Enter the 360° diorama`); the cached 3D static WebP is only used on the preview card in the Star tap dialog;
+  2. If the user has never opened the 3D inspection (cache miss) → render a lightweight pure-Flutter miniature collectible card with gentle microcopy, plus an "Enter 360° Whale Island" entry;
+  3. While the entire About page is static, **never create a WebView, zero persistent GPU/WebGL usage**.
 
-### 5.2 按需 WebView 与回环服务生命周期
+### 5.2 On-Demand WebView and Loopback Service Lifecycle
 
-`app/lib/whale_island/whale_island_server.dart` 复用 `app/lib/companion/companion_server.dart` 已验证的安全范式：绑定 `127.0.0.1` 随机端口 + 每次启动 `Random.secure()` 生成 24 字节随机路径令牌，仅响应 `GET`/`HEAD`，附加 `X-Content-Type-Options: nosniff` 与 `Cache-Control: no-store`，WebView 拒绝非本回环地址导航与任何设备权限请求。
+`app/lib/whale_island/whale_island_server.dart` reuses the proven security pattern from `app/lib/companion/companion_server.dart`: binds `127.0.0.1` on a random port + generates a 24-byte random path token with `Random.secure()` on every start, responds only to `GET`/`HEAD`, adds `X-Content-Type-Options: nosniff` and `Cache-Control: no-store`, and the WebView rejects navigation to any non-loopback address and any device permission requests.
 
-完整生命周期闭环：
+Full lifecycle loop:
 
-| 阶段 | 触发方 | 动作 | 失败 / 异常出口 |
+| Phase | Trigger | Action | Failure / exception path |
 |---|---|---|---|
-| **1. 打开视检** | 用户点击 `StargazerPlaqueCard` | 启动 `WhaleIslandServer` → 挂载 `WhaleIslandStageSheet` 中的 `WebViewController` 加载 `http://127.0.0.1:<port>/<token>/index.html` | 回环启动或资产加载失败时明确展示可关闭的错误态，不白屏卡死 |
-| **2. 握手下发** | 收到 `WhaleIslandBridge` `type: 'ready'` | 调用 `window.__WHALE_API__.applyConfig(...)` 透传 `serialNo`、`handle`、`daysTogether`、`starLit`、`dna`、`mood` | 未认领时以确定性本地预览 `dna` + `starLit: false` 下发 |
-| **3. 首帧截缓存** | 首帧就绪 | 异步触发 `captureWebP(640, 460, 'overview')` 写入 `WhaleIslandPreviewCache` | 截帧失败仅记录并回退纯 Flutter 卡片，不阻断 3D 交互 |
-| **4. 触觉联动** | 收到 `WhaleIslandBridge` `type: 'event'` | `whale_pet` → `lightImpact`；`letter_open` → `selectionClick`；`star_unlocked` → 柔和领号庆贺节奏振动 | 遵循系统触觉/动效开关 |
-| **5. 退出销毁** | 关闭 Sheet / `dispose()` | 先执行 `window.__WHALE_API__.dispose()` 清理显存 → 卸载 WebView → `await server.close()` 释放端口 | 幂等关停，重复调用安全无泄漏 |
+| **1. Open inspection** | User taps `StargazerPlaqueCard` | Start `WhaleIslandServer` → mount the `WebViewController` in `WhaleIslandStageSheet` to load `http://127.0.0.1:<port>/<token>/index.html` | On loopback startup or asset load failure, show an explicit dismissible error state, no white-screen hang |
+| **2. Handshake delivery** | Receive `WhaleIslandBridge` `type: 'ready'` | Call `window.__WHALE_API__.applyConfig(...)` passing through `serialNo`, `handle`, `daysTogether`, `starLit`, `dna`, `mood` | When unclaimed, deliver the deterministic local preview `dna` + `starLit: false` |
+| **3. Capture first-frame cache** | First frame ready | Asynchronously trigger `captureWebP(640, 460, 'overview')` and write to `WhaleIslandPreviewCache` | Capture failure is only logged and falls back to the pure-Flutter card, without blocking 3D interaction |
+| **4. Haptic linkage** | Receive `WhaleIslandBridge` `type: 'event'` | `whale_pet` → `lightImpact`; `letter_open` → `selectionClick`; `star_unlocked` → gentle number-claim celebration rhythm vibration | Respect system haptics/motion switches |
+| **5. Exit and destroy** | Close the Sheet / `dispose()` | First execute `window.__WHALE_API__.dispose()` to free VRAM → unload the WebView → `await server.close()` to release the port | Idempotent shutdown; repeated calls are safe with no leaks |
 
-### 5.3 未点 Star → 一键转化 → 自动核验发号闭环
+### 5.3 Unstarred → One-Tap Conversion → Automatic Verification and Number Issuance Loop
 
-1. **零写权限原则**：继续复用创意工坊零 scope 的 GitHub Device Flow（`WORKSHOP_GITHUB_CLIENT_ID`），绝不请求 `public_repo` 等仓库写权限。
-2. **主入口引导**：关于页 `StargazerPlaqueCard` 与 360° 鲸屿弹窗内对未点星用户展示克制主按钮「★ 一键前往点 Star，领取我的专属鲸屿」，通过 `starLinkOpenerProvider` 直接打开 `https://github.com/ccch1mneyyy/dsh-go`。
-3. **返回前台自动闭环**：
-   - **已登录工坊 GitHub 账号**：监听 `AppLifecycleState.resumed` 自动静默复验 `204` 并调用 `WhaleIslandClient.claim()` 领取全球唯一顺号与 DNA；若此时停留在 360° 盒庭，立即 `applyConfig(...)` + `playStarUnlockFx()` 现场点亮星章与铭牌。
-   - **未登录 GitHub 账号**：引导一步完成零权限 Device Flow（一键复制短码并直达 GitHub 验证页），授权成功后自动串行执行 `204` 核验与 `claim()` 发号。
-4. **可恢复错误处理**：
-   - `WhaleIslandClient`（`app/lib/whale_island/whale_island_client.dart`）将接口错误映射为清晰枚举：`unauthorized`、`notStarred`、`networkError`，不静默吞错、不死循环重试。
-   - 若 GitHub `204` 核验已成功但 `go.chimneys.ai` 暂时不可达，本地明确保留已验证 Star 状态（不丢失用户点星认证），同时展示可手动触发的「同步鲸屿编号」恢复入口。
+1. **Zero write-permission principle**: continue using the workshop's zero-scope GitHub Device Flow (`WORKSHOP_GITHUB_CLIENT_ID`); never request repo write permissions such as `public_repo`.
+2. **Primary entry guidance**: for unstarred users, the About page `StargazerPlaqueCard` and the 360° Whale Island dialog show a restrained primary button "★ One tap to Star and claim my exclusive Whale Island", opening `https://github.com/ccch1mneyyy/dsh-go` directly via `starLinkOpenerProvider`.
+3. **Automatic loop when returning to foreground**:
+   - **Signed in to the workshop GitHub account**: listen for `AppLifecycleState.resumed` to automatically and silently re-verify `204` and call `WhaleIslandClient.claim()` to claim the globally unique sequential number and DNA; if the user is currently in the 360° diorama, immediately `applyConfig(...)` + `playStarUnlockFx()` to light up the star badge and plaque on the spot.
+   - **Not signed in to GitHub**: guide through a one-step zero-permission Device Flow (one-tap copy of the short code plus a direct link to the GitHub verification page), and after successful authorization automatically run `204` verification and then `claim()` in sequence.
+4. **Recoverable error handling**:
+   - `WhaleIslandClient` (`app/lib/whale_island/whale_island_client.dart`) maps API errors to clear enums: `unauthorized`, `notStarred`, `networkError`, never silently swallowing errors and never retrying in a loop.
+   - If GitHub `204` verification has already succeeded but `go.chimneys.ai` is temporarily unreachable, explicitly retain the verified Star status locally (so the user's star certification is not lost), while showing a manually triggerable "Sync Whale Island number" recovery entry.
 
-### 5.4 Android 与鸿蒙（OHOS）一致性
+### 5.4 Android and HarmonyOS (OHOS) Consistency
 
-- **前端优先、一套代码**：严格遵守 `AGENTS.md` 鸿蒙准则。`StargazerPlaqueCard`、`WhaleIslandStageSheet`、`WhaleIslandPreviewCache`、`WhaleIslandServer`（`dart:io` `HttpServer`）与 `webview_flutter` 均走跨平台 Dart/Flutter 实现，**不使用** Android 专属原生通道，**不将**鲸屿入口挂在 `androidSystemFeaturesProvider` 下隐藏。
-- **资产随包一致**：`app/pubspec.yaml` 统一声明 `assets/whale_island/` 与 `assets/licenses/kaykit-furniture-bits.txt`，Android APK 与鸿蒙 HAP 的 `flutter_assets` 携带同一份纯离线 `index.html` 与许可文件，且不触碰或改变 Android 运行时字节。
-- **真机验证边界**：桌面无头 Chrome 2x 截图与 Flutter 单元测试可验证几何穿模、DNA 契约与状态机，但 WebGL2 真实帧率、温控表现、`captureWebP` 延迟与鸿蒙系统 WebView 兼容性必须在 Android 与鸿蒙真机上分别验证后方可结论。
-
----
-
-### 5.5 鲸屿卡片（分享图）
-
-`app/lib/ui/whale_island/whale_island_poster.dart`：3:4 纸面卡片，固定 360×480 画板，3 倍导出 1080×1440 PNG。
-
-- **版式**：双线框 + 四角星；页眉「第 N 号鲸屿 —— 鲸尾 —— 房间英文名」（英文界面互换中英）；衬线房间名作标题；地平线上画拍摄时段（落日半轮、清晨整日、深夜弯月）；透明底小屋立在纸上；右下邮票里是仓库二维码（`https://github.com/ccch1mneyyy/dsh-go`，M 级，模块约 1.5pt，导出后约 4.5px）；左下一句房间短句；底部「@handle | 日期 | 同行 N 天」。
-- **配色**：六种纸色对应六个房间主题，默认用自己房间的，弹窗里可换。暗色纸上邮票仍是浅色纸，二维码始终深色印在浅底上。
-- **字体**：标题、短句、落款用 Noto Serif SC 子集，英文名与英文短句用 Cormorant Garamond 斜体子集（共约 145 KB，`app/tool/make_whale_island_fonts.py` 生成，改卡片文案后重跑）；子集外的字由系统衬线字体补上。
-- **兜底图**：实时透明截图拿不到时用 `app/assets/whale_island/cutouts/<theme>.webp`（每主题一张，720×590）。
+- **Frontend-first, one codebase**: strictly follow the HarmonyOS guidelines in `AGENTS.md`. `StargazerPlaqueCard`, `WhaleIslandStageSheet`, `WhaleIslandPreviewCache`, `WhaleIslandServer` (`dart:io` `HttpServer`), and `webview_flutter` all use cross-platform Dart/Flutter implementations; **do not use** Android-only native channels, and **do not hide** the Whale Island entry under `androidSystemFeaturesProvider`.
+- **Assets consistent per package**: `app/pubspec.yaml` uniformly declares `assets/whale_island/` and `assets/licenses/kaykit-furniture-bits.txt`; the Android APK and the HarmonyOS HAP `flutter_assets` carry the same fully offline `index.html` and license file, without touching or changing Android runtime bytes.
+- **Physical-device verification boundary**: desktop headless Chrome 2x screenshots and Flutter unit tests can verify geometry clipping, the DNA contract, and the state machine, but WebGL2 real frame rate, thermal behavior, `captureWebP` latency, and HarmonyOS system WebView compatibility must be verified separately on real Android and HarmonyOS devices before drawing conclusions.
 
 ---
 
-## 6. 接线清单与验证命令
+### 5.5 Whale Island Card (Share Image)
 
-### 6.1 模块文件清单
+`app/lib/ui/whale_island/whale_island_poster.dart`: 3:4 paper card, fixed 360×480 artboard, exported at 3x as 1080×1440 PNG.
 
-| 切片 | 路径 | 职责 |
+- **Layout**: double-line frame + four corner stars; header "Whale Island No. N — Whale Tail — Room English Name" (the English UI swaps Chinese and English); serif room name as the title; capture time-of-day drawn on the horizon (half sunset sun, full morning sun, crescent late-night moon); transparent-background cabin standing on the paper; the bottom-right stamp holds the repo QR code (`https://github.com/ccch1mneyyy/dsh-go`, level M, module ~1.5pt, ~4.5px after export); bottom-left a one-line room phrase; bottom "@handle | date | N days together".
+- **Color scheme**: six paper colors correspond to the six room themes; defaults to the user's own room and can be switched in the dialog. On dark paper the stamp is still light paper, and the QR code is always printed dark on a light background.
+- **Fonts**: title, phrase, and signature use a Noto Serif SC subset; the English name and English phrase use a Cormorant Garamond italic subset (about 145 KB total, generated by `app/tool/make_whale_island_fonts.py`; rerun after changing card copy); characters outside the subset are filled in by the system serif font.
+- **Fallback image**: when a live transparent capture is unavailable, use `app/assets/whale_island/cutouts/<theme>.webp` (one per theme, 720×590).
+
+---
+
+## 6. Wiring Checklist and Verification Commands
+
+### 6.1 Module File List
+
+| Slice | Path | Responsibility |
 |---|---|---|
-| **3D 盒庭引擎（`room-engine`）** | `tooling/whale-island/`（`package.json`、`pack_kaykit.mjs`、`build.mjs`、`verify_render.mjs`、`src/{dna,materials,architecture,whale_and_props,layouts,main,boot}.js`） | 9 维约束程序化 3D 场景源码、CC0 KayKit 模型打包脚本、离线单文件构建与无头 Chrome 2x 批量实拍脚本 |
-| | `app/assets/whale_island/index.html` | 生产级纯离线单文件 3D 盒庭（内嵌 Three.js + Postprocessing + KayKit 家具） |
-| | `app/assets/licenses/kaykit-furniture-bits.txt` | `KayKit: Furniture Bits (1.0)` 上游原始 `LICENSE.txt` 全文 |
-| **顺序发号后端（`worker-registry`）** | `services/share-worker/src/whale-island-dna.ts` | 9 维统一枚举与 `deriveWhaleIslandDna(githubId, saltHex, attempt)` 确定性派生 / `dnaHash` 计算 |
-| | `services/share-worker/src/whale-island.ts` | `WhaleIslandRegistry` SQLite DO、`POST /api/island/claim` 与 `GET /api/island/stats` |
-| | `services/share-worker/src/{index,env}.ts`、`services/share-worker/wrangler.jsonc`（复用 `routes.ts` 既有 `GITHUB_REPO`） | 绑定 `WHALE_ISLAND_REGISTRY`、`v3` SQLite 迁移与路由接线 |
-| | `services/share-worker/test/whale-island.test.ts` | 顺序发号、改名幂等、DNA 碰撞探测、401/403/502 与 stats 单测 |
-| **Flutter 接线与 UI（`app-ui`）** | `app/lib/whale_island/whale_island_dna.dart` | 纯 Dart `WhaleIslandDna` 模型、9 组统一枚举、本地确定性预览与中英文特征标签 |
-| | `app/lib/whale_island/whale_island_client.dart` | `POST /api/island/claim` 强类型 HTTP 客户端与错误码映射 |
-| | `app/lib/whale_island/whale_island_server.dart` | `127.0.0.1` 随机端口 + 单次令牌 loopback 静态服务 |
-| | `app/lib/whale_island/whale_island_preview_cache.dart` | 按 `(dnaHash, serialNo, starLit)` 键控的本地静态 WebP/PNG 缓存 |
-| | `app/lib/whale_island/whale_island_stage_sheet.dart` | 360° 交互式盒庭弹窗、JS 桥接、触觉反馈与显存销毁 |
-| | `app/lib/state/easter_egg_state.dart` | 向后兼容扩展 `StargazerRecord`（`serialNo`、`githubId`、`islandDna`、`dnaHash`）并与 `204` 核验串联领号 |
-| | `app/lib/ui/settings/stargazer_plaque.dart`、`app/lib/ui/settings/about_page.dart` | 关于页鲸屿微缩盒庭卡片、未点星一键点 Star 转化闭环；保留 10 连击彩蛋 |
-| | `app/pubspec.yaml`、`app/lib/l10n/parts/hub_{zh,en}.arb` | 资产登记与双语文案（须运行 `l10n_merge.py` 生成产物） |
-| | `app/test/whale_island/` | DNA 契约、客户端错误码、回环服务、缓存与 Widget 测试 |
-| **文档与第三方合规（`docs-notices`）** | `THIRD_PARTY_NOTICES.md` | 登记 `KayKit: Furniture Bits (1.0)`（CC0 1.0）与 `Three.js`（MIT）署名与许可边界 |
-| | `docs/design/whale-island.md` | 本架构与协议设计文档 |
+| **3D diorama engine (`room-engine`)** | `tooling/whale-island/` (`package.json`, `pack_kaykit.mjs`, `build.mjs`, `verify_render.mjs`, `src/{dna,materials,architecture,whale_and_props,layouts,main,boot}.js`) | 9-dimension constrained procedural 3D scene source, CC0 KayKit model packaging script, offline single-file build, and headless Chrome 2x batch capture script |
+| | `app/assets/whale_island/index.html` | Production-grade fully offline single-file 3D diorama (embedded Three.js + Postprocessing + KayKit furniture) |
+| | `app/assets/licenses/kaykit-furniture-bits.txt` | Full text of the upstream original `LICENSE.txt` for `KayKit: Furniture Bits (1.0)` |
+| **Sequential numbering backend (`worker-registry`)** | `services/share-worker/src/whale-island-dna.ts` | 9-dimension unified enums and `deriveWhaleIslandDna(githubId, saltHex, attempt)` deterministic derivation / `dnaHash` computation |
+| | `services/share-worker/src/whale-island.ts` | `WhaleIslandRegistry` SQLite DO, `POST /api/island/claim` and `GET /api/island/stats` |
+| | `services/share-worker/src/{index,env}.ts`, `services/share-worker/wrangler.jsonc` (reusing the existing `GITHUB_REPO` in `routes.ts`) | Bind `WHALE_ISLAND_REGISTRY`, `v3` SQLite migration, and route wiring |
+| | `services/share-worker/test/whale-island.test.ts` | Unit tests for sequential numbering, rename idempotency, DNA collision probing, 401/403/502, and stats |
+| **Flutter wiring and UI (`app-ui`)** | `app/lib/whale_island/whale_island_dna.dart` | Pure Dart `WhaleIslandDna` model, 9 groups of unified enums, local deterministic preview, and Chinese/English trait labels |
+| | `app/lib/whale_island/whale_island_client.dart` | Strongly typed HTTP client for `POST /api/island/claim` and error code mapping |
+| | `app/lib/whale_island/whale_island_server.dart` | `127.0.0.1` random port + single-token loopback static server |
+| | `app/lib/whale_island/whale_island_preview_cache.dart` | Local static WebP/PNG cache keyed by `(dnaHash, serialNo, starLit)` |
+| | `app/lib/whale_island/whale_island_stage_sheet.dart` | 360° interactive diorama dialog, JS bridge, haptic feedback, and VRAM disposal |
+| | `app/lib/state/easter_egg_state.dart` | Backward-compatible extension of `StargazerRecord` (`serialNo`, `githubId`, `islandDna`, `dnaHash`) chained with `204` verification for number claiming |
+| | `app/lib/ui/settings/stargazer_plaque.dart`, `app/lib/ui/settings/about_page.dart` | About page Whale Island miniature diorama card and the one-tap Star conversion loop for unstarred users; retain the 10-combo easter egg |
+| | `app/pubspec.yaml`, `app/lib/l10n/parts/hub_{zh,en}.arb` | Asset registration and bilingual copy (must run `l10n_merge.py` to generate outputs) |
+| | `app/test/whale_island/` | DNA contract, client error codes, loopback service, cache, and widget tests |
+| **Docs and third-party compliance (`docs-notices`)** | `THIRD_PARTY_NOTICES.md` | Register attribution and license boundaries for `KayKit: Furniture Bits (1.0)` (CC0 1.0) and `Three.js` (MIT) |
+| | `docs/design/whale-island.md` | This architecture and protocol design document |
 
-> **合并与许可页跟进说明**：合并全部切片后，如将 `KayKit: Furniture Bits (1.0)` 与 `Three.js` 一并纳入 App 内「设置 › 开源许可」页展示，需同步更新 `app/lib/ui/common/third_party_licenses.dart` 及 `app/test/settings/third_party_licenses_test.dart` 并核对 `app/assets/licenses/kaykit-furniture-bits.txt` 资产加载。
+> **Merge and licenses-page follow-up note**: after merging all slices, if `KayKit: Furniture Bits (1.0)` and `Three.js` are also included on the in-app "Settings › Open Source Licenses" page, you must update `app/lib/ui/common/third_party_licenses.dart` and `app/test/settings/third_party_licenses_test.dart` accordingly and verify loading of the `app/assets/licenses/kaykit-furniture-bits.txt` asset.
 
-### 6.2 验证命令
+### 6.2 Verification Commands
 
 ```bash
-# 1. Cloudflare Worker 顺序发号与 DNA 查重测试
+# 1. Cloudflare Worker sequential number issuance and DNA deduplication tests
 (cd services/share-worker && npm test)
 
-# 2. 界面双语文案生成检查
+# 2. UI bilingual copy generation check
 python3 app/tool/l10n_merge.py --check
 
-# 3. Flutter 静态分析与鲸屿 / 彩蛋 / 许可测试
+# 3. Flutter static analysis and Whale Island / easter egg / license tests
 (cd app && flutter analyze && flutter test test/whale_island/ test/settings/easter_egg_state_test.dart test/settings/third_party_licenses_test.dart)
 
-# 4. 3D 引擎离线构建与无头 Chrome 2x 实拍验证（在 tooling/whale-island/ 下）
+# 4. 3D Engine Offline Build and Headless Chrome 2x Real-Capture Verification (under tooling/whale-island/)
 node tooling/whale-island/build.mjs
 node tooling/whale-island/verify_render.mjs
 ```

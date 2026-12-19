@@ -1,5 +1,5 @@
 // The words and numbers of the run-information layers
-// (live activity, turn footnote, trajectory rows), derived from DSH turn
+// (live activity, turn footnote, trajectory rows), derived from KH Go turn
 // traces. Timing semantics follow the official trajectory view (TTFT from
 // step start to first token; work in progress has no invented end).
 
@@ -18,9 +18,9 @@ import 'turn_summary.dart';
 export '../../state/run_activity.dart';
 
 // -----------------------------------------------------------------------------
-// 时长与金额
+// Duration and amount
 
-/// 静态时长:`0.3 秒`、`4.2 秒`、`47 秒`、`1 分 05 秒`、`1 小时 02 分`。
+/// Static durations: `0.3 s`, `4.2 s`, `47 s`, `1 min 05 s`, `1 h 02 min`.
 String formatSpan(Duration d) {
   final ms = d.inMilliseconds;
   if (ms < 0) return appL10n.activitySpanZero;
@@ -38,7 +38,7 @@ String formatSpan(Duration d) {
   return appL10n.activitySpanHoursMinutes(minutes ~/ 60, (minutes % 60).toString().padLeft(2, '0'));
 }
 
-/// 走动的计时:`0:07`、`12:45`、`1:02:05`。
+/// Running timer: `0:07`, `12:45`, `1:02:05`.
 String formatClock(Duration d) {
   final total = d.isNegative ? 0 : d.inSeconds;
   final h = total ~/ 3600;
@@ -47,27 +47,27 @@ String formatClock(Duration d) {
   return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
 }
 
-/// 已知单价的路由;没有就是 null(界面不显示金额,见 [knownPricing])。
+/// Routes with a known unit price; null if none (the UI doesn't show amounts, see [knownPricing]).
 TokenPricing? pricingFor(String? provider, String? model) {
   if (provider == null || model == null) return null;
   return knownPricing['$provider/$model'];
 }
 
-/// 一轮的估算花费:未命中缓存的输入与写入缓存按输入价,命中按命中价。
+/// Estimated cost for a turn: uncached input and cache writes at the input price, cache hits at the hit price.
 double estimateTraceCost(TraceUsage usage, TokenPricing pricing) =>
     ((usage.uncachedInput + usage.cacheWrite) * pricing.inputPerMillion +
         usage.cacheRead * pricing.cacheHitPerMillion +
         usage.output * pricing.outputPerMillion) /
     1e6;
 
-/// `约 ¥0.03`;不到一分写 `不到 ¥0.01`。
+/// `about ¥0.03`; under one cent, write `less than ¥0.01`.
 String formatCost(double amount, String currency) {
   final symbol = currency == 'USD' ? r'$' : '¥';
   if (amount < 0.01) return appL10n.activityCostUnderCent(symbol);
   return appL10n.activityCostApprox(symbol, amount.toStringAsFixed(2));
 }
 
-/// 一轮的花费估算;模型单价未知时为 null。
+/// Cost estimate for one round; null when the model unit price is unknown.
 String? turnCostLabel(TurnTrace trace) {
   final model = trace.lastModel;
   final pricing = pricingFor(model.provider, model.model);
@@ -75,11 +75,11 @@ String? turnCostLabel(TurnTrace trace) {
   return formatCost(estimateTraceCost(trace.usage, pricing), pricing.currency);
 }
 
-/// 这些回合的出字速度:模型请求的输出 token 合计 ÷ 解码时长合计。
+/// Output speed for these turns: total output tokens from model requests ÷ total decode duration.
 ///
-/// 与单步详情同一口径(首字到消息落定,[TraceSpan.decoding]);一轮里可能有
-/// 多次请求(每次工具往返后重开),传整段会话就是全程平均。测不出(没有用量
-/// 或首字时间)时为 null。
+/// Same measure as single-step details (first character to message settled, [TraceSpan.decoding]); one round may have
+/// Multiple requests (reopened after each tool round trip); passing the whole session gives the average over the entire run. If it cannot be measured (no usage
+/// or first-token time) is null.
 double? tracesTokensPerSecond(Iterable<TurnTrace> traces) {
   var output = 0;
   var decoding = 0;
@@ -96,36 +96,36 @@ double? tracesTokensPerSecond(Iterable<TurnTrace> traces) {
   return output / (decoding / 1000);
 }
 
-/// 一轮的出字速度。
+/// Text output speed per round.
 double? turnTokensPerSecond(TurnTrace trace) => tracesTokensPerSecond([trace]);
 
-/// 速度的数字部分(`117`、`8.5`),单位另写;测不出时为 null。
+/// Numeric part of speed (`117`, `8.5`); unit is written separately; null when it cannot be measured.
 ///
-/// 一位小数只到 9.9;9.95 起取整,免得 `9.99` 写成 `10.0`。
+/// One decimal place only up to 9.9; round from 9.95 onward, so `9.99` doesn't become `10.0`.
 String? speedFigure(double? speed) => speed == null
     ? null
     : speed < 9.95
     ? speed.toStringAsFixed(1)
     : speed.round().toString();
 
-/// `117 tokens/秒`;测不出时为 null。
+/// `117 tokens/sec`; null when it cannot be measured.
 String? speedText(double? speed) {
   final figure = speedFigure(speed);
   if (figure == null) return null;
   return appL10n.activityStepTokenSpeed(figure);
 }
 
-/// 一轮的 `117 tokens/秒`;测不出时为 null。
+/// A turn's `117 tokens/sec`; null when it cannot be measured.
 String? turnSpeedLabel(TurnTrace trace) => speedText(turnTokensPerSecond(trace));
 
 // -----------------------------------------------------------------------------
-// 一段轨迹叫什么
+// What is a trajectory called?
 
-/// 轨迹行的文字:标题("思考"/"运行"),可选的摘要(命令、路径)。
+/// Trace row text: title ("Thinking"/"Running"), optional summary (command, path).
 typedef SpanLabel = ({String title, String detail, bool detailIsCode});
 
-/// 工具调用的展示视图:优先用列表里真实的那一项(带结果、状态),
-/// 没有就按参数现拼一个。
+/// Display view for a tool call: prefer the real item in the list (with result and status),
+/// If none, build one from the parameters.
 ToolView viewOfSpan(TraceSpan span, [ToolChatItem? item]) {
   final callId = span.callId ?? 'span${span.seq}';
   final tool =
@@ -176,7 +176,7 @@ SpanLabel spanLabel(TraceSpan span, [ToolChatItem? item]) {
   }
 }
 
-/// 轨迹表的一行:一段,或同一步里 ≥ 3 次连续工具调用折成的一组。
+/// A row in the trace table: one segment, or a group of ≥ 3 consecutive tool calls in the same step collapsed together.
 sealed class TrajectoryRow {
   const TrajectoryRow();
   DateTime get start;
@@ -204,7 +204,7 @@ final class SpanGroupRow extends TrajectoryRow {
   final DateTime end;
 }
 
-/// 轨迹行:同一步里连续 ≥ [toolGroupThreshold] 次、都已结束的工具调用折成一组。
+/// Trace row: consecutive tool calls in the same step, ≥ [toolGroupThreshold] times, all finished, are folded into one group.
 List<TrajectoryRow> trajectoryRows(TurnTrace trace) {
   final rows = <TrajectoryRow>[];
   var run = <TraceSpan>[];
@@ -234,18 +234,18 @@ List<TrajectoryRow> trajectoryRows(TurnTrace trace) {
   return rows;
 }
 
-/// 一组工具调用的摘要("执行 2 条命令 · 读了 3 个文件")。
+/// Summary of a group of tool calls ('Ran 2 commands · Read 3 files').
 String groupLabel(List<TraceSpan> spans, Map<String, ToolChatItem> tools) =>
     summarizeTools([for (final span in spans) tools[span.callId] ?? viewOfSpan(span).item]).label;
 
-/// 列表里的工具调用,按 callId。
+/// Tool calls in the list, by callId.
 Map<String, ToolChatItem> toolsById(List<ChatItem> items) => {
   for (final item in items)
     if (item is ToolChatItem) item.callId: item,
 };
 
 // -----------------------------------------------------------------------------
-// 此刻在做什么
+// What are you doing right now
 
 /// [runActivityOf] of a conversation, worked out once per chat update for the
 /// activity strip and the pet alike. Its titles are in the language of the
@@ -254,8 +254,8 @@ final runActivityProvider = Provider.autoDispose.family<RunActivity?, String>(
   (ref, sessionId) => ref.watch(chatProvider(sessionId).select(runActivityOf)),
 );
 
-/// 生成中的这一刻在做什么:正在停止 > 等你 > 正在跑的工具 > 正在流的回复 /
-/// 推理 > 重试 > 等首字。
+/// What is happening at this generation moment: stopping > waiting for you > running tool > streaming reply /
+/// Reasoning > retry > wait for first token.
 RunActivity? runActivityOf(ChatState s) {
   if (!s.running) return null;
   if (s.stopping) {
@@ -411,7 +411,7 @@ RunActivity? runActivityOf(ChatState s) {
   return make(ActivityKind.waiting, appL10n.activityThinkingNow, since: model?.start ?? trace?.start);
 }
 
-/// 正在压缩上下文时活动条的内容(轮次外手动 `/compact` 也算)。
+/// Content of the activity bar while context is being compacted (manual `/compact` outside a turn also counts).
 RunActivity compactionActivity(ChatState s, DateTime since) {
   final todos = s.running ? s.todos ?? const <TodoItem>[] : const <TodoItem>[];
   return RunActivity(
@@ -425,7 +425,7 @@ RunActivity compactionActivity(ChatState s, DateTime since) {
   );
 }
 
-/// 这一轮最新的那条有正文的回复里写的 `⏵` 自述;那条没写就是没有。
+/// The `⏵` self-description written in this turn's latest reply with body text; if that reply doesn't write one, there is none.
 String? narrationOf(List<ChatItem> items) {
   for (final item in items.reversed) {
     if (item is UserChatItem) return null;
@@ -436,7 +436,7 @@ String? narrationOf(List<ChatItem> items) {
   return null;
 }
 
-/// 最近结束的一段如果是工具,就是它(模型请求紧跟在它后面)。
+/// If the most recently finished segment is a tool, it's this one (the model request follows immediately after).
 AfterTool? _afterTool(List<TraceSpan> spans, List<ChatItem> items) {
   TraceSpan? last;
   for (final span in spans) {
@@ -456,7 +456,7 @@ AfterTool? _afterTool(List<TraceSpan> spans, List<ChatItem> items) {
   return (name: last.toolName ?? '', command: view.command, failed: last.failed);
 }
 
-/// 活动条用的短动词:跑 / 读 / 改 / 写 / 搜 / 找……
+/// Short verbs used by the activity bar: run / read / edit / write / search / find...
 String toolVerb(ToolChatItem tool, ToolView view) {
   return switch (toolKindOf(tool)) {
     ToolKind.command => appL10n.activityVerbRun,

@@ -36,9 +36,9 @@ internal object PhonePromptUi {
         PromptKind.HANDOFF -> R.string.phone_prompt_handoff_title
     })
 
-    /** The card's title: a handoff behind a hard rule names the rule (「密码和验证码需要你来输入」). */
+    /** The card's title: a handoff behind a hard rule names the rule ( "Passwords and verification codes need to be entered by you"). */
     fun title(ctx: Context, content: PromptContent): String =
-        content.cause?.let { "DSH Go · " + handoffCause(ctx, it) } ?: title(ctx, content.kind)
+        content.cause?.let { "KH Go · " + handoffCause(ctx, it) } ?: title(ctx, content.kind)
 
     fun handoffCause(ctx: Context, cause: HandoffCause): String = AppStrings.get(ctx, when (cause) {
         HandoffCause.SECRET -> R.string.overlay_handoff_secret
@@ -159,7 +159,7 @@ internal object PhonePromptUi {
     }
 
     /**
-     * 在主屏接手: moves the app kept on the background screen to the main screen. The card stays,
+     * Take over on the main screen: moves the app kept on the background screen to the main screen. The card stays,
      * so Continue still ends the handoff; the button reports the move and then steps aside.
      */
     private fun takeOverButton(ctx: Context, p: PromptPresentation, takeover: HandoffTakeover, armedAt: Long, main: Handler,

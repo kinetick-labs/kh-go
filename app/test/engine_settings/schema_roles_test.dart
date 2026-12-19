@@ -103,7 +103,7 @@ void main() {
 
   testWidgets('radio role remains native choice chips', (tester) async {
     await openRole(tester, 'mode', 'auto');
-    expect(find.text('自动'), findsOneWidget);
+    expect(find.text('Auto'), findsOneWidget);
     expect(find.text('manual'), findsOneWidget);
   });
 

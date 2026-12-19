@@ -134,9 +134,9 @@
             "idle"
           ]
         },
-        "author": "作者",
-        "license": "作者许可",
-        "source": "作者原创说明"
+        "author": "Author",
+        "license": "Author license",
+        "source": "Original work by the author"
       },
       "marketValid": true,
       "parserValid": true,
@@ -1092,8 +1092,8 @@
             "idle"
           ]
         },
-        "author": "作者",
-        "license": "作者许可",
+        "author": "Author",
+        "license": "Author License",
         "source": "\u001c"
       },
       "parserValid": true,
@@ -1140,8 +1140,8 @@
             "idle"
           ]
         },
-        "author": "作者",
-        "license": "作者许可",
+        "author": "Author",
+        "license": "Author License",
         "source": "﻿"
       },
       "parserValid": true,

@@ -1,6 +1,6 @@
 // The settings hub's overview card on a phone without the on-device runtime
 // that works through a remote host: nothing here to sign in to, so the card
-// shows the host instead of 「登录 DeepSeek 账号 / 或填写 API Key」.
+// shows the host instead of "Log in to DeepSeek account / or enter API Key".
 //
 //   flutter test --update-goldens test/settings/settings_overview_remote_test.dart
 
@@ -58,15 +58,15 @@ Future<void> _pump(WidgetTester tester, List<Override> overrides) async {
 void main() {
   testWidgets('no runtime, remote host: the card is the host', (tester) async {
     await _pump(tester, _overrides());
-    expect(find.text('实验室服务器'), findsOneWidget);
-    expect(find.text('远程主机 · 已连接'), findsOneWidget);
-    expect(find.text('登录 DeepSeek 账号'), findsNothing);
-    expect(find.text('或填写 API Key'), findsNothing);
-    expect(find.bySemanticsLabel('远程主机：实验室服务器，已连接'), findsOneWidget);
+    expect(find.text('Lab server'), findsOneWidget);
+    expect(find.text('Remote host · Connected'), findsOneWidget);
+    expect(find.text('Sign in to DeepSeek'), findsNothing);
+    expect(find.text('Or add an API key'), findsNothing);
+    expect(find.bySemanticsLabel('Remote host: Lab server, Connected'), findsOneWidget);
     // The engine line stays: it is where the runtime gets installed.
-    expect(find.text('本机引擎 · 未安装'), findsOneWidget);
+    expect(find.text('Local engine · Not installed'), findsOneWidget);
 
-    await tester.tap(find.text('实验室服务器'));
+    await tester.tap(find.text('Lab server'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(RemoteScreen), findsOneWidget);
@@ -74,25 +74,25 @@ void main() {
 
   testWidgets('no runtime, remote host, API Key saved: still the host', (tester) async {
     await _pump(tester, _overrides(settings: const AppSettings(loaded: true, apiKey: 'sk-0123456789abcdef')));
-    expect(find.text('实验室服务器'), findsOneWidget);
+    expect(find.text('Lab server'), findsOneWidget);
     expect(find.text('DeepSeek API Key'), findsNothing);
   });
 
   testWidgets('a link that failed reads as such', (tester) async {
     await _pump(tester, _overrides(link: HostLinkPhase.failed));
-    expect(find.text('远程主机 · 连接失败'), findsOneWidget);
+    expect(find.text('Remote host · Couldn’t connect'), findsOneWidget);
   });
 
-  testWidgets('no runtime, still on 本机: sign-in as before', (tester) async {
+  testWidgets('no runtime, still on local device: sign-in as before', (tester) async {
     await _pump(tester, _overrides(host: HostRef.local));
-    expect(find.text('登录 DeepSeek 账号'), findsOneWidget);
-    expect(find.text('实验室服务器'), findsNothing);
+    expect(find.text('Sign in to DeepSeek'), findsOneWidget);
+    expect(find.text('Lab server'), findsNothing);
   });
 
   testWidgets('runtime installed, remote host: sign-in as before', (tester) async {
     await _pump(tester, _overrides(runtime: runningStatus));
-    expect(find.text('登录 DeepSeek 账号'), findsOneWidget);
-    expect(find.text('实验室服务器'), findsNothing);
+    expect(find.text('Sign in to DeepSeek'), findsOneWidget);
+    expect(find.text('Lab server'), findsNothing);
   });
 
   goldenBoth('settings_remote_only', () => const SettingsScreen(), overrides: _overrides);

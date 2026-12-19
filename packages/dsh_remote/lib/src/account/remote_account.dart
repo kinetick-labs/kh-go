@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Account sign-in, device identity, Host directory/pinning and connect.
@@ -99,7 +99,7 @@ class RemoteHost {
   final String platform;
   final bool online;
 
-  /// DSH (Harness) version running on the Host, when reported.
+  /// KH Go (Harness) version running on the Host, when reported.
   final String? harnessVersion;
 
   /// ds-harness-remote plugin version on the Host.
@@ -372,7 +372,7 @@ class RemoteAccount {
   RemoteAccount({
     required SecretStore secrets,
     Object? serverUrl,
-    this.deviceName = 'DSH App',
+    this.deviceName = 'KH Go App',
     this.platform = 'dsh-app-android',
     this.clientVersion = '0.1.0',
     HttpClient? httpClient,
@@ -1409,7 +1409,7 @@ class RemoteAccount {
           RemoteFailure(
             'HARNESS_VERSION_INCOMPATIBLE',
             v1
-                ? 'The Host runs a pre-0.1.5 DSH (Session format v1); this client needs DSH 0.2.x (Session V3).'
+                ? 'The Host runs a pre-0.1.5 KH Go (Session format v1); this client needs KH Go 0.2.x (Session V3).'
                 : 'The Host exposes no Typert Remote carrier (harness.remote.v3); update its ds-harness-remote plugin.',
             retryable: false,
           ),

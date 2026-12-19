@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 String _page(String prefix, int id, String label) =>
     '屏幕 $prefix$id · ${prefix == 'b' ? '后台屏 · ' : ''}Example · 竖屏 · 键盘收起 · 共 2 项\n'
-    '顶部\n  [1] 文本 $label\n列表 [2] 可下滑\n（树扫描完整；已读元素全列出）';
+    '顶部\n  [1] Text $label\n列表 [2] Can scroll down\n（树扫描完整；已读元素全列出）';
 
 PhoneOperatorToolOutput _reply(
   String action,
@@ -78,12 +78,12 @@ void main() {
         request: (_, input, _) {
           inputs.add(jsonDecode(input) as Map<String, Object?>);
           return Stream.value(
-            inputs.length == 1 ? '${jsonEncode(command)}\n' : '{"done":true,"evidence":["[1] 文本 Completed"]}\n',
+            inputs.length == 1 ? '${jsonEncode(command)}\n' : '{"done":true,"evidence":["[1] Text Completed"]}\n',
           );
         },
       );
       expect(result.completed, isTrue);
-      expect(result.evidence, ['  [1] 文本 Completed']);
+      expect(result.evidence, ['  [1] Text Completed']);
       expect(result.confirmedActions, ['collect']);
       expect(result.collected, ['public collected row']);
       expect(result.screen.text, _page(prefix, 2, 'Completed'));
@@ -92,9 +92,9 @@ void main() {
       expect(inputs.last['warnings'], isA<List>());
       final notices = (inputs.last['warnings'] as List).cast<String>();
       for (final field in ['timeout_ms', 'max_pages']) {
-        expect(notices.join(), contains('$field 从'));
+        expect(notices.join(), contains('$field adjusted from'));
       }
-      expect(notices.join(), contains('已忽略'));
+      expect(notices.join(), contains('Ignored'));
       for (final notice in notices) {
         expect(result.message, contains(notice));
       }
@@ -132,7 +132,7 @@ void main() {
         timeBudget: const Duration(seconds: 2),
         request: (_, _, _) => Stream.value(
           finish
-              ? '{"done":true,"evidence":["[1] 文本 Completed"],"extra":"PRIVATE"}\n'
+              ? '{"done":true,"evidence":["[1] Text Completed"],"extra":"PRIVATE"}\n'
               : '{"handoff":"Stop here","extra":"PRIVATE"}\n',
         ),
         execute: (_, screen, _) async {
@@ -141,7 +141,7 @@ void main() {
         },
       );
       expect(result.completed, finish);
-      expect(result.message, contains('plan：已忽略 1 个未知字段'));
+      expect(result.message, contains('plan: Ignored 1 unknown fields'));
       expect(result.message, isNot(contains('PRIVATE')));
       expect(result.confirmedActions, isEmpty);
       expect(calls, 0);
@@ -170,8 +170,8 @@ void main() {
       execute: adapter.execute,
     );
     expect(result.completed, isFalse);
-    expect(result.message, contains('timeout_ms 从 0 调整为 1'));
-    expect(result.message, contains('勿重试'));
+    expect(result.message, contains('timeout_ms adjusted from 0 to 1'));
+    expect(result.message, contains('do not retry'));
     expect(result.confirmedActions, isEmpty);
     expect(calls, 1);
     expect(requests, 1);
@@ -197,7 +197,7 @@ void main() {
         return Stream.value(
           inputs.length == 1
               ? '{"do":"tap","on":{"screen":"s1","id":1},"timeout_ms":0,"extra":"PRIVATE"}\n'
-              : '{"done":true,"evidence":["[1] 文本 Completed"]}\n',
+              : '{"done":true,"evidence":["[1] Text Completed"]}\n',
         );
       },
       execute: (_, screen, _) async {
@@ -210,10 +210,10 @@ void main() {
     expect(actions, 0);
     expect(inputs, hasLength(2));
     expect(result.confirmedActions, ['open']);
-    expect(result.evidence, ['  [1] 文本 Completed']);
+    expect(result.evidence, ['  [1] Text Completed']);
     expect(inputs.last['warnings'], isA<List>());
     final notices = (inputs.last['warnings'] as List).cast<String>();
-    expect(notices.join(), contains('timeout_ms 从 0 调整为 1'));
+    expect(notices.join(), contains('timeout_ms adjusted from 0 to 1'));
     expect(notices.join(), contains('["extra"]'));
     for (final notice in notices) {
       expect(result.message, contains(notice));
@@ -274,7 +274,7 @@ void main() {
     for (final trailing in [false, true]) {
       var actions = 0, requests = 0;
       Stream<String> response() async* {
-        yield '{"done":true,"evidence":["[1] 文本 Completed"],"extra":"PRIVATE"}\n';
+        yield '{"done":true,"evidence":["[1] Text Completed"],"extra":"PRIVATE"}\n';
         if (trailing) {
           yield '{"do":"key","key":"back"}\n';
         } else {
@@ -300,7 +300,7 @@ void main() {
       expect(result.completed, isFalse);
       expect(result.evidence, isEmpty);
       expect(result.confirmedActions, isEmpty);
-      expect(result.message, contains('计划调整：\nplan：已忽略 1 个未知字段（["extra"]）'));
+      expect(result.message, contains('Plan adjustment:\nplan: Ignored 1 unknown fields (["extra"])'));
       expect(result.message, isNot(contains('PRIVATE')));
       expect(requests, 1);
       expect(actions, 0);
@@ -356,7 +356,7 @@ void main() {
               inputs.length == 1
                   ? '{"do":"key","key":"back"}\n'
                   : mode == 'done'
-                  ? '{"done":true,"evidence":["[1] 文本 Completed"]}\n'
+                  ? '{"done":true,"evidence":["[1] Text Completed"]}\n'
                   : '{"handoff":"Review current result"}\n',
             );
           },
@@ -385,7 +385,7 @@ void main() {
       [1],
       ['notice', null],
       {'unexpected': true},
-      ['[1] 文本 Invented'],
+      ['[1] Text Invented'],
     ]) {
       final adapter = PhoneOperatorLegacy(
         supportsRun: true,
@@ -400,7 +400,7 @@ void main() {
         timeBudget: const Duration(seconds: 2),
         execute: adapter.execute,
         request: (_, _, _) => Stream.value(
-          '{"do":"read"}\n{"done":true,"evidence":["[1] 文本 ${inventsEvidence ? 'Invented' : 'Completed'}"]}\n',
+          '{"do":"read"}\n{"done":true,"evidence":["[1] Text ${inventsEvidence ? 'Invented' : 'Completed'}"]}\n',
         ),
       );
       expect(result.completed, !inventsEvidence);
@@ -408,10 +408,10 @@ void main() {
       expect(result.screen.text, _page('s', 2, 'Completed'));
       if (inventsEvidence) {
         expect(result.evidence, isEmpty);
-        expect(result.reason, contains('缺少完成证据'));
-        expect(result.message, contains('计划调整：\n[1] 文本 Invented'));
+        expect(result.reason, contains('lacks completion evidence'));
+        expect(result.message, contains('Plan adjustment:\n[1] Text Invented'));
       } else {
-        expect(result.message, isNot(contains('计划调整：')));
+        expect(result.message, isNot(contains('Plan adjustment:')));
       }
     }
   });

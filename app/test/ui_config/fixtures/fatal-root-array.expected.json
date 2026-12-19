@@ -5,7 +5,7 @@
     {
       "pointer": "",
       "kind": "fatal",
-      "message": "顶层必须是对象"
+      "message": "Top level must be an object"
     }
   ]
 }

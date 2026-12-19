@@ -223,7 +223,7 @@ class NativeIssue {
   int get hashCode => Object.hash(pointer, message, code);
 
   @override
-  String toString() => pointer.isEmpty ? message : '$pointer：$message';
+  String toString() => pointer.isEmpty ? message : '$pointer: $message';
 }
 
 /// The app's words for a protocol issue or error [code] (§3.2, §3.3).
@@ -953,7 +953,7 @@ class NativePlugin {
   /// The bridge's and the app's findings.
   final List<NativeIssue> issues;
 
-  /// Surfaces it shows something on (the switches in 设置).
+  /// Surfaces it shows something on (the switches in Settings).
   final Set<NativeSurface> declared;
 
   /// Capabilities it declares (`audio`, `voice`, `micro`, `overlay`, `files`,
@@ -1125,7 +1125,7 @@ class NativeContributions {
 /// - A plugin whose state isn't `ok` shows nothing (its issues stay).
 /// - Entries that aren't `ready` are left out.
 /// - Second line of limits: 2 buttons a plugin, labels 10 / 12, 4 panels,
-///   panel titles 16, only the 对话详情 and 全部功能 placements.
+///   panel titles 16, only the Conversation Details and All Features placements.
 /// - v1.2: a button that `requires` a capability shows only when [features]
 ///   (what this app supports now) has it.
 NativeContributions nativeContributionsFrom(DshGoContributions raw, {Set<String> features = const {}}) {

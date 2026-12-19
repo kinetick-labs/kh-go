@@ -1,4 +1,4 @@
-// The inline reference chip (after DSH's `ReferenceChip`: file / folder /
+// The inline reference chip (after KH Go's `ReferenceChip`: file / folder /
 // conversation icon + label), shared by the composer and the sent bubble, and
 // the bubble's text with chips in it.
 
@@ -9,13 +9,13 @@ import '../../theme/app_icons.dart';
 import '../secret_mask.dart';
 import 'mention_syntax.dart';
 
-/// 行内引用签:图标 + 名字,很淡的中性底,和一行文字同高。
+/// Inline reference chip: icon + name, very faint neutral background, same height as one line of text.
 ///
 /// ```
-/// 看看 ( ▤ main.dart ) 为什么报错
+/// See why ( ▤ main.dart) reports an error
 /// ```
 ///
-/// 图标是主色的小线性图标,名字是正文色;太长的名字截断。
+/// The icon is a small line icon in the primary color, and the name is in the body text color; names that are too long are truncated.
 class MentionChip extends StatelessWidget {
   const MentionChip({super.key, required this.kind, required this.label, this.style});
 
@@ -97,9 +97,9 @@ class MentionChip extends StatelessWidget {
   }
 }
 
-/// 已发送消息的文字:引用画成 [MentionChip],其余照常。
+/// Text of a sent message: mentions are drawn as [MentionChip], the rest as usual.
 ///
-/// 含凭据的消息整段交给 [SecretText](遮挡优先,不画签)。
+/// Messages containing credentials are passed whole to [SecretText] (masking takes priority; no signature is drawn).
 class ReferenceText extends StatelessWidget {
   const ReferenceText(this.text, {super.key, required this.style, this.interactive = false});
 

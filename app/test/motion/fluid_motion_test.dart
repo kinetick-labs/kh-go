@@ -653,40 +653,40 @@ void main() {
       );
 
       testWidgets('the old text fades out under the new, then is gone', (tester) async {
-        await tester.pumpWidget(swap('本机', fluid: true));
-        await tester.pumpWidget(swap('生成中', fluid: true));
+        await tester.pumpWidget(swap('Local', fluid: true));
+        await tester.pumpWidget(swap('Generating', fluid: true));
         await tester.pump(const Duration(milliseconds: 60));
-        expect(find.text('本机'), findsOneWidget);
-        expect(find.text('生成中'), findsOneWidget);
+        expect(find.text('Local'), findsOneWidget);
+        expect(find.text('Generating'), findsOneWidget);
         await tester.pumpAndSettle();
-        expect(find.text('本机'), findsNothing);
-        expect(find.text('生成中'), findsOneWidget);
+        expect(find.text('Local'), findsNothing);
+        expect(find.text('Generating'), findsOneWidget);
       });
 
       testWidgets('is the text alone on the standard tier', (tester) async {
-        await tester.pumpWidget(swap('本机', fluid: false));
-        await tester.pumpWidget(swap('生成中', fluid: false));
-        expect(find.text('本机'), findsNothing);
+        await tester.pumpWidget(swap('Local', fluid: false));
+        await tester.pumpWidget(swap('Generating', fluid: false));
+        expect(find.text('Local'), findsNothing);
         expect(find.byType(AnimatedSwitcher), findsNothing);
       });
     });
 
     group('FluidFadeIn', () {
-      Widget fade({required bool fluid}) => shell(const FluidFadeIn(child: Text('对话')), fluid: fluid);
+      Widget fade({required bool fluid}) => shell(const FluidFadeIn(child: Text('Chat')), fluid: fluid);
 
       testWidgets('fades in once and leaves no layer behind', (tester) async {
         await tester.pumpWidget(fade(fluid: true));
         await tester.pump(const Duration(milliseconds: 50));
-        final during = tester.widget<Opacity>(find.ancestor(of: find.text('对话'), matching: find.byType(Opacity)).first);
+        final during = tester.widget<Opacity>(find.ancestor(of: find.text('Chat'), matching: find.byType(Opacity)).first);
         expect(during.opacity, inExclusiveRange(0, 1));
         await tester.pumpAndSettle();
-        final after = tester.widget<Opacity>(find.ancestor(of: find.text('对话'), matching: find.byType(Opacity)).first);
+        final after = tester.widget<Opacity>(find.ancestor(of: find.text('Chat'), matching: find.byType(Opacity)).first);
         expect(after.opacity, 1);
       });
 
       testWidgets('is the child alone on the standard tier', (tester) async {
         await tester.pumpWidget(fade(fluid: false));
-        expect(find.ancestor(of: find.text('对话'), matching: find.byType(TweenAnimationBuilder<double>)), findsNothing);
+        expect(find.ancestor(of: find.text('Chat'), matching: find.byType(TweenAnimationBuilder<double>)), findsNothing);
       });
     });
 
@@ -720,7 +720,7 @@ void main() {
       test('a capped count is worth more than the digits it shows', () {
         expect(rollingCountValue('99+'), 100);
         expect(rollingCountValue('99'), 99);
-        expect(rollingCountValue('新'), isNull);
+        expect(rollingCountValue('new'), isNull);
       });
 
       testWidgets('is plain text at once on the standard tier', (tester) async {

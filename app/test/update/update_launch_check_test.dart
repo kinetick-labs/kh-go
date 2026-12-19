@@ -48,7 +48,7 @@ String _release(String version) => jsonEncode({
 
 Future<ProviderContainer> _mount(WidgetTester tester, FakeHttp http, DateTime Function() clock) async {
   // Keep a known offer in preferences so startup doesn't need filesystem I/O.
-  SharedPreferences.setMockInitialValues({'update_latest': _release('1.2.0')});
+  SharedPreferences.setMockInitialValues({'update_auto_check': true, 'update_latest': _release('1.2.0')});
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   addTearDown(() {
     if (tester.binding.lifecycleState == AppLifecycleState.paused) _foreground(tester);
@@ -107,9 +107,9 @@ void main() {
     expect(container.read(appUpdateProvider).checkFailure, isNull);
     expect(container.read(appUpdateProvider).check, UpdateCheckPhase.available);
     expect(sheet, findsOneWidget);
-    expect(find.text('DSH 1.2.0'), findsOneWidget);
+    expect(find.text('KH Go 1.2.0'), findsOneWidget);
 
-    await tester.tap(find.text('稍后'));
+    await tester.tap(find.text('Later'));
     await tester.pumpAndSettle();
     expect(sheet, findsNothing);
     expect(container.read(appUpdateProvider).hasUpdate, isTrue);
@@ -131,7 +131,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(http.urls, [_manifest, _manifest]);
     expect(sheet, findsOneWidget);
-    expect(find.text('DSH 1.3.0'), findsOneWidget);
+    expect(find.text('KH Go 1.3.0'), findsOneWidget);
   });
 
   testWidgets('a check finishing in the background keeps the offer without opening a sheet', (tester) async {

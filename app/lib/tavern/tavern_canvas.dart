@@ -1,10 +1,10 @@
-// 整页画布 (docs/design/roleplay.md; the
+// Full-page canvas (docs/design/roleplay.md; the
 // roadmap's level 2): the whole story in one web page, its DOM built the way
 // SillyTavern builds it (#chat > .mes[mesid] > .mes_block > .mes_text), so a
 // card's CSS that reaches across messages (#chat .mes …) takes, and ST's own
 // colour variables (--SmartThemeQuoteColor …) carry the story's colours.
 // Messages arrive as JSON through our script; the page itself is loaded once.
-// A card's scripts run in it, with 酒馆助手's helpers (variables, messages,
+// A card's scripts run in it, with Tavern Helper's helpers (variables, messages,
 // events, floors, toastr) answered through dsh.call. Component
 // tags (<dsh-letter>…, roleplay-ui §5) are Web Components here, with parts
 // and --dsh-* variables a card's CSS may restyle.
@@ -149,7 +149,7 @@ String _escape(String text) =>
 final _inlineMarkup = RegExp(r'''<(?:[^<>"']|"[^"]*"|'[^']*')*>''');
 
 /// What is said, as ST marks it: the quote marks kept, inside a <q>.
-final _said = RegExp('"[^"\\n]*"|\u201C[^\u201D\\n]*\u201D|\u00AB[^\u00BB\\n]*\u00BB|「[^」\\n]*」|『[^』\\n]*』|＂[^＂\\n]*＂');
+final _said = RegExp('"[^"\\n]*"|\u201C[^\u201D\\n]*\u201D|\u00AB[^\u00BB\\n]*\u00BB| "[^" \\n]*" | "[^" \\n]*" |＂[^＂\\n]*＂');
 final _strong = RegExp(r'\*\*(?!\s)([^*\n]+?)(?<!\s)\*\*');
 final _em = RegExp(r'(?<![*\w])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![*\w])');
 final _emUnderscore = RegExp(r'(?<![\w_])_(?![\s_])([^_\n]+?)(?<!\s)_(?![\w_])');
@@ -327,14 +327,14 @@ const tavernToastMax = 300;
 /// The page the canvas loads once: ST's structure and colour variables, the
 /// story's size and colours, and our script (allowed by [nonce]) that draws
 /// what render()/stream() hand it and reports a long press on a message to
-/// the `DshTavern` channel. [noScripts] and [offline] are 酒馆设置 › 安全's
+/// the `DshTavern` channel. [noScripts] and [offline] are Tavern settings › Security's
 /// choices, as for islands. [libraries] are put in first, for card scripts.
 /// [themeCss] (an ST theme's custom CSS) comes after our styles, so it wins
 /// where both say something, as it does in ST. The chat's scripts come later
 /// (dsh.setScripts), each run in a hidden frame once the story is drawn; not
 /// when scripts do not run.
 /// [card] (its fields) and [characterId] are the chat's character, for the
-/// scripts that ask about it; none for a group. [lowPower] is 省电渲染
+/// scripts that ask about it; none for a group. [lowPower] is power-saving rendering
 /// ([tavernCalmJs]); [perf] the frame log ([tavernPerfJs]). [page] is which
 /// document this is to the app: every message the page sends carries it.
 String tavernCanvasDocument({
@@ -441,7 +441,7 @@ $preload
 (function(){
   var chat=document.getElementById('chat');
   var userLabel=${_inScript(userLabel)};
-  // A card's scripts: off with 酒馆设置 › 安全 › 不运行卡的脚本 (the page's
+  // A card's scripts: off with Tavern settings › Security › Do not run card scripts (the page's
   // policy would refuse them too). Never given this page's own nonce.
   var runScripts=${!noScripts},running=Promise.resolve();
   function inert(s){var t=(s.getAttribute('type')||'').trim().toLowerCase();return t!==''&&!/^(text|application)[/](java|ecma)script\$|^module\$/.test(t);}
@@ -501,7 +501,7 @@ $tavernOffscreenJs
 $tavernScopeJs
   dshWatchStyles(chat);
   var sight=dshOffscreen();
-  // 省电渲染: each newly drawn piece's styles calmed.
+  // Power-saving rendering: each newly drawn piece's styles calmed.
   var lowPower=$lowPower,webKitTextZoom=$webKitTextZoom;
 ${lowPower ? '$tavernCalmJs  dshCalm();' : ''}
   function nearBottom(){return window.innerHeight+window.scrollY>=document.body.scrollHeight-80;}
@@ -807,7 +807,7 @@ $tavernFontStylesJs
 $tavernPrepareFontStylesJs
   dsh.prepareFrontFonts=function(doc){dshPrepareFontStyles(doc,$offline);};
   dsh.loadFrontFonts=function(doc){dshLoadFontStyles(doc,$offline);};
-  // Card scripts' synchronous getters (酒馆助手's shape, P2 §4.3): a copy of
+  // Card scripts' synchronous getters (Tavern Helper's shape, P2 §4.3): a copy of
   // what the engine had at the snapshot, written through with dsh.call. A
   // write reads back at once, then settles to what the engine kept, or back
   // to that if it was refused; only the latest write to a scope counts.
@@ -878,7 +878,7 @@ $tavernPrepareFontStylesJs
   // anything else about the path — a message gone or moved, a revision this
   // copy did not come from — is read afresh as a new snapshot.
   var loaded=false,lastSeq=0,pathRev=null,held=[];
-  function sameRef(a,b){return !!a&&!!b&&a.chatId===b.chatId&&a.nodeId===b.nodeId;}
+  function sameRef(a,b){return!!a&&!!b&&a.chatId===b.chatId&&a.nodeId===b.nodeId;}
   function setVar(v){
     var t=v.target||{};
     if(t.scope!=='message'){var k=varKey(t),e=vars[k]||(vars[k]={seq:0});e.target=t;e.version=v.version;e.value=v.value;return;}
@@ -914,7 +914,7 @@ $tavernPrepareFontStylesJs
     if(typeof d.seq!=='number'||d.seq<=lastSeq)return;
     lastSeq=d.seq;
     var x=d.delta;if(!x)return;
-    // The engine's resources (books, presets, regexes…) changed, the path
+    // The engine's resources (books, presets, regexes...) changed, the path
     // or not.
     adoptResources(x.resourceRefs);
     if(x.baseRevision!==pathRev||(x.removedRefs||[]).length){reload();return;}
@@ -999,7 +999,7 @@ $tavernPrepareFontStylesJs
   };
   if(!window.getVariables)window.getVariables=getVariables;
   if(!window.replaceVariables)window.replaceVariables=dsh.scripts.replaceVariables;
-  // The rest of 酒馆助手's variable writes, as its public page describes them
+  // The rest of Tavern Helper's variable writes, as its public page describes them
   // (read, change, replace): each a Promise of what the engine kept, failed
   // if the engine refused. The page leaves merge depth open; here objects
   // merge all the way down and arrays and other values are replaced whole.
@@ -1040,7 +1040,7 @@ $tavernPrepareFontStylesJs
    ['insertVariables',insertVariables],['deleteVariable',deleteVariable]].forEach(function(f){
     var w=watched(f[1]);dsh.scripts[f[0]]=w;if(!window[f[0]])window[f[0]]=w;
   });
-  // getChatMessages(range, option) as 酒馆助手's public page gives it:
+  // getChatMessages(range, option) as Tavern Helper's public page gives it:
   // synchronous, from this page's copy; floors numbered along the whole
   // chosen path before any filter; a floor number, 'a-b', negative from the
   // end, or {{lastMessageId}}; only floors that exist, ascending. A floor
@@ -1083,7 +1083,7 @@ $tavernPrepareFontStylesJs
   }
   dsh.scripts.getChatMessages=getChatMessages;
   if(!window.getChatMessages)window.getChatMessages=getChatMessages;
-  // Floors (酒馆助手's getLastMessageId, getCurrentMessageId, getIframeName and
+  // Floors (Tavern Helper's getLastMessageId, getCurrentMessageId, getIframeName and
   // getMessageId, as its public page gives them), numbered as
   // getChatMessages numbers them; a message is found by its node, a swipe's
   // too. The page leaves an empty chat open: -1 here, as {{lastMessageId}}.
@@ -1097,7 +1097,7 @@ $tavernPrepareFontStylesJs
     return -1;
   }
   function getLastMessageId(){return msgs.length-1;}
-  // ST numbers .mes[mesid] by floor, and cards find a floor so: once this
+  // ST numbers.mes[mesid] by floor, and cards find a floor so: once this
   // page has the path, its messages carry their true floors (a long chat is
   // drawn from partway along).
   function number(m,id){
@@ -1121,7 +1121,7 @@ $tavernPrepareFontStylesJs
       (m.swipes||[]).forEach(function(s){assign(s.ref,id);});
     }
   }
-  // Displayed messages (酒馆助手's 渲染楼层 page).
+  // Displayed messages (Tavern Helper's render floor page).
   var lastList=[];
   function displayed(id){
     if(typeof id!=='number'||id%1!==0)throw new TypeError('message_id is a floor number');
@@ -1174,7 +1174,7 @@ $tavernPrepareFontStylesJs
   [['retrieveDisplayedMessage',retrieveDisplayedMessage],['renderOneMessage',renderOneMessage],['refreshOneMessage',renderOneMessage]].forEach(function(f){
     dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];
   });
-  // SillyTavern (酒馆助手's 访问酒馆接口 page: the context ST gives its
+  // SillyTavern (Tavern Helper's Access Tavern API page: the context ST gives its
   // extensions): what this page can truly give — the chat as ST keeps it
   // (name, is_user, is_system for a hidden one, mes, its swipes and their
   // variables), fresh from this page's copy at each reading; getContext();
@@ -1217,7 +1217,7 @@ $tavernPrepareFontStylesJs
     getContext:function(){return SillyTavern;},
     getCurrentChatId:function(){var m=msgs[0];return m&&m.ref?m.ref.chatId:undefined;}
   };
-  // A Slash script, run by the engine in this chat (酒馆助手's 触发 /STScript
+  // A Slash script, run by the engine in this chat (Tavern Helper's Trigger /STScript
   // page): its pipe, or undefined when it stopped at /abort; a failure is
   // thrown.
   function triggerSlash(command){
@@ -1237,12 +1237,12 @@ $tavernPrepareFontStylesJs
   };
   Object.defineProperty(SillyTavern,'chat',{get:function(){return msgs.map(stMessage);},enumerable:true});
   Object.defineProperty(SillyTavern,'chatId',{get:function(){return SillyTavern.getCurrentChatId();},enumerable:true});
-  // The chat's character card (酒馆助手's 获取角色卡 pages): this chat's own
+  // The chat's character card (Tavern Helper's Get Character Card pages): this chat's own
   // card, by 'current', its name or its id; another character's is not on
   // this page, and is not found (getCharacter throws, getCharData gives
   // null), as the page says of one missing. A group has no one card.
   var card=$cardJson,cardId=$cardIdJson;
-  function isCurrent(n){return !!card&&(n==null||n==='current'||n===card.name||n===cardId);}
+  function isCurrent(n){return!!card&&(n==null||n==='current'||n===card.name||n===cardId);}
   function getCurrentCharacterName(){return card?card.name||null:null;}
   function getCurrentCharacterId(){return card?cardId:null;}
   function getCharacter(n){
@@ -1263,7 +1263,7 @@ $tavernPrepareFontStylesJs
       creator_notes:card.creator_notes||'',tags:card.tags||[],talkativeness:x.talkativeness!=null?x.talkativeness:0.5,
       fav:x.fav!=null?x.fav:false,data:card}));
   }
-  // The chat's regexes (酒馆助手's 获取正则 page), which getTavernRegexes
+  // The chat's regexes (Tavern Helper's Get Regexes page), which getTavernRegexes
   // hands out at once: the engine's, as of the snapshot and kept current by
   // its deliveries (adoptResources); another character's or preset's are not
   // on this page, and come back empty.
@@ -1290,7 +1290,7 @@ $tavernPrepareFontStylesJs
    ['getCharAvatarPath',getCharAvatarPath],['getTavernRegexes',getTavernRegexes]].forEach(function(f){
     dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];
   });
-  // The user's personas (酒馆助手's 获取用户人设 page), as the app tells this
+  // The user's personas (Tavern Helper's Get User Personas page), as the app tells this
   // page (dsh.setPersonas) and keeps telling it as they change. A persona
   // carries what is kept of it here — id, name, description, position (ST's
   // numbers), whether it is the default; nothing more is made up.
@@ -1343,7 +1343,7 @@ $tavernPrepareFontStylesJs
    ['getPersonaAvatarPath',getPersonaAvatarPath]].forEach(function(f){
     dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];
   });
-  // Its two players (酒馆助手's 播放音频 pages): 'bgm' music and 'ambient'
+  // Its two players (Tavern Helper's Play Audio pages): 'bgm' music and 'ambient'
   // sounds, each a list, a track it is on and settings. The lists and the
   // settings belong to the chat — the app keeps them ({type:'audio'} out,
   // dsh.setAudioState in); what is playing goes with the page.
@@ -1363,7 +1363,7 @@ $tavernPrepareFontStylesJs
   function audioItems(list){
     if(!Array.isArray(list))throw new Error('Not a list of audio');
     return list.filter(function(a){return a&&typeof a.url==='string'&&a.url!=='';})
-      .map(function(a){return {title:audioTitle(a),url:a.url};});
+.map(function(a){return {title:audioTitle(a),url:a.url};});
   }
   function audioSettle(o,s){
     s=s||{};
@@ -1536,7 +1536,7 @@ $tavernPrepareFontStylesJs
    ['getIframeName',getIframeName],['getMessageId',getMessageId]].forEach(function(f){
     dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];
   });
-  // toastr, which 酒馆助手's pages have (toastr.error(content, title)): the
+  // toastr, which SillyTavern Helper's pages have (toastr.error(content, title)): the
   // app's own notice, not drawn here. Content may be HTML; its text is what
   // shows (parsed apart from the page: nothing in it loads or runs). Each
   // call is numbered; clear and remove put away the one a call showed (what
@@ -1568,7 +1568,7 @@ $tavernPrepareFontStylesJs
     clear:clearToast,remove:clearToast,subscribe:function(){}};
   dsh.scripts.toastr=toastr;
   if(!window.toastr)window.toastr=toastr;
-  // Writing messages (酒馆助手's set/create/delete/rotateChatMessages, as its
+  // Writing messages (Tavern Helper's set/create/delete/rotateChatMessages, as its
   // public pages give them): each a Promise of nothing. The page's own field
   // names are the engine's but for four; every other field goes as written,
   // and one the engine does not know is refused there, not dropped here.
@@ -1600,15 +1600,15 @@ $tavernPrepareFontStylesJs
    ['deleteChatMessages',deleteChatMessages],['rotateChatMessages',rotateChatMessages]].forEach(function(f){
     var w=watched(f[1]);dsh.scripts[f[0]]=w;if(!window[f[0]])window[f[0]]=w;
   });
-  // Events (酒馆助手's eventOn and kin). The engine's events come with its
-  // own names (MESSAGE_RECEIVED…); tavern_events gives them, and a name in
+  // Events (Tavern Helper's eventOn and kin). The engine's events come with its
+  // own names (MESSAGE_RECEIVED...); tavern_events gives them, and a name in
   // lower case is the same event (ST writes chat_id_changed for
   // CHAT_CHANGED). An event from the engine is answered once its handlers
   // are done and every engine call made meanwhile has come back.
   var on={},inflight=[],runningListener=null;
   function evName(n){var u=String(n).toUpperCase();return u==='CHAT_ID_CHANGED'?'CHAT_CHANGED':u;}
-  // A listener already there for the event is not added again (酒馆助手's
-  // 监听和发送事件 page); first and last move it to that end.
+  // A listener already there for the event is not added again (Tavern Helper's
+  // Listening and sending events page); first and last move it to that end.
   function listen(n,fn,once,where){
     if(typeof fn!=='function')throw new TypeError('a listener is a function');
     if(callerMessage()===null)return {stop:function(){}};
@@ -1690,7 +1690,7 @@ $tavernPrepareFontStylesJs
       var value=next||{},unchanged=sameData(value,before||{});
       if(phase&&phase.seen&&sameData(value,phase.seen))return true;
       if(unchanged&&!(phase&&phase.reconcile&&phase.seen))return true;
-      changes.push([h,next,before]);return !h.once;
+      changes.push([h,next,before]);return!h.once;
     });
     changes.forEach(function(c){
       invokeListener(c[0],[clone(c[1])||{},clone(c[2])||{}]).then(function(e){
@@ -1727,7 +1727,7 @@ $tavernPrepareFontStylesJs
     // is on its way.
     var first=loaded||!loading?Promise.resolve():loading.then(null,function(){});
     var w={entries:[]};
-    // The engine's iframe-namespace events are 酒馆助手's own (js_…), never
+    // The engine's iframe-namespace events are SillyTavern Helper's own (js_...), never
     // ST's global GENERATION_STARTED / ENDED.
     var name=d.namespace==='iframe'?'js_'+String(d.name||'').toLowerCase():(d.name||'');
     first.then(function(){watching.push(w);return fire(evName(name),d.args||[],d);}).then(function(results){
@@ -1778,9 +1778,9 @@ $tavernPrepareFontStylesJs
   if(!window.eventEmit)window.eventEmit=eventEmit;
   [['eventMakeFirst',eventMakeFirst],['eventMakeLast',eventMakeLast],['eventEmitAndWait',eventEmitAndWait],
    ['eventClearEvent',eventClearEvent],['eventClearListener',eventClearListener],['eventClearAll',eventClearAll]]
-    .forEach(function(f){dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];});
+.forEach(function(f){dsh.scripts[f[0]]=f[1];if(!window[f[0]])window[f[0]]=f[1];});
   if(!window.tavern_events)window.tavern_events=events;
-  // Prompt injections (酒馆助手's 注入提示词 page): injectPrompts(prompts,
+  // Prompt injections (Tavern Helper's Injected Prompts page): injectPrompts(prompts,
   // {once}) gives {uninject} at once while the engine is told (an event's
   // answer waits for that, as for any write); uninjectPrompts(ids). Fields as
   // the page gives them: position 'in_chat', or 'none' (scanned, not sent);
@@ -1846,8 +1846,8 @@ $tavernPrepareFontStylesJs
       answer({status:'failed',message:String(e&&e.message||e),issues:[]});
     });
   }
-  // Asking the model (酒馆助手's 请求生成 page): generate(config) and
-  // generateRaw(config) give a Promise of what 酒馆助手 gives (the text, or
+  // Asking the model (Tavern Helper's Request Generation page): generate(config) and
+  // generateRaw(config) give a Promise of what Tavern Helper gives (the text, or
   // {content, reasoning, tool_calls}). GENERATION_REQUESTED is told here
   // first (its listeners may still change the config); the rest —
   // js_generation_started, the stream's and reasoning's tokens,
@@ -1855,7 +1855,7 @@ $tavernPrepareFontStylesJs
   var iframe_events={};
   ['GENERATION_REQUESTED','GENERATION_STARTED','STREAM_TOKEN_RECEIVED_FULLY','STREAM_TOKEN_RECEIVED_INCREMENTALLY',
    'REASONING_TOKEN_RECEIVED_FULLY','REASONING_TOKEN_RECEIVED_INCREMENTALLY','GENERATION_BEFORE_END','GENERATION_ENDED']
-    .forEach(function(n){iframe_events[n]='js_'+n.toLowerCase();});
+.forEach(function(n){iframe_events[n]='js_'+n.toLowerCase();});
   // A config as JSON for the engine: a File (or Blob) becomes its data URI,
   // an inject's filter the reference to a function this page keeps; other
   // functions and page objects do not cross.
@@ -1885,7 +1885,7 @@ $tavernPrepareFontStylesJs
     var copy=Object.assign({},c);if(injects)copy.injects=injects;
     return plainConfig(copy,filterIds);
   }
-  // 酒馆助手's generations running here, by id: each its own record, so a
+  // Tavern Helper's generations running here, by id: each its own record, so a
   // late finish of an old one never clears a new one under the same id.
   // helperIds: every page's, as the engine last said (helperState).
   var genSeq=0,generating={},helperIds=[];
@@ -1912,7 +1912,7 @@ $tavernPrepareFontStylesJs
   }
   function generate(config){return generation('generate',config);}
   function generateRaw(config){return generation('generateRaw',config);}
-  // Synchronous, as 酒馆助手 has it: whether such a generation is running
+  // Synchronous, as Tavern Helper has it: whether such a generation is running
   // (here, or on another page as the engine last said) and so asked to stop;
   // the engine's own answer follows. stopAllGeneration stops them all,
   // silent ones too, across pages.
@@ -1955,7 +1955,7 @@ $tavernPrepareFontStylesJs
   }
   listenMenu(chat,window,owner);
   // Component tags as Web Components: their own look in a shadow root, with
-  // parts (::part(paper) …) and --dsh-* variables left for a card to restyle.
+  // parts (::part(paper)...) and --dsh-* variables left for a card to restyle.
   var L=${_inScript(labels.toJson())};
   function fill(s,k,v){return s.split('{'+k+'}').join(v);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -2016,7 +2016,7 @@ $tavernPrepareFontStylesJs
   },function(el){var x=roll(el);return ['group',named([x.title,x.score,x.label])];});
   define('dsh-notice',':host{text-align:center;font-size:.85em;color:var(--dsh-muted);}',function(){return '<slot></slot>';},function(){return ['note',null];});
   define('dsh-game',':host{text-align:center;font-size:.85em;color:var(--dsh-muted);}',function(){return '<span aria-hidden="true">▷ </span>'+esc(L.game);},function(){return ['note',null];});
-  // The chat's scripts (酒馆助手's, docs/design/roleplay.md: the
+  // The chat's scripts (Tavern Helper's, docs/design/roleplay.md: the
   // global library's, the current preset's, the card's), as the app gives
   // them (dsh.setScripts), each {key, id, name, content, owner, buttonList}:
   // each in a hidden frame of its own, as a module, with this page's helpers

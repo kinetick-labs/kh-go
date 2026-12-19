@@ -14,7 +14,7 @@
   "workshopCategoryGame": "游戏",
   "workshopCategoryAnimal": "动物",
   "workshopCategoryAnime": "动漫",
-  "workshopCategoryDsh": "DSH",
+  "workshopCategoryDsh": "KH Go",
   "workshopCategoryFandom": "同人",
   "workshopCategoryMinimal": "极简",
   "workshopCategoryGlass": "玻璃",
@@ -55,7 +55,7 @@
   "workshopAbout": "简介",
   "workshopNoDescription": "作者没有写简介。",
   "workshopSource": "来源",
-  "workshopMinApp": "需要 DSH Go {version} 或更新的版本。",
+  "workshopMinApp": "需要 KH Go {version} 或更新的版本。",
   "@workshopMinApp": {
     "placeholders": {
       "version": {

@@ -13,8 +13,8 @@ import 'welcome_page.dart';
 /// first, API key as the alternative.
 ///
 /// On this phone, first run sets up while the runtime unpacks: [runtime] asks
-/// where DSH runs, [slim] (精简模式: what to put away), [appearance], [access]
-/// (what DSH Go should do, and the permissions for it) and [apiKey] follow while
+/// where KH Go runs, [slim] (Slim Mode: what to put away), [appearance], [access]
+/// (what KH Go should do, and the permissions for it) and [apiKey] follow while
 /// it unpacks, and [finishing] waits for whatever is left of it. A remote host
 /// picked there goes [runtime] → [slim] → home. Upgrades, resets and a phone
 /// that only needs a key go [runtime] (the unpack itself) → [apiKey].
@@ -56,22 +56,22 @@ class OnboardingFlow extends StatefulWidget {
   /// ([RuntimeSetupPage.choose]); false installs (resume, upgrade, reset).
   final bool chooseRuntime;
 
-  /// Picked 「远程主机」 (or gave up on a failed install for one).
+  /// Picked "Remote host"  (or gave up on a failed install for one).
   final VoidCallback? onRemote;
 
-  /// Picked 「本机」: the caller starts the unpack and moves on to
+  /// Picked "This device": the caller starts the unpack and moves on to
   /// [OnboardingStep.appearance]. Null: the runtime page installs itself.
   final VoidCallback? onLocal;
 
-  /// Picked 和角色聊天: 酒馆, with nothing installed and no key asked for yet.
+  /// Picked Chat with character: Tavern, with nothing installed and no key asked for yet.
   final VoidCallback? onTavern;
 
-  /// Past 要精简一点吗 (完整, or 精简 and what to put away).
+  /// Past "Trim a bit?" (Full, or Trim and what to put away).
   final VoidCallback? onSlimDone;
 
   final VoidCallback? onAppearanceDone;
 
-  /// Past 想让 DSH Go 帮你做哪些事 (picked and walked, or skipped).
+  /// Past What You Want KH Go to Help With (picked and walked, or skipped).
   final VoidCallback? onAccessDone;
 
   /// The unpack [OnboardingStep.finishing] waited for is done.
@@ -116,8 +116,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         onRemote: widget.onRemote,
       ),
     };
-    // The step bar counts first run's questions: where DSH runs, what to put
-    // away, the look, what DSH Go should do, then the connection. A remote
+    // The step bar counts first run's questions: where KH Go runs, what to put
+    // away, the look, what KH Go should do, then the connection. A remote
     // host has only the first two.
     final steps = !widget.chooseRuntime && !widget.beside
         ? const <OnboardingStep>[]

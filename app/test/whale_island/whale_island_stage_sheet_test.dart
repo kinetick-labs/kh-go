@@ -100,7 +100,7 @@ void main() {
     openedUrls = [];
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   testWidgets(
     '360° stage applies DNA config, switches moods and cameras, and disposes cleanly',
@@ -151,7 +151,7 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: withTestFonts(buildDarkTheme()),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             home: WhaleIslandStageSheet(
@@ -173,7 +173,7 @@ void main() {
       expect(initialApply['dna'], _claimedDna.toJson());
       expect(initialApply['mood'], 'sunset');
       expect(initialApply['quality'], 'auto');
-      expect(find.textContaining('第 42 号鲸屿'), findsOneWidget);
+      expect(find.textContaining('Whale Island #42'), findsOneWidget);
       expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
 
       // Let capture timer fire -> static PNG/WebP cached in memory cache.
@@ -250,7 +250,7 @@ void main() {
 
       // The caption under the room's name: number, handle, days together.
       expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
-      expect(find.textContaining('第 42 号鲸屿 · @'), findsOneWidget);
+      expect(find.textContaining('Whale Island #42 · @'), findsOneWidget);
       expect(find.byType(GlassSurface), findsWidgets);
       expect(find.byType(BackdropGroup), findsWidgets);
 
@@ -338,7 +338,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(
@@ -357,7 +357,7 @@ void main() {
     // Tap one-tap Star CTA -> opens GitHub repo & arms resume auto-verify.
     await tester.tap(find.byKey(const ValueKey('whale-island-star-cta')));
     await tester.pump();
-    expect(openedUrls.single.toString(), 'https://github.com/ccch1mneyyy/dsh-go');
+    expect(openedUrls.single.toString(), 'https://github.com/kinetick-labs/kh-go');
 
     // Person stars the repo and switches back to the app -> auto-verifies 204 + claims + unlocks!
     starred = true;
@@ -374,7 +374,7 @@ void main() {
     expect(litApply['serialNo'], 42);
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-unlock-banner')), findsOneWidget);
-    expect(find.text('欢迎回家，第 42 号鲸屿的主人'), findsOneWidget);
+    expect(find.text('Welcome home, keeper of Whale Island #42'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -425,7 +425,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(stageBuilder: (_, _, events) => _ReadyStage(events: events)),
@@ -441,7 +441,7 @@ void main() {
     expect(container.read(easterEggProvider).isStargazer, isTrue);
     expect(container.read(easterEggProvider).stargazer!.serialNo, isNull);
     expect(find.byKey(const ValueKey('whale-island-sync-claim')), findsOneWidget);
-    expect(find.textContaining('同步鲸屿编号'), findsWidgets);
+    expect(find.textContaining('Sync island number'), findsWidgets);
 
     // Registry comes back -> tap Sync -> locks NO. 00088.
     registryOnline = true;
@@ -485,7 +485,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -494,8 +494,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('鲸屿 · 专属 3D 小屋'), findsOneWidget);
-    expect(find.text('第 42 号鲸屿 · 进入 360° 盒庭'), findsOneWidget);
+    expect(find.text('Whale Island · 3D Diorama'), findsOneWidget);
+    expect(find.text('Island #42 · Enter 360° diorama'), findsOneWidget);
     expect(find.byType(Image), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -542,7 +542,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -553,7 +553,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('whale-island-card-star-cta')));
     await tester.pump();
-    expect(openedUrls.single.toString(), 'https://github.com/ccch1mneyyy/dsh-go');
+    expect(openedUrls.single.toString(), 'https://github.com/kinetick-labs/kh-go');
 
     starred = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -561,7 +561,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-unlock-banner')), findsOneWidget);
-    expect(find.text('欢迎回家，第 7 号鲸屿的主人'), findsOneWidget);
+    expect(find.text('Welcome home, keeper of Whale Island #7'), findsOneWidget);
     expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
     expect(container.read(easterEggProvider).stargazer!.serialNo, 7);
     expect(tester.takeException(), isNull);
@@ -603,7 +603,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: const Scaffold(body: SingleChildScrollView(child: StargazerPlaqueCard())),
@@ -619,7 +619,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('whale-island-card-verify-notice')), findsOneWidget);
-    expect(find.textContaining('还没在仓库看到你的星星'), findsOneWidget);
+    expect(find.textContaining('no star found on the repo yet'), findsOneWidget);
     expect(find.byKey(const ValueKey('whale-island-card-verify-retry')), findsOneWidget);
 
     // 2) User stars, retries on card -> Star 204 succeeds while registry is 503 -> stage opens; closing returns to card
@@ -636,7 +636,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('whale-island-card-sync-claim')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('whale-island-card-sync-error')), findsOneWidget);
-    expect(find.textContaining('鲸屿发号服务暂时未连上'), findsOneWidget);
+    expect(find.textContaining('Couldn\'t reach the island registry right now'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -663,7 +663,7 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: withTestFonts(buildLightTheme()),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             home: WhaleIslandStageSheet(
@@ -677,7 +677,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('whale-island-scarcity-hint')), findsOneWidget);
-      expect(find.text('41 位观星者已入驻 · 下一顺号 NO. 00042'), findsOneWidget);
+      expect(find.text('41 stargazers settled · Next NO. 00042'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('whale-island-poster-button')));
       await tester.pumpAndSettle();
@@ -711,7 +711,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(stageBuilder: (_, _, events) => _ReadyStage(events: events)),
@@ -721,7 +721,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('whale-island-scarcity-hint')), findsOneWidget);
-    expect(find.text('0 位观星者已入驻 · 下一顺号 NO. 00001'), findsOneWidget);
+    expect(find.text('0 stargazers settled · Next NO. 00001'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -829,7 +829,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: ValueListenableBuilder<bool>(
@@ -917,7 +917,7 @@ void main() {
         container: container,
         child: MaterialApp(
           theme: withTestFonts(buildDarkTheme()),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: L10n.localizationsDelegates,
           home: WhaleIslandStageSheet(

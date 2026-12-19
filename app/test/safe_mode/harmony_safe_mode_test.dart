@@ -1,4 +1,4 @@
-// 安全模式 and 恢复上次正常配置 on HarmonyOS: the engine runs in the app's process, so its
+// Safe mode and Restore last normal configuration on HarmonyOS: the engine runs in the app's process, so its
 // failures only read as `killed` or `launchFailed`, and a change of mode takes a new
 // process. The way in has to be reachable anyway, and the dialogs say what it costs.
 
@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 import 'support.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 RuntimeFailure _unclean({bool safeMode = false}) =>
     RuntimeFailure(kind: FailureKind.killed, at: failedAt, exitCode: 0, safeMode: safeMode, causeUnknown: true);
@@ -78,7 +78,7 @@ void main() {
       expect(repairPrompt(status), contains('dsh-app-plugins'));
       final harmony = repairPrompt(status, harmony: true);
       expect(harmony, isNot(contains('dsh-app-plugins')));
-      expect(harmony, isNot(contains('「安全模式」说明')));
+      expect(harmony, isNot(contains(' "Safe mode"  description')));
       expect(harmony, contains(_zh.stateSafeManualEntry));
     });
   });
@@ -116,7 +116,7 @@ void main() {
     const safeRunning = RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe, launchSpawned: true);
     const tile = SafeModeSettingsTiles(showAutoSwitch: false, icon: false);
 
-    testWidgets('Android: 以安全模式启动 starts right away, as it did', (tester) async {
+    testWidgets('Android: Start in safe mode starts right away, as it did', (tester) async {
       await pump(tester, tile, os: 'android', status: spawned);
       await tester.tap(find.text(_zh.phoneSafeStartSettings));
       await pumpFrames(tester);
@@ -178,7 +178,7 @@ void main() {
       expect(runtime.starts, ['safe']);
     });
 
-    testWidgets('HarmonyOS: the card offers 恢复配置 when there is something to restore', (tester) async {
+    testWidgets('HarmonyOS: the card offers Restore configuration when there is something to restore', (tester) async {
       final status = RuntimeStatus(
         phase: RuntimePhase.error,
         failure: _unclean(),
@@ -198,7 +198,7 @@ void main() {
       expect(find.text(_zh.harmonyRestoredReopening), findsOneWidget);
     });
 
-    testWidgets('the safe-mode card: 帮我修复, 正常启动 and 恢复配置 work on HarmonyOS too', (tester) async {
+    testWidgets('the safe-mode card: Fix it for me, Normal startup and Restore configuration work on HarmonyOS too', (tester) async {
       await pump(tester, const SafeModeCard(), os: 'ohos', status: safeRunning, lkg: _useful);
       expect(find.text(_zh.phoneSafeReasonManual), findsOneWidget);
       expect(find.text(_zh.phoneSafeRepair), findsOneWidget);

@@ -1,5 +1,5 @@
 // How a plugin's page orders its fields: what must be filled in, keys,
-// switches, choices and live fields first; plumbing folded under 「高级」 on a
+// switches, choices and live fields first; plumbing folded under "Advanced"  on a
 // long form; a search over titles, descriptions (both languages), keys and
 // choices that shows folded fields too.
 
@@ -41,12 +41,12 @@ void main() {
     expect(configTierOf('timeoutMs', node(natural(def: 1)), live: true), ConfigTier.primary);
   });
 
-  test('a long form: choices first, plumbing under 高级, groups kept in order', () {
+  test('a long form: choices first, plumbing under Advanced, groups kept in order', () {
     final form = PluginConfigForm(voiceEntry().view());
     final layout = pluginConfigLayout(form);
     expect(layout.fieldCount, 20);
     expect(_keys(layout.sections), ['language', 'precision', 'punctuation', 'threads', 'vad.threshold']);
-    expect([for (final s in layout.sections) s.title], [null, '语音检测']);
+    expect([for (final s in layout.sections) s.title], [null, 'Voice detection']);
     expect(_keys(layout.advanced), [
       'modelOrigins',
       'dataRoot',
@@ -64,7 +64,7 @@ void main() {
       'limits.maxResponseBytes',
       'limits.maxLogBytes',
     ]);
-    expect([for (final s in layout.advanced) s.title], [null, '语音检测', '分段', '限制']);
+    expect([for (final s in layout.advanced) s.title], [null, 'Voice detection', 'Segments', 'Limits']);
     expect(layout.advancedCount, 15);
   });
 
@@ -101,9 +101,10 @@ void main() {
 
   test('search: titles in both languages, keys, choices; folded fields too', () {
     final form = PluginConfigForm(voiceEntry().view());
-    expect(_keys(pluginConfigLayout(form, query: '超时').sections), [
+    expect(_keys(pluginConfigLayout(form, query: 'Timeout').sections), [
       'prepareTimeoutMs',
       'inferenceTimeoutMs',
+      'idleTimeoutMs',
     ]);
     expect(_keys(pluginConfigLayout(form, query: 'timeout').sections), [
       'prepareTimeoutMs',

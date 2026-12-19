@@ -1,7 +1,7 @@
 // The official plugin market (docs/design/plugin-seams.md): the sidecar read
 // leniently, the official entry winning over dshfind's, the three sections,
 // risk tags and the confirm before a risky install, the integrity check, the
-// minimum app version, 有更新 and withdrawn versions, and 提交插件. Fixtures
+// minimum app version, Update available and withdrawn versions, and Submit plugin. Fixtures
 // in fixtures/official-index.json and fixtures/dsh-go.json follow §3.
 
 import 'dart:async';
@@ -35,7 +35,7 @@ Map<String, Object?> _listing({
 }) => {
   'version': version,
   'tier': ?tier,
-  'title': {'zh': '插件', 'en': 'Plugin'},
+  'title': {'zh': 'Plugins', 'en': 'Plugin'},
   'risk': ?risk,
   'dshGo': ?dshGo,
   'screenshots': ?screenshots,
@@ -58,7 +58,7 @@ void main() {
       final media = sidecar.plugins['@dsh-go/media']!;
       expect(media.version, '0.2.0');
       expect(media.tier, MarketTier.official);
-      expect(media.title!.resolve('zh'), '生图生视频');
+      expect(media.title!.resolve('zh'), 'Images & video');
       expect(media.summary!.resolve('en'), startsWith('Generate images'));
       expect(media.screenshots, hasLength(2));
       expect(media.adapted, isTrue);
@@ -146,13 +146,13 @@ void main() {
       ];
       expect(names(MarketSection.official), ['@dsh-go/media', '@dsh-go/translate']);
       expect(names(MarketSection.adapted), ['@someone/dsh-weather', '@acme/dsh-native-helper']);
-      // Not adapted: only under 全部.
+      // Not adapted: only under All.
       expect(official.byName['dsh-approval-gate']!.section, isNull);
       // The search box reaches the sidecar's titles too.
-      expect(names(MarketSection.adapted, '天气'), ['@someone/dsh-weather']);
-      expect(names(MarketSection.official, '天气'), isEmpty);
+      expect(names(MarketSection.adapted, 'Weather'), ['@someone/dsh-weather']);
+      expect(names(MarketSection.official, 'Weather'), isEmpty);
       expect(official.byName['@dsh-go/media']!.title('en'), 'Images & video');
-      expect(official.byName['@dsh-go/media']!.summary(), startsWith('在对话里用即梦'));
+      expect(official.byName['@dsh-go/media']!.summary(), startsWith('Generate images and video in chat'));
     });
 
     test('a sidecar entry for another version is ignored', () {
@@ -165,7 +165,7 @@ void main() {
       ]);
     });
 
-    test('全部: the official entry wins for the same package; the others are added', () {
+    test('All: the official entry wins for the same package; the others are added', () {
       final all = MarketCatalog(parseMarketIndex(sampleIndex, Uri.parse(dshfindIndexUrl)));
       final merged = MarketCatalog.merged(all, officialFixtureMarket());
       expect(merged.entries.map((e) => e.name), [
@@ -213,7 +213,7 @@ void main() {
         fetchOfficialMarket(get: serve(indexOf: () => throw const MarketFetchException('offline'), sidecarOf: sidecar)),
         throwsA(isA<MarketFetchException>()),
       );
-      // The sidecar unreachable: an error, not 暂无.
+      // The sidecar unreachable: an error, not None yet.
       await expectLater(
         fetchOfficialMarket(get: serve(indexOf: index, sidecarOf: () => throw const MarketFetchException('offline'))),
         throwsA(isA<MarketFetchException>()),
@@ -229,7 +229,7 @@ void main() {
       final media = officialFixtureMarket().byName['@dsh-go/media']!;
       final request = marketInstallRequest(media);
       expect(request.spec, '@dsh-go/media@0.2.0');
-      expect(request.title, '生图生视频');
+      expect(request.title, 'Images & video');
       expect(request.integrity?.version, '0.2.0');
       expect(request.integrity?.integrity, media.listing!.integrity);
       expect(request.withApprovedBuilds(['esbuild']).integrity, request.integrity);
@@ -317,18 +317,18 @@ void main() {
 
     testWidgets('official market view: scope chips, all entries, badges and risk colours', (tester) async {
       await pumpScreen(tester);
-      expect(find.text('DSH Go 市场'), findsOneWidget);
-      expect(find.text('社区目录'), findsOneWidget);
-      for (final label in ['全部', '官方', '适配 DSH Go']) {
+      expect(find.text('KH Go Market'), findsOneWidget);
+      expect(find.text('Community'), findsOneWidget);
+      for (final label in ['All', 'Official', 'Made for KH Go']) {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget, reason: label);
       }
-      expect(inCard('生图生视频', '官方'), findsOneWidget);
-      expect(inCard('生图生视频', '中风险'), findsNothing, reason: 'low risk shows no tag');
-      expect(inCard('天气', '适配 DSH Go'), findsOneWidget);
-      expect(inCard('天气', '中风险'), findsOneWidget);
-      expect(inCard('原生助手', '高风险'), findsOneWidget);
+      expect(inCard('Images & video', 'Official'), findsOneWidget);
+      expect(inCard('Images & video', 'Medium risk'), findsNothing, reason: 'low risk shows no tag');
+      expect(inCard('Weather', 'Made for KH Go'), findsOneWidget);
+      expect(inCard('Weather', 'Medium risk'), findsOneWidget);
+      expect(inCard('Native helper', 'High risk'), findsOneWidget);
       // The tags' colours: amber for medium, red for high.
-      final colors = DshColors.of(tester.element(card('天气')));
+      final colors = DshColors.of(tester.element(card('Weather')));
       Color fill(String text) {
         final box = tester.widget<DecoratedBox>(
           find.ancestor(of: find.text(text).first, matching: find.byType(DecoratedBox)).first,
@@ -336,37 +336,37 @@ void main() {
         return (box.decoration as ShapeDecoration).color!;
       }
 
-      expect(fill('中风险'), colors.warningContainer);
-      expect(fill('高风险'), colors.dangerContainer);
-      // Non-adapted official-listed packages also appear under DSH Go 市场 「全部」.
-      await tester.scrollUntilVisible(find.widgetWithText(MarketCard, '危险命令审批'), 200, scrollable: page);
-      expect(inCard('危险命令审批', '更新'), findsOneWidget);
-      // Scope chips narrow to 官方 / 适配 DSH Go.
+      expect(fill('Medium risk'), colors.warningContainer);
+      expect(fill('High risk'), colors.dangerContainer);
+      // Non-adapted official-listed packages also appear under KH Go Market 'All'.
+      await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Approval Gate'), 200, scrollable: page);
+      expect(inCard('Approval Gate', 'Update'), findsOneWidget);
+      // Scope chips narrow to Official / Adapted for KH Go.
       await tester.drag(page, const Offset(0, 600));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, '官方'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Official'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '天气'), findsNothing);
-      await tester.tap(find.widgetWithText(ChoiceChip, '适配 DSH Go'));
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Weather'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Made for KH Go'));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '天气'), findsOneWidget);
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsNothing);
+      expect(find.widgetWithText(MarketCard, 'Weather'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsNothing);
     });
 
     testWidgets('searching narrows the official market view', (tester) async {
       await pumpScreen(tester);
-      await tester.enterText(find.byType(TextField), '天气');
+      await tester.enterText(find.byType(TextField), 'Weather');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(MarketCard, '生图生视频'), findsNothing);
-      expect(card('天气'), findsOneWidget);
+      expect(find.widgetWithText(MarketCard, 'Images & video'), findsNothing);
+      expect(card('Weather'), findsOneWidget);
     });
 
     testWidgets('not published yet (404): official view shows empty state, community view works', (tester) async {
       await pumpScreen(tester, official: () async => emptyOfficialMarket);
-      expect(find.text('官方目录暂时没有插件'), findsOneWidget);
-      await tester.tap(find.text('社区目录'));
+      expect(find.text('No plugins in the official market yet'), findsOneWidget);
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
     });
@@ -376,44 +376,44 @@ void main() {
       await pumpScreen(
         tester,
         official: () async {
-          if (attempts++ == 0) throw const MarketFetchException('没能连上插件目录');
+          if (attempts++ == 0) throw const MarketFetchException('Could not connect to the plugin catalog');
           return officialFixtureMarket();
         },
       );
-      expect(find.text('官方目录没打开'), findsOneWidget);
-      await tester.tap(find.text('社区目录'));
+      expect(find.text("The official catalogue didn't load"), findsOneWidget);
+      await tester.tap(find.text('Community'));
       await tester.pumpAndSettle();
       expect(card('novel-writer'), findsOneWidget);
-      await tester.tap(find.text('DSH Go 市场'));
+      await tester.tap(find.text('KH Go Market'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, '重试'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Retry'));
       await tester.pumpAndSettle();
-      expect(card('生图生视频'), findsOneWidget);
+      expect(card('Images & video'), findsOneWidget);
     });
 
-    testWidgets('a medium risk asks first, listing its flags; 取消 installs nothing', (tester) async {
+    testWidgets('a medium risk asks first, listing its flags; Cancel installs nothing', (tester) async {
       carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@someone/dsh-weather');
       await pumpScreen(tester);
-      await openSheet(tester, '天气');
+      await openSheet(tester, 'Weather');
       // The detail: every flag in plain words, and the note.
-      expect(find.text('自动检查'), findsOneWidget);
-      expect(find.text('代码里会调用系统命令（child_process）'), findsOneWidget);
-      expect(find.textContaining('自动检查发现的特征，不代表插件有恶意'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('锁定版本'), 200, scrollable: sheetList);
+      expect(find.text('Automatic checks'), findsOneWidget);
+      expect(find.text('Its code runs system commands (child_process)'), findsOneWidget);
+      expect(find.textContaining("Traits the automatic checks found; they don't mean the plugin is malicious"), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Pinned version'), 200, scrollable: sheetList);
 
-      await tester.tap(sheetButton('安装到本机'));
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
-      expect(find.text('「天气」有风险特征'), findsOneWidget);
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('执行命令')), findsOneWidget);
-      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('联网')), findsOneWidget);
-      expect(inDialog('自动检查发现的特征，不代表插件有恶意'), findsOneWidget);
-      await tester.tap(inDialog('取消'));
+      expect(find.text('Weather has risky traits'), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Runs commands')), findsOneWidget);
+      expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('Network access')), findsOneWidget);
+      expect(inDialog("Traits the automatic checks found; they don't mean the plugin is malicious"), findsOneWidget);
+      await tester.tap(inDialog('Cancel'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
 
-      await tester.tap(sheetButton('安装到本机'));
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
-      await tester.tap(inDialog('仍然安装'));
+      await tester.tap(inDialog('Install anyway'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle').single['spec'], '@someone/dsh-weather@1.2.0');
       expect(npmAsked, [('@someone/dsh-weather', '1.2.0')]);
@@ -421,11 +421,11 @@ void main() {
 
     testWidgets('a high risk confirms with the danger colour', (tester) async {
       await pumpScreen(tester);
-      await openSheet(tester, '原生助手');
-      await tester.tap(sheetButton('安装到本机'));
+      await openSheet(tester, 'Native helper');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
-      expect(find.text('「原生助手」有风险特征'), findsOneWidget);
-      final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '仍然安装'));
+      expect(find.text('Native helper has risky traits'), findsOneWidget);
+      final confirm = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Install anyway'));
       final colors = DshColors.of(tester.element(find.byType(AlertDialog)));
       expect(confirm.style?.backgroundColor?.resolve({}), colors.danger);
     });
@@ -435,12 +435,12 @@ void main() {
       carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@dsh-go/media');
       final media = officialFixtureMarket().byName['@dsh-go/media']!;
       await pumpScreen(tester, npm: (_, _) => npm.future);
-      await openSheet(tester, '生图生视频');
-      await tester.tap(sheetButton('安装到本机'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pump();
       await tester.pump();
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('正在核对版本…'), findsOneWidget);
+      expect(find.text('Checking the version…'), findsOneWidget);
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty, reason: 'nothing runs before the check');
 
       npm.complete(media.listing!.integrity);
@@ -451,34 +451,34 @@ void main() {
 
     testWidgets('npm reporting another integrity stops the install', (tester) async {
       await pumpScreen(tester, npm: (_, _) => 'sha512-c29tZXRoaW5nIGVsc2U=');
-      await openSheet(tester, '生图生视频');
-      await tester.tap(sheetButton('安装到本机'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(find.text('版本校验不一致'), findsWidgets);
-      expect(find.textContaining('npm 上的 0.2.0 和插件市场检查过的不是同一个包'), findsOneWidget);
+      expect(find.text('Version check failed'), findsWidgets);
+      expect(find.textContaining("0.2.0 on npm isn't the package the plugin market checked. Nothing was installed."), findsOneWidget);
     });
 
     testWidgets('npm not answering: installation stops with a retryable explanation', (tester) async {
       carrier.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@dsh-go/media');
       await pumpScreen(tester, npm: (_, _) => null);
-      await openSheet(tester, '生图生视频');
-      await tester.tap(sheetButton('安装到本机'));
+      await openSheet(tester, 'Images & video');
+      await tester.tap(sheetButton('Install on Local'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(find.text('暂时无法核对版本'), findsWidgets);
+      expect(find.text('Could not verify the version'), findsWidgets);
     });
 
     testWidgets('an app older than minApp shows the plugin but no install', (tester) async {
       await pumpScreen(tester);
-      await openSheet(tester, '同声翻译');
-      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '需要 DSH Go 9.0.0 或更高版本'));
+      await openSheet(tester, 'Live translate');
+      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Needs KH Go 9.0.0 or later'));
       expect(button.onPressed, isNull);
-      expect(find.text('需要 DSH Go'), findsOneWidget);
-      expect(find.text('安装到本机'), findsNothing);
+      expect(find.text('Requires KH Go'), findsOneWidget);
+      expect(find.text('Install on Local'), findsNothing);
     });
 
-    testWidgets('提交插件 opens the submission guide', (tester) async {
+    testWidgets('Submit plugin opens the submission guide', (tester) async {
       final launched = <Object?>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/url_launcher'),
@@ -494,54 +494,54 @@ void main() {
         ),
       );
       await pumpScreen(tester);
-      await tester.scrollUntilVisible(find.text('提交插件'), 400, scrollable: page);
-      await tester.tap(find.text('提交插件'));
+      await tester.scrollUntilVisible(find.text('Submit a plugin'), 400, scrollable: page);
+      await tester.tap(find.text('Submit a plugin'));
       await tester.pumpAndSettle();
       expect(launched, [Uri.parse(marketSubmitUrl).toString()]);
-      expect(Uri.decodeComponent(Uri.parse(launched.single! as String).fragment), '提交插件');
+      expect(Uri.decodeComponent(Uri.parse(launched.single! as String).fragment), 'submit-plugin');
     });
 
     group('updates and withdrawn versions', () {
       setUp(() {
         carrier.handlers['pluginManager/listBundles'] = (_) => [
           ...sampleBundles,
-          bundleJson('@someone/dsh-weather', version: '1.1.0', title: {'zh': '天气', 'en': 'Weather'}),
+          bundleJson('@someone/dsh-weather', version: '1.1.0', title: {'zh': 'Weather', 'en': 'Weather'}),
         ];
       });
 
       Finder tile(String title) => find.widgetWithText(BundleTile, title);
 
-      testWidgets('已安装: 有更新, and 已下架 with the warning', (tester) async {
+      testWidgets('Installed: Update available, and Delisted with the warning', (tester) async {
         await pumpScreen(tester, tab: PluginsTab.installed);
-        expect(find.descendant(of: tile('天气'), matching: find.text('有更新')), findsOneWidget);
-        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('已下架')), findsOneWidget);
-        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('此版本已下架，建议卸载')), findsOneWidget);
-        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('有更新')), findsNothing);
+        expect(find.descendant(of: tile('Weather'), matching: find.text('Update available')), findsOneWidget);
+        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Withdrawn')), findsOneWidget);
+        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Withdrawn version: uninstall recommended')), findsOneWidget);
+        expect(find.descendant(of: tile('dsh-approval-gate'), matching: find.text('Update available')), findsNothing);
       });
 
-      testWidgets('the installed detail: the warning, 卸载, and 有更新 to the market', (tester) async {
+      testWidgets('the installed detail: the warning, Uninstall, and Update available to the market', (tester) async {
         await pumpScreen(tester, tab: PluginsTab.installed);
         await tester.tap(tile('dsh-approval-gate'));
         await tester.pumpAndSettle();
-        expect(find.text('这个版本已下架'), findsOneWidget);
-        expect(find.text('已安装的 0.3.0 已从插件市场下架，建议卸载'), findsOneWidget);
-        expect(find.widgetWithText(OutlinedButton, '卸载'), findsOneWidget);
+        expect(find.text('This version was withdrawn'), findsOneWidget);
+        expect(find.text('The installed 0.3.0 was withdrawn from the plugin market. Uninstalling it is recommended.'), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, 'Uninstall'), findsOneWidget);
         await tester.tap(
-          find.descendant(of: find.byType(BundleSheet), matching: find.widgetWithText(ListPageRow, '有更新')),
+          find.descendant(of: find.byType(BundleSheet), matching: find.widgetWithText(ListPageRow, 'Update available')),
         );
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilledButton, '更新到 0.4.0'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Update to 0.4.0'), findsOneWidget);
       });
 
-      testWidgets('the market detail: 有更新, the warning with 卸载', (tester) async {
+      testWidgets('the market detail: Update available, the warning with Uninstall', (tester) async {
         await pumpScreen(tester);
-        await tester.scrollUntilVisible(find.widgetWithText(MarketCard, '危险命令审批'), 200, scrollable: page);
-        await openSheet(tester, '危险命令审批');
-        expect(find.descendant(of: find.byType(PluginBadge), matching: find.text('有更新')), findsOneWidget);
-        expect(find.text('这个版本已下架'), findsOneWidget);
-        await tester.tap(find.widgetWithText(FilledButton, '卸载'));
+        await tester.scrollUntilVisible(find.widgetWithText(MarketCard, 'Approval Gate'), 200, scrollable: page);
+        await openSheet(tester, 'Approval Gate');
+        expect(find.descendant(of: find.byType(PluginBadge), matching: find.text('Update available')), findsOneWidget);
+        expect(find.text('This version was withdrawn'), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'Uninstall'));
         await tester.pumpAndSettle();
-        expect(find.text('卸载「dsh-approval-gate」？'), findsOneWidget);
+        expect(find.text('Uninstall “dsh-approval-gate”?'), findsOneWidget);
       });
     });
   });

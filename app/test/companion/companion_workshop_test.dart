@@ -226,9 +226,9 @@ void main() {
     await seed();
     final files = workshopCharacter()..remove('character/character.json');
     final ordinary = {
-      'character/资料/Character.json': utf8.encode('{"label":"Nested character data"}'),
-      'character/资料/Index.JSON': utf8.encode('{"label":"Nested index data"}'),
-      'character/猫咪说明.json': utf8.encode('{"label":"正常 Unicode 文件名"}'),
+      'character/data/Character.json': utf8.encode('{"label":"Nested character data"}'),
+      'character/data/Index.JSON': utf8.encode('{"label":"Nested index data"}'),
+      'character/cat-description.json': utf8.encode('{"label":"Normal Unicode filename"}'),
     };
     files.addAll(ordinary);
     await store.install(workshopZip(temp, files).path);
@@ -238,7 +238,7 @@ void main() {
     final character = jsonDecode(File('${store.pack.path}/character/character.json').readAsStringSync()) as Map;
     expect(character, {'schema': 1, 'name': 'm', 'model': 'm.model3.json'});
     final index = jsonDecode(File('${store.pack.path}/character/index.json').readAsStringSync()) as List;
-    expect(index, containsAll(['character.json', '资料/Character.json', '资料/Index.JSON', '猫咪说明.json']));
+    expect(index, containsAll(['character.json', 'data/Character.json', 'data/Index.JSON', 'cat-description.json']));
     expect(await store.unavailableReason(), isNull);
   });
 
@@ -271,16 +271,16 @@ void main() {
   });
 
   for (final (shape, contents, expected) in const [
-    ('object', '{"label":"普通数据"}', null),
+    ('object', '{"label":"normal data"}', null),
     ('array', '[]', 'companion_bad_json'),
     ('truncated object', '{"label":', 'companion_bad_json'),
   ]) {
     test('referenced dependency JSON $shape has the same gate across extension case', () async {
       for (final (field, dependency) in const [
-        ('Physics', '资料/e\u0301.physics3.json'),
-        ('Physics', '资料/e\u0301.PHYSICS3.JSON'),
-        ('Pose', '资料/姿态.pose3.json'),
-        ('Pose', '资料/姿态.PoSe3.JsOn'),
+        ('Physics', 'data/e\u0301.physics3.json'),
+        ('Physics', 'data/e\u0301.PHYSICS3.JSON'),
+        ('Pose', 'data/pose.pose3.json'),
+        ('Pose', 'data/pose.PoSe3.JsOn'),
       ]) {
         final files = workshopCharacter();
         // Keep the model3 itself valid and lowercase. Only this referenced

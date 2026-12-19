@@ -2,11 +2,11 @@
   "name": "dsh-context",
   "version": "0.91.1",
   "title": {
-    "zh": "上下文管理",
+    "zh": "Context management",
     "en": "Context"
   },
   "summary": {
-    "zh": "看清并管理上下文用量",
+    "zh": "Inspect and manage context usage",
     "en": "Inspect and manage context usage"
   },
   "category": "memory",
@@ -14,8 +14,8 @@
     "context"
   ],
   "keywords": [
-    "上下文管理",
-    "token 占用"
+    "context management",
+    "token usage"
   ],
   "screenshots": []
 }

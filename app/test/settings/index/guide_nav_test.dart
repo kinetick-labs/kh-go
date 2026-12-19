@@ -1,5 +1,5 @@
 // The guide and the settings index agree: every path in docs/guide that
-// starts at 设置 (`<!-- nav: commonSettings,… -->`), read through the ARB in
+// starts at Settings (`<!-- nav: commonSettings,... -->`), read through the ARB in
 // its language, is the way to some page or row of the index — so the guide,
 // and the answers AI gives from it, can't point where the app no longer is.
 // HarmonyOS reads its own pages (docs/guide/harmony) over Android's, and only
@@ -23,15 +23,15 @@ Map<String, String> _arb(String lang) => {
 };
 
 void main() {
-  for (final lang in ['zh', 'en']) {
-    test('every 设置 path in the $lang guide is a way the index knows', () {
+  for (final lang in ['en']) {
+    test('every Settings path in the $lang guide is a way the index knows', () {
       final l10n = lookupL10n(Locale(lang));
       final arb = _arb(lang);
       final trails = {
         [l10n.commonSettings].join(' › '),
         for (final spot in SettingsIndex.spots) SettingsIndex.trail(spot, l10n).join(' › '),
       };
-      final pages = Directory('../docs/guide/$lang').listSync().whereType<File>().where((f) => f.path.endsWith('.md'));
+      final pages = Directory('../docs/guide').listSync().whereType<File>().where((f) => f.path.endsWith('.md'));
       var checked = 0;
       for (final page in pages) {
         for (final (i, line) in page.readAsLinesSync().indexed) {
@@ -45,7 +45,7 @@ void main() {
       expect(checked, greaterThan(10));
     });
 
-    test('every 设置 path the $lang guide gives on HarmonyOS is a way there, on HarmonyOS', () {
+    test('every Settings path the $lang guide gives on HarmonyOS is a way there, on HarmonyOS', () {
       final l10n = lookupL10n(Locale(lang));
       final arb = _arb(lang);
       final trails = {
@@ -54,11 +54,11 @@ void main() {
           if (!SettingsIndex.androidOnly(spot)) SettingsIndex.trail(spot, l10n).join(' › '),
       };
       File page(File android) {
-        final own = File('../docs/guide/harmony/$lang/${android.uri.pathSegments.last}');
+        final own = File('../docs/guide/harmony/${android.uri.pathSegments.last}');
         return own.existsSync() ? own : android;
       }
 
-      final pages = Directory('../docs/guide/$lang')
+      final pages = Directory('../docs/guide')
           .listSync()
           .whereType<File>()
           .where((f) => f.path.endsWith('.md'))

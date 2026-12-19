@@ -16,7 +16,7 @@ import '../shell/golden_harness.dart';
 import 'support/fake_relay.dart';
 
 const _server = 'https://relay.example.com';
-const _chooseServer = '使用此服务器';
+const _chooseServer = 'Use this server';
 
 class _Backend extends FakeRelayBackend {
   _Backend(this.origin, this.passwordGate);
@@ -77,7 +77,7 @@ Future<_Fixture> _open(WidgetTester tester, {bool noProviders = false, Completer
   );
   await _frames(tester);
   final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.tap(find.text('自建服务器 · 邮箱登录'));
+  await tester.tap(find.text('Self-hosted server · Email sign-in'));
   await _frames(tester);
   return _Fixture(container, backends);
 }
@@ -99,8 +99,8 @@ void main() {
     expect(f.container.read(relayServerProvider), _server);
     expect((await SharedPreferences.getInstance()).getString(RelayServerController.prefsKey), _server);
     expect(f.container.read(relayAccountProvider).value?.signedIn, isFalse);
-    expect(find.text('使用 Company SSO 登录'), findsOneWidget);
-    expect(find.text('使用 GitHub 登录'), findsNothing);
+    expect(find.text('Continue with Company SSO'), findsOneWidget);
+    expect(find.text('Continue with GitHub'), findsNothing);
     expect(f.backends.values.expand((backend) => backend.passwordLogins), isEmpty);
     expect(f.backends.values.expand((backend) => backend.loginProviderIds), isEmpty);
   });
@@ -110,7 +110,7 @@ void main() {
     await _choose(tester, _server);
     expect(find.byType(SelfHostedLoginSheet), findsNothing);
     expect(f.container.read(relayServerProvider), _server);
-    expect(find.text('在浏览器中登录'), findsOneWidget);
+    expect(find.text('Sign in in browser'), findsOneWidget);
     expect(f.container.read(relayAccountProvider).value?.signedIn, isFalse);
     expect(f.backends.values.expand((backend) => backend.passwordLogins), isEmpty);
   });
@@ -120,7 +120,7 @@ void main() {
       final f = await _open(tester);
       await _choose(tester, server);
       expect(find.byType(SelfHostedLoginSheet), findsOneWidget);
-      expect(find.text('服务器地址无效'), findsOneWidget);
+      expect(find.text('Invalid server address'), findsOneWidget);
       expect(f.container.read(relayServerProvider), isNull);
       expect((await SharedPreferences.getInstance()).containsKey(RelayServerController.prefsKey), isFalse);
       expect(f.backends.keys, [defaultRelayServer]);
@@ -131,9 +131,9 @@ void main() {
   testWidgets('password submit still requires email and password', (tester) async {
     final f = await _open(tester);
     await tester.enterText(_fields.at(0), _server);
-    await tester.tap(find.widgetWithText(FilledButton, '登录'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await _frames(tester);
-    expect(find.text('填写服务器地址、邮箱和密码'), findsOneWidget);
+    expect(find.text('Enter the server address, email and password'), findsOneWidget);
     expect(f.container.read(relayServerProvider), isNull);
     expect(f.backends.values.single.passwordLogins, isEmpty);
   });

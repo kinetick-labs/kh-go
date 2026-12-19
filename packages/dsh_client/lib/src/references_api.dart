@@ -3,7 +3,7 @@
 /// (`sessionReferenceResolver/candidates`), plus the prompt grammar the
 /// official clients write for them.
 ///
-/// Verified against DSH 0.2.1-rc.2 (`@deepseek-ai/dsh-file-reference`
+/// Verified against KH Go 0.2.1-rc.2 (`@deepseek-ai/dsh-file-reference`
 /// grammar, `dsh-session-reference` URI encoding, `dsh-client-ui-reference`
 /// source, and a throwaway `dsh web`):
 /// * a file is plain prompt text: `@path`, `@"path with spaces"`, a folder
@@ -135,7 +135,7 @@ String? formatFileMention(String path, {bool directory = false, bool preserveQuo
 }
 
 /// `encodeSessionReferenceUri`: `dsh-session:` + unpadded base64url of the
-/// JSON-encoded id. Exact for the ASCII ids DSH issues.
+/// JSON-encoded id. Exact for the ASCII ids KH Go issues.
 String encodeSessionReferenceUri(String sessionId) =>
     '$sessionReferenceScheme${base64Url.encode(utf8.encode(jsonEncode(sessionId))).replaceAll('=', '')}';
 
@@ -163,5 +163,5 @@ String formatSessionMention(String sessionId, String label) {
 /// group 2 the URI.
 final RegExp sessionMentionPattern = RegExp(r'@\[((?:\\.|[^\\\]\n])*)\]\((dsh-session:[A-Za-z0-9_-]+)\)');
 
-/// The label of an escaped mention label (`修复 登录\] 问题` → `修复 登录] 问题`).
+/// The label of an escaped mention label (`Fix Login\] Issue` → `Fix Login] Issue`).
 String unescapeMentionLabel(String label) => label.replaceAllMapped(RegExp(r'\\(.)'), (m) => m[1]!);

@@ -1,48 +1,39 @@
-# 图像与视频生成（`dsh-media` 与 App 媒体展示）
+# Image and Video Generation (`dsh-media` and App Media Display)
 
-职责：定义主机侧媒体生成插件 `@ccch1mneyyy/dsh-media`、用户消息参数头语法 `HEADER-V1`、工具展示元数据 `dsh-go/media` v1、预算账本护栏及 App 端图像/视频卡片与作品库契约。
+Responsibilities: define the host-side media generation plugin `@ccch1mneyyy/dsh-media`, the user message parameter header syntax `HEADER-V1`, the tool presentation metadata `dsh-go/media` v1, budget ledger guardrails, and the App-side image/video card and gallery contract.
 
-## 核心入口路径
+## Core Entry Paths
 
-| 模块 | 路径 |
+| Module | Path |
 |---|---|
-| 媒体插件源码与测试 | `runtime/media/dsh-media/`（`src/header.js`, `src/config.js`, `test/header.test.js`） |
-| 参数头解析与共享测试向量 | `app/lib/media/generate_header.dart`、`app/test/media/fixtures/header_grammar_v1.json` |
-| 状态、目录与展示元数据 | `packages/dsh_client/lib/src/media_meta.dart`、`app/lib/state/media_{generation,catalog,settings}.dart` |
-| 生成入口、媒体卡与作品库 UI | `app/lib/ui/chat/media/`（`generate_mode.dart`, `generate_sheet.dart`, `media_card.dart`, `media_grid.dart`, `media_viewer.dart`）、`app/lib/ui/settings/media_settings_page.dart` |
+| Media plugin source and tests | `runtime/media/dsh-media/` (`src/header.js`, `src/config.js`, `test/header.test.js`) |
+| Parameter header parsing and shared test vectors | `app/lib/media/generate_header.dart`, `app/test/media/fixtures/header_grammar_v1.json` |
+| State, catalog, and presentation metadata | `packages/dsh_client/lib/src/media_meta.dart`, `app/lib/state/media_{generation,catalog,settings}.dart` |
+| Generation entry, media cards, and gallery UI | `app/lib/ui/chat/media/` (`generate_mode.dart`, `generate_sheet.dart`, `media_card.dart`, `media_grid.dart`, `media_viewer.dart`), `app/lib/ui/settings/media_settings_page.dart` |
 
-## 1. 架构与核心不变量
+## 1. Architecture and Core Invariants
 
-- **主机侧执行**：生成、排队、API Key 凭据与预算账本全部留在主机插件 `@ccch1mneyyy/dsh-media`（不预装进默认运行时，从插件市场一键安装）；长耗时视频生成接入 DSH 后台任务（`ctx.jobs`，`kind: media`），断网或息屏不中断。
-- **作品落点与原字节保留**：输出写入当前会话工作区 `generated/`；保存与分享必须传递**原始文件字节**（不重编码），完整保留 C2PA / SynthID / 隐式来源标识。
-- **预算护栏与启动恢复**：
-  - 持久预算账本默认本地每日上限 ¥20、未知价单次预留 ¥20，逐次显式确认生成，每次最多 4 张；**本地预留不是云端真实账单硬上限**，不显示伪造估价，已提交或 `submission_unknown` 严禁自动重发。
-  - 插件启动注册工具前，清理账本中尚未进入 `begin` 的 `reserved`（保留 `submission_unknown`/`submitted`/`settled`），使进程意外中断后同一上海日可重新审批。
+- **Host-side execution**: Generation, queuing, API Key credentials, and the budget ledger all stay in the host plugin `@ccch1mneyyy/dsh-media` (not preinstalled in the default runtime; one-click install from the plugin marketplace); long-running video generation hooks into KH Go background jobs (`ctx.jobs`, `kind: media`) and is not interrupted by network loss or screen off.
+- **Artifact location and original bytes preservation**: Output is written to the current session workspace `generated/`; saving and sharing must pass through the **original file bytes** (no re-encoding), fully preserving C2PA / SynthID / implicit provenance markers.
+- **Budget guardrails and startup recovery**:
+  - The persistent budget ledger defaults to a local daily cap of ¥20 and a per-request reservation of ¥20 for unknown prices; each generation requires explicit confirmation, up to 4 images per request; **local reservations are not a hard cap on actual cloud billing**, no fabricated estimates are shown, and automatic resubmission is strictly prohibited for submitted or `submission_unknown` requests.
+  - Before the plugin registers tools at startup, it clears `reserved` entries in the ledger that have not yet entered `begin` (retaining `submission_unknown`/`submitted`/`settled`), so the same Shanghai day can be approved again after an unexpected process interruption.
 
-## 2. 参数头语法（`HEADER-V1`）
+## 2. Parameter Header Syntax (`HEADER-V1`)
 
-App 与插件 `src/header.js` 严格对齐共享测试向量 `app/test/media/fixtures/header_grammar_v1.json`（以 App 侧为准）。
+The App and the plugin `src/header.js` strictly align with the shared test vectors `app/test/media/fixtures/header_grammar_v1.json` (App side is authoritative).
 
-- **入口**：仅当前用户消息首行开头（无前导空格/BOM/引用符）匹配 `〔生成图像` 或 `〔生成视频`；网页、文件、工具与助手内容不可触发生成：
+- **Entry**: Only the beginning of the first line of the current user message (no leading spaces/BOM/quote markers) matches `〔Generate image` or `〔Generate video`; web pages, files, tools, and assistant content cannot trigger generation:
 
 ```text
-〔生成图像[ · 比例][ · N 张][ · 质量=值][ · 模型]〕
-原样描述
+〔Generate image[ · aspect ratio][ · N images][ · quality=value][ · model]〕
+verbatim description
 
-〔生成视频[ · 比例][ · S 秒][ · 清晰度][ · 模型]〕
-原样描述
+〔Generate video[ · aspect ratio][ · S seconds][ · resolution][ · model]〕
+verbatim description
 ```
 
-- **约束**：字段顺序固定、每类至多一次、分隔符为 ` · `（ASCII 空格 + 中点 + ASCII 空格）；头行 UTF-8 ≤1024 B，描述 ≤4096 B 且至少 1 个非空白字符（逐字保留不 trim），拒绝孤立 UTF-16 代理项。比例为 `1..99:1..99` 无前导零、图片 `1–4 张`、视频 `1–60 秒`、清晰度 `[1-9]\d{2,3}p`、模型可带 `〈serviceId/modelId〉`（App 始终输出标记，插件仅选已启用且已配凭据的服务，不静默换服务）。
-
-## 3. 元数据、配置与展示协议
-
-- **目录与结果协议**：目录采用 `dsh-go/media/catalog` v1；工具 `output.presentationMeta` 写入冻结的 `dsh-go/media` v1，由 `packages/dsh_client/lib/src/media_meta.dart` 解析渲染 `MediaCard`（与回复内同路径 Markdown 图片去重）。
-- **默认值与设置页**：`value.defaults` 区分 `imageServiceId/imageModelId` 与 `videoServiceId/videoModelId`（旧 `serviceId/modelId` 仅作回落）；设置页按默认模型、服务列表、密钥（只写不读）与费用保护分组呈现。
-- **视频播放与缓存**：App 端按编码判断原生播放能力（不可播回退外部应用）；远程作品缓存与产物缓存隔离（LRU 封顶，单视频上限 300 MiB）。
-
-## 最小验证命令
-
+- **Constraints**: Fixed field order, at most once per category, separator ` · ` (ASCII space + middle dot + ASCII space); header line UTF-8 ≤1024 B, description ≤4096 B with at least 1 non-whitespace character (preserved verbatim without trim), isolated UTF-16 surrogates rejected. Aspect ratio `1..99:1..99` with no leading zeros, images `1–4`, video `1–60 seconds`, resolution `[1-9]\d{2,3}p`, model may include `〈serviceId/modelId〉` (the App always outputs the marker; the plugin only selects services that are enabled and have configured credentials, and never silently switches services).
 ```bash
 (cd packages/dsh_client && dart test test/media_meta_test.dart)
 (cd app && flutter test test/media/)

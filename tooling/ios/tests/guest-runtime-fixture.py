@@ -22,7 +22,7 @@ def generate(prefix, out):
     report = json.loads((prefix / 'target-report.json').read_text())
     config = json.loads((REPO / 'runtime/ohos/package/composition.json').read_text())
     if report['target'] != 'ohos' or report['dshVersion'] != config['dshVersion']:
-        raise ValueError(f"Requires an isolated, repository-patched DSH {config['dshVersion']} prefix")
+        raise ValueError(f"Requires an isolated, repository-patched KH Go {config['dshVersion']} prefix")
     out.mkdir()  # Refuse an existing output, including a symlink.
     guest = module('guest_specialization', REPO / 'tooling/ios/guest-specialization.py')
     ios = module('ios_specialization', REPO / 'tooling/ios/specialize-runtime.py')

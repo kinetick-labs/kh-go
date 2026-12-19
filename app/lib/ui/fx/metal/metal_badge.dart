@@ -9,7 +9,7 @@ import 'metal_glow.dart';
 import 'metal_material.dart';
 import 'metal_shader.dart';
 
-/// 徽标中间那块干净的白底（原作的 `core`）：椭圆径向渐变。
+/// The clean white background in the middle of the logo (the original's `core`): an elliptical radial gradient.
 @immutable
 class MetalBadgeCore {
   const MetalBadgeCore({this.r = 46, this.blur = 100, this.a = 0.94, this.size = 49});
@@ -34,9 +34,9 @@ class MetalBadgeCore {
   int get hashCode => Object.hash(r, blur, a, size);
 }
 
-/// 「新」「New」金属小徽标（metal-fx v2 的 `<MetalBadge>`，Figma 1458:40880 原样）：白色胶囊，
-/// 金属盖在上面，文字下面留一块干净的白芯，所以金属只在边上；内侧有白色柔光和细亮边，
-/// 边上有游走的高光。尺寸按 Figma（45×25、字号 12.222）乘 [scale]，字长了会变宽。
+///  "New"  "New"  small metal badge (`<MetalBadge>` from metal-fx v2, as in Figma 1458:40880): a white capsule,
+/// The metal cap is on top, leaving a clean white core under the text, so metal appears only at the edges; inside there is a soft white glow and a thin bright edge,
+/// has a moving highlight along the edge. Size follows Figma (45×25, font size 12.222) multiplied by [scale]; it widens as the text gets longer.
 class MetalBadge extends StatefulWidget {
   const MetalBadge({
     super.key,
@@ -59,33 +59,33 @@ class MetalBadge extends StatefulWidget {
 
   final String text;
 
-  /// 原作配色；null 时用跟主题的石墨银。
+  /// Original color scheme; when null, use theme-following graphite silver.
   final MetalPreset? preset;
   final MetalMaterial? material;
   final Brightness? brightness;
 
-  /// 0..1，乘在金属和高光上。
+  /// 0..1, multiplied onto metal and highlights.
   final double strength;
 
-  /// 乘在 Figma 尺寸上。
+  /// Multiplied onto Figma dimensions.
   final double scale;
 
-  /// 金属盖在白底上的量（0..1），再乘 [strength]。
+  /// The amount of metal cover on white (0..1), then multiplied by [strength].
   final double metalOpacity;
   final double shaderScale;
   final MetalBadgeCore core;
 
-  /// 从上到下的白色渐层（0..1）。
+  /// Top-to-bottom white gradient (0..1).
   final double gradient;
 
-  /// 内侧白色柔光的强度（0..1）。
+  /// Strength of the inner white glow (0..1).
   final double glow;
   final Color textColor;
 
-  /// 边上游走的高光（原作徽标是开的）。
+  /// Highlight wandering along the edge (the original logo is on).
   final bool halo;
 
-  /// 自己扫过的光；null 关掉。
+  /// Light swept by itself; null turns it off.
   final MetalSweep? sweep;
   final bool paused;
 

@@ -3,7 +3,7 @@ part of '../plugins_state.dart';
 // ── Install queue ────────────────────────────────────────────────────────────
 
 /// What to install. [replaceInstalled] removes the installed copy first
-/// (DSH has no in-place upgrade).
+/// (KH Go has no in-place upgrade).
 class PluginInstallRequest {
   const PluginInstallRequest({
     required this.name,
@@ -143,7 +143,7 @@ class PluginInstallJob {
   );
 }
 
-/// Per-plugin installs on the active host, run one at a time (DSH holds a
+/// Per-plugin installs on the active host, run one at a time (KH Go holds a
 /// profile lock anyway). Keyed by package name.
 class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
   static const _logLimit = 16 * 1024;

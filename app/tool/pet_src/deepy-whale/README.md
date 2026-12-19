@@ -1,46 +1,46 @@
-# Deepy 小鲸鱼：Clawd on Desk 主题包
+# Deepy the Little Whale: A Clawd on Desk Theme Pack
 
-这是一只像素小鲸鱼桌宠，给 DeepSeek 驱动的编程 agent 用，对标 Clawd 的小螃蟹。它是非官方的粉丝主题，和 DeepSeek、Anthropic 都没有关系。
+This is a pixel-art little whale desktop pet for DeepSeek-powered coding agents, a counterpart to Clawd's little crab. It is an unofficial fan theme and is not affiliated with DeepSeek or Anthropic.
 
-- 画布 `viewBox` 为 52×52（逻辑像素）。动画资产是 260×260 的 APNG（5× 导出，带真正的半透明阴影），20 fps。
-- 待机状态用 `idle-follow.svg`，里面有 `#eyes-js`、`#body-js`、`#shadow-js` 三个组，眼睛会跟着鼠标转，还带 CSS 呼吸、眨眼和摆尾。
-- 已经用 Clawd 自带的 `scripts/validate-theme.js` 校验过，全部通过。也用它的 `theme-loader` 做过严格加载，SVG 过 sanitizer 后内容不变。
+- The canvas `viewBox` is 52×52 (logical pixels). The animation assets are 260×260 APNGs (5× export, with real semi-transparent shadows), at 20 fps.
+- The idle state uses `idle-follow.svg`, which contains three groups: `#eyes-js`, `#body-js`, and `#shadow-js`. The eyes follow the mouse, and it also has CSS breathing, blinking, and tail wagging.
+- It has been validated with Clawd's built-in `scripts/validate-theme.js`, and all checks pass. It has also been strictly loaded with its `theme-loader`; after the SVG passes through the sanitizer, the content is unchanged.
 
-## 安装
+## Installation
 
-1. 把整个 `deepy-whale/` 文件夹（顶层直接是 `theme.json`）复制到下面的目录：
-   - Windows：`%APPDATA%/clawd-on-desk/themes/deepy-whale/`
-   - macOS：`~/Library/Application Support/clawd-on-desk/themes/deepy-whale/`
-   - Linux：`~/.config/clawd-on-desk/themes/deepy-whale/`
-2. 在 Clawd 里打开 `Settings…` → `Theme`，选择 **Deepy 小鲸鱼**。如果列表里没有，重启一次 Clawd。
-3. 想让小鲸鱼跟着 DeepSeek 干活，可以在 `Settings…` → `Agents` 里接入 DeepSeek Harness（实验性），其他已支持的 agent 也一样能驱动它。
+1. Copy the entire `deepy-whale/` folder (with `theme.json` directly at the top level) into the following directory:
+   - Windows: `%APPDATA%/clawd-on-desk/themes/deepy-whale/`
+   - macOS: `~/Library/Application Support/clawd-on-desk/themes/deepy-whale/`
+   - Linux: `~/.config/clawd-on-desk/themes/deepy-whale/`
+2. In Clawd, open `Settings...` → `Theme` and select **Deepy the Little Whale**. If it isn't in the list, restart Clawd once.
+3. To make the little whale work with DeepSeek, connect KH Go in `Settings...` → `Agents` (experimental). Other supported agents can drive it too.
 
-## 状态映射
+## State mapping
 
-| Clawd 状态 / 槽位 | 触发事件 | 文件 | 动作 |
+| Clawd state / slot | Trigger event | File | Action |
 |---|---|---|---|
-| idle | 无任务 | idle-follow.svg | 眼睛跟随鼠标、呼吸、眨眼、摆尾 |
-| idleAnimations | 待机随机 | idle.apng / idle-look.apng / idle-spout.apng | 呼吸、东张西望、开心喷水 |
-| thinking | UserPromptSubmit | thinking.apng | 思考云、点点波浪跳、灵光一闪 |
-| working（1 个会话） | PreToolUse / PostToolUse | typing.apng | 趴在键盘后写代码，写完一段小跳一下 |
-| working（2 个会话） | 同上 | music.apng | 戴耳机律动 |
-| working（3 个及以上会话） | 同上 | building.apng | 戴安全帽把掉下来的砖顶正 |
-| juggling（1 个子代理） | SubagentStart | music.apng | 戴耳机律动 |
-| juggling（2 个及以上子代理） | SubagentStart | conducting.apng | 用尾巴打拍子，带三只小鲸鱼分身干活 |
-| error | PostToolUseFailure | error.apng | 受惊抖动、✕、冒烟、眼冒金星 |
-| attention | Stop / PostCompact | happy.apng | 空翻庆祝、彩纸、✓ |
-| notification | PermissionRequest | notification.apng | 感叹气泡摇铃，边跳边甩尾 |
-| sweeping | PreCompact | compacting.apng | 把上下文碎片吸进去，压缩成方块吐出来 |
-| carrying | WorktreeCreate | carrying.apng | 顶着箱子蹦跳赶路 |
-| sleeping | 60 秒无操作 | sleeping.apng | 睡帽、鼻涕泡、Zzz |
-| waking | 睡眠中移动鼠标 | waking.apng | 惊醒弹起，睡帽飞走 |
-| roam | 自由漫步 | roam-hop.apng | 用肚皮一弹一弹往前蹦（`roamFlipAssets: true`） |
-| reactions.clickLeft / clickRight | 双击左半边 / 右半边 | react-left.apng / react-right.apng | 果冻回弹，冒出爱心 |
-| reactions.double | 快速点击 4 下 | react-double.apng | 被挠痒痒，笑得乱抖 |
-| reactions.drag | 拖动 | react-drag.apng | 被拎起来，像钟摆一样晃，慌张扑腾 |
+| idle | No task | idle-follow.svg | Eyes follow the mouse, breathing, blinking, tail wagging |
+| idleAnimations | Random idle | idle.apng / idle-look.apng / idle-spout.apng | Breathing, looking around, happy water spout |
+| thinking | UserPromptSubmit | thinking.apng | Thought cloud, bouncing wave dots, a flash of inspiration |
+| working (1 session) | PreToolUse / PostToolUse | typing.apng | Lying behind the keyboard writing code, doing a little hop after finishing a segment |
+| working (2 sessions) | Same as above | music.apng | Wearing headphones and grooving |
+| working (3 or more sessions) | Same as above | building.apng | Wearing a hard hat and pushing falling bricks back upright |
+| juggling (1 subagent) | SubagentStart | music.apng | Wearing headphones and grooving |
+| juggling (2 or more subagents) | SubagentStart | conducting.apng | Keeping time with its tail, with three little whale clones working |
+| error | PostToolUseFailure | error.apng | Startled shaking, ✕, smoke, stars in eyes |
+| attention | Stop / PostCompact | happy.apng | Somersault celebration, confetti, ✓ |
+| notification | PermissionRequest | notification.apng | Exclamation bubble ringing a bell, hopping while swinging its tail |
+| sweeping | PreCompact | compacting.apng | Sucks in context fragments, compresses them into blocks, and spits them out |
+| carrying | WorktreeCreate | carrying.apng | Hurries along hopping with a box on its head |
+| sleeping | 60 seconds of inactivity | sleeping.apng | Nightcap, snot bubble, Zzz |
+| waking | Move the mouse while sleeping | waking.apng | Wakes with a start and springs up, nightcap flying off |
+| roam | Free roam | roam-hop.apng | Bounces forward on its belly (`roamFlipAssets: true`) |
+| reactions.clickLeft / clickRight | Double-click the left half / right half | react-left.apng / react-right.apng | Jelly-like bounce back, hearts pop out |
+| reactions.double | Click quickly 4 times | react-double.apng | Gets tickled and shakes with laughter |
+| reactions.drag | Drag | react-drag.apng | Picked up, swings like a pendulum, flails in panic |
 
-## 暂不支持的功能
+## Currently unsupported features
 
-- Mini 模式（`miniMode.supported: false`）。开启它需要再画 8 个 mini 状态。
-- 头饰和嘴部配件目录（`customization.accessories`）。
-- 睡眠序列用的是 `direct` 模式：60 秒无操作后直接进入 `sleeping`，被唤醒时播放 `waking`。
+- Mini mode (`miniMode.supported: false`). Enabling it would require drawing 8 more mini states.
+- Headwear and mouth accessory catalog (`customization.accessories`).
+- The sleep sequence uses `direct` mode: after 60 seconds of inactivity it goes directly to `sleeping`, and plays `waking` when awakened.

@@ -105,7 +105,7 @@ extension ExecHostsApi on DshClient {
     }
   }
 
-  /// Omit [path] for this execution host's home, not the DSH Host's home.
+  /// Omit [path] for this execution host's home, not the KH Go Host's home.
   Future<ExecHostDirectoryListing> listExecHostDirectories(String handle, {String? path}) async =>
       ExecHostDirectoryListing.fromJson(
         await rpc.call('execHostOption/listDirectories', {'handle': handle, 'path': ?path}),

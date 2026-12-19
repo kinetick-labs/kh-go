@@ -1,8 +1,8 @@
-// 精简模式: the parts of the app beyond the chat that a person said they
-// won't use, put away. First run asks once, right after 本机 or 远程主机
-// (ui/onboarding/slim_step.dart); 设置 › 界面 › 精简模式 changes it after.
+// Slim mode: the parts of the app beyond the chat that a person said they
+// won't use, put away. First run asks once, right after Local or Remote host
+// (ui/onboarding/slim_step.dart); Settings › Interface › Slim mode changes it after.
 //
-// Putting a part away takes away its ways in (the drawer, 模式, settings,
+// Putting a part away takes away its ways in (the drawer, Modes, settings,
 // tips, search) and stops what it keeps running; its data stays, so turning
 // it back on brings it back as it was. Nothing is put away until the person
 // says so: an upgrade changes nothing.
@@ -16,29 +16,29 @@ import '../companion/companion_residency.dart';
 import '../companion/social/social_models.dart' show companionSocialProvider;
 import 'app_mode_state.dart';
 
-/// What 精简模式 can put away, in the order it lists them.
+/// What Compact mode can put away, in the order it lists them.
 enum SlimFeature {
-  /// 伙伴小屋: her room, 她一直在, the porch and its neighbours.
+  /// Companion cottage: her room, she's always there, the porch and its neighbours.
   companion,
 
-  /// 酒馆: character cards and stories.
+  /// Tavern: character cards and stories.
   tavern,
 
-  /// The pet in the chat (not the window over other apps, which 手机操控 and
+  /// The pet in the chat (not the window over other apps, which Phone control and
   /// she share: it has its own switch).
   pets,
 
-  /// 鲸屿's card at the top of 设置 (关于 keeps its own).
+  /// Whale Isle's card at the top of Settings (About keeps its own).
   whaleIsland,
 
-  /// 社区: the forum and the groups.
+  /// Community: the forum and the groups.
   community,
 }
 
 class SlimModeState {
   const SlimModeState({this.hidden = const {}, this.loaded = false});
 
-  /// Put away. Empty: 精简模式 is off and everything shows.
+  /// Put away. Empty: Compact mode is off and everything shows.
   final Set<SlimFeature> hidden;
   final bool loaded;
 
@@ -46,7 +46,7 @@ class SlimModeState {
 
   bool shows(SlimFeature feature) => !hidden.contains(feature);
 
-  /// 工作 always; 伙伴 and 酒馆 while they show.
+  /// Work always; Companion and Tavern while they show.
   bool showsMode(AppMode mode) => switch (mode) {
     AppMode.work => true,
     AppMode.companion => shows(SlimFeature.companion),
@@ -106,9 +106,9 @@ class SlimModeController extends Notifier<SlimModeState> {
   Future<void> show(SlimFeature feature, bool shown) =>
       set(shown ? state.hidden.difference({feature}) : {...state.hidden, feature});
 
-  /// Her room put away: 她一直在 stops (it is a service of its own, with a
+  /// Her room put away: She's always here stops (it is a service of its own, with a
   /// notification), and so does the porch's sync on every return to the app.
-  /// Her memories, chats and neighbours stay; 她一直在 is hers to turn on again.
+  /// Her memories, chats and neighbours stay; She's Always Here is hers to turn on again.
   void _companionAway() {
     final residency = ref.read(companionResidencyProvider);
     if (residency.enabled) unawaited(ref.read(companionResidencyProvider.notifier).setEnabled(false));

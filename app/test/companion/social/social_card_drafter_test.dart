@@ -57,7 +57,7 @@ void main() {
       persona: '',
       variant: 1,
     );
-    expect(systems[0], contains('Simplified Chinese'));
+    expect(systems[0], contains('English'));
     expect(systems[1], isNot(systems[0]));
     expect(systems[2], contains('English'));
     expect(jsonDecode(inputs.first), containsPair('persona', ''));
@@ -70,7 +70,7 @@ void main() {
     expect(first.island, same(_base.island));
   });
 
-  for (final (locale, name) in [('zh_CN', '她'), ('en', 'her')]) {
+  for (final (locale, name) in [('zh_CN', 'her'), ('en', 'her')]) {
     test('uses the localized default name for an unnamed card in $locale', () async {
       final inputs = <String>[];
       final draft =
@@ -202,7 +202,7 @@ void main() {
         ..._reply,
         'ownerAlias': long,
         'publicPersona': persona,
-        'tags': [long, '木叶', 'e\u0301' * 13, 'extra'],
+        'tags': [long, 'Wooden Leaf', 'e\u0301' * 13, 'extra'],
         'greetingLine': long,
       });
       final draft = await ModelSocialCardDrafter(
@@ -212,7 +212,7 @@ void main() {
       final signed = await const SocialCardCodec().sign(draft, identity, updatedAtMs: 1);
       expect(signed.card.ownerAlias, cluster * 6);
       expect(signed.card.publicPersona, expected);
-      expect(signed.card.tags, [cluster * 3, '木叶', 'e\u0301' * 6]);
+      expect(signed.card.tags, [cluster * 3, 'Wooden Leaf', 'e\u0301' * 6]);
       expect(signed.card.greetingLine, cluster * 7);
     }
   });

@@ -25,20 +25,20 @@ class PhoneSkillImportTest {
         user-invocable: true
         ---
 
-        ## 前提
-        打开源聊天。
+        ## Entry
+        Open the source chat.
 
-        ## 流程
-        选中消息，核对目标群再确认。
+        ## Steps
+        Select messages, verify the target group, then confirm.
 
-        ## 容易出错的地方
-        不要猜群名，例如「私人群」。
+        ## Pitfalls
+        Don't guess group names, e.g. "private group".
 
-        ## 怎样算办成
-        逐群核对结果。
+        ## Success criteria
+        Verify the result for each group.
 
-        ## 什么时候停下交给你
-        目标不明时停下。
+        ## When to hand off
+        Stop when the target is unclear.
     """.trimIndent()
 
     private fun store(): PhoneSkillStore {
@@ -57,7 +57,7 @@ class PhoneSkillImportTest {
         val args = mapOf("markdown" to ("\uFEFF" + markdown.replace("\n", "\r\n")))
         val preview = service.ui("skills.previewImport", args, s)
         assertEquals(listOf("com.example.chat"), preview["apps"])
-        assertTrue((preview["sections"] as Map<*, *>)["pitfalls"].toString().contains("<参数>"))
+        assertTrue((preview["sections"] as Map<*, *>)["pitfalls"].toString().contains("<parameter>"))
         assertFalse(privateDir.exists())
         assertFalse(File(root, "root/.dsh/skills").exists())
 
@@ -71,7 +71,7 @@ class PhoneSkillImportTest {
         assertEquals(name, installed.document.name)
         assertEquals(0L, installed.status.uses)
         val mirror = File(root, "root/.dsh/skills/$name/SKILL.md").readText()
-        assertFalse(mirror.contains("私人群"))
+        assertFalse(mirror.contains("private group"))
         assertEquals("false", PhoneSkillDocument.metadata(mirror)["user-invocable"])
         assertEquals("true", PhoneSkillDocument.metadata(mirror)["disable-model-invocation"])
     }
@@ -79,7 +79,7 @@ class PhoneSkillImportTest {
     @Test fun importLeavesExistingRecordsGuestFilesAndDraftsUntouched() {
         val store = store()
         val installed = store.importMarkdown(markdown)
-        error("duplicate") { store.importMarkdown(markdown.replace("打开源聊天", "改写源聊天")) }
+        error("duplicate") { store.importMarkdown(markdown.replace("Open the source chat.", "Rewrite the source chat.")) }
         assertEquals(installed.body, store.get(name).body)
 
         val draftName = "phone-draft"
@@ -95,22 +95,22 @@ class PhoneSkillImportTest {
         assertEquals("Existing file", guest.readText())
 
         store.delete(name)
-        val reimported = store.importMarkdown(markdown.replace("打开源聊天", "改写源聊天"))
-        assertEquals("改写源聊天。", reimported.document.sections["entry"])
+        val reimported = store.importMarkdown(markdown.replace("Open the source chat.", "Rewrite the source chat."))
+        assertEquals("Rewrite the source chat.", reimported.document.sections["entry"])
         assertEquals(1, reimported.history.size)
     }
 
     @Test fun importRejectsInvalidOrSensitiveFilesWithoutCreatingRecords() {
         val store = store()
         error("invalid") { store.importMarkdown(markdown.replace(name, "../escape")) }
-        error("invalid") { store.importMarkdown(markdown.replace("## 流程", "## Other")) }
+        error("invalid") { store.importMarkdown(markdown.replace("## Steps", "## Other")) }
         error("invalid") { store.importMarkdown(markdown.replace("whenToUse:", "when-to-use: Once\nwhenToUse:")) }
         error("invalid") { store.importMarkdown(markdown + " ".repeat(32 * 1024)) }
         val withBareHeader = markdown.replace(Regex("(?m)^(source|state|learned-from|disable-model-invocation|user-invocable):.*\n"), "")
         val atLimit = withBareHeader.replace("在聊天应用里转发已有消息。",
             "a".repeat(32 * 1024 - withBareHeader.length + "在聊天应用里转发已有消息。".length))
         error("invalid") { store.previewImport(atLimit) }
-        error("sensitive") { store.importMarkdown(markdown.replace("打开源聊天。", "输入密码。")) }
+        error("sensitive") { store.importMarkdown(markdown.replace("Open the source chat.", "Enter password.")) }
         assertFalse(privateDir.exists())
     }
 }

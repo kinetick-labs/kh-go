@@ -18,7 +18,7 @@ test('parity cases: the twin still says what test/parity/expected.json says', ()
   const expected = JSON.parse(readFileSync(join(root, 'test', 'parity', 'expected.json'), 'utf8'))
   assert.deepEqual(Object.keys(expected), inputs.map((c) => c.name))
   for (const c of inputs) {
-    const r = checkView(c.view, { budget: c.budget, data: c.data })
+    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'en' })
     assert.deepEqual({ fatal: r.fatal, title: r.title, issues: r.issues.map(({ path, message, kind }) => ({ path, message, kind })) }, expected[c.name], c.name)
   }
 })

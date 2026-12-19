@@ -52,7 +52,7 @@ class WorkshopPublicationInput {
 
   /// The person fills only what they want to; the rest comes from here.
   /// Left empty: either name from the other, 1.0.0, the account's name as
-  /// author, 作者授权 as licence, the account's GitHub page as the source, and
+  /// author, Author authorization as the licence, the account's GitHub page as the source, and
   /// an id from the English name (or [fallbackId]). Typed values stay, so a
   /// wrong one is still reported.
   WorkshopPublicationInput withDefaults({String? login, required String fallbackId}) {
@@ -72,8 +72,8 @@ class WorkshopPublicationInput {
     );
   }
 
-  /// What 许可 means when none is picked: shared with the author's permission,
-  /// which ticking 「我有权分享」 already says.
+  /// What License means when none is picked: shared with the author's permission,
+  /// which ticking "I have the right to share"  already says.
   static const workshopDefaultLicense = 'LicenseRef-Author-Permission';
 
   factory WorkshopPublicationInput.fromMetadata(WorkshopMetadata metadata) => WorkshopPublicationInput(

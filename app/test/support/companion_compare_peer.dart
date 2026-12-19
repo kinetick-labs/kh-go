@@ -6,8 +6,8 @@ import 'package:dsh_client/dsh_client.dart';
 import 'companion_notes_peer.dart';
 
 const compareSpokenExample =
-    '这两份是我明天上台的 A 稿和 B 稿。电脑上线就帮我对一遍，'
-    '晚上八点前列至多三处最值得重新练的改动。我先去排练，两个原文件都别动。';
+    'These two are my Draft A and Draft B for going on stage tomorrow. When the computer comes online check it through for me once. '
+    'Before eight tonight list at most three changes most worth rehearsing again. I am going to rehearsal first; do not touch either original file.';
 final compareCapability = <String, Object?>{
   ...findCapability,
   'kinds': ['host.notes_to_todo', 'host.find_draft', 'host.compare_drafts'],
@@ -110,7 +110,7 @@ MemoryRow compareReportStep({
           'items': [
             if (advice && !identical)
               for (final difference in differences)
-                {'differenceId': (difference! as MemoryRow)['id'], 'practice': '可以重练这一处的停顿。'},
+                {'differenceId': (difference! as MemoryRow)['id'], 'practice': 'You can rehearse the pause at this spot again.'},
           ],
         },
         'published': published,

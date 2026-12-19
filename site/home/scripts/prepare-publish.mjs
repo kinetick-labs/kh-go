@@ -6,12 +6,12 @@ try {
   const report = await validateConfig(config);
   printReport(report);
   if (report.errors.length) {
-    console.error('发布准备已停止，未修改 index.html。');
+    console.error('Release preparation stopped; index.html was not modified.');
     process.exitCode = 1;
   } else {
     const file = resolve(projectRoot, 'dist/index.html');
     const html = await readFile(file, 'utf8');
     await writeFile(file, applyMetadata(html, config.metadata), 'utf8');
-    console.log('已将分享标题、描述及已填写的链接/封面写入 dist/index.html。确认提醒和人工验收后，可上传 dist 内全部文件。');
+    console.log('The share title, description, and any filled-in link/cover have been written to dist/index.html. After confirming the reminder and manual acceptance, you can upload all files in dist.');
   }
-} catch (error) { console.error(`[错误] 发布准备失败：${error.message}`); process.exitCode = 1; }
+} catch (error) { console.error(`[Error] Publish preparation failed: ${error.message}`); process.exitCode = 1; }

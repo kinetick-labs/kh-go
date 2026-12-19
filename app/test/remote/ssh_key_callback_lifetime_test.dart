@@ -105,7 +105,7 @@ void main() {
   testWidgets('clipboard completion after form disposal is ignored', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '粘贴');
+    await rig.tap(tester, 'Paste');
     expect(rig.clipboardCalls, 1);
     await rig.leave(tester);
     rig.clipboard.complete({'text': '  synthetic-pasted-key  '});
@@ -117,7 +117,7 @@ void main() {
   testWidgets('clipboard completion in the active form still trims and applies', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '粘贴');
+    await rig.tap(tester, 'Paste');
     rig.clipboard.complete({'text': '  synthetic-pasted-key  '});
     await tester.pumpAndSettle();
     expect(rig.keyText(tester), 'synthetic-pasted-key');
@@ -134,7 +134,7 @@ void main() {
     testWidgets('the key arrives trimmed with its lines, and Flutter\'s clipboard stays unread', (tester) async {
       final rig = await open(tester);
       FakePaste(tester, reply: FakePaste.text('  -----BEGIN KEY-----\nabc\n-----END KEY-----\n'));
-      await rig.tap(tester, '粘贴');
+      await rig.tap(tester, 'Paste');
       await tester.pumpAndSettle();
       expect(rig.keyText(tester), '-----BEGIN KEY-----\nabc\n-----END KEY-----');
       expect(rig.clipboardCalls, 0);
@@ -144,7 +144,7 @@ void main() {
       final rig = await open(tester);
       final before = rig.keyText(tester);
       FakePaste(tester, reply: {'status': 'cancelled'});
-      await rig.tap(tester, '粘贴');
+      await rig.tap(tester, 'Paste');
       await tester.pumpAndSettle();
       expect(rig.keyText(tester), before);
       expect(find.byType(SnackBar), findsNothing);
@@ -153,17 +153,17 @@ void main() {
     testWidgets('a busy window says so', (tester) async {
       final rig = await open(tester);
       FakePaste(tester, reply: {'status': 'busy'});
-      await rig.tap(tester, '粘贴');
+      await rig.tap(tester, 'Paste');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('粘贴弹窗还没关好，请先完成或取消再试'), findsOneWidget);
+      expect(find.text('The paste prompt is still closing. Finish or cancel it, then retry.'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 3));
     });
 
     testWidgets('leaving the form closes the window; the late key goes nowhere', (tester) async {
       final rig = await open(tester);
       final paste = FakePaste(tester, reply: FakePaste.text('late'))..gate = Completer<void>();
-      await rig.tap(tester, '粘贴');
+      await rig.tap(tester, 'Paste');
       await tester.pump();
       await rig.leave(tester);
       expect(paste.cancels, contains(paste.reads.single));
@@ -177,7 +177,7 @@ void main() {
   testWidgets('late file failure does not show a snackbar on the successor page', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '从文件导入');
+    await rig.tap(tester, 'Import from file');
     expect(rig.picker.calls, 1);
     await rig.leave(tester);
     rig.picker.result.completeError(const FormatException('synthetic read failure'));
@@ -189,7 +189,7 @@ void main() {
   testWidgets('file failure is still explained in the active form', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '从文件导入');
+    await rig.tap(tester, 'Import from file');
     rig.picker.result.completeError(const FormatException('synthetic read failure'));
     await tester.pumpAndSettle();
     expect(find.textContaining('synthetic read failure'), findsOneWidget);
@@ -199,7 +199,7 @@ void main() {
   testWidgets('valid file text still reaches the active key field', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '从文件导入');
+    await rig.tap(tester, 'Import from file');
     rig.picker.result.complete('  $_syntheticKey  ');
     await tester.pumpAndSettle();
     expect(rig.keyText(tester), _syntheticKey);
@@ -209,11 +209,11 @@ void main() {
   testWidgets('successful file completion after form disposal remains ignored', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
-    await rig.tap(tester, '从文件导入');
+    await rig.tap(tester, 'Import from file');
     await rig.leave(tester);
     rig.picker.result.complete(_syntheticKey);
     await tester.pumpAndSettle();
-    expect(find.textContaining('已导入'), findsNothing);
+    expect(find.textContaining('Imported'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

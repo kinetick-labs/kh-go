@@ -31,23 +31,23 @@ void main() {
     await pumpFrames(tester, 6);
   }
 
-  testWidgets('子代理入口在没有派活记录时选中子代理并显示空状态', (tester) async {
+  testWidgets('The subagent entry selects the subagent and shows an empty state when there is no assignment record', (tester) async {
     await pumpPage(tester, fromSubagents: true);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, contains('子代理'));
-    expect(tabs.labels[tabs.controller.index], '子代理');
+    expect(tabs.labels, contains('Subagents'));
+    expect(tabs.labels[tabs.controller.index], 'Subagents');
     expect(find.byType(SubagentsTab), findsOneWidget);
-    expect(find.text('没有派出子代理'), findsOneWidget);
+    expect(find.text('No subagents sent'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('普通详情入口没有派活记录时仍默认轨迹且不增加子代理页签', (tester) async {
+  testWidgets('The regular details entry still defaults to trace when there is no task-dispatch record and does not add a subagent tab', (tester) async {
     await pumpPage(tester, fromSubagents: false);
     final tabs = tester.widget<GlassSegments>(find.byType(GlassSegments));
-    expect(tabs.labels, isNot(contains('子代理')));
-    expect(tabs.labels[tabs.controller.index], '轨迹');
+    expect(tabs.labels, isNot(contains('Subagents')));
+    expect(tabs.labels[tabs.controller.index], 'Trajectory');
     expect(find.byType(TrajectoryTab), findsOneWidget);
-    expect(find.text('没有派出子代理'), findsNothing);
+    expect(find.text('No subagents sent'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

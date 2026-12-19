@@ -1,4 +1,4 @@
-// A connector's account (飞书, Notion, a custom server's OAuth grant ...) as the
+// A connector's account (Feishu, Notion, a custom server's OAuth grant...) as the
 // Host lays it out: its status, detail, failure and buttons, all in the Host's
 // own words. Shown wherever the account belongs: the connectors page, the
 // plugin's sheet, the custom server's page. Signing in works in each, and the
@@ -28,7 +28,7 @@ final connectorAccountsProvider = StreamProvider.autoDispose<List<ConnectorAccou
   return client == null ? Stream.value(null) : client.watchConnectorAccounts();
 });
 
-/// The account DSH keeps an MCP server's OAuth grant under.
+/// The account KH Go keeps an MCP server's OAuth grant under.
 String mcpAccountKey(String server) => 'mcp:$server';
 
 String _text(Object? json) => LocalizedText.fromJson(json)?.resolve(AppLocale.current.languageCode) ?? '';
@@ -121,7 +121,7 @@ class ConnectorAccountOps extends Notifier<Map<String, String>> {
 }
 
 /// The card of the accounts [where] picks, titled [title]; nothing when there
-/// are none. [onOpen] answers an account's 「打开」 (its plugin's page); without
+/// are none. [onOpen] answers an account's "Open" (its plugin's page); without
 /// it that button is left out.
 class ConnectorAccountSection extends ConsumerWidget {
   const ConnectorAccountSection({
@@ -182,7 +182,7 @@ String connectorAccountStatus(ConnectorAccount account) =>
     _text(account.display['badge'] ?? account.display['status']);
 
 /// One account: title and status, its detail, failure and notes, and its
-/// buttons in their order (with 取消 for a sign-in this App started).
+/// buttons in their order (with Cancel for a sign-in this App started).
 class ConnectorAccountTile extends ConsumerWidget {
   const ConnectorAccountTile({super.key, required this.account, this.hint = false, this.onOpen});
 
@@ -358,7 +358,7 @@ class ConnectorAccountTile extends ConsumerWidget {
 }
 
 /// After [packageName]'s plugin is switched on: its account's own prompt to
-/// connect, when the account settles disconnected. 连接 starts the account's
+/// connect, when the account settles disconnected. Connect starts the account's
 /// connect operation, else [onOpen] (the plugin's page). Says nothing when the
 /// plugin has no account or it is already connected; stops waiting for one at
 /// [until] (the page that asked going away).

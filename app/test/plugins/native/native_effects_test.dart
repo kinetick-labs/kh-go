@@ -36,7 +36,7 @@ void main() {
     test('canonical and short forms', () {
       final effects = parse([
         {'type': 'insert', 'text': 'Hello'},
-        {'insert': '你好'},
+        {'insert': 'Hello'},
         {'type': 'command', 'name': 'compact'},
         {
           'command': {'name': 'compact', 'args': 'summary'},
@@ -44,7 +44,7 @@ void main() {
         {'type': 'open', 'page': 'skills'},
         {'open': 'panel:usage'},
         {'type': 'link', 'url': 'https://example.com/a?b=1'},
-        {'toast': '好了'},
+        {'toast': 'Done'},
         {'copy': 'text'},
         {'refresh': 'usage'},
         {
@@ -94,7 +94,7 @@ void main() {
     test('long texts are cut, a toast to one line of 40', () {
       final issues = <NativeIssue>[];
       final effects = parse([
-        {'toast': '第一行\n${'字' * 60}'},
+        {'toast': 'First line\n${'字' * 60}'},
         {'insert': 'x' * 2500},
       ], issues);
       final toast = effects.first as ToastEffect;
@@ -128,7 +128,7 @@ void main() {
         issues: issues,
       );
       expect(late.map((e) => e.runtimeType), [PatchEffect, RefreshEffect]);
-      expect(issues.single.message, '点按 3 秒后才返回，已忽略');
+      expect(issues.single.message, 'Came back more than 3 s after the tap; ignored');
     });
 
     test('no gesture and a clock rollback both allow only data effects', () {

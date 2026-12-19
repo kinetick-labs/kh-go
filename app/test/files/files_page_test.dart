@@ -1,4 +1,4 @@
-// 文件 page: folders first in natural order with size and time, path
+// Files page: folders first in natural order with size and time, path
 // capsules and back, search across the workspace, long-press actions, live
 // updates from the Host's change feed, pull to refresh.
 
@@ -66,11 +66,11 @@ void main() {
     // The workspace folder under the title.
     expect(find.text('/root/work'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('4 个文件夹，5 个文件'),
+      find.text('4 folders, 5 files'),
       200,
       scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
     );
-    expect(find.text('4 个文件夹，5 个文件'), findsOneWidget);
+    expect(find.text('4 folders, 5 files'), findsOneWidget);
   });
 
   testWidgets('capsules and back move between folders', (tester) async {
@@ -80,11 +80,11 @@ void main() {
     expect(ws.calls, contains('list lib'));
     expect(find.text('main.dart'), findsOneWidget);
     expect(find.text('README.md'), findsNothing);
-    // The path capsules: 工作区 › lib.
-    expect(find.widgetWithText(BreadcrumbCapsule, '工作区'), findsOneWidget);
+    // The path capsules: Workspace › lib.
+    expect(find.widgetWithText(BreadcrumbCapsule, 'Workspace'), findsOneWidget);
     expect(find.widgetWithText(BreadcrumbCapsule, 'lib'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(BreadcrumbCapsule, '工作区'));
+    await tester.tap(find.widgetWithText(BreadcrumbCapsule, 'Workspace'));
     await pumpFrames(tester, 8);
     expect(find.text('README.md'), findsOneWidget);
 
@@ -103,8 +103,8 @@ void main() {
     ws.failures['list out'] = const DshRemoteException('workspace-file/not-found', 'gone');
     await tester.tap(find.text('out'));
     await pumpFrames(tester, 8);
-    expect(find.text('这个文件夹已经不在了'), findsOneWidget);
-    await tester.tap(find.text('回到上一级'));
+    expect(find.text('This folder is gone'), findsOneWidget);
+    await tester.tap(find.text('Go up'));
     await pumpFrames(tester, 8);
     expect(find.text('README.md'), findsOneWidget);
   });
@@ -127,14 +127,14 @@ void main() {
     await tester.tap(find.text('assets'));
     await pumpFrames(tester, 8);
     expect(ws.calls, contains('list assets'));
-    expect(find.text('空文件夹'), findsOneWidget);
+    expect(find.text('Empty folder'), findsOneWidget);
     // Search is over once a folder opens.
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump(const Duration(milliseconds: 300));
     await pumpFrames(tester, 4);
-    expect(find.text('没有找到'), findsOneWidget);
+    expect(find.text('No results'), findsOneWidget);
   });
 
   testWidgets('tapping a file opens its preview', (tester) async {
@@ -151,10 +151,10 @@ void main() {
     final copied = _clipboard(tester);
     await tester.longPress(find.text('pubspec.yaml'));
     await pumpFrames(tester, 10);
-    for (final label in ['预览', '打开', '用其他应用打开', '分享', '存到「下载」', '复制路径']) {
+    for (final label in ['Preview', 'Open', 'Open in another app', 'Share', 'Save to Downloads', 'Copy path']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    await tester.tap(find.text('复制路径'));
+    await tester.tap(find.text('Copy path'));
     await pumpFrames(tester, 10);
     expect(copied, ['/root/work/pubspec.yaml']);
 
@@ -162,7 +162,7 @@ void main() {
     await tester.longPress(find.text('lib'));
     await pumpFrames(tester, 10);
     expect(find.text('/root/work/lib'), findsOneWidget);
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await pumpFrames(tester, 10);
     expect(find.text('main.dart'), findsOneWidget);
   });
@@ -172,7 +172,7 @@ void main() {
     final copied = _clipboard(tester);
     await tester.longPress(find.text('pubspec.yaml'));
     await pumpFrames(tester, 10);
-    await tester.tap(find.text('复制路径'));
+    await tester.tap(find.text('Copy path'));
     await pumpFrames(tester, 10);
     // Asked of the Host.
     expect(ws.calls, contains('stat pubspec.yaml'));
@@ -182,7 +182,7 @@ void main() {
   testWidgets('files the agent writes show up by themselves', (tester) async {
     final ws = await _pump(tester);
     expect(find.text('report.md'), findsNothing);
-    ws.write('report.md', '# 报告');
+    ws.write('report.md', '# Report');
     await tester.pump(const Duration(milliseconds: 300));
     await pumpFrames(tester, 12);
     expect(find.text('report.md'), findsOneWidget);
@@ -205,7 +205,7 @@ void main() {
     await tester.tap(find.text('lib'));
     await pumpFrames(tester, 8);
     expect(ws.watching('lib'), 1);
-    await tester.tap(find.widgetWithText(BreadcrumbCapsule, '工作区'));
+    await tester.tap(find.widgetWithText(BreadcrumbCapsule, 'Workspace'));
     await pumpFrames(tester, 8);
     expect(ws.watching('lib'), 1);
     await tester.pump(const Duration(seconds: 31));
@@ -229,8 +229,8 @@ void main() {
   test('fileTimeLabel', () {
     final now = DateTime(2026, 10, 24, 15);
     expect(fileTimeLabel(DateTime(2026, 10, 24, 9, 5), now), '09:05');
-    expect(fileTimeLabel(DateTime(2026, 10, 23, 22, 1), now), '昨天 22:01');
-    expect(fileTimeLabel(DateTime(2026, 3, 2, 8), now), '3月2日');
+    expect(fileTimeLabel(DateTime(2026, 10, 23, 22, 1), now), 'Yesterday 22:01');
+    expect(fileTimeLabel(DateTime(2026, 3, 2, 8), now), 'Mar 2');
     expect(fileTimeLabel(DateTime(2025, 1, 3), now), '2025/1/3');
   });
 
@@ -246,11 +246,11 @@ void main() {
     expect(at(2026, 3, 9, 0, 0).difference(at(2026, 3, 8, 0, 0)).inHours, 23);
     expect(at(2026, 11, 2, 0, 0).difference(at(2026, 11, 1, 0, 0)).inHours, 25);
     for (final (now, value, expected) in [
-      (at(2026, 3, 9), at(2026, 3, 8), '昨天 09:05'),
-      (at(2026, 3, 9), at(2026, 3, 7), '3月7日'),
-      (at(2026, 11, 2), at(2026, 11, 1), '昨天 09:05'),
+      (at(2026, 3, 9), at(2026, 3, 8), 'Yesterday 09:05'),
+      (at(2026, 3, 9), at(2026, 3, 7), 'Mar 7'),
+      (at(2026, 11, 2), at(2026, 11, 1), 'Yesterday 09:05'),
       (at(2026, 3, 8), at(2026, 3, 9), '09:05'),
-      (at(2026, 1, 1), at(2025, 12, 31), '昨天 09:05'),
+      (at(2026, 1, 1), at(2025, 12, 31), 'Yesterday 09:05'),
     ]) {
       expect(value.toLocal(), same(value));
       expect(fileTimeLabel(value, now), expected, reason: '$now / $value');

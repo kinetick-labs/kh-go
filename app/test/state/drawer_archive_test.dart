@@ -51,8 +51,8 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   Future<(_ArchiveHost, ProviderContainer)> start(WidgetTester tester, {bool running = false}) async {
     final host = _ArchiveHost();
-    host.seedSession('s1', '归档测试', DateTime.now(), running: running);
-    host.seedWorkspace('/root/code', title: '项目', sessionIds: ['s1']);
+    host.seedSession('s1', 'Archive test', DateTime.now(), running: running);
+    host.seedWorkspace('/root/code', title: 'Project', sessionIds: ['s1']);
     host.pinned = ['s1'];
     usePhoneSurface(tester);
     await tester.pumpWidget(
@@ -74,23 +74,23 @@ void main() {
   }
 
   Future<void> archive(WidgetTester tester) async {
-    await tester.longPress(find.widgetWithText(SessionTile, '归档测试'));
+    await tester.longPress(find.widgetWithText(SessionTile, 'Archive test'));
     await _settle(tester);
-    await tester.tap(find.text('归档'));
+    await tester.tap(find.text('Archive'));
     await _settle(tester);
   }
 
   testWidgets('undo restores group, pin and current selection', (tester) async {
     final (host, container) = await start(tester);
     await archive(tester);
-    expect(find.widgetWithText(SessionTile, '归档测试'), findsNothing);
+    expect(find.widgetWithText(SessionTile, 'Archive test'), findsNothing);
     expect(container.read(currentSessionProvider), isNull);
-    expect(find.text('已归档「归档测试」'), findsOneWidget);
+    expect(find.text('Archived “Archive test”'), findsOneWidget);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
-    expect(find.widgetWithText(SessionTile, '归档测试'), findsOneWidget);
-    expect(find.text('置顶'), findsOneWidget);
+    expect(find.widgetWithText(SessionTile, 'Archive test'), findsOneWidget);
+    expect(find.text('Pin'), findsOneWidget);
     expect(container.read(currentSessionProvider), 's1');
     expect(container.read(workspacePrefsProvider).selected, 'ws-1');
     expect(container.read(workspacesProvider).byId('ws-1')!.sessionIds, contains('s1'));
@@ -104,7 +104,7 @@ void main() {
   ) async {
     await start(tester, running: true);
     await archive(tester);
-    expect(find.text('已停止并归档「归档测试」'), findsOneWidget);
+    expect(find.text('Stopped and archived “Archive test”'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await _settle(tester);
     expect(find.byType(SnackBar), findsNothing);
@@ -126,10 +126,10 @@ void main() {
     await start(tester);
     for (final finder in [
       find.byType(NewChatButton),
-      find.widgetWithText(SessionTile, '归档测试'),
-      find.bySemanticsLabel('全部功能'),
-      find.bySemanticsLabel('设置'),
-      find.bySemanticsLabel(RegExp('当前主机：.*')),
+      find.widgetWithText(SessionTile, 'Archive test'),
+      find.bySemanticsLabel('All features'),
+      find.bySemanticsLabel('Settings'),
+      find.bySemanticsLabel(RegExp('Current host:.*')),
     ]) {
       final data = tester.getSemantics(finder).getSemanticsData();
       expect(data.flagsCollection.isButton, isTrue);
@@ -137,12 +137,12 @@ void main() {
     }
     expect(
       tester
-          .getSemantics(find.widgetWithText(SessionTile, '归档测试'))
+          .getSemantics(find.widgetWithText(SessionTile, 'Archive test'))
           .getSemanticsData()
           .hasAction(SemanticsAction.longPress),
       isTrue,
     );
-    expect(tester.getSemantics(find.text('置顶')).getSemanticsData().flagsCollection.isHeader, isTrue);
+    expect(tester.getSemantics(find.text('Pin')).getSemanticsData().flagsCollection.isHeader, isTrue);
     semantics.dispose();
   });
 }

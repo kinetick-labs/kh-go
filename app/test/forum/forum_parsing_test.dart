@@ -81,7 +81,7 @@ void main() {
         'current_user': {
           'id': 3,
           'username': 'chimney',
-          'name': '烟囱',
+          'name': 'Chimney',
           'avatar_template': '/letter_avatar_proxy/v4/letter/c/{size}.png',
           'unread_notifications': 2,
           'unread_high_priority_notifications': 1,
@@ -91,7 +91,7 @@ void main() {
         },
       });
       expect(user.username, 'chimney');
-      expect(user.displayName, '烟囱');
+      expect(user.displayName, 'Chimney');
       expect(user.allUnread, 4);
       final page = ForumNotificationPage.fromJson({
         'notifications': [
@@ -102,9 +102,9 @@ void main() {
             'created_at': '2026-10-24T01:02:03.000Z',
             'post_number': 3,
             'topic_id': 5,
-            'fancy_title': '欢迎来到 dsh-go 社区 :wave:',
+            'fancy_title': 'Welcome to the dsh-go community:wave:',
             'slug': 'dsh-go',
-            'data': {'display_username': 'xiamu', 'topic_title': '欢迎来到 dsh-go 社区'},
+            'data': {'display_username': 'xiamu', 'topic_title': 'Welcome to the dsh-go community'},
           },
         ],
         'total_rows_notifications': 1,
@@ -112,7 +112,7 @@ void main() {
       });
       final n = page.notifications.single;
       expect(n.actor, 'xiamu');
-      expect(n.title, '欢迎来到 dsh-go 社区 👋');
+      expect(n.title, 'Welcome to the dsh-go community👋');
       expect(n.read, isFalse);
       expect(page.hasMore, isTrue);
     });
@@ -121,11 +121,11 @@ void main() {
       final upload = ForumUpload.fromJson({
         'short_url': 'upload://a1b2.png',
         'url': '/uploads/default/original/1X/a1b2.png',
-        'original_filename': '截图 [1].png',
+        'original_filename': 'Screenshot [1].png',
         'thumbnail_width': 690,
         'thumbnail_height': 388,
       });
-      expect(upload.markdown, '![截图 1|690x388](upload://a1b2.png)');
+      expect(upload.markdown, '![Screenshot 1|690x388](upload://a1b2.png)');
     });
 
     test('entities and emoji in titles', () {
@@ -141,7 +141,7 @@ void main() {
       expect(emojiFor('+1:t3'), '👍🏼');
       expect(emojiFor('heart'), isNotNull);
       expect(emojiFor('dsh_custom_emoji'), isNull);
-      expect(replaceEmojiShortcodes('好 :tada: 了 :nope_not_one: 10:30:45'), '好 🎉 了 :nope_not_one: 10:30:45');
+      expect(replaceEmojiShortcodes('Good:tada: now:nope_not_one: 10:30:45'), 'Good🎉 now:nope_not_one: 10:30:45');
     });
   });
 
@@ -204,68 +204,68 @@ void main() {
 
     test('emphasis, code spans, line breaks, lists, plain quotes', () {
       final md = parseCooked(
-        '<p><strong>粗</strong> 和 <em>斜</em>，<code>a|b</code><br>第二行</p>'
-        '<ul><li>一</li><li>二<ul><li>二点一</li></ul></li></ul>'
-        '<ol start="3"><li>三</li></ol>'
-        '<blockquote><p>引用的话</p></blockquote>',
+        '<p><strong>Bold</strong> and <em>Italic</em>, <code>a|b</code><br>Second line</p>'
+        '<ul><li>One</li><li>Two<ul><li>Two point one</li></ul></li></ul>'
+        '<ol start="3"><li>Three</li></ol>'
+        '<blockquote><p>A quoted line</p></blockquote>',
         base: forumBase,
       ).whereType<CookedMarkdown>().map((b) => b.markdown).join('\n\n');
-      expect(md, contains('**粗** 和 *斜*，`a|b`\\\n第二行'));
-      expect(md, contains('- 一\n- 二\n   - 二点一'));
-      expect(md, contains('3. 三'));
-      expect(md, contains('> 引用的话'));
+      expect(md, contains('**Bold** and *Italic*, `a|b`\\\nSecond line'));
+      expect(md, contains('- One\n- Two\n   - Two point one'));
+      expect(md, contains('3. Three'));
+      expect(md, contains('> A quoted line'));
     });
 
     test('text that looks like Markdown stays text', () {
-      final md = (parseCooked('<p>1. 不是列表 # 也不是标题 [x](y) \$5</p>', base: forumBase).single as CookedMarkdown).markdown;
-      expect(md, r'1\. 不是列表 \# 也不是标题 \[x\](y) \$5');
+      final md = (parseCooked('<p>1. Not a list # nor a heading [x](y) \$5</p>', base: forumBase).single as CookedMarkdown).markdown;
+      expect(md, r'1\. Not a list \# nor a heading \[x\](y) \$5');
     });
 
     test('share links become install cards (link, plain text, onebox)', () {
       final link = samplePluginLink();
       final cooked =
-          '<p>看这个：<a href="${link.webLink}">插件：ModSearch</a></p>'
+          '<p>Look at this: <a href="${link.webLink}">Plugin: ModSearch</a></p>'
           '<p>${link.appLink}</p>'
           '<aside class="onebox" data-onebox-src="${link.webLink}"><header class="source"><a href="${link.webLink}">x</a></header></aside>';
       final blocks = parseCooked(cooked, base: forumBase);
       final shares = blocks.whereType<CookedShare>().toList();
       expect(shares, hasLength(3));
-      expect(shares.first.label, '插件：ModSearch');
-      expect((blocks.first as CookedMarkdown).markdown, '看这个：');
+      expect(shares.first.label, 'Plugin: ModSearch');
+      expect((blocks.first as CookedMarkdown).markdown, 'Look at this:');
       final summary = summarizeShareLink(shares.first.link);
       expect(summary.kind, ShareKind.plugin);
-      expect(summary.title, 'ModSearch 联网搜索');
-      expect(summary.kindLabel, '插件');
-      expect(shareLinkMarkdown(link), '[插件：ModSearch 联网搜索](${link.webLink})');
+      expect(summary.title, 'ModSearch online search');
+      expect(summary.kindLabel, 'Plugin');
+      expect(shareLinkMarkdown(link), '[Plugin: ModSearch online search](${link.webLink})');
     });
 
     test('polls, videos and details', () {
       final blocks = parseCooked(
-        '<div class="poll" data-poll-name="poll"><div class="poll-container"><div class="poll-title">选哪个？</div></div></div>'
-        '<div class="youtube-onebox lazy-video-container" data-video-id="abc" data-video-title="演示" data-provider-name="youtube"></div>'
-        '<details><summary>展开看日志</summary><p>很长的日志</p></details>',
+        '<div class="poll" data-poll-name="poll"><div class="poll-container"><div class="poll-title">Which one?</div></div></div>'
+        '<div class="youtube-onebox lazy-video-container" data-video-id="abc" data-video-title="Demo" data-provider-name="youtube"></div>'
+        '<details><summary>Expand to see logs</summary><p>A very long log</p></details>',
         base: forumBase,
       );
       expect(blocks[0], isA<CookedEmbed>().having((e) => e.kind, 'kind', CookedEmbedKind.poll));
-      expect((blocks[0] as CookedEmbed).label, '选哪个？');
+      expect((blocks[0] as CookedEmbed).label, 'Which one?');
       expect((blocks[1] as CookedEmbed).url.toString(), 'https://www.youtube.com/watch?v=abc');
       final details = blocks[2] as CookedDetails;
-      expect(details.summary, '展开看日志');
-      expect((details.body.single as CookedMarkdown).markdown, '很长的日志');
+      expect(details.summary, 'Expand to see logs');
+      expect((details.body.single as CookedMarkdown).markdown, 'A very long log');
     });
 
     test('the dsh-go welcome topic (captured from the live forum)', () {
       const cooked =
-          '<p>dsh-go 是在 Android 手机上运行 DeepSeek Harness（DSH）的客户端。</p>\n<div class="md-table">\n<table>\n'
-          '<thead>\n<tr>\n<th>分类</th>\n<th>发什么</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href="/c/plugins">插件</a></td>\n'
-          '<td>插件发布、推荐与评测</td>\n</tr>\n</tbody>\n</table>\n</div><p><strong>提问前</strong>先搜一下。</p>\n'
-          '<p>请友善交流，详见<a href="/guidelines">社区准则</a>。</p>';
+          '<p>dsh-go is a client for running KH Go (KH Go) on Android phones.</p>\n<div class="md-table">\n<table>\n'
+          '<thead>\n<tr>\n<th>Category</th>\n<th>What to send</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href="/c/plugins">Plugins</a></td>\n'
+          '<td>Plugin releases, recommendations, and reviews</td>\n</tr>\n</tbody>\n</table>\n</div><p><strong>Before asking</strong>, search first.</p>\n'
+          '<p>Please be friendly; see the <a href="/guidelines">community guidelines</a> for details.</p>';
       final md = (parseCooked(cooked, base: Uri.parse('https://forum.example')).single as CookedMarkdown).markdown;
       expect(
         md,
-        'dsh-go 是在 Android 手机上运行 DeepSeek Harness（DSH）的客户端。\n\n'
-        '| 分类 | 发什么 |\n| --- | --- |\n| [插件](https://forum.example/c/plugins) | 插件发布、推荐与评测 |\n\n'
-        '**提问前**先搜一下。\n\n请友善交流，详见[社区准则](https://forum.example/guidelines)。',
+        'dsh-go is a client for running KH Go (KH Go) on Android phones.\n\n'
+        '| Category | What to send |\n| --- | --- |\n| [Plugins](https://forum.example/c/plugins) | Plugin releases, recommendations, and reviews |\n\n'
+        '**Before asking**, search first.\n\nPlease be friendly; see the [community guidelines](https://forum.example/guidelines) for details.',
       );
     });
   });

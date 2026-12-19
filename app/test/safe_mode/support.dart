@@ -141,7 +141,7 @@ RuntimeStatus failedStatus({RuntimeFailure? failure, int strikes = 1, bool autoS
     dshVersion: '0.2.1-rc.2',
     nodeVersion: '24.22.1',
     abi: 'arm64-v8a',
-    error: 'DSH exited unexpectedly (code 1)',
+    error: 'KH Go exited unexpectedly (code 1)',
     strikes: strikes,
     autoSafe: autoSafe,
     failure: f,

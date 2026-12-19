@@ -209,7 +209,7 @@ Map<String, Object?> _rule(String name) => {
   'runOnEdit': true,
   'substituteRegex': 0,
   'foreign': {
-    'keep': [false, null, '海 🌊', '\uFEFFraw'],
+    'keep': [false, null, 'Sea 🌊', '\uFEFFraw'],
   },
 };
 

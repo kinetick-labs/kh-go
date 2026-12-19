@@ -1,21 +1,24 @@
-# task 路线的可重复基准
+# Reproducible task-route benchmark
 
-[English](README.en.md)
+[Chinese](README.md)
 
-本工具把原有 25 个设备场景接到生产链：真实 MCP 派发与 task 准入 → 原生
-Bridge → Dart Bridge → localhost HTTP/SSE → 原生子调用 → Sessions、Core 和
-解释器。设备迁移、输入、事件、确认决定、人工接管及最终断言仍来自
-`PhoneDeviceBenchmarks`。主侧为脚本决策；快档 oracle 只读实际请求 context，
-看不到设备未来帧或迁移队列。
+This harness connects the original 25 device scenarios to the production chain:
+MCP dispatch and task admission → native Bridge → Dart Bridge → localhost HTTP/SSE
+→ native child calls → Sessions, Core, and the interpreter. Transitions, inputs,
+events, consent decisions, human handoffs, and final assertions remain those of
+`PhoneDeviceBenchmarks`. The main side is scripted; the fast oracle reads only the
+context actually sent, with no access to future device frames or transition queues.
 
-双向 JSON 行通道替代平台传输，支持原生等待最终结果时接收嵌套 Dart 回调。
-Flutter codec、Android socket、真实引擎外层、真实 provider 和真机不在执行范围。
+Bidirectional JSON-line peers replace platform transport and allow nested Dart
+callbacks while native code awaits the final result. Flutter codecs, Android sockets,
+the outer real engine, real providers, and physical devices are outside this scope.
 
-## 构建和执行
+## Build and run
 
-从仓库根目录执行，需要项目的 Kotlin/JVM、Dart 工具链和已解析的 Dart 包配置
-（包含 `http` 和 SDK 依赖）。构建绑定本 checkout 的 `dsh_client`，Flutter 服务
-桥使用测试端口；不需要 Android SDK。选择独立构建目录，每次结果目录必须是新的。
+Run from the repository root with the project's Kotlin/JVM and Dart toolchains and
+an already resolved Dart package configuration containing `http` and SDK dependencies.
+The build binds `dsh_client` to this checkout and Flutter services to a test transport.
+No Android SDK is needed. Use a separate build directory and a new results directory.
 
 ```sh
 TASK_BENCH_BUILD="$PWD/../phone-task-build"
@@ -43,55 +46,67 @@ python3 tooling/phone_task_benchmark/report.py \
   --task-dir "$TASK_BENCH_BUILD/task" --output-prefix "$TASK_BENCH_BUILD/comparison"
 ```
 
-构建清单记录输入 SHA256，生产文件必须与 Git 头一致。未执行的 Android skill
-服务只提供客户端令牌类型；`Reasons` 提取原文件完整叶对象。MCP、Bridge、任务
-会话、Core、门禁和等待器均使用实际代码。每例保存请求、原生返回、断言和 stderr。
-汇总生成逐场景 TSV、中文 Markdown 和输入哈希；三路线场景键必须完全对齐，
-缺行、负控和夹具异常不能混入。输出不得与输入或另一输出互为同一文件。
+Manifests record input hashes; production files must match Git HEAD. Compilation
+supplies only the client-token type for the unexecuted Android skill service and
+extracts the complete original leaf `Reasons` object. MCP, bridges, sessions, Core,
+policy, and waiting remain real. Each case saves requests, native replies, assertions,
+and stderr. The report emits a TSV, Chinese Markdown, and input hashes. All routes
+must have identical scenario keys; missing rows, controls, and fixture errors are
+rejected. Outputs may not alias inputs or one another.
 
-## 指标边界
+## Metric boundaries
 
-| 指标 | 实际记录点 |
+| Metric | Recorded boundary |
 |---|---|
-| 主侧调用 | 脚本请求进入 MCP，不是物理 provider POST |
-| 快档调用 | 生产 HTTP client 的每次 `send` |
-| 主侧正文 | 实际收到的 `ToolOutput.text.length`，包括最终 task 正文 |
-| 快档观测 | 实际 POST 中 `screens`/`collected_data` 的 UTF-16 长度，重发再次计入 |
-| 内部原生正文 | 子调用返回文本，单列辅助，未送进模型的内容不算快档观测 |
-| 逻辑耗时 | 单调夹具钟上的模型延时、设备迁移、捕获、等待、确认和人工耗时 |
+| Main calls | Scripted requests entering MCP; not physical provider POSTs |
+| Fast calls | Each production HTTP client `send` |
+| Main text | Received `ToolOutput.text.length`, including the final task body |
+| Fast observations | UTF-16 lengths of actual POST `screens`/`collected_data`; retransmissions count again |
+| Internal native text | Auxiliary child response text; unsent text is not a fast observation |
+| Logical elapsed | Model delays, device transitions, captures, waits, consent, and human time on the monotonic fixture clock |
 
-快档观测不额外计入请求中的 system/goal/hint/步骤和 JSON；主侧按最终正文整段计，
-其中的目标和步骤摘要也照计。两列不代表完整 prompt、HTTP/MCP 包装、图片或 token。
-缺少 usage 保持未知。普通模型请求采用声明的 200 ms 延时；慢导航原有 500 ms
-思考在对应读取边界保留。它们不是实测模型速度。生产 Dart Stopwatch/Timer 保持
-真实运行；receipt duration 含消费者背压，另行保存。若模型延时与原生预启动重叠，
-完整 elapsed 留空，不默认为串行或转成 0。
+Fast observations do not additionally count request system/goal/hint/step text or JSON.
+Main text counts the complete final body, including any goal or step summary it contains.
+These columns do not represent full prompts, HTTP/MCP framing, images, or tokens.
+Missing usage stays unknown. Ordinary model requests have a
+declared 200 ms delay; slow navigation retains its original 500 ms thinking delay
+at the corresponding read boundary. These are not measured provider speeds.
+Production Dart Stopwatch/Timer behavior remains real; receipt duration includes
+consumer backpressure and is saved separately. When model delay overlaps native
+prelaunch, complete elapsed remains unknown rather than being serialized or set to zero.
 
-时间账本在每个既有 `advance` 调用记录互斥标签：主侧思考、快档思考、捕获、
-派发、设备等待、确认/人工等待及未分配。事件回调不再次推进时钟；嵌套推进会失败。
-标签不改变事件次序或原等待累计。汇总校验七项之和等于实际推进时间，未知完整
-elapsed 不作完整差分；不按请求数乘统一延时反推。使用 `--time-accounting` 的
-两份 JSON 可生成同一严格等价子集的分项差值。
+The time ledger tags each existing `advance` call with exactly one category: main
+thinking, fast thinking, capture, dispatch, device waiting, consent/human waiting, or
+unallocated. Event callbacks do not advance time again; nested advances fail. Tags do
+not change event order or the existing wait total. The report reconciles all seven
+categories against actual clock advancement and does not calculate a complete delta
+for unknown elapsed. It does not infer time by multiplying request counts by one delay.
+Supply both `--time-accounting` JSON files to obtain phase deltas for the same verified set.
 
-基准口径与横向对比见 [docs/phone-eval/benchmark.md](../../docs/phone-eval/benchmark.md) 与 [docs/phone-eval/compare.md](../../docs/phone-eval/compare.md)。
+See [docs/phone-eval/benchmark.md](../../docs/phone-eval/benchmark.md) and [docs/phone-eval/compare.md](../../docs/phone-eval/compare.md) for benchmark methodology and comparisons.
 
-## 后置核验和回退
+## Verification and fallbacks
 
-每例先尝试 task，原操作顺序、返回、确认/拒绝和最终迁移断言继续执行。
-`goal_verified` 仅表示这些基准断言通过。后台场景先执行真实公开 screen；人工
-场景执行原生 handoff，再把实际非错误回包放进后续 task hint。计划 collect 没有
-`until` 的版本明确回退到原 collect，保留五页上限和停止文本；这些主侧请求都计数。
+Every case attempts task. Original action order, response, consent/refusal, and final
+transition assertions remain active. `goal_verified` refers only to these assertions.
+Background cases first use the public screen tool. Human cases execute native handoff
+and put its actual non-error reply into the next task hint. If plan collect has no
+`until`, the original collect is an explicit fallback with its five-page cap and stop
+text. Every such main request counts.
 
-慢导航先通过原 tap→Loading 断言。快档重复屏保护交回后，最多四次主侧恢复读取。
-仅此场景、此阶段、成功纯读取、完整当前 Loading 可作不推进最终断言的辅助观察；
-真实 Search results 才能完成。错误、超时和失败条件永不被后来成功清除。额外主/快
-请求、正文和每次思考延时全部计入，混合恢复不称纯 task 自行完成。
+Slow navigation must first pass the original tap→Loading assertion. After the fast
+repeated-screen guard returns control, at most four main recovery reads are allowed.
+Only this case and phase may treat a successful pure read of a complete current Loading
+screen as auxiliary; it does not satisfy the final assertion. Search results must
+really appear. Errors, timeouts, and failed conditions are never erased by later success.
+All added requests, bodies, and thinking delays count; mixed recovery is not task-only.
 
-报告分别展示全部已执行的描述性总数和相同严格等价子集的三路线比较。拒绝契约
-或必要人工流程不等价的行保留失败；缺少后续工作的短时长不能算收益。主侧请求
-减少也不能单独证明整体提速，必须同时看新增快档请求、观测和总时间。
+Reports distinguish descriptive totals for all executed rows from comparisons over
+the same strictly verified subset. Different refusal contracts or missing human work
+remain failed rows; a short incomplete prefix is not a gain. Fewer main requests alone
+do not prove a speedup: added fast requests, observations, and total time also matter.
 
-## 有界检查
+## Bounded checks
 
 ```sh
 python3 -m unittest discover -s tooling/phone_task_benchmark -p 'test_rpc.py'
@@ -101,32 +116,39 @@ python3 tooling/phone_task_benchmark/run.py \
   --scenario slow-navigation --hold-loading --out "$TASK_BENCH_BUILD/negative-loading"
 ```
 
-前两项验证通道和 oracle 输入边界，不能代替实际跨端执行。最后一项让独立负控
-世界始终停在 Loading，保留原 Search results 断言和生产预算，预期
-`goal_verified=false`；汇总脚本不接纳它为正常 25 行数据。
+The first two commands check transport and oracle input boundaries, not the complete
+cross-language route. The last creates a separate world that stays Loading while
+retaining the Search-results assertion and production budgets. It should return
+`goal_verified=false`; the reporter rejects it as an ordinary comparison row.
 
-## 统一模型延时与 CI 运行
+## Uniform model delays and CI execution
 
-统一模型延时实验固定 24 个共同目标场景，
-分别真实执行 legacy 控制、A/B/C/D 统一主/快延时和持续 Loading 负控。
-`delay_sensitivity.py` 保留失败与未知，不动态筛选子集；粗网格和加密点也必须实际运行。
-`run.py --main-delay-ms M --fast-delay-ms F` 同时覆盖所有主侧请求与快档 HTTP 请求，
-包括旧慢导航的 500 ms 特例；省略两参数保持原模式。
+Uniform model-delay experiments fix the 24 common-goal
+cases and actually execute a legacy control, A/B/C/D uniform main/fast delays, and the
+persistent-Loading negative control. `delay_sensitivity.py` retains failures and unknowns;
+it never selects a smaller successful cohort. Coarse-grid and refinement points also require
+actual execution. `run.py --main-delay-ms M --fast-delay-ms F` overrides every main request
+and fast HTTP request, including the slow-navigation 500 ms exceptions. Omitting both retains
+legacy behavior.
 
-`--native-classpath` 接收 `ci-runtime.init.gradle` 从实际 Gradle Test 导出的 JSON。
-它与独立 `benchmark.jar` 是两种明确构建入口；CI 使用本次编译的完整原生生产类，
-Dart 端仍使用上述 JSON 行传输和 Flutter 服务边界替身，不宣称执行 Android/Flutter codec。
+`--native-classpath` accepts the JSON exported from the actual Gradle Test by
+`ci-runtime.init.gradle`. This is distinct from the standalone `benchmark.jar` build.
+CI uses the current complete native production classes. Dart still uses the JSON-line
+transport and Flutter service boundary substitute; Android/Flutter codec execution is not claimed.
 
-## 技能回放 B 组
+## Skill replay at profile B
 
-`replay.py --native-classpath <本次Gradle运行时JSON> --out <新目录>` 使用同一24题，
-先真实执行read-plan训练，经现有编译器编译，再以fresh设备调用`run {skill,params}`。
-拒编原因、偏离、恢复请求及六段账全部保留。它要求真实Gradle classpath，不使用
-standalone jar。独立手动工作流默认选择`measurement=replay`；旧57点选择`delay-matrix`。
-测法与基准说明见 [docs/phone-eval/benchmark.md](../../docs/phone-eval/benchmark.md)。
+`replay.py --native-classpath <this Gradle runtime JSON> --out <new directory>` keeps
+the same 24 cases, executes read-plan training, compiles through the existing compiler,
+then calls `run {skill,params}` on a fresh device. Rejections, deviations, recovery
+requests and the phase ledger remain visible. It requires the real Gradle classpath,
+not the standalone jar. The manual workflow defaults to `measurement=replay`; select
+`delay-matrix` for the existing 57 points. See [docs/phone-eval/benchmark.md](../../docs/phone-eval/benchmark.md)
+for measurement scope and methodology.
 
-导出器在项目编译前和Test导出时检查相关源码的Git状态，回放再检查一次，并核对
-三个时点的head/tree。检查范围为`app/android`、`tooling/phone_task_benchmark`与
-`app/pubspec.yaml`/`app/pubspec.lock`；已暂存、未暂存或未忽略的未跟踪修改须先提交
-或恢复，再重新构建。缺少`source_guard`的旧运行时JSON不能复用。导出时使用
-`--no-configuration-cache`；完整本地命令及检查边界见上述对照文档。
+The exporter checks Git state before project compilation and at Test export; replay
+checks it again and requires the same head/tree at all three points. The scope is
+`app/android`, `tooling/phone_task_benchmark`, `app/pubspec.yaml` and `app/pubspec.lock`.
+Commit or restore staged, unstaged and non-ignored untracked changes, then rebuild.
+Old runtime JSON without `source_guard` cannot be reused. Export with
+`--no-configuration-cache`; the comparison document gives the full local command and limits.

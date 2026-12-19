@@ -1,4 +1,4 @@
-// 酒馆设置: which model plays the characters and whether it thinks first
+// Tavern settings: which model plays the characters and whether it thinks first
 // (docs/design/roleplay.md §7). The built-in channel is DeepSeek with the
 // app's own key (settings_state.dart); channels the person adds keep their
 // keys in tavern_channels.dart, never here.
@@ -19,7 +19,7 @@ const tavernModels = ['deepseek-flash', 'deepseek-v4-pro'];
 
 /// How a chat is laid out (docs/design/roleplay.md): bubbles, full
 /// width text under the speaker's name, or a stage with one paragraph at a
-/// time (视觉小说).
+/// time (visual novel).
 enum TavernLayout { bubble, novel, visualNovel }
 
 /// The story's text size (px), smallest first: a role-play reads more at a
@@ -28,16 +28,16 @@ enum TavernLayout { bubble, novel, visualNovel }
 const tavernTextSizes = [14.0, 15.0, 16.0, 18.0];
 const tavernTextSizeRange = (min: 10.0, max: 32.0);
 
-/// Its line spacing: 紧凑, 适中 (the app's), 宽松; or one typed.
+/// Its line spacing: Tight, Moderate (the app's), Loose; or one typed.
 const tavernLineHeights = [1.5, 1.65, 1.8];
 const tavernLineHeightRange = (min: 1.0, max: 3.0);
 
-/// The story's colours (tavern_ink.dart): 素 leaves the text as the app draws
+/// The story's colours (tavern_ink.dart): Plain leaves the text as the app draws
 /// it; the others colour what is said and what is done. [st] takes them from
-/// an ST theme taken in (tavern_st_theme.dart); with none, 暖's.
+/// an ST theme taken in (tavern_st_theme.dart); with none, Warm's.
 enum TavernPalette { plain, ember, ocean, rose, st }
 
-/// How fast 视觉小说 types out a page (docs/design/roleplay.md); 立即
+/// How fast Visual Novel types out a page (docs/design/roleplay.md); Immediately
 /// shows each page whole.
 enum TavernTextSpeed {
   slow(16),
@@ -51,7 +51,7 @@ enum TavernTextSpeed {
   final double? charactersPerSecond;
 }
 
-/// 单回合费用提醒's lines, US dollars a turn; 0 is off. Any other amount in
+/// Per-turn cost warning's lines, US dollars a turn; 0 is off. Any other amount in
 /// the range can be typed.
 const tavernCostAlerts = [0.0, 0.01, 0.05, 0.1, 0.5];
 const tavernCostAlertRange = (min: 0.0, max: 100.0);
@@ -87,7 +87,7 @@ class TavernSettings {
   final String? channel;
   final List<TavernChannel> channels;
 
-  /// Where the background requests (导演, picking who speaks in a group,
+  /// Where the background requests (director, picking who speaks in a group,
   /// secrets) go: null as the engine chooses (the main channel, DeepSeek's
   /// flash on DeepSeek), [tavernAuxiliaryDeepSeek] DeepSeek's flash with the
   /// app's key, else one of [channels]' ids.
@@ -108,11 +108,11 @@ class TavernSettings {
   /// (tavern_card_theme.dart); off, this page's settings everywhere.
   final bool cardTheme;
 
-  /// 小说: each paragraph opens with two ideographic spaces, as fiction is set.
+  /// Novel: each paragraph opens with two ideographic spaces, as fiction is set.
   final bool novelIndent;
 
   /// A message carrying HTML (an ```html block, <style>, <div>…) shows that
-  /// part in a sandboxed web view of its own, as tall as it is (岛屿).
+  /// part in a sandboxed web view of its own, as tall as it is (Island).
   final bool islands;
 
   /// Protections the user may turn on (security-as-options): the card's own
@@ -120,16 +120,16 @@ class TavernSettings {
   final bool islandNoScripts;
   final bool islandOffline;
 
-  /// 整页画布 (tavern_canvas.dart, a trial): the story in one web page with
+  /// Full-page canvas (tavern_canvas.dart, a trial): the story in one web page with
   /// SillyTavern's structure, so a card's CSS reaches across messages. Not
-  /// for 视觉小说; card scripts don't run there yet.
+  /// for visual novels; card scripts don't run there yet.
   final bool canvas;
 
-  /// 省电渲染: the cards' web pages (整页画布 and islands) without their blur
+  /// Power-saving rendering: the cards' web pages (full-page canvas and islands) without their blur
   /// and with endless animations played once (tavern_page_perf.dart).
   final bool lowPower;
 
-  /// 单回合费用提醒: a turn whose reply cost more than this (US dollars, at
+  /// Per-turn cost alert: a turn whose reply cost more than this (US dollars, at
   /// DeepSeek's list prices) is said to over the composer. One of
   /// [tavernCostAlerts]; 0 is off.
   final double costAlert;
@@ -146,7 +146,7 @@ class TavernSettings {
   /// The model the next reply comes from.
   String get activeModel => activeChannel?.model ?? model;
 
-  /// The request speaks DeepSeek's API, so 思考 applies.
+  /// The request speaks DeepSeek's API, so Thinking applies.
   bool get deepseekApi => activeChannel?.deepseek ?? true;
 
   /// The added channel the background requests use, when one is chosen.
@@ -413,7 +413,7 @@ class TavernSettingsController extends Notifier<TavernSettings> {
 
 final tavernSettingsProvider = NotifierProvider<TavernSettingsController, TavernSettings>(TavernSettingsController.new);
 
-/// One chat's own layout, over 酒馆设置's; null follows the setting.
+/// One chat's own layout, over Tavern settings'; null follows the setting.
 class TavernChatLayoutController extends Notifier<TavernLayout?> {
   TavernChatLayoutController(this.chatId);
 
@@ -449,11 +449,11 @@ final tavernChatLayoutProvider = NotifierProvider.autoDispose.family<TavernChatL
   TavernChatLayoutController.new,
 );
 
-/// How a character's chats render card output (渲染级别): as text, HTML in
-/// islands of its own within each message, or the whole story on one page (整页画布).
+/// How a character's chats render card output (Render level): as text, HTML in
+/// islands of its own within each message, or the whole story on one page (full-page canvas).
 enum TavernRender { text, islands, canvas }
 
-/// A character's own [TavernRender], over 酒馆设置 › 显示; null follows those.
+/// A character's own [TavernRender], over Tavern settings › Display; null follows those.
 /// Its chats with others (a group) follow the settings.
 class TavernCharacterRenderController extends Notifier<TavernRender?> {
   TavernCharacterRenderController(this.characterId);

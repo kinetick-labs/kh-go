@@ -1,6 +1,6 @@
-// 「放下这条记录」: the way out when the phone's record of an unfinished
+// "Drop this record": the way out when the phone's record of an unfinished
 // submission cannot be used (it is damaged, its package is gone, or clearing
-// it keeps failing), so the page is not left offering 重试 forever.
+// it keeps failing), so the page is not left offering Retry forever.
 //
 // Letting go removes the record on this phone and nothing else. The workshop
 // is not asked to cancel anything, and the dialog says so before the person
@@ -90,7 +90,7 @@ class _WorkshopPublishLetGoState extends State<WorkshopPublishLetGo> {
 }
 
 /// Asks before the phone's record is let go, saying what [offer] covers and
-/// what the workshop will and will not know. True only for 「放下记录」.
+/// what the workshop will and will not know. True only for "Put down record".
 /// [resultKnown]: the workshop's answer is already on screen, so nothing has
 /// to be sent again.
 Future<bool> showWorkshopLetGoDialog(

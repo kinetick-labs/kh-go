@@ -1,7 +1,7 @@
-// 舞台: the chat's side panel (docs/design/roleplay.md). Four pages: 本局 (what
-// this chat runs on and looks like, and where else to go from it), 状态 (the
-// card's state: relations, numbers, things, the time and place), 导演 (the
-// director's notes and next beat) and 本回合 (what went into this turn:
+// Stage: the chat's side panel (docs/design/roleplay.md). Four pages: This session (what
+// this chat runs on and looks like, and where else to go from it), Status (the
+// card's state: relations, numbers, things, the time and place), Director (the
+// director's notes and next beat) and This turn (what went into this turn:
 // lorebook entries, tokens, the cache).
 
 import 'dart:async';
@@ -93,7 +93,7 @@ class TavernStagePanel extends ConsumerStatefulWidget {
 }
 
 class _TavernStagePanelState extends ConsumerState<TavernStagePanel> with SingleTickerProviderStateMixin {
-  /// 本局 first: what is used most.
+  /// This round first: what is used most.
   TavernStageTab _tab = TavernStageTab.session;
 
   /// The tab switched to fades in.
@@ -105,13 +105,13 @@ class _TavernStagePanelState extends ConsumerState<TavernStagePanel> with Single
     super.dispose();
   }
 
-  /// Read when 本回合 is first shown: a whole turn's prompt is large, and
+  /// Read when This turn is first shown: a whole turn's prompt is large, and
   /// opening the panel should not wait on it.
   Future<TavernTurnInspection?>? _record;
 
   Future<TavernTurnInspection?> _read() => ref.read(tavernProvider).inspectTurn(widget.chatId);
 
-  /// The current line's replies added up (本局用量), read again each turn.
+  /// The current line's replies added up (This session's usage), read again each turn.
   late Future<TavernSessionUsage> _usage = tavernSessionUsage(ref.read(tavernProvider), widget.chatId);
 
   @override
@@ -200,7 +200,7 @@ class _TavernStagePanelState extends ConsumerState<TavernStagePanel> with Single
   }
 }
 
-/// 本局: what this chat runs on, how it looks, and where else to go from it.
+/// This session: what this chat runs on, how it looks, and where else to go from it.
 class _Session extends ConsumerWidget {
   const _Session({
     super.key,
@@ -456,7 +456,7 @@ Future<void> chooseTavernBackground(BuildContext context, WidgetRef ref, String 
   if (text != null) messenger?.showBriefNotice(text);
 }
 
-/// 状态: the card's state as of the current message, or, for a card without
+/// Status: the card's state as of the current message, or, for a card without
 /// one, what its macros saved. Each top-level value is a row; what changed this
 /// turn carries a mark (「+5」), what the card keeps from the model is folded
 /// like a spoiler, and a tap shows one whole and lets it be changed
@@ -669,7 +669,7 @@ class _StateViewState extends ConsumerState<_StateView> {
       if (result.changed) widget.onChanged?.call();
       final reason = [for (final issue in result.issues) '${issue['message'] ?? issue['code'] ?? ''}']
           .where((line) => line.isNotEmpty)
-          .join('；');
+          .join(';');
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -693,7 +693,7 @@ class _StateViewState extends ConsumerState<_StateView> {
   /// Branches opened by a tap, by path.
   final _expanded = <String>{};
 
-  /// What 搜 holds; with words in it the tree lies flat, every match by path.
+  /// What Search holds; with words in it the tree lies flat, every match by path.
   final _search = TextEditingController();
   String _query = '';
 
@@ -1005,7 +1005,7 @@ class _StateViewState extends ConsumerState<_StateView> {
   }
 }
 
-/// One row of 状态: its name, its whole path to show, its pointer, its value,
+/// One row of Status: its name, its whole path to show, its pointer, its value,
 /// how deep it sits, and how the card asks it to be drawn.
 typedef _StateRow = ({String title, String trail, String path, Object? value, int depth, TavernStateShow? show});
 
@@ -1148,7 +1148,7 @@ class _StateEntries extends StatelessWidget {
   }
 }
 
-/// 导演 (docs/design/roleplay.md): the director's latest word on this chat, followed live. Its beat for the next turn, three things
+/// Director (docs/design/roleplay.md): the director's latest word on this chat, followed live. Its beat for the next turn, three things
 /// you might do (a tap puts one in the box, never sends it), and its notes,
 /// folded as spoilers. It runs on its own every few turns once turned on for
 /// this chat, or once now on asking; either is one more model request.
@@ -1423,7 +1423,7 @@ class _Waiting extends StatelessWidget {
   }
 }
 
-/// 本回合: its tokens and cache, and the lorebook entries that went in.
+/// This turn: its tokens and cache, and the lorebook entries that went in.
 class _ThisTurn extends StatelessWidget {
   const _ThisTurn({required this.chatId, required this.record});
 
@@ -1493,7 +1493,7 @@ class _ThisTurn extends StatelessWidget {
   }
 }
 
-/// 本局用量: what the current line's replies took, added up.
+/// Usage for This Round: what the current line's replies took, added up.
 class _SessionUsageView extends StatelessWidget {
   const _SessionUsageView({required this.usage});
 

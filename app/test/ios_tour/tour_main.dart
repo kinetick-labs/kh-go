@@ -92,12 +92,12 @@ Future<void> _sheet(BuildContext context, String suffix) async {
       showAppSheet<void>(
         context,
         builder: (context) => SheetGroup(
-          title: '添加到对话',
+          title: 'Add to conversation',
           children: [
             for (final (icon, label) in const [
-              (Icons.photo_outlined, '照片'),
-              (Icons.camera_alt_outlined, '拍照'),
-              (Icons.description_outlined, '文件'),
+              (Icons.photo_outlined, 'Photo'),
+              (Icons.camera_alt_outlined, 'Take photo'),
+              (Icons.description_outlined, 'File'),
             ])
               ListTile(leading: Icon(icon), title: Text(label), onTap: () {}),
           ],
@@ -138,11 +138,11 @@ Future<void> _dialog(BuildContext context, String suffix) async {
     showAppDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('删除这个对话?'),
-        content: const Text('删除后不能恢复。'),
+        title: const Text('Delete this conversation?'),
+        content: const Text('Cannot be restored after deletion.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('取消')),
-          FilledButton(onPressed: () => Navigator.pop(dialog), child: const Text('删除')),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialog), child: const Text('Delete')),
         ],
       ),
     ),

@@ -43,11 +43,11 @@ void main() {
 
   testWidgets('a kept-files failure offers to install without them', (tester) async {
     final runtime = await pump(tester, _keepError);
-    expect(find.text('没能放回保留的内容'), findsOneWidget);
-    final drop = find.widgetWithText(TextButton, '不保留，继续安装');
+    expect(find.text('Couldn’t restore saved content'), findsOneWidget);
+    final drop = find.widgetWithText(TextButton, 'Continue without restoring');
     expect(drop, findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, '重试'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
     await tester.pump();
     expect(runtime.calls, ['install']);
     await tester.tap(drop);
@@ -57,21 +57,21 @@ void main() {
 
   testWidgets('the way out is quiet and centred under the buttons', (tester) async {
     await pump(tester, _keepError);
-    final retry = tester.getRect(find.widgetWithText(FilledButton, '重试'));
-    final logs = tester.getRect(find.widgetWithText(OutlinedButton, '查看日志'));
-    final drop = tester.getRect(find.widgetWithText(TextButton, '不保留，继续安装'));
+    final retry = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
+    final logs = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
+    final drop = tester.getRect(find.widgetWithText(TextButton, 'Continue without restoring'));
     expect(drop.top, greaterThan(retry.bottom));
     expect(drop.center.dx, moreOrLessEquals((logs.left + retry.right) / 2, epsilon: 0.01));
-    final style = tester.widget<TextButton>(find.widgetWithText(TextButton, '不保留，继续安装')).style!;
+    final style = tester.widget<TextButton>(find.widgetWithText(TextButton, 'Continue without restoring')).style!;
     final scheme = Theme.of(tester.element(find.byType(RuntimeSetupPage))).colorScheme;
     expect(style.foregroundColor!.resolve({}), scheme.onSurfaceVariant);
   });
 
-  testWidgets('other install failures keep just 查看日志 and 重试', (tester) async {
+  testWidgets('other install failures keep just View logs and Retry', (tester) async {
     await pump(tester, 'install failed: something else');
-    expect(find.text('不保留，继续安装'), findsNothing);
-    expect(find.text('没能放回保留的内容'), findsNothing);
-    expect(find.widgetWithText(FilledButton, '重试'), findsOneWidget);
+    expect(find.text('Continue without restoring'), findsNothing);
+    expect(find.text('Couldn’t restore saved content'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
   });
 
   test('keepFailed reads the native error', () {

@@ -85,7 +85,7 @@ void main() {
       expect(title, 'remote e2e');
       await _eventually(() => events.whereType<SessionLogEvent>().any((e) => e.type == 'session/title'));
 
-      // DSH 0.2.1 lists routable models only once a key is configured; the
+      // KH Go 0.2.1 lists routable models only once a key is configured; the
       // dummy key is never used (no prompts) and is cleared again below.
       await client.setProviderKey('sk-dsh-remote-e2e-dummy');
       final key = await client.describeCredentials(['DEEPSEEK_API_KEY']);

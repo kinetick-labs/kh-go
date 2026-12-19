@@ -1,6 +1,6 @@
 // The chat's one quiet line about background running
 // (runtime/background_net.dart decides when): a glass capsule under the chat
-// header, 「后台联网被系统限制」 + 「去放行」, gone with a tap.
+// header,  "Background networking restricted by system"  +  "Go allow", gone with a tap.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -139,7 +139,7 @@ class BackgroundLineSlot extends StatelessWidget {
   );
 }
 
-/// Android's line: why the network was cut, and 「去放行」.
+/// Android's line: why the network was cut, and "Allow".
 class BackgroundNetPill extends StatelessWidget {
   const BackgroundNetPill({super.key, required this.reason, required this.onDismiss, required this.onOpen});
 

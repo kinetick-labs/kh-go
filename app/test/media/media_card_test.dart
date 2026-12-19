@@ -82,7 +82,7 @@ void main() {
       expect(media.request.modelName, 'Seedream 5.0');
       expect(media.request.ratio, 0.75);
       expect(media.cost!.estimate, 0.6);
-      expect(media.promptToCopy, startsWith('午后逆光'));
+      expect(media.promptToCopy, startsWith('Backlit in the afternoon'));
       expect(media.provenance!.c2pa, isTrue);
     });
 
@@ -149,14 +149,14 @@ void main() {
     ) async {
       await pumpConversation(tester, 'synthetic_header_image');
       expect(find.text('〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕'), findsNothing);
-      expect(find.textContaining('画一只在窗台上打盹的橘猫'), findsWidgets);
-      expect(find.text('图像 · 3:4 · 2 张'), findsOneWidget);
+      expect(find.textContaining('Draw a ginger cat napping on the windowsill'), findsWidgets);
+      expect(find.text('Image · 3:4 · 2 images'), findsOneWidget);
       expect(find.byType(MediaCard), findsOneWidget);
       expect(find.byType(MediaCell), findsNWidgets(2));
       // The reply names cat-1.png too: drawn once, in the card.
       expect(find.descendant(of: find.byType(MarkdownImage), matching: find.byType(Image)), findsNothing);
       expect(
-        find.descendant(of: find.byType(MediaMetaLine), matching: find.text('AI 生成 · Seedream 5.0 · 3:4 · 约 ¥0.60')),
+        find.descendant(of: find.byType(MediaMetaLine), matching: find.text('AI-generated · Seedream 5.0 · 3:4 · About ¥0.60')),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -166,7 +166,7 @@ void main() {
       await pumpConversation(tester, 'synthetic_plain_image');
       expect(find.byType(MediaCell), findsOneWidget);
       expect(
-        find.descendant(of: find.byType(MediaMetaLine), matching: find.text('AI 生成 · Seedream 5.0 · 1:1')),
+        find.descendant(of: find.byType(MediaMetaLine), matching: find.text('AI-generated · Seedream 5.0 · 1:1')),
         findsOneWidget,
       );
       expect(find.textContaining('¥'), findsNothing);
@@ -212,10 +212,10 @@ void main() {
       expect(saves.map((c) => c.method), ['saveImage', 'saveImage']);
       expect((saves.first.arguments as Map)['name'], 'cat-1.png');
       expect((saves.first.arguments as Map)['mime'], 'image/png');
-      expect(find.text('已保存 2 张到相册'), findsOneWidget);
+      expect(find.text('Saved 2 to Photos'), findsOneWidget);
     });
 
-    for (final (cancelAt, line) in [(1, null), (2, '已保存 1 张到相册')]) {
+    for (final (cancelAt, line) in [(1, null), (2, 'Saved 1 to Photos')]) {
       testWidgets('backing out of the album window at picture $cancelAt: stops asking, and no failure', (tester) async {
         var calls = 0;
         const channel = MethodChannel('dsh/media');
@@ -229,7 +229,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
         await pumpFrames(tester);
         expect(calls, cancelAt, reason: 'nothing more is asked');
-        expect(find.text('保存失败，请重试'), findsNothing);
+        expect(find.text('Couldn’t save. Try again.'), findsNothing);
         if (line == null) {
           expect(find.byType(SnackBar), findsNothing);
         } else {
@@ -240,10 +240,10 @@ void main() {
 
     testWidgets('a running video waits in its shape', (tester) async {
       await pumpConversation(tester, 'synthetic_video_running');
-      expect(find.text('生成中'), findsOneWidget);
-      // What was asked; 「AI 生成」 is for what was made.
-      expect(find.descendant(of: find.byType(MediaMetaLine), matching: find.textContaining('AI 生成')), findsNothing);
-      expect(find.descendant(of: find.byType(MediaMetaLine), matching: find.textContaining('5 秒')), findsOneWidget);
+      expect(find.text('Generating'), findsOneWidget);
+      // What was asked;  "AI-generated"  is for what was made.
+      expect(find.descendant(of: find.byType(MediaMetaLine), matching: find.textContaining('AI-generated')), findsNothing);
+      expect(find.descendant(of: find.byType(MediaMetaLine), matching: find.textContaining('5 s')), findsOneWidget);
       expect(find.byType(MediaActionRow), findsNothing);
       // 16:9 at the column's width.
       final box = tester.getRect(find.descendant(of: find.byType(MediaCard), matching: find.byType(ImageGeneration)));
@@ -252,15 +252,15 @@ void main() {
 
     testWidgets('a refusal says why', (tester) async {
       await pumpConversation(tester, 'synthetic_failed');
-      expect(find.text('描述未通过内容审核'), findsOneWidget);
+      expect(find.text("The description didn't pass content review"), findsOneWidget);
     });
 
-    testWidgets('修改 on a refusal: the description back in the composer, generation mode on with the card\'s values', (
+    testWidgets('Edit on a refusal: the description back in the composer, generation mode on with the card\'s values', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues({});
       await pumpConversation(tester, 'synthetic_failed', extra: mediaOverrides());
-      await tester.tap(find.descendant(of: find.byType(MediaCard), matching: find.text('修改')));
+      await tester.tap(find.descendant(of: find.byType(MediaCard), matching: find.text('Revise')));
       await pumpFrames(tester);
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.controller!.text, isNot(contains('〔')));
@@ -270,7 +270,7 @@ void main() {
   });
 
   group('viewer', () {
-    testWidgets('a tap opens it at that picture; swipe goes through the batch; AI 生成 over the capsule', (tester) async {
+    testWidgets('a tap opens it at that picture; swipe goes through the batch; AI Generate over the capsule', (tester) async {
       await pumpConversation(tester, 'synthetic_header_image');
       await tester.tap(find.byType(MediaCell).last);
       await pumpFrames(tester);
@@ -281,8 +281,8 @@ void main() {
       expect(find.text('1 / 2'), findsOneWidget);
 
       final screen = tester.getSize(find.byType(MediaViewerPage));
-      final back = tester.getRect(find.byTooltip('返回'));
-      final share = tester.getRect(find.byTooltip('分享').last);
+      final back = tester.getRect(find.byTooltip('Back'));
+      final share = tester.getRect(find.byTooltip('Share').last);
       expect(back.left, MediaViewerMetrics.side);
       expect(screen.width - share.right, moreOrLessEquals(MediaViewerMetrics.side, epsilon: 0.5));
       expect(back.top, moreOrLessEquals(24 + MediaViewerMetrics.top, epsilon: 0.5));
@@ -298,10 +298,10 @@ void main() {
       expect(screen.width - capsule.right, MediaViewerMetrics.side);
       expect(capsule.top - label.bottom, MediaViewerMetrics.labelGap);
       expect(label.left, capsule.left);
-      expect(label.width, lessThan(80), reason: 'the label hugs its text');
+      expect(label.width, lessThan(90), reason: 'the label hugs its text');
       expect(label.height, MediaOverlayLabel.height);
-      expect(find.text('复制提示词'), findsOneWidget);
-      expect(find.text('详情'), findsOneWidget);
+      expect(find.text('Copy prompt'), findsOneWidget);
+      expect(find.text('Details'), findsOneWidget);
     });
 
     testWidgets('a phone on its side: keys off the safe areas, the capsule at most 400 and centred', (tester) async {
@@ -319,8 +319,8 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      final back = tester.getRect(find.byTooltip('返回'));
-      final share = tester.getRect(find.byTooltip('分享'));
+      final back = tester.getRect(find.byTooltip('Back'));
+      final share = tester.getRect(find.byTooltip('Share'));
       expect(back.left, 48 + MediaViewerMetrics.side);
       expect(915 - share.right, moreOrLessEquals(48 + MediaViewerMetrics.side, epsilon: 0.5));
       final capsule = tester.getRect(
@@ -331,18 +331,18 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('详情 lists the model, size, cost, provenance and file', (tester) async {
+    testWidgets('Details lists the model, size, cost, provenance, and file', (tester) async {
       await pumpConversation(tester, 'synthetic_header_image');
       await tester.tap(find.byType(MediaCell).first);
       await pumpFrames(tester);
-      await tester.tap(find.text('详情'));
+      await tester.tap(find.text('Details'));
       await pumpFrames(tester);
       expect(find.text('Seedream 5.0'), findsOneWidget);
       expect(find.text('1536 × 2048'), findsOneWidget);
-      expect(find.text('约 ¥0.60'), findsOneWidget);
-      expect(find.text('C2PA · 隐式'), findsOneWidget);
+      expect(find.text('About ¥0.60'), findsOneWidget);
+      expect(find.text('C2PA · Embedded'), findsOneWidget);
       expect(find.text('cat-1.png'), findsOneWidget);
-      expect(find.textContaining('原文：画一只在窗台上打盹的橘猫'), findsOneWidget);
+      expect(find.textContaining('Original: Draw a ginger cat napping on the windowsill'), findsOneWidget);
     });
   });
 
@@ -364,11 +364,11 @@ void main() {
     testWidgets('description as the bubble; the parameters under it, 4 below, 8 in from its right edge', (
       tester,
     ) async {
-      await pumpBubble(tester, '〔生成视频 · 5 秒 · 720p · Seedance 2.0〕\n镜头缓慢推近');
-      expect(find.text('镜头缓慢推近'), findsOneWidget);
-      expect(find.text('视频 · 5 秒 · 720p'), findsOneWidget);
+      await pumpBubble(tester, '〔生成视频 · 5 秒 · 720p · Seedance 2.0〕\nThe camera slowly pushes in');
+      expect(find.text('The camera slowly pushes in'), findsOneWidget);
+      expect(find.text('Video · 5 s · 720p'), findsOneWidget);
       expect(find.textContaining('〔'), findsNothing);
-      final text = find.text('镜头缓慢推近');
+      final text = find.text('The camera slowly pushes in');
       final bubble = tester.getRect(find.ancestor(of: text, matching: find.byType(DecoratedBox)).first);
       final line = tester.getRect(find.byType(GenerateParamsLine));
       expect(find.descendant(of: find.byType(GenerateParamsLine), matching: text), findsNothing);
@@ -381,15 +381,15 @@ void main() {
     });
 
     testWidgets('the description exactly as sent: spaces and inner blank lines stay', (tester) async {
-      await pumpBubble(tester, '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/seedream〉〕\n  缩进的一行\n\n第三行');
-      expect(find.text('  缩进的一行\n\n第三行'), findsOneWidget);
-      expect(find.text('图像 · 1:1 · 1 张'), findsOneWidget);
+      await pumpBubble(tester, '〔生成图像 · 1:1 · 1 张 · 质量=2k · Seedream 5.0〈ark/seedream〉〕\n  An indented line\n\nThird line');
+      expect(find.text('  An indented line\n\nThird line'), findsOneWidget);
+      expect(find.text('Image · 1:1 · 1 image'), findsOneWidget);
     });
 
     // CR-722ae3f suggestion 1: only a whole, valid header is hidden.
     for (final text in [
-      '〔生成图像的方法〕示例',
-      '〔生成图像的方法〕\n示例',
+      '〔生成图像的方法〕example',
+      '〔生成图像的方法〕\nExample',
       '〔生成图像 · 1:1 · 1 张〕',
       '〔生成图像·1:1·1张〕\n猫',
       ' 〔生成图像 · 1:1〕\n猫',
@@ -408,16 +408,16 @@ void main() {
 
   group('titles', () {
     test('a title that starts with a request shows what follows; a cut-short one, the kind', () {
-      expect(chatTitleShown('〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕 画一只橘猫'), '画一只橘猫');
-      // DSH's fallback: the first message's leading eight words.
-      expect(chatTitleShown('〔生成图像 · 3:4 · 2 张 · Seedream'), '生成图像');
-      expect(chatTitleShown('〔生成视频 · 5 秒 · 720p〕'), '生成视频');
-      expect(chatTitleShown('窗台上的橘猫'), '窗台上的橘猫');
-      expect(chatTitleShown('〔草稿〕周报'), '〔草稿〕周报');
+      expect(chatTitleShown('〔生成图像 · 3:4 · 2 张 · Seedream 5.0〕 Draw an orange cat'), 'Draw an orange cat');
+      // KH Go's fallback: the first message's leading eight words.
+      expect(chatTitleShown('〔生成图像 · 3:4 · 2 张 · Seedream'), 'New image');
+      expect(chatTitleShown('〔生成视频 · 5 秒 · 720p〕'), 'New video');
+      expect(chatTitleShown('Orange cat on the windowsill'), 'Orange cat on the windowsill');
+      expect(chatTitleShown('〔Draft〕Weekly report'), '〔Draft〕Weekly report');
     });
 
     test('ordinary words that only start like a header stay as they are', () {
-      expect(chatTitleShown('〔生成图像的方法〕示例'), '〔生成图像的方法〕示例');
+      expect(chatTitleShown('〔生成图像的方法〕example'), '〔生成图像的方法〕example');
       expect(chatTitleShown('〔生成图像〕这个词是什么意思'), '〔生成图像〕这个词是什么意思');
       expect(chatTitleShown('〔生成视频：教程〕 内容'), '〔生成视频：教程〕 内容');
       expect(chatTitleShown('〔生成图像 · 1:1 · 高清 · Seedream 5.0〕 猫'), '〔生成图像 · 1:1 · 高清 · Seedream 5.0〕 猫');

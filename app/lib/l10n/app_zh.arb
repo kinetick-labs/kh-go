@@ -3,8 +3,8 @@
   "a11yRestoreTitle": "自动恢复无障碍",
   "searchKwA11yRestore": "无障碍,恢复,重连,自动恢复,掉线,授权,ADB,Shizuku,Sui,root",
   "a11yRestoreNeedsGrant": "需要授权",
-  "a11yRestoreNotice": "开启后，在系统设置里关掉无障碍会被自动打开；要关闭手机操控，请在 DSH Go 里关。",
-  "a11yRestoreForceStop": "被强制停止后，重新打开 DSH Go 才能恢复。",
+  "a11yRestoreNotice": "开启后，在系统设置里关掉无障碍会被自动打开；要关闭手机操控，请在 KH Go 里关。",
+  "a11yRestoreForceStop": "被强制停止后，重新打开 KH Go 才能恢复。",
   "a11yRestoreGrant": "授权并开启",
   "a11yRestoreGrantShizuku": "通过 Shizuku 授予",
   "a11yRestoreGrantShizukuPermission": "先授权 Shizuku，再授予权限",
@@ -16,7 +16,7 @@
   "a11yRestoreComputer": "也可以连接电脑，执行一次：",
   "a11yRestoreCopy": "复制授权命令",
   "a11yRestoreCopied": "授权命令已复制",
-  "accessPickTitle": "想让 DSH Go 帮你做哪些事",
+  "accessPickTitle": "想让 KH Go 帮你做哪些事",
   "accessPickMessage": "选好后逐项开启",
   "accessPickConfirm": "开启所选",
   "accessSkip": "跳过",
@@ -99,7 +99,7 @@
   "accessA11yTitle": "打开无障碍",
   "accessA11yWhy": "手机操控靠它看屏幕、点按",
   "accessPopupTitle": "允许后台弹出界面",
-  "accessPopupWhy": "手机操控做完能回到 DSH Go",
+  "accessPopupWhy": "手机操控做完能回到 KH Go",
   "accessVivoPopupPath": "权限管理 › {app} › 后台弹出界面",
   "@accessVivoPopupPath": {
     "placeholders": {
@@ -120,10 +120,10 @@
   "accessOverlayWhy": "宠物才能出现在别的 App 上",
   "accessOverlayGreyed": "开关是灰的？",
   "accessRestrictedTitle": "先允许受限制的设置",
-  "accessRestrictedTap": "在无障碍里点一下「DSH 手机操控」，出现「受限制的设置」时点确定",
+  "accessRestrictedTap": "在无障碍里点一下「KH Go 手机操控」，出现「受限制的设置」时点确定",
   "accessRestrictedMenu": "在应用信息里点右上角的三个点，选「允许受限制的设置」",
   "accessRestrictedAdvanced": "在应用信息的「高级设置」里打开「允许受限制的设置」",
-  "accessRestrictedBack": "回到无障碍，打开「DSH 手机操控」",
+  "accessRestrictedBack": "回到无障碍，打开「KH Go 手机操控」",
   "accessRestrictedHelp": "看图示",
   "accessOpenA11y": "去无障碍",
   "accessOpenAppInfo": "去应用信息",
@@ -999,8 +999,8 @@
   "activityTipReadAloud": "回复下方点朗读，边听边忙活",
   "activityTipShareReplay": "分享的对话链接可回放并续聊",
   "activityTipArchiveRestore": "已归档对话能在搜索里找回",
-  "activityTipWebMode": "可随时切到完整 DSH 网页模式",
-  "activityTipRemoteHosts": "能连电脑 DSH Remote 或 SSH",
+  "activityTipWebMode": "可随时切到完整 KH Go 网页模式",
+  "activityTipRemoteHosts": "能连电脑 KH Go Remote 或 SSH",
   "activityTipAllFeatures": "对话列表底部圆键直达全部功能",
   "activityTipPetDrag": "宠物能左右拖动，长按可换宠",
   "activityTipCompanionPat": "去伙伴小屋摸头互动，不花 token",
@@ -1082,8 +1082,8 @@
     }
   },
   "agentBackendGroup": "Agent 引擎",
-  "agentBackendDsh": "DSH",
-  "agentBackendDshSubtitle": "DSH Go 自带",
+  "agentBackendDsh": "KH Go",
+  "agentBackendDshSubtitle": "KH Go 自带",
   "agentBackendDetecting": "正在检测这台主机上的 Agent…",
   "agentBackendReady": "可用",
   "agentBackendNeedsLogin": "需要登录",
@@ -1297,7 +1297,7 @@
   "modelChannelsAccountsNote": "账号登录是各家自己的，不能共用；点一下去登录或换渠道。",
   "modelChannelsAccount": "账号登录",
   "modelChannelsAll": "管理全部渠道",
-  "modelChannelsDshHint": "DSH 自己的渠道和订阅",
+  "modelChannelsDshHint": "KH Go 自己的渠道和订阅",
   "modelChannelsRunsOn": "走 {name} 渠道",
   "@modelChannelsRunsOn": {
     "placeholders": {
@@ -1330,8 +1330,8 @@
   "modelChannelUsers": "给谁用",
   "modelChannelNoUsers": "按现在填的，还没有 Agent 能用这条渠道",
   "modelChannelSwitches": "打开后，它的新对话改走这条渠道",
-  "modelChannelDshNote": "DSH 自己保管 Key：要打开，先在上面再填一次这个 Key",
-  "modelChannelDshNeedsKey": "给 DSH 用需要再填一次这个 Key",
+  "modelChannelDshNote": "KH Go 自己保管 Key：要打开，先在上面再填一次这个 Key",
+  "modelChannelDshNeedsKey": "给 KH Go 用需要再填一次这个 Key",
   "modelChannelGiveFailed": "渠道已保存，但没能交给 {names}",
   "@modelChannelGiveFailed": {
     "placeholders": {
@@ -1419,8 +1419,8 @@
   "agentScanSourceEnv": "环境变量",
   "agentScanSourceNative": "官方安装",
   "agentScanOffPathTag": "不在 PATH 中",
-  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。",
-  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 DSH Go 中使用。",
+  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。KH Go 可以直接调用它。",
+  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 KH Go 中使用。",
   "@agentScanNeedsComponentHint": {
     "placeholders": {
       "name": {
@@ -2025,7 +2025,7 @@
   "agentHostAutostartLogin": "登录电脑后启动，退出登录时停止",
   "agentHostAutostartUnsupported": "这台电脑不支持自动启动",
   "agentHostAutoUpdate": "自动更新",
-  "agentHostAutoUpdateHint": "跟随 DSH Go，Agent 空闲时换上新版",
+  "agentHostAutoUpdateHint": "跟随 KH Go，Agent 空闲时换上新版",
   "agentHostRemove": "从电脑上移除",
   "agentHostRemoveTitle": "从电脑上移除 Agent 服务？",
   "agentHostRemoveBody": "正在运行的 Agent 会停止，程序和自动启动会删掉。对话记录、渠道和设置留在电脑上。",
@@ -2059,7 +2059,7 @@
   "agentInventoryAll": "MCP 服务器、技能和指令文件",
   "agentInventoryLater": "开一次对话后可看",
   "agentInventoryUpdateHost": "需要更新主机",
-  "agentInventoryUpdateHostHint": "更新主机上的 DSH Go 后就能看到",
+  "agentInventoryUpdateHostHint": "更新主机上的 KH Go 后就能看到",
   "agentInventoryFailed": "没读到",
   "agentInventoryCount": "{count, plural, other{{count} 个}}",
   "@agentInventoryCount": {
@@ -2231,7 +2231,7 @@
     }
   },
   "agentSettingsUpdate": "更新",
-  "agentSettingsUpdateHint": "这个版本太旧，更新到 DSH Go 适配的版本",
+  "agentSettingsUpdateHint": "这个版本太旧，更新到 KH Go 适配的版本",
   "agentSettingsUpdating": "正在更新…",
   "agentSettingsInstall": "安装",
   "agentSettingsUpdateUnsupported": "这台主机上没法自动更新 {name}",
@@ -2309,7 +2309,7 @@
     }
   },
   "agentApiKeysLoadFailed": "读不到保存的 Key",
-  "agentApiKeysUnsupported": "这台主机还不支持 API Key，更新主机上的 DSH Go 后再试",
+  "agentApiKeysUnsupported": "这台主机还不支持 API Key，更新主机上的 KH Go 后再试",
   "agentsTitle": "Agent",
   "agentsReady": "{count, plural, other{{count} 个可用}}",
   "@agentsReady": {
@@ -3210,7 +3210,7 @@
   "botsCommunity": "社区",
   "botsForum": "论坛",
   "botsForumSubtitle": "提问、分享、找同好",
-  "botsProjectHome": "DSH Go 项目主页",
+  "botsProjectHome": "KH Go 项目主页",
   "botsOpenSource": "开源项目",
   "botsPluginCatalogFailed": "插件目录没打开",
   "botsTapRetry": "点一下重试",
@@ -3332,7 +3332,7 @@
   "botsPetPinkFish": "小粉鱼",
   "botsPetNone": "不显示",
   "botsPets": "宠物",
-  "botsPetSource": "来自 DSH-TUI",
+  "botsPetSource": "来自 KH Go-TUI",
   "botsPetImport": "导入",
   "botsPetImportHint": "导入你自己的像素宠物：一个 zip，里面是 pack.json 和序列帧 PNG，格式见仓库里的 docs/design/pets.md。长按导入的宠物可以删除。",
   "botsPetMake": "让 AI 做一只宠物",
@@ -3363,7 +3363,7 @@
   "botsPetCodexWebp": "WebP 图转成了 PNG",
   "botsPetCodexCustomTracks": "自定义的动作行没接到任何状态上",
   "botsPetCodexFps": "帧率换算成毫秒时取了整",
-  "botsPetCodexOneShot": "只播一次的动作，播完回到哪里由 DSH 决定",
+  "botsPetCodexOneShot": "只播一次的动作，播完回到哪里由 KH Go 决定",
   "botsPetCodexMissingAuthor": "包里没写作者",
   "botsPetCodexMissingLicense": "包里没写授权",
   "botsPetCodexMissingSource": "包里没写来源",
@@ -3744,7 +3744,7 @@
   "catalogEngineSummary": "本机引擎状态与日志",
   "catalogDiagnostics": "诊断",
   "catalogDiagnosticsSummary": "导出诊断包",
-  "catalogWebSummary": "DSH 官方界面",
+  "catalogWebSummary": "KH Go 官方界面",
   "catalogPluginPanel": "插件面板",
   "catalogHostPluginMissing": "这台主机没有这个插件",
   "catalogAllFeatures": "全部功能",
@@ -3927,7 +3927,7 @@
   "chatTranscribingEllipsis": "正在转写…",
   "chatConnectToSend": "连接引擎后即可发送",
   "chatGeneratingSteerHint": "生成中 · 可直接插话",
-  "chatComposerHint": "给 DSH 发消息…",
+  "chatComposerHint": "给 KH Go 发消息…",
   "chatStopGenerating": "停止生成",
   "chatVoiceInput": "语音输入",
   "chatStopVoiceInput": "停止语音输入",
@@ -4066,7 +4066,7 @@
   "chatAlertCaution": "小心",
   "chatImage": "图片",
   "chatImageNotFound": "找不到图片",
-  "chatImageOffline": "未连接 DSH",
+  "chatImageOffline": "未连接 KH Go",
   "chatImageTooLarge": "图片过大",
   "chatImageReadFailed": "无法读取文件",
   "chatImageDisplayFailed": "无法显示",
@@ -4161,7 +4161,7 @@
   "chatSaveToDownloads": "存到「下载」",
   "chatCopyPath": "复制路径",
   "chatOpenInDefaultApp": "用默认应用打开",
-  "chatDownloadsFolderHint": "下载/DSH-Go 文件夹",
+  "chatDownloadsFolderHint": "下载/KH-Go 文件夹",
   "chatSavedToDownloadsPath": "已存到 下载/{path}",
   "@chatSavedToDownloadsPath": {
     "placeholders": {
@@ -4707,10 +4707,10 @@
   "chatTimelineResume": "继续",
   "chatTimelinePausePlan": "暂停整个计划",
   "chatTimelineResumePlan": "继续整个计划",
-  "chatTimelinePauseHint": "DSH 会在安全的节点停下，已做的进度都保留",
-  "chatTimelineResumeHint": "DSH 会从停下的地方接着做",
+  "chatTimelinePauseHint": "KH Go 会在安全的节点停下，已做的进度都保留",
+  "chatTimelineResumeHint": "KH Go 会从停下的地方接着做",
   "chatTimelineDiscuss": "留言",
-  "chatTimelineDiscussHint": "留言存进时间线，DSH 会在安全的节点看并回复",
+  "chatTimelineDiscussHint": "留言存进时间线，KH Go 会在安全的节点看并回复",
   "chatTimelinePriority": "优先级",
   "chatTimelinePriorityNone": "无",
   "chatTimelineActions": "更多操作",
@@ -4722,15 +4722,15 @@
       }
     }
   },
-  "chatTimelineNoteHint": "想让 DSH 知道什么…",
+  "chatTimelineNoteHint": "想让 KH Go 知道什么…",
   "chatTimelineNoteSend": "发送",
   "chatTimelineYou": "你",
-  "chatTimelineAsked": "已告诉 DSH，它会在安全的节点处理",
-  "chatTimelineNoted": "留言已发给 DSH",
-  "chatTimelineSavedOnly": "已存进时间线，但没能告诉 DSH，稍后可以再说一次",
+  "chatTimelineAsked": "已告诉 KH Go，它会在安全的节点处理",
+  "chatTimelineNoted": "留言已发给 KH Go",
+  "chatTimelineSavedOnly": "已存进时间线，但没能告诉 KH Go，稍后可以再说一次",
   "chatTimelineUnavailable": "这台主机不能在手机上改时间线",
   "chatTimelineEditFailed": "没改成，请重试",
-  "chatTimelineReceiptWaiting": "等 DSH 处理",
+  "chatTimelineReceiptWaiting": "等 KH Go 处理",
   "chatTimelineReceiptSending": "发送中",
   "chatTimelineReceiptUnknown": "可能没送达",
   "chatTimelineOutcomeApplied": "已处理",
@@ -4799,7 +4799,7 @@
       }
     }
   },
-  "chatTimelineAwaitingReply": "等 DSH 回复",
+  "chatTimelineAwaitingReply": "等 KH Go 回复",
   "chatTimelineOpenDetails": "详情",
   "chatTimelineHistory": "演进记录",
   "chatTimelineRelatedReports": "相关报告",
@@ -5017,7 +5017,7 @@
   "companionVoice": "语音",
   "companionSystemAssistant": "系统数字助理",
   "companionAssistantChoose": "选择默认数字助理",
-  "companionAssistantChooseHint": "在系统设置里把「DSH Go 小屋伙伴」设为默认助理，就能用手势或按键随时叫她。",
+  "companionAssistantChooseHint": "在系统设置里把「KH Go 小屋伙伴」设为默认助理，就能用手势或按键随时叫她。",
   "companionAssistantSelected": "她已经是默认助理了，点这里可以换回别的。",
   "companionAssistantSettingsMissing": "打不开助理选择页，去系统设置搜「默认数字助理」就能改。",
   "companionAssistantSharePage": "带上唤起时的页面文字",
@@ -5109,7 +5109,7 @@
   "companionGreetLong": "好久不见，我还以为你把我忘啦。",
   "companionGreetBack": "嗯？又回来啦。",
   "companionGreetEasterEgg": "刚才听见你在关于页敲了十下门……找到藏起来的船票啦？",
-  "companionGreetStargazer": "哇，看到你给 DSH Go 点亮的那颗星星啦！有你在前面打光，深海一点都不黑了。",
+  "companionGreetStargazer": "哇，看到你给 KH Go 点亮的那颗星星啦！有你在前面打光，深海一点都不黑了。",
   "companionGreetWorkshopLikes": "好消息呀！你的工坊作品已经收获 {total} 个喜欢啦，大家都挺喜欢的呢。",
   "@companionGreetWorkshopLikes": {
     "placeholders": {
@@ -5211,7 +5211,7 @@
   "companionMemoryEmpty": "还没有记下什么",
   "companionMemoryEmptyHint": "聊过的事她会慢慢记住；想让她特别记牢的，直接写在这里就行。",
   "companionMemoryUnsupported": "这台主机还不能保存她的记忆",
-  "companionMemoryUnsupportedHint": "DSH Remote 中继暂不支持，或这台主机的 dsh-go 桥接太旧。",
+  "companionMemoryUnsupportedHint": "KH Go Remote 中继暂不支持，或这台主机的 dsh-go 桥接太旧。",
   "companionMemoryLoadFailed": "没读到",
   "companionMemoryRetry": "重试",
   "companionMemoryConflict": "刚才另一处改过了，已经刷新",
@@ -5233,7 +5233,7 @@
   "companionModeLight": "轻量",
   "companionModeLightHint": "只聊天。手机直连模型，不用启动引擎",
   "companionModeFull": "完整",
-  "companionModeFullHint": "主机上的 DSH 引擎，带工具和手机操控",
+  "companionModeFullHint": "主机上的 KH Go 引擎，带工具和手机操控",
   "companionModelTitle": "她的模型",
   "companionModelFullHint": "看屏吐槽、整理记忆也用它",
   "companionModelFlash": "DeepSeek Flash",
@@ -6298,7 +6298,7 @@
   },
   "companionNotices": "她会留意你的通知",
   "companionNoticesHint": "你选的 App 来了通知，她看一眼，值得说的才开口",
-  "companionNoticesNeedsAccess": "还差一步：允许 DSH Go 读取通知",
+  "companionNoticesNeedsAccess": "还差一步：允许 KH Go 读取通知",
   "companionNoticesAllow": "去授权",
   "companionNoticesApps": "她看哪些 App",
   "companionNoticesAppsEmpty": "开启后收到过通知的 App 会出现在这里",
@@ -6608,12 +6608,12 @@
       }
     }
   },
-  "computerNoDshTitle": "这台电脑上没有 DSH。其他 Agent 和蜂巢照常可用，对话、文件这些要 DSH。",
-  "computerDshIdleTitle": "DSH 还没启动。其他 Agent 和蜂巢照常可用，对话和文件要先启动它。",
-  "computerNoChatsYet": "启动 DSH 后，对话会列在这里",
-  "computerStartDsh": "启动 DSH",
-  "computerInstallDsh": "安装 DSH",
-  "computerDshFailed": "DSH 没能启动：{error}",
+  "computerNoDshTitle": "这台电脑上没有 KH Go。其他 Agent 和蜂巢照常可用，对话、文件这些要 KH Go。",
+  "computerDshIdleTitle": "KH Go 还没启动。其他 Agent 和蜂巢照常可用，对话和文件要先启动它。",
+  "computerNoChatsYet": "启动 KH Go 后，对话会列在这里",
+  "computerStartDsh": "启动 KH Go",
+  "computerInstallDsh": "安装 KH Go",
+  "computerDshFailed": "KH Go 没能启动：{error}",
   "@computerDshFailed": {
     "placeholders": {
       "error": {
@@ -6622,9 +6622,9 @@
     }
   },
   "computerSectionTitle": "电脑",
-  "computerSectionFooter": "装有 DSH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。",
+  "computerSectionFooter": "装有 KH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。",
   "computerPairEntry": "扫码配对电脑",
-  "computerPairSubtitle": "扫描电脑上 DSH Go 显示的二维码，或粘贴它的配对链接",
+  "computerPairSubtitle": "扫描电脑上 KH Go 显示的二维码，或粘贴它的配对链接",
   "computerPairAddress": "地址",
   "computerPairHint": "只配对你自己的电脑：这条链接让这台设备获得它的全部 Agent。",
   "computerPairErrNotLink": "这不是电脑的配对链接。",
@@ -6679,7 +6679,7 @@
   "desktopRenameComputer": "给这台电脑改名",
   "desktopComputerName": "电脑名",
   "desktopPairTitle": "连接手机",
-  "desktopPairHint": "用手机版 DSH Go 扫一扫",
+  "desktopPairHint": "用手机版 KH Go 扫一扫",
   "desktopPairExpires": "{time} 后失效",
   "@desktopPairExpires": {
     "placeholders": {
@@ -6729,7 +6729,7 @@
   "desktopDshRunning": "在运行",
   "desktopDshFound": "已找到",
   "desktopNeedsPart": "还差一个运行组件",
-  "desktopWelcome": "欢迎使用 DSH Go",
+  "desktopWelcome": "欢迎使用 KH Go",
   "desktopWelcomeText": "先看看这台电脑上有什么，再连上手机",
   "desktopStepComputer": "这台电脑",
   "desktopStepPhone": "手机",
@@ -6776,7 +6776,7 @@
   "desktopActivityTipSearch": "按 Ctrl+K 快速搜索历史对话",
   "desktopActivityTipShortcuts": "按 Ctrl+/ 查看全部快捷键",
   "desktopFirewallMissingTitle": "允许局域网访问",
-  "desktopFirewallMissingBody": "要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 DSH Go 主机接入专用网络，要你确认一次。",
+  "desktopFirewallMissingBody": "要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 KH Go 主机接入专用网络，要你确认一次。",
   "desktopFirewallMissingAction": "允许通过防火墙",
   "desktopFirewallBlockedTitle": "Windows 防火墙正在阻止连接",
   "desktopFirewallBlockedBody": "Windows 里有一条阻止规则，同一个 Wi-Fi 里的手机暂时找不到这台电脑。确认后会自动换成专用网络放行规则。",
@@ -6838,7 +6838,7 @@
     }
   },
   "desktopPhoneStepsTitle": "三步完成配对",
-  "desktopPhoneStep1": "打开手机端 DSH Go，进入「设备」页",
+  "desktopPhoneStep1": "打开手机端 KH Go，进入「设备」页",
   "desktopPhoneStep2": "点右上角扫码，对准左侧二维码",
   "desktopPhoneStep3": "同一局域网直连，外出自动切换加密中继",
   "desktopFirewallAllowed": "已放行局域网入站连接",
@@ -6868,7 +6868,7 @@
   "desktopWindowTrayPair": "配对手机",
   "desktopWindowTrayQuit": "退出",
   "desktopWindowTraySoftwareRender": "使用软件渲染重启",
-  "desktopWindowTrayTip": "DSH Go",
+  "desktopWindowTrayTip": "KH Go",
   "desktopWindowTrayCheckUpdate": "检查更新",
   "automaticDiagnosticsRecover": "恢复本地记录",
   "automaticDiagnosticsRecoverHint": "仅恢复本机已有的分析记录，跳过旧故障，不会重新发起请求。",
@@ -6961,7 +6961,7 @@
   "engineAccountPreparingSignIn": "正在准备登录",
   "engineAccountOpenDeepSeekNext": "马上打开 DeepSeek 登录页",
   "engineAccountFinishInBrowser": "在浏览器中完成登录",
-  "engineAccountReturnToDsh": "登录完成后回到 DSH Go",
+  "engineAccountReturnToDsh": "登录完成后回到 KH Go",
   "engineAccountFinishingSignIn": "正在完成登录",
   "engineAccountSavingSignIn": "正在保存登录信息",
   "engineAccountAwaitingResult": "还没收到登录结果",
@@ -6972,7 +6972,7 @@
   "engineAccountSigningIn": "登录中",
   "engineAccountSignedOut": "未登录",
   "engineAccountUsageFact": "用量从账号余额中扣除",
-  "engineAccountBrowserFact": "在浏览器中登录，密码不经过 DSH",
+  "engineAccountBrowserFact": "在浏览器中登录，密码不经过 KH Go",
   "engineAccountCredentialsFact": "登录凭据只保存在本机",
   "engineSubagentTitle": "子代理",
   "engineAgentLoopTitle": "Agent 循环",
@@ -7002,7 +7002,7 @@
   "engineFieldNew": "新建",
   "engineFieldRequired": "必填",
   "engineGeneralMissing": "这台主机没有通用设置",
-  "engineSettingsVersionRequired": "需要 DSH 0.2.1 或更新版本",
+  "engineSettingsVersionRequired": "需要 KH Go 0.2.1 或更新版本",
   "engineGeneralWebDisplay": "网页版显示",
   "engineGeneralWebSending": "网页版发送",
   "engineGeneralWebOnlyHint": "仅影响当前主机网页版，不影响原生聊天",
@@ -7192,7 +7192,7 @@
   "engineProvidersNotConnected": "没有连上引擎",
   "engineProvidersStartEngine": "引擎运行后可添加渠道",
   "engineProvidersUnsupported": "暂时读不到自定义渠道",
-  "engineProvidersUnavailableBody": "主机没有提供自定义渠道的设置。常见原因是模型插件没有启动成功，比如导入的模型配置有误；也可能是主机上的 DSH 低于 0.2.1。可以到插件页看看哪个插件没加载成功，或重启引擎后再试。",
+  "engineProvidersUnavailableBody": "主机没有提供自定义渠道的设置。常见原因是模型插件没有启动成功，比如导入的模型配置有误；也可能是主机上的 KH Go 低于 0.2.1。可以到插件页看看哪个插件没加载成功，或重启引擎后再试。",
   "engineProvidersNotConfiguredHere": "未在这台主机上配置",
   "engineProvidersSigningIn": "正在登录…",
   "engineProvidersSignInOrKey": "登录账号或填写 API Key",
@@ -7651,7 +7651,7 @@
   "engineActionCardsHint": "回答下方给出推荐卡片",
   "featuresCordisSubtitle": "动态插件 · 引擎重启后清空",
   "featuresCordisUnavailable": "这个连接看不到 Cordis",
-  "featuresCordisRemoteUnavailable": "经 DSH Remote 中转时不可用",
+  "featuresCordisRemoteUnavailable": "经 KH Go Remote 中转时不可用",
   "featuresCordisReadFailed": "没能读取插件",
   "featuresCordisEmpty": "还没有动态插件",
   "featuresCordisEmptyHint": "插件创建后会出现在这里",
@@ -7766,7 +7766,7 @@
   "featuresPresetStandardDescription": "代码、文件和资料，适合大多数任务",
   "featuresPresetPtcDescription": "批量调用工具，再筛选、统计、汇总",
   "featuresPresetMinimalDescription": "只用终端和读图，适合测试对比",
-  "featuresPresetCreatorDescription": "让 Agent 写插件，定制 DSH 本身",
+  "featuresPresetCreatorDescription": "让 Agent 写插件，定制 KH Go 本身",
   "featuresHostUnreachable": "连不上「{name}」",
   "@featuresHostUnreachable": {
     "placeholders": {
@@ -7809,7 +7809,7 @@
       }
     }
   },
-  "featuresJobOutputSubject": "DSH 任务输出",
+  "featuresJobOutputSubject": "KH Go 任务输出",
   "featuresJobOutputReadFailed": "没能读取输出",
   "featuresJobOutputWaiting": "等待输出…",
   "featuresJobOutputEmpty": "没有输出",
@@ -8308,10 +8308,10 @@
   "featuresExportTitle": "导出对话日志",
   "featuresExportSubtitle": "打包成一个 ZIP，用于反馈或备份",
   "featuresExportUnavailable": "这个连接导不了",
-  "featuresExportRemoteHint": "经 DSH Remote 中转时拿不到日志，可以在电脑上的网页版导出",
+  "featuresExportRemoteHint": "经 KH Go Remote 中转时拿不到日志，可以在电脑上的网页版导出",
   "featuresExportShareHint": "附在问题反馈里，或发给自己",
   "featuresExportSaveDownloads": "存到「下载」",
-  "featuresExportDownloadsHint": "存进 下载/DSH-Go",
+  "featuresExportDownloadsHint": "存进 下载/KH-Go",
   "featuresExportContents": "含这个对话和子代理的全部记录与附件",
   "featuresSkillUseHere": "在对话里用",
   "featuresSkillUseNew": "新对话里用",
@@ -8604,7 +8604,7 @@
   "fileSharingOpenFilesHint": "仅通过 Android 存储访问框架（SAF）开放，电脑 USB（MTP）不会显示此目录。",
   "fileSharingWorking": "处理中…",
   "fileSharingEnableRootTitle": "开启 Ubuntu 根目录维护模式？",
-  "fileSharingEnableRootBody": "开启后将先彻底停止 Ubuntu 与 DSH 引擎，维护期间会锁定引擎启动入口，防止外部修改系统文件时冲突。\n\n完整 rootfs（含系统库、脚本和配置目录）将通过 SAF 对你授权的外部文件管理器开放读写。抢修或替换文件完成后，请立即关闭维护模式恢复启动。",
+  "fileSharingEnableRootBody": "开启后将先彻底停止 Ubuntu 与 KH Go 引擎，维护期间会锁定引擎启动入口，防止外部修改系统文件时冲突。\n\n完整 rootfs（含系统库、脚本和配置目录）将通过 SAF 对你授权的外部文件管理器开放读写。抢修或替换文件完成后，请立即关闭维护模式恢复启动。",
   "fileSharingEnableRootConfirm": "停机并开启维护模式",
   "fileSharingDisableRootTitle": "关闭维护模式并恢复启动",
   "fileSharingBannerTitle": "Ubuntu 根目录维护模式已开启",
@@ -8612,8 +8612,8 @@
   "fileSharingBannerOpen": "挂载说明",
   "fileSharingBannerExitAndStart": "关闭并恢复启动",
   "fileSharingBannerExitOnly": "仅关闭维护模式",
-  "fileSharingMountGuideTitle": "如何挂载 DSH Go 目录",
-  "fileSharingMountGuideBody": "当前系统未提供原生文件选择器入口（常见于部分国产定制系统），请使用支持 SAF 的外部文件管理器手动挂载：\n\n1. 打开 MT 管理器或 Material Files\n2. 在侧边栏选择「添加本地存储」/「存储访问框架」\n3. 在列表中选择「DSH Go」对应的工作区或根目录完成授权\n\n提示：电脑通过 USB（MTP）连接手机时不会显示此目录；关闭上方开关后会立即断开旧书签权限。",
+  "fileSharingMountGuideTitle": "如何挂载 KH Go 目录",
+  "fileSharingMountGuideBody": "当前系统未提供原生文件选择器入口（常见于部分国产定制系统），请使用支持 SAF 的外部文件管理器手动挂载：\n\n1. 打开 MT 管理器或 Material Files\n2. 在侧边栏选择「添加本地存储」/「存储访问框架」\n3. 在列表中选择「KH Go」对应的工作区或根目录完成授权\n\n提示：电脑通过 USB（MTP）连接手机时不会显示此目录；关闭上方开关后会立即断开旧书签权限。",
   "fileSharingMountGuideEnableFirst": "请先开启「开放工作区共享」或「Ubuntu 根目录（维护模式）」，再前往外部文件管理器挂载。",
   "fileSharingFailureAction": "根目录维护模式",
   "fileSharingEngineLocked": "根目录维护模式已开启（已锁定启动）",
@@ -8654,13 +8654,13 @@
   "harmonyLiveUnavailable": "这个版本没有进度通知",
   "harmonySchedulesLocal": "本机定时任务仅在应用运行时触发；应用挂起期间到点不会执行",
   "harmonyPageUnavailable": "这个版本没有这个页面",
-  "harmonyNotificationSettingsFailed": "没能打开系统设置。到「设置 → 通知和状态栏 → DSH Go」里开启",
+  "harmonyNotificationSettingsFailed": "没能打开系统设置。到「设置 → 通知和状态栏 → KH Go」里开启",
   "harmonySearchUnavailable": "这个版本没有这项功能",
   "harmonyCredentialsSection": "密钥",
   "harmonyCredentialsUnreadable": "已保存的密钥无法读取",
   "harmonyCredentialsUnreadableHint": "已保存的密钥无法读取。到「设置 → 隐私与分享」清除后再试",
   "harmonyCredentialsClear": "清除已保存的密钥",
-  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、DSH Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
+  "harmonyCredentialsClearBody": "重试无法恢复，必须清除重来。\n\n将删除本机保存的 API Key、KH Go Remote 登录、SSH 密码/私钥和论坛登录（需重填重登）；已发分享链接仍在，但本机无法再删除。对话与主机列表保留。此操作不可撤销。",
   "harmonyCredentialsClearAction": "清除密钥",
   "harmonyCredentialsCleared": "已清除，请重新填写或登录",
   "harmonyCredentialsClearFailed": "没能清除，再试一次",
@@ -8698,7 +8698,7 @@
   "harmonyLiveFooter": "这是普通通知，应用被系统挂起后不再更新。",
   "harmonyLockScreenPrivacy": "锁屏显示内容由系统控制，见「设置 › 通知和状态栏 › 锁屏通知」",
   "harmonyLiveBlockedTitle": "系统没有允许进度通知",
-  "harmonyLiveBlockedText": "在系统设置里为 DSH Go 打开通知",
+  "harmonyLiveBlockedText": "在系统设置里为 KH Go 打开通知",
   "harmonyAlertsOffTitle": "提醒通知已关闭",
   "harmonyAlertsOffText": "回复跑完和等你确认都不会提醒",
   "harmonyEnableBanner": "横幅默认关闭，要弹出来请开启「横幅通知」",
@@ -8736,7 +8736,7 @@
   "harmonySafeEnterBody": "以随包默认配置启动，暂不加载自装插件；对话和原配置均不受影响。",
   "harmonySafeReopenNote": "进行中的回复会中断，App 会重新打开。",
   "harmonyRestoredReopening": "已恢复上次正常的配置，App 正在重新打开",
-  "harmonySafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
+  "harmonySafeRepairPrompt": "我的 KH Go 正常模式出了问题（{what}）。现在是安全模式，用的是随包的默认配置，我原来的配置没有动。请帮我找原因，动手改之前先告诉我要改什么。",
   "@harmonySafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -9592,7 +9592,7 @@
   "hubSettingsFullAccessBody": "AI 执行命令、改动文件前不再问你。",
   "hubSettingsStorageTitle": "让 AI 访问手机文件？",
   "hubSettingsStorageAllow": "允许读写",
-  "hubSettingsStorageDenied": "没有拿到存储权限。到系统设置里给 DSH Go 开启「所有文件访问」后再试",
+  "hubSettingsStorageDenied": "没有拿到存储权限。到系统设置里给 KH Go 开启「所有文件访问」后再试",
   "hubSettingsRestartRequired": "重启引擎后生效",
   "hubSettingsRestartNow": "立即重启",
   "hubSettingsInterface": "界面",
@@ -9634,7 +9634,7 @@
   "hubPluginStars": "星标",
   "hubPluginSource": "来源",
   "hubPluginInstalledVersion": "已装版本",
-  "hubPluginRequiresDsh": "需要 DSH",
+  "hubPluginRequiresDsh": "需要 KH Go",
   "hubPluginPackageName": "包名",
   "hubPluginHomepage": "主页",
   "hubPluginRepository": "代码仓库",
@@ -9646,7 +9646,7 @@
   "hubPluginInstalling": "安装中…",
   "hubPluginAllowBuilds": "允许构建脚本并重试",
   "hubPluginRetryInstall": "重试安装",
-  "hubPluginOfficial": "DSH 官方",
+  "hubPluginOfficial": "KH Go 官方",
   "hubPluginNotLoaded": "没有正常加载",
   "hubPluginComponents": "组件",
   "hubPluginSafeModeRemove": "安全模式下不能卸载",
@@ -9844,7 +9844,7 @@
   "hubPrivacy": "隐私与分享",
   "hubPrivacySharing": "分享",
   "hubInterfaceHome": "首页",
-  "hubInterfaceWebHint": "DSH 官方网页版",
+  "hubInterfaceWebHint": "KH Go 官方网页版",
   "hubInterfaceOpenWeb": "打开网页版",
   "hubInterfacePhoneLayout": "手机布局",
   "hubTableTint": "表格底色",
@@ -9854,8 +9854,8 @@
   "hubTableTintFillHint": "隔行淡一档，长表格更好扫读",
   "hubTableTintFollowHint": "表头浅底，表身跟随正文",
   "hubTableTintNoneHint": "只剩网格线，最轻",
-  "hubAbout": "关于 DSH Go",
-  "hubAboutAuthor": "DSH Go 原作者",
+  "hubAbout": "关于 KH Go",
+  "hubAboutAuthor": "KH Go 原作者",
   "hubAboutWebsite": "个人网站",
   "hubAboutBilibili": "B站主页",
   "hubAboutX": "X 主页",
@@ -9915,7 +9915,7 @@
   },
   "easterEggTicketEyebrow": "DEEP-SEA SONAR · 秘密频道",
   "easterEggTicketTitle": "你敲开了烟囱底下的暗门",
-  "easterEggTicketBody": "谢谢你一路点到这里。DSH Go 是一条在手机里自己游起来的小飞鱼，愿它陪你把奇思妙想都变成现实。",
+  "easterEggTicketBody": "谢谢你一路点到这里。KH Go 是一条在手机里自己游起来的小飞鱼，愿它陪你把奇思妙想都变成现实。",
   "easterEggTicketFirstEcho": "相逢日",
   "easterEggTicketHull": "航行版本",
   "easterEggTicketBadges": "点亮藏品",
@@ -9940,7 +9940,7 @@
   "easterEggBadgeWorkshopDesc": "你的创意工坊作品已上架，分享给更多船长了",
   "easterEggBadgeWorkshopHint": "线索：在「创意工坊」投稿并通过审核，点亮创作者印记",
   "stargazerBadgeTitle": "星海同行者",
-  "stargazerBadgeDesc": "在 GitHub 为 DSH Go 点亮星光 · 已镌刻 @{login}",
+  "stargazerBadgeDesc": "在 GitHub 为 KH Go 点亮星光 · 已镌刻 @{login}",
   "@stargazerBadgeDesc": {
     "placeholders": {
       "login": {
@@ -10089,16 +10089,16 @@
   "whaleIslandCardVerseDeepseaCabin": "舱外是很深的海，\n舱里是很暖的灯。",
   "whaleIslandCardVerseSakuraLoft": "茶凉了一半，\n花还在落。",
   "iosSaveToFiles": "存到「文件」",
-  "iosFilesFolderHint": "文件 App 的 DSH Go 文件夹",
+  "iosFilesFolderHint": "文件 App 的 KH Go 文件夹",
   "iosSavingToFiles": "正在存到「文件」…",
   "iosCommandExportDescription": "把这个对话的完整记录打包成 ZIP，分享或存到「文件」",
   "iosEnableBanners": "横幅不弹时，到系统设置打开「横幅」",
-  "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 → DSH Go → 通知」里开启",
+  "iosNotificationSettingsFailed": "没能打开系统设置。到「设置 → KH Go → 通知」里开启",
   "iosRemoteAlertsRequirement": "远程主机提醒需保持 App 在前台，切到后台片刻后会被系统挂起；本机任务可借助后台保活继续运行",
   "iosVoiceSystemHint": "使用系统的语音识别",
   "iosVoiceAllowSystem": "请在系统设置里允许语音识别",
-  "iosPluginsPermissionLocalThirdParty": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 DSH 官方审核。",
-  "iosPluginsPermissionLocalTrusted": "插件与 DSH 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。",
+  "iosPluginsPermissionLocalThirdParty": "插件与 KH Go 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n第三方提供，未经 KH Go 官方审核。",
+  "iosPluginsPermissionLocalTrusted": "插件与 KH Go 同权：可读写文件、执行命令、读 API Key，不受工作区沙箱限制。\n\n请只装你信任的插件。",
   "iosIconChanged": "桌面图标已更换",
   "iosPhotosDenied": "没有相册权限，未能保存",
   "iosRelocationOriginUnavailable": "检测到旧对话，但原路径已找不到。数据完好，这些对话暂无法继续。",
@@ -10192,7 +10192,7 @@
   "iosPhoneLinkErrorPairingRequired": "先导入配对凭据。",
   "iosPhoneLinkErrorTunnel": "连不上本机服务。请确认 LocalDevVPN 已接通且开发者模式已开启，再重新检查。",
   "iosSpeechCallEndNoRecognizer": "尚无可用的语音识别方式：请登录 DeepSeek 账号、填 API Key 或配置其他云端识别。\n\niOS 暂不支持下载本地语音模型。",
-  "iosSpeechCallEndNoRecognizerSignedIn": "当前连接无法用已登录账号识别录音（如经 DSH Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。",
+  "iosSpeechCallEndNoRecognizerSignedIn": "当前连接无法用已登录账号识别录音（如经 KH Go Remote 中继）。\n\n请填 DeepSeek API Key 或配置其他云端识别（iOS 暂不支持本地语音模型）。",
   "iosPhoneLinkErrorPairingRejected": "手机不认这份配对凭据。重新生成一份再导入。",
   "iosPhoneLinkErrorDdiNeeded": "需要先准备开发者镜像。",
   "iosPhoneLinkErrorDdiDownload": "镜像下载没成功。检查网络后再试。",
@@ -10278,10 +10278,10 @@
   "iconShortcutHint": "拖动或双指缩放",
   "iconShortcutName": "名称",
   "iconShortcutAdd": "添加到桌面",
-  "iconShortcutNote": "系统不允许把桌面图标换成任意图片，这里会另放一个打开 DSH Go 的快捷方式；部分桌面会在它的角上加一个小标",
+  "iconShortcutNote": "系统不允许把桌面图标换成任意图片，这里会另放一个打开 KH Go 的快捷方式；部分桌面会在它的角上加一个小标",
   "iconShortcutAdded": "已添加到桌面",
   "iconShortcutConfirm": "在弹出的窗口里确认",
-  "iconShortcutNoDialog": "没有弹窗？在系统设置里允许 DSH Go 创建桌面快捷方式",
+  "iconShortcutNoDialog": "没有弹窗？在系统设置里允许 KH Go 创建桌面快捷方式",
   "iconShortcutSettings": "去设置",
   "iconShortcutUnsupported": "这个桌面不支持添加快捷方式",
   "iconShortcutFailed": "没能添加，稍后再试",
@@ -10382,25 +10382,25 @@
   "liveFocusChipFailed": "出错",
   "liveApprove": "允许",
   "liveDecline": "拒绝",
-  "livePublicRunning": "DSH 正在干活",
-  "livePublicWaiting": "DSH 在等你处理",
-  "livePublicDone": "DSH 做完了",
-  "livePublicFailed": "DSH 出错了",
+  "livePublicRunning": "KH Go 正在干活",
+  "livePublicWaiting": "KH Go 在等你处理",
+  "livePublicDone": "KH Go 做完了",
+  "livePublicFailed": "KH Go 出错了",
   "liveSettingsTitle": "实时活动",
   "liveSettingsSwitch": "显示实时活动",
   "liveSettingsSubtitle": "干活、等你确认或操控手机时，把进度挂在状态栏、锁屏或灵动岛上",
   "liveSettingsFooter": "基于 Android 16 Live Updates 与 HyperOS 焦点通知：支持 Pixel、OPPO/一加/realme ColorOS 16（流体云）、荣耀 MagicOS 10（灵动胶囊）、小米/Redmi HyperOS 3.1+（超级岛）与焦点通知、三星 One UI 8+（Now Bar）及海外版 vivo OriginOS 6。",
   "liveUnsupported": "当前系统不支持实时活动",
   "liveBlockedTitle": "实时活动权限未开",
-  "liveBlockedText": "请到系统设置为 DSH Go 开启「实时活动」（部分机型叫「流体云」）。",
-  "liveBlockedTextXiaomi": "请在系统设置为 DSH Go 开启「实时活动」或「焦点通知」（超级岛）。",
-  "liveBlockedTextOppo": "请在系统设置为 DSH Go 开启「流体云」（实时活动）。",
-  "liveBlockedTextHonor": "请在系统设置为 DSH Go 开启「灵动胶囊」（实时活动）。",
-  "liveBlockedTextSamsung": "请在系统设置为 DSH Go 开启「实时通知」（Now Bar）。",
+  "liveBlockedText": "请到系统设置为 KH Go 开启「实时活动」（部分机型叫「流体云」）。",
+  "liveBlockedTextXiaomi": "请在系统设置为 KH Go 开启「实时活动」或「焦点通知」（超级岛）。",
+  "liveBlockedTextOppo": "请在系统设置为 KH Go 开启「流体云」（实时活动）。",
+  "liveBlockedTextHonor": "请在系统设置为 KH Go 开启「灵动胶囊」（实时活动）。",
+  "liveBlockedTextSamsung": "请在系统设置为 KH Go 开启「实时通知」（Now Bar）。",
   "liveChannelBlockedTitle": "实时活动通知渠道已关闭或静默",
   "liveChannelBlockedText": "请到系统通知设置开启「实时活动」渠道，并将重要性设为默认及以上。",
   "liveFocusBlockedTitle": "HyperOS 焦点通知未开启",
-  "liveFocusBlockedText": "请在系统通知设置为 DSH Go 开启「焦点通知」或「超级岛」权限。",
+  "liveFocusBlockedText": "请在系统通知设置为 KH Go 开启「焦点通知」或「超级岛」权限。",
   "liveDiagBackendAndroid16": "Android 16 Live Updates",
   "liveDiagBackendFocus": "HyperOS 焦点通知",
   "liveDiagBackendBoth": "Android 16 Live Updates + HyperOS 焦点通知",
@@ -10415,7 +10415,7 @@
   "liveIosSubtitle": "干活或等你确认时，在灵动岛和锁屏显示宠物、进度和用时",
   "liveIosFooter": "需 iOS 16.2+（支持灵动岛或锁屏，锁屏隐藏标题）。iOS 17+ 可直接在卡片上停止本轮；App 被系统挂起时会显示「暂停更新」。",
   "liveIosUnsupported": "需要 iOS 16.2 或更高版本",
-  "liveIosBlockedText": "在「设置」→「DSH Go」里打开「实时活动」",
+  "liveIosBlockedText": "在「设置」→「KH Go」里打开「实时活动」",
   "localeTitle": "语言",
   "localeSystem": "跟随系统",
   "localeZh": "简体中文",
@@ -10424,7 +10424,7 @@
   "localeRu": "Русский",
   "localeEs": "Español",
   "localeKo": "한국어",
-  "localEnvChooseTitle": "DSH 在哪里运行？",
+  "localEnvChooseTitle": "KH Go 在哪里运行？",
   "localEnvChooseMessage": "之后可以在设置里更改",
   "localEnvThisPhoneDetail": "存储约 {storage} MB · 内存约 {memory} MB",
   "@localEnvThisPhoneDetail": {
@@ -10453,12 +10453,12 @@
       }
     }
   },
-  "localEnvRemoteDetail": "连接电脑或服务器上的 DSH",
-  "localEnvUnavailable": "这台设备暂时不能在本机运行 DSH",
+  "localEnvRemoteDetail": "连接电脑或服务器上的 KH Go",
+  "localEnvUnavailable": "这台设备暂时不能在本机运行 KH Go",
   "localEnvUnsupported": "暂不支持",
   "localEnvRecommended": "推荐",
   "localEnvInstallTitle": "安装本机运行环境",
-  "localEnvInstallMessage": "在这台手机上运行 DSH",
+  "localEnvInstallMessage": "在这台手机上运行 KH Go",
   "localEnvFactStorage": "约 {storage} MB 存储空间",
   "@localEnvFactStorage": {
     "placeholders": {
@@ -10510,17 +10510,17 @@
   "localEnvTavernTitle": "和角色聊天",
   "localEnvTavernDetail": "接回 DeepSeek 的对话也在这里 · 不用安装",
   "marketDisclaimerTitle": "插件市场风险提示与免责声明",
-  "marketDisclaimerBody": "第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 DSH Go 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 DSH Go 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 DSH Go 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。",
+  "marketDisclaimerBody": "第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 KH Go 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 KH Go 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 KH Go 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。",
   "marketDisclaimerLeave": "暂不进入",
   "marketDisclaimerAccept": "我已阅读，进入市场",
   "marketSectionOfficial": "官方",
-  "marketSectionAdapted": "适配 DSH Go",
+  "marketSectionAdapted": "适配 KH Go",
   "marketSectionAll": "全部",
   "marketSectionLoading": "正在载入…",
   "marketSectionFailed": "官方目录没打开",
   "marketSectionEmpty": "暂无",
   "marketTierOfficial": "官方",
-  "marketTierAdapted": "适配 DSH Go",
+  "marketTierAdapted": "适配 KH Go",
   "marketRiskMedium": "中风险",
   "marketRiskHigh": "高风险",
   "marketFlagInstallScripts": "安装时运行脚本",
@@ -10535,8 +10535,8 @@
   "marketFlagFilesystemBody": "会写入工作区以外的路径",
   "marketFlagObfuscated": "代码难以审阅",
   "marketFlagObfuscatedBody": "有压缩或混淆过的大文件，看不出它做什么",
-  "marketFlagNotAdapted": "未适配 DSH Go",
-  "marketFlagNotAdaptedBody": "没有声明 DSH Go 原生协议，在 App 里没有原生界面",
+  "marketFlagNotAdapted": "未适配 KH Go",
+  "marketFlagNotAdaptedBody": "没有声明 KH Go 原生协议，在 App 里没有原生界面",
   "marketFlagOtherBody": "自动检查报告的其他特征",
   "marketChecksTitle": "自动检查",
   "marketChecksClean": "没有发现风险特征",
@@ -10567,8 +10567,8 @@
   },
   "marketRiskConfirmAction": "仍然安装",
   "marketPinnedVersion": "锁定版本",
-  "marketRequiresApp": "需要 DSH Go",
-  "marketNeedsApp": "需要 DSH Go {version} 或更高版本",
+  "marketRequiresApp": "需要 KH Go",
+  "marketNeedsApp": "需要 KH Go {version} 或更高版本",
   "@marketNeedsApp": {
     "placeholders": {
       "version": {
@@ -10618,16 +10618,16 @@
       }
     }
   },
-  "marketViewOfficial": "DSH Go 市场",
+  "marketViewOfficial": "KH Go 市场",
   "marketViewCommunity": "社区目录",
   "marketAllCategories": "全部分类",
   "marketResetFilters": "重置筛选",
   "marketNoFilteredPlugins": "没有符合筛选条件的插件",
-  "marketSourcePro": "DSH Market Pro",
+  "marketSourcePro": "KH Go Market Pro",
   "marketSourceDshfind": "dshfind",
   "marketSwitchSource": "切换数据源",
-  "marketSourceNotePro": "第三方社区目录由 Bruce Van 以 MIT 协议维护，非 DSH Go 官方服务，收录不代表安全审查。",
-  "marketSourceNoteDshfind": "第三方社区目录来自 dshfind，非 DSH Go 官方服务，收录不代表安全审查。",
+  "marketSourceNotePro": "第三方社区目录由 Bruce Van 以 MIT 协议维护，非 KH Go 官方服务，收录不代表安全审查。",
+  "marketSourceNoteDshfind": "第三方社区目录来自 dshfind，非 KH Go 官方服务，收录不代表安全审查。",
   "marketOfficialEmpty": "官方目录暂时没有插件",
   "marketTagsTitle": "标签",
   "marketFeaturesTitle": "适配能力",
@@ -10664,7 +10664,7 @@
   "mcpUnrecognized": "无法识别的配置，只能在主机上改",
   "mcpNotEditable": "这个服务器由连接器提供，不能在这里改",
   "mcpEnableFailed": "没能打开连接器插件",
-  "mcpUnsupported": "这台主机的 DSH 不能在这里管理 MCP 服务器",
+  "mcpUnsupported": "这台主机的 KH Go 不能在这里管理 MCP 服务器",
   "mcpChangedElsewhere": "这个服务器刚在别处改过，关掉重新打开再改",
   "mcpConflict": "服务器列表刚变过，请再试一次",
   "mcpSignIn": "登录",
@@ -10781,7 +10781,7 @@
     }
   },
   "mcpBlockedAppEntry": "由 Codex 应用提供，只能在 Codex 里运行",
-  "mcpBlockedTemplate": "含有 DSH 留不住的 ${…} 表达式",
+  "mcpBlockedTemplate": "含有 KH Go 留不住的 ${…} 表达式",
   "mcpBlockedDirectory": "所属的项目文件夹已经不在了",
   "mcpBlockedTransport": "不支持 {detail} 连接方式",
   "@mcpBlockedTransport": {
@@ -10815,7 +10815,7 @@
       }
     }
   },
-  "mcpBlockedDraft": "DSH 不接受这项配置：",
+  "mcpBlockedDraft": "KH Go 不接受这项配置：",
   "connectorsOfficial": "官方连接器",
   "connectorFeishu": "飞书",
   "connectorWecom": "企业微信",
@@ -11188,7 +11188,7 @@
   "modeSheetTitle": "模式",
   "modeKeyTooltip": "切换模式",
   "modeWork": "工作",
-  "modeWorkSubtitle": "和 DSH 一起干活",
+  "modeWorkSubtitle": "和 KH Go 一起干活",
   "modeCompanionShort": "伙伴",
   "modeTavernSubtitle": "导入角色卡，开始一段故事",
   "modeStartup": "启动时进入",
@@ -11430,7 +11430,7 @@
   "phoneDiagnosticsShare": "分享诊断包",
   "phoneDiagnosticsShareHint": "附在问题反馈里",
   "phoneDiagnosticsSave": "存到「下载」",
-  "phoneDiagnosticsSaveHint": "存进 下载/DSH-Go",
+  "phoneDiagnosticsSaveHint": "存进 下载/KH-Go",
   "phoneDiagnosticsNote": "含版本、设备、日志和最近一次崩溃，不含 Key 和令牌",
   "phoneDiagnosticsExport": "导出诊断包",
   "phoneSafeMode": "安全模式",
@@ -11483,7 +11483,7 @@
   "phoneEngineSafeUnsupported": "这个版本的运行环境不支持安全模式，请更新 App",
   "phoneEngineRuntimeIncomplete": "App 内的运行环境包不完整，请重新安装 App",
   "phoneLogEmpty": "还没有日志",
-  "phoneLogShareTitle": "DSH 引擎日志",
+  "phoneLogShareTitle": "KH Go 引擎日志",
   "phoneLogCopyAll": "复制全部",
   "phoneBackgroundAllow": "去放行",
   "phoneToolScreen": "看屏幕",
@@ -11513,7 +11513,7 @@
   "phoneActionLogSubtitle": "只记做了什么，不记屏幕内容",
   "phoneActionLogRefresh": "刷新",
   "phoneActionLogEmpty": "还没有记录",
-  "phoneActionLogEmptyHint": "DSH 在手机上的每一步都会记在这里",
+  "phoneActionLogEmptyHint": "KH Go 在手机上的每一步都会记在这里",
   "phoneAppRuleDeny": "不碰",
   "phoneAppRuleConfirm": "每一步都确认",
   "phoneAppRuleNormal": "照常",
@@ -11543,7 +11543,7 @@
     }
   },
   "phoneAlwaysAllowSwitchHint": "不再询问就把内容发到你选的应用",
-  "phoneAlwaysAllowWarning": "开启后，DSH 会跳过确认直接向这些应用发送内容，且发出无法撤回。",
+  "phoneAlwaysAllowWarning": "开启后，KH Go 会跳过确认直接向这些应用发送内容，且发出无法撤回。",
   "phoneAlwaysAllowConfirm": "确认开启",
   "phoneAlwaysAllowAdd": "添加应用",
   "phoneAlwaysAllowEmpty": "还没有允许的应用",
@@ -11555,7 +11555,7 @@
   "phoneActionFailedLater": "没有成功，稍后再试",
   "phoneDndDisabled": "不打扰模式已关闭",
   "phoneDndEnabled": "不打扰模式已启用",
-  "phoneDndShizukuPermissionFailed": "未获授权，请在 Shizuku「应用管理」里允许 DSH Go",
+  "phoneDndShizukuPermissionFailed": "未获授权，请在 Shizuku「应用管理」里允许 KH Go",
   "phoneDndPairedConnect": "配对成功，点「连接」",
   "phoneDndTitle": "不打扰模式",
   "phoneDndSubtitle": "在看不见的屏幕上操作，不耽误你用手机",
@@ -11590,26 +11590,26 @@
   "phoneDndSuiPermissionFailed": "没能请求 Sui 授权。确认 Sui 模块已启用后再试。",
   "phoneDndRootWaiting": "正在等待 root 授权，请在 root 管理器的弹窗里选择。",
   "phoneDndRootConnected": "root 已连上。断开后需回这里重选；若在「更多设置」开启「保持 root 通道」，断开时会自动重新申请。",
-  "phoneDndRootConnectedKept": "root 已连上，断开后 DSH Go 会自动重新申请。",
+  "phoneDndRootConnectedKept": "root 已连上，断开后 KH Go 会自动重新申请。",
   "phoneDndRootRetry": "重新申请 root 授权",
   "phoneDndInstallShizuku": "先安装 Shizuku（免费、开源）。",
   "phoneDndOpenShizukuSite": "打开 Shizuku 官网",
   "phoneDndStartShizuku": "打开 Shizuku，连着 Wi‑Fi 按「通过无线调试启动」走一遍，回来后会自动刷新。",
-  "phoneDndGrantShizukuHint": "Shizuku 已在运行，还要给 DSH Go 授权。",
-  "phoneDndGrantShizuku": "授权给 DSH Go",
+  "phoneDndGrantShizukuHint": "Shizuku 已在运行，还要给 KH Go 授权。",
+  "phoneDndGrantShizuku": "授权给 KH Go",
   "phoneDndShizukuAllSet": "Shizuku 已启动并授权，接下来连接后台屏。",
   "phoneDndShizukuInstalled": "已安装 Shizuku",
   "phoneDndShizukuRunning": "Shizuku 正在运行",
-  "phoneDndShizukuGranted": "已授权给 DSH Go",
+  "phoneDndShizukuGranted": "已授权给 KH Go",
   "phoneDndShizukuCompatibility": "这版 Android 与官方版 Shizuku 存在兼容问题。",
   "phoneDndWirelessDebuggingOn": "无线调试已打开",
   "phoneDndPaired": "已配对",
   "phoneDndConnected": "已连接",
   "phoneDndDeveloperOptionsStep": "开启开发者选项：在「关于手机」连点「版本号」7 次。\n\n小米在「我的设备 → 全部参数与信息」点「OS 版本」，vivo 点「软件版本号」。",
   "phoneDndWirelessDebuggingStep": "连上 Wi‑Fi，在开发者选项（多在「系统」或「其他设置」里）开启「无线调试」。",
-  "phoneDndStartPairingStep": "回到这里点「开始配对」，DSH 会发一条通知。",
+  "phoneDndStartPairingStep": "回到这里点「开始配对」，KH Go 会发一条通知。",
   "phoneDndGetPairingCodeStep": "在「无线调试」点「使用配对码配对设备」，记下 6 位配对码。",
-  "phoneDndEnterPairingCodeStep": "下拉通知栏把配对码填进 DSH 通知，配对后点「连接」。",
+  "phoneDndEnterPairingCodeStep": "下拉通知栏把配对码填进 KH Go 通知，配对后点「连接」。",
   "phoneDndStartPairing": "开始配对",
   "phoneDndPairingNotificationSent": "通知已发出，去「无线调试」里拿配对码",
   "phoneDndManualEntry": "手动填写",
@@ -11635,8 +11635,8 @@
   "phoneDisableFailed": "没能关闭，稍后再试",
   "phoneEnabled": "已开启",
   "phoneDisabled": "已关闭",
-  "phoneOpenAccessibilityFailed": "打不开系统设置，请到「设置 → 无障碍」里找到 DSH",
-  "phoneOpenAppInfoFailed": "打不开应用信息，请到「设置 → 应用」里找到 DSH Go",
+  "phoneOpenAccessibilityFailed": "打不开系统设置，请到「设置 → 无障碍」里找到 KH Go",
+  "phoneOpenAppInfoFailed": "打不开应用信息，请到「设置 → 应用」里找到 KH Go",
   "phoneStopFailed": "没能停止，可以点悬浮条或通知上的「停止」",
   "phoneControlTitle": "手机操控",
   "phoneControlSubtitle": "看屏幕、帮你点按，随时可以停",
@@ -11674,7 +11674,7 @@
   "phoneControlAllowed": "已允许",
   "phoneControlTry": "试一下",
   "phoneControlReadScreen": "读一下当前屏幕",
-  "phoneControlReadScreenHint": "看看 DSH 读到了什么，不发给模型",
+  "phoneControlReadScreenHint": "看看 KH Go 读到了什么，不发给模型",
   "phoneControlEnableAccessibilityFirst": "先打开无障碍服务",
   "phoneControlLoading": "读取中",
   "phoneControlRules": "规则",
@@ -11703,7 +11703,7 @@
   "phoneDisclosureStopTitle": "你随时能停",
   "phoneDisclosureStopBody": "可通过悬浮条随时暂停、停止或插话；操作时手机需保持亮屏解锁。",
   "phoneDisclosureTitle": "开启手机操控前",
-  "phoneDisclosureIntro": "开启后，DSH 能看屏幕、帮你点按办事，先了解这几点：",
+  "phoneDisclosureIntro": "开启后，KH Go 能看屏幕、帮你点按办事，先了解这几点：",
   "phoneDisclosureRestartNote": "开启后引擎会重启一次，进行中的回复会中断",
   "phoneDisclosureNotNow": "先不开",
   "phoneDisclosureAgreeEnable": "同意并开启",
@@ -11715,17 +11715,17 @@
   "phoneRestrictedOpenAccessibility": "去开无障碍",
   "phoneRestrictedOverlay": "悬浮窗",
   "phoneRestrictedOpenOverlay": "去开悬浮窗",
-  "phoneRestrictedTryAccessibility": "先在「无障碍」里点一次 DSH 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
+  "phoneRestrictedTryAccessibility": "先在「无障碍」里点一次 KH Go 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
   "phoneRestrictedOpenInfoStep": "回到这里，点「打开应用信息」。",
-  "phoneRestrictedBackAccessibility": "回到「无障碍」，打开 DSH。",
+  "phoneRestrictedBackAccessibility": "回到「无障碍」，打开 KH Go。",
   "phoneRestrictedMenuStep": "点右上角三个点，选「允许受限制的设置」并验证锁屏密码。",
-  "phoneRestrictedTryOverlay": "先在「悬浮窗」里点一次 DSH Go 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
-  "phoneRestrictedBackOverlay": "回到「悬浮窗」设置，打开 DSH Go。",
-  "phoneRestrictedHuaweiOverlay": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「悬浮窗」开启 DSH Go 即可。",
-  "phoneRestrictedHuaweiAccessibility": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启 DSH 即可。",
+  "phoneRestrictedTryOverlay": "先在「悬浮窗」里点一次 KH Go 开关，弹出「受限制的设置」后点「确定」——这步做完才会出现下方选项。",
+  "phoneRestrictedBackOverlay": "回到「悬浮窗」设置，打开 KH Go。",
+  "phoneRestrictedHuaweiOverlay": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「悬浮窗」开启 KH Go 即可。",
+  "phoneRestrictedHuaweiAccessibility": "华为 HarmonyOS 4 及更早版本通常无需此步，直接去「无障碍」开启 KH Go 即可。",
   "phoneRestrictedVivoNote": "OriginOS 各版本位置可能不同；右上角没有三个点时，把应用信息页滑到底找找。",
   "phoneRestrictedAdvancedStep": "在「高级设置」里找到「允许受限制的设置」，打开它。",
-  "phoneRestrictedOppoNote": "ColorOS 若找不到该选项，请用自带「文件管理」找到 DSH 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。",
+  "phoneRestrictedOppoNote": "ColorOS 若找不到该选项，请用自带「文件管理」找到 KH Go 安装包覆盖安装一次（无需卸载，数据保留），再去开无障碍。",
   "phoneRestrictedHuaweiNote": "如果在无障碍里看到「受限制的设置」提示，按「原生 / 其他」的步骤做。",
   "phoneRestrictedTitle": "允许受限制的设置",
   "phoneRestrictedSteps": "步骤",
@@ -11761,9 +11761,9 @@
   "phoneFailureTawcHint": "PRoot 启动本机引擎失败，可改用 tawcroot 启动，原有运行环境和数据不受影响。",
   "phoneFailureRetryWithTawcroot": "用 tawcroot 启动",
   "phoneFailureNoSpaceHint": "清理一些空间后重试",
-  "phoneFailureStartup": "DSH 启动失败",
-  "phoneFailureCrashedEarly": "DSH 启动后很快崩溃了",
-  "phoneFailureCrashedLate": "DSH 运行中崩溃了",
+  "phoneFailureStartup": "KH Go 启动失败",
+  "phoneFailureCrashedEarly": "KH Go 启动后很快崩溃了",
+  "phoneFailureCrashedLate": "KH Go 运行中崩溃了",
   "phoneFailureFatal": "引擎报告了致命错误",
   "phoneFailureRestore": "恢复配置",
   "phoneFailureDisableThirdParty": "停用第三方插件",
@@ -11784,7 +11784,7 @@
   "phoneSafeRestoreFailed": "没能恢复",
   "phoneSafeStopIncomplete": "未能确认引擎已停止，配置未改。请查看日志后重试。",
   "phoneSafeRestartIncomplete": "配置已生效，但引擎尚未停止，暂未重启。请等它停稳后再启动。",
-  "phoneSafeRestoreIntro": "DSH 会回到上次正常运行时的配置：",
+  "phoneSafeRestoreIntro": "KH Go 会回到上次正常运行时的配置：",
   "phoneSafeRestoreSettings": "• 设置恢复到当时的版本（现在的另存为备份）",
   "phoneSafeRestoreNote": "不卸载插件、无需联网，停用的插件随时可再开。",
   "phoneSafeDisableThirdPartyTitle": "停用第三方插件并正常重启？",
@@ -11876,7 +11876,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenTitle": "让 DSH 操作「{app}」？",
+  "phoneAppRulesLoosenTitle": "让 KH Go 操作「{app}」？",
   "@phoneAppRulesLoosenTitle": {
     "placeholders": {
       "app": {
@@ -11962,7 +11962,7 @@
       }
     }
   },
-  "phoneControlRemoteHint": "「{host}」上的 DSH 操作不了这台手机，切回「本机」后可用",
+  "phoneControlRemoteHint": "「{host}」上的 KH Go 操作不了这台手机，切回「本机」后可用",
   "@phoneControlRemoteHint": {
     "placeholders": {
       "host": {
@@ -12002,7 +12002,7 @@
       }
     }
   },
-  "phoneSafeRestoreAt": "DSH 会回到 {when} 正常运行时的配置：",
+  "phoneSafeRestoreAt": "KH Go 会回到 {when} 正常运行时的配置：",
   "@phoneSafeRestoreAt": {
     "placeholders": {
       "when": {
@@ -12068,7 +12068,7 @@
       }
     }
   },
-  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；DSH 默认不输密码、不付款。",
+  "phoneAppRulesLoosenBody": "银行、支付类 App 可能检测自动操作并限制登录或冻结账号；KH Go 默认不输密码、不付款。",
   "phoneAppRulesSkipStepsBody": "微信等 App 存在风控，自动操作可能触发强制下线。\n\n改为「照常」后，仅发消息等敏感操作会先问你。",
   "phoneResetDeletesChatsWorkspaces": "对话和工作区",
   "phoneResetBodyChatsWorkspaces": "会删除对话和工作区，然后重新安装运行环境。",
@@ -12092,7 +12092,7 @@
   "phoneControlEnabledRestarting": "已开启，引擎正在重启",
   "phoneControlDisabledRestarting": "已关闭，引擎正在重启",
   "phoneControlEnabledPending": "已开启，引擎启动后生效",
-  "phoneReturnAfterDone": "完成后返回 DSH Go",
+  "phoneReturnAfterDone": "完成后返回 KH Go",
   "phoneReturnAfterDoneHint": "收起悬浮条，回到对话看结果",
   "phoneFloatingBar": "悬浮条",
   "phoneIdleOpacity": "闲置时不透明度",
@@ -12203,7 +12203,7 @@
   "phoneSelfCheckRefresh": "刷新状态",
   "phoneSelfCheckSave": "保存脱敏报告",
   "phoneSelfCheckSaving": "保存中…",
-  "phoneSelfCheckSaved": "报告已存入 下载/DSH-Go",
+  "phoneSelfCheckSaved": "报告已存入 下载/KH-Go",
   "phoneSelfCheckSaveFailed": "报告保存失败。",
   "phoneSelfCheckReportHint": "仅在点击保存时导出。报告只含固定结果，不含截图、识别文字、日志、账号数据或运行标识。",
   "phoneSelfCheckRunState": "{state, select, idle{尚未开始} running{部分自检进行中} cleaning{正在清理（取消不撤销已派发输入）} done{检查结束，结果见「技术详情」} cancelled{已取消，已观察到的操作记录保留} other{状态不可用}}",
@@ -12386,13 +12386,13 @@
   "phoneTaskEndedResult": "任务已结束 · 查看结果",
   "phoneBackgroundGuideTitle": "后台确认与返回",
   "phoneBackgroundGuideSubtitle": "让确认卡和任务结果及时出现",
-  "phoneBackgroundGuideBody": "需要确认时会弹出 DSH Go 卡片；卡片不可用则发通知或切回 App。\n\n请在系统设置里允许手机操控通知与弹出提醒。",
+  "phoneBackgroundGuideBody": "需要确认时会弹出 KH Go 卡片；卡片不可用则发通知或切回 App。\n\n请在系统设置里允许手机操控通知与弹出提醒。",
   "phoneBackgroundOemHint": "建议在系统权限页开启「后台弹出界面」（如有，名称因机型而异），可让任务结束后更顺畅地自动返回。",
-  "phoneBackgroundReturnHint": "若任务结束没自动切回，点通知「任务完成 · 查看结果」即可；若系统屏蔽了通知或后台弹出，需手动切回 DSH Go。",
+  "phoneBackgroundReturnHint": "若任务结束没自动切回，点通知「任务完成 · 查看结果」即可；若系统屏蔽了通知或后台弹出，需手动切回 KH Go。",
   "phoneBackgroundGotIt": "知道了",
   "phoneBackgroundOpenSettings": "打开系统设置",
   "phoneBackgroundNotificationBlocked": "请允许手机操控通知的弹出提醒",
-  "phonePrivilegedUpgrade": "当前版本暂不支持该特权通道，请更新 DSH Go。",
+  "phonePrivilegedUpgrade": "当前版本暂不支持该特权通道，请更新 KH Go。",
   "phonePrivilegedSui": "Sui",
   "phonePrivilegedRoot": "Root",
   "phonePrivilegedSuiDescription": "走 Sui 模块接口，仅在你主动点击时申请授权。",
@@ -12403,8 +12403,8 @@
   "phonePrivilegedGrantSui": "通过 Sui 授予",
   "phonePrivilegedGrantSuiPermission": "先授权 Sui，再授予权限",
   "phonePrivilegedSuggested": "建议",
-  "phonePrivilegedRootRiskTitle": "给 DSH Go root 权限？",
-  "phonePrivilegedRootRiskBody": "Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。",
+  "phonePrivilegedRootRiskTitle": "给 KH Go root 权限？",
+  "phonePrivilegedRootRiskBody": "Magisk、KernelSU 或 APatch 将弹出授权。允许后，KH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。",
   "phoneKeepTitle": "{mode, select, shizuku{保持 Shizuku 通道} sui{保持 Sui 通道} root{保持 root 通道} adb{保持自连 ADB 通道} other{保持这个通道}}",
   "@phoneKeepTitle": {
     "placeholders": {
@@ -12413,9 +12413,9 @@
       }
     }
   },
-  "phoneKeepRootDescription": "断开、重开 App 或重启手机后，DSH Go 会自己再向 root 管理器申请；给不给仍由管理器决定。",
-  "phoneKeepSharedDescription": "断开、重开 App 或重启手机后，DSH Go 用已有的授权自己连回去，不会替你申请授权。",
-  "phoneKeepAdbDescription": "断开、重开 App 或重启手机后，DSH Go 用已有的配对在 Wi‑Fi 下自己连回去；有「自动恢复无障碍」的权限时，还会试着打开一次无线调试。",
+  "phoneKeepRootDescription": "断开、重开 App 或重启手机后，KH Go 会自己再向 root 管理器申请；给不给仍由管理器决定。",
+  "phoneKeepSharedDescription": "断开、重开 App 或重启手机后，KH Go 用已有的授权自己连回去，不会替你申请授权。",
+  "phoneKeepAdbDescription": "断开、重开 App 或重启手机后，KH Go 用已有的配对在 Wi‑Fi 下自己连回去；有「自动恢复无障碍」的权限时，还会试着打开一次无线调试。",
   "phoneKeepRestoring": "正在重新连接",
   "phoneKeepWaiting": "等通道可用后再连",
   "phoneKeepWaitingService": "等所选服务运行后再连",
@@ -12471,9 +12471,9 @@
     }
   },
   "phoneSkillsTabDraftsNone": "待确认",
-  "phoneSkillsEmpty": "还没有学会的技能。手机操控办成一件事后，DSH 会起草一份，等你收下。",
+  "phoneSkillsEmpty": "还没有学会的技能。手机操控办成一件事后，KH Go 会起草一份，等你收下。",
   "phoneSkillsDraftsEmpty": "没有要确认的草稿",
-  "phoneSkillsFootnote": "技能是给 DSH 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。",
+  "phoneSkillsFootnote": "技能是给 KH Go 看的做事说明：下次做同类的事，它会先读一遍再动手。用得越多，它越熟练。",
   "phoneSkillStateActive": "常用 · 用了 {uses} 次",
   "@phoneSkillStateActive": {
     "placeholders": {
@@ -12487,8 +12487,8 @@
   "phoneSkillStateSuspendedMisses": "已停用 · 最近不灵",
   "phoneSkillSourceWritten": "手动添加",
   "phoneSkillUse": "使用这项技能",
-  "phoneSkillLearnedTitle": "DSH 学会了一个新做法",
-  "phoneSkillUpdateTitle": "DSH 想改进「{name}」",
+  "phoneSkillLearnedTitle": "KH Go 学会了一个新做法",
+  "phoneSkillUpdateTitle": "KH Go 想改进「{name}」",
   "@phoneSkillUpdateTitle": {
     "placeholders": {
       "name": {
@@ -12511,7 +12511,7 @@
   },
   "phoneSkillOpenSource": "看那次对话",
   "phoneSkillLegacyTitle": "早期存下的",
-  "phoneSkillLegacyHint": "旧版存下的模板，DSH 不会用它们，可以删掉",
+  "phoneSkillLegacyHint": "旧版存下的模板，KH Go 不会用它们，可以删掉",
   "phoneSkillDelete": "删除技能",
   "phoneSkillDeleteTitle": "删除「{name}」？",
   "@phoneSkillDeleteTitle": {
@@ -12521,7 +12521,7 @@
       }
     }
   },
-  "phoneSkillDeleteBody": "删了以后 DSH 不再用它做事。",
+  "phoneSkillDeleteBody": "删了以后 KH Go 不再用它做事。",
   "phoneSkillRestore": "恢复上一版",
   "phoneSkillRestored": "已恢复上一版",
   "phoneSkillUseInChat": "在对话里用",
@@ -12534,7 +12534,7 @@
   "phoneSkillFieldName": "名字",
   "phoneSkillFieldDescription": "做什么",
   "phoneSkillFieldWhen": "什么时候用",
-  "phoneSkillEditHint": "具体的人名、号码、内容写成 <参数>，DSH 做事时会按这次的要求填进去。",
+  "phoneSkillEditHint": "具体的人名、号码、内容写成 <参数>，KH Go 做事时会按这次的要求填进去。",
   "phoneSkillRecent": "最近几次",
   "phoneSkillRecentNone": "还没用过",
   "phoneSkillRecentOk": "办成",
@@ -12818,13 +12818,13 @@
   "phoneModeAuto": "全程自动",
   "phoneModeAutoHint": "不再询问，全程免打扰",
   "phoneModeAutoNoteTitle": "这些仍由你来操作",
-  "phoneModeAutoNote": "系统设置和权限页面、密码和验证码、DSH Go 自身仍由你来操作；银行、支付类 App 默认不碰，可在设置里调整。",
+  "phoneModeAutoNote": "系统设置和权限页面、密码和验证码、KH Go 自身仍由你来操作；银行、支付类 App 默认不碰，可在设置里调整。",
   "phoneModeAutoUnlockNote": "如需让 AI 操作系统设置、密码等，可在 设置 › 手机操控 › 解除限制 中开启。",
   "phoneModeConfirmAuto": "开启全程自动",
   "phoneYoursTitle": "这些由你来操作",
   "phoneYoursSystem": "系统设置和权限页面",
   "phoneYoursSecrets": "密码和验证码",
-  "phoneYoursOwnApp": "DSH Go 自身",
+  "phoneYoursOwnApp": "KH Go 自身",
   "phoneYoursDenyList": "应用名单里「不碰」的 App，默认含银行、支付类",
   "phoneUnlockTitle": "解除限制",
   "phoneUnlockSubtitle": "让 AI 去做默认由你来做的事",
@@ -12832,8 +12832,8 @@
   "phoneUnlockSystemHint": "含权限页、安装器、安全中心、通知栏",
   "phoneUnlockSecrets": "密码和验证码",
   "phoneUnlockSecretsHint": "填写密码、验证码和支付密码",
-  "phoneUnlockOwnApp": "DSH Go 自身",
-  "phoneUnlockOwnAppHint": "读取和打开 DSH Go 的界面",
+  "phoneUnlockOwnApp": "KH Go 自身",
+  "phoneUnlockOwnAppHint": "读取和打开 KH Go 的界面",
   "phoneUnlockBusy": "任务进行中，结束后才能开启",
   "phoneUnlockFootnote": "开启后的后果由你承担。建议只在需要时开启，用完关闭。",
   "phoneUnlockBanks": "银行、支付类 App",
@@ -12850,7 +12850,7 @@
   "phoneUnlockedBadge": "已解除限制",
   "phoneUnlockConfirmSystemTitle": "允许 AI 操作系统设置？",
   "phoneUnlockConfirmSecretsTitle": "允许 AI 填写密码和验证码？",
-  "phoneUnlockConfirmOwnAppTitle": "允许 AI 读取 DSH Go 自身？",
+  "phoneUnlockConfirmOwnAppTitle": "允许 AI 读取 KH Go 自身？",
   "phoneUnlockCanTitle": "开启后，AI 可以",
   "phoneUnlockRiskTitle": "可能出什么事",
   "phoneUnlockDisclaimerTitle": "免责声明",
@@ -12864,13 +12864,13 @@
   "phoneUnlockSecretsCan3": "操作记录里只显示 ••••，不记下填写的内容",
   "phoneUnlockSecretsRisk1": "恶意指令可能诱导 AI 把验证码填到别处，让他人登录你的账号",
   "phoneUnlockSecretsRisk2": "可能完成你并不想要的付款或转账",
-  "phoneUnlockOwnAppCan1": "打开 DSH Go 的页面；点按和输入仍然不允许",
-  "phoneUnlockOwnAppCan2": "读取 DSH Go 界面上的对话和设置",
+  "phoneUnlockOwnAppCan1": "打开 KH Go 的页面；点按和输入仍然不允许",
+  "phoneUnlockOwnAppCan2": "读取 KH Go 界面上的对话和设置",
   "phoneUnlockOwnAppRisk1": "这些界面里的文字可能夹带误导 AI 的指令",
   "phoneUnlockOwnAppRisk2": "这些界面上的内容会发给模型",
   "phoneUnlockDisclaimer1": "开启后，AI 可以在无人确认的情况下执行上述操作。",
   "phoneUnlockDisclaimer2": "AI 可能被网页、消息或文件中的内容误导。",
-  "phoneUnlockDisclaimer3": "由此造成的账号、资金、数据或设备损失由你自行承担，DSH Go 及其开发者不承担责任。",
+  "phoneUnlockDisclaimer3": "由此造成的账号、资金、数据或设备损失由你自行承担，KH Go 及其开发者不承担责任。",
   "phoneUnlockDisclaimer4": "建议只在需要时临时开启，用完关闭。",
   "phoneUnlockDisclaimer5": "不建议在存有支付或银行信息的设备上开启。",
   "phoneUnlockHold": "我了解风险，开启",
@@ -13156,7 +13156,7 @@
   "pluginsWriteFailed": "没能写入",
   "pluginsHostUnreachable": "没能连上主机",
   "pluginsFileWriteFailed": "没能写入文件",
-  "pluginsProfileTitle": "DSH Go 配置",
+  "pluginsProfileTitle": "KH Go 配置",
   "pluginsGistTokenInvalid": "GitHub 令牌无效或没有 Gist 权限",
   "pluginsGistCreateHttpFailed": "没能创建 Gist（HTTP {status}）",
   "@pluginsGistCreateHttpFailed": {
@@ -13174,11 +13174,11 @@
   "pluginsGistReadFailed": "没能读取 Gist",
   "pluginsListReadFailed": "没能读取插件列表",
   "pluginsReadingPlugins": "正在读取插件…",
-  "pluginsDshOfficial": "DSH 官方",
+  "pluginsDshOfficial": "KH Go 官方",
   "pluginsOfficialToggleOnly": "官方组件只能开关、不能卸载，对这台主机所有对话生效",
   "pluginsOfficial": "官方",
   "pluginsNoThirdParty": "还没装第三方插件",
-  "pluginsPluginsDescription": "插件能给 DSH 加工具、记忆和模型",
+  "pluginsPluginsDescription": "插件能给 KH Go 加工具、记忆和模型",
   "pluginsBrowseMarket": "逛逛插件市场",
   "pluginsLoading": "正在加载",
   "pluginsIslandClosed": "插件界面已关闭",
@@ -13234,7 +13234,7 @@
     }
   },
   "pluginsFeatured": "推荐",
-  "pluginsInstalledRemoteRestart": "已安装「{name}」，重启{host}上的 DSH 后生效",
+  "pluginsInstalledRemoteRestart": "已安装「{name}」，重启{host}上的 KH Go 后生效",
   "@pluginsInstalledRemoteRestart": {
     "placeholders": {
       "name": {
@@ -13277,7 +13277,7 @@
   "pluginsRestartEngine": "重启引擎",
   "pluginsAllowBuildScripts": "允许构建脚本？",
   "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
-  "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
+  "pluginsBuildScriptWarning": "脚本将以 KH Go 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -13324,7 +13324,7 @@
   "pluginsRestartNow": "立即重启",
   "pluginsUninstallFailed": "没能卸载",
   "pluginsThatComputer": "那台电脑",
-  "pluginsCommandAfterInstall": "装好后重启那台电脑上的 DSH，再回来刷新",
+  "pluginsCommandAfterInstall": "装好后重启那台电脑上的 KH Go，再回来刷新",
   "pluginsError": "出错",
   "pluginsInventoryTitle": "插件清单",
   "pluginsGlobalPlugins": "全局插件",
@@ -13398,9 +13398,9 @@
   "pluginsCopyCommand": "复制命令",
   "pluginsCommandCopied": "命令已复制",
   "pluginsMissingFiles": "插件文件缺失，重新安装可修复",
-  "pluginsNotDshPlugin": "不是 DSH 插件，无法加载",
-  "pluginsIncompatible": "与当前 DSH 版本不兼容，未加载",
-  "pluginsRequiresDshVersion": "需要 DSH {requiredVersion}，当前 {currentVersion}，未加载",
+  "pluginsNotDshPlugin": "不是 KH Go 插件，无法加载",
+  "pluginsIncompatible": "与当前 KH Go 版本不兼容，未加载",
+  "pluginsRequiresDshVersion": "需要 KH Go {requiredVersion}，当前 {currentVersion}，未加载",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -13597,7 +13597,7 @@
   "pluginsNotificationsBlocked": "系统已关闭",
   "pluginsTurnedOn": "已开启",
   "pluginsNotifications": "通知",
-  "pluginsNotificationSettingsFailed": "打不开系统设置，请前往「设置 › 应用 › DSH Go › 通知」开启",
+  "pluginsNotificationSettingsFailed": "打不开系统设置，请前往「设置 › 应用 › KH Go › 通知」开启",
   "pluginsSystemNotificationsOff": "系统通知已关闭",
   "pluginsBackgroundNoAlerts": "后台运行时收不到任何提醒",
   "pluginsApprovalNotificationsOff": "「等你确认」通知已关闭",
@@ -13611,7 +13611,7 @@
   "pluginsSendTestAction": "测试",
   "pluginsTestNotificationTitle": "测试通知",
   "pluginsTestNotificationBody": "通知、声音与横幅已正常工作",
-  "pluginsTestNotificationPublic": "DSH 通知测试",
+  "pluginsTestNotificationPublic": "KH Go 通知测试",
   "pluginsTestNotificationSent": "已发送测试通知",
   "pluginsTestNotificationBlocked": "系统通知未开启，无法显示测试通知",
   "pluginsTurnOn": "去开启",
@@ -13687,7 +13687,7 @@
   },
   "pluginsCouldNotInstall": "没能安装",
   "pluginsEngineRestartToApply": "重启引擎后生效",
-  "pluginsRemoteRestartToApply": "重启{host}上的 DSH 后生效",
+  "pluginsRemoteRestartToApply": "重启{host}上的 KH Go 后生效",
   "@pluginsRemoteRestartToApply": {
     "placeholders": {
       "host": {
@@ -13755,7 +13755,7 @@
   "pluginsShareDamaged": "这个分享码不完整或已损坏",
   "pluginsShareFileReadFailed": "没能读取这个文件",
   "pluginsShareOpenFailed": "没能打开这个分享码",
-  "pluginsPluginShareTitle": "DSH Go 插件",
+  "pluginsPluginShareTitle": "KH Go 插件",
   "pluginsShareSheetOpenFailed": "没能打开分享",
   "pluginsSavePermissionDenied": "没有存储权限，没能保存",
   "pluginsQrCode": "二维码",
@@ -13794,7 +13794,7 @@
       }
     }
   },
-  "pluginsUninstalledRestartRemote": "已卸载「{title}」，重启{host}上的 DSH 后完全移除",
+  "pluginsUninstalledRestartRemote": "已卸载「{title}」，重启{host}上的 KH Go 后完全移除",
   "@pluginsUninstalledRestartRemote": {
     "placeholders": {
       "title": {
@@ -13808,7 +13808,7 @@
   "pluginsEnableFailed": "没能启用",
   "pluginsDisableFailed": "没能停用",
   "pluginsEnabledRestartLocal": "已启用，重启引擎后生效",
-  "pluginsEnabledRestartRemote": "已启用，重启{host}上的 DSH 后生效",
+  "pluginsEnabledRestartRemote": "已启用，重启{host}上的 KH Go 后生效",
   "@pluginsEnabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -13817,7 +13817,7 @@
     }
   },
   "pluginsDisabledRestartLocal": "已停用，重启引擎后生效",
-  "pluginsDisabledRestartRemote": "已停用，重启{host}上的 DSH 后生效",
+  "pluginsDisabledRestartRemote": "已停用，重启{host}上的 KH Go 后生效",
   "@pluginsDisabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -13825,7 +13825,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：",
+  "pluginsRelayCommandInstruction": "经 KH Go Remote 中转时仅支持开关插件，请在{host}终端运行：",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -13833,10 +13833,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionLocalTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
-  "pluginsPermissionRemoteThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionRemoteTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
+  "pluginsPermissionLocalThirdParty": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，KH Go 官方未审核。",
+  "pluginsPermissionLocalTrusted": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
+  "pluginsPermissionRemoteThirdParty": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，KH Go 官方未审核。",
+  "pluginsPermissionRemoteTrusted": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
   "pluginsSelectedQrCount": "已选 {count} 项 · 可生成二维码",
   "@pluginsSelectedQrCount": {
     "placeholders": {
@@ -14074,7 +14074,7 @@
       }
     }
   },
-  "plugslotsIssueNeedsApp": "需要 DSH Go {version} 或更新版本",
+  "plugslotsIssueNeedsApp": "需要 KH Go {version} 或更新版本",
   "@plugslotsIssueNeedsApp": {
     "placeholders": {
       "version": {
@@ -14528,27 +14528,27 @@
   "remoteManaged": "托管启动",
   "remoteAttachOnly": "只连接",
   "remoteAgentsOnly": "仅 Agent",
-  "remoteManagedHelp": "自动启动或复用托管 DSH；若已有实例无法复用，不会自动替换。",
-  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 DSH。",
-  "remoteAgentsOnlyHelp": "跳过 DSH，仅连接远端 Agent 主机（Antigravity、Codex、Claude、蜂群等），需要 Node 22+。",
+  "remoteManagedHelp": "自动启动或复用托管 KH Go；若已有实例无法复用，不会自动替换。",
+  "remoteAttachOnlyHelp": "仅转发到远端 127.0.0.1 指定端口，不启停或重启 KH Go。",
+  "remoteAgentsOnlyHelp": "跳过 KH Go，仅连接远端 Agent 主机（Antigravity、Codex、Claude、蜂群等），需要 Node 22+。",
   "remoteAgentsOnlyConnected": "已连接 SSH（仅 Agent）",
-  "remoteDshPort": "远端 DSH 端口",
-  "remoteDshToken": "DSH 登录令牌",
+  "remoteDshPort": "远端 KH Go 端口",
+  "remoteDshToken": "KH Go 登录令牌",
   "remoteDshTokenHelp": "填入既有实例启动链接中的 token，仅存于本机安全存储。",
-  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 DSH 默认目录。",
+  "remoteAttachWorkingDirectoryHelp": "既有实例不自动探测目录；请填远端绝对路径，留空则用 KH Go 默认目录。",
   "remoteSshCompression": "SSH 压缩",
   "remoteSshCompressionHelp": "默认开启；认证后协商压缩，服务器不支持时自动回退无压缩。",
-  "remoteRestartManaged": "重启托管 DSH",
-  "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 DSH，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
-  "remoteErrSharedInstance": "远端托管 DSH 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 DSH」。",
-  "remoteErrAttachSettings": "请填写有效的远端 DSH 端口和登录令牌",
-  "remoteDshAttached": "已连接既有 DSH",
+  "remoteRestartManaged": "重启托管 KH Go",
+  "remoteRestartManagedWarning": "将停止并重启 App 记录的远端 KH Go，可能中断其他客户端和进行中的对话。\n\n请确认无人使用后再继续。普通测试连接不会触发此操作。",
+  "remoteErrSharedInstance": "远端托管 KH Go 仍在运行，但启动命令不一致或缺少启动日志。\n\n为保护共享实例未自动重启。请核对配置、改用「只连接」，或在「编辑主机」中手动选择「重启托管 KH Go」。",
+  "remoteErrAttachSettings": "请填写有效的远端 KH Go 端口和登录令牌",
+  "remoteDshAttached": "已连接既有 KH Go",
   "remoteConnectionSettings": "连接设置",
   "remoteAutoConnectOnStartup": "连接上次使用的主机",
   "remoteAutoConnectOnStartupHint": "关闭后从本机开始",
   "remoteStepConnect": "连接服务器",
   "remoteStepVerifyHostKey": "验证主机指纹",
-  "remoteStepStartDsh": "启动 DSH",
+  "remoteStepStartDsh": "启动 KH Go",
   "remoteStepTunnel": "建立隧道",
   "remoteConnecting": "正在连接",
   "remoteConnected": "已连接",
@@ -14566,7 +14566,7 @@
   "remoteErrHostNotInAccount": "账号下找不到这台主机",
   "remoteHostFallback": "这台主机",
   "remoteErrHostOffline": "主机现在不在线",
-  "remoteErrHostRemoved": "{name} 已不在你的 DSH Remote 账号下",
+  "remoteErrHostRemoved": "{name} 已不在你的 KH Go Remote 账号下",
   "@remoteErrHostRemoved": {
     "placeholders": {
       "name": {
@@ -14574,14 +14574,14 @@
       }
     }
   },
-  "remoteErrRelaySignInExpired": "DSH Remote 登录已失效",
+  "remoteErrRelaySignInExpired": "KH Go Remote 登录已失效",
   "remoteErrIdentityKeyChanged": "主机身份密钥和上次不一致",
   "remoteErrIdentityUnconfirmed": "还没有确认主机身份指纹",
   "remoteErrConnectionReplaced": "远程连接已被替换",
   "remoteErrHostRejected": "主机拒绝了连接",
-  "remoteErrHostNotOwned": "主机不在你的 DSH Remote 账号下",
-  "remoteErrUpdateNeeded": "版本不匹配，请更新 DSH Go 和主机上的远程插件",
-  "remoteErrVersionIncompatible": "主机上的 DSH 或远程插件需要更新",
+  "remoteErrHostNotOwned": "主机不在你的 KH Go Remote 账号下",
+  "remoteErrUpdateNeeded": "版本不匹配，请更新 KH Go 和主机上的远程插件",
+  "remoteErrVersionIncompatible": "主机上的 KH Go 或远程插件需要更新",
   "remoteErrSignInTimeout": "登录超时",
   "remoteSignInCancelled": "已取消登录",
   "remoteErrBrowserSignInUnsupported": "服务器不支持浏览器登录",
@@ -14593,7 +14593,7 @@
   "remoteUnavailable": "暂不可用",
   "remoteErrHostNotFound": "找不到这台主机",
   "remoteConnectionStopped": "远程连接已停止",
-  "remoteBootstrapReusePort": "复用已在运行的 DSH（端口 {port}）",
+  "remoteBootstrapReusePort": "复用已在运行的 KH Go（端口 {port}）",
   "@remoteBootstrapReusePort": {
     "placeholders": {
       "port": {
@@ -14601,7 +14601,7 @@
       }
     }
   },
-  "remoteBootstrapStarting": "正在远端启动 DSH…",
+  "remoteBootstrapStarting": "正在远端启动 KH Go…",
   "remoteErrCommandNotFound": "远端找不到「{command}」",
   "@remoteErrCommandNotFound": {
     "placeholders": {
@@ -14612,9 +14612,9 @@
   },
   "remoteErrDshMissing": "主机未安装 dsh，请安装后重试，或在启动命令填完整路径",
   "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
-  "remoteErrDshStartTimeout": "远端 DSH 启动超时",
-  "remoteErrDshExited": "远端 DSH 启动后立即退出",
-  "remoteErrDshStart": "没能在远端启动 DSH",
+  "remoteErrDshStartTimeout": "远端 KH Go 启动超时",
+  "remoteErrDshExited": "远端 KH Go 启动后立即退出",
+  "remoteErrDshStart": "没能在远端启动 KH Go",
   "remoteExitCode": "退出码 {code}",
   "@remoteExitCode": {
     "placeholders": {
@@ -14627,15 +14627,15 @@
   "remoteErrFingerprintChanged": "主机指纹和上次不一致，已断开",
   "remoteErrFingerprintUnconfirmed": "还没有确认主机指纹",
   "remoteHostTrustCancelled": "已取消信任主机",
-  "remoteCheckingDsh": "检查远端的 DSH…",
-  "remoteErrDshPort": "远端 DSH 端口连不上",
-  "remoteDshReused": "复用了远端已在运行的 DSH",
-  "remoteDshStarted": "已在远端启动 DSH",
-  "remoteErrDshTokenRejected": "远端 DSH 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
-  "remoteErrDshSignIn": "没能登录远端 DSH",
-  "remoteErrDshTunnel": "没能通过隧道连接 DSH",
-  "remoteErrDshSignInExpired": "远端 DSH 登录已失效",
-  "remoteErrDshStopped": "远端 DSH 已停止运行",
+  "remoteCheckingDsh": "检查远端的 KH Go…",
+  "remoteErrDshPort": "远端 KH Go 端口连不上",
+  "remoteDshReused": "复用了远端已在运行的 KH Go",
+  "remoteDshStarted": "已在远端启动 KH Go",
+  "remoteErrDshTokenRejected": "远端 KH Go 拒绝了登录令牌，未自动重启。请检查令牌，或在「编辑主机」中手动重启托管实例",
+  "remoteErrDshSignIn": "没能登录远端 KH Go",
+  "remoteErrDshTunnel": "没能通过隧道连接 KH Go",
+  "remoteErrDshSignInExpired": "远端 KH Go 登录已失效",
+  "remoteErrDshStopped": "远端 KH Go 已停止运行",
   "remoteErrSshDisconnected": "SSH 连接已断开",
   "remoteErrSshUnresponsive": "SSH 连接没有响应",
   "remoteRetryCount": "已重试 {count} 次",
@@ -15095,7 +15095,7 @@
     }
   },
   "remoteSwitchHost": "切换主机",
-  "remoteThisPhoneDsh": "这台手机上的 DSH",
+  "remoteThisPhoneDsh": "这台手机上的 KH Go",
   "remoteRemoteLabel": "远程",
   "remoteRemotePlatform": "远程 · {platform}",
   "@remoteRemotePlatform": {
@@ -15105,10 +15105,10 @@
       }
     }
   },
-  "remoteRelaySwitchWarning": "DSH Remote 一次只连一台主机，切换会断开上一台",
+  "remoteRelaySwitchWarning": "KH Go Remote 一次只连一台主机，切换会断开上一台",
   "remoteConnectComputer": "连接电脑或服务器",
   "remoteManageHosts": "管理远程主机",
-  "remoteConnectionMethods": "通过 SSH 或 DSH Remote",
+  "remoteConnectionMethods": "通过 SSH 或 KH Go Remote",
   "remoteRelayLoginRequired": "填写服务器地址、邮箱和密码",
   "remoteErrSignIn": "没能登录",
   "remoteSelfHostedServer": "自建服务器",
@@ -15119,9 +15119,9 @@
   "remotePassword": "密码",
   "remoteRestoreServer": "改回默认服务器 dsh.r2049.cn",
   "remoteConsole": "远程控制台",
-  "remoteHostsIntro": "在手机上接着用电脑或服务器上的 DSH",
+  "remoteHostsIntro": "在手机上接着用电脑或服务器上的 KH Go",
   "remoteSshHosts": "SSH 主机",
-  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 DSH",
+  "remoteSshRequirements": "需要那台主机开着 SSH，并装好 KH Go",
   "remoteAddSshHost": "添加 SSH 主机",
   "remoteSshDirect": "不经过第三方服务器",
   "remoteWebConsole": "网页版远程控制台",
@@ -15169,7 +15169,7 @@
   },
   "remoteErrRefreshHosts": "没能刷新主机列表",
   "remoteSwitchWarning": "一次只连一台主机，切换会断开上一台",
-  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 DSH 后重试",
+  "remoteHostOfflineHint": "「{name}」离线中，请在电脑上启动 KH Go 后重试",
   "@remoteHostOfflineHint": {
     "placeholders": {
       "name": {
@@ -15181,10 +15181,10 @@
   "remoteSignOut": "退出",
   "remoteErrHostsRetry": "没能获取主机列表 · 轻点重试",
   "remoteNoHosts": "还没有主机",
-  "remoteRelaySetupHelp": "在主机的 DSH 里装好远程插件并登录",
-  "remoteRelaySignOutTitle": "退出 DSH Remote？",
-  "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 DSH 和对话不受影响，随时可重登。",
-  "remoteRelaySignInTitle": "登录 DSH Remote",
+  "remoteRelaySetupHelp": "在主机的 KH Go 里装好远程插件并登录",
+  "remoteRelaySignOutTitle": "退出 KH Go Remote？",
+  "remoteRelaySignOutBody": "将从账号移除这台手机；主机上的 KH Go 和对话不受影响，随时可重登。",
+  "remoteRelaySignInTitle": "登录 KH Go Remote",
   "remoteRelaySignInHelp": "无需配置网络，连接端到端加密",
   "remoteBrowserSignIn": "在浏览器中登录",
   "remoteSignInWithProvider": "使用 {provider} 登录",
@@ -15214,7 +15214,7 @@
       }
     }
   },
-  "remoteDeleteHostBody": "将删除这台主机的配置及手机上保存的密码与私钥；主机上的 DSH 和对话不受影响。",
+  "remoteDeleteHostBody": "将删除这台主机的配置及手机上保存的密码与私钥；主机上的 KH Go 和对话不受影响。",
   "remoteErrReadKey": "没能读取：{error}",
   "@remoteErrReadKey": {
     "placeholders": {
@@ -15226,7 +15226,7 @@
   "remoteErrPublicKeyFile": "这不是私钥文件，请选不带 .pub 的那个（例如 id_ed25519）",
   "remotePrivateKeyImported": "已导入私钥，原文件可以删掉了",
   "remoteEditHost": "编辑主机",
-  "remoteSshHostIntro": "连接你电脑或服务器上的 DSH",
+  "remoteSshHostIntro": "连接你电脑或服务器上的 KH Go",
   "remoteHostBasicInfo": "基本信息",
   "remoteHostNameHint": "比如：电脑、家里的 Mac",
   "remoteHost": "主机",
@@ -15514,7 +15514,7 @@
       }
     }
   },
-  "remoteSshInstallCommand": "还没装 DSH？在主机上运行 {command}",
+  "remoteSshInstallCommand": "还没装 KH Go？在主机上运行 {command}",
   "@remoteSshInstallCommand": {
     "placeholders": {
       "command": {
@@ -15524,7 +15524,7 @@
   },
   "remoteRelayProvider": "服务由 {project} 提供",
   "@remoteRelayProvider": {
-    "description": "Under the DSH Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
+    "description": "Under the KH Go Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.",
     "placeholders": {
       "project": {
         "type": "String"
@@ -15740,7 +15740,7 @@
   "devicesSignOutShort": "退出",
   "execHostTitle": "执行在",
   "execHostLocal": "这台主机",
-  "execHostLocalHint": "命令和文件读写都在 DSH 所在的机器上",
+  "execHostLocalHint": "命令和文件读写都在 KH Go 所在的机器上",
   "execHostHint": "这个会话的命令和文件读写在哪台机器上进行。其他电脑通过 SSH 连接，选好电脑再选目录。",
   "execHostPickFolder": "选一个目录",
   "execHostFailed": "没换成，请重试",
@@ -15759,7 +15759,7 @@
   "execHostLocalPhone": "这台手机",
   "execHostLocalPhoneHint": "命令和文件读写都在这台手机上",
   "execHostEmptyTitle": "还没有可以用来执行的电脑",
-  "execHostEmptyRemote": "在 DSH 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
+  "execHostEmptyRemote": "在 KH Go 所在电脑的 ~/.ssh/config 里写一个 Host，它就会出现在这里。",
   "execHostEmptyLocal": "在「远程」里添加的电脑会出现在这里。选中之后，命令在那台电脑上跑，对话还留在手机上。",
   "execHostAdd": "添加电脑",
   "execHostConnecting": "正在连接 {host}…",
@@ -15799,7 +15799,7 @@
   "remotePairTitle": "扫码配对电脑",
   "remotePairSubtitle": "免注册 Remote 账号，不传 DeepSeek 密码或登录凭据",
   "remotePairNeedsDeepSeek": "先登录 DeepSeek 账号",
-  "remotePairNeedsDeepSeekBody": "请先在 DSH Go 登录 DeepSeek 账号。\n\n配对只附带账号 ID 来标记这台手机，不传密码、Cookie 或 Token。",
+  "remotePairNeedsDeepSeekBody": "请先在 KH Go 登录 DeepSeek 账号。\n\n配对只附带账号 ID 来标记这台手机，不传密码、Cookie 或 Token。",
   "remotePairScanHint": "对准电脑 Remote 插件上的配对二维码",
   "remotePairPasteLink": "粘贴配对链接",
   "remotePairPasteEmpty": "剪贴板里没有配对链接",
@@ -15859,7 +15859,7 @@
   },
   "remotePairSwitchServer": "切换服务器并继续",
   "remotePairScanAgain": "重新扫码",
-  "remotePairErrInvalidCode": "这不是 DSH Go 的配对二维码",
+  "remotePairErrInvalidCode": "这不是 KH Go 的配对二维码",
   "remotePairErrOtherServer": "这个二维码来自另一个 Remote 服务器",
   "remotePairErrUnsupported": "这个 Remote 服务器还不支持扫码配对",
   "remotePairErrExpired": "二维码已过期或已使用，请在电脑重新生成",
@@ -15888,13 +15888,13 @@
   "stateRemoteUploadLimit": "主机拒绝了上传，请检查文件大小或稍后重试",
   "stateRemoteUploadUnsupported": "这台主机不支持文件上传，请更新主机上的 Remote 插件后重连",
   "stateRemoteUploadTooLarge": "文件超过远程上传协议的大小上限",
-  "remoteWebTitle": "DSH Web",
-  "remoteWebOpening": "正在打开 DSH Web…",
-  "remoteWebFailed": "没能打开 DSH Web",
+  "remoteWebTitle": "KH Go Web",
+  "remoteWebOpening": "正在打开 KH Go Web…",
+  "remoteWebFailed": "没能打开 KH Go Web",
   "remoteWebRefresh": "刷新首页",
   "remoteWebBusy": "人太多了，请稍后重试",
   "remoteWebPairingRequired": "连接授权失效，请重新连接或配对主机。",
-  "remoteWebHostNotReady": "主机网页版尚未就绪。请启动 DSH Web，并将 Remote 插件更新到 0.6.6 或更新版本。",
+  "remoteWebHostNotReady": "主机网页版尚未就绪。请启动 KH Go Web，并将 Remote 插件更新到 0.6.6 或更新版本。",
   "remoteWebReconnect": "连接已断开，请重新连接主机后再打开。",
   "remoteWebUnsafeUrl": "网页地址无法验证，已停止打开。请检查主机配置。",
   "remoteWebExchangeRejected": "访问验证没有通过，请重试。",
@@ -15935,12 +15935,12 @@
     }
   },
   "riskPetOverlayTitle": "显示在其他应用上层？",
-  "riskPetOverlayBody": "在系统设置给 DSH Go 开「显示在其他应用上层」，宠物就能跨 App 出现。",
+  "riskPetOverlayBody": "在系统设置给 KH Go 开「显示在其他应用上层」，宠物就能跨 App 出现。",
   "riskPetOverlayAction": "去设置",
   "askAiTooltip": "问 AI",
   "askAiHelpTitle": "使用帮助",
   "askAiHelpSubtitle": "不懂的地方，问 AI",
-  "askAiAboutApp": "关于 DSH Go App：{question}",
+  "askAiAboutApp": "关于 KH Go App：{question}",
   "@askAiAboutApp": {
     "placeholders": {
       "question": {
@@ -15948,7 +15948,7 @@
       }
     }
   },
-  "askAiWithGuide": "关于 DSH Go App：{question}\n请按附件里的使用说明回答。",
+  "askAiWithGuide": "关于 KH Go App：{question}\n请按附件里的使用说明回答。",
   "@askAiWithGuide": {
     "placeholders": {
       "question": {
@@ -15956,8 +15956,8 @@
       }
     }
   },
-  "askAiNoGuide": "这台主机没有 DSH Go 使用说明，回答可能不准确",
-  "askAiQuestionOverview": "DSH Go 能做什么？我该从哪里开始？",
+  "askAiNoGuide": "这台主机没有 KH Go 使用说明，回答可能不准确",
+  "askAiQuestionOverview": "KH Go 能做什么？我该从哪里开始？",
   "askAiQuestionPhoneControl": "手机操控是怎么工作的？有什么风险？",
   "askAiQuestionPhoneAlways": "手机操控选「始终免确认」会怎样？和「每次都询问」比风险在哪？",
   "askAiQuestionAppRules": "手机操控的应用名单有什么用？放开银行、支付类 App 有什么风险？",
@@ -16002,7 +16002,7 @@
       }
     }
   },
-  "rootAuthorizeRiskTitle": "把 Root 权限交给 DSH Go？",
+  "rootAuthorizeRiskTitle": "把 Root 权限交给 KH Go？",
   "rootAuthorizeRiskBody": "Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。",
   "rootAuthorizeRiskAction": "允许 Root",
   "rootPolicyRiskTitle": "放宽 Root 请求的确认？",
@@ -16070,7 +16070,7 @@
   "searchKwPhone": "无障碍,操作手机,自动点击,代操作,点按",
   "searchKwAppRules": "名单,黑名单,白名单,禁止,应用",
   "searchKwDnd": "免打扰,Shizuku,Sui,root,ADB,后台操作",
-  "searchKwEngine": "引擎,运行环境,启动,停止,重启,DSH",
+  "searchKwEngine": "引擎,运行环境,启动,停止,重启,KH Go",
   "searchKwBackground": "后台保活,保活,后台,电池优化,自启动,被杀,杀后台,省电",
   "searchKwSystemAccess": "权限一览,授权,悬浮窗,无障碍,后台弹出界面,麦克风,文件访问,通知权限,受限制的设置,补开权限",
   "searchKwDiagnostics": "日志,排障,诊断包,问题反馈,报错",
@@ -16085,7 +16085,7 @@
   "searchKwPlugins": "扩展,市场,安装插件,插件市场",
   "searchKwAllFeatures": "功能,目录,所有功能",
   "searchKwAccount": "账号,余额,充值,登录,退出登录,API Key,用量,DeepSeek",
-  "searchKwRemote": "远程,SSH,电脑,服务器,DSH Remote,连接电脑",
+  "searchKwRemote": "远程,SSH,电脑,服务器,KH Go Remote,连接电脑",
   "searchKwPermission": "权限,别问我,确认,审批,自动允许,只读,完全权限,自动执行命令",
   "searchKwAgentPresets": "预设,模式,工作方式",
   "searchKwUiMode": "原生,网页,网页模式,界面,切换界面",
@@ -16463,7 +16463,7 @@
   "shellWelcomeMessage": "把 DeepSeek 智能体\n装进口袋",
   "shellGetStarted": "开始",
   "shellOfficialChannelsTitle": "认准官方下载渠道",
-  "shellOfficialChannelsMessage": "近期出现冒充 DSH Go 的盗版网站和改版安装包，存在投毒风险。请仅通过下方唯一官方渠道下载，切勿从第三方获取。",
+  "shellOfficialChannelsMessage": "近期出现冒充 KH Go 的盗版网站和改版安装包，存在投毒风险。请仅通过下方唯一官方渠道下载，切勿从第三方获取。",
   "shellOfficialDownloadSection": "唯一官方下载渠道",
   "shellOfficialGithubRepo": "GitHub 仓库",
   "shellOfficialWebsite": "官方网站",
@@ -16478,7 +16478,7 @@
   "shellOfficialChannelsContinue": "我已了解，继续",
   "shellUsagePrivacyNotice": "使用与隐私说明",
   "shellUsageTermsTitle": "开源许可与使用",
-  "shellUsageTermsBody": "DSH Go 是基于 DeepSeek Harness 的非官方开源应用（AGPL-3.0）。你所选的模型、远程主机和插件适用各自条款。",
+  "shellUsageTermsBody": "KH Go 是基于 DeepSeek Harness 的非官方开源应用（AGPL-3.0）。你所选的模型、远程主机和插件适用各自条款。",
   "shellUsageDisclaimerTitle": "风险提示与免责声明",
   "shellUsageDisclaimerBody": "AI 也会出错。运行命令、改文件或操控手机前请核对关键操作，只给必要权限。在法律允许范围内，软件按现状提供，不影响你依法享有的权利。",
   "shellUsagePrivacyTitle": "隐私说明",
@@ -16863,7 +16863,7 @@
     }
   },
   "shellConfigSlotName": "slot 名格式不对",
-  "shellConfigUnknownSlot": "当前 DSH 没有这个 slot，先保留",
+  "shellConfigUnknownSlot": "当前 KH Go 没有这个 slot，先保留",
   "shellConfigUnseatableSlot": "这个位置不放插件",
   "shellConfigPackageName": "包名格式不对",
   "shellConfigActionNoun": "动作",
@@ -16918,7 +16918,7 @@
   "shellJsonStringNewline": "字符串里不能直接换行",
   "shellJsonControlCharacter": "字符串里有控制字符",
   "shellJsonBadNumber": "数字格式不对",
-  "shellSkillInstallPrompt": "请在这台主机上安装 DSH Go 的界面技能 {skill}：",
+  "shellSkillInstallPrompt": "请在这台主机上安装 KH Go 的界面技能 {skill}：",
   "@shellSkillInstallPrompt": {
     "placeholders": {
       "skill": {
@@ -17057,7 +17057,7 @@
       }
     }
   },
-  "autoResumeWaitingBody": "接着做的话，DSH 会从断开的地方继续",
+  "autoResumeWaitingBody": "接着做的话，KH Go 会从断开的地方继续",
   "autoResumeMoving": "正在恢复 {count} 个会话",
   "@autoResumeMoving": {
     "placeholders": {
@@ -17129,7 +17129,7 @@
   "slimWhaleIslandDetail": "独一无二、只属于你的 3D 小岛",
   "slimCommunityDetail": "论坛和交流群",
   "slimStepTitle": "要精简一点吗？",
-  "slimStepMessage": "DSH Go 能做的事不少，用不上的可以先收起来，随时能在 设置 › 界面 里改。",
+  "slimStepMessage": "KH Go 能做的事不少，用不上的可以先收起来，随时能在 设置 › 界面 里改。",
   "slimStepFull": "完整",
   "slimStepFullDetail": "所有功能都在",
   "slimStepSlimDetail": "挑掉用不上的功能",
@@ -17425,7 +17425,7 @@
       }
     }
   },
-  "porchPairWaitingBody": "对方打开 DSH Go 就会回应，结成了会出现在邻居里",
+  "porchPairWaitingBody": "对方打开 KH Go 就会回应，结成了会出现在邻居里",
   "porchPairRefused": "没结成",
   "porchPairRefusedInvalid": "对方没认出这个结契码，请朋友再发一个",
   "porchPairScanAgain": "再扫一个",
@@ -17563,7 +17563,7 @@
   "speechCallEnded": "通话已结束",
   "speechCallEndPermission": "没有麦克风权限",
   "speechCallEndMicrophone": "麦克风被占用或打不开",
-  "speechCallEndNoRecognizerSignedIn": "无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（DSH 版本较旧或正走 DSH Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。",
+  "speechCallEndNoRecognizerSignedIn": "无法识别通话录音：当前连接不支持用已登录账号付 DeepSeek 语音（KH Go 版本较旧或正走 KH Go Remote）。\n\n请填写 DeepSeek API Key，或在「设置 › 语音」下载语音模型。",
   "speechCallEndNoRecognizer": "通话需要语音识别：登录 DeepSeek 账号、填 API Key 或下载语音模型。",
   "speechCallEndBackground": "切到后台时通话会结束",
   "speechCallEndFailed": "录音出错，通话已结束",
@@ -17602,7 +17602,7 @@
   "speechCallVisualMono": "细线",
   "speechCallVisualGlass": "光球",
   "speechInsecure": "服务地址非 HTTPS，为防泄露不会发送 Key。",
-  "starPromptTitle": "{hours, plural, =0{本鱼已经在 DSH Go 里陪你半个小时啦⁠~} =1{本鱼已经在 DSH Go 里陪你一个小时啦⁠~} other{本鱼已经在 DSH Go 里陪你 {hours} 个小时啦⁠~}}",
+  "starPromptTitle": "{hours, plural, =0{本鱼已经在 KH Go 里陪你半个小时啦⁠~} =1{本鱼已经在 KH Go 里陪你一个小时啦⁠~} other{本鱼已经在 KH Go 里陪你 {hours} 个小时啦⁠~}}",
   "@starPromptTitle": {
     "description": "The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.",
     "placeholders": {
@@ -17613,17 +17613,17 @@
   },
   "starPromptBody": "这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对本鱼是很大的鼓励！",
   "starPromptPlea": "拜托你啦~ 这真的很重要！！",
-  "starPromptBody2": "看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 DSH Go，本鱼也会更有干劲！",
+  "starPromptBody2": "看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 KH Go，本鱼也会更有干劲！",
   "@starPromptBody2": {
     "description": "The star prompt's second ask (2 hours of use, after 下次再说), in place of starPromptBody."
   },
   "starPromptPlea2": "就差你这一颗星星啦~",
-  "starPromptBody3": "DSH Go 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送本鱼一颗星星吧！",
+  "starPromptBody3": "KH Go 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送本鱼一颗星星吧！",
   "@starPromptBody3": {
     "description": "The third ask (5 hours)."
   },
   "starPromptPlea3": "本鱼眼巴巴地等着呢~",
-  "starPromptBody4": "这么久了，本鱼一直都在。如果 DSH Go 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。",
+  "starPromptBody4": "这么久了，本鱼一直都在。如果 KH Go 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。",
   "@starPromptBody4": {
     "description": "The fourth ask (10 hours)."
   },
@@ -17636,12 +17636,12 @@
   "starPromptStar": "去 GitHub 点 Star",
   "starPromptDone": "已经点过啦",
   "starPromptLater": "下次再说",
-  "starSettingsTitle": "给 DSH Go 点个 star",
-  "starMonthTitle": "DSH Go 满月啦⁠~",
+  "starSettingsTitle": "给 KH Go 点个 star",
+  "starMonthTitle": "KH Go 满月啦⁠~",
   "@starMonthTitle": {
     "description": "The one-month anniversary ask's title (shown once to everyone, the public beta's first month). The word joiner keeps the ~ with the word before it."
   },
-  "starMonthBody": "公测一个月，DSH Go 发了 20 多个版本、加了超多新功能，而且一直免费开源。Star 越多，就有越多人能发现它——满月这天，能不能点一颗支持一下？",
+  "starMonthBody": "公测一个月，KH Go 发了 20 多个版本、加了超多新功能，而且一直免费开源。Star 越多，就有越多人能发现它——满月这天，能不能点一颗支持一下？",
   "starMonthPlea": "已经有 3.5 万多位朋友点亮了星星，就差你这一颗啦⁠~ 一起助力 AI 普惠的梦想！",
   "hubStartPage": "起始页",
   "hubChatSuggestions": "聊天建议",
@@ -17658,7 +17658,7 @@
   },
   "phoneStartupTokenTimeout": "启动超时（180 秒未收到启动标记），请查看日志。",
   "phoneStartupPortNotReady": "已收到启动标记，但本机端口未就绪，请查看日志。",
-  "stateDiagnosticsSubject": "DSH Go 诊断包",
+  "stateDiagnosticsSubject": "KH Go 诊断包",
   "stateStoragePermission": "没有存储权限，存不进「下载」",
   "stateDiagnosticsStorageFull": "存储空间不足，没能生成诊断包",
   "stateDiagnosticsExportFailed": "没能导出诊断包",
@@ -17752,7 +17752,7 @@
   "stateArtifactText": "文本",
   "stateArtifactFile": "文件",
   "statePrivateKeyTooLarge": "文件太大，不像是私钥",
-  "stateBotTeamBusy": "另一个 DSH 正在使用这个团队",
+  "stateBotTeamBusy": "另一个 KH Go 正在使用这个团队",
   "stateBotOperationFailed": "没能完成操作，再试一次",
   "stateBotMissing": "这台主机没有 DS Bot",
   "stateHostAuthFailed": "没能通过主机的验证",
@@ -17857,7 +17857,7 @@
   "stateLoading": "加载中",
   "stateInventoryWaiting": "等待依赖",
   "stateInventoryConditional": "条件启用",
-  "stateBundleBuiltIn": "DSH 内置",
+  "stateBundleBuiltIn": "KH Go 内置",
   "stateBundleHeadless": "无界面运行",
   "stateConfigFile": "配置文件",
   "stateGoalEmpty": "目标不能为空",
@@ -17881,10 +17881,10 @@
   "stateRegistryDefault": "默认安装源",
   "stateRegistryNpm": "npm 官方源",
   "stateRegistryMirror": "npmmirror 镜像",
-  "statePluginIncompatible": "这个插件不支持当前的 DSH 版本。",
+  "statePluginIncompatible": "这个插件不支持当前的 KH Go 版本。",
   "statePluginInstallCancelled": "已取消安装",
   "statePluginNoChanges": "没有改动任何东西",
-  "statePluginIncompatibleTitle": "和当前 DSH 不兼容",
+  "statePluginIncompatibleTitle": "和当前 KH Go 不兼容",
   "statePluginNetworkFailed": "网络连不上",
   "statePluginSourceUnreachable": "连不上插件源码所在的网站",
   "statePluginDownloadTimeout": "下载超时",
@@ -17907,7 +17907,7 @@
   "statePluginBuildApproval": "构建脚本等待允许",
   "statePluginAlreadyInstalled": "已经装过了",
   "statePluginUninstallFirst": "换版本需先卸载",
-  "statePluginInvalid": "这不是 DSH 插件",
+  "statePluginInvalid": "这不是 KH Go 插件",
   "statePluginNoEntry": "这个包没有插件入口，已撤销安装",
   "statePluginInUse": "插件正在被使用",
   "statePluginHasDependents": "有其他插件依赖它",
@@ -18271,7 +18271,7 @@
       }
     }
   },
-  "statePluginRuntimeIncompatible": "这个插件不支持当前的 DSH 版本（{version}）。",
+  "statePluginRuntimeIncompatible": "这个插件不支持当前的 KH Go 版本（{version}）。",
   "@statePluginRuntimeIncompatible": {
     "placeholders": {
       "version": {
@@ -18279,7 +18279,7 @@
       }
     }
   },
-  "statePluginRequiredVersion": "这个插件要求 DSH {wanted}，当前是 {current}。",
+  "statePluginRequiredVersion": "这个插件要求 KH Go {wanted}，当前是 {current}。",
   "@statePluginRequiredVersion": {
     "placeholders": {
       "wanted": {
@@ -18368,7 +18368,7 @@
     }
   },
   "stateListSeparator": "、",
-  "stateSafeRepairPrompt": "我的 DSH 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
+  "stateSafeRepairPrompt": "我的 KH Go 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
   "@stateSafeRepairPrompt": {
     "placeholders": {
       "what": {
@@ -18463,15 +18463,15 @@
   "systemActionsSubtitle": "让 AI 帮你打开应用和系统页面，随时可以关",
   "systemActionsReady": "已开启",
   "systemActionsWaitingEngine": "已开启，等本机引擎启动",
-  "systemActionsOffScreen": "已开启，回到 DSH Go 才能用",
+  "systemActionsOffScreen": "已开启，回到 KH Go 才能用",
   "systemActionsConnecting": "正在连接",
   "systemActionsUnavailable": "已开启，暂时连不上，正在重试",
   "systemActionsUnsupported": "这个版本用不了",
   "systemActionsToggleFailed": "没能保存，再试一次",
   "systemActionsRemoteTitle": "当前连的是远程主机",
   "systemActionsRemoteHint": "系统操作只在本机引擎的对话里有效",
-  "systemActionsOnScreenTitle": "只在 DSH Go 在屏幕上时有效",
-  "systemActionsOnScreenBody": "系统限制后台执行这些操作。AI 打开别的应用后，需等你切回 DSH Go 才能继续。",
+  "systemActionsOnScreenTitle": "只在 KH Go 在屏幕上时有效",
+  "systemActionsOnScreenBody": "系统限制后台执行这些操作。AI 打开别的应用后，需等你切回 KH Go 才能继续。",
   "systemActionsCanTitle": "能做的",
   "systemActionsCanOpen": "打开应用或链接",
   "systemActionsCanOpenHint": "应用要写包名，不能按名字找",
@@ -18505,7 +18505,7 @@
   "systemActionsDisclosureWhatTitle": "能做什么",
   "systemActionsDisclosureWhatBody": "打开应用/链接及日历、拨号、分享、导航页，发通知、写剪贴板，或把步骤交还给你。\n\n若当前版本支持系统提醒，还可设闹钟和计时器。",
   "systemActionsDisclosureWhenTitle": "什么时候做",
-  "systemActionsDisclosureWhenBody": "仅在对话需要且 DSH Go 位于前台时执行。默认每次询问，「完全权限」对话除外。",
+  "systemActionsDisclosureWhenBody": "仅在对话需要且 KH Go 位于前台时执行。默认每次询问，「完全权限」对话除外。",
   "systemActionsDisclosureWhoTitle": "发给谁",
   "systemActionsDisclosureWhoBody": "执行结果会回到对话，并发送给当前所选模型。",
   "systemActionsDisclosureNeverTitle": "不会做什么",
@@ -18513,7 +18513,7 @@
   "systemActionsDisclosureStopTitle": "怎么停",
   "systemActionsDisclosureStopBody": "随时可在此关闭；交还提示里也可点「停止」。",
   "systemActionsHandoffTitle": "轮到你来操作",
-  "systemActionsHandoffNote": "处理完切回 DSH Go 点「继续」。「继续」仅代表你已确认，AI 看不到其他应用里的操作。",
+  "systemActionsHandoffNote": "处理完切回 KH Go 点「继续」。「继续」仅代表你已确认，AI 看不到其他应用里的操作。",
   "systemActionsHandoffFailed": "操作未生效，如果提示还在请再点一次",
   "systemActionsResultOpened": "已打开界面，但无法确认后续是否办完。",
   "systemActionsResultContinued": "你点了「继续」——仅表示你已确认，不代表其他应用里的步骤已完成。",
@@ -18522,7 +18522,7 @@
   "systemActionsResultClipboard": "文字已写入剪贴板。",
   "systemActionsResultUnknownDetail": "调用可能已发出但结果未知。不会自动重试，请自行确认实际状态。",
   "systemActionsResultUnsupported": "鸿蒙版不支持这个动作，没有执行。",
-  "systemActionsResultOffScreen": "DSH Go 不在屏幕上，没有执行。",
+  "systemActionsResultOffScreen": "KH Go 不在屏幕上，没有执行。",
   "systemActionsResultUnavailable": "系统操作未开或暂连不上，未执行。请到「设置 → 系统操作」查看。",
   "systemActionsResultStopped": "已停止。",
   "systemActionsResultTimeout": "等待超时，没有结果。",
@@ -19205,7 +19205,7 @@
       }
     }
   },
-  "tavernStorybookMadeWith": "用 DSH Go 酒馆写成",
+  "tavernStorybookMadeWith": "用 KH Go 酒馆写成",
   "tavernStorybookContents": "目录",
   "tavernStorybookChapter": "第 {n} 章",
   "@tavernStorybookChapter": {
@@ -21071,17 +21071,17 @@
     }
   },
   "updateSettingsOpenFailed": "没能打开系统设置",
-  "updateSettingsOpenFailedMessage": "到「设置 → 应用 → DSH Go」里允许「安装未知应用」，再回来安装。",
+  "updateSettingsOpenFailedMessage": "到「设置 → 应用 → KH Go」里允许「安装未知应用」，再回来安装。",
   "updateInstallCancelled": "已取消安装",
   "updateInstallCancelledMessage": "安装包还在，随时可以再装。",
   "updateInstallUnconfirmed": "尚未确认安装结果",
   "updateInstallUnconfirmedMessage": "安装包已保留。可先检查系统提示，再重试或用系统安装器打开。",
   "updateSignatureMismatch": "签名不一致，不能直接覆盖",
   "updateSignatureMismatchMessage": "当前已装版本签名不同（多为测试包），需先卸载旧版再装新版。\n\n注意：卸载会清空所有对话、Linux 环境和设置。",
-  "updateWrongPackage": "不是 DSH 的安装包",
+  "updateWrongPackage": "不是 KH Go 的安装包",
   "updateWrongPackageMessage": "下载到的文件不对，已删除，请稍后重试。",
   "updateDowngradeBlocked": "不能降级安装",
-  "updateDowngradeBlockedMessage": "手机上的 DSH 比这个安装包还新。",
+  "updateDowngradeBlockedMessage": "手机上的 KH Go 比这个安装包还新。",
   "updateIncompatible": "和这台手机不兼容",
   "updateIncompatibleMessage": "安装包要求的系统版本或处理器架构和手机不符。",
   "updatePackageCorrupt": "安装包已损坏",
@@ -21120,7 +21120,7 @@
   "updateNewVersionFound": "发现新版本",
   "updateReleaseNotes": "更新内容",
   "updateNoReleaseNotes": "这个版本没有写更新说明。",
-  "updateInstallKeepsData": "安装时 DSH Go 会退出，对话和设置都会保留",
+  "updateInstallKeepsData": "安装时 KH Go 会退出，对话和设置都会保留",
   "updateNoCompatiblePackage": "没有适合本机的安装包",
   "updateDownloading": "正在下载",
   "updateDownloadSource": "经由 {source}",
@@ -21138,7 +21138,7 @@
   "updateConfirmInstallNote": "在系统弹窗里确认安装",
   "updatePackageDownloaded": "安装包已下载",
   "updateReadyToInstall": "校验通过，可以安装了。",
-  "updateAllowInstall": "允许 DSH Go 安装应用",
+  "updateAllowInstall": "允许 KH Go 安装应用",
   "updateAllowInstallMessage": "在系统设置里打开「安装未知应用」，回来后自动继续。",
   "updateOpenReleasePage": "打开发布页",
   "updateUpdateNow": "立即更新",
@@ -21147,7 +21147,7 @@
   "updateSystemInstallerFailed": "没能打开系统安装器",
   "updateExportApk": "导出安装包",
   "updateExportApkTitle": "导出安装包？",
-  "updateExportApkMessage": "将已校验的安装包复制到「下载/DSH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或本机 ADB，无需重签。",
+  "updateExportApkMessage": "将已校验的安装包复制到「下载/KH-Go」，供 MT 管理器等工具重签安装。\n\n注意：自签名与官方签名不同，之后 App 内更新都会提示「签名不一致」，每次需手动重签。\n\n若只是系统拦截（小米等机型），建议先试「安装路线」里的 Shizuku 或本机 ADB，无需重签。",
   "updateExportApkDone": "已存到「下载/{path}」",
   "@updateExportApkDone": {
     "placeholders": {
@@ -21184,10 +21184,10 @@
   "updateDesktopInstallingNote": "正在启动安装程序，应用将自动关闭并在更新完成后重新打开。",
   "updateDesktopOpenInstaller": "手动打开安装程序",
   "usageStatsTitle": "发送匿名使用统计",
-  "usageStatsSection": "改进 DSH Go",
+  "usageStatsSection": "改进 KH Go",
   "usageStatsFooter": "仅统计功能次数、token 用量和设备/版本信息，不含对话、角色卡、文件和账号。不影响 Google ML Kit SDK 的统计。",
   "usageNoticeBody": "不含对话和个人信息，可随时关闭",
-  "usageUpgradeNotice": "新增匿名使用统计，帮我们把 DSH Go 做得更好。\n不含对话和个人信息。",
+  "usageUpgradeNotice": "新增匿名使用统计，帮我们把 KH Go 做得更好。\n不含对话和个人信息。",
   "usageV4Welcome": "按日汇总功能与模型用量，不含对话，可随时关闭。",
   "usageV4Notice": "按日汇总功能使用、模型用量和崩溃情况，不含对话。",
   "usageUpgradeLearn": "了解",
@@ -21890,7 +21890,7 @@
   "viewTipSettingsSearch": "长按侧栏的设置键，可以直接搜索设置项",
   "viewTipQuickPanel": "在对话页向左滑，打开快捷入口",
   "viewTipFolderNewChat": "长按侧栏的文件夹，可以直接在里面开新对话",
-  "viewTipSwitchHost": "点侧栏底部的主机名，可以切到电脑上的 DSH",
+  "viewTipSwitchHost": "点侧栏底部的主机名，可以切到电脑上的 KH Go",
   "viewTipPasteImage": "输入法里的截图和贴图，可以直接贴进输入框",
   "viewTipLauncher": "长按桌面图标，可以直接语音提问或开新对话",
   "viewTipPetBubble": "宠物冒泡时点一下，就跳到等你的那个对话",
@@ -21899,7 +21899,7 @@
   "viewTipImageZoom": "看图时双击放大、双指缩放，长按可以保存",
   "viewTipQueuedRecall": "排队中的消息可以撤回到输入框再改",
   "viewTipKeyboard": "接了键盘：Ctrl+Enter 发送，连按两次 Esc 停止",
-  "viewTipShareIn": "从别的 App 分享文字或图片给 DSH Go，直接开新对话",
+  "viewTipShareIn": "从别的 App 分享文字或图片给 KH Go，直接开新对话",
   "viewTipShareSelect": "分享对话时长按再滑动，可以一次选中多条消息",
   "viewTipChartDrag": "回复里的图表可以左右拖动，看每个点的数值",
   "viewTipCopyPath": "改动卡里长按某个文件，可以复制它的路径",
@@ -22069,7 +22069,7 @@
       }
     }
   },
-  "viewContinueHeader": "> 分享的 DSH Go 对话 · {value}\n",
+  "viewContinueHeader": "> 分享的 KH Go 对话 · {value}\n",
   "@viewContinueHeader": {
     "placeholders": {
       "value": {
@@ -22106,7 +22106,7 @@
   "viewShareNoPermission": "没有存储权限，没能保存",
   "viewShareOpenFailed": "没能打开分享",
   "viewShareLinkFailed": "没能生成链接，稍后再试",
-  "viewShareLinkText": "「{first}」· DSH Go 对话\n{second}",
+  "viewShareLinkText": "「{first}」· KH Go 对话\n{second}",
   "@viewShareLinkText": {
     "placeholders": {
       "first": {
@@ -22134,7 +22134,7 @@
       }
     }
   },
-  "viewShareFileHint": "在 DSH Go 里回放、接着聊",
+  "viewShareFileHint": "在 KH Go 里回放、接着聊",
   "viewShareWebHint": "任何浏览器都能打开，不用联网",
   "viewShareMarkdownHint": "纯文本，随处可读",
   "viewShareLinkHint": "端到端加密，服务器看不到内容",
@@ -22217,8 +22217,8 @@
   "viewTemplateGlass": "玻璃",
   "viewTemplateCard": "卡片",
   "viewShareProjectQr": "项目主页二维码",
-  "viewShareBrandLine": "手机上的 DSH · 扫码获取",
-  "viewShareBrandLineNoQr": "手机上的 DSH",
+  "viewShareBrandLine": "手机上的 KH Go · 扫码获取",
+  "viewShareBrandLineNoQr": "手机上的 KH Go",
   "viewShareSteps": "{count} 步",
   "@viewShareSteps": {
     "placeholders": {
@@ -22238,7 +22238,7 @@
   "viewShareWorkflow": "工作流",
   "viewSharePlugin": "调用插件",
   "viewShareStars": "星标",
-  "viewSharePluginTitle": "DSH 插件「{value}」",
+  "viewSharePluginTitle": "KH Go 插件「{value}」",
   "@viewSharePluginTitle": {
     "placeholders": {
       "value": {
@@ -23686,9 +23686,9 @@
   "wallpaperSampleNote": "傍晚降温明显，带一件薄外套。",
   "wallpaperSampleTool": "查了 3 个天气来源",
   "searchKwWallpaper": "背景,背景图,聊天背景,自定义背景,换背景,模糊,壁纸图片,动图,动态壁纸,GIF,视频壁纸,MP4,壁纸声音",
-  "webTitle": "DSH 网页版",
+  "webTitle": "KH Go 网页版",
   "webSshAppOnly": "经 SSH 隧道的地址只能在 App 内打开",
-  "webRelayUnavailable": "经 DSH Remote 中转时打不开网页版，请在那台电脑上打开",
+  "webRelayUnavailable": "经 KH Go Remote 中转时打不开网页版，请在那台电脑上打开",
   "webSshHost": "SSH 主机",
   "webLocalAppOnly": "本机地址带启动令牌，只能在 App 内打开",
   "webEngineStatus": "引擎状态",
@@ -23750,7 +23750,7 @@
   "workshopCategoryGame": "游戏",
   "workshopCategoryAnimal": "动物",
   "workshopCategoryAnime": "动漫",
-  "workshopCategoryDsh": "DSH",
+  "workshopCategoryDsh": "KH Go",
   "workshopCategoryFandom": "同人",
   "workshopCategoryMinimal": "极简",
   "workshopCategoryGlass": "玻璃",
@@ -23791,7 +23791,7 @@
   "workshopAbout": "简介",
   "workshopNoDescription": "作者没有写简介。",
   "workshopSource": "来源",
-  "workshopMinApp": "需要 DSH Go {version} 或更新的版本。",
+  "workshopMinApp": "需要 KH Go {version} 或更新的版本。",
   "@workshopMinApp": {
     "placeholders": {
       "version": {

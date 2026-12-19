@@ -1,7 +1,7 @@
-// Where an open lands in DSH Web: the names a plugin card target carries
+// Where an open lands in KH Go Web: the names a plugin card target carries
 // (web_target.dart), and that the landing waits out a load that failed
 // (web_view_page.dart): the WebView finishes its own error page too, and the
-// one landing an open gets was spent there, so 重试 came back on the home page.
+// one landing an open gets was spent there, so retry came back on the home page.
 
 // ignore_for_file: depend_on_referenced_packages
 
@@ -49,13 +49,13 @@ void main() {
     const target = DshWebTarget(
       settingsSection: 'skin-manager',
       settingsPackage: '@acme/skin',
-      settingsLabels: [' 皮肤管理 ', '', '皮肤管理', 'Skin  manager'],
+      settingsLabels: ['Skin management', '', 'Skin management', 'Skin  manager'],
     );
     expect(target.isHome, isFalse);
     final wire = {
       'settings': 'skin-manager',
       'settingsPackage': '@acme/skin',
-      'settingsLabels': ['皮肤管理', 'Skin manager'],
+      'settingsLabels': ['Skin management', 'Skin manager'],
     };
     expect(target.toJson(), wire);
     expect(target.inSession('s1').toJson(), {'session': 's1', ...wire});
@@ -82,8 +82,8 @@ void main() {
 
   group('a plugin card target', () {
     test('names are trimmed, none empty, each once; only empty names open nothing', () {
-      const target = DshWebTarget(pluginItem: [' 天气 ', '', '天气', 'Weather  app', '  ']);
-      expect(target.toJson()['pluginItem'], ['天气', 'Weather app']);
+      const target = DshWebTarget(pluginItem: ['Weather', '', 'Weather', 'Weather  app', '  ']);
+      expect(target.toJson()['pluginItem'], ['Weather', 'Weather app']);
       expect(const DshWebTarget(pluginItem: ['', ' ']).isHome, isTrue);
       expect(const DshWebTarget(pluginItem: ['', ' ']).toJson(), isEmpty);
     });
@@ -91,7 +91,7 @@ void main() {
     test('an entry id names its bundle: titles and package, after what was asked', () {
       final bundles = [
         _bundle('@acme/dsh-weather', {'zh': '天气', 'en': 'Weather'}, ['weather', 'weather-alerts']),
-        _bundle('@acme/dsh-clock', {'zh': '时钟', 'en': 'Clock'}, ['clock']),
+        _bundle('@acme/dsh-clock', {'zh': 'Clock', 'en': 'Clock'}, ['clock']),
       ];
       final target = const DshWebTarget(pluginItem: ['weather-alerts']).withPluginNames(bundles);
       expect(target.pluginItem, ['weather-alerts', '天气', 'Weather', '@acme/dsh-weather']);
@@ -105,9 +105,9 @@ void main() {
 
     test('names a card already has, or nothing installed knows, stay as they are', () {
       final bundles = [
-        _bundle('@acme/dsh-weather', {'zh': '天气'}, ['weather']),
+        _bundle('@acme/dsh-weather', {'zh': 'Weather'}, ['weather']),
       ];
-      const titled = DshWebTarget(pluginItem: ['天气', '@acme/dsh-weather']);
+      const titled = DshWebTarget(pluginItem: ['Weather', '@acme/dsh-weather']);
       expect(identical(titled.withPluginNames(bundles), titled), isTrue);
       const unknown = DshWebTarget(pluginItem: ['agent-loop']);
       expect(identical(unknown.withPluginNames(bundles), unknown), isTrue);
@@ -144,9 +144,9 @@ void main() {
         testApp(
           WebViewPage(
             url: Uri.parse('http://127.0.0.1:3080/?token=t'),
-            title: '网页版',
+            title: 'Web version',
             dshWeb: true,
-            openTarget: const DshWebTarget(pluginItem: ['天气', '@acme/dsh-weather']),
+            openTarget: const DshWebTarget(pluginItem: ['Weather', '@acme/dsh-weather']),
           ),
         ),
       );
@@ -160,19 +160,19 @@ void main() {
         ..fail()
         ..finish();
       await injected(tester, 1);
-      expect(find.text('页面没有打开'), findsOneWidget);
+      expect(find.text('Couldn’t open the page'), findsOneWidget);
       expect(opens(), isEmpty, reason: 'not spent on the error page');
       expect(platform.controller.scripts.where((s) => s.contains('window.__dshAppOpen = function')), isEmpty);
 
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
       platform.controller
         ..start()
         ..finish();
       await injected(tester, 2);
-      expect(find.text('页面没有打开'), findsNothing);
+      expect(find.text('Couldn’t open the page'), findsNothing);
       expect(opens(), hasLength(1));
-      expect(opens().single, contains('"pluginItem":["天气","@acme/dsh-weather"]'));
+      expect(opens().single, contains('"pluginItem":["Weather","@acme/dsh-weather"]'));
 
       // A later load (a conversation hop) is the bridge's to finish.
       platform.controller

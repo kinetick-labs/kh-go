@@ -56,7 +56,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     channel = FakeNotifyChannel();
-    source = FakeAlertSource()..sessions = [session('s1', title: '修复登录按钮'), session('s2', title: '深色模式')];
+    source = FakeAlertSource()..sessions = [session('s1', title: 'Fix login button'), session('s2', title: 'Dark mode')];
   });
 
   Future<ProviderContainer> pumpHome(
@@ -79,10 +79,10 @@ void main() {
                       TextButton(
                         onPressed: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => page ?? const Scaffold(body: Center(child: Text('设置页'))),
+                            builder: (_) => page ?? const Scaffold(body: Center(child: Text('Settings page'))),
                           ),
                         ),
-                        child: const Text('打开设置'),
+                        child: const Text('Open settings'),
                       ),
                     ],
                   ),
@@ -108,9 +108,9 @@ void main() {
   }
 
   Future<void> openPage(WidgetTester tester) async {
-    await tester.tap(find.text('打开设置'));
+    await tester.tap(find.text('Open settings'));
     await tester.pumpAndSettle();
-    expect(find.text('设置页'), findsOneWidget);
+    expect(find.text('Settings page'), findsOneWidget);
   }
 
   testWidgets('a pushed page means the chat is not on screen', (tester) async {
@@ -128,7 +128,7 @@ void main() {
     await openPage(tester);
     channel.tapController.add(const NotifyTap(host: HostRef.local, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    expect(find.text('设置页'), findsNothing);
+    expect(find.text('Settings page'), findsNothing);
     expect(container.read(currentSessionProvider), 's2');
     expect(container.read(activeHostProvider), HostRef.local);
   });
@@ -139,43 +139,43 @@ void main() {
     source.emit(approval('e1', 's1'));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('修复登录按钮'), findsOneWidget);
-    expect(find.text('等你确认：运行命令'), findsOneWidget);
+    expect(find.text('Fix login button'), findsOneWidget);
+    expect(find.text('Needs approval: Run command'), findsOneWidget);
 
-    await tester.tap(find.text('修复登录按钮'));
+    await tester.tap(find.text('Fix login button'));
     await tester.pumpAndSettle();
-    expect(find.text('设置页'), findsNothing);
+    expect(find.text('Settings page'), findsNothing);
     expect(container.read(currentSessionProvider), 's1');
-    expect(find.text('等你确认：运行命令'), findsNothing);
+    expect(find.text('Needs approval: Run command'), findsNothing);
     expect(channel.cancelledGroups, contains('local:local|s1'));
   });
 
   testWidgets('the banner hides by itself after a few seconds', (tester) async {
     await pumpHome(tester);
-    source.outcomes['s2'] = outcome(9, 'completed', reply: '好了');
+    source.outcomes['s2'] = outcome(9, 'completed', reply: 'Done');
     source.emit(const SessionStatusEvent('s2', true));
     source.emit(const SessionStatusEvent('s2', false));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · Done'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsNothing);
+    expect(find.text('Completed · Done'), findsNothing);
     expect(channel.shown, isEmpty, reason: 'foreground: banner only');
   });
 
   testWidgets('swiping the banner up dismisses it', (tester) async {
     await pumpHome(tester);
-    source.emit(question('q1', 's1', ['用哪个数据库？']));
+    source.emit(question('q1', 's1', ['Which database should be used?']));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('问你：用哪个数据库？'), findsOneWidget);
-    await tester.drag(find.text('问你：用哪个数据库？'), const Offset(0, -80));
+    expect(find.text('Question for you: Which database should be used?'), findsOneWidget);
+    await tester.drag(find.text('Question for you: Which database should be used?'), const Offset(0, -80));
     await tester.pumpAndSettle();
-    expect(find.text('问你：用哪个数据库？'), findsNothing);
+    expect(find.text('Question for you: Which database should be used?'), findsNothing);
   });
 
-  testWidgets('通知先确认：取消保留表单、主机和对话，放弃才切换', (tester) async {
+  testWidgets('Notification asks first: Cancel keeps the form, host, and conversation; only Discard switches', (tester) async {
     final text = TextEditingController();
     addTearDown(text.dispose);
     final container = await pumpHome(
@@ -186,7 +186,7 @@ void main() {
         child: Scaffold(
           body: Column(
             children: [
-              const Text('设置页'),
+              const Text('Settings page'),
               TextField(controller: text),
             ],
           ),
@@ -194,42 +194,42 @@ void main() {
       ),
     );
     await openPage(tester);
-    await tester.enterText(find.byType(TextField), '草稿');
+    await tester.enterText(find.byType(TextField), 'Draft');
     final beforeSession = container.read(currentSessionProvider);
     final beforeHost = container.read(activeHostProvider);
     const target = HostRef.ssh('lab');
     channel.tapController.add(const NotifyTap(host: target, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('继续编辑'));
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
-    expect(find.text('设置页'), findsOneWidget);
-    expect(text.text, '草稿');
+    expect(find.text('Settings page'), findsOneWidget);
+    expect(text.text, 'Draft');
     expect(container.read(currentSessionProvider), beforeSession);
     expect(container.read(activeHostProvider), beforeHost);
     channel.tapController.add(const NotifyTap(host: target, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('放弃'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
-    expect(find.text('设置页'), findsNothing);
+    expect(find.text('Settings page'), findsNothing);
     expect(container.read(currentSessionProvider), 's2');
     expect(container.read(activeHostProvider), target);
   });
 
-  testWidgets('普通 PopScope 不拦截横幅回首页', (tester) async {
+  testWidgets('A normal PopScope doesn’t intercept the banner going back to home', (tester) async {
     final container = await pumpHome(
       tester,
       page: const PopScope(
         canPop: false,
-        child: Scaffold(body: Center(child: Text('设置页'))),
+        child: Scaffold(body: Center(child: Text('Settings page'))),
       ),
     );
     await openPage(tester);
     source.emit(approval('e1', 's1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('修复登录按钮'));
+    await tester.tap(find.text('Fix login button'));
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsNothing);
-    expect(find.text('设置页'), findsNothing);
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Settings page'), findsNothing);
     expect(container.read(currentSessionProvider), 's1');
   });
 
@@ -244,18 +244,18 @@ void main() {
       )
       .visible;
 
-  testWidgets('横幅打开对话后动画关闭抽屉', (tester) async {
+  testWidgets('After the banner opens a conversation, the drawer closes with animation', (tester) async {
     final container = await pumpHome(tester, drawer: true);
     expect(drawerVisible(tester), isTrue);
     source.emit(approval('e1', 's1'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('修复登录按钮'));
+    await tester.tap(find.text('Fix login button'));
     await tester.pumpAndSettle();
     expect(drawerVisible(tester), isFalse);
     expect(container.read(currentSessionProvider), 's1');
   });
 
-  testWidgets('系统通知直接收起抽屉，不播动画', (tester) async {
+  testWidgets('A system notification collapses the drawer directly without animation', (tester) async {
     final container = await pumpHome(tester, drawer: true);
     channel.tapController.add(const NotifyTap(host: HostRef.local, sessionId: 's2', kind: 'done'));
     // The handler resumes after its (empty) discard check, then one frame.
@@ -265,7 +265,7 @@ void main() {
     expect(container.read(currentSessionProvider), 's2');
   });
 
-  testWidgets('切换主机和归档当前对话不关闭抽屉', (tester) async {
+  testWidgets('Switching hosts and archiving the current conversation don’t close the drawer', (tester) async {
     final container = await pumpHome(tester, drawer: true);
     container.read(activeHostProvider.notifier).select(const HostRef.ssh('lab'));
     await tester.pumpAndSettle();
@@ -276,7 +276,7 @@ void main() {
     expect(drawerVisible(tester), isTrue);
   });
 
-  testWidgets('横幅读屏提供点按和关闭动作', (tester) async {
+  testWidgets('The banner’s screen reader offers tap and close actions', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpHome(tester);
     source.emit(approval('e1', 's1'));
@@ -284,7 +284,7 @@ void main() {
     expect(
       tester.getSemantics(find.byType(AlertBanner)),
       matchesSemantics(
-        label: '修复登录按钮，等你确认：运行命令',
+        label: 'Fix login button，Needs approval: Run command',
         isButton: true,
         isLiveRegion: true,
         hasTapAction: true,
@@ -294,7 +294,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('读屏审批不自动消失，完成通知停留十二秒', (tester) async {
+  testWidgets('A screen-reader approval doesn’t auto-dismiss; a completion notification stays for twelve seconds', (tester) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
       accessibleNavigation: true,
     );
@@ -303,19 +303,19 @@ void main() {
     source.emit(approval('e1', 's1'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('等你确认：运行命令'), findsOneWidget);
+    expect(find.text('Needs approval: Run command'), findsOneWidget);
     container.read(chatAlertsProvider.notifier).dismissBanner(container.read(chatAlertsProvider)!);
     await tester.pumpAndSettle();
-    source.outcomes['s2'] = outcome(9, 'completed', reply: '好了');
+    source.outcomes['s2'] = outcome(9, 'completed', reply: 'Done');
     source.emit(const SessionStatusEvent('s2', true));
     source.emit(const SessionStatusEvent('s2', false));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · Done'), findsOneWidget);
     await tester.pump(const Duration(seconds: 11));
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · Done'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsNothing);
+    expect(find.text('Completed · Done'), findsNothing);
   });
 
   testWidgets('without the native module nothing starts', (tester) async {
@@ -323,7 +323,7 @@ void main() {
     source.emit(approval('e1', 's1'));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('修复登录按钮'), findsNothing);
+    expect(find.text('Fix login button'), findsNothing);
     expect(source.listCalls, 0);
   });
 

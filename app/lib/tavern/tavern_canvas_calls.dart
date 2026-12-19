@@ -225,7 +225,7 @@ class TavernCanvasCalls {
   /// with no script of its own on it (a preset's SPreset functions run
   /// here). One that fails to open is opened again by the next call.
   void pageReady() {
-    // 酒馆助手's generations across the engine's pages, for the page's own
+    // Tavern Assistant's generations across the engine's pages, for the page's own
     // synchronous stopGenerationById answer.
     if (_bridge case final TavernHelperGenerationControl control when _helperWatch == null) {
       _helperWatch = control.watchHelperGenerations().listen(

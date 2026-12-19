@@ -1,6 +1,6 @@
-// 从 DeepSeek 接回来: a conversation that can't go on in DeepSeek's own app,
+// Brought back from DeepSeek: a conversation that can't go on in DeepSeek's own app,
 // carried over to be continued here. The person brings the ZIP DeepSeek's
-// 「导出所有历史对话」gives them (picked, or shared to the app); one sheet
+// "Export all chat history" gives them (picked, or shared to the app); one sheet
 // lists what is in it, the longest first with that one already ticked, and
 // one button takes the ticked ones in and opens the first. Nothing is named,
 // configured or sent to a model on the way.
@@ -52,7 +52,7 @@ class _DeepSeekSheet extends ConsumerStatefulWidget {
 }
 
 class _DeepSeekSheetState extends ConsumerState<_DeepSeekSheet> {
-  /// Rows shown before 「显示更多」: the long conversations are the ones looked for.
+  /// Rows shown before "Show more": the long conversations are the ones looked for.
   static const _page = 30;
 
   List<TavernDeepSeekSession>? _sessions;

@@ -3,23 +3,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final cases = <String?, String>{
-    'AUTH': 'API Key 无效或已过期',
-    'INVALID_CREDENTIAL': 'API Key 无效或已过期',
-    'QUOTA': '余额不足',
-    'ACCOUNT_QUOTA': '账号额度已用完',
-    'RATE_LIMIT': '请求太频繁，稍后再试',
-    'CONTEXT_WINDOW_EXCEEDED': '对话太长。若 /compact 也失败，请新建对话或换模型',
-    'SERVER': '模型服务暂时不可用',
-    'HTTP_503': '模型服务暂时不可用',
-    'TIMEOUT': '模型响应超时',
-    'TRANSPORT': '没能连上模型服务',
-    'EMPTY_RESPONSE': '模型没有返回内容',
-    // DSH 0.2.1-rc.4's listed-catalog refusals (llm-deepseek refuseListedModel).
-    'CLIENT_UPGRADE_REQUIRED': '这个模型需要新版引擎',
-    'MODEL_UNSUPPORTED': '当前模型不可用',
-    'UNSUPPORTED_REASONING_EFFORT': '当前模型不支持此推理档位，请调整档位或换模型',
-    null: '本轮出错了',
-    'unknown: raw exception': '本轮出错了',
+    'AUTH': 'API key is invalid or expired',
+    'INVALID_CREDENTIAL': 'API key is invalid or expired',
+    'QUOTA': 'Insufficient balance',
+    'ACCOUNT_QUOTA': 'Account quota used up',
+    'RATE_LIMIT': 'Too many requests. Try again later.',
+    'CONTEXT_WINDOW_EXCEEDED': 'Chat too long. If /compact fails, try a new chat or model.',
+    'SERVER': 'Model service temporarily unavailable',
+    'HTTP_503': 'Model service temporarily unavailable',
+    'TIMEOUT': 'Model response timed out',
+    'TRANSPORT': 'Couldn’t reach the model service',
+    'EMPTY_RESPONSE': 'The model returned no content',
+    // KH Go 0.2.1-rc.4's listed-catalog refusals (llm-deepseek refuseListedModel).
+    'CLIENT_UPGRADE_REQUIRED': 'This model needs a newer engine',
+    'MODEL_UNSUPPORTED': 'This model isn’t available',
+    'UNSUPPORTED_REASONING_EFFORT': 'This model does not support the selected reasoning effort. Change the effort or model.',
+    null: 'Something went wrong this turn',
+    'unknown: raw exception': 'Something went wrong this turn',
   };
   for (final entry in cases.entries) {
     test('${entry.key}', () => expect(turnFailureText(entry.key), entry.value));
@@ -31,13 +31,13 @@ void main() {
       'OpenAI API error: 403 forbidden',
       'permission_error: this key cannot use this model',
     ]) {
-      test(message, () => expect(turnFailureText('AUTH', message: message), '凭据不可用或权限不足'));
+      test(message, () => expect(turnFailureText('AUTH', message: message), 'Credentials unavailable or permission denied'));
     }
     for (final message in const [null, '', '401 invalid api key', 'authentication_error: expired']) {
-      test('$message', () => expect(turnFailureText('AUTH', message: message), 'API Key 无效或已过期'));
+      test('$message', () => expect(turnFailureText('AUTH', message: message), 'API key is invalid or expired'));
     }
     test('the message only matters for AUTH', () {
-      expect(turnFailureText('INVALID_CREDENTIAL', message: '403'), 'API Key 无效或已过期');
+      expect(turnFailureText('INVALID_CREDENTIAL', message: '403'), 'API key is invalid or expired');
       expect(turnFailureText('SERVER', message: '403'), turnFailureText('SERVER'));
     });
   });

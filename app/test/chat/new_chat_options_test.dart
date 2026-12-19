@@ -101,13 +101,13 @@ void main() {
     await _pump(tester, ChatHarness(newChatCatalogs: true), host);
     expect(tester.takeException(), isNull);
     expect(find.byKey(const ValueKey('new-chat-preset')), findsOneWidget);
-    expect(find.text('标准模式'), findsOneWidget);
-    expect(find.text('工作区内修改'), findsOneWidget);
+    expect(find.text('Standard mode'), findsOneWidget);
+    expect(find.text('Workspace write'), findsOneWidget);
 
-    await tester.tap(find.text('标准模式'));
+    await tester.tap(find.text('Standard mode'));
     await pumpFrames(tester, 6);
-    expect(find.text('这次对话的预设'), findsOneWidget);
-    expect(find.text('极简模式'), findsOneWidget);
+    expect(find.text('Preset for this chat'), findsOneWidget);
+    expect(find.text('Minimal mode'), findsOneWidget);
     expect(find.text('Companion'), findsNothing);
   });
 
@@ -116,14 +116,14 @@ void main() {
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
 
-    await _pick(tester, '标准模式', '极简模式');
-    await _pick(tester, '工作区内修改', '仅可查看');
+    await _pick(tester, 'Standard mode', 'Minimal mode');
+    await _pick(tester, 'Workspace write', 'Read only');
     expect(
       _container(tester).read(pendingNewChatModesProvider),
       const NewChatModes(preset: 'minimal', permission: 'read-only'),
     );
-    expect(find.text('极简模式'), findsOneWidget);
-    expect(find.text('仅可查看'), findsOneWidget);
+    expect(find.text('Minimal mode'), findsOneWidget);
+    expect(find.text('Read only'), findsOneWidget);
     expect(host.calls('agentPresets/select'), isEmpty, reason: 'nothing is applied before a session exists');
 
     await _send(tester, '你好');
@@ -140,11 +140,11 @@ void main() {
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     final gate = harness.sessions.gate = Completer<void>();
     await _pump(tester, harness, host);
-    await _pick(tester, '标准模式', '极简模式');
+    await _pick(tester, 'Standard mode', 'Minimal mode');
     await _send(tester, '你好');
     expect(harness.sessions.createdPresets, ['minimal']);
 
-    await _pick(tester, '极简模式', '标准模式');
+    await _pick(tester, 'Minimal mode', 'Standard mode');
     gate.complete();
     await pumpFrames(tester, 8);
     expect(host.calls('agentPresets/select'), [
@@ -158,8 +158,8 @@ void main() {
     final host = _Host();
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    await _pick(tester, '标准模式', '极简模式');
-    await _pick(tester, '极简模式', '标准模式');
+    await _pick(tester, 'Standard mode', 'Minimal mode');
+    await _pick(tester, 'Minimal mode', 'Standard mode');
     expect(_container(tester).read(pendingNewChatModesProvider).isEmpty, isTrue);
 
     await _send(tester, '你好');
@@ -175,12 +175,12 @@ void main() {
     final host = _Host()..failPermission = true;
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    await _pick(tester, '标准模式', '极简模式');
-    await _pick(tester, '工作区内修改', '仅可查看');
+    await _pick(tester, 'Standard mode', 'Minimal mode');
+    await _pick(tester, 'Workspace write', 'Read only');
 
     await _send(tester, '你好');
     expect(harness.controllers['fresh']?.sent ?? const <String>[], isEmpty, reason: 'never under the default');
-    expect(find.textContaining('没能设置预设或权限'), findsOneWidget);
+    expect(find.textContaining('Couldn’t set the preset or permissions'), findsOneWidget);
     expect(harness.sessions.createdPresets, ['minimal']);
 
     host.failPermission = false;
@@ -202,7 +202,7 @@ void main() {
     final host = _Host()..failPermission = true;
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    await _pick(tester, '工作区内修改', '仅可查看');
+    await _pick(tester, 'Workspace write', 'Read only');
     _container(tester).read(pendingModelProvider.notifier).select(_flash);
     await tester.pump();
 
@@ -226,7 +226,7 @@ void main() {
     addTearDown(() => SharedPreferences.setMockInitialValues({}));
     final host = _Host()..failPermission = true;
     await _pump(tester, ChatHarness(created: 'fresh', newChatCatalogs: true), host);
-    await _pick(tester, '工作区内修改', '仅可查看');
+    await _pick(tester, 'Workspace write', 'Read only');
     await _send(tester, '你好');
     expect(host.calls('commands/execute'), hasLength(1));
     await tester.pump(const Duration(seconds: 5));
@@ -248,7 +248,7 @@ void main() {
     final host = _Host(companionDefault: true);
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    expect(find.text('标准模式'), findsOneWidget);
+    expect(find.text('Standard mode'), findsOneWidget);
 
     await _send(tester, '你好');
     expect(harness.sessions.createdPresets, ['standard'], reason: 'what the chip shows, not the hidden preset');
@@ -261,7 +261,7 @@ void main() {
     final host = _Host(defaultGone: true);
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    expect(find.text('标准模式'), findsOneWidget);
+    expect(find.text('Standard mode'), findsOneWidget);
 
     await _send(tester, '你好');
     expect(harness.sessions.createdPresets, ['standard'], reason: 'a create under the gone default fails');
@@ -272,14 +272,14 @@ void main() {
     final host = _Host()..presets.add({'id': 'ptc'});
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
-    await _pick(tester, '标准模式', '极简模式');
+    await _pick(tester, 'Standard mode', 'Minimal mode');
     host.presets = [
       for (final preset in host.presets)
         if (preset['id'] != 'minimal') preset,
     ];
     _container(tester).invalidate(agentPresetsProvider);
     await pumpFrames(tester, 6);
-    expect(find.text('标准模式'), findsOneWidget);
+    expect(find.text('Standard mode'), findsOneWidget);
 
     await _send(tester, '你好');
     expect(harness.sessions.createdPresets, [null]);
@@ -296,7 +296,7 @@ void main() {
 
     await tester.tap(find.byType(ModelChip));
     await pumpFrames(tester, 6);
-    expect(find.text('选择模型'), findsOneWidget);
+    expect(find.text('Choose model'), findsOneWidget);
     await tester.tap(find.text('V41 Flash'));
     await pumpFrames(tester, 2);
     expect(_container(tester).read(pendingModelProvider)?.model, 'deepseek-flash');

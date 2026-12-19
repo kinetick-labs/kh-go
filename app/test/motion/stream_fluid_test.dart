@@ -37,7 +37,7 @@ Widget reply(AssistantChatItem item, {bool fluid = true}) => fluidApp(
   fluid: fluid,
 );
 
-ChatState chat(List<ChatItem> items) => ChatState(items: items, title: '测试', loading: false);
+ChatState chat(List<ChatItem> items) => ChatState(items: items, title: 'Test', loading: false);
 
 String lines(int n) => [for (var i = 0; i < n; i++) '这是第 $i 段正文，写得长一点长一点长一点长一点长一点长一点。'].join('\n\n');
 
@@ -102,7 +102,7 @@ void main() {
 
   group('fluidTickerText', () {
     test('short text is what the plain window shows', () {
-      for (final text in ['', '想一想', '**粗**\n\n\n下一段']) {
+      for (final text in ['', 'Thinking', '**粗**\n\n\n下一段']) {
         expect(fluidTickerText(text), thinkingTickerText(text));
       }
     });
@@ -122,8 +122,8 @@ void main() {
     });
 
     test('always holds the newest text', () {
-      final long = '${'一' * 5000}最新的字';
-      expect(fluidTickerText(long), endsWith('最新的字'));
+      final long = '${'一'* 5000}Latest characters';
+      expect(fluidTickerText(long), endsWith('Latest characters'));
       expect(fluidTickerText(long).length, lessThan(2700));
     });
   });
@@ -191,11 +191,11 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(reply(assistant(2, '', rowKey: 'm', streaming: true)));
       final state = tester.state(find.byType(AssistantMessage));
-      await tester.pumpWidget(reply(assistant(2, '第一段', rowKey: 'm', streaming: true)));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph', rowKey: 'm', streaming: true)));
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.widget<MarkdownBody>(find.byType(MarkdownBody)).reveal, isTrue);
       expect(find.byType(StreamingCursor), findsNothing);
-      await tester.pumpWidget(reply(assistant(2, '第一段', rowKey: 'm')));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph', rowKey: 'm')));
       await tester.pumpAndSettle();
       expect(tester.state(find.byType(AssistantMessage)), same(state));
       expect(tester.widget<MarkdownBody>(find.byType(MarkdownBody)).reveal, isTrue);
@@ -210,7 +210,7 @@ void main() {
     testWidgets('the standard tier keeps its cursor and no reveal', (tester) async {
       usePhoneView(tester);
       await tester.pumpWidget(reply(assistant(2, '', rowKey: 'm', streaming: true), fluid: false));
-      await tester.pumpWidget(reply(assistant(2, '第一段', rowKey: 'm', streaming: true), fluid: false));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph', rowKey: 'm', streaming: true), fluid: false));
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.widget<MarkdownBody>(find.byType(MarkdownBody)).reveal, isFalse);
       expect(find.byType(StreamingCursor), findsOneWidget);
@@ -220,16 +220,16 @@ void main() {
       usePhoneView(tester);
       Finder dot() => find.byWidgetPredicate((w) => w is AnimatedOpacity && w.child is RepaintBoundary);
       await tester.pumpWidget(reply(assistant(2, '', rowKey: 'm', streaming: true)));
-      await tester.pumpWidget(reply(assistant(2, '第一段', rowKey: 'm', streaming: true)));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph', rowKey: 'm', streaming: true)));
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.widget<AnimatedOpacity>(dot()).opacity, 0);
       await tester.pump(const Duration(milliseconds: 800));
       await tester.pump();
       expect(tester.widget<AnimatedOpacity>(dot()).opacity, 1);
-      await tester.pumpWidget(reply(assistant(2, '第一段接着写', rowKey: 'm', streaming: true)));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph continued', rowKey: 'm', streaming: true)));
       await tester.pump();
       expect(tester.widget<AnimatedOpacity>(dot()).opacity, 0);
-      await tester.pumpWidget(reply(assistant(2, '第一段接着写', rowKey: 'm')));
+      await tester.pumpWidget(reply(assistant(2, 'First paragraph continued', rowKey: 'm')));
       await tester.pumpAndSettle();
       expect(dot(), findsNothing);
     });
@@ -252,7 +252,7 @@ void main() {
 
     testWidgets('keeps its height and rises in small steps, never a line at once', (tester) async {
       usePhoneView(tester);
-      var text = '开始想这个问题，接着往下想一点内容。' * 20;
+      var text = 'Think about this now.' * 20;
       await tester.pumpWidget(window(text));
       final height = tester.getSize(find.byType(ThinkingTicker)).height;
       await tester.pump();
@@ -262,7 +262,7 @@ void main() {
       var rises = 0;
       for (var i = 0; i < 400; i++) {
         if (i % 6 == 0) {
-          text += '接着往下想一点内容，继续往下想。';
+          text += 'Think more now.';
           await tester.pumpWidget(window(text));
         }
         await tester.pump(const Duration(milliseconds: 16));
@@ -297,20 +297,20 @@ void main() {
 
     testWidgets('ends on the last word, even between publishes', (tester) async {
       usePhoneView(tester);
-      await tester.pumpWidget(window('开始'));
-      await tester.pumpWidget(window('开始想完了'));
+      await tester.pumpWidget(window('Start'));
+      await tester.pumpWidget(window('Start thinking finished'));
       await tester.pumpAndSettle();
-      expect(find.text('开始想完了'), findsOneWidget);
+      expect(find.text('Start thinking finished'), findsOneWidget);
     });
 
     testWidgets('a big lump rises instead of landing at once', (tester) async {
       usePhoneView(tester);
       // Inside the length limit, past which the head of the text is what moves.
-      var text = '开始想这个问题，接着往下想一点内容。' * 5;
+      var text = 'Start thinking about this question, then keep thinking a bit more.' * 5;
       await tester.pumpWidget(window(text));
       final line = tester.getSize(find.byType(ThinkingTicker)).height / ThinkingTicker.rows;
       await tester.pumpAndSettle();
-      text += '一下子来了很多内容，一下子来了很多内容。' * 6;
+      text += 'A lot of content came at once, a lot of content came at once.' * 6;
       await tester.pumpWidget(window(text));
       var last = top(tester);
       var largest = 0.0;
@@ -326,7 +326,7 @@ void main() {
 
     testWidgets('settles and stops its ticker when the text stops', (tester) async {
       usePhoneView(tester);
-      await tester.pumpWidget(window('一行'));
+      await tester.pumpWidget(window('One line'));
       await tester.pumpWidget(window('一行${'多写一些内容，' * 60}'));
       await tester.pumpAndSettle();
       expect(tester.hasRunningAnimations, isFalse);
@@ -334,7 +334,7 @@ void main() {
 
     testWidgets('the standard tier keeps the plain window', (tester) async {
       usePhoneView(tester);
-      await tester.pumpWidget(window('一行', fluid: false));
+      await tester.pumpWidget(window('One line', fluid: false));
       expect(find.byType(AnimatedContainer), findsOneWidget);
     });
   });
@@ -346,7 +346,7 @@ void main() {
       final harness = ChatHarness(
         session: 's1',
         states: {
-          's1': chat([user(1, '问题'), assistant(2, '${lines(30)}$text', rowKey: 'm', streaming: true)]),
+          's1': chat([user(1, 'Question'), assistant(2, '${lines(30)}$text', rowKey: 'm', streaming: true)]),
         },
       );
       await tester.pumpWidget(fluidApp(const ChatScreen(), overrides: harness.overrides, fluid: fluid));
@@ -360,7 +360,7 @@ void main() {
 
     void grow(ChatHarness harness, String more) {
       harness.controllers['s1']!.emit(
-        chat([user(1, '问题'), assistant(2, '${lines(30)}$more', rowKey: 'm', streaming: true)]),
+        chat([user(1, 'Question'), assistant(2, '${lines(30)}$more', rowKey: 'm', streaming: true)]),
       );
     }
 

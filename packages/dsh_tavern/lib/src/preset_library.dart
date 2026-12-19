@@ -41,7 +41,7 @@ final class TavernPresetImportError implements Exception {
 
   @override
   String toString() =>
-      '预设导入失败：${issues.where((issue) => issue.severity == TavernPresetIssueSeverity.error).map((issue) => '${issue.path} ${issue.message}').join('；')}';
+      'Preset import failed: ${issues.where((issue) => issue.severity == TavernPresetIssueSeverity.error).map((issue) => '${issue.path} ${issue.message}').join('；')}';
 }
 
 class TavernPresetSummary {

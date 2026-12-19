@@ -13,7 +13,7 @@ const _written = DshPhoneResult(
   evidence: DshPhoneEvidence.unknown,
   dispatched: true,
   code: 'clipboard_written',
-  message: '已写入',
+  message: 'Written',
 );
 const _confirmed = DshPhoneResult(
   status: DshPhoneStatus.succeeded,
@@ -21,7 +21,7 @@ const _confirmed = DshPhoneResult(
   evidence: DshPhoneEvidence.userConfirmed,
   dispatched: true,
   code: 'user_confirmed',
-  message: '用户已确认',
+  message: 'User confirmed',
 );
 
 // This test adapter is not native authorization evidence. HTTP uses real Linux
@@ -108,7 +108,7 @@ class _Fixture {
       'sessionId': 'session',
       'callId': 'call',
       'tool': handoff ? 'mcp__phone__handoff' : 'mcp__phone__clipboard',
-      'args': handoff ? {'reason': '请完成页面操作'} : {'set': 'hello'},
+      'args': handoff ? {'reason': 'Please complete the page action'} : {'set': 'hello'},
       'timeoutMs': handoff ? 600000 : 30000,
       'deadlineMs': handoff ? 601000 : 31000,
     };

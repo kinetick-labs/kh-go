@@ -10,21 +10,21 @@ import 'harness.dart';
 import 'support.dart';
 
 const _maxBytes = 96 * 1024;
-const _markdown = '# 阅读列表\r\n原始文件内容\r\n';
+const _markdown = '# Reading list\r\nOriginal file content\r\n';
 const _name = 'phone-reading-list';
-const _display = '查看阅读列表';
+const _display = 'View reading list';
 const _sections = {
-  'entry': '打开阅读应用。',
-  'steps': '1. 查看 [阅读列表](https://example.invalid)。\n2. 筛选 <主题>。',
-  'pitfalls': '不要切换账号。',
-  'success': '列表显示筛选结果。',
-  'handoff': '需要登录时交给用户。',
+  'entry': 'Open the reading app.',
+  'steps': '1. See the [reading list](https://example.invalid).\n2. Filter <topic>.',
+  'pitfalls': 'Do not switch accounts.',
+  'success': 'The list shows filtered results.',
+  'handoff': 'Hand to the user when login is needed.',
 };
 const _preview = <String, Object?>{
   'name': _name,
   'display': _display,
-  'description': '查找想读的文章。',
-  'whenToUse': '要查看收藏的文章时。',
+  'description': 'Find articles you want to read.',
+  'whenToUse': 'When you want to view saved articles.',
   'apps': ['com.example.reader', 'com.example.library'],
   'sections': _sections,
 };
@@ -121,18 +121,18 @@ void main() {
     expect(native.callsOf('skills.previewImport').single.arguments, {'markdown': _markdown});
     expect(native.callsOf('skills.importMarkdown'), isEmpty);
     expect(native.skills, isEmpty);
-    expect(find.text('导入预览'), findsOneWidget);
+    expect(find.text('Import preview'), findsOneWidget);
     for (final text in [
       _name,
       _display,
       _preview['description']! as String,
       _preview['whenToUse']! as String,
-      '用在 com.example.reader，com.example.library',
+      'For com.example.reader, com.example.library',
       ..._sections.values,
     ]) {
       expect(find.text(text), findsOneWidget);
     }
-    expect(find.textContaining('原始文件内容'), findsNothing);
+    expect(find.textContaining('Original file content'), findsNothing);
     final handoff = find.text(_sections['handoff']!);
     await tester.ensureVisible(handoff);
     await tester.pumpAndSettle();
@@ -141,7 +141,7 @@ void main() {
     // Changing the picker source after preview must not change the confirmed content.
     file.chunks[0] = Uint8List.fromList(utf8.encode('Changed after preview'));
     final before = native.methods.length;
-    await tester.tap(find.text('确认导入'));
+    await tester.tap(find.text('Import skill'));
     await tester.pumpAndSettle();
     expect(file.opens, 1);
     expect(native.callsOf('skills.importMarkdown').single.arguments, {'markdown': _markdown});
@@ -151,7 +151,7 @@ void main() {
     ]);
     expect(native.learn, isFalse);
     expect(find.byKey(const ValueKey('phone-skill-phone-reading-list')), findsOneWidget);
-    expect(find.textContaining('手动添加'), findsOneWidget);
+    expect(find.textContaining('Added manually'), findsOneWidget);
   });
 
   for (final back in [false, true]) {
@@ -161,7 +161,7 @@ void main() {
       if (back) {
         await tester.binding.handlePopRoute();
       } else {
-        await tester.tap(find.widgetWithText(TextButton, '关闭'));
+        await tester.tap(find.widgetWithText(TextButton, 'Close'));
       }
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
@@ -178,19 +178,19 @@ void main() {
   });
 
   testWidgets('a duplicate is reported and the original list item is untouched', (tester) async {
-    final existing = {..._saved, 'display': '原有阅读技能'};
+    final existing = {..._saved, 'display': 'Existing reading skill'};
     final native = FakePhoneNative()
       ..skills[_name] = existing
       ..results['skills.previewImport'] = _preview
       ..results['skills.importMarkdown'] = {'error': 'duplicate', 'detail': 'A skill with this name already exists.'};
     await _openImport(tester, _PickedMarkdown.text(), native: native);
-    await tester.tap(find.text('确认导入'));
+    await tester.tap(find.text('Import skill'));
     await tester.pumpAndSettle();
     expect(native.callsOf('skills.importMarkdown'), hasLength(1));
     expect(native.skills[_name], existing);
-    expect(find.text('原有阅读技能'), findsOneWidget);
-    expect(find.textContaining('已有同名技能，不会覆盖'), findsOneWidget);
-    expect(find.text('已导入手机技能'), findsNothing);
+    expect(find.text('Existing reading skill'), findsOneWidget);
+    expect(find.textContaining('A skill with this name already exists and was not overwritten'), findsOneWidget);
+    expect(find.text('Phone skill imported'), findsNothing);
   });
 
   testWidgets('an uncertain write reloads the list without retrying', (tester) async {
@@ -201,13 +201,13 @@ void main() {
     final before = native.callsOf('skills.list').length;
     // The authoritative record may exist even though the native write reported an error.
     native.skills[_name] = _saved;
-    await tester.tap(find.text('确认导入'));
+    await tester.tap(find.text('Import skill'));
     await tester.pumpAndSettle();
     expect(native.callsOf('skills.importMarkdown'), hasLength(1));
     expect(native.callsOf('skills.list'), hasLength(before + 1));
     expect(find.text(_display), findsOneWidget);
-    expect(find.textContaining('请先查看列表'), findsOneWidget);
-    expect(find.text('已导入手机技能'), findsNothing);
+    expect(find.textContaining('Check the list first'), findsOneWidget);
+    expect(find.text('Phone skill imported'), findsNothing);
   });
 
   testWidgets('a native validation error does not offer confirmation', (tester) async {
@@ -216,7 +216,7 @@ void main() {
     await _openImport(tester, _PickedMarkdown.text(), native: native);
     expect(native.callsOf('skills.previewImport'), hasLength(1));
     expect(native.callsOf('skills.importMarkdown'), isEmpty);
-    expect(find.textContaining('文件不是有效的手机技能'), findsOneWidget);
+    expect(find.textContaining('This is not a valid phone skill'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -225,26 +225,26 @@ void main() {
     final native = await _openImport(tester, file);
     expect(file.emitted, 2, reason: 'the unread tail must not be fetched');
     expect(file.closed, isTrue);
-    expect(find.text('文件太大，最多 96 KiB。'), findsOneWidget);
+    expect(find.text('The file is too large. The limit is 96 KiB.'), findsOneWidget);
     expect(native.callsOf('skills.previewImport'), isEmpty);
   });
 
   testWidgets('exactly 96 KiB and 32 Ki UTF-16 code units reach native validation', (tester) async {
-    final text = '界' * (32 * 1024);
+    final text = '中' * (32 * 1024);
     final native = await _openImport(tester, _PickedMarkdown.text(text));
     expect(native.callsOf('skills.previewImport').single.arguments, {'markdown': text});
   });
 
   for (final (file, notice, opens) in [
-    (_PickedMarkdown([Uint8List(1)], name: 'reading.txt'), '请选择 .md 文件。', 0),
+    (_PickedMarkdown([Uint8List(1)], name: 'reading.txt'), 'Choose a .md file.', 0),
     (
       _PickedMarkdown([
         Uint8List.fromList([0xff]),
       ]),
-      '文件不是有效的 UTF-8 文本。',
+      'The file is not valid UTF-8 text.',
       1,
     ),
-    (_PickedMarkdown.text('😀' * (16 * 1024 + 1)), '技能文本太长，最多 32,768 个 UTF-16 代码单元。', 1),
+    (_PickedMarkdown.text('😀' * (16 * 1024 + 1)), 'The skill text is too long. The limit is 32,768 UTF-16 code units.', 1),
   ]) {
     testWidgets('rejects invalid local input: $notice', (tester) async {
       final native = await _openImport(tester, file);

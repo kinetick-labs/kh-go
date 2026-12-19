@@ -231,7 +231,7 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         fun isEnabled(context: Context): Boolean = settings(context).enabled
         fun pause(context: Context) = settings(context).pause()
 
-        /** 再陪我看 from her float: on again with any 先别吵 ended; without accessibility the system asks to record. */
+        /** Watch with me again from her float: on again with any Quiet for now ended; without accessibility the system asks to record. */
         fun watch(context: Context) {
             val shared = settings(context)
             if (!shared.configure(mapOf("enabled" to true))) return

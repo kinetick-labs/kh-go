@@ -116,7 +116,7 @@
   "pluginsWriteFailed": "没能写入",
   "pluginsHostUnreachable": "没能连上主机",
   "pluginsFileWriteFailed": "没能写入文件",
-  "pluginsProfileTitle": "DSH Go 配置",
+  "pluginsProfileTitle": "KH Go 配置",
   "pluginsGistTokenInvalid": "GitHub 令牌无效或没有 Gist 权限",
   "pluginsGistCreateHttpFailed": "没能创建 Gist（HTTP {status}）",
   "@pluginsGistCreateHttpFailed": {
@@ -134,11 +134,11 @@
   "pluginsGistReadFailed": "没能读取 Gist",
   "pluginsListReadFailed": "没能读取插件列表",
   "pluginsReadingPlugins": "正在读取插件…",
-  "pluginsDshOfficial": "DSH 官方",
+  "pluginsDshOfficial": "KH Go 官方",
   "pluginsOfficialToggleOnly": "官方组件只能开关、不能卸载，对这台主机所有对话生效",
   "pluginsOfficial": "官方",
   "pluginsNoThirdParty": "还没装第三方插件",
-  "pluginsPluginsDescription": "插件能给 DSH 加工具、记忆和模型",
+  "pluginsPluginsDescription": "插件能给 KH Go 加工具、记忆和模型",
   "pluginsBrowseMarket": "逛逛插件市场",
   "pluginsLoading": "正在加载",
   "pluginsIslandClosed": "插件界面已关闭",
@@ -194,7 +194,7 @@
     }
   },
   "pluginsFeatured": "推荐",
-  "pluginsInstalledRemoteRestart": "已安装「{name}」，重启{host}上的 DSH 后生效",
+  "pluginsInstalledRemoteRestart": "已安装「{name}」，重启{host}上的 KH Go 后生效",
   "@pluginsInstalledRemoteRestart": {
     "placeholders": {
       "name": {
@@ -237,7 +237,7 @@
   "pluginsRestartEngine": "重启引擎",
   "pluginsAllowBuildScripts": "允许构建脚本？",
   "pluginsBuildScriptPackages": "下面这些包要在安装时运行脚本：",
-  "pluginsBuildScriptWarning": "脚本将以 DSH 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
+  "pluginsBuildScriptWarning": "脚本将以 KH Go 权限在{host}运行，可读写文件和联网。\n\n仅在你信任此插件时允许。",
   "@pluginsBuildScriptWarning": {
     "placeholders": {
       "host": {
@@ -284,7 +284,7 @@
   "pluginsRestartNow": "立即重启",
   "pluginsUninstallFailed": "没能卸载",
   "pluginsThatComputer": "那台电脑",
-  "pluginsCommandAfterInstall": "装好后重启那台电脑上的 DSH，再回来刷新",
+  "pluginsCommandAfterInstall": "装好后重启那台电脑上的 KH Go，再回来刷新",
   "pluginsError": "出错",
   "pluginsInventoryTitle": "插件清单",
   "pluginsGlobalPlugins": "全局插件",
@@ -358,9 +358,9 @@
   "pluginsCopyCommand": "复制命令",
   "pluginsCommandCopied": "命令已复制",
   "pluginsMissingFiles": "插件文件缺失，重新安装可修复",
-  "pluginsNotDshPlugin": "不是 DSH 插件，无法加载",
-  "pluginsIncompatible": "与当前 DSH 版本不兼容，未加载",
-  "pluginsRequiresDshVersion": "需要 DSH {requiredVersion}，当前 {currentVersion}，未加载",
+  "pluginsNotDshPlugin": "不是 KH Go 插件，无法加载",
+  "pluginsIncompatible": "与当前 KH Go 版本不兼容，未加载",
+  "pluginsRequiresDshVersion": "需要 KH Go {requiredVersion}，当前 {currentVersion}，未加载",
   "@pluginsRequiresDshVersion": {
     "placeholders": {
       "requiredVersion": {
@@ -557,7 +557,7 @@
   "pluginsNotificationsBlocked": "系统已关闭",
   "pluginsTurnedOn": "已开启",
   "pluginsNotifications": "通知",
-  "pluginsNotificationSettingsFailed": "打不开系统设置，请前往「设置 › 应用 › DSH Go › 通知」开启",
+  "pluginsNotificationSettingsFailed": "打不开系统设置，请前往「设置 › 应用 › KH Go › 通知」开启",
   "pluginsSystemNotificationsOff": "系统通知已关闭",
   "pluginsBackgroundNoAlerts": "后台运行时收不到任何提醒",
   "pluginsApprovalNotificationsOff": "「等你确认」通知已关闭",
@@ -571,7 +571,7 @@
   "pluginsSendTestAction": "测试",
   "pluginsTestNotificationTitle": "测试通知",
   "pluginsTestNotificationBody": "通知、声音与横幅已正常工作",
-  "pluginsTestNotificationPublic": "DSH 通知测试",
+  "pluginsTestNotificationPublic": "KH Go 通知测试",
   "pluginsTestNotificationSent": "已发送测试通知",
   "pluginsTestNotificationBlocked": "系统通知未开启，无法显示测试通知",
   "pluginsTurnOn": "去开启",
@@ -647,7 +647,7 @@
   },
   "pluginsCouldNotInstall": "没能安装",
   "pluginsEngineRestartToApply": "重启引擎后生效",
-  "pluginsRemoteRestartToApply": "重启{host}上的 DSH 后生效",
+  "pluginsRemoteRestartToApply": "重启{host}上的 KH Go 后生效",
   "@pluginsRemoteRestartToApply": {
     "placeholders": {
       "host": {
@@ -715,7 +715,7 @@
   "pluginsShareDamaged": "这个分享码不完整或已损坏",
   "pluginsShareFileReadFailed": "没能读取这个文件",
   "pluginsShareOpenFailed": "没能打开这个分享码",
-  "pluginsPluginShareTitle": "DSH Go 插件",
+  "pluginsPluginShareTitle": "KH Go 插件",
   "pluginsShareSheetOpenFailed": "没能打开分享",
   "pluginsSavePermissionDenied": "没有存储权限，没能保存",
   "pluginsQrCode": "二维码",
@@ -754,7 +754,7 @@
       }
     }
   },
-  "pluginsUninstalledRestartRemote": "已卸载「{title}」，重启{host}上的 DSH 后完全移除",
+  "pluginsUninstalledRestartRemote": "已卸载「{title}」，重启{host}上的 KH Go 后完全移除",
   "@pluginsUninstalledRestartRemote": {
     "placeholders": {
       "title": {
@@ -768,7 +768,7 @@
   "pluginsEnableFailed": "没能启用",
   "pluginsDisableFailed": "没能停用",
   "pluginsEnabledRestartLocal": "已启用，重启引擎后生效",
-  "pluginsEnabledRestartRemote": "已启用，重启{host}上的 DSH 后生效",
+  "pluginsEnabledRestartRemote": "已启用，重启{host}上的 KH Go 后生效",
   "@pluginsEnabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -777,7 +777,7 @@
     }
   },
   "pluginsDisabledRestartLocal": "已停用，重启引擎后生效",
-  "pluginsDisabledRestartRemote": "已停用，重启{host}上的 DSH 后生效",
+  "pluginsDisabledRestartRemote": "已停用，重启{host}上的 KH Go 后生效",
   "@pluginsDisabledRestartRemote": {
     "placeholders": {
       "host": {
@@ -785,7 +785,7 @@
       }
     }
   },
-  "pluginsRelayCommandInstruction": "经 DSH Remote 中转时仅支持开关插件，请在{host}终端运行：",
+  "pluginsRelayCommandInstruction": "经 KH Go Remote 中转时仅支持开关插件，请在{host}终端运行：",
   "@pluginsRelayCommandInstruction": {
     "placeholders": {
       "host": {
@@ -793,10 +793,10 @@
       }
     }
   },
-  "pluginsPermissionLocalThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionLocalTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
-  "pluginsPermissionRemoteThirdParty": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，DSH 官方未审核。",
-  "pluginsPermissionRemoteTrusted": "插件以 DSH 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
+  "pluginsPermissionLocalThirdParty": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n由第三方提供，KH Go 官方未审核。",
+  "pluginsPermissionLocalTrusted": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令，读取 API Key 与已授权手机存储。\n请只安装你信任的插件。",
+  "pluginsPermissionRemoteThirdParty": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n由第三方提供，KH Go 官方未审核。",
+  "pluginsPermissionRemoteTrusted": "插件以 KH Go 权限运行，不受工作区沙箱限制：可读写文件、执行命令并读取 API Key。\n请只安装你信任的插件。",
   "pluginsSelectedQrCount": "已选 {count} 项 · 可生成二维码",
   "@pluginsSelectedQrCount": {
     "placeholders": {

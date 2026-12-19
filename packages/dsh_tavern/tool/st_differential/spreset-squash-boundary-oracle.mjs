@@ -19,7 +19,7 @@ function declaration(name, next) {
 const postStart = source.indexOf('  function postProcess(prompt) {');
 const postEnd = source.indexOf('\n\n  return loadSettingsToForm;', postStart);
 const stopStart = source.indexOf('  ctx.eventSource.on(ctx.eventTypes.CHAT_COMPLETION_SETTINGS_READY, data => {\n    if (SPresetSettings.ChatSquash.enable_stop_string');
-const stopEnd = source.indexOf('\n\n  // 在生成前同步工具注册', stopStart);
+const stopEnd = source.indexOf('\n\n // Sync tool registration before generation', stopStart);
 if ([postStart,postEnd,stopStart,stopEnd].some(x => x < 0)) throw new Error('Missing source boundary');
 let stop;
 let diagnostics = [];

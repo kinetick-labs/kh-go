@@ -133,7 +133,7 @@ void main() {
   });
   test('event ID matches independent SHA256 JSON tuple vectors', () {
     expect(companionRunEventId('s-a', 'call-a', 4), '1Nkrc5fNYeUTTM3EcLZu5UejjHgxV2wvVVa_fuu8u-M');
-    expect(companionRunEventId('会话🐱', '调用🐈', 4), 'dZpCecXPIcz0IaFh3B6KpgQdp1UmQcFMR9hN74PSSps');
+    expect(companionRunEventId('Session🐱', 'Call🐈', 4), 'HoE8Sw3lB5m0iDzJMS07aKMCGf_ysmN-yDvxPE5rHZE');
   });
   test('run before ready is a protocol error', () async {
     host.sendReady = false;

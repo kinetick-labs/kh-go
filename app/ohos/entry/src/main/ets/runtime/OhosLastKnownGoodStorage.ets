@@ -23,7 +23,7 @@ export class OhosLastKnownGoodStorage implements LkgStorage {
     this.home = context.filesDir + '/runtime/rootfs/root/.dsh/profiles/web';
     this.records = context.filesDir + '/dsh-recovery';
   }
-  private invalid(): never { throw new RuntimeChannelError('ohos_lkg_path', '恢复配置路径或文件类型无效。'); }
+  private invalid(): never { throw new RuntimeChannelError('ohos_lkg_path', 'The restore config path or file type is invalid.'); }
   private async parents(path: string): Promise<void> {
     const root = this.context.filesDir;
     if (!path.startsWith(root + '/') || path.includes('\0')) this.invalid();
@@ -95,7 +95,7 @@ export class OhosLastKnownGoodStorage implements LkgStorage {
     if (entries.length > 8192) this.invalid();
     if (entries.some((name: string): boolean => ['package.json.lock', 'cordis.patch.yml.lock'].some((lock: string): boolean =>
       name === lock || name.startsWith(lock + '.takeover-')))) {
-      throw new RuntimeChannelError('ohos_lkg_locked', '主配置存在未结算写锁，未夺取或删除锁。');
+      throw new RuntimeChannelError('ohos_lkg_locked', 'The main configuration has an unsettled write lock; the lock was not taken over or deleted.');
     }
   }
   async profile(): Promise<LkgProfile | null> {

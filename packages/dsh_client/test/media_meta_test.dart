@@ -28,8 +28,8 @@ void main() {
       'seconds': 5,
       'refs': 1,
     },
-    'prompt': '画一只在窗台上打盹的橘猫',
-    'revisedPrompt': '午后逆光，一只橘猫蜷在木窗台上打盹……',
+    'prompt': 'Draw an orange cat dozing on the windowsill',
+    'revisedPrompt': 'Backlit in the afternoon, an orange cat curls up on the wooden windowsill dozing...',
     'cost': {'estimate': 0.6, 'currency': 'CNY'},
     'provenance': {'visibleMark': false, 'c2pa': true, 'implicitLabel': true},
   };
@@ -55,8 +55,8 @@ void main() {
     expect(meta.request.quality, '2k');
     expect(meta.request.seconds, 5);
     expect(meta.request.refs, 1);
-    expect(meta.prompt, '画一只在窗台上打盹的橘猫');
-    expect(meta.promptToCopy, startsWith('午后逆光'));
+    expect(meta.prompt, 'Draw an orange cat dozing on the windowsill');
+    expect(meta.promptToCopy, startsWith('Backlit in the afternoon'));
     expect(meta.cost!.estimate, 0.6);
     expect(meta.cost!.currency, 'CNY');
     expect(meta.provenance!.c2pa, isTrue);
@@ -97,10 +97,10 @@ void main() {
       'v': 1,
       'kind': 'image',
       'status': 'failed',
-      'error': {'code': 'policy', 'text': '描述未通过内容审核'},
+      'error': {'code': 'policy', 'text': 'Description failed content moderation'},
     })!;
     expect(failed.error!.code, 'policy');
-    expect(failed.error!.text, '描述未通过内容审核');
+    expect(failed.error!.text, 'Description failed content moderation');
   });
 
   test('what isn\'t a card', () {

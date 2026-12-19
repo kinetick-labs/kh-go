@@ -210,7 +210,7 @@ class PatchDsh(unittest.TestCase):
             f.write(ORIGINAL)
         r = self.run_cli("--target", "android", "--dsh-version", "1.0.1")
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("no pin for DSH 1.0.1", r.stdout)
+        self.assertIn("no pin for KH Go 1.0.1", r.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
 
     def test_interrupted_record_preserves_pins_for_a_fresh_prefix_retry(self):
@@ -797,7 +797,7 @@ class PatchDsh(unittest.TestCase):
         self.write_pins(pins)
         result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("no pin for DSH 1.0.0", result.stdout)
+        self.assertIn("no pin for KH Go 1.0.0", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
 
     def test_android_input_fingerprint_excludes_unselected_patch_bytes(self):

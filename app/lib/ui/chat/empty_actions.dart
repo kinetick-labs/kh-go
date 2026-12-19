@@ -1,7 +1,7 @@
 // The controls of the new-chat empty state.
 //
 // - Primary: at most one, and only when the screen has a way forward of its
-//   own (「重新连接」). A brand-filled pill.
+//   own ( "Reconnect"). A brand-filled pill.
 // - Secondary: the workspace chip and the new chat's options (folder, preset,
 //   permissions) — quiet chips of one size: a faint fill, no shadow, muted text.
 // - Suggestions: quiet cards with a tinted glyph, a title and one line of
@@ -720,7 +720,7 @@ int Function(int count) tipStart = (count) => math.Random().nextInt(count);
 const tipDwell = Duration(seconds: 7);
 
 /// One quiet line under the suggestions: a small bulb and one tip about using
-/// DSH Go. The tips turn on their own every [tipDwell]; a tap shows the next
+/// KH Go. The tips turn on their own every [tipDwell]; a tap shows the next
 /// one at once and starts the wait again. With reduced motion they stay put
 /// until tapped. Screen readers get the tip shown, not a live region. Every
 /// tip is shown whole: the line is as tall as the longest tip at this width

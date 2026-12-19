@@ -18,8 +18,8 @@ import '../support/test_fonts.dart';
 
 /// Two ST regex scripts, exported together.
 final _scripts = jsonEncode([
-  {'scriptName': '去掉思考', 'findRegex': '/<think>[\\s\\S]*?<\\/think>/g', 'replaceString': '', 'disabled': false},
-  {'scriptName': '状态栏', 'findRegex': '/<status>(.*?)<\\/status>/s', 'replaceString': '', 'disabled': false},
+  {'scriptName': 'Remove thinking', 'findRegex': '/<think>[\\s\\S]*?<\\/think>/g', 'replaceString': '', 'disabled': false},
+  {'scriptName': 'Status bar', 'findRegex': '/<status>(.*?)<\\/status>/s', 'replaceString': '', 'disabled': false},
 ]);
 
 TavernChatFile _file(String name, String text) =>
@@ -139,16 +139,16 @@ void main() {
       await tester.pumpAndSettle();
       switch (action) {
         case 'toggle':
-          await _act(tester, first.id, '停用');
+          await _act(tester, first.id, 'Turn off');
         case 'delete':
-          await _act(tester, first.id, '删除正则');
-          await tester.tap(find.widgetWithText(TextButton, '删除'));
+          await _act(tester, first.id, 'Delete regex');
+          await tester.tap(find.widgetWithText(TextButton, 'Delete'));
           await tester.pumpAndSettle();
         case 'import':
           await _import(tester);
         case 'edit':
-          await _act(tester, first.id, '编辑规则');
-          await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), '新名字');
+          await _act(tester, first.id, 'Edit rule');
+          await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), 'New name');
           await tester.tap(find.byKey(const ValueKey('tavern-regex-edit-save')));
           await tester.pumpAndSettle();
       }
@@ -187,12 +187,12 @@ void main() {
     await _open(tester, tavern, picked: [_file('regex.json', _scripts)]);
     await _import(tester);
     final scripts = await tavern.listRegexScripts();
-    expect(scripts.map((s) => s.name), ['去掉思考', '状态栏']);
-    expect(find.text('导入了 2 条正则'), findsOneWidget);
-    expect(find.text('去掉思考'), findsOneWidget);
+    expect(scripts.map((s) => s.name), ['Remove thinking', 'Status bar']);
+    expect(find.text('Imported 2 regex scripts'), findsOneWidget);
+    expect(find.text('Remove thinking'), findsOneWidget);
     expect(find.textContaining('<think>'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(ValueKey('tavern-regex-${scripts.first.id}')), matching: find.text('开')),
+      find.descendant(of: find.byKey(ValueKey('tavern-regex-${scripts.first.id}')), matching: find.text('On')),
       findsOneWidget,
     );
   });
@@ -204,26 +204,26 @@ void main() {
     final id = (await tavern.listRegexScripts()).first.id;
     final row = find.byKey(ValueKey('tavern-regex-$id'));
 
-    await _act(tester, id, '停用');
+    await _act(tester, id, 'Turn off');
     expect((await tavern.listRegexScripts()).first.enabled, isFalse);
-    expect(find.descendant(of: row, matching: find.text('关')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Off')), findsOneWidget);
 
-    await _act(tester, id, '导出正则');
-    expect(shared.single.single.fileName, '去掉思考.json');
+    await _act(tester, id, 'Export regex');
+    expect(shared.single.single.fileName, 'Remove thinking.json');
     expect(utf8.decode(shared.single.single.bytes), contains('<think>'));
 
-    await _act(tester, id, '删除正则');
-    expect(find.text('删除正则「去掉思考」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _act(tester, id, 'Delete regex');
+    expect(find.text('Delete the regex “Remove thinking”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
-    expect((await tavern.listRegexScripts()).map((s) => s.name), ['状态栏']);
+    expect((await tavern.listRegexScripts()).map((s) => s.name), ['Status bar']);
   });
 
   testWidgets('a file that is not regex JSON says it could not be imported', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
-    await _open(tester, tavern, picked: [_file('note.txt', '不是 JSON')]);
+    await _open(tester, tavern, picked: [_file('note.txt', 'Not JSON')]);
     await _import(tester);
     expect(await tavern.listRegexScripts(), isEmpty);
-    expect(find.textContaining('没能导入'), findsOneWidget);
+    expect(find.textContaining("Couldn't import"), findsOneWidget);
   });
 }

@@ -1,4 +1,4 @@
-// 消息里的组件 (docs/design/roleplay.md), drawn natively in the list: a
+// the component in messages (docs/design/roleplay.md), drawn natively in the list: a
 // letter on paper, an item that was given, a clue on a note, a message on the
 // story's phone, a check's roll, a quiet line of notice. They take the app's
 // look and the story's colours; the whole-page canvas draws them as Web
@@ -32,7 +32,7 @@ class TavernComponentView extends StatelessWidget {
   };
 }
 
-/// Text that may be long: [lines] lines, then 展开 / 收起 under it.
+/// Text that may be long: [lines] lines, then Expand / Collapse under it.
 class _Folding extends StatefulWidget {
   const _Folding({required this.text, required this.style, this.lines = 4});
 
@@ -144,7 +144,7 @@ class _Heading extends StatelessWidget {
   }
 }
 
-/// 信件: on paper, who it is from and when, the words folded past four lines.
+/// Letters: on paper, who it is from and when, the words folded past four lines.
 class _Letter extends StatelessWidget {
   const _Letter(this.component);
 
@@ -178,8 +178,8 @@ class _Letter extends StatelessWidget {
   }
 }
 
-/// 物品: what it is and a line about it; one that was handed over (`take`)
-/// says 获得 and arrives with a little rise.
+/// Item: what it is and a line about it; one that was handed over (`take`)
+/// says Obtained and arrives with a little rise.
 class _Item extends StatelessWidget {
   const _Item(this.component);
 
@@ -251,7 +251,7 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// 线索: a note pinned to the page, a little askew.
+/// Clue: a note pinned to the page, a little askew.
 class _Clue extends StatelessWidget {
   const _Clue(this.component);
 
@@ -291,7 +291,7 @@ class _Clue extends StatelessWidget {
   }
 }
 
-/// 剧中手机消息: who sent it, when, and the words in a bubble.
+/// In-story phone messages: who sent it, when, and the words in a bubble.
 class _Phone extends StatelessWidget {
   const _Phone(this.component);
 
@@ -355,7 +355,7 @@ class _Phone extends StatelessWidget {
   }
 }
 
-/// 掷骰: the check, the roll against what it needed, and how it went.
+/// Dice roll: the check, the roll against what it needed, and how it went.
 class _Roll extends StatelessWidget {
   const _Roll(this.component);
 
@@ -364,8 +364,8 @@ class _Roll extends StatelessWidget {
   /// success / failure from what the tag says, or null to show it as written.
   static bool? _went(String? result) => switch (result?.toLowerCase()) {
     null => null,
-    'success' || 'pass' || 'passed' || 'succeeded' || '成功' || '大成功' || '通过' => true,
-    'fail' || 'failure' || 'failed' || '失败' || '大失败' => false,
+    'success' || 'pass' || 'passed' || 'succeeded' || 'Success' || 'Great success' || 'Pass' => true,
+    'fail' || 'failure' || 'failed' || 'Fail' || 'Great failure' => false,
     _ => null,
   };
 
@@ -426,7 +426,7 @@ class _Roll extends StatelessWidget {
   }
 }
 
-/// 提示 and the like: one quiet line, centred.
+/// Hints and the like: one quiet line, centred.
 class _Line extends StatelessWidget {
   const _Line({required this.icon, required this.text});
 

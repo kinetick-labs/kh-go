@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // Noise_IK_25519_ChaChaPoly_SHA256 for ds-harness-remote. The IK state machine
@@ -272,7 +272,7 @@ class _SymmetricState {
 
 enum NoiseRole { initiator, responder }
 
-/// A narrow DSH Remote Noise session: only the fixed v1 IK suite, and the
+/// A narrow KH Go Remote Noise session: only the fixed v1 IK suite, and the
 /// remote static key must equal the locally pinned one before transport
 /// messages can be used.
 ///

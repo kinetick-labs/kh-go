@@ -21,7 +21,7 @@ it.each([true, false])('verifies the rendered public page with China configured=
   const origin = 'https://download.example', version = '0.9.8', name = `dsh-go-${version}-arm64.apk`;
   const sha = 'cd'.repeat(32), global = `https://dl.example/download/${version}/${name}`;
   const manifest = { version: `${version}+10301000`, routes: ['global', 'dl', 'cn', 'github'],
-    assets: { arm64: { name, size: 6000, sha256: sha } }, notesByLocale: { zh: '说明', en: 'Notes' } };
+    assets: { arm64: { name, size: 6000, sha256: sha } }, notesByLocale: { zh: 'Description', en: 'Notes' } };
   const env = { DOWNLOAD_ACCESS: 'public', CN_BASE_URL: china ? 'https://cn.example/' : '', DL_BASE_URL: 'https://dl.example/',
     BUCKET: { get: async () => ({ text: async () => JSON.stringify(manifest) }) } } as unknown as Env;
   const tasks: Promise<unknown>[] = [];

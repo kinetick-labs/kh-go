@@ -1,4 +1,4 @@
-// Live-preview appearance sheet for 伙伴小屋: lets the user pick light/dark mode,
+// Live-preview appearance sheet for Companion Cabin: lets the user pick light/dark mode,
 // accent color (follow app, 6 curated OKLCH palettes, or custom 360° hue), and
 // room backdrop (ambient glow, classic ocean scene, 4 curated scenes, or a
 // custom image with blur & scrim controls).
@@ -29,14 +29,14 @@ import '../theme/shapes.dart';
 import '../theme/surfaces.dart';
 import 'companion_backdrop.dart';
 
-/// Opens the live appearance editor for 伙伴小屋.
+/// Opens the live appearance editor for Companion Hut.
 Future<void> showCompanionAppearanceSheet(BuildContext context, {String? companionName}) => showAppSheet<void>(
   context,
   isScrollControlled: true,
   builder: (_) => _CompanionAppearanceSheet(companionName: companionName),
 );
 
-/// Short summary shown on the "小屋外观" row in her panel / page.
+/// Short summary shown on the "Cabin Appearance" row in her panel / page.
 String companionAppearanceSummary(BuildContext context, CompanionAppearance appearance) {
   final l10n = context.l10n;
   final backdrop = switch (appearance.backdrop) {

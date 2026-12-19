@@ -27,19 +27,19 @@ class _Inbox extends DsBotInboxController {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('论坛有原生入口，文件标题一致，搜索使用返回结果的 action', () {
+  test('The forum has a native entry point, file titles match, and search uses the action returned in the results', () {
     final forum = item('forum');
-    expect(forum.title, '论坛');
+    expect(forum.title, 'Forum');
     expect(forum.native!(null), isA<ForumHomePage>());
     expect(forum.web, isNull);
     final files = item('files');
-    expect(files.title, '文件');
+    expect(files.title, 'Files');
     expect(files.native!('s1'), isA<WorkspaceFilesPage>());
     expect(item('search').action, isNotNull);
     expect(item('search').native, isNull);
   });
 
-  test('只有引擎语音和网页版保留 web 入口', () {
+  test('Only engine voice and the web version retain the web entry point', () {
     final webIds = featureSections
         .expand((section) => section.items)
         .where((item) => item.web != null)
@@ -48,7 +48,7 @@ void main() {
     expect(webIds, {'voice-input', 'web'});
   });
 
-  testWidgets('DS Bot 徽标实时汇总未读，零隐藏，超过 99 封顶', (tester) async {
+  testWidgets('DS Bot badge aggregates unread in real time, hides zero, caps above 99', (tester) async {
     final inbox = _Inbox();
     final tile = FeatureTileFor(item: item('ds-bot'), tint: 2, onOpen: () {});
     await tester.pumpWidget(
@@ -82,7 +82,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('全部功能搜索结果返回首页并选中对应对话', (tester) async {
+  testWidgets('Full feature search results return to the home page and select the corresponding conversation', (tester) async {
     usePhoneSurface(tester);
     final backend = FakeContentSearch();
     await tester.pumpWidget(
@@ -101,12 +101,12 @@ void main() {
                   MaterialPageRoute<void>(
                     builder: (_) => AllFeaturesPage(
                       sections: [
-                        FeatureSection('主机与设置', [item('search')]),
+                        FeatureSection('Host & Settings', [item('search')]),
                       ],
                     ),
                   ),
                 ),
-                child: const Text('首页入口'),
+                child: const Text('Home entry'),
               ),
             ),
           ),
@@ -114,23 +114,23 @@ void main() {
       ),
     );
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.tap(find.text('首页入口'));
+    await tester.tap(find.text('Home entry'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('搜索对话'));
+    await tester.tap(find.text('Search chats'));
     await tester.pumpAndSettle();
     expect(find.byType(SessionSearchPage), findsOneWidget);
     expect(container.read(currentSessionProvider), 's1');
-    await tester.enterText(find.byType(TextField), '登录');
+    await tester.enterText(find.byType(TextField), 'Login');
     await tester.pump(SessionSearchController.debounce);
     await tester.pumpAndSettle();
-    final result = find.ancestor(of: find.text('登录页加上记住密码'), matching: find.byType(SearchResultTile));
+    final result = find.ancestor(of: find.text('Add Remember password to login page'), matching: find.byType(SearchResultTile));
     expect(result, findsOneWidget);
     await tester.tap(result);
     await tester.pumpAndSettle();
     expect(container.read(currentSessionProvider), 's2');
     expect(find.byType(SessionSearchPage), findsNothing);
     expect(find.byType(AllFeaturesPage), findsNothing);
-    expect(find.text('首页入口'), findsOneWidget);
+    expect(find.text('Home entry'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -138,7 +138,7 @@ void main() {
         await tester.enterText(find.byType(TextField), '  first-code#state  ');
         await tester.pump();
         expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '  first-code#state  ');
-        final firstConfirm = find.widgetWithText(FilledButton, '确定').hitTestable();
+        final firstConfirm = find.widgetWithText(FilledButton, 'Confirm').hitTestable();
         expect(firstConfirm, findsOneWidget);
         expect(tester.widget<FilledButton>(firstConfirm).onPressed, isNotNull);
         await tester.tap(firstConfirm);
@@ -160,7 +160,7 @@ void main() {
           expect(find.byKey(const ValueKey('starting')), findsOneWidget);
           expect(find.byKey(const ValueKey('prompt')), findsNothing, reason: 'the old prompt transition has ended');
         }
-        final currentConfirm = find.widgetWithText(FilledButton, '确定').hitTestable();
+        final currentConfirm = find.widgetWithText(FilledButton, 'Confirm').hitTestable();
         expect(currentConfirm.evaluate().length, lessThanOrEqualTo(1));
         if (currentConfirm.evaluate().isNotEmpty && tester.widget<FilledButton>(currentConfirm).onPressed != null) {
           await tester.tap(currentConfirm);
@@ -175,7 +175,7 @@ void main() {
         try {
           try {
             if (find.byType(SubscriptionLoginSheet).evaluate().isNotEmpty) {
-              final close = find.byTooltip('关闭').hitTestable();
+              final close = find.byTooltip('Close').hitTestable();
               expect(close, findsOneWidget);
               await tester.tap(close);
               await settle(tester);

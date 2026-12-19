@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../chat/support/harness.dart';
 import 'support.dart';
 
-const _quick = [UiQuickAction(label: '总结', action: UiSendAction('总结上面的对话'))];
+const _quick = [UiQuickAction(label: 'Summary', action: UiSendAction('Summarize the conversation above'))];
 
 Widget bed(FakeBridge bridge) => testApp(
   Scaffold(
@@ -62,7 +62,7 @@ void main() {
         't': 'data',
         'sub': bridge.socket.subOf('cost')!['sub'],
         'rev': '1',
-        'data': {'text': '本对话 ¥0.42 · 今日 ¥3.1'},
+        'data': {'text': 'This conversation ¥0.42 · Today ¥3.1'},
       });
       await pumpFrames(tester);
 
@@ -113,13 +113,13 @@ void main() {
       });
     await tester.pumpWidget(bed(bridge));
     await pumpFrames(tester);
-    final capsule = find.widgetWithText(ComposerCapsule, '译成英文');
+    final capsule = find.widgetWithText(ComposerCapsule, 'To English');
     final idle = tester.getRect(capsule);
-    final neighbour = tester.getRect(find.widgetWithText(ComposerCapsule, '打招呼'));
+    final neighbour = tester.getRect(find.widgetWithText(ComposerCapsule, 'Say hi'));
     await tester.tap(capsule);
     await pumpFrames(tester, 3);
     expect(tester.getRect(capsule), idle);
-    expect(tester.getRect(find.widgetWithText(ComposerCapsule, '打招呼')), neighbour, reason: 'nothing moves');
+    expect(tester.getRect(find.widgetWithText(ComposerCapsule, 'Say hi')), neighbour, reason: 'nothing moves');
     final ring = tester.getRect(find.byKey(const ValueKey('capsule-ring')));
     expectClose(ring.center.dx, idle.center.dx, 'ring centred across');
     expectClose(ring.center.dy, idle.center.dy, 'ring centred down');
@@ -134,12 +134,12 @@ void main() {
     bridge.views['dsh-go-example-usage/usage'] = const DshGoView(
       pkg: 'dsh-go-example-usage',
       id: 'usage',
-      view: {'type': 'metric', 'label': '本对话', 'value': '¥0.42'},
+      view: {'type': 'metric', 'label': 'This conversation', 'value': '¥0.42'},
     );
     await tester.pumpWidget(
       testApp(
         const NativePanelPage(
-          panel: NativePanel(package: 'dsh-go-example-usage', id: 'usage', title: '用量', placement: {'features'}),
+          panel: NativePanel(package: 'dsh-go-example-usage', id: 'usage', title: 'Usage', placement: {'features'}),
         ),
         overrides: nativeOverrides(bridge),
       ),

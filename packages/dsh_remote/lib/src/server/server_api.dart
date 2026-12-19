@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
 // REST client for a ds-harness-remote Server (`/api/v1/*`).
@@ -13,7 +13,7 @@ import '../util/bytes.dart';
 
 part 'gateway.dart';
 
-/// Default hosted Server (李国宝's deployment).
+/// Default hosted Server (Li Guobao's deployment).
 final Uri defaultRemoteServer = Uri.parse('https://dsh.r2049.cn');
 
 /// Normalizes a user-entered Server address to an origin without a trailing
@@ -325,7 +325,7 @@ class RemoteServerApi {
       if (error.status != 404) rethrow;
       final legacy = <OAuthProvider>[];
       for (final (id, name, status, start) in const [
-        ('zhihu', '知乎', '/api/v1/auth/oauth/status', '/api/v1/auth/oauth/start'),
+        ('zhihu', 'Zhihu', '/api/v1/auth/oauth/status', '/api/v1/auth/oauth/start'),
         ('github', 'GitHub', '/api/v1/auth/oauth/github/status', '/api/v1/auth/oauth/github/start'),
       ]) {
         try {

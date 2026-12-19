@@ -1,4 +1,4 @@
-// The download page: DSH Go, the latest build and the routes it can be
+// The download page: KH Go, the latest build and the routes it can be
 // fetched from (docs/design/sharing.md).
 //
 //  - key mode, /beta: an access key in; /beta/api/unlock answers with the
@@ -53,43 +53,43 @@ interface Text {
 const TEXT: Record<Lang, Text> = {
   zh: {
     htmlLang: 'zh-CN',
-    title: { key: 'DSH Go 内测', public: '下载 DSH Go' },
-    tag: { key: '内测', public: '公测' },
-    slogan: '随时随刻，想go就Go！',
-    pitch: ['手机上直接跑 DeepSeek Harness，', '也能遥控电脑上的那一个。'],
-    key: '密钥',
-    unlock: '获取安装包',
-    checking: '正在验证…',
-    invalid: '密钥无效',
-    busy: '尝试太频繁，请过几分钟再试',
-    empty: '请输入密钥',
-    none: '暂时没有可下载的版本',
-    offline: '网络不通，请重试',
-    routes: '下载线路',
-    route: { cn: '国内线路', global: '海外线路', github: 'GitHub' },
-    caption: { cn: '香港节点，国内直连更快', global: 'Cloudflare 全球加速', github: 'GitHub Releases，国内可能较慢' },
-    download: '下载安装包',
-    version: '版本',
-    size: '大小',
-    date: '发布日期',
-    same: '各线路相同',
-    install: '安装',
-    steps: ['下载完成后，点开安装包', '按提示允许浏览器「安装未知应用」', '需要 Android 8.0 或以上'],
-    notes: '更新内容',
-    openInBrowser: '点右上角 ···，选「在浏览器打开」',
-    footer: '社区作品，非 DeepSeek 官方应用',
+    title: { key: 'KH Go Beta', public: 'Download KH Go' },
+    tag: { key: 'Closed beta', public: 'Open beta' },
+    slogan: 'Any time, Go whenever you want!',
+    pitch: ['Run KH Go directly on your phone,', 'It can also remotely control the one on the computer.'],
+    key: 'Key',
+    unlock: 'Get installer',
+    checking: 'Verifying...',
+    invalid: 'Invalid key',
+    busy: 'Too many attempts. Please try again in a few minutes.',
+    empty: 'Please enter key',
+    none: 'No downloadable version for now',
+    offline: 'Network unavailable, please retry',
+    routes: 'Download route',
+    route: { cn: 'Domestic route', global: 'Overseas route', github: 'GitHub' },
+    caption: { cn: 'Hong Kong node, faster direct connection within mainland China', global: 'Cloudflare global acceleration', github: 'GitHub Releases; may be slow in China' },
+    download: 'Download installer',
+    version: 'Version',
+    size: 'Size',
+    date: 'Release date',
+    same: 'Same for all routes',
+    install: 'Install',
+    steps: ['After downloading, open the installer package', 'Follow the prompt to allow the browser to "Install unknown apps"', 'Requires Android 8.0 or later'],
+    notes: 'Update content',
+    openInBrowser: 'Tap ··· in the top right and select "Open in browser"',
+    footer: 'Community work, not an official DeepSeek app',
     privacy:
-      '隐私：我们只统计下载和更新检查的次数（含线路、版本、国家/地区），设备数用每天更换、无法还原的哈希估算。' +
-      'App 的匿名使用统计只含版本、系统及厂商系统版本、厂商和机型、语言、运行方式、各功能使用次数和模型回复报告的 token 数，以随机安装编号区分设备，可在 App 里关闭。' +
-      '这些统计记录里没有 IP，也不收集账号、对话和文件。',
+      'Privacy: we only count downloads and update checks (including channel, version, country/region); device counts are estimated with hashes that change daily and cannot be reversed.' +
+      'App\'s anonymous usage statistics include only the version, system and vendor system version, vendor and model, language, execution mode, usage count of each feature, and the token count reported in model replies. Devices are distinguished by a random installation ID; this can be turned off in the app.' +
+      'These statistics records contain no IPs, and accounts, conversations, and files are not collected.',
     other: { lang: 'en', label: 'English' },
   },
   en: {
     htmlLang: 'en',
-    title: { key: 'DSH Go beta', public: 'Download DSH Go' },
+    title: { key: 'KH Go beta', public: 'Download KH Go' },
     tag: { key: 'Beta', public: 'Public beta' },
     slogan: 'Anytime, anywhere. Just Go!',
-    pitch: ['Run DeepSeek Harness on your phone,', 'or drive the one on your computer.'],
+    pitch: ['Run KH Go on your phone,', 'or drive the one on your computer.'],
     key: 'Access key',
     unlock: 'Get the app',
     checking: 'Checking…',
@@ -116,7 +116,7 @@ const TEXT: Record<Lang, Text> = {
       'with a one-way hash that changes daily. The app\'s anonymous usage stats hold only its version, Android version, ' +
       'maker, model, the maker\'s system version, language, engine mode, feature counts and the token counts model replies report, tell devices apart by a random install ID, and can be turned ' +
       'off in the app. These records hold no IP addresses, and we never collect accounts, chats or files.',
-    other: { lang: 'zh', label: '中文' },
+    other: { lang: 'zh', label: 'Chinese' },
   },
 };
 
@@ -151,7 +151,7 @@ function hero(t: Text, mode: Mode): string {
   return `
   <header class="hero">
     ${ICON}
-    <h1>DSH Go<span class="tag">${t.tag[mode]}</span></h1>
+    <h1>KH Go<span class="tag">${t.tag[mode]}</span></h1>
     <p class="slogan">${t.slogan}</p>
     <p class="pitch">${t.pitch.map((p) => `<span>${p}</span>`).join(t.htmlLang === 'en' ? ' ' : '')}</p>
   </header>`;

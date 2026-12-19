@@ -116,7 +116,7 @@ void main() {
       expect(bridge.polls, 1);
       await tester.enterText(find.byType(TextField), 'first-code');
       await tester.pump();
-      final confirm = find.widgetWithText(FilledButton, '确定').hitTestable();
+      final confirm = find.widgetWithText(FilledButton, 'Confirm').hitTestable();
       expect(confirm, findsOneWidget);
       expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
       await tester.tap(confirm);
@@ -140,7 +140,7 @@ void main() {
         try {
           await tester.pump();
           if (find.byType(SubscriptionLoginSheet).evaluate().isNotEmpty) {
-            final close = find.byTooltip('关闭').hitTestable();
+            final close = find.byTooltip('Close').hitTestable();
             expect(close, findsOneWidget);
             await tester.tap(close);
             await settle(tester);

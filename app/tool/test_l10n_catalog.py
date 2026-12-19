@@ -17,34 +17,32 @@ class RepositoryFixture(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.parts = self.root / 'app/lib/l10n/parts'
         self.parts.mkdir(parents=True)
-        self.write_area('common', {'title': '标题', 'count': '{n} 项',
-                                  '@count': {'placeholders': {'n': {'type': 'int'}}}},
-                        {'title': 'Title', 'count': '{n} items'})
+        self.write_area('common', {'title': 'Title', 'count': '{n} items',
+                                  '@count': {'placeholders': {'n': {'type': 'int'}}}})
 
-    def write_area(self, area, zh, en):
-        for lang, data in [('zh', zh), ('en', en)]:
-            (self.parts / f'{area}_{lang}.arb').write_text(
-                json.dumps(data, ensure_ascii=False), encoding='utf-8')
+    def write_area(self, area, en):
+        (self.parts / f'{area}_en.arb').write_text(
+            json.dumps(en, ensure_ascii=False), encoding='utf-8')
 
     def state(self, snapshot, entries):
         records = {}
         for key, text, review, locked in entries:
             records[key] = {'text': text, 'sourceHash': snapshot['entries'][key]['sourceHash'],
                             'translationHash': catalog.canonical_hash(text), 'review': review, 'locked': locked}
-        return {'format': 'dsh-go-i18n-translations', 'schemaVersion': 1, 'locale': 'ru', 'entries': records}
+        return {'format': 'kh-go-i18n-translations', 'schemaVersion': 1, 'locale': 'ru', 'entries': records}
 
 
 class FingerprintTest(RepositoryFixture):
     def test_hash_is_independent_of_json_member_order(self):
-        left = {'area': 'common', 'zh': '标题', 'en': 'Title', 'metadata': {}}
-        right = {'metadata': {}, 'en': 'Title', 'zh': '标题', 'area': 'common'}
+        left = {'area': 'common', 'en': 'Title', 'metadata': {}}
+        right = {'metadata': {}, 'en': 'Title', 'area': 'common'}
         self.assertEqual(catalog.canonical_hash(left), catalog.canonical_hash(right))
         self.assertNotEqual(catalog.canonical_hash('Отмена'), catalog.canonical_hash('Cancel'))
 
     def test_all_context_fields_change_the_source_hash(self):
         before = catalog.build_snapshot(self.root)['entries']['title']
-        payload = {key: before[key] for key in ('area', 'zh', 'en', 'metadata')}
-        for field, value in [('area', 'moved'), ('zh', '标题二'), ('en', 'New title'),
+        payload = {key: before[key] for key in ('area', 'en', 'metadata')}
+        for field, value in [('area', 'moved'), ('en', 'New title'),
                              ('metadata', {'description': 'A changed context'})]:
             with self.subTest(field=field):
                 changed = {**payload, field: value}
@@ -52,21 +50,20 @@ class FingerprintTest(RepositoryFixture):
 
     def test_metrics_are_characters_and_whitespace_words(self):
         snapshot = catalog.build_snapshot(self.root)
-        self.assertEqual(snapshot['metrics'], {'keys': 2, 'zhCharacters': 7,
-                                              'enCharacters': 14, 'enWhitespaceWords': 3})
+        self.assertEqual(snapshot['metrics'], {'keys': 2, 'enCharacters': 14, 'enWhitespaceWords': 3})
         self.assertEqual(catalog.validate_snapshot(snapshot), snapshot)
 
-    def test_missing_pair_duplicate_area_and_bad_metadata_are_rejected(self):
+    def test_missing_source_duplicate_area_and_bad_metadata_are_rejected(self):
         (self.parts / 'common_en.arb').unlink()
-        with self.assertRaisesRegex(catalog.CatalogError, 'missing en'):
+        with self.assertRaisesRegex(catalog.CatalogError, 'source catalog is empty'):
             catalog.build_snapshot(self.root)
-        self.write_area('common', {'title': '标题'}, {'title': 'Title'})
-        self.write_area('second', {'title': '重复'}, {'title': 'Duplicate'})
+        self.write_area('common', {'title': 'Title'})
+        self.write_area('second', {'title': 'Duplicate'})
         with self.assertRaisesRegex(catalog.CatalogError, 'duplicate message across areas'):
             catalog.build_snapshot(self.root)
         for path in self.parts.glob('second_*.arb'):
             path.unlink()
-        self.write_area('common', {'title': '标题', '@title': {'placeholders': []}}, {'title': 'Title'})
+        self.write_area('common', {'title': 'Title', '@title': {'placeholders': []}})
         with self.assertRaisesRegex(catalog.CatalogError, 'placeholders must map'):
             catalog.build_snapshot(self.root)
 
@@ -89,12 +86,10 @@ class FingerprintTest(RepositoryFixture):
 
 class TranslationPlanTest(RepositoryFixture):
     def test_diff_has_all_four_categories_and_preserves_retired_text(self):
-        self.write_area('common', {'same': '相同', 'changed': '原始', 'removed': '移除'},
-                        {'same': 'Same', 'changed': 'Before', 'removed': 'Removed'})
+        self.write_area('common', {'same': 'Same', 'changed': 'Before', 'removed': 'Removed'})
         previous = catalog.build_snapshot(self.root)
         state = self.state(previous, [('removed', 'Сохранить перевод', 'human-reviewed', True)])
-        self.write_area('common', {'same': '相同', 'changed': '更新', 'added': '新增'},
-                        {'same': 'Same', 'changed': 'After', 'added': 'Added'})
+        self.write_area('common', {'same': 'Same', 'changed': 'After', 'added': 'Added'})
         current = catalog.build_snapshot(self.root)
         plan = catalog.make_plan(current, previous, 'ru', state)
         self.assertEqual(plan['sourceDiff'], {'new': ['added'], 'changed': ['changed'],
@@ -108,8 +103,7 @@ class TranslationPlanTest(RepositoryFixture):
         state = self.state(previous, [('title', 'Ручной заголовок', 'human-reviewed', False),
                                       ('count', '{n} пунктов', 'ai-draft', True)])
         original_state = copy.deepcopy(state)
-        self.write_area('common', {'title': '新标题', 'count': '有 {n} 项'},
-                        {'title': 'New title', 'count': 'There are {n} items'})
+        self.write_area('common', {'title': 'New title', 'count': 'There are {n} items'})
         current = catalog.build_snapshot(self.root)
         plan = catalog.make_plan(current, previous, 'ru', state)
         self.assertEqual(plan['translationQueue'], [])
@@ -125,9 +119,8 @@ class TranslationPlanTest(RepositoryFixture):
         previous = catalog.build_snapshot(self.root)
         state = self.state(previous, [('title', 'Черновик', 'ai-draft', False),
                                       ('count', '{n} элементов', 'ai-draft', False)])
-        self.write_area('common', {'title': '新标题', 'count': '{n} 项',
-                                  '@count': {'placeholders': {'n': {'type': 'int'}}}},
-                        {'title': 'New title', 'count': '{n} items'})
+        self.write_area('common', {'title': 'New title', 'count': '{n} items',
+                                  '@count': {'placeholders': {'n': {'type': 'int'}}}})
         current = catalog.build_snapshot(self.root)
         plan = catalog.make_plan(current, previous, 'ru', state)
         self.assertEqual([item['key'] for item in plan['translationQueue']], ['title'])
@@ -146,7 +139,7 @@ class TranslationPlanTest(RepositoryFixture):
         snapshot = catalog.build_snapshot(self.root)
         state = self.state(snapshot, [('title', 'Заголовок', 'ai-draft', False)])
         state['entries']['unknown'] = state['entries'].pop('title')
-        with self.assertRaisesRegex(catalog.CatalogError, 'absent from both source catalogs'):
+        with self.assertRaisesRegex(catalog.CatalogError, 'absent from the source catalog'):
             catalog.make_plan(snapshot, snapshot, 'ru', state)
 
     def test_changed_translation_cannot_reuse_its_review_hash(self):

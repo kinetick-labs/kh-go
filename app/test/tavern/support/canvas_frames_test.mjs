@@ -13,7 +13,7 @@ const turn = () => new Promise((resolve) => setTimeout(resolve, 0));
 function canvas() {
   const messages = Array.from({ length: 5 }, (_, id) => ({
     ref: { chatId: 'chat', nodeId: 'node-' + id }, messageId: id,
-    name: '角色', role: 'assistant', message: '正文' + id, data: { stat_data: { text: '楼' + id, flags: [id] } },
+    name: 'Character', role: 'assistant', message: 'Body' + id, data: { stat_data: { text: 'Building' + id, flags: [id] } },
   }));
   const chat = { children: [], addEventListener() {}, querySelectorAll: () => [] };
   const host = {
@@ -35,7 +35,7 @@ function canvas() {
   };
   host.window = host;
   vm.runInNewContext(script, host);
-  host.dsh.setPersonas({ list: [{ id: 'persona', name: '读者' }], current: 'persona' });
+  host.dsh.setPersonas({ list: [{ id: 'persona', name: 'Reader' }], current: 'persona' });
   host.dsh.render([]);
   return { host, messages };
 }
@@ -98,10 +98,10 @@ test('worldbook bindings keep their directory names on the host and its front en
   expectBindings([], null, []);
   const all = { scope: 'global', additional: [embedded, missing, standalone] };
   const card = { scope: 'character', targetId: 'host-character', primary: standalone, additional: [embedded] };
-  deliver([{ ref: standalone, name: '同名书' }, { ref: embedded, displayName: '同名书' }], [all, card]);
-  expectBindings(['同名书', '同名书'], '同名书', ['同名书']);
-  deliver([{ ref: standalone, name: '改名' }, { ref: embedded, displayName: '内嵌书' }], [all, card]);
-  expectBindings(['内嵌书', '改名'], '改名', ['内嵌书']);
+  deliver([{ ref: standalone, name: 'Book with same name' }, { ref: embedded, displayName: 'Book with same name' }], [all, card]);
+  expectBindings(['Book with same name', 'Book with same name'], 'Book with same name', ['Book with same name']);
+  deliver([{ ref: standalone, name: 'Rename' }, { ref: embedded, displayName: 'Embedded book' }], [all, card]);
+  expectBindings(['Embedded book', 'Rename'], 'Rename', ['Embedded book']);
   deliver([], [all, card]);
   expectBindings([], null, []);
 });
@@ -129,31 +129,31 @@ test('five independent front ends read and update their own floor after ready, a
   await turn();
   function expected(id, text) { return ['TH-message--' + id + '--0', text, text, text].join('|'); }
   for (const [id, row] of rows.entries()) {
-    assert.equal(row.app.textContent, expected(id, '楼' + id));
+    assert.equal(row.app.textContent, expected(id, 'Building' + id));
     assert.equal(row.spinner.hidden, true);
     assert.equal(row.frame.style.height, '64px');
     const w = row.child, combined = w.TavernHelper.getAllVariables();
     assert.deepEqual(JSON.parse(JSON.stringify(combined.stat_data)), {
-      global: true, character: true, chat: true, text: '楼' + id, flags: [id],
+      global: true, character: true, chat: true, text: 'Building' + id, flags: [id],
     });
     combined.stat_data.text = 'local';
-    assert.equal(w.getAllVariables().stat_data.text, '楼' + id);
-    assert.equal(w.name1, '读者');
+    assert.equal(w.getAllVariables().stat_data.text, 'Building' + id);
+    assert.equal(w.name1, 'Reader');
     assert.equal(w.name2, host.SillyTavern.name2);
     assert.equal(w.getContext(), w.SillyTavern.getContext());
-    assert.equal(w.getContext().chat[id].mes, '正文' + id);
-    assert.equal(w.getChatMessages(id)[0].message, '正文' + id);
+    assert.equal(w.getContext().chat[id].mes, 'Body' + id);
+    assert.equal(w.getChatMessages(id)[0].message, 'Body' + id);
   }
   rows[1].events.dispatchEvent(new Event('pagehide'));
   host.dsh.scripts.deliver({ kind: 'cache', seq: 1, delta: {
     baseRevision: 'r1', newRevision: 'r1', variables: messages.map((m) => ({
-      target: { scope: 'message', messageRef: m.ref }, value: { stat_data: { text: '更新' + m.messageId } },
+      target: { scope: 'message', messageRef: m.ref }, value: { stat_data: { text: 'Update' + m.messageId } },
     })),
   } });
   await host.eventEmit('changed');
   await host.eventEmit('st-changed');
   for (const [id, row] of rows.entries()) {
-    assert.equal(row.app.textContent, expected(id, (id === 1 ? '楼' : '更新') + id));
+    assert.equal(row.app.textContent, expected(id, (id === 1 ? 'Building' : 'Update') + id));
   }
 });
 

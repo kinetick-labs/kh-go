@@ -41,10 +41,10 @@ from build_number import MAX_VERSION_CODE, decode
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FLAVORS = ("arm64", "x64")
 FLAVOR_ABI = {"arm64": "arm64-v8a", "x64": "x86_64"}
-CHANNEL_PACKAGES = {"release": "io.github.ccch1mneyyy.dsh_app", "run": "io.github.ccch1mneyyy.dsh_app.run"}
-CHANNEL_PREFIX = {"release": "dsh-go", "run": "dsh-run"}
-CHANNEL_TITLE = {"release": "DSH Go", "run": "DSH Run"}
-REPO = "ccch1mneyyy/dsh-go"
+CHANNEL_PACKAGES = {"release": "com.kineticklabs.khgo", "run": "com.kineticklabs.khgo.run"}
+CHANNEL_PREFIX = {"release": "kh-go", "run": "kh-run"}
+CHANNEL_TITLE = {"release": "KH Go", "run": "KH Go Run"}
+REPO = "kinetick-labs/kh-go"
 VERSION_RE = re.compile(r"^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:\+(\d+))?$")
 BADGING_RE = re.compile(r"^package: .*?\bversionCode='(\d*)' versionName='([^']*)'", re.MULTILINE)
 PACKAGE_RE = re.compile(r"^package: .*?\bname='([^']*)'", re.MULTILINE)
@@ -157,7 +157,7 @@ def gh(*args: str) -> str:
 
 def previous_releases(tag: str, count: int) -> list[str]:
     """The tags of the [count] newest published releases other than [tag]. A stable release
-    patches from stable ones only: pre-releases (the DSH Run line among them) ship other APKs."""
+    patches from stable ones only: pre-releases (the KH Go Run line among them) ship other APKs."""
     releases = json.loads(
         gh("release", "list", "--exclude-drafts", "--limit", "50", "--json", "tagName,publishedAt,isPrerelease")
     )
@@ -179,7 +179,7 @@ def listed(sums: pathlib.Path, name: str) -> str | None:
 def published_apk(tag: str, cache: pathlib.Path) -> pathlib.Path:
     """[tag]'s arm64 APK from its GitHub release, kept in [cache], as the
     release's SHA256SUMS says it is."""
-    name = f"dsh-go-{tag.removeprefix('v')}-arm64.apk"
+    name = f"kh-go-{tag.removeprefix('v')}-arm64.apk"
     apk, sums = cache / tag / name, cache / tag / "SHA256SUMS"
     if not (apk.is_file() and listed(sums, name) == sha256(apk)):
         gh("release", "download", tag, "--pattern", name, "--pattern", "SHA256SUMS", "--dir", str(cache / tag), "--clobber")
@@ -211,7 +211,7 @@ def patch_from(
     name: str,
     out: pathlib.Path,
     *,
-    prefix: str = "dsh-go",
+    prefix: str = "kh-go",
     from_label: str | None = None,
 ) -> dict | None:
     """The patch from [old] (version X.Y.Z+N) to the arm64 APK [new] of
@@ -251,10 +251,10 @@ def unique_delta_labels(bases: list[tuple[pathlib.Path, str, int, str]]) -> list
 
 
 def cached_run_apks(cache: pathlib.Path, current_sha: str, count: int) -> list[pathlib.Path]:
-    """Up to [count] newest cached DSH Run arm64 APKs excluding [current_sha]."""
+    """Up to [count] newest cached KH Go Run arm64 APKs excluding [current_sha]."""
     if count <= 0 or not cache.is_dir():
         return []
-    candidates = sorted(cache.glob("dsh-run-*-arm64.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
+    candidates = sorted(cache.glob("kh-run-*-arm64.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
     out = []
     seen = {current_sha}
     for path in candidates:
@@ -273,7 +273,7 @@ def remember_run_apk(cache: pathlib.Path, apk_path: pathlib.Path, *, keep: int =
     dest = cache / apk_path.name
     if dest.resolve() != apk_path.resolve():
         shutil.copyfile(apk_path, dest)
-    existing = sorted(cache.glob("dsh-run-*-arm64.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
+    existing = sorted(cache.glob("kh-run-*-arm64.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
     for stale in existing[keep:]:
         stale.unlink(missing_ok=True)
 
@@ -284,7 +284,7 @@ def main() -> None:
         "--channel",
         choices=("release", "run"),
         default="release",
-        help="release (DSH Go, default) or run (standalone DSH Run preview track)",
+        help="release (KH Go, default) or run (standalone KH Go Run preview track)",
     )
     parser.add_argument(
         "--version",
@@ -471,7 +471,7 @@ def main() -> None:
         print(f"\nCF_TOKEN_FILE=<file> services/share-worker/scripts/publish-release.sh {args.out} --run")
     else:
         notes = f" --notes-file {args.notes}" if args.notes else ""
-        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'DSH Go {name}'{notes}")
+        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'KH Go {name}'{notes}")
 
 
 if __name__ == "__main__":

@@ -250,7 +250,7 @@ void main() {
     final client = await connect();
     final account = (await client.listConnectorAccounts())!.single;
     expect(account.key, 'mcp:example');
-    expect(account.status!.resolve('zh'), '等待授权');
+    expect(account.status!.resolve('zh'), 'Waiting for authorization');
     expect(account.operationId, 'op-1');
     expect(account.authorizationUrl, 'https://example.invalid/authorize?state=fixture');
     expect(account.display['buttons'], isNotEmpty);
@@ -519,20 +519,20 @@ const _managedServers = [
 const _account = {
   'key': 'mcp:example',
   'copy': {
-    'title': {'zh': '连接器', 'en': 'Connector'},
-    'hint': {'zh': '授权', 'en': 'Authorize'},
+    'title': {'zh': 'Connector', 'en': 'Connector'},
+    'hint': {'zh': 'Authorize', 'en': 'Authorize'},
     'activation': {
-      'title': {'zh': '连接', 'en': 'Connect'},
-      'body': {'zh': '请授权', 'en': 'Please authorize'},
-      'connect': {'zh': '继续', 'en': 'Continue'},
+      'title': {'zh': 'Connect', 'en': 'Connect'},
+      'body': {'zh': 'Please authorize', 'en': 'Please authorize'},
+      'connect': {'zh': 'Continue', 'en': 'Continue'},
     },
   },
   'display': {
     'phase': 'connecting',
-    'status': {'zh': '等待授权', 'en': 'Waiting for authorization'},
+    'status': {'zh': 'Waiting for authorization', 'en': 'Waiting for authorization'},
     'buttons': [
       {
-        'label': {'zh': '取消', 'en': 'Cancel'},
+        'label': {'zh': 'Cancel', 'en': 'Cancel'},
         'command': {'kind': 'cancel'},
       },
     ],

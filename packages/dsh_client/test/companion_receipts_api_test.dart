@@ -95,13 +95,13 @@ void main() {
         'v': 1,
         'hostStoreId': 'original-store',
         'folderRef': 'picked-folder',
-        'name': '票据.PDF',
+        'name': 'ticket.PDF',
         'kind': 'host.receipts_to_sheet',
       });
-      return _json(request, {...receiptBindings()[2], 'displayName': '票据.PDF'}, status: 201);
+      return _json(request, {...receiptBindings()[2], 'displayName': 'ticket.PDF'}, status: 201);
     };
     expect(
-      (await client.bindCompanionReceiptInput(capability, folderRef: 'picked-folder', name: '票据.PDF'))['mediaType'],
+      (await client.bindCompanionReceiptInput(capability, folderRef: 'picked-folder', name: 'ticket.PDF'))['mediaType'],
       'application/pdf',
     );
     expect(requests.map((request) => request.uri.path), ['$_path/capabilities', '$_path/inputs']);
@@ -247,7 +247,7 @@ void main() {
         sessionId: 'light:room',
         role: 'user',
         scope: 'real',
-        text: '把四张原票整理成新表，离开也继续。',
+        text: 'Organize the four original tickets into a new table; continue even after leaving.',
         saidAtUtc: receiptTime,
         offsetMinutes: 480,
       );
@@ -369,7 +369,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: '这四张已选原票帮我新建差旅小表，离开也继续。',
+        text: 'Create a small travel table from these four selected original tickets for me, and continue even after leaving.',
         saidAtUtc: now,
         offsetMinutes: 0,
       );
@@ -432,7 +432,7 @@ void main() {
         sessionId: origin['sourceSessionId']! as String,
         role: 'user',
         scope: 'real',
-        text: '已经有表，再改一个名字。',
+        text: 'A table already exists; change another name.',
         saidAtUtc: now,
         offsetMinutes: 0,
       );
@@ -508,7 +508,7 @@ void main() {
             sessionId: origin['sourceSessionId']! as String,
             role: 'user',
             scope: 'real',
-            text: '四张原票，新建表格，离开继续。',
+            text: 'Four original tickets, create a new table, leave to continue.',
             saidAtUtc: now,
             offsetMinutes: 0,
           );
@@ -694,7 +694,7 @@ void main() {
             sessionId: origin['sourceSessionId']! as String,
             role: 'user',
             scope: 'real',
-            text: '这四份票据，新建一张表，离开继续。',
+            text: 'Create a new table from these four receipts; continue after leaving.',
             saidAtUtc: now,
             offsetMinutes: 0,
           );
@@ -820,7 +820,7 @@ void main() {
               sessionId: origin['sourceSessionId']! as String,
               role: 'user',
               scope: 'real',
-              text: '再改一个表名。',
+              text: 'Change another table name.',
               saidAtUtc: now,
               offsetMinutes: 0,
             );
@@ -870,7 +870,7 @@ void main() {
         sessionId: 'light:room',
         role: 'user',
         scope: 'real',
-        text: '请新建差旅小表。',
+        text: 'Please create a new travel table.',
         saidAtUtc: receiptTime,
         offsetMinutes: 480,
       );

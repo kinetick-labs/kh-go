@@ -1,4 +1,4 @@
-// 图片快捷方式: the bitmap puts the crop in the launcher's visible middle, the sheet picks,
+// Image shortcut: the bitmap puts the crop in the launcher's visible middle, the sheet picks,
 // asks the launcher, says what happens next, and closes when the launcher reports the shortcut
 // added. Goldens:
 //
@@ -168,30 +168,30 @@ void main() {
       await open(tester, pick: false);
       final add = tester.widget<FilledButton>(find.byKey(const ValueKey('shortcut-add')));
       expect(add.onPressed, isNull);
-      expect(find.text('选择图片'), findsOneWidget);
+      expect(find.text('Choose a picture'), findsOneWidget);
       // The honest note is always there.
-      expect(find.textContaining('部分桌面会在它的角上加一个小标'), findsOneWidget);
+      expect(find.textContaining('Some home screens put a small badge on its corner'), findsOneWidget);
     });
 
     testWidgets('pick, name, add: the launcher is asked; what to do if no dialog shows', (tester) async {
       await open(tester);
-      expect(find.text('拖动或双指缩放'), findsOneWidget);
-      await tester.enterText(find.byKey(const ValueKey('shortcut-name')), '我的助手');
+      expect(find.text('Drag or pinch to fit'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('shortcut-name')), 'My assistant');
       await tester.tap(find.byKey(const ValueKey('shortcut-add')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
-      expect(channel.pins.single.$1, '我的助手');
+      expect(channel.pins.single.$1, 'My assistant');
       // A 432 px PNG.
       final png = channel.pins.single.$2;
       expect(png.sublist(1, 4), 'PNG'.codeUnits);
-      expect(find.text('在弹出的窗口里确认'), findsOneWidget);
+      expect(find.text('Confirm in the dialog that appears'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('shortcut-settings')));
       expect(channel.settings, 1);
       // The launcher reports it added: the sheet closes and says so.
       channel.reportPinned();
       await tester.pumpAndSettle();
       expect(find.byType(IconShortcutSheet), findsNothing);
-      expect(find.text('已添加到桌面'), findsOneWidget);
+      expect(find.text('Added to your home screen'), findsOneWidget);
     });
 
     testWidgets('a launcher without pinned shortcuts says so', (tester) async {
@@ -200,8 +200,8 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('shortcut-add')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
-      expect(find.text('这个桌面不支持添加快捷方式'), findsOneWidget);
-      expect(find.text('在弹出的窗口里确认'), findsNothing);
+      expect(find.text('This home screen doesn’t take shortcuts'), findsOneWidget);
+      expect(find.text('Confirm in the dialog that appears'), findsNothing);
     });
 
     testWidgets('the well is centred and square', (tester) async {

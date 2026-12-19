@@ -7,28 +7,28 @@ import 'package:flutter/material.dart';
 import 'accent.dart';
 import 'palette.dart';
 
-/// re_highlight 的 scope → TextStyle 映射("Mist" 主题,深浅两套)。
+/// re_highlight's scope → TextStyle mapping ("Mist" theme, light and dark sets).
 ///
-/// 键名对应 highlight.js scope(无 `hljs-` 前缀)。
+/// Keys correspond to highlight.js scopes (without the `hljs-` prefix).
 ///
-/// 方向:**安静的彩色**。每个角色一个色相、彩度 0.09–0.13(Xcode / GitHub
-/// 主题约 0.2),明度统一到对代码井 ≥ 4.5,所以没有哪一类 token 特别跳:
+/// Direction: **quietly colorful**. One hue per role, chroma 0.09–0.13 (Xcode / GitHub
+/// theme about 0.2), lightness unified to ≥ 4.5 against code wells, so no token type stands out:
 ///
-/// | 角色 | 色相 | 浅色 | 深色 |
+/// | Role | Hue | Light | Dark |
 /// |---|---|---|---|
-/// | keyword | 紫 300° | #6A499B | #C4ACF2 |
-/// | string | 绿 150° | #336F43 | #97D2A2 |
-/// | number / literal | 琥珀 62° | #90561A | #F2BB8A |
-/// | comment(斜体) | 灰蓝 | #636975 | #868C97 |
-/// | function / title | 蓝 258° | #2C5CA3 | #95BDF8 |
-/// | type / class / built_in | 青 205° | #006E77 | #85CFD8 |
-/// | attr / property | 玫 15° | #97464F | #ECA4A9 |
-/// | meta / 装饰器 | 土 80° | #726042 | #BFAF95 |
+/// | keyword | purple 300° | #6A499B | #C4ACF2 |
+/// | string | Green 150° | #336F43 | #97D2A2 |
+/// | number / literal | Amber 62° | #90561A | #F2BB8A |
+/// | comment (italic) | gray-blue | #636975 | #868C97 |
+/// | function / title | Blue 258° | #2C5CA3 | #95BDF8 |
+/// | type / class / built_in | Cyan 205° | #006E77 | #85CFD8 |
+/// | attr / property | Rose 15° | #97464F | #ECA4A9 |
+/// | meta / decorator | earth 80° | #726042 | #BFAF95 |
 ///
-/// 变量、参数、标点不上色(或只用次级文字色)—— 满屏彩色是噪音。
+/// Variables, parameters, and punctuation are not colored (or use only secondary text color) — a screen full of color is noise.
 ///
-/// 角色色相是语义,不随配色变;正文、注释、标点这几格中性色跟 [accent]
-/// 的中性色走(同明度,对代码井的对比度不变)。
+/// Character hue is semantic and does not change with the palette; the neutral cells for body text, comments, and punctuation follow [accent]
+/// neutral color route (same lightness, code well contrast unchanged).
 ///
 /// A theme pack's [syntax] colours replace the role colours they name; each
 /// scope keeps its own italics, weight and underline.

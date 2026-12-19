@@ -1,4 +1,4 @@
-// 投稿: send one of your own pixel pets, or the companion you have now, to
+// Submit: send one of your own pixel pets, or the companion you have now, to
 // the workshop for review (docs/design/workshop.md).
 //
 // A form page that is a different step depending on what the state layer says, in this order:
@@ -80,7 +80,7 @@ class WorkshopPublishPage extends ConsumerStatefulWidget {
 
 class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
   /// The account session whose unfinished submission this page already asked
-  /// about, so one session is asked once and a failure waits for 「重试」.
+  /// about, so one session is asked once and a failure waits for "Retry".
   Object? _restoreAsked;
 
   /// A finished submission that was already there when the page opened: the
@@ -91,7 +91,7 @@ class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
   /// the same one.
   String? _feltAccepted;
 
-  /// Looking at the form again after the pack was made (「修改资料」).
+  /// Looking at the form again after the pack was made ( "Edit profile").
   bool _editing = false;
 
   /// A new form (and new text fields) for every source picked.
@@ -117,7 +117,7 @@ class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
     super.initState();
     final publish = ref.read(workshopPublishProvider);
     // An offer left from an earlier visit is not asked about out of nowhere:
-    // 「放下这条记录」 gets a fresh one.
+    //  "Put down this record"  gets a fresh one.
     _letGoAsked = publish.abandonOffer;
     final status = publish.result?.status;
     if (publish.phase == WorkshopPublishPhase.complete &&
@@ -338,7 +338,7 @@ class _WorkshopPublishPageState extends ConsumerState<WorkshopPublishPage> {
     if (mounted) workshopPublishNoticeDeclined(context, ref.read(workshopPublishProvider), before);
   }
 
-  /// Asks about [offer] and, on 「放下记录」, hands the same object back. Only
+  /// Asks about [offer] and, on "Drop record", hands the same object back. Only
   /// the phone's record goes: nothing is sent to the workshop, and nothing
   /// here says the submission was cancelled.
   Future<void> _askLetGo(WorkshopPendingAbandonOffer offer) async {
@@ -704,7 +704,7 @@ class _Result extends StatelessWidget {
   final VoidCallback onClearRecord;
   final VoidCallback onClearFiles;
 
-  /// 「放下这条记录」, for when clearing the record keeps failing.
+  ///  "Drop This Record", for when clearing the record keeps failing.
   final VoidCallback onLetGo;
 
   @override
@@ -795,7 +795,7 @@ class _Unfinished extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onTick;
 
-  /// 「放下这条记录」: the phone's record only, never the primary button.
+  ///  "Put down this record": the phone's record only, never the primary button.
   final VoidCallback onLetGo;
 
   @override

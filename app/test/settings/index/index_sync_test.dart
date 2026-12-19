@@ -53,7 +53,7 @@ import '../../shell/golden_harness.dart';
 /// Rows that carry no spot on purpose, by page: a choice in a list (the
 /// list's spot covers it) or a row that only shows for a moment.
 final Map<SettingsPageId, List<String Function(L10n)>> _unlisted = {
-  // 鲸屿 opens a 3D keepsake, not a setting to look up.
+  // Whale Island opens a 3D keepsake, not a setting to look up.
   SettingsPageId.hub: [(l) => l.whaleIslandSettingsEntryTitle],
   // The author's profiles are links, not settings to look up.
   SettingsPageId.about: [
@@ -110,8 +110,8 @@ Future<void> _check(
   Future<void> Function() pump, {
   Set<String> absent = const {},
 }) async {
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  addTearDown(() => AppLocale.use(AppLocale.en));
+  for (final locale in [AppLocale.en, AppLocale.en]) {
     AppLocale.use(locale);
     await tester.pumpWidget(const SizedBox());
     await pump();
@@ -211,7 +211,7 @@ List<Override> _running() => [
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('设置', (tester) async {
+  testWidgets('Settings', (tester) async {
     await _check(
       tester,
       SettingsPageId.hub,
@@ -229,12 +229,12 @@ void main() {
           ),
         ],
       ),
-      // HarmonyOS's own pages: 系统操作 stands in for 手机操控, Linux 环境 is extra.
+      // HarmonyOS's own pages: System operations stands in for Phone control, Linux environment is extra.
       absent: {'page:systemActions', 'page:linuxEnvironment'},
     );
   });
 
-  testWidgets('个性化', (tester) async {
+  testWidgets('Personalization', (tester) async {
     await _check(
       tester,
       SettingsPageId.personalization,
@@ -244,25 +244,25 @@ void main() {
     );
   });
 
-  testWidgets('关于 DSH Go', (tester) async {
+  testWidgets('About KH Go', (tester) async {
     await _check(tester, SettingsPageId.about, () => _app(tester, const AboutPage(), _running()));
   });
 
-  testWidgets('主题', (tester) async {
+  testWidgets('Theme', (tester) async {
     await _check(tester, SettingsPageId.appearance, () => _app(tester, const AppearancePage(), _running()));
   });
 
-  testWidgets('宠物', (tester) async {
+  testWidgets('Pet', (tester) async {
     await _check(
       tester,
       SettingsPageId.pets,
       () => _app(tester, const PetSettingsPage(), _running()),
-      // Once 「App 外显示」 is on.
+      // Once "Show outside App"  is on.
       absent: {'pet-display-when', 'pet-overlay-fade', 'pet-overlay-shows', 'pet-overlay-framing'},
     );
   });
 
-  testWidgets('性能', (tester) async {
+  testWidgets('Performance', (tester) async {
     await _check(
       tester,
       SettingsPageId.performance,
@@ -272,7 +272,7 @@ void main() {
     );
   });
 
-  testWidgets('通知', (tester) async {
+  testWidgets('Notifications', (tester) async {
     await _check(
       tester,
       SettingsPageId.notifications,
@@ -280,11 +280,11 @@ void main() {
     );
   });
 
-  testWidgets('后台运行', (tester) async {
+  testWidgets('Run in background', (tester) async {
     await _check(tester, SettingsPageId.background, () => _app(tester, const BackgroundGuidePage(), _running()));
   });
 
-  testWidgets('本机引擎', (tester) async {
+  testWidgets('Local engine', (tester) async {
     final androidRunning = RuntimeStatus(
       phase: runningStatus.phase,
       abi: runningStatus.abi,
@@ -306,13 +306,13 @@ void main() {
     );
   });
 
-  testWidgets('手机操控', (tester) async {
+  testWidgets('Phone control', (tester) async {
     await _check(tester, SettingsPageId.phone, () async {
       await pumpPhone(tester, const PhoneControlScreen(), size: const Size(390, 4400));
     });
   });
 
-  testWidgets('权限', (tester) async {
+  testWidgets('Permissions', (tester) async {
     final carrier = FakePluginCarrier();
     final client = DshClient.withCarrier(carrier);
     addTearDown(client.close);
@@ -354,7 +354,7 @@ void main() {
     });
   });
 
-  testWidgets('模型', (tester) async {
+  testWidgets('Model', (tester) async {
     await _check(
       tester,
       SettingsPageId.models,
@@ -362,41 +362,41 @@ void main() {
     );
   });
 
-  testWidgets('远程主机', (tester) async {
+  testWidgets('Remote host', (tester) async {
     await _check(
       tester,
       SettingsPageId.remote,
       () => _app(tester, const RemoteScreen(), _running()),
-      // Once there is a host to come back to; 直连优先 once signed in to DSH Remote.
+      // Once there is a host to come back to; Direct connection preferred once signed in to KH Go Remote.
       absent: {'remote-auto-connect', 'remote-direct'},
     );
   });
 
-  group('引擎参数', () {
+  group('Engine parameters', () {
     Future<void> pumpEngine(WidgetTester tester, Widget page) async {
       final host = engine.FakeSettingsHost();
       await engine.pumpPage(tester, page, overrides: engine.engineOverrides(DshClient.withCarrier(host)), height: 3200);
     }
 
-    testWidgets('引擎参数', (tester) async {
+    testWidgets('Engine parameters', (tester) async {
       await _check(tester, SettingsPageId.engineParams, () => pumpEngine(tester, const EngineSettingsHubPage()));
     });
-    testWidgets('子代理', (tester) async {
+    testWidgets('Subagent', (tester) async {
       await _check(tester, SettingsPageId.subagent, () => pumpEngine(tester, const SubagentSettingsPage()));
     });
-    testWidgets('Agent 循环', (tester) async {
+    testWidgets('Agent loop', (tester) async {
       await _check(tester, SettingsPageId.agentLoop, () => pumpEngine(tester, const AgentLoopSettingsPage()));
     });
-    testWidgets('命令执行', (tester) async {
+    testWidgets('Command execution', (tester) async {
       await _check(tester, SettingsPageId.shell, () => pumpEngine(tester, const ShellSettingsPage()));
     });
-    testWidgets('联网搜索', (tester) async {
+    testWidgets('Web search', (tester) async {
       await _check(tester, SettingsPageId.webSearch, () => pumpEngine(tester, const WebSearchSettingsPage()));
     });
-    testWidgets('界面', (tester) async {
+    testWidgets('Interface', (tester) async {
       await _check(tester, SettingsPageId.interface, () => pumpEngine(tester, const InterfacePage()));
     });
-    testWidgets('隐私与分享', (tester) async {
+    testWidgets('Privacy & Sharing', (tester) async {
       await _check(tester, SettingsPageId.privacy, () => pumpEngine(tester, const PrivacyPage()));
     });
   });

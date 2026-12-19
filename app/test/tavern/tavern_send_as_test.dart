@@ -67,22 +67,22 @@ void main() {
     await _open(tester, _Counted());
     expect(find.byKey(const ValueKey('tavern-send-as')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-write-for-me')), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '（我坐下了。）');
+    await tester.enterText(find.byType(TextField), '(I sat down.)');
     await tester.pump();
     expect(find.byKey(const ValueKey('tavern-send-as')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-write-for-me')), findsNothing);
   });
 
-  testWidgets('只发，不回复 puts the line in the story and asks for no reply', (tester) async {
+  testWidgets('Send Only, No Reply puts the line in the story and asks for no reply', (tester) async {
     final tavern = _Counted();
     final chat = await _open(tester, tavern);
-    await _sendAs(tester, '（我坐下了，没说话。）', 'tavern-send-only');
+    await _sendAs(tester, '(I sat down and said nothing.)', 'tavern-send-only');
     final path = await tavern.path(chat);
     expect(path.last.role, TavernRole.user);
-    expect(path.last.text, '（我坐下了，没说话。）');
+    expect(path.last.text, '(I sat down and said nothing.)');
     expect(tavern.replies, 0);
-    expect(find.textContaining('我坐下了，没说话', findRichText: true), findsOneWidget);
-    expect(find.text('正在回复…'), findsNothing);
+    expect(find.textContaining('I sat down and said nothing', findRichText: true), findsOneWidget);
+    expect(find.text('Replying…'), findsNothing);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
 
@@ -90,13 +90,13 @@ void main() {
     testWidgets('$layout: narration goes in as the narrator and says so', (tester) async {
       final tavern = _Counted();
       final chat = await _open(tester, tavern, layout: layout);
-      await _sendAs(tester, '雨停了。', 'tavern-narrate');
+      await _sendAs(tester, 'The rain stopped.', 'tavern-narrate');
       final last = (await tavern.path(chat)).last;
       expect(last.role, TavernRole.narrator);
-      expect(last.text, '雨停了。');
+      expect(last.text, 'The rain stopped.');
       expect(tavern.replies, 0);
-      expect(find.textContaining('雨停了', findRichText: true), findsOneWidget);
-      expect(find.text('旁白'), findsOneWidget);
+      expect(find.textContaining('The rain stopped', findRichText: true), findsOneWidget);
+      expect(find.text('Narrator'), findsOneWidget);
       expect(find.text('System'), findsNothing);
     });
   }
@@ -104,21 +104,21 @@ void main() {
   testWidgets('with a line written, a long press on send offers the same ways', (tester) async {
     final tavern = _Counted();
     final chat = await _open(tester, tavern);
-    await tester.enterText(find.byType(TextField), '雨停了。');
+    await tester.enterText(find.byType(TextField), 'The rain stopped.');
     await tester.pump();
     await tester.longPress(find.byIcon(AppIcons.send));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-narrate')));
     await tester.pumpAndSettle();
     final last = (await tavern.path(chat)).last;
-    expect((last.role, last.text), (TavernRole.narrator, '雨停了。'));
+    expect((last.role, last.text), (TavernRole.narrator, 'The rain stopped.'));
     expect(tavern.replies, 0);
   });
 
   testWidgets('a line that could not go in is back in the box, and says so', (tester) async {
     await _open(tester, _Counted(broken: true));
-    await _sendAs(tester, '（我坐下了。）', 'tavern-send-only');
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '（我坐下了。）');
-    expect(find.text('没能发出去'), findsOneWidget);
+    await _sendAs(tester, '(I sat down.)', 'tavern-send-only');
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '(I sat down.)');
+    expect(find.text("Couldn't send"), findsOneWidget);
   });
 }

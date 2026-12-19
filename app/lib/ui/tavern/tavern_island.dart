@@ -1,5 +1,5 @@
 // One island (tavern_islands.dart): a message's HTML in a sandboxed web view,
-// see-through and as tall as its content, under 酒馆设置 › 安全's choices.
+// see-through and as tall as its content, under Tavern settings › Security's choices.
 // Links open outside; the page itself never navigates away. Tests swap the
 // builder (no platform web view there).
 
@@ -272,7 +272,7 @@ class _IslandPageState extends ConsumerState<_IslandPage> {
 
   /// What of [_story] is this island's own (its floor, its words): the
   /// floor variables, the latest floor's and the chat's go along but, as in
-  /// 酒馆助手, an island already drawn is not loaded again for them — its
+  /// Tavern Assistant, an island already drawn is not loaded again for them — its
   /// page is told them (dshStoryUpdate), and MVU's update events fire.
   String? _storyKey;
   (TavernIslandStory?, _IslandInputs?, String?, bool)? _storyFrom;
@@ -615,7 +615,7 @@ class _IslandPageState extends ConsumerState<_IslandPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Its guards or 省电渲染 changed: load again.
+    // Its guards or power-saving rendering changed: load again.
     ref.listen(
       tavernSettingsProvider.select((s) => (s.loaded, s.islandNoScripts, s.islandOffline, s.lowPower)),
       (previous, next) {

@@ -2,25 +2,25 @@
 import { createHash } from 'node:crypto';
 
 export const OHOS_SCANNER = 'dsh-go-ohos-static/1';
-const labels = { usable: '可用', partial: '部分可用', unavailable: '不可用' };
+const labels = { usable: 'Available', partial: 'Partially available', unavailable: 'Unavailable' };
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const nativeSuffix = /\.(?:node|exe|dll|dylib|a|o)$|\.so(?:\.\d+)*$/i;
 const wasmMagic = Buffer.from([0, 97, 115, 109]);
 const nativeMagic = new Set(['7f454c46', 'feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', 'cafebabe']);
 const meanings = {
-  'native-code': '包含原生二进制或本机编译输入；普通插件不能加载未随 HAP 白名单发布的原生模块。',
-  'native-loader': '源码引用原生加载入口；需核对实际调用路径与 HAP 原生库白名单。',
-  'child-process': '源码引用 child_process 或进程执行依赖；鸿蒙本机不能执行外部程序。',
-  wasm: '包含 Wasm 字节或 WebAssembly 引用；当前鸿蒙运行时没有可用的 Wasm 执行通道。',
-  bin: '声明 npm 命令入口；CLI 功能不能通过外部进程启动，不能据此推断包内 API 也失效。',
-  'install-script': '包含安装生命周期脚本或隐式 node-gyp 构建；应用内不执行安装脚本。',
-  'platform-excluded': 'package.json 的 os/cpu 条件排除了 openharmony/arm64。',
-  'invalid-platform-declaration': 'os/cpu 声明格式无效，不能推断目标平台支持。',
-  'binary-main': '包的唯一 main 为原生或 Wasm 文件，没有 exports 或 DSH bundle 替代入口。',
-  'unresolved-dependencies': '未扫描全部必需依赖；单包结果不能证明依赖闭包在鸿蒙可运行。',
-  'optional-dependencies': '存在未纳入必需闭包的可选依赖；相关功能仍需单独核实。',
-  'dependency-findings': '固定依赖闭包中仍有静态风险或未覆盖的包；详情见依赖扫描结果。',
+  'native-code': '"Contains native binaries or local build inputs; regular plugins cannot load native modules not shipped with the HAP whitelist."',
+  'native-loader': '"Source references a native loading entry point; verify the actual call path and the HAP native library whitelist."',
+  'child-process': '"Source references child_process or process-execution dependencies; HarmonyOS on-device cannot execute external programs."',
+  wasm: '"Contains Wasm bytes or WebAssembly references; the current HarmonyOS runtime has no available Wasm execution channel."',
+  bin: '"Declares an npm command entry; CLI functionality cannot be started via an external process, and this does not imply the package’s API is also unavailable."',
+  'install-script': '"Contains install lifecycle scripts or an implicit node-gyp build; install scripts are not executed in the app."',
+  'platform-excluded': '"The os/cpu conditions in package.json exclude openharmony/arm64."',
+  'invalid-platform-declaration': '"Invalid os/cpu declaration format; target platform support cannot be inferred."',
+  'binary-main': '"The package’s only main is a native or Wasm file, with no exports or KH Go bundle alternative entry."',
+  'unresolved-dependencies': '"Not all required dependencies were scanned; a single-package result cannot prove the dependency closure runs on HarmonyOS."',
+  'optional-dependencies': '"Optional dependencies not included in the required closure exist; related functionality still needs separate verification."',
+  'dependency-findings': '"The pinned dependency closure still contains static risks or uncovered packages; see dependency scan results for details."',
 };
 
 function excluded(values, target) {
@@ -130,7 +130,7 @@ export function scanOhos(files, pkg) {
     scope: 'static-package-only', deviceValidated: false,
     target: { platform: 'openharmony', arch: 'arm64', node: '24.22.1', jit: false, wasm: false, externalProcesses: false },
     provisioning: 'prebundled-only; in-app package installation is unavailable',
-    meaning: '可用表示所扫描范围未发现本扫描器覆盖的阻断；不是运行证明。部分可用表示功能限制或证据不足，不保证存在可运行子集。',
+    meaning: '"Available means no blockers covered by this scanner were found in the scanned scope; it is not proof of execution. Partially available means functional limitations or insufficient evidence; a runnable subset is not guaranteed."',
     reasons: [...evidence].sort(([a], [b]) => compare(a, b)).map(([code, locations]) => ({ code, message: meanings[code], evidence: locations })),
     dependencies: { coverage: 'not-traversed', required, optional },
     source: { files: files.size, bytes: fileRows.reduce((n, row) => n + row.bytes, 0), sha256: sha256(JSON.stringify(fileRows)) },

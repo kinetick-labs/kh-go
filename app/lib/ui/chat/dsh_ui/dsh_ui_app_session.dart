@@ -126,7 +126,7 @@ class DshAppSession extends ChangeNotifier {
   /// Shown on screen (file choosers only open then).
   bool shown = false;
 
-  /// 「让 AI 修复」 is on its way / was sent (shared by the card and the
+  /// "Let AI fix" is on its way / was sent (shared by the card and the
   /// full-screen page).
   bool get fixing => _fixing;
   bool _fixing = false;
@@ -353,7 +353,7 @@ class DshAppSession extends ChangeNotifier {
   Future<String> _prompt(JavaScriptTextInputDialogRequest request) =>
       _dialog('', (context) async => await dshAppPrompt(context, title, request.message, request.defaultText) ?? '');
 
-  /// Sends 「让 AI 修复」 with this load's errors, once.
+  /// Sends "Let AI fix" with this load's errors, once.
   Future<void> askFix(DshUiSend send) async {
     if (_fixing || _fixed || _errors.isEmpty) return;
     _fixing = true;

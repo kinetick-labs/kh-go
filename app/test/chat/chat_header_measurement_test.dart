@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/harness.dart';
 
 class _View {
-  const _View({this.status = '本机', this.scale = 1, this.style = const TextStyle(), this.direction = TextDirection.ltr});
+  const _View({this.status = 'Local', this.scale = 1, this.style = const TextStyle(), this.direction = TextDirection.ltr});
 
   final String status;
   final double scale;
@@ -45,7 +45,7 @@ Future<void> _mount(WidgetTester tester, ValueNotifier<_Controls> controls, {dou
                     alignment: Alignment.topCenter,
                     child: ChatHeader(
                       key: control.key,
-                      title: '修复登录页重复提交并补上连点测试',
+                      title: 'Fix duplicate submissions on the login page and add double-click tests',
                       status: HeaderStatus(StatusTone.ok, view.status),
                       trailing: ModelChip(selection: testCatalog.defaultSelection, onSelected: (_) {}, grouped: true),
                       onOpenDrawer: () {},
@@ -84,8 +84,8 @@ void main() {
     addTearDown(controls.dispose);
     await _mount(tester, controls);
     for (final view in const [
-      _View(status: '远程服务器连接中'),
-      _View(status: '服务器已连接', scale: 1.5),
+      _View(status: 'Connecting to remote server'),
+      _View(status: 'Server connected', scale: 1.5),
       _View(
         status: 'WWWWWWWWW',
         style: TextStyle(fontFamily: 'JetBrainsMono', letterSpacing: 2, fontWeight: FontWeight.bold),

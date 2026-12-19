@@ -19,11 +19,11 @@ import java.io.File
 import java.util.concurrent.Executor
 
 /**
- * 「做完了」「出错了」 out of the app, while the floating pet says them: the chat notification is
+ * "Done" and "Error" out of the app, while the floating pet says them: the chat notification is
  * quiet then ([ResultSilence]), so her bubble brings what it would have — the app's own done or
  * error sound and a firm buzz, both of the notification's kind. The ringer on silent or vibrate,
  * Do Not Disturb and the results channel's own settings hold them as they hold that notification;
- * the app's 声音 / 触感 switches too.
+ * the app's Sound / Haptics switches too.
  *
  * The sounds are the app's (assets/sounds/), copied out of the APK once: SoundPool reads a file.
  */

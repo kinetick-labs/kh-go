@@ -72,7 +72,7 @@ class Issue24LaunchFailureTest {
             failure = failure, reason = SafePolicy.REASON_MANUAL, moved = emptyList(),
             lkgAt = null, lkgBundles = emptyList(), lkgVersions = emptyMap(), failureLog = reported,
         ))
-        assertTrue(briefing.contains("本机运行环境未能执行 DSH"))
+        assertTrue(briefing.contains("本机运行环境未能执行 KH Go"))
         assertTrue(briefing.contains(execError))
         assertFalse(briefing.contains("unrelated-plugin"))
         assertFalse(briefing.contains("unrelated-row"))

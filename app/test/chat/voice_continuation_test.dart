@@ -107,10 +107,10 @@ void main() {
   test('all fifteen public speech errors have precise distinct messages; vendor code remains visible', () {
     final messages = [for (var code = 1; code <= 15; code++) voiceErrorText(code)];
     expect(messages.toSet(), hasLength(15));
-    expect(messages, isNot(contains('语音识别出错了')));
+    expect(messages, isNot(contains('Speech recognition error')));
     expect(voiceErrorText(777), contains('777'));
-    expect(voiceErrorText(13), contains('下载'));
-    expect(voiceErrorText(9), contains('权限'));
+    expect(voiceErrorText(13), contains('Download'));
+    expect(voiceErrorText(9), contains('microphone access'));
   });
 
   for (final code in [1, 2, 3, 4, 8, 10, 12, 13, 14, 15, 777]) {
@@ -206,8 +206,8 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.input.text, 'keep');
-    expect(rig.messages.last, contains('系统识别'));
-    expect(rig.messages.last, contains('语音模型'));
+    expect(rig.messages.last, contains('phone’s service'));
+    expect(rig.messages.last, contains('voice model'));
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), isEmpty);
   });
 
@@ -229,7 +229,7 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), hasLength(1));
-    expect(rig.messages.last, '没能打开麦克风');
+    expect(rig.messages.last, 'Couldn’t open microphone');
   });
 
   testWidgets('user cancellation ignores the recognizer error emitted afterwards', (tester) async {
@@ -244,20 +244,20 @@ void main() {
     expect(rig.wire.calls, isEmpty);
     expect(rig.messages, isEmpty);
 
-    rig.input.value = const TextEditingValue(text: '旧草稿', selection: TextSelection.collapsed(offset: 3));
+    rig.input.value = const TextEditingValue(text: 'Old draft', selection: TextSelection.collapsed(offset: 9));
     await rig.voice.start();
-    rig.bridge.emit(const VoicePartial('旧识别'));
+    rig.bridge.emit(const VoicePartial('Old recognition'));
     await _flush(tester);
-    expect(rig.input.text, '旧草稿旧识别');
+    expect(rig.input.text, 'Old draft Old recognition');
     const edited = TextEditingValue(
-      text: '我改成键盘输入。',
+      text: 'I will switch to keyboard input.',
       selection: TextSelection(baseOffset: 1, extentOffset: 3),
       composing: TextRange(start: 0, end: 1),
     );
     rig.input.value = edited;
     await rig.voice.cancel();
     expect(rig.input.value, edited);
-    rig.bridge.emit(const VoiceFinal('迟到的识别'));
+    rig.bridge.emit(const VoiceFinal('Late recognition'));
     rig.bridge.emit(const VoiceError(5));
     rig.bridge.emit(const VoiceEnd());
     await _flush(tester);
@@ -409,7 +409,7 @@ void main() {
     expect(transcripts, hasLength(3));
     expect(rig.voice.phase, VoicePhase.transcribing);
     const edited = TextEditingValue(
-      text: '这是后来键入的新草稿。',
+      text: 'This is a new draft typed in later.',
       selection: TextSelection(baseOffset: 2, extentOffset: 5),
       composing: TextRange(start: 2, end: 5),
     );
@@ -442,7 +442,7 @@ void main() {
     await rig.voice.start();
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls, ['permission']);
-    expect(rig.messages.last, contains('语音设置'));
+    expect(rig.messages.last, contains('speech settings'));
   });
 
   testWidgets('recording stop exception has an audio message and sends no waveform', (tester) async {
@@ -451,7 +451,7 @@ void main() {
     rig.bridge.stopError = PlatformException(code: 'audio', details: {'code': 100});
     await rig.voice.stop();
     expect(rig.voice.phase, VoicePhase.idle);
-    expect(rig.messages.last, '没能打开麦克风');
+    expect(rig.messages.last, 'Couldn’t open microphone');
     expect(rig.wire.calls.where((e) => e == 'speech/transcribe'), isEmpty);
   });
 
@@ -468,7 +468,7 @@ void main() {
       await _flush(tester);
       expect(rig.input.value, before);
       expect(rig.voice.phase, VoicePhase.idle);
-      expect(rig.messages.last, '没有听清，再说一次');
+      expect(rig.messages.last, 'Didn’t catch that. Try again.');
     });
   }
 }

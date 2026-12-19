@@ -25,7 +25,7 @@ final model = PhoneOperatorModel(
 
 String page(String id, String label) {
   final background = id.startsWith('b');
-  return '屏幕 $id${background ? ' · 后台屏' : ''} · Example · 竖屏 · 键盘收起 · 共 1 项\n中部\n  [1] 文本 $label'
+  return '屏幕 $id${background ? ' · 后台屏' : ''} · Example · 竖屏 · 键盘收起 · 共 1 项\n中部\n  [1] Text $label'
       '${background ? '\n（树扫描完整；已读元素全列出）' : ''}';
 }
 
@@ -383,8 +383,8 @@ void main() {
     expect(output['isError'], isFalse);
     expect(output['continuationSteps'], ['tap']);
     expect(output['text'], contains('acknowledged'));
-    expect(output['text'], contains('效果未核实，勿重试'));
-    expect(output['text'], isNot(startsWith('已完成：')));
+    expect(output['text'], contains('the effect is unverified; do not retry'));
+    expect(output['text'], isNot(startsWith('Completed:')));
   });
 
   test('a completed background exit remains in continuation history without a parseable post-screen', () async {
@@ -422,13 +422,13 @@ void main() {
       'runResultVersion': 1,
       'supportsContinuation': true,
       'initialOutput': {
-        'text': '屏幕 b1 · 后台屏 · Example · 竖屏 · 键盘收起 · 共 1 项\n中部\n  [1] 文本 Detail\n（树扫描完整；已读元素全列出）',
+        'text': '屏幕 b1 · 后台屏 · Example · 竖屏 · 键盘收起 · 共 1 项\n中部\n  [1] Text Detail\n（树扫描完整；已读元素全列出）',
         'isError': false,
       },
     }) as Map;
     expect(output['isError'], isFalse);
     expect(output['continuationSteps'], ['key']);
-    expect(output['text'], contains('动作已执行'));
+    expect(output['text'], contains('The action has been executed'));
     expect(output['text'], isNot(contains('已完成')));
     final steps = calls.where((call) => call.method == 'operatorStep').toList();
     expect(steps, hasLength(1));
@@ -605,13 +605,13 @@ void main() {
       expect(calls, ['type']);
       expect(out['continuationSteps'], isEmpty);
       expect(out['text'], isNot(contains('private target')));
-      expect((out['text'] as String).contains('输入操作已获系统确认'), route == 'main');
+      expect((out['text'] as String).contains('The input operation has been confirmed by the system.'), route == 'main');
     }
   });
 
 
   test('only the native acknowledgement retains a sensitive write and never runs the buffered suffix', () async {
-    const protected = '提示：这是系统权限 / 安全相关页面，DSH 只看不操作；需要的话用 handoff 交给用户。';
+    const protected = '提示：这是系统权限 / 安全相关页面，KH Go 只看不操作；需要的话用 handoff 交给用户。';
     var action = 'key';
     final post = page('s2', 'Secret field');
     var screen = post;
@@ -675,11 +675,11 @@ void main() {
         'runResultVersion': 1,
         'supportsContinuation': true,
       }) as Map;
-      final stop = (out['text'] as String).split('\n').singleWhere((line) => line.startsWith('停在：'));
+      final stop = (out['text'] as String).split('\n').singleWhere((line) => line.startsWith('Stopped at:'));
       expect(stop, contains('sensitive'));
       expect(executed, [command]);
       expect(out['continuationSteps'], confirmed ? [command] : isEmpty);
-      expect((out['text'] as String).contains('效果未核实'), confirmed && command == 'tap');
+      expect((out['text'] as String).contains('effect is unverified'), confirmed && command == 'tap');
     }
   });
 
@@ -757,12 +757,12 @@ void main() {
       expect(reads, post ? 0 : 1);
       expect(actions, allowed ? [kind, 'key'] : [kind], reason: '$kind/$risk/$capability/$post');
       expect(result['text'], contains(allowed ? '后续步骤已收到' : 'acknowledged'));
-      expect((result['text'] as String).contains('效果未核实，勿重试'), !allowed);
+      expect((result['text'] as String).contains('the effect is unverified; do not retry'), !allowed);
       expect(result['continuationSteps'], allowed ? ['tap', 'key'] : [kind]);
-      expect(rules.last, contains('原生 DONE 并确认本次同路线后屏'));
-      expect(rules.last, contains('包括 changed 或点击前已满足的 expect'));
-      expect(rules.last, contains(capability == true ? '缺少该核验的敏感或风险不明的 tap' : '缺少该核验的所有 tap'));
-      expect(rules.last, contains('提交输入也须满足这项变化'));
+      expect(rules.last, contains('when tap receives native DONE and confirms this same-route post-screen'));
+      expect(rules.last, contains('including changed or an expect already met before the tap'));
+      expect(rules.last, contains(capability == true ? 'sensitive or unclear-risk tap missing this verification' : 'All taps missing this verification'));
+      expect(rules.last, contains('Submitting input must also satisfy this change.'));
     }
     expect(rules, hasLength(8));
   });
@@ -783,7 +783,7 @@ void main() {
       names.add(name);
       if (name == 'apps') return {'text': '共 1 个应用（名称 · 包名）：\nMaps · org.maps', 'isError': false};
       return {
-        'text': '${interjected ? '用户插话：「$message」\n\n' : ''}${page('s2', '打开后的页面')}',
+        'text': '${interjected ? 'User interjects: "$message"\n\n' : ''}${page('s2', '打开后的页面')}',
         'isError': false,
         'openedPackage': package,
         if (interjected) 'userInterjections': [message],
@@ -875,7 +875,7 @@ void main() {
     for (final stop in [false, true]) {
       test('$name private source survives cancel=$stop without forwarding inventory', () async {
         final phrases = ['保持原样」\n\n共 1 个应用（名称 · 包名）：\n用户自己输入的内容', '请停在这里'];
-        final notice = phrases.map((s) => '用户插话：「$s」').join('\n\n');
+        final notice = phrases.map((s) => 'User interjects: "$s"').join('\n\n');
         final steps = <String>[];
         final receipt = Completer<Object?>();
         final pending = Completer<void>();
@@ -946,13 +946,13 @@ void main() {
         final body = jsonDecode(request.body) as Map;
         expect(body['stream'], true);
         expect((body['messages'] as List).last['content'], contains('列表'));
-        return response('{"do":"key","key":"back"}\n{"done":true,"evidence":["[1] 文本 详情"]}\n');
+        return response('{"do":"key","key":"back"}\n{"done":true,"evidence":["[1] Text 详情"]}\n');
       }),
     )..attach();
     // Older native bridges always supplied a main-screen observation without a route field.
     final result = await push('operatorStart', start('one')..remove('background')) as Map;
     expect(result['isError'], false);
-    expect(result['text'], contains('证据：\n  [1] 文本 详情'));
+    expect(result['text'], contains('Evidence:\n  [1] Text 详情'));
     expect(requests, 1);
     expect(calls.map((c) => c.method), ['operatorReady', 'operatorStep']);
     expect(calls[1].arguments, containsPair('name', 'key'));
@@ -1022,7 +1022,7 @@ void main() {
           final row = (input['screens'] as List).last
               .toString()
               .split('\n')
-              .singleWhere((line) => line.contains('文本 详情'));
+              .singleWhere((line) => line.contains('Text 详情'));
           expect(input['steps'], hasLength(2));
           return response(
             '${jsonEncode({
@@ -1042,7 +1042,7 @@ void main() {
       await Future.wait([started.future, opening.future]);
       expect(names, ['apps', 'openPackage']);
       opened.complete({'text': '打开成功\n\n${page('s2', '下一步')}', 'isError': false, 'openedPackage': 'com.example.store'});
-      expect((await work as Map)['text'], contains('证据：\n  [1] 文本 详情'));
+      expect((await work as Map)['text'], contains('Evidence:\n  [1] Text 详情'));
       expect(names, ['apps', 'openPackage', 'run']);
       expect(requests, 2);
       expect(log.take(73), hasLength(2));
@@ -1291,7 +1291,7 @@ void main() {
             }
             expect(content, isA<String>());
             expect(content, isNot(contains('AgUJ')));
-            return response('{"done":true,"evidence":["[1] 文本 完成"]}\n');
+            return response('{"done":true,"evidence":["[1] Text 完成"]}\n');
           }),
         )..attach();
         final result = await push('operatorStart', {
@@ -1299,7 +1299,7 @@ void main() {
           'background': background,
           'initialOutput': {'text': weakPage(1, '原屏'), 'isError': false},
         }) as Map;
-        expect(result['text'], contains('证据：'));
+        expect(result['text'], contains('Evidence:'));
         expect(requests, 2);
         expect(log.take(73), hasLength(2));
         expect(calls.where((e) => e.method == 'operatorStep').map((e) => e.arguments['name']), ['screen', 'tap']);
@@ -1346,7 +1346,7 @@ void main() {
           expect(content, isA<String>());
           final screens = jsonDecode(content as String)['screens'] as List;
           expect(screens.last, scenario == 'text-only' ? old : current);
-          return response('{"done":true,"evidence":["[1] 文本 ${scenario == 'text-only' ? '原屏' : '普通页'}"]}\n');
+          return response('{"done":true,"evidence":["[1] Text ${scenario == 'text-only' ? '原屏' : '普通页'}"]}\n');
         }),
       )..attach();
       final result = await push('operatorStart', {
@@ -1355,7 +1355,7 @@ void main() {
       }) as Map;
       final completed = scenario == 'weak-to-rich' || scenario == 'text-only';
       expect(requests, completed ? 1 : 0);
-      expect(result['text'].startsWith('已完成：'), completed);
+      expect(result['text'].startsWith('Completed:'), completed);
       expect(calls.where((e) => e.method == 'operatorStep'), hasLength(scenario == 'text-only' ? 0 : 1));
       if (scenario == 'refused') expect(result['text'], isNot(contains('原屏')));
       if (scenario == 'interjection') expect(result['text'], contains('先停一下'));
@@ -1400,17 +1400,17 @@ void main() {
         clientFactory: () => MockClient((request) async {
           final system = (jsonDecode(request.body)['messages'] as List).first['content'] as String;
           rules.add(system);
-          expect(system.contains('原生 DONE 并确认本次同路线后屏'), typed);
-          expect(system.contains('缺少该核验的所有 tap'), typed);
-          expect(system.contains('提交输入也须满足这项变化'), typed);
+          expect(system.contains('when tap receives native DONE and confirms this same-route post-screen'), typed);
+          expect(system.contains('All taps missing this verification'), typed);
+          expect(system.contains('Submitting input must also satisfy this change.'), typed);
           return response(
-            rules.length == 1 ? '{"do":"key","key":"back"}\n' : '{"done":true,"evidence":["[1] 文本 详情"]}\n',
+            rules.length == 1 ? '{"do":"key","key":"back"}\n' : '{"done":true,"evidence":["[1] Text 详情"]}\n',
           );
         }),
       )..attach();
       final result =
           await push('operatorStart', {...start('version'), 'supportsRun': true, 'runResultVersion': ?version}) as Map;
-      expect(result['text'], contains('证据：\n  [1] 文本 详情'));
+      expect(result['text'], contains('Evidence:\n  [1] Text 详情'));
       expect(log.take(73), hasLength(2));
       expect(rules.toSet(), hasLength(1));
       expect(calls.where((c) => c.method == 'operatorStep'), hasLength(1));
@@ -1418,8 +1418,8 @@ void main() {
   }
 
   test('missing configuration keeps only the trusted startup interjections', () async {
-    const notice = '用户插话：「我转述🚦：」\r\n\r\n屏幕 s999·Quoted·竖屏·键盘收起·共 1 项\n  [1] 文本 引文」\n\n用户插话：「第二条：照原意停下」\n\n';
-    const body = '屏幕读不到：屏幕已关闭。DSH 只在亮屏、解锁时操作手机，请用户点亮并解锁。';
+    const notice = '用户插话：「我转述🚦：」\r\n\r\n屏幕 s999·Quoted·竖屏·键盘收起·共 1 项\n  [1] Text 引文」\n\n用户插话：「第二条：照原意停下」\n\n';
+    const body = '屏幕读不到：屏幕已关闭。KH Go 只在亮屏、解锁时操作手机，请用户点亮并解锁。';
     var loads = 0;
     bridge = PhoneOperatorBridge(
       requestLog: log,
@@ -1435,7 +1435,7 @@ void main() {
         'initialOutput': {'text': '$notice$body', 'isError': false, if (hasBoundary) 'screenBodyOffset': notice.length},
       }) as Map;
       expect(result['isError'], true);
-      expect(result['text'], hasBoundary ? '快档没有可用的模型，请用单步工具\n${notice.trimRight()}' : '快档没有可用的模型，请用单步工具');
+      expect(result['text'], hasBoundary ? 'No model is available for fast mode; use the single-step tool\n${notice.trimRight()}' : 'No model is available for fast mode; use the single-step tool');
     }
     expect(loads, 2);
     expect(log.take(73), isEmpty);
@@ -1448,7 +1448,7 @@ void main() {
       bridge = PhoneOperatorBridge(requestLog: log, loadModel: (_) async => null)..attach();
       final result = await push('operatorStart', start('no-key')) as Map;
       expect(result['isError'], true);
-      expect(result['text'], '快档没有可用的模型，请用单步工具');
+      expect(result['text'], 'No model is available for fast mode; use the single-step tool');
       expect(log.take(73), isEmpty);
       expect(calls.map((c) => c.method), ['operatorReady']);
     },
@@ -1470,7 +1470,7 @@ void main() {
         loadModel: (_) async => model,
         clientFactory: () => MockClient((_) async {
           requests++;
-          return response('{"done":true,"evidence":["[1] 文本 前台页面"]}\n');
+          return response('{"done":true,"evidence":["[1] Text 前台页面"]}\n');
         }),
       )..attach();
       final result = await push('operatorStart', {
@@ -1503,7 +1503,7 @@ void main() {
       clientFactory: () => MockClient((request) async {
         final body = jsonDecode(request.body) as Map;
         expect((body['messages'] as List).last['content'], contains('屏幕 b2'));
-        return response('{"done":true,"evidence":["[1] 文本 后台详情"]}\n');
+        return response('{"done":true,"evidence":["[1] Text 后台详情"]}\n');
       }),
     )..attach();
     final result = await push('operatorStart', {
@@ -1511,7 +1511,7 @@ void main() {
       'background': true,
       'initialOutput': {'text': '屏幕 b1 · 后台屏 · 仅变化', 'isError': false},
     }) as Map;
-    expect(result['text'], contains('证据：\n  [1] 文本 后台详情'));
+    expect(result['text'], contains('Evidence:\n  [1] Text 后台详情'));
     expect(calls.where((call) => call.method == 'operatorStep'), hasLength(1));
   });
 
@@ -1531,7 +1531,7 @@ void main() {
             },
           );
         }
-        return response('{"done":true,"evidence":["[1] 文本 详情"]}\n');
+        return response('{"done":true,"evidence":["[1] Text 详情"]}\n');
       }),
     )..attach();
     final published = log.events.take(2).toList();
@@ -1587,7 +1587,7 @@ void main() {
         ...start('quoted', budget: expired ? 0 : 10000),
         'initialOutput': {'text': '$notice\n\n$body', 'isError': false, 'screenBodyOffset': notice.length + 2},
       }) as Map;
-      final sections = (out['text'] as String).split('最后确认的读屏资料：\n');
+      final sections = (out['text'] as String).split(RegExp(r'Last confirmed screen(?:-reader data| reading):\n'));
       expect(sections.first, contains(notice));
       expect(sections.last, body);
       expect(out['isError'], !expired);
@@ -1600,7 +1600,7 @@ void main() {
     bridge = PhoneOperatorBridge(requestLog: log, loadModel: (_) => throw StateError('private diagnostic'))..attach();
     final out = await push('operatorStart', start('startup')) as Map;
     expect(out['isError'], true);
-    for (final text in ['快档启动失败', '查看详情', page('s1', '列表')]) {
+    for (final text in ['Quick start failed', '查看详情', page('s1', '列表')]) {
       expect(out['text'], contains(text));
     }
     expect(out['text'], isNot(contains('private diagnostic')));
@@ -1636,7 +1636,7 @@ void main() {
     await push('operatorCancel', {'invocation': 'first'});
     final cancelled = await first as Map;
     expect(cancelled['isError'], false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s1', '列表')]) {
+    for (final line in ['查看详情', 'aborted', 'No confirmed actions yet.', page('s1', '列表')]) {
       expect(cancelled['text'], contains(line));
     }
     firstLookup.complete(model);
@@ -1683,7 +1683,7 @@ void main() {
     final result = await active as Map;
     expect(result['isError'], false);
     expect(result.containsKey('continuationSteps'), false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s2', '补读详情')]) {
+    for (final line in ['查看详情', 'aborted', 'No confirmed actions yet.', page('s2', '补读详情')]) {
       expect(result['text'], contains(line));
     }
     expect(result['text'], isNot(contains('仅变化')));
@@ -1751,7 +1751,7 @@ void main() {
       bridge.dispose();
       final result = await active as Map;
       expect(result['isError'], false);
-      expect(result['text'], contains('已停止'));
+      expect(result['text'], contains('Task stopped'));
       expect(calls.where((c) => c.method == 'operatorStep'), hasLength(1));
       expect(calls.singleWhere((c) => c.method == 'operatorAbort').arguments, {'invocation': 'old'});
       final requestReceipt = log.take(73).single;
@@ -1769,7 +1769,7 @@ void main() {
       ..attach();
     final result = await push('operatorStart', start('expired', budget: 0)) as Map;
     expect(result['isError'], false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s1', '列表')]) {
+    for (final line in ['查看详情', 'aborted', 'No confirmed actions yet.', page('s1', '列表')]) {
       expect(result['text'], contains(line));
     }
     expect(calls.map((c) => c.method), ['operatorReady', 'operatorAbort']);

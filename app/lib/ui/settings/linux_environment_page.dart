@@ -27,7 +27,7 @@ import 'settings_widgets.dart';
 
 /// The engine's refusals to resume the Linux kept from before (an app update
 /// changed its system, an unclean stop, damaged or ambiguous files). Nothing
-/// overwrites that data by itself; 重新安装 Linux is the way out.
+/// overwrites that data by itself; Reinstall Linux is the way out.
 const _retainedRefusals = {
   'ERR_OHOS_LINUX_ASSET_GENERATION',
   'ERR_OHOS_LINUX_RECOVERY_REQUIRED',
@@ -38,7 +38,7 @@ const _retainedRefusals = {
   'ERR_OHOS_LINUX_DIRECTORY_IDENTITY',
 };
 
-/// 「重新安装 Linux？」: what goes, what stays; the confirm key is red.
+/// "Reinstall Linux?": what goes, what stays; the confirm key is red.
 Future<bool> confirmLinuxReinstall(BuildContext context) async {
   final l10n = context.l10n;
   final ok = await showAppDialog<bool>(
@@ -63,7 +63,7 @@ Future<bool> confirmLinuxReinstall(BuildContext context) async {
   return ok == true;
 }
 
-/// The row in 设置 · 能力 that opens [LinuxEnvironmentPage] (HarmonyOS only).
+/// The row in Settings · Capabilities that opens [LinuxEnvironmentPage] (HarmonyOS only).
 class LinuxEnvironmentTile extends ConsumerWidget {
   const LinuxEnvironmentTile({super.key, this.tint = 0});
   final int tint;

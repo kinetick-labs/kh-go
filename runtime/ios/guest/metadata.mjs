@@ -1,12 +1,12 @@
-export const guestInstallRequiredMessage = 'ERR_IOS_GUEST_INSTALL_REQUIRED: 请先在设置中安装 Linux 环境，然后重新启动本机引擎。';
-export const guestSuspendedMessage = 'ERR_IOS_GUEST_SUSPENDED: Linux 环境上次运行未正常结束，已暂停；请在设置中重新启用，然后重新启动本机引擎。';
+export const guestInstallRequiredMessage = 'ERR_IOS_GUEST_INSTALL_REQUIRED: Please install the Linux environment in Settings first, then restart the on-device engine.';
+export const guestSuspendedMessage = 'ERR_IOS_GUEST_SUSPENDED: The Linux environment did not end properly last time and has been suspended; re-enable it in Settings, then restart the on-device engine.';
 // Owner-side metadata store only. No channel/native imports, filesystem probes,
 // command execution, or guest boot. Publishing is a trusted bootstrap operation;
 // it must never be exposed as a model/config/HTTP mutation API.
 const unknown = Object.freeze({
   v: 1, source: 'none', state: 'unavailable', installed: 'unknown',
   available: false, enforcement: 'unknown', python: 'unknown',
-  hint: '可连接电脑执行；可选 Linux 环境须由 App 安装并确认可用。',
+  hint: 'You can connect to a computer to execute; the optional Linux environment must be installed by the App and confirmed available.',
 });
 const oneOf = (v, choices) => choices.includes(v);
 export function createGuestMetadataStore() {
@@ -37,7 +37,7 @@ export function createGuestMetadataStore() {
         enforcement: value.enforcement === 'strong' ? 'unknown' : value.enforcement, python: value.python,
         // Test readiness is never presented as installed iSH capability.
         testOnly: value.source === 'linux-test',
-        hint: value.source === 'linux-test' ? '仅 Linux 测试后端，不证明 iSH 或 Apple 能力。' : unknown.hint,
+        hint: value.source === 'linux-test' ? 'Linux test backend only; does not prove iSH or Apple capabilities.' : unknown.hint,
       });
       return true;
     },
@@ -46,15 +46,15 @@ export function createGuestMetadataStore() {
 }
 export function guestDescription(metadata) {
   if (metadata?.suspended || metadata?.state === 'suspended') return guestSuspendedMessage;
-  if (!metadata || metadata.source === 'none') return '可选 Linux 执行环境当前不可用，安装状态未知。' + unknown.hint;
-  if (metadata.testOnly) return '当前仅接入 Linux 测试后端，不代表 iSH 已安装或可用于设备。';
-  if (!metadata.available) return '可选 Linux 执行环境当前不可用（' + metadata.state + '）。' + unknown.hint;
-  return '可信原生 owner 的缓存报告：Linux 执行环境可用；约束状态为 ' + metadata.enforcement + '。本查询没有启动或探测环境。'
-    + '普通 shell 脚本（包括环境探测、管道、脚本文件和批量 stdin）默认整段在 Linux /bin/sh（Alpine ash）执行，不保证 Bash 专有语法。'
-    + '缺少 git、rg、jq 等命令时请在 Linux 内安装；失败不会回退到虚拟 shell。'
-    + '仅静态明确且不混用 Linux 或不透明执行的 node <script.js|script.cjs|script.mjs> 脚本仍使用引擎 Node Worker；混合脚本先拒绝、不执行。'
-    + '未选择 Node Worker 的动态命令或 source/eval 全在 Linux 内执行，其中的 node 指 Linux 程序，不是引擎 Worker。'
-    + '宿主仅映射工作区 /workspace 和私有临时目录 /tmp；完全权限也不会扩大这些宿主挂载范围。';
+  if (!metadata || metadata.source === 'none') return 'The optional Linux execution environment is currently unavailable; install status is unknown. ' + unknown.hint;
+  if (metadata.testOnly) return 'Currently only the Linux test backend is connected; this does not mean iSH is installed or usable on the device.';
+  if (!metadata.available) return 'The optional Linux execution environment is currently unavailable (' + metadata.state + '). ' + unknown.hint;
+  return 'Trusted native owner cached report: Linux execution environment available; constraint status is ' + metadata.enforcement + '. This query did not start or probe the environment. '
+    + 'Ordinary shell scripts (including environment probing, pipes, script files, and bulk stdin) by default the whole segment runs in Linux /bin/sh (Alpine ash); Bash-specific syntax is not guaranteed. '
+    + 'If commands such as git, rg, or jq are missing, install them inside Linux; failure does not fall back to the virtual shell. '
+    + 'Only node <script.js|script.cjs|script.mjs> scripts that are statically explicit and do not mix Linux or opaque execution still use the engine Node Worker; mixed scripts are rejected first and not executed. '
+    + 'Dynamic commands or source/eval that do not select Node Worker all execute inside Linux; node there refers to the Linux program, not the engine Worker. '
+    + 'The host maps only the workspace /workspace and the private temporary directory /tmp; full permissions will not be expanded to these host mount scopes.';
 }
 
 // Apply transport/queue availability without booting or probing either one.

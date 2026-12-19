@@ -21,7 +21,7 @@ WorkshopEntry _catalogEntry({
   String kind = 'pet',
   String id = 'dafeiyu',
   String version = '1.0.0',
-  String zh = '大肥鱼',
+  String zh = 'Big fat fish',
   String en = 'Big Fish',
 }) => WorkshopEntry.fromJson({
   'kind': kind,
@@ -65,7 +65,7 @@ class _FakeWorkshopRunner implements ImportWorkshopRunner {
   @override
   Future<PluginStepOutcome> install(WorkshopEntry entry) async {
     if (failIds.contains(entry.metadata.identity)) {
-      return const PluginStepOutcome.failed('模拟安装失败');
+      return const PluginStepOutcome.failed('Simulate installation failure');
     }
     installed.add(entry);
     return const PluginStepOutcome.ok();
@@ -94,14 +94,14 @@ void main() {
       final raw = {
         'v': 1,
         'kind': 'profile',
-        'name': '我的桌搭',
+        'name': 'My desk setup',
         'workshop': [
           {
             'kind': 'pet',
             'id': 'dafeiyu',
             'version': '1.0.6',
-            'title': '大肥鱼',
-            'author': '林小满',
+            'title': 'Big fat fish',
+            'author': 'Lin Xiaoman',
             'url': 'https://evil.example/payload.zip',
             'sha256': 'b' * 64,
           },
@@ -109,12 +109,12 @@ void main() {
             'kind': 'pet',
             'id': 'dafeiyu',
             'version': '2.0.0',
-            'title': '重复条目应被去重',
+            'title': 'Duplicate entries should be deduplicated',
           },
           {
             'kind': 'theme',
             'id': 'claude-paper',
-            'title': '陶土书页',
+            'title': 'Terracotta Pages',
           },
         ],
       };
@@ -129,7 +129,7 @@ void main() {
       final wire = encodeShareCode(parsed);
       final roundTrip = decodeShareCode(wire) as ProfileShare;
       expect(roundTrip.workshop, parsed.workshop);
-      expect(roundTrip.name, '我的桌搭');
+      expect(roundTrip.name, 'My desk setup');
     });
 
     test('rejects invalid workshop kind, id, version, or more than 32 items', () {
@@ -160,18 +160,18 @@ void main() {
 
   group('planImport & applyImport with Workshop items and nullable engine target', () {
     test('plans and installs workshop items when no engine host is connected (target == null)', () async {
-      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: '大肥鱼');
-      final themeEntry = _catalogEntry(kind: 'theme', id: 'claude-paper', version: '1.0.0', zh: '陶土书页');
-      final compEntry = _catalogEntry(kind: 'companion', id: 'chtholly', version: '1.0.1', zh: '珂朵莉');
+      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: 'Big fat fish');
+      final themeEntry = _catalogEntry(kind: 'theme', id: 'claude-paper', version: '1.0.0', zh: 'Terracotta Pages');
+      final compEntry = _catalogEntry(kind: 'companion', id: 'chtholly', version: '1.0.1', zh: 'Cordelia');
 
       const share = ProfileShare(
-        name: '我的桌搭',
+        name: 'My desk setup',
         plugins: [notesPlugin],
         workshop: [
-          SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', title: '大肥鱼'),
-          SharedWorkshopItem(kind: 'theme', id: 'claude-paper', title: '陶土书页'),
-          SharedWorkshopItem(kind: 'companion', id: 'chtholly', title: '珂朵莉'),
-          SharedWorkshopItem(kind: 'pet', id: 'missing-pet', title: '已下架宠物'),
+          SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', title: 'Big fat fish'),
+          SharedWorkshopItem(kind: 'theme', id: 'claude-paper', title: 'Terracotta Pages'),
+          SharedWorkshopItem(kind: 'companion', id: 'chtholly', title: 'Cordelia'),
+          SharedWorkshopItem(kind: 'pet', id: 'missing-pet', title: 'Removed pet'),
         ],
       );
 
@@ -239,7 +239,7 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: '大肥鱼');
+      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: 'Big fat fish');
       final outcome = await DefaultWorkshopRunner(container).install(petEntry);
       await Future<void>.delayed(Duration.zero);
 
@@ -256,12 +256,12 @@ void main() {
 
     testWidgets('ShareImportSheet allows installing workshop setup items even with no connected engine', (tester) async {
       usePhoneSurface(tester);
-      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: '大肥鱼');
+      final petEntry = _catalogEntry(kind: 'pet', id: 'dafeiyu', version: '1.0.6', zh: 'Big fat fish');
       final workshopRunner = _FakeWorkshopRunner({'pet/dafeiyu': WorkshopImportItemState(entry: petEntry)});
       const share = ProfileShare(
-        name: '小鱼桌搭',
+        name: 'Little Fish Desk Setup',
         plugins: [notesPlugin],
-        workshop: [SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', title: '大肥鱼')],
+        workshop: [SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', title: 'Big fat fish')],
       );
 
       await tester.pumpWidget(
@@ -277,16 +277,16 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
 
-      expect(find.text('小鱼桌搭'), findsOneWidget);
-      expect(find.text('创意工坊作品'), findsOneWidget);
-      expect(find.text('需要连接可安装插件的主机'), findsOneWidget);
-      expect(find.text('导入 1 项'), findsOneWidget);
+      expect(find.text('Little Fish Desk Setup'), findsOneWidget);
+      expect(find.text('Workshop items'), findsOneWidget);
+      expect(find.text('Connect a host that can install plugins'), findsOneWidget);
+      expect(find.text('Import 1 item'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('share-import-primary')));
       await _settle(tester);
 
       expect(workshopRunner.installed.single.metadata.identity, 'pet/dafeiyu');
-      expect(find.text('已导入 1 项'), findsOneWidget);
+      expect(find.text('Imported 1 item'), findsOneWidget);
     });
 
     testWidgets('showWorkshopSetupShareSheet builds a decodable setup share code with workshop items and plugins', (
@@ -294,8 +294,8 @@ void main() {
     ) async {
       usePhoneSurface(tester);
       final out = RecordingShareOut(cache);
-      const petItem = SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', version: '1.0.6', title: '大肥鱼', author: '林小满');
-      const themeItem = SharedWorkshopItem(kind: 'theme', id: 'claude-paper', version: '1.0.0', title: '陶土书页');
+      const petItem = SharedWorkshopItem(kind: 'pet', id: 'dafeiyu', version: '1.0.6', title: 'Big fat fish', author: 'Lin Xiaoman');
+      const themeItem = SharedWorkshopItem(kind: 'theme', id: 'claude-paper', version: '1.0.0', title: 'Terracotta Pages');
 
       await tester.pumpWidget(
         goldenApp(
@@ -316,22 +316,22 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
 
-      expect(find.text('分享桌搭'), findsOneWidget);
-      expect(find.text('大肥鱼'), findsOneWidget);
-      expect(find.text('陶土书页'), findsOneWidget);
-      expect(find.text('读书笔记'), findsOneWidget);
-      expect(find.text('已选 3 项 · 可生成二维码'), findsOneWidget);
+      expect(find.text('Share setup'), findsOneWidget);
+      expect(find.text('Big fat fish'), findsOneWidget);
+      expect(find.text('Terracotta Pages'), findsOneWidget);
+      expect(find.text('Reading notes'), findsOneWidget);
+      expect(find.text('3 items selected · QR code available'), findsOneWidget);
 
-      await tester.enterText(find.byKey(const ValueKey('share-workshop-setup-name')), '海边桌搭');
+      await tester.enterText(find.byKey(const ValueKey('share-workshop-setup-name')), 'Seaside desk setup');
       await tester.tap(find.byKey(const ValueKey('share-workshop-setup-next')));
       await _settle(tester);
 
-      expect(find.text('海边桌搭'), findsOneWidget);
+      expect(find.text('Seaside desk setup'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('share-code-copy')));
       await tester.pump();
       final link = out.copied.single;
       final decoded = decodeShareCode(ShareLink.parse(Uri.parse(link))!.code!) as ProfileShare;
-      expect(decoded.name, '海边桌搭');
+      expect(decoded.name, 'Seaside desk setup');
       expect(decoded.workshop.map((w) => w.identity), ['pet/dafeiyu', 'theme/claude-paper']);
       expect(decoded.plugins.map((p) => p.name), ['@acme/dsh-notes']);
       // Verify JSON bytes stay compact and clean.

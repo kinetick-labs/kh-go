@@ -1,5 +1,5 @@
-// Development entry point (DSH Remote's direct path end to end): signs in to a
-// Server with email + password, connects the first online Host with 直连优先
+// Development entry point (KH Go Remote's direct path end to end): signs in to a
+// Server with email + password, connects the first online Host with Direct preferred
 // on (flutter_webrtc), and pushes traffic both ways through the tunnel. It
 // prints `[p2p-probe] …` lines to logcat and ends with the path the tunnel
 // took. Never sends prompts. Not part of any release.
@@ -45,7 +45,7 @@ Future<void> _probe() async {
   final account = RemoteAccount(
     secrets: _Secrets(),
     serverUrl: config['server'],
-    deviceName: 'DSH Go P2P probe',
+    deviceName: 'KH Go P2P probe',
     peerConnector: config['direct'] == false ? null : flutterPeerConnector,
     onDirectFallback: (reason) => _log('automatic fallback: $reason'),
     controlTracer: (direction, frame) {

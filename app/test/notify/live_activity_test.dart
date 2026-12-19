@@ -106,16 +106,16 @@ void main() {
     final live = liveActivityOf(
       pet: _pet(PetStateName.working, target: a),
       runs: [
-        _run('a', at: 5, title: '修登录页'),
+        _run('a', at: 5, title: 'Fix login page'),
         _run('sub', root: 'a', subagent: true, at: 2),
       ],
       pending: const [],
     )!;
     expect(live.kind, LiveKind.running);
-    expect(live.title, '修登录页');
-    expect(live.text, '正在干活');
-    expect(live.chip, '干活中');
-    expect(live.publicText, 'DSH 正在干活');
+    expect(live.title, 'Fix login page');
+    expect(live.text, 'Working');
+    expect(live.chip, 'Working');
+    expect(live.publicText, 'KH Go is working');
     expect(live.mood, PetStateName.working);
     // The subagent started first: the conversation has been at it since then.
     expect(live.since, _t0.add(const Duration(seconds: 2)));
@@ -132,13 +132,13 @@ void main() {
       ],
       pending: const [],
     )!;
-    expect(live.text, '正在思考 · 3 个对话在跑');
+    expect(live.text, 'Thinking · 3 chats running');
   });
 
   test('titles are masked, and an untitled one says so', () {
     final secret = liveActivityOf(
       pet: _pet(PetStateName.working, target: a),
-      runs: [_run('a', title: '部署 sk-abcdefghijklmnopqrstuvwxyz0123')],
+      runs: [_run('a', title: 'Deploy sk-abcdefghijklmnopqrstuvwxyz0123')],
       pending: const [],
     )!;
     expect(secret.title, isNot(contains('qrstuvwxyz0123')));
@@ -157,8 +157,8 @@ void main() {
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'e1')],
     )!;
     expect(approval.kind, LiveKind.waiting);
-    expect(approval.text, '等你确认');
-    expect(approval.chip, '待确认');
+    expect(approval.text, 'Needs approval');
+    expect(approval.chip, 'Approve');
     expect(approval.eventId, 'e1');
     expect(approval.since, _t0);
 
@@ -167,12 +167,12 @@ void main() {
       runs: [_run('a', title: 'A')],
       pending: [const PetPending(host: _local, sessionId: 'a', key: 'q1', question: true)],
     )!;
-    expect(question.chip, '待回答');
+    expect(question.chip, 'Reply');
     expect(question.eventId, 'q1');
   });
 
   test('done and failed show only while the app is away, and only when their notifications are on', () {
-    final titles = {a: '修登录页'};
+    final titles = {a: 'Fix login page'};
     final done = liveActivityOf(
       pet: _pet(PetStateName.attention, target: a),
       runs: const [],
@@ -180,8 +180,8 @@ void main() {
       titles: titles,
     )!;
     expect(done.kind, LiveKind.done);
-    expect(done.title, '修登录页');
-    expect(done.chip, '完成');
+    expect(done.title, 'Fix login page');
+    expect(done.chip, 'Done');
     expect(done.since, isNull);
 
     final failed = liveActivityOf(

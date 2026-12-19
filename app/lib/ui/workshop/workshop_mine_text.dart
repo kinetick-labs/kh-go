@@ -1,11 +1,11 @@
 // Words for a submission's status, and for the reason someone has to type
-// before withdrawing or reporting (我的投稿, 举报).
+// before withdrawing or reporting (My submissions, Report).
 
 import '../../l10n/l10n.dart';
 import '../../workshop/workshop_models.dart';
 import '../common/status_chip.dart' show StatusTone;
 
-/// 待审核 / 已通过 / 已拒绝 / 已撤回 / 草稿.
+/// Pending review / approved / rejected / withdrawn / draft.
 String workshopStatusLabel(L10n l10n, WorkshopSubmissionStatus status) => switch (status) {
   WorkshopSubmissionStatus.pending => l10n.workshopMineStatusPending,
   WorkshopSubmissionStatus.approved => l10n.workshopMineStatusApproved,
@@ -23,7 +23,7 @@ StatusTone workshopStatusTone(WorkshopSubmissionStatus status) => switch (status
   WorkshopSubmissionStatus.withdrawn || WorkshopSubmissionStatus.draft => StatusTone.idle,
 };
 
-/// The status in a sentence. 已通过 says the review passed, not that the
+/// The status in a sentence. Passed says the review passed, not that the
 /// release is public now: only the catalogue knows that.
 String workshopStatusAbout(L10n l10n, WorkshopSubmissionStatus status) => switch (status) {
   WorkshopSubmissionStatus.pending => l10n.workshopMineAboutPending,

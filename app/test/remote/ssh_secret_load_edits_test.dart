@@ -130,8 +130,8 @@ void main() {
   testWidgets('programmatic paste before storage completion is preserved', (tester) async {
     final rig = _Rig();
     await rig.pump(tester, privateKey: true);
-    await tester.ensureVisible(find.text('粘贴'));
-    await tester.tap(find.text('粘贴'));
+    await tester.ensureVisible(find.text('Paste'));
+    await tester.tap(find.text('Paste'));
     await tester.pumpAndSettle();
     expect(rig.text(tester, rig.key), 'pasted-private-key');
     await rig.loaded(tester);

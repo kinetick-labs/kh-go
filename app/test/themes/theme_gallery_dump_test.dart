@@ -48,21 +48,21 @@ final galleryThemes = <(String id, ThemePack? pack)>[
 
 final _outDir = Platform.environment['DSH_THEME_GALLERY_OUT'];
 
-const _longReply = '''## 原因和修法
+const _longReply = '''## Cause and fix
 
-两次点击之间的 `await` 让第二次也进了 `submit()`，**进入时先上锁**就行，见 [异步指南](https://dart.dev/libraries/async/async-await)。
+The `await` between the two clicks lets the second one into `submit()` as well; just **lock on entry**, see [Async guide](https://dart.dev/libraries/async/async-await).
 
-- 进入时先判断 `_submitting`
-- 上锁后再发请求
-- 成功失败都复位
+- Check `_submitting` on entry
+- Send the request after locking
+- Reset on both success and failure
 
 ```dart
 Future<void> submit() async {
-  if (_submitting) return; // 已在提交
+  if (_submitting) return; // already submitting
   _submitting = true;
   await _api
-      .login(email, password)
-      .whenComplete(_unlock);
+.login(email, password)
+.whenComplete(_unlock);
 }
 ```''';
 
@@ -70,8 +70,8 @@ Future<void> submit() async {
 /// than the screen it is the short turn that slides under the header, and the
 /// reply with every Markdown piece a theme restyles stays whole.
 ChatState _conversation() => ChatState(
-  items: [user(1, '先跑一下登录相关的测试。'), assistant(2, '跑过了，有 1 个失败：连点会重复提交。'), user(3, '帮我看看怎么修。'), assistant(4, _longReply)],
-  title: '修复登录重复提交',
+  items: [user(1, 'First run the login-related tests.'), assistant(2, 'Ran it; 1 failure: rapid tapping causes duplicate submission.'), user(3, 'Help me see how to fix it.'), assistant(4, _longReply)],
+  title: 'Fix duplicate login submission',
   loading: false,
   model: const ModelSelection(provider: 'deepseek-official', model: 'deepseek-v4-pro', reasoningEffort: 'high'),
 );
@@ -167,7 +167,7 @@ void main() {
           // A draft, here where there is room for the taller composer: the
           // send key in the theme's own colours (the conversation shot has
           // the idle composer).
-          await tester.enterText(find.byType(TextField), '帮我看看这个项目的结构');
+          await tester.enterText(find.byType(TextField), 'Help me look at the structure of this project');
           await pumpFrames(tester, 6);
           await _dump(tester, shot, '$id-$mode-empty.png');
           expect(tester.takeException(), isNull);

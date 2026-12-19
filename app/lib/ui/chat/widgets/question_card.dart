@@ -16,9 +16,9 @@ import 'schedule_question_body.dart';
 
 typedef QuestionResponder = Future<void> Function(UserQuestionRequest request, List<QuestionAnswer> answers);
 
-/// 提问卡(`ask_user_question`):[ChatCard] 的「提问」语气,与审批卡同一套
-/// 解剖;选项是可选中的行(按下缩放),底部一个通栏的「提交」;能拒绝时
-/// 与「不回答」左右成对,同审批卡。
+/// Question card (`ask_user_question`): the "question"  tone of [ChatCard], the same set as the approval card
+/// anatomy; options are selectable rows (press to scale), with a full-width "Submit" at the bottom; when it can be rejected
+/// Pairs left/right with "Don't answer", like the approval card.
 class QuestionCard extends StatefulWidget {
   const QuestionCard({super.key, required this.request, required this.onAnswer, this.onReject});
 
@@ -41,8 +41,8 @@ class _QuestionCardState extends State<QuestionCard> {
   /// The in-flight action is the decline (its button shows the spinner).
   bool _declining = false;
 
-  /// 选到一半滚出屏幕、切去别的对话再回来,选择和自填都还在:草稿记在
-  /// 所在路由的 [PageStorage] 里。
+  /// Scrolled off-screen halfway through selection, switched to another conversation and came back, the selection and self-filled text are still there: the draft is recorded in
+  /// in the [PageStorage] of the current route.
   String get _draftId => 'question-${widget.request.eventId}';
 
   @override
@@ -51,7 +51,7 @@ class _QuestionCardState extends State<QuestionCard> {
     final draft = PageStorage.maybeOf(context)?.readState(context, identifier: _draftId);
     if (draft case (List<Set<int>> picked, List<String> texts, List<bool> open)) {
       for (var i = 0; i < _picked.length; i++) {
-        // 带补充条件的旧草稿不能去掉文字后直接当成授权选择。
+        // An old draft with extra conditions can't have its text removed and be treated directly as an authorization choice.
         if (_isScheduleAuthorization(i) && open[i] && texts[i].trim().isNotEmpty) continue;
         _picked[i].addAll(picked[i]);
         _custom[i].text = texts[i];
@@ -82,7 +82,7 @@ class _QuestionCardState extends State<QuestionCard> {
       widget.request.raw['purpose'] == 'schedule-authorization' &&
       widget.request.questions[i].id.startsWith('dsh-go-schedule-authorization-');
 
-  // 计划授权只接受明确选择;即使草稿里有自填内容,也不能让它启用提交或随选择发出。
+  // Plan approval accepts only an explicit choice; even if the draft has custom content, it must not enable submission or be sent along with the choice.
   bool _customActive(int i) => _customOpen[i] && !_isScheduleAuthorization(i);
 
   String? _customAnswer(int i) {
@@ -91,7 +91,7 @@ class _QuestionCardState extends State<QuestionCard> {
     return text.isEmpty ? null : text;
   }
 
-  /// 每题都要有答案(选项或自填)才能提交。
+  /// Every question must have an answer (option or free text) before submitting.
   bool get _complete {
     for (var i = 0; i < widget.request.questions.length; i++) {
       if (_picked[i].isEmpty && _customAnswer(i) == null) return false;
@@ -312,7 +312,7 @@ class _QuestionBlock extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: enabled ? onToggleCustom : null,
                 icon: AnimatedRotation(
-                  // ＋ 转 45° 成 ×:同一个图形,不换图标。
+                  // ＋ rotated 45° becomes ×: same shape, no icon swap.
                   turns: customOpen ? 0.125 : 0,
                   duration: AppMotion.of(context, AppMotion.standard),
                   curve: AppMotion.std,
@@ -382,7 +382,7 @@ class _QuestionBlock extends StatelessWidget {
   }
 }
 
-/// 可选中的选项行:选中 = 主色浅底 + 主色细线 + 实心勾;按下轻轻缩放。
+/// Selectable option row: selected = light primary-color background + thin primary-color border + solid check; pressing slightly scales it.
 class _OptionRow extends StatelessWidget {
   const _OptionRow({
     required this.option,
@@ -430,7 +430,7 @@ class _OptionRow extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: enabled ? onTap : null,
-              // 读屏:选中态和单选组读在这一行自己的节点上。
+              // Screen reader: selected state and radio group are read on this row's own node.
               child: Semantics(
                 checked: selected,
                 inMutuallyExclusiveGroup: multi ? null : true,

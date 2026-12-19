@@ -23,7 +23,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('dsh/runtime');
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  final l10n = lookupL10n(AppLocale.zhCN);
+  final l10n = lookupL10n(AppLocale.en);
   const audio = ValueKey('background-protection-audio');
   const location = ValueKey('background-protection-location');
   const task = ValueKey('background-protection-task');
@@ -56,7 +56,7 @@ void main() {
         case 'openBackgroundProtectionSettings':
           return opens;
         case 'backgroundSettings':
-          return {'vendor': 'vivo', 'label': 'DSH Go'};
+          return {'vendor': 'vivo', 'label': 'KH Go'};
         default:
           return null;
       }

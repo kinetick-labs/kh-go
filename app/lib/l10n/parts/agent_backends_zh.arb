@@ -1,7 +1,7 @@
 {
   "agentBackendGroup": "Agent 引擎",
-  "agentBackendDsh": "DSH",
-  "agentBackendDshSubtitle": "DSH Go 自带",
+  "agentBackendDsh": "KH Go",
+  "agentBackendDshSubtitle": "KH Go 自带",
   "agentBackendDetecting": "正在检测这台主机上的 Agent…",
   "agentBackendReady": "可用",
   "agentBackendNeedsLogin": "需要登录",
@@ -161,7 +161,7 @@
   "modelChannelsAccountsNote": "账号登录是各家自己的，不能共用；点一下去登录或换渠道。",
   "modelChannelsAccount": "账号登录",
   "modelChannelsAll": "管理全部渠道",
-  "modelChannelsDshHint": "DSH 自己的渠道和订阅",
+  "modelChannelsDshHint": "KH Go 自己的渠道和订阅",
   "modelChannelsRunsOn": "走 {name} 渠道",
   "@modelChannelsRunsOn": {"placeholders": {"name": {"type": "String"}}},
   "modelChannelsCount": "{count} 条渠道",
@@ -176,8 +176,8 @@
   "modelChannelUsers": "给谁用",
   "modelChannelNoUsers": "按现在填的，还没有 Agent 能用这条渠道",
   "modelChannelSwitches": "打开后，它的新对话改走这条渠道",
-  "modelChannelDshNote": "DSH 自己保管 Key：要打开，先在上面再填一次这个 Key",
-  "modelChannelDshNeedsKey": "给 DSH 用需要再填一次这个 Key",
+  "modelChannelDshNote": "KH Go 自己保管 Key：要打开，先在上面再填一次这个 Key",
+  "modelChannelDshNeedsKey": "给 KH Go 用需要再填一次这个 Key",
   "modelChannelGiveFailed": "渠道已保存，但没能交给 {names}",
   "@modelChannelGiveFailed": {"placeholders": {"names": {"type": "String"}}},
   "modelChannelModelsWait": "填好地址和 Key 后自动获取",
@@ -241,8 +241,8 @@
   "agentScanSourceEnv": "环境变量",
   "agentScanSourceNative": "官方安装",
   "agentScanOffPathTag": "不在 PATH 中",
-  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。",
-  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 DSH Go 中使用。",
+  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。KH Go 可以直接调用它。",
+  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 KH Go 中使用。",
   "@agentScanNeedsComponentHint": {
     "placeholders": {
       "name": {

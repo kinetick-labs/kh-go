@@ -26,7 +26,7 @@ void main() {
         );
       });
       final speech = DirectDeepSeekSpeech('sk-test', client: () => client);
-      final chunks = await speech.synthesize('你好', voice: 'tide').toList();
+      final chunks = await speech.synthesize('Hello', voice: 'tide').toList();
       expect(chunks, [
         [1, 2, 3],
         [4, 5],
@@ -34,7 +34,7 @@ void main() {
       expect(seen.url.toString(), 'https://api.deepseek.com/v1/tools/tts');
       expect(seen.headers['authorization'], 'Bearer sk-test');
       final body = jsonDecode(utf8.decode(seen.bodyBytes)) as Map;
-      expect(body, {'text': '你好', 'voice_id': 'tide', 'format': 'pcm', 'filter_markdown': true});
+      expect(body, {'text': 'Hello', 'voice_id': 'tide', 'format': 'pcm', 'filter_markdown': true});
     });
 
     test('an unknown voice falls back to stella', () async {
@@ -189,12 +189,12 @@ void main() {
       final client = MockClient((request) async {
         seen = request;
         return http.Response.bytes(
-          utf8.encode(jsonEncode({'request_id': 'r', 'text': ' 上海今天天气怎么样？ ', 'duration_ms': 3200})),
+          utf8.encode(jsonEncode({'request_id': 'r', 'text': 'How is the weather in Shanghai today?', 'duration_ms': 3200})),
           200,
         );
       });
       final text = await DirectDeepSeekSpeech('sk-a', client: () => client).transcribe(Uint8List(100));
-      expect(text, '上海今天天气怎么样？');
+      expect(text, 'How is the weather in Shanghai today?');
       expect(seen.url.path, '/v1/tools/asr');
       expect(seen.headers['content-type'], startsWith('multipart/form-data'));
       expect(seen.body, contains('name="file"; filename="speech.wav"'));
@@ -235,11 +235,11 @@ void main() {
         keys++;
         return key;
       });
-      expect(await speech.synthesize('你好').toList(), isNotEmpty);
-      expect(await speech.transcribe(Uint8List(4)), '你好');
-      expect(account.asked, ['你好']);
+      expect(await speech.synthesize('Hello').toList(), isNotEmpty);
+      expect(await speech.transcribe(Uint8List(4)), 'Hello');
+      expect(account.asked, ['Hello']);
       expect(account.heard, isEmpty);
-      expect(key.asked, ['你好']);
+      expect(key.asked, ['Hello']);
       expect(keys, 1);
       expect(account.closed, isFalse, reason: 'requests already on the account finish');
     });
@@ -249,7 +249,7 @@ void main() {
       final key = FakeDeepSeek();
       final speech = AccountThenKeySpeech(account, () => key);
       await expectLater(
-        speech.synthesize('你好').toList(),
+        speech.synthesize('Hello').toList(),
         throwsA(
           isA<DeepSeekSpeechError>().having((e) => e.failure, 'failure', DeepSeekSpeechFailure.insufficientBalance),
         ),

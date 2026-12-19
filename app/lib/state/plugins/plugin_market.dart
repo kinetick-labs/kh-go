@@ -2,7 +2,7 @@ part of '../plugins_state.dart';
 
 // ── Community market sources ─────────────────────────────────────────────────
 
-/// Built-in third-party discovery sources shown under 「社区目录」.
+/// Built-in third-party discovery sources shown under "Community Directory".
 enum CommunityMarketSourceId { dshMarketPro, dshfind }
 
 /// One community discovery source and its ordered fallback mirrors.
@@ -349,7 +349,7 @@ Future<MarketCatalog> fetchCommunityMarket(
 typedef CommunityMarketFetcher = Future<MarketCatalog> Function(CommunityMarketSource source, {bool refresh});
 
 /// First read of a source may use the disk copy; re-reading the same source
-/// (pull to refresh or 重试 invalidating [marketCatalogProvider]) forces ETag
+/// (pull to refresh or Retry invalidating [marketCatalogProvider]) forces ETag
 /// revalidation. Switching between sources stays cache-friendly.
 final communityMarketFetcherProvider = Provider<CommunityMarketFetcher>((ref) {
   final indexFetcher = ref.watch(marketIndexFetcherProvider);
@@ -379,7 +379,7 @@ final communityMarketFetcherProvider = Provider<CommunityMarketFetcher>((ref) {
 final _starsBucketLabel = RegExp(r'^stars-\d+$');
 const _sourceBucketLabels = {'npm', 'git'};
 
-/// Third-party indexes (such as DSH Market Pro) emit star-count buckets
+/// Third-party indexes (such as KH Go Market Pro) emit star-count buckets
 /// (`stars-100`, `stars-1000`) and redundant source-type buckets (`npm`, `git`).
 bool isNoisyMarketLabel(String id) => _starsBucketLabel.hasMatch(id) || _sourceBucketLabels.contains(id);
 
@@ -397,7 +397,7 @@ class MarketEntry {
 
   final MarketPlugin plugin;
 
-  /// Likely only affects the DSH web UI ([isWebOnlyPlugin]).
+  /// Likely only affects the KH Go web UI ([isWebOnlyPlugin]).
   final bool webOnly;
   final bool featured;
   final String? categoryTitle;
@@ -462,7 +462,7 @@ class MarketEntry {
   ].join('\n').toLowerCase();
 
   /// Every whitespace-separated term is a substring (works for Chinese
-  /// without tokenizing: "小说 写作" matches "小说创作…写作").
+  /// without tokenizing: "novel writing" matches "novel creation... writing").
   bool matches(List<String> terms) => terms.every(haystack.contains);
 }
 
@@ -553,7 +553,7 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) {
 // ── Official index ───────────────────────────────────────────────────────────
 
 /// The official market (docs/design/plugin-seams.md): a format-1 index with
-/// one pinned version per plugin, and the DSH Go sidecar (`dsh-go.json`)
+/// one pinned version per plugin, and the KH Go sidecar (`dsh-go.json`)
 /// beside it, read from [officialMarketBases]. Wherever it was read, the
 /// index is the Worker's (this URL resolves its links).
 const officialIndexUrl = 'https://go.chimneys.ai/market/index.json';
@@ -614,7 +614,7 @@ Future<MarketCatalog> _officialCatalog(String index, MarketSidecar sidecar) asyn
 
 /// Both files from [base]. A sidecar that is missing or not schema 1 leaves
 /// the plugins without a tier; one that can't be fetched fails the read, so a
-/// network problem doesn't pass for 暂无. The pair is kept when every plugin
+/// network problem doesn't pass for None. The pair is kept when every plugin
 /// has its listing for the pinned version (the edge may briefly serve one
 /// file newer than the other).
 Future<MarketCatalog> _readOfficial(String base, MarketFileFetcher get, _OfficialCopy? copy) async {
@@ -674,7 +674,7 @@ Future<MarketCatalog> fetchOfficialMarket({MarketFileFetcher get = fetchMarketFi
 }
 
 /// The first read in a session may use the copy on the phone; any later one
-/// is a pull to refresh or 重试 (both invalidate [officialMarketProvider]) and
+/// is a pull to refresh or Retry (both invalidate [officialMarketProvider]) and
 /// asks the server.
 final officialMarketFetcherProvider = Provider<OfficialMarketFetcher>((ref) {
   final get = ref.watch(marketFileFetcherProvider);
@@ -685,7 +685,7 @@ final officialMarketFetcherProvider = Provider<OfficialMarketFetcher>((ref) {
 final marketFileFetcherProvider = Provider<MarketFileFetcher>((ref) => fetchMarketFile);
 
 /// Read once per app session (the copy on the phone may answer:
-/// [fetchOfficialMarket]); the chat's 生成 entry reads it too (the media
+/// [fetchOfficialMarket]); the chat's Generate entry reads it too (the media
 /// plugin it offers).
 final officialMarketProvider = FutureProvider<MarketCatalog>(
   (ref) => ref.watch(officialMarketFetcherProvider)(),
@@ -773,17 +773,17 @@ const _webOnlyCategoryIds = {'ui', 'skin', 'skins', 'theme', 'themes', 'client',
 final _webOnlyCategoryTitle = RegExp(r'\b(?:ui|themes?|skins?|panels?|clients?|appearance)\b', caseSensitive: false);
 final _webOnlyName = RegExp(r'(?:client-ui|web-ui|webui|(?:^|[-/])(?:themes?|skins?)(?:-|$))');
 
-/// Heuristic for "only changes the DSH web UI or is a separate client".
+/// Heuristic for "only changes the KH Go web UI or is a separate client".
 ///
 /// Format 1 has no surface field, so this reads what indexes do carry:
 /// * the category id: dshfind `ui` (Panels & Views), `skin` (Skins & Themes),
 ///   `client` (Clients, e.g. dsh-TUI); awesome-dsh-plugin `ui`, `theme`;
 /// * otherwise the category's English title (UI / theme / skin / panel /
-///   client / appearance), for other indexes (e.g. DSH Market Pro `ui-experience`);
+///   client / appearance), for other indexes (e.g. KH Go Market Pro `ui-experience`);
 /// * for uncategorized entries, package names like `dsh-client-ui-*`,
 ///   `*-web-ui`, `*-theme`, `skin-*`.
-/// Such plugins load into DSH's web profile but do nothing for this app's
-/// native chat; they are hidden by default behind 「显示网页版插件」.
+/// Such plugins load into KH Go's web profile but do nothing for this app's
+/// native chat; they are hidden by default behind "Show web version plugins".
 bool isWebOnlyPlugin(MarketPlugin plugin, MarketIndex index) {
   final category = plugin.category;
   if (category != null) {
@@ -798,10 +798,10 @@ bool isWebOnlyPlugin(MarketPlugin plugin, MarketIndex index) {
 
 // ── Views, filters & facets ──────────────────────────────────────────────────
 
-/// The two independent views inside 「插件市场」.
+/// The two independent views inside "Plugin Market".
 enum MarketView { official, community }
 
-/// Scope filter inside 「DSH Go 市场」.
+/// Scope filter inside "KH Go Market".
 enum OfficialMarketScope { all, official, adapted }
 
 /// Search box, scope, category chip, multi-select tags, sort order and web-only switch.
@@ -853,7 +853,7 @@ class MarketFilter {
   );
 }
 
-/// Independent filters for 「DSH Go 市场」 and 「社区目录」 with a shared search query.
+/// Independent filters for "KH Go Market" and "Community catalog" with a shared search query.
 class MarketBrowseState {
   const MarketBrowseState({
     this.view = MarketView.official,
@@ -960,7 +960,7 @@ List<MarketEntry> _sortMarketEntries(
 
 /// Official-market entries passing [filter], ordered by [filter.sort].
 /// Includes all listed packages under [OfficialMarketScope.all], or narrows to
-/// 「官方」 / 「适配 DSH Go」.
+///  "Official"  /  "Adapted for KH Go".
 List<MarketEntry> filterOfficialMarket(
   MarketCatalog official,
   MarketFilter filter, {
@@ -1035,7 +1035,7 @@ List<MarketDeclaration> marketCategoriesFor(
 /// Tag/label chips available for [entries].
 ///
 /// For the official market, keep index declaration order with no limit.
-/// For community catalogs (e.g. DSH Market Pro's 86 labels), strip numeric
+/// For community catalogs (e.g. KH Go Market Pro's 86 labels), strip numeric
 /// `stars-*` and `npm`/`git` buckets, sort by hit count, and cap at [limit]
 /// while always preserving currently [selected] tags.
 List<MarketDeclaration> marketTagsFor(

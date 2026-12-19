@@ -23,7 +23,7 @@ class ChatReveal {
 
   /// The prompt goes to the top of the list, for reading its turn from there
   /// (a version's prompt sits at the bottom instead, by the composer). Whatever
-  /// covers the chat (对话详情 as a page or a sheet, the side panel) gets out
+  /// covers the chat (Chat Details as a page or a sheet, the side panel) gets out
   /// of the way.
   final bool toTurn;
 

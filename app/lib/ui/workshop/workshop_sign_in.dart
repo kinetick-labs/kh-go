@@ -1,4 +1,4 @@
-// 用 GitHub 登录: the workshop's own sign-in (workshopAccountProvider), and the
+// Sign in with GitHub: the workshop's own sign-in (workshopAccountProvider), and the
 // same sheet for the account pull requests are read with (pullRequestAccountProvider).
 //
 // GitHub's device flow: the sheet asks for a code as it opens, shows it large

@@ -18,7 +18,7 @@ function buildHtmlShell(bundledJs) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
-<title>鲸屿 · Whale Island 3D Diorama</title>
+<title>Whale Island · 3D Diorama</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { width: 100%; height: 100%; overflow: hidden; font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif; color: #f6efe4; background: #0a1020; user-select: none; }
@@ -109,36 +109,36 @@ function buildHtmlShell(bundledJs) {
   <div id="cinemaVignette"></div>
   <div id="hudLayer">
     <div class="hud-top">
-      <div class="badge-pill" id="hudBadgeText">🐋 <strong>NO. 00042 · 第 42 号鲸屿</strong> · @stargazer</div>
-      <div class="hud-sub" id="hudSubText">拖拽 360° 旋转 · 点击小鲸鱼撸一撸 / 点茶几红火漆信拆信 / 点墙上星章切换</div>
+      <div class="badge-pill" id="hudBadgeText">🐋 <strong>NO. 00042 · Whale Island No. 42</strong> · @stargazer</div>
+      <div class="hud-sub" id="hudSubText">Drag to rotate 360° · Click the little whale to pet it / Click the red wax-sealed letter on the coffee table to open it / Click the star badges on the wall to switch</div>
     </div>
     <div class="hud-bar">
-      <button class="btn active" data-mood="night">🌙 深夜</button>
-      <button class="btn" data-mood="sunset">🌇 落日</button>
-      <button class="btn" data-mood="morning">☀️ 清晨</button>
+      <button class="btn active" data-mood="night">🌙 Late Night</button>
+      <button class="btn" data-mood="sunset">🌇 Sunset</button>
+      <button class="btn" data-mood="morning">☀️ Morning</button>
       <div class="sep"></div>
-      <button class="btn active" data-cam="overview">全览</button>
-      <button class="btn" data-cam="whale">小鲸鱼</button>
-      <button class="btn" data-cam="desk">核心区</button>
-      <button class="btn" data-cam="wall">星章墙</button>
-      <button class="btn" data-cam="plaque">浮雕铭牌</button>
-      <button class="btn" data-cam="rear360">外墙 360°</button>
+      <button class="btn active" data-cam="overview">Overview</button>
+      <button class="btn" data-cam="whale">Little Whale</button>
+      <button class="btn" data-cam="desk">Core Area</button>
+      <button class="btn" data-cam="wall">Star Badge Wall</button>
+      <button class="btn" data-cam="plaque">Relief Plaque</button>
+      <button class="btn" data-cam="rear360">Exterior Wall 360°</button>
       <div class="sep"></div>
-      <button class="btn accent" id="btnRandomize">🎲 随机漫游其他小屋</button>
-      <button class="btn" id="btnPet">♥ 撸鲸</button>
-      <button class="btn" id="btnLetter">✉️ 拆信</button>
-      <button class="btn" id="btnStar">★ 星章已点亮</button>
+      <button class="btn accent" id="btnRandomize">🎲 Randomly Explore Other Cabins</button>
+      <button class="btn" id="btnPet">♥ Pet the Whale</button>
+      <button class="btn" id="btnLetter">✉️ Open Letter</button>
+      <button class="btn" id="btnStar">★ Star Badge Lit</button>
     </div>
   </div>
   <div id="toast"></div>
   <div id="letterModal">
     <div class="letter-card">
-      <h3 id="letterTitle">🐋 致鲸屿的主人</h3>
+      <h3 id="letterTitle">🐋 To the Owner of Whale Island</h3>
       <p id="letterBody1"></p>
       <p id="letterBody2"></p>
       <div class="letter-foot">
-        <span id="letterFootTag">★ VERIFIED STARGAZER · DSH-Go</span>
-        <button class="letter-close" id="closeLetter">收好信封</button>
+        <span id="letterFootTag">★ VERIFIED STARGAZER · KH Go-Go</span>
+        <button class="letter-close" id="closeLetter">Put the Envelope Away</button>
       </div>
     </div>
   </div>

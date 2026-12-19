@@ -54,25 +54,25 @@ RENAMES = {'drag': 'react-drag'}
 # Name -> state, checked on the file (and folder) name, exact first then as a
 # substring, in this order. English and Chinese words people actually use.
 STATE_WORDS = [
-    ('idle', ['idle', 'wait', 'breathe', 'stand', 'default', 'still', '待机', '默认', '站立', '呼吸']),
-    ('thinking', ['think', 'thinking', 'ponder', '思考', '想']),
-    ('working', ['work', 'working', 'type', 'typing', 'code', 'coding', 'busy', 'task', '干活', '工作', '打字', '忙']),
-    ('juggling', ['juggle', 'juggling', 'subagent', 'multi', '分身', '子代理']),
-    ('error', ['error', 'fail', 'failed', 'bug', 'crash', '报错', '错误', '失败']),
-    ('attention', ['done', 'success', 'finish', 'finished', 'celebrate', 'win', 'complete', '完成', '成功', '庆祝']),
-    ('notification', ['notify', 'notification', 'alert', 'ask', 'pending', '提示', '提醒', '等你', '通知']),
-    ('sweeping', ['compact', 'sweep', 'clean', '压缩', '清理']),
-    ('carrying', ['carry', 'carrying', 'upload', '携带', '搬运']),
-    ('sleeping', ['sleep', 'sleeping', 'sleepy', 'zzz', '睡觉', '睡', '休息']),
-    ('waking', ['wake', 'waking', 'morning', '醒', '起床']),
-    ('roam', ['walk', 'roam', 'run', 'move', '游走', '走', '散步']),
+    ('idle', ['idle', 'wait', 'breathe', 'stand', 'default', 'still', 'Idle', 'Default', 'Standing', 'Breathing']),
+    ('thinking', ['think', 'thinking', 'ponder', 'Thinking', 'think']),
+    ('working', ['work', 'working', 'type', 'typing', 'code', 'coding', 'busy', 'task', 'Working', 'Work', 'Typing', 'busy']),
+    ('juggling', ['juggle', 'juggling', 'subagent', 'multi', 'Clone', 'Subagent']),
+    ('error', ['error', 'fail', 'failed', 'bug', 'crash', 'Error', 'Error', 'Failed']),
+    ('attention', ['done', 'success', 'finish', 'finished', 'celebrate', 'win', 'complete', 'Done', 'Success', 'Celebrate']),
+    ('notification', ['notify', 'notification', 'alert', 'ask', 'pending', 'Prompt', 'Reminder', 'Waiting for You', 'Notification']),
+    ('sweeping', ['compact', 'sweep', 'clean', 'Compress', 'Clean Up']),
+    ('carrying', ['carry', 'carrying', 'upload', 'Carry', 'Move']),
+    ('sleeping', ['sleep', 'sleeping', 'sleepy', 'zzz', 'Sleep', 'sleep', 'Rest']),
+    ('waking', ['wake', 'waking', 'morning', 'wake', 'Get Up']),
+    ('roam', ['walk', 'roam', 'run', 'move', 'Wander', 'walk', 'Walking']),
 ]
 REACTION_WORDS = [
-    ('tapLeft', ['poke', 'tap', 'hello', 'hi', 'wave', '戳', '点', '打招呼']),
-    ('tapRight', ['praise', 'ok', 'good', 'right', '对', '赞']),
-    ('tickle', ['tickle', 'laugh', 'fun', '挠', '痒']),
-    ('annoyed', ['annoy', 'angry', 'mad', '烦', '生气']),
-    ('drag', ['drag', 'hold', 'grab', '拖', '拎']),
+    ('tapLeft', ['poke', 'tap', 'hello', 'hi', 'wave', 'poke', 'tap', 'Say hi']),
+    ('tapRight', ['praise', 'ok', 'good', 'right', 'right', 'like']),
+    ('tickle', ['tickle', 'laugh', 'fun', 'scratch', 'itch']),
+    ('annoyed', ['annoy', 'angry', 'mad', 'annoy', 'Angry']),
+    ('drag', ['drag', 'hold', 'grab', 'drag', 'carry']),
 ]
 
 
@@ -247,7 +247,7 @@ def image_frames(path):
 
 def sanitize(name):
     """A folder or file name as a pack animation name."""
-    # Letters of any script: 待机 and 思考 stay two names, each its own state.
+    # Letters of any script: Standby and Thinking remain two names, each its own state.
     cleaned = re.sub(r'[^\w-]+', '-', name.lower()).strip('-')
     return cleaned or 'anim'
 

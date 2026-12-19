@@ -5,7 +5,7 @@
   "engines": {
     "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
   },
-  "author": "DSH-TUI (ccch1mneyyy)",
+  "author": "KH Go-TUI (ccch1mneyyy)",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
@@ -18,7 +18,7 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md",
+    "README.md",
     "LICENSE"
   ],
   "scripts": {

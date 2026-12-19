@@ -22,7 +22,7 @@ final _now = DateTime.utc(2026, 11, 22, 9).millisecondsSinceEpoch;
 const _catalog = [
   {
     'name': 'open',
-    'description': '尝试打开应用或链接。',
+    'description': 'Try opening an app or link.',
     'inputSchema': {
       'type': 'object',
       'properties': {
@@ -81,7 +81,7 @@ void main() {
     source = memory.store.submitMessage(
       id: 'actual-user-source',
       sessionId: memory.store.lightSessionId,
-      text: '请帮我打开日历。',
+      text: 'Please open the calendar for me.',
       saidAtUtc: _now,
       offsetMinutes: 480,
       zoneId: 'Asia/Shanghai',
@@ -133,7 +133,7 @@ void main() {
     });
     await phone.prepare();
     expect(phone.bindings.single.definition.name, 'phone_open');
-    expect(phone.bindings.single.definition.description, contains('直接用'));
+    expect(phone.bindings.single.definition.description, contains('Use this directly'));
     final result = await phone.execute(
       const CompanionAgentToolCall(id: 'busy-open', name: 'phone_open', input: {'app': 'calendar'}),
     );
@@ -260,8 +260,8 @@ void main() {
   });
 
   test('a long phone progress line ends on a complete character', () async {
-    final prefix = '字' * 159;
-    final line = '$prefix𠮷看到了';
+    final prefix = 'x' * 159;
+    final line = '$prefix𠮷 saw it';
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(_channel, (call) async => switch (call.method) {
       'companionPhoneTools' => _catalog,
@@ -277,7 +277,7 @@ void main() {
     });
     await phone.prepare();
     final reply = await phone.execute(
-      const CompanionAgentToolCall(id: 'progress', name: 'phone_open', input: {'app': '日历'}),
+      const CompanionAgentToolCall(id: 'progress', name: 'phone_open', input: {'app': 'Calendar'}),
     );
     expect((jsonDecode(reply.content) as Map)['nativeResult'], line);
     expect(steps, ['$prefix…']);
@@ -302,7 +302,7 @@ void main() {
             'result': {
               'isError': false,
               'content': [
-                {'type': 'text', 'text': '已打开日历。\n这是实际返回的第二行。'},
+                {'type': 'text', 'text': 'Calendar opened.\nThis is the actual second line returned.'},
                 {'type': 'image', 'data': 'NOT_MODEL_VISUAL_INPUT', 'mimeType': 'image/png'},
               ],
             },
@@ -317,10 +317,10 @@ void main() {
     expect(result.isError, isFalse);
     expect(result.externalWebContent, isTrue);
     final content = jsonDecode(result.content) as Map;
-    expect(content['nativeResult'], '已打开日历。\n这是实际返回的第二行。');
+    expect(content['nativeResult'], 'Calendar opened.\nThis is the actual second line returned.');
     expect(content['imageUnavailable'], isTrue);
     expect(result.content, isNot(contains('NOT_MODEL_VISUAL_INPUT')));
-    expect(steps, ['已打开日历。']);
+    expect(steps, ['Calendar opened.']);
     expect(dispatched.single['name'], 'open');
     expect(dispatched.single['arguments'], call.input);
     // Some models reuse ids across rounds; the loop never runs one call twice.
@@ -338,9 +338,9 @@ void main() {
     await phone.close();
     memory.store.closeAgentTurn(turnId);
     const cardId = '11111111-1111-4111-8111-111111111111';
-    const cardText = '我喜欢用日历安排事情。';
+    const cardText = 'I like to use a calendar to arrange things.';
     memory.store.saveManual(
-      const CompanionMemory(id: cardId, text: cardText, keywords: ['日历']),
+      const CompanionMemory(id: cardId, text: cardText, keywords: ['Calendar']),
       expectedRowRev: null,
       currentValueChange: true,
       realityKnown: true,
@@ -348,7 +348,7 @@ void main() {
     source = memory.store.submitMessage(
       id: 'phone-loop-user',
       sessionId: memory.store.lightSessionId,
-      text: '请帮我打开日历。',
+      text: 'Please open the calendar for me.',
       saidAtUtc: _now,
       offsetMinutes: 480,
     );
@@ -376,7 +376,7 @@ void main() {
       source: row,
       isCurrent: () => current,
       onCommitted: agent.confirmControlRevision,
-      forgottenNotice: '已忘记。',
+      forgottenNotice: 'Forgotten.',
     );
     final firstTools = forSource(source);
     turnId = firstTools.turnId;
@@ -419,7 +419,7 @@ void main() {
       expect(results.map((row) => row['tool_use_id']), ['loop-open', 'same-batch-forget']);
       expect(results.last['is_error'], isTrue);
       expect((jsonDecode(results.last['content']! as String) as Map)['code'], 'memory_change_after_web');
-      expect((jsonDecode(results.first['content']! as String) as Map)['nativeResult'], '已打开日历。\n这是实际返回的第二行。');
+      expect((jsonDecode(results.first['content']! as String) as Map)['nativeResult'], 'Calendar opened.\nThis is the actual second line returned.');
       expect(dispatched, hasLength(3));
     } finally {
       await phone.close();
@@ -429,7 +429,7 @@ void main() {
     source = memory.store.submitMessage(
       id: 'phone-loop-new-user',
       sessionId: memory.store.lightSessionId,
-      text: '现在请忘掉我的日历偏好。',
+      text: 'Now forget my calendar preferences.',
       saidAtUtc: _now,
       offsetMinutes: 480,
     );

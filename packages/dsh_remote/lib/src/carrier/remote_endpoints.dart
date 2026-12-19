@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 DSH Remote contributors
+// SPDX-FileCopyrightText: 2026 KH Go Remote contributors
 // SPDX-License-Identifier: MIT
 // Adapted from ds-harness-remote 4392d759, packages/client-core/src/remote-gateway.ts.
 part of 'tunnel_carrier.dart';

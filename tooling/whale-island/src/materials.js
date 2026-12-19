@@ -1327,7 +1327,7 @@ export function createPlaqueTextures({
 
   const titleText = starLit && validSerial
     ? `NO. ${String(validSerial).padStart(5, '0')}   ·   第 ${validSerial} 号鲸屿`
-    : (starLit ? 'NO. ?????   ·   星章已点亮 · 同步编号中' : 'NO. ?????   ·   点亮 Star 领取专属编号');
+    : (starLit ? '"NO. ????? · Star badge lit · Syncing number"' : '"NO. ????? · Star to claim your exclusive number"');
 
   const subText = starLit
     ? `@${safeHandle}   ·   ★ VERIFIED STARGAZER   ·   ${safeDays} DAYS`
@@ -1391,7 +1391,7 @@ export function createTerminalScreen({ serialNo = 42, githubId = null, handle = 
 
   const lines = [
     { col: '#7ec8e3', txt: '  ╭──────────────────────────────────────────────╮' },
-    { col: '#9ee8ff', txt: '  │  DSH-Go  ·  Whale Island Engine v1.0         │' },
+    { col: '#9ee8ff', txt: '  │  KH Go-Go  ·  Whale Island Engine v1.0         │' },
     { col: '#7ec8e3', txt: '  ╰──────────────────────────────────────────────╯' },
     { col: '#697896', txt: '' },
     { col: '#7aa7ff', txt: `       .---.         island_id : ${idLabel}${ghIdSuffix}` },
@@ -1401,7 +1401,7 @@ export function createTerminalScreen({ serialNo = 42, githubId = null, handle = 
     { col: '#697896', txt: '' },
     { col: '#c792ea', txt: '  async function keepWarm(mood) {' },
     { col: '#82aaff', txt: `    await lantern.glow({ theme: "${themeKey}" });` },
-    { col: '#c3e88d', txt: '    whale.dream("今晚也在数字角落陪你写代码");' },
+    { col: '#c3e88d', txt: '"whale.dream(”Tonight I’ll be in the digital corner keeping you company while you code”);"' },
     { col: '#ffcb6b', txt: `    return { stars: "${starLit ? 'verified' : 'preview'}", mood };` },
     { col: '#c792ea', txt: '  }' },
     { col: '#697896', txt: '' },
@@ -1426,7 +1426,7 @@ export function createTerminalScreen({ serialNo = 42, githubId = null, handle = 
     ctx.fillStyle = '#9db4d9';
     ctx.font = '600 18px Consolas, monospace';
     ctx.textAlign = 'left';
-    ctx.fillText(`whale_island_${starLit && serialNo ? String(serialNo).padStart(5, '0') : 'preview'}.dart  —  DSH-Go Studio`, 108, 27);
+    ctx.fillText(`whale_island_${starLit && serialNo ? String(serialNo).padStart(5, '0') : 'preview'}.dart  —  KH Go-Go Studio`, 108, 27);
 
     ctx.font = '500 22px Consolas, "Microsoft YaHei", monospace';
     lines.forEach((ln, i) => {
@@ -1461,44 +1461,44 @@ export function createChatScreen({ serialNo = 42, handle = 'stargazer', daysToge
   ctx.fillRect(0, 0, 384, 52);
   ctx.fillStyle = '#e8f1ff';
   ctx.font = '700 20px "Microsoft YaHei", sans-serif';
-  ctx.fillText('🐋 伙伴小屋 · Deepy', 18, 32);
+  ctx.fillText('"🐋 Companion Cabin · Deepy"', 18, 32);
 
   const badgeLine = starLit && serialNo
     ? `★ GitHub Star #${String(serialNo).padStart(5, '0')} 已刻录`
-    : '☆ 点亮 Star 领取永久顺号';
+    : '"☆ Star to claim a permanent sequential number"';
 
   const bucket = timeBucket || getTimeOfDayBucket();
   const safeName = truncateText(String(handle || '').replace(/^@+/, ''), 10);
-  const greetingName = safeName ? `${safeName}` : '你';
+  const greetingName = safeName ? `${safeName}` : '"You"';
 
   const dialogues = {
     lateNight: [
-      { from: 'whale', text: '这么晚还在忙呀，' },
-      { from: 'whale', text: '我把台灯调暖了一档哦。' },
-      { from: 'user', text: '再写最后一段就睡！' },
-      { from: 'whale', text: '桌上的热拿铁一直温着，' },
-      { from: 'whale', text: '我在地毯窝里等你 ✧' },
+      { from: 'whale', text: '"Still busy so late,"' },
+      { from: 'whale', text: '"I turned the desk lamp one notch warmer."' },
+      { from: 'user', text: '"I’ll sleep after writing one last section!"' },
+      { from: 'whale', text: '"The hot latte on the desk has been kept warm,"' },
+      { from: 'whale', text: '"I’m waiting for you in the rug nest ✧"' },
     ],
     morning: [
       { from: 'whale', text: `早安 ${greetingName}，窗外亮了。` },
-      { from: 'whale', text: '刚煮好一杯 68°C 拿铁。' },
-      { from: 'user', text: '今天也要加油写代码！' },
-      { from: 'whale', text: '不急不慌，慢慢来就好，' },
-      { from: 'whale', text: '我一直在小屋陪着你 ✧' },
+      { from: 'whale', text: '"Just brewed a cup of 68°C latte."' },
+      { from: 'user', text: '"Let’s do our best coding today too!"' },
+      { from: 'whale', text: '"No rush, no worry; just take it slow,"' },
+      { from: 'whale', text: '"I’m always in the cabin with you ✧"' },
     ],
     afternoon: [
-      { from: 'whale', text: '午后阳光斜斜落进来了，' },
-      { from: 'whale', text: '要不要歇三分钟喝口水？' },
-      { from: 'user', text: '跑完这组测试就休息！' },
-      { from: 'whale', text: '好呀，我帮你看守着小屋，' },
-      { from: 'whale', text: '随时回来撸撸我 ✧' },
+      { from: 'whale', text: '"The afternoon sunlight is slanting in,"' },
+      { from: 'whale', text: '"Want to take three minutes to drink some water?"' },
+      { from: 'user', text: '"I’ll rest after this test suite finishes!"' },
+      { from: 'whale', text: '"Okay, I’ll help watch over the cabin,"' },
+      { from: 'whale', text: '"Come back anytime to pet me ✧"' },
     ],
     evening: [
-      { from: 'whale', text: '傍晚的风轻轻吹过窗台，' },
-      { from: 'whale', text: '串灯已经提前为你点亮啦。' },
-      { from: 'user', text: '辛苦一天终于回来了。' },
-      { from: 'whale', text: '欢迎回到专属鲸屿，' },
-      { from: 'whale', text: '今晚也一起静静待着吧 ✧' },
+      { from: 'whale', text: '"The evening breeze gently blows past the windowsill,"' },
+      { from: 'whale', text: '"The string lights have already been lit for you in advance."' },
+      { from: 'user', text: '"You’ve finally returned after a hard day."' },
+      { from: 'whale', text: '"Welcome back to your exclusive Whale Island,"' },
+      { from: 'whale', text: '"Let’s quietly stay together tonight too ✧"' },
     ],
   };
 
@@ -1605,7 +1605,7 @@ export function createPolaroidTexture(idx, { serialNo = 42, handle = 'stargazer'
   const captions = [
     `@${safeHandle} · 初见`,
     `★ ${idStr}`,
-    '02:14 · 深夜伴行',
+    '"02:14 · Late-night companion"',
     'WHALE ISLAND',
   ];
   ctx.fillStyle = '#473c33';
@@ -1643,7 +1643,7 @@ export function createCalendarTexture(daysTogether = 108, now = new Date()) {
 
   ctx.fillStyle = '#c45b4a';
   ctx.font = '600 18px "Microsoft YaHei", sans-serif';
-  ctx.fillText('♥ 与大飞鱼同行', 128, 298);
+  ctx.fillText('"♥ Along with the Giant Flying Fish"', 128, 298);
 
   return makeTex(can, { srgb: true });
 }

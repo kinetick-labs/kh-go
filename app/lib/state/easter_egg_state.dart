@@ -1,7 +1,7 @@
 // Easter egg & Stargazer keepsake state: the verified GitHub Stargazer gilded
 // medal, the 10-knock boarding pass on the About page, the five deep-sea
 // keepsake badges (keyed by stable wire IDs so future flying-fish social cards
-// can wear them), and one-shot echoes for 伙伴小屋.
+// can wear them), and one-shot echoes for Companion Hut.
 //
 // Lifecycle of `pendingCompanionEcho` & `pendingStargazerEcho`:
 // - `pendingCompanionEcho` is set `true` once when `unlockFromKnocks` first
@@ -9,7 +9,7 @@
 //   `recordVerifiedStargazer` first records a GitHub-verified star.
 // - Cleared to `false` atomically by `takeCompanionEcho` / `takeStargazerEcho`
 //   when `CompanionPage` claims its arrival greeting slot (`_takeGreeting`).
-// - If the person never opens 伙伴小屋, the flags stay dormant in local prefs
+// - If the person never opens Companions' Hut, the flags stay dormant in local prefs
 //   with no effect on any other subsystem.
 
 import 'dart:async';
@@ -70,7 +70,7 @@ enum WorkshopMilestoneKind {
   };
 }
 
-/// One-shot celebration cue for 伙伴小屋 when a creator's Workshop works cross a
+/// One-shot celebration cue for Companion Cottage when a creator's Workshop works cross a
 /// new like or install milestone.
 class WorkshopMilestoneEcho {
   const WorkshopMilestoneEcho({
@@ -257,10 +257,10 @@ class EasterEggState {
   /// Non-null once GitHub `GET /user/starred` has returned `204` for this user.
   final StargazerRecord? stargazer;
 
-  /// True until 伙伴小屋 greets the person about the newly found pass once.
+  /// True until Companion Room greets the person about the newly found pass once.
   final bool pendingCompanionEcho;
 
-  /// True until 伙伴小屋 thanks the person for lighting the GitHub star once.
+  /// True until Companion Cabin thanks the person for lighting the GitHub star once.
   final bool pendingStargazerEcho;
 
   /// True once the person has tapped `chimneys.ai` on the About page.
@@ -275,7 +275,7 @@ class EasterEggState {
   /// Highest reached total-downloads milestone for the user's Workshop creations.
   final int workshopDownloadMilestone;
 
-  /// Pending one-shot milestone celebration to speak in 伙伴小屋.
+  /// Pending one-shot milestone celebration to speak in Companion Cabin.
   final WorkshopMilestoneEcho? pendingWorkshopEcho;
 
   bool get isUnlocked => unlockedAtMs != null;
@@ -686,7 +686,7 @@ class EasterEggController extends Notifier<EasterEggState> {
     return granted;
   }
 
-  /// Atomically consumes the one-shot Stargazer gratitude echo in 伙伴小屋.
+  /// Atomically consumes the one-shot Stargazer gratitude echo in Companion Room.
   bool takeStargazerEcho({DateTime? now}) {
     if (!state.pendingStargazerEcho) return false;
     final ts = (now ?? ref.read(easterEggClockProvider)()).toUtc().millisecondsSinceEpoch;
@@ -700,7 +700,7 @@ class EasterEggController extends Notifier<EasterEggState> {
     return true;
   }
 
-  /// Atomically consumes the one-shot greeting echo in 伙伴小屋 and lights `cabinConfidant`.
+  /// Atomically consumes the one-shot greeting echo in Companion Cabin and lights `cabinConfidant`.
   bool takeCompanionEcho({DateTime? now}) {
     if (!state.pendingCompanionEcho) return false;
     final ts = (now ?? ref.read(easterEggClockProvider)()).toUtc().millisecondsSinceEpoch;
@@ -780,7 +780,7 @@ class EasterEggController extends Notifier<EasterEggState> {
     return (badgeUnlocked: badgeUnlocked, echo: newEcho);
   }
 
-  /// Atomically consumes the one-shot Workshop creator milestone echo in 伙伴小屋.
+  /// Atomically consumes the one-shot Workshop creator milestone echo in Companion Cottage.
   WorkshopMilestoneEcho? takeWorkshopEcho({DateTime? now}) {
     final echo = state.pendingWorkshopEcho;
     if (echo == null) return null;

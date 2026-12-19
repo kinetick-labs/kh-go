@@ -53,9 +53,9 @@ void main() {
       expect(prompts, hasLength(3));
       // The fake supplies the prose. These assertions check what language the phone requested.
       final english = locale == 'en';
-      expect(prompts.first, contains(english ? 'English' : 'Simplified Chinese'));
+      expect(prompts.first, contains('English'));
       for (final system in prompts.skip(1)) {
-        expect(system, contains(english ? 'English' : '简体中文'));
+        expect(system, contains(english ? 'English' : 'Simplified Chinese'));
       }
       if (item['id'] == 'long-persona') {
         expect(inputs.first, contains('Bobbin hems aprons'));
@@ -69,7 +69,7 @@ void main() {
       for (var i = 0; i < visit.transcript.length; i++) {
         expect(visit.transcript[i].speaker, i.isEven ? VisitSpeaker.guest : VisitSpeaker.host);
       }
-      expect(visit.guestGift, gift == VisitGift.none ? (english ? 'Empty-handed' : '空手') : postcard['guestGift']);
+      expect(visit.guestGift, gift == VisitGift.none ? (english ? 'Empty-handed' : 'Empty-handed') : postcard['guestGift']);
       expect(visit.hostGift, postcard['hostGift']);
       final separator = english ? ' ' : '';
       expect(visit.reportForGuestOwner, (postcard['reportForGuestOwner'] as List).join(separator));
@@ -83,7 +83,7 @@ void main() {
           {
             ...dialogue,
             'rounds': [
-              {'guest': emoji * 121, 'host': '坐。'},
+              {'guest': emoji * 121, 'host': 'Sit.'},
             ],
           },
           postcard,

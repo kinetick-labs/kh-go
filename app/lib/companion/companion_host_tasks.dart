@@ -402,54 +402,142 @@ class CompanionHostTasks {
   }
 }
 
+/// Rejects quoted, negated, hypothetical or narrating text before any parser
+/// treats it as an actionable command.
+bool _deniedHostCommand(String text) {
+  return RegExp(
+    r'''^(?:[“”‘’"']|do not\b|don['’]?t\b|does not\b|not\b|never\b|if\b|suppose\b|supposing\b|assuming\b|story\b|script\b|novel\b|dialogue\b|lines\b|hypothetically\b|in the story\b|he said\b|she said\b|you (?:just )?said\b|what i just said\b|it['’]s not\b)''',
+    caseSensitive: false,
+  ).hasMatch(text.trim());
+}
+
+String _hostClause(String raw) {
+  var clause = raw.trim().toLowerCase().replaceAll('’', "'");
+  clause = clause.replaceFirst(RegExp(r'^and\s+'), '');
+  return clause.trim();
+}
+
+bool _isHostContinueClause(String clause) => const {
+  'continue even if i leave first',
+  'continue after i leave',
+  'keep going even if i leave first',
+  'keep going after i leave',
+  "i'm going to set up the venue first",
+  'i am going to set up the venue first',
+  "i'm going to rehearsal first",
+  'i am going to rehearsal first',
+  "i'm going to rehearse first",
+  'i am going to rehearse first',
+  "i'll go eat first",
+  'i will go eat first',
+  "i'm going to eat first",
+}.contains(clause) || clause.startsWith('continue after ') || clause.startsWith('keep going ');
+
+bool _isHostPauseClause(String clause) =>
+    const {'stop when i leave', 'stop when i go', 'stop after i leave'}.contains(clause);
+
+bool _isHostOriginalClause(String clause) => const {
+  'do not touch the original',
+  'do not touch the originals',
+  'do not change the original',
+  'do not change the originals',
+  'leave the original untouched',
+  'leave the originals untouched',
+  'do not touch either original file',
+  'do not touch the original files',
+  'do not touch any of the four originals',
+}.contains(clause);
+
+bool _isHostQueueClause(String clause) => const {
+  'do it after the computer comes online',
+  'do it after the computer is turned on',
+  'do it after the computer is on',
+  'do it once the computer comes online',
+  'after the computer comes online',
+  'wait for the computer to come online',
+  'wait until the computer comes online',
+  'wait until the computer is on',
+  'wait until the computer is turned on',
+}.contains(clause);
+
+bool _isHostLookElsewhereClause(String clause) => const {
+  'no need to look elsewhere',
+  'do not look elsewhere',
+  'only search this level',
+}.contains(clause);
+
 /// A deliberately finite, whole-clause command. The directory comes from the
 /// real Host picker and a durable Host binding, never from model output.
 MemoryRow? parseCompanionNotes(String raw) {
-  final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
-  if (const ['取消这次笔记整理', '取消笔记整理', '不用整理笔记了'].contains(text)) {
-    return {'operation': 'cancel', 'outputName': null};
-  }
-  final cancel = RegExp(r'^取消《([^《》]+)》的笔记整理$').firstMatch(text);
-  if (cancel != null) {
-    return {'operation': 'cancel', 'outputName': cancel.group(1)};
-  }
-  if (RegExp(r'^(?:[“「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
+  final text = raw.trim().replaceFirst(RegExp(r'[.!]+$'), '');
+  final lower = text.toLowerCase();
+  if (_deniedHostCommand(text)) {
     return null;
   }
-  final clauses = text.split(RegExp(r'[，,]')).map((item) => item.trim()).toList();
-  final main = RegExp(
-    r'^(?:请|帮我|让)?(?:当前|这台)?电脑(?:把|将)'
-    r'(今天|\d{4}-\d{2}-\d{2})的笔记(?:整理|另存)(?:成|为)(?:一页)?待办(?:清单)?$',
-  ).firstMatch(clauses.first);
+  final explicitCancel = const {
+    'cancel this note organizing',
+    'cancel note organizing',
+    'cancel this note organization',
+    'cancel note organization',
+    'no need to organize notes anymore',
+    'stop organizing notes',
+  }.contains(lower);
+  final cancel = RegExp(
+    r'''^cancel\s+(?:this\s+|the\s+)?(?:note\s+)?organiz(?:e|ing|ation)(?:\s+notes?)?(?:\s*["“‘']([^"”’']+)["”’'])?$''',
+    caseSensitive: false,
+  ).firstMatch(text);
+  if (explicitCancel || cancel != null) {
+    return {'operation': 'cancel', 'outputName': cancel?.group(1)};
+  }
+  final clauses = text.split(RegExp(r';|,')).map((item) => item.trim()).where((item) => item.isNotEmpty).toList();
+  final main = clauses.isEmpty
+      ? null
+      : RegExp(
+          r"^(?:please\s+|help me\s+|ask\s+(?:the\s+)?computer\s+to\s+|have\s+(?:the\s+)?computer\s+)?"
+          r"(?:save|organize|turn|write)\s+(today|yesterday|\d{4}-\d{2}-\d{2})['’]?s?\s+notes\s+"
+          r"(?:as|into)\s+(?:a\s+)?(?:separate\s+)?(?:to-do|todo)(?:\s+(?:page|list))?$",
+          caseSensitive: false,
+        ).firstMatch(clauses.first.trim());
   if (main == null) {
-    return text.contains('电脑') && text.contains('笔记') && text.contains('待办') ? {'operation': 'clarify'} : null;
+    return lower.contains('computer') &&
+            lower.contains('notes') &&
+            (lower.contains('to-do') || lower.contains('todo'))
+        ? {'operation': 'clarify'}
+        : null;
   }
   String? afterExit;
   var allowQueue = false;
   String? deadlineTime;
   String? outputName;
-  for (final clause in clauses.skip(1)) {
-    if (const ['原件别动', '不要改原件'].contains(clause)) {
+  for (final rawClause in clauses.skip(1)) {
+    final clause = _hostClause(rawClause);
+    if (_isHostOriginalClause(clause)) {
       continue;
     }
-    if (const ['我先走了也继续', '离开后继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('继续') ? 'continue' : 'pause';
+    if (_isHostContinueClause(clause) || _isHostPauseClause(clause)) {
+      final value = _isHostPauseClause(clause) ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['电脑上线以后再做', '电脑开了以后再做'].contains(clause)) {
+    if (_isHostQueueClause(clause)) {
       allowQueue = true;
       continue;
     }
-    final deadline = RegExp(r'^(?:在)?((?:[01]\d|2[0-3]):[0-5]\d)前(?:完成|给我)?$').firstMatch(clause);
+    final deadline = RegExp(
+      r'^(?:(?:finish|do it|complete)\s+)?(?:before\s+((?:[01]\d|2[0-3]):[0-5]\d)|((?:[01]\d|2[0-3]):[0-5]\d)\s+before)$',
+      caseSensitive: false,
+    ).firstMatch(clause);
     if (deadline != null && deadlineTime == null) {
-      deadlineTime = deadline.group(1);
+      deadlineTime = deadline.group(1) ?? deadline.group(2);
       continue;
     }
-    final name = RegExp(r'^文件名(?:为|是)《([^《》]+)》$').firstMatch(clause);
+    final name = RegExp(
+      r'''^(?:with\s+)?(?:the\s+)?(?:file\s*name(?:\s+is|\s*:)?|named)\s+["“‘]([^"”’]+)["”’]$''',
+      caseSensitive: false,
+    ).firstMatch(rawClause.trim());
     if (name != null && outputName == null) {
       outputName = name.group(1);
       continue;
@@ -460,7 +548,7 @@ MemoryRow? parseCompanionNotes(String raw) {
   }
   return {
     'operation': 'create',
-    'day': main.group(1),
+    'day': main.group(1)!.toLowerCase(),
     'afterExit': afterExit ?? 'continue',
     'allowQueue': allowQueue,
     'deadlineTime': deadlineTime,
@@ -471,25 +559,40 @@ MemoryRow? parseCompanionNotes(String raw) {
 /// Find commands name one directory and one civil day. The quoted label is
 /// only a picker hint; a real Host binding supplies the directory reference.
 MemoryRow? parseCompanionFind(String raw) {
-  final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
+  final text = raw.trim().replaceFirst(RegExp(r'[.!]+$'), '');
   const kind = 'host.find_draft';
-  if (const ['取消这次找稿', '取消找稿', '不用找稿了', '别找了'].contains(text)) {
-    return {'kind': kind, 'operation': 'cancel'};
-  }
-  if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
+  if (_deniedHostCommand(text)) {
     return null;
   }
-  const folder = r'(?:“([^”]+)”|‘([^’]+)’|「([^」]+)」|"([^"]+)")';
+  if (const {
+    'cancel this manuscript search',
+    'cancel manuscript search',
+    'cancel this draft search',
+    'cancel draft search',
+    'no need to search for the manuscript anymore',
+    'stop searching',
+    'stop looking',
+  }.contains(text.toLowerCase())) {
+    return {'kind': kind, 'operation': 'cancel'};
+  }
+  const folder = r'''(?:“([^”]+)”|‘([^’]+)’|"([^"]+)"|'([^']+)')''';
   final main = RegExp(
-    // ignore: prefer_interpolation_to_compose_strings
-    r'^(等(?:家里|这台)?电脑(?:开了|上线)[，,]\s*)?'
-            r'(?:请帮我|请|帮我)?(?:当前|这台|家里)?(?:电脑)?在' +
-        folder +
-        r'(?:这个文件夹)?的?(?:这一层|本层)找(昨天|今天|\d{4}-\d{2}-\d{2})'
-            r'(?:改|修改)(?:过)?的(?:稿子|稿件|稿|文件)(?=$|[，,。])',
+    r'^(?:(?:when|once|after|wait until)\s+(?:the\s+)?(?:(?:home|this)\s+)?computer\s+'
+        r'(?:is\s+on|is\s+turned\s+on|comes\s+online|is\s+online|is\s+open|opens)\s*,?\s*)?'
+        r'(?:please\s+|help me\s+|ask\s+(?:the\s+)?computer\s+to\s+|have\s+(?:the\s+)?computer\s+)*'
+        r'find\s+(?:the\s+|any\s+)?(?:(?:draft|drafts|manuscript|manuscripts|file|files|document|documents)\s+)?'
+        r'(?:edited|modified|changed)\s+(?:on\s+)?(yesterday|today|\d{4}-\d{2}-\d{2})'
+        r'\s+(?:at\s+this\s+level|on\s+this\s+level|in\s+this\s+folder)'
+        r'\s+(?:in|inside|from)\s+(?:the\s+)?'
+        '$folder'
+        r'(?:\s+(?:folder|directory))?',
+    caseSensitive: false,
   ).firstMatch(text);
   if (main == null) {
-    return text.contains('电脑') && text.contains('找') && (text.contains('稿') || text.contains('文件夹'))
+    final lower = text.toLowerCase();
+    return lower.contains('computer') &&
+            lower.contains('find') &&
+            (lower.contains('draft') || lower.contains('manuscript') || lower.contains('folder'))
         ? {'kind': kind, 'operation': 'clarify'}
         : null;
   }
@@ -498,35 +601,36 @@ MemoryRow? parseCompanionFind(String raw) {
     return {'kind': kind, 'operation': 'clarify'};
   }
   String? afterExit;
-  var allowQueue = main.group(1) != null;
+  var allowQueue = RegExp(r'^(?:when|once|after|wait until)\b', caseSensitive: false).hasMatch(text);
   String? deadlineTime;
   List<String>? extensions;
   List<String>? deadlineChoices;
   final clauses = text
       .substring(main.end)
-      .split(RegExp(r'[，,。]'))
+      .split(RegExp(r';|,|\.(?=\s|$)'))
       .map((part) => part.trim())
       .where((part) => part.isNotEmpty);
-  for (final clause in clauses) {
-    if (const ['不用翻别处', '不要翻别处', '只查这一层', '原件别动', '不要改原件'].contains(clause)) {
+  for (final rawClause in clauses) {
+    final clause = _hostClause(rawClause);
+    if (_isHostLookElsewhereClause(clause) || _isHostOriginalClause(clause)) {
       continue;
     }
-    if (const ['离开后继续', '我先走了也继续', '我先去布场', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (_isHostContinueClause(clause) || _isHostPauseClause(clause)) {
+      final value = _isHostPauseClause(clause) ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['电脑上线以后再做', '电脑开了以后再做', '等电脑上线'].contains(clause)) {
+    if (_isHostQueueClause(clause)) {
       allowQueue = true;
       continue;
     }
-    final format = switch (clause.toLowerCase()) {
-      '只查md' || '只查markdown' => <String>['md'],
-      '只查txt' || '只查纯文本' => <String>['txt'],
-      '只查md和txt' || '只查markdown和纯文本' => <String>['md', 'txt'],
+    final format = switch (clause) {
+      'only search md' || 'only search markdown' => <String>['md'],
+      'only search txt' || 'only search plain text' => <String>['txt'],
+      'only search md and txt' || 'only search markdown and plain text' => <String>['md', 'txt'],
       _ => null,
     };
     if (format != null && extensions == null) {
@@ -534,15 +638,18 @@ MemoryRow? parseCompanionFind(String raw) {
       continue;
     }
     final deadline = RegExp(
-      r'^(?:在|今天)?((?:[01]\d|2[0-3]):[0-5]\d|今晚七点|晚上七点|七点)(?:以)?前'
-      r'(?:完成|给我|把能打开的入口留在小屋|留在小屋)?$',
+      r'^(?:leave the entry points that can be opened in the room\s+)?'
+      r'before\s+((?:[01]\d|2[0-3]):[0-5]\d|seven(?:\s+in\s+the\s+evening)?|seven\s+o.?clock)$',
+      caseSensitive: false,
     ).firstMatch(clause);
     if (deadline != null && deadlineTime == null && deadlineChoices == null) {
-      final wording = deadline.group(1)!;
-      if (wording == '七点') {
+      final wording = deadline.group(1)!.toLowerCase();
+      if (wording == 'seven') {
         deadlineChoices = ['07:00', '19:00'];
+      } else if (wording.contains('seven')) {
+        deadlineTime = '19:00';
       } else {
-        deadlineTime = wording.endsWith('七点') ? '19:00' : wording;
+        deadlineTime = wording;
       }
       continue;
     }
@@ -557,7 +664,7 @@ MemoryRow? parseCompanionFind(String raw) {
     'kind': kind,
     'operation': 'create',
     'directory': label,
-    'day': main.group(6),
+    'day': main.group(1)!.toLowerCase(),
     'afterExit': afterExit,
     'allowQueue': allowQueue,
     'deadlineTime': deadlineTime,
@@ -576,9 +683,10 @@ Future<MemoryRow?> companionHostAgreement(MemoryRow source, MemoryRow command, C
   }
   final local = DateTime.fromMillisecondsSinceEpoch((source['said_at_utc']! as int) + offset * 1000, isUtc: true);
   final today = DateTime.utc(local.year, local.month, local.day).toIso8601String().substring(0, 10);
-  final date = switch (command['day']) {
-    '今天' => today,
-    '昨天' => DateTime.utc(local.year, local.month, local.day - 1).toIso8601String().substring(0, 10),
+  final day = (command['day'] as String?)?.toLowerCase();
+  final date = switch (day) {
+    'today' => today,
+    'yesterday' => DateTime.utc(local.year, local.month, local.day - 1).toIso8601String().substring(0, 10),
     _ => command['day'] as String,
   };
   final parsed = DateTime.tryParse('${date}T00:00:00Z');
@@ -601,24 +709,35 @@ Future<MemoryRow?> companionHostAgreement(MemoryRow source, MemoryRow command, C
     'deadlineAtMs': deadlineAt,
     'afterExit': command['afterExit'],
     'allowQueue': command['allowQueue'],
-    if (command.containsKey('outputName')) 'outputName': command['outputName'] ?? '$date-待办.md',
+    if (command.containsKey('outputName')) 'outputName': command['outputName'] ?? '$date-todo.md',
   };
 }
 
 /// The first release accepts these complete clauses, not a bag of keywords.
 /// A and B are selected in that order by the person before a task is stored.
 MemoryRow? parseCompanionCompare(String raw) {
-  final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
+  final text = raw.trim().replaceFirst(RegExp(r'[.!]+$'), '');
   const kind = 'host.compare_drafts';
-  if (const ['取消这次对稿', '取消对稿', '不用对稿了', '别对了', '别比较了'].contains(text)) {
-    return {'kind': kind, 'operation': 'cancel'};
-  }
-  if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
+  if (_deniedHostCommand(text)) {
     return null;
   }
-  final clauses = text.split(RegExp(r'[，,。]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
-  if (clauses.isEmpty || !RegExp(r'^这两份是我(?:明天上台的)?\s*A\s*稿和\s*B\s*稿$').hasMatch(clauses.first)) {
-    return text.contains('电脑') && RegExp(r'对稿|对比|比较|对一遍').hasMatch(text)
+  if (const {
+    'cancel the comparison',
+    'cancel this comparison',
+    'cancel this script check',
+    'cancel script check',
+    'no need to check the script anymore',
+    'stop comparing',
+    'stop the comparison',
+  }.contains(text.toLowerCase())) {
+    return {'kind': kind, 'operation': 'cancel'};
+  }
+  final clauses = text.split(RegExp(r'[;,.]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
+  if (clauses.isEmpty ||
+      !RegExp(r'^these two are my\s+draft\s+a\s+and\s+draft\s+b(?:\s+for\s+going\s+on\s+stage\s+tomorrow)?$', caseSensitive: false)
+          .hasMatch(clauses.first)) {
+    return text.toLowerCase().contains('computer') &&
+            RegExp(r'\b(?:compare|comparison|check|check it through)\b', caseSensitive: false).hasMatch(text)
         ? {'kind': kind, 'operation': 'clarify'}
         : null;
   }
@@ -626,37 +745,54 @@ MemoryRow? parseCompanionCompare(String raw) {
   String? afterExit;
   String? deadlineTime;
   var requested = false;
-  for (final clause in clauses.skip(1)) {
-    if (const ['电脑上线就帮我对一遍', '电脑开了就帮我对一遍', '请电脑帮我对一遍', '电脑帮我对一遍'].contains(clause)) {
+  for (final rawClause in clauses.skip(1)) {
+    final clause = _hostClause(rawClause);
+    final queueRequest = RegExp(
+      r'^(?:when|once|after)\s+(?:the\s+)?computer\s+'
+      r'(?:comes\s+online|is\s+turned\s+on|is\s+on)\s+'
+      r'(?:(?:please\s+|help\s+me\s+))?(?:compare|check)(?:\s+(?:it|them))?(?:\s+through)?(?:\s+for\s+me)?(?:\s+once)?$',
+      caseSensitive: false,
+    ).hasMatch(clause);
+    final directRequest = RegExp(
+      r'^(?:please\s+)?(?:ask\s+(?:the\s+)?computer\s+to\s+|have\s+(?:the\s+)?computer\s+|help\s+me\s+)'
+      r'(?:compare|check)(?:\s+(?:it|them))?(?:\s+through)?(?:\s+for\s+me)?(?:\s+once)?$',
+      caseSensitive: false,
+    ).hasMatch(clause) ||
+        RegExp(
+          r'^(?:the\s+)?computer\s+(?:compares|checks)(?:\s+(?:it|them))?(?:\s+through)?(?:\s+for\s+me)?$',
+          caseSensitive: false,
+        ).hasMatch(clause);
+    if (queueRequest || directRequest) {
       if (allowQueue != null) {
         return {'kind': kind, 'operation': 'clarify'};
       }
-      allowQueue = clause.startsWith('电脑上线') || clause.startsWith('电脑开了');
+      allowQueue = queueRequest;
       continue;
     }
     final highlights = RegExp(
-      r'^(?:((?:[01]\d|2[0-3]):[0-5]\d|晚上八点|今晚八点)前)?'
-      r'列至多三处最值得重新练的改动$',
+      r'^(?:before\s+((?:[01]\d|2[0-3]):[0-5]\d|eight\s+tonight|eight\s+in\s+the\s+evening)\s+)?'
+      r'(?:list|pick|show)\s+at\s+most\s+three\s+changes\s+most\s+worth\s+rehearsing\s+again$',
+      caseSensitive: false,
     ).firstMatch(clause);
     if (highlights != null && !requested) {
       requested = true;
-      final deadline = highlights.group(1);
+      final deadline = highlights.group(1)?.toLowerCase();
       deadlineTime = deadline == null
           ? null
-          : deadline.endsWith('八点')
+          : deadline.contains('eight')
           ? '20:00'
           : deadline;
       continue;
     }
-    if (const ['我先去排练', '离开后继续', '我先走了也继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (_isHostContinueClause(clause) || _isHostPauseClause(clause)) {
+      final value = _isHostPauseClause(clause) ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['两个原文件都别动', '原文件别动', '原件别动', '不要改原件'].contains(clause)) {
+    if (_isHostOriginalClause(clause)) {
       continue;
     }
     return {'kind': kind, 'operation': 'clarify'};
@@ -697,49 +833,85 @@ Future<MemoryRow?> companionCompareAgreement(MemoryRow source, MemoryRow command
 /// Only complete supported clauses accept a receipt task. Selecting all four
 /// originals and the output folder remains an explicit phone action.
 MemoryRow? parseCompanionReceipts(String raw) {
-  final text = raw.trim().replaceFirst(RegExp(r'[。.!！]+$'), '');
+  final text = raw.trim().replaceFirst(RegExp(r'[.!]+$'), '');
   const kind = 'host.receipts_to_sheet';
-  if (const ['取消整理票据', '取消这次整理票据', '别整理票据了', '这张表先别做了'].contains(text)) {
-    return {'kind': kind, 'operation': 'cancel'};
-  }
-  if (RegExp(r'^(?:[“‘「『"\x27]|不要|不用|别|假设|故事|台词|他说|她说)').hasMatch(text)) {
+  if (_deniedHostCommand(text)) {
     return null;
   }
-  final clauses = text.split(RegExp(r'[，,。]')).map((part) => part.trim()).where((part) => part.isNotEmpty).toList();
-  if (clauses.isEmpty || !const ['等电脑开了', '等电脑上线', '请电脑现在处理'].contains(clauses.first)) {
-    return RegExp(r'四张票|整理票据').hasMatch(text) && RegExp(r'新建|表|电脑').hasMatch(text)
-        ? {'kind': kind, 'operation': 'clarify'}
-        : null;
+  if (const {
+    'cancel organizing receipts',
+    'cancel this receipt organizing',
+    'cancel this receipt organization',
+    'stop organizing receipts',
+    'stop organizing tickets',
+    'no need to organize receipts anymore',
+  }.contains(text.toLowerCase())) {
+    return {'kind': kind, 'operation': 'cancel'};
+  }
+  final clauses = text
+      .split(RegExp(r';|\.(?=\s|$)'))
+      .map((part) => part.trim())
+      .where((part) => part.isNotEmpty)
+      .toList();
+  final firstClause = clauses.isEmpty ? '' : _hostClause(clauses.first);
+  final queueFirst = const {
+    'wait until the computer is on',
+    'wait until the computer is turned on',
+    'wait until the computer comes online',
+    'when the computer is on',
+    'when the computer comes online',
+    'once the computer comes online',
+  }.contains(firstClause);
+  final directFirst = const {
+    'ask the computer to handle it now',
+    'please have the computer process it now',
+    'please process it now',
+  }.contains(firstClause);
+  if (!queueFirst && !directFirst) {
+    final lower = text.toLowerCase();
+    final hasReceipts = RegExp(r'\b(?:four tickets|four receipts|tickets|receipts|organize receipts)\b').hasMatch(lower);
+    final hasTable = RegExp(r'\b(?:new|create|overwrite|table|sheet|computer|folder)\b').hasMatch(lower);
+    return hasReceipts && hasTable ? {'kind': kind, 'operation': 'clarify'} : null;
   }
   var originals = false;
   String? outputName;
   String? deadlineTime;
   String? afterExit;
-  for (final clause in clauses.skip(1)) {
-    if (!originals && RegExp(r'''^把我选的(?:[‘“「'].*[’”」'])?这四张票整理成日期、项目、金额$''').hasMatch(clause)) {
+  for (final rawClause in clauses.skip(1)) {
+    final clause = _hostClause(rawClause);
+    if (!originals &&
+        RegExp(
+          r'''^organize\s+(?:the\s+|these\s+)?four\s+(?:tickets|receipts)(?:\s+i\s+selected)?(?:\s+under\s+[‘“"'][^’”"']*[’”"'])?\s+into\s+date,?\s+item,?\s+and\s+amount$''',
+          caseSensitive: false,
+        ).hasMatch(rawClause.trim())) {
       originals = true;
       continue;
     }
-    final deadline = RegExp(r'^((?:[01]\d|2[0-3]):[0-5]\d|今晚八点|晚上八点)前$').firstMatch(clause);
-    if (deadline != null && deadlineTime == null) {
-      final value = deadline.group(1)!;
-      deadlineTime = value.endsWith('八点') ? '20:00' : value;
-      continue;
-    }
-    final output = RegExp(r'^在这个文件夹新建《([^/\\\x00]+\.xlsx)》$').firstMatch(clause);
+    final output = RegExp(
+      r'''^(?:before\s+((?:[01]\d|2[0-3]):[0-5]\d|eight\s+tonight|eight\s+in\s+the\s+evening)\s*,?\s*)?'''
+      r'''(?:in\s+this\s+folder\s*,?\s*)?(?:create|make)\s+(?:a\s+)?(?:new\s+)?[‘“"']([^/\\\x00‘’"']+\.xlsx)[’”"'](?:\s+in\s+this\s+folder)?$''',
+      caseSensitive: false,
+    ).firstMatch(rawClause.trim());
     if (output != null && outputName == null) {
-      outputName = output.group(1)!;
+      if (output.group(1) != null) {
+        if (deadlineTime != null) {
+          return {'kind': kind, 'operation': 'clarify'};
+        }
+        final value = output.group(1)!.toLowerCase();
+        deadlineTime = value.contains('eight') ? '20:00' : value;
+      }
+      outputName = output.group(2);
       continue;
     }
-    if (const ['我先去吃饭', '离开后继续', '我先走了也继续', '我离开就停', '我走就停'].contains(clause)) {
-      final value = clause.endsWith('停') ? 'pause' : 'continue';
+    if (_isHostContinueClause(clause) || _isHostPauseClause(clause)) {
+      final value = _isHostPauseClause(clause) ? 'pause' : 'continue';
       if (afterExit != null && afterExit != value) {
         return {'kind': kind, 'operation': 'clarify'};
       }
       afterExit = value;
       continue;
     }
-    if (const ['原件别动', '不要改原件', '四份原件都别动'].contains(clause)) {
+    if (_isHostOriginalClause(clause)) {
       continue;
     }
     return {'kind': kind, 'operation': 'clarify'};
@@ -750,7 +922,7 @@ MemoryRow? parseCompanionReceipts(String raw) {
   return {
     'kind': kind,
     'operation': 'create',
-    'allowQueue': clauses.first.startsWith('等'),
+    'allowQueue': queueFirst,
     'afterExit': afterExit,
     'deadlineTime': deadlineTime,
     'outputName': outputName,

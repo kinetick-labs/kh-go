@@ -1,6 +1,6 @@
 // Measured symmetry of the engine settings controls: the number sheet's
 // mirrored stepper and its two equal buttons, row heights, the trailing edge
-// shared by switches and capsules, and the 已修改 tag centred on its title.
+// shared by switches and capsules, and the Modified tag centred on its title.
 
 import 'package:dsh_app/ui/engine_settings/field_row.dart';
 import 'package:dsh_app/ui/engine_settings/field_sheets.dart';
@@ -21,7 +21,7 @@ void main() {
   testWidgets('the number sheet: mirrored keys, centred value, equal buttons', (tester) async {
     final host = FakeSettingsHost()..namespaces['bash-sandbox']!.user = {'timeoutMs': 90000};
     await pumpPage(tester, const ShellSettingsPage(), overrides: engineOverrides(DshClient.withCarrier(host)));
-    await tester.tap(find.text('命令超时'));
+    await tester.tap(find.text('Command timeout'));
     await settle(tester);
 
     final down = tester.getRect(find.byKey(const ValueKey('step-down')));
@@ -38,12 +38,12 @@ void main() {
     );
     expect(group.center.dx, closeTo(card.center.dx, 0.5), reason: 'value and unit centred between the keys');
 
-    final restore = tester.getRect(find.widgetWithText(OutlinedButton, '恢复默认'));
-    final done = tester.getRect(find.widgetWithText(FilledButton, '完成'));
+    final restore = tester.getRect(find.widgetWithText(OutlinedButton, 'Reset to default'));
+    final done = tester.getRect(find.widgetWithText(FilledButton, 'Done'));
     expect(restore.size, done.size);
     expect(done.height, 48);
     expect(done.left - restore.right, closeTo(12, 0.01));
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '完成'));
+    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Done'));
     expect(button.style?.shape?.resolve({}), isNot(isA<StadiumBorder>()));
     expect(restore.top, done.top);
     final screen = tester.getRect(find.byType(MaterialApp));
@@ -57,14 +57,14 @@ void main() {
       const GeneralSettingsPage(),
       overrides: engineOverrides(DshClient.withCarrier(FakeSettingsHost())),
     );
-    final oneLine = tester.getRect(find.ancestor(of: find.text('工作步骤展示'), matching: find.byType(EngineFieldRow)).first);
+    final oneLine = tester.getRect(find.ancestor(of: find.text('Work details'), matching: find.byType(EngineFieldRow)).first);
     expect(oneLine.height, 52);
     final locked = FakeSettingsHost()..namespaces['agent-loop']!.overlay = {'maxParallelToolCalls': 3};
     await pumpPage(tester, const AgentLoopSettingsPage(), overrides: engineOverrides(DshClient.withCarrier(locked)));
     final twoLine = tester.getRect(
-      find.ancestor(of: find.text('每步并行工具调用上限'), matching: find.byType(EngineFieldRow)).first,
+      find.ancestor(of: find.text('Parallel tool calls per step'), matching: find.byType(EngineFieldRow)).first,
     );
-    expect(twoLine.height, 64, reason: 'title over 「由配置文件固定」');
+    expect(twoLine.height, 64, reason: 'title over "Fixed by configuration file" ');
   });
 
   for (final (name, page) in [
@@ -89,7 +89,7 @@ void main() {
       );
       await flush(tester);
       expect(tester.takeException(), isNull);
-      for (final pill in tester.widgetList<Text>(find.text('有新消息时'))) {
+      for (final pill in tester.widgetList<Text>(find.text('On completion'))) {
         expect(pill.maxLines, 1);
       }
     });
@@ -98,23 +98,23 @@ void main() {
   testWidgets('switch tracks and capsules end on the same line; the tag sits on the title', (tester) async {
     final host = FakeSettingsHost()..namespaces['ui-chat']!.user = {'linkOpening': 'new-tab'};
     await pumpPage(tester, const GeneralSettingsPage(), overrides: engineOverrides(DshClient.withCarrier(host)));
-    final card = cardOf(tester, find.text('显示代码工作视图'));
+    final card = cardOf(tester, find.text('Show coding view'));
     final switchBox = tester.getRect(find.byType(Switch).first);
     // The track sits 4 inside the switch's box.
     final trackRight = switchBox.right - 4;
     expect(card.right - trackRight, closeTo(16, 0.5));
     Rect pillOf(String label) =>
         tester.getRect(find.ancestor(of: find.text(label), matching: find.byType(GestureDetector)).last);
-    // One layout per card: 「收起时机」 needs its capsule underneath, so
-    // 「性能与用量」 in the same card stacks too, edge to edge alike.
-    final timing = pillOf('有新消息时');
-    final usage = pillOf('简洁');
+    // One layout per card:  "Collapse timing"  needs its capsule underneath, so
+    //  "Performance and usage"  in the same card stacks too, edge to edge alike.
+    final timing = pillOf('On completion');
+    final usage = pillOf('Detailed');
     expect(usage.width, timing.width);
     expect(usage.left, timing.left);
     expect(card.right - usage.right, closeTo(16, 0.5));
     expect(usage.left - card.left, closeTo(16, 0.5));
 
-    final title = tester.getRect(find.text('链接打开方式'));
+    final title = tester.getRect(find.text('Open links in'));
     final badge = tester.getRect(find.byType(FieldBadge));
     expect(badge.center.dy, closeTo(title.center.dy, 1));
     expect(badge.left - title.right, 8);

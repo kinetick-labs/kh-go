@@ -23,7 +23,7 @@ import 'package:sqlite3/sqlite3.dart';
 import 'companion_test_settle.dart';
 
 const _channel = MethodChannel('dsh/companion_reminders');
-const _raw = '2026-03-08 03:10 America/Los_Angeles提醒我带钥匙';
+const _raw = '2026-03-08 03:10 America/Los_Angeles remind me to bring the keys';
 const _clock = {'utcMs': 1772877000000, 'zoneId': 'America/Los_Angeles', 'offsetSeconds': -28800};
 const _unique = {
   'kind': 'unique',
@@ -132,13 +132,13 @@ void main() {
 
   test('D complete reminder commands do not execute quoted story clauses or ordinary intentions', () {
     for (final raw in [
-      '故事里她说：“明早八点提醒我带书；明晚八点提醒我带证件。”',
-      '她说："明早八点提醒我带书;明晚八点提醒我带证件"',
-      '小说台词：「明早八点提醒我带书\n明晚八点提醒我带证件」',
-      '故事里她说：“明早八点提醒我带书；明晚八点提醒我带证件',
-      '你说可以明早八点提醒我带证件。',
-      '我明早八点记得带证件。',
-      '明早八点不要提醒我带证件。',
+      'In the story she said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening.’',
+      'She said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening.’',
+      'Novel dialogue: “Remind me to bring the book at eight tomorrow morning\nRemind me to bring my ID at eight tomorrow evening”',
+      'In the story she said: ‘Remind me to bring the book at eight tomorrow morning; remind me to bring my ID at eight tomorrow evening’',
+      'You said you could remind me to bring my ID at eight tomorrow morning.',
+      'I’ll remember to bring my ID at eight tomorrow morning.',
+      'Don’t remind me to bring my ID at eight tomorrow morning.',
     ]) {
       expect(
         parseCompanionReminders(raw).every((part) => part.command == null || part.command!.operation == 'clarify'),
@@ -146,34 +146,34 @@ void main() {
         reason: raw,
       );
     }
-    const raw = '明早八点提醒我带“证件；钥匙”；现实里明晚八点提醒我带书';
+    const raw = 'Remind me to bring ‘ID; keys’ at eight tomorrow morning; in real life, remind me to bring the book at eight tomorrow evening.';
     final parts = parseCompanionReminders(raw);
     expect(parts.map((part) => part.itemNo), [0, 1]);
-    expect(parts.map((part) => part.command!.text), ['带“证件；钥匙”', '带书']);
+    expect(parts.map((part) => part.command!.text), ['bring ‘ID; keys’', 'bring the book']);
     expect(parts.map((part) => part.command!.operation), everyElement('create'));
     final english = parseCompanionReminders(
       "remind me at tomorrow 08:00 to bring dad's keys;remind me at tomorrow 09:00 to bring books",
     );
     expect(english.map((part) => part.command!.text), ["bring dad's keys", 'bring books']);
-    expect(parseCompanionReminders('2026-03-08 08:00 Etc/GMT-8提醒我带书').single.command?.operation, 'create');
+    expect(parseCompanionReminders('2026-03-08 08:00 Etc/GMT-8 remind me to bring the book').single.command?.operation, 'create');
   });
 
   test('D a missing reminder subject is persisted as waiting without resolving or scheduling', () async {
-    final original = await source('missing-subject', '明早八点提醒我');
+    final original = await source('missing-subject', 'Remind me at eight tomorrow morning');
     final result = await submit(original);
     expect(result.task['reminder_text'], isNull);
     expect(result.task['state'], 'waiting');
     expect(result.task['wait_reason'], 'text_missing');
     expect(result.task['epoch_ms'], isNull);
     expect(calls.where((call) => call.method == 'resolve' || call.method == 'wake'), isEmpty);
-    expect(store.messages().single['text'], '明早八点提醒我');
+    expect(store.messages().single['text'], 'Remind me at eight tomorrow morning');
   });
 
   for (final (phoneZone, wording, expectedDate, expectedZone, expectedHourUtc) in [
-    ('America/Los_Angeles', '明天早上八点', '2026-03-09', 'America/Los_Angeles', 15),
-    ('Asia/Singapore', '明天早上八点 America/Los_Angeles', null, 'America/Los_Angeles', 15),
-    ('Asia/Singapore', '明天早上八点', null, 'America/Los_Angeles', 15),
-    ('Asia/Singapore', '明天早上八点 Asia/Singapore', '2026-03-10', 'Asia/Singapore', 0),
+    ('America/Los_Angeles', 'Tomorrow at eight in the morning', '2026-03-09', 'America/Los_Angeles', 15),
+    ('Asia/Singapore', 'Tomorrow at eight in the morning America/Los_Angeles', null, 'America/Los_Angeles', 15),
+    ('Asia/Singapore', 'Tomorrow at eight in the morning', null, 'America/Los_Angeles', 15),
+    ('Asia/Singapore', 'Tomorrow at eight in the morning Asia/Singapore', '2026-03-10', 'Asia/Singapore', 0),
     ('Asia/Singapore', '2026-03-10 08:00', '2026-03-10', 'America/Los_Angeles', 15),
   ]) {
     test('a relative reminder amendment uses one local date and zone ($phoneZone, $wording)', () async {
@@ -182,7 +182,7 @@ void main() {
         'kind': 'unique',
         'moments': [{'epochMs': originalTime.millisecondsSinceEpoch, 'offsetSeconds': -25200}],
       };
-      final original = (await submit(await source('book', '2026-03-20 10:00 America/Los_Angeles提醒我带书。'))).task;
+      final original = (await submit(await source('book', '2026-03-20 10:00 America/Los_Angeles remind me to bring the book.'))).task;
       // At the same instant it is still March 8 in Los Angeles and already March 9 in Singapore.
       clock = {
         'utcMs': DateTime.utc(2026, 3, 8, 16, 30).millisecondsSinceEpoch,
@@ -196,7 +196,7 @@ void main() {
         'moments': [{'epochMs': due, 'offsetSeconds': expectedZone == 'Asia/Singapore' ? 28800 : -25200}],
       };
       final before = calls.where((c) => c.method == 'resolve').length;
-      final amendment = await source('amend-book', '把带书的提醒改到$wording。');
+      final amendment = await source('amend-book', 'Change the reminder to $wording.');
       if (expectedDate == null) {
         final command = parseCompanionReminders(amendment['text']! as String).single.command!;
         final spec = await reminders.specification(amendment, command, previous: original);
@@ -224,7 +224,7 @@ void main() {
       registered(task);
       final id = task['task_id']! as String;
       clock = {'utcMs': 1772877000000, 'zoneId': 'Asia/Singapore', 'offsetSeconds': 28800};
-      final amendment = await source('amend', '把带钥匙的提醒改到明天早上八点$zone。');
+      final amendment = await source('amend', 'Change the reminder to tomorrow at eight in the morning$zone.');
       final wakes = calls.where((call) => call.method == 'wake').length;
       await expectLater(
         submit(amendment, previous: store.task(id)),
@@ -239,7 +239,7 @@ void main() {
     });
   }
 
-  for (final prefix in ['', '请', '请帮我', '现实里']) {
+  for (final prefix in ['', 'Please', 'Please help me', 'In real life']) {
     testWidgets('editing a registered alarm asks for its target date before saving the amendment ($prefix)', (tester) async {
       final task = (await submit(await source('original', _raw))).task;
       registered(task);
@@ -260,7 +260,7 @@ void main() {
       final l10n = L10n.of(tester.element(find.byType(CompanionTasksPage)));
       await tester.tap(find.text(l10n.companionReminderEdit));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextFormField).at(1), '$prefix明天早上八点');
+      await tester.enterText(find.byType(TextFormField).at(1), '${prefix}tomorrow at eight in the morning');
       await tester.enterText(find.byType(TextFormField).at(2), '');
       await tester.tap(find.text(l10n.commonSave));
       await tester.pumpAndSettle();
@@ -278,7 +278,7 @@ void main() {
       expect(store.task(id), containsPair('task_rev', 2));
       expect(store.task(id), containsPair('epoch_ms', next));
       expect(store.messages(), hasLength(2));
-    expect(store.messages().last['text'], '${prefix}2026-03-10 10:00提醒我带钥匙');
+    expect(store.messages().last['text'], '${prefix}2026-03-10 10:00 remind me bring the keys');
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -310,7 +310,7 @@ void main() {
     clock = {'utcMs': now.millisecondsSinceEpoch, 'zoneId': 'UTC', 'offsetSeconds': 0};
     final due = DateTime.utc(now.year, now.month, now.day + 2, 9);
     final date = due.toIso8601String().substring(0, 10);
-    final original = await source('drawer-reminder', '$date 09:00 UTC提醒我带钥匙。');
+    final original = await source('drawer-reminder', '$date 09:00 UTC remind me to bring the keys.');
     store.createReminderFromMessage(
       messageId: original['id']! as String,
       expectedSourceRev: original['source_rev']! as int,
@@ -318,7 +318,7 @@ void main() {
       roomMode: 'light',
       executorId: executor,
       reminder: CompanionReminderSpec(
-        text: '带钥匙',
+        text: 'bring the keys',
         localDate: date,
         localTime: '09:00',
         zoneId: 'UTC',
@@ -338,7 +338,7 @@ void main() {
     addTearDown(() => binding.defaultBinaryMessenger.setMockMethodCallHandler(paths, null));
     final container = ProviderContainer(
       overrides: [
-        companionPackNameProvider.overrideWith((ref) async => '测试伙伴'),
+        companionPackNameProvider.overrideWith((ref) async => 'Test companion'),
         companionMemoryOwnerProvider('${root.path}/companion').overrideWith((ref) => owner!),
       ],
     );
@@ -349,14 +349,14 @@ void main() {
 
     for (var index = 0; index < 100; index++) {
       clock = {...clock, 'utcMs': (clock['utcMs']! as int) + 1};
-      final message = await source('drawer-map-$index', '打开地图去青桥广场。');
+      final message = await source('drawer-map-$index', 'Open the map and go to Qingqiao Square.');
       store.createMapOpenFromMessage(
         messageId: message['id']! as String,
         expectedSourceRev: message['source_rev']! as int,
         itemNo: 0,
         roomMode: 'light',
         executorId: executor,
-        map: const CompanionMapSpec(address: '青桥广场'),
+        map: const CompanionMapSpec(address: 'Qingqiao Square'),
       );
     }
     owner!.changed();
@@ -391,10 +391,10 @@ void main() {
       };
     });
     const when = '2026-11-01 01:30 America/Los_Angeles';
-    final created = (await submit(await source('overlap-create', '$when提醒我带伞'))).task;
+    final created = (await submit(await source('overlap-create', '$when remind me to bring the umbrella'))).task;
     expect((created['wait_reason'], created['epoch_ms']), ('time_overlap', null));
 
-    final choice = await source('overlap-select', '$when提醒我带伞，第二次');
+    final choice = await source('overlap-select', '$when remind me to bring the umbrella, second time');
     final selected = (await reminders.submit(
       store: store,
       source: choice,
@@ -414,14 +414,14 @@ void main() {
     );
 
     // The editor resubmits the same civil time with new wording, but no offset.
-    final edit = await source('overlap-wording', '$when提醒我带钥匙');
+    final edit = await source('overlap-wording', '$when remind me to bring the keys');
     final changed = (await reminders.submit(
       store: store,
       source: edit,
       part: (
         itemNo: 0,
         raw: edit['text']! as String,
-        command: (operation: 'amend', text: '带钥匙', when: when, target: null),
+        command: (operation: 'amend', text: 'bring the keys', when: when, target: null),
       ),
       roomMode: 'light',
       previous: selected,
@@ -429,7 +429,7 @@ void main() {
     )).task;
     expect(
       (changed['reminder_text'], changed['epoch_ms'], changed['offset_seconds']),
-      ('带钥匙', selected['epoch_ms'], selected['offset_seconds']),
+      ('bring the keys', selected['epoch_ms'], selected['offset_seconds']),
     );
   });
 
@@ -438,7 +438,7 @@ void main() {
     registered(created);
     resolution = {'kind': 'gap', 'moments': <Object?>[]};
     final changed = (await submit(
-      await source('amend', '把带钥匙的提醒改到2026-03-08 02:30 America/Los_Angeles'),
+      await source('amend', 'Change the bring-the-keys reminder to 2026-03-08 02:30 America/Los_Angeles'),
       previous: store.task(created['task_id']! as String),
     )).task;
     expect(changed['task_id'], created['task_id']);
@@ -452,7 +452,7 @@ void main() {
       hasLength(2),
       reason: 'the missing new instant does not remove the need to stop an older registration',
     );
-    final cancelled = (await submit(await source('cancel', '取消带钥匙的提醒'), previous: changed)).task;
+    final cancelled = (await submit(await source('cancel', 'Cancel the bring-the-keys reminder'), previous: changed)).task;
     expect(cancelled['task_rev'], 3);
     expect(cancelled['cancel_requested'], 1);
     expect(cancelled['state'], 'queued');
@@ -461,7 +461,7 @@ void main() {
     expect(wakes, hasLength(3));
     expect(wakes.map((call) => (call.arguments as Map)['taskId']), everyElement(created['task_id']));
     expect(
-      reminders.target(store, store.lightSessionId, (operation: 'cancel', text: null, when: null, target: '带钥匙')),
+      reminders.target(store, store.lightSessionId, (operation: 'cancel', text: null, when: null, target: 'Bring the keys')),
       isNull,
     );
     expect(store.taskReceipts(created['task_id']! as String), hasLength(2));
@@ -476,7 +476,7 @@ void main() {
     executor = 'installation-B';
     calls.clear();
     await expectLater(
-      submit(await source('amend', '改到四点'), previous: saved),
+      submit(await source('amend', 'Change the reminder to four o’clock'), previous: saved),
       throwsA(isA<PlatformException>().having((error) => error.code, 'code', 'reminder_executor_changed')),
     );
     expect(store.task(created['task_id']! as String), saved);
@@ -488,7 +488,7 @@ void main() {
   });
 
   test('D mixed reminder clauses retain the independent original for extraction', () async {
-    final raw = '$_raw；我现在咖啡喝无糖';
+    final raw = '$_raw; I drink my coffee sugar-free now';
     final original = await source('mixed', raw);
     final parts = parseCompanionReminders(raw);
     expect(parts, hasLength(2));
@@ -527,9 +527,9 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text(missing ? '现在看不到手机上的提醒，等会儿再看看？' : '这条不是在这台手机上设的，我在这儿改不了也撤不了。'), findsOneWidget);
-        expect(find.text('之前是设好过的。'), findsOneWidget);
-        expect(find.text('设好了，到点我叫你。'), findsNothing);
+        expect(find.text(missing ? "I can't see your phone's reminders right now. Check back in a bit?" : "This one wasn't set on this phone, so I can't change or cancel it here."), findsOneWidget);
+        expect(find.text('It was set up before.'), findsOneWidget);
+        expect(find.text("All set. I'll ping you on time."), findsNothing);
         expect(find.byType(OutlinedButton), findsNothing);
         await tester.tap(find.byIcon(AppIcons.refresh));
         await tester.pumpAndSettle();
@@ -543,7 +543,7 @@ void main() {
 
   // done: the native runner set the alarm anyway and keeps why it cannot ring
   // yet. waiting: an older build stopped before setting it; nothing claims it is.
-  for (final (state, line) in [('done', '设好啦，但系统通知关着，到点叫不到你。去系统设置打开通知就行。'), ('waiting', '好，提醒记下了，还没确认设好。')]) {
+  for (final (state, line) in [('done', 'Set! Turn on notifications in system settings so I can actually reach you.'), ('waiting', 'Okay, I\'ve saved the reminder request. I haven\'t confirmed it\'s set.')]) {
     testWidgets('D a $state reminder with notifications off asks for them and reads again on return', (tester) async {
       final created = (await submit(await source('create', _raw))).task;
       if (state == 'done') registered(created);
@@ -566,9 +566,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(line), findsOneWidget);
-      if (state == 'waiting') expect(find.textContaining('设好了'), findsNothing);
+      if (state == 'waiting') expect(find.textContaining("It's set"), findsNothing);
       calls.clear();
-      await tester.tap(find.widgetWithText(FilledButton, '去系统设置'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Open system settings'));
       await tester.pumpAndSettle();
       expect(calls.single.method, 'openSettings');
       expect(calls.single.arguments, {'kind': 'notifications'});
@@ -588,7 +588,7 @@ void main() {
   testWidgets('D a real integer cancellation row shows its unknown stop and offers no amendment', (tester) async {
     final created = (await submit(await source('create', _raw))).task;
     registered(created);
-    final stopped = (await submit(await source('cancel', '取消带钥匙的提醒'), previous: created)).task;
+    final stopped = (await submit(await source('cancel', 'Cancel the bring-the-keys reminder'), previous: created)).task;
     db.execute(
       '''
       INSERT INTO companion_task_receipts(task_id,task_rev,step_key,attempt_id,event_kind,executor_id,occurred_at_ms)
@@ -615,8 +615,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('取消的要求已记下，还没确认这条提醒已撤下。'), findsOneWidget);
-    expect(find.text('这条提醒我不太确定设上没，你看一眼系统闹钟？'), findsNothing);
+    expect(find.text("Your request to cancel is saved. I haven't confirmed that this reminder has been removed."), findsOneWidget);
+    expect(find.text("I'm not sure this one got set. Mind checking your system alarms?"), findsNothing);
     expect(find.byType(OutlinedButton), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
@@ -629,10 +629,10 @@ void main() {
       final id = created['task_id']! as String;
       owner = CompanionMemoryOwner(store, CompanionLocal.at(root));
       final queued = language == 'zh'
-          ? '好，提醒记下了，还没确认设好。'
+          ? 'Okay, I\'ve saved the reminder request. I haven\'t confirmed it\'s set.'
           : "Okay, I've saved the reminder request. I haven't confirmed it's set.";
       final pending = language == 'zh'
-          ? '取消的要求已记下，还没确认这条提醒已撤下。'
+          ? 'Your request to cancel is saved. I haven\'t confirmed that this reminder has been removed.'
           : "Your request to cancel is saved. I haven't confirmed that this reminder has been removed.";
 
       Future<void> openTask(String taskId) async {
@@ -675,7 +675,7 @@ void main() {
       expect(stopped['state'], 'queued');
       expect(stopped['wait_reason'], isNull);
       final command = store.messages().singleWhere((row) => row['id'] == stopped['command_message_id']);
-      expect(command['text'], l10n.companionReminderCancelSource('带钥匙'));
+      expect(command['text'], l10n.companionReminderCancelSource('bring the keys'));
       expect(command['session_id'], created['source_session_id']);
       expect(calls.where((call) => call.method == 'wake'), hasLength(1));
       expect(store.taskReceipts(id), registeredReceipts);
@@ -702,7 +702,7 @@ void main() {
       // A never-claimed reminder is safely cancelled locally, without a wake.
       executor = 'installation-A';
       unavailable = false;
-      final unclaimed = (await submit(await source('unclaimed', _raw.replaceFirst('带钥匙', '带书')))).task;
+      final unclaimed = (await submit(await source('unclaimed', _raw.replaceFirst('bring the keys', 'bring the book')))).task;
       final unclaimedId = unclaimed['task_id']! as String;
       await openTask(unclaimedId);
       expect(find.text(queued), findsOneWidget);
@@ -774,7 +774,7 @@ void main() {
         ],
       };
       final changed = (await submit(
-        await source('amend', '把带钥匙的提醒改到2026-03-08 03:15 America/Los_Angeles'),
+        await source('amend', 'Change the bring-the-keys reminder to 2026-03-08 03:15 America/Los_Angeles'),
         previous: first,
       )).task;
       expect(changed['task_rev'], 2);
@@ -827,10 +827,10 @@ void main() {
     final first = (await submit(await source('first', _raw))).task;
     registered(first);
     final changed = (await submit(
-      await source('amend', '把带钥匙的提醒改到2026-03-08 03:10 America/Los_Angeles'),
+      await source('amend', 'Change the bring-the-keys reminder to 2026-03-08 03:10 America/Los_Angeles'),
       previous: first,
     )).task;
-    await submit(await source('other', _raw.replaceFirst('带钥匙', '带书')));
+    await submit(await source('other', _raw.replaceFirst('bring the keys', 'bring the book')));
     final before = store.tasks();
     final receipts = store.taskReceipts(first['task_id']! as String);
     owner = CompanionMemoryOwner(store, CompanionLocal.at(root));
@@ -880,8 +880,8 @@ void main() {
     final page = tester.widget<CompanionTasksPage>(find.byType(CompanionTasksPage));
     expect(page.taskId, first['task_id']);
     expect(page.openedRevision, 1);
-    expect(find.text('带钥匙'), findsOneWidget);
-    expect(find.text('带书'), findsNothing);
+    expect(find.text('bring the keys'), findsOneWidget);
+    expect(find.text('bring the book'), findsNothing);
     final l10n = L10n.of(tester.element(find.byType(CompanionTasksPage)));
     expect(find.text(l10n.companionTaskChanged), findsOneWidget);
     expect(changed['task_rev'], 2);

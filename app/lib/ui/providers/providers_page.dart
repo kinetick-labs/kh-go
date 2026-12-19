@@ -1,4 +1,4 @@
-// 模型渠道 (a list page): official DeepSeek and OpenAI, legacy subscriptions
+// Model channels (a list page): official DeepSeek and OpenAI, legacy subscriptions
 // through the engine's sign-in bridge, and the active engine's custom routes.
 
 import 'package:dsh_client/dsh_client.dart';
@@ -122,8 +122,8 @@ class ProvidersPage extends ConsumerWidget {
   }
 }
 
-/// 「4 个渠道 · 2 个可用」(prefixed with the host when it is a remote one):
-/// every row but 「添加渠道」, and those ready to serve. Null until the
+/// '4 channels · 2 available' (prefixed with the host when it is a remote one):
+/// every row but "Add channel", and those ready to serve. Null until the
 /// custom providers are read, so the figures never jump.
 String? _summary(
   WidgetRef ref,
@@ -213,8 +213,8 @@ class _OfficialAccounts extends ConsumerWidget {
   }
 }
 
-/// 「订阅」: ChatGPT and Claude, signed in through the engine's bridge. Left
-/// out entirely when the engine has no bridge (older DSH, a remote host
+///  "Subscriptions": ChatGPT and Claude, signed in through the engine's bridge. Left
+/// out entirely when the engine has no bridge (older KH Go, a remote host
 /// without it) or is not connected.
 class _SubscriptionAccounts extends StatelessWidget {
   const _SubscriptionAccounts({required this.statuses});
@@ -301,7 +301,7 @@ class _SubscriptionRow extends ConsumerWidget {
   }
 }
 
-/// The small 「登录」 capsule at the end of a row; its right edge is the row's
+/// The small "Log In" capsule at the end of a row; its right edge is the row's
 /// 16dp edge, like the label on the left.
 class LoginCapsule extends StatelessWidget {
   const LoginCapsule({super.key, required this.onPressed, this.semanticLabel});
@@ -400,7 +400,7 @@ class _ProviderRow extends StatelessWidget {
     final view = ProviderHealthView.of(health);
     final colors = DshColors.of(context);
     return Semantics(
-      label: '${provider.name}，${view.label}',
+      label: '${provider.name}, ${view.label}',
       child: ListPageRow(
         leading: Monogram(provider.name),
         title: provider.name,

@@ -91,16 +91,16 @@ class PhoneSkillScriptCompilerTest {
         val before = run.toString()
         val script = ready(run)
         assertEquals(3, script.steps.size)
-        assertEquals(listOf(PhoneSkillScript.Parameter("搜索", "")), script.parameters)
-        assertEquals(mapOf("parameter" to "搜索"), script.steps.last()["text"])
-        assertEquals(mapOf("exists" to mapOf("text" to "综合", "role" to "tab")), script.steps.last()["expect"])
+        assertEquals(listOf(PhoneSkillScript.Parameter("Search", "")), script.parameters)
+        assertEquals(mapOf("parameter" to "Search"), script.steps.last()["text"])
+        assertEquals(mapOf("exists" to mapOf("text" to "All", "role" to "tab")), script.steps.last()["expect"])
         val target = script.steps[1]["on"] as Map<*, *>
         assertEquals("com.example.shop:id/search", target["view_id"])
         assertFalse(target.containsKey("screen"))
         assertFalse(target.containsKey("id"))
         assertFalse(Json.write(script.toMap()).contains("private-query-417"))
         assertEquals(before, run.toString())
-        assertEquals(3, script.bind(mapOf("搜索" to "another query")).steps.size)
+        assertEquals(3, script.bind(mapOf("Search" to "another query")).steps.size)
     }
 
     @Test fun collectionStopTextSurvivesDirectCompilationAndSerialization() {

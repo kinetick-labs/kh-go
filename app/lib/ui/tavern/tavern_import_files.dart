@@ -1,6 +1,6 @@
-// 导入 › 从文件: one door. Each picked file goes where it belongs — cards to the shelf, presets, lorebooks and
-// regex to the library, 酒馆助手 scripts to 脚本库, an ST quick reply set to
-// 快速回复, a chat to the character it names — and one non-card file opens its 体检.
+// Import › From file: one door. Each picked file goes where it belongs — cards to the shelf, presets, lorebooks and
+// regex to the library, Tavern Helper scripts to Script library, an ST quick reply set to
+// Quick reply, a chat to the character it names — and one non-card file opens its Checkup.
 
 import 'dart:async';
 import 'dart:convert';
@@ -70,7 +70,7 @@ Future<TavernCharacter?> importTavernFiles(BuildContext context, WidgetRef ref) 
         case TavernFileKind.chat:
           notice = await _importChat(ref, tavern, file, l10n);
         case TavernFileKind.stTheme:
-          // Its quote and italics colours become the story's (配色 › ST).
+          // Its quote and italics colours become the story's (Color scheme › ST).
           final map = jsonDecode(tavernTextOf(file.bytes).replaceFirst('﻿', '')) as Map<String, Object?>;
           final theme = tavernStThemeOf(map, fileName: file.fileName);
           if (theme == null) {

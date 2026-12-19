@@ -111,7 +111,7 @@ void main() {
                     child: generating && image == null
                         ? Center(
                             child: Text(
-                              '生成中 · 42%',
+                              'Generating · 42%',
                               style: TextStyle(fontSize: 12, color: dark ? Colors.white54 : Colors.black45),
                             ),
                           )

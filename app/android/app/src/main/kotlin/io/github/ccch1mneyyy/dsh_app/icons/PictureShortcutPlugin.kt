@@ -19,8 +19,8 @@ import io.github.ccch1mneyyy.dsh_app.shortcuts.EntryActivity
 import io.github.ccch1mneyyy.dsh_app.shortcuts.ShortcutsPlugin
 
 /**
- * 图片快捷方式: MethodChannel `dsh/picture_shortcut`. Android has no way for an app to make its
- * launcher icon an arbitrary picture (the 桌面图标 aliases are fixed resources); a pinned
+ * Picture shortcut: MethodChannel `dsh/picture_shortcut`. Android has no way for an app to make its
+ * launcher icon an arbitrary picture (the home screen icon aliases are fixed resources); a pinned
  * shortcut with the user's picture that opens the app is the honest stand-in.
  *
  * - `pin {label, png}` → `{supported, requested}`: asks the launcher (its own confirmation
@@ -126,7 +126,7 @@ internal object PictureShortcuts {
 
     fun label(raw: String?): String {
         val clean = raw.orEmpty().replace(Regex("\\s+"), " ").trim()
-        if (clean.isEmpty()) return "DSH Go"
+        if (clean.isEmpty()) return "KH Go"
         return if (clean.codePointCount(0, clean.length) <= MAX_LABEL) clean
         else clean.substring(0, clean.offsetByCodePoints(0, MAX_LABEL))
     }

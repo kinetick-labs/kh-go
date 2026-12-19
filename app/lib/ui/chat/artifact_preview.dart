@@ -71,7 +71,7 @@ const _workbookBytes = 16 * 1024 * 1024;
 const _remoteImageBytes = 32 * 1024 * 1024;
 const _remotePdfBytes = 64 * 1024 * 1024;
 
-/// [path] 所在的目录;没有目录部分时为 null(交给会话的工作目录)。
+/// The directory containing [path]; null when there is no directory part (delegates to the conversation's working directory).
 String? _folderOf(String path) {
   final cut = path.lastIndexOf('/');
   if (cut < 0) return null;
@@ -161,9 +161,9 @@ bool isTextLikePath(String path) {
   return languageForPath(path) != null;
 }
 
-/// App 里能直接预览的:位图、PDF、Markdown、文本与代码、CSV / TSV / XLSX、
-/// 网页与 SVG、ZIP 的目录,安卓和鸿蒙上还有音频和视频;
-/// [officeToPdf](Host 能转换)时还有 Office 文档(转成 PDF 再看)。
+/// What can be previewed directly in the App: bitmaps, PDF, Markdown, text and code, CSV / TSV / XLSX,
+/// Directory for web pages, SVG, and ZIP; on Android and HarmonyOS there are also audio and video;
+/// When [officeToPdf] (the Host can convert), there is also an Office document (convert it to PDF and view).
 bool artifactPreviewable(Artifact artifact, {bool officeToPdf = false}) {
   final mode = previewModeOf(artifact.path, officeToPdf: officeToPdf);
   if (mode == PreviewMode.unsupported) return false;
@@ -175,7 +175,7 @@ bool artifactPreviewable(Artifact artifact, {bool officeToPdf = false}) {
   return true;
 }
 
-/// Runs a file action (artifact menus, the 文件 page's long press); errors
+/// Runs a file action (artifact menus, the Files page's long press); errors
 /// become a snack bar. A workspace-relative path is made absolute first.
 Future<void> runArtifactAction(
   BuildContext context,
@@ -265,11 +265,11 @@ Future<Artifact> _absolute(WidgetRef ref, String sessionId, Artifact artifact) a
 
 enum _Fix { none, retry, open }
 
-/// 一个文件的预览页:图片可缩放,PDF 逐页显示,Markdown 排版显示,文本带行号,
-/// 表格固定表头。右上角:分享和更多操作(打开、存到「下载」、复制路径)。
-/// 文件变了自动刷新。
+/// Preview page for a file: images can zoom, PDF shown page by page, Markdown rendered, text with line numbers,
+/// Table with a fixed header. Top right: share and more actions (open, save to "Downloads", copy path).
+/// Auto-refresh when files change.
 /// Where a preview opened under it goes; without one, a page of its own.
-/// 伙伴小屋 keeps them over her room instead, so she stays in sight.
+/// Companion room keeps them over her room instead, so she stays in sight.
 class PreviewHost extends InheritedWidget {
   const PreviewHost({super.key, required this.show, required super.child});
 
@@ -477,7 +477,7 @@ class _ArtifactPreviewPageState extends ConsumerState<ArtifactPreviewPage> {
   VoidCallback? get _openElsewhere => _busy ? null : () => _act(ArtifactAction.open);
 
   /// The folder the file is in: relative to the workspace when it is in it
-  /// (「工作区」 at its top), else as the Host names it.
+  /// ("Workspace" at its top), else as the Host names it.
   String _where() {
     final root = ref.watch(workspaceRootProvider(widget.sessionId));
     final path = _artifact.path;
@@ -949,7 +949,7 @@ class _TextPreviewState extends ConsumerState<_TextPreview> {
         if (wasPaging) _more = false;
         if (!_loaded) _error = error;
       });
-      // 文件较大 says how large.
+      // File is large says how large.
       if (_bytes == null && widget.artifact.bytes == null) {
         try {
           final stat = await source.stat(widget.artifact.path);
@@ -1195,7 +1195,7 @@ class _MarkdownDocument extends StatelessWidget {
           )
         else if (front.raw case final raw?)
           CodeBlock(code: raw, language: 'yaml'),
-        // 文档里的相对图片路径从它自己的目录算起。
+        // Relative image paths in a document are resolved from its own directory.
         MarkdownImageScope(
           sessionId: sessionId,
           baseDir: _folderOf(path),
@@ -1589,8 +1589,8 @@ class _ImagePreviewState extends ConsumerState<_ImagePreview> {
   }
 }
 
-/// 全屏看一张不在工作区里的图片(回复里的网页图片、`data:` 图片):和产物
-/// 预览的图片页同一个样子,文件操作只有「保存到相册」。
+/// View an image not in the workspace full screen (web images in replies, `data:` images): same as artifacts
+/// The image preview page looks the same; the only file action is "Save to album".
 class ImageViewerPage extends StatefulWidget {
   const ImageViewerPage({super.key, required String this._title, required ImageProvider this._image})
     : images = null,
@@ -1677,7 +1677,7 @@ class _ImageViewerPageState extends State<ImageViewerPage> {
   }
 }
 
-/// 图片预览的外框:黑底全屏,左上返回 + 标题,右上操作。
+/// Image preview frame: full-screen black background, back + title at top-left, actions at top-right.
 class _ImageViewerFrame extends StatelessWidget {
   const _ImageViewerFrame({
     required this.title,

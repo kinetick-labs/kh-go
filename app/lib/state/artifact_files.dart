@@ -129,7 +129,7 @@ class ArtifactFiles {
     final root = await _cacheRoot();
     final key = _fnv('pdf\n${conn.hostId ?? conn.label}\n$sessionId\n${artifact.path}');
     final dir = Directory('${root.path}/artifacts/$key');
-    // 纪要.docx → 纪要.pdf: swapping the extension keeps a name the phone could
+    // Minutes.docx → Minutes.pdf: swapping the extension keeps a name the phone could
     // already store within its 255-byte limit (appending .pdf might not).
     final base = _safeName(artifact.name);
     final dot = base.lastIndexOf('.');

@@ -125,7 +125,7 @@ void main() {
           'composer.actions': [
             {
               'id': 'read',
-              'label': '朗读',
+              'label': 'Read aloud',
               'requires': ['audio'],
             },
           ],
@@ -140,7 +140,7 @@ void main() {
             {'id': 'caption'},
           ],
           'overlays': [
-            {'id': 'line', 'channel': 'caption', 'text': '朗读中'},
+            {'id': 'line', 'channel': 'caption', 'text': 'Reading aloud'},
             {'id': 'empty'},
           ],
         },
@@ -148,7 +148,7 @@ void main() {
       expect(plugin.capabilities, {'audio', 'voice', 'micro', 'overlay'});
       expect(plugin.media, ['speech']);
       expect(plugin.micro, ['caption']);
-      expect(plugin.overlays, [const DshGoOverlay('line', channel: 'caption', text: '朗读中')]);
+      expect(plugin.overlays, [const DshGoOverlay('line', channel: 'caption', text: 'Reading aloud')]);
       expect(plugin.composerActions.single.requires, ['audio']);
       expect(plugin.panels.single.micro, 'caption');
       final legacy = DshGoPlugin.fromJson({'pkg': 'old', 'contributes': {}})!;
@@ -213,7 +213,7 @@ void main() {
         {'text': 'x', 'effects': []},
         {'progress': double.nan},
         {'progress': 1.5},
-        {'text': List.filled(241, '鲸').join()},
+        {'text': List.filled(241, 'whale').join()},
         {'text': 7},
         'text',
       ]) {

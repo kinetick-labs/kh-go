@@ -125,7 +125,7 @@ class _Phone {
         if (messages.length == 1) {
           final calls = answer(input);
           expectedResults = calls.length;
-          return calls.isEmpty ? _reply('本轮没有其它需要改动。') : _tools(calls);
+          return calls.isEmpty ? _reply('There are no other changes needed this round.') : _tools(calls);
         }
         expect(messages, hasLength(3));
         final results = (messages.last['content'] as List).cast<MemoryRow>();
@@ -138,7 +138,7 @@ class _Phone {
         // Earlier result text is retired after later own commits. The final
         // real result still confirms the last write; cards are checked below.
         expect((jsonDecode(results.last['content'] as String) as Map)['applied'], isTrue);
-        return _reply('已保存这些独立事实。');
+        return _reply('These independent facts have been saved.');
       }),
     );
     worker = CompanionMemoryWorker(
@@ -194,7 +194,7 @@ class _Phone {
     final client = MockClient((request) async {
       chatPosts.add(jsonDecode(request.body) as MemoryRow);
       expect(store.requests().singleWhere((row) => row['id'] == id)['state'], 'sent');
-      return _reply('固定回包，不评价回答语义。');
+      return _reply('Fixed response; does not evaluate answer semantics.');
     });
     try {
       expect(
@@ -210,7 +210,7 @@ class _Phone {
             store.finishRequest(id, terminal: usage.terminal);
           },
         ).join(),
-        '固定回包，不评价回答语义。',
+        'Fixed response; does not evaluate answer semantics.',
       );
     } finally {
       client.close();
@@ -241,8 +241,8 @@ void main() {
       for (var i = 1; i < 200; i++) {
         phone.say('old-assistant-$i', '旧助手行 $i', role: 'assistant');
       }
-      final independent = phone.say('coffee-200', '我喝咖啡都选无糖。');
-      final original = phone.say('mixed-201', '我周五复诊，周六去公园。');
+      final independent = phone.say('coffee-200', 'I always choose sugar-free coffee.');
+      final original = phone.say('mixed-201', 'I have a follow-up appointment on Friday and will go to the park on Saturday.');
       expect(independent['first_seq'], 200);
       expect(original['first_seq'], 201);
       phone.now += 180000;
@@ -250,16 +250,16 @@ void main() {
         expect(input['kind'], 'extract');
         expect((input['sources'] as List).cast<MemoryRow>().map((row) => row['id']), ['coffee-200', 'mixed-201']);
         return [
-          _create('coffee-200', '你喝咖啡都选无糖。', '咖啡'),
-          _create('mixed-201', '你周五复诊。', '复诊'),
-          _create('mixed-201', '你周六去公园。', '公园'),
+          _create('coffee-200', 'You always choose sugar-free coffee.', 'Coffee'),
+          _create('mixed-201', 'You have a follow-up appointment on Friday.', 'Follow-up appointment'),
+          _create('mixed-201', 'You go to the park on Saturday.', 'park'),
         ];
       };
       expect(await phone.worker.extract(offsetMinutes: 480), CompanionMemoryWork.committed);
-      final clinic = phone.store.cards().singleWhere((row) => row['text'] == '你周五复诊。');
-      final coffee = phone.store.cards().singleWhere((row) => row['text'] == '你喝咖啡都选无糖。');
+      final clinic = phone.store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Friday.');
+      final coffee = phone.store.cards().singleWhere((row) => row['text'] == 'You always choose sugar-free coffee.');
       final initialKind = kind == 'forget' ? 'forget' : 'never';
-      final command = phone.say('control-202', kind == 'forget' ? '忘掉那次复诊，聊天留着' : '别主动提那次复诊');
+      final command = phone.say('control-202', kind == 'forget' ? 'Forget that follow-up appointment, keep the chat.' : 'Do not bring up that follow-up appointment on your own.');
       expect(command['first_seq'], 202);
       final control = parseMemoryControl(command['text'] as String, phone.store.cards())!;
       expect(control['ambiguous'], isFalse);
@@ -277,7 +277,7 @@ void main() {
       expect(phone.store.archive['history_after_seq'], 202);
       expect(phone.auxiliaryPosts, hasLength(2), reason: 'an explicit control is local');
       phone.now += 60000;
-      final edited = phone.store.editMessage(id: 'mixed-201', expectedSourceRev: 1, text: '我周五复诊，周日去公园。');
+      final edited = phone.store.editMessage(id: 'mixed-201', expectedSourceRev: 1, text: 'I have a follow-up appointment on Friday and will go to the park on Sunday.');
       expect(edited['first_seq'], 201);
       expect(edited['event_seq'], 203);
       expect(edited['source_rev'], 2);
@@ -299,13 +299,13 @@ void main() {
         expect(phone.store.messages().any((row) => row['id'] == 'mixed-201'), isFalse);
       }
 
-      const newText = '我周六复诊。酸奶我现在只买原味，我买酸奶还是选原味。';
+      const newText = 'I have a follow-up appointment on Saturday. I now only buy plain yogurt; when I buy yogurt I still choose plain.';
       final newSequence = kind == 'delete' ? 205 : 204;
       final newSourceId = 'new-$newSequence';
       final newSource = phone.say(newSourceId, newText);
       expect(newSource['first_seq'], newSequence);
       if (kind == 'normal') {
-        final release = phone.say('normal-205', '以后可以聊复诊');
+        final release = phone.say('normal-205', 'We can talk about the follow-up appointment later.');
         expect(release['first_seq'], 205);
         // No new clinic card exists yet: this uses only the continuing control,
         // through the retained public control API; this is not an Agent UI test.
@@ -329,17 +329,17 @@ void main() {
       phone.answer = (input) {
         expect((input['sources'] as List<Object?>).map((row) => (row as MemoryRow)['id']), [newSourceId]);
         expect(((input['sources'] as List<Object?>).single as MemoryRow)['text'], newText);
-        for (final forbidden in ['mixed-201', 'control-202', 'normal-205', '以后可以聊复诊', '我周五复诊', '周日去公园']) {
+        for (final forbidden in ['mixed-201', 'control-202', 'normal-205', 'We can talk about the follow-up appointment later.', 'I have a follow-up appointment on Friday.', 'Go to the park on Sunday.']) {
           expect(jsonEncode(input), isNot(contains(forbidden)));
         }
         return [
-          _create(newSourceId, '你周六复诊。', '复诊'),
-          _create(newSourceId, '你现在买酸奶只选原味。', '酸奶'),
-          _create(newSourceId, '酸奶你现在还是选原味。', '酸奶'),
+          _create(newSourceId, 'You have a follow-up appointment on Saturday.', 'follow-up appointment'),
+          _create(newSourceId, 'You now only choose plain yogurt when buying yogurt.', 'yogurt'),
+          _create(newSourceId, 'For yogurt, you still choose plain.', 'yogurt'),
         ];
       };
       expect(await phone.worker.extract(offsetMinutes: 480), CompanionMemoryWork.committed);
-      final freshClinic = phone.store.cards().singleWhere((row) => row['text'] == '你周六复诊。');
+      final freshClinic = phone.store.cards().singleWhere((row) => row['text'] == 'You have a follow-up appointment on Saturday.');
       // never is a continuing control; forget removed the former fact/topic.
       // The later independent source must not be conflated with edited old M.
       expect(freshClinic['topic_id'], never ? clinic['topic_id'] : isNot(clinic['topic_id']));
@@ -351,7 +351,7 @@ void main() {
       phone.answer = (input) {
         expect(input['kind'], 'organize');
         final rows = (input['cards'] as List<Object?>).cast<MemoryRow>();
-        final yogurts = rows.where((row) => (row['text'] as String).contains('酸奶')).toList();
+        final yogurts = rows.where((row) => (row['text'] as String).contains('yogurt')).toList();
         expect(yogurts, hasLength(2));
         expect(
           yogurts.every((row) => row['topic_mode'] == 'normal'),
@@ -367,7 +367,7 @@ void main() {
         // Today's original is not yesterday's diary source. Eligible card proof
         // remains usable without replaying the withdrawn mixed raw message.
         expect(input['sources'], isEmpty);
-        for (final forbidden in ['mixed-201', '我周五复诊', '你周五复诊', '公园']) {
+        for (final forbidden in ['mixed-201', 'I have a follow-up appointment on Friday.', 'You have a follow-up appointment on Friday.', 'park']) {
           expect(jsonEncode(input), isNot(contains(forbidden)));
         }
         return <MemoryRow>[];
@@ -376,11 +376,11 @@ void main() {
       expect(phone.auxiliaryPosts, hasLength(beforeMaintenance + 1));
       expect(phone.auxiliaryPosts.last['system'], contains('phone memory using the supplied memory tools'));
 
-      final incidental = await phone.chat('今天碰巧听到复诊和咖啡这些词。');
+      final incidental = await phone.chat('Today I happened to hear words like follow-up appointment and coffee.');
       final ordinaryIds = (incidental['items'] as List<Object?>).map((item) => (item as MemoryRow)['id']);
       expect(ordinaryIds, contains(coffee['id']));
       expect(ordinaryIds, never ? isNot(contains(freshClinic['id'])) : contains(freshClinic['id']));
-      final explicit = await phone.chat('我想问复诊');
+      final explicit = await phone.chat('I want to ask about the follow-up appointment.');
       expect((explicit['items'] as List<Object?>).map((item) => (item as MemoryRow)['id']), [freshClinic['id']]);
       expect(
         phone.store.cards().singleWhere((row) => row['id'] == freshClinic['id'])['topic_mode'],
@@ -388,11 +388,11 @@ void main() {
       );
       for (final body in phone.chatPosts) {
         for (final forbidden in [
-          '我周五复诊',
-          '你周五复诊',
-          '周六去公园',
-          '周日去公园',
-          '旧助手行',
+          'I have a follow-up appointment on Friday.',
+          'You have a follow-up appointment on Friday.',
+          'Go to the park on Saturday.',
+          'Go to the park on Sunday.',
+          'Old assistant row',
           'control_anchors',
           'cleanup_history_complete',
           'memory_card_cleanup_sources',
@@ -404,7 +404,7 @@ void main() {
       if (kind == 'delete') {
         expect(oldSource, isEmpty);
       } else {
-        expect(oldSource.single['text'], '我周五复诊，周日去公园。');
+        expect(oldSource.single['text'], 'I have a follow-up appointment on Friday and will go to the park on Sunday.');
       }
       final receipts = phone.store.requests();
       expect(receipts.where((row) => row['category'] == 'extract'), hasLength(4));

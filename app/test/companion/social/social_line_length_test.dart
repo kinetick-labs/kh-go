@@ -31,9 +31,9 @@ void main() {
   });
 
   test('long prose ends on a whole punctuation cluster', () {
-    final prose = '${'叶' * 1990}。\u0301${'枝' * 20}';
+    final prose = '${'e' * 1990}.\u0301${'a' * 20}';
     for (final scrub in crossings) {
-      expect(scrub(prose), '${'叶' * 1990}。\u0301…');
+      expect(scrub(prose), '${'e' * 1990}.\u0301…');
     }
   });
 }

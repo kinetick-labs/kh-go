@@ -214,8 +214,8 @@ void main() {
     final whale = await room.sessions.ensureForCharacter(companionBundledCharacterKey);
     expect(whale.sessionId, 'a-existing');
     expect(room.sessions.ofCharacter(HostRef.local, null), isNull);
-    const imported = 'import:鲸鱼娘';
-    const workshop = 'workshop:鲸鱼娘';
+    const imported = 'import:Whale Girl';
+    const workshop = 'workshop:whale girl';
     final creation = Completer<RpcResult>();
     room.a.held['session/create'] = (_) => creation.future;
     final first = room.sessions.ensureForCharacter(imported);
@@ -353,7 +353,7 @@ void main() {
       final now = DateTime.utc(2026, 12, 2, 8).millisecondsSinceEpoch;
       final store = CompanionMemoryStore(database, nowMilliseconds: () => now);
       final old = store.submitMessage(
-        id: 'before-phone-binding', sessionId: store.lightSessionId, text: '这段旧记录已经删除。',
+        id: 'before-phone-binding', sessionId: store.lightSessionId, text: 'This old record has been deleted.',
         saidAtUtc: now, offsetMinutes: 0,
       );
       store.deleteMessage(id: old['id']! as String, expectedSourceRev: old['source_rev']! as int);

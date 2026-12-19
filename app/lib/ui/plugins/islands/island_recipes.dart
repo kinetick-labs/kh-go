@@ -35,7 +35,7 @@ enum IslandStretch {
   };
 }
 
-/// How to reach a slot in DSH Web and how to show it: one entry of
+/// How to reach a slot in KH Go Web and how to show it: one entry of
 /// `assets/islands/recipes.json`. Selectors live in island.js and only use
 /// `data-slot`, roles, accessible names and the client's own data attributes.
 @immutable
@@ -69,8 +69,8 @@ class IslandRecipe {
   /// [IslandTiming.ready].
   final Duration? ready;
 
-  /// The DSH slots an island of an app-side key shows together (the chat
-  /// page's 「插件」 sheet); null: just the key itself.
+  /// The KH Go slots an island of an app-side key shows together (the chat
+  /// page's "Plugins" sheet); null: just the key itself.
   final List<String>? slots;
 
   /// The slots whose official entries the bridge masks.
@@ -151,7 +151,7 @@ class IslandRecipeBook {
 
   final int version;
 
-  /// The DSH release the recipes were checked against.
+  /// The KH Go release the recipes were checked against.
   final String? release;
   final Map<String, List<String>> labels;
   final Set<String> officialSettings;
@@ -239,7 +239,7 @@ class IslandRecipeBook {
         return at(then: {'rightbar': names});
       case 'session-view':
         // A view has no id on screen: island.js finds its tab (or its row
-        // under 「更多会话视图」) by name, then confirms by the id: the one
+        // under "More conversation views") by name, then confirms by the id: the one
         // the client stores for the conversation once it is picked.
         if (cell.isEmpty || names.isEmpty) return null;
         return at(

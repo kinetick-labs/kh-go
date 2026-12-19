@@ -7,19 +7,18 @@ import 'package:dsh_app/links/page_links.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/phone/android_shell_page.dart';
 import 'package:dsh_app/ui/settings/index/settings_pages.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final zh = lookupL10n(const Locale('zh'));
-  final en = lookupL10n(const Locale('en'));
+  final zh = lookupL10n(AppLocale.en);
+  final en = lookupL10n(AppLocale.en);
 
   test('Android Shell has its real phone-control path and page', () {
     final entry = SettingsIndex.entry(SettingsPageId.phoneAndroidShell);
     expect(entry.page, SettingsPageId.phone);
     expect(entry.isEntry, isTrue);
     expect(entry.condition, isNull);
-    expect(SettingsIndex.trail(entry, zh), ['设置', '手机操控', 'Android Shell']);
+    expect(SettingsIndex.trail(entry, zh), ['Settings', 'Phone control', 'Android Shell']);
     expect(SettingsIndex.trail(entry, en), ['Settings', 'Phone control', 'Android Shell']);
     expect(settingsPage(entry.opens!), isA<AndroidShellPage>());
   });
@@ -76,7 +75,7 @@ void main() {
     }
   });
 
-  test('link ids are unique and don\'t collide with 全部功能\'s', () {
+  test('link ids are unique and don\'t collide with All Features\'', () {
     final ids = [for (final p in SettingsIndex.pages.values) ...p.links, for (final s in SettingsIndex.rows) ?s.link];
     expect(ids.toSet().length, ids.length);
     expect(ids.toSet().intersection(catalogPageLinks), isEmpty);
@@ -86,7 +85,7 @@ void main() {
     }
   });
 
-  test('全部功能\'s 设置 cards are settings pages, by the same names', () {
+  test('All Features\' Settings cards are settings pages, by the same names', () {
     final section = featureSections.singleWhere((s) => s.id == settingsFeatureSection);
     expect(featureSections.last, section, reason: 'the last group');
     expect([for (final i in section.items) i.id], ['models', 'permission', 'phone', 'remote']);
@@ -101,14 +100,14 @@ void main() {
   });
 
   test('the way there reads like the guide; a result path names the hub group', () {
-    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['设置', '手机操控', '确认方式']);
-    expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '手机操控']);
+    expect(SettingsIndex.trail(Spots.phoneConfirm, zh), ['Settings', 'Phone control', 'Confirmation']);
+    expect(SettingsIndex.trail(SettingsIndex.entry(SettingsPageId.phone), zh), ['Settings', 'Phone control']);
     expect(SettingsIndex.trail(Spots.phoneConfirm, en), ['Settings', 'Phone control', 'Confirmation']);
     // A page shows the pages down to itself; a row the page it is on.
-    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.phone), zh), ['设置', '能力', '手机操控']);
-    expect(SettingsIndex.path(Spots.phoneConfirm, zh), ['设置', '能力', '手机操控']);
-    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.permission), zh), ['设置', 'AI', '权限']);
+    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.phone), zh), ['Settings', 'Capabilities', 'Phone control']);
+    expect(SettingsIndex.path(Spots.phoneConfirm, zh), ['Settings', 'Capabilities', 'Phone control']);
+    expect(SettingsIndex.path(SettingsIndex.entry(SettingsPageId.permission), zh), ['Settings', 'AI', 'Permissions']);
     expect(SettingsIndex.path(Spots.phoneFiles, en), ['Settings', 'AI', 'Permissions']);
-    expect(SettingsIndex.path(Spots.chatTextSize, zh), ['设置', zh.hubSettingsAppearance]);
+    expect(SettingsIndex.path(Spots.chatTextSize, zh), ['Settings', zh.hubSettingsAppearance]);
   });
 }

@@ -1,7 +1,7 @@
 {
   "name": "dsh-go-agent-host",
   "version": "0.1.0",
-  "description": "Standalone external-agent host for DSH Go",
+  "description": "Standalone external-agent host for KH Go",
   "type": "module",
   "bin": { "dsh-go-agents": "bin/dsh-go-agents.js" },
   "files": ["bin", "lib", "README.md", "LICENSE"],

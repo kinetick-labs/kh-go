@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
-/// 用户点选视图后发出的那条消息,在对话里画成一枚靠右的小标签:
+/// The message sent after the user selects a view is drawn in the chat as a small right-aligned tag:
 ///
 /// ```
-///                         ( ✓ 已选择：方案 A )
+///                         ( ✓ Selected: Option A)
 /// ```
 ///
-/// [pending] 时(还没回显)标签半透明。
+/// When [pending] (not yet echoed), the label is semi-transparent.
 class DshUiReplyChip extends StatelessWidget {
   const DshUiReplyChip({super.key, required this.label, this.pending = false});
 

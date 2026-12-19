@@ -37,7 +37,7 @@ export default class ConnectivityPlugin implements FlutterPlugin, MethodCallHand
   onMethodCall(call: MethodCall, result: MethodResult): void {
     if (call.method !== 'check') { result.notImplemented(); return; }
     this.read().then((states: string[]) => result.success(states)).catch((_error: BusinessError) => {
-      result.error('ohos_network_query', '无法查询系统网络状态，请重试。', null);
+      result.error('ohos_network_query', 'Cannot query system network status. Try again.', null);
     });
   }
 
@@ -57,7 +57,7 @@ export default class ConnectivityPlugin implements FlutterPlugin, MethodCallHand
         if (error) {
           if (this.observer === observer) {
             this.observer = undefined;
-            events.error('ohos_network_watch', '无法订阅系统网络变化，请重试。', null);
+            events.error('ohos_network_watch', 'Cannot subscribe to system network changes. Try again.', null);
           }
           return;
         }
@@ -70,7 +70,7 @@ export default class ConnectivityPlugin implements FlutterPlugin, MethodCallHand
       });
     } catch (_error) {
       this.observer = undefined;
-      events.error('ohos_network_watch', '无法订阅系统网络变化，请重试。', null);
+      events.error('ohos_network_watch', 'Cannot subscribe to system network changes. Try again.', null);
     }
   }
 
@@ -87,10 +87,10 @@ export default class ConnectivityPlugin implements FlutterPlugin, MethodCallHand
   private unregister(observer: connection.NetConnection): void {
     try {
       observer.unregister((error: BusinessError) => {
-        if (error) hilog.warn(0x3F00, 'DshConnectivity', '网络监听注销失败');
+        if (error) hilog.warn(0x3F00, 'DshConnectivity', 'Failed to unregister network listener');
       });
     } catch (_error) {
-      hilog.warn(0x3F00, 'DshConnectivity', '网络监听注销失败');
+      hilog.warn(0x3F00, 'DshConnectivity', 'Failed to unregister network listener');
     }
   }
 
@@ -104,7 +104,7 @@ export default class ConnectivityPlugin implements FlutterPlugin, MethodCallHand
       if (key !== this.last) { this.last = key; this.sink.success(states); }
     } catch (_error) {
       if (generation === this.generation && query === this.query) {
-        this.sink?.error('ohos_network_query', '无法查询系统网络状态，请重试。', null);
+        this.sink?.error('ohos_network_query', 'Cannot query system network status. Try again.', null);
       }
     }
   }

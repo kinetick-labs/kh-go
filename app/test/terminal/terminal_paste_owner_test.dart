@@ -28,7 +28,7 @@ Future<Completer<Map<String, Object?>>> beginPaste(WidgetTester tester, FakeTerm
   final view = tester.getRect(find.byType(TerminalView));
   await tester.longPressAt(view.topLeft + const Offset(14, 8));
   await settleTerminal(tester);
-  await tester.tap(find.text('粘贴'));
+  await tester.tap(find.text('Paste'));
   await tester.pump();
   expect(reads, 1);
   expect(backend.attachOf('a').written, isEmpty);
@@ -76,18 +76,18 @@ void main() {
   testWidgets('More can paste bracketed Unicode text with no selection', (tester) async {
     final backend = FakeTerminalBackend(terminals: [infoJson('a')])..screens['a'] = '\x1b[?2004h';
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.getData') return {'text': '中文\nnext'};
+      if (call.method == 'Clipboard.getData') return {'text': 'Chinese\nnext'};
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await pumpTerminalPage(tester, backend);
-    expect(find.text('粘贴'), findsNothing);
+    expect(find.text('Paste'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
-    await tester.tap(find.text('粘贴'));
+    await tester.tap(find.text('Paste'));
     await settleTerminal(tester);
 
-    expect(backend.attachOf('a').written, '\x1b[200~中文\nnext\x1b[201~');
+    expect(backend.attachOf('a').written, '\x1b[200~Chinese\nnext\x1b[201~');
   });
 
   testWidgets('hardware paste uses the owned clipboard route and Ctrl+C still interrupts', (tester) async {
@@ -129,7 +129,7 @@ void main() {
       return clipboard.future;
     });
     addTearDown(() {
-      if (!clipboard.isCompleted) clipboard.complete({'text': '文'});
+      if (!clipboard.isCompleted) clipboard.complete({'text': 'Text'});
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
     });
     await pumpTerminalPage(tester, backend);
@@ -150,7 +150,7 @@ void main() {
       ),
     );
     void commit() => tester.testTextInput.updateEditingValue(
-      const TextEditingValue(text: '  中', selection: TextSelection.collapsed(offset: 3)),
+      const TextEditingValue(text: '  middle', selection: TextSelection.collapsed(offset: 3)),
     );
 
     compose();
@@ -165,18 +165,18 @@ void main() {
     expect(reads, 1);
     compose();
     await settleTerminal(tester);
-    clipboard.complete({'text': '文'});
+    clipboard.complete({'text': 'Text'});
     await settleTerminal(tester);
-    expect(attach.written, '中');
+    expect(attach.written, 'middle');
     commit();
     await settleTerminal(tester);
     await pasteKey();
-    expect(attach.written, '中中文');
+    expect(attach.written, 'middlemiddleText');
   });
 
   testWidgets('hardware copy keeps a wide glyph selected by long press without sending input', (tester) async {
     String? clipboard;
-    final backend = FakeTerminalBackend(terminals: [infoJson('a')])..screens['a'] = '中文 hello\r\n\$ ';
+    final backend = FakeTerminalBackend(terminals: [infoJson('a')])..screens['a'] = 'Chinese hello\r\n\$ ';
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String;
       return null;
@@ -186,7 +186,7 @@ void main() {
     final view = tester.getRect(find.byType(TerminalView));
     await tester.longPressAt(view.topLeft + const Offset(14, 8));
     await settleTerminal(tester);
-    expect(find.text('复制'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
@@ -194,9 +194,9 @@ void main() {
     await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await settleTerminal(tester);
-    expect(clipboard, '中');
+    expect(clipboard, 'Chinese');
     expect(backend.attachOf('a').written, isEmpty);
-    expect(find.text('复制'), findsNothing);
+    expect(find.text('Copy'), findsNothing);
   });
 
   testWidgets('a clipboard reply cannot paste into a fresh attachment of the same terminal', (tester) async {
@@ -206,7 +206,7 @@ void main() {
     final first = tester.widget<TerminalView>(find.byType(TerminalView)).terminal;
     previous.lose();
     await settleTerminal(tester);
-    await tester.tap(find.text('重新连接'));
+    await tester.tap(find.text('Reconnect'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(2));
     expect(tester.widget<TerminalView>(find.byType(TerminalView)).terminal, isNot(same(first)));

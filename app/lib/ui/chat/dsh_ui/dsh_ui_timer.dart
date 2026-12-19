@@ -5,7 +5,7 @@
 // countdown wakes once a second, not every frame.
 //
 // A running down timer also has a system alarm (lib/notify/timer_alarms.dart)
-// for its end, so 时间到 comes with the app in the background or gone. Just
+// for its end, so Time's up comes with the app in the background or gone. Just
 // before the end, with the card on screen in the foreground, the card takes
 // it back and says it itself: one alert, never two.
 
@@ -26,7 +26,7 @@ import 'dsh_ui_scope.dart';
 import 'dsh_ui_style.dart';
 import 'dsh_ui_widgets.dart' show DshUiCard, dshUiCardMemoryKey;
 
-/// How long before its end the card on screen takes 时间到 back from the
+/// How long before its end the card on screen takes Time's up back from the
 /// system alarm: well over the time the withdrawal takes to arrive.
 const _takeOver = Duration(seconds: 2);
 
@@ -38,7 +38,7 @@ final class _Clock {
   DateTime? startedAt;
   bool finished = false;
 
-  /// The card on screen is about to say 时间到 itself; the alarm is withdrawn
+  /// The card on screen is about to say Time's up itself; the alarm is withdrawn
   /// meanwhile.
   bool watched = false;
 
@@ -134,7 +134,7 @@ String dshUiClockText(Duration d) {
   return (days: days, rest: to.difference(mark));
 }
 
-/// `25 分钟`, `1 小时 30 分钟`.
+/// `25 minutes`, `1 hour 30 minutes`.
 String _length(L10n l10n, int seconds) => [
   if (seconds >= 3600) l10n.viewTimerAlarmHours(seconds ~/ 3600),
   if (seconds ~/ 60 % 60 > 0) l10n.viewTimerAlarmMinutes(seconds ~/ 60 % 60),
@@ -369,7 +369,7 @@ class _DshUiTimerViewState extends State<DshUiTimerView> {
     return true;
   }
 
-  /// Just before the end, with the card in sight, the card takes 时间到 back
+  /// Just before the end, with the card in sight, the card takes Time's up back
   /// from the alarm; out of sight again (scrolled off, covered), it hands it
   /// back. A timer that ran out unseen stays the alarm's.
   void _watch(DateTime now) {

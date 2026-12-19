@@ -1,6 +1,6 @@
-// Measured, not eyeballed (docs/design/polish-guide.md §1): the 解除限制
-// confirmation's hold key and disclaimer, the 「已解除限制」 tag, 确认方式's
-// 「这些由你来操作」 lines, and first run's 确认方式 sheet.
+// Measured, not eyeballed (docs/design/polish-guide.md §1): the Lift restrictions
+// confirmation's hold key and disclaimer, the "Restriction removed"  tag, Confirmation method's
+//  "These are yours to operate"  lines, and first run's Confirmation method sheet.
 
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
@@ -55,7 +55,7 @@ void main() {
     });
   }
 
-  testWidgets('the 「已解除限制」 tag: equal ends, everything on its centre line', (tester) async {
+  testWidgets('the "Restriction removed"  tag: equal ends, everything on its centre line', (tester) async {
     await pumpPhone(
       tester,
       const PhoneControlScreen(),
@@ -69,7 +69,7 @@ void main() {
     final tag = tester.getRect(find.byKey(const ValueKey('unlocked-tag')));
     final icon = tester.getRect(find.byKey(const ValueKey('unlocked-tag-icon')));
     final chevron = tester.getRect(find.byKey(const ValueKey('unlocked-tag-chevron')));
-    final label = tester.getRect(find.text('已解除限制'));
+    final label = tester.getRect(find.text('Limits lifted'));
     expect(tag.height, UnlockedTag.height);
     expect(icon.left - tag.left, UnlockedTag.pad);
     expect(tag.right - chevron.right, UnlockedTag.pad);
@@ -80,22 +80,22 @@ void main() {
     expect(tag.left, 16);
   });
 
-  testWidgets('确认方式: 「这些由你来操作」 lines start where the rows\' titles do', (tester) async {
+  testWidgets('Confirmation method:  "You operate these"  lines start where the rows\' titles do', (tester) async {
     await pumpPhone(tester, const PhoneControlScreen());
-    await tester.ensureVisible(find.text('确认方式'));
+    await tester.ensureVisible(find.text('Confirmation'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('确认方式'));
+    await tester.tap(find.text('Confirmation'));
     await tester.pumpAndSettle();
     final yours = find.byKey(const ValueKey('confirm-yours'));
-    final line = tester.getRect(find.descendant(of: yours, matching: find.text('密码和验证码')));
-    final row = tester.getRect(find.descendant(of: yours, matching: find.text('应用名单')));
-    final mode = tester.getRect(find.descendant(of: find.byType(BottomSheet), matching: find.text('每次都询问')));
+    final line = tester.getRect(find.descendant(of: yours, matching: find.text('Passwords and verification codes')));
+    final row = tester.getRect(find.descendant(of: yours, matching: find.text('App rules')));
+    final mode = tester.getRect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Always ask')));
     expect(line.left, closeTo(row.left, 0.5));
     expect(line.left, closeTo(mode.left, 0.5));
     expect(tester.widgetList(find.descendant(of: yours, matching: find.byType(ListPageRow))), hasLength(2));
   });
 
-  testWidgets('first run\'s 确认方式: the note and the key keep the sheet\'s gutters', (tester) async {
+  testWidgets('first run\'s Confirmation method: the note and the key keep the sheet\'s gutters', (tester) async {
     SharedPreferences.setMockInitialValues({PhoneController.disclosureKey: true});
     FakePhoneNative(status: phoneStatus(enabled: false)).install();
     usePhoneSurface(tester);

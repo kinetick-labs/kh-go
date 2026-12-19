@@ -155,9 +155,9 @@ function bodyOf(document) {
   return document.slice(end + 5).trim();
 }
 
-// l10n:keep 模型使用说明；脚本使用现有 run 入口。
-const SCRIPT_GUIDANCE = '有脚本的技能用 run 的 skill 形式直接回放，params 按所列参数名传值。' +
-  '名称不同时，可按目录中的应用包名和参数名做字面与结构对照，寻找可能适用的技能。';
+// l10n:keep model usage instructions; the script uses the existing run entry.
+const SCRIPT_GUIDANCE = 'Skills with scripts can be replayed directly using the skill form of run; pass params using the listed parameter names. ' +
+  'When names differ, compare application package names and parameter names from the catalog literally and structurally to find potentially applicable skills.';
 
 function parameterNames(skill) {
   return (skill.scriptParameters ?? []).map(parameter => parameter.name);
@@ -166,17 +166,17 @@ function parameterNames(skill) {
 export function skillContent(skill) {
   const body = bodyOf(skill.body);
   if (skill.hasScript !== true) return body;
-  // l10n:keep 模型可读的脚本标记和参数名称。
-  return '## 可直接回放\n参数名：' + JSON.stringify(parameterNames(skill)) +
-    // l10n:keep 模型可读的生命周期状态。
-    (skill.needsRelearn === true ? '\n需要重新学习：是。' : '') + '\n' + SCRIPT_GUIDANCE + '\n\n' + body;
+  // l10n:keep script markers and parameter names readable by the model.
+  return '## Directly replayable\nParameter names: ' + JSON.stringify(parameterNames(skill)) +
+    // l10n:keep lifecycle states readable by the model.
+    (skill.needsRelearn === true ? '\nRelearning required: yes.' : '') + '\n' + SCRIPT_GUIDANCE + '\n\n' + body;
 }
 
 function skillDescription(skill) {
   return (skill.state === 'trial' ?
     '(Trial: not yet successful in use; verify each result.) ' : '') +
-    // l10n:keep 模型技能目录中的脚本和重新学习标记。
-    (skill.hasScript === true ? '[可直接回放] ' : '') + (skill.needsRelearn === true ? '[需重新学习] ' : '') + skill.description;
+    // l10n:keep scripts in the model skill directory and the relearn marker.
+    (skill.hasScript === true ? '[Directly replayable] ' : '') + (skill.needsRelearn === true ? '[Relearning required] ' : '') + skill.description;
 }
 
 function summary(skill, state) {

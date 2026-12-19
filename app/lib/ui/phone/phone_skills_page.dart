@@ -25,13 +25,13 @@ import 'phone_skill_chat.dart';
 import 'phone_skill_detail_page.dart';
 import 'phone_widgets.dart';
 
-/// 手机技能 (docs/design/phone-control.md): 「从做过的事里学」, the skills
-/// DSH learned (each can be turned off, opened, edited) and the drafts waiting
+/// Phone skills (docs/design/phone-control.md): "Learn from what you've done", the skills
+/// KH Go learned (each can be turned off, opened, edited) and the drafts waiting
 /// for the person.
 class PhoneSkillsPage extends ConsumerStatefulWidget {
   const PhoneSkillsPage({super.key, this.drafts = false});
 
-  /// Opens on 「待确认」 (from a notification or the row's count).
+  /// Opens on "Pending confirmation"  (from a notification or the row's count).
   final bool drafts;
 
   @override
@@ -337,7 +337,7 @@ class _SkillRow extends ConsumerWidget {
   }
 }
 
-/// 「常用 · 用了 12 次」, 「试用中 · …」, 「已停用」, then 「手动添加」 for written skills.
+/// "Frequent · used 12 times", "Trial ·...", "Disabled", then "Add manually" for written skills.
 String skillStatusLine(BuildContext context, PhoneSkill skill) {
   final l10n = context.l10n;
   final state = switch (skill.state) {
@@ -434,8 +434,8 @@ class PhoneSkillAppIcon extends ConsumerWidget {
   }
 }
 
-/// A draft waiting for the person (§6.2, §6.4): what DSH learned or wants to
-/// change, and 收下 / 改一改 / 不要. Used on the skills page and in the chat
+/// A draft waiting for the person (§6.2, §6.4): what KH Go learned or wants to
+/// change, and Accept / Adjust / Decline. Used on the skills page and in the chat
 /// the task ran in ([showSource] off there).
 class PhoneSkillDraftCard extends ConsumerStatefulWidget {
   const PhoneSkillDraftCard({super.key, required this.draft, this.showSource = true, this.compact = false, this.onHandled});
@@ -605,7 +605,7 @@ class _PhoneSkillDraftCardState extends ConsumerState<PhoneSkillDraftCard> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  /// Gone at once; 「撤销」 keeps it for five seconds before the native side forgets it.
+  /// Gone at once;  "Undo"  keeps it for five seconds before the native side forgets it.
   Future<void> _discard() async {
     if (_busy) return;
     final onHandled = widget.onHandled;
@@ -617,7 +617,7 @@ class _PhoneSkillDraftCardState extends ConsumerState<PhoneSkillDraftCard> {
     final hidden = HiddenSkillDrafts.of(ref)..hide(_draft.id);
     final bar = messenger?.showSnackBar(
       SnackBar(
-        // A screen reader needs the time to reach 「撤销」; closing it discards.
+        // A screen reader needs time to reach "Undo"; closing it discards.
         persist: MediaQuery.of(context).accessibleNavigation,
         showCloseIcon: MediaQuery.of(context).accessibleNavigation,
         content: Text(l10n.phoneSkillDiscarded),
@@ -642,7 +642,7 @@ class _PhoneSkillDraftCardState extends ConsumerState<PhoneSkillDraftCard> {
   }
 }
 
-/// Drafts the person just discarded, hidden while 「撤销」 is still offered.
+/// Drafts the person just discarded, hidden while "Undo"  is still offered.
 class HiddenSkillDrafts extends Notifier<Set<String>> {
   ProviderSubscription<AsyncValue<PhoneSkillListing>>? _listings;
 

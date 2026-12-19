@@ -13,22 +13,22 @@ import '../support/harness.dart';
 
 final _report = jsonEncode({
   'type': 'stack',
-  'title': '本周运营',
+  'title': 'Operations this week',
   'children': [
     {
       'type': 'row',
       'children': [
-        {'type': 'metric', 'label': '活跃用户', 'value': '12,480', 'trend': 'up', 'caption': '较上周 +8%'},
-        {'type': 'metric', 'label': '留存', 'value': '41%', 'tone': 'good'},
+        {'type': 'metric', 'label': 'Active users', 'value': '12,480', 'trend': 'up', 'caption': '+8% vs last week'},
+        {'type': 'metric', 'label': 'Retention', 'value': '41%', 'tone': 'good'},
       ],
     },
     {
       'type': 'chart',
       'kind': 'line',
-      'categories': ['一', '二', '三', '四', '五', '六', '日'],
+      'categories': ['one', 'two', 'three', 'four', 'five', 'six', 'day'],
       'series': [
         {
-          'name': '本周',
+          'name': 'This week',
           'values': [32, 41, 38, 52, 49, 66, 58],
         },
       ],
@@ -39,17 +39,17 @@ final _report = jsonEncode({
 final _calc = jsonEncode({
   'v': 2,
   'type': 'stack',
-  'title': '房贷计算',
+  'title': 'Mortgage calculation',
   'data': {'loan': 100, 'years': 30, 'rate': 3.1},
   'calc': {'r': 'rate/1200', 'n': 'years*12', 'pay': 'loan*10000*r*(1+r)^n/((1+r)^n-1)'},
   'children': [
     {
       'type': 'metric',
-      'label': '月供',
+      'label': 'Monthly payment',
       'value': {'=': 'pay', 'prefix': '¥', 'digits': 0},
     },
-    {'type': 'slider', 'label': '贷款', 'bind': 'loan', 'min': 10, 'max': 300, 'step': 10, 'unit': '万'},
-    {'type': 'stepper', 'label': '年限', 'bind': 'years', 'min': 5, 'max': 30, 'step': 5, 'unit': '年'},
+    {'type': 'slider', 'label': 'Loan', 'bind': 'loan', 'min': 10, 'max': 300, 'step': 10, 'unit': 'ten thousand'},
+    {'type': 'stepper', 'label': 'Term', 'bind': 'years', 'min': 5, 'max': 30, 'step': 5, 'unit': 'year'},
   ],
 });
 

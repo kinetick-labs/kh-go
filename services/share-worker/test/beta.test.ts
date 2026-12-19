@@ -32,8 +32,8 @@ const manifest = {
   version: `${VERSION}+10252108`,
   tag: `v${VERSION}`,
   publishedAt: '2026-10-25T13:11:04Z',
-  notes: '### 中文\n\n- 中文说明\n\n### English\n\n- English notes',
-  notesByLocale: { zh: '- 中文说明', en: '- English notes' },
+  notes: '### Chinese\n\n- Chinese notes\n\n### English\n\n- English notes',
+  notesByLocale: { zh: '- Chinese description', en: '- English notes' },
   page: `${ORIGIN}/beta`,
   assets: { arm64: { name: APK, size: apkBytes.length, sha256: SHA, url: `${ORIGIN}${APK_PATH}` } },
 };
@@ -95,7 +95,7 @@ describe('the page', () => {
     expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
     const html = await res.text();
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
-    expect(html).toContain('获取安装包');
+    expect(html).toContain('Get installer');
     expect(html).toContain('<script src="/beta/beta.js">');
     expect(html).not.toMatch(/github|dshtui|r2|worker/i);
 
@@ -117,7 +117,7 @@ describe('the page', () => {
     const { env } = await seeded();
     for (const ua of ['Mozilla/5.0 (Linux; Android 14) MicroMessenger/8.0.50', 'Mozilla/5.0 (Linux; Android 14) MQQBrowser/6.2 QQ/9.0.80']) {
       const html = await (await fetchWorker(env, req('/beta', { headers: { 'User-Agent': ua } }))).text();
-      expect(html).toContain('在浏览器打开');
+      expect(html).toContain('Open in browser');
       expect(html).not.toContain('<form');
     }
     const browser = await (await fetchWorker(env, req('/beta', { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) MQQBrowser/14.2 Mobile' } }))).text();
@@ -139,7 +139,7 @@ describe('access keys', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const body = (await res.json()) as Record<string, unknown> & { notes: { zh: string; en: string }; url: string; expiresAt: number };
     expect(body).toMatchObject({ version: VERSION, build: '10252108', name: APK, size: apkBytes.length, sha256: SHA, publishedAt: manifest.publishedAt });
-    expect(body.notes).toEqual({ zh: '- 中文说明', en: '- English notes' });
+    expect(body.notes).toEqual({ zh: '- Chinese description', en: '- English notes' });
     expect(body.url).toMatch(new RegExp(`^${APK_PATH}\\?exp=\\d+&sig=[A-Za-z0-9_-]{22}$`));
     expect(body.expiresAt - Date.now()).toBeGreaterThan(9 * 60_000);
     expect(body.expiresAt - Date.now()).toBeLessThanOrEqual(10 * 60_000);
@@ -165,8 +165,8 @@ describe('access keys', () => {
 
   it('wrong, revoked and expired keys all get the same answer', async () => {
     const { env, grantKey } = await seeded();
-    await grantKey('dsh-aaaabbbb', { label: 'qq-群', revoked: true });
-    await grantKey('dsh-ccccdddd', { label: 'wechat-群', expires: '2026-01-01T00:00:00Z' });
+    await grantKey('dsh-aaaabbbb', { label: 'qq group', revoked: true });
+    await grantKey('dsh-ccccdddd', { label: 'wechat-group', expires: '2026-01-01T00:00:00Z' });
     await grantKey('dsh-eeeeffff', { label: 'later', expires: '2999-01-01T00:00:00Z' });
     const answers = [];
     for (const [i, key] of ['dsh-zzzzzzzz', 'dsh-aaaabbbb', 'dsh-ccccdddd', 'not a key', ''].entries()) {

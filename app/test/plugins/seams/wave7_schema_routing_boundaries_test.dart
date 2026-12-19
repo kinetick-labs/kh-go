@@ -48,8 +48,8 @@ EngineSettings settingsFor(Map<String, List<String>> selection) => EngineSetting
           'ns': entry.key,
           'autoGenerate': true,
           'schema': factorySchema(entry.value),
-          'value': {'paragraph': 'First line\n第二行', 'opacity': .5},
-          'base': {'paragraph': 'First line\n第二行', 'opacity': .5},
+          'value': {'paragraph': 'First line\nSecond line', 'opacity': .5},
+          'base': {'paragraph': 'First line\nSecond line', 'opacity': .5},
           'user': {},
           'revision': 0,
         },
@@ -193,11 +193,11 @@ void main() {
         await settle(tester);
         expect(tester.view.physicalSize.width / tester.view.devicePixelRatio, 320);
         if (entry == 'row-seat') {
-          expect(find.text('设置'), findsOneWidget);
-          await tester.tap(find.text('设置'));
+          expect(find.text('Settings'), findsOneWidget);
+          await tester.tap(find.text('Settings'));
           await settle(tester);
         }
-        expect(find.text('在网页版编辑此项'), findsOneWidget);
+        expect(find.text('Edit this item on the web'), findsOneWidget);
         final field = find.byKey(ValueKey('$primary\u0000$role'));
         expect(field, findsOneWidget);
         await tester.ensureVisible(field);
@@ -208,7 +208,7 @@ void main() {
           expect(text.maxLines, greaterThan(1));
           expect(text.keyboardType, TextInputType.multiline);
           expect(text.controller!.text, isEmpty);
-          expect(text.decoration!.hintText, 'First line\n第二行');
+          expect(text.decoration!.hintText, 'First line\nSecond line');
         } else {
           expect(find.byType(Slider), findsOneWidget);
           expect(tester.widget<Slider>(find.byType(Slider)).value, .5);

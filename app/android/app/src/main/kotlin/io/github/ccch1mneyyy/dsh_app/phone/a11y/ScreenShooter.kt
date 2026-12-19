@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 CikeSeven
 // SPDX-License-Identifier: MIT
-// See THIRD_PARTY_NOTICES.md.
-// Local changes: blocking with a timeout; API 30–33 full-display capture with the overlay
+// SPDX-FileCopyrCould not determine the value area of the secret field; entire screenshot omittedenshot failedeven
+// SScreenshot failedLicense-IdeScreenshots are not allowed on this page (secure window)rols were not fully hidden before the screenshot. Please observe again later. failedreenshot is all black; cause unknown. You can continue using text.ds device is below Android 11 and does not support accessibility screenshotsnshot failedTY_NOTICES.Screenshot timed out// LocScreenshot timed outhanges: blocking with a timeout; API 30–33 full-display capture with the overlay
 // hidden; element numbers drawn on the image; near-black frames omitted; JPEG, long
 // side ≤ 1300 px.
 

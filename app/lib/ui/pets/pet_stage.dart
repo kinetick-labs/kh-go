@@ -230,7 +230,7 @@ final _pageFocusProvider = Provider.autoDispose.family<PetFocus?, String?>((ref,
 /// Through a subscription, not this widget's builds: with the app in the
 /// background there are no frames, and the pet out there still has to see the
 /// turn end. A frozen 「running」 would keep it working and swallow the turn's
-/// 做完了 (a new round, as far as it could tell), while the notification stays
+/// Done (a new round, as far as it could tell), while the notification stays
 /// silent for the pet to say it (`ResultSilence`).
 class _FocusReporter extends ConsumerStatefulWidget {
   const _FocusReporter({required this.sessionId, required this.child});

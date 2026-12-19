@@ -1,4 +1,4 @@
-// The Timeline bar above the composer, after DSH 0.3's experimental
+// The Timeline bar above the composer, after KH Go 0.3's experimental
 // `dsh-timeline` progress bar: the plan the agent keeps for a long task, what
 // it is on now, how far it has got, and a tap for the whole tree and reports.
 // Also the pieces the sheet shares: the rolling percentage, the four-part bar
@@ -43,7 +43,7 @@ class TimelineDockSlot extends ConsumerWidget {
   }
 }
 
-/// 「◔ 时间线 错误码映射 34% ⋯」: a small ring of the four parts, the task
+/// "◔ Timeline Error code mapping 34% ⋯": a small ring of the four parts, the task
 /// being worked on (else the plan's title) and the weighted completion. A
 /// finished plan turns its ring into a check.
 class TimelineBar extends StatelessWidget {

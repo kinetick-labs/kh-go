@@ -676,7 +676,7 @@ class PhoneRuntimeCoreTest {
             assertEquals(1, completed)
             assertEquals(1, closed)
             assertEquals(2, f.prompts.size)
-            assertTrue(f.prompts.last().sentence.contains("仅发送 / 提交这些现有文字"))
+            assertTrue(f.prompts.last().sentence.contains("Only send / submit this existing text"))
         }
     }
 
@@ -3708,7 +3708,7 @@ class PhoneRuntimeCoreTest {
                 assertEquals(if (recovers) 4 else 3, driver.reads)
                 assertEquals(2, driver.observeCalls)
                 if (!recovers) {
-                    assertTrue(out.text, out.text.contains("补读的屏幕仍不完整"))
+                    assertTrue(out.text, out.text.contains("The screen reread after the tap is still incomplete"))
                     assertTrue(out.text, out.text.contains("Tap done"))
                     assertEquals(driver.latest!!.snapshot.text, out.nativePlanResult!!.screen)
                 }
@@ -3851,7 +3851,7 @@ class PhoneRuntimeCoreTest {
                 assertEquals(if (phase == "after" || phase == "recovers") 2 else 1, driver.observeCalls)
                 if (phase != "recovers") {
                     assertEquals(phase != "original", out.text.contains("Tap done"))
-                    assertTrue(out.text, out.text.contains(if (phase == "original") "未点击，未输入" else "没有输入"))
+                    assertTrue(out.text, if (phase == "original") out.text.contains("未点击，未输入") else (out.text.contains("no input was made") || out.text.contains("没有输入")))
                     assertEquals(driver.latest!!.snapshot.text, out.nativePlanResult!!.screen)
                 } else assertTrue(f.actions.last() is PhoneAction.Type)
                 println("R5_TARGET_COVERAGE " + Json.write(mapOf("phase" to phase, "legacy" to legacy,
@@ -4105,15 +4105,15 @@ class PhoneRuntimeCoreTest {
             f.afterAction = { if (it is PhoneAction.Tap) f.main.nodes = listOf(input(hint = "评论")) }
             f.answer = { request ->
                 if (request.appPackages.isNotEmpty()) Decision.ALLOW_APP_FOR_TASK
-                else if (denyInput && "输入" in request.sentence) Decision.DENY else Decision.ALLOW_ONCE
+                else if (denyInput && ("Enter in" in request.sentence || "Only send / submit" in request.sentence)) Decision.DENY else Decision.ALLOW_ONCE
             }
             val result = f.run(mapOf("do" to "type", "on" to mapOf("text" to "发送"),
                 "text" to "replacement", "submit" to true))
             assertEquals(if (denyInput) "denied" else "done", result["outcome"])
             assertEquals(if (denyInput) 1 else 2, f.actions.size)
             assertEquals(2, f.prompts.size)
-            assertTrue(f.prompts[0].sentence.contains("点「发送」"))
-            assertTrue(f.prompts[1].sentence.contains("输入"))
+            assertTrue(f.prompts[0].sentence.contains("Tap \"发送\""))
+            assertTrue(f.prompts[1].sentence.contains("Enter in"))
         }
     }
 
@@ -5751,7 +5751,7 @@ class PhoneRuntimeCoreTest {
             val result = f.run(tap("继续"))
             assertEquals("done", result["outcome"])
             assertEquals(notes, f.lastOutput!!.nativeInterjections)
-            assertEquals("完成 1 步\n" + notes.joinToString("\n") { "用户插话：「$it」" } +
+            assertEquals("完成 1 步\n" + notes.joinToString("\n") { "User interjected:  \"$it」" } +
                 "\n\n${f.main.latest!!.snapshot.text}", f.lastOutput!!.text)
             assertFalse(f.lastOutput!!.text.contains("resolve_ms"))
             f.afterAction = {}
@@ -5767,7 +5767,7 @@ class PhoneRuntimeCoreTest {
             val out = f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续"))
             assertFalse(out.isError)
             assertEquals(notes, out.nativeInterjections)
-            assertEquals(notes.joinToString("") { "用户插话：「$it」\n\n" } +
+            assertEquals(notes.joinToString("") { "User interjected:  \"$it」\n\n" } +
                 "Tap done\n\n${f.main.latest!!.snapshot.text}", out.text)
             f.afterAction = {}
             assertTrue(f.core.call(PhoneToolCatalog.TAP, mapOf("text" to "继续")).nativeInterjections.isEmpty())

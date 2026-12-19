@@ -11,14 +11,14 @@ import '../../theme/theme.dart';
 import '../output_page.dart';
 import 'ansi_text.dart';
 
-/// 行内最多排版这么多字;超过(或行数超过头尾之和)就只留头尾。
+/// Lay out at most this many characters inline; if exceeded (or the line count exceeds the sum of head and tail), keep only head and tail.
 const kClipMaxChars = 16000;
 
-/// 行内保留的头、尾行数。结尾留得多:命令的报错和结论通常在最后。
+/// Number of head and tail lines kept inline. Keep more at the end: command errors and conclusions are usually last.
 const kClipHeadLines = 60;
 const kClipTailLines = 140;
 
-/// [text] 在行内显示的部分。没截断时 [tail] 为 null,[head] 就是全文。
+/// The part of [text] shown inline. When not truncated, [tail] is null and [head] is the full text.
 class ClippedText {
   const ClippedText({
     required this.head,
@@ -33,12 +33,12 @@ class ClippedText {
   final String? tail;
   final int totalLines;
 
-  /// 中间没显示的整行数;长行被拦腰截断时可能是 0,这时看 [hiddenChars]。
+  /// Number of whole lines not shown in the middle; when a long line is cut in half this may be 0, in which case look at [hiddenChars].
   final int hiddenLines;
   final int hiddenChars;
 
-  /// 尾部开头处还生效的着色序列(开头或中间起的一段红字延续到了尾部):
-  /// 渲染尾部时补在前面,颜色才不会丢。不按 ANSI 解析时是空串。
+  /// Color sequences still active at the start of the tail (red text that began at the start or middle and continues into the tail):
+  /// Prepend when rendering the tail so colors aren't lost. Empty string when not parsing by ANSI.
   final String tailSgr;
 
   bool get clipped => tail != null;
@@ -55,19 +55,19 @@ int _newlines(String text, int start, int end) {
 bool _splitsSurrogate(String text, int index) =>
     index > 0 && index < text.length && (text.codeUnitAt(index - 1) & 0xFC00) == 0xD800;
 
-/// 头部的结束位置往前收:不拆代理对,不拆转义序列。
+/// Move the header end back: don't split surrogate pairs or escape sequences.
 int _cutBefore(String text, int index) {
   if (ansiEscapeAround(text, index) case (final start, _)) index = start;
   return _splitsSurrogate(text, index) ? index - 1 : index;
 }
 
-/// 尾部的起始位置往后放:同上。
+/// Move the trailing start position later: same as above.
 int _cutAfter(String text, int index) {
   if (ansiEscapeAround(text, index) case (_, final end)) index = end;
   return _splitsSurrogate(text, index) ? index + 1 : index;
 }
 
-/// 只留 [text] 的头尾。按行取整;单行就超出预算的(压成一行的 JSON)按字截。
+/// Keep only the start and end of [text]. Round by lines; if a single line already exceeds the budget (JSON flattened to one line), truncate by characters.
 ClippedText clipLongText(
   String text, {
   int maxChars = kClipMaxChars,
@@ -110,10 +110,10 @@ ClippedText clipLongText(
   );
 }
 
-/// 代码井里一段可能很长的等宽文本:限高滚动;太长时只排头尾,中间一行
-/// 「省略 N 行」,井底一条「查看全部」进全文页。不长的文本和原来一模一样。
+/// A possibly very long monospaced text in the code well: scrolls with a height limit; when too long, lay out only the head and tail, with a middle line
+/// "N lines omitted"; a "View all" at the bottom opens the full-text page. Short text remains exactly as before.
 ///
-/// 只能铺在代码井([DshColors.codeWellBg])上。
+/// It can only be painted on the code well ([DshColors.codeWellBg]).
 class LongTextWell extends StatefulWidget {
   const LongTextWell({
     super.key,
@@ -128,14 +128,14 @@ class LongTextWell extends StatefulWidget {
   final String text;
   final TextStyle style;
 
-  /// 全文页的标题(这一段叫什么:输出、命令、参数…)。
+  /// Title of the full-text page (what this section is called: output, commands, args...).
   final String title;
   final double maxHeight;
 
-  /// 按 ANSI 着色解析。
+  /// Parse as ANSI coloring.
   final bool ansi;
 
-  /// 排在最前面的提示符(命令的 `$ `),只是装饰,不进全文页。
+  /// The prompt at the very front (the command's `$ `) is decoration only and does not go into the full-text page.
   final InlineSpan? prompt;
 
   @override
@@ -146,7 +146,7 @@ class _LongTextWellState extends State<LongTextWell> {
   ClippedText? _clip;
   String? _clippedFrom;
 
-  /// 全文的字数(不算颜色控制符);只在截断时算。
+  /// Character count of the full text (excluding color control codes); computed only when truncating.
   int _chars = 0;
 
   ClippedText get _clipped {
@@ -220,7 +220,7 @@ class _LongTextWellState extends State<LongTextWell> {
   }
 }
 
-/// 头尾之间的那一行:「⋯ 中间省略 1,234 行 ⋯」。点它也进全文页。
+/// The row between the head and tail:  "⋯ 1,234 lines omitted in the middle ⋯". Tapping it also opens the full-text page.
 class _Gap extends StatelessWidget {
   const _Gap({required this.clip, required this.onTap});
 
@@ -258,7 +258,7 @@ class _Gap extends StatelessWidget {
   }
 }
 
-/// 井底的一条:左边「共 N 行 · M 字」,右边「查看全部 ›」。整条可点。
+/// A line at the bottom of the well: "N lines · M chars" on the left, "View all ›" on the right. The whole line is tappable.
 class _ViewAllBar extends StatelessWidget {
   const _ViewAllBar({required this.clip, required this.chars, required this.onTap});
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare private OHOS composition inputs from the existing DSH, process and bridge npm locks.
+"""Prepare private OHOS composition inputs from the existing KH Go, process and bridge npm locks.
 
 No hardlink clone or lifecycle scripts. Partial failures are kept for diagnosis.
 """

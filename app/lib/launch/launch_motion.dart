@@ -1,9 +1,9 @@
-// 启动画面的时长和尺寸。默认动画（小鲸鱼跳进图标）的时间线在 whale_motion.dart。
+// Duration and size of the splash screen. The timeline for the default animation (the little whale jumping into the icon) is in whale_motion.dart.
 //
-//   交接后     默认：小鲸鱼动画 4.3 s；自定义：画面淡入（360 ms），播一轮
-//   播完       界面可用就整层 300 ms 淡出（AppMotion.std）；轻点屏幕随时跳过
+//   After handoff Default: little whale animation 4.3 s; custom: picture fades in (360 ms), plays once
+//   finished playing fade the whole layer out over 300 ms once the UI is usable (AppMotion.std); tap the screen to skip at any time
 //
-// 系统要求减少动画时只有静止的图标，界面可用就直接切走，不震也不响。
+// When the system requests reduced motion, only a static icon is shown; if the UI is usable, switch away directly, no vibration and no sound.
 
 abstract final class LaunchMotion {
   /// The whole layer fading away once the app is usable.

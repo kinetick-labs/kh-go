@@ -1,18 +1,18 @@
-// 网页模式's home — the active host's official DSH Web, full screen, with the
+// Web Mode's home — the active host's official KH Go Web, full screen, with the
 // native handle in its back button's seat (web_handle.dart) and the app's
 // system integration underneath:
 //
 //   notifications      the alert controller and its taps (ChatAlertHost)
 //                      select the host and the conversation; the page
 //                      follows the current conversation, so it opens there
-//   launcher shortcut  新对话 → a new conversation in the page; a recent
+//   launcher shortcut New chat → a new conversation in the page; a recent
 //                      conversation → that one, on its host
 //   share sheet        text and files → a new conversation's composer, as a
 //                      paste; what the page can't take: the text to the
 //                      clipboard and one short line. Share codes and hosted
 //                      conversation links still open their native pages.
 //   links              LinkHost / ForumLinkHost, as on the native home
-//   the floating pet   its states and its 「宠物设置」, as on the native home
+//   the floating pet its states and its "Pet settings", as on the native home
 //
 // The page reports the conversation on screen back to the app
 // (dsh_web_state.js), so the native interface, a cold start and the launcher's
@@ -59,7 +59,7 @@ import 'web_view_page.dart';
 /// handed over as base64 text).
 const maxWebComposeBytes = 16 * 1024 * 1024;
 
-/// 网页模式's home page.
+/// Web mode's home page.
 class WebHome extends ConsumerStatefulWidget {
   const WebHome({super.key, this.initial});
 
@@ -131,7 +131,7 @@ class _WebHomeState extends ConsumerState<WebHome> {
   }
 
   Future<void> _open(WebOpenRequest request, DshWebLink link) async {
-    // A DSH Remote host's page takes no scripts (remote_web_page.dart), nor
+    // A KH Go Remote host's page takes no scripts (remote_web_page.dart), nor
     // does the empty page while it is away: it stays where it is, and a share
     // falls back at once, not in 30 seconds or on some later host's page.
     final scripted = identical(link, _link) && _scripted;
@@ -167,7 +167,7 @@ class _WebHomeState extends ConsumerState<WebHome> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(problems.first)));
   }
 
-  /// 切回原生界面: the native home opens on the conversation the page shows.
+  /// Switch back to the native UI: the native home opens on the conversation the page shows.
   Future<void> _toNative() async {
     final id = _webSession;
     if (id != null && ref.read(currentSessionProvider) != id) {
@@ -228,7 +228,7 @@ class _WebHomeState extends ConsumerState<WebHome> {
 }
 
 /// The floating pet outside the app, as on the native home: it hears every
-/// pet state, and its menu's 「宠物设置」 opens the settings page here.
+/// pet state, and its menu's "Pet settings" opens the settings page here.
 class _PetHost extends ConsumerStatefulWidget {
   const _PetHost();
 
@@ -261,7 +261,7 @@ class _PetHostState extends ConsumerState<_PetHost> {
 }
 
 /// The active host has no web page the app can reach right now (not yet
-/// connected, a DSH Remote host without DSH Web, HarmonyOS over DSH Remote):
+/// connected, a KH Go Remote host without KH Go Web, HarmonyOS over KH Go Remote):
 /// say so, with the handle's ways out at hand.
 class _NoWeb extends StatelessWidget {
   const _NoWeb({required this.reason, required this.handle});
@@ -291,7 +291,7 @@ class _NoWeb extends StatelessWidget {
 }
 
 /// The ways in from the rest of the phone while the web page is the home
-/// (网页模式's counterpart of SystemEntryHost). Draws nothing.
+/// (Web mode's counterpart of SystemEntryHost). Draws nothing.
 class WebEntryHost extends ConsumerStatefulWidget {
   const WebEntryHost({super.key});
 

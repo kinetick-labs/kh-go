@@ -11,13 +11,13 @@ void main() {
   String draft(String source) => tavernStoryHtml(source, streaming: true);
 
   test('forty partial card updates keep one preview, then the stored reply shows the complete card', () {
-    const before = '她*笑*了。';
+    const before = 'She *laughed*.';
     const open = '$before\n\n```html\n<html><style>.card{}';
     final previews = {for (var i = 1; i <= 40; i++) draft('$open${' ' * i}')};
-    expect(previews, {'<p>她<em>笑</em>了。</p>'});
-    const card = '$open</style><body>状态</body></html>\n```';
-    expect(draft('$card\n\n再见。'), '<p>她<em>笑</em>了。</p>\n<p>再见。</p>');
-    expect(tavernStoryHtml(card), contains('状态'));
+    expect(previews, {'<p>She <em>laughed</em>.</p>'});
+    const card = '$open</style><body>Status</body></html>\n```';
+    expect(draft('$card\n\nGoodbye.'), '<p>She <em>laughed</em>.</p>\n<p>Goodbye.</p>');
+    expect(tavernStoryHtml(card), contains('Status'));
   });
 
   test('the stream row leaves the reading position alone and is released on cancel (under Node)', () async {
@@ -52,30 +52,30 @@ void main() {
   });
 
   test('narration resumes at the real end of each unfenced card', () {
-    const page = '<!doctype html><html><body><div title="</html>">卡</div>'
+    const page = '<!doctype html><html><body><div title="</html>">Card</div>'
         '<script>const sample = "</body>";</script><!-- </html> --></body>';
-    const second = '<div><div>嵌套</div></div>';
+    const second = '<div><div>Nested</div></div>';
     for (final end in ['', '\n</HTML>', '<!-- after --><script>draw();</script>\n</html>']) {
-      expect(draft('序章。\n$page$end\n**尾声**。\n$second\n再见。'),
-          '<p>序章。</p>\n<p><strong>尾声</strong>。</p>\n<p>再见。</p>');
+      expect(draft('Prologue.\n$page$end\n**Epilogue**.\n$second\nGoodbye.'),
+          '<p>Prologue.</p>\n<p><strong>Epilogue</strong>.</p>\n<p>Goodbye.</p>');
     }
     for (final plain in [
-      '前文\n<span title="<div>">说明</span>\n**尾声**',
-      '<!-- look <div> -->\n**尾声**',
-      '标签写作 `<div>`。\n**尾声**',
+      'Before\n<span title="<div>">Description</span>\n**Epilogue**',
+      '<!-- look <div> -->\n**Epilogue**',
+      'Tag is written as `<div>`.\n**Epilogue**',
     ]) {
       expect(draft(plain), tavernStoryHtml(plain));
-      expect(draft(plain), contains('<strong>尾声</strong>'));
+      expect(draft(plain), contains('<strong>Epilogue</strong>'));
     }
-    expect(draft('前。\n<html><script>\n```\n</script></html>\n后。'), '<p>前。</p>\n<p>后。</p>');
-    expect(draft('前。\n<html><i title="</html>">尚在生成'), '<p>前。</p>');
-    expect(draft('<html><pre><i title="</pre></html>">x</i></pre></html>尾。'), '<p>尾。</p>');
-    expect(draft('前。\n$page\n中。\n$page\n后。'), '<p>前。</p>\n<p>中。</p>\n<p>后。</p>');
+    expect(draft('Before.\n<html><script>\n```\n</script></html>\nAfter.'), '<p>Before.</p>\n<p>After.</p>');
+    expect(draft('Before.\n<html><i title="</html>">still generating'), '<p>Before.</p>');
+    expect(draft('<html><pre><i title="</pre></html>">x</i></pre></html>tail.'), '<p>tail.</p>');
+    expect(draft('Before.\n$page\nMiddle.\n$page\nAfter.'), '<p>Before.</p>\n<p>Middle.</p>\n<p>After.</p>');
     expect(draft('```js\nconst sample = "<div></div>";\n```'), contains('&lt;div&gt;'));
   });
 
   test('an unfenced page waits too, while ordinary and unfinished code fences stay escaped', () {
-    expect(draft('云散了。\n\n<!DOCTYPE html><html><style>.x{'), '<p>云散了。</p>');
+    expect(draft('The clouds cleared.\n\n<!DOCTYPE html><html><style>.x{'), '<p>The clouds cleared.</p>');
     expect(draft('<div id="card"><style>.x{'), isEmpty);
     expect(draft('~~~HtMl'), isEmpty);
     expect(draft(' ````Text\r\n<html><head>\n```\n'), isEmpty);
@@ -83,6 +83,6 @@ void main() {
       draft('```js\nvar tag = "<style>";'),
       '<pre><code class="language-js">var tag = &quot;&lt;style&gt;&quot;;</code></pre>',
     );
-    expect(draft('第一行\n**第二行**'), tavernStoryHtml('第一行\n**第二行**'));
+    expect(draft('First line\n**Second line**'), tavernStoryHtml('First line\n**Second line**'));
   });
 }

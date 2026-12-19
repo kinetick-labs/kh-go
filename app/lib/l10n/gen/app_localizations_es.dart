@@ -21,10 +21,10 @@ class L10nEs extends L10n {
 
   @override
   String get a11yRestoreNotice =>
-      'Una vez activada, la accesibilidad se volverá a activar si se desactiva en los ajustes del sistema. Para detener Control del teléfono, desactívalo en DSH Go.';
+      'Una vez activada, la accesibilidad se volverá a activar si se desactiva en los ajustes del sistema. Para detener Control del teléfono, desactívalo en KH Go.';
 
   @override
-  String get a11yRestoreForceStop => 'Tras una detención forzada, vuelve a abrir DSH Go para restaurar el servicio.';
+  String get a11yRestoreForceStop => 'Tras una detención forzada, vuelve a abrir KH Go para restaurar el servicio.';
 
   @override
   String get a11yRestoreGrant => 'Autorizar y activar';
@@ -60,7 +60,7 @@ class L10nEs extends L10n {
   String get a11yRestoreCopied => 'Comando copiado';
 
   @override
-  String get accessPickTitle => '¿En qué quieres que te ayude DSH Go?';
+  String get accessPickTitle => '¿En qué quieres que te ayude KH Go?';
 
   @override
   String get accessPickMessage => 'Elige opciones y actívalas una por una';
@@ -184,7 +184,7 @@ class L10nEs extends L10n {
   String get accessAutostartTitle => 'Permitir inicio automático';
 
   @override
-  String get accessAutostartWhy => 'Permite que DSH Go se recupere si el sistema lo cierra';
+  String get accessAutostartWhy => 'Permite que KH Go se recupere si el sistema lo cierra';
 
   @override
   String accessVivoAutostartPath(String app) {
@@ -206,7 +206,7 @@ class L10nEs extends L10n {
   String get accessPopupTitle => 'Permitir ventanas emergentes en segundo plano';
 
   @override
-  String get accessPopupWhy => 'Te devuelve a DSH Go al terminar Control del teléfono';
+  String get accessPopupWhy => 'Te devuelve a KH Go al terminar Control del teléfono';
 
   @override
   String accessVivoPopupPath(String app) {
@@ -232,7 +232,7 @@ class L10nEs extends L10n {
 
   @override
   String get accessRestrictedTap =>
-      'En Accesibilidad, toca \"DSH Control del teléfono\"; cuando aparezca \"Ajuste restringido\", toca Aceptar';
+      'En Accesibilidad, toca \"KH Go Control del teléfono\"; cuando aparezca \"Ajuste restringido\", toca Aceptar';
 
   @override
   String get accessRestrictedMenu =>
@@ -243,7 +243,7 @@ class L10nEs extends L10n {
       'En Información de la app, abre \"Ajustes avanzados\" y activa \"Permitir ajustes restringidos\"';
 
   @override
-  String get accessRestrictedBack => 'Vuelve a Accesibilidad y activa \"DSH Control del teléfono\"';
+  String get accessRestrictedBack => 'Vuelve a Accesibilidad y activa \"KH Go Control del teléfono\"';
 
   @override
   String get accessRestrictedHelp => 'Ver guía';
@@ -1787,10 +1787,10 @@ class L10nEs extends L10n {
   String get activityTipArchiveRestore => 'Encuentra chats archivados al buscar';
 
   @override
-  String get activityTipWebMode => 'Cambia a DSH Web completo cuando quieras';
+  String get activityTipWebMode => 'Cambia a KH Go Web completo cuando quieras';
 
   @override
-  String get activityTipRemoteHosts => 'Conecta equipos con DSH Remote o SSH';
+  String get activityTipRemoteHosts => 'Conecta equipos con KH Go Remote o SSH';
 
   @override
   String get activityTipAllFeatures => 'Usa el botón central para ver todo';
@@ -1944,10 +1944,10 @@ class L10nEs extends L10n {
   String get agentBackendGroup => 'Motor de agentes';
 
   @override
-  String get agentBackendDsh => 'DSH';
+  String get agentBackendDsh => 'KH Go';
 
   @override
-  String get agentBackendDshSubtitle => 'Integrado en DSH Go';
+  String get agentBackendDshSubtitle => 'Integrado en KH Go';
 
   @override
   String get agentBackendDetecting => 'Buscando agentes en este host…';
@@ -2233,7 +2233,7 @@ class L10nEs extends L10n {
   String get modelChannelsAll => 'Gestionar todos los canales';
 
   @override
-  String get modelChannelsDshHint => 'Canales y suscripciones propios de DSH';
+  String get modelChannelsDshHint => 'Canales y suscripciones propios de KH Go';
 
   @override
   String modelChannelsRunsOn(String name) {
@@ -2276,10 +2276,10 @@ class L10nEs extends L10n {
 
   @override
   String get modelChannelDshNote =>
-      'DSH gestiona sus propias claves: para activar esto, vuelve a escribir la clave arriba';
+      'KH Go gestiona sus propias claves: para activar esto, vuelve a escribir la clave arriba';
 
   @override
-  String get modelChannelDshNeedsKey => 'Vuelve a escribir la clave para dársela a DSH';
+  String get modelChannelDshNeedsKey => 'Vuelve a escribir la clave para dársela a KH Go';
 
   @override
   String modelChannelGiveFailed(String names) {
@@ -2412,11 +2412,11 @@ class L10nEs extends L10n {
 
   @override
   String get agentScanOffPathHint =>
-      'Encontrado en una carpeta de herramientas habitual fuera de tu PATH. DSH Go puede ejecutarlo directamente.';
+      'Encontrado en una carpeta de herramientas habitual fuera de tu PATH. KH Go puede ejecutarlo directamente.';
 
   @override
   String agentScanNeedsComponentHint(String name) {
-    return 'Se detectó la CLI de $name; instala el componente de ejecución para usarla en DSH Go.';
+    return 'Se detectó la CLI de $name; instala el componente de ejecución para usarla en KH Go.';
   }
 
   @override
@@ -3413,7 +3413,7 @@ class L10nEs extends L10n {
   String get agentHostAutoUpdate => 'Actualizar automáticamente';
 
   @override
-  String get agentHostAutoUpdateHint => 'Sigue a DSH Go; cambia a la nueva versión cuando los agentes están inactivos';
+  String get agentHostAutoUpdateHint => 'Sigue a KH Go; cambia a la nueva versión cuando los agentes están inactivos';
 
   @override
   String get agentHostRemove => 'Eliminar de la computadora';
@@ -3480,7 +3480,7 @@ class L10nEs extends L10n {
   String get agentInventoryUpdateHost => 'Actualiza el host';
 
   @override
-  String get agentInventoryUpdateHostHint => 'Disponible al actualizar DSH Go en el host';
+  String get agentInventoryUpdateHostHint => 'Disponible al actualizar KH Go en el host';
 
   @override
   String get agentInventoryFailed => 'No se pudo leer';
@@ -3706,7 +3706,7 @@ class L10nEs extends L10n {
   String get agentSettingsUpdate => 'Actualizar';
 
   @override
-  String get agentSettingsUpdateHint => 'Esta versión es demasiado antigua; actualiza a la compatible con DSH Go';
+  String get agentSettingsUpdateHint => 'Esta versión es demasiado antigua; actualiza a la compatible con KH Go';
 
   @override
   String get agentSettingsUpdating => 'Actualizando…';
@@ -3829,7 +3829,7 @@ class L10nEs extends L10n {
   String get agentApiKeysLoadFailed => 'No se pudieron leer las claves guardadas';
 
   @override
-  String get agentApiKeysUnsupported => 'Este host aún no admite claves API. Actualiza DSH Go allí y reintenta.';
+  String get agentApiKeysUnsupported => 'Este host aún no admite claves API. Actualiza KH Go allí y reintenta.';
 
   @override
   String get agentsTitle => 'Agentes';
@@ -5455,7 +5455,7 @@ class L10nEs extends L10n {
   String get botsForumSubtitle => 'Preguntar, compartir y conectar';
 
   @override
-  String get botsProjectHome => 'Página del proyecto DSH Go';
+  String get botsProjectHome => 'Página del proyecto KH Go';
 
   @override
   String get botsOpenSource => 'Proyecto de código abierto';
@@ -5684,7 +5684,7 @@ class L10nEs extends L10n {
   String get botsPets => 'Mascotas';
 
   @override
-  String get botsPetSource => 'De DSH-TUI';
+  String get botsPetSource => 'De KH Go-TUI';
 
   @override
   String get botsPetImport => 'Importar';
@@ -5741,7 +5741,7 @@ class L10nEs extends L10n {
   String get botsPetCodexFps => 'Los fotogramas por segundo se redondearon a milisegundos enteros';
 
   @override
-  String get botsPetCodexOneShot => 'DSH decide adónde vuelve una animación de un solo ciclo al terminar';
+  String get botsPetCodexOneShot => 'KH Go decide adónde vuelve una animación de un solo ciclo al terminar';
 
   @override
   String get botsPetCodexMissingAuthor => 'El paquete no indica autor';
@@ -6089,10 +6089,10 @@ class L10nEs extends L10n {
   String get botsMobileUnsupportedTitle => 'DS Bot aún no está en móvil';
 
   @override
-  String get botsMobileApiRequired => 'Úsalo en DSH Web por ahora';
+  String get botsMobileApiRequired => 'Úsalo en KH Go Web por ahora';
 
   @override
-  String get botsMobileApiMissing => 'Aún no está en móvil. Úsalo en DSH Web por ahora';
+  String get botsMobileApiMissing => 'Aún no está en móvil. Úsalo en KH Go Web por ahora';
 
   @override
   String get botsCreationConnectionChanged =>
@@ -6385,7 +6385,7 @@ class L10nEs extends L10n {
   String get catalogDiagnosticsSummary => 'Exportar paquete de diagnóstico';
 
   @override
-  String get catalogWebSummary => 'Interfaz oficial de DSH';
+  String get catalogWebSummary => 'Interfaz oficial de KH Go';
 
   @override
   String get catalogPluginPanel => 'Panel de plugin';
@@ -6397,7 +6397,7 @@ class L10nEs extends L10n {
   String get catalogAllFeatures => 'Todas las funciones';
 
   @override
-  String get catalogAllFeaturesSubtitle => 'Las funciones de DSH Web, todas aquí';
+  String get catalogAllFeaturesSubtitle => 'Las funciones de KH Go Web, todas aquí';
 
   @override
   String get catalogOpenChatFirst => 'Abre un chat primero';
@@ -6746,7 +6746,7 @@ class L10nEs extends L10n {
   String get chatGeneratingSteerHint => 'Generando · Escribe para redirigir';
 
   @override
-  String get chatComposerHint => 'Mensaje para DSH…';
+  String get chatComposerHint => 'Mensaje para KH Go…';
 
   @override
   String get chatStopGenerating => 'Detener generación';
@@ -6947,7 +6947,7 @@ class L10nEs extends L10n {
   String get chatImageNotFound => 'Imagen no encontrada';
 
   @override
-  String get chatImageOffline => 'Sin conexión con DSH';
+  String get chatImageOffline => 'Sin conexión con KH Go';
 
   @override
   String get chatImageTooLarge => 'Imagen demasiado grande';
@@ -7101,7 +7101,7 @@ class L10nEs extends L10n {
   String get chatOpenInDefaultApp => 'Abrir con la app predeterminada';
 
   @override
-  String get chatDownloadsFolderHint => 'Carpeta Descargas/DSH-Go';
+  String get chatDownloadsFolderHint => 'Carpeta Descargas/KH-Go';
 
   @override
   String chatSavedToDownloadsPath(String path) {
@@ -7862,16 +7862,17 @@ class L10nEs extends L10n {
   String get chatTimelineResumePlan => 'Reanudar todo el plan';
 
   @override
-  String get chatTimelinePauseHint => 'DSH se detendrá en un punto seguro conservando el avance';
+  String get chatTimelinePauseHint => 'KH Go se detendrá en un punto seguro conservando el avance';
 
   @override
-  String get chatTimelineResumeHint => 'DSH continuará donde se detuvo';
+  String get chatTimelineResumeHint => 'KH Go continuará donde se detuvo';
 
   @override
   String get chatTimelineDiscuss => 'Nota';
 
   @override
-  String get chatTimelineDiscussHint => 'Se guarda en la línea de tiempo; DSH la leerá y responderá en un punto seguro';
+  String get chatTimelineDiscussHint =>
+      'Se guarda en la línea de tiempo; KH Go la leerá y responderá en un punto seguro';
 
   @override
   String get chatTimelinePriority => 'Prioridad';
@@ -7888,7 +7889,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get chatTimelineNoteHint => '¿Qué quieres decirle a DSH?…';
+  String get chatTimelineNoteHint => '¿Qué quieres decirle a KH Go?…';
 
   @override
   String get chatTimelineNoteSend => 'Enviar';
@@ -7897,14 +7898,14 @@ class L10nEs extends L10n {
   String get chatTimelineYou => 'Tú';
 
   @override
-  String get chatTimelineAsked => 'DSH lo atenderá en un punto seguro';
+  String get chatTimelineAsked => 'KH Go lo atenderá en un punto seguro';
 
   @override
-  String get chatTimelineNoted => 'Nota enviada a DSH';
+  String get chatTimelineNoted => 'Nota enviada a KH Go';
 
   @override
   String get chatTimelineSavedOnly =>
-      'Guardado en la línea de tiempo, pero no se notificó a DSH. Puedes avisarle más tarde';
+      'Guardado en la línea de tiempo, pero no se notificó a KH Go. Puedes avisarle más tarde';
 
   @override
   String get chatTimelineUnavailable => 'Este host no permite editar la línea de tiempo desde el teléfono';
@@ -7913,7 +7914,7 @@ class L10nEs extends L10n {
   String get chatTimelineEditFailed => 'No se pudo aplicar el cambio. Inténtalo de nuevo';
 
   @override
-  String get chatTimelineReceiptWaiting => 'Esperando a DSH';
+  String get chatTimelineReceiptWaiting => 'Esperando a KH Go';
 
   @override
   String get chatTimelineReceiptSending => 'Enviando';
@@ -8036,7 +8037,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get chatTimelineAwaitingReply => 'Esperando respuesta de DSH';
+  String get chatTimelineAwaitingReply => 'Esperando respuesta de KH Go';
 
   @override
   String get chatTimelineOpenDetails => 'Detalles';
@@ -8282,7 +8283,7 @@ class L10nEs extends L10n {
   String get commonOpenWith => 'Abrir con otra app';
 
   @override
-  String get commonOpenInWeb => 'Abrir en DSH Web';
+  String get commonOpenInWeb => 'Abrir en KH Go Web';
 
   @override
   String get commonUntitledChat => 'Chat sin título';
@@ -8474,7 +8475,7 @@ class L10nEs extends L10n {
 
   @override
   String get companionAssistantChooseHint =>
-      'Establece el compañero de DSH Go como asistente predeterminado en los ajustes de Android para llamarla en cualquier momento.';
+      'Establece el compañero de KH Go como asistente predeterminado en los ajustes de Android para llamarla en cualquier momento.';
 
   @override
   String get companionAssistantSelected => 'Ya es tu asistente predeterminado. Toca aquí para cambiarlo.';
@@ -8691,7 +8692,7 @@ class L10nEs extends L10n {
 
   @override
   String get companionGreetStargazer =>
-      '¡Guau, vi la estrella que encendiste para DSH Go! Con tu luz al frente, las profundidades no dan nada de miedo.';
+      '¡Guau, vi la estrella que encendiste para KH Go! Con tu luz al frente, las profundidades no dan nada de miedo.';
 
   @override
   String companionGreetWorkshopLikes(int total) {
@@ -8888,7 +8889,7 @@ class L10nEs extends L10n {
 
   @override
   String get companionMemoryUnsupportedHint =>
-      'No está disponible con el relé de DSH Remote, o el puente dsh-go de este host necesita actualizarse.';
+      'No está disponible con el relé de KH Go Remote, o el puente dsh-go de este host necesita actualizarse.';
 
   @override
   String get companionMemoryLoadFailed => 'No se pudo cargar';
@@ -8954,7 +8955,7 @@ class L10nEs extends L10n {
   String get companionModeFull => 'Completo';
 
   @override
-  String get companionModeFullHint => 'Motor DSH en el host, con herramientas y Control del teléfono';
+  String get companionModeFullHint => 'Motor KH Go en el host, con herramientas y Control del teléfono';
 
   @override
   String get companionModelTitle => 'Su modelo';
@@ -11000,7 +11001,7 @@ class L10nEs extends L10n {
       'Cuando una app elegida recibe una notificación, le echa un vistazo y solo habla si vale la pena';
 
   @override
-  String get companionNoticesNeedsAccess => 'Un paso más: permite que DSH Go lea las notificaciones';
+  String get companionNoticesNeedsAccess => 'Un paso más: permite que KH Go lea las notificaciones';
 
   @override
   String get companionNoticesAllow => 'Permitir';
@@ -11413,24 +11414,24 @@ class L10nEs extends L10n {
 
   @override
   String get computerNoDshTitle =>
-      'Este equipo no tiene DSH. Sus otros agentes y la Colmena funcionan con normalidad; las conversaciones y archivos requieren DSH.';
+      'Este equipo no tiene KH Go. Sus otros agentes y la Colmena funcionan con normalidad; las conversaciones y archivos requieren KH Go.';
 
   @override
   String get computerDshIdleTitle =>
-      'DSH no está en ejecución. Otros agentes y la Colmena funcionan con normalidad; los chats y archivos requieren iniciarlo.';
+      'KH Go no está en ejecución. Otros agentes y la Colmena funcionan con normalidad; los chats y archivos requieren iniciarlo.';
 
   @override
-  String get computerNoChatsYet => 'Los chats aparecerán aquí cuando DSH esté en ejecución';
+  String get computerNoChatsYet => 'Los chats aparecerán aquí cuando KH Go esté en ejecución';
 
   @override
-  String get computerStartDsh => 'Iniciar DSH';
+  String get computerStartDsh => 'Iniciar KH Go';
 
   @override
-  String get computerInstallDsh => 'Instalar DSH';
+  String get computerInstallDsh => 'Instalar KH Go';
 
   @override
   String computerDshFailed(String error) {
-    return 'DSH no pudo iniciarse: $error';
+    return 'KH Go no pudo iniciarse: $error';
   }
 
   @override
@@ -11438,14 +11439,14 @@ class L10nEs extends L10n {
 
   @override
   String get computerSectionFooter =>
-      'Equipos con DSH Go para escritorio: escanea el código QR de vinculación que muestra. No requiere cuenta ni SSH.';
+      'Equipos con KH Go para escritorio: escanea el código QR de vinculación que muestra. No requiere cuenta ni SSH.';
 
   @override
   String get computerPairEntry => 'Vincular equipo por QR';
 
   @override
   String get computerPairSubtitle =>
-      'Escanea el código QR que muestra DSH Go en el equipo o pega su enlace de vinculación';
+      'Escanea el código QR que muestra KH Go en el equipo o pega su enlace de vinculación';
 
   @override
   String get computerPairAddress => 'Dirección';
@@ -11581,7 +11582,7 @@ class L10nEs extends L10n {
   String get desktopPairTitle => 'Conectar un teléfono';
 
   @override
-  String get desktopPairHint => 'Escanea con DSH Go en tu teléfono';
+  String get desktopPairHint => 'Escanea con KH Go en tu teléfono';
 
   @override
   String desktopPairExpires(String time) {
@@ -11674,7 +11675,7 @@ class L10nEs extends L10n {
   String get desktopNeedsPart => 'Falta un componente';
 
   @override
-  String get desktopWelcome => 'Te damos la bienvenida a DSH Go';
+  String get desktopWelcome => 'Te damos la bienvenida a KH Go';
 
   @override
   String get desktopWelcomeText => 'Primero revisemos qué hay en este equipo y luego conectamos tu teléfono';
@@ -11789,7 +11790,7 @@ class L10nEs extends L10n {
 
   @override
   String get desktopFirewallMissingBody =>
-      'Para que los teléfonos en la misma red Wi-Fi encuentren este equipo, Windows debe permitir el acceso del host de DSH Go en redes privadas (confirmación única).';
+      'Para que los teléfonos en la misma red Wi-Fi encuentren este equipo, Windows debe permitir el acceso del host de KH Go en redes privadas (confirmación única).';
 
   @override
   String get desktopFirewallMissingAction => 'Permitir en el firewall';
@@ -11912,7 +11913,7 @@ class L10nEs extends L10n {
   String get desktopPhoneStepsTitle => 'Vincula en tres pasos';
 
   @override
-  String get desktopPhoneStep1 => 'Abre DSH Go en tu teléfono y ve a Dispositivos';
+  String get desktopPhoneStep1 => 'Abre KH Go en tu teléfono y ve a Dispositivos';
 
   @override
   String get desktopPhoneStep2 => 'Pulsa Escanear y apunta al código QR de la izquierda';
@@ -11964,7 +11965,7 @@ class L10nEs extends L10n {
   String get desktopWindowTraySoftwareRender => 'Reiniciar con renderizado por software';
 
   @override
-  String get desktopWindowTrayTip => 'DSH Go';
+  String get desktopWindowTrayTip => 'KH Go';
 
   @override
   String get desktopWindowTrayCheckUpdate => 'Buscar actualizaciones';
@@ -12263,7 +12264,7 @@ class L10nEs extends L10n {
   String get engineAccountFinishInBrowser => 'Completa el inicio de sesión en tu navegador';
 
   @override
-  String get engineAccountReturnToDsh => 'Vuelve a DSH Go cuando termines de iniciar sesión';
+  String get engineAccountReturnToDsh => 'Vuelve a KH Go cuando termines de iniciar sesión';
 
   @override
   String get engineAccountFinishingSignIn => 'Completando inicio de sesión';
@@ -12296,7 +12297,7 @@ class L10nEs extends L10n {
   String get engineAccountUsageFact => 'El uso se descuenta del saldo de tu cuenta';
 
   @override
-  String get engineAccountBrowserFact => 'Inicias sesión en el navegador; DSH nunca ve tu contraseña';
+  String get engineAccountBrowserFact => 'Inicias sesión en el navegador; KH Go nunca ve tu contraseña';
 
   @override
   String get engineAccountCredentialsFact => 'Las credenciales de sesión se guardan solo en este dispositivo';
@@ -12386,7 +12387,7 @@ class L10nEs extends L10n {
   String get engineGeneralMissing => 'Este host no tiene ajustes generales';
 
   @override
-  String get engineSettingsVersionRequired => 'Requiere DSH 0.2.1 o posterior';
+  String get engineSettingsVersionRequired => 'Requiere KH Go 0.2.1 o posterior';
 
   @override
   String get engineGeneralWebDisplay => 'Visualización web';
@@ -12962,7 +12963,7 @@ class L10nEs extends L10n {
 
   @override
   String get engineProvidersUnavailableBody =>
-      'El host no ofrece ajustes de proveedores personalizados. Suele deberse a que el plugin de modelos no arrancó (por ejemplo, por una configuración importada no válida) o a que el host tiene DSH anterior a 0.2.1. Revisa en Plugins si alguno falló al cargar o reinicia el motor e inténtalo de nuevo.';
+      'El host no ofrece ajustes de proveedores personalizados. Suele deberse a que el plugin de modelos no arrancó (por ejemplo, por una configuración importada no válida) o a que el host tiene KH Go anterior a 0.2.1. Revisa en Plugins si alguno falló al cargar o reinicia el motor e inténtalo de nuevo.';
 
   @override
   String get engineProvidersNotConfiguredHere => 'Sin configurar en este host';
@@ -13419,7 +13420,7 @@ class L10nEs extends L10n {
   String get featuresCordisUnavailable => 'Cordis no está disponible en esta conexión';
 
   @override
-  String get featuresCordisRemoteUnavailable => 'No disponible a través de DSH Remote';
+  String get featuresCordisRemoteUnavailable => 'No disponible a través de KH Go Remote';
 
   @override
   String get featuresCordisReadFailed => 'No se pudieron cargar los plugins';
@@ -13587,7 +13588,7 @@ class L10nEs extends L10n {
       'Solo terminal y lectura de imágenes, ideal para pruebas y comparativas';
 
   @override
-  String get featuresPresetCreatorDescription => 'Haz que el agente cree plugins para personalizar DSH';
+  String get featuresPresetCreatorDescription => 'Haz que el agente cree plugins para personalizar KH Go';
 
   @override
   String featuresHostUnreachable(String name) {
@@ -13652,7 +13653,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get featuresJobOutputSubject => 'Salida de tarea DSH';
+  String get featuresJobOutputSubject => 'Salida de tarea KH Go';
 
   @override
   String get featuresJobOutputReadFailed => 'No se pudo leer la salida';
@@ -14527,7 +14528,7 @@ class L10nEs extends L10n {
 
   @override
   String get featuresExportRemoteHint =>
-      'Los registros no están disponibles por DSH Remote. Expórtalos desde DSH Web en tu equipo.';
+      'Los registros no están disponibles por KH Go Remote. Expórtalos desde KH Go Web en tu equipo.';
 
   @override
   String get featuresExportShareHint => 'Adjúntalo en tus comentarios o envíatelo';
@@ -14536,7 +14537,7 @@ class L10nEs extends L10n {
   String get featuresExportSaveDownloads => 'Guardar en Descargas';
 
   @override
-  String get featuresExportDownloadsHint => 'Guardar en Descargas/DSH-Go';
+  String get featuresExportDownloadsHint => 'Guardar en Descargas/KH-Go';
 
   @override
   String get featuresExportContents => 'Todos los registros y adjuntos de este chat y sus subagentes';
@@ -14847,7 +14848,7 @@ class L10nEs extends L10n {
 
   @override
   String get fileSharingEnableRootBody =>
-      'Esto detendrá por completo Ubuntu y el motor DSH, y bloqueará el inicio para evitar conflictos al editar archivos del sistema.\n\nTodo el rootfs (bibliotecas, scripts y configuración) quedará accesible para los gestores de archivos SAF que autorices. Desactiva el modo mantenimiento apenas termines para reanudar el motor.';
+      'Esto detendrá por completo Ubuntu y el motor KH Go, y bloqueará el inicio para evitar conflictos al editar archivos del sistema.\n\nTodo el rootfs (bibliotecas, scripts y configuración) quedará accesible para los gestores de archivos SAF que autorices. Desactiva el modo mantenimiento apenas termines para reanudar el motor.';
 
   @override
   String get fileSharingEnableRootConfirm => 'Detener motor y activar';
@@ -14872,11 +14873,11 @@ class L10nEs extends L10n {
   String get fileSharingBannerExitOnly => 'Solo salir de mantenimiento';
 
   @override
-  String get fileSharingMountGuideTitle => 'Cómo montar carpetas de DSH Go';
+  String get fileSharingMountGuideTitle => 'Cómo montar carpetas de KH Go';
 
   @override
   String get fileSharingMountGuideBody =>
-      'Tu sistema no incluye un selector DocumentsUI nativo (común en algunas capas Android). Móntalo manualmente con un gestor de archivos SAF:\n\n1. Abre MT Manager o Material Files\n2. En el menú lateral elige «Añadir almacenamiento local» / «Storage Access Framework»\n3. Selecciona el espacio de trabajo o rootfs de «DSH Go» para conceder acceso\n\nNota: esta carpeta no aparece por USB (MTP). Al desactivar el interruptor se revocan de inmediato los accesos guardados.';
+      'Tu sistema no incluye un selector DocumentsUI nativo (común en algunas capas Android). Móntalo manualmente con un gestor de archivos SAF:\n\n1. Abre MT Manager o Material Files\n2. En el menú lateral elige «Añadir almacenamiento local» / «Storage Access Framework»\n3. Selecciona el espacio de trabajo o rootfs de «KH Go» para conceder acceso\n\nNota: esta carpeta no aparece por USB (MTP). Al desactivar el interruptor se revocan de inmediato los accesos guardados.';
 
   @override
   String get fileSharingMountGuideEnableFirst =>
@@ -14990,7 +14991,7 @@ class L10nEs extends L10n {
 
   @override
   String get harmonyNotificationSettingsFailed =>
-      'No se pudo abrir la configuración del sistema. Activa las notificaciones en Configuración → Notificaciones y barra de estado → DSH Go.';
+      'No se pudo abrir la configuración del sistema. Activa las notificaciones en Configuración → Notificaciones y barra de estado → KH Go.';
 
   @override
   String get harmonySearchUnavailable => 'Esta función no está disponible en esta versión';
@@ -15010,7 +15011,7 @@ class L10nEs extends L10n {
 
   @override
   String get harmonyCredentialsClearBody =>
-      'Reintentar no lo solucionará: debes borrarlas y empezar de nuevo.\n\nSe eliminarán las claves API guardadas, los inicios de sesión de DSH Remote y del foro, y las contraseñas o claves privadas SSH (tendrás que volver a ingresarlas). Los enlaces compartidos ya publicados seguirán activos, pero ya no podrás eliminarlos desde este teléfono. Los chats y la lista de hosts se conservan. Esta acción no se puede deshacer.';
+      'Reintentar no lo solucionará: debes borrarlas y empezar de nuevo.\n\nSe eliminarán las claves API guardadas, los inicios de sesión de KH Go Remote y del foro, y las contraseñas o claves privadas SSH (tendrás que volver a ingresarlas). Los enlaces compartidos ya publicados seguirán activos, pero ya no podrás eliminarlos desde este teléfono. Los chats y la lista de hosts se conservan. Esta acción no se puede deshacer.';
 
   @override
   String get harmonyCredentialsClearAction => 'Borrar claves';
@@ -15135,7 +15136,7 @@ class L10nEs extends L10n {
   String get harmonyLiveBlockedTitle => 'El sistema no permite notificaciones de progreso';
 
   @override
-  String get harmonyLiveBlockedText => 'Activa las notificaciones para DSH Go en la configuración del sistema';
+  String get harmonyLiveBlockedText => 'Activa las notificaciones para KH Go en la configuración del sistema';
 
   @override
   String get harmonyAlertsOffTitle => 'Los avisos están desactivados';
@@ -15261,7 +15262,7 @@ class L10nEs extends L10n {
 
   @override
   String harmonySafeRepairPrompt(String what) {
-    return 'Mi DSH tuvo un problema en modo normal ($what). Ahora está en modo seguro, con la configuración predeterminada incluida en la app, y mi configuración original no se ha tocado. Ayúdame a encontrar la causa y dime qué cambiarías antes de hacer cualquier cambio.';
+    return 'Mi KH Go tuvo un problema en modo normal ($what). Ahora está en modo seguro, con la configuración predeterminada incluida en la app, y mi configuración original no se ha tocado. Ayúdame a encontrar la causa y dime qué cambiarías antes de hacer cualquier cambio.';
   }
 
   @override
@@ -16226,7 +16227,7 @@ class L10nEs extends L10n {
 
   @override
   String get hubSettingsStorageDenied =>
-      'No se concedió el permiso de almacenamiento. Activa \"Acceso a todos los archivos\" para DSH Go en los ajustes del sistema e inténtalo de nuevo.';
+      'No se concedió el permiso de almacenamiento. Activa \"Acceso a todos los archivos\" para KH Go en los ajustes del sistema e inténtalo de nuevo.';
 
   @override
   String get hubSettingsRestartRequired => 'Se aplica al reiniciar el motor';
@@ -16280,7 +16281,7 @@ class L10nEs extends L10n {
   String get hubSettingsWebPhoneLayout => 'Diseño móvil para la web';
 
   @override
-  String get hubSettingsWebPhoneLayoutHint => 'Adapta DSH Web a pantallas de teléfono';
+  String get hubSettingsWebPhoneLayoutHint => 'Adapta KH Go Web a pantallas de teléfono';
 
   @override
   String get hubSettingsEngineExtensions => 'Motor y extensiones';
@@ -16352,7 +16353,7 @@ class L10nEs extends L10n {
   String get hubPluginInstalledVersion => 'Versión instalada';
 
   @override
-  String get hubPluginRequiresDsh => 'Requiere DSH';
+  String get hubPluginRequiresDsh => 'Requiere KH Go';
 
   @override
   String get hubPluginPackageName => 'Nombre del paquete';
@@ -16388,7 +16389,7 @@ class L10nEs extends L10n {
   String get hubPluginRetryInstall => 'Reintentar instalación';
 
   @override
-  String get hubPluginOfficial => 'Oficial de DSH';
+  String get hubPluginOfficial => 'Oficial de KH Go';
 
   @override
   String get hubPluginNotLoaded => 'No se cargó correctamente';
@@ -16589,7 +16590,7 @@ class L10nEs extends L10n {
   String get hubInterfaceHome => 'Inicio';
 
   @override
-  String get hubInterfaceWebHint => 'App web oficial de DSH';
+  String get hubInterfaceWebHint => 'App web oficial de KH Go';
 
   @override
   String get hubInterfaceOpenWeb => 'Abrir versión web';
@@ -16619,10 +16620,10 @@ class L10nEs extends L10n {
   String get hubTableTintNoneHint => 'Solo líneas de cuadrícula, el más ligero';
 
   @override
-  String get hubAbout => 'Acerca de DSH Go';
+  String get hubAbout => 'Acerca de KH Go';
 
   @override
-  String get hubAboutAuthor => 'Autor original de DSH Go';
+  String get hubAboutAuthor => 'Autor original de KH Go';
 
   @override
   String get hubAboutWebsite => 'Sitio web personal';
@@ -16728,7 +16729,7 @@ class L10nEs extends L10n {
 
   @override
   String get easterEggTicketBody =>
-      'Gracias por tocar hasta aquí. DSH Go es un pequeño pez volador que nada por su cuenta en tu teléfono: ojalá te acompañe a convertir tus ideas más audaces en realidad.';
+      'Gracias por tocar hasta aquí. KH Go es un pequeño pez volador que nada por su cuenta en tu teléfono: ojalá te acompañe a convertir tus ideas más audaces en realidad.';
 
   @override
   String get easterEggTicketFirstEcho => 'Primer eco';
@@ -16807,7 +16808,7 @@ class L10nEs extends L10n {
 
   @override
   String stargazerBadgeDesc(String login) {
-    return 'Encendió una Star para DSH Go en GitHub · Grabado para @$login';
+    return 'Encendió una Star para KH Go en GitHub · Grabado para @$login';
   }
 
   @override
@@ -16867,7 +16868,7 @@ class L10nEs extends L10n {
   String get stargazerConnectAndVerify => 'Conectar GitHub y verificar';
 
   @override
-  String get stargazerOpenRepo => 'Dar Star a DSH Go en GitHub';
+  String get stargazerOpenRepo => 'Dar Star a KH Go en GitHub';
 
   @override
   String stargazerChecking(String login) {
@@ -17034,7 +17035,7 @@ class L10nEs extends L10n {
   String get whaleIslandPosterSaveFailed => 'No se pudo guardar; prueba con compartir del sistema';
 
   @override
-  String get whaleIslandPosterUnlitHint => 'Da Star a DSH Go para recibir tu número';
+  String get whaleIslandPosterUnlitHint => 'Da Star a KH Go para recibir tu número';
 
   @override
   String get whaleIslandCardUnnumbered => 'Isla de la Ballena · sin número';
@@ -17066,7 +17067,7 @@ class L10nEs extends L10n {
   String get iosSaveToFiles => 'Guardar en Archivos';
 
   @override
-  String get iosFilesFolderHint => 'Carpeta DSH Go en la app Archivos';
+  String get iosFilesFolderHint => 'Carpeta KH Go en la app Archivos';
 
   @override
   String get iosSavingToFiles => 'Guardando en Archivos…';
@@ -17080,7 +17081,7 @@ class L10nEs extends L10n {
 
   @override
   String get iosNotificationSettingsFailed =>
-      'No se pudo abrir la configuración del sistema. Activa las notificaciones en Configuración → DSH Go → Notificaciones.';
+      'No se pudo abrir la configuración del sistema. Activa las notificaciones en Configuración → KH Go → Notificaciones.';
 
   @override
   String get iosRemoteAlertsRequirement =>
@@ -17094,11 +17095,11 @@ class L10nEs extends L10n {
 
   @override
   String get iosPluginsPermissionLocalThirdParty =>
-      'El plugin tiene los mismos permisos que DSH: puede leer y escribir archivos, ejecutar comandos y leer claves API fuera del entorno aislado del espacio de trabajo.\n\nProporcionado por terceros; no revisado por DSH.';
+      'El plugin tiene los mismos permisos que KH Go: puede leer y escribir archivos, ejecutar comandos y leer claves API fuera del entorno aislado del espacio de trabajo.\n\nProporcionado por terceros; no revisado por KH Go.';
 
   @override
   String get iosPluginsPermissionLocalTrusted =>
-      'El plugin tiene los mismos permisos que DSH: puede leer y escribir archivos, ejecutar comandos y leer claves API fuera del entorno aislado del espacio de trabajo.\n\nInstala solo plugins en los que confíes.';
+      'El plugin tiene los mismos permisos que KH Go: puede leer y escribir archivos, ejecutar comandos y leer claves API fuera del entorno aislado del espacio de trabajo.\n\nInstala solo plugins en los que confíes.';
 
   @override
   String get iosIconChanged => 'Icono de la app cambiado';
@@ -17376,7 +17377,7 @@ class L10nEs extends L10n {
 
   @override
   String get iosSpeechCallEndNoRecognizerSignedIn =>
-      'Esta conexión no puede usar tu cuenta iniciada para transcribir audio (por ejemplo, a través de DSH Remote).\n\nAñade una clave API de DeepSeek u otro servicio en la nube (iOS aún no admite modelos de voz locales).';
+      'Esta conexión no puede usar tu cuenta iniciada para transcribir audio (por ejemplo, a través de KH Go Remote).\n\nAñade una clave API de DeepSeek u otro servicio en la nube (iOS aún no admite modelos de voz locales).';
 
   @override
   String get iosPhoneLinkErrorPairingRejected =>
@@ -17584,7 +17585,7 @@ class L10nEs extends L10n {
 
   @override
   String get iconShortcutNote =>
-      'El sistema no permite usar cualquier imagen como icono de una app, así que esto añade un acceso directo aparte que abre DSH Go. Algunas pantallas de inicio muestran una pequeña insignia en la esquina.';
+      'El sistema no permite usar cualquier imagen como icono de una app, así que esto añade un acceso directo aparte que abre KH Go. Algunas pantallas de inicio muestran una pequeña insignia en la esquina.';
 
   @override
   String get iconShortcutAdded => 'Añadido a la pantalla de inicio';
@@ -17594,7 +17595,7 @@ class L10nEs extends L10n {
 
   @override
   String get iconShortcutNoDialog =>
-      '¿No apareció ningún diálogo? Permite que DSH Go cree accesos directos en los ajustes del sistema.';
+      '¿No apareció ningún diálogo? Permite que KH Go cree accesos directos en los ajustes del sistema.';
 
   @override
   String get iconShortcutSettings => 'Ajustes';
@@ -17835,16 +17836,16 @@ class L10nEs extends L10n {
   String get liveDecline => 'Rechazar';
 
   @override
-  String get livePublicRunning => 'DSH está trabajando';
+  String get livePublicRunning => 'KH Go está trabajando';
 
   @override
-  String get livePublicWaiting => 'DSH te espera';
+  String get livePublicWaiting => 'KH Go te espera';
 
   @override
-  String get livePublicDone => 'DSH terminó';
+  String get livePublicDone => 'KH Go terminó';
 
   @override
-  String get livePublicFailed => 'DSH encontró un error';
+  String get livePublicFailed => 'KH Go encontró un error';
 
   @override
   String get liveSettingsTitle => 'Actividad en vivo';
@@ -17854,7 +17855,7 @@ class L10nEs extends L10n {
 
   @override
   String get liveSettingsSubtitle =>
-      'Muestra el progreso en la barra de estado, la pantalla de bloqueo o la isla mientras DSH trabaja, espera tu confirmación o controla el teléfono';
+      'Muestra el progreso en la barra de estado, la pantalla de bloqueo o la isla mientras KH Go trabaja, espera tu confirmación o controla el teléfono';
 
   @override
   String get liveSettingsFooter =>
@@ -17868,22 +17869,22 @@ class L10nEs extends L10n {
 
   @override
   String get liveBlockedText =>
-      'Activa \"Actividad en vivo\" para DSH Go en los ajustes del sistema (en algunos teléfonos se llama \"Alertas en vivo\").';
+      'Activa \"Actividad en vivo\" para KH Go en los ajustes del sistema (en algunos teléfonos se llama \"Alertas en vivo\").';
 
   @override
   String get liveBlockedTextXiaomi =>
-      'Activa \"Actividad en vivo\" o \"Notificaciones Focus\" (Super Island) para DSH Go en los ajustes del sistema.';
+      'Activa \"Actividad en vivo\" o \"Notificaciones Focus\" (Super Island) para KH Go en los ajustes del sistema.';
 
   @override
-  String get liveBlockedTextOppo => 'Activa \"Alertas en vivo\" (Fluid Cloud) para DSH Go en los ajustes del sistema.';
+  String get liveBlockedTextOppo => 'Activa \"Alertas en vivo\" (Fluid Cloud) para KH Go en los ajustes del sistema.';
 
   @override
   String get liveBlockedTextHonor =>
-      'Activa \"Magic Capsule\" (Actividad en vivo) para DSH Go en los ajustes del sistema.';
+      'Activa \"Magic Capsule\" (Actividad en vivo) para KH Go en los ajustes del sistema.';
 
   @override
   String get liveBlockedTextSamsung =>
-      'Activa \"Notificaciones en vivo\" (Now Bar) para DSH Go en los ajustes del sistema.';
+      'Activa \"Notificaciones en vivo\" (Now Bar) para KH Go en los ajustes del sistema.';
 
   @override
   String get liveChannelBlockedTitle => 'El canal de Actividad en vivo está desactivado o silenciado';
@@ -17897,7 +17898,7 @@ class L10nEs extends L10n {
 
   @override
   String get liveFocusBlockedText =>
-      'Activa \"Notificaciones Focus\" o \"Super Island\" para DSH Go en los ajustes de notificaciones del sistema.';
+      'Activa \"Notificaciones Focus\" o \"Super Island\" para KH Go en los ajustes de notificaciones del sistema.';
 
   @override
   String get liveDiagBackendAndroid16 => 'Android 16 Live Updates';
@@ -17944,7 +17945,7 @@ class L10nEs extends L10n {
   String get liveIosUnsupported => 'Requiere iOS 16.2 o posterior';
 
   @override
-  String get liveIosBlockedText => 'Activa \"Actividad en vivo\" en Ajustes → DSH Go';
+  String get liveIosBlockedText => 'Activa \"Actividad en vivo\" en Ajustes → KH Go';
 
   @override
   String get localeTitle => 'Idioma';
@@ -17971,7 +17972,7 @@ class L10nEs extends L10n {
   String get localeKo => '한국어';
 
   @override
-  String get localEnvChooseTitle => '¿Dónde debe ejecutarse DSH?';
+  String get localEnvChooseTitle => '¿Dónde debe ejecutarse KH Go?';
 
   @override
   String get localEnvChooseMessage => 'Puedes cambiarlo más tarde en Ajustes';
@@ -17992,10 +17993,10 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get localEnvRemoteDetail => 'Conecta con DSH en tu equipo o servidor';
+  String get localEnvRemoteDetail => 'Conecta con KH Go en tu equipo o servidor';
 
   @override
-  String get localEnvUnavailable => 'DSH aún no puede ejecutarse en este dispositivo';
+  String get localEnvUnavailable => 'KH Go aún no puede ejecutarse en este dispositivo';
 
   @override
   String get localEnvUnsupported => 'No compatible';
@@ -18007,7 +18008,7 @@ class L10nEs extends L10n {
   String get localEnvInstallTitle => 'Instalar entorno local';
 
   @override
-  String get localEnvInstallMessage => 'Ejecuta DSH directamente en este teléfono';
+  String get localEnvInstallMessage => 'Ejecuta KH Go directamente en este teléfono';
 
   @override
   String localEnvFactStorage(int storage) {
@@ -18110,7 +18111,7 @@ class L10nEs extends L10n {
 
   @override
   String get marketDisclaimerBody =>
-      'Los plugins de terceros son enviados y mantenidos por sus respectivos desarrolladores. Aparecer en el catálogo o superar comprobaciones automáticas no implica recomendación oficial de DSH Go ni garantiza seguridad, privacidad o compatibilidad. Los enlaces externos, promociones y servicios de pago dentro de los plugins no son servicios oficiales de DSH Go.\n\nLos plugins pueden conectarse a internet, cargar contenido remoto o leer, modificar y transmitir datos dentro de sus permisos de ejecución. Antes de instalar o actualizar, revisa el desarrollador, origen, permisos solicitados e información de privacidad. No compartas contraseñas, claves API ni datos sensibles con plugins no confiables, ni inicies sesión o pagues mediante enlaces desconocidos.\n\nLos desarrolladores externos son responsables de sus plugins y servicios conforme a la ley. Este aviso no limita tus derechos legales ni exime a DSH Go de las responsabilidades que le correspondan por ley. Si detectas algo anómalo, desactiva el plugin y repórtanos su nombre, versión y lo ocurrido por los canales de soporte del proyecto. No adjuntes claves ni registros sin anonimizar.';
+      'Los plugins de terceros son enviados y mantenidos por sus respectivos desarrolladores. Aparecer en el catálogo o superar comprobaciones automáticas no implica recomendación oficial de KH Go ni garantiza seguridad, privacidad o compatibilidad. Los enlaces externos, promociones y servicios de pago dentro de los plugins no son servicios oficiales de KH Go.\n\nLos plugins pueden conectarse a internet, cargar contenido remoto o leer, modificar y transmitir datos dentro de sus permisos de ejecución. Antes de instalar o actualizar, revisa el desarrollador, origen, permisos solicitados e información de privacidad. No compartas contraseñas, claves API ni datos sensibles con plugins no confiables, ni inicies sesión o pagues mediante enlaces desconocidos.\n\nLos desarrolladores externos son responsables de sus plugins y servicios conforme a la ley. Este aviso no limita tus derechos legales ni exime a KH Go de las responsabilidades que le correspondan por ley. Si detectas algo anómalo, desactiva el plugin y repórtanos su nombre, versión y lo ocurrido por los canales de soporte del proyecto. No adjuntes claves ni registros sin anonimizar.';
 
   @override
   String get marketDisclaimerLeave => 'Ahora no';
@@ -18122,7 +18123,7 @@ class L10nEs extends L10n {
   String get marketSectionOfficial => 'Oficiales';
 
   @override
-  String get marketSectionAdapted => 'Adaptados a DSH Go';
+  String get marketSectionAdapted => 'Adaptados a KH Go';
 
   @override
   String get marketSectionAll => 'Todos';
@@ -18140,7 +18141,7 @@ class L10nEs extends L10n {
   String get marketTierOfficial => 'Oficial';
 
   @override
-  String get marketTierAdapted => 'Adaptado a DSH Go';
+  String get marketTierAdapted => 'Adaptado a KH Go';
 
   @override
   String get marketRiskMedium => 'Riesgo medio';
@@ -18187,11 +18188,11 @@ class L10nEs extends L10n {
   String get marketFlagObfuscatedBody => 'Contiene archivos grandes minificados u ofuscados; es difícil ver qué hace';
 
   @override
-  String get marketFlagNotAdapted => 'Sin adaptar a DSH Go';
+  String get marketFlagNotAdapted => 'Sin adaptar a KH Go';
 
   @override
   String get marketFlagNotAdaptedBody =>
-      'No declara el protocolo nativo de DSH Go, por lo que no tiene pantallas nativas en la app';
+      'No declara el protocolo nativo de KH Go, por lo que no tiene pantallas nativas en la app';
 
   @override
   String get marketFlagOtherBody => 'Otro rasgo detectado por las comprobaciones automáticas';
@@ -18227,11 +18228,11 @@ class L10nEs extends L10n {
   String get marketPinnedVersion => 'Versión fijada';
 
   @override
-  String get marketRequiresApp => 'Requiere DSH Go';
+  String get marketRequiresApp => 'Requiere KH Go';
 
   @override
   String marketNeedsApp(String version) {
-    return 'Requiere DSH Go $version o superior';
+    return 'Requiere KH Go $version o superior';
   }
 
   @override
@@ -18287,7 +18288,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get marketViewOfficial => 'Mercado DSH Go';
+  String get marketViewOfficial => 'Mercado KH Go';
 
   @override
   String get marketViewCommunity => 'Comunidad';
@@ -18302,7 +18303,7 @@ class L10nEs extends L10n {
   String get marketNoFilteredPlugins => 'No hay plugins que coincidan';
 
   @override
-  String get marketSourcePro => 'DSH Market Pro';
+  String get marketSourcePro => 'KH Go Market Pro';
 
   @override
   String get marketSourceDshfind => 'dshfind';
@@ -18312,11 +18313,11 @@ class L10nEs extends L10n {
 
   @override
   String get marketSourceNotePro =>
-      'Directorio comunitario de terceros mantenido por Bruce Van (MIT). No es un servicio oficial de DSH Go; su inclusión no supone auditoría de seguridad.';
+      'Directorio comunitario de terceros mantenido por Bruce Van (MIT). No es un servicio oficial de KH Go; su inclusión no supone auditoría de seguridad.';
 
   @override
   String get marketSourceNoteDshfind =>
-      'Directorio comunitario de terceros de dshfind. No es un servicio oficial de DSH Go; su inclusión no supone auditoría de seguridad.';
+      'Directorio comunitario de terceros de dshfind. No es un servicio oficial de KH Go; su inclusión no supone auditoría de seguridad.';
 
   @override
   String get marketOfficialEmpty => 'Aún no hay plugins en el mercado oficial';
@@ -18325,7 +18326,7 @@ class L10nEs extends L10n {
   String get marketTagsTitle => 'Etiquetas';
 
   @override
-  String get marketFeaturesTitle => 'Capacidades DSH Go';
+  String get marketFeaturesTitle => 'Capacidades KH Go';
 
   @override
   String get marketFeatureNativeSlots => 'Entradas nativas';
@@ -18427,7 +18428,7 @@ class L10nEs extends L10n {
   String get mcpEnableFailed => 'No se pudo activar el plugin de conectores';
 
   @override
-  String get mcpUnsupported => 'El DSH de este host no permite gestionar servidores MCP aquí';
+  String get mcpUnsupported => 'El KH Go de este host no permite gestionar servidores MCP aquí';
 
   @override
   String get mcpChangedElsewhere => 'Este servidor cambió en otro lugar. Ciérralo y vuelve a abrirlo';
@@ -18642,7 +18643,7 @@ class L10nEs extends L10n {
   String get mcpBlockedAppEntry => 'Lo provee la app de Codex y solo funciona dentro de Codex';
 
   @override
-  String get mcpBlockedTemplate => 'Contiene una expresión \${…} que DSH no puede conservar';
+  String get mcpBlockedTemplate => 'Contiene una expresión \${…} que KH Go no puede conservar';
 
   @override
   String get mcpBlockedDirectory => 'Su carpeta de proyecto ya no existe';
@@ -18668,7 +18669,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get mcpBlockedDraft => 'DSH no acepta esta configuración:';
+  String get mcpBlockedDraft => 'KH Go no acepta esta configuración:';
 
   @override
   String get connectorsOfficial => 'Conectores oficiales';
@@ -19425,7 +19426,7 @@ class L10nEs extends L10n {
   String get modeWork => 'Trabajo';
 
   @override
-  String get modeWorkSubtitle => 'Trabaja con DSH';
+  String get modeWorkSubtitle => 'Trabaja con KH Go';
 
   @override
   String get modeCompanionShort => 'Compañero';
@@ -19866,7 +19867,7 @@ class L10nEs extends L10n {
   String get phoneDiagnosticsSave => 'Guardar en Descargas';
 
   @override
-  String get phoneDiagnosticsSaveHint => 'Guardar en Descargas/DSH-Go';
+  String get phoneDiagnosticsSaveHint => 'Guardar en Descargas/KH-Go';
 
   @override
   String get phoneDiagnosticsNote =>
@@ -19912,7 +19913,7 @@ class L10nEs extends L10n {
   String get phoneEngineLogs => 'Registros';
 
   @override
-  String get phoneEngineAutoStart => 'Iniciar al abrir DSH Go';
+  String get phoneEngineAutoStart => 'Iniciar al abrir KH Go';
 
   @override
   String get phoneEngineKeepAlive => 'Ejecución en segundo plano';
@@ -20009,7 +20010,7 @@ class L10nEs extends L10n {
   String get phoneEngineError => 'Error';
 
   @override
-  String get phoneEngineRuntimeCorrupt => 'El paquete del entorno integrado en la app está dañado; reinstala DSH Go';
+  String get phoneEngineRuntimeCorrupt => 'El paquete del entorno integrado en la app está dañado; reinstala KH Go';
 
   @override
   String get phoneEngineExited => 'El motor se cerró inesperadamente';
@@ -20022,13 +20023,13 @@ class L10nEs extends L10n {
 
   @override
   String get phoneEngineRuntimeIncomplete =>
-      'El paquete del entorno integrado en la app está incompleto; reinstala DSH Go';
+      'El paquete del entorno integrado en la app está incompleto; reinstala KH Go';
 
   @override
   String get phoneLogEmpty => 'Aún no hay registros';
 
   @override
-  String get phoneLogShareTitle => 'Registros del motor DSH';
+  String get phoneLogShareTitle => 'Registros del motor KH Go';
 
   @override
   String get phoneLogCopyAll => 'Copiar todo';
@@ -20118,7 +20119,7 @@ class L10nEs extends L10n {
   String get phoneActionLogEmpty => 'Aún no hay registros';
 
   @override
-  String get phoneActionLogEmptyHint => 'Cada paso que DSH realice en tu teléfono aparecerá aquí';
+  String get phoneActionLogEmptyHint => 'Cada paso que KH Go realice en tu teléfono aparecerá aquí';
 
   @override
   String get phoneAppRuleDeny => 'No tocar';
@@ -20192,7 +20193,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneAlwaysAllowWarning =>
-      'Al activarlo, DSH enviará contenido directamente a estas apps sin pedir confirmación, y lo enviado no podrá deshacerse.';
+      'Al activarlo, KH Go enviará contenido directamente a estas apps sin pedir confirmación, y lo enviado no podrá deshacerse.';
 
   @override
   String get phoneAlwaysAllowConfirm => 'Confirmar y activar';
@@ -20229,7 +20230,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneDndShizukuPermissionFailed =>
-      'Sin autorización; permite DSH Go en \"Gestión de aplicaciones\" de Shizuku';
+      'Sin autorización; permite KH Go en \"Gestión de aplicaciones\" de Shizuku';
 
   @override
   String get phoneDndPairedConnect => 'Emparejado; toca \"Conectar\"';
@@ -20341,7 +20342,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneDndRootConnectedKept =>
-      'Root conectado; si se desconecta, DSH Go lo solicitará de nuevo automáticamente.';
+      'Root conectado; si se desconecta, KH Go lo solicitará de nuevo automáticamente.';
 
   @override
   String get phoneDndRootRetry => 'Solicitar root de nuevo';
@@ -20357,10 +20358,10 @@ class L10nEs extends L10n {
       'Abre Shizuku con Wi-Fi conectado y sigue \"Iniciar mediante depuración inalámbrica\"; al volver, esta página se actualizará sola.';
 
   @override
-  String get phoneDndGrantShizukuHint => 'Shizuku está en ejecución; solo falta autorizar a DSH Go.';
+  String get phoneDndGrantShizukuHint => 'Shizuku está en ejecución; solo falta autorizar a KH Go.';
 
   @override
-  String get phoneDndGrantShizuku => 'Autorizar a DSH Go';
+  String get phoneDndGrantShizuku => 'Autorizar a KH Go';
 
   @override
   String get phoneDndShizukuAllSet =>
@@ -20373,7 +20374,7 @@ class L10nEs extends L10n {
   String get phoneDndShizukuRunning => 'Shizuku en ejecución';
 
   @override
-  String get phoneDndShizukuGranted => 'DSH Go autorizado';
+  String get phoneDndShizukuGranted => 'KH Go autorizado';
 
   @override
   String get phoneDndShizukuCompatibility =>
@@ -20397,7 +20398,8 @@ class L10nEs extends L10n {
       'Conéctate a Wi-Fi y activa \"Depuración inalámbrica\" en Opciones de desarrollador (normalmente en \"Sistema\" o \"Ajustes adicionales\").';
 
   @override
-  String get phoneDndStartPairingStep => 'Vuelve aquí y toca \"Iniciar emparejamiento\"; DSH enviará una notificación.';
+  String get phoneDndStartPairingStep =>
+      'Vuelve aquí y toca \"Iniciar emparejamiento\"; KH Go enviará una notificación.';
 
   @override
   String get phoneDndGetPairingCodeStep =>
@@ -20405,7 +20407,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneDndEnterPairingCodeStep =>
-      'Despliega la barra de notificaciones, escribe el código en la notificación de DSH y toca \"Conectar\" al completarse el emparejamiento.';
+      'Despliega la barra de notificaciones, escribe el código en la notificación de KH Go y toca \"Conectar\" al completarse el emparejamiento.';
 
   @override
   String get phoneDndStartPairing => 'Iniciar emparejamiento';
@@ -20488,10 +20490,10 @@ class L10nEs extends L10n {
 
   @override
   String get phoneOpenAccessibilityFailed =>
-      'No se pudo abrir la configuración del sistema; busca DSH en Configuración → Accesibilidad';
+      'No se pudo abrir la configuración del sistema; busca KH Go en Configuración → Accesibilidad';
 
   @override
-  String get phoneOpenAppInfoFailed => 'No se pudo abrir Información de la app; busca DSH Go en Configuración → Apps';
+  String get phoneOpenAppInfoFailed => 'No se pudo abrir Información de la app; busca KH Go en Configuración → Apps';
 
   @override
   String get phoneStopFailed => 'No se pudo detener; toca \"Detener\" en la barra flotante o en la notificación';
@@ -20610,7 +20612,7 @@ class L10nEs extends L10n {
   String get phoneControlReadScreen => 'Leer pantalla actual';
 
   @override
-  String get phoneControlReadScreenHint => 'Mira lo que lee DSH sin enviarlo al modelo';
+  String get phoneControlReadScreenHint => 'Mira lo que lee KH Go sin enviarlo al modelo';
 
   @override
   String get phoneControlEnableAccessibilityFirst => 'Activa primero el servicio de accesibilidad';
@@ -20703,7 +20705,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneDisclosureIntro =>
-      'Al activarlo, DSH podrá leer tu pantalla y tocar por ti para completar tareas. Ten en cuenta lo siguiente:';
+      'Al activarlo, KH Go podrá leer tu pantalla y tocar por ti para completar tareas. Ten en cuenta lo siguiente:';
 
   @override
   String get phoneDisclosureRestartNote =>
@@ -20741,13 +20743,13 @@ class L10nEs extends L10n {
 
   @override
   String get phoneRestrictedTryAccessibility =>
-      'Toca primero DSH en \"Accesibilidad\" y luego \"Aceptar\" en el aviso de \"Configuración restringida\" para que aparezca la opción de abajo.';
+      'Toca primero KH Go en \"Accesibilidad\" y luego \"Aceptar\" en el aviso de \"Configuración restringida\" para que aparezca la opción de abajo.';
 
   @override
   String get phoneRestrictedOpenInfoStep => 'Vuelve aquí y toca \"Abrir información de la app\".';
 
   @override
-  String get phoneRestrictedBackAccessibility => 'Vuelve a \"Accesibilidad\" y activa DSH.';
+  String get phoneRestrictedBackAccessibility => 'Vuelve a \"Accesibilidad\" y activa KH Go.';
 
   @override
   String get phoneRestrictedMenuStep =>
@@ -20755,18 +20757,18 @@ class L10nEs extends L10n {
 
   @override
   String get phoneRestrictedTryOverlay =>
-      'Toca primero DSH Go en los ajustes de ventana flotante y luego \"Aceptar\" en el aviso de \"Configuración restringida\" para que aparezca la opción de abajo.';
+      'Toca primero KH Go en los ajustes de ventana flotante y luego \"Aceptar\" en el aviso de \"Configuración restringida\" para que aparezca la opción de abajo.';
 
   @override
-  String get phoneRestrictedBackOverlay => 'Vuelve a los ajustes de ventana flotante y activa DSH Go.';
+  String get phoneRestrictedBackOverlay => 'Vuelve a los ajustes de ventana flotante y activa KH Go.';
 
   @override
   String get phoneRestrictedHuaweiOverlay =>
-      'En Huawei con HarmonyOS 4 o anterior normalmente no hace falta este paso: activa DSH Go directamente en los ajustes de ventana flotante.';
+      'En Huawei con HarmonyOS 4 o anterior normalmente no hace falta este paso: activa KH Go directamente en los ajustes de ventana flotante.';
 
   @override
   String get phoneRestrictedHuaweiAccessibility =>
-      'En Huawei con HarmonyOS 4 o anterior normalmente no hace falta este paso: activa DSH directamente en \"Accesibilidad\".';
+      'En Huawei con HarmonyOS 4 o anterior normalmente no hace falta este paso: activa KH Go directamente en \"Accesibilidad\".';
 
   @override
   String get phoneRestrictedVivoNote =>
@@ -20778,7 +20780,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneRestrictedOppoNote =>
-      'Si ColorOS oculta esta opción, vuelve a instalar el paquete de DSH encima desde la app integrada \"Archivos\" (sin desinstalar; tus datos se conservan) y luego activa Accesibilidad.';
+      'Si ColorOS oculta esta opción, vuelve a instalar el paquete de KH Go encima desde la app integrada \"Archivos\" (sin desinstalar; tus datos se conservan) y luego activa Accesibilidad.';
 
   @override
   String get phoneRestrictedHuaweiNote =>
@@ -20896,13 +20898,13 @@ class L10nEs extends L10n {
   String get phoneFailureNoSpaceHint => 'Libera espacio de almacenamiento e inténtalo de nuevo';
 
   @override
-  String get phoneFailureStartup => 'DSH no pudo iniciarse';
+  String get phoneFailureStartup => 'KH Go no pudo iniciarse';
 
   @override
-  String get phoneFailureCrashedEarly => 'DSH falló poco después de iniciarse';
+  String get phoneFailureCrashedEarly => 'KH Go falló poco después de iniciarse';
 
   @override
-  String get phoneFailureCrashedLate => 'DSH falló mientras estaba en ejecución';
+  String get phoneFailureCrashedLate => 'KH Go falló mientras estaba en ejecución';
 
   @override
   String get phoneFailureFatal => 'El motor informó un error fatal';
@@ -20969,7 +20971,7 @@ class L10nEs extends L10n {
       'La configuración se actualizó, pero el motor aún no se detuvo. Espera a que se detenga por completo y vuelve a iniciarlo.';
 
   @override
-  String get phoneSafeRestoreIntro => 'DSH volverá a la última configuración que funcionó correctamente:';
+  String get phoneSafeRestoreIntro => 'KH Go volverá a la última configuración que funcionó correctamente:';
 
   @override
   String get phoneSafeRestoreSettings =>
@@ -21144,7 +21146,7 @@ class L10nEs extends L10n {
 
   @override
   String phoneAppRulesLoosenTitle(String app) {
-    return '¿Permitir que DSH opere \"$app\"?';
+    return '¿Permitir que KH Go opere \"$app\"?';
   }
 
   @override
@@ -21220,7 +21222,7 @@ class L10nEs extends L10n {
 
   @override
   String phoneControlRemoteHint(String host) {
-    return 'DSH en \"$host\" no puede controlar este teléfono; cambia a \"Este teléfono\" para usarlo';
+    return 'KH Go en \"$host\" no puede controlar este teléfono; cambia a \"Este teléfono\" para usarlo';
   }
 
   @override
@@ -21245,7 +21247,7 @@ class L10nEs extends L10n {
 
   @override
   String phoneSafeRestoreAt(String when) {
-    return 'DSH volverá a la configuración funcional de $when:';
+    return 'KH Go volverá a la configuración funcional de $when:';
   }
 
   @override
@@ -21291,7 +21293,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneAppRulesLoosenBody =>
-      'Las apps bancarias y de pago pueden detectar la automatización y limitar el inicio de sesión o congelar la cuenta; por defecto, DSH nunca introduce contraseñas ni realiza pagos.';
+      'Las apps bancarias y de pago pueden detectar la automatización y limitar el inicio de sesión o congelar la cuenta; por defecto, KH Go nunca introduce contraseñas ni realiza pagos.';
 
   @override
   String get phoneAppRulesSkipStepsBody =>
@@ -21341,7 +21343,7 @@ class L10nEs extends L10n {
   String get phoneControlEnabledPending => 'Activado · Se aplicará al iniciar el motor';
 
   @override
-  String get phoneReturnAfterDone => 'Volver a DSH Go al terminar';
+  String get phoneReturnAfterDone => 'Volver a KH Go al terminar';
 
   @override
   String get phoneReturnAfterDoneHint => 'Oculta la barra flotante y vuelve al chat para ver el resultado';
@@ -21363,7 +21365,7 @@ class L10nEs extends L10n {
   String get phoneEdgeGlow => 'Brillo en los bordes de la pantalla';
 
   @override
-  String get phoneEdgeGlowHint => 'Resplandor alrededor de la pantalla mientras DSH opera';
+  String get phoneEdgeGlowHint => 'Resplandor alrededor de la pantalla mientras KH Go opera';
 
   @override
   String get phoneSystemIsland => 'Mostrar en la isla del sistema';
@@ -21625,7 +21627,7 @@ class L10nEs extends L10n {
   String get phoneSelfCheckSaving => 'Guardando…';
 
   @override
-  String get phoneSelfCheckSaved => 'Informe guardado en Descargas/DSH-Go';
+  String get phoneSelfCheckSaved => 'Informe guardado en Descargas/KH-Go';
 
   @override
   String get phoneSelfCheckSaveFailed => 'No se pudo guardar el informe.';
@@ -21967,15 +21969,15 @@ class L10nEs extends L10n {
 
   @override
   String get phoneBackgroundGuideBody =>
-      'Cuando se necesite tu confirmación, aparecerá una tarjeta de DSH Go; si no está disponible, se enviará una notificación o volverá a la app.\n\nPermite las notificaciones y avisos emergentes de Control del teléfono en la configuración del sistema.';
+      'Cuando se necesite tu confirmación, aparecerá una tarjeta de KH Go; si no está disponible, se enviará una notificación o volverá a la app.\n\nPermite las notificaciones y avisos emergentes de Control del teléfono en la configuración del sistema.';
 
   @override
   String get phoneBackgroundOemHint =>
-      'Se recomienda activar \"Mostrar ventanas emergentes en segundo plano\" en los permisos del sistema para DSH Go (si está disponible; el nombre varía según el teléfono) para que la app regrese automáticamente al terminar.';
+      'Se recomienda activar \"Mostrar ventanas emergentes en segundo plano\" en los permisos del sistema para KH Go (si está disponible; el nombre varía según el teléfono) para que la app regrese automáticamente al terminar.';
 
   @override
   String get phoneBackgroundReturnHint =>
-      'Si la app no vuelve automáticamente al terminar, toca la notificación \"Tarea completada · Ver resultado\". Si el sistema bloquea las notificaciones o ventanas en segundo plano, vuelve a DSH Go manualmente.';
+      'Si la app no vuelve automáticamente al terminar, toca la notificación \"Tarea completada · Ver resultado\". Si el sistema bloquea las notificaciones o ventanas en segundo plano, vuelve a KH Go manualmente.';
 
   @override
   String get phoneBackgroundGotIt => 'Entendido';
@@ -21988,7 +21990,7 @@ class L10nEs extends L10n {
       'Permite los avisos emergentes para las notificaciones de Control del teléfono';
 
   @override
-  String get phonePrivilegedUpgrade => 'Esta versión no admite ese canal privilegiado. Actualiza DSH Go.';
+  String get phonePrivilegedUpgrade => 'Esta versión no admite ese canal privilegiado. Actualiza KH Go.';
 
   @override
   String get phonePrivilegedSui => 'Sui';
@@ -22022,11 +22024,11 @@ class L10nEs extends L10n {
   String get phonePrivilegedSuggested => 'Recomendado';
 
   @override
-  String get phonePrivilegedRootRiskTitle => '¿Conceder acceso root a DSH Go?';
+  String get phonePrivilegedRootRiskTitle => '¿Conceder acceso root a KH Go?';
 
   @override
   String get phonePrivilegedRootRiskBody =>
-      'Magisk, KernelSU o APatch mostrarán un aviso de autorización. Si lo permites, DSH Go ejecutará su servicio en segundo plano como root.\n\nSolo volverá a solicitarlo automáticamente tras una desconexión o reinicio si \"Mantener canal root\" está activado.';
+      'Magisk, KernelSU o APatch mostrarán un aviso de autorización. Si lo permites, KH Go ejecutará su servicio en segundo plano como root.\n\nSolo volverá a solicitarlo automáticamente tras una desconexión o reinicio si \"Mantener canal root\" está activado.';
 
   @override
   String phoneKeepTitle(String mode) {
@@ -22042,15 +22044,15 @@ class L10nEs extends L10n {
 
   @override
   String get phoneKeepRootDescription =>
-      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, DSH Go volverá a solicitar acceso a tu gestor root; el gestor seguirá decidiendo.';
+      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, KH Go volverá a solicitar acceso a tu gestor root; el gestor seguirá decidiendo.';
 
   @override
   String get phoneKeepSharedDescription =>
-      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, DSH Go se reconectará usando el permiso ya concedido, sin pedirte autorización nueva.';
+      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, KH Go se reconectará usando el permiso ya concedido, sin pedirte autorización nueva.';
 
   @override
   String get phoneKeepAdbDescription =>
-      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, DSH Go se reconectará por Wi-Fi usando el emparejamiento existente; si tiene el permiso de \"Restaurar accesibilidad automáticamente\", también intentará activar la depuración inalámbrica una vez.';
+      'Tras una desconexión, un cierre de la app o un reinicio del teléfono, KH Go se reconectará por Wi-Fi usando el emparejamiento existente; si tiene el permiso de \"Restaurar accesibilidad automáticamente\", también intentará activar la depuración inalámbrica una vez.';
 
   @override
   String get phoneKeepRestoring => 'Reconectando';
@@ -22124,7 +22126,7 @@ class L10nEs extends L10n {
       'Hubo un problema al guardar. Revisa la lista primero para comprobar si la habilidad se importó.';
 
   @override
-  String get phoneSkillsSummaryNone => 'Las tareas que DSH logre hacer se convertirán en habilidades aquí';
+  String get phoneSkillsSummaryNone => 'Las tareas que KH Go logre hacer se convertirán en habilidades aquí';
 
   @override
   String phoneSkillsSummary(int count) {
@@ -22148,7 +22150,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneSkillsLearnHint =>
-      'Las tareas que salen bien se guardan como borrador; DSH solo las usa si las aceptas';
+      'Las tareas que salen bien se guardan como borrador; KH Go solo las usa si las aceptas';
 
   @override
   String get phoneSkillsLearnOffHint =>
@@ -22167,14 +22169,14 @@ class L10nEs extends L10n {
 
   @override
   String get phoneSkillsEmpty =>
-      'Aún no hay habilidades aprendidas. Cuando Control del teléfono complete una tarea, DSH preparará un borrador para que lo aceptes.';
+      'Aún no hay habilidades aprendidas. Cuando Control del teléfono complete una tarea, KH Go preparará un borrador para que lo aceptes.';
 
   @override
   String get phoneSkillsDraftsEmpty => 'No hay borradores por revisar';
 
   @override
   String get phoneSkillsFootnote =>
-      'Una habilidad es una guía práctica para DSH: la próxima vez que haga algo similar, la consultará antes de empezar. Cuanto más se use, mejor lo hará.';
+      'Una habilidad es una guía práctica para KH Go: la próxima vez que haga algo similar, la consultará antes de empezar. Cuanto más se use, mejor lo hará.';
 
   @override
   String phoneSkillStateActive(int uses) {
@@ -22203,11 +22205,11 @@ class L10nEs extends L10n {
   String get phoneSkillUse => 'Usar esta habilidad';
 
   @override
-  String get phoneSkillLearnedTitle => 'DSH aprendió una nueva forma de hacer esto';
+  String get phoneSkillLearnedTitle => 'KH Go aprendió una nueva forma de hacer esto';
 
   @override
   String phoneSkillUpdateTitle(String name) {
-    return 'DSH quiere mejorar \"$name\"';
+    return 'KH Go quiere mejorar \"$name\"';
   }
 
   @override
@@ -22237,7 +22239,7 @@ class L10nEs extends L10n {
   String get phoneSkillLegacyTitle => 'Guardadas anteriormente';
 
   @override
-  String get phoneSkillLegacyHint => 'Plantillas de una versión anterior; DSH no las usa y puedes eliminarlas';
+  String get phoneSkillLegacyHint => 'Plantillas de una versión anterior; KH Go no las usa y puedes eliminarlas';
 
   @override
   String get phoneSkillDelete => 'Eliminar habilidad';
@@ -22248,7 +22250,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get phoneSkillDeleteBody => 'DSH dejará de usarla.';
+  String get phoneSkillDeleteBody => 'KH Go dejará de usarla.';
 
   @override
   String get phoneSkillRestore => 'Restaurar versión anterior';
@@ -22288,7 +22290,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneSkillEditHint =>
-      'Escribe nombres, números o textos variables como <parámetro>; DSH los rellenará según cada solicitud.';
+      'Escribe nombres, números o textos variables como <parámetro>; KH Go los rellenará según cada solicitud.';
 
   @override
   String get phoneSkillRecent => 'Usos recientes';
@@ -22607,7 +22609,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneModeAutoNote =>
-      'Los ajustes y permisos del sistema, las contraseñas y códigos de verificación, y el propio DSH Go siguen bajo tu control. Las apps bancarias y de pago están bloqueadas por defecto; puedes ajustarlo en Configuración.';
+      'Los ajustes y permisos del sistema, las contraseñas y códigos de verificación, y el propio KH Go siguen bajo tu control. Las apps bancarias y de pago están bloqueadas por defecto; puedes ajustarlo en Configuración.';
 
   @override
   String get phoneModeAutoUnlockNote =>
@@ -22626,7 +22628,7 @@ class L10nEs extends L10n {
   String get phoneYoursSecrets => 'Contraseñas y códigos de verificación';
 
   @override
-  String get phoneYoursOwnApp => 'El propio DSH Go';
+  String get phoneYoursOwnApp => 'El propio KH Go';
 
   @override
   String get phoneYoursDenyList => 'Apps marcadas como \"No tocar\" en Reglas de apps (banca y pagos por defecto)';
@@ -22650,10 +22652,10 @@ class L10nEs extends L10n {
   String get phoneUnlockSecretsHint => 'Rellenar contraseñas, códigos de verificación y claves de pago';
 
   @override
-  String get phoneUnlockOwnApp => 'El propio DSH Go';
+  String get phoneUnlockOwnApp => 'El propio KH Go';
 
   @override
-  String get phoneUnlockOwnAppHint => 'Leer y abrir pantallas de DSH Go';
+  String get phoneUnlockOwnAppHint => 'Leer y abrir pantallas de KH Go';
 
   @override
   String get phoneUnlockBusy => 'No se puede activar mientras hay una tarea en curso';
@@ -22687,7 +22689,7 @@ class L10nEs extends L10n {
   String get phoneUnlockConfirmSecretsTitle => '¿Permitir que la IA rellene contraseñas y códigos?';
 
   @override
-  String get phoneUnlockConfirmOwnAppTitle => '¿Permitir que la IA lea el propio DSH Go?';
+  String get phoneUnlockConfirmOwnAppTitle => '¿Permitir que la IA lea el propio KH Go?';
 
   @override
   String get phoneUnlockCanTitle => 'Al activarlo, la IA podrá';
@@ -22735,10 +22737,10 @@ class L10nEs extends L10n {
   String get phoneUnlockSecretsRisk2 => 'Podría completar un pago o una transferencia que no deseabas';
 
   @override
-  String get phoneUnlockOwnAppCan1 => 'Abrir páginas de DSH Go; tocar y escribir siguen bloqueados';
+  String get phoneUnlockOwnAppCan1 => 'Abrir páginas de KH Go; tocar y escribir siguen bloqueados';
 
   @override
-  String get phoneUnlockOwnAppCan2 => 'Leer conversaciones y ajustes visibles en las pantallas de DSH Go';
+  String get phoneUnlockOwnAppCan2 => 'Leer conversaciones y ajustes visibles en las pantallas de KH Go';
 
   @override
   String get phoneUnlockOwnAppRisk1 => 'El texto de esas pantallas podría incluir instrucciones que engañen a la IA';
@@ -22756,7 +22758,7 @@ class L10nEs extends L10n {
 
   @override
   String get phoneUnlockDisclaimer3 =>
-      'Cualquier pérdida de cuentas, dinero, datos o daños al dispositivo corre exclusivamente por tu cuenta; DSH Go y sus desarrolladores no asumen responsabilidad alguna.';
+      'Cualquier pérdida de cuentas, dinero, datos o daños al dispositivo corre exclusivamente por tu cuenta; KH Go y sus desarrolladores no asumen responsabilidad alguna.';
 
   @override
   String get phoneUnlockDisclaimer4 => 'Actívalo solo de forma temporal cuando lo necesites y desactívalo al terminar.';
@@ -23235,7 +23237,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get pluginsImportLocalInvalid => 'Elige un paquete .tgz de plugin DSH creado con npm pack.';
+  String get pluginsImportLocalInvalid => 'Elige un paquete .tgz de plugin KH Go creado con npm pack.';
 
   @override
   String get pluginsImportLocalTooLarge => 'Paquete demasiado grande: máx. 32 MB comprimido y 128 MB descomprimido.';
@@ -23281,7 +23283,7 @@ class L10nEs extends L10n {
   String get pluginsFileWriteFailed => 'No se pudo escribir el archivo';
 
   @override
-  String get pluginsProfileTitle => 'Configuración de DSH Go';
+  String get pluginsProfileTitle => 'Configuración de KH Go';
 
   @override
   String get pluginsGistTokenInvalid => 'El token de GitHub no es válido o no tiene permiso gist';
@@ -23316,7 +23318,7 @@ class L10nEs extends L10n {
   String get pluginsReadingPlugins => 'Leyendo plugins…';
 
   @override
-  String get pluginsDshOfficial => 'DSH oficial';
+  String get pluginsDshOfficial => 'KH Go oficial';
 
   @override
   String get pluginsOfficialToggleOnly =>
@@ -23329,7 +23331,7 @@ class L10nEs extends L10n {
   String get pluginsNoThirdParty => 'Aún no hay plugins de terceros';
 
   @override
-  String get pluginsPluginsDescription => 'Los plugins añaden herramientas, memoria y modelos a DSH';
+  String get pluginsPluginsDescription => 'Los plugins añaden herramientas, memoria y modelos a KH Go';
 
   @override
   String get pluginsBrowseMarket => 'Explorar plugins';
@@ -23401,7 +23403,7 @@ class L10nEs extends L10n {
 
   @override
   String pluginsInstalledRemoteRestart(String name, String host) {
-    return 'Se instaló «$name». Reinicia DSH en $host para aplicarlo.';
+    return 'Se instaló «$name». Reinicia KH Go en $host para aplicarlo.';
   }
 
   @override
@@ -23436,7 +23438,7 @@ class L10nEs extends L10n {
 
   @override
   String pluginsBuildScriptWarning(String host) {
-    return 'Los scripts se ejecutan con los permisos de DSH en $host y pueden leer/escribir archivos o usar la red.\n\nPermítelos solo si confías en este plugin.';
+    return 'Los scripts se ejecutan con los permisos de KH Go en $host y pueden leer/escribir archivos o usar la red.\n\nPermítelos solo si confías en este plugin.';
   }
 
   @override
@@ -23481,7 +23483,7 @@ class L10nEs extends L10n {
   String get pluginsThatComputer => 'esa computadora';
 
   @override
-  String get pluginsCommandAfterInstall => 'Después de instalar, reinicia DSH en esa computadora y actualiza aquí';
+  String get pluginsCommandAfterInstall => 'Después de instalar, reinicia KH Go en esa computadora y actualiza aquí';
 
   @override
   String get pluginsError => 'Error';
@@ -23593,14 +23595,14 @@ class L10nEs extends L10n {
   String get pluginsMissingFiles => 'Faltan archivos del plugin. Reinstala para corregirlo.';
 
   @override
-  String get pluginsNotDshPlugin => 'No es un plugin de DSH; no se puede cargar';
+  String get pluginsNotDshPlugin => 'No es un plugin de KH Go; no se puede cargar';
 
   @override
-  String get pluginsIncompatible => 'Incompatible con esta versión de DSH; no cargado';
+  String get pluginsIncompatible => 'Incompatible con esta versión de KH Go; no cargado';
 
   @override
   String pluginsRequiresDshVersion(String requiredVersion, String currentVersion) {
-    return 'Requiere DSH $requiredVersion (actual: $currentVersion); no cargado';
+    return 'Requiere KH Go $requiredVersion (actual: $currentVersion); no cargado';
   }
 
   @override
@@ -23880,7 +23882,7 @@ class L10nEs extends L10n {
 
   @override
   String get pluginsNotificationSettingsFailed =>
-      'No se pudieron abrir los ajustes del sistema. Activa las notificaciones en Ajustes › Aplicaciones › DSH Go › Notificaciones.';
+      'No se pudieron abrir los ajustes del sistema. Activa las notificaciones en Ajustes › Aplicaciones › KH Go › Notificaciones.';
 
   @override
   String get pluginsSystemNotificationsOff => 'Notificaciones del sistema desactivadas';
@@ -23922,7 +23924,7 @@ class L10nEs extends L10n {
   String get pluginsTestNotificationBody => 'Las notificaciones, el sonido y los banners funcionan correctamente';
 
   @override
-  String get pluginsTestNotificationPublic => 'Prueba de notificación DSH';
+  String get pluginsTestNotificationPublic => 'Prueba de notificación KH Go';
 
   @override
   String get pluginsTestNotificationSent => 'Notificación de prueba enviada';
@@ -24108,7 +24110,7 @@ class L10nEs extends L10n {
 
   @override
   String pluginsRemoteRestartToApply(String host) {
-    return 'Reinicia DSH en $host para aplicar';
+    return 'Reinicia KH Go en $host para aplicar';
   }
 
   @override
@@ -24189,7 +24191,7 @@ class L10nEs extends L10n {
   String get pluginsShareOpenFailed => 'No se pudo abrir este código compartido';
 
   @override
-  String get pluginsPluginShareTitle => 'Plugin de DSH Go';
+  String get pluginsPluginShareTitle => 'Plugin de KH Go';
 
   @override
   String get pluginsShareSheetOpenFailed => 'No se pudo abrir compartir';
@@ -24241,7 +24243,7 @@ class L10nEs extends L10n {
 
   @override
   String pluginsUninstalledRestartRemote(String title, String host) {
-    return 'Se desinstaló «$title». Reinicia DSH en $host para completar la eliminación.';
+    return 'Se desinstaló «$title». Reinicia KH Go en $host para completar la eliminación.';
   }
 
   @override
@@ -24255,7 +24257,7 @@ class L10nEs extends L10n {
 
   @override
   String pluginsEnabledRestartRemote(String host) {
-    return 'Activado. Reinicia DSH en $host para aplicar.';
+    return 'Activado. Reinicia KH Go en $host para aplicar.';
   }
 
   @override
@@ -24263,29 +24265,29 @@ class L10nEs extends L10n {
 
   @override
   String pluginsDisabledRestartRemote(String host) {
-    return 'Desactivado. Reinicia DSH en $host para aplicar.';
+    return 'Desactivado. Reinicia KH Go en $host para aplicar.';
   }
 
   @override
   String pluginsRelayCommandInstruction(String host) {
-    return 'Por relay de DSH Remote solo se pueden activar o desactivar plugins. Ejecuta esto en una terminal en $host:';
+    return 'Por relay de KH Go Remote solo se pueden activar o desactivar plugins. Ejecuta esto en una terminal en $host:';
   }
 
   @override
   String get pluginsPermissionLocalThirdParty =>
-      'Se ejecuta con los permisos de DSH fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API y al almacenamiento autorizado del teléfono.\nPlugin de terceros; no revisado por DSH.';
+      'Se ejecuta con los permisos de KH Go fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API y al almacenamiento autorizado del teléfono.\nPlugin de terceros; no revisado por KH Go.';
 
   @override
   String get pluginsPermissionLocalTrusted =>
-      'Se ejecuta con los permisos de DSH fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API y al almacenamiento autorizado del teléfono.\nInstala solo plugins en los que confíes.';
+      'Se ejecuta con los permisos de KH Go fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API y al almacenamiento autorizado del teléfono.\nInstala solo plugins en los que confíes.';
 
   @override
   String get pluginsPermissionRemoteThirdParty =>
-      'Se ejecuta con los permisos de DSH fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API.\nPlugin de terceros; no revisado por DSH.';
+      'Se ejecuta con los permisos de KH Go fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API.\nPlugin de terceros; no revisado por KH Go.';
 
   @override
   String get pluginsPermissionRemoteTrusted =>
-      'Se ejecuta con los permisos de DSH fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API.\nInstala solo plugins en los que confíes.';
+      'Se ejecuta con los permisos de KH Go fuera del sandbox del espacio de trabajo: puede leer/escribir archivos, ejecutar comandos y acceder a claves API.\nInstala solo plugins en los que confíes.';
 
   @override
   String pluginsSelectedQrCount(int count) {
@@ -24600,7 +24602,7 @@ class L10nEs extends L10n {
 
   @override
   String plugslotsIssueNeedsApp(String version) {
-    return 'Requiere DSH Go $version o posterior';
+    return 'Requiere KH Go $version o posterior';
   }
 
   @override
@@ -24760,7 +24762,7 @@ class L10nEs extends L10n {
   String get plugslotsPickerFailed => 'No se pudieron entregar los archivos al plugin. Inténtalo de nuevo';
 
   @override
-  String get plugslotsWebPlacesTitle => 'En DSH Web';
+  String get plugslotsWebPlacesTitle => 'En KH Go Web';
 
   @override
   String get plugslotsPlaceBesideComposer => 'Junto al cuadro de texto';
@@ -25170,24 +25172,24 @@ class L10nEs extends L10n {
 
   @override
   String get remoteManagedHelp =>
-      'Inicia o reutiliza un DSH gestionado por la app; nunca reemplaza automáticamente una instancia activa que no se pueda reutilizar.';
+      'Inicia o reutiliza un KH Go gestionado por la app; nunca reemplaza automáticamente una instancia activa que no se pueda reutilizar.';
 
   @override
   String get remoteAttachOnlyHelp =>
-      'Solo reenvía a un puerto fijo en 127.0.0.1 remoto; nunca inicia, detiene ni reinicia DSH.';
+      'Solo reenvía a un puerto fijo en 127.0.0.1 remoto; nunca inicia, detiene ni reinicia KH Go.';
 
   @override
   String get remoteAgentsOnlyHelp =>
-      'Omite DSH y usa solo el host de agentes remoto (Antigravity, Codex, Claude, Hive, etc.). Requiere Node 22+.';
+      'Omite KH Go y usa solo el host de agentes remoto (Antigravity, Codex, Claude, Hive, etc.). Requiere Node 22+.';
 
   @override
   String get remoteAgentsOnlyConnected => 'Conectado por SSH (solo agentes)';
 
   @override
-  String get remoteDshPort => 'Puerto DSH remoto';
+  String get remoteDshPort => 'Puerto KH Go remoto';
 
   @override
-  String get remoteDshToken => 'Token de inicio de DSH';
+  String get remoteDshToken => 'Token de inicio de KH Go';
 
   @override
   String get remoteDshTokenHelp =>
@@ -25195,7 +25197,7 @@ class L10nEs extends L10n {
 
   @override
   String get remoteAttachWorkingDirectoryHelp =>
-      'Las instancias existentes no detectan el directorio inicial automáticamente; introduce una ruta absoluta remota o déjalo vacío para usar la predeterminada de DSH.';
+      'Las instancias existentes no detectan el directorio inicial automáticamente; introduce una ruta absoluta remota o déjalo vacío para usar la predeterminada de KH Go.';
 
   @override
   String get remoteSshCompression => 'Compresión SSH';
@@ -25205,21 +25207,21 @@ class L10nEs extends L10n {
       'Activada por defecto; negocia compresión tras autenticar y vuelve a modo sin compresión si el servidor no la admite.';
 
   @override
-  String get remoteRestartManaged => 'Reiniciar DSH gestionado';
+  String get remoteRestartManaged => 'Reiniciar KH Go gestionado';
 
   @override
   String get remoteRestartManagedWarning =>
-      'Detendrá y reiniciará el DSH remoto registrado por la app, lo que puede interrumpir otros clientes y chats activos.\n\nAsegúrate de que nadie más lo esté usando. Las pruebas de conexión normales nunca hacen esto.';
+      'Detendrá y reiniciará el KH Go remoto registrado por la app, lo que puede interrumpir otros clientes y chats activos.\n\nAsegúrate de que nadie más lo esté usando. Las pruebas de conexión normales nunca hacen esto.';
 
   @override
   String get remoteErrSharedInstance =>
-      'Hay un DSH gestionado en ejecución en el host, pero su comando de inicio no coincide o falta su registro de arranque.\n\nNo se reinició automáticamente para proteger el uso compartido. Revisa la configuración, cambia a \"Solo conectar\" o elige \"Reiniciar DSH gestionado\" en \"Editar host\".';
+      'Hay un KH Go gestionado en ejecución en el host, pero su comando de inicio no coincide o falta su registro de arranque.\n\nNo se reinició automáticamente para proteger el uso compartido. Revisa la configuración, cambia a \"Solo conectar\" o elige \"Reiniciar KH Go gestionado\" en \"Editar host\".';
 
   @override
-  String get remoteErrAttachSettings => 'Introduce un puerto DSH remoto y un token de inicio válidos';
+  String get remoteErrAttachSettings => 'Introduce un puerto KH Go remoto y un token de inicio válidos';
 
   @override
-  String get remoteDshAttached => 'Conectado a una instancia DSH existente';
+  String get remoteDshAttached => 'Conectado a una instancia KH Go existente';
 
   @override
   String get remoteConnectionSettings => 'Ajustes de conexión';
@@ -25237,7 +25239,7 @@ class L10nEs extends L10n {
   String get remoteStepVerifyHostKey => 'Verificar huella del host';
 
   @override
-  String get remoteStepStartDsh => 'Iniciar DSH';
+  String get remoteStepStartDsh => 'Iniciar KH Go';
 
   @override
   String get remoteStepTunnel => 'Crear túnel';
@@ -25273,11 +25275,11 @@ class L10nEs extends L10n {
 
   @override
   String remoteErrHostRemoved(String name) {
-    return '$name ya no está en tu cuenta de DSH Remote';
+    return '$name ya no está en tu cuenta de KH Go Remote';
   }
 
   @override
-  String get remoteErrRelaySignInExpired => 'La sesión de DSH Remote ha caducado';
+  String get remoteErrRelaySignInExpired => 'La sesión de KH Go Remote ha caducado';
 
   @override
   String get remoteErrIdentityKeyChanged => 'La clave de identidad del host cambió';
@@ -25292,13 +25294,13 @@ class L10nEs extends L10n {
   String get remoteErrHostRejected => 'El host rechazó la conexión';
 
   @override
-  String get remoteErrHostNotOwned => 'El host no pertenece a tu cuenta de DSH Remote';
+  String get remoteErrHostNotOwned => 'El host no pertenece a tu cuenta de KH Go Remote';
 
   @override
-  String get remoteErrUpdateNeeded => 'Versión incompatible. Actualiza DSH Go y el plugin remoto del host';
+  String get remoteErrUpdateNeeded => 'Versión incompatible. Actualiza KH Go y el plugin remoto del host';
 
   @override
-  String get remoteErrVersionIncompatible => 'Actualiza DSH o el plugin remoto en el host';
+  String get remoteErrVersionIncompatible => 'Actualiza KH Go o el plugin remoto en el host';
 
   @override
   String get remoteErrSignInTimeout => 'Tiempo de inicio de sesión agotado';
@@ -25335,11 +25337,11 @@ class L10nEs extends L10n {
 
   @override
   String remoteBootstrapReusePort(int port) {
-    return 'Reutilizando DSH en ejecución (puerto $port)';
+    return 'Reutilizando KH Go en ejecución (puerto $port)';
   }
 
   @override
-  String get remoteBootstrapStarting => 'Iniciando DSH remoto…';
+  String get remoteBootstrapStarting => 'Iniciando KH Go remoto…';
 
   @override
   String remoteErrCommandNotFound(String command) {
@@ -25354,13 +25356,13 @@ class L10nEs extends L10n {
   String get remoteStartCommandExample => 'Ejemplo de comando de inicio: ~/.nvm/versions/node/v22.0.0/bin/dsh web';
 
   @override
-  String get remoteErrDshStartTimeout => 'El DSH remoto tardó demasiado en iniciar';
+  String get remoteErrDshStartTimeout => 'El KH Go remoto tardó demasiado en iniciar';
 
   @override
-  String get remoteErrDshExited => 'El DSH remoto se cerró justo después de iniciar';
+  String get remoteErrDshExited => 'El KH Go remoto se cerró justo después de iniciar';
 
   @override
-  String get remoteErrDshStart => 'No se pudo iniciar DSH remoto';
+  String get remoteErrDshStart => 'No se pudo iniciar KH Go remoto';
 
   @override
   String remoteExitCode(int code) {
@@ -25380,32 +25382,32 @@ class L10nEs extends L10n {
   String get remoteHostTrustCancelled => 'Confianza en el host cancelada';
 
   @override
-  String get remoteCheckingDsh => 'Comprobando DSH remoto…';
+  String get remoteCheckingDsh => 'Comprobando KH Go remoto…';
 
   @override
-  String get remoteErrDshPort => 'No se puede conectar al puerto DSH remoto';
+  String get remoteErrDshPort => 'No se puede conectar al puerto KH Go remoto';
 
   @override
-  String get remoteDshReused => 'Se reutilizó el DSH ya activo en el host';
+  String get remoteDshReused => 'Se reutilizó el KH Go ya activo en el host';
 
   @override
-  String get remoteDshStarted => 'DSH iniciado en el host';
+  String get remoteDshStarted => 'KH Go iniciado en el host';
 
   @override
   String get remoteErrDshTokenRejected =>
-      'El DSH remoto rechazó el token y no se reinició automáticamente. Comprueba el token o reinicia manualmente la instancia gestionada en \"Editar host\".';
+      'El KH Go remoto rechazó el token y no se reinició automáticamente. Comprueba el token o reinicia manualmente la instancia gestionada en \"Editar host\".';
 
   @override
-  String get remoteErrDshSignIn => 'No se pudo iniciar sesión en el DSH remoto';
+  String get remoteErrDshSignIn => 'No se pudo iniciar sesión en el KH Go remoto';
 
   @override
-  String get remoteErrDshTunnel => 'No se pudo conectar a DSH mediante el túnel';
+  String get remoteErrDshTunnel => 'No se pudo conectar a KH Go mediante el túnel';
 
   @override
-  String get remoteErrDshSignInExpired => 'La sesión del DSH remoto ha caducado';
+  String get remoteErrDshSignInExpired => 'La sesión del KH Go remoto ha caducado';
 
   @override
-  String get remoteErrDshStopped => 'El DSH remoto dejó de ejecutarse';
+  String get remoteErrDshStopped => 'El KH Go remoto dejó de ejecutarse';
 
   @override
   String get remoteErrSshDisconnected => 'Conexión SSH desconectada';
@@ -25981,7 +25983,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get remoteHostKeyChangeWarning => 'DSH bloqueará la conexión si la huella cambia en el futuro.';
+  String get remoteHostKeyChangeWarning => 'KH Go bloqueará la conexión si la huella cambia en el futuro.';
 
   @override
   String get remoteHostKeyTrustAgain => 'Confiar de nuevo';
@@ -25998,7 +26000,7 @@ class L10nEs extends L10n {
   String get remoteSwitchHost => 'Cambiar host';
 
   @override
-  String get remoteThisPhoneDsh => 'DSH en este teléfono';
+  String get remoteThisPhoneDsh => 'KH Go en este teléfono';
 
   @override
   String get remoteRemoteLabel => 'Remoto';
@@ -26009,7 +26011,8 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get remoteRelaySwitchWarning => 'DSH Remote se conecta a un host a la vez; cambiar desconectará el anterior.';
+  String get remoteRelaySwitchWarning =>
+      'KH Go Remote se conecta a un host a la vez; cambiar desconectará el anterior.';
 
   @override
   String get remoteConnectComputer => 'Conectar equipo o servidor';
@@ -26018,7 +26021,7 @@ class L10nEs extends L10n {
   String get remoteManageHosts => 'Gestionar hosts remotos';
 
   @override
-  String get remoteConnectionMethods => 'Vía SSH o DSH Remote';
+  String get remoteConnectionMethods => 'Vía SSH o KH Go Remote';
 
   @override
   String get remoteRelayLoginRequired => 'Introduce la dirección del servidor, el correo y la contraseña';
@@ -26052,13 +26055,13 @@ class L10nEs extends L10n {
   String get remoteConsole => 'Consola remota';
 
   @override
-  String get remoteHostsIntro => 'Sigue usando en el teléfono el DSH de tu equipo o servidor';
+  String get remoteHostsIntro => 'Sigue usando en el teléfono el KH Go de tu equipo o servidor';
 
   @override
   String get remoteSshHosts => 'Hosts SSH';
 
   @override
-  String get remoteSshRequirements => 'El host necesita SSH activo y DSH instalado';
+  String get remoteSshRequirements => 'El host necesita SSH activo y KH Go instalado';
 
   @override
   String get remoteAddSshHost => 'Añadir host SSH';
@@ -26127,7 +26130,7 @@ class L10nEs extends L10n {
 
   @override
   String remoteHostOfflineHint(String name) {
-    return '\"$name\" está sin conexión. Inicia DSH en ese equipo e inténtalo de nuevo.';
+    return '\"$name\" está sin conexión. Inicia KH Go en ese equipo e inténtalo de nuevo.';
   }
 
   @override
@@ -26143,17 +26146,17 @@ class L10nEs extends L10n {
   String get remoteNoHosts => 'Aún no hay hosts';
 
   @override
-  String get remoteRelaySetupHelp => 'Instala el plugin remoto en el DSH del host e inicia sesión';
+  String get remoteRelaySetupHelp => 'Instala el plugin remoto en el KH Go del host e inicia sesión';
 
   @override
-  String get remoteRelaySignOutTitle => '¿Cerrar sesión en DSH Remote?';
+  String get remoteRelaySignOutTitle => '¿Cerrar sesión en KH Go Remote?';
 
   @override
   String get remoteRelaySignOutBody =>
-      'Quitará este teléfono de tu cuenta. El DSH y los chats en tus hosts no se ven afectados y puedes volver a iniciar sesión cuando quieras.';
+      'Quitará este teléfono de tu cuenta. El KH Go y los chats en tus hosts no se ven afectados y puedes volver a iniciar sesión cuando quieras.';
 
   @override
-  String get remoteRelaySignInTitle => 'Iniciar sesión en DSH Remote';
+  String get remoteRelaySignInTitle => 'Iniciar sesión en KH Go Remote';
 
   @override
   String get remoteRelaySignInHelp => 'Sin configurar la red; conexión cifrada de extremo a extremo.';
@@ -26207,7 +26210,7 @@ class L10nEs extends L10n {
 
   @override
   String get remoteDeleteHostBody =>
-      'Eliminará la configuración, la contraseña y la clave privada guardadas en este teléfono. El DSH y los chats del host permanecerán intactos.';
+      'Eliminará la configuración, la contraseña y la clave privada guardadas en este teléfono. El KH Go y los chats del host permanecerán intactos.';
 
   @override
   String remoteErrReadKey(String error) {
@@ -26224,7 +26227,7 @@ class L10nEs extends L10n {
   String get remoteEditHost => 'Editar host';
 
   @override
-  String get remoteSshHostIntro => 'Conecta con DSH en tu equipo o servidor';
+  String get remoteSshHostIntro => 'Conecta con KH Go en tu equipo o servidor';
 
   @override
   String get remoteHostBasicInfo => 'Información básica';
@@ -26316,7 +26319,7 @@ class L10nEs extends L10n {
   String get remoteTestConnection => 'Probar';
 
   @override
-  String get remoteHostedUpdateRequired => 'Actualiza DSH para abrir este enlace';
+  String get remoteHostedUpdateRequired => 'Actualiza KH Go para abrir este enlace';
 
   @override
   String get remoteHostedCannotOpen => 'No se puede abrir este enlace';
@@ -26681,12 +26684,12 @@ class L10nEs extends L10n {
 
   @override
   String remoteHostKeyVerifyCommand(String command) {
-    return 'Ejecuta $command en el host para verificar esta huella. DSH bloqueará la conexión si cambia en el futuro.';
+    return 'Ejecuta $command en el host para verificar esta huella. KH Go bloqueará la conexión si cambia en el futuro.';
   }
 
   @override
   String remoteSshInstallCommand(String command) {
-    return '¿Aún no tienes DSH instalado? Ejecuta $command en el host.';
+    return '¿Aún no tienes KH Go instalado? Ejecuta $command en el host.';
   }
 
   @override
@@ -27049,7 +27052,7 @@ class L10nEs extends L10n {
   String get execHostLocal => 'Este host';
 
   @override
-  String get execHostLocalHint => 'Los comandos y archivos permanecen en el equipo donde se ejecuta DSH';
+  String get execHostLocalHint => 'Los comandos y archivos permanecen en el equipo donde se ejecuta KH Go';
 
   @override
   String get execHostHint =>
@@ -27089,7 +27092,7 @@ class L10nEs extends L10n {
 
   @override
   String get execHostEmptyRemote =>
-      'Añade un Host en ~/.ssh/config en el equipo donde se ejecuta DSH y aparecerá aquí.';
+      'Añade un Host en ~/.ssh/config en el equipo donde se ejecuta KH Go y aparecerá aquí.';
 
   @override
   String get execHostEmptyLocal =>
@@ -27181,7 +27184,7 @@ class L10nEs extends L10n {
 
   @override
   String get remotePairNeedsDeepSeekBody =>
-      'Primero inicia sesión en DeepSeek en DSH Go.\n\nEl emparejamiento solo envía el ID de tu cuenta para identificar este teléfono; nunca tu contraseña, cookie ni token.';
+      'Primero inicia sesión en DeepSeek en KH Go.\n\nEl emparejamiento solo envía el ID de tu cuenta para identificar este teléfono; nunca tu contraseña, cookie ni token.';
 
   @override
   String get remotePairScanHint => 'Apunta al código QR de emparejamiento del plugin Remote en tu equipo';
@@ -27290,7 +27293,7 @@ class L10nEs extends L10n {
   String get remotePairScanAgain => 'Escanear de nuevo';
 
   @override
-  String get remotePairErrInvalidCode => 'No es un código QR de emparejamiento de DSH Go';
+  String get remotePairErrInvalidCode => 'No es un código QR de emparejamiento de KH Go';
 
   @override
   String get remotePairErrOtherServer => 'Este código QR pertenece a otro servidor Remote';
@@ -27366,13 +27369,13 @@ class L10nEs extends L10n {
   String get stateRemoteUploadTooLarge => 'El archivo supera el límite de tamaño del protocolo de subida remota';
 
   @override
-  String get remoteWebTitle => 'DSH Web';
+  String get remoteWebTitle => 'KH Go Web';
 
   @override
-  String get remoteWebOpening => 'Abriendo DSH Web…';
+  String get remoteWebOpening => 'Abriendo KH Go Web…';
 
   @override
-  String get remoteWebFailed => 'No se pudo abrir DSH Web';
+  String get remoteWebFailed => 'No se pudo abrir KH Go Web';
 
   @override
   String get remoteWebRefresh => 'Actualizar inicio';
@@ -27386,7 +27389,7 @@ class L10nEs extends L10n {
 
   @override
   String get remoteWebHostNotReady =>
-      'La versión web del host aún no está lista. Inicia DSH Web y actualiza el plugin Remote a la versión 0.6.6 o posterior.';
+      'La versión web del host aún no está lista. Inicia KH Go Web y actualiza el plugin Remote a la versión 0.6.6 o posterior.';
 
   @override
   String get remoteWebReconnect => 'Se perdió la conexión. Vuelve a conectar el host antes de abrirla.';
@@ -27457,7 +27460,7 @@ class L10nEs extends L10n {
 
   @override
   String get riskPetOverlayBody =>
-      'Activa «Mostrar sobre otras apps» para DSH Go en los ajustes del sistema para que tu mascota aparezca sobre otras apps.';
+      'Activa «Mostrar sobre otras apps» para KH Go en los ajustes del sistema para que tu mascota aparezca sobre otras apps.';
 
   @override
   String get riskPetOverlayAction => 'Abrir ajustes';
@@ -27473,19 +27476,19 @@ class L10nEs extends L10n {
 
   @override
   String askAiAboutApp(String question) {
-    return 'Sobre la app DSH Go: $question';
+    return 'Sobre la app KH Go: $question';
   }
 
   @override
   String askAiWithGuide(String question) {
-    return 'Sobre la app DSH Go: $question\nResponde según la guía adjunta.';
+    return 'Sobre la app KH Go: $question\nResponde según la guía adjunta.';
   }
 
   @override
-  String get askAiNoGuide => 'Este host no tiene la guía de DSH Go, así que las respuestas podrían no ser exactas';
+  String get askAiNoGuide => 'Este host no tiene la guía de KH Go, así que las respuestas podrían no ser exactas';
 
   @override
-  String get askAiQuestionOverview => '¿Qué puede hacer DSH Go y por dónde debería empezar?';
+  String get askAiQuestionOverview => '¿Qué puede hacer KH Go y por dónde debería empezar?';
 
   @override
   String get askAiQuestionPhoneControl => '¿Cómo funciona el Control del teléfono y qué riesgos implica?';
@@ -27588,7 +27591,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get rootAuthorizeRiskTitle => '¿Dar acceso root a DSH Go?';
+  String get rootAuthorizeRiskTitle => '¿Dar acceso root a KH Go?';
 
   @override
   String get rootAuthorizeRiskBody =>
@@ -27770,7 +27773,7 @@ class L10nEs extends L10n {
   String get searchKwDnd => 'no molestar,Shizuku,Sui,root,ADB,segundo plano';
 
   @override
-  String get searchKwEngine => 'motor,entorno,iniciar,detener,reiniciar,DSH';
+  String get searchKwEngine => 'motor,entorno,iniciar,detener,reiniciar,KH Go';
 
   @override
   String get searchKwBackground => 'mantener activo,segundo plano,optimización de batería,inicio automático,cerrado';
@@ -27816,7 +27819,7 @@ class L10nEs extends L10n {
   String get searchKwAccount => 'cuenta,saldo,recargar,iniciar sesión,cerrar sesión,clave API,uso,DeepSeek';
 
   @override
-  String get searchKwRemote => 'remoto,SSH,equipo,servidor,DSH Remote,conectar';
+  String get searchKwRemote => 'remoto,SSH,equipo,servidor,KH Go Remote,conectar';
 
   @override
   String get searchKwPermission =>
@@ -27856,7 +27859,7 @@ class L10nEs extends L10n {
   String get searchKwShareConfig => 'compartir,exportar,código para compartir,configuración';
 
   @override
-  String get searchKwOpenWeb => 'web,navegador,interfaz web,DSH Web';
+  String get searchKwOpenWeb => 'web,navegador,interfaz web,KH Go Web';
 
   @override
   String get searchKwSafeMode => 'modo seguro,salir del modo seguro,solución de problemas';
@@ -28597,7 +28600,7 @@ class L10nEs extends L10n {
 
   @override
   String get shellOfficialChannelsMessage =>
-      'Han aparecido sitios no oficiales y compilaciones modificadas que imitan a DSH Go y pueden contener software malicioso. Descarga únicamente desde los canales oficiales de abajo, nunca de terceros.';
+      'Han aparecido sitios no oficiales y compilaciones modificadas que imitan a KH Go y pueden contener software malicioso. Descarga únicamente desde los canales oficiales de abajo, nunca de terceros.';
 
   @override
   String get shellOfficialDownloadSection => 'Únicos canales oficiales de descarga';
@@ -28624,7 +28627,7 @@ class L10nEs extends L10n {
 
   @override
   String get shellUsageTermsBody =>
-      'DSH Go es una app no oficial de código abierto basada en DeepSeek Harness (AGPL-3.0). Los modelos, hosts remotos y plugins que elijas se rigen por sus propios términos.';
+      'KH Go es una app no oficial de código abierto basada en DeepSeek Harness (AGPL-3.0). Los modelos, hosts remotos y plugins que elijas se rigen por sus propios términos.';
 
   @override
   String get shellUsageDisclaimerTitle => 'Riesgos y exención de responsabilidad';
@@ -29052,7 +29055,7 @@ class L10nEs extends L10n {
   String get shellSeatIsland => 'Web integrada';
 
   @override
-  String get shellSeatWeb => 'Abrir en DSH Web';
+  String get shellSeatWeb => 'Abrir en KH Go Web';
 
   @override
   String get shellPlugins => 'Plugins';
@@ -29264,7 +29267,7 @@ class L10nEs extends L10n {
   String get shellConfigSlotName => 'Formato de nombre de slot no válido';
 
   @override
-  String get shellConfigUnknownSlot => 'Este slot aún no existe en DSH; se conserva';
+  String get shellConfigUnknownSlot => 'Este slot aún no existe en KH Go; se conserva';
 
   @override
   String get shellConfigUnseatableSlot => 'Esta posición no admite plugins';
@@ -29355,7 +29358,7 @@ class L10nEs extends L10n {
 
   @override
   String shellSkillInstallPrompt(String skill) {
-    return 'Instala la habilidad de interfaz de DSH Go $skill en este host:';
+    return 'Instala la habilidad de interfaz de KH Go $skill en este host:';
   }
 
   @override
@@ -29535,7 +29538,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get autoResumeWaitingBody => 'Si las reanudas, DSH continuará donde se detuvo';
+  String get autoResumeWaitingBody => 'Si las reanudas, KH Go continuará donde se detuvo';
 
   @override
   String autoResumeMoving(int count) {
@@ -29656,7 +29659,7 @@ class L10nEs extends L10n {
 
   @override
   String get slimStepMessage =>
-      'DSH Go hace muchas cosas. Oculta lo que no vayas a usar; puedes cambiarlo cuando quieras en Ajustes › Interfaz.';
+      'KH Go hace muchas cosas. Oculta lo que no vayas a usar; puedes cambiarlo cuando quieras en Ajustes › Interfaz.';
 
   @override
   String get slimStepFull => 'Completo';
@@ -30098,7 +30101,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get porchPairWaitingBody => 'Responderá la próxima vez que abra DSH Go y aparecerá en Vecinos';
+  String get porchPairWaitingBody => 'Responderá la próxima vez que abra KH Go y aparecerá en Vecinos';
 
   @override
   String get porchPairRefused => 'No se pudo vincular';
@@ -30397,7 +30400,7 @@ class L10nEs extends L10n {
 
   @override
   String get speechCallEndNoRecognizerSignedIn =>
-      'No se puede reconocer el audio de la llamada: tu cuenta no puede pagar la voz de DeepSeek en esta conexión (DSH antiguo o mediante DSH Remote).\n\nAñade una clave API de DeepSeek en Ajustes o descarga el modelo de voz en Ajustes › Voz.';
+      'No se puede reconocer el audio de la llamada: tu cuenta no puede pagar la voz de DeepSeek en esta conexión (KH Go antiguo o mediante KH Go Remote).\n\nAñade una clave API de DeepSeek en Ajustes o descarga el modelo de voz en Ajustes › Voz.';
 
   @override
   String get speechCallEndNoRecognizer =>
@@ -30523,37 +30526,37 @@ class L10nEs extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: 'Esta ballenita ya lleva $hours horas acompañándote en DSH Go⁠~',
-      one: 'Esta ballenita ya lleva una hora acompañándote en DSH Go⁠~',
-      zero: 'Esta ballenita ya lleva media hora acompañándote en DSH Go⁠~',
+      other: 'Esta ballenita ya lleva $hours horas acompañándote en KH Go⁠~',
+      one: 'Esta ballenita ya lleva una hora acompañándote en KH Go⁠~',
+      zero: 'Esta ballenita ya lleva media hora acompañándote en KH Go⁠~',
     );
     return '$_temp0';
   }
 
   @override
   String get starPromptBody =>
-      'DSH Go es gratuito y de código abierto. Si ha hecho un poco más agradable usar tu teléfono, ¡apóyalo con una Star! Significa muchísimo para esta ballenita.';
+      'KH Go es gratuito y de código abierto. Si ha hecho un poco más agradable usar tu teléfono, ¡apóyalo con una Star! Significa muchísimo para esta ballenita.';
 
   @override
   String get starPromptPlea => '¡Por favor~ De verdad importa muchísimo!';
 
   @override
   String get starPromptBody2 =>
-      '¡Parece que te gusta estar aquí! Dar una Star toma solo unos segundos, ayuda a que más personas descubran DSH Go ¡y anima mucho a esta ballenita!';
+      '¡Parece que te gusta estar aquí! Dar una Star toma solo unos segundos, ayuda a que más personas descubran KH Go ¡y anima mucho a esta ballenita!';
 
   @override
   String get starPromptPlea2 => 'Solo falta tu estrella~';
 
   @override
   String get starPromptBody3 =>
-      'DSH Go es gratis y sin anuncios: las Stars son la forma de que más gente lo conozca. Si te ha ayudado, ¿le regalas una estrella a esta ballenita?';
+      'KH Go es gratis y sin anuncios: las Stars son la forma de que más gente lo conozca. Si te ha ayudado, ¿le regalas una estrella a esta ballenita?';
 
   @override
   String get starPromptPlea3 => 'Esta ballenita espera con ojos ilusionados~';
 
   @override
   String get starPromptBody4 =>
-      'Llevo aquí todo este tiempo. Si DSH Go ya forma parte de tu día a día, darle una Star es el mejor agradecimiento para su autor.';
+      'Llevo aquí todo este tiempo. Si KH Go ya forma parte de tu día a día, darle una Star es el mejor agradecimiento para su autor.';
 
   @override
   String get starPromptPlea4 => '¡Por favor, solo un toque~!';
@@ -30575,14 +30578,14 @@ class L10nEs extends L10n {
   String get starPromptLater => 'Quizá luego';
 
   @override
-  String get starSettingsTitle => 'Dar Star a DSH Go en GitHub';
+  String get starSettingsTitle => 'Dar Star a KH Go en GitHub';
 
   @override
-  String get starMonthTitle => 'DSH Go cumple un mes⁠~';
+  String get starMonthTitle => 'KH Go cumple un mes⁠~';
 
   @override
   String get starMonthBody =>
-      'En su primer mes de beta pública, DSH Go lanzó más de 20 versiones y montones de funciones nuevas, y sigue siendo gratuito y de código abierto. Cuantas más Stars tenga, más personas lo descubrirán: en su primer mes, ¿nos apoyas con una?';
+      'En su primer mes de beta pública, KH Go lanzó más de 20 versiones y montones de funciones nuevas, y sigue siendo gratuito y de código abierto. Cuantas más Stars tenga, más personas lo descubrirán: en su primer mes, ¿nos apoyas con una?';
 
   @override
   String get starMonthPlea =>
@@ -30617,7 +30620,7 @@ class L10nEs extends L10n {
       'Se recibió la marca de inicio, pero el puerto local no está listo. Revisa los registros.';
 
   @override
-  String get stateDiagnosticsSubject => 'Paquete de diagnóstico de DSH Go';
+  String get stateDiagnosticsSubject => 'Paquete de diagnóstico de KH Go';
 
   @override
   String get stateStoragePermission => 'Sin permiso de almacenamiento para guardar en Descargas';
@@ -30899,7 +30902,7 @@ class L10nEs extends L10n {
   String get statePrivateKeyTooLarge => 'El archivo es demasiado grande para ser una clave privada';
 
   @override
-  String get stateBotTeamBusy => 'Otro DSH está usando este equipo';
+  String get stateBotTeamBusy => 'Otro KH Go está usando este equipo';
 
   @override
   String get stateBotOperationFailed => 'No se pudo completar la operación. Inténtalo de nuevo.';
@@ -31045,7 +31048,7 @@ class L10nEs extends L10n {
   String get stateAllFeatures => 'Todas las funciones';
 
   @override
-  String get stateCommandFeaturesDescription => 'Accede a todas las funciones de DSH Web';
+  String get stateCommandFeaturesDescription => 'Accede a todas las funciones de KH Go Web';
 
   @override
   String get stateCompactLabel => 'Compactar';
@@ -31202,7 +31205,7 @@ class L10nEs extends L10n {
   String get stateInventoryConditional => 'Condicional';
 
   @override
-  String get stateBundleBuiltIn => 'Integrado en DSH';
+  String get stateBundleBuiltIn => 'Integrado en KH Go';
 
   @override
   String get stateBundleHeadless => 'Sin interfaz';
@@ -31275,7 +31278,7 @@ class L10nEs extends L10n {
   String get stateRegistryMirror => 'Espejo npmmirror';
 
   @override
-  String get statePluginIncompatible => 'Este plugin no es compatible con la versión actual de DSH.';
+  String get statePluginIncompatible => 'Este plugin no es compatible con la versión actual de KH Go.';
 
   @override
   String get statePluginInstallCancelled => 'Instalación cancelada';
@@ -31284,7 +31287,7 @@ class L10nEs extends L10n {
   String get statePluginNoChanges => 'No se realizaron cambios';
 
   @override
-  String get statePluginIncompatibleTitle => 'Incompatible con este DSH';
+  String get statePluginIncompatibleTitle => 'Incompatible con este KH Go';
 
   @override
   String get statePluginNetworkFailed => 'Error de conexión';
@@ -31353,7 +31356,7 @@ class L10nEs extends L10n {
   String get statePluginUninstallFirst => 'Desinstala primero para cambiar de versión';
 
   @override
-  String get statePluginInvalid => 'No es un plugin de DSH';
+  String get statePluginInvalid => 'No es un plugin de KH Go';
 
   @override
   String get statePluginNoEntry => 'Este paquete no tiene punto de entrada de plugin. Se revirtió la instalación.';
@@ -31830,12 +31833,12 @@ class L10nEs extends L10n {
 
   @override
   String statePluginRuntimeIncompatible(String version) {
-    return 'Este plugin no es compatible con la versión actual de DSH ($version).';
+    return 'Este plugin no es compatible con la versión actual de KH Go ($version).';
   }
 
   @override
   String statePluginRequiredVersion(String wanted, String current) {
-    return 'Este plugin requiere DSH $wanted. Versión actual: $current.';
+    return 'Este plugin requiere KH Go $wanted. Versión actual: $current.';
   }
 
   @override
@@ -31886,7 +31889,7 @@ class L10nEs extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return 'Mi DSH tiene un problema en modo normal ($what). Sigue las instrucciones del modo seguro para identificar la causa. Corrige la configuración web con cambios reversibles, verifica el inicio con dsh-app-plugins trial y luego dime qué cambiaste.';
+    return 'Mi KH Go tiene un problema en modo normal ($what). Sigue las instrucciones del modo seguro para identificar la causa. Corrige la configuración web con cambios reversibles, verifica el inicio con dsh-app-plugins trial y luego dime qué cambiaste.';
   }
 
   @override
@@ -31964,7 +31967,7 @@ class L10nEs extends L10n {
   String get systemActionsWaitingEngine => 'Activado, esperando al motor local';
 
   @override
-  String get systemActionsOffScreen => 'Activado; funciona al volver a DSH Go';
+  String get systemActionsOffScreen => 'Activado; funciona al volver a KH Go';
 
   @override
   String get systemActionsConnecting => 'Conectando';
@@ -31985,11 +31988,11 @@ class L10nEs extends L10n {
   String get systemActionsRemoteHint => 'Las acciones del sistema solo funcionan en chats del motor local';
 
   @override
-  String get systemActionsOnScreenTitle => 'Solo funciona con DSH Go en pantalla';
+  String get systemActionsOnScreenTitle => 'Solo funciona con KH Go en pantalla';
 
   @override
   String get systemActionsOnScreenBody =>
-      'El sistema impide ejecutar estas acciones en segundo plano. Tras abrir otra app, la IA esperará hasta que vuelvas a DSH Go.';
+      'El sistema impide ejecutar estas acciones en segundo plano. Tras abrir otra app, la IA esperará hasta que vuelvas a KH Go.';
 
   @override
   String get systemActionsCanTitle => 'Qué puede hacer';
@@ -32096,7 +32099,7 @@ class L10nEs extends L10n {
 
   @override
   String get systemActionsDisclosureWhenBody =>
-      'Solo cuando el chat lo necesita y DSH Go está en pantalla. Pregunta cada vez por defecto, salvo en chats con \"Acceso total\".';
+      'Solo cuando el chat lo necesita y KH Go está en pantalla. Pregunta cada vez por defecto, salvo en chats con \"Acceso total\".';
 
   @override
   String get systemActionsDisclosureWhoTitle => 'Qué datos se envían';
@@ -32124,7 +32127,7 @@ class L10nEs extends L10n {
 
   @override
   String get systemActionsHandoffNote =>
-      'Cuando termines, vuelve a DSH Go y pulsa \"Continuar\". Esto solo confirma que estás listo; la IA no puede ver lo ocurrido en otras apps.';
+      'Cuando termines, vuelve a KH Go y pulsa \"Continuar\". Esto solo confirma que estás listo; la IA no puede ver lo ocurrido en otras apps.';
 
   @override
   String get systemActionsHandoffFailed => 'La acción no surtió efecto. Si el aviso sigue visible, vuelve a tocar.';
@@ -32155,7 +32158,7 @@ class L10nEs extends L10n {
   String get systemActionsResultUnsupported => 'HarmonyOS no admite esta acción. No se ejecutó nada.';
 
   @override
-  String get systemActionsResultOffScreen => 'DSH Go no estaba en pantalla. No se ejecutó nada.';
+  String get systemActionsResultOffScreen => 'KH Go no estaba en pantalla. No se ejecutó nada.';
 
   @override
   String get systemActionsResultUnavailable =>
@@ -33338,7 +33341,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get tavernStorybookMadeWith => 'Escrito en la Taberna de DSH Go';
+  String get tavernStorybookMadeWith => 'Escrito en la Taberna de KH Go';
 
   @override
   String get tavernStorybookContents => 'Índice';
@@ -36434,7 +36437,7 @@ class L10nEs extends L10n {
 
   @override
   String get updateSettingsOpenFailedMessage =>
-      'Permite \"Instalar apps desconocidas\" en Ajustes → Aplicaciones → DSH Go y vuelve para instalar.';
+      'Permite \"Instalar apps desconocidas\" en Ajustes → Aplicaciones → KH Go y vuelve para instalar.';
 
   @override
   String get updateInstallCancelled => 'Instalación cancelada';
@@ -36457,7 +36460,7 @@ class L10nEs extends L10n {
       'La versión instalada tiene otra firma (probablemente una compilación de prueba); desinstálala antes de instalar la nueva.\n\nNota: al desinstalar se borran chats, el entorno Linux y los ajustes.';
 
   @override
-  String get updateWrongPackage => 'No es un paquete de DSH';
+  String get updateWrongPackage => 'No es un paquete de KH Go';
 
   @override
   String get updateWrongPackageMessage => 'Se descargó un archivo incorrecto y se eliminó. Inténtalo más tarde.';
@@ -36467,7 +36470,7 @@ class L10nEs extends L10n {
 
   @override
   String get updateDowngradeBlockedMessage =>
-      'La versión de DSH instalada en tu teléfono es más reciente que este paquete.';
+      'La versión de KH Go instalada en tu teléfono es más reciente que este paquete.';
 
   @override
   String get updateIncompatible => 'Incompatible con este teléfono';
@@ -36520,7 +36523,7 @@ class L10nEs extends L10n {
   String get updateNoReleaseNotes => 'No hay notas de versión para este lanzamiento.';
 
   @override
-  String get updateInstallKeepsData => 'DSH Go se cerrará al instalar; tus chats y ajustes se conservan.';
+  String get updateInstallKeepsData => 'KH Go se cerrará al instalar; tus chats y ajustes se conservan.';
 
   @override
   String get updateNoCompatiblePackage => 'No hay paquete compatible para este teléfono';
@@ -36555,7 +36558,7 @@ class L10nEs extends L10n {
   String get updateReadyToInstall => 'Verificado y listo para instalar.';
 
   @override
-  String get updateAllowInstall => 'Permitir que DSH Go instale apps';
+  String get updateAllowInstall => 'Permitir que KH Go instale apps';
 
   @override
   String get updateAllowInstallMessage =>
@@ -36584,7 +36587,7 @@ class L10nEs extends L10n {
 
   @override
   String get updateExportApkMessage =>
-      'Copia el paquete verificado en Descargas/DSH-Go para poder volver a firmarlo e instalarlo (p. ej., con MT Manager).\n\nNota: las compilaciones autofirmadas no coinciden con la firma oficial, por lo que las futuras actualizaciones desde la app mostrarán \"Las firmas no coinciden\" y requerirán firma manual.\n\nSi el sistema simplemente bloquea la instalación (p. ej., Xiaomi), prueba primero Shizuku o ADB local en \"Vía de instalación\" sin volver a firmar.';
+      'Copia el paquete verificado en Descargas/KH-Go para poder volver a firmarlo e instalarlo (p. ej., con MT Manager).\n\nNota: las compilaciones autofirmadas no coinciden con la firma oficial, por lo que las futuras actualizaciones desde la app mostrarán \"Las firmas no coinciden\" y requerirán firma manual.\n\nSi el sistema simplemente bloquea la instalación (p. ej., Xiaomi), prueba primero Shizuku o ADB local en \"Vía de instalación\" sin volver a firmar.';
 
   @override
   String updateExportApkDone(String path) {
@@ -36639,7 +36642,7 @@ class L10nEs extends L10n {
   String get usageStatsTitle => 'Enviar estadísticas anónimas de uso';
 
   @override
-  String get usageStatsSection => 'Mejorar DSH Go';
+  String get usageStatsSection => 'Mejorar KH Go';
 
   @override
   String get usageStatsFooter =>
@@ -36650,7 +36653,7 @@ class L10nEs extends L10n {
 
   @override
   String get usageUpgradeNotice =>
-      'Novedad: estadísticas anónimas de uso para mejorar DSH Go.\nSin chats ni datos personales.';
+      'Novedad: estadísticas anónimas de uso para mejorar KH Go.\nSin chats ni datos personales.';
 
   @override
   String get usageV4Welcome =>
@@ -37412,7 +37415,8 @@ class L10nEs extends L10n {
   String get viewTipFolderNewChat => 'Mantén pulsada una carpeta en la barra lateral para iniciar un chat dentro';
 
   @override
-  String get viewTipSwitchHost => 'Toca el nombre del host al pie de la barra lateral para cambiar a DSH en tu equipo';
+  String get viewTipSwitchHost =>
+      'Toca el nombre del host al pie de la barra lateral para cambiar a KH Go en tu equipo';
 
   @override
   String get viewTipPasteImage => 'Puedes pegar capturas y stickers de tu teclado directamente en el cuadro de texto';
@@ -37441,7 +37445,7 @@ class L10nEs extends L10n {
   String get viewTipKeyboard => 'Con teclado: Ctrl+Enter envía, pulsar Esc dos veces detiene';
 
   @override
-  String get viewTipShareIn => 'Comparte texto o imágenes desde otra app con DSH Go para iniciar un chat';
+  String get viewTipShareIn => 'Comparte texto o imágenes desde otra app con KH Go para iniciar un chat';
 
   @override
   String get viewTipShareSelect =>
@@ -37688,7 +37692,7 @@ class L10nEs extends L10n {
 
   @override
   String viewContinueHeader(String value) {
-    return '> Chat compartido de DSH Go · $value\n';
+    return '> Chat compartido de KH Go · $value\n';
   }
 
   @override
@@ -37743,7 +37747,7 @@ class L10nEs extends L10n {
 
   @override
   String viewShareLinkText(String first, String second) {
-    return '\"$first\" · Chat de DSH Go\n$second';
+    return '\"$first\" · Chat de KH Go\n$second';
   }
 
   @override
@@ -37767,7 +37771,7 @@ class L10nEs extends L10n {
   }
 
   @override
-  String get viewShareFileHint => 'Reproduce y continúa en DSH Go';
+  String get viewShareFileHint => 'Reproduce y continúa en KH Go';
 
   @override
   String get viewShareWebHint => 'Se abre en cualquier navegador, incluso sin conexión';
@@ -37895,10 +37899,10 @@ class L10nEs extends L10n {
   String get viewShareProjectQr => 'Código QR del proyecto';
 
   @override
-  String get viewShareBrandLine => 'DSH en tu teléfono · Escanea para obtenerlo';
+  String get viewShareBrandLine => 'KH Go en tu teléfono · Escanea para obtenerlo';
 
   @override
-  String get viewShareBrandLineNoQr => 'DSH en tu teléfono';
+  String get viewShareBrandLineNoQr => 'KH Go en tu teléfono';
 
   @override
   String viewShareSteps(int count) {
@@ -37941,7 +37945,7 @@ class L10nEs extends L10n {
 
   @override
   String viewSharePluginTitle(String value) {
-    return 'Plugin de DSH \"$value\"';
+    return 'Plugin de KH Go \"$value\"';
   }
 
   @override
@@ -38208,7 +38212,7 @@ class L10nEs extends L10n {
 
   @override
   String viewUiDialectWebOnly(String kind) {
-    return '$kind · Ver en DSH Web';
+    return '$kind · Ver en KH Go Web';
   }
 
   @override
@@ -38242,10 +38246,10 @@ class L10nEs extends L10n {
   String get viewUiDialectKindOther => 'Esta sección';
 
   @override
-  String get viewUiDialectInvalid => 'Este bloque se muestra en DSH Web';
+  String get viewUiDialectInvalid => 'Este bloque se muestra en KH Go Web';
 
   @override
-  String get viewUiDialectNote => 'Se muestra en DSH Web';
+  String get viewUiDialectNote => 'Se muestra en KH Go Web';
 
   @override
   String get viewShowSource => 'Ver código fuente';
@@ -38940,7 +38944,7 @@ class L10nEs extends L10n {
 
   @override
   String get viewTimerAlarmOff =>
-      'Las notificaciones están desactivadas, así que los temporizadores no pueden avisarte cuando DSH Go está en segundo plano';
+      'Las notificaciones están desactivadas, así que los temporizadores no pueden avisarte cuando KH Go está en segundo plano';
 
   @override
   String get viewTimerAlarmSettings => 'Activar';
@@ -39566,13 +39570,13 @@ class L10nEs extends L10n {
       'fondo,imagen de fondo,fondo de chat,fondo personalizado,desenfoque,foto,animado,gif,fondo animado,fondo de video,mp4,sonido de fondo';
 
   @override
-  String get webTitle => 'DSH Web';
+  String get webTitle => 'KH Go Web';
 
   @override
   String get webSshAppOnly => 'Los enlaces por túnel SSH solo se abren en la app';
 
   @override
-  String get webRelayUnavailable => 'DSH Web no está disponible a través de DSH Remote. Ábrelo en ese equipo.';
+  String get webRelayUnavailable => 'KH Go Web no está disponible a través de KH Go Remote. Ábrelo en ese equipo.';
 
   @override
   String get webSshHost => 'Host SSH';
@@ -39596,10 +39600,10 @@ class L10nEs extends L10n {
   String get webEngineProblem => 'El motor encontró un problema';
 
   @override
-  String get webStartingSoon => 'DSH Web estará listo en un momento';
+  String get webStartingSoon => 'KH Go Web estará listo en un momento';
 
   @override
-  String get webStartToOpen => 'Inicia el motor de este teléfono para abrir DSH Web';
+  String get webStartToOpen => 'Inicia el motor de este teléfono para abrir KH Go Web';
 
   @override
   String get webRestart => 'Reiniciar';
@@ -39623,16 +39627,16 @@ class L10nEs extends L10n {
   String get webSwitchHost => 'Cambiar de host';
 
   @override
-  String get webAttachmentTooLarge => 'El archivo adjunto es demasiado grande para DSH Web';
+  String get webAttachmentTooLarge => 'El archivo adjunto es demasiado grande para KH Go Web';
 
   @override
   String get webTextCopied => 'Texto copiado. Pégalo en el cuadro de entrada.';
 
   @override
-  String get webAttachmentFailed => 'No se pudieron agregar los adjuntos a DSH Web';
+  String get webAttachmentFailed => 'No se pudieron agregar los adjuntos a KH Go Web';
 
   @override
-  String get webHostUnavailable => 'DSH Web no está disponible en este host';
+  String get webHostUnavailable => 'KH Go Web no está disponible en este host';
 
   @override
   String get webChatGone => 'Este chat ya no existe';
@@ -39662,10 +39666,10 @@ class L10nEs extends L10n {
   String get webCheckConnection => 'Comprueba tu conexión o el estado del motor e inténtalo de nuevo';
 
   @override
-  String get webTargetSessionMissing => 'No se encontró este chat en DSH Web. Estás en la página de inicio.';
+  String get webTargetSessionMissing => 'No se encontró este chat en KH Go Web. Estás en la página de inicio.';
 
   @override
-  String get webTargetNotLoaded => 'DSH Web aún no terminó de cargar';
+  String get webTargetNotLoaded => 'KH Go Web aún no terminó de cargar';
 
   @override
   String get webTargetSettingsMissing =>
@@ -39676,20 +39680,20 @@ class L10nEs extends L10n {
 
   @override
   String get webTargetSidebarFailed =>
-      'No se pudo abrir la barra lateral. Abre este chat en DSH Web e inténtalo de nuevo.';
+      'No se pudo abrir la barra lateral. Abre este chat en KH Go Web e inténtalo de nuevo.';
 
   @override
   String get webTargetCordisMissing => 'No se encontró el panel de Cordis. Puede que el plugin se haya eliminado.';
 
   @override
-  String get webTargetNewChatFailed => 'No se pudo iniciar un chat nuevo. Estás en la página de inicio de DSH Web.';
+  String get webTargetNewChatFailed => 'No se pudo iniciar un chat nuevo. Estás en la página de inicio de KH Go Web.';
 
   @override
-  String get webTargetPageFailed => 'No se pudo abrir esta página. Estás en la página de inicio de DSH Web.';
+  String get webTargetPageFailed => 'No se pudo abrir esta página. Estás en la página de inicio de KH Go Web.';
 
   @override
   String webConnectHostFirst(String name) {
-    return 'Conéctate a \"$name\" para abrir DSH Web';
+    return 'Conéctate a \"$name\" para abrir KH Go Web';
   }
 
   @override
@@ -39741,7 +39745,7 @@ class L10nEs extends L10n {
   String get workshopCategoryAnime => 'Anime';
 
   @override
-  String get workshopCategoryDsh => 'DSH';
+  String get workshopCategoryDsh => 'KH Go';
 
   @override
   String get workshopCategoryFandom => 'Fandom';
@@ -39828,7 +39832,7 @@ class L10nEs extends L10n {
 
   @override
   String workshopMinApp(String version) {
-    return 'Requiere DSH Go $version o posterior.';
+    return 'Requiere KH Go $version o posterior.';
   }
 
   @override

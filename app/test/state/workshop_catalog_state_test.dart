@@ -136,7 +136,7 @@ void main() {
     final packages = StatePackages();
     final client = StateClient()..network = stateSnapshot(companion: false, entries: [
       stateEntry(author: 'Alice', en: 'Golden Cat'),
-      stateEntry(kind: 'companion', id: 'model', zh: '角色', en: 'Model', author: 'Bob'),
+      stateEntry(kind: 'companion', id: 'model', zh: 'Role', en: 'Model', author: 'Bob'),
       stateEntry(id: 'new-app', minApp: '9.0.0'),
       stateEntry(kind: 'future', id: 'unknown'),
       stateEntry(id: 'withdrawn', blocked: ['2.0.0']),
@@ -149,7 +149,7 @@ void main() {
       final original = container.read(workshopCatalogProvider).items.first;
       controller.setQuery(' ALICE ');
       expect(container.read(workshopCatalogProvider).visibleItems, [original]);
-      controller.setQuery('小猫');
+      controller.setQuery('Little Cat');
       expect(container.read(workshopCatalogProvider).visibleItems, contains(original));
       controller.setQuery('golden');
       expect(container.read(workshopCatalogProvider).visibleItems, [original]);
@@ -281,32 +281,32 @@ void main() {
     final cat = richEntry(
       kind: 'pet',
       id: 'pixel-neko',
-      zh: '小橘猫',
+      zh: 'Little Orange Cat',
       en: 'Orange Neko',
       author: 'Alice',
       category: 'animal',
-      description: '一只会打呼噜的橘猫',
-      tags: ['治愈', '猫'],
+      description: 'An orange cat that snores',
+      tags: ['Healing', 'cat'],
     );
     final theme = richEntry(
       kind: 'theme',
       id: 'cobalt-codex',
-      zh: '钴蓝手稿',
+      zh: 'Cobalt Blue Manuscript',
       en: 'Cobalt Codex',
       author: 'Bob',
       category: 'minimal',
       description: 'Paper ink serif layout for long reading',
-      tags: ['纸墨', '衬线'],
+      tags: ['Paper Ink', 'Serif'],
     );
     final companion = richEntry(
       kind: 'companion',
       id: 'starlight-live2d',
-      zh: '星野',
+      zh: 'Starry Field',
       en: 'Starlight',
       author: 'Carol',
       category: 'fandom',
-      description: '星际旅行伙伴',
-      tags: ['治愈', 'Live2D'],
+      description: 'Interstellar travel companion',
+      tags: ['Healing', 'Live2D'],
     );
 
     final packages = StatePackages();
@@ -317,13 +317,13 @@ void main() {
       await controller.ready;
 
       // Search hits tags, description, id, and localized category names.
-      controller.setQuery('纸墨');
+      controller.setQuery('Paper Ink');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex']);
-      controller.setQuery('打呼噜');
+      controller.setQuery('Snore');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['pixel-neko']);
       controller.setQuery('starlight-live2d');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['starlight-live2d']);
-      controller.setQuery('极简');
+      controller.setQuery('Minimal');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex']);
       controller.setQuery('Animals');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['pixel-neko']);
@@ -332,20 +332,20 @@ void main() {
       controller.resetFilters();
       controller.setKind(WorkshopKindFilter.pet);
       controller.setCategory('animal');
-      controller.setTag('猫');
+      controller.setTag('cat');
       expect(container.read(workshopCatalogProvider).visibleItems.map((e) => e.entry.metadata.id), ['pixel-neko']);
 
       controller.setKind(WorkshopKindFilter.theme);
       final afterSwitch = container.read(workshopCatalogProvider);
       expect(afterSwitch.category, isNull, reason: 'animal category is invalid for theme');
-      expect(afterSwitch.tag, isNull, reason: 'no theme carries tag 猫');
+      expect(afterSwitch.tag, isNull, reason: 'no theme carries tag Cat');
       expect(afterSwitch.visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex']);
 
       // Detail-sheet tag tap clears narrower filters and filters globally by tag.
-      controller.selectTagFromDetail('治愈');
+      controller.selectTagFromDetail('Healing');
       final byTag = container.read(workshopCatalogProvider);
       expect(byTag.kind, WorkshopKindFilter.all);
-      expect(byTag.tag, '治愈');
+      expect(byTag.tag, 'Healing');
       expect(byTag.visibleItems.map((e) => e.entry.metadata.id).toList(), ['pixel-neko', 'starlight-live2d']);
     } finally {
       container.dispose();

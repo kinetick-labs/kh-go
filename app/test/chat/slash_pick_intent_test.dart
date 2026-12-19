@@ -53,9 +53,9 @@ void main() {
     try {
       final harness = await mount(tester);
       await enter(tester, '/comp');
-      expectIntent('compact', '命令 · 执行');
-      final node = tester.getSemantics(find.bySemanticsLabel('压缩，/compact'));
-      expect(node.getSemanticsData().hint, startsWith('命令 · 执行'));
+      expectIntent('compact', 'Command · Run');
+      final node = tester.getSemantics(find.bySemanticsLabel('Compact, /compact'));
+      expect(node.getSemanticsData().hint, startsWith('Command · Run'));
       await tester.tap(row('compact'));
       await pumpFrames(tester, 3);
       expect(harness.controllers['s1']!.commandLines, ['/compact']);
@@ -69,7 +69,7 @@ void main() {
   testWidgets('an input command describes insertion before explicit execution', (tester) async {
     final harness = await mount(tester);
     await enter(tester, '/per');
-    expectIntent('permission', '命令 · 填入');
+    expectIntent('permission', 'Command · Insert');
     await tester.tap(row('permission'));
     await pumpFrames(tester, 3);
     expect(input(tester).text, '/permission ');
@@ -85,7 +85,7 @@ void main() {
   testWidgets('a skill describes insertion and is sent as a message', (tester) async {
     final harness = await mount(tester);
     await enter(tester, '/code');
-    expectIntent('code-review', '技能 · 填入');
+    expectIntent('code-review', 'Skill · Insert');
     await tester.tap(row('code-review'));
     await pumpFrames(tester, 3);
     expect(input(tester).text, '/code-review ');
@@ -101,11 +101,11 @@ void main() {
 
   testWidgets('an immediate command describes insertion when a draft follows the caret', (tester) async {
     final harness = await mount(tester);
-    await enter(tester, '  /已有文字', caret: 3);
-    expectIntent('compact', '命令 · 填入');
+    await enter(tester, '  /existing text', caret: 3);
+    expectIntent('compact', 'Command · Insert');
     await tester.tap(row('compact'));
     await pumpFrames(tester, 3);
-    expect(input(tester).text, '  /compact 已有文字');
+    expect(input(tester).text, '  /compact existing text');
     expect(input(tester).selection.baseOffset, '  /compact '.length);
     expect(harness.controllers['s1']!.commandLines, isEmpty);
     expect(harness.controllers['s1']!.sent, isEmpty);
@@ -114,7 +114,7 @@ void main() {
   testWidgets('the rest of a known name is not mistaken for a preserved draft', (tester) async {
     final harness = await mount(tester);
     await enter(tester, '/compact', caret: 4);
-    expectIntent('compact', '命令 · 执行');
+    expectIntent('compact', 'Command · Run');
     await tester.tap(row('compact'));
     await pumpFrames(tester, 3);
     expect(harness.controllers['s1']!.commandLines, ['/compact']);
@@ -124,7 +124,7 @@ void main() {
   testWidgets('arguments after a known name keep the insertion intent', (tester) async {
     final harness = await mount(tester);
     await enter(tester, '/compact keep this', caret: 4);
-    expectIntent('compact', '命令 · 填入');
+    expectIntent('compact', 'Command · Insert');
     await tester.tap(row('compact'));
     await pumpFrames(tester, 3);
     expect(input(tester).text, '/compact keep this');

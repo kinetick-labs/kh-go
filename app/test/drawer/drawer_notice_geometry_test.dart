@@ -67,22 +67,22 @@ Rect _notice(WidgetTester tester) =>
 Rect _drawer(WidgetTester tester) => tester.getRect(find.byType(SessionsDrawer));
 
 Future<void> _archiveFromMenu(WidgetTester tester) async {
-  await tester.longPress(find.widgetWithText(SessionTile, '给设置页加深色模式'));
+  await tester.longPress(find.widgetWithText(SessionTile, 'Add dark mode to the settings page'));
   await _settle(tester);
-  await tester.tap(find.text('归档'));
+  await tester.tap(find.text('Archive'));
   await _settle(tester);
-  expect(find.text('已归档「给设置页加深色模式」'), findsOneWidget);
+  expect(find.text('Archived “Add dark mode to the settings page”'), findsOneWidget);
 }
 
-/// A notice with 撤销, as the drawer's own flows show one.
+/// A notice with Undo, as the drawer's own flows show one.
 ScaffoldMessengerState _showNotice(WidgetTester tester) {
   final messenger = ScaffoldMessenger.of(tester.element(find.byType(HomeShell)));
   messenger.showSnackBar(
     SnackBar(
-      content: const Text('已删除文件夹「工作」'),
+      content: const Text('Deleted folder "Work" '),
       duration: const Duration(seconds: 30),
       persist: false,
-      action: SnackBarAction(label: '撤销', onPressed: () {}),
+      action: SnackBarAction(label: 'Undo', onPressed: () {}),
     ),
   );
   return messenger;
@@ -108,7 +108,7 @@ void _expectInDrawer(WidgetTester tester, Rect bar, {double inset = 0}) {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('open drawer: 已归档 stands inside it, above the identity bar', (tester) async {
+  testWidgets('open drawer: Archived stands inside it, above the identity bar', (tester) async {
     usePhoneSurface(tester);
     await _pump(tester);
     await _archiveFromMenu(tester);
@@ -124,9 +124,9 @@ void main() {
     await _settle(tester);
     final bar = tester.getRect(find.byType(SelectionActionBar));
     expect(bar, tester.getRect(find.byType(IdentityBar)));
-    await tester.tap(find.text('归档'));
+    await tester.tap(find.text('Archive'));
     await _settle(tester);
-    expect(find.text('已归档 2 个对话'), findsOneWidget);
+    expect(find.text('Archived 2 chats'), findsOneWidget);
     _expectInDrawer(tester, bar);
   });
 

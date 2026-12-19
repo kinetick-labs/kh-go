@@ -119,7 +119,7 @@ class _Files extends FilesChannel {
   @override
   Future<String> saveToDownloads(String hostPath, {required String name, required String mime}) async {
     saved.add((name: name, mime: mime, bytes: await File(hostPath).readAsBytes()));
-    return 'Download/DSH-Go/$name';
+    return 'Download/KH-Go/$name';
   }
 }
 
@@ -277,7 +277,7 @@ class _Fixture {
   }
 }
 
-Finder get _exportEntry => find.widgetWithText(TextButton, '导出诊断包');
+Finder get _exportEntry => find.widgetWithText(TextButton, 'Export diagnostics bundle');
 
 Future<void> _openExport(WidgetTester tester) async {
   expect(_exportEntry, findsOneWidget);
@@ -285,8 +285,8 @@ Future<void> _openExport(WidgetTester tester) async {
   await tester.tap(_exportEntry);
   await tester.pumpAndSettle();
   expect(find.byType(DiagnosticsExportCard), findsOneWidget);
-  expect(find.text('存到「下载」'), findsOneWidget);
-  expect(find.text('分享诊断包'), findsOneWidget);
+  expect(find.text('Save to Downloads'), findsOneWidget);
+  expect(find.text('Share diagnostics bundle'), findsOneWidget);
 }
 
 Map<String, String> _unzip(Uint8List bytes) => {
@@ -335,7 +335,7 @@ void main() {
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     expect(find.text('finished-home'), findsNothing);
     await _openExport(tester);
-    await fixture.export(tester, '存到「下载」');
+    await fixture.export(tester, 'Save to Downloads');
 
     final saved = fixture.files.saved.single;
     expect(saved.name, 'dsh-go-diagnostics-20261105-123456.zip');
@@ -345,7 +345,7 @@ void main() {
     expect(fixture.native.logReads, 1);
     expect(fixture.bridge.logReads, 0);
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.text('已存到 下载/DSH-Go/${saved.name}'), findsOneWidget);
+    expect(find.text('Saved to Downloads/KH-Go/${saved.name}'), findsOneWidget);
     expect(fixture.cache.listSync(recursive: true).whereType<File>(), isEmpty);
     expect(find.byType(RuntimeSetupPage), findsOneWidget);
     fixture.expectNoExportSideEffects();
@@ -366,7 +366,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(RuntimeSetupPage)));
     expect(container.read(activeHostProvider), const HostRef.ssh('unobserved-test-host'));
     await _openExport(tester);
-    await fixture.export(tester, '分享诊断包');
+    await fixture.export(tester, 'Share diagnostics bundle');
 
     final shared = fixture.shared.single;
     expect(shared.params.files!.single.mimeType, 'application/zip');
@@ -390,16 +390,16 @@ void main() {
       ),
     );
     await fixture.pump(tester);
-    expect(find.text('没能放回保留的内容'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, '不保留，继续安装'), findsOneWidget);
+    expect(find.text('Couldn’t restore saved content'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Continue without restoring'), findsOneWidget);
     await _openExport(tester);
     await tester.tap(find.byType(SheetDragHandle));
     await tester.pumpAndSettle();
 
     expect(find.byType(BottomSheet), findsNothing);
-    expect(find.widgetWithText(OutlinedButton, '查看日志'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '重试'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, '不保留，继续安装'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'View logs'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Continue without restoring'), findsOneWidget);
     expect(fixture.exporterBuilds, 0);
     expect(fixture.native.infoReads, 0);
     fixture.expectNoExportSideEffects();
@@ -413,9 +413,9 @@ void main() {
     final fixture = _Fixture(status, rejectInstall: true);
     await fixture.pump(tester);
     expect(fixture.runtime.mutations, ['install']);
-    expect(find.widgetWithText(FilledButton, '重试'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
     await _openExport(tester);
-    await fixture.export(tester, '存到「下载」');
+    await fixture.export(tester, 'Save to Downloads');
 
     _expectBundle(fixture.files.saved.single.bytes, status: status, log: _diskLog, hasNativeFacts: true);
     fixture.expectNoExportSideEffects(earlierMutations: ['install']);
@@ -433,7 +433,7 @@ void main() {
 
     expect(_exportEntry.hitTestable(), findsOneWidget);
     final entry = tester.getRect(_exportEntry);
-    final retry = tester.getRect(find.widgetWithText(FilledButton, '重试'));
+    final retry = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
     expect(entry.left, greaterThanOrEqualTo(24));
     expect(entry.right, lessThanOrEqualTo(320 - 24));
     expect(entry.top, greaterThanOrEqualTo(retry.bottom));
@@ -446,8 +446,8 @@ void main() {
     final fixture = _Fixture(const RuntimeStatus(phase: RuntimePhase.installing, bundledVersion: _newRuntime));
     await fixture.pump(tester);
     expect(_exportEntry, findsNothing);
-    expect(find.widgetWithText(TextButton, '查看日志'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '重试'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'View logs'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsNothing);
     expect(fixture.exporterBuilds, 0);
     fixture.expectNoExportSideEffects();
     expect(tester.takeException(), isNull);
@@ -461,12 +461,12 @@ void main() {
         phase: RuntimePhase.error,
         bundledVersion: _newRuntime,
         installedVersion: _newRuntime,
-        error: 'DSH exited unexpectedly (code 1)',
+        error: 'KH Go exited unexpectedly (code 1)',
       ),
     );
     await fixture.pump(tester);
     expect(_exportEntry, findsNothing);
-    expect(find.widgetWithText(FilledButton, '重试'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Retry'), findsNothing);
     // Past the ring of light and the check.
     await tester.pump(const Duration(seconds: 2));
     expect(fixture.completed, 1);

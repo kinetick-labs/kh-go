@@ -141,7 +141,7 @@ void main() {
     final origins = CompanionScreenOrigins();
     await origins.ready;
     store.submitMessage(id: first, sessionId: store.lightSessionId, role: 'assistant',
-        text: '一起看过。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+        text: 'Watched together.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
     origins.record(archive: archive, role: role, session: session, host: a, source: first);
     await origins.settled;
     expect(origins.recordedHost(archive, role, session, first), a);
@@ -180,7 +180,7 @@ void main() {
       await origins.ready;
       void add(String id, [String? host]) {
         store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
-            text: '一起看过。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+            text: 'Watched together.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
         if (host != null) origins.record(archive: archive, role: role, session: session, host: host, source: id);
       }
       add(first, a);
@@ -220,7 +220,7 @@ void main() {
     final role = store.ensureCompanionCharacter(sourceKey: 'local:fixture')['id'] as String;
     final archive = store.archive['id'] as String;
     MemoryRow put(String id) => store.submitMessage(id: id, sessionId: store.lightSessionId,
-        role: 'assistant', text: '一条测试台词。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+        role: 'assistant', text: 'A test line.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
     put(unbound);
     const bound = 'screen::restored:00000000-0000-4000-8000-000000000005';
     put(bound);
@@ -248,7 +248,7 @@ void main() {
       final role = store.ensureCompanionCharacter(sourceKey: 'fixture')['id'] as String;
       for (final id in [first, legacy, unbound]) {
         store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
-            text: '一条屏幕旁白。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role,
+            text: 'A line of screen narration.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role,
             sourceHostKey: id == first ? a : null);
       }
       store.close();
@@ -290,7 +290,7 @@ void main() {
       final role = store.ensureCompanionCharacter(sourceKey: 'local:fixture')['id'] as String;
       void add(String id) {
         store.submitMessage(id: id, sessionId: store.lightSessionId, role: 'assistant',
-            text: '一条测试台词。', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
+            text: 'A test line.', saidAtUtc: 1000, offsetMinutes: 0, characterId: role);
       }
       var origins = CompanionScreenOrigins();
       await origins.ready;

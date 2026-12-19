@@ -18,25 +18,25 @@ void main() {
   test('session/search: request shape, hits in Host order, hasMore', () async {
     host.handlers['session/search'] = (args) {
       expect(args, {
-        'request': {'query': '登录 bug'},
+        'request': {'query': 'login bug'},
       });
       return {
         'ok': true,
         'value': {
           'items': [
-            {'sessionId': 's2', 'snippet': '…跳回「登录」页'},
-            {'sessionId': 's1', 'snippet': '用户双击「登录」'},
+            {'sessionId': 's2', 'snippet': '...Jump back to the "Login" page'},
+            {'sessionId': 's1', 'snippet': 'User double-clicks "Login"'},
           ],
           'hasMore': true,
         },
       };
     };
     final client = await connect();
-    final page = await client.searchSessionsPage('登录 bug');
+    final page = await client.searchSessionsPage('login bug');
     expect(page.items.map((i) => i.sessionId), ['s2', 's1']);
-    expect(page.items.first.snippet, '…跳回「登录」页');
+    expect(page.items.first.snippet, '...Jump back to the "Login" page');
     expect(page.hasMore, isTrue);
-    expect((await client.searchSessions('登录 bug')).length, 2);
+    expect((await client.searchSessions('login bug')).length, 2);
   });
 
   test('session/search with the index off is a gateway/internal error', () async {

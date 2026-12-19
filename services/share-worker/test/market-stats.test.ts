@@ -502,8 +502,8 @@ describe('publishMarketStats, WhaleIsland /lookup, passive Workshop download, an
     const entry = {
       version: '1.0.0',
       tier: 'official',
-      title: { zh: '媒体插件', en: 'Media Plugin' },
-      summary: { zh: '生图与生视频', en: 'Images and video' },
+      title: { zh: 'Media plugin', en: 'Media Plugin' },
+      summary: { zh: 'Image and video generation', en: 'Images and video' },
       risk: { level: 'low', flags: ['network'] },
       integrity: 'sha512-' + 'A'.repeat(86) + '==',
       checkedAt: '2026-12-10T00:00:00Z',
@@ -513,7 +513,7 @@ describe('publishMarketStats, WhaleIsland /lookup, passive Workshop download, an
     };
     const index = {
       format: 1,
-      title: { en: 'DSH Go' },
+      title: { en: 'KH Go' },
       plugins: [{ name: '@dsh-go/media', versions: [{ version: '1.0.0', source: { type: 'npm' } }] }],
     };
     const sidecar = { schema: 1, generatedAt: '2026-12-10T00:00:00Z', plugins: { '@dsh-go/media': entry } };
@@ -551,8 +551,8 @@ describe('publishMarketStats, WhaleIsland /lookup, passive Workshop download, an
     );
     expect(zhRes.status).toBe(200);
     const zhHtml = await zhRes.text();
-    expect(zhHtml).toContain('42 次安装');
-    expect(zhHtml).toContain('17 赞');
+    expect(zhHtml).toContain('42 installs');
+    expect(zhHtml).toContain('17 likes');
 
     const enRes = await worker.fetch(
       new Request(`${ORIGIN}/p/@dsh-go/media`, { headers: { 'Accept-Language': 'en-US' } }),

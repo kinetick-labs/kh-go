@@ -1,7 +1,7 @@
 // An install from before anonymous usage statistics never saw the welcome
 // page's switch. The first time it reaches the home (not during first run,
-// on this phone or a remote host), a toast tells it, once: 了解 opens
-// 设置 › 隐私与分享 at the switch, 关闭 turns the full statistics off. Counting
+// on this phone or a remote host), a toast tells it, once: Got it opens
+// Settings › Privacy & sharing at the switch, Off turns the full statistics off. Counting
 // is on by default: showing it only records that the person was told
 // (lib/usage/usage_stats.dart).
 
@@ -35,9 +35,9 @@ const _wideNoticeMaxWidth = 480.0;
 
 /// ```
 ///   ╭──────────────────────────────────╮
-///   │ 新增匿名使用统计，帮助改进 DSH Go。 │
-///   │ 不含对话和个人信息                 │
-///   │                     了解    关闭  │
+///   │ Adds anonymous usage statistics to help improve KH Go. │
+///   │ Does not include conversations or personal information │
+///   │                     Learn Close │
 ///   ╰──────────────────────────────────╯
 /// ```
 SnackBar usageNoticeBar(

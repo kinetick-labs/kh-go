@@ -1,7 +1,7 @@
-// 宠物设置's 「App 外显示」 group (docs/design/pets.md §2.7, §6.4, §8): the
-// switch, 有事时显示 / 一直显示, 闲着时变淡, 「未授权」 with a way back to the permission,
-// 悬浮窗里显示 (the pixel pet or the companion from her room) with its 取景,
-// the restricted-settings guide on Android 13+, and 今天不再显示. Mounted by
+// Pet settings' "Show outside app" group (docs/design/pets.md §2.7, §6.4, §8): the
+// switch, Show when active / Always show, Fade when idle,  "Not authorized"  with a way back to the permission,
+// Shown in the floating window (the pixel pet or the companion from her room) with its framing,
+// the restricted-settings guide on Android 13+, and Don't show again today. Mounted by
 // `PetSettingsPage`.
 
 import 'dart:async';
@@ -19,7 +19,7 @@ import '../common/risk_notice.dart';
 import '../phone/restricted_settings_guide.dart';
 import '../settings/settings_widgets.dart';
 
-/// 「App 外显示」. Nothing without the native side (tests, desktop).
+///  "Show outside the app". Nothing without the native side (tests, desktop).
 class PetOverlaySettingsSection extends ConsumerStatefulWidget {
   const PetOverlaySettingsSection({super.key});
 
@@ -59,7 +59,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
     final on = s.working;
     final refused = s.refused || (s.enabled && !s.permission.usable);
     // Sideloaded on Android 13+: the system switch may be greyed out until
-    // 「允许受限制的设置」. Offered once a trip there came back empty.
+    //  "Allow Restricted Settings". Offered once a trip there came back empty.
     final restricted = s.refused && s.sdk >= 33 && s.permission != PetOverlayPermission.blocked;
     return SettingsSection(
       children: [
@@ -113,7 +113,7 @@ class _PetOverlaySettingsSectionState extends ConsumerState<PetOverlaySettingsSe
   }
 }
 
-/// 「悬浮窗里显示」: the pixel pet, or the companion from her room
+///  "Show in floating window": the pixel pet, or the companion from her room
 /// (docs/design/companion.md). She can't be picked while her pack
 /// is missing or broken, and the row says why; a choice already made can
 /// always be taken back.
@@ -202,7 +202,7 @@ class _OverlayRendererTile extends ConsumerWidget {
   }
 }
 
-/// 「取景」, while she is the one in the window.
+/// "Framing", while she is the one in the window.
 class _OverlayFramingTile extends ConsumerWidget {
   const _OverlayFramingTile();
 

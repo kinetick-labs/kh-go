@@ -29,7 +29,7 @@ async function test(name, body) {
 
 await test('opens the file the app wrote', async () => {
   const { conversation, assets } = await V.openFile(fixture.file);
-  assert.equal(conversation.title, '修复登录重复提交');
+  assert.equal(conversation.title, 'Fix duplicate login submissions');
   assert.equal(conversation.model, 'deepseek-v4-pro');
   assert.equal(conversation.entries.length, 14);
   assert.deepEqual(conversation.entries.map((e) => e.type).slice(0, 4), ['turn', 'user', 'reply', 'tool']);
@@ -895,8 +895,8 @@ await test('only the latest file selection may deliver a result', async () => {
   }
   assert.deepEqual(results, [
     {
-      mounts: [{ title: '修复登录重复提交', entries: 14, images: 1, latestText: true }],
-      titles: ['修复登录重复提交 · dsh-go'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
+      mounts: [{ title: 'Fix duplicate login submissions', entries: 14, images: 1, latestText: true }],
+      titles: ['Fix duplicate login submissions · dsh-go'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
     },
     { mounts: [], titles: [], detached: [], error: '文件太大' },
     { mounts: [], titles: [], detached: [], error: '文件太大' },

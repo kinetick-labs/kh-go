@@ -6,8 +6,8 @@
     "en": "Token War"
   },
   "summary": {
-    "zh": "DSH 侧栏自动经营小游戏：10厂60模型、70热梗事件、30跨厂连携、20名场面Boss、毕业里程碑与一键战报卡，纯本地零打扰。",
-    "en": "Local-only DSH sidebar idle game: 60 models across 10 vendors, 70 meme events, 30 combos, 20 meme Bosses, graduation milestones & 2x share report cards."
+    "zh": "KH Go sidebar auto-management mini-game: 10 vendors, 60 models, 70 meme events, 30 cross-vendor combos, 20 famous-scene Bosses, graduation milestones, and a one-click battle report card, purely local with zero disturbance.",
+    "en": "Local-only KH Go sidebar idle game: 60 models across 10 vendors, 70 meme events, 30 combos, 20 meme Bosses, graduation milestones & 2x share report cards."
   },
   "category": "fun",
   "tags": [
@@ -15,9 +15,9 @@
   ],
   "keywords": [
     "Token War",
-    "小游戏",
-    "经营游戏",
-    "大模型"
+    "mini-game",
+    "management game",
+    "large models"
   ],
   "screenshots": [
     "https://raw.githubusercontent.com/JJJACKsong/dsh-plugin-token-war/main/docs/screenshots/06-mobile-390x700.png",

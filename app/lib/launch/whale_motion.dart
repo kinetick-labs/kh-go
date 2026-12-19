@@ -1,25 +1,25 @@
-// 默认启动画面：小鲸鱼跳进图标（第五版）。这里是时间线和运动，画在 lib/ui/launch/whale_painter.dart。
+// Default launch screen: the little whale jumps into the icon (fifth version). Here are the timeline and motion, drawn in lib/ui/launch/whale_painter.dart.
 //
-// 舞台是一部 390 × 844 的竖屏手机，系统的启动图标 160 × 160 在正中（195, 422）。整个舞台按系统
-// 图标的大小等比缩放、以它为中心摆到屏幕上，所以这里的数都是舞台上的逻辑像素；图形用启动图标的
-// 108 网格（BrandGlyph），落定时一格 = 160 / 108。
+// The stage is a 390 × 844 portrait phone, with the system launch icon 160 × 160 in the center (195, 422). The whole stage follows the system
+// The icon size is scaled proportionally and placed on screen centered on it, so the numbers here are logical pixels on the stage; the graphic uses the launch icon's
+// 108 grid (BrandGlyph); when settled, one cell = 160 / 108.
 //
-//   0–220      系统画的圆图标：圆底淡出、退开，露出没有底板的鲸尾图形（系统没画图标时它直接淡入）
-//   0–520      它蹲一下、拉长弹起，扑通落进下面铺开的水里（430）
-//   540–990    水下的鲸影先往下潜、再抬头冲向左边，沿路冒一串气泡
-//   1000       座头鲸从左边跃出：一圈水沫，身上、鳍上、尾巴上的水一路往下甩
-//   1380       到最高点喷两股水雾，甩出一颗水珠
-//   1440–1560  过了最高点胸鳍顺着肚子收起、背鳍抹平；1540–1860 花纹褪掉
-//   1460–1980  往下落时慢慢蜷成图形的姿势；1560–2050 轮廓一点点变成图形的轮廓，2050 落定
-//   1935–2170  一圈柔光沿着轮廓亮一下（和弦响起），落定后轻轻一弹
-//   1420–2250  水珠高高飞过来、拖着一点微光，落进怀里成了小球：鲸身一沉、小鳍甩一下接住，溅起几点水
-//   2100–2460  水体收拢；2400–2950 水面那道线随图形一起上移、缩到 0.8，成了字标的水线
-//   2800…      「DSH Go」一个字母一个字母从水线里冒出来，水线上泛开一圈小涟漪
-//   3300–4020  两道光扫过图形，字标也跟着亮一下；3350–3700 水线淡去
-//   4300       结束
+//   0–220 System-drawn round icon: the round base fades out and moves away, revealing the whale-tail graphic without a backplate (when the system draws no icon, it simply fades in)
+//   0–520 it crouches, stretches and springs up, then plops into the water spreading below (430)
+//   540–990 The underwater whale silhouette first dives down, then raises its head and rushes left, releasing a string of bubbles along the way
+//   1000 A humpback whale leaps out from the left: a ring of spray, water on its body, fins, and tail flinging downward all the way
+//   1380 at the highest point, spray two jets of mist and fling out a water droplet
+//   1440–1560 past the highest point, pectoral fins fold along the belly and the dorsal fin smooths flat; 1540–1860 the pattern fades
+//   1460–1980 the pose slowly curls into the shape as it falls; 1560–2050 the outline gradually becomes the shape's outline, settling at 2050
+//   1935–2170 A ring of soft light flashes along the outline (the chord plays), then gives a light bounce after settling
+//   1420–2250 A water droplet flies high over, trailing a faint glimmer, and lands in the embrace as a small ball: the whale body dips, a small fin flicks once to catch it, splashing a few drops
+//   2100–2460 The water body gathers; 2400–2950 the water-surface line moves up with the graphic and shrinks to 0.8, becoming the wordmark's waterline
+//   2800...      "KH Go" emerges letter by letter from the waterline, and a small ripple spreads across the waterline
+//   3300–4020 two beams sweep across the graphic, the wordmark lights up too; 3350–3700 the waterline fades
+//   4300 End
 //
-// 声音和触感（lib/feel/）跟着这条时间线：落水、破水、落定、小球。系统要求减少动画时没有这段，
-// 只有静止的图标（launch_overlay.dart）。
+// Sound and haptics (lib/feel/) follow this timeline: water drop, water break, settle, small ball. This segment is absent when the system requests reduced motion,
+// Only the static icon (launch_overlay.dart).
 
 import 'dart:math' as math;
 import 'dart:typed_data';
