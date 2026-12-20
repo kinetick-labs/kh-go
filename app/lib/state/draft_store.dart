@@ -32,6 +32,10 @@ class DraftState {
 class DraftStore extends Notifier<DraftState> {
   static const preferenceKey = 'chat_drafts_v1';
   static const limit = 30;
+  // A pasted picture can be persisted as text. Refuse pathological values before
+  // decoding/restoring them; normal composer drafts stay far below this bound.
+  static const maxTextLength = 64 * 1024;
+  static const maxPreferenceLength = 256 * 1024;
 
   Timer? _write;
   final _forgotten = <String>{};
@@ -53,11 +57,12 @@ class DraftStore extends Notifier<DraftState> {
       final prefs = await SharedPreferences.getInstance();
       readable = true;
       final raw = prefs.getString(preferenceKey);
-      if (raw != null) {
+      if (raw != null && raw.length <= maxPreferenceLength) {
         for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map).entries) {
           // A picture pasted as its bytes (#1684) is no one's draft, and put
           // back in the composer it costs the launch: keep what was typed.
           var text = value['t'] as String;
+          if (text.length > maxTextLength) continue;
           if (looksLikeBytes(text)) text = typedBeforeBytes(text);
           if (text.isEmpty) continue;
           restored[key as String] = ChatDraft(
@@ -133,7 +138,8 @@ class DraftStore extends Notifier<DraftState> {
     if (!ref.mounted || _editedBeforeRestore != null) return;
     final json = jsonEncode({
       for (final MapEntry(:key, :value) in state.drafts.entries)
-        if (value.text.isNotEmpty) key: {'t': value.text, 'at': value.updatedAt.millisecondsSinceEpoch},
+        if (value.text.isNotEmpty && value.text.length <= maxTextLength)
+          key: {'t': value.text, 'at': value.updatedAt.millisecondsSinceEpoch},
     });
     try {
       final prefs = await SharedPreferences.getInstance();

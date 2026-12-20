@@ -64,6 +64,52 @@ void main() {
     container.dispose();
   });
 
+  test('an oversized saved preference is discarded before it can be restored', () async {
+    final oversized = 'x' * 1900000;
+    SharedPreferences.setMockInitialValues({
+      DraftStore.preferenceKey: jsonEncode({
+        'huge': {'t': oversized, 'at': 2},
+        'normal': {'t': 'saved', 'at': 1},
+      }),
+    });
+    final container = ProviderContainer();
+    final store = container.read(draftStoreProvider.notifier);
+    await store.flush();
+    expect(container.read(draftStoreProvider).drafts, isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(DraftStore.preferenceKey), '{}');
+    container.dispose();
+  });
+
+  test('an oversized individual draft does not discard normal drafts', () async {
+    SharedPreferences.setMockInitialValues({
+      DraftStore.preferenceKey: jsonEncode({
+        'huge': {'t': 'x' * (DraftStore.maxTextLength + 1), 'at': 2},
+        'normal': {'t': 'saved', 'at': 1},
+      }),
+    });
+    final container = ProviderContainer();
+    final store = container.read(draftStoreProvider.notifier);
+    await store.flush();
+    expect(container.read(draftStoreProvider).drafts.keys, ['normal']);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(DraftStore.preferenceKey), jsonEncode({
+      'normal': {'t': 'saved', 'at': 1},
+    }));
+    container.dispose();
+  });
+
+  test('a newly typed oversized draft is not persisted', () async {
+    final container = ProviderContainer();
+    final store = container.read(draftStoreProvider.notifier);
+    await store.flush();
+    store.save('huge', 'x' * (DraftStore.maxTextLength + 1), const []);
+    await store.flush();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(DraftStore.preferenceKey), '{}');
+    container.dispose();
+  });
+
   test('what was typed before the saved drafts load wins', () async {
     SharedPreferences.setMockInitialValues({
       DraftStore.preferenceKey: jsonEncode({

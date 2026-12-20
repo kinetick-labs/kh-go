@@ -1,5 +1,21 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.1 · 2026-12-20
+
+A KH Go beta hardening startup against oversized saved composer drafts.
+
+#### Highlights
+
+- **Bound persisted drafts.** A `chat_drafts_v1` value above 256,000 characters is ignored instead of decoded during startup. Individual drafts above 64,000 characters are not restored or written back; normal drafts remain available.
+- **Startup regression coverage.** Added tests for oversized saved preferences, individual drafts, and newly entered oversized text.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.1-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+- This targets a known startup/OOM failure mode; physical-device verification is still required before calling it a confirmed black-screen fix.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.1-beta.1 · 2026-12-20
 
 A KH Go beta fixing startup hangs and the Android QR native build.
