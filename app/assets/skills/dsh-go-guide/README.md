@@ -1,6 +1,6 @@
 # dsh-go 使用说明 · User guide
 
-> dsh-go 2.2.0-beta.1
+> dsh-go 1.11.0-beta.1
 
 ## 中文
 

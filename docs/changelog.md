@@ -1,23 +1,6 @@
 # 更新日志 · Changelog
 
-## 2.2.0-beta.1 · 2026-12-20
-
-### Chinese
-
-基于上游 `2.1.2`（含后续修复）的 KH Go 测试版。
-
-#### 主要变化
-
-- **同步上游 2.1.2。** 带来上游 2.1.2 的全部功能与修复（多语言界面、Windows 桌面端、插件 v1.5 等），并保留 KH Go 的遥测移除、本 fork 更新源和本地 OCR/扫码实现。
-- **修复启动卡在 Logo。** 合并上游对 `petPendingProvider` 的 Dart AOT 修复：空 focus 时不再把空指针引用提升到循环外，避免 Release 冷启动崩溃后停在启动画面。
-- **修正发布文件名。** Android 安装包与增量补丁改为 `kh-go-<version>-arm64.apk` 与 `kh-go-...dshdelta`，不再使用 `dsh-go-` 前缀（发布工作流与文档同步更新）。
-
-#### 说明
-
-- 这是预发布版本。请从下方 Assets 下载 `kh-go-2.2.0-beta.1-arm64.apk`，并用 `SHA256SUMS` 校验。
-- 如果之前安装过使用其他签名密钥的测试包，请先卸载（会清除应用数据）。
-
-### English
+## 1.11.0-beta.1 · 2026-12-20
 
 A KH Go beta rebased onto upstream `2.1.2` (including the few commits after the tag).
 
@@ -26,12 +9,14 @@ A KH Go beta rebased onto upstream `2.1.2` (including the few commits after the 
 - **Synced with upstream 2.1.2.** Brings all upstream 2.1.2 features and fixes (multilingual UI, Windows desktop, plugin v1.5, and more), while keeping KH Go's telemetry removal, fork-only update feed, and local OCR/QR implementation.
 - **Fixed startup stuck on the logo.** Adopts upstream's Dart AOT fix for `petPendingProvider`: with a null focus, a null-pointer field read is no longer hoisted out of the loop, preventing the Release cold-start crash that left the app on the launch screen.
 - **Renamed release files.** The Android APK and incremental patches are now `kh-go-<version>-arm64.apk` and `kh-go-...dshdelta` instead of using the `dsh-go-` prefix (release workflow and docs updated).
+- **Clearer versioning.** KH Go keeps its own `1.x` line: this beta follows `1.10.0-beta.1` as `1.11.0-beta.1`. The upstream `2.1.2` tag is the sync base, not the app version.
 
 #### Notes
 
-- This is a prerelease. Download `kh-go-2.2.0-beta.1-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+- This is a prerelease. Download `kh-go-1.11.0-beta.1-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
 - If you installed an earlier test build signed with a different key, uninstall it first; that clears app data.
-每个版本先中文、后英文。发版时把对应版本的正文（不含版本标题）作为 Release 正文，见 `docs/release.md`。
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
 
 ## 2.1.2 · 2026-12-19
 
