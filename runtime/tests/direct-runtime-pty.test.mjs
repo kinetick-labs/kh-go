@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -13,6 +14,17 @@ const load = (name) => import(pathToFileURL(join(prefix, 'node_modules/@deepseek
 const { Context } = await load('cordis');
 const { LocalSubprocessRuntime } = await load('dsh-subprocess-local');
 const key = Symbol.for('dsh.go.direct');
+
+// This unit isolates the Direct adapter; keep a host systemd-run from taking
+// the managed-scope path before the adapter is consulted.
+const originalPath = process.env.PATH ?? '';
+const noScopeBin = await mkdtemp(join(tmpdir(), 'direct-runtime-pty-noscope-'));
+await writeFile(join(noScopeBin, 'systemd-run'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+process.env.PATH = `${noScopeBin}:${originalPath}`;
+process.on('exit', () => {
+  process.env.PATH = originalPath;
+  rmSync(noScopeBin, { recursive: true, force: true });
+});
 
 for (const direct of [false, true]) test(`native PTY preserves argv and cwd with Direct=${direct}`, async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'direct-native-pty-'));
