@@ -36,8 +36,7 @@ export function managerCommand(name, { env = process.env } = {}) {
       join(home, '.local', 'share', 'pnpm'),
       join(home, 'Library', 'pnpm'),
       join(home, '.volta', 'bin'),
-      '/opt/homebrew/bin',
-      '/usr/local/bin',
+      ...(process.platform === 'darwin' ? ['/opt/homebrew/bin', '/usr/local/bin'] : []),
     ]).filter(Boolean);
   for (const directory of dedupePathEntries([...pathDirs, ...fallbackDirs])) {
     for (const suffix of process.platform === 'win32' ? ['.exe', '.cmd', '.bat', ''] : ['']) {
