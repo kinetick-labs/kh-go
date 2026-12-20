@@ -23,7 +23,8 @@ for (const direct of [false, true]) test(`native PTY preserves argv and cwd with
   await Promise.all([mkdir(cwd, { recursive: true }), mkdir(bin, { recursive: true }), mkdir(join(rootfs, 'usr/bin'), { recursive: true })]);
   // This native exec wrapper is the explicit guest boundary; no PRoot or Android claim.
   await writeFile(join(bin, 'guest'), '#!/bin/sh\nexec "$@"\n', { mode: 0o755 });
-  await writeFile(executable, '#!/bin/sh\nprintf "cwd=%s\\narg=%s\\nvalue=%s\\n" "$PWD" "$1" "$DIRECT_PTY_VALUE"\n', { mode: 0o755 });
+  // Give the managed scope bootstrap time to consume its launch request before the fixture exits.
+  await writeFile(executable, '#!/bin/sh\nsleep 0.2\nprintf "cwd=%s\\narg=%s\\nvalue=%s\\n" "$PWD" "$1" "$DIRECT_PTY_VALUE"\n', { mode: 0o755 });
   const ctx = new Context();
   const previous = globalThis[key];
   let handle;
