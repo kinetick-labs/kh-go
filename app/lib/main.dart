@@ -15,6 +15,7 @@ import 'dev/frame_probe.dart';
 import 'diagnostics/app_error_log.dart';
 import 'feel/feel.dart';
 import 'launch/launch_state.dart';
+import 'launch/startup_trace.dart';
 import 'links/page_links.dart' show registerPageLink, tavernPageLink;
 import 'runtime/local_paths.dart';
 import 'state/agent_backend_state.dart' show AgentBackendChoiceController;
@@ -36,12 +37,17 @@ Future<void> _startApp([List<String> args = const []]) async {
   // The first frame is already in the chosen language (设置 → 语言), and is the launch
   // window's own picture (启动画面, lib/launch/launch_state.dart).
   // Preload language, launch frame, local paths, and startup agent so frame 1
-  // enters the configured engine directly without flashing DSH.
+  // enters the configured engine directly without flashing DSH. Each step is bounded
+  // (StartupTrace.step): a platform channel that never answers must not hold the first
+  // frame for good — that was a black screen with no error and no way out.
   await Future.wait([
-    AppLanguageController.load(),
-    LaunchController.begin(),
-    LocalPaths.load(),
-    AgentBackendChoiceController.preload(defaultHost: isDesktop ? HostRef.thisComputer : HostRef.local),
+    StartupTrace.step('language', AppLanguageController.load),
+    StartupTrace.step('launch', LaunchController.begin, onLate: LaunchController.giveUp),
+    StartupTrace.step('paths', LocalPaths.load),
+    StartupTrace.step(
+      'startup agent',
+      () => AgentBackendChoiceController.preload(defaultHost: isDesktop ? HostRef.thisComputer : HostRef.local),
+    ),
   ]);
   // MIT / OFL notices must ship with the APK, not just the sources.
   // 声音与触感: the stored choices and the launch sound first; the remaining 16 WAVs

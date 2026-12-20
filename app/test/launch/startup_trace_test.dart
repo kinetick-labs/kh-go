@@ -108,15 +108,31 @@ void main() {
     await tester.runAsync(() => StartupTrace.step('language', () async => null));
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('other platforms run the step as they always did, and say nothing', (tester) async {
+  testWidgets('other platforms let a failed step go and say nothing', (tester) async {
     await tester.runAsync(() async {
       var ran = false;
       await StartupTrace.step('language', () async => ran = true);
       expect(ran, isTrue);
-      await expectLater(StartupTrace.step('launch', () async => throw StateError('no')), throwsStateError);
+      await StartupTrace.step('launch', () async => throw StateError('no'));
     });
     StartupTrace.mark('x');
     StartupTrace.finished();
+    expect(said, isEmpty);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  // Upstream #3588: a pre-runApp step that never answered was a black screen with no way out.
+  testWidgets('elsewhere a step that hangs is let go of, and the app goes on', (tester) async {
+    await tester.runAsync(() async {
+      var late = 0;
+      var done = false;
+      await StartupTrace.step(
+        'launch',
+        () => Completer<void>().future,
+        onLate: () => late++,
+      ).then((_) => done = true);
+      expect(done, isTrue);
+      expect(late, 1);
+    });
     expect(said, isEmpty);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

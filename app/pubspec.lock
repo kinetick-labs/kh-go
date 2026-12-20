@@ -467,10 +467,9 @@ packages:
   flutter_zxing:
     dependency: "direct main"
     description:
-      name: flutter_zxing
-      sha256: db89d6374c5c194c8e3f4c6877979eb63cb5cfa83de1601ae90d5fb2b24b769f
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/flutter_zxing"
+      relative: true
+    source: path
     version: "4.0.0"
   glob:
     dependency: transitive

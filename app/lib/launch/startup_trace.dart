@@ -1,7 +1,9 @@
 // How far the app has got on its way to its first page, on iOS. A step that hangs before runApp
 // would otherwise leave the launch screen up for good, and with a TestFlight build there's no
 // console to read: StartupWatch (ios/Runner/LaunchChannel.swift) puts this on the screen if the
-// app doesn't get there. Other platforms run the steps as they always did.
+// app doesn't get there. Elsewhere the same bound keeps the first frame from waiting on a stuck
+// platform channel (upstream #2162 / #3588: a hung step was a black screen with no way out);
+// the marks stay iOS-only because only there is there a screen to show them on.
 
 import 'dart:async';
 
@@ -41,12 +43,19 @@ abstract final class StartupTrace {
     unawaited(_send('finished', null));
   }
 
-  /// One thing the first frame waits for. On iOS it can't stop the app from starting: a step that
+  /// One thing the first frame waits for. It can never stop the app from starting: a step that
   /// hangs or throws is noted and the app goes on without it, with [onLate] called when it hung,
-  /// since it may yet finish later (the app has moved on by then).
+  /// since it may yet finish later (the app has moved on by then). Only the notes are iOS-only.
   static Future<void> step(String name, Future<Object?> Function() run, {void Function()? onLate}) async {
     if (!_on) {
-      await run();
+      try {
+        await run().timeout(limit);
+      } on TimeoutException {
+        onLate?.call();
+        debugPrint('[dsh-startup] $name timed out');
+      } on Object catch (error) {
+        debugPrint('[dsh-startup] $name failed: $error');
+      }
       return;
     }
     mark('$name…');

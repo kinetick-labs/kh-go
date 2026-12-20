@@ -1,5 +1,21 @@
 # 更新日志 · Changelog
 
+## 1.11.1-beta.1 · 2026-12-20
+
+A KH Go beta fixing startup hangs and the Android QR native build.
+
+#### Highlights
+
+- **Bound startup initialization.** Each pre-`runApp` step now has a timeout, so a platform channel that never answers cannot leave the app on a black screen. The configured startup agent is preloaded as its own traced step.
+- **Fixed the QR native build.** The local `flutter_zxing` override disables stb_image's SIMD path for NDK r28/clang 19, avoiding the fp16 builtin failure and producing `libfzx.so` in the APK.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.1-beta.1-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+- If you installed an earlier test build signed with a different key, uninstall it first; that clears app data.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.0-beta.1 · 2026-12-20
 
 A KH Go beta rebased onto upstream `2.1.2` (including the few commits after the tag).
