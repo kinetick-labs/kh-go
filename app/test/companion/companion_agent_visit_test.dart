@@ -2572,7 +2572,7 @@ void main() {
     ('plain text fitting exactly', '青', 1),
   ]) {
     test('the next chat quotes the displayed screen aside with a whole $name', () async {
-      const opening = '你看着对方的屏幕主动说了：「';
+      const opening = 'You looked at the person\'s screen and said on your own: "';
       final prefix = '蓝' * (158 - opening.runes.length - remaining);
       final aside = '$prefix$glyph门就在旁边。';
       final replies = [_message(words: aside), _message(words: '')];
@@ -2602,7 +2602,7 @@ void main() {
       visit.clockAt = DateTime.now().millisecondsSinceEpoch + 1;
       await visit.attachment.submit('刚才记录的结尾是什么？');
       final retained = glyph.runes.length <= remaining ? glyph : '';
-      final expected = '刚才记录的结尾是$retained…」';
+      final expected = '刚才记录的结尾是$retained…"';
       expect(calls, 2);
       expect(visit.attachment.text, expected);
       expect(visit.memory.store.messages().last['text'], expected);
@@ -3448,9 +3448,9 @@ void main() {
       expect(await visit.agent.observeScreen(context: context, isCurrentObservation: () async => true), isTrue);
       final request = visit.requests.single;
       final system = request['system']! as String;
-      expect(system, isNot(contains('对方想让你看手机、看相册或办事，请对方直接跟你说一声')));
-      expect(system, isNot(contains('先办本轮明确请求')));
-      expect(system, contains('表情和动作'));
+      expect(system, isNot(contains('If they want you to look at the phone, the photo album, or do something, ask them to tell you directly')));
+      expect(system, isNot(contains('First handle the explicit request in this turn.')));
+      expect(system, contains('Expressions and actions'));
       expect(system, contains('companion_memory'));
       expect(system.split('\n').map((line) => line.trim()), isNot(contains('null')));
       if (custom) {
@@ -3472,7 +3472,7 @@ void main() {
           reason: 'the synthetic aside direction is not saved as a real user message');
       await visit.attachment.submit('你说的那个结尾，我们接着聊。');
       expect(visit.attachment.error, isNull);
-      expect(visit.requests.last['system'], contains('先办本轮明确请求'),
+      expect(visit.requests.last['system'], contains('First handle the explicit request in this turn.'),
           reason: 'an actual user turn keeps its ordinary request guidance');
     });
   }
