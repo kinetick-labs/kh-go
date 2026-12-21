@@ -1,5 +1,19 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.12 · 2026-12-21
+
+A KH Go beta that fixes the in-app update check and removes the upstream author block from About.
+
+#### Highlights
+
+- **Update check works again.** About asked GitHub for `releases/latest`, which skips prereleases, and every KH Go release is one, so it always answered 404 ("Can't check right now"). The check now reads the release list and picks the highest version, prereleases included.
+- **Release assets resolve.** Release files are named `kh-go-…` on this fork while the parser only knew the upstream `dsh-go-…` prefix; both are accepted now, so the arm64 APK, its size and SHA-256 are found.
+- **About page without the upstream author.** The author name, personal website, Bilibili, X and GitHub rows and the 10-knock easter egg behind them are gone. `LICENSE`, `THIRD_PARTY_NOTICES.md`, `ASSETS.md` and the README attribution stay; AGPL-3.0 does not ask for an in-app credit.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.12-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
 ## 1.11.2-beta.11 · 2026-12-21
 
 A KH Go beta that keeps direct Kinetick Harness sessions and presets without calling KH Go's external agent backend API.
