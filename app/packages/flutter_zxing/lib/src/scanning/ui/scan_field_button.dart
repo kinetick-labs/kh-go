@@ -154,7 +154,6 @@ class ScanFieldButton extends StatelessWidget {
                   child: Center(
                     child: ScannerIcon(
                       resolved.icons.scan,
-                      size: 24,
                       color: resolved.lockInkColor,
                     ),
                   ),
