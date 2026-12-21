@@ -1,5 +1,20 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.3 · 2026-12-21
+
+A KH Go beta cleaning up onboarding branding and removing the third-party web remote console.
+
+#### Highlights
+
+- **Onboarding cleanup.** Removed the upstream author profile links from the official-channels notice and replaced the remaining `dsh-Go` wording with `KH Go`.
+- **Remove the Web remote console.** Dropped the Remote host page entry that opened the third-party `dsh.r2049.cn/app` page in an in-app WebView, along with its URL, icon, strings, and settings-search entry. Remote hosts stay available through KH Go Remote and SSH.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.3-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.2 · 2026-12-21
 
 A KH Go beta rebuilding 1.11.2 with the correct Android AOT snapshot.
