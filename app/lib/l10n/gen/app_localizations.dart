@@ -44933,12 +44933,6 @@ abstract class L10n {
   /// **'密码'**
   String get remotePassword;
 
-  /// No description provided for @remoteRestoreServer.
-  ///
-  /// In zh, this message translates to:
-  /// **'改回默认服务器 dsh.r2049.cn'**
-  String get remoteRestoreServer;
-
   /// No description provided for @remoteHostsIntro.
   ///
   /// In zh, this message translates to:
@@ -45947,18 +45941,6 @@ abstract class L10n {
   /// **'还没装 KH Go？在主机上运行 {command}'**
   String remoteSshInstallCommand(String command);
 
-  /// Under the KH Go Remote card; project is the upstream GitHub project (liguobao/ds-harness-remote), drawn as a link.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供'**
-  String remoteRelayProvider(String project);
-
-  /// No description provided for @remoteRelayProviderServer.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务由 {project} 提供 · 当前服务器 {server}'**
-  String remoteRelayProviderServer(String project, String server);
-
   /// No description provided for @remoteQuotedHostName.
   ///
   /// In zh, this message translates to:
@@ -46738,6 +46720,150 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'连不上这台电脑'**
   String get execHostErrUnavailable;
+
+  /// No description provided for @remoteHarnessSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'Kinetick Harness'**
+  String get remoteHarnessSection;
+
+  /// No description provided for @remoteHarnessFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'Connect directly to Kinetick Harness\'s built-in web server. No relay or external account.'**
+  String get remoteHarnessFooter;
+
+  /// No description provided for @remoteHarnessAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'Add Kinetick Harness host'**
+  String get remoteHarnessAdd;
+
+  /// No description provided for @remoteHarnessEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'Add a Kinetick Harness address from Settings -> Remote connection.'**
+  String get remoteHarnessEmpty;
+
+  /// No description provided for @remoteHarnessUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'Harness address'**
+  String get remoteHarnessUrl;
+
+  /// No description provided for @remoteHarnessUrlHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'http://192.168.1.20:3080 or https://kh.example.com'**
+  String get remoteHarnessUrlHint;
+
+  /// No description provided for @remoteHarnessLogin.
+  ///
+  /// In zh, this message translates to:
+  /// **'Login link or token'**
+  String get remoteHarnessLogin;
+
+  /// No description provided for @remoteHarnessLoginHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'Paste the login link or scan the QR code from Kinetick Harness'**
+  String get remoteHarnessLoginHint;
+
+  /// No description provided for @remoteHarnessLoginHelp.
+  ///
+  /// In zh, this message translates to:
+  /// **'In Kinetick Harness, open Settings -> Remote connection and copy the login link or show the QR code.'**
+  String get remoteHarnessLoginHelp;
+
+  /// No description provided for @remoteHarnessScan.
+  ///
+  /// In zh, this message translates to:
+  /// **'Scan QR code'**
+  String get remoteHarnessScan;
+
+  /// No description provided for @remoteHarnessScanError.
+  ///
+  /// In zh, this message translates to:
+  /// **'Couldn\'t read that QR code. Use a login link from Kinetick Harness.'**
+  String get remoteHarnessScanError;
+
+  /// No description provided for @remoteHarnessName.
+  ///
+  /// In zh, this message translates to:
+  /// **'Name (optional)'**
+  String get remoteHarnessName;
+
+  /// No description provided for @remoteHarnessAddTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Add Kinetick Harness host'**
+  String get remoteHarnessAddTitle;
+
+  /// No description provided for @remoteHarnessEditTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Edit Kinetick Harness host'**
+  String get remoteHarnessEditTitle;
+
+  /// No description provided for @remoteHarnessDeleteTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'Remove this Kinetick Harness host?'**
+  String get remoteHarnessDeleteTitle;
+
+  /// No description provided for @remoteHarnessDeleteBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'Removes its address and session cookie from this phone. Kinetick Harness and its sessions are unaffected.'**
+  String get remoteHarnessDeleteBody;
+
+  /// No description provided for @remoteHarnessLoginExpired.
+  ///
+  /// In zh, this message translates to:
+  /// **'Kinetick Harness sign-in expired. Paste a new login link or scan its QR code.'**
+  String get remoteHarnessLoginExpired;
+
+  /// No description provided for @remoteHarnessUnreachable.
+  ///
+  /// In zh, this message translates to:
+  /// **'Can\'t reach Kinetick Harness'**
+  String get remoteHarnessUnreachable;
+
+  /// No description provided for @remoteHarnessLoginFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'Couldn\'t sign in to Kinetick Harness'**
+  String get remoteHarnessLoginFailed;
+
+  /// No description provided for @remoteHarnessUrlInvalid.
+  ///
+  /// In zh, this message translates to:
+  /// **'Enter a valid http:// or https:// address'**
+  String get remoteHarnessUrlInvalid;
+
+  /// No description provided for @remoteHarnessLoginRequired.
+  ///
+  /// In zh, this message translates to:
+  /// **'Paste a login link from Kinetick Harness or enter its token'**
+  String get remoteHarnessLoginRequired;
+
+  /// No description provided for @remoteHarnessSignInAgain.
+  ///
+  /// In zh, this message translates to:
+  /// **'Sign in again'**
+  String get remoteHarnessSignInAgain;
+
+  /// No description provided for @remoteHarnessSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'Saved'**
+  String get remoteHarnessSaved;
+
+  /// No description provided for @remoteConnectedDirect.
+  ///
+  /// In zh, this message translates to:
+  /// **'Connected directly'**
+  String get remoteConnectedDirect;
 
   /// No description provided for @remotePairEntry.
   ///
@@ -48304,6 +48430,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'SSH,添加主机,连接电脑'**
   String get searchKwAddSshHost;
+
+  /// No description provided for @searchKwAddHarnessHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'Harness,Kinetick Harness,直连,添加主机'**
+  String get searchKwAddHarnessHost;
 
   /// No description provided for @searchKwRemoteAutoConnect.
   ///

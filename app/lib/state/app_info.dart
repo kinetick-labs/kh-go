@@ -7,7 +7,7 @@ import '../update/update_config.dart' show updateMirrorOrigin, updateRepo;
 /// constant kept in sync with `pubspec.yaml` (checked by tooling tests). Release builds can
 /// override it with `--dart-define=DSH_APP_VERSION=1.2.0+7`.
 abstract final class AppInfo {
-  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '1.11.2-beta.4+1');
+  static const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '1.11.2-beta.5+1');
 
   /// "1.0.0 (1)" for display.
   static String get displayVersion {
@@ -48,9 +48,4 @@ abstract final class AppInfo {
   static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
 
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
-
-  /// DSH Remote's upstream, credited under the DSH Remote card as its GitHub
-  /// handle and name.
-  static const remoteProject = 'liguobao/ds-harness-remote';
-  static const remoteProjectUrl = 'https://github.com/$remoteProject';
 }

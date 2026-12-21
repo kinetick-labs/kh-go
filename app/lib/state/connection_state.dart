@@ -9,6 +9,7 @@ import '../desktop/dsh_presence.dart' show dshPresenceProvider;
 import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
 import '../remote/computer/computer_road.dart';
+import '../remote/harness/harness_link.dart';
 import '../remote/link_status.dart';
 import '../remote/network_watch.dart';
 import '../remote/relay/relay_backend.dart';
@@ -22,6 +23,7 @@ import '../usage/usage_stats.dart';
 import 'agent_backend_state.dart' show agentBackendChoiceProvider;
 import 'agent_host_state.dart';
 import 'computers_state.dart';
+import 'harness_hosts_state.dart';
 import 'hosts_state.dart';
 import 'permission_default_repair.dart';
 import 'provider_backend.dart';
@@ -217,6 +219,29 @@ final sshLinkFactoryProvider = Provider<SshLinkFactory>(
   },
 );
 
+/// Optional test seam for the direct Kinetick Harness client; null uses the
+/// real `DshClient.connect` over HTTP + WebSocket.
+final harnessClientConnectorProvider = Provider<HarnessClientConnector?>((ref) => null);
+
+typedef HarnessLinkFactory = HarnessHostLink Function(Ref ref, HarnessHostConfig config, HostRef host);
+
+/// Optional test seam for verifying a freshly redeemed Harness cookie; null
+/// opens a real mux and closes it.
+typedef HarnessVerifier = Future<void> Function({required Uri baseUri, required DshCookie cookie});
+
+final harnessVerifierProvider = Provider<HarnessVerifier?>((ref) => null);
+
+final harnessLinkFactoryProvider = Provider<HarnessLinkFactory>(
+  (ref) => (ref, config, host) => HarnessHostLink(
+    baseUri: config.baseUri,
+    connectionKey: config.connectionKey,
+    loadCookie: () => ref.read(harnessHostsProvider.notifier).cookieFor(config.id),
+    name: ref.read(hostNameProvider(host)) ?? config.name,
+    connectClient: ref.read(harnessClientConnectorProvider),
+    kicks: ref.read(networkKicksProvider),
+  ),
+);
+
 /// Where the app reaches this computer's own host (desktop; its app overrides it).
 final thisHostPlaceProvider = Provider<Future<AgentHostPlace> Function()?>((ref) => null);
 
@@ -263,6 +288,14 @@ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, h
       ref.onDispose(() => unawaited(link.close()));
       return link;
     case HostKind.computer:
+      final harnessKey = ref.watch(harnessHostsProvider.select((s) => s.byId(host.id)?.connectionKey));
+      if (harnessKey != null) {
+        final config = ref.read(harnessHostsProvider).byId(host.id)!;
+        final link = ref.read(harnessLinkFactoryProvider)(ref, config, host);
+        _observeRemoteLink(ref, link, host.kind);
+        ref.onDispose(() => unawaited(link.close()));
+        return link;
+      }
       final road = ref.watch(computerRoadProvider(host));
       if (road == null) return null;
       final link = ComputerLink(
@@ -383,7 +416,8 @@ final hostNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, hos
     HostKind.computer =>
       host.isThisComputer
           ? appL10n.computerThisComputer
-          : ref.watch(computersProvider.select((s) => s.byId(host.id)?.name)),
+          : ref.watch(harnessHostsProvider.select((s) => s.byId(host.id)?.name)) ??
+                ref.watch(computersProvider.select((s) => s.byId(host.id)?.name)),
   };
 });
 
@@ -762,6 +796,11 @@ AsyncValue<HostConnection?> _connectionForHost(Ref ref, HostRef host) {
     case HostKind.relay:
       return ref.watch(remoteConnectionProvider(host));
     case HostKind.computer:
+      final harnessKnown = ref.watch(harnessHostsProvider.select((s) => s.byId(host.id) != null));
+      if (harnessKnown) {
+        if (!ref.watch(harnessHostsProvider.select((s) => s.loaded))) return const AsyncLoading();
+        return ref.watch(remoteConnectionProvider(host));
+      }
       final known = ref.watch(
         computersProvider.select((s) => host.isThisComputer || !s.loaded || s.byId(host.id) != null),
       );

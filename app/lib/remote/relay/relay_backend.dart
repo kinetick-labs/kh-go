@@ -179,7 +179,7 @@ class UnavailableRelayBackend implements RelayBackend {
   bool get available => false;
 
   @override
-  String get serverLabel => 'dsh.r2049.cn';
+  String get serverLabel => '';
 
   @override
   Future<RelayUser?> currentUser() async => null;

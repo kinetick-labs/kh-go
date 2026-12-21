@@ -1295,6 +1295,13 @@ abstract final class Spots {
     title: (l) => l.remoteAddSshHost,
     keywords: (l) => l.searchKwAddSshHost,
   );
+  static final addHarnessHost = SettingSpot(
+    'add-harness-host',
+    page: SettingsPageId.remote,
+    title: (l) => l.remoteHarnessAdd,
+    keywords: (l) => l.searchKwAddHarnessHost,
+    freq: Freq.medium,
+  );
   static final remoteAutoConnect = SettingSpot(
     'remote-auto-connect',
     page: SettingsPageId.remote,
@@ -1456,6 +1463,7 @@ final _rows = <SettingSpot>[
   Spots.engineUninstall,
   Spots.pairComputer,
   Spots.addSshHost,
+  Spots.addHarnessHost,
   Spots.remoteAutoConnect,
   Spots.remoteCompactHistory,
   Spots.remoteSessionBackup,

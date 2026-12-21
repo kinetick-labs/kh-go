@@ -149,7 +149,7 @@ void main() {
           SharedPreferences.resetStatic();
           final started = store.readStarted = Completer<void>();
           final release = store.releaseRead = Completer<void>();
-          final wanted = newerChoice == 'host' ? const HostRef.relay('manual-host') : HostRef.local;
+          final wanted = newerChoice == 'host' ? const HostRef.computer('manual-host') : HostRef.local;
           try {
             await openChat(HostRef.ssh(_host.id), 'older-shortcut');
             expect(started.isCompleted, isTrue);

@@ -25723,9 +25723,6 @@ class L10nEn extends L10n {
   String get remotePassword => 'Password';
 
   @override
-  String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
-
-  @override
   String get remoteHostsIntro => 'Keep using KH Go from your computer or server on your phone';
 
   @override
@@ -26348,16 +26345,6 @@ class L10nEn extends L10n {
   }
 
   @override
-  String remoteRelayProvider(String project) {
-    return 'Service by $project';
-  }
-
-  @override
-  String remoteRelayProviderServer(String project, String server) {
-    return 'Service by $project · Current server: $server';
-  }
-
-  @override
   String remoteQuotedHostName(String name) {
     return '“$name”';
   }
@@ -26806,6 +26793,82 @@ class L10nEn extends L10n {
 
   @override
   String get execHostErrUnavailable => 'Couldn’t reach this computer';
+
+  @override
+  String get remoteHarnessSection => 'Kinetick Harness';
+
+  @override
+  String get remoteHarnessFooter =>
+      'Connect directly to Kinetick Harness\'s built-in web server. No relay or external account.';
+
+  @override
+  String get remoteHarnessAdd => 'Add Kinetick Harness host';
+
+  @override
+  String get remoteHarnessEmpty => 'Add a Kinetick Harness address from Settings -> Remote connection.';
+
+  @override
+  String get remoteHarnessUrl => 'Harness address';
+
+  @override
+  String get remoteHarnessUrlHint => 'http://192.168.1.20:3080 or https://kh.example.com';
+
+  @override
+  String get remoteHarnessLogin => 'Login link or token';
+
+  @override
+  String get remoteHarnessLoginHint => 'Paste the login link or scan the QR code from Kinetick Harness';
+
+  @override
+  String get remoteHarnessLoginHelp =>
+      'In Kinetick Harness, open Settings -> Remote connection and copy the login link or show the QR code.';
+
+  @override
+  String get remoteHarnessScan => 'Scan QR code';
+
+  @override
+  String get remoteHarnessScanError => 'Couldn\'t read that QR code. Use a login link from Kinetick Harness.';
+
+  @override
+  String get remoteHarnessName => 'Name (optional)';
+
+  @override
+  String get remoteHarnessAddTitle => 'Add Kinetick Harness host';
+
+  @override
+  String get remoteHarnessEditTitle => 'Edit Kinetick Harness host';
+
+  @override
+  String get remoteHarnessDeleteTitle => 'Remove this Kinetick Harness host?';
+
+  @override
+  String get remoteHarnessDeleteBody =>
+      'Removes its address and session cookie from this phone. Kinetick Harness and its sessions are unaffected.';
+
+  @override
+  String get remoteHarnessLoginExpired =>
+      'Kinetick Harness sign-in expired. Paste a new login link or scan its QR code.';
+
+  @override
+  String get remoteHarnessUnreachable => 'Can\'t reach Kinetick Harness';
+
+  @override
+  String get remoteHarnessLoginFailed => 'Couldn\'t sign in to Kinetick Harness';
+
+  @override
+  String get remoteHarnessUrlInvalid => 'Enter a valid http:// or https:// address';
+
+  @override
+  String get remoteHarnessLoginRequired => 'Paste a login link from Kinetick Harness or enter its token';
+
+  @override
+  String get remoteHarnessSignInAgain => 'Sign in again';
+
+  @override
+  String get remoteHarnessSaved => 'Saved';
+
+  @override
+  String get remoteConnectedDirect => 'Connected directly';
 
   @override
   String get remotePairEntry => 'Pair a computer by scanning';
@@ -27654,6 +27717,9 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwAddSshHost => 'ssh,add host,connect computer';
+
+  @override
+  String get searchKwAddHarnessHost => 'harness,kinetick harness,direct,add host';
 
   @override
   String get searchKwRemoteAutoConnect => 'auto connect,on launch';

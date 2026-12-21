@@ -224,7 +224,7 @@ void main() {
       expect(_opened(), contains(equals({'session': 's2'})));
     });
 
-    for (final first in [const HostRef.relay('remote'), const HostRef.ssh('studio')]) {
+    for (final first in [const HostRef.computer('remote'), const HostRef.ssh('studio')]) {
       testWidgets('a queued conversation from ${first.kind.name} never opens on another host', (tester) async {
         final container = await _pumpHome(
           tester,
