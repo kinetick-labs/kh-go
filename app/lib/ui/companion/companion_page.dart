@@ -1712,7 +1712,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               return SettingsTile(
               tinted: false,
               title: shownLabel,
-              subtitle: shownLabel == shownRaw ? null : shownRaw,
+              subtitle: move.label == base ? null : (l10n.localeName.startsWith('zh') ? move.raw : shownRaw),
               chevron: false,
               onTap: () async {
                 final label = await showAppDialog<String>(
