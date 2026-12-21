@@ -1,5 +1,21 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.5 · 2026-12-21
+
+A KH Go beta replacing the hosted DSH Remote relay with direct Kinetick Harness connections.
+
+#### Highlights
+
+- **Connect directly to Kinetick Harness.** Add a host from the Remote host page with the address of Kinetick Harness's built-in web server (LAN, VPN or reverse proxy) and its login link/token or one-time QR code. The app exchanges the credential for a session cookie stored in secure storage; no relay service and no external account are involved.
+- **Remove the hosted relay and external accounts.** Removed the DSH Remote account card, provider sign-in (including the Zhihu button), relay credit/login sheets, relay host list and the default `dsh.r2049.cn` backend. Saved relay hosts fall back to this phone.
+- **Update guides and tests.** Documented direct Kinetick Harness hosts and added tests for login exchange, host storage, link state and the remote page/form.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.5-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.4 · 2026-12-21
 
 A KH Go beta fixing the Zhihu sign-in label in the English Remote host screen.
