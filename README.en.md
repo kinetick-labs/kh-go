@@ -175,7 +175,7 @@
 
 KH Go is an unofficial community mobile client built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) for **Android, iOS, and HarmonyOS** (bundling DSH `0.3.0-rc.2`; model requests go to the provider you configure).
 
-- **On-device runtime & remote hosts:** built-in local engine on all three platforms (Ubuntu on Android; optional Linux on iOS and HarmonyOS), plus one-tap switching to computers or servers over SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote) by Li Guobao (liguobao).
+- **On-device runtime & remote hosts:** built-in local engine on all three platforms (Ubuntu on Android; optional Linux on iOS and HarmonyOS), plus one-tap switching to computers or servers over SSH or directly to Kinetick Harness's built-in web server.
 - **Chat, interactive cards & voice:** switch models and custom providers, use voice dictation or live voice calls, steer multi-step runs from the Timeline, render live interactive cards and HTML mini-apps, and toggle between native UI and the web interface.
 - **Plugins, connectors & MCP:** built-in Plugin Market and native plugin UI, plus in-app management for custom MCP servers and official connectors (Feishu, WeCom, DingTalk, Notion, etc.); SDK and examples are included in this repo.
 - **Phone control & system actions:** after you grant permissions, let the local engine assist on-device (Accessibility + Shizuku/ADB on Android, CoreDevice/XCTest on iOS, System actions on HarmonyOS) and stop it anytime.
