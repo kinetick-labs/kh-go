@@ -16689,21 +16689,6 @@ class L10nEs extends L10n {
   String get hubAbout => 'Acerca de KH Go';
 
   @override
-  String get hubAboutAuthor => 'Autor original de KH Go';
-
-  @override
-  String get hubAboutWebsite => 'Sitio web personal';
-
-  @override
-  String get hubAboutBilibili => 'Perfil en Bilibili';
-
-  @override
-  String get hubAboutX => 'Perfil en X';
-
-  @override
-  String get hubAboutGithub => 'Perfil en GitHub';
-
-  @override
   String get hubAboutNewVersion => 'Nueva versión';
 
   @override
@@ -16770,104 +16755,6 @@ class L10nEs extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => 'Nada seleccionado: deslizar a la izquierda no lo abrirá';
-
-  @override
-  String easterEggKnockHint(int remaining) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remaining,
-      locale: localeName,
-      other: '$remaining toques más',
-      one: '1 toque más',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String easterEggKeepsakePill(int unlocked, int total) {
-    return '$unlocked/$total recuerdos';
-  }
-
-  @override
-  String get easterEggTicketEyebrow => 'SONAR ABISAL · CANAL SECRETO';
-
-  @override
-  String get easterEggTicketTitle => 'Abriste la puerta oculta bajo la chimenea';
-
-  @override
-  String get easterEggTicketBody =>
-      'Gracias por tocar hasta aquí. KH Go es un pequeño pez volador que nada por su cuenta en tu teléfono: ojalá te acompañe a convertir tus ideas más audaces en realidad.';
-
-  @override
-  String get easterEggTicketFirstEcho => 'Primer eco';
-
-  @override
-  String get easterEggTicketHull => 'Versión';
-
-  @override
-  String get easterEggTicketBadges => 'Recuerdos';
-
-  @override
-  String get easterEggOpenCabinet => 'Abrir cofre abisal';
-
-  @override
-  String get easterEggKeepTicket => 'Guardar boleto';
-
-  @override
-  String get easterEggCabinetTitle => 'Cofre de recuerdos abisales';
-
-  @override
-  String get easterEggCabinetSubtitle =>
-      'Señales ocultas a lo largo de la travesía, listas para futuras tarjetas de pez volador';
-
-  @override
-  String get easterEggViewTicket => 'Ver boleto conmemorativo';
-
-  @override
-  String get easterEggBadgeUnlit => 'Sin encender';
-
-  @override
-  String get easterEggBadgeKnockerTitle => 'Quien llama a la chimenea';
-
-  @override
-  String get easterEggBadgeKnockerDesc =>
-      'Diez toques en la firma del autor despertaron un eco en el fondo de la chimenea';
-
-  @override
-  String get easterEggBadgeNightTitle => 'Vigía nocturno';
-
-  @override
-  String get easterEggBadgeNightDesc => 'En sintonía con el mar profundo durante las horas silenciosas de la madrugada';
-
-  @override
-  String get easterEggBadgeNightHint => 'Pista: visita este lugar entre las 0:00 y las 5:00';
-
-  @override
-  String get easterEggBadgeCabinTitle => 'Confidente de la sala';
-
-  @override
-  String get easterEggBadgeCabinDesc => 'Ya hay alguien viviendo en la Sala del compañero para compartir el secreto';
-
-  @override
-  String get easterEggBadgeCabinHint => 'Pista: invita a un compañero a la Sala del compañero y escucha lo que dice';
-
-  @override
-  String get easterEggBadgeVoyagerTitle => 'Viajero de alta mar';
-
-  @override
-  String get easterEggBadgeVoyagerDesc => 'Visitaste la costa de chimneys.ai o conectaste un host lejano';
-
-  @override
-  String get easterEggBadgeVoyagerHint => 'Pista: abre chimneys.ai arriba o conecta un host remoto';
-
-  @override
-  String get easterEggBadgeWorkshopTitle => 'Creador del Taller';
-
-  @override
-  String get easterEggBadgeWorkshopDesc =>
-      'Tu creación ya está publicada en el Taller para que la disfruten otros capitanes';
-
-  @override
-  String get easterEggBadgeWorkshopHint => 'Pista: publica una creación aprobada en el Taller';
 
   @override
   String get stargazerBadgeTitle => 'Compañero de las estrellas';

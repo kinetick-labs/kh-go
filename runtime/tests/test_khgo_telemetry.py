@@ -88,6 +88,20 @@ class AppUsageOff(unittest.TestCase):
         self.assertIn("this.autoCheck = false,", state)
         self.assertNotIn("prefs.getBool(_autoKey) ?? true", state)
 
+    def test_update_check_reads_the_release_list(self) -> None:
+        # Every KH Go release is a prerelease and GitHub's releases/latest skips
+        # prereleases (404), so the API endpoint must be the release list.
+        cfg = (APP / "update/update_config.dart").read_text(encoding="utf-8")
+        api = next(line for line in cfg.splitlines() if "githubReleasesApi =" in line)
+        self.assertRegex(api, r"releases\?per_page=\d+")
+        self.assertNotIn("releases/latest", api)
+
+    def test_about_page_has_no_upstream_author_section(self) -> None:
+        about = (APP / "ui" / "settings" / "about_page.dart").read_text(encoding="utf-8")
+        self.assertNotIn("hubAboutAuthor", about)
+        self.assertNotIn("ccch1mneyyy", about)
+        self.assertFalse((APP / "ui" / "settings" / "easter_egg_sheet.dart").exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

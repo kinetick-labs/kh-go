@@ -37,15 +37,5 @@ abstract final class AppInfo {
   static const officialWebsiteHost = 'go.chimneys.ai';
   static const officialWebsiteUrl = updateMirrorOrigin;
 
-  /// The original KH Go author and their personal profiles, not project pages.
-  static const author = 'ccch1mneyyy';
-  static const authorWebsiteHost = 'chimneys.ai';
-  static const authorWebsiteUrl = 'https://chimneys.ai';
-  static const authorBilibiliName = 'ccchimneyyy';
-  static const authorBilibiliUrl = 'https://b23.tv/9WBns6Y';
-  static const authorXHandle = '@cccch1mneyyyy';
-  static const authorXUrl = 'https://x.com/cccch1mneyyyy';
-  static const authorGithubUrl = 'https://github.com/ccch1mneyyy';
-
   static const deepseekPlatform = 'https://platform.deepseek.com/api_keys';
 }

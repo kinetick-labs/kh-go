@@ -15737,21 +15737,6 @@ class L10nZh extends L10n {
   String get hubAbout => '关于 KH Go';
 
   @override
-  String get hubAboutAuthor => 'KH Go 原作者';
-
-  @override
-  String get hubAboutWebsite => '个人网站';
-
-  @override
-  String get hubAboutBilibili => 'B站主页';
-
-  @override
-  String get hubAboutX => 'X 主页';
-
-  @override
-  String get hubAboutGithub => 'GitHub 主页';
-
-  @override
   String get hubAboutNewVersion => '有新版本';
 
   @override
@@ -15814,94 +15799,6 @@ class L10nZh extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => '没有选择，左滑不会打开';
-
-  @override
-  String easterEggKnockHint(int remaining) {
-    return '再敲 $remaining 下';
-  }
-
-  @override
-  String easterEggKeepsakePill(int unlocked, int total) {
-    return '$unlocked/$total 枚藏品';
-  }
-
-  @override
-  String get easterEggTicketEyebrow => 'DEEP-SEA SONAR · 秘密频道';
-
-  @override
-  String get easterEggTicketTitle => '你敲开了烟囱底下的暗门';
-
-  @override
-  String get easterEggTicketBody => '谢谢你一路点到这里。KH Go 是一条在手机里自己游起来的小飞鱼，愿它陪你把奇思妙想都变成现实。';
-
-  @override
-  String get easterEggTicketFirstEcho => '相逢日';
-
-  @override
-  String get easterEggTicketHull => '航行版本';
-
-  @override
-  String get easterEggTicketBadges => '点亮藏品';
-
-  @override
-  String get easterEggOpenCabinet => '打开深海藏品匣';
-
-  @override
-  String get easterEggKeepTicket => '收好船票';
-
-  @override
-  String get easterEggCabinetTitle => '深海藏品匣';
-
-  @override
-  String get easterEggCabinetSubtitle => '散落在航程里的暗记，未来也会挂上你的飞鱼名片';
-
-  @override
-  String get easterEggViewTicket => '重看纪念船票';
-
-  @override
-  String get easterEggBadgeUnlit => '未点亮';
-
-  @override
-  String get easterEggBadgeKnockerTitle => '敲烟囱的人';
-
-  @override
-  String get easterEggBadgeKnockerDesc => '连敲十下作者署名，听见了烟囱深处的回响';
-
-  @override
-  String get easterEggBadgeNightTitle => '守夜航行者';
-
-  @override
-  String get easterEggBadgeNightDesc => '在万籁俱寂的凌晨时分，依然与深海保持同频';
-
-  @override
-  String get easterEggBadgeNightHint => '线索：在凌晨 0:00–5:00 之间造访此处';
-
-  @override
-  String get easterEggBadgeCabinTitle => '小屋知己';
-
-  @override
-  String get easterEggBadgeCabinDesc => '伙伴小屋里有了住客，秘密也多了一个人分享';
-
-  @override
-  String get easterEggBadgeCabinHint => '线索：去「伙伴小屋」请一位伙伴住进来，听听她怎么说';
-
-  @override
-  String get easterEggBadgeVoyagerTitle => '远海造访者';
-
-  @override
-  String get easterEggBadgeVoyagerDesc => '造访过 chimneys.ai 海岸，或连接过远方主机';
-
-  @override
-  String get easterEggBadgeVoyagerHint => '线索：点开上方 chimneys.ai 逛逛，或连接一台远程主机';
-
-  @override
-  String get easterEggBadgeWorkshopTitle => '工坊创作者';
-
-  @override
-  String get easterEggBadgeWorkshopDesc => '你的创意工坊作品已上架，分享给更多船长了';
-
-  @override
-  String get easterEggBadgeWorkshopHint => '线索：在「创意工坊」投稿并通过审核，点亮创作者印记';
 
   @override
   String get stargazerBadgeTitle => '星海同行者';

@@ -15798,21 +15798,6 @@ class L10nKo extends L10n {
   String get hubAbout => 'KH Go 정보';
 
   @override
-  String get hubAboutAuthor => 'KH Go 원작자';
-
-  @override
-  String get hubAboutWebsite => '개인 웹사이트';
-
-  @override
-  String get hubAboutBilibili => 'Bilibili 프로필';
-
-  @override
-  String get hubAboutX => 'X 프로필';
-
-  @override
-  String get hubAboutGithub => 'GitHub 프로필';
-
-  @override
   String get hubAboutNewVersion => '새 버전 있음';
 
   @override
@@ -15875,95 +15860,6 @@ class L10nKo extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => '선택된 항목이 없어 왼쪽 스와이프로 열리지 않아요';
-
-  @override
-  String easterEggKnockHint(int remaining) {
-    return '$remaining번 더 두드려 보세요';
-  }
-
-  @override
-  String easterEggKeepsakePill(int unlocked, int total) {
-    return '소장품 $unlocked/$total';
-  }
-
-  @override
-  String get easterEggTicketEyebrow => 'DEEP-SEA SONAR · 비밀 채널';
-
-  @override
-  String get easterEggTicketTitle => '굴뚝 아래 숨겨진 문을 두드렸어요';
-
-  @override
-  String get easterEggTicketBody =>
-      '여기까지 찾아와 주셔서 고마워요. KH Go는 휴대폰 안에서 스스로 헤엄치는 작은 날치예요. 여러분의 기발한 상상들이 현실이 되는 길에 늘 함께할게요.';
-
-  @override
-  String get easterEggTicketFirstEcho => '처음 만난 날';
-
-  @override
-  String get easterEggTicketHull => '항해 버전';
-
-  @override
-  String get easterEggTicketBadges => '획득한 소장품';
-
-  @override
-  String get easterEggOpenCabinet => '심해 소장품함 열기';
-
-  @override
-  String get easterEggKeepTicket => '승선권 간직하기';
-
-  @override
-  String get easterEggCabinetTitle => '심해 소장품함';
-
-  @override
-  String get easterEggCabinetSubtitle => '항해 길 곳곳에 숨겨진 비밀 표식이에요. 앞으로 날치 명함에도 걸 수 있어요';
-
-  @override
-  String get easterEggViewTicket => '기념 승선권 다시 보기';
-
-  @override
-  String get easterEggBadgeUnlit => '미획득';
-
-  @override
-  String get easterEggBadgeKnockerTitle => '굴뚝을 두드린 이';
-
-  @override
-  String get easterEggBadgeKnockerDesc => '제작자 이름을 열 번 두드려 굴뚝 깊은 곳의 메아리를 들었어요';
-
-  @override
-  String get easterEggBadgeNightTitle => '심야 항해자';
-
-  @override
-  String get easterEggBadgeNightDesc => '모두가 잠든 고요한 새벽에도 심해와 주파수를 맞췄어요';
-
-  @override
-  String get easterEggBadgeNightHint => '힌트: 새벽 0:00–5:00 사이에 이곳을 찾아와 보세요';
-
-  @override
-  String get easterEggBadgeCabinTitle => '하우스의 단짝';
-
-  @override
-  String get easterEggBadgeCabinDesc => '컴패니언 하우스에 새 식구가 생겨 비밀을 나눌 이가 하나 늘었어요';
-
-  @override
-  String get easterEggBadgeCabinHint => '힌트: \'컴패니언 하우스\'에 컴패니언을 초대해 이야기를 들어 보세요';
-
-  @override
-  String get easterEggBadgeVoyagerTitle => '원양 탐험가';
-
-  @override
-  String get easterEggBadgeVoyagerDesc => 'chimneys.ai 해안을 다녀왔거나 먼 곳의 호스트를 연결했어요';
-
-  @override
-  String get easterEggBadgeVoyagerHint => '힌트: 위의 chimneys.ai를 둘러보거나 원격 호스트를 연결해 보세요';
-
-  @override
-  String get easterEggBadgeWorkshopTitle => '워크숍 크리에이터';
-
-  @override
-  String get easterEggBadgeWorkshopDesc => '워크숍에 작품이 등록되어 더 많은 선장님들과 나누게 됐어요';
-
-  @override
-  String get easterEggBadgeWorkshopHint => '힌트: \'워크숍\'에 작품을 등록하고 심사를 통과해 크리에이터 인장을 밝혀 보세요';
 
   @override
   String get stargazerBadgeTitle => '별바다 동행자';

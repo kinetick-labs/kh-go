@@ -9,9 +9,11 @@ library;
 /// GitHub repository the releases live in.
 const updateRepo = 'kinetick-labs/kh-go';
 
-/// `releases/latest` of the REST API: tag, notes, assets with sizes and
-/// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
-final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');
+/// The REST API's release list: tag, notes, assets with sizes and SHA-256
+/// digests. A list, not `releases/latest`: GitHub's "latest" skips
+/// prereleases, and every KH Go release is a prerelease, so `releases/latest`
+/// is a 404 here. Unauthenticated: 60 requests per hour per IP.
+final githubReleasesApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases?per_page=30');
 
 /// The latest release's page, for "open in browser".
 final githubReleasesPage = Uri.parse('https://github.com/$updateRepo/releases/latest');
@@ -189,7 +191,7 @@ UpdateSources buildUpdateSources({
 
 /// How a metadata endpoint answers.
 enum EndpointKind {
-  /// GitHub REST `releases/latest` JSON.
+  /// GitHub REST releases JSON: one release object or a list of them.
   githubApi,
 
   /// An `update.json` manifest (release asset or self-hosted feed).
@@ -254,7 +256,7 @@ class UpdateSources {
         ),
       ...manifests.where((e) => !e.isAccelerator),
       if (useGithubApi)
-        UpdateEndpoint(id: 'api', kind: EndpointKind.githubApi, url: githubLatestApi, mirrorId: UpdateMirror.github.id),
+        UpdateEndpoint(id: 'api', kind: EndpointKind.githubApi, url: githubReleasesApi, mirrorId: UpdateMirror.github.id),
       ..._preferFirst(manifests.where((e) => e.isAccelerator).toList(), (e) => e.id == preferred),
     ];
   }
