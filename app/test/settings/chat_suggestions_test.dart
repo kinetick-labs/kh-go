@@ -73,6 +73,7 @@ Future<void> _openSettings(WidgetTester tester) async {
   );
   await tester.scrollUntilVisible(_switch(), 200, scrollable: page.first);
   await tester.ensureVisible(_switch());
+  await tester.pumpAndSettle();
 }
 
 void main() {

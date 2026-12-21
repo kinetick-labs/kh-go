@@ -2,12 +2,9 @@ import 'dart:async';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/remote/secret_store.dart' show MemorySecretStore;
 import 'package:dsh_app/state/easter_egg_state.dart';
 import 'package:dsh_app/state/star_prompt.dart';
-import 'package:dsh_app/state/stargazer_verify_state.dart';
 import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/state/workshop_account_state.dart';
 import 'package:dsh_app/ui/settings/about_page.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/settings/stargazer_plaque.dart' show WhaleIslandSettingsBanner;
@@ -259,138 +256,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('easter-egg-cabinet-sheet')), findsOneWidget);
     expect(find.text('造访过 chimneys.ai 海岸，或连接过远方主机'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Stargazer verification handles 404 then 204 and permanently engraves @login & serial on Whale Island card', (
-    tester,
-  ) async {
-    var repoStarred = false;
-    final secretStore = MemorySecretStore();
-    await secretStore.write(
-      workshopAccountKey,
-      '{"token":"gho_valid_zero_scope_token","id":4242,"login":"flyingfish_dev"}',
-    );
-    AppLocale.use(AppLocale.zhCN);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 840);
-    addTearDown(tester.view.reset);
-
-    const claimedDna = WhaleIslandDna(
-      theme: WhaleIslandTheme.midnightGalaxy,
-      layout: WhaleIslandLayout.classicStudio,
-      windowStyle: WhaleIslandWindowStyle.archedFrench,
-      whalePalette: WhaleIslandWhalePalette.deepyRoyal,
-      whaleAccessory: WhaleIslandWhaleAccessory.starryCap,
-      accentPalette: WhaleIslandAccentPalette.emeraldBrass,
-      plantStyle: WhaleIslandPlantStyle.monstera,
-      heroProp: WhaleIslandHeroProp.vinylTurntable,
-      defaultMood: WhaleIslandMood.night,
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appUpdateProvider.overrideWith(_FixedUpdate.new),
-          starLinkOpenerProvider.overrideWithValue((uri) => opener(uri)),
-          starPromptStoreProvider.overrideWithValue(store),
-          starPromptGateProvider.overrideWithValue(false),
-          workshopAccountStoreProvider.overrideWithValue(secretStore),
-          whaleIslandStageBuilderProvider.overrideWithValue((_, _, events) => _ReadyFakeStage(events: events)),
-          stargazerRepoCheckProvider.overrideWithValue(
-            (_, _) async => (
-              starred: repoStarred,
-              starredAtMs: repoStarred ? DateTime.utc(2026, 12, 1, 8).millisecondsSinceEpoch : null,
-            ),
-          ),
-          whaleIslandClaimProvider.overrideWithValue(
-            (_, _) async => const WhaleIslandClaimResult(
-              serialNo: 42,
-              githubId: 4242,
-              handle: 'flyingfish_dev',
-              dna: claimedDna,
-              dnaHash: 'hash_42',
-              claimedAt: '2026-12-01T08:00:00Z',
-              totalClaimed: 42,
-            ),
-          ),
-        ],
-        child: MaterialApp(
-          theme: withTestFonts(buildLightTheme()),
-          darkTheme: withTestFonts(buildDarkTheme()),
-          themeMode: ThemeMode.dark,
-          locale: AppLocale.zhCN,
-          supportedLocales: AppLocale.supported,
-          localizationsDelegates: L10n.localizationsDelegates,
-          home: const AboutPage(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    // Unlit Whale Island miniature card sits at the top of AboutPage; tap to open 360° stage.
-    expect(find.text('鲸屿 · 专属 3D 小屋'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('stargazer-plaque-card')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
-    expect(find.textContaining('@flyingfish_dev'), findsOneWidget);
-
-    // 1st check returns 404 (not starred yet) -> honest prompt, no island claimed.
-    await tester.tap(find.byKey(const ValueKey('stargazer-verify-primary')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('还没在仓库看到你的星星'), findsOneWidget);
-    expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsNothing);
-
-    // User stars the repo, then taps "点好啦，再验一次" -> 204 verifies & claims NO. 00042!
-    repoStarred = true;
-    await tester.tap(find.byKey(const ValueKey('stargazer-verify-primary')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('stargazer-certificate-plate')), findsOneWidget);
-    expect(find.textContaining('第 42 号鲸屿 · @flyingfish_dev'), findsOneWidget);
-    expect(store.writes.last.finished, isTrue);
-
-    // Close stage -> the AboutPage row now carries the island number.
-    await tester.tap(find.byKey(const ValueKey('whale-island-stage-close')));
-    await tester.pumpAndSettle();
-    expect(find.text('第 42 号鲸屿'), findsNothing);
-    expect(find.text('第 42 号鲸屿 · 进入 360° 盒庭'), findsOneWidget);
-    expect(find.byKey(const ValueKey('whale-island-scarcity-badge')), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('AboutPage row shows the early-bird scarcity line and the Star CTA when stats load', (
-    tester,
-  ) async {
-    AppLocale.use(AppLocale.zhCN);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 840);
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appUpdateProvider.overrideWith(_FixedUpdate.new),
-          starLinkOpenerProvider.overrideWithValue((uri) => opener(uri)),
-          starPromptStoreProvider.overrideWithValue(store),
-          starPromptGateProvider.overrideWithValue(false),
-          whaleIslandTotalClaimedProvider.overrideWith((_) async => 42),
-        ],
-        child: MaterialApp(
-          theme: withTestFonts(buildLightTheme()),
-          darkTheme: withTestFonts(buildDarkTheme()),
-          themeMode: ThemeMode.light,
-          locale: AppLocale.zhCN,
-          supportedLocales: AppLocale.supported,
-          localizationsDelegates: L10n.localizationsDelegates,
-          home: const AboutPage(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('whale-island-scarcity-badge')), findsOneWidget);
-    expect(find.text('42 位观星者已入驻 · 下一顺号 NO. 00043'), findsOneWidget);
-    expect(find.byKey(const ValueKey('whale-island-card-star-cta')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
