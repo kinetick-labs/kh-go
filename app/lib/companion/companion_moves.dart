@@ -61,6 +61,34 @@ String companionMoveLabel(String raw) {
   return name.isEmpty ? raw : name;
 }
 
+/// Built-in expression names from the bundled model, translated for display
+/// outside the Chinese locale. The raw names stay untouched for the stage and
+/// for saved rename keys.
+const _builtInMoveNames = {
+  '口型切换': 'Mouth toggle',
+  '嘴': 'Mouth',
+  '3嘴': 'Mouth 3',
+  '龇牙': 'Bared teeth',
+  '脸红': 'Blush',
+  '脸黑': 'Gloomy',
+  '》《': '><',
+  '流口水': 'Drool',
+  'O嘴': 'O mouth',
+  '担心嘴': 'Worried mouth',
+  '栗子嘴': 'Pout',
+  '尾巴消失': 'Hide tail',
+  '耳朵消失': 'Hide ears',
+  '水印消除': 'Hide watermark',
+};
+
+/// [raw]'s readable display label in the interface language: the Chinese
+/// built-in names are translated outside the Chinese locale.
+String companionMoveDisplayLabel(String raw, {String localeName = 'en'}) {
+  final label = companionMoveLabel(raw);
+  if (localeName.startsWith('zh')) return label;
+  return _builtInMoveNames[label] ?? label;
+}
+
 /// Parts a model switches on and off (a hidden tail, a watermark) rather than
 /// feelings: the AI isn't offered them unless the person says so.
 final _switchLike = RegExp(r'消失|隐藏|水印|切换|开关|显示|hide|toggle|switch|watermark|\boff\b', caseSensitive: false);
