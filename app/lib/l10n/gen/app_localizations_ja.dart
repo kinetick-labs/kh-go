@@ -10673,6 +10673,71 @@ class L10nJa extends L10n {
   String get companionBindSessionFailed => '紐づけられませんでした。後でもう一度お試しください。';
 
   @override
+  String get companionRememberCloser => '相手と少し近づいた気がする';
+
+  @override
+  String get companionRememberHug => '相手がぎゅっと抱きしめてくれた';
+
+  @override
+  String get companionRememberTease => '相手が何度もつついてきた';
+
+  @override
+  String get companionRememberShake => '相手がスマホを揺らして目を回させた';
+
+  @override
+  String get companionRememberPat => '相手が頭をなでてくれた';
+
+  @override
+  String get companionRememberTail => '相手がしっぽに触れた';
+
+  @override
+  String get companionRememberFace => '相手がほっぺをつついた';
+
+  @override
+  String get companionRememberInviteRest => '海藻クッションで一緒に休もうと誘ったら、相手が応じてくれた';
+
+  @override
+  String get companionRememberSnack => '相手がお菓子をくれた';
+
+  @override
+  String get companionRememberPlay => '相手が泡ボールで遊んでくれた';
+
+  @override
+  String get companionRememberRest => '相手が海藻クッションで休んでいいと言ってくれた';
+
+  @override
+  String get companionRememberRenamed => '相手があなたに新しい名前をつけました';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return '相手があなたに新しい名前をつけました：$name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get companionVoiceVoiceCandy => 'キャンディ';
+
+  @override
+  String get companionVoiceVoiceJasmine => 'ジャスミン';
+
+  @override
+  String get companionVoiceVoiceSoda => 'ソーダ';
+
+  @override
+  String get companionVoiceVoiceBirch => 'バーチ';
+
+  @override
+  String get companionVoiceStyleHint => '自然で優しく、少し茶目っ気のある少女の声で、友達と話すように。';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '「$room」があなたの判断を待っているよ：$question';
   }

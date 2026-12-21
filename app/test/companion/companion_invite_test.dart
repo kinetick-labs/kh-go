@@ -734,7 +734,7 @@ void main() {
     expect(messages, hasLength(1));
     final input = jsonDecode((messages.single as Map)['content'] as String) as Map;
     expect(input['card'], {'text': '我今天去修琴'});
-    expect(input['persona'], contains('鲸鱼娘'));
+    expect(input['persona'], contains('Whale Girl'));
     expect(input['invitation'], {
       'message_id': 'room-invitation',
       'source_rev': 1,

@@ -10654,6 +10654,71 @@ class L10nZh extends L10n {
   String get companionBindSessionFailed => '没绑上，稍后再试一次。';
 
   @override
+  String get companionRememberCloser => '你觉得和对方又亲近了一些';
+
+  @override
+  String get companionRememberHug => '对方刚才抱了抱你';
+
+  @override
+  String get companionRememberTease => '对方刚才连着戳你';
+
+  @override
+  String get companionRememberShake => '对方刚才摇晃手机，把你晃晕了';
+
+  @override
+  String get companionRememberPat => '对方刚才摸了摸你的头';
+
+  @override
+  String get companionRememberTail => '对方刚才碰了你的尾巴';
+
+  @override
+  String get companionRememberFace => '对方刚才戳了戳你的脸';
+
+  @override
+  String get companionRememberInviteRest => '你邀请对方陪你在海草软垫上歇一会儿，对方答应了';
+
+  @override
+  String get companionRememberSnack => '对方刚才给你吃了一块点心';
+
+  @override
+  String get companionRememberPlay => '对方刚才陪你玩了泡泡球';
+
+  @override
+  String get companionRememberRest => '对方刚才让你在海草软垫上歇一会儿';
+
+  @override
+  String get companionRememberRenamed => '对方刚给你起了新名字';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return '对方刚给你起了新名字：$name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => '小米 MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => '硅基流动';
+
+  @override
+  String get companionVoicePresetBailian => '阿里云百炼';
+
+  @override
+  String get companionVoiceVoiceCandy => '冰糖';
+
+  @override
+  String get companionVoiceVoiceJasmine => '茉莉';
+
+  @override
+  String get companionVoiceVoiceSoda => '苏打';
+
+  @override
+  String get companionVoiceVoiceBirch => '白桦';
+
+  @override
+  String get companionVoiceStyleHint => '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '「$room」那边等你拿个主意：$question';
   }

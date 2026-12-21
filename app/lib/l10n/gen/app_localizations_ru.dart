@@ -11665,6 +11665,72 @@ class L10nRu extends L10n {
   String get companionBindSessionFailed => 'Не удалось привязать чат. Попробуй позже.';
 
   @override
+  String get companionRememberCloser => 'Ты чувствуешь, что стала чуть ближе к нему';
+
+  @override
+  String get companionRememberHug => 'Он только что тебя обнял';
+
+  @override
+  String get companionRememberTease => 'Он только что тыкал в тебя снова и снова';
+
+  @override
+  String get companionRememberShake => 'Он только что тряс телефон и закружил тебе голову';
+
+  @override
+  String get companionRememberPat => 'Он только что погладил тебя по голове';
+
+  @override
+  String get companionRememberTail => 'Он только что коснулся твоего хвоста';
+
+  @override
+  String get companionRememberFace => 'Он только что ткнул тебя в щёку';
+
+  @override
+  String get companionRememberInviteRest =>
+      'Ты предложила ему отдохнуть вместе на водорослевой подушке, и он согласился';
+
+  @override
+  String get companionRememberSnack => 'Он только что угостил тебя лакомством';
+
+  @override
+  String get companionRememberPlay => 'Он только что поиграл с тобой в пузырьковый мяч';
+
+  @override
+  String get companionRememberRest => 'Он только что предложил тебе отдохнуть на водорослевой подушке';
+
+  @override
+  String get companionRememberRenamed => 'Тебе только что дали новое имя';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return 'Тебе только что дали новое имя: $name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get companionVoiceVoiceCandy => 'Candy';
+
+  @override
+  String get companionVoiceVoiceJasmine => 'Jasmine';
+
+  @override
+  String get companionVoiceVoiceSoda => 'Soda';
+
+  @override
+  String get companionVoiceVoiceBirch => 'Birch';
+
+  @override
+  String get companionVoiceStyleHint => 'Говори естественным, нежным, чуть игривым девичьим голосом, как с другом.';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return 'В «$room» ждут твоего решения: $question';
   }

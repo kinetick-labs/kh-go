@@ -19661,6 +19661,132 @@ abstract class L10n {
   /// **'没绑上，稍后再试一次。'**
   String get companionBindSessionFailed;
 
+  /// No description provided for @companionRememberCloser.
+  ///
+  /// In zh, this message translates to:
+  /// **'你觉得和对方又亲近了一些'**
+  String get companionRememberCloser;
+
+  /// No description provided for @companionRememberHug.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才抱了抱你'**
+  String get companionRememberHug;
+
+  /// No description provided for @companionRememberTease.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才连着戳你'**
+  String get companionRememberTease;
+
+  /// No description provided for @companionRememberShake.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才摇晃手机，把你晃晕了'**
+  String get companionRememberShake;
+
+  /// No description provided for @companionRememberPat.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才摸了摸你的头'**
+  String get companionRememberPat;
+
+  /// No description provided for @companionRememberTail.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才碰了你的尾巴'**
+  String get companionRememberTail;
+
+  /// No description provided for @companionRememberFace.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才戳了戳你的脸'**
+  String get companionRememberFace;
+
+  /// No description provided for @companionRememberInviteRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'你邀请对方陪你在海草软垫上歇一会儿，对方答应了'**
+  String get companionRememberInviteRest;
+
+  /// No description provided for @companionRememberSnack.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才给你吃了一块点心'**
+  String get companionRememberSnack;
+
+  /// No description provided for @companionRememberPlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才陪你玩了泡泡球'**
+  String get companionRememberPlay;
+
+  /// No description provided for @companionRememberRest.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚才让你在海草软垫上歇一会儿'**
+  String get companionRememberRest;
+
+  /// No description provided for @companionRememberRenamed.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚给你起了新名字'**
+  String get companionRememberRenamed;
+
+  /// No description provided for @companionRememberRenamedName.
+  ///
+  /// In zh, this message translates to:
+  /// **'对方刚给你起了新名字：{name}'**
+  String companionRememberRenamedName(String name);
+
+  /// No description provided for @companionVoicePresetXiaomi.
+  ///
+  /// In zh, this message translates to:
+  /// **'小米 MiMo'**
+  String get companionVoicePresetXiaomi;
+
+  /// No description provided for @companionVoicePresetSiliconFlow.
+  ///
+  /// In zh, this message translates to:
+  /// **'硅基流动'**
+  String get companionVoicePresetSiliconFlow;
+
+  /// No description provided for @companionVoicePresetBailian.
+  ///
+  /// In zh, this message translates to:
+  /// **'阿里云百炼'**
+  String get companionVoicePresetBailian;
+
+  /// No description provided for @companionVoiceVoiceCandy.
+  ///
+  /// In zh, this message translates to:
+  /// **'冰糖'**
+  String get companionVoiceVoiceCandy;
+
+  /// No description provided for @companionVoiceVoiceJasmine.
+  ///
+  /// In zh, this message translates to:
+  /// **'茉莉'**
+  String get companionVoiceVoiceJasmine;
+
+  /// No description provided for @companionVoiceVoiceSoda.
+  ///
+  /// In zh, this message translates to:
+  /// **'苏打'**
+  String get companionVoiceVoiceSoda;
+
+  /// No description provided for @companionVoiceVoiceBirch.
+  ///
+  /// In zh, this message translates to:
+  /// **'白桦'**
+  String get companionVoiceVoiceBirch;
+
+  /// No description provided for @companionVoiceStyleHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。'**
+  String get companionVoiceStyleHint;
+
   /// No description provided for @companionHiveLineDecide.
   ///
   /// In zh, this message translates to:

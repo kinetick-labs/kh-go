@@ -706,7 +706,7 @@ void main() {
     });
 
     test('a full input cap leaves the next intact source pending instead of truncating it', () {
-      final long = List.filled(10000, '字').join();
+      final long = List.filled(8000, '字').join();
       for (var n = 0; n < 3; n++) {
         submit('u$n', '$n$long');
       }

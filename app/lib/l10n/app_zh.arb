@@ -6462,6 +6462,34 @@
   "companionBindSessionUnsupported": "这台主机的引擎版本太旧，先升级主机再绑定旧会话吧。",
   "companionBindSessionInUse": "这段对话正绑在另一位伙伴身上。",
   "companionBindSessionFailed": "没绑上，稍后再试一次。",
+  "companionRememberCloser": "你觉得和对方又亲近了一些",
+  "companionRememberHug": "对方刚才抱了抱你",
+  "companionRememberTease": "对方刚才连着戳你",
+  "companionRememberShake": "对方刚才摇晃手机，把你晃晕了",
+  "companionRememberPat": "对方刚才摸了摸你的头",
+  "companionRememberTail": "对方刚才碰了你的尾巴",
+  "companionRememberFace": "对方刚才戳了戳你的脸",
+  "companionRememberInviteRest": "你邀请对方陪你在海草软垫上歇一会儿，对方答应了",
+  "companionRememberSnack": "对方刚才给你吃了一块点心",
+  "companionRememberPlay": "对方刚才陪你玩了泡泡球",
+  "companionRememberRest": "对方刚才让你在海草软垫上歇一会儿",
+  "companionRememberRenamed": "对方刚给你起了新名字",
+  "companionRememberRenamedName": "对方刚给你起了新名字：{name}",
+  "@companionRememberRenamedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "companionVoicePresetXiaomi": "小米 MiMo",
+  "companionVoicePresetSiliconFlow": "硅基流动",
+  "companionVoicePresetBailian": "阿里云百炼",
+  "companionVoiceVoiceCandy": "冰糖",
+  "companionVoiceVoiceJasmine": "茉莉",
+  "companionVoiceVoiceSoda": "苏打",
+  "companionVoiceVoiceBirch": "白桦",
+  "companionVoiceStyleHint": "用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。",
   "companionHiveLineDecide": "「{room}」那边等你拿个主意：{question}",
   "@companionHiveLineDecide": {
     "placeholders": {
