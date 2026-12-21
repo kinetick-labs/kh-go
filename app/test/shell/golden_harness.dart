@@ -204,6 +204,7 @@ Widget goldenApp({
   List<Override> overrides = const [],
   OnboardingPrefs? prefs,
   bool animations = false,
+  Locale? locale,
 }) {
   return ProviderScope(
     overrides: [
@@ -218,7 +219,7 @@ Widget goldenApp({
       theme: withTestFonts(buildLightTheme()),
       darkTheme: withTestFonts(buildDarkTheme()),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: const Locale('zh', 'CN'),
+      locale: locale ?? const Locale('zh', 'CN'),
       supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // Freeze breathing / spinning loops on a still frame.

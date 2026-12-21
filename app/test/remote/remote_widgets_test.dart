@@ -65,9 +65,11 @@ void main() {
     localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
   ];
 
-  Future<ProviderContainer> pump(WidgetTester tester, Widget home) async {
+  Future<ProviderContainer> pump(WidgetTester tester, Widget home, {Locale? locale}) async {
     usePhoneSurface(tester);
-    await tester.pumpWidget(goldenApp(home: home, brightness: Brightness.light, overrides: overrides()));
+    await tester.pumpWidget(
+      goldenApp(home: home, brightness: Brightness.light, overrides: overrides(), locale: locale),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     return ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
@@ -96,6 +98,17 @@ void main() {
     await frames(tester, 3);
     expect(find.text('重新登录'), findsOneWidget);
     expect(find.text('登录 KH Go Remote'), findsOneWidget);
+  });
+
+  testWidgets('English sign-in buttons localize the server-provided Zhihu name', (tester) async {
+    relay.user = null;
+    final previous = AppLocale.current;
+    AppLocale.use(AppLocale.en);
+    addTearDown(() => AppLocale.use(previous));
+    await pump(tester, const RemoteScreen(), locale: AppLocale.en);
+    await frames(tester, 3);
+    expect(find.text('Continue with Zhihu'), findsOneWidget);
+    expect(find.text('Continue with 知乎'), findsNothing);
   });
 
   testWidgets('no third-party web remote console entry is offered', (tester) async {

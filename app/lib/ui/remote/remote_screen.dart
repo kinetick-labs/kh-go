@@ -253,7 +253,7 @@ class _AccountCard extends ConsumerWidget {
       subtitle: Text(
         [
           'DSH Remote',
-          if (user.provider case final p?) _providerName(p),
+          if (user.provider case final p?) _providerName(l10n, p),
           // A self-hosted server is worth naming; the official one goes without.
           if (account.server.isNotEmpty && account.server != 'dsh.r2049.cn') account.server,
         ].join(' · '),
@@ -267,11 +267,11 @@ class _AccountCard extends ConsumerWidget {
     );
   }
 
-  static String _providerName(String p) => switch (p) {
+  static String _providerName(L10n l10n, String p) => switch (p) {
     'github' => 'GitHub',
-    'zhihu' => appL10n.brandZhihu,
+    'zhihu' => l10n.brandZhihu,
     'google' => 'Google',
-    'password' => appL10n.remoteEmail,
+    'password' => l10n.remoteEmail,
     _ => p,
   };
 
@@ -803,6 +803,13 @@ class _LoginCard extends ConsumerWidget {
   }
 }
 
+/// The provider name in the UI language; the Server's discovery payload
+/// names Zhihu in Chinese regardless of the app language.
+String _providerLabel(L10n l10n, RelayAuthProvider provider) => switch (provider.id) {
+  'zhihu' => l10n.brandZhihu,
+  _ => provider.displayName,
+};
+
 /// One button per sign-in provider: the first (GitHub, see
 /// [_orderedProviders]) is the page's filled action, the rest stay tonal.
 List<Widget> _signInButtons(
@@ -823,13 +830,13 @@ List<Widget> _signInButtons(
         FilledButton.icon(
           onPressed: tap(provider),
           icon: icon,
-          label: Text(l10n.remoteSignInWithProvider(provider.displayName)),
+          label: Text(l10n.remoteSignInWithProvider(_providerLabel(l10n, provider))),
         )
       else
         FilledButton.tonalIcon(
           onPressed: tap(provider),
           icon: icon,
-          label: Text(l10n.remoteSignInWithProvider(provider.displayName)),
+          label: Text(l10n.remoteSignInWithProvider(_providerLabel(l10n, provider))),
         ),
     ],
   ];

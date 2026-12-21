@@ -1,5 +1,19 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.4 · 2026-12-21
+
+A KH Go beta fixing the Zhihu sign-in label in the English Remote host screen.
+
+#### Highlights
+
+- **Localize the Zhihu sign-in button.** The server's provider list names Zhihu in Chinese; the English sign-in button now uses the app's localized `Zhihu` name instead of `知乎`.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.4-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.3 · 2026-12-21
 
 A KH Go beta cleaning up onboarding branding and removing the third-party web remote console.
