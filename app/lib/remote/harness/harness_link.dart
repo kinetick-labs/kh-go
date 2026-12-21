@@ -21,15 +21,13 @@ class HarnessHostLink implements HostLink {
   HarnessHostLink({
     required this.baseUri,
     required this.connectionKey,
-    required Future<DshCookie?> Function() loadCookie,
+    required this.loadCookie,
     this.name = '',
     HarnessClientConnector? connectClient,
     Stream<void>? kicks,
     Backoff? backoff,
     this.retryFirstOpen = true,
-  }) : // ignore: prefer_initializing_formals
-       _loadCookie = loadCookie,
-       _connectClient = connectClient ?? _defaultConnector,
+  }) : _connectClient = connectClient ?? _defaultConnector,
        _backoff = backoff ?? Backoff() {
     _kickSub = kicks?.listen((_) => kick());
   }
@@ -38,7 +36,7 @@ class HarnessHostLink implements HostLink {
 
   /// Changes when the saved address changes; [hostLinkProvider] keys on it.
   final String connectionKey;
-  final Future<DshCookie?> Function() _loadCookie;
+  final Future<DshCookie?> Function() loadCookie;
   final HarnessClientConnector _connectClient;
   final Backoff _backoff;
   final bool retryFirstOpen;
@@ -120,7 +118,7 @@ class HarnessHostLink implements HostLink {
 
   Future<DshClient> _connectOnce() async {
     _emit(const HostLinkStatus(HostLinkPhase.connecting, step: HostLinkStep.connect));
-    final cookie = await _loadCookie();
+    final cookie = await loadCookie();
     _checkOpen();
     if (cookie == null) {
       throw HostLinkError(HostLinkErrorKind.notLoggedIn, appL10n.remoteHarnessLoginExpired);

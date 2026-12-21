@@ -14,7 +14,10 @@ HttpOverrides? _http;
 
 void _freshBinding() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  HttpOverrides.global = _http ??= _WidgetTestHttp(HttpOverrides.current!);
+  final current = HttpOverrides.current;
+  if (current != null) {
+    HttpOverrides.global = _http ??= _WidgetTestHttp(current);
+  }
   binding.platformDispatcher.clearAllTestValues();
   for (final view in binding.platformDispatcher.views) {
     view.reset();

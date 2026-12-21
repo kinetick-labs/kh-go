@@ -376,7 +376,7 @@ class _HarnessSection extends ConsumerWidget {
           key: const ValueKey('add-harness-host'),
           icon: AppIcons.add,
           tinted: false,
-          title: l10n.remoteHarnessAdd,
+          spot: Spots.addHarnessHost,
           subtitle: hosts.isEmpty ? l10n.remoteHarnessEmpty : null,
           onTap: () => Navigator.of(context).push(HarnessHostFormPage.route()),
         ),
