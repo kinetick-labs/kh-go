@@ -1331,8 +1331,9 @@ extension AgentBackendsApi on DshClient {
   /// Local routing capability. A remote Host plugin may still refuse the
   /// formal endpoints until its allowlist is upgraded.
   bool get canReachAgentBackends =>
-      carrier is DshHttpCarrier ||
-      (supportsEndpoint(agentBackendsCallEndpoint) && supportsEndpoint(agentBackendsWatchEndpoint));
+      externalAgentsEnabled &&
+      (carrier is DshHttpCarrier ||
+          (supportsEndpoint(agentBackendsCallEndpoint) && supportsEndpoint(agentBackendsWatchEndpoint)));
 
   /// [only]: detect just these backends (the rest keep what the Host last
   /// found); empty detects none, which is how to read [AgentBackendsSnapshot.live]
@@ -1445,11 +1446,20 @@ extension AgentBackendsApi on DshClient {
   }
 
   AgentChannel openAgentChannel({HiveNode? node}) {
+    if (!externalAgentsEnabled) {
+      return AgentChannel(() async => throw const DshRemoteException(
+            'agent-backends/unsupported',
+            'This connection cannot reach agent backends',
+          ));
+    }
     if (carrier is! DshHttpCarrier && canReachAgentBackends) return AgentChannel._viaRemote(this, node: node);
     return AgentChannel(() async => (await _agentConnection()).connectWebSocket(agentBackendsChannelPath), node: node);
   }
 
   Future<DshConnection> _agentConnection() async {
+    if (!externalAgentsEnabled) {
+      throw const DshRemoteException('agent-backends/unsupported', 'This connection cannot reach agent backends');
+    }
     if (await agentHost?.call() case final host?) return host;
     final carrier = this.carrier;
     if (carrier is! DshHttpCarrier) {

@@ -174,6 +174,9 @@ class HarnessHostLink implements HostLink {
   }
 
   void _publish(DshClient client) {
+    // KH speaks session/preset APIs directly; it does not expose KH Go's
+    // external agent backend API.
+    client.externalAgentsEnabled = false;
     final old = _client;
     _client = client;
     if (old != null && !identical(old, client)) {
