@@ -22,7 +22,9 @@ This file is the contract for the fork. If a rebase conflicts with it, the rule 
 | `app/lib/ui/onboarding/welcome_page.dart` | First-run usage notice removed. |
 | `app/lib/ui/shell/root_gate.dart` | The legacy wrapper remains for source compatibility, but `UsageBuild.active = false` makes it return its child; it cannot open usage settings. |
 | `app/lib/ui/settings/index/spots.dart` | Usage-stats and chat-log-upload entries removed from settings search. |
-| `app/lib/update/update_config.dart` | `updateRepo = kinetick-labs/kh-go`; mirror, beta origin and public accelerators empty. |
+| `app/lib/update/update_config.dart` | `updateRepo = kinetick-labs/kh-go`; mirror, beta origin and public accelerators empty. Metadata comes from the GitHub release list (`releases?per_page=30`), not `releases/latest`: GitHub's "latest" skips prereleases and every KH Go release is one. |
+| `app/lib/update/release.dart` | Reads the release list (highest version wins, prereleases included) and `kh-go-…` asset names as well as the upstream `dsh-go-…` ones. |
+| `app/lib/ui/settings/about_page.dart` | The upstream author's section (name, personal website, Bilibili, X, GitHub) and its 10-knock easter egg entry are removed; `easter_egg_sheet.dart` (boarding pass, keepsake cabinet) is deleted with them. The keepsake/stargazer state stays for the Workshop and Companion badges. |
 | `app/lib/state/update_state.dart` | `autoCheck` defaults to false. |
 
 The upstream usage accounting code and its unit tests remain for now (the tests force `UsageBuild.active = true`), but production never activates it and there is no UI entry point. The Android `UsagePlugin` channel remains registered only because the update metadata path reads device facts; it does not send anything by itself.
@@ -70,3 +72,5 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 ## Licence and branding
 
 The code is AGPL-3.0. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy), source <https://github.com/ccch1mneyyy/dsh-Go>. The upstream `ASSETS.md` says the KH Go name, logo and mascots are outside the AGPL; KH Go renames the product but still ships upstream artwork. Replace the artwork before any public distribution that relies on this fork's own branding.
+
+AGPL-3.0 requires keeping the licence and copyright notices in the source and marking modified files (§5a); it asks for no in-app credit. The upstream README additionally *requests* crediting the repository and the original author in the README, the About screen and the release page, and states those requests are "not additional restrictions on AGPL-3.0". This fork keeps `LICENSE`, `THIRD_PARTY_NOTICES.md`, `ASSETS.md`, the upstream attribution in the README and this file, and drops the About-screen author block.

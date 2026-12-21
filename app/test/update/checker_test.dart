@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:dsh_app/update/checker.dart';
+import 'package:dsh_app/update/release.dart';
 import 'package:dsh_app/update/update_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +13,7 @@ const _mirrors = [
   UpdateMirror(id: 'm2', label: 'mirror-two.example', prefix: 'https://mirror-two.example/'),
 ];
 
-const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
+const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases?per_page=30';
 const _manifest = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';
 const _m1 = 'https://mirror-one.example/$_manifest';
 const _m2 = 'https://mirror-two.example/$_manifest';
@@ -188,6 +191,33 @@ void main() {
       ).check();
       expect((result as CheckFailed).failure, CheckFailure.network);
       expect(http.urls, hasLength(4));
+    });
+
+    test('prerelease-only repository: the manifest 404s, the release list answers', () async {
+      final json = jsonDecode(fixture('github_release.json')) as Map<String, Object?>;
+      final beta = {
+        ...json,
+        'tag_name': 'v1.3.0-beta.2',
+        'name': 'KH Go 1.3.0-beta.2',
+        'prerelease': true,
+        'assets': [
+          for (final asset in (json['assets']! as List))
+            {
+              ...(asset as Map<String, Object?>),
+              'name': (asset['name'] as String).replaceFirst('dsh-go-1.2.0', 'kh-go-1.3.0-beta.2'),
+            },
+        ],
+      };
+      final http = FakeHttp({
+        _manifest: (_, _) => textResponse('{"message":"Not Found"}', status: 404),
+        _api: (_, _) => textResponse(jsonEncode([beta])),
+      });
+      final result = await UpdateChecker(http: http, sources: const UpdateSources()).check();
+      expect(result, isA<CheckFound>());
+      final found = result as CheckFound;
+      expect(found.endpoint.id, 'api');
+      expect(found.release.version.toString(), '1.3.0-beta.2');
+      expect(found.release.apkFor(ApkFlavor.arm64)?.name, 'kh-go-1.3.0-beta.2-arm64.apk');
     });
 
     test('a 403 without the rate-limit header is not called rate limiting', () async {

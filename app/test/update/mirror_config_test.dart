@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
+const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases?per_page=30';
 const _apk = 'dsh-go-0.9.0-arm64.apk';
 const _githubApk = 'https://github.com/kinetick-labs/kh-go/releases/download/v0.9.0/$_apk';
 const _manifest = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';

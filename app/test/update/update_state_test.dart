@@ -17,7 +17,7 @@ import 'support.dart';
 
 const _m1 = UpdateMirror(id: 'm1', label: 'mirror-one.example', prefix: 'https://mirror-one.example/');
 const _sources = UpdateSources(mirrors: [UpdateMirror.github, _m1]);
-const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases/latest';
+const _api = 'https://api.github.com/repos/kinetick-labs/kh-go/releases?per_page=30';
 const _manifest = 'https://github.com/kinetick-labs/kh-go/releases/latest/download/update.json';
 const _apkUrl = 'https://github.com/kinetick-labs/kh-go/releases/download/v1.2.0/dsh-go-1.2.0-arm64.apk';
 

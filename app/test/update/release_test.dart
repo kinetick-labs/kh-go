@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
-  group('GitHub releases/latest', () {
+  group('GitHub release', () {
     final release = parseGithubRelease(jsonDecode(fixture('github_release.json')));
 
     test('version, notes, page, date', () {
@@ -55,6 +55,40 @@ void main() {
       // GitHub's 404 body.
       expect(() => parseGithubRelease({'message': 'Not Found', 'status': '404'}), throwsFormatException);
     });
+
+    test('the releases list picks the highest version, prereleases included', () {
+      final json = jsonDecode(fixture('github_release.json')) as Map<String, Object?>;
+      Map<String, Object?> tagged(String tag) => {...json, 'tag_name': tag};
+      final list = [
+        tagged('v1.11.2-beta.9'),
+        {...tagged('v1.11.2-beta.11'), 'prerelease': true},
+        tagged('v1.11.1'),
+        {...tagged('v9.9.9'), 'draft': true},
+        tagged('nightly'),
+      ];
+      final release = parseGithubRelease(list);
+      expect(release.version.name, '1.11.2-beta.11');
+      expect(release.tag, 'v1.11.2-beta.11');
+      // A list with nothing usable is refused like a single bad object.
+      expect(() => parseGithubRelease([{'tag_name': 'nightly'}]), throwsFormatException);
+      expect(() => parseGithubRelease([{'message': 'Not Found'}]), throwsFormatException);
+    });
+
+    test('fork asset names (kh-go-) parse like the upstream ones', () {
+      final json = jsonDecode(fixture('github_release.json')) as Map<String, Object?>;
+      json['tag_name'] = 'v1.11.2-beta.11';
+      json['assets'] = [
+        for (final asset in (json['assets']! as List))
+          {
+            ...(asset as Map<String, Object?>),
+            'name': (asset['name'] as String).replaceFirst('dsh-go-1.2.0', 'kh-go-1.11.2-beta.11'),
+          },
+      ];
+      final release = parseGithubRelease(json);
+      expect(release.apkFor(ApkFlavor.arm64)?.name, 'kh-go-1.11.2-beta.11-arm64.apk');
+      expect(release.apkFor(ApkFlavor.x64)?.name, 'kh-go-1.11.2-beta.11-x64.apk');
+      expect(release.checksumsUrl, isNotNull);
+    });
   });
 
   group('update.json', () {
@@ -84,7 +118,7 @@ void main() {
       expect(release.tag, 'v1.3.0');
       expect(release.apkFor(ApkFlavor.arm64)!.url.toString(), 'https://update.example.com/dsh/files/a.apk');
       expect(release.apkFor(ApkFlavor.arm64)!.sha256, 'a' * 64);
-      expect(release.apkFor(ApkFlavor.x64)!.name, 'dsh-go-1.3.0-x64.apk');
+      expect(release.apkFor(ApkFlavor.x64)!.name, 'kh-go-1.3.0-x64.apk');
       expect(release.apkFor(ApkFlavor.x64)!.url.host, 'cdn.example.com');
       expect(release.apks, hasLength(2));
     });
@@ -125,8 +159,8 @@ void main() {
   group('names and checksums', () {
     test('asset name follows the convention, without the build number', () {
       final version = AppVersion.tryParse('1.3.0-beta.2+40')!;
-      expect(apkAssetName(version, ApkFlavor.arm64), 'dsh-go-1.3.0-beta.2-arm64.apk');
-      expect(apkAssetName(version, ApkFlavor.x64), 'dsh-go-1.3.0-beta.2-x64.apk');
+      expect(apkAssetName(version, ApkFlavor.arm64), 'kh-go-1.3.0-beta.2-arm64.apk');
+      expect(apkAssetName(version, ApkFlavor.x64), 'kh-go-1.3.0-beta.2-x64.apk');
     });
 
     test('flavor from appFlavor or the native ABI', () {
