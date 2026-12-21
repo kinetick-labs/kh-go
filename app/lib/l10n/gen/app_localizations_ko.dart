@@ -26593,6 +26593,9 @@ class L10nKo extends L10n {
   String get searchKwAddSshHost => 'SSH,호스트 추가,컴퓨터 연결,ssh';
 
   @override
+  String get searchKwAddHarnessHost => 'Harness,Kinetick Harness,직접 연결,호스트 추가';
+
+  @override
   String get searchKwRemoteAutoConnect => '자동 연결,시작 시 연결,auto connect';
 
   @override

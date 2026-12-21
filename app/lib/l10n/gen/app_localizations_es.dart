@@ -28080,6 +28080,9 @@ class L10nEs extends L10n {
   String get searchKwAddSshHost => 'SSH,agregar host,conectar equipo';
 
   @override
+  String get searchKwAddHarnessHost => 'Harness,Kinetick Harness,directo,agregar host';
+
+  @override
   String get searchKwRemoteAutoConnect => 'conexión automática,conectar al iniciar';
 
   @override

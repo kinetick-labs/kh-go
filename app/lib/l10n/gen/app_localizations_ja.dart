@@ -26544,6 +26544,9 @@ class L10nJa extends L10n {
   String get searchKwAddSshHost => 'SSH,ホスト追加,PC接続';
 
   @override
+  String get searchKwAddHarnessHost => 'Harness,Kinetick Harness,直接接続,ホスト追加';
+
+  @override
   String get searchKwRemoteAutoConnect => '自動接続,起動時に接続';
 
   @override

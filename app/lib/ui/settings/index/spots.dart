@@ -1299,6 +1299,7 @@ abstract final class Spots {
     'add-harness-host',
     page: SettingsPageId.remote,
     title: (l) => l.remoteHarnessAdd,
+    keywords: (l) => l.searchKwAddHarnessHost,
     freq: Freq.medium,
   );
   static final remoteAutoConnect = SettingSpot(

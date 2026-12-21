@@ -28872,6 +28872,9 @@ class L10nRu extends L10n {
   String get searchKwAddSshHost => 'SSH,добавить хост,подключить компьютер';
 
   @override
+  String get searchKwAddHarnessHost => 'Harness,Kinetick Harness,напрямую,добавить хост';
+
+  @override
   String get searchKwRemoteAutoConnect => 'автоподключение,при запуске';
 
   @override

@@ -48431,6 +48431,12 @@ abstract class L10n {
   /// **'SSH,添加主机,连接电脑'**
   String get searchKwAddSshHost;
 
+  /// No description provided for @searchKwAddHarnessHost.
+  ///
+  /// In zh, this message translates to:
+  /// **'Harness,Kinetick Harness,直连,添加主机'**
+  String get searchKwAddHarnessHost;
+
   /// No description provided for @searchKwRemoteAutoConnect.
   ///
   /// In zh, this message translates to:

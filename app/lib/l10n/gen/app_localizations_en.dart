@@ -27719,6 +27719,9 @@ class L10nEn extends L10n {
   String get searchKwAddSshHost => 'ssh,add host,connect computer';
 
   @override
+  String get searchKwAddHarnessHost => 'harness,kinetick harness,direct,add host';
+
+  @override
   String get searchKwRemoteAutoConnect => 'auto connect,on launch';
 
   @override
