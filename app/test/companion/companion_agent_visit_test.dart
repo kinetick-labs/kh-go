@@ -5535,7 +5535,7 @@ void main() {
     await visit.attachment.submit('你最后说的是什么？');
     final body = visit.requests.single;
     final events = _context(body)['events']! as List;
-    expect(events.single['detail'], endsWith('…」'));
+    expect(events.single['detail'], endsWith('…"'));
     expect(jsonEncode(body['messages']), contains(said));
   });
 
