@@ -1,5 +1,20 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.6 · 2026-12-21
+
+A KH Go beta allowing direct Kinetick Harness connections over HTTP on Tailscale/CGNAT addresses.
+
+#### Highlights
+
+- **Accept private overlay addresses.** `http://100.64.0.0/10` addresses (Tailscale and similar CGNAT overlays) are now treated as private networks for direct Kinetick Harness hosts, alongside loopback, RFC 1918, link-local and `.local` names. Public addresses still require HTTPS.
+- **Verified against a live Kinetick Harness instance.** The login-link exchange, WebSocket connection, session listing and model catalog were exercised end-to-end against the Spark Kinetick Harness web server.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.6-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.5 · 2026-12-21
 
 A KH Go beta replacing the hosted DSH Remote relay with direct Kinetick Harness connections.
