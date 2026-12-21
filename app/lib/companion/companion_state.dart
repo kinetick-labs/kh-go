@@ -759,6 +759,13 @@ enum CompanionMode {
   full,
 }
 
+/// What the interface calls the bundled character in [localeName]. Her pack
+/// stores the Chinese name; outside Chinese display the English name.
+String companionDisplayName(String? name, {String localeName = 'en'}) {
+  if (name == '鲸鱼娘' && !localeName.startsWith('zh')) return 'Whale Girl';
+  return name ?? '';
+}
+
 const _modeKey = 'companion_mode';
 
 /// The person's pick; null until they make one.

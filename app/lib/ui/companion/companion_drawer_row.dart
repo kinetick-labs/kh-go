@@ -55,7 +55,7 @@ class CompanionDrawerRow extends ConsumerWidget {
     final status = ref.watch(companionResidencyProvider);
     final here = status.available && status.enabled && status.running;
     final reminder = ref.watch(companionNextReminderProvider).value;
-    final title = name ?? l10n.companionTitle;
+    final title = name == null ? l10n.companionTitle : companionDisplayName(name, localeName: l10n.localeName);
     final note = switch (reminder) {
       final due? => _reminderText(context, DateTime.fromMillisecondsSinceEpoch(due)),
       _ when here => l10n.companionDrawerHere,

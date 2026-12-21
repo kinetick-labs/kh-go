@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../l10n/l10n.dart';
 import '../pets/overlay_channel.dart';
@@ -23,7 +24,7 @@ import 'companion_moves.dart';
 import 'companion_reply.dart';
 import 'companion_residency.dart';
 import 'companion_screen_observer.dart';
-import 'companion_state.dart' show companionNameProvider;
+import 'companion_state.dart' show companionDisplayName, companionNameProvider;
 import 'companion_voice.dart';
 import 'companion_voice_source.dart' show CompanionVoiceSource;
 
@@ -105,7 +106,13 @@ class CompanionAlwaysOnOwner {
   /// The name the person gave her, as the room shows it; else the pack's own.
   String? _givenName;
   String? _packName;
-  String get _name => _givenName ?? _packName ?? 'Companion';
+  String get _name {
+    final raw = _givenName ?? _packName;
+    if (raw == null) return 'Companion';
+    final locale = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final shown = companionDisplayName(raw, localeName: locale);
+    return shown.isEmpty ? 'Companion' : shown;
+  }
   String? _reply;
   String? _sentText;
   String? _sentWords;
