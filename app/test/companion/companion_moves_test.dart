@@ -22,6 +22,15 @@ void main() {
     expect(companionMoveLabel('07'), '07');
   });
 
+  test('built-in Chinese model labels display in English outside the Chinese locale', () {
+    expect(companionMoveDisplayLabel('04 脸红'), 'Blush');
+    expect(companionMoveDisplayLabel('03 脸黑'), 'Gloomy');
+    expect(companionMoveDisplayLabel('01 口型切换'), 'Mouth toggle');
+    expect(companionMoveDisplayLabel('11 尾巴消失'), 'Hide tail');
+    expect(companionMoveDisplayLabel('04 脸红', localeName: 'zh'), '脸红');
+    expect(companionMoveDisplayLabel('TapBody'), 'TapBody');
+  });
+
   test('what the stage reports, with anything odd left out', () {
     final info = CompanionModelInfo.fromMessage({
       'expressions': ['04 脸红', 3, '', null],

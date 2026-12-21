@@ -1472,11 +1472,16 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   }
 
   /// Her name: the one the person gave her, else her pack's, else just "her".
-  String _name(L10n l10n) => ref.read(companionNameProvider) ?? _character.name ?? l10n.companionDefaultName;
+  String _name(L10n l10n) => _displayName(l10n, ref.read(companionNameProvider) ?? _character.name);
+
+  String _displayName(L10n l10n, String? name) {
+    final resolved = name ?? l10n.companionDefaultName;
+    return resolved == '鲸鱼娘' && !l10n.localeName.startsWith('zh') ? 'Whale Girl' : resolved;
+  }
 
   /// Introducing herself, by the name she goes by (if she has one).
   String _firstHello(L10n l10n) => switch (ref.read(companionNameProvider) ?? _character.name) {
-    final name? => l10n.companionGreetFirst(name),
+    final name? => l10n.companionGreetFirst(_displayName(l10n, name)),
     null => l10n.companionGreetFirstNameless,
   };
 
@@ -1700,15 +1705,19 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
               setSheet(() {});
             }
 
-            Widget row(CompanionMove move) => SettingsTile(
+            Widget row(CompanionMove move) {
+              final base = companionMoveLabel(move.raw);
+              final shownRaw = companionMoveDisplayLabel(move.raw, localeName: l10n.localeName);
+              final shownLabel = move.label == base ? shownRaw : move.label;
+              return SettingsTile(
               tinted: false,
-              title: move.label,
-              subtitle: move.label == move.raw ? null : move.raw,
+              title: shownLabel,
+              subtitle: move.label == base ? null : (l10n.localeName.startsWith('zh') ? move.raw : shownRaw),
               chevron: false,
               onTap: () async {
                 final label = await showAppDialog<String>(
                   context: sheet,
-                  builder: (_) => _LabelDialog(initial: move.label, hint: companionMoveLabel(move.raw)),
+                  builder: (_) => _LabelDialog(initial: shownLabel, hint: shownRaw),
                 );
                 if (label != null && label.trim().isNotEmpty) change(move.copyWith(label: label.trim()));
               },
@@ -1729,6 +1738,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                 ],
               ),
             );
+            }
 
             return SafeArea(
               top: false,
@@ -3942,7 +3952,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       }
     }
     return CompanionPanelHeader(
-      name: ref.read(companionNameProvider) ?? _character.name ?? l10n.companionTitle,
+      name: _name(l10n),
       mode: '${l10n.companionMenuMode} · ${_light ? l10n.companionModeLight : l10n.companionModeFull}',
       cover: activeCover,
       bondTitle: _affinityCharacter == null ? null : l10n.companionBondTitle,
@@ -4051,7 +4061,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
           for (final entry in _roster)
             CompanionRosterRow(
               key: ValueKey('roster-${entry.key}-${_rosterLoads.value}'),
-              name: entry.active ? _name(l10n) : entry.character.name ?? l10n.companionDefaultName,
+              name: entry.active ? _name(l10n) : _displayName(l10n, entry.character.name),
               active: entry.active,
               cover: entry.cover,
               subtitle: entry.active ? l10n.companionRosterHere : entry.character.author,
@@ -5048,7 +5058,7 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         action();
       }, tiles: false);
       return AppPage(
-        title: ref.read(companionNameProvider) ?? _character.name ?? l10n.companionTitle,
+        title: _name(l10n),
         hero: _panelHeader(l10n),
         slivers: [
           SliverList.list(children: FadeInList.wrap(groups)),
