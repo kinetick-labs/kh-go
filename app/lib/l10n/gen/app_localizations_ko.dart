@@ -24708,9 +24708,6 @@ class L10nKo extends L10n {
   String get remoteRestoreServer => '기본 서버 dsh.r2049.cn 복원';
 
   @override
-  String get remoteConsole => '원격 콘솔';
-
-  @override
   String get remoteHostsIntro => '컴퓨터나 서버의 KH Go를 휴대폰에서 이어서 사용하세요';
 
   @override
@@ -24724,12 +24721,6 @@ class L10nKo extends L10n {
 
   @override
   String get remoteSshDirect => '타사 서버를 거치지 않아요';
-
-  @override
-  String get remoteWebConsole => '웹 원격 콘솔';
-
-  @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · 타사 페이지';
 
   @override
   String remoteActiveHost(String name) {

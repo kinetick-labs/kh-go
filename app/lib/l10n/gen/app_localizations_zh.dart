@@ -24592,9 +24592,6 @@ class L10nZh extends L10n {
   String get remoteRestoreServer => '改回默认服务器 dsh.r2049.cn';
 
   @override
-  String get remoteConsole => '远程控制台';
-
-  @override
   String get remoteHostsIntro => '在手机上接着用电脑或服务器上的 KH Go';
 
   @override
@@ -24608,12 +24605,6 @@ class L10nZh extends L10n {
 
   @override
   String get remoteSshDirect => '不经过第三方服务器';
-
-  @override
-  String get remoteWebConsole => '网页版远程控制台';
-
-  @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · 第三方页面';
 
   @override
   String remoteActiveHost(String name) {

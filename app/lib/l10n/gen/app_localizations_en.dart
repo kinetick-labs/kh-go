@@ -25726,9 +25726,6 @@ class L10nEn extends L10n {
   String get remoteRestoreServer => 'Restore default server dsh.r2049.cn';
 
   @override
-  String get remoteConsole => 'Remote console';
-
-  @override
   String get remoteHostsIntro => 'Keep using KH Go from your computer or server on your phone';
 
   @override
@@ -25742,12 +25739,6 @@ class L10nEn extends L10n {
 
   @override
   String get remoteSshDirect => 'No third-party server';
-
-  @override
-  String get remoteWebConsole => 'Web remote console';
-
-  @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · Third-party page';
 
   @override
   String remoteActiveHost(String name) {

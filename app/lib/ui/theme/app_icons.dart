@@ -259,7 +259,6 @@ abstract final class AppIcons {
   static const pathLan = DshGlyphs.broadcast;
   static const pathDirect = DshGlyphs.link;
   static const pathRelay = DshGlyphs.cloud;
-  static const webConsole = DshGlyphs.globe;
   static const checkUpdate = DshGlyphs.arrowCircleUp;
   static const autoUpdate = DshGlyphs.clockClockwise;
 
@@ -357,6 +356,7 @@ abstract final class AppIcons {
   static const subagents = DshGlyphs.treeStructure;
   static const workflow = DshGlyphs.flowArrow;
   static const todo = DshGlyphs.listChecks;
+
   /// DSH 0.3 时间线: the agent's task tree for a long task (dock bar, sheet).
   static const timeline = DshGlyphs.treeStructure;
   static const goal = DshGlyphs.flag;

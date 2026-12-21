@@ -98,6 +98,13 @@ void main() {
     expect(find.text('登录 KH Go Remote'), findsOneWidget);
   });
 
+  testWidgets('no third-party web remote console entry is offered', (tester) async {
+    await pump(tester, const RemoteScreen());
+    await frames(tester, 3);
+    expect(find.text('网页版远程控制台'), findsNothing);
+    expect(find.textContaining('dsh.r2049.cn · 第三方页面'), findsNothing);
+  });
+
   testWidgets('signed-out card offers one button per sign-in provider, GitHub first', (tester) async {
     relay.user = null;
     await pump(tester, const RemoteScreen());

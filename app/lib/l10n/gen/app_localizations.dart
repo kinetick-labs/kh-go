@@ -44939,12 +44939,6 @@ abstract class L10n {
   /// **'改回默认服务器 dsh.r2049.cn'**
   String get remoteRestoreServer;
 
-  /// No description provided for @remoteConsole.
-  ///
-  /// In zh, this message translates to:
-  /// **'远程控制台'**
-  String get remoteConsole;
-
   /// No description provided for @remoteHostsIntro.
   ///
   /// In zh, this message translates to:
@@ -44974,18 +44968,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'不经过第三方服务器'**
   String get remoteSshDirect;
-
-  /// No description provided for @remoteWebConsole.
-  ///
-  /// In zh, this message translates to:
-  /// **'网页版远程控制台'**
-  String get remoteWebConsole;
-
-  /// No description provided for @remoteWebConsoleProvider.
-  ///
-  /// In zh, this message translates to:
-  /// **'dsh.r2049.cn · 第三方页面'**
-  String get remoteWebConsoleProvider;
 
   /// No description provided for @remoteActiveHost.
   ///

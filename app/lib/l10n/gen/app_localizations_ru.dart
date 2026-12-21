@@ -26825,9 +26825,6 @@ class L10nRu extends L10n {
   String get remoteRestoreServer => 'Вернуть сервер по умолчанию dsh.r2049.cn';
 
   @override
-  String get remoteConsole => 'Удалённая консоль';
-
-  @override
   String get remoteHostsIntro => 'Продолжайте работать с KH Go на компьютере или сервере прямо с телефона';
 
   @override
@@ -26841,12 +26838,6 @@ class L10nRu extends L10n {
 
   @override
   String get remoteSshDirect => 'Без сторонних серверов';
-
-  @override
-  String get remoteWebConsole => 'Веб-консоль удалённого доступа';
-
-  @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · Сторонняя страница';
 
   @override
   String remoteActiveHost(String name) {

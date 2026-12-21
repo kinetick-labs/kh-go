@@ -24660,9 +24660,6 @@ class L10nJa extends L10n {
   String get remoteRestoreServer => 'デフォルトサーバー dsh.r2049.cn に戻す';
 
   @override
-  String get remoteConsole => 'リモートコンソール';
-
-  @override
   String get remoteHostsIntro => 'パソコンやサーバー上の KH Go をスマホからそのまま使えます';
 
   @override
@@ -24676,12 +24673,6 @@ class L10nJa extends L10n {
 
   @override
   String get remoteSshDirect => 'サードパーティサーバーを経由しない';
-
-  @override
-  String get remoteWebConsole => 'Web リモートコンソール';
-
-  @override
-  String get remoteWebConsoleProvider => 'dsh.r2049.cn · サードパーティページ';
 
   @override
   String remoteActiveHost(String name) {
