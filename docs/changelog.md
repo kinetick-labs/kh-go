@@ -1,5 +1,21 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.11 · 2026-12-21
+
+A KH Go beta that keeps direct Kinetick Harness sessions and presets without calling KH Go's external agent backend API.
+
+#### Highlights
+
+- **Direct KH connections stay session-only.** A direct Kinetick Harness host no longer triggers KH Go's external `/dsh-go/v1/agent-backends` API.
+- **KH sessions and presets remain available.** `session/create` with `agentPreset` and `agentPresets/list` continue to work.
+- **Regression coverage.** Tests verify both the RPC carrier and the real HTTP transport, including that no agent-backend request is sent.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.11-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.6 · 2026-12-21
 
 A KH Go beta allowing direct Kinetick Harness connections over HTTP on Tailscale/CGNAT addresses.
