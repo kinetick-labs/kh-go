@@ -9,6 +9,7 @@ import '../../runtime/local_footprint.dart';
 import '../../runtime/runtime_state.dart';
 import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
+import '../../state/harness_hosts_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/slim_mode_state.dart';
 import '../common/app_sheet.dart';
@@ -77,6 +78,7 @@ class HostChip extends ConsumerWidget {
 /// page.
 Future<void> showHostSheet(BuildContext context, {required VoidCallback onManage}) {
   unawaited(ProviderScope.containerOf(context, listen: false).read(hostsProvider.notifier).ready);
+  unawaited(ProviderScope.containerOf(context, listen: false).read(harnessHostsProvider.notifier).ready);
   return showAppSheet<void>(context, isScrollControlled: true, builder: (sheet) => HostSheet(onManage: onManage));
 }
 
@@ -91,9 +93,8 @@ class HostSheet extends ConsumerWidget {
     final active = ref.watch(activeHostProvider);
     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
     final computers = ref.watch(computersProvider.select((s) => s.computers));
+    final harnessHosts = ref.watch(harnessHostsProvider.select((s) => s.hosts));
     final onThisComputer = ref.watch(thisHostPlaceProvider) != null;
-    final account = ref.watch(relayAccountProvider).value;
-    final relayHosts = account?.signedIn == true ? account!.hosts : const <RelayHost>[];
     final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
 
     Future<void> pick(HostRef host) async {
@@ -162,27 +163,16 @@ class HostSheet extends ConsumerWidget {
                       active: active == HostRef.ssh(h.id),
                       onTap: () => pick(HostRef.ssh(h.id)),
                     ),
-                  for (final h in relayHosts)
+                  for (final h in harnessHosts)
                     _HostRow(
-                      host: HostRef.relay(h.id, name: h.name),
+                      host: HostRef.computer(h.id),
                       title: h.name,
-                      subtitle: h.platform == null
-                          ? l10n.remoteRemoteLabel
-                          : l10n.remoteRemotePlatform(RelayHost.platformLabel(h.platform!)),
-                      active: active == HostRef.relay(h.id),
-                      relay: h,
-                      onTap: () => pick(HostRef.relay(h.id, name: h.name)),
+                      subtitle: h.url,
+                      active: active == HostRef.computer(h.id),
+                      onTap: () => pick(HostRef.computer(h.id)),
                     ),
                 ],
               ),
-              if (relayHosts.length > 1)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset + 8, 0, SheetTitleBar.inset + 8, 12),
-                  child: Text(
-                    l10n.remoteRelaySwitchWarning,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary),
-                  ),
-                ),
               const AgentBackendSection(),
               SheetGroup(
                 margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
@@ -204,12 +194,12 @@ class HostSheet extends ConsumerWidget {
                       },
                     ),
                   SettingsTile(
-                    icon: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty ? AppIcons.add : AppIcons.configure,
+                    icon: ssh.isEmpty && harnessHosts.isEmpty && computers.isEmpty ? AppIcons.add : AppIcons.configure,
                     tinted: false,
-                    title: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty
+                    title: ssh.isEmpty && harnessHosts.isEmpty && computers.isEmpty
                         ? l10n.remoteConnectComputer
                         : l10n.remoteManageHosts,
-                    subtitle: ssh.isEmpty && relayHosts.isEmpty && computers.isEmpty
+                    subtitle: ssh.isEmpty && harnessHosts.isEmpty && computers.isEmpty
                         ? l10n.remoteConnectionMethods
                         : null,
                     onTap: () {
@@ -235,7 +225,6 @@ class _HostRow extends ConsumerWidget {
     required this.subtitle,
     required this.active,
     required this.onTap,
-    this.relay,
   });
 
   final HostRef host;
@@ -243,7 +232,6 @@ class _HostRow extends ConsumerWidget {
   final String subtitle;
   final bool active;
   final VoidCallback onTap;
-  final RelayHost? relay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -251,11 +239,7 @@ class _HostRow extends ConsumerWidget {
     // Live state for 本机 and the active remote host; presence for relay
     // hosts; nothing for idle SSH hosts (connecting just to show a dot
     // would cost a login).
-    final HostStatusView? view = host.isLocal || active
-        ? watchHostStatus(ref, host)
-        : relay != null
-        ? HostStatusView.ofRelayHost(relay!)
-        : null;
+    final HostStatusView? view = host.isLocal || active ? watchHostStatus(ref, host) : null;
     return Semantics(
       key: ValueKey('host-row-${host.kind.name}-${host.id}'),
       selected: active,

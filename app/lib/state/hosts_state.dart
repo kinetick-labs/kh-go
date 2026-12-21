@@ -10,10 +10,7 @@ import '../desktop/platform.dart';
 import '../l10n/l10n.dart';
 import '../remote/link_status.dart';
 import '../remote/relay/dsh_remote_backend.dart';
-import 'android_features.dart';
-import 'app_info.dart';
 import '../remote/relay/relay_backend.dart';
-import '../remote/relay/webrtc_peer.dart';
 import '../remote/secret_store.dart';
 import '../remote/ssh/ssh_host_config.dart';
 import '../remote/ssh/ssh_transport.dart';
@@ -380,7 +377,11 @@ class ActiveHostController extends Notifier<HostRef> {
     final fallback = ref.read(defaultHostProvider);
     // Desktop has no mobile `dsh/runtime` channel; normalize any persisted or
     // requested `local:local` back to `computer:this`.
-    return host.isLocal && fallback.isThisComputer ? fallback : host;
+    if (host.isLocal && fallback.isThisComputer) return fallback;
+    // The hosted DSH Remote relay is gone; an old saved relay host falls back
+    // to 本机 instead of pointing at an external server.
+    if (host.kind == HostKind.relay) return fallback;
+    return host;
   }
 
   Future<void> _restore() async {
@@ -505,7 +506,7 @@ class _RelayServerActions {
 
   Future<void> useServer(String server) async {
     final origin = DshRemoteRelayBackend.normalizeServer(server);
-    final selection = origin == defaultRelayServer ? null : origin;
+    final selection = origin;
     final operation = ++_operation;
     await ref.read(relayServerProvider.notifier)._set(selection);
     if (_owns(operation, selection)) ref.invalidate(relayAccountProvider);
@@ -514,7 +515,7 @@ class _RelayServerActions {
   Future<void> loginWithPassword({required String server, required String email, required String password}) async {
     ref.read(readListCredentialEpochProvider.notifier).advance();
     final origin = DshRemoteRelayBackend.normalizeServer(server);
-    final selection = origin == defaultRelayServer ? null : origin;
+    final selection = origin;
     final operation = ++_operation;
     await ref.read(relayServerProvider.notifier)._set(selection);
     // Persistence may yield to another server action, including A -> B -> A.
@@ -532,38 +533,15 @@ class _RelayServerActions {
   }
 }
 
-const defaultRelayServer = 'https://dsh.r2049.cn';
+/// No hosted relay is bundled: the external service is gone. Direct Kinetick
+/// Harness hosts use their own web server instead.
+const defaultRelayServer = '';
 
 final relayServerProvider = NotifierProvider<RelayServerController, String?>(RelayServerController.new);
 
 /// The relay client (`packages/dsh_remote`) for the chosen server. Tests
 /// override with a fake; [UnavailableRelayBackend] turns the native relay off.
-final relayBackendProvider = Provider<RelayBackend>((ref) {
-  final history = ref.read(remoteCompactHistoryProvider.notifier);
-  final backend = DshRemoteRelayBackend(
-    secrets: ref.watch(secretStoreProvider),
-    serverUrl: ref.watch(relayServerProvider),
-    clientVersion: AppInfo.version.split('+').first,
-    // flutter_webrtc has no HarmonyOS implementation: straight to the relay,
-    // not two handshakes that fail on the way there.
-    peerConnector: ref.watch(webRtcAvailableProvider) ? flutterPeerConnector : null,
-    loadCompactHistory: () async {
-      await history.ready;
-      return ref.read(remoteCompactHistoryProvider);
-    },
-  );
-  ref.listen<bool>(
-    remoteCompactHistoryProvider,
-    (_, enabled) => backend.compactHistory = enabled,
-    fireImmediately: true,
-  );
-  // The old default-off preference no longer controls automatic transport selection.
-  unawaited(
-    SharedPreferences.getInstance().then((prefs) => prefs.remove('remote_direct_p2p')).catchError((_) => false),
-  );
-  ref.onDispose(() => unawaited(backend.close()));
-  return backend;
-});
+final relayBackendProvider = Provider<RelayBackend>((ref) => const UnavailableRelayBackend());
 
 /// Opens the login page: a Custom Tab on Android (Google sign-in refuses
 /// WebViews), the browser elsewhere.

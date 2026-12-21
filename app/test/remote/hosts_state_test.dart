@@ -5,7 +5,6 @@
 import 'dart:convert';
 
 import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/relay/dsh_remote_backend.dart';
 import 'package:dsh_app/remote/relay/relay_backend.dart';
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/remote/ssh/ssh_link.dart';
@@ -370,37 +369,6 @@ void main() {
       expect(c.read(activeConnectionProvider), const AsyncData<HostConnection?>(null));
     });
 
-    test('relay host → connects through the backend', () async {
-      final relay = FakeRelayBackend(user: sampleRelayUser);
-      final c = container(relay: relay);
-      await c.read(relayAccountProvider.future);
-      c.read(activeHostProvider.notifier).select(const HostRef.relay('mac', name: '家里的 Mac'));
-      final sub = c.listen(activeConnectionProvider, (_, _) {});
-      addTearDown(sub.close);
-      await until(c, activeConnectionProvider, (s) => s.value != null, what: '远程主机连接成功');
-      expect(c.read(activeConnectionProvider).value?.label, '家里的 Mac · 远程');
-      expect(relay.connected, ['mac']);
-    });
-
-    test('offline relay host fails with a clear reason', () async {
-      final relay = FakeRelayBackend(user: sampleRelayUser);
-      final c = container(relay: relay);
-      await c.read(relayAccountProvider.future);
-      c.read(activeHostProvider.notifier).select(const HostRef.relay('nas'));
-      final sub = c.listen(activeConnectionProvider, (_, _) {});
-      addTearDown(sub.close);
-      final statuses = c.listen(hostLinkStatusProvider(const HostRef.relay('nas')), (_, _) {});
-      addTearDown(statuses.close);
-      await until(
-        c,
-        hostLinkStatusProvider(const HostRef.relay('nas')),
-        (s) => s.value?.error?.kind == HostLinkErrorKind.hostOffline,
-        what: '主机离线状态',
-      );
-      final status = c.read(hostLinkStatusProvider(const HostRef.relay('nas'))).value;
-      expect(status?.error?.kind, HostLinkErrorKind.hostOffline);
-      expect(relay.connected, isEmpty);
-    });
   });
 
   group('relay account', () {
@@ -450,13 +418,12 @@ void main() {
       expect(state.signedIn, isFalse);
     });
 
-    test('default backend is dsh_remote: available, signed out with an empty store', () async {
+    test('default backend is unavailable: no hosted relay is bundled', () async {
       final c = ProviderContainer(overrides: [secretStoreProvider.overrideWithValue(secrets)]);
       addTearDown(c.dispose);
-      expect(c.read(relayBackendProvider), isA<DshRemoteRelayBackend>());
+      expect(c.read(relayBackendProvider), isA<UnavailableRelayBackend>());
       final state = await c.read(relayAccountProvider.future);
-      expect(state.available, isTrue);
-      expect(state.server, 'dsh.r2049.cn');
+      expect(state.available, isFalse);
       expect(state.signedIn, isFalse);
     });
 
