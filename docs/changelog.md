@@ -1,5 +1,21 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.2 · 2026-12-21
+
+A KH Go beta rebuilding 1.11.2 with the correct Android AOT snapshot.
+
+#### Highlights
+
+- **Fix the Android startup black screen.** The 1.11.2-beta.1 APK was built with the host Linux `gen_snapshot` instead of the Android arm64 one, so the Dart VM rejected its snapshot (`Snapshot not compatible with the current VM configuration`) and `main()` never ran. Rebuilt with the Android arm64 AOT compiler.
+- **Keep the startup draft bounds and tests** from 1.11.2-beta.1.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.2-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+- Replaces the withdrawn `1.11.2-beta.1` build, whose Dart snapshot could not start on Android.
+
+KH Go release notes are English-only; older upstream entries keep their original bilingual form.
+
 ## 1.11.2-beta.1 · 2026-12-20
 
 A KH Go beta hardening startup against oversized saved composer drafts.
