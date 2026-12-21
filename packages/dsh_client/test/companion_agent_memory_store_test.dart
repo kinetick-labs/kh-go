@@ -2346,7 +2346,7 @@ void main() {
       final forgotten = call(creating, 'remember-preference', 'remember', {'text': forgottenText});
       expect(forgotten.applied, isTrue, reason: forgotten.code);
       store.closeAgentTurn(creating);
-      final repetitions = memoryBatchInputTokens ~/ (2 * newFact.length) + 1;
+      final repetitions = (memoryBatchInputTokens - companionMemoryExtractionPrompt.length - 800) ~/ (2 * newFact.length) + 1;
       final mixed = say('long-pending', '$forgottenText。${List.filled(repetitions, newFact).join()}');
       final before = store.nextBatch(forceTail: true, estimateTokens: (text) => text.length);
       expect(before, isNotNull);

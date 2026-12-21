@@ -12658,7 +12658,7 @@ void main() {
               if (event['kind'] == 'screen') event['detail'],
           ],
           [
-            '你看着对方的屏幕（纸舟阅读）主动说了：「书里的想法可以慢慢看。」',
+            'You looked at the person\'s screen (纸舟阅读) and said on your own: "书里的想法可以慢慢看。"',
           ],
         );
         final history = store.modelMessages(
