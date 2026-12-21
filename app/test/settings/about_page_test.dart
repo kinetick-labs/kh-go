@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:ui' show SemanticsAction;
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/easter_egg_state.dart';
 import 'package:dsh_app/state/star_prompt.dart';
 import 'package:dsh_app/state/update_state.dart';
 import 'package:dsh_app/ui/settings/about_page.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart';
 import 'package:dsh_app/ui/settings/stargazer_plaque.dart' show WhaleIslandSettingsBanner;
 import 'package:dsh_app/ui/star/star_prompt_dialog.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
@@ -15,7 +13,6 @@ import 'package:dsh_app/whale_island/whale_island_client.dart';
 import 'package:dsh_app/whale_island/whale_island_dna.dart';
 import 'package:dsh_app/ui/whale_island/whale_island_stage_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,13 +33,6 @@ class _StarStore implements StarPromptStore {
   @override
   Future<void> write(StarPromptRecord record) async => writes.add(record);
 }
-
-const _profiles = [
-  ('about-author-website', 'https://chimneys.ai'),
-  ('about-author-bilibili', 'https://b23.tv/9WBns6Y'),
-  ('about-author-x', 'https://x.com/cccch1mneyyyy'),
-  ('about-author-github', 'https://github.com/ccch1mneyyy'),
-];
 
 void main() {
   late List<Uri> opened;
@@ -114,32 +104,22 @@ void main() {
 
   for (final locale in AppLocale.supported) {
     for (final brightness in Brightness.values) {
-      testWidgets('author profiles fit 360dp at 1.3x in $locale $brightness', (tester) async {
+      testWidgets('About page fits 360dp at 1.3x in $locale $brightness', (tester) async {
         await pump(tester, locale: locale, brightness: brightness, scale: 1.3);
         final l10n = lookupL10n(locale);
         expect(find.text('1.0.2 (42)'), findsOneWidget);
         expect(find.byKey(const ValueKey('settings-star')), findsOneWidget);
 
-        final authorHeading = find.text(l10n.hubAboutAuthor);
-        await scrollIntoView(tester, authorHeading);
-        expect(authorHeading, findsOneWidget);
-        expect(find.text('ccch1mneyyy'), findsOneWidget);
-        expect(find.text('chimneys.ai'), findsOneWidget);
-        expect(find.text('ccchimneyyy'), findsOneWidget);
-        expect(find.text('@cccch1mneyyyy'), findsOneWidget);
-        expect(find.text('@ccch1mneyyy'), findsOneWidget);
-        expect(find.text(l10n.hubAboutWebsite), findsOneWidget);
-        expect(find.text(l10n.hubAboutBilibili), findsOneWidget);
-        expect(find.text(l10n.hubAboutX), findsOneWidget);
-        expect(find.text(l10n.hubAboutGithub), findsOneWidget);
-
-        for (final (key, _) in _profiles) {
-          final row = find.byKey(ValueKey(key));
-          await scrollIntoView(tester, row);
-          expect(tester.getSize(row).height, greaterThanOrEqualTo(64));
-          expect(tester.widget<SettingsTile>(row).onTap, isNotNull);
-          expect(tester.takeException(), isNull, reason: 'No overflow at $key');
+        // The original author's section and personal profiles are gone.
+        for (final key in const ['about-author-name', 'about-author-website', 'about-author-bilibili', 'about-author-x', 'about-author-github']) {
+          expect(find.byKey(ValueKey(key)), findsNothing, reason: 'no $key on About');
         }
+        expect(find.text('ccch1mneyyy'), findsNothing);
+        expect(find.text('chimneys.ai'), findsNothing);
+
+        final licenses = find.text(l10n.hubSettingsLicenses);
+        await scrollIntoView(tester, licenses);
+        expect(licenses, findsOneWidget);
         final disclaimer = find.text(l10n.stateAppDisclaimer);
         await scrollIntoView(tester, disclaimer);
         expect(disclaimer.hitTestable(), findsOneWidget);
@@ -148,115 +128,11 @@ void main() {
     }
   }
 
-  testWidgets('each profile opens its exact personal URL without finishing the star prompt', (tester) async {
-    await pump(tester);
-    for (final (key, _) in _profiles) {
-      await tap(tester, key);
-    }
-    expect(opened.map((uri) => uri.toString()), _profiles.map((profile) => profile.$2));
-    expect(store.writes, isEmpty);
-  });
-
-  testWidgets('the separate project star still opens the repository', (tester) async {
+  testWidgets('the project star still opens the repository', (tester) async {
     await pump(tester);
     await tap(tester, 'settings-star');
     expect(opened.map((uri) => uri.toString()), ['https://github.com/kinetick-labs/kh-go']);
     expect(store.writes.last.finished, isTrue);
-  });
-
-  testWidgets('no browser copies the original B23 URL and reports it', (tester) async {
-    String? clipboard;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') clipboard = (call.arguments as Map)['text'] as String?;
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    opener = (_) async => false;
-    await pump(tester);
-    await tap(tester, 'about-author-bilibili');
-    expect(clipboard, 'https://b23.tv/9WBns6Y');
-    expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
-    expect(store.writes, isEmpty);
-  });
-
-  testWidgets('browser and clipboard exceptions report failure without claiming a copy', (tester) async {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') throw PlatformException(code: 'no-clipboard');
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    opener = (_) async => throw PlatformException(code: 'no-browser');
-    await pump(tester, locale: AppLocale.en);
-    await tap(tester, 'about-author-x');
-    expect(find.text(lookupL10n(AppLocale.en).stateBrowserOpenFailed), findsOneWidget);
-    expect(find.text(lookupL10n(AppLocale.en).shellBrowserUrlCopied), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('profiles are announced as actionable links', (tester) async {
-    final semantics = tester.ensureSemantics();
-    try {
-      await pump(tester, locale: AppLocale.en);
-      for (final (key, _) in _profiles) {
-        final row = find.byKey(ValueKey(key));
-        await scrollIntoView(tester, row);
-        final node = tester.getSemantics(row);
-        expect(node.flagsCollection.isLink, isTrue);
-        expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      }
-    } finally {
-      semantics.dispose();
-    }
-  });
-
-  testWidgets('knocking author row 10 times unlocks boarding pass, cabinet, and horizon badge', (tester) async {
-    await pump(tester, scale: 1.3);
-    final authorRow = find.byKey(const ValueKey('about-author-name'));
-    await scrollIntoView(tester, authorRow);
-
-    // First 3 knocks stay stealthy; 4th knock shows countdown hint, then times out cleanly.
-    for (var i = 0; i < 4; i++) {
-      await tester.tap(authorRow);
-      await tester.pump(const Duration(milliseconds: 80));
-    }
-    expect(find.text('再敲 6 下'), findsOneWidget);
-    await tester.pump(easterEggKnockWindow + const Duration(milliseconds: 50));
-    await tester.pumpAndSettle();
-    expect(find.text('再敲 6 下'), findsNothing);
-    expect(find.byKey(const ValueKey('easter-egg-ticket-dialog')), findsNothing);
-
-    // Ten rapid knocks open the Deep-Sea Boarding Pass dialog.
-    for (var i = 0; i < easterEggRequiredKnocks; i++) {
-      await tester.tap(authorRow);
-      await tester.pump(const Duration(milliseconds: 60));
-    }
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('easter-egg-ticket-dialog')), findsOneWidget);
-    expect(find.text('你敲开了烟囱底下的暗门'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    // Transition from boarding pass to frosted-glass keepsake cabinet.
-    await tester.tap(find.byKey(const ValueKey('easter-egg-open-cabinet')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('easter-egg-cabinet-sheet')), findsOneWidget);
-    expect(find.text('敲烟囱的人'), findsOneWidget);
-    expect(find.text('远海造访者'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    // Close sheet; author row now wears the keepsake pill and opens cabinet in 1 tap.
-    Navigator.of(tester.element(find.byKey(const ValueKey('easter-egg-cabinet-sheet')))).pop();
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('author-keepsake-pill')), findsOneWidget);
-
-    // Visiting chimneys.ai lights up the Horizon Voyager keepsake badge.
-    await tap(tester, 'about-author-website');
-    expect(opened.last.toString(), 'https://chimneys.ai');
-    await tester.ensureVisible(authorRow);
-    await tester.tap(authorRow);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('easter-egg-cabinet-sheet')), findsOneWidget);
-    expect(find.text('造访过 chimneys.ai 海岸，或连接过远方主机'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('WhaleIslandSettingsBanner renders unlit and lit states and opens 360° stage', (tester) async {

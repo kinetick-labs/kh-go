@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS islands (
 | | `app/lib/whale_island/whale_island_preview_cache.dart` | 按 `(dnaHash, serialNo, starLit)` 键控的本地静态 WebP/PNG 缓存 |
 | | `app/lib/whale_island/whale_island_stage_sheet.dart` | 360° 交互式盒庭弹窗、JS 桥接、触觉反馈与显存销毁 |
 | | `app/lib/state/easter_egg_state.dart` | 向后兼容扩展 `StargazerRecord`（`serialNo`、`githubId`、`islandDna`、`dnaHash`）并与 `204` 核验串联领号 |
-| | `app/lib/ui/settings/stargazer_plaque.dart`、`app/lib/ui/settings/about_page.dart` | 关于页鲸屿微缩盒庭卡片、未点星一键点 Star 转化闭环；保留 10 连击彩蛋 |
+| | `app/lib/ui/settings/stargazer_plaque.dart`、`app/lib/ui/settings/about_page.dart` | 关于页鲸屿微缩盒庭卡片、未点星一键点 Star 转化闭环（KH Go 分支已移除关于页的作者区与 10 连击彩蛋，见 `KH-GO.md`） |
 | | `app/pubspec.yaml`、`app/lib/l10n/parts/hub_{zh,en}.arb` | 资产登记与双语文案（须运行 `l10n_merge.py` 生成产物） |
 | | `app/test/whale_island/` | DNA 契约、客户端错误码、回环服务、缓存与 Widget 测试 |
 | **文档与第三方合规（`docs-notices`）** | `THIRD_PARTY_NOTICES.md` | 登记 `KayKit: Furniture Bits (1.0)`（CC0 1.0）与 `Three.js`（MIT）署名与许可边界 |

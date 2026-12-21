@@ -16484,21 +16484,6 @@ class L10nEn extends L10n {
   String get hubAbout => 'About KH Go';
 
   @override
-  String get hubAboutAuthor => 'Original author of KH Go';
-
-  @override
-  String get hubAboutWebsite => 'Personal website';
-
-  @override
-  String get hubAboutBilibili => 'Bilibili profile';
-
-  @override
-  String get hubAboutX => 'X profile';
-
-  @override
-  String get hubAboutGithub => 'GitHub profile';
-
-  @override
   String get hubAboutNewVersion => 'Update available';
 
   @override
@@ -16565,101 +16550,6 @@ class L10nEn extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => 'Nothing chosen: a left swipe won\'t open it';
-
-  @override
-  String easterEggKnockHint(int remaining) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remaining,
-      locale: localeName,
-      other: '$remaining knocks left',
-      one: '1 knock left',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String easterEggKeepsakePill(int unlocked, int total) {
-    return '$unlocked/$total keepsakes';
-  }
-
-  @override
-  String get easterEggTicketEyebrow => 'DEEP-SEA SONAR · HIDDEN CHANNEL';
-
-  @override
-  String get easterEggTicketTitle => 'You found the door under the chimney';
-
-  @override
-  String get easterEggTicketBody =>
-      'Thanks for tapping all the way down here. KH Go is a little flying fish swimming inside your phone—may it help turn your wildest ideas into reality.';
-
-  @override
-  String get easterEggTicketFirstEcho => 'First echo';
-
-  @override
-  String get easterEggTicketHull => 'Hull';
-
-  @override
-  String get easterEggTicketBadges => 'Keepsakes';
-
-  @override
-  String get easterEggOpenCabinet => 'Open keepsake box';
-
-  @override
-  String get easterEggKeepTicket => 'Keep pass';
-
-  @override
-  String get easterEggCabinetTitle => 'Deep-sea keepsakes';
-
-  @override
-  String get easterEggCabinetSubtitle => 'Quiet marks along the voyage, ready for future flying-fish cards';
-
-  @override
-  String get easterEggViewTicket => 'View boarding pass';
-
-  @override
-  String get easterEggBadgeUnlit => 'Unlit';
-
-  @override
-  String get easterEggBadgeKnockerTitle => 'Chimney Knocker';
-
-  @override
-  String get easterEggBadgeKnockerDesc => 'Ten knocks on the author\'s name woke an echo down the chimney';
-
-  @override
-  String get easterEggBadgeNightTitle => 'Night Watch';
-
-  @override
-  String get easterEggBadgeNightDesc => 'Tuned in to the deep sea during the quiet hours after midnight';
-
-  @override
-  String get easterEggBadgeNightHint => 'Clue: Visit here between midnight and 5:00 AM';
-
-  @override
-  String get easterEggBadgeCabinTitle => 'Cabin Confidant';
-
-  @override
-  String get easterEggBadgeCabinDesc => 'Someone lives in the Companion Cabin to share the secret';
-
-  @override
-  String get easterEggBadgeCabinHint => 'Clue: Invite someone into the Companion Cabin and hear what she says';
-
-  @override
-  String get easterEggBadgeVoyagerTitle => 'Horizon Voyager';
-
-  @override
-  String get easterEggBadgeVoyagerDesc => 'Visited the chimneys.ai shore or linked a distant host';
-
-  @override
-  String get easterEggBadgeVoyagerHint => 'Clue: Visit chimneys.ai above, or add a remote host';
-
-  @override
-  String get easterEggBadgeWorkshopTitle => 'Workshop Creator';
-
-  @override
-  String get easterEggBadgeWorkshopDesc => 'Your creation is live in the Workshop for other captains to enjoy';
-
-  @override
-  String get easterEggBadgeWorkshopHint => 'Clue: Publish an approved creation in the Workshop';
 
   @override
   String get stargazerBadgeTitle => 'Stargazer';

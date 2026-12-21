@@ -17210,21 +17210,6 @@ class L10nRu extends L10n {
   String get hubAbout => 'О KH Go';
 
   @override
-  String get hubAboutAuthor => 'Автор KH Go';
-
-  @override
-  String get hubAboutWebsite => 'Личный сайт';
-
-  @override
-  String get hubAboutBilibili => 'Профиль Bilibili';
-
-  @override
-  String get hubAboutX => 'Профиль X';
-
-  @override
-  String get hubAboutGithub => 'Профиль GitHub';
-
-  @override
   String get hubAboutNewVersion => 'Доступно обновление';
 
   @override
@@ -17305,105 +17290,6 @@ class L10nRu extends L10n {
 
   @override
   String get hubQuickPanelItemsNone => 'Ничего не выбрано: свайп влево не откроет меню';
-
-  @override
-  String easterEggKnockHint(int remaining) {
-    String _temp0 = intl.Intl.pluralLogic(
-      remaining,
-      locale: localeName,
-      other: 'Ещё $remaining стука',
-      many: 'Ещё $remaining стуков',
-      few: 'Ещё $remaining стука',
-      one: 'Ещё $remaining стук',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String easterEggKeepsakePill(int unlocked, int total) {
-    return 'Реликвий: $unlocked/$total';
-  }
-
-  @override
-  String get easterEggTicketEyebrow => 'DEEP-SEA SONAR · ТАЙНЫЙ КАНАЛ';
-
-  @override
-  String get easterEggTicketTitle => 'Вы открыли тайную дверь под трубой';
-
-  @override
-  String get easterEggTicketBody =>
-      'Спасибо, что дошли до сюда. KH Go — маленькая летучая рыба, живущая в вашем телефоне; пусть она помогает воплощать самые смелые замыслы.';
-
-  @override
-  String get easterEggTicketFirstEcho => 'Первое эхо';
-
-  @override
-  String get easterEggTicketHull => 'Корпус';
-
-  @override
-  String get easterEggTicketBadges => 'Реликвии';
-
-  @override
-  String get easterEggOpenCabinet => 'Открыть шкатулку глубин';
-
-  @override
-  String get easterEggKeepTicket => 'Сохранить билет';
-
-  @override
-  String get easterEggCabinetTitle => 'Шкатулка глубин';
-
-  @override
-  String get easterEggCabinetSubtitle =>
-      'Тихие метки, собранные в плавании — однажды они украсят вашу карточку летучей рыбы';
-
-  @override
-  String get easterEggViewTicket => 'Открыть памятный билет';
-
-  @override
-  String get easterEggBadgeUnlit => 'Не открыто';
-
-  @override
-  String get easterEggBadgeKnockerTitle => 'Стучащий в трубу';
-
-  @override
-  String get easterEggBadgeKnockerDesc => 'Десять стуков по имени автора разбудили эхо в глубине дымохода';
-
-  @override
-  String get easterEggBadgeNightTitle => 'Ночная вахта';
-
-  @override
-  String get easterEggBadgeNightDesc => 'В тишине после полуночи всё ещё на одной волне с глубоким морем';
-
-  @override
-  String get easterEggBadgeNightHint => 'Подсказка: загляните сюда между 0:00 и 5:00 утра';
-
-  @override
-  String get easterEggBadgeCabinTitle => 'Друг по каюте';
-
-  @override
-  String get easterEggBadgeCabinDesc => 'В Комнате компаньона поселился гость — теперь тайну есть с кем разделить';
-
-  @override
-  String get easterEggBadgeCabinHint =>
-      'Подсказка: пригласите персонажа в «Комнату компаньона» и послушайте, что он скажет';
-
-  @override
-  String get easterEggBadgeVoyagerTitle => 'Гость дальних берегов';
-
-  @override
-  String get easterEggBadgeVoyagerDesc => 'Побывал у берегов chimneys.ai или подключил далёкий хост';
-
-  @override
-  String get easterEggBadgeVoyagerHint => 'Подсказка: откройте chimneys.ai выше или добавьте удалённый хост';
-
-  @override
-  String get easterEggBadgeWorkshopTitle => 'Творец Мастерской';
-
-  @override
-  String get easterEggBadgeWorkshopDesc => 'Ваша работа появилась в Мастерской и радует других капитанов';
-
-  @override
-  String get easterEggBadgeWorkshopHint => 'Подсказка: опубликуйте работу в «Мастерской» и пройдите модерацию';
 
   @override
   String get stargazerBadgeTitle => 'Звездочёт';

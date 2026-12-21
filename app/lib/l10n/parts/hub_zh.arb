@@ -304,11 +304,6 @@
   "hubTableTintFollowHint": "表头浅底，表身跟随正文",
   "hubTableTintNoneHint": "只剩网格线，最轻",
   "hubAbout": "关于 KH Go",
-  "hubAboutAuthor": "KH Go 原作者",
-  "hubAboutWebsite": "个人网站",
-  "hubAboutBilibili": "B站主页",
-  "hubAboutX": "X 主页",
-  "hubAboutGithub": "GitHub 主页",
   "hubAboutNewVersion": "有新版本",
   "hubValueSet": "已设置",
   "hubValueOff": "未开启",
@@ -343,51 +338,6 @@
   "hubQuickPanelSwipeHint": "在对话里从右向左滑。代码块、表格这些能横向滚动的内容不受影响。",
   "hubQuickPanelItems": "显示的入口",
   "hubQuickPanelItemsNone": "没有选择，左滑不会打开",
-  "easterEggKnockHint": "再敲 {remaining} 下",
-  "@easterEggKnockHint": {
-    "placeholders": {
-      "remaining": {
-        "type": "int"
-      }
-    }
-  },
-  "easterEggKeepsakePill": "{unlocked}/{total} 枚藏品",
-  "@easterEggKeepsakePill": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "easterEggTicketEyebrow": "DEEP-SEA SONAR · 秘密频道",
-  "easterEggTicketTitle": "你敲开了烟囱底下的暗门",
-  "easterEggTicketBody": "谢谢你一路点到这里。KH Go 是一条在手机里自己游起来的小飞鱼，愿它陪你把奇思妙想都变成现实。",
-  "easterEggTicketFirstEcho": "相逢日",
-  "easterEggTicketHull": "航行版本",
-  "easterEggTicketBadges": "点亮藏品",
-  "easterEggOpenCabinet": "打开深海藏品匣",
-  "easterEggKeepTicket": "收好船票",
-  "easterEggCabinetTitle": "深海藏品匣",
-  "easterEggCabinetSubtitle": "散落在航程里的暗记，未来也会挂上你的飞鱼名片",
-  "easterEggViewTicket": "重看纪念船票",
-  "easterEggBadgeUnlit": "未点亮",
-  "easterEggBadgeKnockerTitle": "敲烟囱的人",
-  "easterEggBadgeKnockerDesc": "连敲十下作者署名，听见了烟囱深处的回响",
-  "easterEggBadgeNightTitle": "守夜航行者",
-  "easterEggBadgeNightDesc": "在万籁俱寂的凌晨时分，依然与深海保持同频",
-  "easterEggBadgeNightHint": "线索：在凌晨 0:00–5:00 之间造访此处",
-  "easterEggBadgeCabinTitle": "小屋知己",
-  "easterEggBadgeCabinDesc": "伙伴小屋里有了住客，秘密也多了一个人分享",
-  "easterEggBadgeCabinHint": "线索：去「伙伴小屋」请一位伙伴住进来，听听她怎么说",
-  "easterEggBadgeVoyagerTitle": "远海造访者",
-  "easterEggBadgeVoyagerDesc": "造访过 chimneys.ai 海岸，或连接过远方主机",
-  "easterEggBadgeVoyagerHint": "线索：点开上方 chimneys.ai 逛逛，或连接一台远程主机",
-  "easterEggBadgeWorkshopTitle": "工坊创作者",
-  "easterEggBadgeWorkshopDesc": "你的创意工坊作品已上架，分享给更多船长了",
-  "easterEggBadgeWorkshopHint": "线索：在「创意工坊」投稿并通过审核，点亮创作者印记",
   "stargazerBadgeTitle": "星海同行者",
   "stargazerBadgeDesc": "在 GitHub 为 KH Go 点亮星光 · 已镌刻 @{login}",
   "@stargazerBadgeDesc": {
