@@ -48,6 +48,7 @@ void main() {
   test('normalizeHarnessAddress accepts private HTTP and public HTTPS only', () {
     expect(normalizeHarnessAddress('192.168.1.20:3080').toString(), 'http://192.168.1.20:3080');
     expect(normalizeHarnessAddress('http://localhost:3080/').toString(), 'http://localhost:3080');
+    expect(normalizeHarnessAddress('http://100.101.50.16:3080').toString(), 'http://100.101.50.16:3080');
     expect(normalizeHarnessAddress('https://kh.example.com/base/').toString(), 'https://kh.example.com/base');
     expect(() => normalizeHarnessAddress('http://kh.example.com'), throwsFormatException);
     expect(() => normalizeHarnessAddress('ftp://kh.example.com'), throwsFormatException);

@@ -51,7 +51,7 @@ bool isPrivateHarnessHost(String host) {
   final octets = [for (final p in parts) int.tryParse(p)];
   if (octets.any((o) => o == null || o < 0 || o > 255)) return false;
   final a = octets[0]!, b = octets[1]!;
-  return a == 127 || a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || (a == 169 && b == 254);
+  return a == 127 || a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || (a == 169 && b == 254) || (a == 100 && b >= 64 && b <= 127);
 }
 
 class HarnessLoginException implements Exception {
