@@ -10699,6 +10699,71 @@ class L10nKo extends L10n {
   String get companionBindSessionFailed => '연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
+  String get companionRememberCloser => '상대와 조금 더 가까워진 기분이야';
+
+  @override
+  String get companionRememberHug => '상대가 방금 안아 줬어';
+
+  @override
+  String get companionRememberTease => '상대가 방금 연달아 콕콕 찔렀어';
+
+  @override
+  String get companionRememberShake => '상대가 방금 휴대폰을 흔들어서 어지럽게 했어';
+
+  @override
+  String get companionRememberPat => '상대가 방금 머리를 쓰다듬어 줬어';
+
+  @override
+  String get companionRememberTail => '상대가 방금 꼬리를 만졌어';
+
+  @override
+  String get companionRememberFace => '상대가 방금 볼을 콕 찔렀어';
+
+  @override
+  String get companionRememberInviteRest => '해초 쿠션에서 같이 쉬자고 초대했더니 상대가 수락했어';
+
+  @override
+  String get companionRememberSnack => '상대가 방금 간식을 줬어';
+
+  @override
+  String get companionRememberPlay => '상대가 방금 버블볼 놀이를 같이 해 줬어';
+
+  @override
+  String get companionRememberRest => '상대가 방금 해초 쿠션에서 쉬라고 했어';
+
+  @override
+  String get companionRememberRenamed => '상대가 방금 당신에게 새 이름을 지어 줬어요';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return '상대가 방금 당신에게 새 이름을 지어 줬어요: $name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get companionVoiceVoiceCandy => '사탕';
+
+  @override
+  String get companionVoiceVoiceJasmine => '자스민';
+
+  @override
+  String get companionVoiceVoiceSoda => '소다';
+
+  @override
+  String get companionVoiceVoiceBirch => '자작나무';
+
+  @override
+  String get companionVoiceStyleHint => '자연스럽고 부드러우며 약간 장난기 있는 소녀 목소리로 친구와 이야기하듯 말해.';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return '\'$room\' 방에서 결정을 기다리고 있어요: $question';
   }

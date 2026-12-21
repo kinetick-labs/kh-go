@@ -2217,7 +2217,7 @@ void main() {
       await tester.pumpAndSettle();
       Finder field(String? hint) => find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == hint);
       // The persona starts as the default, to edit from.
-      expect(find.textContaining('你是鲸鱼娘，一只住在这台手机小屋里'), findsOneWidget);
+      expect(find.textContaining('You are Whale Girl, a whale girl living in the little phone cottage'), findsOneWidget);
       await tester.enterText(field('鲸鱼娘'), name);
       await tester.enterText(field('比如 小周'), '阿周');
       await tester.enterText(
@@ -2244,8 +2244,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       final system = chat().single['system']! as String;
-      expect(system, startsWith('你的名字是「$name」。\n你是一只爱撒娇的猫娘'));
-      expect(system, contains('称呼对方为「阿周」。'));
+      expect(system, startsWith('Your name is "$name".\n你是一只爱撒娇的猫娘'));
+      expect(system, contains('Call the person "阿周".'));
       final messages = (chat().single['messages']! as List<Object?>).cast<Map<String, Object?>>();
       final parts = (messages.last['content']! as List<Object?>).cast<Map<String, Object?>>();
       const open = '<companion_context>';
@@ -2260,9 +2260,9 @@ void main() {
       final detail = renamed['detail'] as String?;
       expect((detail ?? '').runes.length, lessThanOrEqualTo(160));
       // The marks her stage reads stay, whatever the persona says; the rest is theirs.
-      expect(system, contains('[表情:开心]'));
+      expect(system, contains('[emotion:happy]'));
       expect(system, contains(companionPersonaRules));
-      expect(system, isNot(contains('你是鲸鱼娘')));
+      expect(system, isNot(contains('You are Whale Girl')));
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 20));

@@ -10091,7 +10091,8 @@ class L10nEn extends L10n {
   String get companionMapQueued => 'The address is saved. The map has not opened yet.';
 
   @override
-  String get companionMapSyntax => 'Give one full address, e.g. 在地图打开「文华路 18 号东门」 (pick one if there are several).';
+  String get companionMapSyntax =>
+      'Give one full address, e.g. Open in Maps “18 Baker Street” (pick one if there are several).';
 
   @override
   String get companionMapWhich => 'Which address? Pick it in Errands.';
@@ -11177,6 +11178,72 @@ class L10nEn extends L10n {
 
   @override
   String get companionBindSessionFailed => 'Couldn’t bind that chat. Try again later.';
+
+  @override
+  String get companionRememberCloser => 'You feel a little closer to them';
+
+  @override
+  String get companionRememberHug => 'They just hugged you';
+
+  @override
+  String get companionRememberTease => 'They just poked you again and again';
+
+  @override
+  String get companionRememberShake => 'They just shook the phone and made you dizzy';
+
+  @override
+  String get companionRememberPat => 'They just patted your head';
+
+  @override
+  String get companionRememberTail => 'They just touched your tail';
+
+  @override
+  String get companionRememberFace => 'They just poked your cheek';
+
+  @override
+  String get companionRememberInviteRest => 'You invited them to rest on the seaweed cushion with you, and they agreed';
+
+  @override
+  String get companionRememberSnack => 'They just gave you a snack';
+
+  @override
+  String get companionRememberPlay => 'They just played bubble ball with you';
+
+  @override
+  String get companionRememberRest => 'They just asked you to rest on the seaweed cushion';
+
+  @override
+  String get companionRememberRenamed => 'They just gave you a new name';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return 'They just gave you a new name: $name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get companionVoiceVoiceCandy => 'Candy';
+
+  @override
+  String get companionVoiceVoiceJasmine => 'Jasmine';
+
+  @override
+  String get companionVoiceVoiceSoda => 'Soda';
+
+  @override
+  String get companionVoiceVoiceBirch => 'Birch';
+
+  @override
+  String get companionVoiceStyleHint =>
+      'Speak in a natural, gentle, slightly playful young woman’s voice, like chatting with a friend.';
 
   @override
   String companionHiveLineDecide(String room, String question) {
@@ -33689,7 +33756,7 @@ class L10nEn extends L10n {
   String get tavernCharacterNoDefinition => 'This card has no definition or notes.';
 
   @override
-  String get tavernNovelIndent => 'Indent paragraphs in 小说';
+  String get tavernNovelIndent => 'Indent paragraphs in web novels';
 
   @override
   String get tavernNovelIndentSubtitle => 'Each paragraph opens two characters in, as in a book';

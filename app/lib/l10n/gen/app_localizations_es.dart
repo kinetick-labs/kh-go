@@ -11320,6 +11320,72 @@ class L10nEs extends L10n {
   String get companionBindSessionFailed => 'No se pudo vincular. Inténtalo de nuevo más tarde.';
 
   @override
+  String get companionRememberCloser => 'Sientes que te has acercado un poco más a esa persona';
+
+  @override
+  String get companionRememberHug => 'Te acaba de dar un abrazo';
+
+  @override
+  String get companionRememberTease => 'Te acaba de pinchar una y otra vez';
+
+  @override
+  String get companionRememberShake => 'Acaba de agitar el móvil y te ha mareado';
+
+  @override
+  String get companionRememberPat => 'Te acaba de acariciar la cabeza';
+
+  @override
+  String get companionRememberTail => 'Te acaba de tocar la cola';
+
+  @override
+  String get companionRememberFace => 'Te acaba de pinchar la mejilla';
+
+  @override
+  String get companionRememberInviteRest => 'Le invitaste a descansar contigo en el cojín de algas y aceptó';
+
+  @override
+  String get companionRememberSnack => 'Te acaba de dar un aperitivo';
+
+  @override
+  String get companionRememberPlay => 'Acaba de jugar contigo a la pelota de burbujas';
+
+  @override
+  String get companionRememberRest => 'Te acaba de pedir que descanses en el cojín de algas';
+
+  @override
+  String get companionRememberRenamed => 'Acaban de ponerte un nombre nuevo';
+
+  @override
+  String companionRememberRenamedName(String name) {
+    return 'Acaban de ponerte un nombre nuevo: $name';
+  }
+
+  @override
+  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get companionVoiceVoiceCandy => 'Caramelo';
+
+  @override
+  String get companionVoiceVoiceJasmine => 'Jazmín';
+
+  @override
+  String get companionVoiceVoiceSoda => 'Soda';
+
+  @override
+  String get companionVoiceVoiceBirch => 'Abedul';
+
+  @override
+  String get companionVoiceStyleHint =>
+      'Habla con una voz juvenil natural, suave y un poco juguetona, como charlando con un amigo.';
+
+  @override
   String companionHiveLineDecide(String room, String question) {
     return 'En «$room» esperan tu decisión: $question';
   }

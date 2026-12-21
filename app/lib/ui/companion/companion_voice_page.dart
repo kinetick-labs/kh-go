@@ -27,6 +27,21 @@ import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/semantic_colors.dart';
 
+String _presetName(L10n l10n, CompanionVoicePreset preset) => switch (preset.id) {
+  'mimo' => l10n.companionVoicePresetXiaomi,
+  'siliconflow' => l10n.companionVoicePresetSiliconFlow,
+  'bailian' => l10n.companionVoicePresetBailian,
+  _ => preset.name,
+};
+
+String _voiceName(L10n l10n, String id) => switch (id) {
+  '冰糖' => l10n.companionVoiceVoiceCandy,
+  '茉莉' => l10n.companionVoiceVoiceJasmine,
+  '苏打' => l10n.companionVoiceVoiceSoda,
+  '白桦' => l10n.companionVoiceVoiceBirch,
+  _ => id,
+};
+
 class CompanionVoicePage extends ConsumerStatefulWidget {
   const CompanionVoicePage({super.key, this.shared = false, this.beforePreview});
 
@@ -441,7 +456,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
             children: [
               for (final preset in companionVoicePresets)
                 SettingsTile(
-                  title: preset.name,
+                  title: _presetName(l10n, preset),
                   subtitle: preset.site,
                   chevron: false,
                   trailing: s.preset == preset.id ? const Icon(AppIcons.selected, size: 20) : null,
@@ -508,9 +523,9 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                           for (final voice in s.presetInfo.voices)
                             ChoiceChip(
                               label: Text(switch (voice.kind) {
-                                'f' => '${voice.id} · ${l10n.companionVoiceFemale}',
-                                'm' => '${voice.id} · ${l10n.companionVoiceMale}',
-                                _ => voice.id,
+                                'f' => '${_voiceName(l10n, voice.id)} · ${l10n.companionVoiceFemale}',
+                                'm' => '${_voiceName(l10n, voice.id)} · ${l10n.companionVoiceMale}',
+                                _ => _voiceName(l10n, voice.id),
                               }),
                               selected: _presetVoice.text.trim() == voice.id,
                               onSelected: (_) {
@@ -526,7 +541,7 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                     FormFieldBlock(
                       label: l10n.companionVoiceStyle,
                       helper: l10n.companionVoiceStyleHelper,
-                      child: _text(_presetStyle, hint: companionVoiceStyleDefault, lines: 2),
+                      child: _text(_presetStyle, hint: l10n.companionVoiceStyleHint, lines: 2),
                     ),
                 ],
               ),

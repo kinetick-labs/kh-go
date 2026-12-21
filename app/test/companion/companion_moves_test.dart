@@ -116,12 +116,12 @@ void main() {
   test('her persona lists them after her own marks', () {
     final rules = CompanionMoves.from(_info, const {}).rules();
     final persona = companionPersona(moves: rules);
-    expect(persona.indexOf('[动作:TapBody]'), greaterThan(persona.indexOf('[表情:开心]')));
-    expect(persona, contains('用不上工具'));
-    expect(persona.indexOf('用不上工具'), greaterThan(persona.indexOf('[动作:TapBody]')));
+    expect(persona.indexOf('[动作:TapBody]'), greaterThan(persona.indexOf('[emotion:happy]')));
+    expect(persona, contains('no tools are needed'));
+    expect(persona.indexOf('no tools are needed'), greaterThan(persona.indexOf('[动作:TapBody]')));
     final withTools = companionPersona(moves: rules, tools: true);
-    expect(withTools, isNot(contains('用不上工具')));
-    expect(withTools.indexOf('直接用手上的工具'), greaterThan(withTools.indexOf('[动作:TapBody]')));
+    expect(withTools, isNot(contains('no tools are needed')));
+    expect(withTools.indexOf('use the tools you have directly'), greaterThan(withTools.indexOf('[动作:TapBody]')));
     expect(companionPersona(moves: '  '), companionPersonaCore);
   });
 

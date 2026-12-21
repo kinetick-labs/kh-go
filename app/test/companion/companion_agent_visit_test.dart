@@ -3455,7 +3455,7 @@ void main() {
       expect(system.split('\n').map((line) => line.trim()), isNot(contains('null')));
       if (custom) {
         expect(system, contains('你喜欢慢慢看纪录片。'));
-        expect(system, contains('称呼对方为「阿岚」'));
+        expect(system, contains('Call the person "阿岚"'));
         expect(system, contains('[动作:探头]'));
       }
       final messages = (request['messages']! as List).cast<Map>();

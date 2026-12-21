@@ -454,29 +454,29 @@ void main() {
       expect(companionPersona(), companionPersonaCore);
       expect(companionPersonaCore, startsWith(companionPersonaDefault));
       final own = companionPersona(custom: '你是一只猫娘。', name: '小蓝', callMe: '阿周');
-      expect(own, startsWith('你的名字是「小蓝」。\n你是一只猫娘。\n称呼对方为「阿周」。'));
-      expect(own, endsWith('你就去做。'));
+      expect(own, startsWith('Your name is "小蓝".\n你是一只猫娘。\nCall the person "阿周".'));
+      expect(own, endsWith('ask them to tell you directly and you will do it.'));
       expect(own, contains(companionPersonaRules));
-      expect(companionPersona(custom: '你是一只猫娘。', tools: true), isNot(contains('用不上工具')));
-      expect(companionPersona(custom: '你是一只猫娘。', tools: true), endsWith('不念步骤、编号或工具名。'));
+      expect(companionPersona(custom: '你是一只猫娘。', tools: true), isNot(contains('no tools are needed')));
+      expect(companionPersona(custom: '你是一只猫娘。', tools: true), endsWith('don\'t read out steps, numbers, or tool names.'));
     });
 
     test('her persona under the name she was given', () {
       expect(companionPersona(name: null), companionPersonaCore);
       expect(companionPersona(name: '  '), companionPersonaCore);
-      expect(companionPersona(name: '小蓝'), startsWith('你是小蓝，一只'));
+      expect(companionPersona(name: '小蓝'), startsWith('You are 小蓝, a whale girl'));
     });
 
     test('tool-enabled chat remembers worthwhile details without waiting to be asked', () {
       for (final custom in [null, '你是一只猫娘。']) {
         final prompt = companionLightSystem(persona: companionPersona(custom: custom, tools: true));
-        expect(prompt, contains('主动用 remember'));
-        expect(prompt, contains('不用等对方说「记住」'));
-        expect(prompt, contains('事实、喜好、计划、心情'));
-        expect(prompt, contains('一起看屏'));
-        expect(prompt, contains('不重复建卡'));
+        expect(prompt, contains('save anything worth picking up later with remember'));
+        expect(prompt, contains('no need to wait for them to say "remember"'));
+        expect(prompt, contains('facts about themselves, preferences, plans, feelings'));
+        expect(prompt, contains('watching the screen together'));
+        expect(prompt, contains('update the existing memory instead of adding another card'));
       }
-      expect(companionPersona(), isNot(contains('主动用 remember')));
+      expect(companionPersona(), isNot(contains('save anything worth picking up later with remember')));
     });
   });
 
