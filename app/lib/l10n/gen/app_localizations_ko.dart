@@ -4086,7 +4086,7 @@ class L10nKo extends L10n {
 
   @override
   String get androidShellAuthorizeHint =>
-      '먼저 Shizuku를 설치하고 실행한 뒤 여기를 눌러 dsh-Go를 승인하세요. 이 페이지를 열거나 새로고침해도 자동으로 팝업이 뜨지 않아요.';
+      '먼저 Shizuku를 설치하고 실행한 뒤 여기를 눌러 KH Go를 승인하세요. 이 페이지를 열거나 새로고침해도 자동으로 팝업이 뜨지 않아요.';
 
   @override
   String get androidShellStatus => '실행 상태';
@@ -8395,7 +8395,7 @@ class L10nKo extends L10n {
   String get companionMemoryUnsupported => '이 호스트는 아직 그녀의 기억을 저장할 수 없어요';
 
   @override
-  String get companionMemoryUnsupportedHint => 'KH Go Remote 중계에서는 지원되지 않거나, 이 호스트의 dsh-go 브리지가 오래되었어요.';
+  String get companionMemoryUnsupportedHint => 'KH Go Remote 중계에서는 지원되지 않거나, 이 호스트의 KH Go 브리지가 오래되었어요.';
 
   @override
   String get companionMemoryLoadFailed => '불러오지 못했어요';

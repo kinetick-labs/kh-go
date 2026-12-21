@@ -142,7 +142,7 @@
   "companionMemoryEmpty": "まだ何も覚えていません",
   "companionMemoryEmptyHint": "話したことは少しずつ覚えてくれます。特に覚えてほしいことは、ここに直接書き留めておけます。",
   "companionMemoryUnsupported": "このホストはまだ彼女のメモリ保存に対応していません",
-  "companionMemoryUnsupportedHint": "KH Go Remoteリレーでは未対応か、このホストのdsh-goブリッジが古すぎます。",
+  "companionMemoryUnsupportedHint": "KH Go Remoteリレーでは未対応か、このホストのKH Goブリッジが古すぎます。",
   "companionMemoryLoadFailed": "読み込めませんでした",
   "companionMemoryRetry": "再試行",
   "companionMemoryConflict": "先ほど別の場所で変更されたため、最新の状態に更新しました",

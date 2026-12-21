@@ -36,7 +36,7 @@
   "engineCapYes": "Доступно",
   "engineCapNone": "Недоступно",
   "marketInstallRefused": "Этот движок не поддерживает установку плагинов из каталога",
-  "localEnvChooseUseTitle": "Как вы хотите использовать dsh-Go?",
+  "localEnvChooseUseTitle": "Как вы хотите использовать KH Go?",
   "localEnvTavernTitle": "Общаться с персонажами",
   "localEnvTavernDetail": "Сюда же можно перенести чаты DeepSeek · установка не нужна"
 }

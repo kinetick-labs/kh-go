@@ -23,12 +23,7 @@ import '../support/test_fonts.dart';
 import 'local_optional_support.dart';
 import 'parallel_setup_support.dart';
 
-const _expectedLinks = [
-  ('official-channel-github', 'https://github.com/kinetick-labs/kh-go'),
-  ('official-channel-bilibili', 'https://b23.tv/9WBns6Y'),
-  ('official-channel-x', 'https://x.com/cccch1mneyyyy'),
-  ('official-channel-author-github', 'https://github.com/ccch1mneyyy'),
-];
+const _expectedLinks = [('official-channel-github', 'https://github.com/kinetick-labs/kh-go')];
 
 void main() {
   setUp(() {
@@ -52,37 +47,40 @@ void main() {
       expect(initialOnboardingStep(status: missingStatus, hasApiKey: false, prefs: seenAll), OnboardingStep.runtime);
     });
 
-    test('upgrading existing users see officialChannels once across local, remote, rootfs upgrade and setup resume', () {
-      expect(
-        initialOnboardingStep(status: stoppedStatus, hasApiKey: true, prefs: welcomeOnly),
-        OnboardingStep.officialChannels,
-      );
-      expect(
-        initialOnboardingStep(
-          status: missingStatus,
-          hasApiKey: false,
-          prefs: welcomeOnly.copyWith(localDeclined: true),
-        ),
-        OnboardingStep.officialChannels,
-      );
-      const olderRootfs = RuntimeStatus(
-        phase: RuntimePhase.notInstalled,
-        bundledVersion: bundled,
-        installedVersion: 'r4-old',
-      );
-      expect(
-        initialOnboardingStep(status: olderRootfs, hasApiKey: true, prefs: welcomeOnly),
-        OnboardingStep.officialChannels,
-      );
-      expect(
-        initialOnboardingStep(
-          status: missingStatus,
-          hasApiKey: false,
-          prefs: welcomeOnly.copyWith(setupStep: SetupStep.appearance),
-        ),
-        OnboardingStep.officialChannels,
-      );
-    });
+    test(
+      'upgrading existing users see officialChannels once across local, remote, rootfs upgrade and setup resume',
+      () {
+        expect(
+          initialOnboardingStep(status: stoppedStatus, hasApiKey: true, prefs: welcomeOnly),
+          OnboardingStep.officialChannels,
+        );
+        expect(
+          initialOnboardingStep(
+            status: missingStatus,
+            hasApiKey: false,
+            prefs: welcomeOnly.copyWith(localDeclined: true),
+          ),
+          OnboardingStep.officialChannels,
+        );
+        const olderRootfs = RuntimeStatus(
+          phase: RuntimePhase.notInstalled,
+          bundledVersion: bundled,
+          installedVersion: 'r4-old',
+        );
+        expect(
+          initialOnboardingStep(status: olderRootfs, hasApiKey: true, prefs: welcomeOnly),
+          OnboardingStep.officialChannels,
+        );
+        expect(
+          initialOnboardingStep(
+            status: missingStatus,
+            hasApiKey: false,
+            prefs: welcomeOnly.copyWith(setupStep: SetupStep.appearance),
+          ),
+          OnboardingStep.officialChannels,
+        );
+      },
+    );
 
     test('an unpack already underway stays on runtime instead of hiding progress', () {
       expect(
@@ -239,10 +237,7 @@ void main() {
             supportedLocales: AppLocale.supported,
             localizationsDelegates: L10n.localizationsDelegates,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                disableAnimations: true,
-                textScaler: TextScaler.linear(scale),
-              ),
+              data: MediaQuery.of(context).copyWith(disableAnimations: true, textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
             home: OfficialChannelsPage(onContinue: onContinue ?? () {}),
@@ -252,16 +247,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('all 4 official and author channel links open expected URLs and continue fires callback', (tester) async {
+    testWidgets('the official repository link opens the expected URL and continue fires callback', (tester) async {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
       expect(find.text('认准官方下载渠道'), findsOneWidget);
+      expect(find.text('唯一官方下载渠道'), findsOneWidget);
       expect(find.textContaining('盗版网站'), findsOneWidget);
       expect(find.text('github.com/kinetick-labs/kh-go'), findsOneWidget);
-      expect(find.text('ccchimneyyy'), findsOneWidget);
-      expect(find.text('@cccch1mneyyyy'), findsOneWidget);
-      expect(find.text('@ccch1mneyyy'), findsOneWidget);
+      expect(find.textContaining('ccch1mneyyy'), findsNothing);
+      expect(find.textContaining('ccchimneyyy'), findsNothing);
+      expect(find.textContaining('@cccch1mneyyyy'), findsNothing);
 
       for (final (key, url) in _expectedLinks) {
         final finder = find.byKey(ValueKey(key));
@@ -299,10 +295,10 @@ void main() {
       );
 
       await pumpPage(tester);
-      await tester.tap(find.byKey(const ValueKey('official-channel-bilibili')));
+      await tester.tap(find.byKey(const ValueKey('official-channel-github')));
       await tester.pumpAndSettle();
 
-      expect(copiedText, 'https://b23.tv/9WBns6Y');
+      expect(copiedText, 'https://github.com/kinetick-labs/kh-go');
       expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
     });
 

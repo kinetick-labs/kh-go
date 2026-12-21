@@ -142,7 +142,7 @@
   "companionMemoryEmpty": "Пока ничего не записано",
   "companionMemoryEmptyHint": "Она запоминает детали по ходу общения — а всё самое важное можно записать прямо сюда.",
   "companionMemoryUnsupported": "Этот хост пока не умеет хранить её память",
-  "companionMemoryUnsupportedHint": "Недоступно через реле KH Go Remote или мост dsh-go на хосте устарел.",
+  "companionMemoryUnsupportedHint": "Недоступно через реле KH Go Remote или мост KH Go на хосте устарел.",
   "companionMemoryLoadFailed": "Не удалось загрузить",
   "companionMemoryRetry": "Повторить",
   "companionMemoryConflict": "Только что изменилось в другом месте — список обновлён",

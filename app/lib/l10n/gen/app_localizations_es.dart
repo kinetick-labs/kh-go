@@ -4266,7 +4266,7 @@ class L10nEs extends L10n {
 
   @override
   String get androidShellAuthorizeHint =>
-      'Instala e inicia Shizuku primero y luego toca aquí para autorizar dsh-Go. Abrir o actualizar esta página no mostrará avisos automáticos.';
+      'Instala e inicia Shizuku primero y luego toca aquí para autorizar KH Go. Abrir o actualizar esta página no mostrará avisos automáticos.';
 
   @override
   String get androidShellStatus => 'Estado de ejecución';
@@ -8889,7 +8889,7 @@ class L10nEs extends L10n {
 
   @override
   String get companionMemoryUnsupportedHint =>
-      'No está disponible con el relé de KH Go Remote, o el puente dsh-go de este host necesita actualizarse.';
+      'No está disponible con el relé de KH Go Remote, o el puente KH Go de este host necesita actualizarse.';
 
   @override
   String get companionMemoryLoadFailed => 'No se pudo cargar';
@@ -18098,7 +18098,7 @@ class L10nEs extends L10n {
   String get marketInstallRefused => 'Este motor no puede instalar plugins del mercado';
 
   @override
-  String get localEnvChooseUseTitle => '¿Cómo quieres usar dsh-Go?';
+  String get localEnvChooseUseTitle => '¿Cómo quieres usar KH Go?';
 
   @override
   String get localEnvTavernTitle => 'Chatear con personajes';
@@ -28077,7 +28077,7 @@ class L10nEs extends L10n {
   String get searchKwPrivacy => 'privacidad,datos,registros,compartir,estadísticas';
 
   @override
-  String get searchKwAbout => 'acerca de,versión,actualización,licencias,dsh-go';
+  String get searchKwAbout => 'acerca de,versión,actualización,licencias,kh-go';
 
   @override
   String get searchKwPhoneConfirmEntry => 'confirmación,control del teléfono,no preguntar';

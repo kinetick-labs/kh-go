@@ -21,7 +21,7 @@
   "androidShellPaired": "ADBペアリング済み",
   "androidShellConnected": "ADB接続済み",
   "androidShellAuthorize": "Shizuku権限をリクエスト",
-  "androidShellAuthorizeHint": "先にShizukuをインストールして起動してから、ここをタップしてdsh-Goを承認してください。この画面を開いたり更新したりしても自動ではポップアップしません。",
+  "androidShellAuthorizeHint": "先にShizukuをインストールして起動してから、ここをタップしてKH Goを承認してください。この画面を開いたり更新したりしても自動ではポップアップしません。",
   "androidShellStatus": "実行状態",
   "androidShellUid": "実際のUID",
   "androidShellUidUnknown": "未報告",
