@@ -200,6 +200,10 @@ class DshClient {
   /// them; it answers null when DSH's bridge does.
   Future<DshConnection?> Function()? agentHost;
 
+  /// Whether this connection exposes KH Go's external agent backend API.
+  /// Direct Kinetick Harness hosts use session and preset APIs instead.
+  bool externalAgentsEnabled = true;
+
   /// Any carrier. Nothing connects until the first call or [DshMux.ready].
   DshClient.withCarrier(
     this.carrier, {

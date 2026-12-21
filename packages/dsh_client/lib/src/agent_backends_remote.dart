@@ -1,6 +1,9 @@
 part of 'agent_backends_api.dart';
 
 Future<List<int>> _agentRemoteImage(DshClient client, String key, String id) async {
+  if (!client.externalAgentsEnabled) {
+    throw const DshRemoteException('agent-backends/unsupported', 'This connection cannot reach agent backends');
+  }
   const maxBytes = 25 * 1024 * 1024;
   const maxBase64 = ((maxBytes + 2) ~/ 3) * 4;
   final result = asMap(await client.rpc.call(agentBackendsImageEndpoint, {'request': {'key': key, 'id': id}},
@@ -18,7 +21,7 @@ Future<List<int>> _agentRemoteImage(DshClient client, String key, String id) asy
 }
 
 Future<Object?> _agentRemoteCall(DshClient client, Map<String, Object?> request, Duration timeout) async {
-  if (!client.supportsEndpoint(agentBackendsCallEndpoint)) {
+  if (!client.externalAgentsEnabled || !client.supportsEndpoint(agentBackendsCallEndpoint)) {
     throw const DshRemoteException('agent-backends/unsupported', 'This connection cannot reach agent backends');
   }
   final Object? value;
