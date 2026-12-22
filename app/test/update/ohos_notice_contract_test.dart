@@ -16,14 +16,14 @@ import 'support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const usage = MethodChannel('dsh/usage');
+  const deviceChannel = MethodChannel('dsh/diagnostics');
   const apk = MethodChannel('dsh/update');
   const feed = 'https://updates.example/ohos/update.json';
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   late Directory dir;
   late FakeHttp http;
   late DateTime now;
-  late List<String> usageCalls;
+  late List<String> deviceCalls;
   late List<String> apkCalls;
   Map<String, Object>? device;
   Future<Map<String, Object>>? delayedDevice;
@@ -33,14 +33,14 @@ void main() {
     dir = await Directory.systemTemp.createTemp('dsh_440_oh_contract_');
     http = FakeHttp();
     now = DateTime(2026, 11, 5, 6);
-    usageCalls = [];
+    deviceCalls = [];
     apkCalls = [];
     device = {'versionName': '1.1.0', 'versionCode': 9};
     delayedDevice = null;
-    messenger.setMockMethodCallHandler(usage, (call) async {
-      usageCalls.add(call.method);
-      if (call.method != 'device' || device == null) throw MissingPluginException();
-      return delayedDevice ?? device;
+    messenger.setMockMethodCallHandler(deviceChannel, (call) async {
+      deviceCalls.add(call.method);
+      if (call.method != 'info' || device == null) throw MissingPluginException();
+      return <String, Object>{'app': delayedDevice ?? device!};
     });
     messenger.setMockMethodCallHandler(apk, (call) async {
       apkCalls.add(call.method);
@@ -48,7 +48,7 @@ void main() {
     });
   });
   tearDown(() async {
-    messenger.setMockMethodCallHandler(usage, null);
+    messenger.setMockMethodCallHandler(deviceChannel, null);
     messenger.setMockMethodCallHandler(apk, null);
     await dir.delete(recursive: true);
   });
@@ -159,7 +159,7 @@ void main() {
       await control.ready;
       expect(c.read(appUpdateProvider).current.toString(), AppInfo.version);
       expect(await control.check(), UpdateCheckPhase.available);
-      expect(usageCalls, ['device']);
+      expect(deviceCalls, ['info']);
       expect(apkCalls, isEmpty);
     });
   }
@@ -205,7 +205,7 @@ void main() {
     expect(await control.autoCheckIfDue(), isFalse);
     expect(c.read(appUpdateProvider).checkable, isFalse);
     expect(c.read(appUpdateProvider).noticeOnly, isFalse);
-    expect(usageCalls, isEmpty);
+    expect(deviceCalls, isEmpty);
     expect(apkCalls, ['info']);
     expect(http.urls, isEmpty);
   });

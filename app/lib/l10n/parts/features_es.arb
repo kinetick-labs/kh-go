@@ -343,7 +343,7 @@
   "featuresSkillsReadFailed": "No se pudieron cargar las habilidades",
   "featuresSkillsEmpty": "Aún no hay habilidades en este chat",
   "featuresSkillsEmptyHint": "Las habilidades en .dsh/skills aparecerán aquí",
-  "featuresSkillsSourceHint": "Desde las carpetas skills del proyecto y de ~/.dsh",
+  "featuresSkillsSourceHint": "Desde las carpetas skills del proyecto y de ~/.kh",
   "featuresSkillUsage": "Para: {usage}",
   "featuresSkillManual": "Solo manual",
   "featuresArtifactsSemantic": "{count, plural, one{Archivos generados, 1 archivo, ver todos} other{Archivos generados, {count} archivos, ver todos}}",

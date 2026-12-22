@@ -10,7 +10,7 @@ import '../theme/semantic_colors.dart';
 
 /// DSH 工具名 → 视觉类别 / 图标 / 默认中文动词。
 ///
-/// 名字来自 `@deepseek-ai/dsh` 0.2.0-rc.2 内置工具包:
+/// 名字来自 `@kinetick-labs/kh` 0.2.0-rc.2 内置工具包:
 /// dsh-tool-bash、-pwsh、-jobs、-fs、-fs-search、-str-replace-editor、-web、
 /// -todo、-goal、-ask-user、-subagent、-subagent-control、-workflow、-skill、
 /// -present、-ralph。MCP 工具形如 `mcp__server__tool`。

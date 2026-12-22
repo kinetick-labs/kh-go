@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import { FileSystemSkillProvider as NativeSkillProvider } from '/opt/dsh/node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js';
-export { Config, inject, name } from '/opt/dsh/node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js';
+import { FileSystemSkillProvider as NativeSkillProvider } from '/opt/kh/node_modules/@kinetick-labs/kh-skill-filesystem/lib/index.js';
+export { Config, inject, name } from '/opt/kh/node_modules/@kinetick-labs/kh-skill-filesystem/lib/index.js';
 
 export class FileSystemSkillProvider extends NativeSkillProvider {
   constructor(ctx, control, config = {}) {
@@ -10,7 +10,7 @@ export class FileSystemSkillProvider extends NativeSkillProvider {
       ...config,
       customSkillDirs: config.customSkillDirs?.map(root),
       bundledSkillDir: root(config.bundledSkillDir ?? (
-        config.includeDefaultRoots === false ? undefined : process.env.DSH_BUNDLED_SKILL_DIR
+        config.includeDefaultRoots === false ? undefined : process.env.KH_BUNDLED_SKILL_DIR ?? process.env.DSH_BUNDLED_SKILL_DIR
       )),
     } : config);
   }

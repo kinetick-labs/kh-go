@@ -302,7 +302,7 @@ void main() {
       expect(inventoryStatus(enabled: true, fiberPhase: 'pending'), InventoryStatus.waiting);
       expect(inventoryStatus(enabled: true, fiberPhase: 'loading'), InventoryStatus.loading);
       expect(inventoryStatus(enabled: false, conditional: true), InventoryStatus.conditional);
-      expect(shortModuleName('@deepseek-ai/dsh-web-app'), 'web-app');
+      expect(shortModuleName('@kinetick-labs/kh-web-app'), 'web-app');
       expect(shortModuleName('@deepseek-ai/cordis-plugin-timer'), 'timer');
       expect(shortModuleName('cordis:include'), 'include');
       expect(shortModuleName('my-plugin'), 'my-plugin');

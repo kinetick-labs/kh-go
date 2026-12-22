@@ -86,7 +86,7 @@
     }
   },
   "remoteErrDshMissing": "主机未安装 dsh，请安装后重试，或在启动命令填完整路径",
-  "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
+  "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/kh web",
   "remoteErrDshStartTimeout": "远端 KH Go 启动超时",
   "remoteErrDshExited": "远端 KH Go 启动后立即退出",
   "remoteErrDshStart": "没能在远端启动 KH Go",

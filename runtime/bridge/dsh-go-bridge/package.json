@@ -17,7 +17,6 @@
     "lib/web-array.js",
     "lib/session-deletion.js",
     "lib/speech.js",
-    "lib/usage.js",
     "lib/config-source.js",
     "lib/client.js",
     "lib/companion/*.js",
@@ -32,7 +31,7 @@
     "PDF-DEPENDENCY.md",
     "lib/vendor/receipt-sheet"
   ],
-  "dsh": {
+  "kh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },

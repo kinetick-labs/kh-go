@@ -12,7 +12,7 @@ class RuntimeResetSkillJournalTest {
     private val retired = File(files, "runtime.reset")
     private val keep = File(files, "runtime-keep")
     private val record = File(files, "phone-skills/records/phone-open-notes.json")
-    private val skillPath = "root/.dsh/skills/phone-open-notes/SKILL.md"
+    private val skillPath = "root/.kh/skills/phone-open-notes/SKILL.md"
     private val keptSkill get() = File(keep, skillPath)
 
     @After fun cleanUp() { files.deleteRecursively() }

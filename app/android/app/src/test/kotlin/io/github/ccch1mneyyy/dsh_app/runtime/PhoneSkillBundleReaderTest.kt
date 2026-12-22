@@ -36,7 +36,7 @@ class PhoneSkillBundleReaderTest {
     }
     private inline fun withRoot(block: (File, File) -> Unit) {
         val root = Files.createTempDirectory("phone-skill-bundle-").toFile()
-        val dir = File(root, "root/.dsh/skills/$name").apply { mkdirs() }
+        val dir = File(root, "root/.kh/skills/$name").apply { mkdirs() }
         try { block(root, dir) } finally { root.deleteRecursively() }
     }
     private fun publish(dir: File, md: ByteArray = markdown, rt: ByteArray = route, mf: ByteArray = manifest(md, rt)) {
@@ -143,7 +143,7 @@ class PhoneSkillBundleReaderTest {
             PhoneSkillBundleReader.read(root, "../other", null, descriptors))
         val outside = Files.createTempDirectory("phone-skill-home-outside-").toFile()
         try {
-            val home = File(root, "root/.dsh")
+            val home = File(root, "root/.kh")
             home.deleteRecursively()
             Files.createSymbolicLink(home.toPath(), outside.toPath())
             rejected(PhoneSkillBundleReader.Reason.PATH, read(root))

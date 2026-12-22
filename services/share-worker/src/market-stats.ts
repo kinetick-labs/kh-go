@@ -1,9 +1,7 @@
-// Market & Workshop interaction stats: deduplicated installs/downloads,
-// idempotent likes, structured reaction tags, 14-day trending scores, and
-// static R2 snapshot publishing (dl.chimneys.ai/market/stats.json).
+// Market & Workshop interaction stats: idempotent likes, structured reaction
+// tags, 14-day trending scores, and static R2 snapshot publishing.
 //
 // Write routes (Ed25519 signed, IP-guarded, no raw pubkey or IP stored):
-//   POST /api/market/v1/install      record one deduplicated install
 //   PUT  /api/market/v1/like         idempotent like/unlike toggle
 //   PUT  /api/market/v1/reactions    idempotent 0..2 whitelist reaction tags
 //   GET  /api/market/v1/me           recover this device's likes & reactions
@@ -16,7 +14,7 @@ import type { Env } from './env';
 import { COMMON, matchesEtag, type Ctx } from './files';
 import { decodeFishBase64 } from './fish-canonical';
 import { burstAllowed, clientKey } from './limits';
-import { addDays, deviceCode, hmacHex, nextDayStart, statsDay } from './stats';
+import { addDays, hmacHex, nextDayStart, statsDay } from './stats';
 import { REGISTRY_OBJECT_NAME } from './whale-island';
 import { kind as isWorkshopKind, sha256 } from './workshop-common';
 import { loadState } from './workshop-state';
@@ -170,14 +168,6 @@ export class MarketStats {
         )
       `);
       sql.exec(`
-        CREATE TABLE IF NOT EXISTS item_installs (
-          item_key    TEXT NOT NULL,
-          device_hash TEXT NOT NULL,
-          day         TEXT NOT NULL,
-          PRIMARY KEY (item_key, device_hash)
-        ) WITHOUT ROWID
-      `);
-      sql.exec(`
         CREATE TABLE IF NOT EXISTS item_likes (
           item_key   TEXT NOT NULL,
           voter_hash TEXT NOT NULL,
@@ -304,44 +294,6 @@ export class MarketStats {
       await this.state.storage.setAlarm(nextDayStart(nowMs));
       this.alarmDay = today;
     }
-  }
-
-  private handleInstall(itemKey: string, deviceHash: string, ipHash: string): { status: number; body: Record<string, unknown>; mutated: boolean } {
-    const nowMs = this.now();
-    const today = statsDay(nowMs);
-    const sql = this.state.storage.sql;
-    return this.state.storage.transactionSync(() => {
-      const existing = sql
-        .exec('SELECT 1 FROM item_installs WHERE item_key = ? AND device_hash = ?', itemKey, deviceHash)
-        .toArray();
-      if (existing.length > 0) {
-        const cur = this.getCounter(itemKey);
-        return { status: 200, body: { target: itemKey, downloads: cur.downloads, likes: cur.likes, counted: false }, mutated: false };
-      }
-      const cur = this.getCounter(itemKey);
-      if (!cur.exists && this.totalItems() >= MAX_ITEMS) {
-        return { status: 503, body: { error: 'capacity_exceeded' }, mutated: false };
-      }
-      if (
-        this.guardCount(today, ipHash, 'dl:all') >= MAX_DAILY_INSTALLS_PER_IP ||
-        this.guardCount(today, ipHash, `dl:${itemKey}`) >= MAX_DAILY_INSTALLS_PER_IP_ITEM
-      ) {
-        return { status: 429, body: { error: 'rate_limited' }, mutated: false };
-      }
-      this.bumpGuard(today, ipHash, 'dl:all', 1);
-      this.bumpGuard(today, ipHash, `dl:${itemKey}`, 1);
-      sql.exec('INSERT INTO item_installs (item_key, device_hash, day) VALUES (?, ?, ?)', itemKey, deviceHash, today);
-      sql.exec(
-        'INSERT INTO item_counters (item_key, downloads, likes, updated_at) VALUES (?, 1, 0, ?) ON CONFLICT(item_key) DO UPDATE SET downloads = downloads + 1, updated_at = excluded.updated_at',
-        itemKey, nowMs,
-      );
-      sql.exec(
-        'INSERT INTO item_daily (item_key, day, downloads, likes_delta) VALUES (?, ?, 1, 0) ON CONFLICT(item_key, day) DO UPDATE SET downloads = downloads + 1',
-        itemKey, today,
-      );
-      this.bumpRevision();
-      return { status: 200, body: { target: itemKey, downloads: cur.downloads + 1, likes: cur.likes, counted: true }, mutated: true };
-    });
   }
 
   private handleLike(itemKey: string, voterHash: string, ipHash: string, liked: boolean): { status: number; body: Record<string, unknown>; mutated: boolean } {
@@ -542,13 +494,6 @@ export class MarketStats {
     this.ensureSchema();
     const pathname = new URL(request.url).pathname;
 
-    if (request.method === 'POST' && pathname === '/install') {
-      const body = (await request.json()) as { itemKey: string; deviceHash: string; ipHash: string };
-      const res = this.handleInstall(body.itemKey, body.deviceHash, body.ipHash);
-      if (res.mutated) await this.ensureCleanupAlarm(this.now());
-      return Response.json(res.body, { status: res.status });
-    }
-
     if (request.method === 'PUT' && pathname === '/like') {
       const body = (await request.json()) as { itemKey: string; voterHash: string; ipHash: string; liked: boolean };
       const res = this.handleLike(body.itemKey, body.voterHash, body.ipHash, body.liked);
@@ -723,37 +668,6 @@ export async function publishMarketStats(env: Env): Promise<void> {
   }
 }
 
-/** Passive legacy fallback for public Workshop ZIP downloads (GET without Range
- *  or `bytes=0-`, and without `X-Market-Client-Telemetry: 1`). Never throws. */
-export async function recordPassiveWorkshopDownload(
-  env: Env,
-  request: Request,
-  kind: string,
-  id: string,
-  nowMs = Date.now(),
-): Promise<void> {
-  if (!env.MARKET_STATS || !env.USAGE_SECRET) return;
-  try {
-    const target = parseMarketTarget(`workshop:${kind}/${id}`);
-    if (!target) return;
-    const today = statsDay(nowMs);
-    const code = await deviceCode(env, request, nowMs);
-    if (!code) return;
-    const [deviceHash, ipHash] = await Promise.all([
-      hmacHex(env.USAGE_SECRET, `mpd\n${today}\n${code}`, 16),
-      hmacHex(env.USAGE_SECRET, `mip\n${today}\n${clientKey(request)}`, 16),
-    ]);
-    const stub = env.MARKET_STATS.get(env.MARKET_STATS.idFromName(MARKET_STATS_OBJECT_NAME));
-    await stub.fetch('https://market-stats/install', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemKey: target.key, deviceHash, ipHash }),
-    });
-  } catch {
-    // Passive counting never interferes with ZIP downloads.
-  }
-}
-
 // ── Public HTTP Router ───────────────────────────────────────────────────
 
 const STATS_PUBLIC_HEADERS: Record<string, string> = {
@@ -820,10 +734,9 @@ export async function marketStats(request: Request, env: Env, _ctx: Ctx): Promis
 
   const action = pathname.slice('/api/market/v1'.length);
   const expectedMethod =
-    action === '/install' ? 'POST'
-      : action === '/like' || action === '/reactions' ? 'PUT'
-        : action === '/me' ? 'GET'
-          : null;
+    action === '/like' || action === '/reactions' ? 'PUT'
+      : action === '/me' ? 'GET'
+        : null;
   if (!expectedMethod) return json(404, { error: 'not_found' });
   if (request.method !== expectedMethod) {
     return json(405, { error: 'method_not_allowed' }, { Allow: expectedMethod });
@@ -863,17 +776,6 @@ export async function marketStats(request: Request, env: Env, _ctx: Ctx): Promis
   if (!target) return json(400, { error: 'bad_request' });
 
   const ipHash = await hmacHex(env.USAGE_SECRET, `mip\n${today}\n${client}`, 16);
-
-  if (action === '/install') {
-    if (Object.keys(body).length !== 1) return json(400, { error: 'bad_request' });
-    const deviceHash = await hmacHex(env.USAGE_SECRET, `mi\n${verified.pubKeyText}`, 16);
-    const res = await stub.fetch('https://market-stats/install', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemKey: target.key, deviceHash, ipHash }),
-    });
-    return json(res.status, await res.json());
-  }
 
   const voterHash = await hmacHex(env.USAGE_SECRET, `ml\n${verified.pubKeyText}`, 16);
 

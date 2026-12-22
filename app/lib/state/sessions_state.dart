@@ -98,8 +98,8 @@ final sessionTitleClockProvider = Provider<DateTime Function()>((ref) => DateTim
 /// holding (a cold one) with the title from its projection cache, which the
 /// process reads once, when it starts (DSH 0.2.1-rc.4). A conversation
 /// another DSH process on the same machine wrote since — the desktop app, the
-/// TUI, a headless run, a second `dsh web`; on an SSH host the app's own
-/// `dsh web` lives on between connections — comes with no title at all until
+/// TUI, a headless run, a second `kh web`; on an SSH host the app's own
+/// `kh web` lives on between connections — comes with no title at all until
 /// something opens it. Those rows get their title read
 /// (`session/projections`, which doesn't open the conversation), a few at a
 /// time, once per change of the row.
@@ -948,7 +948,7 @@ class SessionsController extends AsyncNotifier<List<SessionSummary>> {
 final sessionsProvider = AsyncNotifierProvider<SessionsController, List<SessionSummary>>(SessionsController.new);
 
 /// A remote host with no working directory of its own: without a workspace, a
-/// new conversation would land wherever its `dsh web` happened to start.
+/// new conversation would land wherever its `kh web` happened to start.
 bool _hostPicksNewChatDirectory(HostConnection? conn) => conn != null && !conn.isLocal && conn.workingDirectory == null;
 
 Workspace? _recentForNewChat(HostConnection? conn, WorkspacesState registry, List<SessionSummary>? sessions) {

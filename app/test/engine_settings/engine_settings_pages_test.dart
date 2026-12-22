@@ -477,7 +477,7 @@ void main() {
     await settle(tester);
     expect(find.text('Bash 沙箱执行'), findsOneWidget);
     expect(find.text('插件管理服务'), findsNothing);
-    expect(find.text('@deepseek-ai/dsh-bash-sandbox'), findsNothing, reason: 'a Chinese one-liner instead');
+    expect(find.text('@kinetick-labs/kh-bash-sandbox'), findsNothing, reason: 'a Chinese one-liner instead');
     await tester.enterText(find.byType(TextField), '');
     await settle(tester);
     // No English on the page: components without Chinese copy fold into
@@ -486,12 +486,12 @@ void main() {
     await tester.scrollUntilVisible(find.text('系统组件'), 300, scrollable: find.byType(Scrollable).first);
     await settle(tester);
     expect(find.text('系统组件'), findsOneWidget);
-    expect(find.text('@deepseek-ai/dsh-api-remote-access'), findsNothing);
+    expect(find.text('@kinetick-labs/kh-api-remote-access'), findsNothing);
     await tester.tap(find.text('系统组件'));
     await settle(tester);
     await tester.scrollUntilVisible(find.text('api-remote-access'), 300, scrollable: find.byType(Scrollable).first);
     expect(
-      find.text('@deepseek-ai/dsh-api-remote-access'),
+      find.text('@kinetick-labs/kh-api-remote-access'),
       findsNothing,
       reason: 'descriptionless rows are single-line',
     );
@@ -513,7 +513,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('智能体运行循环'));
     await flush(tester);
-    expect(find.text('@deepseek-ai/dsh-agent-loop'), findsOneWidget);
+    expect(find.text('@kinetick-labs/kh-agent-loop'), findsOneWidget);
     await tester.tap(find.text('设置'));
     await flush(tester);
     expect(find.text('每步并行工具调用上限'), findsOneWidget);

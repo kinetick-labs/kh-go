@@ -13,7 +13,7 @@ async function loadEngine(ctx) {
   const anchor = ctx.get('profileContext')?.installAnchor;
   if (typeof anchor !== 'string' || !isAbsolute(anchor)) return null;
   const require = createRequire(anchor);
-  const [tools, pipeline] = await Promise.all(['@deepseek-ai/dsh-tools', '@deepseek-ai/dsh-tools/pipeline']
+  const [tools, pipeline] = await Promise.all(['@kinetick-labs/kh-tools', '@kinetick-labs/kh-tools/pipeline']
     .map((name) => import(pathToFileURL(require.resolve(name)).href)));
   if (tools.dshGoCompanionResultVersion !== 1 || pipeline.dshGoCompanionResultVersion !== 1
     || typeof tools.ToolsService !== 'function') return null;

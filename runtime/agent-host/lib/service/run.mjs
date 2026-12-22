@@ -1,4 +1,4 @@
-// Keeps the agent host running. Installed as ~/.dsh-go/host/run.mjs, the one path a
+// Keeps the agent host running. Installed as ~/.kh-go/host/run.mjs, the one path a
 // login item points at; it stands alone there, as the versions beside it come and go.
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';

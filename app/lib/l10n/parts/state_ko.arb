@@ -367,7 +367,7 @@
   "stateSafeSuspectPlugins": "{what}, 의심 플러그인: {plugins}",
   "stateSafePreflightFailed": "{what}, 시작 검사 실패: {checks}",
   "stateListSeparator": ", ",
-  "stateSafeRepairPrompt": "내 KH Go 일반 모드에 문제가 발생했어요({what}). '안전 모드' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, dsh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.",
+  "stateSafeRepairPrompt": "내 KH Go 일반 모드에 문제가 발생했어요({what}). '안전 모드' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, kh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.",
   "stateScheduleCreatePrompt": "자동화 작업 '{title}' 생성: {rule}.\nschedule_create를 아래 인수 그대로 한 번만 호출하고, 지금 작업 내용을 실행하지는 마세요.\n\n```json\n{args}\n```",
   "stateActionReason": "{action}: {reason}",
   "stateAlertPreviewRun": "실행: {value}",

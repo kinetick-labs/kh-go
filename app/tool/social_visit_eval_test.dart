@@ -18,7 +18,6 @@ import 'package:dsh_app/companion/social/social_models.dart';
 import 'package:dsh_app/state/companion_agent_state.dart'
     show companionAgentMemoryTransportProvider, companionSocialRouteProvider;
 import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,24 +25,7 @@ import 'social_visit_comparison.dart';
 
 const _fixtures = 'test/companion/social/fixtures/visit_cases.json';
 const _asyncFixtures = 'test/companion/social/fixtures/async_visit_cases.json';
-const _usageGuide =
-    '用量单位为 token，数值取自供应方回执。总输入由未缓存输入、读缓存（复用已有缓存的输入）和写缓存（新建缓存的输入）相加得到。'
-    '缺少有效回执的分量记为 ?，明确报告为零的分量记为 0。输出上限是请求预算。';
-
-// Capture the same normalized receipt the app would otherwise put in its usage ledger.
-class _EvalUsage extends UsageStatsController {
-  Map<String, Object?>? receipt;
-  bool incomplete = false;
-
-  @override
-  UsageStatsState build() => const UsageStatsState();
-
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipt = rawUsage;
-    incomplete = partial;
-  }
-}
+const _usageGuide = '应用不再采集或上报模型用量回执，本报告只记录调用耗时、请求模型与结果。';
 
 SocialCard _card(Map<String, dynamic> data) => SocialCard(
   fishId: data['fishId'] as String,
@@ -54,11 +36,10 @@ SocialCard _card(Map<String, dynamic> data) => SocialCard(
   greetingLine: data['greetingLine'] as String,
 );
 
-SocialModel _evalModel(String key, String model, _EvalUsage usage) {
+SocialModel _evalModel(String key, String model) {
   final container = ProviderContainer(
     overrides: [
       settingsProvider.overrideWithBuild((_, _) => AppSettings(apiKey: key, companionLightModel: model)),
-      usageStatsProvider.overrideWith(() => usage),
       // This key-only tool has no personal Host or character state to resolve.
       companionSocialRouteProvider.overrideWith(
         (ref) =>
@@ -94,10 +75,8 @@ void main() {
       final selected = Platform.environment['SOCIAL_VISIT_CASE']?.trim() ?? '';
       final cases = all.where((row) => selected.isEmpty || selected == row['id']).toList();
       if (cases.isEmpty) fail('SOCIAL_VISIT_CASE 与夹具编号不匹配。');
-      final usage = _EvalUsage();
-      final ask = _evalModel(key, model, usage);
-      final hostUsage = asyncMode ? _EvalUsage() : null;
-      final hostAsk = hostUsage == null ? null : _evalModel(key, hostModel, hostUsage);
+      final ask = _evalModel(key, model);
+      final hostAsk = asyncMode ? _evalModel(key, hostModel) : null;
       final start = DateTime.now().toUtc();
       final out = File('build/social-visit-eval/${start.toIso8601String().replaceAll(':', '-')}.md');
       final reveal = File('${out.path.substring(0, out.path.length - 3)}-reveal.md');
@@ -122,12 +101,10 @@ void main() {
           for (final phase in ['G0', 'H0', 'G1', 'H1', 'guest-report', 'host-report']) phase: 0,
         };
         var phase = '名片';
-        SocialModel measuredWith(SocialModel target, _EvalUsage targetUsage, String requestModel) {
+        SocialModel measuredWith(SocialModel target, String requestModel) {
           return ({required system, required input, required maxTokens, cancelled}) async {
             final clock = Stopwatch()..start();
             final stage = phase;
-            targetUsage.receipt = null;
-            targetUsage.incomplete = false;
             var state = '未返回';
             try {
               final text = await target(system: system, input: input, maxTokens: maxTokens, cancelled: cancelled);
@@ -141,22 +118,15 @@ void main() {
               rethrow;
             } finally {
               if (asyncMode) phaseCalls[stage] = phaseCalls[stage]! + 1;
-              final receipt = targetUsage.receipt;
-              String count(String name) => switch (receipt?[name]) {
-                final int n when n >= 0 => '$n',
-                _ => '?',
-              };
               usageLines.add(
                 '$stage ${usageLines.length + 1} · ${clock.elapsedMilliseconds} ms · '
-                '请求模型 `$requestModel` · 输出上限 $maxTokens · 未缓存输入 ${count('inputTokens')} · 读缓存 ${count('cacheReadTokens')} · '
-                '写缓存 ${count('cacheWriteTokens')} · 输出 ${count('outputTokens')} · '
-                '${targetUsage.incomplete ? '部分回执 · ' : ''}$state',
+                '请求模型 `$requestModel` · 输出上限 $maxTokens · $state',
               );
             }
           };
         }
 
-        final measured = measuredWith(ask, usage, model);
+        final measured = measuredWith(ask, model);
 
         // Indented code blocks render model text literally in the local Markdown report.
         void show(String label, String text) {
@@ -192,7 +162,7 @@ void main() {
           final guestPersona = row['guestPersona'] as String;
           final hostPersona = row['hostPersona'] as String;
           final guestRunner = DiplomaticRunner(measured, () => locale);
-          final hostRunner = DiplomaticRunner(measuredWith(hostAsk!, hostUsage!, hostModel), () => hostLocale!);
+          final hostRunner = DiplomaticRunner(measuredWith(hostAsk!, hostModel), () => hostLocale!);
           final prefix = <VisitLine>[];
           String? guestGift = gift == VisitGift.none ? '' : null;
           String? hostGift;

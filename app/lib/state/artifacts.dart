@@ -1,5 +1,5 @@
 // Chat artifacts: a turn's deliverables as the official Web client reads them
-// (`@deepseek-ai/dsh-client-ui-deliverables`: `present` declarations at the
+// (`@kinetick-labs/kh-client-ui-deliverables`: `present` declarations at the
 // end of a finished turn), and fallback rules for turns without them.
 
 import 'dart:async';
@@ -148,7 +148,7 @@ ArtifactKind artifactKindOf(String path) => _kinds[_extension(path)] ?? Artifact
 String mimeTypeOf(String path) => _mimes[_extension(path)] ?? 'application/octet-stream';
 
 /// Office formats the Host can convert to PDF for a preview
-/// (`@deepseek-ai/dsh-office-to-pdf`).
+/// (`@kinetick-labs/kh-office-to-pdf`).
 bool isOfficePath(String path) => const {'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'}.contains(_extension(path));
 
 /// Whether a file the agent merely wrote or linked counts as made for the

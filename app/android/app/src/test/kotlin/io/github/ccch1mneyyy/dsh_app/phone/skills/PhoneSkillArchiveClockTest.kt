@@ -15,8 +15,8 @@ class PhoneSkillArchiveClockTest {
     private val root get() = File(folder.root, "rootfs")
     private val native get() = File(folder.root, "native")
     private val name = "phone-archive-clock"
-    private val live get() = File(root, "root/.dsh/skills/$name")
-    private val archive get() = File(root, "root/.dsh/skills/.archive/$name")
+    private val live get() = File(root, "root/.kh/skills/$name")
+    private val archive get() = File(root, "root/.kh/skills/.archive/$name")
     private val record get() = File(native, "records/$name.json")
     private val pending get() = File(native, "records/$name.pending")
     private val from = PhoneSkillOrigin("archive-clock", 1)
@@ -24,7 +24,7 @@ class PhoneSkillArchiveClockTest {
         listOf("example.notes"), PhoneSkillDocument.englishHeadings.mapValues { "Search and inspect the result." }, true)
 
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, native, { it }, { it }) { now }
     }
 

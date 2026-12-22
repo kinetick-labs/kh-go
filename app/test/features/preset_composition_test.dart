@@ -51,7 +51,7 @@ void main() {
       expect(byId['tool-bash']!.windowsOnly, isFalse);
       expect(byId['tool-pwsh']!.windowsOnly, isTrue);
       expect(byId['planning']!.label, '计划模式');
-      expect(byId['delegation']!.children, contains('@deepseek-ai/dsh-tool-subagent'));
+      expect(byId['delegation']!.children, contains('@kinetick-labs/kh-tool-subagent'));
       expect(byId['skill-filesystem']!.kind, PresetRowKind.skill);
       expect(byId['tool-web']!.kind, PresetRowKind.tool);
       expect(byId['compaction']!.kind, PresetRowKind.context);
@@ -136,7 +136,7 @@ void main() {
       final insert = (patch.single as Map)['insert'] as List;
       final row = insert.single as Map;
       expect(row['id'], 'preset-review');
-      expect(row['name'], '@deepseek-ai/dsh-agent-preset');
+      expect(row['name'], '@kinetick-labs/kh-agent-preset');
       final config = row['config'] as Map;
       expect(config['id'], 'review');
       expect(config['name'], '代码审查');

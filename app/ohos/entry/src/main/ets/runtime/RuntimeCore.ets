@@ -48,7 +48,7 @@ export function validateManifest(manifest: RuntimeManifest): RuntimeManifest {
       if (paths.has(parent)) throw new RuntimeChannelError('ohos_manifest_invalid', '运行时清单的文件与目录路径冲突。');
     }
   }
-  for (const entry of ['node_modules/@deepseek-ai/dsh/lib/bin.js', 'runtime/ohos/preload.mjs',
+  for (const entry of ['node_modules/@kinetick-labs/kh/lib/bin.js', 'runtime/ohos/preload.mjs',
     'runtime/ohos/process/index.mjs', 'runtime/ohos/process/sandbox.mjs',
     'runtime/ohos/lifecycle/index.mjs', 'runtime/ohos/phone/index.mjs',
     'runtime/ohos/capabilities/index.mjs',
@@ -61,7 +61,7 @@ export function validateManifest(manifest: RuntimeManifest): RuntimeManifest {
 export function validateEnvironment(env: Map<string, Object> | null): Record<string, string> {
   const result: Record<string, string> = {};
   if (env === null) return result;
-  const reserved = ['NODE_OPTIONS', 'NODE_PATH', 'LD_PRELOAD', 'LD_LIBRARY_PATH', 'DSH_HOME', 'DSH_AGENTS_HOME',
+  const reserved = ['NODE_OPTIONS', 'NODE_PATH', 'LD_PRELOAD', 'LD_LIBRARY_PATH', 'KH_HOME', 'KH_AGENTS_HOME',
     'NODE_COMPILE_CACHE', 'HOME', 'TMPDIR'];
   env.forEach((value: Object, key: string) => {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || typeof value !== 'string' || value.includes('\0') ||
@@ -891,9 +891,9 @@ export class ThirdPartyDisableResult {
 }
 
 const CORE_BUNDLES: Set<string> = new Set<string>([
-  '@deepseek-ai/dsh-base',
-  '@deepseek-ai/dsh-web-app',
-  '@deepseek-ai/dsh-client-ui-exec-host',
+  '@kinetick-labs/kh-base',
+  '@kinetick-labs/kh-web-app',
+  '@kinetick-labs/kh-client-ui-exec-host',
 ]);
 
 function isThirdPartyBundle(name: string, deps: Set<string>): boolean {

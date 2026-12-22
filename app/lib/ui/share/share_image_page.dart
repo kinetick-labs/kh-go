@@ -18,7 +18,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/artifacts.dart' show saveWindowDismissed;
-import '../../usage/usage_stats.dart';
 import '../common/app_sheet.dart';
 import '../common/display_image.dart';
 import '../common/pressable.dart';
@@ -154,7 +153,6 @@ class _ShareImagePageState extends ConsumerState<ShareImagePage> {
       } else {
         await exporter.save(png);
       }
-      if (mounted) ref.read(usageStatsProvider.notifier).count(UsageCount.share);
     } on PlatformException catch (e) {
       dismissed = busy == _Busy.saving && saveWindowDismissed(e);
       if (!dismissed) {

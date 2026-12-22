@@ -63,7 +63,7 @@ void main() {
     final adapter = File('lib/$_transport').readAsStringSync();
     final providers = RegExp(r'\b\w+Provider\b').allMatches(adapter).map((m) => m[0]!).toSet();
     expect(
-      providers.difference({'companionSocialRouteProvider', 'settingsProvider', 'usageStatsProvider'}),
+      providers.difference({'companionSocialRouteProvider', 'settingsProvider'}),
       isEmpty,
     );
     expect(RegExp(r'\b(readAgent|CompanionMemoryWorker|CompanionAgentMemoryTools)\b').hasMatch(adapter), isFalse);

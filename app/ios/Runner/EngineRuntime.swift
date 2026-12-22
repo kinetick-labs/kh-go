@@ -52,7 +52,7 @@ struct RuntimeManifest: Codable {
   }
 
   private static let entries = [
-    "node_modules/@deepseek-ai/dsh/lib/bin.js", "runtime/ohos/preload.mjs",
+    "node_modules/@kinetick-labs/kh/lib/bin.js", "runtime/ohos/preload.mjs",
     "runtime/ohos/process/index.mjs", "runtime/ohos/process/sandbox.mjs",
     "runtime/ohos/lifecycle/index.mjs", "runtime/ohos/capabilities/index.mjs",
     "runtime/bridge/dsh-go-bridge/lib/index.js", "runtime/ohos/process/child-process.mjs",
@@ -869,9 +869,9 @@ enum ProfilePlugins {
   }
 
   private static let coreBundles: Set<String> = [
-    "@deepseek-ai/dsh-base",
-    "@deepseek-ai/dsh-web-app",
-    "@deepseek-ai/dsh-client-ui-exec-host",
+    "@kinetick-labs/kh-base",
+    "@kinetick-labs/kh-web-app",
+    "@kinetick-labs/kh-client-ui-exec-host",
   ]
 
   private static func thirdParty(bundles: [String], deps: Set<String>) -> [String] {

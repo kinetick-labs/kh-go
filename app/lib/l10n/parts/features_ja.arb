@@ -343,7 +343,7 @@
   "featuresSkillsReadFailed": "スキルを読み込めませんでした",
   "featuresSkillsEmpty": "このチャットにスキルはまだありません",
   "featuresSkillsEmptyHint": ".dsh/skills に配置したスキルがここに表示されます",
-  "featuresSkillsSourceHint": "プロジェクトと ~/.dsh 配下の skills ディレクトリから読み込み",
+  "featuresSkillsSourceHint": "プロジェクトと ~/.kh 配下の skills ディレクトリから読み込み",
   "featuresSkillUsage": "用途：{usage}",
   "featuresSkillManual": "手動のみ",
   "featuresArtifactsSemantic": "出力ファイル、計{count}件、すべて表示",

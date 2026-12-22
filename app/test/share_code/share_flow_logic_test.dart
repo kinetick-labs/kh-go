@@ -50,20 +50,20 @@ FakeEngine _sourceEngine() {
     ..addBundle('dsh-writer', version: '2.0.0', source: 'github:acme/dsh-writer#v2.0.0')
     ..addBundle('my-local', version: '0.0.1', source: '/root/plugins/my-local')
     ..addBundle(
-      '@deepseek-ai/dsh-experimental-session-titles-bundle',
+      '@kinetick-labs/kh-experimental-session-titles-bundle',
       official: true,
       optional: true,
       enabled: true,
       installed: false,
     )
     ..addBundle(
-      '@deepseek-ai/dsh-experimental-terminal-bundle',
+      '@kinetick-labs/kh-experimental-terminal-bundle',
       official: true,
       optional: true,
       enabled: false,
       installed: false,
     )
-    ..addBundle('@deepseek-ai/dsh-base', installed: false);
+    ..addBundle('@kinetick-labs/kh-base', installed: false);
   e.presets.add({'id': 'writer', 'name': '写作'});
   return e;
 }
@@ -73,11 +73,11 @@ void main() {
     late GuestFs fs;
     setUp(() {
       fs = tempGuest();
-      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', '---\nname: outline\ndescription: 列提纲\n---\n先列提纲。');
-      writeGuest(fs, '/root/.dsh/skills/outline/scripts/count.sh', 'wc -l "\$1"');
-      writeGuest(fs, '/root/.dsh/skills/quick.md', '---\nname: quick\ndescription: "快速回答"\n---\n简短。');
-      writeGuest(fs, '/root/.dsh/skills/.system/hidden/SKILL.md', 'x');
-      writeGuest(fs, '/root/.dsh/AGENTS.md', '<!-- dsh-app:managed -->\n托管内容');
+      writeGuest(fs, '/root/.kh/skills/outline/SKILL.md', '---\nname: outline\ndescription: 列提纲\n---\n先列提纲。');
+      writeGuest(fs, '/root/.kh/skills/outline/scripts/count.sh', 'wc -l "\$1"');
+      writeGuest(fs, '/root/.kh/skills/quick.md', '---\nname: quick\ndescription: "快速回答"\n---\n简短。');
+      writeGuest(fs, '/root/.kh/skills/.system/hidden/SKILL.md', 'x');
+      writeGuest(fs, '/root/.kh/AGENTS.md', '<!-- dsh-app:managed -->\n托管内容');
       writeGuest(fs, '/root/.agents/AGENTS.md', '# 我的习惯\n回答用中文。\n');
     });
     tearDown(() => fs.root.parent.deleteSync(recursive: true));
@@ -96,7 +96,7 @@ void main() {
         'plugin:dsh-notes',
         'plugin:dsh-writer',
         'plugin:my-local',
-        'plugin:@deepseek-ai/dsh-experimental-session-titles-bundle',
+        'plugin:@kinetick-labs/kh-experimental-session-titles-bundle',
       ]);
       expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · 含预设「写作」');
       expect(plugins['plugin:dsh-writer']!.subtitle, 'GitHub · acme/dsh-writer');
@@ -170,7 +170,7 @@ void main() {
         ),
         const SharedPlugin(name: 'dsh-writer', source: PluginSourceKind.github, spec: 'github:acme/dsh-writer#v2.0.0'),
         const SharedPlugin(
-          name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
+          name: '@kinetick-labs/kh-experimental-session-titles-bundle',
           source: PluginSourceKind.official,
           title: '对话标题',
         ),
@@ -188,31 +188,31 @@ void main() {
 
     setUp(() {
       fs = tempGuest();
-      writeGuest(fs, '/root/.dsh/skills/outline/SKILL.md', '旧的提纲技能');
+      writeGuest(fs, '/root/.kh/skills/outline/SKILL.md', '旧的提纲技能');
       writeGuest(
         fs,
-        '/root/.dsh/profiles/web/package.json',
+        '/root/.kh/profiles/web/package.json',
         jsonEncode({
           'dependencies': {'dsh-notes': '1.2.0'},
           'dsh': {
             'profile': {
-              'bundles': ['@deepseek-ai/dsh-web-app', 'dsh-notes'],
+              'bundles': ['@kinetick-labs/kh-web-app', 'dsh-notes'],
             },
           },
         }),
       );
       writeGuest(
         fs,
-        '/root/.dsh/profiles/web/node_modules/dsh-notes/package.json',
+        '/root/.kh/profiles/web/node_modules/dsh-notes/package.json',
         '{"name":"dsh-notes","version":"1.2.0"}',
       );
-      writeGuest(fs, '/root/.dsh/profiles/web/cordis.patch.yml', 'subagent:\n  maxDepth: 2\n');
+      writeGuest(fs, '/root/.kh/profiles/web/cordis.patch.yml', 'subagent:\n  maxDepth: 2\n');
       engine = FakeEngine()
         ..addSettings('subagent', base: {'maxDepth': 1})
         ..addSettings('ui-theme', base: {'preference': 'system'})
         ..addBundle('dsh-notes', version: '1.2.0', source: 'dsh-notes@1.2.0')
         ..addBundle(
-          '@deepseek-ai/dsh-experimental-session-titles-bundle',
+          '@kinetick-labs/kh-experimental-session-titles-bundle',
           official: true,
           optional: true,
           enabled: false,
@@ -236,7 +236,7 @@ void main() {
       expect(notes.facts?.publisher, 'acme');
       expect(byId['plugin:dsh-writer']!.kind, ChangeKind.install);
       expect(byId['plugin:dsh-writer']!.integrity, IntegrityStatus.unverifiable);
-      expect(byId['plugin:@deepseek-ai/dsh-experimental-session-titles-bundle']!.kind, ChangeKind.enable);
+      expect(byId['plugin:@kinetick-labs/kh-experimental-session-titles-bundle']!.kind, ChangeKind.enable);
 
       expect(byId['preset:writer']!.follows, 'plugin:dsh-notes');
       expect(byId.containsKey('preset:standard'), isFalse, reason: 'already there');
@@ -319,7 +319,7 @@ void main() {
       expect(steps, [
         'plugin:dsh-notes',
         'plugin:dsh-writer',
-        'plugin:@deepseek-ai/dsh-experimental-session-titles-bundle',
+        'plugin:@kinetick-labs/kh-experimental-session-titles-bundle',
         'preset:writer',
         'settings:subagent',
         'skill:outline',
@@ -338,13 +338,13 @@ void main() {
 
       expect(fs.readSkill('outline'), {'SKILL.md': '新的提纲技能'});
       expect(
-        fs.file('/root/.dsh/backups/share-import-20261024-153012/skills/outline/SKILL.md').readAsStringSync(),
+        fs.file('/root/.kh/backups/share-import-20261024-153012/skills/outline/SKILL.md').readAsStringSync(),
         '旧的提纲技能',
       );
       expect(fs.file(GuestFs.importedAgentsMd).readAsStringSync(), '回答用中文。');
 
       final lkg = jsonDecode(RestorePoint(fs).lkgFile.readAsStringSync()) as Map<String, Object?>;
-      expect(lkg['bundles'], ['@deepseek-ai/dsh-web-app', 'dsh-notes']);
+      expect(lkg['bundles'], ['@kinetick-labs/kh-web-app', 'dsh-notes']);
       expect(lkg['deps'], ['dsh-notes']);
       expect(lkg['versions'], {'dsh-notes': '1.2.0'});
       expect(lkg['patch'], 'subagent:\n  maxDepth: 2\n');

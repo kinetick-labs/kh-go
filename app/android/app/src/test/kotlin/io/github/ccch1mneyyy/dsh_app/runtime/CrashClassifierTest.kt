@@ -57,7 +57,7 @@ class CrashClassifierTest {
 
     @Test fun tawcRecoveryMatchesTheObservedEarlyProotFailure() {
         val cwd = "sh: 0: getcwd() failed: Function not implemented"
-        val exec = "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address"
+        val exec = "/bin/sh: 1: exec: /usr/local/bin/kh: Bad address"
         fun matches(code: Int, tail: List<String>, ready: Long? = null): Boolean {
             val failure = CrashClassifier.classify(code, ready, 100L, 100L, tail, false)
             return CrashClassifier.isProotCompatibilityFailure(failure, tail)

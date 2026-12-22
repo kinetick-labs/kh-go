@@ -24,9 +24,9 @@ class ManagedSkillPoolTest {
         val base = Files.createTempDirectory("managed-skill-pool-").toFile()
         val root = File(base, "rootfs")
         try {
-            assertTrue(File(root, "root/.dsh").mkdirs())
+            assertTrue(File(root, "root/.kh").mkdirs())
             assertEquals("installed", ManagedSkillInstaller.install(root, request(root, managed)) { true }.result)
-            val skill = File(root, "root/.dsh/skills/dsh-go-ui/SKILL.md")
+            val skill = File(root, "root/.kh/skills/dsh-go-ui/SKILL.md")
             val original = skill.readBytes()
             assertArrayEquals(managed.toByteArray(), original)
             val backup = File(root, "root/skill-backup.md")
@@ -158,7 +158,7 @@ class ManagedSkillPoolTest {
         val base = Files.createTempDirectory("managed-skill-boundary-").toFile()
         val root = File(base, "rootfs")
         try {
-            assertTrue(File(root, "root/.dsh").mkdirs())
+            assertTrue(File(root, "root/.kh").mkdirs())
             block(base, root)
         } finally {
             base.deleteRecursively()
@@ -167,7 +167,7 @@ class ManagedSkillPoolTest {
 
     private fun installed(root: File): File {
         assertEquals("installed", ManagedSkillInstaller.install(root, request(root, managed)) { true }.result)
-        return File(root, "root/.dsh/skills/dsh-go-ui/SKILL.md").also { assertEquals(managed, it.readText()) }
+        return File(root, "root/.kh/skills/dsh-go-ui/SKILL.md").also { assertEquals(managed, it.readText()) }
     }
 
     private fun pool(root: File, stem: String, text: String): PoolFixture {

@@ -245,10 +245,10 @@ void main() {
             'empty': false,
           },
           'safePreflight' => [
-            {'path': '/root/.dsh/.env', 'kind': 'homeEnv', 'detail': '设置了 NODE_OPTIONS'},
+            {'path': '/root/.kh/.env', 'kind': 'homeEnv', 'detail': '设置了 NODE_OPTIONS'},
           ],
           'moveAside' => [
-            {'from': '/root/.dsh/.env', 'to': '/root/.dsh/.env.off-20261023-153000'},
+            {'from': '/root/.kh/.env', 'to': '/root/.kh/.env.off-20261023-153000'},
           ],
           'failureLog' => ['a', 'b'],
           _ => null,
@@ -278,10 +278,10 @@ void main() {
       expect((await bridge.lastKnownGood()).disable, ['x']);
       expect((await bridge.restoreLastKnownGood()).useful, isTrue);
       final hazards = await bridge.safePreflight();
-      expect(hazards.single.path, '/root/.dsh/.env');
-      expect(await bridge.moveAside(['/root/.dsh/.env']), ['/root/.dsh/.env.off-20261023-153000']);
+      expect(hazards.single.path, '/root/.kh/.env');
+      expect(await bridge.moveAside(['/root/.kh/.env']), ['/root/.kh/.env.off-20261023-153000']);
       expect(calls.last.arguments, {
-        'paths': ['/root/.dsh/.env'],
+        'paths': ['/root/.kh/.env'],
       });
       expect(await bridge.failureLog(), ['a', 'b']);
       await bridge.setAutoSafe(false);

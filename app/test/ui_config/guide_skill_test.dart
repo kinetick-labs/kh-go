@@ -1,6 +1,6 @@
 // The dsh-go-guide skill (docs/guide, built by tool/guide_sync.py): it ships in
 // the app's assets, the engine-start auto-install puts it in
-// `$DSH_HOME/skills/dsh-go-guide/` next to the other two, keeps it current
+// `$KH_HOME/skills/dsh-go-guide/` next to the other two, keeps it current
 // while SKILL.md carries the managed line, and leaves it alone once the person
 // removes that line.
 
@@ -32,7 +32,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  Directory installed() => Directory('${root.path}/root/.dsh/skills/$guideSkillName');
+  Directory installed() => Directory('${root.path}/root/.kh/skills/$guideSkillName');
 
   test('the bundle: every asset mapped, both languages page for page, links resolve, SKILL.md managed and last', () {
     final assets = Directory('$appDir/assets/skills/$guideSkillName');
@@ -124,7 +124,7 @@ void main() {
     await until(() => c.read(uiSkillAutoInstallProvider) != null);
     await c.read(uiSkillAutoInstallProvider.notifier).running;
     for (final name in [uiSkillName, pluginSkillName, guideSkillName]) {
-      expect(File('${root.path}/root/.dsh/skills/$name/SKILL.md').existsSync(), isTrue, reason: name);
+      expect(File('${root.path}/root/.kh/skills/$name/SKILL.md').existsSync(), isTrue, reason: name);
     }
     for (final MapEntry(key: path, value: text) in guide.files.entries) {
       expect(File('${installed().path}/$path').readAsStringSync(), text, reason: path);

@@ -19,7 +19,7 @@ class RuntimeUpgradeTawcOsReleaseTest {
     private val alias = File(root, "etc/os-release")
     private val source = File(root, "usr/lib/os-release")
     private val backup = File(root, "root/os-release-backup")
-    private val directories = setOf("opt/dsh", "opt/node", "opt/dsh-go", "etc/dsh-app", "usr/local/lib/node_modules/pnpm")
+    private val directories = setOf("opt/kh", "opt/node", "opt/kh-go", "etc/kh-app", "usr/local/lib/node_modules/pnpm")
 
     @After fun cleanUp() { base.deleteRecursively() }
 
@@ -42,7 +42,7 @@ class RuntimeUpgradeTawcOsReleaseTest {
         val next = info("new", layered)
         for ((tree, version) in listOf("rootfs" to "old", "staging" to "new")) {
             for (path in ENGINE_PATHS) write("$tree/$path" + if (path in directories) "/version" else "", version)
-            write("$tree/etc/dsh-app/runtime.json", info(version, layered).toString())
+            write("$tree/etc/kh-app/runtime.json", info(version, layered).toString())
         }
         write("rootfs/usr/lib/os-release", release)
         Files.setPosixFilePermissions(source.toPath(), PosixFilePermissions.fromString("rw-r--r--"))
@@ -71,9 +71,9 @@ class RuntimeUpgradeTawcOsReleaseTest {
         val error = assertThrows(RuntimeUpgradeBlocked::class.java) { activate(next) }
         assertEquals("runtime_upgrade_blocked:base", error.message)
         assertEquals("old", File(base, "rootfs.version").readText())
-        assertEquals("old", File(root, "opt/dsh/version").readText())
+        assertEquals("old", File(root, "opt/kh/version").readText())
         assertEquals("keep user data\n", File(root, "root/user.txt").readText())
-        assertTrue(File(base, "staging/etc/dsh-app/runtime.json").isFile)
+        assertTrue(File(base, "staging/etc/kh-app/runtime.json").isFile)
         assertFalse(File(base, "engine.upgrade").exists())
     }
 
@@ -88,7 +88,7 @@ class RuntimeUpgradeTawcOsReleaseTest {
             activate(next)
 
             assertEquals("new", File(base, "rootfs.version").readText())
-            assertEquals("new", File(root, "opt/dsh/version").readText())
+            assertEquals("new", File(root, "opt/kh/version").readText())
             assertEquals("keep user data\n", File(root, "root/user.txt").readText())
             assertEquals("../usr/lib/os-release", Files.readSymbolicLink(alias.toPath()).toString())
             for (name in listOf(source, backup)) {

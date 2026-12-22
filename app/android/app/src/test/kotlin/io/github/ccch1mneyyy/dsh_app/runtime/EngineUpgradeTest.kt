@@ -10,7 +10,7 @@ import org.junit.Test
 class EngineUpgradeTest {
     private val base = Files.createTempDirectory("engine-upgrade").toFile()
     private val spec = EngineUpgradeSpec("a".repeat(64), "24.04.5", ENGINE_PATHS)
-    private val directories = setOf("opt/dsh", "opt/node", "opt/dsh-go", "etc/dsh-app", "usr/local/lib/node_modules/pnpm")
+    private val directories = setOf("opt/kh", "opt/node", "opt/kh-go", "etc/kh-app", "usr/local/lib/node_modules/pnpm")
     private val users = listOf("usr/bin/gh", "usr/local/bin/custom", "var/lib/dpkg/status", "etc/apt/sources.list",
         "usr/local/lib/node_modules/custom/index.js", "opt/python/lib/site-packages/custom.py", "root/.config/gh/config.yml")
 
@@ -125,7 +125,7 @@ class EngineUpgradeTest {
             val transaction = File(base, if (step == "prepared") "engine.prepare" else "engine.upgrade")
             val version = File(base, "rootfs.version").readText()
             val original = File(transaction, "original").readText()
-            val payload = entry(if (step == "marker") "rootfs" else "${transaction.name}/new", "opt/dsh")
+            val payload = entry(if (step == "marker") "rootfs" else "${transaction.name}/new", "opt/kh")
             EngineUpgrade(base, sync = {}).cleanupCommitted()
             assertTrue(transaction.isDirectory)
             assertEquals(version, File(base, "rootfs.version").readText())
@@ -149,7 +149,7 @@ class EngineUpgradeTest {
 
     @Test fun missingPayloadIsRejectedBeforeRetiringTheInstalledVersion() {
         installed()
-        entry("staging", "usr/local/bin/dsh").delete()
+        entry("staging", "usr/local/bin/kh").delete()
         assertThrows(RuntimeUpgradeBlocked::class.java) { EngineUpgrade(base, sync = {}).activate("new", spec) }
         assertEquals("old", File(base, "rootfs.version").readText())
         for (path in ENGINE_PATHS) assertEquals("old", entry("rootfs", path).readText())
@@ -169,12 +169,12 @@ class EngineUpgradeTest {
     @Test fun missingOldAliasesCanBeAddedWithoutDroppingOtherGlobalPackages() {
         installed()
         entry("rootfs", "usr/local/bin/pnx").delete()
-        val dsh = entry("staging", "usr/local/bin/dsh")
+        val dsh = entry("staging", "usr/local/bin/kh")
         dsh.delete()
-        Files.createSymbolicLink(dsh.toPath(), java.nio.file.Path.of("../../../opt/dsh/cli"))
+        Files.createSymbolicLink(dsh.toPath(), java.nio.file.Path.of("../../../opt/kh/cli"))
         EngineUpgrade(base, sync = {}).activate("new", spec)
         assertUsers()
-        assertEquals("../../../opt/dsh/cli", Files.readSymbolicLink(entry("rootfs", "usr/local/bin/dsh").toPath()).toString())
+        assertEquals("../../../opt/kh/cli", Files.readSymbolicLink(entry("rootfs", "usr/local/bin/kh").toPath()).toString())
         assertEquals("new", entry("rootfs", "usr/local/bin/pnx").readText())
     }
 
@@ -206,10 +206,10 @@ class EngineUpgradeTest {
             EngineUpgrade(base, sync = {}, afterStep = { if (it == "journal") throw IOException("kill") })
                 .activate("new", spec)
         }
-        File(base, "engine.upgrade/new/usr/local/bin/dsh").delete()
+        File(base, "engine.upgrade/new/usr/local/bin/kh").delete()
         assertThrows(RuntimeUpgradeBlocked::class.java) { EngineUpgrade(base, sync = {}).recover() }
         assertFalse(File(base, "rootfs.version").exists())
-        assertEquals("old", entry("rootfs", "usr/local/bin/dsh").readText())
+        assertEquals("old", entry("rootfs", "usr/local/bin/kh").readText())
         assertUsers()
     }
 

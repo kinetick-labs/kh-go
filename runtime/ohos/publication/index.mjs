@@ -56,19 +56,19 @@ export async function installPublication() {
   installing = true;
   let ledger;
   try {
-    const configuredHome = process.env.DSH_HOME;
+    const configuredHome = process.env.KH_HOME;
     const hostHome = process.env.HOME;
     let home;
     try {
       if (typeof configuredHome !== 'string' || !isAbsolute(configuredHome) || configuredHome.includes('\0')) {
-        throw new TypeError('DSH_HOME must be explicitly set to an absolute existing app-data directory');
+        throw new TypeError('KH_HOME must be explicitly set to an absolute existing app-data directory');
       }
       home = await realpath(configuredHome);
       if (home === parse(home).root || !(await stat(home)).isDirectory()) {
-        throw new TypeError('DSH_HOME must be an existing app-data directory other than the filesystem root');
+        throw new TypeError('KH_HOME must be an existing app-data directory other than the filesystem root');
       }
     } catch (cause) {
-      throw Object.assign(new Error('OpenHarmony publication requires an explicit valid DSH_HOME', { cause }),
+      throw Object.assign(new Error('OpenHarmony publication requires an explicit valid KH_HOME', { cause }),
         { code: 'ERR_OHOS_PUBLICATION_DATA_DIRECTORY' });
     }
     // The embedded host provisions and syncs HOME before Node starts. Only its

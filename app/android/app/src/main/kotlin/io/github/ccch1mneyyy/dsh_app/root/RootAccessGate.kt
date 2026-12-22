@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong
 /**
  * Single disk-backed source of truth for whether host-root capabilities are unlocked.
  *
- * Scans `/root/.dsh/profiles/web/package.json` and enabled third-party package manifests for
+ * Scans `/root/.kh/profiles/web/package.json` and enabled third-party package manifests for
  * the neutral capability `"host-root"` (no hardcoded package names or keys). Safe mode and
  * runtime maintenance force-lock immediately; a stopped non-safe runtime still evaluates disk
  * state so interactive root PTY and root self-update remain usable.
@@ -182,7 +182,7 @@ class RootAccessGate internal constructor(
                     }
                 }
             }
-            if (enableFileObserver) ensureObserverLocked(File(rootfs, "root/.dsh/profiles/web"))
+            if (enableFileObserver) ensureObserverLocked(File(rootfs, "root/.kh/profiles/web"))
         }
 
         return nextState
@@ -215,7 +215,7 @@ class RootAccessGate internal constructor(
 
     private fun scanDisk(rootfs: File): ScanResult {
         val tracked = LinkedHashMap<File, FileFingerprint?>()
-        val rawProfile = File(rootfs, "root/.dsh/profiles/web/package.json")
+        val rawProfile = File(rootfs, "root/.kh/profiles/web/package.json")
         val resolvedProfile = resolveFile(rootfs, PROFILE_GUEST_PATH)
         if (resolvedProfile == null) {
             tracked[rawProfile] = statProvider(rawProfile)
@@ -229,7 +229,7 @@ class RootAccessGate internal constructor(
         val profileJson = runCatching { JSONObject(String(profileBytes, Charsets.UTF_8)) }.getOrNull()
             ?: return ScanResult(false, emptySet(), REASON_PLUGIN_REQUIRED, false, tracked)
 
-        val bundles = profileJson.optJSONObject("dsh")?.optJSONObject("profile")?.optJSONArray("bundles").toStringList()
+        val bundles = profileJson.optJSONObject("kh")?.optJSONObject("profile")?.optJSONArray("bundles").toStringList()
         val depsJson = profileJson.optJSONObject("dependencies")
         val deps = LinkedHashSet<String>()
         depsJson?.keys()?.forEach { deps += it }
@@ -240,7 +240,7 @@ class RootAccessGate internal constructor(
 
         val providers = LinkedHashSet<String>()
         for (pkg in candidates) {
-            val guestPath = "/root/.dsh/profiles/web/node_modules/$pkg/package.json"
+            val guestPath = "/root/.kh/profiles/web/node_modules/$pkg/package.json"
             val rawPkgFile = File(rootfs, guestPath.removePrefix("/"))
             val resolvedPkg = resolveFile(rootfs, guestPath)
             if (resolvedPkg == null) {
@@ -316,7 +316,7 @@ class RootAccessGate internal constructor(
 
     companion object {
         const val CAPABILITY_HOST_ROOT = "host-root"
-        const val PROFILE_GUEST_PATH = "/root/.dsh/profiles/web/package.json"
+        const val PROFILE_GUEST_PATH = "/root/.kh/profiles/web/package.json"
         const val REASON_PLUGIN_REQUIRED = "rootPluginRequired"
         const val REASON_SAFE_MODE = "safeMode"
         const val REASON_RUNTIME_MAINTENANCE = "runtimeMaintenance"
@@ -327,9 +327,9 @@ class RootAccessGate internal constructor(
         internal const val NO_PHONE_ROOT = "/\u0000"
 
         private val CORE_BUNDLES = setOf(
-            "@deepseek-ai/dsh-base",
-            "@deepseek-ai/dsh-web-app",
-            "@deepseek-ai/dsh-client-ui-exec-host",
+            "@kinetick-labs/kh-base",
+            "@kinetick-labs/kh-web-app",
+            "@kinetick-labs/kh-client-ui-exec-host",
         )
         private val NPM_PKG_REGEX = Regex("^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$")
 

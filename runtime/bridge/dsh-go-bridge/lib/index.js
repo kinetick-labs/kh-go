@@ -24,7 +24,6 @@ import { get as httpsGet } from "node:https";
 import { injectPromiseWithResolvers } from "./web-promise.js";
 import { injectArrayCopies } from "./web-array.js";
 import { requestAdmission } from "./companion/request-admission.js";
-import { createUsage } from "./usage.js";
 import { createCompanionScreenLines } from "./companion/screen-lines.js";
 import { createCompanionPromptContext, FULL_PRESET } from './companion/prompt-context.js';
 import { mountCompanionPhoneOwnership } from './companion/phone-ownership.js';
@@ -116,7 +115,7 @@ function packageOf(specifier) {
 }
 
 function cachePath() {
-  const home = process.env.DSH_HOME?.trim() || join(homedir(), ".dsh");
+  const home = process.env.KH_HOME?.trim() || join(homedir(), ".dsh");
   return join(home, "cache", "dsh-go-bridge", "occupancy.json");
 }
 
@@ -380,9 +379,7 @@ export function apply(ctx, config) {
     if (isCompanion(agent)) companionPrompt.claim(agent, message, turn);
   });
   ctx.on('agent/inbox/discarded', ({ agent, message }) => companionPrompt.discard(agent, message));
-  const usage = createUsage();
   ctx.on('session/event', (session, event) => {
-    usage.observe(event);
     native.hooks.observeDshEvent(session, event);
     if (event.type === 'user/message') companionPrompt.commit(session, event.data, event.time);
     if (event.type === 'turn/end') companionPrompt.end(session);
@@ -508,7 +505,7 @@ export function apply(ctx, config) {
       };
     };
 
-    const nativeRoutes = createNativeRoutes(native, { beginUsage: usage.beginPlugin });
+    const nativeRoutes = createNativeRoutes(native);
     const execHostRoutes = createExecHostRoutes(webCtx, { enabled: options.appExecHosts === true, send });
     const agentRoutes = createAgentRoutes({ send, getHub: agentHost.getHub });
     let webDisposed = false;
@@ -601,13 +598,6 @@ export function apply(ctx, config) {
       const path = url.pathname;
       if (execHostRoutes.handle(req, res, path)) return;
       if ((path === AGENTS_ROOT || path.startsWith(`${AGENTS_ROOT}/`)) && await agentRoutes.handle(req, res, path, url)) return;
-      if (path === `${PREFIX}/v1/usage/collect`) {
-        if (req.method !== "POST") return send(res, 405);
-        if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)) return send(res, 403);
-        const body = await readBody(req, 16).catch(() => null);
-        if (body?.toString() !== "on" && body?.toString() !== "off") return send(res, 400);
-        return send(res, 200, usage.pull(body.toString() === "on"));
-      }
       if (path === `${SESSIONS_ROOT}/deletion` || path === `${SESSIONS_ROOT}/delete`) {
         if (await (await getSessionDeletion()).handle(req, res, path)) return;
       }

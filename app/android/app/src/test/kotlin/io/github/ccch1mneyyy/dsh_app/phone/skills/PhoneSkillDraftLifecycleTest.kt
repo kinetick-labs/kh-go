@@ -88,7 +88,7 @@ class PhoneSkillDraftLifecycleTest {
 
     private class Fixture : AutoCloseable {
         private val folder = TemporaryFolder().also { it.create() }
-        private val root = folder.newFolder("rootfs").also { check(File(it, "root/.dsh").mkdirs()) }
+        private val root = folder.newFolder("rootfs").also { check(File(it, "root/.kh").mkdirs()) }
         private val store = PhoneSkillStore(root, folder.newFolder("private"),
             PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
         val clock = BenchmarkClock()

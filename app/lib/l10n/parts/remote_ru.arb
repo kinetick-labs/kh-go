@@ -58,7 +58,7 @@
   "remoteBootstrapStarting": "Запуск удалённого KH Go…",
   "remoteErrCommandNotFound": "Команда «{command}» не найдена на хосте",
   "remoteErrDshMissing": "На этом хосте не установлен dsh. Установите его или укажите полный путь в команде запуска.",
-  "remoteStartCommandExample": "Пример команды запуска: ~/.nvm/versions/node/v22.0.0/bin/dsh web",
+  "remoteStartCommandExample": "Пример команды запуска: ~/.nvm/versions/node/v22.0.0/bin/kh web",
   "remoteErrDshStartTimeout": "Превышено время запуска удалённого KH Go",
   "remoteErrDshExited": "Удалённый KH Go сразу завершился после запуска",
   "remoteErrDshStart": "Не удалось запустить удалённый KH Go",

@@ -17,15 +17,15 @@ class PhoneSkillLegacyScoreWindowTest {
     private val record get() = File(privateDir, "records/$name.json")
     private val pending get() = File(privateDir, "records/$name.pending")
     private val files get() = listOf("private/records/$name.json", "private/drafts.json",
-        "rootfs/root/.dsh/skills/$name/SKILL.md", "rootfs/root/.dsh/skills/$name/script.json",
-        "rootfs/root/.dsh/skills/$name/.state.json")
+        "rootfs/root/.kh/skills/$name/SKILL.md", "rootfs/root/.kh/skills/$name/script.json",
+        "rootfs/root/.kh/skills/$name/.state.json")
     private val deletedFiles get() = listOf("private/records/$name.json", "private/drafts.json",
-        "rootfs/root/.dsh/skills/.archive/$name/1700000002000.md",
-        "rootfs/root/.dsh/skills/.archive/$name/1700000002000.script.json")
+        "rootfs/root/.kh/skills/.archive/$name/1700000002000.md",
+        "rootfs/root/.kh/skills/.archive/$name/1700000002000.script.json")
     private var now = 1_700_000_001_000L
 
     private fun store() = PhoneSkillStore(root, privateDir, { it }, { it }) { now++ }
-    private fun guest(file: String) = File(root, "root/.dsh/skills/$name/$file")
+    private fun guest(file: String) = File(root, "root/.kh/skills/$name/$file")
     private fun resource(snapshot: String, path: String) =
         javaClass.getResourceAsStream("/phone/skills/legacy-score/$snapshot/$path")!!.use { it.readBytes() }
     private fun install(snapshot: String) {
@@ -111,10 +111,10 @@ class PhoneSkillLegacyScoreWindowTest {
         assertEquals(original.readFingerprint, third.skill.readFingerprint)
         assertEquals(original.status.lastAccepted, third.skill.status.lastAccepted)
         assertEquals(original.status.needsRelearn, third.skill.status.needsRelearn)
-        assertArrayEquals(originalBytes.getValue("rootfs/root/.dsh/skills/$name/script.json"),
+        assertArrayEquals(originalBytes.getValue("rootfs/root/.kh/skills/$name/script.json"),
             guest("script.json").readBytes())
         val oldMirror = Json.parseStrict(resource("active",
-            "rootfs/root/.dsh/skills/$name/.state.json").toString(Charsets.UTF_8)) as Map<*, *>
+            "rootfs/root/.kh/skills/$name/.state.json").toString(Charsets.UTF_8)) as Map<*, *>
         val mirror = Json.parseStrict(guest(".state.json").readText()) as Map<*, *>
         assertEquals(oldMirror.keys, mirror.keys)
         assertEquals(legacy.keys, third.skill.status.toMap().keys)
@@ -185,8 +185,8 @@ class PhoneSkillLegacyScoreWindowTest {
         preserved(after, recovered)
         assertFalse(pending.exists())
         assertArrayEquals(mirrorBefore, guest(".state.json").readBytes())
-        assertArrayEquals(resource("active", "rootfs/root/.dsh/skills/$name/SKILL.md"), guest("SKILL.md").readBytes())
-        assertArrayEquals(resource("active", "rootfs/root/.dsh/skills/$name/script.json"), guest("script.json").readBytes())
+        assertArrayEquals(resource("active", "rootfs/root/.kh/skills/$name/SKILL.md"), guest("SKILL.md").readBytes())
+        assertArrayEquals(resource("active", "rootfs/root/.kh/skills/$name/script.json"), guest("script.json").readBytes())
         println("LEGACY_PENDING state=${recovered.status.state} uses=${recovered.status.uses} " +
             "scored=${recovered.status.scored}")
         assertTrue(recovered.status.scored.isEmpty())
@@ -234,7 +234,7 @@ class PhoneSkillLegacyScoreWindowTest {
                 // The committed delete immediately before its final derived-mirror removal.
                 guest(".state.json").also {
                     it.parentFile.mkdirs()
-                    it.writeBytes(resource("active", "rootfs/root/.dsh/skills/$name/.state.json"))
+                    it.writeBytes(resource("active", "rootfs/root/.kh/skills/$name/.state.json"))
                 }
             }
             val listing = store().list()

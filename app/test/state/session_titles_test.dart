@@ -2,10 +2,10 @@
 // them. DSH 0.2.1-rc.4's `session/list` gives a conversation the Host process
 // isn't holding the title from its projection cache, read once when the
 // process starts: one another DSH process wrote since (the desktop app, the
-// TUI, a headless run — on an SSH host the app's `dsh web` lives on between
+// TUI, a headless run — on an SSH host the app's `kh web` lives on between
 // connections) comes with no projections at all, and showed 「未命名」 until
 // opened (kinetick-labs/kh-go#57, item 1). Checked against two rc.4 processes
-// on one DSH_HOME: the long-lived one lists the other's conversation with no
+// on one KH_HOME: the long-lived one lists the other's conversation with no
 // projections, and answers `session/projections` with its title.
 //
 // And a race: a refresh asked for while the first list of a (re)connection
@@ -256,7 +256,7 @@ void main() {
     for (final (name, failure) in [
       // The Host couldn't read the log just then (session-controller wraps it).
       ('gateway/internal', const DshRemoteException('gateway/internal', 'EIO reading the conversation log')),
-      // A tunnel or reverse proxy in front of `dsh web`.
+      // A tunnel or reverse proxy in front of `kh web`.
       ('HTTP 502', const DshHttpException(502, 'HTTP 502 from /api/rpc')),
     ]) {
       test(name, () async {

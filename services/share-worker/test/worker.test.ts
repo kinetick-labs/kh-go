@@ -372,7 +372,7 @@ describe('pages', () => {
   // The site is files served without the Worker; the Worker runs first only
   // for its own routes and the files it hides.
   it('runs the Worker first only for its routes', () => {
-    for (const p of ['/api/v1/c', '/api/usage/v1', '/api/github/stars', '/c/Ab3dE5gH9k', '/market/index.json', '/market',
+    for (const p of ['/api/v1/c', '/api/github/stars', '/c/Ab3dE5gH9k', '/market/index.json', '/market',
       '/p/@scope/plugin', '/beta', '/beta/update.json', '/download', '/download/get', '/share', '/c.html', '/index.html']) {
       expect(workerFirst(p), p).toBe(true);
     }

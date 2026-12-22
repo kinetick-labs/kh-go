@@ -75,9 +75,9 @@ void main() {
     const status = RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe);
 
     test('HarmonyOS names no tool or briefing it doesn\'t have; Android keeps its own', () {
-      expect(repairPrompt(status), contains('dsh-app-plugins'));
+      expect(repairPrompt(status), contains('kh-app-plugins'));
       final harmony = repairPrompt(status, harmony: true);
-      expect(harmony, isNot(contains('dsh-app-plugins')));
+      expect(harmony, isNot(contains('kh-app-plugins')));
       expect(harmony, isNot(contains('「安全模式」说明')));
       expect(harmony, contains(_zh.stateSafeManualEntry));
     });

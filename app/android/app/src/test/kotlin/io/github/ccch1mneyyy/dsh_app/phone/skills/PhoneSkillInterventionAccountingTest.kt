@@ -26,7 +26,7 @@ class PhoneSkillInterventionAccountingTest {
             "handoff" to "Ask if the requested item is unclear."), true)
 
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, privateDir, PhoneSkillValidation::clean,
             PhoneSkillValidation::redactLegacy) { 1_000L }
     }

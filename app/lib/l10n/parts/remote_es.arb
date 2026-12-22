@@ -58,7 +58,7 @@
   "remoteBootstrapStarting": "Iniciando KH Go remoto…",
   "remoteErrCommandNotFound": "No se encontró \"{command}\" en el host",
   "remoteErrDshMissing": "dsh no está instalado en este host. Instálalo primero o indica su ruta completa en el comando de inicio.",
-  "remoteStartCommandExample": "Ejemplo de comando de inicio: ~/.nvm/versions/node/v22.0.0/bin/dsh web",
+  "remoteStartCommandExample": "Ejemplo de comando de inicio: ~/.nvm/versions/node/v22.0.0/bin/kh web",
   "remoteErrDshStartTimeout": "El KH Go remoto tardó demasiado en iniciar",
   "remoteErrDshExited": "El KH Go remoto se cerró justo después de iniciar",
   "remoteErrDshStart": "No se pudo iniciar KH Go remoto",

@@ -114,7 +114,7 @@ void main() {
       await h.flush();
       expect(h.loads, 0);
       expect(h.bridge.requests, isEmpty);
-      expect(Directory('${h.root.path}/root/.dsh/skills').existsSync(), isFalse);
+      expect(Directory('${h.root.path}/root/.kh/skills').existsSync(), isFalse);
     } finally {
       h.close();
     }
@@ -298,7 +298,7 @@ void main() {
       await h.running;
       expect(h.loads, 1);
       expect(h.c.read(uiSkillAutoInstallProvider), isNull);
-      expect(Directory('${h.root.path}/root/.dsh/skills').existsSync(), isFalse);
+      expect(Directory('${h.root.path}/root/.kh/skills').existsSync(), isFalse);
     } finally {
       h.close();
     }

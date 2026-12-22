@@ -42,7 +42,7 @@ class PhoneSkillImportTest {
     """.trimIndent()
 
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, privateDir, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
     }
 
@@ -59,7 +59,7 @@ class PhoneSkillImportTest {
         assertEquals(listOf("com.example.chat"), preview["apps"])
         assertTrue((preview["sections"] as Map<*, *>)["pitfalls"].toString().contains("<参数>"))
         assertFalse(privateDir.exists())
-        assertFalse(File(root, "root/.dsh/skills").exists())
+        assertFalse(File(root, "root/.kh/skills").exists())
 
         val result = service.ui("skills.importMarkdown", args, s)
         assertEquals(preview["sections"], result["sections"])
@@ -70,7 +70,7 @@ class PhoneSkillImportTest {
         val installed = store().list().skills.single()
         assertEquals(name, installed.document.name)
         assertEquals(0L, installed.status.uses)
-        val mirror = File(root, "root/.dsh/skills/$name/SKILL.md").readText()
+        val mirror = File(root, "root/.kh/skills/$name/SKILL.md").readText()
         assertFalse(mirror.contains("私人群"))
         assertEquals("false", PhoneSkillDocument.metadata(mirror)["user-invocable"])
         assertEquals("true", PhoneSkillDocument.metadata(mirror)["disable-model-invocation"])
@@ -88,7 +88,7 @@ class PhoneSkillImportTest {
         assertEquals(draft.id, store.list().drafts.single().id)
 
         val guestName = "phone-existing"
-        val guest = File(root, "root/.dsh/skills/$guestName/SKILL.md")
+        val guest = File(root, "root/.kh/skills/$guestName/SKILL.md")
         guest.parentFile!!.mkdirs()
         guest.writeText("Existing file")
         error("duplicate") { store.importMarkdown(markdown.replace(name, guestName)) }

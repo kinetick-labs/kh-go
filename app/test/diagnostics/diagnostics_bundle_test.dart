@@ -44,7 +44,7 @@ RuntimeStatus _status({bool crashed = true}) => RuntimeStatus(
           summary: 'Error: plugin dsh-approval-gate failed to load (apiKey=$_sk)',
           suspects: const ['dsh-approval-gate'],
           recent: const ['dsh-approval-gate'],
-          diagnostics: '/root/.dsh/startup-diagnostics.json',
+          diagnostics: '/root/.kh/startup-diagnostics.json',
           upSeconds: 3,
         )
       : null,
@@ -86,8 +86,8 @@ DiagnosticsSnapshot _snapshot({bool crashed = true}) => DiagnosticsSnapshot(
     'defaults': {'autoStartLocalDefault': false},
   },
   engineLog: [
-    '[dsh-app] launching dsh web',
-    'dsh web: http://127.0.0.1:3080/?token=$_launch',
+    '[dsh-app] launching kh web',
+    'kh web: http://127.0.0.1:3080/?token=$_launch',
     '\x1B[2m[gateway]\x1B[0m listening on 127.0.0.1:3080',
     '[llm] DEEPSEEK_API_KEY=$_sk',
     '[agent] turn finished · 2,431 tokens',
@@ -197,8 +197,8 @@ void main() {
     test('logs: masked, colour stripped, ordinary lines intact', () {
       expect(
         files['engine.log'],
-        '[dsh-app] launching dsh web\n'
-        'dsh web: http://127.0.0.1:3080/?token=•••\n'
+        '[dsh-app] launching kh web\n'
+        'kh web: http://127.0.0.1:3080/?token=•••\n'
         '[gateway] listening on 127.0.0.1:3080\n'
         '[llm] DEEPSEEK_API_KEY=sk-•••\n'
         '[agent] turn finished · 2,431 tokens\n',

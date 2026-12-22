@@ -312,9 +312,9 @@ void main() {
     expect(events.first.resumed, isFalse);
     // Every file from its mirror, into the provider's cache.
     expect(platform.downloads.single.map((j) => j.path.substring(root.path.length)), [
-      '/root/.dsh/speech-to-text/sensevoice/models/sensevoice-onnx/model.int8.onnx',
-      '/root/.dsh/speech-to-text/sensevoice/models/sensevoice-onnx/tokens.txt',
-      '/root/.dsh/speech-to-text/sensevoice/models/silero/silero_vad.onnx',
+      '/root/.kh/speech-to-text/sensevoice/models/sensevoice-onnx/model.int8.onnx',
+      '/root/.kh/speech-to-text/sensevoice/models/sensevoice-onnx/tokens.txt',
+      '/root/.kh/speech-to-text/sensevoice/models/silero/silero_vad.onnx',
     ]);
     expect(engine.enabled, isTrue);
     expect(engine.calls, containsAllInOrder(['pluginManager/setBundleEnabled', 'speech/prepare']));

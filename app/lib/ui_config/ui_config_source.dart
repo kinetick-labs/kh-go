@@ -86,7 +86,7 @@ abstract interface class UiConfigStatusSink {
 
 // ── On-device engine ────────────────────────────────────────────────────────
 
-/// `<rootfs>/root/.dsh/dsh-go/ui.json`, followed with a directory watch
+/// `<rootfs>/root/.kh/dsh-go/ui.json`, followed with a directory watch
 /// (inotify) and re-read on every [kicks] event (app resumes, runtime state
 /// changes); bursts settle for [debounce] first.
 class LocalUiConfigSource implements UiConfigSource, UiConfigStatusSink {
@@ -112,7 +112,7 @@ class LocalUiConfigSource implements UiConfigSource, UiConfigStatusSink {
   final bool Function() mayWrite;
 
   /// DSH home inside the guest.
-  static const guestDshHome = '/root/.dsh';
+  static const guestDshHome = '/root/.kh';
 
   StreamController<UiConfigRead>? _out;
   StreamSubscription<void>? _kicks;
@@ -365,7 +365,7 @@ String? dshHomeFromSkillPath(String path) {
   return home.isEmpty ? null : home;
 }
 
-/// A remote host's `$DSH_HOME/dsh-go/ui.json` over `workspaceFiles/*`.
+/// A remote host's `$KH_HOME/dsh-go/ui.json` over `workspaceFiles/*`.
 class RemoteUiConfigSource implements UiConfigSource {
   RemoteUiConfigSource({
     required this.host,

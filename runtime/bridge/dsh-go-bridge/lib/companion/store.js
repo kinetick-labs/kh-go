@@ -64,7 +64,7 @@ function selectContext(doc, query, limit, now) {
 }
 
 export function createCompanionStore({ filePath, now = Date.now, io = fs } = {}) {
-  const home = process.env.DSH_HOME?.trim() || join(homedir(), ".dsh");
+  const home = process.env.KH_HOME?.trim() || join(homedir(), ".dsh");
   // Keep private memories outside dsh-go/: reset's existing "UI and skills" option
   // retains that whole directory and must not silently retain personal memories too.
   const path = resolve(filePath ?? join(home, "companion", "state.json"));

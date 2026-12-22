@@ -1,7 +1,7 @@
 // The on-device engine's Linux files, read and written from the app for what
 // DSH has no remote method for (user skills and the user's AGENTS.md in a
 // profile share). The guest root is the rootfs under the app's files dir
-// (RuntimeInstaller.kt: `filesDir/runtime/rootfs`); DSH home is `/root/.dsh`.
+// (RuntimeInstaller.kt: `filesDir/runtime/rootfs`); DSH home is `/root/.kh`.
 // The files are small; IO is synchronous.
 
 import 'dart:convert';
@@ -36,9 +36,9 @@ class GuestFs {
   final Directory root;
 
   /// Guest DSH home.
-  static const dshHome = '/root/.dsh';
+  static const dshHome = '/root/.kh';
 
-  /// Guest shared agents home (`$DSH_AGENTS_HOME` default).
+  /// Guest shared agents home (`$KH_AGENTS_HOME` default).
   static const agentsHome = '/root/.agents';
 
   /// Where imported skills go.
@@ -256,7 +256,7 @@ class GuestFs {
   void writeSkill(SharedSkill skill) {
     final folder = dir('$skillsRoot/${skill.name}');
     final flat = file('$skillsRoot/${skill.name}.md');
-    final staging = dir('$skillsRoot.dsh-app-tmp/${skill.name}');
+    final staging = dir('$skillsRoot.kh-app-tmp/${skill.name}');
     if (staging.existsSync()) staging.deleteSync(recursive: true);
     staging.createSync(recursive: true);
     for (final MapEntry(key: rel, value: text) in skill.files.entries) {
@@ -279,7 +279,7 @@ class GuestFs {
   Future<void> writeImportedAgentsMd(String text) async {
     final f = file(importedAgentsMd);
     f.parent.createSync(recursive: true);
-    final tmp = File('${f.path}.dsh-app-tmp');
+    final tmp = File('${f.path}.kh-app-tmp');
     tmp.writeAsStringSync(text, flush: true);
     tmp.renameSync(f.path);
   }

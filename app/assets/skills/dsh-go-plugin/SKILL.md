@@ -15,13 +15,13 @@ whenToUse: The user wants to add something of their own to the dsh-go phone app 
 
 | 用户要的 | 用哪个 | 目录 / 安装 |
 |---|---|---|
-| 手机 App 里加胶囊、菜单项、状态条、原生面板、工具结果卡片、朗读 / 字幕 | 本技能 | `$DSH_HOME/dsh-go/plugins/<name>/`，`dsh plugin --profile web add <目录>` |
-| 改 dsh-go App 自己的样子（顶栏按钮、主题、隐藏元素） | `dsh-go-ui`（ui.json） | `$DSH_HOME/dsh-go/ui.json` |
+| 手机 App 里加胶囊、菜单项、状态条、原生面板、工具结果卡片、朗读 / 字幕 | 本技能 | `$KH_HOME/dsh-go/plugins/<name>/`，`dsh plugin --profile web add <目录>` |
+| 改 dsh-go App 自己的样子（顶栏按钮、主题、隐藏元素） | `dsh-go-ui`（ui.json） | `$KH_HOME/dsh-go/ui.json` |
 | Harness Web UI / 桌面端插件、装饰、槽位、页面，以及 MCP 等引擎扩展 | 官方 `cordis-plugin-development` | 工作区建包 + `plugin_manager` → `install_bundle` |
 | Agent 预设、Cordis 组合 | 官方组合类技能 | 官方流程 |
 
 - 用户没点名界面载体时：在本 App 里默认目标是 dsh-go 手机原生界面（`AGENTS.md` 也这么写）；但如果用户明确要网页版 / 桌面端，就按官方技能走。
-- 本技能把原生插件放在 `$DSH_HOME/dsh-go/plugins/` 下，保留模板的 `dsh.bundle.patch` 和包内 `cordis.patch.yml`，用 `dsh plugin --profile web add` 安装；不要手写 profile 的 package.json / cordis.patch.yml。网页插件按官方技能在工作区建包并走 `install_bundle`；不要混用这两种开发流程的目录和安装方式。
+- 本技能把原生插件放在 `$KH_HOME/dsh-go/plugins/` 下，保留模板的 `dsh.bundle.patch` 和包内 `cordis.patch.yml`，用 `dsh plugin --profile web add` 安装；不要手写 profile 的 package.json / cordis.patch.yml。网页插件按官方技能在工作区建包并走 `install_bundle`；不要混用这两种开发流程的目录和安装方式。
 - 同一个「加个按钮」两边都能做时：在 dsh-go 里先做原生版本；用户还要网页版，再让官方技能另做一份。
 
 ## 先判断用哪个
@@ -38,7 +38,7 @@ whenToUse: The user wants to add something of their own to the dsh-go phone app 
 | 某个工具的结果画成卡片 | 本技能：工具 `output.presentationMeta` 返回 `{ "dsh-go/view": 视图 }`，不需要清单 |
 | 把回复读出来、开口就停、跟读字幕 | 本技能：`capabilities` + `media` / `micro` / `overlays`（见下文「声音与字幕」） |
 
-胶囊、菜单、状态条、面板需要主机安装兼容的 dsh-go 桥接，且 App 能访问桥的 HTTP 路由；实时流另需 WebSocket 路由可达。手机本机引擎随运行时提供桥（`/etc/dsh-app/runtime.json` 存在就是）；SSH 需远端已有兼容桥。未装桥或没有桥通道的主机只有工具卡；Relay 当前只有随对话记录显示的工具卡。
+胶囊、菜单、状态条、面板需要主机安装兼容的 dsh-go 桥接，且 App 能访问桥的 HTTP 路由；实时流另需 WebSocket 路由可达。手机本机引擎随运行时提供桥（`/etc/kh-app/runtime.json` 存在就是）；SSH 需远端已有兼容桥。未装桥或没有桥通道的主机只有工具卡；Relay 当前只有随对话记录显示的工具卡。
 
 ## 宿主版本
 
@@ -46,17 +46,17 @@ whenToUse: The user wants to add something of their own to the dsh-go phone app 
 
 ## 步骤
 
-1. **建目录**（放在 `$DSH_HOME/dsh-go/plugins/` 下，引擎重置时会保留；`DSH_HOME` 默认 `~/.dsh`）：
+1. **建目录**（放在 `$KH_HOME/dsh-go/plugins/` 下，引擎重置时会保留；`KH_HOME` 默认 `~/.kh`）：
    ```sh
-   P="${DSH_HOME:-$HOME/.dsh}/dsh-go/plugins/local-quote"
-   mkdir -p "$(dirname "$P")" && cp -r "${DSH_HOME:-$HOME/.dsh}/skills/dsh-go-plugin/template" "$P"
+   P="${KH_HOME:-$HOME/.kh}/dsh-go/plugins/local-quote"
+   mkdir -p "$(dirname "$P")" && cp -r "${KH_HOME:-$HOME/.kh}/skills/dsh-go-plugin/template" "$P"
    ```
 2. **改名**：`package.json` 的 `name`、`cordis.patch.yml` 的 `name`、`lib/index.js` 的 `name` 三处一致，用 `local-` 开头，小写字母、数字和 `-`。
 3. **写清单**（`package.json` → `dshGo`，见下表），只声明用得到的；`wants` 只要真读的内容。
 4. **写处理**（`lib/index.js`）：一律写在 `ctx.inject(['dshGo'], (ctx) => { … })` 里。
 5. **自查**，改到没有「错误」为止：
    ```sh
-   node "${DSH_HOME:-$HOME/.dsh}/skills/dsh-go-plugin/kit/bin/check.mjs" "$P" --load
+   node "${KH_HOME:-$HOME/.kh}/skills/dsh-go-plugin/kit/bin/check.mjs" "$P" --load
    ```
    `--load` 会在隔离环境里加载你的代码：查处理函数在不在、视图函数画出来的视图 App 能不能画。
    `--json` 给机器读；`--lang zh` 指定语言；`--budget toolCard|panel|strip` 按工具卡、面板或状态条检查视图预算；`--app <版本>` 按目标 App 版本判断 `minApp`（不写时按 999.0.0 判断，`minApp` 不会被拦截，检查目标版本时必须写出）；面板位置等较新字段不按版本检查。

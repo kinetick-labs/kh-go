@@ -18,13 +18,13 @@ class PhoneSkillStateMirrorTest {
         listOf("example.notes"), PhoneSkillDocument.englishHeadings.mapValues { "Check the result." }, true)
 
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, native, { it }, { it }) { 1000L }
     }
     private fun install(d: PhoneSkillDocument = document): PhoneSkillSaved = store().let {
         it.accept(it.putDraft(d, from).id)
     }
-    private fun guest(file: String) = File(root, "root/.dsh/skills/${document.name}/$file")
+    private fun guest(file: String) = File(root, "root/.kh/skills/${document.name}/$file")
     private fun pending() = File(native, "records/${document.name}.pending")
     private fun collide(): File {
         val mirror = guest(".state.json")
@@ -132,7 +132,7 @@ class PhoneSkillStateMirrorTest {
     @Test fun interruptedRestoreRecoversItsPublicationWithoutRewritingTheMirror() {
         val original = install()
         val updated = store().save(document.name, display = "Updated")
-        val version = File(root, "root/.dsh/skills/.archive/${document.name}/${updated.history.single() + 1}.md")
+        val version = File(root, "root/.kh/skills/.archive/${document.name}/${updated.history.single() + 1}.md")
         assertFalse(version.exists())
         Files.createDirectory(version.toPath())
         File(version, "keep.txt").writeText("archive obstacle bytes")
@@ -232,7 +232,7 @@ class PhoneSkillStateMirrorTest {
         install()
         store().record(document.name, "ok", needsRelearn = true)
         store().setEnabled(document.name, false)
-        val archive = File(root, "root/.dsh/skills/.archive")
+        val archive = File(root, "root/.kh/skills/.archive")
         val outside = tmp.newFolder("outside")
         Files.createSymbolicLink(archive.toPath(), outside.toPath())
         assertEquals("invalid", assertThrows(PhoneSkillProblem::class.java) {

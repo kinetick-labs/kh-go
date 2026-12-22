@@ -51,11 +51,9 @@ export interface Env {
    *  `<base>download/<version>/<file>`, the Global route's once a release is
    *  there. Empty or not https: Global stays on /download/<version>/<file>. */
   DL_BASE_URL?: string;
-  /** Workers Analytics Engine datasets (src/stats.ts, src/usage.ts). */
+  /** Workers Analytics Engine datasets (src/stats.ts). */
   DOWNLOADS?: AnalyticsEngineDataset;
   CHECKS?: AnalyticsEngineDataset;
-  USAGE?: AnalyticsEngineDataset;
-  USAGE_V4?: AnalyticsEngineDataset;
   /** Anonymous daily activity in the companion room. */
   OCEAN_PULSE?: DurableObjectNamespace;
   /** Today's random salt for daily device codes (src/stats.ts). */
@@ -64,11 +62,8 @@ export interface Env {
   WHALE_ISLAND_REGISTRY?: DurableObjectNamespace;
   /** Ed25519 PKCS#8 DER private key, unpadded base64url (scripts/island-attest-key.mjs). */
   ISLAND_ATTEST_KEY?: string;
-  /** Secret: keys the hash of the app's install id (src/usage.ts). Without
-   *  it /api/usage/v1 is 404. */
+  /** Secret: keys the market voter and per-IP hashes (src/market-stats.ts). */
   USAGE_SECRET?: string;
-  /** Usage reports per client per minute. */
-  USAGE_LIMIT?: RateLimiter;
   /** Market & Workshop installs, likes, reactions, and trending scores (src/market-stats.ts). */
   MARKET_STATS?: DurableObjectNamespace;
   MARKET_STATS_LIMIT?: RateLimiter;

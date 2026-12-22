@@ -9,7 +9,6 @@ import '../companion/companion_agent.dart';
 import '../companion/companion_mind.dart';
 import '../companion/companion_memory_worker.dart';
 import '../companion/companion_state.dart';
-import '../usage/usage_stats.dart';
 import 'connection_state.dart';
 import 'hosts_state.dart';
 import 'provider_keys.dart';
@@ -29,18 +28,6 @@ final companionAgentProvider = Provider<CompanionAgent>((ref) {
       return ref.read(companionLightClientProvider)();
     },
     mind: () => ref.read(settingsProvider).companionMind,
-    onUsage: (usage) {
-      if (!ref.mounted) return;
-      final input = usage.reportedInputTokens;
-      if (input != null || usage.outputTokens != null) {
-        ref.read(usageStatsProvider.notifier).tokens(input ?? 0, usage.outputTokens ?? 0);
-      }
-    },
-    onUsageSettled: (usage, {required partial}) {
-      if (ref.mounted) {
-        ref.read(usageStatsProvider.notifier).tokenUsage(UsageTokenSource.companion, usage, partial: partial);
-      }
-    },
   );
   ref.onDispose(agent.dispose);
   return agent;

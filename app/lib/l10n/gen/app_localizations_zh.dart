@@ -13825,7 +13825,7 @@ class L10nZh extends L10n {
   String get featuresSkillsEmptyHint => '放进 .dsh/skills 的技能会出现在这里';
 
   @override
-  String get featuresSkillsSourceHint => '来自项目和 ~/.dsh 下的 skills 目录';
+  String get featuresSkillsSourceHint => '来自项目和 ~/.kh 下的 skills 目录';
 
   @override
   String featuresSkillUsage(String usage) {
@@ -23894,7 +23894,7 @@ class L10nZh extends L10n {
   String get remoteErrDshMissing => '主机未安装 dsh，请安装后重试，或在启动命令填完整路径';
 
   @override
-  String get remoteStartCommandExample => '启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web';
+  String get remoteStartCommandExample => '启动命令示例：~/.nvm/versions/node/v22.0.0/bin/kh web';
 
   @override
   String get remoteErrDshStartTimeout => '远端 KH Go 启动超时';
@@ -27643,7 +27643,7 @@ class L10nZh extends L10n {
 
   @override
   String shellSkillInstallDirectory(String skill) {
-    return '1. 目标目录是 `\$DSH_HOME/skills/$skill/`（没有设置 DSH_HOME 时是 `~/.dsh/skills/$skill/`），不存在就先建。';
+    return '1. 目标目录是 `\$KH_HOME/skills/$skill/`（没有设置 KH_HOME 时是 `~/.kh/skills/$skill/`），不存在就先建。';
   }
 
   @override
@@ -30010,7 +30010,7 @@ class L10nZh extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return '我的 KH Go 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。';
+    return '我的 KH Go 正常模式出了问题（$what）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 kh-app-plugins trial 试启动验证，再告诉我改了什么。';
   }
 
   @override

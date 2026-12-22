@@ -343,7 +343,7 @@
   "featuresSkillsReadFailed": "Не удалось загрузить навыки",
   "featuresSkillsEmpty": "В этом чате пока нет навыков",
   "featuresSkillsEmptyHint": "Навыки из .dsh/skills появятся здесь",
-  "featuresSkillsSourceHint": "Из папок skills в проекте и ~/.dsh",
+  "featuresSkillsSourceHint": "Из папок skills в проекте и ~/.kh",
   "featuresSkillUsage": "Назначение: {usage}",
   "featuresSkillManual": "Только вручную",
   "featuresArtifactsSemantic": "{count, plural, one{Созданные файлы, {count} файл, показать все} few{Созданные файлы, {count} файла, показать все} many{Созданные файлы, {count} файлов, показать все} other{Созданные файлы, {count} файла, показать все}}",

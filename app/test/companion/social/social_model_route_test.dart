@@ -11,7 +11,6 @@ import 'package:dsh_app/state/companion_agent_state.dart' show companionSocialRo
 import 'package:dsh_app/state/connection_state.dart' show HostConnection, activeConnectionProvider;
 import 'package:dsh_app/state/hosts_state.dart' show ActiveHostController, HostRef, activeHostProvider;
 import 'package:dsh_app/state/settings_state.dart' show AppSettings, settingsProvider;
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,13 +63,12 @@ class _HostRoute implements CompanionMemoryTransport {
   }
 }
 
-ProviderContainer _porch(Future<CompanionMemoryTransport> Function() route, {_Usage? usage}) {
+ProviderContainer _porch(Future<CompanionMemoryTransport> Function() route) {
   final container = ProviderContainer(
     overrides: [
       companionSocialRouteProvider.overrideWithValue(route),
       // No DeepSeek key: only her own route can draft.
       settingsProvider.overrideWithBuild((_, _) => const AppSettings()),
-      if (usage != null) usageStatsProvider.overrideWith(() => usage),
     ],
   );
   addTearDown(container.dispose);
@@ -80,18 +78,6 @@ ProviderContainer _porch(Future<CompanionMemoryTransport> Function() route, {_Us
 class _ActiveHost extends ActiveHostController {
   @override
   HostRef build() => HostRef.local;
-}
-
-class _Usage extends UsageStatsController {
-  final receipts = <({UsageTokenSource source, Map<String, Object?>? counts, bool partial})>[];
-
-  @override
-  UsageStatsState build() => const UsageStatsState();
-
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipts.add((source: source, counts: rawUsage, partial: partial));
-  }
 }
 
 Map<String, Object?> _hostReceipt(List<Map<String, Object?>> events, {String terminal = 'complete'}) => {
@@ -110,7 +96,7 @@ Map<String, Object?> _hostReceipt(List<Map<String, Object?>> events, {String ter
 /// Saved-binding loading, route selection, SDK discovery and phone SSE parsing
 /// use production code. Preference storage and HTTP responses are local fixtures.
 class _Discovery {
-  _Discovery(this.container, this.hostRequests, this.phoneRequests, this.usage);
+  _Discovery(this.container, this.hostRequests, this.phoneRequests);
 
   static const session = 'social-discovery-fixture';
   static const path = '/dsh-go/v1/companion/auxiliary';
@@ -118,7 +104,6 @@ class _Discovery {
   final ProviderContainer container;
   final List<({String method, Uri uri})> hostRequests;
   final List<http.Request> phoneRequests;
-  final _Usage usage;
 
   static Future<_Discovery> open(int status, {String? code, bool phoneKey = false}) async {
     SharedPreferences.setMockInitialValues({
@@ -166,7 +151,6 @@ class _Discovery {
     );
     addTearDown(client.close);
     final phoneRequests = <http.Request>[];
-    final usage = _Usage();
     final container = ProviderContainer(
       overrides: [
         activeHostProvider.overrideWith(_ActiveHost.new),
@@ -178,7 +162,6 @@ class _Discovery {
             return _phoneReply();
           }),
         ),
-        usageStatsProvider.overrideWith(() => usage),
       ],
     );
     addTearDown(container.dispose);
@@ -186,7 +169,7 @@ class _Discovery {
     final bindings = container.read(companionSessionsProvider.notifier);
     await bindings.ready;
     expect(bindings.ofCharacter(HostRef.local, companionBundledCharacterKey)?.sessionId, session);
-    return _Discovery(container, hostRequests, phoneRequests, usage);
+    return _Discovery(container, hostRequests, phoneRequests);
   }
 
   void expectRequests({required int phoneCalls}) {
@@ -195,7 +178,6 @@ class _Discovery {
     expect(hostRequests.single.uri.path, path);
     expect(hostRequests.single.uri.queryParameters, {'sessionId': session});
     expect(phoneRequests, hasLength(phoneCalls));
-    expect(usage.receipts, hasLength(phoneCalls));
   }
 }
 
@@ -312,26 +294,20 @@ void main() {
     ),
     ('a receipt without usage', [], {}),
   ]) {
-    test('a generic Host card records $name', () async {
-      final usage = _Usage();
+    test('a generic Host card completes $name', () async {
+      expect(expected, isNotNull);
       final route = _HostRoute(receipt: _hostReceipt(events));
       final draft = await _porch(
         () async => route,
-        usage: usage,
       ).read(socialCardDrafterProvider).draft(base: base, persona: '', variant: 0);
 
       expect(draft.greetingLine, '进来坐坐吧。');
       expect(route.requests, hasLength(1));
-      expect(usage.receipts, hasLength(1));
-      expect(usage.receipts.single.source, UsageTokenSource.companion);
-      expect(usage.receipts.single.partial, isFalse);
-      expect(usage.receipts.single.counts, expected);
     });
   }
 
   for (final terminal in ['provider_error', 'cancelled']) {
-    test('a $terminal Host receipt retains its observed counts once', () async {
-      final usage = _Usage();
+    test('a $terminal Host receipt surfaces as offline', () async {
       final route = _HostRoute(
         receipt: _hostReceipt([
           {
@@ -343,15 +319,11 @@ void main() {
       await expectLater(
         _porch(
           () async => route,
-          usage: usage,
         ).read(socialCardDrafterProvider).draft(base: base, persona: '', variant: 0),
         throwsA(isA<SocialException>().having((e) => e.failure, 'failure', SocialFailure.offline)),
       );
 
       expect(route.requests, hasLength(1));
-      expect(usage.receipts, hasLength(1));
-      expect(usage.receipts.single.partial, isTrue);
-      expect(usage.receipts.single.counts, {'inputTokens': 17, 'outputTokens': 9});
     });
   }
 
@@ -394,9 +366,6 @@ void main() {
       expect(card.greetingLine, '进来坐坐吧。');
       expect(fixture.phoneRequests.single.method, 'POST');
       expect((jsonDecode(fixture.phoneRequests.single.body) as Map)['max_tokens'], 3000);
-      expect(fixture.usage.receipts.single.source, UsageTokenSource.companion);
-      expect(fixture.usage.receipts.single.partial, isFalse);
-      expect(fixture.usage.receipts.single.counts, {'inputTokens': 10, 'outputTokens': 11});
     });
   }
 

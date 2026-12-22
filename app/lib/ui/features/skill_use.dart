@@ -117,7 +117,7 @@ void useSkill(BuildContext context, {required SkillInfo skill, required String s
 /// A skill from a workspace's own folder (`.dsh/skills` under it) only exists
 /// in conversations of that workspace: when [sessionId] belongs to one, the
 /// skill's `SKILL.md` lies inside it and [selected] is another (or 全部), the
-/// answer is that workspace. Skills from `~/.dsh` or a plugin work anywhere.
+/// answer is that workspace. Skills from `~/.kh` or a plugin work anywhere.
 String? skillWorkspaceSwitch({
   required SkillInfo skill,
   required String sessionId,

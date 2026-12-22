@@ -187,7 +187,7 @@ class TawcrootLinksTest {
     @Test fun leftoverCopiesFromAKilledRunAreRemoved() {
         obj("3", "data")
         name("root/n", "3")
-        val stale = File(root, "root/.dsh-go-tawc-0123456789abcdef.tmp").apply { writeText("partial") }
+        val stale = File(root, "root/.kh-go-tawc-0123456789abcdef.tmp").apply { writeText("partial") }
         migration().run()
         assertFalse(Files.exists(stale.toPath(), LinkOption.NOFOLLOW_LINKS))
     }
@@ -205,7 +205,7 @@ class TawcrootLinksTest {
     }
 
     @Test fun resetKeepsAnInterruptedNewSourceWhoseOtherNameIsOutsideKeep() {
-        val skill = "root/.dsh/skills/mine/SKILL.md"
+        val skill = "root/.kh/skills/mine/SKILL.md"
         val (source, _) = interruptedNew(sourcePath = skill)
         val journal = File(store, "intent").readBytes()
         val counts = File(store, "link/81.cnt").readBytes()
@@ -304,7 +304,7 @@ class TawcrootLinksTest {
         val journal = externalNewIntent(source, destination)
         // A later external entry is not ours to clean up, even if its token matches.
         Files.createSymbolicLink(destination.toPath(), Paths.get(TawcrootLinks.PREFIX + "83"))
-        val skill = "root/.dsh/skills/mine/SKILL.md"
+        val skill = "root/.kh/skills/mine/SKILL.md"
         obj("9", "kept skill")
         name(skill, "9")
         val paths = ResetKeep.UI_AND_SKILLS.paths

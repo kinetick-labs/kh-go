@@ -41,7 +41,7 @@ const _brokenFake = '''
 const args = process.argv.slice(2);
 if (args.includes('--version')) { console.log('0.9.9'); process.exit(0); }
 if (args[0] === 'web') {
-  console.log('dsh web: http://127.0.0.1:9/?token=leaked-secret-token');
+  console.log('kh web: http://127.0.0.1:9/?token=leaked-secret-token');
   process.exit(1);
 }
 ''';

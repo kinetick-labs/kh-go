@@ -253,7 +253,7 @@ final agentBackendsProvider = FutureProvider.autoDispose<AgentBackendsSnapshot?>
 }, retry: (_, _) => null);
 
 /// Whether the active Host offers native DSH web, without eagerly opening
-/// [activeConnectionProvider] (`dsh web`) on `HostRef.thisComputer`.
+/// [activeConnectionProvider] (`kh web`) on `HostRef.thisComputer`.
 final activeHostHasNativeDshProvider = Provider<bool>((ref) {
   final host = ref.watch(activeHostProvider);
   if (host.isThisComputer) {
@@ -299,7 +299,7 @@ final agentNewChatCwdProvider = Provider<String?>((ref) {
   final workspace = ref.watch(selectedWorkspaceProvider);
   if (workspace != null) return workspace.path;
   // On this computer the connection has no working directory; avoid triggering
-  // ComputerLink.open() (and dsh web boot) from an external agent's empty state.
+  // ComputerLink.open() (and kh web boot) from an external agent's empty state.
   if (ref.watch(activeHostProvider).isThisComputer) return null;
   final connection = ref.watch(activeConnectionProvider).value;
   if (connection?.isLocal == true) return localWorkspaceDir;

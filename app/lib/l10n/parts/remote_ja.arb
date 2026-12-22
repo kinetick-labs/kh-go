@@ -58,7 +58,7 @@
   "remoteBootstrapStarting": "リモートで KH Go を起動中…",
   "remoteErrCommandNotFound": "リモートに「{command}」が見つかりません",
   "remoteErrDshMissing": "ホストに dsh がインストールされていません。インストールしてから再試行するか、起動コマンドにフルパスを入力してください",
-  "remoteStartCommandExample": "起動コマンドの例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
+  "remoteStartCommandExample": "起動コマンドの例：~/.nvm/versions/node/v22.0.0/bin/kh web",
   "remoteErrDshStartTimeout": "リモート KH Go の起動がタイムアウトしました",
   "remoteErrDshExited": "リモート KH Go が起動直後に終了しました",
   "remoteErrDshStart": "リモートで KH Go を起動できませんでした",

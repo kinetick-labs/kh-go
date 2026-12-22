@@ -24,7 +24,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  Directory skillDir(Directory rootfs) => Directory('${rootfs.path}/root/.dsh/skills/dsh-go-ui');
+  Directory skillDir(Directory rootfs) => Directory('${rootfs.path}/root/.kh/skills/dsh-go-ui');
 
   void expectInstalled(Directory dir) {
     for (final MapEntry(key: path, value: text) in bundle.files.entries) {
@@ -112,14 +112,14 @@ void main() {
     Future<ProcessResult> sh(String script, Map<String, String> env) =>
         Process.run('/bin/sh', ['-c', script], environment: env, includeParentEnvironment: false);
 
-    test('the SSH script writes the skill under \$DSH_HOME, byte for byte', () async {
-      final r = await sh(uiSkillShellScript(bundle), {'DSH_HOME': '${home.path}/dsh', 'PATH': '/usr/bin:/bin'});
+    test('the SSH script writes the skill under \$KH_HOME, byte for byte', () async {
+      final r = await sh(uiSkillShellScript(bundle), {'KH_HOME': '${home.path}/dsh', 'PATH': '/usr/bin:/bin'});
       expect(r.exitCode, 0, reason: '${r.stderr}');
       expect(r.stdout, contains('DSHAPP skill=installed'));
       expectInstalled(Directory('${home.path}/dsh/skills/dsh-go-ui'));
     });
 
-    test('without DSH_HOME it uses ~/.dsh, and leaves a folder the person took over', () async {
+    test('without KH_HOME it uses ~/.kh, and leaves a folder the person took over', () async {
       final env = {'HOME': home.path, 'PATH': '/usr/bin:/bin'};
       expect((await sh(uiSkillShellScript(bundle), env)).exitCode, 0);
       final dir = Directory('${home.path}/.dsh/skills/dsh-go-ui');
@@ -136,7 +136,7 @@ void main() {
 
     test('the message for other hosts carries the working files', () {
       final prompt = uiSkillInstallPrompt(bundle);
-      expect(prompt, contains(r'$DSH_HOME/skills/dsh-go-ui/'));
+      expect(prompt, contains(r'$KH_HOME/skills/dsh-go-ui/'));
       for (final path in ['SKILL.md', 'schema.json', 'scripts/check.mjs']) {
         expect(prompt, contains('文件 `$path`：'));
         expect(prompt, contains(bundle.files[path]!.trimRight()));

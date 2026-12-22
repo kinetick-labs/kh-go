@@ -1,4 +1,4 @@
-// A fake `dsh web` with the dsh-go bridge's plugin-config routes
+// A fake `kh web` with the dsh-go bridge's plugin-config routes
 // (PLUGIN-CONFIG-CONTRACT R1 §4–§5) over real HTTP: login, the entry list,
 // one entry's complete form with an opaque revision, `{revision, ops}`
 // writes, every refusal the contract names, and the RPCs the page also uses
@@ -312,7 +312,7 @@ class FakeBridgeHost {
 /// (`cot-translation` in the recorded `settings/describe`).
 List<Object?> bridgeBundles() => [
   {
-    'name': '@deepseek-ai/dsh-experimental-voice-input-bundle',
+    'name': '@kinetick-labs/kh-experimental-voice-input-bundle',
     'official': true,
     'availability': 'installation',
     'enabled': true,
@@ -320,13 +320,13 @@ List<Object?> bridgeBundles() => [
     'optional': true,
     'removable': false,
     'rows': [
-      {'rowId': 'speech-to-text', 'moduleName': '@deepseek-ai/dsh-experimental-speech-to-text'},
-      {'rowId': 'speech-to-text-sensevoice', 'moduleName': '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice'},
+      {'rowId': 'speech-to-text', 'moduleName': '@kinetick-labs/kh-experimental-speech-to-text'},
+      {'rowId': 'speech-to-text-sensevoice', 'moduleName': '@kinetick-labs/kh-experimental-speech-to-text-sensevoice'},
     ],
     'overrides': <Object?>[],
   },
   {
-    'name': '@deepseek-ai/dsh-experimental-cot-translation-bundle',
+    'name': '@kinetick-labs/kh-experimental-cot-translation-bundle',
     'official': true,
     'availability': 'installation',
     'enabled': true,
@@ -334,8 +334,8 @@ List<Object?> bridgeBundles() => [
     'optional': true,
     'removable': false,
     'rows': [
-      {'rowId': 'translator', 'moduleName': '@deepseek-ai/dsh-experimental-translator'},
-      {'rowId': 'cot-translation', 'moduleName': '@deepseek-ai/dsh-experimental-client-ui-cot-translation'},
+      {'rowId': 'translator', 'moduleName': '@kinetick-labs/kh-experimental-translator'},
+      {'rowId': 'cot-translation', 'moduleName': '@kinetick-labs/kh-experimental-client-ui-cot-translation'},
     ],
     'overrides': <Object?>[],
   },
@@ -364,7 +364,7 @@ BridgeEntry webserverEntry() => BridgeEntry(
     },
   },
   base: {'host': '127.0.0.1', 'port': 0},
-  package: '@deepseek-ai/dsh-host-webserver',
+  package: '@kinetick-labs/kh-host-webserver',
 );
 
 /// SenseVoice-like: a live language, two ordinary fields, a bound key and a
@@ -423,7 +423,7 @@ BridgeEntry sensevoiceEntry() => BridgeEntry(
     },
   },
   base: {'language': 'auto', 'threads': 2, 'precision': 'int8'},
-  package: '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice',
+  package: '@kinetick-labs/kh-experimental-speech-to-text-sensevoice',
   secrets: [
     {'path': ['apiKey'], 'configured': false, 'credentialRef': 'SENSEVOICE_KEY', 'writable': true},
     {'path': ['token'], 'configured': true},

@@ -10,8 +10,8 @@ import { pathToFileURL } from 'node:url'
 const testPrefix = process.env.DSH_TEST_PREFIX
 const hostRequire = createRequire(testPrefix
   ? resolve(testPrefix, 'package.json')
-  : resolve(process.argv[1] ?? '/opt/dsh/package.json'))
-const llmPackage = pathToFileURL(hostRequire.resolve('@deepseek-ai/dsh-llm/package.json'))
+  : resolve(process.argv[1] ?? '/opt/kh/package.json'))
+const llmPackage = pathToFileURL(hostRequire.resolve('@kinetick-labs/kh-llm/package.json'))
 const piAi = new URL('../../@earendil-works/pi-ai/dist/', llmPackage)
 const [
   {
@@ -21,7 +21,7 @@ const [
   { convertResponsesMessages, convertResponsesTools, cumulativeOpenAIUsage, processResponsesStream },
   { AssistantMessageEventStream },
 ] = await Promise.all([
-  import(pathToFileURL(hostRequire.resolve('@deepseek-ai/dsh-llm')).href),
+  import(pathToFileURL(hostRequire.resolve('@kinetick-labs/kh-llm')).href),
   import(new URL('api/openai-responses-shared.js', piAi).href),
   import(new URL('utils/event-stream.js', piAi).href),
 ])

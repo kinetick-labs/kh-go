@@ -9,7 +9,7 @@ class PhoneCallerGuestTest {
     @Test fun canonicalCallerPatchSurvivesUpgradeAndOldPatchRollback() {
         val root = Files.createTempDirectory("phone-caller-canonical").toFile()
         try {
-            val info = File(root, "etc/dsh-app/runtime.json")
+            val info = File(root, "etc/kh-app/runtime.json")
             info.parentFile.mkdirs()
             for (patch in listOf(PhoneGuest.CALLER_PATCH, "dsh-mcp-client.diff", PhoneGuest.CALLER_PATCH)) {
                 info.writeText(Json.write(mapOf("dshPatches" to listOf(patch))))
@@ -31,10 +31,10 @@ class PhoneCallerGuestTest {
     @Test fun versionOrRegistryWithoutExactPatchDoesNotEnableCaller() {
         val root = Files.createTempDirectory("phone-caller-capability").toFile()
         try {
-            val registry = File(root, "opt/dsh/node_modules/@deepseek-ai/dsh-tool-registry-native/package.json")
+            val registry = File(root, "opt/kh/node_modules/@kinetick-labs/kh-tool-registry-native/package.json")
             registry.parentFile.mkdirs()
             registry.writeText("{\"version\":\"0.3.0-alpha.1\"}")
-            val info = File(root, "etc/dsh-app/runtime.json")
+            val info = File(root, "etc/kh-app/runtime.json")
             info.parentFile.mkdirs()
             for (text in listOf("{\"dshVersion\":\"0.3.0-alpha.1\"}",
                 "{\"dshPatches\":[\"pkg/dsh-mcp-client.diff\"]}",
@@ -55,8 +55,8 @@ class PhoneCallerGuestTest {
         assertTrue(yaml.contains("        id: dsh-go-diagnostics\n"))
         assertTrue(yaml.contains("              complete: true\n"))
         assertTrue(yaml.contains("              includeRuntimeContext: false\n"))
-        assertEquals(listOf("@deepseek-ai/dsh-agent-preset", "/opt/dsh-app/phone/diagnostics-policy.mjs",
-            "@deepseek-ai/dsh-tool-executor-native", "@deepseek-ai/dsh-persona"),
+        assertEquals(listOf("@kinetick-labs/kh-agent-preset", "/opt/kh-app/phone/diagnostics-policy.mjs",
+            "@kinetick-labs/kh-tool-registry-native", "@kinetick-labs/kh-persona"),
             Regex("name: '([^']+)'").findAll(yaml).map { it.groupValues[1] }.toList())
         assertEquals(3, Regex("(?m)^          - id:").findAll(yaml).count())
         assertTrue(PhoneGuest.DIAGNOSTICS_POLICY_JS.contains("export const inject = ['tools'];"))
@@ -69,7 +69,7 @@ class PhoneCallerGuestTest {
     @Test fun onlyInstalledCallerPatchEnablesManagedStdioOptIn() {
         val root = Files.createTempDirectory("phone-caller-guest").toFile()
         try {
-            val info = File(root, "etc/dsh-app/runtime.json")
+            val info = File(root, "etc/kh-app/runtime.json")
             assertEquals(PhoneGuest.PATCH_YAML + PhoneGuest.DIAGNOSTICS_PRESET_YAML, PhoneGuest.patchYaml(root))
             info.parentFile.mkdirs()
             for (text in listOf("not json", "{}", "{\"dshPatches\":[\"unrelated.diff\"]}")) {
@@ -120,17 +120,17 @@ class PhoneCallerGuestTest {
     @Test fun installedNativeRegistryReplacesExecutorWithoutEnablingCaller() {
         val root = Files.createTempDirectory("phone-native-registry").toFile()
         try {
-            val registry = File(root, "opt/dsh/node_modules/@deepseek-ai/dsh-tool-registry-native/package.json")
+            val registry = File(root, "opt/kh/node_modules/@kinetick-labs/kh-tool-registry-native/package.json")
             registry.parentFile.mkdirs()
-            registry.writeText("""{"name":"@deepseek-ai/dsh-tool-registry-native","version":"0.3.0-alpha.1"}""")
-            val legacy = File(root, "opt/dsh/node_modules/@deepseek-ai/dsh-tool-executor-native/package.json")
+            registry.writeText("""{"name":"@kinetick-labs/kh-tool-registry-native","version":"0.3.0-alpha.1"}""")
+            val legacy = File(root, "opt/kh/node_modules/@kinetick-labs/kh-tool-registry-native/package.json")
             legacy.parentFile.mkdirs()
-            legacy.writeText("""{"name":"@deepseek-ai/dsh-tool-executor-native","version":"0.2.2-rc.1"}""")
+            legacy.writeText("""{"name":"@kinetick-labs/kh-tool-registry-native","version":"0.2.2-rc.1"}""")
 
             val overlay = PhoneGuest.patchYaml(root)
-            assertEquals(listOf("@deepseek-ai/dsh-mcp-client", "@deepseek-ai/dsh-agent-preset",
-                "/opt/dsh-app/phone/diagnostics-policy.mjs", "@deepseek-ai/dsh-tool-registry-native",
-                "@deepseek-ai/dsh-persona"),
+            assertEquals(listOf("@kinetick-labs/kh-mcp-client", "@kinetick-labs/kh-agent-preset",
+                "/opt/kh-app/phone/diagnostics-policy.mjs", "@kinetick-labs/kh-tool-registry-native",
+                "@kinetick-labs/kh-persona"),
                 Regex("name: '([^']+)'").findAll(overlay).map { it.groupValues[1] }.toList())
             assertFalse(overlay.contains("dshGoPhoneCaller: true"))
             assertFalse(overlay.contains("dsh-app-phone-skills"))
@@ -144,19 +144,19 @@ class PhoneCallerGuestTest {
     @Test fun diagnosticsFollowInstalledPackagesAcrossUpgradeAndRollback() {
         val root = Files.createTempDirectory("phone-diagnostics-upgrade").toFile()
         try {
-            val info = File(root, "etc/dsh-app/runtime.json")
+            val info = File(root, "etc/kh-app/runtime.json")
             info.parentFile.mkdirs()
             info.writeText("""{"dshVersion":"0.3.0-alpha.1"}""")
             PhoneGuest.writeFiles(root, "export const name = 'skills';")
             val overlay = PhoneGuest.guestFile(root, PhoneGuest.PATCH)
             val old = overlay.readText()
-            assertTrue(old.contains("name: '@deepseek-ai/dsh-tool-executor-native'"))
+            assertTrue(old.contains("name: '@kinetick-labs/kh-tool-registry-native'"))
 
-            val registry = File(root, "opt/dsh/node_modules/@deepseek-ai/dsh-tool-registry-native/package.json")
+            val registry = File(root, "opt/kh/node_modules/@kinetick-labs/kh-tool-registry-native/package.json")
             registry.parentFile.mkdirs()
-            registry.writeText("""{"name":"@deepseek-ai/dsh-tool-registry-native","version":"0.3.0-alpha.1"}""")
+            registry.writeText("""{"name":"@kinetick-labs/kh-tool-registry-native","version":"0.3.0-alpha.1"}""")
             PhoneGuest.writeFiles(root, "export const name = 'skills';")
-            assertTrue(overlay.readText().contains("name: '@deepseek-ai/dsh-tool-registry-native'"))
+            assertTrue(overlay.readText().contains("name: '@kinetick-labs/kh-tool-registry-native'"))
             assertFalse(overlay.readText().contains("dsh-tool-executor-native"))
             assertEquals(PhoneGuest.DIAGNOSTICS_POLICY_JS, PhoneGuest.guestFile(root, PhoneGuest.DIAGNOSTICS_POLICY).readText())
 
@@ -171,16 +171,16 @@ class PhoneCallerGuestTest {
     @Test fun callerOptInAndNativeRegistrySelectionAreIndependent() {
         val root = Files.createTempDirectory("phone-caller-registry").toFile()
         try {
-            val info = File(root, "etc/dsh-app/runtime.json")
+            val info = File(root, "etc/kh-app/runtime.json")
             info.parentFile.mkdirs()
             info.writeText(Json.write(mapOf("dshPatches" to listOf(PhoneGuest.CALLER_PATCH))))
-            val registry = File(root, "opt/dsh/node_modules/@deepseek-ai/dsh-tool-registry-native/package.json")
+            val registry = File(root, "opt/kh/node_modules/@kinetick-labs/kh-tool-registry-native/package.json")
             registry.parentFile.mkdirs()
-            registry.writeText("""{"name":"@deepseek-ai/dsh-tool-registry-native","version":"0.3.0-alpha.1"}""")
+            registry.writeText("""{"name":"@kinetick-labs/kh-tool-registry-native","version":"0.3.0-alpha.1"}""")
             val overlay = PhoneGuest.patchYaml(root)
             assertTrue(overlay.contains("        dshGoPhoneCaller: true\n"))
             assertTrue(overlay.contains("    - id: dsh-app-phone-skills\n"))
-            assertTrue(overlay.contains("name: '@deepseek-ai/dsh-tool-registry-native'"))
+            assertTrue(overlay.contains("name: '@kinetick-labs/kh-tool-registry-native'"))
             assertFalse(overlay.contains("dsh-tool-executor-native"))
         } finally {
             root.deleteRecursively()

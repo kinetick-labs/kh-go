@@ -405,7 +405,7 @@ void main() {
     test('the package the Host names must be the bundle row\'s', () async {
       final rig = await _rig();
       // A core entry under a plugin row's id: the id alone does not make it one.
-      rig.host.entries[_ns] = BridgeEntry(_ns, webserverEntry().schema, package: '@deepseek-ai/dsh-host-webserver');
+      rig.host.entries[_ns] = BridgeEntry(_ns, webserverEntry().schema, package: '@kinetick-labs/kh-host-webserver');
       await rig.controller.refresh();
       expect(_state(rig).isPlugin(_ns), isFalse);
       await expectLater(
@@ -423,7 +423,7 @@ void main() {
       await rig.controller.set(_threads, 4);
       rig.host.bundles = [
         for (final b in bridgeBundles().cast<Map<String, Object?>>())
-          {...b, 'enabled': b['name'] != '@deepseek-ai/dsh-experimental-voice-input-bundle'},
+          {...b, 'enabled': b['name'] != '@kinetick-labs/kh-experimental-voice-input-bundle'},
       ];
       await rig.c.read(installedPluginsProvider.notifier).refresh();
       await _until(() => _state(rig).scope.confirmed && !_state(rig).isPlugin(_ns), what: 'the confirmed list');

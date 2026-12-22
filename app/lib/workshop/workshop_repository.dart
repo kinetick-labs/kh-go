@@ -9,7 +9,6 @@ import 'package:flutter/services.dart';
 import '../companion/companion_pack.dart';
 import '../pets/pet_library.dart';
 import '../pets/pet_pack_validator.dart' show PetArchive, PetValidationException;
-import '../state/market_stats.dart' show marketClientTelemetryHeader;
 import '../themes/theme_library.dart';
 import '../themes/theme_pack.dart';
 import '../themes/theme_pack_validator.dart';
@@ -777,7 +776,7 @@ class _WorkshopDownloadHttp implements UpdateHttp {
     if (requested != url) _fail('workshop_untrusted_origin');
     final response = await inner.get(
       requested,
-      headers: {...headers, marketClientTelemetryHeader: '1'},
+      headers: headers,
       timeout: timeout,
     );
     if (response.status != 200 && response.status != 206 && response.status != 416) {

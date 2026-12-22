@@ -16,7 +16,7 @@ import '../common/brief_notice.dart';
 import '../web/dsh_web_launcher.dart';
 import '../web/web_target.dart';
 
-/// The command that adds DS Bot to a `dsh web` profile on a computer.
+/// The command that adds DS Bot to a `kh web` profile on a computer.
 const dsBotInstallCommand = 'dsh plugin --profile web add ds-bot';
 
 /// Uses the existing authenticated DSH Web launcher. Tests replace only this edge.

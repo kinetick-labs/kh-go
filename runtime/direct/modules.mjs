@@ -35,13 +35,13 @@ export function installModules(paths, inventory = { schema: 1, files: {} }) {
   // Substitute only the immutable bundled provider entries, keeping Loader's
   // original names, effective user configuration and reload/disposal lifecycle.
   const providers = new Map([
-    ['dsh-fs-local', 'fs-provider.mjs'],
-    ['dsh-working-directory', 'cwd-provider.mjs'],
-    ['dsh-sandbox-policy', 'policy-provider.mjs'],
-    ['dsh-skill-filesystem', 'skills-provider.mjs'],
-    ['dsh-host-directory-picker-browse', 'directory-picker-provider.mjs'],
+    ['kh-fs-local', 'fs-provider.mjs'],
+    ['kh-working-directory', 'cwd-provider.mjs'],
+    ['kh-sandbox-policy', 'policy-provider.mjs'],
+    ['kh-skill-filesystem', 'skills-provider.mjs'],
+    ['kh-host-directory-picker-browse', 'directory-picker-provider.mjs'],
   ].map(([name, adapter]) => [
-    paths.toHost(`/opt/dsh/node_modules/@deepseek-ai/${name}/lib/index.js`),
+    paths.toHost(`/opt/kh/node_modules/@kinetick-labs/${name}/lib/index.js`),
     new URL(adapter, import.meta.url).href,
   ]));
   const providerParents = new Set([...providers.values()].map(fileURLToPath));
@@ -49,7 +49,7 @@ export function installModules(paths, inventory = { schema: 1, files: {} }) {
     throw identityError(new Error('native module inventory is missing or invalid'));
   }
   const nativeFiles = new Map(Object.entries(inventory.files).map(([file, digest]) => {
-    if (!file.startsWith('/opt/dsh/node_modules/') || !file.endsWith('.node') ||
+    if (!file.startsWith('/opt/kh/node_modules/') || !file.endsWith('.node') ||
         posix.normalize(file) !== file || file.includes('\u0000') || !/^[a-f0-9]{64}$/u.test(digest)) throw identityError();
     return [paths.root + file, digest];
   }));

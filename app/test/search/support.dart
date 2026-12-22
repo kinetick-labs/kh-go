@@ -85,7 +85,7 @@ class FakeContentSearch implements SessionContentSearch {
   }
 }
 
-/// The Host's answer when its content index is off (stock `dsh web` profile).
+/// The Host's answer when its content index is off (stock `kh web` profile).
 const searchDisabled = DshRemoteException(
   'gateway/internal',
   'session search failed: SessionQueryError: session search is disabled: '

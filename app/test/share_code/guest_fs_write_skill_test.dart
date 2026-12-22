@@ -26,7 +26,7 @@ void main() {
   test('a write that fails keeps the installed skill in place', () {
     install('$_skill/SKILL.md', 'old');
     // Something in the way of the staging folder: the write fails there.
-    install('${GuestFs.skillsRoot}.dsh-app-tmp', 'in the way');
+    install('${GuestFs.skillsRoot}.kh-app-tmp', 'in the way');
     expect(
       () => fs.writeSkill(const SharedSkill(name: 'outline', files: {'SKILL.md': 'new'})),
       throwsA(isA<FileSystemException>()),
@@ -41,7 +41,7 @@ void main() {
     expect(read('$_skill/SKILL.md'), 'new');
     expect(read('$_skill/ref/a.md'), 'a');
     expect(fs.file('$_skill/extra.md').existsSync(), isFalse);
-    expect(fs.dir('${GuestFs.skillsRoot}.dsh-app-tmp/outline').existsSync(), isFalse);
+    expect(fs.dir('${GuestFs.skillsRoot}.kh-app-tmp/outline').existsSync(), isFalse);
   });
 
   test('a flat skill becomes a folder', () {
@@ -52,7 +52,7 @@ void main() {
   });
 
   test('a leftover from an earlier failed write does not get in the way', () {
-    install('${GuestFs.skillsRoot}.dsh-app-tmp/outline/stale.md', 'stale');
+    install('${GuestFs.skillsRoot}.kh-app-tmp/outline/stale.md', 'stale');
     fs.writeSkill(const SharedSkill(name: 'outline', files: {'SKILL.md': 'new'}));
     expect(read('$_skill/SKILL.md'), 'new');
     expect(fs.file('$_skill/stale.md').existsSync(), isFalse);

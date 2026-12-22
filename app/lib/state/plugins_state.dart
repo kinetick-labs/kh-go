@@ -14,7 +14,6 @@ import '../l10n/l10n.dart';
 import '../runtime/runtime_state.dart';
 import '../share_code/share_net.dart';
 import '../update/version.dart';
-import '../usage/usage_stats.dart';
 import 'android_features.dart';
 import 'app_info.dart';
 import 'connection_state.dart';
@@ -47,7 +46,7 @@ const dshMarketProIndexUrl = 'https://dsh-market-pro.com/index.json';
 /// Alternate community discovery index: dshfind's format-1 index.
 const dshfindIndexUrl = 'https://api.dshfind.com/market/dsh-index.json';
 
-/// Profile `dsh web` runs with; the app starts every host it drives that way.
+/// Profile `kh web` runs with; the app starts every host it drives that way.
 const pluginProfile = 'web';
 
 /// Install command for hosts the app cannot install on (relay).

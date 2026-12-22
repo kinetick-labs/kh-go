@@ -204,7 +204,7 @@ class PhonePlanLifecycleTest {
 
     private fun store(): PhoneSkillStore {
         val root = File(folder.root, "rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, File(folder.root, "native"), PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy).also { store ->
             val document = PhoneSkillDocument("phone-test", "Test", "Read a page", "When reading a page", listOf("sample.app"),
                 PhoneSkillDocument.englishHeadings.mapValues { "Read the current page." }, true)

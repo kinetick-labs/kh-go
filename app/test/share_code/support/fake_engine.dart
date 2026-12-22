@@ -184,7 +184,7 @@ class FakeShareNet implements ShareNet {
 GuestFs tempGuest() {
   final runtime = Directory.systemTemp.createTempSync('share-guest-');
   final root = Directory('${runtime.path}/rootfs')..createSync();
-  Directory('${root.path}/root/.dsh').createSync(recursive: true);
+  Directory('${root.path}/root/.kh').createSync(recursive: true);
   return GuestFs(root);
 }
 

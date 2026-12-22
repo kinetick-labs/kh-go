@@ -170,7 +170,7 @@ void main() {
   test('files containing credentials cannot be selected or forced into an export', () async {
     final fs = tempGuest();
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
-    writeGuest(fs, '/root/.dsh/skills/deploy/SKILL.md', 'Use ghp_${'a' * 36}');
+    writeGuest(fs, '/root/.kh/skills/deploy/SKILL.md', 'Use ghp_${'a' * 36}');
     writeGuest(fs, '/root/.agents/AGENTS.md', '-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----');
     final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: '本机', isLocal: true, fs: fs);
     for (final row in source.items) {
@@ -185,7 +185,7 @@ void main() {
   test('a token environment variable in a skill remains shareable', () async {
     final fs = tempGuest();
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
-    writeGuest(fs, '/root/.dsh/skills/deploy/SKILL.md', r'Authorization: Bearer $TOKEN');
+    writeGuest(fs, '/root/.kh/skills/deploy/SKILL.md', r'Authorization: Bearer $TOKEN');
     final source = await loadProfileExport(DshClient.withCarrier(FakeEngine()), hostLabel: '本机', isLocal: true, fs: fs);
     expect(source.defaultSelection, {'skill:deploy'});
     expect(source.build(source.defaultSelection).skills.single.name, 'deploy');

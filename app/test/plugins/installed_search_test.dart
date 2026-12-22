@@ -32,7 +32,7 @@ final _bundles = [
     title: {'zh': '会话搜索', 'en': 'Session Search'},
     description: {'zh': '搜索历史会话', 'en': 'Find earlier sessions'},
   ),
-  bundleJson('@deepseek-ai/dsh-base', installed: false, readOnlyReason: 'management-required'),
+  bundleJson('@kinetick-labs/kh-base', installed: false, readOnlyReason: 'management-required'),
 ];
 
 Set<String> _shown(WidgetTester tester) =>
@@ -99,7 +99,7 @@ void main() {
     expect(_shown(tester), {'memo-box', 'approval-gate', 'sleeping-addon', '@deepseek-ai/search'});
     await _query(tester, '   ');
     expect(_shown(tester), {'memo-box', 'approval-gate', 'sleeping-addon', '@deepseek-ai/search'});
-    expect(find.text('@deepseek-ai/dsh-base'), findsNothing);
+    expect(find.text('@kinetick-labs/kh-base'), findsNothing);
   });
 
   testWidgets('installed search matches the native title actually shown by the row', (tester) async {

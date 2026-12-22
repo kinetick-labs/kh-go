@@ -26,7 +26,7 @@ import 'fake_bridge.dart';
 
 const _ns = 'speech-to-text-sensevoice';
 const _language = FieldRef(_ns, ['language']);
-const _voice = '@deepseek-ai/dsh-experimental-voice-input-bundle';
+const _voice = '@kinetick-labs/kh-experimental-voice-input-bundle';
 
 typedef _Rig = ({FakeBridgeHost host, ProviderContainer c, PluginConfigController controller});
 

@@ -42,7 +42,7 @@ internal object PhoneSkillBundleReader {
         if (!NAME.matches(name)) return Read.Rejected(Reason.NAME)
         return try {
             val rootPath = root.canonicalFile.toPath()
-            val rawHome = rootPath.resolve("root/.dsh")
+            val rawHome = rootPath.resolve("root/.kh")
             val home = rawHome.toFile().canonicalFile.toPath()
             if (!home.startsWith(rootPath) || !Files.isDirectory(rawHome, NOFOLLOW_LINKS)) {
                 return Read.Rejected(Reason.PATH)

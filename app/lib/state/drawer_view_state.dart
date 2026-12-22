@@ -559,7 +559,7 @@ bool _isAsciiLetter(int code) => (code >= 0x41 && code <= 0x5A) || (code >= 0x61
 
 /// True when `session/list` returned a cold row with no projections at all —
 /// the signature of a session written by another DSH process (such as DSH
-/// Desktop) after this `dsh web` loaded its startup caches.
+/// Desktop) after this `kh web` loaded its startup caches.
 bool isExternalColdSession(SessionSummary s) =>
     !s.agentAvailable && s.projectionsKind == null && s.projections.asOfSeq < 0 && s.raw['projections'] == null;
 

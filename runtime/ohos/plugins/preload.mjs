@@ -14,7 +14,7 @@ if (process.platform === 'openharmony') {
     const { createPluginBackend } = await import('./backend.mjs');
     globalThis[Symbol.for('dsh.go.ohos.plugins')] ??= createPluginBackend();
   } else {
-    const profileKey = '@deepseek-ai/dsh-app-boot/profile-resolution';
+    const profileKey = '@kinetick-labs/kh-app-boot/profile-resolution';
     // Only the internal provider constructors select these protocols. They
     // retain independent module roots and scrubbed command environments; they
     // must not load the app's native profile resolver before their own entry.
@@ -25,7 +25,7 @@ if (process.platform === 'openharmony') {
     if (registration !== undefined) {
       const { profilePackageRoots } = await import('./store.mjs');
       if (registration.resolution.profileDir !== undefined) profilePackageRoots(registration.resolution.profileDir);
-      await import('@deepseek-ai/dsh-app-boot/worker/profile-resolution-bootstrap');
+      await import('@kinetick-labs/kh-app-boot/worker/profile-resolution-bootstrap');
     }
   }
 }

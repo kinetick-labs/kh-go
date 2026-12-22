@@ -106,7 +106,7 @@ export function createAgentRemote(ctx, { getHub }) {
 }
 
 export function mountAgentHost(ctx, { hub: injected, skips, getPluginMcpServers, onSessionEvent, phoneMcp } = {}) {
-  const dataRoot = join(process.env.DSH_HOME?.trim() || join(homedir(), '.dsh'), 'dsh-go', 'agents');
+  const dataRoot = join(process.env.KH_HOME?.trim() || join(homedir(), '.dsh'), 'dsh-go', 'agents');
   const phoneProxy = phoneMcp === false ? undefined
     : (phoneMcp ?? (isAndroidPhoneHost() ? new PhoneMcpProxy({ dataRoot, logger: ctx.logger }) : undefined));
   const mcpLenders = [];

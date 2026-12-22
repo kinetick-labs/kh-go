@@ -275,7 +275,7 @@ final class EngineSkills {
         return Outcome(result: nil, reason: "invalid")
       }
       guard current() else { throw Retired() }
-      let home = root + "/root/.dsh"
+      let home = root + "/root/.kh"
       var isDirectory: ObjCBool = false
       guard FileManager.default.fileExists(atPath: home, isDirectory: &isDirectory), isDirectory.boolValue else {
         return Outcome(result: "noHome", reason: nil)

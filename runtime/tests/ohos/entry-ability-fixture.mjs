@@ -21,7 +21,6 @@ export const entryAbilityImports = Object.freeze({
   '../plugins/PerformancePlugin': ['default'],
   '../plugins/OhosKeyboardLog': ['OhosKeyboardLog'],
   '../plugins/DiagnosticsPlugin': ['default'],
-  '../plugins/UsagePlugin': ['default'],
   '../runtime/NativeHost': ['loadNativeHost'],
   '../plugins/WebFilesPlugin': ['default'],
   '../plugins/HmsSharePlugin': ['default'],

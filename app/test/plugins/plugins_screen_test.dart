@@ -238,7 +238,7 @@ void main() {
       expect(find.text('0.3.0 · 危险命令二次确认'), findsOneWidget);
       expect(find.text('会话搜索'), findsOneWidget);
       expect(find.text('官方'), findsOneWidget);
-      expect(find.text('@deepseek-ai/dsh-base'), findsNothing);
+      expect(find.text('@kinetick-labs/kh-base'), findsNothing);
       expect(find.text('不是 KH Go 插件，无法加载'), findsOneWidget);
     });
 

@@ -1,6 +1,6 @@
 // MarketStats SQLite DO, Ed25519 request verification, anti-abuse guards,
 // 14-day trending scores, Cron snapshot export with Whale Island creator lookup,
-// passive Workshop download fallback, and /p/<pkg> stats display.
+// and /p/<pkg> stats display.
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +8,6 @@ import worker, { MarketStats, WhaleIslandRegistry } from '../src/index';
 import {
   MARKET_REACTION_TAGS,
   MARKET_STATS_OBJECT_NAME,
-  MAX_DAILY_INSTALLS_PER_IP_ITEM,
   MAX_DAILY_LIKES_PER_IP_ITEM,
   STATS_R2_KEY,
   publishMarketStats,
@@ -125,10 +124,10 @@ describe('MarketStats Ed25519 auth and validation', () => {
     const alice = makeIdentity();
 
     const noSig = await worker.fetch(
-      new Request(`${ORIGIN}/api/market/v1/install`, {
-        method: 'POST',
+      new Request(`${ORIGIN}/api/market/v1/like`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target: 'plugin:@dsh-go/demo' }),
+        body: JSON.stringify({ target: 'plugin:@dsh-go/demo', liked: true }),
       }),
       f.env,
       makeCtx().ctx,
@@ -137,7 +136,7 @@ describe('MarketStats Ed25519 auth and validation', () => {
     expect(await noSig.json()).toEqual({ error: 'bad_signature' });
 
     const stale = await worker.fetch(
-      await signedRequest(alice, 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }, {
+      await signedRequest(alice, 'PUT', '/api/market/v1/like', { target: 'plugin:@dsh-go/demo', liked: true }, {
         timeSec: Math.floor(BASE_TIME / 1000) - 301,
       }),
       f.env,
@@ -158,7 +157,7 @@ describe('MarketStats Ed25519 auth and validation', () => {
     // Invalid target key format rejected.
     for (const badTarget of ['plugin:../etc', 'workshop:wallpaper/foo', 'workshop:pet/UPPER', 'unknown:foo']) {
       const res = await worker.fetch(
-        await signedRequest(alice, 'POST', '/api/market/v1/install', { target: badTarget }),
+        await signedRequest(alice, 'PUT', '/api/market/v1/like', { target: badTarget, liked: true }),
         f.env,
         makeCtx().ctx,
       );
@@ -168,7 +167,7 @@ describe('MarketStats Ed25519 auth and validation', () => {
     // Missing USAGE_SECRET fails closed with 503.
     const noSecret = setup({ USAGE_SECRET: undefined });
     const res503 = await worker.fetch(
-      await signedRequest(alice, 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }),
+      await signedRequest(alice, 'PUT', '/api/market/v1/like', { target: 'plugin:@dsh-go/demo', liked: true }),
       noSecret.env,
       makeCtx().ctx,
     );
@@ -177,56 +176,17 @@ describe('MarketStats Ed25519 auth and validation', () => {
   });
 });
 
-describe('MarketStats installs, likes, reactions, me, and IP anti-abuse', () => {
-  it('deduplicates installs per device and enforces per-IP daily per-item cap', async () => {
+describe('MarketStats likes, reactions, me, and IP anti-abuse', () => {
+  it('does not expose any install report endpoint', async () => {
     const f = setup();
     const alice = makeIdentity();
-
-    const first = await worker.fetch(
+    for (const request of [
+      new Request(`${ORIGIN}/api/market/v1/install`, { method: 'POST', body: '{}' }),
       await signedRequest(alice, 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }),
-      f.env,
-      makeCtx().ctx,
-    );
-    expect(first.status).toBe(200);
-    expect(await first.json()).toEqual({ target: 'plugin:@dsh-go/demo', downloads: 1, likes: 0, counted: true });
-
-    // Repeat install from same device is idempotent and does not consume IP quota.
-    for (let i = 0; i < 6; i++) {
-      const dup = await worker.fetch(
-        await signedRequest(alice, 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }),
-        f.env,
-        makeCtx().ctx,
-      );
-      expect(dup.status).toBe(200);
-      expect(await dup.json()).toEqual({ target: 'plugin:@dsh-go/demo', downloads: 1, likes: 0, counted: false });
+    ]) {
+      const res = await worker.fetch(request, f.env, makeCtx().ctx);
+      expect(res.status).toBe(404);
     }
-
-    // Up to MAX_DAILY_INSTALLS_PER_IP_ITEM distinct devices from same IP succeed; next one gets 429.
-    for (let i = 2; i <= MAX_DAILY_INSTALLS_PER_IP_ITEM; i++) {
-      const res = await worker.fetch(
-        await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }),
-        f.env,
-        makeCtx().ctx,
-      );
-      expect(res.status).toBe(200);
-      expect(await res.json()).toMatchObject({ downloads: i, counted: true });
-    }
-    const blocked = await worker.fetch(
-      await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }),
-      f.env,
-      makeCtx().ctx,
-    );
-    expect(blocked.status).toBe(429);
-    expect(await blocked.json()).toEqual({ error: 'rate_limited' });
-
-    // Different IP still succeeds.
-    const otherIp = await worker.fetch(
-      await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target: 'plugin:@dsh-go/demo' }, { ip: '203.0.113.5' }),
-      f.env,
-      makeCtx().ctx,
-    );
-    expect(otherIp.status).toBe(200);
-    expect(await otherIp.json()).toMatchObject({ downloads: MAX_DAILY_INSTALLS_PER_IP_ITEM + 1, counted: true });
   });
 
   it('supports idempotent likes/unlikes and never blocks unlikes under IP guard', async () => {
@@ -343,26 +303,25 @@ describe('MarketStats installs, likes, reactions, me, and IP anti-abuse', () => 
     const f = setup();
     const target = 'plugin:@dsh-go/trend';
 
-    // Day 0: 2 installs, 1 like → raw = 2 + 3 = 5.
-    await worker.fetch(await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target }), f.env, makeCtx().ctx);
-    await worker.fetch(await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target }), f.env, makeCtx().ctx);
-    await worker.fetch(await signedRequest(makeIdentity(), 'PUT', '/api/market/v1/like', { target, liked: true }), f.env, makeCtx().ctx);
+    // Day 0: 3 likes → raw = 3 * 3 = 9.
+    for (let i = 0; i < 3; i++) {
+      await worker.fetch(await signedRequest(makeIdentity(), 'PUT', '/api/market/v1/like', { target, liked: true }), f.env, makeCtx().ctx);
+    }
 
-    // Advance 5 days: 1 install, 1 like → raw = 1 + 3 = 4.
+    // Advance 5 days: 1 like → raw = 1 * 3 = 3.
     vi.setSystemTime(BASE_TIME + 5 * DAY_MS);
-    await worker.fetch(await signedRequest(makeIdentity(), 'POST', '/api/market/v1/install', { target }), f.env, makeCtx().ctx);
     await worker.fetch(await signedRequest(makeIdentity(), 'PUT', '/api/market/v1/like', { target, liked: true }), f.env, makeCtx().ctx);
 
     await publishMarketStats(f.env);
     const snap5 = JSON.parse(new TextDecoder().decode(f.dl.objects.get(STATS_R2_KEY)!.bytes));
-    const expected5 = Math.round(5 * Math.exp(-0.15 * 5) + 4 * Math.exp(0));
-    expect(snap5.plugins['@dsh-go/trend']).toEqual({ d: 3, l: 2, t: expected5 });
+    const expected5 = Math.round(9 * Math.exp(-0.15 * 5) + 3 * Math.exp(0));
+    expect(snap5.plugins['@dsh-go/trend']).toEqual({ d: 0, l: 4, t: expected5 });
 
     // Advance to Day 15 (Day 0 is now 15 days old → outside 14-day window; Day 5 is 10 days old).
     vi.setSystemTime(BASE_TIME + 15 * DAY_MS);
     await publishMarketStats(f.env);
     const snap15 = JSON.parse(new TextDecoder().decode(f.dl.objects.get(STATS_R2_KEY)!.bytes));
-    expect(snap15.plugins['@dsh-go/trend']).toEqual({ d: 3, l: 2, t: Math.round(4 * Math.exp(-0.15 * 10)) });
+    expect(snap15.plugins['@dsh-go/trend']).toEqual({ d: 0, l: 4, t: Math.round(3 * Math.exp(-0.15 * 10)) });
 
     // Advance to Day 35 and run midnight alarm: old ip_guard and >30d item_daily (Day 0) cleared; exact 30d row (Day 5) kept.
     vi.setSystemTime(BASE_TIME + 35 * DAY_MS);
@@ -379,7 +338,7 @@ describe('MarketStats installs, likes, reactions, me, and IP anti-abuse', () => 
   });
 });
 
-describe('publishMarketStats, WhaleIsland /lookup, passive Workshop download, and /p/<pkg>', () => {
+describe('publishMarketStats, WhaleIsland /lookup, and /p/<pkg>', () => {
   it('merges workshop author Whale Island serialNo into stats.json and skips clean R2 writes', async () => {
     const f = setup();
     // Claim Whale Island #1 for GitHub user 42.
@@ -448,34 +407,12 @@ describe('publishMarketStats, WhaleIsland /lookup, passive Workshop download, an
     );
     expect(approved.status).toBe(200);
 
-    // Passive download fallback on public Workshop ZIP (no Range, no telemetry opt-out).
-    const dlPath = `/market/workshop/pet/${meta.id}/${meta.version}/${meta.sha256}.zip`;
-    const ctx1 = makeCtx();
-    const dl1 = await worker.fetch(
-      new Request(`${ORIGIN}${dlPath}`, { headers: { 'CF-Connecting-IP': '198.51.100.7', 'User-Agent': 'LegacyApp/1.0' } }),
-      f.env,
-      ctx1.ctx,
-    );
-    expect(dl1.status).toBe(200);
-    await ctx1.settle();
-
-    // Same IP+UA same day deduplicates; Range: bytes=10- and X-Market-Client-Telemetry: 1 are skipped.
-    for (const headers of [
-      { 'CF-Connecting-IP': '198.51.100.7', 'User-Agent': 'LegacyApp/1.0' },
-      { 'CF-Connecting-IP': '203.0.113.8', 'User-Agent': 'LegacyApp/1.0', Range: 'bytes=10-' },
-      { 'CF-Connecting-IP': '203.0.113.9', 'User-Agent': 'NewApp/2.0', 'X-Market-Client-Telemetry': '1' },
-    ]) {
-      const c = makeCtx();
-      await worker.fetch(new Request(`${ORIGIN}${dlPath}`, { headers }), f.env, c.ctx);
-      await c.settle();
-    }
-
     // Export via publishMarketStats and verify dirty-skipping.
     const putSpy = vi.spyOn(f.dl, 'put');
     await publishMarketStats(f.env);
     expect(putSpy).toHaveBeenCalledTimes(1);
     const published = JSON.parse(new TextDecoder().decode(f.dl.objects.get(STATS_R2_KEY)!.bytes));
-    expect(published.workshop['pet/sample']).toEqual({ d: 1, l: 0, t: 1, is: 1 });
+    expect(published.workshop['pet/sample']).toMatchObject({ d: 0, l: 0, t: 0, is: 1 });
     expect(JSON.stringify(published)).not.toContain('githubId');
 
     // Second publish with nothing changed skips R2 put.

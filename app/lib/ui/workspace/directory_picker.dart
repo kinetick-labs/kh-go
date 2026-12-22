@@ -107,7 +107,7 @@ List<DirectoryShortcut> directoryShortcuts({required bool local, required bool p
 bool _isPickerUnavailable(Object? error) =>
     error is DshRemoteException && error.code == WorkspaceErrors.pickerUnavailable;
 
-// A desktop `dsh web` on loopback (how this computer's agent host starts it)
+// A desktop `kh web` on loopback (how this computer's agent host starts it)
 // mounts DSH's native picker and refuses `directoryPicker/list`. On this
 // computer the app shares the host's disk, so its own system chooser picks
 // the same paths; a paired computer's disk is not ours, so it keeps the error.

@@ -121,8 +121,8 @@ if (values.mode === 'sim') flags.push('--import', fileURLToPath(new URL('./prelo
 flags.push('--import', fileURLToPath(new URL('./observe-loader.mjs', import.meta.url)));
 for (const name of values.import) flags.push('--import', resolve(name));
 const env = {
-  PATH: process.env.PATH, LANG: 'C.UTF-8', DSH_HOME: join(out, 'home'),
-  DSH_OHOS_TEST_KEY: 'ohos-local-fixture-only', DSH_PERMISSION_MODE: 'workspace-write',
+  PATH: process.env.PATH, LANG: 'C.UTF-8', KH_HOME: join(out, 'home'),
+  DSH_OHOS_TEST_KEY: 'ohos-local-fixture-only', KH_PERMISSION_MODE: 'workspace-write',
   DSH_OHOS_MEASURE_LOADER: '1',
 };
 if (linkedPublicationFixture) {
@@ -139,7 +139,7 @@ if (values.mode === 'sim') {
   env.NARB_DISABLE_NATIVE_CACHE = '1';
 }
 if (values.platform) env.DSH_GO_OHOS_SIM_PLATFORM = 'openharmony';
-const args = [...flags, join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), 'web'];
+const args = [...flags, join(prefix, 'node_modules/@kinetick-labs/kh/lib/bin.js'), 'web'];
 const profilePatches = [...values.patch, ...(values.mode === 'sim' ? values['sim-patch'] : [])];
 for (const name of [...profilePatches, overlay]) args.push('--patch', resolve(name));
 args.push('--host', '127.0.0.1', '--port', '0', '--no-open');
@@ -170,7 +170,7 @@ const startupTimer = setTimeout(() => ready.reject(new Error('engine startup dea
 const consume = (data) => {
   engineLog += data.toString('utf8');
   if (engineLog.length > 4 * 1024 * 1024) { ready.reject(new Error('engine diagnostic limit')); engine.kill(); return; }
-  const match = /dsh web: (http:\/\/127\.0\.0\.1:\d+\/\?token=[A-Za-z0-9_-]+)/u.exec(engineLog);
+  const match = /kh web: (http:\/\/127\.0\.0\.1:\d+\/\?token=[A-Za-z0-9_-]+)/u.exec(engineLog);
   if (match) ready.resolve(new URL(match[1]));
 };
 engine.stdout.on('data', consume); engine.stderr.on('data', consume);

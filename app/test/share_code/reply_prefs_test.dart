@@ -14,7 +14,7 @@ void main() {
   test('personal preferences round-trip, replace on import, and delete when cleared', () async {
     final fs = tempGuest();
     addTearDown(() => fs.root.parent.deleteSync(recursive: true));
-    writeGuest(fs, '/root/.dsh/AGENTS.md', '$managedAgentsMarker -->\nmanaged');
+    writeGuest(fs, '/root/.kh/AGENTS.md', '$managedAgentsMarker -->\nmanaged');
     const text = '回答用中文。\n保留空行。\n';
     await fs.writeImportedAgentsMd(text);
     expect(await fs.readImportedAgentsMd(), text);

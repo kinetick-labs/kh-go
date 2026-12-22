@@ -59,7 +59,7 @@ void main() {
           await pumpFrames(tester);
           const payload = PluginShare(
             SharedPlugin(
-              name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
+              name: '@kinetick-labs/kh-experimental-session-titles-bundle',
               source: PluginSourceKind.official,
               title: '普通分享标点案例',
             ),
@@ -106,7 +106,7 @@ void main() {
 
 void codecCases() {
   const payload = PluginShare(
-    SharedPlugin(name: '@deepseek-ai/dsh-experimental-session-titles-bundle', source: PluginSourceKind.official),
+    SharedPlugin(name: '@kinetick-labs/kh-experimental-session-titles-bundle', source: PluginSourceKind.official),
   );
   for (final os in ['ios', 'android', 'ohos']) {
     test('$os incoming text keeps its original content and platform extraction policy', () {

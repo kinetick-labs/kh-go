@@ -1,7 +1,7 @@
 // App shortcuts and saved locations still use guest paths in Direct mode.
 // Keep the native capability's configuration, lifetime and filesystem results.
-import NativeDirectoryPicker from '/opt/dsh/node_modules/@deepseek-ai/dsh-host-directory-picker-browse/lib/index.js';
-export { boundedInsert, fullyQualified, raceAbort } from '/opt/dsh/node_modules/@deepseek-ai/dsh-host-directory-picker-browse/lib/index.js';
+import NativeDirectoryPicker from '/opt/kh/node_modules/@kinetick-labs/kh-host-directory-picker-browse/lib/index.js';
+export { boundedInsert, fullyQualified, raceAbort } from '/opt/kh/node_modules/@kinetick-labs/kh-host-directory-picker-browse/lib/index.js';
 
 export default class BrowseDirectoryPicker extends NativeDirectoryPicker {
   constructor(ctx, config) {

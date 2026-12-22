@@ -25,9 +25,9 @@ class RuntimeUpgradeIntegrationTest {
     @After fun cleanup() { base.deleteRecursively() }
 
     private fun stage() {
-        for (path in ENGINE_PATHS) write("staging/$path" + if (path in setOf("opt/dsh", "opt/node", "opt/dsh-go",
-            "etc/dsh-app", "usr/local/lib/node_modules/pnpm")) "/version" else "", "new engine")
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        for (path in ENGINE_PATHS) write("staging/$path" + if (path in setOf("opt/kh", "opt/node", "opt/kh-go",
+            "etc/kh-app", "usr/local/lib/node_modules/pnpm")) "/version" else "", "new engine")
+        write("staging/etc/kh-app/runtime.json", next.toString())
         write("staging/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04\n")
         write("staging/opt/python/bin/python3", "python")
         write("staging/usr/bin/gh", "factory gh (must not replace the user copy)")
@@ -35,7 +35,7 @@ class RuntimeUpgradeIntegrationTest {
     }
 
     private fun installed(layered: Boolean) {
-        write("rootfs/etc/dsh-app/runtime.json", info("old", layered).toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old", layered).toString())
         write("rootfs/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04\n")
         write("rootfs/opt/python/bin/python3", "python")
         write("rootfs/opt/python/lib/site-packages/user.py", "user pip package")
@@ -61,7 +61,7 @@ class RuntimeUpgradeIntegrationTest {
             assertEquals("user npm package", File(base, "rootfs/usr/local/lib/node_modules/user/index.js").readText())
             assertEquals("user pip package", File(base, "rootfs/opt/python/lib/site-packages/user.py").readText())
             assertEquals("user work", File(base, "rootfs/root/workspace/project").readText())
-            assertEquals("new engine", File(base, "rootfs/opt/dsh/version").readText())
+            assertEquals("new engine", File(base, "rootfs/opt/kh/version").readText())
             assertEquals("new", File(base, "rootfs.version").readText())
             assertFalse(File(base, "rootfs.old").exists())
             assertFalse(File(base, "staging").exists())
@@ -87,7 +87,7 @@ class RuntimeUpgradeIntegrationTest {
             assertEquals(state, "runtime_upgrade_blocked:legacy_interrupted", error.message)
             assertEquals(state, before, if (marker.exists()) marker.readText() else null)
             assertEquals("retired user tool", retired.readText())
-            assertTrue(File(base, "staging/opt/dsh/version").isFile)
+            assertTrue(File(base, "staging/opt/kh/version").isFile)
             assertFalse(File(base, "engine.upgrade").exists())
             if (state == "missing-root") assertFalse(File(base, "rootfs").exists())
             else assertEquals("user work", File(base, "rootfs/root/workspace/project").readText())
@@ -99,11 +99,11 @@ class RuntimeUpgradeIntegrationTest {
 
     @Test fun productionRouteDoesNotReinstallAnIncompatibleOrUnidentifiedExistingSystem() {
         installed(true); stage()
-        write("rootfs/etc/dsh-app/runtime.json", info("old", id = "b".repeat(64)).toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old", id = "b".repeat(64)).toString())
         assertThrows(RuntimeUpgradeBlocked::class.java) { activate() }
         assertEquals("user gh", File(base, "rootfs/usr/bin/gh").readText())
         assertEquals("old", File(base, "rootfs.version").readText())
-        File(base, "rootfs/etc/dsh-app/runtime.json").delete()
+        File(base, "rootfs/etc/kh-app/runtime.json").delete()
         assertThrows(RuntimeUpgradeBlocked::class.java) { activate() }
         assertEquals("user package database", File(base, "rootfs/var/lib/dpkg/status").readText())
     }
@@ -120,7 +120,7 @@ class RuntimeUpgradeIntegrationTest {
             base.deleteRecursively(); base.mkdirs()
             if (layered) next.put("schema", 2).put("baseCompatibility", layerDescriptor())
             stage()
-            write("kept/root/.dsh/dsh-go/ui.json", "saved ui")
+            write("kept/root/.kh/dsh-go/ui.json", "saved ui")
             val keep = File(base, "kept")
             val failure = IOException("first install interrupted at data barrier")
             assertSame(failure, assertThrows(IOException::class.java) {
@@ -128,7 +128,7 @@ class RuntimeUpgradeIntegrationTest {
             })
             val marker = File(base, "rootfs.version")
             val root = File(base, "rootfs")
-            val engine = File(root, "opt/dsh/version")
+            val engine = File(root, "opt/kh/version")
             val rootInode = Files.getAttribute(root.toPath(), "unix:ino")
             val engineInode = Files.getAttribute(engine.toPath(), "unix:ino")
             assertFalse(Files.exists(marker.toPath(), NOFOLLOW_LINKS))
@@ -138,7 +138,7 @@ class RuntimeUpgradeIntegrationTest {
             assertTrue(resumeRootfsInstall(base, "new", "arm64-v8a", next, keep, sync = {
                 barriers++
                 assertFalse(Files.exists(marker.toPath(), NOFOLLOW_LINKS))
-                assertEquals("saved ui", File(root, "root/.dsh/dsh-go/ui.json").readText())
+                assertEquals("saved ui", File(root, "root/.kh/dsh-go/ui.json").readText())
             }))
             assertEquals(1, barriers)
             assertEquals("new", marker.readText())
@@ -153,7 +153,7 @@ class RuntimeUpgradeIntegrationTest {
     @Test fun resumingAnUnfinishedResetKeepsRestoredItemsAndPropagatesFailures() {
         stage()
         write("staging/root/.agents", "blocked parent")
-        write("kept/root/.dsh/dsh-go/ui.json", "saved ui")
+        write("kept/root/.kh/dsh-go/ui.json", "saved ui")
         write("kept/root/.agents/skills/mine/SKILL.md", "saved skill")
         val keep = File(base, "kept")
         val marker = File(base, "rootfs.version")
@@ -163,7 +163,7 @@ class RuntimeUpgradeIntegrationTest {
             resumeRootfsInstall(base, "new", "arm64-v8a", next, keep, sync = { fail("data barrier reached") })
         }
         assertFalse(Files.exists(marker.toPath(), NOFOLLOW_LINKS))
-        assertEquals("saved ui", File(base, "rootfs/root/.dsh/dsh-go/ui.json").readText())
+        assertEquals("saved ui", File(base, "rootfs/root/.kh/dsh-go/ui.json").readText())
         assertEquals("saved skill", File(keep, "root/.agents/skills/mine/SKILL.md").readText())
         assertTrue(File(base, "rootfs/root/.agents").delete())
         val failure = IOException("retry data barrier")
@@ -172,7 +172,7 @@ class RuntimeUpgradeIntegrationTest {
         })
         assertFalse(Files.exists(marker.toPath(), NOFOLLOW_LINKS))
         assertTrue(resumeRootfsInstall(base, "new", "arm64-v8a", next, keep, sync = {}))
-        assertEquals("saved ui", File(base, "rootfs/root/.dsh/dsh-go/ui.json").readText())
+        assertEquals("saved ui", File(base, "rootfs/root/.kh/dsh-go/ui.json").readText())
         assertEquals("saved skill", File(base, "rootfs/root/.agents/skills/mine/SKILL.md").readText())
         assertEquals("new", marker.readText())
         assertFalse(keep.exists())
@@ -182,28 +182,28 @@ class RuntimeUpgradeIntegrationTest {
         stage(); activate()
         val marker = File(base, "rootfs.version")
         // A launch error can require reinstalling this engine even with matching metadata.
-        assertTrue(File(base, "rootfs/opt/dsh/version").delete())
+        assertTrue(File(base, "rootfs/opt/kh/version").delete())
         for (record in listOf("new", "", "ne", "old")) {
             marker.writeText(record)
             assertFalse(resumeRootfsInstall(base, "new", "arm64-v8a", next,
                 sync = { fail("must keep the normal install route") }))
             assertEquals(record, marker.readText())
-            assertFalse(File(base, "rootfs/opt/dsh/version").exists())
+            assertFalse(File(base, "rootfs/opt/kh/version").exists())
         }
     }
 
     @Test fun anUnmarkedTreeFromAnotherApkIsNotCommittedAsTheCurrentPayload() {
         stage()
         val previous = info("previous")
-        write("staging/etc/dsh-app/runtime.json", previous.toString())
+        write("staging/etc/kh-app/runtime.json", previous.toString())
         assertThrows(IOException::class.java) {
             activateRuntimeUpdate(base, "previous", "arm64-v8a", previous, sync = { throw IOException("kill") })
         }
         EngineUpgrade(base, sync = {}).recover()
-        val before = File(base, "rootfs/etc/dsh-app/runtime.json").readText()
+        val before = File(base, "rootfs/etc/kh-app/runtime.json").readText()
         assertFalse(resumeRootfsInstall(base, "new", "arm64-v8a", next,
             sync = { fail("different payload must still be installed") }))
-        assertEquals(before, File(base, "rootfs/etc/dsh-app/runtime.json").readText())
+        assertEquals(before, File(base, "rootfs/etc/kh-app/runtime.json").readText())
         assertFalse(Files.exists(File(base, "rootfs.version").toPath(), NOFOLLOW_LINKS))
     }
 
@@ -215,7 +215,7 @@ class RuntimeUpgradeIntegrationTest {
         EngineUpgrade(base, sync = {}).recover()
         assertFalse(resumeRootfsInstall(base, "new", "arm64-v8a", next,
             sync = { fail("legacy swap must remain blocked") }))
-        assertEquals("new", JSONObject(File(base, "rootfs/etc/dsh-app/runtime.json").readText()).getString("runtimeVersion"))
+        assertEquals("new", JSONObject(File(base, "rootfs/etc/kh-app/runtime.json").readText()).getString("runtimeVersion"))
         assertEquals("user gh", File(base, "rootfs.old/usr/bin/gh").readText())
         assertEquals("user work", File(base, "rootfs/root/workspace/project").readText())
         assertFalse(Files.exists(File(base, "rootfs.version").toPath(), NOFOLLOW_LINKS))
@@ -227,12 +227,12 @@ class RuntimeUpgradeIntegrationTest {
             if (layered) next.put("schema", 2).put("baseCompatibility", layerDescriptor())
             stage()
             write("staging/root/.agents", "blocked parent")
-            write("kept/root/.dsh/dsh-go/ui.json", "saved ui")
+            write("kept/root/.kh/dsh-go/ui.json", "saved ui")
             write("kept/root/.agents/skills/mine/SKILL.md", "saved skill")
             val keep = File(base, "kept")
             assertThrows(KeepFailed::class.java) { activate(keep) }
             assertFalse(File(base, "rootfs.version").exists())
-            assertEquals("saved ui", File(base, "rootfs/root/.dsh/dsh-go/ui.json").readText())
+            assertEquals("saved ui", File(base, "rootfs/root/.kh/dsh-go/ui.json").readText())
 
             // The next install sees rootfs already present, so it takes the engine route.
             stage()
@@ -244,7 +244,7 @@ class RuntimeUpgradeIntegrationTest {
             assertTrue(File(base, "rootfs/root/.agents").delete())
             activate(keep)
             assertEquals("saved skill", File(base, "rootfs/root/.agents/skills/mine/SKILL.md").readText())
-            assertEquals("saved ui", File(base, "rootfs/root/.dsh/dsh-go/ui.json").readText())
+            assertEquals("saved ui", File(base, "rootfs/root/.kh/dsh-go/ui.json").readText())
             assertFalse(keep.exists())
             assertEquals("new", File(base, "rootfs.version").readText())
         }
@@ -265,12 +265,12 @@ class RuntimeUpgradeIntegrationTest {
 
     @Test fun staleKeptFilesDoNotOverwriteAPreviouslyReadyUserSystem() {
         installed(true); stage()
-        write("kept/root/.dsh/dsh-go/ui.json", "older saved ui")
-        write("rootfs/root/.dsh/dsh-go/ui.json", "edited after the system was ready")
+        write("kept/root/.kh/dsh-go/ui.json", "older saved ui")
+        write("rootfs/root/.kh/dsh-go/ui.json", "edited after the system was ready")
         val keep = File(base, "kept")
         activate(keep)
-        assertEquals("edited after the system was ready", File(base, "rootfs/root/.dsh/dsh-go/ui.json").readText())
-        assertEquals("older saved ui", File(keep, "root/.dsh/dsh-go/ui.json").readText())
+        assertEquals("edited after the system was ready", File(base, "rootfs/root/.kh/dsh-go/ui.json").readText())
+        assertEquals("older saved ui", File(keep, "root/.kh/dsh-go/ui.json").readText())
         assertEquals("new", File(base, "rootfs.version").readText())
     }
 
@@ -289,7 +289,7 @@ class RuntimeUpgradeIntegrationTest {
                 File(base, "staging/$path").deleteRecursively()
             }
             activate()
-            assertEquals("new engine", File(base, "rootfs/opt/dsh/version").readText())
+            assertEquals("new engine", File(base, "rootfs/opt/kh/version").readText())
             assertEquals("user gh", File(base, "rootfs/usr/bin/gh").readText())
             assertEquals("user package database", File(base, "rootfs/var/lib/dpkg/status").readText())
             assertEquals("user npm package", File(base, "rootfs/usr/local/lib/node_modules/user/index.js").readText())

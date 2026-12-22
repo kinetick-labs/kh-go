@@ -45,7 +45,7 @@ ProfileShare _importProfile() => const ProfileShare(
       title: '长文写作',
     ),
     SharedPlugin(
-      name: '@deepseek-ai/dsh-experimental-session-titles-bundle',
+      name: '@kinetick-labs/kh-experimental-session-titles-bundle',
       source: PluginSourceKind.official,
       title: '对话标题',
     ),
@@ -63,7 +63,7 @@ FakeEngine _importEngine() => FakeEngine()
   ..addSettings('agent-default-model', base: {'provider': 'deepseek', 'model': 'deepseek-v4-flash'})
   ..addBundle('@acme/dsh-notes', version: '1.2.0', source: '@acme/dsh-notes@1.2.0', title: '读书笔记')
   ..addBundle(
-    '@deepseek-ai/dsh-experimental-session-titles-bundle',
+    '@kinetick-labs/kh-experimental-session-titles-bundle',
     official: true,
     optional: true,
     enabled: false,

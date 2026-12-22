@@ -20,7 +20,7 @@ export class OhosLastKnownGoodStorage implements LkgStorage {
   constructor(context: common.Context) {
     this.context = context;
     this.metadata = new OhosRuntimeStorage(context.resourceManager, context.filesDir);
-    this.home = context.filesDir + '/runtime/rootfs/root/.dsh/profiles/web';
+    this.home = context.filesDir + '/runtime/rootfs/root/.kh/profiles/web';
     this.records = context.filesDir + '/dsh-recovery';
   }
   private invalid(): never { throw new RuntimeChannelError('ohos_lkg_path', '恢复配置路径或文件类型无效。'); }

@@ -12,7 +12,7 @@ import org.junit.Test
 class RuntimeInstallerRecoveryTest {
     private val files = Files.createTempDirectory("installer-recovery").toFile()
     private val base = File(files, "runtime")
-    private val directories = setOf("opt/dsh", "opt/node", "opt/dsh-go", "etc/dsh-app", "usr/local/lib/node_modules/pnpm")
+    private val directories = setOf("opt/kh", "opt/node", "opt/kh-go", "etc/kh-app", "usr/local/lib/node_modules/pnpm")
     private val spec = EngineUpgradeSpec("a".repeat(64), "24.04.5", ENGINE_PATHS)
     private class SpaceCheckReached : AssertionError("archive-space reservation reached")
     private val spaceCheck = SpaceCheckReached()
@@ -75,7 +75,7 @@ class RuntimeInstallerRecoveryTest {
             assertFalse(installer.isCurrent())
             installer.install { _, _ -> }
             assertTrue(installer.isCurrent())
-            assertEquals("new", File(base, "rootfs/opt/dsh/version").readText())
+            assertEquals("new", File(base, "rootfs/opt/kh/version").readText())
             assertEquals("user notes", File(base, "rootfs/root/workspace/notes.txt").readText())
             for (path in listOf("engine.upgrade", "engine.done", "staging")) {
                 assertFalse("leftover $path after $step", File(base, path).exists())

@@ -1,4 +1,4 @@
-// DSH 0.3's Timeline (`@deepseek-ai/dsh-timeline`, experimental, off by
+// DSH 0.3's Timeline (`@kinetick-labs/kh-timeline`, experimental, off by
 // default): task trees in place of the todo list, and timed reports. The
 // session projection `timeline` carries the view; this reads it and measures
 // progress the way the plugin's own bar does (`src/tasks.ts` measureAll).

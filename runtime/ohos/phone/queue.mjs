@@ -1,6 +1,6 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { validateJsonSchemaValue } from '@deepseek-ai/dsh-tools';
+import { validateJsonSchemaValue } from '@kinetick-labs/kh-tools';
 import { phoneResultSchema } from './catalog.mjs';
 
 // Admission limits, not measured device capacity. The wire byte limit matches Android's MAX_LINE.
