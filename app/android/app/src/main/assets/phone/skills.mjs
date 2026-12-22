@@ -23,8 +23,8 @@ const hostPath = path => globalThis[Symbol.for('dsh.go.direct')]?.toHost(path) ?
 export function nativeBridge() {
   let peer, serial = 0, disposed = false;
   function connect() {
-    const child = spawn(process.execPath, [hostPath('/opt/dsh-app/phone/relay.cjs'),
-      hostPath('/var/lib/dsh-app/phone/bridge.json')], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const child = spawn(process.execPath, [hostPath('/opt/kh-app/phone/relay.cjs'),
+      hostPath('/var/lib/kh-app/phone/bridge.json')], { stdio: ['pipe', 'pipe', 'inherit'] });
     const connection = { child, pending: new Map(), buffer: '', closed: false };
     peer = connection;
     connection.fail = () => {
@@ -136,7 +136,7 @@ export function selectSkills(skills, hint) {
   return available.slice(0, MAX_INDEX).sort((a, b) => Number(b.state === 'active') - Number(a.state === 'active'));
 }
 
-export async function guestPhoneNames(directory = '/root/.dsh/skills') {
+export async function guestPhoneNames(directory = '/root/.kh/skills') {
   try {
     return (await readdir(hostPath(directory), { withFileTypes: true }))
       .filter(entry => entry.isDirectory() && /^phone-[a-z]+(?:-[a-z]+)*$/.test(entry.name) &&
@@ -185,8 +185,8 @@ function summary(skill, state) {
     name: skill.name, description: skillDescription(skill),
     whenToUse: skill.whenToUse,
     provider: PROVIDER, source: 'user-dsh',
-    path: '/root/.dsh/skills/' + skill.name + '/SKILL.md',
-    resourceBase: { kind: 'directory', path: '/root/.dsh/skills/' + skill.name },
+    path: '/root/.kh/skills/' + skill.name + '/SKILL.md',
+    resourceBase: { kind: 'directory', path: '/root/.kh/skills/' + skill.name },
     invocation: { modelInvocable: enabled && state.selected.has(skill.name), userInvocable: enabled },
     rank: -1, locator: skill.name,
   };
@@ -585,8 +585,8 @@ export function attachPhoneSkills(ctx, bridge, renderSkillContent, guestNames = 
 
 export async function apply(ctx) {
   const require = createRequire(realpathSync(hostPath(process.argv[1])));
-  const { renderSkillContent } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-skill')));
-  const { isAgentLoopRequest } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm')));
+  const { renderSkillContent } = await import(pathToFileURL(require.resolve('@kinetick-labs/kh-skill')));
+  const { isAgentLoopRequest } = await import(pathToFileURL(require.resolve('@kinetick-labs/kh-llm')));
   const bridge = nativeBridge();
   await attachPhoneSkills(ctx, bridge, renderSkillContent, guestPhoneNames, isAgentLoopRequest);
 }

@@ -1,6 +1,6 @@
 // The person's own DSH on this computer, when there is one: found, reused when it already runs, started
 // when asked, installed when asked. Its settings and keys are never touched: it is only run as
-// `dsh web --host 127.0.0.1 --port 0 --no-open`, like the app does over SSH (remote_bootstrap.dart).
+// `kh web --host 127.0.0.1 --port 0 --no-open`, like the app does over SSH (remote_bootstrap.dart).
 import { execFile, spawn } from 'node:child_process';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { chmod, mkdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
@@ -11,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { CliEnvironmentManager, dedupePathEntries, injectNodeDir, pathKeyOf, resolveWindowsFnmDefaultDirs, splitPathEnv } from './agents/cli-env.js';
 import { installPackages } from './agents/package-install.js';
 
-const PACKAGE = '@deepseek-ai/dsh';
+const PACKAGE = '@kinetick-labs/kh';
 const WINDOWS = process.platform === 'win32';
 const TASKKILL = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'taskkill.exe');
 const TASKLIST = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tasklist.exe');
@@ -169,7 +169,7 @@ function launchOf(text) {
 
 const redactTokens = text => text.replace(/([?&]token=)[^\s&]+/g, '$1<redacted>');
 
-/** Classifies Windows `DeepSeek Harness.exe` process rows, excluding our own managed `dsh web` tree and Electron helper subprocesses. */
+/** Classifies Windows `DeepSeek Harness.exe` process rows, excluding our own managed `kh web` tree and Electron helper subprocesses. */
 export function parseWindowsDshProcesses(stdout, knownPids = new Set()) {
   const text = String(stdout ?? '').trim();
   if (!text) return [];
@@ -233,7 +233,7 @@ export function createDsh({ dataRoot, home = homedir(), env, cliEnv: sharedCliEn
     return resolved?.env ?? process.env;
   }
 
-  /** Direct loopback login probe: `dsh web` accepts its launch token only on `GET /?token=...`, answering 302/303 + `dsh-auth-*` cookie. */
+  /** Direct loopback login probe: `kh web` accepts its launch token only on `GET /?token=...`, answering 302/303 + `dsh-auth-*` cookie. */
   const answers = ({ port, token }) => new Promise(resolve => {
     const req = httpRequest({
       host: '127.0.0.1',
@@ -304,7 +304,7 @@ export function createDsh({ dataRoot, home = homedir(), env, cliEnv: sharedCliEn
     if (found && await answers(found)) return { ...found, pid, managed };
   }
 
-  /** The `dsh web` this host started and is still there, or one the app started over SSH on this computer. */
+  /** The `kh web` this host started and is still there, or one the app started over SSH on this computer. */
   async function inspectRunning() {
     const managed = await probeSlot(pidFile, logFile, true);
     const remote = await probeSlot(remotePidFile, remoteLogFile, false);
@@ -487,7 +487,7 @@ export function createDsh({ dataRoot, home = homedir(), env, cliEnv: sharedCliEn
     child.once('error', failure => { exited = true; spawnError = failure; if (ownedPid === child.pid) ownedExited = true; });
     child.unref();
     if (child.pid) await writeFile(pidFile, String(child.pid));
-    // Warm version and Windows external-instance caches alongside `dsh web` boot so `start()` returns right after readiness.
+    // Warm version and Windows external-instance caches alongside `kh web` boot so `start()` returns right after readiness.
     versionOf(command, effectiveEnv).catch(() => null);
     if (WINDOWS && env === undefined && !detectExternal) {
       externalOf(effectiveEnv, { pid: child.pid ?? null, managed: true }, []).catch(() => []);
@@ -535,7 +535,7 @@ export function createDsh({ dataRoot, home = homedir(), env, cliEnv: sharedCliEn
     const pid = Number(await readFile(pidFile, 'utf8').catch(() => ''));
     const targetPid = pid || (ownedPid && !ownedExited ? ownedPid : 0);
     if (targetPid && targetPid !== process.pid) {
-      // Only stop a process we spawned or whose web.log proves it is our managed `dsh web` (never kill a recycled PID or DSH Desktop).
+      // Only stop a process we spawned or whose web.log proves it is our managed `kh web` (never kill a recycled PID or DSH Desktop).
       let verified = targetPid === ownedPid && !ownedExited;
       if (!verified && alive(targetPid)) {
         const found = launchOf(await readFile(logFile, 'utf8').catch(() => ''));
@@ -569,7 +569,7 @@ export function createDsh({ dataRoot, home = homedir(), env, cliEnv: sharedCliEn
     status,
     /** Started when it is not running; one start at a time. */
     start,
-    /** Stops the host-managed `dsh web` (if any) and starts a fresh one. */
+    /** Stops the host-managed `kh web` (if any) and starts a fresh one. */
     restart,
     install: async () => {
       const effectiveEnv = await resolveEnv(false);

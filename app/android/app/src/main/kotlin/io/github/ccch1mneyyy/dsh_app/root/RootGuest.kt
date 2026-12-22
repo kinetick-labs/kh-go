@@ -7,11 +7,11 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 /**
- * Writes/removes `/var/lib/dsh-app/root/bridge.json` (0600) inside the local rootfs.
+ * Writes/removes `/var/lib/kh-app/root/bridge.json` (0600) inside the local rootfs.
  * Independent of [io.github.ccch1mneyyy.dsh_app.phone.PhoneGuest] and accessibility.
  */
 object RootGuest {
-    const val STATE_DIR = "/var/lib/dsh-app/root"
+    const val STATE_DIR = "/var/lib/kh-app/root"
     const val CONFIG = "$STATE_DIR/bridge.json"
 
     data class Endpoint(val abstractName: String?, val tcpPort: Int?, val token: String)

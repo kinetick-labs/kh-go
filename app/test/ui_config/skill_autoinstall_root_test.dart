@@ -33,7 +33,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  File skillMd(String name) => File('${root.path}/root/.dsh/skills/$name/SKILL.md');
+  File skillMd(String name) => File('${root.path}/root/.kh/skills/$name/SKILL.md');
 
   LocalRuntimeState state(RuntimePhase phase) => LocalRuntimeState(
     loaded: true,
@@ -91,7 +91,7 @@ void main() {
     await settleInstall(tester);
     expect(skillMd(uiSkillName).readAsStringSync(), ui.skillMd);
     expect(skillMd(pluginSkillName).readAsStringSync(), plugin.skillMd);
-    expect(File('${root.path}/root/.dsh/skills/$pluginSkillName/kit/bin/check.mjs').existsSync(), isTrue);
+    expect(File('${root.path}/root/.kh/skills/$pluginSkillName/kit/bin/check.mjs').existsSync(), isTrue);
   });
 
   testWidgets('an engine already running at launch gets them too, and a folder the person took over is left alone', (

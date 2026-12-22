@@ -30,7 +30,7 @@ export function createPluginBackend({ fetchImpl = globalThis.fetch } = {}) {
       }
     },
     async run(context, args, options) {
-      const { createRuntimeResolution } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')));
+      const { createRuntimeResolution } = await import(pathToFileURL(require.resolve('@kinetick-labs/kh-app-boot')));
       const resolution = await createRuntimeResolution({ installAnchor: context.installAnchor, home: context.home });
       const hostPackages = new Map(resolution.entries.filter(entry => entry.scope === 'installation').map(entry => [entry.name, entry]));
       return runProfileOperation(context, args, { ...options, fetchImpl, hostPackages });

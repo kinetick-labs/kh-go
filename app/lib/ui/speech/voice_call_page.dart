@@ -47,7 +47,6 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../../state/streaming_asr_state.dart';
 import '../../state/streaming_pcm_state.dart';
-import '../../usage/usage_stats.dart';
 import '../../voice/live_words.dart';
 import '../../voice/live_words_model.dart';
 import '../../voice/native_trial.dart';
@@ -124,8 +123,6 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
   Timer? _leave;
   DateTime? _since;
   CallPhase _shown = CallPhase.starting;
-  void Function(UsageOutcome, {UsageOperation? actual})? _callConnect;
-  void Function(UsageOutcome, {UsageOperation? actual})? _callSession;
 
   // Her, when she is the backdrop.
   final _stage = CompanionStageController();
@@ -327,7 +324,6 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       (v) => v,
       onError: (Object _) => null,
     );
-    _callConnect = ref.read(usageStatsProvider.notifier).beginOperation(UsageOperation.callConnect);
     await _call.start();
     await _startLiveWords(pending: found);
   }
@@ -335,22 +331,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
   void _changed() {
     if (!mounted) return;
     final phase = _call.phase;
-    // Listening only proves the microphone opened. A received assistant
-    // reply proves the call's conversation path actually worked.
-    if (_callConnect != null && phase == CallPhase.speaking) {
-      _callConnect?.call(UsageOutcome.ready);
-      _callConnect = null;
-      _callSession = ref.read(usageStatsProvider.notifier).beginOperation(UsageOperation.callSession);
-    }
     if (phase == CallPhase.ended) {
-      final why = _call.ended;
-      _callConnect?.call(switch (why) {
-        CallEnd.permission || CallEnd.microphone || CallEnd.noRecognizer || CallEnd.failed => UsageOutcome.failed,
-        _ => UsageOutcome.unknown,
-      });
-      _callConnect = null;
-      _callSession?.call(why == CallEnd.failed ? UsageOutcome.failed : UsageOutcome.ready);
-      _callSession = null;
       // The captions' recognizer (its models) goes with the call, not with the
       // page: in the background the page only leaves once the app is back.
       final live = _live;
@@ -387,8 +368,6 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       case CallPhase.listening when _since == null:
         _since = DateTime.now();
         Feel.moment(Haptic.micOn, Cue.micOn);
-        // Anonymous usage statistics: a call got through (the microphone is on).
-        ref.read(usageStatsProvider.notifier).count(UsageCount.call);
       case CallPhase.hearing:
         Feel.tick();
       case CallPhase.speaking:
@@ -450,8 +429,6 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     unawaited(_live?.stop());
     _leave?.cancel();
     _enter.dispose();
-    _callConnect?.call(UsageOutcome.unknown);
-    _callSession?.call(UsageOutcome.unknown);
     _call
       ..removeListener(_changed)
       ..dispose();

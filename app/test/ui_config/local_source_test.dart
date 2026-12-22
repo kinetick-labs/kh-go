@@ -18,7 +18,7 @@ void main() {
   StreamSubscription<UiConfigRead>? sub;
   Directory? rootfs;
 
-  File config() => File('${root.path}/root/.dsh/dsh-go/ui.json');
+  File config() => File('${root.path}/root/.kh/dsh-go/ui.json');
 
   void start() {
     source = LocalUiConfigSource(
@@ -52,7 +52,7 @@ void main() {
     start();
     await until(() => reads.isNotEmpty);
     expect(reads.last, isA<UiConfigAbsent>());
-    expect(Directory('${root.path}/root/.dsh/dsh-go').existsSync(), isTrue);
+    expect(Directory('${root.path}/root/.kh/dsh-go').existsSync(), isTrue);
 
     config().writeAsStringSync('{"version": 1, "density": "compact"}');
     await until(() => lastText() != null);
@@ -135,7 +135,7 @@ void main() {
     start();
     await until(() => reads.isNotEmpty);
     expect(reads.last, isA<UiConfigAbsent>());
-    expect(Directory('${root.path}/root/.dsh').existsSync(), isFalse);
+    expect(Directory('${root.path}/root/.kh').existsSync(), isFalse);
   });
 
   test('while an install moves /root around nothing is created or written', () async {
@@ -148,10 +148,10 @@ void main() {
     );
     sub = source.watch().listen(reads.add);
     await until(() => reads.isNotEmpty);
-    expect(Directory('${root.path}/root/.dsh/dsh-go').existsSync(), isFalse);
+    expect(Directory('${root.path}/root/.kh/dsh-go').existsSync(), isFalse);
     installing = false;
     kicks.add(null);
-    await until(() => Directory('${root.path}/root/.dsh/dsh-go').existsSync());
+    await until(() => Directory('${root.path}/root/.kh/dsh-go').existsSync());
     config().writeAsStringSync('{"version": 1}');
     await until(() => lastText() != null);
     installing = true;

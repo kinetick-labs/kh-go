@@ -188,7 +188,7 @@ export async function startAgentHost({ host = '127.0.0.1', port = 0, dataRoot = 
     server.closeIdleConnections?.();
     const forceClose = setTimeout(() => server.closeAllConnections?.(), 250);
     forceClose.unref?.();
-    // Stop host-managed `dsh web` only when this host owned the dataRoot and is not handing over on hot-restart.
+    // Stop host-managed `kh web` only when this host owned the dataRoot and is not handing over on hot-restart.
     const dshStopped = !restart && release ? dsh.stop() : undefined;
     try { await Promise.all([hub.dispose().finally(() => diagnosticLog.close()), stopped.finally(() => clearTimeout(forceClose)), dshStopped]); }
     // Left in place for the one that takes over.

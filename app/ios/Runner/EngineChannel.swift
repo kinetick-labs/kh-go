@@ -264,7 +264,7 @@ private enum IOSContainerPaths {
   }
   static func snapshot(guestRoot: URL, support: URL) -> [String: Any] {
     guard let guest = canonical(guestRoot.path) else { return [:] }
-    let home = guest + "/root/.dsh"
+    let home = guest + "/root/.kh"
     let saved = canonical(home) == home ? record(in: home) : (roots: [], aliases: [:])
     let aliases = Array(Set(saved.roots)).sorted()
     var result: [String: Any] = ["guestRoot": guest, "previousRoots": aliases, "workspaceAliases": saved.aliases]
@@ -1042,8 +1042,8 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
 
   /// Relative to the guest root, as on Android. None lies inside another.
   private static let keepable = [
-    "uiAndSkills": ["root/.dsh/dsh-go", "root/.dsh/skills", "root/.agents/skills"],
-    "pluginsAndSettings": ["root/.dsh/profiles", "root/.dsh/cordis.patch.yml", "root/.dsh/.env"],
+    "uiAndSkills": ["root/.kh/dsh-go", "root/.kh/skills", "root/.agents/skills"],
+    "pluginsAndSettings": ["root/.kh/profiles", "root/.kh/cordis.patch.yml", "root/.kh/.env"],
   ]
 
   /// Deletes what was unpacked and what the engine wrote, apart from what the user chose to
@@ -1239,7 +1239,7 @@ final class EngineChannel: NSObject, FlutterStreamHandler {
 
   private func validated(_ env: [String: Any]?) throws -> [String: String] {
     let reserved: Set<String> = [
-      "NODE_OPTIONS", "NODE_PATH", "LD_PRELOAD", "LD_LIBRARY_PATH", "DYLD_INSERT_LIBRARIES", "DSH_HOME", "DSH_AGENTS_HOME",
+      "NODE_OPTIONS", "NODE_PATH", "LD_PRELOAD", "LD_LIBRARY_PATH", "DYLD_INSERT_LIBRARIES", "KH_HOME", "KH_AGENTS_HOME",
       "NODE_COMPILE_CACHE", "HOME", "TMPDIR",
     ]
     var result: [String: String] = [:]

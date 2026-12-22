@@ -21,7 +21,7 @@ class RootAccessGateTest {
     }
 
     private fun writeProfile(rootfs: File, bundles: List<String>, deps: Map<String, String>) {
-        val web = File(rootfs, "root/.dsh/profiles/web").apply { mkdirs() }
+        val web = File(rootfs, "root/.kh/profiles/web").apply { mkdirs() }
         val bundlesJson = bundles.joinToString(",") { "\"$it\"" }
         val depsJson = deps.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }
         File(web, "package.json").writeText(
@@ -30,7 +30,7 @@ class RootAccessGateTest {
     }
 
     private fun writePluginManifest(rootfs: File, pkg: String, body: String) {
-        val dir = File(rootfs, "root/.dsh/profiles/web/node_modules/$pkg").apply { mkdirs() }
+        val dir = File(rootfs, "root/.kh/profiles/web/node_modules/$pkg").apply { mkdirs() }
         File(dir, "package.json").writeText(body)
     }
 
@@ -41,7 +41,7 @@ class RootAccessGateTest {
             assertFalse(missing.unlocked)
             assertEquals(RootAccessGate.REASON_PLUGIN_REQUIRED, missing.reasonCode)
 
-            writeProfile(rootfs, listOf("@deepseek-ai/dsh-base"), emptyMap())
+            writeProfile(rootfs, listOf("@kinetick-labs/kh-base"), emptyMap())
             val coreOnly = gate.refresh()
             assertFalse(coreOnly.unlocked)
             assertTrue(coreOnly.providers.isEmpty())
@@ -52,7 +52,7 @@ class RootAccessGateTest {
 
     @Test fun unlocksForAnyEnabledThirdPartyPluginDeclaringHostRoot() = withRootfs { rootfs ->
         val pkg = "@alt-publisher/custom-host-root"
-        writeProfile(rootfs, listOf("@deepseek-ai/dsh-base", pkg), mapOf(pkg to "0.1.0"))
+        writeProfile(rootfs, listOf("@kinetick-labs/kh-base", pkg), mapOf(pkg to "0.1.0"))
         writePluginManifest(
             rootfs,
             pkg,
@@ -182,7 +182,7 @@ class RootAccessGateTest {
             assertEquals(first.revision, cached.revision)
 
             // Uninstall plugin by removing it from bundles + bumping fingerprint.
-            writeProfile(rootfs, listOf("@deepseek-ai/dsh-base"), emptyMap())
+            writeProfile(rootfs, listOf("@kinetick-labs/kh-base"), emptyMap())
             fakeEpoch.incrementAndGet()
             val after = gate.current()
             assertFalse(after.unlocked)
@@ -203,7 +203,7 @@ class RootAccessGateTest {
             val externalManifest = File(externalDir, "package.json").apply {
                 writeText("""{"name":"$pkg","version":"0.1.0","dshGo":{"v":1,"capabilities":["host-root"],"contributes":{"panels":[{"id":"p"}]}}}""")
             }
-            val privateFile = File(rootfs, "root/.dsh/profiles/web/package.json")
+            val privateFile = File(rootfs, "root/.kh/profiles/web/package.json")
             val tawcLinkObj = File(container, "tawcroot/link/42").apply {
                 parentFile?.mkdirs()
                 writeText("{}")

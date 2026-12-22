@@ -7,8 +7,8 @@ import org.junit.Test
 
 class GuestSetupTest {
     private fun mainFile(root: File, safe: Boolean) = File(root,
-        if (safe) "var/lib/dsh-app/safe-mode/home/dsh-app/diagnostics.md"
-        else "root/.dsh/dsh-app/diagnostics.md",
+        if (safe) "var/lib/kh-app/safe-mode/home/dsh-app/diagnostics.md"
+        else "root/.kh/dsh-app/diagnostics.md",
     )
 
     @Test fun defaultAndExplicitAutomaticCallsOnlyWriteTheMainSnapshot() {
@@ -129,9 +129,9 @@ class GuestSetupTest {
         try {
             for (direct in listOf(false, true)) {
                 GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = direct)
-                val text = File(root, "root/.dsh/AGENTS.md").readText()
-                val path = if (direct) "${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md"
-                    else "\$DSH_HOME/dsh-app/diagnostics.md"
+                val text = File(root, "root/.kh/AGENTS.md").readText()
+                val path = if (direct) "${root.canonicalPath}/root/.kh/dsh-app/diagnostics.md"
+                    else "\$KH_HOME/dsh-app/diagnostics.md"
                 assertTrue(text.contains("`$path`"))
                 assertTrue(text.contains("同目录的 `diagnostics-manual.md`"))
                 assertTrue(text.contains("后续自动快照不会覆盖它"))

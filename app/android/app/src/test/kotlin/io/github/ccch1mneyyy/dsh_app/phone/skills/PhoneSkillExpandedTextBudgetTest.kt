@@ -151,7 +151,7 @@ class PhoneSkillExpandedTextBudgetTest {
             assertEquals(4, bound.steps.size)
             assertEquals(29, (bound.steps.last().expect as PlanCondition.AllOf).conditions.size)
             assertTrue(bound.steps.take(3).all { it.expect is PlanCondition.TextEquals })
-            val root = temp.newFolder().also { File(it, "root/.dsh").mkdirs() }
+            val root = temp.newFolder().also { File(it, "root/.kh").mkdirs() }
             val native = temp.newFolder()
             fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy, { 1_000L })
             val document = PhoneSkillDocument("phone-budget-test", "Input procedure", "Enter and verify text", "When editing the field",

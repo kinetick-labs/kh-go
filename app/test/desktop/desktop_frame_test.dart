@@ -16,10 +16,7 @@ import 'package:dsh_app/ui/hive/hive_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
 import 'package:dsh_app/ui/shell/sessions_drawer.dart';
-import 'package:dsh_app/ui/shell/usage_upgrade_notice.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/usage/usage_net.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -32,7 +29,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat/support/harness.dart';
 import '../shell/adaptive/support.dart';
-import '../usage/support.dart';
+import '../support/no_phone.dart' show NoPhone;
 import 'support.dart';
 
 Future<void> _settle(WidgetTester tester) async {
@@ -349,14 +346,9 @@ void main() {
     expect(find.byType(DesktopSidebar), findsOneWidget);
   });
 
-  testWidgets('first run frames inside a centered glass card and defers UsageUpgradeNotice until done', (tester) async {
-    final wasActive = UsageBuild.active;
-    UsageBuild.active = true;
-    addTearDown(() => UsageBuild.active = wasActive);
-
+  testWidgets('first run frames inside a centered glass card', (tester) async {
     useDesktop(tester, const Size(1180, 760));
     mockClipboard(tester);
-    final http = FakeUsageHttp();
     AppLocale.use(AppLocale.zhCN);
     addTearDown(() => AppLocale.use(AppLocale.zhCN));
 
@@ -364,11 +356,6 @@ void main() {
       ProviderScope(
         overrides: [
           ...desktopOverrides(firstRunDone: false),
-          usageClockProvider.overrideWithValue(() => desktopNow),
-          usageHttpProvider.overrideWithValue(http),
-          usageDeviceProvider.overrideWithValue(() async => testDevice),
-          usageLanguageProvider.overrideWithValue(() => 'zh'),
-          usageResumesProvider.overrideWithValue((_) => () {}),
           phoneChannelProvider.overrideWithValue(NoPhone()),
         ],
         child: MaterialApp(
@@ -379,9 +366,7 @@ void main() {
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           builder: (context, child) => MirroredSideInsets(child: child!),
-          home: UsageUpgradeNotice(
-            child: HomeShell(chatBuilder: (openDrawer) => ChatScreen(onOpenDrawer: openDrawer, backdrop: false)),
-          ),
+          home: HomeShell(chatBuilder: (openDrawer) => ChatScreen(onOpenDrawer: openDrawer, backdrop: false)),
         ),
       ),
     );
@@ -394,14 +379,7 @@ void main() {
     expect(cardRect.width, lessThanOrEqualTo(700));
     expect(cardRect.left, moreOrLessEquals(1180 - cardRect.right, epsilon: 0.5));
 
-    // Notice stays suppressed throughout desktop first run.
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const ValueKey('usage-upgrade-notice')), findsNothing);
-    final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
-    expect(container.read(usageStatsProvider).noticed, isFalse);
-
-    // Finish first run: the compact frosted usage notice appears on the main desktop frame.
+    // Finish first run: the main desktop frame appears.
     await tester.tap(find.text('下一步'));
     await _settle(tester);
     await tester.tap(find.text('下一步'));
@@ -411,19 +389,6 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '开始'));
     await _settle(tester);
     expect(find.byType(DesktopSidebar), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pump(const Duration(milliseconds: 400));
-    final notice = find.byKey(const ValueKey('usage-upgrade-notice'));
-    expect(notice, findsOneWidget);
-    final noticeGlass = find.descendant(of: notice, matching: find.byType(GlassSurface));
-    expect(noticeGlass, findsOneWidget);
-    expect(tester.getRect(noticeGlass).width, lessThanOrEqualTo(480));
-
-    await tester.tap(find.byKey(const ValueKey('usage-upgrade-off')));
-    await _settle(tester);
-    expect(find.byKey(const ValueKey('usage-upgrade-notice')), findsNothing);
-    expect(container.read(usageStatsProvider).enabled, isFalse);
     expect(tester.takeException(), isNull);
   });
 

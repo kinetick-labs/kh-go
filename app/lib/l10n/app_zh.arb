@@ -8347,7 +8347,7 @@
   "featuresSkillsReadFailed": "没能读取技能",
   "featuresSkillsEmpty": "这个对话还没有技能",
   "featuresSkillsEmptyHint": "放进 .dsh/skills 的技能会出现在这里",
-  "featuresSkillsSourceHint": "来自项目和 ~/.dsh 下的 skills 目录",
+  "featuresSkillsSourceHint": "来自项目和 ~/.kh 下的 skills 目录",
   "featuresSkillUsage": "适用：{usage}",
   "@featuresSkillUsage": {
     "placeholders": {
@@ -14639,7 +14639,7 @@
     }
   },
   "remoteErrDshMissing": "主机未安装 dsh，请安装后重试，或在启动命令填完整路径",
-  "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web",
+  "remoteStartCommandExample": "启动命令示例：~/.nvm/versions/node/v22.0.0/bin/kh web",
   "remoteErrDshStartTimeout": "远端 KH Go 启动超时",
   "remoteErrDshExited": "远端 KH Go 启动后立即退出",
   "remoteErrDshStart": "没能在远端启动 KH Go",
@@ -16955,7 +16955,7 @@
       }
     }
   },
-  "shellSkillInstallDirectory": "1. 目标目录是 `$DSH_HOME/skills/{skill}/`（没有设置 DSH_HOME 时是 `~/.dsh/skills/{skill}/`），不存在就先建。",
+  "shellSkillInstallDirectory": "1. 目标目录是 `$KH_HOME/skills/{skill}/`（没有设置 KH_HOME 时是 `~/.kh/skills/{skill}/`），不存在就先建。",
   "@shellSkillInstallDirectory": {
     "placeholders": {
       "skill": {
@@ -18397,7 +18397,7 @@
     }
   },
   "stateListSeparator": "、",
-  "stateSafeRepairPrompt": "我的 KH Go 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。",
+  "stateSafeRepairPrompt": "我的 KH Go 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 kh-app-plugins trial 试启动验证，再告诉我改了什么。",
   "@stateSafeRepairPrompt": {
     "placeholders": {
       "what": {

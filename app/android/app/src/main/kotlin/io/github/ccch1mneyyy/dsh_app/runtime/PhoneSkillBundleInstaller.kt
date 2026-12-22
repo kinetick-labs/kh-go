@@ -80,7 +80,7 @@ internal object PhoneSkillBundleInstaller {
         try {
             if (!canStage()) return Result.Refused.STALE
             val rootPath = root.canonicalFile.toPath()
-            val rawHome = rootPath.resolve("root/.dsh")
+            val rawHome = rootPath.resolve("root/.kh")
             val home = rawHome.toFile().canonicalFile.toPath()
             if (!home.startsWith(rootPath) || !Files.isDirectory(rawHome, NOFOLLOW_LINKS)) return Result.Refused.NO_HOME
             val skills = home.resolve("skills")

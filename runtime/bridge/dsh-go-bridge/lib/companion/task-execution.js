@@ -68,12 +68,12 @@ export function createNotesExecutionOwner(ctx, store) {
         if (!stored && originalExecution?.prepared === false)
           throw taskError(503, 'unavailable', 'The original task session cannot be recovered');
         const [{setSandboxMode},{setApprovalPolicy}] = await Promise.all([
-          import('@deepseek-ai/dsh-sandbox-policy'), import('@deepseek-ai/dsh-user-approval')]);
+          import('@kinetick-labs/kh-sandbox-policy'), import('@kinetick-labs/kh-user-approval')]);
         let appendPluginRecord;
         if (!stored) {
-          const session = await import('@deepseek-ai/dsh-session');
+          const session = await import('@kinetick-labs/kh-session');
           appendPluginRecord = (typeof session.appendPluginRecord === 'function' ? session :
-            await import('@deepseek-ai/dsh-session-store')).appendPluginRecord;
+            await import('@kinetick-labs/kh-session-store')).appendPluginRecord;
         }
         const options = {signal, agentOptions: model.selected ? {...model.selected,maxTokens:3000} : {},
           setup: (_scope, agent) => {
@@ -110,7 +110,7 @@ export function createNotesExecutionOwner(ctx, store) {
     const handle = await handles.get(agentId), agent = handle.agent, scope = agent.ctx;
     model.guard();
     const [{setSandboxMode},{setApprovalPolicy}] = await Promise.all([
-      import('@deepseek-ai/dsh-sandbox-policy'),import('@deepseek-ai/dsh-user-approval')]);
+      import('@kinetick-labs/kh-sandbox-policy'),import('@kinetick-labs/kh-user-approval')]);
     if (model.policy && scope.get('sandboxPolicy')?.resolve({session:agent.session}).mode !== model.policy.mode)
       setSandboxMode(agent.session,model.policy.mode);
     if (approvalPolicyOf(scope.get('approval'), agent.session) !== model.capturedApprovalPolicy)
@@ -131,7 +131,7 @@ export function createNotesExecutionOwner(ctx, store) {
     async function approve(stepKey,{requestedMode,justification},approvalSignal = signal) {
       guard();
       if (!model.policy || requestedMode === model.policy.mode) return copy(model.policy);
-      const {approveEscalation} = await import('@deepseek-ai/dsh-sandbox');
+      const {approveEscalation} = await import('@kinetick-labs/kh-sandbox');
       const approval = scope.get('approval');
       if (typeof approval?.dshGoRequestTask !== 'function') throw taskError(503,'unavailable','The original approval path is unavailable');
       const saved = store.read(record.taskId).notes[String(record.taskRev)]?.approval;
@@ -151,7 +151,7 @@ export function createNotesExecutionOwner(ctx, store) {
           throw taskError(503,'unavailable','The original task approval is still unresolved');
         }
       }
-      const {dshGoBindTaskDelivery} = await import('@deepseek-ai/dsh-api-gateway');
+      const {dshGoBindTaskDelivery} = await import('@kinetick-labs/kh-api-gateway');
       return runTurn(async turnSignal => {
         const fused = approvalSignal ? AbortSignal.any([turnSignal,approvalSignal]) : turnSignal;
         let binding;

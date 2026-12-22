@@ -285,7 +285,7 @@ void main() {
             () => FakeComputer(ThisComputer(phase: ThisComputerPhase.ready, gateway: sampleGateway(devices: const []))),
           ),
           dshPresenceProvider.overrideWith(() => FakeDsh(const DshPresence(installed: true, running: true))),
-          // Simulate slow `dsh web` that has not finished booting yet.
+          // Simulate slow `kh web` that has not finished booting yet.
           activeConnectionProvider.overrideWith((ref) => const AsyncLoading()),
         ],
         child: MaterialApp(

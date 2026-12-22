@@ -85,7 +85,7 @@ class _Harness {
   }
 
   Future<void>? get running => c.read(uiSkillAutoInstallProvider.notifier).running;
-  File skill(Directory dir) => File('${dir.path}/root/.dsh/skills/dsh-go-ui/SKILL.md');
+  File skill(Directory dir) => File('${dir.path}/root/.kh/skills/dsh-go-ui/SKILL.md');
   void dispose() {
     if (!disposed) {
       disposed = true;
@@ -116,7 +116,7 @@ void main() {
       h.runtime.emit(RuntimePhase.installing);
       await h.c.pump();
       retired = h.root.renameSync('${h.root.path}.retired');
-      Directory('${h.root.path}/root/.dsh').createSync(recursive: true);
+      Directory('${h.root.path}/root/.kh').createSync(recursive: true);
       held.complete(_bundle('old run'));
       await running;
       expect(h.skill(h.root).existsSync(), isFalse, reason: 'a late old loader cannot populate newly activated root');

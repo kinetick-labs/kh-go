@@ -231,7 +231,7 @@ class ClientNativeBridge implements NativeBridge {
 }
 
 /// The active host's bridge when its routes are reachable (not over the relay,
-/// and never cold-booting `dsh web` on a pure agent-host desktop session).
+/// and never cold-booting `kh web` on a pure agent-host desktop session).
 final nativeBridgeProvider = Provider<NativeBridge?>((ref) {
   final conn = ref.watch(passiveActiveConnectionProvider);
   if (conn == null || !conn.hasDsh || !conn.client.canReachDshGo) return null;

@@ -19,7 +19,7 @@ import java.nio.file.LinkOption
  * "entries did not activate"); only the `appAuth` methods are missing then.
  */
 object AppAuthGuest {
-    const val GUEST_DIR = "/opt/dsh-app/auth"
+    const val GUEST_DIR = "/opt/kh-app/auth"
     const val PATCH = "$GUEST_DIR/auth.patch.yml"
     const val ENTRY = "$GUEST_DIR/index.mjs"
 
@@ -27,18 +27,18 @@ object AppAuthGuest {
     private const val ASSET_DIR = "flutter_assets/assets/engine/auth"
     private val MODULES = listOf("index.mjs", "bridge.mjs")
 
-    private const val WEB_PATCH_ARG = "--patch /etc/dsh-app/dsh-web.patch.yml"
-    private const val DSH_WEB = "/usr/local/bin/dsh web"
+    private const val WEB_PATCH_ARG = "--patch /etc/kh-app/kh-web.patch.yml"
+    private const val DSH_WEB = "/usr/local/bin/kh web"
 
     val PATCH_YAML = """# dsh-app: subscription sign-in (ChatGPT, Claude). The DSH App rewrites this directory at every
 # engine start and passes this file with --patch on normal launches (never in safe mode). Edits do
 # not survive.
 - insert:
-    - id: dsh-app-auth
+    - id: kh-app-auth
       name: $ENTRY
 """
 
-    /** The launch shell command with the overlay right after the app's own one; null when [arg] is not the `dsh web` launch. */
+    /** The launch shell command with the overlay right after the app's own one; null when [arg] is not the `kh web` launch. */
     fun launchArg(arg: String): String? {
         val web = arg.indexOf("$DSH_WEB ")
         if (web < 0 || arg.indexOf("$DSH_WEB ", web + 1) >= 0 || arg.contains("--profile")) return null

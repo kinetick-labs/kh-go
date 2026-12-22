@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/market_stats.dart';
 import 'package:dsh_app/state/workshop_catalog_state.dart';
 import 'package:dsh_app/state/workshop_install_state.dart';
 import 'package:dsh_app/state/workshop_installed_state.dart';
@@ -9,20 +8,6 @@ import 'package:dsh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'workshop_state_support.dart';
-
-class _SpyEngagementController extends MarketEngagementController {
-  final reported = <String>[];
-  bool shouldThrow = false;
-
-  @override
-  MarketEngagementState build() => const MarketEngagementState(loaded: true);
-
-  @override
-  Future<void> reportInstall(String target) async {
-    reported.add(target);
-    if (shouldThrow) throw StateError('telemetry boom');
-  }
-}
 
 void main() {
   test('progress and verification precede a success and local list refresh', () async {
@@ -318,22 +303,4 @@ void main() {
     }
   });
 
-  test('successful install fires reportInstall without blocking installation', () async {
-    final packages = StatePackages(), client = StateClient();
-    final repository = StateRepository(client, packages);
-    final spy = _SpyEngagementController();
-    final container = stateContainer(
-      packages: packages,
-      sources: [StateSource(client, repository)],
-      extraOverrides: [marketEngagementProvider.overrideWith(() => spy)],
-    );
-    try {
-      final entry = stateEntry(kind: 'theme', id: 'cobalt-codex');
-      expect(await container.read(workshopInstallProvider.notifier).install(entry), isTrue);
-      expect(container.read(workshopInstallProvider).phase, WorkshopInstallPhase.succeeded);
-      expect(spy.reported, ['workshop:theme/cobalt-codex']);
-    } finally {
-      container.dispose();
-    }
-  });
 }

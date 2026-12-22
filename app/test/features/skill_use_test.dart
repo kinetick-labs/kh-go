@@ -27,7 +27,7 @@ import '../chat/support/harness.dart';
 const _workspaceRoot = '/root/workspace/dsh-app';
 
 const _skills = [
-  SkillInfo(name: 'code-review', description: '按团队规范审查改动，列出问题和修改建议。', path: '/root/.dsh/skills/code-review/SKILL.md'),
+  SkillInfo(name: 'code-review', description: '按团队规范审查改动，列出问题和修改建议。', path: '/root/.kh/skills/code-review/SKILL.md'),
   SkillInfo(
     name: 'pdf',
     description: '读取、拆分、合并 PDF，提取表格和文字。',
@@ -194,7 +194,7 @@ void main() {
     });
 
     test('global and plugin skills work anywhere', () {
-      expect(target(const SkillInfo(name: 'a', description: '', path: '/root/.dsh/skills/a/SKILL.md')), isNull);
+      expect(target(const SkillInfo(name: 'a', description: '', path: '/root/.kh/skills/a/SKILL.md')), isNull);
       expect(target(const SkillInfo(name: 'b', description: '')), isNull);
     });
 

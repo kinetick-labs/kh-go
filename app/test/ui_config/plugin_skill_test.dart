@@ -28,7 +28,7 @@ void main() {
     if (root.existsSync()) root.deleteSync(recursive: true);
   });
 
-  Directory dirOf(String name) => Directory('${root.path}/root/.dsh/skills/$name');
+  Directory dirOf(String name) => Directory('${root.path}/root/.kh/skills/$name');
 
   test('the plugin skill bundle: checker, schemas, template; SKILL.md last and managed', () {
     expect(plugin.name, pluginSkillName);

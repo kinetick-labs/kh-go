@@ -25,7 +25,7 @@ class PhoneSkillPackageMentionTest {
 
     private fun store(): PhoneSkillStore {
         val root = File(folder.root, "rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, File(folder.root, "native"),
             PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy) { 1000L }
     }

@@ -90,7 +90,7 @@ void WriteProfile(const std::string& path, const std::string& contents) {
 }
 
 bool ProtectedEnv(const std::string& key) {
-  return key == "DSH_HOME" || key == "DSH_AGENTS_HOME" || key == "HOME" || key == "TMPDIR" ||
+  return key == "KH_HOME" || key == "KH_AGENTS_HOME" || key == "HOME" || key == "TMPDIR" ||
       key == "OPENSSL_CONF" || key == "OPENSSL_MODULES" ||
       key.compare(0, 5, "NODE_") == 0 || key.compare(0, 3, "UV_") == 0 ||
       key.compare(0, 3, "LD_") == 0 || key.compare(0, 5, "DYLD_") == 0 ||
@@ -287,12 +287,12 @@ void Host::Start(HostOptions options, StartNode start_node, StopNode stop_node) 
                 value.find('\0') == std::string::npos && !ProtectedEnv(key),
             "ERR_OHOS_HOST_ENV", "Environment cannot override host startup inputs");
   }
-  const auto permission = options.env.find("DSH_PERMISSION_MODE");
+  const auto permission = options.env.find("KH_PERMISSION_MODE");
   Require(permission == options.env.end() || permission->second == "workspace-write" ||
               permission->second == "read-only" || permission->second == "danger-full-access",
           "ERR_OHOS_HOST_ENV", "Invalid permission mode");
   File(options.runtime_root, "runtime/ohos/preload.mjs");
-  File(options.runtime_root, "node_modules/@deepseek-ai/dsh/lib/bin.js");
+  File(options.runtime_root, "node_modules/@kinetick-labs/kh/lib/bin.js");
   File(options.runtime_root, "runtime/ohos/process/index.mjs");
   File(options.runtime_root, "runtime/ohos/process/sandbox.mjs");
   File(options.runtime_root, "runtime/ohos/lifecycle/index.mjs");
@@ -339,7 +339,7 @@ void Host::Run(HostOptions options, StartNode start_node) {
             "ERR_OHOS_HOST_PATH", "Runtime cache directories must not be redirected by symlinks");
     std::string roots;
     for (const auto& root : options.workspace_roots) { if (!roots.empty()) roots += ','; roots += Json(root); }
-    const std::string mode = options.env.count("DSH_PERMISSION_MODE") ? options.env.at("DSH_PERMISSION_MODE") : "workspace-write";
+    const std::string mode = options.env.count("KH_PERMISSION_MODE") ? options.env.at("KH_PERMISSION_MODE") : "workspace-write";
     const std::string profile = options.dsh_home + "/ohos-host.patch.json";
     const std::string safe_patch = options.safe_mode
         ? "{\"id\":\"hmr\",\"disabled\":true}," : "";
@@ -363,20 +363,20 @@ void Host::Run(HostOptions options, StartNode start_node) {
     {
       Environment environment;
       for (const auto& [key, value] : options.env) environment.Set(key, value);
-      environment.Set("DSH_HOME", options.dsh_home);
+      environment.Set("KH_HOME", options.dsh_home);
       environment.Set("HOME", options.guest_root + "/root");
-      environment.Set("DSH_AGENTS_HOME", options.guest_root + "/root/.agents");
+      environment.Set("KH_AGENTS_HOME", options.guest_root + "/root/.agents");
       environment.Set("TMPDIR", temporary);
       environment.Set("NODE_COMPILE_CACHE", cache);
       environment.Set("NARB_DISABLE_NATIVE_CACHE", "1");
       environment.Set("DSH_GO_OHOS_NATIVE_LIBRARY_DIR", options.native_library_dir);
       environment.Set("DSH_GO_OHOS_LINUX_DIRECTORY", options.linux_directory);
-      environment.Set("DSH_PERMISSION_MODE", mode);
+      environment.Set("KH_PERMISSION_MODE", mode);
       std::vector<std::string> argv{"dsh-node", "--jitless", "--import",
         File(options.runtime_root, "runtime/ohos/preload.mjs"),
-        File(options.runtime_root, "node_modules/@deepseek-ai/dsh/lib/bin.js")};
+        File(options.runtime_root, "node_modules/@kinetick-labs/kh/lib/bin.js")};
       if (options.safe_mode) {
-        argv.insert(argv.end(), {"--profile", "dsh-app-safe", "--from-default-profile", "web"});
+        argv.insert(argv.end(), {"--profile", "kh-app-safe", "--from-default-profile", "web"});
       } else {
         argv.push_back("web");
       }
@@ -455,7 +455,7 @@ void Host::Line(const std::string& stream, std::string line) {
   if (!line.empty() && line.back() == '\r') line.pop_back();
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    const std::string prefix = "dsh web: http://127.0.0.1:";
+    const std::string prefix = "kh web: http://127.0.0.1:";
     const size_t separator = line.find("/?token=", prefix.size());
     if (state_.phase == "starting" && line.compare(0, prefix.size(), prefix) == 0 &&
         separator != std::string::npos && separator > prefix.size() && separator - prefix.size() <= 5) {

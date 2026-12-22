@@ -57,7 +57,7 @@ void main() {
               'values': {'title': 'Known session'},
             },
           },
-          // Created in DSH Desktop after `dsh web` started: missing from workspace.sessionIds and no projections.
+          // Created in DSH Desktop after `kh web` started: missing from workspace.sessionIds and no projections.
           {
             'sessionId': 'ext-desktop-1',
             'updatedAt': 1793000005000,
@@ -117,7 +117,7 @@ void main() {
       final beforeOpen = c.read(drawerScopeProvider)!;
       expect(beforeOpen.sessions.map((s) => s.sessionId), ['ext-desktop-1', 'known-1']);
 
-      // Opening ext-desktop-1 in KH Go activates it in `dsh web` (agentAvailable=true, sequenced projections)
+      // Opening ext-desktop-1 in KH Go activates it in `kh web` (agentAvailable=true, sequenced projections)
       // while the stale workspace/follow snapshot still lacks ext-desktop-1. It must remain visible.
       host.carrier.handlers['session/list'] = (_) => {
         'items': [

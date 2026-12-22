@@ -469,7 +469,7 @@ class SafeHazard {
     detail: map['detail'] as String? ?? '',
   );
 
-  /// Guest path, e.g. `/root/.dsh/.env`.
+  /// Guest path, e.g. `/root/.kh/.env`.
   final String path;
 
   /// `homePatch`, `homeEnv` or `cwdEnv`.
@@ -565,7 +565,7 @@ class BackgroundSettingsInfo {
 class ResetKeep {
   const ResetKeep({this.uiAndSkills = false, this.pluginsAndSettings = false});
 
-  /// `$DSH_HOME/dsh-go` (ui.json) and the user's skills.
+  /// `$KH_HOME/dsh-go` (ui.json) and the user's skills.
   final bool uiAndSkills;
 
   /// Installed plugins with their settings, `cordis.patch.yml` and `.env`.

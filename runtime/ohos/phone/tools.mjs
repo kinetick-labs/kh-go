@@ -1,5 +1,5 @@
-import { HarnessError } from '@deepseek-ai/dsh-llm';
-import { ToolArgsError, validateJsonSchemaValue } from '@deepseek-ai/dsh-tools';
+import { HarnessError } from '@kinetick-labs/kh-llm';
+import { ToolArgsError, validateJsonSchemaValue } from '@kinetick-labs/kh-tools';
 import { phoneCatalog, phoneResultSchema } from './catalog.mjs';
 
 const rejected = (code, message) => ({ status: 'failed', effect: 'none', evidence: 'unknown', dispatched: false, code, message });

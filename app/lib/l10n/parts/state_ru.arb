@@ -367,7 +367,7 @@
   "stateSafeSuspectPlugins": "{what}, подозрительные плагины: {plugins}",
   "stateSafePreflightFailed": "{what}, проверки запуска не пройдены: {checks}",
   "stateListSeparator": ", ",
-  "stateSafeRepairPrompt": "У моего KH Go проблема в обычном режиме ({what}). Следуй инструкциям безопасного режима, чтобы найти причину. Исправь веб-конфигурацию обратимыми правками, проверь запуск через dsh-app-plugins trial и расскажи, что было изменено.",
+  "stateSafeRepairPrompt": "У моего KH Go проблема в обычном режиме ({what}). Следуй инструкциям безопасного режима, чтобы найти причину. Исправь веб-конфигурацию обратимыми правками, проверь запуск через kh-app-plugins trial и расскажи, что было изменено.",
   "stateScheduleCreatePrompt": "Создай автоматизацию «{title}»: {rule}.\nВызови schedule_create ровно один раз с этими аргументами без изменений. Не выполняй саму задачу сейчас.\n\n```json\n{args}\n```",
   "stateActionReason": "{action}: {reason}",
   "stateAlertPreviewRun": "Запуск: {value}",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // dsh-go ui.json checker — zero dependencies, Node 18+.
 //
-//   node check.mjs                 checks $DSH_HOME/dsh-go/ui.json
+//   node check.mjs                 checks $KH_HOME/dsh-go/ui.json
 //   node check.mjs path/to/ui.json
 //   node check.mjs - < ui.json     reads stdin
 //   add --json for machine-readable output
@@ -962,8 +962,8 @@ export function checkUiJson(text) {
 // ── CLI ───────────────────────────────────────────────────────────────────
 
 function defaultPath() {
-  if (process.env.DSH_HOME) return join(process.env.DSH_HOME, 'dsh-go', 'ui.json');
-  // Installed as <DSH_HOME>/skills/dsh-go-ui/scripts/check.mjs.
+  if (process.env.KH_HOME) return join(process.env.KH_HOME, 'dsh-go', 'ui.json');
+  // Installed as <KH_HOME>/skills/dsh-go-ui/scripts/check.mjs.
   const skill = dirname(here);
   if (basename(here) === 'scripts' && basename(skill) === 'dsh-go-ui' && basename(dirname(skill)) === 'skills') {
     return join(dirname(dirname(skill)), 'dsh-go', 'ui.json');

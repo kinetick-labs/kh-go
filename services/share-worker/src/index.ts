@@ -1,5 +1,5 @@
 // Cloudflare Worker entry for dshgo-share: hosted conversation links, market,
-// workshop, downloads, telemetry, and companion social/island APIs.
+// workshop, downloads, and companion social/island APIs.
 // Route table is defined directly in route() below; static site assets are
 // served via wrangler.jsonc before hitting this Worker.
 
@@ -14,8 +14,6 @@ export { OceanPulse } from './ocean-pulse';
 import { fishMailbox } from './blind-mailbox';
 export { BlindMailbox } from './blind-mailbox';
 export { FishMailQuota } from './fish-mail-quota';
-import { usage } from './usage';
-import { usageV4 } from './usage-v4';
 import { githubStars } from './github';
 import { claimWhaleIsland, whaleIslandAttestKey, whaleIslandStats } from './whale-island';
 export { WhaleIslandRegistry } from './whale-island';
@@ -44,8 +42,6 @@ async function route(request: Request, env: Env, ctx: Ctx): Promise<Response> {
   if (path.startsWith('/api/')) {
     if (path === '/api/ocean/v1/pulse') return oceanPulse(request, env);
     if (path.startsWith('/api/fish/v1/')) return fishMailbox(request, env);
-    if (path === '/api/usage/v1') return usage(request, env);
-    if (path === '/api/usage/v4') return usageV4(request, env);
     if (path === '/api/github/stars') return githubStars(request, env, ctx);
     if (path === '/api/island/claim') return claimWhaleIsland(request, env);
     if (path === '/api/island/v1/attest-key') return whaleIslandAttestKey(request, env);

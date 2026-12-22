@@ -527,7 +527,7 @@
       }
     }
   },
-  "shellSkillInstallDirectory": "1. 目标目录是 `$DSH_HOME/skills/{skill}/`（没有设置 DSH_HOME 时是 `~/.dsh/skills/{skill}/`），不存在就先建。",
+  "shellSkillInstallDirectory": "1. 目标目录是 `$KH_HOME/skills/{skill}/`（没有设置 KH_HOME 时是 `~/.kh/skills/{skill}/`），不存在就先建。",
   "@shellSkillInstallDirectory": {
     "placeholders": {
       "skill": {

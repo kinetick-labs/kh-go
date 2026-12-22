@@ -108,31 +108,31 @@ List<SlashCommand> appSlashCommands({bool harmony = false}) => [
 /// like the official web client does (`dsh-client-ui-commands` locales), so a
 /// plugin's same-name override keeps its own copy.
 Map<String, ({String name, String label, String description, String? hint})> get _firstParty => {
-  '@deepseek-ai/dsh-command-compact': (
+  '@kinetick-labs/kh-command-compact': (
     name: 'compact',
     label: appL10n.stateCompactLabel,
     description: appL10n.stateCommandCompactDescription,
     hint: null,
   ),
-  '@deepseek-ai/dsh-permission-presets': (
+  '@kinetick-labs/kh-permission-presets': (
     name: 'permission',
     label: appL10n.statePermissionLabel,
     description: appL10n.stateCommandPermissionDescription,
     hint: appL10n.stateCommandPermissionHint,
   ),
-  '@deepseek-ai/dsh-plan-mode': (
+  '@kinetick-labs/kh-plan-mode': (
     name: 'plan',
     label: appL10n.statePlanLabel,
     description: appL10n.stateCommandPlanDescription,
     hint: appL10n.stateCommandPlanHint,
   ),
-  '@deepseek-ai/dsh-command-goal': (
+  '@kinetick-labs/kh-command-goal': (
     name: 'goal',
     label: appL10n.stateGoalLabel,
     description: appL10n.stateCommandGoalDescription,
     hint: appL10n.stateCommandGoalHint,
   ),
-  '@deepseek-ai/dsh-command-feedback': (
+  '@kinetick-labs/kh-command-feedback': (
     name: 'feedback',
     label: appL10n.stateFeedbackLabel,
     description: appL10n.stateCommandFeedbackDescription,

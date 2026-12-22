@@ -81,7 +81,7 @@ function detectCodex(env, home) {
 
 function detectPiBackedUpProviders(env, home, dataDir) {
   if (!dataDir) return [];
-  const dshHome = expandTilde(env.DSH_HOME?.trim(), home) || join(home, '.dsh');
+  const dshHome = expandTilde(env.KH_HOME?.trim(), home) || join(home, '.dsh');
   const credsText = readTextQuiet(join(dshHome, '.credentials.yaml'));
   if (!credsText) return [];
   const scope = createHash('sha256').update(resolve(dirname(dirname(dataDir)))).digest('hex').slice(0, 8).toUpperCase();

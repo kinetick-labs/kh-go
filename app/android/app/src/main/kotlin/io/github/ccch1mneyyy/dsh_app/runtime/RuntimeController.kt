@@ -501,7 +501,7 @@ class RuntimeController private constructor(private val app: Context) : DshProce
 
     /**
      * Writes the app's diagnostics snapshot where the engine's agent can read it
-     * (`$DSH_HOME/dsh-app/diagnostics.md`). A few KB on the platform thread, after the
+     * (`$KH_HOME/dsh-app/diagnostics.md`). A few KB on the platform thread, after the
      * engine came up or when the person asks from 设置 → 诊断. Null when the runtime is
      * not installed or the write failed.
      */
@@ -1630,6 +1630,6 @@ internal class WorkspaceRecoveryMode(initial: Boolean) {
     }
 
     fun applyEnvironment(environment: MutableMap<String, String>) {
-        environment["DSH_APP_WORKSPACE_RECOVERY"] = if (enabled) "1" else "0"
+        environment["KH_APP_WORKSPACE_RECOVERY"] = if (enabled) "1" else "0"
     }
 }

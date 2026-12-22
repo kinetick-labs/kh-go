@@ -48,7 +48,7 @@
 
 `dsh --profile headless` 启动独立一次性任务，默认不启用交互式凭据存储和 DeepSeek 账号服务，不会自动复用 App 里的登录态或 Key。
 
-- 官方 API 路线需提供 `DEEPSEEK_API_KEY`（按优先级读取：进程环境 → 启动目录 `.env` → `$DSH_HOME/.env`；导出的空变量会遮挡 `.env`，需先取消）。
+- 官方 API 路线需提供 `DEEPSEEK_API_KEY`（按优先级读取：进程环境 → 启动目录 `.env` → `$KH_HOME/.env`；导出的空变量会遮挡 `.env`，需先取消）。
 - DeepSeek 账号登录令牌不能填进 `DEEPSEEK_API_KEY`，headless 须单独配置 API Key；请勿把真实 Key 放进对话、反馈或仓库。
 - 自定义 profile 或远程主机以该主机实际配置为准。
 

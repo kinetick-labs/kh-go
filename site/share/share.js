@@ -186,7 +186,6 @@
     'web-deepseek-api': tr('webSearchApi'),
     'bash-sandbox': tr('commands'),
     'permission': tr('permissions'),
-    'session-log-deepseek': tr('chatLog'),
     'cot-translation': tr('thinkingTranslation'),
     'locale': tr('language'),
     'ui-theme': tr('webAppearance'),

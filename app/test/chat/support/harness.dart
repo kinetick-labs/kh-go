@@ -393,36 +393,36 @@ class FakeUsage extends SessionUsageController {
 /// `commands/list` as DSH 0.2.x returns it (descriptor JSON).
 final testHostCommands = parseCommandList([
   {
-    'definitionId': '@deepseek-ai/dsh-command-goal',
+    'definitionId': '@kinetick-labs/kh-command-goal',
     'name': 'goal',
     'description': 'Set or view the goal for a long-running task',
     'input': {'hint': '[<objective>|clear|edit <objective>|pause|resume]', 'attachments': true},
   },
   {
-    'definitionId': '@deepseek-ai/dsh-plan-mode',
+    'definitionId': '@kinetick-labs/kh-plan-mode',
     'name': 'plan',
     'description': 'Enter or leave plan mode',
     'input': {'hint': '[off|message]', 'attachments': true},
   },
   {
-    'definitionId': '@deepseek-ai/dsh-command-feedback',
+    'definitionId': '@kinetick-labs/kh-command-feedback',
     'name': 'feedback',
     'description': 'Record feedback about this session',
     'input': {'hint': '<text>'},
   },
   {
-    'definitionId': '@deepseek-ai/dsh-command-compact',
+    'definitionId': '@kinetick-labs/kh-command-compact',
     'name': 'compact',
     'description': 'Compact older conversation history',
   },
   {
-    'definitionId': '@deepseek-ai/dsh-permission-presets',
+    'definitionId': '@kinetick-labs/kh-permission-presets',
     'name': 'permission',
     'description': 'Switch the permission preset (sandbox mode + approval policy)',
     'input': {'hint': '<preset>'},
   },
   {
-    'definitionId': '@deepseek-ai/dsh-session-log-export',
+    'definitionId': '@kinetick-labs/kh-session-log-export',
     'name': 'export',
     'description': 'Download this Session log as a ZIP archive',
   },

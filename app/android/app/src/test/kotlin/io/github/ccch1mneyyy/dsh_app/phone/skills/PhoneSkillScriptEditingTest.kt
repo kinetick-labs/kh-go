@@ -23,7 +23,7 @@ class PhoneSkillScriptEditingTest {
     private val name = "phone-search"
     private val service = PhoneSkillService(PhoneSkillRuns(PhoneTaskTrace()), { true }, {}, { true }, { "" }, {})
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
     }
     private fun script(): PhoneSkillScript {
@@ -118,7 +118,7 @@ class PhoneSkillScriptEditingTest {
         assertEquals(before.status.copy(needsRelearn = false), saved.status)
         assertNotEquals(before.readFingerprint, saved.readFingerprint)
         assertEquals(1, saved.history.size)
-        assertFalse(File(root, "root/.dsh/skills/$name/script.json").exists())
+        assertFalse(File(root, "root/.kh/skills/$name/script.json").exists())
         call("skills.removeScript", s)
         assertEquals(saved.history, store().get(name).history)
         val restored = call("skills.restore", store())
@@ -372,7 +372,7 @@ class PhoneSkillScriptEditingTest {
         val s = store()
         val original = install(s)
         for (file in listOf("SKILL.md", "script.json")) {
-            val guest = File(root, "root/.dsh/skills/$name/$file")
+            val guest = File(root, "root/.kh/skills/$name/$file")
             val approved = guest.readText()
             guest.writeText("Externally edited")
             fails("changed") { call("skills.removeScript", s) }

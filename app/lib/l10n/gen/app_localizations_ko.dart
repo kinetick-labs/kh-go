@@ -13879,7 +13879,7 @@ class L10nKo extends L10n {
   String get featuresSkillsEmptyHint => '.dsh/skills 폴더에 넣은 스킬이 여기에 표시돼요';
 
   @override
-  String get featuresSkillsSourceHint => '프로젝트 및 ~/.dsh의 skills 디렉터리에서 불러와요';
+  String get featuresSkillsSourceHint => '프로젝트 및 ~/.kh의 skills 디렉터리에서 불러와요';
 
   @override
   String featuresSkillUsage(String usage) {
@@ -24106,7 +24106,7 @@ class L10nKo extends L10n {
   String get remoteErrDshMissing => '이 호스트에 dsh가 설치되어 있지 않아요. 먼저 설치하거나 시작 명령에 전체 경로를 입력하세요.';
 
   @override
-  String get remoteStartCommandExample => '시작 명령 예시: ~/.nvm/versions/node/v22.0.0/bin/dsh web';
+  String get remoteStartCommandExample => '시작 명령 예시: ~/.nvm/versions/node/v22.0.0/bin/kh web';
 
   @override
   String get remoteErrDshStartTimeout => '원격 KH Go 시작 시간이 초과되었어요';
@@ -27888,7 +27888,7 @@ class L10nKo extends L10n {
 
   @override
   String shellSkillInstallDirectory(String skill) {
-    return '1. 대상 디렉터리는 `\$DSH_HOME/skills/$skill/`(DSH_HOME이 설정되지 않은 경우 `~/.dsh/skills/$skill/`)이며, 없으면 먼저 만들어 주세요.';
+    return '1. 대상 디렉터리는 `\$KH_HOME/skills/$skill/`(KH_HOME이 설정되지 않은 경우 `~/.kh/skills/$skill/`)이며, 없으면 먼저 만들어 주세요.';
   }
 
   @override
@@ -30261,7 +30261,7 @@ class L10nKo extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return '내 KH Go 일반 모드에 문제가 발생했어요($what). \'안전 모드\' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, dsh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.';
+    return '내 KH Go 일반 모드에 문제가 발생했어요($what). \'안전 모드\' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, kh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.';
   }
 
   @override

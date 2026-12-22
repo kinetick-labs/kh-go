@@ -290,7 +290,7 @@ Future<bool> setTeamMode(DshClient client, String leadId, {required bool enabled
 /// The Agent Teams bundle of DSH 0.2 (Team service, tools and the official
 /// panel). DSH 0.3 has no such bundle: every root carries the projection, with
 /// [TeamSnapshot.enabled] saying whether the conversation uses it.
-const agentTeamBundle = '@deepseek-ai/dsh-experimental-agent-team-profile';
+const agentTeamBundle = '@kinetick-labs/kh-experimental-agent-team-profile';
 
 /// The bundle row on the active host; null while unknown or not offered.
 final agentTeamBundleProvider = Provider<AsyncValue<PluginBundle?>>((ref) {

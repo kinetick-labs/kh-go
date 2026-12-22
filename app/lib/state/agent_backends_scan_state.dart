@@ -138,7 +138,7 @@ class AgentBackendsScanState {
 
 /// Connection used for external agent backend discovery and installs: on this computer's
 /// desktop host it talks straight to the local agent host once ready, without waiting for
-/// `dsh web`. Falls back to [activeConnectionProvider] for remote/mobile hosts and tests.
+/// `kh web`. Falls back to [activeConnectionProvider] for remote/mobile hosts and tests.
 final agentBackendsConnectionProvider = Provider<HostConnection?>((ref) {
   final host = ref.watch(activeHostProvider);
   final fallback = ref.watch(defaultHostProvider);

@@ -10,7 +10,7 @@ import { connect as netConnect } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const DEFAULT_PHONE_BRIDGE_CONFIG = '/var/lib/dsh-app/phone/bridge.json';
+export const DEFAULT_PHONE_BRIDGE_CONFIG = '/var/lib/kh-app/phone/bridge.json';
 
 const SHIM_SCRIPT = fileURLToPath(new URL('./phone-mcp-shim.js', import.meta.url));
 const DIRECT_SYMBOL = Symbol.for('dsh.go.direct');

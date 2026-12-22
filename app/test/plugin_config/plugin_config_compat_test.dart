@@ -51,7 +51,7 @@ MemoryPluginConfigApi _kit() => MemoryPluginConfigApi([
 /// [configBundles] with the kit's rows and titles as the Host lists them.
 List<Object?> _kitBundles() => [
   for (final bundle in configBundles().cast<Map<String, Object?>>())
-    if (bundle['name'] == '@deepseek-ai/dsh-experimental-voice-input-bundle')
+    if (bundle['name'] == '@kinetick-labs/kh-experimental-voice-input-bundle')
       {
         ...bundle,
         'rows': [
@@ -62,12 +62,12 @@ List<Object?> _kitBundles() => [
           ])
             {
               'rowId': id,
-              'moduleName': '@deepseek-ai/dsh-experimental-$id',
+              'moduleName': '@kinetick-labs/kh-experimental-$id',
               'meta': {
                 'title': {'en': en, 'zh': zh},
               },
             },
-          {'rowId': 'ui-voice-input', 'moduleName': '@deepseek-ai/dsh-experimental-client-ui-voice-input'},
+          {'rowId': 'ui-voice-input', 'moduleName': '@kinetick-labs/kh-experimental-client-ui-voice-input'},
         ],
       }
     else
@@ -141,7 +141,7 @@ void main() {
       expect(_sheetRows(tester), ['设置']);
       await tester.tap(find.text('设置'));
       await flush(tester);
-      expect(find.text('@deepseek-ai/dsh-experimental-plugin-market-bundle'), findsWidgets);
+      expect(find.text('@kinetick-labs/kh-experimental-plugin-market-bundle'), findsWidgets);
     });
   });
 

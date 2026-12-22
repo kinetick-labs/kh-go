@@ -127,7 +127,7 @@ RuntimeFailure startupFailure({List<String> recent = const ['break-required'], b
       summary: 'startup failed: 1 required plugin did not activate',
       requiredRows: const ['agent-loop'],
       recent: recent,
-      diagnostics: '/root/.dsh/logs/startup-2026-10-23T07-30-00.000Z.log',
+      diagnostics: '/root/.kh/logs/startup-2026-10-23T07-30-00.000Z.log',
     );
 
 const lkgUseful = LastKnownGood(available: true, disable: ['break-required'], empty: false);

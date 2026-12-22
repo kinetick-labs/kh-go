@@ -46,7 +46,7 @@ class PhoneSkillKnowledgeServiceTest {
         readRefusal = { readGate.checkRead(it, null) })
     private fun store(): PhoneSkillStore {
         val root = File(folder.root, "rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, native, { it }, { it }, { 23L })
     }
 

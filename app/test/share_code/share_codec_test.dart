@@ -30,7 +30,7 @@ ProfileShare _profile() => ProfileShare(
   plugins: const [
     _plugin,
     SharedPlugin(name: 'dsh-writer', source: PluginSourceKind.github, spec: 'github:acme/dsh-writer#v2.0.0'),
-    SharedPlugin(name: '@deepseek-ai/dsh-experimental-session-titles-bundle', source: PluginSourceKind.official),
+    SharedPlugin(name: '@kinetick-labs/kh-experimental-session-titles-bundle', source: PluginSourceKind.official),
   ],
   presets: const [SharedPreset(id: 'writer', name: '写作', bundle: 'dsh-writer')],
   skills: const [

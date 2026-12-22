@@ -25526,7 +25526,7 @@ abstract class L10n {
   /// No description provided for @featuresSkillsSourceHint.
   ///
   /// In zh, this message translates to:
-  /// **'来自项目和 ~/.dsh 下的 skills 目录'**
+  /// **'来自项目和 ~/.kh 下的 skills 目录'**
   String get featuresSkillsSourceHint;
 
   /// No description provided for @featuresSkillUsage.
@@ -43916,7 +43916,7 @@ abstract class L10n {
   /// No description provided for @remoteStartCommandExample.
   ///
   /// In zh, this message translates to:
-  /// **'启动命令示例：~/.nvm/versions/node/v22.0.0/bin/dsh web'**
+  /// **'启动命令示例：~/.nvm/versions/node/v22.0.0/bin/kh web'**
   String get remoteStartCommandExample;
 
   /// No description provided for @remoteErrDshStartTimeout.
@@ -50780,7 +50780,7 @@ abstract class L10n {
   /// No description provided for @shellSkillInstallDirectory.
   ///
   /// In zh, this message translates to:
-  /// **'1. 目标目录是 `\$DSH_HOME/skills/{skill}/`（没有设置 DSH_HOME 时是 `~/.dsh/skills/{skill}/`），不存在就先建。'**
+  /// **'1. 目标目录是 `\$KH_HOME/skills/{skill}/`（没有设置 KH_HOME 时是 `~/.kh/skills/{skill}/`），不存在就先建。'**
   String shellSkillInstallDirectory(String skill);
 
   /// No description provided for @shellSkillInstallFiles.
@@ -55112,7 +55112,7 @@ abstract class L10n {
   /// No description provided for @stateSafeRepairPrompt.
   ///
   /// In zh, this message translates to:
-  /// **'我的 KH Go 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 dsh-app-plugins trial 试启动验证，再告诉我改了什么。'**
+  /// **'我的 KH Go 正常模式出了问题（{what}）。请按「安全模式」说明排查原因，先用可逆的办法修好 web 配置，修完用 kh-app-plugins trial 试启动验证，再告诉我改了什么。'**
   String stateSafeRepairPrompt(String what);
 
   /// No description provided for @stateScheduleCreatePrompt.

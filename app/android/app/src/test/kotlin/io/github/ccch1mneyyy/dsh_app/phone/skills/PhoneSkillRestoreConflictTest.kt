@@ -10,7 +10,7 @@ class PhoneSkillRestoreConflictTest {
     @get:Rule val tmp = TemporaryFolder()
     private var now = 1000L
     private val root get() = File(tmp.root, "rootfs")
-    private val home get() = File(root, "root/.dsh")
+    private val home get() = File(root, "root/.kh")
     private val document = PhoneSkillDocument("phone-notes", "Notes", "Read notes", "When reading notes",
         listOf("example.notes"), PhoneSkillDocument.englishHeadings.mapValues { "Check the app." }, true)
     private val guest get() = File(home, "skills/${document.name}/SKILL.md")

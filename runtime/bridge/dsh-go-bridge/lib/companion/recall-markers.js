@@ -14,7 +14,7 @@ const UTF8_DECODER = new TextDecoder('utf-8', { fatal: true });
 const unavailable = () => recallError(503, 'tag-unavailable', 'Companion recall session marker is unavailable');
 
 export function createRecallMarkers({ directory, io = promises, syncIO = fs } = {}) {
-  const home = process.env.DSH_HOME?.trim() || join(homedir(), '.dsh');
+  const home = process.env.KH_HOME?.trim() || join(homedir(), '.dsh');
   const root = resolve(directory ?? join(home, 'companion', 'recall-sessions'));
   const canCache = syncIO === fs;
   let probe;

@@ -6,7 +6,7 @@
 // registers one `ctx.authorization` flow per pi-ai provider that has a login
 // (`llm-pi-ai/openai-codex` for ChatGPT, `llm-pi-ai/anthropic` for Claude), and
 // the flow stores pi-ai's OAuth grant through `ctx.credentials` (credentials-local
-// writes it to `$DSH_HOME/.credentials.yaml` as `{kind: grant, payload}`). What
+// writes it to `$KH_HOME/.credentials.yaml` as `{kind: grant, payload}`). What
 // 0.2.1 lacks is a client-facing way to start one, so this module does what the
 // DeepSeek account platform does internally (`ctx.authorization.begin`) and turns
 // the flow's notices and prompts into a small polled state machine:

@@ -33,7 +33,7 @@ enum PluginsTab { installed, market }
 /// market (KH Go's official market and community format-1 indexes) to install from.
 ///
 /// Installs go to the host picked in the host switcher, into the `web`
-/// profile its `dsh web` runs with. Over the relay only switching works;
+/// profile its `kh web` runs with. Over the relay only switching works;
 /// installs show the command to run on that computer.
 class PluginsScreen extends ConsumerStatefulWidget {
   const PluginsScreen({super.key, this.initialTab = PluginsTab.installed});

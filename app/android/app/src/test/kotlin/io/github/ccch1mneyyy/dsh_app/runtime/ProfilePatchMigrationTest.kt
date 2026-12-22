@@ -11,9 +11,9 @@ class ProfilePatchMigrationTest {
             # user comments stay intact
             - id: sandbox-policy
               config:
-                mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+                mode: !!js process.env.KH_PERMISSION_MODE ?? 'workspace-write'
             - id: agent-loop
-              name: "@deepseek-ai/dsh-agent-loop"
+              name: "@kinetick-labs/kh-agent-loop"
               config:
                 agents: []
                 maxParallelToolCalls: 20
@@ -27,9 +27,9 @@ class ProfilePatchMigrationTest {
             # user comments stay intact
             - id: sandbox-policy
               config:
-                mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+                mode: !!js process.env.KH_PERMISSION_MODE ?? 'workspace-write'
             - id: agent-loop
-              name: "@deepseek-ai/dsh-agent-loop"
+              name: "@kinetick-labs/kh-agent-loop"
               config:
                 maxParallelToolCalls: 20
             """.trimIndent() + "\n",
@@ -44,7 +44,7 @@ class ProfilePatchMigrationTest {
     @Test fun stripsMultilineAgentsBlockAndPreservesSiblingComment() {
         val before = """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
               config:
                 agents:
                   - id: main
@@ -58,7 +58,7 @@ class ProfilePatchMigrationTest {
         assertEquals(
             """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
               config:
                 # keep this comment
                 maxParallelToolCalls: 8
@@ -70,7 +70,7 @@ class ProfilePatchMigrationTest {
     @Test fun stripsIndentlessAgentsSequenceAlignedWithKey() {
         val before = """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
               config:
                 agents:
                 - id: researcher
@@ -84,7 +84,7 @@ class ProfilePatchMigrationTest {
         assertEquals(
             """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
               config:
                 maxParallelToolCalls: 20
             """.trimIndent() + "\n",
@@ -95,7 +95,7 @@ class ProfilePatchMigrationTest {
     @Test fun removesEmptiedConfigKeySoConfigDoesNotBecomeNull() {
         val before = """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
               config:
                 agents: []
         """.trimIndent() + "\n"
@@ -105,7 +105,7 @@ class ProfilePatchMigrationTest {
         assertEquals(
             """
             - id: agent-loop
-              name: '@deepseek-ai/dsh-agent-loop'
+              name: '@kinetick-labs/kh-agent-loop'
             """.trimIndent() + "\n",
             result.text,
         )
@@ -168,19 +168,19 @@ class ProfilePatchMigrationTest {
         val flowOnlyResult = ProfilePatchMigration.migrateText(flowOnly)
         assertEquals("- id: agent-loop\n", flowOnlyResult.text)
 
-        val json = """[{"id":"agent-loop","name":"@deepseek-ai/dsh-agent-loop","config":{"agents":[],"maxParallelToolCalls":12}}]""" + "\n"
+        val json = """[{"id":"agent-loop","name":"@kinetick-labs/kh-agent-loop","config":{"agents":[],"maxParallelToolCalls":12}}]""" + "\n"
         val jsonResult = ProfilePatchMigration.migrateText(json)
         assertEquals(listOf("agent-loop.agents"), jsonResult.removed)
         assertFalse(jsonResult.text.contains("\"agents\""))
         assertTrue(jsonResult.text.contains("\"maxParallelToolCalls\": 12"))
-        assertTrue(jsonResult.text.contains("@deepseek-ai/dsh-agent-loop"))
+        assertTrue(jsonResult.text.contains("@kinetick-labs/kh-agent-loop"))
     }
 
     @Test fun migratesBothProfilePatchAndHomePatchInRootfs() {
         val rootfs = Files.createTempDirectory("patch-migration-").toFile()
         try {
-            val webPatch = File(rootfs, "root/.dsh/profiles/web/cordis.patch.yml")
-            val homePatch = File(rootfs, "root/.dsh/cordis.patch.yml")
+            val webPatch = File(rootfs, "root/.kh/profiles/web/cordis.patch.yml")
+            val homePatch = File(rootfs, "root/.kh/cordis.patch.yml")
             webPatch.parentFile.mkdirs()
             webPatch.writeText("- id: agent-loop\n  config:\n    agents: []\n    maxParallelToolCalls: 15\n")
             homePatch.writeText("- id: tools\n  config:\n    mode: ptc\n")
@@ -198,24 +198,24 @@ class ProfilePatchMigrationTest {
     @Test fun disablesThirdPartyBundlesWithoutRemovingShippedCoreOrDependencies() {
         val rootfs = Files.createTempDirectory("disable-third-party-").toFile()
         try {
-            val pkg = File(rootfs, "root/.dsh/profiles/web/package.json")
+            val pkg = File(rootfs, "root/.kh/profiles/web/package.json")
             pkg.parentFile.mkdirs()
             pkg.writeText(
                 """
                 {
-                  "name": "dsh-profile-web",
+                  "name": "kh-profile-web",
                   "dependencies": {
                     "dshmarket": "1.80.0",
-                    "@deepseek-ai/dsh-subagent-codex": "0.2.2-rc.1"
+                    "@kinetick-labs/kh-subagent-codex": "0.2.2-rc.1"
                   },
                   "dsh": {
                     "profile": {
                       "bundles": [
-                        "@deepseek-ai/dsh-base",
-                        "@deepseek-ai/dsh-web-app",
-                        "@deepseek-ai/dsh-client-ui-exec-host",
+                        "@kinetick-labs/kh-base",
+                        "@kinetick-labs/kh-web-app",
+                        "@kinetick-labs/kh-client-ui-exec-host",
                         "dshmarket",
-                        "@deepseek-ai/dsh-subagent-codex",
+                        "@kinetick-labs/kh-subagent-codex",
                         "local-custom-plugin"
                       ]
                     }
@@ -225,16 +225,16 @@ class ProfilePatchMigrationTest {
             )
 
             assertEquals(
-                listOf("dshmarket", "@deepseek-ai/dsh-subagent-codex", "local-custom-plugin"),
+                listOf("dshmarket", "@kinetick-labs/kh-subagent-codex", "local-custom-plugin"),
                 LastKnownGood.readThirdPartyBundles(rootfs),
             )
             val disabled = LastKnownGood.disableThirdPartyBundles(rootfs, pid = { 12345 })
-            assertEquals(listOf("dshmarket", "@deepseek-ai/dsh-subagent-codex", "local-custom-plugin"), disabled)
+            assertEquals(listOf("dshmarket", "@kinetick-labs/kh-subagent-codex", "local-custom-plugin"), disabled)
             assertTrue(LastKnownGood.readThirdPartyBundles(rootfs).isEmpty())
             val after = pkg.readText()
-            assertTrue(after.contains("\"@deepseek-ai/dsh-base\""))
-            assertTrue(after.contains("\"@deepseek-ai/dsh-web-app\""))
-            assertTrue(after.contains("\"@deepseek-ai/dsh-client-ui-exec-host\""))
+            assertTrue(after.contains("\"@kinetick-labs/kh-base\""))
+            assertTrue(after.contains("\"@kinetick-labs/kh-web-app\""))
+            assertTrue(after.contains("\"@kinetick-labs/kh-client-ui-exec-host\""))
             // Dependencies remain installed so the user can re-enable without network.
             assertTrue(after.contains("\"dshmarket\": \"1.80.0\""))
             assertTrue(LastKnownGood.disableThirdPartyBundles(rootfs, pid = { 12345 }).isEmpty())

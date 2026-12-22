@@ -23,7 +23,7 @@ const _waiting = '启动失败，正在停止';
 const _tokenReason = '启动超时（180 秒未收到启动标记），请查看日志。';
 const _portReason = '已收到启动标记，但本机端口未就绪，请查看日志。';
 const _private = 'synthetic-private-token';
-const _execError = '/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address';
+const _execError = '/bin/sh: 1: exec: /usr/local/bin/kh: Bad address';
 
 RuntimeFailure _latest({FailureKind kind = FailureKind.startupFailed}) => RuntimeFailure(
   kind: kind,

@@ -7,15 +7,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DirectLaunchTest {
-    private val prefix = "echo \$\$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh "
-    private val command = prefix + "web --patch /etc/dsh-app/dsh-web.patch.yml --patch /opt/dsh-app/auth/auth.patch.yml --host 127.0.0.1 --port 3080 --no-open"
+    private val prefix = "echo \$\$ > /tmp/kh-web.pid; exec /usr/local/bin/kh "
+    private val command = prefix + "web --patch /etc/kh-app/kh-web.patch.yml --patch /opt/kh-app/auth/auth.patch.yml --host 127.0.0.1 --port 3080 --no-open"
 
     @Test fun webFlagsKeepOverlayOrderAndLiteralArguments() {
-        assertEquals(listOf("web", "--patch", "/etc/dsh-app/dsh-web.patch.yml", "--patch", "/opt/dsh-app/auth/auth.patch.yml", "--host", "127.0.0.1", "--port", "3080", "--no-open"), DirectLaunch.webArguments(command))
+        assertEquals(listOf("web", "--patch", "/etc/kh-app/kh-web.patch.yml", "--patch", "/opt/kh-app/auth/auth.patch.yml", "--host", "127.0.0.1", "--port", "3080", "--no-open"), DirectLaunch.webArguments(command))
     }
 
     @Test fun unknownShellSyntaxAndNetworkExposureFailClosed() {
-        for (bad in listOf(command + "; echo bad", command + " \$(id)", command.replace("127.0.0.1", "0.0.0.0"), command.replace("3080", "65536"), command + " --unknown", command.replace("dsh web", "dsh --profile safe"))) {
+        for (bad in listOf(command + "; echo bad", command + " \$(id)", command.replace("127.0.0.1", "0.0.0.0"), command.replace("3080", "65536"), command + " --unknown", command.replace("kh web", "dsh --profile safe"))) {
             assertThrows(IllegalArgumentException::class.java) { DirectLaunch.webArguments(bad) }
         }
     }
@@ -26,10 +26,10 @@ class DirectLaunchTest {
     }
 
     @Test fun prootNodeKeepsItsFlagsAndImportsTheDnsResolver() {
-        assertEquals("--dns-result-order=ipv4first --max-old-space-size=1536 --import=/opt/dsh-go/direct/proot-dns.mjs",
+        assertEquals("--dns-result-order=ipv4first --max-old-space-size=1536 --import=/opt/kh-go/direct/proot-dns.mjs",
             DirectLaunch.prootNodeOptions("--dns-result-order=ipv4first --max-old-space-size=1536"))
-        assertEquals("--import=/opt/dsh-go/direct/proot-dns.mjs", DirectLaunch.prootNodeOptions(""))
-        assertEquals("--import=/opt/dsh-go/direct/proot-dns.mjs", DirectLaunch.prootNodeOptions(null))
+        assertEquals("--import=/opt/kh-go/direct/proot-dns.mjs", DirectLaunch.prootNodeOptions(""))
+        assertEquals("--import=/opt/kh-go/direct/proot-dns.mjs", DirectLaunch.prootNodeOptions(null))
     }
 
     @Test fun bothAbisUseRootfsLoaders() {
@@ -40,9 +40,9 @@ class DirectLaunchTest {
 
     @Test fun nativeLibrarySearchUsesOnlyTheLockedRuntimePackages() {
         val x64 = DirectLaunch.libraryDirectories("x86_64")
-        assertEquals(listOf("opt/dsh/node_modules/@img/sharp-libvips-linux-x64/lib", "opt/dsh/node_modules/sherpa-onnx-linux-x64"), x64.takeLast(2))
+        assertEquals(listOf("opt/kh/node_modules/@img/sharp-libvips-linux-x64/lib", "opt/kh/node_modules/sherpa-onnx-linux-x64"), x64.takeLast(2))
         val arm64 = DirectLaunch.libraryDirectories("arm64-v8a")
-        assertEquals(listOf("opt/dsh/node_modules/@img/sharp-libvips-linux-arm64/lib", "opt/dsh/node_modules/sherpa-onnx-linux-arm64"), arm64.takeLast(2))
+        assertEquals(listOf("opt/kh/node_modules/@img/sharp-libvips-linux-arm64/lib", "opt/kh/node_modules/sherpa-onnx-linux-arm64"), arm64.takeLast(2))
         assertTrue((x64 + arm64).none { it.contains("profiles") || it.startsWith('/') })
         assertThrows(IllegalStateException::class.java) { DirectLaunch.libraryDirectories("unknown") }
     }
@@ -51,9 +51,9 @@ class DirectLaunchTest {
         val root = kotlin.io.path.createTempDirectory("direct-old").toFile()
         try {
             assertEquals("runtimeUpdateRequired", DirectLaunch.unavailable(root, "x86_64"))
-            File(root, "opt/dsh-go/direct").mkdirs()
+            File(root, "opt/kh-go/direct").mkdirs()
             File(root, DirectLaunch.PRELOAD).writeText("R1 fixture")
-            File(root, "opt/dsh-go/direct/dns.mjs").writeText("R1 fixture")
+            File(root, "opt/kh-go/direct/dns.mjs").writeText("R1 fixture")
             assertEquals("runtimeUpdateRequired", DirectLaunch.unavailable(root, "x86_64"))
         }
         finally { root.deleteRecursively() }
@@ -147,8 +147,8 @@ class DirectLaunchTest {
     @Test fun priorGeneratedConfigRetainsAliasForDefaultAndIsIdempotent() {
         val root = kotlin.io.path.createTempDirectory("direct-prior-alias").toFile()
         try {
-            File(root, "opt/dsh-app/direct").mkdirs()
-            File(root, "opt/dsh-app/direct/config.json").writeText("{\"schema\":2}")
+            File(root, "opt/kh-app/direct").mkdirs()
+            File(root, "opt/kh-app/direct/config.json").writeText("{\"schema\":2}")
             val argv = listOf("proot", "-b", "/dev", "/usr/bin/env", "-i", "/bin/sh", "-c", "exit 0")
             val once = DirectLaunch.prootArguments(root, argv, direct = false)
             assertTrue(once.contains(DirectLaunch.samePathBind(root)))
@@ -163,7 +163,7 @@ class DirectLaunchTest {
             File(other, "direct").mkdirs()
             File(other, "direct/config.json").writeText("{\"schema\":2}")
             File(root, "opt").mkdirs()
-            java.nio.file.Files.createSymbolicLink(File(root, "opt/dsh-app").toPath(), other.toPath())
+            java.nio.file.Files.createSymbolicLink(File(root, "opt/kh-app").toPath(), other.toPath())
             val argv = listOf("proot", "/usr/bin/env", "-i", "/bin/sh", "-c", "exit 0")
             assertEquals(argv, DirectLaunch.prootArguments(root, argv, direct = false))
         } finally { root.deleteRecursively() }
@@ -202,7 +202,7 @@ class DirectLaunchTest {
             row(11, 10), row(12, 11),
             row(20, marker = "/owned/root"), // detached Node/guest
             row(21, cwd = "/owned/root/root/project"), // env-cleared orphan
-            row(30, argv = listOf("/opt/node/bin/node", "dsh web")),
+            row(30, argv = listOf("/opt/node/bin/node", "kh web")),
             row(31, marker = "/owned/root-other", cwd = "/owned/root-other/root"),
         )
         assertEquals(listOf(10, 11, 12, 20, 21), RuntimeProcessOwnership.owned(rows, setOf("/owned/root"), 1).map { it.pid })
@@ -228,15 +228,15 @@ class DirectLaunchTest {
     @Test fun composedPerformanceBudgetReachesDirectNode() {
         val root = kotlin.io.path.createTempDirectory("direct-plan").toFile()
         try {
-            File(root, "opt/dsh-go/direct").mkdirs()
-            for (name in listOf("preload.mjs", "dns.mjs", "modules.mjs", "native-addons.json")) File(root, "opt/dsh-go/direct/$name").writeText("fixture")
+            File(root, "opt/kh-go/direct").mkdirs()
+            for (name in listOf("preload.mjs", "dns.mjs", "modules.mjs", "native-addons.json")) File(root, "opt/kh-go/direct/$name").writeText("fixture")
             for (path in listOf(DirectLaunch.loaderPath("x86_64"), "opt/node/bin/node")) {
                 File(root, path).apply { parentFile.mkdirs(); writeText("fixture"); assertTrue(setExecutable(true, true)) }
             }
             val elf = ByteArray(120)
             elf[0] = 0x7f; elf[1] = 69; elf[2] = 76; elf[3] = 70; elf[4] = 2; elf[5] = 1
             ByteBuffer.wrap(elf).order(ByteOrder.LITTLE_ENDIAN).putLong(32, 64).putShort(54, 56).putShort(56, 1).putInt(64, 1)
-            File(root, "opt/dsh/node_modules/@vscode/ripgrep-linux-x64/bin/rg").apply { parentFile.mkdirs(); writeBytes(elf) }
+            File(root, "opt/kh/node_modules/@vscode/ripgrep-linux-x64/bin/rg").apply { parentFile.mkdirs(); writeBytes(elf) }
             val path = root.canonicalPath
             val argv = listOf("/native/libproot.so", "--rootfs=$path", "-b", "$path:$path", "/usr/bin/env", "-i",
                 "HOME=/root", "PATH=/usr/local/bin:/usr/bin:/bin", "NODE_OPTIONS=--dns-result-order=ipv4first",

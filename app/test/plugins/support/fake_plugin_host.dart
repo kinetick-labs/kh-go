@@ -235,7 +235,7 @@ Map<String, Object?> bundleJson(
 
 final sampleBundles = <Object?>[
   bundleJson(
-    '@deepseek-ai/dsh-base',
+    '@kinetick-labs/kh-base',
     version: '0.2.1-rc.2',
     installed: false,
     removable: false,
@@ -245,7 +245,7 @@ final sampleBundles = <Object?>[
   bundleJson('dsh-approval-gate', version: '0.3.0', description: '危险命令二次确认'),
   bundleJson('broken-thing', version: null, error: {'code': 'not-bundle'}, removable: true),
   bundleJson(
-    '@deepseek-ai/dsh-experimental-session-search',
+    '@kinetick-labs/kh-experimental-session-search',
     version: '0.2.1-rc.2',
     official: true,
     optional: true,

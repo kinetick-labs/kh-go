@@ -157,7 +157,7 @@ void main() {
     await until(() => lastText()?.contains('comfortable') ?? false);
   });
 
-  test('no skill: guesses ~/.dsh from \$HOME and says the skill is missing', () async {
+  test('no skill: guesses ~/.kh from \$HOME and says the skill is missing', () async {
     host.skillPath = null;
     start();
     await until(() => reads.isNotEmpty);

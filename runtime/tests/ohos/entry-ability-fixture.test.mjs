@@ -18,10 +18,10 @@ test('unknown named Entry export is rejected in source and at the stub boundary'
 });
 test('explicit real target override remains lazy and preserves its module identity', () => {
   let loads = 0;
-  const actual = { default: class ActualUsage {} };
-  const resolve = createEntryAbilityImports({ '../plugins/UsagePlugin': () => { loads++; return actual; } });
+  const actual = { default: class ActualPlugin {} };
+  const resolve = createEntryAbilityImports({ '../plugins/PastePlugin': () => { loads++; return actual; } });
   assert.equal(loads, 0);
-  assert.strictEqual(resolve('../plugins/UsagePlugin'), actual);
+  assert.strictEqual(resolve('../plugins/PastePlugin'), actual);
   assert.equal(loads, 1);
   assert.throws(() => createEntryAbilityImports({ '../plugins/UnknownPlugin': () => actual }), /Unregistered EntryAbility override/);
 });

@@ -65,7 +65,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   final notStopped = isA<PlatformException>().having((e) => e.code, 'code', 'runtime_not_stopped');
-  const paths = ['/root/.dsh/.env'];
+  const paths = ['/root/.kh/.env'];
 
   ({ProviderContainer container, _Runtime runtime, List<String> order}) harness(
     RuntimePhase phase, {

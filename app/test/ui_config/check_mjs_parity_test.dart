@@ -88,7 +88,7 @@ void main() {
       expect(r3.exitCode, 3);
     }, skip: skip);
 
-    test('finds ui.json from where the skill is installed, or from DSH_HOME', () async {
+    test('finds ui.json from where the skill is installed, or from KH_HOME', () async {
       final home = Directory.systemTemp.createTempSync('ui-check-home-');
       addTearDown(() => home.deleteSync(recursive: true));
       final scripts = Directory('${home.path}/skills/dsh-go-ui/scripts')..createSync(recursive: true);
@@ -97,7 +97,7 @@ void main() {
       Directory('${home.path}/dsh-go').createSync();
       File('${home.path}/dsh-go/ui.json').writeAsStringSync('{"version": 1, "hide": ["whaleTail"]}');
 
-      final env = {...Platform.environment}..remove('DSH_HOME');
+      final env = {...Platform.environment}..remove('KH_HOME');
       final installed = await Process.run(
         node!,
         ['${scripts.path}/check.mjs', '--json'],
@@ -107,7 +107,7 @@ void main() {
       expect(installed.exitCode, 0, reason: '${installed.stderr}');
       expect((jsonDecode(installed.stdout as String) as Map)['file'], '${home.path}/dsh-go/ui.json');
 
-      final viaEnv = await run(['--json'], env: {'DSH_HOME': home.path});
+      final viaEnv = await run(['--json'], env: {'KH_HOME': home.path});
       expect((jsonDecode(viaEnv.stdout as String) as Map)['applied'], 1);
     }, skip: skip);
   });

@@ -20,21 +20,21 @@ void main() {
     addTearDown(() => dir.delete(recursive: true));
     SharedPreferences.setMockInitialValues({});
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    const usageChannel = MethodChannel('dsh/usage');
+    const deviceChannel = MethodChannel('dsh/diagnostics');
     const installerChannel = MethodChannel('dsh/update');
-    final usageCalls = <String>[];
+    final deviceCalls = <String>[];
     final installerCalls = <String>[];
-    messenger.setMockMethodCallHandler(usageChannel, (call) async {
-      usageCalls.add(call.method);
-      if (call.method != 'device') throw MissingPluginException('only bundle device facts are provided');
-      return <String, Object>{'versionName': '1.1.0', 'versionCode': 9, 'sdk': 26, 'abi': 'arm64-v8a'};
+    messenger.setMockMethodCallHandler(deviceChannel, (call) async {
+      deviceCalls.add(call.method);
+      if (call.method != 'info') throw MissingPluginException('only bundle device facts are provided');
+      return <String, Object>{'app': <String, Object>{'versionName': '1.1.0', 'versionCode': 9}};
     });
     messenger.setMockMethodCallHandler(installerChannel, (call) async {
       installerCalls.add(call.method);
       throw MissingPluginException('OH has no APK installer');
     });
     addTearDown(() {
-      messenger.setMockMethodCallHandler(usageChannel, null);
+      messenger.setMockMethodCallHandler(deviceChannel, null);
       messenger.setMockMethodCallHandler(installerChannel, null);
     });
 
@@ -72,7 +72,7 @@ void main() {
     expect(state.asset, isNull);
     expect(state.patch, isNull);
     expect(state.downloadSize, isNull);
-    expect(usageCalls, ['device']);
+    expect(deviceCalls, ['info']);
     expect(installerCalls, isEmpty);
     expect(http.urls, [feed]);
 

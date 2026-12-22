@@ -161,7 +161,7 @@ internal object ManagedSkillInstaller {
             }
             if (!managed(request.files.getValue("SKILL.md"))) return ManagedSkillOutcome(reason = "invalid")
             checkCurrent()
-            val home = File(root, "root/.dsh")
+            val home = File(root, "root/.kh")
             if (!home.isDirectory) return ManagedSkillOutcome("noHome")
             val dir = File(home, "skills/${request.name}")
             val rootPath = root.canonicalFile.toPath()

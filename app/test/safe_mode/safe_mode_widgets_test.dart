@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('failure card: entering safe mode offers to move home-level files aside', (tester) async {
     bridge = FakeBridge(
-      hazards: const [SafeHazard(path: '/root/.dsh/.env', kind: 'homeEnv', detail: '设置了 NODE_OPTIONS，DSH 会拒绝启动。')],
+      hazards: const [SafeHazard(path: '/root/.kh/.env', kind: 'homeEnv', detail: '设置了 NODE_OPTIONS，DSH 会拒绝启动。')],
     );
     await pump(tester, page(const EngineFailureCard()), failedStatus());
     // No useful LKG: safe mode is the primary action.
@@ -108,11 +108,11 @@ void main() {
     await tester.tap(find.text('进入安全模式'));
     await tester.pumpAndSettle();
     expect(find.text('先移开这些文件？'), findsOneWidget);
-    expect(find.text('/root/.dsh/.env'), findsOneWidget);
+    expect(find.text('/root/.kh/.env'), findsOneWidget);
     await tester.tap(find.text('移开并启动'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
-      ['/root/.dsh/.env'],
+      ['/root/.kh/.env'],
     ]);
     expect(runtime.starts, ['safe']);
   });
@@ -121,7 +121,7 @@ void main() {
     bridge = FakeBridge(
       lkg: lkgUseful,
       hazards: const [
-        SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
+        SafeHazard(path: '/root/.kh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
       ],
     );
     await pump(tester, page(const SafeModeCard()), safeStatus());
@@ -137,7 +137,7 @@ void main() {
     await tester.tap(find.text('移开补丁'));
     await tester.pumpAndSettle();
     expect(bridge.moved, [
-      ['/root/.dsh/cordis.patch.yml'],
+      ['/root/.kh/cordis.patch.yml'],
     ]);
     expect(runtime.starts, ['safe']);
   });
@@ -234,7 +234,7 @@ void main() {
         bridge = FakeBridge(
           lkg: lkgUseful,
           hazards: const [
-            SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
+            SafeHazard(path: '/root/.kh/cordis.patch.yml', kind: 'homePatch', detail: '全局补丁文件：对所有配置（包括安全模式）都生效。'),
           ],
         );
         return overrides(safeStatus());

@@ -90,7 +90,7 @@ object CrashClassifier {
     private val NO_SPACE = Regex("ENOSPC|No space left on device")
     // Fixed executable and shell prefix: a plugin's generic error is not launch evidence.
     private val EXEC_FAILED = Regex(
-        "^(?:/bin/)?(?:sh|bash|dash): (?:[0-9]+: )?exec: /usr/local/bin/dsh: " +
+        "^(?:/bin/)?(?:sh|bash|dash): (?:[0-9]+: )?exec: /usr/local/bin/kh: " +
             "(?:Bad address|Exec format error|Permission denied|not found|Function not implemented|Operation not permitted)$",
     )
     // The first guest command failed before env or DSH could run; this is not an Android kill.
@@ -103,10 +103,10 @@ object CrashClassifier {
     private const val PROOT_ASSERT_FAILED =
         "./tracee/event.c:704: int handle_tracee_event(Tracee *, int): assertion \"IS_IN_SYSENTER(tracee)\" failed"
     private val DIRECT_FAILED = listOf(
-        Regex("^\\[dsh-app-direct] launch failed: .+"),
+        Regex("^\\[kh-app-direct] launch failed: .+"),
         Regex("^/.*/opt/node/bin/node: (?:error while loading shared libraries: .+|.+: version [`'].+['`] not found.*)$"),
         Regex("^/.*/ld-linux[^/: ]+\\.so(?:\\.[0-9]+)?: (?:cannot open shared object file|failed to map segment|invalid ELF header|ELF load command|cannot execute).*$"),
-        Regex("^Error \\[ERR_MODULE_NOT_FOUND]: Cannot find module ['\"].*/opt/dsh-go/direct/(?:preload|dns|paths|processes|modules)\\.mjs['\"].*$"),
+        Regex("^Error \\[ERR_MODULE_NOT_FOUND]: Cannot find module ['\"].*/opt/kh-go/direct/(?:preload|dns|paths|processes|modules)\\.mjs['\"].*$"),
         Regex("^DshDirectModuleIdentityError: this file needs compatible launch; stop the engine and turn off Direct engine$"),
     )
     /**
@@ -144,7 +144,7 @@ object CrashClassifier {
     fun isProotCompatibilityFailure(failure: RunFailure, tail: List<String>): Boolean =
         failure.kind == FailureKind.LAUNCH_FAILED && failure.exitCode == 126 &&
             "sh: 0: getcwd() failed: Function not implemented" in tail &&
-            "/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address" in tail
+            "/bin/sh: 1: exec: /usr/local/bin/kh: Bad address" in tail
 
     fun redact(line: String): String = TOKEN.replace(line) { "${it.groupValues[1]}=•••" }
 

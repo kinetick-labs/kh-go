@@ -1,4 +1,4 @@
-import { SandboxProvider } from '@deepseek-ai/dsh-sandbox';
+import { SandboxProvider } from '@kinetick-labs/kh-sandbox';
 
 // 保留 dsh-bash-sandbox 与 tool-bash 原有的逐调用 policy 和审批流程。
 export default class OhSandboxProvider extends SandboxProvider {

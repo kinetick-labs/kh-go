@@ -8,12 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SpeechGuestTest {
-    private val launch = "echo $$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --patch /etc/dsh-app/dsh-web.patch.yml --host 127.0.0.1 --port 3080 --no-open"
+    private val launch = "echo $$ > /tmp/kh-web.pid; exec /usr/local/bin/kh web --patch /etc/kh-app/kh-web.patch.yml --host 127.0.0.1 --port 3080 --no-open"
 
     @Test fun addsTheOverlayRightAfterTheAppsOwnPatch() {
         assertEquals(
-            "echo $$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --patch /etc/dsh-app/dsh-web.patch.yml " +
-                "--patch /opt/dsh-app/speech.patch.yml --host 127.0.0.1 --port 3080 --no-open",
+            "echo $$ > /tmp/kh-web.pid; exec /usr/local/bin/kh web --patch /etc/kh-app/kh-web.patch.yml " +
+                "--patch /opt/kh-app/speech.patch.yml --host 127.0.0.1 --port 3080 --no-open",
             SpeechGuest.launchArg(launch),
         )
     }
@@ -22,14 +22,14 @@ class SpeechGuestTest {
         // Message search and the auth bridge come first (DshProcess order); this one is appended after the web patch.
         val searched = SessionSearchGuest.launchArg(launch)!!
         val both = SpeechGuest.launchArg(searched)!!
-        assertTrue(both.contains("--patch /opt/dsh-app/search.patch.yml"))
-        assertTrue(both.contains("--patch /opt/dsh-app/speech.patch.yml"))
+        assertTrue(both.contains("--patch /opt/kh-app/search.patch.yml"))
+        assertTrue(both.contains("--patch /opt/kh-app/speech.patch.yml"))
         assertEquals(1, Regex("speech\\.patch\\.yml").findAll(both).count())
     }
 
     @Test fun leavesOtherArgumentsAndSafeModeAlone() {
         assertNull(SpeechGuest.launchArg("/usr/bin/env"))
-        assertNull(SpeechGuest.launchArg("exec /usr/local/bin/dsh web --profile safe --port 1"))
+        assertNull(SpeechGuest.launchArg("exec /usr/local/bin/kh web --profile safe --port 1"))
     }
 
     @Test fun overlayTargetsTheRecognizerAndKeepsItsDataRoot() {
@@ -50,7 +50,7 @@ class SpeechGuestTest {
             file.writeText("stale")
             assertTrue(SpeechGuest.writeFiles(root))
             assertEquals(SpeechGuest.PATCH_YAML, file.readText())
-            assertFalse(root.resolve("opt/dsh-app").listFiles()!!.any { it.name.endsWith(".tmp") })
+            assertFalse(root.resolve("opt/kh-app").listFiles()!!.any { it.name.endsWith(".tmp") })
         } finally {
             root.deleteRecursively()
         }

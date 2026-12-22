@@ -30,7 +30,7 @@ class RealHost {
   static LocalHostPlace placeIn(Directory home, {List<String> onPath = const []}) => LocalHostPlace(
     home: home,
     environment: {
-      'DSH_HOME': '${home.path}/no-dsh',
+      'KH_HOME': '${home.path}/no-dsh',
       'PATH': [
         File('${Process.runSync('node', ['-p', 'process.execPath']).stdout}'.trim()).parent.path,
         ...onPath,

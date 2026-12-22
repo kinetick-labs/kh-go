@@ -2,7 +2,7 @@
 // ship in assets/skills/dsh-go-ui/ (flat; manifest.json maps each to its place
 // in the skill folder).
 //
-// - On-device engine: written into `$DSH_HOME/skills/dsh-go-ui/` each time the
+// - On-device engine: written into `$KH_HOME/skills/dsh-go-ui/` each time the
 //   engine comes up. DSH watches that root, so the skill appears without a
 //   restart. The app keeps the folder current while SKILL.md carries the
 //   managed line (a YAML comment inside the front matter — DSH only reads a
@@ -43,7 +43,7 @@ const pluginSkillName = 'dsh-go-plugin';
 const guideSkillName = 'dsh-go-guide';
 
 /// The fourth: troubleshooting and bug-report playbook. Reads the diagnostics
-/// snapshot the app writes into the engine (`$DSH_HOME/dsh-app/diagnostics.md`)
+/// snapshot the app writes into the engine (`$KH_HOME/dsh-app/diagnostics.md`)
 /// and turns a symptom into a redacted environment summary / issue draft.
 const supportSkillName = 'dsh-go-support';
 
@@ -77,7 +77,7 @@ class UiSkillBundle {
 
   final Map<String, String> files;
 
-  /// The skill's folder name under `$DSH_HOME/skills/`.
+  /// The skill's folder name under `$KH_HOME/skills/`.
   final String name;
 
   String get skillMd => files['SKILL.md'] ?? '';
@@ -139,13 +139,13 @@ enum UiSkillInstallResult {
   noHome,
 }
 
-/// Writes [bundle] into `<rootfs>/root/.dsh/skills/<bundle.name>/`. Files are
+/// Writes [bundle] into `<rootfs>/root/.kh/skills/<bundle.name>/`. Files are
 /// replaced atomically and only when their text differs. This synchronous IO
 /// reference helper requires exclusive ownership of [rootfs]. The running
 /// Android engine's auto-installer uses the native serialized transaction;
 /// this is never a fallback around that runtime lifecycle boundary.
 Future<UiSkillInstallResult> installUiSkill(Directory rootfs, UiSkillBundle bundle) async {
-  final home = Directory('${rootfs.path}/root/.dsh');
+  final home = Directory('${rootfs.path}/root/.kh');
   if (!home.existsSync()) return UiSkillInstallResult.noHome;
   final dir = Directory('${home.path}/skills/${bundle.name}');
   final skillFile = File('${dir.path}/SKILL.md');
@@ -390,13 +390,13 @@ abstract interface class UiSkillRemoteInstaller {
 final uiSkillRemoteInstallerProvider = Provider<UiSkillRemoteInstaller?>((ref) => null);
 
 /// A POSIX `sh` script that writes [bundle] to
-/// `${DSH_HOME:-$HOME/.dsh}/skills/dsh-go-ui/` (leaving a folder the person
+/// `${KH_HOME:-$HOME/.kh}/skills/dsh-go-ui/` (leaving a folder the person
 /// took over alone) and prints `DSHAPP skill=installed` or
 /// `DSHAPP skill=user-owned`.
 String uiSkillShellScript(UiSkillBundle bundle) {
   final out = StringBuffer()
     ..writeln('set -e')
-    ..writeln('d="\${DSH_HOME:-\$HOME/.dsh}/skills/${bundle.name}"')
+    ..writeln('d="\${KH_HOME:-\$HOME/.kh}/skills/${bundle.name}"')
     ..writeln(
       'if [ -f "\$d/SKILL.md" ] && ! grep -q \'^ *$uiSkillManagedMarker\' "\$d/SKILL.md"; then '
       "echo 'DSHAPP skill=user-owned'; exit 0; fi",
@@ -433,7 +433,7 @@ String uiSkillInstallPrompt(UiSkillBundle bundle) {
     ..writeln(appL10n.shellSkillInstallDirectory(uiSkillName))
     ..writeln(appL10n.shellSkillInstallFiles)
     ..writeln(
-      appL10n.shellSkillInstallCheck('`node "\${DSH_HOME:-\$HOME/.dsh}/skills/$uiSkillName/scripts/check.mjs"`'),
+      appL10n.shellSkillInstallCheck('`node "\${KH_HOME:-\$HOME/.kh}/skills/$uiSkillName/scripts/check.mjs"`'),
     )
     ..writeln(appL10n.shellSkillInstallConfirm);
   for (final path in const ['SKILL.md', 'schema.json', 'scripts/check.mjs']) {

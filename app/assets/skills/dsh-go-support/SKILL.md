@@ -1,7 +1,7 @@
 ---
 # dsh-go:managed — the dsh-go app keeps this skill up to date; delete this line to keep your own edits.
 name: dsh-go-support
-description: dsh-go 手机 App 的排障与反馈：读 App 写好的本机诊断（路径见 AGENTS.md 的「本机诊断」一节，通常是 `$DSH_HOME/dsh-app/diagnostics.md`）、按症状清单定位、生成脱敏的环境摘要和 issue 草稿。用户说卡顿、发热、耗电、连不上、闪退、更新装不上、插件不生效、手机操控失败，或要反馈 bug 时，先加载它。Diagnose and report dsh-go problems from the on-device diagnostics snapshot.
+description: dsh-go 手机 App 的排障与反馈：读 App 写好的本机诊断（路径见 AGENTS.md 的「本机诊断」一节，通常是 `$KH_HOME/dsh-app/diagnostics.md`）、按症状清单定位、生成脱敏的环境摘要和 issue 草稿。用户说卡顿、发热、耗电、连不上、闪退、更新装不上、插件不生效、手机操控失败，或要反馈 bug 时，先加载它。Diagnose and report dsh-go problems from the on-device diagnostics snapshot.
 whenToUse: The person reports a problem with DSH Go (lag, heat, battery, connection, crash, update, plugin, phone control) or asks to file an issue. Not for changing the app's UI (dsh-go-ui) or writing a plugin (dsh-go-plugin).
 ---
 
@@ -13,8 +13,8 @@ whenToUse: The person reports a problem with DSH Go (lag, heat, battery, connect
 
 ```sh
 # 使用可用的文件读取工具读取以下路径（不要输出整份诊断到外部）：
-# $DSH_HOME/dsh-app/diagnostics.md        自动环境快照
-# $DSH_HOME/dsh-app/diagnostics-manual.md 用户主动发布的报告（存在时优先核对）
+# $KH_HOME/dsh-app/diagnostics.md        自动环境快照
+# $KH_HOME/dsh-app/diagnostics-manual.md 用户主动发布的报告（存在时优先核对）
 # direct 启动时路径带 rootfs 前缀，以 AGENTS.md 为准
 ```
 
@@ -54,7 +54,7 @@ App 捕获的完整错误信息仍是本进程内有限的内存记录；新版�
 
 ### 连不上远程 / 一直"重新连接中"
 - 先确认：主机端和手机端登录同一个账号；主机端插件在跑（`/remote status` 在主机侧看）。
-- 主机端**同时开两个 TUI/两个 dsh 实例共用同一个 `DSH_HOME`** 会互相顶掉连接（插件会暂停自动重连）——这是最常见的"手机在线但连不上"。让用户只留一个实例，或给第二个单独的 `DSH_HOME`。
+- 主机端**同时开两个 TUI/两个 dsh 实例共用同一个 `KH_HOME`** 会互相顶掉连接（插件会暂停自动重连）——这是最常见的"手机在线但连不上"。让用户只留一个实例，或给第二个单独的 `KH_HOME`。
 - 局域网/P2P 不通会回落 TURN/Relay，延迟高但能连；诊断看 `连接`。
 - 需要主机日志，让用户在主机上导出或粘贴相关几行；不要在手机端猜。
 

@@ -22,13 +22,13 @@ sealed class DshWebAccess {
   const DshWebAccess();
 }
 
-/// 本机: the on-device engine's `dsh web` ([LocalWebScreen] handles a
+/// 本机: the on-device engine's `kh web` ([LocalWebScreen] handles a
 /// stopped engine itself).
 final class LocalDshWeb extends DshWebAccess {
   const LocalDshWeb();
 }
 
-/// An SSH host: the remote `dsh web` through the app's local forward.
+/// An SSH host: the remote `kh web` through the app's local forward.
 ///
 /// DSH's browser fence accepts any loopback Host, so the WebView can talk to
 /// `127.0.0.1:<forward port>` directly; the launch token logs it in.

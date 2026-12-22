@@ -1,5 +1,5 @@
 // Plugin private lightweight KV storage (`ctx.dshGo.storage`): global + per-session JSON files
-// stored under $DSH_HOME/dsh-go/plugin-storage/<safe-pkg>/, physically isolated from plugin-config.
+// stored under $KH_HOME/dsh-go/plugin-storage/<safe-pkg>/, physically isolated from plugin-config.
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, readdir, readFile, rename, rm, stat, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -137,7 +137,7 @@ export class PluginStorage {
 
   baseDir() {
     if (this.rootDir) return this.rootDir;
-    const home = process.env.DSH_HOME?.trim() || join(homedir(), ".dsh");
+    const home = process.env.KH_HOME?.trim() || join(homedir(), ".dsh");
     return join(home, "dsh-go", "plugin-storage");
   }
 

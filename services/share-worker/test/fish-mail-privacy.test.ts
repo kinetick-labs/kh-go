@@ -25,11 +25,10 @@ it('keeps fish mail bytes out of errors, quota requests, diagnostics and analyti
       } }),
     } as unknown as DurableObjectNamespace;
   }
-  const limiter = new FakeLimiter(), usageV4 = new FakeDataset();
+  const limiter = new FakeLimiter();
   const ctx = makeCtx();
   const f = makeEnv({
     FISH_MAIL_LIMIT: limiter,
-    USAGE_V4: usageV4 as unknown as AnalyticsEngineDataset,
     FISH_MAIL_QUOTA: binding(quotaNames, quotaRequests, async () => new Response(null, { status: 204 })),
     BLIND_MAILBOX: binding(boxNames, boxRequests, async req => {
       if (fail) throw new Error('storage unavailable: ' + await req.text());
@@ -72,7 +71,7 @@ it('keeps fish mail bytes out of errors, quota requests, diagnostics and analyti
   expect(logs[1]).toHaveBeenCalledWith('fish mailbox failed', {
     method: 'POST', action: 'mail', stage: 'mailbox', category: 'runtime',
   });
-  expect([f.downloads, f.checks, f.usage, usageV4].flatMap(dataset => dataset.points)).toEqual([]);
+  expect([f.downloads, f.checks].flatMap(dataset => dataset.points)).toEqual([]);
 });
 
 it.each([

@@ -1,5 +1,5 @@
-import { WorkingDirectoryService as NativeWorkingDirectory } from '/opt/dsh/node_modules/@deepseek-ai/dsh-working-directory/lib/index.js';
-export { WorkingDirectoryError } from '/opt/dsh/node_modules/@deepseek-ai/dsh-working-directory/lib/index.js';
+import { WorkingDirectoryService as NativeWorkingDirectory } from '/opt/kh/node_modules/@kinetick-labs/kh-working-directory/lib/index.js';
+export { WorkingDirectoryError } from '/opt/kh/node_modules/@kinetick-labs/kh-working-directory/lib/index.js';
 
 export class WorkingDirectoryService extends NativeWorkingDirectory {
   get(session) {

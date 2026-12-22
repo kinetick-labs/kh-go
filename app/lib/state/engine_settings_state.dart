@@ -1006,7 +1006,7 @@ InventoryStatus inventoryStatus({required bool enabled, String? fiberPhase, bool
   };
 }
 
-/// `@deepseek-ai/dsh-web-app` → `web-app`; `cordis-plugin-timer` → `timer`.
+/// `@kinetick-labs/kh-web-app` → `web-app`; `cordis-plugin-timer` → `timer`.
 String shortModuleName(String name) {
   var short = name;
   final slash = short.lastIndexOf('/');
@@ -1022,12 +1022,12 @@ String shortModuleName(String name) {
 
 /// The bundles the app's own pages name in words.
 Map<String, String> get _bundleNames => {
-  '@deepseek-ai/dsh-base': appL10n.stateBundleBuiltIn,
-  '@deepseek-ai/dsh-web-app': appL10n.commonWeb,
-  '@deepseek-ai/dsh-sdk-minimal': 'SDK',
-  '@deepseek-ai/dsh-sdk-app': 'SDK',
-  '@deepseek-ai/dsh-headless': appL10n.stateBundleHeadless,
-  '@deepseek-ai/dsh-acp-app': 'ACP',
+  '@kinetick-labs/kh-base': appL10n.stateBundleBuiltIn,
+  '@kinetick-labs/kh-web-app': appL10n.commonWeb,
+  '@kinetick-labs/kh-sdk-minimal': 'SDK',
+  '@kinetick-labs/kh-sdk-app': 'SDK',
+  '@kinetick-labs/kh-headless': appL10n.stateBundleHeadless,
+  '@kinetick-labs/kh-acp-app': 'ACP',
 };
 
 /// One inventory row with where it came from.

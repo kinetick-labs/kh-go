@@ -917,7 +917,7 @@
     },
     {
       "entryId": "web-startup",
-      "package": "@deepseek-ai/dsh-web-app",
+      "package": "@kinetick-labs/kh-web-app",
       "label": "web-startup",
       "state": "unsupported",
       "configurable": false,
@@ -932,7 +932,7 @@
     },
     {
       "entryId": "web-runtime",
-      "package": "@deepseek-ai/dsh-web-app",
+      "package": "@kinetick-labs/kh-web-app",
       "label": "web-runtime",
       "state": "active",
       "configurable": true
@@ -1467,9 +1467,9 @@
       "reason": "no-schema"
     },
     {
-      "entryId": "dsh-app-auth",
+      "entryId": "kh-app-auth",
       "package": null,
-      "label": "dsh-app-auth",
+      "label": "kh-app-auth",
       "state": "unsupported",
       "configurable": false,
       "reason": "no-schema"

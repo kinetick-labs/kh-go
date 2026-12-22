@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { createToolResultMessage } from '@deepseek-ai/dsh-llm';
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session';
+import { createToolResultMessage } from '@kinetick-labs/kh-llm';
+import { SESSION_FORMAT_VERSION } from '@kinetick-labs/kh-session';
 import { ActiveBudgetClock } from './budget.mjs';
 import { recoverySessionData } from './recovery-format.mjs';
 import { readNativeHost, validateHostSnapshot, nativeAllows } from './native-host.mjs';

@@ -215,20 +215,20 @@ void main() {
     test('bundle groups', () {
       final groups = {for (final b in sampleBundles.map(PluginBundle.fromJson)) b.name: bundleGroup(b)};
       expect(groups, {
-        '@deepseek-ai/dsh-base': BundleGroup.hidden,
+        '@kinetick-labs/kh-base': BundleGroup.hidden,
         'dsh-approval-gate': BundleGroup.installed,
         'broken-thing': BundleGroup.installed,
-        '@deepseek-ai/dsh-experimental-session-search': BundleGroup.official,
+        '@kinetick-labs/kh-experimental-session-search': BundleGroup.official,
       });
       final onDemand = PluginBundle.fromJson(
         bundleJson(
-          '@deepseek-ai/dsh-subagent-codex',
+          '@kinetick-labs/kh-subagent-codex',
           official: true,
           installed: false,
           enabled: false,
           removable: false,
           availability: 'missing',
-          installTarget: {'spec': '@deepseek-ai/dsh-subagent-codex@0.2.1-rc.2', 'version': '0.2.1-rc.2'},
+          installTarget: {'spec': '@kinetick-labs/kh-subagent-codex@0.2.1-rc.2', 'version': '0.2.1-rc.2'},
         ),
       );
       expect(bundleGroup(onDemand), BundleGroup.onDemand);

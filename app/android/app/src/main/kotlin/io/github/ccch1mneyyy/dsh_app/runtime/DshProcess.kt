@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /**
- * Runs `dsh web` through proot, the optional direct glibc planner or the optional
+ * Runs `kh web` through proot, the optional direct glibc planner or the optional
  * tawcroot launcher, using the same composed manifest configuration. Reports ready
  * after the token and socket.
  */
@@ -111,7 +111,7 @@ class DshProcess(
         launchDiagnostics.selected(if (tawc) "tawcroot" else if (direct) "direct" else "proot", directFallbackReason)
         check(!cleanup.ownedRemaining) { "runtime cleanup incomplete; stop the engine and retry" }
         if (!cleanup.complete) listener.onLog("[dsh-app] starting with incomplete process observation; no captured runtime identities remain", "system")
-        val pidFile = File(rootfs, "tmp/dsh-web.pid")
+        val pidFile = File(rootfs, "tmp/kh-web.pid")
         pidFile.delete() // also removes a stale/dangling symlink; never reuse a previous run's PID
         check(!java.nio.file.Files.exists(pidFile.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)) { "cannot remove stale runtime pid file" }
         port = pickPort()
@@ -135,9 +135,6 @@ class DshProcess(
         val allBinds = binds.filterNot { expand(it) == sameBind }.distinct()
         // PRoot's Node resolves through glibc, which fails A with a refused AAAA (#152): add Direct's resolver.
         val effectiveGuestEnv = guestEnv + ("DSH_GO_RUNTIME_ROOT" to rootfs.canonicalPath) +
-            // KH Go: force the kill switches last, so no user/profile env can turn telemetry back on.
-            ("DSH_TELEMETRY_DISABLED" to "1") +
-            ("DSH_TELEMETRY_MODE" to "DISABLED") +
             listOfNotNull(if (direct) null else "NODE_OPTIONS" to DirectLaunch.prootNodeOptions(guestEnv["NODE_OPTIONS"]))
         var guestEnvPlaced = false
         check(manifest.launchArgv.isNotEmpty()) { "runtime manifest has no launch.argv" }
@@ -161,7 +158,7 @@ class DshProcess(
             } else {
                 val selected = SafeMode.profileArg(arg, safe)
                 if (selected != null) profileSelected = true
-                // Phone control: add its --patch overlay to `dsh web` (never in safe mode).
+                // Phone control: add its --patch overlay to `kh web` (never in safe mode).
                 val withPhone = if (phone && !safe && !phoneMounted) PhoneGuest.launchArg(selected ?: arg) else null
                 if (withPhone != null) phoneMounted = true
                 val withSearch = if (searchPending) SessionSearchGuest.launchArg(withPhone ?: selected ?: arg) else null
@@ -173,7 +170,7 @@ class DshProcess(
                 argv += expand(withSpeech ?: withAuth ?: withSearch ?: withPhone ?: selected ?: arg)
             }
         }
-        check(!safe || profileSelected) { "safe mode: this runtime's launch command has no `dsh web` to replace" }
+        check(!safe || profileSelected) { "safe mode: this runtime's launch command has no `kh web` to replace" }
 
         val builder = ProcessBuilder(argv).directory(context.filesDir)
         val env = builder.environment()
@@ -383,14 +380,14 @@ class DshProcess(
         return !p.isAlive
     }
 
-    /** Guest `dsh web` identity, retained through the final pre-signal PID-reuse check. */
+    /** Guest `kh web` identity, retained through the final pre-signal PID-reuse check. */
     @Synchronized private fun guestRecord(): RuntimeProcessRecord? = synchronized(cleanupState) {
         captureGuestRecord()
     }
 
     private fun captureGuestRecord(): RuntimeProcessRecord? {
         return try {
-            val pid = File(rootfs, "tmp/dsh-web.pid").takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull() ?: return null
+            val pid = File(rootfs, "tmp/kh-web.pid").takeIf { it.isFile }?.readText()?.trim()?.toIntOrNull() ?: return null
             val records = processSnapshot().records
             val owned = RuntimeProcessOwnership.owned(records, setOf(rootfs.absolutePath, rootfs.canonicalPath), AndroidProcess.myPid())
             owned.forEach { cleanupKnown[it.pid] = it.started }

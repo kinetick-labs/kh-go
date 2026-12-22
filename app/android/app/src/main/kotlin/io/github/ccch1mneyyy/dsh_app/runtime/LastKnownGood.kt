@@ -83,7 +83,7 @@ data class LkgPlan(
 object LastKnownGood {
     class Record(val at: Long, val snapshot: ProfileSnapshot)
 
-    fun webDir(rootfs: File): File = File(rootfs, "root/.dsh/profiles/web")
+    fun webDir(rootfs: File): File = File(rootfs, "root/.kh/profiles/web")
 
     /** The main profile as it is now; null before DSH has created it. */
     fun read(rootfs: File): ProfileSnapshot? {
@@ -96,7 +96,7 @@ object LastKnownGood {
     // locks, replacements and deletions still belong to the original profile name.
     private fun profileSource(rootfs: File, name: String): File? =
         File(webDir(rootfs), name).takeIf { it.isFile }
-            ?: io.github.ccch1mneyyy.dsh_app.files.GuestFiles.resolve(rootfs, "/root/.dsh/profiles/web/$name", PhoneStorage.GUEST_PATH)
+            ?: io.github.ccch1mneyyy.dsh_app.files.GuestFiles.resolve(rootfs, "/root/.kh/profiles/web/$name", PhoneStorage.GUEST_PATH)
 
     /**
      * What a normal run booted with, fixed when it reports ready: [atLaunch], or on a first boot
@@ -120,7 +120,7 @@ object LastKnownGood {
     }
 
     private fun parse(json: JSONObject, dir: File, rootfs: File): ProfileSnapshot {
-        val bundles = json.optJSONObject("dsh")?.optJSONObject("profile")?.optJSONArray("bundles").strings()
+        val bundles = json.optJSONObject("kh")?.optJSONObject("profile")?.optJSONArray("bundles").strings()
         val depsJson = json.optJSONObject("dependencies")
         val deps = LinkedHashSet<String>()
         depsJson?.keys()?.forEach { deps += it }
@@ -128,7 +128,7 @@ object LastKnownGood {
         for (name in deps) {
             val version = try {
                 val text = io.github.ccch1mneyyy.dsh_app.files.GuestFiles.resolve(
-                    rootfs, "/root/.dsh/profiles/web/node_modules/$name/package.json", PhoneStorage.GUEST_PATH,
+                    rootfs, "/root/.kh/profiles/web/node_modules/$name/package.json", PhoneStorage.GUEST_PATH,
                 )?.readText() ?: continue
                 JSONObject(text).optString("version")
             } catch (_: Exception) {
@@ -191,8 +191,8 @@ object LastKnownGood {
             val json = JSONObject(source.readText())
             val plan = LkgPlan.of(lkg, parse(json, dir, rootfs))
             if (plan.bundlesChanged) {
-                val dsh = json.optJSONObject("dsh") ?: JSONObject().also { json.put("dsh", it) }
-                val profile = dsh.optJSONObject("profile") ?: JSONObject().also { dsh.put("profile", it) }
+                val kh = json.optJSONObject("kh") ?: JSONObject().also { json.put("kh", it) }
+                val profile = kh.optJSONObject("profile") ?: JSONObject().also { kh.put("profile", it) }
                 profile.put("bundles", JSONArray(plan.target))
                 // Android's org.json escapes every '/' as "\/"; undo that so the file stays as DSH writes it.
                 SafeMode.writeAtomic(pkg, json.toString(2).replace("\\/", "/") + "\n")
@@ -208,9 +208,9 @@ object LastKnownGood {
     }
 
     private val CORE_BUNDLES = setOf(
-        "@deepseek-ai/dsh-base",
-        "@deepseek-ai/dsh-web-app",
-        "@deepseek-ai/dsh-client-ui-exec-host",
+        "@kinetick-labs/kh-base",
+        "@kinetick-labs/kh-web-app",
+        "@kinetick-labs/kh-client-ui-exec-host",
     )
 
     /** Bundles in `dsh.profile.bundles` that are installed dependencies or outside `@deepseek-ai/`. */
@@ -241,8 +241,8 @@ object LastKnownGood {
         return withLock(pkg, busyConfig, pid) {
             val source = profileSource(rootfs, "package.json") ?: throw IllegalStateException(missingConfig)
             val json = JSONObject(source.readText())
-            val dsh = json.optJSONObject("dsh") ?: return@withLock emptyList()
-            val profile = dsh.optJSONObject("profile") ?: return@withLock emptyList()
+            val kh = json.optJSONObject("kh") ?: return@withLock emptyList()
+            val profile = kh.optJSONObject("profile") ?: return@withLock emptyList()
             val bundles = profile.optJSONArray("bundles").strings()
             val deps = json.optJSONObject("dependencies")?.keys()?.asSequence()?.toSet() ?: emptySet()
             val disabled = thirdPartyBundles(bundles, deps)

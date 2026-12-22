@@ -86,7 +86,7 @@ internal object PhoneSkillInstaller {
         try {
             if (!canStage()) return PhoneSkillInstallResult.Refused.STALE
             val rootPath = root.canonicalFile.toPath()
-            val home = File(root, "root/.dsh").canonicalFile.toPath()
+            val home = File(root, "root/.kh").canonicalFile.toPath()
             if (!home.startsWith(rootPath) || !Files.isDirectory(home)) return PhoneSkillInstallResult.Refused.NO_HOME
             val skills = home.resolve("skills")
             try { Files.createDirectory(skills) } catch (_: FileAlreadyExistsException) {

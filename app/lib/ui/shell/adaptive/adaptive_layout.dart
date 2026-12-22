@@ -1,6 +1,6 @@
 // The window classes and the column plan of the home
 // screen on tablets and foldables. Geometry follows DSH Web's AppFrame
-// (`@deepseek-ai/dsh-client-ui-layout`): the right panel gives way first to
+// (`@kinetick-labs/kh-client-ui-layout`): the right panel gives way first to
 // keep the chat column wide enough, and opening it folds a sidebar that no
 // longer fits into the rail.
 

@@ -62,7 +62,7 @@ class DiagnosticsTool(private val refresh: () -> Boolean) {
 
     companion object {
         const val NAME = "diagnostics"
-        const val REPORT_PATH = "/root/.dsh/dsh-app/diagnostics.md"
+        const val REPORT_PATH = "/root/.kh/dsh-app/diagnostics.md"
         const val MAX_SECTION_BYTES = 16 * 1024
         val SECTIONS = listOf("summary", "evidence", "appErrors", "engine", "failure", "voice")
         fun failure(code: String) = ToolOutput(Json.write(mapOf("code" to code)), isError = true)

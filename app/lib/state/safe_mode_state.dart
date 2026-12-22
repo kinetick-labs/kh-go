@@ -26,7 +26,7 @@ final thirdPartyPluginsProvider = FutureProvider.autoDispose<List<String>>((ref)
   }
 });
 
-/// Home-level files that would also break the safe profile (`/root/.dsh/cordis.patch.yml`,
+/// Home-level files that would also break the safe profile (`/root/.kh/cordis.patch.yml`,
 /// `.env` files with launch-only variables).
 final safePreflightProvider = FutureProvider.autoDispose<List<SafeHazard>>((ref) async {
   ref.watch(localRuntimeProvider.select((s) => (s.status.phase, s.status.mode)));
@@ -86,7 +86,7 @@ String failureOneLiner(RuntimeFailure f) {
 
 /// The text 「帮我修复」 pre-fills. The agent's briefing (written natively on every safe
 /// start) has the details; this only points it there. HarmonyOS writes no briefing
-/// and has no `dsh-app-plugins`, so its words name neither.
+/// and has no `kh-app-plugins`, so its words name neither.
 String repairPrompt(RuntimeStatus status, {bool harmony = false}) {
   final f = status.mainFailure ?? status.failure;
   final what = f == null ? appL10n.stateSafeManualEntry : failureOneLiner(f);

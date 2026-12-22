@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the bundled Linux runtime for dsh-app (Ubuntu Base + Node.js + DeepSeek Harness,
+# Builds the bundled Linux runtime for kh-app (Ubuntu Base + Node.js + Kinetick Harness,
 # run through Termux proot) for each Android ABI, entirely on an x86_64 Linux host without
 # executing any foreign-architecture code.
 #
@@ -9,11 +9,10 @@
 #   RUNTIME_LAYERS=1 runtime/build-runtime.sh # opt in to base + engine assets
 #   RUNTIME_OUT=/path runtime/build-runtime.sh   # stage outputs outside runtime/out (not packaged)
 #
-# The DSH tree is patched with runtime/patches/*.diff (pinned per DSH version in
-# runtime/patches/pins.json; an unvetted DSH version fails the build) and the dsh-go-bridge
-# plugin (runtime/bridge/dsh-go-bridge) is installed at /opt/dsh-go/dsh-go-bridge and loaded by
-# the `dsh web` overlay. Check both on the host with runtime/tests/run-guard-tests.sh
-# runtime/.work/x86_64/dsh-prefix, or end to end with runtime/test-host.sh.
+# The KH tree is built from the local checkout (the npm package is unpublished) and the dsh-go-bridge
+# plugin (runtime/bridge/dsh-go-bridge) is installed at /opt/kh-go/dsh-go-bridge and loaded by
+# the `kh web` overlay. Check both on the host with runtime/tests/run-guard-tests.sh
+# runtime/.work/x86_64/kh-prefix, or end to end with runtime/test-host.sh.
 #
 # Outputs (consumed by app/android/app/build.gradle.kts flavors):
 #   runtime/out/<abi>/assets/runtime/rootfs-<abi>.tar.xz
@@ -25,10 +24,9 @@
 #   runtime/out/<abi>/debug/<runtimeVersion>/...         (Node/ORT with DWARF; not packaged)
 #   runtime/out/manifest.json                            (index of all built ABIs)
 #
-# Idempotent: downloads are cached in runtime/.cache and verified on every run; the npm
-# trees are pinned by runtime/locks/dsh-<version>/package-lock.json and
-# runtime/locks/pnpm-<version>/package-lock.json (created on the first run, reused with
-# `npm ci` afterwards; pnpm's tarball integrity is additionally pinned below).
+# Idempotent: downloads are cached in runtime/.cache and verified on every run; the KH tree is
+# rebuilt from KH_CHECKOUT and pnpm is pinned by runtime/locks/pnpm-<version>/package-lock.json
+# (created on the first run, reused with `npm ci` afterwards; pnpm's tarball integrity is additionally pinned below).
 set -euo pipefail
 
 HERE="$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,10 +39,12 @@ LOCKS="$HERE/locks"
 PY=(python3 -I "$HERE/lib/rtbuild.py")
 
 # ---- pinned inputs (override via environment; pinned hashes then must be updated too) ----
-RUNTIME_REVISION="${RUNTIME_REVISION:-r17}"  # DSH 0.3.0-rc.2 and Node 24.22.3
-DSH_VERSION="${DSH_VERSION:-0.3.0-rc.2}"
+RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"  # Kinetick Harness 0.2.3-alpha.5 and Node 24.22.3
+KH_VERSION="${KH_VERSION:-0.2.3-alpha.5}"
+KH_CHECKOUT="${KH_CHECKOUT:-/opt/data/work/kinetick-harness}"
+KH_NODE_API_HEADERS="${KH_NODE_API_HEADERS:-/opt/data/napi-headers/node-v26.5.1/include/node}"
 NODE_VERSION="${NODE_VERSION:-24.22.3}"
-# pnpm runs DSH's plugin installs (pluginManager / `dsh plugin`); the version the DSH repo pins.
+# pnpm runs KH's plugin installs (pluginManager / `kh plugin`); the version the KH repo pins.
 PNPM_VERSION="${PNPM_VERSION:-11.28.5}"
 # dist.integrity of pnpm-$PNPM_VERSION.tgz, identical on registry.npmjs.org and npmmirror
 PNPM_INTEGRITY="${PNPM_INTEGRITY:-sha512-SEVj0wtMKtJ8tIqpT/KzAtvOvI/2vyiBbCWJiG4UbOf3bzVPO8GkOOb16XaMMCqgpvet2CMpA81M+BQmy8FNng==}"
@@ -274,7 +274,7 @@ host_npm() {
 }
 
 # ---------------------------------------------------------------------------
-# DSH npm tree
+# Kinetick Harness npm tree, built from the local checkout (the npm package is unpublished)
 # ---------------------------------------------------------------------------
 # npm flags for a host-side install into a prefix (no user/global config, no scripts).
 npm_prefix_flags() {  # $1 = npm cpu, $2 = prefix dir; sets the caller's npm_flags array
@@ -297,35 +297,33 @@ warm_npm_cache() {  # $1 = host npm bin dir, $2 = pinned lock; updates caller's 
   npm_flags+=(--offline)
 }
 
-install_dsh() {  # $1 = npm cpu, $2 = prefix dir
+install_kh() {  # $1 = npm cpu, $2 = prefix dir
   local cpu="$1" prefix="$2" bin; bin="$(host_npm)"
-  local lockdir="$LOCKS/dsh-$DSH_VERSION"
+  [[ -d "$KH_CHECKOUT" ]] || die "KH checkout not found: $KH_CHECKOUT"
+  [[ -f "$KH_CHECKOUT/apps/cli/lib/bin.js" && -f "$KH_CHECKOUT/apps/web/dist/index.html" ]] || \
+    die "KH artifacts missing; run pnpm run build:artifacts in $KH_CHECKOUT first"
+  [[ -d "$KH_NODE_API_HEADERS" ]] || die "Node-API headers not found: $KH_NODE_API_HEADERS"
   rm -rf "$prefix"; mkdir -p "$prefix"
-  local -a npm_flags=(); npm_prefix_flags "$cpu" "$prefix"
-  if [[ -f "$lockdir/package-lock.json" ]]; then
-    log "npm ci @deepseek-ai/dsh@$DSH_VERSION (cpu=$cpu, pinned lock)"
-    cp "$lockdir/package.json" "$lockdir/package-lock.json" "$prefix/"
-    warm_npm_cache "$bin" "$lockdir/package-lock.json"
-    PATH="$bin:$PATH" npm ci "${npm_flags[@]}"
-  else
-    log "npm install @deepseek-ai/dsh@$DSH_VERSION (cpu=$cpu) — first run, will pin the lock"
-    PATH="$bin:$PATH" npm install "${npm_flags[@]}" --save-exact "@deepseek-ai/dsh@$DSH_VERSION"
-    # npm nests an exact-pinned dependency in every dependent when another version wins the top
-    # level (0.2.1-rc.2: 50 copies of zod 4.4.3, ~26k files). Pin those as direct dependencies so
-    # one copy is hoisted, then reinstall.
-    local -a hoist=(); mapfile -t hoist < <("${PY[@]}" hoist-candidates "$prefix/package-lock.json")
-    if [[ ${#hoist[@]} -gt 0 ]]; then
-      log "hoisting duplicated exact dependencies: ${hoist[*]}"
-      PATH="$bin:$PATH" npm install "${npm_flags[@]}" --save-exact "@deepseek-ai/dsh@$DSH_VERSION" "${hoist[@]}"
-    fi
-    mkdir -p "$lockdir"
-    cp "$prefix/package.json" "$lockdir/"
-    cp "$prefix/package-lock.json" "$lockdir/package-lock.json.tmp"
-    mv "$lockdir/package-lock.json.tmp" "$lockdir/package-lock.json"
-  fi
+  log "building KH $KH_VERSION from $KH_CHECKOUT (cpu=$cpu)"
+  (
+    cd "$KH_CHECKOUT"
+    export KH_NODE_API_HEADERS
+    pnpm run build:artifacts
+    stage="${prefix}.stage"
+    rm -rf "$stage"
+    # pnpm 11 refuses a non-empty deploy directory, so stage the hoisted runtime
+    # closure once and lift the KH launcher to the prefix root afterwards.
+    pnpm --filter kh-python-runtime-closure deploy --prod \
+      --config.allow-unused-patches=true --config.node-linker=hoisted "$stage"
+    cp -a "$stage/node_modules/@kinetick-labs/kh/lib" "$stage/lib"
+    cp "$stage/node_modules/@kinetick-labs/kh/package.json" "$stage/package.json"
+    rm -rf "$prefix"
+    mv "$stage" "$prefix"
+  ) || die "KH local build/deploy failed"
   local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
-    "$prefix/node_modules/@deepseek-ai/dsh/package.json")"
-  [[ "$got" == "$DSH_VERSION" ]] || die "installed dsh $got != $DSH_VERSION"
+    "$prefix/package.json")"
+  [[ "$got" == "$KH_VERSION" ]] || die "installed kh $got != $KH_VERSION"
+  [[ -f "$prefix/lib/bin.js" ]] || die "KH deploy did not produce $prefix/lib/bin.js"
 }
 
 # The bridge has a separate exact lock; optional native canvas is never installed.
@@ -340,7 +338,7 @@ install_bridge() {  # $1 = npm cpu, $2 = private npm prefix, $3 = staged bridge
   python3 -I "$HERE/lib/bridge_dependencies.py" --prefix "$prefix" --out "$output"
 }
 
-# pnpm for the guest (zero dependencies, plain JS). Same lock-then-`npm ci` scheme as DSH; the
+# pnpm for the guest (zero dependencies, plain JS). Same lock-then-`npm ci` scheme as KH; the
 # lock's integrity must equal PNPM_INTEGRITY, so a regenerated lock cannot swap the tarball.
 install_pnpm() {  # $1 = npm cpu, $2 = prefix dir
   local cpu="$1" prefix="$2" bin; bin="$(host_npm)"
@@ -457,12 +455,9 @@ PYEOF
   cp "$debx/data/data/com.termux/files/usr/share/doc/libandroid-shmem/copyright" "$assets/licenses/libandroid-shmem-copyright.txt"
   sed -n '1,/\*\//p' "$tprefix/include/talloc.h" > "$assets/licenses/libtalloc-notice.txt"
 
-  # -- DSH --
-  local prefix="$work/dsh-prefix"
-  install_dsh "$npm_cpu" "$prefix"
-  log "patching DSH (runtime/patches, pinned for $DSH_VERSION)"
-  "${PY[@]}" patch-dsh --prefix "$prefix" --dsh-version "$DSH_VERSION" --target android --patches "$HERE/patches" \
-    --out "$work/dsh-patches.json" --target-report "$work/dsh-patch-target.json" >&2
+  # -- Kinetick Harness --
+  local prefix="$work/kh-prefix"
+  install_kh "$npm_cpu" "$prefix"
   local bridge="$work/dsh-go-bridge"
   install_bridge "$npm_cpu" "$work/bridge-prefix" "$bridge"
   local bridge_version
@@ -471,22 +466,22 @@ PYEOF
   install_pnpm "$npm_cpu" "$pnpm_prefix"
 
   # -- runtimeVersion: hash of every input + the recipe itself --
-  local lockfile="$LOCKS/dsh-$DSH_VERSION/package-lock.json"
+  local kh_lockfile="$KH_CHECKOUT/pnpm-lock.yaml"
   local pnpm_lockfile="$LOCKS/pnpm-$PNPM_VERSION/package-lock.json"
   local inputs_sha
   inputs_sha="$( {
-      echo "$RUNTIME_REVISION $abi $DSH_VERSION $NODE_VERSION $PNPM_VERSION $UBUNTU_VERSION $COMPRESS $XZ_PRESET $XZ_THREADS $PRUNE_DEV_METADATA $SOURCE_DATE_EPOCH $RUNTIME_LAYERS"
+      echo "$RUNTIME_REVISION $abi $KH_VERSION $NODE_VERSION $PNPM_VERSION $UBUNTU_VERSION $COMPRESS $XZ_PRESET $XZ_THREADS $PRUNE_DEV_METADATA $SOURCE_DATE_EPOCH $RUNTIME_LAYERS"
       sha256 "$base"; sha256 "$node"; sha256 "$python"; sha256sum "${extra_debs[@]}" | cut -d' ' -f1
       sha256 "$proot_deb"; sha256 "$talloc_deb"; sha256 "$shmem_deb"
-      sha256 "$lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"
+      sha256 "$kh_lockfile"; sha256 "$pnpm_lockfile"; sha256 "$HERE/lib/bridge_dependencies.py"
       # Preserve the reviewed pre-OHOS Android identity; changed Android inputs still invalidate it.
-      python3 -I "$HERE/lib/android_recipe.py" --dsh-version "$DSH_VERSION"
+      python3 -I "$HERE/lib/android_recipe.py" --dsh-version "$KH_VERSION"
     } | sha256sum | cut -c1-12 )"
-  local runtime_version="${RUNTIME_REVISION}-dsh${DSH_VERSION}-node${NODE_VERSION}-ubuntu${UBUNTU_VERSION}-${inputs_sha}"
+  local runtime_version="${RUNTIME_REVISION}-kh${KH_VERSION}-node${NODE_VERSION}-ubuntu${UBUNTU_VERSION}-${inputs_sha}"
   local runtime_info
-  runtime_info="$(printf '{"runtimeVersion":"%s","abi":"%s","dshVersion":"%s","nodeVersion":"%s","pnpmVersion":"%s","ubuntuVersion":"%s","prootVersion":"%s","dshPatches":%s,"dshGoBridge":"%s"}' \
-    "$runtime_version" "$abi" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
-    "$(cat "$work/dsh-patches.json")" "$bridge_version")"
+  runtime_info="$(printf '{"runtimeVersion":"%s","abi":"%s","khVersion":"%s","nodeVersion":"%s","pnpmVersion":"%s","ubuntuVersion":"%s","prootVersion":"%s","khGoBridge":"%s"}' \
+    "$runtime_version" "$abi" "$KH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" \
+    "$bridge_version")"
 
   # -- rootfs archive --
   local -a archives=("$assets/rootfs-$abi.tar.$COMPRESS")
@@ -497,16 +492,16 @@ PYEOF
   fi
   local -a prune=(); [[ "$PRUNE_DEV_METADATA" == 1 ]] && prune=(--prune-dev-metadata)
   log "assembling rootfs ($COMPRESS)"
-  "${PY[@]}" assemble --abi "$abi" --base "$base" --node "$node" --dsh-prefix "$prefix" --pnpm-prefix "$pnpm_prefix" \
+  "${PY[@]}" assemble --abi "$abi" --base "$base" --node "$node" --kh-prefix "$prefix" --pnpm-prefix "$pnpm_prefix" \
     "${archive_args[@]}" --report "$out/build-report.json" --runtime-info "$runtime_info" \
     --compress "$COMPRESS" --xz-preset "$XZ_PRESET" --threads "$XZ_THREADS" --epoch "$SOURCE_DATE_EPOCH" "${prune[@]}" \
     "${extra_debs[@]/#/--deb=}" --python "$python" --bridge "$bridge"
 
   local versions
-  versions="$(printf '{"runtimeVersion":"%s","dshVersion":"%s","nodeVersion":"%s","pnpmVersion":"%s","ubuntuVersion":"%s","prootVersion":"%s","tallocVersion":"%s","androidShmemVersion":"%s","dshPatches":%s,"dshGoBridge":"%s","build":{"inputsSha256_12":"%s","ubuntuBaseSha256":"%s","nodeSha256":"%s","dshLockSha256":"%s","pnpmIntegrity":"%s","sourceDateEpoch":%s}}' \
-    "$runtime_version" "$DSH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" "$TALLOC_VERSION" "$SHMEM_VERSION" \
-    "$(cat "$work/dsh-patches.json")" "$bridge_version" \
-    "$inputs_sha" "$(sha256 "$base")" "$(sha256 "$node")" "$(sha256 "$lockfile")" "$PNPM_INTEGRITY" "$SOURCE_DATE_EPOCH")"
+  versions="$(printf '{"runtimeVersion":"%s","khVersion":"%s","nodeVersion":"%s","pnpmVersion":"%s","ubuntuVersion":"%s","prootVersion":"%s","tallocVersion":"%s","androidShmemVersion":"%s","khGoBridge":"%s","build":{"inputsSha256_12":"%s","ubuntuBaseSha256":"%s","nodeSha256":"%s","khLockSha256":"%s","pnpmIntegrity":"%s","sourceDateEpoch":%s}}' \
+    "$runtime_version" "$KH_VERSION" "$NODE_VERSION" "$PNPM_VERSION" "$UBUNTU_VERSION" "$PROOT_VERSION" "$TALLOC_VERSION" "$SHMEM_VERSION" \
+    "$bridge_version" \
+    "$inputs_sha" "$(sha256 "$base")" "$(sha256 "$node")" "$(sha256 "$kh_lockfile")" "$PNPM_INTEGRITY" "$SOURCE_DATE_EPOCH")"
   "${PY[@]}" manifest --abi "$abi" --report "$out/build-report.json" --jnilibs "$work/jnilibs.json" \
     --versions "$versions" --out "$assets/manifest.json" >&2
 
@@ -538,7 +533,7 @@ for abi in ("x86_64", "arm64-v8a"):
     m = json.load(open(p))
     index["abis"][abi] = {k: m.get(k) for k in (  # .get: another ABI may still hold an older build
         "runtimeVersion", "rootfs", "rootfsSha256", "rootfsBytes", "uncompressedBytes", "entries",
-        "dshVersion", "nodeVersion", "pnpmVersion", "ubuntuVersion", "prootVersion")}
+        "khVersion", "nodeVersion", "pnpmVersion", "ubuntuVersion", "prootVersion")}
     if m.get("schema", 1) == 2:
         index["schema"] = 2
         for key in ("rootfs", "rootfsSha256"):

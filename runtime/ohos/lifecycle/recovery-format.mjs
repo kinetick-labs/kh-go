@@ -1,4 +1,4 @@
-import { SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session';
+import { SESSION_FORMAT_VERSION } from '@kinetick-labs/kh-session';
 
 const unsupported = () => Object.assign(new Error('Private tool outcome has no supported Session projection'),
   { code: 'ERR_OHOS_LIFECYCLE_OUTCOME_FORMAT' });
@@ -19,7 +19,7 @@ export async function recoverySessionData(saved, identity, call) {
   // The adjacent stage transforms result content synchronously. Give it the
   // actual call in local coordinates; original Session coordinates are never
   // replaced. This detached projection has no restart or child-catalog input.
-  const { createSessionFormatV3ToV4, assertV4RowAdmission } = await import('@deepseek-ai/dsh-session-format-v3-to-v4');
+  const { createSessionFormatV3ToV4, assertV4RowAdmission } = await import('@kinetick-labs/kh-session-format-v3-to-v4');
   const migration = createSessionFormatV3ToV4([]);
   const sourceHeader = { version: 3, id: identity.sessionId, createdAt: call.time, isSeeded: false, delegationDepth: 0 };
   const stage = migration.createStage({ sourceHeader, targetHeader: migration.migrateHeader(sourceHeader),

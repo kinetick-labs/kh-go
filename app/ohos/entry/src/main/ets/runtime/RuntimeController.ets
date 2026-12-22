@@ -752,7 +752,7 @@ export class RuntimeController {
     try {
       await this.initialize();
       this.traceStart('initialized');
-      environment['DSH_APP_WORKSPACE_RECOVERY'] = this.workspaceRecovery ? '1' : '0';
+      environment['KH_APP_WORKSPACE_RECOVERY'] = this.workspaceRecovery ? '1' : '0';
       const selectedMode = await this.recovery.selectMode(mode);
       this.traceStart('mode ' + selectedMode);
       if ((native.phase === 'starting' || native.phase === 'running') && selectedMode === this.runMode) return;

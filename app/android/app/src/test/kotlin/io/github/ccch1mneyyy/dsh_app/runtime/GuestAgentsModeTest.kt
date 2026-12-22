@@ -12,7 +12,7 @@ class GuestAgentsModeTest {
     @Test fun managedInstructionsUseTheSelectedLocale() {
         val root = kotlin.io.path.createTempDirectory("agents-locale").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true)
             val original = file.readBytes()
             assertTrue(file.readText().contains("# 运行环境（DSH 手机版）"))
@@ -32,7 +32,7 @@ class GuestAgentsModeTest {
             val direct = file.readText()
             assertTrue(direct.contains("the engine starts directly; bash/git/python/apt tools still run through proot"))
             assertTrue(direct.contains("`${root.canonicalPath}/root/workspace`"))
-            assertTrue(direct.contains("`${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md`"))
+            assertTrue(direct.contains("`${root.canonicalPath}/root/.kh/dsh-app/diagnostics.md`"))
 
             GuestSetup.writeAgentsMd(root, phoneStorage = true, phoneControl = true, nativeLocale = "zh-CN")
             assertArrayEquals(original, file.readBytes())
@@ -42,7 +42,7 @@ class GuestAgentsModeTest {
     @Test fun identicalEnglishInstructionsAreNotRewritten() {
         val root = kotlin.io.path.createTempDirectory("agents-locale-unchanged").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = false, nativeLocale = "en")
             val original = file.readBytes()
             assertTrue(file.setLastModified(1_234_567_000L))
@@ -56,7 +56,7 @@ class GuestAgentsModeTest {
     @Test fun aLocaleChangeLeavesUserOwnedInstructionsUntouched() {
         val root = kotlin.io.path.createTempDirectory("agents-locale-user").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md").apply { parentFile!!.mkdirs() }
+            val file = File(root, "root/.kh/AGENTS.md").apply { parentFile!!.mkdirs() }
             val original = "# My own instructions\nKeep this exact text.\n".toByteArray()
             file.writeBytes(original)
             assertTrue(file.setLastModified(1_234_567_000L))
@@ -81,7 +81,7 @@ class GuestAgentsModeTest {
         val base = kotlin.io.path.createTempDirectory("agents-tawc-user").toFile()
         val root = File(base, "rootfs")
         try {
-            val file = File(root, "root/.dsh/AGENTS.md").apply { parentFile!!.mkdirs() }
+            val file = File(root, "root/.kh/AGENTS.md").apply { parentFile!!.mkdirs() }
             val original = "# My own instructions\nKeep them across startup.\n".toByteArray()
             file.writeBytes(original)
             val obj = tawcBackup(root, file)
@@ -100,7 +100,7 @@ class GuestAgentsModeTest {
         val root = File(base, "rootfs")
         try {
             GuestSetup.writeAgentsMd(root, phoneStorage = false)
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             val original = file.readBytes()
             val obj = tawcBackup(root, file)
             assertTrue(obj.setLastModified(1_234_567_000L))
@@ -123,7 +123,7 @@ class GuestAgentsModeTest {
         val root = File(base, "rootfs")
         try {
             GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = false)
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             val original = file.readBytes()
             val backup = File(root, "root/agents-backup.md")
             val pool = File(root, "root/.l2s").apply { assertTrue(mkdirs()) }
@@ -182,7 +182,7 @@ class GuestAgentsModeTest {
         val root = File(base, "rootfs")
         try {
             GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = false)
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             val original = file.readBytes()
             val target = File(root, "root/managed-instructions.md")
             val backup = File(root, "root/agents-backup.md")
@@ -233,7 +233,7 @@ class GuestAgentsModeTest {
         val root = File(base, "rootfs")
         try {
             GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = false)
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             val original = file.readBytes()
             val directory = File(root, "root/instructions")
             val child = File(directory, "child").apply { assertTrue(mkdirs()) }
@@ -285,7 +285,7 @@ class GuestAgentsModeTest {
         assumeTrue("Linux symlink regression", System.getProperty("os.name").startsWith("Linux"))
         val root = kotlin.io.path.createTempDirectory("agents-link").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             val target = File(root, "managed-instructions.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = false)
             Files.move(file.toPath(), target.toPath())
@@ -300,7 +300,7 @@ class GuestAgentsModeTest {
     @Test fun compatibleLaunchRestoresTheExactOriginalDefaultInstructionsAfterDirect() {
         val root = kotlin.io.path.createTempDirectory("agents-mode").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = false)
             val original = file.readBytes()
             assertTrue(file.readText().contains("`/root/workspace`"))
@@ -315,7 +315,7 @@ class GuestAgentsModeTest {
     @Test fun aUserOwnedFileIsUnchangedAcrossBothLaunchModes() {
         val root = kotlin.io.path.createTempDirectory("agents-user").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             file.parentFile.mkdirs()
             val original = "# My own workspace instructions\nKeep my paths and examples.\n".toByteArray()
             file.writeBytes(original)
@@ -330,7 +330,7 @@ class GuestAgentsModeTest {
         val root = kotlin.io.path.createTempDirectory("agents-storage").toFile()
         try {
             GuestSetup.writeAgentsMd(root, phoneStorage = true)
-            val text = File(root, "root/.dsh/AGENTS.md").readText()
+            val text = File(root, "root/.kh/AGENTS.md").readText()
             // The folder FilesPlugin saves into and lists, with no space to quote in shell commands.
             assertTrue(text.contains("给用户的产出文件放到 `/sdcard/Download/KH-Go/`。"))
             assertFalse(text.contains("/sdcard/Download/DSH/"))
@@ -340,16 +340,16 @@ class GuestAgentsModeTest {
     @Test fun diagnosticsSectionNamesThePathForEachLaunchMode() {
         val root = kotlin.io.path.createTempDirectory("agents-diagnostics").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = false)
             val proot = file.readText()
             assertTrue(proot.contains("## 本机诊断"))
-            assertTrue(proot.contains("`\$DSH_HOME/dsh-app/diagnostics.md`"))
+            assertTrue(proot.contains("`\$KH_HOME/dsh-app/diagnostics.md`"))
             assertTrue(proot.contains("dsh-go-support"))
             GuestSetup.writeAgentsMd(root, phoneStorage = false, directEngine = true)
             val direct = file.readText()
-            assertTrue(direct.contains("`${root.canonicalPath}/root/.dsh/dsh-app/diagnostics.md`"))
-            assertFalse(direct.contains("\$DSH_HOME/dsh-app/diagnostics.md"))
+            assertTrue(direct.contains("`${root.canonicalPath}/root/.kh/dsh-app/diagnostics.md`"))
+            assertFalse(direct.contains("\$KH_HOME/dsh-app/diagnostics.md"))
         } finally { root.deleteRecursively() }
     }
 
@@ -357,7 +357,7 @@ class GuestAgentsModeTest {
         val root = kotlin.io.path.createTempDirectory("agents-write").toFile()
         try {
             val file = GuestSetup.writeDiagnostics(root, "# first\n")
-            assertEquals(File(root, "root/.dsh/dsh-app/diagnostics.md").absoluteFile, file.absoluteFile)
+            assertEquals(File(root, "root/.kh/dsh-app/diagnostics.md").absoluteFile, file.absoluteFile)
             assertEquals("# first\n", file.readText())
             GuestSetup.writeDiagnostics(root, "# second\n")
             assertEquals("# second\n", file.readText())
@@ -372,7 +372,7 @@ class GuestAgentsModeTest {
             val originalBytes = original.readBytes()
             val safeFile = GuestSetup.writeDiagnostics(root, "# rescue\n", safe = true)
             assertEquals(
-                File(root, "var/lib/dsh-app/safe-mode/home/dsh-app/diagnostics.md").absoluteFile,
+                File(root, "var/lib/kh-app/safe-mode/home/dsh-app/diagnostics.md").absoluteFile,
                 safeFile.absoluteFile,
             )
             assertEquals("# rescue\n", safeFile.readText())
@@ -387,7 +387,7 @@ class GuestAgentsModeTest {
     @Test fun safeDiagnosticsDoNotNeedTheOriginalHomeToBeADirectory() {
         val root = kotlin.io.path.createTempDirectory("diagnostics-broken-home").toFile()
         try {
-            val originalHome = File(root, "root/.dsh")
+            val originalHome = File(root, "root/.kh")
             originalHome.parentFile.mkdirs()
             val originalBytes = "original path is not a directory\n".toByteArray()
             originalHome.writeBytes(originalBytes)
@@ -401,7 +401,7 @@ class GuestAgentsModeTest {
     @Test fun unchangedDefaultStartupDoesNotRewriteAnExistingManagedFile() {
         val root = kotlin.io.path.createTempDirectory("agents-unchanged").toFile()
         try {
-            val file = File(root, "root/.dsh/AGENTS.md")
+            val file = File(root, "root/.kh/AGENTS.md")
             GuestSetup.writeAgentsMd(root, phoneStorage = true, visualReplies = false)
             val original = file.readBytes()
             assertTrue(file.setLastModified(1_234_567_000L))

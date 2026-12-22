@@ -9,28 +9,28 @@ import java.nio.file.StandardCopyOption
  * The DSH side of phone control, written into the rootfs by the app at every engine start
  * (no rootfs rebuild):
  *
- *  - `/opt/dsh-app/phone/relay.cjs`: stdio ⇄ the bridge socket, no tool definitions.
- *  - `/opt/dsh-app/phone/phone.patch.yml`: an extra `--patch` overlay that inserts DSH's own
- *    `@deepseek-ai/dsh-mcp-client` at the root of the tree as server `phone`. Verified on DSH
- *    0.2.1-rc.2: `dsh web --patch a --patch b` stacks overlays, the inserted row lands at the root,
+ *  - `/opt/kh-app/phone/relay.cjs`: stdio ⇄ the bridge socket, no tool definitions.
+ *  - `/opt/kh-app/phone/phone.patch.yml`: an extra `--patch` overlay that inserts DSH's own
+ *    `@kinetick-labs/kh-mcp-client` at the root of the tree as server `phone`. Verified on DSH
+ *    0.2.1-rc.2: `kh web --patch a --patch b` stacks overlays, the inserted row lands at the root,
  *    and root tools are inherited by every agent preset, so the model sees `mcp__phone__*`.
- *  - `/var/lib/dsh-app/phone/bridge.json` (0600): this launch's socket name and token.
+ *  - `/var/lib/kh-app/phone/bridge.json` (0600): this launch's socket name and token.
  *
  * Safe mode: the overlay is not passed and bridge.json is removed. Normal mode keeps the bridge
  * for diagnostics even when control is off; all other calls still require the control switch.
  */
 object PhoneGuest {
-    const val GUEST_DIR = "/opt/dsh-app/phone"
+    const val GUEST_DIR = "/opt/kh-app/phone"
     const val RELAY = "$GUEST_DIR/relay.cjs"
     const val DIAGNOSTICS_POLICY = "$GUEST_DIR/diagnostics-policy.mjs"
     const val SKILLS = "$GUEST_DIR/skills.mjs"
     const val PATCH = "$GUEST_DIR/phone.patch.yml"
-    const val STATE_DIR = "/var/lib/dsh-app/phone"
+    const val STATE_DIR = "/var/lib/kh-app/phone"
     const val CONFIG = "$STATE_DIR/bridge.json"
 
-    /** Where the overlay goes in the launch command: right after the app's own overlay, else after `dsh web`. */
-    private const val WEB_PATCH_ARG = "--patch /etc/dsh-app/dsh-web.patch.yml"
-    private const val DSH_WEB = "/usr/local/bin/dsh web"
+    /** Where the overlay goes in the launch command: right after the app's own overlay, else after `kh web`. */
+    private const val WEB_PATCH_ARG = "--patch /etc/kh-app/kh-web.patch.yml"
+    private const val DSH_WEB = "/usr/local/bin/kh web"
 
     /** MCP server name: the model sees `mcp__phone__<tool>`. */
     const val SERVER_NAME = "phone"
@@ -49,7 +49,7 @@ object PhoneGuest {
      * before the first app flag (`--host`), so the overlay is inserted next to the existing one.
      */
     fun launchArg(arg: String): String? {
-        // Only the normal `dsh web` launch; never a command that selects another profile (safe mode).
+        // Only the normal `kh web` launch; never a command that selects another profile (safe mode).
         val web = arg.indexOf("$DSH_WEB ")
         if (web < 0 || arg.indexOf("$DSH_WEB ", web + 1) >= 0 || arg.contains("--profile")) return null
         val patch = arg.indexOf(WEB_PATCH_ARG, web)
@@ -62,7 +62,7 @@ object PhoneGuest {
 # passes it with --patch in normal mode for diagnostics; control tools stay switch-gated. Edits do not survive.
 - insert:
     - id: dsh-app-phone
-      name: '@deepseek-ai/dsh-mcp-client'
+      name: '@kinetick-labs/kh-mcp-client'
       config:
         serverName: $SERVER_NAME
         transport: stdio
@@ -86,18 +86,18 @@ export function apply(ctx) {
     // The scoped policy denies inherited and future global tools; native registration hides root PTC.
     // l10n:keep agent diagnostic persona
     const val DIAGNOSTICS_PRESET_YAML = """    - id: preset-dsh-go-diagnostics
-      name: '@deepseek-ai/dsh-agent-preset'
+      name: '@kinetick-labs/kh-agent-preset'
       config:
         id: dsh-go-diagnostics
         name: Diagnostics
         description: Analyze supplied diagnostic evidence without tools or runtime context.
         plugins:
           - id: diagnostics-policy
-            name: '/opt/dsh-app/phone/diagnostics-policy.mjs'
+            name: '/opt/kh-app/phone/diagnostics-policy.mjs'
           - id: diagnostics-native-executor
-            name: '@deepseek-ai/dsh-tool-executor-native'
+            name: '@kinetick-labs/kh-tool-registry-native'
           - id: persona
-            name: '@deepseek-ai/dsh-persona'
+            name: '@kinetick-labs/kh-persona'
             config:
               complete: true
               includeRuntimeContext: false
@@ -107,7 +107,7 @@ export function apply(ctx) {
                 用中文给出有证据的发现、判断置信度与最小人工下一步。缺少证据就明确说明未知，不能猜测原因或声称已完成操作。
 """
 
-    /** Appended to the managed $DSH_HOME/AGENTS.md while phone control is on. */
+    /** Appended to the managed $KH_HOME/AGENTS.md while phone control is on. */
     // l10n:keep agent config comment
     val AGENTS_SECTION = """
         |
@@ -155,7 +155,7 @@ export function apply(ctx) {
     }
 
     internal fun patchYaml(rootfs: File): String {
-        val info = runCatching { Json.parse(guestFile(rootfs, "/etc/dsh-app/runtime.json").readText()) as? Map<*, *> }.getOrNull()
+        val info = runCatching { Json.parse(guestFile(rootfs, "/etc/kh-app/runtime.json").readText()) as? Map<*, *> }.getOrNull()
         val supported = (info?.get("dshPatches") as? List<*>)?.any {
             it == CALLER_PATCH || it == "dsh-mcp-client.diff"
         } == true
@@ -165,9 +165,9 @@ export function apply(ctx) {
 
     private fun diagnosticsPresetYaml(rootfs: File): String {
         // New tool registries replaced executors; an older installed runtime must still boot.
-        val registry = "@deepseek-ai/dsh-tool-registry-native"
-        return if (guestFile(rootfs, "/opt/dsh/node_modules/$registry/package.json").isFile) {
-            DIAGNOSTICS_PRESET_YAML.replace("@deepseek-ai/dsh-tool-executor-native", registry)
+        val registry = "@kinetick-labs/kh-tool-registry-native"
+        return if (guestFile(rootfs, "/opt/kh/node_modules/$registry/package.json").isFile) {
+            DIAGNOSTICS_PRESET_YAML.replace("@kinetick-labs/kh-tool-registry-native", registry)
         } else DIAGNOSTICS_PRESET_YAML
     }
 
@@ -231,7 +231,7 @@ export function apply(ctx) {
 const fs = require('fs')
 const net = require('net')
 
-const CONFIG = process.argv[2] || '/var/lib/dsh-app/phone/bridge.json'
+const CONFIG = process.argv[2] || '/var/lib/kh-app/phone/bridge.json'
 function say (line) { try { process.stderr.write('[phone-relay] ' + line + '\n') } catch (e) {} }
 
 let cfg

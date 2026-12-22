@@ -11,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_engine.dart';
 
 const _root = '${GuestFs.skillsRoot}/outline';
-const _backup = '/root/.dsh/backups/share-import-20261024-153012/skills/outline';
+const _backup = '/root/.kh/backups/share-import-20261024-153012/skills/outline';
 
 void main() {
   late GuestFs fs;

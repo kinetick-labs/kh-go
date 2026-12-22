@@ -103,7 +103,7 @@ void main() {
         Slots.settingsSection: [
           const SlotOccupant(
             slot: Slots.settingsSection,
-            package: '@deepseek-ai/dsh-client-ui-settings-general',
+            package: '@kinetick-labs/kh-client-ui-settings-general',
             cell: 'general',
             official: true,
           ),

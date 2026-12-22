@@ -21,16 +21,16 @@ async function loadEngine(ctx) {
   if (typeof anchor !== 'string' || !isAbsolute(anchor)) throw unavailable();
   const require = createRequire(anchor);
   const load = (name) => import(pathToFileURL(require.resolve(name)).href);
-  const names = ['@deepseek-ai/cordis', '@deepseek-ai/dsh-session', '@deepseek-ai/dsh-scope',
-    '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-llm-deepseek', '@deepseek-ai/dsh-tools/pipeline',
-    '@deepseek-ai/dsh-permission-presets'];
+  const names = ['@deepseek-ai/cordis', '@kinetick-labs/kh-session', '@kinetick-labs/kh-scope',
+    '@kinetick-labs/kh-llm', '@kinetick-labs/kh-llm-deepseek', '@kinetick-labs/kh-tools/pipeline',
+    '@kinetick-labs/kh-permission-presets'];
   const [cordis, session, scope, llm, deepseek, pipeline, permissions] =
     await Promise.all(names.map(load));
   const registryTools = typeof pipeline.NativeToolRegistry === 'function';
   const [sessionStore, native, tools] = await Promise.all([
-    typeof session.Session === 'function' ? session : load('@deepseek-ai/dsh-session-store'),
-    registryTools ? pipeline : load('@deepseek-ai/dsh-tool-executor-native'),
-    registryTools ? load('@deepseek-ai/dsh-tools') : undefined,
+    typeof session.Session === 'function' ? session : load('@kinetick-labs/kh-session-store'),
+    registryTools ? pipeline : load('@kinetick-labs/kh-tool-registry-native'),
+    registryTools ? load('@kinetick-labs/kh-tools') : undefined,
   ]);
   if (typeof sessionStore.Session !== 'function' || typeof sessionStore.appendPluginRecord !== 'function'
     || typeof scope.scopeOf !== 'function' || typeof scope.scopeChainOf !== 'function'

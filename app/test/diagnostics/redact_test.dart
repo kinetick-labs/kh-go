@@ -12,15 +12,15 @@ void main() {
   group('launch token (as the native log masks it)', () {
     test('query, fragment and bare forms', () {
       expect(
-        redactDiagnostics('dsh web: http://127.0.0.1:3080/?token=Zx9.k_~-%2Fq'),
-        'dsh web: http://127.0.0.1:3080/?token=•••',
+        redactDiagnostics('kh web: http://127.0.0.1:3080/?token=Zx9.k_~-%2Fq'),
+        'kh web: http://127.0.0.1:3080/?token=•••',
       );
       expect(redactDiagnostics('open http://127.0.0.1:3080/#token=abc123'), 'open http://127.0.0.1:3080/#token=•••');
-      expect(redactDiagnostics('[dsh-app] launching dsh web token=abc'), '[dsh-app] launching dsh web token=•••');
+      expect(redactDiagnostics('[dsh-app] launching kh web token=abc'), '[dsh-app] launching kh web token=•••');
     });
 
     test('an already masked line stays as it is', () {
-      const line = 'dsh web: http://127.0.0.1:3080/?token=•••';
+      const line = 'kh web: http://127.0.0.1:3080/?token=•••';
       expect(redactDiagnostics(line), line);
     });
   });

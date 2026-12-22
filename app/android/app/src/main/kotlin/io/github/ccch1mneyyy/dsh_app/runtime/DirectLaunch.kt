@@ -10,10 +10,10 @@ import java.nio.file.attribute.BasicFileAttributes
 
 /** Explicit glibc loader launch; no ELF or user-profile mutation. Pure JVM/testable. */
 object DirectLaunch {
-    const val PRELOAD = "opt/dsh-go/direct/preload.mjs"
+    const val PRELOAD = "opt/kh-go/direct/preload.mjs"
     /** PRoot's Node gets Direct's per-family DNS resolver through this import (runtime/direct/proot-dns.mjs). */
-    const val PROOT_DNS = "/opt/dsh-go/direct/proot-dns.mjs"
-    private const val OWNED = "opt/dsh-app/direct"
+    const val PROOT_DNS = "/opt/kh-go/direct/proot-dns.mjs"
+    private const val OWNED = "opt/kh-app/direct"
 
     /** Fallback reason: Direct already failed to launch here with this runtime. */
     const val FAILED = "directFailed"
@@ -81,9 +81,9 @@ object DirectLaunch {
 
     fun unavailable(rootfs: File, abi: String): String? = when {
         abi !in setOf("arm64-v8a", "x86_64") -> "unsupportedAbi"
-        !File(rootfs, PRELOAD).isFile || !File(rootfs, "opt/dsh-go/direct/dns.mjs").isFile ||
-            !File(rootfs, "opt/dsh-go/direct/modules.mjs").isFile ||
-            !File(rootfs, "opt/dsh-go/direct/native-addons.json").isFile -> "runtimeUpdateRequired"
+        !File(rootfs, PRELOAD).isFile || !File(rootfs, "opt/kh-go/direct/dns.mjs").isFile ||
+            !File(rootfs, "opt/kh-go/direct/modules.mjs").isFile ||
+            !File(rootfs, "opt/kh-go/direct/native-addons.json").isFile -> "runtimeUpdateRequired"
         !File(rootfs, loaderPath(abi)).canExecute() || !File(rootfs, "opt/node/bin/node").canExecute() -> "runtimeIncomplete"
         else -> null
     }
@@ -96,8 +96,8 @@ object DirectLaunch {
         val triplet = if (abi == "x86_64") "x86_64-linux-gnu" else "aarch64-linux-gnu"
         val arch = if (abi == "x86_64") "x64" else "arm64"
         return listOf("usr/lib/$triplet", "lib/$triplet", "usr/lib", "lib",
-            "opt/dsh/node_modules/@img/sharp-libvips-linux-$arch/lib",
-            "opt/dsh/node_modules/sherpa-onnx-linux-$arch")
+            "opt/kh/node_modules/@img/sharp-libvips-linux-$arch/lib",
+            "opt/kh/node_modules/sherpa-onnx-linux-$arch")
     }
 
     /**
@@ -125,7 +125,7 @@ object DirectLaunch {
     private const val ALIAS_MARKER = ".dsh-go-direct-path-alias"
 
     private fun hasGeneratedConfig(rootfs: File): Boolean =
-        listOf("opt", "opt/dsh-app", OWNED).all {
+        listOf("opt", "opt/kh-app", OWNED).all {
             Files.isDirectory(File(rootfs, it).toPath(), LinkOption.NOFOLLOW_LINKS)
         } && Files.isRegularFile(File(rootfs, "$OWNED/config.json").toPath(), LinkOption.NOFOLLOW_LINKS)
 
@@ -181,7 +181,7 @@ object DirectLaunch {
 
     /** Reject an unknown future shell template rather than interpreting shell syntax ourselves. */
     fun webArguments(command: String): List<String> {
-        val prefix = "echo \$\$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh "
+        val prefix = "echo \$\$ > /tmp/kh-web.pid; exec /usr/local/bin/kh "
         require(command.startsWith(prefix)) { "direct engine: unsupported launch template" }
         val text = command.removePrefix(prefix)
         require(Regex("[A-Za-z0-9_./ :\\-]+").matches(text)) { "direct engine: unsupported launch syntax" }
@@ -246,7 +246,7 @@ object DirectLaunch {
         val preload = File(root, PRELOAD).path
         val owned = File(root, OWNED)
         // These are App-owned generated files, never a user profile or configuration.
-        for (relative in listOf("opt", "opt/dsh-app", OWNED, "$OWNED/bin")) {
+        for (relative in listOf("opt", "opt/kh-app", OWNED, "$OWNED/bin")) {
             val dir = File(root, relative)
             require(!Files.isSymbolicLink(dir.toPath())) { "direct engine: generated directory is a symlink" }
             check(dir.isDirectory || dir.mkdir()) { "direct engine: cannot create $relative" }
@@ -283,7 +283,7 @@ object DirectLaunch {
             "#!$hostShell\nexport pnpm_config_package_import_method=copy npm_config_package_import_method=copy\nexec ${quote("$bin/node")} ${quote("$rootPath/usr/local/lib/node_modules/pnpm/bin/$name.mjs")} \"\$@\"\n", true)
 
         val rgArch = if (abi == "x86_64") "x64" else "arm64"
-        val rg = File(root, "opt/dsh/node_modules/@vscode/ripgrep-linux-$rgArch/bin/rg")
+        val rg = File(root, "opt/kh/node_modules/@vscode/ripgrep-linux-$rgArch/bin/rg")
         require(rg.isFile) { "direct engine: packaged ripgrep missing" }
         // The manifest records this per ABI; the current pinned binaries are
         // static PIE. The host test audits PT_INTERP, rather than guessing by name.
@@ -304,12 +304,12 @@ object DirectLaunch {
             val mount = mounts.firstOrNull { path == it.guest || path.startsWith("${it.guest}/") }
             return if (mount == null) rootPath + path else mount.host + path.removePrefix(mount.guest)
         }
-        for (key in listOf("HOME", "DSH_HOME", "DSH_AGENTS_HOME", "TMPDIR", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE")) {
+        for (key in listOf("HOME", "KH_HOME", "KH_AGENTS_HOME", "TMPDIR", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE")) {
             directEnv[key]?.let { directEnv[key] = hostPath(it) }
         }
         directEnv["SSL_CERT_DIR"]?.let { directEnv["SSL_CERT_DIR"] = it.split(':').joinToString(":", transform = ::hostPath) }
         directEnv["HOME"] = directEnv["HOME"] ?: "$rootPath/root"
-        directEnv["DSH_HOME"] = directEnv["DSH_HOME"] ?: "$rootPath/root/.dsh"
+        directEnv["KH_HOME"] = directEnv["KH_HOME"] ?: "$rootPath/root/.kh"
         directEnv["TMPDIR"] = directEnv["TMPDIR"] ?: "$rootPath/tmp"
         directEnv["SHELL"] = "$bin/bash"
         directEnv["PATH"] = bin + ":" + guestPath.split(':').joinToString(":", transform = ::hostPath)
@@ -317,7 +317,7 @@ object DirectLaunch {
         directEnv["DSH_GO_RUNTIME_ROOT"] = rootPath
         directEnv["DSH_GO_DIRECT_ROOTFS"] = rootPath
         directEnv["DSH_GO_DIRECT_MAIN"] = "1"
-        val launch = listOf(loader, "--library-path", libraries, node, "--import=$preload", "$rootPath/opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js") + web
+        val launch = listOf(loader, "--library-path", libraries, node, "--import=$preload", "$rootPath/opt/kh/lib/bin.js") + web
         return Plan(launch, directEnv, File(root, "root"))
     }
 

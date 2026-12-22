@@ -100,12 +100,12 @@ On launch, the app reconnects to the host you used last. To start on this phone 
 
 ## Add an SSH host
 
-The host needs SSH enabled and KH Go installed (`npm i -g @deepseek-ai/dsh`).
+The host needs SSH enabled and KH Go installed (`npm i -g @kinetick-labs/kh`).
 
 1. On the remote hosts page, tap **Add SSH host**.
 2. Enter the **Host** and **Username**. **Port** defaults to 22. The name is optional.
 3. Sign in with a **Password** or a **Private key**. You can **Import from file**, and add a **Private key passphrase (optional)**. Passwords and keys stay on this phone.
-4. **Instance management** defaults to **Managed**: **Start command** defaults to `dsh web`; if you installed KH Go with nvm, enter its full path. For an instance you manage yourself, select **Attach only** and enter its **Remote KH Go port** and **KH Go launch token** from its launch URL. **Working directory (optional)** is where new chats start; use an absolute path in attach-only mode.
+4. **Instance management** defaults to **Managed**: **Start command** defaults to `kh web`; if you installed KH Go with nvm, enter its full path. For an instance you manage yourself, select **Attach only** and enter its **Remote KH Go port** and **KH Go launch token** from its launch URL. **Working directory (optional)** is where new chats start; use an absolute path in attach-only mode.
 5. Tap **Test connection**. The first time, **Trust this host?** appears: check the fingerprint on the host, and tap **Trust and connect** if it matches.
 6. Tap **Save**, then select the host in the list.
 

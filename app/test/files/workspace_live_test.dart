@@ -1,6 +1,6 @@
-// Live check of the 文件 page's Host calls against a running `dsh web`.
+// Live check of the 文件 page's Host calls against a running `kh web`.
 //
-// Skipped unless DSH_LIVE_URL (the `dsh web:` launch URL with `?token=`) and
+// Skipped unless DSH_LIVE_URL (the `kh web:` launch URL with `?token=`) and
 // DSH_LIVE_CWD (a throwaway folder this test may write into) are set:
 //
 //   DSH_LIVE_URL='http://127.0.0.1:3080/?token=…' DSH_LIVE_CWD=/tmp/ws \

@@ -15072,7 +15072,7 @@ class L10nRu extends L10n {
   String get featuresSkillsEmptyHint => 'Навыки из .dsh/skills появятся здесь';
 
   @override
-  String get featuresSkillsSourceHint => 'Из папок skills в проекте и ~/.dsh';
+  String get featuresSkillsSourceHint => 'Из папок skills в проекте и ~/.kh';
 
   @override
   String featuresSkillUsage(String usage) {
@@ -26148,7 +26148,7 @@ class L10nRu extends L10n {
       'На этом хосте не установлен dsh. Установите его или укажите полный путь в команде запуска.';
 
   @override
-  String get remoteStartCommandExample => 'Пример команды запуска: ~/.nvm/versions/node/v22.0.0/bin/dsh web';
+  String get remoteStartCommandExample => 'Пример команды запуска: ~/.nvm/versions/node/v22.0.0/bin/kh web';
 
   @override
   String get remoteErrDshStartTimeout => 'Превышено время запуска удалённого KH Go';
@@ -30333,7 +30333,7 @@ class L10nRu extends L10n {
 
   @override
   String shellSkillInstallDirectory(String skill) {
-    return '1. Создайте целевую папку `\$DSH_HOME/skills/$skill/` при необходимости (или `~/.dsh/skills/$skill/`, если переменная DSH_HOME не задана).';
+    return '1. Создайте целевую папку `\$KH_HOME/skills/$skill/` при необходимости (или `~/.kh/skills/$skill/`, если переменная KH_HOME не задана).';
   }
 
   @override
@@ -32931,7 +32931,7 @@ class L10nRu extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return 'У моего KH Go проблема в обычном режиме ($what). Следуй инструкциям безопасного режима, чтобы найти причину. Исправь веб-конфигурацию обратимыми правками, проверь запуск через dsh-app-plugins trial и расскажи, что было изменено.';
+    return 'У моего KH Go проблема в обычном режиме ($what). Следуй инструкциям безопасного режима, чтобы найти причину. Исправь веб-конфигурацию обратимыми правками, проверь запуск через kh-app-plugins trial и расскажи, что было изменено.';
   }
 
   @override

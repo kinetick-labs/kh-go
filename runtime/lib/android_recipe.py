@@ -27,7 +27,7 @@ def recipe_inputs(runtime, version):
     # What Android takes from pins.json and series: its active-version pins and its
     # application order. OHOS entries and lines, other versions and JSON layout don't count.
     pins_digest = canonical({"version": version, "patches": {
-        name: pins["patches"][name][version] for name in names}})
+        name: pins["patches"].get(name, {}).get(version, {}) for name in names}})
     series_digest = canonical(names)
     out = [digest(runtime / "build-runtime.sh") + "\n", digest(runtime / "lib/rtbuild.py") + "\n"]
 

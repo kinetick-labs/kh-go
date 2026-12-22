@@ -645,7 +645,7 @@ void main() {
       isContentSearchUnsupported(
         const DshRemoteException(
           'gateway/internal',
-          'session search is unavailable: this deployment does not mount @deepseek-ai/dsh-session-query',
+          'session search is unavailable: this deployment does not mount @kinetick-labs/kh-session-query',
         ),
       ),
       isTrue,

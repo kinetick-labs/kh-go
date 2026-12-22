@@ -42,7 +42,7 @@ internal class PhoneReplaySkills(
     private val recordedInputs = mutableListOf<RecordedInputs>()
     private var finished = false
     private val rootfs = File(directory, "rootfs").also {
-        check(File(it, "root/.dsh").mkdirs() || File(it, "root/.dsh").isDirectory)
+        check(File(it, "root/.kh").mkdirs() || File(it, "root/.kh").isDirectory)
     }
     private val store = PhoneSkillStore(rootfs, File(directory, "native"),
         PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy, { fixture.clock.now })

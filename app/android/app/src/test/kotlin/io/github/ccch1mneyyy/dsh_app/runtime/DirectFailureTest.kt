@@ -4,15 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DirectFailureTest {
-    private val marker = "[dsh-app-direct] launch failed: direct DNS: resolv.conf has no nameserver"
+    private val marker = "[kh-app-direct] launch failed: direct DNS: resolv.conf has no nameserver"
     private fun classify(lines: List<String>, ready: Long? = null, code: Int = 1, direct: Boolean = true) =
         CrashClassifier.classify(code, ready, 50_000, 123, lines, false, direct)
 
     @Test fun directLoaderAndPreloadErrorsAreLaunchFailuresOnlyBeforeReady() {
         val lines = listOf(marker,
             "/data/user/0/app/files/runtime/rootfs/opt/node/bin/node: error while loading shared libraries: libstdc++.so.6: cannot open shared object file: No such file or directory",
-            "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/data/user/0/app/files/runtime/rootfs/opt/dsh-go/direct/preload.mjs' imported from /data/user/0/app/files/",
-            "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/data/user/0/app/files/runtime/rootfs/opt/dsh-go/direct/modules.mjs' imported from /data/user/0/app/files/",
+            "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/data/user/0/app/files/runtime/rootfs/opt/kh-go/direct/preload.mjs' imported from /data/user/0/app/files/",
+            "Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/data/user/0/app/files/runtime/rootfs/opt/kh-go/direct/modules.mjs' imported from /data/user/0/app/files/",
             "DshDirectModuleIdentityError: this file needs compatible launch; stop the engine and turn off Direct engine")
         for (line in lines) {
             val failed = classify(listOf(line))
@@ -29,7 +29,7 @@ class DirectFailureTest {
         assertTrue(SafePolicy.directLaunchFailed(launch, direct = true))
         assertFalse(SafePolicy.directLaunchFailed(launch, direct = false))
         // PRoot's own exec failure is a launch failure too, but not Direct's.
-        val proot = classify(listOf("sh: exec: /usr/local/bin/dsh: Permission denied"), direct = false)
+        val proot = classify(listOf("sh: exec: /usr/local/bin/kh: Permission denied"), direct = false)
         assertEquals(FailureKind.LAUNCH_FAILED, proot.kind)
         assertFalse(SafePolicy.directLaunchFailed(proot, direct = false))
         // Normal crashes of a direct run keep today's path (strikes, safe mode, auto restart).

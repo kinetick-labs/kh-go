@@ -1445,7 +1445,7 @@ class _AgentComposerHost implements NativeAttachmentComposerHost, NativeBackendC
 
 /// Backend-aware native plugin bar (`composer.strip` + `composer.actions`) for
 /// external-agent chats. Silently renders nothing when no host bridge exists
-/// (pure `agent-host` mode), never triggering a `dsh web` cold start.
+/// (pure `agent-host` mode), never triggering a `kh web` cold start.
 class _AgentNativeComposerBar extends ConsumerStatefulWidget {
   const _AgentNativeComposerBar({required this.sessionId, required this.backend, required this.visible});
 

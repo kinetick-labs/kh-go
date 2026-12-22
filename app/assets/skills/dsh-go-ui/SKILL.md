@@ -1,13 +1,13 @@
 ---
 # dsh-go:managed — the dsh-go app keeps this skill up to date; delete this line to keep your own edits.
 name: dsh-go-ui
-description: dsh-go 手机 App 原生界面的配置（$DSH_HOME/dsh-go/ui.json）：顶栏按钮、输入框上方的快捷胶囊、新对话建议卡、抽屉分组与排序、密度、隐藏元素、主题和强调色、平板快捷键、插件座位。只改 **dsh-go 手机原生界面**；用户要改 Harness 网页版 / 桌面端、做 Cordis 插件或网页插件时，用官方技能，不要用本技能。用户要改 App 本身的样子时先加载它，比如「把顶栏的 XX 换成 YY」「输入框上面加个总结按钮」「新对话页放几个常用问题」「抽屉按创建时间排」「把回合脚注藏掉」「换成暗色 / 黛青」「加个 ctrl+k 打开搜索」。Change how the dsh-go phone app's native screens look and behave by editing ui.json; the Harness Web UI / Cordis plugins are the official skills' business.
+description: dsh-go 手机 App 原生界面的配置（$KH_HOME/dsh-go/ui.json）：顶栏按钮、输入框上方的快捷胶囊、新对话建议卡、抽屉分组与排序、密度、隐藏元素、主题和强调色、平板快捷键、插件座位。只改 **dsh-go 手机原生界面**；用户要改 Harness 网页版 / 桌面端、做 Cordis 插件或网页插件时，用官方技能，不要用本技能。用户要改 App 本身的样子时先加载它，比如「把顶栏的 XX 换成 YY」「输入框上面加个总结按钮」「新对话页放几个常用问题」「抽屉按创建时间排」「把回合脚注藏掉」「换成暗色 / 黛青」「加个 ctrl+k 打开搜索」。Change how the dsh-go phone app's native screens look and behave by editing ui.json; the Harness Web UI / Cordis plugins are the official skills' business.
 whenToUse: The user asks to change the dsh-go app (手机 App / 原生界面) itself. Not for the Harness Web UI, Cordis plugins or DSH settings; anything that needs logic or data is a plugin (dsh-go-plugin).
 ---
 
 # dsh-go 界面配置（ui.json）
 
-dsh-go App 会读 `$DSH_HOME/dsh-go/ui.json`（`DSH_HOME` 默认 `~/.dsh`），按里面的声明改自己的原生界面。改完保存，已接线的键一两秒内自动生效，不用重启。
+dsh-go App 会读 `$KH_HOME/dsh-go/ui.json`（`KH_HOME` 默认 `~/.kh`），按里面的声明改自己的原生界面。改完保存，已接线的键一两秒内自动生效，不用重启。
 
 **当前只有部分键真正接线，见下面的「生效状态」表。**没接线的键 App 仍会解析和校验，但界面不会变——不要向用户保证写了就生效。
 
@@ -22,16 +22,16 @@ dsh-go App 会读 `$DSH_HOME/dsh-go/ui.json`（`DSH_HOME` 默认 `~/.dsh`），�
 
 ## 怎么改
 
-1. 先读现有文件：`cat "$DSH_HOME/dsh-go/ui.json"`（没有就新建，目录不存在就 `mkdir -p`）。
+1. 先读现有文件：`cat "$KH_HOME/dsh-go/ui.json"`（没有就新建，目录不存在就 `mkdir -p`）。
 2. 只改用户要求的部分，其他键原样保留。用户之前的配置不要删。
 3. 写回：严格 JSON，UTF-8，不要注释，不要尾逗号，不超过 64 KiB。最好先写临时文件再 `mv` 过去。
-4. 自查：`node "$DSH_HOME/skills/dsh-go-ui/scripts/check.mjs"`。输出是 App 解析器的判断，**不是界面生效数**；只有「生效状态」表里已接线的键会改变界面：
+4. 自查：`node "$KH_HOME/skills/dsh-go-ui/scripts/check.mjs"`。输出是 App 解析器的判断，**不是界面生效数**；只有「生效状态」表里已接线的键会改变界面：
    - `错误 /composer/quickActions/2/action/url：只支持 https 链接`：这一项不生效，其余照常；
    - `忽略`：App 不认识或超出上限的部分；
    - `提示`：已自动修正（比如文字太长被截断），仍然生效；
    - `ui.json 没有生效：…`：整份没读进去（语法错误、版本不对），App 继续用上一次有效的配置。
    有错就改到没有 `错误` 为止。加 `--json` 得到机器可读结果。checker 报的「已应用 N 项」只是解析器接收的声明的数量，不要转述成「已生效」。
-5. 本机（手机上的引擎）还会有 `$DSH_HOME/dsh-go/ui.status.json`，是 App 实际读到的结果，可以对照。
+5. 本机（手机上的引擎）还会有 `$KH_HOME/dsh-go/ui.status.json`，是 App 实际读到的结果，可以对照。
 6. 告诉用户改了什么。用户想撤销某一项，就把那个键删掉；已接线的项（`theme.mode`、`plugins.seats`）还能在 App 设置里点「来自 ui.json」→「恢复默认」，这只让 App 忽略那一项，不会改文件。
 
 完整字段定义在同目录的 `schema.json`，示例在 `examples/`。

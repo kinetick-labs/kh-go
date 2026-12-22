@@ -13,7 +13,7 @@ import 'package:dsh_client/dsh_client.dart';
 
 import '../state/notify_state.dart';
 
-/// Minimal in-process imitation of `dsh web` 0.2.0-rc.2's carrier: launch
+/// Minimal in-process imitation of `kh web` 0.2.0-rc.2's carrier: launch
 /// token login, cookie check, Host/Origin fence, `POST /api/<endpoint>`
 /// envelopes and the `/api/remote.mux` WebSocket with `$events`.
 class FakeDsh {

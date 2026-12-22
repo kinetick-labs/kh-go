@@ -194,7 +194,7 @@ export async function installManagedSkill(storage: ManagedSkillStorage, request:
     });
     if (tooLarge || !managedSkillText(request.files.get('SKILL.md') as string)) return new ManagedSkillOutcome(null, 'invalid');
     requireManagedSkillCurrent(current);
-    const home = root + '/root/.dsh';
+    const home = root + '/root/.kh';
     if (!await storage.isDirectory(home)) return new ManagedSkillOutcome('noHome');
     const directory = home + '/skills/' + request.name;
     if (!await storage.permits(directory, bytes.map((file: ManagedSkillBytes) => file.path))) {

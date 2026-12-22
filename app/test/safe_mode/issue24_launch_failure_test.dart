@@ -21,7 +21,7 @@ import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 import 'support.dart';
 
-const execError = '/bin/sh: 1: exec: /usr/local/bin/dsh: Bad address';
+const execError = '/bin/sh: 1: exec: /usr/local/bin/kh: Bad address';
 
 class _TawcBridge extends FakeBridge {
   final setTawc = Completer<void>();

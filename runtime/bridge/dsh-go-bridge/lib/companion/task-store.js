@@ -15,7 +15,7 @@ const stepKeys = new Set(['selectInputs', 'readInputs', 'model', 'writePage', 'r
 
 export async function openCompanionTaskStore({facility, fs, now = Date.now}) {
   if (typeof facility?.dshGoOpenCompanionTasks !== 'function') throw taskError(503, 'unavailable', 'Task storage is not mounted');
-  const {defineDomain, domainTable} = await import('@deepseek-ai/dsh-storage-domain');
+  const {defineDomain, domainTable} = await import('@kinetick-labs/kh-storage-domain');
   const domain = await facility.dshGoOpenCompanionTasks(defineDomain({name: 'companion_tasks', version: 3, compatibleVersions: [1, 2], layout: 'single',
     global: {schema: globalSchema, initial: {v: 1, hostStoreId: null, createdAtMs: 0}},
     tables: {tasks: domainTable(recordSchema), folders: domainTable(folderRecordSchema), inputs: domainTable(inputRecordSchema)}}));

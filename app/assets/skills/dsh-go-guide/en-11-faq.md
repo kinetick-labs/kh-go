@@ -49,7 +49,7 @@ Export a diagnostics bundle when reporting bugs (version, device, bounded engine
 
 `dsh --profile headless` runs a standalone one-shot task without the interactive credential store or DeepSeek account service, so it does not reuse the app's sign-in or saved keys.
 
-- The default DeepSeek API route requires `DEEPSEEK_API_KEY` (checked in order: process env → launch dir `.env` → `$DSH_HOME/.env`; an exported empty variable shadows `.env` and must be unset).
+- The default DeepSeek API route requires `DEEPSEEK_API_KEY` (checked in order: process env → launch dir `.env` → `$KH_HOME/.env`; an exported empty variable shadows `.env` and must be unset).
 - A DeepSeek account token cannot be used as `DEEPSEEK_API_KEY`; configure an API key separately for headless, and keep real keys out of chats, issue reports and repos.
 - Custom profiles and remote hosts follow their own host configuration.
 

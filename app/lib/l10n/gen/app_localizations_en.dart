@@ -14459,7 +14459,7 @@ class L10nEn extends L10n {
   String get featuresSkillsEmptyHint => 'Skills in .dsh/skills appear here';
 
   @override
-  String get featuresSkillsSourceHint => 'From the project’s and ~/.dsh skills folders';
+  String get featuresSkillsSourceHint => 'From the project’s and ~/.kh skills folders';
 
   @override
   String featuresSkillUsage(String usage) {
@@ -25100,7 +25100,7 @@ class L10nEn extends L10n {
       'dsh isn’t installed on this host. Install it first, or enter its full path as the start command.';
 
   @override
-  String get remoteStartCommandExample => 'Example start command: ~/.nvm/versions/node/v22.0.0/bin/dsh web';
+  String get remoteStartCommandExample => 'Example start command: ~/.nvm/versions/node/v22.0.0/bin/kh web';
 
   @override
   String get remoteErrDshStartTimeout => 'Remote KH Go took too long to start';
@@ -29113,7 +29113,7 @@ class L10nEn extends L10n {
 
   @override
   String shellSkillInstallDirectory(String skill) {
-    return '1. Create the target folder `\$DSH_HOME/skills/$skill/` if needed (or `~/.dsh/skills/$skill/` if DSH_HOME isn’t set).';
+    return '1. Create the target folder `\$KH_HOME/skills/$skill/` if needed (or `~/.kh/skills/$skill/` if KH_HOME isn’t set).';
   }
 
   @override
@@ -31617,7 +31617,7 @@ class L10nEn extends L10n {
 
   @override
   String stateSafeRepairPrompt(String what) {
-    return 'My KH Go has a problem in normal mode ($what). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with dsh-app-plugins trial, then tell me what changed.';
+    return 'My KH Go has a problem in normal mode ($what). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with kh-app-plugins trial, then tell me what changed.';
   }
 
   @override

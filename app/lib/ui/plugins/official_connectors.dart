@@ -34,7 +34,7 @@ enum OfficialConnector {
 
   final String id;
 
-  String get packageName => '@deepseek-ai/dsh-$id';
+  String get packageName => '@kinetick-labs/kh-$id';
 
   String get mark => 'assets/connectors/$id.png';
 

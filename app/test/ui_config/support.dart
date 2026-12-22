@@ -81,10 +81,10 @@ List<Override> sourceOverrides(Map<HostRef, UiConfigSource> sources, {HostRef ac
   uiConfigSourceBuilderProvider.overrideWithValue((ref, host) => sources[host]),
 ];
 
-/// A throwaway rootfs with `/root/.dsh` (unless [withHome] is false).
+/// A throwaway rootfs with `/root/.kh` (unless [withHome] is false).
 Directory tempRootfs({bool withHome = true}) {
   final root = Directory.systemTemp.createTempSync('ui-config-rootfs-');
-  if (withHome) Directory('${root.path}/root/.dsh').createSync(recursive: true);
+  if (withHome) Directory('${root.path}/root/.kh').createSync(recursive: true);
   return root;
 }
 

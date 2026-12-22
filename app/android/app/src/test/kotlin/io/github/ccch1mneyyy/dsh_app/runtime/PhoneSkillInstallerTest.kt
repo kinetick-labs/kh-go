@@ -25,10 +25,10 @@ class PhoneSkillInstallerTest {
     }
     private inline fun withRoot(block: (File) -> Unit) {
         val root = Files.createTempDirectory("phone-skill-").toFile()
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         try { block(root) } finally { root.deleteRecursively() }
     }
-    private fun directory(root: File) = File(root, "root/.dsh/skills/$name")
+    private fun directory(root: File) = File(root, "root/.kh/skills/$name")
     private fun install(root: File, write: PhoneSkillWrite) = PhoneSkillInstaller.install(
         root, write.document, write::canStage, write::beginCommit,
     ).also(write::finish)
@@ -58,7 +58,7 @@ class PhoneSkillInstallerTest {
         val write = PhoneSkillWrite(document())
         assertTrue(write.cancel())
         assertEquals(PhoneSkillInstallResult.Refused.STALE, install(root, write))
-        assertFalse(File(root, "root/.dsh/skills").exists())
+        assertFalse(File(root, "root/.kh/skills").exists())
     }
 
     @Test fun cancellationAfterFileFlushButBeforeCommitRemovesTheUnpublishedDraft() = withRoot { root ->
@@ -117,7 +117,7 @@ class PhoneSkillInstallerTest {
     @Test fun skillsSymlinkCannotRedirectTheWriteOutsideTheRuntime() = withRoot { root ->
         val outside = Files.createTempDirectory("phone-skill-outside-").toFile()
         try {
-            Files.createSymbolicLink(File(root, "root/.dsh/skills").toPath(), outside.toPath())
+            Files.createSymbolicLink(File(root, "root/.kh/skills").toPath(), outside.toPath())
             assertEquals(PhoneSkillInstallResult.Refused.NO_HOME, install(root, PhoneSkillWrite(document())))
             assertEquals(0, outside.list()!!.size)
         } finally { outside.deleteRecursively() }
@@ -126,8 +126,8 @@ class PhoneSkillInstallerTest {
     @Test fun homeSymlinkCannotRedirectTheWriteOutsideTheRuntime() = withRoot { root ->
         val outside = Files.createTempDirectory("phone-skill-home-").toFile()
         try {
-            assertTrue(File(root, "root/.dsh").delete())
-            Files.createSymbolicLink(File(root, "root/.dsh").toPath(), outside.toPath())
+            assertTrue(File(root, "root/.kh").delete())
+            Files.createSymbolicLink(File(root, "root/.kh").toPath(), outside.toPath())
             assertEquals(PhoneSkillInstallResult.Refused.NO_HOME, install(root, PhoneSkillWrite(document())))
             assertEquals(0, outside.list()!!.size)
         } finally { outside.deleteRecursively() }

@@ -106,8 +106,8 @@ void main() {
   test('local checkpoint corpus reads files asynchronously and re-reads changed files', () async {
     final root = await Directory.systemTemp.createTemp('dsh_search_ckpt_');
     addTearDown(() => root.delete(recursive: true));
-    // GuestFs joins this onto its root again: the guest path starts with /root/.dsh.
-    final checkpointDir = Directory('${root.path}/root/.dsh/storages/session_projcache/sessions');
+    // GuestFs joins this onto its root again: the guest path starts with /root/.kh.
+    final checkpointDir = Directory('${root.path}/root/.kh/storages/session_projcache/sessions');
     await checkpointDir.create(recursive: true);
     final checkpoint = File('${checkpointDir.path}/s1.json');
     await checkpoint.writeAsString(_checkpointJson('磁盘里的排队问题'));
@@ -158,7 +158,7 @@ void main() {
   test('past the cache cap a query re-reads only the files that did not fit', () async {
     final root = await Directory.systemTemp.createTemp('dsh_search_ckpt_');
     addTearDown(() => root.delete(recursive: true));
-    final checkpointDir = Directory('${root.path}/root/.dsh/storages/session_projcache/sessions');
+    final checkpointDir = Directory('${root.path}/root/.kh/storages/session_projcache/sessions');
     await checkpointDir.create(recursive: true);
     final sessions = [
       for (var i = 0; i < 513; i++) searchSession('s$i', null, DateTime(2026, 10, 20).subtract(Duration(minutes: i))),

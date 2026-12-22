@@ -4,7 +4,7 @@ import { isIP } from 'node:net';
 // Use the existing active-policy/parent-environment contract, not a second
 // process-wide proxy owner. This policy belongs only to LinuxControl jobs.
 const requireProcess = createRequire(new URL('../process/runtime.mjs', import.meta.url));
-const { scrubbedParentEnv } = requireProcess('@deepseek-ai/dsh-subprocess');
+const { scrubbedParentEnv } = requireProcess('@kinetick-labs/kh-subprocess');
 const names = ['http_proxy', 'HTTP_PROXY', 'https_proxy', 'HTTPS_PROXY',
   'all_proxy', 'ALL_PROXY', 'no_proxy', 'NO_PROXY', 'NODE_USE_ENV_PROXY'];
 const bypass = ['localhost', '127.0.0.1', '::1', '[::1]',
