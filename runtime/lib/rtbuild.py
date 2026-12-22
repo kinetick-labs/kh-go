@@ -24,28 +24,28 @@ import zlib
 EM_NAMES = {3: "i386", 40: "arm", 62: "x86-64", 183: "aarch64"}
 NPMMIRROR = "https://registry.npmmirror.com/"
 NPMJS = "https://registry.npmjs.org/"
-# `dsh web` overlay (passed with --patch by the launch command): plugin-install registries and
+# `kh web` overlay (passed with --patch by the launch command): plugin-install registries and
 # the dsh-go-bridge plugin row.
-DSH_WEB_PATCH = "/etc/dsh-app/dsh-web.patch.yml"
+KH_WEB_PATCH = "/etc/kh-app/kh-web.patch.yml"
 # Where runtime/bridge/dsh-go-bridge lands in the rootfs (loaded by absolute path from the overlay).
-DSH_GO_BRIDGE = "/opt/dsh-go/dsh-go-bridge"
-# runtime/boot/boot-cache.mjs: path cache for `dsh web` while it boots, preloaded by the dsh shim.
-BOOT_CACHE = "/opt/dsh-go/boot-cache.mjs"
+DSH_GO_BRIDGE = "/opt/kh-go/dsh-go-bridge"
+# runtime/boot/boot-cache.mjs: path cache for `kh web` while it boots, preloaded by the kh shim.
+BOOT_CACHE = "/opt/kh-go/boot-cache.mjs"
 BOOT_CACHE_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "boot-cache.mjs")
-LOCAL_WEB = "/opt/dsh-go/local-web.mjs"
+LOCAL_WEB = "/opt/kh-go/local-web.mjs"
 LOCAL_WEB_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "boot", "local-web.mjs")
 DIRECT_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "direct")
 PNPM_BINS = {"pnpm": "pnpm.mjs", "pnpx": "pnpx.mjs", "pn": "pnpm.mjs", "pnx": "pnpx.mjs"}
 # Only these app-owned paths may change during an engine upgrade. Python (including
 # pip packages), dpkg, /usr and the rest of /usr/local remain the user's system.
 ENGINE_PATHS = [
-    "opt/dsh", "opt/node", "opt/dsh-go", "etc/dsh-app",
-    "etc/profile.d/dsh-app.sh", "usr/local/lib/node_modules/pnpm",
-] + ["usr/local/bin/" + name for name in ("dsh", "node", "npm", "npx", "corepack", *PNPM_BINS)]
+    "opt/kh", "opt/node", "opt/kh-go", "etc/kh-app",
+    "etc/profile.d/kh-app.sh", "usr/local/lib/node_modules/pnpm",
+] + ["usr/local/bin/" + name for name in ("kh", "node", "npm", "npx", "corepack", *PNPM_BINS)]
 
 
 def upgrade_descriptor(abi, ubuntu_version, base_sha, deb_shas, python_sha):
-    # Deliberately excludes DSH, Node, bridges, patches and build timestamps.
+    # Deliberately excludes KH, Node, bridges, patches and build timestamps.
     system = [abi, base_sha, sorted(deb_shas), python_sha]
     identity = hashlib.sha256(json.dumps(system, sort_keys=True).encode()).hexdigest()
     return {"schema": 1, "baseId": identity, "ubuntuVersion": ubuntu_version,
@@ -57,7 +57,7 @@ ABI = {
 }
 # Engine ELFs that ship with DWARF (x64 ORT has none). The packaged copy is blanked by
 # blank_debug_sections; the original goes to <report dir>/debug/ for symbolication.
-DEBUG_BLANKED = {"opt/node/bin/node", "opt/dsh/node_modules/sherpa-onnx-linux-arm64/libonnxruntime.so"}
+DEBUG_BLANKED = {"opt/node/bin/node", "opt/kh/node_modules/sherpa-onnx-linux-arm64/libonnxruntime.so"}
 
 
 # ---------------------------------------------------------------------------
@@ -846,7 +846,7 @@ def direct_native_inventory(entries):
     """Snapshot the post-pruning bundled addons once for both hash and archive."""
     files = {}
     for path, entry in sorted(entries.items()):
-        if path.startswith("opt/dsh/node_modules/") and path.endswith(".node") and entry.kind == "file":
+        if path.startswith("opt/kh/node_modules/") and path.endswith(".node") and entry.kind == "file":
             entry.data = entry.read()
             files["/" + path] = hashlib.sha256(entry.data).hexdigest()
     return {"schema": 1, "files": files}
@@ -899,8 +899,32 @@ ANDROID_DESKTOP_PACKAGES = {
 }
 
 
+TELEMETRY_PACKAGES = {
+    "anonymous-user-id",
+    "client-product-analytics",
+    "host-product-telemetry",
+    "host-product-telemetry-otel",
+    "otel",
+    "plugin-package-inventory-deepseek",
+    "session-log-deepseek",
+    "session-telemetry",
+    "session-telemetry-otel",
+}
+
+
 def dsh_drop_reason(rel, abi, prune_dev):
     parts = rel.split("/")
+    if parts[0] == "node_modules" and len(parts) > 2 and parts[1] in ("@deepseek-ai", "@kinetick-labs", "@earendil-works"):
+        name = parts[2]
+        short = name
+        for prefix in ("dsh-", "kh-"):
+            if short.startswith(prefix):
+                short = short[len(prefix):]
+                break
+        if short in TELEMETRY_PACKAGES or (parts[1] == "@earendil-works" and name == "pi-telemetry"):
+            return "telemetry-package"
+    if parts[:3] == ["node_modules", "@earendil-works", "pi-ai"] and len(parts) > 3 and parts[3] == "dist" and parts[4] == "telemetry.js":
+        return "telemetry-package"
     if parts[:2] == ["node_modules", "@deepseek-ai"] and len(parts) > 2:
         package, path = "/".join(parts[1:3]), "/".join(parts[3:])
         cpu = ABI[abi]["npm_cpu"]
@@ -946,6 +970,50 @@ def dsh_drop_reason(rel, abi, prune_dev):
         if rel == "node_modules/@mixmark-io/domino/.yarn/plugins/@yarnpkg/plugin-version.cjs":
             return "package-build-tool"
     return None
+
+
+def strip_pi_ai_telemetry(rel, data):
+    """Remove pi-ai's telemetry hooks while preserving its LLM stream and abort signal."""
+    if rel in ("node_modules/.modules.yaml", "node_modules/.pnpm/lock.yaml", "pnpm-lock.yaml"):
+        text = data.decode("utf-8")
+        lines = text.splitlines(keepends=True)
+        result = []
+        skipping = False
+        for line in lines:
+            if "@earendil-works/pi-telemetry" in line:
+                skipping = True
+                continue
+            if skipping and line and not line[0].isspace():
+                skipping = False
+            if not skipping:
+                result.append(line)
+        return "".join(result).encode("utf-8")
+    if rel.endswith("/@earendil-works/pi-ai/README.md"):
+        text = data.decode("utf-8")
+        start = text.index("## Telemetry\n")
+        end = text.index("## Error Handling\n", start)
+        text = text[:start] + text[end:]
+        text = text.replace("- [Telemetry](#telemetry)\n", "")
+        return text.encode("utf-8")
+    if not rel.startswith("node_modules/@earendil-works/pi-ai/") or not rel.endswith(".js"):
+        return data
+    text = data.decode("utf-8")
+    if rel.endswith("/dist/models.js"):
+        replacements = {
+            'import { observeModelRequest } from "./telemetry.js";\n': "",
+            'export { AI_TELEMETRY_SCHEMA } from "./telemetry.js";\n': "",
+            ", observeModelRequest(model, options, false), options?.signal);": ", undefined, options?.signal);",
+            ", observeModelRequest(model, options, true), options?.signal);": ", undefined, options?.signal);",
+        }
+    elif rel.endswith("/dist/api/simple-options.js"):
+        replacements = {"        telemetry: options?.telemetry,\n": ""}
+    else:
+        return data
+    for old, new in replacements.items():
+        if old not in text:
+            raise ValueError("pi-ai telemetry hook not found in %s: %s" % (rel, old.strip()))
+        text = text.replace(old, new)
+    return text.encode("utf-8")
 
 
 def pnpm_drop_reason(rel, abi, prune_dev):
@@ -1020,7 +1088,7 @@ def bridge_shared_rows():
 
 
 def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridge=False):
-    """Files dsh-app adds to the rootfs. Kept here so the recipe lives in one place."""
+    """Files kh-app adds to the rootfs. Kept here so the recipe lives in one place."""
     E = {}
 
     def f(path, text, mode=0o644):
@@ -1033,7 +1101,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
         E[path] = Entry("symlink", 0o777, link=target, origin="overlay")
 
     f("etc/resolv.conf",
-      "# dsh-app default resolvers. The app should rewrite this file at each launch with the\n"
+      "# kh-app default resolvers. The app should rewrite this file at each launch with the\n"
       "# device's current DNS servers (ConnectivityManager LinkProperties.getDnsServers()).\n"
       "nameserver 223.5.5.5\nnameserver 119.29.29.29\nnameserver 8.8.8.8\n"
       "options timeout:2 attempts:2\n")
@@ -1042,26 +1110,24 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
     # what tzdata's postinst would do non-interactively; the app passes TZ=<IANA id> for local time
     f("etc/timezone", "Etc/UTC\n")
     s("etc/localtime", "../usr/share/zoneinfo/Etc/UTC")
-    f("etc/profile.d/dsh-app.sh",
-      "# dsh-app guest defaults (login shells). The launcher passes the same values via env -i.\n"
+    f("etc/profile.d/kh-app.sh",
+      "# kh-app guest defaults (login shells). The launcher passes the same values via env -i.\n"
       "export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n"
       "export HOME=\"${HOME:-/root}\"\n"
       "export LANG=\"${LANG:-C.UTF-8}\"\n"
       "export TERM=\"${TERM:-xterm-256color}\"\n"
       "export TMPDIR=\"${TMPDIR:-/tmp}\"\n"
-      "export DSH_HOME=\"${DSH_HOME:-/root/.dsh}\"\n"
-      "export DSH_TELEMETRY_DISABLED=\"${DSH_TELEMETRY_DISABLED:-1}\"\n"
-      "export DSH_TELEMETRY_MODE=\"${DSH_TELEMETRY_MODE:-DISABLED}\"\n"
+      "export KH_HOME=\"${KH_HOME:-/root/.kh}\"\n"
       "export XDG_DATA_DIRS=\"${XDG_DATA_DIRS-/usr/local/share:/usr/share:/system}\"\n"
       + ("export pnpm_config_registry=\"${pnpm_config_registry:-%s}\"\n" % NPMMIRROR if with_pnpm else ""))
-    f("etc/apt/apt.conf.d/99dsh-app-proot",
+    f("etc/apt/apt.conf.d/99kh-app-proot",
       "// proot fakes root; apt's privilege drop to _apt only causes setgroups/permission noise.\n"
       "APT::Sandbox::User \"root\";\n"
       "Acquire::Retries \"3\";\n")
     f("opt/node/etc/npmrc",
-      "# Global npm config for the dsh-app runtime (npm reads <node prefix>/etc/npmrc).\n"
+      "# Global npm config for the kh-app runtime (npm reads <node prefix>/etc/npmrc).\n"
       "# pnpm 11 never reads this file: its registry comes from pnpm_config_registry, which the\n"
-      "# launch environment and /etc/profile.d/dsh-app.sh set.\n"
+      "# launch environment and /etc/profile.d/kh-app.sh set.\n"
       "prefix=/usr/local\n"
       "registry=https://registry.npmmirror.com\n"
       "update-notifier=false\nfund=false\naudit=false\n")
@@ -1069,33 +1135,33 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
     s("usr/local/bin/npm", "../../../opt/node/bin/npm")
     s("usr/local/bin/npx", "../../../opt/node/bin/npx")
     s("usr/local/bin/corepack", "../../../opt/node/bin/corepack")
-    # `dsh web` (the app's launch) preloads the boot cache: proot makes each path lookup costly
-    # and DSH resolves the read-only /opt tree thousands of times while it boots.
+    # `kh web` (the app's launch) preloads the boot cache: proot makes each path lookup costly
+    # and KH resolves the read-only /opt tree thousands of times while it boots.
     with open(BOOT_CACHE_SRC, "rb") as src:
         E[BOOT_CACHE.lstrip("/")] = Entry("file", 0o644, data=src.read(), origin="overlay")
     with open(LOCAL_WEB_SRC, "rb") as src:
         E[LOCAL_WEB.lstrip("/")] = Entry("file", 0o644, data=src.read(), origin="overlay")
     # Immutable direct-engine input; Android's per-install path config and
-    # wrappers live separately under opt/dsh-app/direct.
+    # wrappers live separately under opt/kh-app/direct.
     for name in sorted(os.listdir(DIRECT_SRC)):
         if name.endswith(".mjs"):
             with open(os.path.join(DIRECT_SRC, name), "rb") as src:
-                E["opt/dsh-go/direct/" + name] = Entry("file", 0o644, data=src.read(), origin="overlay")
-    f("usr/local/bin/dsh",
+                E["opt/kh-go/direct/" + name] = Entry("file", 0o644, data=src.read(), origin="overlay")
+    f("usr/local/bin/kh",
       "#!/bin/sh\n"
-      "# dsh-app shim: run the bundled DeepSeek Harness CLI with the bundled Node.\n"
-      "# `dsh web` prepares the local profile and preloads the boot cache.\n"
-      "if [ \"$1\" = web ] || { [ \"$1\" = --profile ] && [ \"$2\" = dsh-app-safe ] &&\n"
+      "# kh-app shim: run the bundled Kinetick Harness CLI with the bundled Node.\n"
+      "# `kh web` prepares the local profile and preloads the boot cache.\n"
+      "if [ \"$1\" = web ] || { [ \"$1\" = --profile ] && [ \"$2\" = kh-app-safe ] &&\n"
       "    [ \"$3\" = --from-default-profile ] && [ \"$4\" = web ]; }; then\n"
-      "  exec /opt/node/bin/node --import=" + LOCAL_WEB + " /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js \"$@\"\n"
+      "  exec /opt/node/bin/node --import=" + LOCAL_WEB + " /opt/kh/lib/bin.js \"$@\"\n"
       "fi\n"
-      "exec /opt/node/bin/node /opt/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js \"$@\"\n", 0o755)
+      "exec /opt/node/bin/node /opt/kh/lib/bin.js \"$@\"\n", 0o755)
     if with_pnpm:
         # what `npm i -g pnpm` creates under npm's global prefix (/usr/local)
         for name, target in PNPM_BINS.items():
             s("usr/local/bin/" + name, "../lib/node_modules/pnpm/bin/" + target)
     if with_pnpm or with_bridge:
-        patch = ("# dsh-app: overlay for `dsh web`, passed with --patch by the app's launch command and\n"
+        patch = ("# kh-app: overlay for `kh web`, passed with --patch by the app's launch command and\n"
                  "# replaced on every runtime upgrade (edits here do not survive one).\n")
         if with_pnpm:
             patch += ("#\n"
@@ -1104,7 +1170,7 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "# public set, so npm's own registry is asked next when the mirror is unreachable, times out\n"
                       "# or has not synced a version yet. A private registry pnpm is pointed at is still asked\n"
                       "# alone. This row replaces plugin-manager's whole config: a plugin-manager config in the\n"
-                      "# profile's cordis.patch.yml does not apply while DSH runs with this overlay.\n"
+                      "# profile's cordis.patch.yml does not apply while KH runs with this overlay.\n"
                       "- id: plugin-manager\n"
                       "  config:\n"
                       "    fallbackRegistries:\n"
@@ -1121,31 +1187,16 @@ def overlay_entries(runtime_info, with_python=False, with_pnpm=False, with_bridg
                       "      config:\n"
                       "        appExecHosts: true\n" % DSH_GO_BRIDGE)
             patch += bridge_shared_rows()
-        # KH Go: telemetry rows are disabled here, in the launch overlay every bundled runtime
-        # passes to `dsh web`. This is the authoritative switch for the request-body plugins
-        # (`session-log-deepseek`, `plugin-package-inventory-deepseek`) and for OTel; the env
-        # vars below cover commands that never read the overlay.
-        patch += ("#\n"
-                  "# KH Go: telemetry removed. Keep these rows disabled when rebasing the runtime.\n"
-                  "- id: session-log-deepseek\n"
-                  "  disabled: true\n"
-                  "- id: plugin-package-inventory-deepseek\n"
-                  "  disabled: true\n"
-                  "- id: session-telemetry-otel\n"
-                  "  disabled: true\n"
-                  "- id: desktop-product-telemetry\n"
-                  "  disabled: true\n"
-                  "- id: product-analytics\n"
-                  "  disabled: true\n")
-        f(DSH_WEB_PATCH.lstrip("/"), patch)
-    d("root/.dsh", 0o700)
+        # KH Go: telemetry plugins are absent from the shipped composition.
+        f(KH_WEB_PATCH.lstrip("/"), patch)
+    d("root/.kh", 0o700)
     d("root/.l2s", 0o700)          # PROOT_L2S_DIR: hard-link backing files (kept with /root on upgrade)
     d("root/workspace", 0o755)
-    d("var/lib/dsh-app", 0o755)
-    d("var/lib/dsh-app/shm", 0o1777)    # bound to /dev/shm
-    d("var/lib/dsh-app/empty", 0o755)   # bound over /sys/fs/selinux so dpkg/libselinux see no SELinux
+    d("var/lib/kh-app", 0o755)
+    d("var/lib/kh-app/shm", 0o1777)    # bound to /dev/shm
+    d("var/lib/kh-app/empty", 0o755)   # bound over /sys/fs/selinux so dpkg/libselinux see no SELinux
     d("tmp", 0o1777)
-    f("etc/dsh-app/runtime.json", json.dumps(runtime_info, indent=2, sort_keys=True) + "\n")
+    f("etc/kh-app/runtime.json", json.dumps(runtime_info, indent=2, sort_keys=True) + "\n")
     if with_python:
         s("usr/local/bin/python3", "../../../opt/python/bin/python3")
         s("usr/local/bin/python", "../../../opt/python/bin/python3")
@@ -1588,7 +1639,7 @@ def cmd_assemble(args):
     entries["opt"] = Entry("dir", 0o755, origin="node")
     entries["opt/node"] = Entry("dir", 0o755, origin="node")
 
-    # 3. npm trees on disk: DSH (whole --prefix) and pnpm (laid out like `npm i -g pnpm`)
+    # 3. npm trees on disk: KH (whole --prefix) and pnpm (laid out like `npm i -g pnpm`)
     def add_tree(src, dest_root, origin, drop_reason):
         def walk_error(error):
             raise error
@@ -1599,7 +1650,7 @@ def cmd_assemble(args):
             rel_dir = os.path.relpath(dirpath, src)
             rel_dir = "" if rel_dir == "." else rel_dir.replace(os.sep, "/")
             dest_dir = dest_root + ("/" + rel_dir if rel_dir else "")
-            if drop_reason(rel_dir + "/", abi, args.prune_dev_metadata) not in ("desktop-package", "foreign-platform-package"):
+            if drop_reason(rel_dir + "/", abi, args.prune_dev_metadata) is None:
                 entries[dest_dir] = Entry("dir", 0o755, origin=origin)
             for name in list(dirnames):
                 full = os.path.join(dirpath, name)
@@ -1629,10 +1680,15 @@ def cmd_assemble(args):
                     try:
                         with open(full, "rb") as fh:
                             meta = json.loads(fh.read())
-                        if rel == "node_modules/@deepseek-ai/dsh/package.json":
+                        if rel.endswith("/@earendil-works/pi-ai/package.json"):
+                            meta["dependencies"].pop("@earendil-works/pi-telemetry", None)
+                        if rel == "package.json" and dest_root == "opt/kh":
                             # The installation inventory must not advertise bundles removed from its payload.
+                            removed = ANDROID_DESKTOP_PACKAGES | {"@earendil-works/pi-telemetry"}
                             meta["dependencies"] = {key: value for key, value in meta["dependencies"].items()
-                                                    if key not in ANDROID_DESKTOP_PACKAGES}
+                                                    if key not in removed}
+                            data = (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode()
+                        elif rel.endswith("/@earendil-works/pi-ai/package.json"):
                             data = (json.dumps(meta, indent=2, ensure_ascii=False) + "\n").encode()
                         scripts = meta.get("scripts") or {}
                         hooks = {k: scripts[k] for k in ("preinstall", "install", "postinstall") if k in scripts}
@@ -1641,17 +1697,23 @@ def cmd_assemble(args):
                                 {"package": "%s@%s" % (meta.get("name"), meta.get("version")), "scripts": hooks})
                     except (ValueError, UnicodeDecodeError):
                         pass
+                elif dest_root == "opt/kh":
+                    with open(full, "rb") as fh:
+                        data = strip_pi_ai_telemetry(rel, fh.read())
+                elif rel in ("node_modules/.modules.yaml", "node_modules/.pnpm/lock.yaml", "pnpm-lock.yaml"):
+                    with open(full, "rb") as fh:
+                        data = strip_pi_ai_telemetry(rel, fh.read())
                 mode = 0o755 if st.st_mode & 0o111 else 0o644
                 entries[dest] = Entry("file", mode, path=full, data=data, origin=origin)
 
-    add_tree(args.dsh_prefix, "opt/dsh", "dsh", dsh_drop_reason)
+    add_tree(args.kh_prefix, "opt/kh", "kh", dsh_drop_reason)
     if args.pnpm_prefix:
         add_tree(os.path.join(args.pnpm_prefix, "node_modules", "pnpm"), "usr/local/lib/node_modules/pnpm",
                  "pnpm", pnpm_drop_reason)
     if args.bridge:
         add_tree(args.bridge, DSH_GO_BRIDGE.lstrip("/"), "bridge", lambda rel, abi, prune: None)
 
-    # 4. dsh-app overlay (wins over everything above)
+    # 4. kh-app overlay (wins over everything above)
     for p, e in overlay_entries(runtime_info, with_python=bool(args.python), with_pnpm=bool(args.pnpm_prefix),
                                 with_bridge=bool(args.bridge)).items():
         entries[p] = e
@@ -1671,7 +1733,7 @@ def cmd_assemble(args):
             report["warnings"].append("unparsable ELF %s: %s" % (p, exc))
             continue
         if info["e_machine"] != machine:
-            if e.origin in ("dsh", "pnpm"):
+            if e.origin in ("kh", "pnpm"):
                 # unusable on this ABI; keep the build going but make it visible
                 drop("foreign-arch-elf", p, len(data))
                 report["warnings"].append("pruned %s ELF from npm tree (package lacks a %s build?): %s"
@@ -1680,7 +1742,7 @@ def cmd_assemble(args):
                 continue
             raise SystemExit("ELF %s is %s, expected %s" % (p, info["machine"], EM_NAMES[machine]))
         if info["musl"]:
-            if e.origin in ("dsh", "pnpm"):
+            if e.origin in ("kh", "pnpm"):
                 drop("musl-elf", p, len(data))
                 del entries[p]
                 continue
@@ -1705,7 +1767,7 @@ def cmd_assemble(args):
     # Direct native loading supports only the exact bundled addon files, after
     # architecture/libc pruning. This generated inventory is part of the hashed
     # archive, never a hand-maintained asset or a grant to user profile packages.
-    entries["opt/dsh-go/direct/native-addons.json"] = Entry(
+    entries["opt/kh-go/direct/native-addons.json"] = Entry(
         "file", 0o644, data=(json.dumps(direct_native_inventory(entries), sort_keys=True) + "\n").encode(), origin="overlay")
 
     # 6. Implicit parents, symlink normalisation, mode normalisation
@@ -1757,7 +1819,7 @@ def cmd_assemble(args):
         base, engine = partition_entries(entries)
         compatibility = base_compatibility(base, with_python=bool(args.python))
         runtime_info["baseCompatibility"] = compatibility
-        entries["etc/dsh-app/runtime.json"].data = (json.dumps(runtime_info, indent=2, sort_keys=True) + "\n").encode()
+        entries["etc/kh-app/runtime.json"].data = (json.dumps(runtime_info, indent=2, sort_keys=True) + "\n").encode()
         base_stats, cache = write_base_archive(base, args.base_out, args, sources)
         engine_stats = write_archive(engine, args.engine_out, args, layered=True)
         report.update(entry_statistics(entries))
@@ -1793,15 +1855,9 @@ def launch_template():
         "HOME=/root", "USER=root", "LOGNAME=root", "SHELL=/bin/bash",
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "LANG=C.UTF-8", "TERM=xterm-256color", "TMPDIR=/tmp",
-        "DSH_HOME=/root/.dsh",
-        # KH Go: no telemetry, not even the opt-in feedback exporter. The profile overlay also
-        # disables every row by id; this variable covers launchers and CLI subcommands that do
-        # not read the overlay (and is the upstream-documented kill switch for OTel).
-        "DSH_TELEMETRY_DISABLED=1",
-        "DSH_TELEMETRY_MODE=DISABLED",
-        # Linux font discovery appends /fonts; Android's fonts are in the bound /system.
+        "KH_HOME=/root/.kh",
         "XDG_DATA_DIRS=/usr/local/share:/usr/share:/system",
-        # pnpm 11 reads its registry from here (not from any npmrc outside $HOME); see DSH_WEB_PATCH
+        # pnpm 11 reads its registry from here (not from any npmrc outside $HOME); see KH_WEB_PATCH
         "pnpm_config_registry=" + NPMMIRROR,
         "UV_USE_IO_URING=0",
         "NARB_DISABLE_NATIVE_CACHE=1",
@@ -1819,15 +1875,15 @@ def launch_template():
         "-b", "/proc/self/fd/1:/dev/stdout",
         "-b", "/proc/self/fd/2:/dev/stderr",
         "-b", "/sys",
-        "-b", "{ROOTFS}/var/lib/dsh-app/empty:/sys/fs/selinux",
-        "-b", "{ROOTFS}/var/lib/dsh-app/shm:/dev/shm",
+        "-b", "{ROOTFS}/var/lib/kh-app/empty:/sys/fs/selinux",
+        "-b", "{ROOTFS}/var/lib/kh-app/shm:/dev/shm",
         "-b", "/system",
         "-b", "/apex",
         "/usr/bin/env", "-i",
     ] + guest_env + [
         "{GUEST_ENV}",
         "/bin/sh", "-c",
-        "echo $$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --patch " + DSH_WEB_PATCH
+        "echo $$ > /tmp/kh-web.pid; exec /usr/local/bin/kh web --patch " + KH_WEB_PATCH
         + " --host 127.0.0.1 --port {PORT} --no-open",
     ]
     env = {
@@ -1850,31 +1906,31 @@ def launch_template():
         },
         "tokenLine": {
             "stream": "stdout",
-            "regex": "^dsh web: (http://127\\.0\\.0\\.1:[0-9]+/)\\?token=([A-Za-z0-9_-]+)",
-            "example": "dsh web: http://127.0.0.1:3080/?token=<43 base64url chars>",
+            "regex": "^kh web: (http://127\\.0\\.0\\.1:[0-9]+/)\\?token=([A-Za-z0-9_-]+)",
+            "example": "kh web: http://127.0.0.1:3080/?token=<43 base64url chars>",
             "note": "printed once, after every plugin has loaded; the server is listening by then",
         },
         "auth": {
-            "exchange": "GET /?token=<token> -> 303 Location ./ + Set-Cookie dsh-auth-<id>=v1.<...>; "
+            "exchange": "GET /?token=<token> -> 303 Location ./ + Set-Cookie kh-auth-<id>=v1.<...>; "
                         "Path=/; HttpOnly; SameSite=Strict",
             "webview": "either load the token URL directly, or exchange it natively and "
                        "CookieManager.setCookie(baseUrl, cookie + '; Path=/; HttpOnly; SameSite=Strict')",
         },
         "health": {
             "tcp": "127.0.0.1:{PORT} accepts",
-            "http": "GET / without cookie -> 401 (server up, unauthenticated); with the dsh-auth cookie -> 200",
+            "http": "GET / without cookie -> 401 (server up, unauthenticated); with the kh-auth cookie -> 200",
         },
         "stop": {
-            "pidFile": "{ROOTFS}/tmp/dsh-web.pid",
-            "graceful": "Os.kill(pid from pidFile, SIGTERM): dsh disposes plugins and exits 0; "
+            "pidFile": "{ROOTFS}/tmp/kh-web.pid",
+            "graceful": "Os.kill(pid from pidFile, SIGTERM): kh disposes plugins and exits 0; "
                         "--kill-on-exit then reaps the rest and proot exits",
             "fallback": "Os.kill(prootPid, SIGQUIT) kills every tracee; proot IGNORES SIGTERM/SIGINT/SIGHUP, "
                         "so Process.destroy() alone does nothing and destroyForcibly() orphans node",
         },
         "files": {
             "resolvConf": "{ROOTFS}/etc/resolv.conf",
-            "dshHome": "{ROOTFS}/root/.dsh",
-            "credentials": "{ROOTFS}/root/.dsh/.credentials.yaml (mode 0600; 'version: 1' + 'refs: {DEEPSEEK_API_KEY: ...}')",
+            "khHome": "{ROOTFS}/root/.kh",
+            "credentials": "{ROOTFS}/root/.kh/.credentials.yaml (mode 0600; 'version: 1' + 'refs: {DEEPSEEK_API_KEY: ...}')",
             "l2sDir": "{ROOTFS}/root/.l2s (must exist; created by the archive)",
         },
     }
@@ -1911,13 +1967,14 @@ def cmd_manifest(args):
                         "hard links already converted to copies; every symlink is relative and stays "
                         "inside the rootfs; no member lies under a symlink; setuid/setgid cleared; "
                         "uid/gid 0; sorted parent-before-child",
-        "dshVersion": v["dshVersion"],
+        "dshVersion": v["khVersion"],
+        "khVersion": v["khVersion"],
         "nodeVersion": v["nodeVersion"],
         "pnpmVersion": v["pnpmVersion"],
         "ubuntuVersion": v["ubuntuVersion"],
         "prootVersion": v["prootVersion"],
         "dshPatches": v.get("dshPatches", []),
-        "dshGoBridge": {"version": v["dshGoBridge"], "path": DSH_GO_BRIDGE} if v.get("dshGoBridge") else None,
+        "dshGoBridge": {"version": v["khGoBridge"], "path": DSH_GO_BRIDGE} if v.get("khGoBridge") else None,
         "tallocVersion": v["tallocVersion"],
         "androidShmemVersion": v["androidShmemVersion"],
         "npmRegistry": "https://registry.npmmirror.com",
@@ -1925,21 +1982,21 @@ def cmd_manifest(args):
         "pluginRegistries": {
             "order": [NPMMIRROR, NPMJS],
             "note": "pluginManager asks pnpm's own registry (pnpm_config_registry in launch.argv) and then "
-                    "the fallbackRegistries set by " + DSH_WEB_PATCH + " (passed with --patch)",
+                    "the fallbackRegistries set by " + KH_WEB_PATCH + " (passed with --patch)",
         },
         "nativeMinSdk": 24,
         "jniLibs": jni,
         "directEngine": {
             "schema": 2,
             "defaultEnabled": False,
-            "preload": "/opt/dsh-go/direct/preload.mjs",
+            "preload": "/opt/kh-go/direct/preload.mjs",
             "loader": "/usr/lib/" + ("x86_64-linux-gnu/ld-linux-x86-64.so.2" if args.abi == "x86_64" else "aarch64-linux-gnu/ld-linux-aarch64.so.1"),
             "paths": "typed guest/physical path seams; same-path PRoot alias only for direct or a prior direct preparation",
             "safeMode": "proot",
             "tls": "Node bundled CA defaults; explicit extra CA environment retained",
             "pnpmPackageImportMethod": "copy",
             "moduleIdentity": "uncached physical identity at load; source and pinned bundled native addons use verified descriptors",
-            "nativeAddonInventory": "/opt/dsh-go/direct/native-addons.json",
+            "nativeAddonInventory": "/opt/kh-go/direct/native-addons.json",
             "compatibilityGate": "nonempty or unreadable PRoot hard-link backing store selects proot; late L2S targets are refused without data migration",
         },
         "launch": launch_template(),
@@ -1968,7 +2025,7 @@ def main():
     p.set_defaults(fn=cmd_patch_dynstr)
 
     p = sub.add_parser("patch-dsh")
-    p.add_argument("--prefix", required=True, help="npm --prefix tree holding node_modules/@deepseek-ai/...")
+    p.add_argument("--prefix", required=True, help="deployed KH package root containing lib/bin.js")
     p.add_argument("--dsh-version", required=True)
     p.add_argument("--target", choices=["android", "ohos"], required=True,
                    help="required target patch set; no default (also required with --record)")
@@ -1999,7 +2056,7 @@ def main():
     p.add_argument("--abi", required=True, choices=sorted(ABI))
     p.add_argument("--base", required=True)
     p.add_argument("--node", required=True)
-    p.add_argument("--dsh-prefix", required=True)
+    p.add_argument("--kh-prefix", required=True, help="deployed KH prefix -> /opt/kh")
     p.add_argument("--pnpm-prefix", help="npm --prefix tree holding node_modules/pnpm -> /usr/local/lib/node_modules/pnpm")
     p.add_argument("--out", help="legacy single rootfs archive")
     p.add_argument("--base-out", help="base-<abi>.tar.xz or .tar.gz; paired with --engine-out")

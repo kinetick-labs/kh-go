@@ -121,42 +121,29 @@ data class Hazard(val path: String, val kind: String, val detail: String) {
  * the agent what broke and how to repair the main profile.
  */
 object SafeMode {
-    const val PROFILE = "dsh-app-safe"
-    const val GUEST_DIR = "/var/lib/dsh-app/safe-mode"
-    const val ORIGINAL_HOME = "/root/.dsh"
+    const val PROFILE = "kh-app-safe"
+    const val GUEST_DIR = "/var/lib/kh-app/safe-mode"
+    const val ORIGINAL_HOME = "/root/.kh"
     const val HOME = "$GUEST_DIR/home"
     const val OVERLAY = "$GUEST_DIR/overlay.patch.yml"
     const val AGENTS_HOME = "$GUEST_DIR/agents"
-    const val TOOL = "$GUEST_DIR/bin/dsh-app-plugins"
+    const val TOOL = "$GUEST_DIR/bin/kh-app-plugins"
 
     /** Optional launch-template placeholder; templates without it get [LEGACY_NORMAL] rewritten. */
     const val PROFILE_ARGS_PLACEHOLDER = "{DSH_PROFILE_ARGS}"
     const val NORMAL_PROFILE_ARGS = "web"
     const val SAFE_PROFILE_ARGS = "--profile $PROFILE --from-default-profile web --patch $OVERLAY"
-    private const val LEGACY_NORMAL = "/usr/local/bin/dsh web "
-    private const val LEGACY_SAFE = "/usr/local/bin/dsh $SAFE_PROFILE_ARGS "
+    private const val LEGACY_NORMAL = "/usr/local/bin/kh web "
+    private const val LEGACY_SAFE = "/usr/local/bin/kh $SAFE_PROFILE_ARGS "
 
     /** Extra guest environment for safe starts only. */
     val GUEST_ENV: Map<String, String> = linkedMapOf(
-        "DSH_HOME" to HOME, "DSH_APP_ORIGINAL_HOME" to ORIGINAL_HOME,
-        "DSH_AGENTS_HOME" to AGENTS_HOME, "DSH_APP_SAFE_MODE" to "1",
-        // KH Go: safe mode is still the same product; telemetry stays off.
-        "DSH_TELEMETRY_DISABLED" to "1", "DSH_TELEMETRY_MODE" to "DISABLED",
+        "KH_HOME" to HOME, "KH_APP_ORIGINAL_HOME" to ORIGINAL_HOME,
+        "KH_AGENTS_HOME" to AGENTS_HOME, "KH_APP_SAFE_MODE" to "1",
     )
 
     // l10n:keep agent repair briefing
     const val OVERLAY_YAML = """# dsh-app safe mode overlay (rewritten by the app on every safe start).
-# KH Go: telemetry rows stay disabled in the rescue profile too.
-- id: session-log-deepseek
-  disabled: true
-- id: plugin-package-inventory-deepseek
-  disabled: true
-- id: session-telemetry-otel
-  disabled: true
-- id: desktop-product-telemetry
-  disabled: true
-- id: product-analytics
-  disabled: true
 # The rescue profile never gains plugins: no plugin installs, no plugin_manager tool backend.
 - id: plugin-manager
   disabled: true
@@ -194,7 +181,7 @@ object SafeMode {
     // ── Preflight ───────────────────────────────────────────────────────────────────
 
     /** Files that move aside on request; nothing else is ever renamed. */
-    val MOVABLE = listOf("/root/.dsh/cordis.patch.yml", "/root/.dsh/.env", "/root/.env")
+    val MOVABLE = listOf("/root/.kh/cordis.patch.yml", "/root/.kh/.env", "/root/.env")
 
     /** DSH 0.2.1's bootstrap-only names (`isBootstrapOnly` in dsh-app-boot): a `.env` setting one stops every profile. */
     private val BOOTSTRAP_NAMES = setOf(
@@ -207,7 +194,7 @@ object SafeMode {
         "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
         "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE", "NODE_TLS_REJECT_UNAUTHORIZED",
     )
-    private val BOOTSTRAP_PREFIXES = listOf("DSH_", "XDG_", "DYLD_", "BASH_FUNC_")
+    private val BOOTSTRAP_PREFIXES = listOf("KH_", "XDG_", "DYLD_", "BASH_FUNC_")
     private val HOME_PROXY_NAMES = setOf("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY")
     private val ENV_NAME = Regex("^\\s*(?:export\\s+)?([A-Za-z_][A-Za-z0-9_.-]*)\\s*=")
 
@@ -217,7 +204,7 @@ object SafeMode {
         return body.isEmpty() || body == "[]"
     }
 
-    /** Names in a `.env` that DSH refuses to start with ([home] = the `$DSH_HOME/.env`, which may set proxies). */
+    /** Names in a `.env` that DSH refuses to start with ([home] = the `$KH_HOME/.env`, which may set proxies). */
     fun launchOnlyNames(text: String, home: Boolean): List<String> = text.lineSequence()
         .mapNotNull { ENV_NAME.find(it)?.groupValues?.get(1) }
         .filter { name ->
@@ -319,7 +306,7 @@ object SafeMode {
         } else {
             writeAtomic(lkgFile, json(mapOf("at" to briefing.lkgAt, "bundles" to briefing.lkgBundles, "versions" to briefing.lkgVersions)) + "\n")
         }
-        val tool = File(bin, "dsh-app-plugins")
+        val tool = File(bin, "kh-app-plugins")
         writeAtomic(tool, PLUGINS_SCRIPT)
         tool.setReadable(true, false)
         tool.setExecutable(true, false)
@@ -392,7 +379,7 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("- 安全模式默认使用官方 PTC 预设，也可选择官方 Minimal；Standard 和 Creator 依赖已关闭的插件管理服务，在安全模式中不可用。正常模式的预设不变。")
         // l10n:keep agent repair briefing
-        appendLine("- 当前救援 DSH_HOME 是 `$HOME`；原数据在 `$ORIGINAL_HOME`，修复工具和 trial 始终针对原目录。原对话不会显示在救援会话列表里。")
+        appendLine("- 当前救援 KH_HOME 是 `$HOME`；原数据在 `$ORIGINAL_HOME`，修复工具和 trial 始终针对原目录。原对话不会显示在救援会话列表里。")
         // l10n:keep agent repair briefing
         appendLine("- 救援模式的 App 诊断快照在 `$HOME/dsh-app/diagnostics.md`；先在 App 设置里生成诊断。")
         // l10n:keep agent repair briefing
@@ -403,13 +390,13 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("## 主配置在哪")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/package.json`：`dependencies` 是装了的包，`dsh.profile.bundles` 是启用的组合包（按顺序叠加）。")
+        appendLine("- `/root/.kh/profiles/web/package.json`：`dependencies` 是装了的包，`kh.profile.bundles` 是启用的组合包（按顺序叠加）。")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/cordis.patch.yml`：web 的设置层（网页版设置页改的东西在这里）。")
+        appendLine("- `/root/.kh/profiles/web/cordis.patch.yml`：web 的设置层（网页版设置页改的东西在这里）。")
         // l10n:keep agent repair briefing
-        appendLine("- `/root/.dsh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.dsh/logs/`：DSH 的启动诊断。")
+        appendLine("- `/root/.kh/profiles/web/.plugin-manager/logs/`：插件安装日志；`/root/.kh/logs/`：DSH 的启动诊断。")
         // l10n:keep agent repair briefing
-        appendLine("- 原数据根下的配置受 `/root/.dsh/cordis.patch.yml`、`/root/.dsh/.env` 影响；救援数据根与它们隔离。工作目录的 `/root/.env` 仍需单独检查。")
+        appendLine("- 原数据根下的配置受 `/root/.kh/cordis.patch.yml`、`/root/.kh/.env` 影响；救援数据根与它们隔离。工作目录的 `/root/.env` 仍需单独检查。")
         if (b.lkgAt == null) {
             // l10n:keep agent repair briefing
             appendLine("- App 还没有记录过正常运行时的插件配置。")
@@ -433,9 +420,9 @@ object SafeMode {
         )
         appendLine(
             // l10n:keep agent repair briefing
-            "3. 运行时崩溃看栈：路径里的 `/root/.dsh/profiles/web/node_modules/<包名>/` 就是出事的包；" +
+            "3. 运行时崩溃看栈：路径里的 `/root/.kh/profiles/web/node_modules/<包名>/` 就是出事的包；" +
                 // l10n:keep agent repair briefing
-                "它也可能只是某个插件的依赖，用 `grep -l '\"<包名>\"' /root/.dsh/profiles/web/node_modules/*/package.json` 查是谁依赖它。",
+                "它也可能只是某个插件的依赖，用 `grep -l '\"<包名>\"' /root/.kh/profiles/web/node_modules/*/package.json` 查是谁依赖它。",
         )
         appendLine()
         // l10n:keep agent repair briefing
@@ -444,13 +431,13 @@ object SafeMode {
         appendLine("1. 停用可疑插件：`$TOOL disable <包名>`。只改启用清单，不删文件，不需要网络；`$TOOL enable <包名>` 可以撤销。")
         appendLine(
             // l10n:keep agent repair briefing
-            "2. 设置写坏了：先备份 `cp /root/.dsh/profiles/web/cordis.patch.yml /root/.dsh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`，再改原文件。",
+            "2. 设置写坏了：先备份 `cp /root/.kh/profiles/web/cordis.patch.yml /root/.kh/profiles/web/cordis.patch.yml.bak-\$(date +%Y%m%d%H%M)`，再改原文件。",
         )
         // l10n:keep agent repair briefing
-        appendLine("3. 用户确认不要这个插件了，再卸载：`DSH_HOME=$ORIGINAL_HOME dsh plugin --profile web remove <包名>`。")
+        appendLine("3. 用户确认不要这个插件了，再卸载：`KH_HOME=$ORIGINAL_HOME kh plugin --profile web remove <包名>`。")
         appendLine(
             // l10n:keep agent repair briefing
-            "4. 实在修不好，先问用户，再 `mv /root/.dsh/profiles/web /root/.dsh/profiles/web.broken-\$(date +%Y%m%d%H%M)`：" +
+            "4. 实在修不好，先问用户，再 `mv /root/.kh/profiles/web /root/.kh/profiles/web.broken-\$(date +%Y%m%d%H%M)`：" +
                 // l10n:keep agent repair briefing
                 "下次正常启动会重建一个干净的 web，插件和设置要重新装，对话不受影响。",
         )
@@ -471,11 +458,11 @@ object SafeMode {
         // l10n:keep agent repair briefing
         appendLine("## 不要做")
         // l10n:keep agent repair briefing
-        appendLine("- 不要往 `$PROFILE` 装插件，不要改救援工具、说明、`/opt/dsh`、`/opt/node`：它们会被重建或覆盖。救援 HOME 内的新对话保留，与原对话分开。")
+        appendLine("- 不要往 `$PROFILE` 装插件，不要改救援工具、说明、`/opt/kh`、`/opt/node`：它们会被重建或覆盖。救援 HOME 内的新对话保留，与原对话分开。")
         // l10n:keep agent repair briefing
-        appendLine("- 不要结束 `/tmp/dsh-web.pid` 里的进程（那就是你自己），不要 `pkill node`。")
+        appendLine("- 不要结束 `/tmp/kh-web.pid` 里的进程（那就是你自己），不要 `pkill node`。")
         // l10n:keep agent repair briefing
-        appendLine("- 不要删 `/root/.dsh/sessions`、`/root/.dsh/storages`、`/root/.dsh/.credentials.yaml`。")
+        appendLine("- 不要删 `/root/.kh/sessions`、`/root/.kh/storages`、`/root/.kh/.credentials.yaml`。")
         // l10n:keep agent repair briefing
         appendLine("- 诊断文件和日志里可能有密钥，不要整段贴给用户。")
     }
@@ -568,15 +555,15 @@ object SafeMode {
     }
 
     /**
-     * `bin/dsh-app-plugins`, the agent's repair tool (list / disable / enable / blame / trial).
+     * `bin/kh-app-plugins`, the agent's repair tool (list / disable / enable / blame / trial).
      * Written without `$` so the raw string needs no escaping; verified on a PC DSH 0.2.1 home.
      */
     // l10n:keep agent repair briefing
     const val PLUGINS_SCRIPT = """#!/usr/bin/env node
 // dsh-app safe mode helper. The DSH App rewrites this file on every safe start.
 //   list                 plugins of the main profile (web): enabled, third-party, changed since the last good run
-//   disable <pkg>...     drop packages from dsh.profile.bundles (files stay; enable undoes it)
-//   enable <pkg>...      put installed packages back into dsh.profile.bundles
+//   disable <pkg>...     drop packages from kh.profile.bundles (files stay; enable undoes it)
+//   enable <pkg>...      put installed packages back into kh.profile.bundles
 //   blame [row-id...]    which package inserted / patched each config row (dsh --dump-config)
 //   trial [profile]      boot the original profile on a spare port and report PASS / FAIL
 //   export <output.tar>  preserve raw original conversations outside the original HOME
@@ -586,11 +573,11 @@ const path = require('path')
 const cp = require('child_process')
 const { randomUUID } = require('crypto')
 
-const HOME = process.env.DSH_APP_ORIGINAL_HOME || process.env.DSH_HOME || '/root/.dsh'
-const SAFE = process.env.DSH_APP_SAFE_DIR || '/var/lib/dsh-app/safe-mode'
-const APP_PATCH = process.env.DSH_APP_PATCH || '/etc/dsh-app/dsh-web.patch.yml'
-const SHIPPED = '@deepseek-ai/'
-const CORE = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app']
+const HOME = process.env.KH_APP_ORIGINAL_HOME || process.env.KH_HOME || '/root/.kh'
+const SAFE = process.env.KH_APP_SAFE_DIR || '/var/lib/kh-app/safe-mode'
+const APP_PATCH = process.env.KH_APP_PATCH || '/etc/kh-app/kh-web.patch.yml'
+const SHIPPED = '@kinetick-labs/kh-'
+const CORE = ['@kinetick-labs/kh-base', '@kinetick-labs/kh-web-app']
 const PROFILE = 'web'
 
 function profileDir () { return path.join(HOME, 'profiles', PROFILE) }
@@ -620,7 +607,7 @@ function readManifest () {
   return m
 }
 function bundlesOf (m) {
-  const b = m.dsh && m.dsh.profile && m.dsh.profile.bundles
+  const b = m.kh && m.kh.profile && m.kh.profile.bundles
   return Array.isArray(b) ? b.slice() : []
 }
 function depsOf (m) { return m.dependencies && typeof m.dependencies === 'object' ? m.dependencies : {} }
@@ -636,7 +623,7 @@ function requireInstalledBundle (name) {
     throw new Error('不是有效的包名：' + name)
   }
   const createRequire = require('module').createRequire
-  const anchors = ['/opt/dsh/node_modules/@deepseek-ai/dsh/package.json', manifestPath()]
+  const anchors = ['/opt/kh/node_modules/@kinetick-labs/kh/package.json', manifestPath()]
   for (const anchor of anchors) {
     const paths = createRequire(anchor).resolve.paths(name) || []
     for (const directory of paths) {
@@ -649,16 +636,16 @@ function requireInstalledBundle (name) {
       }
       // A broken installation copy must not silently select a profile copy.
       const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
-      const bundle = pkg && pkg.dsh && pkg.dsh.bundle
+      const bundle = pkg && pkg.kh && pkg.kh.bundle
       if (!bundle || typeof bundle !== 'object' || Array.isArray(bundle)) {
-        throw new Error(name + ' 的 package.json 没有有效的 dsh.bundle，不能启用')
+        throw new Error(name + ' 的 package.json 没有有效的 kh.bundle，不能启用')
       }
       // Reuse the installed runtime's read-only patch dialect (including !!js
       // data and ordered/empty arrays). Never boot plugins or rewrite layers.
       // Keep this import lazy: a damaged runtime must not break list/disable.
-      const boot = createRequire(anchors[0])('@deepseek-ai/dsh-app-boot')
+      const boot = createRequire(anchors[0])('@kinetick-labs/kh-app-boot')
       for (const patch of boot.bundlePatchFiles(bundle)) {
-        boot.loadOverlayPatches('dsh-app-plugins', path.join(path.dirname(file), patch))
+        boot.loadOverlayPatches('kh-app-plugins', path.join(path.dirname(file), patch))
       }
       return
     }
@@ -716,9 +703,9 @@ function updateBundles (change) {
     const before = bundlesOf(m)
     const after = change(before, depsOf(m))
     if (JSON.stringify(before) === JSON.stringify(after)) return false
-    if (!m.dsh || typeof m.dsh !== 'object') m.dsh = {}
-    if (!m.dsh.profile || typeof m.dsh.profile !== 'object') m.dsh.profile = {}
-    m.dsh.profile.bundles = after
+    if (!m.kh || typeof m.kh !== 'object') m.kh = {}
+    if (!m.kh.profile || typeof m.kh.profile !== 'object') m.kh.profile = {}
+    m.kh.profile.bundles = after
     writeAtomic(file, JSON.stringify(m, null, 2) + '\n')
     return true
   })
@@ -735,13 +722,13 @@ function list () {
   const deps = depsOf(m)
   const lkg = lastGood()
   const names = bundles.concat(Object.keys(deps).filter(function (n) { return bundles.indexOf(n) < 0 }))
-  out('web 的组合包（' + manifestPath() + '，dsh.profile.bundles 按顺序叠加）：')
+  out('web 的组合包（' + manifestPath() + '，kh.profile.bundles 按顺序叠加）：')
   for (const name of names) {
     const enabled = bundles.indexOf(name) >= 0
     const thirdParty = Object.prototype.hasOwnProperty.call(deps, name) || name.indexOf(SHIPPED) !== 0
     const version = installedVersion(name) || deps[name] || ''
     const notes = []
-    if (!thirdParty) notes.push('DSH 自带')
+    if (!thirdParty) notes.push('KH 自带')
     if (thirdParty && !Object.prototype.hasOwnProperty.call(deps, name)) notes.push('启用了但没安装')
     if (lkg) {
       const was = lkg.bundles.indexOf(name) >= 0
@@ -757,7 +744,7 @@ function list () {
 }
 
 function disable (names) {
-  if (!names.length) die('用法：dsh-app-plugins disable <包名>...')
+  if (!names.length) die('用法：kh-app-plugins disable <包名>...')
   for (const name of names) if (CORE.indexOf(name) >= 0) die(name + ' 是 DSH 的核心组件，不能停用')
   const notEnabled = []
   const changed = updateBundles(function (bundles) {
@@ -769,7 +756,7 @@ function disable (names) {
 }
 
 function enable (names) {
-  if (!names.length) die('用法：dsh-app-plugins enable <包名>...')
+  if (!names.length) die('用法：kh-app-plugins enable <包名>...')
   let changed
   try {
     changed = updateBundles(function (bundles, deps) {
@@ -789,7 +776,7 @@ function enable (names) {
 
 // A raw rescue copy, independent of session parsing and model credentials.
 function exportOriginal (args) {
-  if (args.length !== 1 || !args[0]) die('用法：dsh-app-plugins export <output.tar>')
+  if (args.length !== 1 || !args[0]) die('用法：kh-app-plugins export <output.tar>')
   let output
   let fd
   try {
@@ -798,7 +785,7 @@ function exportOriginal (args) {
     output = path.join(fs.realpathSync(path.dirname(requested)), path.basename(requested))
     const relative = path.relative(home, output)
     if (!relative || (relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative))) {
-      throw new Error('输出文件必须位于原 DSH_HOME 之外')
+      throw new Error('输出文件必须位于原 KH_HOME 之外')
     }
     const sessions = fs.lstatSync(path.join(home, 'sessions'))
     if (!sessions.isDirectory()) throw new Error('原 sessions 必须是真实目录，不能是符号链接')
@@ -847,10 +834,10 @@ function exportOriginal (args) {
 
 function cleanEnv () {
   const env = Object.assign({}, process.env)
-  delete env.DSH_AGENTS_HOME
-  delete env.DSH_APP_SAFE_MODE
-  delete env.DSH_APP_ORIGINAL_HOME
-  env.DSH_HOME = HOME
+  delete env.KH_AGENTS_HOME
+  delete env.KH_APP_SAFE_MODE
+  delete env.KH_APP_ORIGINAL_HOME
+  env.KH_HOME = HOME
   return env
 }
 function patchArgs () { return fs.existsSync(APP_PATCH) ? ['--patch', APP_PATCH] : [] }
@@ -867,12 +854,12 @@ function blame (ids) {
     const failure = readJson(path.join(SAFE, 'failure.json'), null)
     if (failure && Array.isArray(failure.requiredRows)) ids = failure.requiredRows
   }
-  const r = cp.spawnSync('dsh', ['--profile', PROFILE].concat(patchArgs(), ['--dump-config']), {
+  const r = cp.spawnSync('kh', ['--profile', PROFILE].concat(patchArgs(), ['--dump-config']), {
     encoding: 'utf8', env: cleanEnv(), maxBuffer: 64 * 1024 * 1024
   })
-  if (r.error) die('运行 dsh 失败：' + r.error.message)
+  if (r.error) die('运行 kh 失败：' + r.error.message)
   if (r.status !== 0) {
-    out('dsh --dump-config 失败（退出码 ' + r.status + '），主配置的补丁层本身可能有语法错误：')
+    out('kh --dump-config 失败（退出码 ' + r.status + '），主配置的补丁层本身可能有语法错误：')
     out(redact(String(r.stderr || '').split('\n').slice(-30).join('\n')))
     process.exit(1)
   }
@@ -906,7 +893,7 @@ function blame (ids) {
   })
   out('被第三方插件、设置层或全局补丁加入 / 改过的配置行（共 ' + rows.length + ' 行）：')
   for (const row of touched) out('  ' + describe(row))
-  if (!touched.length) out('  （没有，web 的配置行都来自 DSH 自带组件）')
+  if (!touched.length) out('  （没有，web 的配置行都来自 KH 自带组件）')
 }
 
 function trial (args) {
@@ -918,7 +905,7 @@ function trial (args) {
   let upAt = 0
   let passed = false
   let finished = false
-  const child = cp.spawn('dsh', ['--profile', profile].concat(patchArgs(), ['--host', '127.0.0.1', '--port', '0', '--no-open']), {
+  const child = cp.spawn('kh', ['--profile', profile].concat(patchArgs(), ['--host', '127.0.0.1', '--port', '0', '--no-open']), {
     env: cleanEnv(), stdio: ['ignore', 'pipe', 'pipe']
   })
   const seconds = function (ms) { return Math.round(ms / 1000) }
@@ -962,7 +949,7 @@ function trial (args) {
     }
     process.exit(code)
   }
-  child.on('error', function (e) { finish(1, 'FAIL: 无法运行 dsh：' + e.message, false) })
+  child.on('error', function (e) { finish(1, 'FAIL: 无法运行 kh：' + e.message, false) })
   child.on('exit', function (code, signal) {
     if (passed) return finish(0, 'PASS: ' + profile + ' 在 ' + seconds(upAt - started) + ' 秒内启动，并稳定运行了 ' + hold + ' 秒', false)
     finish(1, 'FAIL: ' + profile + ' 在 ' + seconds(Date.now() - started) + ' 秒时退出（' + (signal ? '信号 ' + signal : '退出码 ' + code) + '）' +
@@ -991,7 +978,7 @@ else if (command === 'blame') blame(rest)
 else if (command === 'trial') trial(rest)
 else if (command === 'export') exportOriginal(rest)
 else {
-  out('用法：dsh-app-plugins list | disable <包名>... | enable <包名>... | blame [配置行 id...] | trial [profile] | export <output.tar>')
+  out('用法：kh-app-plugins list | disable <包名>... | enable <包名>... | blame [配置行 id...] | trial [profile] | export <output.tar>')
   process.exit(command ? 1 : 0)
 }
 """

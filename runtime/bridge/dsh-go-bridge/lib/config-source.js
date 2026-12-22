@@ -114,7 +114,7 @@ function sourceOf(ctx,entry,protectedSource,memo){
 // connectors plugin writes the rest of it. Only this module of the
 // installation's own manager qualifies, as a top-level row; plugin-config.js
 // limits a write to those options.
-const MCP_SERVER_MODULE='@deepseek-ai/dsh-mcp-manager/server',MCP_MANAGER='@deepseek-ai/dsh-mcp-manager';
+const MCP_SERVER_MODULE='@kinetick-labs/kh-mcp-manager/server',MCP_MANAGER='@kinetick-labs/kh-mcp-manager';
 const mcpServerRow=(entry,source)=>entry.options.id.startsWith('mcp-server-')&&entry.options.name===MCP_SERVER_MODULE&&source.kind==='protected'&&source.owner===MCP_MANAGER&&entry.id===`include:${entry.options.id}`&&entry.parent?.tree?.ctx?.fiber?.entry?.id==='include';
 const bundleKind=b=>b?.official===true&&b.optional===true?'optional':b?.installed===true&&typeof b.source==='string'&&b.source.trim().length>0?'installed':'core';
 // listBundles is the authority for entitlement; canonical resolution remains an

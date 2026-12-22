@@ -33,7 +33,7 @@ class TawcFallbackAttributionTest {
 
     @Test fun earlyProcessFailuresFallBackExceptNoSpaceAndRecognizedDshFatals() {
         val seccompKill = classify(emptyList(), code = CrashClassifier.SIGSYS_EXIT)
-        val execFailed = classify(listOf("/bin/sh: 1: exec: /usr/local/bin/dsh: Permission denied"), code = 126)
+        val execFailed = classify(listOf("/bin/sh: 1: exec: /usr/local/bin/kh: Permission denied"), code = 126)
         val silentExit = classify(emptyList(), code = 139)
 
         assertTrue(SafePolicy.tawcLaunchFailed(seccompKill, tawc = true, launchAttempted = true))

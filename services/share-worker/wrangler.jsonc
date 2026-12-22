@@ -1,6 +1,6 @@
 // dshgo-share (docs/design/sharing.md). No secrets here: ADMIN_KEY,
 // BETA_SECRET and USAGE_SECRET are Worker secrets (provision.sh, beta-keys.sh
-// init, docs/release.md「统计」), and so is the optional GITHUB_TOKEN (the home
+// init), and so is the optional GITHUB_TOKEN (the home
 // page's star count, src/github.ts); the API token is passed in by the scripts.
 // The account id and the KV namespace id below are placeholders in the public
 // tree: the scripts take the real ones from the environment or ~/keys and run
@@ -73,20 +73,16 @@
     { "tag": "v5", "new_sqlite_classes": ["BlindMailbox", "FishMailQuota"] },
     { "tag": "v6", "new_sqlite_classes": ["MarketStats"] }
   ],
-  // Download clicks, update checks, the app's usage reports (src/stats.ts,
-  // src/usage.ts). provision.sh deploys them unless --no-analytics (or
-  // DSH_ANALYTICS=0), for an account without Analytics Engine: then nothing
-  // is counted and /api/usage/v1 is 404. See docs/design/sharing.md.
+  // Download clicks and update checks (src/stats.ts). provision.sh deploys them
+  // unless --no-analytics (or DSH_ANALYTICS=0), for an account without
+  // Analytics Engine: then nothing is counted. See docs/design/sharing.md.
   "analytics_engine_datasets": [
     { "binding": "DOWNLOADS", "dataset": "dshgo_downloads" },
-    { "binding": "CHECKS", "dataset": "dshgo_checks" },
-    { "binding": "USAGE", "dataset": "dshgo_usage" },
-    { "binding": "USAGE_V4", "dataset": "dshgo_usage_v4" }
+    { "binding": "CHECKS", "dataset": "dshgo_checks" }
   ],
   "ratelimits": [
     { "name": "UPLOAD_BURST", "namespace_id": "42001", "simple": { "limit": 5, "period": 60 } },
     { "name": "READ_LIMIT", "namespace_id": "42002", "simple": { "limit": 120, "period": 60 } },
-    { "name": "USAGE_LIMIT", "namespace_id": "42003", "simple": { "limit": 20, "period": 60 } },
     { "name": "FISH_MAIL_LIMIT", "namespace_id": "42005", "simple": { "limit": 20, "period": 60 } },
     { "name": "MARKET_STATS_LIMIT", "namespace_id": "42006", "simple": { "limit": 30, "period": 60 } }
   ],

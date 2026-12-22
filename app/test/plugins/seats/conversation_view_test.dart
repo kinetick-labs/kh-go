@@ -30,8 +30,8 @@ SlotOccupant _view(String cell, {String package = probe, String? label, bool off
 /// The probe's 「记忆」 view beside the official Chat and Trajectory.
 final _views = <String, List<SlotOccupant>>{
   Slots.conversationView: [
-    _view('chat', package: '@deepseek-ai/dsh-client-ui-conversation', label: 'Chat', official: true),
-    _view('trajectory', package: '@deepseek-ai/dsh-client-ui-trajectory', label: 'Trajectory', official: true),
+    _view('chat', package: '@kinetick-labs/kh-client-ui-conversation', label: 'Chat', official: true),
+    _view('trajectory', package: '@kinetick-labs/kh-client-ui-trajectory', label: 'Trajectory', official: true),
     _view('memory', label: '记忆'),
   ],
 };

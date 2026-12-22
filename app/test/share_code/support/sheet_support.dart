@@ -69,7 +69,7 @@ FakeEngine exportEngine() {
     ..addBundle('dsh-writer', version: '2.0.0', source: 'github:acme/dsh-writer#v2.0.0', title: '长文写作')
     ..addBundle('my-tools', version: '0.0.1', source: '/root/plugins/my-tools', title: '我的工具')
     ..addBundle(
-      '@deepseek-ai/dsh-experimental-session-titles-bundle',
+      '@kinetick-labs/kh-experimental-session-titles-bundle',
       official: true,
       optional: true,
       enabled: true,
@@ -84,10 +84,10 @@ GuestFs sampleGuest({bool existingOutline = false}) {
   final fs = tempGuest();
   writeGuest(
     fs,
-    '/root/.dsh/skills/outline/SKILL.md',
+    '/root/.kh/skills/outline/SKILL.md',
     existingOutline ? '旧的提纲技能' : '---\nname: outline\ndescription: 先列提纲再动笔\n---\n先列提纲。',
   );
-  writeGuest(fs, '/root/.dsh/skills/weekly.md', '---\nname: weekly\ndescription: 生成周报\n---\n按项目汇总。');
+  writeGuest(fs, '/root/.kh/skills/weekly.md', '---\nname: weekly\ndescription: 生成周报\n---\n按项目汇总。');
   writeGuest(fs, '/root/.agents/AGENTS.md', '# 我的习惯\n回答用中文。\n先给结论。\n');
   return fs;
 }

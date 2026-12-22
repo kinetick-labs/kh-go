@@ -899,7 +899,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AgentsPage, AgentSettingsPage, and agentLiveProvider use direct local agent host while dsh web loads', (
+    testWidgets('AgentsPage, AgentSettingsPage, and agentLiveProvider use direct local agent host while kh web loads', (
       tester,
     ) async {
       final carrier = _FakeScanCarrier((endpoint, request) async {
@@ -947,7 +947,7 @@ void main() {
         activeHostProvider.overrideWith(_FixedThisComputerHost.new),
         defaultHostProvider.overrideWithValue(HostRef.thisComputer),
         thisHostAgentsConnectionProvider.overrideWithValue(direct),
-        // Simulate `dsh web` still booting indefinitely.
+        // Simulate `kh web` still booting indefinitely.
         activeConnectionProvider.overrideWith((ref) => const AsyncLoading()),
         agentHostProvider(HostRef.thisComputer).overrideWith(() => _UnsupportedAgentHost(HostRef.thisComputer)),
         modelChannelsProvider.overrideWith((ref) async => null),
@@ -1039,7 +1039,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('AgentSessionDrawerList and AgentChatScreen stay online via direct local agent host while dsh web loads', (
+    testWidgets('AgentSessionDrawerList and AgentChatScreen stay online via direct local agent host while kh web loads', (
       tester,
     ) async {
       final carrier = _FakeScanCarrier((endpoint, request) async {

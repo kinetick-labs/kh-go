@@ -281,7 +281,7 @@ void main() {
       kind: SlashCommandKind.skill,
     );
     final host = parseCommandList([
-      {'name': 'compact', 'definitionId': '@deepseek-ai/dsh-command-compact'},
+      {'name': 'compact', 'definitionId': '@kinetick-labs/kh-command-compact'},
       {'name': 'deploy', 'description': 'Ship it'},
     ]);
 

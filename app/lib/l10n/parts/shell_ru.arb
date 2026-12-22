@@ -250,7 +250,7 @@
   "shellJsonControlCharacter": "В строке есть управляющий символ",
   "shellJsonBadNumber": "Некорректный формат числа",
   "shellSkillInstallPrompt": "Установите на этом хосте навык интерфейса KH Go {skill}:",
-  "shellSkillInstallDirectory": "1. Создайте целевую папку `$DSH_HOME/skills/{skill}/` при необходимости (или `~/.dsh/skills/{skill}/`, если переменная DSH_HOME не задана).",
+  "shellSkillInstallDirectory": "1. Создайте целевую папку `$KH_HOME/skills/{skill}/` при необходимости (или `~/.kh/skills/{skill}/`, если переменная KH_HOME не задана).",
   "shellSkillInstallFiles": "2. Запишите каждый файл ниже по указанному относительному пути, не меняя ни символа в содержимом.",
   "shellSkillInstallConfirm": "4. Сообщите мне, когда установка завершится.",
   "shellSkillInstallFile": "Файл `{path}`:",

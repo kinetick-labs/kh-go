@@ -421,9 +421,9 @@ void main() {
 
   testWidgets('official connectors install at the Host version and switch as bundles', (tester) async {
     host.bundles = [
-      bundleJson('@deepseek-ai/dsh-feishu', version: '0.3.0-rc.2', official: true, title: {'zh': '飞书'}),
+      bundleJson('@kinetick-labs/kh-feishu', version: '0.3.0-rc.2', official: true, title: {'zh': '飞书'}),
     ];
-    host.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@deepseek-ai/dsh-dingtalk');
+    host.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@kinetick-labs/kh-dingtalk');
     await show(tester);
     await tester.scrollUntilVisible(find.text('官方连接器'), 200);
     await pumpFrames(tester);
@@ -431,23 +431,23 @@ void main() {
     final dingtalk = find.byKey(const ValueKey('connector-dingtalk'));
     expect(find.descendant(of: feishu, matching: find.byType(Switch)), findsOneWidget);
     await tapShown(tester, find.descendant(of: feishu, matching: find.byType(Switch)));
-    expect(host.argsOf('pluginManager/setBundleEnabled').last, {'name': '@deepseek-ai/dsh-feishu', 'enabled': false});
+    expect(host.argsOf('pluginManager/setBundleEnabled').last, {'name': '@kinetick-labs/kh-feishu', 'enabled': false});
 
     await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('安装')));
     await pumpFrames(tester, 4);
-    expect(host.argsOf('pluginManager/installBundle').single['spec'], '@deepseek-ai/dsh-dingtalk@0.3.0-rc.2');
+    expect(host.argsOf('pluginManager/installBundle').single['spec'], '@kinetick-labs/kh-dingtalk@0.3.0-rc.2');
     await close(tester);
   });
 
   testWidgets("a connector's account signs in on its sheet, not under 账号", (tester) async {
-    host.bundles = [bundleJson('@deepseek-ai/dsh-feishu', version: '0.3.0-rc.2', title: {'zh': '飞书'})];
+    host.bundles = [bundleJson('@kinetick-labs/kh-feishu', version: '0.3.0-rc.2', title: {'zh': '飞书'})];
     host.accounts = [
-      _account('@deepseek-ai/dsh-feishu', package: '@deepseek-ai/dsh-feishu'),
+      _account('@kinetick-labs/kh-feishu', package: '@kinetick-labs/kh-feishu'),
       _account('mcp:docs', title: 'docs'),
     ];
     await show(tester);
     expect(find.byKey(const ValueKey('account-mcp:docs')), findsOneWidget);
-    expect(find.byKey(const ValueKey('account-@deepseek-ai/dsh-feishu')), findsNothing);
+    expect(find.byKey(const ValueKey('account-@kinetick-labs/kh-feishu')), findsNothing);
     // Its row says how the account stands; no way out to the web version.
     final feishu = find.byKey(const ValueKey('connector-feishu'));
     await tester.scrollUntilVisible(feishu, 200);
@@ -455,22 +455,22 @@ void main() {
     expect(find.textContaining('网页版'), findsNothing);
 
     await tapShown(tester, find.descendant(of: feishu, matching: find.text('飞书')));
-    final account = find.byKey(const ValueKey('account-@deepseek-ai/dsh-feishu'));
+    final account = find.byKey(const ValueKey('account-@kinetick-labs/kh-feishu'));
     expect(account, findsOneWidget);
     expect(find.descendant(of: account, matching: find.text('与终端里的 CLI 共用')), findsOneWidget);
     // Already on its page: no 打开.
     expect(find.descendant(of: account, matching: find.text('打开插件页')), findsNothing);
     await tapShown(tester, find.descendant(of: account, matching: find.text('连接账号')));
-    expect(host.argsOf('connectorAccounts/start').single, {'key': '@deepseek-ai/dsh-feishu', 'operation': 'connect'});
+    expect(host.argsOf('connectorAccounts/start').single, {'key': '@kinetick-labs/kh-feishu', 'operation': 'connect'});
     await close(tester);
   });
 
   testWidgets("switched on, a connector offers its account's own prompt", (tester) async {
     host.handlers['pluginManager/installBundle'] = (_) {
-      host.bundles = [bundleJson('@deepseek-ai/dsh-dingtalk', version: '0.3.0-rc.2', title: {'zh': '钉钉'})];
-      host.accounts = [_account('dingtalk', package: '@deepseek-ai/dsh-dingtalk', title: '钉钉账号')];
+      host.bundles = [bundleJson('@kinetick-labs/kh-dingtalk', version: '0.3.0-rc.2', title: {'zh': '钉钉'})];
+      host.accounts = [_account('dingtalk', package: '@kinetick-labs/kh-dingtalk', title: '钉钉账号')];
       scheduleMicrotask(host.streams.pushAccounts);
-      return installResult(target: '@deepseek-ai/dsh-dingtalk');
+      return installResult(target: '@kinetick-labs/kh-dingtalk');
     };
     await show(tester);
     final dingtalk = find.byKey(const ValueKey('connector-dingtalk'));
@@ -493,7 +493,7 @@ void main() {
     // screen: it still opens, once.
     host.accounts = [
       {
-        ..._account('dingtalk', package: '@deepseek-ai/dsh-dingtalk', title: '钉钉账号'),
+        ..._account('dingtalk', package: '@kinetick-labs/kh-dingtalk', title: '钉钉账号'),
         'operation': {'id': 'op-1', 'authorizationUrl': 'https://auth.example.com/dingtalk'},
       },
     ];

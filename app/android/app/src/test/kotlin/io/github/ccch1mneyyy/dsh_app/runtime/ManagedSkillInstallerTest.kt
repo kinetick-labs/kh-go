@@ -14,12 +14,12 @@ import org.junit.Test
 class ManagedSkillInstallerTest {
     private val skill = "---\n# dsh-go:managed\nname: dsh-go-ui\n---\n中文 🐳\n"
     private fun files(value: String = "value") = linkedMapOf("SKILL.md" to skill, "nested/data.txt" to value)
-    private fun root() = Files.createTempDirectory("managed-skill-").toFile().apply { File(this, "root/.dsh").mkdirs() }
+    private fun root() = Files.createTempDirectory("managed-skill-").toFile().apply { File(this, "root/.kh").mkdirs() }
     private fun args(root: File, id: String = "one", files: Map<String, String> = files(), name: String = "dsh-go-ui") =
         mapOf("requestId" to id, "expectedRoot" to root.path, "expectedToken" to "fixture-only", "expectedGeneration" to 1, "name" to name, "files" to files)
     private fun request(root: File, id: String = "one", files: Map<String, String> = files(), name: String = "dsh-go-ui") =
         ManagedSkillRequest.parse(args(root, id, files, name))!!
-    private fun dir(root: File, name: String = "dsh-go-ui") = File(root, "root/.dsh/skills/$name")
+    private fun dir(root: File, name: String = "dsh-go-ui") = File(root, "root/.kh/skills/$name")
     private fun noTemps(root: File) = assertFalse(root.walkTopDown().any { it.name.endsWith(".dsh-go-tmp") })
     private inline fun withRoot(test: (File) -> Unit) { val root = root(); try { test(root) } finally { root.deleteRecursively() } }
 
@@ -92,7 +92,7 @@ class ManagedSkillInstallerTest {
     }
 
     @Test fun tawcUserOwnedMarkerLeavesTheSkillAndOtherFilesUntouched() = withRoot { base ->
-        val root = File(base, "rootfs").apply { File(this, "root/.dsh").mkdirs() }
+        val root = File(base, "rootfs").apply { File(this, "root/.kh").mkdirs() }
         ManagedSkillInstaller.install(root, request(root)) { true }
         val file = File(dir(root), "SKILL.md")
         val userText = skill.replace("# dsh-go:managed", "# user-owned")
@@ -110,7 +110,7 @@ class ManagedSkillInstallerTest {
     }
 
     @Test fun tawcManagedFilesSkipIdenticalBytesAndReplaceOnlyTheUpdatedName() = withRoot { base ->
-        val root = File(base, "rootfs").apply { File(this, "root/.dsh").mkdirs() }
+        val root = File(base, "rootfs").apply { File(this, "root/.kh").mkdirs() }
         ManagedSkillInstaller.install(root, request(root)) { true }
         val skillFile = File(dir(root), "SKILL.md")
         val dataFile = File(dir(root), "nested/data.txt")
@@ -392,7 +392,7 @@ class ManagedSkillInstallerTest {
 
     @Test fun physicalWriterAndActualRootActivationAreSerialOnSharedWorker() {
         val base = Files.createTempDirectory("managed-activation-").toFile()
-        val root = File(base, "rootfs").apply { File(this, "root/.dsh").mkdirs() }
+        val root = File(base, "rootfs").apply { File(this, "root/.kh").mkdirs() }
         File(base, "staging/root").mkdirs(); File(base, "staging/new-engine").writeText("new")
         val worker = Executors.newSingleThreadExecutor()
         val staged = CountDownLatch(1); val resume = CountDownLatch(1); val activated = CountDownLatch(1)

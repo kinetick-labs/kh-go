@@ -69,8 +69,8 @@ object TawcrootLaunch {
             "/proc/self/fd/1:/dev/stdout" to null,
             "/proc/self/fd/2:/dev/stderr" to null,
             "/sys" to "/sys:/sys",
-            "$rootfs/var/lib/dsh-app/empty:/sys/fs/selinux" to "$rootfs/var/lib/dsh-app/empty:/sys/fs/selinux",
-            "$rootfs/var/lib/dsh-app/shm:/dev/shm" to "$rootfs/var/lib/dsh-app/shm:/dev/shm",
+            "$rootfs/var/lib/kh-app/empty:/sys/fs/selinux" to "$rootfs/var/lib/kh-app/empty:/sys/fs/selinux",
+            "$rootfs/var/lib/kh-app/shm:/dev/shm" to "$rootfs/var/lib/kh-app/shm:/dev/shm",
             "/system" to "/system:/system",
             "/apex" to "/apex:/apex",
         )

@@ -21,7 +21,7 @@ void main() {
     final root = tempRootfs();
     addTearDown(() => root.deleteSync(recursive: true));
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.installed);
-    final installed = Directory('${root.path}/root/.dsh/skills/$companionAdaptSkillName');
+    final installed = Directory('${root.path}/root/.kh/skills/$companionAdaptSkillName');
     expect(File('${installed.path}/references/contract.txt').readAsStringSync(), companionAdaptSystem);
     final skill = File('${installed.path}/SKILL.md');
     skill.writeAsStringSync(bundle.skillMd.replaceFirst(RegExp(r'^# dsh-go:managed.*\n', multiLine: true), ''));
@@ -49,7 +49,7 @@ void main() {
     await until(() => container.read(uiSkillAutoInstallProvider) != null);
     await container.read(uiSkillAutoInstallProvider.notifier).running;
     expect(
-      File('${root.path}/root/.dsh/skills/companion-adapt/references/contract.txt').readAsStringSync(),
+      File('${root.path}/root/.kh/skills/companion-adapt/references/contract.txt').readAsStringSync(),
       companionAdaptSystem,
     );
   });

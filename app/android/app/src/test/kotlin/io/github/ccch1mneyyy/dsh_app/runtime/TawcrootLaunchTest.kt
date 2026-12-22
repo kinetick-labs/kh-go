@@ -9,13 +9,13 @@ class TawcrootLaunchTest {
     private val runtime = "/data/user/0/io.github.ccch1mneyyy.dsh_app/files/runtime"
     private val root = "$runtime/rootfs"
     private val native = "/data/app/x/lib/arm64"
-    private val command = "echo \$\$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --host 127.0.0.1 --port 3080 --no-open"
+    private val command = "echo \$\$ > /tmp/kh-web.pid; exec /usr/local/bin/kh web --host 127.0.0.1 --port 3080 --no-open"
 
     private val fixedBinds = listOf(
         "/dev", "/dev/urandom:/dev/random", "/proc", "/proc/self/fd:/dev/fd",
         "/proc/self/fd/0:/dev/stdin", "/proc/self/fd/1:/dev/stdout", "/proc/self/fd/2:/dev/stderr",
-        "/sys", "$root/var/lib/dsh-app/empty:/sys/fs/selinux",
-        "$root/var/lib/dsh-app/shm:/dev/shm", "/system", "/apex",
+        "/sys", "$root/var/lib/kh-app/empty:/sys/fs/selinux",
+        "$root/var/lib/kh-app/shm:/dev/shm", "/system", "/apex",
     )
     private val guest = listOf("/usr/bin/env", "-i", "HOME=/root", "EMPTY=", "TZ=Asia/Shanghai", "/bin/sh", "-c", command)
 
@@ -33,7 +33,7 @@ class TawcrootLaunchTest {
         assertEquals(listOf(
             "$native/libtawcroot.so", "-s", "-r", root,
             "-b", "$runtime/dev-view:/dev", "-b", "/proc:/proc", "-b", "/sys:/sys",
-            "-b", "$root/var/lib/dsh-app/empty:/sys/fs/selinux", "-b", "$root/var/lib/dsh-app/shm:/dev/shm",
+            "-b", "$root/var/lib/kh-app/empty:/sys/fs/selinux", "-b", "$root/var/lib/kh-app/shm:/dev/shm",
             "-b", "/system:/system", "-b", "/apex:/apex", "--",
         ) + guest, plan.argv)
         assertEquals("$root/root", plan.cwd)

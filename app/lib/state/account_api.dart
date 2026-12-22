@@ -1,5 +1,5 @@
 /// Thin client for the Host-owned DeepSeek account service (`account/*` Remote
-/// namespace, `@deepseek-ai/dsh-deepseek-account` on DSH 0.3).
+/// namespace, `@kinetick-labs/kh-deepseek-account` on DSH 0.3).
 ///
 /// The Host owns PKCE, the `/oauth/callback` route on its webserver, the
 /// credential store and the `deepseek-account` model route. This client only

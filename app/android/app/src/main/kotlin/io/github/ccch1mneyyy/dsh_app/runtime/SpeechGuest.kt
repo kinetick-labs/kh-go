@@ -15,12 +15,12 @@ import java.io.IOException
  * `applyEntryPatches`), and switching the bundle on later applies it live.
  */
 object SpeechGuest {
-    const val PATCH = "/opt/dsh-app/speech.patch.yml"
+    const val PATCH = "/opt/kh-app/speech.patch.yml"
     const val IDLE_TIMEOUT_MS = 90_000
     const val THREADS = 2
 
-    private const val WEB_PATCH_ARG = "--patch /etc/dsh-app/dsh-web.patch.yml"
-    private const val DSH_WEB = "/usr/local/bin/dsh web"
+    private const val WEB_PATCH_ARG = "--patch /etc/kh-app/kh-web.patch.yml"
+    private const val DSH_WEB = "/usr/local/bin/kh web"
 
     // l10n:keep guest config comment
     val PATCH_YAML = """# dsh-app: on-device voice input. The DSH App rewrites this file at every engine start and passes
@@ -32,7 +32,7 @@ object SpeechGuest {
     threads: $THREADS
 """
 
-    /** The launch shell command with this overlay right after the app's own one; null when [arg] is not the `dsh web` launch. */
+    /** The launch shell command with this overlay right after the app's own one; null when [arg] is not the `kh web` launch. */
     fun launchArg(arg: String): String? {
         val web = arg.indexOf("$DSH_WEB ")
         if (web < 0 || arg.indexOf("$DSH_WEB ", web + 1) >= 0 || arg.contains("--profile")) return null

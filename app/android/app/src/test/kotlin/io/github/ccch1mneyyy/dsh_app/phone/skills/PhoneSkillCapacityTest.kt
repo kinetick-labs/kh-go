@@ -26,7 +26,7 @@ class PhoneSkillCapacityTest {
         "steps" to listOf(mapOf("do" to "read")))).toMap()
 
     private fun store(): PhoneSkillStore {
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy) { 1000L }
     }
 
@@ -118,7 +118,7 @@ class PhoneSkillCapacityTest {
         assertEquals(old.document, suspended.document)
         assertEquals(old.script, suspended.script)
         assertEquals(suspended, store().list().skills.single())
-        val md = File(root, "root/.dsh/skills/${document.name}/SKILL.md")
+        val md = File(root, "root/.kh/skills/${document.name}/SKILL.md")
         assertEquals(suspended.body, md.readText())
         assertEquals("trial", ui("skills.setEnabled", mapOf("on" to true))["state"])
         assertEquals(old.document, store().get(document.name).document)

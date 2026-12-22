@@ -21,7 +21,7 @@ class PhoneSkillScriptReplayTest {
     @get:Rule val tmp = TemporaryFolder()
     private val root get() = File(tmp.root, "rootfs")
     private val privateDir get() = File(tmp.root, "native")
-    private val home get() = File(root, "root/.dsh")
+    private val home get() = File(root, "root/.kh")
     private var now = 1000L
     private var names = 0
     private val from = PhoneSkillOrigin("replay-test", 1)

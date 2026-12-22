@@ -1,4 +1,4 @@
-import { SubprocessRuntime } from '@deepseek-ai/dsh-subprocess';
+import { SubprocessRuntime } from '@kinetick-labs/kh-subprocess';
 import { CommandRouter, bindPluginCommands } from './command-router.mjs';
 import { createChildProcessFacade } from './plugin-process.mjs';
 import { createLinuxCommandBackend } from './linux-backend.mjs';

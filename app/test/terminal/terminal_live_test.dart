@@ -1,4 +1,4 @@
-// The terminal workspace against a real `dsh web` (no model calls).
+// The terminal workspace against a real `kh web` (no model calls).
 //
 // Skipped unless DSH_LIVE_URL holds the launch URL (with `?token=`) of a
 // throwaway engine and DSH_LIVE_CWD a directory it may use:

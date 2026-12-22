@@ -86,7 +86,6 @@ final class DshPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
       PerformanceChannel(messenger: messenger),
       FeelChannel(messenger: messenger),
       DiagnosticsChannel(messenger: messenger),
-      UsageChannel(messenger: messenger),
       LaunchChannel(messenger: messenger),
       StartupChannel(messenger: messenger),
       LaunchClipChannel(messenger: messenger, textures: registrar.textures()),
@@ -392,7 +391,7 @@ private enum RelocatedGuestPaths {
   static func map(_ path: String, root: String) -> String {
     guard validRoot(root), path.hasPrefix("/"), !path.contains("\0") else { return path }
     if path == root || path.hasPrefix(root + "/") { return path }
-    let home = root + "/root/.dsh"
+    let home = root + "/root/.kh"
     guard let resolved = realpath(home, nil) else { return path }
     let privateHome = String(cString: resolved)
     free(resolved)

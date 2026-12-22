@@ -166,7 +166,6 @@ const curatedNamespaces = {
   'ui-settings',
   'ui-chat',
   'ui-conversation',
-  'session-log-deepseek',
   // 设置 › 图像与视频.
   'dsh-media',
   'media',

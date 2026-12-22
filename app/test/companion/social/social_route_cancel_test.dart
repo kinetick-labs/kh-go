@@ -6,7 +6,6 @@ import 'package:dsh_app/companion/companion_mind.dart';
 import 'package:dsh_app/companion/social/social_models.dart';
 import 'package:dsh_app/state/companion_agent_state.dart' show companionSocialRouteProvider;
 import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -25,18 +24,6 @@ const _reports = {
   'reportForGuestOwner': ['We watched the rain.'],
   'reportForHostOwner': ['Thank you for the warm seat.'],
 };
-
-class _Usage extends UsageStatsController {
-  final receipts = <({Map<String, Object?>? counts, bool partial})>[];
-
-  @override
-  UsageStatsState build() => const UsageStatsState();
-
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipts.add((counts: rawUsage, partial: partial));
-  }
-}
 
 // MockClient normally ignores close. Reject a new send after close, while
 // allowing an already-started fixture response to settle and report its usage.
@@ -89,7 +76,6 @@ ProviderContainer _phone({
   required Completer<void> routeStarted,
   required Future<void> routeReady,
   required List<_Client> clients,
-  required _Usage usage,
   required MockClientHandler reply,
 }) {
   final transport = CompanionLightMemoryTransport(
@@ -108,7 +94,6 @@ ProviderContainer _phone({
         return transport;
       }),
       settingsProvider.overrideWithBuild((_, _) => const AppSettings(companionLightModel: 'fixture-model')),
-      usageStatsProvider.overrideWith(() => usage),
     ],
   );
   addTearDown(phone.dispose);
@@ -120,12 +105,10 @@ void main() {
     final routeStarted = Completer<void>();
     final routeReady = Completer<void>();
     final clients = <_Client>[];
-    final usage = _Usage();
     final phone = _phone(
       routeStarted: routeStarted,
       routeReady: routeReady.future,
       clients: clients,
-      usage: usage,
       reply: (_) async => fail('Cancelled route reached a response fixture'),
     );
     final cancel = Completer<void>();
@@ -142,9 +125,9 @@ void main() {
     await outcome;
 
     expect(
-      (clients.length, clients.fold<int>(0, (count, client) => count + client.sendAttempts), usage.receipts.length),
-      (0, 0, 0),
-      reason: '(model clients created, client.send attempts, usage receipts)',
+      (clients.length, clients.fold<int>(0, (count, client) => count + client.sendAttempts)),
+      (0, 0),
+      reason: '(model clients created, client.send attempts)',
     );
   });
 
@@ -152,13 +135,11 @@ void main() {
     final routeStarted = Completer<void>();
     final routeReady = Completer<void>();
     final clients = <_Client>[];
-    final usage = _Usage();
     var responses = 0;
     final phone = _phone(
       routeStarted: routeStarted,
       routeReady: routeReady.future,
       clients: clients,
-      usage: usage,
       reply: (_) async => _response(responses++ == 0 ? _dialogue : _reports),
     );
     final visit = phone.read(visitRunnerProvider).run(guest: _guest, host: _host, gift: VisitGift.tea);
@@ -171,22 +152,16 @@ void main() {
     expect(result.reportForGuestOwner, 'We watched the rain.');
     expect(clients.map((client) => client.sendAttempts), [1, 1]);
     expect(clients.map((client) => client.closed), [true, true]);
-    expect(usage.receipts.map((receipt) => receipt.counts), [
-      for (var i = 0; i < 2; i++) {'inputTokens': 11, 'outputTokens': 7},
-    ]);
-    expect(usage.receipts.map((receipt) => receipt.partial), [false, false]);
   });
 
-  test('cancelling an in-flight model still drains its receipt without writing a report', () async {
+  test('cancelling an in-flight model still drains without writing a report', () async {
     final started = Completer<void>();
     final drain = Completer<void>();
     final clients = <_Client>[];
-    final usage = _Usage();
     final phone = _phone(
       routeStarted: Completer<void>(),
       routeReady: Future<void>.value(),
       clients: clients,
-      usage: usage,
       reply: (_) async {
         started.complete();
         await drain.future;
@@ -204,12 +179,9 @@ void main() {
     await cancel.future;
     expect(clients.single.closed, isTrue);
     expect(settled, isFalse);
-    expect(usage.receipts, isEmpty);
     drain.complete();
     await outcome;
 
     expect(clients.single.sendAttempts, 1);
-    expect(usage.receipts.single.counts, {'inputTokens': 11, 'outputTokens': 7});
-    expect(usage.receipts.single.partial, isFalse);
   });
 }

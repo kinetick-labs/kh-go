@@ -7,8 +7,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RuntimeResetCarriedHomeTest {
-    private val skill = "root/.dsh/skills/mine/SKILL.md"
-    private val profile = "root/.dsh/profiles/web/package.json"
+    private val skill = "root/.kh/skills/mine/SKILL.md"
+    private val profile = "root/.kh/profiles/web/package.json"
     private fun write(base: File, path: String, text: String) {
         File(base, path).apply { parentFile!!.mkdirs() }.writeText(text)
     }

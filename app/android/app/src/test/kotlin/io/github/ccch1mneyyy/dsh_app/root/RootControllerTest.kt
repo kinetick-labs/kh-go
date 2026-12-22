@@ -174,8 +174,8 @@ class RootControllerTest {
 
     private fun installSamplePlugin(rootfs: File, enabled: Boolean = true) {
         val pkg = "sample-root-ext"
-        val web = File(rootfs, "root/.dsh/profiles/web").apply { mkdirs() }
-        val bundles = if (enabled) """["$pkg"]""" else """["@deepseek-ai/dsh-base"]"""
+        val web = File(rootfs, "root/.kh/profiles/web").apply { mkdirs() }
+        val bundles = if (enabled) """["$pkg"]""" else """["@kinetick-labs/kh-base"]"""
         val deps = if (enabled) """{"$pkg":"0.1.0"}""" else "{}"
         File(web, "package.json").writeText("""{"name":"web","dsh":{"profile":{"bundles":$bundles}},"dependencies":$deps}""")
         if (enabled) {

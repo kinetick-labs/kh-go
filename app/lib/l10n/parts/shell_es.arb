@@ -250,7 +250,7 @@
   "shellJsonControlCharacter": "La cadena contiene un carácter de control",
   "shellJsonBadNumber": "Formato de número no válido",
   "shellSkillInstallPrompt": "Instala la habilidad de interfaz de KH Go {skill} en este host:",
-  "shellSkillInstallDirectory": "1. Crea la carpeta de destino `$DSH_HOME/skills/{skill}/` si no existe (o `~/.dsh/skills/{skill}/` si DSH_HOME no está definido).",
+  "shellSkillInstallDirectory": "1. Crea la carpeta de destino `$KH_HOME/skills/{skill}/` si no existe (o `~/.kh/skills/{skill}/` si KH_HOME no está definido).",
   "shellSkillInstallFiles": "2. Escribe cada archivo de abajo en la ruta relativa indicada, sin cambiar ni un solo carácter de su contenido.",
   "shellSkillInstallConfirm": "4. Avísame cuando esté instalada.",
   "shellSkillInstallFile": "Archivo `{path}`:",

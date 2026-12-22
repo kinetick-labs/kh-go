@@ -310,7 +310,7 @@ class PhoneSkillCoreTest {
         folder.create()
         try {
             val root = folder.newFolder("rootfs")
-            File(root, "root/.dsh").mkdirs()
+            File(root, "root/.kh").mkdirs()
             val native = folder.newFolder("native")
             fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
             val queryId = "${DeviceFrame.PACKAGE}:id/query"
@@ -423,7 +423,7 @@ class PhoneSkillCoreTest {
         folder.create()
         try {
             val root = folder.newFolder("rootfs")
-            File(root, "root/.dsh").mkdirs()
+            File(root, "root/.kh").mkdirs()
             val native = folder.newFolder("native")
             fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
             val source = store()
@@ -676,7 +676,7 @@ class PhoneSkillCoreTest {
         folder.create()
         try {
             val root = folder.newFolder("rootfs")
-            File(root, "root/.dsh").mkdirs()
+            File(root, "root/.kh").mkdirs()
             val native = folder.newFolder("native")
             fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
             val source = store()
@@ -1506,7 +1506,7 @@ class PhoneSkillCoreTest {
                 folder.create()
                 try {
                     val root = folder.newFolder("rootfs")
-                    File(root, "root/.dsh").mkdirs()
+                    File(root, "root/.kh").mkdirs()
                     val native = folder.newFolder("native")
                     fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
                     val document = PhoneSkillDocument("phone-clipped-query", "Search catalog", "Open a search result",
@@ -1541,7 +1541,7 @@ class PhoneSkillCoreTest {
         folder.create()
         try {
             val root = folder.newFolder("rootfs")
-            File(root, "root/.dsh").mkdirs()
+            File(root, "root/.kh").mkdirs()
             val native = folder.newFolder("native")
             fun store() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
             val source = store()
@@ -1679,12 +1679,12 @@ class PhoneSkillCoreTest {
                                 private val replayRegionLabel: String? = regionLabel,
                                 private val completionRows: Pair<String, String>? = null) : AutoCloseable {
         private val folder = TemporaryFolder().apply { create() }
-        val root = folder.newFolder("rootfs").also { File(it, "root/.dsh").mkdirs() }
+        val root = folder.newFolder("rootfs").also { File(it, "root/.kh").mkdirs() }
         private val native = folder.newFolder("native")
         fun reopen() = PhoneSkillStore(root, native, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
         val store = reopen()
         fun id(label: String) = "${DeviceFrame.PACKAGE}:id/${label.lowercase()}"
-        fun guest(file: String) = File(root, "root/.dsh/skills/${saved.document.name}/$file")
+        fun guest(file: String) = File(root, "root/.kh/skills/${saved.document.name}/$file")
         private val terminalLabel = if (prefix) "Second" else "Third"
         private val region = PlanSelector.Literal(viewId = id("main_actions"), role = regionRole)
         private val originalTarget = PlanSelector.Literal(text = "Continue", viewId = id("Missing"),

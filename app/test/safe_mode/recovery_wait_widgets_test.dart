@@ -87,7 +87,7 @@ void main() {
 
   testWidgets('real safe move action reports incomplete stop and leaves files untouched', (tester) async {
     final bridge = FakeBridge(
-      hazards: const [SafeHazard(path: '/root/.dsh/cordis.patch.yml', kind: 'homePatch', detail: '配置补丁')],
+      hazards: const [SafeHazard(path: '/root/.kh/cordis.patch.yml', kind: 'homePatch', detail: '配置补丁')],
     );
     final runtime = await pump(tester, status: safeStatus(), bridge: bridge, child: const SafeModeCard());
     await tester.pump();

@@ -192,7 +192,7 @@ Future<void> _bundleSheet(BuildContext context, WidgetRef ref, String name) asyn
 }
 
 /// DSH's optional reasoning-translation bundle.
-const cotTranslationBundle = '@deepseek-ai/dsh-experimental-cot-translation-bundle';
+const cotTranslationBundle = '@kinetick-labs/kh-experimental-cot-translation-bundle';
 
 /// The last section: shortcuts to settings pages (the same pages, by the same
 /// names), followed by 全部设置.

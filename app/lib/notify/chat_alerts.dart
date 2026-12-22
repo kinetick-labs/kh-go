@@ -518,7 +518,7 @@ class HostAlertTracker {
            externalPollInterval ?? (host.kind == HostKind.computer ? defaultComputerPollInterval : null);
 
   /// Periodic resync interval on computer hosts where another DSH process
-  /// (e.g. DSH Desktop) may complete turns without emitting `$events` on `dsh web`.
+  /// (e.g. DSH Desktop) may complete turns without emitting `$events` on `kh web`.
   static const defaultComputerPollInterval = Duration(seconds: 15);
   static const _maxExternalProbes = 5;
 

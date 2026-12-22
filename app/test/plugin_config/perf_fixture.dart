@@ -196,7 +196,7 @@ MemoryPluginEntry bigEntry() => MemoryPluginEntry(
     'streaming': true,
     'language': 'auto',
     'network': {'keepAlive': true, 'concurrency': 4},
-    'storage': {'dataRoot': '/root/.dsh/assistant'},
+    'storage': {'dataRoot': '/root/.kh/assistant'},
   },
 );
 

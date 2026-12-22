@@ -21,8 +21,8 @@ class PhoneSkillBundleInstallerTest {
     private fun document(): I.Document = (I.freeze(name, revision, 1, markdown, route, descriptors) as I.Frozen.Ready).document
     private inline fun withRoot(block: (File, File) -> Unit) {
         val root = Files.createTempDirectory("phone-bundle-install-").toFile()
-        File(root, "root/.dsh").mkdirs()
-        try { block(root, File(root, "root/.dsh/skills/$name")) } finally { root.deleteRecursively() }
+        File(root, "root/.kh").mkdirs()
+        try { block(root, File(root, "root/.kh/skills/$name")) } finally { root.deleteRecursively() }
     }
 
     @Test fun publishesSidecarsBeforePermissionAndSkillLastThenReadsTheRealGroup() = withRoot { root, dir ->
@@ -130,7 +130,7 @@ class PhoneSkillBundleInstallerTest {
     @Test fun noHomeSymlinkAndStageRefusalDoNotAcquirePermission() = withRoot { root, dir ->
         assertEquals(I.Result.Refused.STALE, I.install(root, document(), { false }, { fail("no permit"); false }))
         assertFalse(dir.exists())
-        val home = File(root, "root/.dsh"); home.delete()
+        val home = File(root, "root/.kh"); home.delete()
         val target = File(root, "other").apply { mkdirs() }
         Files.createSymbolicLink(home.toPath(), target.toPath())
         assertEquals(I.Result.Refused.NO_HOME, I.install(root, document(), { true }, { fail("no permit"); false }))

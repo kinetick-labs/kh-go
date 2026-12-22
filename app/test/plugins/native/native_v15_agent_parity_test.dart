@@ -6,7 +6,7 @@
 //   plus-panel tools, insert/attach effects, beforeSend, session.opened,
 //   message menus/fences, and conversation panel (session.actions + panels).
 // - Pure agent-host (nativeBridgeProvider == null / HostRef.thisComputer)
-//   silent degradation without errors or cold-booting `dsh web`.
+//   silent degradation without errors or cold-booting `kh web`.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -905,7 +905,7 @@ void main() {
   });
 
   group('Pure agent-host graceful silent degradation', () {
-    testWidgets('no bridge (thisComputer + external backend) renders zero plugin UI and never cold-boots dsh web', (
+    testWidgets('no bridge (thisComputer + external backend) renders zero plugin UI and never cold-boots kh web', (
       tester,
     ) async {
       usePhoneView(tester);

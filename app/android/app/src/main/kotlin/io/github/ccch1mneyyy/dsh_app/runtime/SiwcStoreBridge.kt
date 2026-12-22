@@ -126,7 +126,7 @@ internal class SiwcStoreBridge private constructor(
     }
 
     companion object {
-        const val ENV = "DSH_APP_SIWC_SOCKET_SECRET"
+        const val ENV = "KH_APP_SIWC_SOCKET_SECRET"
 
         fun start(context: Context): SiwcStoreBridge {
             val address = "dsh-app.siwc." + UUID.randomUUID()

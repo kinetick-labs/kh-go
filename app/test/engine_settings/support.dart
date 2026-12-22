@@ -1,4 +1,4 @@
-// A fake `dsh web` for the engine settings tests: `settings/describe` and
+// A fake `kh web` for the engine settings tests: `settings/describe` and
 // `settings/mutate` with the Host's layering (base, the profile's user layer,
 // an optional home-patch overlay that locks the namespace), schema checks on
 // writes, revisions and stale-revision conflicts, the credential store, the
@@ -38,17 +38,17 @@ Map<String, Object?> recordedInventory() => _fixture('plugin_inventory.json')! a
 List<Object?> recordedBundles() => [
   for (final (name, rows) in [
     (
-      '@deepseek-ai/dsh-experimental-cot-translation-bundle',
+      '@kinetick-labs/kh-experimental-cot-translation-bundle',
       {
-        'translator': '@deepseek-ai/dsh-experimental-translator',
-        'cot-translation': '@deepseek-ai/dsh-experimental-client-ui-cot-translation',
+        'translator': '@kinetick-labs/kh-experimental-translator',
+        'cot-translation': '@kinetick-labs/kh-experimental-client-ui-cot-translation',
       },
     ),
     (
-      '@deepseek-ai/dsh-experimental-plugin-market-bundle',
+      '@kinetick-labs/kh-experimental-plugin-market-bundle',
       {
-        'plugin-market': '@deepseek-ai/dsh-plugin-market',
-        'ui-plugin-market': '@deepseek-ai/dsh-client-ui-plugin-market',
+        'plugin-market': '@kinetick-labs/kh-plugin-market',
+        'ui-plugin-market': '@kinetick-labs/kh-client-ui-plugin-market',
       },
     ),
   ])
@@ -434,11 +434,11 @@ Future<void> pumpPage(
 /// translation (on), with the rows the settings pages route by.
 List<Object?> sampleBundles() => [
   {
-    'name': '@deepseek-ai/dsh-base',
+    'name': '@kinetick-labs/kh-base',
     'official': false,
     'availability': 'installation',
     'version': '0.2.1-rc.2',
-    'meta': {'title': '@deepseek-ai/dsh-base'},
+    'meta': {'title': '@kinetick-labs/kh-base'},
     'enabled': true,
     'installed': false,
     'optional': false,
@@ -448,7 +448,6 @@ List<Object?> sampleBundles() => [
       for (final id in [
         'plugin-manager',
         'tool-plugin-manager',
-        'session-log-deepseek',
         'remote-access',
         'bash-sandbox',
         'subagent',
@@ -460,12 +459,12 @@ List<Object?> sampleBundles() => [
         'tool-bash',
         'tool-pwsh',
       ])
-        {'rowId': id, 'moduleName': '@deepseek-ai/dsh-$id', 'entryId': 'include:$id'},
+        {'rowId': id, 'moduleName': '@kinetick-labs/kh-$id', 'entryId': 'include:$id'},
     ],
     'overrides': <Object?>[],
   },
   {
-    'name': '@deepseek-ai/dsh-web-app',
+    'name': '@kinetick-labs/kh-web-app',
     'official': false,
     'availability': 'installation',
     'version': '0.2.1-rc.2',
@@ -478,12 +477,12 @@ List<Object?> sampleBundles() => [
     'removable': false,
     'rows': [
       for (final id in ['subagent-model-selection-settings', 'ui-theme'])
-        {'rowId': id, 'moduleName': '@deepseek-ai/dsh-$id', 'entryId': 'include:$id'},
+        {'rowId': id, 'moduleName': '@kinetick-labs/kh-$id', 'entryId': 'include:$id'},
     ],
     'overrides': <Object?>[],
   },
   {
-    'name': '@deepseek-ai/dsh-experimental-cot-translation-bundle',
+    'name': '@kinetick-labs/kh-experimental-cot-translation-bundle',
     'official': true,
     'availability': 'installation',
     'version': '0.2.1-rc.2',
@@ -498,12 +497,12 @@ List<Object?> sampleBundles() => [
     'rows': [
       {
         'rowId': 'translator',
-        'moduleName': '@deepseek-ai/dsh-experimental-translator',
+        'moduleName': '@kinetick-labs/kh-experimental-translator',
         'entryId': 'include:translator',
       },
       {
         'rowId': 'cot-translation',
-        'moduleName': '@deepseek-ai/dsh-experimental-cot-translation',
+        'moduleName': '@kinetick-labs/kh-experimental-cot-translation',
         'entryId': 'include:cot-translation',
       },
     ],

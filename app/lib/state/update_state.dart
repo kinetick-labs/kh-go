@@ -16,7 +16,7 @@ import '../update/update_config.dart';
 import '../update/update_http.dart';
 import '../update/version.dart';
 import '../update/windows_installer.dart';
-import '../usage/usage_net.dart' show UsageDeviceChannel;
+import '../diagnostics/diagnostics_channel.dart';
 import 'android_features.dart' show operatingSystemProvider;
 import 'app_info.dart';
 import 'artifacts.dart';
@@ -578,14 +578,18 @@ class AppUpdateController extends Notifier<AppUpdateState> {
   Future<void> _loadNotice(SharedPreferences prefs) async {
     var current = state.current;
     try {
-      // Device facts only: this does not start the usage statistics controller.
-      final device = await const UsageDeviceChannel().read();
-      final version = AppVersion.tryParse(device.app);
+      // Native bundle facts for the update check; the diagnostics channel
+      // reads the platform package manager and never reports usage.
+      final info = await const DiagnosticsChannel().info();
+      final app = info.app['versionName'];
+      final build = info.app['versionCode'];
+      final version = app is String ? AppVersion.tryParse(app) : null;
       if (version != null) {
-        // The existing channel uses zero when the native versionCode is absent.
-        // Keep the compiled build on that fallback instead of inventing build 0.
-        current = device.build > 0
-            ? version.withBuild(device.build)
+        final code = build is num ? build.toInt() : 0;
+        // The native side uses zero when versionCode is absent. Keep the
+        // compiled build on that fallback instead of inventing build 0.
+        current = code > 0
+            ? version.withBuild(code)
             : version.name == current.name ? current : version;
       }
     } catch (_) {

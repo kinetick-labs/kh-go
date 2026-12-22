@@ -28,7 +28,7 @@ class PhoneSkillReplayEventsTest {
 
     private fun checkEvents(outcomes: List<PlanOutcome>, states: List<String>, changes: Map<Int, String>) {
         val root = folder.newFolder("rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         val privateDir = folder.newFolder("native")
         fun store() = PhoneSkillStore(root, privateDir, PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
         val source = store()

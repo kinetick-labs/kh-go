@@ -30,7 +30,7 @@ class PhoneSkillServiceTest {
     private val service = PhoneSkillService(runs, { learn }, { learn = it }, { true }, { "Draft a procedure" }, events::add)
     private fun store(): PhoneSkillStore {
         val root = File(folder.root, "rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, File(folder.root, "native"), PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy)
     }
 
@@ -663,7 +663,7 @@ class PhoneSkillServiceTest {
         val use = runs.beginScript(owner, ready.readStamp)
         action(traceApp)
         runs.finishScript(use)
-        val mirror = File(folder.root, "rootfs/root/.dsh/skills/${saved.document.name}/.state.json")
+        val mirror = File(folder.root, "rootfs/root/.kh/skills/${saved.document.name}/.state.json")
         assertTrue(mirror.delete())
         assertTrue(mirror.mkdir())
         val obstruction = File(mirror, "obstacle").apply { writeText("hold the mirror") }

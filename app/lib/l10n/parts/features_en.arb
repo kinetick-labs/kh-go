@@ -343,7 +343,7 @@
   "featuresSkillsReadFailed": "Couldn’t load skills",
   "featuresSkillsEmpty": "No skills in this chat yet",
   "featuresSkillsEmptyHint": "Skills in .dsh/skills appear here",
-  "featuresSkillsSourceHint": "From the project’s and ~/.dsh skills folders",
+  "featuresSkillsSourceHint": "From the project’s and ~/.kh skills folders",
   "featuresSkillUsage": "For: {usage}",
   "featuresSkillManual": "Manual only",
   "featuresArtifactsSemantic": "{count, plural, =1{Output files, 1 file, view all} other{Output files, {count} files, view all}}",

@@ -109,7 +109,7 @@ void main() {
         if (e.configurable && !_plugins.contains(e.entryId)) e.entryId,
     ];
     expect(hidden, hasLength(80));
-    final core = {..._rowsOf('@deepseek-ai/dsh-base'), ..._rowsOf('@deepseek-ai/dsh-web-app')};
+    final core = {..._rowsOf('@kinetick-labs/kh-base'), ..._rowsOf('@kinetick-labs/kh-web-app')};
     expect(hidden.where(core.contains), hasLength(79));
     expect(hidden.where((id) => !core.contains(id)).toList(), [
       'dsh-app-phone',
@@ -119,7 +119,7 @@ void main() {
       expect(hasPluginConfig(state, id), isFalse, reason: id);
     }
     // Nor the App's other rows, loaded by path.
-    for (final id in ['dsh-go-bridge', 'dsh-app-auth']) {
+    for (final id in ['dsh-go-bridge', 'kh-app-auth']) {
       expect(state.isPlugin(id), isFalse, reason: id);
     }
   });
@@ -172,10 +172,10 @@ void main() {
     test('bundles the person did not choose, or that did not load, bring nothing', () {
       final raw = _rawBundles();
       Map<String, Object?> voice(Map<String, Object?> change) => {
-        ...raw.firstWhere((b) => b['name'] == '@deepseek-ai/dsh-experimental-voice-input-bundle'),
+        ...raw.firstWhere((b) => b['name'] == '@kinetick-labs/kh-experimental-voice-input-bundle'),
         ...change,
       };
-      final others = raw.where((b) => b['name'] != '@deepseek-ai/dsh-experimental-voice-input-bundle').toList();
+      final others = raw.where((b) => b['name'] != '@kinetick-labs/kh-experimental-voice-input-bundle').toList();
       expect(
         pluginConfigEntries(
           _state(
@@ -217,11 +217,11 @@ void main() {
     test('installation layers and alternatives repeating core ids are not plugins', () {
       final state = _state(_bundles());
       final bundles = {for (final b in _bundles()) b.name: b};
-      for (final name in ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-sdk-minimal']) {
+      for (final name in ['@kinetick-labs/kh-base', '@kinetick-labs/kh-web-app', '@kinetick-labs/kh-sdk-minimal']) {
         expect(PluginConfigScope.owns(bundles[name]!), isFalse, reason: name);
       }
       // dsh-sdk-minimal (not selected) declares rows under core ids.
-      expect(_rowsOf('@deepseek-ai/dsh-sdk-minimal'), containsAll(['llm-deepseek', 'sandbox']));
+      expect(_rowsOf('@kinetick-labs/kh-sdk-minimal'), containsAll(['llm-deepseek', 'sandbox']));
       expect(state.isPlugin('llm-deepseek'), isFalse);
       expect(state.isPlugin('sandbox'), isFalse);
     });
@@ -237,7 +237,7 @@ void main() {
         ],
       };
       final state = _state(_bundles([...raw.where((b) => b != local), claim]));
-      expect(state.entries['webserver']!.package, '@deepseek-ai/dsh-host-webserver');
+      expect(state.entries['webserver']!.package, '@kinetick-labs/kh-host-webserver');
       expect(state.isPlugin('webserver'), isFalse);
       expect(pluginConfigEntries(state), _plugins);
     });
@@ -251,12 +251,12 @@ void main() {
         ...local,
         'rows': [
           ...(local['rows']! as List),
-          {'rowId': 'webserver', 'moduleName': '@deepseek-ai/dsh-host-webserver', 'entryId': 'include:webserver'},
+          {'rowId': 'webserver', 'moduleName': '@kinetick-labs/kh-host-webserver', 'entryId': 'include:webserver'},
         ],
       };
       final state = _state(_bundles([...raw.where((b) => b != local), claim]));
-      expect({..._rowsOf('@deepseek-ai/dsh-base'), ..._rowsOf('@deepseek-ai/dsh-web-app')}, contains('webserver'));
-      expect(state.entries['webserver']!.package, '@deepseek-ai/dsh-host-webserver');
+      expect({..._rowsOf('@kinetick-labs/kh-base'), ..._rowsOf('@kinetick-labs/kh-web-app')}, contains('webserver'));
+      expect(state.entries['webserver']!.package, '@kinetick-labs/kh-host-webserver');
       expect(state.isPlugin('webserver'), isFalse);
       expect(hasPluginConfig(state, 'webserver'), isFalse);
       expect(pluginConfigEntries(state), _plugins);

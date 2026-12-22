@@ -65,7 +65,7 @@ const _reviewBundle = {
   'optional': false,
   'removable': true,
   'rows': [
-    {'rowId': 'preset-review', 'moduleName': '@deepseek-ai/dsh-agent-preset'},
+    {'rowId': 'preset-review', 'moduleName': '@kinetick-labs/kh-agent-preset'},
   ],
   'overrides': <Object?>[],
 };
@@ -134,7 +134,7 @@ void main() {
 
   for (final description in <String?>['Saved custom preset', null]) {
     testWidgets('loading diagnostic is visible with description=$description', (tester) async {
-      const broken = 'Cannot resolve @deepseek-ai/dsh-tool-subagent-control/list-agents';
+      const broken = 'Cannot resolve @kinetick-labs/kh-tool-subagent-control/list-agents';
       carrier.handlers['agentPresets/list'] = (_) => {
         'presets': [
           {'id': 'review', 'name': 'Broken preset', 'description': description, 'broken': broken},
@@ -197,7 +197,7 @@ void main() {
     expect(
       text,
       contains(
-        '          - id: tool-web\n            name: \'@deepseek-ai/dsh-tool-web\'\n            disabled: true\n',
+        '          - id: tool-web\n            name: \'@kinetick-labs/kh-tool-web\'\n            disabled: true\n',
       ),
     );
     expect(text, contains('            prefix: "你是代码审查员，只读不改。"'));

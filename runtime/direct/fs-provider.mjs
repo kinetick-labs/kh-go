@@ -1,7 +1,7 @@
 // Preserve the native provider's config, locking and sandbox subclasses. Only
 // the Direct execution-world boundary differs from the bundled implementation.
-import { LocalFileSystem as NativeFileSystem } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js';
-import { FsError } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs/lib/index.js';
+import { LocalFileSystem as NativeFileSystem } from '/opt/kh/node_modules/@kinetick-labs/kh-fs-local/lib/index.js';
+import { FsError } from '/opt/kh/node_modules/@kinetick-labs/kh-fs/lib/index.js';
 
 export class LocalFileSystem extends NativeFileSystem {
   async resolve(path, options) {

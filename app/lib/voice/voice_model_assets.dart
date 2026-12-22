@@ -1,5 +1,5 @@
 // The on-device voice model: SenseVoiceSmall INT8 and Silero VAD, as the
-// engine's own recognizer (`@deepseek-ai/dsh-experimental-speech-to-text-
+// engine's own recognizer (`@kinetick-labs/kh-experimental-speech-to-text-
 // sensevoice`) expects them. Which files, how big and their SHA-256 come from
 // the lock it ships (`runtime/assets.json` in the rootfs), so a newer engine
 // with other files is never fed old ones.
@@ -19,17 +19,17 @@ import 'dart:io';
 const voiceModelProviderId = 'sensevoice-local';
 
 /// The optional DSH bundle that serves `speech/*` with that recognizer.
-const voiceInputBundle = '@deepseek-ai/dsh-experimental-voice-input-bundle';
+const voiceInputBundle = '@kinetick-labs/kh-experimental-voice-input-bundle';
 
-/// Guest paths (DSH home is `/root/.dsh`; the bundle sets the provider's
+/// Guest paths (DSH home is `/root/.kh`; the bundle sets the provider's
 /// `dataRoot` to `dshHomePath('speech-to-text', 'sensevoice')`).
 abstract final class VoiceModelPaths {
-  static const dataRoot = '/root/.dsh/speech-to-text/sensevoice';
+  static const dataRoot = '/root/.kh/speech-to-text/sensevoice';
   static const models = '$dataRoot/models';
   static const recognizerDir = '$models/sensevoice-onnx';
   static const vadDir = '$models/silero';
   static const lock =
-      '/opt/dsh/node_modules/@deepseek-ai/dsh-experimental-speech-to-text-sensevoice/runtime/assets.json';
+      '/opt/kh/node_modules/@kinetick-labs/kh-experimental-speech-to-text-sensevoice/runtime/assets.json';
 
   /// Suffix of the app's resumable partial files (the provider's own are `.<uuid>.part`).
   static const partSuffix = '.dsh-go.part';

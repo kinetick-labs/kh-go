@@ -4,7 +4,6 @@
 import { json, readExactly } from './api';
 import type { Env } from './env';
 import { COMMON, matchesEtag, parseHttpDate, serveObject, type Ctx } from './files';
-import { recordPassiveWorkshopDownload } from './market-stats';
 import { record } from './pet-catalog';
 import { readBounded, storedAsset } from './pet-market-io';
 import { account, admin, enabled, features, jsonBody, limitBurst, quota, user } from './workshop-auth';
@@ -215,16 +214,6 @@ async function publicRoute(request: Request, env: Env, ctx: Ctx, url: URL): Prom
   const s = snapshot.state.current.map(sid => find(snapshot.state, sid)).find(s => assetUrl(s.metadata) === url.pathname);
   need(s, 'not_found', 404);
   const response = await serveBlob(request, env, ctx, s.metadata);
-  const rangeHeader = request.headers.get('Range')?.trim();
-  const initialDownload = !rangeHeader || rangeHeader === 'bytes=0-';
-  if (
-    request.method === 'GET' &&
-    (response.status === 200 || response.status === 206) &&
-    initialDownload &&
-    request.headers.get('X-Market-Client-Telemetry') !== '1'
-  ) {
-    ctx.waitUntil(recordPassiveWorkshopDownload(env, request, s.metadata.kind, s.metadata.id));
-  }
   return response;
 }
 async function userRoute(request: Request, env: Env, ctx: Ctx, url: URL): Promise<Response> {

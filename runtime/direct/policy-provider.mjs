@@ -1,5 +1,5 @@
-import { SandboxPolicyService as NativeSandboxPolicy } from '/opt/dsh/node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js';
-export { SANDBOX_MODES, setSandboxMode } from '/opt/dsh/node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js';
+import { SandboxPolicyService as NativeSandboxPolicy } from '/opt/kh/node_modules/@kinetick-labs/kh-sandbox-policy/lib/index.js';
+export { SANDBOX_MODES, setSandboxMode } from '/opt/kh/node_modules/@kinetick-labs/kh-sandbox-policy/lib/index.js';
 
 export class SandboxPolicyService extends NativeSandboxPolicy {
   constructor(ctx, config = {}) {

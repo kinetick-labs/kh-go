@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dsh_app/voice/voice_model_assets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// `runtime/assets.json` of @deepseek-ai/dsh-experimental-speech-to-text-sensevoice 0.2.1-rc.2.
+/// `runtime/assets.json` of @kinetick-labs/kh-experimental-speech-to-text-sensevoice 0.2.1-rc.2.
 const rc2Lock = '''
 {
   "models": {
@@ -39,9 +39,9 @@ void main() {
   test('the rc2 lock: INT8 model, tokens and VAD, each with a mainland mirror', () {
     final assets = parseVoiceModelLock(rc2Lock)!;
     expect(assets.map((a) => a.guestPath), [
-      '/root/.dsh/speech-to-text/sensevoice/models/sensevoice-onnx/model.int8.onnx',
-      '/root/.dsh/speech-to-text/sensevoice/models/sensevoice-onnx/tokens.txt',
-      '/root/.dsh/speech-to-text/sensevoice/models/silero/silero_vad.onnx',
+      '/root/.kh/speech-to-text/sensevoice/models/sensevoice-onnx/model.int8.onnx',
+      '/root/.kh/speech-to-text/sensevoice/models/sensevoice-onnx/tokens.txt',
+      '/root/.kh/speech-to-text/sensevoice/models/silero/silero_vad.onnx',
     ]);
     expect(assets.fold<int>(0, (n, a) => n + a.bytes), 241357257);
     for (final a in assets) {

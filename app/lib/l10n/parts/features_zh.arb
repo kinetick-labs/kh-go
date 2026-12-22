@@ -669,7 +669,7 @@
   "featuresSkillsReadFailed": "没能读取技能",
   "featuresSkillsEmpty": "这个对话还没有技能",
   "featuresSkillsEmptyHint": "放进 .dsh/skills 的技能会出现在这里",
-  "featuresSkillsSourceHint": "来自项目和 ~/.dsh 下的 skills 目录",
+  "featuresSkillsSourceHint": "来自项目和 ~/.kh 下的 skills 目录",
   "featuresSkillUsage": "适用：{usage}",
   "@featuresSkillUsage": {
     "placeholders": {

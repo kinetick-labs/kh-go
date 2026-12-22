@@ -367,7 +367,7 @@
   "stateSafeSuspectPlugins": "{what}、疑わしいプラグイン：{plugins}",
   "stateSafePreflightFailed": "{what}、起動チェックに失敗：{checks}",
   "stateListSeparator": "、",
-  "stateSafeRepairPrompt": "KH Goの通常モードで問題が発生しました（{what}）。「セーフモード」の手順に従って原因を調査し、まず元に戻せる方法でWeb設定を修復してください。修復後 dsh-app-plugins trial で起動検証を行い、変更した内容を教えてください。",
+  "stateSafeRepairPrompt": "KH Goの通常モードで問題が発生しました（{what}）。「セーフモード」の手順に従って原因を調査し、まず元に戻せる方法でWeb設定を修復してください。修復後 kh-app-plugins trial で起動検証を行い、変更した内容を教えてください。",
   "stateScheduleCreatePrompt": "自動化タスク「{title}」（{rule}）を作成してください。\nschedule_create を1回だけ、以下の引数をそのまま使って呼び出してください。タスク内容は今すぐ実行しないでください。\n\n```json\n{args}\n```",
   "stateActionReason": "{action}：{reason}",
   "stateAlertPreviewRun": "実行：{value}",

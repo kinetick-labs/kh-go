@@ -2,7 +2,7 @@ import * as nodeModule from 'node:module';
 import { dirname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const PACKAGE = '@deepseek-ai/dsh-api-terminal-controller';
+const PACKAGE = '@kinetick-labs/kh-api-terminal-controller';
 
 // The engine publishes BrowserTerminal, TerminalRetention and shell discovery
 // only through its `./src/*` TypeScript export. Node does not strip types

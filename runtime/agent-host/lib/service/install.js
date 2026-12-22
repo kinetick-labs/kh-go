@@ -1,5 +1,5 @@
 // The host's program files on this computer (docs/design/agent-host.md): versions side
-// by side under ~/.dsh-go/host, named by what is in them, and which one to run.
+// by side under ~/.kh-go/host, named by what is in them, and which one to run.
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';

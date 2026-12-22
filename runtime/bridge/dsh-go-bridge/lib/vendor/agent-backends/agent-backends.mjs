@@ -16124,7 +16124,7 @@ import { join as join8 } from "node:path";
 import { homedir as homedir4 } from "node:os";
 import { join as join7 } from "node:path";
 function dshHomeDir() {
-  return process.env.DSH_HOME || join7(homedir4(), ".dsh");
+  return process.env.KH_HOME || join7(homedir4(), ".dsh");
 }
 function credentialStoreFiles(home = dshHomeDir()) {
   const active = join7(home, ".credentials.yaml");
@@ -19507,7 +19507,7 @@ var texts2 = {
   "codex-channel-store-unavailable": { zh: "\u5BBF\u4E3B\u672A\u63D0\u4F9B\u6E20\u9053\u4EE4\u724C\u5E93\uFF0C\u65E0\u6CD5\u4FDD\u5B58\u4EE4\u724C", en: "The host did not provide a channel token store; the token cannot be saved" },
   "codex-channel-token-write-failed": { zh: "\u6E20\u9053\u4EE4\u724C\u4FDD\u5B58\u5931\u8D25\uFF0C\u8FDE\u63A5\u672A\u66F4\u65B0", en: "The channel token could not be saved; the connection was not updated" },
   "codex-auth-login-needed": { zh: "Codex \u9700\u8981\u51ED\u636E\uFF1A\u7528 /login \u767B\u5F55", en: "Codex needs credentials: sign in with /login" },
-  "codex-provider-env-key-missing": { zh: "provider {{provider}} \u7F3A {{env}}\uFF1ACodex \u4F1A\u62D2\u7EDD\u6BCF\u4E2A\u56DE\u5408\uFF1B\u5BFC\u51FA\u5B83\u6216\u5199\u8FDB ~/.dsh/.credentials.yaml", en: "Provider {{provider}} is missing {{env}}: Codex rejects every turn. Export it or store it in ~/.dsh/.credentials.yaml" },
+  "codex-provider-env-key-missing": { zh: "provider {{provider}} \u7F3A {{env}}\uFF1ACodex \u4F1A\u62D2\u7EDD\u6BCF\u4E2A\u56DE\u5408\uFF1B\u5BFC\u51FA\u5B83\u6216\u5199\u8FDB ~/.kh/.credentials.yaml", en: "Provider {{provider}} is missing {{env}}: Codex rejects every turn. Export it or store it in ~/.kh/.credentials.yaml" },
   "codex-auth-refresh-failed": { zh: "ChatGPT \u8BA2\u9605\u4EE4\u724C\u5237\u65B0\u5931\u8D25\uFF0C\u5DF2\u505C\u6B62\u6CE8\u5165\uFF1B\u7528 /login \u91CD\u65B0\u767B\u5F55\uFF0C\u6216\u4F7F\u7528\u81EA\u5DF1\u7684 Codex \u767B\u5F55", en: "The ChatGPT subscription token refresh failed; injection stopped. Use /login again or your own Codex login" },
   "codex-auth-login-failed": { zh: "Codex \u767B\u5F55\u672A\u5B8C\u6210\uFF0C\u5DF2\u505C\u6B62\u6258\u7BA1\u4EE4\u724C\u6CE8\u5165\uFF1B\u8BF7\u7528 /login \u91CD\u8BD5", en: "Codex login did not complete; managed token injection stopped. Retry with /login" },
   "codex-auth-claims-missing": { zh: "\u5185\u7F6E OAuth \u4EE4\u724C\u7F3A\u5C11 ChatGPT \u8D26\u6237\u4FE1\u606F\uFF0C\u672A\u6CE8\u5165\uFF1B\u8BF7\u7528 /login \u91CD\u65B0\u767B\u5F55", en: "The built-in OAuth token has no ChatGPT account identity and was not injected; sign in again with /login" },

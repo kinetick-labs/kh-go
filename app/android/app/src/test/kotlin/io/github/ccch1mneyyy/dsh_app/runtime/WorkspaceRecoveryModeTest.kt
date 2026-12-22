@@ -94,33 +94,33 @@ class WorkspaceRecoveryModeTest {
     }
 
     @Test fun disabledModeOverwritesAnInheritedEnabledEnvironmentValue() {
-        val environment = linkedMapOf("DSH_APP_WORKSPACE_RECOVERY" to "1", "UNCHANGED" to "value")
+        val environment = linkedMapOf("KH_APP_WORKSPACE_RECOVERY" to "1", "UNCHANGED" to "value")
         WorkspaceRecoveryMode(false).applyEnvironment(environment)
-        assertEquals(mapOf("DSH_APP_WORKSPACE_RECOVERY" to "0", "UNCHANGED" to "value"), environment)
+        assertEquals(mapOf("KH_APP_WORKSPACE_RECOVERY" to "0", "UNCHANGED" to "value"), environment)
     }
 
     @Test fun enabledModeOverwritesAnInheritedDisabledEnvironmentValue() {
-        val environment = linkedMapOf("DSH_APP_WORKSPACE_RECOVERY" to "0", "UNCHANGED" to "value")
+        val environment = linkedMapOf("KH_APP_WORKSPACE_RECOVERY" to "0", "UNCHANGED" to "value")
         WorkspaceRecoveryMode(true).applyEnvironment(environment)
-        assertEquals(mapOf("DSH_APP_WORKSPACE_RECOVERY" to "1", "UNCHANGED" to "value"), environment)
+        assertEquals(mapOf("KH_APP_WORKSPACE_RECOVERY" to "1", "UNCHANGED" to "value"), environment)
     }
 
     @Test fun everyLaunchExplicitlySetsBothEnabledAndDisabledModes() {
         val mode = WorkspaceRecoveryMode(true)
         val first = linkedMapOf<String, String>()
         mode.applyEnvironment(first)
-        assertEquals("1", first["DSH_APP_WORKSPACE_RECOVERY"])
+        assertEquals("1", first["KH_APP_WORKSPACE_RECOVERY"])
         mode.set(false) { true }
         val second = linkedMapOf<String, String>()
         mode.applyEnvironment(second)
-        assertEquals("0", second["DSH_APP_WORKSPACE_RECOVERY"])
+        assertEquals("0", second["KH_APP_WORKSPACE_RECOVERY"])
     }
 
     @Test fun anUnconfirmedEnableCannotChangeTheNextLaunchEnvironment() {
         val mode = WorkspaceRecoveryMode(false)
         assertThrows(WorkspaceRecoverySaveException::class.java) { mode.set(true) { false } }
-        val environment = linkedMapOf("DSH_APP_WORKSPACE_RECOVERY" to "1")
+        val environment = linkedMapOf("KH_APP_WORKSPACE_RECOVERY" to "1")
         mode.applyEnvironment(environment)
-        assertEquals("0", environment["DSH_APP_WORKSPACE_RECOVERY"])
+        assertEquals("0", environment["KH_APP_WORKSPACE_RECOVERY"])
     }
 }

@@ -9,7 +9,6 @@ import 'package:dsh_app/diagnostics/redact.dart' show redactionMark;
 import 'package:dsh_app/state/companion_agent_state.dart'
     show companionAgentMemoryTransportProvider, companionSocialRouteProvider;
 import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -35,18 +34,6 @@ Map<String, Object?> _report(String gift) => {
   'reportForGuestOwner': ['我带去的麦茶还热着。', '我拿回了$gift。', '檐下晾的手巾还在滴水。'],
   'reportForHostOwner': ['我听了一阵屋檐的雨。', '走的时候，最后一声刚好落下。'],
 };
-
-typedef _Receipt = ({UsageTokenSource source, Map<String, Object?>? counts, bool partial});
-
-class _Usage extends UsageStatsController {
-  final receipts = <_Receipt>[];
-  @override
-  UsageStatsState build() => const UsageStatsState();
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipts.add((source: source, counts: rawUsage, partial: partial));
-  }
-}
 
 // The social component receives a transport error; Host HTTP is covered separately.
 class _RejectedTransport implements CompanionMemoryTransport {
@@ -98,7 +85,6 @@ class _RejectedTransport implements CompanionMemoryTransport {
 }
 
 ProviderContainer _phone(
-  _Usage usage,
   MockClientHandler reply, {
   String key = 'fixture-key',
   CompanionMemoryTransport? transport,
@@ -107,7 +93,6 @@ ProviderContainer _phone(
     overrides: [
       settingsProvider.overrideWithBuild((_, _) => AppSettings(apiKey: key, companionLightModel: 'deepseek-v4-pro')),
       companionLightClientProvider.overrideWithValue(() => MockClient(reply)),
-      usageStatsProvider.overrideWith(() => usage),
       // The phone's own wire: no Host session to take her route through.
       companionSocialRouteProvider.overrideWith(
         (ref) =>
@@ -163,8 +148,7 @@ void main() {
         ),
         beforeHandoff: true,
       );
-      final usage = _Usage();
-      final phone = _phone(usage, (_) async => fail('Unexpected phone HTTP call'), transport: transport);
+      final phone = _phone((_) async => fail('Unexpected phone HTTP call'), transport: transport);
       await expectLater(
         action == 'draft'
             ? phone.read(socialCardDrafterProvider).draft(base: _guest, persona: '', variant: 0)
@@ -172,7 +156,6 @@ void main() {
         _failure(failure),
       );
       expect(transport.calls, 1);
-      expect(usage.receipts, isEmpty);
     });
   }
 
@@ -187,46 +170,32 @@ void main() {
     ('cancelled', true, 'cancelled', false, SocialFailure.offline),
     ('cancelled', false, 'cancelled', false, SocialFailure.offline),
   ]) {
-    test('the social component maps $code (notSent=$notSent) and only counts possible model calls', () async {
+    test('the social component maps $code (notSent=$notSent)', () async {
       final transport = _RejectedTransport(
         CompanionAuxiliaryError(configuration: configuration, notSent: notSent, terminal: terminal, code: code),
       );
-      final usage = _Usage();
-      final phone = _phone(usage, (_) async => fail('Unexpected phone HTTP call'), transport: transport);
+      final phone = _phone((_) async => fail('Unexpected phone HTTP call'), transport: transport);
       await expectLater(
         phone.read(socialCardDrafterProvider).draft(base: _guest, persona: '', variant: 0),
         _failure(failure),
       );
       expect(transport.calls, 1);
-      // The transport still supplies its receipt. Only the token.call ledger
-      // excludes attempts whose final error proves that they were never sent.
-      expect(usage.receipts, hasLength(notSent ? 0 : 1));
-      if (!notSent) {
-        expect(usage.receipts.single.source, UsageTokenSource.companion);
-        expect(usage.receipts.single.partial, isTrue);
-        expect(usage.receipts.single.counts, isEmpty);
-      }
     });
   }
 
-  test('a sent failed call retains observed partial usage once', () async {
+  test('a sent failed call surfaces as offline', () async {
     final transport = _RejectedTransport(
       const CompanionAuxiliaryError(configuration: false, notSent: false, terminal: 'provider_error'),
       sent: true,
       startUsage: {'input_tokens': 17, 'output_tokens': 0},
       finalUsage: {'output_tokens': 9},
     );
-    final usage = _Usage();
-    final phone = _phone(usage, (_) async => fail('Unexpected phone HTTP call'), transport: transport);
+    final phone = _phone((_) async => fail('Unexpected phone HTTP call'), transport: transport);
     await expectLater(
       phone.read(socialCardDrafterProvider).draft(base: _guest, persona: '', variant: 0),
       _failure(SocialFailure.offline),
     );
     expect(transport.calls, 1);
-    expect(usage.receipts, hasLength(1));
-    expect(usage.receipts.single.source, UsageTokenSource.companion);
-    expect(usage.receipts.single.partial, isTrue);
-    expect(usage.receipts.single.counts, {'inputTokens': 17, 'outputTokens': 9});
   });
 
   test('folding draft whitespace keeps ordinary prose and masks reconstructed contacts', () async {
@@ -238,8 +207,7 @@ void main() {
     };
     var response = <String, Object>{...prose};
     var requests = 0;
-    final usage = _Usage();
-    final phone = _phone(usage, (_) async => _response(response, 10 * ++requests));
+    final phone = _phone((_) async => _response(response, 10 * ++requests));
     Future<SocialCard> draft() => phone
         .read(socialCardDrafterProvider)
         .draft(
@@ -274,15 +242,13 @@ void main() {
       });
     }
     expect(requests, 5);
-    expect(usage.receipts.map((r) => r.partial), List.filled(5, false));
     expect(shown, everyElement('Hi $redactionMark'));
   });
 
-  test('the configured route sends one user message and settles one receipt per call', () async {
-    final usage = _Usage();
+  test('the configured route sends one user message per call', () async {
     final bodies = <Map<String, dynamic>>[];
     final responses = [_draft, _dialogue, _report('竹哨')].iterator;
-    final phone = _phone(usage, (request) async {
+    final phone = _phone((request) async {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       bodies.add(body);
       expect(responses.moveNext(), isTrue);
@@ -290,9 +256,6 @@ void main() {
     });
     final card = await phone.read(socialCardDrafterProvider).draft(base: _guest, persona: '爱听种荚落地。', variant: 0);
     expect(bodies, hasLength(1));
-    expect(usage.receipts, hasLength(1));
-    expect(usage.receipts.single.counts, {'inputTokens': 10, 'outputTokens': 11});
-    expect(usage.receipts.single.partial, isFalse);
     final visit = await phone.read(visitRunnerProvider).run(guest: card, host: _host, gift: VisitGift.tea);
     expect(visit.hostGift, '竹哨');
     expect(bodies, hasLength(3));
@@ -306,15 +269,9 @@ void main() {
     }
     expect(jsonEncode(bodies.first), contains('爱听种荚落地'));
     expect(jsonEncode(bodies.skip(1).toList()), isNot(contains('爱听种荚落地')));
-    expect(usage.receipts.map((r) => r.source), everyElement(UsageTokenSource.companion));
-    expect(usage.receipts.map((r) => r.partial), [false, false, false]);
-    expect(usage.receipts.map((r) => r.counts), [
-      for (final n in [10, 20, 30]) {'inputTokens': n, 'outputTokens': n + 1},
-    ]);
   });
 
   test('each visit stage corrects its own malformed reply and records all four calls', () async {
-    final usage = _Usage();
     final requests = <Map<String, dynamic>>[];
     final replies = [
       '{broken-dialogue',
@@ -324,7 +281,7 @@ void main() {
       },
       _report('竹哨'),
     ];
-    final phone = _phone(usage, (request) async {
+    final phone = _phone((request) async {
       requests.add(jsonDecode(request.body) as Map<String, dynamic>);
       return _response(replies[requests.length - 1], 10 * requests.length);
     });
@@ -337,8 +294,6 @@ void main() {
       expect(correction['messages'], hasLength(1));
       expect(jsonEncode(correction), isNot(contains(first == 0 ? 'broken-dialogue' : 'missing-postcard')));
     }
-    expect(usage.receipts.map((r) => r.counts?['inputTokens']), [10, 20, 30, 40]);
-    expect(usage.receipts.map((r) => r.partial), everyElement(isFalse));
   });
 
   test('provider refusal, request size and invalid credentials keep their own failures and receipts', () async {
@@ -348,9 +303,8 @@ void main() {
       (401, SocialFailure.noModel),
       (403, SocialFailure.noModel),
     ]) {
-      final usage = _Usage();
       var calls = 0;
-      final phone = _phone(usage, (_) async {
+      final phone = _phone((_) async {
         calls++;
         return status == 200 ? _response('refused', 7, stopReason: 'refusal') : http.Response('', status);
       });
@@ -360,15 +314,12 @@ void main() {
         reason: 'HTTP $status',
       );
       expect(calls, 1);
-      expect(usage.receipts.single.partial, status != 200);
-      expect(usage.receipts.single.counts, status == 200 ? {'inputTokens': 7, 'outputTokens': 8} : isEmpty);
     }
   });
 
   test('an unset key does not dispatch or create a usage receipt', () async {
-    final usage = _Usage();
     var requests = 0;
-    final phone = _phone(usage, (_) async {
+    final phone = _phone((_) async {
       requests++;
       return _response(_draft, 1);
     }, key: '  ');
@@ -381,13 +332,11 @@ void main() {
       _failure(SocialFailure.noModel),
     );
     expect(requests, 0);
-    expect(usage.receipts, isEmpty);
   });
 
   test('HTTP 429 maps to rateLimited without another model call', () async {
     var requests = 0;
-    final usage = _Usage();
-    final phone = _phone(usage, (_) async {
+    final phone = _phone((_) async {
       requests++;
       return http.Response('busy', 429);
     });
@@ -396,8 +345,6 @@ void main() {
       _failure(SocialFailure.rateLimited),
     );
     expect(requests, 1);
-    expect(usage.receipts.single.partial, isTrue);
-    expect(usage.receipts.single.counts, isEmpty);
   });
 
   for (final (name, space) in [
@@ -407,9 +354,8 @@ void main() {
     ('en dashes', '\u2013'),
   ]) {
     test('redacts phones separated by $name at draft and visit boundaries', () async {
-      final usage = _Usage();
       final bodies = <Map<String, dynamic>>[];
-      final phone = _phone(usage, (request) async {
+      final phone = _phone((request) async {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         bodies.add(body);
         return _response(switch (bodies.length) {
@@ -458,8 +404,6 @@ void main() {
         includeHostPostcard: true,
       );
       expect(bodies, hasLength(4));
-      expect(usage.receipts, hasLength(4));
-      expect(usage.receipts.map((receipt) => receipt.partial), everyElement(false));
       final inputs = [for (final body in bodies) ((body['messages'] as List).single as Map)['content'] as String];
       final visitPersonas = <Object?>[];
       final peerSketches = <Object?>[];
@@ -506,9 +450,8 @@ void main() {
       (VisitGift.tea, '纸条 202\n555\n0147', '标签 202\r\n555\r\n0182', '纸条 •••', '标签 •••'),
       (VisitGift.none, 'ignored\ngift', '一小束\n百里香', '', '一小束 百里香'),
     ]) {
-      final usage = _Usage();
       final bodies = <Map<String, dynamic>>[];
-      final phone = _phone(usage, (request) async {
+      final phone = _phone((request) async {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         bodies.add(body);
         return _response(
@@ -537,8 +480,6 @@ void main() {
         failures.add(error.failure);
       }
       calls.add([for (final body in bodies) body['max_tokens'] as int]);
-      expect(usage.receipts.length, bodies.length);
-      expect(usage.receipts.map((r) => r.partial), everyElement(false));
       if (visit != null) {
         expect(visit.guestGift, gift == VisitGift.none ? '空手' : expectedGuest);
         expect(visit.hostGift, expectedHost);
@@ -554,24 +495,20 @@ void main() {
   });
 
   test('a complete-looking JSON body without message_stop remains partial', () async {
-    final usage = _Usage();
-    final phone = _phone(usage, (_) async => _response(_dialogue, 17, stopped: false));
+    final phone = _phone((_) async => _response(_dialogue, 17, stopped: false));
     await expectLater(
       phone.read(visitRunnerProvider).run(guest: _guest, host: _host, gift: VisitGift.tea),
       _failure(SocialFailure.offline),
     );
-    expect(usage.receipts.single.partial, isTrue);
-    expect(usage.receipts.single.counts, {'inputTokens': 17});
   });
 
   for (final limitedStage in ['draft', 'dialogue', 'report']) {
     test('an output-limit $limitedStage is validated before deciding whether to retry', () async {
       for (final truncatedAttempts in [1, 2, 0]) {
-        final usage = _Usage();
         final stages = <String>[];
         final budgets = <int>[];
         final nonces = <String>[];
-        final phone = _phone(usage, (request) async {
+        final phone = _phone((request) async {
           final body = jsonDecode(request.body) as Map;
           final budget = body['max_tokens'] as int;
           final stage = switch (budget) {
@@ -631,10 +568,6 @@ void main() {
           ],
         ];
         expect(nonces.toSet(), hasLength(nonces.length));
-        expect(usage.receipts.map((r) => r.partial), List.filled(budgets.length, false));
-        expect(usage.receipts.map((r) => r.counts), [
-          for (var i = 1; i <= budgets.length; i++) {'inputTokens': i * 10, 'outputTokens': i * 10 + 1},
-        ]);
         expect(budgets, expected, reason: '$limitedStage truncatedAttempts=$truncatedAttempts');
       }
     });
@@ -643,9 +576,8 @@ void main() {
   test('two trips finishing in reverse order keep both transcripts and all four receipts', () async {
     final firstArrived = Completer<void>();
     final releaseFirst = Completer<void>();
-    final usage = _Usage();
     final counts = <String, int>{};
-    final phone = _phone(usage, (request) async {
+    final phone = _phone((request) async {
       final message = ((jsonDecode(request.body) as Map)['messages'] as List).single as Map;
       final local = jsonDecode((message['content'] as String).split('\n').first) as Map;
       final name = local['guest']['fishName'] as String;
@@ -683,8 +615,6 @@ void main() {
       expect(result.hostGift, label);
       expect(result.transcript.last.text, contains(label));
     }
-    expect(usage.receipts.map((r) => r.counts?['inputTokens']), [21, 22, 11, 12]);
-    expect(usage.receipts.map((r) => r.partial), everyElement(false));
   });
 
   test('word slashes and explicit paths keep their meaning through the configured route', () async {
@@ -692,9 +622,8 @@ void main() {
       ('热茶/冷茶；晴天/雨天', '热茶/冷茶；晴天/雨天'),
       ('看/账本/备忘.txt；在/home/a；在/tmp/b。', '看•••；在•••；在•••。'),
     ]) {
-      final usage = _Usage();
       final bodies = <Map<String, dynamic>>[];
-      final phone = _phone(usage, (request) async {
+      final phone = _phone((request) async {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         bodies.add(body);
         return _response(switch (body['max_tokens']) {
@@ -726,8 +655,6 @@ void main() {
             note: text,
           );
       expect(bodies.map((body) => body['max_tokens']), [3000, 1800, 1000]);
-      expect(usage.receipts.map((receipt) => receipt.partial), [false, false, false]);
-      expect(usage.receipts.map((receipt) => receipt.counts?['inputTokens']), [10, 20, 30]);
       final draftInput = jsonDecode(((bodies.first['messages'] as List).single as Map)['content'] as String) as Map;
       expect(draftInput['persona'], shown);
       expect(card.publicPersona, shown);

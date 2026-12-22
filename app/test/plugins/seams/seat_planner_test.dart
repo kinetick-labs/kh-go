@@ -89,7 +89,7 @@ void main() {
       final items = plan(
         Slots.settingsSection,
         [
-          _o(Slots.settingsSection, '@deepseek-ai/dsh-client-ui-settings-general', cell: 'general'),
+          _o(Slots.settingsSection, '@kinetick-labs/kh-client-ui-settings-general', cell: 'general'),
           _o(Slots.settingsSection, 'official-by-flag', cell: 'x', official: true),
           _o(Slots.settingsSection, 'dsh-go-bridge', cell: 'general'),
           _o(Slots.bundleConfig, 'dsh-pet', cell: 'dsh-pet'),

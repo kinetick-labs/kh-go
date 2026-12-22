@@ -75,7 +75,7 @@ data class RuntimeManifest(
                 runtimeVersion = json.getString("runtimeVersion"),
                 abi = json.optString("abi"),
                 archives = archives,
-                dshVersion = json.optString("dshVersion"),
+                dshVersion = json.optString("khVersion").ifEmpty { json.optString("dshVersion") },
                 nodeVersion = json.optString("nodeVersion"),
                 launchArgv = argv,
                 launchEnv = env,

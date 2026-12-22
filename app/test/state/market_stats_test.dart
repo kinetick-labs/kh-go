@@ -6,16 +6,12 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:dsh_app/companion/social/social_identity.dart' show socialIdentityKey;
 import 'package:dsh_app/remote/secret_store.dart';
 import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/usage/usage_stats.dart';
-import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../plugins/support/fake_plugin_host.dart';
 
 const _sampleStatsJson = '''
 {
@@ -46,7 +42,6 @@ void main() {
 
       final reloaded = await MarketVoterIdentity.load(store);
       expect(reloaded.publicKey, first.publicKey);
-      expect(marketClientTelemetryHeader, 'X-Market-Client-Telemetry');
     });
 
     test('signs canonical payload with Unix seconds and verifies with Ed25519', () async {
@@ -303,57 +298,6 @@ void main() {
       expect(container.read(marketItemStatsProvider(target)).reactionCount('stable'), 1);
     });
 
-    test('reportInstall respects anonymous usage toggle and never throws on network error', () async {
-      final store = MemorySecretStore();
-      final sent = <String>[];
-      var shouldFail = false;
-      final mockHttp = MockClient((request) async {
-        sent.add('${request.method} ${request.url.path} ${request.body}');
-        if (shouldFail) throw const SocketException('offline');
-        return http.Response(
-          jsonEncode({'target': 'plugin:demo-pkg', 'downloads': 12, 'likes': 3, 'counted': true}),
-          200,
-        );
-      });
-
-      // Enabled by default -> sends install report.
-      final container = ProviderContainer(
-        overrides: [
-          marketVoterIdentityStoreProvider.overrideWithValue(store),
-          marketApiHttpClientProvider.overrideWithValue(mockHttp),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      await container.read(marketEngagementProvider.notifier).reportInstall('plugin:demo-pkg');
-      expect(sent, hasLength(1));
-      expect(sent.single, contains('POST /api/market/v1/install'));
-      expect(container.read(marketItemStatsProvider('plugin:demo-pkg')).downloads, 12);
-
-      // Network failure -> swallowed silently without throwing.
-      shouldFail = true;
-      await container.read(marketEngagementProvider.notifier).reportInstall('plugin:demo-pkg');
-      expect(sent, hasLength(2));
-
-      // Disabled via anonymous stats preference -> zero requests sent.
-      shouldFail = false;
-      sent.clear();
-      await container.read(usageStatsProvider.notifier).setEnabled(false);
-      await container.read(marketEngagementProvider.notifier).reportInstall('plugin:demo-pkg');
-      expect(sent, isEmpty);
-
-      // Persisted opt-out respected even on a fresh container before UsageStatsController finishes _load().
-      final fresh = ProviderContainer(
-        overrides: [
-          marketVoterIdentityStoreProvider.overrideWithValue(store),
-          marketApiHttpClientProvider.overrideWithValue(mockHttp),
-        ],
-      );
-      addTearDown(fresh.dispose);
-      await fresh.read(marketEngagementProvider.notifier).reportInstall('plugin:demo-pkg');
-      expect(sent, isEmpty);
-    });
-
     test('syncMyEngagement pulls GET /api/market/v1/me and degrades silently offline', () async {
       final store = MemorySecretStore();
       var offline = false;
@@ -445,70 +389,6 @@ void main() {
 
     test('newest orders by dateOf desc and puts missing dates last', () {
       expect(ids(MarketSort.newest), ['gamma', 'delta', 'alpha', 'epsilon', 'beta']);
-    });
-  });
-
-  group('PluginInstallsController install telemetry hook', () {
-    late FakePluginCarrier carrier;
-    late DshClient client;
-
-    setUp(() {
-      carrier = FakePluginCarrier();
-      client = DshClient.withCarrier(carrier);
-      carrier.handlers['pluginManager/listBundles'] = (_) => sampleBundles;
-      carrier.handlers['pluginManager/removeBundle'] = (args) => {
-        'stage': 'remove',
-        'target': args['name']! as String,
-        'changed': true,
-        'application': 'applied',
-      };
-      carrier.handlers['pluginManager/installBundle'] = (args) =>
-          installResult(target: (args['spec']! as String).split('@').first);
-    });
-    tearDown(() => client.close());
-
-    test('reports fresh installs only; skips replaceInstalled updates and localArchive installs', () async {
-      final reported = <String>[];
-      final mockHttp = MockClient((request) async {
-        if (request.url.path == '/api/market/v1/install') {
-          final body = jsonDecode(request.body) as Map<String, Object?>;
-          reported.add(body['target']! as String);
-          return http.Response(
-            jsonEncode({'target': body['target'], 'downloads': 1, 'likes': 0, 'counted': true}),
-            200,
-          );
-        }
-        return http.Response('{}', 200);
-      });
-
-      final container = ProviderContainer(
-        overrides: pluginOverrides(fakeHost(client), marketApiHttp: mockHttp),
-      );
-      addTearDown(container.dispose);
-
-      // Fresh install -> reported.
-      final freshJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'novel-writer', spec: 'novel-writer@1.0.2'),
-      );
-      expect(freshJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
-
-      // Upgrade (replaceInstalled: true) -> NOT reported.
-      final upgradeJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'dsh-approval-gate', spec: 'dsh-approval-gate@0.4.0', replaceInstalled: true),
-      );
-      expect(upgradeJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
-
-      // Local tarball (localArchive: true) -> NOT reported.
-      final localJob = await container.read(pluginInstallsProvider.notifier).install(
-        const PluginInstallRequest(name: 'local-only-pkg', spec: '/tmp/local.tgz', localArchive: true),
-      );
-      expect(localJob.phase, PluginInstallPhase.succeeded);
-      await pumpEventQueue();
-      expect(reported, ['plugin:novel-writer']);
     });
   });
 }

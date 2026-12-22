@@ -372,7 +372,7 @@ def deletion_variants(repo: Path, prefix: Path, output: Path):
     """Generate only the two OH deletion variants; never rewrite shared Android inputs."""
     rows = [
         ('runtime/session-deletion/core.mjs',
-         'node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/dsh-go-deletion.mjs', 'core.mjs',
+         'node_modules/@kinetick-labs/kh-session-persistence-jsonl/lib/dsh-go-deletion.mjs', 'core.mjs',
          'ec16ee9056f6f0cfedd548081a7a1b9c19a25c82eed296198fc2fb3a2a8f294e',
          '8e90566125c80feafc17342b2bc060f7d1f60199339284fe1b15dd9dd7a7db44'),
         ('runtime/bridge/dsh-go-bridge/lib/session-deletion.js',

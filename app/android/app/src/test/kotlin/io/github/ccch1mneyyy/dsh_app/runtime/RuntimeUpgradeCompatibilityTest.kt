@@ -23,8 +23,8 @@ class RuntimeUpgradeCompatibilityTest {
 
     private fun write(path: String, text: String) = File(base, path).apply { parentFile!!.mkdirs(); writeText(text) }
     private fun installed(layered: Boolean = true) {
-        write("rootfs/etc/dsh-app/runtime.json", info("old", layered).toString())
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old", layered).toString())
+        write("staging/etc/kh-app/runtime.json", next.toString())
         for (tree in listOf("rootfs", "staging")) {
             write("$tree/etc/os-release", "ID=ubuntu\nVERSION_ID=\"24.04\"\n")
             write("$tree/opt/python/bin/python3", "same python binary")
@@ -56,13 +56,13 @@ class RuntimeUpgradeCompatibilityTest {
 
     @Test fun changedFactorySystemStopsWithoutResetting() {
         installed()
-        write("rootfs/etc/dsh-app/runtime.json", info("old").put("upgrade", descriptor("b".repeat(64))).toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old").put("upgrade", descriptor("b".repeat(64))).toString())
         rejected("base")
     }
 
     @Test fun wrongAbiOrUserDistributionUpgradeIsNotSilentlyAccepted() {
         installed()
-        write("rootfs/etc/dsh-app/runtime.json", info("old").put("abi", "x86_64").toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old").put("abi", "x86_64").toString())
         rejected("base")
         installed()
         write("rootfs/etc/os-release", "ID=ubuntu\nVERSION_ID=26.04\n")
@@ -74,21 +74,21 @@ class RuntimeUpgradeCompatibilityTest {
         write("rootfs/opt/python/bin/python3", "different binary")
         rejected("base")
         installed(layered = false)
-        write("rootfs/etc/dsh-app/runtime.json", info("old", false).put("ubuntuVersion", "24.04.4").toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old", false).put("ubuntuVersion", "24.04.4").toString())
         rejected("base")
     }
 
     @Test fun unknownMissingOrInconsistentManifestsNeverFallBackToFullRootfsReplacement() {
         installed()
-        write("rootfs/etc/dsh-app/runtime.json", "not JSON")
+        write("rootfs/etc/kh-app/runtime.json", "not JSON")
         rejected("manifest")
         installed()
         next.getJSONObject("upgrade").put("schema", 99)
         rejected("manifest")
         next.put("upgrade", descriptor())
-        write("staging/etc/dsh-app/runtime.json", info("wrong-version").toString())
+        write("staging/etc/kh-app/runtime.json", info("wrong-version").toString())
         rejected("manifest")
-        File(base, "rootfs/etc/dsh-app/runtime.json").delete()
+        File(base, "rootfs/etc/kh-app/runtime.json").delete()
         rejected("manifest")
     }
 
@@ -109,7 +109,7 @@ class RuntimeUpgradeCompatibilityTest {
     private fun layeredAssets(legacy: Boolean = false) {
         installed(layered = !legacy)
         next.put("schema", 2).put("baseCompatibility", baseCompatibility())
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("staging/etc/kh-app/runtime.json", next.toString())
         File(base, "staging/etc/os-release").delete()
         File(base, "staging/opt/python").deleteRecursively()
     }
@@ -132,7 +132,7 @@ class RuntimeUpgradeCompatibilityTest {
     @Test fun absentPythonDescriptorDoesNotBypassLegacyAdoption() {
         layeredAssets(legacy = true)
         next.put("baseCompatibility", baseCompatibility(JSONObject.NULL))
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("staging/etc/kh-app/runtime.json", next.toString())
         File(base, "rootfs/opt/python").deleteRecursively()
         rejected("base")
     }
@@ -141,10 +141,10 @@ class RuntimeUpgradeCompatibilityTest {
         layeredAssets()
         val shipped = JSONObject(next.toString())
         shipped.getJSONObject("baseCompatibility").put("python3Sha256", "b".repeat(64))
-        write("staging/etc/dsh-app/runtime.json", shipped.toString())
+        write("staging/etc/kh-app/runtime.json", shipped.toString())
         rejected("manifest")
         next.getJSONObject("baseCompatibility").remove("python3Sha256")
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("staging/etc/kh-app/runtime.json", next.toString())
         rejected("manifest")
     }
 
@@ -153,7 +153,7 @@ class RuntimeUpgradeCompatibilityTest {
         write("rootfs/etc/os-release", "ID=ubuntu\nVERSION_ID=26.04\n")
         rejected("base")
         layeredAssets()
-        write("rootfs/etc/dsh-app/runtime.json", info("old").put("upgrade", descriptor("b".repeat(64))).toString())
+        write("rootfs/etc/kh-app/runtime.json", info("old").put("upgrade", descriptor("b".repeat(64))).toString())
         rejected("base")
     }
 
@@ -172,7 +172,7 @@ class RuntimeUpgradeCompatibilityTest {
     @Test fun explicitNoPythonDevelopmentLayersOnlyAllowAbsenceOnFirstInstall() {
         layeredAssets()
         next.put("baseCompatibility", baseCompatibility(JSONObject.NULL))
-        write("staging/etc/dsh-app/runtime.json", next.toString())
+        write("staging/etc/kh-app/runtime.json", next.toString())
         write("staging/etc/os-release", "ID=ubuntu\nVERSION_ID=24.04\n")
         val staging = File(base, "staging")
         checkLayeredFirstInstall(staging, next, "new", abi)

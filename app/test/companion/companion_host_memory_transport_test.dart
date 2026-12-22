@@ -17,7 +17,6 @@ import 'package:dsh_app/companion/companion_mind.dart';
 import 'package:dsh_app/companion/social/social_models.dart';
 import 'package:dsh_app/state/companion_agent_state.dart' show companionSocialRouteProvider;
 import 'package:dsh_app/state/settings_state.dart' show AppSettings, settingsProvider;
-import 'package:dsh_app/usage/usage_stats.dart';
 
 const _path = '/dsh-go/v1/companion/auxiliary';
 const _time = 1795260000123;
@@ -449,18 +448,6 @@ class _Probe {
   }
 }
 
-class _SocialUsage extends UsageStatsController {
-  final receipts = <({UsageTokenSource source, Map<String, Object?>? counts, bool partial})>[];
-
-  @override
-  UsageStatsState build() => const UsageStatsState();
-
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipts.add((source: source, counts: rawUsage, partial: partial));
-  }
-}
-
 MemoryRow _pendingFollowup(CompanionMemoryStore store) {
   const raw = '今天去修琴，今天可以问我琴修好没。';
   store.submitMessage(id: 'full-invite', sessionId: 'full-session', text: raw, saidAtUtc: _time, offsetMinutes: 0);
@@ -508,12 +495,10 @@ void main() {
       addTearDown(host.close);
       host.wireReply = {'status': status, 'body': body};
       final route = await host.transport();
-      final usage = _SocialUsage();
       final phone = ProviderContainer(
         overrides: [
           companionSocialRouteProvider.overrideWithValue(() async => route),
           settingsProvider.overrideWithBuild((_, _) => const AppSettings()),
-          usageStatsProvider.overrideWith(() => usage),
         ],
       );
       addTearDown(phone.dispose);
@@ -527,10 +512,6 @@ void main() {
       );
       expect(host.posts, hasLength(1));
       expect(host.posts.single['kind'], 'followup');
-      expect(usage.receipts, hasLength(1));
-      expect(usage.receipts.single.source, UsageTokenSource.companion);
-      expect(usage.receipts.single.counts, isEmpty);
-      expect(usage.receipts.single.partial, isTrue);
     });
   }
 

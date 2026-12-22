@@ -250,7 +250,7 @@
   "shellJsonControlCharacter": "文字列内に制御文字が含まれています",
   "shellJsonBadNumber": "数値の形式が不正です",
   "shellSkillInstallPrompt": "このホストにKH Goのインターフェーススキル {skill} をインストールしてください：",
-  "shellSkillInstallDirectory": "1. 保存先ディレクトリは `$DSH_HOME/skills/{skill}/`（DSH_HOME未設定時は `~/.dsh/skills/{skill}/`）です。なければ作成してください。",
+  "shellSkillInstallDirectory": "1. 保存先ディレクトリは `$KH_HOME/skills/{skill}/`（KH_HOME未設定時は `~/.kh/skills/{skill}/`）です。なければ作成してください。",
   "shellSkillInstallFiles": "2. 以下の各ファイルを指定の相対パスに、内容を1文字も変えずそのまま書き込んでください。",
   "shellSkillInstallConfirm": "4. インストールできたら教えてください。",
   "shellSkillInstallFile": "ファイル `{path}`：",

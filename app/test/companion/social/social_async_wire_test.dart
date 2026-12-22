@@ -10,7 +10,6 @@ import 'package:dsh_app/companion/social/social_types.dart';
 import 'package:dsh_app/state/companion_agent_state.dart' show companionSocialRouteProvider;
 import 'package:dsh_app/state/connection_state.dart' show HostConnection, activeConnectionProvider;
 import 'package:dsh_app/state/settings_state.dart' show AppSettings, settingsProvider;
-import 'package:dsh_app/usage/usage_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,20 +19,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Production generation, route selection and SSE decoding; preferences and HTTP
 // are local fixtures. The controller's durable scheduling is exercised separately.
 final _productionModel = Provider<SocialModel>(socialModel);
-
-typedef _Receipt = ({UsageTokenSource source, Map<String, Object?>? counts, bool partial});
-
-class _Usage extends UsageStatsController {
-  final receipts = <_Receipt>[];
-
-  @override
-  UsageStatsState build() => const UsageStatsState();
-
-  @override
-  void tokenUsage(UsageTokenSource source, Map<String, Object?>? rawUsage, {bool partial = false}) {
-    receipts.add((source: source, counts: rawUsage, partial: partial));
-  }
-}
 
 http.Response _sse(Object response, int marker) {
   final events = [
@@ -62,18 +47,15 @@ http.Response _sse(Object response, int marker) {
 }
 
 class _Phone {
-  _Phone(this.container, this.usage, this.bodies, this.baseMarker, this.role);
+  _Phone(this.container, this.bodies, this.role);
 
   final ProviderContainer container;
-  final _Usage usage;
   final List<Map<String, dynamic>> bodies;
-  final int baseMarker;
   final VisitSpeaker role;
 
   DiplomaticRunner get runner => DiplomaticRunner(container.read(_productionModel), () => 'zh');
 
   static Future<_Phone> open(VisitSpeaker role, List<Object> responses) async {
-    final usage = _Usage();
     final bodies = <Map<String, dynamic>>[];
     final ownKey = role == VisitSpeaker.guest ? 'fixture-guest-key' : 'fixture-host-key';
     final ownModel = role == VisitSpeaker.guest ? 'deepseek-flash' : 'deepseek-v4-pro';
@@ -99,7 +81,6 @@ class _Phone {
             return _sse(responses[index], marker + index);
           }),
         ),
-        usageStatsProvider.overrideWith(() => usage),
       ],
     );
     addTearDown(container.dispose);
@@ -107,16 +88,11 @@ class _Phone {
     // The real route factory is deliberately not overridden.
     final route = await container.read(companionSocialRouteProvider)();
     expect(route, isA<CompanionLightMemoryTransport>());
-    return _Phone(container, usage, bodies, marker, role);
+    return _Phone(container, bodies, role);
   }
 
   void expectCalls(List<int> budgets) {
     expect(bodies.map((body) => body['max_tokens']), budgets);
-    expect(usage.receipts.map((receipt) => receipt.source), everyElement(UsageTokenSource.companion));
-    expect(usage.receipts.map((receipt) => receipt.partial), List.filled(budgets.length, false));
-    expect(usage.receipts.map((receipt) => receipt.counts), [
-      for (var i = 0; i < budgets.length; i++) {'inputTokens': baseMarker + i, 'outputTokens': baseMarker + i + 1},
-    ]);
     final mine = role == VisitSpeaker.guest ? _guestPersona : _hostPersona;
     final theirs = role == VisitSpeaker.guest ? _hostPersona : _guestPersona;
     for (final body in bodies) {

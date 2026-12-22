@@ -17,10 +17,10 @@ import java.io.IOException
  * --patch on normal launches only, never in safe mode, and only when the file is in place.
  */
 object SessionSearchGuest {
-    const val PATCH = "/opt/dsh-app/search.patch.yml"
+    const val PATCH = "/opt/kh-app/search.patch.yml"
 
-    private const val WEB_PATCH_ARG = "--patch /etc/dsh-app/dsh-web.patch.yml"
-    private const val DSH_WEB = "/usr/local/bin/dsh web"
+    private const val WEB_PATCH_ARG = "--patch /etc/kh-app/kh-web.patch.yml"
+    private const val DSH_WEB = "/usr/local/bin/kh web"
 
     // l10n:keep guest config comment
     val PATCH_YAML = """# dsh-app: message search (搜索对话). The DSH App rewrites this file at every engine start and
@@ -31,7 +31,7 @@ object SessionSearchGuest {
     openAt: first-search
 """
 
-    /** The launch shell command with the overlay right after the app's own one; null when [arg] is not the `dsh web` launch. */
+    /** The launch shell command with the overlay right after the app's own one; null when [arg] is not the `kh web` launch. */
     fun launchArg(arg: String): String? {
         val web = arg.indexOf("$DSH_WEB ")
         if (web < 0 || arg.indexOf("$DSH_WEB ", web + 1) >= 0 || arg.contains("--profile")) return null

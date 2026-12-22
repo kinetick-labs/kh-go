@@ -23,7 +23,7 @@ const _poisoned = '''
   config:
     model: deepseek-chat
 - id: permission
-  name: "@deepseek-ai/dsh-permission-presets"
+  name: "@kinetick-labs/kh-permission-presets"
   config:
     defaultPreset: auto
 ''';
@@ -146,7 +146,7 @@ void main() {
   config:
     model: deepseek-chat
 - id: permission
-  name: "@deepseek-ai/dsh-permission-presets"
+  name: "@kinetick-labs/kh-permission-presets"
 ''');
     expect(carrier.argsOf('settings/mutate'), isEmpty);
 

@@ -526,9 +526,9 @@ class L2sMigrationTest {
     @Test fun aCopyLeftByAKilledRunIsRemovedAndLookalikeUserFilesStay() {
         file("root/a", "x")
         link("root/a", "root/b")
-        val leftover = file("root/.dsh-go-l2s-0123456789abcdef.tmp", "partial copy")
-        val user = file("root/.dsh-go-l2s-notes.tmp", "mine")
-        val alsoUser = file("root/.dsh-go-l2s-0123456789ABCDEF.tmp", "mine too")
+        val leftover = file("root/.kh-go-l2s-0123456789abcdef.tmp", "partial copy")
+        val user = file("root/.kh-go-l2s-notes.tmp", "mine")
+        val alsoUser = file("root/.kh-go-l2s-0123456789ABCDEF.tmp", "mine too")
 
         migrate()
         assertFalse(leftover.exists())
@@ -653,9 +653,9 @@ class L2sMigrationTest {
     @Test fun bindTargetsAreTheGuestSidesOfTheLaunchBinds() {
         val argv = listOf("{NATIVE_LIB_DIR}/libproot.so", "--kill-on-exit", "--link2symlink", "--sysvipc", "-L", "-0",
             "--rootfs={ROOTFS}", "--cwd=/root", "-b", "/dev", "-b", "/dev/urandom:/dev/random", "-b", "/proc",
-            "-b", "/proc/self/fd:/dev/fd", "-b", "/sys", "-b", "{ROOTFS}/var/lib/dsh-app/empty:/sys/fs/selinux",
-            "-b", "{ROOTFS}/var/lib/dsh-app/shm:/dev/shm", "-b", "/system", "-b", "/apex",
-            "/usr/bin/env", "-i", "HOME=/root", "-b", "/not-a-bind", "/bin/sh", "-c", "exec dsh web")
+            "-b", "/proc/self/fd:/dev/fd", "-b", "/sys", "-b", "{ROOTFS}/var/lib/kh-app/empty:/sys/fs/selinux",
+            "-b", "{ROOTFS}/var/lib/kh-app/shm:/dev/shm", "-b", "/system", "-b", "/apex",
+            "/usr/bin/env", "-i", "HOME=/root", "-b", "/not-a-bind", "/bin/sh", "-c", "exec kh web")
         assertEquals(
             listOf("/dev", "/dev/random", "/proc", "/dev/fd", "/sys", "/sys/fs/selinux", "/dev/shm", "/system", "/apex",
                 "/sdcard", "/storage", "/data/rootfs"),

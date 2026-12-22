@@ -10,7 +10,7 @@ class SafeMoveAsideTest {
     private fun fixture(block: (File) -> Unit) {
         val root = Files.createTempDirectory("safe-move-").toFile()
         try { block(root) } finally {
-            File(root, "root/.dsh").setWritable(true)
+            File(root, "root/.kh").setWritable(true)
             File(root, "root").setWritable(true)
             root.deleteRecursively()
         }
@@ -62,7 +62,7 @@ class SafeMoveAsideTest {
 
     @Test fun partialFailurePreservesMovesAndCanRetryRemainingFiles() = fixture { root ->
         val first = SafeMode.MOVABLE[2] // /root/.env: writable parent
-        val blocked = SafeMode.MOVABLE[0] // /root/.dsh: locked parent
+        val blocked = SafeMode.MOVABLE[0] // /root/.kh: locked parent
         val remaining = SafeMode.MOVABLE[1]
         val firstFile = put(root, first)
         val blockedFile = put(root, blocked)

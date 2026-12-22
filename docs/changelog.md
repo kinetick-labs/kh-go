@@ -1,5 +1,19 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.13 · 2026-12-22
+
+A KH Go beta that migrates the bundled runtime to Kinetick Harness and removes usage and telemetry reporting.
+
+#### Highlights
+
+- **Kinetick Harness runtime.** The packaged Android runtime now launches `kh web` with `KH_HOME=/root/.kh` instead of the DSH runtime.
+- **No usage or telemetry reporting.** Removed the usage endpoints, installation reports, telemetry plugins and telemetry environment switches from the app and packaged runtime.
+- **Regression coverage.** Added checks for the KH manifest, rootfs layout and telemetry-free packaged artifacts.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.13-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
 ## 1.11.2-beta.12 · 2026-12-21
 
 A KH Go beta that fixes the in-app update check and removes the upstream author block from About.

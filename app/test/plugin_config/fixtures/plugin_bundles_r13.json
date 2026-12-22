@@ -1,12 +1,12 @@
 [
   {
-    "name": "@deepseek-ai/dsh-base",
+    "name": "@kinetick-labs/kh-base",
     "official": false,
     "availability": "installation",
     "version": "0.2.1-rc.4",
     "description": "The shared dsh core as a profile bundle: the first patch layer of base-backed profiles, inserting core rows over the empty profile root",
     "meta": {
-      "title": "@deepseek-ai/dsh-base",
+      "title": "@kinetick-labs/kh-base",
       "description": "The shared dsh core as a profile bundle: the first patch layer of base-backed profiles, inserting core rows over the empty profile root"
     },
     "enabled": true,
@@ -375,7 +375,7 @@
             "zh": "本地凭据存储"
           },
           "description": {
-            "en": "File-backed credentials provider ($DSH_HOME/.env under the live process environment) for the DeepSeek Harness",
+            "en": "File-backed credentials provider ($KH_HOME/.env under the live process environment) for the DeepSeek Harness",
             "zh": "保存 API 密钥等凭据，并按优先级读取环境变量和本地凭据文件。"
           }
         }
@@ -420,7 +420,7 @@
             "zh": "本地附件存储"
           },
           "description": {
-            "en": "Private content-addressed DSH_HOME attachment storage",
+            "en": "Private content-addressed KH_HOME attachment storage",
             "zh": "保存会话中的图片等附件，并按内容标识读取。"
           }
         }
@@ -1433,7 +1433,7 @@
     "overrides": []
   },
   {
-    "name": "@deepseek-ai/dsh-web-app",
+    "name": "@kinetick-labs/kh-web-app",
     "official": false,
     "availability": "installation",
     "version": "0.2.1-rc.4",
@@ -1823,7 +1823,7 @@
       },
       {
         "rowId": "web-startup",
-        "moduleName": "@deepseek-ai/dsh-web-app/startup",
+        "moduleName": "@kinetick-labs/kh-web-app/startup",
         "entryId": "include:web-startup",
         "meta": {
           "title": {
@@ -1849,7 +1849,7 @@
       },
       {
         "rowId": "web-runtime",
-        "moduleName": "@deepseek-ai/dsh-web-app",
+        "moduleName": "@kinetick-labs/kh-web-app",
         "entryId": "include:web-runtime",
         "meta": {
           "title": {
@@ -2241,7 +2241,7 @@
             "zh": "插件管理界面"
           },
           "description": {
-            "en": "Plugin management for the dsh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
+            "en": "Plugin management for the kh web client: the sidebar Plugins panel installs, enables, disables, retries, and composes installed plugin packages",
             "zh": "查看和安装插件包，并进行启用、停用和重试等操作。"
           }
         }
@@ -2421,7 +2421,7 @@
             "zh": "工作流运行展示"
           },
           "description": {
-            "en": "Durable workflow-run Conversation Node and nested member disclosure for dsh web",
+            "en": "Durable workflow-run Conversation Node and nested member disclosure for kh web",
             "zh": "在会话中展示工作流运行记录及其成员详情。"
           }
         }
@@ -2670,7 +2670,7 @@
             "zh": "内置插件设置入口"
           },
           "description": {
-            "en": "Built-in plugins settings section for the dsh web client: the Settings navigation entry and the tab chrome feature-owned tabs register into",
+            "en": "Built-in plugins settings section for the kh web client: the Settings navigation entry and the tab chrome feature-owned tabs register into",
             "zh": "提供设置中的内置插件入口及其功能标签页。"
           }
         }
@@ -2685,7 +2685,7 @@
             "zh": "命令执行设置"
           },
           "description": {
-            "en": "Settings page of the shell executor on the dsh web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace",
+            "en": "Settings page of the shell executor on the kh web client's Plugins page: the command timeout and the per-stream output cap of the shell namespace",
             "zh": "配置命令执行超时和输出长度上限。"
           }
         }
@@ -2700,7 +2700,7 @@
             "zh": "智能体运行设置"
           },
           "description": {
-            "en": "Settings page of the agent loop on the dsh web client's Plugins page: the parallel tool-call cap of the agent-loop namespace",
+            "en": "Settings page of the agent loop on the kh web client's Plugins page: the parallel tool-call cap of the agent-loop namespace",
             "zh": "配置同时执行的工具调用数量上限。"
           }
         }
@@ -2715,7 +2715,7 @@
             "zh": "子智能体设置"
           },
           "description": {
-            "en": "Settings page of Subagent delegation on the dsh web client's Plugins page: recursion depth, parallel capacity, and the models agents may choose for subagents",
+            "en": "Settings page of Subagent delegation on the kh web client's Plugins page: recursion depth, parallel capacity, and the models agents may choose for subagents",
             "zh": "配置委派深度、并发数量和可选模型。"
           }
         }
@@ -2730,7 +2730,7 @@
             "zh": "网页搜索设置"
           },
           "description": {
-            "en": "Settings page of the DeepSeek web-search provider on the dsh web client's Plugins page: its API key, endpoint, and per-request search budget",
+            "en": "Settings page of the DeepSeek web-search provider on the kh web client's Plugins page: its API key, endpoint, and per-request search budget",
             "zh": "配置 DeepSeek 网页搜索的密钥、服务地址和请求预算。"
           }
         }
@@ -3378,7 +3378,7 @@
             "zh": "本地附件存储"
           },
           "description": {
-            "en": "Private content-addressed DSH_HOME attachment storage",
+            "en": "Private content-addressed KH_HOME attachment storage",
             "zh": "保存会话中的图片等附件，并按内容标识读取。"
           }
         }
@@ -4178,7 +4178,7 @@
         "moduleName": "@deepseek-ai/dsh-client-ui-plugin-market",
         "meta": {
           "title": "@deepseek-ai/dsh-client-ui-plugin-market",
-          "description": "Discover tab of the dsh web Plugins page: browse configured plugin market indexes and install their bundles"
+          "description": "Discover tab of the kh web Plugins page: browse configured plugin market indexes and install their bundles"
         }
       }
     ],

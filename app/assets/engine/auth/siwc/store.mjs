@@ -16,8 +16,8 @@ const SAVE_UNCONFIRMED = Symbol('save confirmation lost')
 // environment of later children. This does not isolate untrusted same-UID
 // code (which may inspect /proc) or code running in the same Node engine.
 const launchEndpoint = (() => {
-  const value = process.env.DSH_APP_SIWC_SOCKET_SECRET
-  delete process.env.DSH_APP_SIWC_SOCKET_SECRET
+  const value = process.env.KH_APP_SIWC_SOCKET_SECRET
+  delete process.env.KH_APP_SIWC_SOCKET_SECRET
   const match = ENDPOINT.exec(value ?? '')
   return match && { address: match[1], secret: Buffer.from(match[2], 'hex') }
 })()

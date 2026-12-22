@@ -1,4 +1,4 @@
-// Live check of the account flow against a real `dsh web` (DSH 0.2.1-rc.2).
+// Live check of the account flow against a real `kh web` (DSH 0.2.1-rc.2).
 // Skipped unless DSH_LIVE_LAUNCH_URL is set; plain `test`s (no widget binding),
 // so dart:io HTTP reaches the Host for real.
 //
@@ -80,7 +80,7 @@ Future<T> _until<T>(ProviderContainer c, bool Function(AccountState) ok, T Funct
 }
 
 void main() {
-  final skip = _launch == null ? 'set DSH_LIVE_LAUNCH_URL to run against a live dsh web' : null;
+  final skip = _launch == null ? 'set DSH_LIVE_LAUNCH_URL to run against a live kh web' : null;
 
   test(
     'account flow against a live Host ($_mode)',

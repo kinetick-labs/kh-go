@@ -133,7 +133,7 @@ String pluginConfigIdName(String ns, {L10n? l10n}) =>
 
 /// The app's own name for an official entry: a small table for the
 /// optional bundles' rows that have no title of their own, only their
-/// package's name (`@deepseek-ai/dsh-experimental-translator`,
+/// package's name (`@kinetick-labs/kh-experimental-translator`,
 /// `workflow-ptc`) or one their bundle shares; then the engine namespaces
 /// the app already names (`plugin-market`, `cot-translation`, …).
 String? _appName(String ns, L10n l) =>
@@ -217,7 +217,7 @@ String? _appName(String ns, L10n l) =>
 }
 
 /// [title] is only the row's package or id (what a plugin without a title
-/// of its own shows): `@deepseek-ai/dsh-tool-session-query`, `dsh-media`,
+/// of its own shows): `@kinetick-labs/kh-tool-session-query`, `dsh-media`,
 /// `workflow-ptc`.
 bool _onlyPackage(String title, PluginBundleRow row) {
   final t = title.trim().toLowerCase();

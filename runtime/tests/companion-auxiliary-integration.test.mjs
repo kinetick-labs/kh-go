@@ -8,7 +8,6 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createFixture, requestSystemText, textResponse } from './fixtures/companion-recall-engine.mjs';
 import { piAiSse } from './fixtures/companion-auxiliary-source.mjs';
-import { createUsage } from '../bridge/dsh-go-bridge/lib/usage.js';
 import { createCompanionRoutes } from '../bridge/dsh-go-bridge/lib/companion/routes.js';
 
 const integration = (name, run) => test(name, {
@@ -827,12 +826,6 @@ integration('OpenAI Completions receipts distinguish reported cache counts from 
       assert.deepEqual(frames.find(frame => frame.type === 'runtime-usage').usage, usage);
       assert.deepEqual(usage.reported, { inputTokens: 11 - (reported.cacheReadTokens ?? 0) - (reported.cacheWriteTokens ?? 0),
         outputTokens: 2, ...reported });
-      const ledger = createUsage(() => Date.UTC(2026, 11, 7, 12));
-      ledger.pull(true);
-      ledger.observe({ type: 'assistant/message', data: { usage, interrupted: mode !== 'reply' } });
-      const day = ledger.pull(true).days['2026-12-07'];
-      assert.equal(day.values[mode === 'reply' ? 0 : 8], 11);
-      assert.equal(day.values[7], mode === 'reply' ? split : 0);
     }
   });
   for (const [name, early, late, expected] of [
@@ -899,13 +892,6 @@ for (const api of ['openai-completions', 'openai-responses']) {
         assert.deepEqual([usage.inputTokens, usage.cacheReadTokens ?? 0, usage.outputTokens],
           [expectedInput ?? 0, 0, expectedOutput ?? 0]);
       }
-      const ledger = createUsage(() => Date.parse('2026-12-07T12:00:00Z'));
-      ledger.pull(true);
-      ledger.observe({ type: 'assistant/message', data: { usage } });
-      const day = ledger.pull(true).days['2026-12-07'];
-      assert.equal(day.values[0], Math.max(expectedInput ?? 0, 0));
-      assert.equal(day.values[1], Math.max(expectedOutput ?? 0, 0));
-      assert.equal(day.counts[expectedOutput === undefined ? 9 : expectedOutput < 0 ? 10 : expectedOutput === 0 ? 7 : 6], 1);
     });
   });
 }
@@ -942,12 +928,6 @@ integration('interrupted OpenAI Responses screen calls retain observed usage wit
     assert.deepEqual(usage.reported, expected);
     assert.deepEqual([usage.inputTokens, usage.cacheReadTokens ?? 0, usage.outputTokens, usage.totalTokens],
       [expected.inputTokens ?? 0, expected.cacheReadTokens ?? 0, expected.outputTokens ?? 0, total]);
-    const ledger = createUsage(() => Date.parse('2026-12-07T12:00:00Z'));
-    ledger.pull(true);
-    ledger.observe({ type: 'assistant/attempt', data: { usage } });
-    const { values } = ledger.pull(true).days['2026-12-07'];
-    assert.deepEqual([values[0], values[1], values[8], values[9]],
-      [0, 0, (expected.inputTokens ?? 0) + (expected.cacheReadTokens ?? 0), expected.outputTokens ?? 0]);
   });
 });
 
@@ -980,11 +960,6 @@ integration('Anthropic screen replies retain previously observed input across nu
     const finish = frames.at(-1);
     assert.equal(finish.terminal, 'complete');
     const [usage] = finish.usage.runtime_normalized_usage;
-    const ledger = createUsage(() => Date.parse('2026-12-07T12:00:00Z'));
-    ledger.pull(true);
-    ledger.observe({ type: 'assistant/message', data: { usage } });
-    const day = ledger.pull(true).days['2026-12-07'];
-    assert.deepEqual([day.values[0], day.values[1]], [billed, 5]);
     assert.deepEqual([usage.reported.inputTokens, usage.reported.cacheReadTokens,
       usage.reported.cacheWriteTokens, usage.reported.outputTokens], [input, read, write, 5]);
   });

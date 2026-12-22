@@ -129,7 +129,7 @@ void main() {
         (sensevoice.owner, sensevoice.bundle, sensevoice.source, sensevoice.writable, sensevoice.reason),
         (
           'optional',
-          '@deepseek-ai/dsh-experimental-voice-input-bundle',
+          '@kinetick-labs/kh-experimental-voice-input-bundle',
           'official-optional-bundle',
           false,
           'overridden',
@@ -261,9 +261,9 @@ void main() {
       host.entries['speech-to-text-sensevoice'] = sensevoiceEntry();
       final item = {
         'entryId': 'speech-to-text-sensevoice',
-        'package': '@deepseek-ai/dsh-experimental-speech-to-text-sensevoice',
+        'package': '@kinetick-labs/kh-experimental-speech-to-text-sensevoice',
         'owner': 'optional',
-        'bundle': '@deepseek-ai/dsh-experimental-voice-input-bundle',
+        'bundle': '@kinetick-labs/kh-experimental-voice-input-bundle',
         'kind': 'plugin',
         'source': 'official-optional-bundle',
         'label': {'en': 'Voice input', 'zh': '语音输入'},
@@ -383,7 +383,7 @@ void main() {
     test('rows without titles: the official table, else the id in words', () {
       final raw = [
         for (final b in _rawBundles())
-          if (b['name'] == '@deepseek-ai/dsh-experimental-voice-input-bundle')
+          if (b['name'] == '@kinetick-labs/kh-experimental-voice-input-bundle')
             {
               ...b,
               'rows': [
@@ -410,7 +410,7 @@ void main() {
     test('a schema that names itself, once its form is read', () {
       final raw = [
         for (final b in _rawBundles())
-          if (b['name'] == '@deepseek-ai/dsh-experimental-voice-input-bundle')
+          if (b['name'] == '@kinetick-labs/kh-experimental-voice-input-bundle')
             {
               ...b,
               'rows': [
@@ -448,7 +448,7 @@ void main() {
     test('a bundle without a title of its own adds nothing: the entries\' names', () {
       final raw = [
         for (final b in _rawBundles())
-          if (b['name'] == '@deepseek-ai/dsh-experimental-voice-input-bundle') ({...b}..remove('meta')) else b,
+          if (b['name'] == '@kinetick-labs/kh-experimental-voice-input-bundle') ({...b}..remove('meta')) else b,
       ];
       final bundles = _bundles(raw);
       final state = _state(bundles);
@@ -481,7 +481,7 @@ void main() {
             .meta!
             .title!
             .resolve(),
-        '@deepseek-ai/dsh-tool-session-query',
+        '@kinetick-labs/kh-tool-session-query',
       );
       expect(pluginConfigEntryName('optional-tool-session-query', bundles, state: state, l10n: _zh), '会话搜索工具');
       expect(

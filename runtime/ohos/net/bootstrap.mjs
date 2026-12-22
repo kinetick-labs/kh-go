@@ -20,9 +20,9 @@ export function bootstrapDshNetwork(entry) {
     if (typeof entry !== 'string' || entry.length === 0) throw new Error('missing DSH binary');
     binary = realpathSync(resolve(entry));
     require = createRequire(binary);
-    const packagePath = require.resolve('@deepseek-ai/dsh/package.json');
+    const packagePath = require.resolve('@kinetick-labs/kh/package.json');
     const dsh = readManifest(packagePath);
-    if (dsh.name !== '@deepseek-ai/dsh'
+    if (dsh.name !== '@kinetick-labs/kh'
       || typeof dsh.bin?.dsh !== 'string' || realpathSync(join(dirname(packagePath), dsh.bin.dsh)) !== binary) {
       throw new Error('unexpected DSH entry');
     }

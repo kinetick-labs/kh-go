@@ -316,11 +316,11 @@ internal fun syncDirectory(directory: File) {
 
 /** What 「重置运行环境」 can keep of the user's /root (paths under the rootfs). */
 enum class ResetKeep(val wire: String, val paths: List<String>) {
-    /** `$DSH_HOME/dsh-go` (ui.json) and both user skill roots: small, written by the user, harmless. */
-    UI_AND_SKILLS("uiAndSkills", listOf("root/.dsh/dsh-go", "root/.dsh/skills", "root/.agents/skills")),
+    /** `$KH_HOME/dsh-go` (ui.json) and both user skill roots: small, written by the user, harmless. */
+    UI_AND_SKILLS("uiAndSkills", listOf("root/.kh/dsh-go", "root/.kh/skills", "root/.agents/skills")),
 
     /** Installed plugins with their settings, the global settings layer and the home `.env`. */
-    PLUGINS_AND_SETTINGS("pluginsAndSettings", listOf("root/.dsh/profiles", "root/.dsh/cordis.patch.yml", "root/.dsh/.env"));
+    PLUGINS_AND_SETTINGS("pluginsAndSettings", listOf("root/.kh/profiles", "root/.kh/cordis.patch.yml", "root/.kh/.env"));
 
     companion object {
         /** Every path a reset can keep; none lies inside another. */
@@ -339,7 +339,7 @@ internal fun phoneSkillRoot(base: File, sync: () -> Unit = ::syncFilesystems): F
     // and linked roots keep their original mapping; this does not recover those protocols.
     if (File(base, "rootfs.version").present() || File(base, "engine.upgrade").present() ||
         File(base, "home.carry").present() || File(base, "rootfs.old").present() || rootfs.isSymlink()) return rootfs
-    return if (File(keep, "root/.dsh/skills").present()) keep else rootfs
+    return if (File(keep, "root/.kh/skills").present()) keep else rootfs
 }
 
 /** The reset's choice of paths, written into the runtime before it is retired. */

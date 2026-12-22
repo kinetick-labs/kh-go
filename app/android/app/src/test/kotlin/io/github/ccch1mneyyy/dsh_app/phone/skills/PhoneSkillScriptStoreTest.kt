@@ -12,7 +12,7 @@ class PhoneSkillScriptStoreTest {
     private var now = 1000L
     private val root get() = File(tmp.root, "rootfs")
     private val privateDir get() = File(tmp.root, "native")
-    private val home get() = File(root, "root/.dsh")
+    private val home get() = File(root, "root/.kh")
     private val from = PhoneSkillOrigin("session-fixture", 7)
     private val document = PhoneSkillDocument("phone-search-notes", "Search notes", "Find a note", "When searching notes",
         listOf("com.example.notes"), linkedMapOf("entry" to "Open notes.", "steps" to "Enter the search parameter.",

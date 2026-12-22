@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/fake_engine.dart';
 
 const _skillPath = '${GuestFs.skillsRoot}/outline';
-const _backupPath = '/root/.dsh/backups/share-import-20261024-153012/skills/outline';
+const _backupPath = '/root/.kh/backups/share-import-20261024-153012/skills/outline';
 
 void main() {
   // Real files outside the text-only share wire budget are valid installed

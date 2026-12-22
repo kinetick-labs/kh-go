@@ -66,7 +66,6 @@ import '../../state/voice_model_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
 import '../../state/workshop_catalog_state.dart' show WorkshopKindFilter, workshopCatalogProvider;
-import '../../usage/usage_stats.dart';
 import '../../state/artifacts.dart' show sessionArtifactsProvider;
 import '../chat/chat_screen.dart';
 import '../chat/artifact_preview.dart' show PreviewHost;
@@ -513,8 +512,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
   void initState() {
     super.initState();
     _mapHandoff = CompanionMapHandoff(ref.read(companionMapsProvider));
-    // Anonymous usage statistics: the room was opened once more.
-    ref.read(usageStatsProvider.notifier).count(UsageCount.room);
     // Say whether a visit has paused or failed before acknowledging the notice.
     ref.listenManual(companionSocialProvider.select((s) => s.visitFailure), (_, failure) {
       if (failure == null || !mounted) return;
@@ -1563,19 +1560,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         probe: probe,
         note: note,
         current: probe.adapted ? await companionAdapterRead(store.pack) : null,
-        onUsage: (usage) {
-          final input = usage.reportedInputTokens;
-          if (mounted && (input != null || usage.outputTokens != null)) {
-            // Add only reported components; zero here means no telemetry
-            // increment. The usage receipt retains unknown fields as null.
-            ref.read(usageStatsProvider.notifier).tokens(input ?? 0, usage.outputTokens ?? 0);
-          }
-        },
-        onUsageSettled: (usage, {required partial}) {
-          if (mounted) {
-            ref.read(usageStatsProvider.notifier).tokenUsage(UsageTokenSource.companion, usage, partial: partial);
-          }
-        },
       );
       await companionAdapterWrite(store.pack, probe, adapter);
       if (!mounted) return;

@@ -22,7 +22,7 @@ class PhoneSkillPlanResolverTest {
 
     private fun store(directory: String = "original", appVersion: Long? = null, signature: String? = null): PhoneSkillStore {
         val root = File(folder.root, "$directory/rootfs")
-        File(root, "root/.dsh").mkdirs()
+        File(root, "root/.kh").mkdirs()
         return PhoneSkillStore(root, File(folder.root, "$directory/native"), PhoneSkillValidation::clean, PhoneSkillValidation::redactLegacy).also { store ->
             val doc = PhoneSkillDocument("phone-query", "Query", "Read query results", "When checking query results",
                 listOf("sample.app"), PhoneSkillDocument.englishHeadings.mapValues { "Read the current app." }, true)

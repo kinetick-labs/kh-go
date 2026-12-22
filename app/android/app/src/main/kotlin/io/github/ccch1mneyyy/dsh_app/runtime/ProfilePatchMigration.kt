@@ -26,8 +26,8 @@ object ProfilePatchMigration {
     )
 
     private val GUEST_PATCH_PATHS = listOf(
-        "/root/.dsh/profiles/web/cordis.patch.yml",
-        "/root/.dsh/cordis.patch.yml",
+        "/root/.kh/profiles/web/cordis.patch.yml",
+        "/root/.kh/cordis.patch.yml",
     )
 
     private val BLOCK_SCALAR = Regex("^[|>](?:[+-]?[1-9]?|[1-9][+-]?)(?:\\s+#.*)?$")

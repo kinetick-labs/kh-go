@@ -7,7 +7,7 @@ import { loadLinuxNative } from './native-session.mjs';
 // Dependencies are composed beside the existing process runtime, not beside
 // this optional provider. Use that fixed package context and its public export.
 const requireProcess = createRequire(new URL('../process/runtime.mjs',import.meta.url));
-const { OutputCollector } = requireProcess('@deepseek-ai/dsh-subprocess-local/output');
+const { OutputCollector } = requireProcess('@kinetick-labs/kh-subprocess-local/output');
 const deferred=()=>{const value=Promise.withResolvers();value.promise.catch(()=>{});return value;};
 const argvValid=argv=>Array.isArray(argv)&&argv.length>0&&argv[0]&&argv.every(x=>typeof x==='string'&&!x.includes('\0'));
 const checkedMode=mode=>mode==='pipe'||mode==='ignore'||mode==='inherit'||(mode&&typeof mode==='object'&&Number.isSafeInteger(mode.maxBytes)&&mode.maxBytes>=0&&(!mode.spill||(Number.isSafeInteger(mode.spill.maxBytes)&&mode.spill.maxBytes>0)));

@@ -36,7 +36,7 @@ internal class PhoneSkillStore(
     private val pendingFile get() = directory(privateRoot).resolve("drafts.json")
     private val knowledgeFile get() = privateRoot.resolve("knowledge.json")
     private val skills: Path get() {
-        val home = root.resolve("root/.dsh")
+        val home = root.resolve("root/.kh")
         if (!Files.isDirectory(home, NOFOLLOW_LINKS) || home.toFile().canonicalFile.toPath() != home)
             throw IOException("Skill home is unavailable.")
         return directory(home.resolve("skills"))

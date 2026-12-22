@@ -3,8 +3,8 @@ import { constants } from 'node:os';
 import { basename, relative, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
 import { finished } from 'node:stream/promises';
-import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess';
-import { OutputCollector } from '@deepseek-ai/dsh-subprocess-local/output';
+import { SubprocessExecutableNotFoundError } from '@kinetick-labs/kh-subprocess';
+import { OutputCollector } from '@kinetick-labs/kh-subprocess-local/output';
 import { distinctRoots, isInside } from './paths.mjs';
 import { isLogicalWorkspacePath } from './files/process-authority.mjs';
 

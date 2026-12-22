@@ -10,7 +10,7 @@ import org.junit.Test
 
 class SafeTawcPreflightTest {
     private val base = Files.createTempDirectory("safe-tawc-preflight-").toFile()
-    private val root = File(base, "rootfs").apply { File(this, "root/.dsh").mkdirs() }
+    private val root = File(base, "rootfs").apply { File(this, "root/.kh").mkdirs() }
 
     @After fun cleanUp() { base.deleteRecursively() }
 
@@ -60,8 +60,8 @@ class SafeTawcPreflightTest {
     }
 
     @Test fun tokenContentsKeepTheExistingHomeProxyAndTrivialPatchRules() {
-        val patch = linked("/root/.dsh/cordis.patch.yml", "# unchanged\n[]\n", "1")
-        val homeEnv = linked("/root/.dsh/.env", "HTTP_PROXY=http://proxy.invalid\n", "2")
+        val patch = linked("/root/.kh/cordis.patch.yml", "# unchanged\n[]\n", "1")
+        val homeEnv = linked("/root/.kh/.env", "HTTP_PROXY=http://proxy.invalid\n", "2")
         linked("/root/.env", "HTTP_PROXY=http://proxy.invalid\n", "3-1")
         assertEquals(listOf("/root/.env"), SafeMode.preflight(root).map { it.path })
 
