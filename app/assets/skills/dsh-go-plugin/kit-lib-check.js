@@ -367,7 +367,7 @@ async function installHooks() {
           return next(specifier, { ...context, parentURL })
         } catch {}
       }
-      if (specifier === '@kinetick-labs/kh-tools') return { url: stub, shortCircuit: true }
+      if (specifier === '@deepseek-ai/dsh-tools') return { url: stub, shortCircuit: true }
       return next(specifier, context)
     },
   })
@@ -384,16 +384,16 @@ const SAMPLE_SCOPES = { 'session.tab': { sessionId: 'check-session' }, 'chat.pan
 
 async function loadHostHalf(pkgJson, dir, w) {
   // The plugin's code runs here: keep it away from the real DSH home.
-  const saved = process.env.KH_HOME
+  const saved = process.env.DSH_HOME
   const { mkdtempSync, rmSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const home = mkdtempSync(join(tmpdir(), 'dsh-go-check-'))
-  process.env.KH_HOME = home
+  process.env.DSH_HOME = home
   try {
     return await loadIn(pkgJson, dir, w)
   } finally {
-    if (saved === undefined) delete process.env.KH_HOME
-    else process.env.KH_HOME = saved
+    if (saved === undefined) delete process.env.DSH_HOME
+    else process.env.DSH_HOME = saved
     rmSync(home, { recursive: true, force: true })
   }
 }
