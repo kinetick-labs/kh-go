@@ -580,6 +580,31 @@ jobs:
             echo "DSH_TOOLS_DIR=$prefix/node_modules/@deepseek-ai/dsh-tools"
             echo "DSH_FS_LOCAL_ORIGINAL_JS=$prefix/fs-local-original.js"
           } >> "$GITHUB_ENV"
+      - name: Prepare KH runtime paths
+        run: |
+          sudo mkdir -p /opt/kh-go/direct /opt/kh-app/direct/bin
+          sudo ln -sfn "$RUNNER_TEMP/kh" /opt/kh
+          sudo cp -a runtime/direct/*.mjs /opt/kh-go/direct/
+          sudo cp runtime/boot/local-web.mjs /opt/kh-go/local-web.mjs
+          sudo tee /opt/kh-app/direct/config.json >/dev/null <<EOF
+          {"schema":2}
+          EOF
+          node_bin="$(command -v node)"
+          sudo tee /opt/kh-app/direct/bin/node >/dev/null <<EOF
+          #!/bin/sh
+          exec $node_bin --import=/opt/kh-go/direct/preload.mjs "\$@"
+          EOF
+          sudo chmod +x /opt/kh-app/direct/bin/node
+          python3 - <<PY
+          import hashlib, json, pathlib
+          root = pathlib.Path('$RUNNER_TEMP/kh/node_modules')
+          files = {}
+          for p in root.rglob('*.node'):
+              if p.is_file():
+                  files['/' + str(p.relative_to(root.parent))] = hashlib.sha256(p.read_bytes()).hexdigest()
+          pathlib.Path('$RUNNER_TEMP/native-addons.json').write_text(json.dumps({'schema': 1, 'files': files}, sort_keys=True) + '\n')
+          PY
+          sudo cp "$RUNNER_TEMP/native-addons.json" /opt/kh-go/direct/native-addons.json
       - name: Unit tests
         run: |
           node --test --test-reporter=spec --test-reporter=junit \
