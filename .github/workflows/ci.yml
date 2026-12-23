@@ -527,6 +527,7 @@ jobs:
               @kinetick-labs/*)
                 pkg=${manifest%/package.json}
                 target="$prefix/node_modules/@kinetick-labs/${name##*/}"
+                if [ -L "$target" ] && [ ! -e "$target" ]; then rm -f "$target"; fi
                 [ -e "$target" ] || cp -a "$pkg" "$target"
                 ;;
             esac
