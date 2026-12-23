@@ -65,7 +65,7 @@ void main() {
     expect(File('${skillDir(root).path}/schema.json').readAsStringSync(), '{}');
   });
 
-  test('no DSH home yet: nothing is written', () async {
+  test('no KH home yet: nothing is written', () async {
     root.deleteSync(recursive: true);
     root = tempRootfs(withHome: false);
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.noHome);
@@ -122,7 +122,7 @@ void main() {
     test('without KH_HOME it uses ~/.kh, and leaves a folder the person took over', () async {
       final env = {'HOME': home.path, 'PATH': '/usr/bin:/bin'};
       expect((await sh(uiSkillShellScript(bundle), env)).exitCode, 0);
-      final dir = Directory('${home.path}/.dsh/skills/dsh-go-ui');
+      final dir = Directory('${home.path}/.kh/skills/dsh-go-ui');
       expectInstalled(dir);
       final skill = File('${dir.path}/SKILL.md');
       skill.writeAsStringSync(

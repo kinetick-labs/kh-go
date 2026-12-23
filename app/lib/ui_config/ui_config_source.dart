@@ -472,7 +472,7 @@ class RemoteUiConfigSource implements UiConfigSource {
       final guessed = home == null;
       if (home == null) {
         final userHome = host.userHome;
-        if (userHome != null && userHome.isNotEmpty) home = '${userHome.replaceFirst(RegExp(r'/+$'), '')}/.dsh';
+        if (userHome != null && userHome.isNotEmpty) home = '${userHome.replaceFirst(RegExp(r'/+$'), '')}/.kh';
       }
       if (home == null) {
         _emit(const UiConfigUnavailable(UiConfigUnavailableReason.noSkill));

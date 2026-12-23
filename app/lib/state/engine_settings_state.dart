@@ -1011,7 +1011,7 @@ String shortModuleName(String name) {
   var short = name;
   final slash = short.lastIndexOf('/');
   if (short.startsWith('@') && slash > 0) short = short.substring(slash + 1);
-  for (final prefix in const ['cordis:', 'cordis-plugin-', 'dsh-host-', 'dsh-client-', 'dsh-']) {
+  for (final prefix in const ['cordis:', 'cordis-plugin-', 'dsh-host-', 'dsh-client-', 'dsh-', 'kh-']) {
     if (short.startsWith(prefix) && short.length > prefix.length) {
       short = short.substring(prefix.length);
       break;

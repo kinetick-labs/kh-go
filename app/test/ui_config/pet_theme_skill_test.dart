@@ -46,7 +46,7 @@ void main() {
     final root = tempRootfs();
     addTearDown(() => root.deleteSync(recursive: true));
     expect(await installUiSkill(root, bundle), UiSkillInstallResult.installed);
-    final installed = Directory([root.path, 'root', '.dsh', 'skills', petThemeSkillName].join('/'));
+    final installed = Directory([root.path, 'root', '.kh', 'skills', petThemeSkillName].join('/'));
     expect(File([installed.path, 'SKILL.md'].join('/')).existsSync(), isTrue);
     expect(File([installed.path, 'scripts', 'pet_theme_convert.py'].join('/')).existsSync(), isTrue);
     expect(File([installed.path, 'scripts', 'pet_pack_check.py'].join('/')).existsSync(), isTrue);

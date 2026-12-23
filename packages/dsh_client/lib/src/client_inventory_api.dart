@@ -469,8 +469,9 @@ class ClientInventory {
   bool isOfficial(String package) => packages[package]?.official ?? isOfficialPackageName(package);
 }
 
-/// Ships with DSH (the `@deepseek-ai` scope), or is the app's bridge.
-bool isOfficialPackageName(String name) => name.startsWith('@deepseek-ai/') || name == dshGoBridgePackage;
+/// Ships with DSH or Kinetick Harness, or is the app's bridge.
+bool isOfficialPackageName(String name) =>
+    name.startsWith('@deepseek-ai/') || name.startsWith('@kinetick-labs/') || name == dshGoBridgePackage;
 
 // -----------------------------------------------------------------------------
 // Calls

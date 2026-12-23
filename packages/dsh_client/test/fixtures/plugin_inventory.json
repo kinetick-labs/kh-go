@@ -9,7 +9,7 @@
   },
   {
    "entryId": "include:tool-plugin-manager",
-   "moduleName": "@deepseek-ai/dsh-plugin-manager/tools",
+   "moduleName": "@kinetick-labs/kh-plugin-manager/tools",
    "enabled": false,
    "fiberPhase": null,
    "meta": {
@@ -21,7 +21,7 @@
   },
   {
    "entryId": "include:plugin-manager",
-   "moduleName": "@deepseek-ai/dsh-plugin-manager",
+   "moduleName": "@kinetick-labs/kh-plugin-manager",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -53,17 +53,17 @@
   },
   {
    "entryId": "include:remote-access",
-   "moduleName": "@deepseek-ai/dsh-api-remote-access",
+   "moduleName": "@kinetick-labs/kh-api-remote-access",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
-    "title": "@deepseek-ai/dsh-api-remote-access",
+    "title": "@kinetick-labs/kh-api-remote-access",
     "description": "Method-level Remote access control for non-owner Peers and the per-Peer access snapshot"
    }
   },
   {
    "entryId": "include:bash-sandbox",
-   "moduleName": "@deepseek-ai/dsh-bash-sandbox",
+   "moduleName": "@kinetick-labs/kh-bash-sandbox",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -79,7 +79,7 @@
   },
   {
    "entryId": "include:subagent",
-   "moduleName": "@deepseek-ai/dsh-subagent",
+   "moduleName": "@kinetick-labs/kh-subagent",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -95,7 +95,7 @@
   },
   {
    "entryId": "include:web",
-   "moduleName": "@deepseek-ai/dsh-web",
+   "moduleName": "@kinetick-labs/kh-web",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -111,7 +111,7 @@
   },
   {
    "entryId": "include:web-search-deepseek",
-   "moduleName": "@deepseek-ai/dsh-web-search-deepseek",
+   "moduleName": "@kinetick-labs/kh-web-search-deepseek",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -127,7 +127,7 @@
   },
   {
    "entryId": "include:web-deepseek-api",
-   "moduleName": "@deepseek-ai/dsh-web-deepseek-api",
+   "moduleName": "@kinetick-labs/kh-web-deepseek-api",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -143,7 +143,7 @@
   },
   {
    "entryId": "include:agent-loop",
-   "moduleName": "@deepseek-ai/dsh-agent-loop",
+   "moduleName": "@kinetick-labs/kh-agent-loop",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -159,7 +159,7 @@
   },
   {
    "entryId": "include:subagent-model-selection-settings",
-   "moduleName": "@deepseek-ai/dsh-tool-subagent/model-selection-settings",
+   "moduleName": "@kinetick-labs/kh-tool-subagent/model-selection-settings",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -171,7 +171,7 @@
   },
   {
    "entryId": "include:ui-theme",
-   "moduleName": "@deepseek-ai/dsh-client-ui-theme",
+   "moduleName": "@kinetick-labs/kh-client-ui-theme",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -187,7 +187,7 @@
   },
   {
    "entryId": "959f2f0f",
-   "moduleName": "@deepseek-ai/dsh-host-directory-picker-native",
+   "moduleName": "@kinetick-labs/kh-host-directory-picker-native",
    "enabled": true,
    "fiberPhase": "active",
    "meta": {
@@ -203,7 +203,7 @@
   },
   {
    "entryId": "include:pwsh-sandbox",
-   "moduleName": "@deepseek-ai/dsh-pwsh-sandbox",
+   "moduleName": "@kinetick-labs/kh-pwsh-sandbox",
    "enabled": false,
    "fiberPhase": null,
    "meta": {
@@ -219,7 +219,7 @@
   },
   {
    "entryId": "include:tool-bash",
-   "moduleName": "@deepseek-ai/dsh-tool-bash",
+   "moduleName": "@kinetick-labs/kh-tool-bash",
    "enabled": false,
    "fiberPhase": null,
    "meta": {
@@ -235,7 +235,7 @@
   },
   {
    "entryId": "include:tool-pwsh",
-   "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+   "moduleName": "@kinetick-labs/kh-tool-pwsh",
    "enabled": false,
    "fiberPhase": null,
    "meta": {
@@ -257,7 +257,7 @@
    "rows": [
     {
      "entryId": "persona",
-     "moduleName": "@deepseek-ai/dsh-persona",
+     "moduleName": "@kinetick-labs/kh-persona",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -273,7 +273,7 @@
     },
     {
      "entryId": "agent-instructions",
-     "moduleName": "@deepseek-ai/dsh-agent-instructions",
+     "moduleName": "@kinetick-labs/kh-agent-instructions",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -289,7 +289,7 @@
     },
     {
      "entryId": "time-context",
-     "moduleName": "@deepseek-ai/dsh-time-context",
+     "moduleName": "@kinetick-labs/kh-time-context",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -305,7 +305,7 @@
     },
     {
      "entryId": "tool-bash",
-     "moduleName": "@deepseek-ai/dsh-tool-bash",
+     "moduleName": "@kinetick-labs/kh-tool-bash",
      "enabled": true,
      "condition": "process.platform === 'win32'",
      "fiberPhase": "active",
@@ -322,7 +322,7 @@
     },
     {
      "entryId": "tool-pwsh",
-     "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+     "moduleName": "@kinetick-labs/kh-tool-pwsh",
      "enabled": false,
      "condition": "process.platform !== 'win32'",
      "fiberPhase": null,
@@ -339,7 +339,7 @@
     },
     {
      "entryId": "tool-fs",
-     "moduleName": "@deepseek-ai/dsh-tool-fs",
+     "moduleName": "@kinetick-labs/kh-tool-fs",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -361,7 +361,7 @@
    "rows": [
     {
      "entryId": "persona",
-     "moduleName": "@deepseek-ai/dsh-persona",
+     "moduleName": "@kinetick-labs/kh-persona",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -377,7 +377,7 @@
     },
     {
      "entryId": "agent-instructions",
-     "moduleName": "@deepseek-ai/dsh-agent-instructions",
+     "moduleName": "@kinetick-labs/kh-agent-instructions",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -393,7 +393,7 @@
     },
     {
      "entryId": "time-context",
-     "moduleName": "@deepseek-ai/dsh-time-context",
+     "moduleName": "@kinetick-labs/kh-time-context",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
@@ -409,7 +409,7 @@
     },
     {
      "entryId": "tool-bash",
-     "moduleName": "@deepseek-ai/dsh-tool-bash",
+     "moduleName": "@kinetick-labs/kh-tool-bash",
      "enabled": true,
      "condition": "process.platform === 'win32'",
      "fiberPhase": "active",
@@ -426,7 +426,7 @@
     },
     {
      "entryId": "tool-pwsh",
-     "moduleName": "@deepseek-ai/dsh-tool-pwsh",
+     "moduleName": "@kinetick-labs/kh-tool-pwsh",
      "enabled": false,
      "condition": "process.platform !== 'win32'",
      "fiberPhase": null,
@@ -443,7 +443,7 @@
     },
     {
      "entryId": "tool-fs",
-     "moduleName": "@deepseek-ai/dsh-tool-fs",
+     "moduleName": "@kinetick-labs/kh-tool-fs",
      "enabled": true,
      "fiberPhase": "active",
      "meta": {
