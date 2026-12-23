@@ -17,7 +17,7 @@ fun main(args: Array<String>) {
     // Outside Linux's PID range: absent from enumeration, but direct lookup is
     // faulted like Android hiding a PID that has been reused by another UID.
     val hidden = 2_000_000_000
-    val pidFile = File(root, "tmp/dsh-web.pid").apply {
+    val pidFile = File(root, "tmp/kh-web.pid").apply {
         parentFile.mkdirs()
         writeText("$hidden\n")
     }

@@ -44,7 +44,7 @@ fun main(args: Array<String>) {
     }
     val binds = listOf("/dev", "/dev/urandom:/dev/random", "/proc", "/proc/self/fd:/dev/fd",
         "/proc/self/fd/0:/dev/stdin", "/proc/self/fd/1:/dev/stdout", "/proc/self/fd/2:/dev/stderr",
-        "/sys", "{ROOTFS}/var/lib/dsh-app/empty:/sys/fs/selinux", "{ROOTFS}/var/lib/dsh-app/shm:/dev/shm",
+        "/sys", "{ROOTFS}/var/lib/kh-app/empty:/sys/fs/selinux", "{ROOTFS}/var/lib/kh-app/shm:/dev/shm",
         "/system", "/apex")
     val argv = listOf("{NATIVE_LIB_DIR}/libproot.so", "--kill-on-exit", "--link2symlink", "--sysvipc", "-L", "-0",
         "--rootfs={ROOTFS}", "--cwd=/root") + binds.flatMap { listOf("-b", it) } +

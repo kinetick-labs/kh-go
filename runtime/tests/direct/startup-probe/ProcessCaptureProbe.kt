@@ -31,7 +31,7 @@ fun main(args: Array<String>) {
         children += it
         Os.permittedSignalPids += it.pid().toInt()
         File(root, "tmp").mkdirs()
-        File(root, "tmp/dsh-web.pid").writeText(it.pid().toString())
+        File(root, "tmp/kh-web.pid").writeText(it.pid().toString())
     }
     fun process(): DshProcess = DshProcess(Context(root), RuntimeManifest(launchArgv = listOf(
         launcher.path, "/usr/bin/env", "-i", "{GUEST_ENV}", "startup-probe-command",
