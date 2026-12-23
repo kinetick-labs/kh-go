@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
     }
     if (case == "l2s-fallback-unknown") File(root, "root/.l2s").apply { mkdirs() }.resolve("kept").writeText("fixture")
     if (case == "prior-direct-alias" || case == "symlink-config-no-alias") {
-        val config = File(root, "opt/dsh-app/direct/config.json")
+        val config = File(root, "opt/kh-app/direct/config.json")
         config.parentFile.mkdirs()
         if (case == "prior-direct-alias") config.writeText("{\"schema\":2}")
         else Files.createSymbolicLink(config.toPath(), File(other, "untrusted.json").apply { writeText("{}") }.toPath())

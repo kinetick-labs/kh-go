@@ -15,7 +15,7 @@ root = args.rootfs.resolve(); out = args.output.resolve(); out.mkdir(parents=Tru
 node = root / 'opt/node/bin/node'
 loader = root / 'usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2'
 libraries = ':'.join(str(root / part) for part in ['usr/lib/x86_64-linux-gnu', 'lib/x86_64-linux-gnu', 'usr/lib', 'lib'])
-wrapper = root / 'opt/dsh-app/direct/bin/node'
+wrapper = root / 'opt/kh-app/direct/bin/node'
 program = '''const cp=require('node:child_process');
 const child=cp.spawnSync(process.execPath,['-p','6*7'],{encoding:'utf8'});
 console.log(JSON.stringify({node:process.version,execPath:process.execPath,argv0:process.argv[0],

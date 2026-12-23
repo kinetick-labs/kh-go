@@ -97,12 +97,12 @@ def main():
     owned_fixture(root.joinpath('root/workspace/AGENTS.md'), '# Test workspace\n\ndirect-host-agent-instructions-sentinel\n')
     skill = root / 'root/workspace/.dsh/skills/direct-host-fixture'
     skill.mkdir(parents=True, exist_ok=True)
-    owned_fixture(skill / 'SKILL.md', '---\nname: direct-host-fixture\ndescription: Local direct/proot path verification fixture.\n---\n\nKeep $DSH_HOME paths intact.\n')
+    owned_fixture(skill / 'SKILL.md', '---\nname: direct-host-fixture\ndescription: Local direct/proot path verification fixture.\n---\n\nKeep $KH_HOME paths intact.\n')
     fixture = root / 'tmp/direct-tests'; fixture.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source / 'fixture.mjs', fixture / 'fixture.mjs')
     shutil.copy2(source / 'processes.test.mjs', fixture / 'processes.test.mjs')
     shutil.copy2(source / 'timing.mjs', fixture / 'timing.mjs')
-    (fixture / 'probe.patch.yml').write_text('- insert:\n    - id: dsh-app-direct-host-probe\n      name: /tmp/direct-tests/fixture.mjs\n')
+    (fixture / 'probe.patch.yml').write_text('- insert:\n    - id: kh-app-direct-host-probe\n      name: /tmp/direct-tests/fixture.mjs\n')
     # Linux proot intentionally uses only the supported common flags. The
     # production DirectLaunch still consumes the fully composed argv afterward.
     l2s = root / 'root/.l2s'; l2s.mkdir(exist_ok=True)
@@ -137,7 +137,7 @@ def main():
         for mode in order:
             plan = out / f'{sample}-{mode}'; plan.mkdir(exist_ok=True)
             tail = [value.replace('{PORT}', str(args.port)) for value in guest]
-            command = tail[-1].replace('dsh-web.patch.yml', 'dsh-web.patch.yml --patch /tmp/direct-tests/probe.patch.yml')
+            command = tail[-1].replace('kh-web.patch.yml', 'kh-web.patch.yml --patch /tmp/direct-tests/probe.patch.yml')
             tail[-1] = command
             shell_at = tail.index('/bin/sh')
             home = previous['profileGuestPath'] if previous else f'/tmp/direct-profiles/{run_id}/{sample}-{mode}'
@@ -145,7 +145,7 @@ def main():
             if not previous:
                 with root.joinpath(probe_file.lstrip('/')).open('x') as fixture_file:
                     fixture_file.write('direct-host-existing-file-fixture\n')
-            tail[shell_at:shell_at] = [f'DSH_HOME={home}', 'DSH_GO_RUNTIME_ROOT=' + str(root),
+            tail[shell_at:shell_at] = [f'KH_HOME={home}', 'DSH_GO_RUNTIME_ROOT=' + str(root),
                 'DSH_GO_HOST_PROBE_FILE=' + probe_file,
                 'DEEPSEEK_API_KEY=sk-dsh-app-smoke-test-not-a-real-key']
             argv = prefix + tail

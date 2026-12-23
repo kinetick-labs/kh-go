@@ -29,7 +29,7 @@ child.unref(); guest.unref();
 console.log(JSON.stringify({child:child.pid,guest:guest.pid}));
 setInterval(()=>{},1000);
 """)
-        owned = subprocess.Popen([str(root / 'opt/dsh-app/direct/bin/node'), str(program)],
+        owned = subprocess.Popen([str(root / 'opt/kh-app/direct/bin/node'), str(program)],
                                  cwd=directory, env={'PATH': '/usr/bin:/bin'}, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE, text=True, start_new_session=True)
         assert select.select([owned.stdout], [], [], 5)[0], 'child fixture did not become ready'

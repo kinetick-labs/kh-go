@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import cp from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { Context } from '/opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js';
-import { LocalFileSystem } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js';
+import { Context } from '/opt/kh/node_modules/@deepseek-ai/cordis/lib/index.js';
+import { LocalFileSystem } from '/opt/kh/node_modules/@kinetick-labs/kh-fs-local/lib/index.js';
 
 const root = process.env.DSH_GO_DIRECT_ROOTFS;
 assert(root, 'use the production-generated direct node wrapper');
@@ -30,7 +30,7 @@ try {
   const child = cp.spawnSync(process.execPath, ['-e', 'console.log("must not execute")'], { encoding: 'utf8' });
   assert.equal(child.status, 1, child.stderr);
   assert.equal(child.stdout, '');
-  assert.match(child.stderr, /\[dsh-app-direct\] launch failed:.*compatible launch/u);
+  assert.match(child.stderr, /\[kh-app-direct\] launch failed:.*compatible launch/u);
   assert.equal(fs.readFileSync(backing, 'utf8'), content);
   assert.equal(guest('/bin/cat', [alias]), content, 'the completed guest operation remains usable in compatible mode');
   console.log(JSON.stringify({ node: process.version, nativeBacking: backing, typedFs: 'FS_IO_ERROR',

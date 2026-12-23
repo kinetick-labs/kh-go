@@ -53,7 +53,7 @@ def main():
     root = args.rootfs.resolve()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    assert root != Path('/') and (root / 'opt/dsh-go/direct/preload.mjs').is_file()
+    assert root != Path('/') and (root / 'opt/kh-go/direct/preload.mjs').is_file()
     assert not any((root / 'root/.l2s').iterdir()), 'use a disposable fixture without fake hard links'
     uid = 65534 if os.geteuid() == 0 else os.geteuid()
     gid = 65534 if os.geteuid() == 0 else os.getegid()
@@ -97,9 +97,9 @@ def main():
         fixture.mkdir()
         shutil.copyfile(Path(__file__).with_suffix('.mjs'), fixture / 'fixture.mjs')
         (fixture / 'probe.patch.yml').write_text('- insert:\n    - id: dsh-direct-nonroot-test\n      name: ' + fixture_guest + '/fixture.mjs\n')
-        tail[-1] = tail[-1].replace('dsh-web.patch.yml', 'dsh-web.patch.yml --patch ' + fixture_guest + '/probe.patch.yml')
+        tail[-1] = tail[-1].replace('kh-web.patch.yml', 'kh-web.patch.yml --patch ' + fixture_guest + '/probe.patch.yml')
         shell_at = tail.index('/bin/sh')
-        tail[shell_at:shell_at] = ['DSH_HOME=' + profile_guest, 'DSH_GO_RUNTIME_ROOT=' + str(root),
+        tail[shell_at:shell_at] = ['KH_HOME=' + profile_guest, 'DSH_GO_RUNTIME_ROOT=' + str(root),
                                  'DEEPSEEK_API_KEY=sk-nonroot-fixture-not-a-real-key']
         argv = [str(args.proot.resolve()), '--kill-on-exit', '--link2symlink', '--sysvipc', '-L', '-0',
                 '--rootfs=' + str(root), '--cwd=/root', '-b', '/dev', '-b', '/proc', *tail]
@@ -171,7 +171,7 @@ print(json.dumps({'uid':os.getuid(),'euid':os.geteuid(),'gid':os.getgid(),'group
         assert node['euid'] == uid and node['uid'] == uid
         assert node['hostRoot']['uid'] == 0 and node['hostRoot']['writable'] is False
         assert any(line.startswith('CapEff:') and int(line.split(':', 1)[1].strip(), 16) == 0 for line in node['capabilities'])
-        controller = root / 'opt/dsh/node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js'
+        controller = root / 'opt/kh/node_modules/@kinetick-labs/kh-api-session-controller/lib/index.js'
         assert node['controllerSha256'] == hashlib.sha256(controller.read_bytes()).hexdigest()
         created = rpc(port, cookie, 'session/create', {'request': {'cwd': '/root/workspace'}})
         save('guest-cwd-create-response.json', created)

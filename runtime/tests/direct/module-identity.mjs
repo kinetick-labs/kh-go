@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import cp from 'node:child_process';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { Context } from '/opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js';
-import { LocalFileSystem } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js';
+import { Context } from '/opt/kh/node_modules/@deepseek-ai/cordis/lib/index.js';
+import { LocalFileSystem } from '/opt/kh/node_modules/@kinetick-labs/kh-fs-local/lib/index.js';
 
 const root = process.env.DSH_GO_DIRECT_ROOTFS;
 if (!root) throw new Error('Production direct wrapper is required');

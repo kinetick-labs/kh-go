@@ -11,7 +11,7 @@ const root = process.env.DSH_GO_DIRECT_ROOTFS;
 assert(root, 'direct wrapper required');
 const base = fs.mkdtempSync(`${root}/tmp/direct-pnpm-`);
 const store = fs.mkdtempSync('/dev/shm/direct-pnpm-store-');
-const config = JSON.parse(fs.readFileSync(`${root}/opt/dsh-app/direct/config.json`, 'utf8'));
+const config = JSON.parse(fs.readFileSync(`${root}/opt/kh-app/direct/config.json`, 'utf8'));
 function run(file, args, cwd) {
   const result = cp.spawnSync(file, args, { cwd, encoding: 'utf8', timeout: 60_000 });
   assert.ifError(result.error);

@@ -15,7 +15,7 @@ export function apply(ctx) {
       try { await access('/root', constants.W_OK | constants.X_OK); }
       catch { hostRootWritable = false; }
       const status = await readFile('/proc/self/status', 'utf8');
-      const controller = await readFile(`${root}/opt/dsh/node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js`);
+      const controller = await readFile(`${root}/opt/kh/node_modules/@kinetick-labs/kh-api-session-controller/lib/index.js`);
       return {
         uid: process.getuid(), euid: process.geteuid(),
         gid: process.getgid(), egid: process.getegid(), groups: process.getgroups(),

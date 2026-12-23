@@ -31,12 +31,12 @@ try {
   // Different addons in one process catch reuse of a dlopen pathname such as
   // /proc/self/fd/21 after closing the previous addon descriptor.
   for (const [relative, symbol] of addonPaths) {
-    const file = `${root}/opt/dsh/node_modules/${relative}`;
+    const file = `${root}/opt/kh/node_modules/${relative}`;
     const exports = require(file);
     assert.equal(typeof exports[symbol], 'function', `${relative}: ${symbol}`);
     report.rows.push({ relative, symbol, loaded: true });
   }
-  const sharp = require(`${root}/opt/dsh/node_modules/sharp`);
+  const sharp = require(`${root}/opt/kh/node_modules/sharp`);
   const image = await sharp({ create: { width: 3, height: 2, channels: 3, background: '#123456' } }).png().toBuffer();
   const metadata = await sharp(image).metadata();
   assert.equal(metadata.width, 3); assert.equal(metadata.height, 2);
@@ -50,7 +50,7 @@ const rows = workerData.map(([file, symbol]) => {
   return { symbol, loaded: typeof require(file)[symbol] === 'function' };
 });
 parentPort.postMessage({ pid: process.pid, threadId, rows });\n`);
-  const workerAddons = [addonPaths[0], addonPaths[4]].map(([relative, symbol]) => [`${root}/opt/dsh/node_modules/${relative}`, symbol]);
+  const workerAddons = [addonPaths[0], addonPaths[4]].map(([relative, symbol]) => [`${root}/opt/kh/node_modules/${relative}`, symbol]);
   async function worker(reverse) {
     const inputs = reverse ? [...workerAddons].reverse() : workerAddons;
     return new Promise((resolve, reject) => {
@@ -78,7 +78,7 @@ parentPort.postMessage({ pid: process.pid, threadId, rows });\n`);
     delete require.cache[require.resolve(file)];
     assert.equal(typeof require(file)[symbol], 'function');
   }
-  const sourceAddon = `${root}/opt/dsh/node_modules/${addonPaths[0][0]}`;
+  const sourceAddon = `${root}/opt/kh/node_modules/${addonPaths[0][0]}`;
   const external = `${outside}/system.node`;
   fs.copyFileSync(sourceAddon, external);
   const externalAlias = `${base}/external.node`;

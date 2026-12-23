@@ -32,10 +32,10 @@ fun main(args: Array<String>) {
     executable(File(root, DirectLaunch.loaderPath("x86_64")))
     executable(File(root, "opt/node/bin/node"))
     for (name in listOf("preload.mjs", "dns.mjs", "modules.mjs", "native-addons.json")) {
-        File(root, "opt/dsh-go/direct/$name").apply { parentFile.mkdirs(); writeText("fixture") }
+        File(root, "opt/kh-go/direct/$name").apply { parentFile.mkdirs(); writeText("fixture") }
     }
     // Minimal static ELF64 metadata for the real DirectLaunch planner.
-    File(root, "opt/dsh/node_modules/@vscode/ripgrep-linux-x64/bin/rg").apply {
+    File(root, "opt/kh/node_modules/@vscode/ripgrep-linux-x64/bin/rg").apply {
         parentFile.mkdirs()
         writeBytes(ByteArray(120).also {
             it[0] = 0x7f; it[1] = 69; it[2] = 76; it[3] = 70; it[4] = 2; it[5] = 1
@@ -49,7 +49,7 @@ fun main(args: Array<String>) {
     val argv = listOf("{NATIVE_LIB_DIR}/libproot.so", "--kill-on-exit", "--link2symlink", "--sysvipc", "-L", "-0",
         "--rootfs={ROOTFS}", "--cwd=/root") + binds.flatMap { listOf("-b", it) } +
         listOf("/usr/bin/env", "-i", "{GUEST_ENV}", "/bin/sh", "-c",
-            "echo \$\$ > /tmp/dsh-web.pid; exec /usr/local/bin/dsh web --host 127.0.0.1 --port {PORT} --no-open")
+            "echo \$\$ > /tmp/kh-web.pid; exec /usr/local/bin/kh web --host 127.0.0.1 --port {PORT} --no-open")
     val done = CountDownLatch(1)
     val runtime = DshProcess(context, RuntimeManifest(launchArgv = argv), root, object : DshProcess.Listener {
         override fun onLog(line: String, stream: String, storageLine: String) { println(line) }

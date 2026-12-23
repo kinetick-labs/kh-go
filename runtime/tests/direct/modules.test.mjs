@@ -14,7 +14,7 @@ const root = fs.mkdtempSync(`${os.tmpdir()}/dsh-module-load-`);
 const outside = fs.mkdtempSync(`${os.tmpdir()}/dsh-module-outside-`);
 const require = createRequire(import.meta.url);
 const fakeNative = 'not an ELF addon';
-const nativeFakes = Array.from({ length: 128 }, (_, i) => write(`opt/dsh/node_modules/fixture/invalid-${i}.node`, fakeNative));
+const nativeFakes = Array.from({ length: 128 }, (_, i) => write(`opt/kh/node_modules/fixture/invalid-${i}.node`, fakeNative));
 const inventory = { schema: 1, files: Object.fromEntries(nativeFakes.map((file) =>
   [file.slice(root.length), createHash('sha256').update(fakeNative).digest('hex')])) };
 const hooks = installModules(createPaths(root), inventory);
@@ -138,7 +138,7 @@ test('native descriptor aliases are distinct, equivalent and have a hard length 
 });
 
 test('unlisted and modified native bytes are refused without changing files', () => {
-  const unlisted = write('opt/dsh/node_modules/user/unlisted.node', fakeNative);
+  const unlisted = write('opt/kh/node_modules/user/unlisted.node', fakeNative);
   assert.throws(() => process.dlopen({ exports: {} }, unlisted), { code: 'DSH_DIRECT_MODULE_IDENTITY' });
   fs.writeFileSync(nativeFakes[0], fakeNative.replace('n', 'N'));
   assert.throws(() => process.dlopen({ exports: {} }, nativeFakes[0]), { code: 'DSH_DIRECT_MODULE_IDENTITY' });

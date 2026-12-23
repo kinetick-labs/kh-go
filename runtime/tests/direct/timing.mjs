@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { isMainThread } from 'node:worker_threads';
 
-if (isMainThread && process.argv.some((value) => value.endsWith('/@deepseek-ai/dsh/lib/bin.js')) && process.argv.includes('web')) {
+if (isMainThread && process.argv.some((value) => value.endsWith('/@kinetick-labs/kh/lib/bin.js')) && process.argv.includes('web')) {
   const emit = (event, extra = {}) => fs.writeSync(2, `[direct-host-timing] ${JSON.stringify({ event,
     atMs: performance.now(), timeOrigin: performance.timeOrigin, pid: process.pid, ...extra })}\n`);
   emit('preload', { execPathBeforeDirectPreload: process.execPath });
@@ -25,7 +25,7 @@ if (isMainThread && process.argv.some((value) => value.endsWith('/@deepseek-ai/d
   const write = process.stdout.write;
   let token = false;
   process.stdout.write = function (chunk, ...args) {
-    if (!token && String(chunk).includes('dsh web: http')) { token = true; emit('token'); }
+    if (!token && String(chunk).includes('kh web: http')) { token = true; emit('token'); }
     return Reflect.apply(write, this, [chunk, ...args]);
   };
 }

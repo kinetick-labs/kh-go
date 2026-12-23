@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = process.env.DSH_GO_DIRECT_ROOTFS;
 assert(root, 'use the generated node wrapper');
-const config = JSON.parse(fs.readFileSync(`${root}/opt/dsh-app/direct/config.json`, 'utf8'));
+const config = JSON.parse(fs.readFileSync(`${root}/opt/kh-app/direct/config.json`, 'utf8'));
 const adapter = globalThis[Symbol.for('dsh.go.direct')];
 const base = fs.mkdtempSync(`${root}/tmp/direct-process-test-`);
 const guestBase = base.slice(root.length);

@@ -3,7 +3,7 @@
 import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';
 
-export const name = 'dsh-app-direct-host-probe';
+export const name = 'kh-app-direct-host-probe';
 export function apply(ctx) {
   ctx.inject(['webServer', 'agents', 'sessionController'], (probe) => {
     async function files(agent) {
@@ -46,15 +46,15 @@ export function apply(ctx) {
       } finally { await handle.terminate(); }
     }
     async function instructions(agent) {
-      const { loadBaselineInstructions } = await import('/opt/dsh/node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js');
+      const { loadBaselineInstructions } = await import('/opt/kh/node_modules/@kinetick-labs/kh-agent-instructions/lib/index.js');
       const cwd = await agent.ctx.get('workingDirectory').ensure(agent, AbortSignal.timeout(5000));
-      return { cwd, result: await loadBaselineInstructions({ cwd, dshHome: process.env.DSH_HOME,
+      return { cwd, result: await loadBaselineInstructions({ cwd, dshHome: process.env.KH_HOME,
         maxBytes: 65536, signal: AbortSignal.timeout(5000) }, agent.ctx.get('fs')) };
     }
     async function identity(agent) {
       return { sessionId: agent.id, headerCwd: agent.session.header.cwd,
         effectiveCwd: await agent.ctx.get('workingDirectory').ensure(agent, AbortSignal.timeout(5000)),
-        dshHome: process.env.DSH_HOME };
+        dshHome: process.env.KH_HOME };
     }
     const actions = { files, terminal, instructions, identity };
     probe.effect(() => probe.webServer.register({ kind: 'prefix', path: '/direct-host-probe', handler: async (req, res) => {

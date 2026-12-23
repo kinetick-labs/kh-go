@@ -1,8 +1,8 @@
 // Captures the pinned PRoot/native identity difference without mutating data.
 import fs from 'node:fs/promises';
-import { Context } from '/opt/dsh/node_modules/@deepseek-ai/cordis/lib/index.js';
-import { LocalFileSystem } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs-local/lib/index.js';
-import { SandboxedFileSystem } from '/opt/dsh/node_modules/@deepseek-ai/dsh-fs-sandbox/lib/index.js';
+import { Context } from '/opt/kh/node_modules/@deepseek-ai/cordis/lib/index.js';
+import { LocalFileSystem } from '/opt/kh/node_modules/@kinetick-labs/kh-fs-local/lib/index.js';
+import { SandboxedFileSystem } from '/opt/kh/node_modules/@kinetick-labs/kh-fs-sandbox/lib/index.js';
 
 const file = process.argv[2];
 const provider = new LocalFileSystem(new Context(), { cwd: '/root/workspace', diffBasisMaxBytes: 1024 * 1024 });

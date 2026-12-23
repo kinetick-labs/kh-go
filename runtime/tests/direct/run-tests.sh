@@ -12,7 +12,7 @@ mkdir -p "$OUT"
 ROOT="$(CDPATH= cd "$ROOT" && pwd -P)"
 OUT="$(CDPATH= cd "$OUT" && pwd -P)"
 command -v java >/dev/null || { echo 'java required' >&2; exit 1; }
-[[ -x "$PROOT" && -f "$ROOT/opt/dsh-go/direct/preload.mjs" ]] || { echo 'built direct rootfs and host PRoot required' >&2; exit 1; }
+[[ -x "$PROOT" && -f "$ROOT/opt/kh-go/direct/preload.mjs" ]] || { echo 'built direct rootfs and host PRoot required' >&2; exit 1; }
 
 bash "$HERE/compile-host-plan.sh" "$OUT/host-plan.jar" > "$OUT/planner-compile.log" 2>&1
 python3 "$HERE/startup-policy.py" --output "$OUT/startup-policy" > "$OUT/startup-policy.log" 2>&1
@@ -48,11 +48,11 @@ python3 "$HERE/nonroot-session.py" --rootfs "$ROOT" --manifest "$MANIFEST" --pro
   --planner "$OUT/host-plan.jar" --output "$OUT/nonroot-session" --disposable-rootfs \
   > "$OUT/nonroot-session.log" 2>&1
 cp "$HERE/"*.mjs "$ROOT/tmp/direct-tests/"
-NODE="$ROOT/opt/dsh-app/direct/bin/node"
-TEST_PATH="$ROOT/opt/dsh-app/direct/bin:$ROOT/usr/local/sbin:$ROOT/usr/local/bin:$ROOT/usr/sbin:$ROOT/usr/bin:$ROOT/sbin:$ROOT/bin"
+NODE="$ROOT/opt/kh-app/direct/bin/node"
+TEST_PATH="$ROOT/opt/kh-app/direct/bin:$ROOT/usr/local/sbin:$ROOT/usr/local/bin:$ROOT/usr/sbin:$ROOT/usr/bin:$ROOT/sbin:$ROOT/bin"
 for test in paths.test processes.test pnpm-copy tls l2s-guard native-modules; do
   env -i PATH="$TEST_PATH" HOME="$ROOT/root" TMPDIR="$ROOT/tmp" \
-    DSH_HOME="$ROOT/tmp/direct-unit-home" UV_USE_IO_URING=0 NODE_OPTIONS=--dns-result-order=ipv4first \
+    KH_HOME="$ROOT/tmp/direct-unit-home" UV_USE_IO_URING=0 NODE_OPTIONS=--dns-result-order=ipv4first \
     "$NODE" "$ROOT/tmp/direct-tests/$test.mjs" > "$OUT/$test.log" 2>&1
 done
 python3 "$HERE/run-module-identity.py" --rootfs "$ROOT" --output "$OUT/module-identity" > "$OUT/module-identity.log" 2>&1

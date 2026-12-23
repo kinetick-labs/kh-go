@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const fields = ['PROBE_VALUE', 'OWN_VALUE', 'HOME', 'TMPDIR', 'DSH_HOME', 'DSH_AGENTS_HOME',
+const fields = ['PROBE_VALUE', 'OWN_VALUE', 'HOME', 'TMPDIR', 'KH_HOME', 'DSH_AGENTS_HOME',
   'PATH', 'DSH_GO_GUEST_PATH', '__proto__', 'HIDDEN_VALUE'];
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'direct-process-env-'));
 const worker = String.raw`
@@ -37,7 +37,7 @@ for (const route of ['node', 'guest']) {
   for (const inherited of [false, true]) {
     const values = Object.fromEntries([
       ['PROBE_VALUE', 'inherited'], ['HOME', '/root/custom'], ['TMPDIR', '/tmp/custom'],
-      ['DSH_HOME', '/root/dsh'], ['DSH_AGENTS_HOME', '/root/agents'],
+      ['KH_HOME', '/root/dsh'], ['DSH_AGENTS_HOME', '/root/agents'],
       ['PATH', bin + ':' + rootfs + '/usr/bin:/custom/bin'], ['__proto__', 'literal-key'],
     ]);
     const env = inherited ? Object.create(values) : values;
@@ -85,14 +85,14 @@ for (const row of result.rows) {
   test(`${row.route} preserves ${row.inherited ? 'inherited' : 'own'} environment and path mappings`, () => {
     const normal = {
       PROBE_VALUE: 'inherited', OWN_VALUE: 'own', HOME: '/root/custom', TMPDIR: '/tmp/custom',
-      DSH_HOME: '/root/dsh', DSH_AGENTS_HOME: '/root/agents',
+      KH_HOME: '/root/dsh', DSH_AGENTS_HOME: '/root/agents',
       PATH: `${result.bin}:${result.rootfs}/usr/bin:/custom/bin`, DSH_GO_GUEST_PATH: null,
       ['__proto__']: 'literal-key', HIDDEN_VALUE: null,
     };
     assert.deepEqual(row.native, normal, 'the native control includes enumerable prototype keys');
     const expected = { ...normal };
     if (row.route === 'node') {
-      for (const key of ['HOME', 'TMPDIR', 'DSH_HOME', 'DSH_AGENTS_HOME']) {
+      for (const key of ['HOME', 'TMPDIR', 'KH_HOME', 'DSH_AGENTS_HOME']) {
         expected[key] = result.rootfs + normal[key];
       }
     } else expected.DSH_GO_GUEST_PATH = '/usr/bin:/custom/bin';
