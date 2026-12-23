@@ -1650,7 +1650,7 @@ def cmd_assemble(args):
             rel_dir = os.path.relpath(dirpath, src)
             rel_dir = "" if rel_dir == "." else rel_dir.replace(os.sep, "/")
             dest_dir = dest_root + ("/" + rel_dir if rel_dir else "")
-            if drop_reason(rel_dir + "/", abi, args.prune_dev_metadata) is None:
+            if drop_reason(rel_dir + "/", abi, args.prune_dev_metadata) not in ("desktop-package", "foreign-platform-package"):
                 entries[dest_dir] = Entry("dir", 0o755, origin=origin)
             for name in list(dirnames):
                 full = os.path.join(dirpath, name)
@@ -1682,7 +1682,7 @@ def cmd_assemble(args):
                             meta = json.loads(fh.read())
                         if rel.endswith("/@earendil-works/pi-ai/package.json"):
                             meta["dependencies"].pop("@earendil-works/pi-telemetry", None)
-                        if rel == "package.json" and dest_root == "opt/kh":
+                        if (rel == "package.json" and dest_root == "opt/kh") or rel == "node_modules/@deepseek-ai/dsh/package.json":
                             # The installation inventory must not advertise bundles removed from its payload.
                             removed = ANDROID_DESKTOP_PACKAGES | {"@earendil-works/pi-telemetry"}
                             meta["dependencies"] = {key: value for key, value in meta["dependencies"].items()
@@ -2089,4 +2089,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

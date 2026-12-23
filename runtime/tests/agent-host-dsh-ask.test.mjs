@@ -100,13 +100,13 @@ async function localAsk(entry, prompt, sessionId) {
 }
 
 function dshHome(t) {
-  const previous = process.env.DSH_HOME, home = mkdtempSync(join(tmpdir(), 'ask-discovery-'));
-  process.env.DSH_HOME = home;
+  const previous = process.env.KH_HOME, home = mkdtempSync(join(tmpdir(), 'ask-discovery-'));
+  process.env.KH_HOME = home;
   const services = [];
   t.after(async () => {
     for (const service of services.reverse()) await service.close();
-    if (previous === undefined) delete process.env.DSH_HOME;
-    else process.env.DSH_HOME = previous;
+    if (previous === undefined) delete process.env.KH_HOME;
+    else process.env.KH_HOME = previous;
     rmSync(home, { recursive: true, force: true });
   });
   return { home, file: join(home, 'dsh-go', 'ask.json'), async start(dsh, options) {

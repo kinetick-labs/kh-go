@@ -26,8 +26,8 @@ const entered = (gate, operation) => Promise.race([gate.promise,
 async function fixture(t, Hub, commands, run, vendor) {
   const root = mkdtempSync(join(tmpdir(), 'agent-inventory-')), cwd = join(root, 'project'), home = join(root, 'home');
   mkdirSync(cwd); mkdirSync(home);
-  const saved = Object.fromEntries(['HOME', 'USERPROFILE', 'DSH_HOME'].map(key => [key, process.env[key]]));
-  Object.assign(process.env, { HOME: home, USERPROFILE: home, DSH_HOME: join(root, 'dsh') });
+  const saved = Object.fromEntries(['HOME', 'USERPROFILE', 'KH_HOME'].map(key => [key, process.env[key]]));
+  Object.assign(process.env, { HOME: home, USERPROFILE: home, KH_HOME: join(root, 'dsh') });
   const a = join(cwd, 'A.md'), b = join(cwd, 'B.md'), outside = join(cwd, 'unlisted.md');
   for (const path of [a, b, outside]) writeFileSync(path, path === a ? 'first\n' : 'second\n');
   const sessions = new Map(), seen = []; let provider = async () => listing([a]);

@@ -41,6 +41,8 @@ PY=(python3 -I "$HERE/lib/rtbuild.py")
 # ---- pinned inputs (override via environment; pinned hashes then must be updated too) ----
 RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"  # Kinetick Harness 0.2.3-alpha.5 and Node 24.22.3
 KH_VERSION="${KH_VERSION:-0.2.3-alpha.5}"
+# Legacy lock retained for patch and input-store consumers.
+DSH_VERSION="${DSH_VERSION:-0.3.0-rc.2}"
 KH_CHECKOUT="${KH_CHECKOUT:-/opt/data/work/kinetick-harness}"
 KH_NODE_API_HEADERS="${KH_NODE_API_HEADERS:-/opt/data/napi-headers/node-v26.5.1/include/node}"
 NODE_VERSION="${NODE_VERSION:-24.22.3}"
@@ -324,6 +326,35 @@ install_kh() {  # $1 = npm cpu, $2 = prefix dir
     "$prefix/package.json")"
   [[ "$got" == "$KH_VERSION" ]] || die "installed kh $got != $KH_VERSION"
   [[ -f "$prefix/lib/bin.js" ]] || die "KH deploy did not produce $prefix/lib/bin.js"
+}
+
+# Legacy DSH lock consumers still use this installer during the KH migration.
+install_dsh() {  # $1 = npm cpu, $2 = prefix dir
+  local cpu="$1" prefix="$2" bin; bin="$(host_npm)"
+  local lockdir="$LOCKS/dsh-$DSH_VERSION"
+  rm -rf "$prefix"; mkdir -p "$prefix"
+  local -a npm_flags=(); npm_prefix_flags "$cpu" "$prefix"
+  if [[ -f "$lockdir/package-lock.json" ]]; then
+    log "npm ci @deepseek-ai/dsh@$DSH_VERSION (cpu=$cpu, pinned lock)"
+    cp "$lockdir/package.json" "$lockdir/package-lock.json" "$prefix/"
+    warm_npm_cache "$bin" "$lockdir/package-lock.json"
+    PATH="$bin:$PATH" npm ci "${npm_flags[@]}"
+  else
+    log "npm install @deepseek-ai/dsh@$DSH_VERSION (cpu=$cpu) — first run, will pin the lock"
+    PATH="$bin:$PATH" npm install "${npm_flags[@]}" --save-exact "@deepseek-ai/dsh@$DSH_VERSION"
+    local -a hoist=(); mapfile -t hoist < <("${PY[@]}" hoist-candidates "$prefix/package-lock.json")
+    if [[ ${#hoist[@]} -gt 0 ]]; then
+      log "hoisting duplicated exact dependencies: ${hoist[*]}"
+      PATH="$bin:$PATH" npm install "${npm_flags[@]}" --save-exact "@deepseek-ai/dsh@$DSH_VERSION" "${hoist[@]}"
+    fi
+    mkdir -p "$lockdir"
+    cp "$prefix/package.json" "$lockdir/"
+    cp "$prefix/package-lock.json" "$lockdir/package-lock.json.tmp"
+    mv "$lockdir/package-lock.json.tmp" "$lockdir/package-lock.json"
+  fi
+  local got; got="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' \
+    "$prefix/node_modules/@deepseek-ai/dsh/package.json")"
+  [[ "$got" == "$DSH_VERSION" ]] || die "installed dsh $got != $DSH_VERSION"
 }
 
 # The bridge has a separate exact lock; optional native canvas is never installed.

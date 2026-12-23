@@ -20,8 +20,8 @@ const ended = pid => { assert.ok(Number.isSafeInteger(pid) && pid > 0); assert.t
 function fixture(t, [, Hub, vendor], { native = false, holdLoad = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'agent-catalog-life-')), records = join(root, 'records');
   mkdirSync(records);
-  const saved = Object.fromEntries(['HOME', 'USERPROFILE', 'DSH_HOME'].map(key => [key, process.env[key]]));
-  Object.assign(process.env, { HOME: root, USERPROFILE: root, DSH_HOME: join(root, 'dsh') });
+  const saved = Object.fromEntries(['HOME', 'USERPROFILE', 'KH_HOME'].map(key => [key, process.env[key]]));
+  Object.assign(process.env, { HOME: root, USERPROFILE: root, KH_HOME: join(root, 'dsh') });
   const entered = pending(), loadRelease = pending(), requests = [];
   if (!holdLoad) loadRelease.resolve();
   let nativeCalls = 0, sharedCloses = 0;

@@ -141,7 +141,7 @@ class RuntimeConsumers(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             for tree in (host_root, direct_root):
                 self.assertEqual((tree / 'usr/lib/fixture').read_text(), 'base content')
-                self.assertEqual((tree / 'opt/dsh/node_modules/example/index.js').read_text(),
+                self.assertEqual((tree / 'opt/kh/node_modules/example/index.js').read_text(),
                                  'synthetic engine input')
 
     def test_build_arguments_keep_default_and_quote_paths(self):

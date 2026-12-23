@@ -57,9 +57,9 @@ function fixture(t) {
   writeFileSync(join(pkg, 'dist', 'index.js'), FAKE_SDK);
   if (process.platform === 'win32') writeFileSync(join(bin, 'pi.cmd'), '@exit /b 95\r\n');
   else symlinkSync(join(pkg, 'dist', 'bundle', 'cli.js'), join(bin, 'pi'));
-  const names = ['PATH', 'HOME', 'USERPROFILE', 'DSH_HOME', 'PI_CODING_AGENT_DIR'];
+  const names = ['PATH', 'HOME', 'USERPROFILE', 'KH_HOME', 'PI_CODING_AGENT_DIR'];
   const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
-  Object.assign(process.env, { PATH: bin, HOME: join(root, 'home'), USERPROFILE: join(root, 'home'), DSH_HOME: join(root, 'dsh'), PI_CODING_AGENT_DIR: agentDir });
+  Object.assign(process.env, { PATH: bin, HOME: join(root, 'home'), USERPROFILE: join(root, 'home'), KH_HOME: join(root, 'dsh'), PI_CODING_AGENT_DIR: agentDir });
   const backend = id => ({ id, descriptor: { label: id }, async detect() { return { installed: true, auth: 'missing' }; } });
   const dataRoot = join(root, 'agents');
   const hub = new AgentHub({ dataRoot, load: async () => ({

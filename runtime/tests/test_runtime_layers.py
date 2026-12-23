@@ -78,8 +78,8 @@ class LayerPackaging(unittest.TestCase):
         for name in ('pnpm.mjs', 'pnpx.mjs'):
             (self.pnpm / name).write_text('pnpm fixture')
         self.versions = dict(runtimeVersion='layer-fixture', abi='arm64-v8a', ubuntuVersion='24.04.5',
-                             nodeVersion='24', dshVersion='test', pnpmVersion='11', prootVersion='5',
-                             tallocVersion='2', androidShmemVersion='0', dshGoBridge='fixture')
+                             nodeVersion='24', khVersion='test', pnpmVersion='11', prootVersion='5',
+                             tallocVersion='2', androidShmemVersion='0', khGoBridge='fixture')
         self.jni = self.root / 'jni.json'
         self.jni.write_text('{}')
 
@@ -88,7 +88,7 @@ class LayerPackaging(unittest.TestCase):
         out.mkdir()
         command = [sys.executable, '-I', str(HERE / 'lib/rtbuild.py'), 'assemble',
                    '--abi', abi, '--base', str(self.base), '--node', str(self.node),
-                   '--dsh-prefix', str(self.root / 'dsh'), '--pnpm-prefix', str(self.root / 'pnpm'),
+                   '--kh-prefix', str(self.root / 'dsh'), '--pnpm-prefix', str(self.root / 'pnpm'),
                    '--bridge', str(self.root / 'bridge'), '--runtime-info', json.dumps({**self.versions, 'abi': abi}),
                    '--report', str(out / 'report.json'), '--compress', compress, '--threads', '4']
         if with_python:
@@ -150,8 +150,8 @@ class LayerPackaging(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         original = members(before / 'engine-arm64-v8a.tar.gz')
         candidate = members(after / 'engine-arm64-v8a.tar.gz')
-        removed = {'opt/dsh/node_modules/' + relative for relative in dropped}
-        self.assertTrue({'opt/dsh/node_modules/' + relative for relative in dropped | kept} <= original.keys())
+        removed = {'opt/kh/node_modules/' + relative for relative in dropped}
+        self.assertTrue({'opt/kh/node_modules/' + relative for relative in dropped | kept} <= original.keys())
         self.assertEqual(candidate, {path: value for path, value in original.items() if path not in removed})
         self.assertEqual((before / 'base-arm64-v8a.tar.gz').read_bytes(),
                          (after / 'base-arm64-v8a.tar.gz').read_bytes())
@@ -186,7 +186,7 @@ class LayerPackaging(unittest.TestCase):
             with self.subTest(abi=abi):
                 out, _ = self.build('android-packages-' + cpu, abi=abi)
                 contents = members(out / f'engine-{abi}.tar.gz')
-                prefix = 'opt/dsh/node_modules/@deepseek-ai/'
+                prefix = 'opt/kh/node_modules/@deepseek-ai/'
                 retained = common | {path for path in paths if path.startswith((
                     f'node-addon-system-linux-{cpu}/bin/glibc/',
                     f'node-addon-system-linux-{cpu}/bin/landlock-run',
@@ -238,7 +238,7 @@ class LayerPackaging(unittest.TestCase):
                 self.assertEqual(engine[path][0], tarfile.DIRTYPE)
                 self.assertTrue(any(p.startswith(path + '/') for p in rt.ENGINE_PATHS), path)
         combined = {**base, **engine}
-        runtime_path = 'etc/dsh-app/runtime.json'
+        runtime_path = 'etc/kh-app/runtime.json'
         updated = json.loads(combined[runtime_path][3])
         self.assertEqual(updated.pop('baseCompatibility'), report['baseCompatibility'])
         self.assertEqual(updated, json.loads(old[runtime_path][3]))
@@ -306,7 +306,7 @@ class LayerPackaging(unittest.TestCase):
         out, report = self.build('without-python', with_python=False)
         self.assertIsNone(report['baseCompatibility']['python3Sha256'])
         manifest = self.manifest(out)
-        embedded = json.loads(members(out / 'engine-arm64-v8a.tar.gz')['etc/dsh-app/runtime.json'][3])
+        embedded = json.loads(members(out / 'engine-arm64-v8a.tar.gz')['etc/kh-app/runtime.json'][3])
         self.assertEqual(embedded['baseCompatibility'], manifest['baseCompatibility'])
         self.assertIn('python3Sha256', embedded['baseCompatibility'])
 
