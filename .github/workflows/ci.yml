@@ -514,6 +514,7 @@ jobs:
           cd "$kh"
           pnpm install --frozen-lockfile
           pnpm run build:artifacts
+          pnpm approve-builds @kinetick-labs/kh-subprocess-local
           export KH_NODE_API_HEADERS="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
           prefix="$RUNNER_TEMP/kh"
           pnpm --filter kh-python-runtime-closure deploy --prod --config.allow-unused-patches=true --config.node-linker=hoisted "$prefix"
