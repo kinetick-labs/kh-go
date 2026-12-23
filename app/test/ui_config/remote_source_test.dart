@@ -100,7 +100,7 @@ class FakeRemoteHost implements UiRemoteHost {
 
 void main() {
   const customPath = '/home/u/.dsh-custom/dsh-go/ui.json';
-  const guessedPath = '/home/u/.dsh/dsh-go/ui.json';
+  const guessedPath = '/home/u/.kh/dsh-go/ui.json';
 
   late FakeRemoteHost host;
   late List<UiConfigRead> reads;

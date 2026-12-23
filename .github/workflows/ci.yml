@@ -501,7 +501,7 @@ jobs:
           cp "runtime/locks/pnpm-$pnpm_version/package.json" "runtime/locks/pnpm-$pnpm_version/package-lock.json" "$pnpm_prefix/"
           npm ci --prefix "$pnpm_prefix" --ignore-scripts --no-audit --no-fund
       - name: Checkout Kinetick Harness for the KH runtime prefix
-        uses: actions/checkout@3d3c42e5aac5ba805825da82d491c4babbbce0c15c1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: kinetick-labs/KinetickHarness
           path: kinetick-harness
