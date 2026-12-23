@@ -520,6 +520,10 @@ jobs:
           pnpm --filter kh-python-runtime-closure deploy --prod --config.allow-unused-patches=true --config.node-linker=hoisted "$prefix"
           cp -a "$prefix/node_modules/@kinetick-labs/kh/lib" "$prefix/lib"
           cp "$prefix/node_modules/@kinetick-labs/kh/package.json" "$prefix/package.json"
+          cp -a -n "$kh/node_modules/@kinetick-labs/." "$prefix/node_modules/@kinetick-labs/"
+          rm -rf "$prefix/node_modules/@earendil-works/pi-ai" "$prefix/node_modules/@deepseek-ai/cordis"
+          cp -a "$kh/node_modules/@earendil-works/pi-ai" "$prefix/node_modules/@earendil-works/"
+          cp -a "$kh/node_modules/@deepseek-ai/cordis" "$prefix/node_modules/@deepseek-ai/"
       # Save before tests: some tests deliberately modify their disposable prefix.
       - name: Save the prepared prefixes
         if: steps.runtime-prefixes.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
