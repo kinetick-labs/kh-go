@@ -153,7 +153,7 @@ Map<String, Object?> scheduleCreateArguments({
 const builtInAgentPresets = {'standard', 'ptc', 'minimal', 'cordis'};
 
 /// The Loader module every preset declaration row names.
-const agentPresetModule = '@deepseek-ai/dsh-agent-preset';
+const agentPresetModule = '@kinetick-labs/kh-agent-preset';
 
 extension EditorsApi on DshClient {
   /// `schedule/update` with the stored record as `expected`: any of the

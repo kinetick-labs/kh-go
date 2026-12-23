@@ -16,7 +16,7 @@
     },
     {
       "entryId": "tool-plugin-manager",
-      "package": "@deepseek-ai/dsh-plugin-manager",
+      "package": "@kinetick-labs/kh-plugin-manager",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -29,7 +29,7 @@
     },
     {
       "entryId": "plugin-manager",
-      "package": "@deepseek-ai/dsh-plugin-manager",
+      "package": "@kinetick-labs/kh-plugin-manager",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -55,7 +55,7 @@
     },
     {
       "entryId": "hmr",
-      "package": "@deepseek-ai/dsh-hmr",
+      "package": "@kinetick-labs/kh-hmr",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -68,7 +68,7 @@
     },
     {
       "entryId": "llm",
-      "package": "@deepseek-ai/dsh-llm",
+      "package": "@kinetick-labs/kh-llm",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -81,7 +81,7 @@
     },
     {
       "entryId": "deepseek-llm-api-extensions",
-      "package": "@deepseek-ai/dsh-deepseek-llm-api-extensions",
+      "package": "@kinetick-labs/kh-deepseek-llm-api-extensions",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -94,7 +94,7 @@
     },
     {
       "entryId": "session",
-      "package": "@deepseek-ai/dsh-session",
+      "package": "@kinetick-labs/kh-session",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -107,7 +107,7 @@
     },
     {
       "entryId": "session-log-deepseek",
-      "package": "@deepseek-ai/dsh-session-log-deepseek",
+      "package": "@kinetick-labs/kh-session-log-deepseek",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -120,7 +120,7 @@
     },
     {
       "entryId": "typert",
-      "package": "@deepseek-ai/dsh-typert-registry",
+      "package": "@kinetick-labs/kh-typert-registry",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -133,7 +133,7 @@
     },
     {
       "entryId": "typert-loader",
-      "package": "@deepseek-ai/dsh-typert-loader",
+      "package": "@kinetick-labs/kh-typert-loader",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -146,7 +146,7 @@
     },
     {
       "entryId": "typert-gateway",
-      "package": "@deepseek-ai/dsh-api-gateway",
+      "package": "@kinetick-labs/kh-api-gateway",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -159,7 +159,7 @@
     },
     {
       "entryId": "remote-access",
-      "package": "@deepseek-ai/dsh-api-remote-access",
+      "package": "@kinetick-labs/kh-api-remote-access",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -172,7 +172,7 @@
     },
     {
       "entryId": "session-title",
-      "package": "@deepseek-ai/dsh-session-title",
+      "package": "@kinetick-labs/kh-session-title",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -185,7 +185,7 @@
     },
     {
       "entryId": "session-title-llm",
-      "package": "@deepseek-ai/dsh-session-title-first-prompt-llm",
+      "package": "@kinetick-labs/kh-session-title-first-prompt-llm",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -198,7 +198,7 @@
     },
     {
       "entryId": "user-questions",
-      "package": "@deepseek-ai/dsh-user-questions",
+      "package": "@kinetick-labs/kh-user-questions",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -211,7 +211,7 @@
     },
     {
       "entryId": "agent",
-      "package": "@deepseek-ai/dsh-agent",
+      "package": "@kinetick-labs/kh-agent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -237,7 +237,7 @@
     },
     {
       "entryId": "agent-default-model",
-      "package": "@deepseek-ai/dsh-agent-default-model",
+      "package": "@kinetick-labs/kh-agent-default-model",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -250,7 +250,7 @@
     },
     {
       "entryId": "jobs",
-      "package": "@deepseek-ai/dsh-jobs-local",
+      "package": "@kinetick-labs/kh-jobs-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -263,7 +263,7 @@
     },
     {
       "entryId": "llm-retry",
-      "package": "@deepseek-ai/dsh-llm-retry",
+      "package": "@kinetick-labs/kh-llm-retry",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -276,7 +276,7 @@
     },
     {
       "entryId": "config-editor",
-      "package": "@deepseek-ai/dsh-config-editor",
+      "package": "@kinetick-labs/kh-config-editor",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -289,7 +289,7 @@
     },
     {
       "entryId": "settings",
-      "package": "@deepseek-ai/dsh-settings",
+      "package": "@kinetick-labs/kh-settings",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -302,7 +302,7 @@
     },
     {
       "entryId": "authorization",
-      "package": "@deepseek-ai/dsh-authorization",
+      "package": "@kinetick-labs/kh-authorization",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -315,7 +315,7 @@
     },
     {
       "entryId": "deepseek-account",
-      "package": "@deepseek-ai/dsh-deepseek-account-platform",
+      "package": "@kinetick-labs/kh-deepseek-account-platform",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -328,7 +328,7 @@
     },
     {
       "entryId": "credentials",
-      "package": "@deepseek-ai/dsh-credentials-local",
+      "package": "@kinetick-labs/kh-credentials-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -341,7 +341,7 @@
     },
     {
       "entryId": "llm-pi-ai",
-      "package": "@deepseek-ai/dsh-llm-pi-ai",
+      "package": "@kinetick-labs/kh-llm-pi-ai",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -354,7 +354,7 @@
     },
     {
       "entryId": "session-persistence-jsonl",
-      "package": "@deepseek-ai/dsh-session-persistence-jsonl",
+      "package": "@kinetick-labs/kh-session-persistence-jsonl",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -367,7 +367,7 @@
     },
     {
       "entryId": "attachment-local",
-      "package": "@deepseek-ai/dsh-attachment-local",
+      "package": "@kinetick-labs/kh-attachment-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -380,7 +380,7 @@
     },
     {
       "entryId": "session-query-sqlite",
-      "package": "@deepseek-ai/dsh-session-query-sqlite",
+      "package": "@kinetick-labs/kh-session-query-sqlite",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -393,7 +393,7 @@
     },
     {
       "entryId": "working-directory",
-      "package": "@deepseek-ai/dsh-working-directory",
+      "package": "@kinetick-labs/kh-working-directory",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -419,7 +419,7 @@
     },
     {
       "entryId": "session-projection",
-      "package": "@deepseek-ai/dsh-session-projection",
+      "package": "@kinetick-labs/kh-session-projection",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -432,7 +432,7 @@
     },
     {
       "entryId": "storage",
-      "package": "@deepseek-ai/dsh-storage",
+      "package": "@kinetick-labs/kh-storage",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -445,7 +445,7 @@
     },
     {
       "entryId": "storage-json",
-      "package": "@deepseek-ai/dsh-storage-json",
+      "package": "@kinetick-labs/kh-storage-json",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -458,7 +458,7 @@
     },
     {
       "entryId": "storage-domain",
-      "package": "@deepseek-ai/dsh-storage-domain",
+      "package": "@kinetick-labs/kh-storage-domain",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -471,7 +471,7 @@
     },
     {
       "entryId": "session-projection-cache",
-      "package": "@deepseek-ai/dsh-session-projection-cache",
+      "package": "@kinetick-labs/kh-session-projection-cache",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -497,7 +497,7 @@
     },
     {
       "entryId": "session-telemetry-otel",
-      "package": "@deepseek-ai/dsh-session-telemetry-otel",
+      "package": "@kinetick-labs/kh-session-telemetry-otel",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -510,7 +510,7 @@
     },
     {
       "entryId": "subprocess",
-      "package": "@deepseek-ai/dsh-subprocess-local",
+      "package": "@kinetick-labs/kh-subprocess-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -523,7 +523,7 @@
     },
     {
       "entryId": "sandbox",
-      "package": "@deepseek-ai/dsh-sandbox-local",
+      "package": "@kinetick-labs/kh-sandbox-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -536,7 +536,7 @@
     },
     {
       "entryId": "sandbox-policy",
-      "package": "@deepseek-ai/dsh-sandbox-policy",
+      "package": "@kinetick-labs/kh-sandbox-policy",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -549,7 +549,7 @@
     },
     {
       "entryId": "bash-sandbox",
-      "package": "@deepseek-ai/dsh-bash-sandbox",
+      "package": "@kinetick-labs/kh-bash-sandbox",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -562,7 +562,7 @@
     },
     {
       "entryId": "pwsh-sandbox",
-      "package": "@deepseek-ai/dsh-pwsh-sandbox",
+      "package": "@kinetick-labs/kh-pwsh-sandbox",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -575,7 +575,7 @@
     },
     {
       "entryId": "approval",
-      "package": "@deepseek-ai/dsh-user-approval",
+      "package": "@kinetick-labs/kh-user-approval",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -588,7 +588,7 @@
     },
     {
       "entryId": "permission",
-      "package": "@deepseek-ai/dsh-permission-presets",
+      "package": "@kinetick-labs/kh-permission-presets",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -601,7 +601,7 @@
     },
     {
       "entryId": "shell-env",
-      "package": "@deepseek-ai/dsh-shell-env",
+      "package": "@kinetick-labs/kh-shell-env",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -614,7 +614,7 @@
     },
     {
       "entryId": "tool-bash",
-      "package": "@deepseek-ai/dsh-tool-bash",
+      "package": "@kinetick-labs/kh-tool-bash",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -627,7 +627,7 @@
     },
     {
       "entryId": "tool-pwsh",
-      "package": "@deepseek-ai/dsh-tool-pwsh",
+      "package": "@kinetick-labs/kh-tool-pwsh",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -640,7 +640,7 @@
     },
     {
       "entryId": "tool-jobs",
-      "package": "@deepseek-ai/dsh-tool-jobs",
+      "package": "@kinetick-labs/kh-tool-jobs",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -653,7 +653,7 @@
     },
     {
       "entryId": "fs-observation-policy",
-      "package": "@deepseek-ai/dsh-fs-observation-policy",
+      "package": "@kinetick-labs/kh-fs-observation-policy",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -666,7 +666,7 @@
     },
     {
       "entryId": "tool-fs",
-      "package": "@deepseek-ai/dsh-tool-fs",
+      "package": "@kinetick-labs/kh-tool-fs",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -679,7 +679,7 @@
     },
     {
       "entryId": "tool-fs-search",
-      "package": "@deepseek-ai/dsh-tool-fs-search",
+      "package": "@kinetick-labs/kh-tool-fs-search",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -692,7 +692,7 @@
     },
     {
       "entryId": "agent-instructions",
-      "package": "@deepseek-ai/dsh-agent-instructions",
+      "package": "@kinetick-labs/kh-agent-instructions",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -705,7 +705,7 @@
     },
     {
       "entryId": "skill",
-      "package": "@deepseek-ai/dsh-skill",
+      "package": "@kinetick-labs/kh-skill",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -718,7 +718,7 @@
     },
     {
       "entryId": "skill-filesystem",
-      "package": "@deepseek-ai/dsh-skill-filesystem",
+      "package": "@kinetick-labs/kh-skill-filesystem",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -731,7 +731,7 @@
     },
     {
       "entryId": "tool-skill",
-      "package": "@deepseek-ai/dsh-tool-skill",
+      "package": "@kinetick-labs/kh-tool-skill",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -744,7 +744,7 @@
     },
     {
       "entryId": "commands",
-      "package": "@deepseek-ai/dsh-commands",
+      "package": "@kinetick-labs/kh-commands",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -757,7 +757,7 @@
     },
     {
       "entryId": "command-feedback",
-      "package": "@deepseek-ai/dsh-command-feedback",
+      "package": "@kinetick-labs/kh-command-feedback",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -770,7 +770,7 @@
     },
     {
       "entryId": "goal",
-      "package": "@deepseek-ai/dsh-goal",
+      "package": "@kinetick-labs/kh-goal",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -783,7 +783,7 @@
     },
     {
       "entryId": "goal-round-driver",
-      "package": "@deepseek-ai/dsh-goal-round-driver",
+      "package": "@kinetick-labs/kh-goal-round-driver",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -796,7 +796,7 @@
     },
     {
       "entryId": "command-goal",
-      "package": "@deepseek-ai/dsh-command-goal",
+      "package": "@kinetick-labs/kh-command-goal",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -809,7 +809,7 @@
     },
     {
       "entryId": "plan-mode",
-      "package": "@deepseek-ai/dsh-plan-mode",
+      "package": "@kinetick-labs/kh-plan-mode",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -822,7 +822,7 @@
     },
     {
       "entryId": "token-meter",
-      "package": "@deepseek-ai/dsh-token-meter",
+      "package": "@kinetick-labs/kh-token-meter",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -835,7 +835,7 @@
     },
     {
       "entryId": "compaction-basic",
-      "package": "@deepseek-ai/dsh-compaction-basic",
+      "package": "@kinetick-labs/kh-compaction-basic",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -848,7 +848,7 @@
     },
     {
       "entryId": "command-compact",
-      "package": "@deepseek-ai/dsh-command-compact",
+      "package": "@kinetick-labs/kh-command-compact",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -861,7 +861,7 @@
     },
     {
       "entryId": "subagent",
-      "package": "@deepseek-ai/dsh-subagent",
+      "package": "@kinetick-labs/kh-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -874,7 +874,7 @@
     },
     {
       "entryId": "subagent-spawn-in-process",
-      "package": "@deepseek-ai/dsh-subagent-spawn-in-process",
+      "package": "@kinetick-labs/kh-subagent-spawn-in-process",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -887,7 +887,7 @@
     },
     {
       "entryId": "subagent-fork-in-process",
-      "package": "@deepseek-ai/dsh-subagent-fork-in-process",
+      "package": "@kinetick-labs/kh-subagent-fork-in-process",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -900,7 +900,7 @@
     },
     {
       "entryId": "tool-subagent-control",
-      "package": "@deepseek-ai/dsh-tool-subagent-control",
+      "package": "@kinetick-labs/kh-tool-subagent-control",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -913,7 +913,7 @@
     },
     {
       "entryId": "tool-subagent-list-agents",
-      "package": "@deepseek-ai/dsh-tool-subagent-control",
+      "package": "@kinetick-labs/kh-tool-subagent-control",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -926,7 +926,7 @@
     },
     {
       "entryId": "tool-subagent",
-      "package": "@deepseek-ai/dsh-tool-subagent",
+      "package": "@kinetick-labs/kh-tool-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -939,7 +939,7 @@
     },
     {
       "entryId": "tool-subagent-fork",
-      "package": "@deepseek-ai/dsh-tool-subagent",
+      "package": "@kinetick-labs/kh-tool-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -952,7 +952,7 @@
     },
     {
       "entryId": "ptc-runtime",
-      "package": "@deepseek-ai/dsh-ptc-runtime-node",
+      "package": "@kinetick-labs/kh-ptc-runtime-node",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -965,7 +965,7 @@
     },
     {
       "entryId": "workflow-ptc",
-      "package": "@deepseek-ai/dsh-workflow-ptc",
+      "package": "@kinetick-labs/kh-workflow-ptc",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -978,7 +978,7 @@
     },
     {
       "entryId": "tool-workflow",
-      "package": "@deepseek-ai/dsh-tool-workflow",
+      "package": "@kinetick-labs/kh-tool-workflow",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -991,7 +991,7 @@
     },
     {
       "entryId": "timeout-policy",
-      "package": "@deepseek-ai/dsh-tool-call-timeout-policy",
+      "package": "@kinetick-labs/kh-tool-call-timeout-policy",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1004,7 +1004,7 @@
     },
     {
       "entryId": "spill-local",
-      "package": "@deepseek-ai/dsh-spill-local",
+      "package": "@kinetick-labs/kh-spill-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1017,7 +1017,7 @@
     },
     {
       "entryId": "spill-policy",
-      "package": "@deepseek-ai/dsh-spill-policy",
+      "package": "@kinetick-labs/kh-spill-policy",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1030,7 +1030,7 @@
     },
     {
       "entryId": "session-checkpoint-policy",
-      "package": "@deepseek-ai/dsh-session-checkpoint-policy",
+      "package": "@kinetick-labs/kh-session-checkpoint-policy",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1043,7 +1043,7 @@
     },
     {
       "entryId": "tool-result-pruner",
-      "package": "@deepseek-ai/dsh-compaction-tool-result-pruner",
+      "package": "@kinetick-labs/kh-compaction-tool-result-pruner",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1056,7 +1056,7 @@
     },
     {
       "entryId": "image-offload",
-      "package": "@deepseek-ai/dsh-compaction-image-offload",
+      "package": "@kinetick-labs/kh-compaction-image-offload",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1069,7 +1069,7 @@
     },
     {
       "entryId": "tool-todo",
-      "package": "@deepseek-ai/dsh-tool-todo",
+      "package": "@kinetick-labs/kh-tool-todo",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1082,7 +1082,7 @@
     },
     {
       "entryId": "tool-goal",
-      "package": "@deepseek-ai/dsh-tool-goal",
+      "package": "@kinetick-labs/kh-tool-goal",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1095,7 +1095,7 @@
     },
     {
       "entryId": "repeat-tool-reminder",
-      "package": "@deepseek-ai/dsh-repeat-tool-reminder",
+      "package": "@kinetick-labs/kh-repeat-tool-reminder",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1108,7 +1108,7 @@
     },
     {
       "entryId": "web",
-      "package": "@deepseek-ai/dsh-web",
+      "package": "@kinetick-labs/kh-web",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1121,7 +1121,7 @@
     },
     {
       "entryId": "web-search-deepseek",
-      "package": "@deepseek-ai/dsh-web-search-deepseek",
+      "package": "@kinetick-labs/kh-web-search-deepseek",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1134,7 +1134,7 @@
     },
     {
       "entryId": "web-deepseek-api",
-      "package": "@deepseek-ai/dsh-web-deepseek-api",
+      "package": "@kinetick-labs/kh-web-deepseek-api",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1147,7 +1147,7 @@
     },
     {
       "entryId": "web-fetch-http",
-      "package": "@deepseek-ai/dsh-web-fetch-http",
+      "package": "@kinetick-labs/kh-web-fetch-http",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1160,7 +1160,7 @@
     },
     {
       "entryId": "tool-web",
-      "package": "@deepseek-ai/dsh-tool-web",
+      "package": "@kinetick-labs/kh-tool-web",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1173,7 +1173,7 @@
     },
     {
       "entryId": "mcp-resources",
-      "package": "@deepseek-ai/dsh-mcp-resources",
+      "package": "@kinetick-labs/kh-mcp-resources",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1186,7 +1186,7 @@
     },
     {
       "entryId": "tools",
-      "package": "@deepseek-ai/dsh-tools",
+      "package": "@kinetick-labs/kh-tools",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1199,7 +1199,7 @@
     },
     {
       "entryId": "system-prompt",
-      "package": "@deepseek-ai/dsh-system-prompt",
+      "package": "@kinetick-labs/kh-system-prompt",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1212,7 +1212,7 @@
     },
     {
       "entryId": "agent-loop",
-      "package": "@deepseek-ai/dsh-agent-loop",
+      "package": "@kinetick-labs/kh-agent-loop",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1225,7 +1225,7 @@
     },
     {
       "entryId": "fs-sandbox",
-      "package": "@deepseek-ai/dsh-fs-sandbox",
+      "package": "@kinetick-labs/kh-fs-sandbox",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1238,7 +1238,7 @@
     },
     {
       "entryId": "llm-deepseek",
-      "package": "@deepseek-ai/dsh-llm-deepseek-api-key",
+      "package": "@kinetick-labs/kh-llm-deepseek-api-key",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1251,7 +1251,7 @@
     },
     {
       "entryId": "llm-deepseek-account",
-      "package": "@deepseek-ai/dsh-llm-deepseek-account",
+      "package": "@kinetick-labs/kh-llm-deepseek-account",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-base",
       "kind": "core",
@@ -1296,7 +1296,7 @@
     },
     {
       "entryId": "subagent-model-selection-settings",
-      "package": "@deepseek-ai/dsh-tool-subagent",
+      "package": "@kinetick-labs/kh-tool-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1312,7 +1312,7 @@
     },
     {
       "entryId": "message-feedback",
-      "package": "@deepseek-ai/dsh-message-feedback",
+      "package": "@kinetick-labs/kh-message-feedback",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1328,7 +1328,7 @@
     },
     {
       "entryId": "session-log-download",
-      "package": "@deepseek-ai/dsh-session-log-export",
+      "package": "@kinetick-labs/kh-session-log-export",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1344,7 +1344,7 @@
     },
     {
       "entryId": "open-in-app",
-      "package": "@deepseek-ai/dsh-host-open-in-app",
+      "package": "@kinetick-labs/kh-host-open-in-app",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1360,7 +1360,7 @@
     },
     {
       "entryId": "ui-open-in-app",
-      "package": "@deepseek-ai/dsh-client-ui-open-in-app",
+      "package": "@kinetick-labs/kh-client-ui-open-in-app",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1376,7 +1376,7 @@
     },
     {
       "entryId": "workspace",
-      "package": "@deepseek-ai/dsh-workspace",
+      "package": "@kinetick-labs/kh-workspace",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1392,7 +1392,7 @@
     },
     {
       "entryId": "session-reference",
-      "package": "@deepseek-ai/dsh-session-reference",
+      "package": "@kinetick-labs/kh-session-reference",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1408,7 +1408,7 @@
     },
     {
       "entryId": "file-reference-local",
-      "package": "@deepseek-ai/dsh-file-reference-local",
+      "package": "@kinetick-labs/kh-file-reference-local",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1424,7 +1424,7 @@
     },
     {
       "entryId": "session-stats",
-      "package": "@deepseek-ai/dsh-session-stats",
+      "package": "@kinetick-labs/kh-session-stats",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1440,7 +1440,7 @@
     },
     {
       "entryId": "session-turn-outline",
-      "package": "@deepseek-ai/dsh-session-turn-outline",
+      "package": "@kinetick-labs/kh-session-turn-outline",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1456,7 +1456,7 @@
     },
     {
       "entryId": "directory-picker",
-      "package": "@deepseek-ai/dsh-host-directory-picker-auto",
+      "package": "@kinetick-labs/kh-host-directory-picker-auto",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1472,7 +1472,7 @@
     },
     {
       "entryId": "plugin-inventory",
-      "package": "@deepseek-ai/dsh-host-plugin-inventory",
+      "package": "@kinetick-labs/kh-host-plugin-inventory",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1488,7 +1488,7 @@
     },
     {
       "entryId": "session-controller",
-      "package": "@deepseek-ai/dsh-api-session-controller",
+      "package": "@kinetick-labs/kh-api-session-controller",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1504,7 +1504,7 @@
     },
     {
       "entryId": "job-controller",
-      "package": "@deepseek-ai/dsh-api-job-controller",
+      "package": "@kinetick-labs/kh-api-job-controller",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1520,7 +1520,7 @@
     },
     {
       "entryId": "terminal-controller",
-      "package": "@deepseek-ai/dsh-api-terminal-controller",
+      "package": "@kinetick-labs/kh-api-terminal-controller",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1536,7 +1536,7 @@
     },
     {
       "entryId": "workspace-files",
-      "package": "@deepseek-ai/dsh-api-workspace-files",
+      "package": "@kinetick-labs/kh-api-workspace-files",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1552,7 +1552,7 @@
     },
     {
       "entryId": "schedule",
-      "package": "@deepseek-ai/dsh-schedule",
+      "package": "@kinetick-labs/kh-schedule",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1568,7 +1568,7 @@
     },
     {
       "entryId": "ui-settings-account",
-      "package": "@deepseek-ai/dsh-client-ui-settings-account",
+      "package": "@kinetick-labs/kh-client-ui-settings-account",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1600,7 +1600,7 @@
     },
     {
       "entryId": "settings-controller",
-      "package": "@deepseek-ai/dsh-api-settings-controller",
+      "package": "@kinetick-labs/kh-api-settings-controller",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1616,7 +1616,7 @@
     },
     {
       "entryId": "workspace-controller",
-      "package": "@deepseek-ai/dsh-api-workspace-controller",
+      "package": "@kinetick-labs/kh-api-workspace-controller",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1632,7 +1632,7 @@
     },
     {
       "entryId": "cordis-host-runner",
-      "package": "@deepseek-ai/dsh-cordis-host-runner",
+      "package": "@kinetick-labs/kh-cordis-host-runner",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1648,7 +1648,7 @@
     },
     {
       "entryId": "cordis-inspect-providers",
-      "package": "@deepseek-ai/dsh-tool-cordis",
+      "package": "@kinetick-labs/kh-tool-cordis",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1680,7 +1680,7 @@
     },
     {
       "entryId": "webserver",
-      "package": "@deepseek-ai/dsh-host-webserver",
+      "package": "@kinetick-labs/kh-host-webserver",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1712,7 +1712,7 @@
     },
     {
       "entryId": "harness-dev-context",
-      "package": "@deepseek-ai/dsh-harness-dev-context",
+      "package": "@kinetick-labs/kh-harness-dev-context",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1728,7 +1728,7 @@
     },
     {
       "entryId": "client-hmr",
-      "package": "@deepseek-ai/dsh-client-hmr",
+      "package": "@kinetick-labs/kh-client-hmr",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1744,7 +1744,7 @@
     },
     {
       "entryId": "modules",
-      "package": "@deepseek-ai/dsh-client-modules",
+      "package": "@kinetick-labs/kh-client-modules",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1760,7 +1760,7 @@
     },
     {
       "entryId": "connection",
-      "package": "@deepseek-ai/dsh-client-connection",
+      "package": "@kinetick-labs/kh-client-connection",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1776,7 +1776,7 @@
     },
     {
       "entryId": "file-upload",
-      "package": "@deepseek-ai/dsh-client-file-upload",
+      "package": "@kinetick-labs/kh-client-file-upload",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1792,7 +1792,7 @@
     },
     {
       "entryId": "api-remotes",
-      "package": "@deepseek-ai/dsh-api-remotes",
+      "package": "@kinetick-labs/kh-api-remotes",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1808,7 +1808,7 @@
     },
     {
       "entryId": "cordis-client-runner",
-      "package": "@deepseek-ai/dsh-cordis-client-runner",
+      "package": "@kinetick-labs/kh-cordis-client-runner",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1824,7 +1824,7 @@
     },
     {
       "entryId": "ui-theme",
-      "package": "@deepseek-ai/dsh-client-ui-theme",
+      "package": "@kinetick-labs/kh-client-ui-theme",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1840,7 +1840,7 @@
     },
     {
       "entryId": "locale",
-      "package": "@deepseek-ai/dsh-client-locale",
+      "package": "@kinetick-labs/kh-client-locale",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1856,7 +1856,7 @@
     },
     {
       "entryId": "shortcuts",
-      "package": "@deepseek-ai/dsh-client-shortcuts",
+      "package": "@kinetick-labs/kh-client-shortcuts",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1872,7 +1872,7 @@
     },
     {
       "entryId": "ui-shortcuts",
-      "package": "@deepseek-ai/dsh-client-ui-shortcuts",
+      "package": "@kinetick-labs/kh-client-ui-shortcuts",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1888,7 +1888,7 @@
     },
     {
       "entryId": "ui-layout",
-      "package": "@deepseek-ai/dsh-client-ui-layout",
+      "package": "@kinetick-labs/kh-client-ui-layout",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1904,7 +1904,7 @@
     },
     {
       "entryId": "ui-renderer",
-      "package": "@deepseek-ai/dsh-client-ui-renderer",
+      "package": "@kinetick-labs/kh-client-ui-renderer",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1920,7 +1920,7 @@
     },
     {
       "entryId": "ui-session",
-      "package": "@deepseek-ai/dsh-client-ui-session",
+      "package": "@kinetick-labs/kh-client-ui-session",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1936,7 +1936,7 @@
     },
     {
       "entryId": "resources",
-      "package": "@deepseek-ai/dsh-client-resources",
+      "package": "@kinetick-labs/kh-client-resources",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1952,7 +1952,7 @@
     },
     {
       "entryId": "ui-sidebar",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar",
+      "package": "@kinetick-labs/kh-client-ui-sidebar",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -1968,7 +1968,7 @@
     },
     {
       "entryId": "ui-sidebar-right",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar-right",
+      "package": "@kinetick-labs/kh-client-ui-sidebar-right",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2000,7 +2000,7 @@
     },
     {
       "entryId": "ui-sidebar-documentpreview",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+      "package": "@kinetick-labs/kh-client-ui-sidebar-documentpreview",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2016,7 +2016,7 @@
     },
     {
       "entryId": "ui-sidebar-browser",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar-browser",
+      "package": "@kinetick-labs/kh-client-ui-sidebar-browser",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2032,7 +2032,7 @@
     },
     {
       "entryId": "ui-sidebar-terminal",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar-terminal",
+      "package": "@kinetick-labs/kh-client-ui-sidebar-terminal",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2048,7 +2048,7 @@
     },
     {
       "entryId": "ui-sidebar-files",
-      "package": "@deepseek-ai/dsh-client-ui-sidebar-files",
+      "package": "@kinetick-labs/kh-client-ui-sidebar-files",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2064,7 +2064,7 @@
     },
     {
       "entryId": "ui-settings",
-      "package": "@deepseek-ai/dsh-client-ui-settings",
+      "package": "@kinetick-labs/kh-client-ui-settings",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2080,7 +2080,7 @@
     },
     {
       "entryId": "ui-settings-general",
-      "package": "@deepseek-ai/dsh-client-ui-settings-general",
+      "package": "@kinetick-labs/kh-client-ui-settings-general",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2096,7 +2096,7 @@
     },
     {
       "entryId": "ui-settings-models",
-      "package": "@deepseek-ai/dsh-client-ui-settings-models",
+      "package": "@kinetick-labs/kh-client-ui-settings-models",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2112,7 +2112,7 @@
     },
     {
       "entryId": "ui-plugin-manager",
-      "package": "@deepseek-ai/dsh-client-ui-plugin-manager",
+      "package": "@kinetick-labs/kh-client-ui-plugin-manager",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2128,7 +2128,7 @@
     },
     {
       "entryId": "ui-settings-plugin-inventory",
-      "package": "@deepseek-ai/dsh-client-ui-settings-plugin-inventory",
+      "package": "@kinetick-labs/kh-client-ui-settings-plugin-inventory",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2144,7 +2144,7 @@
     },
     {
       "entryId": "ui-conversation",
-      "package": "@deepseek-ai/dsh-client-ui-conversation",
+      "package": "@kinetick-labs/kh-client-ui-conversation",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2160,7 +2160,7 @@
     },
     {
       "entryId": "ui-approval",
-      "package": "@deepseek-ai/dsh-client-ui-approval",
+      "package": "@kinetick-labs/kh-client-ui-approval",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2176,7 +2176,7 @@
     },
     {
       "entryId": "ui-chat",
-      "package": "@deepseek-ai/dsh-client-ui-chat",
+      "package": "@kinetick-labs/kh-client-ui-chat",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2192,7 +2192,7 @@
     },
     {
       "entryId": "ui-brand-official",
-      "package": "@deepseek-ai/dsh-client-ui-brand-official",
+      "package": "@kinetick-labs/kh-client-ui-brand-official",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2208,7 +2208,7 @@
     },
     {
       "entryId": "ui-attachment",
-      "package": "@deepseek-ai/dsh-client-ui-attachment",
+      "package": "@kinetick-labs/kh-client-ui-attachment",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2224,7 +2224,7 @@
     },
     {
       "entryId": "ui-tool",
-      "package": "@deepseek-ai/dsh-client-ui-tool",
+      "package": "@kinetick-labs/kh-client-ui-tool",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2240,7 +2240,7 @@
     },
     {
       "entryId": "ui-cordis",
-      "package": "@deepseek-ai/dsh-client-ui-cordis",
+      "package": "@kinetick-labs/kh-client-ui-cordis",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2256,7 +2256,7 @@
     },
     {
       "entryId": "ui-deliverables",
-      "package": "@deepseek-ai/dsh-client-ui-deliverables",
+      "package": "@kinetick-labs/kh-client-ui-deliverables",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2272,7 +2272,7 @@
     },
     {
       "entryId": "workspace-changes",
-      "package": "@deepseek-ai/dsh-workspace-changes",
+      "package": "@kinetick-labs/kh-workspace-changes",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2288,7 +2288,7 @@
     },
     {
       "entryId": "ui-workspace",
-      "package": "@deepseek-ai/dsh-client-ui-workspace",
+      "package": "@kinetick-labs/kh-client-ui-workspace",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2304,7 +2304,7 @@
     },
     {
       "entryId": "ui-workflow-run",
-      "package": "@deepseek-ai/dsh-client-ui-workflow-run",
+      "package": "@kinetick-labs/kh-client-ui-workflow-run",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2320,7 +2320,7 @@
     },
     {
       "entryId": "ui-input-trigger",
-      "package": "@deepseek-ai/dsh-client-ui-input-trigger",
+      "package": "@kinetick-labs/kh-client-ui-input-trigger",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2336,7 +2336,7 @@
     },
     {
       "entryId": "ui-commands",
-      "package": "@deepseek-ai/dsh-client-ui-commands",
+      "package": "@kinetick-labs/kh-client-ui-commands",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2352,7 +2352,7 @@
     },
     {
       "entryId": "ui-skill",
-      "package": "@deepseek-ai/dsh-client-ui-skill",
+      "package": "@kinetick-labs/kh-client-ui-skill",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2368,7 +2368,7 @@
     },
     {
       "entryId": "ui-subagent",
-      "package": "@deepseek-ai/dsh-client-ui-subagent",
+      "package": "@kinetick-labs/kh-client-ui-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2384,7 +2384,7 @@
     },
     {
       "entryId": "ui-reference",
-      "package": "@deepseek-ai/dsh-client-ui-reference",
+      "package": "@kinetick-labs/kh-client-ui-reference",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2400,7 +2400,7 @@
     },
     {
       "entryId": "ui-secret-mask",
-      "package": "@deepseek-ai/dsh-client-ui-secret-mask",
+      "package": "@kinetick-labs/kh-client-ui-secret-mask",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2416,7 +2416,7 @@
     },
     {
       "entryId": "ui-jobs",
-      "package": "@deepseek-ai/dsh-client-ui-jobs",
+      "package": "@kinetick-labs/kh-client-ui-jobs",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2432,7 +2432,7 @@
     },
     {
       "entryId": "ui-schedule",
-      "package": "@deepseek-ai/dsh-client-ui-schedule",
+      "package": "@kinetick-labs/kh-client-ui-schedule",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2448,7 +2448,7 @@
     },
     {
       "entryId": "ui-goal",
-      "package": "@deepseek-ai/dsh-client-ui-goal",
+      "package": "@kinetick-labs/kh-client-ui-goal",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2464,7 +2464,7 @@
     },
     {
       "entryId": "ui-message-feedback",
-      "package": "@deepseek-ai/dsh-client-ui-message-feedback",
+      "package": "@kinetick-labs/kh-client-ui-message-feedback",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2480,7 +2480,7 @@
     },
     {
       "entryId": "ui-model-selection",
-      "package": "@deepseek-ai/dsh-client-ui-model-selection",
+      "package": "@kinetick-labs/kh-client-ui-model-selection",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2512,7 +2512,7 @@
     },
     {
       "entryId": "ui-permission",
-      "package": "@deepseek-ai/dsh-client-ui-permission-presets",
+      "package": "@kinetick-labs/kh-client-ui-permission-presets",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2528,7 +2528,7 @@
     },
     {
       "entryId": "ui-agent-preset",
-      "package": "@deepseek-ai/dsh-client-ui-agent-preset",
+      "package": "@kinetick-labs/kh-client-ui-agent-preset",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2544,7 +2544,7 @@
     },
     {
       "entryId": "entry-customization",
-      "package": "@deepseek-ai/dsh-client-ui-entry-customization",
+      "package": "@kinetick-labs/kh-client-ui-entry-customization",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2560,7 +2560,7 @@
     },
     {
       "entryId": "ui-settings-session-log",
-      "package": "@deepseek-ai/dsh-client-ui-settings-session-log",
+      "package": "@kinetick-labs/kh-client-ui-settings-session-log",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2576,7 +2576,7 @@
     },
     {
       "entryId": "ui-settings-plugins",
-      "package": "@deepseek-ai/dsh-client-ui-settings-plugins",
+      "package": "@kinetick-labs/kh-client-ui-settings-plugins",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2592,7 +2592,7 @@
     },
     {
       "entryId": "ui-settings-shell",
-      "package": "@deepseek-ai/dsh-client-ui-settings-shell",
+      "package": "@kinetick-labs/kh-client-ui-settings-shell",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2608,7 +2608,7 @@
     },
     {
       "entryId": "ui-settings-agent-loop",
-      "package": "@deepseek-ai/dsh-client-ui-settings-agent-loop",
+      "package": "@kinetick-labs/kh-client-ui-settings-agent-loop",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2624,7 +2624,7 @@
     },
     {
       "entryId": "ui-settings-subagent",
-      "package": "@deepseek-ai/dsh-client-ui-settings-subagent",
+      "package": "@kinetick-labs/kh-client-ui-settings-subagent",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2640,7 +2640,7 @@
     },
     {
       "entryId": "ui-settings-web-search",
-      "package": "@deepseek-ai/dsh-client-ui-settings-web-search",
+      "package": "@kinetick-labs/kh-client-ui-settings-web-search",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2656,7 +2656,7 @@
     },
     {
       "entryId": "ui-plan",
-      "package": "@deepseek-ai/dsh-client-ui-plan",
+      "package": "@kinetick-labs/kh-client-ui-plan",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2672,7 +2672,7 @@
     },
     {
       "entryId": "ui-user-questions",
-      "package": "@deepseek-ai/dsh-client-ui-user-questions",
+      "package": "@kinetick-labs/kh-client-ui-user-questions",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2688,7 +2688,7 @@
     },
     {
       "entryId": "ui-trajectory",
-      "package": "@deepseek-ai/dsh-client-ui-trajectory",
+      "package": "@kinetick-labs/kh-client-ui-trajectory",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2704,7 +2704,7 @@
     },
     {
       "entryId": "agent-preset-registry",
-      "package": "@deepseek-ai/dsh-agent-preset-registry",
+      "package": "@kinetick-labs/kh-agent-preset-registry",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2720,7 +2720,7 @@
     },
     {
       "entryId": "preset-standard",
-      "package": "@deepseek-ai/dsh-agent-preset",
+      "package": "@kinetick-labs/kh-agent-preset",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2736,7 +2736,7 @@
     },
     {
       "entryId": "preset-ptc",
-      "package": "@deepseek-ai/dsh-agent-preset",
+      "package": "@kinetick-labs/kh-agent-preset",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2752,7 +2752,7 @@
     },
     {
       "entryId": "preset-minimal",
-      "package": "@deepseek-ai/dsh-agent-preset",
+      "package": "@kinetick-labs/kh-agent-preset",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2768,7 +2768,7 @@
     },
     {
       "entryId": "preset-cordis",
-      "package": "@deepseek-ai/dsh-agent-preset",
+      "package": "@kinetick-labs/kh-agent-preset",
       "owner": "core",
       "bundle": "@kinetick-labs/kh-web-app",
       "kind": "core",
@@ -2784,9 +2784,9 @@
     },
     {
       "entryId": "speech-to-text",
-      "package": "@deepseek-ai/dsh-experimental-speech-to-text",
+      "package": "@kinetick-labs/kh-experimental-speech-to-text",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-voice-input-bundle",
+      "bundle": "@kinetick-labs/kh-experimental-voice-input-bundle",
       "kind": "plugin",
       "source": "official-optional-bundle",
       "label": {
@@ -2799,9 +2799,9 @@
     },
     {
       "entryId": "speech-to-text-sensevoice",
-      "package": "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice",
+      "package": "@kinetick-labs/kh-experimental-speech-to-text-sensevoice",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-voice-input-bundle",
+      "bundle": "@kinetick-labs/kh-experimental-voice-input-bundle",
       "kind": "plugin",
       "source": "official-optional-bundle",
       "label": {
@@ -2815,9 +2815,9 @@
     },
     {
       "entryId": "api-speech-to-text",
-      "package": "@deepseek-ai/dsh-experimental-api-speech-to-text",
+      "package": "@kinetick-labs/kh-experimental-api-speech-to-text",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-voice-input-bundle",
+      "bundle": "@kinetick-labs/kh-experimental-voice-input-bundle",
       "kind": "plugin",
       "source": "official-optional-bundle",
       "label": {
@@ -2830,9 +2830,9 @@
     },
     {
       "entryId": "ui-voice-input",
-      "package": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
+      "package": "@kinetick-labs/kh-experimental-client-ui-voice-input",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-voice-input-bundle",
+      "bundle": "@kinetick-labs/kh-experimental-voice-input-bundle",
       "kind": "plugin",
       "source": "official-optional-bundle",
       "label": {
@@ -2982,7 +2982,7 @@
     },
     {
       "entryId": "core-alias",
-      "package": "@deepseek-ai/dsh-sandbox-policy",
+      "package": "@kinetick-labs/kh-sandbox-policy",
       "owner": "installed",
       "bundle": "wave10-r7-bundle",
       "kind": "plugin",
@@ -3010,7 +3010,7 @@
     },
     {
       "entryId": "dsh-app-phone",
-      "package": "@deepseek-ai/dsh-mcp-client",
+      "package": "@kinetick-labs/kh-mcp-client",
       "owner": "overlay",
       "bundle": null,
       "kind": "overlay",
@@ -3101,9 +3101,9 @@
     },
     {
       "entryId": "optional-session-query-sqlite",
-      "package": "@deepseek-ai/dsh-session-query-sqlite",
+      "package": "@kinetick-labs/kh-session-query-sqlite",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-session-search",
+      "bundle": "@kinetick-labs/kh-experimental-session-search",
       "kind": "plugin",
       "source": "unverified",
       "label": {
@@ -3117,9 +3117,9 @@
     },
     {
       "entryId": "optional-tool-session-query",
-      "package": "@deepseek-ai/dsh-tool-session-query",
+      "package": "@kinetick-labs/kh-tool-session-query",
       "owner": "optional",
-      "bundle": "@deepseek-ai/dsh-experimental-session-search",
+      "bundle": "@kinetick-labs/kh-experimental-session-search",
       "kind": "plugin",
       "source": "official-optional-bundle",
       "label": {
@@ -3132,7 +3132,7 @@
     },
     {
       "entryId": "350ba167",
-      "package": "@deepseek-ai/dsh-host-directory-picker-browse",
+      "package": "@kinetick-labs/kh-host-directory-picker-browse",
       "owner": "overlay",
       "bundle": null,
       "kind": "overlay",
@@ -3145,7 +3145,7 @@
     },
     {
       "entryId": "9e61e23a",
-      "package": "@deepseek-ai/dsh-client-ui-directory-picker-browse",
+      "package": "@kinetick-labs/kh-client-ui-directory-picker-browse",
       "owner": "overlay",
       "bundle": null,
       "kind": "overlay",

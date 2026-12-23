@@ -86,7 +86,7 @@ void main() {
     final byId = {for (final e in listed) e.entryId: e};
     for (final id in _sensitive) {
       expect(byId[id]?.configurable, isTrue, reason: '$id would take a write');
-      expect(byId[id]?.package, startsWith('@deepseek-ai/'));
+      expect(byId[id]?.package, startsWith('@kinetick-labs/kh-'));
     }
     // What the list carries: nothing that says core or plugin.
     final keys = {for (final e in (_fixture('bridge_catalog_r13.json')! as Map)['entries'] as List) ...(e as Map).keys};
