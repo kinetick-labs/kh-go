@@ -1,5 +1,5 @@
 // A real bundled ACP factory starts only the local protocol fixture. Keys and
-// DSH_HOME are synthetic; receiving an env value is not proof of agy sign-in.
+// KH_HOME are synthetic; receiving an env value is not proof of agy sign-in.
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,8 +21,8 @@ const implementations = [
 function fixture(t, implementation, { discardTokens = false } = {}) {
   const [, Hub, commandsOf, runCommand, vendor] = implementation;
   const root = mkdtempSync(join(tmpdir(), 'agy-api-keys-'));
-  const saved = { DSH_HOME: process.env.DSH_HOME, GEMINI_API_KEY: process.env.GEMINI_API_KEY };
-  process.env.DSH_HOME = join(root, 'dsh');
+  const saved = { KH_HOME: process.env.KH_HOME, GEMINI_API_KEY: process.env.GEMINI_API_KEY };
+  process.env.KH_HOME = join(root, 'dsh');
   process.env.GEMINI_API_KEY = PARENT_KEY;
   const dataRoot = join(root, 'agents');
   const dir = join(dataRoot, 'backends', 'acp-agy');

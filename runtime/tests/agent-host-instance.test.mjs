@@ -18,7 +18,7 @@ async function directory(t) {
   const root = await mkdtemp(join(tmpdir(), 'agent-host-instance-'));
   const dataRoot = join(root, 'data'), home = join(root, 'host');
   await mkdir(dataRoot);
-  const hosts = [], env = { ...process.env, DSH_HOME: join(root, 'missing-dsh'), DSH_GO_HOST_HOME: home };
+  const hosts = [], env = { ...process.env, KH_HOME: join(root, 'missing-dsh'), DSH_GO_HOST_HOME: home };
   const runFrom = (from, command, ...args) => new Promise(resolve => {
     execFile(process.execPath, [join(from, 'bin', 'dsh-go-agents.js'), command, '--data', dataRoot, ...args], { timeout: 60_000, env },
       (failure, stdout, stderr) => resolve({ code: failure ? failure.code : 0, stdout: stdout.trim(), stderr }));

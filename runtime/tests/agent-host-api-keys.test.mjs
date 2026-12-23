@@ -13,9 +13,9 @@ const KEY = 'sk-test-0000000000000000wxyz';
 
 function fixture(t, { realCodex = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'agent-api-keys-'));
-  const names = ['HOME', 'USERPROFILE', 'DSH_HOME', 'CODEX_HOME', 'CODEX_EXECUTABLE', 'OPENAI_API_KEY', 'CODEX_API_KEY'];
+  const names = ['HOME', 'USERPROFILE', 'KH_HOME', 'CODEX_HOME', 'CODEX_EXECUTABLE', 'OPENAI_API_KEY', 'CODEX_API_KEY'];
   const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
-  Object.assign(process.env, { HOME: join(root, 'home'), USERPROFILE: join(root, 'home'), DSH_HOME: join(root, 'dsh'), CODEX_HOME: join(root, 'codex') });
+  Object.assign(process.env, { HOME: join(root, 'home'), USERPROFILE: join(root, 'home'), KH_HOME: join(root, 'dsh'), CODEX_HOME: join(root, 'codex') });
   delete process.env.OPENAI_API_KEY;
   delete process.env.CODEX_API_KEY;
   if (realCodex) {
@@ -87,7 +87,7 @@ test('a Claude Code key becomes the active channel the backend reads, and only i
   // What the Claude backend resolves at spawn: the active channel and its token.
   const tokens = vendor.fileChannelTokens();
   assert.equal(tokens.read(channels.channels[0].tokenRef), KEY);
-  if (process.platform !== 'win32') assert.equal(statSync(join(process.env.DSH_HOME, '.credentials.yaml')).mode & 0o777, 0o600);
+  if (process.platform !== 'win32') assert.equal(statSync(join(process.env.KH_HOME, '.credentials.yaml')).mode & 0o777, 0o600);
   // The account's remembered model does not follow the session onto the relay.
   assert.deepEqual(f.prefs('claude'), { effort: 'high' });
   assert.deepEqual((await f.row('claude')).apiKey, { id: 'deepseek', name: 'DeepSeek' });
@@ -127,9 +127,9 @@ test('the real Codex detection takes the key as its credential, and drops it bac
 
 test('removing a key erases its token and nothing another channel stored', async t => {
   const f = fixture(t);
-  mkdirSync(process.env.DSH_HOME, { recursive: true });
+  mkdirSync(process.env.KH_HOME, { recursive: true });
   // dsh-TUI's own Claude channel of the same name shares the credential store.
-  writeFileSync(join(process.env.DSH_HOME, '.credentials.yaml'), 'refs:\n  CHANNEL_KIMI_TOKEN: tui-token\n');
+  writeFileSync(join(process.env.KH_HOME, '.credentials.yaml'), 'refs:\n  CHANNEL_KIMI_TOKEN: tui-token\n');
   await f.run({ op: 'api-key-save', backend: 'claude', name: 'Kimi', baseUrl: 'https://api.moonshot.cn/anthropic', key: KEY });
   await f.run({ op: 'api-key-save', backend: 'claude', name: 'api.example.com', baseUrl: 'https://api.example.com', key: 'sk-other-key-1234' });
   assert.equal(f.channels('claude').channels[1].baseUrl, 'https://api.example.com');

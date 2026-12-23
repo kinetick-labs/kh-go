@@ -131,7 +131,7 @@ for (const signal of ['SIGTERM', 'SIGINT']) test(`serve prints a login URL and c
 }, async t => {
   const dataRoot = await mkdtemp(join(tmpdir(), 'agent-host-serve-'));
   const child = spawn(process.execPath, [cli, 'serve', '--host', '127.0.0.1', '--port', '0', '--data', dataRoot], {
-    env: { ...process.env, DSH_HOME: join(dataRoot, 'missing-dsh') },
+    env: { ...process.env, KH_HOME: join(dataRoot, 'missing-dsh') },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const closed = once(child, 'close');

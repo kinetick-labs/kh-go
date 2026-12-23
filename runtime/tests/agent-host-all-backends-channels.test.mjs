@@ -147,7 +147,7 @@ function fixture(t, { realAcp = false, gatewayOpts } = {}) {
   if (process.platform === 'win32') writeFileSync(join(bin, 'pi.cmd'), '@exit /b 95\r\n');
   else symlinkSync(join(pkg, 'dist', 'bundle', 'cli.js'), join(bin, 'pi'));
 
-  const envNames = ['PATH', 'HOME', 'USERPROFILE', 'DSH_HOME', 'CODEX_HOME', 'PI_CODING_AGENT_DIR', 'XDG_DATA_HOME',
+  const envNames = ['PATH', 'HOME', 'USERPROFILE', 'KH_HOME', 'CODEX_HOME', 'PI_CODING_AGENT_DIR', 'XDG_DATA_HOME',
     'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENAI_USE_VERTEXAI',
     'GOOGLE_GEMINI_BASE_URL', 'LOCALAPPDATA'];
   const saved = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
@@ -155,7 +155,7 @@ function fixture(t, { realAcp = false, gatewayOpts } = {}) {
     PATH: bin,
     HOME: home,
     USERPROFILE: home,
-    DSH_HOME: join(root, 'dsh'),
+    KH_HOME: join(root, 'dsh'),
     CODEX_HOME: codexHome,
     PI_CODING_AGENT_DIR: piDir,
     XDG_DATA_HOME: xdgData,
@@ -621,7 +621,7 @@ test('Claude 6-slot model mapping, custom headers, stale row/token cleanup, data
   assert.equal(refreshed.baseUrl, 'http://127.0.0.1:54321/gw/claude');
   assert.equal(f.token(refreshed.tokenRef), 'newloopbacktoken9876543210fedcba');
 
-  // 4. Two hubs with different dataRoots sharing DSH_HOME/.credentials.yaml do not collide.
+  // 4. Two hubs with different dataRoots sharing KH_HOME/.credentials.yaml do not collide.
   const otherRoot = join(f.root, 'other-agents');
   const otherHub = f.makeHub(otherRoot);
   await f.run({ op: 'channel-save', name: 'Claude Slots', endpoints: { anthropic: 'https://other.example.com' }, key: KEY_B }, otherHub);
@@ -814,7 +814,7 @@ test('P2-6 & P2-7 regressions: missing-key channel refuses activation cleanly, a
     key: KEY_A,
   });
   // Wipe all tokens in .credentials.yaml to simulate missing credential (hasKey: false).
-  writeFileSync(join(process.env.DSH_HOME, '.credentials.yaml'), 'refs: {}\n');
+  writeFileSync(join(process.env.KH_HOME, '.credentials.yaml'), 'refs: {}\n');
   const listed = (await f.run({ op: 'channels' })).result.channels.find(c => c.id === 'lost-key');
   assert.equal(listed.hasKey, false);
 
