@@ -41,7 +41,8 @@ PY=(python3 -I "$HERE/lib/rtbuild.py")
 # ---- pinned inputs (override via environment; pinned hashes then must be updated too) ----
 RUNTIME_REVISION="${RUNTIME_REVISION:-r18}"  # Kinetick Harness 0.2.3-alpha.5 and Node 24.22.3
 KH_VERSION="${KH_VERSION:-0.2.3-alpha.5}"
-DSH_VERSION="${DSH_VERSION:-0.3.0-rc.2}"  # legacy lock retained for patch and input-store consumers
+# Legacy lock retained for patch and input-store consumers.
+DSH_VERSION="${DSH_VERSION:-0.3.0-rc.2}"
 KH_CHECKOUT="${KH_CHECKOUT:-/opt/data/work/kinetick-harness}"
 KH_NODE_API_HEADERS="${KH_NODE_API_HEADERS:-/opt/data/napi-headers/node-v26.5.1/include/node}"
 NODE_VERSION="${NODE_VERSION:-24.22.3}"
