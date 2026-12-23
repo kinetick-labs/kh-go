@@ -177,7 +177,7 @@ class RootControllerTest {
         val web = File(rootfs, "root/.kh/profiles/web").apply { mkdirs() }
         val bundles = if (enabled) """["$pkg"]""" else """["@kinetick-labs/kh-base"]"""
         val deps = if (enabled) """{"$pkg":"0.1.0"}""" else "{}"
-        File(web, "package.json").writeText("""{"name":"web","dsh":{"profile":{"bundles":$bundles}},"dependencies":$deps}""")
+        File(web, "package.json").writeText("""{"name":"web","kh":{"profile":{"bundles":$bundles}},"dependencies":$deps}""")
         if (enabled) {
             val mod = File(web, "node_modules/$pkg").apply { mkdirs() }
             File(mod, "package.json").writeText(

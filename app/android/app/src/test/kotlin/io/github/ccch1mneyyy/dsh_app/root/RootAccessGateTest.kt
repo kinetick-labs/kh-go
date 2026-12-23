@@ -25,7 +25,7 @@ class RootAccessGateTest {
         val bundlesJson = bundles.joinToString(",") { "\"$it\"" }
         val depsJson = deps.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }
         File(web, "package.json").writeText(
-            """{"name":"web","dsh":{"profile":{"bundles":[$bundlesJson]}},"dependencies":{$depsJson}}""",
+            """{"name":"web","kh":{"profile":{"bundles":[$bundlesJson]}},"dependencies":{$depsJson}}""",
         )
     }
 

@@ -14,7 +14,7 @@ class LastKnownGoodReadTest {
     private val dir = LastKnownGood.webDir(root).apply { mkdirs() }
     private val pluginName = "@sample/plugin"
     private val config = File(dir, "package.json").apply {
-        writeText("""{"dependencies":{"$pluginName":"*"},"dsh":{"profile":{"bundles":["core","$pluginName"]}}}""")
+        writeText("""{"dependencies":{"$pluginName":"*"},"kh":{"profile":{"bundles":["core","$pluginName"]}}}""")
     }
     private val pkg = File(dir, "node_modules/$pluginName/package.json").apply { parentFile.mkdirs() }
     private val store = TawcrootLinks.storeOf(root)

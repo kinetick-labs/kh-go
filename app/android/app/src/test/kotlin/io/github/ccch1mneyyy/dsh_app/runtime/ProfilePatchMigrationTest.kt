@@ -208,7 +208,7 @@ class ProfilePatchMigrationTest {
                     "dshmarket": "1.80.0",
                     "@kinetick-labs/kh-subagent-codex": "0.2.2-rc.1"
                   },
-                  "dsh": {
+                  "kh": {
                     "profile": {
                       "bundles": [
                         "@kinetick-labs/kh-base",

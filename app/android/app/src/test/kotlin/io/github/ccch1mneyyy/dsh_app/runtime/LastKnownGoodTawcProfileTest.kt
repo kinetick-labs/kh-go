@@ -13,7 +13,7 @@ class LastKnownGoodTawcProfileTest {
     private val root = File(base, "rootfs").apply { mkdirs() }
     private val dir = LastKnownGood.webDir(root).apply { mkdirs() }
     private val config = File(dir, "package.json").apply {
-        writeText("""{"dependencies":{},"dsh":{"profile":{"bundles":["core"]}}}""")
+        writeText("""{"dependencies":{},"kh":{"profile":{"bundles":["core"]}}}""")
     }
     private val goodPatch = "- id: fixture\n  config:\n    value: kept\n"
     private val patch = File(dir, "cordis.patch.yml").apply { writeText(goodPatch) }
