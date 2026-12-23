@@ -500,6 +500,25 @@ jobs:
           mkdir "$pnpm_prefix"
           cp "runtime/locks/pnpm-$pnpm_version/package.json" "runtime/locks/pnpm-$pnpm_version/package-lock.json" "$pnpm_prefix/"
           npm ci --prefix "$pnpm_prefix" --ignore-scripts --no-audit --no-fund
+      - name: Checkout Kinetick Harness for the KH runtime prefix
+        uses: actions/checkout@3d3c42e5aac5ba805825da82d491c4babbbce0c15c1 # v7
+        with:
+          repository: kinetick-labs/KinetickHarness
+          path: kinetick-harness
+          persist-credentials: false
+      - name: Build the KH runtime prefix
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.28.5 --activate
+          kh="$GITHUB_WORKSPACE/kinetick-harness"
+          cd "$kh"
+          pnpm install --frozen-lockfile
+          pnpm run build:artifacts
+          export KH_NODE_API_HEADERS="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
+          prefix="$RUNNER_TEMP/kh"
+          pnpm --filter kh-python-runtime-closure deploy --prod --config.allow-unused-patches=true --config.node-linker=hoisted "$prefix"
+          cp -a "$prefix/node_modules/@kinetick-labs/kh/lib" "$prefix/lib"
+          cp "$prefix/node_modules/@kinetick-labs/kh/package.json" "$prefix/package.json"
       # Save before tests: some tests deliberately modify their disposable prefix.
       - name: Save the prepared prefixes
         if: steps.runtime-prefixes.outputs.cache-hit != 'true' && !startsWith(runner.name, 'dshgo-arch')
@@ -529,6 +548,11 @@ jobs:
           {
             echo "DSH_PREFIX=$prefix"
             echo "DSH_TEST_PREFIX=$prefix"
+            echo "KH_PREFIX=$RUNNER_TEMP/kh"
+            echo "KH_TEST_PREFIX=$RUNNER_TEMP/kh"
+            echo "KH_CHECKOUT=$GITHUB_WORKSPACE/kinetick-harness"
+            kh_node_headers="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
+            echo "KH_NODE_API_HEADERS=$kh_node_headers"
             echo "COMPANION_TASK_HARNESS=$companion_task_harness"
             echo "COMPANION_TASK_STORAGE_HARNESS=$companion_task_storage_harness"
             echo "DSH_COMPANION_TASK_IO_ROOT=$RUNNER_TEMP"
