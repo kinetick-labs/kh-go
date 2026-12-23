@@ -536,6 +536,8 @@ jobs:
       - name: Export the runtime test paths
         run: |
           prefix="$RUNNER_TEMP/dsh"
+          kh_prefix="$RUNNER_TEMP/kh"
+          cp -a -n "$prefix/node_modules/." "$kh_prefix/node_modules/"
           pnpm_prefix="$RUNNER_TEMP/pnpm"
           companion_task_harness="$RUNNER_TEMP/companion-task-source"
           companion_task_storage_harness="$RUNNER_TEMP/companion-task-storage"
@@ -547,10 +549,10 @@ jobs:
           # rest from it; tests load the bridge from the repo, so give it the same parent.
           ln -sfn "$prefix/node_modules" runtime/bridge/node_modules
           {
-            echo "DSH_PREFIX=$prefix"
-            echo "DSH_TEST_PREFIX=$prefix"
-            echo "KH_PREFIX=$RUNNER_TEMP/kh"
-            echo "KH_TEST_PREFIX=$RUNNER_TEMP/kh"
+            echo "DSH_PREFIX=$kh_prefix"
+            echo "DSH_TEST_PREFIX=$kh_prefix"
+            echo "KH_PREFIX=$kh_prefix"
+            echo "KH_TEST_PREFIX=$kh_prefix"
             echo "KH_CHECKOUT=$GITHUB_WORKSPACE/kinetick-harness"
             kh_node_headers="$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')"
             echo "KH_NODE_API_HEADERS=$kh_node_headers"
