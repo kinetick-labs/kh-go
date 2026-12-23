@@ -535,6 +535,7 @@ jobs:
           rm -rf "$prefix/node_modules/@earendil-works/pi-ai" "$prefix/node_modules/@deepseek-ai/cordis"
           pi_ai=$(printf '%s\n' "$kh"/node_modules/.pnpm/@earendil-works+pi-ai@1.10.0_patch_hash=ea28b0076c337ea67a1d01770a0b0721856143f595eb6ce*/node_modules/@earendil-works/pi-ai | head -1)
           cp -a "$pi_ai" "$prefix/node_modules/@earendil-works/"
+          patch -p1 -d "$prefix" < runtime/patches/pi-ai.diff
           cp -a "$kh/vendor/cordis" "$prefix/node_modules/@deepseek-ai/"
       # Save before tests: some tests deliberately modify their disposable prefix.
       - name: Save the prepared prefixes
