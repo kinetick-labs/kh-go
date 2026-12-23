@@ -114,7 +114,7 @@ def main():
         assert planned.returncode == 0, planned.stderr
         selection = json.loads((plan / 'selection.json').read_text())
         assert selection['actual'] == 'direct' and selection['fallbackReason'] is None, selection
-        assert (root / 'root/.dsh-go-direct-path-alias').read_text() == 'v1\n' + str(root) + '\n'
+        assert (root / 'root/.kh-go-direct-path-alias').read_text() == 'v1\n' + str(root) + '\n'
         result['physicalAliasPersistedWithHome'] = True
         argv = nul(plan / 'argv.nul')
         environment = dict(item.split('=', 1) for item in nul(plan / 'env.nul'))

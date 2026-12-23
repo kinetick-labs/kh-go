@@ -122,7 +122,7 @@ object DirectLaunch {
         return "$path:$path"
     }
 
-    private const val ALIAS_MARKER = ".dsh-go-direct-path-alias"
+    private const val ALIAS_MARKER = ".kh-go-direct-path-alias"
 
     private fun hasGeneratedConfig(rootfs: File): Boolean =
         listOf("opt", "opt/kh-app", OWNED).all {
