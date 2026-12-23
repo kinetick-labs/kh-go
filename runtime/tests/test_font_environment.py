@@ -23,7 +23,7 @@ class FontEnvironment(unittest.TestCase):
         return subprocess.check_output(argv[begin:end] + list(extra) + ['/bin/sh', '-c', PRINT_ENV], text=True)
 
     def profile_value(self, extra=()):
-        profile = rtbuild.overlay_entries({})['etc/profile.d/dsh-app.sh'].read()
+        profile = rtbuild.overlay_entries({})['etc/profile.d/kh-app.sh'].read()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'profile.sh'
             path.write_bytes(profile)

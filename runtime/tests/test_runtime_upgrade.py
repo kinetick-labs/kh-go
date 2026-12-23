@@ -65,17 +65,17 @@ class RuntimeUpgradePackaging(unittest.TestCase):
             (pnpm / 'pnpm.mjs').write_text('pnpm fixture')
             (pnpm / 'pnpx.mjs').write_text('pnpx fixture')
             versions = dict(runtimeVersion='test-engine', abi='arm64-v8a', ubuntuVersion='24.04.5',
-                            nodeVersion='24', dshVersion='test', pnpmVersion='11', prootVersion='5',
+                            nodeVersion='24', khVersion='test', pnpmVersion='11', prootVersion='5',
                             tallocVersion='2', androidShmemVersion='0')
             out, report = root / 'rootfs.tar.gz', root / 'report.json'
             subprocess.run([sys.executable, '-I', str(HERE / 'lib/rtbuild.py'), 'assemble',
                             '--abi', 'arm64-v8a', '--base', str(base), '--node', str(node),
-                            '--python', str(python), '--dsh-prefix', str(root / 'dsh'),
+                            '--python', str(python), '--kh-prefix', str(root / 'dsh'),
                             '--pnpm-prefix', str(root / 'pnpm'), '--runtime-info', json.dumps(versions),
                             '--out', str(out), '--report', str(report), '--compress', 'gz'], check=True,
                            capture_output=True, text=True)
             with tarfile.open(out, 'r:gz') as tar:
-                archived = json.load(tar.extractfile('etc/dsh-app/runtime.json'))
+                archived = json.load(tar.extractfile('etc/kh-app/runtime.json'))
                 names = set(tar.getnames())
                 self.assertTrue(set(rtbuild.ENGINE_PATHS) <= names)
             jni, manifest = root / 'jni.json', root / 'manifest.json'
