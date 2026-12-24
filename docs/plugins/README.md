@@ -46,4 +46,4 @@ dsh-go 的原生界面可以显示 DSH 插件的内容：工具结果画成卡�
 
 规格原文：[`docs/design/native-plugins-protocol.md`](../design/native-plugins-protocol.md)（协议）、[`docs/design/native-plugins-views.md`](../design/native-plugins-views.md)（视图）。
 
-想让 App 里有自己的**像素宠物**或 **Live2D 伙伴**？那不属于插件，是 App 内容：[宠物包](../pets/README.md) · [Live2D 伙伴](../live2d/README.md)。
+想让 App 里有自己的**像素宠物**？那不属于插件，是 App 内容：[宠物包](../pets/README.md)。酒馆角色的 Live2D 包见 [Live2D](../live2d/README.md)。

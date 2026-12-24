@@ -17,15 +17,15 @@
 ```mermaid
 flowchart TB
     subgraph Shared["Flutter 共享层 (app/lib + packages/)"]
-        Entry["启动与三模式外壳: main.dart -> app.dart -> RootGate -> ModeHome/ModeLaunch (工作 / 伙伴 / 酒馆)"]
+        Entry["启动与双模式外壳: main.dart -> app.dart -> RootGate -> ModeHome/ModeLaunch (工作 / 酒馆)"]
         UI["界面层: app/lib/ui/ (按功能域分目录) · app/lib/ui/fx/ 着色器动效 · app/lib/ui/theme/ 设计系统"]
-        Domain["状态与领域层: state/ · companion/ · tavern/ · plugins/ · speech/ · whale_island/ · ui_config/"]
+        Domain["状态与领域层: state/ · tavern/ · plugins/ · speech/ · whale_island/ · ui_config/"]
         Pkgs["纯 Dart 包: dsh_client (RPC/Mux/Transcript) · dsh_remote (SSH/Relay/WebRTC/Noise) · dsh_tavern · dartssh2"]
         Entry --> UI --> Domain --> Pkgs
     end
 
     subgraph Channels["平台通道边界 (dsh/* MethodChannel / EventChannel，按平台能力降级)"]
-        Ch["runtime · phone · speech/voice · companion* · files/media · notify · pet_overlay · islands · links/share · update · guest/ohos*"]
+        Ch["runtime · phone · speech/voice · files/media · notify · pet_overlay · islands · links/share · update · guest/ohos*"]
     end
 
     subgraph Hosts["三端原生宿主"]
@@ -36,7 +36,7 @@ flowchart TB
 
     subgraph Runtime["DSH 引擎运行时 (本机 127.0.0.1 或远程 Host)"]
         DSH["上游 DSH 引擎 (runtime/locks) + runtime/patches/ (series + pins.json targetSets)"]
-        Bridge["dsh-go-bridge (/dsh-go/v1/*): 插件协议 · 配置 · 安全删会话 · 伙伴 · 语音 · 用量"]
+        Bridge["dsh-go-bridge (/dsh-go/v1/*): 插件协议 · 配置 · 安全删会话 · 语音 · 用量"]
         Media["dsh-media (runtime/media/dsh-media/): 捆绑媒体生成插件"]
         DSH --- Bridge
         DSH --- Media
@@ -66,7 +66,7 @@ flowchart TB
 | **宿主入口** | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt`（单例引擎与插件注册）+ `MainActivity.kt` | `app/ios/Runner/AppDelegate.swift` + `app/ios/Runner/DshPlugin.swift` | `app/ohos/entry/src/main/ets/entryability/EntryAbility.ets` |
 | **本机引擎** | PRoot / direct / tawcroot 运行 Ubuntu rootfs + Node（`runtime/build-runtime.sh`） | 同进程 NodeMobile（`--jitless`）+ `tooling/ios/specialize-runtime.py`；可选 `DshGuest.framework`（iSH Linux） | 同进程 N-API `libdsh_host.so` → `libnode.so`（`--jitless`）+ `runtime/ohos/process/` 虚拟进程；可选 TinyEMU Linux |
 | **手机操控** | `PhoneGuest.kt` 注入 MCP → `PhoneCore`/`SafetyGate` → `a11y/`（无障碍+OCR）/ `background/`（Shizuku/ADB）/ `shell/` | `runtime/ios/phone/` → `IOSPhoneBridge`/`IOSPhoneTaskConsent` → CoreDevice / 签名 `PhoneRunner/`（XCTest）；内置浏览器与系统工具 | `app/ohos/entry/src/main/ets/phone/` 系统操作（应用/系统页/提醒/剪贴板），无跨 App 读屏与悬浮窗 |
-| **系统外设与更新** | 悬浮桌宠、桌面小组件、通知监听、常驻保活、APK 自更新（`dsh/update`） | WidgetKit 伙伴卡/灵动岛、可选宠物 PiP、Siri 快捷指令；无 APK 式自更新 | `CompanionFormAbility` 桌面卡片、HMS 分享、系统流式字幕；Dart AOT 由 macOS Actions 编译，Linux 打 HAP |
+| **系统外设与更新** | 悬浮桌宠、桌面小组件、通知监听、常驻保活、APK 自更新（`dsh/update`） | WidgetKit 灵动岛、可选宠物 PiP、Siri 快捷指令；无 APK 式自更新 | HMS 分享、系统流式字幕；Dart AOT 由 macOS Actions 编译，Linux 打 HAP |
 | **权威参考** | `app/android/app/build.gradle.kts` | [`app/ios/README.md`](../app/ios/README.md)、[`tooling/ios/CHANNEL_COVERAGE.md`](../tooling/ios/CHANNEL_COVERAGE.md) | [`app/ohos/README.md`](../app/ohos/README.md)、[`docs/design/harmonyos/README.md`](design/harmonyos/README.md) |
 
 > 工具链版本以事实源为准：Flutter/Node/Gradle 见 `.github/workflows/ci.yml`，Dart SDK 见 `app/pubspec.yaml`，Riverpod 全手写 `Notifier`/`AsyncNotifier`（无 codegen），OHOS Node 版本见 `runtime/ohos/node-version.json`，上游 DSH 版本见 `runtime/build-runtime.sh` 与 `runtime/locks/`。
@@ -109,15 +109,15 @@ flowchart TB
 app/lib/main.dart (帧探针 -> 并行加载语言/LaunchController/LocalPaths -> Feel.load -> 注册许可与 tavernPageLink -> 唯一 ProviderScope)
   -> app/lib/app.dart (唯一 MaterialApp; _themesFor 缓存 7 键; 首帧后预热 DistortionWave/MetalShader)
   -> app/lib/ui/shell/root_gate.dart (initialOnboardingStep() 单一判据: 本机并行解压 / 远程主机 / 酒馆零运行时)
-  -> app/lib/ui/web/mode_home.dart + app/lib/ui/modes/mode_switch.dart (ModeLaunch 三模式: 工作 / 伙伴 / 酒馆)
+  -> app/lib/ui/web/mode_home.dart + app/lib/ui/modes/mode_switch.dart (ModeLaunch 双模式: 工作 / 酒馆)
        ├─ 工作默认首页: HomeShell (ChatScreen + SessionsDrawer + QuickPanel + SystemEntryHost/LinkHost) 或 WebHome (官方 Web)
-       └─ 伙伴 / 酒馆: 通过 DistortionWaveRoute 推在首页之上，返回总是落回工作首页
+       └─ 酒馆: 通过 DistortionWaveRoute 推在首页之上，返回总是落回工作首页
 ```
 
 - 路由为分散式（页面自行 `Navigator.of(context).push`，转场走 `app/lib/ui/theme/page_transitions.dart`），仅深链（`app/lib/links/page_links.dart`）、设置索引（`app/lib/ui/settings/index/spots.dart`）和功能目录（`app/lib/ui/features/feature_catalog.dart`）有集中表。
 - **平台通道按域分组**（完整覆盖与未实现降级见 `tooling/ios/CHANNEL_COVERAGE.md` 和 `app/ohos/README.md`）：
-  - **核心跨端**：`dsh/runtime`（+ `/events`）、`dsh/app`、`dsh/files`、`dsh/media`、`dsh/native-files`、`dsh/native-media`（+ `/events`）、`dsh/notify`（+ `/actions`、`/taps`）、`dsh/links`、`dsh/share`、`dsh/shortcuts`、`dsh/launch`、`dsh/launch_clip`、`dsh/launcher_icon`、`dsh/islands`、`dsh/performance`（+ `/events`）、`dsh/diagnostics`、`dsh/usage`、`dsh/voice`（+ `/events`）、`dsh/speech`、`dsh/companion_voice`、`dsh/companion_widget`。
-  - **Android 专有/特权**：`dsh/phone`（+ `/events`、`/preview`、`/operator`、`/trace`）、`dsh/update`、`dsh/root`（+ `/events`，插件门控 Root：门控状态、审批策略与 UID 0 PTY）、`dsh/pet_overlay`（iOS 仅支持 PiP 子集）、`dsh/dynamic_color`、`dsh/companion`、`dsh/companion/always_on`、`dsh/companion_embeddings`、`dsh/companion_maps`、`dsh/companion_reminders`、`dsh/companion_screen/state`、`dsh/feel`（iOS 亦有）、`dsh/media_video`（OHOS 亦有）、`dsh/picture_shortcut`（OHOS 亦有）、`dsh/web-files`（OHOS 亦有），以及 `io.github.ccch1mneyyy.dsh_app/remote_background`。
+  - **核心跨端**：`dsh/runtime`（+ `/events`）、`dsh/app`、`dsh/files`、`dsh/media`、`dsh/native-files`、`dsh/native-media`（+ `/events`）、`dsh/notify`（+ `/actions`、`/taps`）、`dsh/links`、`dsh/share`、`dsh/shortcuts`、`dsh/launch`、`dsh/launch_clip`、`dsh/launcher_icon`、`dsh/islands`、`dsh/performance`（+ `/events`）、`dsh/diagnostics`、`dsh/usage`、`dsh/voice`（+ `/events`）、`dsh/speech`、`dsh/companion_voice`。
+  - **Android 专有/特权**：`dsh/phone`（+ `/events`、`/preview`、`/operator`、`/trace`）、`dsh/update`、`dsh/root`（+ `/events`，插件门控 Root：门控状态、审批策略与 UID 0 PTY）、`dsh/pet_overlay`（iOS 仅支持 PiP 子集）、`dsh/dynamic_color`、`dsh/feel`（iOS 亦有）、`dsh/media_video`（OHOS 亦有）、`dsh/picture_shortcut`（OHOS 亦有）、`dsh/web-files`（OHOS 亦有），以及 `io.github.ccch1mneyyy.dsh_app/remote_background`。
   - **iOS 专有**：`dsh/guest`（+ `/events`）、`dsh/phone_link`（+ `/events`）、`dsh/startup`（以及 `dsh/phone` 子集）。
   - **HarmonyOS 专有**：`dsh/attachment-files`、`dsh/authorized-workspaces`、`dsh/paste`、`dsh/secrets`、`dsh/streaming_asr`。
 
@@ -150,7 +150,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
    - iOS：`runtime/ios/phone/`（+ `browser/`、`system/`）→ `IOSPhoneBridge`/`IOSPhoneRunner` + `IOSPhoneTaskConsent`（首次前台授权最长 30 分钟；离屏尝试 iOS 26 `ContinuedRun`）→ CoreDevice 或签名独立 `PhoneRunner/`（XCTest）。
    - HarmonyOS：`app/ohos/entry/src/main/ets/phone/` 系统操作（应用/系统页/提醒/剪贴板），无跨 App 读屏。
    - Android caller 扩展按运行时 manifest 的 `dsh-mcp-client.diff`（兼容旧 caller 补丁名）启用，再与 MCP 服务端协商。工具批次捕获 Agent/turn，PTC 嵌套调用保留父目标和取消信号；仅未确认的 run-end 请求可重试，已接纳工具调用不重放。对应 `runtime/tests/phone-caller-context.test.mjs`、`runtime/tests/phone-caller-batch.mjs`。
-4. **伙伴 / 门廊社交 / 鲸屿流**：`app/lib/ui/companion/` + `app/lib/ui/whale_island/` → `app/lib/state/companion_agent_state.dart` + `app/lib/companion/`（代理、记忆/本地 ONNX 向量、通知留意、常驻、提醒、地图、屏幕观察、`social/` 门廊串门）+ `app/lib/whale_island/`（3D 盒庭离线本地服务）↔ Bridge `/dsh-go/v1/companion/*`（状态/事件/记忆/召回/signals/tasks/prompt-context/restore-model/phone-memory/screen-lines/usage/session-tools/auxiliary/lookup）↔ `services/share-worker`（`/api/fish/v1/*` 盲信箱、`/f` 配对页、`/api/ocean/v1/pulse` 海洋脉冲、`/api/island/*` 鲸屿认领）↔ 三端桌面卡片/小组件。
+4. **鲸屿 3D 盒庭流**：`app/lib/ui/whale_island/` → `app/lib/whale_island/`（3D 盒庭离线本地服务）↔ `services/share-worker`（`/api/ocean/v1/pulse` 海洋脉冲、`/api/island/*` 鲸屿认领）。
 5. **多主机与远程传输流**：`app/lib/state/hosts_state.dart` + `app/lib/state/connection_state.dart` 统一收口到 `activeConnectionProvider`。登录、设备身份与刷新留在账号主站；`RemoteAccount` 校验 Host 后按目标发现网关，控制 WS 和 TURN 凭据走同一入口。精确迁移提示先于旧租约恢复，旧站仍可使用主站。
    - **隧道调用**：`packages/dsh_remote/lib/src/carrier/remote_endpoints.dart` 分开一次调用、订阅与允许重读的端点。只有明确只读请求在 Host 响应超限后可重读；附件先选会话回执或工作区路径，结果未知不切路重传。大消息按 Noise 会话协商，文件二进制读、下载和 1 MiB 分块分别判断能力。
    - **会话**：`listSessions()` 保留全量；`app/lib/state/session_list_refresh.dart` 在缺事件时仅前台可见且就绪的列表补读。`app/lib/state/chat_compaction.dart` 以原请求 ID 恢复普通 `/compact`，取得操作 ID 后只查状态或主动取消。
@@ -177,7 +177,6 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 | `/speech` `/speech/tts` `/speech/asr` | `runtime/bridge/dsh-go-bridge/lib/speech.js` | `packages/dsh_client/lib/src/speech_api.dart`、`app/lib/speech/` |
 | `/exec-hosts` + WS `/exec-hosts/channel`（本机 owner + loopback） | `runtime/bridge/dsh-go-bridge/lib/exec-hosts/routes.js`、`provider.js`、`subprocess.js` | `app/lib/remote/exec_host_bridge.dart`、`app/lib/state/exec_host_bridge_state.dart`；业务操作沿用上游 `execHostOption/*` |
 | `/agent-backends`、`/agent-backends/sessions`、`/agent-backends/image` + WS `/agent-backends/channel`（owner） | `runtime/bridge/dsh-go-bridge/lib/agents/routes.js`、`hub.js`、`agent-install.js`、`package-install.js`、`claude-sdk.js`、`login.js`、`image-input.js`、`session-cost.js`、`dsh-ask.js` | `packages/dsh_client/lib/src/agent_backends_api.dart`（带类型的主机登录、自定义 ACP、安装结果/进度及可空费用；主机操作模型 `agent_host_ops.dart`）、`app/lib/state/agent_backend_state.dart`；会话跑着时 `cancel` 要带所见回合 `{instanceId,turnToken}`（来自 `attach` 和事件信封），过期目标记 skipped 不调后端，回执为 unknown/failed 时客户端 `cancel` 抛错；后端确认且该回合 `turn.end` 到达前拒收新输入，同号回合重叠的歧义保持到会话关闭；`install` 按后端独立安装 Claude SDK、Codex、Pi 或受支持 Linux 的 agy，进度以 `install-progress` 推送并按 `requestId` 对应请求，见 [安装契约](design/bridge-contract.md#外部-agent-安装)，`auth` 查登录状态或启动后端自带的登录流程（Claude 要在主机上 `claude login`）；`submit` 可带图片；后端负回执未带 `dropped:true` 时结算为 `submission-unknown`，保留暂存图片且不重发，见 [桥契约](design/bridge-contract.md#外部-agent-图片)；`cost` 为当前 live instance 最近接纳的完整会话费用报告，独立于日志裁剪，见 [费用口径](design/bridge-contract.md#外部-agent-会话费用)；桥的 hub 开会话时直接借出 stdio MCP 服务 `dsh`（工具 `ask_dsh`），独立 agent-host 则读 DSH 发布的 `ask.json` 后借出同一服务，都经桥的回环端点运行普通 DSH 会话，审批在 DSH Go 里做；测试 `runtime/tests/agent-host-*.test.mjs`、`agent-host-claude-install.test.mjs`、`packages/dsh_client/test/agent_cancel_test.dart`、`packages/dsh_client/test/agent_backend_ops_test.dart` |
-| `/companion`（记忆/召回/signals/tasks/prompt-context/screen-lines/usage/session-tools/auxiliary/lookup） | `runtime/bridge/dsh-go-bridge/lib/companion/routes.js`、`runtime/bridge/dsh-go-bridge/lib/companion/task-routes.js` | `packages/dsh_client/lib/src/companion_api.dart`、`app/lib/companion/` |
 
 `runtime/agent-host/` 提供独立的 `dsh-go-agents serve` 入口，直接持有 AgentHub；连接关闭解除观察，会话是否回收由主机的空闲策略决定。服务仅监听指定 host，启动输出登录 URL，HTTP/WS 使用自己的 cookie 或 Bearer 鉴权；WS 只接受同源或无 Origin 请求。手机本机的 hub 挂在桥里，电脑上的是这个独立主机，同一台机器上只有一种（见 [独立 Agent 主机](design/agent-host.md)）。App 经 SSH 安装并直连它：`app/lib/remote/ssh/agent_host_package.dart`（随 App 带的程序文件，`runtime/agent-host` 本身就是资源包）、`agent_host_link.dart`（查找、安装、启动、转发）、`app/lib/state/agent_host_state.dart`（开关、自动更新）、`app/lib/ui/remote/agent_host_card.dart`；接上后 `DshClient.agentHost` 让所有外部 Agent 请求改走它。回归见 `runtime/tests/agent-host-service.test.mjs`、`agent-host-instance.test.mjs` 和 `app/test/remote/agent_host_*_test.dart`。
 
@@ -221,8 +220,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 | **手机操控与系统操作** | `app/lib/ui/phone/phone_control_screen.dart`、`app/lib/ui/phone/system_actions_page.dart`、`app/lib/ui/phone/dnd_mode_page.dart` | `app/lib/state/phone_state.dart`、`app/lib/state/phone_skills_state.dart`、`app/lib/state/phone_operator_state.dart`、`app/lib/phone/` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/`；`app/ios/Runner/IOSPhoneRunner.swift` + `app/ios/PhoneRunner/` + `runtime/ios/phone/`；`app/ohos/entry/src/main/ets/phone/` | 必须过 `SafetyGate`/任务授权；桌面单测不可替代真机 | `(cd app && flutter test test/phone/)` + `(cd app/android && gradle :app:testArm64DebugUnitTest)` + 真机验收 |
 | **插件门控 Root（Android）** | `app/lib/ui/root/root_settings_sheet.dart`、`app/lib/ui/terminal/terminal_open.dart`（`openRootTerminal`）、`app/lib/ui/plugins/native/native_taps.dart`（`hostRoot` 效果）、`android_shell_page.dart` / `update_sheet.dart` 的 Root 分支 | `app/lib/state/root_state.dart`（仅本机引擎插件解锁，不跟 `activeHostProvider`）、`app/lib/root/`（`dsh/root` 通道、`NativeRootTerminalBackend`） | Android 原生 `root` 包：`RootPlugin.kt`、`RootAccessGate.kt`、`RootPtyManager.kt` | 原生门控为唯一真源；未装 `host-root` 插件时零入口；放宽/启用均过 `RiskLevel.high`；iOS/OHOS 不移植 | `(cd app && flutter test test/root/ test/terminal/ test/phone/ test/update/ test/plugins/native/)` + 真机验收 |
 | **原生插件协议、座位与市场** | `app/lib/ui/plugins/plugins_screen.dart`、`app/lib/ui/plugins/market_tab.dart`、`app/lib/ui/plugins/engagement_widgets.dart`、`app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/lib/ui/chat/dsh_ui/dsh_ui.dart`、`app/lib/ui/cordis/` | `app/lib/state/plugins_state.dart`、`app/lib/state/plugins/`、`app/lib/state/market_stats.dart`、`app/lib/state/plugin_config/`、`app/lib/plugins/native/`、`app/lib/plugins/seams/`（`nativeCoveredSlots` 去重） | `runtime/bridge/dsh-go-bridge/lib/native/`、`runtime/bridge/dsh-go-bridge/lib/plugin-config.js`、`sdk/plugin-kit/`、`market/`（`vendor/native-schema/` 与 SDK 逐字节同步）、`services/share-worker/src/market.ts` | 改 SDK/桥/视图后跑 §4 完整生成链；`sdk/plugin-kit` 同步 `app/assets/skills/dsh-go-plugin/` 与 `market/vendor/native-schema/` | `(cd sdk/plugin-kit && npm test)` + `node --test runtime/tests/*native*.test.mjs` + `(cd market && npm test)` + `(cd app && flutter test test/plugins/seams/)` |
-| **伙伴小屋、记忆、通知与小组件** | `app/lib/ui/companion/companion_page.dart`、`app/lib/ui/companion/companion_memory_page.dart`、`app/lib/ui/companion/companion_notices_page.dart`、`app/lib/ui/companion/companion_tasks_page.dart` | `app/lib/state/companion_agent_state.dart`、`app/lib/companion/` | `packages/dsh_client/lib/src/companion_api.dart`、`runtime/bridge/dsh-go-bridge/lib/companion/`、`runtime/bridge/dsh-go-bridge/cordis.patch.yml`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/companion/`、`app/ios/CompanionWidget/`、`app/ohos/entry/src/main/ets/companion/` | `cordis.patch.yml` `# --- shared rows ---` 缩进与切分标记禁动；iOS 小组件仅读专用 Keychain 快照 | `node --test runtime/tests/*companion*.test.mjs` + `(cd app && flutter test test/companion/)` |
-| **伙伴门廊社交与鲸屿 3D** | `app/lib/ui/companion/social/porch_page.dart`、`app/lib/ui/whale_island/whale_island_poster.dart` | `app/lib/companion/social/`、`app/lib/whale_island/`、`app/lib/links/social_invite_links.dart` | `services/share-worker/src/blind-mailbox.ts`、`services/share-worker/src/ocean-pulse.ts`、`services/share-worker/src/whale-island.ts`、`tooling/whale-island/` | 盲信箱/端到端签名不泄露主机凭据；鲸屿字体由 `app/tool/make_whale_island_fonts.py` 生成 | `(cd services/share-worker && npm test)` + `(cd app && flutter test test/companion/ test/whale_island/)` |
+| **鲸屿 3D** | `app/lib/ui/whale_island/whale_island_poster.dart` | `app/lib/whale_island/` | `services/share-worker/src/ocean-pulse.ts`、`services/share-worker/src/whale-island.ts`、`tooling/whale-island/` | 鲸屿字体由 `app/tool/make_whale_island_fonts.py` 生成 | `(cd services/share-worker && npm test)` + `(cd app && flutter test test/whale_island/)` |
 | **酒馆 Roleplay（Tavern）** | `app/lib/ui/tavern/tavern_home_page.dart`、`app/lib/ui/tavern/tavern_chat_page.dart` | `app/lib/tavern/` | `packages/dsh_tavern/` | 零本机运行时可独立工作；宿主契约见 `packages/dsh_tavern/docs/SPRESET-HOST.md` | `(cd packages/dsh_tavern && dart test)` + `(cd app && flutter test test/tavern/)` |
 | **Bot 与定时自动化** | `app/lib/ui/bots/bots_page.dart`、`app/lib/ui/features/schedules_page.dart`、`app/lib/ui/features/schedule_editor/` | `app/lib/state/bots_state.dart`、`app/lib/state/schedule_editor_state.dart` | `packages/dsh_client/lib/src/dsbot_api.dart`、`packages/dsh_client/lib/src/schedule_list_api.dart` | 定时调度鉴权与 RRULE 规则由引擎补丁守卫 | `(cd app && flutter test test/bots/)` + `node --test runtime/tests/*schedule*.test.mjs` |
 | **时间线编辑** | 会话页接入 | 会话 `timeline` 投影与代理 admission | `packages/dsh_client/lib/src/timeline_api.dart`、`packages/dsh_client/lib/src/timeline_models.dart` | owner 的 `/timeline/edit` 通道；control 保存与普通 prompt 交付分开，未启用返回 null | `(cd packages/dsh_client && dart test test/timeline_api_test.dart)` |
@@ -288,7 +286,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
 ### 5.2 对外用户与生态作者指南
 - [`docs/guide/README.md`](guide/README.md) · [`docs/guide/harmony/README.md`](guide/harmony/README.md) — App 双语用户指南（常规版与鸿蒙版，内置教学技能真源）
 - [`docs/plugins/README.md`](plugins/README.md) · [`sdk/plugin-kit/README.md`](../sdk/plugin-kit/README.md) · [`market/README.md`](../market/README.md) — 插件作者教程、SDK 手册与插件市场
-- [`docs/pets/README.md`](pets/README.md) · [`docs/live2d/README.md`](live2d/README.md) — 宠物包与 Live2D 伙伴素材作者指南
+- [`docs/pets/README.md`](pets/README.md) · [`docs/live2d/README.md`](live2d/README.md) — 宠物包与酒馆 Live2D 素材作者指南
 - [`packages/dsh_client/README.md`](../packages/dsh_client/README.md) · [`packages/dsh_remote/README.md`](../packages/dsh_remote/README.md) · [`packages/dsh_tavern/README.md`](../packages/dsh_tavern/README.md) · [`runtime/media/dsh-media/README.md`](../runtime/media/dsh-media/README.md) — 核心包与捆绑插件入口
 
 ### 5.3 设计与协议规范登记表（`docs/design/` 全量登记）
@@ -306,9 +304,7 @@ DeepSeek 对话导入由 `packages/dsh_client/lib/src/deepseek_import_api.dart` 
   - [`docs/design/phone-runtime.md`](design/phone-runtime.md) — 手机操控运行时契约（含 Kotlin 单测解析的可执行 JSON 示例）
   - [`docs/design/desktop.md`](design/desktop.md) — Windows 桌面版架构、独立主机、Noise 网关配对、防火墙与宽屏界面
   - [`docs/design/harmonyos/README.md`](design/harmonyos/README.md) — 鸿蒙宿主、运行时、平台通道与语音专题总索引
-- **伙伴、社交、酒馆与桌宠**：
-  - [`docs/design/companion.md`](design/companion.md) — 伙伴小屋、记忆、通知留意、常驻与适配契约
-  - [`docs/design/companion-social.md`](design/companion-social.md) — 伙伴门廊社交、盲信箱与串门协议
+- **鲸屿、酒馆与桌宠**：
   - [`docs/design/whale-island.md`](design/whale-island.md) — 鲸屿 3D 盒庭与认领机制
   - [`docs/design/roleplay.md`](design/roleplay.md) — 酒馆 Roleplay 兼容、代理与界面规格
   - [`docs/design/pets.md`](design/pets.md) — 桌宠精灵包格式、动作与悬浮交互

@@ -1144,7 +1144,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     }
 
     /**
-     * 回到 KH Go: the chat (or companion room) this task belongs to. A task on the person's own screen is paused first —
+     * 回到 KH Go: the chat this task belongs to. A task on the person's own screen is paused first —
      * DSH would otherwise go on tapping in whatever app is in front, now KH Go itself; one on the
      * background screen goes on.
      */

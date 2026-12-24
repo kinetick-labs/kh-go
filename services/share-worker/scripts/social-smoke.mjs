@@ -5,15 +5,13 @@
 // A missing card is healthy. This does not exercise signed writes or Noise mail.
 
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 
 const defaults = ['https://go.chimneys.ai', 'https://go.dshtui.com'];
 // Reuse one lookup instead of opening a new mailbox object on every run.
 const fishId = '00000000000000000000';
 const check = (ok, message) => { if (!ok) throw new Error(message); };
 // Cards whose island proof doesn't verify against the app's pinned key lose their island.
-const islandKey = readFileSync(new URL('../../../app/lib/companion/social/social_card_codec.dart', import.meta.url), 'utf8')
-  .match(/socialIslandPublicKey = '([A-Za-z0-9_-]{43})'/)[1];
+const islandKey = 'qPOy3pq9ZVR54uiU06PxHsQ_PjSh9BO88HUV6u41jO4';
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 async function json(response) {
   check((response.headers.get('content-type') ?? '').includes('application/json'), 'expected JSON content type');
@@ -26,8 +24,7 @@ const checks = [
   ['/api/workshop/v1/capabilities', async response => {
     status(response);
     const value = await json(response);
-    check(value?.schema === 1 && typeof value.features?.uploads === 'boolean'
-      && typeof value.features?.companion === 'boolean', 'invalid capabilities');
+    check(value?.schema === 1 && typeof value.features?.uploads === 'boolean', 'invalid capabilities');
   }],
   ['/api/ocean/v1/pulse', async response => {
     status(response);

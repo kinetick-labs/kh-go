@@ -136,7 +136,7 @@ void main() {
     final packages = StatePackages();
     final client = StateClient()..network = stateSnapshot(companion: false, entries: [
       stateEntry(author: 'Alice', en: 'Golden Cat'),
-      stateEntry(kind: 'companion', id: 'model', zh: '角色', en: 'Model', author: 'Bob'),
+      stateEntry(kind: 'future', id: 'model', zh: '角色', en: 'Model', author: 'Bob'),
       stateEntry(id: 'new-app', minApp: '9.0.0'),
       stateEntry(kind: 'future', id: 'unknown'),
       stateEntry(id: 'withdrawn', blocked: ['2.0.0']),
@@ -153,12 +153,12 @@ void main() {
       expect(container.read(workshopCatalogProvider).visibleItems, contains(original));
       controller.setQuery('golden');
       expect(container.read(workshopCatalogProvider).visibleItems, [original]);
-      controller.setKind(WorkshopKindFilter.companion);
+      controller.setKind(WorkshopKindFilter.theme);
       expect(container.read(workshopCatalogProvider).visibleItems, isEmpty);
       controller.setQuery('');
-      expect(container.read(workshopCatalogProvider).visibleItems.single.entry.metadata.kind, 'companion');
+      controller.setKind(WorkshopKindFilter.all);
       expect(container.read(workshopItemProvider('pet/cat')), same(original));
-      expect(container.read(workshopItemProvider('companion/model'))!.unavailable, 'workshop_companion_disabled');
+      expect(container.read(workshopItemProvider('future/model'))!.unavailable, 'workshop_unsupported_kind');
       expect(container.read(workshopItemProvider('pet/new-app'))!.unavailable, 'workshop_min_app');
       expect(container.read(workshopItemProvider('future/unknown'))!.unavailable, 'workshop_unsupported_kind');
       expect(container.read(workshopItemProvider('pet/withdrawn'))!.unavailable, 'workshop_version_withdrawn');
@@ -298,19 +298,19 @@ void main() {
       description: 'Paper ink serif layout for long reading',
       tags: ['纸墨', '衬线'],
     );
-    final companion = richEntry(
-      kind: 'companion',
+    final starlight = richEntry(
+      kind: 'theme',
       id: 'starlight-live2d',
       zh: '星野',
       en: 'Starlight',
       author: 'Carol',
       category: 'fandom',
-      description: '星际旅行伙伴',
-      tags: ['治愈', 'Live2D'],
+      description: '星际旅行主题',
+      tags: ['治愈', '夜空'],
     );
 
     final packages = StatePackages();
-    final client = StateClient()..network = stateSnapshot(entries: [cat, theme, companion]);
+    final client = StateClient()..network = stateSnapshot(entries: [cat, theme, starlight]);
     final container = stateContainer(packages: packages, sources: [StateSource(client, StateRepository(client, packages))]);
     try {
       final controller = container.read(workshopCatalogProvider.notifier);
@@ -339,7 +339,7 @@ void main() {
       final afterSwitch = container.read(workshopCatalogProvider);
       expect(afterSwitch.category, isNull, reason: 'animal category is invalid for theme');
       expect(afterSwitch.tag, isNull, reason: 'no theme carries tag 猫');
-      expect(afterSwitch.visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex']);
+      expect(afterSwitch.visibleItems.map((e) => e.entry.metadata.id), ['cobalt-codex', 'starlight-live2d']);
 
       // Detail-sheet tag tap clears narrower filters and filters globally by tag.
       controller.selectTagFromDetail('治愈');
@@ -371,6 +371,7 @@ void main() {
       'source': 'https://source.example/$id',
       'sha256': hash,
       'size': size,
+      if (kind == 'theme') 'category': 'minimal',
       'url': '/market/workshop/$kind/$id/1.0.0/$hash.zip',
       'blockedVersions': <String>[],
       'publishedAt': publishedAt,
@@ -387,7 +388,7 @@ void main() {
         makeJson(kind: 'theme', id: 'small-beta', size: 2048, publishedAt: '2026-12-05T00:00:00.000Z'),
       ],
       'largeEntries': [
-        makeJson(kind: 'companion', id: 'big-star', size: 32 * 1024 * 1024, publishedAt: '2026-12-09T00:00:00.000Z'),
+        makeJson(kind: 'theme', id: 'big-star', size: 32 * 1024 * 1024, publishedAt: '2026-12-09T00:00:00.000Z'),
       ],
       'withdrawn': <Object?>[],
     };
@@ -401,7 +402,7 @@ void main() {
       workshop: const {
         'pet/small-alpha': ItemEngagementStats(downloads: 500, likes: 10, recentScore: 20),
         'theme/small-beta': ItemEngagementStats(downloads: 100, likes: 80, recentScore: 50),
-        'companion/big-star': ItemEngagementStats(downloads: 300, likes: 120, recentScore: 200),
+        'theme/big-star': ItemEngagementStats(downloads: 300, likes: 120, recentScore: 200),
       },
     );
 
@@ -417,10 +418,10 @@ void main() {
       await controller.ready;
       await container.read(marketStatsProvider.future);
 
-      // Default order already interleaves companion/big-star before pet/small-alpha (not sunk to bottom!).
+      // Default order already interleaves theme/big-star with the smaller entries (not sunk to bottom!).
       expect(
         container.read(workshopVisibleItemsProvider).map((e) => e.entry.metadata.id).toList(),
-        ['big-star', 'small-alpha', 'small-beta'],
+        ['small-alpha', 'big-star', 'small-beta'],
       );
 
       controller.setSort(MarketSort.trending);

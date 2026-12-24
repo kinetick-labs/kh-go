@@ -694,7 +694,7 @@ void main() {
       expect(find.text('120'), findsOneWidget);
       expect(find.text('23'), findsOneWidget);
 
-      // Easter egg creator badge unlocked and milestone echo queued for 伙伴小屋!
+      // Easter egg creator badge unlocked and a workshop milestone echo queued.
       final container = ProviderScope.containerOf(tester.element(find.byType(WorkshopMineSliver)));
       final egg = container.read(easterEggProvider);
       expect(egg.hasBadge(EasterEggBadgeId.workshopCreator), isTrue);

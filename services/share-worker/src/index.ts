@@ -1,5 +1,5 @@
 // Cloudflare Worker entry for dshgo-share: hosted conversation links, market,
-// workshop, downloads, and companion social/island APIs.
+// workshop, downloads, and Whale Island social APIs.
 // Route table is defined directly in route() below; static site assets are
 // served via wrangler.jsonc before hitting this Worker.
 

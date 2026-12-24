@@ -4,11 +4,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PetOverlayScreenWatchTest {
-    @Test fun screenWatchRequiresEnabledOrCompanionResident() {
-        assertFalse(petOverlayNeedsScreenWatch(enabled = false, companionResident = false))
-        assertTrue(petOverlayNeedsScreenWatch(enabled = true, companionResident = false))
-        assertTrue(petOverlayNeedsScreenWatch(enabled = false, companionResident = true))
-        assertTrue(petOverlayNeedsScreenWatch(enabled = true, companionResident = true))
+    @Test fun screenWatchRequiresEnabled() {
+        assertFalse(petOverlayNeedsScreenWatch(enabled = false))
+        assertTrue(petOverlayNeedsScreenWatch(enabled = true))
     }
 
     @Test fun receiverGateRegistersAndUnregistersIdempotently() {

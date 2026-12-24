@@ -26,7 +26,6 @@ import { parseArgs } from 'node:util';
 
 const CATEGORIES = {
   pet: ['ai', 'game', 'animal', 'anime', 'original', 'other'],
-  companion: ['dsh', 'fandom', 'original', 'other'],
   theme: ['minimal', 'glass', 'retro', 'fandom', 'other'],
 };
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

@@ -1,10 +1,9 @@
 {
   "slimTitle": "Modo simple",
-  "slimFooter": "Solo se muestra lo activado; lo desactivado se oculta del menú lateral, Ajustes y consejos. Tus datos se conservan y reaparecen al volver a activarlo. Ocultar la Sala del compañero también desactiva «Siempre contigo».",
+  "slimFooter": "Solo aparece lo activado; lo desactivado se oculta del panel, Ajustes y consejos, pero sus datos se conservan.",
   "slimInterfaceValue": "{mode} · Simple",
   "slimPets": "Mascota",
   "slimWhaleIsland": "Tarjeta Isla de la Ballena",
-  "slimCompanionDetail": "Alguien con quien charlar y que te recuerda",
   "slimTavernDetail": "Importa una tarjeta de personaje y empieza una historia",
   "slimPetsDetail": "La mascotita que te acompaña en tus chats",
   "slimWhaleIslandDetail": "Una isla 3D única, solo tuya",

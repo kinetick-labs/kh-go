@@ -125,11 +125,11 @@ void main() {
       expect(harness.state.canAuthenticate, isTrue);
       expect(harness.state.signedIn, isTrue);
       expect(harness.state.canSubmit('pet'), isFalse);
-      expect(harness.state.canSubmit('companion'), isFalse);
+      expect(harness.state.canSubmit('theme'), isFalse);
       client.value = WorkshopCapabilities.fromJson(workshopCaps(companion: false));
       await harness.controller.refresh();
       expect(harness.state.canSubmit('pet'), isTrue);
-      expect(harness.state.canSubmit('companion'), isFalse);
+      expect(harness.state.canSubmit('theme'), isTrue);
       expect(harness.state.canSubmit('future-kind'), isFalse);
     } finally { harness.dispose(); }
   });
@@ -298,11 +298,11 @@ void main() {
       authorization = harness.controller.authorize();
       final authorizationSettled = authSettled(authorization);
       await harness.controller.refresh();
-      expect(harness.state.companionEnabled, isFalse);
-      release.complete(WorkshopCapabilities.fromJson(workshopCaps()));
+      expect(harness.state.uploadsEnabled, isTrue);
+      release.complete(WorkshopCapabilities.fromJson(workshopCaps(uploads: false)));
       await oldRefresh;
       await expectLater(authorization, authError('workshop_cancelled'));
-      expect(harness.state.companionEnabled, isFalse);
+      expect(harness.state.uploadsEnabled, isTrue);
       await authorizationSettled;
       await refreshSettled;
     } finally {

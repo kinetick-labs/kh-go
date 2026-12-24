@@ -3,7 +3,6 @@ import type { RateLimiter } from './limits';
 export interface Env {
   /** Emergency switches. Absent/"1" is enabled; "0" pauses the new capability. */
   WORKSHOP_UPLOAD_ENABLED?: string;
-  WORKSHOP_COMPANION_ENABLED?: string;
   /** "1": a submission that passes the archive checks is approved as soon as
    *  it is uploaded. Absent/"0": it waits in the review queue as pending. */
   WORKSHOP_AUTO_APPROVE?: string;
@@ -54,7 +53,7 @@ export interface Env {
   /** Workers Analytics Engine datasets (src/stats.ts). */
   DOWNLOADS?: AnalyticsEngineDataset;
   CHECKS?: AnalyticsEngineDataset;
-  /** Anonymous daily activity in the companion room. */
+  /** Anonymous daily activity for Whale Island. */
   OCEAN_PULSE?: DurableObjectNamespace;
   /** Today's random salt for daily device codes (src/stats.ts). */
   STATS_SALT?: DurableObjectNamespace;

@@ -64,8 +64,6 @@
   "searchKwPetOutside": "ventana flotante,superposición,mascota flotante,fuera de la app",
   "searchKwPetDisplayWhen": "mostrar mascota,cuándo mostrar",
   "searchKwPetFade": "atenuar,desvanecer,transparente,siempre visible",
-  "searchKwPetOverlayShows": "compañero flotante,compañero de sala,mascota pixelada,Live2D",
-  "searchKwPetOverlayFraming": "encuadre,cuerpo completo,medio cuerpo",
   "searchKwWorkshop": "taller,descargar mascotas,descargar compañeros,compartir mascotas,enviar",
   "searchKwBlur": "desenfoque,vidrio,esmerilado",
   "searchKwAnimations": "animación,animaciones,movimiento,reducir movimiento",

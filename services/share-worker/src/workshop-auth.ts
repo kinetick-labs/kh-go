@@ -7,10 +7,10 @@ import { strictJson } from './workshop-archive';
 import { requireWorkshop as need, sha256, text, whole, WorkshopError, type WorkshopKind } from './workshop-common';
 import { ACCOUNT_ORIGIN, type Owner } from './workshop-state';
 
-export function features(env: Env) { return { uploads: env.WORKSHOP_UPLOAD_ENABLED === undefined || env.WORKSHOP_UPLOAD_ENABLED === '1', companion: env.WORKSHOP_COMPANION_ENABLED === undefined || env.WORKSHOP_COMPANION_ENABLED === '1' }; }
+export function features(env: Env) { return { uploads: env.WORKSHOP_UPLOAD_ENABLED === undefined || env.WORKSHOP_UPLOAD_ENABLED === '1' }; }
 export function enabled(env: Env, kind?: WorkshopKind): void {
   need(features(env).uploads, 'upload_disabled', 503);
-  if (kind === 'companion') need(features(env).companion, 'companion_disabled', 503);
+  void kind;
 }
 /// The App runs GitHub's device flow with this public OAuth App id; the Worker
 /// only verifies the token it yields. A malformed id is announced as absent.

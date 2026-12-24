@@ -122,8 +122,6 @@ class FormattedScreen(
     internal val nativeRead: NativeReadObservation? = null,
     /** Set by the native formatter only when all contributing windows have this package. */
     internal val nativeWindowPackage: String? = null,
-    /** Masked terms from the visible rows of a companion tree sample. */
-    internal val companionElementTexts: List<String> = emptyList(),
 ) {
     fun element(id: Int): ScreenElement? = elements.getOrNull(id - 1)?.takeIf { it.id == id } ?: elements.firstOrNull { it.id == id }
 }
@@ -145,7 +143,6 @@ class IndexedElement(
 
 object ScreenFormat {
     const val LABEL_CAP = 60
-    const val COMPANION_LABEL_CAP = 200
     const val FULL_CAP = 300
     const val POOR_TREE = 5
     private const val ROW_CAP = 64
@@ -163,9 +160,6 @@ object ScreenFormat {
     const val POOR_TREE_NOTE = "提示：本页文字很少（游戏、自绘界面常见）。能看图的模型可以 screen 加 image；否则请用户协助。"
 
     fun format(input: ScreenInput): FormattedScreen = format(input, LABEL_CAP, toolHints = true)
-
-    /** Read-only companion sampling keeps longer utterances without phone-tool advice. */
-    fun formatCompanion(input: ScreenInput): FormattedScreen = format(input, COMPANION_LABEL_CAP, toolHints = false)
 
     private fun format(input: ScreenInput, labelCap: Int, toolHints: Boolean): FormattedScreen {
         val nativeRead = NativeReadObservation.Builder()
@@ -258,25 +252,11 @@ object ScreenFormat {
         }
 
         val identityCounts = lines.flatMap { it.items() }.groupingBy { it.dispatchIdentity() }.eachCount()
-        val companionTexts = mutableListOf<String>()
         val elements = ids.entries.map { (item, id) ->
             val listItem = item.list
             val parentItem = item.parent
-            val element = item.toElement(id, listItem?.let { ids[it] }, parentItem?.let { ids[it] }, keyOf[item]!!,
+            item.toElement(id, listItem?.let { ids[it] }, parentItem?.let { ids[it] }, keyOf[item]!!,
                 identityCounts.getValue(item.dispatchIdentity()), input.captureComplete, labelCap)
-            if (!toolHints) {
-                if (element.label.isNotBlank()) companionTexts += element.label
-                // Only complete children inside the rendered prefix can be independent terms.
-                val visible = element.label.length - if (item.label.length > labelCap) 1 else 0
-                var start = 0
-                for (part in item.labelParts) {
-                    if (start + part.length > visible) break
-                    companionTexts += part
-                    start += part.length + " · ".length
-                }
-                element.value?.takeIf { it.isNotBlank() }?.let { companionTexts += clip(it, labelCap) }
-            }
-            element
         }
         for (line in lines) for (item in line.items()) {
             val node = checkNotNull(nativeIds[item.node])
@@ -292,8 +272,7 @@ object ScreenFormat {
             }
         }
         return FormattedScreen(header.toString(), elements, textNodes, poor, keyOf.values.toSet(), hidden,
-            nativeRead = nativeRead.build().takeUnless { input.unreadable }, nativeWindowPackage = nativeWindowPackage,
-            companionElementTexts = companionTexts)
+            nativeRead = nativeRead.build().takeUnless { input.unreadable }, nativeWindowPackage = nativeWindowPackage)
     }
 
     /** All elements of [windows] (no budget, no ids), for matching a fingerprint or reading a list. */

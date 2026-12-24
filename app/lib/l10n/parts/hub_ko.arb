@@ -195,7 +195,7 @@
   "stargazerNetworkError": "지금은 GitHub에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.",
   "stargazerUnconfigured": "이 빌드에는 GitHub 로그인 설정이 포함되어 있지 않아 정식 릴리스에서 인증할 수 있어요.",
   "stargazerForgedTitle": "금빛 별 배지가 완성됐어요",
-  "stargazerForgedBody": "이 배지는 정보 페이지와 심해 소장품함에 영구 전시돼요. 다음에 컴패니언 하우스에 들르면 전해 줄 감사 인사도 기다리고 있어요.",
+  "stargazerForgedBody": "정보 화면과 기념함에 영구 전시돼요.",
   "stargazerEngravedAccount": "각인된 계정",
   "stargazerEngravedDate": "Star 인증일",
   "stargazerSwitchAccount": "GitHub 계정 전환",

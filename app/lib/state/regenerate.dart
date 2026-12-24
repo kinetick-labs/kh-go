@@ -31,8 +31,6 @@ UserChatItem? regenerablePrompt(ChatState state, AssistantChatItem reply) {
   var at = items.length - 1;
   for (; at >= 0; at--) {
     final item = items[at];
-    // An independently spoken screen line has no human prompt to resend.
-    if (item is AssistantChatItem && item.screenLine) continue;
     if (item is AssistantChatItem && item.id == reply.id) break;
     if (item is! NoticeChatItem) return null;
   }

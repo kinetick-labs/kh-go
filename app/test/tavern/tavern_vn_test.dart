@@ -2,7 +2,7 @@ import 'package:dsh_app/tavern/tavern_preview.dart';
 import 'package:dsh_app/tavern/tavern_provider.dart';
 import 'package:dsh_app/tavern/tavern_settings.dart';
 import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/companion/companion_log.dart';
+import 'package:dsh_app/ui/tavern/tavern_vn_log.dart';
 import 'package:dsh_app/ui/tavern/tavern_chat_page.dart';
 import 'package:dsh_app/ui/tavern/tavern_settings_page.dart';
 import 'package:dsh_app/ui/tavern/tavern_vn_view.dart';
@@ -344,12 +344,12 @@ void main() {
     expect(hidden('tavern-chrome-bottom'), isFalse);
   });
 
-  testWidgets("the backlog follows the story's look, not 伙伴小屋's night blue", (tester) async {
+  testWidgets("the backlog follows the story's look, not a night-blue overlay", (tester) async {
     await _open(tester);
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
-    final log = tester.widget<CompanionLog>(find.byType(CompanionLog));
-    final theme = Theme.of(tester.element(find.byType(CompanionLog)));
+    final log = tester.widget<TavernVnLog>(find.byType(TavernVnLog));
+    final theme = Theme.of(tester.element(find.byType(TavernVnLog)));
     expect(theme.brightness, Brightness.light); // the app's, not a dark theme laid over it
     expect(log.scrim, isNotNull);
     expect(log.scrim!.first.withValues(alpha: 1), theme.colorScheme.surface.withValues(alpha: 1));

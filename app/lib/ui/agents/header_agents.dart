@@ -35,7 +35,7 @@ class HeaderLeadSlot extends ConsumerWidget {
 
   final Widget menu;
 
-  /// The page this chat was opened over (伙伴小屋): its 「‹」 replaces the menu.
+  /// The page this chat was opened over: its 「‹」 replaces the menu.
   final HeaderBack? back;
 
   @override

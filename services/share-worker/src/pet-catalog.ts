@@ -99,7 +99,7 @@ export function validatePetCatalog(value: unknown, kind: CatalogKind): value is 
   return true;
 }
 
-// Publication profile for c76 companion_adapt.dart / stage.js, not the old
+// Publication profile for the Live2D stage adapter, not the old
 // C700 proposal's arbitrary semantic names or unimplemented toggles. This is
 // structural validation: only a model probe can validate target IDs and ranges.
 const PARAMS = new Set('ParamAngleX ParamAngleY ParamAngleZ ParamBodyAngleX ParamBodyAngleY ParamBodyAngleZ ParamBreath ParamEyeLOpen ParamEyeROpen ParamEyeBallX ParamEyeBallY ParamEyeSmile ParamMouthOpenY ParamMouthForm ParamBrowLY ParamBrowRY ParamBrowLAngle ParamBrowRAngle'.split(' '));

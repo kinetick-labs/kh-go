@@ -1,14 +1,12 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 const cli = fileURLToPath(new URL('../scripts/social-smoke.mjs', import.meta.url));
 const fishId = '00000000000000000000';
-const islandKey = readFileSync(new URL('../../../app/lib/companion/social/social_card_codec.dart', import.meta.url), 'utf8')
-  .match(/socialIslandPublicKey = '([A-Za-z0-9_-]{43})'/)![1];
+const islandKey = 'qPOy3pq9ZVR54uiU06PxHsQ_PjSh9BO88HUV6u41jO4';
 const script = 'document.body.dataset.ready = "yes";';
 const hash = createHash('sha256').update(script).digest('base64');
 const paths = ['/api/workshop/v1/capabilities', '/api/ocean/v1/pulse',
@@ -46,7 +44,7 @@ async function run(mode: 'healthy' | 'failed' | 'bad-json-and-redirect') {
       }).end(`<html><body><script>${script}</script></body></html>`);
       return;
     }
-    const value = path === paths[0] ? { schema: 1, features: { uploads: true, companion: true } }
+    const value = path === paths[0] ? { schema: 1, features: { uploads: true } }
       : path === paths[1] ? { online: 1, today: 2, at: 1800000000000 }
       : path === paths[2] ? round === 0 ? { error: 'not_found' } : { schema: 'dsh.fish.card.v2', fishId }
       : path === paths[3] ? { error: 'bad_signature' }

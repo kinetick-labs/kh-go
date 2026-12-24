@@ -18,10 +18,10 @@ import '../../tavern/tavern_components.dart' show tavernComponentTagsOut;
 import '../../tavern/tavern_markers.dart';
 import '../../tavern/tavern_sprites.dart';
 import '../chat/render/markdown_body.dart';
-import '../companion/companion_log.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'tavern_ink.dart';
+import 'tavern_vn_log.dart';
 import 'tavern_widgets.dart';
 
 /// One page of the story: a paragraph of a message, or part of a long one.
@@ -853,11 +853,11 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
         // under the floating header.
         Positioned.fill(
           top: widget.topInset,
-          child: CompanionLogTransition(
+          child: TavernVnLogTransition(
             child: _log
                 ? KeyedSubtree(
                     key: const ValueKey('tavern-vn-backlog'),
-                    child: CompanionLog(
+                    child: TavernVnLog(
                       scrim: [
                         theme.colorScheme.surface.withValues(alpha: DshSurfaces.of(context).blurEnabled ? 0.86 : 0.96),
                         theme.colorScheme.surfaceContainer.withValues(
@@ -869,7 +869,7 @@ class _TavernVisualNovelViewState extends State<TavernVisualNovelView> with Sing
                       entries: [
                         for (final page in pages)
                           if (page.message.role == TavernRole.user)
-                            CompanionLogEntry.you(_plain(page.text))
+                            TavernVnLogEntry.user(_plain(page.text))
                           else
                             _logLine(context, page.message, _plain(page.text), lead: widget.name),
                       ],
@@ -973,10 +973,10 @@ String _plain(String text) => text.replaceAll(RegExp(r'(\*\*|\*|__)'), '');
 /// A line not yours in the backlog, under whoever says it: in a group each
 /// member (the name over the story is the group's), the narrator as 旁白;
 /// named and coloured as in the chat.
-CompanionLogEntry _logLine(BuildContext context, TavernMessage message, String text, {required String lead}) {
+TavernVnLogEntry _logLine(BuildContext context, TavernMessage message, String text, {required String lead}) {
   final who = tavernSpeaker(context, message);
-  if (who.isEmpty || who == lead) return CompanionLogEntry.her(text);
-  return CompanionLogEntry.her(
+  if (who.isEmpty || who == lead) return TavernVnLogEntry.character(text);
+  return TavernVnLogEntry.character(
     text,
     who: who,
     tone: tavernNameColor(context, who, lead: lead),

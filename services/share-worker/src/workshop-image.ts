@@ -1,4 +1,4 @@
-// Preview policy only: this does not change which companion packages upload.
+// Preview policy only: this does not change which packages upload.
 // PNG uses the existing complete decoder. JPEG/WebP are bounded structural
 // checks; the browser still has to decode them and may reject their bitstream.
 // JPEG: ITU-T T.81 Annex B, https://www.w3.org/Graphics/JPEG/itu-t81.pdf

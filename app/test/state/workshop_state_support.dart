@@ -23,6 +23,7 @@ WorkshopEntry stateEntry({String kind = 'pet', String id = 'cat', String version
     'kind': kind, 'id': id, 'version': version, 'minApp': minApp,
     'title': {'zh': zh, 'en': en}, 'author': author, 'license': 'CC0-1.0',
     'source': 'https://source.example/cat', 'sha256': hash, 'size': 4,
+    if (kind == 'theme') 'category': 'minimal',
     'url': '/market/workshop/$kind/$id/$version/$hash.zip', 'blockedVersions': blocked,
   });
 }
@@ -40,7 +41,7 @@ WorkshopCatalogSnapshot stateSnapshot({List<WorkshopEntry>? entries, bool stale 
 
 WorkshopInstalled stateInstalled({String kind = 'pet', String id = 'cat', String version = '1.0.0',
   String? localId, Uri? origin, String? issue}) => WorkshopInstalled(
-    localId: localId ?? (kind == 'companion' ? 'companion' : 'user:$id'), issue: issue,
+    localId: localId ?? (kind == 'theme' ? 'user:$id' : 'user:$id'), issue: issue,
     receipt: WorkshopReceipt(kind: kind, id: id, version: version, sha256: 'a' * 64, origin: origin ?? stateOrigin),
   );
 
@@ -96,7 +97,7 @@ class StatePackages implements WorkshopPackages {
   Future<WorkshopInstalled> install(File archive, WorkshopReceipt receipt, {required bool replaceExisting}) async {
     installedCalls.add((receipt: receipt, replaceExisting: replaceExisting));
     final result = WorkshopInstalled(
-      localId: receipt.kind == 'companion' ? 'companion' : 'user:${receipt.id}', receipt: receipt);
+      localId: 'user:${receipt.id}', receipt: receipt);
     rows = [...rows.where((row) => row.localId != result.localId), result];
     return result;
   }

@@ -1,6 +1,6 @@
 // DSH sessions as peers (peers.js): other agents can ask them, and they get the same
-// tools, registered in each session as it is created. A session that is a subagent's,
-// or the companion's, is left out.
+// tools, registered in each session as it is created. A session that is a subagent's
+// is left out.
 import { aboutOf, Asks } from './asks.js';
 import { PEER_TOOLS } from './peer-tools.js';
 import { isBypassMode } from './session-modes.js';

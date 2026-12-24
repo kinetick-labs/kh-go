@@ -70,21 +70,12 @@
 
 <br>
 
-<h3 align="center">Sala del compañero, Porche e Isla de la Ballena</h3>
+<h3 align="center">Isla de la Ballena</h3>
 
 <p align="center">
-  Un espacio Live2D a pantalla completa cuya memoria se queda en tu móvil. Charla un rato o pídele que abra una sala en la Colmena de tu ordenador y te avise al terminar.<br>
-  Intercambia postales con los compañeros de tus amigos en el <b>Porche</b>, consigue tu diorama 3D de la <b>Isla de la Ballena</b>, u oculta los módulos que no uses en <b>Modo simple</b>.
+  Consigue tu diorama 3D de la <b>Isla de la Ballena</b>, u oculta los módulos que no uses en <b>Modo simple</b>.
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-en-dark.webp">
-    <img src="docs/assets/f-companion-en-light.webp" width="100%" alt="Postales del Porche, Sala del compañero en Live2D y diorama 3D de la Isla de la Ballena">
-  </picture>
-</p>
-
-<br>
 
 <h3 align="center">Temas y mascotas</h3>
 
@@ -133,7 +124,7 @@ Al abrirla por primera vez puedes elegir **Este teléfono**, **Host remoto** o *
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - **iOS** (macOS + Xcode): ejecuta `tooling/ios/prepare-engine.sh` y compila en `app/` ([app/ios/README.md](app/ios/README.md)).
@@ -148,7 +139,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 - **¿Es oficial de DeepSeek? ¿Es de pago?** No. Es un cliente comunitario gratuito y de código abierto basado en [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Las peticiones van directo al proveedor que configures y siguen sus tarifas.
 - **¿Hace falta instalar el motor local?** No. Puedes conectarte a un equipo por SSH, DSH Remote o la pasarela LAN de Windows aunque no tenga DSH instalado.
-- **¿Puedo ocultar los módulos que no uso?** Sí. En **Ajustes › Interfaz › Modo simple** ocultas Sala del compañero, Taberna, Mascotas, Isla de la Ballena o Comunidad sin borrar tus datos.
+- **¿Puedo ocultar los módulos que no uso?** Sí. En **Ajustes › Interfaz › Modo simple** ocultas Taberna, Mascotas, Isla de la Ballena o Comunidad sin borrar tus datos.
 - **¿Cómo trata la privacidad y las estadísticas?** El tráfico de modelos solo va a tu proveedor configurado. Las estadísticas agregadas anónimas se desactivan en **Ajustes › Privacidad y compartir** (siempre desactivadas en HarmonyOS) y nunca incluyen prompts, chats, claves ni archivos. Más en las [FAQ](docs/guide/en/11-faq.md).
 
 </details>

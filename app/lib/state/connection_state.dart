@@ -98,7 +98,7 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
       } else if (mux?.state == DshConnectionState.reconnecting) {
         // Back on screen (after a phone task, say) while the link waits out a
         // backoff of up to 10 s: try now, on the same client, so the chat and
-        // her room just catch up instead of sitting on 「重新连接中」.
+        // the chat just catch up instead of sitting on 「重新连接中」.
         mux!.reconnect();
       }
     });

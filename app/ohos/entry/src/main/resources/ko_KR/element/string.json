@@ -55,26 +55,6 @@
     {
       "name": "dsh_paste_failed",
       "value": "클립보드를 읽을 수 없습니다. 다시 시도하거나 직접 입력하세요."
-    },
-    {
-      "name": "companion_widget_label",
-      "value": "컴패니언 방"
-    },
-    {
-      "name": "companion_widget_description",
-      "value": "홈 화면에 있어요. 탭해서 만나러 가세요"
-    },
-    {
-      "name": "companion_widget_name",
-      "value": "고래 소녀"
-    },
-    {
-      "name": "companion_widget_waiting",
-      "value": "방에서 기다리고 있어요"
-    },
-    {
-      "name": "companion_widget_asleep",
-      "value": "잠들었어요"
     }
   ]
 }

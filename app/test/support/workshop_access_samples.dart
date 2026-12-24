@@ -32,7 +32,7 @@ Future<WorkshopAccessState> accessSignedOut() => _access(
 Future<WorkshopAccessState> accessDisclosureRequired() => _access();
 Future<WorkshopAccessState> accessProfilePending() => _access(account: authSignedIn(userId: null), accepted: true);
 Future<WorkshopAccessState> accessUploadsDisabled() => _access(accepted: true, uploads: false);
-Future<WorkshopAccessState> accessCompanionDisabled() => _access(accepted: true, companion: false);
+Future<WorkshopAccessState> accessThemeReady() => _access(accepted: true, companion: false);
 Future<WorkshopAccessState> accessAccountMismatch() => _access(responseAccount: Uri.parse('https://another-account.example'));
 Future<WorkshopAccessState> accessNetworkFailed() => _access(failure: 'workshop_network');
 Future<WorkshopAccessState> accessUnconfigured() => _access(unconfigured: true);
@@ -69,7 +69,7 @@ Future<WorkshopAccessState> accessStaleDisclosure() => _confirmAccess(stale: tru
 
 const _samplePetSource = WorkshopPublishSource(kind: 'pet', localId: 'user-moon-cat',
   name: '月白', author: '阿禾', license: 'CC-BY-4.0', source: 'https://samples.example/characters/moon-cat');
-const _sampleCompanionSource = WorkshopPublishSource(kind: 'companion', localId: 'companion',
+const _sampleThemeSource = WorkshopPublishSource(kind: 'theme', localId: 'user-theme',
   author: '阿澄 🎨', license: 'CC-BY-4.0', source: 'https://samples.example/characters/cloud-traveller');
 
 Future<WorkshopPublishSources> _sourcesReady(ProviderContainer container) {
@@ -93,9 +93,9 @@ Future<WorkshopPublishSources> _sources({bool initial = false, bool empty = fals
       if (reads > 1 && refreshFailure) throw const WorkshopException('workshop_storage');
       return WorkshopPublishSources(values: empty ? [] : [
         if (issueKind != 'pet') _samplePetSource,
-        if (issueKind != 'companion') _sampleCompanionSource,
+        if (issueKind != 'theme') _sampleThemeSource,
       ], issues: issueKind == null ? {} : {
-        issueKind: WorkshopException(issueKind == 'companion' ? 'workshop_companion_unavailable' : 'workshop_storage'),
+        issueKind: WorkshopException(issueKind == 'theme' ? 'workshop_storage' : 'workshop_storage'),
       });
     }),
   ]);
@@ -120,8 +120,8 @@ Future<WorkshopPublishSources> _sources({bool initial = false, bool empty = fals
 
 Future<WorkshopPublishSources> publishSourcesLoading() => _sources(initial: true);
 Future<WorkshopPublishSources> publishSourcesChoices() => _sources();
-Future<WorkshopPublishSources> publishSourcesEmpty() => _sources(empty: true, issueKind: 'companion');
+Future<WorkshopPublishSources> publishSourcesEmpty() => _sources(empty: true, issueKind: 'theme');
 Future<WorkshopPublishSources> publishSourcesPetFailed() => _sources(issueKind: 'pet');
-Future<WorkshopPublishSources> publishSourcesCompanionMissing() => _sources(issueKind: 'companion');
+Future<WorkshopPublishSources> publishSourcesThemeMissing() => _sources(issueKind: 'theme');
 Future<WorkshopPublishSources> publishSourcesRefreshing() => _sources(refreshing: true);
 Future<WorkshopPublishSources> publishSourcesRefreshFailedKeepsChoices() => _sources(refreshFailure: true);

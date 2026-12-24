@@ -46,7 +46,6 @@ WRAPPED_TEST_LOGS = {
     'media-video-*': ['{name}/test.log'],
     'call-capture-*': ['{name}/test.log'],
     'system-tts-*': ['{name}/test.log'],
-    'companion-widget-*': ['{name}/test.log'],
     'git-*': ['{name}/stdout.log'], 'owned-*': ['{name}/stdout.log'],
     'native-files': ['native-files/logic.log'], 'pdf': ['pdf/logic.log'],
     'hms-share': ['hms-share/logic.log'], 'native-media': ['native-media/logic.log'],
@@ -1476,8 +1475,6 @@ def main():
     g.run('keyboard-geometry', lambda: g.py(rt + 'keyboard-geometry-linux.py', '--node', node(), '--typescript-prefix', p('typescript_prefix'), '--out', o / 'keyboard-geometry'),
           needs=('tools',), timeout=300, tests=[rt + 'keyboard-geometry.test.mjs', rt + 'keyboard-log.test.mjs', rt + 'entry-ability-fixture.test.mjs'],
           scope='Actual own-window geometry/diagnostics/EntryAbility with explicit Window/Flutter/clock boundaries; strict host types, not SDK or device')
-    for widget_mode in ('plain', 'jitless'):
-        g.run('companion-widget-' + widget_mode, lambda m=widget_mode: g.py(rt + 'companion-widget-linux.py', '--node', node(), '--typescript-prefix', p('typescript_prefix'), '--mode', m, '--out', o / ('companion-widget-' + m)), needs=('tools',), timeout=180, tests=[rt + 'companion-widget.test.mjs', rt + 'entry-ability-fixture.test.mjs'], scope='Actual companion widget ETS/Form data with independent OS processes and real Linux flock/atomic files; explicit FormKit boundary, no page/profile/device proof')
     channels = ['app-links-channel', 'frame-rate-channel', 'keyboard-log', 'connectivity-channel', 'notify-channel', 'paste-channel', 'voice-stop-control', 'liveview-fallback', 'files-media-channel', 'usage-channel', 'launch-channel', 'launcher-icon-channel', 'shortcuts-channel', 'entry-ability-fixture']
     g.node_tests('ets-channels', [rt + n + '.test.mjs' for n in channels], needs=('native-opener-build',), extra=lambda: {'OHOS_USER_FILE_ADDON': str(o / 'user-file-access.node')}, timeout=240)
     def embedding_package(_):
@@ -1582,26 +1579,24 @@ def main():
           ['host-speech-tests.dart', 'host-lifecycle-tests.dart', 'host-http-tests.dart', 'host-preview-tests.dart',
            'host-compat-tests.dart', 'host-route-tests.dart', 'host-system-tests.dart', 'host-native-integration.dart']],
           scope='Actual Dart upper/HTTP + fixed main speech.js + frozen 1216 ETS; explicit framework, local provider and AudioRenderer OS boundaries; no Flutter engine, SDK, device, UI enablement or paid API claim')
-    g.run('companion-tts-preview-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
-          '../runtime/tests/ohos/companion-external-data_test.dart',
-          '../runtime/tests/ohos/system-tts-preview-data_test.dart', 'test/companion/companion_voice_test.dart',
-          'test/companion/companion_voice_source_test.dart', 'test/speech/speech_out_test.dart',
+    g.run('tts-preview-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
+          '../runtime/tests/ohos/system-tts-preview-data_test.dart', 'test/speech/voice_speaker_test.dart',
+          'test/speech/voice_source_test.dart', 'test/speech/speech_out_test.dart',
           'test/speech/voice_call_test.dart', 'test/settings/voice_settings_test.dart'),
           cwd=g.flutter_source / 'app', env=lambda: {**g.flutter_env, 'NODE': str(node()),
           'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'OHOS_TTS_SOURCE_ROOT': str(g.flutter_source)},
           needs=('tools', 'flutter-input-identity',), timeout=300,
-          tests=[rt + 'companion-external-data_test.dart', rt + 'companion-external-rpc.mjs',
-                 rt + 'system-tts-preview-data_test.dart', rt + 'system-tts-preview-rpc.mjs',
-                 'app/test/companion/companion_voice_test.dart', 'app/test/companion/companion_voice_source_test.dart',
+          tests=[rt + 'system-tts-preview-data_test.dart', rt + 'system-tts-preview-rpc.mjs',
+                 'app/test/speech/voice_speaker_test.dart', 'app/test/speech/voice_source_test.dart',
                  'app/test/speech/speech_out_test.dart', 'app/test/speech/voice_call_test.dart',
                  'app/test/settings/voice_settings_test.dart'],
-          scope='Actual Flutter ordinary OH companion external preflight, preserved per-id system fallback and preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
+          scope='Actual Flutter ordinary OH system TTS preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
     # Only the app's own files: from app/ the analyzer can't resolve package:dsh_app in
     # runtime/tests; `flutter test` above compiles those tests against the app.
-    g.run('companion-tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/companion/companion_voice.dart'),
+    g.run('tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/speech/voice_speaker.dart'),
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,
-          tests=['app/lib/companion/companion_voice.dart', rt + 'companion-external-data_test.dart', rt + 'system-tts-preview-data_test.dart'],
-          scope='Actual Flutter analyzer for OH companion preflight/cancellation data and finite consumer tests; no UI or Native edits')
+          tests=['app/lib/speech/voice_speaker.dart', rt + 'system-tts-preview-data_test.dart'],
+          scope='Actual Flutter analyzer for OH TTS preview/cancellation data and finite consumer tests; no UI or Native edits')
     g.run('call-route-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
           '../runtime/tests/ohos/audio-route-data_test.dart', '../runtime/tests/ohos/call-start-mute-data_test.dart',
           '../runtime/tests/ohos/call-start-mute-integration_test.dart', '../runtime/tests/ohos/call-start-pause-integration_test.dart',
@@ -1682,7 +1677,6 @@ def main():
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,
           scope='Real Flutter analyzer for the three changed diagnostic data/protocol files')
     g.run('flutter-picture-shortcut-data', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '../runtime/tests/ohos/picture_shortcut_data_test.dart'), cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=120, tests=[rt + 'picture_shortcut_data_test.dart'], scope='Actual unchanged Dart picture-shortcut consumer and channel serialization; explicit native boundary, no UI enablement or phone result')
-    g.run('flutter-companion-widget-data', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '../runtime/tests/ohos/companion_widget_data_test.dart'), cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=120, tests=[rt + 'companion_widget_data_test.dart'], scope='Actual unchanged companion widget Dart consumer and channel serialization; no desktop UI/registration proof')
     g.run('flutter-clipboard-consumer', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', 'test/runtime/ohos_clipboard_consumer_test.dart'), cwd=g.flutter_source / 'app',
           env={**g.flutter_env, 'OHOS_CLIPBOARD_WIRE': str(o / 'clipboard-settlement/after-observations.json')}, needs=('flutter-input-identity', 'clipboard-settlement'), timeout=120,
           tests=['app/test/runtime/ohos_clipboard_consumer_test.dart'], scope='Actual HAR replies consumed by Flutter Clipboard, ApiKeyPage and EditableText; not device clipboard permission')

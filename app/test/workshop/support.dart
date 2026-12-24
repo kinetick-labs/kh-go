@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/companion/companion_pack.dart';
+import 'package:dsh_app/tavern/live2d_pack.dart';
 import 'package:dsh_app/update/update_http.dart';
 import 'package:dsh_app/workshop/workshop_http.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
@@ -26,6 +26,7 @@ Map<String, Object?> workshopMeta({String kind = 'pet', String id = 'cat', Strin
   'kind': kind, 'id': id, 'version': version, 'minApp': minApp, 'title': {'zh': '小猫', 'en': 'Cat'},
   'author': 'Author', 'license': 'CC0-1.0', 'source': 'https://source.example/cat',
   'sha256': sha256.convert(bytes).toString(), 'size': bytes.length, 'rightsConfirmed': true,
+  if (kind == 'theme') 'category': 'minimal',
 };
 
 Map<String, Object?> workshopEntryJson({Map<String, Object?>? metadata, List<String> blocked = const []}) {
@@ -40,7 +41,7 @@ Map<String, Object?> workshopCatalogJson({List<Object?>? entries, List<Object?> 
 
 Map<String, Object?> workshopCaps({bool uploads = true, bool companion = true, String? account,
   String? clientId = 'test-client-id'}) => {
-  'schema': 1, 'features': {'uploads': uploads, 'companion': companion}, 'kinds': ['pet', 'companion'],
+  'schema': 1, 'features': {'uploads': uploads, 'companion': companion}, 'kinds': ['pet', 'theme'],
   'licenses': workshopLicenses.toList(), 'account': {'origin': account ?? workshopTestAccount.toString(), 'clientId': clientId},
   'maxMocVersion': 6,
   'limits': {'archiveBytes': workshopArchiveBytes, 'expandedBytes': workshopExpandedBytes, 'companionMemberBytes': 32 * 1024 * 1024, 'companionEntries': 1000, 'petEntries': 256},

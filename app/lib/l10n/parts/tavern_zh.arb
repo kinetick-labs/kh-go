@@ -693,7 +693,7 @@
   "tavernLive2dImported": "导入好了，切到视觉小说排版就能看到她。",
   "tavernLive2dReplace": "换一个",
   "tavernLive2dRemove": "去掉 Live2D 形象",
-  "tavernLive2dNoRuntime": "手机还没装 Live2D 运行库，先去伙伴小屋装个形象或导完整素材包吧。",
+  "tavernLive2dNoRuntime": "还没有 Live2D 运行时——请先导入一个包含运行时的完整资源包。",
   "tavernTextSize": "正文字号",
   "tavernTextSmall": "小",
   "tavernTextMedium": "中",
@@ -2239,5 +2239,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tavernPackRuntimeMismatch": "素材包里的运行库和当前 App 版本不兼容。",
+  "tavernPackNoModel": "包里没找到 Live2D 模型（.model3.json），请把整个模型文件夹打成 zip 再导入。",
+  "tavernPackLegacyModel": "这是旧版 Cubism 2 模型（.moc），手机运行库只支持 Cubism 3+ 的 .moc3。用 Cubism Editor 重新导出成 moc3 再导就行。",
+  "tavernPackUnsafe": "包里含不安全的文件或路径，已取消导入。",
+  "tavernPackTooLarge": "素材包太大了。",
+  "tavernPackStorage": "写入失败，看看手机存储空间够不够。",
+  "tavernPackBroken": "文件打不开，可能损坏了或不是素材包。",
+  "tavernLogTitle": "聊天记录",
+  "tavernLogEmpty": "还没有说过话。",
+  "tavernLogOlder": "加载更早的记录",
+  "tavernLogYou": "你"
 }

@@ -577,7 +577,7 @@ class _TavernCanvasViewState extends ConsumerState<_ChatCanvas> {
       webKitTextZoom: defaultTargetPlatform == TargetPlatform.iOS,
       userLabel: context.l10n.tavernYou,
       labels: TavernCanvasLabels(
-        older: context.l10n.companionLogOlder,
+        older: context.l10n.tavernLogOlder,
         letter: context.l10n.tavernLetter,
         letterFrom: context.l10n.tavernLetterFrom('{from}'),
         taken: context.l10n.tavernItemTaken,

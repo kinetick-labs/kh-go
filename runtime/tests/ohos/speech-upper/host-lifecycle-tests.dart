@@ -8,8 +8,8 @@ import 'package:dsh_app/speech/speech_audio.dart';
 import 'package:dsh_app/speech/speech_out.dart';
 import 'package:dsh_app/speech/deepseek_speech.dart';
 import 'package:dsh_app/host_boundary.dart';
-import 'package:dsh_app/companion/companion_voice.dart';
-import 'package:dsh_app/companion/companion_voice_source.dart';
+import 'package:dsh_app/speech/voice_speaker.dart';
+import 'package:dsh_app/speech/voice_source.dart';
 import 'package:dsh_app/speech/speech_compat.dart';
 import 'package:dsh_app/platform_boundary.dart' as target;
 import 'package:flutter/services.dart';
@@ -215,8 +215,8 @@ Future<Map<String, Object?>> endFailure() async {
 Future<Map<String, Object?>> androidSelection() async {
   final audio = ProtocolAudio();
   target.Platform.operatingSystem = 'android';
-  final hasMainSpeechSetting = CompanionVoiceSource.values.any((value) => value.name == 'deepseek');
-  final out = speechOutFor(CompanionVoiceSettings.fromPlain({'source': 'deepseek'}),
+  final hasMainSpeechSetting = VoiceOutputSource.values.any((value) => value.name == 'deepseek');
+  final out = speechOutFor(VoiceOutputSettings.fromPlain({'source': 'deepseek'}),
     deepseek: () async => null, audio: audio.audio, speaker: UnusedSpeaker());
   try { return {'pass': hasMainSpeechSetting ? out is DeepSeekOut : out is SpeakerOut,
     'hasMainSpeechSetting': hasMainSpeechSetting, 'selectedClass': out.runtimeType.toString()}; }

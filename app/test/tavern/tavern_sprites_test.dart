@@ -1,5 +1,5 @@
 import 'package:dsh_app/tavern/tavern_sprites.dart';
-import 'package:dsh_app/ui/companion/companion_log.dart';
+import 'package:dsh_app/ui/tavern/tavern_vn_log.dart';
 import 'package:dsh_app/ui/tavern/tavern_vn_view.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_tavern/dsh_tavern.dart';
@@ -167,9 +167,9 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
-    final log = tester.widget<CompanionLog>(find.byType(CompanionLog));
+    final log = tester.widget<TavernVnLog>(find.byType(TavernVnLog));
     expect([for (final e in log.entries) e.who], ['林晚', '星图', null, '旁白']);
-    Finder inLog(String text) => find.descendant(of: find.byType(CompanionLog), matching: find.text(text));
+    Finder inLog(String text) => find.descendant(of: find.byType(TavernVnLog), matching: find.text(text));
     expect(inLog('林晚、星图'), findsNothing);
     expect(inLog('林晚'), findsOneWidget);
     expect(inLog('星图'), findsOneWidget);
@@ -186,7 +186,7 @@ void main() {
     await _show(tester, [_page('e', TavernRole.character, '早。')], _sprites);
     await tester.tap(find.byKey(const ValueKey('tavern-vn-log')));
     await tester.pumpAndSettle();
-    expect(tester.widget<CompanionLog>(find.byType(CompanionLog)).entries.single.who, isNull);
+    expect(tester.widget<TavernVnLog>(find.byType(TavernVnLog)).entries.single.who, isNull);
   });
 
   testWidgets('no sprites: the card face, as before', (tester) async {

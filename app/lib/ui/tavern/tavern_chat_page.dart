@@ -66,8 +66,8 @@ import '../common/capsule_chip.dart';
 import '../common/smooth_size.dart';
 import '../common/status_dot.dart';
 import '../common/typing_indicator.dart';
-import '../companion/companion_stage.dart';
 import '../features/feature_kit.dart' show QuietSpinner;
+import 'live2d_stage.dart';
 import '../onboarding/api_key_page.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
@@ -148,7 +148,7 @@ class _TavernChatPageState extends ConsumerState<TavernChatPage> {
 
   /// The character's Live2D model in the visual novel, when she has one; set
   /// once it can't be shown, and the card's picture stands in.
-  final _stage = CompanionStageController();
+  final _stage = Live2dStageController();
   bool _stageFailed = false;
 
   /// The page the stage last played, played again when it (re)loads.
@@ -1867,7 +1867,7 @@ class _TavernChatPageState extends ConsumerState<TavernChatPage> {
     }
   }
 
-  late final _stageEvents = CompanionStageEvents(
+  late final _stageEvents = Live2dStageEvents(
     onReady: () {
       if (_staged case final page?) _cue(page);
     },
@@ -1875,11 +1875,6 @@ class _TavernChatPageState extends ConsumerState<TavernChatPage> {
       debugPrint('tavern: Live2D stage failed: $why');
       if (mounted) setState(() => _stageFailed = true);
     },
-    onTouch: (_, _) {},
-    onWake: () {},
-    onMood: (_) {},
-    onObject: (_) {},
-    onActivity: (_) {},
   );
 
   /// A whole page for the message (long replies need room); saves only a change.
@@ -2227,12 +2222,11 @@ class _TavernChatPageState extends ConsumerState<TavernChatPage> {
                               null => null,
                             },
                       stage: switch (live2d) {
-                        final store? => CompanionStage(
+                        final store? => Live2dStage(
                           key: ValueKey(store.root.path),
                           store: store,
                           controller: _stage,
                           events: _stageEvents,
-                          bare: true,
                         ),
                         null => null,
                       },

@@ -1,9 +1,8 @@
 // Switching 模式 (lib/state/app_mode_state.dart): the 模式 sheet, its key in
 // the drawer, and opening the startup mode on launch.
 //
-// 工作 is the home. 伙伴 and 酒馆 are full pages pushed over it, one at a
-// time: switching pops back to the home first, so back from a mode always
-// lands in 工作.
+// 工作 is the home. 酒馆 is a full page pushed over it: switching pops back
+// to the home first, so back from a mode always lands in 工作.
 
 import 'dart:async';
 
@@ -17,7 +16,6 @@ import '../../state/slim_mode_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
-import '../companion/companion_page.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../tavern/tavern_home_page.dart';
@@ -27,7 +25,6 @@ import '../theme/theme.dart';
 
 /// The page of a mode other than 工作.
 Widget appModePage(AppMode mode) => switch (mode) {
-  AppMode.companion => const CompanionPage(sections: true),
   AppMode.tavern => const TavernHomePage(),
   AppMode.work => throw ArgumentError.value(mode, 'mode', '工作 is the home, not a page'),
 };
@@ -66,22 +63,19 @@ void openAppMode(BuildContext context, AppMode mode) {
 }
 
 /// 声音与触感 for arriving in [mode]: a swell over the switch's wind-up, then each mode its own
-/// beat — 工作 crisp, 伙伴小屋 a heartbeat, 酒馆 a mug set down on wood (lib/feel/feel_patterns.dart).
+/// beat — 工作 crisp, 酒馆 a mug set down on wood (lib/feel/feel_patterns.dart).
 void feelAppMode(AppMode mode) => switch (mode) {
   AppMode.work => Feel.moment(Haptic.modeWork, Cue.modeWork),
-  AppMode.companion => Feel.moment(Haptic.modeCompanion, Cue.modeCompanion),
   AppMode.tavern => Feel.moment(Haptic.modeTavern, Cue.modeTavern),
 };
 
 String appModeLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
-  AppMode.companion => l10n.companionTitle,
   AppMode.tavern => l10n.tavernTitle,
 };
 
 IconData appModeIcon(AppMode mode) => switch (mode) {
   AppMode.work => AppIcons.chat,
-  AppMode.companion => AppIcons.pet,
   AppMode.tavern => AppIcons.tavern,
 };
 
@@ -107,7 +101,6 @@ class ModeSheet extends ConsumerWidget {
     final modes = ref.watch(slimModeProvider.select((s) => s.modes));
     String subtitle(AppMode mode) => switch (mode) {
       AppMode.work => l10n.modeWorkSubtitle,
-      AppMode.companion => l10n.companionEntrySubtitle,
       AppMode.tavern => l10n.modeTavernSubtitle,
     };
     return SafeArea(
@@ -162,23 +155,24 @@ class ModeSheet extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  SheetGroup(
-                    margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
-                    children: [
-                      SettingsSegmentTile<AppMode>(
-                        key: const ValueKey('mode-startup'),
-                        title: l10n.modeStartup,
-                        tinted: false,
-                        segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
-                        selected: modes.contains(startup) ? startup : AppMode.work,
-                        // 工作 stands in for a mode put away: tapping it makes it the choice.
-                        onReselect: modes.contains(startup)
-                            ? null
-                            : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
-                        onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
-                      ),
-                    ],
-                  ),
+                  if (modes.length >= 2)
+                    SheetGroup(
+                      margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+                      children: [
+                        SettingsSegmentTile<AppMode>(
+                          key: const ValueKey('mode-startup'),
+                          title: l10n.modeStartup,
+                          tinted: false,
+                          segments: [for (final mode in modes) PillSegment(mode, appModeShortLabel(l10n, mode))],
+                          selected: modes.contains(startup) ? startup : AppMode.work,
+                          // 工作 stands in for a mode put away: tapping it makes it the choice.
+                          onReselect: modes.contains(startup)
+                              ? null
+                              : (m) => unawaited(ref.read(appModeProvider.notifier).setStartup(m)),
+                          onChanged: (mode) => unawaited(ref.read(appModeProvider.notifier).setStartup(mode)),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 4),
                 ],
               ),
@@ -193,7 +187,6 @@ class ModeSheet extends ConsumerWidget {
 /// One word per mode, for the startup switch.
 String appModeShortLabel(L10n l10n, AppMode mode) => switch (mode) {
   AppMode.work => l10n.modeWork,
-  AppMode.companion => l10n.modeCompanionShort,
   AppMode.tavern => l10n.tavernTitle,
 };
 

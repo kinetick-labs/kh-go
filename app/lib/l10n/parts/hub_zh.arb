@@ -392,7 +392,7 @@
   "stargazerNetworkError": "暂时没连上 GitHub 接口，请稍后再试一次。",
   "stargazerUnconfigured": "当前构建未配置 GitHub 设备流客户端，请在发行版中核验。",
   "stargazerForgedTitle": "鎏金星章已为你铸就",
-  "stargazerForgedBody": "这枚星章已常驻在关于页与深海藏品匣中；下次去伙伴小屋看看，她也有一句悄悄话想对你说。",
+  "stargazerForgedBody": "已永久陈列在「关于」页与深海纪念盒中。",
   "stargazerEngravedAccount": "镌刻署名",
   "stargazerEngravedDate": "点星纪年",
   "stargazerSwitchAccount": "切换 GitHub 账号",

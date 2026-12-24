@@ -340,7 +340,7 @@
   "tavernLive2dImported": "Importado. Cambia el chat al diseño de novela visual para verlo.",
   "tavernLive2dReplace": "Reemplazar",
   "tavernLive2dRemove": "Quitar modelo Live2D",
-  "tavernLive2dNoRuntime": "Aún no está instalado el entorno de ejecución de Live2D; configura primero un personaje en Compañero o importa un paquete completo.",
+  "tavernLive2dNoRuntime": "Aún no hay entorno Live2D: importa primero un paquete completo con runtime.",
   "tavernTextSize": "Tamaño del texto",
   "tavernTextSmall": "P",
   "tavernTextMedium": "M",
@@ -1039,5 +1039,16 @@
   "tavernDeepSeekFailed": "No se pudo traer; inténtalo de nuevo",
   "tavernDeepSeekTaken": "{count, plural, one{Se trajo 1 chat} other{Se trajeron {count} chats}}; el resto está en la lista de chats",
   "tavernIslandStoryWaiting": "Cargando datos de este mensaje…",
-  "tavernIslandStoryFailed": "No se pudieron leer los datos de este mensaje: {reason}"
+  "tavernIslandStoryFailed": "No se pudieron leer los datos de este mensaje: {reason}",
+  "tavernPackRuntimeMismatch": "El entorno de ejecución de este paquete no es compatible con tu versión de la app.",
+  "tavernPackNoModel": "No se encontró ningún modelo Live2D (.model3.json). Comprime en zip toda la carpeta del modelo e inténtalo de nuevo.",
+  "tavernPackLegacyModel": "Este es un modelo antiguo Cubism 2 (.moc); el teléfono solo admite Cubism 3+ (.moc3). Reexpórtalo como moc3 en Cubism Editor e inténtalo de nuevo.",
+  "tavernPackUnsafe": "Importación cancelada: el paquete contiene archivos o rutas no permitidos.",
+  "tavernPackTooLarge": "El paquete de recursos es demasiado grande.",
+  "tavernPackStorage": "Error al guardar. Comprueba si queda espacio suficiente en el teléfono.",
+  "tavernPackBroken": "No se puede abrir el archivo; puede estar dañado o no ser un paquete de recursos.",
+  "tavernLogTitle": "Historial",
+  "tavernLogEmpty": "Aún no han hablado.",
+  "tavernLogOlder": "Cargar mensajes anteriores",
+  "tavernLogYou": "Tú"
 }

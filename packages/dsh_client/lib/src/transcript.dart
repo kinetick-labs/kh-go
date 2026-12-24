@@ -57,7 +57,6 @@ final class AssistantChatItem extends ChatItem {
     this.streaming = false,
     this.interrupted = false,
     this.isFinalAnswer = false,
-    this.screenLine = false,
     this.usage,
     this.model,
     this.rowKey,
@@ -81,9 +80,6 @@ final class AssistantChatItem extends ChatItem {
 
   /// The committed message contains explicitly marked final-answer text.
   final bool isFinalAnswer;
-
-  /// An already spoken companion screen line committed without another model request.
-  final bool screenLine;
   final TokenUsage? usage;
   final String? model;
 
@@ -683,8 +679,6 @@ class _DurableFold {
       case AssistantMessageEvent(:final message):
         final text = message.text;
         final reasoning = message.reasoning;
-        final screenLine = message.id.startsWith('screen:');
-        final saidAt = screenLine ? asEpochMs(event.data['saidAtUtc']) : null;
         if (text.trim().isNotEmpty || reasoning.trim().isNotEmpty || event.interrupted) {
           final rowKey = 'm${event.turn}.${event.step}';
           items.add(
@@ -692,12 +686,11 @@ class _DurableFold {
               id: 'a${event.seq}',
               rowKey: messageKeys.add(rowKey) ? rowKey : null,
               seq: event.seq,
-              time: saidAt ?? event.time,
+              time: event.time,
               text: text,
               reasoning: reasoning,
               interrupted: event.interrupted,
               isFinalAnswer: message.isFinalAnswer,
-              screenLine: screenLine,
               usage: event.usage,
               model: message.source.model,
             ),

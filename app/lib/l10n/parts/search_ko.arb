@@ -64,8 +64,6 @@
   "searchKwPetOutside": "플로팅 창,데스크톱 펫,펫 플로팅,overlay",
   "searchKwPetDisplayWhen": "펫 표시,표시 시점,pet display",
   "searchKwPetFade": "흐려짐,페이드,투명,항상 선명,fade",
-  "searchKwPetOverlayShows": "플로팅 컴패니언,하우스 컴패니언,픽셀 펫,Live2D,overlay",
-  "searchKwPetOverlayFraming": "프레이밍,전신,상반신,framing",
   "searchKwWorkshop": "워크숍,펫 다운로드,컴패니언 다운로드,펫 공유,게시,workshop",
   "searchKwBlur": "블러,유리,흐림,blur,glass",
   "searchKwAnimations": "애니메이션,모션,동작 줄이기,animations",

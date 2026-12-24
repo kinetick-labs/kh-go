@@ -49,7 +49,7 @@ Linux 单测、公开 SDK 严格 ArkTS 编译、`--hms-stubs` 占位编译、完
 
 - **C01–C05 文件与媒体**：`dsh/files` 打开/保存/相册、`dsh/links` 冷热外来文件复制、`dsh/web-files` 单/多选与取消隔离、`dsh/native-files` 预算分块读与 FD 释放、`dsh/media_video` 播放与封面。
 - **C06–C10 通知、网络与诊断**：`connectivity` 切换、`dsh/notify` 锁屏安全文本/HMAC 点击/串行取消、`dsh/performance` 内存与八级温控、`dsh/diagnostics` 脱敏磁盘日志与键盘几何、`dsh/native-media` 与 `VoiceMicLease` 音频互斥、输入法粘贴与选区保护。
-- **H01–H06 HMS 专项**（须完成正式 HMS SDK 构建）：ShareKit 发出/接收（`completed` vs `dismiss` 与缓存归属）、Core Speech Kit 听写/录音/实时字幕与 `dsh/speech` 朗读通话（电平/路由/打断）、PDFKit 多页与损坏文件回退、Scan Kit 扫码、AppGallery 图片快捷方式与伙伴桌面卡片。
+- **H01–H06 HMS 专项**（须完成正式 HMS SDK 构建）：ShareKit 发出/接收（`completed` vs `dismiss` 与缓存归属）、Core Speech Kit 听写/录音/实时字幕与 `dsh/speech` 朗读通话（电平/路由/打断）、PDFKit 多页与损坏文件回退、Scan Kit 扫码、AppGallery 图片快捷方式。
 
 ## 4. 验收记录格式
 

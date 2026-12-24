@@ -46,3 +46,5 @@ plugin (a DSH plugin, runs in the engine)
 ```
 
 Specs: [`docs/design/native-plugins-protocol.md`](../../design/native-plugins-protocol.md) (protocol), [`docs/design/native-plugins-views.md`](../../design/native-plugins-views.md) (views).
+
+A pixel pet is app content, not a plugin: [pet packs](../../pets/README.md). A Tavern character's Live2D pack is documented in [Live2D](../../live2d/README.md).

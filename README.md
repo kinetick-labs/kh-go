@@ -70,21 +70,11 @@
 
 <br>
 
-<h3 align="center">Companion Room, Porch, and Whale Island</h3>
+<h3 align="center">Whale Island</h3>
 
 <p align="center">
-  A full-screen Live2D room whose memory stays on your phone. Chat casually, or ask her to open a Hive room on your computer and let you know when it wraps up.<br>
-  Visit friends' companions and trade postcards on the <b>Porch</b>, claim a 3D <b>Whale Island</b> diorama, or hide any extra module anytime in <b>Simple mode</b>.
+  Claim a 3D <b>Whale Island</b> diorama from the About page, or hide extra modules anytime in <b>Simple mode</b>.
 </p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-en-dark.webp">
-    <img src="docs/assets/f-companion-en-light.webp" width="100%" alt="Porch postcards, Live2D Companion Room with Hive card, and 3D Whale Island diorama">
-  </picture>
-</p>
-
-<br>
 
 <h3 align="center">Themes and pets</h3>
 
@@ -133,7 +123,7 @@ On first launch you can choose **This phone**, **Remote host**, or **Tavern only
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - **iOS** (macOS + Xcode): run `tooling/ios/prepare-engine.sh`, then build under `app/` ([app/ios/README.md](app/ios/README.md)).
@@ -148,7 +138,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 - **Is this official? Does it cost money?** No. KH Go is a free, open-source community client built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Model requests go straight to whatever provider you configure and follow that provider's pricing.
 - **Do I have to install the local engine?** No. You can connect to a computer over SSH, DSH Remote, or the Windows Desktop LAN gateway — even if DSH is not installed on that machine.
-- **Can I hide modules I do not use?** Yes. Go to **Settings › Interface › Simple mode** to hide Companion Room, Tavern, Pets, Whale Island, or Community without deleting any data.
+- **Can I hide modules I do not use?** Yes. Go to **Settings › Interface › Simple mode** to hide Tavern, Pets, Whale Island, or Community without deleting any data.
 - **What about privacy and stats?** Model traffic only goes to your configured provider. Anonymous aggregate stats can be turned off anytime under **Settings › Privacy and sharing** (always off on HarmonyOS) and never include prompts, chats, keys, or files. More in [Troubleshooting & FAQ](docs/guide/en/11-faq.md).
 
 </details>

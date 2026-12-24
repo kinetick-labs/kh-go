@@ -73,7 +73,7 @@ class _Overlay extends PetOverlayChannel {
 }
 
 WorkshopInstalled _installed({String kind = 'pet'}) => WorkshopInstalled(
-  localId: kind == 'pet' ? 'user-cat' : 'companion',
+  localId: kind == 'pet' ? 'user-cat' : 'user-theme',
   receipt: WorkshopReceipt(kind: kind, id: 'cat', version: '1.0.0', sha256: 'a' * 64, origin: _worker),
 );
 
@@ -245,20 +245,6 @@ void main() {
         _error('workshop_local_refresh'));
       expect(overlay.reloaded, [item.localId]);
       expect(preferences.started.isCompleted, isFalse, reason: 'install refresh does not read or overwrite pet selection');
-    } finally { container.dispose(); }
-  });
-
-  test('companion changes do not fall back a pixel-pet selection', () async {
-    final preferences = _PetPreferences(const PetPrefs()), overlay = _Overlay();
-    final container = ProviderContainer(overrides: [
-      petPrefsProvider.overrideWith(() => preferences),
-      petOverlayChannelProvider.overrideWithValue(overlay),
-    ]);
-    try {
-      await container.read(workshopPackageChangedProvider)(_installed(kind: 'companion'), removed: true);
-      expect(preferences.started.isCompleted, isFalse);
-      expect(preferences.replacements, isEmpty);
-      expect(overlay.reloaded, isEmpty);
     } finally { container.dispose(); }
   });
 }

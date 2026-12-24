@@ -237,7 +237,7 @@
   "stargazerNetworkError": "Couldn't reach GitHub right now. Please try again in a moment.",
   "stargazerUnconfigured": "GitHub sign-in isn't configured in this build.",
   "stargazerForgedTitle": "Your Gilded Star Medal is forged",
-  "stargazerForgedBody": "Displayed permanently on About and in your Keepsake Box—and someone in the Companion Cabin has a thank-you waiting for you.",
+  "stargazerForgedBody": "Displayed permanently on About and in your Keepsake Box.",
   "stargazerEngravedAccount": "Engraved for",
   "stargazerEngravedDate": "Starred on",
   "stargazerSwitchAccount": "Switch GitHub account",

@@ -6,9 +6,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../companion/social/social_identity.dart';
 import '../update/update_config.dart' show updateRepo;
 import '../whale_island/whale_island_client.dart';
+import '../whale_island/whale_island_identity.dart';
 import '../workshop/workshop_models.dart';
 import 'easter_egg_state.dart';
 import 'star_prompt.dart';
@@ -49,11 +49,11 @@ final stargazerRepoCheckProvider = Provider<StargazerRepoCheck>((_) {
 final whaleIslandClaimProvider = Provider<WhaleIslandClaimCheck>((_) {
   return (ref, token) async {
     final client = ref.read(whaleIslandClientProvider);
-    final identityState = ref.read(socialIdentityProvider);
+    final identityState = ref.read(whaleIslandIdentityProvider);
     if (identityState.hasError && !identityState.isLoading) {
-      ref.invalidate(socialIdentityProvider);
+      ref.invalidate(whaleIslandIdentityProvider);
     }
-    final identity = await ref.read(socialIdentityProvider.future);
+    final identity = await ref.read(whaleIslandIdentityProvider.future);
     return client.claim(token, fishId: identity.fishId);
   };
 });

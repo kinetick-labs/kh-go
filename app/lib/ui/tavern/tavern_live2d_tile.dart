@@ -1,6 +1,6 @@
 // 「Live2D 形象」 on a character's page: import a model for her (a model's
-// folder zipped, as in the companion room), replace it, or take it away. The
-// visual novel layout draws her with it (tavern_vn_view.dart).
+// folder zipped), replace it, or take it away. The visual novel layout draws
+// her with it (tavern_vn_view.dart).
 
 import 'dart:async';
 import 'dart:io';
@@ -9,7 +9,7 @@ import 'package:dsh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../companion/companion_pack.dart';
+import '../../tavern/live2d_pack.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../tavern/tavern_live2d.dart';
@@ -48,23 +48,22 @@ class _TavernLive2dTileState extends ConsumerState<TavernLive2dTile> {
       await installTavernLive2d(
         store,
         zip.path,
-        companionPack: ref.read(tavernCompanionPackProvider),
         bundled: ref.read(tavernBundledPackProvider),
       );
       said = l10n.tavernLive2dImported;
-    } on CompanionPackException catch (error) {
+    } on Live2dPackException catch (error) {
       said = switch (error.problem) {
-        CompanionPackProblem.noRuntime => l10n.tavernLive2dNoRuntime,
-        CompanionPackProblem.runtimeMismatch => l10n.companionPackRuntimeMismatch,
-        CompanionPackProblem.noModel => l10n.companionPackNoModel,
-        CompanionPackProblem.legacyModel => l10n.companionPackLegacyModel,
-        CompanionPackProblem.forbiddenFile || CompanionPackProblem.unsafePath => l10n.companionPackUnsafe,
-        CompanionPackProblem.tooLarge => l10n.companionPackTooLarge,
-        CompanionPackProblem.storage => l10n.companionPackStorage,
-        CompanionPackProblem.notAPack => l10n.companionPackBroken,
+        Live2dPackProblem.noRuntime => l10n.tavernLive2dNoRuntime,
+        Live2dPackProblem.runtimeMismatch => l10n.tavernPackRuntimeMismatch,
+        Live2dPackProblem.noModel => l10n.tavernPackNoModel,
+        Live2dPackProblem.legacyModel => l10n.tavernPackLegacyModel,
+        Live2dPackProblem.forbiddenFile || Live2dPackProblem.unsafePath => l10n.tavernPackUnsafe,
+        Live2dPackProblem.tooLarge => l10n.tavernPackTooLarge,
+        Live2dPackProblem.storage => l10n.tavernPackStorage,
+        Live2dPackProblem.notAPack => l10n.tavernPackBroken,
       };
     } on Object {
-      said = l10n.companionPackStorage;
+      said = l10n.tavernPackStorage;
     } finally {
       unawaited(zip.delete().then<void>((_) {}, onError: (Object _) {}));
       ref.invalidate(tavernLive2dProvider(_id));
@@ -76,7 +75,7 @@ class _TavernLive2dTileState extends ConsumerState<TavernLive2dTile> {
       ..showSnackBar(SnackBar(content: Text(said)));
   }
 
-  Future<void> _remove(CompanionPackStore store) async {
+  Future<void> _remove(Live2dPackStore store) async {
     Feel.thud();
     setState(() => _busy = true);
     try {

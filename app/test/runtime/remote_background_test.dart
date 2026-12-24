@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
+import '../support/signal_test_host.dart';
 
 const _host = HostRef.ssh('remote');
 const _channel = MethodChannel('io.github.ccch1mneyyy.dsh_app/remote_background');
@@ -182,9 +182,9 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
-    final host2 = await CompanionSignalTestHost.start();
+    final host2 = await SignalTestHost.start();
     addTearDown(host2.close);
     final first = _Client(await host.connect());
     final second = _Client(await host2.connect());
@@ -247,7 +247,7 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final link = _Link();
@@ -305,7 +305,7 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final link = _Link();

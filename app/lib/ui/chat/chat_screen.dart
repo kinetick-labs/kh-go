@@ -150,7 +150,7 @@ class ChatScreen extends ConsumerStatefulWidget {
   /// Opens the sessions drawer (the shell owns the drawer).
   final VoidCallback? onOpenDrawer;
 
-  /// Opened over another page (伙伴小屋): the header's 「‹」 returns to it.
+  /// Opened over another page: the header's 「‹」 returns to it.
   final HeaderBack? back;
 
   /// False when the shell already paints the page backdrop.
@@ -176,7 +176,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if (current == _routeCurrent) return;
     _routeCurrent = current;
     if (current) {
-      // A chat opened over this one (伙伴小屋's) may have changed the same draft.
+      // A chat opened over this one may have changed the same draft.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_routeCurrent) return;
         final stored = ref.read(draftStoreProvider).drafts[_draftKey];

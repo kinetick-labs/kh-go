@@ -95,7 +95,7 @@ def main():
         tracked += [args.bridge_source.resolve(), source / 'app/pubspec.lock']
         tracked.append(source / 'app/lib/state/android_features.dart')
         for directory in ['app/lib/speech', 'packages/dsh_client/lib',
-                          'app/lib/companion', 'app/lib/diagnostics', 'runtime/tests/ohos/speech-upper']:
+                          'app/lib/diagnostics', 'runtime/tests/ohos/speech-upper']:
             tracked += [path for path in (source / directory).rglob('*') if path.is_file()]
         before = {str(path): sha(path) for path in sorted(set(tracked))}
         save(out / 'source-before.json', before)

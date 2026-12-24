@@ -39,7 +39,7 @@ app_files.append('state/android_features.dart')
 if (app_root / 'app/lib/speech/speech_compat.dart').exists():
     app_files.append('speech/speech_compat.dart')
 if args.real_companion:
-    app_files += ['companion/companion_voice.dart', 'companion/companion_voice_source.dart']
+    app_files += ['speech/voice_speaker.dart', 'speech/voice_source.dart']
 if args.real_diagnostics:
     app_files += ['diagnostics/diagnostics_channel.dart', 'diagnostics/system_ime_evidence.dart']
 for name in app_files:
@@ -50,8 +50,8 @@ for name in app_files:
     transformed = data
     substitutions = []
     for old in [
-        '../diagnostics/diagnostics_channel.dart', '../companion/companion_voice.dart',
-        '../companion/companion_voice_source.dart', '../state/account_state.dart',
+        '../diagnostics/diagnostics_channel.dart', '../speech/voice_speaker.dart',
+        '../speech/voice_source.dart', '../state/account_state.dart',
         '../state/connection_state.dart', '../state/settings_state.dart',
     ]:
         if args.real_companion and '/companion/' in old:
@@ -99,7 +99,7 @@ for name in ['host_boundary.dart', 'platform_boundary.dart']:
     shutil.copyfile(fixtures / name, out / 'app/lib' / name)
 if args.real_companion:
     target = out / 'app/lib/host_boundary.dart'
-    target.write_text(target.read_text().split('enum CompanionVoiceSource')[0])
+    target.write_text(target.read_text().split('enum VoiceOutputSource')[0])
 fixture_packages = [('flutter', ['services.dart', 'foundation.dart']),
                     ('flutter_riverpod', ['flutter_riverpod.dart'])]
 if args.real_companion:

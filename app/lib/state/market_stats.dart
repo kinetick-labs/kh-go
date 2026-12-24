@@ -55,7 +55,7 @@ const marketMaxReactionsPerTarget = 2;
 /// Canonical target key for a plugin package.
 String pluginStatsTarget(String packageName) => 'plugin:$packageName';
 
-/// Canonical target key for a workshop entry (`kind` in `pet|companion|theme`).
+/// Canonical target key for a workshop entry (`kind` in `pet|theme`).
 String workshopStatsTarget(String kind, String id) => 'workshop:$kind/$id';
 
 /// Filters [tags] to the fixed whitelist, deduplicating in order and capping

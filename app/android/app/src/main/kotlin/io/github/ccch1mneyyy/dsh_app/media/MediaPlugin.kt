@@ -107,7 +107,7 @@ class MediaPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Read (伙伴看相册)
+    // Read (photo library)
 
     /** Asks Android for photo access the normal way when it is missing, then reads off the main thread. */
     private fun withPhotoAccess(result: MethodChannel.Result, read: () -> Any?) {

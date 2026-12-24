@@ -1,11 +1,10 @@
 import { deflateSync, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { WorkshopArchive } from '../src/workshop-archive';
 import { metadata, PREVIEW_CONTRACT, previewUrl, validPreview } from '../src/workshop-common';
 import { validatePack } from '../src/workshop-pack';
 import { cropPng, validatePng } from '../src/workshop-png';
 import { checkPreviewRequest, derivePreview, encodePreviewPng, validatePublicPng } from '../src/workshop-preview';
-import { companion, metaFor, petManifest, png, zip } from './workshop-fixtures';
+import { BASE_META, metaFor, petManifest, png, theme, zip } from './workshop-fixtures';
 import { expectedCrop, PNG_FORMS, previewChunk, samplePng } from './workshop-preview-fixtures';
 
 describe('public preview pixel reconstruction', () => {
@@ -105,24 +104,24 @@ it.each([[513, 1, 512, 1], [4096, 1, 512, 1], [3, 700, 2, 512], [768, 512, 512, 
     expect((await derivePreview(bytes, withPreview))?.descriptor).toMatchObject({ width, height });
   },
 );
-it('extracts only the explicitly selected fixed companion member, preserving its exact bytes', async () => {
-  const original = new WorkshopArchive(companion(), 1000), image = samplePng(3, 4, true).bytes;
-  const bytes = zip([...original.files.keys()].map(path => [path, original.read(path, 1024 * 1024)] as [string, Uint8Array]).concat([['character/preview.png', image]]));
-  const legacy = metaFor(bytes, { kind: 'companion' }); expect(await derivePreview(bytes, legacy)).toBeUndefined();
-  const meta = { ...legacy, previewSource: 'companion-preview' as const }; checkPreviewRequest(bytes, meta); validatePack(bytes, meta, 6);
+it('extracts only the explicitly selected fixed theme member, preserving its exact bytes', async () => {
+  const image = samplePng(3, 4, true).bytes;
+  const bytes = theme(BASE_META.id, [['preview.png', image]]);
+  const legacy = metaFor(bytes, { kind: 'theme' }); expect(await derivePreview(bytes, legacy)).toBeUndefined();
+  const meta = { ...legacy, previewSource: 'theme-preview' as const }; checkPreviewRequest(bytes, meta); validatePack(bytes, meta, 6);
   const preview = (await derivePreview(bytes, meta))!; expect(preview.bytes).toEqual(image); expect(preview.descriptor.size).toBe(image.length);
 });
-it('rejects an explicit companion request with no fixed preview before any PNG work', () => {
-  const bytes = companion(), meta = metaFor(bytes, { kind: 'companion', previewSource: 'companion-preview' });
+it('rejects an explicit theme request with no fixed preview before any PNG work', () => {
+  const bytes = theme(), meta = metaFor(bytes, { kind: 'theme', previewSource: 'theme-preview' });
   expect(() => checkPreviewRequest(bytes, meta)).toThrow('preview_missing');
 });
 it('normalizes the choice for idempotency and validates the exact descriptor binding', () => {
   const bytes = png(), base = metaFor(bytes), declared = metadata({ ...base, previewSource: 'pet-idle', preview: { path: '/ignored' } });
   expect(declared.previewSource).toBe('pet-idle'); expect(declared).not.toHaveProperty('preview'); expect(metadata(base)).not.toHaveProperty('previewSource');
-  for (const previewSource of [null, '', 'companion-preview', 'future']) expect(() => metadata({ ...base, previewSource })).toThrow('bad_metadata');
+  for (const previewSource of [null, '', 'theme-preview', 'future']) expect(() => metadata({ ...base, previewSource })).toThrow('bad_metadata');
   const preview = { path: previewUrl(declared, base.sha256), sha256: base.sha256, size: bytes.length, width: 1, height: 1 };
   expect(validPreview(preview, declared)).toBe(true);
-  expect(validPreview({ ...preview, path: preview.path.replace('/pet/', '/companion/') }, declared)).toBe(false);
+  expect(validPreview({ ...preview, path: preview.path.replace('/pet/', '/theme/') }, declared)).toBe(false);
   expect(validPreview({ ...preview, path: 'https://example.org' + preview.path }, declared)).toBe(false);
   expect(validPreview(preview, base)).toBe(false); expect(validPreview({ ...preview, width: 513 }, declared)).toBe(false);
 });

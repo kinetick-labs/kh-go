@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/companion/companion_pack.dart';
+import 'package:dsh_app/tavern/live2d_pack.dart';
 import 'package:dsh_app/tavern/tavern_live2d.dart';
 import 'package:dsh_app/tavern/tavern_preview.dart';
 import 'package:dsh_app/tavern/tavern_provider.dart';
@@ -53,14 +53,6 @@ Uint8List _wholePack() {
 List<List<Object?>> _plain(List<(String, Map<String, Object?>)> cues) => [
   for (final (type, args) in cues) [type, args],
 ];
-
-void _writeRuntime(Directory pack) {
-  for (final MapEntry(:key, :value) in _runtime.entries) {
-    File('${pack.path}/$key')
-      ..createSync(recursive: true)
-      ..writeAsBytesSync(value);
-  }
-}
 
 void main() {
   group('what the stage plays', () {
@@ -117,50 +109,33 @@ void main() {
     });
     tearDown(() => tmp.deleteSync(recursive: true));
 
-    Future<CompanionPackStore> store() =>
+    Future<Live2dPackStore> store() =>
         tavernLive2dStore(() async => Directory('${tmp.path}/live2d'), 'c1', expectedRuntime: _runtimeDigest);
 
-    test('a model on its own borrows the companion room\'s runtime', () async {
-      final companion = Directory('${tmp.path}/companion/pack');
-      _writeRuntime(companion);
-      final s = await store();
-      await installTavernLive2d(s, zip.path, companionPack: () async => companion, bundled: () async => null);
-      expect(await s.installed(), isTrue);
-      expect(File('${s.pack.path}/character/lin.model3.json').existsSync(), isTrue);
-      expect(File('${s.pack.path}/runtime/live2dcubismcore.min.js').readAsStringSync(), 'core');
-    });
-
-    test('a runtime that is not the pinned one is never borrowed', () async {
-      final companion = Directory('${tmp.path}/companion/pack');
-      _writeRuntime(companion);
-      File('${companion.path}/runtime/live2dcubismcore.min.js').writeAsStringSync('changed');
+    test('a bare model without bundled runtime fails with noRuntime', () async {
       final s = await store();
       await expectLater(
-        installTavernLive2d(s, zip.path, companionPack: () async => companion, bundled: () async => null),
-        throwsA(isA<CompanionPackException>().having((e) => e.problem, 'problem', CompanionPackProblem.noRuntime)),
+        installTavernLive2d(s, zip.path, bundled: () async => null),
+        throwsA(isA<Live2dPackException>().having((e) => e.problem, 'problem', Live2dPackProblem.noRuntime)),
       );
       expect(await s.installed(), isFalse);
     });
 
-    test('without the room\'s, the pack inside the app brings the runtime', () async {
+    test('the pack inside the app brings the runtime', () async {
       final s = await store();
       await installTavernLive2d(
         s,
         zip.path,
-        companionPack: () async => Directory('${tmp.path}/nowhere'),
         bundled: () async => _wholePack(),
       );
       expect(await s.installed(), isTrue);
-      // Her own model, not the one the pack came with.
       expect(File('${s.pack.path}/character/lin.model3.json').existsSync(), isTrue);
       expect(File('${s.pack.path}/character/whale.model3.json').existsSync(), isFalse);
     });
 
     test('taking it away, or the character, leaves nothing behind', () async {
-      final companion = Directory('${tmp.path}/companion/pack');
-      _writeRuntime(companion);
       final s = await store();
-      await installTavernLive2d(s, zip.path, companionPack: () async => companion, bundled: () async => null);
+      await installTavernLive2d(s, zip.path, bundled: () async => _wholePack());
       await forgetTavernLive2d(() async => Directory('${tmp.path}/live2d'), 'c1');
       expect(s.root.existsSync(), isFalse);
     });
@@ -210,7 +185,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final tmp = (await tester.runAsync(() async => Directory.systemTemp.createTemp('tavern-live2d')))!;
     addTearDown(() => tmp.deleteSync(recursive: true));
-    final companion = Directory('${tmp.path}/companion/pack');
     var withRuntime = false;
     final tavern = PreviewTavern(tick: Duration.zero);
     await tester.pumpWidget(
@@ -218,11 +192,9 @@ void main() {
         overrides: [
           tavernProvider.overrideWith((ref) => tavern),
           tavernLive2dRootProvider.overrideWithValue(() async => Directory('${tmp.path}/live2d')),
-          tavernCompanionPackProvider.overrideWithValue(() async => companion),
-          tavernBundledPackProvider.overrideWithValue(() async => null),
+          tavernBundledPackProvider.overrideWithValue(() async => withRuntime ? _wholePack() : null),
           tavernLive2dRuntimeProvider.overrideWithValue(_runtimeDigest),
           tavernLive2dPickerProvider.overrideWithValue(() async {
-            if (withRuntime) _writeRuntime(companion);
             return File('${tmp.path}/pick-${DateTime.now().microsecondsSinceEpoch}.zip')
               ..writeAsBytesSync(_bareModel());
           }),
@@ -260,8 +232,7 @@ void main() {
     expect(find.text('未导入'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-live2d')));
-    await drain(() => find.textContaining('运行库').evaluate().isNotEmpty);
-    expect(find.text('手机还没装 Live2D 运行库，先去伙伴小屋装个形象或导完整素材包吧。'), findsOneWidget);
+    await drain(() => find.textContaining('运行时').evaluate().isNotEmpty);
     expect(find.text('未导入'), findsOneWidget);
 
     withRuntime = true;

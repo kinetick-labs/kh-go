@@ -55,26 +55,6 @@
     {
       "name": "dsh_paste_failed",
       "value": "No se pudo leer el portapapeles. Inténtalo de nuevo o escribe el texto manualmente."
-    },
-    {
-      "name": "companion_widget_label",
-      "value": "Sala de compañera"
-    },
-    {
-      "name": "companion_widget_description",
-      "value": "Está en tu pantalla de inicio. Toca para visitarla."
-    },
-    {
-      "name": "companion_widget_name",
-      "value": "Chica ballena"
-    },
-    {
-      "name": "companion_widget_waiting",
-      "value": "Te espera en la sala"
-    },
-    {
-      "name": "companion_widget_asleep",
-      "value": "Dormida"
     }
   ]
 }

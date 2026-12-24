@@ -55,7 +55,7 @@ function transferBudget(): (size: number) => void {
   let transfers = 0, bytes = 0;
   return size => {
     // Resumable staging across cron runs, shared across both catalogs. The
-    // scheduled run also needs two plugin and two companion index fetches.
+    // scheduled run also needs two plugin and two workshop index fetches.
     if (transfers >= 24 || bytes + size > 256 * 1024 * 1024) throw new PetMarketError('stage-budget');
     transfers++; bytes += size;
   };

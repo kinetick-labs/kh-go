@@ -10,13 +10,13 @@ export { parseJsonc } from './jsonc.mjs';
 
 export const PET_ID = 'workshop-local-pet';
 export const KEEP_ID = 'workshop-local-keep';
-export const COMPANION_ID = 'workshop-local-companion';
+export const THEME_ID = 'workshop-local-theme';
 export const DART_TEST = 'local Worker catalog installs and uninstalls through the real Dart stack';
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 export const ACCOUNT_ORIGIN = 'https://github.com';
 // Synthetic OAuth App id: shows the configured var reaching capabilities; no GitHub app exists.
 export const REHEARSAL_CLIENT_ID = 'Iv1.local_rehearsal';
-export const REHEARSAL_PREVIEW = { schema: 1, sources: ['pet-idle', 'companion-preview', 'theme-preview'], format: 'png',
+export const REHEARSAL_PREVIEW = { schema: 1, sources: ['pet-idle', 'theme-preview'], format: 'png',
   maxWidth: 512, maxHeight: 512, maxPixels: 262144, maxBytes: 2097152 };
 
 export function check(value, code) {
@@ -55,7 +55,7 @@ export function loopbackOrigin(value) {
   return url.origin;
 }
 
-export function localConfig(worker, original, githubApi, { uploads = true, companion = true, port }) {
+export function localConfig(worker, original, githubApi, { uploads = true, port }) {
   loopbackOrigin(githubApi);
   // Copy only bindings used by the real entry point. No account, route,
   // cron, remote resource, analytics destination, or production URL is copied.
@@ -71,7 +71,7 @@ export function localConfig(worker, original, githubApi, { uploads = true, compa
     // rate-limit test; the unchanged per-owner create quota still applies.
     ratelimits: original.ratelimits.map(limit => ({ ...limit, simple: { ...limit.simple, limit: 1000 } })),
     vars: { PET_MARKET_ENABLED: '0', WORKSHOP_GITHUB_API_URL: githubApi, WORKSHOP_GITHUB_CLIENT_ID: REHEARSAL_CLIENT_ID,
-      WORKSHOP_UPLOAD_ENABLED: uploads ? '1' : '0', WORKSHOP_COMPANION_ENABLED: companion ? '1' : '0',
+      WORKSHOP_UPLOAD_ENABLED: uploads ? '1' : '0',
       MAX_BYTES: '20971520', UPLOADS_PER_HOUR: '20', DOWNLOAD_ACCESS: 'public', DL_BASE_URL: '', CN_BASE_URL: '' },
     dev: { ip: '127.0.0.1', port, inspector_port: 0, local_protocol: 'https', enable_containers: false },
     observability: { enabled: false },
@@ -192,13 +192,13 @@ export async function rehearsalFixtures(worker) {
       const bytes = fixture.pet(manifest);
       return { bytes, meta: fixture.metaFor(bytes, { id, version, minApp: '1.0.0', title: { zh: '本地演练小宠物', en: 'Local rehearsal pet' } }) };
     };
-    const bytes = fixture.companion();
+    const bytes = fixture.theme(THEME_ID);
     const v1 = pet(PET_ID, '1.0.0', 100), v2 = pet(PET_ID, '2.0.0', 125);
     v1.meta.previewSource = 'pet-idle'; v2.meta.previewSource = 'pet-idle';
     return {
       v1, v2,
       keep: pet(KEEP_ID, '1.0.0', 100), keepNext: pet(KEEP_ID, '2.0.0', 125),
-      companion: { bytes, meta: fixture.metaFor(bytes, { kind: 'companion', id: COMPANION_ID, version: '1.0.0', minApp: '1.0.0' }) },
+      theme: { bytes, meta: fixture.metaFor(bytes, { kind: 'theme', id: THEME_ID, version: '1.0.0', minApp: '1.0.0' }) },
     };
   } finally { hooks.deregister(); }
 }

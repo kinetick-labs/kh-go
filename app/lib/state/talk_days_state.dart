@@ -1,8 +1,8 @@
 // How many turns you had with KH Go each day, kept on this phone only: the
 // heatmap under 来过的日子 draws them (lib/ui/shell/talk_heatmap.dart). A turn
 // is a message of yours that went out — in a chat (regenerating there resends
-// yours, so it counts), in the tavern, or to her in the companion room. A
-// tavern reply rerolled or continued, and her own words, don't count. Only the
+// yours, so it counts) or in the tavern. A tavern reply rerolled or continued
+// doesn't count. Only the
 // days and their counts are kept, and nothing leaves the phone.
 //
 // Counting began with this version (`talk.since`). The turns before it are read

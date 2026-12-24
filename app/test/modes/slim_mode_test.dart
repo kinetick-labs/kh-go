@@ -1,8 +1,7 @@
 // 精简模式 (lib/state/slim_mode_state.dart): what is put away stays put away
 // across launches, leaves 模式 and the tips, takes the pet out of the chat,
-// stops 她一直在 with her room, and comes back from 设置 › 界面.
+// and comes back from 设置 › 界面.
 
-import 'package:dsh_app/companion/companion_residency.dart';
 import 'package:dsh_app/pets/pet_signals.dart';
 import 'package:dsh_app/state/app_mode_state.dart';
 import 'package:dsh_app/state/slim_mode_state.dart';
@@ -21,23 +20,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/test_fonts.dart';
-
-/// 她一直在, on or off, recording what it was asked.
-class _Residency extends CompanionResidency {
-  _Residency({required this.on});
-
-  final bool on;
-  final asked = <bool>[];
-
-  @override
-  CompanionAlwaysOnStatus build() => CompanionAlwaysOnStatus(available: true, enabled: on);
-
-  @override
-  Future<void> setEnabled(bool enabled) async {
-    asked.add(enabled);
-    state = CompanionAlwaysOnStatus(available: true, enabled: enabled);
-  }
-}
 
 Widget _app(Widget home) => ProviderScope(
   overrides: [tavernProvider.overrideWith((ref) => PreviewTavern(tick: const Duration(milliseconds: 1)))],
@@ -81,35 +63,17 @@ void main() {
       });
       final next = (await _loaded()).read(slimModeProvider);
       expect(next.hidden, {SlimFeature.tavern, SlimFeature.pets});
-      expect(next.modes, [AppMode.work, AppMode.companion]);
+      expect(next.modes, [AppMode.work]);
     });
 
     test('one switch at a time leaves the rest as they are', () async {
       final container = await _loaded();
       final notifier = container.read(slimModeProvider.notifier);
-      await notifier.show(SlimFeature.companion, false);
+      await notifier.show(SlimFeature.tavern, false);
       await notifier.show(SlimFeature.pets, false);
-      await notifier.show(SlimFeature.companion, true);
+      await notifier.show(SlimFeature.tavern, true);
       expect(container.read(slimModeProvider).hidden, {SlimFeature.pets});
     });
-  });
-
-  group('her room put away', () {
-    for (final on in [true, false]) {
-      test('她一直在 ${on ? 'on stops' : 'off is left alone'}', () async {
-        final residency = _Residency(on: on);
-        final container = ProviderContainer(overrides: [companionResidencyProvider.overrideWith(() => residency)]);
-        addTearDown(container.dispose);
-        await container.read(slimModeProvider.notifier).ready;
-        await container.read(slimModeProvider.notifier).show(SlimFeature.companion, false);
-        await Future<void>.delayed(Duration.zero);
-        expect(residency.asked, on ? [false] : isEmpty);
-
-        // Back again: hers to turn on, not the switch's.
-        await container.read(slimModeProvider.notifier).show(SlimFeature.companion, true);
-        expect(residency.asked, on ? [false] : isEmpty);
-      });
-    }
   });
 
   test('the pet leaves the chat', () async {
@@ -120,12 +84,12 @@ void main() {
 
   test('no tips about what is put away', () {
     final all = defaultTips();
-    final slim = defaultTips(hidden: {SlimFeature.pets, SlimFeature.companion});
-    for (final tip in [appL10n.viewTipPetBubble, appL10n.viewTipPetPlay, appL10n.viewTipCompanion]) {
+    final slim = defaultTips(hidden: {SlimFeature.pets});
+    for (final tip in [appL10n.viewTipPetBubble, appL10n.viewTipPetPlay]) {
       expect(all, contains(tip));
       expect(slim, isNot(contains(tip)));
     }
-    expect(all.length - slim.length, 3);
+    expect(all.length - slim.length, 2);
   });
 
   group('模式', () {
@@ -156,17 +120,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mode-row-tavern')), findsNothing);
-      expect(find.byKey(const ValueKey('mode-row-companion')), findsOneWidget);
-      final startup = find.byKey(const ValueKey('mode-startup'));
-      expect(find.descendant(of: startup, matching: find.text('酒馆')), findsNothing);
-      expect(find.descendant(of: startup, matching: find.text('伙伴')), findsOneWidget);
-
-      // 工作 only stands in for 酒馆; tapping it makes 工作 the choice, so
-      // bringing 酒馆 back doesn't bring back launching into it.
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'tavern');
-      await tester.tap(find.descendant(of: startup, matching: find.text('工作')));
-      await tester.pumpAndSettle();
-      expect((await SharedPreferences.getInstance()).getString(AppModeController.key), 'work');
+      // Only 工作 remains, so the startup picker is omitted.
+      expect(find.byKey(const ValueKey('mode-startup')), findsNothing);
     });
   });
 

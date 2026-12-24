@@ -8,7 +8,6 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:dsh_remote/dsh_remote.dart' show RemoteHostSession, RemoteRpcException, RemoteTunnelCarrier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../companion/companion_state.dart';
 import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
 import 'attachments.dart';
@@ -1438,7 +1437,7 @@ class ChatController extends Notifier<ChatState> {
   /// empty): the pending bubble, the retry key and the prompt all carry it.
   /// [beforeDeliver] runs once this send has chosen its request id (a retry of
   /// an unsettled send keeps the old one) and before anything goes out, for a
-  /// side channel keyed by that id (伙伴小屋's context). Its failure fails the
+  /// side channel keyed by that id. Its failure fails the
   /// send like any other; false drops the send quietly.
   Future<bool> send(
     String text, {
@@ -1497,7 +1496,7 @@ class ChatController extends Notifier<ChatState> {
         final go = await beforeDeliver(requestId);
         if (!_currentOperation(operation)) return retire();
         if (!go) {
-          // The caller let it go (伙伴小屋 left this conversation meanwhile):
+          // The caller let it go:
           // nothing went out, so nothing waits and nothing failed.
           _pending = List.unmodifiable(_pending.where((p) => p.requestId != requestId));
           state = state.copyWith(pending: _placePending());
@@ -1683,13 +1682,10 @@ class ChatController extends Notifier<ChatState> {
     return List.unmodifiable(prompts);
   }
 
-  /// A message went out: today's square of 过去一年的对话 — unless it was to
-  /// her in the companion room, which counts her lines itself.
+  /// A message went out: today's square of 过去一年的对话.
   void _sent() {
     if (!ref.mounted) return;
-    if (!ref.read(companionSessionFilterProvider)(ref.read(activeHostProvider), sessionId)) {
-      ref.read(talkDaysProvider.notifier).count();
-    }
+    ref.read(talkDaysProvider.notifier).count();
   }
 
   /// Retry the same text and attachment selections. Picking again is a new

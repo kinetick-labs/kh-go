@@ -6,7 +6,7 @@ HarmonyOS 严格 ArkTS 检查、HAP 打包审计、依赖修补与全量门禁�
 
 - `check-arkts.sh` / `build-hap.sh` / `audit-hap.py` / `device.sh`：严格 ArkTS 编译、HAP 组装、ELF/运行时逐项审计与真机签名安装。
 - `run-gates.sh` / `run-gates.py`：OHOS 单入口离线门禁（详见 [GATES.zh.md](GATES.zh.md)）。
-- `make-launcher-icons.py`、`bundle-companion-pack.py`、`build-linux-assets.py`、`vendor_platform_switches.py`、`patch_framework.py`：图标、伙伴包、Linux 资产与 Flutter 框架平台分支准备器。
+- `make-launcher-icons.py`、`build-linux-assets.py`、`vendor_platform_switches.py`、`patch_framework.py`：图标、Linux 资产与 Flutter 框架平台分支准备器。
 
 ## CI 发版打包（`ci/`）
 

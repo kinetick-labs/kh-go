@@ -393,12 +393,6 @@ abstract final class AppIcons {
   static const tool = DshGlyphs.wrench;
   static const tip = DshGlyphs.lightbulb;
 
-  /// 伙伴小屋: she now and then asks you to rest with her (companion_page.dart).
-  static const companionInvite = DshGlyphs.chatTeardropText;
-
-  /// 伙伴小屋: her words read aloud (companion_voice.dart). Not the microphone: that is the person's voice.
-  static const companionVoice = DshGlyphs.musicNote;
-
   /// 朗读: a reply read aloud (speech/read_aloud.dart); also the loudspeaker during a call.
   static const readAloud = DshGlyphs.speakerHigh;
 
@@ -426,12 +420,6 @@ abstract final class AppIcons {
   /// 鲸屿: the little cabin a stargazer owns (ui/whale_island/).
   static const whaleIsland = DshGlyphs.house;
 
-  /// 伙伴小屋's 门廊: neighbors, their companions' visits, her outfit card (ui/companion/social/).
-  static const porch = DshGlyphs.doorOpen;
-  static const porchActive = DshGlyphs.doorOpenFill;
-
-  /// 门廊: the postcards neighbors' companions left.
-  static const postcards = DshGlyphs.envelopeOpen;
   static const important = DshGlyphs.sealWarning;
   static const theme = DshGlyphs.palette;
   static const textSize = DshGlyphs.textAa;
@@ -445,9 +433,6 @@ abstract final class AppIcons {
 
   /// 设置 › 宠物.
   static const pet = DshGlyphs.smiley;
-
-  /// 精简模式's 伙伴小屋 (the mode keeps [pet]).
-  static const companionRoom = DshGlyphs.heart;
 
   /// 精简模式: what is put away, swept aside.
   static const slimMode = DshGlyphs.broom;

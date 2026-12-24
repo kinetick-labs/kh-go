@@ -195,7 +195,7 @@
   "stargazerNetworkError": "No se pudo conectar con GitHub ahora. Inténtalo en un momento.",
   "stargazerUnconfigured": "El inicio de sesión de GitHub no está configurado en esta compilación.",
   "stargazerForgedTitle": "Tu medalla dorada ya está forjada",
-  "stargazerForgedBody": "Ya luce de forma permanente en Acerca de y en tu cofre de recuerdos; la próxima vez que entres a la Sala del compañero, también te espera un mensaje especial.",
+  "stargazerForgedBody": "Se muestra de forma permanente en Acerca de y en tu caja de recuerdos.",
   "stargazerEngravedAccount": "Grabado para",
   "stargazerEngravedDate": "Fecha de Star",
   "stargazerSwitchAccount": "Cambiar cuenta de GitHub",

@@ -69,7 +69,7 @@ void main() {
   });
 
   test('cachedCatalog restores display metadata with original time and a stale marker without HTTP', () async {
-    final metadata = {...workshopMeta(), 'description': 'A cached companion', 'tags': ['cat', 'small']};
+    final metadata = {...workshopMeta(), 'description': 'A cached theme', 'tags': ['cat', 'small']};
     http.route = (_, _, _, _) => workshopJsonResponse(workshopCatalogJson(entries: [workshopEntryJson(metadata: metadata)]));
     final fresh = await client.catalog();
     final restoredFile = client.cacheFile.copySync('${temp.path}/cached-only.json');
@@ -80,7 +80,7 @@ void main() {
     expect(cached.fetchedAt, fresh.fetchedAt);
     expect(cached.refreshError, isNull);
     expect(cached.cacheIssue, isNull);
-    expect(cached.catalog.entries.single.metadata.description, 'A cached companion');
+    expect(cached.catalog.entries.single.metadata.description, 'A cached theme');
     expect(cached.catalog.entries.single.metadata.tags, ['cat', 'small']);
     expect(offline.requests, isEmpty);
   });

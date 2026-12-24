@@ -9,7 +9,7 @@ import '../workshop/workshop_repository.dart';
 import 'market_stats.dart';
 import 'workshop_dependencies.dart';
 
-enum WorkshopKindFilter { all, pet, companion, theme }
+enum WorkshopKindFilter { all, pet, theme }
 
 const _unchanged = Object();
 

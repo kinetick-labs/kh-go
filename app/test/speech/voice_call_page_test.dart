@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_app/companion/companion_voice_source.dart';
+import 'package:dsh_app/speech/voice_source.dart';
 import 'package:dsh_app/speech/deepseek_speech.dart';
 import 'package:dsh_app/speech/speech_audio.dart';
 import 'package:dsh_app/speech/speech_settings.dart';
@@ -318,9 +318,6 @@ void main() {
     expect(audio.calls, contains('callPause:patient'));
     expect(find.text('深海'), findsOneWidget);
     expect(find.text('选一张图'), findsOneWidget);
-    // No companion pack in tests: her card is there but can't be chosen.
-    await tester.tap(find.byKey(const ValueKey('backdrop-companion')));
-    await tester.pump(const Duration(milliseconds: 300));
     final container = ProviderScope.containerOf(tester.element(find.byType(VoiceCallPage)));
     expect(container.read(callSettingsProvider).backdrop, CallBackdrop.sea);
     await tester.tapAt(const Offset(20, 20));
@@ -661,7 +658,7 @@ class _SlowVoice extends SpeechVoiceSettingsController {
   final Future<void> _gate;
 
   @override
-  Future<CompanionVoiceSettings> ready() async {
+  Future<VoiceOutputSettings> ready() async {
     await _gate;
     return super.ready();
   }

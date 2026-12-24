@@ -202,10 +202,10 @@ export function withdrawSubmission(state: State, submission: Submission, now: st
     audit(state, now, { action: 'withdraw', actor, submissionId: submission.submissionId, reason });
   }
 }
-export function catalog(state: State, features: { uploads: boolean; companion: boolean }, onlyCompanions = false) {
+export function catalog(state: State, features: { uploads: boolean }) {
   const submissions = new Map(state.submissions.map(s => [s.submissionId, s]));
   const releases = new Map(state.releases.map(r => [releaseId(r), r]));
-  const entries = state.current.map(sid => submissions.get(sid)!).filter(s => (features.companion || s.metadata.kind !== 'companion') && (!onlyCompanions || s.metadata.kind === 'companion'))
+  const entries = state.current.map(sid => submissions.get(sid)!).filter(s => s.metadata.kind === 'pet' || s.metadata.kind === 'theme')
     .map(s => {
       const { rightsConfirmed: _, ...meta } = s.metadata;
       const publishedAt = releases.get(releaseId(s.metadata))?.approvedAt ?? s.review?.at ?? s.createdAt;
@@ -221,5 +221,5 @@ export function catalog(state: State, features: { uploads: boolean; companion: b
   // Over the old cap: in largeEntries, which apps from before it never read.
   const large = entries.filter(e => e.size > LEGACY_UPLOAD_CAP);
   return { schema: 1, generatedAt: state.updatedAt, features, entries: entries.filter(e => e.size <= LEGACY_UPLOAD_CAP),
-    ...(large.length ? { largeEntries: large } : {}), withdrawn: state.withdrawn.filter(w => !onlyCompanions || w.kind === 'companion') };
+    ...(large.length ? { largeEntries: large } : {}), withdrawn: state.withdrawn.filter(w => w.kind === 'pet' || w.kind === 'theme') };
 }

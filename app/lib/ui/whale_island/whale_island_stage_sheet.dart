@@ -216,7 +216,7 @@ typedef WhaleIslandStageBuilder = Widget Function(
 /// Test override so widget tests can mount a fake 3D stage without native WebView.
 final whaleIslandStageBuilderProvider = Provider<WhaleIslandStageBuilder?>((_) => null);
 
-/// A neighbor's island, opened from 伙伴小屋's porch: shown as it is, read-only.
+/// A neighbor's island, opened from Whale Island: shown as it is, read-only.
 class WhaleIslandGuest {
   const WhaleIslandGuest({required this.dna, required this.serialNo, this.handle});
 

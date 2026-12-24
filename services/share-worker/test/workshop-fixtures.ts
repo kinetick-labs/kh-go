@@ -36,30 +36,22 @@ export function petManifest() {
     animations: { idle: { sheet: 'idle.png', frameW: 1, frameH: 1, cols: 1, box: { x: 0, y: 0, w: 1, h: 1 }, frames: [{ i: 0, ms: 100 }] } }, states: { idle: ['idle'] } };
 }
 export function pet(pack: object = petManifest(), extras: [string, Uint8Array][] = []) { return zip([['pack.json', Buffer.from(JSON.stringify(pack))], ['idle.png', png()], ...extras]); }
-export function companion(options: { version?: number; runtime?: boolean; reference?: string; texture?: Uint8Array } = {}) {
-  const meta = { ...BASE_META, kind: 'companion' as const };
-  return zip([
-    ['character/character.json', Buffer.from(JSON.stringify({ schema: 1, name: 'Synthetic model', model: 'sample.model3.json', author: meta.author, license: meta.license, source: meta.source }))],
-    ['character/sample.model3.json', Buffer.from(JSON.stringify({ Version: 3, FileReferences: { Moc: options.reference ?? 'sample.moc3', Textures: ['texture.png'] } }))],
-    ['character/sample.moc3', Buffer.from([77, 79, 67, 51, options.version ?? 6, 0, 0, 0])],
-    ['character/texture.png', options.texture ?? png()],
-    ...(options.runtime ? [['runtime/script.js', Buffer.from('synthetic runtime must be rejected')]] as [string, Uint8Array][] : []),
-  ]);
+export function theme(id = BASE_META.id, extras: [string, Uint8Array][] = [], typography: Record<string, string> = {}) {
+  const manifest = { schema: 1, id, name: 'Synthetic theme', author: BASE_META.author, license: BASE_META.license, source: BASE_META.source,
+    ...(Object.keys(typography).length ? { typography } : {}) };
+  return zip([['theme.json', Buffer.from(JSON.stringify(manifest))], ...extras]);
 }
-/** A companion over the old 20 MiB cap: textures of incompressible noise,
- *  stored, each under the 8 MiB PNG limit. */
-export function largeCompanion(textures: number, side = 1400) {
-  const meta = { ...BASE_META, kind: 'companion' as const }, names = Array.from({ length: textures }, (_, i) => `t${i}.png`);
-  const noise = () => {
-    const head = Buffer.alloc(13); head.writeUInt32BE(side); head.writeUInt32BE(side, 4); head[8] = 8; head[9] = 6;
-    const raw = randomBytes((side * 4 + 1) * side); for (let y = 0; y < side; y++) raw[y * (side * 4 + 1)] = 0;
-    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw, { level: 0 })), chunk('IEND', Buffer.alloc(0))]);
-  };
+/** A theme over the old 20 MiB cap: stored fonts of incompressible noise,
+ *  each under the 16 MiB font limit. */
+export function largeTheme(fonts: number, bytesEach = 9 * 1024 * 1024) {
+  const roles = ['readingFont', 'uiFont', 'headingFont', 'codeFont'].slice(0, fonts);
+  const names = roles.map((_, i) => `font${i}.otf`);
+  const typography = Object.fromEntries(roles.map((role, i) => [role, names[i]!]));
+  const font = () => Buffer.concat([Buffer.from('OTTO'), randomBytes(bytesEach - 4)]);
   return zip([
-    ['character/character.json', Buffer.from(JSON.stringify({ schema: 1, name: 'Synthetic model', model: 'sample.model3.json', author: meta.author, license: meta.license, source: meta.source }))],
-    ['character/sample.model3.json', Buffer.from(JSON.stringify({ Version: 3, FileReferences: { Moc: 'sample.moc3', Textures: names } }))],
-    ['character/sample.moc3', Buffer.from([77, 79, 67, 51, 6, 0, 0, 0])],
-    ...names.map(name => [`character/${name}`, noise()] as [string, Uint8Array]),
+    ['theme.json', Buffer.from(JSON.stringify({ schema: 1, id: BASE_META.id, name: 'Synthetic theme',
+      author: BASE_META.author, license: BASE_META.license, source: BASE_META.source, typography }))],
+    ...names.map(name => [name, font()] as [string, Uint8Array]),
   ], false);
 }
 export function metaFor(bytes: Uint8Array, overrides: Partial<SubmissionMeta> = {}): SubmissionMeta { return { ...BASE_META, sha256: sha(bytes), size: bytes.length, ...overrides }; }
