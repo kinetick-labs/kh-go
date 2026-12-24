@@ -20,7 +20,7 @@ import '../secrets/secure_storage.dart';
 /// Strictly separate from `companion.social.identity.v1`.
 const marketVoterIdentityKey = 'market.voter.identity.v1';
 
-/// Header sent on client-tracked workshop downloads so the Worker skips
+/// Header sent on client-tracked workshop downloads so the host skips
 /// passive server-side counting and avoids double-counting.
 
 /// Ordered read sources for the public engagement snapshot (`stats.json`).

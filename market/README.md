@@ -2,7 +2,7 @@
 
 本仓库是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 官方插件市场目录（`ccch1mneyyy/dsh-go-market`），只维护**锁定精确版本**的插件清单与可复现的静态检查结果，不托管或执行插件代码。
 
-发布产物由 GitHub Pages（`https://ccch1mneyyy.github.io/dsh-go-market/`）构建，并由 Worker 同步至：
+发布产物由 GitHub Pages（`https://ccch1mneyyy.github.io/dsh-go-market/`）构建，App 依次读取：
 
 - **格式 1 索引**：`https://dl.chimneys.ai/market/index.json`（备用 `https://go.chimneys.ai/market/index.json`）
 - **DSH Go sidecar（schema 1）**：`https://dl.chimneys.ai/market/dsh-go.json`（备用 `https://go.chimneys.ai/market/dsh-go.json`）
@@ -110,7 +110,7 @@ PR 合并到 `main` 后需经过以下链路，通常 **10–20 分钟**内可�
 
 1. **自动合并（即时）**：`Check market submission` 通过后由 `GITHUB_TOKEN` 自动 squash 合并（GitHub 规定 `GITHUB_TOKEN` 的合并不会直接触发 `push` 工作流）。
 2. **GitHub Pages 发布（≤10 分钟）**：`Publish market` 工作流每 **10 分钟**定时扫描并重新在线构建部署到 GitHub Pages（维护者也可手动 `workflow_dispatch` 立即发布）。
-3. **Worker / CDN 同步（≤10 分钟）**：`dl.chimneys.ai/market/` 与 `go.chimneys.ai/market/` 的定时同步及缓存 TTL 均为 **10 分钟**。
+3. **公开索引刷新（≤10 分钟）**：`dl.chimneys.ai/market/` 与 `go.chimneys.ai/market/` 的缓存 TTL 均为 **10 分钟**。
 4. **App 本地缓存（下拉刷新立即生效）**：DSH Go 对官方目录默认缓存 **6 小时**（带 ETag 304 协商）；在插件市场页**下拉刷新**即可立即拉取最新目录。
 
 ---

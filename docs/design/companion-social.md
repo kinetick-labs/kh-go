@@ -8,7 +8,7 @@
 |---|---|
 | 领域、身份、加密、控制器 | `app/lib/companion/social/`（严守 `import_direction_test.dart`，禁止反向 import `ui/`） |
 | 门廊与明信片 UI | `app/lib/ui/companion/social/`（复用 `glass.dart`、`app_sheet.dart`、`qr_code.dart`、`whale_island_stage_sheet.dart`） |
-| Cloudflare Worker 服务端 | `services/share-worker/src/`（`fish` / `ocean` / `island` 路由与 `FishMailQuota`） |
+| 公开社交主机 | `https://go.chimneys.ai`（`fish` / `ocean` / `island` 路由） |
 
 ## 1. 核心产品与隐私不变量
 
@@ -37,13 +37,13 @@
 | `POST /api/island/claim` | GitHub Bearer | 正文 `{"fishId":"…"}`，返回绑定信息；配私钥时附 v2 workerSignature。旧空正文仍可认领，但不返回 fishId/workerSignature |
 | `GET /api/island/v1/attest-key` | 公开 | `{"keyId":"island-v1","publicKey":"…"}`，未配私钥为 `404 not_found` |
 | `GET /api/island/stats` | 公开 | `{"schemaVersion":1,"totalClaimed":n}`，`max-age=30` |
-| `GET` / `HEAD /f` | 公开 | 双语落地页，前端将 URL 片段拼为 App 深链；片段不发送到 Worker |
+| `GET` / `HEAD /f` | 公开 | 双语落地页，前端将 URL 片段拼为 App 深链；片段不发送到公开主机 |
 
 隐身只撤下当时的名片；仍在五分钟有效窗内且首次迟到执行的旧 `PUT` 可重新托管，客户端撤卡成功后会清除待同步标记，后续普通同步不保证再次撤卡。
 
 ### 信箱明文帧 `kind`
 
-`pair`（`{token}`）、`pair_ok`（`{token}`）、`pair_no`（`{token, reason: expired|used|invalid}`）、`card`（新名片在 `from`）、`postcard`（`reportForHostOwner`/`guestGift`/`hostGift`/`transcript`/`at`/`id`）。Worker 不解析明文。
+`pair`（`{token}`）、`pair_ok`（`{token}`）、`pair_no`（`{token, reason: expired|used|invalid}`）、`card`（新名片在 `from`）、`postcard`（`reportForHostOwner`/`guestGift`/`hostGift`/`transcript`/`at`/`id`）。公开主机不解析明文。
 
 ### 异步串门（互聊）
 
@@ -64,7 +64,7 @@
 
 ### 限额与错误码
 
-- **限额**：来源按 IPv4 地址或 IPv6 /64 分组。各边缘节点的突发配置额度为脉搏 `120/60s`、认领 `5/60s`、投信 `20/60s`；投信滚动小时 `128 次 / 256 KiB`，同来源跨收件人和边缘节点共用；单来源单箱未确认 `8 帧 / 16 KiB`，全箱 `64 KiB`。突发限流绑定缺失或异常时放行，投信额度或信箱 DO 不可用仍拒绝。
+- **限额**：来源按 IPv4 地址或 IPv6 /64 分组。各边缘节点的突发配置额度为脉搏 `120/60s`、认领 `5/60s`、投信 `20/60s`；投信滚动小时 `128 次 / 256 KiB`，同来源跨收件人和边缘节点共用；单来源单箱未确认 `8 帧 / 16 KiB`，全箱 `64 KiB`。突发限流绑定缺失或异常时放行，投信额度或信箱不可用仍拒绝。
 - **库存**：每帧自中继接收起满 7 天过期，ACK/过期释放库存，不退滚动小时额度；小时额度先预留，随后被满箱拒绝也已计数。
 - **信箱/脉搏错误**：`400/405 bad_request`、`401 bad_signature` / `stale_request`（签名接口）、`404 not_found`、`429 rate_limited`；信箱另有 `413 too_large` / `mailbox_full`（全箱）、`429 mailbox_full`（来源）、`503 internal`。
 - **投信退避**：`429 rate_limited` 的 `Retry-After` 为短时限流 60 秒，或滚动小时最早预约到期的剩余秒数（向上取整、至少 1）；`429/413 mailbox_full` 固定为 300 秒。
@@ -75,5 +75,4 @@
 
 ```bash
 (cd app && flutter test test/companion/social/)
-(cd services/share-worker && npm test)
 ```

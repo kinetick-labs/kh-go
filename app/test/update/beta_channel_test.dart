@@ -28,7 +28,7 @@ const _githubFeed = 'https://github.com/kinetick-labs/kh-go/releases/latest/down
 
 final _bytes = utf8.encode('PK pretend this is the 1.2.0 beta for arm64');
 
-/// What scripts/publish-release.sh puts at beta/update.json.
+/// A beta-channel update.json as the public host used to serve it.
 String _manifest({List<int>? apk}) => jsonEncode({
   'schema': 1,
   'version': '1.2.0+10261200',
@@ -46,7 +46,7 @@ String _manifest({List<int>? apk}) => jsonEncode({
   },
 });
 
-/// A route that answers only with the token, like the Worker.
+/// A route that answers only with the token, like the public host.
 Route _guarded(Route inner) => (url, headers) {
   if (headers['authorization'] != _auth) return textResponse('Unauthorized', status: 401);
   return inner(url, headers);

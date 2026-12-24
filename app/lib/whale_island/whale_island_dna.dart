@@ -2,7 +2,7 @@
 //
 // All nine trait enums, wire IDs, order, and JSON field names are kept
 // byte-for-byte identical with `tooling/whale-island/src/dna.js` and
-// `services/share-worker/src/whale-island-dna.ts`.
+// Kept in sync with the public island registry protocol.
 
 import 'dart:convert';
 import 'dart:math';
