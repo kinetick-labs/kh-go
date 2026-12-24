@@ -1,6 +1,7 @@
 # Builds the APKs a release ships: the signed arm64 package, plus the debug one
-# the beta channel hands out. Neither needs a GitHub-hosted runner, so this runs
-# on the self-hosted one and never queues behind the free tier.
+# the beta channel hands out. The release keystore lives in repository secrets,
+# so the job can run on a GitHub-hosted runner when no self-hosted runner is
+# registered.
 #
 # The two keystores come from repository secrets and are written under
 # RUNNER_TEMP, which the runner deletes; a job that ends early still leaves
@@ -37,18 +38,19 @@ concurrency:
 
 env:
   TZ: Europe/Paris
-  # Self-hosted Linux runners share one host and clean checkouts between jobs:
-  # disable Gradle VFS watching (avoids "Already watching path" daemon crashes),
-  # skip the background daemon, and bound workers so parallel CI does not OOM.
+  FLUTTER_VERSION: 3.47.7
+  NODE_VERSION: 24.22.3
+  KH_TAG: kh-v0.2.3-alpha.5
+  NDK_VERSION: 28.2.13676358
+  # Hosted runners have one job. Bound Gradle so the Flutter release build and
+  # the runtime pack stay inside the machine's memory.
   GRADLE_OPTS: -Xmx2560m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false -Dorg.gradle.workers.max=2
 
 jobs:
   apk:
     name: Build the release and debug APKs
-    # The only runner carrying this label, so a release does not wait behind
-    # the CI queue on the other two. It still takes CI jobs when idle.
-    runs-on: [self-hosted, dsh-go-release]
-    timeout-minutes: 45
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -63,6 +65,44 @@ jobs:
           name="${FROM_INPUT#v}"
           [ -n "$name" ] || { echo 'No version name' >&2; exit 1; }
           echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Free disk for the runtime and the APK
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk-bundle /opt/ghc /usr/local/share/boost
+          df -h /
+
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install the pinned Android NDK
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          if [ ! -d "$sdk/ndk/$NDK_VERSION" ]; then
+            set +o pipefail
+            yes | sdkmanager --sdk_root="$sdk" "ndk;$NDK_VERSION" >/dev/null
+            set -o pipefail
+          fi
+          test -d "$sdk/ndk/$NDK_VERSION"
+
+      - name: Flutter plugins and local.properties
+        working-directory: app
+        run: |
+          flutter pub get --enforce-lockfile
+          printf 'sdk.dir=%s\nflutter.sdk=%s\n' "$ANDROID_HOME" "$FLUTTER_ROOT" > android/local.properties
 
       # The keystore lives only for this job. RUNNER_TEMP is per-job and the
       # runner wipes it; the cleanup step removes the file earlier anyway.
@@ -90,31 +130,38 @@ jobs:
           umask 022
           echo "Signed with key alias $KEY_ALIAS"
 
-      # build-apk.sh packs the patched engine, so it has to exist first. On the
-      # local runner keep runtime/.cache on host disk instead of uploading 100 MB
-      # over a slow link to GitHub's cache service.
-      - name: Use local runtime download cache on the self-hosted runner
-        if: ${{ startsWith(runner.name, 'dshgo-arch') }}
-        run: |
-          keep="$HOME/.cache/dsh-ci/$RUNNER_NAME/runtime-downloads"
-          mkdir -p "$keep"
-          rm -rf runtime/.cache
-          ln -s "$keep" runtime/.cache
-
       - name: Restore the runtime download cache
         id: runtime-cache
-        if: ${{ !startsWith(runner.name, 'dshgo-arch') }}
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: runtime/.cache
           key: runtime-downloads-v1-${{ hashFiles('runtime/build-runtime.sh', 'runtime/locks/**') }}
           restore-keys: runtime-downloads-v1-
 
+      - name: Checkout Kinetick Harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: kinetick-labs/kinetick-harness
+          ref: ${{ env.KH_TAG }}
+          path: kinetick-harness
+          persist-credentials: false
+
+      - name: Build Kinetick Harness artifacts
+        run: |
+          set -euo pipefail
+          corepack enable
+          corepack prepare pnpm@11.28.5 --activate
+          cd kinetick-harness
+          pnpm install --frozen-lockfile
+          pnpm run build:artifacts
+          echo "KH_CHECKOUT=$GITHUB_WORKSPACE/kinetick-harness" >> "$GITHUB_ENV"
+          echo "KH_NODE_API_HEADERS=$(node -p 'require("node:path").resolve(require("node:path").dirname(process.execPath), "../include/node")')" >> "$GITHUB_ENV"
+
       - name: Build the arm64 runtime
         run: bash runtime/build-runtime.sh arm64-v8a
 
       - name: Save the runtime download cache
-        if: ${{ always() && !startsWith(runner.name, 'dshgo-arch') }}
+        if: always() && steps.runtime-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: runtime/.cache
@@ -174,6 +221,19 @@ jobs:
             echo "out=$out"
           } >> "$GITHUB_OUTPUT"
           cat "$out/SHA256SUMS"
+
+      - name: Refuse a debug-signed release APK
+        env:
+          OUT: ${{ steps.assets.outputs.out }}
+          RELEASE_APK: ${{ steps.assets.outputs.release }}
+        run: |
+          set -euo pipefail
+          apksigner=$(ls -1d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify -v --min-sdk-version 21 --print-certs "$OUT/$RELEASE_APK" | tee "$RUNNER_TEMP/apksigner.txt"
+          if grep -q 'CN=Android Debug' "$RUNNER_TEMP/apksigner.txt"; then
+            echo 'Release APK is signed with the debug key' >&2
+            exit 1
+          fi
 
       - name: Remove the signing key
         if: always()
