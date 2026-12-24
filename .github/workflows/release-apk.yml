@@ -91,9 +91,14 @@ jobs:
           set -euo pipefail
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           test -n "$sdk"
+          sdkmanager=$(command -v sdkmanager || true)
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager=$(ls -1d "$sdk"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n 1)
+          fi
+          test -x "$sdkmanager"
           if [ ! -d "$sdk/ndk/$NDK_VERSION" ]; then
             set +o pipefail
-            yes | sdkmanager --sdk_root="$sdk" "ndk;$NDK_VERSION" >/dev/null
+            yes | "$sdkmanager" --sdk_root="$sdk" "ndk;$NDK_VERSION"
             set -o pipefail
           fi
           test -d "$sdk/ndk/$NDK_VERSION"
