@@ -1,10 +1,10 @@
-import 'package:dsh_app/diagnostics/automatic_diagnostics.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/notify_state.dart' show FlagController, appForegroundProvider;
-import 'package:dsh_app/state/settings_state.dart';
+import 'package:kh_app/diagnostics/automatic_diagnostics.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/notify_state.dart' show FlagController, appForegroundProvider;
+import 'package:kh_app/state/settings_state.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

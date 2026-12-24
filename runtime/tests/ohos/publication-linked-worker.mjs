@@ -11,7 +11,7 @@ if (workerData.strict) {
   assert.throws(() => process.dlopen({}, '/dsh-probe-no-addon.node'), { code: 'ERR_OHOS_SIM_DLOPEN' });
 }
 
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 parentPort.postMessage({ type: typeof binding.renameNoReplace,
   lockType: typeof binding.lockExclusive,
   markerSetType: typeof binding.setOwnershipMarker,

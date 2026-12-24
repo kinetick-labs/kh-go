@@ -102,7 +102,7 @@
 +			// The App rescue mode isolates storage only; routes and change events stay workspace.
 +			const descriptor = descriptorOf(spec);
 +			if (spec.name === "workspace" && process.env.DSH_APP_WORKSPACE_RECOVERY === "1")
-+				descriptor.name = "dsh_go_workspace_recovery";
++				descriptor.name = "kh_go_workspace_recovery";
 +			const unit = await backend.kv.open(descriptor);
  			try {
  				const snapshot = await unit.loadAll();

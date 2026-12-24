@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 # Only the three NDK C objects use the SDK's language toolchain. Node C++
 # compilation and final linking below use an explicitly verified driver.
-project(dsh_image_codec LANGUAGES C)
+project(kh_image_codec LANGUAGES C)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "OHOS" OR
@@ -129,11 +129,11 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_input_dependen
 
 # SDK C environment only. No Node include directory, forced rename, fake
 # backend or C++ object is introduced into these translation units.
-add_library(dsh_image_ndk OBJECT codec_ndk.c container_facts.c encoding_ladder.c)
-set_target_properties(dsh_image_ndk PROPERTIES POSITION_INDEPENDENT_CODE ON
+add_library(kh_image_ndk OBJECT codec_ndk.c container_facts.c encoding_ladder.c)
+set_target_properties(kh_image_ndk PROPERTIES POSITION_INDEPENDENT_CODE ON
   C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF C_VISIBILITY_PRESET hidden)
-target_include_directories(dsh_image_ndk PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
-target_compile_definitions(dsh_image_ndk PRIVATE
+target_include_directories(kh_image_ndk PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
+target_compile_definitions(kh_image_ndk PRIVATE
   DSH_IMAGE_DESTROY_COLORSPACE_GETTER=${DSH_IMAGE_DESTROY_COLORSPACE_GETTER})
 
 # Mirror the fixed build-hap-libs.py / build-loader.py input model. CMake's
@@ -155,7 +155,7 @@ add_custom_command(OUTPUT "${_node_object}"
   DEPFILE "${_node_depfile}"
   COMMAND_EXPAND_LISTS VERBATIM)
 
-set(_image_library "${CMAKE_CURRENT_BINARY_DIR}/libdsh_image_codec.so")
+set(_image_library "${CMAKE_CURRENT_BINARY_DIR}/libkh_image_codec.so")
 set(_elf_report "${CMAKE_CURRENT_BINARY_DIR}/image-build-elf.json")
 set(_complete "${CMAKE_CURRENT_BINARY_DIR}/image-build-complete.stamp")
 get_filename_component(_node_library_directory "${DSH_NODE_LIBRARY}" DIRECTORY)
@@ -164,19 +164,19 @@ get_filename_component(_node_library_directory "${DSH_NODE_LIBRARY}" DIRECTORY)
 add_custom_command(OUTPUT "${_complete}"
   BYPRODUCTS "${_image_library}" "${_elf_report}"
   COMMAND ${_node_common} -shared -fPIC -pthread
-          "${_node_object}" $<TARGET_OBJECTS:dsh_image_ndk>
+          "${_node_object}" $<TARGET_OBJECTS:kh_image_ndk>
           "${DSH_IMAGE_SOURCE_LIBRARY}" "${DSH_IMAGE_PIXELMAP_LIBRARY}"
           "${DSH_IMAGE_PACKER_LIBRARY}" "${DSH_IMAGE_COLORSPACE_LIBRARY}"
           "${DSH_NODE_LIBRARY}" -ldl
           "-L${_runtime}/lib" -static-libstdc++ "--ld-path=${_sdk}/llvm/bin/ld.lld"
           "-Wl,-rpath-link,${_node_library_directory}"
-          -Wl,-z,defs -Wl,--exclude-libs,ALL -Wl,-soname,libdsh_image_codec.so
+          -Wl,-z,defs -Wl,--exclude-libs,ALL -Wl,-soname,libkh_image_codec.so
           "-Wl,--version-script=${CMAKE_CURRENT_LIST_DIR}/exports.map"
           -o "${_image_library}"
   COMMAND "${Python3_EXECUTABLE}" -I -B "${_verify}" ${_common}
           --baseline-inputs "${_input_report}" --consumer "${_image_library}" --report "${_elf_report}"
   COMMAND "${CMAKE_COMMAND}" -E touch "${_complete}"
-  DEPENDS "${_node_object}" dsh_image_ndk $<TARGET_OBJECTS:dsh_image_ndk>
+  DEPENDS "${_node_object}" kh_image_ndk $<TARGET_OBJECTS:kh_image_ndk>
           "${CMAKE_CURRENT_LIST_DIR}/exports.map" ${_input_dependencies}
   COMMAND_EXPAND_LISTS VERBATIM)
-add_custom_target(dsh_image_codec ALL DEPENDS "${_complete}")
+add_custom_target(kh_image_codec ALL DEPENDS "${_complete}")

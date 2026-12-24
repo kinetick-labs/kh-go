@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory(prefix='linux-hap-stage-') as tmp:
  shutil.copy2(a.source/'runtime/ohos/package/linux-assets.py',asset_helpers/'linux-assets.py')
  observed=root/'observed.json';(helpers/'patch_framework.py').write_text('from pathlib import Path\nimport json\nPath('+repr(str(observed))+').write_text(json.dumps(sorted(p.name for p in Path('+repr(str(app/'ohos/entry/libs/arm64-v8a'))+').iterdir())))\nraise SystemExit(3)\n')
  libs=root/'libs';libs.mkdir()
- for name in ['libnode.so','libdsh_flock.so','libdsh_require_builtin.so','libdsh_linux.so']:(libs/name).write_bytes(b'test-only-placeholder')
+ for name in ['libnode.so','libkh_flock.so','libkh_require_builtin.so','libkh_linux.so']:(libs/name).write_bytes(b'test-only-placeholder')
  flutter=root/'flutter/bin/flutter';flutter.parent.mkdir(parents=True);flutter.write_text('#!/bin/sh\nexit 0\n');flutter.chmod(0o755)
  archive=root/'runtime.zip'
  inner=io.BytesIO()
@@ -18,6 +18,6 @@ with tempfile.TemporaryDirectory(prefix='linux-hap-stage-') as tmp:
  with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_STORED) as z:z.writestr('dsh-runtime/runtime.zip',inner.getvalue())
  env={**os.environ,'FLUTTER_OHOS':str(flutter),'DSH_OHOS_NATIVE_LIBS':str(libs),'DSH_NODE_HEADERS':str(root),'DSH_OHOS_RUNTIME':str(archive)}
  r=subprocess.run(['bash',str(helpers/'build-hap.sh'),'--debug'],env=env,capture_output=True);assert r.returncode==3,r.stderr
- staged=json.loads(observed.read_text());cleaned=not (app/'ohos/entry/libs/arm64-v8a/libdsh_linux.so').exists()
- if a.expect_linux:assert 'libdsh_linux.so' in staged and cleaned
- print(json.dumps({'linuxStaged':'libdsh_linux.so' in staged,'linuxCleaned':cleaned,'scope':'actual pre-SDK staging and trap cleanup; no HAP build'}))
+ staged=json.loads(observed.read_text());cleaned=not (app/'ohos/entry/libs/arm64-v8a/libkh_linux.so').exists()
+ if a.expect_linux:assert 'libkh_linux.so' in staged and cleaned
+ print(json.dumps({'linuxStaged':'libkh_linux.so' in staged,'linuxCleaned':cleaned,'scope':'actual pre-SDK staging and trap cleanup; no HAP build'}))

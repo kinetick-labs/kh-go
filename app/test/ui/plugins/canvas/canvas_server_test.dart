@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/ui/plugins/canvas/canvas_server.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/plugins/canvas/canvas_server.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../plugins/native/support.dart';

@@ -16,8 +16,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB_DIR = 'libs/arm64-v8a/'
-LIBS = {'libapp.so', 'libflutter.so', 'libnode.so', 'libdsh_host.so', 'libdsh_flock.so',
-        'libdsh_require_builtin.so', 'libc++_shared.so'}
+LIBS = {'libapp.so', 'libflutter.so', 'libnode.so', 'libkh_host.so', 'libkh_flock.so',
+        'libkh_require_builtin.so', 'libc++_shared.so'}
 RAWFILE = 'resources/rawfile/'
 # Ark modules: they import the plain napi_* on purpose, or nothing of it at all.
 OUTSIDE_NODE = {'libapp.so', 'libflutter.so'}
@@ -74,9 +74,9 @@ def audit_library_inputs(hap, zipped, native, aot):
     """Check the packaged library set and input bytes before any SDK tool runs."""
     problems, entries = [], {info.filename: info for info in zipped.infolist()}
     # Optional libraries are admitted only by explicit native inputs.
-    python_pair = {'libdsh_python.so', 'libpython3.14.so'}
+    python_pair = {'libkh_python.so', 'libpython3.14.so'}
     supplied = {name for name in python_pair if (native / name).is_file()}
-    optional = {name for name in ('libdsh_linux.so', 'libdsh_workspace_grants.so', 'libdsh_image_codec.so')
+    optional = {name for name in ('libkh_linux.so', 'libkh_workspace_grants.so', 'libkh_image_codec.so')
                 if (native / name).is_file()}
     # The AOT's native assets, each only as its OH build from the native input directory.
     native_assets = load_native_assets()
@@ -88,7 +88,7 @@ def audit_library_inputs(hap, zipped, native, aot):
     libs = {name[len(LIB_DIR):] for name in entries if name.startswith(LIB_DIR)}
     if libs != expected_libs:
         problems.append(f'libs: missing {sorted(expected_libs - libs)}, extra {sorted(libs - expected_libs)}')
-    inputs = {name: native / name for name in ('libnode.so', 'libdsh_flock.so', 'libdsh_require_builtin.so')}
+    inputs = {name: native / name for name in ('libnode.so', 'libkh_flock.so', 'libkh_require_builtin.so')}
     inputs.update({name: native / name for name in supplied | optional})
     inputs.update(asset_sources)
     inputs['libapp.so'] = aot / 'arm64-v8a/app.so'
@@ -140,7 +140,7 @@ def main():
         for name in libs:
             (out / name).write_bytes(read(LIB_DIR + name))
         # Node's side, under the same rules as the build; then the whole directory, where only
-        # the Ark modules may break the rule that plain N-API belongs to libdsh_host.so alone.
+        # the Ark modules may break the rule that plain N-API belongs to libkh_host.so alone.
         audit = load_audit()
         node_side = Path(temp) / 'node'
         node_side.mkdir()
@@ -150,12 +150,12 @@ def main():
         problems += [f'native set: {item}' for item in found]
         report['nativeSetAudit'] = {'problems': found, **detail}
         found, detail = audit(out, args.sdk / 'native')
-        expected = [f'{name} imports plain N-API, which only libdsh_host.so may do' for name in OUTSIDE_NODE]
+        expected = [f'{name} imports plain N-API, which only libkh_host.so may do' for name in OUTSIDE_NODE]
         problems += [f'whole directory: {item}' for item in found if item not in expected]
         report['wholeDirectoryAudit'] = {'problems': found, 'expected': sorted(set(found) & set(expected)), **detail}
         # A stale input matches itself, so also hold the libraries to the sources' current names.
-        if {'libnode.so', 'libdsh_host.so'} <= libs:
-            found = load_contract().check_files(out / 'libnode.so', out / 'libdsh_host.so',
+        if {'libnode.so', 'libkh_host.so'} <= libs:
+            found = load_contract().check_files(out / 'libnode.so', out / 'libkh_host.so',
                                                 args.sdk / 'native/llvm/bin/llvm-nm', ROOT)
             problems += [f'native contract: {item}' for item in found]
             report['nativeContract'] = {'problems': found}
@@ -166,10 +166,10 @@ def main():
                                '--rename-header', str(ROOT / 'runtime/ohos/node/napi-rename.h'),
                                '--libnode', str(out / 'libnode.so'),
                                '--readelf', str(args.sdk / 'native/llvm/bin/llvm-readelf'),
-                               '--role', 'ark', '--consumer', str(out / 'libdsh_host.so'),
+                               '--role', 'ark', '--consumer', str(out / 'libkh_host.so'),
                                '--report', str(isolation)], capture_output=True, text=True)
         if gate.returncode != 0:
-            problems.append(f'libdsh_host.so from the HAP fails the N-API gate: {gate.stderr.strip() or gate.stdout.strip()}')
+            problems.append(f'libkh_host.so from the HAP fails the N-API gate: {gate.stderr.strip() or gate.stdout.strip()}')
         report['hostGate'] = json.loads(isolation.read_text()) if isolation.exists() else gate.stderr
 
         # What restool made of the resources, by id.

@@ -1,8 +1,8 @@
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/ui/phone/dnd_mode_page.dart';
-import 'package:dsh_app/ui/phone/phone_control_screen.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/ui/phone/dnd_mode_page.dart';
+import 'package:kh_app/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

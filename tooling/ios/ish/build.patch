@@ -93,17 +93,17 @@ Strict real VDSO; robust SDK paths; confined C backend and framework link target
 +
 +# DSH: whole-kernel link, with unresolved symbols rejected on both platforms.
 +# The embedding supplies the confined C task backend; JIT remains disabled.
-+dsh_link_args = ['-Wl,--no-undefined', '-Wl,-Bsymbolic']
-+dsh_suffix = 'so'
++kh_link_args = ['-Wl,--no-undefined', '-Wl,-Bsymbolic']
++kh_suffix = 'so'
 +if host_machine.system() == 'darwin'
-+    dsh_link_args = ['-Wl,-install_name,@rpath/DshGuest.framework/DshGuest']
-+    dsh_suffix = []
++    kh_link_args = ['-Wl,-install_name,@rpath/DshGuest.framework/DshGuest']
++    kh_suffix = []
 +endif
 +shared_library('DshGuest',
 +    link_whole: [libish, libish_emu, libfakefs],
 +    dependencies: dependencies,
-+    name_prefix: '', name_suffix: dsh_suffix,
-+    install: false, link_args: dsh_link_args + (host_machine.system() == 'darwin' ? ['-lresolv'] : []))
++    name_prefix: '', name_suffix: kh_suffix,
++    install: false, link_args: kh_link_args + (host_machine.system() == 'darwin' ? ['-lresolv'] : []))
 --- a/tools/staticdefine.sh
 +++ b/tools/staticdefine.sh
 @@ -1,23 +1,41 @@
@@ -246,7 +246,7 @@ Strict real VDSO; robust SDK paths; confined C backend and framework link target
 +#define st_mtimespec st_mtim
 +#define st_ctimespec st_ctim
 +#endif
-+static int dsh_fd_path(int fd, char path[PATH_MAX]) {
++static int kh_fd_path(int fd, char path[PATH_MAX]) {
 +#ifdef __APPLE__
 +    return fcntl(fd, F_GETPATH, path);
 +#else
@@ -267,7 +267,7 @@ Strict real VDSO; robust SDK paths; confined C backend and framework link target
       * e.g. /var -> /private/var on iOS) */
      char root_abs[PATH_MAX];
 -    if (fcntl(root_fd, F_GETPATH, root_abs) != 0) {
-+    if (dsh_fd_path(root_fd, root_abs) != 0) {
++    if (kh_fd_path(root_fd, root_abs) != 0) {
          fprintf(stderr, "create_relative_symlink: F_GETPATH failed\n");
          /* Fall back to absolute symlink */
          return symlinkat(host_path, root_fd, host_link);
@@ -276,7 +276,7 @@ Strict real VDSO; robust SDK paths; confined C backend and framework link target
      {
          char fd_path[PATH_MAX];
 -        if (fcntl(g_fakefs_mount->root_fd, F_GETPATH, fd_path) == 0) {
-+        if (dsh_fd_path(g_fakefs_mount->root_fd, fd_path) == 0) {
++        if (kh_fd_path(g_fakefs_mount->root_fd, fd_path) == 0) {
              fprintf(stderr, "fakefs_bind_mount: root_fd=%d path=\"%s\"\n",
                      g_fakefs_mount->root_fd, fd_path);
          } else {

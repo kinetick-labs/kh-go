@@ -13,7 +13,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart' show DshGoFenceResult, DshGoScope;
+import 'package:kh_client/kh_client.dart' show DshGoFenceResult, DshGoScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +22,7 @@ import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
 import '../../../state/hosts_state.dart';
 import '../../../ui_config/ui_config_ignores.dart' show uiHostKey;
-import '../../chat/dsh_ui/dsh_ui_plugin_controls.dart' show DshUiControlButton;
+import '../../chat/kh_ui/kh_ui_plugin_controls.dart' show DshUiControlButton;
 import '../../chat/render/code_block.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';

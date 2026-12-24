@@ -1,6 +1,6 @@
 // The row model between DSH ChatItems and the chat list.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../state/artifacts.dart';
@@ -231,7 +231,7 @@ List<ChatRow> deriveRows({
   bool compactTools = false,
 }) {
   debugDeriveRowsCount++;
-  // Her conversation (伙伴小屋): what she used is folded away, one call or many,
+  // Compact tools: what a turn used is folded away, one call or many,
   // and so is every ended turn's process, however it ended.
   final groupAt = compactTools ? 1 : toolGroupThreshold;
   final rows = <ChatRow>[];

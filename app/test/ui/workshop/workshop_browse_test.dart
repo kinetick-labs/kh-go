@@ -7,30 +7,30 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/remote/secret_store.dart';
-import 'package:dsh_app/state/appearance_state.dart';
-import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/workshop_account_state.dart';
-import 'package:dsh_app/state/workshop_catalog_state.dart';
-import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/state/workshop_install_state.dart';
-import 'package:dsh_app/state/workshop_preferences.dart';
-import 'package:dsh_app/ui/common/empty_view.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/plugins/engagement_widgets.dart';
-import 'package:dsh_app/ui/settings/appearance/theme_studio_preview.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/ui/workshop/workshop_item_sheet.dart';
-import 'package:dsh_app/ui/workshop/workshop_mine.dart';
-import 'package:dsh_app/ui/workshop/workshop_publish_page.dart';
-import 'package:dsh_app/ui/workshop/workshop_screen.dart';
-import 'package:dsh_app/ui/workshop/workshop_theme_preview_sheet.dart';
-import 'package:dsh_app/ui/workshop/workshop_widgets.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_receipt.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/remote/secret_store.dart';
+import 'package:kh_app/state/appearance_state.dart';
+import 'package:kh_app/state/market_stats.dart';
+import 'package:kh_app/state/workshop_account_state.dart';
+import 'package:kh_app/state/workshop_catalog_state.dart';
+import 'package:kh_app/state/workshop_dependencies.dart';
+import 'package:kh_app/state/workshop_install_state.dart';
+import 'package:kh_app/state/workshop_preferences.dart';
+import 'package:kh_app/ui/common/empty_view.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/plugins/engagement_widgets.dart';
+import 'package:kh_app/ui/settings/appearance/theme_studio_preview.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/workshop/workshop_item_sheet.dart';
+import 'package:kh_app/ui/workshop/workshop_mine.dart';
+import 'package:kh_app/ui/workshop/workshop_publish_page.dart';
+import 'package:kh_app/ui/workshop/workshop_screen.dart';
+import 'package:kh_app/ui/workshop/workshop_theme_preview_sheet.dart';
+import 'package:kh_app/ui/workshop/workshop_widgets.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_receipt.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -252,7 +252,7 @@ void main() {
   testWidgets('2-column grid cards show title, author, category/install pills, and engagement counts', (tester) async {
     final cat = entry(category: 'animal');
     final fox = entry(id: 'fox', zh: '小狐狸', en: 'Fox', version: '2.0.0', category: 'animal');
-    final whale = entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl', category: 'dsh');
+    final paper = entry(kind: 'theme', id: 'paper', zh: '纸墨', en: 'Paper', category: 'minimal');
     final stats = MarketStatsSnapshot(
       generatedAt: DateTime.utc(2026, 12, 10),
       workshop: const {
@@ -265,7 +265,7 @@ void main() {
       catalog([
         WorkshopItemState(entry: cat),
         WorkshopItemState(entry: fox, installed: installed(fox, version: '1.0.0'), updateAvailable: true),
-        WorkshopItemState(entry: whale, installed: installed(whale)),
+        WorkshopItemState(entry: paper, installed: installed(paper)),
       ]),
       stats: stats,
     );
@@ -285,13 +285,13 @@ void main() {
       tester,
       catalog([
         WorkshopItemState(entry: entry()),
-        WorkshopItemState(entry: entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl')),
+        WorkshopItemState(entry: entry(kind: 'theme', id: 'paper', zh: '纸墨', en: 'Paper')),
       ]),
     );
-    await tester.tap(find.widgetWithText(ChoiceChip, '伙伴'));
+    await tester.tap(find.widgetWithText(ChoiceChip, '主题包'));
     await tester.pumpAndSettle();
     expect(find.text('小猫'), findsNothing);
-    expect(find.text('鲸娘'), findsOneWidget);
+    expect(find.text('纸墨'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '不存在的名字');
     await tester.pumpAndSettle();
@@ -301,7 +301,7 @@ void main() {
     await tester.tap(find.text('重置筛选'));
     await tester.pumpAndSettle();
     expect(find.text('小猫'), findsOneWidget);
-    expect(find.text('鲸娘'), findsOneWidget);
+    expect(find.text('纸墨'), findsOneWidget);
   });
 
   testWidgets('a failed refresh keeps the rows and offers one retry', (tester) async {

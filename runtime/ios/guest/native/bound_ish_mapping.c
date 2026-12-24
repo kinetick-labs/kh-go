@@ -5,7 +5,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <sys/mman.h>
-void *dsh_private_backing(dsh_file *f, size_t length, off_t offset,
+void *kh_private_backing(kh_file *f, size_t length, off_t offset,
                           size_t *file_bytes) {
   if (!length || offset < 0 || length > INT64_MAX ||
       (uint64_t)offset > INT64_MAX - length) {
@@ -14,10 +14,10 @@ void *dsh_private_backing(dsh_file *f, size_t length, off_t offset,
   }
   char unused;
   // Recheck the immutable file policy even for an empty EOF segment.
-  if (dsh_file_pread(f, &unused, 0, offset) < 0)
+  if (kh_file_pread(f, &unused, 0, offset) < 0)
     return MAP_FAILED;
   struct stat s;
-  if (dsh_file_stat(f, &s) < 0)
+  if (kh_file_stat(f, &s) < 0)
     return MAP_FAILED;
   if (s.st_size < 0) {
     errno = EINVAL;
@@ -33,7 +33,7 @@ void *dsh_private_backing(dsh_file *f, size_t length, off_t offset,
   size_t done = 0;
   while (done < bytes) {
     ssize_t n =
-        dsh_file_pread(f, (char *)memory + done, bytes - done, offset + done);
+        kh_file_pread(f, (char *)memory + done, bytes - done, offset + done);
     if (n < 0 && errno == EINTR)
       continue;
     if (n <= 0) {
@@ -48,7 +48,7 @@ void *dsh_private_backing(dsh_file *f, size_t length, off_t offset,
   *file_bytes = bytes;
   return memory;
 }
-int dsh_bound_mmap(struct fd *f, struct mem *mem, page_t start, pages_t pages,
+int kh_bound_mmap(struct fd *f, struct mem *mem, page_t start, pages_t pages,
                    off_t offset, int prot, int flags) {
   if ((flags & (MMAP_SHARED | MMAP_PRIVATE)) != MMAP_PRIVATE)
     return _ENOTSUP;
@@ -61,7 +61,7 @@ int dsh_bound_mmap(struct fd *f, struct mem *mem, page_t start, pages_t pages,
     return _EINVAL;
   size_t length = (size_t)pages * PAGE_SIZE;
   size_t file_bytes;
-  void *memory = dsh_private_backing(f->data, length, offset, &file_bytes);
+  void *memory = kh_private_backing(f->data, length, offset, &file_bytes);
   if (memory == MAP_FAILED)
     return errno_map();
   // P_EXEC describes emulated guest permissions, never host PROT_EXEC.

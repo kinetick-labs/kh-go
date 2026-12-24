@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/artifact_files.dart';
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/image_snapshots.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/artifact_files.dart';
+import 'package:kh_app/state/artifacts.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/image_snapshots.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

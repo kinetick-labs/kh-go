@@ -658,7 +658,7 @@ static DshImageScanStatus gif(Scan *s, const uint8_t *p, size_t n) {
     return SHORT;
 }
 
-DshImageScanStatus dsh_image_scan_container(const uint8_t *p, size_t n,
+DshImageScanStatus kh_image_scan_container(const uint8_t *p, size_t n,
                                           DshImageContainerFacts *out) {
     Scan s;
     DshImageScanStatus r = DSH_IMAGE_SCAN_UNRECOGNIZED;

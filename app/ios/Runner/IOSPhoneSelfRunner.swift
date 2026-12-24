@@ -359,7 +359,7 @@ final class IOSPhoneSelfRunner {
       if let pairing {
         handle = config.withUnsafeBytes { raw in
           pairing.withUnsafeBytes { record in
-            dsh_phone_xctest_start_bytes(raw.bindMemory(to: UInt8.self).baseAddress, raw.count,
+            kh_phone_xctest_start_bytes(raw.bindMemory(to: UInt8.self).baseAddress, raw.count,
               record.bindMemory(to: UInt8.self).baseAddress, record.count, phoneSelfRunnerNativeCallback)
           }
         }
@@ -370,11 +370,11 @@ final class IOSPhoneSelfRunner {
           nativeCallbacks.removeValue(forKey: runId)
           return 0
         }
-        handle = text.withCString { dsh_phone_xctest_start($0, phoneSelfRunnerNativeCallback) }
+        handle = text.withCString { kh_phone_xctest_start($0, phoneSelfRunnerNativeCallback) }
       }
       if handle == 0 { nativeCallbacks.removeValue(forKey: runId) }
       return handle
-    }, stop: { dsh_phone_xctest_stop($0) })
+    }, stop: { kh_phone_xctest_stop($0) })
     #else
     return nil
     #endif

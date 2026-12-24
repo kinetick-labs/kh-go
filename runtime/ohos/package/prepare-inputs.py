@@ -101,7 +101,7 @@ def main():
             command.append('--offline')
         run(name + '-npm-ci', command, prefix)
     run('ohos-patches', ['python3', '-I', '-B', str(repo / 'runtime/lib/rtbuild.py'), 'patch-dsh',
-        '--prefix', str(output / 'dsh'), '--dsh-version', config['dshVersion'], '--target', 'ohos',
+        '--prefix', str(output / 'dsh'), '--kh-version', config['dshVersion'], '--target', 'ohos',
         '--out', str(output / 'patch-results.json'), '--target-report', str(output / 'target-report.json')], repo)
     helper = output / 'dsh/node_modules/@dsh-go/ohos-native'
     helper.mkdir(parents=True)

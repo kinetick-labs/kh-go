@@ -125,7 +125,7 @@ export async function apply(ctx, config = {}) {
   const roots = ctx.subprocess.backend?.roots;
   if (!Array.isArray(roots) || !roots.length || roots.some(root => typeof root !== 'string' || !isAbsolute(root))) throw fail('ERR_OHOS_LIFECYCLE_PRIVATE_ROOT', 'OH workspace roots must be known before opening private results');
   if (roots.some(root => inside(root, directory))) throw fail('ERR_OHOS_LIFECYCLE_PRIVATE_ROOT', 'Lifecycle logs cannot be stored inside any tool-mounted root');
-  const journal = await openBoundaryJournal({ directory, lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive });
+  const journal = await openBoundaryJournal({ directory, lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive });
   const transport = createLifecycleTransport();
   const coordinator = new BoundaryCoordinator({ journal, bootId: publication.ownerId ?? randomUUID(),
     flushSession: session => ctx.sessions.flush(session),

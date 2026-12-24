@@ -195,7 +195,7 @@
   "stargazerNetworkError": "Сейчас не удалось связаться с GitHub. Попробуйте чуть позже.",
   "stargazerUnconfigured": "В этой сборке не настроен вход через GitHub.",
   "stargazerForgedTitle": "Золотая звёздная медаль выкована",
-  "stargazerForgedBody": "Теперь медаль навсегда на странице «О приложении» и в шкатулке глубин; а в Комнате компаньона для вас припасены тёплые слова.",
+  "stargazerForgedBody": "Навсегда отображается в разделе «О приложении» и в вашей шкатулке.",
   "stargazerEngravedAccount": "Гравировка",
   "stargazerEngravedDate": "Дата звезды",
   "stargazerSwitchAccount": "Сменить аккаунт GitHub",

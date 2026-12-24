@@ -15,15 +15,15 @@
 #include <time.h>
 #include <unistd.h>
 struct reader {
-  struct dsh_job_bridge *owner;
+  struct kh_job_bridge *owner;
   int fd, stream;
   bool eof;
   uint64_t emitted, delivered;
 };
-struct dsh_job_bridge {
+struct kh_job_bridge {
   pthread_mutex_t lock;
   pthread_cond_t changed;
-  dsh_job_threads *threads;
+  kh_job_threads *threads;
   struct task *supervisor;
   uint64_t id;
   double cancelled_at;
@@ -33,21 +33,21 @@ struct dsh_job_bridge {
   int root_pid, stdin_fd, status, error;
   bool exited, settled, finishing, abandoned;
   struct reader readers[2];
-  dsh_job_output output;
+  kh_job_output output;
   void *context;
 };
-static _Atomic(dsh_job_bridge *) active;
+static _Atomic(kh_job_bridge *) active;
 static uint64_t millis(void) {
   struct timespec t;
   clock_gettime(CLOCK_MONOTONIC, &t);
   return (uint64_t)t.tv_sec * 1000 + (uint64_t)t.tv_nsec / 1000000;
 }
-static double budget_now(dsh_job_bridge *b) {
+static double budget_now(kh_job_bridge *b) {
   return b->now_ms ? b->now_ms(b->clock_context) : (double)millis();
 }
 static void exited(struct task *task, int code) {
-  dsh_job_bridge *b = atomic_load(&active);
-  if (!b || task->dsh_job_id != b->id || !task->group ||
+  kh_job_bridge *b = atomic_load(&active);
+  if (!b || task->kh_job_id != b->id || !task->group ||
       task->group->leader->pid != b->root_pid)
     return;
   pthread_mutex_lock(&b->lock);
@@ -59,7 +59,7 @@ static void exited(struct task *task, int code) {
 }
 static void *read_output(void *argument) {
   struct reader *r = argument;
-  dsh_job_bridge *b = r->owner;
+  kh_job_bridge *b = r->owner;
   char buf[16384];
   int error = 0;
   for (;;) {
@@ -87,7 +87,7 @@ static void *read_output(void *argument) {
     if (abandoned) continue;
     error = b->output(b->context, r->stream, end, buf, (size_t)n);
     if (error == ECANCELED) {
-      dsh_job_bridge_abandon(b);
+      kh_job_bridge_abandon(b);
       error = 0;
       continue; // Explicitly dropped, not added to delivered/ACK.
     }
@@ -103,16 +103,16 @@ static void *read_output(void *argument) {
   pthread_mutex_unlock(&b->lock);
   return NULL;
 }
-dsh_job_bridge *dsh_job_bridge_new(dsh_job_threads *m, uint64_t id, int root,
-                                   struct dsh_job_stdio *io,
-                                   dsh_job_output output, void *context,
+kh_job_bridge *kh_job_bridge_new(kh_job_threads *m, uint64_t id, int root,
+                                   struct kh_job_stdio *io,
+                                   kh_job_output output, void *context,
                                    double (*now_ms)(void *), void *clock_context) {
   if (!m || !id || root <= 0 || !io || !output || io->host[0] < 0 ||
       io->host[1] < 0 || io->host[2] < 0) {
     errno = EINVAL;
     return NULL;
   }
-  int pipe_error = dsh_writer_sigpipe_valid(io->host[0]);
+  int pipe_error = kh_writer_sigpipe_valid(io->host[0]);
   if (pipe_error) { errno = pipe_error; return NULL; }
   int input_flags = fcntl(io->host[0], F_GETFL);
   if (input_flags < 0) return NULL;
@@ -124,14 +124,14 @@ dsh_job_bridge *dsh_job_bridge_new(dsh_job_threads *m, uint64_t id, int root,
   lock(&pids_lock);
   struct task *t = pid_get_task(root);
   struct task *supervisor = t ? t->parent : NULL;
-  bool valid = t && t->dsh_job_id == id && supervisor && supervisor->pid == 1 &&
+  bool valid = t && t->kh_job_id == id && supervisor && supervisor->pid == 1 &&
                supervisor->group;
   unlock(&pids_lock);
   if (!valid) {
     errno = EINVAL;
     return NULL;
   }
-  dsh_job_bridge *b = calloc(1, sizeof *b);
+  kh_job_bridge *b = calloc(1, sizeof *b);
   if (!b)
     return NULL;
   int e = pthread_mutex_init(&b->lock, NULL);
@@ -178,7 +178,7 @@ dsh_job_bridge *dsh_job_bridge_new(dsh_job_threads *m, uint64_t id, int root,
   atomic_store(&active, b);
   for (int i = 0; i < 2; i++) {
     pthread_t thread;
-    e = dsh_job_threads_spawn(m, id, &thread, read_output, &b->readers[i]);
+    e = kh_job_threads_spawn(m, id, &thread, read_output, &b->readers[i]);
     if (e) {
       pthread_mutex_lock(&b->lock);
       b->error = e;
@@ -192,7 +192,7 @@ dsh_job_bridge *dsh_job_bridge_new(dsh_job_threads *m, uint64_t id, int root,
   }
   return b;
 }
-int dsh_job_bridge_ack(dsh_job_bridge *b, int stream, uint64_t upto) {
+int kh_job_bridge_ack(kh_job_bridge *b, int stream, uint64_t upto) {
   if (!b || stream < 1 || stream > 2)
     return EINVAL;
   pthread_mutex_lock(&b->lock);
@@ -209,7 +209,7 @@ int dsh_job_bridge_ack(dsh_job_bridge *b, int stream, uint64_t upto) {
   pthread_mutex_unlock(&b->lock);
   return e;
 }
-int dsh_job_bridge_finish(dsh_job_bridge *b, unsigned timeout_ms, int *status) {
+int kh_job_bridge_finish(kh_job_bridge *b, unsigned timeout_ms, int *status) {
   if (!b || !status)
     return EINVAL;
   pthread_mutex_lock(&b->lock);
@@ -221,11 +221,11 @@ int dsh_job_bridge_finish(dsh_job_bridge *b, unsigned timeout_ms, int *status) {
   pthread_mutex_unlock(&b->lock);
   // Normal work has no total runtime deadline. Only cancellation/abandonment
   // starts the bounded cleanup window. The output callback must wake on Env loss.
-  int e = dsh_job_threads_seal(b->threads, b->id);
+  int e = kh_job_threads_seal(b->threads, b->id);
   while (!e) {
-    enum dsh_thread_state state;
+    enum kh_thread_state state;
     size_t pending;
-    dsh_job_threads_status(b->threads, &state, &pending);
+    kh_job_threads_status(b->threads, &state, &pending);
     if (state == DSH_THREADS_READY) break;
     if (state != DSH_THREADS_RUNNING) { e = EIO; break; }
     pthread_mutex_lock(&b->lock);
@@ -263,7 +263,7 @@ int dsh_job_bridge_finish(dsh_job_bridge *b, unsigned timeout_ms, int *status) {
   }
   pthread_mutex_unlock(&b->lock);
   if (!e) {
-    int guest_error = dsh_job_reap(b->supervisor, b->id);
+    int guest_error = kh_job_reap(b->supervisor, b->id);
     if (guest_error)
       e = EIO;
   }
@@ -278,10 +278,10 @@ int dsh_job_bridge_finish(dsh_job_bridge *b, unsigned timeout_ms, int *status) {
     b->error = e;
   pthread_mutex_unlock(&b->lock);
   if (e)
-    dsh_job_threads_fault(b->threads, b->id);
+    kh_job_threads_fault(b->threads, b->id);
   return e;
 }
-int dsh_job_bridge_destroy(dsh_job_bridge *b) {
+int kh_job_bridge_destroy(kh_job_bridge *b) {
   if (!b || !b->settled)
     return EBUSY;
   atomic_store(&active, NULL);
@@ -291,7 +291,7 @@ int dsh_job_bridge_destroy(dsh_job_bridge *b) {
   return 0;
 }
 
-int dsh_job_bridge_stdin_write(dsh_job_bridge *b, uint64_t id,
+int kh_job_bridge_stdin_write(kh_job_bridge *b, uint64_t id,
  const void *bytes, size_t size, size_t *written) {
  if (!b || !written || (!bytes && size)) return EINVAL;
  *written=0;
@@ -301,12 +301,12 @@ int dsh_job_bridge_stdin_write(dsh_job_bridge *b, uint64_t id,
  else if(b->error || b->settled) e=EIO;
  else if(b->exited || b->stdin_fd<0) e=EPIPE;
  else {
-  e=dsh_writer_sigpipe_valid(b->stdin_fd);
-  if(!e) { ssize_t n=dsh_pipe_write_nosignal(b->stdin_fd,bytes,size); if(n<0) e=errno; else *written=(size_t)n; }
+  e=kh_writer_sigpipe_valid(b->stdin_fd);
+  if(!e) { ssize_t n=kh_pipe_write_nosignal(b->stdin_fd,bytes,size); if(n<0) e=errno; else *written=(size_t)n; }
  }
  pthread_mutex_unlock(&b->lock); return e;
 }
-int dsh_job_bridge_stdin_close(dsh_job_bridge *b,uint64_t id) {
+int kh_job_bridge_stdin_close(kh_job_bridge *b,uint64_t id) {
  if(!b) return EINVAL;
  pthread_mutex_lock(&b->lock); int e=0;
  if(id!=b->id) e=ESTALE;
@@ -314,7 +314,7 @@ int dsh_job_bridge_stdin_close(dsh_job_bridge *b,uint64_t id) {
  pthread_mutex_unlock(&b->lock); return e;
 }
 
-int dsh_job_bridge_abandon(dsh_job_bridge *b) {
+int kh_job_bridge_abandon(kh_job_bridge *b) {
   if (!b) return EINVAL;
   pthread_mutex_lock(&b->lock);
   b->abandoned = true;
@@ -324,14 +324,14 @@ int dsh_job_bridge_abandon(dsh_job_bridge *b) {
   pthread_mutex_unlock(&b->lock);
   return 0;
 }
-int dsh_job_bridge_abandoned(dsh_job_bridge *b) {
+int kh_job_bridge_abandoned(kh_job_bridge *b) {
   pthread_mutex_lock(&b->lock);
   int result = b->abandoned;
   pthread_mutex_unlock(&b->lock);
   return result;
 }
 
-void dsh_job_bridge_cancel_requested(dsh_job_bridge *b) {
+void kh_job_bridge_cancel_requested(kh_job_bridge *b) {
   pthread_mutex_lock(&b->lock);
   if (!b->cancelled) { b->cancelled_at = budget_now(b); b->cancelled = true; }
   pthread_cond_broadcast(&b->changed);

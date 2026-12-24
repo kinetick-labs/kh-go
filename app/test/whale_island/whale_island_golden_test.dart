@@ -5,15 +5,15 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/easter_egg_state.dart';
-import 'package:dsh_app/state/star_prompt.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/ui/whale_island/whale_island_poster.dart';
-import 'package:dsh_app/ui/whale_island/whale_island_stage_sheet.dart';
-import 'package:dsh_app/whale_island/whale_island_client.dart'
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/easter_egg_state.dart';
+import 'package:kh_app/state/star_prompt.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/whale_island/whale_island_poster.dart';
+import 'package:kh_app/ui/whale_island/whale_island_stage_sheet.dart';
+import 'package:kh_app/whale_island/whale_island_client.dart'
     show WhaleIslandClaimResult, whaleIslandTotalClaimedProvider;
-import 'package:dsh_app/whale_island/whale_island_dna.dart';
+import 'package:kh_app/whale_island/whale_island_dna.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

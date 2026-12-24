@@ -2,10 +2,10 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/launch/custom_launch.dart';
-import 'package:dsh_app/launch/launch_media.dart';
-import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/ui/launch/launch_preview_page.dart';
+import 'package:kh_app/launch/custom_launch.dart';
+import 'package:kh_app/launch/launch_media.dart';
+import 'package:kh_app/launch/launch_state.dart';
+import 'package:kh_app/ui/launch/launch_preview_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

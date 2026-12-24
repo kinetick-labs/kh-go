@@ -6,7 +6,7 @@ import '../secrets/secure_storage.dart';
 /// device credentials. Never SharedPreferences.
 ///
 /// Injectable so state and tests can swap in [MemorySecretStore], and so the
-/// relay package (`dsh_remote`) can be handed the same store.
+/// relay package (`kh_remote`) can be handed the same store.
 abstract class SecretStore {
   Future<String?> read(String key);
   Future<void> write(String key, String value);

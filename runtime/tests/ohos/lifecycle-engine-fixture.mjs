@@ -94,7 +94,7 @@ export async function engineFixture({ root, bootId = randomUUID(), journalOption
   };
   const owners = new Map(), attachments = [], dataOwners = [], handles = [];
   const journal = await openBoundaryJournal({ directory: join(root, 'boundary'),
-    lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive, ...journalOptions });
+    lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive, ...journalOptions });
   const coordinator = new BoundaryCoordinator({ journal, bootId,
     flushSession: flushSession ?? (session => ctx.sessions.flush(session)), readEvents,
     resolveAgent: id => owners.get(id), onStage, revalidateTransport, readHost });

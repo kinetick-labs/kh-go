@@ -13,7 +13,7 @@ if (strict) {
   assert.throws(() => fs.linkSync('/dsh-no-source', '/dsh-no-target'), { code: 'EACCES' });
   assert.throws(() => process.dlopen({}, '/dsh-no-addon.node'), { code: 'ERR_OHOS_SIM_DLOPEN' });
 }
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 assert.equal(typeof binding.lockExclusive, 'function');
 const send = value => console.log(JSON.stringify({ pid: process.pid, ...value }));
 const lines = createInterface({ input: process.stdin });

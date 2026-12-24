@@ -274,7 +274,7 @@ export function createOwnedGitResources({ roots, policy, getOwnership = borrowIn
       if (typeof clearOwnedClone !== 'function') throw new TypeError('Invalid native clone cleanup seam');
       return clearOwnedClone;
     }
-    const binding = process._linkedBinding('dsh_ohos_publication');
+    const binding = process._linkedBinding('kh_ohos_publication');
     if (typeof binding.clearOwnedClone !== 'function') throw fail('ERR_OHOS_GIT_CLONE_CLEANUP_UNAVAILABLE', 'Native descriptor-anchored clone cleanup is required');
     return binding.clearOwnedClone;
   };

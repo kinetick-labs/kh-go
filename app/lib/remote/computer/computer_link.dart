@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show GatewayException;
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show GatewayException;
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';

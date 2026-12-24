@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/update/downloader.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/update/downloader.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -17,7 +17,7 @@ DownloadUrl _url(String host) => DownloadUrl(Uri.parse('https://$host/a.apk'), m
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('dsh_update_test'));
+  setUp(() => dir = Directory.systemTemp.createTempSync('kh_update_test'));
   tearDown(() => dir.deleteSync(recursive: true));
 
   ApkDownloader downloader(FakeHttp http, {int retries = 2}) =>

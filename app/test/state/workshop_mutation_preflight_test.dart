@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/state/workshop_report_state.dart';
-import 'package:dsh_app/state/workshop_submissions_state.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/workshop_report_state.dart';
+import 'package:kh_app/state/workshop_submissions_state.dart';
+import 'package:kh_app/update/update_http.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart';
@@ -46,7 +46,7 @@ void main() {
 
   for (final scenario in [
     (kind: 'pet', code: 'workshop_upload_disabled', caps: workshopCaps(uploads: false)),
-    (kind: 'companion', code: 'workshop_companion_disabled', caps: workshopCaps(companion: false)),
+    (kind: 'theme', code: 'workshop_upload_disabled', caps: workshopCaps(uploads: false)),
   ]) {
     final kind = scenario.kind;
     test('create $kind capability rejection proves the POST was not attempted', () async {

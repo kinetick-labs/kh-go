@@ -10,7 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -269,7 +269,6 @@ enum _Fix { none, retry, open }
 /// 表格固定表头。右上角:分享和更多操作(打开、存到「下载」、复制路径)。
 /// 文件变了自动刷新。
 /// Where a preview opened under it goes; without one, a page of its own.
-/// 伙伴小屋 keeps them over her room instead, so she stays in sight.
 class PreviewHost extends InheritedWidget {
   const PreviewHost({super.key, required this.show, required super.child});
 

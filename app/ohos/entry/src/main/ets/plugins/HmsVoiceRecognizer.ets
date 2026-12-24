@@ -36,7 +36,7 @@ export class HmsVoiceRecognizer implements VoiceResource {
   constructor(emit: (notice: VoiceNotice) => void, current: () => boolean, onReleased: () => void) {
     this.emit = emit; this.current = current; this.onReleased = onReleased;
     HmsVoiceRecognizer.serial++;
-    this.nativeId = 'dsh_' + HmsVoiceRecognizer.serial.toString(36);
+    this.nativeId = 'kh_' + HmsVoiceRecognizer.serial.toString(36);
   }
 
   private static async getEngine(): Promise<speechRecognizer.SpeechRecognitionEngine> {

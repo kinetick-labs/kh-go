@@ -16,13 +16,13 @@ class PasteActions {
 @Builder
 function pasteContent(actions: PasteActions) {
   Column({ space: 16 }) {
-    Text($r('app.string.dsh_paste_prompt'))
+    Text($r('app.string.kh_paste_prompt'))
     // Genuine system security component: no synthetic clicks, opacity or overlay.
     PasteButton()
       .onClick((_event: ClickEvent, result: PasteButtonOnClickResult): void => {
         actions.click(result === PasteButtonOnClickResult.SUCCESS);
       })
-    Button($r('app.string.dsh_paste_cancel')).onClick((): void => actions.cancel())
+    Button($r('app.string.kh_paste_cancel')).onClick((): void => actions.cancel())
   }.padding(24)
 }
 

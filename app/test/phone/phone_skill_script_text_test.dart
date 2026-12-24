@@ -1,5 +1,5 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/phone/phone_skill_script_text.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/phone/phone_skill_script_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

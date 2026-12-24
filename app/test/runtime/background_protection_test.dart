@@ -1,5 +1,5 @@
-import 'package:dsh_app/runtime/background_protection.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/background_protection.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

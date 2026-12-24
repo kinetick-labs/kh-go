@@ -80,7 +80,7 @@ jobs:
           mkdir "$prefix"
           cp "runtime/locks/dsh-$DSH_GUEST_ENGINE_VERSION/"package*.json "$prefix/"
           npm ci --ignore-scripts --no-audit --no-fund --prefix "$prefix"
-          python3 -I -B runtime/lib/rtbuild.py patch-dsh --prefix "$prefix" --dsh-version "$DSH_GUEST_ENGINE_VERSION" --target ohos --out "$prefix/patch-results.json" --target-report "$prefix/target-report.json"
+          python3 -I -B runtime/lib/rtbuild.py patch-dsh --prefix "$prefix" --kh-version "$DSH_GUEST_ENGINE_VERSION" --target ohos --out "$prefix/patch-results.json" --target-report "$prefix/target-report.json"
           echo "IOS_GUEST_TEST_PREFIX=$prefix" >> "$GITHUB_ENV"
       - name: Check routing, approval tickets and descriptor admission without Apple code
         run: |

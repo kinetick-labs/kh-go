@@ -8,7 +8,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 import 'tavern_markers.dart';
 

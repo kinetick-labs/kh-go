@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_app/phone/operator/phone_operator_context.dart';
-import 'package:dsh_app/phone/operator/phone_operator_legacy.dart';
-import 'package:dsh_app/phone/operator/phone_operator_loop.dart';
-import 'package:dsh_app/phone/operator/phone_operator_plan.dart';
+import 'package:kh_app/phone/operator/phone_operator_context.dart';
+import 'package:kh_app/phone/operator/phone_operator_legacy.dart';
+import 'package:kh_app/phone/operator/phone_operator_loop.dart';
+import 'package:kh_app/phone/operator/phone_operator_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String page(String id, String rows, int count) => '屏幕 $id · 商店 · 竖屏 · 键盘收起 · 共 $count 项\n中部\n$rows';

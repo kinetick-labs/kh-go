@@ -1,12 +1,12 @@
 // What one node does with what reaches it, step by step, in random networks. The
-// Dart node (packages/dsh_client/lib/src/hive) replays the same steps and must answer
+// Dart node (packages/kh_client/lib/src/hive) replays the same steps and must answer
 // with the same frames. Run with UPDATE_HIVE_CONFORMANCE=1 after changing the kernel.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Node } from '../agent-host/lib/hive/node.js';
 
-const FIXTURE = new URL('../../packages/dsh_client/test/fixtures/hive_conformance.json', import.meta.url);
+const FIXTURE = new URL('../../packages/kh_client/test/fixtures/hive_conformance.json', import.meta.url);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 async function record(seed, steps) {

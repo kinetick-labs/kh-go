@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:dsh_app/ui/engine_settings/engine_settings_page.dart';
-import 'package:dsh_app/ui/engine_settings/web_search_page.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/engine_settings/engine_settings_page.dart';
+import 'package:kh_app/ui/engine_settings/web_search_page.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

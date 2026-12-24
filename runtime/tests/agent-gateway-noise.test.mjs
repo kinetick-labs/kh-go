@@ -1,11 +1,11 @@
-// The Noise implementation against the vectors of packages/dsh_remote (the Dart side checks the same file).
+// The Noise implementation against the vectors of packages/kh_remote (the Dart side checks the same file).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { generateKey, NoiseSession } from '../agent-host/lib/gateway/noise.js';
 
 const b64 = text => Buffer.from(text, 'base64url');
-const { vectors: [vector] } = JSON.parse(readFileSync(new URL('../../packages/dsh_remote/test/fixtures/noise-ik.json', import.meta.url), 'utf8'));
+const { vectors: [vector] } = JSON.parse(readFileSync(new URL('../../packages/kh_remote/test/fixtures/noise-ik.json', import.meta.url), 'utf8'));
 const { staticKeys: { initiator: ini, responder: res }, ephemeralPrivateKeys: eph, handshake, transport } = vector;
 const pair = () => {
   const prologue = b64(vector.prologue.bytes);

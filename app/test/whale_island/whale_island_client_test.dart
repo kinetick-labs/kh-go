@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:dsh_app/companion/social/social_identity.dart';
-import 'package:dsh_app/remote/secret_store.dart';
-import 'package:dsh_app/state/stargazer_verify_state.dart';
-import 'package:dsh_app/whale_island/whale_island_client.dart';
-import 'package:dsh_app/whale_island/whale_island_dna.dart';
+import 'package:kh_app/whale_island/whale_island_identity.dart';
+import 'package:kh_app/remote/secret_store.dart';
+import 'package:kh_app/state/stargazer_verify_state.dart';
+import 'package:kh_app/whale_island/whale_island_client.dart';
+import 'package:kh_app/whale_island/whale_island_dna.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -120,12 +120,12 @@ void main() {
     );
     final container = ProviderContainer(
       overrides: [
-        socialIdentityStoreProvider.overrideWithValue(MemorySecretStore()),
+        whaleIslandIdentityStoreProvider.overrideWithValue(MemorySecretStore()),
         whaleIslandClientProvider.overrideWithValue(client),
       ],
     );
     addTearDown(container.dispose);
-    final self = await container.read(socialIdentityProvider.future);
+    final self = await container.read(whaleIslandIdentityProvider.future);
     final claim = FutureProvider((ref) => ref.read(whaleIslandClaimProvider)(ref, 'fixtureToken'));
     final response = await container.read(claim.future);
     expect(sent, [self.fishId]);

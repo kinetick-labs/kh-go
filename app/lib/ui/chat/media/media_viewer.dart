@@ -12,7 +12,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +25,7 @@ import '../../shell/page_frame.dart' show GlassIconButton;
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../artifact_preview.dart' show ArtifactPreviewPage;
-import '../dsh_ui/dsh_ui_blocks.dart' show ViewerPicture;
+import '../kh_ui/kh_ui_blocks.dart' show ViewerPicture;
 import '../render/markdown_image.dart';
 import '../widgets/image_actions.dart';
 import '../widgets/image_gallery.dart';

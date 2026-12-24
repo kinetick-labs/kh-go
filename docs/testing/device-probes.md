@@ -18,7 +18,7 @@
 
 ```bash
 # 1. 本地 Dart smoke（不经过 Android MethodChannel）
-(cd app && TZ=Asia/Shanghai flutter test --no-pub tool/pet_actions_probe_smoke_test.dart)
+(cd app && TZ=Europe/Paris flutter test --no-pub tool/pet_actions_probe_smoke_test.dart)
 python3 -m py_compile app/tool/pet_actions_probe.py
 
 # 2. 只读硬件输入预检（确认 event2 轴范围、正 deviceId、旋转 0）
@@ -27,10 +27,10 @@ python3 app/tool/pet_actions_probe.py --serial emulator-5556 --check-hardware
 # 3. 构建并安装到 Android 35 x86_64 模拟器（720x1280 竖屏）
 tooling/build-apk.sh --debug -f x64 -t lib/dev/pet_actions_probe_main.dart
 adb -s emulator-5556 install -r app/build/app/outputs/flutter-apk/app-x64-debug.apk
-adb -s emulator-5556 shell appops set io.github.ccch1mneyyy.dsh_app SYSTEM_ALERT_WINDOW allow
-adb -s emulator-5556 shell pm grant io.github.ccch1mneyyy.dsh_app android.permission.RECORD_AUDIO
-adb -s emulator-5556 shell am force-stop io.github.ccch1mneyyy.dsh_app
-adb -s emulator-5556 shell monkey -p io.github.ccch1mneyyy.dsh_app -c android.intent.category.LAUNCHER 1
+adb -s emulator-5556 shell appops set io.github.ccch1mneyyy.kh_app SYSTEM_ALERT_WINDOW allow
+adb -s emulator-5556 shell pm grant io.github.ccch1mneyyy.kh_app android.permission.RECORD_AUDIO
+adb -s emulator-5556 shell am force-stop io.github.ccch1mneyyy.kh_app
+adb -s emulator-5556 shell monkey -p io.github.ccch1mneyyy.kh_app -c android.intent.category.LAUNCHER 1
 python3 app/tool/pet_actions_probe.py --serial emulator-5556 --output /tmp/pet-actions-probe-result.json
 ```
 
@@ -51,7 +51,7 @@ python3 app/tool/pet_actions_probe.py --serial emulator-5556 --output /tmp/pet-a
 
 ```bash
 export ANDROID_SERIAL=emulator-5556
-pkg=io.github.ccch1mneyyy.dsh_app
+pkg=io.github.ccch1mneyyy.kh_app
 probe() { adb shell am broadcast -a "$pkg.ICON_PROBE" -p "$pkg" "$@"; }
 
 # 常规切换与回到桌面清理

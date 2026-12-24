@@ -28,18 +28,18 @@ def main():
     libraries = out / 'libs'
     libraries.mkdir()
     build = [args.compiler, '-std=c11', '-O2', '-fPIC', '-shared', '-DNAPI_VERSION=8',
-             '-I', str(headers), str(source), '-o', str(libraries / 'libdsh_flock.so')]
+             '-I', str(headers), str(source), '-o', str(libraries / 'libkh_flock.so')]
     result = subprocess.run(build, capture_output=True, text=True, timeout=60)
     (out / 'build.stdout').write_text(result.stdout)
     (out / 'build.stderr').write_text(result.stderr)
     assert result.returncode == 0, result.stderr
-    shutil.copyfile(loader, libraries / 'libdsh_require_builtin.so')
+    shutil.copyfile(loader, libraries / 'libkh_require_builtin.so')
     identities = {p.name: digest(p) for p in libraries.iterdir()}
     empty = out / 'empty'
     empty.mkdir()
     linked = out / 'linked'
     linked.mkdir()
-    (linked / 'libdsh_require_builtin.so').symlink_to(libraries / 'libdsh_require_builtin.so')
+    (linked / 'libkh_require_builtin.so').symlink_to(libraries / 'libkh_require_builtin.so')
     here = Path(__file__).resolve().parent
     sim = here.parents[1] / 'ohos/sim/preload.mjs'
     base_env = {'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8',

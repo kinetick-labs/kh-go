@@ -83,7 +83,7 @@ def main():
     exports, imports = isolation.symbols(args.readelf, out / 'node.so')
     own_exports, own_imports = isolation.symbols(args.readelf, out / 'renamed.node')
     isolation.verify_consumer('addon', own_exports, own_imports, exports)
-    assert 'dsh_napi_create_function' in own_imports and 'napi_create_function' not in own_imports
+    assert 'kh_napi_create_function' in own_imports and 'napi_create_function' not in own_imports
     assert isolation.ENTRY_POINTS <= own_exports
     for name in ['ark_a.so', 'ark_b.so', 'node.so', 'renamed.node', 'unrenamed.node']:
         text = subprocess.check_output([args.readelf, '--dyn-syms', '--wide', str(out / name)], text=True)
@@ -98,10 +98,10 @@ def main():
             raise AssertionError('Gate unexpectedly accepted: ' + label)
 
     incomplete = out / 'incomplete.h'
-    incomplete.write_text(rename.read_text().replace('#define napi_create_function dsh_napi_create_function\n', ''))
+    incomplete.write_text(rename.read_text().replace('#define napi_create_function kh_napi_create_function\n', ''))
     rejected('missing-api-mapping', lambda: isolation.verify_header(headers, incomplete))
     wrong_entry = out / 'wrong-entry.h'
-    wrong_entry.write_text(rename.read_text() + '#define napi_register_module_v1 dsh_napi_register_module_v1\n')
+    wrong_entry.write_text(rename.read_text() + '#define napi_register_module_v1 kh_napi_register_module_v1\n')
     rejected('renamed-addon-entry', lambda: isolation.verify_header(headers, wrong_entry))
     original_exports, original_imports = isolation.symbols(args.readelf, args.node_executable)
     rejected('actual-unrenamed-Node-24.22.1', lambda: isolation.verify_node(original_exports, original_imports, names))
@@ -110,13 +110,13 @@ def main():
     bad_exports, bad_imports = isolation.symbols(args.readelf, out / 'unrenamed.node')
     rejected('actual-unrenamed-addon', lambda: isolation.verify_consumer('addon', bad_exports, bad_imports, exports))
     rejected('renamed-API-in-Ark', lambda: isolation.verify_consumer('ark', set(),
-        {'napi_module_register', 'dsh_node_start', 'dsh_node_stop', 'dsh_napi_create_function'}, exports))
-    start_stop = {'napi_module_register', 'dsh_node_start', 'dsh_node_stop'}
+        {'napi_module_register', 'kh_node_start', 'kh_node_stop', 'kh_napi_create_function'}, exports))
+    start_stop = {'napi_module_register', 'kh_node_start', 'kh_node_stop'}
     rejected('start-stop-absent-from-libnode', lambda: isolation.verify_consumer('ark', set(), start_stop, exports))
     rejected('start-stop-not-imported-by-Ark', lambda: isolation.verify_consumer('ark', set(),
         {'napi_module_register'}, exports | isolation.C_ABI))
     rejected('other-libnode-import-in-Ark', lambda: isolation.verify_consumer('ark', set(),
-        start_stop | {'dsh_private'}, exports | isolation.C_ABI | {'dsh_private'}))
+        start_stop | {'kh_private'}, exports | isolation.C_ABI | {'kh_private'}))
     isolation.verify_consumer('ark', set(), start_stop, exports | isolation.C_ABI)
     inputs = [ROOT / 'runtime/ohos/host/napi_isolation.py', Path(__file__).resolve(),
               headers / 'node_api.h', headers / 'js_native_api.h', args.node_executable]

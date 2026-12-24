@@ -2,22 +2,22 @@
 // sidebar folding and resizing, a right click standing in for a long press, and a phone
 // taking the pairing code.
 
-import 'package:dsh_app/desktop/this_computer.dart';
-import 'package:dsh_app/desktop/ui/desktop_layout_state.dart';
-import 'package:dsh_app/desktop/ui/desktop_sidebar.dart';
-import 'package:dsh_app/desktop/ui/first_run.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/phone_state.dart' show phoneChannelProvider;
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/features/all_features_page.dart';
-import 'package:dsh_app/ui/hive/hive_page.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
-import 'package:dsh_app/ui/shell/sessions_drawer.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/desktop/this_computer.dart';
+import 'package:kh_app/desktop/ui/desktop_layout_state.dart';
+import 'package:kh_app/desktop/ui/desktop_sidebar.dart';
+import 'package:kh_app/desktop/ui/first_run.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/phone_state.dart' show phoneChannelProvider;
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/features/all_features_page.dart';
+import 'package:kh_app/ui/hive/hive_page.dart';
+import 'package:kh_app/ui/settings/settings_screen.dart';
+import 'package:kh_app/ui/shell/home_shell.dart';
+import 'package:kh_app/ui/shell/sessions_drawer.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RendererBinding, SemanticsAction;

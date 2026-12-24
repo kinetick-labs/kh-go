@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:dsh_client/dsh_client.dart' show AgentBackendInfo, GatewayDevice;
+import 'package:kh_client/kh_client.dart' show AgentBackendInfo, GatewayDevice;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +18,7 @@ import '../../ui/common/status_dot.dart' show StatusTone;
 import '../../ui/remote/agent_settings_page.dart' show agentBackendStatus;
 import '../../ui/theme/app_icons.dart';
 import '../../ui/theme/theme.dart';
-import '../dsh_presence.dart';
+import '../kh_presence.dart';
 import '../window.dart';
 import '../windows_firewall.dart';
 import 'desktop_bits.dart';

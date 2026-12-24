@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 struct bound_mount {
-  dsh_root *root;
+  kh_root *root;
   uid_t_ uid;
   uid_t_ gid;
 };
@@ -21,7 +21,7 @@ static int mount_root(struct mount *m) {
 }
 static int unmount_root(struct mount *m) {
   struct bound_mount *b = m->data;
-  dsh_root_free(b->root);
+  kh_root_free(b->root);
   free(b);
   m->data = NULL;
   return 0;
@@ -43,22 +43,22 @@ static void projected_stat(struct bound_mount *b, const struct stat *s,
   out->atime = s->st_atime;
   out->mtime = s->st_mtime;
   out->ctime = s->st_ctime;
-  if (dsh_root_readonly(b->root))
+  if (kh_root_readonly(b->root))
     out->mode &= ~0222;
 }
 static int stat_path(struct mount *m, const char *p, struct statbuf *out) {
   struct stat s;
   struct bound_mount *b = context(m);
   p = relative(p);
-  if (dsh_root_lstat(b->root, p, strlen(p), &s) < 0)
+  if (kh_root_lstat(b->root, p, strlen(p), &s) < 0)
     return errno_map();
   projected_stat(b, &s, out);
   return 0;
 }
 static int stat_fd(struct fd *f, struct statbuf *out) {
   struct stat s;
-  int r = S_ISDIR(f->type) ? dsh_directory_stat(f->data, &s)
-                           : dsh_file_stat(f->data, &s);
+  int r = S_ISDIR(f->type) ? kh_directory_stat(f->data, &s)
+                           : kh_file_stat(f->data, &s);
   if (r < 0)
     return errno_map();
   projected_stat(context(f->mount), &s, out);
@@ -74,19 +74,19 @@ static struct fd *open_path(struct mount *m, const char *p, int flags,
   p = relative(p);
   struct bound_mount *b = context(m);
   struct stat s;
-  int r = dsh_root_lstat(b->root, p, strlen(p), &s);
+  int r = kh_root_lstat(b->root, p, strlen(p), &s);
   if (r == 0 && S_ISDIR(s.st_mode)) {
     if (flags & (O_ACCMODE_ | O_CREAT_ | O_TRUNC_ | O_APPEND_))
       return ERR_PTR(_EISDIR);
-    dsh_directory *d = dsh_directory_open(b->root, p, strlen(p));
+    kh_directory *d = kh_directory_open(b->root, p, strlen(p));
     if (!d)
       return ERR_PTR(errno_map());
     struct fd *f = fd_create(NULL);
     if (!f) {
-      dsh_directory_close(d);
+      kh_directory_close(d);
       return ERR_PTR(_ENOMEM);
     }
-    dsh_bound_attach_directory(f, d);
+    kh_bound_attach_directory(f, d);
     return f;
   }
   if (flags & O_DIRECTORY_)
@@ -103,88 +103,88 @@ static struct fd *open_path(struct mount *m, const char *p, int flags,
   // Linux open ignores file-type bits in mode; BusyBox cp passes st_mode.
   // Keep the confined helper's rejection of special permission bits, while
   // projecting an ordinary file's permissions instead of rejecting its type.
-  dsh_file *file = dsh_file_open(b->root, p, strlen(p), hostflags,
+  kh_file *file = kh_file_open(b->root, p, strlen(p), hostflags,
                                  mode & ~S_IFMT);
   if (!file)
     return ERR_PTR(errno_map());
   struct fd *f = fd_create(NULL);
   if (!f) {
-    dsh_file_close(file);
+    kh_file_close(file);
     return ERR_PTR(_ENOMEM);
   }
-  dsh_bound_attach_fd(f, file);
+  kh_bound_attach_fd(f, file);
   f->type = S_IFREG;
   return f;
 }
 static ssize_t read_link(struct mount *m, const char *p, char *b, size_t n) {
   p = relative(p);
-  ssize_t r = dsh_root_readlink(context(m)->root, p, strlen(p), b, n);
+  ssize_t r = kh_root_readlink(context(m)->root, p, strlen(p), b, n);
   return r < 0 ? errno_map() : r;
 }
 static int mkdir_path(struct mount *m, const char *p, mode_t_ mode) {
   p = relative(p);
   // An empty mount-relative path is the existing capability root.
   if (!*p) return _EEXIST;
-  dsh_root *root = context(m)->root;
+  kh_root *root = context(m)->root;
   struct stat existing;
   // mkdir -p may probe an already existing directory on a readonly mount.
   // This observation creates nothing; absent/non-directory paths stay readonly.
-  if (dsh_root_readonly(root) &&
-      dsh_root_lstat(root, p, strlen(p), &existing) == 0 && S_ISDIR(existing.st_mode))
+  if (kh_root_readonly(root) &&
+      kh_root_lstat(root, p, strlen(p), &existing) == 0 && S_ISDIR(existing.st_mode))
     return _EEXIST;
-  int r = dsh_directory_make(root, p, strlen(p), mode & ~S_IFMT);
+  int r = kh_directory_make(root, p, strlen(p), mode & ~S_IFMT);
   return r < 0 ? errno_map() : r;
 }
 static int rmdir_path(struct mount *m, const char *p) {
   p = relative(p);
-  int r = dsh_directory_remove(context(m)->root, p, strlen(p));
+  int r = kh_directory_remove(context(m)->root, p, strlen(p));
   return r < 0 ? errno_map() : r;
 }
 static int unlink_path(struct mount *m, const char *p) {
   p = relative(p);
-  int r = dsh_file_unlink(context(m)->root, p, strlen(p));
+  int r = kh_file_unlink(context(m)->root, p, strlen(p));
   return r < 0 ? errno_map() : r;
 }
 static int rename_path(struct mount *m, const char *a, const char *b) {
   a = relative(a);
   b = relative(b);
-  dsh_root *r = context(m)->root;
-  int v = dsh_file_rename(r, a, strlen(a), r, b, strlen(b));
+  kh_root *r = context(m)->root;
+  int v = kh_file_rename(r, a, strlen(a), r, b, strlen(b));
   return v < 0 ? errno_map() : v;
 }
 static int link_path(struct mount *m, const char *a, const char *b) {
   a = relative(a);
   b = relative(b);
-  dsh_root *r = context(m)->root;
-  int v = dsh_file_link(r, a, strlen(a), r, b, strlen(b));
+  kh_root *r = context(m)->root;
+  int v = kh_file_link(r, a, strlen(a), r, b, strlen(b));
   return v < 0 ? errno_map() : v;
 }
 static int symlink_path(struct mount *m, const char *target, const char *link) {
   link = relative(link);
-  int result = dsh_file_symlink(context(m)->root, target, strlen(target),
+  int result = kh_file_symlink(context(m)->root, target, strlen(target),
                                  link, strlen(link));
   return result < 0 ? errno_map() : result;
 }
 static int get_path(struct fd *f, char *out) {
-  dsh_root *r = context(f->mount)->root;
+  kh_root *r = context(f->mount)->root;
   int v = S_ISDIR(f->type)
-              ? dsh_directory_relative_path(r, f->data, out, MAX_PATH)
-              : dsh_file_relative_path(r, f->data, out, MAX_PATH);
+              ? kh_directory_relative_path(r, f->data, out, MAX_PATH)
+              : kh_file_relative_path(r, f->data, out, MAX_PATH);
   return v < 0 ? errno_map() : v;
 }
 static int set_fd(struct fd *f, struct attr a) {
   if (S_ISDIR(f->type)) {
-    if (dsh_root_readonly(context(f->mount)->root)) return _EROFS;
+    if (kh_root_readonly(context(f->mount)->root)) return _EROFS;
     if (a.type != attr_mode) return _ENOTSUP;
-    int result = dsh_directory_chmod(f->data, a.mode & ~S_IFMT);
+    int result = kh_directory_chmod(f->data, a.mode & ~S_IFMT);
     return result < 0 ? errno_map() : result;
   }
-  return dsh_bound_fsetattr(f, a);
+  return kh_bound_fsetattr(f, a);
 }
 static int set_path(struct mount *m, const char *p, struct attr a) {
   p = relative(p);
-  dsh_root *r = context(m)->root;
-  if (dsh_root_readonly(r))
+  kh_root *r = context(m)->root;
+  if (kh_root_readonly(r))
     return _EROFS;
   if (a.type == attr_uid || a.type == attr_gid)
     return _ENOTSUP;
@@ -192,30 +192,30 @@ static int set_path(struct mount *m, const char *p, struct attr a) {
     return _EINVAL;
   if (a.type == attr_mode) {
     struct stat st;
-    if (dsh_root_lstat(r, p, strlen(p), &st) < 0) return errno_map();
+    if (kh_root_lstat(r, p, strlen(p), &st) < 0) return errno_map();
     if (S_ISDIR(st.st_mode)) {
-      dsh_directory *directory = dsh_directory_open(r, p, strlen(p));
+      kh_directory *directory = kh_directory_open(r, p, strlen(p));
       if (!directory) return errno_map();
-      int result = dsh_directory_chmod(directory, a.mode & ~S_IFMT);
+      int result = kh_directory_chmod(directory, a.mode & ~S_IFMT);
       int error = result < 0 ? errno_map() : result;
-      dsh_directory_close(directory);
+      kh_directory_close(directory);
       return error;
     }
   }
-  dsh_file *f = dsh_file_open(r, p, strlen(p),
+  kh_file *f = kh_file_open(r, p, strlen(p),
                               a.type == attr_size ? O_RDWR : O_RDONLY, 0);
   if (!f)
     return errno_map();
-  int v = a.type == attr_size   ? dsh_file_truncate(f, a.size)
-          : a.type == attr_mode ? dsh_file_chmod(f, a.mode & ~S_IFMT)
+  int v = a.type == attr_size   ? kh_file_truncate(f, a.size)
+          : a.type == attr_mode ? kh_file_chmod(f, a.mode & ~S_IFMT)
                                 : -1;
   int result = v < 0 ? errno_map() : v;
-  dsh_file_close(f);
+  kh_file_close(f);
   return result;
 }
 static int stat_fs(struct mount *m, struct statfsbuf *out) {
   struct statvfs s;
-  if (dsh_root_statvfs(context(m)->root, &s) < 0)
+  if (kh_root_statvfs(context(m)->root, &s) < 0)
     return errno_map();
   memset(out, 0, sizeof *out);
   out->type = 0x445348;
@@ -227,13 +227,13 @@ static int stat_fs(struct mount *m, struct statfsbuf *out) {
   out->files = s.f_files;
   out->ffree = s.f_ffree;
   out->namelen = 255;
-  out->flags = dsh_root_readonly(context(m)->root) ? 1 : 0;
+  out->flags = kh_root_readonly(context(m)->root) ? 1 : 0;
   return 0;
 }
 static int times_path(struct mount *m, const char *p,
                        struct timespec atime, struct timespec mtime) {
-  dsh_root *root = context(m)->root;
-  if (dsh_root_readonly(root)) return _EROFS;
+  kh_root *root = context(m)->root;
+  if (kh_root_readonly(root)) return _EROFS;
   struct timespec times[2] = {atime, mtime};
   for (size_t i = 0; i < 2; i++) {
     // Linux and Darwin use different sentinel values for utimensat.
@@ -243,20 +243,20 @@ static int times_path(struct mount *m, const char *p,
   }
   p = relative(p);
   struct stat st;
-  if (dsh_root_lstat(root, p, strlen(p), &st) < 0) return errno_map();
+  if (kh_root_lstat(root, p, strlen(p), &st) < 0) return errno_map();
   if (S_ISDIR(st.st_mode)) {
-    dsh_directory *directory = dsh_directory_open(root, p, strlen(p));
+    kh_directory *directory = kh_directory_open(root, p, strlen(p));
     if (!directory) return errno_map();
-    int result = dsh_directory_times(directory, times);
+    int result = kh_directory_times(directory, times);
     int error = result < 0 ? errno_map() : result;
-    dsh_directory_close(directory);
+    kh_directory_close(directory);
     return error;
   }
-  dsh_file *file = dsh_file_open(root, p, strlen(p), O_RDONLY, 0);
+  kh_file *file = kh_file_open(root, p, strlen(p), O_RDONLY, 0);
   if (!file) return errno_map();
-  int result = dsh_file_times(file, times);
+  int result = kh_file_times(file, times);
   int error = result < 0 ? errno_map() : result;
-  dsh_file_close(file);
+  kh_file_close(file);
   return error;
 }
 static const struct fs_ops operations = {.name = "dsh-bound",
@@ -278,7 +278,7 @@ static const struct fs_ops operations = {.name = "dsh-bound",
                                          .fsetattr = set_fd,
                                          .utime = times_path,
                                          .statfs = stat_fs};
-int dsh_bound_mount(const char *point, dsh_root *root, uid_t_ uid, uid_t_ gid) {
+int kh_bound_mount(const char *point, kh_root *root, uid_t_ uid, uid_t_ gid) {
   if (!point || !root || pending)
     return _EINVAL;
   struct bound_mount *b = malloc(sizeof *b);
@@ -287,7 +287,7 @@ int dsh_bound_mount(const char *point, dsh_root *root, uid_t_ uid, uid_t_ gid) {
   *b = (struct bound_mount){root, uid, gid};
   pending = b;
   int result = do_mount(&operations, "", point, "",
-                        dsh_root_readonly(root) ? MS_READONLY_ : 0);
+                        kh_root_readonly(root) ? MS_READONLY_ : 0);
   pending = NULL;
   if (result < 0)
     free(b);

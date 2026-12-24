@@ -29,13 +29,13 @@ for module in ('_ssl', '_hashlib', '_sqlite3', '_ctypes', 'zlib'):
 if args.output.exists():
     raise SystemExit('Output exists; preserved')
 args.output.mkdir(parents=True)
-addon = args.output / 'libdsh_python.so'
+addon = args.output / 'libkh_python.so'
 command = [str(llvm / 'aarch64-unknown-linux-ohos-clang'), '-shared', '-fPIC', '-O2', '-std=c11',
            '-DDSH_PYTHON_SSL_CERT_DIR="/etc/security/certificates"',
            '-D_POSIX_C_SOURCE=200809L', '-include', str(repo / 'runtime/ohos/node/napi-rename.h'),
            '-I' + str(args.node_headers), '-I' + str(args.python_source / 'Include'),
            '-I' + str(args.python_build), str(Path(__file__).with_name('host.c')),
-           str(lib), str(args.libnode), '-Wl,-z,defs', '-Wl,-soname,libdsh_python.so', '-o', str(addon)]
+           str(lib), str(args.libnode), '-Wl,-z,defs', '-Wl,-soname,libkh_python.so', '-o', str(addon)]
 subprocess.run(command, check=True)
 shutil.copyfile(lib, args.output / lib.name)
 subprocess.run([sys.executable, str(repo / 'runtime/ohos/host/napi_isolation.py'),

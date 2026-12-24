@@ -61,7 +61,7 @@ test('runtime disposal cannot close the shared ledger or drop its real flock', a
   await runtime.dispose();
   const fd = await fs.open(join(home, 'ohos-ownership/.lock'), 'r+');
   try {
-    assert.throws(() => process._linkedBinding('dsh_ohos_publication').lockExclusive(fd.fd),
+    assert.throws(() => process._linkedBinding('kh_ohos_publication').lockExclusive(fd.fd),
       error => ['EAGAIN', 'EWOULDBLOCK'].includes(error.code));
   } finally { await fd.close(); }
   assert.equal(borrowInstalledOwnership(), ownership);

@@ -14,7 +14,6 @@ import '../../tool/import_graph.dart';
 const _allowed = {
   'links/app_links.dart -> ui/share_hosted/hosted_link_host.dart',
   'links/computer_links.dart -> ui/remote/pairing_page.dart',
-  'links/page_links.dart -> ui/companion/companion_page.dart',
   'links/page_links.dart -> ui/features/feature_catalog.dart',
   'links/page_links.dart -> ui/settings/index/settings_pages.dart',
   'links/plugin_links.dart -> ui/plugins/plugin_detail_sheet.dart',
@@ -22,11 +21,11 @@ const _allowed = {
   'pets/pet_voice_dialog.dart -> ui/chat/voice/voice_controller.dart',
   'pets/pet_voice_dialog.dart -> ui/theme/app_icons.dart',
   'plugins/native/native_icons.dart -> ui/theme/app_icons.dart',
-  'plugins/native/native_state.dart -> ui/chat/dsh_ui/dsh_ui_model.dart',
+  'plugins/native/native_state.dart -> ui/chat/kh_ui/kh_ui_model.dart',
   'plugins/seams/adapters/cordis_adapter.dart -> ui/common/list_page_row.dart',
   'plugins/seams/adapters/cordis_adapter.dart -> ui/cordis/cordis_page.dart',
   'plugins/seams/adapters/cordis_adapter.dart -> ui/cordis/cordis_plugin_sheet.dart',
-  'plugins/seams/adapters/dsh_ui_panel_adapter.dart -> ui/plugins/native/native_panel.dart',
+  'plugins/seams/adapters/kh_ui_panel_adapter.dart -> ui/plugins/native/native_panel.dart',
   'plugins/seams/adapters/schema_config_adapter.dart -> ui/common/list_page_row.dart',
   'plugins/seams/adapters/schema_config_adapter.dart -> ui/engine_settings/engine_settings_page.dart',
   'plugins/seams/adapters/schema_config_adapter.dart -> ui/engine_settings/schema_form.dart',
@@ -34,7 +33,7 @@ const _allowed = {
   'plugins/seams/seat_state.dart -> ui/plugins/islands/island_host.dart',
   'plugins/seams/seat_state.dart -> ui/plugins/seats/seat_island.dart',
   'plugins/seams/seat_state.dart -> ui/plugins/seats/seat_links.dart',
-  'share_code/conversation_export.dart -> ui/chat/dsh_ui/dsh_ui_model.dart',
+  'share_code/conversation_export.dart -> ui/chat/kh_ui/kh_ui_model.dart',
   'share_code/conversation_export.dart -> ui/chat/tool_view.dart',
   'ui_config/ui_config_icons.dart -> ui/theme/app_icons.dart',
   'ui_config/widgets/from_ui_json_badge.dart -> ui/common/app_sheet.dart',
@@ -73,7 +72,7 @@ void main() {
 import 'dart:async';
 import 'package:flutter/widgets.dart';
 import '../ui/a.dart' show A;
-import 'package:dsh_app/ui/b.dart'
+import 'package:kh_app/ui/b.dart'
     if (dart.library.io) '../ui/c.dart';
 export 'other.dart';
 ''');

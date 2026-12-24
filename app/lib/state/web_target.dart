@@ -2,14 +2,14 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import 'package:dsh_client/dsh_client.dart' show PluginBundle;
+import 'package:kh_client/kh_client.dart' show PluginBundle;
 
 import '../l10n/l10n.dart';
 
 /// A page of the official DSH Web client the app can land on.
 ///
 /// DSH Web has no URLs for its pages (no router, no hash, no query): the
-/// injected bridge (`assets/web/dsh_web_open.js`) gets there by restoring the
+/// injected bridge (`assets/web/kh_web_open.js`) gets there by restoring the
 /// stored session selection and clicking the official controls. A target is
 /// one destination; [sessionId] goes first when set.
 class DshWebTarget {

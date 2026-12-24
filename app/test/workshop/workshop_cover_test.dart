@@ -1,20 +1,20 @@
 import 'dart:typed_data';
 
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_preview.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 
 import 'support.dart' show workshopError;
 
 void main() {
-  test('a small JPEG becomes a valid companion PNG without upscaling', () async {
+  test('a small JPEG becomes a valid cover PNG without upscaling', () async {
     final source = image.Image(width: 32, height: 24);
     source.clear(image.ColorRgb8(224, 48, 32));
     final jpeg = image.encodeJpg(source);
     final png = await workshopReadCover(Stream.value(jpeg));
 
-    final preview = WorkshopPreviewInput.companionPng(png);
+    final preview = WorkshopPreviewInput.themePng(png);
     expect((preview.width, preview.height), (32, 24));
     expect(image.decodePng(png)!.getPixel(12, 8).r, greaterThan(200));
   });

@@ -4,7 +4,7 @@
 // Layout after DSH Web's ApprovalPanel (warning hairline, warning strip, title,
 // monospace command, right-aligned buttons).
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../feel/feel.dart';

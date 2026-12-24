@@ -7,14 +7,14 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/update/delta.dart';
+import 'package:kh_app/update/delta.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('dsh_delta'));
+  setUp(() => dir = Directory.systemTemp.createTempSync('kh_delta'));
   tearDown(() => dir.deleteSync(recursive: true));
 
   final random = Random(7);

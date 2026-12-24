@@ -12,7 +12,7 @@
 import 'dart:convert';
 import 'dart:ui' show Color;
 
-import 'package:dsh_tavern/dsh_tavern.dart' show PersonaSelection, TavernPersona;
+import 'package:kh_tavern/kh_tavern.dart' show PersonaSelection, TavernPersona;
 
 import 'tavern_canvas_frames.dart';
 import 'tavern_canvas_helpers.dart';
@@ -895,7 +895,7 @@ $tavernPrepareFontStylesJs
       break;
     }
   }
-  // A preset's SPreset function (packages/dsh_tavern/assets/
+  // A preset's SPreset function (packages/kh_tavern/assets/
   // spreset_page_runtime.js, on this page with the preset's scripts): the
   // runtime's answer goes back, or why it threw. A cancel settles it at
   // once, as not known what it did, even if the function never returns.
@@ -2055,7 +2055,7 @@ $tavernPrepareFontStylesJs
   function getScriptName(){var s=callerScript();if(!s)throw new Error('getScriptName: not called from a script');return s.name;}
   // The event a script's button sends when pressed (named after its frame);
   // the buttons themselves are the app's (above the composer).
-  function buttonEvent(s,name){return 'dsh_button__'+(s?s.n:'')+'__'+String(name);}
+  function buttonEvent(s,name){return 'kh_button__'+(s?s.n:'')+'__'+String(name);}
   function getButtonEvent(name){
     var s=callerScript();if(!s)throw refused('unsupportedCapability','Script buttons belong to an embedded script.');
     return buttonEvent(s,name);

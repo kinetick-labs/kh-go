@@ -67,7 +67,7 @@ if args.production:
     env['OHOS_PYTHON_TLS_KEY'] = str(key)
     env['OHOS_PYTHON_SYSTEM_TLS_CERT'] = str(system_cert)
     env['OHOS_PYTHON_SYSTEM_TLS_KEY'] = str(system_key)
-    extension = args.output.resolve() / ('_dsh_link_probe' + sysconfig.get_config_var('EXT_SUFFIX'))
+    extension = args.output.resolve() / ('_kh_link_probe' + sysconfig.get_config_var('EXT_SUFFIX'))
     # Deliberately no libpython link: distro extensions resolve its public ABI
     # from the embedding process. Builtin-only Python distributions hid this.
     execute([compiler, '-shared', '-fPIC', '-std=c11', '-I' + sysconfig.get_path('include'),

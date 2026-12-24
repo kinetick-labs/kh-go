@@ -35,7 +35,7 @@ for name in files:
  cpu=name.startswith('riscv_cpu');obj=out/(name.replace('/','_')+'.o');objects.append(obj)
  run([a.cc,*flags,*(['-DMAX_XLEN='+name[-2:]] if cpu else []),'-w','-c',src/(('riscv_cpu' if cpu else name)+'.c'),'-o',obj],'compile-'+name.replace('/','_'))
 for name in ['embed-fatal','embed-ram','fs_export','binding']:
- obj=out/(name+'.o');objects.append(obj);napi=['-I',a.node_headers.resolve(),'-DNAPI_VERSION=8','-DNODE_GYP_MODULE_NAME=dsh_linux'] if name=='binding' else []
+ obj=out/(name+'.o');objects.append(obj);napi=['-I',a.node_headers.resolve(),'-DNAPI_VERSION=8','-DNODE_GYP_MODULE_NAME=kh_linux'] if name=='binding' else []
  if name=='binding' and not a.host_test:napi+=['-include',a.rename_header.resolve()]
  run([a.cc,*flags,*napi,'-std=c11','-Wall','-Wextra',*(['-Wno-unused-parameter'] if name=='fs_export' else []),'-Werror','-c',HERE/(name+'.c'),'-o',obj],'compile-'+name)
 baseline_bridge=None
@@ -45,8 +45,8 @@ if a.host_baseline:
  baseline_bridge=HERE.parents[3]/'tooling/ohos/research/tinyemu-native/baseline-entry.c'
  obj=out/'baseline-entry.o';objects.append(obj)
  run([a.cc,*flags,'-std=c11','-Wall','-Wextra','-Werror','-c',baseline_bridge,'-o',obj],'compile-baseline-entry')
-binary=out/'libdsh_linux.so'
-run([a.cc,*extra,'-shared','-Wl,-z,nodelete','-Wl,-soname,libdsh_linux.so',*([] if a.host_baseline else ['-Wl,--wrap=exit','-Wl,--wrap=abort','-Wl,--wrap=__assert_fail']),*objects,*link,'-pthread','-lm','-o',binary],'link')
+binary=out/'libkh_linux.so'
+run([a.cc,*extra,'-shared','-Wl,-z,nodelete','-Wl,-soname,libkh_linux.so',*([] if a.host_baseline else ['-Wl,--wrap=exit','-Wl,--wrap=abort','-Wl,--wrap=__assert_fail']),*objects,*link,'-pthread','-lm','-o',binary],'link')
 if not a.host_test:
  napi_isolation.verify(a.node_headers,a.rename_header,a.libnode,a.sdk_native/'llvm/bin/llvm-readelf',binary,'addon')
  elf=subprocess.check_output([str(a.sdk_native/'llvm/bin/llvm-readelf'),'-h','-l','-d',str(binary)],text=True)

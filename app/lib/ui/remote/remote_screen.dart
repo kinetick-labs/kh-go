@@ -36,7 +36,7 @@ import 'session_backup_page.dart';
 /// hosts (self-contained: dsh-app starts `dsh web` over SSH and tunnels to
 /// it); then the connection settings and the rest. Picking a host makes it the
 /// active one; the chat and the session list follow. A host's DSH Web opens
-/// from 网页版, as on every host (dsh_web_launcher.dart).
+/// from 网页版, as on every host (kh_web_launcher.dart).
 class RemoteScreen extends ConsumerStatefulWidget {
   const RemoteScreen({super.key});
 

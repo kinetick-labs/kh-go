@@ -1,10 +1,10 @@
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/chat/chat_header.dart';
-import 'package:dsh_app/ui/chat/chat_list.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/chat/chat_header.dart';
+import 'package:kh_app/ui/chat/chat_list.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/composer.dart';
+import 'package:kh_app/ui/chat/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -83,7 +83,7 @@ int RunEnvironment(node::MultiIsolatePlatform* platform,
 // The Ark-side host owns the one-start-per-application guard and keeps this
 // library resident. All validation precedes registration and V8 initialization.
 extern "C" __attribute__((visibility("default")))
-int dsh_node_start(int argc, char** argv) {
+int kh_node_start(int argc, char** argv) {
   const char* node_options = std::getenv("NODE_OPTIONS");
   if (node_options != nullptr && node_options[0] != '\0') {
     return RejectStartup("ERR_OHOS_HOST_NODE_OPTIONS");
@@ -151,7 +151,7 @@ int dsh_node_start(int argc, char** argv) {
 // node::Stop is the public embedder cancellation API, not a process signal.
 // The lock prevents the Environment from being destroyed during this call.
 extern "C" __attribute__((visibility("default")))
-int dsh_node_stop() {
+int kh_node_stop() {
   std::lock_guard<std::mutex> lock(environment_mutex);
   if (!active) return 0;
   stop_requested = true;

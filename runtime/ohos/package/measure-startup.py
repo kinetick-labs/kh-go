@@ -69,8 +69,8 @@ def main():
                     '--prefix', str(prefix), '--out', str(case), '--mode', 'sim', '--platform',
                     '--patch', str(profile), '--import', str(runtime / 'preload.mjs'),
                     '--linked-publication-fixture', str(args.publication_fixture.resolve(strict=True)),
-                    '--allow-addon', str(native / 'libdsh_flock.so'),
-                    '--allow-addon', str(native / 'libdsh_require_builtin.so'),
+                    '--allow-addon', str(native / 'libkh_flock.so'),
+                    '--allow-addon', str(native / 'libkh_require_builtin.so'),
                     '--native-library-dir', str(native), '--compile-cache-dir', str(cache)]
                 before = cache_size(cache)
                 load = os.getloadavg()

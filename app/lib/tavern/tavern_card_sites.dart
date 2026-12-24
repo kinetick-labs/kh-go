@@ -7,7 +7,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:http/http.dart' as http;
 
 enum TavernCardSite { chub, risu }

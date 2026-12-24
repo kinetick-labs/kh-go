@@ -46,7 +46,7 @@ export interface StreamHandler { onListen(args: Any, events: EventSink): void; o
 export class EventChannel { constructor(messenger: BinaryMessenger, name: string); setStreamHandler(handler: StreamHandler): void; }
 `);
 const main = source.split('/ets/')[0];
-const hostTypes = join(main, 'cpp/types/libdsh_host/index.d.ts');
+const hostTypes = join(main, 'cpp/types/libkh_host/index.d.ts');
 writeFileSync(join(output, 'host.d.ts'), readFileSync(hostTypes));
 for (const [name, exports] of Object.entries({
   MethodCall: 'MethodCall as default',
@@ -56,7 +56,7 @@ for (const [name, exports] of Object.entries({
 })) writeFileSync(join(output, name + '.d.ts'), `export { ${exports} } from './flutter';\n`);
 const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, strict: true, noEmit: true,
   skipLibCheck: true, types: [], baseUrl: output, paths: {
-    'libdsh_host.so': [join(output, 'host.d.ts')], '@ohos/flutter_ohos': [join(output, 'flutter.d.ts')],
+    'libkh_host.so': [join(output, 'host.d.ts')], '@ohos/flutter_ohos': [join(output, 'flutter.d.ts')],
     '@ohos/flutter_ohos/src/main/ets/embedding/engine/plugins/FlutterPlugin': [join(output, 'flutter.d.ts')],
     '@ohos/flutter_ohos/src/main/ets/plugin/common/*': [join(output, '*.d.ts')],
     '@ohos.*': [join(sdk, '@ohos.*.d.ts')],

@@ -110,7 +110,7 @@ async function runCase(root, kind) {
     ];
     const patchPath = join(directory, 'probe.patch.json'); await json(patchPath, patch);
     const env = Object.fromEntries(['PATH', 'LANG', 'LC_ALL', 'TMPDIR'].filter(k => process.env[k]).map(k => [k, process.env[k]]));
-    Object.assign(env, { TZ: 'Asia/Shanghai', DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', ...(legacyToolMode ? { DSH_TOOLS_MODE: 'native' } : {}), DSH_MEDIA_HEADLESS_PROBE: '1', DSH_MEDIA_PROBE_CAPTURE_DIR: capture,
+    Object.assign(env, { TZ: 'Europe/Paris', DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', ...(legacyToolMode ? { DSH_TOOLS_MODE: 'native' } : {}), DSH_MEDIA_HEADLESS_PROBE: '1', DSH_MEDIA_PROBE_CAPTURE_DIR: capture,
       DSH_MEDIA_PROBE_IMAGE_ORIGIN: providerOrigin, DSH_MEDIA_SLOT_1_API_KEY: KEY, DSH_MEDIA_PROBE_LLM_KEY: LLMKEY });
     const task = formatGenerationMessage({ kind, prompt: '一个蓝色圆形。', ...(kind === 'image' ? { n: 1 } : {}), model: { label: kind === 'image' ? 'GPT Image 2.5 Flare' : 'Seedance 2.5', serviceId: 'probe', id: model } });
     const processResult = await runProcess(['headless', '--patch', patchPath, '--json', task], workspace, env);
@@ -142,7 +142,7 @@ async function runCase(root, kind) {
   } finally { await close(llm); await close(provider); await Promise.all(mocks.map(mock => mock.close())); }
 }
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
-assert.ok(isAbsolute(values.out ?? '')); assert.equal(process.env.TZ, 'Asia/Shanghai');
+assert.ok(isAbsolute(values.out ?? '')); assert.equal(process.env.TZ, 'Europe/Paris');
 await mkdir(values.out, { mode: 0o700 });
 const files = (await readdir(join(PRODUCT, 'src'))).filter(name => name.endsWith('.js'));
 const hashes = {};

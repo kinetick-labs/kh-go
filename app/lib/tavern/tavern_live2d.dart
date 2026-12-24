@@ -1,19 +1,16 @@
 // A tavern character's Live2D model (docs/design/roleplay.md: a
-// character with a Live2D pack is drawn with it, on the companion's stage).
-// One pack per character, kept the way the companion room keeps hers
-// (CompanionPackStore), and drawn by her stage without the room around it
-// (CompanionStage.bare) in the visual novel layout.
+// character with a Live2D pack is drawn with it on the visual novel stage).
+// One pack per character, drawn in the visual novel layout.
 
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../companion/companion_pack.dart';
+import 'live2d_pack.dart';
 
 /// `<app support>/tavern/live2d`: a folder per character.
 final tavernLive2dRootProvider = Provider<Future<Directory> Function()>(
@@ -21,14 +18,8 @@ final tavernLive2dRootProvider = Provider<Future<Directory> Function()>(
       () async => Directory('${(await getApplicationSupportDirectory()).path}/tavern/live2d'),
 );
 
-/// The companion room's installed pack: a bare model borrows its runtime.
-final tavernCompanionPackProvider = Provider<Future<Directory> Function()>(
-  (ref) =>
-      () async => Directory('${(await getApplicationSupportDirectory()).path}/companion/pack'),
-);
-
 /// The pack that comes inside the app, if this build has one.
-final tavernBundledPackProvider = Provider<Future<Uint8List?> Function()>((ref) => loadBundledCompanionPack);
+final tavernBundledPackProvider = Provider<Future<Uint8List?> Function()>((ref) => loadBundledLive2dPack);
 
 /// A zip the person picks, copied where the unzipper can seek (picks may be
 /// content URIs); null when backed out. The caller deletes it.
@@ -49,24 +40,22 @@ final tavernLive2dPickerProvider = Provider<Future<File?> Function()>(
   },
 );
 
-/// The runtime a pack must carry (the companion's pin; tests bring their own).
-final tavernLive2dRuntimeProvider = Provider<String>((ref) => companionRuntimeDigest);
+/// The runtime a pack must carry (tests bring their own).
+final tavernLive2dRuntimeProvider = Provider<String>((ref) => live2dRuntimeDigest);
 
 /// The character's store, installed or not.
-Future<CompanionPackStore> tavernLive2dStore(
+Future<Live2dPackStore> tavernLive2dStore(
   Future<Directory> Function() root,
   String characterId, {
-  String expectedRuntime = companionRuntimeDigest,
-}) async => CompanionPackStore(
+  String expectedRuntime = live2dRuntimeDigest,
+}) async => Live2dPackStore(
   // Any ID as a folder name, nothing that climbs out.
   Directory('${(await root()).path}/${base64Url.encode(utf8.encode(characterId)).replaceAll('=', '')}'),
   expectedRuntime: expectedRuntime,
-  // One model per card: a new one replaces the old.
-  shelve: false,
 );
 
 /// The character's installed pack; null for none (or no storage to look in).
-final tavernLive2dProvider = FutureProvider.autoDispose.family<CompanionPackStore?, String>((ref, characterId) async {
+final tavernLive2dProvider = FutureProvider.autoDispose.family<Live2dPackStore?, String>((ref, characterId) async {
   try {
     final store = await tavernLive2dStore(
       ref.watch(tavernLive2dRootProvider),
@@ -80,42 +69,34 @@ final tavernLive2dProvider = FutureProvider.autoDispose.family<CompanionPackStor
 });
 
 /// Installs [zip] (a model's folder zipped, or a whole pack) as the
-/// character's. A model on its own needs the Live2D runtime: the companion
-/// room's, when it has one that is still the pinned runtime, else the pack
-/// inside the app; with neither, [CompanionPackProblem.noRuntime].
+/// character's. A model on its own needs the Live2D runtime from the pack
+/// inside the app; without one, throws [Live2dPackProblem.noRuntime].
 Future<void> installTavernLive2d(
-  CompanionPackStore store,
+  Live2dPackStore store,
   String zip, {
-  required Future<Directory> Function() companionPack,
   required Future<Uint8List?> Function() bundled,
 }) async {
   try {
     await store.install(zip);
     return;
-  } on CompanionPackException catch (error) {
-    if (error.problem != CompanionPackProblem.noRuntime) rethrow;
+  } on Live2dPackException catch (error) {
+    if (error.problem != Live2dPackProblem.noRuntime) rethrow;
   }
-  final runtime = Directory('${(await companionPack()).path}/runtime');
-  if (await _pinnedRuntime(runtime, store.expectedRuntime)) {
-    // Beside where the model will go: the install copies it in with it.
-    await _copy(runtime, Directory('${store.pack.path}/runtime'));
-  } else {
-    final bytes = await bundled();
-    if (bytes == null) throw const CompanionPackException(CompanionPackProblem.noRuntime);
-    final whole = File('${store.root.path}.runtime-${DateTime.now().microsecondsSinceEpoch}.zip');
-    try {
-      await store.root.create(recursive: true);
-      await whole.writeAsBytes(bytes, flush: true);
-      await store.install(whole.path);
-    } finally {
-      if (await whole.exists()) await whole.delete();
-    }
+  final bytes = await bundled();
+  if (bytes == null) throw const Live2dPackException(Live2dPackProblem.noRuntime);
+  final whole = File('${store.root.path}.runtime-${DateTime.now().microsecondsSinceEpoch}.zip');
+  try {
+    await store.root.create(recursive: true);
+    await whole.writeAsBytes(bytes, flush: true);
+    await store.install(whole.path);
+  } finally {
+    if (await whole.exists()) await whole.delete();
   }
   await store.install(zip);
 }
 
 /// Takes the character's model away, folder and all.
-Future<void> removeTavernLive2d(CompanionPackStore store) async {
+Future<void> removeTavernLive2d(Live2dPackStore store) async {
   if (await store.root.exists()) await store.root.delete(recursive: true);
 }
 
@@ -125,28 +106,6 @@ Future<void> forgetTavernLive2d(Future<Directory> Function() root, String charac
     await removeTavernLive2d(await tavernLive2dStore(root, characterId));
   } on Object {
     // Nothing there, or no storage: nothing to let go.
-  }
-}
-
-/// Whether [runtime] holds exactly the runtime the app pins: it is code the
-/// page runs, so a copy is checked like a download.
-Future<bool> _pinnedRuntime(Directory runtime, String expected) async {
-  if (!await runtime.exists()) return false;
-  final hashes = <String, String>{};
-  await for (final entity in runtime.list(recursive: true, followLinks: false)) {
-    if (entity is! File) continue;
-    final name = 'runtime/${entity.path.substring(runtime.path.length + 1).replaceAll(r'\', '/')}';
-    hashes[name] = (await sha256.bind(entity.openRead()).first).toString();
-  }
-  return hashes.isNotEmpty && runtimeDigest(hashes) == expected;
-}
-
-Future<void> _copy(Directory from, Directory to) async {
-  await for (final entity in from.list(recursive: true, followLinks: false)) {
-    if (entity is! File) continue;
-    final target = File('${to.path}/${entity.path.substring(from.path.length + 1)}');
-    await target.parent.create(recursive: true);
-    await entity.copy(target.path);
   }
 }
 

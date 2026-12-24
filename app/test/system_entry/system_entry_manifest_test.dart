@@ -96,14 +96,14 @@ void main() {
   });
 
   test('the shared engine registers both plugins and MainActivity keeps its metadata', () {
-    // The engine is shared with the resident companion, so plugins are added
+    // The engine is shared across entry points, so plugins are added
     // where it is created, not in the Activity.
-    final engine = File('android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/DshFlutterEngine.kt')
+    final engine = File('android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/DshFlutterEngine.kt')
         .readAsStringSync();
     expect(engine, contains('engine.plugins.add(SharePlugin())'));
     expect(engine, contains('engine.plugins.add(ShortcutsPlugin())'));
     expect(engine, contains('LauncherIconPlugin()'));
-    final activity = File('android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/MainActivity.kt')
+    final activity = File('android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/MainActivity.kt')
         .readAsStringSync();
     expect(activity, contains('override fun getMetaData()'));
   });

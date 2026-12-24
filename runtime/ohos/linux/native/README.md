@@ -1,12 +1,12 @@
 # TinyEMU Node 插件与 HAP 构建入口（912）
 
-本目录把固定 TinyEMU 2019-12-21 直接链接进 `libdsh_linux.so`，只公开 Node N-API 注册入口，不依赖运行时选择或加载外部 TinyEMU 动态库。生产构建使用现有 Node 24.22.1 的 `napi-rename.h`，所有 Node API 导入必须为 `dsh_napi_*` / `dsh_node_api_*`；不链接 Ark N-API。HAP、SDK 与设备尚未运行，不能由宿主成功推导设备 READY。
+本目录把固定 TinyEMU 2019-12-21 直接链接进 `libkh_linux.so`，只公开 Node N-API 注册入口，不依赖运行时选择或加载外部 TinyEMU 动态库。生产构建使用现有 Node 24.22.1 的 `napi-rename.h`，所有 Node API 导入必须为 `kh_napi_*` / `kh_node_api_*`；不链接 Ark N-API。HAP、SDK 与设备尚未运行，不能由宿主成功推导设备 READY。
 
 ## 内部 ABI 与所有权
 
 原生 `create(absoluteConfigPath)` 返回 `{fd, requestStop(), join()}`。fd 是新建 socketpair 的 Node 端，成功返回时所有权一次性交给调用方；调用方必须立即交给 `new net.Socket({fd, readable:true, writable:true})`，此后只能由该 Socket 关闭。native 永不关闭或重用已移交 fd。VM pthread 持有另一端，运行返回后仅关闭自己的 peer。配置失败也通过 peer EOF 与 join 结果报告，创建线程以后 owner 已被占用，不能重试新 VM。
 
-`native-session.mjs` 是 host 内部包装：目录必须来自原生 runtime publication 的签名库目录；不得来自插件参数、环境覆盖或文件选择授权。库名固定 `libdsh_linux.so`，没有任意 libraryPath 参数，也不读取 SIM 环境变量。`create` 返回 `{socket,requestStop,join}`；Socket 构造异常时关闭尚未交付的 fd、请求停止，并在异常上附 `linuxJoin` Promise 供 owner 追踪。close 自身失败另保留 linuxFdCloseError / linuxUnsettledFd 作为未决债务，不允许据此盲目重试 close（EINTR 后 FD 所有权可能已不确定）。
+`native-session.mjs` 是 host 内部包装：目录必须来自原生 runtime publication 的签名库目录；不得来自插件参数、环境覆盖或文件选择授权。库名固定 `libkh_linux.so`，没有任意 libraryPath 参数，也不读取 SIM 环境变量。`create` 返回 `{socket,requestStop,join}`；Socket 构造异常时关闭尚未交付的 fd、请求停止，并在异常上附 `linuxJoin` Promise 供 owner 追踪。close 自身失败另保留 linuxFdCloseError / linuxUnsettledFd 作为未决债务，不允许据此盲目重试 close（EINTR 后 FD 所有权可能已不确定）。
 
 `requestStop` 仅原子置位，不等待、不中断线程、不 signal/terminate Worker。`join` 必须在显式 requestStop 后调用，否则同步抛 `ERR_OHOS_LINUX_STOP_REQUIRED`；只在此时创建 `napi_async_work` 等待 pthread_join。VM 整段寿命用自有 pthread，不占 libuv 池；测试用 UV_THREADPOOL_SIZE=1 在 VM 运行时实际完成文件 I/O。先成功建立 Promise 引用，再排队；引用失败不排队，可显式重试。排队后重复 join 返回同一个 Promise。
 
@@ -71,7 +71,7 @@ cmake -S runtime/ohos/linux/native -B /build/linux-oh -G Ninja \
 cmake --build /build/linux-oh
 ```
 
-输出 `/build/linux-oh/generated-linux/libdsh_linux.so`。也可在原有 `runtime/ohos/native/build-hap-libs.py` 全部参数后附 `--tinyemu-source /inputs/tinyemu-2019-12-21.tar.gz`，自动 CMake 构建、strip、加入原生集合并执行现有全 ELF/N-API audit。TinyEMU 与 slirp 静态进入该库；仅系统库/既有 libnode 动态依赖，未新添 C++ runtime。生产 build.py 不接受省略 SDK/libnode/rename 输入。
+输出 `/build/linux-oh/generated-linux/libkh_linux.so`。也可在原有 `runtime/ohos/native/build-hap-libs.py` 全部参数后附 `--tinyemu-source /inputs/tinyemu-2019-12-21.tar.gz`，自动 CMake 构建、strip、加入原生集合并执行现有全 ELF/N-API audit。TinyEMU 与 slirp 静态进入该库；仅系统库/既有 libnode 动态依赖，未新添 C++ runtime。生产 build.py 不接受省略 SDK/libnode/rename 输入。
 
 `build-hap.sh` 和 `check-arkts.sh` 在 native 目录包含该库时才随 HAP 放入；前者结束时清理本次放入文件。`audit-hap.py` 以实际 native 输入决定必需库集合并比较载入段字节；existing native set audit 自动检查 renamed N-API 与 libnode DT_NEEDED。compose-runtime 加入 linux 顶层 .mjs 和 TinyEMU/slirp notices，C/native 研究文件不进入运行时 ZIP。调用 HAP 的其它既有参数和权限不变，Android 未修改。
 

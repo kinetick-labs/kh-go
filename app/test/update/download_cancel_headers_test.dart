@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/update/downloader.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/update/downloader.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _bytes = List<int>.generate(64, (i) => (i * 17) & 255);
@@ -118,7 +118,7 @@ class _ObservedHttp implements UpdateHttp {
 Future<void> _withDownload(
   Future<void> Function(Directory, IoUpdateHttp, StreamIterator<HttpRequest>, Uri) action,
 ) async {
-  final directory = await Directory.systemTemp.createTemp('dsh_cancel_headers_');
+  final directory = await Directory.systemTemp.createTemp('kh_cancel_headers_');
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   final requests = StreamIterator<HttpRequest>(server);
   final clients = _Clients();

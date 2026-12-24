@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Linux contract tests: actual dsh_node_start, sequential preloads, one version pin.
+"""Linux contract tests: actual kh_node_start, sequential preloads, one version pin.
 
 The outer coordinator can spawn. Strict children use O0 explicitly; the product
 runner's one-import contract is tested separately from those instrumentation runs.
@@ -35,14 +35,14 @@ def environment():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--node-root', type=Path, required=True)
-    parser.add_argument('--dsh-prefix', type=Path, required=True)
+    parser.add_argument('--kh-prefix', dest='kh_prefix', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--baseline-runner', type=Path)
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
     node = args.node_root.resolve() / 'bin/node'
-    entry = args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh/lib/bin.js'
+    entry = args.kh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh/lib/bin.js'
     assert node.is_file() and entry.is_file()
     build = args.out / 'native'
     result = subprocess.run(['bash', str(HERE / 'build-publication-native.sh'), str(args.node_root.resolve()), str(build)],
@@ -105,7 +105,7 @@ def main():
         run(name, arguments, env, lambda p: p.returncode == 0 and main_sentinel.exists()
             and not sentinel.exists() and 'M6_TEST_ENTER_DSH_NODE_START' in p.stderr
             and json.loads(p.stdout)['linuxContractOnly'] is True,
-            scope='actual Linux dsh_node_start; OHOS platform branches are no-ops')
+            scope='actual Linux kh_node_start; OHOS platform branches are no-ops')
 
     negative_names = ['missing-jitless', 'wrong-preload', 'relative-preload', 'relative-entry',
                       'missing-preload-value', 'duplicate-import', 'cli-require', 'cli-require-equals',
@@ -217,7 +217,7 @@ def main():
     version = args.out / 'version-mutant'; version.mkdir(exist_ok=True)
     mutant = '.'.join(pin.split('.')[:2] + [str(int(pin.split('.')[2]) + 1)])
     mutant_pin = version / 'node-version.json'; mutant_pin.write_text(json.dumps(mutant) + '\n')
-    generated = version / 'dsh_node_version.h'
+    generated = version / 'kh_node_version.h'
     g = subprocess.run(['python3', str(OHOS / 'host/generate-node-version.py'), '--pin', str(mutant_pin), '--output', str(generated)], capture_output=True, text=True)
     g.check_returncode()
     addon = version / 'publication.node'

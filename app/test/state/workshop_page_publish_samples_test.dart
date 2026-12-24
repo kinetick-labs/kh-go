@@ -1,6 +1,6 @@
-import 'package:dsh_app/state/workshop_auth_state.dart';
-import 'package:dsh_app/state/workshop_publish_state.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/workshop_auth_state.dart';
+import 'package:kh_app/state/workshop_publish_state.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';
@@ -17,10 +17,10 @@ void _access(WorkshopAccessState state) {
     expect(state.disclosureAccepted, isTrue);
     expect(state.capabilities, isNotNull);
   }
-  if (state.canSubmit('companion')) {
+  if (state.canSubmit('pet')) {
     expect(state.canAuthenticate, isTrue);
     expect(state.accountId, isNotNull);
-    expect(state.uploadsEnabled && state.companionEnabled, isTrue);
+    expect(state.uploadsEnabled, isTrue);
   }
   if (state.disclosure != null) {
     expect(state.disclosure!.worker, state.worker);
@@ -74,9 +74,9 @@ void main() {
   _sample('publishPendingKnownUnsent', publishPendingKnownUnsent, (sample) {
     _publisher(sample);
     expect(sample.publish.phase, WorkshopPublishPhase.failed);
-    expect(sample.publish.source!.kind, 'companion');
-    expect(sample.access.canSubmit('companion'), isFalse);
-    expect(sample.publish.error!.code, 'workshop_companion_disabled');
+    expect(sample.publish.source!.kind, 'pet');
+    expect(sample.access.canSubmit('pet'), isFalse);
+    expect(sample.publish.error!.code, 'workshop_upload_disabled');
     expect(sample.publish.error!.mutationNotSent, isTrue);
     expect(sample.publish.error!.resultUnknown, isFalse);
     expect(sample.publish.pendingKnownUnsent, isTrue);
@@ -108,7 +108,7 @@ void main() {
   _sample('publishDiscardUnsentComplete', publishDiscardUnsentComplete, (sample) {
     _publisher(sample);
     expect(sample.publish.phase, WorkshopPublishPhase.idle);
-    expect(sample.publish.source!.kind, 'companion');
+    expect(sample.publish.source!.kind, 'pet');
     expect(sample.publish.input.id, 'moon-cat');
     expect(sample.publish.input.rightsConfirmed, isFalse);
     expect(sample.publish.hasPending, isFalse);
@@ -169,12 +169,12 @@ void main() {
     expect(state.capabilities!.features.uploads, isFalse);
     expect(state.canAuthenticate, isTrue);
     expect(state.canSubmit('pet'), isFalse);
-    expect(state.canSubmit('companion'), isFalse);
+    expect(state.canSubmit('theme'), isFalse);
   });
-  _sample('accessCompanionDisabled', accessCompanionDisabled, (state) {
+  _sample('accessThemeReady', accessThemeReady, (state) {
     _access(state);
     expect(state.canSubmit('pet'), isTrue);
-    expect(state.canSubmit('companion'), isFalse);
+    expect(state.canSubmit('theme'), isTrue);
   });
   for (final (name, factory, code) in <(String, Future<WorkshopAccessState> Function(), String)>[
     ('accessAccountMismatch', accessAccountMismatch, 'workshop_account_origin'),
@@ -215,25 +215,25 @@ void main() {
   });
   _sample('publishSourcesChoices', publishSourcesChoices, (state) {
     expect(state.loading, isFalse);
-    expect(state.values.map((value) => value.kind), ['pet', 'companion']);
-    final pet = state.values.first.initialInput(), companion = state.values.last.initialInput();
+    expect(state.values.map((value) => value.kind), ['pet', 'theme']);
+    final pet = state.values.first.initialInput(), theme = state.values.last.initialInput();
     expect(pet.id, 'moon-cat');
     expect(pet.titleZh, '月白');
     expect(pet.rightsConfirmed, isFalse);
-    expect(companion.id, isEmpty);
-    expect(companion.titleZh, isEmpty); // No private companion nickname/persona copied.
-    expect(companion.rightsConfirmed, isFalse);
+    expect(theme.id, 'theme');
+    expect(theme.titleZh, isEmpty);
+    expect(theme.rightsConfirmed, isFalse);
     expect(() => state.values.clear(), throwsUnsupportedError);
   });
   _sample('publishSourcesEmpty', publishSourcesEmpty, (state) {
     expect(state.loading, isFalse); expect(state.values, isEmpty);
-    expect(state.issues['companion']!.code, 'workshop_companion_unavailable');
+    expect(state.issues['theme']!.code, 'workshop_storage');
   });
   _sample('publishSourcesPetFailed', publishSourcesPetFailed, (state) {
-    expect(state.values.single.kind, 'companion'); expect(state.issues['pet']!.code, 'workshop_storage');
+    expect(state.values.single.kind, 'theme'); expect(state.issues['pet']!.code, 'workshop_storage');
   });
-  _sample('publishSourcesCompanionMissing', publishSourcesCompanionMissing, (state) {
-    expect(state.values.single.kind, 'pet'); expect(state.issues['companion']!.code, 'workshop_companion_unavailable');
+  _sample('publishSourcesThemeMissing', publishSourcesThemeMissing, (state) {
+    expect(state.values.single.kind, 'pet'); expect(state.issues['theme']!.code, 'workshop_storage');
   });
   _sample('publishSourcesRefreshing', publishSourcesRefreshing, (state) {
     expect(state.loading, isTrue); expect(state.values, hasLength(2));

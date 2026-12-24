@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/phone_skills_state.dart';
-import 'package:dsh_app/ui/phone/phone_skill_detail_page.dart';
-import 'package:dsh_app/ui/phone/phone_skill_script_page.dart';
+import 'package:kh_app/state/phone_skills_state.dart';
+import 'package:kh_app/ui/phone/phone_skill_detail_page.dart';
+import 'package:kh_app/ui/phone/phone_skill_script_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

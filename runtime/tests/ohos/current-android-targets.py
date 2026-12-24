@@ -37,8 +37,8 @@ def android_inputs(root):
     spec = importlib.util.spec_from_file_location('target_rtbuild', runtime / 'lib/rtbuild.py')
     patcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(patcher)
-    names, _ = patcher.select_dsh_patches(pins, str(runtime / 'patches'), 'android')
-    inputs, identity = patcher.dsh_patch_inputs(pins, str(runtime / 'patches'), names,
+    names, _ = patcher.select_kh_patches(pins, str(runtime / 'patches'), 'android')
+    inputs, identity = patcher.kh_patch_inputs(pins, str(runtime / 'patches'), names,
                                                'android', composition(root)['dshVersion'])
     return pins, names, inputs, identity
 
@@ -46,7 +46,7 @@ def android_inputs(root):
 def patch_argv(root, prefix, target, patches_out, target_out):
     return [sys.executable, '-I', '-B', str(root / 'runtime/lib/rtbuild.py'),
             'patch-dsh', '--prefix', str(prefix), '--patches', str(root / 'runtime/patches'),
-            '--dsh-version', composition(root)['dshVersion'], '--out', str(patches_out),
+            '--kh-version', composition(root)['dshVersion'], '--out', str(patches_out),
             '--target', target, '--target-report', str(target_out)]
 
 

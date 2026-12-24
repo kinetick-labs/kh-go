@@ -208,34 +208,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.8.0"
-  dsh_agent_host:
-    dependency: "direct main"
-    description:
-      path: "../runtime/agent-host"
-      relative: true
-    source: path
-    version: "0.0.0"
-  dsh_client:
-    dependency: "direct main"
-    description:
-      path: "../packages/dsh_client"
-      relative: true
-    source: path
-    version: "0.1.0"
-  dsh_remote:
-    dependency: "direct main"
-    description:
-      path: "../packages/dsh_remote"
-      relative: true
-    source: path
-    version: "0.1.0"
-  dsh_tavern:
-    dependency: "direct main"
-    description:
-      path: "../packages/dsh_tavern"
-      relative: true
-    source: path
-    version: "0.1.0"
   equatable:
     dependency: transitive
     description:
@@ -639,6 +611,34 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.12.0"
+  kh_agent_host:
+    dependency: "direct main"
+    description:
+      path: "../runtime/agent-host"
+      relative: true
+    source: path
+    version: "0.0.0"
+  kh_client:
+    dependency: "direct main"
+    description:
+      path: "../packages/kh_client"
+      relative: true
+    source: path
+    version: "0.1.0"
+  kh_remote:
+    dependency: "direct main"
+    description:
+      path: "../packages/kh_remote"
+      relative: true
+    source: path
+    version: "0.1.0"
+  kh_tavern:
+    dependency: "direct main"
+    description:
+      path: "../packages/kh_tavern"
+      relative: true
+    source: path
+    version: "0.1.0"
   leak_tracker:
     dependency: transitive
     description:

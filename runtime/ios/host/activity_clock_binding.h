@@ -10,7 +10,7 @@
 #include <cerrno>
 #include <new>
 
-namespace dsh_ios {
+namespace kh_ios {
 namespace activity_binding {
 inline std::mutex mutex;
 inline std::shared_ptr<ActivityClock> current;
@@ -42,7 +42,7 @@ inline napi_value Initialize(napi_env env, napi_value exports) {
 }
 
 inline napi_module module = {NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
-  "runtime/ios/host/activity_clock_binding.h", Initialize, "dsh_ios_activity_clock", nullptr,
+  "runtime/ios/host/activity_clock_binding.h", Initialize, "kh_ios_activity_clock", nullptr,
   {nullptr, nullptr, nullptr, nullptr}};
 }  // namespace activity_binding
 
@@ -61,21 +61,21 @@ class RunActivityClock {
     if (activity_binding::current == clock) activity_binding::current.reset();
   }
 };
-}  // namespace dsh_ios
+}  // namespace kh_ios
 
 // No Node callback is involved: the native coordinator may read this after Env
 // teardown. Retire preserves the epoch and charges ordinary elapsed time.
 extern "C" __attribute__((visibility("default")))
-int dsh_host_activity_clock_acquire_v1(struct dsh_activity_clock_v1 *out) {
+int kh_host_activity_clock_acquire_v1(struct kh_activity_clock_v1 *out) {
   if (!out || out->size != sizeof(*out) || out->version != 1) return EINVAL;
-  std::shared_ptr<dsh_ios::ActivityClock> clock;
-  { std::lock_guard<std::mutex> lock(dsh_ios::activity_binding::mutex);
-    clock = dsh_ios::activity_binding::current; }
+  std::shared_ptr<kh_ios::ActivityClock> clock;
+  { std::lock_guard<std::mutex> lock(kh_ios::activity_binding::mutex);
+    clock = kh_ios::activity_binding::current; }
   if (!clock) return ENOENT;
-  auto *owner = new (std::nothrow) std::shared_ptr<dsh_ios::ActivityClock>(std::move(clock));
+  auto *owner = new (std::nothrow) std::shared_ptr<kh_ios::ActivityClock>(std::move(clock));
   if (!owner) return ENOMEM;
   out->context = owner;
-  out->now_ms = [](void *p) { return (*static_cast<std::shared_ptr<dsh_ios::ActivityClock> *>(p))->Now(); };
-  out->release = [](void *p) { delete static_cast<std::shared_ptr<dsh_ios::ActivityClock> *>(p); };
+  out->now_ms = [](void *p) { return (*static_cast<std::shared_ptr<kh_ios::ActivityClock> *>(p))->Now(); };
+  out->release = [](void *p) { delete static_cast<std::shared_ptr<kh_ios::ActivityClock> *>(p); };
   return 0;
 }

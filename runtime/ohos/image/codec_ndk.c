@@ -17,7 +17,7 @@ struct DshImageFrame {
   OH_Pixelmap_ImageInfo *pixel_info;
   OH_ImagePackerNative *packer;
   OH_PackingOptions *packing;
-  struct dsh_image_encoded_bytes pending;
+  struct kh_image_encoded_bytes pending;
   DshImageFacts source_facts;
   DshImageError cleanup_error, pack_error;
   DshImageStatus pack_status;
@@ -65,7 +65,7 @@ static void container_facts(const DshImageContainerFacts *c, DshImageFacts *f) {
 static DshImageStatus inspect(const uint8_t *data, size_t size,
                               DshImageFacts *out, DshImageError *error) {
   DshImageContainerFacts c;
-  DshImageScanStatus status = dsh_image_scan_container(data, size, &c);
+  DshImageScanStatus status = kh_image_scan_container(data, size, &c);
   facts_init(out);
   // The scanner runs before any SDK call: these are stages, not SDK statuses.
   switch (status) {
@@ -145,7 +145,7 @@ static DshImageStatus close_frame(DshImageFrame **handle, DshImageError *error) 
     }
     f->source = NULL;
   }
-  dsh_image_encoded_bytes_release(&f->pending);
+  kh_image_encoded_bytes_release(&f->pending);
   free(f); *handle = NULL;
   return DSH_IMAGE_OK;
 }
@@ -420,7 +420,7 @@ static DshImageStatus verify_output(DshImageFrame *f, const DshImageFacts *worki
   Image_ErrorCode code;
   uint32_t required = DSH_IMAGE_K_DIMENSIONS | DSH_IMAGE_K_SAMPLE_BITS |
       DSH_IMAGE_K_METADATA | DSH_IMAGE_K_ORIENTATION | DSH_IMAGE_K_FRAMES;
-  scan = dsh_image_scan_container(f->pending.data, f->pending.length, &c);
+  scan = kh_image_scan_container(f->pending.data, f->pending.length, &c);
   if (scan != DSH_IMAGE_SCAN_OK)
     return fail(error, scan == DSH_IMAGE_SCAN_UNSUPPORTED ? DSH_IMAGE_UNAVAILABLE : DSH_IMAGE_INVALID,
                 "output-container-scan", 0);
@@ -467,8 +467,8 @@ static DshImageStatus encode_frame(DshImageFrame *f, const DshImageTarget *targe
                                    DshImageEncoded *out, DshImageError *error) {
   DshImageFacts working, verified;
   DshImageStatus status;
-  struct dsh_image_encode_error ladder_error;
-  enum dsh_image_encode_status ladder_status;
+  struct kh_image_encode_error ladder_error;
+  enum kh_image_encode_status ladder_status;
   size_t soft_limit = (size_t)target->soft_max_bytes;
   if (!f || !f->opened || f->unconfirmed)
     return fail(error, DSH_IMAGE_CLEANUP_UNCONFIRMED, "frame-not-open", 0);
@@ -482,7 +482,7 @@ static DshImageStatus encode_frame(DshImageFrame *f, const DshImageTarget *targe
   status = prepare_work(f, target, &working, error);
   if (status != DSH_IMAGE_OK) goto done;
   f->pack_format = target->format;
-  ladder_status = dsh_image_encode_ladder(pack_once, f, soft_limit,
+  ladder_status = kh_image_encode_ladder(pack_once, f, soft_limit,
                                          &f->pending, &ladder_error);
   if (ladder_status != DSH_IMAGE_ENCODE_OK) {
     if (ladder_status == DSH_IMAGE_ENCODE_PACK) {
@@ -510,7 +510,7 @@ done:
     return status; /* close separately exposes the unconfirmed cleanup. */
   }
   if (status != DSH_IMAGE_OK) {
-    dsh_image_encoded_bytes_release(&f->pending);
+    kh_image_encoded_bytes_release(&f->pending);
     return status;
   }
   out->data = f->pending.data; out->size = f->pending.length;
@@ -530,7 +530,7 @@ static void release_encoded(DshImageEncoded *out) {
 #define GETTER_ID "borrow"
 #define GETTER_POLICY DSH_IMAGE_GETTER_BORROW
 #endif
-const DshImageBackend *dsh_image_codec_backend_v1(void) {
+const DshImageBackend *kh_image_codec_backend_v1(void) {
   static const DshImageBackend backend = {
     DSH_IMAGE_CODEC_ABI, sizeof(DshImageBackend),
     "oh-image-ndk26-v1;decode=rgba8-sdr-srgb;resize=high-fit-inside;orient=explicit;"

@@ -28,10 +28,10 @@ parentPort.on('message', ({ source, context, close }) => {
   try {
     const encoded = JSON.stringify(JSON.stringify(context));
     // Execute host adaptation and user code with explicit fresh __main__ globals.
-    const program = `import json,types,sys\n${platform}\n_dsh_context=json.loads(${encoded})\n_dsh_install(_dsh_context)\n` +
-      `_dsh_main=types.ModuleType('__main__')\nsys.modules['__main__']=_dsh_main\n` +
-      `if 'scriptFile' in _dsh_context: _dsh_main.__file__=_dsh_context['scriptFile']\n` +
-      `exec(compile(json.loads(${JSON.stringify(JSON.stringify(source))}), _dsh_context['filename'], 'exec'), _dsh_main.__dict__)\n`;
+    const program = `import json,types,sys\n${platform}\n_kh_context=json.loads(${encoded})\n_kh_install(_kh_context)\n` +
+      `_kh_main=types.ModuleType('__main__')\nsys.modules['__main__']=_kh_main\n` +
+      `if 'scriptFile' in _kh_context: _kh_main.__file__=_kh_context['scriptFile']\n` +
+      `exec(compile(json.loads(${JSON.stringify(JSON.stringify(source))}), _kh_context['filename'], 'exec'), _kh_main.__dict__)\n`;
     const result = JSON.parse(native.run(program, 30000,
       output));
     flush(); parentPort.postMessage({ result });

@@ -3,7 +3,7 @@
 // import's blocked reasons, read in the app's language here. Anything else
 // the Host says is shown in its own words.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../state/custom_mcp_state.dart';

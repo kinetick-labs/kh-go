@@ -20,8 +20,8 @@ def main():
   if f'#define NODE_{name}_VERSION {value}\n' not in version:p.error('requires pinned Node 24.22.1 headers')
  napi_isolation.verify(headers,rename,lib,readelf)
  if out.exists():p.error('fresh output directory required')
- out.mkdir(parents=True);target=out/'libdsh_workspace_grants.so'
- cmd=[str(compiler),'--target=aarch64-linux-ohos',f'--sysroot={sdk/"sysroot"}',*a.cxx_flag,'-std=c++17','-O2','-g0','-fPIC','-fvisibility=hidden','-shared','-DNAPI_VERSION=8','-include',str(rename),'-I',str(headers),str(HERE/'addon.cc'),*a.ld_flag,'-L',str(lib.parent),'-lnode','-ldl','-Wl,-z,defs','-Wl,-soname,libdsh_workspace_grants.so','-o',str(target)]
+ out.mkdir(parents=True);target=out/'libkh_workspace_grants.so'
+ cmd=[str(compiler),'--target=aarch64-linux-ohos',f'--sysroot={sdk/"sysroot"}',*a.cxx_flag,'-std=c++17','-O2','-g0','-fPIC','-fvisibility=hidden','-shared','-DNAPI_VERSION=8','-include',str(rename),'-I',str(headers),str(HERE/'addon.cc'),*a.ld_flag,'-L',str(lib.parent),'-lnode','-ldl','-Wl,-z,defs','-Wl,-soname,libkh_workspace_grants.so','-o',str(target)]
  subprocess.run(cmd,check=True)
  isolation=napi_isolation.verify(headers,rename,lib,readelf,target,'addon')
  digest=lambda q:hashlib.sha256(q.read_bytes()).hexdigest()

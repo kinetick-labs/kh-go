@@ -4,12 +4,12 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/ui/plugins/plugin_widgets.dart' show PluginAvatar;
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/ui/workshop/workshop_widgets.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/workshop_dependencies.dart';
+import 'package:kh_app/ui/plugins/plugin_widgets.dart' show PluginAvatar;
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/workshop/workshop_widgets.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,8 +59,8 @@ void main() {
     expect(tester.getSize(find.byType(WorkshopEntryAvatar)), const Size(64, 64));
   });
 
-  testWidgets('a companion with a cover: smoothed, filling the square, decoded no larger than shown', (tester) async {
-    final entry = workshopSamplePreviewEntry(kind: 'companion');
+  testWidgets('a theme with a cover: smoothed, filling the square, decoded no larger than shown', (tester) async {
+    final entry = workshopSamplePreviewEntry(kind: 'theme');
     await _pump(tester, WorkshopEntryAvatar(entry));
 
     final image = tester.widget<Image>(find.byType(Image));

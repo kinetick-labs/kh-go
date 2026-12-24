@@ -6,21 +6,21 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/star_prompt.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/settings/about_page.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart';
-import 'package:dsh_app/ui/shell/page_frame.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
-import 'package:dsh_app/ui/update/update_launch_check.dart';
-import 'package:dsh_app/ui/update/update_tiles.dart';
-import 'package:dsh_app/update/checker.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/version.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/star_prompt.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/ui/settings/about_page.dart';
+import 'package:kh_app/ui/settings/settings_screen.dart';
+import 'package:kh_app/ui/settings/settings_widgets.dart';
+import 'package:kh_app/ui/shell/page_frame.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
+import 'package:kh_app/ui/update/update_launch_check.dart';
+import 'package:kh_app/ui/update/update_tiles.dart';
+import 'package:kh_app/update/checker.dart';
+import 'package:kh_app/update/release.dart';
+import 'package:kh_app/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

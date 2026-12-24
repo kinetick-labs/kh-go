@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { openOwnershipLedger } from '../../ohos/publication/ledger.mjs';
 
-const native = process._linkedBinding('dsh_ohos_publication');
+const native = process._linkedBinding('kh_ohos_publication');
 const nativeOptions = { lockExclusive: native.lockExclusive,
   setOwnershipMarker: native.setOwnershipMarker, getOwnershipMarker: native.getOwnershipMarker };
 const absent = path => assert.rejects(fs.lstat(path), { code: 'ENOENT' });

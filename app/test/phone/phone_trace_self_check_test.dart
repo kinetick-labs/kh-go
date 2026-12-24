@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsh_app/phone/trace/phone_trace_self_check.dart';
+import 'package:kh_app/phone/trace/phone_trace_self_check.dart';
 
 Map<String, Object?> report() => {
   'v': 1,

@@ -179,7 +179,7 @@ KH Go is an unofficial community mobile client built on [DeepSeek Harness](https
 - **Chat, interactive cards & voice:** switch models and custom providers, use voice dictation or live voice calls, steer multi-step runs from the Timeline, render live interactive cards and HTML mini-apps, and toggle between native UI and the web interface.
 - **Plugins, connectors & MCP:** built-in Plugin Market and native plugin UI, plus in-app management for custom MCP servers and official connectors (Feishu, WeCom, DingTalk, Notion, etc.); SDK and examples are included in this repo.
 - **Phone control & system actions:** after you grant permissions, let the local engine assist on-device (Accessibility + Shizuku/ADB on Android, CoreDevice/XCTest on iOS, System actions on HarmonyOS) and stop it anytime.
-- **Companion room, Tavern & Workshop:** status pets, Live2D Companion room with cross-phone Porch visits, character-card Tavern, and a Creative Workshop; hide anything you don't need in **Simple mode**.
+- **Tavern & Workshop:** status pets, character-card Tavern, and a Creative Workshop; hide anything you don't need in **Simple mode**.
 - **Sharing & appearance:** share cards, end-to-end encrypted replay links, custom themes, icons, wallpapers, and full Chinese/English UI.
 
 See the [user guide](docs/guide/README.md) ([HarmonyOS guide](docs/guide/harmony/README.md)) for full details and per-platform notes.
@@ -217,11 +217,11 @@ No. KH Go is a free, open-source community client built on [DeepSeek Harness](ht
 <summary><b>How do Android, iOS, and HarmonyOS differ?</b></summary>
 <br>
 
-All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Companion room & Porch, Tavern, and encrypted sharing. Key OS-level differences:
+All three share the same Flutter UI, DSH `0.3.0-rc.2` local engine, SSH / DSH Remote connections, plugins/MCP/connectors, Tavern, and encrypted sharing. Key OS-level differences:
 
 - **Android:** full built-in Ubuntu runtime, Accessibility + Shizuku/ADB phone control (plus non-disruptive mode on Android 14+), floating home-screen pets, and in-app APK updates.
 - **iOS:** in-process NodeMobile + optional Alpine Linux (iSH), CoreDevice / optional XCTest phone control with built-in browser and system tools, Picture-in-Picture (PiP) pets, home-screen widgets, Live Activities, and Siri Shortcuts.
-- **HarmonyOS:** in-process Node + optional Linux environment (`Settings › Linux environment`), System actions (apps/settings/reminders, without cross-app screen reading or floating pets), and a Companion home-screen card. See the [HarmonyOS guide](docs/guide/harmony/README.md).
+- **HarmonyOS:** in-process Node + optional Linux environment (`Settings › Linux environment`), System actions (apps/settings/reminders, without cross-app screen reading or floating pets). See the [HarmonyOS guide](docs/guide/harmony/README.md).
 
 </details>
 
@@ -280,15 +280,15 @@ See [Engine and remote hosts](docs/guide/en/03-engine-hosts.md).
 <summary><b>Can I use non-DeepSeek models, custom MCP servers, or plugins?</b></summary>
 <br>
 
-Yes. KH Go supports DeepSeek accounts/API keys and any OpenAI-compatible third-party provider, and both Tavern and Companion room can reuse configured third-party models. Use the built-in **Plugin Market** and **Connectors & MCP** screen to install plugins, sign into official connectors (Feishu, DingTalk, Notion, etc.), and manage custom MCP servers (including importing from Codex / Claude Code). See [Models and providers](docs/guide/en/02-models.md) and [Plugins](docs/guide/en/08-plugins.md).
+Yes. KH Go supports DeepSeek accounts/API keys and any OpenAI-compatible third-party provider, and Tavern can reuse configured third-party models. Use the built-in **Plugin Market** and **Connectors & MCP** screen to install plugins, sign into official connectors (Feishu, DingTalk, Notion, etc.), and manage custom MCP servers (including importing from Codex / Claude Code). See [Models and providers](docs/guide/en/02-models.md) and [Plugins](docs/guide/en/08-plugins.md).
 
 </details>
 
 <details>
-<summary><b>Can I hide modules I don't use (Companion room, Tavern, Pets, etc.)?</b></summary>
+<summary><b>Can I hide modules I don't use (Tavern, Pets, etc.)?</b></summary>
 <br>
 
-Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide Companion room, Tavern, Pet, the Whale Island card, or Community. Hidden modules keep all data and memories intact and can be re-enabled anytime.
+Yes. During onboarding or anytime under **Settings › Interface › Simple mode**, you can hide Tavern, Pet, the Whale Island card, or Community. Hidden modules keep all data intact and can be re-enabled anytime.
 
 </details>
 
@@ -316,7 +316,7 @@ Yes. The core code is licensed under [AGPL-3.0](LICENSE), and `sdk/` and `exampl
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug signing without `app/android/key.properties`; replace `arm64-v8a`/`arm64` with `x86_64`/`x64` for emulators).
@@ -329,7 +329,7 @@ Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug si
 | Path | Contents |
 | --- | --- |
 | `app/` | Flutter UI, plus Android (Kotlin), iOS (Swift/WidgetKit), and HarmonyOS (ArkTS) hosts |
-| `packages/` | Pure-Dart packages: `dsh_client`, `dsh_remote`, `dsh_tavern`, `dartssh2` (patched) |
+| `packages/` | Pure-Dart packages: `kh_client`, `kh_remote`, `kh_tavern`, `dartssh2` (patched) |
 | `runtime/` | Multi-platform runtime assembly, engine patches, app bridge, and media plugin (`runtime/media/`) |
 | `sdk/plugin-kit/`, `examples/plugins/` | Native plugin authoring kit (used in-repo) and examples |
 | `market/` | Plugin market catalog and static compatibility scanner |

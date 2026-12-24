@@ -1,11 +1,11 @@
-// The app's one [Tavern]: the engine (packages/dsh_tavern) opened on
+// The app's one [Tavern]: the engine (packages/kh_tavern) opened on
 // `<app support>/tavern`. It opens asynchronously, so the screens get a
 // [DeferredTavern] that queues calls until it is ready. It follows 酒馆设置's
 // channel and reads that channel's key (the app's DeepSeek key for the
 // built-in one) on every call; the engine never stores a key. Tests swap in
 // the preview stand-in (tavern_preview.dart).
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 

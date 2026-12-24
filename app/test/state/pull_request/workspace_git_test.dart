@@ -1,6 +1,6 @@
 // Reading which GitHub branch a workspace is on from its .git files.
 
-import 'package:dsh_app/state/pull_request/workspace_git.dart';
+import 'package:kh_app/state/pull_request/workspace_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A host whose only files are [files]; records what was asked.

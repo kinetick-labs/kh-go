@@ -1,8 +1,8 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/settings/chat_text_size_tile.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/settings/chat_text_size_tile.dart';
+import 'package:kh_app/ui/settings/settings_widgets.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

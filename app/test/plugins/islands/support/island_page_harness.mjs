@@ -491,7 +491,7 @@ if (target === 'settings') {
     // Controls inside the section drawn (a general item's own buttons).
     for (const text of s.sectionButtons || []) box.append(button({}, text, 'in section:' + text, () => {}));
   }
-  // The open bridge (dsh_web_open.js) opens settings on a section: the modal comes up a moment later.
+  // The open bridge (kh_web_open.js) opens settings on a section: the modal comes up a moment later.
   windowExtra.__dshAppOpen = (web) => {
     if (!web.settings || dialog) return;
     out.clicks.push('open settings:' + web.settings);

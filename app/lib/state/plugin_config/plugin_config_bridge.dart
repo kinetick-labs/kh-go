@@ -13,7 +13,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../engine_settings_state.dart' show FieldRef;
 import 'plugin_config_api.dart';

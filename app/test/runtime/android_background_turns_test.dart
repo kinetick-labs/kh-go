@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/runtime/android_background_turns.dart';
-import 'package:dsh_app/runtime/background_protection.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/runtime/android_background_turns.dart';
+import 'package:kh_app/runtime/background_protection.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
+import '../support/signal_test_host.dart';
 
 class _Client extends DshClient {
   _Client(this.source) : super.withCarrier(source.carrier);
@@ -64,10 +64,10 @@ List<SessionSummary> _running(String id) => [
 void main() {
   // The session lifecycle reads the phone channel; without a native host it reports not ready.
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The binding answers every HttpClient request with 400; the companion host below is real.
+  // The binding answers every HttpClient request with 400; the local host below is real.
   HttpOverrides.global = null;
   test('keeps only current local work, never restoring a finished turn from a late snapshot', () async {
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final bridge = _Bridge();
@@ -121,7 +121,7 @@ void main() {
   });
 
   test('reports live local turn edges even when audio and location opt-ins are off', () async {
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final bridge = _Bridge();

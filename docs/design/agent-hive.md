@@ -167,7 +167,6 @@ App 在 Agent 通道上发 `{op:"link", node}`，主机回 `{node}`，之后同�
 - **拉一个群**：从任意已连接的设备挑人，选「分工做」或「各想各的」。
 - **对话里**：别的 Agent 发来的私信与群唤醒均剥离协议套话，显示发送方头像、名字与干净正文，附带的群任务与未读收在气泡下方可展开的细线附注里；一轮里的来往合成一条「对话条」，不收进过程里。最后一条回复的菜单里有「叫别的 Agent 看看」：选好人，当前 Agent 自己去请它复核，把意见带回来。
 - 在忙却很久没动静的，各处都写「N 分钟没动静」。
-- **伙伴**：她能替人开群、传话，有事时用自己的话告诉人，见 [companion.md](companion.md) 第 6 节。
 
 ## 现在还没有的
 
@@ -181,7 +180,7 @@ App 在 Agent 通道上发 `{op:"link", node}`，主机回 `{node}`，之后同�
 ```sh
 node --test runtime/tests/hive-*.test.mjs runtime/tests/room-conformance.test.mjs \
   runtime/tests/agent-peers.test.mjs runtime/tests/agent-rooms.test.mjs runtime/tests/agent-neighbours.test.mjs
-(cd packages/dsh_client && dart test test/hive_test.dart test/room_test.dart test/hive_watch_test.dart)
+(cd packages/kh_client && dart test test/hive_test.dart test/room_test.dart test/hive_watch_test.dart)
 (cd app && flutter test test/hive)
 ```
 

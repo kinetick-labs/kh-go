@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/launch/custom_launch.dart';
-import 'package:dsh_app/launch/launch_import.dart';
-import 'package:dsh_app/state/launch_screen_state.dart';
-import 'package:dsh_app/state/wallpaper_state.dart';
-import 'package:dsh_app/wallpaper/custom_wallpaper.dart';
-import 'package:dsh_app/wallpaper/wallpaper_import.dart';
+import 'package:kh_app/launch/custom_launch.dart';
+import 'package:kh_app/launch/launch_import.dart';
+import 'package:kh_app/state/launch_screen_state.dart';
+import 'package:kh_app/state/wallpaper_state.dart';
+import 'package:kh_app/wallpaper/custom_wallpaper.dart';
+import 'package:kh_app/wallpaper/wallpaper_import.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

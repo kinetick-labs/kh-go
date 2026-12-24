@@ -3,7 +3,7 @@
 // traces. Timing semantics follow the official trajectory view (TTFT from
 // step start to first token; work in progress has no invented end).
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';

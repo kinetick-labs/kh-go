@@ -12,10 +12,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/installer.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,7 +81,7 @@ void main() {
   late FakeInstaller installer;
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('dsh_update_ownership');
+    dir = Directory.systemTemp.createTempSync('kh_update_ownership');
     http = FakeHttp();
     installer = FakeInstaller();
     SharedPreferences.setMockInitialValues({});

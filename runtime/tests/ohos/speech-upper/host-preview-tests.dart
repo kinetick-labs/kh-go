@@ -5,13 +5,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:dsh_app/companion/companion_voice.dart';
-import 'package:dsh_app/companion/companion_voice_source.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/speech/speech_out.dart';
-import 'package:dsh_app/speech/speech_compat.dart';
-import 'package:dsh_app/platform_boundary.dart' as target;
+import 'package:kh_app/speech/voice_speaker.dart';
+import 'package:kh_app/speech/voice_source.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/speech_audio.dart';
+import 'package:kh_app/speech/speech_out.dart';
+import 'package:kh_app/speech/speech_compat.dart';
+import 'package:kh_app/platform_boundary.dart' as target;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -63,11 +63,11 @@ class Fixture {
       companionCalls.add(call.method);
       return call.method == 'ready' || call.method == 'play' || call.method == 'speak' ? false : null;
     };
-    audio = SpeechAudio(); voice = CompanionVoice();
+    audio = SpeechAudio(); voice = VoiceAudioChannel();
     ref = Ref({
-      companionVoiceProvider: voice,
-      companionVoiceClientProvider: () { clientCreations++; return http.Client(); },
-      companionVoiceFolderProvider: () async => folder,
+      voiceAudioChannelProvider: voice,
+      voiceClientProvider: () { clientCreations++; return http.Client(); },
+      voiceFolderProvider: () async => folder,
       deepSeekSpeechProvider: () async => speech,
       speechAudioProvider: audio,
     });
@@ -77,8 +77,8 @@ class Fixture {
   final Directory folder;
   late final Ref ref;
   late final SpeechAudio audio;
-  late final CompanionVoice voice;
-  late final CompanionSpeaker speaker;
+  late final VoiceAudioChannel voice;
+  late final VoiceSpeaker speaker;
   bool open = true;
   Completer<bool>? openGate;
   int writes = 0, clientCreations = 0;
@@ -149,7 +149,7 @@ Future<Map<String, Object?>> fullPreview() async {
 Future<Map<String, Object?>> unsupported() async {
   final speech = Speech(() => Stream.value(Uint8List(2))), f = await fixture(Speech(() => Stream.empty()));
   try {
-    final result = await f.speaker.preview(const CompanionVoiceSettings(source: CompanionVoiceSource.openai,
+    final result = await f.speaker.preview(const VoiceOutputSettings(source: VoiceOutputSource.openai,
       openaiKey: 'fixture-not-a-credential'), '不支持的编码在付费前失败。');
     return {'pass': result != null && f.clientCreations == 0 && f.speech.asked == 0 && f.calls.isEmpty,
       'result': result, 'externalClientCreations': f.clientCreations, 'pcmCalls': f.calls};
@@ -180,7 +180,7 @@ Future<Map<String, Object?>> previewEvicted() async {
 Future<Map<String, Object?>> androidProvider() async {
   target.Platform.operatingSystem = 'android';
   final f = await fixture(Speech(() => Stream.value(Uint8List(2))));
-  try { return {'pass': f.speaker.runtimeType.toString() == 'CompanionSpeaker', 'selectedClass': f.speaker.runtimeType.toString()}; }
+  try { return {'pass': f.speaker.runtimeType.toString() == 'VoiceSpeaker', 'selectedClass': f.speaker.runtimeType.toString()}; }
   finally { await f.dispose(); target.Platform.operatingSystem = 'ohos'; }
 }
 

@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show GatewayException;
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show GatewayException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../desktop/dsh_presence.dart' show dshPresenceProvider;
+import '../desktop/kh_presence.dart' show dshPresenceProvider;
 import '../l10n/l10n.dart';
 import '../remote/computer/computer_link.dart';
 import '../remote/computer/computer_road.dart';
@@ -98,7 +98,7 @@ class LocalConnectionController extends AsyncNotifier<HostConnection?> {
       } else if (mux?.state == DshConnectionState.reconnecting) {
         // Back on screen (after a phone task, say) while the link waits out a
         // backoff of up to 10 s: try now, on the same client, so the chat and
-        // her room just catch up instead of sitting on 「重新连接中」.
+        // the chat just catch up instead of sitting on 「重新连接中」.
         mux!.reconnect();
       }
     });

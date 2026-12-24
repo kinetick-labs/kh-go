@@ -1,5 +1,5 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/chat/widgets/notice_row.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/chat/widgets/notice_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

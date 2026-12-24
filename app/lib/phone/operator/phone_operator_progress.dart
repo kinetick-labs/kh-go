@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show MuxGeneration;
+import 'package:kh_client/kh_client.dart' show MuxGeneration;
 
 import 'phone_operator_loop.dart';
 

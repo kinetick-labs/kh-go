@@ -156,7 +156,7 @@ class Elf(unittest.TestCase):
 
     def audit(self, folder):
         problems, report = hap_libs.audit(folder / 'set', SDK)
-        return [item for item in problems if item != 'The set needs libdsh_host.so and libnode.so'], report
+        return [item for item in problems if item != 'The set needs libkh_host.so and libnode.so'], report
 
     def test_an_oh_build_passes_the_native_set_audit(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -345,10 +345,10 @@ class DartSshTransport implements SshTransport, RemoteBootstrapShell, RemotePlat
     // Each stream's frame follows all of that stream's script output,
     // including the log tail after an exited/timeout result.
     final trap =
-        r'_dsh_status=$?; trap - 0; '
-        'printf ${shQuote('\n$marker stdout %s\n')} "\$_dsh_status"; '
-        'printf ${shQuote('\n$marker stderr %s\n')} "\$_dsh_status" >&2; '
-        r'exit "$_dsh_status"';
+        r'_kh_status=$?; trap - 0; '
+        'printf ${shQuote('\n$marker stdout %s\n')} "\$_kh_status"; '
+        'printf ${shQuote('\n$marker stderr %s\n')} "\$_kh_status" >&2; '
+        r'exit "$_kh_status"';
     // Keep any login-profile EXIT handler outside this script's trap.
     final wrapped = '(\ntrap ${shQuote(trap)} 0\n$script\n)';
     final windows = windowsHost;

@@ -82,7 +82,7 @@ def main():
     config = out / 'config.json'
     config.write_text(json.dumps({'version': 1, 'machine': 'riscv64', 'memory_size': 16, 'bios': str(out / 'bios.bin'),
                                  'cmdline': '', 'drive0': {'file': str(out / 'disk.raw')}, 'eth0': {'driver': 'user'}}) + '\n')
-    observer = out / 'observer.o'; library = out / 'libdsh_linux.so'
+    observer = out / 'observer.o'; library = out / 'libkh_linux.so'
     run('compile-observer', [args.cc, '-std=c11', '-O2', '-fPIC', '-D_GNU_SOURCE', '-Wall', '-Wextra', '-Werror',
                             '-I', args.node_headers.resolve(), '-c', HERE / 'select-observer.c', '-o', observer]).check_returncode()
     run('link-observer', [args.cc, '-shared', '-Wl,-z,nodelete',

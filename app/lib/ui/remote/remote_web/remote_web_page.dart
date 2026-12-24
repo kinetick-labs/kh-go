@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_remote/dsh_remote.dart'
+import 'package:kh_remote/kh_remote.dart'
     show
         DshConnectionState,
         RemoteConnectionState,
@@ -27,7 +27,7 @@ import '../../web/web_view_guard.dart';
 import 'remote_web_error.dart';
 
 /// A DSH Remote Host's DSH Web through the Remote tunnel: what 网页版 opens
-/// (dsh_web_launcher.dart) while the active host is a DSH Remote host.
+/// (kh_web_launcher.dart) while the active host is a DSH Remote host.
 ///
 /// One open, one original Noise session, one lease. No external browser,
 /// JavaScript bridge or credential injection: the tunnel's TLS ends at the

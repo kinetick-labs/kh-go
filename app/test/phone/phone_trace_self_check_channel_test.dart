@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsh_app/phone/trace/phone_trace_channel.dart';
-import 'package:dsh_app/phone/trace/phone_trace_self_check_commands.dart';
+import 'package:kh_app/phone/trace/phone_trace_channel.dart';
+import 'package:kh_app/phone/trace/phone_trace_self_check_commands.dart';
 
 import 'phone_trace_self_check_test.dart' show report;
 

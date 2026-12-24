@@ -5,13 +5,13 @@ import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
-/// The agent host this app carries (the `dsh_agent_host` asset package) and
+/// The agent host this app carries (the `kh_agent_host` asset package) and
 /// installs on a computer. [hash] names its content the way the host names its
 /// own (runtime/agent-host/lib/service/install.js).
 class AgentHostPackage {
   AgentHostPackage({required this.id, required this.files}) : hash = _hashOf(files);
 
-  static const _prefix = 'packages/dsh_agent_host/';
+  static const _prefix = 'packages/kh_agent_host/';
 
   static Future<AgentHostPackage> load(AssetBundle bundle, {required String id}) async {
     final assets = (await AssetManifest.loadFromAssetBundle(bundle)).listAssets().where((a) => a.startsWith(_prefix));

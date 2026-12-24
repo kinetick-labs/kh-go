@@ -70,21 +70,11 @@
 
 <br>
 
-<h3 align="center">伙伴小屋、门廊和鲸屿</h3>
+<h3 align="center">鲸屿</h3>
 
 <p align="center">
-  全屏 Live2D 空间，记忆留在手机本地。平时闲聊，干活时也能直接让她帮你在蜂巢里拉人处理，做完再叫你。<br>
-  去<b>门廊</b>串门收发手账明信片、领一座自己的 3D <b>鲸屿</b>；用不上的功能随时在<b>精简模式</b>里关掉就行。
+  在关于页领取一座自己的 3D <b>鲸屿</b>；用不上的功能随时在<b>精简模式</b>里关掉就行。
 </p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-zh-dark.webp">
-    <img src="docs/assets/f-companion-zh-light.webp" width="100%" alt="门廊明信片、Live2D 伙伴小屋与蜂巢任务卡、3D 鲸屿盒庭">
-  </picture>
-</p>
-
-<br>
 
 <h3 align="center">主题配色和桌宠</h3>
 
@@ -133,7 +123,7 @@
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - **iOS**（macOS + Xcode）：先跑 `tooling/ios/prepare-engine.sh`，再到 `app/` 下构建（[app/ios/README.md](app/ios/README.md)）。
@@ -148,7 +138,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 - **是 DeepSeek 官方出的吗？收费吗？** 不是。KH Go 是免费开源的社区客户端，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 开发；模型请求直连你自己配的提供方，按提供方计费。
 - **一定要装本机引擎吗？** 不用。可以直接通过 SSH、DSH Remote 或 Windows 桌面端局域网网关连电脑；电脑没装 DSH 也能经 SSH 直接部署独立 Agent 主机。
-- **用不上伙伴小屋、酒馆或桌宠怎么办？** 去 **设置 › 界面 › 精简模式** 按项关掉就行，本地数据和记忆不会丢，想用再开。
+- **用不上酒馆或桌宠怎么办？** 去 **设置 › 界面 › 精简模式** 按项关掉就行，本地数据和记忆不会丢，想用再开。
 - **隐私和统计怎么处理？** 模型请求只发给你自己配的提供方。匿名聚合统计可以在 **设置 › 隐私与分享** 随时关掉（鸿蒙默认关闭不上报），绝不含对话、提示词、密钥或文件。更多看[常见问题](docs/guide/zh/11-faq.md)。
 
 </details>

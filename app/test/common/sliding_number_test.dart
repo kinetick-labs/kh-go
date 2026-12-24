@@ -1,5 +1,5 @@
-import 'package:dsh_app/ui/common/edge_fade.dart';
-import 'package:dsh_app/ui/common/sliding_number.dart';
+import 'package:kh_app/ui/common/edge_fade.dart';
+import 'package:kh_app/ui/common/sliding_number.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

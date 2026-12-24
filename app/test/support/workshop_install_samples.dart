@@ -131,11 +131,10 @@ Future<WorkshopInstallSample> installCancelledButCommitted() => _installFinished
 /// This uses the REAL repository preflight with an old selected entry. The
 /// fresh catalog no longer contains that entry. _current rejects before any
 /// downloader/filesystem work, rather than a fake inventing the rejection.
-Future<WorkshopInstallSample> _installOldSelection({required bool companionDisabled}) async {
-  final entry = workshopSampleEntry(kind: companionDisabled ? 'companion' : 'pet');
+Future<WorkshopInstallSample> installWithdrawnAfterSelection() async {
+  final entry = workshopSampleEntry(kind: 'pet');
   final old = workshopSampleInstalled(kind: entry.metadata.kind);
-  final client = StateClient()..network = _sampleCatalog(entries: [],
-    companion: !companionDisabled, withdrawn: companionDisabled ? [] : [old]);
+  final client = StateClient()..network = _sampleCatalog(entries: [], withdrawn: [old]);
   final harness = _LocalSample(client: client);
   final realRepository = WorkshopRepository(client: client, packages: harness.packages,
     downloadDirectory: harness.repository.downloadDirectory, appVersion: '2.0.0', freeBytes: () async => null);
@@ -151,9 +150,6 @@ Future<WorkshopInstallSample> _installOldSelection({required bool companionDisab
     return _readInstall(harness, entry);
   } finally { harness.dispose(); }
 }
-
-Future<WorkshopInstallSample> installWithdrawnAfterSelection() => _installOldSelection(companionDisabled: false);
-Future<WorkshopInstallSample> installCompanionDisabledAfterSelection() => _installOldSelection(companionDisabled: true);
 
 Future<WorkshopInstallSample> detailOtherItemDownloading() async {
   final installing = workshopSampleEntry(), displayed = workshopSampleEntry(id: 'evening-fox', text: WorkshopSampleText.english);

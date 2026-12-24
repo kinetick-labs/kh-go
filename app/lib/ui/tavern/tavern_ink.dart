@@ -3,7 +3,7 @@
 // colour of its own; the narration stays the page's text. A few sets to pick
 // from in 酒馆设置; 素 leaves the text as the app draws it.
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gpt_markdown/gpt_markdown.dart' show InlinePattern;
@@ -11,7 +11,7 @@ import 'package:gpt_markdown/gpt_markdown.dart' show InlinePattern;
 import '../../l10n/l10n.dart';
 import '../../tavern/tavern_settings.dart';
 import '../../tavern/tavern_st_theme.dart';
-import '../chat/dsh_ui/dsh_ui_model.dart' show dshUiReadableColor;
+import '../chat/kh_ui/kh_ui_model.dart' show dshUiReadableColor;
 
 /// The colours for one set and brightness; null leaves that part as it is.
 @immutable

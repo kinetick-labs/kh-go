@@ -2,13 +2,13 @@
 // `test/flutter_test_config.dart` when a file has a process to itself, and
 // again before each file of a bundle (`support/bundle.dart`).
 
-import 'package:dsh_app/desktop/platform.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/performance/performance_state.dart';
-import 'package:dsh_app/pets/pet_sheets.dart';
-import 'package:dsh_app/state/locale_state.dart';
-import 'package:dsh_app/ui/chat/empty_actions.dart' show tipStart;
-import 'package:dsh_app/ui_config/ui_config_state.dart';
+import 'package:kh_app/desktop/platform.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/performance/performance_state.dart';
+import 'package:kh_app/pets/pet_sheets.dart';
+import 'package:kh_app/state/locale_state.dart';
+import 'package:kh_app/ui/chat/empty_actions.dart' show tipStart;
+import 'package:kh_app/ui_config/ui_config_state.dart';
 
 import 'english_preview.dart';
 import 'quiet_performance.dart';

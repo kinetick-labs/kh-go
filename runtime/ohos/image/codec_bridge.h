@@ -155,7 +155,7 @@ typedef struct {
 
 /* Exactly one definition at link time. Host fake and production backend
  * must never be linked into the same addon. No runtime backend/env selector. */
-const DshImageBackend* dsh_image_codec_backend_v1(void);
+const DshImageBackend* kh_image_codec_backend_v1(void);
 
 #ifdef __cplusplus
 }

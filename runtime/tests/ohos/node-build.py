@@ -42,7 +42,7 @@ def suffix(filename, target, host):
 
 def preprocess(text, flags):
     # Headers stay inert text for this branch comparison, not replaced with fake SDK declarations.
-    text = '\n'.join('dsh_include ' + line if line.lstrip().startswith('#include') else line
+    text = '\n'.join('kh_include ' + line if line.lstrip().startswith('#include') else line
                       for line in text.splitlines())
     result = subprocess.run([args.cxx, '-E', '-P', '-x', 'c++', '-DV8_ENABLE_WEBASSEMBLY=1', *flags, '-'], input=text,
                             capture_output=True, text=True, check=True)

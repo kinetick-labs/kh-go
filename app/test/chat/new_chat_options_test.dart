@@ -5,16 +5,16 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/models_state.dart' show pendingModelProvider;
-import 'package:dsh_app/state/new_chat_modes.dart';
-import 'package:dsh_app/state/features_state.dart' show PermissionOption, PermissionState, agentPresetsProvider;
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/empty_actions.dart';
-import 'package:dsh_app/ui/chat/model_sheet.dart' show ModelChip;
-import 'package:dsh_app/ui/chat/new_chat_options.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/models_state.dart' show pendingModelProvider;
+import 'package:kh_app/state/new_chat_modes.dart';
+import 'package:kh_app/state/features_state.dart' show PermissionOption, PermissionState, agentPresetsProvider;
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/empty_actions.dart';
+import 'package:kh_app/ui/chat/model_sheet.dart' show ModelChip;
+import 'package:kh_app/ui/chat/new_chat_options.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,11 +26,11 @@ import 'support/harness.dart';
 /// A Host with three presets (one hidden from new chats) and three
 /// permission presets; commands succeed unless [failPermission] says not.
 class _Host {
-  _Host({bool companionDefault = false, bool defaultGone = false})
+  _Host({bool hiddenDefault = false, bool defaultGone = false})
     : presets = [
-        {'id': 'standard', 'isDefault': !companionDefault && !defaultGone},
+        {'id': 'standard', 'isDefault': !hiddenDefault && !defaultGone},
         {'id': 'minimal'},
-        {'id': 'dsh-go-companion-full', 'name': 'Companion', 'isDefault': companionDefault},
+        {'id': 'dsh-go-diagnostics', 'name': 'Diagnostics', 'isDefault': hiddenDefault},
       ];
 
   /// What `agentPresets/list` answers (a test may change it).
@@ -96,7 +96,7 @@ void main() {
     tipStart = (_) => 0;
   });
 
-  testWidgets('chips name the Host defaults; companion preset is not offered', (tester) async {
+  testWidgets('chips name the Host defaults; hidden diagnostics preset is not offered', (tester) async {
     final host = _Host();
     await _pump(tester, ChatHarness(newChatCatalogs: true), host);
     expect(tester.takeException(), isNull);
@@ -108,7 +108,7 @@ void main() {
     await pumpFrames(tester, 6);
     expect(find.text('这次对话的预设'), findsOneWidget);
     expect(find.text('极简模式'), findsOneWidget);
-    expect(find.text('Companion'), findsNothing);
+    expect(find.text('Diagnostics'), findsNothing);
   });
 
   testWidgets('a pick holds until the first send, which applies it before the prompt', (tester) async {
@@ -244,8 +244,8 @@ void main() {
     expect(_container(tester).read(owedSetupsProvider), isEmpty, reason: 'settled once the Host confirmed it');
   });
 
-  testWidgets('a Host whose default is the hidden companion preset gets the offered default', (tester) async {
-    final host = _Host(companionDefault: true);
+  testWidgets('a Host whose default is a hidden preset gets the offered default', (tester) async {
+    final host = _Host(hiddenDefault: true);
     final harness = ChatHarness(created: 'fresh', newChatCatalogs: true);
     await _pump(tester, harness, host);
     expect(find.text('标准模式'), findsOneWidget);
@@ -312,14 +312,14 @@ void main() {
   test('what a new session gets: the pick while offered, the offered default over a hidden one', () {
     const standard = AgentPresetInfo(id: 'standard', isDefault: true);
     const minimal = AgentPresetInfo(id: 'minimal');
-    const companion = AgentPresetInfo(id: 'dsh-go-companion-full', isDefault: true);
+    const diagnostics = AgentPresetInfo(id: 'dsh-go-diagnostics', isDefault: true);
     const broken = AgentPresetInfo(id: 'broken', broken: 'missing');
     expect(newChatPresetToApply([standard, minimal], null), isNull);
     expect(newChatPresetToApply([standard, minimal], 'minimal'), 'minimal');
     expect(newChatPresetToApply([standard, minimal], 'gone'), isNull);
     expect(newChatPresetToApply([standard, broken], 'broken'), isNull);
     expect(newChatPresetToApply(null, 'minimal'), 'minimal', reason: 'nothing known to check against');
-    expect(newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal, companion], null), 'standard');
+    expect(newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal, diagnostics], null), 'standard');
     expect(
       newChatPresetToApply([const AgentPresetInfo(id: 'standard'), minimal], null),
       'standard',
@@ -346,7 +346,6 @@ void main() {
     expect(
       newChatPresets([
         a,
-        const AgentPresetInfo(id: 'dsh-go-companion-full'),
         const AgentPresetInfo(id: 'dsh-go-diagnostics'),
       ]).map((p) => p.id),
       ['a'],

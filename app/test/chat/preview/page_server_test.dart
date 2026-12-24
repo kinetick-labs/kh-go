@@ -4,8 +4,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/artifact_files.dart' show ArtifactError;
-import 'package:dsh_app/ui/chat/preview/page_server.dart';
+import 'package:kh_app/state/artifact_files.dart' show ArtifactError;
+import 'package:kh_app/ui/chat/preview/page_server.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

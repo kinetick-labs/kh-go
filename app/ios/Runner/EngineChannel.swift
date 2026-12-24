@@ -113,13 +113,13 @@ private final class NativeEngine {
       }
       return unsafeBitCast(found, to: type)
     }
-    guestConfig = try symbol("dsh_host_guest_config", as: GuestConfig.self)
-    start = try symbol("dsh_host_start", as: Start.self)
-    stopEngine = try symbol("dsh_host_stop", as: Stop.self)
-    observeLifecycle = try symbol("dsh_host_set_lifecycle", as: ObserveLifecycle.self)
-    state = try symbol("dsh_host_state", as: Text.self)
-    drain = try symbol("dsh_host_drain", as: Text.self)
-    free = try symbol("dsh_host_free", as: Free.self)
+    guestConfig = try symbol("kh_host_guest_config", as: GuestConfig.self)
+    start = try symbol("kh_host_start", as: Start.self)
+    stopEngine = try symbol("kh_host_stop", as: Stop.self)
+    observeLifecycle = try symbol("kh_host_set_lifecycle", as: ObserveLifecycle.self)
+    state = try symbol("kh_host_state", as: Text.self)
+    drain = try symbol("kh_host_drain", as: Text.self)
+    free = try symbol("kh_host_free", as: Free.self)
   }
 
   func begin(runtime: String, guest: String, home: String, cache: String, linuxDirectory: String,

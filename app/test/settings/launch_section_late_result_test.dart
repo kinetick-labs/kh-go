@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/launch/custom_launch.dart';
-import 'package:dsh_app/launch/launch_import.dart';
-import 'package:dsh_app/runtime/container_paths.dart';
-import 'package:dsh_app/state/app_icon_state.dart';
-import 'package:dsh_app/state/launch_screen_state.dart';
-import 'package:dsh_app/ui/settings/appearance/launch_screen_section.dart';
+import 'package:kh_app/launch/custom_launch.dart';
+import 'package:kh_app/launch/launch_import.dart';
+import 'package:kh_app/runtime/container_paths.dart';
+import 'package:kh_app/state/app_icon_state.dart';
+import 'package:kh_app/state/launch_screen_state.dart';
+import 'package:kh_app/ui/settings/appearance/launch_screen_section.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

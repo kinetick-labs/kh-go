@@ -104,11 +104,11 @@ void TestValidateNodeProgramPath() {
 }
 
 void TestDefaultBundledNodePath() {
-  CHECK(firewall::DefaultBundledNodePath(L"D:\\DSH Go\\dsh_go.exe") ==
+  CHECK(firewall::DefaultBundledNodePath(L"D:\\DSH Go\\kh_go.exe") ==
         L"D:\\DSH Go\\data\\node\\node.exe");
-  CHECK(firewall::DefaultBundledNodePath(L"D:/DSH Go/dsh_go.exe") ==
+  CHECK(firewall::DefaultBundledNodePath(L"D:/DSH Go/kh_go.exe") ==
         L"D:\\DSH Go\\data\\node\\node.exe");
-  CHECK(firewall::DefaultBundledNodePath(L"dsh_go.exe").empty());
+  CHECK(firewall::DefaultBundledNodePath(L"kh_go.exe").empty());
 }
 
 void TestQuoteWin32ArgRoundTrip() {
@@ -138,7 +138,7 @@ void TestHelperParamsAndNetshCommands() {
   // Helper parameters round-trip cleanly through CommandLineToArgvW.
   {
     std::wstring params = firewall::BuildHelperParameters(program);
-    auto argv = ParseCommandLine(L"\"C:\\DSH Go\\dsh_go.exe\" " + params);
+    auto argv = ParseCommandLine(L"\"C:\\DSH Go\\kh_go.exe\" " + params);
     CHECK(argv.size() == 3);
     if (argv.size() == 3) {
       CHECK(argv[1] == firewall::kHelperFlag);

@@ -102,7 +102,7 @@ def one(mode):
     (profile / 'cordis.patch.yml').write_text(json.dumps(patches))
     (profile / 'pnpm-lock.yaml').write_text("lockfileVersion: '9.0'\n# own baseline\n")
     env = {key: os.environ[key] for key in ['PATH', 'LANG', 'LC_ALL', 'TMPDIR'] if key in os.environ}
-    env.update({'TZ': 'Asia/Shanghai', 'DSH_HOME': str(home), 'DSH_TELEMETRY_DISABLED': '1', 'TREE_FIXTURE_PREFIX': str(prefix), 'TREE_FIXTURE_PORT': str(a.port), 'TREE_FIXTURE_PM': str(here / 'package-manager.mjs'), 'TREE_FIXTURE_CONTROL': str(control), 'TREE_FIXTURE_CASE': mode, 'TREE_FIXTURE_MANAGER_SHA': manager_hash})
+    env.update({'TZ': 'Europe/Paris', 'DSH_HOME': str(home), 'DSH_TELEMETRY_DISABLED': '1', 'TREE_FIXTURE_PREFIX': str(prefix), 'TREE_FIXTURE_PORT': str(a.port), 'TREE_FIXTURE_PM': str(here / 'package-manager.mjs'), 'TREE_FIXTURE_CONTROL': str(control), 'TREE_FIXTURE_CASE': mode, 'TREE_FIXTURE_MANAGER_SHA': manager_hash})
     host = None
     handle = None
     child = None

@@ -1,8 +1,8 @@
 // Portions derived from Libraries.dev Distortion waves (https://github.com/Jakubantalik/Libraries.dev), MIT, Copyright (c) 2026 Jakub Antalik. See THIRD_PARTY_NOTICES.md.
 
-import 'package:dsh_app/ui/fx/waves/distortion_wave.dart';
-import 'package:dsh_app/ui/fx/waves/wave_front.dart';
-import 'package:dsh_app/ui/fx/waves/wave_stage.dart';
+import 'package:kh_app/ui/fx/waves/distortion_wave.dart';
+import 'package:kh_app/ui/fx/waves/wave_front.dart';
+import 'package:kh_app/ui/fx/waves/wave_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -178,18 +178,18 @@ void main() {
       ),
     );
     final route = DistortionWaveRoute<void>(
-      builder: (_) => screen('companion', Colors.indigo),
+      builder: (_) => screen('tavern', Colors.indigo),
       source: const Rect.fromLTWH(20, 500, 760, 58),
-      settings: const RouteSettings(name: 'mode:companion'),
+      settings: const RouteSettings(name: 'mode:tavern'),
     );
     navigator.push(route);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // Still gathering: the new page isn't on screen yet, and takes no touches.
-    expect(find.text('companion').hitTestable(), findsNothing);
+    expect(find.text('tavern').hitTestable(), findsNothing);
     await tester.pump(seconds(1.4));
     // The front has crossed: the page takes touches while its edges clear.
-    expect(find.text('companion').hitTestable(), findsOneWidget);
+    expect(find.text('tavern').hitTestable(), findsOneWidget);
     expect(route.animation!.isCompleted, isFalse);
     await tester.pumpAndSettle();
     expect(find.text('home'), findsNothing);
@@ -200,7 +200,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('home'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('companion'), findsNothing);
+    expect(find.text('tavern'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

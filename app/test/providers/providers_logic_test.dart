@@ -5,11 +5,11 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:dsh_app/phone/operator/phone_operator_credentials.dart';
-import 'package:dsh_app/state/provider_keys.dart';
-import 'package:dsh_app/state/providers_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/phone/operator/phone_operator_credentials.dart';
+import 'package:kh_app/state/provider_keys.dart';
+import 'package:kh_app/state/providers_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

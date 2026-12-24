@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/whale_island/whale_island_preview_cache.dart';
+import 'package:kh_app/whale_island/whale_island_preview_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Minimal valid 1x1 lossless WebP payload (RIFF....WEBP).

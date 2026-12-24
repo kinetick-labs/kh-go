@@ -3,19 +3,17 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Rect, Size;
 
-import 'package:dsh_app/companion/companion_float.dart' show companionFloatStoreProvider;
-import 'package:dsh_app/companion/companion_pack.dart';
-import 'package:dsh_app/pets/pet_library.dart';
-import 'package:dsh_app/pets/pet_pack.dart';
-import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/state/workshop_preferences.dart';
-import 'package:dsh_app/state/workshop_publication.dart';
-import 'package:dsh_app/state/workshop_publish_sources.dart';
-import 'package:dsh_app/themes/theme_library.dart';
-import 'package:dsh_app/themes/theme_pack.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_preview.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/pet_library.dart';
+import 'package:kh_app/pets/pet_pack.dart';
+import 'package:kh_app/state/workshop_dependencies.dart';
+import 'package:kh_app/state/workshop_preferences.dart';
+import 'package:kh_app/state/workshop_publication.dart';
+import 'package:kh_app/state/workshop_publish_sources.dart';
+import 'package:kh_app/themes/theme_library.dart';
+import 'package:kh_app/themes/theme_pack.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_preview.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,21 +37,11 @@ class _Pets extends PetLibrary {
   }
 }
 
-class _Companion extends CompanionPackStore {
-  _Companion() : super(Directory('unused-source-companion'));
-  bool available = true;
-  @override
-  Future<bool> installed() async => available;
-  @override
-  Future<CompanionCharacter> character() async => const CompanionCharacter(name: 'Private nickname',
-    author: 'Model author', license: 'CC-BY-4.0', source: 'https://source.example/model');
-}
-
 class _Repository extends WorkshopRepository {
   _Repository() : super(client: StateClient(), packages: StatePackages(),
     downloadDirectory: Directory('unused-source-downloads'), appVersion: '1.0.0');
   bool fail = false;
-  String? selected, name, persona;
+  String? selected;
   WorkshopPreviewInput? preview;
   Future<WorkshopPreparedUpload> _write(File destination, WorkshopPublication publication) async {
     await destination.writeAsBytes([1, 2, 3, 4]);
@@ -69,11 +57,9 @@ class _Repository extends WorkshopRepository {
     return _write(destination, publication);
   }
   @override
-  Future<WorkshopPreparedUpload> prepareCompanion(CompanionPackStore store, File destination,
-    WorkshopPublication publication, {String? name, String? persona, WorkshopPreviewInput? preview}) async {
-    selected = 'companion';
-    this.name = name;
-    this.persona = persona;
+  Future<WorkshopPreparedUpload> prepareTheme(ThemeLibrary library, String localId, File destination,
+    WorkshopPublication publication, {WorkshopPreviewInput? preview}) async {
+    selected = localId;
     this.preview = preview;
     return _write(destination, publication);
   }
@@ -113,7 +99,6 @@ void main() {
       workshopRepositoryProvider.overrideWith((ref) async => repository),
       workshopDirectoryProvider.overrideWithValue(() async => root),
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
       themeLibraryProvider.overrideWithValue(library),
     ]);
     const paths = MethodChannel('plugins.flutter.io/path_provider');
@@ -160,35 +145,35 @@ void main() {
     }
   });
 
-  test('source loader lists local public attribution without a companion nickname', () async {
+  test('source loader lists local public attribution', () async {
+    final root = await Directory.systemTemp.createTemp('workshop-source-list-');
+    addTearDown(() => root.delete(recursive: true));
     final container = ProviderContainer(overrides: [
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
+      themeLibraryProvider.overrideWithValue(ThemeLibrary(() async => Directory('${root.path}/themes'))),
     ]);
     try {
       final sources = await container.read(workshopSourcesLoaderProvider)();
-      expect(sources.values.map((source) => source.kind), ['pet', 'companion']);
+      expect(sources.values.map((source) => source.kind), ['pet']);
       expect(sources.values.first.localId, 'user-cat');
-      expect(sources.values.last.name, isNull);
-      expect(sources.values.last.author, 'Model author');
       expect(sources.issues, isEmpty);
     } finally { container.dispose(); }
   });
 
   test('one source failure keeps the other source and stable issue code', () async {
+    final root = await Directory.systemTemp.createTemp('workshop-source-fail-');
+    addTearDown(() => root.delete(recursive: true));
     final pets = _Pets()..fail = true;
-    final companion = _Companion();
+    final themes = ThemeLibrary(() async => Directory('${root.path}/themes'));
+    await themes.saveCustom(ThemePack.parse({'schema': 1, 'id': 'paper-ink', 'name': 'Paper'}));
     final container = ProviderContainer(overrides: [
       petLibraryProvider.overrideWithValue(pets),
-      companionFloatStoreProvider.overrideWithValue(() async => companion),
+      themeLibraryProvider.overrideWithValue(themes),
     ]);
     try {
       final sources = await container.read(workshopSourcesLoaderProvider)();
-      expect(sources.values.single.kind, 'companion');
+      expect(sources.values.single.kind, 'theme');
       expect(sources.issues['pet']?.code, 'workshop_storage');
-      companion.available = false;
-      expect((await container.read(workshopSourcesLoaderProvider)()).issues['companion']?.code,
-        'workshop_companion_unavailable');
     } finally { container.dispose(); }
   });
 
@@ -242,12 +227,12 @@ void main() {
     try {
       await stateSignal(entered, pending);
       choice.select(() async => WorkshopPublishSources(values: const [
-        WorkshopPublishSource(kind: 'companion', localId: 'companion'),
+        WorkshopPublishSource(kind: 'theme', localId: 'theme-1'),
       ]));
-      expect((await _ready(container)).values.single.kind, 'companion');
+      expect((await _ready(container)).values.single.kind, 'theme');
       gate.complete(WorkshopPublishSources(values: [_source]));
       await pending;
-      expect(container.read(workshopPublishSourcesProvider).values.single.kind, 'companion');
+      expect(container.read(workshopPublishSourcesProvider).values.single.kind, 'theme');
     } finally {
       if (!gate.isCompleted) gate.complete(WorkshopPublishSources());
       await settled;
@@ -262,7 +247,6 @@ void main() {
       workshopRepositoryProvider.overrideWith((ref) async => repository),
       workshopDirectoryProvider.overrideWithValue(() async => root),
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
     ]);
     try {
       final sibling = File('${root.path}/keep.txt')..writeAsStringSync('keep');
@@ -282,45 +266,21 @@ void main() {
     }
   });
 
-  test('companion preparation omits private name and persona arguments', () async {
-    final root = await Directory.systemTemp.createTemp('workshop-companion-prepare-test-');
-    final repository = _Repository();
-    final container = ProviderContainer(overrides: [
-      workshopRepositoryProvider.overrideWith((ref) async => repository),
-      workshopDirectoryProvider.overrideWithValue(() async => root),
-      petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
-    ]);
-    try {
-      final draft = await container.read(workshopPrepareDraftProvider)(
-        const WorkshopPublishSource(kind: 'companion', localId: 'companion', name: 'Private nickname'),
-        _input().publication('companion'));
-      expect(repository.selected, 'companion');
-      expect(repository.name, isNull);
-      expect(repository.persona, isNull);
-      expect(repository.preview, isNull);
-      await draft.dispose();
-    } finally { container.dispose(); await root.delete(recursive: true); }
-  });
-
-  test('explicit companion PNG and mode reach the same preparation call', () async {
+  test('explicit theme PNG and mode reach the same preparation call', () async {
     final root = await Directory.systemTemp.createTemp('workshop-preview-source-test-');
     final repository = _Repository();
     final container = ProviderContainer(overrides: [
       workshopRepositoryProvider.overrideWith((ref) async => repository),
       workshopDirectoryProvider.overrideWithValue(() async => root),
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
     ]);
     try {
-      final preview = WorkshopPreviewInput.companionPng(workshopPng(2, 1));
-      final source = const WorkshopPublishSource(kind: 'companion', localId: 'companion').withPreview(preview);
+      final preview = WorkshopPreviewInput.themePng(workshopPng(2, 1));
+      final source = const WorkshopPublishSource(kind: 'theme', localId: 'theme-1').withPreview(preview);
       final draft = await container.read(workshopPrepareDraftProvider)(source,
-        _input().publication('companion', previewSource: source.previewSource));
+        _input().publication('theme', previewSource: source.previewSource));
       expect(repository.preview, same(preview));
-      expect(draft.upload.metadata.previewSource, 'companion-preview');
-      expect(repository.name, isNull);
-      expect(repository.persona, isNull);
+      expect(draft.upload.metadata.previewSource, 'theme-preview');
       await draft.dispose();
     } finally { container.dispose(); await root.delete(recursive: true); }
   });
@@ -335,15 +295,14 @@ void main() {
         throw StateError('A mismatched source must not request storage');
       }),
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
     ]);
     try {
       final prepare = container.read(workshopPrepareDraftProvider);
       await expectLater(prepare(_source.withPreview(const WorkshopPreviewInput.petIdle()), _input().publication('pet')),
         throwsA(isA<WorkshopException>().having((error) => error.code, 'code', 'workshop_bad_metadata')));
-      final wrongKind = const WorkshopPublishSource(kind: 'companion', localId: 'companion',
+      final wrongKind = const WorkshopPublishSource(kind: 'theme', localId: 'theme-1',
         preview: WorkshopPreviewInput.petIdle());
-      await expectLater(prepare(wrongKind, _input().publication('companion')),
+      await expectLater(prepare(wrongKind, _input().publication('theme')),
         throwsA(isA<WorkshopException>().having((error) => error.code, 'code', 'workshop_bad_metadata')));
       expect(repository.selected, isNull);
       expect(directoryReads, 0);
@@ -357,7 +316,6 @@ void main() {
       workshopRepositoryProvider.overrideWith((ref) async => repository),
       workshopDirectoryProvider.overrideWithValue(() async => root),
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
     ]);
     try {
       await expectLater(container.read(workshopPrepareDraftProvider)(_source, _input().publication('pet')),
@@ -450,7 +408,6 @@ void main() {
     messenger.setMockMethodCallHandler(paths, (call) async => root.path);
     final container = ProviderContainer(overrides: [
       petLibraryProvider.overrideWithValue(_Pets()),
-      companionFloatStoreProvider.overrideWithValue(() async => _Companion()),
       themeLibraryProvider.overrideWithValue(library),
     ]);
     try {

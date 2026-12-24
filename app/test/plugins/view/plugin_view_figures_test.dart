@@ -7,12 +7,12 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_blocks.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_model.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_plugin_figures.dart';
-import 'package:dsh_app/ui/chat/media/media_viewer.dart';
-import 'package:dsh_app/ui/chat/widgets/image_actions.dart' show GallerySaveButton;
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_blocks.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_model.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_plugin_figures.dart';
+import 'package:kh_app/ui/chat/media/media_viewer.dart';
+import 'package:kh_app/ui/chat/widgets/image_actions.dart' show GallerySaveButton;
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

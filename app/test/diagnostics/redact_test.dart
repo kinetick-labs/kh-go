@@ -2,7 +2,7 @@
 // `redactDiagnostics` (launch tokens as the engine log masks them, API-key
 // shapes, Bearer credentials, secret-named assignments).
 
-import 'package:dsh_app/diagnostics/redact.dart';
+import 'package:kh_app/diagnostics/redact.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _sk = 'sk-4c1f0e7b9a2d4e6f8a1b3c5d7e9fa3f9';
@@ -72,7 +72,7 @@ void main() {
 
     test('passwords, cookies and authorization of any length', () {
       expect(redactDiagnostics('password=hunter2'), 'password=•••');
-      expect(redactDiagnostics('Cookie: dsh_session=s%3Aabc.def; Path=/'), 'Cookie: •••');
+      expect(redactDiagnostics('Cookie: kh_session=s%3Aabc.def; Path=/'), 'Cookie: •••');
       expect(redactDiagnostics('Authorization: Bearer abcdef123456'), 'Authorization: Bearer •••');
       expect(redactDiagnostics('authorization: Basic dXNlcjpwYXNz'), 'authorization: Basic •••');
     });

@@ -5,12 +5,12 @@
 // A tap on a message opens one quiet line with its time, one message at a
 // time.
 
-import 'package:dsh_app/state/chat_reveal.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/features/feature_format.dart' show formatWhen;
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/chat_reveal.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/features/feature_format.dart' show formatWhen;
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

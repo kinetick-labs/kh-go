@@ -26,16 +26,16 @@ function startWorker(data) {
 }
 let detail;
 if (scenario === 'main') {
-  assert.equal(missing('dsh_m6_main'), true);
-  bootstrap.registerModern('dsh_m6_main');
-  const binding = process._linkedBinding('dsh_m6_main');
+  assert.equal(missing('kh_m6_main'), true);
+  bootstrap.registerModern('kh_m6_main');
+  const binding = process._linkedBinding('kh_m6_main');
   assert.equal(binding.registration, 'public-AddLinkedBinding');
   assert.equal(typeof binding.initializationSerial, 'number');
   detail = { before: 'missing', after: binding.registration, serial: binding.initializationSerial };
 } else if (scenario === 'inherit') {
-  bootstrap.registerModern('dsh_m6_main');
-  const main = process._linkedBinding('dsh_m6_main');
-  const child = startWorker({ scenario: 'read', name: 'dsh_m6_main' });
+  bootstrap.registerModern('kh_m6_main');
+  const main = process._linkedBinding('kh_m6_main');
+  const child = startWorker({ scenario: 'read', name: 'kh_m6_main' });
   const result = await child.next(); await child.exited;
   assert.equal(result.registration, main.registration);
   assert.notEqual(result.serial, main.initializationSerial);
@@ -44,35 +44,35 @@ if (scenario === 'main') {
 } else if (scenario === 'late-parent') {
   const child = startWorker({ scenario: 'late' });
   assert.deepEqual(await child.next(), { before: 'missing' });
-  bootstrap.registerModern('dsh_m6_late');
+  bootstrap.registerModern('kh_m6_late');
   const result = child.next(); child.worker.postMessage('retry');
   detail = await result; await child.exited;
   assert.equal(detail.after, 'public-AddLinkedBinding');
 } else if (scenario === 'worker-local') {
-  assert.equal(missing('dsh_m6_worker'), true);
+  assert.equal(missing('kh_m6_worker'), true);
   const child = startWorker({ scenario: 'local' });
   detail = await child.next();
-  assert.equal(missing('dsh_m6_worker'), true);
+  assert.equal(missing('kh_m6_worker'), true);
   detail.mainMissingWhileWorkerAlive = true;
   const done = child.next(); child.worker.postMessage('finish');
   assert.deepEqual(await done, { complete: true }); await child.exited;
   assert.equal(detail.local, 'public-AddLinkedBinding');
   assert.equal(detail.nested.registration, 'public-AddLinkedBinding');
   assert.notEqual(detail.serial, detail.nested.serial);
-  assert.equal(missing('dsh_m6_worker'), true);
+  assert.equal(missing('kh_m6_worker'), true);
   detail.mainStillMissing = true;
 } else if (scenario === 'legacy-late') {
-  assert.equal(missing('dsh_m6_legacy_late'), true);
+  assert.equal(missing('kh_m6_legacy_late'), true);
   bootstrap.registerLegacyLate();
-  assert.equal(missing('dsh_m6_legacy_late'), true);
-  const child = startWorker({ scenario: 'missing', name: 'dsh_m6_legacy_late' });
+  assert.equal(missing('kh_m6_legacy_late'), true);
+  const child = startWorker({ scenario: 'missing', name: 'kh_m6_legacy_late' });
   const result = await child.next(); await child.exited;
   assert.equal(result.missing, true);
   detail = { kLinkedPassed: true, mainAfter: 'missing', worker: result };
 } else if (scenario === 'publication') {
-  assert.equal(missing('dsh_ohos_publication'), true);
-  bootstrap.registerModern('dsh_ohos_publication');
-  const binding = process._linkedBinding('dsh_ohos_publication');
+  assert.equal(missing('kh_ohos_publication'), true);
+  bootstrap.registerModern('kh_ohos_publication');
+  const binding = process._linkedBinding('kh_ohos_publication');
   const root = await mkdtemp(join(tmpdir(), 'dsh-m6-binding-'));
   let handle;
   try {

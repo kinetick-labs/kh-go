@@ -30,7 +30,7 @@ test('a suspended launch executes the real preload without loading the addon', a
       let loads = 0;
       process.dlopen = () => { loads++; throw new Error('must not load guest'); };
       process._linkedBinding = name => {
-        assert.equal(name, 'dsh_ios_guest_config');
+        assert.equal(name, 'kh_ios_guest_config');
         return { read: () => JSON.stringify(snapshot) };
       };
       ${preload}

@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { createAtomicPublisher } from '../../ohos/publication/atomic.mjs';
 import { openOwnershipLedger } from '../../ohos/publication/ledger.mjs';
 
-const native = process._linkedBinding('dsh_ohos_publication');
+const native = process._linkedBinding('kh_ohos_publication');
 const denyLink = async () => { throw Object.assign(new Error('link denied by fixture'), { code: 'EACCES' }); };
 const io = { ...fs, link: denyLink };
 const missing = path => assert.rejects(fs.lstat(path), { code: 'ENOENT' });

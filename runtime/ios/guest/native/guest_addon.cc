@@ -25,14 +25,14 @@ extern "C" {
 
 namespace {
 struct CapturedClock {
-  dsh_activity_clock_v1 value{sizeof(dsh_activity_clock_v1), 1, nullptr, nullptr, nullptr};
+  kh_activity_clock_v1 value{sizeof(kh_activity_clock_v1), 1, nullptr, nullptr, nullptr};
   void *image = nullptr;
   ~CapturedClock() {
     if (value.context && value.release) value.release(value.context);
     if (image) dlclose(image);
   }
   int acquire() {
-    dsh_activity_clock_acquire_v1 get = nullptr;
+    kh_activity_clock_acquire_v1 get = nullptr;
 #ifdef __APPLE__
     Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(&locate), &info) || !info.dli_fname) return ENOSYS;
@@ -41,12 +41,12 @@ struct CapturedClock {
     const auto host = own.substr(0, own.size() - suffix.size()) + "/DshNodeHost.framework/DshNodeHost";
     image = dlopen(host.c_str(), RTLD_NOW | RTLD_LOCAL | RTLD_NOLOAD);
     if (!image) return ENOSYS;
-    get = reinterpret_cast<dsh_activity_clock_acquire_v1>(dlsym(image, "dsh_host_activity_clock_acquire_v1"));
+    get = reinterpret_cast<kh_activity_clock_acquire_v1>(dlsym(image, "kh_host_activity_clock_acquire_v1"));
     if (!get) return ENOSYS;
 #else
     // Linux kernel/standalone addon probes have no embedded Host. A test Host
     // may export this same fixed ABI; there is no JS-configurable pointer/path.
-    get = reinterpret_cast<dsh_activity_clock_acquire_v1>(dlsym(RTLD_DEFAULT, "dsh_host_activity_clock_acquire_v1"));
+    get = reinterpret_cast<kh_activity_clock_acquire_v1>(dlsym(RTLD_DEFAULT, "kh_host_activity_clock_acquire_v1"));
     if (!get) return 0;
     Dl_info info{};
     if (!dladdr(reinterpret_cast<void *>(get), &info) || !info.dli_fname) return ENOSYS;
@@ -109,7 +109,7 @@ struct Job {
   bool read_only = false, root_writable = false;
   uint64_t root_device = 0, root_inode = 0;
   int delivery_error = 0, error = 0;
-  dsh_guest_result result{-1, 0, 0};
+  kh_guest_result result{-1, 0, 0};
 };
 std::atomic<uint64_t> next_id{1};
 // At most one unsettled kernel exists. Intentionally retained until process exit;
@@ -208,7 +208,7 @@ void abandon(const std::shared_ptr<Job> &job, int error) {
     native_id = job->native_id;
     job->owner->changed.notify_all();
   }
-  if (native_id) dsh_guest_abandon(native_id); // Non-blocking request, never join.
+  if (native_id) kh_guest_abandon(native_id); // Non-blocking request, never join.
 }
 int output(void *context, int stream, uint64_t end, const void *bytes, size_t size) {
   auto *job = static_cast<Job *>(context);
@@ -240,10 +240,10 @@ void coordinate(std::shared_ptr<Job> job) {
   uint64_t native_id = 0;
   try {
     auto protected_paths = pointers(job->protected_paths);
-    dsh_guest_options options{job->root.c_str(), protected_paths.data(), job->protected_paths.size()};
+    kh_guest_options options{job->root.c_str(), protected_paths.data(), job->protected_paths.size()};
     bool stopped;
     { std::lock_guard<std::mutex> lock(o->mutex); stopped = job->abandoned || o->closed || job->cancel || job->kill; }
-    error = stopped ? ECANCELED : dsh_guest_initialize(&options);
+    error = stopped ? ECANCELED : kh_guest_initialize(&options);
     // Successful initialize permanently excludes the Swift install-change lease.
     // Check the approved installation generation after that gate, not before it.
     if (!error && job->root_writable) {
@@ -255,9 +255,9 @@ void coordinate(std::shared_ptr<Job> job) {
     }
     if (!error) {
       auto argv = pointers(job->argv), env = pointers(job->env);
-      dsh_guest_request request{argv.data(), job->argv.size(), env.data(), job->env.size(),
+      kh_guest_request request{argv.data(), job->argv.size(), env.data(), job->env.size(),
           job->cwd.c_str(), job->workspace.c_str(), job->temporary.c_str(), job->read_only ? 1 : 0};
-      error = dsh_guest_start_with_permissions(&request, output, job.get(), &native_id,
+      error = kh_guest_start_with_permissions(&request, output, job.get(), &native_id,
           job->root_writable ? 1 : 0,
           job->clock.value.now_ms, job->clock.value.context);
     }
@@ -276,15 +276,15 @@ void coordinate(std::shared_ptr<Job> job) {
   // A failed start borrows no callback context, but may have entered the
   // backend's permanent quarantine with partially constructed task/mounts.
   // Do not report those native resources as fully settled.
-  dsh_guest_result result{-1, dropped ? 1 : 0,
-      error && dsh_guest_status() != DSH_GUEST_QUARANTINED ? 1 : 0};
+  kh_guest_result result{-1, dropped ? 1 : 0,
+      error && kh_guest_status() != DSH_GUEST_QUARANTINED ? 1 : 0};
   if (!error) {
-    if (dropped) dsh_guest_abandon(native_id);
-    else if (killed) dsh_guest_kill(native_id);
-    else if (cancelled) dsh_guest_cancel(native_id);
-    if (stdin_closed) dsh_guest_stdin_close(native_id);
+    if (dropped) kh_guest_abandon(native_id);
+    else if (killed) kh_guest_kill(native_id);
+    else if (cancelled) kh_guest_cancel(native_id);
+    if (stdin_closed) kh_guest_stdin_close(native_id);
     // This is a cleanup budget after cancel/abandon, NOT a normal task deadline.
-    error = dsh_guest_wait(native_id, 2000, &result);
+    error = kh_guest_wait(native_id, 2000, &result);
     if (error || !result.resources_settled) {
       abandon(job, error ? error : EIO);
       // C still may borrow the output context. Keep it, without retaining JS.
@@ -356,7 +356,7 @@ void dispatch(uv_async_t *handle) {
   }
   bool finished = false;
   int error = 0;
-  dsh_guest_result result{};
+  kh_guest_result result{};
   {
     std::lock_guard<std::mutex> lock(o->mutex);
     if (job->done && !job->exit_sent) {
@@ -509,7 +509,7 @@ napi_value control(napi_env env, napi_callback_info info) {
       auto chunk = job->pending[stream - 1];
       if (!chunk || !chunk->delivered || chunk->acked || chunk->end != end ||
           chunk->start != job->confirmed[stream - 1] || job->abandoned) error = EINVAL;
-      else if (!(error = dsh_guest_ack(job->native_id, stream, end))) {
+      else if (!(error = kh_guest_ack(job->native_id, stream, end))) {
         chunk->acked = true;
         job->confirmed[stream - 1] = end;
         o->changed.notify_all();
@@ -524,7 +524,7 @@ napi_value control(napi_env env, napi_callback_info info) {
     { std::lock_guard<std::mutex> lock(o->mutex); native_id = job->native_id; }
     if (!native_id) return fail(env, EAGAIN, "guest task is starting");
     size_t written = 0;
-    error = dsh_guest_stdin_write(native_id, bytes, size, &written);
+    error = kh_guest_stdin_write(native_id, bytes, size, &written);
     if (!error) { napi_value value; napi_create_uint32(env, static_cast<uint32_t>(written), &value); return value; }
   } else if (entry->second == 6) {
     abandon(job, ECANCELED);
@@ -537,16 +537,16 @@ napi_value control(napi_env env, napi_callback_info info) {
       if (job->cancel || job->kill) o->changed.notify_all();
     }
     if (native_id) {
-      if (entry->second == 3) error = dsh_guest_stdin_close(native_id);
-      if (entry->second == 4) error = dsh_guest_cancel(native_id);
-      if (entry->second == 5) error = dsh_guest_kill(native_id);
+      if (entry->second == 3) error = kh_guest_stdin_close(native_id);
+      if (entry->second == 4) error = kh_guest_cancel(native_id);
+      if (entry->second == 5) error = kh_guest_kill(native_id);
     }
   }
   return error ? fail(env, error, "guest operation failed") : undefined(env);
 }
 napi_value status(napi_env env, napi_callback_info) {
   static const char *names[] = {"cold", "ready", "running", "quarantined"};
-  auto state = dsh_guest_status();
+  auto state = kh_guest_status();
   napi_value result, value;
   napi_create_object(env, &result);
   napi_create_string_utf8(env, names[static_cast<unsigned>(state) < 4 ? state : DSH_GUEST_QUARANTINED], NAPI_AUTO_LENGTH, &value);

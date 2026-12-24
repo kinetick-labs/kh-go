@@ -332,10 +332,10 @@
  #include "temu_embed.h"
 +#ifdef CONFIG_FS_GRANT
 +#include "fs_grant.h"
-+static FSDevice *dsh_fixed_grant;
++static FSDevice *kh_fixed_grant;
 +__attribute__((visibility("default"))) int temu_test_set_grant(FSDevice *fs) {
-+    if (dsh_fixed_grant) return -1;
-+    dsh_fixed_grant=fs; return 0;
++    if (kh_fixed_grant) return -1;
++    kh_fixed_grant=fs; return 0;
 +}
 +
 +#endif
@@ -349,9 +349,9 @@
      }
 +#ifdef CONFIG_FS_GRANT
 +    for(i = 0; i < p->fs_count; i++) {
-+        if (i != 0 || !dsh_fixed_grant || strcmp(p->tab_fs[i].filename, "dsh-ticket") || strcmp(p->tab_fs[i].tag, "dsh-workspace"))
++        if (i != 0 || !kh_fixed_grant || strcmp(p->tab_fs[i].filename, "dsh-ticket") || strcmp(p->tab_fs[i].tag, "dsh-workspace"))
 +            return TEMU_EMBED_UNRECOVERED_START_FAILURE;
-+        p->tab_fs[i].fs_dev=dsh_fixed_grant;
++        p->tab_fs[i].fs_dev=kh_fixed_grant;
 +    }
 +#else
      for(i = 0; i < p->fs_count; i++) {

@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/engine_settings_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/model_defaults_state.dart';
-import 'package:dsh_app/state/models_state.dart';
-import 'package:dsh_app/state/read_list_identity.dart';
-import 'package:dsh_app/ui/providers/new_chat_defaults_card.dart';
-import 'package:dsh_app/ui/providers/providers_page.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/engine_settings_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/model_defaults_state.dart';
+import 'package:kh_app/state/models_state.dart';
+import 'package:kh_app/state/read_list_identity.dart';
+import 'package:kh_app/ui/providers/new_chat_defaults_card.dart';
+import 'package:kh_app/ui/providers/providers_page.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';

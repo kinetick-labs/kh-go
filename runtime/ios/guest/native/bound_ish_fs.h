@@ -6,5 +6,5 @@
 // on success. Caller validates roots do not overlap .dsh/App state and chooses
 // strict/image constructor. Fixed projected guest UID/GID are supplied, never
 // copied from host ownership.
-int dsh_bound_mount(const char *point, dsh_root *root, uid_t_ uid, uid_t_ gid);
+int kh_bound_mount(const char *point, kh_root *root, uid_t_ uid, uid_t_ gid);
 #endif

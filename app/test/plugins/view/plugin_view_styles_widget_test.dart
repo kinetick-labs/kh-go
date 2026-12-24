@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_plugin_styles.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiContrast;
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_blocks.dart' show DshUiProgressBlock, DshUiListBlock;
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_widgets.dart' show DshUiOptionRow;
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_plugin_styles.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_model.dart' show dshUiContrast;
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_blocks.dart' show DshUiProgressBlock, DshUiListBlock;
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_widgets.dart' show DshUiOptionRow;
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

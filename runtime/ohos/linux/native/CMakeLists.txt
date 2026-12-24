@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(dsh_linux LANGUAGES C)
+project(kh_linux LANGUAGES C)
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "OHOS")
   message(FATAL_ERROR "Use the OH SDK toolchain; Linux host tests use build.py --host-test")
 endif()
@@ -16,7 +16,7 @@ foreach(input DSH_TINYEMU_ARCHIVE DSH_NODE_HEADERS DSH_NODE_LIBRARY DSH_NODE_REN
 endforeach()
 file(GLOB DSH_LINUX_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/patches/*.patch")
 set(DSH_LINUX_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/generated-linux")
-add_custom_command(OUTPUT "${DSH_LINUX_OUTPUT}/libdsh_linux.so"
+add_custom_command(OUTPUT "${DSH_LINUX_OUTPUT}/libkh_linux.so"
   COMMAND "${CMAKE_COMMAND}" -E rm -rf "${DSH_LINUX_OUTPUT}"
   COMMAND "${Python3_EXECUTABLE}" -I -B "${CMAKE_CURRENT_SOURCE_DIR}/build.py"
     --source-archive "${DSH_TINYEMU_ARCHIVE}" --node-headers "${DSH_NODE_HEADERS}"
@@ -26,4 +26,4 @@ add_custom_command(OUTPUT "${DSH_LINUX_OUTPUT}/libdsh_linux.so"
   DEPENDS build.py source-lock.json binding.c embed-fatal.c embed-fatal.h embed-ram.c embed-ram.h fs_export.c fs_export.h temu_embed.h
     ${DSH_LINUX_PATCHES} "${DSH_TINYEMU_ARCHIVE}" "${DSH_NODE_LIBRARY}" "${DSH_NODE_RENAME_HEADER}"
   VERBATIM)
-add_custom_target(dsh_linux ALL DEPENDS "${DSH_LINUX_OUTPUT}/libdsh_linux.so")
+add_custom_target(kh_linux ALL DEPENDS "${DSH_LINUX_OUTPUT}/libkh_linux.so")

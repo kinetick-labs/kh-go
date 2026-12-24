@@ -15,7 +15,7 @@
 ```sh
 python3 -I runtime/tests/test_bridge_dependencies.py
 npm ci --prefix runtime/bridge/dsh-go-bridge --ignore-scripts --omit=optional --no-audit --no-fund
-node --test runtime/tests/companion-receipt-pdf.test.mjs
+python3 -I runtime/lib/bridge_dependencies.py --prefix runtime/bridge/dsh-go-bridge --out /tmp/bridge-pdf-stage
 ```
 
 Python tooling 测试各自创建临时的假安装目录，只验证真实 staging、OH composer 的文件选择/复制、

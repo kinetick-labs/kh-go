@@ -1,8 +1,8 @@
 // The picture a submission shows in the workshop, on the 投稿 form.
 //
 // A pixel pet's is cut by the workshop from the first frame of its idle
-// animation; the form can show the matching local thumbnail. Companion and
-// theme covers are generated locally or picked by the person. setPreview drops
+// animation; the form can show the matching local thumbnail. Theme covers
+// are generated locally or picked by the person. setPreview drops
 // the packed result and takes back the rights tick, but leaves form text alone.
 //
 // The state layer keeps a cover's bytes to itself, so the page holds its own
@@ -103,7 +103,7 @@ class WorkshopCoverThumb extends StatelessWidget {
   }
 }
 
-/// The form's 「预览图」 (a pet) or 「封面」 (a companion) group. Absent when
+/// The form's 「预览图」 (a pet) or 「封面」 (a theme) group. Absent when
 /// the workshop takes no picture for this kind — unless one is already set,
 /// which must stay removable.
 class WorkshopPublishPreviewGroup extends ConsumerStatefulWidget {
@@ -143,10 +143,8 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
     String? problem;
     try {
       final bytes = await ref.read(workshopCoverPickerProvider)();
-      if (bytes != null) {
-        final input = widget.source.kind == 'theme'
-            ? WorkshopPreviewInput.themePng(bytes)
-            : WorkshopPreviewInput.companionPng(bytes);
+      if (bytes != null && widget.source.kind == 'theme') {
+        final input = WorkshopPreviewInput.themePng(bytes);
         cover = (input: input, bytes: bytes);
       }
     } on WorkshopException catch (error) {
@@ -182,7 +180,7 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
     }
     return switch (source.kind) {
       'pet' => _pet(l10n, preview != null),
-      'companion' || 'theme' => _companion(l10n, preview),
+      'theme' => _cover(l10n, preview),
       _ => const SizedBox.shrink(),
     };
   }
@@ -214,7 +212,7 @@ class _WorkshopPublishPreviewGroupState extends ConsumerState<WorkshopPublishPre
     );
   }
 
-  Widget _companion(L10n l10n, WorkshopPreviewInput? preview) {
+  Widget _cover(L10n l10n, WorkshopPreviewInput? preview) {
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
     final problem = _problem == null ? null : workshopCoverProblemText(l10n, _problem!);

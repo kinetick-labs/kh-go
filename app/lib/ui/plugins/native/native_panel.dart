@@ -2,7 +2,7 @@
 // stream, drawn by the plugin view renderer, always under the plugin's name
 // (署名外框). Taps on its controls go back to the plugin and their data effects land here.
 
-import 'package:dsh_client/dsh_client.dart' show DshGoScope;
+import 'package:kh_client/kh_client.dart' show DshGoScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +14,7 @@ import '../../../plugins/native/native_surface.dart';
 import '../../../state/hosts_state.dart';
 import '../../common/app_sheet.dart';
 import '../../common/empty_view.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_controls.dart' show DshUiControlButton;
+import '../../chat/kh_ui/kh_ui_plugin_controls.dart' show DshUiControlButton;
 import '../../shell/page_frame.dart';
 import '../../theme/app_icons.dart';
 import '../view/plugin_view.dart';

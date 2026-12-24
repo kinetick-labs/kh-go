@@ -3,11 +3,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const libraries = Object.freeze({
-  flock: 'libdsh_flock.so',
-  python: 'libdsh_python.so',
-  'workspace-grants': 'libdsh_workspace_grants.so',
-  'image-codec': 'libdsh_image_codec.so',
-  'require-builtin': 'libdsh_require_builtin.so',
+  flock: 'libkh_flock.so',
+  python: 'libkh_python.so',
+  'workspace-grants': 'libkh_workspace_grants.so',
+  'image-codec': 'libkh_image_codec.so',
+  'require-builtin': 'libkh_require_builtin.so',
 });
 const loaded = new Map();
 

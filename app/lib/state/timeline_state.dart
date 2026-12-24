@@ -6,7 +6,7 @@
 import 'dart:convert';
 import 'dart:math' show max;
 
-import 'package:dsh_client/dsh_client.dart' show DshProtocolException, TimelineAnnotation;
+import 'package:kh_client/kh_client.dart' show DshProtocolException, TimelineAnnotation;
 
 Map<String, Object?>? _map(Object? v) => v is Map ? v.cast<String, Object?>() : null;
 List<Object?>? _list(Object? v) => v is List ? v.cast<Object?>() : null;

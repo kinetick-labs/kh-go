@@ -1,7 +1,7 @@
 // An hour of work on two devices, as their Hosts would tell it.
-import 'package:dsh_app/state/hive_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/hive_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
 
 /// 2026-12-16 10:00 UTC, in milliseconds: the sample's present.
 const hiveNow = 1797415200000;

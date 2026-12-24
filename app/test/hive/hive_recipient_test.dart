@@ -3,7 +3,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:dsh_app/ui/hive/hive_recipient.dart';
+import 'package:kh_app/ui/hive/hive_recipient.dart';
 import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;

@@ -112,7 +112,7 @@ def main():
     def run(label, repo, prefix, target=None, expected=0):
         command = [sys.executable, '-I', '-B', str(repo / 'runtime/lib/rtbuild.py'),
                    'patch-dsh', '--prefix', str(prefix), '--patches', str(repo / 'runtime/patches'),
-                   '--dsh-version', identity['dshVersion'], '--out', str(work / (label + '-patches.json'))]
+                   '--kh-version', identity['dshVersion'], '--out', str(work / (label + '-patches.json'))]
         if target:
             command += ['--target', target, '--target-report', str(work / (label + '-target.json'))]
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

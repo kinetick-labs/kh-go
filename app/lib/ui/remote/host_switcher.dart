@@ -11,11 +11,9 @@ import '../../state/computers_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/harness_hosts_state.dart';
 import '../../state/hosts_state.dart';
-import '../../state/slim_mode_state.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
 import '../common/status_chip.dart';
-import '../companion/companion_page.dart';
 import '../hive/hive_entry.dart';
 import '../onboarding/local_install.dart';
 import '../settings/settings_widgets.dart';
@@ -95,7 +93,6 @@ class HostSheet extends ConsumerWidget {
     final computers = ref.watch(computersProvider.select((s) => s.computers));
     final harnessHosts = ref.watch(harnessHostsProvider.select((s) => s.hosts));
     final onThisComputer = ref.watch(thisHostPlaceProvider) != null;
-    final companion = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.companion)));
 
     Future<void> pick(HostRef host) async {
       if (host == active) {
@@ -179,20 +176,6 @@ class HostSheet extends ConsumerWidget {
                 children: [
                   // The hive is a tap from the drawer: all the agents of all Hosts, and their rooms.
                   if (!isDesktop) const HiveEntryTile(),
-                  if (companion)
-                    SettingsTile(
-                      icon: AppIcons.pet,
-                      tinted: false,
-                      title: l10n.companionTitle,
-                      subtitle: l10n.companionEntrySubtitle,
-                      onTap: () {
-                        final navigator = Navigator.of(context);
-                        navigator.pop();
-                        unawaited(
-                          navigator.push(MaterialPageRoute<void>(builder: (_) => const CompanionPage(sections: true))),
-                        );
-                      },
-                    ),
                   SettingsTile(
                     icon: ssh.isEmpty && harnessHosts.isEmpty && computers.isEmpty ? AppIcons.add : AppIcons.configure,
                     tinted: false,

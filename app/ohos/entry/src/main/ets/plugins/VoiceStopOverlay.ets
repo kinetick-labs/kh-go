@@ -14,7 +14,7 @@ class VoiceStopParams {
 @Builder
 function voiceStopBuilder(params: VoiceStopParams) {
   Row() {
-    Button($r('app.string.dsh_voice_stop')).onClick((): void => params.stop())
+    Button($r('app.string.kh_voice_stop')).onClick((): void => params.stop())
   }
   .width('100%')
   .justifyContent(FlexAlign.Center)

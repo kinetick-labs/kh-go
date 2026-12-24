@@ -50,7 +50,7 @@ def main():
     assert record(module)['sha256'] == expected['sha256']
     assert (source / 'runtime/ohos/image/preload.mjs').read_bytes() == (prefix / 'runtime/ohos/image/preload.mjs').read_bytes()
     inputs = [Path(__file__).resolve(), actor, observer, oracle, module, package_json, *selection['sources'], node, publication,
-              native / 'libdsh_image_codec.so', prefix / 'runtime/ohos/image/preload.mjs',
+              native / 'libkh_image_codec.so', prefix / 'runtime/ohos/image/preload.mjs',
               prefix / 'runtime/ohos/publication/preload.mjs', prefix / 'runtime/ohos/sim/marker.mjs']
     before = [record(path) for path in inputs]
     save(out / 'INPUTS-BEFORE.json', before)

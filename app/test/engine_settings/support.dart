@@ -9,12 +9,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/state/read_list_identity.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/state/read_list_identity.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -23,7 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../plugins/support/fake_plugin_host.dart' show FakeMuxLink;
 import '../shell/golden_harness.dart' show FakeSettings, goldenApp, loadGoldenFonts;
 
-Object? _fixture(String name) => jsonDecode(File('../packages/dsh_client/test/fixtures/$name').readAsStringSync());
+Object? _fixture(String name) => jsonDecode(File('../packages/kh_client/test/fixtures/$name').readAsStringSync());
 
 /// `settings/describe` of a throwaway DSH 0.2.1-rc.2 (fresh HOME; the
 /// thinking-translation and plugin-market bundles on).

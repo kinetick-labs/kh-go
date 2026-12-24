@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../state/agent_backend_state.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
-import '../dsh_ui/dsh_ui_blocks.dart' show ViewerPicture;
+import '../kh_ui/kh_ui_blocks.dart' show ViewerPicture;
 import '../media/media_viewer.dart' show openPictureViewer;
 
 /// An agent image's bytes, fetched from the Host's bridge once per session.

@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/remote/ssh/remote_shell.dart';
-import 'package:dsh_app/remote/ssh/ssh_transport.dart';
+import 'package:kh_app/remote/ssh/remote_shell.dart';
+import 'package:kh_app/remote/ssh/ssh_transport.dart';
 
 /// Git Bash on a Windows machine, where `sh` is on no PATH but its own.
 final _shell = Platform.isWindows

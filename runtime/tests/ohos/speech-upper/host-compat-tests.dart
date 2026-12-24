@@ -4,13 +4,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:dsh_app/speech/speech_out.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/speech_compat.dart';
-import 'package:dsh_app/companion/companion_voice.dart';
-import 'package:dsh_app/companion/companion_voice_source.dart';
-import 'package:dsh_app/diagnostics/diagnostics_channel.dart';
+import 'package:kh_app/speech/speech_out.dart';
+import 'package:kh_app/speech/speech_audio.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/speech_compat.dart';
+import 'package:kh_app/speech/voice_speaker.dart';
+import 'package:kh_app/speech/voice_source.dart';
+import 'package:kh_app/diagnostics/diagnostics_channel.dart';
 
 import 'package:flutter/services.dart';
 
@@ -25,7 +25,7 @@ class Speech implements DeepSeekSpeech {
   @override
   void close() {}
 }
-class UnusedSpeaker implements CompanionSpeaker {
+class UnusedSpeaker implements VoiceSpeaker {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
@@ -55,14 +55,14 @@ Future<void> main(List<String> args) async {
   await done.future.timeout(const Duration(seconds: 3));
   final playback = speech.voices.length == 1 && speech.voices.single == 'tide' && events.whereType<SpeechOutFailed>().isEmpty;
   print(jsonEncode({'name': 'explicit request settings compile and play', 'pass': playback,
-    'voices': speech.voices, 'enumValues': CompanionVoiceSource.values.map((x) => x.name).toList(), 'calls': calls}));
+    'voices': speech.voices, 'enumValues': VoiceOutputSource.values.map((x) => x.name).toList(), 'calls': calls}));
   diagnostics.clear();
   await const DiagnosticsChannel().recordVoiceStage('call_started', backend: 'cloud');
   final mainContext = args.single == 'b452' || args.single == '1317';
   final memberPriority = diagnostics.length == (mainContext ? 1 : 0);
   print(jsonEncode({'name': 'real diagnostics instance member precedes extension', 'pass': memberPriority,
     'context': args.single, 'callStartedRecorded': diagnostics.length}));
-  final restored = CompanionVoiceSettings.fromPlain({'source': 'deepseek', 'deepseekVoice': 'tide'});
+  final restored = VoiceOutputSettings.fromPlain({'source': 'deepseek', 'deepseekVoice': 'tide'});
   final getterPriority = restored.deepseekVoice == (mainContext ? 'tide' : 'stella');
   print(jsonEncode({'name': 'real settings member precedes exact old-source fallback', 'pass': getterPriority,
     'restoredSource': restored.source.name, 'voice': restored.deepseekVoice}));

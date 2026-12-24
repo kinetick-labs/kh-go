@@ -693,7 +693,7 @@
   "tavernLive2dImported": "Imported. Switch the chat to the visual novel layout to see her.",
   "tavernLive2dReplace": "Replace it",
   "tavernLive2dRemove": "Remove the model",
-  "tavernLive2dNoRuntime": "No Live2D runtime yet—set up a character in Companion or import a full pack first.",
+  "tavernLive2dNoRuntime": "No Live2D runtime yet—import a full Live2D pack with runtime first.",
   "tavernTextSize": "Text size",
   "tavernTextSmall": "S",
   "tavernTextMedium": "M",
@@ -2239,5 +2239,16 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tavernPackRuntimeMismatch": "This pack’s runtime doesn’t match your app version.",
+  "tavernPackNoModel": "No Live2D model (.model3.json) found. Zip the entire model folder and retry.",
+  "tavernPackLegacyModel": "Old Cubism 2 model (.moc)—this phone only reads Cubism 3+ (.moc3). Re-export as moc3 in Cubism Editor and retry.",
+  "tavernPackUnsafe": "Blocked: this pack contains disallowed files or paths.",
+  "tavernPackTooLarge": "This asset pack is too large.",
+  "tavernPackStorage": "Couldn't write the files. Check your phone's free storage.",
+  "tavernPackBroken": "Can’t open this file—it may be damaged or not an asset pack.",
+  "tavernLogTitle": "Log",
+  "tavernLogEmpty": "Nothing said yet.",
+  "tavernLogOlder": "Load earlier messages",
+  "tavernLogYou": "You"
 }

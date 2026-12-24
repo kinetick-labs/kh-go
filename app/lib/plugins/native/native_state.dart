@@ -8,7 +8,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/widgets.dart'
     show
         AppLifecycleListener,
@@ -28,7 +28,7 @@ import '../../state/hosts_state.dart';
 import '../../state/locale_state.dart';
 import '../../state/plugins_state.dart';
 import '../../ui_config/ui_config_ignores.dart' show uiHostKey;
-import '../../ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPluginComponents;
+import '../../ui/chat/kh_ui/kh_ui_model.dart' show dshUiPluginComponents;
 import 'native_model.dart';
 import 'native_platform.dart';
 

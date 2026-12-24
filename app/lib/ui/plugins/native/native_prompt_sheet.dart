@@ -2,7 +2,7 @@
 // text, number, toggle, select; password fields are rejected at parse time).
 // Always shows plugin provenance so a plugin cannot impersonate app dialogs.
 
-import 'package:dsh_client/dsh_client.dart' show DshGoPromptEffect, DshGoPromptField;
+import 'package:kh_client/kh_client.dart' show DshGoPromptEffect, DshGoPromptField;
 import 'package:flutter/material.dart';
 
 import '../../../feel/feel.dart';

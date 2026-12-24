@@ -31,7 +31,7 @@ int Run(int argc, char** argv) {
   assert(std::string(argv[5]) == "web" && std::string(argv[6]) == "--patch");
   assert(std::string(argv[8]) == "--host" && std::string(argv[9]) == "127.0.0.1");
   assert(std::string(argv[10]) == "--port" && std::string(argv[11]) == "0" && std::string(argv[12]) == "--no-open");
-  assert(std::string(std::getenv("DSH_HOME")) == options.dsh_home);
+  assert(std::string(std::getenv("DSH_HOME")) == options.kh_home);
   assert(std::string(std::getenv("HOME")) == options.guest_root + "/root");
   assert(std::string(std::getenv("DSH_AGENTS_HOME")) == options.guest_root + "/root/.agents");
   assert(std::string(std::getenv("NODE_COMPILE_CACHE")) == options.cache_dir + "/node-compile-cache");
@@ -67,20 +67,20 @@ int main(int argc, char** argv) {
   const std::filesystem::path base = argv[2];
   options.runtime_root = (base / "runtime").string();
   options.guest_root = (base / "中文 guest\"root/runtime/rootfs").string();
-  options.dsh_home = options.guest_root + "/root/.dsh"; options.cache_dir = (base / "cache").string();
+  options.kh_home = options.guest_root + "/root/.dsh"; options.cache_dir = (base / "cache").string();
   options.native_library_dir = (base / "libs").string();
   options.linux_directory = (base / "linux-tools").string();
   options.workspace_roots = {options.guest_root + "/root/workspace"};
   options.env = {{"DEEPSEEK_API_KEY", "fixture_SECRET"}};
   if (scenario == "multiline-secret") options.env["TEST_PASSWORD"] = "fixture_FIRST\r\nfixture_SECOND";
-  for (const auto& path : {options.runtime_root, options.dsh_home, options.cache_dir,
+  for (const auto& path : {options.runtime_root, options.kh_home, options.cache_dir,
                            options.native_library_dir, options.linux_directory, options.workspace_roots[0], options.guest_root + "/root/.agents"}) {
     std::filesystem::create_directories(path);
   }
 #if defined(DSH_IOS_HOST)
   const std::filesystem::path libraries[] = {"DshFlock.framework/DshFlock", "DshRequireBuiltin.framework/DshRequireBuiltin"};
 #else
-  const std::filesystem::path libraries[] = {"libdsh_flock.so", "libdsh_require_builtin.so"};
+  const std::filesystem::path libraries[] = {"libkh_flock.so", "libkh_require_builtin.so"};
 #endif
   for (const auto& name : libraries) {
     const auto file = std::filesystem::path(options.native_library_dir) / name;
@@ -120,7 +120,7 @@ int main(int argc, char** argv) {
   if (scenario == "layout-root-guest") options.guest_root = "/";
   if (scenario == "layout-missing-guest") options.guest_root += "/missing";
   if (scenario == "layout-wrong-home") {
-    options.dsh_home = (base / "other-home").string(); std::filesystem::create_directory(options.dsh_home);
+    options.kh_home = (base / "other-home").string(); std::filesystem::create_directory(options.kh_home);
   }
   if (scenario == "layout-wrong-workspace") {
     options.workspace_roots = {(base / "other-workspace").string()}; std::filesystem::create_directory(options.workspace_roots[0]);
@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
   if (scenario == "layout-env-agents") options.env["DSH_AGENTS_HOME"] = "/untrusted";
   if (scenario == "no-roots") options.workspace_roots.clear();
   if (scenario == "filesystem-root") options.workspace_roots[0] = "/";
-  if (scenario == "missing-home") options.dsh_home += "/missing";
+  if (scenario == "missing-home") options.kh_home += "/missing";
   if (scenario == "protected-env") options.env["NODE_OPTIONS"] = "--import /bad";
   if (scenario == "inherited-node-options") setenv("NODE_OPTIONS", " ", 1);
   if (scenario == "runtime-symlink") {

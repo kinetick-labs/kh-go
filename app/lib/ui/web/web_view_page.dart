@@ -82,7 +82,7 @@ class WebViewPage extends StatefulWidget {
   final bool phoneLayout;
 
   /// With [dshWeb]: the page to land on after the first load
-  /// (`assets/web/dsh_web_open.js`); null opens the home page.
+  /// (`assets/web/kh_web_open.js`); null opens the home page.
   final DshWebTarget? openTarget;
 
   /// Takes the back button's seat (网页模式: the native handle), at the
@@ -384,7 +384,7 @@ class WebPageInsets {
   /// Moves the page's content clear of the controls and the system bars while
   /// its background keeps running underneath. Single-page apps with a #root
   /// (DSH Web) get #root pinned inside the safe area; other pages get body
-  /// padding instead. `html[data-dsh-app-layout]` tells `dsh_web_phone.css`
+  /// padding instead. `html[data-dsh-app-layout]` tells `kh_web_phone.css`
   /// which layout the app chose.
   ///
   /// Writes only what changed. The keyboard has a style of its own, in plain
@@ -433,7 +433,7 @@ class WebPageInsets {
       '--dsh-app-frame-bottom:${px(frameBottom)}',
     ].join(';');
     final k = px(keyboard);
-    // Ahead of dsh_web_phone.css's own rules for the same boxes whatever the
+    // Ahead of kh_web_phone.css's own rules for the same boxes whatever the
     // order of the styles (an extra :root): the root, the dialogs' backdrops,
     // the drawer's content and the settings sheet end at the keyboard.
     final typing = keyboard > 0
@@ -792,13 +792,13 @@ class _WebViewPageState extends State<WebViewPage> {
 
   /// "Open this page" bridge.
   static Future<String> _openBridge() =>
-      _source('open', () => rootBundle.loadString('assets/web/dsh_web_open.js', cache: false));
+      _source('open', () => rootBundle.loadString('assets/web/kh_web_open.js', cache: false));
 
   /// Whether [WebViewPage.openTarget] was handed to the page already.
   bool _targetSent = false;
 
   /// Whether DSH Web's own sidebar drawer is up (the seat marker steps aside
-  /// while it is): reported by `assets/web/dsh_web_sidebar.js`.
+  /// while it is): reported by `assets/web/kh_web_sidebar.js`.
   bool _sidebarOpen = false;
 
   /// Runs on every load: a session hop reloads the page and the bridge
@@ -831,9 +831,9 @@ class _WebViewPageState extends State<WebViewPage> {
     }
   }
 
-  /// Back inside the page (`assets/web/dsh_web_back.js`, [WebBack]).
+  /// Back inside the page (`assets/web/kh_web_back.js`, [WebBack]).
   static Future<String> _backBridgeSource() =>
-      _source('back', () => rootBundle.loadString('assets/web/dsh_web_back.js', cache: false));
+      _source('back', () => rootBundle.loadString('assets/web/kh_web_back.js', cache: false));
 
   Future<void> _injectBackBridge() async {
     try {
@@ -844,9 +844,9 @@ class _WebViewPageState extends State<WebViewPage> {
   }
 
   /// DSH Web's own sidebar drawer, open or folded
-  /// (`assets/web/dsh_web_sidebar.js`).
+  /// (`assets/web/kh_web_sidebar.js`).
   static Future<String> _sidebarBridge() =>
-      _source('sidebar', () => rootBundle.loadString('assets/web/dsh_web_sidebar.js', cache: false));
+      _source('sidebar', () => rootBundle.loadString('assets/web/kh_web_sidebar.js', cache: false));
 
   Future<void> _injectSidebarBridge() async {
     try {
@@ -863,9 +863,9 @@ class _WebViewPageState extends State<WebViewPage> {
     if (open != _sidebarOpen && mounted) setState(() => _sidebarOpen = open);
   }
 
-  /// Session tracking (`assets/web/dsh_web_state.js`).
+  /// Session tracking (`assets/web/kh_web_state.js`).
   static Future<String> _stateBridge() =>
-      _source('state', () => rootBundle.loadString('assets/web/dsh_web_state.js', cache: false));
+      _source('state', () => rootBundle.loadString('assets/web/kh_web_state.js', cache: false));
 
   Future<void> _injectStateBridge() async {
     try {
@@ -967,8 +967,8 @@ class _WebViewPageState extends State<WebViewPage> {
         '@font-face{font-family:"JetBrains Mono";font-weight:400;'
         'font-style:normal;font-display:swap;'
         'src:url(data:font/ttf;base64,${base64Encode(font.buffer.asUint8List(font.offsetInBytes, font.lengthInBytes))}) format("truetype")}\n';
-    final css = fontFace + await rootBundle.loadString('assets/web/dsh_web_phone.css', cache: false);
-    final js = await rootBundle.loadString('assets/web/dsh_web_phone.js', cache: false);
+    final css = fontFace + await rootBundle.loadString('assets/web/kh_web_phone.css', cache: false);
+    final js = await rootBundle.loadString('assets/web/kh_web_phone.js', cache: false);
     return [
       '(function () {',
       "  if (document.getElementById('dsh-app-phone')) return;",
@@ -1513,7 +1513,7 @@ class DshWebLink {
     if (_page == page) _page = null;
   }
 
-  /// Lands on [target] (see `assets/web/dsh_web_open.js`).
+  /// Lands on [target] (see `assets/web/kh_web_open.js`).
   Future<void> open(DshWebTarget target) => _send(target.openScript);
 
   /// Puts [text] and [files] (name, MIME type, bytes as base64) in the

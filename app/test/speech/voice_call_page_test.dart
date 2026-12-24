@@ -2,23 +2,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_app/companion/companion_voice_source.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/speech/speech_settings.dart';
-import 'package:dsh_app/speech/call/voice_call.dart';
-import 'package:dsh_app/speech/voice_cloud.dart';
-import 'package:dsh_app/state/app_notes.dart';
-import 'package:dsh_app/state/streaming_asr_state.dart';
-import 'package:dsh_app/state/streaming_pcm_state.dart';
-import 'package:dsh_app/state/voice_state.dart';
-import 'package:dsh_app/ui/speech/call/call_backdrop.dart';
-import 'package:dsh_app/ui/speech/call/call_parts.dart';
-import 'package:dsh_app/ui/speech/voice_call_page.dart';
-import 'package:dsh_app/state/android_features.dart' show operatingSystemProvider;
-import 'package:dsh_app/ui/speech/call/call_visuals.dart';
-import 'package:dsh_app/voice/streaming_asr.dart';
-import 'package:dsh_app/voice/streaming_pcm.dart';
+import 'package:kh_app/speech/voice_source.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/speech_audio.dart';
+import 'package:kh_app/speech/speech_settings.dart';
+import 'package:kh_app/speech/call/voice_call.dart';
+import 'package:kh_app/speech/voice_cloud.dart';
+import 'package:kh_app/state/app_notes.dart';
+import 'package:kh_app/state/streaming_asr_state.dart';
+import 'package:kh_app/state/streaming_pcm_state.dart';
+import 'package:kh_app/state/voice_state.dart';
+import 'package:kh_app/ui/speech/call/call_backdrop.dart';
+import 'package:kh_app/ui/speech/call/call_parts.dart';
+import 'package:kh_app/ui/speech/voice_call_page.dart';
+import 'package:kh_app/state/android_features.dart' show operatingSystemProvider;
+import 'package:kh_app/ui/speech/call/call_visuals.dart';
+import 'package:kh_app/voice/streaming_asr.dart';
+import 'package:kh_app/voice/streaming_pcm.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -318,9 +318,6 @@ void main() {
     expect(audio.calls, contains('callPause:patient'));
     expect(find.text('深海'), findsOneWidget);
     expect(find.text('选一张图'), findsOneWidget);
-    // No companion pack in tests: her card is there but can't be chosen.
-    await tester.tap(find.byKey(const ValueKey('backdrop-companion')));
-    await tester.pump(const Duration(milliseconds: 300));
     final container = ProviderScope.containerOf(tester.element(find.byType(VoiceCallPage)));
     expect(container.read(callSettingsProvider).backdrop, CallBackdrop.sea);
     await tester.tapAt(const Offset(20, 20));
@@ -661,7 +658,7 @@ class _SlowVoice extends SpeechVoiceSettingsController {
   final Future<void> _gate;
 
   @override
-  Future<CompanionVoiceSettings> ready() async {
+  Future<VoiceOutputSettings> ready() async {
     await _gate;
     return super.ready();
   }

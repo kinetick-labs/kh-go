@@ -12,7 +12,7 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 import 'dart:typed_data' show BytesBuilder;
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;

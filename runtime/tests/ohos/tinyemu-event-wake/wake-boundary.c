@@ -108,7 +108,7 @@ int main(int argc, char **argv)
     RISCVCPUClass observed = *original; observed.riscv_cpu_interp = after_batch; cpu->class_ptr = &observed;
     virt_machine_run((VirtMachine *)m);
     cpu->class_ptr = original;
-    int passed = selected == 1 && requested_us == expected && batches == 1 && !dsh_temu_wait_error
+    int passed = selected == 1 && requested_us == expected && batches == 1 && !kh_temu_wait_error
         && reads_at_select == 1 && wake_in_set == !legacy;
     if (!strcmp(name, "due")) passed &= !!(riscv_cpu_get_mip(m->cpu_state) & MIP_MTIP);
     printf("{\"case\":\"%s\",\"requestedUs\":%d,\"expectedUs\":%d,\"commonClockReadsBeforeSelect\":%d,\"totalClockReads\":%u,\"wakeFdInSet\":%s,\"batches\":%d,\"passed\":%s}\n",

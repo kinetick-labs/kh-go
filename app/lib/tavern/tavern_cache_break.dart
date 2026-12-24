@@ -7,7 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 /// Where [current] stops repeating [previous]: the index of the first part
 /// whose message differs. Null when the whole of [previous] comes back

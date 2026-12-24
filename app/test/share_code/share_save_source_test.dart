@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/share_code/share_codec.dart';
-import 'package:dsh_app/share_code/share_models.dart';
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/ui/common/pressable.dart';
-import 'package:dsh_app/ui/share_code/share_code_panel.dart';
-import 'package:dsh_app/ui/share_code/share_out.dart';
+import 'package:kh_app/share_code/share_codec.dart';
+import 'package:kh_app/share_code/share_models.dart';
+import 'package:kh_app/state/artifacts.dart';
+import 'package:kh_app/ui/common/pressable.dart';
+import 'package:kh_app/ui/share_code/share_code_panel.dart';
+import 'package:kh_app/ui/share_code/share_out.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

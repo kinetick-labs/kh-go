@@ -4,11 +4,11 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/session_search.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/shell/session_search_page.dart' show searchDateLabel;
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/session_search.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/shell/session_search_page.dart' show searchDateLabel;
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

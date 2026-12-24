@@ -1,6 +1,6 @@
-import 'package:dsh_app/state/workshop_report_state.dart';
-import 'package:dsh_app/state/workshop_submissions_state.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/workshop_report_state.dart';
+import 'package:kh_app/state/workshop_submissions_state.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';
@@ -33,9 +33,8 @@ void _report(WorkshopReportSample sample) {
   final state = sample.report;
   expect(state.session, same(sample.access.session));
   expect(state.busy, state.phase == WorkshopReportPhase.sending);
-  // Reporting remains available when both upload feature switches are off.
+  // Reporting remains available when upload feature switch is off.
   expect(sample.access.uploadsEnabled, isFalse);
-  expect(sample.access.companionEnabled, isFalse);
   expect(sample.access.canAuthenticate, isTrue);
   if (state.attempt != null) {
     expect(state.attempt!.kind, sample.entry.metadata.kind);
@@ -149,7 +148,7 @@ void main() {
     _sample(name, factory, (sample) {
       _submissions(sample);
       final state = sample.submissions;
-      expect(sample.access.uploadsEnabled, isFalse); expect(sample.access.companionEnabled, isFalse);
+      expect(sample.access.uploadsEnabled, isFalse);
       expect(state.withdrawal.phase, phase);
       expect(state.busy, phase == WorkshopWithdrawalPhase.sending);
       expect(state.withdrawal.reconciled, name == 'submissionsWithdrawalReconciled');

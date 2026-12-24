@@ -542,14 +542,14 @@ final class IOSPhoneCoreDevice: NSObject {
 
   private static func makeNativeClient() -> NativeClient? {
     #if DSH_PHONE_SELF_RUNNER
-    guard let identity = phoneCoreString(dsh_phone_core_build_identity(), limit: 128),
+    guard let identity = phoneCoreString(kh_phone_core_build_identity(), limit: 128),
       identity == "dsh-phone-core:1;idevice=3854a5df4a5a6dee71ffce4d8befc2ea356a8065" else { return nil }
     return NativeClient(start: { runID, data, pairing, callback in
       eventCallbacks[runID] = callback
       var handle: UInt64 = 0
       let status = data.withUnsafeBytes { raw in
         pairing.withUnsafeBytes { record in
-          dsh_phone_core_start_bytes(raw.bindMemory(to: UInt8.self).baseAddress, raw.count,
+          kh_phone_core_start_bytes(raw.bindMemory(to: UInt8.self).baseAddress, raw.count,
             record.bindMemory(to: UInt8.self).baseAddress, record.count, phoneCoreEventCallback, &handle)
         }
       }
@@ -559,11 +559,11 @@ final class IOSPhoneCoreDevice: NSObject {
       let key = "\(handle):\(requestID)"
       resultCallbacks[key] = callback
       let status = data.withUnsafeBytes { raw in
-        dsh_phone_core_request(handle, requestID, raw.bindMemory(to: UInt8.self).baseAddress, raw.count, phoneCoreResultCallback)
+        kh_phone_core_request(handle, requestID, raw.bindMemory(to: UInt8.self).baseAddress, raw.count, phoneCoreResultCallback)
       }
       if status != 0 { resultCallbacks.removeValue(forKey: key) }
       return status
-    }, cancel: { dsh_phone_core_cancel($0, $1) }, stop: { dsh_phone_core_stop($0) })
+    }, cancel: { kh_phone_core_cancel($0, $1) }, stop: { kh_phone_core_stop($0) })
     #else
     return nil
     #endif

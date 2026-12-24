@@ -15,8 +15,8 @@ if(mode==='arm'){await r.arm(id,Date.now());console.log(JSON.stringify({ready:tr
 else if(mode==='nativeImport'||mode==='nativeDone'){
  const ts=createRequire(resolve(process.env.OHOS_TYPESCRIPT_PREFIX,'package.json'))('typescript');
  const text=await fs.readFile(new URL('../../../app/ohos/entry/src/main/ets/runtime/NativeHost.ets',import.meta.url),'utf8');
- if(text.split("import('libdsh_host.so')").length!==2)throw new Error('unique native boundary changed');
- const code=ts.transpileModule(text.replace("import('libdsh_host.so')",'nativeImport()'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+ if(text.split("import('libkh_host.so')").length!==2)throw new Error('unique native boundary changed');
+ const code=ts.transpileModule(text.replace("import('libkh_host.so')",'nativeImport()'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
  const module={exports:{}};let starts=0;
  class RuntimeChannelError extends Error{constructor(code,message){super(message);this.code=code;}}
  vm.runInNewContext(code,{module,exports:module.exports,require:()=>({RuntimeChannelError}),nativeImport:()=>{

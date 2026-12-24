@@ -10,7 +10,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:dsh_remote/dsh_remote.dart' show GatewayException, GatewayPairLink;
+import 'package:kh_remote/kh_remote.dart' show GatewayException, GatewayPairLink;
 
 import '../l10n/l10n.dart';
 import '../remote/relay/relay_backend.dart';

@@ -3,10 +3,10 @@
 // the one primary button, and the 已卸载 undo notice. Regenerate with
 // `flutter test --update-goldens test/plugins/plugins_golden_test.dart`.
 
-import 'package:dsh_app/ui/plugins/market_tab.dart';
-import 'package:dsh_app/ui/plugins/plugin_widgets.dart';
-import 'package:dsh_app/ui/plugins/plugins_screen.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/plugins/market_tab.dart';
+import 'package:kh_app/ui/plugins/plugin_widgets.dart';
+import 'package:kh_app/ui/plugins/plugins_screen.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

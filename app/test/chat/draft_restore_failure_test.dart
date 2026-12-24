@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/state/compose_inbox.dart';
-import 'package:dsh_app/state/draft_store.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/state/compose_inbox.dart';
+import 'package:kh_app/state/draft_store.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

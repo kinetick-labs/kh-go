@@ -2,12 +2,12 @@
 // dsh-go forum, anonymised: user01… usernames, no real names or avatars, filler
 // prose; shapes, ids, counts, emoji and code kept) and cooked post HTML.
 
-import 'package:dsh_app/forum/discourse_client.dart';
-import 'package:dsh_app/forum/emoji.dart';
-import 'package:dsh_app/forum/forum_models.dart';
-import 'package:dsh_app/forum/forum_share.dart';
-import 'package:dsh_app/forum/render/cooked.dart';
-import 'package:dsh_app/share_code/share_models.dart';
+import 'package:kh_app/forum/discourse_client.dart';
+import 'package:kh_app/forum/emoji.dart';
+import 'package:kh_app/forum/forum_models.dart';
+import 'package:kh_app/forum/forum_share.dart';
+import 'package:kh_app/forum/render/cooked.dart';
+import 'package:kh_app/share_code/share_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -140,7 +140,7 @@ void main() {
       expect(emojiFor('thumbsup'), '👍');
       expect(emojiFor('+1:t3'), '👍🏼');
       expect(emojiFor('heart'), isNotNull);
-      expect(emojiFor('dsh_custom_emoji'), isNull);
+      expect(emojiFor('kh_custom_emoji'), isNull);
       expect(replaceEmojiShortcodes('好 :tada: 了 :nope_not_one: 10:30:45'), '好 🎉 了 :nope_not_one: 10:30:45');
     });
   });

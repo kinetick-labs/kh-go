@@ -19,7 +19,7 @@ namespace {
 #define MOVE_METHODS(X) X(move_output_begin_v1) X(move_output_publish_v1)
 #define WHOLE_METHODS(X) X(whole_output_begin_v1) X(whole_output_write_v1) X(whole_output_close_v1) X(whole_output_publish_step_v1) X(whole_output_abort_v1)
 struct Api {
-#define FIELD(name) decltype(&dsh_workspace_##name) fn_##name=nullptr;
+#define FIELD(name) decltype(&kh_workspace_##name) fn_##name=nullptr;
  METHODS(FIELD)
  EDIT_METHODS(FIELD)
  MOVE_METHODS(FIELD)
@@ -58,24 +58,24 @@ void Cleanup(void* data){auto* holder=static_cast<std::shared_ptr<State>*>(data)
 }
 napi_value Bind(napi_env env,napi_callback_info info){return Run(env,[&]{Args args(env,info);auto path=Text(env,args[0]);std::lock_guard<std::mutex> lock(owner_mutex);
  if(owner||owner_dead)throw std::runtime_error("ERR_WORKSPACE_OWNER_ALREADY_BOUND");
- if(path.empty()||path[0]!='/'||path.size()<16||path.substr(path.size()-15)!="/libdsh_host.so")throw std::runtime_error("ERR_WORKSPACE_HOST_PATH");
+ if(path.empty()||path[0]!='/'||path.size()<16||path.substr(path.size()-15)!="/libkh_host.so")throw std::runtime_error("ERR_WORKSPACE_HOST_PATH");
  void* lib=dlopen(path.c_str(),RTLD_NOW|RTLD_NOLOAD|RTLD_LOCAL);if(!lib)throw std::runtime_error("ERR_WORKSPACE_HOST_NOT_LOADED");
  Api candidate;candidate.library=lib;
-#define LOAD(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"dsh_workspace_" #name));if(!candidate.fn_##name){dlclose(lib);throw std::runtime_error("ERR_WORKSPACE_HOST_ABI");}
+#define LOAD(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"kh_workspace_" #name));if(!candidate.fn_##name){dlclose(lib);throw std::runtime_error("ERR_WORKSPACE_HOST_ABI");}
  METHODS(LOAD)
 #undef LOAD
  // Optional as a complete group: old host libraries retain legacy read APIs,
  // but no new edit call can silently fall back to those older operations.
  candidate.edit_ready=true;
-#define LOAD_EDIT(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"dsh_workspace_" #name));candidate.edit_ready=candidate.edit_ready&&candidate.fn_##name;
+#define LOAD_EDIT(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"kh_workspace_" #name));candidate.edit_ready=candidate.edit_ready&&candidate.fn_##name;
  EDIT_METHODS(LOAD_EDIT)
 #undef LOAD_EDIT
  candidate.move_ready=candidate.edit_ready;
-#define LOAD_MOVE(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"dsh_workspace_" #name));candidate.move_ready=candidate.move_ready&&candidate.fn_##name;
+#define LOAD_MOVE(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"kh_workspace_" #name));candidate.move_ready=candidate.move_ready&&candidate.fn_##name;
  MOVE_METHODS(LOAD_MOVE)
 #undef LOAD_MOVE
  candidate.whole_ready=candidate.edit_ready;
-#define LOAD_WHOLE(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"dsh_workspace_" #name));candidate.whole_ready=candidate.whole_ready&&candidate.fn_##name;
+#define LOAD_WHOLE(name) candidate.fn_##name=reinterpret_cast<decltype(candidate.fn_##name)>(dlsym(lib,"kh_workspace_" #name));candidate.whole_ready=candidate.whole_ready&&candidate.fn_##name;
  WHOLE_METHODS(LOAD_WHOLE)
 #undef LOAD_WHOLE
  api=candidate;owner=env;return Num(env,1);});}

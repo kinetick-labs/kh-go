@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix='guest-root-identity-') as directory:
     subprocess.run([shutil.which('cc') or 'cc', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     '-fPIC', '-c', str(here / 'root-identity-backend.c'), '-o', str(obj)], check=True)
     subprocess.run([shutil.which('c++') or 'c++', '-std=c++20', '-O2', '-fPIC',
-                    '-fvisibility=hidden', '-DNAPI_VERSION=8', '-DNODE_GYP_MODULE_NAME=dsh_guest_bridge',
+                    '-fvisibility=hidden', '-DNAPI_VERSION=8', '-DNODE_GYP_MODULE_NAME=kh_guest_bridge',
                     '-I' + str(headers), '-shared', str(root / 'runtime/ios/guest/native/guest_addon.cc'),
                     str(obj), '-pthread', '-ldl', '-o', str(addon)], check=True)
     subprocess.run([shutil.which('node') or 'node', str(here / 'root-identity.cjs'), str(addon)],

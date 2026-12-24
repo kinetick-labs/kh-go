@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/remote/exec_host_bridge.dart';
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/ssh/ssh_host_config.dart';
-import 'package:dsh_app/remote/ssh/ssh_transport.dart';
-import 'package:dsh_client/dsh_client.dart' show DshHttpException, DshTransportException;
+import 'package:kh_app/remote/exec_host_bridge.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_app/remote/ssh/ssh_host_config.dart';
+import 'package:kh_app/remote/ssh/ssh_transport.dart';
+import 'package:kh_client/kh_client.dart' show DshHttpException, DshTransportException;
 import 'package:flutter_test/flutter_test.dart';
 
 const _host = SshHostConfig(

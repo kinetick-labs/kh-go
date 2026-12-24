@@ -195,7 +195,7 @@
   "stargazerNetworkError": "現在 GitHub に接続できません。しばらくしてからもう一度お試しください。",
   "stargazerUnconfigured": "このビルドでは GitHub デバイスフローが設定されていないため、リリース版で認証してください。",
   "stargazerForgedTitle": "金箔星章が鋳造されました",
-  "stargazerForgedBody": "この星章は「このアプリについて」と深海コレクションに飾られます。次にコンパニオンルームを訪れると、彼女からもお礼の一言が届いています。",
+  "stargazerForgedBody": "「アプリについて」と記念ボックスに永久展示されます。",
   "stargazerEngravedAccount": "刻印アカウント",
   "stargazerEngravedDate": "Star 記念日",
   "stargazerSwitchAccount": "GitHub アカウントを切り替え",

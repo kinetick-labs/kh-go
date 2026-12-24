@@ -82,15 +82,15 @@ dsh::HostOptions Options(const std::filesystem::path& base) {
   dsh::HostOptions options;
   options.runtime_root = (base / "runtime").string();
   options.guest_root = (base / "guest").string();
-  options.dsh_home = (base / "guest/root/.dsh").string();
+  options.kh_home = (base / "guest/root/.dsh").string();
   options.cache_dir = (base / "cache").string();
   options.native_library_dir = (base / "libs").string();
   options.linux_directory = (base / "linux-tools").string();
   options.workspace_roots = {(base / "guest/root/workspace").string()};
-  for (const auto& path : {options.runtime_root, options.dsh_home, options.cache_dir,
+  for (const auto& path : {options.runtime_root, options.kh_home, options.cache_dir,
        options.native_library_dir, options.linux_directory, options.workspace_roots[0],
        (base / "guest/root/.agents").string()}) std::filesystem::create_directories(path);
-  for (const char* name : {"libdsh_flock.so", "libdsh_require_builtin.so"})
+  for (const char* name : {"libkh_flock.so", "libkh_require_builtin.so"})
     std::ofstream(base / "libs" / name) << "path fixture, not ELF\n";
   for (const char* relative : {"runtime/ohos/preload.mjs", "node_modules/@deepseek-ai/dsh/lib/bin.js",
        "runtime/ohos/process/index.mjs", "runtime/ohos/process/sandbox.mjs",

@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/community_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/ui/community/community_page.dart';
-import 'package:dsh_app/ui/plugins/market_tab.dart';
-import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
-import 'package:dsh_app/ui/plugins/plugins_screen.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/community_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/ui/community/community_page.dart';
+import 'package:kh_app/ui/plugins/market_tab.dart';
+import 'package:kh_app/ui/plugins/plugin_detail_sheet.dart';
+import 'package:kh_app/ui/plugins/plugins_screen.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -214,7 +214,7 @@ void main() {
     });
 
     test('corrupt cached body heals both inside freshness window and after 304 on refresh', () async {
-      final tmpDir = Directory.systemTemp.createTempSync('dsh_market_corrupt_');
+      final tmpDir = Directory.systemTemp.createTempSync('kh_market_corrupt_');
       addTearDown(() => tmpDir.deleteSync(recursive: true));
       final cache = FileCommunityMarketCache(rootDir: () async => tmpDir);
       final validJson = jsonEncode(_proSampleIndex());
@@ -267,7 +267,7 @@ void main() {
     });
 
     test('FileCommunityMarketCache serializes concurrent writes per source without tmp races or mismatch', () async {
-      final tmpDir = Directory.systemTemp.createTempSync('dsh_market_concurrent_');
+      final tmpDir = Directory.systemTemp.createTempSync('kh_market_concurrent_');
       addTearDown(() => tmpDir.deleteSync(recursive: true));
       final cache = FileCommunityMarketCache(rootDir: () async => tmpDir);
       final baseTime = DateTime.utc(2026, 6, 1, 12);

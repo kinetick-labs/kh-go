@@ -92,9 +92,9 @@ BEGIN
             VALUE "CompanyName", "DSH Go" "\0"
             VALUE "FileDescription", "DSH Go" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "dsh_go" "\0"
+            VALUE "InternalName", "kh_go" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 DSH Go contributors. AGPL-3.0." "\0"
-            VALUE "OriginalFilename", "dsh_go.exe" "\0"
+            VALUE "OriginalFilename", "kh_go.exe" "\0"
             VALUE "ProductName", "DSH Go" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END

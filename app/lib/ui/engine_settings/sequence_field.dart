@@ -8,7 +8,7 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/engine_settings_state.dart';
 import '../theme/app_icons.dart';
-import '../web/dsh_web_launcher.dart';
+import '../web/kh_web_launcher.dart';
 import '../web/web_target.dart';
 import 'field_sheets.dart';
 import 'schema_fields.dart';

@@ -1,4 +1,4 @@
-// B1 BLOCKED evidence, not a whitelist relaxation. Run with TZ=Asia/Shanghai.
+// B1 BLOCKED evidence, not a whitelist relaxation. Run with TZ=Europe/Paris.
 // Uses actual serialized plugin schemas and actual bridge. ConfigEditor/Loader
 // are modeled; identity schemas do NOT execute published validation callbacks.
 import assert from 'node:assert/strict';

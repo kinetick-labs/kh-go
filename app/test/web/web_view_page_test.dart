@@ -9,11 +9,11 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/ui/chat/render/mermaid_preview.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/shell/page_frame.dart';
-import 'package:dsh_app/ui/web/web_handle.dart';
-import 'package:dsh_app/ui/web/web_view_page.dart';
+import 'package:kh_app/ui/chat/render/mermaid_preview.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/shell/page_frame.dart';
+import 'package:kh_app/ui/web/web_handle.dart';
+import 'package:kh_app/ui/web/web_view_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -301,7 +301,7 @@ void main() {
       expect(touches().ignoring, isFalse);
     });
 
-    testWidgets("KH Go Web's sidebar state reaches the app (dsh_web_sidebar.js)", (tester) async {
+    testWidgets("KH Go Web's sidebar state reaches the app (kh_web_sidebar.js)", (tester) async {
       await _pump(tester, _phonePortrait, phoneLayout: false);
       expect(_platform.controller.channels, contains('DshAppSidebar'));
       // The bridge loads from the asset bundle: real time, then frames.

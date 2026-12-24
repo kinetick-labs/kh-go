@@ -61,7 +61,7 @@ try:
             '--linked-publication-fixture', str(PUBLICATION),
             '--compile-cache-dir', prepared['hostEnvironment']['NODE_COMPILE_CACHE'],
             '--model-fixture', str(S / 'runtime/tests/ohos/node-script-model.mjs'), '--add13-expect', EXPECTATION, '--mcp-host', prepared['mcpHost']]
-    for name in ['libdsh_flock.so', 'libdsh_require_builtin.so']:
+    for name in ['libkh_flock.so', 'libkh_require_builtin.so']:
         argv += ['--allow-addon', str(NATIVE / name)]
     env = {'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'TZ': 'UTC'}
     command = {'argv': argv, 'cwd': str(H), 'env': env, 'startedUtc': utc(), 'timeoutSeconds': 120, 'terminationRequests': [], 'timedOut': False}

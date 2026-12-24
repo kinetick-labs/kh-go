@@ -3,7 +3,7 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:dsh_app/ui/hive/hive_layout.dart';
+import 'package:kh_app/ui/hive/hive_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

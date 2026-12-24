@@ -63,9 +63,9 @@ On a PR the Flutter tests run as bundles, one per directory (`app/tool/bundle_te
 **Dart packages:**
 
 ```bash
-(cd packages/dsh_client && dart pub get && dart analyze && dart test)
-(cd packages/dsh_remote && dart pub get && dart analyze && dart test)
-(cd packages/dsh_tavern && dart pub get && dart analyze && dart test)
+(cd packages/kh_client && dart pub get && dart analyze && dart test)
+(cd packages/kh_remote && dart pub get && dart analyze && dart test)
+(cd packages/kh_tavern && dart pub get && dart analyze && dart test)
 ```
 
 **Plugin SDK:**

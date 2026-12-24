@@ -31,7 +31,7 @@ WORK="$(mktemp -d "$OUT/.guest-addon.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/DshGuestBridge.framework"
 "$CLANGXX" -target "$TARGET" -isysroot "$SYSROOT" -std=c++20 -stdlib=libc++ \
-  -O2 -g0 -fPIC -fvisibility=hidden -fexceptions -frtti -DNAPI_VERSION=8 -DNODE_GYP_MODULE_NAME=dsh_guest_bridge \
+  -O2 -g0 -fPIC -fvisibility=hidden -fexceptions -frtti -DNAPI_VERSION=8 -DNODE_GYP_MODULE_NAME=kh_guest_bridge \
   -I"$ENGINE/include/node" -I"$NATIVE" "$NATIVE/guest_addon.cc" \
   -dynamiclib -F"$NODE" -framework NodeMobile -F"$OUT" -framework DshGuest \
   -Wl,-rpath,@loader_path/.. -Wl,-rpath,@executable_path/Frameworks \

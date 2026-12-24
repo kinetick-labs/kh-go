@@ -1,5 +1,5 @@
-import 'package:dsh_app/feel/feel.dart';
-import 'package:dsh_app/ui/onboarding/setup_progress.dart';
+import 'package:kh_app/feel/feel.dart';
+import 'package:kh_app/ui/onboarding/setup_progress.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

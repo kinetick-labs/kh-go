@@ -2,14 +2,14 @@
 // a budget that says which islands may open, and a stand-in for the island
 // (a WebView can't draw in a widget test).
 
-import 'package:dsh_app/plugins/seams/seams.dart';
-import 'package:dsh_app/state/engine_settings_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_links.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/seams/seams.dart';
+import 'package:kh_app/state/engine_settings_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/ui/plugins/seats/seat_links.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

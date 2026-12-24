@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 
-const source = readFileSync(new URL('../../../assets/web/dsh_web_sidebar.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../../../assets/web/kh_web_sidebar.js', import.meta.url), 'utf8');
 
 function page({ mounted = true, collapsed = true, layout = '' } = {}) {
   const observers = [];

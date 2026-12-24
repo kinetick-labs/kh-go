@@ -340,7 +340,7 @@
   "tavernLive2dImported": "가져오기를 완료했어요. 비주얼 노벨 레이아웃으로 전환하면 볼 수 있어요.",
   "tavernLive2dReplace": "다른 모델로 교체",
   "tavernLive2dRemove": "Live2D 모델 제거",
-  "tavernLive2dNoRuntime": "기기에 아직 Live2D 런타임이 없어요. 먼저 컴패니언 하우스에서 캐릭터를 설치하거나 전체 팩을 가져오세요.",
+  "tavernLive2dNoRuntime": "아직 Live2D 런타임이 없어요. 런타임이 포함된 전체 팩을 먼저 가져와 주세요.",
   "tavernTextSize": "본문 글자 크기",
   "tavernTextSmall": "작게",
   "tavernTextMedium": "보통",
@@ -1039,5 +1039,16 @@
   "tavernDeepSeekFailed": "가져오지 못했어요. 다시 시도해 주세요",
   "tavernDeepSeekTaken": "대화 {count}개를 가져왔어요. 나머지는 대화 목록에서 볼 수 있어요",
   "tavernIslandStoryWaiting": "이 메시지의 데이터를 불러오는 중…",
-  "tavernIslandStoryFailed": "이 메시지의 데이터를 읽지 못했어요: {reason}"
+  "tavernIslandStoryFailed": "이 메시지의 데이터를 읽지 못했어요: {reason}",
+  "tavernPackRuntimeMismatch": "에셋 팩의 런타임이 현재 앱 버전과 호환되지 않아요.",
+  "tavernPackNoModel": "팩 안에서 Live2D 모델(.model3.json)을 찾을 수 없어요. 모델 폴더 전체를 zip으로 압축해 다시 가져와 주세요.",
+  "tavernPackLegacyModel": "구버전 Cubism 2 모델(.moc)이에요. 이 휴대폰 런타임은 Cubism 3+의 .moc3만 지원해요. Cubism Editor에서 moc3로 다시 내보낸 뒤 가져와 주세요.",
+  "tavernPackUnsafe": "안전하지 않은 파일이나 경로가 포함되어 가져오기를 취소했어요.",
+  "tavernPackTooLarge": "에셋 팩 용량이 너무 커요.",
+  "tavernPackStorage": "파일을 저장하지 못했어요. 휴대폰 저장 공간이 충분한지 확인해 주세요.",
+  "tavernPackBroken": "파일을 열 수 없어요. 손상되었거나 올바른 에셋 팩이 아닐 수 있어요.",
+  "tavernLogTitle": "채팅 기록",
+  "tavernLogEmpty": "아직 나눈 대화가 없어요.",
+  "tavernLogOlder": "이전 기록 불러오기",
+  "tavernLogYou": "나"
 }

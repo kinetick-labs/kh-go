@@ -2,7 +2,7 @@
 // is substituted; no AppGallery/device or UI-enablement claim.
 import 'dart:async';
 
-import 'package:dsh_app/state/icon_shortcut_state.dart';
+import 'package:kh_app/state/icon_shortcut_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

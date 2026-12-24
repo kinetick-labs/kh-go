@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_remote/dsh_remote.dart' show DshConnectionState, RemoteHostSession, RemoteTunnelCarrier;
+import 'package:kh_remote/kh_remote.dart' show DshConnectionState, RemoteHostSession, RemoteTunnelCarrier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart' show HostConnection;

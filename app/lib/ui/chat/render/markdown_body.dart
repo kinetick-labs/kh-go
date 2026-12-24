@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show DshRemoteException;
+import 'package:kh_client/kh_client.dart' show DshRemoteException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -23,8 +23,8 @@ import '../../plugins/native/native_message_scope.dart';
 import '../../plugins/native/native_taps.dart' show openConfirmedLink;
 import '../../theme/theme.dart';
 import '../artifact_preview.dart';
-import '../dsh_ui/dsh_ui.dart';
-import '../dsh_ui/dsh_ui_app_block.dart';
+import '../kh_ui/kh_ui.dart';
+import '../kh_ui/kh_ui_app_block.dart';
 import 'code_block.dart';
 import 'html_block.dart';
 import 'markdown_blocks.dart';

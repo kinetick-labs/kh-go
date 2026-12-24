@@ -59,7 +59,7 @@ class Contract(unittest.TestCase):
                 (root / relative).parent.mkdir(parents=True, exist_ok=True)
                 (root / relative).write_bytes((ROOT / relative).read_bytes())
             module = root / 'runtime/ohos/x.mjs'
-            module.write_text("const binding = process._linkedBinding('dsh_ohos_publication'); binding.neverRegistered();\n")
+            module.write_text("const binding = process._linkedBinding('kh_ohos_publication'); binding.neverRegistered();\n")
             libnode, host, exported = images(root)
             problems = contract.check(libnode, host, exported, root)
             self.assertEqual(len(problems), 1)

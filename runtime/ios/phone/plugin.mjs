@@ -29,7 +29,7 @@ export async function apply(ctx, config) {
   const catalog = JSON.parse(bytes);
   // Swift arms the C memory slot. This linked binding consumes it once; there is
   // no token file, argv/environment secret, JS setter or serialized bootstrap.
-  const token = process._linkedBinding('dsh_ios_phone').consume(config.runId);
+  const token = process._linkedBinding('kh_ios_phone').consume(config.runId);
   // The browser tools share this bridge and its one token. A build without them just has none.
   const browserCatalog = await readFile(new URL('../browser/catalog.json', import.meta.url))
     .then(JSON.parse, () => []);

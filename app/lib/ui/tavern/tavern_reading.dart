@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../tavern/tavern_settings.dart';
 import '../../tavern/tavern_st_theme.dart';
-import '../chat/dsh_ui/dsh_ui_model.dart' show dshUiReadableColor;
+import '../chat/kh_ui/kh_ui_model.dart' show dshUiReadableColor;
 import '../chat/render/markdown_body.dart';
 import 'tavern_ink.dart';
 

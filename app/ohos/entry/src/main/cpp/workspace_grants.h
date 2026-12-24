@@ -676,7 +676,7 @@ class WorkspaceGrants {
  WorkspaceGrantStatus Status(const std::string& id,uint64_t generation){std::lock_guard<std::mutex> owner(mutex_);auto state=Find(id,generation);
   std::lock_guard<std::mutex> lock(state->mutex);return Snapshot(*state);}
 };
-// One owner instance in libdsh_host; consumers must link this symbol, never instantiate another registry.
+// One owner instance in libkh_host; consumers must link this symbol, never instantiate another registry.
 WorkspaceGrants& WorkspaceGrantOwner();
 }
 #endif

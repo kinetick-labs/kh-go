@@ -1,14 +1,14 @@
 // HarmonyOS only tells: the update sheet offers the release page the feed
 // names, never a download, and says the page may not have a package yet.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
-import 'package:dsh_app/ui/update/update_tiles.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/version.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/ui/update/update_sheet.dart';
+import 'package:kh_app/ui/update/update_tiles.dart';
+import 'package:kh_app/update/release.dart';
+import 'package:kh_app/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -8,7 +8,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -149,13 +149,6 @@ final currentPetPackProvider = Provider<PetPack?>((ref) {
 /// Where `ChatAlertsController` hands every alert, for the pet.
 class PetEventBus {
   final _events = StreamController<PetEvent>.broadcast(sync: true);
-  final _companionSignals = StreamController<CompanionAlertDelivery>.broadcast(sync: true);
-
-  /// Independent metadata lane; it never calls old PetEvent text handlers.
-  Stream<CompanionAlertDelivery> get companionSignals => _companionSignals.stream;
-  void companionSignal(CompanionAlertDelivery delivery) {
-    if (!_companionSignals.isClosed && delivery.current) _companionSignals.add(delivery);
-  }
 
   Stream<PetEvent> get events => _events.stream;
 
@@ -207,7 +200,6 @@ class PetEventBus {
 
   void dispose() {
     unawaited(_events.close());
-    unawaited(_companionSignals.close());
   }
 }
 

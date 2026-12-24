@@ -11,7 +11,7 @@ napi_value Arm(napi_env env, napi_callback_info info) {
   if (napi_get_cb_info(env, info, &count, args, nullptr, nullptr) != napi_ok || count != 2 ||
       napi_get_value_string_utf8(env, args[0], run.data(), run.size(), &size) != napi_ok ||
       napi_get_value_string_utf8(env, args[1], token.data(), token.size(), &size) != napi_ok) return nullptr;
-  napi_create_int32(env, dsh_ios_phone_arm(run.data(), token.data()), &result);
+  napi_create_int32(env, kh_ios_phone_arm(run.data(), token.data()), &result);
   return result;
 }
 napi_value Clear(napi_env env, napi_callback_info info) {
@@ -20,7 +20,7 @@ napi_value Clear(napi_env env, napi_callback_info info) {
   std::array<char, 128> run{};
   if (napi_get_cb_info(env, info, &count, &arg, nullptr, nullptr) != napi_ok || count != 1 ||
       napi_get_value_string_utf8(env, arg, run.data(), run.size(), &size) != napi_ok) return nullptr;
-  dsh_ios_phone_clear(run.data()); napi_get_undefined(env, &result); return result;
+  kh_ios_phone_clear(run.data()); napi_get_undefined(env, &result); return result;
 }
 napi_value Initialize(napi_env env, napi_value exports) {
   napi_value arm, clear;
@@ -30,6 +30,6 @@ napi_value Initialize(napi_env env, napi_value exports) {
   return exports;
 }
 napi_module module = {NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
-  "tooling/ios/phone/native-preload.cc", Initialize, "dsh_ios_phone_test", nullptr, {nullptr, nullptr, nullptr, nullptr}};
+  "tooling/ios/phone/native-preload.cc", Initialize, "kh_ios_phone_test", nullptr, {nullptr, nullptr, nullptr, nullptr}};
 __attribute__((constructor)) void Register() { RegisterPhoneBinding(); napi_module_register(&module); }
 }

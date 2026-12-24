@@ -4,13 +4,13 @@
 // when the phone can't take it yet or the write fails, and written on the
 // next read of the policies.
 
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/access_state.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/access/phone_mode_sheet.dart';
-import 'package:dsh_app/ui/onboarding/access_step.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/access_state.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/access/phone_mode_sheet.dart';
+import 'package:kh_app/ui/onboarding/access_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

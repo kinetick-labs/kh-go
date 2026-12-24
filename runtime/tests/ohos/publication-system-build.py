@@ -72,7 +72,7 @@ worker.once('message', value => { assert.deepEqual(value, first); console.log(JS
 worker.once('error', error => { throw error; });
 '''
     for linked in [False, True]:
-        loader = "() => process._linkedBinding('dsh_ohos_publication')" if linked else \
+        loader = "() => process._linkedBinding('kh_ohos_publication')" if linked else \
                  '() => require(' + json.dumps(str(build / 'publication.node')) + ')'
         for strict in [False, True]:
             execute(('linked-' if linked else 'addon-') + ('jitless' if strict else 'jit'),

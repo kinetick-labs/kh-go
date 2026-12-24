@@ -8,16 +8,16 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'plugin_config_memory.dart';
-import 'package:dsh_app/state/plugin_config/plugin_config_state.dart';
-import 'package:dsh_app/state/plugins_state.dart' show installedPluginsProvider;
-import 'package:dsh_app/ui/engine_settings/engine_settings_hub.dart';
-import 'package:dsh_app/ui/plugins/config/plugin_config_page.dart';
-import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/plugin_config/plugin_config_state.dart';
+import 'package:kh_app/state/plugins_state.dart' show installedPluginsProvider;
+import 'package:kh_app/ui/engine_settings/engine_settings_hub.dart';
+import 'package:kh_app/ui/plugins/config/plugin_config_page.dart';
+import 'package:kh_app/ui/plugins/plugin_detail_sheet.dart';
+import 'package:kh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

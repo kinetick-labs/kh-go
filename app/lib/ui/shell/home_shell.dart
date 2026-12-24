@@ -28,7 +28,6 @@ import '../common/fluid_bits.dart' show FluidFadeIn;
 import '../chat/agent_chat_screen.dart';
 import '../chat/chat_screen.dart';
 import '../chat/composer_toast.dart' show composerToastGap;
-import '../companion/social/social_invite_host.dart';
 import '../engine/engine_screen.dart';
 import '../engine/reset_outcome.dart';
 import '../features/all_features_page.dart';
@@ -54,7 +53,7 @@ import '../star/star_prompt_host.dart';
 import '../theme/theme.dart';
 import '../update/update_launch_check.dart';
 import '../wallpaper/wallpaper_backdrop.dart';
-import '../web/dsh_web_launcher.dart';
+import '../web/kh_web_launcher.dart';
 import 'adaptive/adaptive_layout.dart';
 import 'adaptive/adaptive_rail.dart';
 import 'adaptive/adaptive_scaffold.dart';
@@ -324,8 +323,6 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     StarPromptHost(drawer: _drawer, quickPanel: _quickPanel),
     // App links / shared files: routes them to their feature (draws nothing).
     const LinkHost(),
-    // Pairing links for the companion's neighbors: asks before pairing (draws nothing).
-    const SocialInviteHost(),
     // Share codes (分享码): registers its links and files with the router.
     const ShareCodeHost(),
     // Character cards opened with the app: into 酒馆.

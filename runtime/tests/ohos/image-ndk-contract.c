@@ -234,7 +234,7 @@ int main(int argc, char **argv) {
   if (argc != 2 || (strcmp(argv[1], "normal") && strcmp(argv[1], "cleanup-unconfirmed"))) {
     fprintf(stderr, "usage: image-ndk-contract normal|cleanup-unconfirmed\n"); return 64;
   }
-  backend = dsh_image_codec_backend_v1();
+  backend = kh_image_codec_backend_v1();
   FX_REQUIRE(backend && backend->abi == DSH_IMAGE_CODEC_ABI && backend->struct_size == sizeof(*backend) && !backend->fixture_only);
   FX_REQUIRE(backend->color_getter_policy == (DSH_IMAGE_DESTROY_COLORSPACE_GETTER ? DSH_IMAGE_GETTER_DESTROY : DSH_IMAGE_GETTER_BORROW));
   FX_REQUIRE(strstr(backend->build_id, DSH_IMAGE_DESTROY_COLORSPACE_GETTER ? "getcolor=destroy" : "getcolor=borrow"));

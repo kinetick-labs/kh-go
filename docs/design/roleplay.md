@@ -1,13 +1,13 @@
 # 酒馆（SillyTavern 兼容层与 Agent 增强层）
 
-职责：定义手机端本地独立运行的酒馆引擎（`packages/dsh_tavern`）与原生画布 UI（`app/lib/tavern/`、`app/lib/ui/tavern/`），涵盖 SillyTavern（ST）全链路兼容、规则层驱动的状态/导演/群像/记忆增强及前端卡隔离渲染。
+职责：定义手机端本地独立运行的酒馆引擎（`packages/kh_tavern`）与原生画布 UI（`app/lib/tavern/`、`app/lib/ui/tavern/`），涵盖 SillyTavern（ST）全链路兼容、规则层驱动的状态/导演/群像/记忆增强及前端卡隔离渲染。
 
 ## 核心入口路径
 
 | 模块 | 路径 |
 |---|---|
-| 纯 Dart 核心引擎 | `packages/dsh_tavern/lib/`（角色卡、世界书、预设、宏、正则、MVU、分支树、SQLite） |
-| 差分对拍工具 | `packages/dsh_tavern/tool/st_differential/` |
+| 纯 Dart 核心引擎 | `packages/kh_tavern/lib/`（角色卡、世界书、预设、宏、正则、MVU、分支树、SQLite） |
+| 差分对拍工具 | `packages/kh_tavern/tool/st_differential/` |
 | App 业务与存储适配 | `app/lib/tavern/`（画布控制器、脚本桥、书架、岛屿、Live2D、斜杠命令、快速回复） |
 | 酒馆页面与组件 | `app/lib/ui/tavern/`（首页、聊天画布、舞台面板、角色/世界书/预设/正则编辑器、分支树） |
 
@@ -18,7 +18,7 @@
   - **经典兼容层**：按 SillyTavern（AGPL-3.0，来源见 `THIRD_PARTY_NOTICES.md`）语义逐字对齐 Chat Completion 提示词组装、世界书、宏、正则与显示流水线（不做文本补全/instruct）。默认直接启用卡内正则与脚本，安全限制做成默认关开关。
   - **Agent 增强层**（按对话开关，数据写进卡的 `extensions.dshgo`，导出回 ST 自动降级为普通文本）：**事实归规则层，文字归模型**——数值、背包、骰子、群像视角真相全由确定性代码校验，模型只讲故事。
 - **一回合只等一次主模型**：回合内表现标记（表情/场景/内嵌组件）边流边生效；状态变更与掷骰走工具校验；导演提示、状态整理、前情提要与记忆书更新全放在用户阅读/输入时的后台回合后异步执行，不增加首字等待。
-- **兼容与伙伴互通**：任何角色卡均可请进伙伴小屋（优先用 `extensions.dshgo.live2d`，无则回退默认角色）。
+- **Live2D**：角色卡可用 `extensions.dshgo.live2d` 指定酒馆舞台上的 Live2D 包（见 [docs/live2d/README.md](../live2d/README.md)）。
 
 ## 2. 数据与格式契约
 
@@ -29,6 +29,6 @@
 ## 最小验证命令
 
 ```bash
-(cd packages/dsh_tavern && dart analyze && dart test)
+(cd packages/kh_tavern && dart analyze && dart test)
 (cd app && flutter test test/tavern/)
 ```

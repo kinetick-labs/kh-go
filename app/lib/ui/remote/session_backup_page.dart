@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show FileSystemException;
 
-import 'package:dsh_remote/dsh_remote.dart'
+import 'package:kh_remote/kh_remote.dart'
     show
         RemoteHostSession,
         RemoteTunnelCarrier,
@@ -17,7 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../remote/relay/dsh_remote_backend.dart';
+import '../../remote/relay/kh_remote_backend.dart';
 import '../../remote/session_backup/backup_store.dart';
 import '../../state/hosts_state.dart';
 import '../../state/connection_state.dart' show hostNameProvider;

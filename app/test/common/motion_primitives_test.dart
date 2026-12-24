@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/common/expandable_toolbar.dart';
-import 'package:dsh_app/ui/common/fluid_bits.dart';
-import 'package:dsh_app/ui/common/progressive_blur.dart';
-import 'package:dsh_app/ui/common/text_scramble.dart';
-import 'package:dsh_app/ui/common/text_shimmer.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/common/expandable_toolbar.dart';
+import 'package:kh_app/ui/common/fluid_bits.dart';
+import 'package:kh_app/ui/common/progressive_blur.dart';
+import 'package:kh_app/ui/common/text_scramble.dart';
+import 'package:kh_app/ui/common/text_shimmer.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

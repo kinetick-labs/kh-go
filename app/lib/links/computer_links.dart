@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_remote/dsh_remote.dart' show GatewayPairLink;
+import 'package:kh_remote/kh_remote.dart' show GatewayPairLink;
 import 'package:flutter/material.dart';
 
 import '../ui/remote/pairing_page.dart';

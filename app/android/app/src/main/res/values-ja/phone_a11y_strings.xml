@@ -16,7 +16,7 @@
     <string name="overlay_back_description">KH Go に戻る</string>
     <string name="overlay_stop_row">停止</string>
     <string name="overlay_step">ステップ %1$d</string>
-    <string name="overlay_dsh_working">KH Go が操作中</string>
+    <string name="overlay_kh_working">KH Go が操作中</string>
     <string name="overlay_screen_view">バックグラウンド画面（閲覧専用）。タップでサイズ切替</string>
     <string name="overlay_screen_minimize">バックグラウンド画面を最小化</string>
     <string name="overlay_screen_restore">バックグラウンド画面を最小化中。タップで展開</string>

@@ -33,7 +33,7 @@ diff --git a/fs/mount.c b/fs/mount.c
      struct mem *mem; // pointer to mm.mem, for convenience
      pthread_t thread;
 +#ifdef DSH_IOS_GUEST_CONFINED
-+    uint64_t dsh_job_id; // trusted initial job; inherited by task_create_
++    uint64_t kh_job_id; // trusted initial job; inherited by task_create_
 +#endif
      uint64_t threadid;
  
@@ -55,8 +55,8 @@ diff --git a/fs/mount.c b/fs/mount.c
 -    int err = pthread_create(&task->thread, &task_thread_attr, task_thread, task);
 +    int err;
 +#ifdef DSH_IOS_GUEST_CONFINED
-+    if (task->dsh_job_id != 0)
-+        err = dsh_guest_task_start(task->dsh_job_id, &task->thread, task_thread, task);
++    if (task->kh_job_id != 0)
++        err = kh_guest_task_start(task->kh_job_id, &task->thread, task_thread, task);
 +    else
 +#endif
 +        err = pthread_create(&task->thread, &task_thread_attr, task_thread, task);
@@ -101,7 +101,7 @@ diff --git a/fs/mount.c b/fs/mount.c
 +#ifdef DSH_IOS_GUEST_CONFINED
 +    // The embedding's PID1 is a host-owned bookkeeping supervisor, not a
 +    // runnable guest pthread. Never pthread_kill an unset/reused host identity.
-+    if (task->pid == 1 && task->dsh_job_id == 0) return;
++    if (task->pid == 1 && task->kh_job_id == 0) return;
 +#endif
      if (sig < SIGRTMIN_ && sigset_has(task->pending, sig))
          return;

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/app_info.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/app_info.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/installer.dart';
+import 'package:kh_app/update/update_config.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +30,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({'update_auto_check': true});
-    dir = await Directory.systemTemp.createTemp('dsh_440_oh_contract_');
+    dir = await Directory.systemTemp.createTemp('kh_440_oh_contract_');
     http = FakeHttp();
     now = DateTime(2026, 11, 5, 6);
     deviceCalls = [];

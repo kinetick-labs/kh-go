@@ -1,6 +1,6 @@
 #include "publication_binding.h"
 #include "phone_contract.h"
-#include "dsh_node_version.h"
+#include "kh_node_version.h"
 
 #include <node.h>
 #include <node_api.h>
@@ -201,7 +201,7 @@ napi_value LockExclusive(napi_env env, napi_callback_info info) {
   return result;
 }
 
-constexpr const char* kOwnershipAttribute = "user.dsh_go_ownership";
+constexpr const char* kOwnershipAttribute = "user.kh_go_ownership";
 constexpr size_t kMaximumAttributeBytes = 65536;
 
 bool ReadDescriptor(napi_env env, napi_value value, int* descriptor) {
@@ -391,7 +391,7 @@ napi_value GetHostLifecycleSnapshot(napi_env env, napi_callback_info) {
     // Never load another owner. This must resolve the Ark module already hosting this engine.
     void* handle=dlopen(HostReader().library.c_str(),RTLD_NOW|RTLD_NOLOAD|RTLD_LOCAL);
     if(handle) {
-      auto read=reinterpret_cast<DshReadHostLifecycleV1>(dlsym(handle,"dsh_host_lifecycle_snapshot_v1"));
+      auto read=reinterpret_cast<DshReadHostLifecycleV1>(dlsym(handle,"kh_host_lifecycle_snapshot_v1"));
       Dl_info info{};char actual[PATH_MAX];
       if(read && dladdr(reinterpret_cast<void*>(read),&info) && info.dli_fname &&
           realpath(info.dli_fname,actual) && HostReader().library==actual) {
@@ -449,7 +449,7 @@ napi_value PhoneCall(napi_env env,napi_callback_info info) {
   // This also performs the main-registration-thread and fixed NOLOAD checks.
   if(!GetHostLifecycleSnapshot(env,nullptr))return nullptr;
   if(!HostReader().phone && HostReader().handle) {
-    auto call=reinterpret_cast<DshHostPhoneV1>(dlsym(HostReader().handle,"dsh_host_phone_v1"));
+    auto call=reinterpret_cast<DshHostPhoneV1>(dlsym(HostReader().handle,"kh_host_phone_v1"));
     Dl_info symbol{};char actual[PATH_MAX];
     if(call&&dladdr(reinterpret_cast<void*>(call),&symbol)&&symbol.dli_fname&&
         realpath(symbol.dli_fname,actual)&&HostReader().library==actual)HostReader().phone=call;
@@ -541,7 +541,7 @@ napi_value Initialize(napi_env env, napi_value exports) {
 napi_module publication_module = {
     NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
     "runtime/ohos/host/publication_binding.cc", Initialize,
-    "dsh_ohos_publication", nullptr, {nullptr, nullptr, nullptr, nullptr}};
+    "kh_ohos_publication", nullptr, {nullptr, nullptr, nullptr, nullptr}};
 
 }  // namespace
 
@@ -556,7 +556,7 @@ void RegisterPublicationBinding() {
 #if !defined(__APPLE__)
   const char* root=std::getenv("DSH_GO_OHOS_NATIVE_LIBRARY_DIR");char canonical[PATH_MAX];
   if(root && root[0]=='/') {
-    const std::string path=std::string(root)+"/libdsh_host.so";
+    const std::string path=std::string(root)+"/libkh_host.so";
     if(realpath(path.c_str(),canonical) && path==canonical) HostReader().library=path;
   }
 #endif
@@ -564,7 +564,7 @@ void RegisterPublicationBinding() {
 }
 
 #ifdef DSH_PUBLICATION_TEST_ADDON
-NAPI_MODULE(dsh_ohos_publication, Initialize)
+NAPI_MODULE(kh_ohos_publication, Initialize)
 #endif
 
 #ifdef DSH_PUBLICATION_TEST_PRELOAD

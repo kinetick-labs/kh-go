@@ -3,7 +3,7 @@
 // Host's settings writes them with the rest of its entry; a custom server's
 // page writes only the ones the person changed.
 
-import 'package:dsh_client/dsh_client.dart' show SettingsOp;
+import 'package:kh_client/kh_client.dart' show SettingsOp;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

@@ -37,11 +37,11 @@ final class NativeGuestKernelAccess: GuestKernelAccess {
     let handle = path.flatMap { dlopen($0, RTLD_NOW | RTLD_LOCAL) }
     let value: Symbols
     if let handle,
-       let statusSymbol = dlsym(handle, "dsh_guest_status"),
-       let beginSymbol = dlsym(handle, "dsh_guest_begin_install_change"),
-       let endSymbol = dlsym(handle, "dsh_guest_end_install_change"),
-       let crashStatusSymbol = dlsym(handle, "dsh_guest_crash_status"),
-       let crashResumeSymbol = dlsym(handle, "dsh_guest_crash_resume") {
+       let statusSymbol = dlsym(handle, "kh_guest_status"),
+       let beginSymbol = dlsym(handle, "kh_guest_begin_install_change"),
+       let endSymbol = dlsym(handle, "kh_guest_end_install_change"),
+       let crashStatusSymbol = dlsym(handle, "kh_guest_crash_status"),
+       let crashResumeSymbol = dlsym(handle, "kh_guest_crash_resume") {
       value = Symbols(handle: handle, status: unsafeBitCast(statusSymbol, to: Status.self),
         begin: unsafeBitCast(beginSymbol, to: Status.self), end: unsafeBitCast(endSymbol, to: End.self),
         crashStatus: unsafeBitCast(crashStatusSymbol, to: CrashStatus.self),

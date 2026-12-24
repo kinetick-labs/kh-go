@@ -39,7 +39,7 @@ Future<void> showProfileSharePreview(BuildContext context, ProfileShare share) =
   builder: (_) => SheetNavigator(root: (_) => ProfileSharePreview(share: share)),
 );
 
-/// 「分享我的桌搭」: share installed Workshop creations (pet / companion / theme)
+/// 「分享我的桌搭」: share installed Workshop creations (pet / theme)
 /// optionally combined with installed plugins, reusing the standard profile
 /// share code (QR / link / `.dshgo` file / Gist).
 Future<void> showWorkshopSetupShareSheet(

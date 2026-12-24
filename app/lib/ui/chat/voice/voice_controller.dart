@@ -8,8 +8,8 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show RemoteDshClient;
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show RemoteDshClient;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';

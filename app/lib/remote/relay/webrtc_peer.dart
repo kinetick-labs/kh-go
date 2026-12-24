@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_remote/dsh_remote.dart' as remote;
+import 'package:kh_remote/kh_remote.dart' as remote;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 /// [remote.RemotePeerConnector] over flutter_webrtc (libwebrtc): the

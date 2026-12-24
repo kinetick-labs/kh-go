@@ -1,21 +1,21 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/remote_background.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_app/remote/remote_background.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
+import '../support/signal_test_host.dart';
 
 const _host = HostRef.ssh('remote');
-const _channel = MethodChannel('io.github.ccch1mneyyy.dsh_app/remote_background');
+const _channel = MethodChannel('io.github.ccch1mneyyy.kh_app/remote_background');
 
 class _Client extends DshClient {
   _Client(this.source) : super.withCarrier(source.carrier);
@@ -182,9 +182,9 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
-    final host2 = await CompanionSignalTestHost.start();
+    final host2 = await SignalTestHost.start();
     addTearDown(host2.close);
     final first = _Client(await host.connect());
     final second = _Client(await host2.connect());
@@ -247,7 +247,7 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final link = _Link();
@@ -305,7 +305,7 @@ void main() {
     });
     addTearDown(() => messenger.setMockMethodCallHandler(_channel, null));
 
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = _Client(await host.connect());
     final link = _Link();

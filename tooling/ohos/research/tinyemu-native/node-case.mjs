@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { loadLinuxNative } from '../../../../runtime/ohos/linux/native-session.mjs';
 const [directory,config,mode]=process.argv.slice(2);
 const native=loadLinuxNative({nativeLibraryDirectory:directory});
-const module={exports:{}};process.dlopen(module,`${directory}/libdsh_linux.so`);
+const module={exports:{}};process.dlopen(module,`${directory}/libkh_linux.so`);
 if(mode==='construct-failure') {
  const held=[];try{for(;;)held.push(openSync('/dev/null','r'));}catch(e){assert.equal(e.code,'EMFILE');}
  assert.throws(()=>module.exports.create(config),{code:'ERR_OHOS_LINUX_CREATE'});

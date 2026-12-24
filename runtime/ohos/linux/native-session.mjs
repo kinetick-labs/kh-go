@@ -9,7 +9,7 @@ export function loadLinuxNative({ nativeLibraryDirectory }) {
     throw Object.assign(new TypeError('A published native library directory is required'), { code: 'ERR_OHOS_LINUX_NATIVE_ROOT' });
   }
   const module = { exports: {} };
-  process.dlopen(module, join(nativeLibraryDirectory, 'libdsh_linux.so'));
+  process.dlopen(module, join(nativeLibraryDirectory, 'libkh_linux.so'));
   return Object.freeze({
     create(config) {
       const owner = module.exports.create(config);

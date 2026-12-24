@@ -8,14 +8,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/version.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/ui/update/update_sheet.dart';
+import 'package:kh_app/update/installer.dart';
+import 'package:kh_app/update/release.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/version.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,7 +79,7 @@ void main() {
   );
 
   setUp(() {
-    dir = Directory.systemTemp.createTempSync('dsh_update_delta');
+    dir = Directory.systemTemp.createTempSync('kh_update_delta');
     installed = File('${dir.path}/base.apk')..writeAsBytesSync(_old);
     http = FakeHttp({_feed: (_, _) => textResponse(jsonEncode(_manifest())), '$_dl/$_apk': fileRoute(_new)});
     installer = FakeInstaller(app: app());

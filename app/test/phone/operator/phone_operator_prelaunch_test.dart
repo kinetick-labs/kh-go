@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/phone/operator/phone_operator_context.dart';
-import 'package:dsh_app/phone/operator/phone_operator_legacy.dart';
-import 'package:dsh_app/phone/operator/phone_operator_loop.dart';
-import 'package:dsh_app/phone/operator/phone_operator_plan.dart';
-import 'package:dsh_app/phone/operator/phone_operator_prelaunch.dart';
+import 'package:kh_app/phone/operator/phone_operator_context.dart';
+import 'package:kh_app/phone/operator/phone_operator_legacy.dart';
+import 'package:kh_app/phone/operator/phone_operator_loop.dart';
+import 'package:kh_app/phone/operator/phone_operator_plan.dart';
+import 'package:kh_app/phone/operator/phone_operator_prelaunch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const listing = '共 3 个应用（名称 · 包名）：\n微信 · com.tencent.mm\nMaps · org.dsh.maps\n商店 · 购物 · org.dsh.shop';

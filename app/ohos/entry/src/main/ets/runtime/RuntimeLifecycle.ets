@@ -1,4 +1,4 @@
-import type { HostLifecycleSnapshot } from 'libdsh_host.so';
+import type { HostLifecycleSnapshot } from 'libkh_host.so';
 // UI observations do not prove that the OS has frozen or granted CPU time.
 export interface HostLifecycleObservation {
   revision: number;

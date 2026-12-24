@@ -1,7 +1,7 @@
-import 'package:dsh_app/tavern/tavern_canvas.dart';
-import 'package:dsh_app/tavern/tavern_code_spans.dart';
-import 'package:dsh_app/tavern/tavern_components.dart';
-import 'package:dsh_app/tavern/tavern_islands.dart';
+import 'package:kh_app/tavern/tavern_canvas.dart';
+import 'package:kh_app/tavern/tavern_code_spans.dart';
+import 'package:kh_app/tavern/tavern_components.dart';
+import 'package:kh_app/tavern/tavern_islands.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html;
 

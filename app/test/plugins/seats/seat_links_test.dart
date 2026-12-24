@@ -2,13 +2,13 @@
 // looks for, what a row calls an occupant, and the route-guard report the
 // islands' security gate reads from the inventory.
 
-import 'package:dsh_app/plugins/seams/seams.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/plugins/islands/island_gate.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_island.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_links.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/seams/seams.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/plugins/islands/island_gate.dart';
+import 'package:kh_app/ui/plugins/seats/seat_island.dart';
+import 'package:kh_app/ui/plugins/seats/seat_links.dart';
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

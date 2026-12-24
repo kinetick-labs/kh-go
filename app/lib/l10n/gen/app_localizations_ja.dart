@@ -1697,9 +1697,6 @@ class L10nJa extends L10n {
   String get activityTipPetDrag => 'ペットは左右にドラッグ、長押しで交代できます';
 
   @override
-  String get activityTipCompanionPat => 'コンパニオンルームで頭をなでて交流（トークン消費なし）';
-
-  @override
   String get activityTipTavern => 'タバーンにキャラカードを入れてAPIキーで会話できます';
 
   @override
@@ -1737,9 +1734,6 @@ class L10nJa extends L10n {
 
   @override
   String get activityTipOhosLinux => '設定からLinux環境をオンにしてCLIを実行できます';
-
-  @override
-  String get activityTipOhosWidget => 'コンパニオンルームカードをホーム画面に追加できます';
 
   @override
   String get agentApiKeyUseAccount => 'アカウントでログイン';
@@ -5298,51 +5292,10 @@ class L10nJa extends L10n {
   String get botsPetFadeIdle => '待機時に薄く表示';
 
   @override
-  String get botsPetFadeIdleHint => '何もないときはペットとコンパニオンを少し薄くし、画面の邪魔を減らします';
-
-  @override
-  String get botsPetOverlayShows => 'フローティングウィンドウに表示';
+  String get botsPetFadeIdleHint => '動きがないときは、ペットが少し薄くなります';
 
   @override
   String get botsPetOverlayPixel => 'ピクセルペット';
-
-  @override
-  String get botsPetOverlayCompanion => 'ルームのコンパニオン';
-
-  @override
-  String botsPetOverlayCompanionNamed(String name) {
-    return 'ルームの $name';
-  }
-
-  @override
-  String get botsPetOverlayNoPack => '先にコンパニオンルームでキャラクターを招待してください';
-
-  @override
-  String get botsPetOverlayPackBroken => 'キャラクターパックが不完全です。コンパニオンルームで再インポートしてください';
-
-  @override
-  String get botsPetOverlayUnavailable => 'この端末では現在コンパニオンを表示できません';
-
-  @override
-  String get botsPetOverlayCompanionHint => 'タップでふれあい、ダブルタップでチャットを開きます。ピクセルペットより消費電力が高く、画面消灯や非表示時は停止します';
-
-  @override
-  String get botsPetOverlayLoading => 'コンパニオンを呼び出し中…';
-
-  @override
-  String get botsPetOverlayFallback => 'コンパニオンを呼び出せなかったため、ピクセルペットを表示しています';
-
-  @override
-  String get botsPetOverlayFraming => '表示範囲';
-
-  @override
-  String get botsPetOverlayFramingFull => '全身';
-
-  @override
-  String get botsPetOverlayFramingHalf => '上半身';
-
-  @override
-  String get botsPetOverlayFramingHint => '表示範囲を変えるとキャラクターを再読み込みします';
 
   @override
   String get botsPetSwitchDisabled => 'スイッチが押せない場合';
@@ -7922,2893 +7875,6 @@ class L10nJa extends L10n {
   String commonMonthDay(String month, int day) {
     return '$month月$day日';
   }
-
-  @override
-  String get companionPhoneConnectionReplaced => '別のスマートフォン接続がこのセッションを引き継ぎました。現在のコンパニオンセッションに戻ってから再試行してください。';
-
-  @override
-  String get companionPhoneSessionUnavailable => 'ホスト上で現在のコンパニオンセッションが見つかりません（またはプリセットが変更されました）。コンパニオンルームを開き直してください。';
-
-  @override
-  String get companionPhoneToolsConflict => 'このターンではスマホツールに接続できませんでした。現在のコンパニオンセッションに入り直して再試行してください。';
-
-  @override
-  String get companionHostSelectionChanged => 'ホスト上のモデル選択が変更されました。現在のセッションを確認してから送信してください。';
-
-  @override
-  String get companionLocalDisconnected => 'ローカルエンジンに接続できていません。起動しているか確認してください。';
-
-  @override
-  String get companionLocalUnavailable => 'ローカルエンジンでコンパニオンセッションを開けません。エンジンとコンパニオンプリセットを確認してください。';
-
-  @override
-  String get companionLocalModelUnavailable => 'ローカルエンジンで以前選択していたモデルを使えません。モデル設定を確認してください。';
-
-  @override
-  String get companionContinuedOnPhone => 'ホストがそのメッセージを受け取れなかったため、このターンはライトモードで引き継ぎました。';
-
-  @override
-  String get companionLogOnDevice => '端末内の履歴';
-
-  @override
-  String companionSessionUsingTool(String tool) {
-    return '$toolを使用中';
-  }
-
-  @override
-  String get companionTitle => 'コンパニオンルーム';
-
-  @override
-  String get companionEntrySubtitle => '彼女と少し過ごす';
-
-  @override
-  String get companionDefaultName => '彼女';
-
-  @override
-  String companionInputHint(String name) {
-    return '$nameに話しかける';
-  }
-
-  @override
-  String get companionMenu => 'その他';
-
-  @override
-  String get companionVoice => '音声';
-
-  @override
-  String get companionSystemAssistant => 'システムデジタルアシスタント';
-
-  @override
-  String get companionAssistantChoose => 'デフォルトのデジタルアシスタントを選択';
-
-  @override
-  String get companionAssistantChooseHint => 'システム設定で「KH Go コンパニオン」をデフォルトのアシスタントにすると、ジェスチャーやボタンでいつでも呼び出せます。';
-
-  @override
-  String get companionAssistantSelected => '彼女はすでにデフォルトのアシスタントです。ここをタップすると別のアシスタントに戻せます。';
-
-  @override
-  String get companionAssistantSettingsMissing => 'アシスタント選択画面を開けません。システム設定で「デフォルトのデジタルアシスタント」を検索して変更してください。';
-
-  @override
-  String get companionAssistantSharePage => '呼び出し時のページテキストを添付';
-
-  @override
-  String get companionAssistantSharePageHint => 'システムが読み取りを許可したページテキストのみモデルに送信します。送信前ならいつでも削除できます。';
-
-  @override
-  String get companionAssistantPageAttached => '現在のページテキストを添付済み';
-
-  @override
-  String get companionAssistantCalendarAccess => 'カレンダーの読み取りを許可';
-
-  @override
-  String get companionAssistantCalendarHint => '彼女とスマホツールが表示可能な予定を確認できるようになり、検索結果は現在のモデルへ送信されます。';
-
-  @override
-  String get companionAssistantCalendarAllowed => '予定の読み取りを許可済みです。ここをタップするとシステム権限からいつでも取り消せます。';
-
-  @override
-  String get companionAssistantAppPermissions => 'システムのアプリ権限を開く';
-
-  @override
-  String get companionStop => '彼女を止める';
-
-  @override
-  String get companionSend => '送信';
-
-  @override
-  String get companionNotConnected => '今はエンジンにつながらないみたい。少し待ってからまた話しかけてね。';
-
-  @override
-  String get companionSendFailed => 'その言葉、届かなかったみたい。もう一回言ってもらえる？';
-
-  @override
-  String get companionAgentRetryClosed => 'さっきの件、もう着手しているかもしれません。二重にならないよう、まず「お願いしたこと」を確認してから続けていいか教えてください。';
-
-  @override
-  String get companionPhoneRunStopped => 'スマホ上の操作が途中で止まったため、重複操作を防ぐためにここで停止しました。今のスマホの状態を確認して、続ける場合はもう一度声をかけてください。';
-
-  @override
-  String get companionLogTitle => 'チャット履歴';
-
-  @override
-  String get companionContextUnsupported =>
-      'このホストはバージョンが古いため、彼女の設定やメモリを送信できず、あなたのメッセージのみ送信されます。ホストを更新するか、ライトモードに切り替えてください。';
-
-  @override
-  String get companionLogEmpty => 'まだ会話がありません。';
-
-  @override
-  String get companionLogYou => 'あなた';
-
-  @override
-  String get companionLogOpenChat => 'メインチャットで開く';
-
-  @override
-  String get companionLogOlder => '過去の履歴を読み込む';
-
-  @override
-  String companionLogSteps(int count) {
-    return '$countステップ';
-  }
-
-  @override
-  String get companionLogFilterAll => 'すべて';
-
-  @override
-  String get companionLogFilterMedia => '画像とファイル';
-
-  @override
-  String get companionLogFilterScreen => '画面を見て話したこと';
-
-  @override
-  String get companionLogSearch => 'チャット履歴を検索';
-
-  @override
-  String get companionLogNoMatch => '該当する履歴が見つかりませんでした。';
-
-  @override
-  String get companionLogScreenTag => '画面視聴';
-
-  @override
-  String get companionLogExpand => 'チャット履歴を広げる';
-
-  @override
-  String get companionLogCollapse => 'ルームに戻る';
-
-  @override
-  String get companionLogHalf => '半画面で履歴を見る';
-
-  @override
-  String get companionOrbFrameHint => 'ドラッグで移動、ピンチで拡大・縮小';
-
-  @override
-  String get companionOrbFrameReset => 'リセット';
-
-  @override
-  String get companionOrbFrameDone => '完了';
-
-  @override
-  String get companionMenuHistory => 'チャット履歴を見る';
-
-  @override
-  String get companionMenuRestart => 'チャットをクリア';
-
-  @override
-  String get companionMenuRestartHint => '新しいチャットを始める';
-
-  @override
-  String get companionMenuRestartConfirm => '今の会話はリセットされますが、これまでの履歴はホスト上に残ります。';
-
-  @override
-  String get companionMenuRemovePack => '素材を削除';
-
-  @override
-  String get companionMenuRemoveConfirm => 'この端末上のキャラクター素材のみ削除され、チャット履歴はそのまま残ります。次回いつでも再インポートできます。';
-
-  @override
-  String companionCreditAuthor(String name) {
-    return '作者：$name';
-  }
-
-  @override
-  String get companionSetupTitle => '彼女を迎え入れる';
-
-  @override
-  String get companionSetupBody => 'キャラクター素材はアプリのインストール容量に含まれません。素材パック（zip）を選んでインポートすると彼女に会えます。';
-
-  @override
-  String get companionSetupImport => '素材パックをインポート';
-
-  @override
-  String get companionFailedTitle => '彼女を読み込めませんでした';
-
-  @override
-  String companionFailedBody(String reason) {
-    return 'キャラクターの読み込みに失敗しました（$reason）。素材パックを再インポートしてみてください。';
-  }
-
-  @override
-  String get companionFailedBodyPlain => '彼女を読み込めませんでした。まず再試行し、それでも解決しない場合は素材パックを再インポートしてください。';
-
-  @override
-  String get companionPackBroken => 'ファイルを開けません。破損しているか、素材パックではない可能性があります。';
-
-  @override
-  String get companionPackRuntimeMismatch => '素材パック内のランタイムが現在のアプリバージョンと互換性がありません。';
-
-  @override
-  String get companionPackNoRuntime => 'これはキャラクター専用パックです。ランタイムが未導入のため、先に完全な素材パックをインポートしてください。';
-
-  @override
-  String get companionPackNoModel => 'パック内にLive2Dモデル（.model3.json）が見つかりませんでした。モデルフォルダごとzipに圧縮してから再インポートしてください。';
-
-  @override
-  String get companionPackUnsafe => '安全でないファイルまたはパスが含まれていたため、インポートを中止しました。';
-
-  @override
-  String get companionPackTooLarge => '素材パックのサイズが大きすぎます。';
-
-  @override
-  String get companionPackStorage => '書き込みに失敗しました。端末の空き容量を確認してください。';
-
-  @override
-  String companionGreetFirst(String name) {
-    return 'はじめまして、$nameです。これからここに住みますね。よろしくお願いします。';
-  }
-
-  @override
-  String get companionGreetMorning => 'おはよう、今日もちゃんと朝ごはん食べてね。';
-
-  @override
-  String get companionGreetNoon => 'お昼だよ、もうごはん食べた？';
-
-  @override
-  String get companionGreetAfternoon => 'こんにちは、さっきまでぼーっとしてたの。';
-
-  @override
-  String get companionGreetEvening => 'こんばんは、今日はどんな一日だった？';
-
-  @override
-  String get companionGreetLate => 'こんなに遅くまでまだ起きてるの？';
-
-  @override
-  String get companionGreetLong => '久しぶり！忘れられちゃったかと思ったよ。';
-
-  @override
-  String get companionGreetBack => 'ん？また戻ってきたの？';
-
-  @override
-  String get companionGreetEasterEgg => 'さっき「アプリについて」のページで10回ノックする音が聞こえたよ……隠された乗船券を見つけたの？';
-
-  @override
-  String get companionGreetStargazer => 'わぁ、KH GoにつけてくれたStarが見えたよ！あなたが前を照らしてくれるから、深海も全然暗くないね。';
-
-  @override
-  String companionGreetWorkshopLikes(int total) {
-    return 'うれしいニュースだよ！ワークショップの作品が$total件の「いいね」をもらったよ。みんな気に入ってるみたいだね。';
-  }
-
-  @override
-  String companionGreetWorkshopLikesWork(String title, int total) {
-    return 'うれしいニュースだよ！あなたの「$title」が$total件の「いいね」をもらったよ。みんな気に入ってるみたいだね。';
-  }
-
-  @override
-  String companionGreetWorkshopDownloads(int total) {
-    return 'わぁ、ワークショップの作品がみんなに$total回もインストールされたよ！すごいね！';
-  }
-
-  @override
-  String companionGreetWorkshopDownloadsWork(String title, int total) {
-    return 'わぁ、あなたの「$title」がみんなに$total回もインストールされたよ！すごいね！';
-  }
-
-  @override
-  String get companionWake => 'ん……寝てないよ、ちょっと目を閉じてただけ。';
-
-  @override
-  String get companionPat1 => 'えへへ……もう少しなでてくれてもいいよ。';
-
-  @override
-  String get companionPat2 => 'んー、気持ちいい。';
-
-  @override
-  String get companionPat3 => '髪がくしゃくしゃになっちゃうよ。';
-
-  @override
-  String get companionTapHead1 => 'どうしたの？';
-
-  @override
-  String get companionTapHead2 => 'ん？';
-
-  @override
-  String get companionTapFace1 => 'ほっぺ、つんつんしないでよ。';
-
-  @override
-  String get companionTapFace2 => 'わっ、手がつめたい！';
-
-  @override
-  String get companionTapFace3 => '顔に何かついてる？';
-
-  @override
-  String get companionTapBody1 => 'きゃっ、びっくりした。';
-
-  @override
-  String get companionTapBody2 => 'なぁに？';
-
-  @override
-  String get companionTapBody3 => 'エプロン、洗ったばかりなんだよ！';
-
-  @override
-  String get companionTapTail1 => 'しっぽは勝手に触っちゃだめ！';
-
-  @override
-  String get companionTapTail2 => 'ひゃっ、くすぐったい。';
-
-  @override
-  String get companionTapTail3 => 'これ、とっても大事なしっぽなんだから。';
-
-  @override
-  String get companionTapLegs1 => '床に何か落ちてる？';
-
-  @override
-  String get companionTapLegs2 => 'どこ見てるの？';
-
-  @override
-  String get companionTease1 => 'もうやめて、目が回っちゃうよ。';
-
-  @override
-  String get companionTease2 => 'もう一回つんつんしたら無視するからね！';
-
-  @override
-  String get companionTease3 => 'もしかして、すごく暇なの？';
-
-  @override
-  String get companionShake1 => 'わぁっ、揺らさないでー！';
-
-  @override
-  String get companionShake2 => '目が回る……水まで揺れてるよ。';
-
-  @override
-  String get companionShake3 => 'これ以上揺らすと泡を吹いちゃうよ！';
-
-  @override
-  String get companionShakeDizzy => '目が回る……世界がぐるぐるしてる。';
-
-  @override
-  String get companionStatusIdle => 'ぼーっとしている';
-
-  @override
-  String get companionStatusListening => '話を聞いている';
-
-  @override
-  String get companionStatusThinking => '考え中';
-
-  @override
-  String get companionStatusSpeaking => '話している';
-
-  @override
-  String get companionStatusSleeping => '眠っている';
-
-  @override
-  String get companionStatusAway => '留守中';
-
-  @override
-  String get companionListening => '聞いています…';
-
-  @override
-  String get companionTouchHint => '頭をなでてみよう';
-
-  @override
-  String get companionArriving => '彼女が泳いで来ています…';
-
-  @override
-  String get companionPrivacyLine => '素材はこの端末にのみ保存され、チャットは現在のホストを経由します。';
-
-  @override
-  String get companionMemoryTitle => '彼女が覚えていること';
-
-  @override
-  String get companionMemoryCard => 'カード';
-
-  @override
-  String get companionMemoryPerson => '人物プロフィール';
-
-  @override
-  String get companionMemoryDiary => '日記';
-
-  @override
-  String get companionMemoryImpression => 'あなたへの印象';
-
-  @override
-  String get companionMemorySearchTitle => 'メモリ検索';
-
-  @override
-  String get companionMemorySearchDescription => '約24 MBのローカルモデルをダウンロードし、端末上で関連するメモリを直接検索します。';
-
-  @override
-  String get companionMemorySearchDownload => 'モデルをダウンロード';
-
-  @override
-  String get companionMemorySearchReady => 'ローカルモデルの準備ができました';
-
-  @override
-  String get companionMemorySearchDownloading => 'ダウンロード中…';
-
-  @override
-  String get companionMemorySearchFailed => 'ローカルモデルを準備できませんでした。もう一度ダウンロードしてみてください。';
-
-  @override
-  String get companionMemorySearchUnavailable => 'この端末ではローカルメモリ検索に対応していません。';
-
-  @override
-  String companionMemoryScope(String host) {
-    return '$hostに保存され、両方のモードで共有されます。いつでも編集や忘却ができます。';
-  }
-
-  @override
-  String get companionMemoryAdd => '追加';
-
-  @override
-  String get companionMemoryEdit => '現在の内容を更新';
-
-  @override
-  String get companionMemorySave => '保存';
-
-  @override
-  String get companionMemoryHint => '例：無糖のお茶が好きで、コーヒーは飲まない';
-
-  @override
-  String get companionMemoryForget => '忘れる';
-
-  @override
-  String get companionMemoryForgetTitle => 'このことを忘れてもらいますか？';
-
-  @override
-  String get companionMemoryEmpty => 'まだ何も覚えていません';
-
-  @override
-  String get companionMemoryEmptyHint => '話したことは少しずつ覚えてくれます。特に覚えてほしいことは、ここに直接書き留めておけます。';
-
-  @override
-  String get companionMemoryUnsupported => 'このホストはまだ彼女のメモリ保存に対応していません';
-
-  @override
-  String get companionMemoryUnsupportedHint => 'KH Go Remoteリレーでは未対応か、このホストのKH Goブリッジが古すぎます。';
-
-  @override
-  String get companionMemoryLoadFailed => '読み込めませんでした';
-
-  @override
-  String get companionMemoryRetry => '再試行';
-
-  @override
-  String get companionMemoryConflict => '先ほど別の場所で変更されたため、最新の状態に更新しました';
-
-  @override
-  String get companionMemoryFull => 'メモリの空きがいっぱいです。いくつか削除してください';
-
-  @override
-  String get companionMemorySaveFailed => '保存できませんでした。もう一度お試しください';
-
-  @override
-  String get companionStatusSnacking => 'おやつを食べている';
-
-  @override
-  String get companionStatusPlaying => '泡で遊んでいる';
-
-  @override
-  String get companionStatusResting => 'クッションで休んでいる';
-
-  @override
-  String get companionSnack1 => 'あむっ――おいしい！';
-
-  @override
-  String get companionSnack2 => 'のり味だ、ありがとう。';
-
-  @override
-  String get companionSnack3 => 'ん……もう一個食べてもいい？';
-
-  @override
-  String get companionPlay1 => 'えいっ、キャッチ！';
-
-  @override
-  String get companionPlay2 => '泡がぷにぷにしてて楽しいな。';
-
-  @override
-  String get companionPlay3 => 'またふわふわ戻ってきたよ。';
-
-  @override
-  String get companionRest1 => 'じゃあ、ちょっとここで休むね。';
-
-  @override
-  String get companionRest2 => '話して、ちゃんと聞いてるよ。';
-
-  @override
-  String get companionTouchHintHome => '貝殻や泡、クッションをタップしてみて。おやつは彼女の口元へドラッグもできます';
-
-  @override
-  String get companionMenuMode => 'チャット方式';
-
-  @override
-  String get companionModeLight => 'ライト';
-
-  @override
-  String get companionModeLightHint => 'チャット専用。端末からモデルへ直接接続し、エンジン不要です';
-
-  @override
-  String get companionModeFull => 'フル';
-
-  @override
-  String get companionModeFullHint => 'ホスト上のKH Goエンジンを使用。ツールやスマホ操作にも対応します';
-
-  @override
-  String get companionModelTitle => '彼女のモデル';
-
-  @override
-  String get companionModelFullHint => '画面視聴のコメントやメモリ整理にも使われます';
-
-  @override
-  String get companionModelFlash => 'DeepSeek Flash';
-
-  @override
-  String get companionModelFlashHint => '高速で省コスト';
-
-  @override
-  String get companionModelPro => 'DeepSeek V4 Pro';
-
-  @override
-  String get companionModelProHint => 'より賢く、やや低速でコストが高め';
-
-  @override
-  String get companionMindOther => '別のモデル';
-
-  @override
-  String get companionMindOtherHint => 'URLとAPIキーを入力して任意のサービスに接続します';
-
-  @override
-  String get companionMindImages => '画像の認識に対応';
-
-  @override
-  String get companionMindImagesHint => 'オンにすると、アルバムの写真も彼女に見せられます';
-
-  @override
-  String get companionMindWorks => '接続できました。利用できます。';
-
-  @override
-  String companionMindFailed(String detail) {
-    return 'テストに失敗しました：$detail';
-  }
-
-  @override
-  String get companionMindUse => 'これを使う';
-
-  @override
-  String get companionLightNoKey => 'まだ使えるモデルがないみたい。設定でDeepSeek APIキーを入力するか、「彼女のモデル」から別のモデルを選べば話せるよ。';
-
-  @override
-  String get companionLightBadKey => 'APIキーが正しくないか、すでに無効になっているようです。';
-
-  @override
-  String get companionLightNoModel => '接続先にこのモデルが見つかりません。モデル名とURLを確認してください。';
-
-  @override
-  String get companionLightNoCredit => 'アカウントの残高が不足しています。チャージしてからまた話しかけてね。';
-
-  @override
-  String get companionLightUnreachable => 'モデルに接続できません。ネットワークとURLを確認してください。';
-
-  @override
-  String get companionLightBusy => '向こうが少し混み合っているみたい。少し待ってからまた話しかけてね。';
-
-  @override
-  String get companionNotConnectedTryLight => '今はパソコン側に接続できません。接続を確認するか、「チャット方式」でライトモードに切り替えてみてください。';
-
-  @override
-  String get companionHostModelUnavailable => 'パソコン側でまだモデルが選ばれていません。モデルを選んでから話すか、「チャット方式」でライトモードに切り替えてください。';
-
-  @override
-  String get companionHostUnavailable => '今はパソコン経由でこのチャットを始められません。接続と更新を確認して再試行するか、「チャット方式」でライトモードに切り替えてください。';
-
-  @override
-  String get companionMenuRestartLightHint => '過去の履歴を残したまま新しいチャットを始める';
-
-  @override
-  String get companionMenuRestartLightConfirm => '新しいチャットを始めます。彼女が覚えていることと過去のチャット履歴はそのまま残ります。';
-
-  @override
-  String get companionInviteRest => 'クッションで一緒に少し休まない？';
-
-  @override
-  String get companionInviteAccept => 'いいよ';
-
-  @override
-  String get companionInviteDecline => 'またあとで';
-
-  @override
-  String get companionInviteYes1 => 'えへへ、ほんの少しだけね。';
-
-  @override
-  String get companionInviteYes2 => 'じゃあ先に横になるね、あなたもリラックスして。';
-
-  @override
-  String get companionMenuPace => '話しかける頻度';
-
-  @override
-  String get companionPaceHint => '静かに一緒にいるときだけ、ときどき話しかけます（休憩のお誘いや別チャットの話題など）。深夜は控えて、入室ごとの誘いは最大1回です。';
-
-  @override
-  String get companionPaceQuiet => '静か';
-
-  @override
-  String get companionPaceQuietHint => '自分からは話しかけず、呼ばれたときだけ話します';
-
-  @override
-  String get companionPaceRare => 'ときどき';
-
-  @override
-  String get companionPaceRareHint => '1日最大2回、最低6時間あけます';
-
-  @override
-  String get companionPaceOften => 'よく';
-
-  @override
-  String get companionPaceOftenHint => '1日最大6回、最低2時間あけます';
-
-  @override
-  String get companionPaceChatty => 'おしゃべり';
-
-  @override
-  String get companionPaceChattyHint => '1日最大12回、最低30分あけます';
-
-  @override
-  String get companionSetupBundled => '彼女を迎え入れる';
-
-  @override
-  String get companionSetupBodyBundled => '彼女はアプリに同梱されており、タップするだけでこの端末へ展開されます。他の素材パックやLive2Dモデルのzipをインポートすることもできます。';
-
-  @override
-  String get companionSetupImportOther => '別の素材パックをインポート';
-
-  @override
-  String get companionMenuRemoveConfirmBundled => '端末に展開されたキャラクター素材のみ削除され、チャット履歴は残ります。いつでもまた迎え入れられます。';
-
-  @override
-  String get companionHug1 => 'ん……ぎゅっ。';
-
-  @override
-  String get companionHug2 => 'こうやって抱きしめられると、すごく安心する。';
-
-  @override
-  String get companionHug3 => 'もう少しだけ、ほんの少しだけこのまま。';
-
-  @override
-  String get companionBondTitle => 'ふたりの関係';
-
-  @override
-  String get companionBond0 => 'はじめまして';
-
-  @override
-  String get companionBond1 => '顔なじみ';
-
-  @override
-  String get companionBond2 => '友だち';
-
-  @override
-  String get companionBond3 => '親しい仲';
-
-  @override
-  String get companionBond4 => 'とっても仲良し';
-
-  @override
-  String get companionBond5 => '離れられない';
-
-  @override
-  String get companionCloser1 => 'なんだか……前ほど緊張しなくなったかも。';
-
-  @override
-  String get companionCloser2 => 'あなたといると、どんどん自然体でいられるよ。';
-
-  @override
-  String get companionCloser3 => 'これからもよく来てね、寂しくなっちゃうから。';
-
-  @override
-  String get companionCloser4 => 'あなたがそばにいると、静かにしているだけでもうれしいな。';
-
-  @override
-  String get companionCloser5 => 'いつの間にか、あなたがいるのが当たり前になってたよ。';
-
-  @override
-  String get companionPatClose => 'あなたに頭をなでてもらうのが一番好き。';
-
-  @override
-  String get companionHugClose => 'もっとぎゅっとしてもいいんだよ。';
-
-  @override
-  String get companionTaskDoneUntitled => '向こうのタスクが終わったよ。';
-
-  @override
-  String get companionTaskFailedUntitled => '向こうのタスクでエラーが出たみたい。見に行ってみる？';
-
-  @override
-  String get companionTaskOpen => '見に行く';
-
-  @override
-  String get companionMenuSignals => '彼女が話題にすること';
-
-  @override
-  String get companionAlwaysOn => 'いつもそばに';
-
-  @override
-  String get companionAlwaysOnHint => 'ルームを出ても通知バーに常駐し、そこからそのまま返信できます。';
-
-  @override
-  String get companionAlwaysOnRunning => '通知バーであなたのそばにいます';
-
-  @override
-  String get companionAlwaysOnNoNotify => '通知がオフになっています。オンにすると通知バーから返信できます';
-
-  @override
-  String get companionAlwaysOnFailed => '今回は常駐できませんでした。もう一度オンにしてみてください';
-
-  @override
-  String get companionSignalsHint => 'ルーム内だけのちょっとした独り言で、モデルには送信されません。頻度は「話しかける頻度」と枠を共有し、深夜は話しかけず、「静か」を選ぶとオフになります。';
-
-  @override
-  String get companionSignalState => '他のチャットの様子を見守る';
-
-  @override
-  String get companionSignalStateHint => '同じホスト上の別チャットが完了・失敗したときに把握します';
-
-  @override
-  String get companionSignalSpeech => 'ひとこと伝える';
-
-  @override
-  String get companionSignalSpeechHint => '静かなタイミングを見計らってひとこと話しかけます';
-
-  @override
-  String get companionSignalVoice => '声に出して話す';
-
-  @override
-  String get companionSignalVoiceHint => '音声がオンのとき、そのひとことを読み上げます';
-
-  @override
-  String get companionSignalNight => '深夜の休憩リマインド';
-
-  @override
-  String get companionSignalNightHint => '深夜にしばらくルームにいると、そっと1回だけ声をかけます';
-
-  @override
-  String get companionSignalLateUse => 'こんなに遅くまで一緒にいてくれてるんだ……そろそろ少し休まない？';
-
-  @override
-  String get companionRecallTitle => 'フルモードでメモリを自動想起';
-
-  @override
-  String get companionRecallHint => 'オンにすると新しいチャットに切り替わります。覚えている内容を変更すると自動でオフになります';
-
-  @override
-  String get companionRecallConfirm =>
-      'オンにすると、フルモードの返信ごとに確認済みメモリ（最大12件）を自動で添付し、新しいチャットを開始します（以前のチャットは一覧に残ります）。メモリを変更すると自動でオフになり、必要なときに再びオンにできます。';
-
-  @override
-  String get companionRecallTurnOn => 'オンにする';
-
-  @override
-  String get companionRecallOn => 'わかったよ、この新しいチャットから覚えてほしいことを意識するね。';
-
-  @override
-  String get companionRecallBusy => '別のチャットで自動想起を使用中です。先にそちらをオフにしてください';
-
-  @override
-  String get companionRecallUnsupported => 'このホストでは現在、自動想起をオンにできません';
-
-  @override
-  String get companionRecallFailed => '自動想起をオンにできませんでした。もう一度お試しください';
-
-  @override
-  String get companionRecallOff => '自動想起をオフにしました。次のメッセージから新しいチャットが始まります';
-
-  @override
-  String get companionRecallOffFailed => '自動想起をオフにできませんでした。もう一度お試しください';
-
-  @override
-  String get companionRecallStopped => 'メモリが変更されたため、自動想起を一時停止し新しいチャットに切り替えました。必要なときはメニューから再度オンにしてください。';
-
-  @override
-  String get companionMenuVoice => '彼女の声';
-
-  @override
-  String get companionMenuVoiceHint => '端末内蔵の音声で彼女のセリフを読み上げます';
-
-  @override
-  String get companionVoiceHello => 'こんにちは、これが私の声だよ。気に入ったらこのままにしてね。';
-
-  @override
-  String get companionVoiceUnavailable => 'この端末には中国語音声がインストールされていません。システム設定 ›「テキスト読み上げ」から追加すると有効にできます。';
-
-  @override
-  String get companionWidgetWaiting => 'ルームで待っているよ';
-
-  @override
-  String get companionVoiceOn => '声を出してもらう';
-
-  @override
-  String get companionVoiceOffHint => 'オンにすると、選んだ声でまず挨拶してくれます。';
-
-  @override
-  String get companionVoiceOff => 'オフ';
-
-  @override
-  String get companionVoiceSource => '音声ソース';
-
-  @override
-  String get companionVoiceSystem => '端末内蔵';
-
-  @override
-  String get companionVoiceSystemHint => 'システムのテキスト読み上げ機能。オフラインでも使えます';
-
-  @override
-  String get companionVoiceOpenai => 'OpenAI互換API';
-
-  @override
-  String get companionVoiceOpenaiHint => 'OpenAI、SiliconFlow、および自前構築サービス（GPT-SoVITS、CosyVoice、edge-tts）に対応します';
-
-  @override
-  String get companionVoiceCustom => 'カスタムHTTP';
-
-  @override
-  String get companionVoiceCustomHint => 'その他のAPI：リクエストとレスポンス形式を自分で指定します';
-
-  @override
-  String get companionVoiceApi => 'API';
-
-  @override
-  String get companionVoiceBase => 'アドレス';
-
-  @override
-  String get companionVoiceBaseHelper => '/v1 まで入力してください。アプリが /audio/speech を付与します';
-
-  @override
-  String get companionVoiceKeyHelper => 'この端末の安全なストレージに保存されます';
-
-  @override
-  String get companionVoiceModel => 'モデル';
-
-  @override
-  String get companionVoiceVoice => '声色';
-
-  @override
-  String get companionVoiceVoiceHelper => 'サービス指定の声色名（例：alloy）や、自前サーバーのキャラクター名';
-
-  @override
-  String get companionVoiceRequest => 'リクエスト';
-
-  @override
-  String get companionVoiceUrl => 'リクエストURL';
-
-  @override
-  String get companionVoiceUrlHelper => 'URL内でも {text} が使えます';
-
-  @override
-  String get companionVoiceMethod => 'メソッド';
-
-  @override
-  String get companionVoiceHeaders => 'リクエストヘッダー';
-
-  @override
-  String get companionVoiceHeadersHelper => '1行に1つずつ入力してください。安全なストレージに保存されます';
-
-  @override
-  String get companionVoiceBody => 'リクエストボディ';
-
-  @override
-  String get companionVoiceBodyHelper => '{text} が彼女の話す内容に置き換わります';
-
-  @override
-  String get companionVoiceField => '音声フィールド';
-
-  @override
-  String get companionVoiceFieldHelper =>
-      'JSON応答の場合は音声フィールドのパスを入力（例：data.audio、base64またはURLに対応）。音声ストリームを直接返す場合は空欄にしてください';
-
-  @override
-  String get companionVoicePrivacy => '彼女が話すテキストは、入力したサービスへ送信されます。';
-
-  @override
-  String get companionVoicePreview => '試聴';
-
-  @override
-  String get companionVoicePreviewing => 'リクエスト中…';
-
-  @override
-  String get companionVoicePreviewOk => '再生できました。聞こえましたか？';
-
-  @override
-  String companionVoicePreviewFailed(String reason) {
-    return '失敗しました：$reason';
-  }
-
-  @override
-  String get companionVoiceNotSetUp => '先に上のアドレスを入力してください。';
-
-  @override
-  String get companionVoiceFallback => '外部音声サービスに接続できなかったため、端末内蔵の音声で代用しました';
-
-  @override
-  String get companionGreetFirstNameless => 'はじめまして、これからここに住みますね。よろしくお願いします。';
-
-  @override
-  String companionRenamed(String name) {
-    return '「$name」……うん、これからはその名前で呼んでね。';
-  }
-
-  @override
-  String get companionVoicePreset => 'よく使うサービス';
-
-  @override
-  String get companionVoicePresetHint => 'Xiaomi MiMo、OpenAI、SiliconFlow、Alibaba Model Studio：APIキーを入れるだけで使えます';
-
-  @override
-  String get companionVoiceService => 'サービス';
-
-  @override
-  String companionVoiceKeyWhere(String site) {
-    return '$siteで取得できます。この端末の安全なストレージに保存されます';
-  }
-
-  @override
-  String get companionVoiceVoiceCustomHelper => '候補から選ぶか、サービスの声色IDを直接入力してください';
-
-  @override
-  String get companionVoiceStyle => '話し方';
-
-  @override
-  String get companionVoiceStyleHelper => '声のトーンを指定すると、それに沿って読み上げます。空欄にするとデフォルトのやさしい少女声になります';
-
-  @override
-  String get companionVoiceFemale => '女性';
-
-  @override
-  String get companionVoiceMale => '男性';
-
-  @override
-  String get companionClonePreset => 'プリセット音声';
-
-  @override
-  String get companionCloneMine => '音声クローン';
-
-  @override
-  String get companionVoicePresetVoice => 'プリセット音声';
-
-  @override
-  String get companionCloneRecording => '録音';
-
-  @override
-  String get companionCloneHelper =>
-      '5〜30秒のクリアな単一話者の録音（mp3／wav、7 MB以下）を選んでください。ご本人または許諾を得た音声のみ使用できます。彼女が話すたびにこのサンプルがXiaomiへ送信されます。';
-
-  @override
-  String get companionCloneNone => '録音がまだありません';
-
-  @override
-  String companionCloneReady(String detail) {
-    return 'アップロード済み · $detail';
-  }
-
-  @override
-  String companionCloneSeconds(int n) {
-    return '$n秒';
-  }
-
-  @override
-  String get companionClonePick => '録音を選ぶ';
-
-  @override
-  String get companionCloneReplace => '別の録音に変更';
-
-  @override
-  String get companionCloneTooLarge => '録音ファイルが大きすぎます（最大7 MB）。短くしてから再試行してください。';
-
-  @override
-  String get companionCloneNotAudio => 'mp3またはwav形式の録音のみ対応しています。';
-
-  @override
-  String get companionCloneFailed => 'この録音を読み込めませんでした。';
-
-  @override
-  String get companionMenuPersona => '彼女の設定';
-
-  @override
-  String get companionPersonaName => '名前';
-
-  @override
-  String get companionPersonaNameHelper => '空欄にすると素材パックの名前を使います';
-
-  @override
-  String get companionPersonaCallMe => 'あなたの呼び方';
-
-  @override
-  String get companionPersonaCallMeHint => '例：ゆうき';
-
-  @override
-  String get companionPersonaCallMeHelper => '空欄にすると特定の呼び方をしません';
-
-  @override
-  String get companionPersonaText => 'ペルソナ';
-
-  @override
-  String get companionPersonaTextLabel => 'どんな子で、どう話すか';
-
-  @override
-  String get companionPersonaTextHelper => '性格・設定・口癖・NG事項などは自由に書けます。表情やモーション用のタグ形式のみアプリが自動で補います。';
-
-  @override
-  String get companionPersonaReset => 'デフォルトに戻す';
-
-  @override
-  String get companionPersonaFooter => 'ライトモードでは次の返信から反映されます。フルモードでは次回メッセージ送信時に彼女へ伝わります。';
-
-  @override
-  String get companionMenuMoves => 'モーションと表情';
-
-  @override
-  String get companionMovesHint => 'モデル付属の表情・モーション：オンにしたものをAIが自由に使い分けます（各最大24個、順番どおり）。名前をタップして呼び名を変更、▶でその場でプレビューできます。';
-
-  @override
-  String get companionMovesNone => 'このモデルには付属の表情やモーションがないため、内蔵のものを使用します。';
-
-  @override
-  String get companionMovesRename => '呼び名を変更';
-
-  @override
-  String get companionMovesTry => '試してみる';
-
-  @override
-  String get companionPackLegacyModel =>
-      '旧版のCubism 2モデル（.moc）です。モバイル版ランタイムはCubism 3+の.moc3のみ対応しています。Cubism Editorでmoc3形式で書き出し直してからインポートしてください。';
-
-  @override
-  String companionFailedMocVersion(String version, String latest) {
-    return 'モデルのバージョンが新しすぎます（moc v$version）。現在のランタイムはv$latestまで対応しています。Cubism Editorで古いバージョン向けに書き出し直してください。';
-  }
-
-  @override
-  String get companionMenuAdapt => 'このモデルを調整';
-
-  @override
-  String get companionAdaptHint =>
-      'あなたのモデル（呼び出しごとに課金）を使い、首振り・まばたき・表情・タッチ領域を彼女が把握できるよう調整します。\n\n送信されるのはモデル名、パラメータ／モーション／パーツ名、あなたのメモ、現在のマッピング表のみで、モデルファイルやテクスチャは一切送信されません。';
-
-  @override
-  String get companionAdaptOffer =>
-      '新しいモデルを1回だけAIで調整します（APIキーに課金されます。パラメータ名とモーション名のみ送信し、モデルファイルは送りません）。以降のインポート時は自動で調整され、メニューからオフにできます。';
-
-  @override
-  String get companionAdaptOfferYes => '調整する';
-
-  @override
-  String get companionAdaptOfferNo => '今はしない';
-
-  @override
-  String get companionAdaptNote => '気になるところは？（任意）';
-
-  @override
-  String get companionAdaptNoteHint => '例：頭をなでても反応しない、うれしいときに顔が暗くなる';
-
-  @override
-  String get companionAdaptRun => 'AIに調整させる';
-
-  @override
-  String get companionAdaptUndo => '調整を取り消す';
-
-  @override
-  String get companionAdaptAuto => '新規モデルのインポート時に自動調整';
-
-  @override
-  String get companionAdaptStart => 'この新しい体にちょっと馴染ませてね……';
-
-  @override
-  String get companionAdaptDone => 'よし、この体の使い方がわかったよ。';
-
-  @override
-  String companionAdaptDoneNote(String note) {
-    return 'よし、この体の使い方がわかったよ。$note';
-  }
-
-  @override
-  String get companionAdaptUndone => 'うん、元の状態に戻したよ。';
-
-  @override
-  String get companionAdaptNoKey => 'あなたのモデルで調整するには、先に設定でAPIキーを入力してください。';
-
-  @override
-  String companionAdaptFailed(String reason) {
-    return '今回はうまく調整できませんでした（$reason）。メニューの「このモデルを調整」からもう一度お試しください。';
-  }
-
-  @override
-  String get companionAdaptUnreadable => 'モデルの応答を解析できませんでした';
-
-  @override
-  String get companionAdaptEmpty => 'モデルが使える対応関係を見つけられませんでした';
-
-  @override
-  String get companionAdaptNetwork => 'ネットワークに接続できません';
-
-  @override
-  String get companionMemoryMigrationPending => '一部の古いメモリの移行がまだ完了していません。元のデータは残っていますので、後でもう一度お試しください。';
-
-  @override
-  String get companionMemoryWaiting => '今回のメモリ整理はまだ完了していません。元の発言はこの端末に保存されています。';
-
-  @override
-  String get companionMemoryWidgetPending => 'ウィジェットの古い表示はまもなく消去されます。';
-
-  @override
-  String get companionMemoryConfiguration => '現在のチャンネルでは新しいメモリを自動保存できません。元の発言は保持されており、手動で編集できます。';
-
-  @override
-  String get companionMemoryWording => '文言だけ編集';
-
-  @override
-  String get companionMemoryPin => 'ピン留め';
-
-  @override
-  String get companionMemoryUnpin => 'ピン留め解除';
-
-  @override
-  String get companionMemoryConfirmReality => 'これは現実の事実です';
-
-  @override
-  String get companionMemorySources => '元の発言';
-
-  @override
-  String get companionMemoryEditSource => 'この発言を編集';
-
-  @override
-  String get companionMemoryDeleteSource => '端末内の発言を削除';
-
-  @override
-  String get companionMemoryDeleteSourceHint => 'この端末上の発言と、それのみに依存するメモリを削除します。ホスト上の過去チャットや別コピーには影響しません。';
-
-  @override
-  String get companionMemoryNoSource => '手動で入力されたか、元の発言がすでに残っていません。';
-
-  @override
-  String get companionMemoryCleanupUnknown => '削除対象の発言をすべて確認できなかったため、今回は削除しませんでした。';
-
-  @override
-  String get companionMemoryTooLong => '発言が長すぎるため、このバージョンでは自動抽出されませんでした';
-
-  @override
-  String get companionMemoryNotExtracted => 'このまとまりは自動でメモリに保存されませんでした';
-
-  @override
-  String get companionMemoryPending => 'まだ自動整理されていません';
-
-  @override
-  String get companionMemorySourceKept => '元の発言を保持';
-
-  @override
-  String get companionMemoryDisplayOnly => '古い記録（原文のみ保持）';
-
-  @override
-  String get companionMemoryCancelled => '予定はキャンセル済み';
-
-  @override
-  String get companionMemoryLess => 'あまり話題にしない';
-
-  @override
-  String get companionMemoryNever => '自分から話題にしない';
-
-  @override
-  String get companionMemoryNormal => 'また話してよい';
-
-  @override
-  String get companionMemoryCancelPlan => 'この予定をキャンセル';
-
-  @override
-  String get companionMemoryActions => 'このメモリの操作';
-
-  @override
-  String get companionMemoryWhich => 'どのことの話かな？';
-
-  @override
-  String get companionMemoryForgotten => 'うん、忘れたよ。';
-
-  @override
-  String get companionMemoryNeverDone => 'うん、もう話題にしないね。';
-
-  @override
-  String get companionMemoryLessDone => 'わかった、あまり触れないようにするね。';
-
-  @override
-  String get companionMemoryNormalDone => 'うん、話したいときにいつでも話そうね。';
-
-  @override
-  String get companionMemoryCancelledDone => 'わかった、それについては待って聞かないでおくね。';
-
-  @override
-  String get companionMemoryCorrected => 'あ、私の覚え違いだったみたい。';
-
-  @override
-  String get companionMemoryHostSourceRemaining => '端末内の発言を削除しました。ホスト上の過去チャットは残っているため、必要ならチャット一覧から削除してください。';
-
-  @override
-  String get companionMemoryHostRestarted => 'ホストが再起動しました。メッセージは保存されているので、もう一度送信をタップすれば続きから話せます。';
-
-  @override
-  String get companionMemoryUsage => 'モデル使用量';
-
-  @override
-  String get companionMemoryUsageHint => '最近記録されたコンパニオンのチャット呼び出しです。「不明」は無料を意味しません。料金は公開単価に基づく概算であり、実際の請求額とは異なる場合があります。';
-
-  @override
-  String get companionMemoryUsageUnknown => '不明';
-
-  @override
-  String get companionMemoryUsageExtract => 'メモリ抽出';
-
-  @override
-  String get companionMemoryUsageOrganize => 'メモリ整理';
-
-  @override
-  String get companionMemoryUsageChat => 'チャット';
-
-  @override
-  String get companionMemoryUsageWaiting => '今回の使用量レコードを待機中';
-
-  @override
-  String get companionMemoryUsageIncomplete => '今回の使用量集計はまだ不完全です。取得済みの記録は保持されています';
-
-  @override
-  String get companionMemoryUsageInput => '非キャッシュ入力';
-
-  @override
-  String get companionMemoryUsageCacheRead => 'キャッシュ読取';
-
-  @override
-  String get companionMemoryUsageCacheWrite => 'キャッシュ書込';
-
-  @override
-  String get companionMemoryUsageOutput => '出力';
-
-  @override
-  String get companionMemoryUsageCost => '概算費用';
-
-  @override
-  String get companionMemoryUsageNotSent => 'ローカル未送信';
-
-  @override
-  String get companionMemoryUsageEmpty => '使用量の記録はまだありません';
-
-  @override
-  String get companionMemoryHostUnsupported => 'このホストはバージョンが古いため、彼女のメモリを保存できません。ホストを更新してください。';
-
-  @override
-  String get companionMemoryPostponedDone => 'わかった、新しい日時が決まったらまた教えてね。';
-
-  @override
-  String get companionTasksTitle => 'お願いしたこと';
-
-  @override
-  String get companionTasksEmpty => 'まだ何もお願いされていません。';
-
-  @override
-  String get companionTasksEarlier => '以前のお願い';
-
-  @override
-  String get companionTaskMissing => 'この件は見つかりませんでした。';
-
-  @override
-  String get companionTaskChanged => 'この件は後から変更されています。最新の内容で進めます。';
-
-  @override
-  String get companionReminderEdit => 'リマインダーを変更';
-
-  @override
-  String get companionReminderCancel => 'リマインドしない';
-
-  @override
-  String get companionReminderText => 'リマインドする内容';
-
-  @override
-  String get companionReminderWhen => '日時';
-
-  @override
-  String get companionReminderWhenHint => '例：2026-11-21 08:00';
-
-  @override
-  String get companionReminderZone => 'タイムゾーン';
-
-  @override
-  String get companionReminderZoneHint => '例：Asia/Tokyo または +09:00';
-
-  @override
-  String get companionReminderQueued => 'リマインダーの依頼を受け付けました。登録完了はまだ確認できていません。';
-
-  @override
-  String get companionReminderDone => '設定しました。時間になったらお知らせします。';
-
-  @override
-  String get companionReminderUnknown => 'このリマインダーが登録できたか確認できていません。システムのアラームを確認していただけますか？';
-
-  @override
-  String get companionReminderFailed => '申し訳ありません、このリマインダーを設定できませんでした。';
-
-  @override
-  String get companionReminderCancelled => 'わかりました、このリマインダーは取り消しました。';
-
-  @override
-  String get companionReminderTextMissing => '何についてリマインドしましょうか？';
-
-  @override
-  String get companionReminderDateMissing => 'どの日にリマインドしましょうか？';
-
-  @override
-  String get companionReminderTimeMissing => 'その日の何時にリマインドしましょうか？';
-
-  @override
-  String get companionReminderZoneMissing => 'どのタイムゾーンを基準にしましょうか？';
-
-  @override
-  String get companionReminderGap => 'その日のその時刻はサマータイムでスキップされます。別の時刻を選んでください。';
-
-  @override
-  String get companionReminderOverlap => 'その日のその時刻は2回あります。どちらにしますか？';
-
-  @override
-  String get companionReminderFirst => '1回目';
-
-  @override
-  String get companionReminderSecond => '2回目';
-
-  @override
-  String get companionReminderNotificationsMissing => '設定できましたが、システム通知がオフのため時間になってもお知らせできません。システム設定で通知をオンにしてください。';
-
-  @override
-  String get companionReminderChannelMissing => '設定できましたが、「リマインダー」通知チャンネルがオフのため時間になっても鳴りません。システム設定でオンにしてください。';
-
-  @override
-  String get companionReminderGroupMissing => '設定できましたが、リマインダーの通知グループがオフのため時間になっても鳴りません。システム設定でオンにしてください。';
-
-  @override
-  String get companionReminderTimePassed => '指定された時刻はすでに過ぎているため、遅れて通知しないようにしました。';
-
-  @override
-  String get companionReminderInvalidTime => 'その時刻をうまく読み取れませんでした。日付・時刻・タイムゾーンをもう一度教えていただけますか？';
-
-  @override
-  String get companionReminderCancelUnknown => 'キャンセルの依頼は記録しましたが、リマインダーが削除されたかまだ確認できていません。';
-
-  @override
-  String get companionReminderWhich => 'どのリマインダーでしょうか？「お願いしたこと」からタップして教えてください。';
-
-  @override
-  String get companionReminderSyntax => '日時を教えてください。例：「明日の朝8時に身分証を持っていくようリマインドして」。';
-
-  @override
-  String get companionReminderSaveFailed => '保存できませんでした。入力した内容は残っていますので、もう一度お試しください。';
-
-  @override
-  String get companionReminderSettings => 'システム設定を開く';
-
-  @override
-  String get companionReminderCheck => '更新';
-
-  @override
-  String get companionReminderUnknownNotification => 'このリマインダーはすでに鳴った可能性がありますが、確実ではありません。';
-
-  @override
-  String companionReminderUnhandled(String text) {
-    return 'この内容はまだ対応できません：$text';
-  }
-
-  @override
-  String companionReminderCancelSource(String text) {
-    return '$textのリマインダーをキャンセル';
-  }
-
-  @override
-  String get companionReminderNotHere => 'このリマインダーは別の端末で設定されたため、こちらでは変更・キャンセルできません。';
-
-  @override
-  String get companionReminderPlatformUnavailable => '現在、端末のリマインダーを確認できません。少し経ってからもう一度確認してください。';
-
-  @override
-  String get companionReminderPastRegistration => '以前は登録されていました。';
-
-  @override
-  String get companionLookupAccepted => '調べておきますね。結果は「お願いしたこと」にまとめておきます。';
-
-  @override
-  String get companionLookupSyntax => 'どの施設について、いつの情報を調べましょうか？正式名称と日付を教えてください。';
-
-  @override
-  String get companionLookupDateMissing => 'どの日の情報を調べましょうか？具体的な日付を教えてください。';
-
-  @override
-  String get companionLookupZoneMissing => '現地のタイムゾーンはどちらですか？日付とタイムゾーンを合わせて教えてください。';
-
-  @override
-  String get companionLookupWhich => 'どの調べものを取り消しますか？「お願いしたこと」からタップしてください。';
-
-  @override
-  String get companionLookupQueued => '調べています。少々お待ちください。';
-
-  @override
-  String get companionLookupDone => '見つかりました。参照元は下にあります。';
-
-  @override
-  String get companionLookupPartial => 'いくつか見つかりましたが、その日の状況はまだ断定できません。';
-
-  @override
-  String get companionLookupFailed => '今回は確かな情報が見つからず、判断できませんでした。';
-
-  @override
-  String get companionLookupUnknown => '明確な結果が得られませんでした。いったん自動で再検索はしません。';
-
-  @override
-  String get companionLookupCancelled => 'わかりました、調べるのをやめます。';
-
-  @override
-  String get companionLookupCancelUnknown => '中止の依頼は記録しましたが、元の検索が止まったかまだ確認できていません。';
-
-  @override
-  String get companionLookupUnavailable => '現在、検索先に接続できないため結果を取得できていません。';
-
-  @override
-  String get companionLookupDeadline => '約束の時刻を過ぎたため、ここまでで検索を終了しました。';
-
-  @override
-  String get companionLookupInputLimit => '資料が多すぎて一度に読みきれないため、先に参照元をお渡しします。';
-
-  @override
-  String get companionLookupQueryLong => '名前が少し長いようです。取り違えない範囲で短めの名称はありますか？';
-
-  @override
-  String get companionLookupAnswerIncomplete => '資料は見つかりましたが、まだ整理しきれていません。先に参照元をお渡しします。';
-
-  @override
-  String get companionLookupNotHere => 'この調べものは別の端末で行われたため、ここでは結果の閲覧のみ可能です。';
-
-  @override
-  String get companionLookupSources => '確認した参照元';
-
-  @override
-  String get companionLookupSearchOnly => '検索スニペットのみ確認し、ページ本文は開いていません';
-
-  @override
-  String get companionLookupNoTitle => 'タイトルなし';
-
-  @override
-  String get companionLookupCancel => '調べなくていい';
-
-  @override
-  String get companionLookupSaveFailed => 'うまく受け付けられませんでした。少し経ってからもう一度お試しください。';
-
-  @override
-  String companionLookupCancelSource(String name) {
-    return '$nameの調べものをキャンセル';
-  }
-
-  @override
-  String companionLookupObservedAt(String time) {
-    return '$time に確認';
-  }
-
-  @override
-  String companionLookupViewSources(String name) {
-    return '参照元を見る · $name';
-  }
-
-  @override
-  String get companionNotesTitle => 'メモをToDoリストに整理';
-
-  @override
-  String get companionNotesView => 'この件を見る';
-
-  @override
-  String get companionNotesSyntax => 'どの日のメモを整理しますか？離れた後も続けるかも合わせて教えてください。決まったらフォルダを選びます。';
-
-  @override
-  String get companionNotesDateMissing => '日付・タイムゾーン・期限のいずれかがまだはっきりしていません。もう一度教えていただけますか？';
-
-  @override
-  String get companionNotesConnect => '先にメモがあるパソコンに接続してから、フォルダを選んでください。';
-
-  @override
-  String get companionNotesOriginalHost => 'この件は以前使ったパソコン上にあります。そちらに接続すると続きを確認できます。';
-
-  @override
-  String get companionNotesUnavailable => 'このパソコンでは現在この作業を引き受けられません。';
-
-  @override
-  String get companionNotesNoDirectory => 'フォルダがまだ選ばれていないため、開始していません。';
-
-  @override
-  String get companionNotesChooseDirectory => 'メモのフォルダを選ぶ';
-
-  @override
-  String get companionNotesChooseOutput => '保存先フォルダを選ぶ';
-
-  @override
-  String get companionNotesKeepDirectory => 'メモのフォルダを変更しない';
-
-  @override
-  String get companionNotesKeepOutput => '保存先フォルダを変更しない';
-
-  @override
-  String get companionNotesWhich => 'どのメモ整理を取り消しますか？「お願いしたこと」からタップしてください。';
-
-  @override
-  String get companionNotesQueued => '受け付けました。パソコンの引き継ぎを待っています。';
-
-  @override
-  String get companionNotesRunning => 'パソコンがこの作業を引き受けました。結果はまだ出ていません。';
-
-  @override
-  String get companionNotesDone => '整理が終わりました。ToDoリストを新しいファイルに保存しましたので、タップして確認できます。';
-
-  @override
-  String get companionNotesPartial => '途中まで整理して停止しました。作成済みの内容は先に確認できます。';
-
-  @override
-  String get companionNotesFailed => '今回は整理を完了できませんでした。';
-
-  @override
-  String get companionNotesWaiting => 'この作業はまだ続けられません。依頼はここに残してあります。';
-
-  @override
-  String get companionNotesUnknown => 'パソコン側の現在の状況がまだ確認できていません。';
-
-  @override
-  String get companionNotesCancelUnknown => '中止の依頼は記録しましたが、パソコン側が停止したかまだ確認できていません。書き込み済みのファイルは残ります。';
-
-  @override
-  String get companionNotesCancelled => 'わかりました、整理を中止しました。すでに書き込まれたファイルは残っています。';
-
-  @override
-  String get companionNotesPauseUnavailable => '離れたら停止する設定ですが、離れたかどうか判定できないため着手を見合わせました。離れた後も続行する設定に変更しますか？';
-
-  @override
-  String get companionNotesOpportunityLost => 'パソコンがオフラインで接続できず、待機しない設定だったため見送りました。やはり実行したい場合はもう一度声をかけてください。';
-
-  @override
-  String get companionNotesDeadline => '約束の期限を過ぎたため、これ以上は続行しません。';
-
-  @override
-  String get companionNotesOriginalPending => '変更内容がパソコンに届きました。反映まで少々お待ちください。';
-
-  @override
-  String get companionNotesSaveFailed => 'うまく受け付けられませんでした。依頼は残っていますので、少し経ってからもう一度お試しください。';
-
-  @override
-  String get companionNotesModifiedDay => 'その日に更新されたメモ（Markdown／プレーンテキスト）を1ページのToDoリストにまとめます。元のファイルは変更しません。';
-
-  @override
-  String get companionNotesNoInputs => 'その日にこのフォルダ内で更新されたメモがなかったため、ToDoリストは作成しませんでした。';
-
-  @override
-  String get companionNotesOutputExists => '同じ名前のファイルがすでに存在するため、上書きしませんでした。別のファイル名を指定してください。';
-
-  @override
-  String get companionNotesFileCountLimit => '対象のメモが20件を超えていて少し多めです。もう少し狭いフォルダを選ぶか、何回かに分けますか？';
-
-  @override
-  String get companionNotesFileSizeLimit => '64 KiBを超える長いメモが含まれています。途中までしか読めないのを避けるため、対象を絞ってください。';
-
-  @override
-  String get companionNotesTotalSizeLimit => '対象のメモの合計が256 KiBを超えています。対象を絞るか、何回かに分けますか？';
-
-  @override
-  String get companionNotesModelLimit => 'メモが多すぎて一度に読みきれません。途中までしか読めないのを避けるため、対象を絞ってください。';
-
-  @override
-  String get companionNotesPause => '離れたら一時停止';
-
-  @override
-  String get companionNotesForegroundStart => 'ここで続ける';
-
-  @override
-  String get companionNotesForegroundReady => 'あなたがいる間だけパソコンで作業し、離れたら一時停止します。戻ったら進捗を確認しましょう。';
-
-  @override
-  String get companionNotesForegroundUnknown => 'パソコン側の進捗がまだ確認できていません。更新して確認してください。';
-
-  @override
-  String get companionNotesContinue => '離れた後も続ける';
-
-  @override
-  String get companionNotesAllowQueue => 'パソコンがオフラインなら接続を待つ';
-
-  @override
-  String get companionNotesNoQueue => 'パソコンがオフラインなら待たない';
-
-  @override
-  String get companionNotesApproval => 'パソコン側で続行の承認が必要です。';
-
-  @override
-  String get companionNotesOpenFile => 'ToDoリストを見る';
-
-  @override
-  String get companionNotesFileMissing => 'このファイルが見つかりませんでした。自動での再生成はしていません。';
-
-  @override
-  String get companionNotesFileChanged => 'このファイルは後から変更されており、作成した当時の内容ではなくなっています。';
-
-  @override
-  String get companionNotesFileUnknown => 'このファイルは現在開けません。';
-
-  @override
-  String get companionNotesCancel => '整理をやめる';
-
-  @override
-  String get companionNotesEdit => '内容を変更';
-
-  @override
-  String get companionNotesDate => 'どの日のメモ';
-
-  @override
-  String get companionNotesFilename => '新しいファイル名（.md または .txt）';
-
-  @override
-  String get companionNotesDeadlineField => '新しい期限（空欄なら変更なし）';
-
-  @override
-  String get companionNotesClearDeadline => '期限なし';
-
-  @override
-  String get companionNotesKeepDeadline => '期限を変更しない';
-
-  @override
-  String companionNotesSourceDirectory(String path) {
-    return 'メモの場所：$path';
-  }
-
-  @override
-  String companionNotesOutputDirectory(String path) {
-    return '保存先：$path';
-  }
-
-  @override
-  String companionNotesDue(String time) {
-    return '$time までに完了';
-  }
-
-  @override
-  String companionNotesCancelSource(String name) {
-    return '「$name」のメモ整理をキャンセル';
-  }
-
-  @override
-  String companionNotesAmendSource(
-    String date,
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-    String output,
-  ) {
-    return 'メモ整理の内容を変更：$dateのメモを「$name」として保存、期限：$deadline、$afterExit、$queue、$source、$output。';
-  }
-
-  @override
-  String get companionNotesRetry => 'パソコンに続きを任せる';
-
-  @override
-  String get companionNotesSubmitSaved => '今すぐパソコンへ送る';
-
-  @override
-  String get companionNotesResendOriginal => 'もう一度パソコンへ送る';
-
-  @override
-  String get companionNotesResendCancel => '中止をもう一度パソコンへ伝える';
-
-  @override
-  String get companionNotesResendAmend => '変更内容をもう一度パソコンへ送る';
-
-  @override
-  String get companionMapChoose => 'どの地図アプリで開きますか？';
-
-  @override
-  String get companionMapSystemChoice => 'システム側で選ぶ';
-
-  @override
-  String get companionMapDone => '住所を地図アプリへ渡しました。';
-
-  @override
-  String get companionMapUnknown => '地図が開いたか確認できていません。自動では再度開きません。';
-
-  @override
-  String get companionMapCancelled => '開く操作をキャンセルしました（すでに地図が開いている場合は閉じません）。';
-
-  @override
-  String get companionMapUnavailable => '現在地図アプリを使えません。住所は残っているのでコピーできます。';
-
-  @override
-  String get companionMapNotHere => '以前の記録です。必要であれば住所をコピーするか、もう一度開けます。';
-
-  @override
-  String get companionMapFailed => '地図を開けませんでした。住所はここにあるのでコピーできます。';
-
-  @override
-  String get companionMapChoiceWaiting => 'アプリ選択画面を開きましたが、どの地図アプリに渡されたかまだ確認できていません。';
-
-  @override
-  String get companionMapWaiting => '今回はまだ地図を開いていません。住所は保持しています。';
-
-  @override
-  String get companionMapQueued => '住所は記録しました。まだ地図は開いていません。';
-
-  @override
-  String get companionMapSyntax => '完全な住所を1つ教えてください。例：地図で「東京都千代田区丸の内1-1-1」を開く（複数ある場合は1つ選んでください）。';
-
-  @override
-  String get companionMapWhich => 'どの住所を変更・再オープンしますか？「お願いしたこと」からタップしてください。';
-
-  @override
-  String get companionMapNoTarget => '地図アプリが選ばれなかったため、まだ開いていません。';
-
-  @override
-  String get companionMapSaveFailed => '地図が開いたか確認できませんでした。自動では再試行しません。';
-
-  @override
-  String companionMapTarget(String label) {
-    return '選択した地図：$label';
-  }
-
-  @override
-  String get companionMapCopy => '元の住所をコピー';
-
-  @override
-  String get companionMapView => '住所を見る';
-
-  @override
-  String get companionMapReopen => 'もう一度開く';
-
-  @override
-  String get companionMapCancel => '今回の起動をキャンセル';
-
-  @override
-  String get companionMapReopenSource => 'この住所をもう一度地図で開く';
-
-  @override
-  String get companionMapCancelSource => 'この住所を地図で開くのをキャンセル';
-
-  @override
-  String get companionFindTitle => '原稿を探す';
-
-  @override
-  String get companionFindSyntax => 'どのフォルダ（この階層のみ）か、更新日、離れた後も続けるか、期限があれば合わせて教えてください。';
-
-  @override
-  String get companionFindWhich => 'どの原稿検索を止めますか？「お願いしたこと」から選べます。';
-
-  @override
-  String get companionFindConnect => 'このパソコンのフォルダはまだ選ばれていません。先にパソコンへ接続して選んでください。';
-
-  @override
-  String get companionFindSavedDirectory => '以前使ったフォルダを選ぶ';
-
-  @override
-  String get companionFindSeven => '7時というのは午前と午後のどちらですか？';
-
-  @override
-  String get companionFindMorningSeven => '午前 07:00';
-
-  @override
-  String get companionFindEveningSeven => '午後 19:00';
-
-  @override
-  String get companionFindDeadlineMissing => '期限がまだ決まっていないため、検索は開始していません。';
-
-  @override
-  String companionFindChooseDirectory(String name) {
-    return '「$name」フォルダを選ぶ';
-  }
-
-  @override
-  String get companionFindChooseAgain => '別のフォルダを選び直す';
-
-  @override
-  String get companionFindKeepDirectory => '元のフォルダのまま探す';
-
-  @override
-  String get companionFindUnavailable => 'このパソコンは現在、原稿の検索と元のファイルの表示に対応していません。';
-
-  @override
-  String get companionFindNoDirectory => 'フォルダがまだ選ばれていないため、検索は開始していません。';
-
-  @override
-  String get companionFindDone => '検索が終わりました。結果は下にあります。';
-
-  @override
-  String get companionFindPartial => 'すべてを検索しきれませんでした。見つかった原稿と未確認の箇所は下にあります。';
-
-  @override
-  String get companionFindFailed => '今回の検索を完了できませんでした。これまでの記録は残っています。';
-
-  @override
-  String get companionFindWaiting => 'まだ検索を続けられません。後でもう一度確認してください。';
-
-  @override
-  String get companionFindCancelled => '検索を停止しました。これまでに作成された一覧は残っています。';
-
-  @override
-  String get companionFindCancelUnknown => '中止の依頼は記録しましたが、パソコン側が停止したかまだ確認できていません。取得済みの一覧は残っています。';
-
-  @override
-  String get companionFindCancel => '検索を止める';
-
-  @override
-  String get companionFindCancelSource => '今回の原稿検索をキャンセル';
-
-  @override
-  String companionFindAmendSource(
-    String date,
-    String formats,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-  ) {
-    return '原稿検索を変更：この階層で$dateに更新された$formatsファイルのみ検索。期限：$deadline、$afterExit、$queue、$source。';
-  }
-
-  @override
-  String get companionFindDate => '原稿の更新日';
-
-  @override
-  String companionFindScope(String formats) {
-    return 'この階層でこの日に更新された$formatsファイルのみ探します。元の原稿は変更しません。';
-  }
-
-  @override
-  String companionFindSourceDirectory(String path) {
-    return '検索フォルダ：$path';
-  }
-
-  @override
-  String get companionFindReport => '今回見つかった原稿';
-
-  @override
-  String get companionFindPreviousReport => '以前見つかった原稿';
-
-  @override
-  String companionFindCoverage(String entries, String supported, String matches) {
-    return '$entries件を確認し、そのうち選択形式は$supported件、日付に一致する原稿が$matches件見つかりました。';
-  }
-
-  @override
-  String get companionFindEnumerationComplete => 'この階層のファイル名はすべて確認しました。開けるかどうかは下をご覧ください（検索途中に追加されたファイルは反映されない場合があります）。';
-
-  @override
-  String get companionFindEnumerationPartial => 'まだ確認が終わっていない箇所があります。';
-
-  @override
-  String get companionFindEntryLimit => '今回の検索は最大200件まで確認します。残りの項目は未確認です。';
-
-  @override
-  String get companionFindCandidateLimit => '日付に一致する原稿が20件を超えたため、今回は最初の20件を表示しています。';
-
-  @override
-  String get companionFindEmpty => '検索した範囲では、その日に更新された対象形式の原稿は見つかりませんでした。';
-
-  @override
-  String companionFindGap(String name) {
-    return 'この項目はまだ確認できていません：$name';
-  }
-
-  @override
-  String companionFindModified(String time) {
-    return '更新日時：$time';
-  }
-
-  @override
-  String get companionFindWasOpenable => '確認時点では開けました。今開くときに変更がないか再確認します。';
-
-  @override
-  String get companionFindWasUnreadable => '確認時点ではこの原稿を読み取れませんでした。';
-
-  @override
-  String get companionFindOpenSource => 'この元原稿を開く';
-
-  @override
-  String get companionFindSourceOffline => '一覧は残っています。原稿を開くには元のパソコンに接続してください。';
-
-  @override
-  String get companionFindSourceMissing => 'この原稿は現在見つかりません。当時の検索一覧は残っています。';
-
-  @override
-  String get companionFindSourceChanged => 'この原稿は置き換えられたか変更されており、当時の同一ファイルか確認できません。';
-
-  @override
-  String get companionFindSourceUnreadable => 'この原稿を完全に開けませんでした。別のファイルには置き換えていません。';
-
-  @override
-  String get companionFindSourceUnknown => '現在この原稿を開けません。元のパソコンに接続して再試行してください。';
-
-  @override
-  String get companionFindDeadline => '約束の時刻を過ぎたため新たな検索は行いません。既存の結果は残っています。';
-
-  @override
-  String get companionFindOriginalPending => 'パソコンに変更内容が届きましたが、元の検索の確認がまだ必要です。';
-
-  @override
-  String get companionFindUnknown => 'パソコンが受け取ったかどうか、またはどこまで進んだかまだ確認できていません。';
-
-  @override
-  String get companionCompareTitle => '2つの原稿を比較';
-
-  @override
-  String get companionCompareA => 'A · 旧原稿';
-
-  @override
-  String get companionCompareB => 'B · 新原稿';
-
-  @override
-  String get companionCompareSyntax => 'A（旧原稿）とB（新原稿）を選び、パソコンがオフラインのときに待つか、離れた後も続けるか、期限があれば合わせて教えてください。';
-
-  @override
-  String get companionCompareWhich => 'どの比較を停止しますか？対象の依頼を開いて停止をタップしてください。';
-
-  @override
-  String get companionCompareDeadlineMissing => '今回の期限がまだはっきりしていません。日付・時刻・タイムゾーンを明記してください。';
-
-  @override
-  String get companionCompareUnavailable => 'このパソコンは現在、2つの原稿の比較に対応していません。';
-
-  @override
-  String get companionCompareConnect => '先に元のパソコンへ接続してA（旧原稿）とB（新原稿）を選んでください（端末に以前選んだ履歴がありません）。';
-
-  @override
-  String get companionCompareAmbiguousFile => 'この名前は複数の選択済み原稿に該当します。元のパソコンに接続して選び直してください。';
-
-  @override
-  String get companionCompareNoInputs => '2つの元原稿がそろっていないため、比較を開始していません。';
-
-  @override
-  String get companionCompareOriginalHost => '依頼内容と既存の結果は保持されます。元のパソコンに接続してから再度確認してください。';
-
-  @override
-  String get companionCompareSaveFailed => 'この比較はまだ確定できていません。少し経ってからこの依頼を再度確認してください。';
-
-  @override
-  String companionCompareSaved(String side) {
-    return '以前選んだ$sideを選択';
-  }
-
-  @override
-  String companionCompareChooseDirectory(String side) {
-    return '$sideがあるフォルダを選択';
-  }
-
-  @override
-  String companionCompareFilename(String side) {
-    return '$sideのファイル名を入力';
-  }
-
-  @override
-  String get companionCompareFileLimit => 'フォルダ内の正確なファイル名を入力してください（Markdown／txt のみ、各64 KiB以下）。元ファイルは一切変更しません。';
-
-  @override
-  String get companionCompareFilenameMissing => 'ファイル名を入力してください。';
-
-  @override
-  String get companionCompareQueued => '2つの原稿を記録しました。パソコンの引き継ぎを待っています。';
-
-  @override
-  String get companionCompareRunning => '2つの原稿をパソコンへ渡しました。比較結果はまだ出ていません。';
-
-  @override
-  String get companionCompareDone => '2つの原稿の比較結果が準備できました。';
-
-  @override
-  String get companionComparePartial => '一部のみ完了しました。確認済みの変更点と未確認の箇所は下にあります。';
-
-  @override
-  String get companionCompareCancelled => '比較の続行を停止しました。これまでに得られた比較結果は残っています。';
-
-  @override
-  String get companionCompareCancelUnknown => '停止の依頼は記録しましたが、パソコン側が停止したかまだ確認できていません。既存の結果は保持されます。';
-
-  @override
-  String get companionCompareWaiting => 'まだ比較を続けられません。元の選択内容と依頼は保持されます。';
-
-  @override
-  String get companionCompareUnknown => 'パソコン側の進捗がまだ確認できていないため、自動では再比較しません。';
-
-  @override
-  String get companionCompareFailed => '2つの原稿の比較を完了できませんでした。この処理によって元ファイルが書き換えられることはありません。';
-
-  @override
-  String get companionCompareDeadline => '元の期限を過ぎたため、この比較を別の時刻へ繰り越すことはしません。';
-
-  @override
-  String get companionCompareOriginalPending => '変更は記録しましたが、元の2原稿の依頼内容がまだ揃っていません。';
-
-  @override
-  String get companionCompareReport => '今回のテキスト比較';
-
-  @override
-  String get companionCompareUnfinishedReport => '未完了の比較';
-
-  @override
-  String get companionComparePreviousReport => '以前のテキスト比較';
-
-  @override
-  String get companionCompareUnread => 'この原稿はまだ最後まで読み込めていません。';
-
-  @override
-  String get companionCompareChanged => 'この原稿は読み込みましたが、結果作成時に元のファイルと同一か確認できませんでした。';
-
-  @override
-  String get companionCompareIncomplete => '未完了の部分が残っています。確認済みのテキスト変更は保持されています。';
-
-  @override
-  String get companionCompareIdentical => '今回読み込んだ2つの原稿にテキストの変更はありませんでした。';
-
-  @override
-  String companionCompareCoverage(String total, String shown) {
-    return '今回$total件のテキスト変更を確認し、そのうち$shown件を表示しています。';
-  }
-
-  @override
-  String get companionCompareSourceOrder => '確認済みの変更を原文順に表示しています（練習の優先順位はまだ並べていません）。';
-
-  @override
-  String companionCompareDifference(String number) {
-    return 'テキスト変更 $number';
-  }
-
-  @override
-  String get companionCompareNoExcerpt => 'こちら側には表示できる原文の抜粋がありません。';
-
-  @override
-  String get companionCompareSuggestions => 'リハーサル提案';
-
-  @override
-  String companionComparePractice(String number, String practice) {
-    return '変更 $number：$practice';
-  }
-
-  @override
-  String get companionCompareSuggestionsUnknown => 'リハーサル提案はまだ確定していません。確認済みのテキスト変更は保持されています。';
-
-  @override
-  String get companionCompareSuggestionsMissing => 'リハーサル提案はまだ準備できていません。下に確認済みのテキスト変更を残しています。';
-
-  @override
-  String companionCompareParagraph(String range) {
-    return '第$range段落';
-  }
-
-  @override
-  String companionCompareBetween(String before, String after) {
-    return '第$before段落と第$after段落の間';
-  }
-
-  @override
-  String companionCompareAfter(String number) {
-    return '第$number段落の後';
-  }
-
-  @override
-  String companionCompareBefore(String number) {
-    return '第$number段落の前';
-  }
-
-  @override
-  String companionCompareLines(String range) {
-    return '$range行目付近';
-  }
-
-  @override
-  String get companionCompareCancel => '比較を止める';
-
-  @override
-  String get companionCompareCancelSource => '今回の比較をキャンセルし、返却済みの結果は保持します。';
-
-  @override
-  String companionCompareAmendSource(String deadline, String exit, String queue, String inputs) {
-    return 'この原稿比較を変更：$deadline、$exit、$queue、$inputs。2つの元ファイルはいずれも変更しません。';
-  }
-
-  @override
-  String get companionCompareChooseAgain => 'A（旧原稿）とB（新原稿）を選び直す';
-
-  @override
-  String get companionCompareKeepInputs => '元のA（旧原稿）とB（新原稿）をそのまま使う';
-
-  @override
-  String get companionCompareNewDeadline => '現在の現地タイムゾーンで計算します。空欄にすると元の期限を維持します。';
-
-  @override
-  String get companionReceiptTitle => '領収書を整理';
-
-  @override
-  String get companionReceiptSyntax => '対象の領収書4件、新しい表の名前、離れた後も続けるかを教えてください。新しい表のみ作成し、既存ファイルは上書きしません。';
-
-  @override
-  String get companionReceiptUnavailable => 'このパソコンでは現在、これらの領収書を整理できません。';
-
-  @override
-  String get companionReceiptConnect => '先に元のパソコンへ接続して領収書4件と保存先フォルダをすべて選んでください。未選択のまま推測はしません。';
-
-  @override
-  String get companionReceiptWhich => 'どの表の作成を止めますか？対象の依頼を開いてキャンセルしてください。';
-
-  @override
-  String get companionReceiptSaveFailed => 'まだ正常に引き渡せていません。元の内容は残っていますので、後でもう一度お試しください。';
-
-  @override
-  String get companionReceiptOriginalHost => '続行または結果の確認には元のパソコンへ再接続する必要があります。';
-
-  @override
-  String get companionReceiptNoInputs => '領収書4件と保存先フォルダがまだ揃っていないため、パソコンへは渡しません。';
-
-  @override
-  String companionReceiptInput(String index) {
-    return '$index件目';
-  }
-
-  @override
-  String companionReceiptSavedInput(String index) {
-    return '以前選んだ$index件目の領収書を選択';
-  }
-
-  @override
-  String companionReceiptChooseDirectory(String index) {
-    return '$index件目の領収書はどのフォルダにありますか？';
-  }
-
-  @override
-  String companionReceiptFilename(String index) {
-    return '$index件目の領収書のファイル名';
-  }
-
-  @override
-  String companionReceiptFormats(String formats) {
-    return 'このパソコンは$formats（各4 MiB以下）を読み取れます。選択したフォルダ内のファイル名を入力してください。';
-  }
-
-  @override
-  String get companionReceiptSavedOutput => '以前選んだどのフォルダに新しい表を保存しますか？';
-
-  @override
-  String get companionReceiptQueued => '端末に記録しました。まだパソコンへは渡していません。';
-
-  @override
-  String get companionReceiptRunning => 'パソコンが受け付けましたが、まだお渡しできる表はできていません。';
-
-  @override
-  String get companionReceiptDone => '新しい表を作成しました。指定された項目はすべて確認済みです。';
-
-  @override
-  String get companionReceiptPartial => '新しい表を作成しましたが、未確認の項目がいくつかあります（表内に記載しています）。';
-
-  @override
-  String get companionReceiptCancelled => '今後の作業は中止しました。すでに作成済みの表はそのまま残っています。';
-
-  @override
-  String get companionReceiptFailed => '今回はお渡しできる新しい表を作成できませんでした。これまでに確認できた内容は下に残しています。';
-
-  @override
-  String get companionReceiptWaiting => '条件が揃うのを待っています。表はまだ作成されていません。';
-
-  @override
-  String get companionReceiptUnknown => '表が作成されたかまだ確認できていません。別にもう1枚作る前に元の依頼を確認してください。';
-
-  @override
-  String get companionReceiptCancelUnknown => '後続の停止依頼は記録しましたが、直前の表が書き終わったかは元のパソコンに確認が必要です。';
-
-  @override
-  String get companionReceiptNoFields => '4件の領収書から確認可能な項目が見つからなかったため、空の表は作成しませんでした。';
-
-  @override
-  String get companionReceiptOutputExists => '保存先に同じ名前のファイルがあるため上書きしませんでした。別の名前を指定してください。';
-
-  @override
-  String get companionReceiptDeadline => '約束の時刻を過ぎたため新規の整理は行いません。以前の結果は引き続き確認できます。';
-
-  @override
-  String get companionReceiptOriginalPending => 'パソコンが元の依頼をすべて受け取っていないため、表の作成はまだ開始していません。';
-
-  @override
-  String get companionReceiptReport => '確認できた領収書項目';
-
-  @override
-  String get companionReceiptPreviousReport => '以前確認した領収書項目';
-
-  @override
-  String companionReceiptCoverage(String count) {
-    return '4件のうち$count件に確認済みの項目があります。';
-  }
-
-  @override
-  String get companionReceiptImageScope => 'PDFのテキスト層のみ読み取りました。画像内の日付や項目は確認できません。';
-
-  @override
-  String get companionReceiptUnread => 'この元ファイルはまだ最後まで読み込めていません。';
-
-  @override
-  String get companionReceiptParseFailed => 'この元ファイルからテキストを完全に抽出できませんでした。';
-
-  @override
-  String get companionReceiptChanged => '提出前に元ファイルと同一か確認できなかったため、この行はいったん未確認としています。';
-
-  @override
-  String get companionReceiptDate => '日付';
-
-  @override
-  String get companionReceiptItem => '項目';
-
-  @override
-  String get companionReceiptAmount => '金額';
-
-  @override
-  String companionReceiptUnverified(String reason) {
-    return '未確認：$reason';
-  }
-
-  @override
-  String get companionReceiptFieldUnknown => '原文からこの項目を確定できませんでした';
-
-  @override
-  String companionReceiptSourcePosition(String from, String to) {
-    return '$from〜$to行目';
-  }
-
-  @override
-  String companionReceiptPdfPosition(String page, String from, String to) {
-    return '$pageページ、抽出テキスト$from〜$to行目';
-  }
-
-  @override
-  String companionReceiptOpenWorkbook(String name) {
-    return '$nameを開く';
-  }
-
-  @override
-  String get companionReceiptOpenFailed => '現在その表を開けません。完了記録は残っており、自動では作り直しません。';
-
-  @override
-  String get companionReceiptChooseAgain => '4件の領収書を選び直す';
-
-  @override
-  String get companionReceiptKeepInputs => '4件の領収書をそのまま使う';
-
-  @override
-  String get companionReceiptOutputName => '新しい表のファイル名（.xlsx）';
-
-  @override
-  String get companionReceiptCancelSource => '今回の領収書整理をキャンセルし、未完了の作業を止めて作成済みの表は保持します。';
-
-  @override
-  String companionReceiptAmendSource(
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String inputs,
-    String output,
-  ) {
-    return 'この領収書整理を「$name」の新規作成に変更します。期限：$deadline、離れた後：$afterExit、パソコン待機：$queue、元ファイル：$inputs、保存先フォルダ：$output。';
-  }
-
-  @override
-  String get companionReceiptNoText => '利用可能なテキスト層を読み取れなかったため、画像内の項目は未確認のままです。';
-
-  @override
-  String get companionReceiptPassword => '元ファイルにパスワードがかかっているため読み取れませんでした。';
-
-  @override
-  String get companionReceiptPdfUnavailable => 'このパソコンは現在PDFのテキスト抽出に対応していません。';
-
-  @override
-  String get companionReceiptLimit => '今回読み取れるファイルサイズ・ページ数・テキスト量の上限を超えています。';
-
-  @override
-  String get companionReceiptDateUnknown => '確認可能な完全な日付がないか、日付に曖昧さがあります。';
-
-  @override
-  String get companionReceiptItemUnknown => '確認可能な明確な項目名が見つかりませんでした。';
-
-  @override
-  String get companionReceiptAmountUnknown => '金額または通貨を確定できませんでした。';
-
-  @override
-  String get companionReceiptKeepOutput => '元の保存先フォルダをそのまま使う';
-
-  @override
-  String get companionReceiptPriorResult => '前回の依頼で作成された表は見つかりましたが、新しい依頼はまだ完了していません。';
-
-  @override
-  String get companionLegacyConversation => '以前のチャット（キャラクター未記録）';
-
-  @override
-  String get companionScreen => '一緒に画面を見る';
-
-  @override
-  String get companionScreenHint => '彼女が一緒に画面を見て、面白いものを見つけるとひとこと話しかけます。スクリーンショットや画面テキストは保存されません。';
-
-  @override
-  String get companionScreenSwitch => '一緒に見てもらう';
-
-  @override
-  String get companionScreenNeedsAccess => '先にスマホ操作のユーザー補助をオンにするか、画面録画を許可してください';
-
-  @override
-  String get companionScreenAllowProjection => '画面録画を許可';
-
-  @override
-  String get companionScreenOpenAccessibility => 'ユーザー補助をオンにする（推奨）';
-
-  @override
-  String get companionScreenOpenAccessibilityHint => '読み取り精度が高く、画面の画像も見られます';
-
-  @override
-  String companionScreenMuted(String time) {
-    return '$time まで静かにしています';
-  }
-
-  @override
-  String get companionScreenUnmute => '今すぐ再開';
-
-  @override
-  String get companionScreenStatusOff => 'オフ';
-
-  @override
-  String companionScreenStatusWatching(String frequency) {
-    return '視聴中 · $frequency';
-  }
-
-  @override
-  String get companionScreenStatusBlind => '画面が見えません。タップして許可してください';
-
-  @override
-  String get companionScreenStatusAway => '先に「いつもそばに」をオンにしてください';
-
-  @override
-  String get companionScreenVision => '画像も見る';
-
-  @override
-  String get companionScreenVisionHint =>
-      'テキストだけでなく画面画像も直近の数メッセージと一緒に画像対応モデルへ送り、会話がつながるようにします。送信前に端末上でプライバシー検査を行い、画像は保存されません。';
-
-  @override
-  String get companionScreenVisionTextOnly => '現在の方式ではテキストのみ読み取れます。画像を見るにはユーザー補助スクリーンショットとローカルOCRをオンにしてください。';
-
-  @override
-  String get companionScreenVisionModel => '画像認識に使うモデル';
-
-  @override
-  String get companionScreenMemory => '一緒に見たことも覚える';
-
-  @override
-  String get companionScreenMemoryHint => '一緒に見た出来事や彼女の発言、あなたの反応がふたりの思い出や彼女の日記として記録されます';
-
-  @override
-  String get companionScreenMemoryNotSaved => 'この設定を保存できませんでした。再起動後に元に戻る場合があります';
-
-  @override
-  String get companionScreenVisionChoose => '画像対応モデルを選択';
-
-  @override
-  String get companionScreenVisionAvailable => '現在のモデルは画像に対応しています。ローカルOCRがオンのときのみ画像を送信し、保存はしません。';
-
-  @override
-  String get companionScreenVisionChecking => '選択したモデルを確認中です。いったんテキストのみ使用します';
-
-  @override
-  String get companionScreenVisionUnavailable => '現在の接続またはモデルは画像非対応のため、画面視聴ではテキストのみ使用します';
-
-  @override
-  String get companionScreenFrequency => '話しかける頻度';
-
-  @override
-  String get companionScreenQuiet => '静か';
-
-  @override
-  String get companionScreenQuietHint => 'めったに話さず、大切なことだけ伝えます';
-
-  @override
-  String get companionScreenNormal => 'ふつう';
-
-  @override
-  String get companionScreenNormalHint => '気になるものを見つけたらひとこと話しかけます';
-
-  @override
-  String get companionScreenChatty => 'おしゃべり';
-
-  @override
-  String get companionScreenChattyHint => 'もっとたくさん話しかけてくれます';
-
-  @override
-  String get companionScreenLive => 'リアルタイム';
-
-  @override
-  String get companionScreenLiveHint => 'ずっと見守り続け、1分に何度も話すことがあります（コストも最も高くなります）';
-
-  @override
-  String get companionScreenPerHour => '1時間あたりの最大発言回数';
-
-  @override
-  String get companionScreenPerHourNone => '無制限';
-
-  @override
-  String companionScreenPerHourCount(int count) {
-    return '$count回';
-  }
-
-  @override
-  String get companionScreenUsageAccess => '使用中のアプリを知らせる';
-
-  @override
-  String get companionScreenUsageAccessHint => '画面録画方式では、どのアプリを開いているか把握するためにこの権限が必要です';
-
-  @override
-  String companionScreenCost(String amount) {
-    return '今日はおよそ¥$amount';
-  }
-
-  @override
-  String companionScreenCostAtLeast(String amount) {
-    return '今日は少なくとも¥$amount';
-  }
-
-  @override
-  String get companionNotices => '通知を気にかけてくれる';
-
-  @override
-  String get companionNoticesHint => '選んだアプリに通知が届くと、彼女がひと目確認して伝える価値があるときだけ話しかけます';
-
-  @override
-  String get companionNoticesNeedsAccess => 'あと一歩：KH Goに通知の読み取りを許可してください';
-
-  @override
-  String get companionNoticesAllow => '許可する';
-
-  @override
-  String get companionNoticesApps => '彼女が見るアプリ';
-
-  @override
-  String get companionNoticesAppsEmpty => 'オンにした後、通知が届いたアプリがここに表示されます';
-
-  @override
-  String companionNoticesAppCount(int count) {
-    return '過去7日間で$count件';
-  }
-
-  @override
-  String get companionNoticesQuiet => '最近届いた通知はありません';
-
-  @override
-  String companionNoticesToday(int received, int said) {
-    return '今日$received件受信 · 彼女が$said回話しました';
-  }
-
-  @override
-  String get companionNoticesFooter =>
-      '選んだアプリの通知のみ、彼女のモデルへ送信します。原文は保存せず、彼女が書き留めた近況（メモリ画面で削除可能）と、端末内の件数・使用量・重複排除マーカーのみ保持します。画面ロック中は読みません。';
-
-  @override
-  String get companionNoticesFailed => '変更できませんでした。もう一度お試しください';
-
-  @override
-  String get companionNoticeLevelOff => '見ない';
-
-  @override
-  String get companionNoticeLevelOffHint => 'このアプリの通知は読みません';
-
-  @override
-  String get companionNoticeLevelGlance => 'ひと目見る';
-
-  @override
-  String get companionNoticeLevelGlanceHint => '伝えるか判断するためだけに確認し、すぐ忘れます';
-
-  @override
-  String get companionNoticeLevelRemember => '覚えておく';
-
-  @override
-  String get companionNoticeLevelRememberHint => '覚えておく価値のある近況を書き留めます';
-
-  @override
-  String get companionMemoryAll => 'すべて';
-
-  @override
-  String get companionMemoryFromNotices => '通知から';
-
-  @override
-  String get companionMemoryNoticesClear => 'すべて消去';
-
-  @override
-  String get companionMemoryNoticesClearTitle => '通知から覚えたことを忘れてもらいますか？';
-
-  @override
-  String get companionMemoryNoticesClearBody => '通知から彼女が記録した近況はすべて削除され、同じ内容は今後記録されなくなります。';
-
-  @override
-  String get companionPanelCompany => 'コンパニオン';
-
-  @override
-  String get companionPanelHer => '彼女';
-
-  @override
-  String get companionPanelTalk => 'チャット';
-
-  @override
-  String get companionPanelMore => 'その他';
-
-  @override
-  String get companionDrawerHere => 'いつもそばに';
-
-  @override
-  String get companionDrawerRoom => 'コンパニオンルーム';
-
-  @override
-  String get companionTabRoom => 'ルーム';
-
-  @override
-  String get companionTabMemory => 'メモリ';
-
-  @override
-  String get companionTabTasks => 'お願い';
-
-  @override
-  String get companionTabHer => '彼女';
-
-  @override
-  String companionDrawerReminderToday(String time) {
-    return '$time にリマインド';
-  }
-
-  @override
-  String companionDrawerReminderTomorrow(String time) {
-    return '明日 $time';
-  }
-
-  @override
-  String companionDrawerReminderLater(String date) {
-    return '$date にリマインド';
-  }
-
-  @override
-  String companionRawEraseAsk(String quote) {
-    return '「$quote」という元の発言も一緒に消しますか？消すと元に戻せません。';
-  }
-
-  @override
-  String companionRawEraseAskMany(String quote, int count) {
-    return '「$quote」ほか$count件の元の発言も一緒に消しますか？消すと元に戻せません。';
-  }
-
-  @override
-  String get companionRawEraseYes => '消す';
-
-  @override
-  String get companionRawEraseNo => '残す';
-
-  @override
-  String get companionRawErased => 'うん、元の発言も消したよ。';
-
-  @override
-  String get companionRawKept => 'うん、元の発言は残しておくね。';
-
-  @override
-  String get companionRawEraseGone => '今回は間に合わなかったため、元の発言は残っています。';
-
-  @override
-  String get companionSetupWorkshop => 'ワークショップで探す';
-
-  @override
-  String get companionRosterTitle => 'コンパニオン';
-
-  @override
-  String get companionRosterHere => 'いまルームにいます';
-
-  @override
-  String get companionRosterAdd => 'コンパニオンを追加';
-
-  @override
-  String get companionRosterBring => 'ルームに迎える';
-
-  @override
-  String get companionRosterRemove => 'この端末から削除';
-
-  @override
-  String companionRosterRemoveConfirm(String name) {
-    return '「$name」をこの端末から削除しますか？ファイルは削除されますが、メモリとリマインダーは残ります。';
-  }
-
-  @override
-  String get companionMemoryPaused => '現在、新しいメモリを自動で記録できません';
-
-  @override
-  String get companionMemoryPausedKey => 'ライトモードでは先に端末でモデルのAPIキーを設定する必要があります';
-
-  @override
-  String get companionMemoryPausedModel => '彼女のセッションにモデルがまだ選ばれていません';
-
-  @override
-  String get companionMemoryPausedTools => 'このモデルはメモリツールに対応していません。別のモデルをお試しください';
-
-  @override
-  String get companionMemoryPausedHost => 'ホストに接続できません。再接続すると次回のチャット時に続きを記録します';
-
-  @override
-  String get companionFloatSetup => 'ルームで彼女を迎え入れてください';
-
-  @override
-  String get companionFloatNotReady => '彼女はまだ準備できていません。ルームで確認してください';
-
-  @override
-  String get companionFloatCheckTurn => '接続できませんでした。ルームでこのターンを確認してください';
-
-  @override
-  String get companionFloatFailed => 'このターンは最後まで完了しませんでした。ルームで状況を確認してください';
-
-  @override
-  String get companionScreenVisionFailed => '直近で画像の読み込みに何度か失敗しました。失敗した回はテキストに切り替え、次回また画像を試します';
-
-  @override
-  String get companionAppearanceTitle => 'ルームの外観';
-
-  @override
-  String get companionAppearanceSubtitle => 'テーマカラー・明るさ・ルーム背景';
-
-  @override
-  String get companionAppearanceTheme => 'テーマカラー';
-
-  @override
-  String get companionAppearanceFollowApp => 'アプリに合わせる';
-
-  @override
-  String get companionAppearanceBrightness => '画面の明るさ';
-
-  @override
-  String get companionAppearanceBackdrop => 'ルーム背景';
-
-  @override
-  String get companionBackdropTheme => 'アンビエントグラデーション';
-
-  @override
-  String get companionBackdropWater => '海底の水景';
-
-  @override
-  String get companionBackdropScene => '厳選シーン';
-
-  @override
-  String get companionBackdropImage => 'カスタム画像';
-
-  @override
-  String get companionSceneAurora => '極夜のオーロラ';
-
-  @override
-  String get companionSceneSunset => 'ぬくもりの夕焼け';
-
-  @override
-  String get companionSceneForest => '霧に包まれた松林';
-
-  @override
-  String get companionSceneSakura => '桜吹雪の月夜';
-
-  @override
-  String get companionBackdropPickImage => '画像を選ぶ';
-
-  @override
-  String get companionBackdropChangeImage => '画像を変更';
-
-  @override
-  String get companionBackdropClearImage => '画像を削除';
-
-  @override
-  String get companionBackdropBlur => '背景のぼかし';
-
-  @override
-  String get companionBackdropDim => '背景の暗さ';
-
-  @override
-  String get companionBackdropImageFailed => 'この画像は読み込めませんでした。別の画像をお試しください';
-
-  @override
-  String get companionAppearanceReset => 'デフォルトに戻す';
-
-  @override
-  String get companionSpeechPullHint => '下に引いてチャット履歴を見る';
-
-  @override
-  String get companionBindSessionTitle => '既存セッションに紐づける';
-
-  @override
-  String get companionBindSessionHint => '以前このホストに残したコンパニオンルームのチャットへ切り替えます';
-
-  @override
-  String get companionBindSessionSheetHint => 'このホスト上にある以前のコンパニオンルームのチャット（アーカイブ済みを含む）を表示します。';
-
-  @override
-  String get companionBindSessionDisconnected => '現在ホストに接続していません。接続してから選択してください。';
-
-  @override
-  String get companionBindSessionLoading => 'コンパニオンルームのセッションを探しています…';
-
-  @override
-  String get companionBindSessionEmpty => 'このホスト上に他に紐づけ可能なコンパニオンルームのセッションはありません。';
-
-  @override
-  String get companionBindSessionLoadFailed => 'ホスト上のセッション一覧を読み込めませんでした。後でもう一度お試しください。';
-
-  @override
-  String get companionBindSessionCurrent => '現在紐づけ中';
-
-  @override
-  String get companionBindSessionArchived => 'アーカイブ済み';
-
-  @override
-  String get companionBindSessionConfirmTitle => 'このチャットに紐づけますか？';
-
-  @override
-  String companionBindSessionConfirmBody(String title) {
-    return 'ルームは「$title」に切り替わって会話を続け、現在のチャットはホスト上にアーカイブ保存されます。以前彼女に忘れてもらったことがあっても、古いチャットに書かれていた内容はそのまま残ります。';
-  }
-
-  @override
-  String get companionBindSessionConfirmAction => '紐づける';
-
-  @override
-  String get companionBindSessionDone => 'このチャットに切り替えたよ。';
-
-  @override
-  String get companionBindSessionUnsupported => 'このホストのエンジンはバージョンが古いため、既存セッションの紐づけに対応していません。先にホストを更新してください。';
-
-  @override
-  String get companionBindSessionInUse => 'このチャットはすでに別のコンパニオンに紐づけられています。';
-
-  @override
-  String get companionBindSessionFailed => '紐づけられませんでした。後でもう一度お試しください。';
-
-  @override
-  String get companionRememberCloser => '相手と少し近づいた気がする';
-
-  @override
-  String get companionRememberHug => '相手がぎゅっと抱きしめてくれた';
-
-  @override
-  String get companionRememberTease => '相手が何度もつついてきた';
-
-  @override
-  String get companionRememberShake => '相手がスマホを揺らして目を回させた';
-
-  @override
-  String get companionRememberPat => '相手が頭をなでてくれた';
-
-  @override
-  String get companionRememberTail => '相手がしっぽに触れた';
-
-  @override
-  String get companionRememberFace => '相手がほっぺをつついた';
-
-  @override
-  String get companionRememberInviteRest => '海藻クッションで一緒に休もうと誘ったら、相手が応じてくれた';
-
-  @override
-  String get companionRememberSnack => '相手がお菓子をくれた';
-
-  @override
-  String get companionRememberPlay => '相手が泡ボールで遊んでくれた';
-
-  @override
-  String get companionRememberRest => '相手が海藻クッションで休んでいいと言ってくれた';
-
-  @override
-  String get companionRememberRenamed => '相手があなたに新しい名前をつけました';
-
-  @override
-  String companionRememberRenamedName(String name) {
-    return '相手があなたに新しい名前をつけました：$name';
-  }
-
-  @override
-  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
-
-  @override
-  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
-
-  @override
-  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
-
-  @override
-  String get companionVoiceVoiceCandy => 'キャンディ';
-
-  @override
-  String get companionVoiceVoiceJasmine => 'ジャスミン';
-
-  @override
-  String get companionVoiceVoiceSoda => 'ソーダ';
-
-  @override
-  String get companionVoiceVoiceBirch => 'バーチ';
-
-  @override
-  String get companionVoiceStyleHint => '自然で優しく、少し茶目っ気のある少女の声で、友達と話すように。';
-
-  @override
-  String companionHiveLineDecide(String room, String question) {
-    return '「$room」があなたの判断を待っているよ：$question';
-  }
-
-  @override
-  String companionHiveLineChoose(String room, String question, String options) {
-    return '「$room」があなたの判断を待っているよ：$question（$options）';
-  }
-
-  @override
-  String companionHiveLineAllow(String room, String agent) {
-    return '$agentが「$room」で許可を待って止まっているよ。見に行く？';
-  }
-
-  @override
-  String companionHiveLineTrouble(String room, String agent, String reason) {
-    return '「$room」で$agentが続けられなくなったみたい：$reason';
-  }
-
-  @override
-  String companionHiveLineStuck(String room, String task) {
-    return '「$room」が「$task」で止まっているよ。声をかけてみようか？';
-  }
-
-  @override
-  String companionHiveLinePaused(String room) {
-    return '「$room」でやり取りが何度も続いたから一度止めたみたい。続ける？';
-  }
-
-  @override
-  String companionHiveLineDone(String room, String result) {
-    return '「$room」が終わったよ：$result';
-  }
-
-  @override
-  String companionHiveLineDonePlain(String room) {
-    return '「$room」が終わったよ。見てみる？';
-  }
-
-  @override
-  String companionHiveAway(String device) {
-    return '$deviceに接続されていません';
-  }
-
-  @override
-  String companionHiveCard(String room, String status) {
-    return 'ルーム「$room」、$status';
-  }
-
-  @override
-  String get companionHiveHelpers => 'デフォルトで頼む相手';
-
-  @override
-  String get companionHiveHelpersAbout => '彼女にエージェントへ作業を頼むとき、相手を指定しない場合はこのメンバーに頼みます。';
-
-  @override
-  String get companionHiveHelpersAll => 'サインイン済みの全員';
-
-  @override
-  String get companionHiveHelpersAllAbout => '使用中のデバイス上';
-
-  @override
-  String companionHiveHelpersCount(int count) {
-    return '$count人';
-  }
-
-  @override
-  String get companionHiveHelpersNotHere => 'このデバイスにはありません';
-
-  @override
-  String get companionHiveHelpersNobody => 'エージェントのあるデバイスに接続すると、ここで選べるようになります。';
 
   @override
   String get computerThisComputer => 'このパソコン';
@@ -15921,7 +12987,7 @@ class L10nJa extends L10n {
   String get stargazerForgedTitle => '金箔星章が鋳造されました';
 
   @override
-  String get stargazerForgedBody => 'この星章は「このアプリについて」と深海コレクションに飾られます。次にコンパニオンルームを訪れると、彼女からもお礼の一言が届いています。';
+  String get stargazerForgedBody => '「アプリについて」と記念ボックスに永久展示されます。';
 
   @override
   String get stargazerEngravedAccount => '刻印アカウント';
@@ -18345,9 +15411,6 @@ class L10nJa extends L10n {
 
   @override
   String get modeWorkSubtitle => 'KH Goと一緒に作業を進める';
-
-  @override
-  String get modeCompanionShort => 'コンパニオン';
 
   @override
   String get modeTavernSubtitle => 'キャラクターカードを取り込んで物語を始める';
@@ -23046,9 +20109,6 @@ class L10nJa extends L10n {
   String get pluginsWorkshopKindPet => 'ピクセルペット';
 
   @override
-  String get pluginsWorkshopKindCompanion => 'コンパニオン';
-
-  @override
   String get pluginsWorkshopKindTheme => 'テーマ';
 
   @override
@@ -26398,12 +23458,6 @@ class L10nJa extends L10n {
   String get searchKwPetFade => '薄くする,フェード,半透明,常に鮮明';
 
   @override
-  String get searchKwPetOverlayShows => 'フローティングコンパニオン,コンパニオンルーム,ドットペット,Live2D';
-
-  @override
-  String get searchKwPetOverlayFraming => 'フレーミング,全身,上半身';
-
-  @override
   String get searchKwWorkshop => 'ワークショップ,ペットダウンロード,コンパニオン取得,共有,投稿';
 
   @override
@@ -27951,8 +25005,7 @@ class L10nJa extends L10n {
   String get slimTitle => 'シンプルモード';
 
   @override
-  String get slimFooter =>
-      'オンにした機能のみ表示され、オフにした機能はサイドバー、設定、ヒントから非表示になります。データは保持され、再びオンにすると元に戻ります。コンパニオンルームを非表示にすると、「ずっとそばに」もオフになります。';
+  String get slimFooter => 'オンの項目だけが表示されます。オフにした機能はドロワー・設定・ヒントから隠れますが、データは残ります。';
 
   @override
   String slimInterfaceValue(String mode) {
@@ -27964,9 +25017,6 @@ class L10nJa extends L10n {
 
   @override
   String get slimWhaleIsland => 'クジラ島カード';
-
-  @override
-  String get slimCompanionDetail => 'あなたを覚えて寄り添う話し相手';
 
   @override
   String get slimTavernDetail => 'キャラクターカードを取り込んで物語を始める';
@@ -28005,480 +25055,6 @@ class L10nJa extends L10n {
   String get slimPickConfirm => '選択した機能を非表示';
 
   @override
-  String get porchTab => 'ポーチ';
-
-  @override
-  String get porchTitle => 'ポーチ';
-
-  @override
-  String porchPulse(int online, int today) {
-    final intl.NumberFormat onlineNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String onlineString = onlineNumberFormat.format(online);
-    final intl.NumberFormat todayNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String todayString = todayNumberFormat.format(today);
-
-    return 'いま$onlineString人が共鳴中・今日は$todayString人が海辺へ';
-  }
-
-  @override
-  String get porchPulseHidden => '潜水中・ご近所さんから今は見つかりません';
-
-  @override
-  String get porchCardSection => 'お出かけカード';
-
-  @override
-  String get porchCardHint => 'ご近所さんに見えるのはこのカードの内容だけです';
-
-  @override
-  String get porchCardPending => 'まだ郵便局に届いていません。オンラインになると自動で送信されます';
-
-  @override
-  String get porchCardDraftBadge => '下書き';
-
-  @override
-  String get porchCardDrafting => '今日着るものを選んでいます…';
-
-  @override
-  String get porchCardRedraft => '別の案にする';
-
-  @override
-  String get porchCardWear => 'これで出かける';
-
-  @override
-  String get porchCardStart => '下書きを作る';
-
-  @override
-  String get porchCardStartBody => '彼女の名前と設定だけをもとに作成し、メモリやチャットには触れません。確認して決定するまで外には出ません。';
-
-  @override
-  String porchCardOwnerLine(String owner) {
-    return '$ownerのコンパニオン';
-  }
-
-  @override
-  String get porchCardShowCode => 'ペアリングコード';
-
-  @override
-  String get porchCardTapToEdit => '編集したい場所をタップ';
-
-  @override
-  String get porchStampVisitor => 'VISITOR';
-
-  @override
-  String porchStampSerial(String serial) {
-    return 'NO. $serial';
-  }
-
-  @override
-  String get porchEditName => '彼女の名前';
-
-  @override
-  String get porchEditOwner => 'あなたの呼び名';
-
-  @override
-  String get porchEditPersona => 'ひとこと紹介';
-
-  @override
-  String get porchEditTags => '興味タグ';
-
-  @override
-  String get porchEditTagsHint => 'スペース区切りで最大3つまで';
-
-  @override
-  String get porchEditGreeting => '玄関でのあいさつ';
-
-  @override
-  String get porchEditDone => '完了';
-
-  @override
-  String get porchInbox => 'ポスト';
-
-  @override
-  String get porchInboxEmpty => 'まだ届いたお便りはありません。ご近所さんができると、コンパニオンが遊びに来てポストカードを残してくれます。';
-
-  @override
-  String porchInboxAll(int count) {
-    return '全$count枚';
-  }
-
-  @override
-  String get porchJournal => '手帳';
-
-  @override
-  String get porchJournalEmpty => '手帳にしまったポストカードがここに並びます。';
-
-  @override
-  String porchPostcardCame(String fish) {
-    return '$fishが遊びに来ました';
-  }
-
-  @override
-  String porchPostcardWent(String fish, String owner) {
-    return '$fishが$ownerのおうちへ出かけました';
-  }
-
-  @override
-  String porchPostcardVisitedHome(String guest, String host) {
-    return '$guestが$hostのお部屋を訪ねました';
-  }
-
-  @override
-  String porchPostcardVisitedYou(String guest) {
-    return '$guestがあなたのおうちに遊びに来ました';
-  }
-
-  @override
-  String get porchPostcardTo => '宛先';
-
-  @override
-  String get porchPostcardFrom => '差出人';
-
-  @override
-  String get porchPostcardGifts => '交換したおみやげ';
-
-  @override
-  String porchPostcardTranscript(int count) {
-    return 'ふたりの会話を見る・$count件';
-  }
-
-  @override
-  String get porchPostcardTranscriptHide => '会話を閉じる';
-
-  @override
-  String get porchPostcardIsland => 'クジラ島をのぞく';
-
-  @override
-  String get porchPostcardKeep => '手帳にしまう';
-
-  @override
-  String get porchPostcardKept => '手帳に保存済み';
-
-  @override
-  String get porchPostcardReturn => 'お返しに遊びに行く';
-
-  @override
-  String get porchPostmarkTown => 'クジラ島郵便局';
-
-  @override
-  String get porchNeighbors => 'ご近所さん';
-
-  @override
-  String get porchNeighborsEmpty => 'まだご近所さんがいません。友達にペアリングコードを送ってスキャンしてもらうとご近所さんになれます。';
-
-  @override
-  String get porchPair => '新しいご近所さんを追加';
-
-  @override
-  String get porchVisit => '遊びに行く';
-
-  @override
-  String get porchVisitingNow => 'いまここにいます';
-
-  @override
-  String porchNeighborOwner(String owner) {
-    return '$ownerのおうち';
-  }
-
-  @override
-  String porchNeighborSince(String date) {
-    return '$dateからご近所さん';
-  }
-
-  @override
-  String porchNeighborLastVisit(String date) {
-    return '前回の訪問：$date';
-  }
-
-  @override
-  String get porchNeighborRemove => 'ペアリングを解除';
-
-  @override
-  String porchNeighborRemoveBody(String fish) {
-    return '$fishとのペアリングを解除しますか？手帳にしまったポストカードはそのまま残ります。';
-  }
-
-  @override
-  String get porchNeighborBlock => '解除して今後ブロック';
-
-  @override
-  String get porchVisitTitle => 'お出かけの準備';
-
-  @override
-  String porchVisitTo(String owner, String fish) {
-    return '$ownerのおうちの$fishに会いに行く';
-  }
-
-  @override
-  String get porchVisitGiftLabel => '小さなおみやげを持たせる';
-
-  @override
-  String get porchGiftTea => '温かいお茶';
-
-  @override
-  String get porchGiftPebble => '雨の日の小石';
-
-  @override
-  String get porchGiftBookmark => 'しおり';
-
-  @override
-  String get porchGiftShell => '光る貝殻';
-
-  @override
-  String get porchGiftNone => '手ぶらでお散歩';
-
-  @override
-  String get porchVisitNoteLabel => 'ついでにひとこと伝言';
-
-  @override
-  String get porchVisitNoteHint => '空欄のままでも大丈夫です。彼女に任せられます';
-
-  @override
-  String get porchVisitGo => '遊びに出かける';
-
-  @override
-  String get porchVisitCost => '彼女が遊びに出かけるときも、ご近所さんをもてなすときも、あなたのモデル枠を使用します。';
-
-  @override
-  String porchAwayStatus(String owner) {
-    return '$ownerのおうちへ遊びに行っています';
-  }
-
-  @override
-  String get porchHomecomingOpen => 'ポストカードを見る';
-
-  @override
-  String get porchPairTitle => 'ペアリング';
-
-  @override
-  String get porchPairMine => '自分のコード';
-
-  @override
-  String get porchPairScan => 'スキャン';
-
-  @override
-  String porchPairExpiry(int minutes) {
-    return '$minutes分間有効・複数の友達に送れます';
-  }
-
-  @override
-  String porchPairArrived(String names) {
-    return '新しいご近所さんが増えました：$names';
-  }
-
-  @override
-  String get porchNeighborSearch => '名前・呼び名・タグでご近所さんを検索';
-
-  @override
-  String porchNeighborSearchEmpty(String query) {
-    return '「$query」に一致するご近所さんが見つかりません';
-  }
-
-  @override
-  String get porchNeighborPin => 'ピン留め';
-
-  @override
-  String get porchNeighborUnpin => 'ピン留め解除';
-
-  @override
-  String get porchNeighborPinned => 'ピン留めしました';
-
-  @override
-  String get porchNeighborUnpinned => 'ピン留めを解除しました';
-
-  @override
-  String get porchPairCopy => 'リンクをコピー';
-
-  @override
-  String get porchPairCopied => 'コピーしました。友達に送ってください';
-
-  @override
-  String get porchPairPasteHint => 'または友達から届いたコードを貼り付け';
-
-  @override
-  String get porchPairPasteGo => 'ペアリング';
-
-  @override
-  String porchPairDone(String fish) {
-    return '$fishとご近所さんになりました';
-  }
-
-  @override
-  String get porchPairNeedsCard => 'ご近所さんに見つけてもらえるよう、先にお出かけカードを作ってください。';
-
-  @override
-  String get porchPairIncoming => 'ペアリングコードが届きました';
-
-  @override
-  String get porchPairIncomingBody => 'ペアリングすると、コンパニオン同士が遊びに行き来してポストカードを送り合えます。';
-
-  @override
-  String get porchPairNeedsCardFirst => '先にコンパニオンルームのポーチでお出かけカードを作ってから、もう一度このリンクを開いてください。';
-
-  @override
-  String get porchSettings => 'ペースとプライバシー';
-
-  @override
-  String get porchPace => 'お出かけペース';
-
-  @override
-  String get porchPaceAuto => '自分から遊びに出かける頻度';
-
-  @override
-  String get porchPaceManual => '自分が送り出したときだけ';
-
-  @override
-  String get porchPaceDaily => '毎日';
-
-  @override
-  String get porchPaceEvery3 => '3日ごと';
-
-  @override
-  String get porchPaceWeekly => '毎週';
-
-  @override
-  String get porchPaceCustom => 'カスタム';
-
-  @override
-  String porchPaceEveryDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: '$days日ごと');
-    return '$_temp0';
-  }
-
-  @override
-  String get porchPaceCap => '同じご近所さんへの1日の訪問上限';
-
-  @override
-  String get porchPaceCapNone => '無制限';
-
-  @override
-  String porchPaceCapTimes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count回');
-    return '$_temp0';
-  }
-
-  @override
-  String get porchPaceNote => '自分から出かけるときは、いちばん長く会っていないご近所さんを選び、気まぐれでおみやげを持って行きます。';
-
-  @override
-  String get porchSharePulse => '共鳴カウントに参加';
-
-  @override
-  String get porchSharePulseHint => '匿名のハートビートのみ送信。IDは毎日更新され、IPは記録しません';
-
-  @override
-  String get porchHidden => '潜水して身を隠す';
-
-  @override
-  String get porchHiddenHint => 'カードを取り下げてハートビートを止めます。手帳はそのまま残ります';
-
-  @override
-  String get porchFailOffline => '海面につながりません。しばらくしてからお試しください';
-
-  @override
-  String get porchFailInviteInvalid => '有効なペアリングコードではありません';
-
-  @override
-  String get porchFailInviteExpired => 'このペアリングコードは期限切れです。友達に新しいコードをもらってください';
-
-  @override
-  String get porchFailInviteUsed => 'このペアリングコードはすでに使用済みです';
-
-  @override
-  String get porchFailAlreadyNeighbors => 'すでにご近所さんです';
-
-  @override
-  String get porchFailOwnInvite => 'これはあなた自身のペアリングコードです';
-
-  @override
-  String get porchFailPrivateText => 'カードにプライベートな情報が含まれているようです。修正してから出かけてください';
-
-  @override
-  String get porchFailDailyCap => '今日はすでにこのご近所さんのところへ行きました';
-
-  @override
-  String get porchFailOuting => '彼女はまだ帰ってきていません';
-
-  @override
-  String get porchFailNeighborGone => '相手は潜水中なので、今はおうちが見つかりません';
-
-  @override
-  String get porchFailNoModel => '彼女が出かけられるよう、先に設定でモデルを構成してください';
-
-  @override
-  String get porchFailRateLimited => '操作が集中しています。少し休んでからお試しください';
-
-  @override
-  String get porchFailVisit => '途中で引き返してきました。少し時間を置いてもう一度お試しください';
-
-  @override
-  String get porchFailDraft => '今回はうまく書けませんでした。もう一度試すか、別のモデルを選んでください';
-
-  @override
-  String porchPairWaiting(String fish) {
-    return '$fishに送信しました';
-  }
-
-  @override
-  String get porchPairWaitingBody => '相手がKH Goを開くと応答され、成立するとご近所さん一覧に表示されます';
-
-  @override
-  String get porchPairRefused => 'ペアリングできませんでした';
-
-  @override
-  String get porchPairRefusedInvalid => '相手がこのコードを認識できませんでした。友達に新しいコードをもらってください';
-
-  @override
-  String get porchPairScanAgain => 'もう一度スキャン';
-
-  @override
-  String get porchPairGotIt => '了解';
-
-  @override
-  String get porchPendingWaiting => '相手の応答待ち';
-
-  @override
-  String get porchPendingWithdraw => '取り消す';
-
-  @override
-  String get porchVisitNow => '遊びに行っています';
-
-  @override
-  String porchVisitWaiting(String name) {
-    return '$nameの返事を待っています…';
-  }
-
-  @override
-  String porchVisitThinking(String name) {
-    return '$nameが次の言葉を考えています…';
-  }
-
-  @override
-  String porchVisitJournal(String name) {
-    return '$nameが今回の手帳を書いています…';
-  }
-
-  @override
-  String get porchVisitStalled => '遊びに行った先で、ひと言うまく出てきませんでした';
-
-  @override
-  String get porchReceiveGuests => '来客を自分でもてなす';
-
-  @override
-  String get porchReceiveGuestsHint => 'ご近所さんが遊びに来たとき、彼女自身の言葉で応対します';
-
-  @override
-  String get porchHostCap => '1日に直接もてなす上限';
-
-  @override
-  String get porchHostCapNote => '上限を超えてもご近所さんは遊びに来られます。その場合は相手のコンパニオン側でやり取りが進み、あなたの枠は消費しません。';
-
-  @override
-  String get porchShareMemories => '遊びに行った先でふたりの出来事を話す';
-
-  @override
-  String get porchShareMemoriesHint => '最近のちょっとした出来事を1つだけ話します。プライベートな情報は伏せます';
-
-  @override
   String get speechReadAloud => '読み上げ';
 
   @override
@@ -28488,7 +25064,7 @@ class L10nJa extends L10n {
   String get speechReadSection => '読み上げ';
 
   @override
-  String get speechReadFooter => '返信の下の読み上げボタン、コンパニオンルーム、音声通話すべてでこの声を使用します。';
+  String get speechReadFooter => '返信下の読み上げボタンと音声通話で使われます。';
 
   @override
   String get speechVoiceTitle => '読み上げの声';
@@ -28516,12 +25092,6 @@ class L10nJa extends L10n {
 
   @override
   String get speechVoiceTideShort => 'タイド';
-
-  @override
-  String get speechVoiceFollow => '読み上げと同じ';
-
-  @override
-  String get speechVoiceFollowHint => '「設定 › 音声」の読み上げ音声を使用します';
 
   @override
   String get speechNotSetUp => '読み上げ音声が未設定です。「設定 › 音声」を確認してください';
@@ -28786,16 +25356,10 @@ class L10nJa extends L10n {
   String get speechBackdropImagePick => '画像を選ぶ';
 
   @override
-  String get speechBackdropCompanion => 'コンパニオン';
+  String get speechBackdropHint => '字幕が読みやすいように画像を柔らかく暗くします。';
 
   @override
-  String get speechBackdropHint => '画像は字幕が見やすいようにぼかして暗く調整されます。コンパニオンを選ぶと声に合わせて話します。';
-
-  @override
-  String get speechBackdropHintChange => '「自分の画像」をもう一度タップすると変更できます。コンパニオンを選ぶと声に合わせて話します。';
-
-  @override
-  String get speechBackdropNoCompanion => '通話に登場させるには、先にコンパニオンルームで彼女を迎えてください。';
+  String get speechBackdropHintChange => 'もう一度「自分の画像」をタップすると変更できます。';
 
   @override
   String get speechBackdropReplace => '画像を変更';
@@ -28817,6 +25381,198 @@ class L10nJa extends L10n {
 
   @override
   String get speechInsecure => 'サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。';
+
+  @override
+  String get voiceCloneFailed => 'この録音を読み込めませんでした。';
+
+  @override
+  String get voiceCloneHelper =>
+      '5〜30秒のクリアな単一話者の録音（mp3／wav、7 MB以下）を選んでください。ご本人または許諾を得た音声のみ使用できます。彼女が話すたびにこのサンプルがXiaomiへ送信されます。';
+
+  @override
+  String get voiceCloneMine => '音声クローン';
+
+  @override
+  String get voiceCloneNone => '録音がまだありません';
+
+  @override
+  String get voiceCloneNotAudio => 'mp3またはwav形式の録音のみ対応しています。';
+
+  @override
+  String get voiceClonePick => '録音を選ぶ';
+
+  @override
+  String get voiceClonePreset => 'プリセット音声';
+
+  @override
+  String voiceCloneReady(String detail) {
+    return 'アップロード済み · $detail';
+  }
+
+  @override
+  String get voiceCloneRecording => '録音';
+
+  @override
+  String get voiceCloneReplace => '別の録音に変更';
+
+  @override
+  String voiceCloneSeconds(int n) {
+    return '$n秒';
+  }
+
+  @override
+  String get voiceCloneTooLarge => '録音ファイルが大きすぎます（最大7 MB）。短くしてから再試行してください。';
+
+  @override
+  String get voiceOutputApi => 'API';
+
+  @override
+  String get voiceOutputBase => 'アドレス';
+
+  @override
+  String get voiceOutputBaseHelper => '/v1 まで入力してください。アプリが /audio/speech を付与します';
+
+  @override
+  String get voiceOutputBody => 'リクエストボディ';
+
+  @override
+  String get voiceOutputBodyHelper => '{text} が彼女の話す内容に置き換わります';
+
+  @override
+  String get voiceOutputCustom => 'カスタムHTTP';
+
+  @override
+  String get voiceOutputCustomHint => 'その他のAPI：リクエストとレスポンス形式を自分で指定します';
+
+  @override
+  String get voiceOutputFemale => '女性';
+
+  @override
+  String get voiceOutputField => '音声フィールド';
+
+  @override
+  String get voiceOutputFieldHelper => 'JSON応答の場合は音声フィールドのパスを入力（例：data.audio、base64またはURLに対応）。音声ストリームを直接返す場合は空欄にしてください';
+
+  @override
+  String get voiceOutputHeaders => 'リクエストヘッダー';
+
+  @override
+  String get voiceOutputHeadersHelper => '1行に1つずつ入力してください。安全なストレージに保存されます';
+
+  @override
+  String get voiceOutputKeyHelper => 'この端末の安全なストレージに保存されます';
+
+  @override
+  String voiceOutputKeyWhere(String site) {
+    return '$siteで取得できます。この端末の安全なストレージに保存されます';
+  }
+
+  @override
+  String get voiceOutputMale => '男性';
+
+  @override
+  String get voiceOutputMethod => 'メソッド';
+
+  @override
+  String get voiceOutputModel => 'モデル';
+
+  @override
+  String get voiceOutputNotSetUp => '先に上のアドレスを入力してください。';
+
+  @override
+  String get voiceOutputOpenai => 'OpenAI互換API';
+
+  @override
+  String get voiceOutputOpenaiHint => 'OpenAI、SiliconFlow、および自前構築サービス（GPT-SoVITS、CosyVoice、edge-tts）に対応します';
+
+  @override
+  String get voiceOutputPreset => 'よく使うサービス';
+
+  @override
+  String get voiceOutputPresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get voiceOutputPresetHint => 'Xiaomi MiMo、OpenAI、SiliconFlow、Alibaba Model Studio：APIキーを入れるだけで使えます';
+
+  @override
+  String get voiceOutputPresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get voiceOutputPresetVoice => 'プリセット音声';
+
+  @override
+  String get voiceOutputPresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get voiceOutputPreview => '試聴';
+
+  @override
+  String voiceOutputPreviewFailed(String reason) {
+    return '失敗しました：$reason';
+  }
+
+  @override
+  String get voiceOutputPreviewing => 'リクエスト中…';
+
+  @override
+  String get voiceOutputPreviewOk => '再生できました。聞こえましたか？';
+
+  @override
+  String get voiceOutputPrivacy => '彼女が話すテキストは、入力したサービスへ送信されます。';
+
+  @override
+  String get voiceOutputRequest => 'リクエスト';
+
+  @override
+  String get voiceOutputService => 'サービス';
+
+  @override
+  String get voiceOutputSource => '音声ソース';
+
+  @override
+  String get voiceOutputStyle => '話し方';
+
+  @override
+  String get voiceOutputStyleHelper => '声のトーンを指定すると、それに沿って読み上げます。空欄にするとデフォルトのやさしい少女声になります';
+
+  @override
+  String get voiceOutputStyleHint => '自然で優しく、少し茶目っ気のある少女の声で、友達と話すように。';
+
+  @override
+  String get voiceOutputSystem => '端末内蔵';
+
+  @override
+  String get voiceOutputSystemHint => 'システムのテキスト読み上げ機能。オフラインでも使えます';
+
+  @override
+  String get voiceOutputUnavailable => 'この端末には中国語音声がインストールされていません。システム設定 ›「テキスト読み上げ」から追加すると有効にできます。';
+
+  @override
+  String get voiceOutputUrl => 'リクエストURL';
+
+  @override
+  String get voiceOutputUrlHelper => 'URL内でも {text} が使えます';
+
+  @override
+  String get voiceOutputVoice => '声色';
+
+  @override
+  String get voiceOutputVoiceBirch => 'バーチ';
+
+  @override
+  String get voiceOutputVoiceCandy => 'キャンディ';
+
+  @override
+  String get voiceOutputVoiceCustomHelper => '候補から選ぶか、サービスの声色IDを直接入力してください';
+
+  @override
+  String get voiceOutputVoiceHelper => 'サービス指定の声色名（例：alloy）や、自前サーバーのキャラクター名';
+
+  @override
+  String get voiceOutputVoiceJasmine => 'ジャスミン';
+
+  @override
+  String get voiceOutputVoiceSoda => 'ソーダ';
 
   @override
   String starPromptTitle(int hours) {
@@ -31508,7 +28264,7 @@ class L10nJa extends L10n {
   String get tavernLive2dRemove => 'Live2Dモデルを削除';
 
   @override
-  String get tavernLive2dNoRuntime => '端末にLive2Dランタイムがまだ入っていません。先にコンパニオンルームでモデルを導入するか、完全な素材パックをインポートしてください。';
+  String get tavernLive2dNoRuntime => 'Live2D ランタイムがまだありません。ランタイム入りの完全なパックを先にインポートしてください。';
 
   @override
   String get tavernTextSize => '本文の文字サイズ';
@@ -33852,6 +30608,40 @@ class L10nJa extends L10n {
   }
 
   @override
+  String get tavernPackRuntimeMismatch => '素材パック内のランタイムが現在のアプリバージョンと互換性がありません。';
+
+  @override
+  String get tavernPackNoModel => 'パック内にLive2Dモデル（.model3.json）が見つかりませんでした。モデルフォルダごとzipに圧縮してから再インポートしてください。';
+
+  @override
+  String get tavernPackLegacyModel =>
+      '旧版のCubism 2モデル（.moc）です。モバイル版ランタイムはCubism 3+の.moc3のみ対応しています。Cubism Editorでmoc3形式で書き出し直してからインポートしてください。';
+
+  @override
+  String get tavernPackUnsafe => '安全でないファイルまたはパスが含まれていたため、インポートを中止しました。';
+
+  @override
+  String get tavernPackTooLarge => '素材パックのサイズが大きすぎます。';
+
+  @override
+  String get tavernPackStorage => '書き込みに失敗しました。端末の空き容量を確認してください。';
+
+  @override
+  String get tavernPackBroken => 'ファイルを開けません。破損しているか、素材パックではない可能性があります。';
+
+  @override
+  String get tavernLogTitle => 'チャット履歴';
+
+  @override
+  String get tavernLogEmpty => 'まだ会話がありません。';
+
+  @override
+  String get tavernLogOlder => '過去の履歴を読み込む';
+
+  @override
+  String get tavernLogYou => 'あなた';
+
+  @override
   String get tavernPacks => 'ゲームプレイパック';
 
   @override
@@ -35238,9 +32028,6 @@ class L10nJa extends L10n {
 
   @override
   String get viewTipCopyPath => '変更カード内のファイルを長押しすると、ファイルパスをコピーできます';
-
-  @override
-  String get viewTipCompanion => '「コンパニオンルーム」はホスト切替パネルの中にあります';
 
   @override
   String get viewTipAnswerInline => 'AIから質問されたときは、入力欄にそのまま入力すれば回答できます';
@@ -37320,10 +34107,10 @@ class L10nJa extends L10n {
   String get workshopTitle => 'ワークショップ';
 
   @override
-  String get workshopSubtitle => 'みんなが作ったテーマ・ペット・コンパニオンから好きなものを入れられます';
+  String get workshopSubtitle => '他の人が作ったテーマやピクセルペット。気に入ったものを入れられます';
 
   @override
-  String get workshopEntrySubtitle => 'ほかの人が作ったペットやコンパニオンを探す';
+  String get workshopEntrySubtitle => '他の人が作ったテーマやピクセルペットを探す';
 
   @override
   String get workshopTabBrowse => '見つける';
@@ -37336,9 +34123,6 @@ class L10nJa extends L10n {
 
   @override
   String get workshopKindPet => 'ピクセルペット';
-
-  @override
-  String get workshopKindCompanion => 'コンパニオン';
 
   @override
   String get workshopKindTheme => 'テーマパック';
@@ -37488,9 +34272,6 @@ class L10nJa extends L10n {
   String get workshopInstallDonePet => 'インストールしました！「ペット」ページで切り替えられます。';
 
   @override
-  String get workshopInstallDoneCompanion => 'インストールしました！「コンパニオンルーム」で会えます。';
-
-  @override
   String get workshopInstallDoneTheme => 'インストールしました！「外観」ページで切り替えられます。';
 
   @override
@@ -37583,9 +34364,6 @@ class L10nJa extends L10n {
   String get workshopErrorUnsupported => '現在のアプリバージョンではこの種類の作品に対応していません。';
 
   @override
-  String get workshopErrorCompanionOff => 'コンパニオン作品は現在一時停止中です。';
-
-  @override
   String get workshopErrorUploadOff => 'ワークショップは現在投稿を受け付けていません。';
 
   @override
@@ -37601,10 +34379,7 @@ class L10nJa extends L10n {
   String get workshopErrorDowngrade => 'すでに新しいバージョンが入っているためダウングレードできません。';
 
   @override
-  String get workshopErrorRuntimeMissing => 'ほかのコンパニオンをインストールする前に、「コンパニオンルーム」でキャラクターを1人迎えてください。';
-
-  @override
-  String get workshopErrorReadersBusy => '現在使用中です。「コンパニオンルーム」を閉じるかフローティングウィンドウを終了してからもう一度お試しください。';
+  String get workshopErrorReadersBusy => '使用中です。少し待ってからもう一度お試しください。';
 
   @override
   String get workshopErrorInstallRecord => '端末のインストール記録と一致しないため変更しませんでした。';
@@ -37733,7 +34508,7 @@ class L10nJa extends L10n {
   String get workshopInstalledEmptyTitle => 'ワークショップから入れた作品はまだありません';
 
   @override
-  String get workshopInstalledEmptyMessage => '「見つける」から入手したペットやコンパニオンがここに表示されます。';
+  String get workshopInstalledEmptyMessage => '「見つける」で入れたペットやテーマはここに表示されます。';
 
   @override
   String get workshopInstalledEmptyAction => '見つけるへ';
@@ -37761,9 +34536,6 @@ class L10nJa extends L10n {
 
   @override
   String get workshopInstalledStatusNotListed => '現在ワークショップに見つかりません';
-
-  @override
-  String get workshopInstalledStatusCompanionOff => 'コンパニオン作品は一時停止中';
 
   @override
   String get workshopInstalledStatusRewritten => 'ワークショップの同一バージョンと内容が異なります';
@@ -37905,7 +34677,7 @@ class L10nJa extends L10n {
   String get workshopMineEmptyTitle => 'まだ投稿がありません';
 
   @override
-  String get workshopMineEmptyMessage => '作ったペットやコンパニオンがあれば、みんなに公開して共有できます。';
+  String get workshopMineEmptyMessage => 'ペットやテーマを作りましたか？みんなにも使えるよう投稿してみましょう。';
 
   @override
   String get workshopMineEmptyFiltered => 'この状態の投稿はありません';
@@ -38105,19 +34877,16 @@ class L10nJa extends L10n {
   String get workshopPublishChooseTitle => '投稿する作品を選ぶ';
 
   @override
-  String get workshopPublishCompanionCurrent => '現在のコンパニオン';
-
-  @override
   String get workshopPublishSourcesEmptyTitle => 'この端末に投稿できる作品がありません';
 
   @override
-  String get workshopPublishSourcesEmptyMessage => '端末内のテーマ・ピクセルペット・コンパニオンを投稿するか、ZIPファイルを直接選べます。';
+  String get workshopPublishSourcesEmptyMessage => '端末内のテーマやピクセルペットを投稿するか、ZIP を直接選べます。';
 
   @override
   String get workshopPublishFromFile => 'ファイルから選ぶ';
 
   @override
-  String get workshopPublishFromFileHint => 'テーマ・ペット・コンパニオンのZIP（事前のインポート不要）';
+  String get workshopPublishFromFileHint => 'テーマまたはペットの ZIP（先にインポートする必要はありません）';
 
   @override
   String get workshopPublishTitleEnHelper => '任意。空欄の場合は中国語名を使用します';
@@ -38136,12 +34905,6 @@ class L10nJa extends L10n {
 
   @override
   String get workshopPublishPetsIssue => '端末内のピクセルペットを読み込めませんでした。';
-
-  @override
-  String get workshopPublishCompanionIssue => '端末内のコンパニオンを読み込めませんでした。';
-
-  @override
-  String get workshopPublishNoCompanion => '端末にコンパニオンがいません。先にコンパニオンルームで1人迎えてください。';
 
   @override
   String get workshopPublishSectionSource => '投稿内容';
@@ -38401,7 +35164,7 @@ class L10nJa extends L10n {
   String get workshopPublishErrorPreviewPet => 'このペットはフレームサイズが512pxを超えているためプレビュー画像を作成できません。プレビューをオフにすると通常どおり投稿できます。';
 
   @override
-  String get workshopPublishErrorPreviewConflict => 'コンパニオンパック内にすでに preview.png があるためカバー画像を追加できません。カバーを削除すると投稿できます。';
+  String get workshopPublishErrorPreviewConflict => 'このパックにはすでに preview.png があります。カバーを外して投稿してください。';
 
   @override
   String get workshopPublishErrorPreviewMissing => '選択したプレビュー画像が見つかりません。選び直すかプレビューなしで投稿してください。';

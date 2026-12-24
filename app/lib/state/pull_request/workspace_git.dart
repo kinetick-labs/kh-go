@@ -17,7 +17,7 @@
 // The workspace may be a folder inside the checkout, so `.git` is looked for from
 // the cwd up. Files outside the workspace can be read (only listing is fenced in).
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 
 /// `owner/name` on github.com.

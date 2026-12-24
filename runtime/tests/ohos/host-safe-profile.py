@@ -150,7 +150,7 @@ def main():
     round_driver.write_text(round_text)
     run('actual-safe-round', [node, round_driver, '--prefix', runtime, '--out', out / 'round', '--mode', 'sim', '--platform',
         '--native-library-dir', native, '--linked-publication-fixture', publication,
-        '--allow-addon', native / 'libdsh_flock.so', '--allow-addon', native / 'libdsh_require_builtin.so'])
+        '--allow-addon', native / 'libkh_flock.so', '--allow-addon', native / 'libkh_require_builtin.so'])
     report = json.loads((out / 'round/report.json').read_text())
     assert report['status'] == 'PASS' and report['approvals'] == 2
     assert report['engineLifecycle']['closeObserved'] is True

@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_backgrounds.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/tavern/tavern_chat_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/ui/wallpaper/wallpaper_backdrop.dart';
-import 'package:dsh_app/wallpaper/custom_wallpaper.dart';
-import 'package:dsh_app/wallpaper/wallpaper_import.dart';
+import 'package:kh_app/tavern/tavern_backgrounds.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/ui/wallpaper/wallpaper_backdrop.dart';
+import 'package:kh_app/wallpaper/custom_wallpaper.dart';
+import 'package:kh_app/wallpaper/wallpaper_import.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

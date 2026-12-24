@@ -8,10 +8,10 @@
 |---|---|
 | 座位规划与 slot 目录 | `app/lib/plugins/seams/`（`seams.dart`, `seat_planner.dart`, `slot_catalog.dart`, `seat_state.dart`） |
 | 网页岛与预算控制 | `app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/assets/islands/island.{js,css}` |
-| 原生插件宿主与视图 | `app/lib/plugins/native/`、`app/lib/ui/plugins/native/`、`app/lib/ui/chat/dsh_ui/` |
+| 原生插件宿主与视图 | `app/lib/plugins/native/`、`app/lib/ui/plugins/native/`、`app/lib/ui/chat/kh_ui/` |
 | 声明式自定义 `ui.json` | `app/lib/ui_config/` |
 | 插件市场客户端 | `app/lib/state/plugins/plugin_market.dart`、`app/lib/ui/plugins/market_tab.dart` |
-| Bridge 与路由守卫 | `runtime/bridge/dsh-go-bridge/lib/client.js`、`packages/dsh_client/lib/src/client_inventory_api.dart`、WebServer 原生准入（`runtime/patches/dsh-host-webserver.diff`）与桥接守卫兜底（`runtime/bridge/dsh-go-bridge/lib/index.js`） |
+| Bridge 与路由守卫 | `runtime/bridge/dsh-go-bridge/lib/client.js`、`packages/kh_client/lib/src/client_inventory_api.dart`、WebServer 原生准入（`runtime/patches/dsh-host-webserver.diff`）与桥接守卫兜底（`runtime/bridge/dsh-go-bridge/lib/index.js`） |
 
 ## 1. 三条集成路径与座位规划
 
@@ -44,7 +44,7 @@
 ## 最小验证命令
 
 ```bash
-(cd app && flutter test test/plugins/ test/chat/dsh_ui/)
-(cd packages/dsh_client && dart test test/dsh_go_api_test.dart test/dsh_go_capabilities_test.dart)
+(cd app && flutter test test/plugins/ test/chat/kh_ui/)
+(cd packages/kh_client && dart test test/kh_go_api_test.dart test/kh_go_capabilities_test.dart)
 node --test runtime/tests/native-*.test.mjs
 ```

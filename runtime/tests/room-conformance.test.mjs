@@ -1,12 +1,12 @@
 // The host's and the App's reading of a room must agree on any records, also when two
 // members changed the same task without having heard of each other. `UPDATE_ROOM_CONFORMANCE=1`
-// writes the recordings the Dart side is checked against (packages/dsh_client/test/room_test.dart).
+// writes the recordings the Dart side is checked against (packages/kh_client/test/room_test.dart).
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { RoomLog } from '../agent-host/lib/hive/room.js';
 
-const FIXTURE = new URL('../../packages/dsh_client/test/fixtures/room_conformance.json', import.meta.url);
+const FIXTURE = new URL('../../packages/kh_client/test/fixtures/room_conformance.json', import.meta.url);
 
 /** Two or three members who hear of each other only now and then. */
 function record(seed) {

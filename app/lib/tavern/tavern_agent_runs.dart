@@ -3,7 +3,7 @@
 /// do not know keeps its own name and its raw record.
 library;
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 import 'tavern_state_hints.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:dsh_app/speech/call/voice_call.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/speech_audio.dart';
-import 'package:dsh_app/speech/speech_out.dart';
+import 'package:kh_app/speech/call/voice_call.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/speech_audio.dart';
+import 'package:kh_app/speech/speech_out.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -277,7 +277,7 @@ void main() {
     expect(rig.conversation.sent.last, '（被打断在：好的，）\n换个话题吧');
   });
 
-  test('verbatim companion call keeps app hint and cut-off assistant words out of the human prompt', () async {
+  test('verbatim voice call keeps app hint and cut-off assistant words out of the human prompt', () async {
     final rig = await speaking(verbatim: true);
     expect(rig.conversation.sent.single, '今天天气怎么样');
     await over(rig, '换个话题吧');

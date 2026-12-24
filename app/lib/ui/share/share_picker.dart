@@ -3,14 +3,14 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_notes.dart';
-import '../chat/dsh_ui/dsh_ui.dart';
+import '../chat/kh_ui/kh_ui.dart';
 import '../chat/secret_mask.dart';
 import '../common/app_sheet.dart';
 import '../common/scroll_edge_fade.dart';

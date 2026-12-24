@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/companion/companion_voice.dart';
-import 'package:dsh_app/companion/companion_voice_source.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/state/android_features.dart';
+import 'package:kh_app/speech/voice_speaker.dart';
+import 'package:kh_app/speech/voice_source.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/state/android_features.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,8 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/testing.dart';
 
 const _channel = MethodChannel('dsh/companion_voice');
-const _system = CompanionVoiceSettings(source: CompanionVoiceSource.system);
-const _deepseek = CompanionVoiceSettings(source: CompanionVoiceSource.deepseek);
+const _system = VoiceOutputSettings(source: VoiceOutputSource.system);
+const _deepseek = VoiceOutputSettings(source: VoiceOutputSource.deepseek);
 
 class _Native {
   _Native(this.process) {
@@ -63,15 +63,15 @@ class _Rig {
     container = ProviderContainer(overrides: [
       operatingSystemProvider.overrideWithValue(platform),
       deepSeekSpeechProvider.overrideWithValue(() async { resolverCalls++; return null; }),
-      companionVoiceClientProvider.overrideWithValue(() => MockClient((_) async {
+      voiceClientProvider.overrideWithValue(() => MockClient((_) async {
         httpRequests++;
         throw StateError('No external request is allowed');
       })),
     ]);
     speaker = defaultConstructor
-        ? CompanionSpeaker(container.read(companionVoiceProvider), container.read(companionVoiceClientProvider),
+        ? VoiceSpeaker(container.read(voiceAudioChannelProvider), container.read(voiceClientProvider),
             () async => Directory.systemTemp)
-        : container.read(companionSpeakerProvider);
+        : container.read(speechSpeakerProvider);
     _defaultConstructor = defaultConstructor;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_channel, (call) async {
       final row = <String, Object?>{'method': call.method, 'arguments': call.arguments};
@@ -95,7 +95,7 @@ class _Rig {
   final wire = <Map<String, Object?>>[];
   final computed = Completer<void>(), delivery = Completer<void>();
   late final ProviderContainer container;
-  late final CompanionSpeaker speaker;
+  late final VoiceSpeaker speaker;
   bool _held = false, _disposed = false, _defaultConstructor = false;
   int resolverCalls = 0, httpRequests = 0;
 

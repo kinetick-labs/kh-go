@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:dsh_app/app.dart';
-import 'package:dsh_app/plugins/native/native_model.dart';
-import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/state/appearance_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/themes/plugin_theme_mapper.dart';
-import 'package:dsh_app/ui/settings/appearance/theme_packs_section.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/app.dart';
+import 'package:kh_app/plugins/native/native_model.dart';
+import 'package:kh_app/plugins/native/native_state.dart';
+import 'package:kh_app/state/appearance_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/themes/plugin_theme_mapper.dart';
+import 'package:kh_app/ui/settings/appearance/theme_packs_section.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

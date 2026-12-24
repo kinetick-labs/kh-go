@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 CikeSeven
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// Local changes: rewritten for dsh_client / Riverpod state; keeps the
+// Local changes: rewritten for kh_client / Riverpod state; keeps the
 // floating-composer height sync and the "content scrolls under glass" layout.
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -150,7 +150,7 @@ class ChatScreen extends ConsumerStatefulWidget {
   /// Opens the sessions drawer (the shell owns the drawer).
   final VoidCallback? onOpenDrawer;
 
-  /// Opened over another page (伙伴小屋): the header's 「‹」 returns to it.
+  /// Opened over another page: the header's 「‹」 returns to it.
   final HeaderBack? back;
 
   /// False when the shell already paints the page backdrop.
@@ -176,7 +176,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     if (current == _routeCurrent) return;
     _routeCurrent = current;
     if (current) {
-      // A chat opened over this one (伙伴小屋's) may have changed the same draft.
+      // A chat opened over this one may have changed the same draft.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !_routeCurrent) return;
         final stored = ref.read(draftStoreProvider).drafts[_draftKey];

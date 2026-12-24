@@ -70,21 +70,12 @@
 
 <br>
 
-<h3 align="center">컴패니언 하우스, 현관, 고래섬</h3>
+<h3 align="center">고래섬</h3>
 
 <p align="center">
-  기억이 휴대폰 로컬에 남는 전체 화면 Live2D 공간입니다. 가볍게 수다를 떨거나, PC의 하이브에 일을 맡겨 두고 끝나면 알려 달라고 할 수도 있습니다.<br>
-  <b>현관</b>에서 친구의 컴패니언과 엽서를 주고받고 3D <b>고래섬</b> 디오라마도 모아 보세요. 안 쓰는 기능은 <b>간편 모드</b>에서 언제든 감출 수 있습니다.
+  3D <b>고래섬</b> 디오라마를 모아 보세요. 안 쓰는 기능은 <b>간편 모드</b>에서 언제든 감출 수 있습니다.
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-en-dark.webp">
-    <img src="docs/assets/f-companion-en-light.webp" width="100%" alt="현관 엽서, Live2D 컴패니언 하우스, 3D 고래섬 디오라마">
-  </picture>
-</p>
-
-<br>
 
 <h3 align="center">테마와 데스크톱 펫</h3>
 
@@ -133,7 +124,7 @@
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - **iOS** (macOS + Xcode): `tooling/ios/prepare-engine.sh` 실행 후 `app/`에서 빌드([app/ios/README.md](app/ios/README.md)).
@@ -148,7 +139,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 - **DeepSeek 공식 앱인가요? 유료인가요?** 아닙니다. [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 기반의 무료 오픈소스 커뮤니티 클라이언트이며, 모델 요청은 직접 설정한 공급자로 바로 전달됩니다.
 - **로컬 엔진을 꼭 깔아야 하나요?** 아니요. SSH, DSH Remote, Windows 데스크톱 LAN 게이트웨이로 컴퓨터에 붙을 수 있고, 그 컴퓨터에 DSH가 없어도 됩니다.
-- **안 쓰는 기능을 숨길 수 있나요?** 네. **설정 › 인터페이스 › 간편 모드**에서 컴패니언 하우스, 선술집, 펫, 고래섬, 커뮤니티를 데이터 손실 없이 숨길 수 있습니다.
+- **안 쓰는 기능을 숨길 수 있나요?** 네. **설정 › 인터페이스 › 간편 모드**에서 선술집, 펫, 고래섬, 커뮤니티를 데이터 손실 없이 숨길 수 있습니다.
 - **개인정보와 통계는 어떻게 되나요?** 모델 트래픽은 설정한 공급자에게만 갑니다. 익명 집계 통계는 **설정 › 개인정보 및 공유**에서 언제든 끌 수 있으며(HarmonyOS에서는 항상 꺼짐) 대화, 프롬프트, 키, 파일은 포함되지 않습니다. 자세한 내용은 [FAQ](docs/guide/en/11-faq.md)를 보세요.
 
 </details>

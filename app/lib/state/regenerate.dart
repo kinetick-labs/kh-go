@@ -6,7 +6,7 @@
 
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'attachments.dart';
@@ -31,8 +31,6 @@ UserChatItem? regenerablePrompt(ChatState state, AssistantChatItem reply) {
   var at = items.length - 1;
   for (; at >= 0; at--) {
     final item = items[at];
-    // An independently spoken screen line has no human prompt to resend.
-    if (item is AssistantChatItem && item.screenLine) continue;
     if (item is AssistantChatItem && item.id == reply.id) break;
     if (item is! NoticeChatItem) return null;
   }

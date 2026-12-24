@@ -1,7 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/ui/terminal/terminal_keyboard.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/ui/terminal/terminal_keyboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

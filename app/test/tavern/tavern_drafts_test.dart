@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/gen/app_localizations_zh.dart';
-import 'package:dsh_app/tavern/tavern_authoring.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/tavern/tavern_draft_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_draft_trial_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_drafts_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/l10n/gen/app_localizations_zh.dart';
+import 'package:kh_app/tavern/tavern_authoring.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/ui/tavern/tavern_draft_page.dart';
+import 'package:kh_app/ui/tavern/tavern_draft_trial_page.dart';
+import 'package:kh_app/ui/tavern/tavern_drafts_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

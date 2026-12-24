@@ -5,11 +5,11 @@
 // accessory beside the front card answers on the folded deck too; a card
 // growing in moves the deck smoothly.
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/ui/chat/dock/dock_pill.dart';
-import 'package:dsh_app/ui/chat/dock/dock_stack.dart';
-import 'package:dsh_app/ui/pets/pet_perch.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/ui/chat/dock/dock_pill.dart';
+import 'package:kh_app/ui/chat/dock/dock_stack.dart';
+import 'package:kh_app/ui/pets/pet_perch.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';

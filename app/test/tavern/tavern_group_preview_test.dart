@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/tavern/deferred_tavern.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/deferred_tavern.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _lin = 'sample-innkeeper';

@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 
 import '../runtime/runtime_bridge.dart';
@@ -79,7 +79,7 @@ class _ProbeState extends State<_Probe> {
       _log('models: ${models.groups.map((g) => '${g.id}(${g.models.length})').join(', ')}');
 
       // Optional real turn: a key pushed with `run-as … files/probe-key` (deleted after reading).
-      final keyFile = File('/data/user/0/io.github.ccch1mneyyy.dsh_app/files/probe-key');
+      final keyFile = File('/data/user/0/io.github.ccch1mneyyy.kh_app/files/probe-key');
       if (keyFile.existsSync()) {
         final key = keyFile.readAsStringSync().trim();
         keyFile.deleteSync();

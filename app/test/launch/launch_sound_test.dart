@@ -4,8 +4,8 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/launch/custom_launch.dart';
-import 'package:dsh_app/launch/launch_video.dart';
+import 'package:kh_app/launch/custom_launch.dart';
+import 'package:kh_app/launch/launch_video.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

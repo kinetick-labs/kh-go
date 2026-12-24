@@ -32,7 +32,7 @@ const allowedAddons = [];
 for (const input of values['allow-addon']) {
   if (!isAbsolute(input)) throw new TypeError('--allow-addon requires an absolute native addon path');
   const path = await realpath(input);
-  if (!/(?:\.node|\/libdsh_(?:flock|require_builtin)\.so)$/u.test(path) || !(await stat(path)).isFile()) {
+  if (!/(?:\.node|\/libkh_(?:flock|require_builtin)\.so)$/u.test(path) || !(await stat(path)).isFile()) {
     throw new TypeError('--allow-addon requires a regular .node or fixed DSH HAP addon .so file');
   }
   if (!allowedAddons.some((entry) => entry.path === path)) {
@@ -128,7 +128,7 @@ const env = {
 if (linkedPublicationFixture) {
   env.LD_PRELOAD = linkedPublicationFixture.path;
   // On Linux no Ark module hosts the engine, so a fixture in the native directory stands in.
-  const host = nativeLibraryDirectory && join(nativeLibraryDirectory, 'libdsh_host.so');
+  const host = nativeLibraryDirectory && join(nativeLibraryDirectory, 'libkh_host.so');
   if (host && await stat(host).then(() => true, () => false)) env.LD_PRELOAD += ':' + host;
 }
 if (nativeLibraryDirectory) env.DSH_GO_OHOS_NATIVE_LIBRARY_DIR = nativeLibraryDirectory;

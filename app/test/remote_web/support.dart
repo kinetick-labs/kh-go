@@ -3,9 +3,9 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart' show HostKind;
-import 'package:dsh_remote/dsh_remote.dart'
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart' show HostKind;
+import 'package:kh_remote/kh_remote.dart'
     show
         DshCarrier,
         DshClient,

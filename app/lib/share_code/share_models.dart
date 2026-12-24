@@ -4,7 +4,7 @@
 // https git at a ref, or an official bundle to switch on — and lenient about
 // display text.
 
-import 'package:dsh_client/dsh_client.dart' show isExactSemver;
+import 'package:kh_client/kh_client.dart' show isExactSemver;
 import 'package:flutter/foundation.dart';
 
 import '../workshop/workshop_models.dart' show WorkshopVersion, workshopId;
@@ -292,7 +292,7 @@ class SharedSkill {
 }
 
 /// Workshop kinds allowed in a setup/profile share.
-const shareWorkshopKinds = {'pet', 'companion', 'theme'};
+const shareWorkshopKinds = {'pet', 'theme'};
 
 /// One Workshop creation referenced by public `(kind, id)` identity only.
 ///

@@ -134,7 +134,7 @@ def main():
             raise ValueError('Requires O7b SONAME libnode.so')
         node_exports = exported_symbols(node_symbols)
         isolation = napi_isolation.verify(headers, rename, libnode, readelf)
-        require_symbols(node_exports, pins['requiredNode24Symbols'] + ['dsh_napi_get_node_version', 'dsh_napi_typeof'])
+        require_symbols(node_exports, pins['requiredNode24Symbols'] + ['kh_napi_get_node_version', 'kh_napi_typeof'])
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
 

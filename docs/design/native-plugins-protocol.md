@@ -559,7 +559,7 @@ handler 在 3 秒内返回 `{ pending, result }`（§2.2），桥接立即回：
 | 组件 | 用本文的什么 |
 |---|---|
 | App 视图渲染器 | §4.2 的 `view` 字段承载 `view.schema.json`；节点 / 层数截断规则（§7）；`asset:` 引用约定（§4.6）；`patch` 效果与流补丁的合并语义（§4.3） |
-| App 插槽与 `dsh_client` | 全部路由、错误码、`ready` / `live` / `native` 语义、3 秒窗口、`wants` 首次提示、重连与补拉；v1.1：invoke 带 `stream`、显示「进行中」、执行 `done`、处理 `void` 与断线作废、`cancel`、乱序暂存 |
+| App 插槽与 `kh_client` | 全部路由、错误码、`ready` / `live` / `native` 语义、3 秒窗口、`wants` 首次提示、重连与补拉；v1.1：invoke 带 `stream`、显示「进行中」、执行 `done`、处理 `void` 与断线作废、`cancel`、乱序暂存 |
 | SDK（`sdk/plugin-kit/`）与示例插件 | §1 清单、§2 服务 API 与简写、§3.3 问题码、§7 上限；`check` 输出与 §3.3 同格式。SDK 原样拷桥接的 `lib/native/{manifest,effects,util,limits}.js`（只 import 彼此和 `node:` 内置）：`checkManifest(pkgJson, pkgDir, opts) → {state, plugin, issues}`、`checkEffects(result, {panels, source}) → {effects, issues, violation}` |
 
 ## 11. 可选能力（v1.2）

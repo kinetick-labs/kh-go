@@ -41,7 +41,7 @@ def main():
     sentinel = existing / 'keep'
     sentinel.write_bytes(b'preserve-existing-output')
     try:
-        module.assemble(SimpleNamespace(target='ohos', dsh_prefix=source, process_prefix=source, out=existing))
+        module.assemble(SimpleNamespace(target='ohos', kh_prefix=source, process_prefix=source, out=existing))
         raise AssertionError('existing output was accepted')
     except ValueError as error:
         assert str(error) == 'Output already exists; preserved'

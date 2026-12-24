@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/phone/operator/phone_operator_progress.dart';
-import 'package:dsh_client/dsh_client.dart' show MuxGeneration;
+import 'package:kh_app/phone/operator/phone_operator_progress.dart';
+import 'package:kh_client/kh_client.dart' show MuxGeneration;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

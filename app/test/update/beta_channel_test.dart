@@ -5,11 +5,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/checker.dart';
-import 'package:dsh_app/update/downloader.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/checker.dart';
+import 'package:kh_app/update/downloader.dart';
+import 'package:kh_app/update/release.dart';
+import 'package:kh_app/update/update_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,7 +191,7 @@ void main() {
 
   group('downloading', () {
     late Directory dir;
-    setUp(() => dir = Directory.systemTemp.createTempSync('dsh_beta_download'));
+    setUp(() => dir = Directory.systemTemp.createTempSync('kh_beta_download'));
     tearDown(() => dir.deleteSync(recursive: true));
 
     test('from the channel with the token, resuming with it too', () async {
@@ -242,7 +242,7 @@ void main() {
     late FakeInstaller installer;
 
     setUp(() {
-      dir = Directory.systemTemp.createTempSync('dsh_beta_state');
+      dir = Directory.systemTemp.createTempSync('kh_beta_state');
       http = FakeHttp({_feed: _guarded((_, _) => textResponse(_manifest())), _betaApk: _guarded(fileRoute(_bytes))});
       installer = FakeInstaller();
       SharedPreferences.setMockInitialValues({'update_auto_check': true});

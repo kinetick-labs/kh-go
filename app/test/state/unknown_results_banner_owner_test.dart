@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/ask_ai.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/unknown_results.dart';
-import 'package:dsh_app/ui/chat/widgets/unknown_results_banner.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/ask_ai.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/unknown_results.dart';
+import 'package:kh_app/ui/chat/widgets/unknown_results_banner.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart' show testApp;
 
 final _fixture = jsonDecode(
-  File('../packages/dsh_client/test/fixtures/lifecycle-real-unknown.json').readAsStringSync(),
+  File('../packages/kh_client/test/fixtures/lifecycle-real-unknown.json').readAsStringSync(),
 ) as Map<String, dynamic>;
 final _session = _fixture['sessionId'] as String;
 Map<String, dynamic> _state(String key) => jsonDecode(jsonEncode(_fixture[key])) as Map<String, dynamic>;

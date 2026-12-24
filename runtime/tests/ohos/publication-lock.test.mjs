@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 const strict = process.env.DSH_TEST_LOCK_STRICT === '1';
 if (strict) assert.ok(process.env.DSH_TEST_SIM_PRELOAD);
 assert.equal(process.version, 'v24.22.1');
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 const childScript = fileURLToPath(new URL('./publication-lock-child.mjs', import.meta.url));
 const records = [];
 

@@ -19,7 +19,7 @@
     <string name="overlay_back_description">Back to KH Go</string>
     <string name="overlay_stop_row">Stop</string>
     <string name="overlay_step">Step %1$d</string>
-    <string name="overlay_dsh_working">KH Go at work</string>
+    <string name="overlay_kh_working">KH Go at work</string>
     <string name="overlay_screen_view">Background screen, view only. Tap to resize</string>
     <string name="overlay_screen_minimize">Minimize the background screen</string>
     <string name="overlay_screen_restore">Background screen minimized. Tap to expand</string>

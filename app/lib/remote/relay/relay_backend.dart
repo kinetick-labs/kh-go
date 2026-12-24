@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
@@ -109,7 +109,7 @@ enum RelayConnectionState { connecting, handshaking, connected, reconnecting, fa
 
 typedef RelayStateCallback = void Function(RelayConnectionState state, HostLinkError? error);
 
-/// What dsh-app needs from `packages/dsh_remote` (李国宝's ds-harness-remote
+/// What dsh-app needs from `packages/kh_remote` (李国宝's ds-harness-remote
 /// protocol), implemented by `DshRemoteRelayBackend`. [UnavailableRelayBackend]
 /// turns the relay off; tests use a fake.
 abstract class RelayBackend {

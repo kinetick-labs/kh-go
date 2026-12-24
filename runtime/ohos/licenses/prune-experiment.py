@@ -28,7 +28,7 @@ def save(directory, name, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ['process-prefix', 'process-source', 'dsh-prefix', 'regex-artifact', 'sim-preload', 'node', 'output']:
+    for name in ['process-prefix', 'process-source', 'kh-prefix', 'regex-artifact', 'sim-preload', 'node', 'output']:
         parser.add_argument('--' + name, required=True, type=pathlib.Path)
     args = parser.parse_args()
     here = pathlib.Path(__file__).resolve().parent
@@ -65,10 +65,10 @@ def main():
     report['copiedPackages'] = len(manifest['packages'])
     report['copiedFileBytes'] = sum(item['bytes'] for listing in before.values() for item in listing)
     (shadow / 'process/node_modules').symlink_to('../node_modules')
-    (mods / '@deepseek-ai').symlink_to(args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai')
+    (mods / '@deepseek-ai').symlink_to(args.kh_prefix.resolve() / 'node_modules/@deepseek-ai')
     (shadow / 'process/build').mkdir()
     shutil.copyfile(args.regex_artifact, shadow / 'process/build/re2js-unicode.mjs')
-    report['externalReadOnlyDSHNamespace'] = str(args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai')
+    report['externalReadOnlyDSHNamespace'] = str(args.kh_prefix.resolve() / 'node_modules/@deepseek-ai')
     tests = here.parent.parent / 'tests/ohos'
     report['probeSHA256'] = {name: sha((tests / name).read_bytes()) for name in ['licenses-prune-probe.mjs', 'licenses-sqlite-probe.mjs']}
     argv = [str(args.node), '--jitless', '--import', str(args.sim_preload.resolve()), str(tests / 'licenses-prune-probe.mjs')]

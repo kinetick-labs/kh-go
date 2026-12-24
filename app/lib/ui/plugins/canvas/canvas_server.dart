@@ -64,7 +64,7 @@ bool isCanvasHtmlPath(String path) {
 }
 
 /// Reserved virtual path under `/<token>/` serving the App's sandbox boot stub.
-const canvasBootScriptPath = '__dsh_canvas_boot__.js';
+const canvasBootScriptPath = '__kh_canvas_boot__.js';
 
 /// Allowed static asset extensions and exact MIME types (mirrors bridge `canvas-route.js`).
 const Map<String, String> canvasAllowedMime = {
@@ -446,7 +446,7 @@ int _findTagEnd(String html, int start) {
   return -1;
 }
 
-/// Same-origin bootstrap script served at `/<token>/__dsh_canvas_boot__.js`:
+/// Same-origin bootstrap script served at `/<token>/__kh_canvas_boot__.js`:
 /// - Neutralizes browser persistent storage (`localStorage`, `sessionStorage`,
 ///   `indexedDB`, `caches`, `document.cookie`) to prevent cross-plugin leaks.
 /// - Installs an eval-free off-screen quiet shim pausing timers/rAF/media.

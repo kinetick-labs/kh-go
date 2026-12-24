@@ -1,9 +1,9 @@
-import 'package:dsh_app/state/app_mode_state.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/modes/mode_switch.dart';
-import 'package:dsh_app/ui/tavern/tavern_home_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/state/app_mode_state.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/ui/modes/mode_switch.dart';
+import 'package:kh_app/ui/tavern/tavern_home_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +61,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('工作'), findsWidgets);
-    expect(find.text('伙伴小屋'), findsOneWidget);
     expect(find.text('酒馆'), findsWidgets);
 
     await tester.tap(find.byKey(const ValueKey('mode-row-tavern')));

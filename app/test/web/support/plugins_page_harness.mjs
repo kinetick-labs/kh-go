@@ -1,4 +1,4 @@
-// Runs assets/web/dsh_web_open.js against a model of DSH Web's Plugins page
+// Runs assets/web/kh_web_open.js against a model of DSH Web's Plugins page
 // (node, no DOM library) and prints what it pressed, as JSON. Used by
 // test/web/web_open_plugins_test.dart.
 //

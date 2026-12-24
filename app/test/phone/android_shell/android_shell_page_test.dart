@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/state/plugins_state.dart' show localSafeModeProvider;
-import 'package:dsh_app/state/root_state.dart';
-import 'package:dsh_app/ui/common/app_sheet.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/common/risk_notice.dart';
-import 'package:dsh_app/ui/phone/android_shell_page.dart';
-import 'package:dsh_app/ui/phone/phone_control_screen.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/state/plugins_state.dart' show localSafeModeProvider;
+import 'package:kh_app/state/root_state.dart';
+import 'package:kh_app/ui/common/app_sheet.dart';
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/common/risk_notice.dart';
+import 'package:kh_app/ui/phone/android_shell_page.dart';
+import 'package:kh_app/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

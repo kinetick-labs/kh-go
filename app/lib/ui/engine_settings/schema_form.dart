@@ -30,7 +30,7 @@ import '../settings/settings_widgets.dart' show SettingsMetrics;
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
-import '../web/dsh_web_launcher.dart';
+import '../web/kh_web_launcher.dart';
 import '../web/web_target.dart';
 import 'field_row.dart';
 import 'field_sheets.dart';

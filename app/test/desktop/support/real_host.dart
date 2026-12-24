@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:dsh_app/desktop/local_computer.dart';
-import 'package:dsh_app/remote/ssh/agent_host_package.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/desktop/local_computer.dart';
+import 'package:kh_app/remote/ssh/agent_host_package.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../remote/support/agent_host_sources.dart';
 

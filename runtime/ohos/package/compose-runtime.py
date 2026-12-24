@@ -349,19 +349,19 @@ def required_entries(repo: Path):
     return sorted(set(entries))
 
 
-def check_patches(repo: Path, prefix: Path, target_report: Path, dsh_version: str):
+def check_patches(repo: Path, prefix: Path, target_report: Path, kh_version: str):
     spec = importlib.util.spec_from_file_location('ohos_rtbuild', repo / 'runtime/lib/rtbuild.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     pins = json.loads((repo / 'runtime/patches/pins.json').read_text())
-    names, _ = module.select_dsh_patches(pins, str(repo / 'runtime/patches'), 'ohos')
-    _, identity = module.dsh_patch_inputs(pins, str(repo / 'runtime/patches'), names, 'ohos', dsh_version)
+    names, _ = module.select_kh_patches(pins, str(repo / 'runtime/patches'), 'ohos')
+    _, identity = module.kh_patch_inputs(pins, str(repo / 'runtime/patches'), names, 'ohos', kh_version)
     report = json.loads(target_report.read_text())
-    if report.get('target') != 'ohos' or report.get('dshVersion') != dsh_version or report.get('inputSha256') != identity:
+    if report.get('target') != 'ohos' or report.get('dshVersion') != kh_version or report.get('inputSha256') != identity:
         raise ValueError('Requires the current actual --target ohos patch report')
     final = {}
     for name in names:
-        final.update(pins['patches'][name][dsh_version])
+        final.update(pins['patches'][name][kh_version])
     for relative, pin in final.items():
         if digest((prefix / relative).read_bytes()) != pin['after']:
             raise ValueError(f'Patched input is not the final selected OHOS state: {relative}')
@@ -433,7 +433,7 @@ def assemble(args):
     config = json.loads(config_path.read_text())
     if config['schema'] != 1 or args.target != config['target']:
         raise ValueError('Unsupported composition target/schema')
-    dsh = args.dsh_prefix.resolve(strict=True)
+    dsh = args.kh_prefix.resolve(strict=True)
     process = args.process_prefix.resolve(strict=True)
     bridge_prefix = (args.prepared_inputs.parent / 'bridge').resolve(strict=True)
     output = args.out.absolute()
@@ -463,9 +463,9 @@ def assemble(args):
         deletion = deletion_variants(repo, dsh, deletion_root)
         deletion_paths = {row['destination'] for row in deletion['files']}
         deletion_reason = 'OH 原子删除使用已核源差分生成的专用模块；共享 Android 输入保持原字节'
-        dsh_file_rules = {**config['dshRemoveFiles'], deletion['files'][0]['destination']: deletion_reason}
+        kh_file_rules = {**config['dshRemoveFiles'], deletion['files'][0]['destination']: deletion_reason}
         # Only the npm prefix's node_modules, never a prior staged runtime subtree.
-        composer.dependencies(dsh, 'dsh', '', packages['dsh'], config['dshRemovePackages'], dsh_file_rules)
+        composer.dependencies(dsh, 'dsh', '', packages['dsh'], config['dshRemovePackages'], kh_file_rules)
         composer.add(dsh / 'package.json', dsh, 'dsh', 'package.json')
         composer.dependencies(process, 'process-dependencies', 'runtime/ohos/process',
                               packages['process'], config['processRemovePackages'], config['processRemoveFiles'])
@@ -584,8 +584,8 @@ def assemble(args):
                   'archiveRoundTrip': True, 'runtimeArchive': container,
                   'rawfileFiles': 1, 'rawfileBytes': container['bytes'],
                   'expandedRetainedForValidation': args.keep_expanded,
-                  'nativeLibraries': {**config['nativeLibraries'], **({'python': 'libdsh_python.so', 'python-runtime': 'libpython3.14.so'} if args.python_bundle else {}),
-                                      **({'linux': 'libdsh_linux.so'} if linux_assets else {})},
+                  'nativeLibraries': {**config['nativeLibraries'], **({'python': 'libkh_python.so', 'python-runtime': 'libpython3.14.so'} if args.python_bundle else {}),
+                                      **({'linux': 'libkh_linux.so'} if linux_assets else {})},
                   'nativeLibrariesInRawfile': False, 'ohosTargetAbi': 'NOT_RUN', 'hapInstall': 'NOT_RUN',
                   'requiredRuntimeFiles': required,
                   'removed': composer.removed, 'buildCommand': command,
@@ -604,7 +604,7 @@ def assemble(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=['ohos'], required=True)
-    for name in ('dsh-prefix', 'process-prefix', 'target-report', 'prepared-inputs', 'regex-artifact', 'esbuild-prefix', 'imports-report', 'out'):
+    for name in ('kh-prefix', 'process-prefix', 'target-report', 'prepared-inputs', 'regex-artifact', 'esbuild-prefix', 'imports-report', 'out'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--python-bundle', type=Path, help='Verified CPython bundle from prepare-bundle.py; optional')
     parser.add_argument('--linux-assets', type=Path, help='Trusted six-file assets directory from build-linux-assets.py; optional')

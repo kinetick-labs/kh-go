@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/diagnostics/automatic_diagnostics.dart';
-import 'package:dsh_app/diagnostics/diagnostics_bundle.dart';
-import 'package:dsh_app/diagnostics/diagnostics_channel.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/diagnostics/automatic_diagnostics.dart';
+import 'package:kh_app/diagnostics/diagnostics_bundle.dart';
+import 'package:kh_app/diagnostics/diagnostics_channel.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DiagnosticsSnapshot sample({

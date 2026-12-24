@@ -13,8 +13,8 @@
 #include "relocation_origin.h"
 #include "guest_config_binding.h"
 
-extern "C" int dsh_node_start(int argc, char** argv);
-extern "C" int dsh_node_stop();
+extern "C" int kh_node_start(int argc, char** argv);
+extern "C" int kh_node_stop();
 
 namespace {
 std::mutex host_mutex;
@@ -51,7 +51,7 @@ std::string ExitCode(const std::optional<int>& code) {
 
 // UIKit owns these observations. Keep the latest state between engine runs.
 extern "C" __attribute__((visibility("default")))
-void dsh_host_set_lifecycle(int foreground, int continued) {
+void kh_host_set_lifecycle(int foreground, int continued) {
   std::lock_guard<std::mutex> lock(host_mutex);
   const bool was_continued = !app_foreground && app_continued;
   app_foreground = foreground != 0;
@@ -64,35 +64,35 @@ void dsh_host_set_lifecycle(int foreground, int continued) {
 }
 
 extern "C" __attribute__((visibility("default")))
-int dsh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1* output, uint32_t size) noexcept {
+int kh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1* output, uint32_t size) noexcept {
   std::lock_guard<std::mutex> lock(host_mutex);
   return host ? host->Lifecycle().Snapshot(output, size) : -1;
 }
 
 // Called only by the App before engine start; no JS or environment setter exists.
 extern "C" __attribute__((visibility("default")))
-int dsh_host_guest_config(int enabled, const char* json) {
+int kh_host_guest_config(int enabled, const char* json) {
   if ((enabled != 0 && enabled != 1) || !json || std::strlen(json) > 65536) return 1;
   std::lock_guard<std::mutex> lock(host_mutex);
   if (host) {
     const auto phase = host->State().phase;
     if (phase != "exited" && phase != "error") return 1;
   }
-  std::lock_guard<std::mutex> config_lock(dsh_ios::guest_config::mutex);
-  dsh_ios::guest_config::snapshot = json;
-  dsh_ios::guest_config::enabled = enabled != 0;
+  std::lock_guard<std::mutex> config_lock(kh_ios::guest_config::mutex);
+  kh_ios::guest_config::snapshot = json;
+  kh_ios::guest_config::enabled = enabled != 0;
   return 0;
 }
 
 extern "C" __attribute__((visibility("default")))
-int dsh_host_start(const char* runtime_root, const char* guest_root, const char* dsh_home, const char* cache_dir,
+int kh_host_start(const char* runtime_root, const char* guest_root, const char* kh_home, const char* cache_dir,
                    const char* native_library_dir, const char* linux_directory, const char* workspace,
                    int env_count, const char** env_keys,
                    const char** env_values, char** error_code, char** error_message) {
   dsh::HostOptions options;
   options.runtime_root = runtime_root;
   options.guest_root = guest_root;
-  options.dsh_home = dsh_home;
+  options.kh_home = kh_home;
   options.cache_dir = cache_dir;
   options.native_library_dir = native_library_dir;
   options.linux_directory = linux_directory;
@@ -112,7 +112,7 @@ int dsh_host_start(const char* runtime_root, const char* guest_root, const char*
     }
     dsh::ios::PreserveRelocationOrigin(options);
     auto next = std::make_unique<dsh::Host>();
-    next->Start(std::move(options), dsh_node_start, dsh_node_stop);
+    next->Start(std::move(options), kh_node_start, kh_node_stop);
     // Snapshot reads take host_mutex, so the new run sees its owner from the first read.
     lifecycle_owner = next->Lifecycle().BeginOwner(app_foreground);
     if (!app_foreground && app_continued) next->Lifecycle().SetContinuous(lifecycle_owner, true);
@@ -128,12 +128,12 @@ int dsh_host_start(const char* runtime_root, const char* guest_root, const char*
   return 1;
 }
 
-extern "C" __attribute__((visibility("default"))) void dsh_host_stop() {
+extern "C" __attribute__((visibility("default"))) void kh_host_stop() {
   std::lock_guard<std::mutex> lock(host_mutex);
   if (host) host->Stop();
 }
 
-extern "C" __attribute__((visibility("default"))) char* dsh_host_state() {
+extern "C" __attribute__((visibility("default"))) char* kh_host_state() {
   std::lock_guard<std::mutex> lock(host_mutex);
   const auto state = host ? host->State() : dsh::HostState{};
   return Copy("{" + Field("phase", state.phase) + Field("baseUrl", state.base_url) + Field("token", state.token) +
@@ -141,7 +141,7 @@ extern "C" __attribute__((visibility("default"))) char* dsh_host_state() {
               ExitCode(state.exit_code) + "}");
 }
 
-extern "C" __attribute__((visibility("default"))) char* dsh_host_drain() {
+extern "C" __attribute__((visibility("default"))) char* kh_host_drain() {
   std::lock_guard<std::mutex> lock(host_mutex);
   std::string json = "[";
   if (host) {
@@ -157,4 +157,4 @@ extern "C" __attribute__((visibility("default"))) char* dsh_host_drain() {
   return Copy(json + "]");
 }
 
-extern "C" __attribute__((visibility("default"))) void dsh_host_free(char* text) { std::free(text); }
+extern "C" __attribute__((visibility("default"))) void kh_host_free(char* text) { std::free(text); }

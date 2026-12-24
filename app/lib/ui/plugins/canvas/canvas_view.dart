@@ -9,7 +9,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show DshGoData, DshGoEvent, DshGoScope;
+import 'package:kh_client/kh_client.dart' show DshGoData, DshGoEvent, DshGoScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -21,7 +21,7 @@ import '../../../plugins/native/native_icons.dart';
 import '../../../plugins/native/native_model.dart';
 import '../../../plugins/native/native_state.dart';
 import '../../../state/hosts_state.dart';
-import '../../chat/dsh_ui/dsh_ui_app_session.dart' show dshAppHiddenOpacity;
+import '../../chat/kh_ui/kh_ui_app_session.dart' show dshAppHiddenOpacity;
 import '../../common/app_sheet.dart';
 import '../../common/empty_view.dart';
 import '../../common/list_page_row.dart';

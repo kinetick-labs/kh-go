@@ -56,7 +56,7 @@ export async function seedRecovery(root, { phase = 'outcome', current = false, c
         .map(row => JSON.stringify(row) + '\n').join(''), { mode: 0o600 });
     }
     journal = await openBoundaryJournal({ directory: join(root, 'boundary'),
-      lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive });
+      lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive });
     for (const [i, call] of calls.entries()) {
       const identity = { sessionId: header.id, callSeq: call.seq, callId: call.data.callId, name: call.data.name,
         turn: 1, step: 1, originBootId: 'old-boot', callHash: hash(call) };

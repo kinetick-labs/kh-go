@@ -10,10 +10,10 @@ typedef struct {
 
 /* Internal to the single quarantined VM. Capture/allow run on its pthread.
  * No fields are read across threads until a successful pthread_join. */
-void dsh_temu_ram_capture(void *ram, size_t bytes);
-void dsh_temu_ram_allow_retirement(void);
+void kh_temu_ram_capture(void *ram, size_t bytes);
+void kh_temu_ram_allow_retirement(void);
 /* Only the native join worker may call this, AFTER pthread_join succeeds.
  * Advises complete interior guest-RAM pages once; never frees an allocation,
  * changes a mapping/address, destroys a device, or permits another VM. */
-DshTemuRamRetirement dsh_temu_ram_retire_joined(void);
+DshTemuRamRetirement kh_temu_ram_retire_joined(void);
 #endif

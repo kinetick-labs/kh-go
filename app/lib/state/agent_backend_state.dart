@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io' show IOException;
 import 'dart:math';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../desktop/dsh_presence.dart';
+import '../desktop/kh_presence.dart';
 import '../l10n/l10n.dart';
 import '../share_code/image_shrink.dart';
 import 'agent_backends_scan_state.dart';

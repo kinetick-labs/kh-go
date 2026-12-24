@@ -1776,9 +1776,6 @@ class L10nEn extends L10n {
   String get activityTipPetDrag => 'Drag the pet, or hold to swap it';
 
   @override
-  String get activityTipCompanionPat => 'Pat your companion (zero tokens)';
-
-  @override
   String get activityTipTavern => 'Import character cards in Tavern';
 
   @override
@@ -1816,9 +1813,6 @@ class L10nEn extends L10n {
 
   @override
   String get activityTipOhosLinux => 'Enable Linux in Settings for CLI';
-
-  @override
-  String get activityTipOhosWidget => 'Pin Companion card to home screen';
 
   @override
   String get agentApiKeyUseAccount => 'Sign in with an account';
@@ -5522,52 +5516,10 @@ class L10nEn extends L10n {
   String get botsPetFadeIdle => 'Fade when idle';
 
   @override
-  String get botsPetFadeIdleHint => 'With nothing going on, the pet and your companion fade back a little';
-
-  @override
-  String get botsPetOverlayShows => 'Show in the floating window';
+  String get botsPetFadeIdleHint => 'With nothing going on, the pet fades back a little';
 
   @override
   String get botsPetOverlayPixel => 'Pixel pet';
-
-  @override
-  String get botsPetOverlayCompanion => 'Room companion';
-
-  @override
-  String botsPetOverlayCompanionNamed(String name) {
-    return '$name from the Room';
-  }
-
-  @override
-  String get botsPetOverlayNoPack => 'Invite a character in the Companion Room first';
-
-  @override
-  String get botsPetOverlayPackBroken => 'The character pack is incomplete. Import it again in the Companion Room';
-
-  @override
-  String get botsPetOverlayUnavailable => 'This phone can\'t show your companion right now';
-
-  @override
-  String get botsPetOverlayCompanionHint =>
-      'Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden';
-
-  @override
-  String get botsPetOverlayLoading => 'Bringing your companion out…';
-
-  @override
-  String get botsPetOverlayFallback => 'Your companion couldn\'t come out. The pixel pet is filling in';
-
-  @override
-  String get botsPetOverlayFraming => 'Framing';
-
-  @override
-  String get botsPetOverlayFramingFull => 'Full body';
-
-  @override
-  String get botsPetOverlayFramingHalf => 'Half body';
-
-  @override
-  String get botsPetOverlayFramingHint => 'Changing the framing reloads the character';
 
   @override
   String get botsPetSwitchDisabled => 'Switch disabled';
@@ -8307,3016 +8259,6 @@ class L10nEn extends L10n {
     });
     return '$_temp0 $day';
   }
-
-  @override
-  String get companionPhoneConnectionReplaced =>
-      'Another phone connection took over. Return to the current companion chat and retry.';
-
-  @override
-  String get companionPhoneSessionUnavailable =>
-      'The host can’t find this companion session (or its preset changed). Reopen her room.';
-
-  @override
-  String get companionPhoneToolsConflict =>
-      'Phone tools didn’t attach for this turn. Reopen the current companion chat and retry.';
-
-  @override
-  String get companionHostSelectionChanged => 'The host model changed. Check the current session before sending.';
-
-  @override
-  String get companionLocalDisconnected => 'Local engine disconnected. Make sure it’s running.';
-
-  @override
-  String get companionLocalUnavailable =>
-      'The local engine can’t open the companion chat. Check the engine and companion preset.';
-
-  @override
-  String get companionLocalModelUnavailable =>
-      'The local engine can’t use her previous model. Check your model settings.';
-
-  @override
-  String get companionContinuedOnPhone => 'The host missed that message, so this turn switched to Light mode.';
-
-  @override
-  String get companionLogOnDevice => 'On-device history';
-
-  @override
-  String companionSessionUsingTool(String tool) {
-    return 'Using $tool';
-  }
-
-  @override
-  String get companionTitle => 'Companion room';
-
-  @override
-  String get companionEntrySubtitle => 'Spend some time with her';
-
-  @override
-  String get companionDefaultName => 'her';
-
-  @override
-  String companionInputHint(String name) {
-    return 'Say something to $name';
-  }
-
-  @override
-  String get companionMenu => 'More';
-
-  @override
-  String get companionVoice => 'Voice';
-
-  @override
-  String get companionSystemAssistant => 'System digital assistant';
-
-  @override
-  String get companionAssistantChoose => 'Choose the default assistant';
-
-  @override
-  String get companionAssistantChooseHint =>
-      'Set KH Go Companion as your default assistant in Android Settings to summon her anytime.';
-
-  @override
-  String get companionAssistantSelected => 'She’s your default assistant. Tap to switch back anytime.';
-
-  @override
-  String get companionAssistantSettingsMissing =>
-      'Can’t open the assistant picker. Search for “Default digital assistant” in Settings.';
-
-  @override
-  String get companionAssistantSharePage => 'Include page text on wake';
-
-  @override
-  String get companionAssistantSharePageHint =>
-      'Shares only the screen text Android exposes with this turn; removable before sending.';
-
-  @override
-  String get companionAssistantPageAttached => 'Page text attached';
-
-  @override
-  String get companionAssistantCalendarAccess => 'Allow calendar access';
-
-  @override
-  String get companionAssistantCalendarHint =>
-      'Lets her and phone tools read visible calendar events (results are sent to the active model).';
-
-  @override
-  String get companionAssistantCalendarAllowed => 'Calendar access is on. Tap to revoke in system permissions.';
-
-  @override
-  String get companionAssistantAppPermissions => 'Open Android app permissions';
-
-  @override
-  String get companionStop => 'Ask her to stop';
-
-  @override
-  String get companionSend => 'Send';
-
-  @override
-  String get companionNotConnected => 'I can\'t reach the engine right now. Tell me again in a bit?';
-
-  @override
-  String get companionSendFailed => 'That didn\'t get through. Say it again?';
-
-  @override
-  String get companionAgentRetryClosed =>
-      'I may have already started on that, and I don\'t want to do it twice. Take a look in Tasks, then tell me whether to carry on?';
-
-  @override
-  String get companionPhoneRunStopped =>
-      'The phone work stopped partway, so I paused rather than repeat a step. Check the phone as it is now, and tell me if I should carry on.';
-
-  @override
-  String get companionLogTitle => 'Log';
-
-  @override
-  String get companionContextUnsupported =>
-      'This host is too old for her persona and memories—only your message gets sent. Update the host or switch to Light mode.';
-
-  @override
-  String get companionLogEmpty => 'Nothing said yet.';
-
-  @override
-  String get companionLogYou => 'You';
-
-  @override
-  String get companionLogOpenChat => 'Open in chat';
-
-  @override
-  String get companionLogOlder => 'Load earlier messages';
-
-  @override
-  String companionLogSteps(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count steps', one: '1 step');
-    return '$_temp0';
-  }
-
-  @override
-  String get companionLogFilterAll => 'All';
-
-  @override
-  String get companionLogFilterMedia => 'Images & files';
-
-  @override
-  String get companionLogFilterScreen => 'About your screen';
-
-  @override
-  String get companionLogSearch => 'Search messages';
-
-  @override
-  String get companionLogNoMatch => 'Nothing matches.';
-
-  @override
-  String get companionLogScreenTag => 'On screen';
-
-  @override
-  String get companionLogExpand => 'Expand the log';
-
-  @override
-  String get companionLogCollapse => 'Back to the room';
-
-  @override
-  String get companionLogHalf => 'Half-screen log';
-
-  @override
-  String get companionOrbFrameHint => 'Drag to move her, pinch to resize';
-
-  @override
-  String get companionOrbFrameReset => 'Reset';
-
-  @override
-  String get companionOrbFrameDone => 'Done';
-
-  @override
-  String get companionMenuHistory => 'View chat history';
-
-  @override
-  String get companionMenuRestart => 'Start over';
-
-  @override
-  String get companionMenuRestartHint => 'Begin a new conversation';
-
-  @override
-  String get companionMenuRestartConfirm => 'She’ll start fresh; earlier chats stay safely on the host.';
-
-  @override
-  String get companionMenuRemovePack => 'Remove assets';
-
-  @override
-  String get companionMenuRemoveConfirm =>
-      'Deletes character assets on this phone only; chats stay intact. Re-import anytime.';
-
-  @override
-  String companionCreditAuthor(String name) {
-    return 'By $name';
-  }
-
-  @override
-  String get companionSetupTitle => 'Bring her home';
-
-  @override
-  String get companionSetupBody => 'Character assets are kept out of the app install. Import a zip pack to meet her.';
-
-  @override
-  String get companionSetupImport => 'Import asset pack';
-
-  @override
-  String get companionFailedTitle => 'She couldn\'t come out';
-
-  @override
-  String companionFailedBody(String reason) {
-    return 'Couldn’t load her ($reason). Try re-importing the asset pack.';
-  }
-
-  @override
-  String get companionFailedBodyPlain =>
-      'Your companion didn\'t load just now. Try again first; if that doesn\'t help, import the asset pack again.';
-
-  @override
-  String get companionPackBroken => 'Can’t open this file—it may be damaged or not an asset pack.';
-
-  @override
-  String get companionPackRuntimeMismatch => 'This pack’s runtime doesn’t match your app version.';
-
-  @override
-  String get companionPackNoRuntime => 'Character-only pack—import a full asset pack with the runtime first.';
-
-  @override
-  String get companionPackNoModel => 'No Live2D model (.model3.json) found. Zip the entire model folder and retry.';
-
-  @override
-  String get companionPackUnsafe => 'Blocked: this pack contains disallowed files or paths.';
-
-  @override
-  String get companionPackTooLarge => 'This asset pack is too large.';
-
-  @override
-  String get companionPackStorage => 'Couldn\'t write the files. Check your phone\'s free storage.';
-
-  @override
-  String companionGreetFirst(String name) {
-    return 'Hi, I\'m $name. I live here now, nice to meet you.';
-  }
-
-  @override
-  String get companionGreetMorning => 'Morning! Don\'t skip breakfast today.';
-
-  @override
-  String get companionGreetNoon => 'It\'s noon already. Have you eaten?';
-
-  @override
-  String get companionGreetAfternoon => 'Good afternoon. I was just daydreaming.';
-
-  @override
-  String get companionGreetEvening => 'Good evening. How was your day?';
-
-  @override
-  String get companionGreetLate => 'Still up this late?';
-
-  @override
-  String get companionGreetLong => 'It\'s been a while! I thought you\'d forgotten me.';
-
-  @override
-  String get companionGreetBack => 'Hm? Back again.';
-
-  @override
-  String get companionGreetEasterEgg => 'I heard ten knocks over on the About page... did you find the hidden pass?';
-
-  @override
-  String get companionGreetStargazer =>
-      'Whoa, I saw the star you lit for KH Go! With your light ahead, the deep sea isn\'t dark at all.';
-
-  @override
-  String companionGreetWorkshopLikes(int total) {
-    return 'Good news! Your Workshop creations have reached $total likes — people really love them.';
-  }
-
-  @override
-  String companionGreetWorkshopLikesWork(String title, int total) {
-    return 'Good news! Your “$title” has reached $total likes — people really love it.';
-  }
-
-  @override
-  String companionGreetWorkshopDownloads(int total) {
-    return 'Whoa, your Workshop creations have been installed $total times already!';
-  }
-
-  @override
-  String companionGreetWorkshopDownloadsWork(String title, int total) {
-    return 'Whoa, your “$title” has been installed $total times already!';
-  }
-
-  @override
-  String get companionWake => 'Mm... I wasn\'t asleep. Just resting my eyes.';
-
-  @override
-  String get companionPat1 => 'Hehe... you can keep going a little longer.';
-
-  @override
-  String get companionPat2 => 'Mmm, that\'s nice.';
-
-  @override
-  String get companionPat3 => 'You\'re messing up my hair.';
-
-  @override
-  String get companionTapHead1 => 'What\'s up?';
-
-  @override
-  String get companionTapHead2 => 'Hm?';
-
-  @override
-  String get companionTapFace1 => 'Don\'t poke my face.';
-
-  @override
-  String get companionTapFace2 => 'Whoa, your hands are cold.';
-
-  @override
-  String get companionTapFace3 => 'Is there something on my face?';
-
-  @override
-  String get companionTapBody1 => 'Oh! You startled me.';
-
-  @override
-  String get companionTapBody2 => 'What is it?';
-
-  @override
-  String get companionTapBody3 => 'I just washed this apron!';
-
-  @override
-  String get companionTapTail1 => 'Tails are not for touching!';
-
-  @override
-  String get companionTapTail2 => 'Eek, that tickles.';
-
-  @override
-  String get companionTapTail3 => 'This is a very important tail.';
-
-  @override
-  String get companionTapLegs1 => 'Is something on the floor?';
-
-  @override
-  String get companionTapLegs2 => 'Where are you looking?';
-
-  @override
-  String get companionTease1 => 'Stop it, I\'m getting dizzy.';
-
-  @override
-  String get companionTease2 => 'One more poke and I\'m ignoring you!';
-
-  @override
-  String get companionTease3 => 'Don\'t you have anything better to do?';
-
-  @override
-  String get companionShake1 => 'Whoa, stop shaking!';
-
-  @override
-  String get companionShake2 => 'I\'m so dizzy… the water\'s sloshing everywhere.';
-
-  @override
-  String get companionShake3 => 'Keep that up and I\'ll start blowing bubbles!';
-
-  @override
-  String get companionShakeDizzy => 'My head is spinning…';
-
-  @override
-  String get companionStatusIdle => 'Daydreaming';
-
-  @override
-  String get companionStatusListening => 'Listening';
-
-  @override
-  String get companionStatusThinking => 'Thinking';
-
-  @override
-  String get companionStatusSpeaking => 'Talking';
-
-  @override
-  String get companionStatusSleeping => 'Asleep';
-
-  @override
-  String get companionStatusAway => 'Away';
-
-  @override
-  String get companionListening => 'Listening…';
-
-  @override
-  String get companionTouchHint => 'Try patting her head';
-
-  @override
-  String get companionArriving => 'She\'s swimming over…';
-
-  @override
-  String get companionPrivacyLine => 'Assets stay on this phone. Chats go through the current host.';
-
-  @override
-  String get companionMemoryTitle => 'What she remembers';
-
-  @override
-  String get companionMemoryCard => 'Card';
-
-  @override
-  String get companionMemoryPerson => 'Person';
-
-  @override
-  String get companionMemoryDiary => 'Diary';
-
-  @override
-  String get companionMemoryImpression => 'Her impression of you';
-
-  @override
-  String get companionMemorySearchTitle => 'Memory search';
-
-  @override
-  String get companionMemorySearchDescription =>
-      'Download an ~24 MB model to search related memories right on this phone.';
-
-  @override
-  String get companionMemorySearchDownload => 'Download model';
-
-  @override
-  String get companionMemorySearchReady => 'Local model is ready';
-
-  @override
-  String get companionMemorySearchDownloading => 'Downloading…';
-
-  @override
-  String get companionMemorySearchFailed => 'Couldn’t prepare the local model. Retry the download.';
-
-  @override
-  String get companionMemorySearchUnavailable => 'Local memory search is not available on this device.';
-
-  @override
-  String companionMemoryScope(String host) {
-    return 'Saved on $host, shared by both modes. You can edit or forget these anytime.';
-  }
-
-  @override
-  String get companionMemoryAdd => 'Add';
-
-  @override
-  String get companionMemoryEdit => 'Update current details';
-
-  @override
-  String get companionMemorySave => 'Save';
-
-  @override
-  String get companionMemoryHint => 'For example: I like unsweetened tea and don\'t drink coffee';
-
-  @override
-  String get companionMemoryForget => 'Forget';
-
-  @override
-  String get companionMemoryForgetTitle => 'Have her forget this?';
-
-  @override
-  String get companionMemoryEmpty => 'Nothing saved yet';
-
-  @override
-  String get companionMemoryEmptyHint =>
-      'She picks things up as you chat—or jot down anything you want her to remember.';
-
-  @override
-  String get companionMemoryUnsupported => 'This host can\'t keep her memories yet';
-
-  @override
-  String get companionMemoryUnsupportedHint =>
-      'Unavailable over KH Go Remote relay, or this host’s KH Go bridge needs an update.';
-
-  @override
-  String get companionMemoryLoadFailed => 'Couldn\'t load';
-
-  @override
-  String get companionMemoryRetry => 'Retry';
-
-  @override
-  String get companionMemoryConflict => 'It was just changed elsewhere, so it\'s been refreshed';
-
-  @override
-  String get companionMemoryFull => 'The list is full. Delete some first';
-
-  @override
-  String get companionMemorySaveFailed => 'Couldn\'t save. Try again?';
-
-  @override
-  String get companionStatusSnacking => 'Having a snack';
-
-  @override
-  String get companionStatusPlaying => 'Playing with the bubble';
-
-  @override
-  String get companionStatusResting => 'Resting on the cushion';
-
-  @override
-  String get companionSnack1 => 'Nom! So good!';
-
-  @override
-  String get companionSnack2 => 'Seaweed flavour. Thank you.';
-
-  @override
-  String get companionSnack3 => 'Mm... can I have another?';
-
-  @override
-  String get companionPlay1 => 'Hey, got it!';
-
-  @override
-  String get companionPlay2 => 'The bubble is so squishy. Fun!';
-
-  @override
-  String get companionPlay3 => 'It floated back again.';
-
-  @override
-  String get companionRest1 => 'I\'ll lean here for a while, then.';
-
-  @override
-  String get companionRest2 => 'Go on, I\'m listening.';
-
-  @override
-  String get companionTouchHintHome => 'Tap the shell, the bubble and the cushion, or drag a snack to her mouth';
-
-  @override
-  String get companionMenuMode => 'How she talks';
-
-  @override
-  String get companionModeLight => 'Light';
-
-  @override
-  String get companionModeLightHint => 'Chat only. The phone talks to the model; no engine';
-
-  @override
-  String get companionModeFull => 'Full';
-
-  @override
-  String get companionModeFullHint => 'KH Go on the host, with tools and phone control';
-
-  @override
-  String get companionModelTitle => 'Her model';
-
-  @override
-  String get companionModelFullHint => 'Screen remarks and memory use it too';
-
-  @override
-  String get companionModelFlash => 'DeepSeek Flash';
-
-  @override
-  String get companionModelFlashHint => 'Fast and cheap';
-
-  @override
-  String get companionModelPro => 'DeepSeek V4 Pro';
-
-  @override
-  String get companionModelProHint => 'Smarter, a bit slower and costlier';
-
-  @override
-  String get companionMindOther => 'Another model';
-
-  @override
-  String get companionMindOtherHint => 'Any service, by its address and key';
-
-  @override
-  String get companionMindImages => 'Reads images';
-
-  @override
-  String get companionMindImagesHint => 'She can look at photos in your album for you';
-
-  @override
-  String get companionMindWorks => 'It works.';
-
-  @override
-  String companionMindFailed(String detail) {
-    return 'That didn\'t work: $detail';
-  }
-
-  @override
-  String get companionMindUse => 'Use it';
-
-  @override
-  String get companionLightNoKey =>
-      'I don\'t have a model to think with yet. Add a DeepSeek API key in Settings, or pick another under Her model, and we can talk.';
-
-  @override
-  String get companionLightBadKey => 'The API key seems wrong, or it is no longer valid.';
-
-  @override
-  String get companionLightNoModel => 'They don\'t have this model over there. Check its name and the address.';
-
-  @override
-  String get companionLightNoCredit => 'The account is out of credit. Top it up and come find me.';
-
-  @override
-  String get companionLightUnreachable => 'I can\'t reach the model. Check the network and the address.';
-
-  @override
-  String get companionLightBusy => 'It is busy over there. Tell me again in a bit?';
-
-  @override
-  String get companionNotConnectedTryLight =>
-      'I can\'t reach your computer right now. Check the connection, or switch to Light in How she talks.';
-
-  @override
-  String get companionHostModelUnavailable =>
-      'There isn\'t a model ready on your computer yet. Choose one so we can talk, or switch to Light in How she talks.';
-
-  @override
-  String get companionHostUnavailable =>
-      'I can\'t start this chat through your computer yet. Check the connection and updates, or switch to Light in How she talks.';
-
-  @override
-  String get companionMenuRestartLightHint => 'Start a new conversation and keep earlier records';
-
-  @override
-  String get companionMenuRestartLightConfirm =>
-      'Start a new conversation. Memories and earlier chat records will be kept.';
-
-  @override
-  String get companionInviteRest => 'Rest on the cushion with me for a bit?';
-
-  @override
-  String get companionInviteAccept => 'Sure';
-
-  @override
-  String get companionInviteDecline => 'Not now';
-
-  @override
-  String get companionInviteYes1 => 'Hehe, just for a little while.';
-
-  @override
-  String get companionInviteYes2 => 'I\'ll get comfy. You relax too.';
-
-  @override
-  String get companionMenuPace => 'How often she speaks up';
-
-  @override
-  String get companionPaceHint =>
-      'She only speaks up when you sit quietly together—never late at night, and at most one invite per visit.';
-
-  @override
-  String get companionPaceQuiet => 'Quiet';
-
-  @override
-  String get companionPaceQuietHint => 'Never unasked; she talks when you talk to her';
-
-  @override
-  String get companionPaceRare => 'Now and then';
-
-  @override
-  String get companionPaceRareHint => 'Up to 2 times a day, at least 6 hours apart';
-
-  @override
-  String get companionPaceOften => 'Often';
-
-  @override
-  String get companionPaceOftenHint => 'Up to 6 times a day, at least 2 hours apart';
-
-  @override
-  String get companionPaceChatty => 'Chatty';
-
-  @override
-  String get companionPaceChattyHint => 'Up to 12 times a day, at least half an hour apart';
-
-  @override
-  String get companionSetupBundled => 'Bring her home';
-
-  @override
-  String get companionSetupBodyBundled =>
-      'She’s bundled with the app—one tap unpacks her locally. You can also import other packs or zipped Live2D models.';
-
-  @override
-  String get companionSetupImportOther => 'Import another pack';
-
-  @override
-  String get companionMenuRemoveConfirmBundled =>
-      'Deletes unpacked assets on this phone only; chats stay safe and you can bring her back anytime.';
-
-  @override
-  String get companionHug1 => 'Mm... a hug.';
-
-  @override
-  String get companionHug2 => 'I feel safe like this.';
-
-  @override
-  String get companionHug3 => 'A little longer, just a little.';
-
-  @override
-  String get companionBondTitle => 'You two';
-
-  @override
-  String get companionBond0 => 'Just met';
-
-  @override
-  String get companionBond1 => 'Familiar';
-
-  @override
-  String get companionBond2 => 'Friends';
-
-  @override
-  String get companionBond3 => 'Close';
-
-  @override
-  String get companionBond4 => 'Very close';
-
-  @override
-  String get companionBond5 => 'Inseparable';
-
-  @override
-  String get companionCloser1 => 'I think... I\'m not so nervous anymore.';
-
-  @override
-  String get companionCloser2 => 'Being with you feels easier and easier.';
-
-  @override
-  String get companionCloser3 => 'Keep coming back, okay? I\'ll miss you.';
-
-  @override
-  String get companionCloser4 => 'Even sitting quietly feels nice with you here.';
-
-  @override
-  String get companionCloser5 => 'Somewhere along the way, having you here became part of my day.';
-
-  @override
-  String get companionPatClose => 'I love it when you pat my head.';
-
-  @override
-  String get companionHugClose => 'You can hold me tighter, you know.';
-
-  @override
-  String get companionTaskDoneUntitled => 'Your task over there is done.';
-
-  @override
-  String get companionTaskFailedUntitled => 'Your task over there seems to have hit an error. Take a look?';
-
-  @override
-  String get companionTaskOpen => 'Take a look';
-
-  @override
-  String get companionMenuSignals => 'What she brings up';
-
-  @override
-  String get companionAlwaysOn => 'Stay with me';
-
-  @override
-  String get companionAlwaysOnHint => 'Keeps her in your notification shade so you can reply even outside her room.';
-
-  @override
-  String get companionAlwaysOnRunning => 'She\'s with you in the notifications';
-
-  @override
-  String get companionAlwaysOnNoNotify => 'Notifications are off; turn them on to reply to her there';
-
-  @override
-  String get companionAlwaysOnFailed => 'She couldn\'t stay this time; try turning it on again';
-
-  @override
-  String get companionSignalsHint =>
-      'Local-only remarks in her room—never sent to the model. Shares quota with “How often she speaks up” (off at night or on Quiet).';
-
-  @override
-  String get companionSignalState => 'Keep track of other conversations';
-
-  @override
-  String get companionSignalStateHint => 'She notices when another conversation on this host finishes or fails';
-
-  @override
-  String get companionSignalSpeech => 'Mention it';
-
-  @override
-  String get companionSignalSpeechHint => 'She says a short line while you\'re quiet';
-
-  @override
-  String get companionSignalVoice => 'Say it out loud';
-
-  @override
-  String get companionSignalVoiceHint => 'Reads the line aloud when her voice is on';
-
-  @override
-  String get companionSignalNight => 'Late-night reminder to rest';
-
-  @override
-  String get companionSignalNightHint => 'After a while in her room late at night, she gently reminds you once';
-
-  @override
-  String get companionSignalLateUse => 'It\'s so late and you\'re still here with me... maybe rest a little?';
-
-  @override
-  String get companionRecallTitle => 'Remember things in full mode';
-
-  @override
-  String get companionRecallHint => 'Turning it on starts a new conversation; changing what she remembers turns it off';
-
-  @override
-  String get companionRecallConfirm =>
-      'Sends up to 12 confirmed memories with every full-mode reply and starts a fresh chat (the current one stays in your list). Editing memories turns this off automatically.';
-
-  @override
-  String get companionRecallTurnOn => 'Turn on';
-
-  @override
-  String get companionRecallOn => 'From this new conversation on, I\'ll keep in mind what you asked me to remember.';
-
-  @override
-  String get companionRecallBusy => 'Another conversation is already using automatic recall. Turn it off there first.';
-
-  @override
-  String get companionRecallUnsupported => 'This host can\'t turn on automatic recall right now';
-
-  @override
-  String get companionRecallFailed => 'Automatic recall didn\'t turn on. Try again.';
-
-  @override
-  String get companionRecallOff => 'Automatic recall is off. Your next message starts a new conversation.';
-
-  @override
-  String get companionRecallOffFailed => 'Automatic recall didn\'t turn off. Try again.';
-
-  @override
-  String get companionRecallStopped =>
-      'Auto-recall paused after a memory change and started a new chat. Re-enable anytime in the menu.';
-
-  @override
-  String get companionMenuVoice => 'Her voice';
-
-  @override
-  String get companionMenuVoiceHint => 'Reads her words aloud with the phone\'s own voice';
-
-  @override
-  String get companionVoiceHello => 'Hi, this is my voice. Keep it on if you like it.';
-
-  @override
-  String get companionVoiceUnavailable =>
-      'No Chinese voice installed. Add one under Text-to-speech in system settings.';
-
-  @override
-  String get companionWidgetWaiting => 'Waiting for you in the room';
-
-  @override
-  String get companionVoiceOn => 'Let her speak';
-
-  @override
-  String get companionVoiceOffHint => 'When you turn it on, she says hello in the chosen voice first.';
-
-  @override
-  String get companionVoiceOff => 'Off';
-
-  @override
-  String get companionVoiceSource => 'Voice';
-
-  @override
-  String get companionVoiceSystem => 'The phone\'s own';
-
-  @override
-  String get companionVoiceSystemHint => 'System text-to-speech, works offline';
-
-  @override
-  String get companionVoiceOpenai => 'OpenAI-compatible API';
-
-  @override
-  String get companionVoiceOpenaiHint =>
-      'Works with OpenAI, SiliconFlow, and self-hosted GPT-SoVITS, CosyVoice, or edge-tts';
-
-  @override
-  String get companionVoiceCustom => 'Custom HTTP';
-
-  @override
-  String get companionVoiceCustomHint => 'Anything else: describe the request and the reply';
-
-  @override
-  String get companionVoiceApi => 'API';
-
-  @override
-  String get companionVoiceBase => 'Address';
-
-  @override
-  String get companionVoiceBaseHelper => 'Up to /v1; the app adds /audio/speech';
-
-  @override
-  String get companionVoiceKeyHelper => 'Kept in this phone\'s secure storage';
-
-  @override
-  String get companionVoiceModel => 'Model';
-
-  @override
-  String get companionVoiceVoice => 'Voice';
-
-  @override
-  String get companionVoiceVoiceHelper => 'The service\'s voice name, like alloy, or a speaker on your own server';
-
-  @override
-  String get companionVoiceRequest => 'Request';
-
-  @override
-  String get companionVoiceUrl => 'Request URL';
-
-  @override
-  String get companionVoiceUrlHelper => '{text} works in the URL too';
-
-  @override
-  String get companionVoiceMethod => 'Method';
-
-  @override
-  String get companionVoiceHeaders => 'Headers';
-
-  @override
-  String get companionVoiceHeadersHelper => 'One per line; kept in secure storage';
-
-  @override
-  String get companionVoiceBody => 'Body';
-
-  @override
-  String get companionVoiceBodyHelper => '{text} becomes what she says';
-
-  @override
-  String get companionVoiceField => 'Audio field';
-
-  @override
-  String get companionVoiceFieldHelper =>
-      'For JSON replies, enter the audio field path (e.g. data.audio, base64 or URL); leave blank for raw audio';
-
-  @override
-  String get companionVoicePrivacy => 'What she says is sent to the service you enter.';
-
-  @override
-  String get companionVoicePreview => 'Preview';
-
-  @override
-  String get companionVoicePreviewing => 'Requesting…';
-
-  @override
-  String get companionVoicePreviewOk => 'It works. Did you hear her?';
-
-  @override
-  String companionVoicePreviewFailed(String reason) {
-    return 'Didn\'t work: $reason';
-  }
-
-  @override
-  String get companionVoiceNotSetUp => 'Fill in the address above first.';
-
-  @override
-  String get companionVoiceFallback => 'Couldn\'t reach her voice service, so the phone\'s own voice stood in';
-
-  @override
-  String get companionGreetFirstNameless => 'Hi, I live here now. Nice to meet you.';
-
-  @override
-  String companionRenamed(String name) {
-    return '\"$name\"... okay, that\'s my name from now on.';
-  }
-
-  @override
-  String get companionVoicePreset => 'Popular services';
-
-  @override
-  String get companionVoicePresetHint => 'Xiaomi MiMo, OpenAI, SiliconFlow, Alibaba Model Studio: just add a key';
-
-  @override
-  String get companionVoiceService => 'Service';
-
-  @override
-  String companionVoiceKeyWhere(String site) {
-    return 'Get one at $site; kept in this phone\'s secure storage';
-  }
-
-  @override
-  String get companionVoiceVoiceCustomHelper => 'Pick one, or type a voice ID the service gave you';
-
-  @override
-  String get companionVoiceStyle => 'Speaking style';
-
-  @override
-  String get companionVoiceStyleHelper =>
-      'Describe her tone and the service reads in it; leave empty for the default gentle girl\'s voice';
-
-  @override
-  String get companionVoiceFemale => 'female';
-
-  @override
-  String get companionVoiceMale => 'male';
-
-  @override
-  String get companionClonePreset => 'Preset voices';
-
-  @override
-  String get companionCloneMine => 'Clone a voice';
-
-  @override
-  String get companionVoicePresetVoice => 'Preset voice';
-
-  @override
-  String get companionCloneRecording => 'Recording';
-
-  @override
-  String get companionCloneHelper =>
-      'Pick a 5–30s clean single-speaker mp3/wav (≤7 MB) of yourself or someone who consented. Sent to Xiaomi on every spoken line.';
-
-  @override
-  String get companionCloneNone => 'No recording yet';
-
-  @override
-  String companionCloneReady(String detail) {
-    return 'Uploaded · $detail';
-  }
-
-  @override
-  String companionCloneSeconds(int n) {
-    return '$n s';
-  }
-
-  @override
-  String get companionClonePick => 'Choose a recording';
-
-  @override
-  String get companionCloneReplace => 'Replace';
-
-  @override
-  String get companionCloneTooLarge => 'The recording is too large (7 MB at most). Trim it and try again.';
-
-  @override
-  String get companionCloneNotAudio => 'Only mp3 or wav recordings work.';
-
-  @override
-  String get companionCloneFailed => 'Couldn\'t read that recording.';
-
-  @override
-  String get companionMenuPersona => 'About her';
-
-  @override
-  String get companionPersonaName => 'Name';
-
-  @override
-  String get companionPersonaNameHelper => 'Leave empty for the pack\'s name';
-
-  @override
-  String get companionPersonaCallMe => 'What she calls you';
-
-  @override
-  String get companionPersonaCallMeHint => 'e.g. Sam';
-
-  @override
-  String get companionPersonaCallMeHelper => 'Leave empty for nothing in particular';
-
-  @override
-  String get companionPersonaText => 'Persona';
-
-  @override
-  String get companionPersonaTextLabel => 'Who she is and how she talks';
-
-  @override
-  String get companionPersonaTextHelper =>
-      'Write her personality, backstory, voice, and boundaries freely; the app only adds expression tags.';
-
-  @override
-  String get companionPersonaReset => 'Reset';
-
-  @override
-  String get companionPersonaFooter => 'Active next reply in Light mode, or on your next message in Full mode.';
-
-  @override
-  String get companionMenuMoves => 'Moves and faces';
-
-  @override
-  String get companionMovesHint =>
-      'Model expressions & motions: enabled ones are available to the AI (up to 24 each, in order). Tap a name to rename, ▶ to preview.';
-
-  @override
-  String get companionMovesNone =>
-      'This model brings no expressions or motions of its own; she uses her built-in ones.';
-
-  @override
-  String get companionMovesRename => 'Rename';
-
-  @override
-  String get companionMovesTry => 'Try it';
-
-  @override
-  String get companionPackLegacyModel =>
-      'Old Cubism 2 model (.moc)—this phone only reads Cubism 3+ (.moc3). Re-export as moc3 in Cubism Editor and retry.';
-
-  @override
-  String companionFailedMocVersion(String version, String latest) {
-    return 'Model is too new (moc v$version; supported up to v$latest). Re-export for an older version in Cubism Editor.';
-  }
-
-  @override
-  String get companionMenuAdapt => 'Fit this model';
-
-  @override
-  String get companionAdaptHint =>
-      'Uses your model (billed per call) to map her head, eyes, expressions, and touch zones.\n\nSends only names, parameter lists, your note, and the current map—never model files or textures.';
-
-  @override
-  String get companionAdaptOffer =>
-      'This model needs a quick one-time AI fitting (billed to your key; sends parameter names only, never model files). Future imports auto-fit unless turned off in the menu.';
-
-  @override
-  String get companionAdaptOfferYes => 'Fit it';
-
-  @override
-  String get companionAdaptOfferNo => 'Not now';
-
-  @override
-  String get companionAdaptNote => 'What\'s off? (optional)';
-
-  @override
-  String get companionAdaptNoteHint =>
-      'For example: patting her head does nothing, her face goes dark when she\'s happy';
-
-  @override
-  String get companionAdaptRun => 'Let the AI fit it';
-
-  @override
-  String get companionAdaptUndo => 'Undo the fitting';
-
-  @override
-  String get companionAdaptAuto => 'Fit new models when they\'re imported';
-
-  @override
-  String get companionAdaptStart => 'Let me get used to this new body…';
-
-  @override
-  String get companionAdaptDone => 'There, I\'ve got the hang of this body.';
-
-  @override
-  String companionAdaptDoneNote(String note) {
-    return 'There, I\'ve got the hang of this body. $note';
-  }
-
-  @override
-  String get companionAdaptUndone => 'OK, back to how I was.';
-
-  @override
-  String get companionAdaptNoKey => 'To fit me with your model, add an API key in Settings first.';
-
-  @override
-  String companionAdaptFailed(String reason) {
-    return 'That didn\'t work ($reason). You can try again from Fit this model in the menu.';
-  }
-
-  @override
-  String get companionAdaptUnreadable => 'the model\'s answer made no sense';
-
-  @override
-  String get companionAdaptEmpty => 'the model found nothing to match';
-
-  @override
-  String get companionAdaptNetwork => 'no connection';
-
-  @override
-  String get companionMemoryMigrationPending =>
-      'Some older memories have not moved yet. The originals are still kept. You can try again later.';
-
-  @override
-  String get companionMemoryWaiting => 'Memory extraction is waiting. Your original words are saved on this phone.';
-
-  @override
-  String get companionMemoryWidgetPending => 'The old line on the widget will clear shortly.';
-
-  @override
-  String get companionMemoryConfiguration =>
-      'This channel is not ready to save new memories automatically. Your words are kept; you can still edit memories.';
-
-  @override
-  String get companionMemoryWording => 'Edit wording only';
-
-  @override
-  String get companionMemoryPin => 'Pin';
-
-  @override
-  String get companionMemoryUnpin => 'Unpin';
-
-  @override
-  String get companionMemoryConfirmReality => 'This is true of my real life';
-
-  @override
-  String get companionMemorySources => 'My original words';
-
-  @override
-  String get companionMemoryEditSource => 'Edit these words';
-
-  @override
-  String get companionMemoryDeleteSource => 'Delete the phone copy';
-
-  @override
-  String get companionMemoryDeleteSourceHint =>
-      'Deletes this phone copy and memories relying solely on it; host chats and other copies stay safe.';
-
-  @override
-  String get companionMemoryNoSource => 'This was written by hand, or its original source is no longer available.';
-
-  @override
-  String get companionMemoryCleanupUnknown =>
-      'I can\'t confirm all the original messages that should be deleted. Nothing was deleted.';
-
-  @override
-  String get companionMemoryTooLong => 'Too long to extract automatically from this version';
-
-  @override
-  String get companionMemoryNotExtracted => 'This batch was not saved as memories';
-
-  @override
-  String get companionMemoryPending => 'Not processed yet';
-
-  @override
-  String get companionMemorySourceKept => 'Original words kept';
-
-  @override
-  String get companionMemoryDisplayOnly => 'Old record, kept for viewing';
-
-  @override
-  String get companionMemoryCancelled => 'Plan cancelled';
-
-  @override
-  String get companionMemoryLess => 'Bring this up less';
-
-  @override
-  String get companionMemoryNever => 'Do not bring this up';
-
-  @override
-  String get companionMemoryNormal => 'Okay to bring up again';
-
-  @override
-  String get companionMemoryCancelPlan => 'Cancel this plan';
-
-  @override
-  String get companionMemoryActions => 'Options for this memory';
-
-  @override
-  String get companionMemoryWhich => 'Which one do you mean?';
-
-  @override
-  String get companionMemoryForgotten => 'Okay, it\'s forgotten.';
-
-  @override
-  String get companionMemoryNeverDone => 'Okay, I won\'t bring it up.';
-
-  @override
-  String get companionMemoryLessDone => 'Okay, I\'ll mention it less.';
-
-  @override
-  String get companionMemoryNormalDone => 'Sure, we can talk about it whenever you like.';
-
-  @override
-  String get companionMemoryCancelledDone => 'Okay, I won\'t wait to ask you about it.';
-
-  @override
-  String get companionMemoryCorrected => 'Oh, I had that mixed up.';
-
-  @override
-  String get companionMemoryHostSourceRemaining =>
-      'Phone copy deleted. The host chat remains—delete it from your chat list if needed.';
-
-  @override
-  String get companionMemoryHostRestarted =>
-      'The host has restarted. Your message is saved; tap Send again to continue.';
-
-  @override
-  String get companionMemoryUsage => 'Model usage';
-
-  @override
-  String get companionMemoryUsageHint =>
-      'Recent captured companion calls. “Unknown” isn’t free; costs are estimates, not provider bills.';
-
-  @override
-  String get companionMemoryUsageUnknown => 'Unknown';
-
-  @override
-  String get companionMemoryUsageExtract => 'Memory extraction';
-
-  @override
-  String get companionMemoryUsageOrganize => 'Memory consolidation';
-
-  @override
-  String get companionMemoryUsageChat => 'Chat';
-
-  @override
-  String get companionMemoryUsageWaiting => 'Waiting for usage records';
-
-  @override
-  String get companionMemoryUsageIncomplete => 'Usage coverage is incomplete; known records are kept';
-
-  @override
-  String get companionMemoryUsageInput => 'Uncached input';
-
-  @override
-  String get companionMemoryUsageCacheRead => 'Cache read';
-
-  @override
-  String get companionMemoryUsageCacheWrite => 'Cache write';
-
-  @override
-  String get companionMemoryUsageOutput => 'Output';
-
-  @override
-  String get companionMemoryUsageCost => 'Estimated cost';
-
-  @override
-  String get companionMemoryUsageNotSent => 'Not sent locally';
-
-  @override
-  String get companionMemoryUsageEmpty => 'No usage recorded yet';
-
-  @override
-  String get companionMemoryHostUnsupported => 'This host is too old for her memories—update the host to enable them.';
-
-  @override
-  String get companionMemoryPostponedDone => 'Okay, let\'s pick it up once you have a new time.';
-
-  @override
-  String get companionTasksTitle => 'Errands';
-
-  @override
-  String get companionTasksEmpty => 'You haven\'t asked me to do anything yet.';
-
-  @override
-  String get companionTasksEarlier => 'Earlier errands';
-
-  @override
-  String get companionTaskMissing => 'I can\'t find this one anymore.';
-
-  @override
-  String get companionTaskChanged => 'This was changed later. I\'m going with the latest.';
-
-  @override
-  String get companionReminderEdit => 'Change reminder';
-
-  @override
-  String get companionReminderCancel => 'Don\'t remind me';
-
-  @override
-  String get companionReminderText => 'Remind you about';
-
-  @override
-  String get companionReminderWhen => 'Date and time';
-
-  @override
-  String get companionReminderWhenHint => 'Like 2026-11-21 08:00';
-
-  @override
-  String get companionReminderZone => 'Time zone';
-
-  @override
-  String get companionReminderZoneHint => 'Like Asia/Shanghai or +08:00';
-
-  @override
-  String get companionReminderQueued => 'Okay, I\'ve saved the reminder request. I haven\'t confirmed it\'s set.';
-
-  @override
-  String get companionReminderDone => 'All set. I\'ll ping you on time.';
-
-  @override
-  String get companionReminderUnknown => 'I\'m not sure this one got set. Mind checking your system alarms?';
-
-  @override
-  String get companionReminderFailed => 'Sorry, I couldn\'t set this one.';
-
-  @override
-  String get companionReminderCancelled => 'Okay, I won\'t remind you about this.';
-
-  @override
-  String get companionReminderTextMissing => 'What should I remind you about?';
-
-  @override
-  String get companionReminderDateMissing => 'Which day should I remind you?';
-
-  @override
-  String get companionReminderTimeMissing => 'What time that day?';
-
-  @override
-  String get companionReminderZoneMissing => 'Which time zone should I use?';
-
-  @override
-  String get companionReminderGap => 'That time gets skipped that day (daylight saving). Pick another time?';
-
-  @override
-  String get companionReminderOverlap => 'That time happens twice that day. Which one?';
-
-  @override
-  String get companionReminderFirst => 'The first one';
-
-  @override
-  String get companionReminderSecond => 'The second one';
-
-  @override
-  String get companionReminderNotificationsMissing =>
-      'Set! Turn on notifications in system settings so I can actually reach you.';
-
-  @override
-  String get companionReminderChannelMissing =>
-      'Set! Enable the Reminders notification channel in system settings so it can ring.';
-
-  @override
-  String get companionReminderGroupMissing =>
-      'Set! Enable the reminder notification group in system settings so it can ring.';
-
-  @override
-  String get companionReminderTimePassed => 'That time has already passed, so I didn\'t ring late.';
-
-  @override
-  String get companionReminderInvalidTime =>
-      'I didn\'t quite get that time. Tell me the date, time and time zone again?';
-
-  @override
-  String get companionReminderCancelUnknown =>
-      'Your request to cancel is saved. I haven\'t confirmed that this reminder has been removed.';
-
-  @override
-  String get companionReminderWhich => 'Which one do you mean? Tap it in Errands.';
-
-  @override
-  String get companionReminderSyntax => 'Tell me when, like “Remind me tomorrow at 08:00 to bring my ID”.';
-
-  @override
-  String get companionReminderSaveFailed => 'That didn\'t save. What you wrote is still here. Try again?';
-
-  @override
-  String get companionReminderSettings => 'Open system settings';
-
-  @override
-  String get companionReminderCheck => 'Refresh';
-
-  @override
-  String get companionReminderUnknownNotification => 'This reminder may have gone off already. I\'m not sure.';
-
-  @override
-  String companionReminderUnhandled(String text) {
-    return 'I can\'t help with this part yet: $text';
-  }
-
-  @override
-  String companionReminderCancelSource(String text) {
-    return 'Cancel the reminder to $text';
-  }
-
-  @override
-  String get companionReminderNotHere => 'This one wasn\'t set on this phone, so I can\'t change or cancel it here.';
-
-  @override
-  String get companionReminderPlatformUnavailable =>
-      'I can\'t see your phone\'s reminders right now. Check back in a bit?';
-
-  @override
-  String get companionReminderPastRegistration => 'It was set up before.';
-
-  @override
-  String get companionLookupAccepted => 'Okay, I\'ll look it up and leave what I find in Errands.';
-
-  @override
-  String get companionLookupSyntax => 'Which museum or library, and which day? Tell me its full name and the date.';
-
-  @override
-  String get companionLookupDateMissing => 'Which day should I check? Give me a specific date.';
-
-  @override
-  String get companionLookupZoneMissing => 'What time zone is it in? Tell me the date and time zone together.';
-
-  @override
-  String get companionLookupWhich => 'Which lookup should I drop? Tap it in Errands.';
-
-  @override
-  String get companionLookupQueued => 'I\'m looking it up. One moment.';
-
-  @override
-  String get companionLookupDone => 'Found it. Where I read it is below.';
-
-  @override
-  String get companionLookupPartial => 'I found some of it, but I still can\'t say for sure about that day.';
-
-  @override
-  String get companionLookupFailed => 'I couldn\'t find anything solid this time, so I can\'t say.';
-
-  @override
-  String get companionLookupUnknown => 'I didn\'t get a clear answer this time. I won\'t look it up again for now.';
-
-  @override
-  String get companionLookupCancelled => 'Okay, I won\'t look it up.';
-
-  @override
-  String get companionLookupCancelUnknown =>
-      'Your request to stop is saved. I haven\'t confirmed that the original lookup has stopped.';
-
-  @override
-  String get companionLookupUnavailable => 'I can\'t reach anywhere to look this up right now, so no answer yet.';
-
-  @override
-  String get companionLookupDeadline => 'The time we agreed on has passed, so I stopped here.';
-
-  @override
-  String get companionLookupInputLimit => 'There\'s too much to read at once, so here\'s where I looked.';
-
-  @override
-  String get companionLookupQueryLong => 'That name is a bit long. Is there a shorter name I won\'t mix up?';
-
-  @override
-  String get companionLookupAnswerIncomplete =>
-      'I found the pages but haven\'t pieced it together yet. Here\'s where I looked.';
-
-  @override
-  String get companionLookupNotHere => 'This wasn\'t looked up on this phone, so I can only show you what I found.';
-
-  @override
-  String get companionLookupSources => 'Where I looked';
-
-  @override
-  String get companionLookupSearchOnly => 'Only saw the search snippet; didn\'t open the page';
-
-  @override
-  String get companionLookupNoTitle => 'No title';
-
-  @override
-  String get companionLookupCancel => 'Don\'t look it up';
-
-  @override
-  String get companionLookupSaveFailed => 'That didn\'t go through. Try again in a bit?';
-
-  @override
-  String companionLookupCancelSource(String name) {
-    return 'Cancel the lookup for $name';
-  }
-
-  @override
-  String companionLookupObservedAt(String time) {
-    return 'Read at $time';
-  }
-
-  @override
-  String companionLookupViewSources(String name) {
-    return 'See where I looked · $name';
-  }
-
-  @override
-  String get companionNotesTitle => 'Turn notes into a to-do list';
-
-  @override
-  String get companionNotesView => 'Take a look';
-
-  @override
-  String get companionNotesSyntax =>
-      'Which day’s notes should I tidy, and keep going if you leave? Pick the folder next.';
-
-  @override
-  String get companionNotesDateMissing => 'The date, time zone or deadline isn\'t clear yet. Tell me again?';
-
-  @override
-  String get companionNotesConnect => 'Connect the computer with your notes first, then pick the folder.';
-
-  @override
-  String get companionNotesOriginalHost =>
-      'This lives on the computer you used before. Connect to it and I\'ll pick it back up.';
-
-  @override
-  String get companionNotesUnavailable => 'This computer can\'t take this on right now.';
-
-  @override
-  String get companionNotesNoDirectory => 'No folder picked yet, so I haven\'t started.';
-
-  @override
-  String get companionNotesChooseDirectory => 'Pick the notes folder';
-
-  @override
-  String get companionNotesChooseOutput => 'Pick where to save it';
-
-  @override
-  String get companionNotesKeepDirectory => 'Same notes folder';
-
-  @override
-  String get companionNotesKeepOutput => 'Same save folder';
-
-  @override
-  String get companionNotesWhich => 'Which one should I drop? Tap it in Errands.';
-
-  @override
-  String get companionNotesQueued => 'Got it. Waiting for the computer to pick it up.';
-
-  @override
-  String get companionNotesRunning => 'The computer has accepted this task. The result isn\'t ready yet.';
-
-  @override
-  String get companionNotesDone => 'Done. The to-do list is saved as a new file. Tap to read it.';
-
-  @override
-  String get companionNotesPartial => 'It stopped partway. You can look at what’s there so far.';
-
-  @override
-  String get companionNotesFailed => 'This one didn\'t work out.';
-
-  @override
-  String get companionNotesWaiting => 'This can\'t continue yet. The request is still here.';
-
-  @override
-  String get companionNotesUnknown => 'I\'m not sure what\'s happening on the computer right now.';
-
-  @override
-  String get companionNotesCancelUnknown =>
-      'Your request to stop is saved, but I haven\'t confirmed that the computer has stopped. Files it already wrote will stay.';
-
-  @override
-  String get companionNotesCancelled => 'Okay, I\'ve stopped. Files already written are still there.';
-
-  @override
-  String get companionNotesPauseUnavailable =>
-      'I paused because I can’t tell if you’ve left yet. Want me to keep going in the background instead?';
-
-  @override
-  String get companionNotesOpportunityLost =>
-      'Missed the computer while it was offline, and you asked not to wait. Say the word if you still want it.';
-
-  @override
-  String get companionNotesDeadline => 'The deadline we agreed on has passed, so I won\'t keep going.';
-
-  @override
-  String get companionNotesOriginalPending => 'The computer got your change. Give it a moment to catch up.';
-
-  @override
-  String get companionNotesSaveFailed => 'That didn\'t go through. It\'s still here. Try again in a bit?';
-
-  @override
-  String get companionNotesModifiedDay =>
-      'I’ll turn that day’s edited Markdown/text notes into a to-do page without touching the originals.';
-
-  @override
-  String get companionNotesNoInputs => 'No notes in this folder changed that day, so there\'s no to-do list.';
-
-  @override
-  String get companionNotesOutputExists => 'A file with that name already exists, so I left it alone. Pick a new name.';
-
-  @override
-  String get companionNotesFileCountLimit =>
-      'More than 20 notes match. That’s a lot. Try a smaller folder, or split it up?';
-
-  @override
-  String get companionNotesFileSizeLimit =>
-      'One note is over 64 KiB, too long for me. Narrow it down; I\'d rather not read just half.';
-
-  @override
-  String get companionNotesTotalSizeLimit => 'These notes add up to more than 256 KiB. Narrow it down, or split it up?';
-
-  @override
-  String get companionNotesModelLimit =>
-      'That\'s more than I can read at once. Narrow it down; I\'d rather not read just half.';
-
-  @override
-  String get companionNotesPause => 'Stop when I leave';
-
-  @override
-  String get companionNotesForegroundStart => 'Continue here';
-
-  @override
-  String get companionNotesForegroundReady =>
-      'The computer works while you’re here and pauses when you leave; we’ll check in when you’re back.';
-
-  @override
-  String get companionNotesForegroundUnknown => 'I haven\'t confirmed the computer\'s progress yet. Refresh to check.';
-
-  @override
-  String get companionNotesContinue => 'Keep going after I leave';
-
-  @override
-  String get companionNotesAllowQueue => 'If the computer is offline, wait for it';
-
-  @override
-  String get companionNotesNoQueue => 'If the computer is offline, don\'t wait';
-
-  @override
-  String get companionNotesApproval => 'The computer needs your okay to keep going.';
-
-  @override
-  String get companionNotesOpenFile => 'Read the to-do list';
-
-  @override
-  String get companionNotesFileMissing => 'I can\'t find this file anymore, and I didn\'t remake it.';
-
-  @override
-  String get companionNotesFileChanged => 'This file was changed later; it\'s not what I wrote anymore.';
-
-  @override
-  String get companionNotesFileUnknown => 'I can\'t open this file right now.';
-
-  @override
-  String get companionNotesCancel => 'Don\'t do it';
-
-  @override
-  String get companionNotesEdit => 'Change it';
-
-  @override
-  String get companionNotesDate => 'Which day’s notes';
-
-  @override
-  String get companionNotesFilename => 'New file name (.md or .txt)';
-
-  @override
-  String get companionNotesDeadlineField => 'New deadline (leave blank to keep it)';
-
-  @override
-  String get companionNotesClearDeadline => 'No deadline';
-
-  @override
-  String get companionNotesKeepDeadline => 'Same deadline';
-
-  @override
-  String companionNotesSourceDirectory(String path) {
-    return 'Notes in: $path';
-  }
-
-  @override
-  String companionNotesOutputDirectory(String path) {
-    return 'Saved to: $path';
-  }
-
-  @override
-  String companionNotesDue(String time) {
-    return 'Done by $time';
-  }
-
-  @override
-  String companionNotesCancelSource(String name) {
-    return 'Cancel the notes task for “$name”';
-  }
-
-  @override
-  String companionNotesAmendSource(
-    String date,
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-    String output,
-  ) {
-    return 'Change the notes task: notes from $date, save as “$name”, deadline: $deadline; $afterExit; $queue; $source; $output.';
-  }
-
-  @override
-  String get companionNotesRetry => 'Let the computer keep going';
-
-  @override
-  String get companionNotesSubmitSaved => 'Hand it to the computer now';
-
-  @override
-  String get companionNotesResendOriginal => 'Hand it to the computer again';
-
-  @override
-  String get companionNotesResendCancel => 'Tell the computer to stop again';
-
-  @override
-  String get companionNotesResendAmend => 'Send the change to the computer again';
-
-  @override
-  String get companionMapChoose => 'Which map app would you like to use?';
-
-  @override
-  String get companionMapSystemChoice => 'Let me choose in the system';
-
-  @override
-  String get companionMapDone => 'The address was handed to the map app.';
-
-  @override
-  String get companionMapUnknown => 'Not sure if the map opened—won’t launch it again automatically.';
-
-  @override
-  String get companionMapCancelled => 'Cancelled (if the map already opened, it stays open).';
-
-  @override
-  String get companionMapUnavailable => 'Maps are unavailable right now. You can still copy the address.';
-
-  @override
-  String get companionMapNotHere => 'Earlier record—copy the address or open it again anytime.';
-
-  @override
-  String get companionMapFailed => 'The map did not open. The address is here to copy.';
-
-  @override
-  String get companionMapChoiceWaiting => 'The app chooser opened; not sure which map got the address yet.';
-
-  @override
-  String get companionMapWaiting => 'The map has not opened this time. The address is saved.';
-
-  @override
-  String get companionMapQueued => 'The address is saved. The map has not opened yet.';
-
-  @override
-  String get companionMapSyntax =>
-      'Give one full address, e.g. Open in Maps “18 Baker Street” (pick one if there are several).';
-
-  @override
-  String get companionMapWhich => 'Which address? Pick it in Errands.';
-
-  @override
-  String get companionMapNoTarget => 'No map was selected, so nothing has opened.';
-
-  @override
-  String get companionMapSaveFailed => 'I could not confirm whether the map opened. I will not retry automatically.';
-
-  @override
-  String companionMapTarget(String label) {
-    return 'Selected map: $label';
-  }
-
-  @override
-  String get companionMapCopy => 'Copy original address';
-
-  @override
-  String get companionMapView => 'View address';
-
-  @override
-  String get companionMapReopen => 'Open again';
-
-  @override
-  String get companionMapCancel => 'Cancel this opening';
-
-  @override
-  String get companionMapReopenSource => 'Open this address in a map again';
-
-  @override
-  String get companionMapCancelSource => 'Cancel opening this address in a map';
-
-  @override
-  String get companionFindTitle => 'Find drafts';
-
-  @override
-  String get companionFindSyntax =>
-      'Tell me which folder (top level only), the edit date, whether to run after you leave, and any deadline.';
-
-  @override
-  String get companionFindWhich => 'Which search would you like to stop? You can select it in your tasks.';
-
-  @override
-  String get companionFindConnect =>
-      'No folder has been selected on this computer yet. Connect to it and choose one first.';
-
-  @override
-  String get companionFindSavedDirectory => 'Choose a folder you used before';
-
-  @override
-  String get companionFindSeven => 'Did you mean seven in the morning or evening?';
-
-  @override
-  String get companionFindMorningSeven => '07:00 in the morning';
-
-  @override
-  String get companionFindEveningSeven => '19:00 in the evening';
-
-  @override
-  String get companionFindDeadlineMissing => 'The deadline is not settled yet, so this search has not started.';
-
-  @override
-  String companionFindChooseDirectory(String name) {
-    return 'Choose the “$name” folder';
-  }
-
-  @override
-  String get companionFindChooseAgain => 'Choose another folder';
-
-  @override
-  String get companionFindKeepDirectory => 'Keep the same folder';
-
-  @override
-  String get companionFindUnavailable => 'This computer cannot find and open your drafts yet.';
-
-  @override
-  String get companionFindNoDirectory => 'No folder has been selected, so this search has not started.';
-
-  @override
-  String get companionFindDone => 'The search is finished. The results are below.';
-
-  @override
-  String get companionFindPartial =>
-      'I could not finish the whole search. Found drafts and unfinished areas are listed below.';
-
-  @override
-  String get companionFindFailed => 'This search could not finish. The earlier record is still here.';
-
-  @override
-  String get companionFindWaiting => 'The search cannot continue yet. You can check again later.';
-
-  @override
-  String get companionFindCancelled => 'The search has stopped. The earlier results are still here.';
-
-  @override
-  String get companionFindCancelUnknown =>
-      'Your request to stop is saved, but I have not confirmed that the computer stopped. Earlier results remain.';
-
-  @override
-  String get companionFindCancel => 'Stop searching';
-
-  @override
-  String get companionFindCancelSource => 'Cancel this draft search';
-
-  @override
-  String companionFindAmendSource(
-    String date,
-    String formats,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-  ) {
-    return 'Change this search: only $formats files modified on $date at this level. Deadline: $deadline; $afterExit; $queue; $source.';
-  }
-
-  @override
-  String get companionFindDate => 'Draft modification date';
-
-  @override
-  String companionFindScope(String formats) {
-    return 'Only $formats files modified on this day at this level. Originals stay unchanged.';
-  }
-
-  @override
-  String companionFindSourceDirectory(String path) {
-    return 'Search folder: $path';
-  }
-
-  @override
-  String get companionFindReport => 'Drafts found this time';
-
-  @override
-  String get companionFindPreviousReport => 'Earlier search results';
-
-  @override
-  String companionFindCoverage(String entries, String supported, String matches) {
-    return 'Checked $entries entries, including $supported in the selected formats, and found $matches drafts matching the date.';
-  }
-
-  @override
-  String get companionFindEnumerationComplete =>
-      'Finished scanning file names at this level (files added mid-search may not appear).';
-
-  @override
-  String get companionFindEnumerationPartial => 'Some areas have not been searched completely.';
-
-  @override
-  String get companionFindEntryLimit =>
-      'This search checks up to 200 entries. The remaining entries have not been checked.';
-
-  @override
-  String get companionFindCandidateLimit => 'More than 20 drafts match the date. The first 20 are listed here.';
-
-  @override
-  String get companionFindEmpty => 'No draft in the selected formats and date was found in the area searched.';
-
-  @override
-  String companionFindGap(String name) {
-    return 'This item still needs checking: $name';
-  }
-
-  @override
-  String companionFindModified(String time) {
-    return 'Modified: $time';
-  }
-
-  @override
-  String get companionFindWasOpenable =>
-      'This draft opened at the time. Opening it now will check whether it has changed.';
-
-  @override
-  String get companionFindWasUnreadable => 'This draft could not be read at the time.';
-
-  @override
-  String get companionFindOpenSource => 'Open this original';
-
-  @override
-  String get companionFindSourceOffline => 'The list is still here. Connect to the original computer to open a draft.';
-
-  @override
-  String get companionFindSourceMissing => 'This draft can no longer be found. The earlier search list is still here.';
-
-  @override
-  String get companionFindSourceChanged =>
-      'This draft has been replaced or modified. I cannot confirm it is still the same draft.';
-
-  @override
-  String get companionFindSourceUnreadable =>
-      'This draft could not be opened in full. It has not been replaced with a different file.';
-
-  @override
-  String get companionFindSourceUnknown =>
-      'This draft cannot be opened right now. Connect to the original computer and try again.';
-
-  @override
-  String get companionFindDeadline => 'Deadline passed—no new search will start, and existing results stay.';
-
-  @override
-  String get companionFindOriginalPending =>
-      'The computer received the changes and still needs to confirm the original search.';
-
-  @override
-  String get companionFindUnknown =>
-      'I have not confirmed whether the computer received this search or how far it got.';
-
-  @override
-  String get companionCompareTitle => 'Compare two drafts';
-
-  @override
-  String get companionCompareA => 'A · earlier draft';
-
-  @override
-  String get companionCompareB => 'B · later draft';
-
-  @override
-  String get companionCompareSyntax =>
-      'Pick A (older) and B (newer), plus whether to wait for the computer, continue after leaving, and any deadline.';
-
-  @override
-  String get companionCompareWhich => 'Which comparison should stop? Open that task and choose Stop.';
-
-  @override
-  String get companionCompareDeadlineMissing =>
-      'The deadline is not clear yet. Please specify the date, time, and time zone.';
-
-  @override
-  String get companionCompareUnavailable => 'This computer cannot compare two drafts yet.';
-
-  @override
-  String get companionCompareConnect =>
-      'Connect the original computer to pick A and B first (no cached picks offline yet).';
-
-  @override
-  String get companionCompareAmbiguousFile =>
-      'More than one selected draft has this name. Connect to the original computer to choose it again.';
-
-  @override
-  String get companionCompareNoInputs =>
-      'Both original drafts have not been selected, so this comparison has not started.';
-
-  @override
-  String get companionCompareOriginalHost =>
-      'The agreement and any existing result are kept. Connect the original computer to check again.';
-
-  @override
-  String get companionCompareSaveFailed =>
-      'The comparison could not be confirmed yet. Please check this task again later.';
-
-  @override
-  String companionCompareSaved(String side) {
-    return 'Choose a previously selected $side';
-  }
-
-  @override
-  String companionCompareChooseDirectory(String side) {
-    return 'Choose the folder containing $side';
-  }
-
-  @override
-  String companionCompareFilename(String side) {
-    return 'Enter the file name for $side';
-  }
-
-  @override
-  String get companionCompareFileLimit =>
-      'Enter the exact filename in that folder (Markdown/txt, ≤64 KiB each). Originals are never edited.';
-
-  @override
-  String get companionCompareFilenameMissing => 'Enter a file name.';
-
-  @override
-  String get companionCompareQueued => 'Both drafts are saved, waiting for the computer.';
-
-  @override
-  String get companionCompareRunning => 'The computer has accepted this task. The comparison isn\'t ready yet.';
-
-  @override
-  String get companionCompareDone => 'The comparison of the two drafts is ready.';
-
-  @override
-  String get companionComparePartial =>
-      'This comparison is only partly complete. Verified changes and remaining gaps are shown below.';
-
-  @override
-  String get companionCompareCancelled => 'Further comparison has stopped. Any previous comparison is kept.';
-
-  @override
-  String get companionCompareCancelUnknown =>
-      'The stop request is saved, but the computer has not confirmed it yet. Existing results are kept.';
-
-  @override
-  String get companionCompareWaiting =>
-      'This comparison cannot continue yet. The original selections and agreement are kept.';
-
-  @override
-  String get companionCompareUnknown =>
-      'The computer’s progress is not clear yet. The comparison will not automatically restart.';
-
-  @override
-  String get companionCompareFailed =>
-      'The comparison could not be completed. This task did not edit the original files.';
-
-  @override
-  String get companionCompareDeadline =>
-      'The original deadline has passed. This comparison will not be moved to a later time.';
-
-  @override
-  String get companionCompareOriginalPending =>
-      'The change is saved, but the original comparison agreement still needs to be delivered.';
-
-  @override
-  String get companionCompareReport => 'This comparison';
-
-  @override
-  String get companionCompareUnfinishedReport => 'An unfinished comparison';
-
-  @override
-  String get companionComparePreviousReport => 'Previous comparison';
-
-  @override
-  String get companionCompareUnread => 'This draft has not been read completely.';
-
-  @override
-  String get companionCompareChanged =>
-      'This draft was read, but its original version could not be confirmed when the result was prepared.';
-
-  @override
-  String get companionCompareIncomplete => 'Some parts are still unfinished. The verified text changes are kept.';
-
-  @override
-  String get companionCompareIdentical => 'The two drafts read for this comparison contain no text changes.';
-
-  @override
-  String companionCompareCoverage(String total, String shown) {
-    return 'This comparison found $total groups of text changes and shows $shown of them.';
-  }
-
-  @override
-  String get companionCompareSourceOrder => 'Verified changes in document order (rehearsal priorities not ranked yet).';
-
-  @override
-  String companionCompareDifference(String number) {
-    return 'Text change $number';
-  }
-
-  @override
-  String get companionCompareNoExcerpt => 'There is no short source excerpt to show on this side.';
-
-  @override
-  String get companionCompareSuggestions => 'Rehearsal suggestions';
-
-  @override
-  String companionComparePractice(String number, String practice) {
-    return 'Change $number: $practice';
-  }
-
-  @override
-  String get companionCompareSuggestionsUnknown =>
-      'Rehearsal suggestions are still unconfirmed. Verified text changes are kept.';
-
-  @override
-  String get companionCompareSuggestionsMissing =>
-      'Rehearsal suggestions are not ready. Verified text changes are kept.';
-
-  @override
-  String companionCompareParagraph(String range) {
-    return 'Paragraph $range';
-  }
-
-  @override
-  String companionCompareBetween(String before, String after) {
-    return 'Between paragraphs $before and $after';
-  }
-
-  @override
-  String companionCompareAfter(String number) {
-    return 'After paragraph $number';
-  }
-
-  @override
-  String companionCompareBefore(String number) {
-    return 'Before paragraph $number';
-  }
-
-  @override
-  String companionCompareLines(String range) {
-    return 'Near line $range';
-  }
-
-  @override
-  String get companionCompareCancel => 'Stop comparing';
-
-  @override
-  String get companionCompareCancelSource => 'Cancel this comparison and keep any result already returned.';
-
-  @override
-  String companionCompareAmendSource(String deadline, String exit, String queue, String inputs) {
-    return 'Change this comparison: $deadline; $exit; $queue; $inputs. Leave both original files unchanged.';
-  }
-
-  @override
-  String get companionCompareChooseAgain => 'Choose A and B again';
-
-  @override
-  String get companionCompareKeepInputs => 'Keep the originally selected A and B';
-
-  @override
-  String get companionCompareNewDeadline => 'Uses your current local time zone; leave blank to keep the old deadline.';
-
-  @override
-  String get companionReceiptTitle => 'Receipt table';
-
-  @override
-  String get companionReceiptSyntax =>
-      'Tell me the four receipts, new workbook name, and whether to continue after you leave. I never overwrite existing files.';
-
-  @override
-  String get companionReceiptUnavailable => 'This computer cannot prepare this receipt table yet.';
-
-  @override
-  String get companionReceiptConnect =>
-      'Reconnect the original computer to pick all four receipts and the output folder—I won’t guess them.';
-
-  @override
-  String get companionReceiptWhich => 'Which table should stop? Open that task and cancel it there.';
-
-  @override
-  String get companionReceiptSaveFailed =>
-      'This request has not been handed over successfully. Your words are kept for another try.';
-
-  @override
-  String get companionReceiptOriginalHost => 'Reconnect the original computer to continue or check the result.';
-
-  @override
-  String get companionReceiptNoInputs =>
-      'The four receipts and output folder have not all been chosen. Nothing will be handed over yet.';
-
-  @override
-  String companionReceiptInput(String index) {
-    return 'Receipt $index';
-  }
-
-  @override
-  String companionReceiptSavedInput(String index) {
-    return 'Choose a previously selected receipt for position $index';
-  }
-
-  @override
-  String companionReceiptChooseDirectory(String index) {
-    return 'Which folder contains receipt $index?';
-  }
-
-  @override
-  String companionReceiptFilename(String index) {
-    return 'Filename of receipt $index';
-  }
-
-  @override
-  String companionReceiptFormats(String formats) {
-    return 'Reads $formats up to 4 MiB each. Enter a filename inside the chosen folder.';
-  }
-
-  @override
-  String get companionReceiptSavedOutput => 'Which previously selected folder should hold the new workbook?';
-
-  @override
-  String get companionReceiptQueued => 'Saved on the phone; not yet handed to the computer.';
-
-  @override
-  String get companionReceiptRunning => 'The computer accepted the request; no workbook is ready yet.';
-
-  @override
-  String get companionReceiptDone => 'The new workbook is ready and the requested fields are verified.';
-
-  @override
-  String get companionReceiptPartial => 'The new workbook is ready, with the unverified fields noted in it.';
-
-  @override
-  String get companionReceiptCancelled => 'No further work will be done. Any workbook already written remains.';
-
-  @override
-  String get companionReceiptFailed =>
-      'No new workbook could be delivered. The observations already made are kept below.';
-
-  @override
-  String get companionReceiptWaiting => 'This task is waiting for what it needs; the workbook is not ready.';
-
-  @override
-  String get companionReceiptUnknown =>
-      'It is not yet clear whether the workbook was written. Check the original task before making another.';
-
-  @override
-  String get companionReceiptCancelUnknown =>
-      'Stop request saved; still checking with the computer whether a workbook was already written.';
-
-  @override
-  String get companionReceiptNoFields =>
-      'No verified fields found across the four receipts, so no empty workbook was created.';
-
-  @override
-  String get companionReceiptOutputExists => 'That filename already exists—didn’t overwrite it. Give me a new name.';
-
-  @override
-  String get companionReceiptDeadline => 'Deadline passed—no new work will start, and earlier results stay visible.';
-
-  @override
-  String get companionReceiptOriginalPending =>
-      'The computer has not received the complete original request and will not start the workbook yet.';
-
-  @override
-  String get companionReceiptReport => 'Receipt fields observed';
-
-  @override
-  String get companionReceiptPreviousReport => 'Earlier receipt observations';
-
-  @override
-  String companionReceiptCoverage(String count) {
-    return 'In this result, $count of the four receipts have verified fields.';
-  }
-
-  @override
-  String get companionReceiptImageScope =>
-      'Read the PDF text layer only; dates or fields inside images remain unverified.';
-
-  @override
-  String get companionReceiptUnread => 'This original has not been read completely.';
-
-  @override
-  String get companionReceiptParseFailed => 'Text could not be fully extracted from this original.';
-
-  @override
-  String get companionReceiptChanged => 'Couldn’t verify it’s still the original file, so this row stays unverified.';
-
-  @override
-  String get companionReceiptDate => 'Date';
-
-  @override
-  String get companionReceiptItem => 'Item';
-
-  @override
-  String get companionReceiptAmount => 'Amount';
-
-  @override
-  String companionReceiptUnverified(String reason) {
-    return 'Unverified: $reason';
-  }
-
-  @override
-  String get companionReceiptFieldUnknown => 'the original text does not establish this field';
-
-  @override
-  String companionReceiptSourcePosition(String from, String to) {
-    return 'Lines $from–$to';
-  }
-
-  @override
-  String companionReceiptPdfPosition(String page, String from, String to) {
-    return 'Page $page, extracted text lines $from–$to';
-  }
-
-  @override
-  String companionReceiptOpenWorkbook(String name) {
-    return 'Open $name';
-  }
-
-  @override
-  String get companionReceiptOpenFailed =>
-      'Can’t open that workbook right now. Its record is kept and it won’t be recreated automatically.';
-
-  @override
-  String get companionReceiptChooseAgain => 'Choose the four receipts again';
-
-  @override
-  String get companionReceiptKeepInputs => 'Keep the same four receipts';
-
-  @override
-  String get companionReceiptOutputName => 'New workbook filename (.xlsx)';
-
-  @override
-  String get companionReceiptCancelSource =>
-      'Cancel this receipt task; stop unfinished work and keep any workbook already written.';
-
-  @override
-  String companionReceiptAmendSource(
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String inputs,
-    String output,
-  ) {
-    return 'Amend this receipt task to create $name; deadline: $deadline; after leaving: $afterExit; wait for computer: $queue; originals: $inputs; output folder: $output.';
-  }
-
-  @override
-  String get companionReceiptNoText => 'No usable text layer was read. Fields in images remain unverified.';
-
-  @override
-  String get companionReceiptPassword => 'The original requires a password and could not be read.';
-
-  @override
-  String get companionReceiptPdfUnavailable => 'This computer cannot extract PDF text yet.';
-
-  @override
-  String get companionReceiptLimit => 'The file exceeds this task’s size, page, or text limit.';
-
-  @override
-  String get companionReceiptDateUnknown => 'A complete date could not be verified, or the date is ambiguous.';
-
-  @override
-  String get companionReceiptItemUnknown => 'A clear item description could not be verified.';
-
-  @override
-  String get companionReceiptAmountUnknown => 'The amount or currency could not be confirmed.';
-
-  @override
-  String get companionReceiptKeepOutput => 'Keep the original output folder';
-
-  @override
-  String get companionReceiptPriorResult =>
-      'The workbook from the earlier agreement was found; the new agreement has not been completed.';
-
-  @override
-  String get companionLegacyConversation => 'Earlier conversation (character not recorded)';
-
-  @override
-  String get companionScreen => 'Watch the screen with me';
-
-  @override
-  String get companionScreenHint =>
-      'She watches along and chimes in when something catches her eye. Screenshots and screen text aren’t saved.';
-
-  @override
-  String get companionScreenSwitch => 'Let her watch with you';
-
-  @override
-  String get companionScreenNeedsAccess =>
-      'Turn on phone control\'s accessibility service first, or let her record the screen';
-
-  @override
-  String get companionScreenAllowProjection => 'Allow screen recording';
-
-  @override
-  String get companionScreenOpenAccessibility => 'Turn on accessibility (recommended)';
-
-  @override
-  String get companionScreenOpenAccessibilityHint => 'Reads the screen better and can see pictures';
-
-  @override
-  String companionScreenMuted(String time) {
-    return 'Quiet until $time';
-  }
-
-  @override
-  String get companionScreenUnmute => 'Resume now';
-
-  @override
-  String get companionScreenStatusOff => 'Off';
-
-  @override
-  String companionScreenStatusWatching(String frequency) {
-    return 'Watching · $frequency';
-  }
-
-  @override
-  String get companionScreenStatusBlind => 'Can’t see the screen — tap to allow';
-
-  @override
-  String get companionScreenStatusAway => 'Turn on “Stay with me” first';
-
-  @override
-  String get companionScreenVision => 'Look at pictures too';
-
-  @override
-  String get companionScreenVisionHint =>
-      'Sends the picture, not just the text, to a model that can see images, with your last few messages so she can follow along. Checked for private content on the phone first; never saved.';
-
-  @override
-  String get companionScreenVisionTextOnly =>
-      'Text-only with this capture mode; images need accessibility capture plus on-device OCR.';
-
-  @override
-  String get companionScreenVisionModel => 'Model for screen images';
-
-  @override
-  String get companionScreenMemory => 'Remember what you watch together';
-
-  @override
-  String get companionScreenMemoryHint =>
-      'What you saw together, what she said and how you answered become shared memories and her diary';
-
-  @override
-  String get companionScreenMemoryNotSaved => 'This choice was not saved and may go back after a restart';
-
-  @override
-  String get companionScreenVisionChoose => 'Choose a model that accepts images';
-
-  @override
-  String get companionScreenVisionAvailable =>
-      'This model supports images—sent only when on-device OCR is on, never saved.';
-
-  @override
-  String get companionScreenVisionChecking => 'Checking the selected model; text only for now';
-
-  @override
-  String get companionScreenVisionUnavailable =>
-      'This connection or model can\'t take images, so screen watching uses text';
-
-  @override
-  String get companionScreenFrequency => 'How often she speaks';
-
-  @override
-  String get companionScreenQuiet => 'Quiet';
-
-  @override
-  String get companionScreenQuietHint => 'Rarely, only when it matters';
-
-  @override
-  String get companionScreenNormal => 'Normal';
-
-  @override
-  String get companionScreenNormalHint => 'A word when something catches her eye';
-
-  @override
-  String get companionScreenChatty => 'Chatty';
-
-  @override
-  String get companionScreenChattyHint => 'Talks with you more often';
-
-  @override
-  String get companionScreenLive => 'Live';
-
-  @override
-  String get companionScreenLiveHint => 'Keeps watching and can speak several times a minute; costs the most';
-
-  @override
-  String get companionScreenPerHour => 'Most lines an hour';
-
-  @override
-  String get companionScreenPerHourNone => 'No limit';
-
-  @override
-  String companionScreenPerHourCount(int count) {
-    return '$count';
-  }
-
-  @override
-  String get companionScreenUsageAccess => 'Let her know which app you\'re using';
-
-  @override
-  String get companionScreenUsageAccessHint => 'Screen recording needs this to tell which app you’re in';
-
-  @override
-  String companionScreenCost(String amount) {
-    return 'About ¥$amount today';
-  }
-
-  @override
-  String companionScreenCostAtLeast(String amount) {
-    return 'At least ¥$amount today';
-  }
-
-  @override
-  String get companionNotices => 'She keeps an eye on your notifications';
-
-  @override
-  String get companionNoticesHint =>
-      'When an app you pick gets a notification, she takes a look and only speaks up if it matters';
-
-  @override
-  String get companionNoticesNeedsAccess => 'One more step: let KH Go read notifications';
-
-  @override
-  String get companionNoticesAllow => 'Allow';
-
-  @override
-  String get companionNoticesApps => 'Apps she looks at';
-
-  @override
-  String get companionNoticesAppsEmpty => 'Once this is on, apps that send you notifications show up here';
-
-  @override
-  String companionNoticesAppCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count in the last 7 days',
-      one: '1 in the last 7 days',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get companionNoticesQuiet => 'No notifications lately';
-
-  @override
-  String companionNoticesToday(int received, int said) {
-    String _temp0 = intl.Intl.pluralLogic(said, locale: localeName, other: '$said times', one: 'once');
-    return '$received came in today · she spoke up $_temp0';
-  }
-
-  @override
-  String get companionNoticesFooter =>
-      'Sends notifications from selected apps only to her model. Raw text isn’t saved—only her brief notes (deletable in Memories), plus local counts, usage, and dedup markers. Paused while locked.';
-
-  @override
-  String get companionNoticesFailed => 'That didn\'t go through; try again';
-
-  @override
-  String get companionNoticeLevelOff => 'Off';
-
-  @override
-  String get companionNoticeLevelOffHint => 'She doesn\'t read this app\'s notifications';
-
-  @override
-  String get companionNoticeLevelGlance => 'Glance';
-
-  @override
-  String get companionNoticeLevelGlanceHint => 'Only to decide whether to tell you; forgotten right after';
-
-  @override
-  String get companionNoticeLevelRemember => 'Remember';
-
-  @override
-  String get companionNoticeLevelRememberHint => 'News worth keeping, she notes down';
-
-  @override
-  String get companionMemoryAll => 'All';
-
-  @override
-  String get companionMemoryFromNotices => 'From notifications';
-
-  @override
-  String get companionMemoryNoticesClear => 'Clear all';
-
-  @override
-  String get companionMemoryNoticesClearTitle => 'Forget what she saw in notifications?';
-
-  @override
-  String get companionMemoryNoticesClearBody =>
-      'Every note she made from notifications is deleted, and the same things won\'t be noted again.';
-
-  @override
-  String get companionPanelCompany => 'Company';
-
-  @override
-  String get companionPanelHer => 'Her';
-
-  @override
-  String get companionPanelTalk => 'Conversation';
-
-  @override
-  String get companionPanelMore => 'More';
-
-  @override
-  String get companionDrawerHere => 'Always here';
-
-  @override
-  String get companionDrawerRoom => 'Companion room';
-
-  @override
-  String get companionTabRoom => 'Room';
-
-  @override
-  String get companionTabMemory => 'Memories';
-
-  @override
-  String get companionTabTasks => 'Errands';
-
-  @override
-  String get companionTabHer => 'Her';
-
-  @override
-  String companionDrawerReminderToday(String time) {
-    return 'Reminder at $time';
-  }
-
-  @override
-  String companionDrawerReminderTomorrow(String time) {
-    return 'Tomorrow $time';
-  }
-
-  @override
-  String companionDrawerReminderLater(String date) {
-    return 'Reminder $date';
-  }
-
-  @override
-  String companionRawEraseAsk(String quote) {
-    return 'Erase the original words too — “$quote”? It can\'t be undone.';
-  }
-
-  @override
-  String companionRawEraseAskMany(String quote, int count) {
-    return 'Erase the original words too — “$quote” and $count lines in all? It can\'t be undone.';
-  }
-
-  @override
-  String get companionRawEraseYes => 'Erase';
-
-  @override
-  String get companionRawEraseNo => 'Keep';
-
-  @override
-  String get companionRawErased => 'Done, the original words are gone too.';
-
-  @override
-  String get companionRawKept => 'Okay, the original words stay.';
-
-  @override
-  String get companionRawEraseGone => 'Too late this time; the original words are still here.';
-
-  @override
-  String get companionSetupWorkshop => 'Find one in the Workshop';
-
-  @override
-  String get companionRosterTitle => 'Companions';
-
-  @override
-  String get companionRosterHere => 'In the room';
-
-  @override
-  String get companionRosterAdd => 'Add a companion';
-
-  @override
-  String get companionRosterBring => 'Bring her into the room';
-
-  @override
-  String get companionRosterRemove => 'Remove from this phone';
-
-  @override
-  String companionRosterRemoveConfirm(String name) {
-    return 'Remove “$name” from this phone? Her files are deleted; memories and reminders stay.';
-  }
-
-  @override
-  String get companionMemoryPaused => 'She can’t save new memories on her own right now';
-
-  @override
-  String get companionMemoryPausedKey => 'Light mode needs a model key on this phone first';
-
-  @override
-  String get companionMemoryPausedModel => 'Her conversation has no model yet';
-
-  @override
-  String get companionMemoryPausedTools => 'This model can’t use memory tools—try another';
-
-  @override
-  String get companionMemoryPausedHost =>
-      'Can’t reach the host; once it’s back, she’ll catch up the next time you talk';
-
-  @override
-  String get companionFloatSetup => 'Open her room to finish setting her up.';
-
-  @override
-  String get companionFloatNotReady => 'She isn’t ready yet—open her room.';
-
-  @override
-  String get companionFloatCheckTurn => 'That didn’t go through—open her room to see this turn.';
-
-  @override
-  String get companionFloatFailed => 'This turn didn’t finish. Open her room to see where it stopped.';
-
-  @override
-  String get companionScreenVisionFailed =>
-      'Pictures failed a few times: a failed glance falls back to text, and pictures are tried again next time';
-
-  @override
-  String get companionAppearanceTitle => 'Room appearance';
-
-  @override
-  String get companionAppearanceSubtitle => 'Accent color, brightness, and backdrop';
-
-  @override
-  String get companionAppearanceTheme => 'Accent color';
-
-  @override
-  String get companionAppearanceFollowApp => 'Match app';
-
-  @override
-  String get companionAppearanceBrightness => 'Brightness';
-
-  @override
-  String get companionAppearanceBackdrop => 'Room backdrop';
-
-  @override
-  String get companionBackdropTheme => 'Ambient glow';
-
-  @override
-  String get companionBackdropWater => 'Ocean scene';
-
-  @override
-  String get companionBackdropScene => 'Curated scenes';
-
-  @override
-  String get companionBackdropImage => 'Custom image';
-
-  @override
-  String get companionSceneAurora => 'Aurora night';
-
-  @override
-  String get companionSceneSunset => 'Warm dusk';
-
-  @override
-  String get companionSceneForest => 'Misty pines';
-
-  @override
-  String get companionSceneSakura => 'Sakura moon';
-
-  @override
-  String get companionBackdropPickImage => 'Choose image';
-
-  @override
-  String get companionBackdropChangeImage => 'Change image';
-
-  @override
-  String get companionBackdropClearImage => 'Remove image';
-
-  @override
-  String get companionBackdropBlur => 'Backdrop blur';
-
-  @override
-  String get companionBackdropDim => 'Backdrop scrim';
-
-  @override
-  String get companionBackdropImageFailed => 'Couldn’t load that image. Try another file.';
-
-  @override
-  String get companionAppearanceReset => 'Reset defaults';
-
-  @override
-  String get companionSpeechPullHint => 'Pull down for history';
-
-  @override
-  String get companionBindSessionTitle => 'Bind existing chat';
-
-  @override
-  String get companionBindSessionHint => 'Switch back to an earlier companion chat on this host';
-
-  @override
-  String get companionBindSessionSheetHint => 'Shows earlier companion chats on this host, including archived ones.';
-
-  @override
-  String get companionBindSessionDisconnected => 'Not connected to a host right now. Connect first to pick a chat.';
-
-  @override
-  String get companionBindSessionLoading => 'Looking for companion chats…';
-
-  @override
-  String get companionBindSessionEmpty => 'No other companion chats are available to bind on this host.';
-
-  @override
-  String get companionBindSessionLoadFailed => 'Couldn’t load the host’s chats right now. Try again later.';
-
-  @override
-  String get companionBindSessionCurrent => 'Current';
-
-  @override
-  String get companionBindSessionArchived => 'Archived';
-
-  @override
-  String get companionBindSessionConfirmTitle => 'Bind this chat?';
-
-  @override
-  String companionBindSessionConfirmBody(String title) {
-    return 'Her room will switch to “$title” and archive the current room chat on the host. If you asked her to forget something earlier, anything already written in the older chat stays there.';
-  }
-
-  @override
-  String get companionBindSessionConfirmAction => 'Bind';
-
-  @override
-  String get companionBindSessionDone => 'Switched back to that chat.';
-
-  @override
-  String get companionBindSessionUnsupported =>
-      'This host engine is too old to rebind an existing chat. Update the host first.';
-
-  @override
-  String get companionBindSessionInUse => 'That chat is already bound to another companion.';
-
-  @override
-  String get companionBindSessionFailed => 'Couldn’t bind that chat. Try again later.';
-
-  @override
-  String get companionRememberCloser => 'You feel a little closer to them';
-
-  @override
-  String get companionRememberHug => 'They just hugged you';
-
-  @override
-  String get companionRememberTease => 'They just poked you again and again';
-
-  @override
-  String get companionRememberShake => 'They just shook the phone and made you dizzy';
-
-  @override
-  String get companionRememberPat => 'They just patted your head';
-
-  @override
-  String get companionRememberTail => 'They just touched your tail';
-
-  @override
-  String get companionRememberFace => 'They just poked your cheek';
-
-  @override
-  String get companionRememberInviteRest => 'You invited them to rest on the seaweed cushion with you, and they agreed';
-
-  @override
-  String get companionRememberSnack => 'They just gave you a snack';
-
-  @override
-  String get companionRememberPlay => 'They just played bubble ball with you';
-
-  @override
-  String get companionRememberRest => 'They just asked you to rest on the seaweed cushion';
-
-  @override
-  String get companionRememberRenamed => 'They just gave you a new name';
-
-  @override
-  String companionRememberRenamedName(String name) {
-    return 'They just gave you a new name: $name';
-  }
-
-  @override
-  String get companionVoicePresetXiaomi => 'Xiaomi MiMo';
-
-  @override
-  String get companionVoicePresetSiliconFlow => 'SiliconFlow';
-
-  @override
-  String get companionVoicePresetBailian => 'Alibaba Cloud Bailian';
-
-  @override
-  String get companionVoiceVoiceCandy => 'Candy';
-
-  @override
-  String get companionVoiceVoiceJasmine => 'Jasmine';
-
-  @override
-  String get companionVoiceVoiceSoda => 'Soda';
-
-  @override
-  String get companionVoiceVoiceBirch => 'Birch';
-
-  @override
-  String get companionVoiceStyleHint =>
-      'Speak in a natural, gentle, slightly playful young woman’s voice, like chatting with a friend.';
-
-  @override
-  String companionHiveLineDecide(String room, String question) {
-    return '“$room” needs you to decide: $question';
-  }
-
-  @override
-  String companionHiveLineChoose(String room, String question, String options) {
-    return '“$room” needs you to decide: $question ($options)';
-  }
-
-  @override
-  String companionHiveLineAllow(String room, String agent) {
-    return '$agent is waiting in “$room” for you to allow something. Have a look?';
-  }
-
-  @override
-  String companionHiveLineTrouble(String room, String agent, String reason) {
-    return '$agent can’t go on in “$room”: $reason';
-  }
-
-  @override
-  String companionHiveLineStuck(String room, String task) {
-    return '“$room” has stopped at “$task”. Shall I give them a nudge?';
-  }
-
-  @override
-  String companionHiveLinePaused(String room) {
-    return 'They went back and forth a lot in “$room” and stopped. Go on?';
-  }
-
-  @override
-  String companionHiveLineDone(String room, String result) {
-    return '“$room” is done: $result';
-  }
-
-  @override
-  String companionHiveLineDonePlain(String room) {
-    return '“$room” is done. Have a look?';
-  }
-
-  @override
-  String companionHiveAway(String device) {
-    return '$device isn’t connected';
-  }
-
-  @override
-  String companionHiveCard(String room, String status) {
-    return 'Room “$room”, $status';
-  }
-
-  @override
-  String get companionHiveHelpers => 'Who she asks for help';
-
-  @override
-  String get companionHiveHelpersAbout => 'When you have her put agents to work and name nobody, she asks these.';
-
-  @override
-  String get companionHiveHelpersAll => 'Everyone signed in';
-
-  @override
-  String get companionHiveHelpersAllAbout => 'On the device in use';
-
-  @override
-  String companionHiveHelpersCount(int count) {
-    return '$count picked';
-  }
-
-  @override
-  String get companionHiveHelpersNotHere => 'Not on this device';
-
-  @override
-  String get companionHiveHelpersNobody => 'Connect a device that has agents to pick from them here.';
 
   @override
   String get computerThisComputer => 'This computer';
@@ -15106,7 +12048,7 @@ class L10nEn extends L10n {
   String get harmonyKwAccent => 'color,colour,accent,palette';
 
   @override
-  String get harmonyKwPets => 'pet,pets,companion,whale';
+  String get harmonyKwPets => 'pet,pets,whale';
 
   @override
   String get harmonyKwVoice => 'speech recognition,dictation,microphone,mic,voice';
@@ -16639,8 +13581,7 @@ class L10nEn extends L10n {
   String get stargazerForgedTitle => 'Your Gilded Star Medal is forged';
 
   @override
-  String get stargazerForgedBody =>
-      'Displayed permanently on About and in your Keepsake Box—and someone in the Companion Cabin has a thank-you waiting for you.';
+  String get stargazerForgedBody => 'Displayed permanently on About and in your Keepsake Box.';
 
   @override
   String get stargazerEngravedAccount => 'Engraved for';
@@ -19151,9 +16092,6 @@ class L10nEn extends L10n {
 
   @override
   String get modeWorkSubtitle => 'Get things done with KH Go';
-
-  @override
-  String get modeCompanionShort => 'Companion';
 
   @override
   String get modeTavernSubtitle => 'Import a character card and start a story';
@@ -24049,9 +20987,6 @@ class L10nEn extends L10n {
   String get pluginsWorkshopKindPet => 'Pixel pet';
 
   @override
-  String get pluginsWorkshopKindCompanion => 'Companion';
-
-  @override
   String get pluginsWorkshopKindTheme => 'Theme';
 
   @override
@@ -27398,7 +24333,7 @@ class L10nEn extends L10n {
   String get searchKwTheme => 'appearance,colors,colours,accent,icons';
 
   @override
-  String get searchKwPets => 'pet,pets,companion,whale,overlay';
+  String get searchKwPets => 'pet,pets,whale,overlay';
 
   @override
   String get searchKwPerformance => 'battery,smooth,lag,lite,full,speed';
@@ -27567,13 +24502,7 @@ class L10nEn extends L10n {
   String get searchKwPetFade => 'fade,dim,transparent,always visible';
 
   @override
-  String get searchKwPetOverlayShows => 'floating companion,room companion,pixel pet,live2d';
-
-  @override
-  String get searchKwPetOverlayFraming => 'framing,full body,half body';
-
-  @override
-  String get searchKwWorkshop => 'workshop,download pets,download companions,share pets,submit';
+  String get searchKwWorkshop => 'workshop,download pets,share pets,submit';
 
   @override
   String get searchKwBlur => 'blur,glass,frosted';
@@ -27758,7 +24687,7 @@ class L10nEn extends L10n {
 
   @override
   String get searchKwSlimMode =>
-      'simple,simplify,hide,declutter,too many features,bloat,companion,room,tavern,pet,whale island,community,forum';
+      'simple,simplify,hide,declutter,too many features,bloat,tavern,pet,whale island,community,forum';
 
   @override
   String get searchKwAgents => 'agents,Claude,Codex,Antigravity,agy,external agent,agent sign-in,permission mode';
@@ -29261,7 +26190,7 @@ class L10nEn extends L10n {
 
   @override
   String get slimFooter =>
-      'Only what\'s on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on. Putting the companion room away also turns off Stay with me.';
+      'Only what\'s on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on.';
 
   @override
   String slimInterfaceValue(String mode) {
@@ -29273,9 +26202,6 @@ class L10nEn extends L10n {
 
   @override
   String get slimWhaleIsland => 'Whale Island card';
-
-  @override
-  String get slimCompanionDetail => 'Someone to talk to who remembers you';
 
   @override
   String get slimTavernDetail => 'Import a character card and start a story';
@@ -29316,486 +26242,6 @@ class L10nEn extends L10n {
   String get slimPickConfirm => 'Put these away';
 
   @override
-  String get porchTab => 'Porch';
-
-  @override
-  String get porchTitle => 'Porch';
-
-  @override
-  String porchPulse(int online, int today) {
-    final intl.NumberFormat onlineNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String onlineString = onlineNumberFormat.format(online);
-    final intl.NumberFormat todayNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String todayString = todayNumberFormat.format(today);
-
-    return '$onlineString in tune now · $todayString by the sea today';
-  }
-
-  @override
-  String get porchPulseHidden => 'Diving · neighbors can\'t find your home for now';
-
-  @override
-  String get porchCardSection => 'Outfit card';
-
-  @override
-  String get porchCardHint => 'Neighbors see only what\'s on this card';
-
-  @override
-  String get porchCardPending => 'Not at the post office yet; it goes out once you\'re online';
-
-  @override
-  String get porchCardDraftBadge => 'Draft';
-
-  @override
-  String get porchCardDrafting => 'She\'s picking what to wear…';
-
-  @override
-  String get porchCardRedraft => 'Try another';
-
-  @override
-  String get porchCardWear => 'Wear this out';
-
-  @override
-  String get porchCardStart => 'Draft one for her';
-
-  @override
-  String get porchCardStartBody =>
-      'Written from her name and persona only — never her memory or chats. Nothing goes out until you confirm.';
-
-  @override
-  String porchCardOwnerLine(String owner) {
-    return '$owner\'s companion';
-  }
-
-  @override
-  String get porchCardShowCode => 'Pairing code';
-
-  @override
-  String get porchCardTapToEdit => 'Tap anything to edit it';
-
-  @override
-  String get porchStampVisitor => 'VISITOR';
-
-  @override
-  String porchStampSerial(String serial) {
-    return 'NO. $serial';
-  }
-
-  @override
-  String get porchEditName => 'Her name';
-
-  @override
-  String get porchEditOwner => 'What neighbors call you';
-
-  @override
-  String get porchEditPersona => 'One line about her';
-
-  @override
-  String get porchEditTags => 'Interests';
-
-  @override
-  String get porchEditTagsHint => 'Separate with spaces, up to 3';
-
-  @override
-  String get porchEditGreeting => 'Greeting at the door';
-
-  @override
-  String get porchEditDone => 'Done';
-
-  @override
-  String get porchInbox => 'Mailbox';
-
-  @override
-  String get porchInboxEmpty =>
-      'No letters yet. Once you have neighbors, their companions drop by and leave a postcard.';
-
-  @override
-  String porchInboxAll(int count) {
-    return 'All $count';
-  }
-
-  @override
-  String get porchJournal => 'Journal';
-
-  @override
-  String get porchJournalEmpty => 'Postcards you keep will live here.';
-
-  @override
-  String porchPostcardCame(String fish) {
-    return '$fish came by';
-  }
-
-  @override
-  String porchPostcardWent(String fish, String owner) {
-    return '$fish visited $owner\'s';
-  }
-
-  @override
-  String porchPostcardVisitedHome(String guest, String host) {
-    return '$guest visited $host\'s home';
-  }
-
-  @override
-  String porchPostcardVisitedYou(String guest) {
-    return '$guest came to visit you';
-  }
-
-  @override
-  String get porchPostcardTo => 'To';
-
-  @override
-  String get porchPostcardFrom => 'From';
-
-  @override
-  String get porchPostcardGifts => 'Gifts exchanged';
-
-  @override
-  String porchPostcardTranscript(int count) {
-    return 'Read their conversation · $count lines';
-  }
-
-  @override
-  String get porchPostcardTranscriptHide => 'Hide the conversation';
-
-  @override
-  String get porchPostcardIsland => 'Visit their island';
-
-  @override
-  String get porchPostcardKeep => 'Keep in journal';
-
-  @override
-  String get porchPostcardKept => 'In your journal';
-
-  @override
-  String get porchPostcardReturn => 'Send her back to visit';
-
-  @override
-  String get porchPostmarkTown => 'WHALE POST';
-
-  @override
-  String get porchNeighbors => 'Neighbors';
-
-  @override
-  String get porchNeighborsEmpty =>
-      'No neighbors yet. Send a friend your pairing code — one scan and you\'re neighbors.';
-
-  @override
-  String get porchPair => 'Add a neighbor';
-
-  @override
-  String get porchVisit => 'Visit';
-
-  @override
-  String get porchVisitingNow => 'She\'s here';
-
-  @override
-  String porchNeighborOwner(String owner) {
-    return '$owner\'s';
-  }
-
-  @override
-  String porchNeighborSince(String date) {
-    return 'Neighbors since $date';
-  }
-
-  @override
-  String porchNeighborLastVisit(String date) {
-    return 'Last visit: $date';
-  }
-
-  @override
-  String get porchNeighborRemove => 'Unpair';
-
-  @override
-  String porchNeighborRemoveBody(String fish) {
-    return 'Unpair from $fish? Postcards in your journal stay.';
-  }
-
-  @override
-  String get porchNeighborBlock => 'Unpair and block';
-
-  @override
-  String get porchVisitTitle => 'Pack a little bag';
-
-  @override
-  String porchVisitTo(String owner, String fish) {
-    return 'Off to see $fish at $owner\'s';
-  }
-
-  @override
-  String get porchVisitGiftLabel => 'Bring a little gift';
-
-  @override
-  String get porchGiftTea => 'Hot tea';
-
-  @override
-  String get porchGiftPebble => 'Rain pebble';
-
-  @override
-  String get porchGiftBookmark => 'Bookmark';
-
-  @override
-  String get porchGiftShell => 'Glowing shell';
-
-  @override
-  String get porchGiftNone => 'Just stroll';
-
-  @override
-  String get porchVisitNoteLabel => 'A word to pass along';
-
-  @override
-  String get porchVisitNoteHint => 'Optional — she\'ll improvise';
-
-  @override
-  String get porchVisitGo => 'Set off';
-
-  @override
-  String get porchVisitCost => 'Her trips and the neighbors she hosts both use your model quota.';
-
-  @override
-  String porchAwayStatus(String owner) {
-    return 'Visiting $owner\'s';
-  }
-
-  @override
-  String get porchHomecomingOpen => 'See the postcard';
-
-  @override
-  String get porchPairTitle => 'Pair';
-
-  @override
-  String get porchPairMine => 'My code';
-
-  @override
-  String get porchPairScan => 'Scan';
-
-  @override
-  String porchPairExpiry(int minutes) {
-    return 'Valid for $minutes min · share it with several friends';
-  }
-
-  @override
-  String porchPairArrived(String names) {
-    return 'New neighbors: $names';
-  }
-
-  @override
-  String get porchNeighborSearch => 'Find a neighbor by name, owner or tag';
-
-  @override
-  String porchNeighborSearchEmpty(String query) {
-    return 'No neighbor matches “$query”';
-  }
-
-  @override
-  String get porchNeighborPin => 'Pin';
-
-  @override
-  String get porchNeighborUnpin => 'Unpin';
-
-  @override
-  String get porchNeighborPinned => 'Pinned';
-
-  @override
-  String get porchNeighborUnpinned => 'Unpinned';
-
-  @override
-  String get porchPairCopy => 'Copy link';
-
-  @override
-  String get porchPairCopied => 'Copied — send it to a friend';
-
-  @override
-  String get porchPairPasteHint => 'Or paste a link a friend sent';
-
-  @override
-  String get porchPairPasteGo => 'Pair';
-
-  @override
-  String porchPairDone(String fish) {
-    return 'You and $fish are neighbors now';
-  }
-
-  @override
-  String get porchPairNeedsCard => 'Dress her in an outfit card first, so neighbors know who she is.';
-
-  @override
-  String get porchPairIncoming => 'A pairing code arrived';
-
-  @override
-  String get porchPairIncomingBody => 'Once paired, your companions can visit each other and send postcards.';
-
-  @override
-  String get porchPairNeedsCardFirst =>
-      'First make her an outfit card on the porch of the companion room, then open this link again.';
-
-  @override
-  String get porchSettings => 'Pace & privacy';
-
-  @override
-  String get porchPace => 'Visit pace';
-
-  @override
-  String get porchPaceAuto => 'How often she goes out on her own';
-
-  @override
-  String get porchPaceManual => 'Only when I send her';
-
-  @override
-  String get porchPaceDaily => 'Every day';
-
-  @override
-  String get porchPaceEvery3 => 'Every 3 days';
-
-  @override
-  String get porchPaceWeekly => 'Every week';
-
-  @override
-  String get porchPaceCustom => 'Custom';
-
-  @override
-  String porchPaceEveryDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'Every $days days', one: 'Every day');
-    return '$_temp0';
-  }
-
-  @override
-  String get porchPaceCap => 'Most visits to one neighbor a day';
-
-  @override
-  String get porchPaceCapNone => 'No limit';
-
-  @override
-  String porchPaceCapTimes(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count times', one: 'Once');
-    return '$_temp0';
-  }
-
-  @override
-  String get porchPaceNote =>
-      'On her own, she picks the neighbor she hasn\'t seen the longest and brings something on a whim.';
-
-  @override
-  String get porchSharePulse => 'Count me in the pulse';
-
-  @override
-  String get porchSharePulseHint => 'One anonymous heartbeat, renewed daily, no IP kept';
-
-  @override
-  String get porchHidden => 'Dive out of sight';
-
-  @override
-  String get porchHiddenHint => 'Takes down your card and stops the heartbeat; your journal stays';
-
-  @override
-  String get porchFailOffline => 'Can\'t reach the surface — try again later';
-
-  @override
-  String get porchFailInviteInvalid => 'That isn\'t a pairing code';
-
-  @override
-  String get porchFailInviteExpired => 'This code has expired — ask your friend for a new one';
-
-  @override
-  String get porchFailInviteUsed => 'This code was already used';
-
-  @override
-  String get porchFailAlreadyNeighbors => 'You\'re already neighbors';
-
-  @override
-  String get porchFailOwnInvite => 'That\'s your own code';
-
-  @override
-  String get porchFailPrivateText => 'The card seems to hold something private — edit it first';
-
-  @override
-  String get porchFailDailyCap => 'She\'s already visited them today';
-
-  @override
-  String get porchFailOuting => 'She isn\'t back yet';
-
-  @override
-  String get porchFailNeighborGone => 'They\'re diving out of sight for now';
-
-  @override
-  String get porchFailNoModel => 'Set up a model in Settings first, so she can go out';
-
-  @override
-  String get porchFailRateLimited => 'Too many tries — rest a bit';
-
-  @override
-  String get porchFailVisit => 'She turned back halfway; try again a little later';
-
-  @override
-  String get porchFailDraft => 'She couldn\'t finish it this time. Try again, or pick another model';
-
-  @override
-  String porchPairWaiting(String fish) {
-    return 'Sent to $fish';
-  }
-
-  @override
-  String get porchPairWaitingBody => 'They\'ll answer next time they open KH Go, then show up under Neighbors';
-
-  @override
-  String get porchPairRefused => 'That didn\'t go through';
-
-  @override
-  String get porchPairRefusedInvalid => 'They didn\'t recognize this code — ask your friend for a new one';
-
-  @override
-  String get porchPairScanAgain => 'Scan another';
-
-  @override
-  String get porchPairGotIt => 'Got it';
-
-  @override
-  String get porchPendingWaiting => 'Waiting for them';
-
-  @override
-  String get porchPendingWithdraw => 'Withdraw';
-
-  @override
-  String get porchVisitNow => 'Visiting now';
-
-  @override
-  String porchVisitWaiting(String name) {
-    return 'Waiting for $name to reply…';
-  }
-
-  @override
-  String porchVisitThinking(String name) {
-    return '$name is thinking what to say…';
-  }
-
-  @override
-  String porchVisitJournal(String name) {
-    return '$name is writing it up…';
-  }
-
-  @override
-  String get porchVisitStalled => 'A line didn\'t come out during a visit';
-
-  @override
-  String get porchReceiveGuests => 'She hosts visitors herself';
-
-  @override
-  String get porchReceiveGuestsHint => 'When a neighbor visits, she answers in her own words';
-
-  @override
-  String get porchHostCap => 'Hosts in person, per day';
-
-  @override
-  String get porchHostCapNote =>
-      'Guests past the limit still come by; their own companion finishes the visit on their side, on their quota.';
-
-  @override
-  String get porchShareMemories => 'She may talk about your days together';
-
-  @override
-  String get porchShareMemoriesHint => 'She shares one recent moment, minus private details';
-
-  @override
   String get speechReadAloud => 'Read aloud';
 
   @override
@@ -29805,7 +26251,7 @@ class L10nEn extends L10n {
   String get speechReadSection => 'Read aloud';
 
   @override
-  String get speechReadFooter => 'Used by the read-aloud key under replies, the companion room and voice calls.';
+  String get speechReadFooter => 'Used by the read-aloud key under replies and voice calls.';
 
   @override
   String get speechVoiceTitle => 'Reading voice';
@@ -29835,12 +26281,6 @@ class L10nEn extends L10n {
 
   @override
   String get speechVoiceTideShort => 'Tide';
-
-  @override
-  String get speechVoiceFollow => 'Same as read aloud';
-
-  @override
-  String get speechVoiceFollowHint => 'Uses the voice in Settings › Voice';
 
   @override
   String get speechNotSetUp => 'No reading voice set—check Settings › Voice';
@@ -30113,18 +26553,10 @@ class L10nEn extends L10n {
   String get speechBackdropImagePick => 'Pick a picture';
 
   @override
-  String get speechBackdropCompanion => 'Companion';
+  String get speechBackdropHint => 'Pictures are softened and darkened so captions stay readable.';
 
   @override
-  String get speechBackdropHint =>
-      'Pictures are softened and darkened so captions stay readable. With your companion, she speaks along with the voice.';
-
-  @override
-  String get speechBackdropHintChange =>
-      'Tap My picture again to change it. With your companion, she speaks along with the voice.';
-
-  @override
-  String get speechBackdropNoCompanion => 'Set her up in the companion room first to bring her into calls.';
+  String get speechBackdropHintChange => 'Tap My picture again to change it.';
 
   @override
   String get speechBackdropReplace => 'Change picture';
@@ -30146,6 +26578,202 @@ class L10nEn extends L10n {
 
   @override
   String get speechInsecure => 'Service URL isn\'t HTTPS—won\'t send your key.';
+
+  @override
+  String get voiceCloneFailed => 'Couldn\'t read that recording.';
+
+  @override
+  String get voiceCloneHelper =>
+      'Pick a 5–30s clean single-speaker mp3/wav (≤7 MB) of yourself or someone who consented. Sent to Xiaomi on every spoken line.';
+
+  @override
+  String get voiceCloneMine => 'Clone a voice';
+
+  @override
+  String get voiceCloneNone => 'No recording yet';
+
+  @override
+  String get voiceCloneNotAudio => 'Only mp3 or wav recordings work.';
+
+  @override
+  String get voiceClonePick => 'Choose a recording';
+
+  @override
+  String get voiceClonePreset => 'Preset voices';
+
+  @override
+  String voiceCloneReady(String detail) {
+    return 'Uploaded · $detail';
+  }
+
+  @override
+  String get voiceCloneRecording => 'Recording';
+
+  @override
+  String get voiceCloneReplace => 'Replace';
+
+  @override
+  String voiceCloneSeconds(int n) {
+    return '$n s';
+  }
+
+  @override
+  String get voiceCloneTooLarge => 'The recording is too large (7 MB at most). Trim it and try again.';
+
+  @override
+  String get voiceOutputApi => 'API';
+
+  @override
+  String get voiceOutputBase => 'Address';
+
+  @override
+  String get voiceOutputBaseHelper => 'Up to /v1; the app adds /audio/speech';
+
+  @override
+  String get voiceOutputBody => 'Body';
+
+  @override
+  String get voiceOutputBodyHelper => '{text} becomes what she says';
+
+  @override
+  String get voiceOutputCustom => 'Custom HTTP';
+
+  @override
+  String get voiceOutputCustomHint => 'Anything else: describe the request and the reply';
+
+  @override
+  String get voiceOutputFemale => 'female';
+
+  @override
+  String get voiceOutputField => 'Audio field';
+
+  @override
+  String get voiceOutputFieldHelper =>
+      'For JSON replies, enter the audio field path (e.g. data.audio, base64 or URL); leave blank for raw audio';
+
+  @override
+  String get voiceOutputHeaders => 'Headers';
+
+  @override
+  String get voiceOutputHeadersHelper => 'One per line; kept in secure storage';
+
+  @override
+  String get voiceOutputKeyHelper => 'Kept in this phone\'s secure storage';
+
+  @override
+  String voiceOutputKeyWhere(String site) {
+    return 'Get one at $site; kept in this phone\'s secure storage';
+  }
+
+  @override
+  String get voiceOutputMale => 'male';
+
+  @override
+  String get voiceOutputMethod => 'Method';
+
+  @override
+  String get voiceOutputModel => 'Model';
+
+  @override
+  String get voiceOutputNotSetUp => 'Fill in the address above first.';
+
+  @override
+  String get voiceOutputOpenai => 'OpenAI-compatible API';
+
+  @override
+  String get voiceOutputOpenaiHint =>
+      'Works with OpenAI, SiliconFlow, and self-hosted GPT-SoVITS, CosyVoice, or edge-tts';
+
+  @override
+  String get voiceOutputPreset => 'Popular services';
+
+  @override
+  String get voiceOutputPresetBailian => 'Alibaba Cloud Bailian';
+
+  @override
+  String get voiceOutputPresetHint => 'Xiaomi MiMo, OpenAI, SiliconFlow, Alibaba Model Studio: just add a key';
+
+  @override
+  String get voiceOutputPresetSiliconFlow => 'SiliconFlow';
+
+  @override
+  String get voiceOutputPresetVoice => 'Preset voice';
+
+  @override
+  String get voiceOutputPresetXiaomi => 'Xiaomi MiMo';
+
+  @override
+  String get voiceOutputPreview => 'Preview';
+
+  @override
+  String voiceOutputPreviewFailed(String reason) {
+    return 'Didn\'t work: $reason';
+  }
+
+  @override
+  String get voiceOutputPreviewing => 'Requesting…';
+
+  @override
+  String get voiceOutputPreviewOk => 'It works. Did you hear her?';
+
+  @override
+  String get voiceOutputPrivacy => 'What she says is sent to the service you enter.';
+
+  @override
+  String get voiceOutputRequest => 'Request';
+
+  @override
+  String get voiceOutputService => 'Service';
+
+  @override
+  String get voiceOutputSource => 'Voice';
+
+  @override
+  String get voiceOutputStyle => 'Speaking style';
+
+  @override
+  String get voiceOutputStyleHelper =>
+      'Describe her tone and the service reads in it; leave empty for the default gentle girl\'s voice';
+
+  @override
+  String get voiceOutputStyleHint =>
+      'Speak in a natural, gentle, slightly playful young woman’s voice, like chatting with a friend.';
+
+  @override
+  String get voiceOutputSystem => 'The phone\'s own';
+
+  @override
+  String get voiceOutputSystemHint => 'System text-to-speech, works offline';
+
+  @override
+  String get voiceOutputUnavailable => 'No Chinese voice installed. Add one under Text-to-speech in system settings.';
+
+  @override
+  String get voiceOutputUrl => 'Request URL';
+
+  @override
+  String get voiceOutputUrlHelper => '{text} works in the URL too';
+
+  @override
+  String get voiceOutputVoice => 'Voice';
+
+  @override
+  String get voiceOutputVoiceBirch => 'Birch';
+
+  @override
+  String get voiceOutputVoiceCandy => 'Candy';
+
+  @override
+  String get voiceOutputVoiceCustomHelper => 'Pick one, or type a voice ID the service gave you';
+
+  @override
+  String get voiceOutputVoiceHelper => 'The service\'s voice name, like alloy, or a speaker on your own server';
+
+  @override
+  String get voiceOutputVoiceJasmine => 'Jasmine';
+
+  @override
+  String get voiceOutputVoiceSoda => 'Soda';
 
   @override
   String starPromptTitle(int hours) {
@@ -32967,8 +29595,7 @@ class L10nEn extends L10n {
   String get tavernLive2dRemove => 'Remove the model';
 
   @override
-  String get tavernLive2dNoRuntime =>
-      'No Live2D runtime yet—set up a character in Companion or import a full pack first.';
+  String get tavernLive2dNoRuntime => 'No Live2D runtime yet—import a full Live2D pack with runtime first.';
 
   @override
   String get tavernTextSize => 'Text size';
@@ -35390,6 +32017,40 @@ class L10nEn extends L10n {
   }
 
   @override
+  String get tavernPackRuntimeMismatch => 'This pack’s runtime doesn’t match your app version.';
+
+  @override
+  String get tavernPackNoModel => 'No Live2D model (.model3.json) found. Zip the entire model folder and retry.';
+
+  @override
+  String get tavernPackLegacyModel =>
+      'Old Cubism 2 model (.moc)—this phone only reads Cubism 3+ (.moc3). Re-export as moc3 in Cubism Editor and retry.';
+
+  @override
+  String get tavernPackUnsafe => 'Blocked: this pack contains disallowed files or paths.';
+
+  @override
+  String get tavernPackTooLarge => 'This asset pack is too large.';
+
+  @override
+  String get tavernPackStorage => 'Couldn\'t write the files. Check your phone\'s free storage.';
+
+  @override
+  String get tavernPackBroken => 'Can’t open this file—it may be damaged or not an asset pack.';
+
+  @override
+  String get tavernLogTitle => 'Log';
+
+  @override
+  String get tavernLogEmpty => 'Nothing said yet.';
+
+  @override
+  String get tavernLogOlder => 'Load earlier messages';
+
+  @override
+  String get tavernLogYou => 'You';
+
+  @override
   String get tavernPacks => 'Gameplay packs';
 
   @override
@@ -36859,9 +33520,6 @@ class L10nEn extends L10n {
 
   @override
   String get viewTipCopyPath => 'Long-press a file in a changes card to copy its path';
-
-  @override
-  String get viewTipCompanion => 'The Companion Room lives in the Switch Host sheet';
 
   @override
   String get viewTipAnswerInline => 'When the AI asks you something, just type the answer in the composer';
@@ -39042,10 +35700,10 @@ class L10nEn extends L10n {
   String get workshopTitle => 'Workshop';
 
   @override
-  String get workshopSubtitle => 'Themes, pets and companions made by others. Install the ones you like';
+  String get workshopSubtitle => 'Themes and pixel pets made by others. Install the ones you like';
 
   @override
-  String get workshopEntrySubtitle => 'Find pets and companions made by others';
+  String get workshopEntrySubtitle => 'Find themes and pixel pets made by others';
 
   @override
   String get workshopTabBrowse => 'Browse';
@@ -39058,9 +35716,6 @@ class L10nEn extends L10n {
 
   @override
   String get workshopKindPet => 'Pixel pets';
-
-  @override
-  String get workshopKindCompanion => 'Companions';
 
   @override
   String get workshopKindTheme => 'Themes';
@@ -39211,9 +35866,6 @@ class L10nEn extends L10n {
   String get workshopInstallDonePet => 'Installed! Switch to it on the Pets page.';
 
   @override
-  String get workshopInstallDoneCompanion => 'Installed! Meet her in the Companion Room.';
-
-  @override
   String get workshopInstallDoneTheme => 'Installed! Switch to it under Appearance.';
 
   @override
@@ -39307,9 +35959,6 @@ class L10nEn extends L10n {
   String get workshopErrorUnsupported => 'This app version doesn’t support this item type.';
 
   @override
-  String get workshopErrorCompanionOff => 'Companion items are turned off for now.';
-
-  @override
   String get workshopErrorUploadOff => 'The Workshop isn\'t taking uploads right now.';
 
   @override
@@ -39325,12 +35974,7 @@ class L10nEn extends L10n {
   String get workshopErrorDowngrade => 'A newer version is already installed — won’t downgrade.';
 
   @override
-  String get workshopErrorRuntimeMissing =>
-      'Invite a character in the Companion Room first before installing other companions.';
-
-  @override
-  String get workshopErrorReadersBusy =>
-      'She’s in use. Exit the Companion Room or close the floating window, then try again.';
+  String get workshopErrorReadersBusy => 'This item is currently in use. Try again in a moment.';
 
   @override
   String get workshopErrorInstallRecord => 'Local install record mismatch — nothing changed.';
@@ -39467,7 +36111,7 @@ class L10nEn extends L10n {
   String get workshopInstalledEmptyTitle => 'Nothing from the Workshop yet';
 
   @override
-  String get workshopInstalledEmptyMessage => 'Pets and companions you get in Browse show up here.';
+  String get workshopInstalledEmptyMessage => 'Pets and themes you get in Browse show up here.';
 
   @override
   String get workshopInstalledEmptyAction => 'Browse';
@@ -39495,9 +36139,6 @@ class L10nEn extends L10n {
 
   @override
   String get workshopInstalledStatusNotListed => 'Not in the Workshop right now';
-
-  @override
-  String get workshopInstalledStatusCompanionOff => 'Companion items are off for now';
 
   @override
   String get workshopInstalledStatusRewritten => 'Differs from the same version in the Workshop';
@@ -39649,7 +36290,7 @@ class L10nEn extends L10n {
   String get workshopMineEmptyTitle => 'No submissions yet';
 
   @override
-  String get workshopMineEmptyMessage => 'Made a pet or a companion? Send it in for others to use.';
+  String get workshopMineEmptyMessage => 'Made a pet or a theme? Send it in for others to use.';
 
   @override
   String get workshopMineEmptyFiltered => 'Nothing with this status';
@@ -39855,20 +36496,16 @@ class L10nEn extends L10n {
   String get workshopPublishChooseTitle => 'Choose what to submit';
 
   @override
-  String get workshopPublishCompanionCurrent => 'Your current companion';
-
-  @override
   String get workshopPublishSourcesEmptyTitle => 'Nothing on this phone to submit';
 
   @override
-  String get workshopPublishSourcesEmptyMessage =>
-      'Submit a local theme, pixel pet, or companion, or pick a ZIP directly.';
+  String get workshopPublishSourcesEmptyMessage => 'Submit a local theme or pixel pet, or pick a ZIP directly.';
 
   @override
   String get workshopPublishFromFile => 'Choose a file';
 
   @override
-  String get workshopPublishFromFileHint => 'A theme, pet, or companion ZIP; no need to import it first';
+  String get workshopPublishFromFileHint => 'A theme or pet ZIP; no need to import it first';
 
   @override
   String get workshopPublishTitleEnHelper => 'Optional; the Chinese name is used if empty';
@@ -39887,13 +36524,6 @@ class L10nEn extends L10n {
 
   @override
   String get workshopPublishPetsIssue => 'Couldn\'t read the pixel pets on this phone.';
-
-  @override
-  String get workshopPublishCompanionIssue => 'Couldn\'t read the companion on this phone.';
-
-  @override
-  String get workshopPublishNoCompanion =>
-      'There\'s no companion on this phone yet. Invite one in the Companion room first.';
 
   @override
   String get workshopPublishSectionSource => 'What to submit';
@@ -40160,7 +36790,7 @@ class L10nEn extends L10n {
 
   @override
   String get workshopPublishErrorPreviewConflict =>
-      'This companion pack already has a preview.png. Remove the cover to submit as usual.';
+      'This pack already has a preview.png. Remove the cover to submit as usual.';
 
   @override
   String get workshopPublishErrorPreviewMissing => 'Preview image not found. Pick it again or submit without one.';

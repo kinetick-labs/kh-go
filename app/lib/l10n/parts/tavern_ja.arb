@@ -340,7 +340,7 @@
   "tavernLive2dImported": "インポートが完了しました。ビジュアルノベルレイアウトに切り替えると表示されます。",
   "tavernLive2dReplace": "変更する",
   "tavernLive2dRemove": "Live2Dモデルを削除",
-  "tavernLive2dNoRuntime": "端末にLive2Dランタイムがまだ入っていません。先にコンパニオンルームでモデルを導入するか、完全な素材パックをインポートしてください。",
+  "tavernLive2dNoRuntime": "Live2D ランタイムがまだありません。ランタイム入りの完全なパックを先にインポートしてください。",
   "tavernTextSize": "本文の文字サイズ",
   "tavernTextSmall": "小",
   "tavernTextMedium": "中",
@@ -1039,5 +1039,16 @@
   "tavernDeepSeekFailed": "引き継げませんでした。もう一度お試しください",
   "tavernDeepSeekTaken": "{count}件を引き継ぎました。残りはチャット一覧にあります",
   "tavernIslandStoryWaiting": "このメッセージのデータを読み込んでいます…",
-  "tavernIslandStoryFailed": "このメッセージのデータを読み込めませんでした：{reason}"
+  "tavernIslandStoryFailed": "このメッセージのデータを読み込めませんでした：{reason}",
+  "tavernPackRuntimeMismatch": "素材パック内のランタイムが現在のアプリバージョンと互換性がありません。",
+  "tavernPackNoModel": "パック内にLive2Dモデル（.model3.json）が見つかりませんでした。モデルフォルダごとzipに圧縮してから再インポートしてください。",
+  "tavernPackLegacyModel": "旧版のCubism 2モデル（.moc）です。モバイル版ランタイムはCubism 3+の.moc3のみ対応しています。Cubism Editorでmoc3形式で書き出し直してからインポートしてください。",
+  "tavernPackUnsafe": "安全でないファイルまたはパスが含まれていたため、インポートを中止しました。",
+  "tavernPackTooLarge": "素材パックのサイズが大きすぎます。",
+  "tavernPackStorage": "書き込みに失敗しました。端末の空き容量を確認してください。",
+  "tavernPackBroken": "ファイルを開けません。破損しているか、素材パックではない可能性があります。",
+  "tavernLogTitle": "チャット履歴",
+  "tavernLogEmpty": "まだ会話がありません。",
+  "tavernLogOlder": "過去の履歴を読み込む",
+  "tavernLogYou": "あなた"
 }

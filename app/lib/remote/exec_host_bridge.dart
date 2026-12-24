@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart' show DshHttpException;
+import 'package:kh_client/kh_client.dart' show DshHttpException;
 
 import 'link_status.dart';
 import 'ssh/ssh_host_config.dart';

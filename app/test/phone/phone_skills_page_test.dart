@@ -2,15 +2,15 @@
 // 收下 / 不要, and the draft card in the chat the task ran in.
 import 'dart:async';
 
-import 'package:dsh_app/phone/phone_skill.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/phone_skill_draft_target.dart';
-import 'package:dsh_app/state/phone_skills_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/widgets/phone_skill_banner.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/phone/phone_skill_detail_page.dart';
-import 'package:dsh_app/ui/phone/phone_skills_page.dart';
+import 'package:kh_app/phone/phone_skill.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/phone_skill_draft_target.dart';
+import 'package:kh_app/state/phone_skills_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/chat/widgets/phone_skill_banner.dart';
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/phone/phone_skill_detail_page.dart';
+import 'package:kh_app/ui/phone/phone_skills_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

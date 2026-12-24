@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:dsh_app/share_hosted/hosted_client.dart';
-import 'package:dsh_app/share_hosted/hosted_crypto.dart';
+import 'package:kh_app/share_hosted/hosted_client.dart';
+import 'package:kh_app/share_hosted/hosted_crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 

@@ -122,7 +122,7 @@ class WindowsUpdateInstaller implements UpdateInstaller {
       };
     }
     // Quit after returning so the controller settles state cleanly and the
-    // installer's /waitpid handoff unlocks dsh_go.exe before writing files.
+    // installer's /waitpid handoff unlocks kh_go.exe before writing files.
     unawaited(Future<void>.delayed(const Duration(milliseconds: 120), _onQuit));
     return const InstallResult(InstallStatus.success);
   }

@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:dsh_app/state/agents_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/session_control_stream.dart';
-import 'package:dsh_app/state/session_detail_state.dart';
-import 'package:dsh_app/state/usage_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/agents_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/session_control_stream.dart';
+import 'package:kh_app/state/session_detail_state.dart';
+import 'package:kh_app/state/usage_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/fake_dsh.dart';
+import '../../../packages/kh_client/test/support/fake_dsh.dart';
 import '../chat/support/session_sync_host.dart';
 
 Map<String, Object?> _projectionValues(String label, int score) => {

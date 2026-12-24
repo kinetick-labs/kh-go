@@ -219,7 +219,7 @@ void TestApplyEnvironmentAndRelaunchCommandLine() {
                             had_orig ? orig.c_str() : nullptr);
 
   // Relaunch command lines round-trip through CommandLineToArgvW.
-  const std::wstring exe = L"C:\\Program Files\\DSH Go\\dsh_go.exe";
+  const std::wstring exe = L"C:\\Program Files\\DSH Go\\kh_go.exe";
   {
     auto argv =
         ParseCommandLine(render_config::BuildRelaunchCommandLine(exe, 1234, false));

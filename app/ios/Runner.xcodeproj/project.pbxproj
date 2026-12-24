@@ -97,18 +97,6 @@
 		D5480000000000000000F008 /* GuestKernelAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5480000000000000000F007 /* GuestKernelAccess.swift */; };
 		D5480000000000000000F00A /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D5480000000000000000F009 /* libsqlite3.tbd */; };
 		D5480000000000000000F00C /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D5480000000000000000F00B /* libz.tbd */; };
-		D55100000000000000000011 /* PBXBuildFile */ = {
-			isa = PBXBuildFile;
-			fileRef = D55100000000000000000002;
-		};
-		D55100000000000000000012 /* PBXBuildFile */ = {
-			isa = PBXBuildFile;
-			fileRef = D55100000000000000000002;
-		};
-		D55100000000000000000013 /* PBXBuildFile */ = {
-			isa = PBXBuildFile;
-			fileRef = D55100000000000000000003;
-		};
 		D55100000000000000000014 /* PBXBuildFile */ = {
 			isa = PBXBuildFile;
 			fileRef = D55100000000000000000001;
@@ -296,18 +284,6 @@
 			lastKnownFileType = sourcecode.swift;
 			sourceTree = "<group>";
 		};
-		D55100000000000000000002 /* CompanionSnapshot.swift */ = {
-			path = CompanionSnapshot.swift;
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			sourceTree = "<group>";
-		};
-		D55100000000000000000003 /* IOSCompanionWidget.swift */ = {
-			path = IOSCompanionWidget.swift;
-			isa = PBXFileReference;
-			lastKnownFileType = sourcecode.swift;
-			sourceTree = "<group>";
-		};
 		D55100000000000000000004 /* CompanionWidget.appex */ = {
 			path = CompanionWidget.appex;
 			isa = PBXFileReference;
@@ -442,7 +418,6 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
-				D55100000000000000000003,
 				D55300000000000000000003 /* IOSLiveActivity.swift */,
 				A08400000000000000000001 /* UnicodeData-LICENSE.txt */,
 				D55000000000000000000300 /* IOSPhonePairingStore.swift */,
@@ -528,7 +503,6 @@
 			children = (
 				D55100000000000000000007,
 				D55100000000000000000001,
-				D55100000000000000000002,
 				D55300000000000000000001 /* LiveActivityShared.swift */,
 				D55300000000000000000002 /* LiveActivityWidget.swift */,
 				D55100000000000000000005,
@@ -827,8 +801,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D55100000000000000000013,
-				D55100000000000000000011,
 				D55300000000000000000011 /* LiveActivityShared.swift in Sources */,
 				D55300000000000000000014 /* IOSLiveActivity.swift in Sources */,
 				D55000000000000000000301 /* IOSPhonePairingStore.swift in Sources */,
@@ -898,7 +870,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D55100000000000000000012,
 				D55100000000000000000014,
 				D55300000000000000000012 /* LiveActivityShared.swift in Sources */,
 				D55300000000000000000013 /* LiveActivityWidget.swift in Sources */,

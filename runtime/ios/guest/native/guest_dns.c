@@ -16,7 +16,7 @@
 #include <resolv.h>
 #endif
 
-int dsh_dns_format(const char *const *servers, size_t count, char *out, size_t capacity) {
+int kh_dns_format(const char *const *servers, size_t count, char *out, size_t capacity) {
   if (!out || !capacity || !servers || !count || count > 16) return EINVAL;
   out[0] = 0;
   size_t used = 0;
@@ -34,8 +34,8 @@ int dsh_dns_format(const char *const *servers, size_t count, char *out, size_t c
 #if defined(__APPLE__) || defined(DSH_GUEST_DNS_TEST)
 #ifdef DSH_GUEST_DNS_TEST
 /* Defined only by the separate test fixture; absent from production builds. */
-extern int dsh_dns_test_config(char *out, size_t capacity);
-#define host_config dsh_dns_test_config
+extern int kh_dns_test_config(char *out, size_t capacity);
+#define host_config kh_dns_test_config
 #else
 static int host_config(char *out, size_t capacity) {
   struct __res_state state = {0};
@@ -61,7 +61,7 @@ static int host_config(char *out, size_t capacity) {
     }
   }
   res_ndestroy(&state);
-  return used ? dsh_dns_format(servers, used, out, capacity) : EHOSTUNREACH;
+  return used ? kh_dns_format(servers, used, out, capacity) : EHOSTUNREACH;
 }
 #endif
 
@@ -117,7 +117,7 @@ static int write_config(const char *config) {
 }
 #endif
 
-int dsh_dns_sync(void) {
+int kh_dns_sync(void) {
 #if defined(__APPLE__) || defined(DSH_GUEST_DNS_TEST)
   char config[1024];
   int e = host_config(config, sizeof config);

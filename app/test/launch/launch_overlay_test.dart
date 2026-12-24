@@ -5,11 +5,11 @@
 
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/feel/feel.dart';
-import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/launch/whale_motion.dart';
-import 'package:dsh_app/ui/launch/launch_overlay.dart';
-import 'package:dsh_app/ui/launch/whale_painter.dart';
+import 'package:kh_app/feel/feel.dart';
+import 'package:kh_app/launch/launch_state.dart';
+import 'package:kh_app/launch/whale_motion.dart';
+import 'package:kh_app/ui/launch/launch_overlay.dart';
+import 'package:kh_app/ui/launch/whale_painter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

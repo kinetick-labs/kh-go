@@ -4,7 +4,7 @@
 # bridge loaded by path (as the app's on-device runtime does), and checks what the app would get
 # from the bridge (host-e2e.mjs). Never touches ~/.dsh; nothing is published or committed.
 #
-#   examples/plugins/e2e/host-e2e.sh [--dsh-prefix DIR] [--pnpm BIN] [--port N] [--keep] [--capture FILE]
+#   examples/plugins/e2e/host-e2e.sh [--kh-prefix DIR] [--pnpm BIN] [--port N] [--keep] [--capture FILE]
 #
 # --capture: route the checks through sdk/plugin-kit/scripts/wire-capture.mjs and record the traffic.
 #
@@ -20,7 +20,7 @@ KEEP=0
 CAPTURE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --dsh-prefix) PREFIX="$(cd "$2" && pwd)"; shift 2 ;;
+    --kh-prefix) PREFIX="$(cd "$2" && pwd)"; shift 2 ;;
     --pnpm) PNPM="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;

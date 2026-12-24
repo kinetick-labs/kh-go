@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/balance_state.dart';
-import 'package:dsh_app/ui/chat/balance_widgets.dart';
+import 'package:kh_app/state/balance_state.dart';
+import 'package:kh_app/ui/chat/balance_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

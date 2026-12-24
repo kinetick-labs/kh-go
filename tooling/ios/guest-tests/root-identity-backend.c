@@ -8,7 +8,7 @@
 #include <time.h>
 #include <unistd.h>
 
-int dsh_guest_initialize(const struct dsh_guest_options *options) {
+int kh_guest_initialize(const struct kh_guest_options *options) {
   const char *last = strrchr(options->root, '/');
   if (!last) return EINVAL;
   char entered[4096], release[4096];
@@ -25,20 +25,20 @@ int dsh_guest_initialize(const struct dsh_guest_options *options) {
   }
   return ETIMEDOUT;
 }
-enum dsh_guest_state dsh_guest_status(void) { return DSH_GUEST_COLD; }
-int dsh_guest_start_with_permissions(const struct dsh_guest_request *r, dsh_guest_output o,
+enum kh_guest_state kh_guest_status(void) { return DSH_GUEST_COLD; }
+int kh_guest_start_with_permissions(const struct kh_guest_request *r, kh_guest_output o,
     void *c, uint64_t *j, int w, double (*now)(void *), void *clock) {
   (void)r; (void)o; (void)c; (void)j; (void)w; (void)now; (void)clock;
   return ENOSYS;
 }
-int dsh_guest_wait(uint64_t id, unsigned ms, struct dsh_guest_result *out) {
+int kh_guest_wait(uint64_t id, unsigned ms, struct kh_guest_result *out) {
   (void)id; (void)ms; (void)out; return ENOSYS;
 }
-int dsh_guest_stdin_write(uint64_t id, const void *b, size_t n, size_t *w) {
+int kh_guest_stdin_write(uint64_t id, const void *b, size_t n, size_t *w) {
   (void)id; (void)b; (void)n; (void)w; return ENOSYS;
 }
-int dsh_guest_stdin_close(uint64_t id) { (void)id; return ENOSYS; }
-int dsh_guest_ack(uint64_t id, int stream, uint64_t end) { (void)id; (void)stream; (void)end; return ENOSYS; }
-int dsh_guest_cancel(uint64_t id) { (void)id; return ENOSYS; }
-int dsh_guest_kill(uint64_t id) { (void)id; return ENOSYS; }
-int dsh_guest_abandon(uint64_t id) { (void)id; return ENOSYS; }
+int kh_guest_stdin_close(uint64_t id) { (void)id; return ENOSYS; }
+int kh_guest_ack(uint64_t id, int stream, uint64_t end) { (void)id; (void)stream; (void)end; return ENOSYS; }
+int kh_guest_cancel(uint64_t id) { (void)id; return ENOSYS; }
+int kh_guest_kill(uint64_t id) { (void)id; return ENOSYS; }
+int kh_guest_abandon(uint64_t id) { (void)id; return ENOSYS; }

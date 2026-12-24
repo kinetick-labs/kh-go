@@ -1,4 +1,4 @@
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import 'engine_settings_state.dart' show InventoryStatus, inventoryStatus;
 

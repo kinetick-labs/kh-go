@@ -80,7 +80,7 @@ export class HmsStreamingAsr {
   private startSession(): void {
     const engine: speechRecognizer.SpeechRecognitionEngine | null = this.engine;
     if (!this.live || !this.current() || engine === null) return;
-    this.sessionId = 'dsh_caption_' + (++HmsStreamingAsr.serial).toString(36);
+    this.sessionId = 'kh_caption_' + (++HmsStreamingAsr.serial).toString(36);
     this.ready = false; this.finishRequested = false;
     this.samples = 0; this.latest = '';
     const option: CaptionRecognizerOption = { enablePartialResult: true };

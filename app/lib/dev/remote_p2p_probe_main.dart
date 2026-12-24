@@ -12,7 +12,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_remote/dsh_remote.dart';
+import 'package:kh_remote/kh_remote.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 

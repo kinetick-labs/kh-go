@@ -3,7 +3,7 @@
 // read through readSettings and edited in the preset write queue; a chat can select its
 // own library preset (tavern_presets_page.dart).
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'tavern_provider.dart';

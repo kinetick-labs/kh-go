@@ -12,7 +12,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,7 +22,7 @@ import 'engine_error_text.dart';
 import 'media_catalog.dart' show mediaKeyRefsOf;
 import 'plugins_state.dart';
 
-export 'package:dsh_client/dsh_client.dart'
+export 'package:kh_client/kh_client.dart'
     show
         CredentialStatus,
         PluginInventory,

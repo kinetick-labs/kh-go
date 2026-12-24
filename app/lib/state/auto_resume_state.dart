@@ -2,7 +2,7 @@
 // `dsh-session-auto-resume`): which can be picked up, which are coming back,
 // and how earlier restarts went.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart' show activeConnectionProvider;

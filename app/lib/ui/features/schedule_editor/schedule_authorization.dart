@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 /// One editor save owns only schedule questions from its destination session.
 /// Closing this scope rejects pending requests; it can never authorize them.

@@ -87,8 +87,8 @@ export default host;
 // Native loading stays in the production helper; only the unavailable .so boundary
 // is redirected to the explicit host fixture. Its default export matches Ark import.
 let nativeHostText = await fs.readFile(path.join(source, 'NativeHost.ets'), 'utf8');
-nativeHostText = nativeHostText.replace("from 'libdsh_host.so'", `from '${hostFixtureUrl}'`)
-  .replace("import('libdsh_host.so')", `import('${pathToFileURL(nativeBoundary).href}')`)
+nativeHostText = nativeHostText.replace("from 'libkh_host.so'", `from '${hostFixtureUrl}'`)
+  .replace("import('libkh_host.so')", `import('${pathToFileURL(nativeBoundary).href}')`)
   .replace("from './RuntimeCore'", "from './RuntimeCore.mts'");
 // Each test's synthetic Context is a separate app process; reset only the
 // module singleton state in this test transform, never production admission.
@@ -143,7 +143,7 @@ controllerText = controllerText.replace("import common from '@ohos.app.ability.c
   .replace("import preferences from '@ohos.data.preferences';", `import { preferences } from '${hostFixtureUrl}';`)
   .replace("import util from '@ohos.util';", `import { util } from '${fixtureUrl}';`)
   .replace("import connection from '@ohos.net.connection';", `import { connection } from '${hostFixtureUrl}';`)
-  .replace("from 'libdsh_host.so'", `from '${hostFixtureUrl}'`)
+  .replace("from 'libkh_host.so'", `from '${hostFixtureUrl}'`)
   .replace('RuntimeChannelError, RuntimeManifest, RuntimeFile, RuntimeInstaller', 'RuntimeChannelError, type RuntimeManifest, type RuntimeFile, RuntimeInstaller')
   .replace('  InstallProgress,', '  type InstallProgress,')
   .replace("from './RuntimeCore'", "from './RuntimeCore.mts'")
@@ -1850,7 +1850,7 @@ test('public normal healthy boot restores its launch profile through RuntimePlug
  const c=await controllerCase('lkg-public');
  c.context.bundleCodeDir=path.join(c.dir,'hap');
  const nativeDir=path.join(c.context.bundleCodeDir,'libs/arm64');await fs.mkdir(nativeDir,{recursive:true});
- await fs.writeFile(path.join(nativeDir,'libnode.so'),'fixture-node');await fs.writeFile(path.join(nativeDir,'libdsh_host.so'),'fixture-host');
+ await fs.writeFile(path.join(nativeDir,'libnode.so'),'fixture-node');await fs.writeFile(path.join(nativeDir,'libkh_host.so'),'fixture-host');
  const home=path.join(c.dir,'runtime/rootfs/root/.dsh/profiles/web');await fs.mkdir(home,{recursive:true});
  const packagePath=path.join(home,'package.json'),patchPath=path.join(home,'cordis.patch.yml');
  await fs.writeFile(packagePath,JSON.stringify({name:'web',other:123,dependencies:{},dsh:{profile:{bundles:['good']}}}));await fs.writeFile(patchPath,'started: true\n');
@@ -1887,7 +1887,7 @@ for(const mode of ['safe','normal']) test(''+mode+' mode with first missing prof
 test('public safe-running preview is read-only; pending intent blocks and stopped restore replans',async()=>{
  let c=await controllerCase('lkg-safe-preview');c.context.bundleCodeDir=path.join(c.dir,'hap');
  const libs=path.join(c.context.bundleCodeDir,'libs/arm64');await fs.mkdir(libs,{recursive:true});
- await fs.writeFile(path.join(libs,'libnode.so'),'fixture-node');await fs.writeFile(path.join(libs,'libdsh_host.so'),'fixture-host');
+ await fs.writeFile(path.join(libs,'libnode.so'),'fixture-node');await fs.writeFile(path.join(libs,'libkh_host.so'),'fixture-host');
  const home=path.join(c.dir,'runtime/rootfs/root/.dsh/profiles/web');await fs.mkdir(home,{recursive:true});
  const packagePath=path.join(home,'package.json'),patchPath=path.join(home,'cordis.patch.yml');
  await fs.writeFile(packagePath,JSON.stringify({name:'web',other:123,dependencies:{},dsh:{profile:{bundles:['good']}}}));await fs.writeFile(patchPath,'started: true\n');
@@ -1930,7 +1930,7 @@ test('a restore cut short that cannot finish still lets a reset through, and the
   const libs = path.join(c.context.bundleCodeDir, 'libs/arm64');
   await fs.mkdir(libs, { recursive: true });
   await fs.writeFile(path.join(libs, 'libnode.so'), 'fixture-node');
-  await fs.writeFile(path.join(libs, 'libdsh_host.so'), 'fixture-host');
+  await fs.writeFile(path.join(libs, 'libkh_host.so'), 'fixture-host');
   await c.controller.install(false);
   const text = JSON.stringify({ dsh: { profile: { bundles: [] } } });
   const intent = path.join(c.dir, 'dsh-recovery/lkg-restore.json');
@@ -2477,7 +2477,7 @@ test('normal engine start migrates legacy agent-loop.agents before capturing LKG
   const nativeDir = path.join(c.context.bundleCodeDir, 'libs/arm64');
   await fs.mkdir(nativeDir, { recursive: true });
   await fs.writeFile(path.join(nativeDir, 'libnode.so'), 'fixture-node');
-  await fs.writeFile(path.join(nativeDir, 'libdsh_host.so'), 'fixture-host');
+  await fs.writeFile(path.join(nativeDir, 'libkh_host.so'), 'fixture-host');
   await c.controller.install();
   const webDir = path.join(c.dir, 'runtime/rootfs/root/.dsh/profiles/web');
   await fs.mkdir(webDir, { recursive: true });

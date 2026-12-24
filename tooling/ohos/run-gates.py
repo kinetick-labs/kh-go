@@ -46,7 +46,6 @@ WRAPPED_TEST_LOGS = {
     'media-video-*': ['{name}/test.log'],
     'call-capture-*': ['{name}/test.log'],
     'system-tts-*': ['{name}/test.log'],
-    'companion-widget-*': ['{name}/test.log'],
     'git-*': ['{name}/stdout.log'], 'owned-*': ['{name}/stdout.log'],
     'native-files': ['native-files/logic.log'], 'pdf': ['pdf/logic.log'],
     'hms-share': ['hms-share/logic.log'], 'native-media': ['native-media/logic.log'],
@@ -141,8 +140,8 @@ def verify_flutter_packages(root):
     root = root.resolve()
     config = root / 'app/.dart_tool/package_config.json'
     packages = json.loads(config.read_text())['packages']
-    expected = {'dsh_app': root / 'app', 'dsh_client': root / 'packages/dsh_client',
-                'dsh_remote': root / 'packages/dsh_remote'}
+    expected = {'kh_app': root / 'app', 'kh_client': root / 'packages/kh_client',
+                'kh_remote': root / 'packages/kh_remote'}
     selected = {}
     for name, wanted in expected.items():
         matches = [entry for entry in packages if entry['name'] == name]
@@ -695,7 +694,7 @@ def main():
     g.run('linux-guest-clean-close', lambda: g.py(tools + 'guest-clean-close.test.py', '--source', s / 'runtime/ohos/linux/guest-agent.py', '--output', o / 'linux-guest-clean-close'), needs=('tools',), timeout=90, tests=[tools + 'guest-clean-close.test.py'], scope='Actual Python Agent close over pipes and host root syncfs; explicit syscall/FD fault cases, no VM or device durability claim')
     g.run('linux-guest-mounts', lambda: g.py(tools + 'guest-mounts.test.py', '--source', s / 'runtime/ohos/linux/guest-agent.py', '--output', o / 'linux-guest-mounts'), needs=('tools',), timeout=90, tests=[tools + 'guest-mounts.test.py'], scope='Actual agent mount validation and per-job namespace/bind/read-only views on the host kernel in an unprivileged user namespace; tmpfs stands in for 9P, no VM')
     g.run('linux-fs-export', lambda: g.py(tools + 'linux-fs-export.test.py', '--source-archive', p('tinyemu_source_archive'), '--cc', p('cc'), '--output', o / 'linux-fs-export'), needs=('tools',), timeout=120, tests=[tools + 'linux-fs-export.test.py', tools + 'linux-fs-export.c'], scope='Production fs_export.c FSDevice ops on the host filesystem against guest escape attempts (dot-dot, guest links, stale fids, FIFO); no VM')
-    g.run('host-startup', lambda: g.py(rt + 'host-startup.py', '--node-root', p('node_root'), '--dsh-prefix', prefix(), '--out', o / 'host-startup'), needs=('prepared-inputs',), timeout=240)
+    g.run('host-startup', lambda: g.py(rt + 'host-startup.py', '--node-root', p('node_root'), '--kh-prefix', prefix(), '--out', o / 'host-startup'), needs=('prepared-inputs',), timeout=240)
     g.run('publication-system-build', lambda: g.py(rt + 'publication-system-build.py', '--node-root', p('node_root'), '--out', o / 'publication-system-build'), needs=('native-tools',), timeout=240)
     g.run('patcher-contract', lambda: [sys.executable, '-I', '-B', '-m', 'unittest', 'discover', '-s', str(s / 'runtime/tests'), '-p', 'test_patch_dsh.py', '-v'], needs=('tools',), env=lambda: {'DSH_FS_LOCAL_ORIGINAL_JS': str(p('android_pristine') / 'node_modules/@deepseek-ai/dsh-fs-local/lib/index.js')}, tests=['runtime/tests/test_patch_dsh.py'])
     g.node_tests('sim-contract', [rt + 'sim.test.mjs'], needs=('tools',))
@@ -707,14 +706,14 @@ def main():
     g.node_tests('output-utf8', [rt + 'output-utf8.test.mjs'], needs=('prepared-inputs',), extra=lambda: {'DSH_OUTPUT_COLLECTOR_TEST_MODULE': str(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'), 'DSH_OUTPUT_COLLECTOR_TEST_SHA256': sha(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js')})
     g.run('build-bash', lambda: g.py('runtime/ohos/process/build-just-bash.py'), needs=('prepared-inputs',), env=g.common)
     g.run('workspace-fid-identity-barrier', lambda: g.py(rt + 'workspace-fids.test.py'), needs=('native-tools',), env=lambda: {'CXX': str(p('cxx'))}, tests=[rt + 'workspace-fids.test.py', rt + 'workspace-fids.cpp', rt + 'workspace-fids-barrier.cpp'], scope='Real native workspace FD identity and cancellation barrier; no SDK or device assertion')
-    g.run('workspace-shell-host', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', s / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', o / 'libdsh_host.so'], needs=('native-tools',))
+    g.run('workspace-shell-host', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', s / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', o / 'libkh_host.so'], needs=('native-tools',))
     g.run('workspace-shell-addon', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / 'runtime/ohos/process/files/addon.cc', '-ldl', '-o', o / 'workspace-shell.node'], needs=('native-tools',))
-    g.run('workspace-shell-publisher', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / (rt + 'workspace-grants-addon.cc'), '-L', o, '-ldsh_host', '-Wl,-rpath,' + str(o), '-o', o / 'workspace-publisher.node'], needs=('workspace-shell-host',))
-    g.node_tests('workspace-native-snapshot', [rt + 'workspace-snapshot.test.mjs'], needs=('workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+    g.run('workspace-shell-publisher', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / (rt + 'workspace-grants-addon.cc'), '-L', o, '-lkh_host', '-Wl,-rpath,' + str(o), '-o', o / 'workspace-publisher.node'], needs=('workspace-shell-host',))
+    g.node_tests('workspace-native-snapshot', [rt + 'workspace-snapshot.test.mjs'], needs=('workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     for workspace_mode in ('plain', 'jitless'):
-        g.node_tests('workspace-shell-' + workspace_mode, [rt + 'workspace-shell.test.mjs'], mode=workspace_mode, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+        g.node_tests('workspace-shell-' + workspace_mode, [rt + 'workspace-shell.test.mjs'], mode=workspace_mode, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     for cp_mode in ('plain', 'jitless'):
-        g.node_tests('workspace-cp-private-' + cp_mode, [rt + 'workspace-cp-private.test.mjs'], mode=cp_mode, timeout=45, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+        g.node_tests('workspace-cp-private-' + cp_mode, [rt + 'workspace-cp-private.test.mjs'], mode=cp_mode, timeout=45, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     g.run('build-regex', lambda: g.node(s / 'runtime/ohos/process/build-rg-regex.mjs', p('esbuild_prefix')), needs=('prepared-inputs',), env=g.common)
     def rg_inputs(_):
         rg = p('android_pristine') / 'node_modules/@vscode/ripgrep-linux-x64/bin/rg'
@@ -758,7 +757,7 @@ def main():
     g.run('rg-unicode-scalars', lambda: g.node(s / (rt + 'process-rg-unicode-differential.mjs')),
           env=lambda: {'OHOS_NATIVE_RG': str(rg())}, needs=('rg-inputs', 'build-regex'), timeout=300,
           tests=[rt + 'process-rg-unicode-differential.mjs'], scope='Existing host-only all-valid-scalar native comparison; not a latency measurement')
-    g.run('compose', lambda: g.py('runtime/ohos/package/compose-runtime.py', '--target', 'ohos', '--dsh-prefix', p('prepared') / 'dsh', '--process-prefix', p('prepared') / 'process', '--target-report', p('prepared') / 'target-report.json', '--prepared-inputs', p('prepared') / 'prepared-inputs.json', '--regex-artifact', s / 'runtime/ohos/process/build/re2js-unicode.mjs', '--esbuild-prefix', p('esbuild_prefix'), '--imports-report', o / 'composition-imports.json', '--out', o / 'composed', '--node', node(), '--runtime-core', s / 'app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets', '--keep-expanded'), needs=('prepared-inputs', 'build-regex'), timeout=300)
+    g.run('compose', lambda: g.py('runtime/ohos/package/compose-runtime.py', '--target', 'ohos', '--kh-prefix', p('prepared') / 'dsh', '--process-prefix', p('prepared') / 'process', '--target-report', p('prepared') / 'target-report.json', '--prepared-inputs', p('prepared') / 'prepared-inputs.json', '--regex-artifact', s / 'runtime/ohos/process/build/re2js-unicode.mjs', '--esbuild-prefix', p('esbuild_prefix'), '--imports-report', o / 'composition-imports.json', '--out', o / 'composed', '--node', node(), '--runtime-core', s / 'app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets', '--keep-expanded'), needs=('prepared-inputs', 'build-regex'), timeout=300)
     # The attachment actor consumes an actual composed payload; its
     # explicit host-only marker is added to a small private test view by the entry.
     g.run('image-attachment-admission', lambda: g.py(rt + 'image-attachment-admission.test.py'),
@@ -796,20 +795,20 @@ def main():
     g.run('host-adapter', lambda: g.py(rt + 'host-adapter.py', '--node-root', p('node_root'), '--ohos-headers', p('ohos_headers'), '--out', o / 'host-adapter'), needs=('native-tools',))
     def round_libraries(_):
         target = o / 'round-native'; target.mkdir()
-        for name in ('libdsh_flock.so', 'libdsh_require_builtin.so'):
+        for name in ('libkh_flock.so', 'libkh_require_builtin.so'):
             shutil.copy2(p('native_library_dir') / name, target / name)
         command = [str(p('cxx')), '-std=c++17', '-shared', '-fPIC', '-pthread', '-Wall', '-Wextra', '-Werror',
                    '-I', str(s / 'app/ohos/entry/src/main/cpp'), '-I', str(s / 'runtime/ohos/host'),
-                   str(s / (rt + 'host-foreground-fixture.cc')), '-o', str(target / 'libdsh_host.so')]
+                   str(s / (rt + 'host-foreground-fixture.cc')), '-o', str(target / 'libkh_host.so')]
         subprocess.run(command, check=True, capture_output=True, text=True)
-        return {'scope': 'Test double of the Ark-hosted library; not a Host build', 'libdshHostSha256': sha(target / 'libdsh_host.so')}
+        return {'scope': 'Test double of the Ark-hosted library; not a Host build', 'libdshHostSha256': sha(target / 'libkh_host.so')}
     g.internal('round-native-libraries', round_libraries, needs=('native-tools',))
     def exec_profile_libraries(_):
         target = o / 'exec-profile-native'; target.mkdir()
-        for name in ('libdsh_flock.so', 'libdsh_require_builtin.so'):
+        for name in ('libkh_flock.so', 'libkh_require_builtin.so'):
             shutil.copy2(p('native_library_dir') / name, target / name)
-        shutil.copy2(o / 'libdsh_host.so', target / 'libdsh_host.so')
-        shutil.copy2(o / 'workspace-shell.node', target / 'libdsh_workspace_grants.so')
+        shutil.copy2(o / 'libkh_host.so', target / 'libkh_host.so')
+        shutil.copy2(o / 'workspace-shell.node', target / 'libkh_workspace_grants.so')
         return {'scope': 'Linux workspace owner/consumer and existing native profile dependencies'}
     g.internal('exec-profile-native', exec_profile_libraries,
                needs=('native-tools', 'workspace-shell-host', 'workspace-shell-addon'))
@@ -1178,7 +1177,7 @@ def main():
                      mode=mode, imports=(["runtime/ohos/sim/marker.mjs"] if mode == 'plain' else []) + ['runtime/ohos/process/node-worker-preload.mjs'],
                      needs=('prepared-inputs', 'android-targets', 'build-bash', 'build-regex'),
                      extra=lambda: {'DSH_PREFIX': str(prefix())})
-    g.run('linux-runtime-backend', lambda: g.py('tooling/ohos/research/linux-backend/run.py', '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--guest-config', p('tinyemu_guest_config'), '--output', o / 'linux-runtime-backend'), needs=('prepared-inputs',), timeout=600, tests=['tooling/ohos/research/linux-backend/' + name for name in ['run.py', 'protocol.test.mjs', 'clean-close.test.mjs', 'guest-test.mjs']], scope='Production Linux backend with real Node NAPI and private guest disks; no SDK/device or authorized workspace 9P')
+    g.run('linux-runtime-backend', lambda: g.py('tooling/ohos/research/linux-backend/run.py', '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--guest-config', p('tinyemu_guest_config'), '--output', o / 'linux-runtime-backend'), needs=('prepared-inputs',), timeout=600, tests=['tooling/ohos/research/linux-backend/' + name for name in ['run.py', 'protocol.test.mjs', 'clean-close.test.mjs', 'guest-test.mjs']], scope='Production Linux backend with real Node NAPI and private guest disks; no SDK/device or authorized workspace 9P')
     for mcp_mode in ('plain', 'jitless'):
         g.run('mcp-stdio-plugin-' + mcp_mode, lambda m=mcp_mode: g.py(
             rt + 'mcp-stdio-entry.py', '--source', s, '--prefix', prefix(), '--node', node(),
@@ -1191,17 +1190,17 @@ def main():
     g.node_tests('linux-instance-process', [rt + 'linux-instance-process.test.mjs'],
                  needs=('prepared-inputs', 'native-publication-build'), extra=linked_env, timeout=120)
     g.node_tests('linux-proxy-fixture', ['tooling/ohos/research/linux-proxy/proxy-fixture.test.mjs'], needs=('tools',))
-    g.run('linux-private-proxy', lambda: g.py('tooling/ohos/research/linux-proxy/run.py', '--source', s, '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-private-proxy'), needs=('tools', 'prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-proxy/' + name for name in ['run.py', 'guest-proxy.mjs', 'proxy-pair.mjs', 'proxy-fixture.mjs', 'proxy-fixture.test.mjs']], scope='Actual private guest Git/gh HTTP CONNECT and TLS-to-proxy, domestic Git/urllib bypass with explicit private TLS/DNS fixtures; credentials/HTTP/wire/raw outputs never recorded; no phone/public account claim')
+    g.run('linux-private-proxy', lambda: g.py('tooling/ohos/research/linux-proxy/run.py', '--source', s, '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-private-proxy'), needs=('tools', 'prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-proxy/' + name for name in ['run.py', 'guest-proxy.mjs', 'proxy-pair.mjs', 'proxy-fixture.mjs', 'proxy-fixture.test.mjs']], scope='Actual private guest Git/gh HTTP CONNECT and TLS-to-proxy, domestic Git/urllib bypass with explicit private TLS/DNS fixtures; credentials/HTTP/wire/raw outputs never recorded; no phone/public account claim')
     g.node_tests('linux-resume-witness', ['tooling/ohos/research/linux-resume/guest-witness.test.mjs'], needs=('tools',))
     for jobs_mode in ('plain', 'jitless'):
         g.node_tests('jobs-active-' + jobs_mode, [rt + 'jobs-active.test.mjs'],
                      mode=jobs_mode, needs=('prepared-inputs', 'android-targets'),
                      extra=lambda: {'DSH_PREFIX': str(prefix())})
     g.node_tests('linux-job-diagnostics', [rt + 'linux-job-diagnostics.test.mjs', rt + 'linux-job-diagnostics-control.test.mjs'], needs=('prepared-inputs',))
-    g.run('linux-clean-resume', lambda: g.py('tooling/ohos/research/linux-resume/run.py', '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-clean-resume'), needs=('prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-resume/' + name for name in ['run.py', 'guest-resume.mjs', 'guest-witness.mjs', 'guest-witness.test.mjs']], scope='Two sequential real Node/VM lifetimes, same actual supplied asset generation and retained target; real HTTP/guest sync/native retirement plus fresh-epoch directboot, no HAP/device/upgrade migration or power-loss claim')
-    g.run('linux-installation-owner', lambda: g.py('tooling/ohos/research/linux-owner/run.py', '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-installation-owner'), needs=('prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-owner/run.py', 'tooling/ohos/research/linux-owner/owner-test.mjs'], scope='Actual first install owner/guest pivot/clean close/stop FD cleanup; explicit archive transport, no Huawei HTTP/HAP/device assertion')
-    g.run('linux-command-routing-guest', lambda: g.py('tooling/ohos/research/linux-routing/run.py', '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-command-routing-guest'), needs=('prepared-inputs', 'native-publication-build', 'build-bash', 'build-regex'), timeout=900, tests=['tooling/ohos/research/linux-routing/' + name for name in ['run.py', 'guest-routing.mjs']], scope='Agent-style bash -c through the production router/virtual shell into a real TinyEMU guest: gh/python3/pip, 9P workspace read/write seen on the host, read-only view, not-enabled message and cancellation; verified archive transport, no HAP/device/Huawei HTTP')
-    g.run('linux-app-control-guest', lambda: g.py('tooling/ohos/research/linux-control/run.py', '--node', node(), '--dsh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-app-control-guest'), needs=('prepared-inputs', 'native-publication-build'), timeout=600, tests=['tooling/ohos/research/linux-control/' + name for name in ['run.py', 'guest-control.mjs']], scope='Actual authenticated HTTP LinuxControl/owner/backend and native TinyEMU guest; verified archive transport and clean close; paired recovery/HAP/device/Huawei HTTP separate')
+    g.run('linux-clean-resume', lambda: g.py('tooling/ohos/research/linux-resume/run.py', '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-clean-resume'), needs=('prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-resume/' + name for name in ['run.py', 'guest-resume.mjs', 'guest-witness.mjs', 'guest-witness.test.mjs']], scope='Two sequential real Node/VM lifetimes, same actual supplied asset generation and retained target; real HTTP/guest sync/native retirement plus fresh-epoch directboot, no HAP/device/upgrade migration or power-loss claim')
+    g.run('linux-installation-owner', lambda: g.py('tooling/ohos/research/linux-owner/run.py', '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-installation-owner'), needs=('prepared-inputs', 'native-publication-build'), timeout=900, tests=['tooling/ohos/research/linux-owner/run.py', 'tooling/ohos/research/linux-owner/owner-test.mjs'], scope='Actual first install owner/guest pivot/clean close/stop FD cleanup; explicit archive transport, no Huawei HTTP/HAP/device assertion')
+    g.run('linux-command-routing-guest', lambda: g.py('tooling/ohos/research/linux-routing/run.py', '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-command-routing-guest'), needs=('prepared-inputs', 'native-publication-build', 'build-bash', 'build-regex'), timeout=900, tests=['tooling/ohos/research/linux-routing/' + name for name in ['run.py', 'guest-routing.mjs']], scope='Agent-style bash -c through the production router/virtual shell into a real TinyEMU guest: gh/python3/pip, 9P workspace read/write seen on the host, read-only view, not-enabled message and cancellation; verified archive transport, no HAP/device/Huawei HTTP')
+    g.run('linux-app-control-guest', lambda: g.py('tooling/ohos/research/linux-control/run.py', '--node', node(), '--kh-prefix', p('prepared') / 'dsh', '--native-library-dir', p('tinyemu_native_library_dir'), '--publication-fixture', native() / 'libpublication-test-linked.so', '--assets', p('linux_install_assets'), '--archive', p('tinyemu_alpine_archive'), '--output', o / 'linux-app-control-guest'), needs=('prepared-inputs', 'native-publication-build'), timeout=600, tests=['tooling/ohos/research/linux-control/' + name for name in ['run.py', 'guest-control.mjs']], scope='Actual authenticated HTTP LinuxControl/owner/backend and native TinyEMU guest; verified archive transport and clean close; paired recovery/HAP/device/Huawei HTTP separate')
     for mode in ['plain', 'jitless']:
         g.node_tests('plugin-archive-' + mode, [rt + 'plugin-archive.test.mjs'], mode=mode, needs=('prepared-inputs',))
     for filename in ['test.sh', 'test-integration.sh', 'test-proxy-env.sh', 'test-dispatcher-errors.sh']:
@@ -1327,7 +1326,7 @@ def main():
     for mode in ['marker', 'strict']:
         g.node_tests('process-extra-' + mode, [rt + 'process-limit-effects.test.mjs', rt + 'process-rg-large.test.mjs',
                      rt + 'process-rg-order.test.mjs'], mode=mode, needs=('build-bash', 'build-regex'))
-        g.node_tests('process-rg-modified-' + mode, [rt + 'process-rg-modified.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex', 'workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so'), 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(o / 'workspace-shell.node'), str(o / 'workspace-publisher.node')])})
+        g.node_tests('process-rg-modified-' + mode, [rt + 'process-rg-modified.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex', 'workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so'), 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(o / 'workspace-shell.node'), str(o / 'workspace-publisher.node')])})
         g.node_tests('process-ls-time-' + mode, [rt + 'process-ls-time.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
         g.node_tests('process-find-newer-' + mode, [rt + 'process-find-newer.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
         g.node_tests('process-test-time-' + mode, [rt + 'process-test-time.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
@@ -1344,12 +1343,12 @@ def main():
     def native_boundary_env():
         return {'M3_PUBLICATION_ADDON': str(native() / 'publication.node'), 'M3_PUBLICATION_SHA256': sha(native() / 'publication.node'), 'M3_PUBLICATION_MODULE': str(s / 'runtime/ohos/publication/atomic.mjs'), 'M3_NATIVE_REPORT': str(o / 'native-boundaries.json'), 'M3_PUBLISHER_ERROR_REPORT': str(o / 'native-errno.json')}
     g.node_tests('publication-native-boundaries', [rt + 'publication-native-boundaries.test.mjs', rt + 'publication-errno-boundaries.test.mjs'], needs=('native-publication-build', 'permission-tools'), extra=native_boundary_env, timeout=240)
-    g.run('hap-native-paths', lambda: g.py(rt + 'hap-native-paths.py', '--prefix', o / 'targets/ohos-prefix', '--node', node(), '--headers', headers(), '--loader-addon', p('native_library_dir') / 'libdsh_require_builtin.so', '--compiler', p('cc'), '--out', o / 'hap-native-paths'), needs=('android-targets',), timeout=180)
-    g.node_tests('native-loader', [rt + 'native-loader-probe.test.mjs'], needs=('android-targets',), extra=lambda: {'DSH_TEST_NODE': str(node()), 'DSH_TEST_O0_PRELOAD': str(s / 'runtime/ohos/sim/preload.mjs'), 'DSH_TEST_NATIVE_PREFIX': str(o / 'targets/ohos-prefix'), 'DSH_TEST_NATIVE_ADDON': str(p('native_library_dir') / 'libdsh_require_builtin.so'), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir'))})
+    g.run('hap-native-paths', lambda: g.py(rt + 'hap-native-paths.py', '--prefix', o / 'targets/ohos-prefix', '--node', node(), '--headers', headers(), '--loader-addon', p('native_library_dir') / 'libkh_require_builtin.so', '--compiler', p('cc'), '--out', o / 'hap-native-paths'), needs=('android-targets',), timeout=180)
+    g.node_tests('native-loader', [rt + 'native-loader-probe.test.mjs'], needs=('android-targets',), extra=lambda: {'DSH_TEST_NODE': str(node()), 'DSH_TEST_O0_PRELOAD': str(s / 'runtime/ohos/sim/preload.mjs'), 'DSH_TEST_NATIVE_PREFIX': str(o / 'targets/ohos-prefix'), 'DSH_TEST_NATIVE_ADDON': str(p('native_library_dir') / 'libkh_require_builtin.so'), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir'))})
     def plugin_hmr_env():
         return {**plugin_contract_env(), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir')),
                 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(p('native_library_dir') / name)
-                    for name in ['libdsh_flock.so', 'libdsh_require_builtin.so']]),
+                    for name in ['libkh_flock.so', 'libkh_require_builtin.so']]),
                 'NARB_DISABLE_NATIVE_CACHE': '1'}
     for mode in ['sim', 'strict']:
         g.node_tests('plugin-installer-' + mode, [rt + 'plugin-installer.test.mjs'],
@@ -1401,7 +1400,7 @@ def main():
         g.node_tests('lifecycle-native-reader-' + mode, [rt + 'lifecycle-native-reader.test.mjs'],
                      mode=mode, imports=[rt + 'lifecycle-native-reader-instrument.mjs'],
                      needs=('prepared-inputs', 'native-publication-build', 'round-native-libraries'),
-                     extra=lambda: {'LD_PRELOAD': str(native() / 'libpublication-test-linked.so') + ':' + str(o / 'round-native/libdsh_host.so'),
+                     extra=lambda: {'LD_PRELOAD': str(native() / 'libpublication-test-linked.so') + ':' + str(o / 'round-native/libkh_host.so'),
                                     'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(o / 'round-native')}, timeout=30)
     for mode in ['marker', 'strict']:
         g.node_tests('publication-' + mode, [rt + n + '.test.mjs' for n in publication], mode=mode, needs=('native-publication-build', 'prepared-inputs'), extra=linked_env, timeout=240, host_links=True)
@@ -1476,8 +1475,6 @@ def main():
     g.run('keyboard-geometry', lambda: g.py(rt + 'keyboard-geometry-linux.py', '--node', node(), '--typescript-prefix', p('typescript_prefix'), '--out', o / 'keyboard-geometry'),
           needs=('tools',), timeout=300, tests=[rt + 'keyboard-geometry.test.mjs', rt + 'keyboard-log.test.mjs', rt + 'entry-ability-fixture.test.mjs'],
           scope='Actual own-window geometry/diagnostics/EntryAbility with explicit Window/Flutter/clock boundaries; strict host types, not SDK or device')
-    for widget_mode in ('plain', 'jitless'):
-        g.run('companion-widget-' + widget_mode, lambda m=widget_mode: g.py(rt + 'companion-widget-linux.py', '--node', node(), '--typescript-prefix', p('typescript_prefix'), '--mode', m, '--out', o / ('companion-widget-' + m)), needs=('tools',), timeout=180, tests=[rt + 'companion-widget.test.mjs', rt + 'entry-ability-fixture.test.mjs'], scope='Actual companion widget ETS/Form data with independent OS processes and real Linux flock/atomic files; explicit FormKit boundary, no page/profile/device proof')
     channels = ['app-links-channel', 'frame-rate-channel', 'keyboard-log', 'connectivity-channel', 'notify-channel', 'paste-channel', 'voice-stop-control', 'liveview-fallback', 'files-media-channel', 'usage-channel', 'launch-channel', 'launcher-icon-channel', 'shortcuts-channel', 'entry-ability-fixture']
     g.node_tests('ets-channels', [rt + n + '.test.mjs' for n in channels], needs=('native-opener-build',), extra=lambda: {'OHOS_USER_FILE_ADDON': str(o / 'user-file-access.node')}, timeout=240)
     def embedding_package(_):
@@ -1582,26 +1579,24 @@ def main():
           ['host-speech-tests.dart', 'host-lifecycle-tests.dart', 'host-http-tests.dart', 'host-preview-tests.dart',
            'host-compat-tests.dart', 'host-route-tests.dart', 'host-system-tests.dart', 'host-native-integration.dart']],
           scope='Actual Dart upper/HTTP + fixed main speech.js + frozen 1216 ETS; explicit framework, local provider and AudioRenderer OS boundaries; no Flutter engine, SDK, device, UI enablement or paid API claim')
-    g.run('companion-tts-preview-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
-          '../runtime/tests/ohos/companion-external-data_test.dart',
-          '../runtime/tests/ohos/system-tts-preview-data_test.dart', 'test/companion/companion_voice_test.dart',
-          'test/companion/companion_voice_source_test.dart', 'test/speech/speech_out_test.dart',
+    g.run('tts-preview-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
+          '../runtime/tests/ohos/system-tts-preview-data_test.dart', 'test/speech/voice_speaker_test.dart',
+          'test/speech/voice_source_test.dart', 'test/speech/speech_out_test.dart',
           'test/speech/voice_call_test.dart', 'test/settings/voice_settings_test.dart'),
           cwd=g.flutter_source / 'app', env=lambda: {**g.flutter_env, 'NODE': str(node()),
           'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'OHOS_TTS_SOURCE_ROOT': str(g.flutter_source)},
           needs=('tools', 'flutter-input-identity',), timeout=300,
-          tests=[rt + 'companion-external-data_test.dart', rt + 'companion-external-rpc.mjs',
-                 rt + 'system-tts-preview-data_test.dart', rt + 'system-tts-preview-rpc.mjs',
-                 'app/test/companion/companion_voice_test.dart', 'app/test/companion/companion_voice_source_test.dart',
+          tests=[rt + 'system-tts-preview-data_test.dart', rt + 'system-tts-preview-rpc.mjs',
+                 'app/test/speech/voice_speaker_test.dart', 'app/test/speech/voice_source_test.dart',
                  'app/test/speech/speech_out_test.dart', 'app/test/speech/voice_call_test.dart',
                  'app/test/settings/voice_settings_test.dart'],
-          scope='Actual Flutter ordinary OH companion external preflight, preserved per-id system fallback and preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
-    # Only the app's own files: from app/ the analyzer can't resolve package:dsh_app in
+          scope='Actual Flutter ordinary OH system TTS preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
+    # Only the app's own files: from app/ the analyzer can't resolve package:kh_app in
     # runtime/tests; `flutter test` above compiles those tests against the app.
-    g.run('companion-tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/companion/companion_voice.dart'),
+    g.run('tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/speech/voice_speaker.dart'),
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,
-          tests=['app/lib/companion/companion_voice.dart', rt + 'companion-external-data_test.dart', rt + 'system-tts-preview-data_test.dart'],
-          scope='Actual Flutter analyzer for OH companion preflight/cancellation data and finite consumer tests; no UI or Native edits')
+          tests=['app/lib/speech/voice_speaker.dart', rt + 'system-tts-preview-data_test.dart'],
+          scope='Actual Flutter analyzer for OH TTS preview/cancellation data and finite consumer tests; no UI or Native edits')
     g.run('call-route-dart', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '--concurrency=1',
           '../runtime/tests/ohos/audio-route-data_test.dart', '../runtime/tests/ohos/call-start-mute-data_test.dart',
           '../runtime/tests/ohos/call-start-mute-integration_test.dart', '../runtime/tests/ohos/call-start-pause-integration_test.dart',
@@ -1682,7 +1677,6 @@ def main():
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,
           scope='Real Flutter analyzer for the three changed diagnostic data/protocol files')
     g.run('flutter-picture-shortcut-data', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '../runtime/tests/ohos/picture_shortcut_data_test.dart'), cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=120, tests=[rt + 'picture_shortcut_data_test.dart'], scope='Actual unchanged Dart picture-shortcut consumer and channel serialization; explicit native boundary, no UI enablement or phone result')
-    g.run('flutter-companion-widget-data', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', '../runtime/tests/ohos/companion_widget_data_test.dart'), cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=120, tests=[rt + 'companion_widget_data_test.dart'], scope='Actual unchanged companion widget Dart consumer and channel serialization; no desktop UI/registration proof')
     g.run('flutter-clipboard-consumer', lambda: g.flutter('test', '--no-pub', '--reporter', 'json', 'test/runtime/ohos_clipboard_consumer_test.dart'), cwd=g.flutter_source / 'app',
           env={**g.flutter_env, 'OHOS_CLIPBOARD_WIRE': str(o / 'clipboard-settlement/after-observations.json')}, needs=('flutter-input-identity', 'clipboard-settlement'), timeout=120,
           tests=['app/test/runtime/ohos_clipboard_consumer_test.dart'], scope='Actual HAR replies consumed by Flutter Clipboard, ApiKeyPage and EditableText; not device clipboard permission')
@@ -1714,7 +1708,7 @@ def main():
     # the files they need and would miss the rest of runtime/tests.
     shared = sorted('runtime/tests/' + f.name for f in (s / 'runtime/tests').glob('*.test.mjs'))
     for target, label in (('candidate', 'android'), ('ohos', 'ohos')):
-        g.run('shared-suite-' + label, lambda: g.node('--test', '--test-reporter=tap', *[s / f for f in shared]), env=lambda t=target: {'PNPM_BIN': str(p('pnpm_prefix') / 'node_modules/pnpm/bin/pnpm.mjs'), 'TZ': 'Asia/Shanghai', 'DSH_JOB_RING_BENCH': '1', 'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'DSH_PREFIX': str(o / ('targets/' + t + '-prefix')), 'DSH_TEST_PREFIX': str(o / ('targets/' + t + '-prefix'))}, needs=('android-targets', 'native-static-resources', 'pnpm-inputs'), timeout=600, tests=shared, scope='Every shared runtime test against the installed target on Linux')
+        g.run('shared-suite-' + label, lambda: g.node('--test', '--test-reporter=tap', *[s / f for f in shared]), env=lambda t=target: {'PNPM_BIN': str(p('pnpm_prefix') / 'node_modules/pnpm/bin/pnpm.mjs'), 'TZ': 'Europe/Paris', 'DSH_JOB_RING_BENCH': '1', 'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'DSH_PREFIX': str(o / ('targets/' + t + '-prefix')), 'DSH_TEST_PREFIX': str(o / ('targets/' + t + '-prefix'))}, needs=('android-targets', 'native-static-resources', 'pnpm-inputs'), timeout=600, tests=shared, scope='Every shared runtime test against the installed target on Linux')
         g.run('route-guard-' + label, lambda t=target: ['bash', s / 'runtime/tests/run-guard-tests.sh', o / ('targets/' + t + '-prefix'), '--port', free_port()], needs=('android-targets',), timeout=300, tests=['runtime/tests/run-guard-tests.sh'])
     g.run('direct-inventory', lambda: g.py('runtime/tests/test_direct_inventory.py', '-v'), needs=('tools',), tests=['runtime/tests/test_direct_inventory.py'])
     g.run('publication-kill', lambda: g.node(s / (rt + 'publication-kill.mjs'), '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--publication', s / 'runtime/ohos/publication', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / 'publication-kill.json'), needs=('native-publication-build', 'prepared-inputs'), timeout=300, scope='Real SIGKILL and restart with the current publication preload')

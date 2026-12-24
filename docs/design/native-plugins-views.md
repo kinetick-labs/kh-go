@@ -9,7 +9,7 @@
 | 项 | 规定 |
 |---|---|
 | 是什么 | 一棵 JSON 组件树。v1 为 `dsh-ui` 一期 10 种组件的超集（另加 `list`、`keyValue`、`progress`、`table`、`actions`、`image`，共 16 种）；v2 新增输入、表单、容器与展示类 26 种组件（§5.1），合计 42 种 |
-| 谁来画 | App 的 `dsh_ui` 渲染器。模型输出的 ```` ```dsh-ui ```` 卡和插件视图走同一个解析器，只是「档案」不同（§6） |
+| 谁来画 | App 的 `kh_ui` 渲染器。模型输出的 ```` ```dsh-ui ```` 卡和插件视图走同一个解析器，只是「档案」不同（§6） |
 | 用在哪 | 工具卡 `tool.card`（第 0 期）、面板 `panel`、状态条 `composer.strip`（第一期） |
 | 数据 | 视图和数据分开。任何值的位置都可以写绑定 `{ "$": "data.a.b" }`，取不到就显示「—」 |
 | 观感 | v1 保留原组件和语义色调；v2 显式开放有界样式（§7），实际几何、可读颜色和署名由 App 决定 |
@@ -287,9 +287,9 @@ defineTool output.presentationMeta(args, value)
       @deepseek-ai/dsh-agent-loop  lib/index.js:691-707
   → 会话日志（jsonl，持久化；重进对话、重放、导出都带着）
   → App：SessionLogEvent.fromJson → ToolResultEvent.meta = data["meta"]
-      packages/dsh_client/lib/src/models.dart:1264、1523
+      packages/kh_client/lib/src/models.dart:1264、1523
   → ChatTranscript：ToolChatItem.meta = result.meta
-      packages/dsh_client/lib/src/transcript.dart:525
+      packages/kh_client/lib/src/transcript.dart:525
   → ToolView.pluginView = parsePluginView(meta["dsh-go/view"], budget: toolCard)
       app/lib/ui/chat/tool_view.dart
 ```
@@ -317,7 +317,7 @@ defineTool output.presentationMeta(args, value)
 ## 9. App 侧 API
 
 ```dart
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
 ```
 
 | 名称 | 签名 | 说明 |

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_canvas_answer.dart';
+import 'package:kh_app/tavern/tavern_canvas_answer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _direct(Map<String, Object?> reply) => 'window.dsh&&dsh.answer(${jsonEncode(reply)})';

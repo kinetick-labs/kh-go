@@ -1,6 +1,6 @@
 {
   "slimTitle": "Simple mode",
-  "slimFooter": "Only what's on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on. Putting the companion room away also turns off Stay with me.",
+  "slimFooter": "Only what's on shows up; anything off leaves the drawer, Settings and the tips. Its data stays, and it comes back when you turn it on.",
   "slimInterfaceValue": "{mode} · Simple",
   "@slimInterfaceValue": {
     "placeholders": {
@@ -11,7 +11,6 @@
   },
   "slimPets": "Pet",
   "slimWhaleIsland": "Whale Island card",
-  "slimCompanionDetail": "Someone to talk to who remembers you",
   "slimTavernDetail": "Import a character card and start a story",
   "slimPetsDetail": "The little pet keeping you company in chats",
   "slimWhaleIslandDetail": "A one-of-a-kind 3D island, just yours",

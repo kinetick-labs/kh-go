@@ -54,7 +54,7 @@ m = json.load(open(sys.argv[1])); argv = m["launch"]["argv"]
 tail = argv[argv.index("/usr/bin/env"):]
 for a in tail:
     if a == "{GUEST_ENV}":
-        print("DEEPSEEK_API_KEY=sk-dsh-app-smoke-test-not-a-real-key"); print("TZ=Asia/Shanghai")
+        print("DEEPSEEK_API_KEY=sk-dsh-app-smoke-test-not-a-real-key"); print("TZ=Europe/Paris")
         continue
     print(a.replace("{PORT}", sys.argv[2]))
 PY
@@ -164,7 +164,7 @@ spec = importlib.util.spec_from_file_location('rtbuild', os.path.join(runtime, '
 rtbuild = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rtbuild)
 catalog = json.load(open(pins))
-names, _ = rtbuild.select_dsh_patches(catalog, os.path.dirname(pins), 'android')
+names, _ = rtbuild.select_kh_patches(catalog, os.path.dirname(pins), 'android')
 m = json.load(open(manifest))
 terminal = {}
 assert set(names) <= set(m["dshPatches"]), m["dshPatches"]

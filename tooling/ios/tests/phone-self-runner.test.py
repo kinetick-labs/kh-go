@@ -61,7 +61,7 @@ class PhoneBuildContracts(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which(os.environ.get('CC', 'cc')), 'C compiler unavailable')
     def test_native_header_remains_a_standalone_c_interface(self):
-        source = '#include "dsh_phone_self_runner.h"\nstatic dsh_phone_xctest_callback sink;\nint main(void) { return sink != 0; }\n'
+        source = '#include "kh_phone_self_runner.h"\nstatic kh_phone_xctest_callback sink;\nint main(void) { return sink != 0; }\n'
         subprocess.run([os.environ.get('CC', 'cc'), '-x', 'c', '-std=c11', '-Werror', '-fsyntax-only',
                         '-I', str(ROOT / 'tooling/ios/phone-self-runner/include'), '-'], input=source, text=True, check=True)
 

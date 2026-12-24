@@ -161,7 +161,7 @@ export async function shareFixture(t, options = {}) {
     if (name === '@ohos.data.uniformTypeDescriptor') return { default: utd };
     if (name === '@ohos.util') return { default: { generateRandomUUID: randomUUID, TextEncoder: class { encodeInto(value) { return new TextEncoder().encode(value); } } } };
     if (name === '@ohos.display') return { default: { getDefaultDisplaySync: () => ({ densityPixels: currentOptions.density ?? 2.5 }) } };
-    if (name === 'libdsh_host.so') return Promise.resolve(currentOptions.beforeNativeLoad?.()).then(() => ({ default: {
+    if (name === 'libkh_host.so') return Promise.resolve(currentOptions.beforeNativeLoad?.()).then(() => ({ default: {
       openUserFile(root, relative) {
         const fd = native.openUserFile(root, relative); fds.add(fd); opens.push({ root, relative, native: true }); return fd;
       },

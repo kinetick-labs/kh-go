@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:dsh_app/state/easter_egg_state.dart';
-import 'package:dsh_app/whale_island/whale_island_client.dart';
-import 'package:dsh_app/whale_island/whale_island_dna.dart';
+import 'package:kh_app/state/easter_egg_state.dart';
+import 'package:kh_app/whale_island/whale_island_client.dart';
+import 'package:kh_app/whale_island/whale_island_dna.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('10-knock unlock sets callsign, chimney badge, and one-shot companion echo', () async {
+  test('10-knock unlock sets callsign and chimney badge', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final notifier = container.read(easterEggProvider.notifier);
@@ -24,14 +24,7 @@ void main() {
     final state = container.read(easterEggProvider);
     expect(state.isUnlocked, isTrue);
     expect(state.callsign, hasLength(4));
-    expect(state.pendingCompanionEcho, isTrue);
     expect(state.unlockedBadgeWireIds, ['chimney_knocker']);
-
-    // Consuming companion echo happens once and lights cabin_confidant.
-    expect(notifier.takeCompanionEcho(now: daytime), isTrue);
-    expect(notifier.takeCompanionEcho(now: daytime), isFalse);
-    expect(container.read(easterEggProvider).hasBadge(EasterEggBadgeId.cabinConfidant), isTrue);
-    expect(container.read(easterEggProvider).pendingCompanionEcho, isFalse);
 
     // Persists cleanly across a fresh container (with deterministic daytime clock).
     await Future<void>.delayed(Duration.zero);
@@ -43,8 +36,7 @@ void main() {
     final restored = nextContainer.read(easterEggProvider);
     expect(restored.isUnlocked, isTrue);
     expect(restored.callsign, state.callsign);
-    expect(restored.pendingCompanionEcho, isFalse);
-    expect(restored.unlockedBadgeWireIds, ['chimney_knocker', 'cabin_confidant']);
+    expect(restored.unlockedBadgeWireIds, ['chimney_knocker']);
   });
 
   test('night watch window and pre-unlock chimneys.ai visit credit badges accurately', () async {
@@ -79,7 +71,7 @@ void main() {
     expect(container.read(easterEggProvider).unlockedCount, 0);
   });
 
-  test('verified Stargazer medal engraves GitHub handle, persists, and triggers one-shot companion echo', () async {
+  test('verified Stargazer medal engraves GitHub handle, persists, and triggers one-shot echo', () async {
     final now = DateTime.utc(2026, 12, 7, 10, 0);
     final starredAt = DateTime.utc(2026, 11, 20, 8, 30).millisecondsSinceEpoch;
     final container = ProviderContainer(

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_app/phone/phone_approval.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/phone/phone_approval.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/fake_dsh.dart';
+import '../../../packages/kh_client/test/support/fake_dsh.dart';
 
 class _HoldCarrier extends DshCarrier {
   _HoldCarrier(this.http);

@@ -29,52 +29,32 @@
       "value": "Entrada de voz"
     },
     {
-      "name": "dsh_pasteboard_reason",
+      "name": "kh_pasteboard_reason",
       "value": "Lee el portapapeles cuando eliges Pegar."
     },
     {
-      "name": "dsh_paste_prompt",
+      "name": "kh_paste_prompt",
       "value": "Toca el botón Pegar del sistema para permitir esta lectura del portapapeles."
     },
     {
-      "name": "dsh_paste_cancel",
+      "name": "kh_paste_cancel",
       "value": "Cancelar"
     },
     {
-      "name": "dsh_voice_stop",
+      "name": "kh_voice_stop",
       "value": "Un complemento está escuchando. Toca para detener"
     },
     {
-      "name": "dsh_paste_denied",
+      "name": "kh_paste_denied",
       "value": "No se autorizó el pegado. Vuelve a tocar el botón Pegar."
     },
     {
-      "name": "dsh_paste_empty",
+      "name": "kh_paste_empty",
       "value": "No hay texto en el portapapeles para pegar."
     },
     {
-      "name": "dsh_paste_failed",
+      "name": "kh_paste_failed",
       "value": "No se pudo leer el portapapeles. Inténtalo de nuevo o escribe el texto manualmente."
-    },
-    {
-      "name": "companion_widget_label",
-      "value": "Sala de compañera"
-    },
-    {
-      "name": "companion_widget_description",
-      "value": "Está en tu pantalla de inicio. Toca para visitarla."
-    },
-    {
-      "name": "companion_widget_name",
-      "value": "Chica ballena"
-    },
-    {
-      "name": "companion_widget_waiting",
-      "value": "Te espera en la sala"
-    },
-    {
-      "name": "companion_widget_asleep",
-      "value": "Dormida"
     }
   ]
 }

@@ -70,21 +70,12 @@
 
 <br>
 
-<h3 align="center">コンパニオンルーム・ポーチ・クジラ島</h3>
+<h3 align="center">クジラ島</h3>
 
 <p align="center">
-  端末ローカルに記憶を残せるフルスクリーン Live2D 空間です。普段のおしゃべりはもちろん、そのまま PC 側のハイブに作業を投げて終わったら呼んでもらうこともできます。<br>
-  <b>ポーチ</b>で友達のコンパニオンと絵はがきを交わしたり、3D の<b>クジラ島</b>を集めたり。使わない機能は<b>シンプルモード</b>からいつでも隠せます。
+  3D の<b>クジラ島</b>を集めたり、使わない機能は<b>シンプルモード</b>からいつでも隠せます。
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-en-dark.webp">
-    <img src="docs/assets/f-companion-en-light.webp" width="100%" alt="ポーチの絵はがき、Live2D コンパニオンルーム、3D クジラ島ジオラマ">
-  </picture>
-</p>
-
-<br>
 
 <h3 align="center">テーマとデスクトップペット</h3>
 
@@ -133,7 +124,7 @@
 git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
 bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash tooling/build-apk.sh -f arm64
 ```
 
 - **iOS**（macOS + Xcode）：`tooling/ios/prepare-engine.sh` を実行し、`app/` 配下でビルド（[app/ios/README.md](app/ios/README.md)）。
@@ -148,7 +139,7 @@ bash tooling/build-apk.sh -f arm64 --no-companion
 
 - **DeepSeek 公式アプリですか？有料ですか？** いいえ。[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) を土台にした無料のオープンソース・コミュニティ製クライアントです。モデル通信は設定したプロバイダへ直接送られ、その課金体系に従います。
 - **ローカルエンジンは必須ですか？** いいえ。SSH・DSH Remote・Windows デスクトップの LAN ゲートウェイでリモートマシンに接続でき、接続先に DSH が入っていなくても使えます。
-- **使わない機能を隠せますか？** はい。**設定 › インターフェース › シンプルモード**から、コンパニオンルーム・酒場・ペット・クジラ島・コミュニティをデータを消さずに隠せます。
+- **使わない機能を隠せますか？** はい。**設定 › インターフェース › シンプルモード**から、酒場・ペット・クジラ島・コミュニティをデータを消さずに隠せます。
 - **プライバシーと統計は？** モデル通信は設定済みプロバイダのみに送信されます。匿名の集計統計は **設定 › プライバシーと共有** からいつでもオフにでき（HarmonyOS では常時オフ）、会話・プロンプト・キー・ファイルは含まれません。詳細は [FAQ](docs/guide/en/11-faq.md) へ。
 
 </details>

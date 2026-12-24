@@ -124,10 +124,10 @@ class DocsHygieneTest(_TempRepoMixin, unittest.TestCase):
             "<tag attr=\"docs/not-comment.md\"/>\n"
         ))
         # Subpackage-relative docs/ reference should resolve.
-        self.write(root, "packages/dsh_tavern/pubspec.yaml", (
-            "# Canvas contract (docs/SPRESET-HOST.md).\nname: dsh_tavern\n"
+        self.write(root, "packages/kh_tavern/pubspec.yaml", (
+            "# Canvas contract (docs/SPRESET-HOST.md).\nname: kh_tavern\n"
         ))
-        self.write(root, "packages/dsh_tavern/docs/SPRESET-HOST.md", "# Host\n")
+        self.write(root, "packages/kh_tavern/docs/SPRESET-HOST.md", "# Host\n")
         # Generated/vendored paths skipped.
         self.write(root, "packages/dartssh2/lib/foo.dart", "// docs/design/vendored.md\n")
 

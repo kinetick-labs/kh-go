@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/bots_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/ui/bots/bot_chat_page.dart';
-import 'package:dsh_app/ui/bots/bot_details_page.dart';
-import 'package:dsh_app/ui/bots/room_chat_page.dart';
-import 'package:dsh_app/ui/bots/room_details_page.dart';
-import 'package:dsh_app/ui/features/feature_kit.dart';
-import 'package:dsh_app/ui/features/feature_widgets.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/bots_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/ui/bots/bot_chat_page.dart';
+import 'package:kh_app/ui/bots/bot_details_page.dart';
+import 'package:kh_app/ui/bots/room_chat_page.dart';
+import 'package:kh_app/ui/bots/room_details_page.dart';
+import 'package:kh_app/ui/features/feature_kit.dart';
+import 'package:kh_app/ui/features/feature_widgets.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

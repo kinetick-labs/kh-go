@@ -1,4 +1,4 @@
-// Runs the real assets/web/dsh_web_open.js against the settings page model.
+// Runs the real assets/web/kh_web_open.js against the settings page model.
 // No DOM library; navigation and label resolution belong to the bridge.
 //
 //   node settings_page_harness.mjs <bridge.js> <scenario JSON>

@@ -7,8 +7,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/fx/waves/distortion_wave.dart';
-import 'package:dsh_app/ui/fx/waves/wave_stage.dart';
+import 'package:kh_app/ui/fx/waves/distortion_wave.dart';
+import 'package:kh_app/ui/fx/waves/wave_stage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +69,7 @@ class _Home extends StatelessWidget {
                 borderRadius: BorderRadius.circular(29),
               ),
               alignment: Alignment.center,
-              child: const Text('进入伙伴小屋', style: TextStyle(fontSize: 17, color: Colors.white)),
+              child: const Text('进入酒馆', style: TextStyle(fontSize: 17, color: Colors.white)),
             ),
           ],
         ),
@@ -78,7 +78,7 @@ class _Home extends StatelessWidget {
   }
 }
 
-/// The companion's room: a soft field, her, a line of hers.
+/// A tavern scene: a soft field, a character, a line of dialogue.
 class _Room extends StatelessWidget {
   const _Room();
 
@@ -111,7 +111,7 @@ class _Room extends StatelessWidget {
           ),
           const SizedBox(height: 28),
           Text(
-            '伙伴小屋',
+            '酒馆',
             style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: ink),
           ),
           const SizedBox(height: 12),

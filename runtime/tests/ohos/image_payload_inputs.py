@@ -20,7 +20,7 @@ def image_patch_inputs(source, payload):
     pins = json.loads(pins_path.read_text())
     patcher_path = source / 'runtime/lib/rtbuild.py'
     patcher = runpy.run_path(str(patcher_path))
-    names, _ = patcher['select_dsh_patches'](pins, str(directory), 'ohos')
+    names, _ = patcher['select_kh_patches'](pins, str(directory), 'ohos')
     if IMAGE_PATCH not in names or ATTACHMENT not in pins['patches'][IMAGE_PATCH].get(version, {}):
         raise ValueError('Current OH attachment image patch is not selected')
     final = {}

@@ -340,7 +340,7 @@
   "tavernLive2dImported": "Импортировано. Переключите макет чата на визуальную новеллу, чтобы увидеть её.",
   "tavernLive2dReplace": "Заменить",
   "tavernLive2dRemove": "Убрать модель Live2D",
-  "tavernLive2dNoRuntime": "Среда Live2D ещё не установлена — сначала настройте персонажа в Комнате компаньона или импортируйте полный пакет.",
+  "tavernLive2dNoRuntime": "Среда Live2D ещё не установлена — сначала импортируйте полный пакет с рантаймом.",
   "tavernTextSize": "Размер текста",
   "tavernTextSmall": "S",
   "tavernTextMedium": "M",
@@ -1039,5 +1039,16 @@
   "tavernDeepSeekFailed": "Не удалось перенести; попробуйте снова",
   "tavernDeepSeekTaken": "Перенесено чатов: {count}; остальные в списке чатов",
   "tavernIslandStoryWaiting": "Загрузка данных этого сообщения…",
-  "tavernIslandStoryFailed": "Не удалось загрузить данные сообщения: {reason}"
+  "tavernIslandStoryFailed": "Не удалось загрузить данные сообщения: {reason}",
+  "tavernPackRuntimeMismatch": "Среда выполнения в пакете несовместима с этой версией приложения.",
+  "tavernPackNoModel": "В пакете не найдена модель Live2D (.model3.json). Упакуй всю папку модели в zip и попробуй снова.",
+  "tavernPackLegacyModel": "Это старая модель Cubism 2 (.moc), а на телефоне поддерживается только Cubism 3+ (.moc3). Переэкспортируй её в moc3 через Cubism Editor.",
+  "tavernPackUnsafe": "Импорт отменён: пакет содержит недопустимые файлы или пути.",
+  "tavernPackTooLarge": "Пакет ресурсов слишком большой.",
+  "tavernPackStorage": "Не удалось записать файлы. Проверь свободное место на телефоне.",
+  "tavernPackBroken": "Не удаётся открыть файл — он может быть повреждён или не является пакетом ресурсов.",
+  "tavernLogTitle": "История чата",
+  "tavernLogEmpty": "Вы ещё ни о чём не говорили.",
+  "tavernLogOlder": "Загрузить более ранние сообщения",
+  "tavernLogYou": "Ты"
 }

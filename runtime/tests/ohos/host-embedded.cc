@@ -9,8 +9,8 @@
 #include <cstdlib>
 #include <thread>
 
-extern "C" int dsh_node_start(int argc, char** argv);
-extern "C" int dsh_node_stop() __attribute__((weak));
+extern "C" int kh_node_start(int argc, char** argv);
+extern "C" int kh_node_stop() __attribute__((weak));
 
 namespace {
 using Main = int (*)(int, char**, char**);
@@ -26,14 +26,14 @@ int Observe(int argc, char** argv, char**) {
   const auto host_thread = std::this_thread::get_id();
   std::thread engine([&] {
     if (std::this_thread::get_id() == host_thread) std::abort();
-    code = dsh_node_start(argc, argv);
+    code = kh_node_start(argc, argv);
     std::fprintf(stderr, "P1_RUNNER_RETURNED=%d\n", code);
   });
   if (std::getenv("P1_TEST_EARLY_STOP")) {
     auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
     int accepted = 0;
     while (!accepted && std::chrono::steady_clock::now() < deadline) {
-      accepted = dsh_node_stop ? dsh_node_stop() : 0;
+      accepted = kh_node_stop ? kh_node_stop() : 0;
       std::this_thread::yield();
     }
     if (!accepted) std::_Exit(91);
@@ -44,16 +44,16 @@ int Observe(int argc, char** argv, char**) {
     while (access(ready, F_OK) != 0 && std::chrono::steady_clock::now() < deadline) {
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
-    if (access(ready, F_OK) != 0 || !dsh_node_stop) std::_Exit(90);
-    std::fprintf(stderr, "P1_STOP_REQUEST=%d\n", dsh_node_stop());
+    if (access(ready, F_OK) != 0 || !kh_node_stop) std::_Exit(90);
+    std::fprintf(stderr, "P1_STOP_REQUEST=%d\n", kh_node_stop());
   }
   engine.join();
   struct sigaction observed{};
   sigaction(SIGTERM, nullptr, &observed);
   std::fprintf(stderr, "P1_SIGNAL_PRESERVED=%d\n", observed.sa_handler == HostSignal);
   if (std::getenv("P1_TEST_REPEAT")) {
-    std::fprintf(stderr, "P1_REPEAT=%d\n", dsh_node_start(argc, argv));
-    std::fprintf(stderr, "P1_STOP_AFTER=%d\n", dsh_node_stop());
+    std::fprintf(stderr, "P1_REPEAT=%d\n", kh_node_start(argc, argv));
+    std::fprintf(stderr, "P1_STOP_AFTER=%d\n", kh_node_stop());
   }
   std::fputs("P1_HOST_ALIVE_AFTER\n", stderr);
   return 0;

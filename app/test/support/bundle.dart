@@ -5,8 +5,8 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/feel/feel.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
+import 'package:kh_app/feel/feel.dart';
+import 'package:kh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -4,7 +4,7 @@ mode=sys.argv[1]; prefix=pathlib.Path(sys.argv[2]).resolve(); home=pathlib.Path(
 procs=[]; logs=[]
 def start(port,role):
  path=root/(mode+'-'+role+'.log'); f=open(path,'w');logs.append(f)
- p=subprocess.Popen(['node',str(prefix/'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web','--no-open','--host','127.0.0.1','--port',str(port)],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,'DSH_HOME':str(home),'TZ':'Asia/Shanghai'});procs.append(p)
+ p=subprocess.Popen(['node',str(prefix/'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web','--no-open','--host','127.0.0.1','--port',str(port)],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,'DSH_HOME':str(home),'TZ':'Europe/Paris'});procs.append(p)
  for _ in range(300):
   txt=path.read_text();m=re.search(r'dsh web: (http://127\.0\.0\.1:\d+)/\?token=([\w-]+)',txt)
   if m: break

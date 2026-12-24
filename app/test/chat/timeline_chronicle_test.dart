@@ -1,8 +1,8 @@
 // The chronicle (时间脉络): reports, task updates and discussions on one axis,
 // and the fields of the Timeline projection it is built from.
 
-import 'package:dsh_app/state/timeline_chronicle.dart';
-import 'package:dsh_app/state/timeline_state.dart';
+import 'package:kh_app/state/timeline_chronicle.dart';
+import 'package:kh_app/state/timeline_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/timeline_fixture.dart';

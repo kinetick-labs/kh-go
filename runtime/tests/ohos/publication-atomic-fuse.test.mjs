@@ -14,7 +14,7 @@ import { openAtomicFuse, readSystemBuildIdentity } from '../../ohos/publication/
 // This suite uses the actual pre-Start linked Linux fixture for flock/xattr and
 // the real publication test. Injected commit callbacks below test state/error
 // routing; they are not reported as target renameat2 capability measurements.
-const native = process._linkedBinding('dsh_ohos_publication');
+const native = process._linkedBinding('kh_ohos_publication');
 const systemVersion = 'explicit-test-build-A';
 const record = (state, version = systemVersion, ownerId = 'old-process') =>
   ({ schema: 1, systemVersion: version, state, ownerId });

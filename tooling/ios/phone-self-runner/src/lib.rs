@@ -44,7 +44,7 @@ static CORE_BUILD_IDENTITY: &[u8] = b"dsh-phone-core:1;idevice=3854a5df4a5a6dee7
 /// Permanent read-only identity for the linked component. No owner, key or
 /// network operation is touched; callers must neither mutate nor free it.
 #[unsafe(no_mangle)]
-pub extern "C" fn dsh_phone_core_build_identity() -> *const c_char {
+pub extern "C" fn kh_phone_core_build_identity() -> *const c_char {
     CORE_BUILD_IDENTITY.as_ptr().cast()
 }
 
@@ -224,7 +224,7 @@ fn worker_admitted(handle: u64) -> bool {
 /// Copy the configuration and start one native lifetime. Invalid pointers are a
 /// caller contract violation; null pointers and malformed JSON are rejected.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dsh_phone_xctest_start(
+pub unsafe extern "C" fn kh_phone_xctest_start(
     config_json: *const c_char,
     callback: Option<Callback>,
 ) -> u64 {
@@ -242,7 +242,7 @@ pub unsafe extern "C" fn dsh_phone_xctest_start(
 /// Synchronously borrow two independent buffers. Pairing bytes are validated
 /// into the existing owned record before the original start machinery runs.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dsh_phone_xctest_start_bytes(
+pub unsafe extern "C" fn kh_phone_xctest_start_bytes(
     config_json: *const u8, config_len: usize, pairing_plist: *const u8, pairing_len: usize,
     callback: Option<Callback>,
 ) -> u64 {
@@ -347,7 +347,7 @@ fn session_failure(error: idevice::IdeviceError) -> Failure {
 
 /// Signal only this exact owner. Never block the Swift/main thread on network IO.
 #[unsafe(no_mangle)]
-pub extern "C" fn dsh_phone_xctest_stop(handle: u64) {
+pub extern "C" fn kh_phone_xctest_stop(handle: u64) {
     if let Ok(slot) = owner().lock() {
         if let Some(entry) = slot.as_ref().filter(|entry| entry.handle == handle) {
             if let Some(core) = &entry.core { core.stop_accepting(); }
@@ -640,7 +640,7 @@ mod tests {
     extern "C" fn stop_byte_start(run_id: *const c_char, kind: i32, payload: *const c_char) {
         if kind == 0 {
             let handle = owner().lock().unwrap().as_ref().unwrap().handle;
-            dsh_phone_xctest_stop(handle);
+            kh_phone_xctest_stop(handle);
         }
         record(run_id, kind, payload);
     }
@@ -663,8 +663,8 @@ mod tests {
                     if actual == point { observed.store(true, Ordering::Release); panic!("synthetic XCTest admission panic"); }
                 });
                 let handle = if byte_abi {
-                    unsafe { dsh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }
-                } else { unsafe { dsh_phone_xctest_start(legacy.as_ptr(), Some(stop_byte_start)) } };
+                    unsafe { kh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }
+                } else { unsafe { kh_phone_xctest_start(legacy.as_ptr(), Some(stop_byte_start)) } };
                 assert!(injected.load(Ordering::Acquire));
                 if point == "xctest_committed" {
                     assert_ne!(handle, 0);
@@ -729,7 +729,7 @@ mod tests {
             (bytes.as_ptr(), bytes.len(), b"invalid".as_ptr(), 7, Some(stop_byte_start as Callback)),
             (bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), None),
         ] {
-            assert_eq!(unsafe { dsh_phone_xctest_start_bytes(config, config_len, plist, plist_len, callback) }, 0);
+            assert_eq!(unsafe { kh_phone_xctest_start_bytes(config, config_len, plist, plist_len, callback) }, 0);
         }
         let mut bad_json = vec![b"{}".to_vec(), vec![0xff], bytes[..bytes.len() - 1].to_vec()];
         for field in ["pairingBase64", "pairingFile", "unknown"] {
@@ -738,13 +738,13 @@ mod tests {
             bad_json.push(serde_json::to_vec(&value).unwrap());
         }
         for metadata in bad_json {
-            assert_eq!(unsafe { dsh_phone_xctest_start_bytes(metadata.as_ptr(), metadata.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }, 0);
+            assert_eq!(unsafe { kh_phone_xctest_start_bytes(metadata.as_ptr(), metadata.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }, 0);
         }
         let (stop, _) = watch::channel(false);
         *owner().lock().unwrap() = Some(Owner { handle: 612, stop,
             cancelled: Arc::new(AtomicBool::new(false)), core: None });
         pairing::take_clear_events();
-        assert_eq!(unsafe { dsh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }, 0);
+        assert_eq!(unsafe { kh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) }, 0);
         assert!(pairing::take_clear_events().contains(&("record", true)));
         assert_eq!(owner().lock().unwrap().as_ref().unwrap().handle, 612);
         *owner().lock().unwrap() = None;
@@ -756,7 +756,7 @@ mod tests {
         EVENTS.0.lock().unwrap().clear();
         let bytes = byte_config();
         let mut pairing = idevice::remote_pairing::RpPairingFile::generate("w31-byte-fixture.invalid").to_bytes();
-        let handle = unsafe { dsh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) };
+        let handle = unsafe { kh_phone_xctest_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start)) };
         assert_ne!(handle, 0);
         zeroize::Zeroize::zeroize(&mut pairing);
         drop(pairing);
@@ -935,15 +935,15 @@ mod tests {
     #[test]
     fn null_and_malformed_ffi_inputs_are_rejected_synchronously() {
         assert_eq!(
-            unsafe { dsh_phone_xctest_start(std::ptr::null(), Some(record)) },
+            unsafe { kh_phone_xctest_start(std::ptr::null(), Some(record)) },
             0
         );
         let invalid = CString::new("{}").unwrap();
         assert_eq!(
-            unsafe { dsh_phone_xctest_start(invalid.as_ptr(), Some(record)) },
+            unsafe { kh_phone_xctest_start(invalid.as_ptr(), Some(record)) },
             0
         );
-        assert_eq!(unsafe { dsh_phone_xctest_start(invalid.as_ptr(), None) }, 0);
+        assert_eq!(unsafe { kh_phone_xctest_start(invalid.as_ptr(), None) }, 0);
     }
     #[test]
     fn owner_slot_rejects_overlap_and_stale_stop() {
@@ -958,13 +958,13 @@ mod tests {
         });
         let input = CString::new(config().to_string()).unwrap();
         assert_eq!(
-            unsafe { dsh_phone_xctest_start(input.as_ptr(), Some(record)) },
+            unsafe { kh_phone_xctest_start(input.as_ptr(), Some(record)) },
             0
         );
-        dsh_phone_xctest_stop(122);
+        kh_phone_xctest_stop(122);
         assert!(!*receiver.borrow() && !cancelled.load(Ordering::Acquire));
-        dsh_phone_xctest_stop(123);
-        dsh_phone_xctest_stop(123);
+        kh_phone_xctest_stop(123);
+        kh_phone_xctest_stop(123);
         assert!(*receiver.borrow() && cancelled.load(Ordering::Acquire));
         *owner().lock().unwrap() = None;
     }
@@ -992,10 +992,10 @@ mod tests {
         drop(events);
         let input = CString::new(config().to_string()).unwrap();
         assert_eq!(
-            unsafe { dsh_phone_xctest_start(input.as_ptr(), Some(record)) },
+            unsafe { kh_phone_xctest_start(input.as_ptr(), Some(record)) },
             0
         );
-        dsh_phone_xctest_stop(456);
+        kh_phone_xctest_stop(456);
         assert!(owner().lock().unwrap().is_some());
         *owner().lock().unwrap() = None;
     }
@@ -1004,7 +1004,7 @@ mod tests {
         extern "C" fn stop_at_start(run_id: *const c_char, kind: i32, payload: *const c_char) {
             if kind == 0 {
                 let handle = owner().lock().unwrap().as_ref().unwrap().handle;
-                dsh_phone_xctest_stop(handle);
+                kh_phone_xctest_stop(handle);
             }
             record(run_id, kind, payload);
         }
@@ -1012,7 +1012,7 @@ mod tests {
         EVENTS.0.lock().unwrap().clear();
         let input = CString::new(config().to_string()).unwrap();
         assert_ne!(
-            unsafe { dsh_phone_xctest_start(input.as_ptr(), Some(stop_at_start)) },
+            unsafe { kh_phone_xctest_start(input.as_ptr(), Some(stop_at_start)) },
             0
         );
         let events = EVENTS.0.lock().unwrap();
@@ -1031,7 +1031,7 @@ mod tests {
         let _guard = TEST_LOCK.lock().unwrap();
         EVENTS.0.lock().unwrap().clear();
         let input = CString::new(config().to_string()).unwrap();
-        let handle = unsafe { dsh_phone_xctest_start(input.as_ptr(), Some(record)) };
+        let handle = unsafe { kh_phone_xctest_start(input.as_ptr(), Some(record)) };
         assert_ne!(handle, 0);
         let events = EVENTS.0.lock().unwrap();
         let (events, timeout) = EVENTS
@@ -1044,6 +1044,6 @@ mod tests {
         assert_eq!(events.iter().map(|v| v.1).collect::<Vec<_>>(), vec![0, 3]);
         assert!(events[1].2.starts_with("ERR_PHONE_PAIRING_REQUIRED"));
         assert!(owner().lock().unwrap().is_none());
-        dsh_phone_xctest_stop(handle); // A terminal/stale handle is a no-op.
+        kh_phone_xctest_stop(handle); // A terminal/stale handle is a no-op.
     }
 }

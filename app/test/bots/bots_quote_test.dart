@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/bot_draft_quote.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/bots/bot_chat_page.dart';
-import 'package:dsh_app/ui/bots/room_chat_page.dart';
-import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/chat/widgets/quote_chip.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:kh_app/state/bot_draft_quote.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/bots/bot_chat_page.dart';
+import 'package:kh_app/ui/bots/room_chat_page.dart';
+import 'package:kh_app/ui/chat/composer.dart';
+import 'package:kh_app/ui/chat/widgets/quote_chip.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

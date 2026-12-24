@@ -31,7 +31,7 @@ LINK=(-dynamiclib "-F$FRAMEWORKS" -framework NodeMobile -Wl,-rpath,@loader_path 
   -Wl,-rpath,@executable_path/Frameworks)
 
 mkdir -p "$OUT"
-rm -f "$OUT/libdsh_flock.so" "$OUT/libdsh_require_builtin.so"
+rm -f "$OUT/libkh_flock.so" "$OUT/libkh_require_builtin.so"
 for name in DshFlock DshRequireBuiltin; do
   rm -rf "$OUT/$name.framework"
   mkdir -p "$OUT/$name.framework"

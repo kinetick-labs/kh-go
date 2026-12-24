@@ -2,7 +2,7 @@
 // this connection, not the phone: a remote host may answer too, Android's engine
 // doesn't, and an engine that doesn't answer changes nothing.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart';

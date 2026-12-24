@@ -43,7 +43,7 @@ export async function installPublication() {
       { code: 'ERR_OHOS_PUBLICATION_DUPLICATE' });
   }
   let binding;
-  try { binding = process._linkedBinding('dsh_ohos_publication'); }
+  try { binding = process._linkedBinding('kh_ohos_publication'); }
   catch (cause) {
     throw Object.assign(new Error('OpenHarmony publication linked binding is unavailable', { cause }),
       { code: 'ERR_OHOS_PUBLICATION_BINDING_MISSING' });

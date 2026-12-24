@@ -6,7 +6,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-int dsh_bound_parent(int root_fd, const char *path, size_t length,
+int kh_bound_parent(int root_fd, const char *path, size_t length,
                      int *parent_fd, char *leaf, size_t leaf_capacity) {
   if (!path || !parent_fd || !leaf || !length || length >= PATH_MAX ||
       path[0] == '/' || path[length - 1] == '/' || memchr(path, '\0', length)) {

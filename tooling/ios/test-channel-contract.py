@@ -30,9 +30,7 @@ class SpeechChannelContract(unittest.TestCase):
             'dsh/attachment-files', 'dsh/authorized-workspaces', 'dsh/dynamic_color', 'dsh/media_video',
             'dsh/paste', 'dsh/phone/preview', 'dsh/phone/operator', 'dsh/phone/settings_observing',
             'dsh/picture_shortcut', 'dsh/secrets', 'dsh/streaming_asr', 'dsh/update', 'dsh/web-files',
-            'dsh/companion_reminders', 'dsh/companion_maps', 'dsh/companion_embeddings',
-            'dsh/companion/always_on', 'dsh/companion_screen/state', 'dsh/companion', 'dsh/phone/trace',
-            'dsh/phone/settings_observing', 'dsh/windows', 'dsh/root', 'dsh/root/events',
+            'dsh/phone/trace', 'dsh/windows', 'dsh/root', 'dsh/root/events',
         }
         self.assertFalse(dart_channels - ios_channels - exceptions,
                          sorted(dart_channels - ios_channels - exceptions))
@@ -284,11 +282,11 @@ class IOSLiveActivityAndNotifyContract(unittest.TestCase):
         self.assertIn('final class NotifyActions: NSObject, FlutterStreamHandler', notify)
         # Notification categories with lock-screen privacy placeholders (no .hiddenPreviewsShowTitle in code).
         notify_code = re.sub(r'//[^\n]*', '', re.sub(r'/\*.*?\*/', '', notify, flags=re.S))
-        self.assertIn('static let approvalCategoryId = "dsh_approval"', notify_code)
-        self.assertIn('static let doneCategoryId = "dsh_done"', notify_code)
-        self.assertIn('static let failedCategoryId = "dsh_failed"', notify_code)
-        self.assertIn('static let attentionReadOnlyCategoryId = "dsh_attention_readonly"', notify_code)
-        self.assertIn('static let chatCategoryId = "dsh_chat"', notify_code)
+        self.assertIn('static let approvalCategoryId = "kh_approval"', notify_code)
+        self.assertIn('static let doneCategoryId = "kh_done"', notify_code)
+        self.assertIn('static let failedCategoryId = "kh_failed"', notify_code)
+        self.assertIn('static let attentionReadOnlyCategoryId = "kh_attention_readonly"', notify_code)
+        self.assertIn('static let chatCategoryId = "kh_chat"', notify_code)
         self.assertIn('hiddenPreviewsBodyPlaceholder:', notify_code)
         self.assertNotIn('.hiddenPreviewsShowTitle', notify_code)
         self.assertIn('setNotificationCategories([', notify_code)

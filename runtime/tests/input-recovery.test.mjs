@@ -613,7 +613,7 @@ if (globalThis[Symbol.for('dsh.go.ohos.sim')] === true) {
     const fs = await import('node:fs/promises');
     const { tmpdir } = await import('node:os');
     const { setImmediate: nextTurn } = await import('node:timers/promises');
-    const binding = process._linkedBinding('dsh_ohos_publication');
+    const binding = process._linkedBinding('kh_ohos_publication');
     async function lifecycleFixture(t, f, directory) {
       const root = directory ?? await fs.mkdtemp(join(tmpdir(), 'input-lifecycle-'));
       const journal = await openBoundaryJournal({ directory: root, lockExclusive: binding.lockExclusive });

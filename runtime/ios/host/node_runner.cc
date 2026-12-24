@@ -24,7 +24,7 @@
 #include "activity_clock_binding.h"
 #include "guest_config_binding.h"
 
-extern "C" int dsh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1*, uint32_t) noexcept;
+extern "C" int kh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1*, uint32_t) noexcept;
 
 namespace {
 // Secondary threads get 512 KiB by default here, less than V8's stack limit assumes.
@@ -171,7 +171,7 @@ int RunEnvironment(const std::vector<std::string>& args, const std::vector<std::
 }
 
 struct Run {
-  dsh_ios::RunActivityClock activity;
+  kh_ios::RunActivityClock activity;
   std::mutex finished_mutex;
   std::condition_variable finished_changed;
   bool finished = false;
@@ -190,8 +190,8 @@ void* RunOnEngineThread(void* raw) {
     }
   } finished{run};
   if (!initialization) {
-    dsh_ios::RegisterActivityClockBinding();
-    dsh_ios::guest_config::Register();
+    kh_ios::RegisterActivityClockBinding();
+    kh_ios::guest_config::Register();
     RegisterPhoneBinding();
     RegisterImageBinding();
     // Process options stay fixed, including the original default --import.
@@ -219,7 +219,7 @@ void* RunOnEngineThread(void* raw) {
     run->result = initialization->exit_code();
     return nullptr;
   }
-  BindPublicationHost(dsh_host_lifecycle_snapshot_v1);
+  BindPublicationHost(kh_host_lifecycle_snapshot_v1);
   // Application arguments (including this run's patches) are not process options.
   std::vector<std::string> args{run->arguments.front()};
   args.insert(args.end(), run->arguments.begin() + 9, run->arguments.end());
@@ -228,7 +228,7 @@ void* RunOnEngineThread(void* raw) {
 }
 }  // namespace
 
-extern "C" __attribute__((visibility("default"))) int dsh_node_start(int argc, char** argv) {
+extern "C" __attribute__((visibility("default"))) int kh_node_start(int argc, char** argv) {
   const char* node_options = std::getenv("NODE_OPTIONS");
   if (node_options != nullptr && node_options[0] != '\0') return RejectStartup("ERR_IOS_HOST_NODE_OPTIONS");
   if (argc < 5 || argv == nullptr || argv[0] == nullptr || argv[1] == nullptr || argv[2] == nullptr ||
@@ -254,7 +254,7 @@ extern "C" __attribute__((visibility("default"))) int dsh_node_start(int argc, c
   RaiseFileLimit();
 
   Run run;
-  if (dsh_ios::guest_config::Enabled()) {
+  if (kh_ios::guest_config::Enabled()) {
     const std::string root = std::string(argv[3]).substr(0, std::strlen(argv[3]) - std::strlen("runtime/ohos/preload.mjs"));
     run.guest_selector = root + "runtime/ios/guest/preload-selector.cjs";
     if (access(run.guest_selector.c_str(), R_OK) != 0 ||
@@ -295,7 +295,7 @@ extern "C" __attribute__((visibility("default"))) int dsh_node_start(int argc, c
     // It used to wait only in pthread_join; no extra heartbeat thread is added.
     std::unique_lock<std::mutex> lock(run.finished_mutex);
     run.activity.clock->Tick();
-    while (!run.finished_changed.wait_for(lock, dsh_ios::ActivityClock::kPeriod, [&] { return run.finished; })) {
+    while (!run.finished_changed.wait_for(lock, kh_ios::ActivityClock::kPeriod, [&] { return run.finished; })) {
       run.activity.clock->Tick();
     }
     lock.unlock();
@@ -311,7 +311,7 @@ extern "C" __attribute__((visibility("default"))) int dsh_node_start(int argc, c
 
 // node::Stop is the public embedder cancellation API, not a process signal. The lock
 // keeps the Environment from being destroyed during this call.
-extern "C" __attribute__((visibility("default"))) int dsh_node_stop() {
+extern "C" __attribute__((visibility("default"))) int kh_node_stop() {
   std::lock_guard<std::mutex> lock(environment_mutex);
   if (!active) return 0;
   stop_requested = true;

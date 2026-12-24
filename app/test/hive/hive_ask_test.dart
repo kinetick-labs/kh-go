@@ -4,8 +4,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/hive/hive_ask.dart';
-import 'package:dsh_app/ui/hive/hive_bits.dart';
+import 'package:kh_app/ui/hive/hive_ask.dart';
+import 'package:kh_app/ui/hive/hive_bits.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

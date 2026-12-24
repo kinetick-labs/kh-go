@@ -93,7 +93,7 @@ class DistributionTests(unittest.TestCase):
             observed = root / 'observed.json'
             (helpers / 'patch_framework.py').write_text('import json,os,pathlib\npathlib.Path(' + repr(str(observed)) + ').write_text(json.dumps({k:v for k,v in os.environ.items() if k.startswith("DSH_OHOS_SIGN_")}))\nraise SystemExit(3)\n')
             libs = root / 'libs'; libs.mkdir()
-            for name in ('libnode.so', 'libdsh_flock.so', 'libdsh_require_builtin.so'):(libs / name).touch()
+            for name in ('libnode.so', 'libkh_flock.so', 'libkh_require_builtin.so'):(libs / name).touch()
             flutter = root / 'flutter/bin/flutter'; flutter.parent.mkdir(parents=True); flutter.write_text('#!/bin/sh\nexit 0\n'); flutter.chmod(0o755)
             archive = root / 'runtime.zip'
             inner = io.BytesIO()
@@ -144,9 +144,9 @@ class DistributionTests(unittest.TestCase):
                     'raise SystemExit(73)\n')
                 libs = root / 'libs'; libs.mkdir()
                 expected = {name: b'explicit pre-SDK fixture' for name in
-                            ('libnode.so', 'libdsh_flock.so', 'libdsh_require_builtin.so')}
+                            ('libnode.so', 'libkh_flock.so', 'libkh_require_builtin.so')}
                 if enabled:
-                    expected['libdsh_image_codec.so'] = b'explicit image input\x00\xff'
+                    expected['libkh_image_codec.so'] = b'explicit image input\x00\xff'
                 for name, data in expected.items():
                     (libs / name).write_bytes(data)
                 (libs / 'libunrequested.so').write_bytes(b'must not be staged')
@@ -191,7 +191,7 @@ class RunnerPackageTests(unittest.TestCase):
             env = dict(os.environ, PATH=d + os.pathsep + os.environ['PATH'],
                        RUNNER_TEMP=d, OHOS_SDK=d, DSH_NODE_HEADERS=d,
                        DSH_OHOS_NATIVE_LIBS=str(native))
-            image = native / 'libdsh_image_codec.so'
+            image = native / 'libkh_image_codec.so'
             for state, payload in [('missing', None), ('empty', b''), ('supplied', b'fixture')]:
                 with self.subTest(state=state):
                     if payload is not None:
@@ -224,7 +224,7 @@ class NativeInputAuditTests(unittest.TestCase):
             struct.pack_into('<HH', data, 54, 56, 1)
             struct.pack_into('<IIQQQQQQ', data, 64, 1, 4, 0, 0, 0, len(data), len(data), 4096)
             data[120:] = b'fixture!'
-            for name in {'libnode.so', 'libdsh_flock.so', 'libdsh_require_builtin.so', *native_optional}:
+            for name in {'libnode.so', 'libkh_flock.so', 'libkh_require_builtin.so', *native_optional}:
                 (native / name).write_bytes(data)
             (aot / 'arm64-v8a/app.so').write_bytes(data)
             hap = root / 'explicit-fixture.hap'
@@ -238,7 +238,7 @@ class NativeInputAuditTests(unittest.TestCase):
                 return audit.audit_library_inputs(hap, archive, native, aot)
 
     def test_explicit_image_input_is_required_and_compared_when_packaged(self):
-        name = 'libdsh_image_codec.so'
+        name = 'libkh_image_codec.so'
         libs, supplied, table, problems = self.inspect((name,), (name,))
         self.assertEqual(problems, [])
         self.assertIn(name, libs)
@@ -249,18 +249,18 @@ class NativeInputAuditTests(unittest.TestCase):
     def test_no_image_input_keeps_the_existing_package_valid(self):
         libs, _, _, problems = self.inspect()
         self.assertEqual(problems, [])
-        self.assertNotIn('libdsh_image_codec.so', libs)
+        self.assertNotIn('libkh_image_codec.so', libs)
 
     def test_supplied_image_cannot_disappear_from_the_hap(self):
-        _, _, _, problems = self.inspect(('libdsh_image_codec.so',))
-        self.assertTrue(any("missing ['libdsh_image_codec.so']" in item for item in problems), problems)
+        _, _, _, problems = self.inspect(('libkh_image_codec.so',))
+        self.assertTrue(any("missing ['libkh_image_codec.so']" in item for item in problems), problems)
 
     def test_unsupplied_image_cannot_be_smuggled_into_the_hap(self):
-        _, _, _, problems = self.inspect(packaged_optional=('libdsh_image_codec.so',))
-        self.assertTrue(any("extra ['libdsh_image_codec.so']" in item for item in problems), problems)
+        _, _, _, problems = self.inspect(packaged_optional=('libkh_image_codec.so',))
+        self.assertTrue(any("extra ['libkh_image_codec.so']" in item for item in problems), problems)
 
     def test_changed_image_loaded_bytes_are_rejected(self):
-        name = 'libdsh_image_codec.so'
+        name = 'libkh_image_codec.so'
         _, _, table, problems = self.inspect((name,), (name,), changed=name)
         self.assertFalse(table[name]['identicalToInput'])
         self.assertEqual(table[name]['loadedBytesChanged'], 1)
@@ -271,11 +271,11 @@ class NativeInputAuditTests(unittest.TestCase):
         self.assertTrue(any("extra ['libunrequested.so']" in item for item in problems), problems)
 
     def test_existing_optional_libraries_and_python_pair_keep_their_contract(self):
-        optional = ('libdsh_linux.so', 'libdsh_workspace_grants.so', 'libdsh_python.so', 'libpython3.14.so')
+        optional = ('libkh_linux.so', 'libkh_workspace_grants.so', 'libkh_python.so', 'libpython3.14.so')
         _, supplied, _, problems = self.inspect(optional, optional)
         self.assertEqual(problems, [])
-        self.assertEqual(supplied, {'libdsh_python.so', 'libpython3.14.so'})
-        _, _, _, problems = self.inspect(('libdsh_python.so',), ('libdsh_python.so',))
+        self.assertEqual(supplied, {'libkh_python.so', 'libpython3.14.so'})
+        _, _, _, problems = self.inspect(('libkh_python.so',), ('libkh_python.so',))
         self.assertIn('Incomplete native Python input pair', problems)
 
 

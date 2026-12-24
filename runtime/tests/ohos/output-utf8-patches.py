@@ -74,7 +74,7 @@ def main():
     def run(repo, prefix, target, label, expected=0):
         argv = [sys.executable, "-I", "-B", str(repo / "runtime/lib/rtbuild.py"),
                 "patch-dsh", "--prefix", str(prefix), "--patches", str(repo / "runtime/patches"),
-                "--dsh-version", version, "--target", target,
+                "--kh-version", version, "--target", target,
                 "--out", str(args.out / (label + "-patches.json")),
                 "--target-report", str(args.out / (label + "-target.json"))]
         result = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE)

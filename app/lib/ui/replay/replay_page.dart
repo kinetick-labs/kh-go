@@ -11,7 +11,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:dsh_client/dsh_client.dart' show GoalPhase, GoalProjection, GoalSnapshot;
+import 'package:kh_client/kh_client.dart' show GoalPhase, GoalProjection, GoalSnapshot;
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';

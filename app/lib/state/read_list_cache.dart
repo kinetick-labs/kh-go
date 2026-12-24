@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show LocalizedText, ModelSelection, SessionSummary;
+import 'package:kh_client/kh_client.dart' show LocalizedText, ModelSelection, SessionSummary;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'read_list_data.dart';

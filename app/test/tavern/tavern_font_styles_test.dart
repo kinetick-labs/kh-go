@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_font_styles.dart';
+import 'package:kh_app/tavern/tavern_font_styles.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -21,7 +21,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 class TavernScriptWire {
   TavernScriptWire(this.bridge);

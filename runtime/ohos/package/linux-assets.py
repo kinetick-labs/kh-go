@@ -169,8 +169,8 @@ def verify_runtime_archive(bundle, native_libraries):
     if any(parent in bundle.namelist() for parent in ('files', 'files/runtime', 'files/runtime/ohos',
                                                       'files/runtime/ohos/linux')):
         raise ValueError('Packaged Linux assets have a file/directory parent conflict')
-    if 'libdsh_linux.so' not in native_libraries:
-        raise ValueError('Packaged Linux assets require libdsh_linux.so in HAP native libraries')
+    if 'libkh_linux.so' not in native_libraries:
+        raise ValueError('Packaged Linux assets require libkh_linux.so in HAP native libraries')
     for entry in entries:
         mode = (entry.external_attr >> 16) & 0xffff
         if entry.is_dir() or stat.S_IFMT(mode) not in (0, stat.S_IFREG) or entry.flag_bits & 1:
@@ -194,7 +194,7 @@ def main():
     parser.add_argument('--runtime-zip', type=Path, required=True)
     parser.add_argument('--native-directory', type=Path, required=True)
     args = parser.parse_args()
-    libraries = {'libdsh_linux.so'} if (args.native_directory / 'libdsh_linux.so').is_file() else set()
+    libraries = {'libkh_linux.so'} if (args.native_directory / 'libkh_linux.so').is_file() else set()
     try:
         with zipfile.ZipFile(args.runtime_zip) as bundle:
             result = verify_runtime_archive(bundle, libraries)

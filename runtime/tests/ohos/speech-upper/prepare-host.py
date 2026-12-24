@@ -26,11 +26,11 @@ source_records = []
 sha = lambda data: hashlib.sha256(data).hexdigest()
 
 client = out / 'client'
-shutil.copytree(reference / 'packages/dsh_client/lib', client / 'lib')
+shutil.copytree(reference / 'packages/kh_client/lib', client / 'lib')
 if args.connection_after:
     shutil.copyfile(args.connection_after, client / 'lib/src/connection.dart')
 for path in sorted((client / 'lib').rglob('*.dart')):
-    source_records.append({'path': 'packages/dsh_client/' + str(path.relative_to(client)),
+    source_records.append({'path': 'packages/kh_client/' + str(path.relative_to(client)),
                            'sha256': sha(path.read_bytes()), 'transform': None})
 
 app_root = (args.app_after or reference).resolve()
@@ -39,7 +39,7 @@ app_files.append('state/android_features.dart')
 if (app_root / 'app/lib/speech/speech_compat.dart').exists():
     app_files.append('speech/speech_compat.dart')
 if args.real_companion:
-    app_files += ['companion/companion_voice.dart', 'companion/companion_voice_source.dart']
+    app_files += ['speech/voice_speaker.dart', 'speech/voice_source.dart']
 if args.real_diagnostics:
     app_files += ['diagnostics/diagnostics_channel.dart', 'diagnostics/system_ime_evidence.dart']
 for name in app_files:
@@ -50,8 +50,8 @@ for name in app_files:
     transformed = data
     substitutions = []
     for old in [
-        '../diagnostics/diagnostics_channel.dart', '../companion/companion_voice.dart',
-        '../companion/companion_voice_source.dart', '../state/account_state.dart',
+        '../diagnostics/diagnostics_channel.dart', '../speech/voice_speaker.dart',
+        '../speech/voice_source.dart', '../state/account_state.dart',
         '../state/connection_state.dart', '../state/settings_state.dart',
     ]:
         if args.real_companion and '/companion/' in old:
@@ -99,7 +99,7 @@ for name in ['host_boundary.dart', 'platform_boundary.dart']:
     shutil.copyfile(fixtures / name, out / 'app/lib' / name)
 if args.real_companion:
     target = out / 'app/lib/host_boundary.dart'
-    target.write_text(target.read_text().split('enum CompanionVoiceSource')[0])
+    target.write_text(target.read_text().split('enum VoiceOutputSource')[0])
 fixture_packages = [('flutter', ['services.dart', 'foundation.dart']),
                     ('flutter_riverpod', ['flutter_riverpod.dart'])]
 if args.real_companion:
@@ -122,7 +122,7 @@ for package in config['packages']:
     package['rootUri'] = urljoin(config_path.as_uri(), package['rootUri'])
 config['packages'] += [{'name': name, 'rootUri': (out / folder).as_uri() + '/',
                         'packageUri': 'lib/', 'languageVersion': '3.13'}
-                       for name, folder in [('dsh_client', 'client'), ('dsh_app', 'app')] +
+                       for name, folder in [('kh_client', 'client'), ('kh_app', 'app')] +
                                            [(name, name) for name, _ in fixture_packages]]
 (out / '.dart_tool').mkdir()
 (out / '.dart_tool/package_config.json').write_text(json.dumps(config, indent=2) + '\n')

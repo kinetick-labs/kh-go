@@ -1,8 +1,8 @@
 // Runs against the original public picker before adding any new product API.
 // The MethodChannel boundary stands in for a genuine native authorized result;
 // this is not evidence that a Linux machine can grant PasteButton permission.
-import 'package:dsh_app/forum/forum_share.dart';
-import 'package:dsh_app/state/android_features.dart';
+import 'package:kh_app/forum/forum_share.dart';
+import 'package:kh_app/state/android_features.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

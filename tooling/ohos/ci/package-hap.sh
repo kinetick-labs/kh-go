@@ -12,10 +12,10 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$REPO"
 
 # Local HAP builds keep this library optional; the official runner must ship it.
-IMAGE_CODEC="$DSH_OHOS_NATIVE_LIBS/libdsh_image_codec.so"
+IMAGE_CODEC="$DSH_OHOS_NATIVE_LIBS/libkh_image_codec.so"
 if [[ ! -f "$IMAGE_CODEC" || ! -s "$IMAGE_CODEC" || ! -r "$IMAGE_CODEC" ]]; then
   printf '%s\n' "package-hap: required OH arm64 image codec is missing, empty, or unreadable: $IMAGE_CODEC" \
-    'Build it using runtime/ohos/image/BUILD.zh.md and put the verified libdsh_image_codec.so in DSH_OHOS_NATIVE_LIBS.' >&2
+    'Build it using runtime/ohos/image/BUILD.zh.md and put the verified libkh_image_codec.so in DSH_OHOS_NATIVE_LIBS.' >&2
   exit 1
 fi
 
@@ -39,7 +39,7 @@ PROCESS=runtime/ohos/process
 NODE_PATH="$PREPARED/process/node_modules" "$NODE" "$PROCESS/build-rg-regex.mjs" "$ESBUILD"
 
 python3 -I -B runtime/ohos/package/compose-runtime.py --target ohos --node "$NODE" \
-  --dsh-prefix "$PREPARED/dsh" --process-prefix "$PREPARED/process" \
+  --kh-prefix "$PREPARED/dsh" --process-prefix "$PREPARED/process" \
   --target-report "$PREPARED/target-report.json" --prepared-inputs "$PREPARED/prepared-inputs.json" \
   --regex-artifact "$PROCESS/build/re2js-unicode.mjs" --esbuild-prefix "$ESBUILD" \
   --runtime-core app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets \

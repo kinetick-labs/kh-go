@@ -13,7 +13,7 @@
 //   ⑂  审查   /review <PR>          命令 · 填入 · 审查改动，找出问题
 // ```
 
-import 'package:dsh_client/dsh_client.dart' show AgentCommand, AgentSessionCapabilities;
+import 'package:kh_client/kh_client.dart' show AgentCommand, AgentSessionCapabilities;
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';

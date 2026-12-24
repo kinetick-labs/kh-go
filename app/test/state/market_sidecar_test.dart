@@ -1,4 +1,4 @@
-import 'package:dsh_app/state/market_sidecar.dart';
+import 'package:kh_app/state/market_sidecar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> _entry({

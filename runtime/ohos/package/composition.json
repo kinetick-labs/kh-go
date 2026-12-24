@@ -124,8 +124,8 @@
     "node_modules/sha.js/test/*": "固定第三方包的上游测试/示例/CI输入；当前package运行入口不在此树，保留运行实现及许可"
   },
   "nativeLibraries": {
-    "flock": "libdsh_flock.so",
-    "require-builtin": "libdsh_require_builtin.so"
+    "flock": "libkh_flock.so",
+    "require-builtin": "libkh_require_builtin.so"
   },
   "dshRemoveFiles": {
     "node_modules/@kinetick-labs/kh-cordis-host-runner/lib/types/api-catalog.js": "公开根入口已内联的未导出JS副本；仅裁设备产物，保留公开types/typert/remote/src入口与准备输入",

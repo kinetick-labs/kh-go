@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 const [mode, source, directory, result] = process.argv.slice(2);
 if (mode === 'hold') {
   const file = await open(join(directory, '.lock'), 'a+', 0o600);
-  process._linkedBinding('dsh_ohos_publication').lockExclusive(file.fd);
+  process._linkedBinding('kh_ohos_publication').lockExclusive(file.fd);
   const info = await file.stat();
   process.stdout.write(JSON.stringify({ locked: true, dev: info.dev, ino: info.ino }) + '\n');
   await new Promise(resolve => process.stdin.once('data', resolve));

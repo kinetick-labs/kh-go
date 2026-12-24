@@ -4,7 +4,7 @@
 // validated and trimmed; the app keeps a second line of limits, drops entries
 // that aren't ready, and turns issue codes into its own words.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart' show immutable, listEquals, setEquals;
 import 'package:flutter/widgets.dart' show IconData;
 

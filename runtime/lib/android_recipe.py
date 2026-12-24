@@ -22,7 +22,7 @@ def recipe_inputs(runtime, version):
     rtbuild = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rtbuild)
     pins = json.loads((runtime / "patches/pins.json").read_text())
-    names, _ = rtbuild.select_dsh_patches(pins, str(runtime / "patches"), "android")
+    names, _ = rtbuild.select_kh_patches(pins, str(runtime / "patches"), "android")
 
     # What Android takes from pins.json and series: its active-version pins and its
     # application order. OHOS entries and lines, other versions and JSON layout don't count.
@@ -60,9 +60,9 @@ def recipe_inputs(runtime, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dsh-version", required=True)
+    parser.add_argument("--kh-version", required=True)
     args = parser.parse_args()
-    print(recipe_inputs(Path(__file__).resolve().parents[1], args.dsh_version), end="")
+    print(recipe_inputs(Path(__file__).resolve().parents[1], args.kh_version), end="")
 
 
 if __name__ == "__main__":

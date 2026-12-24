@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <mutex>
 
-namespace dsh_ios {
+namespace kh_ios {
 
 // An independent scheduling-gap heuristic, not an OS suspension counter.
 // The existing host parent thread supplies Tick; JS reads never certify health.
@@ -78,4 +78,4 @@ class ActivityClock {
   }
 };
 
-}  // namespace dsh_ios
+}  // namespace kh_ios

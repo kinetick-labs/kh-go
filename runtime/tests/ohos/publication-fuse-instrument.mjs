@@ -34,7 +34,7 @@ const original = process._linkedBinding;
 let recordedNativeIdentity = false;
 process._linkedBinding = function(name) {
   const binding = Reflect.apply(original, this, [name]);
-  if (name !== 'dsh_ohos_publication') return binding;
+  if (name !== 'kh_ohos_publication') return binding;
   if (!recordedNativeIdentity) {
     recordedNativeIdentity = true;
     send({ type: 'native-system-build-identity', available: typeof binding.getSystemBuildIdentity === 'function',

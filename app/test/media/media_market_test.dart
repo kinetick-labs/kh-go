@@ -1,10 +1,10 @@
-import 'package:dsh_app/state/media_generation.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
-import 'package:dsh_app/ui/plugins/plugins_screen.dart';
-import 'package:dsh_app/ui/settings/media_settings_page.dart';
-import 'package:dsh_app/update/version.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/media_generation.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/ui/plugins/plugin_detail_sheet.dart';
+import 'package:kh_app/ui/plugins/plugins_screen.dart';
+import 'package:kh_app/ui/settings/media_settings_page.dart';
+import 'package:kh_app/update/version.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

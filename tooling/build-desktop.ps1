@@ -118,7 +118,7 @@ try {
   }
 
   $required = @(
-    'dsh_go.exe',
+    'kh_go.exe',
     'flutter_windows.dll',
     'sqlite3.dll',
     'msvcp140.dll',

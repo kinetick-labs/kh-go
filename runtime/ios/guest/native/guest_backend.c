@@ -26,14 +26,14 @@
 #include <unistd.h>
 
 static pthread_mutex_t gate = PTHREAD_MUTEX_INITIALIZER;
-static enum dsh_guest_state state;
-static dsh_job_threads *threads;
-static dsh_job_bridge *bridge;
+static enum kh_guest_state state;
+static kh_job_threads *threads;
+static kh_job_bridge *bridge;
 static struct task *supervisor;
 static uint64_t next_id, active_id;
 static char *root_path, *crash_directory;
-static struct dsh_crash_guard crash_guard = DSH_CRASH_GUARD_INIT;
-static struct dsh_path_span *protected;
+static struct kh_crash_guard crash_guard = DSH_CRASH_GUARD_INIT;
+static struct kh_path_span *protected;
 static size_t protected_count;
 static int workspace_mounted, temp_mounted, waiting, install_change;
 
@@ -72,7 +72,7 @@ static int prepare_devices(void) {
   }
   return 0;
 }
-int dsh_guest_initialize(const struct dsh_guest_options *options) {
+int kh_guest_initialize(const struct kh_guest_options *options) {
   if (!options || !options->root || !options->protected_paths ||
       !options->protected_count || options->protected_count > 128) return EINVAL;
   char root[PATH_MAX], data[PATH_MAX], directory[PATH_MAX];
@@ -94,7 +94,7 @@ int dsh_guest_initialize(const struct dsh_guest_options *options) {
   if (!parent_length) { pthread_mutex_unlock(&gate); return EINVAL; }
   memcpy(directory, root, parent_length); directory[parent_length] = '\0';
   int suspended = 0;
-  int record_error = dsh_crash_check(directory,
+  int record_error = kh_crash_check(directory,
       state == DSH_GUEST_QUARANTINED ? NULL : &crash_guard, &suspended);
   if (record_error || suspended) {
     pthread_mutex_unlock(&gate);
@@ -131,7 +131,7 @@ int dsh_guest_initialize(const struct dsh_guest_options *options) {
     }
     char *copy = strdup(path);
     if (!copy) { e = ENOMEM; break; }
-    protected[i] = (struct dsh_path_span){copy, strlen(copy)};
+    protected[i] = (struct kh_path_span){copy, strlen(copy)};
   }
   // initialize itself enters upstream code before the first task's start.
   // A separate generation protects that phase without claiming a running task.
@@ -140,7 +140,7 @@ int dsh_guest_initialize(const struct dsh_guest_options *options) {
     if (next_id == UINT64_MAX) e = EOVERFLOW;
     else {
       initialization = ++next_id;
-      e = dsh_crash_begin(&crash_guard, crash_directory, initialization, 1);
+      e = kh_crash_begin(&crash_guard, crash_directory, initialization, 1);
     }
   }
   int recorded = !e;
@@ -161,15 +161,15 @@ int dsh_guest_initialize(const struct dsh_guest_options *options) {
   if (!e) e = host_error(do_mount(&procfs, "proc", "/proc", "", 0));
   if (!e) e = host_error(do_mount(&devptsfs, "devpts", "/dev/pts", "", 0));
   if (!e) {
-    threads = dsh_job_threads_new();
+    threads = kh_job_threads_new();
     if (!threads) e = errno;
   }
-  if (!e) e = dsh_job_threads_install(threads);
+  if (!e) e = kh_job_threads_install(threads);
   current = saved;
   // Initialization has no guest/output pthreads. A returned failure is settled;
   // a fatal signal never reaches this point and leaves the durable record.
   if (recorded) {
-    int cleanup = dsh_crash_settle(&crash_guard, initialization);
+    int cleanup = kh_crash_settle(&crash_guard, initialization);
     if (!e) e = cleanup;
   }
   if (!e) state = DSH_GUEST_READY;
@@ -241,8 +241,8 @@ static int root_readonly(int readonly) {
   else root->flags &= ~MS_READONLY_;
   return 0;
 }
-int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
-                    dsh_guest_output output, void *context, uint64_t *job_id, int root_writable, double (*now_ms)(void *), void *clock_context) {
+int kh_guest_start_with_permissions(const struct kh_guest_request *request,
+                    kh_guest_output output, void *context, uint64_t *job_id, int root_writable, double (*now_ms)(void *), void *clock_context) {
   if ((root_writable != 0 && root_writable != 1) || !request || !output || !job_id || !request->argc || !request->argv ||
       !request->argv[0] || request->argv[0][0] != '/' || !cwd_valid(request->cwd) ||
       !request->workspace || !request->temporary ||
@@ -255,25 +255,25 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
   pthread_mutex_lock(&gate);
   int e = state == DSH_GUEST_RUNNING ? EBUSY :
           state != DSH_GUEST_READY ? EIO : 0;
-  dsh_root *workspace = NULL, *temporary = NULL;
+  kh_root *workspace = NULL, *temporary = NULL;
   struct task *saved = current, *task = NULL;
-  struct dsh_job_stdio io = {{NULL, NULL, NULL}, {-1, -1, -1}};
+  struct kh_job_stdio io = {{NULL, NULL, NULL}, {-1, -1, -1}};
   uint64_t generation = 0;
   int recorded = 0;
   if (!e) {
-    struct dsh_path_span path = {request->workspace, strlen(request->workspace)};
-    workspace = dsh_admit_workspace(path, protected, protected_count, request->workspace_readonly != 0);
+    struct kh_path_span path = {request->workspace, strlen(request->workspace)};
+    workspace = kh_admit_workspace(path, protected, protected_count, request->workspace_readonly != 0);
     if (!workspace) e = errno;
   }
   if (!e) {
     // Temp must be a separate capability, not an alias/ancestor of workspace.
-    struct dsh_path_span *deny = malloc((protected_count + 1) * sizeof *deny);
+    struct kh_path_span *deny = malloc((protected_count + 1) * sizeof *deny);
     if (!deny) e = ENOMEM;
     else {
       memcpy(deny, protected, protected_count * sizeof *deny);
-      deny[protected_count] = (struct dsh_path_span){request->workspace, strlen(request->workspace)};
-      struct dsh_path_span path = {request->temporary, strlen(request->temporary)};
-      temporary = dsh_admit_workspace(path, deny, protected_count + 1, false);
+      deny[protected_count] = (struct kh_path_span){request->workspace, strlen(request->workspace)};
+      struct kh_path_span path = {request->temporary, strlen(request->temporary)};
+      temporary = kh_admit_workspace(path, deny, protected_count + 1, false);
       if (!temporary) e = errno;
       free(deny);
     }
@@ -284,7 +284,7 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
     if (next_id == UINT64_MAX) e = EOVERFLOW;
     else {
       generation = ++next_id;
-      e = dsh_crash_begin(&crash_guard, crash_directory, generation, 0);
+      e = kh_crash_begin(&crash_guard, crash_directory, generation, 0);
       recorded = !e;
     }
   }
@@ -293,7 +293,7 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
   // READY so the caller can retry after the network/configuration is repaired.
   if (!e) {
     current = supervisor;
-    e = dsh_dns_sync();
+    e = kh_dns_sync();
   }
   // Trusted DNS maintenance finishes before the guest's readonly epoch.
   if (!e) e = root_readonly(!root_writable);
@@ -301,19 +301,19 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
   if (!e) {
     touched = 1;
     current = supervisor;
-    e = host_error(dsh_bound_mount("/workspace", workspace, 0, 0));
+    e = host_error(kh_bound_mount("/workspace", workspace, 0, 0));
     if (!e) { workspace = NULL; workspace_mounted = 1; }
   }
   if (!e) {
-    e = host_error(dsh_bound_mount("/tmp", temporary, 0, 0));
+    e = host_error(kh_bound_mount("/tmp", temporary, 0, 0));
     if (!e) { temporary = NULL; temp_mounted = 1; }
   }
   if (!e) e = host_error(become_new_init_child());
   if (!e) {
     task = current;
     active_id = generation;
-    task->dsh_job_id = active_id;
-    e = dsh_job_threads_begin(threads, active_id);
+    task->kh_job_id = active_id;
+    e = kh_job_threads_begin(threads, active_id);
   }
   if (!e) {
     struct fd *cwd = generic_open(request->cwd, O_RDONLY_ | O_DIRECTORY_, 0);
@@ -323,11 +323,11 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
   if (!e) e = host_error(do_execve(request->argv[0], request->argc, args, env));
   if (!e) {
     fdtable_release(task->files); task->files = NULL;
-    e = dsh_job_stdio_new(&io, 0, 0);
+    e = kh_job_stdio_new(&io, 0, 0);
   }
-  if (!e) e = host_error(dsh_job_install_stdio(task, &io));
+  if (!e) e = host_error(kh_job_install_stdio(task, &io));
   if (!e) {
-    bridge = dsh_job_bridge_new(threads, active_id, task->pid, &io, output, context, now_ms, clock_context);
+    bridge = kh_job_bridge_new(threads, active_id, task->pid, &io, output, context, now_ms, clock_context);
     if (!bridge) e = errno;
   }
   if (!e) {
@@ -345,49 +345,49 @@ int dsh_guest_start_with_permissions(const struct dsh_guest_request *request,
   // DNS/preflight failure started no task. Once mount/task construction was
   // touched, the backend cannot prove full settlement: retain the record.
   if (e && recorded && !touched) {
-    int cleanup = dsh_crash_settle(&crash_guard, generation);
+    int cleanup = kh_crash_settle(&crash_guard, generation);
     if (cleanup) state = DSH_GUEST_QUARANTINED;
   }
   current = saved;
-  dsh_job_stdio_close(&io);
-  if (workspace) dsh_root_free(workspace);
-  if (temporary) dsh_root_free(temporary);
+  kh_job_stdio_close(&io);
+  if (workspace) kh_root_free(workspace);
+  if (temporary) kh_root_free(temporary);
   pthread_mutex_unlock(&gate);
   free(args); free(env);
   return e;
 }
-int dsh_guest_start_with_clock(const struct dsh_guest_request *request,
-    dsh_guest_output output, void *context, uint64_t *job_id,
+int kh_guest_start_with_clock(const struct kh_guest_request *request,
+    kh_guest_output output, void *context, uint64_t *job_id,
     double (*now_ms)(void *), void *clock_context) {
-  return dsh_guest_start_with_permissions(request, output, context, job_id,
+  return kh_guest_start_with_permissions(request, output, context, job_id,
       0, now_ms, clock_context);
 }
-int dsh_guest_start(const struct dsh_guest_request *request,
-    dsh_guest_output output, void *context, uint64_t *job_id) {
-  return dsh_guest_start_with_clock(request, output, context, job_id, NULL, NULL);
+int kh_guest_start(const struct kh_guest_request *request,
+    kh_guest_output output, void *context, uint64_t *job_id) {
+  return kh_guest_start_with_clock(request, output, context, job_id, NULL, NULL);
 }
 static int active(uint64_t id) {
   return !id || id != active_id || !bridge ? ESTALE :
          state != DSH_GUEST_RUNNING ? EIO : 0;
 }
-int dsh_guest_stdin_write(uint64_t id, const void *bytes, size_t count, size_t *written) {
+int kh_guest_stdin_write(uint64_t id, const void *bytes, size_t count, size_t *written) {
   pthread_mutex_lock(&gate);
   int e = active(id);
-  if (!e) e = dsh_job_bridge_stdin_write(bridge, id, bytes, count, written);
+  if (!e) e = kh_job_bridge_stdin_write(bridge, id, bytes, count, written);
   pthread_mutex_unlock(&gate);
   return e;
 }
-int dsh_guest_stdin_close(uint64_t id) {
+int kh_guest_stdin_close(uint64_t id) {
   pthread_mutex_lock(&gate);
   int e = active(id);
-  if (!e) e = dsh_job_bridge_stdin_close(bridge, id);
+  if (!e) e = kh_job_bridge_stdin_close(bridge, id);
   pthread_mutex_unlock(&gate);
   return e;
 }
-int dsh_guest_ack(uint64_t id, int stream, uint64_t end) {
+int kh_guest_ack(uint64_t id, int stream, uint64_t end) {
   pthread_mutex_lock(&gate);
   int e = active(id);
-  if (!e) e = dsh_job_bridge_ack(bridge, stream, end);
+  if (!e) e = kh_job_bridge_ack(bridge, stream, end);
   pthread_mutex_unlock(&gate);
   return e;
 }
@@ -396,38 +396,38 @@ static void *escalate(void *argument) {
   struct timespec delay = {0, 200000000};
   while (nanosleep(&delay, &delay) && errno == EINTR) {}
   pthread_mutex_lock(&gate);
-  if (id == active_id && bridge) dsh_job_signal(id, SIGKILL_);
+  if (id == active_id && bridge) kh_job_signal(id, SIGKILL_);
   pthread_mutex_unlock(&gate);
   return NULL;
 }
 static int cancel_locked(uint64_t id) {
   int e = active(id);
   if (e) return e;
-  dsh_job_bridge_cancel_requested(bridge);
-  dsh_job_signal(id, SIGTERM_);
+  kh_job_bridge_cancel_requested(bridge);
+  kh_job_signal(id, SIGTERM_);
   uint64_t *copy = malloc(sizeof *copy);
-  if (!copy) { dsh_job_signal(id, SIGKILL_); return 0; }
+  if (!copy) { kh_job_signal(id, SIGKILL_); return 0; }
   *copy = id;
   pthread_t thread;
   e = pthread_create(&thread, NULL, escalate, copy);
-  if (e) { free(copy); dsh_job_signal(id, SIGKILL_); return 0; }
+  if (e) { free(copy); kh_job_signal(id, SIGKILL_); return 0; }
   pthread_detach(thread);
   return 0;
 }
-int dsh_guest_cancel(uint64_t id) {
+int kh_guest_cancel(uint64_t id) {
   pthread_mutex_lock(&gate);
   int e = cancel_locked(id);
   pthread_mutex_unlock(&gate);
   return e;
 }
-int dsh_guest_abandon(uint64_t id) {
+int kh_guest_abandon(uint64_t id) {
   pthread_mutex_lock(&gate);
   int e = active(id);
-  if (!e) { dsh_job_bridge_abandon(bridge); e = cancel_locked(id); }
+  if (!e) { kh_job_bridge_abandon(bridge); e = cancel_locked(id); }
   pthread_mutex_unlock(&gate);
   return e;
 }
-int dsh_guest_wait(uint64_t id, unsigned timeout_ms, struct dsh_guest_result *result) {
+int kh_guest_wait(uint64_t id, unsigned timeout_ms, struct kh_guest_result *result) {
   if (!result || timeout_ms < 200) return EINVAL;
   memset(result, 0, sizeof *result);
   pthread_mutex_lock(&gate);
@@ -435,68 +435,68 @@ int dsh_guest_wait(uint64_t id, unsigned timeout_ms, struct dsh_guest_result *re
   if (!e && waiting) e = EBUSY;
   if (e) { pthread_mutex_unlock(&gate); return e; }
   waiting = 1;
-  dsh_job_bridge *job = bridge;
+  kh_job_bridge *job = bridge;
   pthread_mutex_unlock(&gate);
   int status = 0;
-  e = dsh_job_bridge_finish(job, timeout_ms, &status);
+  e = kh_job_bridge_finish(job, timeout_ms, &status);
   pthread_mutex_lock(&gate);
-  result->abandoned = dsh_job_bridge_abandoned(job);
-  if (!e) e = dsh_job_bridge_destroy(job);
+  result->abandoned = kh_job_bridge_abandoned(job);
+  if (!e) e = kh_job_bridge_destroy(job);
   if (!e) { bridge = NULL; e = unmount_job(); }
   // Only a fully reaped/settled job may restore maintenance/write admission.
   // Any quarantine retains its last policy; no new job can enter that kernel.
   if (!e) e = root_readonly(0);
-  if (e) { dsh_job_signal(id, SIGKILL_); state = DSH_GUEST_QUARANTINED; }
+  if (e) { kh_job_signal(id, SIGKILL_); state = DSH_GUEST_QUARANTINED; }
   else {
     result->exit_code = (status & 0x7f) ? 128 + (status & 0x7f) : (status >> 8) & 255;
     result->resources_settled = 1;
     active_id = 0;
-    e = dsh_crash_settle(&crash_guard, id);
+    e = kh_crash_settle(&crash_guard, id);
     state = e ? DSH_GUEST_QUARANTINED : DSH_GUEST_READY;
   }
   waiting = 0;
   pthread_mutex_unlock(&gate);
   return e;
 }
-enum dsh_guest_state dsh_guest_status(void) {
+enum kh_guest_state kh_guest_status(void) {
   pthread_mutex_lock(&gate);
-  enum dsh_guest_state result = state;
+  enum kh_guest_state result = state;
   pthread_mutex_unlock(&gate);
   return result;
 }
 
-int dsh_guest_crash_status(const char *directory, int *suspended) {
+int kh_guest_crash_status(const char *directory, int *suspended) {
   pthread_mutex_lock(&gate);
-  int e = dsh_crash_check(directory,
+  int e = kh_crash_check(directory,
       state == DSH_GUEST_QUARANTINED ? NULL : &crash_guard, suspended);
   pthread_mutex_unlock(&gate);
   return e;
 }
-int dsh_guest_crash_resume(const char *directory) {
+int kh_guest_crash_resume(const char *directory) {
   pthread_mutex_lock(&gate);
   int e = state == DSH_GUEST_RUNNING || state == DSH_GUEST_QUARANTINED ||
-          install_change ? EBUSY : dsh_crash_resume(directory, &crash_guard);
+          install_change ? EBUSY : kh_crash_resume(directory, &crash_guard);
   pthread_mutex_unlock(&gate);
   return e;
 }
 
-int dsh_guest_begin_install_change(void) {
+int kh_guest_begin_install_change(void) {
   pthread_mutex_lock(&gate);
   int e = state != DSH_GUEST_COLD || install_change ? EBUSY : 0;
   if (!e) install_change = 1;
   pthread_mutex_unlock(&gate);
   return e;
 }
-void dsh_guest_end_install_change(void) {
+void kh_guest_end_install_change(void) {
   pthread_mutex_lock(&gate);
   install_change = 0;
   pthread_mutex_unlock(&gate);
 }
 
-int dsh_guest_kill(uint64_t id) {
+int kh_guest_kill(uint64_t id) {
   pthread_mutex_lock(&gate);
   int e = active(id);
-  if (!e) { dsh_job_bridge_cancel_requested(bridge); dsh_job_signal(id, SIGKILL_); }
+  if (!e) { kh_job_bridge_cancel_requested(bridge); kh_job_signal(id, SIGKILL_); }
   pthread_mutex_unlock(&gate);
   return e;
 }

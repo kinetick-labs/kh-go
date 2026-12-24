@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsh_app/l10n/gen/app_localizations.dart';
-import 'package:dsh_app/ui/phone/phone_trace_self_check_panel.dart';
-import 'package:dsh_app/ui/theme/app_theme.dart';
+import 'package:kh_app/l10n/gen/app_localizations.dart';
+import 'package:kh_app/ui/phone/phone_trace_self_check_panel.dart';
+import 'package:kh_app/ui/theme/app_theme.dart';
 
 import 'phone_trace_self_check_test.dart' show report;
 

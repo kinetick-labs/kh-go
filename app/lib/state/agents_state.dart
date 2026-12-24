@@ -1,6 +1,6 @@
 // Subagents and agent teams of the active host, the native implementation of
 // the subagent and Agent Teams panels.
-// See packages/dsh_client/lib/src/agents_api.dart for the wire side.
+// See packages/kh_client/lib/src/agents_api.dart for the wire side.
 //
 // The lineage is built from the session list the app already keeps
 // (`session/list` lists subagent children with their parent and carries the
@@ -11,7 +11,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';

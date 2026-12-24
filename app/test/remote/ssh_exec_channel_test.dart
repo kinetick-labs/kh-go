@@ -9,8 +9,8 @@ import 'package:dartssh2/dartssh2.dart';
 import 'package:dartssh2/src/message/msg_channel.dart';
 // ignore: implementation_imports
 import 'package:dartssh2/src/ssh_channel.dart';
-import 'package:dsh_app/remote/ssh/ssh_transport.dart';
-import 'package:dsh_app/remote/ssh/ssh_host_config.dart';
+import 'package:kh_app/remote/ssh/ssh_transport.dart';
+import 'package:kh_app/remote/ssh/ssh_host_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _MemorySocket extends SSHSocket {

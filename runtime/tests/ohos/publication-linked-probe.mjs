@@ -16,9 +16,9 @@ if (strict) {
   assert.throws(() => fs.linkSync('/dsh-probe-no-source', '/dsh-probe-no-target'), { code: 'EACCES' });
   assert.throws(() => process.dlopen({}, '/dsh-probe-no-addon.node'), { code: 'ERR_OHOS_SIM_DLOPEN' });
 }
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 assert.deepEqual(Object.keys(binding), ['clearOwnedClone', 'bindPhoneEngine', 'getPhoneSnapshot', 'claimPhonePermit', 'revokePhonePermit', 'completePhonePermit', 'renameNoReplace', 'lockExclusive', 'setOwnershipMarker', 'getOwnershipMarker', 'getSystemBuildIdentity', 'getHostLifecycleSnapshot']);
-assert.equal(process._linkedBinding('dsh_ohos_publication'), binding);
+assert.equal(process._linkedBinding('kh_ohos_publication'), binding);
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-linked-publication-'));
 try {
   const temporary = path.join(directory, '临时-😀');

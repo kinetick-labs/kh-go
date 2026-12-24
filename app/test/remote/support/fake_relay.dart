@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/relay/relay_backend.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_app/remote/relay/relay_backend.dart';
+import 'package:kh_client/kh_client.dart';
 
-/// Scriptable stand-in for the `dsh_remote` adapter.
+/// Scriptable stand-in for the `kh_remote` adapter.
 class FakeRelayBackend implements RelayBackend {
   FakeRelayBackend({this.user, List<RelayHost>? hosts, this.available = true}) : hosts = hosts ?? sampleRelayHosts;
 

@@ -1,22 +1,22 @@
 // Tool-group summaries, per-turn change detection and their place in the
-// chat rows, over captured DSH frames (packages/dsh_client/test/fixtures)
+// chat rows, over captured DSH frames (packages/kh_client/test/fixtures)
 // and a synthetic file-editing session in the same wire shape
 // (test/chat/fixtures/follow_file_changes.jsonl).
 
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/chat_rows.dart';
-import 'package:dsh_app/ui/chat/render/diff_view.dart';
-import 'package:dsh_app/ui/chat/turn_summary.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/ui/chat/chat_rows.dart';
+import 'package:kh_app/ui/chat/render/diff_view.dart';
+import 'package:kh_app/ui/chat/turn_summary.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/sample_chat.dart';
 
-const _clientFixtures = '../packages/dsh_client/test/fixtures';
+const _clientFixtures = '../packages/kh_client/test/fixtures';
 
 ChatTranscript _load(String path) {
   final transcript = ChatTranscript();

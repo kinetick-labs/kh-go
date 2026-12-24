@@ -4,7 +4,7 @@
 audit-hap compares the HAP with its inputs, and a stale input matches itself. Every name
 here is read from the sources on each run, so nothing can go out of date: what the
 publication binding registers and the runtime calls has to be in libnode.so, and what the
-host registers, exports and declares to ArkTS has to be in libdsh_host.so.
+host registers, exports and declares to ArkTS has to be in libkh_host.so.
 """
 import argparse
 from pathlib import Path
@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 BINDING = 'runtime/ohos/host/publication_binding.cc'
 HOST = 'app/ohos/entry/src/main/cpp/napi_host.cpp'
-DECLARATIONS = 'app/ohos/entry/src/main/cpp/types/libdsh_host/index.d.ts'
+DECLARATIONS = 'app/ohos/entry/src/main/cpp/types/libkh_host/index.d.ts'
 
 
 def binding_names(source):
@@ -42,9 +42,9 @@ def runtime_binding_uses(root):
         if {'node_modules', 'build'} & set(path.relative_to(root).parts):
             continue
         text = path.read_text()
-        if "_linkedBinding('dsh_ohos_publication')" not in text:
+        if "_linkedBinding('kh_ohos_publication')" not in text:
             continue
-        for name in re.findall(r"\bbinding\.(\w+)|_linkedBinding\('dsh_ohos_publication'\)\.(\w+)", text):
+        for name in re.findall(r"\bbinding\.(\w+)|_linkedBinding\('kh_ohos_publication'\)\.(\w+)", text):
             used.setdefault(name[0] or name[1], path.relative_to(root).as_posix())
     return used
 
@@ -78,7 +78,7 @@ def has_string(image, name):
 
 
 def check(libnode, host, exported, root=ROOT):
-    """Problems for the libnode.so and libdsh_host.so bytes and the host's dynamic symbols."""
+    """Problems for the libnode.so and libkh_host.so bytes and the host's dynamic symbols."""
     binding_source = (root / BINDING).read_text()
     host_source = (root / HOST).read_text()
     registered = binding_names(binding_source)
@@ -87,9 +87,9 @@ def check(libnode, host, exported, root=ROOT):
                 for name in sorted(registered) if not has_string(libnode, name)]
     problems += [f'{where} calls binding.{name}, which {BINDING} does not register'
                  for name, where in sorted(runtime_binding_uses(root).items()) if name not in registered]
-    problems += [f'libdsh_host.so has no method {name}: it is older than {HOST}, rebuild it'
+    problems += [f'libkh_host.so has no method {name}: it is older than {HOST}, rebuild it'
                  for name in sorted(methods) if not has_string(host, name)]
-    problems += [f'libdsh_host.so does not export {name}, which {HOST} declares'
+    problems += [f'libkh_host.so does not export {name}, which {HOST} declares'
                  for name in sorted(host_exports(host_source)) if name not in exported]
     problems += [f'{DECLARATIONS} declares {name}, which {HOST} does not register'
                  for name in sorted(declared_methods((root / DECLARATIONS).read_text())) if name not in methods]

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show ProviderApi;
-import 'package:dsh_app/phone/operator/phone_operator_loop.dart';
-import 'package:dsh_app/phone/operator/phone_operator_model.dart';
+import 'package:kh_client/kh_client.dart' show ProviderApi;
+import 'package:kh_app/phone/operator/phone_operator_loop.dart';
+import 'package:kh_app/phone/operator/phone_operator_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 

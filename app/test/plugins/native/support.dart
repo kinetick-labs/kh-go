@@ -5,13 +5,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/state/attachments.dart' show DraftAttachment;
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/ui/plugins/native/native_taps.dart';
-import 'package:dsh_app/ui_config/ui_config.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/native/native_state.dart';
+import 'package:kh_app/state/attachments.dart' show DraftAttachment;
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/ui/plugins/native/native_taps.dart';
+import 'package:kh_app/ui_config/ui_config.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

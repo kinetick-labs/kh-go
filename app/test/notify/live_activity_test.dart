@@ -3,18 +3,18 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/pets/pet_mood.dart';
-import 'package:dsh_app/pets/pet_signals.dart';
-import 'package:dsh_app/pets/pet_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/bots_state.dart' show dsBotApiFactoryProvider, dsBotProvider, dsBotSessionFilterProvider;
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/live_activity_state.dart';
-import 'package:dsh_app/state/notify_state.dart';
-import 'package:dsh_app/state/session_attention_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/pets/pet_mood.dart';
+import 'package:kh_app/pets/pet_signals.dart';
+import 'package:kh_app/pets/pet_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/bots_state.dart' show dsBotApiFactoryProvider, dsBotProvider, dsBotSessionFilterProvider;
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/live_activity_state.dart';
+import 'package:kh_app/state/notify_state.dart';
+import 'package:kh_app/state/session_attention_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

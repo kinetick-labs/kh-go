@@ -85,7 +85,7 @@ test('a large literal without capture references or macros is prepared once', as
 });
 
 test('the existing ST oracle retains its capture, Unicode and trim outputs on repeated calls', async () => {
-  const path = process.env.DSH_REGEX_ORACLE || new URL('../../../../packages/dsh_tavern/test/fixtures/regex-oracle.json', import.meta.url);
+  const path = process.env.DSH_REGEX_ORACLE || new URL('../../../../packages/kh_tavern/test/fixtures/regex-oracle.json', import.meta.url);
   const { cases } = JSON.parse(readFileSync(path, 'utf8'));
   const names = [
     'first-without-g', 'case-insensitive-global', 'multiline-crlf', 'dotall-crlf', 'dot-without-s',

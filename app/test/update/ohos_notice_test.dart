@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/installer.dart';
+import 'package:kh_app/update/update_config.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +16,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('OH public check reads bundle version and offers notice without APK operations', () async {
-    final dir = await Directory.systemTemp.createTemp('dsh_440_oh_notice_');
+    final dir = await Directory.systemTemp.createTemp('kh_440_oh_notice_');
     addTearDown(() => dir.delete(recursive: true));
     SharedPreferences.setMockInitialValues({});
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

@@ -1,4 +1,4 @@
-// Runs assets/web/dsh_web_back.js against a page model (node, no DOM
+// Runs assets/web/kh_web_back.js against a page model (node, no DOM
 // library) and prints what each press of back did, as JSON. Used by
 // test/web/web_back_bridge_test.dart. The selectors are the bridge's own:
 // the model answers exactly those (checked against DSH 0.2.1-rc.4's client
@@ -94,7 +94,7 @@ const editor = new El('editor', { tag: 'DIV', editable: true });
 if (s.editing) document.activeElement = editor;
 
 let drawerOpen = !!s.drawer;
-// dsh_web_phone.js's handle on the drawer (absent with the phone layout off).
+// kh_web_phone.js's handle on the drawer (absent with the phone layout off).
 const app = s.noPhoneLayout
   ? undefined
   : {

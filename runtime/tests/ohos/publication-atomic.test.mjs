@@ -10,7 +10,7 @@ import { openOwnershipLedger } from '../../ohos/publication/ledger.mjs';
 
 // This suite requires the real native syscall fixture or the target linked
 // module. Missing native support is a failure, never a skipped test.
-const native = process._linkedBinding('dsh_ohos_publication');
+const native = process._linkedBinding('kh_ohos_publication');
 assert.equal(typeof native.renameNoReplace, 'function');
 const denyLink = async () => { throw Object.assign(new Error('test: link unavailable'), { code: 'EACCES' }); };
 const io = { ...fs, link: denyLink };

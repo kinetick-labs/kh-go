@@ -459,7 +459,7 @@ void CleanupHook(napi_async_cleanup_hook_handle handle, void* data) {
   state->cleanup_hook = handle;
   state->closing = true;
 #ifdef DSH_IMAGE_HOST_FIXTURE
-  dsh_image_fake_cleanup_started();
+  kh_image_fake_cleanup_started();
 #endif
   for (auto& entry : state->frames) {
     auto& f = entry.second;
@@ -740,7 +740,7 @@ napi_value Close(napi_env env, napi_callback_info info) {
 #ifdef DSH_IMAGE_HOST_FIXTURE
 napi_value FixtureStats(napi_env env, napi_callback_info) {
   DshImageFakeStats stats{};
-  dsh_image_fake_stats(&stats);
+  kh_image_fake_stats(&stats);
   napi_value result = nullptr;
   if (!Check(env, napi_create_object(env, &result))) return nullptr;
   for (const auto& item : std::vector<std::pair<const char*, uint32_t>>{
@@ -758,7 +758,7 @@ napi_value FixtureHold(napi_env env, napi_callback_info info) {
   bool hold = false;
   if (!Check(env, napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr))) return nullptr;
   if (argc != 1 || !Check(env, napi_get_value_bool(env, argv[0], &hold))) return nullptr;
-  dsh_image_fake_hold_encodes(hold ? 1 : 0);
+  kh_image_fake_hold_encodes(hold ? 1 : 0);
   return Undefined(env);
 }
 #endif
@@ -775,7 +775,7 @@ NAPI_MODULE_INIT() {
   std::unique_ptr<State> state(new (std::nothrow) State());
   if (!state) return nullptr;
   state->env = env;
-  state->backend = dsh_image_codec_backend_v1();
+  state->backend = kh_image_codec_backend_v1();
   const auto* b = state->backend;
   bool valid = b && b->abi == DSH_IMAGE_CODEC_ABI && b->struct_size == sizeof(*b) &&
       b->build_id && std::strlen(b->build_id) <= 255 && b->inspect && b->open && b->encode &&

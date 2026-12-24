@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/relay/relay_backend.dart';
-import 'package:dsh_app/state/artifact_files.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/chat/render/markdown_image.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/relay/relay_backend.dart';
+import 'package:kh_app/state/artifact_files.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/chat/render/markdown_body.dart';
+import 'package:kh_app/ui/chat/render/markdown_image.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

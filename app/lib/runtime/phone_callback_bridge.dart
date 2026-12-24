@@ -1,4 +1,4 @@
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 
 /// Local data adapter. Owner UI enables the setting, observes DshPhoneSession,

@@ -19,7 +19,7 @@ permissions:
 env:
   FLUTTER_VERSION: 3.47.7
   GRADLE_VERSION: 9.3.1
-  TZ: Asia/Shanghai
+  TZ: Europe/Paris
 
 jobs:
   benchmark:

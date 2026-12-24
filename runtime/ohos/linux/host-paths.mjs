@@ -13,7 +13,7 @@ const captured = path(directory) && path(nativeLibraryDirectory)
 let lockExclusive;
 if (host) {
   try {
-    const binding = process._linkedBinding('dsh_ohos_publication');
+    const binding = process._linkedBinding('kh_ohos_publication');
     if (typeof binding.lockExclusive === 'function') lockExclusive = binding.lockExclusive;
   } catch { /* Enabling Linux reports the unavailable trusted capability. */ }
 }

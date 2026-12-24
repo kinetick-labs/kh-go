@@ -5,15 +5,15 @@
 // switch sheet, and every view laid out without overflow on a 375 phone and
 // a 1280 window, light and dark.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/agent_backend_state.dart';
-import 'package:dsh_app/state/agent_live_state.dart';
-import 'package:dsh_app/state/model_channels_state.dart';
-import 'package:dsh_app/ui/remote/channels/agent_channel_sheet.dart';
-import 'package:dsh_app/ui/remote/channels/channel_bits.dart';
-import 'package:dsh_app/ui/remote/model_channel_page.dart';
-import 'package:dsh_app/ui/remote/model_channels_page.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/agent_backend_state.dart';
+import 'package:kh_app/state/agent_live_state.dart';
+import 'package:kh_app/state/model_channels_state.dart';
+import 'package:kh_app/ui/remote/channels/agent_channel_sheet.dart';
+import 'package:kh_app/ui/remote/channels/channel_bits.dart';
+import 'package:kh_app/ui/remote/model_channel_page.dart';
+import 'package:kh_app/ui/remote/model_channels_page.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

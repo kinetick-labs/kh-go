@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:dsh_app/notify/chat_alerts.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/notify/chat_alerts.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/companion_signal_host.dart';
+import '../support/signal_test_host.dart';
 import 'support.dart';
 
 class _LiveProbeSource extends DshAlertSource {
@@ -149,7 +149,7 @@ void main() {
   });
 
   test('periodic poll does not interrupt an in-flight live lastTurn or downgrade freshness to reconciled', () async {
-    final host = await CompanionSignalTestHost.start();
+    final host = await SignalTestHost.start();
     addTearDown(host.close);
     final client = await host.connect();
     addTearDown(client.close);

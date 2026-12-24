@@ -2,7 +2,7 @@
 // Destination: app/test/runtime/runtime_bridge_parsing_test.dart.
 import 'dart:async';
 
-import 'package:dsh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

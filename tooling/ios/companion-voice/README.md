@@ -1,6 +1,6 @@
 # tooling/ios/companion-voice
 
-iOS 伙伴配音（`MethodChannel('dsh/companion_voice')`，最低 iOS 15）原生实现边界与测试说明。沿用 Dart 默认关闭、声音源选择与系统朗读回退合同，不新增麦克风权限声明。
+iOS 朗读与通话配音（`MethodChannel('dsh/companion_voice')`，最低 iOS 15）原生实现边界与测试说明。沿用 Dart 默认关闭、声音源选择与系统朗读回退合同，不新增麦克风权限声明。
 
 ## 通道合同（`dsh/companion_voice`）
 

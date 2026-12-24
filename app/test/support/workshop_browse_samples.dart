@@ -37,7 +37,7 @@ Future<WorkshopCatalogState> browseCachedLocalUnknown() async {
 List<WorkshopEntry> _textEntries() => [
   workshopSampleEntry(),
   workshopSampleEntry(id: 'bookshop-cat', text: WorkshopSampleText.longChinese),
-  workshopSampleEntry(kind: 'companion', id: 'cloud-traveller', text: WorkshopSampleText.emoji),
+  workshopSampleEntry(kind: 'theme', id: 'cloud-traveller', text: WorkshopSampleText.emoji),
   workshopSampleEntry(id: 'evening-fox', text: WorkshopSampleText.english),
 ];
 
@@ -56,16 +56,14 @@ Future<WorkshopCatalogState> _browseLoaded({List<WorkshopEntry>? entries,
 
 Future<WorkshopCatalogState> browseLoaded() => _browseLoaded();
 Future<WorkshopCatalogState> browseEmpty() => _browseLoaded(entries: []);
-Future<WorkshopCatalogState> browseFilteredByKind() => _browseLoaded(kind: WorkshopKindFilter.companion);
+Future<WorkshopCatalogState> browseFilteredByKind() => _browseLoaded(kind: WorkshopKindFilter.pet);
 Future<WorkshopCatalogState> browseFilteredByName() => _browseLoaded(query: ' EVENING ');
 Future<WorkshopCatalogState> browseFilteredByAuthor() => _browseLoaded(query: '阿澄');
 Future<WorkshopCatalogState> browseNoSearchResults() => _browseLoaded(query: '不存在的角色名');
 
-/// Fresh disabled projections omit companion entries, rather than showing an
-/// imaginary disabled companion entry that the current Worker never publishes.
-Future<WorkshopCatalogState> browseCompanionDisabled() => _browseLoaded(
+Future<WorkshopCatalogState> browseThemeFilter() => _browseLoaded(
   entries: _textEntries().where((entry) => entry.metadata.kind == 'pet').toList(),
-  companion: false, kind: WorkshopKindFilter.companion);
+  companion: false, kind: WorkshopKindFilter.theme);
 
 Future<WorkshopCatalogState> browseRefreshErrorKeepsContent() async {
   final client = StateClient()..network = _sampleCatalog();
@@ -187,10 +185,4 @@ Future<WorkshopDetailSample> detailWithdrawnOldVersionHasUpdate() {
 Future<WorkshopDetailSample> detailWithdrawnCurrentAbsent() {
   final old = workshopSampleInstalled();
   return _detail(snapshot: _sampleCatalog(entries: [], withdrawn: [old]), installed: [old]);
-}
-
-Future<WorkshopDetailSample> detailCompanionDisabledAbsent() {
-  final old = workshopSampleInstalled(kind: 'companion', id: 'cloud-traveller');
-  return _detail(snapshot: _sampleCatalog(entries: [], companion: false),
-    installed: [old], identity: old.receipt.identity);
 }

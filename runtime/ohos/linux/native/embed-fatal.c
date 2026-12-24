@@ -1,11 +1,11 @@
 #include "embed-fatal.h"
 #include <stdlib.h>
-_Thread_local jmp_buf dsh_temu_fatal_jump;
-_Thread_local int dsh_temu_fatal_active;
-_Thread_local int dsh_temu_fatal_reason;
+_Thread_local jmp_buf kh_temu_fatal_jump;
+_Thread_local int kh_temu_fatal_active;
+_Thread_local int kh_temu_fatal_reason;
 static _Noreturn void fail(int reason) {
-    dsh_temu_fatal_reason = reason;
-    if (dsh_temu_fatal_active) longjmp(dsh_temu_fatal_jump, 1);
+    kh_temu_fatal_reason = reason;
+    if (kh_temu_fatal_active) longjmp(kh_temu_fatal_jump, 1);
     /* No process-global signal/exit hook. Unsupported legacy entry stays fatal. */
     _Exit(127);
 }

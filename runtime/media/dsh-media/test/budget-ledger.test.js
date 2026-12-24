@@ -28,7 +28,7 @@ async function fixture(t) {
 }
 function child(mode, directory, input, script = worker) {
   const subprocess = spawn(process.execPath, [script, mode, directory, JSON.stringify(input)], {
-    env: { ...globalThis.process.env, TZ: 'Asia/Shanghai' }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...globalThis.process.env, TZ: 'Europe/Paris' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let stdout = '', stderr = '';
   subprocess.stdout.on('data', data => { stdout += data; });

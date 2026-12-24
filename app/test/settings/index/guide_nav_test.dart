@@ -8,8 +8,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/settings/index/spots.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/settings/index/spots.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

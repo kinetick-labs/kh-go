@@ -10,7 +10,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show PluginBundle;
+import 'package:kh_client/kh_client.dart' show PluginBundle;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -358,8 +358,6 @@ class WorkshopInstalledTile extends StatelessWidget {
         return (after(l10n.workshopInstalledStatusOtherOrigin), _Mark.none);
       case 'workshop_not_found':
         return (after(l10n.workshopInstalledStatusNotListed), _Mark.none);
-      case 'workshop_companion_disabled':
-        return (after(l10n.workshopInstalledStatusCompanionOff), _Mark.none);
       case 'workshop_version_rewritten':
         return (after(l10n.workshopInstalledStatusRewritten), _Mark.attention);
     }

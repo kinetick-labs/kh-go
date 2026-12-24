@@ -20,7 +20,7 @@ config={'version':1,'machine':'riscv64','memory_size':16,'bios':'bios.bin','cmdl
 for kind in ['bios','kernel','initrd']:
  bad={**config,kind:'large.bin'};(out/(kind+'.json')).write_text(json.dumps(bad))
 for variant in ['baseline','candidate']:
- binary=out/variant/'libdsh_linux.so'
+ binary=out/variant/'libkh_linux.so'
  if variant=='baseline':
   # A positive NAPI/CPU/stop/join control excludes unresolved ABI/imports from
   # the process-fatal oracle below. The host-only bridge uses the old entry.
@@ -55,17 +55,17 @@ for mode in [1,2,3]:
  r=run([a.cc,'-O2','-fPIC','-DFAULT_MODE='+str(mode),'-I',a.node_headers.resolve(),'-c',HERE/'join-fault.c','-o',obj],'join-fault-build-'+str(mode));check('join fault fixture compile '+str(mode),r.returncode==0)
  objects=list((out/'candidate').glob('*.o'))
  wraps=['-Wl,--wrap='+name for name in ['exit','abort','__assert_fail','napi_create_reference','pthread_join','napi_create_async_work']]
- r=run([a.cc,'-shared','-Wl,-z,nodelete',*wraps,*objects,obj,'-lm','-pthread','-o',fault/'libdsh_linux.so'],'join-fault-link-'+str(mode));check('join fault fixture link '+str(mode),r.returncode==0)
+ r=run([a.cc,'-shared','-Wl,-z,nodelete',*wraps,*objects,obj,'-lm','-pthread','-o',fault/'libkh_linux.so'],'join-fault-link-'+str(mode));check('join fault fixture link '+str(mode),r.returncode==0)
  r=run([a.node,HERE/'join-fault.mjs',fault,out/'normal.json',mode],'join-fault-'+str(mode));check('join failure ownership '+str(mode),r.returncode==0)
 for mode in ['no','yes']:
  r=run([a.node,HERE/'socket-construction.mjs',out/'candidate',out/'normal.json',mode],'socket-construction-'+mode);check('socket adoption failure and close '+mode,r.returncode==0)
 # Compile the very same binding under the real rename header; no fake SDK/library.
-obj=out/'binding-renamed.o';r=run([a.cc,'-std=c11','-fPIC','-D_GNU_SOURCE','-DNAPI_VERSION=8','-DNODE_GYP_MODULE_NAME=dsh_linux','-include',ROOT/'runtime/ohos/node/napi-rename.h','-I',a.node_headers.resolve(),'-I',NATIVE,'-c',NATIVE/'binding.c','-o',obj],'rename-compile');check('renamed binding compile',r.returncode==0)
-r=run(['nm','-u',obj],'rename-imports');symbols=[line.split()[-1] for line in r.stdout.decode().splitlines()];check('Node renamed imports only',any(x.startswith('dsh_napi_') for x in symbols) and not any(x.startswith(('napi_','node_api_')) for x in symbols),imports=symbols)
-r=run(['readelf','-d',out/'candidate/libdsh_linux.so'],'elf-dynamic');check('NODELETE without RUNPATH',b'NODELETE' in r.stdout and b'RUNPATH' not in r.stdout and b'RPATH' not in r.stdout)
-r=run(['nm','-D',out/'candidate/libdsh_linux.so'],'elf-symbols');imports=[line.split()[-1].split('@')[0] for line in r.stdout.decode().splitlines() if len(line.split())==2 and line.split()[0]=='U'];check('explicit fatal imports locally wrapped',not set(imports)&{'exit','abort','__assert_fail'})
+obj=out/'binding-renamed.o';r=run([a.cc,'-std=c11','-fPIC','-D_GNU_SOURCE','-DNAPI_VERSION=8','-DNODE_GYP_MODULE_NAME=kh_linux','-include',ROOT/'runtime/ohos/node/napi-rename.h','-I',a.node_headers.resolve(),'-I',NATIVE,'-c',NATIVE/'binding.c','-o',obj],'rename-compile');check('renamed binding compile',r.returncode==0)
+r=run(['nm','-u',obj],'rename-imports');symbols=[line.split()[-1] for line in r.stdout.decode().splitlines()];check('Node renamed imports only',any(x.startswith('kh_napi_') for x in symbols) and not any(x.startswith(('napi_','node_api_')) for x in symbols),imports=symbols)
+r=run(['readelf','-d',out/'candidate/libkh_linux.so'],'elf-dynamic');check('NODELETE without RUNPATH',b'NODELETE' in r.stdout and b'RUNPATH' not in r.stdout and b'RPATH' not in r.stdout)
+r=run(['nm','-D',out/'candidate/libkh_linux.so'],'elf-symbols');imports=[line.split()[-1].split('@')[0] for line in r.stdout.decode().splitlines() if len(line.split())==2 and line.split()[0]=='U'];check('explicit fatal imports locally wrapped',not set(imports)&{'exit','abort','__assert_fail'})
 r=run([sys.executable,'-I','-B',HERE/'hap-stage.py','--source',ROOT,'--expect-linux'],'hap-stage');check('actual Linux library HAP staging and cleanup',r.returncode==0)
 if a.guest_config:
- lib=out/'candidate';env={**os.environ,'DSH_GO_OHOS_SIM_ADDONS':json.dumps([str(lib/'libdsh_linux.so')])}
+ lib=out/'candidate';env={**os.environ,'DSH_GO_OHOS_SIM_ADDONS':json.dumps([str(lib/'libkh_linux.so')])}
  r=run([a.node,'--jitless','--import',ROOT/'runtime/ohos/sim/preload.mjs',HERE/'guest-case.mjs',lib,a.guest_config.resolve()],'node-guest',env);check('real Node addon Linux guest tools',r.returncode==0)
 (out/'RESULT.json').write_text(json.dumps({'checks':len(checks),'passed':all(c['pass'] for c in checks),'scope':'Actual Linux host Node NAPI + TinyEMU; renamed object compile; no SDK or HAP/device'},indent=2)+'\n')

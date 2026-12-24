@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart' show DshGoThemeContribution;
+import 'package:kh_client/kh_client.dart' show DshGoThemeContribution;
 
 import '../plugins/native/native_model.dart' show NativeTheme;
 import 'theme_contrast_guard.dart';

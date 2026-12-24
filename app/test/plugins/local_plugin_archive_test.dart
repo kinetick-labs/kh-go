@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
-import 'package:dsh_app/share_code/guest_fs.dart';
-import 'package:dsh_app/state/plugins/local_plugin_archive.dart';
+import 'package:kh_app/share_code/guest_fs.dart';
+import 'package:kh_app/state/plugins/local_plugin_archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _imports = '/root/.kh/profiles/web/.dsh-go-imports';

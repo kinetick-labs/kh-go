@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { openBoundaryJournal, snapshot } from '../../ohos/lifecycle/journal.mjs';
 
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 const body = (kind, extra = {}) => ({ kind, bootId: 'boot-A', sessionId: 'session-A', callSeq: 3, callId: 'same', turn: 1, step: 1, ...extra });
 async function fixture(t, options = {}) {
   const root = await fs.mkdtemp(join(tmpdir(), 'dsh-lifecycle-log-'));

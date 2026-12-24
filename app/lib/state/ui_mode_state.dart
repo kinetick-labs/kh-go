@@ -5,7 +5,7 @@
 // Both modes share one idea of "where you are": the active host
 // (hosts_state.dart) and the current conversation (currentSessionProvider),
 // which the web page keeps up to date while it is on screen
-// (assets/web/dsh_web_state.js). Switching therefore lands on the same
+// (assets/web/kh_web_state.js). Switching therefore lands on the same
 // conversation on the same host.
 
 import 'dart:async';

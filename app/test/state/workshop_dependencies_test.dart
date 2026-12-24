@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/pets/overlay_channel.dart';
-import 'package:dsh_app/pets/pet_prefs.dart';
-import 'package:dsh_app/state/workshop_dependencies.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_http.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_receipt.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/overlay_channel.dart';
+import 'package:kh_app/pets/pet_prefs.dart';
+import 'package:kh_app/state/workshop_dependencies.dart';
+import 'package:kh_app/update/update_http.dart';
+import 'package:kh_app/workshop/workshop_http.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_receipt.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -73,7 +73,7 @@ class _Overlay extends PetOverlayChannel {
 }
 
 WorkshopInstalled _installed({String kind = 'pet'}) => WorkshopInstalled(
-  localId: kind == 'pet' ? 'user-cat' : 'companion',
+  localId: kind == 'pet' ? 'user-cat' : 'user-theme',
   receipt: WorkshopReceipt(kind: kind, id: 'cat', version: '1.0.0', sha256: 'a' * 64, origin: _worker),
 );
 
@@ -245,20 +245,6 @@ void main() {
         _error('workshop_local_refresh'));
       expect(overlay.reloaded, [item.localId]);
       expect(preferences.started.isCompleted, isFalse, reason: 'install refresh does not read or overwrite pet selection');
-    } finally { container.dispose(); }
-  });
-
-  test('companion changes do not fall back a pixel-pet selection', () async {
-    final preferences = _PetPreferences(const PetPrefs()), overlay = _Overlay();
-    final container = ProviderContainer(overrides: [
-      petPrefsProvider.overrideWith(() => preferences),
-      petOverlayChannelProvider.overrideWithValue(overlay),
-    ]);
-    try {
-      await container.read(workshopPackageChangedProvider)(_installed(kind: 'companion'), removed: true);
-      expect(preferences.started.isCompleted, isFalse);
-      expect(preferences.replacements, isEmpty);
-      expect(overlay.reloaded, isEmpty);
     } finally { container.dispose(); }
   });
 }

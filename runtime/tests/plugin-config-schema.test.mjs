@@ -1,5 +1,5 @@
 // Real rc4 Schemastery graphs, actual bridge GET; no network or credentials.
-// TZ=Asia/Shanghai DSH_PREFIX=/path/to/rc4 node runtime/tests/plugin-config-schema.test.mjs
+// TZ=Europe/Paris DSH_PREFIX=/path/to/rc4 node runtime/tests/plugin-config-schema.test.mjs
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {resolve,join} from 'node:path';

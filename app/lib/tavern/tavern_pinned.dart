@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 /// [state]'s pinned values on one line, `好感 8 · 地点 旅店`; null when the card
 /// pins nothing, or nothing pinned has a value yet. What the card keeps from

@@ -31,7 +31,7 @@ const handle = python.spawn(spec);
 1. **构建 `libpython3.14.so`**（Linux x86_64 宿主，使用 OpenHarmony SDK `aarch64-unknown-linux-ohos-clang`）：
    - 依次以 `-O2 -fPIC` 静态编译 OpenSSL（`linux-aarch64 no-shared --openssldir=/etc/ssl`）、libffi（`--disable-shared --enable-static`）和 SQLite amalgamation（`-DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION=1 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_MATH_FUNCTIONS`）。
    - 配置 CPython：`MODULE_BUILDTYPE=static`、`--host=aarch64-linux-musl`、`--with-build-python=python3.14 --enable-shared --without-ensurepip --disable-test-modules --without-static-libpython --prefix=/dshpy --with-openssl="$PREFIX" --with-openssl-rpath=no` 及 `ac_cv_file__dev_ptmx=no ac_cv_file__dev_ptc=no ac_cv_buggy_getaddrinfo=no ac_cv_header_libintl_h=no ac_cv_header_linux_qrtr_h=no`，以 `make INSTSONAME=libpython3.14.so` 构建并保留匹配的 `pyconfig.h`。
-2. **构建 Node 桥与验证 ELF/N-API 隔离**（强制 force-include `napi-rename.h` 仅链接 `dsh_napi_*`）：
+2. **构建 Node 桥与验证 ELF/N-API 隔离**（强制 force-include `napi-rename.h` 仅链接 `kh_napi_*`）：
 
 ```sh
 python3 runtime/ohos/python/build-host.py \
@@ -51,7 +51,7 @@ python3.14 runtime/ohos/python/prepare-bundle.py \
   --output "$BUILD/python-bundle"
 ```
 
-4. **纳入运行时与 HAP**：`compose-runtime.py` 追加 `--python-bundle "$BUILD/python-bundle"`，并将 `libdsh_python.so` 与 `libpython3.14.so` 放入 `DSH_OHOS_NATIVE_LIBS`（`build-hap.sh` 与 `audit-hap.py` 要求双库与 runtime manifest 成对存在）。
+4. **纳入运行时与 HAP**：`compose-runtime.py` 追加 `--python-bundle "$BUILD/python-bundle"`，并将 `libkh_python.so` 与 `libpython3.14.so` 放入 `DSH_OHOS_NATIVE_LIBS`（`build-hap.sh` 与 `audit-hap.py` 要求双库与 runtime manifest 成对存在）。
 
 ## 定向验证
 

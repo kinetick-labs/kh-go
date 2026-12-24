@@ -55,7 +55,7 @@ def main_case(mode):
  write(profile/'cordis.patch.yml',patches);(profile/'pnpm-lock.yaml').write_text("lockfileVersion: '9.0'\n# synthetic baseline\n")
  hosts=[];handles=[];audit=[];steps=[];base='http://127.0.0.1:'+str(args.port)
  env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ}
- env.update({'TZ':'Asia/Shanghai','DSH_TELEMETRY_DISABLED':'1','DSH_HOME':str(home),'FIXTURE_DSH_PREFIX':str(prefix),'FIXTURE_HOST_PORT':str(args.port),'FIXTURE_PM_SCRIPT':str(here/'package-manager.mjs'),'FIXTURE_CONTROL_ROOT':str(control),'FIXTURE_MODE':mode,'FIXTURE_EXPECTED_MANAGER_SHA256':args.expected_manager_sha256})
+ env.update({'TZ':'Europe/Paris','DSH_TELEMETRY_DISABLED':'1','DSH_HOME':str(home),'FIXTURE_DSH_PREFIX':str(prefix),'FIXTURE_HOST_PORT':str(args.port),'FIXTURE_PM_SCRIPT':str(here/'package-manager.mjs'),'FIXTURE_CONTROL_ROOT':str(control),'FIXTURE_MODE':mode,'FIXTURE_EXPECTED_MANAGER_SHA256':args.expected_manager_sha256})
  def start(generation):
   logpath=private/(generation+'.raw.log');logpath.touch(mode=0o600);handle=logpath.open('w');handles.append(handle)
   process=subprocess.Popen(['node',str(here/'launcher.mjs')],cwd=workspace,env={**env,'FIXTURE_GENERATION':generation},stdout=handle,stderr=subprocess.STDOUT);hosts.append(process)
