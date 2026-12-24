@@ -8,7 +8,7 @@ Linux 单测、公开 SDK 严格 ArkTS 编译、`--hms-stubs` 占位编译、完
 |---|---|
 | 源码与产物 | 完整 commit SHA、最终签名 HAP SHA-256、是否真实 `--full` 构建 |
 | 工具链与 SDK | OpenHarmony / HarmonyOS SDK、Flutter OHOS、Node 与编译器版本 |
-| 运行时与原生库 | `runtime.zip` / `manifest.json` / `runtimeVersion`、`libnode`/`libdsh_host`/`libdsh_flock`/`libdsh_require_builtin`/`libsqlite3` 的 SHA 与 ELF 审计 |
+| 运行时与原生库 | `runtime.zip` / `manifest.json` / `runtimeVersion`、`libnode`/`libkh_host`/`libkh_flock`/`libkh_require_builtin`/`libsqlite3` 的 SHA 与 ELF 审计 |
 | 设备与环境 | 机型、ABI、OH API 与系统版本、Profile/ACL 权限配置、冷/热缓存状态 |
 
 外发日志须人工脱敏，禁止包含启动凭证、API Key、用户对话与原始音频。

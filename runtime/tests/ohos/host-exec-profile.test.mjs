@@ -106,7 +106,7 @@ before(async () => {
   }
   // Only HostCore's path validation uses these names; no iOS binary is loaded.
   const frameworks = join(work, 'framework-path-fixture');
-  for (const [name, source] of [['DshFlock', 'libdsh_flock.so'], ['DshRequireBuiltin', 'libdsh_require_builtin.so']]) {
+  for (const [name, source] of [['DshFlock', 'libkh_flock.so'], ['DshRequireBuiltin', 'libkh_require_builtin.so']]) {
     await mkdir(join(frameworks, `${name}.framework`), { recursive: true });
     await copyFile(join(native, source), join(frameworks, `${name}.framework`, name));
   }
@@ -161,9 +161,9 @@ async function fixture(t, label, { safe = false, ios = false } = {}) {
       const entered = join(directory, `entered-${++sequence}`), observed = join(directory, `observed-${sequence}.json`);
       const sentinel = join(directory, 'worker-home-must-not-exist');
       const env = { ...cleanEnv, ...environment, NODE_OPTIONS: '--max-old-space-size=256',
-        LD_PRELOAD: `${join(native, 'libdsh_host.so')}:${publication}`,
+        LD_PRELOAD: `${join(native, 'libkh_host.so')}:${publication}`,
         DSH_GO_OHOS_SIM_PLATFORM: 'openharmony',
-        DSH_GO_OHOS_SIM_ADDONS: JSON.stringify(['libdsh_workspace_grants.so', 'libdsh_flock.so', 'libdsh_require_builtin.so'].map(name => join(native, name))),
+        DSH_GO_OHOS_SIM_ADDONS: JSON.stringify(['libkh_workspace_grants.so', 'libkh_flock.so', 'libkh_require_builtin.so'].map(name => join(native, name))),
         OHOS_EXEC_PROFILE_CASE: JSON.stringify({ entered, observed, ...(worker ? { worker: workerEntry, sentinel } : {}) }) };
       // Keep the captured DSH entry/arguments. Only test instrumentation surrounds the sole product import.
       const result = run(process.execPath, [argv[1], '--import', join(root, 'runtime/ohos/sim/preload.mjs'),

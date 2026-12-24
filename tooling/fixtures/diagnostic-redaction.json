@@ -618,7 +618,7 @@
       "name": "Cookie header",
       "inputParts": [
         "Cookie: ",
-        "dsh_sess",
+        "kh_sess",
         "ion=synt",
         "hetic; P",
         "ath=/"

@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 CikeSeven
 // SPDX-License-Identifier: MIT
 // See THIRD_PARTY_NOTICES.md.
-// Local changes: rewritten for dsh_client / Riverpod state; keeps the
+// Local changes: rewritten for kh_client / Riverpod state; keeps the
 // floating-composer height sync and the "content scrolls under glass" layout.
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

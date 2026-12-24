@@ -79,9 +79,9 @@ class IosNativeLoader(unittest.TestCase):
 
     def test_no_loose_library_is_looked_for(self):
         loader = ios_loader()
-        self.assertNotIn(b'libdsh_flock.so', loader)
-        self.assertNotIn(b'libdsh_require_builtin.so', loader)
-        result = run(loader, ['libdsh_flock.so', 'libdsh_require_builtin.so'])
+        self.assertNotIn(b'libkh_flock.so', loader)
+        self.assertNotIn(b'libkh_require_builtin.so', loader)
+        result = run(loader, ['libkh_flock.so', 'libkh_require_builtin.so'])
         self.assertEqual(result['flock'], 'ERR_OHOS_NATIVE_LIBRARY_PATH')
         self.assertEqual(result['opened'], 0)
 

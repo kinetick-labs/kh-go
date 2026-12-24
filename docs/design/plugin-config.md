@@ -6,7 +6,7 @@
 
 | 模块 | 路径 |
 |---|---|
-| 线格式与错误码 | `packages/dsh_client/lib/src/plugin_config_api.dart` |
+| 线格式与错误码 | `packages/kh_client/lib/src/plugin_config_api.dart` |
 | 状态、白名单与双源适配 | `app/lib/state/plugin_config/`（`plugin_config_api.dart`, `plugin_config_scope.dart`, `plugin_config_state.dart`, `plugin_config_entries.dart`） |
 | 原生配置表单 UI | `app/lib/ui/plugins/config/plugin_config_page.dart` |
 
@@ -43,6 +43,6 @@ Bridge 覆盖整个 profile（含 `webserver`/`sandbox-policy`/`dsh-app-phone` �
 ## 最小验证命令
 
 ```bash
-(cd packages/dsh_client && dart test test/plugin_config_api_test.dart)
+(cd packages/kh_client && dart test test/plugin_config_api_test.dart)
 (cd app && flutter test test/plugin_config/)
 ```

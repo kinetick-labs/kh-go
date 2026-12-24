@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/relay/relay_backend.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_app/remote/relay/relay_backend.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_relay.dart';

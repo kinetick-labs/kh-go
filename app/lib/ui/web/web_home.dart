@@ -15,7 +15,7 @@
 //   the floating pet   its states and its 「宠物设置」, as on the native home
 //
 // The page reports the conversation on screen back to the app
-// (dsh_web_state.js), so the native interface, a cold start and the launcher's
+// (kh_web_state.js), so the native interface, a cold start and the launcher's
 // recent conversations agree with it.
 
 import 'dart:async';
@@ -46,7 +46,7 @@ import '../pets/pet_settings_page.dart';
 import '../remote/remote_web/remote_web_page.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
-import 'dsh_web_launcher.dart';
+import 'kh_web_launcher.dart';
 import 'local_web_screen.dart';
 import 'web_handle.dart';
 import 'web_target.dart';

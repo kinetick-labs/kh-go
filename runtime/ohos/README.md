@@ -4,7 +4,7 @@ HarmonyOS 同进程 Node 24.22.1（`--jitless`）引擎运行时组件。整体�
 
 ## 唯一启动入口
 
-宿主通过 `dsh_node_start` 启动锁定 DSH 主入口，并仅传入单一 `--import /绝对路径/runtime/ohos/preload.mjs`（拒绝非空 `NODE_OPTIONS`）。`preload.mjs` 按固定顺序完成初始化：
+宿主通过 `kh_node_start` 启动锁定 DSH 主入口，并仅传入单一 `--import /绝对路径/runtime/ohos/preload.mjs`（拒绝非空 `NODE_OPTIONS`）。`preload.mjs` 按固定顺序完成初始化：
 
 1. **small-icu `Intl.Segmenter` 保护**：加载 `intl-segmenter.mjs`；当 `process.config.variables.icu_small` 为真或原生 `Intl.Segmenter` 缺失/抛错时安装纯 JS 回退（正常模式、安全模式与继承 `--import` 的 Worker 均覆盖；full-ICU 保持原生不变）。
 2. **进程边界**：在 `process.platform === 'openharmony'` 时封锁 `child_process`（抛 `ERR_OHOS_NO_SPAWN`），捕获 `DSH_GO_OHOS_LINUX_DIRECTORY`、`DSH_GO_OHOS_NATIVE_LIBRARY_DIR` 与目录授权 `files/process-authority.mjs`。
@@ -43,7 +43,7 @@ HarmonyOS 同进程 Node 24.22.1（`--jitless`）引擎运行时组件。整体�
 - 每个工具调用以 `(sessionId, callSeq)` 为主键落盘状态机：`prepared` → `dispatch`（追加并 `fsync`）→ `returned` → `outcome`（保存单次生成的消息投影）→ `committed` → `reconciled`。冷启动或前后台恢复时按序对账，未结算调用保留未知事实，不静默重跑或伪造成功。默认日志目录为 `KH_HOME/ohos-lifecycle`。
 
 ### 4. 原生扩展交叉构建与 N-API 隔离（`native/`）
-- **N-API 隔离铁律**：Node 插件属于 Node V8 环境，**必须** force-include `runtime/ohos/node/napi-rename.h` 并链接 `libnode.so` 导出的 `dsh_napi_*`（入口 `napi_register_module_v1` 保持原名），严禁导入 ArkTS `libace_napi.z.so` 的裸 `napi_*`。所有构建产物经 `host/napi_isolation.py` 校验，且仅随签名 HAP 分发。
+- **N-API 隔离铁律**：Node 插件属于 Node V8 环境，**必须** force-include `runtime/ohos/node/napi-rename.h` 并链接 `libnode.so` 导出的 `kh_napi_*`（入口 `napi_register_module_v1` 保持原名），严禁导入 ArkTS `libace_napi.z.so` 的裸 `napi_*`。所有构建产物经 `host/napi_isolation.py` 校验，且仅随签名 HAP 分发。
 - `native/build-hap-libs.py`：汇总准备 HAP 所需基础原生库。
 - `native/build-flock.py`：从锁定 `@deepseek-ai/node-addon-system@0.1.2` 的 `src/flock.c` 交叉构建 `system.node`（不移植 Landlock）。
 - `native/loader/build-loader.py`：从锁定 `deepseek-ai/dsh-node-addon-require-builtin@0.1.9`（`source-pins.json`，`NARB_PRODUCT=1`）构建 `require-builtin` 平台包，依赖 `libnode.so` 导出的 6 个 V8/Realm 符号。

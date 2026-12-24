@@ -3,8 +3,8 @@
 import argparse,base64,ctypes,hashlib,http.server,json,pathlib,select,shutil,socket,subprocess,threading,time
 P=pathlib.Path
 p=argparse.ArgumentParser();p.add_argument('--driver',type=P,required=True);p.add_argument('--library',type=P,required=True);p.add_argument('--config',type=P,required=True);p.add_argument('--output',type=P,required=True);a=p.parse_args()
-a.output.mkdir(parents=True,exist_ok=False);lib=ctypes.CDLL(str(a.driver.resolve()));lib.dsh_test_run.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_int,ctypes.c_int];lib.dsh_test_run.restype=ctypes.c_int
-host,guest=socket.socketpair();result=[];vm=threading.Thread(target=lambda:result.append(lib.dsh_test_run(str(a.library.resolve()).encode(),str(a.config.resolve()).encode(),guest.fileno(),guest.fileno())))
+a.output.mkdir(parents=True,exist_ok=False);lib=ctypes.CDLL(str(a.driver.resolve()));lib.kh_test_run.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_int,ctypes.c_int];lib.kh_test_run.restype=ctypes.c_int
+host,guest=socket.socketpair();result=[];vm=threading.Thread(target=lambda:result.append(lib.kh_test_run(str(a.library.resolve()).encode(),str(a.config.resolve()).encode(),guest.fileno(),guest.fileno())))
 vm.start();epoch='01'*32;buf=b'';seq=0;jobid=0;events=[];checks=[];streams={};sent={};acks={};console=(a.output/'console.log').open('wb')
 def check(name,condition,**facts):
  record={'test':name,'pass':bool(condition),**facts};checks.append(record);print(json.dumps(record),flush=True);assert condition,record
@@ -118,7 +118,7 @@ try:
  facts=json.loads(out);check('payload cannot write private guest console',all(v!='WRITABLE' for v in facts.values()),paths=facts)
  send('close');until('closed');check('idle owner closes after all jobs',True,jobs=jobid)
 finally:
- lib.dsh_test_stop();vm.join(5);console.close()
+ lib.kh_test_stop();vm.join(5);console.close()
  if server:server.shutdown();server.server_close()
  checks.append({'test':'native VM stop and join','pass':not vm.is_alive() and result==[-4],'result':result});print(json.dumps(checks[-1]),flush=True)
  (a.output/'checks.json').write_text(json.dumps(checks,indent=2)+'\n');(a.output/'events.json').write_text(json.dumps(events,indent=2)+'\n')

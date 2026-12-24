@@ -45,7 +45,7 @@ def main():
         path = runtime / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('// Only a filesystem preflight fixture.\n')
-    for name in ['libdsh_flock.so', 'libdsh_require_builtin.so']:
+    for name in ['libkh_flock.so', 'libkh_require_builtin.so']:
         (native / name).write_text('Path fixture, not a native binary.\n')
     environment = {key: os.environ[key] for key in ['PATH', 'LANG', 'LC_ALL'] if key in os.environ}
     rows = []

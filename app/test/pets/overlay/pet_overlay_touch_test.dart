@@ -1,8 +1,8 @@
 // A touch on the floating pet out of the app counts as one on the chat page's
 // pet: it wakes it, and its nap waits again (PetOverlay.touched).
 
-import 'package:dsh_app/pets/pet_overlay_actions.dart';
-import 'package:dsh_app/pets/pet_signals.dart';
+import 'package:kh_app/pets/pet_overlay_actions.dart';
+import 'package:kh_app/pets/pet_signals.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

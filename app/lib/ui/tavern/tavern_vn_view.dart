@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 

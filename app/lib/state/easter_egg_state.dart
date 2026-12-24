@@ -17,7 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../whale_island/whale_island_client.dart' show WhaleIslandClaimResult;
 import '../whale_island/whale_island_dna.dart';
 
-const easterEggStorageKey = 'dsh_easter_egg_v1';
+const easterEggStorageKey = 'kh_easter_egg_v1';
 
 /// Number of rapid taps on the author row required to open the secret door.
 const easterEggRequiredKnocks = 10;

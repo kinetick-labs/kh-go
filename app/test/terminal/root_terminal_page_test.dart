@@ -1,10 +1,10 @@
 // The Root terminal on the shared TerminalPage: its own title and badge, its
 // own remembered shell, and a revoked state that offers nothing to reopen.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/root/root_terminal_backend.dart';
-import 'package:dsh_app/state/terminal_state.dart';
-import 'package:dsh_app/ui/terminal/terminal_page.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/root/root_terminal_backend.dart';
+import 'package:kh_app/state/terminal_state.dart';
+import 'package:kh_app/ui/terminal/terminal_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

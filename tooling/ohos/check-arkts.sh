@@ -18,9 +18,9 @@
 #
 #   --full            keep externalNativeOptions and build the whole unsigned HAP
 #   --aot DIR         app.so and flutter_assets: the ohos-aot-<sha> Actions artifact
-#   --native DIR      libnode.so, libdsh_flock.so, libdsh_require_builtin.so
-#                     (runtime/ohos/native/build-hap-libs.py), optionally libdsh_linux.so,
-#                     libdsh_workspace_grants.so and libdsh_image_codec.so (runtime/ohos/image),
+#   --native DIR      libnode.so, libkh_flock.so, libkh_require_builtin.so
+#                     (runtime/ohos/native/build-hap-libs.py), optionally libkh_linux.so,
+#                     libkh_workspace_grants.so and libkh_image_codec.so (runtime/ohos/image),
 #                     and an OH build of every native asset the AOT
 #                     carries (libsqlite3.so: runtime/ohos/native/build-sqlite.py)
 #   --runtime ZIP     dsh-runtime-rawfile.zip, one Stored dsh-runtime/runtime.zip
@@ -38,7 +38,7 @@
 #   what that costs); this needs compileSdkVersion, modelVersion 6.0.0 and deviceTypes
 #   "default" too
 # - no externalNativeOptions unless --full: the native libs have their own build, so
-#   `libdsh_host.so` is checked against its .d.ts and the HAP doesn't run
+#   `libkh_host.so` is checked against its .d.ts and the HAP doesn't run
 # - no flutter-hvigor-plugin and no Dart: oh_modules is laid out by hand (ohpm isn't
 #   public) and GeneratedPluginRegistrant.ets is written here
 # - in release, the embedding is prepare-pasteboard.py's output, as in build-hap.sh;
@@ -119,7 +119,7 @@ if [ "$FULL" = 1 ]; then
   [ -f "${RUNTIME:?--full needs --runtime}" ] || die "no such --runtime zip"
   RUNTIME="$(cd "$(dirname "$RUNTIME")" && pwd)/$(basename "$RUNTIME")"
   for file in "$AOT/arm64-v8a/app.so" "$AOT/flutter_assets/AssetManifest.bin" "$NATIVE/libnode.so" \
-      "$NATIVE/libdsh_flock.so" "$NATIVE/libdsh_require_builtin.so" "$NODE_HEADERS/node_api.h"; do
+      "$NATIVE/libkh_flock.so" "$NATIVE/libkh_require_builtin.so" "$NODE_HEADERS/node_api.h"; do
     [ -f "$file" ] || die "$file is missing"
   done
   # Dart hooks built the AOT's native assets for another libc; each needs its OH build here.
@@ -318,7 +318,7 @@ native = store("flutter_native_arm64_v8a", os.path.join(har, "native/package"))
 oh_modules = os.path.join(project, "entry/oh_modules")
 link(os.path.join(oh_modules, "@ohos/flutter_ohos"), embedding)
 link(os.path.join(oh_modules, "flutter_native_arm64_v8a"), native)
-link(os.path.join(oh_modules, "libdsh_host.so"), "../src/main/cpp/types/libdsh_host")
+link(os.path.join(oh_modules, "libkh_host.so"), "../src/main/cpp/types/libkh_host")
 deps = [f'"@ohos/flutter_ohos": "file:{embedding_har}"',
         f'"flutter_native_arm64_v8a": "file:{har}/arm64_v8a_{mode}.har"']
 for name, _ in forks:
@@ -374,9 +374,9 @@ if [ "$FULL" = 1 ]; then
       mv "$ENTRY/src/main/resources/base/profile/$config" "$RAWFILE/$config"
     fi
   done
-  # libdsh_host.so is hvigor's to build; libc++_shared.so is its to add.
-  cp "$NATIVE/libnode.so" "$NATIVE/libdsh_flock.so" "$NATIVE/libdsh_require_builtin.so" "$LIBS/"
-  for optional in libdsh_linux.so libdsh_workspace_grants.so libdsh_image_codec.so; do
+  # libkh_host.so is hvigor's to build; libc++_shared.so is its to add.
+  cp "$NATIVE/libnode.so" "$NATIVE/libkh_flock.so" "$NATIVE/libkh_require_builtin.so" "$LIBS/"
+  for optional in libkh_linux.so libkh_workspace_grants.so libkh_image_codec.so; do
     if [ -f "$NATIVE/$optional" ]; then cp "$NATIVE/$optional" "$LIBS/"; fi
   done
   # The transport contains exactly one Stored asset; never expand its members.

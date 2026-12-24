@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 const directory = await mkdtemp(join(tmpdir(), 'dsh-xattr-fault-'));
 const handle = await open(join(directory, 'owned'), 'wx', 0o600);
 try {

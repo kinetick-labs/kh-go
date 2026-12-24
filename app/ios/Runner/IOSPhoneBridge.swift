@@ -38,8 +38,8 @@ final class IOSPhoneBridge: NSObject, URLSessionTaskDelegate {
   // by NativeEngine for the lifetime of the runner and its linked modules.
   init(presenter: @escaping () -> UIViewController?, runtimeCurrent: @escaping () -> Bool,
        nativeLibrary: UnsafeMutableRawPointer) throws {
-    guard let arm = dlsym(nativeLibrary, "dsh_ios_phone_arm"),
-      let clear = dlsym(nativeLibrary, "dsh_ios_phone_clear") else { throw CocoaError(.executableNotLoadable) }
+    guard let arm = dlsym(nativeLibrary, "kh_ios_phone_arm"),
+      let clear = dlsym(nativeLibrary, "kh_ios_phone_clear") else { throw CocoaError(.executableNotLoadable) }
     nativeArm = unsafeBitCast(arm, to: Arm.self)
     nativeClear = unsafeBitCast(clear, to: Clear.self)
     self.actions = IOSPhoneActions(presenter: presenter)

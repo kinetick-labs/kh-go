@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 /// What the custom-provider screens need from one engine, as a seam the tests
 /// can fake. [ClientProviderBackend] is the real one, over a [DshClient].

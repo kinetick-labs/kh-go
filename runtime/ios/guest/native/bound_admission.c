@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-static int copy_path(struct dsh_path_span p, char out[PATH_MAX]) {
+static int copy_path(struct kh_path_span p, char out[PATH_MAX]) {
   if (!p.bytes || p.length < 2 || p.length >= PATH_MAX || p.bytes[0] != '/' ||
       memchr(p.bytes, 0, p.length)) {
     errno = EINVAL;
@@ -125,8 +125,8 @@ static int open_root(const char *canonical) {
   return fd;
 #endif
 }
-dsh_root *dsh_admit_workspace(struct dsh_path_span requested,
-                              const struct dsh_path_span *protected_paths,
+kh_root *kh_admit_workspace(struct kh_path_span requested,
+                              const struct kh_path_span *protected_paths,
                               size_t count, bool readonly) {
   if (!protected_paths || !count) {
     errno = EINVAL;
@@ -153,7 +153,7 @@ dsh_root *dsh_admit_workspace(struct dsh_path_span requested,
   int fd = open_root(root);
   if (fd < 0)
     return NULL;
-  dsh_root *result = dsh_root_new_workspace(fd, readonly);
+  kh_root *result = kh_root_new_workspace(fd, readonly);
   int e = errno;
   close(fd);
   errno = e;

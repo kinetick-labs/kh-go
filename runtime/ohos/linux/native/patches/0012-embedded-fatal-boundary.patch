@@ -41,9 +41,9 @@
      embed_input_failed = 0;
 -    result = temu_embed_run_initialized(path, in_fd, out_fd, initialized, opaque);
 +    embed_owned_drive_count = 0;
-+    dsh_temu_fatal_reason = 0;
-+    dsh_temu_fatal_active = 1;
-+    if (setjmp(dsh_temu_fatal_jump) == 0) {
++    kh_temu_fatal_reason = 0;
++    kh_temu_fatal_active = 1;
++    if (setjmp(kh_temu_fatal_jump) == 0) {
 +        result = temu_embed_run_initialized(path, in_fd, out_fd, initialized, opaque);
 +    } else {
 +        int i;
@@ -51,7 +51,7 @@
 +        for (i = 0; i < embed_owned_drive_count; i++)
 +            if (block_device_file_retire(embed_owned_drives[i]) < 0) result = -8;
 +    }
-+    dsh_temu_fatal_active = 0;
++    kh_temu_fatal_active = 0;
      embed_controlled = 0;
      embed_should_stop = NULL;
      embed_control_opaque = NULL;

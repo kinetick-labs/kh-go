@@ -2,7 +2,7 @@
 
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/ui/fx/bot_avatar/bot_avatar.dart';
+import 'package:kh_app/ui/fx/bot_avatar/bot_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

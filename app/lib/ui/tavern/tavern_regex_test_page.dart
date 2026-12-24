@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';

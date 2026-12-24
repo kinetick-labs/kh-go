@@ -19,7 +19,7 @@ export function installProcessGrantAuthority() {
   try {
     const loaded = require('@dsh-go/ohos-native').load('workspace-grants');
     const directory = dirname(loaded.path);
-    const hostLibrary = join(directory, 'libdsh_host.so');
+    const hostLibrary = join(directory, 'libkh_host.so');
     if (realpathSync(hostLibrary) !== hostLibrary || !statSync(hostLibrary).isFile()) {
       throw fail('ERR_WORKSPACE_HOST_PATH');
     }

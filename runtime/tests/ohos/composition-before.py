@@ -14,7 +14,7 @@ import subprocess
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('dsh-prefix', 'process-prefix', 'out'):
-        parser.add_argument('--' + name, type=Path, required=True)
+        parser.add_argument('--' + name, dest='kh_prefix' if name == 'dsh-prefix' else name.replace('-', '_'), type=Path, required=True)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[3]
     root = args.out.absolute()
@@ -22,8 +22,8 @@ def main():
     out = root / 'prefix'
     out.mkdir()
     for name in ('package.json', 'package-lock.json'):
-        shutil.copy2(args.dsh_prefix / name, out / name)
-    shutil.copytree(args.dsh_prefix / 'node_modules', out / 'node_modules', symlinks=True)
+        shutil.copy2(args.kh_prefix / name, out / name)
+    shutil.copytree(args.kh_prefix / 'node_modules', out / 'node_modules', symlinks=True)
     subprocess.run(['git', 'apply', '--reverse', str(repo / 'runtime/patches/zzzzzzzzzzzz-ohos-composition.diff')],
                    cwd=out, check=True)
     runtime = out / 'runtime/ohos'

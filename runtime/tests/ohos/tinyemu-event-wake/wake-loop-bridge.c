@@ -5,7 +5,7 @@ static int probe_not_stopping(void *p) { (void)p; return 0; }
 void probe_begin_wake(int fd)
 {
     embed_controlled = 1; embed_wake_fd = fd; embed_should_stop = probe_not_stopping;
-    embed_control_opaque = NULL; dsh_temu_wait_error = 0;
+    embed_control_opaque = NULL; kh_temu_wait_error = 0;
 }
 void probe_end_wake(void)
 {

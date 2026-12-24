@@ -7,14 +7,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/access_state.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/access/access_walk.dart';
-import 'package:dsh_app/ui/onboarding/access_step.dart';
-import 'package:dsh_app/ui/settings/system_access_page.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/access_state.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/access/access_walk.dart';
+import 'package:kh_app/ui/onboarding/access_step.dart';
+import 'package:kh_app/ui/settings/system_access_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

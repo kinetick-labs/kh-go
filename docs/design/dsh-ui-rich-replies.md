@@ -4,7 +4,7 @@
 
 ## 1. 流式：边写边出
 
-围栏还没闭合时（`dsh_ui_partial.dart`），按 JSON 宽松地读到哪算哪，只把**写完整的**部分交给普通解析器，画进它最终会待的那张卡里：
+围栏还没闭合时（`kh_ui_partial.dart`），按 JSON 宽松地读到哪算哪，只把**写完整的**部分交给普通解析器，画进它最终会待的那张卡里：
 
 - 根节点的已写完字段（`title` 等）和 `children` 里写完的组件；正在写的 `stack` / `form` / `grid` / `collapsible` 也这样递归（它们只往后加，前面的不动）。`tabs` / `accordion` / `carousel` / `timeline` 按 `items` 来：写完的分区照出，正在写的分区标题写完就出现，里面的组件再一个个出。`row`、图表等其他组件要整个写完才出现：半行会随格子到来反复重排，半张图是错的。
 - `data`、`calc` 没写完前什么都不画（第一帧就要算对）；根节点还没写出 `type` 时仍是骨架。
@@ -18,7 +18,7 @@
 
 ## 2. 图表
 
-代码：`dsh_ui_chart.dart`（入口与共用的动效、缓存）+ part 文件 `dsh_ui_chart_xy.dart`（柱 / 横柱 / 折线 / 面积 / 堆叠 / 柱线组合）、`dsh_ui_chart_scatter.dart`、`dsh_ui_chart_radar.dart`、`dsh_ui_chart_gauge.dart`、`dsh_ui_chart_heatmap.dart`，第四批的 `dsh_ui_chart_gantt.dart` / `_funnel` / `_waterfall` / `_boxplot` / `_candle` 和共用的表头与坐标轴留白 `dsh_ui_chart_frame.dart`；模型在 `dsh_ui_chart_model.dart`。只给模型卡用：插件视图的 schema 不变，插件写了新字段一律忽略。
+代码：`kh_ui_chart.dart`（入口与共用的动效、缓存）+ part 文件 `kh_ui_chart_xy.dart`（柱 / 横柱 / 折线 / 面积 / 堆叠 / 柱线组合）、`kh_ui_chart_scatter.dart`、`kh_ui_chart_radar.dart`、`kh_ui_chart_gauge.dart`、`kh_ui_chart_heatmap.dart`，第四批的 `kh_ui_chart_gantt.dart` / `_funnel` / `_waterfall` / `_boxplot` / `_candle` 和共用的表头与坐标轴留白 `kh_ui_chart_frame.dart`；模型在 `kh_ui_chart_model.dart`。只给模型卡用：插件视图的 schema 不变，插件写了新字段一律忽略。
 
 | kind | 写法 | 上限 |
 |---|---|---|
@@ -43,7 +43,7 @@
 
 ## 3. 全屏
 
-代码：`dsh_ui_fullscreen.dart`（`DshUiExpandable`、`dshUiOpenFullscreen`、`dshUiExpands`）、`dsh_ui_fullscreen_plot.dart`（`dsh_ui_plot.dart` 的 part）、`dsh_ui_fullscreen_chart.dart`、`dsh_ui_fullscreen_table.dart`。函数图、图表、表格外面统一包 `DshUiPieceActions`（`dsh_ui_actions.dart`）：**模型卡**里的再加 `DshUiExpandable` 的全屏键；插件视图保持作者画的布局，不加键，改从长按菜单进全屏（§6）。
+代码：`kh_ui_fullscreen.dart`（`DshUiExpandable`、`dshUiOpenFullscreen`、`dshUiExpands`）、`kh_ui_fullscreen_plot.dart`（`kh_ui_plot.dart` 的 part）、`kh_ui_fullscreen_chart.dart`、`kh_ui_fullscreen_table.dart`。函数图、图表、表格外面统一包 `DshUiPieceActions`（`kh_ui_actions.dart`）：**模型卡**里的再加 `DshUiExpandable` 的全屏键；插件视图保持作者画的布局，不加键，改从长按菜单进全屏（§6）。
 
 - **哪些有全屏键**：函数图都有；图表除环形和仪表都有；表格超过 3 列或 6 行。键在内容右上角上方一条 28dp 的带里（键整个在点击区内）（不压图例、单位、表头），44×44 只接点按，从键上开始的拖动照样进图表读数；无障碍标签「全屏查看」。
 - **打开**：从卡片原位置展开成整页（根导航器），关闭时缩回；转屏会重新定位；减少动态时直接出现。全屏里是打开那一刻的快照，卡片之后的编辑不同步过去。
@@ -54,7 +54,7 @@
 
 ## 4. HTML 小应用（```` ```dsh-app ````）
 
-模型做不到用原生卡片表达的东西（小游戏、模拟、D3 / Chart.js 可视化、小工具）时，写一段完整的单文件 HTML，聊天里就地跑在 WebView 卡片里。代码在 `dsh_ui_app_*.dart`，`MarkdownBody._buildCode` 按语言 `dsh-app` 分流；普通 ```` ```html ```` 仍是代码块。
+模型做不到用原生卡片表达的东西（小游戏、模拟、D3 / Chart.js 可视化、小工具）时，写一段完整的单文件 HTML，聊天里就地跑在 WebView 卡片里。代码在 `kh_ui_app_*.dart`，`MarkdownBody._buildCode` 按语言 `dsh-app` 分流；普通 ```` ```html ```` 仍是代码块。
 
 - **隔离**：不开任何 JS 通道，页面没有办法调 App。每个应用一个假地址 `https://<源码哈希>.app.dsh-go.invalid/`，存储彼此隔开、同一个应用再开还能找回，相对链接无处可去。
 - **能回报的只有三件事**：内容高度、「画好了」、未捕获的错误，经 `console` 带每次加载随机码的行传回。伪造它们最多改自己卡片的高度（有上下限）或出现时机。
@@ -88,13 +88,13 @@
 - 常驻一节以 `GuestSetup.kt` 的 `DSH_UI_SECTION` 为准，`EngineChannel.swift`、`RuntimeController.ets` 逐字相同；英文 `DSH_UI_SECTION_EN` 只在安卓，内容与中文等价。
 - 这个技能没有生成器：`app/assets/skills/dsh-go-visual/` 里的文件就是源文件，直接改（和 `dsh-go-support`、`dsh-go-ui`、`pet-theme` 一样；AGENTS.md「禁手改」指的是 `dsh-go-guide`、`dsh-go-plugin` 这类由脚本生成的）。
 - 解析器的字段、上限、别名一变，同步改源文件 `ref-components.md` 或 `ref-charts.md`（装到引擎里叫 `references/components.md`、`references/charts.md`）；新组件、新图表种类在那里补一节，常用的再补一张示例。只有每条回复都用得上的东西才进常驻一节；需要先加载技能的那类，在常驻最后一句的清单里点名。
-- `app/test/chat/dsh_ui/dsh_ui_skill_examples_test.dart` 守着这些：技能清单与文件对得上、是受管技能；技能里每张 ```` ```dsh-ui ```` 卡都能解析且零问题（静态 ≤4 KB、交互 ≤8 KB，根节点 `type` 在前、`children` 在最后）；三端中文一节逐行相同；中英两节都指向技能、例子能解析、长度不超预算（中文 1600 字、英文 3200 字符）。片段（单个组件、公式）用 ```` ```json ```` 围栏；其中 `ref-charts.md` 里以 `{"type":"chart"` 开头的图表片段会套进一张卡解析、要求零问题，别的片段不解析。
+- `app/test/chat/kh_ui/kh_ui_skill_examples_test.dart` 守着这些：技能清单与文件对得上、是受管技能；技能里每张 ```` ```dsh-ui ```` 卡都能解析且零问题（静态 ≤4 KB、交互 ≤8 KB，根节点 `type` 在前、`children` 在最后）；三端中文一节逐行相同；中英两节都指向技能、例子能解析、长度不超预算（中文 1600 字、英文 3200 字符）。片段（单个组件、公式）用 ```` ```json ```` 围栏；其中 `ref-charts.md` 里以 `{"type":"chart"` 开头的图表片段会套进一张卡解析、要求零问题，别的片段不解析。
 
 **未验证**：引擎是否在该加载时真的加载技能、加载后是否照着写，只能在真机上看；离线测试只证明文字和示例本身是对的。
 
 ## 6. 长按：保存、分享、复制
 
-代码：`dsh_ui_actions.dart`（手势与菜单）、`dsh_ui_actions_image.dart`（离屏重画成图）、`dsh_ui_actions_csv.dart`。
+代码：`kh_ui_actions.dart`（手势与菜单）、`kh_ui_actions_image.dart`（离屏重画成图）、`kh_ui_actions_csv.dart`。
 
 - **卡片**：在模型卡里没有控件的地方长按，弹「保存图片 / 分享图片 / 复制文字」（文字是卡片的一行摘要）。按下时先做命中测试：落在 `Listener` / `GestureDetector`、手形光标的 `MouseRegion`（Material 滑块只能这样认出）或可点链接上，卡片的长按不参与，滑块按住再拖照常。卡片在树里更深，长按比消息的选词先到；代价是卡片里的文字不能再长按选词，用「复制文字」或消息菜单的「选择文字」。卡片外面消息的长按不变。
 - **图表、函数图、表格**：长按总是弹这一块的菜单：全屏查看（有全屏键的才有）/ 保存图片 / 分享图片 / 复制数据（CSV：表格按行列；柱 / 横柱 / 折线 / 面积（含堆叠和柱线组合）、环形、雷达、漏斗、瀑布按类别 × 组；热力图按网格。散点、仪表、甘特、箱线、K 线和函数图没有）/ 复制文字（只在模型卡）。手指停住后，图表的读数和横滑让位。插件视图一样有这个菜单（不加全屏键，排版不变）。

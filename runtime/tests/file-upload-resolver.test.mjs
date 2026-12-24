@@ -35,7 +35,7 @@ test('public resolver disposal frees registration and an old disposer cannot cle
   const patchPath = join(directory, 'profile.patch.json');
   await writeFile(patchPath, JSON.stringify(patch, null, 2));
   const env = Object.fromEntries(['PATH', 'LANG', 'LC_ALL', 'TMPDIR'].filter(key => process.env[key]).map(key => [key, process.env[key]]));
-  Object.assign(env, { TZ: 'Asia/Shanghai', HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1',
+  Object.assign(env, { TZ: 'Europe/Paris', HOME: home, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1',
     DSH_TEST_FILE_UPLOAD_ENTRY: uploadEntry });
   const argv = ['--import', observer, cli, '--profile', 'web', '--patch', patchPath,
     '--host', '127.0.0.1', '--port', '0', '--no-open'];

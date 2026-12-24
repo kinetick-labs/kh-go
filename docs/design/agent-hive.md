@@ -180,7 +180,7 @@ App 在 Agent 通道上发 `{op:"link", node}`，主机回 `{node}`，之后同�
 ```sh
 node --test runtime/tests/hive-*.test.mjs runtime/tests/room-conformance.test.mjs \
   runtime/tests/agent-peers.test.mjs runtime/tests/agent-rooms.test.mjs runtime/tests/agent-neighbours.test.mjs
-(cd packages/dsh_client && dart test test/hive_test.dart test/room_test.dart test/hive_watch_test.dart)
+(cd packages/kh_client && dart test test/hive_test.dart test/room_test.dart test/hive_watch_test.dart)
 (cd app && flutter test test/hive)
 ```
 

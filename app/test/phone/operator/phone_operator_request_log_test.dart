@@ -1,5 +1,5 @@
-import 'package:dsh_app/phone/operator/phone_operator_receipts.dart';
-import 'package:dsh_app/phone/operator/phone_operator_request_log.dart';
+import 'package:kh_app/phone/operator/phone_operator_receipts.dart';
+import 'package:kh_app/phone/operator/phone_operator_request_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PhoneOperatorRequestReceipt _receipt(int task, String request, {int? inputTokens}) => PhoneOperatorRequestReceipt(

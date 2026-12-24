@@ -15,7 +15,7 @@ ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, default=ROOT)
 parser.add_argument('--node', type=Path, required=True)
-parser.add_argument('--dsh-prefix', type=Path, required=True)
+parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
 parser.add_argument('--native-library-dir', type=Path, required=True)
 parser.add_argument('--publication-fixture', type=Path, required=True)
 parser.add_argument('--assets', type=Path, required=True)
@@ -71,7 +71,7 @@ for role, name in names.items():
     assert item['bytes'] == manifest[role]['bytes'] and item['sha256'] == manifest[role]['sha256']
 archive = args.archive.resolve()
 assert all(identity(archive)[key] == manifest['archive'][key] for key in ['bytes', 'sha256'])
-native = args.native_library_dir.resolve() / 'libdsh_linux.so'
+native = args.native_library_dir.resolve() / 'libkh_linux.so'
 publication = args.publication_fixture.resolve()
 assert native.read_bytes()[:4] == publication.read_bytes()[:4] == b'\x7fELF'
 node = args.node.resolve()
@@ -86,8 +86,8 @@ programs = ['guest-proxy.mjs', 'proxy-pair.mjs', 'proxy-fixture.mjs', 'proxy-fix
 for name in programs:
     shutil.copy2(HERE / name, output / name)
 shutil.copy2(Path(__file__), output / 'run.py')
-(output / 'node_modules').symlink_to(args.dsh_prefix.resolve() / 'node_modules', target_is_directory=True)
-auth_path = args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
+(output / 'node_modules').symlink_to(args.kh_prefix.resolve() / 'node_modules', target_is_directory=True)
+auth_path = args.kh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
 auth = auth_path.read_text()
 assert 'from "./' not in auth and "from './" not in auth
 (output / 'actual-browser-auth.mjs').write_text(auth + '\nexport { BrowserAuth };\n')
@@ -107,7 +107,7 @@ input_catalog = {
     'node': {'path': str(node), **identity(node)}, 'sourceRoot': str(source), 'originalSource': originals,
     'source': {str(path.relative_to(output)): identity(path) for path in sorted((output / 'source').rglob('*')) if path.is_file()},
     'programs': {name: identity(output / name) for name in programs + ['run.py', 'actual-browser-auth.mjs']},
-    'actualBrowserAuth': identity(auth_path), 'lock': identity(args.dsh_prefix / 'package-lock.json'),
+    'actualBrowserAuth': identity(auth_path), 'lock': identity(args.kh_prefix / 'package-lock.json'),
     'native': {'path': str(native), **identity(native)},
     'publicationFixture': {'path': str(publication), **identity(publication)},
     'manifest': {'path': str(assets / 'install-manifest.json'), **identity(assets / 'install-manifest.json')},

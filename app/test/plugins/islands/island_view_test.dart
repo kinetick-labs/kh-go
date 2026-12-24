@@ -8,10 +8,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/plugins/seams/seat_models.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/plugins/islands/islands.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/plugins/seams/seat_models.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/plugins/islands/islands.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

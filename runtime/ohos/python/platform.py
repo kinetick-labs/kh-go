@@ -1,5 +1,5 @@
 """Per-subinterpreter OH platform adaptation; not an untrusted-code sandbox."""
-def _dsh_install(context):
+def _kh_install(context):
     import builtins
     import io
     import os

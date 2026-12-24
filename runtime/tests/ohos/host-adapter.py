@@ -25,7 +25,7 @@ extern "C" int OH_LOG_Print(LogType, LogLevel, unsigned int, const char*, const 
   assert(std::strstr(line, "fixture_SECRET") == nullptr && std::strstr(line, "fixture_LAUNCH") == nullptr);
   return 0;
 }
-extern "C" int dsh_node_start(int argc, char** argv) {
+extern "C" int kh_node_start(int argc, char** argv) {
   const bool safe = argc == 16;
   assert((argc == 13 || argc == 16) && argv[argc] == nullptr);
   assert(std::strcmp(argv[2], "--import") == 0);
@@ -54,7 +54,7 @@ extern "C" int dsh_node_start(int argc, char** argv) {
   active = false;
   return 23;
 }
-extern "C" int dsh_node_stop() { if (!active) return 0; stopped = true; return 1; }
+extern "C" int kh_node_stop() { if (!active) return 0; stopped = true; return 1; }
 '''
 SCRIPT = r'''
 const assert = require('node:assert/strict');
@@ -72,7 +72,7 @@ const options = {runtimeRoot:path.join(base,'runtime'),guestRoot,dshHome:path.jo
 if (mode === 'safe') options.safeMode = true;
 for (const dir of [options.runtimeRoot,options.dshHome,options.cacheDir,options.nativeLibraryDir,options.linuxDirectory,path.join(guestRoot,'root/.agents'),...options.workspaceRoots])
   fs.mkdirSync(dir,{recursive:true});
-for (const name of ['libdsh_flock.so','libdsh_require_builtin.so'])
+for (const name of ['libkh_flock.so','libkh_require_builtin.so'])
   fs.writeFileSync(path.join(options.nativeLibraryDir,name),'path fixture, not an ELF library');
 for (const relative of ['runtime/ohos/preload.mjs','node_modules/@deepseek-ai/dsh/lib/bin.js',
   'runtime/ohos/process/index.mjs','runtime/ohos/process/sandbox.mjs',
@@ -197,9 +197,9 @@ extern "C" int OH_LOG_Print(LogType, LogLevel, unsigned int, const char*, const 
     (out / 'stub.cc').write_text(STUB)
     (out / 'probe.cjs').write_text(SCRIPT)
     core = ROOT / 'app/ohos/entry/src/main/cpp'
-    # On the phone libnode.so is a needed library of libdsh_host, and start() promotes it with
+    # On the phone libnode.so is a needed library of libkh_host, and start() promotes it with
     # dlopen(RTLD_NOLOAD | RTLD_GLOBAL). An empty library with that soname loads the same way here.
-    (out / 'libnode.cc').write_text('extern "C" int dsh_host_adapter_fixture_libnode() { return 0; }\n')
+    (out / 'libnode.cc').write_text('extern "C" int kh_host_adapter_fixture_libnode() { return 0; }\n')
     libnode = [os.environ.get('CXX','clang++'),'-shared','-fPIC','-Wl,-soname,libnode.so',
                str(out/'libnode.cc'),'-o',str(out/'libnode.so')]
     command = [os.environ.get('CXX','clang++'),'-std=c++17','-shared','-fPIC','-pthread','-Wall','-Wextra',

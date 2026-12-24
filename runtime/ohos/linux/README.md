@@ -1,6 +1,6 @@
 # runtime/ohos/linux
 
-HarmonyOS 可选 App 内 Linux 客体运行时：基于嵌入 `libdsh_linux.so` 的 TinyEMU（RISC-V 64）与 Alpine minirootfs，提供隔离作业执行、工作区 9P 导出、代理控制与持久恢复。原生 C/N-API 绑定与补丁细节见 [native/README.md](native/README.md)。
+HarmonyOS 可选 App 内 Linux 客体运行时：基于嵌入 `libkh_linux.so` 的 TinyEMU（RISC-V 64）与 Alpine minirootfs，提供隔离作业执行、工作区 9P 导出、代理控制与持久恢复。原生 C/N-API 绑定与补丁细节见 [native/README.md](native/README.md)。
 
 ## 组件分工
 
@@ -8,7 +8,7 @@ HarmonyOS 可选 App 内 Linux 客体运行时：基于嵌入 `libdsh_linux.so` 
 |---|---|
 | `downloadLinuxBase` | 校验固定 HTTPS 归档（拒绝重定向与带凭据 URL，核长度与 SHA-256），使用 OH `node:http(s)` dispatcher 写入内容寻址缓存 `base.bin` |
 | `owner.mjs` | `loadLinuxInstallationManifest` / `createLinuxInstallationOwner`：管理首次四盘安装（`bootstrap`/`archive`/`target.ext4`/`tools.block`）、`flock` 根锁、v2 `instance.json` 持久身份、`resume.cfg` 恢复与用户确认的 `discardLinuxInstallation` |
-| `backend` | `createLinuxRuntimeBackend`：通过可信 `libdsh_linux.so` 与客体控制器通信，串行提交作业；显式 `close` 时客体须先对 `/` 执行 `syncfs` 并返回 `closed`（含 `rootfsSync: true`） |
+| `backend` | `createLinuxRuntimeBackend`：通过可信 `libkh_linux.so` 与客体控制器通信，串行提交作业；显式 `close` 时客体须先对 `/` 执行 `syncfs` 并返回 `closed`（含 `rootfsSync: true`） |
 | `LinuxControl` | HTTP 精确路由 `/dsh-go/v1/linux`（仅 `GET`/`POST`、禁 query，复用现有鉴权） |
 | `process/linux-backend.mjs` | `CommandRouter` 路由适配：将虚拟 shell 中 `gh`、`python`/`python3`、`pip`/`pip3`、`linux <cmd>` 及插件进程转发到客体唯一作业通道 |
 
@@ -55,7 +55,7 @@ python3 -I -B tooling/ohos/build-linux-assets.py \
   --agent runtime/ohos/linux/guest-agent.py \
   --output /outputs/linux-images
 
-# 2. 组装含 Linux 资产的运行时（HAP 构建与 audit-hap.py 要求六资产与 libdsh_linux.so 成对存在）
+# 2. 组装含 Linux 资产的运行时（HAP 构建与 audit-hap.py 要求六资产与 libkh_linux.so 成对存在）
 python3 -I -B runtime/ohos/package/compose-runtime.py \
   --target ohos --dsh-prefix /outputs/prepared/dsh --process-prefix /outputs/prepared/process \
   --target-report /outputs/prepared/target-report.json --prepared-inputs /outputs/prepared/prepared-inputs.json \

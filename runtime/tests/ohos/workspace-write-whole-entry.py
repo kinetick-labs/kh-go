@@ -25,7 +25,7 @@ if O.exists():
     raise SystemExit('--out must be fresh; existing evidence is never overwritten')
 O.mkdir(mode=0o700, parents=True)
 TESTS = ['workspace_payload_inputs.py', 'session-fixture.mjs', 'workspace-write-whole-entry.py', 'workspace-write-whole-entry.mjs', 'workspace-write-whole-instrumentation.mjs']
-NATIVE = ['libdsh_host.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node', 'libdsh_flock.so', 'libdsh_require_builtin.so']
+NATIVE = ['libkh_host.so', 'libkh_workspace_grants.so', 'workspace-publisher.node', 'libkh_flock.so', 'libkh_require_builtin.so']
 SOURCE = [
     'runtime/ohos/sim/preload.mjs', 'runtime/ohos/sim/marker.mjs',
     'runtime/patches/pins.json', 'runtime/patches/series', 'runtime/lib/rtbuild.py',
@@ -102,14 +102,14 @@ def component_native():
     if set(native_rows) != set(NATIVE) or len(build.get('nativeFiles', [])) != len(NATIVE):
         raise PreparationBlocked('Five real Native identities are required')
     for name in NATIVE: same_record(native / name, native_rows[name])
-    for name, output in [('host','libdsh_host.so'), ('consumer','libdsh_workspace_grants.so'), ('publisher','workspace-publisher.node')]:
+    for name, output in [('host','libkh_host.so'), ('consumer','libkh_workspace_grants.so'), ('publisher','workspace-publisher.node')]:
         row = build.get('builds', {}).get(name, {})
         if row.get('exitCode') != 0 or row.get('inputsUnchanged') is not True or row.get('artifact') != native_rows[output]:
             raise PreparationBlocked('Successful original same-source build evidence is missing for ' + name)
-    if build.get('publisherNeededHost') != 'libdsh_host.so' or build.get('publisherRunpath') != str(native):
+    if build.get('publisherNeededHost') != 'libkh_host.so' or build.get('publisherRunpath') != str(native):
         raise PreparationBlocked('Publisher must link to the same new host registry')
     required = ['whole_output_begin_v1','whole_output_write_v1','whole_output_close_v1','whole_output_publish_step_v1','whole_output_abort_v1']
-    if not all('dsh_workspace_' + name in build.get('hostExportedSymbols', []) for name in required):
+    if not all('kh_workspace_' + name in build.get('hostExportedSymbols', []) for name in required):
         raise PreparationBlocked('Original new whole-group exported-symbol evidence is incomplete')
     bindings = row_map(build.get('sourceFiles', [])); mapped = []
     if set(bindings) != {str(origin / name) for name in NATIVE_SOURCES}:
@@ -171,9 +171,9 @@ def formal_native():
     headers = Path(consumer_argv[9])
     if not headers.is_absolute(): raise PreparationBlocked('Authority Node header input must be absolute')
     tails = {
-        'host':[str(source/'app/ohos/entry/src/main/cpp/workspace_grants.cpp'),'-o',str(native/'libdsh_host.so')],
-        'consumer':['-I',str(headers),str(source/'runtime/ohos/process/files/addon.cc'),'-ldl','-o',str(native/'libdsh_workspace_grants.so')],
-        'publisher':['-I',str(headers),str(source/'runtime/tests/ohos/workspace-grants-addon.cc'),'-L',str(native),'-ldsh_host','-Wl,-rpath,'+str(native),'-o',str(native/'workspace-publisher.node')],
+        'host':[str(source/'app/ohos/entry/src/main/cpp/workspace_grants.cpp'),'-o',str(native/'libkh_host.so')],
+        'consumer':['-I',str(headers),str(source/'runtime/ohos/process/files/addon.cc'),'-ldl','-o',str(native/'libkh_workspace_grants.so')],
+        'publisher':['-I',str(headers),str(source/'runtime/tests/ohos/workspace-grants-addon.cc'),'-L',str(native),'-lkh_host','-Wl,-rpath,'+str(native),'-o',str(native/'workspace-publisher.node')],
     }
     for name in ['host','consumer','publisher']:
         row = by_name[name]
@@ -186,7 +186,7 @@ def formal_native():
     if any(re.search(r'^#define NODE_'+key+r'_VERSION\s+'+str(value)+r'\s*$',header,re.M) is None for key,value in [('MAJOR',24),('MINOR',22),('PATCH',1)]):
         raise PreparationBlocked('Authority compilation headers are not Node 24.22.1')
     return {'mode':'formal-authority-build','directory':str(directory),'buildReceipt':ident(build_path),'inputReceipt':ident(inputs_path),
-            'actualBuildCommands':builds,'publisherLinkageBasis':'Actual exit0 publisher argv binds -L, -ldsh_host and rpath to this same native directory; no new ELF scan in this runner',
+            'actualBuildCommands':builds,'publisherLinkageBasis':'Actual exit0 publisher argv binds -L, -lkh_host and rpath to this same native directory; no new ELF scan in this runner',
             'headerObservation':'Current header identity; authority BUILD records its path, not an earlier header SHA',
             'files':extra}
 
@@ -211,9 +211,9 @@ def prepare_inputs():
     records = {item['path']:item for item in manifest['files']}
     if len(records) != len(manifest['files']): raise PreparationBlocked('Duplicate manifest paths')
     pins_path = source/'runtime/patches/pins.json'
-    dsh_version=json.loads((payload/'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
-    if manifest.get('dshVersion') != dsh_version: raise PreparationBlocked('Manifest DSH version mismatch')
-    final_pins = workspace_provider_pins(source, dsh_version)
+    kh_version=json.loads((payload/'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
+    if manifest.get('dshVersion') != kh_version: raise PreparationBlocked('Manifest DSH version mismatch')
+    final_pins = workspace_provider_pins(source, kh_version)
     provider_names = set(final_pins)
     source_overrides={
         'runtime/ohos/process/files/workspace-edit.mjs':'runtime/ohos/process/files/workspace-edit.mjs',
@@ -228,8 +228,8 @@ def prepare_inputs():
     if any(writer_source[k] != writer_payload[k] for k in ['bytes','sha256','mode']):
         raise PreparationBlocked('Writer must equal the current source bytes/mode')
     native_evidence=component_native() if args.component_prefix else formal_native()
-    old_primary={'libdsh_host.so':'62a6b557d45d38d80d968ce033c92fcaee03f3d1498beed83bd33192bd0f9793',
-        'libdsh_workspace_grants.so':'8fa6047d775f1600c30ba9368cce5e7a11f1d395fdf69a7cc67911ce9dce8af6',
+    old_primary={'libkh_host.so':'62a6b557d45d38d80d968ce033c92fcaee03f3d1498beed83bd33192bd0f9793',
+        'libkh_workspace_grants.so':'8fa6047d775f1600c30ba9368cce5e7a11f1d395fdf69a7cc67911ce9dce8af6',
         'workspace-publisher.node':'1650694d53cb6bacffcdc71967112b4e68b8793018e13679a2f536c6a8e0354e'}
     if any(ident(native/name)['sha256']==sha for name,sha in old_primary.items()):
         raise PreparationBlocked('Old297 primary Native artifact cannot stand for the new whole group')
@@ -408,7 +408,7 @@ try:
            'candidateInputReceipt': pre['candidateInputReceipt']}
     save('CONFIG.json', cfg)
     environment_delta = { 'TMPDIR': str(O / 'tmp'), 'LANG': 'C.UTF-8',
-           'LD_PRELOAD': str(native / 'libdsh_host.so') + ':' + str(publication), 'DSH_HOME': str(O / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
+           'LD_PRELOAD': str(native / 'libkh_host.so') + ':' + str(publication), 'DSH_HOME': str(O / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
            'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(native), 'DSH_GO_OHOS_LINUX_DIRECTORY': str(O / 'linux-tools'),
            'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'OHOS_WHOLE_WRITE_CONFIG': str(O / 'CONFIG.json'),
            'OHOS_TYPESCRIPT_PREFIX': str(typescript), 'OHOS_WORKSPACE_GRANTS_ADDON': str(native / 'workspace-publisher.node')}
@@ -419,7 +419,7 @@ try:
     save('COMMAND.json', {'argv': argv, 'cwd': str(O), 'environmentDelta': environment_delta,
         'environmentSource': 'Inherited real HOME/PATH/network/proxy values unchanged; only listed component variables added; other values not logged',
         'inherited': {'HOME': os.environ.get('HOME'), 'PATH': os.environ.get('PATH')},
-        'instrumentationAdds': {'DSH_GO_OHOS_SIM_ADDONS': [str(native / x) for x in ['libdsh_flock.so', 'libdsh_require_builtin.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node']]}})
+        'instrumentationAdds': {'DSH_GO_OHOS_SIM_ADDONS': [str(native / x) for x in ['libkh_flock.so', 'libkh_require_builtin.so', 'libkh_workspace_grants.so', 'workspace-publisher.node']]}})
     save('INVOCATION.json', {'argv': [sys.executable, *sys.argv], 'cwd': str(Path.cwd()), 'atUTC': utc()})
     save('INPUTS.json', {**pre, 'files': before, 'newCompose': False, 'newNativeBuildInThisRun': False, 'consumesNewSameSourceWholeV1Build': True,
         'oracleValidation': 'Coordinator recomputes exact result from independent actor fs snapshots; this is not a second filesystem measurement.'})

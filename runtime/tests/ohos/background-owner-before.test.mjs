@@ -31,7 +31,7 @@ const body = data => JSON.stringify({ operation: 'host', ...data });
 async function fixture(t, options = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-host-http-'));
   const journal = await openBoundaryJournal({ directory: path.join(directory, 'journal'),
-    lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive, ...options.journal });
+    lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive, ...options.journal });
   const coordinator = new BoundaryCoordinator({ journal, bootId: 'actual-host-http-test',
     flushSession: async () => true, readEvents: async () => [], ...options.coordinator });
   const seen = [];

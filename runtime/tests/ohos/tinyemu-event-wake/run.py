@@ -167,7 +167,7 @@ class Driver:
         assert generated['temu_embed.h'] == self.native_inputs['temu_embed.h']
         actual_objects = {path.name: sha(path) for path in self.build.glob('*.o')}
         assert sorted(actual_objects) == OBJECT_NAMES
-        self.library = self.build / 'libdsh_linux.so'
+        self.library = self.build / 'libkh_linux.so'
         assert build_receipt['librarySha256'] == sha(self.library)
 
         patches = [Path(row['argv'][-1]).name for row in commands if row['argv'][0] == 'patch']
@@ -272,7 +272,7 @@ class Driver:
 
     def owner(self):
         target = self.out / 'owner-fixture'; target.mkdir()
-        fault, library = target / 'fault.o', target / 'libdsh_linux.so'
+        fault, library = target / 'fault.o', target / 'libkh_linux.so'
         declared = set(re.findall(r'\b__wrap_([A-Za-z0-9_]+)\s*\(', (HERE / 'owner-fault.c').read_text()))
         assert declared == set(OWNER_WRAPS), 'fixture wrappers must match the explicit complete link contract'
         self.command('owner-fixture-compile', [self.cc, '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
@@ -333,7 +333,7 @@ class Driver:
                 self.check('OriginalNode/' + mode + '/' + case, True, result=json.loads(stdout))
         for mode in [1, 2, 3]:
             target = self.out / ('original-join-' + str(mode)); target.mkdir()
-            obj, library = target / 'fault.o', target / 'libdsh_linux.so'
+            obj, library = target / 'fault.o', target / 'libkh_linux.so'
             self.command('original-join-compile-' + str(mode), [self.cc, '-O2', '-fPIC', '-DFAULT_MODE=' + str(mode),
                 '-I', self.headers, '-c', research / 'join-fault.c', '-o', obj])
             wraps = FATAL_WRAPS + ['napi_create_reference', 'pthread_join', 'napi_create_async_work']

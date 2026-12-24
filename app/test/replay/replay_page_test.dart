@@ -6,16 +6,16 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/share_code/conversation_share.dart';
-import 'package:dsh_app/state/compose_inbox.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/ui_mode_state.dart';
-import 'package:dsh_app/ui/chat/dock/goal_bar.dart';
-import 'package:dsh_app/ui/replay/continue_chat.dart';
-import 'package:dsh_app/ui/replay/replay_frame.dart';
-import 'package:dsh_app/ui/replay/replay_page.dart';
-import 'package:dsh_app/ui/shell/page_frame.dart' show GlassIconButton;
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/share_code/conversation_share.dart';
+import 'package:kh_app/state/compose_inbox.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/ui_mode_state.dart';
+import 'package:kh_app/ui/chat/dock/goal_bar.dart';
+import 'package:kh_app/ui/replay/continue_chat.dart';
+import 'package:kh_app/ui/replay/replay_frame.dart';
+import 'package:kh_app/ui/replay/replay_page.dart';
+import 'package:kh_app/ui/shell/page_frame.dart' show GlassIconButton;
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -9,10 +9,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_app/remote/ssh/agent_host_link.dart';
-import 'package:dsh_app/remote/ssh/agent_host_package.dart';
-import 'package:dsh_app/remote/ssh/windows_shell.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/ssh/agent_host_link.dart';
+import 'package:kh_app/remote/ssh/agent_host_package.dart';
+import 'package:kh_app/remote/ssh/windows_shell.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/agent_host_sources.dart';

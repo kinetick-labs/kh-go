@@ -6,25 +6,25 @@ import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../plugins/native/native_icons.dart' show nativeIcon;
-import '../../chat/dsh_ui/dsh_ui_blocks.dart';
-import '../../chat/dsh_ui/dsh_ui_model.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_styles.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_controls.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_controls_state.dart';
-import '../../chat/dsh_ui/dsh_ui_style.dart';
-import '../../chat/dsh_ui/dsh_ui_widgets.dart' show DshUiNodeView;
+import '../../chat/kh_ui/kh_ui_blocks.dart';
+import '../../chat/kh_ui/kh_ui_model.dart';
+import '../../chat/kh_ui/kh_ui_plugin.dart';
+import '../../chat/kh_ui/kh_ui_plugin_styles.dart';
+import '../../chat/kh_ui/kh_ui_plugin_controls.dart';
+import '../../chat/kh_ui/kh_ui_plugin_controls_state.dart';
+import '../../chat/kh_ui/kh_ui_style.dart';
+import '../../chat/kh_ui/kh_ui_widgets.dart' show DshUiNodeView;
 import '../../chat/media/media_viewer.dart' show openGalleryPictures;
 import '../../chat/widgets/stream_row.dart';
 import '../../common/expand_reveal.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 
-export '../../chat/dsh_ui/dsh_ui_bind.dart' show pluginBindingText, resolvePluginBinding, resolvePluginBindings;
-export '../../chat/dsh_ui/dsh_ui_blocks.dart' show PluginImages;
-export '../../chat/dsh_ui/dsh_ui_model.dart'
+export '../../chat/kh_ui/kh_ui_bind.dart' show pluginBindingText, resolvePluginBinding, resolvePluginBindings;
+export '../../chat/kh_ui/kh_ui_blocks.dart' show PluginImages;
+export '../../chat/kh_ui/kh_ui_model.dart'
     show DshUiInvalid, DshUiIssue, DshUiParse, DshUiParsed, DshUiView, dshUiPluginComponents;
-export '../../chat/dsh_ui/dsh_ui_plugin.dart';
+export '../../chat/kh_ui/kh_ui_plugin.dart';
 
 /// A plugin view: v1 retains its original rendering; v2 includes the fixed
 /// host attribution boundary. [PluginFrame] supplies the outer plugin name.

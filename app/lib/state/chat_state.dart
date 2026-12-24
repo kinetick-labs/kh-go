@@ -4,8 +4,8 @@ import 'dart:math';
 
 import 'package:clock/clock.dart' show clock;
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show RemoteHostSession, RemoteRpcException, RemoteTunnelCarrier;
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show RemoteHostSession, RemoteRpcException, RemoteTunnelCarrier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../diagnostics/app_error_log.dart';

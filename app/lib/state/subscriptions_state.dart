@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,7 +13,7 @@ import 'providers_state.dart';
 import 'read_list_epoch.dart';
 import 'read_list_identity.dart' show readListLiveConnectionProvider;
 
-export 'package:dsh_client/dsh_client.dart' show LoginPhase, LoginStep, Subscription, SubscriptionStatus;
+export 'package:kh_client/kh_client.dart' show LoginPhase, LoginStep, Subscription, SubscriptionStatus;
 
 /// 订阅在界面上的名字。
 String subscriptionLabel(Subscription s) => switch (s) {

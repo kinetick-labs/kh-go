@@ -51,5 +51,5 @@ int temu_embed_run_controlled_wake(const char *path, int in_fd, int out_fd,
 /* Machine-thread detail, reset on entry. Read on that same thread after return
  * and publish only after real join. EPROTO denotes unexpected wake data/EOF
  * without stop; actual syscall failures retain errno. This is not close debt. */
-extern _Thread_local int dsh_temu_wait_error;
+extern _Thread_local int kh_temu_wait_error;
 #endif

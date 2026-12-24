@@ -31,7 +31,7 @@ const body = data => JSON.stringify({ operation: 'host', ...data });
 async function fixture(t, options = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-host-http-'));
   const journal = await openBoundaryJournal({ directory: path.join(directory, 'journal'),
-    lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive, ...options.journal });
+    lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive, ...options.journal });
   const coordinator = new BoundaryCoordinator({ journal, bootId: 'actual-host-http-test',
     flushSession: async () => true, readEvents: async () => [], ...options.coordinator });
   const seen = [];
@@ -68,7 +68,7 @@ test('release manual pause remains durable while native background keeps admissi
  await f.coordinator.pause();await f.coordinator.resume();
  assert.equal(f.coordinator.status().manualPaused,false);assert.equal(f.coordinator.status().paused,true);
  await f.coordinator.close();
- const journal=await openBoundaryJournal({directory:path.join(f.directory,'journal'),lockExclusive:process._linkedBinding('dsh_ohos_publication').lockExclusive});
+ const journal=await openBoundaryJournal({directory:path.join(f.directory,'journal'),lockExclusive:process._linkedBinding('kh_ohos_publication').lockExclusive});
  const again=new BoundaryCoordinator({journal,bootId:'second-boot',flushSession:async()=>true,readEvents:async()=>[],readHost:()=>trusted(false)});
  try {assert.equal(again.status().manualPaused,false,'cold recovery must not resurrect released manual pause');assert.equal(again.status().paused,true);}
  finally {await again.close();}

@@ -3,7 +3,7 @@
 // glass segmented control — and, on bigger windows, the same tabs as a sheet
 // (medium) or a column beside the chat (wide).
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

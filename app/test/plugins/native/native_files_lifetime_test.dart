@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:dsh_app/plugins/native/native_effects.dart';
-import 'package:dsh_app/plugins/native/native_file_platform.dart';
-import 'package:dsh_app/plugins/native/native_files.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/native/native_effects.dart';
+import 'package:kh_app/plugins/native/native_file_platform.dart';
+import 'package:kh_app/plugins/native/native_files.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

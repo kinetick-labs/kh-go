@@ -19,7 +19,7 @@ inserts += [{'id':'fallback-label','name':'wave10-r6-fixture/plain'},{'id':'dsh-
 rows=[{'id':x,'disabled':True} for x in ['session-title-llm','llm-pi-ai','llm-deepseek-account','session-telemetry-otel','web-search-deepseek','web-deepseek-api','web-fetch-http','tool-web']]+[{'insert':inserts}]
 patch=profile/'cordis.patch.yml';patch.write_text(json.dumps(rows));(home/'cordis.patch.yml').write_text(json.dumps([{'id':'home-covered','config':{'count':2}},{'id':'home-same','config':{'count':1}},{'id':'flag-only','disabled':False},{'insert':[{'id':'home-insert','name':'wave10-r6-fixture','config':{'count':1}}]}]))
 overlay=private/'overlay.yml';overlay.write_text(json.dumps([{'id':'cli-covered','config':{'count':3}},{'insert':[{'id':'cli-insert','name':'wave10-r6-fixture','config':{'count':1}}]}]))
-env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ};env.update({'TZ':'Asia/Shanghai','DSH_HOME':str(home),'DSH_AGENTS_HOME':str(agents),'DSH_TELEMETRY_DISABLED':'1','UV_USE_IO_URING':'0','R6_BRIDGE':str(a.bridge.resolve()),'R6_MEDIA':str(media)})
+env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ};env.update({'TZ':'Europe/Paris','DSH_HOME':str(home),'DSH_AGENTS_HOME':str(agents),'DSH_TELEMETRY_DISABLED':'1','UV_USE_IO_URING':'0','R6_BRIDGE':str(a.bridge.resolve()),'R6_MEDIA':str(media)})
 base='http://127.0.0.1:'+str(a.port);route='/dsh-go/v1/plugin-config';audit=[];snapshots=[];cleanup=[];restore_patch=None;sha=lambda b:hashlib.sha256(b).hexdigest()
 def save(name,value):(evidence/name).write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
 def identity(pid):

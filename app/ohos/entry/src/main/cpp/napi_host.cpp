@@ -10,8 +10,8 @@
 #include <cstring>
 #include "../../../../../../runtime/ohos/host/phone_contract.h"
 
-extern "C" int dsh_node_start(int argc, char** argv);
-extern "C" int dsh_node_stop();
+extern "C" int kh_node_start(int argc, char** argv);
+extern "C" int kh_node_stop();
 
 namespace {
 dsh::Host& Host() {
@@ -57,7 +57,7 @@ dsh::HostOptions Options(napi_env env, napi_value value) {
   if (safe_type != napi_undefined) Check(napi_get_value_bool(env, safe, &options.safe_mode));
   options.runtime_root = String(env, Property(env, value, "runtimeRoot"));
   options.guest_root = String(env, Property(env, value, "guestRoot"));
-  options.dsh_home = String(env, Property(env, value, "dshHome"));
+  options.kh_home = String(env, Property(env, value, "dshHome"));
   options.cache_dir = String(env, Property(env, value, "cacheDir"));
   options.native_library_dir = String(env, Property(env, value, "nativeLibraryDir"));
   options.linux_directory = String(env, Property(env, value, "linuxDirectory"));
@@ -98,7 +98,7 @@ napi_value Start(napi_env env, napi_callback_info info) {
     if (dlopen("libnode.so", RTLD_NOW | RTLD_NOLOAD | RTLD_GLOBAL) == nullptr) {
       throw dsh::HostError("ERR_OHOS_HOST_NODE_SYMBOLS", "The embedded Node library could not be made global");
     }
-    Host().Start(std::move(options), dsh_node_start, dsh_node_stop);
+    Host().Start(std::move(options), kh_node_start, kh_node_stop);
     return Undefined(env);
   } catch (const std::exception& error) { return Throw(env, error); }
 }
@@ -297,19 +297,19 @@ napi_value Initialize(napi_env env, napi_value exports) {
   return exports;
 }
 
-napi_module module = {1, 0, nullptr, Initialize, "dsh_host", nullptr, {nullptr, nullptr, nullptr, nullptr}};
+napi_module module = {1, 0, nullptr, Initialize, "kh_host", nullptr, {nullptr, nullptr, nullptr, nullptr}};
 __attribute__((constructor)) void Register() { napi_module_register(&module); }
 }  // namespace
 
 // The only cross-DSO lifecycle entry is read-only. Ark NAPI owns all mutations.
 extern "C" __attribute__((visibility("default")))
-int dsh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1* output,uint32_t size) noexcept {
+int kh_host_lifecycle_snapshot_v1(DshHostLifecycleSnapshotV1* output,uint32_t size) noexcept {
   try { return Host().Lifecycle().Snapshot(output,size); }
   catch (...) { return -2; }
 }
 
 extern "C" __attribute__((visibility("default")))
-int dsh_host_phone_v1(const DshPhoneInputV1* in,DshPhoneSnapshotV1* out) noexcept {
+int kh_host_phone_v1(const DshPhoneInputV1* in,DshPhoneSnapshotV1* out) noexcept {
   try {
     if(!in || in->size!=sizeof(*in) || in->version!=1 || in->reserved!=0 ||
        !memchr(in->engine_id,0,sizeof(in->engine_id)) || !memchr(in->request_id,0,sizeof(in->request_id)) ||

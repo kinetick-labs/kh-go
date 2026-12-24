@@ -3,14 +3,14 @@
 // composer, a working capsule keeps its size; the status line's mark is
 // concentric with its left end; a panel card keeps the page's gutters.
 
-import 'package:dsh_app/plugins/native/native_model.dart';
-import 'package:dsh_app/ui/plugins/native/composer_capsules.dart';
-import 'package:dsh_app/ui/plugins/native/composer_strip.dart';
-import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
-import 'package:dsh_app/ui/plugins/native/native_panel.dart';
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
-import 'package:dsh_app/ui_config/ui_config.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/native/native_model.dart';
+import 'package:kh_app/ui/plugins/native/composer_capsules.dart';
+import 'package:kh_app/ui/plugins/native/composer_strip.dart';
+import 'package:kh_app/ui/plugins/native/native_composer_bar.dart';
+import 'package:kh_app/ui/plugins/native/native_panel.dart';
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui_config/ui_config.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

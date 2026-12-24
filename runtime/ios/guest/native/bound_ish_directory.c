@@ -2,19 +2,19 @@
 #include "kernel/errno.h"
 static int next(struct fd *f, struct dir_entry *entry) {
   ino_t inode;
-  int r = dsh_directory_next(f->data, entry->name, sizeof entry->name, &inode);
+  int r = kh_directory_next(f->data, entry->name, sizeof entry->name, &inode);
   if (r < 0)
     return errno_map();
   if (r)
     entry->inode = inode;
   return r;
 }
-static unsigned long tell(struct fd *f) { return dsh_directory_tell(f->data); }
+static unsigned long tell(struct fd *f) { return kh_directory_tell(f->data); }
 static void seek(struct fd *f, unsigned long position) {
-  dsh_directory_seek(f->data, position);
+  kh_directory_seek(f->data, position);
 }
 static int close_dir(struct fd *f) {
-  dsh_directory_close(f->data);
+  kh_directory_close(f->data);
   f->data = NULL;
   return 0;
 }
@@ -66,7 +66,7 @@ static const struct fd_ops operations = {.read = no_read,
                                          .ioctl_size = no_ioctl_size,
                                          .ioctl = no_ioctl,
                                          .setflags = no_flags};
-void dsh_bound_attach_directory(struct fd *f, dsh_directory *d) {
+void kh_bound_attach_directory(struct fd *f, kh_directory *d) {
   f->data = d;
   f->ops = &operations;
   f->real_fd = -1;

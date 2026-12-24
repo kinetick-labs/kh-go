@@ -134,7 +134,7 @@ for name, expected in pins.items():
 ' "$ROOT/runtime/ohos/native/loader/source-pins.json" "$API"
 mkdir -p "$STAGE/addons/node-addon-api"
 cp "$API"/*.h "$STAGE/addons/node-addon-api/"
-"$PYTHON" -I -B "$ROOT/runtime/ohos/host/generate-node-version.py" --output "$STAGE/include/dsh_node_version.h"
+"$PYTHON" -I -B "$ROOT/runtime/ohos/host/generate-node-version.py" --output "$STAGE/include/kh_node_version.h"
 touch "$STAGE/.ready"
 
 rm -rf "$OUT"

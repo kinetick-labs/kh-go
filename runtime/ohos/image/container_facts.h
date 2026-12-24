@@ -64,7 +64,7 @@ typedef struct {
  * independent output contract remain mandatory. Unknown fields stay unknown.
  * VP8L alpha_is_used is only a hint: alpha remains unknown even with bit 0.
  */
-DshImageScanStatus dsh_image_scan_container(const uint8_t *data, size_t length,
+DshImageScanStatus kh_image_scan_container(const uint8_t *data, size_t length,
                                          DshImageContainerFacts *out);
 #ifdef __cplusplus
 }

@@ -6,7 +6,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart' show DshGoScope;
+import 'package:kh_client/kh_client.dart' show DshGoScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,7 +18,7 @@ import '../../../plugins/native/native_state.dart';
 import '../../../plugins/native/native_surface.dart';
 import '../../../state/artifacts.dart' show Artifact;
 import '../../../state/hosts_state.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_controls.dart' show DshUiControlButton;
+import '../../chat/kh_ui/kh_ui_plugin_controls.dart' show DshUiControlButton;
 import '../../chat/turn_summary.dart' show DiffHunk, FileChange;
 import '../../common/app_sheet.dart' show SheetGroup, groupTitleStyle, showAppSheet;
 import '../../settings/settings_widgets.dart' show SettingsTile;

@@ -1,4 +1,4 @@
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../link_status.dart';
@@ -241,7 +241,7 @@ _agent_host_alive() {
     // Prefix all variables with A* (avoiding `A`, which ours() assigns in POSIX sh).
     return 'AD="$agentHostDshDir"\n'
         '$aliveCheck'
-        '_dsh_answers() {\n'
+        '_kh_answers() {\n'
         '  if command -v curl >/dev/null 2>&1; then\n'
         '    AH=\$(curl --noproxy \'*\' -sS -D - -o /dev/null --max-time 2 "\$1" 2>/dev/null) || return 1\n'
         '    printf \'%s\\n\' "\$AH" | grep -Eq \'^HTTP/[0-9.]+[[:space:]]+30[23]([[:space:]]|\$)\' || return 1\n'
@@ -257,7 +257,7 @@ _agent_host_alive() {
         '  _agent_host_alive "\$AP" || return 1\n'
         '  AU=\$(grep -oE \'https?://127\\.0\\.0\\.1:[0-9]+(/[^[:space:]]*[?&]|\\?)token=[^[:space:]&#]+\' "\$AD/web.log" 2>/dev/null | tail -n 1)\n'
         '  [ -n "\$AU" ] || return 1\n'
-        '  _dsh_answers "\$AU" || return 1\n'
+        '  _kh_answers "\$AU" || return 1\n'
         '  return 0\n'
         '}\n';
   }

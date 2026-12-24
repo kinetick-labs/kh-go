@@ -26,7 +26,7 @@ products=['app/ohos/entry/src/main/module.json5','app/ohos/entry/src/main/ets/pl
 products+=['app/ohos/entry/src/main/cpp/'+name for name in ['workspace_grants.cpp','workspace_grants.h','workspace_grants_abi.h','workspace_fids.h','workspace_fids_abi.h']]
 products+=['runtime/ohos/process/files/addon.cc','runtime/tests/ohos/workspace-grants-addon.cc','tooling/ohos/run-gates.py']
 paths=[source/n for n in products]+[source/'runtime/tests/ohos'/n for n in tests]+[payload/n for n in runtime+modules+['node_modules/@deepseek-ai/dsh/lib/bin.js']]
-paths += [native/n for n in ['libdsh_host.so','libdsh_workspace_grants.so','workspace-publisher.node','libdsh_flock.so','libdsh_require_builtin.so']]
+paths += [native/n for n in ['libkh_host.so','libkh_workspace_grants.so','workspace-publisher.node','libkh_flock.so','libkh_require_builtin.so']]
 paths += [node,manifest,publication,typescript/'node_modules/typescript/lib/typescript.js']
 snapshot=lambda:{str(path):{'bytes':path.stat().st_size,'sha256':sha(path)}for path in paths}
 before=snapshot();save('INPUTS.json',before)
@@ -34,7 +34,7 @@ for name in ['home','tmp','linux-tools']:(out/name).mkdir(mode=0o700)
 config={'source':str(source),'payload':str(payload),'nativeDirectory':str(native),'result':str(out/'REPORT.json')}
 save('CONFIG.json',config)
 environment={'PATH':str(node.parent)+os.pathsep+os.defpath,'HOME':str(out/'home'),'TMPDIR':str(out/'tmp'),'LANG':'C.UTF-8',
- 'LD_PRELOAD':str(native/'libdsh_host.so')+':'+str(publication),'DSH_HOME':str(out/'home'),'NARB_DISABLE_NATIVE_CACHE':'1',
+ 'LD_PRELOAD':str(native/'libkh_host.so')+':'+str(publication),'DSH_HOME':str(out/'home'),'NARB_DISABLE_NATIVE_CACHE':'1',
  'DSH_GO_OHOS_NATIVE_LIBRARY_DIR':str(native),'DSH_GO_OHOS_LINUX_DIRECTORY':str(out/'linux-tools'),
  'DSH_GO_OHOS_SIM_PLATFORM':'openharmony','OHOS_PHONE_FOLDER_CONFIG':str(out/'CONFIG.json'),
  'OHOS_TYPESCRIPT_PREFIX':str(typescript),'OHOS_WORKSPACE_GRANTS_ADDON':str(native/'workspace-publisher.node')}

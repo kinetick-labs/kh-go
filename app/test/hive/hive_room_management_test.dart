@@ -1,14 +1,14 @@
 // UI verification for Hive seat management (#3873), room deletion (#3905),
 // and SSH agent-host cross-device controls (#3896).
-import 'package:dsh_app/state/hive_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/hive/hive_page.dart' show HivePage, hiveClockProvider;
-import 'package:dsh_app/ui/hive/hive_panel.dart';
-import 'package:dsh_app/ui/hive/hive_recipient.dart' show HiveDial;
-import 'package:dsh_app/ui/hive/room_page.dart';
-import 'package:dsh_app/ui/hive/room_side.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/hive_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/hive/hive_page.dart' show HivePage, hiveClockProvider;
+import 'package:kh_app/ui/hive/hive_panel.dart';
+import 'package:kh_app/ui/hive/hive_recipient.dart' show HiveDial;
+import 'package:kh_app/ui/hive/room_page.dart';
+import 'package:kh_app/ui/hive/room_side.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

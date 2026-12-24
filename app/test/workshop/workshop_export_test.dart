@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/pets/pet_library.dart';
-import 'package:dsh_app/workshop/workshop_export.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/pets/pet_library.dart';
+import 'package:kh_app/workshop/workshop_export.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

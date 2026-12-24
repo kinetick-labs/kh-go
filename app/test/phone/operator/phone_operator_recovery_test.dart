@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:dsh_app/phone/operator/phone_operator_context.dart';
-import 'package:dsh_app/phone/operator/phone_operator_legacy.dart';
-import 'package:dsh_app/phone/operator/phone_operator_loop.dart';
-import 'package:dsh_app/phone/operator/phone_operator_prelaunch.dart';
+import 'package:kh_app/phone/operator/phone_operator_context.dart';
+import 'package:kh_app/phone/operator/phone_operator_legacy.dart';
+import 'package:kh_app/phone/operator/phone_operator_loop.dart';
+import 'package:kh_app/phone/operator/phone_operator_prelaunch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String _page(String prefix, int id, String label) =>

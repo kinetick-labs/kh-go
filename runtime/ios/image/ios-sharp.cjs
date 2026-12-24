@@ -11,7 +11,7 @@
 const { crc32 } = require('node:zlib');
 
 const invalid = () => Object.assign(new Error('Unsupported or malformed image data.'), { code: 'ERR_IOS_IMAGE' });
-const native = () => process._linkedBinding('dsh_ios_image');
+const native = () => process._linkedBinding('kh_ios_image');
 const startsWith = (data, at, text) => data.toString('latin1', at, at + text.length) === text;
 
 // The orientation tag from an Exif block, or undefined.

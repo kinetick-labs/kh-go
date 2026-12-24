@@ -17,7 +17,7 @@ the outer real engine, real providers, and physical devices are outside this sco
 
 Run from the repository root with the project's Kotlin/JVM and Dart toolchains and
 an already resolved Dart package configuration containing `http` and SDK dependencies.
-The build binds `dsh_client` to this checkout and Flutter services to a test transport.
+The build binds `kh_client` to this checkout and Flutter services to a test transport.
 No Android SDK is needed. Use a separate build directory and a new results directory.
 
 ```sh
@@ -26,16 +26,16 @@ python3 tooling/phone_task_benchmark/build.py \
   --out "$TASK_BENCH_BUILD" --kotlinc /path/to/kotlinc --dart /path/to/dart \
   --packages app/.dart_tool/package_config.json --kotlin-heap-mib 256
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime > "$TASK_BENCH_BUILD/single.tsv"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --plans > "$TASK_BENCH_BUILD/run.tsv"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --time-accounting > "$TASK_BENCH_BUILD/single-time.json"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --plans --time-accounting > "$TASK_BENCH_BUILD/run-time.json"
 python3 tooling/phone_task_benchmark/run.py \
   --build "$TASK_BENCH_BUILD" --dart /path/to/dart \

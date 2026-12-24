@@ -7,22 +7,22 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/state/agents_state.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/workspace_state.dart';
-import 'package:dsh_app/ui/agents/agent_widgets.dart';
-import 'package:dsh_app/ui/agents/header_agents.dart';
-import 'package:dsh_app/ui/agents/lineage_sheet.dart';
-import 'package:dsh_app/ui/chat/chat_header.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart';
-import 'package:dsh_app/ui/chat/model_sheet.dart';
-import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/session/session_detail_page.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
-import 'package:dsh_app/ui/theme/theme.dart' show GlassSurface;
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/agents_state.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/state/workspace_state.dart';
+import 'package:kh_app/ui/agents/agent_widgets.dart';
+import 'package:kh_app/ui/agents/header_agents.dart';
+import 'package:kh_app/ui/agents/lineage_sheet.dart';
+import 'package:kh_app/ui/chat/chat_header.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/empty_state.dart';
+import 'package:kh_app/ui/chat/model_sheet.dart';
+import 'package:kh_app/ui/chat/widgets/live_clock.dart';
+import 'package:kh_app/ui/session/session_detail_page.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
+import 'package:kh_app/ui/theme/theme.dart' show GlassSurface;
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

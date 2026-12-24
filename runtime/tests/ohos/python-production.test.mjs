@@ -25,11 +25,11 @@ async function run(code, env = {}) {
 }
 test('production host isolates cwd/env, supports relative IO and repeated clean modules', async () => {
   const before = process.cwd(), original = process.env.TEST_ONLY;
-  const first = await run("import os,sys\nprint(os.getcwd())\nprint(os.environ['TEST_ONLY'])\nopen('relative.txt','w').write('saved')\nos.environ['TEST_ONLY']='mutated'\nimport json\njson._dsh_marker=1", { TEST_ONLY: 'isolated' });
+  const first = await run("import os,sys\nprint(os.getcwd())\nprint(os.environ['TEST_ONLY'])\nopen('relative.txt','w').write('saved')\nos.environ['TEST_ONLY']='mutated'\nimport json\njson._kh_marker=1", { TEST_ONLY: 'isolated' });
   assert.equal(first.exitCode, 0, first.stderr); assert.equal(first.stdout, root + '\nisolated\n');
   assert.equal(readFileSync(join(root, 'relative.txt'), 'utf8'), 'saved');
   assert.equal(process.cwd(), before); assert.equal(process.env.TEST_ONLY, original);
-  const second = await run("import json,os\nprint(hasattr(json,'_dsh_marker'))\nprint(os.environ.get('TEST_ONLY'))");
+  const second = await run("import json,os\nprint(hasattr(json,'_kh_marker'))\nprint(os.environ.get('TEST_ONLY'))");
   assert.equal(second.stdout, 'False\nNone\n', second.stderr);
 });
 test('binary streams and explicit unsupported stdin', async () => {

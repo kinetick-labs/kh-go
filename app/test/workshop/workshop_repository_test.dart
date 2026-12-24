@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/pets/pet_library.dart' show PetImportException, PetImportProblem;
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_receipt.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/pet_library.dart' show PetImportException, PetImportProblem;
+import 'package:kh_app/update/update_http.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_receipt.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../update/support.dart' show fileRoute;

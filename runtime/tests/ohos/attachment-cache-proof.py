@@ -50,7 +50,7 @@ def main():
     expected = selection['final']['node_modules/@deepseek-ai/dsh-attachment-local/lib/index.js']
     assert record(module)['sha256'] == expected['sha256']
     inputs = [Path(__file__).resolve(), actor, oracle, *selection['sources'], module, node, publication,
-              native / 'libdsh_image_codec.so', prefix / 'runtime/ohos/image/preload.mjs',
+              native / 'libkh_image_codec.so', prefix / 'runtime/ohos/image/preload.mjs',
               prefix / 'runtime/ohos/publication/preload.mjs']
     before = [record(path) for path in inputs]
     save(out / 'INPUTS-BEFORE.json', before)

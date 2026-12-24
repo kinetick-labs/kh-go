@@ -6,19 +6,19 @@
 //
 //   flutter test --update-goldens test/landscape/landscape_golden_test.dart
 
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/session_search.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
-import 'package:dsh_app/ui/session/session_detail_page.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/share/share_image_page.dart';
-import 'package:dsh_app/ui/share/share_panel.dart';
-import 'package:dsh_app/ui/shell/session_search_page.dart';
-import 'package:dsh_app/ui/terminal/terminal_page.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/session_search.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
+import 'package:kh_app/ui/session/session_detail_page.dart';
+import 'package:kh_app/ui/settings/settings_screen.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/ui/share/share_image_page.dart';
+import 'package:kh_app/ui/share/share_panel.dart';
+import 'package:kh_app/ui/shell/session_search_page.dart';
+import 'package:kh_app/ui/terminal/terminal_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';

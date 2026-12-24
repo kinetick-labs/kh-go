@@ -1,4 +1,4 @@
-  const native=process._linkedBinding('dsh_ohos_publication');
+  const native=process._linkedBinding('kh_ohos_publication');
   assert.equal(native.bindPhoneEngine('actual-boot-113'),true);
   assert.equal(native.bindPhoneEngine('different-boot'),false);
   const phoneOwner=host.lifecycleUpdate('owner',0,0,1);
@@ -51,6 +51,6 @@
   assert.equal(native.claimPhonePermit({...next,bridgeGeneration:newest},'new-nonce'),true);
   host.phoneRetire(newest);
   const {Worker}=require('node:worker_threads');
-  const worker=await new Promise((resolve,reject)=>{const w=new Worker(`const {parentPort}=require('node:worker_threads');try{process._linkedBinding('dsh_ohos_publication').bindPhoneEngine('forged');parentPort.postMessage('BAD');}catch(e){parentPort.postMessage(e.code);}`,{eval:true,env:{...process.env,DSH_GO_OHOS_NATIVE_LIBRARY_DIR:'/tmp/forged'}});w.on('message',resolve);w.on('error',reject);});
+  const worker=await new Promise((resolve,reject)=>{const w=new Worker(`const {parentPort}=require('node:worker_threads');try{process._linkedBinding('kh_ohos_publication').bindPhoneEngine('forged');parentPort.postMessage('BAD');}catch(e){parentPort.postMessage(e.code);}`,{eval:true,env:{...process.env,DSH_GO_OHOS_NATIVE_LIBRARY_DIR:'/tmp/forged'}});w.on('message',resolve);w.on('error',reject);});
   assert.notEqual(worker,'BAD');
   fs.writeFileSync(path.join(base,'phone-proof.json'),JSON.stringify({passed:true,worker,checks:['cancel-before-consume','background-no-consume','settle-tombstone','trusted-complete','old-owner-slot','wrong-nonce-finish','background-handoff-pending']}));

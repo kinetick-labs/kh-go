@@ -33,7 +33,7 @@ def main():
         directory = args.out / label
         directory.mkdir()
         subprocess.run(['python3', str(repo / 'runtime/ohos/host/generate-node-version.py'),
-                        '--output', str(directory / 'dsh_node_version.h')], check=True)
+                        '--output', str(directory / 'kh_node_version.h')], check=True)
         paths = [repo / 'runtime/ohos/host/node_runner.cpp',
                  repo / 'runtime/ohos/host/publication_binding.cc',
                  repo / 'runtime/tests/ohos/publication-deviceinfo-fixture/deviceinfo.cc',

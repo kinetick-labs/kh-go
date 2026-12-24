@@ -1,5 +1,5 @@
 // View-v2 style checks. Constants come from the author schema; the Dart twin
-// lives in dsh_ui_plugin_styles_model.dart. No CSS, evaluation or network I/O.
+// lives in kh_ui_plugin_styles_model.dart. No CSS, evaluation or network I/O.
 import { readFileSync } from 'node:fs'
 
 const schema = JSON.parse(readFileSync(new URL('../schema/view.schema.json', import.meta.url), 'utf8'))

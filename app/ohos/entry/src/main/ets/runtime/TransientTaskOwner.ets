@@ -3,7 +3,7 @@ import { ContinuousTaskOwner } from './ContinuousTaskOwner';
 import backgroundTaskManager from '@ohos.resourceschedule.backgroundTaskManager';
 import { NativeHostModule } from './NativeHost';
 import { HostLifecycleAck } from './RuntimeLifecycle';
-import type { HostLifecycleSnapshot } from 'libdsh_host.so';
+import type { HostLifecycleSnapshot } from 'libkh_host.so';
 
 // Allow the one-second refresh cycle plus bounded ACK/scheduling delay.
 const ACTIVITY_WINDOW_MS: number = 3000;

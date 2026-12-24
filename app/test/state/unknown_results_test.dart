@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/unknown_results.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/unknown_results.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// What the engine reported for a real interrupted bash call.
 final _fixture = jsonDecode(
-  File('../packages/dsh_client/test/fixtures/lifecycle-real-unknown.json').readAsStringSync(),
+  File('../packages/kh_client/test/fixtures/lifecycle-real-unknown.json').readAsStringSync(),
 ) as Map<String, dynamic>;
 final _session = _fixture['sessionId'] as String;
 

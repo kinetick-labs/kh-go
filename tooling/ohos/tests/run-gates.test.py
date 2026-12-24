@@ -165,10 +165,10 @@ class RunnerContract(unittest.TestCase):
         (source / 'tooling/ohos').mkdir(parents=True)
         (source / 'tooling/ohos/gate-coverage.json').write_text(json.dumps({
             'wrappers': {}, 'historicalOrResearchOnly': {}}))
-        for directory in ('app/android', 'app/lib', 'app/test', 'packages/dsh_client/lib', 'packages/dsh_remote/lib'):
+        for directory in ('app/android', 'app/lib', 'app/test', 'packages/kh_client/lib', 'packages/kh_remote/lib'):
             (source / directory).mkdir(parents=True, exist_ok=True)
         (source / 'app/lib/current.dart').write_text('candidate source')
-        (source / 'packages/dsh_client/lib/client.dart').write_text('candidate client')
+        (source / 'packages/kh_client/lib/client.dart').write_text('candidate client')
         original = gates.REPOSITORY
         gates.REPOSITORY = source
         self.addCleanup(setattr, gates, 'REPOSITORY', original)
@@ -281,23 +281,23 @@ class RunnerContract(unittest.TestCase):
     def test_flutter_resolver_cannot_redirect_shared_package_to_an_old_tree(self):
         root = self.g.flutter_source
         config = root / 'app/.dart_tool/package_config.json'; config.parent.mkdir()
-        packages = [{'name': 'dsh_app', 'rootUri': '../'},
-                    {'name': 'dsh_client', 'rootUri': (root / 'packages/dsh_client').as_uri()},
-                    {'name': 'dsh_remote', 'rootUri': (root / 'packages/dsh_remote').as_uri()}]
+        packages = [{'name': 'kh_app', 'rootUri': '../'},
+                    {'name': 'kh_client', 'rootUri': (root / 'packages/kh_client').as_uri()},
+                    {'name': 'kh_remote', 'rootUri': (root / 'packages/kh_remote').as_uri()}]
         for entry in packages: entry['packageUri'] = 'lib/'
         config.write_text(json.dumps({'packages': packages}))
-        self.assertEqual(set(gates.verify_flutter_packages(root)), {'dsh_app', 'dsh_client', 'dsh_remote'})
-        packages[1]['rootUri'] = (gates.REPOSITORY / 'packages/dsh_client').as_uri()
+        self.assertEqual(set(gates.verify_flutter_packages(root)), {'kh_app', 'kh_client', 'kh_remote'})
+        packages[1]['rootUri'] = (gates.REPOSITORY / 'packages/kh_client').as_uri()
         config.write_text(json.dumps({'packages': packages}))
-        with self.assertRaisesRegex(ValueError, 'escaped Flutter copy: dsh_client'):
+        with self.assertRaisesRegex(ValueError, 'escaped Flutter copy: kh_client'):
             gates.verify_flutter_packages(root)
 
     def test_flutter_resolver_package_uri_must_select_each_private_lib(self):
         root = self.g.flutter_source
         config = root / 'app/.dart_tool/package_config.json'; config.parent.mkdir()
         packages = [{'name': name, 'rootUri': (root / directory).as_uri(), 'packageUri': 'lib/'}
-                    for name, directory in [('dsh_app', 'app'), ('dsh_client', 'packages/dsh_client'),
-                                            ('dsh_remote', 'packages/dsh_remote')]]
+                    for name, directory in [('kh_app', 'app'), ('kh_client', 'packages/kh_client'),
+                                            ('kh_remote', 'packages/kh_remote')]]
         for entry in packages:
             for bad in ('test/old-good/', '../old-good/', 'lib/?redirect=1', ''):
                 with self.subTest(package=entry['name'], packageUri=bad):
@@ -308,7 +308,7 @@ class RunnerContract(unittest.TestCase):
             entry['packageUri'] = 'lib/'
         config.write_text(json.dumps({'packages': packages}))
         self.assertEqual(len(gates.verify_flutter_packages(root)), 3)
-        lib = root / 'packages/dsh_client/lib'
+        lib = root / 'packages/kh_client/lib'
         saved = lib.with_name('saved-lib'); lib.rename(saved)
         lib.symlink_to(saved, target_is_directory=True)
         with self.assertRaisesRegex(ValueError, 'private lib'):
@@ -317,10 +317,10 @@ class RunnerContract(unittest.TestCase):
     def test_flutter_inputs_reject_untracked_symlink_files_and_directories(self):
         root = self.g.flutter_source
         outside = root.parent / 'outside.dart'; outside.write_text('old good source')
-        for relative, target in [('packages/dsh_client/lib/redirect.dart', outside),
+        for relative, target in [('packages/kh_client/lib/redirect.dart', outside),
                                  ('app/test/redirected-tests', outside.parent),
                                  ('app/lib/build/redirect.dart', outside),
-                                 ('app/lib', root / 'packages/dsh_client/lib')]:
+                                 ('app/lib', root / 'packages/kh_client/lib')]:
             with self.subTest(path=relative):
                 link = root / relative
                 link.parent.mkdir(parents=True, exist_ok=True)

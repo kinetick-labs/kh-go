@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +11,7 @@ import '../state/connection_state.dart';
 import '../state/hosts_state.dart';
 import 'link_status.dart';
 
-const _channel = MethodChannel('io.github.ccch1mneyyy.dsh_app/remote_background');
+const _channel = MethodChannel('io.github.ccch1mneyyy.kh_app/remote_background');
 
 typedef RemoteBackgroundOptions = ({bool audio, bool location});
 

@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:dsh_tavern/dsh_tavern.dart' show TavernMessage, TavernRole;
+import 'package:kh_tavern/kh_tavern.dart' show TavernMessage, TavernRole;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

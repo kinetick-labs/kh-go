@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/share_code/guest_fs.dart';
-import 'package:dsh_app/share_code/profile_export.dart';
-import 'package:dsh_app/share_code/restore_point.dart';
-import 'package:dsh_app/share_code/share_codec.dart';
-import 'package:dsh_app/share_code/share_code_state.dart';
-import 'package:dsh_app/share_code/share_import.dart';
-import 'package:dsh_app/share_code/share_link.dart';
-import 'package:dsh_app/share_code/share_models.dart';
-import 'package:dsh_app/share_code/share_net.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/share_code/guest_fs.dart';
+import 'package:kh_app/share_code/profile_export.dart';
+import 'package:kh_app/share_code/restore_point.dart';
+import 'package:kh_app/share_code/share_codec.dart';
+import 'package:kh_app/share_code/share_code_state.dart';
+import 'package:kh_app/share_code/share_import.dart';
+import 'package:kh_app/share_code/share_link.dart';
+import 'package:kh_app/share_code/share_models.dart';
+import 'package:kh_app/share_code/share_net.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_engine.dart';

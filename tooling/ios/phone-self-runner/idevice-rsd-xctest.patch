@@ -2302,7 +2302,7 @@ diff --git a/idevice/src/http.rs b/idevice/src/http.rs
 +
 +
 +#[cfg(test)]
-+mod dsh_tss_bounds_tests {
++mod kh_tss_bounds_tests {
 +    use super::*;
 +    use std::time::Duration;
 +

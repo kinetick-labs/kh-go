@@ -7,17 +7,17 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/desktop/clipboard_attachments.dart';
-import 'package:dsh_app/desktop/file_drop.dart';
-import 'package:dsh_app/desktop/platform.dart';
-import 'package:dsh_app/desktop/ui/file_drop_overlay.dart';
-import 'package:dsh_app/desktop/window.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/attachments.dart';
-import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/hive/hive_bits.dart';
-import 'package:dsh_app/ui/hive/hive_files.dart';
-import 'package:dsh_client/dsh_client.dart' show HiveAttachmentLimits;
+import 'package:kh_app/desktop/clipboard_attachments.dart';
+import 'package:kh_app/desktop/file_drop.dart';
+import 'package:kh_app/desktop/platform.dart';
+import 'package:kh_app/desktop/ui/file_drop_overlay.dart';
+import 'package:kh_app/desktop/window.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/attachments.dart';
+import 'package:kh_app/ui/chat/composer.dart';
+import 'package:kh_app/ui/hive/hive_bits.dart';
+import 'package:kh_app/ui/hive/hive_files.dart';
+import 'package:kh_client/kh_client.dart' show HiveAttachmentLimits;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

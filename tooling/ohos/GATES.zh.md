@@ -36,7 +36,7 @@ python3 -I -B runtime/ohos/package/prepare-inputs.py \
 | `prepared` | 上述 `prepare-inputs.py` 产出的 OHOS 输入目录 |
 | `android_pristine` / `android_baseline` | composition 指定 DSH 锁的未补丁完整前缀（保留 optional）与同一版本、同一公共补丁链的基线源码，用于校验平台改动不改变 Android 字节 |
 | `pnpm_prefix` / `typescript_prefix` / `esbuild_prefix` | 锁定版本的独立 `npm ci` 前缀（含 `esbuild@0.27.3` 与 ETS 转译适配器） |
-| `native_library_dir` / `ohos_headers` / `node_source` | Linux 夹具库（`libdsh_flock.so`、`libdsh_require_builtin.so`，禁入 HAP）、公开 OHOS NDK 头与官方 Node 源码 `src/node_version.h` + `deps/undici` |
+| `native_library_dir` / `ohos_headers` / `node_source` | Linux 夹具库（`libkh_flock.so`、`libkh_require_builtin.so`，禁入 HAP）、公开 OHOS NDK 头与官方 Node 源码 `src/node_version.h` + `deps/undici` |
 | `lifecycle_before_route` / `image_size` / `market_modules` | 生命周期前像文件、图片尺寸依赖与 `market/` 独立 `node_modules` |
 | `dart` / `flutter` / `app_fonts` / `secure_fork` / `picker_fork` | Linux Dart/Flutter SDK、应用字体（`DSH_TEST_FONT_DIR`）与可选固定 fork 覆盖 |
 | `webview_original` / `fork_roots` / `path_provider_source` / `embedding_har` | WebView 原包、fork 根映射、固定源码及上游 Flutter 嵌入 HAR |

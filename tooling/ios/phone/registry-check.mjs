@@ -11,7 +11,7 @@ import * as phone from '../../../runtime/ios/phone/plugin.mjs';
 import { iosToolDescription } from '../../../runtime/ios/phone/descriptions.mjs';
 const directory = await mkdtemp(join(tmpdir(), 'ios-phone-registry-'));
 const token = randomBytes(32).toString('hex'), runId = randomUUID();
-const nativeTest = process._linkedBinding('dsh_ios_phone_test');
+const nativeTest = process._linkedBinding('kh_ios_phone_test');
 assert.equal(nativeTest.arm(runId, token), 0);
 const ctx = new Context();
 new SystemPrompt(ctx, {});
@@ -33,7 +33,7 @@ try {
   const endpointBytes = await readFile(join(directory, 'endpoint.json'));
   assert.equal(endpointBytes.includes(token), false);
   const endpoint = JSON.parse(endpointBytes);
-  assert.throws(() => process._linkedBinding('dsh_ios_phone').consume(runId), /consumed|retired/);
+  assert.throws(() => process._linkedBinding('kh_ios_phone').consume(runId), /consumed|retired/);
   const post = async (route, value = {}) => {
     const response = await fetch(endpoint.baseUrl + route, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ runId, ...value }) });
     assert.equal(response.status, 200); return response.json();

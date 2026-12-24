@@ -4,7 +4,7 @@
 // https git at a ref, or an official bundle to switch on — and lenient about
 // display text.
 
-import 'package:dsh_client/dsh_client.dart' show isExactSemver;
+import 'package:kh_client/kh_client.dart' show isExactSemver;
 import 'package:flutter/foundation.dart';
 
 import '../workshop/workshop_models.dart' show WorkshopVersion, workshopId;

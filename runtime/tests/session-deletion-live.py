@@ -7,7 +7,7 @@ with tempfile.TemporaryDirectory(prefix="delete-live-") as tmp:
  sock=socket.socket();sock.bind(("127.0.0.1",0));port=sock.getsockname()[1];sock.close()
  log=a.output/"host.log"
  with log.open("w") as f:
-  p=subprocess.Popen(["node",str(a.prefix/"node_modules/@deepseek-ai/dsh/lib/bin.js"),"web","--patch",str(patch),"--host","127.0.0.1","--no-open","--port",str(port)],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,"HOME":tmp,"DSH_HOME":str(home/"dsh"),"TZ":"Asia/Shanghai"})
+  p=subprocess.Popen(["node",str(a.prefix/"node_modules/@deepseek-ai/dsh/lib/bin.js"),"web","--patch",str(patch),"--host","127.0.0.1","--no-open","--port",str(port)],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,"HOME":tmp,"DSH_HOME":str(home/"dsh"),"TZ":"Europe/Paris"})
   try:
    for _ in range(300):
     m=re.search(r"token=([\w-]+)",log.read_text())

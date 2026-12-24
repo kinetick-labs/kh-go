@@ -19,6 +19,6 @@ static PyModuleDef_Slot slots[] = {
   {0, NULL}
 };
 static struct PyModuleDef definition = {
-  PyModuleDef_HEAD_INIT, "_dsh_link_probe", NULL, 0, methods, slots, NULL, NULL, NULL
+  PyModuleDef_HEAD_INIT, "_kh_link_probe", NULL, 0, methods, slots, NULL, NULL, NULL
 };
-PyMODINIT_FUNC PyInit__dsh_link_probe(void) { return PyModuleDef_Init(&definition); }
+PyMODINIT_FUNC PyInit__kh_link_probe(void) { return PyModuleDef_Init(&definition); }

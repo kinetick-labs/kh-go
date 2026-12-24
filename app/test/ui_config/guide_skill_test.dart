@@ -7,13 +7,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/links/page_links.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/ui/settings/index/spots.dart';
-import 'package:dsh_app/ui_config/ui_config.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/links/page_links.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/ui/settings/index/spots.dart';
+import 'package:kh_app/ui_config/ui_config.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

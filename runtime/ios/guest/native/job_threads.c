@@ -9,21 +9,21 @@ struct record {
   pthread_t thread;
   void *(*entry)(void *);
   void *argument;
-  struct dsh_job_threads *owner;
+  struct kh_job_threads *owner;
   struct record *next;
 };
-struct dsh_job_threads {
+struct kh_job_threads {
   pthread_mutex_t lock;
   pthread_cond_t changed;
   pthread_t reaper;
-  enum dsh_thread_state state;
+  enum kh_thread_state state;
   uint64_t current, settled;
   size_t pending;
   bool sealed, stopping;
   struct record *head, *tail;
 };
-static _Atomic(dsh_job_threads *) installed;
-static void settle(dsh_job_threads *m) {
+static _Atomic(kh_job_threads *) installed;
+static void settle(kh_job_threads *m) {
   if (m->state == DSH_THREADS_RUNNING && m->sealed && m->pending == 0) {
     m->settled = m->current;
     m->state = DSH_THREADS_READY;
@@ -32,7 +32,7 @@ static void settle(dsh_job_threads *m) {
 }
 static void *entry(void *argument) {
   struct record *r = argument;
-  dsh_job_threads *m = r->owner;
+  kh_job_threads *m = r->owner;
   pthread_mutex_lock(&m->lock);
   void *(*fn)(void *) = r->entry;
   void *arg = r->argument;
@@ -44,18 +44,18 @@ static void *entry(void *argument) {
   sigset_t block;
   sigemptyset(&block); sigaddset(&block, SIGPIPE);
   if (pthread_sigmask(SIG_BLOCK, &block, NULL)) {
-    dsh_job_threads_fault(m, id);
+    kh_job_threads_fault(m, id);
     return NULL;
   }
   sigemptyset(&block); sigaddset(&block, SIGUSR1);
   if (pthread_sigmask(SIG_UNBLOCK, &block, NULL)) {
-    dsh_job_threads_fault(m, id);
+    kh_job_threads_fault(m, id);
     return NULL;
   }
   return fn(arg);
 }
 static void *reap(void *argument) {
-  dsh_job_threads *m = argument;
+  kh_job_threads *m = argument;
   pthread_mutex_lock(&m->lock);
   for (;;) {
     while (!m->head && !m->stopping)
@@ -82,8 +82,8 @@ static void *reap(void *argument) {
   pthread_mutex_unlock(&m->lock);
   return NULL;
 }
-dsh_job_threads *dsh_job_threads_new(void) {
-  dsh_job_threads *m = calloc(1, sizeof *m);
+kh_job_threads *kh_job_threads_new(void) {
+  kh_job_threads *m = calloc(1, sizeof *m);
   if (!m)
     return NULL;
   int e = pthread_mutex_init(&m->lock, NULL);
@@ -123,7 +123,7 @@ dsh_job_threads *dsh_job_threads_new(void) {
   }
   return m;
 }
-int dsh_job_threads_begin(dsh_job_threads *m, uint64_t id) {
+int kh_job_threads_begin(kh_job_threads *m, uint64_t id) {
   pthread_mutex_lock(&m->lock);
   int e = 0;
   if (m->state == DSH_THREADS_FAULT || m->state == DSH_THREADS_STOPPED)
@@ -140,7 +140,7 @@ int dsh_job_threads_begin(dsh_job_threads *m, uint64_t id) {
   pthread_mutex_unlock(&m->lock);
   return e;
 }
-int dsh_job_threads_spawn(dsh_job_threads *m, uint64_t id, pthread_t *out,
+int kh_job_threads_spawn(kh_job_threads *m, uint64_t id, pthread_t *out,
                           void *(*fn)(void *), void *arg) {
   if (!out || !fn)
     return EINVAL;
@@ -175,7 +175,7 @@ int dsh_job_threads_spawn(dsh_job_threads *m, uint64_t id, pthread_t *out,
   pthread_mutex_unlock(&m->lock);
   return 0;
 }
-int dsh_job_threads_seal(dsh_job_threads *m, uint64_t id) {
+int kh_job_threads_seal(kh_job_threads *m, uint64_t id) {
   pthread_mutex_lock(&m->lock);
   int e = 0;
   if (m->state != DSH_THREADS_RUNNING || m->current != id)
@@ -198,7 +198,7 @@ static struct timespec deadline(unsigned ms) {
   }
   return t;
 }
-int dsh_job_threads_wait(dsh_job_threads *m, uint64_t id, unsigned timeout_ms) {
+int kh_job_threads_wait(kh_job_threads *m, uint64_t id, unsigned timeout_ms) {
   struct timespec end = deadline(timeout_ms);
   pthread_mutex_lock(&m->lock);
   int e = 0;
@@ -235,14 +235,14 @@ int dsh_job_threads_wait(dsh_job_threads *m, uint64_t id, unsigned timeout_ms) {
   pthread_mutex_unlock(&m->lock);
   return e;
 }
-void dsh_job_threads_status(dsh_job_threads *m, enum dsh_thread_state *s,
+void kh_job_threads_status(kh_job_threads *m, enum kh_thread_state *s,
                             size_t *n) {
   pthread_mutex_lock(&m->lock);
   *s = m->state;
   *n = m->pending;
   pthread_mutex_unlock(&m->lock);
 }
-int dsh_job_threads_destroy(dsh_job_threads *m) {
+int kh_job_threads_destroy(kh_job_threads *m) {
   if (atomic_load(&installed) == m)
     return EBUSY;
   pthread_mutex_lock(&m->lock);
@@ -262,23 +262,23 @@ int dsh_job_threads_destroy(dsh_job_threads *m) {
   free(m);
   return 0;
 }
-int dsh_job_threads_install(dsh_job_threads *m) {
+int kh_job_threads_install(kh_job_threads *m) {
   if (!m)
     return EINVAL;
-  dsh_job_threads *expected = NULL;
+  kh_job_threads *expected = NULL;
   return atomic_compare_exchange_strong(&installed, &expected, m) ? 0
          : expected == m                                          ? 0
                                                                   : EBUSY;
 }
-int dsh_guest_task_start(uint64_t id, pthread_t *t, void *(*fn)(void *),
+int kh_guest_task_start(uint64_t id, pthread_t *t, void *(*fn)(void *),
                          void *arg) {
-  dsh_job_threads *m = atomic_load(&installed);
+  kh_job_threads *m = atomic_load(&installed);
   if (!m || !id)
     return EAGAIN;
-  return dsh_job_threads_spawn(m, id, t, fn, arg);
+  return kh_job_threads_spawn(m, id, t, fn, arg);
 }
 
-int dsh_job_threads_fault(dsh_job_threads *m, uint64_t id) {
+int kh_job_threads_fault(kh_job_threads *m, uint64_t id) {
   if (!m || !id)
     return EINVAL;
   pthread_mutex_lock(&m->lock);

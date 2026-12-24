@@ -228,7 +228,7 @@ class AuditTests(unittest.TestCase):
         self.rejected(inner(change_manifest=lambda manifest: manifest.update(unused=float('nan'))))
         self.rejected(inner(change_manifest=lambda manifest: manifest.update(unused=float('inf'))))
 
-    def test_numeric_one_float_sizes_and_empty_dsh_version_match_core(self):
+    def test_numeric_one_float_sizes_and_empty_kh_version_match_core(self):
         def valid(manifest):
             manifest.update(schema=1.0, dshVersion='')
             for item in manifest['files']: item['size'] = float(item['size'])

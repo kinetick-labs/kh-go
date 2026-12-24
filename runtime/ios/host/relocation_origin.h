@@ -56,7 +56,7 @@ inline void PreserveRelocationOrigin(const HostOptions& options) {
   Check(!error && real_hook.string() == runtime + "/runtime/ios/storage/relocate.mjs",
         "The relocation module must remain inside its runtime");
   const auto guest = Directory(options.guest_root);
-  const auto home = Directory(options.dsh_home);
+  const auto home = Directory(options.kh_home);
   Check(home == guest + "/root/.dsh" && options.workspace_roots.size() == 1 &&
             Directory(options.workspace_roots.front()) == guest + "/root/workspace",
         "Relocation requires the fixed iOS guest layout");

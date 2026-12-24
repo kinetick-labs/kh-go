@@ -28,7 +28,7 @@ static StopFn stop_engine;
 static TextFn host_state;
 static TextFn host_drain;
 static FreeFn host_free;
-static char dsh_home[4096];
+static char kh_home[4096];
 static char workspace[4096];
 static char linux_directory[4096];
 // The engine takes over fds 1 and 2 while it runs, so this has its own copy of stdout.
@@ -89,7 +89,7 @@ static void begin(char** argv) {
   const char* values[] = {"ohos-local-fixture-only", "read-only"};
   char* code = NULL;
   char* message = NULL;
-  if (start_engine(argv[2], argv[3], dsh_home, argv[4], argv[1], linux_directory, workspace, 2, keys, values, &code, &message) != 0) {
+  if (start_engine(argv[2], argv[3], kh_home, argv[4], argv[1], linux_directory, workspace, 2, keys, values, &code, &message) != 0) {
     die(code ? code : "start refused", message);
   }
 }
@@ -138,20 +138,20 @@ int main(int argc, char** argv) {
   snprintf(library, sizeof library, "%s/DshNodeHost.framework/DshNodeHost", argv[1]);
   void* host = dlopen(library, RTLD_NOW | RTLD_GLOBAL);
   if (host == NULL) die("dlopen", dlerror());
-  guest_config = (int (*)(int, const char*))dlsym(host, "dsh_host_guest_config");
+  guest_config = (int (*)(int, const char*))dlsym(host, "kh_host_guest_config");
   if (!guest_config) die("guest config", "host lacks I4 setter");
-  start_engine = (StartFn)dlsym(host, "dsh_host_start");
-  stop_engine = (StopFn)dlsym(host, "dsh_host_stop");
-  LifecycleFn set_lifecycle = (LifecycleFn)dlsym(host, "dsh_host_set_lifecycle");
-  host_state = (TextFn)dlsym(host, "dsh_host_state");
-  host_drain = (TextFn)dlsym(host, "dsh_host_drain");
-  host_free = (FreeFn)dlsym(host, "dsh_host_free");
-  phone_arm = (ArmFn)dlsym(host, "dsh_ios_phone_arm");
-  phone_clear = (ClearFn)dlsym(host, "dsh_ios_phone_clear");
+  start_engine = (StartFn)dlsym(host, "kh_host_start");
+  stop_engine = (StopFn)dlsym(host, "kh_host_stop");
+  LifecycleFn set_lifecycle = (LifecycleFn)dlsym(host, "kh_host_set_lifecycle");
+  host_state = (TextFn)dlsym(host, "kh_host_state");
+  host_drain = (TextFn)dlsym(host, "kh_host_drain");
+  host_free = (FreeFn)dlsym(host, "kh_host_free");
+  phone_arm = (ArmFn)dlsym(host, "kh_ios_phone_arm");
+  phone_clear = (ClearFn)dlsym(host, "kh_ios_phone_clear");
   if (!start_engine || !stop_engine || !set_lifecycle || !host_state || !host_drain || !host_free || !phone_arm || !phone_clear) {
     die("dlsym", dlerror());
   }
-  snprintf(dsh_home, sizeof dsh_home, "%s/root/.dsh", argv[3]);
+  snprintf(kh_home, sizeof kh_home, "%s/root/.dsh", argv[3]);
   snprintf(workspace, sizeof workspace, "%s/root/workspace", argv[3]);
   char linux_path[4096];
   const int linux_length = snprintf(linux_path, sizeof linux_path, "%s/linux-tools", argv[4]);

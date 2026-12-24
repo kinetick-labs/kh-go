@@ -26,7 +26,7 @@ def permissions(document, distribution):
         if not any(row['name'] == 'ohos.permission.KEEP_BACKGROUND_RUNNING' for row in requested):
             requested.append({'name': 'ohos.permission.KEEP_BACKGROUND_RUNNING'})
         requested.append({'name': RESTRICTED[0]})
-        requested.append({'name': RESTRICTED[1], 'reason': '$string:dsh_pasteboard_reason',
+        requested.append({'name': RESTRICTED[1], 'reason': '$string:kh_pasteboard_reason',
                           'usedScene': {'abilities': ['EntryAbility'], 'when': 'inuse'}})
         requested.append({'name': RESTRICTED[2]})
         modes.append('taskKeeping')

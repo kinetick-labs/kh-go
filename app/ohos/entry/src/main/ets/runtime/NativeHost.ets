@@ -1,5 +1,5 @@
 // 动态 Native 模块的 default 对象遵循公开 ArkTS import 约定；目标装载仍待真机核实。
-import type { HostState, HostEvent, HostOptions, HostLifecycleSnapshot, HostPhoneSnapshot, HostPhoneKey } from 'libdsh_host.so';
+import type { HostState, HostEvent, HostOptions, HostLifecycleSnapshot, HostPhoneSnapshot, HostPhoneKey } from 'libkh_host.so';
 import { RuntimeChannelError } from './RuntimeCore';
 
 export interface WorkspaceGrantStatus { active: boolean; drained: boolean; writable: boolean; leases: number; generation: number; }
@@ -54,7 +54,7 @@ async function importNative(gate: NativeRecoveryGate): Promise<NativeHostModule>
     // No await between this admission check and the only dynamic import.
     gate.check();
     touched = true;
-    const module: ESObject = await import('libdsh_host.so');
+    const module: ESObject = await import('libkh_host.so');
     const host: NativeHostModule | undefined = module.default;
     if (host === undefined) throw new RuntimeChannelError('ohos_native_unavailable', '随包原生宿主无法加载，请检查安装包。');
     loaded = host;

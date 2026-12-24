@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/tavern/tavern_island_story.dart';
-import 'package:dsh_app/tavern/tavern_islands.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/tavern/tavern_settings.dart';
-import 'package:dsh_app/ui/tavern/tavern_canvas_view.dart';
-import 'package:dsh_app/ui/tavern/tavern_island.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/tavern/tavern_island_story.dart';
+import 'package:kh_app/tavern/tavern_islands.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/tavern/tavern_settings.dart';
+import 'package:kh_app/ui/tavern/tavern_canvas_view.dart';
+import 'package:kh_app/ui/tavern/tavern_island.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -222,8 +222,8 @@ void main() {
     subscription.read();
     await container.read(tavernCanvasLibrariesProvider.future);
     await container.read(tavernSPresetRuntimeProvider.future);
-    expect(subscription.read(), [...withZod, withYaml.last, 'packages/dsh_tavern/assets/spreset_page_runtime.js']);
-    expect(paths, [...basic, withYaml.last, withZod.last, 'packages/dsh_tavern/assets/spreset_page_runtime.js']);
+    expect(subscription.read(), [...withZod, withYaml.last, 'packages/kh_tavern/assets/spreset_page_runtime.js']);
+    expect(paths, [...basic, withYaml.last, withZod.last, 'packages/kh_tavern/assets/spreset_page_runtime.js']);
   });
 
   testWidgets('enabling scripts waits for assets even when the queue runs before the next frame', (tester) async {

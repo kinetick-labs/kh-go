@@ -113,7 +113,7 @@ printf '%s' "$1" >"$2/DshGuestBridge.framework/DshGuestBridge"
 
     def test_incompatible_runtime_is_rejected_before_guest_build(self):
         with zipfile.ZipFile(self.engine / 'runtime.zip', 'w') as archive:
-            archive.writestr(LOADER, "flock: 'libdsh_flock.so'")
+            archive.writestr(LOADER, "flock: 'libkh_flock.so'")
         result, app = self.run_embed()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('incompatible addon layout', result.stderr)

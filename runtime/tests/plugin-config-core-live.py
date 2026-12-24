@@ -20,7 +20,7 @@ active=private/'active-bridge';active.symlink_to(a.old_bridge.resolve(),target_i
 patches=[{'id':x,'disabled':True} for x in ['session-title-llm','llm-pi-ai','llm-deepseek-account','session-telemetry-otel','web-search-deepseek','web-deepseek-api','web-fetch-http','tool-web']]
 patches += [{'insert':[{'id':'dsh-go-bridge','name':str(active/'lib/index.js')},{'id':'r5-core-observer','name':str(observer/'observer.mjs')}]}]
 (profile/'cordis.patch.yml').write_text(json.dumps(patches))
-env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ};env.update({'TZ':'Asia/Shanghai','DSH_HOME':str(home),'DSH_AGENTS_HOME':str(agents),'DSH_TELEMETRY_DISABLED':'1','UV_USE_IO_URING':'0','CORE_FIXTURE_BRIDGE':str(active)})
+env={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ};env.update({'TZ':'Europe/Paris','DSH_HOME':str(home),'DSH_AGENTS_HOME':str(agents),'DSH_TELEMETRY_DISABLED':'1','UV_USE_IO_URING':'0','CORE_FIXTURE_BRIDGE':str(active)})
 base='http://127.0.0.1:'+str(a.port);route='/dsh-go/v1/plugin-config';audit=[];snapshots=[];cleanup=[];core=['webserver','connection','credentials','sandbox-policy','fs-sandbox','approval','system-prompt'];old={}
 sha=lambda data:hashlib.sha256(data).hexdigest()
 def identity(pid):

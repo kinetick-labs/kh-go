@@ -1,13 +1,13 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/engine_control.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/engine/engine_screen.dart';
-import 'package:dsh_app/ui/engine/file_sharing_settings.dart';
-import 'package:dsh_app/ui/engine/root_maintenance_banner.dart';
-import 'package:dsh_app/ui/safe_mode/engine_failure_card.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/engine_control.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/engine/engine_screen.dart';
+import 'package:kh_app/ui/engine/file_sharing_settings.dart';
+import 'package:kh_app/ui/engine/root_maintenance_banner.dart';
+import 'package:kh_app/ui/safe_mode/engine_failure_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,7 +46,7 @@ class _TestRuntime extends LocalRuntimeController {
          'safShareAvailable': safShareAvailable,
          'workspaceShareEnabled': workspaceShareEnabled,
          'rootMaintenanceEnabled': rootMaintenanceEnabled,
-         'documentsAuthority': 'io.github.ccch1mneyyy.dsh_app.documents',
+         'documentsAuthority': 'io.github.ccch1mneyyy.kh_app.documents',
          'failure': ?failure,
        };
 
@@ -155,12 +155,12 @@ void main() {
       'safShareAvailable': true,
       'workspaceShareEnabled': true,
       'rootMaintenanceEnabled': true,
-      'documentsAuthority': 'io.github.ccch1mneyyy.dsh_app.test.documents',
+      'documentsAuthority': 'io.github.ccch1mneyyy.kh_app.test.documents',
     });
     expect(parsed.safShareAvailable, isTrue);
     expect(parsed.workspaceShareEnabled, isTrue);
     expect(parsed.rootMaintenanceEnabled, isTrue);
-    expect(parsed.documentsAuthority, 'io.github.ccch1mneyyy.dsh_app.test.documents');
+    expect(parsed.documentsAuthority, 'io.github.ccch1mneyyy.kh_app.test.documents');
   });
 
   test('EngineControl blocks auto-start, ensureStarted, and restart during root maintenance', () async {

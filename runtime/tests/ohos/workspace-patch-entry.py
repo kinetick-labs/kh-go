@@ -19,8 +19,8 @@ CASES = ['physical-read-then-patch', 'selected-logical-read-then-patch']
 TESTS = ['workspace_payload_inputs.py', 'session-fixture.mjs', 'workspace-patch-entry.py', 'workspace-patch-entry.mjs', 'workspace-patch-instrumentation.mjs']
 READ_REFERENCES = ['runtime/tests/ohos/' + name for name in
                    ['workspace-read-entry.py', 'workspace-read-entry.mjs', 'workspace-read-instrumentation.mjs']]
-NATIVE = ['libdsh_host.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node',
-          'libdsh_flock.so', 'libdsh_require_builtin.so']
+NATIVE = ['libkh_host.so', 'libkh_workspace_grants.so', 'workspace-publisher.node',
+          'libkh_flock.so', 'libkh_require_builtin.so']
 PAYLOAD = [
     'runtime/ohos/preload.mjs',
     'runtime/ohos/process/files/authority.mjs',
@@ -187,8 +187,8 @@ def main():
         if len(records) != len(manifest['files']):
             raise ValueError('Manifest contains duplicate file records')
         checked, overrides = [], []
-        dsh_version = json.loads((payload / 'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
-        provider_pins = workspace_provider_pins(source, dsh_version)
+        kh_version = json.loads((payload / 'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
+        provider_pins = workspace_provider_pins(source, kh_version)
         payload_files = workspace_payload_inputs(payload, PAYLOAD)
         for name in payload_files:
             actual, recorded = identity(payload / name), records[name]
@@ -222,7 +222,7 @@ def main():
         environment = {
             'PATH': os.environ['PATH'],
             'HOME': os.environ['HOME'], 'TMPDIR': str(output / 'tmp'), 'LANG': 'C.UTF-8',
-            'LD_PRELOAD': str(native / 'libdsh_host.so') + ':' + str(publication),
+            'LD_PRELOAD': str(native / 'libkh_host.so') + ':' + str(publication),
             'DSH_HOME': str(output / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
             'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(native),
             'DSH_GO_OHOS_LINUX_DIRECTORY': str(output / 'linux-tools'),
@@ -247,7 +247,7 @@ def main():
         save(output / 'COMMAND.json', {'argv': command, 'cwd': str(output), 'environment': environment,
             'environmentSource': 'Explicit allowlist; HOME/PATH inherited unchanged, no other ambient dictionary copied',
             'instrumentationAdds': {'DSH_GO_OHOS_SIM_ADDONS': [str(native / name) for name in
-                ['libdsh_flock.so', 'libdsh_require_builtin.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node']]},
+                ['libkh_flock.so', 'libkh_require_builtin.so', 'libkh_workspace_grants.so', 'workspace-publisher.node']]},
             'nativeBuild': 'None: reuse five input libraries and the existing linked publication fixture'})
         started, timeout = time.monotonic(), False
         result['executed'] = True

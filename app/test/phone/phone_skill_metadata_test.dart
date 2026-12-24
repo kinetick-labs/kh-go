@@ -1,4 +1,4 @@
-import 'package:dsh_app/phone/phone_skill.dart';
+import 'package:kh_app/phone/phone_skill.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const parameters = [

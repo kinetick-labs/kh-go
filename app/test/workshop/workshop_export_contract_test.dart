@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/pets/pet_library.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/pet_library.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 

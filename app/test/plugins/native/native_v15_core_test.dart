@@ -2,30 +2,30 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/plugins/native/native_capabilities.dart';
-import 'package:dsh_app/plugins/native/native_effects.dart';
-import 'package:dsh_app/plugins/native/native_file_platform.dart';
-import 'package:dsh_app/plugins/native/native_model.dart';
-import 'package:dsh_app/plugins/native/native_platform.dart';
-import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/plugins/native/native_surface.dart';
-import 'package:dsh_app/state/agent_backend_state.dart' show agentBackendChoiceProvider, AgentBackendChoiceController;
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/state/attachments.dart' show DraftAttachment;
-import 'package:dsh_app/state/chat_reveal.dart';
-import 'package:dsh_app/state/chat_state.dart' show ChatState;
-import 'package:dsh_app/state/composer_insert.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/files/files_page.dart';
-import 'package:dsh_app/ui/plugins/native/native_message_scope.dart';
-import 'package:dsh_app/ui/plugins/native/native_plugin_section.dart';
-import 'package:dsh_app/ui/plugins/native/native_taps.dart';
-import 'package:dsh_app/ui/session/session_artifacts.dart';
-import 'package:dsh_app/ui/session/session_detail_page.dart';
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/native/native_capabilities.dart';
+import 'package:kh_app/plugins/native/native_effects.dart';
+import 'package:kh_app/plugins/native/native_file_platform.dart';
+import 'package:kh_app/plugins/native/native_model.dart';
+import 'package:kh_app/plugins/native/native_platform.dart';
+import 'package:kh_app/plugins/native/native_state.dart';
+import 'package:kh_app/plugins/native/native_surface.dart';
+import 'package:kh_app/state/agent_backend_state.dart' show agentBackendChoiceProvider, AgentBackendChoiceController;
+import 'package:kh_app/state/artifacts.dart';
+import 'package:kh_app/state/attachments.dart' show DraftAttachment;
+import 'package:kh_app/state/chat_reveal.dart';
+import 'package:kh_app/state/chat_state.dart' show ChatState;
+import 'package:kh_app/state/composer_insert.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/files/files_page.dart';
+import 'package:kh_app/ui/plugins/native/native_message_scope.dart';
+import 'package:kh_app/ui/plugins/native/native_plugin_section.dart';
+import 'package:kh_app/ui/plugins/native/native_taps.dart';
+import 'package:kh_app/ui/session/session_artifacts.dart';
+import 'package:kh_app/ui/session/session_detail_page.dart';
+import 'package:kh_app/ui/settings/settings_screen.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -288,7 +288,7 @@ void main() {
     );
 
     test('reads selected regular files, enforces size budgets, rejects dirs, and honors cancel', () async {
-      final dir = await Directory.systemTemp.createTemp('dsh_desktop_files_test_');
+      final dir = await Directory.systemTemp.createTemp('kh_desktop_files_test_');
       addTearDown(() => dir.delete(recursive: true));
       final regular = File('${dir.path}/note.txt')..writeAsBytesSync(utf8.encode('hello'));
 
@@ -714,7 +714,7 @@ void main() {
     });
 
     test('DesktopNativeFilePlatform cancel unblocks openRead, checks symlink before lengthSync, and cleans empty pick', () async {
-      final tmp = await Directory.systemTemp.createTemp('dsh_file_p17_');
+      final tmp = await Directory.systemTemp.createTemp('kh_file_p17_');
       addTearDown(() => tmp.delete(recursive: true));
       final regular = File('${tmp.path}/sample.txt')..writeAsStringSync('hello world');
       final dirPath = '${tmp.path}/subdir';

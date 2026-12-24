@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/session_control_stream.dart';
-import 'package:dsh_app/state/session_detail_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/session_control_stream.dart';
+import 'package:kh_app/state/session_detail_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/fake_dsh.dart';
+import '../../../packages/kh_client/test/support/fake_dsh.dart';
 import 'support/session_sync_host.dart' show HeldReplyCarrier, RealSyncHttp, ReplyHold, waitSync;
 
 Map<String, Object?> projection(int seq, int? ending, {bool absent = false}) => {

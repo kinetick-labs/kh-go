@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/workshop_catalog_state.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/market_stats.dart';
+import 'package:kh_app/state/workshop_catalog_state.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'workshop_state_support.dart';

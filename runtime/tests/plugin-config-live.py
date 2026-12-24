@@ -30,7 +30,7 @@ if mode=='home':shutil.copyfile(overlay,home/'cordis.patch.yml')
 logpath=root/'host.raw.log'
 f=logpath.open('w')
 hostenv={k:os.environ[k] for k in ['PATH','LANG','LC_ALL','TMPDIR'] if k in os.environ}
-hostenv.update({'DSH_HOME':str(home),'DSH_TELEMETRY_DISABLED':'1','TZ':'Asia/Shanghai'})
+hostenv.update({'DSH_HOME':str(home),'DSH_TELEMETRY_DISABLED':'1','TZ':'Europe/Paris'})
 p=subprocess.Popen(['node',str(prefix/'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web']+(['--patch',str(overlay)] if mode=='cli' else [])+['--no-open','--host','127.0.0.1','--port',port],stdout=f,stderr=subprocess.STDOUT,env=hostenv,cwd=root)
 def redact(x):return re.sub(r'token=[A-Za-z0-9_-]+','token=<redacted>',x)
 try:
@@ -80,7 +80,7 @@ try:
     status,_=request(path,data={} if method=='POST' else None,headers=headers);assert status==403,(headers,status);guards.append({'method':method,'status':status})
  results['guards']=guards
  with (root/'route-guard.log').open('w') as gate:
-  subprocess.run(['node',str(here/'route-guard.mjs'),'http://127.0.0.1:'+port+'',m[1],'--guard','native'],env={**os.environ,'TZ':'Asia/Shanghai'},stdout=gate,stderr=subprocess.STDOUT,check=True)
+  subprocess.run(['node',str(here/'route-guard.mjs'),'http://127.0.0.1:'+port+'',m[1],'--guard','native'],env={**os.environ,'TZ':'Europe/Paris'},stdout=gate,stderr=subprocess.STDOUT,check=True)
  before=get();assert before['value']['ordinary']=='ordinary-old';assert before['value']['count']==7
  assert 'SYNTHETIC_' not in json.dumps(before)
  assert before['schema']['refs']

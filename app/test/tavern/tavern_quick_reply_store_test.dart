@@ -1,4 +1,4 @@
-import 'package:dsh_app/tavern/tavern_quick_replies.dart';
+import 'package:kh_app/tavern/tavern_quick_replies.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -4,7 +4,7 @@ const original = process._linkedBinding;
 let nativeCalls = 0;
 process._linkedBinding = function (name) {
   const binding = original.call(this, name);
-  if (name !== 'dsh_ohos_publication') return binding;
+  if (name !== 'kh_ohos_publication') return binding;
   return { ...binding, renameNoReplace(...args) {
     nativeCalls++;
     if (process.env.M6_TEST_RENAME_RESULT === 'EINVAL') {

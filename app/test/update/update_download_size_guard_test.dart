@@ -5,9 +5,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/update/downloader.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/update/downloader.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -102,7 +102,7 @@ Future<DownloadOutcome> _download(
 
 void main() {
   late Directory dir;
-  setUp(() => dir = Directory.systemTemp.createTempSync('dsh_update_size_guard_'));
+  setUp(() => dir = Directory.systemTemp.createTempSync('kh_update_size_guard_'));
   tearDown(() => dir.deleteSync(recursive: true));
 
   test('a 200 body larger than the known asset is stopped before an oversized part is written', () async {

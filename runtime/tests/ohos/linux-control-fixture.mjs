@@ -80,7 +80,7 @@ export async function ownerFixture(t, { progress = () => {}, open = true, joinBa
   const internals = {
     // The session/guest are explicit controlled boundaries; exclusion is the
     // real linked native flock also used by production, never a JS mutex.
-    lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive,
+    lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive,
     download: { fetch: async () => new Response(archive, { status: 200 }) },
     createSession(configPath) {
       created++; const config = JSON.parse(readFileSync(configPath, 'utf8'));

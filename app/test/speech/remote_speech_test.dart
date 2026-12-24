@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/voice_cloud.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/voice_settings.dart';
-import 'package:dsh_app/ui/chat/voice/voice_controller.dart';
-import 'package:dsh_app/ui/settings/voice_settings_page.dart';
-import 'package:dsh_remote/dsh_remote.dart' as remote;
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/voice_cloud.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/voice_settings.dart';
+import 'package:kh_app/ui/chat/voice/voice_controller.dart';
+import 'package:kh_app/ui/settings/voice_settings_page.dart';
+import 'package:kh_remote/kh_remote.dart' as remote;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

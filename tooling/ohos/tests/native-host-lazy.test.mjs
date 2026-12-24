@@ -35,7 +35,7 @@ function fixture(boundary, gate = {}) {
     exports: module.exports, module,
     require(name) {
       if (name === './RuntimeCore') return core.exports;
-      assert.equal(name, 'libdsh_host.so');
+      assert.equal(name, 'libkh_host.so');
       loads++;
       return boundary();
     },
@@ -58,7 +58,7 @@ test('entry-reachable sources contain no static native value import', () => {
       const input = old && fs.existsSync(old) ? old : file;
       const ast = ts.createSourceFile(input, fs.readFileSync(input, 'utf8'), ts.ScriptTarget.Latest, true);
       for (const node of ast.statements) {
-        if (ts.isImportDeclaration(node) && node.moduleSpecifier.text === 'libdsh_host.so' &&
+        if (ts.isImportDeclaration(node) && node.moduleSpecifier.text === 'libkh_host.so' &&
             !node.importClause?.isTypeOnly) violations.push(relative);
       }
     }

@@ -14,7 +14,7 @@ import { openOwnershipLedger } from '../../ohos/publication/ledger.mjs';
 assert.equal(process.platform, 'openharmony', 'run with the OH simulator preload');
 assert.equal(typeof process.env.DSH_SESSION_DELETION_CORE, 'string', 'use the actual generated OH deletion module');
 const { createDeletionSeam } = await import(pathToFileURL(resolve(process.env.DSH_SESSION_DELETION_CORE)));
-const native = process._linkedBinding('dsh_ohos_publication');
+const native = process._linkedBinding('kh_ohos_publication');
 const publicationSymbol = Symbol.for('dsh.go.ohos.publication');
 const fail = (code, syscall) => Object.assign(new Error('injected publication failure'), { code, syscall });
 const absent = path => assert.rejects(fs.stat(path), { code: 'ENOENT' });

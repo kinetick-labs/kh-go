@@ -11,9 +11,9 @@ import '../../../feel/feel.dart';
 import '../../../l10n/l10n.dart';
 import '../../common/smooth_size.dart';
 import '../../theme/theme.dart';
-import '../dsh_ui/dsh_ui_app_document.dart' show dshAppTitle, dshAppTooLarge;
-import '../dsh_ui/dsh_ui_app_session.dart' show dshAppWebViewSupported;
-import '../dsh_ui/dsh_ui_app_view.dart';
+import '../kh_ui/kh_ui_app_document.dart' show dshAppTitle, dshAppTooLarge;
+import '../kh_ui/kh_ui_app_session.dart' show dshAppWebViewSupported;
+import '../kh_ui/kh_ui_app_view.dart';
 import 'code_block.dart';
 
 final _page = RegExp(r'<!doctype\s+html|<html[\s>]|<body[\s>]', caseSensitive: false);

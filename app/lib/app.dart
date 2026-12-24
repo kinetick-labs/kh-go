@@ -25,7 +25,7 @@ import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
 import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
-import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
+import 'ui/chat/kh_ui/kh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/common/keyboard_motion.dart';
 import 'ui/common/side_insets.dart';

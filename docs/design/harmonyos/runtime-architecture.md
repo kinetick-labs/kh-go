@@ -4,19 +4,19 @@
 
 ## 1. 进程内 Node 宿主与启动契约
 
-实现位于 `app/ohos/entry/src/main/cpp/` 与 `runtime/ohos/host/`；ArkTS 仅通过 `types/libdsh_host/index.d.ts` 导入类型，由 `NativeHost` 在首次 `start` 或安全文件 `openUserFile` 时按需动态加载 `.so`（纯远程主机、查询 `guestRoot`/`getStatus` 或未启动 `stop` 不得触发加载）。
+实现位于 `app/ohos/entry/src/main/cpp/` 与 `runtime/ohos/host/`；ArkTS 仅通过 `types/libkh_host/index.d.ts` 导入类型，由 `NativeHost` 在首次 `start` 或安全文件 `openUserFile` 时按需动态加载 `.so`（纯远程主机、查询 `guestRoot`/`getStatus` 或未启动 `stop` 不得触发加载）。
 
 ### 1.1 调用面与一进程一次 Node
 
 | 接口 | 行为与所有权 |
 |---|---|
 | `start(options)` | 同步校验 7 项固定输入（`runtimeRoot`/`guestRoot`/`dshHome`/`workspaceRoots[0]`/`cacheDir`/`nativeLibraryDir`/`env`）后起独立引擎线程；返回仅表示接收请求，就绪等状态/事件。 |
-| `stop()` | 调用线程安全的 `dsh_node_stop()`（底层 `node::Stop`）；返回不等于已停止，完成以终态 `exited` 为准。 |
+| `stop()` | 调用线程安全的 `kh_node_stop()`（底层 `node::Stop`）；返回不等于已停止，完成以终态 `exited` 为准。 |
 | `getState()` | 返回 `phase`/`consumed`/`baseUrl`/`token`/`exitCode`/`errorCode`/`errorMessage`，终态回收引擎线程。 |
 | `drainEvents()` | 取走有界队列内的 `log`/`ready`/`exit`/`error`，不跨线程持有 `napi_env`/`napi_value` 或 Ark 回调。 |
 | `openUserFile(root, relative)` | 逐层 `openat/O_NOFOLLOW` 打开可信 workspace/cache 下的普通文件并返回 FD（调用方必须在 `finally` 关闭）；禁止 Dart 自选根或授权 `DSH_HOME`。 |
 
-- **退出与驻留**：`libnode.so` 仅导出 `dsh_node_start` / `dsh_node_stop`（不导出 `node::Start`），采用 Node 公开 C++ 嵌入 API（`InitializeOncePerProcess` / `MultiIsolatePlatform` / `CommonEnvironmentSetup` / `SpinEventLoop`），使常规退出、`process.exit` 与未捕获异常返回退出码而不终止 App 进程（native `abort`/内存破坏仍会结束进程）。参数验证通过后锁定一进程一次（再次 `start` 返回 `ERR_OHOS_HOST_ALREADY_STARTED`）；重启走公开 Ability 重启 `reopenApp`。宿主与 runner 以 `-z nodelete` 链接，防止卸载正在运行的库。
+- **退出与驻留**：`libnode.so` 仅导出 `kh_node_start` / `kh_node_stop`（不导出 `node::Start`），采用 Node 公开 C++ 嵌入 API（`InitializeOncePerProcess` / `MultiIsolatePlatform` / `CommonEnvironmentSetup` / `SpinEventLoop`），使常规退出、`process.exit` 与未捕获异常返回退出码而不终止 App 进程（native `abort`/内存破坏仍会结束进程）。参数验证通过后锁定一进程一次（再次 `start` 返回 `ERR_OHOS_HOST_ALREADY_STARTED`）；重启走公开 Ability 重启 `reopenApp`。宿主与 runner 以 `-z nodelete` 链接，防止卸载正在运行的库。
 - **固定启动参数与唯一预加载**：强制 `--jitless`、`NODE_OPTIONS` 缺省或严格为空，拒绝调用方覆盖 `HOME`/`TMPDIR`/`DSH_HOME`/`DSH_AGENTS_HOME`/`NODE_*`/`UV_*`/`DSH_GO_*`/`NARB_*` 与动态加载器变量。产品唯一 `--import` 为 `runtime/ohos/preload.mjs`，按序动态等待 `net/dsh-preload.mjs` → `publication/preload.mjs`（Worker 仅执行网络步骤，不争抢主引擎账本）：
 
 ```text
@@ -27,14 +27,14 @@ dsh-node --jitless --import <RUNTIME>/runtime/ohos/preload.mjs \
 
 ## 2. 原生符号隔离与 HAP 原生库映射
 
-Ark 模块使用系统 `napi_*`，Node 引擎及自编 addon 使用改名后的 `dsh_napi_*` / `dsh_node_api_*`，两侧不交换 N-API/C++ 对象或回调；addon 自身导出的 `napi_register_module_v1` / `node_api_module_get_api_version_v1` 保持原名。`NARB_DISABLE_NATIVE_CACHE=1` 保持启用，ELF 不进入可写数据树。
+Ark 模块使用系统 `napi_*`，Node 引擎及自编 addon 使用改名后的 `kh_napi_*` / `kh_node_api_*`，两侧不交换 N-API/C++ 对象或回调；addon 自身导出的 `napi_register_module_v1` / `node_api_module_get_api_version_v1` 保持原名。`NARB_DISABLE_NATIVE_CACHE=1` 保持启用，ELF 不进入可写数据树。
 
 | HAP `entry/libs/arm64-v8a/` 文件 | 来源 | 消费方式 |
 |---|---|---|
-| `libnode.so` | `runtime/ohos/node/BUILD.md`（内置 runner） | `libdsh_host.so` 的 ELF 依赖 |
-| `libdsh_host.so` | `app/ohos/entry/src/main/cpp/` | ArkTS N-API 宿主模块 |
-| `libdsh_flock.so` | `runtime/ohos/native/build-flock.py` | OH 专用 flock，显式 `process.dlopen` |
-| `libdsh_require_builtin.so` | `runtime/ohos/native/loader/build-loader.py` | OH 专用 require-builtin，显式 `process.dlopen` |
+| `libnode.so` | `runtime/ohos/node/BUILD.md`（内置 runner） | `libkh_host.so` 的 ELF 依赖 |
+| `libkh_host.so` | `app/ohos/entry/src/main/cpp/` | ArkTS N-API 宿主模块 |
+| `libkh_flock.so` | `runtime/ohos/native/build-flock.py` | OH 专用 flock，显式 `process.dlopen` |
+| `libkh_require_builtin.so` | `runtime/ohos/native/loader/build-loader.py` | OH 专用 require-builtin，显式 `process.dlopen` |
 | `libsqlite3.so` | `runtime/ohos/native/build-sqlite.py` | Dart `sqlite3`（酒馆）OHOS 原生库，由 `tooling/ohos/native_assets.py` 替换 AOT 钩子产出的 glibc 库并经 `audit-hap.py` 逐字节核对 |
 
 ## 3. 固定目录布局与单归档 `runtime.zip`

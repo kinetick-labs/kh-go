@@ -33,6 +33,6 @@ export function settingsFormFixture(packages) {
   const store = { createSnapshotStore };
   const forms = runInNewContext(source.slice(left, right)
     + ';({ SettingsFormModel, settingsTextField, settingsNumberField })',
-    { _deepseek_ai_dsh_client_store: store }, { filename });
+    { _deepseek_ai_kh_client_store: store }, { filename });
   return { ...forms, store };
 }

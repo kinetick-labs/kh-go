@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../common/tool_glyph.dart';
-import 'dsh_ui/dsh_ui_model.dart' show DshUiParse, DshUiParsed;
-import 'dsh_ui/dsh_ui_plugin.dart';
+import 'kh_ui/kh_ui_model.dart' show DshUiParse, DshUiParsed;
+import 'kh_ui/kh_ui_plugin.dart';
 import '../../state/sessions_state.dart' show localWorkspaceDir;
 import 'render/code_block.dart' show languageForPath;
 import 'render/diff_view.dart';

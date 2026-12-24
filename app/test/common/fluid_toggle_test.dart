@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:dsh_app/l10n/gen/app_localizations.dart';
-import 'package:dsh_app/state/community_state.dart';
-import 'package:dsh_app/ui/chat/widgets/image_actions.dart';
-import 'package:dsh_app/ui/common/fluid_bits.dart';
-import 'package:dsh_app/ui/community/community_widgets.dart';
-import 'package:dsh_app/ui/plugins/plugin_widgets.dart';
-import 'package:dsh_app/ui/settings/appearance/theme_studio_controls.dart';
-import 'package:dsh_app/ui/shell/page_frame.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
-import 'package:dsh_app/ui/theme/app_theme.dart';
-import 'package:dsh_app/ui/theme/motion.dart';
+import 'package:kh_app/l10n/gen/app_localizations.dart';
+import 'package:kh_app/state/community_state.dart';
+import 'package:kh_app/ui/chat/widgets/image_actions.dart';
+import 'package:kh_app/ui/common/fluid_bits.dart';
+import 'package:kh_app/ui/community/community_widgets.dart';
+import 'package:kh_app/ui/plugins/plugin_widgets.dart';
+import 'package:kh_app/ui/settings/appearance/theme_studio_controls.dart';
+import 'package:kh_app/ui/shell/page_frame.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
+import 'package:kh_app/ui/theme/app_theme.dart';
+import 'package:kh_app/ui/theme/motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';

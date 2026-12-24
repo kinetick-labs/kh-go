@@ -3,7 +3,7 @@
 // group chats; each row says who it is, what it said or does, and whether
 // something is unread. Without a usable DS Bot, the install card.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

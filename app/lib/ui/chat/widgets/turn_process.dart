@@ -1,7 +1,7 @@
 // The whole-turn fold (DSH Web's foldCompletedTurns, dsh-TUI's settled groups)
 // for the native chat list.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';

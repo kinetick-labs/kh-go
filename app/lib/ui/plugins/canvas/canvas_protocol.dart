@@ -5,11 +5,11 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:dsh_client/dsh_client.dart' show dshGoCanvasFileMaxBytes, dshGoCanvasTotalMaxBytes;
+import 'package:kh_client/kh_client.dart' show dshGoCanvasFileMaxBytes, dshGoCanvasTotalMaxBytes;
 import 'package:flutter/foundation.dart' show immutable, mapEquals, visibleForTesting;
 import 'package:flutter/material.dart';
 
-import '../../chat/dsh_ui/dsh_ui_app_document.dart' show dshAppPublicHost;
+import '../../chat/kh_ui/kh_ui_app_document.dart' show dshAppPublicHost;
 import '../../theme/theme.dart';
 import '../islands/island_theme.dart' show cssColor;
 

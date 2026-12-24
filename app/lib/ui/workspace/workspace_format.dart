@@ -1,7 +1,7 @@
 // Text for the workspace pages: folder paths as people read them on a phone,
 // and short errors for the workspace and directory-picker codes.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../l10n/l10n.dart';
 import '../../runtime/local_paths.dart';

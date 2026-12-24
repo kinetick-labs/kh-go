@@ -10,7 +10,7 @@
 //   between modified text, original text, or cancel.
 // - Never lets a plugin turn an ordinary message into a slash command (`/...`).
 
-import 'package:dsh_client/dsh_client.dart'
+import 'package:kh_client/kh_client.dart'
     show DshGoAttachmentMeta, DshGoBeforeSendResult, DshGoScope, dshGoBeforeSendDefaultTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

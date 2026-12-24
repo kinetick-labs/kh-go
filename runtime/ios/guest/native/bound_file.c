@@ -9,14 +9,14 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
-struct dsh_root {
+struct kh_root {
   int fd;
   bool readonly;
   dev_t dev;
   ino_t ino;
   bool reject_multilink;
 };
-struct dsh_file {
+struct kh_file {
   int fd;
   bool readonly;
   bool reject_multilink;
@@ -45,7 +45,7 @@ static int leaf_regular(int parent, const char *name, bool missing_ok) {
   }
   return 0;
 }
-dsh_root *dsh_root_new(int fd, bool readonly) {
+kh_root *kh_root_new(int fd, bool readonly) {
   struct stat s;
   if (fstat(fd, &s) < 0)
     return NULL;
@@ -56,23 +56,23 @@ dsh_root *dsh_root_new(int fd, bool readonly) {
   int copy = fcntl(fd, F_DUPFD_CLOEXEC, 0);
   if (copy < 0)
     return NULL;
-  dsh_root *r = malloc(sizeof *r);
+  kh_root *r = malloc(sizeof *r);
   if (!r) {
     int e = errno;
     close(copy);
     errno = e;
     return NULL;
   }
-  *r = (dsh_root){copy, readonly, s.st_dev, s.st_ino, false};
+  *r = (kh_root){copy, readonly, s.st_dev, s.st_ino, false};
   return r;
 }
-dsh_root *dsh_root_new_workspace(int fd, bool readonly) {
-  dsh_root *r = dsh_root_new(fd, readonly);
+kh_root *kh_root_new_workspace(int fd, bool readonly) {
+  kh_root *r = kh_root_new(fd, readonly);
   if (r)
     r->reject_multilink = true;
   return r;
 }
-static int link_policy(dsh_root *r, int fd) {
+static int link_policy(kh_root *r, int fd) {
   if (!r->reject_multilink)
     return 0;
   struct stat s;
@@ -84,13 +84,13 @@ static int link_policy(dsh_root *r, int fd) {
   }
   return 0;
 }
-void dsh_root_free(dsh_root *r) {
+void kh_root_free(kh_root *r) {
   if (r) {
     close(r->fd);
     free(r);
   }
 }
-dsh_file *dsh_file_open(dsh_root *r, const char *p, size_t n, int flags,
+kh_file *kh_file_open(kh_root *r, const char *p, size_t n, int flags,
                         mode_t mode) {
   if (!r) {
     errno = EINVAL;
@@ -110,7 +110,7 @@ dsh_file *dsh_file_open(dsh_root *r, const char *p, size_t n, int flags,
   }
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
     return NULL;
   int fd = -1;
   int access = (flags & O_ACCMODE) | (flags & O_APPEND) | O_NOFOLLOW |
@@ -133,10 +133,10 @@ dsh_file *dsh_file_open(dsh_root *r, const char *p, size_t n, int flags,
     goto fail;
   if ((flags & O_TRUNC) && ftruncate(fd, 0) < 0)
     goto fail;
-  dsh_file *f = malloc(sizeof *f);
+  kh_file *f = malloc(sizeof *f);
   if (!f)
     goto fail;
-  *f = (dsh_file){fd, r->readonly, r->reject_multilink};
+  *f = (kh_file){fd, r->readonly, r->reject_multilink};
   close(parent);
   return f;
 fail: {
@@ -148,7 +148,7 @@ fail: {
   return NULL;
 }
 }
-static int file_link_policy(dsh_file *f) {
+static int file_link_policy(kh_file *f) {
   if (!f->reject_multilink)
     return 0;
   struct stat s;
@@ -160,51 +160,51 @@ static int file_link_policy(dsh_file *f) {
   }
   return 0;
 }
-bool dsh_file_readonly(const dsh_file *f) { return f->readonly; }
-void dsh_file_close(dsh_file *f) {
+bool kh_file_readonly(const kh_file *f) { return f->readonly; }
+void kh_file_close(kh_file *f) {
   if (f) {
     close(f->fd);
     free(f);
   }
 }
-dsh_file *dsh_file_dup(dsh_file *f) {
+kh_file *kh_file_dup(kh_file *f) {
   int fd = fcntl(f->fd, F_DUPFD_CLOEXEC, 0);
   if (fd < 0)
     return NULL;
-  dsh_file *n = malloc(sizeof *n);
+  kh_file *n = malloc(sizeof *n);
   if (!n) {
     int e = errno;
     close(fd);
     errno = e;
     return NULL;
   }
-  *n = (dsh_file){fd, f->readonly, f->reject_multilink};
+  *n = (kh_file){fd, f->readonly, f->reject_multilink};
   return n;
 }
-ssize_t dsh_file_read(dsh_file *f, void *b, size_t n) {
+ssize_t kh_file_read(kh_file *f, void *b, size_t n) {
   return file_link_policy(f) < 0 ? -1 : read(f->fd, b, n);
 }
-ssize_t dsh_file_pread(dsh_file *f, void *b, size_t n, off_t o) {
+ssize_t kh_file_pread(kh_file *f, void *b, size_t n, off_t o) {
   return file_link_policy(f) < 0 ? -1 : pread(f->fd, b, n, o);
 }
-ssize_t dsh_file_write(dsh_file *f, const void *b, size_t n) {
+ssize_t kh_file_write(kh_file *f, const void *b, size_t n) {
   return f->readonly               ? deny()
          : file_link_policy(f) < 0 ? -1
                                    : write(f->fd, b, n);
 }
-ssize_t dsh_file_pwrite(dsh_file *f, const void *b, size_t n, off_t o) {
+ssize_t kh_file_pwrite(kh_file *f, const void *b, size_t n, off_t o) {
   return f->readonly               ? deny()
          : file_link_policy(f) < 0 ? -1
                                    : pwrite(f->fd, b, n, o);
 }
-off_t dsh_file_seek(dsh_file *f, off_t o, int w) { return lseek(f->fd, o, w); }
-int dsh_file_stat(dsh_file *f, struct stat *s) { return fstat(f->fd, s); }
-int dsh_file_truncate(dsh_file *f, off_t n) {
+off_t kh_file_seek(kh_file *f, off_t o, int w) { return lseek(f->fd, o, w); }
+int kh_file_stat(kh_file *f, struct stat *s) { return fstat(f->fd, s); }
+int kh_file_truncate(kh_file *f, off_t n) {
   return f->readonly               ? deny()
          : file_link_policy(f) < 0 ? -1
                                    : ftruncate(f->fd, n);
 }
-int dsh_file_chmod(dsh_file *f, mode_t m) {
+int kh_file_chmod(kh_file *f, mode_t m) {
   if (f->readonly)
     return deny();
   if (m & ~0777) {
@@ -215,18 +215,18 @@ int dsh_file_chmod(dsh_file *f, mode_t m) {
     return -1;
   return fchmod(f->fd, m);
 }
-int dsh_file_chown(dsh_file *f, uid_t u, gid_t g) {
+int kh_file_chown(kh_file *f, uid_t u, gid_t g) {
   return f->readonly               ? deny()
          : file_link_policy(f) < 0 ? -1
                                    : fchown(f->fd, u, g);
 }
-int dsh_file_times(dsh_file *f, const struct timespec t[2]) {
+int kh_file_times(kh_file *f, const struct timespec t[2]) {
   return f->readonly               ? deny()
          : file_link_policy(f) < 0 ? -1
                                    : futimens(f->fd, t);
 }
-int dsh_file_sync(dsh_file *f) { return fsync(f->fd); }
-void *dsh_file_map_private(dsh_file *f, size_t n, int prot, int flags,
+int kh_file_sync(kh_file *f) { return fsync(f->fd); }
+void *kh_file_map_private(kh_file *f, size_t n, int prot, int flags,
                            off_t o) {
   // No shared file-backed mapping is exposed, even if initially PROT_READ.
   if (f->reject_multilink || flags != MAP_PRIVATE ||
@@ -246,7 +246,7 @@ static int leaf_renameable(int parent, const char *name, bool missing_ok) {
   }
   return 0;
 }
-static int pair(dsh_root *a, const char *p, size_t n, dsh_root *b,
+static int pair(kh_root *a, const char *p, size_t n, kh_root *b,
                 const char *q, size_t k, bool linkop) {
   if (a->readonly || b->readonly)
     return deny();
@@ -260,9 +260,9 @@ static int pair(dsh_root *a, const char *p, size_t n, dsh_root *b,
   }
   int x = -1, y = -1;
   char src[NAME_MAX + 1], dst[NAME_MAX + 1];
-  if (dsh_bound_parent(a->fd, p, n, &x, src, sizeof src) < 0)
+  if (kh_bound_parent(a->fd, p, n, &x, src, sizeof src) < 0)
     return -1;
-  if (dsh_bound_parent(b->fd, q, k, &y, dst, sizeof dst) < 0)
+  if (kh_bound_parent(b->fd, q, k, &y, dst, sizeof dst) < 0)
     goto fail;
   if (linkop
           ? (leaf_regular(x, src, false) < 0 || leaf_regular(y, dst, true) < 0)
@@ -287,15 +287,15 @@ fail: {
   return -1;
 }
 }
-int dsh_file_rename(dsh_root *a, const char *p, size_t n, dsh_root *b,
+int kh_file_rename(kh_root *a, const char *p, size_t n, kh_root *b,
                     const char *q, size_t k) {
   return pair(a, p, n, b, q, k, false);
 }
-int dsh_file_link(dsh_root *a, const char *p, size_t n, dsh_root *b,
+int kh_file_link(kh_root *a, const char *p, size_t n, kh_root *b,
                   const char *q, size_t k) {
   return pair(a, p, n, b, q, k, true);
 }
-int dsh_file_symlink(dsh_root *r, const char *target, size_t length,
+int kh_file_symlink(kh_root *r, const char *target, size_t length,
                      const char *link, size_t link_length) {
   if (!r) { errno = EINVAL; return -1; }
   if (r->readonly) return deny();
@@ -320,7 +320,7 @@ int dsh_file_symlink(dsh_root *r, const char *target, size_t length,
   }
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, link, link_length, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, link, link_length, &parent, leaf, sizeof leaf) < 0)
     return -1;
   char text[PATH_MAX];
   memcpy(text, target, length); text[length] = '\0';
@@ -329,12 +329,12 @@ int dsh_file_symlink(dsh_root *r, const char *target, size_t length,
   errno = saved;
   return result;
 }
-int dsh_file_unlink(dsh_root *r, const char *p, size_t n) {
+int kh_file_unlink(kh_root *r, const char *p, size_t n) {
   if (r->readonly)
     return deny();
   int fd;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &fd, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &fd, leaf, sizeof leaf) < 0)
     return -1;
   struct stat st;
   int result = fstatat(fd, leaf, &st, AT_SYMLINK_NOFOLLOW);
@@ -352,11 +352,11 @@ int dsh_file_unlink(dsh_root *r, const char *p, size_t n) {
   return result;
 }
 
-struct dsh_directory {
+struct kh_directory {
   DIR *stream;
   bool readonly;
 };
-dsh_directory *dsh_directory_open(dsh_root *r, const char *p, size_t n) {
+kh_directory *kh_directory_open(kh_root *r, const char *p, size_t n) {
   if (!r || !p) {
     errno = EINVAL;
     return NULL;
@@ -368,7 +368,7 @@ dsh_directory *dsh_directory_open(dsh_root *r, const char *p, size_t n) {
   } else {
     int parent;
     char leaf[NAME_MAX + 1];
-    if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+    if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
       return NULL;
     fd = openat(parent, leaf, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
     int e = errno;
@@ -384,7 +384,7 @@ dsh_directory *dsh_directory_open(dsh_root *r, const char *p, size_t n) {
     errno = e;
     return NULL;
   }
-  dsh_directory *d = malloc(sizeof *d);
+  kh_directory *d = malloc(sizeof *d);
   if (!d) {
     int e = errno;
     closedir(stream);
@@ -395,13 +395,13 @@ dsh_directory *dsh_directory_open(dsh_root *r, const char *p, size_t n) {
   d->readonly = r->readonly;
   return d;
 }
-void dsh_directory_close(dsh_directory *d) {
+void kh_directory_close(kh_directory *d) {
   if (d) {
     closedir(d->stream);
     free(d);
   }
 }
-int dsh_directory_next(dsh_directory *d, char *name, size_t capacity,
+int kh_directory_next(kh_directory *d, char *name, size_t capacity,
                        ino_t *inode) {
   if (!d || !name || capacity == 0 || !inode) {
     errno = EINVAL;
@@ -420,7 +420,7 @@ int dsh_directory_next(dsh_directory *d, char *name, size_t capacity,
   *inode = entry->d_ino;
   return 1;
 }
-int dsh_directory_rewind(dsh_directory *d) {
+int kh_directory_rewind(kh_directory *d) {
   if (!d) {
     errno = EINVAL;
     return -1;
@@ -428,10 +428,10 @@ int dsh_directory_rewind(dsh_directory *d) {
   rewinddir(d->stream);
   return 0;
 }
-int dsh_directory_stat(dsh_directory *d, struct stat *s) {
+int kh_directory_stat(kh_directory *d, struct stat *s) {
   return fstat(dirfd(d->stream), s);
 }
-int dsh_directory_chmod(dsh_directory *d, mode_t mode) {
+int kh_directory_chmod(kh_directory *d, mode_t mode) {
   if (d->readonly)
     return deny();
   if (mode & ~0777) {
@@ -440,10 +440,10 @@ int dsh_directory_chmod(dsh_directory *d, mode_t mode) {
   }
   return fchmod(dirfd(d->stream), mode);
 }
-int dsh_directory_times(dsh_directory *d, const struct timespec times[2]) {
+int kh_directory_times(kh_directory *d, const struct timespec times[2]) {
   return d->readonly ? deny() : futimens(dirfd(d->stream), times);
 }
-int dsh_directory_make(dsh_root *r, const char *p, size_t n, mode_t mode) {
+int kh_directory_make(kh_root *r, const char *p, size_t n, mode_t mode) {
   if (r->readonly)
     return deny();
   if (mode & ~0777) {
@@ -452,19 +452,19 @@ int dsh_directory_make(dsh_root *r, const char *p, size_t n, mode_t mode) {
   }
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
     return -1;
   int result = mkdirat(parent, leaf, mode), e = errno;
   close(parent);
   errno = e;
   return result;
 }
-int dsh_directory_remove(dsh_root *r, const char *p, size_t n) {
+int kh_directory_remove(kh_root *r, const char *p, size_t n) {
   if (r->readonly)
     return deny();
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
     return -1;
   // AT_REMOVEDIR cannot follow a symlink or unlink a regular file.
   int result = unlinkat(parent, leaf, AT_REMOVEDIR), e = errno;
@@ -472,7 +472,7 @@ int dsh_directory_remove(dsh_root *r, const char *p, size_t n) {
   errno = e;
   return result;
 }
-int dsh_root_lstat(dsh_root *r, const char *p, size_t n, struct stat *s) {
+int kh_root_lstat(kh_root *r, const char *p, size_t n, struct stat *s) {
   if (!r || !p || !s) {
     errno = EINVAL;
     return -1;
@@ -481,14 +481,14 @@ int dsh_root_lstat(dsh_root *r, const char *p, size_t n, struct stat *s) {
     return fstat(r->fd, s);
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
     return -1;
   int result = fstatat(parent, leaf, s, AT_SYMLINK_NOFOLLOW), e = errno;
   close(parent);
   errno = e;
   return result;
 }
-ssize_t dsh_root_readlink(dsh_root *r, const char *p, size_t n, char *b,
+ssize_t kh_root_readlink(kh_root *r, const char *p, size_t n, char *b,
                           size_t capacity) {
   if (!r || !p || !b || !capacity) {
     errno = EINVAL;
@@ -496,7 +496,7 @@ ssize_t dsh_root_readlink(dsh_root *r, const char *p, size_t n, char *b,
   }
   int parent;
   char leaf[NAME_MAX + 1];
-  if (dsh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
+  if (kh_bound_parent(r->fd, p, n, &parent, leaf, sizeof leaf) < 0)
     return -1;
   ssize_t result = readlinkat(parent, leaf, b, capacity);
   int e = errno;
@@ -505,13 +505,13 @@ ssize_t dsh_root_readlink(dsh_root *r, const char *p, size_t n, char *b,
   return result;
 }
 
-long dsh_directory_tell(dsh_directory *d) { return telldir(d->stream); }
-void dsh_directory_seek(dsh_directory *d, long position) {
+long kh_directory_tell(kh_directory *d) { return telldir(d->stream); }
+void kh_directory_seek(kh_directory *d, long position) {
   seekdir(d->stream, position);
 }
 
-bool dsh_root_readonly(dsh_root *r) { return r->readonly; }
-int dsh_root_statvfs(dsh_root *r, struct statvfs *s) {
+bool kh_root_readonly(kh_root *r) { return r->readonly; }
+int kh_root_statvfs(kh_root *r, struct statvfs *s) {
   return fstatvfs(r->fd, s);
 }
 static int descriptor_path(int fd, char path[PATH_MAX]) {
@@ -541,7 +541,7 @@ static int descriptor_path(int fd, char path[PATH_MAX]) {
   return -1;
 #endif
 }
-static int relative_path(dsh_root *r, int fd, char *out, size_t capacity) {
+static int relative_path(kh_root *r, int fd, char *out, size_t capacity) {
   char root[PATH_MAX], file[PATH_MAX];
   if (descriptor_path(r->fd, root) < 0 || descriptor_path(fd, file) < 0)
     return -1;
@@ -558,10 +558,10 @@ static int relative_path(dsh_root *r, int fd, char *out, size_t capacity) {
   memcpy(out, file + n, length + 1);
   return 0;
 }
-int dsh_file_relative_path(dsh_root *r, dsh_file *f, char *out, size_t n) {
+int kh_file_relative_path(kh_root *r, kh_file *f, char *out, size_t n) {
   return relative_path(r, f->fd, out, n);
 }
-int dsh_directory_relative_path(dsh_root *r, dsh_directory *d, char *out,
+int kh_directory_relative_path(kh_root *r, kh_directory *d, char *out,
                                 size_t n) {
   return relative_path(r, dirfd(d->stream), out, n);
 }

@@ -5,10 +5,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/tavern/live2d_pack.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_http.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/tavern/live2d_pack.dart';
+import 'package:kh_app/update/update_http.dart';
+import 'package:kh_app/workshop/workshop_http.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as image;
 

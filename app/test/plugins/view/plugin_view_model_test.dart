@@ -4,8 +4,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui.dart';
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui.dart';
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fixtures.dart';

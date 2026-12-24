@@ -233,7 +233,7 @@ def main():
     consumer = None
     if a.consumer is not None:
         consumer = identity(a.consumer)
-        dynamic = elf(readelf, a.consumer, 'libdsh_image_codec.so')
+        dynamic = elf(readelf, a.consumer, 'libkh_image_codec.so')
         if re.search(r'\((?:RUNPATH|RPATH)\)', dynamic):
             raise ValueError('The image addon must not have a build/install runtime search path')
         if exported(readelf, a.consumer) != ENTRIES:

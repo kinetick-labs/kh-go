@@ -16,7 +16,7 @@
     <string name="overlay_back_description">Вернуться в KH Go</string>
     <string name="overlay_stop_row">Стоп</string>
     <string name="overlay_step">Шаг %1$d</string>
-    <string name="overlay_dsh_working">KH Go работает</string>
+    <string name="overlay_kh_working">KH Go работает</string>
     <string name="overlay_screen_view">Фоновый экран (только просмотр). Нажмите, чтобы изменить размер</string>
     <string name="overlay_screen_minimize">Свернуть фоновый экран</string>
     <string name="overlay_screen_restore">Фоновый экран свёрнут. Нажмите, чтобы развернуть</string>

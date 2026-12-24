@@ -14,7 +14,7 @@ Flutter codec、Android socket、真实引擎外层、真实 provider 和真机�
 ## 构建和执行
 
 从仓库根目录执行，需要项目的 Kotlin/JVM、Dart 工具链和已解析的 Dart 包配置
-（包含 `http` 和 SDK 依赖）。构建绑定本 checkout 的 `dsh_client`，Flutter 服务
+（包含 `http` 和 SDK 依赖）。构建绑定本 checkout 的 `kh_client`，Flutter 服务
 桥使用测试端口；不需要 Android SDK。选择独立构建目录，每次结果目录必须是新的。
 
 ```sh
@@ -23,16 +23,16 @@ python3 tooling/phone_task_benchmark/build.py \
   --out "$TASK_BENCH_BUILD" --kotlinc /path/to/kotlinc --dart /path/to/dart \
   --packages app/.dart_tool/package_config.json --kotlin-heap-mib 256
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime > "$TASK_BENCH_BUILD/single.tsv"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --plans > "$TASK_BENCH_BUILD/run.tsv"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --time-accounting > "$TASK_BENCH_BUILD/single-time.json"
 java -Xmx192m -cp "$TASK_BENCH_BUILD/benchmark.jar" \
-  io.github.ccch1mneyyy.dsh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
+  io.github.ccch1mneyyy.kh_app.phone.benchmark.PhoneDeviceBenchmarksKt \
   --runtime --plans --time-accounting > "$TASK_BENCH_BUILD/run-time.json"
 python3 tooling/phone_task_benchmark/run.py \
   --build "$TASK_BENCH_BUILD" --dart /path/to/dart \

@@ -3,8 +3,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/ui/features/schedule_editor/schedule_authorization.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/features/schedule_editor/schedule_authorization.dart';
+import 'package:kh_client/kh_client.dart';
 
 class _Carrier extends DshCarrier {
   final results = <Map<String, Object?>>[];

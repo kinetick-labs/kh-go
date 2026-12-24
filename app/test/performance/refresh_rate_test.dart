@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
-import 'package:dsh_app/performance/performance_state.dart';
-import 'package:dsh_app/performance/refresh_rate.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/ui/common/status_dot.dart';
-import 'package:dsh_app/ui/common/streaming_cursor.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/performance/performance_state.dart';
+import 'package:kh_app/performance/refresh_rate.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/ui/common/status_dot.dart';
+import 'package:kh_app/ui/common/streaming_cursor.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

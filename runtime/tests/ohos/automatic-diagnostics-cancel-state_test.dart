@@ -4,19 +4,19 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/diagnostics/app_error_log.dart';
-import 'package:dsh_app/diagnostics/automatic_diagnostics.dart';
-import 'package:dsh_app/diagnostics/diagnostics_bundle.dart';
-import 'package:dsh_app/diagnostics/diagnostics_channel.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/notify_state.dart'
+import 'package:kh_app/diagnostics/app_error_log.dart';
+import 'package:kh_app/diagnostics/automatic_diagnostics.dart';
+import 'package:kh_app/diagnostics/diagnostics_bundle.dart';
+import 'package:kh_app/diagnostics/diagnostics_channel.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/notify_state.dart'
     show FlagController, appForegroundProvider;
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
-import '../../../packages/dsh_client/test/support/fake_dsh.dart';
+import '../../../packages/kh_client/test/support/fake_dsh.dart';
 
 class _Settings extends SettingsController {
   @override
@@ -402,7 +402,7 @@ void main() {
                 AppErrorSource.platform,
                 StateError('finite owner-state probe'),
                 StackTrace.fromString(
-                  '#0 probe (package:dsh_app/diagnostics/automatic_diagnostics.dart:1:1)',
+                  '#0 probe (package:kh_app/diagnostics/automatic_diagnostics.dart:1:1)',
                 ),
               );
             }

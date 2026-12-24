@@ -22,7 +22,7 @@ library;
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../l10n/l10n.dart';
 import 'app_info.dart';

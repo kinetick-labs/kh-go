@@ -1,5 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
-#include "dsh_phone_self_runner.h"
+#include "kh_phone_self_runner.h"
 #include <assert.h>
 #include <pthread.h>
 #include <stddef.h>
@@ -67,7 +67,7 @@ static void run_case(int cancel) {
   observed_handle = 0;
   pthread_mutex_unlock(&mutex);
   uint64_t handle = 0;
-  assert(dsh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
+  assert(kh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
                              event, &handle) == 0);
   assert(handle != 0);
   pthread_mutex_lock(&mutex);
@@ -78,15 +78,15 @@ static void run_case(int cancel) {
   pthread_mutex_unlock(&mutex);
 
   uint64_t rejected = 999;
-  assert(dsh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
+  assert(kh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
                              event, &rejected) == 2);
   assert(rejected == 0);
   static const uint8_t request[] = "{\"op\":\"screenshot\"}";
-  assert(dsh_phone_core_request(handle, 1, request, sizeof(request) - 1,
+  assert(kh_phone_core_request(handle, 1, request, sizeof(request) - 1,
                                impossible_result) == 4);
-  dsh_phone_core_cancel(UINT64_MAX, 1);
-  dsh_phone_core_stop(UINT64_MAX);
-  if (cancel) dsh_phone_core_stop(handle);
+  kh_phone_core_cancel(UINT64_MAX, 1);
+  kh_phone_core_stop(UINT64_MAX);
+  if (cancel) kh_phone_core_stop(handle);
   pthread_mutex_lock(&mutex);
   release_start = 1;
   pthread_cond_broadcast(&condition);
@@ -95,27 +95,27 @@ static void run_case(int cancel) {
     assert(pthread_cond_timedwait(&condition, &mutex, &limit) == 0);
   assert(terminal == (cancel ? 2 : 3));
   pthread_mutex_unlock(&mutex);
-  assert(dsh_phone_core_request(handle, 2, request, sizeof(request) - 1,
+  assert(kh_phone_core_request(handle, 2, request, sizeof(request) - 1,
                                impossible_result) == 3);
 }
 int main(void) {
-  const char *identity = dsh_phone_core_build_identity();
-  assert(identity == dsh_phone_core_build_identity());
+  const char *identity = kh_phone_core_build_identity();
+  assert(identity == kh_phone_core_build_identity());
   assert(strcmp(identity,
       "dsh-phone-core:1;idevice=3854a5df4a5a6dee71ffce4d8befc2ea356a8065") == 0);
-  assert(dsh_phone_xctest_start(NULL, impossible_legacy_event) == 0);
-  assert(dsh_phone_xctest_start("{}", impossible_legacy_event) == 0);
-  assert(dsh_phone_xctest_start("not-json", impossible_legacy_event) == 0);
-  assert(dsh_phone_xctest_start("{}", NULL) == 0);
-  dsh_phone_xctest_stop(0);
-  dsh_phone_xctest_stop(UINT64_MAX);
+  assert(kh_phone_xctest_start(NULL, impossible_legacy_event) == 0);
+  assert(kh_phone_xctest_start("{}", impossible_legacy_event) == 0);
+  assert(kh_phone_xctest_start("not-json", impossible_legacy_event) == 0);
+  assert(kh_phone_xctest_start("{}", NULL) == 0);
+  kh_phone_xctest_stop(0);
+  kh_phone_xctest_stop(UINT64_MAX);
   uint64_t handle = 9;
-  assert(dsh_phone_core_start(NULL, 1, event, &handle) == 1 && handle == 0);
-  assert(dsh_phone_core_start((const uint8_t *)"{}", 2, event, &handle) == 1);
-  assert(dsh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
+  assert(kh_phone_core_start(NULL, 1, event, &handle) == 1 && handle == 0);
+  assert(kh_phone_core_start((const uint8_t *)"{}", 2, event, &handle) == 1);
+  assert(kh_phone_core_start((const uint8_t *)config, sizeof(config) - 1,
                              NULL, &handle) == 1);
   /* The length is rejected before the pointer could be read out of bounds. */
-  assert(dsh_phone_core_start((const uint8_t *)"x", 96 * 1024 + 1,
+  assert(kh_phone_core_start((const uint8_t *)"x", 96 * 1024 + 1,
                              event, &handle) == 7);
   run_case(0);
   run_case(1);

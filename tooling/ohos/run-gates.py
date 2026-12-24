@@ -140,8 +140,8 @@ def verify_flutter_packages(root):
     root = root.resolve()
     config = root / 'app/.dart_tool/package_config.json'
     packages = json.loads(config.read_text())['packages']
-    expected = {'dsh_app': root / 'app', 'dsh_client': root / 'packages/dsh_client',
-                'dsh_remote': root / 'packages/dsh_remote'}
+    expected = {'kh_app': root / 'app', 'kh_client': root / 'packages/kh_client',
+                'kh_remote': root / 'packages/kh_remote'}
     selected = {}
     for name, wanted in expected.items():
         matches = [entry for entry in packages if entry['name'] == name]
@@ -706,14 +706,14 @@ def main():
     g.node_tests('output-utf8', [rt + 'output-utf8.test.mjs'], needs=('prepared-inputs',), extra=lambda: {'DSH_OUTPUT_COLLECTOR_TEST_MODULE': str(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'), 'DSH_OUTPUT_COLLECTOR_TEST_SHA256': sha(prefix() / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js')})
     g.run('build-bash', lambda: g.py('runtime/ohos/process/build-just-bash.py'), needs=('prepared-inputs',), env=g.common)
     g.run('workspace-fid-identity-barrier', lambda: g.py(rt + 'workspace-fids.test.py'), needs=('native-tools',), env=lambda: {'CXX': str(p('cxx'))}, tests=[rt + 'workspace-fids.test.py', rt + 'workspace-fids.cpp', rt + 'workspace-fids-barrier.cpp'], scope='Real native workspace FD identity and cancellation barrier; no SDK or device assertion')
-    g.run('workspace-shell-host', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', s / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', o / 'libdsh_host.so'], needs=('native-tools',))
+    g.run('workspace-shell-host', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', s / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', o / 'libkh_host.so'], needs=('native-tools',))
     g.run('workspace-shell-addon', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / 'runtime/ohos/process/files/addon.cc', '-ldl', '-o', o / 'workspace-shell.node'], needs=('native-tools',))
-    g.run('workspace-shell-publisher', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / (rt + 'workspace-grants-addon.cc'), '-L', o, '-ldsh_host', '-Wl,-rpath,' + str(o), '-o', o / 'workspace-publisher.node'], needs=('workspace-shell-host',))
-    g.node_tests('workspace-native-snapshot', [rt + 'workspace-snapshot.test.mjs'], needs=('workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+    g.run('workspace-shell-publisher', lambda: [p('cxx'), '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror', '-I', headers(), s / (rt + 'workspace-grants-addon.cc'), '-L', o, '-lkh_host', '-Wl,-rpath,' + str(o), '-o', o / 'workspace-publisher.node'], needs=('workspace-shell-host',))
+    g.node_tests('workspace-native-snapshot', [rt + 'workspace-snapshot.test.mjs'], needs=('workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     for workspace_mode in ('plain', 'jitless'):
-        g.node_tests('workspace-shell-' + workspace_mode, [rt + 'workspace-shell.test.mjs'], mode=workspace_mode, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+        g.node_tests('workspace-shell-' + workspace_mode, [rt + 'workspace-shell.test.mjs'], mode=workspace_mode, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     for cp_mode in ('plain', 'jitless'):
-        g.node_tests('workspace-cp-private-' + cp_mode, [rt + 'workspace-cp-private.test.mjs'], mode=cp_mode, timeout=45, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so')})
+        g.node_tests('workspace-cp-private-' + cp_mode, [rt + 'workspace-cp-private.test.mjs'], mode=cp_mode, timeout=45, needs=('workspace-shell-publisher', 'workspace-shell-addon', 'build-bash'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so')})
     g.run('build-regex', lambda: g.node(s / 'runtime/ohos/process/build-rg-regex.mjs', p('esbuild_prefix')), needs=('prepared-inputs',), env=g.common)
     def rg_inputs(_):
         rg = p('android_pristine') / 'node_modules/@vscode/ripgrep-linux-x64/bin/rg'
@@ -795,20 +795,20 @@ def main():
     g.run('host-adapter', lambda: g.py(rt + 'host-adapter.py', '--node-root', p('node_root'), '--ohos-headers', p('ohos_headers'), '--out', o / 'host-adapter'), needs=('native-tools',))
     def round_libraries(_):
         target = o / 'round-native'; target.mkdir()
-        for name in ('libdsh_flock.so', 'libdsh_require_builtin.so'):
+        for name in ('libkh_flock.so', 'libkh_require_builtin.so'):
             shutil.copy2(p('native_library_dir') / name, target / name)
         command = [str(p('cxx')), '-std=c++17', '-shared', '-fPIC', '-pthread', '-Wall', '-Wextra', '-Werror',
                    '-I', str(s / 'app/ohos/entry/src/main/cpp'), '-I', str(s / 'runtime/ohos/host'),
-                   str(s / (rt + 'host-foreground-fixture.cc')), '-o', str(target / 'libdsh_host.so')]
+                   str(s / (rt + 'host-foreground-fixture.cc')), '-o', str(target / 'libkh_host.so')]
         subprocess.run(command, check=True, capture_output=True, text=True)
-        return {'scope': 'Test double of the Ark-hosted library; not a Host build', 'libdshHostSha256': sha(target / 'libdsh_host.so')}
+        return {'scope': 'Test double of the Ark-hosted library; not a Host build', 'libdshHostSha256': sha(target / 'libkh_host.so')}
     g.internal('round-native-libraries', round_libraries, needs=('native-tools',))
     def exec_profile_libraries(_):
         target = o / 'exec-profile-native'; target.mkdir()
-        for name in ('libdsh_flock.so', 'libdsh_require_builtin.so'):
+        for name in ('libkh_flock.so', 'libkh_require_builtin.so'):
             shutil.copy2(p('native_library_dir') / name, target / name)
-        shutil.copy2(o / 'libdsh_host.so', target / 'libdsh_host.so')
-        shutil.copy2(o / 'workspace-shell.node', target / 'libdsh_workspace_grants.so')
+        shutil.copy2(o / 'libkh_host.so', target / 'libkh_host.so')
+        shutil.copy2(o / 'workspace-shell.node', target / 'libkh_workspace_grants.so')
         return {'scope': 'Linux workspace owner/consumer and existing native profile dependencies'}
     g.internal('exec-profile-native', exec_profile_libraries,
                needs=('native-tools', 'workspace-shell-host', 'workspace-shell-addon'))
@@ -1326,7 +1326,7 @@ def main():
     for mode in ['marker', 'strict']:
         g.node_tests('process-extra-' + mode, [rt + 'process-limit-effects.test.mjs', rt + 'process-rg-large.test.mjs',
                      rt + 'process-rg-order.test.mjs'], mode=mode, needs=('build-bash', 'build-regex'))
-        g.node_tests('process-rg-modified-' + mode, [rt + 'process-rg-modified.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex', 'workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libdsh_host.so'), 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(o / 'workspace-shell.node'), str(o / 'workspace-publisher.node')])})
+        g.node_tests('process-rg-modified-' + mode, [rt + 'process-rg-modified.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex', 'workspace-shell-publisher', 'workspace-shell-addon'), extra=lambda: {'OHOS_GRANT_ADDON': str(o / 'workspace-shell.node'), 'OHOS_GRANT_PUBLISHER': str(o / 'workspace-publisher.node'), 'OHOS_GRANT_HOST': str(o / 'libkh_host.so'), 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(o / 'workspace-shell.node'), str(o / 'workspace-publisher.node')])})
         g.node_tests('process-ls-time-' + mode, [rt + 'process-ls-time.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
         g.node_tests('process-find-newer-' + mode, [rt + 'process-find-newer.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
         g.node_tests('process-test-time-' + mode, [rt + 'process-test-time.test.mjs'], mode=mode, needs=('android-targets', 'build-bash', 'build-regex'))
@@ -1343,12 +1343,12 @@ def main():
     def native_boundary_env():
         return {'M3_PUBLICATION_ADDON': str(native() / 'publication.node'), 'M3_PUBLICATION_SHA256': sha(native() / 'publication.node'), 'M3_PUBLICATION_MODULE': str(s / 'runtime/ohos/publication/atomic.mjs'), 'M3_NATIVE_REPORT': str(o / 'native-boundaries.json'), 'M3_PUBLISHER_ERROR_REPORT': str(o / 'native-errno.json')}
     g.node_tests('publication-native-boundaries', [rt + 'publication-native-boundaries.test.mjs', rt + 'publication-errno-boundaries.test.mjs'], needs=('native-publication-build', 'permission-tools'), extra=native_boundary_env, timeout=240)
-    g.run('hap-native-paths', lambda: g.py(rt + 'hap-native-paths.py', '--prefix', o / 'targets/ohos-prefix', '--node', node(), '--headers', headers(), '--loader-addon', p('native_library_dir') / 'libdsh_require_builtin.so', '--compiler', p('cc'), '--out', o / 'hap-native-paths'), needs=('android-targets',), timeout=180)
-    g.node_tests('native-loader', [rt + 'native-loader-probe.test.mjs'], needs=('android-targets',), extra=lambda: {'DSH_TEST_NODE': str(node()), 'DSH_TEST_O0_PRELOAD': str(s / 'runtime/ohos/sim/preload.mjs'), 'DSH_TEST_NATIVE_PREFIX': str(o / 'targets/ohos-prefix'), 'DSH_TEST_NATIVE_ADDON': str(p('native_library_dir') / 'libdsh_require_builtin.so'), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir'))})
+    g.run('hap-native-paths', lambda: g.py(rt + 'hap-native-paths.py', '--prefix', o / 'targets/ohos-prefix', '--node', node(), '--headers', headers(), '--loader-addon', p('native_library_dir') / 'libkh_require_builtin.so', '--compiler', p('cc'), '--out', o / 'hap-native-paths'), needs=('android-targets',), timeout=180)
+    g.node_tests('native-loader', [rt + 'native-loader-probe.test.mjs'], needs=('android-targets',), extra=lambda: {'DSH_TEST_NODE': str(node()), 'DSH_TEST_O0_PRELOAD': str(s / 'runtime/ohos/sim/preload.mjs'), 'DSH_TEST_NATIVE_PREFIX': str(o / 'targets/ohos-prefix'), 'DSH_TEST_NATIVE_ADDON': str(p('native_library_dir') / 'libkh_require_builtin.so'), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir'))})
     def plugin_hmr_env():
         return {**plugin_contract_env(), 'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(p('native_library_dir')),
                 'DSH_GO_OHOS_SIM_ADDONS': json.dumps([str(p('native_library_dir') / name)
-                    for name in ['libdsh_flock.so', 'libdsh_require_builtin.so']]),
+                    for name in ['libkh_flock.so', 'libkh_require_builtin.so']]),
                 'NARB_DISABLE_NATIVE_CACHE': '1'}
     for mode in ['sim', 'strict']:
         g.node_tests('plugin-installer-' + mode, [rt + 'plugin-installer.test.mjs'],
@@ -1400,7 +1400,7 @@ def main():
         g.node_tests('lifecycle-native-reader-' + mode, [rt + 'lifecycle-native-reader.test.mjs'],
                      mode=mode, imports=[rt + 'lifecycle-native-reader-instrument.mjs'],
                      needs=('prepared-inputs', 'native-publication-build', 'round-native-libraries'),
-                     extra=lambda: {'LD_PRELOAD': str(native() / 'libpublication-test-linked.so') + ':' + str(o / 'round-native/libdsh_host.so'),
+                     extra=lambda: {'LD_PRELOAD': str(native() / 'libpublication-test-linked.so') + ':' + str(o / 'round-native/libkh_host.so'),
                                     'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(o / 'round-native')}, timeout=30)
     for mode in ['marker', 'strict']:
         g.node_tests('publication-' + mode, [rt + n + '.test.mjs' for n in publication], mode=mode, needs=('native-publication-build', 'prepared-inputs'), extra=linked_env, timeout=240, host_links=True)
@@ -1591,7 +1591,7 @@ def main():
                  'app/test/speech/speech_out_test.dart', 'app/test/speech/voice_call_test.dart',
                  'app/test/settings/voice_settings_test.dart'],
           scope='Actual Flutter ordinary OH system TTS preview cancellation; finite loopback/RPC to actual ETS with explicit HMS/audio boundaries; Android/default data controls; no SDK/device or paid API claim')
-    # Only the app's own files: from app/ the analyzer can't resolve package:dsh_app in
+    # Only the app's own files: from app/ the analyzer can't resolve package:kh_app in
     # runtime/tests; `flutter test` above compiles those tests against the app.
     g.run('tts-preview-dart-analyze', lambda: g.flutter('analyze', '--no-pub', 'lib/speech/voice_speaker.dart'),
           cwd=g.flutter_source / 'app', env=g.flutter_env, needs=('flutter-input-identity',), timeout=180,
@@ -1708,7 +1708,7 @@ def main():
     # the files they need and would miss the rest of runtime/tests.
     shared = sorted('runtime/tests/' + f.name for f in (s / 'runtime/tests').glob('*.test.mjs'))
     for target, label in (('candidate', 'android'), ('ohos', 'ohos')):
-        g.run('shared-suite-' + label, lambda: g.node('--test', '--test-reporter=tap', *[s / f for f in shared]), env=lambda t=target: {'PNPM_BIN': str(p('pnpm_prefix') / 'node_modules/pnpm/bin/pnpm.mjs'), 'TZ': 'Asia/Shanghai', 'DSH_JOB_RING_BENCH': '1', 'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'DSH_PREFIX': str(o / ('targets/' + t + '-prefix')), 'DSH_TEST_PREFIX': str(o / ('targets/' + t + '-prefix'))}, needs=('android-targets', 'native-static-resources', 'pnpm-inputs'), timeout=600, tests=shared, scope='Every shared runtime test against the installed target on Linux')
+        g.run('shared-suite-' + label, lambda: g.node('--test', '--test-reporter=tap', *[s / f for f in shared]), env=lambda t=target: {'PNPM_BIN': str(p('pnpm_prefix') / 'node_modules/pnpm/bin/pnpm.mjs'), 'TZ': 'Europe/Paris', 'DSH_JOB_RING_BENCH': '1', 'OHOS_TYPESCRIPT_PREFIX': str(p('typescript_prefix')), 'DSH_PREFIX': str(o / ('targets/' + t + '-prefix')), 'DSH_TEST_PREFIX': str(o / ('targets/' + t + '-prefix'))}, needs=('android-targets', 'native-static-resources', 'pnpm-inputs'), timeout=600, tests=shared, scope='Every shared runtime test against the installed target on Linux')
         g.run('route-guard-' + label, lambda t=target: ['bash', s / 'runtime/tests/run-guard-tests.sh', o / ('targets/' + t + '-prefix'), '--port', free_port()], needs=('android-targets',), timeout=300, tests=['runtime/tests/run-guard-tests.sh'])
     g.run('direct-inventory', lambda: g.py('runtime/tests/test_direct_inventory.py', '-v'), needs=('tools',), tests=['runtime/tests/test_direct_inventory.py'])
     g.run('publication-kill', lambda: g.node(s / (rt + 'publication-kill.mjs'), '--node', node(), '--simulation', s / 'runtime/ohos/sim/preload.mjs', '--publication', s / 'runtime/ohos/publication', '--linked-lib', native() / 'libpublication-test-linked.so', '--prefix', prefix(), '--out', o / 'publication-kill.json'), needs=('native-publication-build', 'prepared-inputs'), timeout=300, scope='Real SIGKILL and restart with the current publication preload')

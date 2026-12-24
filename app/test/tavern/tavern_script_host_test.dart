@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_canvas_calls.dart';
-import 'package:dsh_app/tavern/tavern_interact.dart';
-import 'package:dsh_app/tavern/tavern_island_story.dart';
-import 'package:dsh_app/tavern/tavern_script_host.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/tavern_canvas_calls.dart';
+import 'package:kh_app/tavern/tavern_interact.dart';
+import 'package:kh_app/tavern/tavern_island_story.dart';
+import 'package:kh_app/tavern/tavern_script_host.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

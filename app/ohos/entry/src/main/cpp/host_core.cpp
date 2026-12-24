@@ -36,7 +36,7 @@ std::string NativeDirectory(const std::string& path) {
 #if defined(DSH_IOS_HOST)
   for (const char* name : {"DshFlock.framework/DshFlock", "DshRequireBuiltin.framework/DshRequireBuiltin"}) {
 #else
-  for (const char* name : {"libdsh_flock.so", "libdsh_require_builtin.so"}) {
+  for (const char* name : {"libkh_flock.so", "libkh_require_builtin.so"}) {
 #endif
     const auto expected = root + "/" + name;
     std::error_code error;
@@ -260,7 +260,7 @@ void Host::Start(HostOptions options, StartNode start_node, StopNode stop_node) 
   Require(!node_options || !node_options[0], "ERR_OHOS_HOST_NODE_OPTIONS", "NODE_OPTIONS must be absent or empty");
   options.runtime_root = Directory(options.runtime_root);
   options.guest_root = Directory(options.guest_root, "ERR_OHOS_HOST_LAYOUT");
-  options.dsh_home = Directory(options.dsh_home);
+  options.kh_home = Directory(options.kh_home);
   options.cache_dir = Directory(options.cache_dir);
   options.native_library_dir = NativeDirectory(options.native_library_dir);
   Require(Directory(options.linux_directory, "ERR_OHOS_LINUX_DIRECTORY") == options.linux_directory,
@@ -280,7 +280,7 @@ void Host::Start(HostOptions options, StartNode start_node, StopNode stop_node) 
     Require(Directory(path, "ERR_OHOS_HOST_LAYOUT") == path,
             "ERR_OHOS_HOST_LAYOUT", "Guest layout directories must not be redirected by symlinks");
   }
-  Require(options.dsh_home == expected_home && options.workspace_roots[0] == expected_workspace,
+  Require(options.kh_home == expected_home && options.workspace_roots[0] == expected_workspace,
           "ERR_OHOS_HOST_LAYOUT", "Home and workspace must match the trusted guest root");
   for (const auto& [key, value] : options.env) {
     Require(!key.empty() && key.find_first_of("=\0", 0, 2) == std::string::npos &&
@@ -340,7 +340,7 @@ void Host::Run(HostOptions options, StartNode start_node) {
     std::string roots;
     for (const auto& root : options.workspace_roots) { if (!roots.empty()) roots += ','; roots += Json(root); }
     const std::string mode = options.env.count("KH_PERMISSION_MODE") ? options.env.at("KH_PERMISSION_MODE") : "workspace-write";
-    const std::string profile = options.dsh_home + "/ohos-host.patch.json";
+    const std::string profile = options.kh_home + "/ohos-host.patch.json";
     const std::string safe_patch = options.safe_mode
         ? "{\"id\":\"hmr\",\"disabled\":true}," : "";
     WriteProfile(profile, "[" + safe_patch + "{\"id\":\"subprocess\",\"disabled\":true},{\"id\":\"sandbox\",\"disabled\":true},"
@@ -363,7 +363,7 @@ void Host::Run(HostOptions options, StartNode start_node) {
     {
       Environment environment;
       for (const auto& [key, value] : options.env) environment.Set(key, value);
-      environment.Set("KH_HOME", options.dsh_home);
+      environment.Set("KH_HOME", options.kh_home);
       environment.Set("HOME", options.guest_root + "/root");
       environment.Set("KH_AGENTS_HOME", options.guest_root + "/root/.agents");
       environment.Set("TMPDIR", temporary);
@@ -386,7 +386,7 @@ void Host::Run(HostOptions options, StartNode start_node) {
       pointers.push_back(nullptr);
       {
         Capture capture([this](const std::string& stream, std::string line) { Line(stream, std::move(line)); }, [this] {
-          // Covers stop between the cancellation check and dsh_node_start's
+          // Covers stop between the cancellation check and kh_node_start's
           // active flag. Once accepted, the runner remembers the request.
           std::lock_guard<std::mutex> lock(mutex_);
           if (stop_requested_ && !stop_delivered_) stop_delivered_ = stop_node_() != 0;

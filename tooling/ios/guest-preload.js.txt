@@ -1,6 +1,6 @@
 // Installed snapshot comes only from the iOS host, never an env/config override.
 if ((await import('node:worker_threads')).isMainThread) {
-  const guestSnapshot = JSON.parse(process._linkedBinding('dsh_ios_guest_config').read());
+  const guestSnapshot = JSON.parse(process._linkedBinding('kh_ios_guest_config').read());
   if (guestSnapshot?.suspended === true || guestSnapshot?.metadata?.state === 'suspended') {
     const { installSuspendedGuestOwner } = await import('../ios/guest/suspended.mjs');
     installSuspendedGuestOwner({ readMetadata: () => guestSnapshot.metadata });

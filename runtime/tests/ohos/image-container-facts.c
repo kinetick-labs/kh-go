@@ -67,7 +67,7 @@ static DshImageContainerFacts good(const char *name, const Buffer *b, DshImageFo
                                   unsigned meta, unsigned orient, unsigned count,
                                   unsigned space, unsigned subset, unsigned warnings) {
     DshImageContainerFacts f;
-    CHECK(dsh_image_scan_container(b->b, b->n, &f) == DSH_IMAGE_SCAN_OK);
+    CHECK(kh_image_scan_container(b->b, b->n, &f) == DSH_IMAGE_SCAN_OK);
     CHECK(f.format == format && f.complete == 1 && f.known == known);
     CHECK(f.width == 1 && f.height == 1 && f.sample_bits == bits);
     if (known & DSH_IMAGE_K_ALPHA) CHECK(f.alpha == alpha);
@@ -81,7 +81,7 @@ static DshImageContainerFacts good(const char *name, const Buffer *b, DshImageFo
 static void bad(const char *name, const Buffer *b, DshImageScanStatus expected) {
     DshImageContainerFacts f, zero;
     memset(&f, 0xa5, sizeof(f)); memset(&zero, 0, sizeof(zero));
-    CHECK(dsh_image_scan_container(b->b, b->n, &f) == expected);
+    CHECK(kh_image_scan_container(b->b, b->n, &f) == expected);
     CHECK(memcmp(&f, &zero, sizeof(f)) == 0);
     ++checks; printf("PASS %s (no partial facts)\n", name);
 }

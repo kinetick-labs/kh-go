@@ -7,17 +7,17 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/state/agent_backend_state.dart' show agentNewChatCwdProvider;
-import 'package:dsh_app/state/agent_known_state.dart';
-import 'package:dsh_app/state/hive_state.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/hive/hive_bits.dart';
-import 'package:dsh_app/ui/hive/hive_map.dart';
-import 'package:dsh_app/ui/hive/hive_page.dart';
-import 'package:dsh_app/ui/hive/hive_recipient.dart';
-import 'package:dsh_app/ui/hive/hive_timeline.dart';
-import 'package:dsh_app/ui/hive/room_page.dart';
-import 'package:dsh_app/ui/hive/second_look_sheet.dart';
+import 'package:kh_app/state/agent_backend_state.dart' show agentNewChatCwdProvider;
+import 'package:kh_app/state/agent_known_state.dart';
+import 'package:kh_app/state/hive_state.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/hive/hive_bits.dart';
+import 'package:kh_app/ui/hive/hive_map.dart';
+import 'package:kh_app/ui/hive/hive_page.dart';
+import 'package:kh_app/ui/hive/hive_recipient.dart';
+import 'package:kh_app/ui/hive/hive_timeline.dart';
+import 'package:kh_app/ui/hive/room_page.dart';
+import 'package:kh_app/ui/hive/second_look_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

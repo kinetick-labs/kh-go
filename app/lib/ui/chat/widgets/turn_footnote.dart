@@ -1,7 +1,7 @@
 // The quiet per-turn footnote (duration, steps, cost, tokens) that opens the
 // turn's trajectory.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';

@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/composer_quote.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/draft_store.dart';
-import 'package:dsh_app/state/drawer_view_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/image_snapshots.dart';
-import 'package:dsh_app/state/read_list_identity.dart';
-import 'package:dsh_app/state/session_deletion_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/composer_quote.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/draft_store.dart';
+import 'package:kh_app/state/drawer_view_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/image_snapshots.dart';
+import 'package:kh_app/state/read_list_identity.dart';
+import 'package:kh_app/state/session_deletion_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

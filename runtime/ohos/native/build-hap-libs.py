@@ -20,7 +20,7 @@ def plain_api(name):
 
 
 def renamed_api(name):
-    return name.startswith(('dsh_napi_', 'dsh_node_api_'))
+    return name.startswith(('kh_napi_', 'kh_node_api_'))
 
 
 class Elf:
@@ -73,22 +73,22 @@ def audit(libraries, sdk):
                         'plainApiImports': sum(map(plain_api, elf.strong)),
                         'renamedApiImports': sum(map(renamed_api, elf.strong))}
 
-    host, node = elves.get('libdsh_host.so'), elves.get('libnode.so')
+    host, node = elves.get('libkh_host.so'), elves.get('libnode.so')
     if host is None or node is None:
-        problems.append('The set needs libdsh_host.so and libnode.so')
+        problems.append('The set needs libkh_host.so and libnode.so')
     else:
         ark = provider('libace_napi.z.so')
         if 'libace_napi.z.so' not in host.needed or not {n for n in host.strong if plain_api(n)} <= ark.defined:
-            problems.append('libdsh_host.so plain N-API imports must resolve in libace_napi.z.so')
-        if not {'dsh_node_start', 'dsh_node_stop'} <= host.strong:
-            problems.append('libdsh_host.so must import the C ABI start/stop pair')
+            problems.append('libkh_host.so plain N-API imports must resolve in libace_napi.z.so')
+        if not {'kh_node_start', 'kh_node_stop'} <= host.strong:
+            problems.append('libkh_host.so must import the C ABI start/stop pair')
         for name, elf in elves.items():
             if elf is not host and any(map(plain_api, elf.strong)):
-                problems.append(f'{name} imports plain N-API, which only libdsh_host.so may do')
+                problems.append(f'{name} imports plain N-API, which only libkh_host.so may do')
             if elf is not node and any(map(renamed_api, elf.defined)):
                 problems.append(f'{name} defines renamed N-API, which only libnode.so may do')
             if elf is host and any(map(renamed_api, elf.strong)):
-                problems.append('libdsh_host.so imports renamed N-API')
+                problems.append('libkh_host.so imports renamed N-API')
             if elf is not node and any(map(renamed_api, elf.strong)) and 'libnode.so' not in elf.needed:
                 problems.append(f'{name} imports renamed N-API without depending on libnode.so')
             if any(plain_api(symbol) and symbol not in ADDON_ENTRY_POINTS for symbol in elf.defined):
@@ -149,16 +149,16 @@ def main():
                         f'--cxx-flag=-stdlib++-isystem{runtimes / "include/c++/v1"}', '--cxx-flag=-D__MUSL__=1',
                         f'--ld-flag=-L{runtimes / "lib"}', f'--ld-flag=--ld-path={sdk / "llvm/bin/ld.lld"}',
                         '--output', str(work / 'workspace-grants')], check=True)
-        shutil.copyfile(work / 'workspace-grants/libdsh_workspace_grants.so', output / 'libdsh_workspace_grants.so')
+        shutil.copyfile(work / 'workspace-grants/libkh_workspace_grants.so', output / 'libkh_workspace_grants.so')
     subprocess.run(['cmake', '-S', str(ROOT / 'app/ohos/entry/src/main/cpp'), '-B', str(work / 'host'), '-G', 'Ninja',
                     f'-DCMAKE_TOOLCHAIN_FILE={sdk / "build/cmake/ohos.toolchain.cmake"}', '-DOHOS_ARCH=arm64-v8a',
                     '-DCMAKE_BUILD_TYPE=Release', f'-DDSH_NODE_LIBRARY_DIR={output}', f'-DDSH_NODE_HEADERS={headers}',
                     f'-DCMAKE_READELF={sdk / "llvm/bin/llvm-readelf"}'], check=True)
     subprocess.run(['ninja', '-C', str(work / 'host')], check=True)
     prebuilt = 'node_modules/node-addon-require-builtin-openharmony-arm64/prebuilt/openharmony-arm64-napi-v9.node'
-    for built_file, name in [(work / 'flock/system.node', 'libdsh_flock.so'),
-                             (work / 'loader' / prebuilt, 'libdsh_require_builtin.so'),
-                             (work / 'host/libdsh_host.so', 'libdsh_host.so')]:
+    for built_file, name in [(work / 'flock/system.node', 'libkh_flock.so'),
+                             (work / 'loader' / prebuilt, 'libkh_require_builtin.so'),
+                             (work / 'host/libkh_host.so', 'libkh_host.so')]:
         shutil.copyfile(built_file, output / name)
         subprocess.run([str(strip), '--strip-unneeded', str(output / name)], check=True)
     if args.tinyemu_source:
@@ -169,8 +169,8 @@ def main():
                         f'-DDSH_NODE_HEADERS={headers}', f'-DDSH_NODE_LIBRARY={output / "libnode.so"}',
                         f'-DDSH_NODE_RENAME_HEADER={rename}', f'-DDSH_OH_SDK_NATIVE={sdk}'], check=True)
         subprocess.run(['ninja', '-C', str(work / 'linux')], check=True)
-        shutil.copyfile(work / 'linux/generated-linux/libdsh_linux.so', output / 'libdsh_linux.so')
-        subprocess.run([str(strip), '--strip-unneeded', str(output / 'libdsh_linux.so')], check=True)
+        shutil.copyfile(work / 'linux/generated-linux/libkh_linux.so', output / 'libkh_linux.so')
+        subprocess.run([str(strip), '--strip-unneeded', str(output / 'libkh_linux.so')], check=True)
     if args.sqlite_amalgamation:
         subprocess.run([sys.executable, '-B', str(HERE / 'build-sqlite.py'), '--sdk-native', str(sdk),
                         '--amalgamation', str(args.sqlite_amalgamation.resolve()),

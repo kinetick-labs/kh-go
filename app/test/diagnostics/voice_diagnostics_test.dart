@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:dsh_app/diagnostics/diagnostics_bundle.dart';
-import 'package:dsh_app/diagnostics/diagnostics_channel.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/voice_settings.dart';
+import 'package:kh_app/diagnostics/diagnostics_bundle.dart';
+import 'package:kh_app/diagnostics/diagnostics_channel.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/voice_settings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +21,7 @@ void main() {
             'at': i,
             'source': 'flutter',
             'errorType': 'StateError',
-            'stack': 'package:dsh_app/main.dart:1:2\nPRIVATE_TOKEN',
+            'stack': 'package:kh_app/main.dart:1:2\nPRIVATE_TOKEN',
             'message': 'PRIVATE_CHAT',
           },
       ],

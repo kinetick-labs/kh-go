@@ -18,7 +18,7 @@
 | 许可 | MIT：作者授权本项目按 MIT 许可使用 |
 | 用途 | 手机操控：无障碍读屏与操作、控制浮层，以及「不打扰模式」的特权虚拟屏 |
 
-上游路径前缀为 `android/app/src/main/kotlin/app/xiangyue/phase/`；本仓库路径前缀为 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/`。
+上游路径前缀为 `android/app/src/main/kotlin/app/xiangyue/phase/`；本仓库路径前缀为 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/phone/`。
 
 | 本仓库文件 | 上游来源 |
 |---|---|
@@ -96,8 +96,8 @@ used under the MIT License with the author's permission.
 | `app/lib/ui/features/schedule_editor/cron.dart` | `@deepseek-ai/dsh-client-ui-schedule`（`task-cron.js`） | 定时任务的 cron 解析与中文描述 |
 | `app/lib/ui/engine_settings/namespace_copy.dart` | 官方设置页（`dsh-client-ui-settings-*`、`dsh-client-ui-chat`、`dsh-client-ui-conversation` 等）与各包 README 的中文文案 | 引擎设置项的中文文案 |
 | `app/lib/ui/common/think_glyph.dart` | `@deepseek-ai/dsh-web-frontend`（`IconThinkOutline`） | 思考图标轮廓 |
-| `packages/dsh_client/lib/src/binary_response.dart` | `@deepseek-ai/dsh-client-connection`（`parseBinaryResponse`） | 二进制结果解码 |
-| `packages/dsh_client/lib/src/deliverables.dart` | `@deepseek-ai/dsh-client-ui-deliverables`（`isPresentedData`、`isPresentedFile`、`presentedForClosing`） | 交付文件校验与按轮选取 |
+| `packages/kh_client/lib/src/binary_response.dart` | `@deepseek-ai/dsh-client-connection`（`parseBinaryResponse`） | 二进制结果解码 |
+| `packages/kh_client/lib/src/deliverables.dart` | `@deepseek-ai/dsh-client-ui-deliverables`（`isPresentedData`、`isPresentedFile`、`presentedForClosing`） | 交付文件校验与按轮选取 |
 | `runtime/patches/route-guard.diff` | `dsh-host-webserver` | 运行时构建时打到 DSH 上的补丁 |
 | `runtime/bridge/dsh-go-bridge/PRESET-NOTICE.txt`、`cordis.patch.yml`（shared rows） | `@deepseek-ai/dsh-web-app@0.2.2-rc.1` 的 `presets/standard.patch.yml` | 标准工具集预置的 NOTICE 与拷贝来源 |
 
@@ -116,11 +116,11 @@ used under the MIT License with the author's permission.
 
 | 本仓库文件 | 上游来源 |
 |---|---|
-| `app/lib/ui/chat/dsh_ui/dsh_ui_model.dart` | `ds-bot/src/shared/views.js`（`normalizeView`、校验与上限、`viewSummary`） |
-| `app/lib/ui/chat/dsh_ui/dsh_ui_reply.dart` | `ds-bot/src/shared/views.js`（`validateOptions`） |
-| `app/lib/ui/chat/dsh_ui/dsh_ui_chart.dart` | `ds-bot/src/client/widget-chart.js`（`niceTicks`、数值轴、提示框） |
-| `app/test/chat/dsh_ui/dsh_ui_model_test.dart` | `ds-bot/test/views.test.js` 的用例 |
-| `packages/dsh_client/lib/src/dsbot_api.dart` | `src/client/inks.js`（配色表）、`src/client/characters.js`（`fnv1a`、`defaultColor`） |
+| `app/lib/ui/chat/kh_ui/kh_ui_model.dart` | `ds-bot/src/shared/views.js`（`normalizeView`、校验与上限、`viewSummary`） |
+| `app/lib/ui/chat/kh_ui/kh_ui_reply.dart` | `ds-bot/src/shared/views.js`（`validateOptions`） |
+| `app/lib/ui/chat/kh_ui/kh_ui_chart.dart` | `ds-bot/src/client/widget-chart.js`（`niceTicks`、数值轴、提示框） |
+| `app/test/chat/kh_ui/kh_ui_model_test.dart` | `ds-bot/test/views.test.js` 的用例 |
+| `packages/kh_client/lib/src/dsbot_api.dart` | `src/client/inks.js`（配色表）、`src/client/characters.js`（`fnv1a`、`defaultColor`） |
 | `app/android/.../runtime/GuestSetup.kt` | `ds-bot/src/host/tools.js`、`prompt.js`（`show_view` 说明与提示规则） |
 | `app/lib/ui/bots/bot_mention.dart` | `ds-bot/src/shared/mentions.js`（「所有人」与地址判定等提及规则） |
 
@@ -132,12 +132,12 @@ DS Bot 的 NOTICE 原文附在文末。
 |---|---|
 | 项目 | ds-harness-remote，https://github.com/liguobao/ds-harness-remote |
 | 版权人 | Copyright (c) 2026 KH Go Remote contributors |
-| 许可 | MIT（全文另见 `packages/dsh_remote/LICENSE-ds-harness-remote`） |
+| 许可 | MIT（全文另见 `packages/kh_remote/LICENSE-ds-harness-remote`） |
 | 用途 | 远程连接：协议、分帧、校验、加密信道、直连（WebRTC）与连接逻辑 |
 | 对应上游版本 | `7e387df`（Host 插件 0.6.0）；工作区上传协议参考 `479b94341c0d0de63846f21d0fcca26997d158d1`（Host 插件 0.6.2）；Control 协议、lease 与恢复行为对齐 `77604776fbbc626caa9f95850bb3d5a3fd1248ba`（2026-11-22 main），Dart 移植保留本地 RPC 不重放语义 |
 | 路由及传输增量 | `7487b22b1412ff49baa55489b19bf40c1897e850`，按 Dart 客户端调用和回退语义适配；网关发现、只读重取、二进制分块及消息协商的上游样本见下表 |
 
-路径均相对 `packages/dsh_remote/`：
+路径均相对 `packages/kh_remote/`：
 
 | 本仓库文件 | 上游来源 |
 |---|---|
@@ -171,7 +171,7 @@ DS Bot 的 NOTICE 原文附在文末。
 | 许可 | MIT（只用代码；`LICENSE-MODEL.md` 管的模型文件 `Magnet.mfxl`、`VoicePosition.mfxl` 和 Pro 内容都没有用） |
 | 用途 | 界面特效：思考光球、边框流光、语音辉光、语音光环、机器人头像等，从作者的 TypeScript / Swift / Metal 源码翻译成 Dart、Flutter 着色器和 Kotlin；手机操控时屏幕边缘的色带取自 Distortion waves（`packages/distortion-waves`）着色器里留在屏幕边缘的那部分颜色（rim）和 `WaveRim.lumps`，叠加的贴边亮线、外晕和绕圈光束取自 Border beam（`packages/border-beam`）的 stroke、bloom 和 rotate |
 
-本仓库位置：`app/lib/ui/fx/`（每个文件第一行注明出处）及其 `app/shaders/fx/` 下的着色器；手机操控的边缘色带在 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/a11y/EdgeBeam.kt`、`EdgeBeamModel.kt`，悬浮条（灵动岛）边上的光束在同目录的 `OverlayLook.kt`（同样在文件第一行注明出处）。
+本仓库位置：`app/lib/ui/fx/`（每个文件第一行注明出处）及其 `app/shaders/fx/` 下的着色器；手机操控的边缘色带在 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/phone/a11y/EdgeBeam.kt`、`EdgeBeamModel.kt`，悬浮条（灵动岛）边上的光束在同目录的 `OverlayLook.kt`（同样在文件第一行注明出处）。
 
 金属质感的着色器 `app/shaders/fx/metal_liquid.frag` 是 metal-fx 用的 Paper Shaders `liquidMetal`（Apache-2.0，Paper Design, Inc.，`@paper-design/shaders` 0.0.80）的 GLSL 翻译，按 metal-fx 的 NOTICE 原文保留：
 
@@ -196,7 +196,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 版权人 | Copyright (c) 2026 qiannianhuanxiang |
 | 许可 | MIT |
 | 用途 | 不打扰模式特权进程的 `app_process` 入口 |
-| 文件 | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayEntry.kt` |
+| 文件 | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/phone/background/PrivilegedDisplayEntry.kt` |
 
 ### DSH-better-sidebar（MIT）
 
@@ -228,9 +228,9 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 版权 | SillyTavern 项目及其贡献者（上游 LICENSE 只有 AGPL-3.0 正文，没有单独的版权行；贡献者见上游仓库的提交记录） |
 | 用途 | 酒馆引擎照 SillyTavern 的行为移植或改写：提示词组装、世界书、宏、斜杠命令、正则、角色卡与聊天文件的读写、人设 |
 | 来源文件 | `public/script.js`；`public/scripts/` 下的 `PromptManager.js`、`openai.js`、`personas.js`、`world-info.js`、`macros.js`、`slash-commands.js`、`bookmarks.js`；`src/character-card-parser.js`、`src/prompt-converters.js`、`src/endpoints/characters.js`、`src/endpoints/chats.js`、`src/endpoints/backends/chat-completions.js` |
-| 文件 | `packages/dsh_tavern/lib/src/` 下文件头写明 SillyTavern 来源和提交的文件 |
+| 文件 | `packages/kh_tavern/lib/src/` 下文件头写明 SillyTavern 来源和提交的文件 |
 
-酒馆引擎里另有几处移植，许可写在各自的文件头或同目录的许可文件里：Fuse.js 7.1.0（Apache-2.0，`packages/dsh_tavern/lib/src/slash/FUSE-LICENSE.txt`）、json-logic-js（MIT，`packages/dsh_tavern/lib/src/state/JSONLOGIC-LICENSE.txt`）、Unicode 16.0.0 数据（Unicode 许可，`packages/dsh_tavern/lib/src/slash/UNICODE-NAME-LICENSE.txt`）、seedrandom 3.0.5（MIT，David Bau，许可原文在 `packages/dsh_tavern/lib/src/macros/macro_engine.dart`）、Handlebars 4.7.9 与 Moment 2.30.1 的有限行为（各自文件头注明）。
+酒馆引擎里另有几处移植，许可写在各自的文件头或同目录的许可文件里：Fuse.js 7.1.0（Apache-2.0，`packages/kh_tavern/lib/src/slash/FUSE-LICENSE.txt`）、json-logic-js（MIT，`packages/kh_tavern/lib/src/state/JSONLOGIC-LICENSE.txt`）、Unicode 16.0.0 数据（Unicode 许可，`packages/kh_tavern/lib/src/slash/UNICODE-NAME-LICENSE.txt`）、seedrandom 3.0.5（MIT，David Bau，许可原文在 `packages/kh_tavern/lib/src/macros/macro_engine.dart`）、Handlebars 4.7.9 与 Moment 2.30.1 的有限行为（各自文件头注明）。
 
 ## 二、素材
 
@@ -244,7 +244,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | 用途 | 界面图标字体的字形；少数图标按它的网格与轮廓补画 |
 
 - `app/tool/icons/phosphor/`：图标源文件与 LICENSE
-- `app/assets/fonts/DshIcons.ttf`、`app/lib/ui/theme/dsh_glyphs.dart`：由 `app/tool/make_icon_font.py` 生成
+- `app/assets/fonts/DshIcons.ttf`、`app/lib/ui/theme/kh_glyphs.dart`：由 `app/tool/make_icon_font.py` 生成
 - `app/android/.../phone/a11y/ControlOverlay.kt`：收起键的路径取自 `arrows-in-simple`
 
 ### Material Icons（Apache-2.0）
@@ -419,7 +419,7 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | screen_retriever、menu_base（上两者的依赖） | 0.2.2、0.1.1 | MIT | Copyright (c) 2022 LiJianying | 窗口落在哪块屏幕上；托盘菜单模型 |
 | shortid（pub 包，menu_base 的依赖） | 0.1.2 | BSD-3-Clause | Copyright (c) 2018, 0xff00ff | 托盘菜单项的编号 |
 | Node.js（Windows 桌面版随包的 `data/node/node.exe`，由 tooling/build-desktop.ps1 从 nodejs.org 下载并核对 SHA-256） | 22 LTS（版本与哈希固定在脚本里） | MIT 及其捆绑组件的许可 | Node.js contributors | 桌面版的主机（`runtime/agent-host`）用它运行 |
-| Microsoft Visual C++ Redistributable（Windows 桌面版 Profile/Release 随包的 VC143 CRT DLL：`msvcp140*.dll`、`vcruntime140*.dll`、`concrt140.dll`，由 `app/windows/CMakeLists.txt` 通过 CMake `InstallRequiredSystemLibraries` 从构建机 Visual Studio Redist 目录收集） | 随构建机 MSVC v143 工具集（VS 2022） | [Microsoft Visual Studio 可再分发代码条款](https://learn.microsoft.com/visualstudio/releases/2022/redistribution)（Microsoft 免费分发的运行时二进制，非开源） | Microsoft Corporation | 桌面版 `dsh_go.exe` 与各 Windows 原生插件 DLL 的 C++ 运行时，免预装 VC++ Redistributable |
+| Microsoft Visual C++ Redistributable（Windows 桌面版 Profile/Release 随包的 VC143 CRT DLL：`msvcp140*.dll`、`vcruntime140*.dll`、`concrt140.dll`，由 `app/windows/CMakeLists.txt` 通过 CMake `InstallRequiredSystemLibraries` 从构建机 Visual Studio Redist 目录收集） | 随构建机 MSVC v143 工具集（VS 2022） | [Microsoft Visual Studio 可再分发代码条款](https://learn.microsoft.com/visualstudio/releases/2022/redistribution)（Microsoft 免费分发的运行时二进制，非开源） | Microsoft Corporation | 桌面版 `kh_go.exe` 与各 Windows 原生插件 DLL 的 C++ 运行时，免预装 VC++ Redistributable |
 
 ### tawcroot（tawc，MIT）
 

@@ -237,7 +237,7 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertIn("tawcroot launch option will be unavailable", result.stderr)
         self.assertEqual(len(self.calls()), 1)
 
-    def test_release_needs_libdsh_pty_and_debug_goes_on_without_it(self):
+    def test_release_needs_libkh_pty_and_debug_goes_on_without_it(self):
         self.make_bundle("arm64", 2)
         self.env["ROOT_PTY_EXIT"] = "1"
         self.assert_blocked(self.run_script("--release", "-f", "arm64"), "libdsh-pty.so did not build")

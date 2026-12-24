@@ -60,10 +60,10 @@ def main():
         native.mkdir()
         common = [args.cxx, '-std=c++17', '-pthread', '-shared', '-fPIC', '-Wall', '-Wextra', '-Werror']
         commands = [
-            ('host', common + [SOURCE / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', native / 'libdsh_host.so']),
-            ('consumer', common + ['-I', args.node_headers, SOURCE / 'runtime/ohos/process/files/addon.cc', '-ldl', '-o', native / 'libdsh_workspace_grants.so']),
+            ('host', common + [SOURCE / 'app/ohos/entry/src/main/cpp/workspace_grants.cpp', '-o', native / 'libkh_host.so']),
+            ('consumer', common + ['-I', args.node_headers, SOURCE / 'runtime/ohos/process/files/addon.cc', '-ldl', '-o', native / 'libkh_workspace_grants.so']),
             ('publisher', common + ['-I', args.node_headers, HERE / 'workspace-grants-addon.cc', '-L', native,
-                                   '-ldsh_host', '-Wl,-rpath,' + str(native), '-o', native / 'workspace-publisher.node']),
+                                   '-lkh_host', '-Wl,-rpath,' + str(native), '-o', native / 'workspace-publisher.node']),
         ]
         for name, command in commands:
             argv = list(map(str, command))
@@ -75,15 +75,15 @@ def main():
             builds.append(dict(name=name, argv=argv, exitCode=result.returncode, seconds=time.monotonic() - started))
             write_json(output / 'BUILD.json', builds)
             result.check_returncode()
-        for name in ('libdsh_flock.so', 'libdsh_require_builtin.so'):
+        for name in ('libkh_flock.so', 'libkh_require_builtin.so'):
             shutil.copy2(args.round_native_directory / name, native / name)
     native_sources = ['app/ohos/entry/src/main/cpp/' + name for name in
                       ('workspace_grants.cpp', 'workspace_grants.h', 'workspace_grants_abi.h', 'workspace_fids.h', 'workspace_fids_abi.h')]
     native_sources += ['runtime/ohos/process/files/addon.cc', 'runtime/tests/ohos/workspace-grants-addon.cc']
     inputs = {'source': str(SOURCE), 'payloadManifest': record(manifest), 'productFiles': identities,
               'nativeSources': [record(SOURCE / name) for name in native_sources],
-              'libraries': [record(native / name) for name in ('libdsh_host.so', 'libdsh_workspace_grants.so',
-                            'workspace-publisher.node', 'libdsh_flock.so', 'libdsh_require_builtin.so')],
+              'libraries': [record(native / name) for name in ('libkh_host.so', 'libkh_workspace_grants.so',
+                            'workspace-publisher.node', 'libkh_flock.so', 'libkh_require_builtin.so')],
               'publication': record(args.publication_fixture), 'node': record(args.node),
               'fixtures': [record(HERE / name) for name in ('workspace-authority-entry.py', 'workspace-authority-entry.mjs',
                            'workspace-authority-instrumentation.mjs', 'workspace-authority-owner-probe.mjs',
@@ -103,7 +103,7 @@ def main():
                           result=str(destination / 'REPORT.json'))
             write_json(destination / 'CONFIG.json', config)
             env = {'PATH': '/usr/bin:/bin', 'HOME': str(destination / 'home'), 'TMPDIR': str(destination / 'tmp'),
-                   'LANG': 'C.UTF-8', 'LD_PRELOAD': str(native / 'libdsh_host.so') + ':' + str(args.publication_fixture.resolve()),
+                   'LANG': 'C.UTF-8', 'LD_PRELOAD': str(native / 'libkh_host.so') + ':' + str(args.publication_fixture.resolve()),
                    'DSH_HOME': str(destination / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
                    'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(native), 'DSH_GO_OHOS_LINUX_DIRECTORY': str(destination / 'linux-tools'),
                    'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'OHOS_932_CONFIG': str(destination / 'CONFIG.json'),

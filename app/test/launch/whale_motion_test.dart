@@ -3,7 +3,7 @@
 
 import 'dart:ui';
 
-import 'package:dsh_app/launch/whale_motion.dart';
+import 'package:kh_app/launch/whale_motion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

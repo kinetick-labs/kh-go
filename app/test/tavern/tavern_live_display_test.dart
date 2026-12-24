@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/ui/tavern/tavern_live_display.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/ui/tavern/tavern_live_display.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A display pass that hides a status block, answering when [answer]ed.

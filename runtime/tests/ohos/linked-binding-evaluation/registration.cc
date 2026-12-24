@@ -37,7 +37,7 @@ napi_value RegisterModern(napi_env env, napi_callback_info info) {
     return nullptr;
   }
   const char* name = nullptr;
-  for (const char* allowed : {"dsh_m6_main", "dsh_m6_late", "dsh_m6_worker", "dsh_ohos_publication"}) {
+  for (const char* allowed : {"kh_m6_main", "kh_m6_late", "kh_m6_worker", "kh_ohos_publication"}) {
     if (std::strcmp(input, allowed) == 0) name = allowed;
   }
   if (name == nullptr) {
@@ -54,7 +54,7 @@ napi_value RegisterModern(napi_env env, napi_callback_info info) {
   // Names above are static literals and callbacks remain loaded for env lifetime.
   // No deprecated registration path is called by this experiment's modern API.
   node::AddLinkedBinding(current, name,
-      std::strcmp(name, "dsh_ohos_publication") == 0 ? Initialize : ExperimentalLinkedInitialize,
+      std::strcmp(name, "kh_ohos_publication") == 0 ? Initialize : ExperimentalLinkedInitialize,
       8);
   napi_value result;
   napi_get_undefined(env, &result);
@@ -64,7 +64,7 @@ napi_value RegisterModern(napi_env env, napi_callback_info info) {
 napi_module late_legacy = {
   NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
   "runtime/tests/ohos/linked-binding-evaluation/registration.cc",
-  ExperimentalLinkedInitialize, "dsh_m6_legacy_late", nullptr,
+  ExperimentalLinkedInitialize, "kh_m6_legacy_late", nullptr,
   {nullptr, nullptr, nullptr, nullptr}
 };
 
@@ -86,4 +86,4 @@ napi_value Bootstrap(napi_env env, napi_value exports) {
 }
 }  // namespace
 
-NAPI_MODULE(dsh_m6_registration_experiment, Bootstrap)
+NAPI_MODULE(kh_m6_registration_experiment, Bootstrap)

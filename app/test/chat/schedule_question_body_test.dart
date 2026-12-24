@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/widgets/question_card.dart';
-import 'package:dsh_app/ui/chat/widgets/schedule_question_body.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/widgets/question_card.dart';
+import 'package:kh_app/ui/chat/widgets/schedule_question_body.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

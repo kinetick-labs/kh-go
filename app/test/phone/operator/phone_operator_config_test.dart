@@ -1,6 +1,6 @@
-import 'package:dsh_app/phone/operator/phone_operator_config.dart';
-import 'package:dsh_app/phone/operator/phone_operator_model.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/phone/operator/phone_operator_config.dart';
+import 'package:kh_app/phone/operator/phone_operator_model.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _model = ModelInfo(provider: 'local-route', id: 'configured-model', name: 'Configured model');

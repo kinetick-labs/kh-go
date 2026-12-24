@@ -93,7 +93,7 @@ def main():
         run('compile-monitor-' + str(mode), [args.cc, '-std=c11', '-O2', '-fPIC', '-D_GNU_SOURCE',
             '-DNAPI_VERSION=8', '-DMAX_XLEN=64', '-DFAULT_MODE=' + str(mode), '-Wall', '-Wextra', '-Werror',
             '-I', args.node_headers.resolve(), '-I', built / 'tinyemu-2019-12-21', '-c', HERE / 'monitor.c', '-o', monitor]).check_returncode()
-        library = folder / 'libdsh_linux.so'; libraries[mode] = library
+        library = folder / 'libkh_linux.so'; libraries[mode] = library
         wraps = ['exit', 'abort', '__assert_fail', 'mallocz', 'phys_mem_map_init', 'riscv_cpu_init',
                  'pthread_join', 'madvise', 'fclose', 'napi_create_async_work', 'napi_set_named_property']
         run('link-monitor-' + str(mode), [args.cc, '-shared', '-Wl,-z,nodelete',

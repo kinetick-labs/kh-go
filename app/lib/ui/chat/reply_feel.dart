@@ -2,7 +2,7 @@
 // its tools starting and coming back, the turn ending. DSH's chat and an
 // external agent's feel the same.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../feel/feel.dart';
 import '../../notify/chat_alerts.dart' show AlertKind;

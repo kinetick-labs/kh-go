@@ -8,7 +8,7 @@
 |---|---|
 | 媒体插件源码与测试 | `runtime/media/dsh-media/`（`src/header.js`, `src/config.js`, `test/header.test.js`） |
 | 参数头解析与共享测试向量 | `app/lib/media/generate_header.dart`、`app/test/media/fixtures/header_grammar_v1.json` |
-| 状态、目录与展示元数据 | `packages/dsh_client/lib/src/media_meta.dart`、`app/lib/state/media_{generation,catalog,settings}.dart` |
+| 状态、目录与展示元数据 | `packages/kh_client/lib/src/media_meta.dart`、`app/lib/state/media_{generation,catalog,settings}.dart` |
 | 生成入口、媒体卡与作品库 UI | `app/lib/ui/chat/media/`（`generate_mode.dart`, `generate_sheet.dart`, `media_card.dart`, `media_grid.dart`, `media_viewer.dart`）、`app/lib/ui/settings/media_settings_page.dart` |
 
 ## 1. 架构与核心不变量
@@ -37,14 +37,14 @@ App 与插件 `src/header.js` 严格对齐共享测试向量 `app/test/media/fix
 
 ## 3. 元数据、配置与展示协议
 
-- **目录与结果协议**：目录采用 `dsh-go/media/catalog` v1；工具 `output.presentationMeta` 写入冻结的 `dsh-go/media` v1，由 `packages/dsh_client/lib/src/media_meta.dart` 解析渲染 `MediaCard`（与回复内同路径 Markdown 图片去重）。
+- **目录与结果协议**：目录采用 `dsh-go/media/catalog` v1；工具 `output.presentationMeta` 写入冻结的 `dsh-go/media` v1，由 `packages/kh_client/lib/src/media_meta.dart` 解析渲染 `MediaCard`（与回复内同路径 Markdown 图片去重）。
 - **默认值与设置页**：`value.defaults` 区分 `imageServiceId/imageModelId` 与 `videoServiceId/videoModelId`（旧 `serviceId/modelId` 仅作回落）；设置页按默认模型、服务列表、密钥（只写不读）与费用保护分组呈现。
 - **视频播放与缓存**：App 端按编码判断原生播放能力（不可播回退外部应用）；远程作品缓存与产物缓存隔离（LRU 封顶，单视频上限 300 MiB）。
 
 ## 最小验证命令
 
 ```bash
-(cd packages/dsh_client && dart test test/media_meta_test.dart)
+(cd packages/kh_client && dart test test/media_meta_test.dart)
 (cd app && flutter test test/media/)
-(cd runtime/media/dsh-media && TZ=Asia/Shanghai node --test test/header.test.js)
+(cd runtime/media/dsh-media && TZ=Europe/Paris node --test test/header.test.js)
 ```

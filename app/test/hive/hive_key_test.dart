@@ -1,12 +1,12 @@
 // The key in the chat's header: when there is a hive to go to, where it leads, what it marks.
-import 'package:dsh_app/state/agent_backend_state.dart';
-import 'package:dsh_app/state/hive_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/hive/hive_entry.dart';
-import 'package:dsh_app/ui/hive/hive_key.dart';
-import 'package:dsh_app/ui/hive/hive_page.dart';
-import 'package:dsh_app/ui/hive/room_page.dart';
+import 'package:kh_app/state/agent_backend_state.dart';
+import 'package:kh_app/state/hive_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/hive/hive_entry.dart';
+import 'package:kh_app/ui/hive/hive_key.dart';
+import 'package:kh_app/ui/hive/hive_page.dart';
+import 'package:kh_app/ui/hive/room_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -2,12 +2,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/tavern/tavern_canvas.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/tavern/tavern_settings.dart';
-import 'package:dsh_app/ui/plugins/islands/island_platform.dart';
-import 'package:dsh_app/ui/tavern/tavern_canvas_view.dart';
+import 'package:kh_app/tavern/tavern_canvas.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/tavern/tavern_settings.dart';
+import 'package:kh_app/ui/plugins/islands/island_platform.dart';
+import 'package:kh_app/ui/tavern/tavern_canvas_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

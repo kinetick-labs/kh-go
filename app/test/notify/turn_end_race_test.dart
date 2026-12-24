@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/notify_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/notify_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

@@ -1,9 +1,9 @@
-import 'package:dsh_app/ui/common/edge_fade.dart';
-import 'package:dsh_app/ui/common/scroll_edge_fade.dart';
-import 'package:dsh_app/ui/common/status_chip.dart';
-import 'package:dsh_app/ui/theme/backdrop_frame.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/wallpaper/clip_texture.dart';
+import 'package:kh_app/ui/common/edge_fade.dart';
+import 'package:kh_app/ui/common/scroll_edge_fade.dart';
+import 'package:kh_app/ui/common/status_chip.dart';
+import 'package:kh_app/ui/theme/backdrop_frame.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/wallpaper/clip_texture.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

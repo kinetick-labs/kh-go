@@ -11,19 +11,19 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/plugins/seams/seams.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/plugins/islands/islands.dart';
-import 'package:dsh_app/ui/plugins/native/chat_plugins_sheet.dart';
-import 'package:dsh_app/ui/plugins/native/composer_capsules.dart';
-import 'package:dsh_app/ui/plugins/native/native_composer_bar.dart';
-import 'package:dsh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
-import 'package:dsh_app/ui/plugins/view/plugin_view.dart';
-import 'package:dsh_app/ui/theme/glass.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_app/ui_config/ui_config.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/seams/seams.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/plugins/islands/islands.dart';
+import 'package:kh_app/ui/plugins/native/chat_plugins_sheet.dart';
+import 'package:kh_app/ui/plugins/native/composer_capsules.dart';
+import 'package:kh_app/ui/plugins/native/native_composer_bar.dart';
+import 'package:kh_app/ui/plugins/seats/seat_links.dart' show seatWebOpenerProvider;
+import 'package:kh_app/ui/plugins/view/plugin_view.dart';
+import 'package:kh_app/ui/theme/glass.dart';
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_app/ui_config/ui_config.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

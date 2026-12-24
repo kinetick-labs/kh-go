@@ -4,7 +4,7 @@
 
 import 'dart:io';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

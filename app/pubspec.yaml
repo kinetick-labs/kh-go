@@ -1,4 +1,4 @@
-name: dsh_app
+name: kh_app
 description: "KH Go — a telemetry-free DeepSeek Harness client for your phone"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -54,14 +54,14 @@ dependencies:
   re_highlight: ^0.0.3
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
-  dsh_client:
-    path: ../packages/dsh_client
-  dsh_remote:
-    path: ../packages/dsh_remote
-  dsh_tavern:
-    path: ../packages/dsh_tavern
+  kh_client:
+    path: ../packages/kh_client
+  kh_remote:
+    path: ../packages/kh_remote
+  kh_tavern:
+    path: ../packages/kh_tavern
   # Files only: what the app installs on a computer to run agents there.
-  dsh_agent_host:
+  kh_agent_host:
     path: ../runtime/agent-host
   share_plus: ^13.3.1
   # dartssh2 4.1.0 with post-auth SSH compression; provenance is in the package.
@@ -80,7 +80,7 @@ dependencies:
   sherpa_onnx_android_x86: 1.13.4
   sherpa_onnx_android_x86_64: 1.13.4
   # AES-256-GCM for hosted conversation links (lib/share_hosted), the pure-Dart
-  # implementation packages/dsh_remote already uses. Apache-2.0.
+  # implementation packages/kh_remote already uses. Apache-2.0.
   cryptography: ^2.9.0
   # IANA rules for automation run-time previews (next runs in any time zone).
   timezone: ^0.11.2
@@ -96,7 +96,7 @@ dependencies:
   html: ^0.15.6
   pointycastle: ^4.0.0
   # WebRTC DataChannel for DSH Remote's direct (P2P / TURN) path; the transport
-  # logic lives in packages/dsh_remote. MIT, bundles libwebrtc (BSD-3).
+  # logic lives in packages/kh_remote. MIT, bundles libwebrtc (BSD-3).
   flutter_webrtc: ^1.6.3
   archive: ^4.6.0
   # Full image decoding in the pet importer's background isolate. MIT.

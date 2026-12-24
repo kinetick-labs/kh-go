@@ -2,7 +2,7 @@
 // the quiet tags after a channel's name, the official sign-in's dot and word,
 // a channel's one-line summary, and what an agent runs on in a few words.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';

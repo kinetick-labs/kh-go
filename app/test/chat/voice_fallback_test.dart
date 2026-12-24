@@ -1,6 +1,6 @@
-import 'package:dsh_app/ui/chat/voice/voice_bridge.dart';
-import 'package:dsh_app/ui/chat/voice/voice_controller.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/chat/voice/voice_bridge.dart';
+import 'package:kh_app/ui/chat/voice/voice_controller.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

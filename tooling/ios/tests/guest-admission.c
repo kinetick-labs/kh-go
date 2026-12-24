@@ -9,8 +9,8 @@
 #include <string.h>
 #include <unistd.h>
 
-static struct dsh_path_span span(const char *path) {
-  return (struct dsh_path_span){path, strlen(path)};
+static struct kh_path_span span(const char *path) {
+  return (struct kh_path_span){path, strlen(path)};
 }
 
 #ifdef TEST_DARWIN
@@ -61,7 +61,7 @@ static char *admission_realpath(const char *path, char *resolved) {
   strcpy(resolved, path);
   return resolved;
 }
-dsh_root *dsh_root_new_workspace(int fd, bool readonly) {
+kh_root *kh_root_new_workspace(int fd, bool readonly) {
   assert(fd == 17);
   root_calls++;
   root_readonly = readonly;
@@ -69,7 +69,7 @@ dsh_root *dsh_root_new_workspace(int fd, bool readonly) {
     errno = root_error;
     return NULL;
   }
-  return (dsh_root *)&root_sentinel;
+  return (kh_root *)&root_sentinel;
 }
 #define open admission_open
 #define close admission_close
@@ -86,18 +86,18 @@ static void reset(void) {
   open_error = path_error = root_error = 0;
   path_changed = root_readonly = false;
 }
-static dsh_root *admit(bool readonly) {
-  struct dsh_path_span protected = span("/private/var/mobile/Containers/Data/Application/test/state");
-  return dsh_admit_workspace(span(workspace), &protected, 1, readonly);
+static kh_root *admit(bool readonly) {
+  struct kh_path_span protected = span("/private/var/mobile/Containers/Data/Application/test/state");
+  return kh_admit_workspace(span(workspace), &protected, 1, readonly);
 }
 int main(void) {
   reset();
-  assert(admit(true) == (dsh_root *)&root_sentinel);
+  assert(admit(true) == (kh_root *)&root_sentinel);
   assert(opens == 1 && path_queries == 1 && closes == 1 && root_calls == 1);
   assert(root_readonly);
 
   reset();
-  assert(admit(false) == (dsh_root *)&root_sentinel && !root_readonly);
+  assert(admit(false) == (kh_root *)&root_sentinel && !root_readonly);
   assert(closes == 1);
 
   reset();
@@ -121,10 +121,10 @@ int main(void) {
   assert(closes == 1 && root_calls == 1);
 
   reset();
-  struct dsh_path_span protected = span(workspace);
-  assert(!dsh_admit_workspace(span(workspace), &protected, 1, false));
+  struct kh_path_span protected = span(workspace);
+  assert(!kh_admit_workspace(span(workspace), &protected, 1, false));
   assert(errno == EPERM && !opens);
-  assert(!dsh_admit_workspace(span(workspace), NULL, 0, false));
+  assert(!kh_admit_workspace(span(workspace), NULL, 0, false));
   assert(errno == EINVAL && !opens);
   return 0;
 }
@@ -140,52 +140,52 @@ int main(int argc, char **argv) {
   path_join(workspace, base, "workspace");
   path_join(protected, base, "state");
   assert(!mkdir(workspace, 0700) && !mkdir(protected, 0700));
-  struct dsh_path_span blocked = span(protected);
+  struct kh_path_span blocked = span(protected);
   for (int readonly = 0; readonly <= 1; readonly++) {
-    dsh_root *root = dsh_admit_workspace(span(workspace), &blocked, 1, readonly);
-    assert(root && dsh_root_readonly(root) == (bool)readonly);
-    dsh_root_free(root);
+    kh_root *root = kh_admit_workspace(span(workspace), &blocked, 1, readonly);
+    assert(root && kh_root_readonly(root) == (bool)readonly);
+    kh_root_free(root);
   }
-  assert(!dsh_admit_workspace(span(protected), &blocked, 1, false) && errno == EPERM);
-  assert(!dsh_admit_workspace(span(base), &blocked, 1, false) && errno == EPERM);
-  assert(!dsh_admit_workspace(span("/"), &blocked, 1, false));
-  assert(!dsh_admit_workspace(span(workspace), NULL, 0, false) && errno == EINVAL);
+  assert(!kh_admit_workspace(span(protected), &blocked, 1, false) && errno == EPERM);
+  assert(!kh_admit_workspace(span(base), &blocked, 1, false) && errno == EPERM);
+  assert(!kh_admit_workspace(span("/"), &blocked, 1, false));
+  assert(!kh_admit_workspace(span(workspace), NULL, 0, false) && errno == EINVAL);
   path_join(child, workspace, "../workspace");
-  assert(!dsh_admit_workspace(span(child), &blocked, 1, false) && errno == EINVAL);
+  assert(!kh_admit_workspace(span(child), &blocked, 1, false) && errno == EINVAL);
 
   // Recursive copy adjusts directory modes. Its descriptor must retain the
   // readonly policy and must never follow a host symlink to another root.
-  dsh_root *writable = dsh_admit_workspace(span(workspace), &blocked, 1, false);
-  dsh_root *readonly = dsh_admit_workspace(span(workspace), &blocked, 1, true);
+  kh_root *writable = kh_admit_workspace(span(workspace), &blocked, 1, false);
+  kh_root *readonly = kh_admit_workspace(span(workspace), &blocked, 1, true);
   assert(writable && readonly);
-  assert(!dsh_directory_make(writable, "copy", 4, 0755));
-  dsh_directory *rw = dsh_directory_open(writable, "copy", 4);
-  dsh_directory *ro = dsh_directory_open(readonly, "copy", 4);
-  assert(rw && ro && !dsh_directory_chmod(rw, 0700));
-  assert(dsh_directory_chmod(ro, 0755) < 0 && errno == EROFS);
-  assert(dsh_directory_chmod(rw, 01777) < 0 && errno == EPERM);
+  assert(!kh_directory_make(writable, "copy", 4, 0755));
+  kh_directory *rw = kh_directory_open(writable, "copy", 4);
+  kh_directory *ro = kh_directory_open(readonly, "copy", 4);
+  assert(rw && ro && !kh_directory_chmod(rw, 0700));
+  assert(kh_directory_chmod(ro, 0755) < 0 && errno == EROFS);
+  assert(kh_directory_chmod(rw, 01777) < 0 && errno == EPERM);
   struct stat copied;
-  assert(!dsh_directory_stat(rw, &copied) && (copied.st_mode & 07777) == 0700);
+  assert(!kh_directory_stat(rw, &copied) && (copied.st_mode & 07777) == 0700);
   struct timespec times[2] = {{1000, 0}, {2000, 0}};
-  assert(!dsh_directory_times(rw, times));
+  assert(!kh_directory_times(rw, times));
   times[1].tv_sec = 3000;
-  assert(dsh_directory_times(ro, times) < 0 && errno == EROFS);
-  assert(!dsh_directory_stat(rw, &copied) && copied.st_mtime == 2000);
+  assert(kh_directory_times(ro, times) < 0 && errno == EROFS);
+  assert(!kh_directory_stat(rw, &copied) && copied.st_mtime == 2000);
   path_join(child, workspace, "outside-directory");
   assert(!symlink(protected, child));
-  assert(!dsh_directory_open(writable, "outside-directory", 17));
-  dsh_directory_close(rw);
-  dsh_directory_close(ro);
-  dsh_root_free(writable);
-  dsh_root_free(readonly);
+  assert(!kh_directory_open(writable, "outside-directory", 17));
+  kh_directory_close(rw);
+  kh_directory_close(ro);
+  kh_root_free(writable);
+  kh_root_free(readonly);
 
   path_join(child, protected, "missing");
   blocked = span(child);
-  assert(!dsh_admit_workspace(span(protected), &blocked, 1, false) && errno == EPERM);
+  assert(!kh_admit_workspace(span(protected), &blocked, 1, false) && errno == EPERM);
   path_join(child, base, "dangling");
   assert(!symlink("missing-target", child));
   blocked = span(child);
-  assert(!dsh_admit_workspace(span(workspace), &blocked, 1, false) && errno == ELOOP);
+  assert(!kh_admit_workspace(span(workspace), &blocked, 1, false) && errno == ELOOP);
   return 0;
 }
 #endif

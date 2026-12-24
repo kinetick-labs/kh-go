@@ -5,7 +5,7 @@ import util from '@ohos.util';
 import connection from '@ohos.net.connection';
 import UIAbility from '@ohos.app.ability.UIAbility';
 import preferences from '@ohos.data.preferences';
-import type { HostState, HostEvent, HostOptions, HostLifecycleSnapshot } from 'libdsh_host.so';
+import type { HostState, HostEvent, HostOptions, HostLifecycleSnapshot } from 'libkh_host.so';
 import { loadNativeHost, peekNativeHost, nativeHostState, nativeHostTouched, configureNativeRecovery, NativeRecoveryGate } from './NativeHost';
 import { RuntimeChannelError, RuntimeManifest, RuntimeFile, RuntimeInstaller, RuntimeLogs, RuntimeLogEntry,
   InstallProgress, validateEnvironment, validateStartOptions, resolveNativeLibraryDir,

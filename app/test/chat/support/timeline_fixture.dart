@@ -3,7 +3,7 @@
 // two bursts of task updates and a discussion the agent answered, spread over
 // a week and more so the chronicle has days and idle gaps.
 
-import 'package:dsh_app/state/timeline_state.dart';
+import 'package:kh_app/state/timeline_state.dart';
 
 const _minute = 60000;
 

@@ -21,7 +21,7 @@ if O.exists():
     raise SystemExit('--out must be fresh; existing evidence is never overwritten')
 O.mkdir(mode=0o700, parents=True)
 TESTS = ['workspace_payload_inputs.py', 'session-fixture.mjs', 'workspace-whole-bytes-entry.py', 'workspace-whole-bytes-entry.mjs', 'workspace-whole-bytes-instrumentation.mjs']
-NATIVE = ['libdsh_host.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node', 'libdsh_flock.so', 'libdsh_require_builtin.so']
+NATIVE = ['libkh_host.so', 'libkh_workspace_grants.so', 'workspace-publisher.node', 'libkh_flock.so', 'libkh_require_builtin.so']
 SOURCE = [
     'runtime/ohos/sim/preload.mjs', 'runtime/ohos/sim/marker.mjs',
     'runtime/patches/pins.json', 'runtime/patches/series', 'runtime/lib/rtbuild.py',
@@ -76,10 +76,10 @@ def prepare_inputs():
     if len(records) != len(manifest['files']):
         raise ValueError('Duplicate manifest paths')
     pins_path = source / 'runtime/patches/pins.json'
-    dsh_version = json.loads((payload / 'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
-    if manifest.get('dshVersion') != dsh_version:
+    kh_version = json.loads((payload / 'node_modules/@deepseek-ai/dsh/package.json').read_text())['version']
+    if manifest.get('dshVersion') != kh_version:
         raise ValueError('Manifest DSH version mismatch')
-    final_pins = workspace_provider_pins(source, dsh_version)
+    final_pins = workspace_provider_pins(source, kh_version)
     provider_names = set(final_pins)
     source_overrides = {
         'runtime/ohos/process/files/workspace-edit.mjs': 'runtime/ohos/process/files/workspace-edit.mjs',
@@ -143,7 +143,7 @@ try:
            'fsLocalSha256': pre['providers']['local']['sha256']}
     save('CONFIG.json', cfg)
     env = {'HOME': os.environ['HOME'], 'PATH': os.environ['PATH'], 'TMPDIR': str(O / 'tmp'), 'LANG': 'C.UTF-8',
-           'LD_PRELOAD': str(native / 'libdsh_host.so') + ':' + str(publication),
+           'LD_PRELOAD': str(native / 'libkh_host.so') + ':' + str(publication),
            'DSH_HOME': str(O / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
            'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(native), 'DSH_GO_OHOS_LINUX_DIRECTORY': str(O / 'linux-tools'),
            'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony', 'OHOS_321_WHOLE_BYTES_CONFIG': str(O / 'CONFIG.json'),
@@ -155,7 +155,7 @@ try:
     save('COMMAND.json', {'argv': argv, 'cwd': str(O), 'environment': env,
         'environmentSource': 'Explicit allowlist; executor HOME/PATH unchanged. No credentials or model endpoint.',
         'instrumentationAdds': {'DSH_GO_OHOS_SIM_ADDONS': [str(native / x) for x in [
-            'libdsh_flock.so', 'libdsh_require_builtin.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node']]},
+            'libkh_flock.so', 'libkh_require_builtin.so', 'libkh_workspace_grants.so', 'workspace-publisher.node']]},
         'scope': 'One selected-mode ordinary API component process: physical max11, physical max10, normal selected logical max11, logical max10; no range or codec. No HTTP/RPC or model call.'})
     save('INVOCATION.json', {'argv': [sys.executable, *sys.argv], 'cwd': str(Path.cwd()), 'atUTC': utc()})
     save('INPUTS.json', {'files': before, 'testFiles': [ident(HERE / name) for name in TESTS],

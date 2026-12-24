@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/bots_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/ui/bots/bot_details_page.dart';
-import 'package:dsh_app/ui/bots/bot_chat_page.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/bots_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/ui/bots/bot_details_page.dart';
+import 'package:kh_app/ui/bots/bot_chat_page.dart';
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +35,7 @@ void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
   final fixture =
-      jsonDecode(File('../packages/dsh_client/test/fixtures/dsbot_duplicate_bot.json').readAsStringSync()) as Map;
+      jsonDecode(File('../packages/kh_client/test/fixtures/dsbot_duplicate_bot.json').readAsStringSync()) as Map;
   final copy = (fixture['first']['value'] as Map).cast<String, Object?>();
   final row = find.byKey(const ValueKey('duplicate-bot-row'));
   final confirm = find.byKey(const ValueKey('duplicate-bot-confirm'));

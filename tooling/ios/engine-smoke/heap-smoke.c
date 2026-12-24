@@ -37,7 +37,7 @@ static int probe(int argc, char** argv) {
     fprintf(stderr, "HEAP_SMOKE_DLOPEN_FAILED: %s\n", dlerror());
     return 70;
   }
-  StartFn start = (StartFn)dlsym(library, "dsh_node_start");
+  StartFn start = (StartFn)dlsym(library, "kh_node_start");
   if (start == NULL) {
     fprintf(stderr, "HEAP_SMOKE_START_MISSING\n");
     return 70;

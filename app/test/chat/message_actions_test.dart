@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/state/draft_store.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
-import 'package:dsh_app/ui/common/segmented_pill.dart';
-import 'package:dsh_app/ui/settings/settings_widgets.dart' show SettingsTile;
-import 'package:dsh_app/ui/share/share_panel.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/state/draft_store.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_model.dart' show dshUiPlainText;
+import 'package:kh_app/ui/common/segmented_pill.dart';
+import 'package:kh_app/ui/settings/settings_widgets.dart' show SettingsTile;
+import 'package:kh_app/ui/share/share_panel.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

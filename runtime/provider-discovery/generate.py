@@ -58,7 +58,7 @@ def remote_code(text, browser=False):
     # this request shape changes; rebuilding the workspace loses unrelated faces.
     for strict in (False, True):
         suffix = '_strict' if strict else ''
-        symbol = '_deepseek_ai_dsh_llm_llm_discoverModels_parameter_1' + suffix + '$schema'
+        symbol = '_deepseek_ai_kh_llm_llm_discoverModels_parameter_1' + suffix + '$schema'
         if browser:
             current = section(text, 'const ' + symbol + '=', ';let ')
             anchor = '"apiKey":zod.z.string().optional().describe(`' + KEY_DESCRIPTION + '`)'

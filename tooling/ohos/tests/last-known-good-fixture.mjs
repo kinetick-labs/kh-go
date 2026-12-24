@@ -28,7 +28,7 @@ export async function put(path,text){await fs.mkdir(join(path,'..'),{recursive:t
 export async function fixture(t,hook=async()=>{}){
  const root=await fs.mkdtemp(join(tmpdir(),'dsh-lkg-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
  const home=join(root,'runtime/rootfs/root/.dsh/profiles/web');
- await put(join(root,'hap/libs/arm64/libnode.so'),'fixture-node');await put(join(root,'hap/libs/arm64/libdsh_host.so'),'fixture-host');
+ await put(join(root,'hap/libs/arm64/libnode.so'),'fixture-node');await put(join(root,'hap/libs/arm64/libkh_host.so'),'fixture-host');
  await put(join(root,'dsh-runtime/installed.json'),'actual-test-manifest');await put(join(home,'package.json'),pkg());
  await put(join(home,'cordis.patch.yml'),'old: true\n');
  const context={filesDir:root,resourceManager:{},bundleCodeDir:join(root,'hap'),applicationInfo:{nativeLibraryPath:'libs/arm64/'}};

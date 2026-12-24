@@ -1,7 +1,7 @@
 // This computer as the desktop app's screens see it (docs/design/desktop.md): its host, its
 // gateway and what pairs a phone with it.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

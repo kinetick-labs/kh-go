@@ -9,7 +9,7 @@
 +#endif
  #ifdef CONFIG_FS_GRANT
  #include "fs_grant.h"
- static FSDevice *dsh_fixed_grant;
+ static FSDevice *kh_fixed_grant;
 @@ -1037,7 +1040,12 @@ int temu_embed_run_initialized(const char *path, int in_fd, int out_fd,
  #else
      for(i = 0; i < p->fs_count; i++) {

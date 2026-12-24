@@ -6,18 +6,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/chat_state.dart';
-import 'package:dsh_app/ui/chat/chat_rows.dart';
-import 'package:dsh_app/ui/chat/run_info.dart';
-import 'package:dsh_app/ui/chat/turn_summary.dart';
-import 'package:dsh_app/ui/chat/widgets/turn_footnote.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/chat_state.dart';
+import 'package:kh_app/ui/chat/chat_rows.dart';
+import 'package:kh_app/ui/chat/run_info.dart';
+import 'package:kh_app/ui/chat/turn_summary.dart';
+import 'package:kh_app/ui/chat/widgets/turn_footnote.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/run_info_fixture.dart';
 import 'support/sample_chat.dart';
 
-const _clientFixtures = '../packages/dsh_client/test/fixtures';
+const _clientFixtures = '../packages/kh_client/test/fixtures';
 
 ChatTranscript _load(String path) {
   final transcript = ChatTranscript();

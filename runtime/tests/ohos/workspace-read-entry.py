@@ -15,8 +15,8 @@ HERE = Path(__file__).resolve().parent
 workspace_payload_inputs = runpy.run_path(str(HERE / 'workspace_payload_inputs.py'))['workspace_payload_inputs']
 CASES = ['physical-default-whole', 'selected-logical-default-whole', 'selected-logical-small-stream']
 TESTS = ['workspace_payload_inputs.py', 'session-fixture.mjs', 'workspace-read-entry.py', 'workspace-read-entry.mjs', 'workspace-read-instrumentation.mjs']
-NATIVE = ['libdsh_host.so', 'libdsh_workspace_grants.so', 'workspace-publisher.node',
-          'libdsh_flock.so', 'libdsh_require_builtin.so']
+NATIVE = ['libkh_host.so', 'libkh_workspace_grants.so', 'workspace-publisher.node',
+          'libkh_flock.so', 'libkh_require_builtin.so']
 PAYLOAD = [
     'runtime/ohos/preload.mjs',
     'runtime/ohos/process/files/authority.mjs',
@@ -154,7 +154,7 @@ def main():
         environment = {
             'PATH': os.pathsep.join([str(node.parent), '/usr/bin', '/bin']),
             'HOME': str(output / 'home'), 'TMPDIR': str(output / 'tmp'), 'LANG': 'C.UTF-8',
-            'LD_PRELOAD': str(native / 'libdsh_host.so') + ':' + str(publication),
+            'LD_PRELOAD': str(native / 'libkh_host.so') + ':' + str(publication),
             'DSH_HOME': str(output / 'home'), 'NARB_DISABLE_NATIVE_CACHE': '1',
             'DSH_GO_OHOS_NATIVE_LIBRARY_DIR': str(native),
             'DSH_GO_OHOS_LINUX_DIRECTORY': str(output / 'linux-tools'),

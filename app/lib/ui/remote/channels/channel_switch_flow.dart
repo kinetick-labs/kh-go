@@ -4,7 +4,7 @@
 // otherwise the person picks between restarting the sessions now (history
 // and folder kept) and leaving them on the old route until they end.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

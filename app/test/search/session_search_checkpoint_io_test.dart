@@ -6,12 +6,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/share_code/guest_fs.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/session_search.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/share_code/guest_fs.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/session_search.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('local checkpoint corpus reads files asynchronously and re-reads changed files', () async {
-    final root = await Directory.systemTemp.createTemp('dsh_search_ckpt_');
+    final root = await Directory.systemTemp.createTemp('kh_search_ckpt_');
     addTearDown(() => root.delete(recursive: true));
     // GuestFs joins this onto its root again: the guest path starts with /root/.kh.
     final checkpointDir = Directory('${root.path}/root/.kh/storages/session_projcache/sessions');
@@ -156,7 +156,7 @@ void main() {
   });
 
   test('past the cache cap a query re-reads only the files that did not fit', () async {
-    final root = await Directory.systemTemp.createTemp('dsh_search_ckpt_');
+    final root = await Directory.systemTemp.createTemp('kh_search_ckpt_');
     addTearDown(() => root.delete(recursive: true));
     final checkpointDir = Directory('${root.path}/root/.kh/storages/session_projcache/sessions');
     await checkpointDir.create(recursive: true);

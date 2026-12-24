@@ -14,7 +14,7 @@
      ram_flags = 0;
 +#ifdef TEMU_EMBED
 +    PhysMemoryRange *guest_ram = cpu_register_ram(s->mem_map, RAM_BASE_ADDR, p->ram_size, ram_flags);
-+    dsh_temu_ram_capture(guest_ram->phys_mem, p->ram_size);
++    kh_temu_ram_capture(guest_ram->phys_mem, p->ram_size);
 +#else
      cpu_register_ram(s->mem_map, RAM_BASE_ADDR, p->ram_size, ram_flags);
 +#endif
@@ -35,8 +35,8 @@
      embed_controlled = 0;
      embed_should_stop = NULL;
      embed_control_opaque = NULL;
-+    if (!dsh_temu_fatal_reason &&
++    if (!kh_temu_fatal_reason &&
 +        (result == TEMU_EMBED_STOPPED_UNRELEASED || result == TEMU_EMBED_CANCELLED_UNRELEASED))
-+        dsh_temu_ram_allow_retirement();
++        kh_temu_ram_allow_retirement();
      return result;
  }

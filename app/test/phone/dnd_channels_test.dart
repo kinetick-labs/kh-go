@@ -4,14 +4,14 @@
 // in-use channel's own switch, and that an old native module keeps the
 // three-way page.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/phone/background_preview.dart';
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/ui/common/app_sheet.dart';
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/common/risk_notice.dart';
-import 'package:dsh_app/ui/phone/dnd_mode_page.dart';
-import 'package:dsh_app/ui/phone/phone_widgets.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/phone/background_preview.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/ui/common/app_sheet.dart';
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/common/risk_notice.dart';
+import 'package:kh_app/ui/phone/dnd_mode_page.dart';
+import 'package:kh_app/ui/phone/phone_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

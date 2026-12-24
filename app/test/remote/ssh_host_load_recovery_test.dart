@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/remote/secret_store.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/read_list_epoch.dart';
+import 'package:kh_app/remote/secret_store.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/read_list_epoch.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

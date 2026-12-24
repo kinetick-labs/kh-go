@@ -14,7 +14,7 @@
 //   请求头     [ name ] [ value ] ×            + 添加
 // ```
 
-import 'package:dsh_client/dsh_client.dart' hide SettingsSection;
+import 'package:kh_client/kh_client.dart' hide SettingsSection;
 import 'package:flutter/material.dart';
 
 import '../../../l10n/l10n.dart';

@@ -1,8 +1,8 @@
-import 'package:dsh_app/state/account_api.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/account_api.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../packages/dsh_client/test/support/fake_dsh.dart';
+import '../../../packages/kh_client/test/support/fake_dsh.dart';
 
 void main() {
   for (final type in [null, 'snapshot', 'credentials-changed']) {

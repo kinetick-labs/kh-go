@@ -1,6 +1,6 @@
 # tooling/ios/phone-self-runner
 
-iOS 端上 CoreDevice 与 XCTest 共用的单实例 Rust 原生组件（同源 Remote Pairing、RSD 隧道、DDI 个性化挂载与有限 HID/截图），C ABI 定义见 [include/dsh_phone_self_runner.h](include/dsh_phone_self_runner.h)，Swift/UI 合同见 [../phone-control/UI-CONTRACT.md](../phone-control/UI-CONTRACT.md)。
+iOS 端上 CoreDevice 与 XCTest 共用的单实例 Rust 原生组件（同源 Remote Pairing、RSD 隧道、DDI 个性化挂载与有限 HID/截图），C ABI 定义见 [include/kh_phone_self_runner.h](include/kh_phone_self_runner.h)，Swift/UI 合同见 [../phone-control/UI-CONTRACT.md](../phone-control/UI-CONTRACT.md)。
 
 ## 两条路线与边界
 
@@ -28,9 +28,9 @@ bash tooling/ios/build-phone-self-runner.sh
 
 ## 核心 C ABI 与配对内存合同
 
-- `dsh_phone_core_build_identity()`：返回只读版本标记（`dsh-phone-core:1;idevice=…`），不触碰 I/O 或配对材料。
-- **配对输入与生命周期**：支持内存字节 `dsh_phone_{core,xctest}_start_bytes`（优先，原生零落盘，避免 Swift base64 复制）与兼容旧路径 `pairingBase64` / `pairingFile`（≤ 64 KiB 解码，仅接受 `public_key`/`private_key`/`identifier`/可选 `alt_irk`，校验 Ed25519 密钥对）。原生自有缓冲区与类型化 plist 字段在释放时 `zeroize`，单次校验单次消费。
-- **同步准入与 Rust Unwind 防护**：所有 `dsh_phone_{xctest,core}_{start,start_bytes,request,stop,cancel}` 入口包在 `catch_unwind` 内防止跨 FFI panic；启动时先建 worker 再发布全局句柄，请求先入无回调占位再提交，接收端关闭时安全回收许可。同步返回码 `0` 仅表受理（`1–8` 对应非法输入/忙/过期句柄/未就绪/停止中/faulted/超限/内部错误）。
+- `kh_phone_core_build_identity()`：返回只读版本标记（`dsh-phone-core:1;idevice=…`），不触碰 I/O 或配对材料。
+- **配对输入与生命周期**：支持内存字节 `kh_phone_{core,xctest}_start_bytes`（优先，原生零落盘，避免 Swift base64 复制）与兼容旧路径 `pairingBase64` / `pairingFile`（≤ 64 KiB 解码，仅接受 `public_key`/`private_key`/`identifier`/可选 `alt_irk`，校验 Ed25519 密钥对）。原生自有缓冲区与类型化 plist 字段在释放时 `zeroize`，单次校验单次消费。
+- **同步准入与 Rust Unwind 防护**：所有 `kh_phone_{xctest,core}_{start,start_bytes,request,stop,cancel}` 入口包在 `catch_unwind` 内防止跨 FFI panic；启动时先建 worker 再发布全局句柄，请求先入无回调占位再提交，接收端关闭时安全回收许可。同步返回码 `0` 仅表受理（`1–8` 对应非法输入/忙/过期句柄/未就绪/停止中/faulted/超限/内部错误）。
 - **事件与结果**：配置 ≤ 96 KiB、请求 ≤ 16 KiB；回调在 worker 线程持借用缓冲区（JSON ≤ 8 KiB、PNG ≤ 16 MiB、apps ≤ 1 MiB）。事件类型：`0` 阶段进度、`1` 就绪、`2` 已停且清理确认、`3` 失败且清理确认、`4` 清理未确认（owner 永久 poisoned 至 App 重启）、`5` DDI 字节进度。
 
 ## 帧绑定、资源预算与上游补丁不变量

@@ -8,19 +8,19 @@
 //   and optional reject-reason toggle passing text to answerAsk.
 import 'dart:async';
 
-import 'package:dsh_app/state/agent_backend_state.dart' show agentNewChatCwdProvider;
-import 'package:dsh_app/state/hive_state.dart';
-import 'package:dsh_app/state/risk_notice_store.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/hive/hive_ask.dart';
-import 'package:dsh_app/ui/hive/hive_bits.dart';
-import 'package:dsh_app/ui/hive/hive_mode_badge.dart';
-import 'package:dsh_app/ui/hive/hive_page.dart';
-import 'package:dsh_app/ui/hive/hive_panel.dart';
-import 'package:dsh_app/ui/hive/hive_recipient.dart' show HiveDial;
-import 'package:dsh_app/ui/hive/room_page.dart';
-import 'package:dsh_app/ui/hive/room_side.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/agent_backend_state.dart' show agentNewChatCwdProvider;
+import 'package:kh_app/state/hive_state.dart';
+import 'package:kh_app/state/risk_notice_store.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/hive/hive_ask.dart';
+import 'package:kh_app/ui/hive/hive_bits.dart';
+import 'package:kh_app/ui/hive/hive_mode_badge.dart';
+import 'package:kh_app/ui/hive/hive_page.dart';
+import 'package:kh_app/ui/hive/hive_panel.dart';
+import 'package:kh_app/ui/hive/hive_recipient.dart' show HiveDial;
+import 'package:kh_app/ui/hive/room_page.dart';
+import 'package:kh_app/ui/hive/room_side.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

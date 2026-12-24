@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/diagnostics/automatic_diagnostics.dart';
-import 'package:dsh_app/state/settings_state.dart';
+import 'package:kh_app/diagnostics/automatic_diagnostics.dart';
+import 'package:kh_app/state/settings_state.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

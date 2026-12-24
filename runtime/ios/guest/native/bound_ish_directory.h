@@ -4,5 +4,5 @@
 #include "fs/fd.h"
 // Takes ownership. Caller initializes lock/refcount/mount according to upstream
 // fd_create.
-void dsh_bound_attach_directory(struct fd *, dsh_directory *);
+void kh_bound_attach_directory(struct fd *, kh_directory *);
 #endif

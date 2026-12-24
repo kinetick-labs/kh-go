@@ -17,7 +17,7 @@ def main():
  assert version==config['dshVersion'],'DSH version differs from composition'
  pins_path=source/'runtime/patches/pins.json';pins=json.loads(pins_path.read_text());final={}
  patcher_path=source/'runtime/lib/rtbuild.py';patcher=runpy.run_path(str(patcher_path))
- selected,_=patcher['select_dsh_patches'](pins,str(pins_path.parent),'ohos')
+ selected,_=patcher['select_kh_patches'](pins,str(pins_path.parent),'ohos')
  current=[patch for patch in selected if pins['patches'][patch].get(version)]
  for patch in current:
   for name,values in pins['patches'][patch][version].items():final[name]=values['after']

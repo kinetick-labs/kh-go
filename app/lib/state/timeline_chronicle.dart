@@ -6,7 +6,7 @@
 
 import 'dart:math' show min;
 
-import 'package:dsh_client/dsh_client.dart' show TimelineAnnotation;
+import 'package:kh_client/kh_client.dart' show TimelineAnnotation;
 
 import 'timeline_state.dart';
 

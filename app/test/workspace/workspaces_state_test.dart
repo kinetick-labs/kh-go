@@ -5,15 +5,15 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/workspaces_state.dart';
-import 'package:dsh_app/ui/workspace/directory_picker.dart';
-import 'package:dsh_app/ui/workspace/workspace_format.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/workspaces_state.dart';
+import 'package:kh_app/ui/workspace/directory_picker.dart';
+import 'package:kh_app/ui/workspace/workspace_format.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

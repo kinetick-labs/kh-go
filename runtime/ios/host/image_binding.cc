@@ -226,7 +226,7 @@ napi_value Begin(napi_env env, napi_value buffer, std::unique_ptr<Job> job) {
   napi_value name = nullptr;
   if (napi_create_reference(env, buffer, 1, &job->input) != napi_ok ||
       napi_create_promise(env, &job->deferred, &promise) != napi_ok ||
-      napi_create_string_utf8(env, "dsh_ios_image", NAPI_AUTO_LENGTH, &name) != napi_ok ||
+      napi_create_string_utf8(env, "kh_ios_image", NAPI_AUTO_LENGTH, &name) != napi_ok ||
       napi_create_async_work(env, nullptr, name, Execute, Complete, job.get(), &job->work) != napi_ok ||
       napi_queue_async_work(env, job->work) != napi_ok) {
     napi_throw_error(env, "ERR_IOS_IMAGE", "The image work didn't start.");
@@ -277,7 +277,7 @@ napi_value Initialize(napi_env env, napi_value exports) {
 }
 
 napi_module module = {NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
-  "runtime/ios/host/image_binding.cc", Initialize, "dsh_ios_image", nullptr, {nullptr, nullptr, nullptr, nullptr}};
+  "runtime/ios/host/image_binding.cc", Initialize, "kh_ios_image", nullptr, {nullptr, nullptr, nullptr, nullptr}};
 
 }  // namespace
 

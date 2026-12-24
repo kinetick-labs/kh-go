@@ -17,6 +17,6 @@ int main(int argc, char **argv) {
     int pair[2], mode=atoi(argv[2]);
     if (socketpair(AF_UNIX,SOCK_STREAM,0,pair)) return 65;
     int result=temu_embed_run_controlled(argv[1],pair[0],pair[0],initialized,stop,&mode);
-    printf("{\"hostSurvived\":true,\"result\":%d,\"reason\":%d}\n",result,dsh_temu_fatal_reason);
-    close(pair[0]);close(pair[1]);return result == -9 && dsh_temu_fatal_reason == mode ? 0 : 1;
+    printf("{\"hostSurvived\":true,\"result\":%d,\"reason\":%d}\n",result,kh_temu_fatal_reason);
+    close(pair[0]);close(pair[1]);return result == -9 && kh_temu_fatal_reason == mode ? 0 : 1;
 }

@@ -8,8 +8,8 @@
 //
 //   flutter test --update-goldens test/phone/dnd_mode_golden_test.dart
 
-import 'package:dsh_app/ui/phone/a11y_restore_sheet.dart';
-import 'package:dsh_app/ui/phone/dnd_mode_page.dart';
+import 'package:kh_app/ui/phone/a11y_restore_sheet.dart';
+import 'package:kh_app/ui/phone/dnd_mode_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -117,7 +117,7 @@ Map<String, Object?> withKeeper(Map<String, Object?> status) => {
   'a11yKeeper': {
     'granted': false,
     'path': 'setup',
-    'command': 'adb shell pm grant io.github.ccch1mneyyy.dsh_app android.permission.WRITE_SECURE_SETTINGS',
+    'command': 'adb shell pm grant io.github.ccch1mneyyy.kh_app android.permission.WRITE_SECURE_SETTINGS',
   },
 };
 

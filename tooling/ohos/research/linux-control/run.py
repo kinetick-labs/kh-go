@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node', required=True)
-parser.add_argument('--dsh-prefix', type=Path, required=True)
+parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
 parser.add_argument('--native-library-dir', type=Path, required=True)
 parser.add_argument('--publication-fixture', type=Path, required=True)
 parser.add_argument('--assets', type=Path, required=True)
@@ -48,19 +48,19 @@ shutil.copytree(ROOT / 'runtime/ohos/net', output / 'source/runtime/ohos/net')
 shutil.copytree(assets, source / 'assets')
 # Host-side fixture preparation only. No symlink operation is enabled in the
 # constrained child, and the locked dependency prefix is never modified.
-(output / 'node_modules').symlink_to(args.dsh_prefix.resolve() / 'node_modules', target_is_directory=True)
+(output / 'node_modules').symlink_to(args.kh_prefix.resolve() / 'node_modules', target_is_directory=True)
 shutil.copy2(HERE / 'guest-control.mjs', output / 'guest-control.mjs')
-auth_path = args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
+auth_path = args.kh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
 auth_source = auth_path.read_text()
 (output / 'actual-browser-auth.mjs').write_text(auth_source + '\nexport { BrowserAuth };\n')
-native = args.native_library_dir.resolve() / 'libdsh_linux.so'
+native = args.native_library_dir.resolve() / 'libkh_linux.so'
 inputs = {
     'source': {str(p.relative_to(output / 'source')): sha(p) for p in (output / 'source').rglob('*') if p.is_file()},
     'nativeLibrarySha256': sha(native), 'publicationFixtureSha256': sha(args.publication_fixture), 'archiveSha256': sha(archive),
     'manifestSha256': sha(assets / 'install-manifest.json'),
-    'dependencyLockSha256': sha(args.dsh_prefix / 'package-lock.json'),
+    'dependencyLockSha256': sha(args.kh_prefix / 'package-lock.json'),
     'actualBrowserAuthSha256': sha(auth_path),
-    'collectorSha256': sha(args.dsh_prefix / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'),
+    'collectorSha256': sha(args.kh_prefix / 'node_modules/@deepseek-ai/dsh-subprocess-local/lib/output.js'),
     'driverSha256': sha(HERE / 'guest-control.mjs'),
     'scope': 'Real LinuxControl HTTP/BrowserAuth + owner/backend + native TinyEMU guest. Only download fetch streams a verified local archive; no Huawei network, HAP or phone assertion.',
 }

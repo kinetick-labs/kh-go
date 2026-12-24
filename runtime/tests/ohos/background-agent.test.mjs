@@ -12,7 +12,7 @@ globalThis[Symbol.for('dsh.go.ohos.sim')]=true;
 test('actual ReactLoopAgent preStep does not claim or prepare a model after a resolved-gate revoke; registry busy covers pre-step waiting',async t=>{
  const f=await fixture();const ctx=f.ctx;
  const root=await mkdtemp(join(tmpdir(),'native-agent-'));
- const journal=await openBoundaryJournal({directory:root,lockExclusive:process._linkedBinding('dsh_ohos_publication').lockExclusive});
+ const journal=await openBoundaryJournal({directory:root,lockExclusive:process._linkedBinding('kh_ohos_publication').lockExclusive});
  const state={version:1,engineGeneration:1,ownerGeneration:1,revision:1,grantGeneration:0,nowMs:1000,deadlineMs:0,drainAtMs:0,phase:0,available:1,foreground:1,clockFailed:0};
  const coordinator=new BoundaryCoordinator({journal,bootId:'actual-agent',flushSession:async()=>true,readEvents:async()=>f.log,
   resolveAgent:id=>ctx.agents.get(id),hasActiveRounds:()=>ctx.agents.list().some(agent=>agent.status==='running'),readHost:()=>state});

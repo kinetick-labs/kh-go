@@ -4,16 +4,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/balance_state.dart';
-import 'package:dsh_app/state/commands_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/usage_state.dart';
-import 'package:dsh_app/ui/chat/balance_widgets.dart';
-import 'package:dsh_app/ui/chat/slash_palette.dart';
-import 'package:dsh_app/ui/chat/usage_sheet.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/balance_state.dart';
+import 'package:kh_app/state/commands_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/usage_state.dart';
+import 'package:kh_app/ui/chat/balance_widgets.dart';
+import 'package:kh_app/ui/chat/slash_palette.dart';
+import 'package:kh_app/ui/chat/usage_sheet.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -141,7 +141,7 @@ void main() {
 
   group('session usage', () {
     test('folds captured session/control frames', () {
-      final lines = File('../packages/dsh_client/test/fixtures/control_reply_ok.jsonl')
+      final lines = File('../packages/kh_client/test/fixtures/control_reply_ok.jsonl')
           .readAsLinesSync()
           .where((l) => l.trim().isNotEmpty);
       var values = <String, Object?>{};

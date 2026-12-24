@@ -12,7 +12,7 @@ import { LinuxRunRequest } from './LinuxControl';
 import type { LinuxProxyConfiguration } from './LinuxControl';
 import { ManagedSkillOwner } from './ManagedSkillService';
 import { PhoneBridge } from '../phone/PhoneBridge';
-import type { HostPhoneKey } from 'libdsh_host.so';
+import type { HostPhoneKey } from 'libkh_host.so';
 
 
 const POLLED: string[] = ['getStatus', 'getLogs', 'getLogSnapshot', 'failureLog', 'guestRoot', 'getLinuxStatus', 'getIdleDiagnostics', 'backgroundProtection'];

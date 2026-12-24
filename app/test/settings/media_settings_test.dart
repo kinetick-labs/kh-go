@@ -5,12 +5,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/media_generation.dart';
-import 'package:dsh_app/ui/engine_settings/engine_settings_page.dart' show curatedNamespaces;
-import 'package:dsh_app/ui/settings/index/spots.dart';
-import 'package:dsh_app/ui/settings/media_settings_page.dart';
-import 'package:dsh_app/ui/settings/search/settings_search.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/media_generation.dart';
+import 'package:kh_app/ui/engine_settings/engine_settings_page.dart' show curatedNamespaces;
+import 'package:kh_app/ui/settings/index/spots.dart';
+import 'package:kh_app/ui/settings/media_settings_page.dart';
+import 'package:kh_app/ui/settings/search/settings_search.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../engine_settings/support.dart';

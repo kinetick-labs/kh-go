@@ -1,5 +1,5 @@
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The preview keeps T16's contract in memory: the whole tree with branch

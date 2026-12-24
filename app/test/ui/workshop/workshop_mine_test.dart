@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/easter_egg_state.dart';
-import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/workshop_account_state.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/workshop_submissions_state.dart';
-import 'package:dsh_app/ui/common/status_chip.dart';
-import 'package:dsh_app/ui/workshop/workshop_mine.dart';
-import 'package:dsh_app/ui/workshop/workshop_publish_page.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/easter_egg_state.dart';
+import 'package:kh_app/state/market_stats.dart';
+import 'package:kh_app/state/workshop_account_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/workshop_submissions_state.dart';
+import 'package:kh_app/ui/common/status_chip.dart';
+import 'package:kh_app/ui/workshop/workshop_mine.dart';
+import 'package:kh_app/ui/workshop/workshop_publish_page.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

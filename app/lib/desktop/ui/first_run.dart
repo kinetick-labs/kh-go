@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +25,7 @@ import '../../ui/remote/agent_sign_in_page.dart' show AgentRowSpinner;
 import '../../ui/shell/brand_mark.dart';
 import '../../ui/theme/app_icons.dart';
 import '../../ui/theme/theme.dart';
-import '../dsh_presence.dart';
+import '../kh_presence.dart';
 import '../this_computer.dart';
 import 'desktop_bits.dart';
 import 'first_run_steps.dart';

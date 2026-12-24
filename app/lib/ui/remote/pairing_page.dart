@@ -7,7 +7,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_remote/dsh_remote.dart' show formatPairingFingerprint;
+import 'package:kh_remote/kh_remote.dart' show formatPairingFingerprint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

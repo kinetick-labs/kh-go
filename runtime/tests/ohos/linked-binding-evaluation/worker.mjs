@@ -15,18 +15,18 @@ if (workerData.scenario === 'read') {
 } else if (workerData.scenario === 'missing') {
   finish({ missing: missing(workerData.name) });
 } else if (workerData.scenario === 'late') {
-  assert.equal(missing('dsh_m6_late'), true);
+  assert.equal(missing('kh_m6_late'), true);
   parentPort.once('message', () => {
-    const binding = process._linkedBinding('dsh_m6_late');
+    const binding = process._linkedBinding('kh_m6_late');
     finish({ after: binding.registration, serial: binding.initializationSerial });
   });
   parentPort.postMessage({ before: 'missing' });
 } else if (workerData.scenario === 'local') {
   const bootstrap = createRequire(import.meta.url)(workerData.addon);
-  bootstrap.registerModern('dsh_m6_worker');
-  const local = process._linkedBinding('dsh_m6_worker');
+  bootstrap.registerModern('kh_m6_worker');
+  const local = process._linkedBinding('kh_m6_worker');
   const nested = new Worker(new URL(import.meta.url), {
-    workerData: { scenario: 'read', name: 'dsh_m6_worker' },
+    workerData: { scenario: 'read', name: 'kh_m6_worker' },
   });
   const exit = new Promise((resolve, reject) => {
     nested.once('error', reject);
@@ -39,7 +39,7 @@ if (workerData.scenario === 'read') {
   parentPort.once('message', () => finish({ complete: true }));
   parentPort.postMessage({ local: local.registration, serial: local.initializationSerial, nested: reply });
 } else if (workerData.scenario === 'publication') {
-  const binding = process._linkedBinding('dsh_ohos_publication');
+  const binding = process._linkedBinding('kh_ohos_publication');
   const members = ['renameNoReplace', 'lockExclusive', 'setOwnershipMarker', 'getOwnershipMarker'];
   assert(members.every((name) => typeof binding[name] === 'function'));
   finish({ members, publicationServiceInWorker: Object.hasOwn(globalThis, Symbol.for('dsh.go.ohos.publication')),

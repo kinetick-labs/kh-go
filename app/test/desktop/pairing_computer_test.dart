@@ -3,15 +3,15 @@
 
 import 'dart:io';
 
-import 'package:dsh_app/links/computer_links.dart';
-import 'package:dsh_app/links/link_router.dart';
-import 'package:dsh_app/remote/secret_store.dart';
-import 'package:dsh_app/state/account_state.dart';
-import 'package:dsh_app/state/computers_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/remote_pairing_state.dart';
-import 'package:dsh_app/ui/remote/pairing_page.dart';
-import 'package:dsh_remote/dsh_remote.dart' show GatewayDialer, GatewayPairLink, X25519KeyPair;
+import 'package:kh_app/links/computer_links.dart';
+import 'package:kh_app/links/link_router.dart';
+import 'package:kh_app/remote/secret_store.dart';
+import 'package:kh_app/state/account_state.dart';
+import 'package:kh_app/state/computers_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/remote_pairing_state.dart';
+import 'package:kh_app/ui/remote/pairing_page.dart';
+import 'package:kh_remote/kh_remote.dart' show GatewayDialer, GatewayPairLink, X25519KeyPair;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

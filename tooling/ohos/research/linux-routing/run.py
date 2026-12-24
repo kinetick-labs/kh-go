@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node', required=True)
-parser.add_argument('--dsh-prefix', type=Path, required=True)
+parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
 parser.add_argument('--native-library-dir', type=Path, required=True)
 parser.add_argument('--publication-fixture', type=Path, required=True)
 parser.add_argument('--assets', type=Path, required=True)
@@ -37,7 +37,7 @@ for key, name in names.items():
     assert sha(assets / name) == manifest[key]['sha256']
 archive = args.archive.resolve()
 assert archive.stat().st_size == manifest['archive']['bytes'] and sha(archive) == manifest['archive']['sha256']
-native = args.native_library_dir.resolve() / 'libdsh_linux.so'
+native = args.native_library_dir.resolve() / 'libkh_linux.so'
 # The driver imports the runtime in place: process modules need their composed
 # node_modules and the built just-bash, exactly as the router tests do.
 sources = sorted([*(ROOT / 'runtime/ohos/linux').glob('*.mjs'), *(ROOT / 'runtime/ohos/process').glob('*.mjs'),
@@ -46,7 +46,7 @@ sources = sorted([*(ROOT / 'runtime/ohos/linux').glob('*.mjs'), *(ROOT / 'runtim
 identity = lambda: {str(p.relative_to(ROOT)): sha(p) for p in sources}
 inputs = {'source': identity(), 'nativeLibrarySha256': sha(native), 'publicationFixtureSha256': sha(args.publication_fixture),
           'archiveSha256': sha(archive), 'manifestSha256': sha(assets / 'install-manifest.json'),
-          'toolsSha256': manifest['tools']['sha256'], 'dependencyLockSha256': sha(args.dsh_prefix / 'package-lock.json'),
+          'toolsSha256': manifest['tools']['sha256'], 'dependencyLockSha256': sha(args.kh_prefix / 'package-lock.json'),
           'scope': 'Production router/virtual shell/Linux command backend, LinuxControl/owner/backend and native TinyEMU guest with 9P exports. Only the pinned archive download is a local file. No HAP, phone or Huawei network.'}
 (output / 'INPUTS.json').write_text(json.dumps(inputs, ensure_ascii=False, indent=2) + '\n')
 home, temporary = output / 'child-home', output / 'child-tmp'

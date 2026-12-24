@@ -12,7 +12,7 @@ test('real unlinked CPython extension resolves PyList_New through the production
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       let stdout = '', stderr = '';
-      const job = native.start({ argv: ['-c', 'import _dsh_link_probe\nprint(_dsh_link_probe.make_list())'],
+      const job = native.start({ argv: ['-c', 'import _kh_link_probe\nprint(_kh_link_probe.make_list())'],
         cwd: root, env: {}, stdout: bytes => { stdout += bytes; }, stderr: bytes => { stderr += bytes; } });
       const outcome = await job.completion;
       assert.equal(outcome.exitCode, 0, stderr);

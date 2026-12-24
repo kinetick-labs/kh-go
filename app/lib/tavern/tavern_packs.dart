@@ -1,7 +1,7 @@
 // 玩法包: installed versions, scope bindings, and how their diagnostics and
 // failures read.
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';

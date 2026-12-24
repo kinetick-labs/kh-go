@@ -36,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TZ: Asia/Shanghai
+  TZ: Europe/Paris
   # Self-hosted Linux runners share one host and clean checkouts between jobs:
   # disable Gradle VFS watching (avoids "Already watching path" daemon crashes),
   # skip the background daemon, and bound workers so parallel CI does not OOM.

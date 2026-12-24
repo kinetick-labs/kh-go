@@ -109,7 +109,7 @@ static void *run_machine(void *opaque)
     api_result = (is("legacy-select") || is("legacy-output"))
         ? temu_embed_run_controlled(config, input[0], output[0], initialized, stopping, NULL)
         : temu_embed_run_controlled_wake(config, input[0], output[0], wake_pair[0], initialized, stopping, NULL);
-    wait_error = dsh_temu_wait_error;
+    wait_error = kh_temu_wait_error;
     vm_thread = 0; return NULL;
 }
 

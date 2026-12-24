@@ -4,7 +4,7 @@
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:dsh_app/ui/chat/preview/zip_listing.dart';
+import 'package:kh_app/ui/chat/preview/zip_listing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Uint8List _zip(Archive archive) => Uint8List.fromList(ZipEncoder().encode(archive));

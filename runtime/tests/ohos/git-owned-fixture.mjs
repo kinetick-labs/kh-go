@@ -14,7 +14,7 @@ export const { createOwnedGitResources } = await import(new URL('process/owned-r
 export const { openOwnershipLedger } = await import(new URL('publication/ledger.mjs', parent));
 export const { executeGit } = await import(new URL('git.mjs', client));
 export const { createGitFs } = await import(new URL('git-fs.mjs', client));
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 const native = { lockExclusive: binding.lockExclusive, setOwnershipMarker: binding.setOwnershipMarker,
   getOwnershipMarker: binding.getOwnershipMarker };
 assert(Object.values(native).every(value => typeof value === 'function'));

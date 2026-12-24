@@ -21,7 +21,7 @@
 
 | 浅色 | 深色 |
 |---|---|
-| ![text、steps、callout、compare（浅色）](../../app/test/chat/dsh_ui/goldens/dsh_ui_content_light.png) | ![text、steps、callout、compare（深色）](../../app/test/chat/dsh_ui/goldens/dsh_ui_content_dark.png) |
+| ![text、steps、callout、compare（浅色）](../../app/test/chat/kh_ui/goldens/kh_ui_content_light.png) | ![text、steps、callout、compare（深色）](../../app/test/chat/kh_ui/goldens/kh_ui_content_dark.png) |
 
 ## 数字与图表
 
@@ -33,7 +33,7 @@
 
 | 浅色 | 深色 |
 |---|---|
-| ![metric、chart（浅色）](../../app/test/chat/dsh_ui/goldens/dsh_ui_display_light.png) | ![metric、chart（深色）](../../app/test/chat/dsh_ui/goldens/dsh_ui_display_dark.png) |
+| ![metric、chart（浅色）](../../app/test/chat/kh_ui/goldens/kh_ui_display_light.png) | ![metric、chart（深色）](../../app/test/chat/kh_ui/goldens/kh_ui_display_dark.png) |
 
 ## 插件视图独有的 6 个
 

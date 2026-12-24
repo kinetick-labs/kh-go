@@ -7,15 +7,15 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/state/community_state.dart';
-import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/safe_mode_state.dart';
-import 'package:dsh_app/ui/community/community_page.dart';
-import 'package:dsh_app/ui/community/community_widgets.dart';
-import 'package:dsh_app/ui/plugins/engagement_widgets.dart';
-import 'package:dsh_app/ui/share/qr_code.dart';
-import 'package:dsh_app/ui/shell/brand_mark.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/community_state.dart';
+import 'package:kh_app/state/market_stats.dart';
+import 'package:kh_app/state/safe_mode_state.dart';
+import 'package:kh_app/ui/community/community_page.dart';
+import 'package:kh_app/ui/community/community_widgets.dart';
+import 'package:kh_app/ui/plugins/engagement_widgets.dart';
+import 'package:kh_app/ui/share/qr_code.dart';
+import 'package:kh_app/ui/shell/brand_mark.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;

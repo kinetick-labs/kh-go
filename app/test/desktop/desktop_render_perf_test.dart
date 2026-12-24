@@ -7,21 +7,21 @@
 
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/desktop/platform.dart';
-import 'package:dsh_app/desktop/ui/desktop_bits.dart';
-import 'package:dsh_app/desktop/ui/desktop_frame.dart';
-import 'package:dsh_app/desktop/ui/desktop_layout_state.dart';
-import 'package:dsh_app/desktop/ui/desktop_sidebar.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/pets/pet_sheets.dart';
-import 'package:dsh_app/pets/pet_state.dart';
-import 'package:dsh_app/ui/chat/chat_chrome.dart';
-import 'package:dsh_app/ui/common/progressive_blur.dart';
-import 'package:dsh_app/ui/common/status_dot.dart';
-import 'package:dsh_app/ui/pets/pet_perch.dart';
-import 'package:dsh_app/ui/pets/pet_sprite.dart';
-import 'package:dsh_app/ui/shell/sessions_drawer.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/desktop/platform.dart';
+import 'package:kh_app/desktop/ui/desktop_bits.dart';
+import 'package:kh_app/desktop/ui/desktop_frame.dart';
+import 'package:kh_app/desktop/ui/desktop_layout_state.dart';
+import 'package:kh_app/desktop/ui/desktop_sidebar.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/pets/pet_sheets.dart';
+import 'package:kh_app/pets/pet_state.dart';
+import 'package:kh_app/ui/chat/chat_chrome.dart';
+import 'package:kh_app/ui/common/progressive_blur.dart';
+import 'package:kh_app/ui/common/status_dot.dart';
+import 'package:kh_app/ui/pets/pet_perch.dart';
+import 'package:kh_app/ui/pets/pet_sprite.dart';
+import 'package:kh_app/ui/shell/sessions_drawer.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

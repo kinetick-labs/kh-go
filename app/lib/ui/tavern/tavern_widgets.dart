@@ -6,7 +6,7 @@ import 'dart:io';
 import 'dart:math' show max;
 import 'dart:typed_data';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';

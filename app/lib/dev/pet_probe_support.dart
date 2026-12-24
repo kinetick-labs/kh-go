@@ -1,6 +1,6 @@
 // Dev-only copies of existing pure-Dart test fixtures. Kept here because package:
 // imports cannot escape lib/ in an Android entry point. Sources (same APIs):
-// packages/dsh_client/test/support/fake_dsh.dart: FakeDsh/FakeMuxSocket
+// packages/kh_client/test/support/fake_dsh.dart: FakeDsh/FakeMuxSocket
 // app/test/notify/support.dart: session/alert/notification fixtures
 // app/test/chat/support/composer_fakes.dart: silentWav/readySpeechCatalog
 // No Flutter test binding, platform mocking or production entry references.
@@ -9,7 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../state/notify_state.dart';
 

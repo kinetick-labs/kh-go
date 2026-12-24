@@ -1,10 +1,10 @@
 // The phone's Root unlocks only from its own native gate: Android, not in safe
 // mode, gate open. Nothing on the active (possibly remote) Host counts.
 
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/plugins_state.dart' show localSafeModeProvider;
-import 'package:dsh_app/state/root_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/plugins_state.dart' show localSafeModeProvider;
+import 'package:kh_app/state/root_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

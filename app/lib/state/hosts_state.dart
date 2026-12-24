@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../desktop/platform.dart';
 import '../l10n/l10n.dart';
 import '../remote/link_status.dart';
-import '../remote/relay/dsh_remote_backend.dart';
+import '../remote/relay/kh_remote_backend.dart';
 import '../remote/relay/relay_backend.dart';
 import '../remote/secret_store.dart';
 import '../remote/ssh/ssh_host_config.dart';
@@ -539,7 +539,7 @@ const defaultRelayServer = '';
 
 final relayServerProvider = NotifierProvider<RelayServerController, String?>(RelayServerController.new);
 
-/// The relay client (`packages/dsh_remote`) for the chosen server. Tests
+/// The relay client (`packages/kh_remote`) for the chosen server. Tests
 /// override with a fake; [UnavailableRelayBackend] turns the native relay off.
 final relayBackendProvider = Provider<RelayBackend>((ref) => const UnavailableRelayBackend());
 

@@ -60,8 +60,8 @@ ArkTS 的 `libace_napi.z.so` 在同进程导出同名但不兼容的 `napi_*`，
 
 | 组件 | 编译规则 | 符号边界 |
 |---|---|---|
-| `libnode.so` | 全程 `-include napi-rename.h`，受 `libnode-exports.map` 约束 | 仅导出 161 个 `dsh_napi_*`/`dsh_node_api_*`、`dsh_node_start`/`dsh_node_stop` 及 `require-builtin` 必需的 6 个 V8/Realm 符号；绝不导出 `napi_*`/`uv_*`/`std::*` |
-| 所有 Node `.node` addon | **必须** `-include runtime/ohos/node/napi-rename.h` + `-Wl,-z,defs` 链接 `libnode.so` | 导入 `dsh_napi_*`，严禁导入原名 `napi_*` 或依赖 `libc++_shared.so`（`napi_register_module_v1` 入口名保持不变）；C++ addon 须用 clang 23 + `--cxx-runtime` |
-| `libdsh_host.so` | 不 force-include，用 Ark `napi/native_api.h` | 使用 `libace_napi.z.so` 的真 `napi_*`，仅经 C 函数 `dsh_node_start`/`dsh_node_stop` 进入 Node |
+| `libnode.so` | 全程 `-include napi-rename.h`，受 `libnode-exports.map` 约束 | 仅导出 161 个 `kh_napi_*`/`kh_node_api_*`、`kh_node_start`/`kh_node_stop` 及 `require-builtin` 必需的 6 个 V8/Realm 符号；绝不导出 `napi_*`/`uv_*`/`std::*` |
+| 所有 Node `.node` addon | **必须** `-include runtime/ohos/node/napi-rename.h` + `-Wl,-z,defs` 链接 `libnode.so` | 导入 `kh_napi_*`，严禁导入原名 `napi_*` 或依赖 `libc++_shared.so`（`napi_register_module_v1` 入口名保持不变）；C++ addon 须用 clang 23 + `--cxx-runtime` |
+| `libkh_host.so` | 不 force-include，用 Ark `napi/native_api.h` | 使用 `libace_napi.z.so` 的真 `napi_*`，仅经 C 函数 `kh_node_start`/`kh_node_stop` 进入 Node |
 
-`build-hap-libs.py` 会输出 `audit.json` 对五库（`libnode.so`、`libdsh_host.so`、`libdsh_flock.so`、`libdsh_require_builtin.so`、`libc++_shared.so`）执行全量 NEEDED 闭包、强导入解析、RUNPATH 与 N-API 隔离审计；`tooling/ohos/build-hap.sh` 仅复制前三者进入 `entry/libs/arm64-v8a`（`libdsh_host.so` 由 hvigor 通过 `entry/src/main/cpp/CMakeLists.txt` 现编）。
+`build-hap-libs.py` 会输出 `audit.json` 对五库（`libnode.so`、`libkh_host.so`、`libkh_flock.so`、`libkh_require_builtin.so`、`libc++_shared.so`）执行全量 NEEDED 闭包、强导入解析、RUNPATH 与 N-API 隔离审计；`tooling/ohos/build-hap.sh` 仅复制前三者进入 `entry/libs/arm64-v8a`（`libkh_host.so` 由 hvigor 通过 `entry/src/main/cpp/CMakeLists.txt` 现编）。

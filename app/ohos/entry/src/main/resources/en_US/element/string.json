@@ -29,31 +29,31 @@
       "value": "Voice input"
     },
     {
-      "name": "dsh_pasteboard_reason",
+      "name": "kh_pasteboard_reason",
       "value": "Read the clipboard when you choose Paste."
     },
     {
-      "name": "dsh_paste_prompt",
+      "name": "kh_paste_prompt",
       "value": "Tap the system Paste button to allow this clipboard read."
     },
     {
-      "name": "dsh_paste_cancel",
+      "name": "kh_paste_cancel",
       "value": "Cancel"
     },
     {
-      "name": "dsh_voice_stop",
+      "name": "kh_voice_stop",
       "value": "A plugin is listening. Tap to stop"
     },
     {
-      "name": "dsh_paste_denied",
+      "name": "kh_paste_denied",
       "value": "Paste was not authorized. Tap the Paste button again."
     },
     {
-      "name": "dsh_paste_empty",
+      "name": "kh_paste_empty",
       "value": "The clipboard has no text to paste."
     },
     {
-      "name": "dsh_paste_failed",
+      "name": "kh_paste_failed",
       "value": "Could not read the clipboard. Try again or enter the text manually."
     }
   ]

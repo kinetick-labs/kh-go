@@ -1,4 +1,4 @@
-// Twin of dsh_ui_plugin_controls_model.dart. Keep diagnostics and budgets aligned.
+// Twin of kh_ui_plugin_controls_model.dart. Keep diagnostics and budgets aligned.
 export const INPUT_TYPES = Object.freeze(['textField', 'number', 'stepper', 'toggle', 'slider', 'select', 'segmented', 'chips', 'date', 'time', 'rating'])
 export const CONTROL_TYPES = Object.freeze([...INPUT_TYPES, 'form', 'tabs', 'collapsible', 'accordion', 'carousel', 'timeline', 'grid', 'badge', 'tag', 'avatar', 'codeBlock', 'divider', 'spacer', 'emptyState', 'gallery'])
 export const INPUT_LIMITS = Object.freeze({ fields: 32, options: 24, sections: 8, timeline: 24, textLength: 2000, textLines: 8, columns: 4, codeLength: 8000, valueBytes: 4096 })

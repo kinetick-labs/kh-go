@@ -2,18 +2,18 @@
 // for the engine), and the layer over the app comes and goes without the page under it losing
 // its state.
 
-import 'package:dsh_app/app.dart';
-import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/launch/whale_motion.dart';
-import 'package:dsh_app/launch/startup_trace.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/onboarding_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/launch/launch_overlay.dart';
-import 'package:dsh_app/ui/shell/root_gate.dart';
-import 'package:dsh_app/ui/theme/theme_reveal.dart';
+import 'package:kh_app/app.dart';
+import 'package:kh_app/launch/launch_state.dart';
+import 'package:kh_app/launch/whale_motion.dart';
+import 'package:kh_app/launch/startup_trace.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/onboarding_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/launch/launch_overlay.dart';
+import 'package:kh_app/ui/shell/root_gate.dart';
+import 'package:kh_app/ui/theme/theme_reveal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

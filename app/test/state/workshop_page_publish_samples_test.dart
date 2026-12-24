@@ -1,6 +1,6 @@
-import 'package:dsh_app/state/workshop_auth_state.dart';
-import 'package:dsh_app/state/workshop_publish_state.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/state/workshop_auth_state.dart';
+import 'package:kh_app/state/workshop_publish_state.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/workshop_page_samples.dart';

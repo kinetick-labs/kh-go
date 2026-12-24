@@ -35,7 +35,7 @@ new Promise((resolve,reject)=>{worker.once('message',resolve);worker.once('error
 new Promise((resolve,reject)=>{worker.once('exit',code=>code===0?resolve():reject(new Error('worker exit '+code)));})]);
 console.log(JSON.stringify(result));"""
     concurrent = imported + "const first=installPublication();const second=installPublication();const rows=await Promise.allSettled([first,second]);console.log(JSON.stringify({first:rows[0].value?.installed,second:rows[1].reason?.code}));"
-    missing_marker = imported + "const real=process._linkedBinding;process._linkedBinding=name=>{const result=real(name);if(name!=='dsh_ohos_publication')return result;const copy={...result};delete copy.getOwnershipMarker;return copy;};await installPublication();"
+    missing_marker = imported + "const real=process._linkedBinding;process._linkedBinding=name=>{const result=real(name);if(name!=='kh_ohos_publication')return result;const copy={...result};delete copy.getOwnershipMarker;return copy;};await installPublication();"
     cases = [
         ('ordinary-linux', False, False, True, 'absent', {}, probe, {'platform': 'linux', 'installed': False}, None),
         ('environment-alone', False, False, True, 'absent', {'DSH_GO_OHOS_SIM': '1', 'DSH_GO_OHOS_SIM_PLATFORM': 'openharmony'}, probe, {'platform': 'linux', 'installed': False}, None),
@@ -77,12 +77,12 @@ console.log(JSON.stringify(result));"""
             elif home_kind in ('embedded', 'embedded-symlink'):
                 embedded = (case / 'runtime/rootfs/root').resolve()
                 embedded.mkdir(parents=True, mode=0o700)
-                dsh_home = embedded / '.dsh'
+                kh_home = embedded / '.dsh'
                 if home_kind == 'embedded':
-                    dsh_home.mkdir(mode=0o700)
+                    kh_home.mkdir(mode=0o700)
                 else:
-                    dsh_home.symlink_to(home, target_is_directory=True)
-                configured = str(dsh_home)
+                    kh_home.symlink_to(home, target_is_directory=True)
+                configured = str(kh_home)
             elif home_kind == 'ledger-symlink':
                 outside = case / 'other-directory'; outside.mkdir(mode=0o700)
                 (home / 'ohos-ownership').symlink_to(outside, target_is_directory=True)

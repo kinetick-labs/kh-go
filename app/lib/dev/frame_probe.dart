@@ -298,9 +298,9 @@ class _Probe {
     final useful = frames.where((line) => !line.contains('package:flutter/')).toList();
     final app = useful.where(
       (line) =>
-          line.contains('package:dsh_app/') ||
-          line.contains('package:dsh_client/') ||
-          line.contains('package:dsh_remote/'),
+          line.contains('package:kh_app/') ||
+          line.contains('package:kh_client/') ||
+          line.contains('package:kh_remote/'),
     );
     final selected = (app.isNotEmpty ? app : useful)
         .take(2)

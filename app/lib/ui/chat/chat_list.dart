@@ -7,7 +7,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -50,7 +50,7 @@ import 'chat_rows.dart';
 import 'chat_rows_cache.dart';
 import 'media/media_paths.dart';
 import 'composer_toast.dart';
-import 'dsh_ui/dsh_ui.dart';
+import 'kh_ui/kh_ui.dart';
 import 'model_sheet.dart' show shortModelName;
 import 'render/markdown_image.dart';
 import 'trajectory_sheet.dart';

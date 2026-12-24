@@ -3,7 +3,7 @@
 // person's to change, and a saved channel is matched back to one by its
 // addresses alone.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 /// Where a well-known service answers, per protocol, and what its key is to
 /// pi. [models]: what Claude Code is told to ask it for (its own guide's

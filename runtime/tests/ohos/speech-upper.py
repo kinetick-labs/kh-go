@@ -89,12 +89,12 @@ def main():
                     raise ValueError('dependency source differs: ' + name + '/' + relative)
                 package_files[str(path)] = digest
         # The test copy always starts from this invocation's candidate, not a
-        # previous good host view or a machine package's dsh_client sources.
+        # previous good host view or a machine package's kh_client sources.
         tracked = [source / path for path in contract['native']]
         tracked += [source / 'runtime/tests/ohos/speech-upper.py', source / 'tooling/ohos/run-gates.py']
         tracked += [args.bridge_source.resolve(), source / 'app/pubspec.lock']
         tracked.append(source / 'app/lib/state/android_features.dart')
-        for directory in ['app/lib/speech', 'packages/dsh_client/lib',
+        for directory in ['app/lib/speech', 'packages/kh_client/lib',
                           'app/lib/diagnostics', 'runtime/tests/ohos/speech-upper']:
             tracked += [path for path in (source / directory).rglob('*') if path.is_file()]
         before = {str(path): sha(path) for path in sorted(set(tracked))}

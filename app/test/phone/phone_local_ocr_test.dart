@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/phone_state.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/phone/phone_control_screen.dart';
+import 'package:kh_app/state/phone_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/phone/phone_control_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -16,10 +16,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/installer.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/installer.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,7 +108,7 @@ void main() {
   /// [offered] is the digest the first check names (null: none, so the
   /// download takes it from SHA256SUMS, which says hA). The server's APK is A.
   Future<_Rig> rig({String? offered}) async {
-    final dir = Directory.systemTemp.createTempSync('dsh_update_digest');
+    final dir = Directory.systemTemp.createTempSync('kh_update_digest');
     final http = FakeHttp();
     final installer = _ReadingInstaller();
     // A remembered offer: no first-launch cleanup of the update folder runs

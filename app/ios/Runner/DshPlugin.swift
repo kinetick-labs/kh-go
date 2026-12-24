@@ -46,7 +46,7 @@ enum AppLocalizer {
 }
 
 // The app's own platform channels on iOS. The Android side of each is under
-// android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/. A channel nobody
+// android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/. A channel nobody
 // registers reaches Dart as MissingPluginException, which already means "not on
 // this platform": `dsh/runtime` (no local engine), `dsh/update`, `dsh/phone`,
 // `dsh/pet_overlay` and the rest stay that way until there is something to say.
@@ -781,19 +781,19 @@ private final class MediaChannel {
 /// turn ended then takes a push from the host. A countdown's 时间到 (`scheduleTimer`)
 /// is the exception: its time is known ahead, so the system holds it.
 ///
-/// Registers `UNNotificationCategory` categories (`dsh_approval`, `dsh_done`,
-/// `dsh_failed`, `dsh_attention_readonly`, `dsh_chat`) with
+/// Registers `UNNotificationCategory` categories (`kh_approval`, `kh_done`,
+/// `kh_failed`, `kh_attention_readonly`, `kh_chat`) with
 /// `hiddenPreviewsBodyPlaceholder` (and `.hiddenPreviewsShowTitle` omitted) for
 /// lock-screen privacy, sets `.timeSensitive` / `relevanceScore` on iOS 15+,
 /// clears badges on foreground and cancel, re-alerts delivered notifications on
 /// fresh turns, and routes inline approval actions to `dsh/notify/actions`.
 /// The live activity (`live`) is IOSLiveActivity's.
 final class NotifyChannel {
-  static let approvalCategoryId = "dsh_approval"
-  static let doneCategoryId = "dsh_done"
-  static let failedCategoryId = "dsh_failed"
-  static let attentionReadOnlyCategoryId = "dsh_attention_readonly"
-  static let chatCategoryId = "dsh_chat"
+  static let approvalCategoryId = "kh_approval"
+  static let doneCategoryId = "kh_done"
+  static let failedCategoryId = "kh_failed"
+  static let attentionReadOnlyCategoryId = "kh_attention_readonly"
+  static let chatCategoryId = "kh_chat"
   static let allowActionId = "allowed-once"
   static let rejectActionId = "rejected"
 
@@ -859,8 +859,8 @@ final class NotifyChannel {
     return "\(host)|\(sessionId)"
   }
 
-  /// Registers `dsh_approval` (with authentication-required Allow/Deny actions),
-  /// `dsh_done`, `dsh_failed`, `dsh_attention_readonly`, and `dsh_chat` categories
+  /// Registers `kh_approval` (with authentication-required Allow/Deny actions),
+  /// `kh_done`, `kh_failed`, `kh_attention_readonly`, and `kh_chat` categories
   /// with safe `hiddenPreviewsBodyPlaceholder` copy and without
   /// `.hiddenPreviewsShowTitle` so lock-screen redaction hides raw conversation
   /// details for every type without cross-category clobbering.

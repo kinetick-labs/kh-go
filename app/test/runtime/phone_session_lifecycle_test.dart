@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/signal_test_host.dart';
-import 'package:dsh_app/runtime/phone_session_lifecycle.dart';
+import 'package:kh_app/runtime/phone_session_lifecycle.dart';
 
 void main() {
   test('reports current local turn starts and authoritative removals, including text-only turns', () async {

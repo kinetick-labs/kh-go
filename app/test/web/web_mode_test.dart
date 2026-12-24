@@ -8,22 +8,22 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/notify_state.dart';
-import 'package:dsh_app/state/app_mode_state.dart';
-import 'package:dsh_app/state/sessions_state.dart';
-import 'package:dsh_app/state/ui_mode_state.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/modes/mode_switch.dart';
-import 'package:dsh_app/ui/pets/pet_settings_page.dart';
-import 'package:dsh_app/ui/web/dsh_web_launcher.dart';
-import 'package:dsh_app/ui/web/mode_home.dart';
-import 'package:dsh_app/ui/web/web_back.dart';
-import 'package:dsh_app/ui/web/web_handle.dart';
-import 'package:dsh_app/ui/web/web_home.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_app/ui/web/web_view_page.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/notify_state.dart';
+import 'package:kh_app/state/app_mode_state.dart';
+import 'package:kh_app/state/sessions_state.dart';
+import 'package:kh_app/state/ui_mode_state.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/modes/mode_switch.dart';
+import 'package:kh_app/ui/pets/pet_settings_page.dart';
+import 'package:kh_app/ui/web/kh_web_launcher.dart';
+import 'package:kh_app/ui/web/mode_home.dart';
+import 'package:kh_app/ui/web/web_back.dart';
+import 'package:kh_app/ui/web/web_handle.dart';
+import 'package:kh_app/ui/web/web_home.dart';
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_app/ui/web/web_view_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -393,7 +393,7 @@ void main() {
         final output = await tester.runAsync(
           () => Process.run('node', [
             'test/web/support/compose_pair_harness.mjs',
-            'assets/web/dsh_web_open.js',
+            'assets/web/kh_web_open.js',
             jsonEncode(drafts),
           ]),
         );

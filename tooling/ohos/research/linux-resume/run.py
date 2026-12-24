@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node', type=Path, required=True)
-parser.add_argument('--dsh-prefix', type=Path, required=True)
+parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
 parser.add_argument('--native-library-dir', type=Path, required=True)
 parser.add_argument('--publication-fixture', type=Path, required=True)
 parser.add_argument('--assets', type=Path, required=True)
@@ -52,7 +52,7 @@ for key, name in names.items():
 archive = args.archive.resolve()
 archive_identity = identity(archive)
 assert archive_identity['bytes'] == manifest['archive']['bytes'] and archive_identity['sha256'] == manifest['archive']['sha256']
-native = args.native_library_dir.resolve() / 'libdsh_linux.so'
+native = args.native_library_dir.resolve() / 'libkh_linux.so'
 publication = args.publication_fixture.resolve()
 assert native.read_bytes()[:4] == publication.read_bytes()[:4] == b'\x7fELF'
 node = args.node.resolve()
@@ -62,10 +62,10 @@ for directory in ['linux', 'net', 'sim']:
     destination.mkdir(parents=True)
     for path in sorted((ROOT / 'runtime/ohos' / directory).glob('*.mjs')):
         shutil.copy2(path, destination / path.name)
-(output / 'node_modules').symlink_to(args.dsh_prefix.resolve() / 'node_modules', target_is_directory=True)
+(output / 'node_modules').symlink_to(args.kh_prefix.resolve() / 'node_modules', target_is_directory=True)
 for name in ['guest-resume.mjs', 'guest-witness.mjs', 'guest-witness.test.mjs']:
     shutil.copy2(HERE / name, output / name)
-auth_path = args.dsh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
+auth_path = args.kh_prefix.resolve() / 'node_modules/@deepseek-ai/dsh-client-connection/lib/index.js'
 auth_source = auth_path.read_text()
 assert 'from "./' not in auth_source and "from './" not in auth_source
 (output / 'actual-browser-auth.mjs').write_text(auth_source + '\nexport { BrowserAuth };\n')
@@ -90,7 +90,7 @@ inputs = {
     'manifest': {'path': str(assets / 'install-manifest.json'), **identity(assets / 'install-manifest.json')},
     'assets': {name: identity(assets / name) for name in names.values()},
     'archive': {'path': str(archive), **archive_identity},
-    'lock': identity(args.dsh_prefix / 'package-lock.json'),
+    'lock': identity(args.kh_prefix / 'package-lock.json'),
     'programs': {name: identity(output / name) for name in ['guest-resume.mjs', 'guest-witness.mjs', 'guest-witness.test.mjs', 'actual-browser-auth.mjs']},
     'actualBrowserAuth': identity(auth_path), 'coordinator': identity(Path(__file__)),
     'childEnvironment': environment, 'childEnvironmentSha256': environment_sha256,

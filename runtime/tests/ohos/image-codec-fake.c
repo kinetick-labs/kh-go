@@ -138,9 +138,9 @@ static const DshImageBackend backend = {
   DSH_IMAGE_GETTER_NOT_USED, inspect, open_frame, encode, release_encoded, close_frame
 };
 
-const DshImageBackend* dsh_image_codec_backend_v1(void) { return &backend; }
+const DshImageBackend* kh_image_codec_backend_v1(void) { return &backend; }
 
-void dsh_image_fake_stats(DshImageFakeStats* out) {
+void kh_image_fake_stats(DshImageFakeStats* out) {
   *out = (DshImageFakeStats){
     atomic_load(&opens), atomic_load(&closes), atomic_load(&active),
     atomic_load(&encodes), atomic_load(&overlaps), atomic_load(&outputs),
@@ -149,11 +149,11 @@ void dsh_image_fake_stats(DshImageFakeStats* out) {
   };
 }
 
-void dsh_image_fake_hold_encodes(uint32_t hold) {
+void kh_image_fake_hold_encodes(uint32_t hold) {
   pthread_mutex_lock(&hold_mutex);
   hold_encodes = hold != 0;
   if (!hold_encodes) pthread_cond_broadcast(&hold_condition);
   pthread_mutex_unlock(&hold_mutex);
 }
 
-void dsh_image_fake_cleanup_started(void) { atomic_fetch_add(&cleanup_starts, 1); }
+void kh_image_fake_cleanup_started(void) { atomic_fetch_add(&cleanup_starts, 1); }

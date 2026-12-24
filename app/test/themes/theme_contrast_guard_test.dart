@@ -1,5 +1,5 @@
-import 'package:dsh_app/themes/theme_contrast_guard.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/themes/theme_contrast_guard.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

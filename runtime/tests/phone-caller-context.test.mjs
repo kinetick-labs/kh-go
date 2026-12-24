@@ -119,7 +119,7 @@ test('direct task start records the host caller and skipped calls never acquire 
   assert.notEqual(starts[1].data.callId, starts[2].data.callId);
   let upload;
   f.ctx.provide('deepseekLlmApiExtensions', { registerHeader() {}, register: (name, contributor) => {
-    assert.equal(name, 'dsh_session_log');
+    assert.equal(name, 'kh_session_log');
     upload = contributor;
   } });
   const { SessionLogDeepSeekService } = await load('dsh-session-log-deepseek');

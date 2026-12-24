@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dsh_app/phone/trace/phone_trace_channel.dart';
-import 'package:dsh_app/phone/operator/phone_operator_receipts.dart';
-import 'package:dsh_app/phone/operator/phone_operator_request_log.dart';
+import 'package:kh_app/phone/trace/phone_trace_channel.dart';
+import 'package:kh_app/phone/operator/phone_operator_receipts.dart';
+import 'package:kh_app/phone/operator/phone_operator_request_log.dart';
 
 const _id = 'ac079df0-aab0-4a9b-95f7-85628e82d333-7';
 

@@ -50,7 +50,7 @@ export async function seedAbandonment(root) {
     await fs.mkdir(dirname(sourcePath), { recursive: true, mode: 0o700 });
     await fs.writeFile(sourcePath, [physicalHeader, ...rows].map(row => JSON.stringify(row) + '\n').join(''), { mode: 0o600 });
     journal = await openBoundaryJournal({ directory: join(root, 'boundary'),
-      lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive });
+      lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive });
     const identity = { sessionId: header.id, callSeq: call.seq, callId: data.callId, name: data.name,
       turn: 2, step: 1, originBootId: 'v3-boot', callHash: hash(call) };
     for (const kind of ['prepared', 'dispatch']) await journal.append({ kind, bootId: 'v3-boot', identity });

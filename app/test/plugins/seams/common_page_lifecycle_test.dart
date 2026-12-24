@@ -1,4 +1,4 @@
-import 'package:dsh_app/plugins/seams/seams.dart';
+import 'package:kh_app/plugins/seams/seams.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

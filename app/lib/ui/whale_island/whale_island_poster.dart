@@ -85,7 +85,7 @@ class WhaleIslandPosterData {
 /// Deterministic export filename for a card PNG.
 String whaleIslandPosterFileName(WhaleIslandPosterData data) {
   final suffix = data.isNumbered ? 'no_${data.serialNo!.toString().padLeft(5, '0')}' : 'preview';
-  return 'dsh_whale_island_$suffix.png';
+  return 'kh_whale_island_$suffix.png';
 }
 
 /// One paper colourway. Each room theme has its own; a card starts on its

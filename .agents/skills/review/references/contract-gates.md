@@ -1,12 +1,12 @@
 # dsh-Go 契约门禁
-真源：`runtime/bridge/dsh-go-bridge/`（HTTP 路由）、`packages/dsh_client` 的公开 API、`app/lib/state` 的能力状态、`runtime/patches/pins.json`、`app/lib/l10n/parts/*_{zh,en}.arb`、`sdk/plugin-kit`、`tooling/ios/CHANNEL_COVERAGE.md`、`CONTRIBUTING.md`。本文件仅检查顺序，不存日期化常量；契约变更缺兼容策略/迁移/验证默认阻断。
+真源：`runtime/bridge/dsh-go-bridge/`（HTTP 路由）、`packages/kh_client` 的公开 API、`app/lib/state` 的能力状态、`runtime/patches/pins.json`、`app/lib/l10n/parts/*_{zh,en}.arb`、`sdk/plugin-kit`、`tooling/ios/CHANNEL_COVERAGE.md`、`CONTRIBUTING.md`。本文件仅检查顺序，不存日期化常量；契约变更缺兼容策略/迁移/验证默认阻断。
 
 ## 门 1｜桥接 HTTP 契约
 `/dsh-go/v1/*` 路由：路径、方法、鉴权（`connection.requestRejection` 之类的请求拒绝）、状态码、JSON 形状与版本字段、错误码（如 `unavailable`）。
 阻断：单端改路由/形状/错误码而另一端未同步；无版本迁移；测试未覆盖拒绝、未连接与主机拒绝路径。
 
 ## 门 2｜客户端公开 API
-`packages/dsh_client` 的公共导出（carrier、mux、SessionDeletionApi 等）签名/语义变化需兼容或迁移；新增能力须有对应测试；不得因 App 端需要而绕过 carrier 直接开新 HTTP 客户端。
+`packages/kh_client` 的公共导出（carrier、mux、SessionDeletionApi 等）签名/语义变化需兼容或迁移；新增能力须有对应测试；不得因 App 端需要而绕过 carrier 直接开新 HTTP 客户端。
 
 ## 门 3｜能力状态三态
 会话删除等主机能力必须区分 unknown / supported / unsupported：未连接、mux 未 ready 是 unknown，不得压成 bool；UI 文案穷尽映射；仅主机明确回答才显示"不支持"；mux ready 后要能重探。

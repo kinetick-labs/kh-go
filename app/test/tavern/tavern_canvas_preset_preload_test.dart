@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:dsh_app/tavern/tavern_canvas.dart';
+import 'package:kh_app/tavern/tavern_canvas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

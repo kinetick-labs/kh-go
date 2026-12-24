@@ -108,8 +108,8 @@ static int RunMain(int argc,char** argv) {
  unsetenv("NODE_OPTIONS");unsetenv("DSH_IOS_SMOKE_PATCH");unsetenv("DSH_IOS_SMOKE_IMPORT");
  void* host=dlopen(argv[1],RTLD_NOW|RTLD_GLOBAL);
  if(!host){std::fprintf(stderr,"fd-smoke dlopen: %s\n",dlerror());return 70;}
- auto start=reinterpret_cast<Start>(dlsym(host,"dsh_node_start"));
- auto stop=reinterpret_cast<Stop>(dlsym(host,"dsh_node_stop"));
+ auto start=reinterpret_cast<Start>(dlsym(host,"kh_node_start"));
+ auto stop=reinterpret_cast<Stop>(dlsym(host,"kh_node_stop"));
  if(!start||!stop){std::fprintf(stderr,"fd-smoke missing runner C API\n");return 70;}
  return RunProbe(argv[2],argv[3],argv[4],static_cast<int>(rounds),start,stop);
 }

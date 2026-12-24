@@ -198,7 +198,7 @@ class AssetTests(unittest.TestCase):
 
     def test_archive_guard_validates_fixed_set_bytes_and_native_pair(self):
         with zipfile.ZipFile(io.BytesIO(runtime_zip(self.assets))) as archive:
-            receipt = self.check.verify_runtime_archive(archive, {'libdsh_linux.so'})
+            receipt = self.check.verify_runtime_archive(archive, {'libkh_linux.so'})
             self.assertEqual(receipt['manifestSha256'], sha((self.assets / NAMES[0]).read_bytes()))
         variants = [runtime_zip(self.assets, omit=('tools.block',)),
                     runtime_zip(self.assets, extra=[('files/' + PREFIX + 'raw.ext4', b'raw')]),
@@ -207,18 +207,18 @@ class AssetTests(unittest.TestCase):
         for value in variants:
             with self.subTest(size=len(value)), zipfile.ZipFile(io.BytesIO(value)) as archive:
                 with self.assertRaises(ValueError):
-                    self.check.verify_runtime_archive(archive, {'libdsh_linux.so'})
+                    self.check.verify_runtime_archive(archive, {'libkh_linux.so'})
         bios = (self.assets / 'bbl64.bin').read_bytes()
         (self.assets / 'bbl64.bin').write_bytes(b'X' * len(bios))
         with zipfile.ZipFile(io.BytesIO(runtime_zip(self.assets))) as archive:
             with self.assertRaisesRegex(ValueError, 'SHA256'):
-                self.check.verify_runtime_archive(archive, {'libdsh_linux.so'})
+                self.check.verify_runtime_archive(archive, {'libkh_linux.so'})
         (self.assets / 'bbl64.bin').write_bytes(bios)
         with zipfile.ZipFile(io.BytesIO(runtime_zip(self.assets))) as archive:
-            with self.assertRaisesRegex(ValueError, 'require libdsh_linux.so'):
+            with self.assertRaisesRegex(ValueError, 'require libkh_linux.so'):
                 self.check.verify_runtime_archive(archive, set())
         with zipfile.ZipFile(io.BytesIO(runtime_zip())) as archive:
-            self.assertIsNone(self.check.verify_runtime_archive(archive, {'libdsh_linux.so'}))
+            self.assertIsNone(self.check.verify_runtime_archive(archive, {'libkh_linux.so'}))
 
 
 class HapStagingTests(unittest.TestCase):
@@ -244,7 +244,7 @@ class HapStagingTests(unittest.TestCase):
             (helpers / 'patch_framework.py').write_text('from pathlib import Path\nPath(' + repr(str(observed)) + ').write_text("reached")\nraise SystemExit(73)\n')
             libs = root / 'libs'
             libs.mkdir()
-            for name in ['libnode.so', 'libdsh_flock.so', 'libdsh_require_builtin.so'] + (['libdsh_linux.so'] if native else []):
+            for name in ['libnode.so', 'libkh_flock.so', 'libkh_require_builtin.so'] + (['libkh_linux.so'] if native else []):
                 (libs / name).write_bytes(b'explicit pre-SDK placeholder')
             flutter = root / 'flutter/bin/flutter'
             flutter.parent.mkdir(parents=True)
@@ -260,7 +260,7 @@ class HapStagingTests(unittest.TestCase):
             result = subprocess.run(['bash', str(helpers / 'build-hap.sh'), '--debug'], env=env,
                                     capture_output=True, text=True, timeout=30)
             self.assertFalse((app / 'ohos/entry/src/main/resources/rawfile/dsh-runtime').exists())
-            self.assertFalse((app / 'ohos/entry/libs/arm64-v8a/libdsh_linux.so').exists())
+            self.assertFalse((app / 'ohos/entry/libs/arm64-v8a/libkh_linux.so').exists())
             self.assertEqual((app / 'pubspec.lock').read_text(), 'original lock\n')
             self.assertEqual((app / 'ohos/entry/src/main/module.json5').read_text(), module_text)
             return result, observed.exists()
@@ -269,7 +269,7 @@ class HapStagingTests(unittest.TestCase):
         result, reached = self.stage(assets=True, native=False)
         self.assertFalse(reached, result.stderr)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('require libdsh_linux.so', result.stderr)
+        self.assertIn('require libkh_linux.so', result.stderr)
 
     def test_complete_assets_reach_sdk_handoff(self):
         result, reached = self.stage(assets=True, native=True)

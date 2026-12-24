@@ -31,7 +31,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "test:headless": "TZ=Asia/Shanghai node test/headless-v2/run.mjs"
+    "test:headless": "TZ=Europe/Paris node test/headless-v2/run.mjs"
   },
   "dsh": {
     "bundle": {

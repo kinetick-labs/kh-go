@@ -1,4 +1,4 @@
-// The open bridge's conversation hop (assets/web/dsh_web_open.js), run in a
+// The open bridge's conversation hop (assets/web/kh_web_open.js), run in a
 // minimal page under node (test/web/support/open_bridge_harness.mjs).
 // location.reload() with a fragment in the URL is a same-document jump in
 // the WebView: nothing loads, and a fresh profile hung on its first 「打开
@@ -25,7 +25,7 @@ void main() {
   Future<Map<String, Object?>> page(Map<String, Object?> scenario) async {
     final result = await Process.run(node!, [
       'test/web/support/open_bridge_harness.mjs',
-      'assets/web/dsh_web_open.js',
+      'assets/web/kh_web_open.js',
       jsonEncode(scenario),
     ]);
     expect(result.exitCode, 0, reason: '${result.stderr}');

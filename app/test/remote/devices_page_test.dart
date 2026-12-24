@@ -1,6 +1,6 @@
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/remote/devices_page.dart';
-import 'package:dsh_client/dsh_client.dart' show DeviceBrowserInfo, DeviceInfo;
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/remote/devices_page.dart';
+import 'package:kh_client/kh_client.dart' show DeviceBrowserInfo, DeviceInfo;
 import 'package:flutter_test/flutter_test.dart';
 
 final _zh = lookupL10n(AppLocale.zhCN);

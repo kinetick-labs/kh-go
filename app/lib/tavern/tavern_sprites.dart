@@ -1,7 +1,7 @@
 // 视觉小说的表情图: a card's own `emotion` pictures stand in for the card face, one picked for each page by
 // what its words show.
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 
 import 'tavern_live2d.dart' show tavernEmotionIn;
 

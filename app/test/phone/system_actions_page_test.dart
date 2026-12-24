@@ -1,21 +1,21 @@
 // 系统操作's page and handoff prompt: true about what it can and can't do, no
 // switch without the disclosure, and only continue tells the AI to go on.
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/state/system_actions_state.dart';
-import 'package:dsh_app/phone/phone_channel.dart' show PhoneLogEntry;
-import 'package:dsh_app/ui/common/list_page_row.dart';
-import 'package:dsh_app/ui/features/permission_page.dart';
-import 'package:dsh_app/ui/phone/action_log_page.dart';
-import 'package:dsh_app/ui/phone/phone_disclosure_sheet.dart';
-import 'package:dsh_app/ui/phone/system_actions_host.dart';
-import 'package:dsh_app/ui/phone/system_actions_page.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/state/system_actions_state.dart';
+import 'package:kh_app/phone/phone_channel.dart' show PhoneLogEntry;
+import 'package:kh_app/ui/common/list_page_row.dart';
+import 'package:kh_app/ui/features/permission_page.dart';
+import 'package:kh_app/ui/phone/action_log_page.dart';
+import 'package:kh_app/ui/phone/phone_disclosure_sheet.dart';
+import 'package:kh_app/ui/phone/system_actions_host.dart';
+import 'package:kh_app/ui/phone/system_actions_page.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

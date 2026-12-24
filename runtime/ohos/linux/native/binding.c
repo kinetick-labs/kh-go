@@ -51,8 +51,8 @@ static void *machine(void *data) {
     Owner *owner = data;
     owner->result = temu_embed_run_controlled_wake(owner->config, owner->peer, owner->peer,
                                                   owner->wake_read, NULL, stopping, owner);
-    owner->fatal_reason = dsh_temu_fatal_reason;
-    owner->wait_error = dsh_temu_wait_error;
+    owner->fatal_reason = kh_temu_fatal_reason;
+    owner->wait_error = kh_temu_wait_error;
     owner->peer_close_error = close_owned(&owner->peer);
     pthread_mutex_lock(&owner->wake_mutex);
     owner->body_returned = 1; /* Join admission only, never proof of thread exit. */
@@ -82,7 +82,7 @@ static void join_execute(napi_env env, void *data) {
         pthread_mutex_lock(&owner->wake_mutex);
         owner->write_close_error = close_owned(&owner->wake_write);
         pthread_mutex_unlock(&owner->wake_mutex);
-        owner->ram_retirement = dsh_temu_ram_retire_joined();
+        owner->ram_retirement = kh_temu_ram_retire_joined();
     }
 }
 static void boolean(napi_env env, napi_value out, const char *key, int b) {

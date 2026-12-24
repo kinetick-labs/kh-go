@@ -13,7 +13,7 @@ HEADERS = {
     'node_api.h': '2d4560831e525b47b060ec8a0864ab73993df9e20215ce9f0fe7b24cd31af32a',
 }
 ENTRY_POINTS = {'napi_register_module_v1', 'node_api_module_get_api_version_v1'}
-C_ABI = {'dsh_node_start', 'dsh_node_stop'}
+C_ABI = {'kh_node_start', 'kh_node_stop'}
 
 
 def digest(path):
@@ -29,7 +29,7 @@ def verify_header(headers, rename):
         functions.update(re.findall(r'\bNAPI_CDECL\s+((?:napi_|node_api_)\w+)\s*\(', path.read_text()))
     definitions = dict(re.findall(r'^\s*#\s*define\s+((?:napi_|node_api_)\w+)\s+(\w+)\s*$',
                                   Path(rename).read_text(), re.M))
-    missing = sorted(name for name in functions if definitions.get(name) != 'dsh_' + name)
+    missing = sorted(name for name in functions if definitions.get(name) != 'kh_' + name)
     if missing:
         raise ValueError('Incomplete or incorrect N-API rename header: ' + ', '.join(missing))
     if ENTRY_POINTS.intersection(definitions):
@@ -57,7 +57,7 @@ def api(name):
 
 
 def renamed(name):
-    return name.startswith(('dsh_napi_', 'dsh_node_api_'))
+    return name.startswith(('kh_napi_', 'kh_node_api_'))
 
 
 def dynamic_info(readelf, binary):
@@ -74,7 +74,7 @@ def verify_node(exports, imports, functions):
     forbidden = sorted(name for name in exports | imports if api(name) or name.startswith('uv_'))
     if forbidden:
         raise ValueError('libnode still exposes/imports unisolated N-API or bundled libuv: ' + ', '.join(forbidden))
-    missing = sorted('dsh_' + name for name in functions if 'dsh_' + name not in exports)
+    missing = sorted('kh_' + name for name in functions if 'kh_' + name not in exports)
     if missing:
         raise ValueError('libnode lacks renamed API exports: ' + ', '.join(missing))
     if not C_ABI <= exports:

@@ -4,12 +4,12 @@
 @Timeout(Duration(minutes: 3))
 library;
 
-import 'package:dsh_app/remote/secret_store.dart';
-import 'package:dsh_app/state/computers_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show GatewayException, GatewayPairLink;
+import 'package:kh_app/remote/secret_store.dart';
+import 'package:kh_app/state/computers_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show GatewayException, GatewayPairLink;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

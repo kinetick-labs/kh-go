@@ -5,20 +5,20 @@
 
 import 'dart:async';
 
-import 'package:dsh_app/state/adaptive_layout_state.dart' show SessionDetailTabController, sessionDetailTabProvider;
-import 'package:dsh_app/state/chat_reveal.dart';
-import 'package:dsh_app/state/features_state.dart' show jobsProvider;
-import 'package:dsh_app/state/session_detail_state.dart';
-import 'package:dsh_app/state/usage_state.dart';
-import 'package:dsh_app/state/workspace_state.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/diff_page.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart';
-import 'package:dsh_app/ui/chat/trajectory_sheet.dart' show TrajectoryList;
-import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/session/session_detail_page.dart';
-import 'package:dsh_app/ui/session/workspace_files.dart';
-import 'package:dsh_client/dsh_client.dart' show JobInfo, UserChatItem;
+import 'package:kh_app/state/adaptive_layout_state.dart' show SessionDetailTabController, sessionDetailTabProvider;
+import 'package:kh_app/state/chat_reveal.dart';
+import 'package:kh_app/state/features_state.dart' show jobsProvider;
+import 'package:kh_app/state/session_detail_state.dart';
+import 'package:kh_app/state/usage_state.dart';
+import 'package:kh_app/state/workspace_state.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/chat/diff_page.dart';
+import 'package:kh_app/ui/chat/empty_state.dart';
+import 'package:kh_app/ui/chat/trajectory_sheet.dart' show TrajectoryList;
+import 'package:kh_app/ui/chat/widgets/live_clock.dart';
+import 'package:kh_app/ui/session/session_detail_page.dart';
+import 'package:kh_app/ui/session/workspace_files.dart';
+import 'package:kh_client/kh_client.dart' show JobInfo, UserChatItem;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;

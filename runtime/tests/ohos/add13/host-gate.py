@@ -153,7 +153,7 @@ cp.ChildProcess.prototype.spawn = function () {
         record.update(exitCode=result.returncode,endedUtc=utc());commands.append(record)
         assert result.returncode==0,str(path)
     inputs=[Path(__file__),manifest_path,driver,source_round,sim_path,S/'runtime/ohos/sim/marker.mjs',S/'runtime/ohos/sim/observe-loader.mjs',S/'runtime/ohos/sim/fake-model.mjs',S/'runtime/tests/ohos/node-script-model.mjs',NODE,
-      NATIVE/'libdsh_flock.so',NATIVE/'libdsh_require_builtin.so',PUBLICATION,*sorted(F.glob('*.mjs')),HERE/'host-run.py',core/'host_core.cpp',core/'host_core.h',S/'runtime/tests/ohos/host-profile.cc',H/'round.mjs',H/'sim-without-child-guard.mjs',profile]
+      NATIVE/'libkh_flock.so',NATIVE/'libkh_require_builtin.so',PUBLICATION,*sorted(F.glob('*.mjs')),HERE/'host-run.py',core/'host_core.cpp',core/'host_core.h',S/'runtime/tests/ohos/host-profile.cc',H/'round.mjs',H/'sim-without-child-guard.mjs',profile]
     binding={'scope':'Actual compiled Host and ordinary payload; simulation CP guard omitted explicitly','files':[{'path':str(p),'bytes':p.stat().st_size,'sha256':sha(p)} for p in inputs]}
     save(H/'source-binding.json',binding)
     report.update(status='PREPARED_NOT_RUN',endedUtc=utc(),hostCommand=command,hostArgv=argv,hostEnvironment=captured,profileSha256=sha(profile),payloadFiles=len(actual),bindingSha256=sha(H/'source-binding.json'),commands=commands,actualSource={'source':str(S),'manifest':str(manifest_path),'manifestSha256':sha(manifest_path),'expectation':args.expect},sourceRoot=str(S),node=str(NODE),nodeSha256=sha(NODE),nativeLibraryDirectory=str(NATIVE),publicationFixture=str(PUBLICATION),mcpHost=args.mcp_host)

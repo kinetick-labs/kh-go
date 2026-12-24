@@ -12,7 +12,7 @@ const runtime = process.env.DSH_IOS_IMAGE_RUNTIME;
 const library = join(runtime, 'node_modules/@deepseek-ai/dsh-attachment-local/lib');
 const store = await import(pathToFileURL(join(library, 'index.js')).href);
 const { inspect, bare } = createRequire(import.meta.url)(join(library, 'ios-sharp.cjs'));
-const native = process._linkedBinding('dsh_ios_image');
+const native = process._linkedBinding('kh_ios_image');
 const note = row => console.log(JSON.stringify(row));
 
 const limits = { maxImageBytes: 20971520, maxImagePixels: 100000000, maxImageDimension: 12000, maxPixels: 100000000, maxDimension: 12000 };

@@ -1,4 +1,4 @@
-package io.github.ccch1mneyyy.dsh_app.performance
+package io.github.ccch1mneyyy.kh_app.performance
 
 import android.content.Context
 

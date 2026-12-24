@@ -1,10 +1,10 @@
-import 'package:dsh_app/app.dart';
-import 'package:dsh_app/launch/launch_state.dart';
-import 'package:dsh_app/runtime/runtime_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/onboarding_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_app/ui/shell/root_gate.dart';
+import 'package:kh_app/app.dart';
+import 'package:kh_app/launch/launch_state.dart';
+import 'package:kh_app/runtime/runtime_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/onboarding_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_app/ui/shell/root_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

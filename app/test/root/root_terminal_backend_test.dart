@@ -4,12 +4,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/root/root_terminal_backend.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/plugins_state.dart' show localSafeModeProvider;
-import 'package:dsh_app/state/root_state.dart';
-import 'package:dsh_app/state/terminal_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/root/root_terminal_backend.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/plugins_state.dart' show localSafeModeProvider;
+import 'package:kh_app/state/root_state.dart';
+import 'package:kh_app/state/terminal_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

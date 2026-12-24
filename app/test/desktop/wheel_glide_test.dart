@@ -1,5 +1,5 @@
 // A wheel's notch is played out over frames; a touchpad's small steps pass through.
-import 'package:dsh_app/desktop/wheel_glide.dart';
+import 'package:kh_app/desktop/wheel_glide.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -26,7 +26,7 @@ def workspace_provider_pins(source, version):
     directory = source / 'runtime/patches'
     pins = json.loads((directory / 'pins.json').read_text())
     patcher = runpy.run_path(str(source / 'runtime/lib/rtbuild.py'))
-    names, _ = patcher['select_dsh_patches'](pins, str(directory), 'ohos')
+    names, _ = patcher['select_kh_patches'](pins, str(directory), 'ohos')
     providers = {'node_modules/@deepseek-ai/' + name + '/lib/index.js' for name in
                  ['dsh-fs-local', 'dsh-fs-sandbox', 'dsh-util-file-operations']}
     final = {}

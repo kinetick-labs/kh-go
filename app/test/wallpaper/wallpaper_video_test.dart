@@ -3,8 +3,8 @@
 // app is behind and goes on in front; closed when nothing shows it. The backdrop lays its texture
 // over the bake, and the bars' bands show it too.
 
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_app/wallpaper/wallpaper_video.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_app/wallpaper/wallpaper_video.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

@@ -3,7 +3,7 @@
 // (credentials, home folders, app storage), visual replies summarised,
 // pictures gathered into galleries and long code lines folded.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/l10n.dart';
@@ -11,7 +11,7 @@ import '../../share_code/conversation_redact.dart' show redactText;
 import '../../state/app_notes.dart';
 import '../../state/chat_state.dart';
 import '../../update/update_config.dart' show updateRepo;
-import '../chat/dsh_ui/dsh_ui.dart';
+import '../chat/kh_ui/kh_ui.dart';
 import '../chat/run_info.dart' show formatSpan;
 
 /// The project page every card's QR code and footer point at.

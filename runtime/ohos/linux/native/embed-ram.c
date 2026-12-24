@@ -9,13 +9,13 @@ static size_t guest_bytes;
 static int capture_conflict, normal_stop, inspected;
 static DshTemuRamRetirement result;
 
-void dsh_temu_ram_capture(void *ram, size_t bytes) {
+void kh_temu_ram_capture(void *ram, size_t bytes) {
     if (guest_ram || !ram || !bytes) { capture_conflict = 1; return; }
     guest_ram = ram; guest_bytes = bytes;
 }
-void dsh_temu_ram_allow_retirement(void) { normal_stop = 1; }
+void kh_temu_ram_allow_retirement(void) { normal_stop = 1; }
 
-DshTemuRamRetirement dsh_temu_ram_retire_joined(void) {
+DshTemuRamRetirement kh_temu_ram_retire_joined(void) {
     if (inspected) return result;
     inspected = 1;
     result.tracked_bytes = guest_bytes;

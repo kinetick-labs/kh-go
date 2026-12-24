@@ -182,7 +182,7 @@ Apache License 2.0:
 
 ''';
 
-/// ds-harness-remote: the remote connection in `packages/dsh_remote`.
+/// ds-harness-remote: the remote connection in `packages/kh_remote`.
 const _dshRemoteMit = '''
 MIT License
 

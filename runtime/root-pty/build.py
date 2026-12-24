@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build libdsh-pty.so (UID 0 PTY helper) for the Android APK.
 
-Compiles runtime/root-pty/dsh_pty.c with Android NDK clang into 16 KiB
+Compiles runtime/root-pty/kh_pty.c with Android NDK clang into 16 KiB
 page-aligned PIE executables for arm64-v8a and x86_64.
 Output: runtime/out-root-pty/jniLibs/<abi>/libdsh-pty.so (+ manifest.json),
 picked up by app/android/app/build.gradle.kts. Without it the app still builds
@@ -125,7 +125,7 @@ def publish(staged, output):
 
 def build(runtime, ndk, output=None):
     tools, revision = toolchain(ndk)
-    src = runtime / "root-pty" / "dsh_pty.c"
+    src = runtime / "root-pty" / "kh_pty.c"
     if not src.is_file():
         raise ValueError("missing source: " + str(src))
     output = output or (runtime / "out-root-pty")
@@ -137,7 +137,7 @@ def build(runtime, ndk, output=None):
         artifacts = []
         for abi, (arch, _) in ABIS.items():
             target = f"--target={arch}-linux-android{ANDROID_API}"
-            obj = scratch / f"dsh_pty_{abi}.o"
+            obj = scratch / f"kh_pty_{abi}.o"
             subprocess.run(
                 [str(tools["clang"]), target, *COMPILE_FLAGS, "-c", str(src), "-o", str(obj)],
                 check=True,

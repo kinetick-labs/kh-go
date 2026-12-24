@@ -68,7 +68,7 @@ def compile_runner(source, compiler, output, environment):
     if any('$(' in flag for flag in flags):
         raise RuntimeError(f'Unexpected make variable in the libnode flags: {flags}')
     subprocess.run([sys.executable, str(HOST / 'generate-node-version.py'),
-                    '--output', str(output / 'dsh_node_version.h')], check=True)
+                    '--output', str(output / 'kh_node_version.h')], check=True)
     with (output / 'compile.log').open('w') as log:
         for name, target in RUNNER_SOURCES.items():
             subprocess.run([str(compiler), *flags, '-DNAPI_VERSION=8', '-I', str(output),
@@ -108,7 +108,7 @@ def audit_library(library, sdk, source_headers):
                                capture_output=True, check=True).stdout
     if 'std::' in demangled:
         raise RuntimeError('A libnode export carries std:: types across the C boundary')
-    renamed = re.findall(r'^#define \w+ (dsh_\w+)$', (HERE / 'napi-rename.h').read_text(), re.M)
+    renamed = re.findall(r'^#define \w+ (kh_\w+)$', (HERE / 'napi-rename.h').read_text(), re.M)
     absent = sorted({*renamed, *(glob for glob in allowed if '*' not in glob)} - exports)
     if absent:
         raise RuntimeError(f'libnode does not export {absent}')
@@ -207,7 +207,7 @@ def main():
         wrapper.write_text('#!/bin/sh\nexec ' + shlex.join(command) + ' "$@"\n')
         wrapper.chmod(0o755)
     # What only libnode's link takes; make also links openssl-cli, so none of it can sit in LDFLAGS. The map keeps
-    # libc++ private to libnode (libdsh_host.so uses the SDK's libc++_shared.so) and every bundled library's names
+    # libc++ private to libnode (libkh_host.so uses the SDK's libc++_shared.so) and every bundled library's names
     # out of the app process's symbol space. The embedded host's objects join here, so Node's sources and gyp files
     # stay as they are.
     libnode_link = ['-Wl,-z,nodelete', f'-Wl,--version-script={HERE / "libnode-exports.map"}',

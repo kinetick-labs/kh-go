@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:dsh_tavern/dsh_tavern.dart' show TavernPersona, TavernSPresetPageLifecycle;
+import 'package:kh_tavern/kh_tavern.dart' show TavernPersona, TavernSPresetPageLifecycle;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -72,7 +72,7 @@ final tavernCanvasLibrariesProvider = tavernLibrariesProvider((zod: true, yaml: 
 
 /// SPreset's page side, for the canvas only: a preset's SPreset functions
 /// are evaluated with it where the preset's scripts run.
-final tavernSPresetRuntimeProvider = tavernLibrarySourceProvider('packages/dsh_tavern/assets/spreset_page_runtime.js');
+final tavernSPresetRuntimeProvider = tavernLibrarySourceProvider('packages/kh_tavern/assets/spreset_page_runtime.js');
 
 /// Wait for the persisted script choice before starting any asset reads. The
 /// two groups can still fail independently, as when opening the original page.

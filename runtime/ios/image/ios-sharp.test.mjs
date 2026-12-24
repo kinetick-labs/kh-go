@@ -198,7 +198,7 @@ test('the pipeline asks the decoder for what the store asked for', async t => {
   const calls = [];
   const original = process._linkedBinding;
   process._linkedBinding = name => {
-    assert.equal(name, 'dsh_ios_image');
+    assert.equal(name, 'kh_ios_image');
     return {
       decode: async buffer => { calls.push(['decode', buffer.length]); },
       encode: async (buffer, width, height, orient, usePng, quality) => {

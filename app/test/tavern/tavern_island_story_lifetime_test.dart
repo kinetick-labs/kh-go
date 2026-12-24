@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:dsh_app/tavern/tavern_island_story.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/tavern_island_story.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

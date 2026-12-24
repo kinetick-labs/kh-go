@@ -56,17 +56,17 @@ int main(int argc,char**argv){try{
  // True concurrent syscall barrier: the wrapper delays but ultimately invokes
  // the real pread; retire must wait for this accepted I/O before returning R.
  WorkspaceGrantOwner().Publish("abi",1,directory.fd,true);
- void* abi=dsh_workspace_acquire("abi",1,1);ok(abi!=nullptr,"C ABI acquires same singleton owner");
- ok(dsh_workspace_write(abi,"file",0,"ABI",3,0,1)==3,"C ABI writes real file");
+ void* abi=kh_workspace_acquire("abi",1,1);ok(abi!=nullptr,"C ABI acquires same singleton owner");
+ ok(kh_workspace_write(abi,"file",0,"ABI",3,0,1)==3,"C ABI writes real file");
  {std::lock_guard<std::mutex> lock(pause_mutex);pause_read=true;}
- auto reading=std::async(std::launch::async,[&]{char data[3];return dsh_workspace_read(abi,"file",0,data,3);});
+ auto reading=std::async(std::launch::async,[&]{char data[3];return kh_workspace_read(abi,"file",0,data,3);});
  {std::unique_lock<std::mutex> lock(pause_mutex);pause_cv.wait(lock,[]{return read_entered;});}
  std::promise<void> retiring;auto ready=retiring.get_future();
  auto retirement=std::async(std::launch::async,[&]{retiring.set_value();return WorkspaceGrantOwner().Retire("abi",1);});ready.wait();
  ok(retirement.wait_for(std::chrono::milliseconds(50))==std::future_status::timeout,"retire waits for actual in-flight read");
  {std::lock_guard<std::mutex> lock(pause_mutex);read_resume=true;pause_cv.notify_all();}
  ok(reading.get()==3,"admitted read completes before R");ok(!retirement.get().active,"R returned only after in-flight operation");
- ok(dsh_workspace_write(abi,"file",0,"BAD",3,0,0)==-1&&std::string(dsh_workspace_error())=="ERR_WORKSPACE_RETIRED","C ABI old handle cannot write after R");
- dsh_workspace_release(abi);ok(WorkspaceGrantOwner().Status("abi",1).drained,"C ABI release closes D barrier");
+ ok(kh_workspace_write(abi,"file",0,"BAD",3,0,0)==-1&&std::string(kh_workspace_error())=="ERR_WORKSPACE_RETIRED","C ABI old handle cannot write after R");
+ kh_workspace_release(abi);ok(WorkspaceGrantOwner().Status("abi",1).drained,"C ABI release closes D barrier");
  std::cout<<passed<<" PASS\n";return 0;
  }catch(const std::exception&e){std::cerr<<e.what()<<"\n";return 1;}}

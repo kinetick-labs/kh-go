@@ -112,9 +112,9 @@ export default class PastePlugin implements FlutterPlugin, AbilityAware {
     pending.settled = true;
     let shown: boolean = false;
     try {
-      if (status === 'denied') shown = pending.prompt.feedback($r('app.string.dsh_paste_denied'));
-      else if (status === 'empty') shown = pending.prompt.feedback($r('app.string.dsh_paste_empty'));
-      else if (status === 'readFailed' || status === 'unavailable') shown = pending.prompt.feedback($r('app.string.dsh_paste_failed'));
+      if (status === 'denied') shown = pending.prompt.feedback($r('app.string.kh_paste_denied'));
+      else if (status === 'empty') shown = pending.prompt.feedback($r('app.string.kh_paste_empty'));
+      else if (status === 'readFailed' || status === 'unavailable') shown = pending.prompt.feedback($r('app.string.kh_paste_failed'));
     } catch (_) { /* The typed result still reports failure if the window is gone. */ }
     this.reply(pending.result, status, text, shown);
     this.cleanup(pending);

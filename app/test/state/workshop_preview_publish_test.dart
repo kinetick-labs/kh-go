@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/workshop_publication.dart';
-import 'package:dsh_app/state/workshop_publish_sources.dart';
-import 'package:dsh_app/state/workshop_publish_state.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_preview.dart';
+import 'package:kh_app/state/workshop_publication.dart';
+import 'package:kh_app/state/workshop_publish_sources.dart';
+import 'package:kh_app/state/workshop_publish_state.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../workshop/support.dart' show FakeWorkshopHttp, workshopCaps, workshopJsonResponse,

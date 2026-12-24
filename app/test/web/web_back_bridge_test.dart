@@ -1,4 +1,4 @@
-// The back bridge (assets/web/dsh_web_back.js): what one press of back does
+// The back bridge (assets/web/kh_web_back.js): what one press of back does
 // inside KH Go Web, run against a page model under node
 // (test/web/support/back_bridge_harness.mjs). Topmost first — a dialog or
 // menu, a popover, the sidebar as a drawer (the app's, or KH Go Web's own in the
@@ -26,7 +26,7 @@ void main() {
   Future<Map<String, Object?>> back(Map<String, Object?> scenario) async {
     final result = await Process.run(node!, [
       'test/web/support/back_bridge_harness.mjs',
-      'assets/web/dsh_web_back.js',
+      'assets/web/kh_web_back.js',
       jsonEncode(scenario),
     ]);
     expect(result.exitCode, 0, reason: '${result.stderr}');
@@ -69,7 +69,7 @@ void main() {
 
   test("with the app's phone layout the frame is a drawer too, but back leaves it to the app's drawer", () async {
     // The official frame at phone widths, its sidebar expanded inside the
-    // app's drawer (dsh_web_phone.js): not the sidebar over the page.
+    // app's drawer (kh_web_phone.js): not the sidebar over the page.
     final out = await back({'officialDrawer': true, 'presses': presses(1)});
     expect(out['steps'], ['none']);
     expect((out['log'] as List).cast<String>(), isNot(contains('click sidebarToggle')));

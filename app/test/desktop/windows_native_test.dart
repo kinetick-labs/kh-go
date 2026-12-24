@@ -8,16 +8,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/desktop/channels.dart';
-import 'package:dsh_app/desktop/local_computer.dart';
-import 'package:dsh_app/desktop/native/feel_channel.dart';
-import 'package:dsh_app/desktop/platform.dart';
-import 'package:dsh_app/desktop/this_computer.dart';
-import 'package:dsh_app/desktop/window.dart';
-import 'package:dsh_app/desktop/windows_firewall.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/remote/ssh/agent_host_package.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/desktop/channels.dart';
+import 'package:kh_app/desktop/local_computer.dart';
+import 'package:kh_app/desktop/native/feel_channel.dart';
+import 'package:kh_app/desktop/platform.dart';
+import 'package:kh_app/desktop/this_computer.dart';
+import 'package:kh_app/desktop/window.dart';
+import 'package:kh_app/desktop/windows_firewall.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/remote/ssh/agent_host_package.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

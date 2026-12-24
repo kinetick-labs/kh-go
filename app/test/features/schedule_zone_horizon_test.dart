@@ -1,5 +1,5 @@
-import 'package:dsh_app/ui/features/schedule_editor/schedule_draft.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/ui/features/schedule_editor/schedule_draft.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

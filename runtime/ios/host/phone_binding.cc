@@ -23,7 +23,7 @@ bool Hex(char value) {
 }
 void RetireEnvironment(void* value) {
   auto* run = static_cast<std::string*>(value);
-  dsh_ios_phone_clear(run->c_str());
+  kh_ios_phone_clear(run->c_str());
   delete run;
 }
 napi_value Consume(napi_env env, napi_callback_info info) {
@@ -53,11 +53,11 @@ napi_value Initialize(napi_env env, napi_value exports) {
   return exports;
 }
 napi_module module = {NAPI_MODULE_VERSION, node::ModuleFlags::kLinked,
-  "runtime/ios/host/phone_binding.cc", Initialize, "dsh_ios_phone", nullptr, {nullptr, nullptr, nullptr, nullptr}};
+  "runtime/ios/host/phone_binding.cc", Initialize, "kh_ios_phone", nullptr, {nullptr, nullptr, nullptr, nullptr}};
 } // namespace
 
 extern "C" __attribute__((visibility("default")))
-int dsh_ios_phone_arm(const char* run_id, const char* token) {
+int kh_ios_phone_arm(const char* run_id, const char* token) {
   if (run_id == nullptr || token == nullptr || strnlen(run_id, 37) != 36 || strnlen(token, 65) != 64) return 1;
   for (size_t i = 0; i < 36; ++i) {
     if (i == 8 || i == 13 || i == 18 || i == 23) { if (run_id[i] != '-') return 1; }
@@ -72,7 +72,7 @@ int dsh_ios_phone_arm(const char* run_id, const char* token) {
   return 0;
 }
 extern "C" __attribute__((visibility("default")))
-void dsh_ios_phone_clear(const char* run_id) {
+void kh_ios_phone_clear(const char* run_id) {
   if (run_id == nullptr) return;
   std::lock_guard<std::mutex> lock(mutex);
   if (generation != run_id) return; // delayed old owner cannot clear a new generation

@@ -219,7 +219,7 @@ class PatchDsh(unittest.TestCase):
         previous = pins_path.read_bytes()
         previous_pins = load(pins_path)
         args = SimpleNamespace(prefix=self.prefix, patches=self.patches, target="android",
-                               dsh_version="2.0.0", record=True, out=None, target_report=None)
+                               kh_version="2.0.0", record=True, out=None, target_report=None)
 
         def interrupted_dump(value, output, **options):
             # Fault injection after a real partial write; this does not fill the disk.
@@ -318,7 +318,7 @@ class PatchDsh(unittest.TestCase):
                 raise OSError("interrupted third patch replace")
             replace(source, target)
 
-        args = SimpleNamespace(prefix=self.prefix, patches=self.patches, dsh_version="1.0.0", record=False, out=None,
+        args = SimpleNamespace(prefix=self.prefix, patches=self.patches, kh_version="1.0.0", record=False, out=None,
                                target="android", target_report=None)
         with mock.patch.object(rtbuild.os, "replace", side_effect=interrupt_third):
             with self.assertRaisesRegex(OSError, "interrupted third patch replace"):
@@ -489,15 +489,15 @@ class PatchDsh(unittest.TestCase):
         package = Path(self.prefix, "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib")
         package.mkdir(parents=True)
         args = SimpleNamespace(prefix=self.prefix, patches=self.patches, target="android",
-                               dsh_version="0.3.0-rc.2", record=True, out=None, target_report=None)
+                               kh_version="0.3.0-rc.2", record=True, out=None, target_report=None)
         with mock.patch.object(rtbuild, "__file__", str(runtime / "lib/rtbuild.py")):
             rtbuild.cmd_patch_dsh(args)
             self.assertEqual((package / "dsh-go-deletion.mjs").read_bytes(), source.read_bytes())
             pins = load(Path(self.patches, "pins.json"))
-            inputs, first = rtbuild.dsh_patch_inputs(pins, self.patches, [name], "android", args.dsh_version)
+            inputs, first = rtbuild.kh_patch_inputs(pins, self.patches, [name], "android", args.kh_version)
             self.assertEqual(inputs["companionSha256"], hashlib.sha256(source.read_bytes()).hexdigest())
             source.write_bytes(b"export const fixture = 2;\n")
-            _, second = rtbuild.dsh_patch_inputs(pins, self.patches, [name], "android", args.dsh_version)
+            _, second = rtbuild.kh_patch_inputs(pins, self.patches, [name], "android", args.kh_version)
             self.assertNotEqual(first, second)
             args.record = False
             rtbuild.cmd_patch_dsh(args)
@@ -528,8 +528,8 @@ class PatchDsh(unittest.TestCase):
     def test_shipped_android_chain_is_the_ohos_prefix(self):
         shipped = os.path.join(HERE, "..", "patches")
         pins = load(os.path.join(shipped, "pins.json"))
-        android, _ = rtbuild.select_dsh_patches(pins, shipped, "android")
-        ohos, everything = rtbuild.select_dsh_patches(pins, shipped, "ohos")
+        android, _ = rtbuild.select_kh_patches(pins, shipped, "android")
+        ohos, everything = rtbuild.select_kh_patches(pins, shipped, "ohos")
         self.assertEqual(ohos[:len(android)], android)
         self.assertEqual(sorted(ohos), everything)
         self.assertEqual(pins["targetSets"]["android"], android)

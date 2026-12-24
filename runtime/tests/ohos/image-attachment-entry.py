@@ -122,8 +122,8 @@ def selected_inputs(args):
 
     inputs += [record(path) for path in selection['sources']]
     pins, names, final_pins = selection['pins'], selection['names'], selection['final']
-    dsh_version = selection['version']
-    require(all(dsh_version in pins['patches'][patch] for patch in names),
+    kh_version = selection['version']
+    require(all(kh_version in pins['patches'][patch] for patch in names),
             'Current OH patch selection lacks version pins')
     for name in final_pins:
         relative_path(name)
@@ -158,7 +158,7 @@ def selected_inputs(args):
             require(same_identity(actual, origin), 'Runtime/loader differs from current source: ' + row['payload'])
             source_mappings.append({'source': origin, 'payload': actual})
 
-    admission = {'componentPrefix': args.component_prefix, 'runtimeVersion': None, 'dshVersion': dsh_version,
+    admission = {'componentPrefix': args.component_prefix, 'runtimeVersion': None, 'dshVersion': kh_version,
                  'sourceScope': 'Current selected input hashes; no whole-runtime behavior claim',
                  'finalPins': [{'path': name, **final_pins[name]} for name in sorted(final_pins)],
                  'checkedFinalPinCount': len(final_pins) - len(composition_omitted),
@@ -170,12 +170,12 @@ def selected_inputs(args):
         target_path = args.target_report.resolve()
         target = json.loads(target_path.read_text())
         require(target.get('schema') == 1 and target.get('target') == 'ohos' and
-                target.get('dshVersion') == dsh_version and target['selected'] == names,
+                target.get('dshVersion') == kh_version and target['selected'] == names,
                 'The target report is not for the current OH patch selection')
         for entry in target['inputs']['patches']:
             path = source / 'runtime/patches' / entry['name']
             require(record(path)['sha256'] == entry['sha256'] and
-                    entry['pins'] == pins['patches'][entry['name']][dsh_version],
+                    entry['pins'] == pins['patches'][entry['name']][kh_version],
                     'Current patch differs from its target report: ' + entry['name'])
         inputs.append(record(target_path))
         admission['targetReport'] = record(target_path)
@@ -187,7 +187,7 @@ def selected_inputs(args):
                 'Use the manifest adjacent to the actual expanded dsh-runtime/files payload')
         manifest = json.loads(manifest_path.read_text())
         require(manifest.get('schema') == 1 and manifest.get('nodeVersion') == config['nodeVersion'] and
-                manifest.get('dshVersion') == dsh_version and manifest.get('runtimeVersion', '').startswith('ohos-'),
+                manifest.get('dshVersion') == kh_version and manifest.get('runtimeVersion', '').startswith('ohos-'),
                 'Composer manifest identity differs')
         recorded = {row['path']: row for row in manifest['files']}
         for row in composition_omitted:
@@ -244,7 +244,7 @@ def build_commands(selection, native):
         commands.append({'name': 'compile-' + str(index), 'argv': list(map(str, common + ['-c', source, '-o', target])),
                          'timeoutSeconds': 60, 'artifact': str(target)})
         objects.append(target)
-    target = native / 'libdsh_image_codec.so'
+    target = native / 'libkh_image_codec.so'
     # The host integration uses ordinary Node API symbols. The bridge does not
     # receive DSH_IMAGE_HOST_FIXTURE, so the original real factory is preserved.
     argv = [selection['cxx'], '-std=c++17', '-O2', '-g0', '-fPIC', '-fvisibility=hidden',
@@ -351,7 +351,7 @@ def validate_result(directory, oracle, native):
             report.get('pixelsDecodedByRealSDK') is False and report.get('deviceRun') is False and
             report.get('scope') == oracle['scope'], 'Original actor did not report its complete scoped PASS')
     admission = report['admission']
-    require(admission['fixedPath'] == str(native / 'libdsh_image_codec.so') and
+    require(admission['fixedPath'] == str(native / 'libkh_image_codec.so') and
             admission['fixtureOnly'] is False and admission['identity'] == oracle['identity'] and
             admission['publicationProtocol'] == 1 and admission['platformCarrier'] == 'openharmony',
             'Real factory/fixed-loader admission differs')

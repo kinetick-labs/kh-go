@@ -27,7 +27,7 @@ void main() {
   Future<Map<String, Object?>> page([Map<String, Object?> extra = const {}]) async {
     final result = await Process.run(node!, [
       'test/web/support/settings_page_harness.mjs',
-      'assets/web/dsh_web_open.js',
+      'assets/web/kh_web_open.js',
       jsonEncode({
         'open': _openMemo,
         'sections': [_general, _memo],

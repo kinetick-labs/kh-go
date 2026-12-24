@@ -22,7 +22,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_tavern/dsh_tavern.dart' show isDeepSeekExport;
+import 'package:kh_tavern/kh_tavern.dart' show isDeepSeekExport;
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

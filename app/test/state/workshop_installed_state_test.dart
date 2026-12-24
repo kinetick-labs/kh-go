@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:dsh_app/state/workshop_catalog_state.dart';
-import 'package:dsh_app/state/workshop_installed_state.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/state/workshop_catalog_state.dart';
+import 'package:kh_app/state/workshop_installed_state.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'workshop_state_support.dart';

@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +14,7 @@ import '../../state/bots_state.dart';
 import '../../state/connection_state.dart';
 import '../../state/settings_state.dart';
 import '../chat/composer.dart';
-import '../chat/dsh_ui/dsh_ui.dart';
+import '../chat/kh_ui/kh_ui.dart';
 import '../chat/model_sheet.dart';
 import '../chat/widgets/approval_card.dart';
 import '../chat/widgets/quote_chip.dart';

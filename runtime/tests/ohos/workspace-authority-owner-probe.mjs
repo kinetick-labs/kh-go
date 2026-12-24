@@ -10,7 +10,7 @@ const result = {};
 for (const [name, action] of Object.entries({
   snapshot: () => binding.snapshot(),
   issue: () => binding.issue('1'.repeat(64), 'untrusted', 1, true),
-  bind: () => binding.bindOwner(join(config.nativeDirectory, 'libdsh_host.so')),
+  bind: () => binding.bindOwner(join(config.nativeDirectory, 'libkh_host.so')),
   consumeUnknown: () => binding.consume('2'.repeat(64)),
 })) {
   try { action(); result[name] = 'unexpected-success'; }

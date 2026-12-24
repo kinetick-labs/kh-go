@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:dsh_app/phone/operator/phone_operator_bridge.dart';
-import 'package:dsh_app/phone/operator/phone_operator_receipts.dart';
-import 'package:dsh_app/state/phone_operator_settings.dart';
-import 'package:dsh_app/state/phone_operator_state.dart';
-import 'package:dsh_app/state/connection_state.dart';
-import 'package:dsh_app/state/hosts_state.dart';
-import 'package:dsh_app/state/settings_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/phone/operator/phone_operator_bridge.dart';
+import 'package:kh_app/phone/operator/phone_operator_receipts.dart';
+import 'package:kh_app/state/phone_operator_settings.dart';
+import 'package:kh_app/state/phone_operator_state.dart';
+import 'package:kh_app/state/connection_state.dart';
+import 'package:kh_app/state/hosts_state.dart';
+import 'package:kh_app/state/settings_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

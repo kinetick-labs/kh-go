@@ -46,7 +46,7 @@ description: "Review or de-slop concrete changes in ccch1mneyyy/dsh-Go at mainta
 分类、严重度与置信度以 references/deslop-gates.md 与 references/report-contract.md 为唯一真源；每个确认事实反查所有可能适用规则，不只单向匹配规则到 diff。
 
 ## 阶段 5｜验证
-- 先按 CONTRIBUTING.md「常用检查」与 references/verification-map.md 选最小充分集：Flutter（`flutter analyze` / `flutter test`）、Dart 包（`dsh_client` / `dsh_remote` / `dsh_tavern`）、插件 SDK（`npm test`）、runtime 桥与补丁（`node --test` / `test_patch_dsh.py`）、生成物与文档卫生（`l10n_merge.py` / `guide_sync.py` / `sync-skill.mjs` / `tooling/check_docs_hygiene.py`）、iOS 通道与鸿蒙 ArkTS 检查。
+- 先按 CONTRIBUTING.md「常用检查」与 references/verification-map.md 选最小充分集：Flutter（`flutter analyze` / `flutter test`）、Dart 包（`kh_client` / `kh_remote` / `kh_tavern`）、插件 SDK（`npm test`）、runtime 桥与补丁（`node --test` / `test_patch_dsh.py`）、生成物与文档卫生（`l10n_merge.py` / `guide_sync.py` / `sync-skill.mjs` / `tooling/check_docs_hygiene.py`）、iOS 通道与鸿蒙 ArkTS 检查。
 - **信任门**：`trusted-maintainer` / `trusted-local` 的适用、安全且环境具备检查必须实跑；`untrusted-fork` 默认仅静态（本仓库目前不接受外部 PR，主要是前两者）。记录命令、退出码、SHA、输出摘要。
 - 运行失败不免静态逐文件对照 exports/peer/事件白名单/快照/协议。
 - cleanup 删除证明逐类补齐；任一未知不得自动删除。

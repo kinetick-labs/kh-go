@@ -2,7 +2,7 @@
 // so an install outlives the sheet or page that started it (agy is a 100 MB
 // download) and every surface listing the agent shows the same progress.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';

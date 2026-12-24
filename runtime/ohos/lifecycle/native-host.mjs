@@ -2,7 +2,7 @@ import { isMainThread } from 'node:worker_threads';
 const failure = () => Object.assign(new Error('Trusted native host lifecycle is unavailable'), { code: 'ERR_OHOS_LIFECYCLE_NATIVE' });
 export function readNativeHost() {
   if (!isMainThread) throw failure();
-  const binding = process._linkedBinding('dsh_ohos_publication');
+  const binding = process._linkedBinding('kh_ohos_publication');
   if (typeof binding.getHostLifecycleSnapshot !== 'function') throw failure();
   return validateHostSnapshot(binding.getHostLifecycleSnapshot());
 }

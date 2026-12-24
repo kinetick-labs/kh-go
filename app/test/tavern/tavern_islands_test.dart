@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/tavern/tavern_island_story.dart';
-import 'package:dsh_app/tavern/tavern_islands.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/tavern/tavern_settings.dart';
-import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/tavern/tavern_chat_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_island.dart';
-import 'package:dsh_app/ui/tavern/tavern_settings_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/tavern_island_story.dart';
+import 'package:kh_app/tavern/tavern_islands.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/tavern/tavern_settings.dart';
+import 'package:kh_app/ui/chat/render/markdown_body.dart';
+import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
+import 'package:kh_app/ui/tavern/tavern_island.dart';
+import 'package:kh_app/ui/tavern/tavern_settings_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,7 +83,7 @@ void main() {
 
   test("a front-end card's greeting: each page an island, whatever its code block's language", () {
     // As the engine shows such a greeting (its display regexes turned the
-    // tags into pages: packages/dsh_tavern/test/display_frontend_greeting_test.dart).
+    // tags into pages: packages/kh_tavern/test/display_frontend_greeting_test.dart).
     const story =
         '```html\n<!DOCTYPE html>\n<html><head><style>\n.a{}\n\n.b{}\n</style></head>\n'
         "<body><script>\nvar who='User';\n\nlet x = a*b*c;\n</script></body></html>\n```";

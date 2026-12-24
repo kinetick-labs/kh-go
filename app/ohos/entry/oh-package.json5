@@ -7,7 +7,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "libdsh_host.so": "file:./src/main/cpp/types/libdsh_host",
+    "libkh_host.so": "file:./src/main/cpp/types/libkh_host",
   },
 }
 

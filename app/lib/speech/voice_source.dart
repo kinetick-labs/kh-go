@@ -10,7 +10,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart' show DshHttpAbort;
+import 'package:kh_client/kh_client.dart' show DshHttpAbort;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

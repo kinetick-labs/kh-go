@@ -1,4 +1,4 @@
-import 'package:dsh_app/ui/common/progress_halo.dart';
+import 'package:kh_app/ui/common/progress_halo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

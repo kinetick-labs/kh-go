@@ -235,7 +235,7 @@ def main():
     round_driver.write_text(round_text)
     command = [args.node, round_driver, '--prefix', runtime, '--out', out / 'round', '--mode', 'sim', '--platform',
         '--native-library-dir', args.native_library_dir, '--linked-publication-fixture', args.publication_fixture]
-    for name in ['libdsh_flock.so', 'libdsh_require_builtin.so']:
+    for name in ['libkh_flock.so', 'libkh_require_builtin.so']:
         command += ['--allow-addon', args.native_library_dir / name]
     if args.model_fixture:
         command += ['--model-fixture', args.model_fixture]
@@ -281,7 +281,7 @@ def main():
             HERE / 'host-layout-consumers.mjs', HERE / 'host-bridge-routes.mjs',
             HERE / 'host-bridge-fixture.py', HERE / 'bridge-isolated-import.py',
             Path(__file__), args.publication_fixture,
-            args.native_library_dir / 'libdsh_flock.so', args.native_library_dir / 'libdsh_require_builtin.so']}})
+            args.native_library_dir / 'libkh_flock.so', args.native_library_dir / 'libkh_require_builtin.so']}})
     print('Host layout, isolated bridge import, strict five-tool/two-approval round and all bridge route contracts completed.', flush=True)
 
 

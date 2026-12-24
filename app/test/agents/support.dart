@@ -2,9 +2,9 @@
 // DSH 0.2.1-rc.2's `session/list` (checked against a throwaway `kh web`
 // running a scripted model), a team, and fakes for the team panel.
 
-import 'package:dsh_app/state/agents_state.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/agents_state.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 

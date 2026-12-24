@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/tavern/tavern_chat_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_search_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/ui/chat/render/markdown_body.dart';
+import 'package:kh_app/ui/tavern/tavern_chat_page.dart';
+import 'package:kh_app/ui/tavern/tavern_search_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

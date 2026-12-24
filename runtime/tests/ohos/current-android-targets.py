@@ -37,8 +37,8 @@ def android_inputs(root):
     spec = importlib.util.spec_from_file_location('target_rtbuild', runtime / 'lib/rtbuild.py')
     patcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(patcher)
-    names, _ = patcher.select_dsh_patches(pins, str(runtime / 'patches'), 'android')
-    inputs, identity = patcher.dsh_patch_inputs(pins, str(runtime / 'patches'), names,
+    names, _ = patcher.select_kh_patches(pins, str(runtime / 'patches'), 'android')
+    inputs, identity = patcher.kh_patch_inputs(pins, str(runtime / 'patches'), names,
                                                'android', composition(root)['dshVersion'])
     return pins, names, inputs, identity
 

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 
 import '../../secrets/secure_storage.dart';
 import 'phone_operator_config.dart';

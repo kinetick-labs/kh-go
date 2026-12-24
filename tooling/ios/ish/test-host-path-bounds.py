@@ -271,7 +271,7 @@ def execute(args, work, receipt):
         name: (ROOT / name).is_file() and digest((ROOT / name).read_bytes()) == expected
         for name, expected in receipt['inputs'].items()}
     receipt['unrun'] = ['Apple compilation/execution', 'complete iSH integration', 'N-API',
-                        'real filesystem/database/device/network behavior', 'complete dsh_guest_initialize']
+                        'real filesystem/database/device/network behavior', 'complete kh_guest_initialize']
     receipt['status'] = 'PASS'
 
 

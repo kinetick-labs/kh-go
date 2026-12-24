@@ -170,7 +170,7 @@ export class OhosLastKnownGoodStorage implements LkgStorage {
     const directoryStat = await fs.lstat(directory);
     if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) this.invalid();
     const entries = await fs.listFile(directory, { recursion: false, listNum: 1025 });
-    if (entries.length > 1024 || !entries.includes('libnode.so') || !entries.includes('libdsh_host.so')) this.invalid();
+    if (entries.length > 1024 || !entries.includes('libnode.so') || !entries.includes('libkh_host.so')) this.invalid();
     const libraries: string[] = [];
     for (const name of entries.filter((value: string): boolean => /\.so(?:\.[0-9]+)*$/.test(value)).sort()) {
       if (name.includes('/') || name.includes('\0') || name === '.' || name === '..') this.invalid();

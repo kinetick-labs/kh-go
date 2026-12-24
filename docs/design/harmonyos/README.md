@@ -11,8 +11,8 @@ flowchart TD
   Ark --> Installer["单归档 runtime.zip 逐文件核验安装"]
   Installer --> Tree["应用私有运行时树"]
   Ark --> Lazy["NativeHost 首次按需动态加载"]
-  Lazy --> Host["libdsh_host.so（Ark N-API）"]
-  Host -->|"C ABI dsh_node_start / stop"| Node["libnode.so（独立引擎线程）"]
+  Lazy --> Host["libkh_host.so（Ark N-API）"]
+  Host -->|"C ABI kh_node_start / stop"| Node["libnode.so（独立引擎线程）"]
   Tree --> Node
   Node --> Services["DSH / 虚拟进程 / Publication / Lifecycle / Capabilities"]
   Services -->|"loopback 鉴权 HTTP / WS"| Flutter

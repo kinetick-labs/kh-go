@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:dsh_app/state/easter_egg_state.dart';
-import 'package:dsh_app/whale_island/whale_island_client.dart';
-import 'package:dsh_app/whale_island/whale_island_dna.dart';
+import 'package:kh_app/state/easter_egg_state.dart';
+import 'package:kh_app/whale_island/whale_island_client.dart';
+import 'package:kh_app/whale_island/whale_island_dna.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

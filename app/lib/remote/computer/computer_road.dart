@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:dsh_remote/dsh_remote.dart';
+import 'package:kh_remote/kh_remote.dart';
 
 import '../ssh/local_forward.dart';
 import '../ssh/ssh_transport.dart' show TunnelChannel;

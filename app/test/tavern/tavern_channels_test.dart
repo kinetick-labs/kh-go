@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/tavern/tavern_channels.dart';
-import 'package:dsh_app/tavern/tavern_generation.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/tavern/tavern_settings.dart';
-import 'package:dsh_app/ui/tavern/tavern_channels_page.dart';
-import 'package:dsh_app/ui/tavern/tavern_number_tile.dart';
-import 'package:dsh_app/ui/tavern/tavern_settings_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
-import 'package:dsh_tavern/dsh_tavern.dart' show TavernModelConfig;
+import 'package:kh_app/tavern/tavern_channels.dart';
+import 'package:kh_app/tavern/tavern_generation.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/tavern/tavern_settings.dart';
+import 'package:kh_app/ui/tavern/tavern_channels_page.dart';
+import 'package:kh_app/ui/tavern/tavern_number_tile.dart';
+import 'package:kh_app/ui/tavern/tavern_settings_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
+import 'package:kh_tavern/kh_tavern.dart' show TavernModelConfig;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

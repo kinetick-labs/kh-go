@@ -2,22 +2,22 @@
 // non-overlapping ChatHeader / ChatList / ActivityStrip geometry, sequenced tip
 // crossfade, and desktop hover/cursor micro-interactions.
 
-import 'package:dsh_app/desktop/this_computer.dart';
-import 'package:dsh_app/desktop/ui/desktop_bits.dart';
-import 'package:dsh_app/desktop/ui/desktop_layout_state.dart';
-import 'package:dsh_app/desktop/ui/devices_page.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/chat/agent/agent_empty_state.dart';
-import 'package:dsh_app/ui/chat/chat_header.dart';
-import 'package:dsh_app/ui/chat/chat_list.dart';
-import 'package:dsh_app/ui/chat/composer.dart';
-import 'package:dsh_app/ui/chat/empty_actions.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart';
-import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
-import 'package:dsh_app/ui/providers/provider_widgets.dart' show ProviderDot;
-import 'package:dsh_app/ui/settings/settings_screen.dart';
-import 'package:dsh_app/ui/share/qr_code.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/desktop/this_computer.dart';
+import 'package:kh_app/desktop/ui/desktop_bits.dart';
+import 'package:kh_app/desktop/ui/desktop_layout_state.dart';
+import 'package:kh_app/desktop/ui/devices_page.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/chat/agent/agent_empty_state.dart';
+import 'package:kh_app/ui/chat/chat_header.dart';
+import 'package:kh_app/ui/chat/chat_list.dart';
+import 'package:kh_app/ui/chat/composer.dart';
+import 'package:kh_app/ui/chat/empty_actions.dart';
+import 'package:kh_app/ui/chat/empty_state.dart';
+import 'package:kh_app/ui/chat/widgets/activity_strip.dart';
+import 'package:kh_app/ui/providers/provider_widgets.dart' show ProviderDot;
+import 'package:kh_app/ui/settings/settings_screen.dart';
+import 'package:kh_app/ui/share/qr_code.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

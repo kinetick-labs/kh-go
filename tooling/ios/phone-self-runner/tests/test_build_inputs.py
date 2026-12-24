@@ -210,7 +210,7 @@ else:
  if os.environ.get('FAIL_SLICE')==target: sys.exit(23)
  base=pathlib.Path(sys.argv[sys.argv.index('--target-dir')+1])/target/'release'
  base.mkdir(parents=True,exist_ok=True)
- (base/'libdsh_phone_self_runner.a').write_text('fixture slice '+target)
+ (base/'libkh_phone_self_runner.a').write_text('fixture slice '+target)
 ''',
         }.items():
             path = self.tools / name
@@ -230,7 +230,7 @@ else:
         result = self.run_build()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         for platform, arch in [('iphoneos','arm64'),('iphonesimulator','arm64'),('iphonesimulator','x86_64')]:
-            self.assertTrue((self.out / platform / arch / 'libdsh_phone_self_runner.a').is_file())
+            self.assertTrue((self.out / platform / arch / 'libkh_phone_self_runner.a').is_file())
         config = (self.out / 'PhoneSelfRunner.xcconfig').read_text()
         self.assertIn('DSH_PHONE_SELF_RUNNER_ENABLED = YES', config)
         self.assertIn('$(PLATFORM_NAME)/$(CURRENT_ARCH)', config)

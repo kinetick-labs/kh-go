@@ -1,13 +1,13 @@
 # 酒馆（SillyTavern 兼容层与 Agent 增强层）
 
-职责：定义手机端本地独立运行的酒馆引擎（`packages/dsh_tavern`）与原生画布 UI（`app/lib/tavern/`、`app/lib/ui/tavern/`），涵盖 SillyTavern（ST）全链路兼容、规则层驱动的状态/导演/群像/记忆增强及前端卡隔离渲染。
+职责：定义手机端本地独立运行的酒馆引擎（`packages/kh_tavern`）与原生画布 UI（`app/lib/tavern/`、`app/lib/ui/tavern/`），涵盖 SillyTavern（ST）全链路兼容、规则层驱动的状态/导演/群像/记忆增强及前端卡隔离渲染。
 
 ## 核心入口路径
 
 | 模块 | 路径 |
 |---|---|
-| 纯 Dart 核心引擎 | `packages/dsh_tavern/lib/`（角色卡、世界书、预设、宏、正则、MVU、分支树、SQLite） |
-| 差分对拍工具 | `packages/dsh_tavern/tool/st_differential/` |
+| 纯 Dart 核心引擎 | `packages/kh_tavern/lib/`（角色卡、世界书、预设、宏、正则、MVU、分支树、SQLite） |
+| 差分对拍工具 | `packages/kh_tavern/tool/st_differential/` |
 | App 业务与存储适配 | `app/lib/tavern/`（画布控制器、脚本桥、书架、岛屿、Live2D、斜杠命令、快速回复） |
 | 酒馆页面与组件 | `app/lib/ui/tavern/`（首页、聊天画布、舞台面板、角色/世界书/预设/正则编辑器、分支树） |
 
@@ -29,6 +29,6 @@
 ## 最小验证命令
 
 ```bash
-(cd packages/dsh_tavern && dart analyze && dart test)
+(cd packages/kh_tavern && dart analyze && dart test)
 (cd app && flutter test test/tavern/)
 ```

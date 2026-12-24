@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:dsh_app/state/phone_thought.dart';
-import 'package:dsh_app/state/run_pulse.dart';
-import 'package:dsh_app/state/session_modes.dart';
-import 'package:dsh_app/ui/chat/dsh_ui/dsh_ui_reply.dart';
-import 'package:dsh_app/ui/chat/render/code_block.dart';
-import 'package:dsh_app/ui/chat/tool_view.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/phone_thought.dart';
+import 'package:kh_app/state/run_pulse.dart';
+import 'package:kh_app/state/session_modes.dart';
+import 'package:kh_app/ui/chat/kh_ui/kh_ui_reply.dart';
+import 'package:kh_app/ui/chat/render/code_block.dart';
+import 'package:kh_app/ui/chat/tool_view.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DshEvent _ev(int seq, String type, Map<String, Object?> data) => parseFollowFrame('s', {

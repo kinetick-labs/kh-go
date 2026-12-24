@@ -7,12 +7,12 @@
 #if !defined(__linux__) || !defined(__GLIBC__)
 #error Linux glibc fixture only
 #endif
-extern "C" int dsh_node_start(int argc, char** argv);
+extern "C" int kh_node_start(int argc, char** argv);
 using Main = int (*)(int, char**, char**);
 using Start = int (*)(Main, int, char**, void (*)(), void (*)(), void (*)(), void*);
 int TestMain(int argc, char** argv, char**) {
   std::fputs("M6_TEST_ENTER_DSH_NODE_START\n", stderr);
-  return dsh_node_start(argc, argv);
+  return kh_node_start(argc, argv);
 }
 extern "C" __attribute__((visibility("default"))) int __libc_start_main(Main, int argc, char** argv, void (*init)(),
                                   void (*fini)(), void (*rtld_fini)(), void* stack_end) {

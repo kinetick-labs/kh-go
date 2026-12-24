@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:dsh_app/phone/trace/phone_trace.dart';
-import 'package:dsh_app/phone/trace/phone_trace_channel.dart';
+import 'package:kh_app/phone/trace/phone_trace.dart';
+import 'package:kh_app/phone/trace/phone_trace_channel.dart';
 
 const _id = 'ac079df0-aab0-4a9b-95f7-85628e82d333-7';
 

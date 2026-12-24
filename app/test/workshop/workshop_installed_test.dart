@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/pets/pet_library.dart';
-import 'package:dsh_app/pets/pet_pack.dart';
-import 'package:dsh_app/share_hosted/hosted_config.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_receipt.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/pet_library.dart';
+import 'package:kh_app/pets/pet_pack.dart';
+import 'package:kh_app/share_hosted/hosted_config.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_receipt.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';

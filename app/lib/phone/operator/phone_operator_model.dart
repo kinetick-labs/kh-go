@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:dsh_client/dsh_client.dart' show ProviderApi;
+import 'package:kh_client/kh_client.dart' show ProviderApi;
 import 'package:http/http.dart' as http;
 
 import 'phone_operator_loop.dart';

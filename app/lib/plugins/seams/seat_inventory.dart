@@ -2,7 +2,7 @@
 // PluginClientInfo per package, occupancy with labels in the app's language,
 // and the Tier A guesses for slots a package list can still name.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../state/engine_settings/schema_sections.dart' show isPluginForm, schemaSections;

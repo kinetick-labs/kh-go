@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(dsh_host LANGUAGES CXX)
+project(kh_host LANGUAGES CXX)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "OHOS")
   message(FATAL_ERROR "Use the OpenHarmony native SDK for the Ark module; desktop tests have a separate harness")
@@ -33,18 +33,18 @@ endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${DSH_NAPI_VERIFY}" "${DSH_NODE_NAPI_RENAME_HEADER}"
     "${DSH_NODE_LIBRARY_DIR}/libnode.so")
-add_library(dsh_node SHARED IMPORTED)
-set_target_properties(dsh_node PROPERTIES IMPORTED_LOCATION "${DSH_NODE_LIBRARY_DIR}/libnode.so")
-add_library(dsh_host SHARED host_core.cpp napi_host.cpp workspace_grants.cpp)
-target_compile_features(dsh_host PRIVATE cxx_std_17)
-target_compile_options(dsh_host PRIVATE -fvisibility=hidden -fexceptions -frtti)
-target_link_libraries(dsh_host PRIVATE libace_napi.z.so libhilog_ndk.z.so Threads::Threads dsh_node)
+add_library(kh_node SHARED IMPORTED)
+set_target_properties(kh_node PROPERTIES IMPORTED_LOCATION "${DSH_NODE_LIBRARY_DIR}/libnode.so")
+add_library(kh_host SHARED host_core.cpp napi_host.cpp workspace_grants.cpp)
+target_compile_features(kh_host PRIVATE cxx_std_17)
+target_compile_options(kh_host PRIVATE -fvisibility=hidden -fexceptions -frtti)
+target_link_libraries(kh_host PRIVATE libace_napi.z.so libhilog_ndk.z.so Threads::Threads kh_node)
 # The HAP loads from its own library directory; a build-tree RUNPATH would leak the host's paths.
-set_target_properties(dsh_host PROPERTIES SKIP_BUILD_RPATH ON)
-target_link_options(dsh_host PRIVATE -Wl,-z,defs -Wl,-z,nodelete)
+set_target_properties(kh_host PROPERTIES SKIP_BUILD_RPATH ON)
+target_link_options(kh_host PRIVATE -Wl,-z,defs -Wl,-z,nodelete)
 # No Node include path or rename -include is present in this Ark target.
-add_custom_command(TARGET dsh_host POST_BUILD
+add_custom_command(TARGET kh_host POST_BUILD
   COMMAND "${Python3_EXECUTABLE}" "${DSH_NAPI_VERIFY}" ${DSH_NAPI_INPUTS}
-          --role ark --consumer "$<TARGET_FILE:dsh_host>"
+          --role ark --consumer "$<TARGET_FILE:kh_host>"
           --report "${CMAKE_CURRENT_BINARY_DIR}/napi-isolation.json"
   VERBATIM)

@@ -19,7 +19,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
 
 if (-not $Exe) {
-  if ($Build -or -not (Test-Path -LiteralPath (Join-Path $app 'build/windows/x64/runner/Debug/dsh_go.exe'))) {
+  if ($Build -or -not (Test-Path -LiteralPath (Join-Path $app 'build/windows/x64/runner/Debug/kh_go.exe'))) {
     Push-Location $app
     try {
       & (Join-Path $PSScriptRoot 'prepare-plugins.ps1') -Flutter $Flutter -App $app
@@ -27,7 +27,7 @@ if (-not $Exe) {
       if ($LASTEXITCODE -ne 0) { throw 'flutter build windows failed' }
     } finally { Pop-Location }
   }
-  $Exe = Join-Path $app 'build/windows/x64/runner/Debug/dsh_go.exe'
+  $Exe = Join-Path $app 'build/windows/x64/runner/Debug/kh_go.exe'
 }
 
 $nodeExe = (Get-Command node).Source

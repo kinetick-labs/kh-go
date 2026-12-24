@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
@@ -18,7 +18,7 @@ import '../state/app_info.dart';
 import '../state/connection_state.dart'
     show HostConnection, thisHostAgentsConnectionProvider, thisHostPlaceProvider;
 import '../state/hosts_state.dart' show HostKind, HostRef, defaultHostProvider;
-import 'dsh_presence.dart';
+import 'kh_presence.dart';
 import 'this_computer.dart';
 import 'windows_firewall.dart';
 

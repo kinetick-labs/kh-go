@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
   dsh::Host host;
   try {
     dsh::HostOptions options;
-    options.runtime_root = argv[1]; options.guest_root = argv[2]; options.dsh_home = argv[3];
+    options.runtime_root = argv[1]; options.guest_root = argv[2]; options.kh_home = argv[3];
     options.workspace_roots = {argv[4]}; options.cache_dir = argv[5];
     options.native_library_dir = argv[6];
     options.linux_directory = (std::filesystem::path(options.guest_root).parent_path().parent_path() / "linux-tools").string();

@@ -5,11 +5,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_app/remote/ssh/remote_bootstrap.dart';
-import 'package:dsh_app/remote/ssh/remote_shell.dart';
-import 'package:dsh_app/remote/ssh/ssh_host_config.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_app/remote/ssh/remote_bootstrap.dart';
+import 'package:kh_app/remote/ssh/remote_shell.dart';
+import 'package:kh_app/remote/ssh/ssh_host_config.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _fakeDsh = r'''#!/bin/sh

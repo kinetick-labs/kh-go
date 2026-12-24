@@ -3,7 +3,7 @@
 // top of the dock deck so built-in `ActivityStrip` / `TodoDock` / `GoalDock`
 // keep front-card priority. Shared by DSH and external-agent chat screens.
 
-import 'package:dsh_client/dsh_client.dart' show DshGoScope;
+import 'package:kh_client/kh_client.dart' show DshGoScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +17,7 @@ import '../../../plugins/native/native_surface.dart';
 import '../../../state/android_features.dart';
 import '../../../state/hosts_state.dart';
 import '../../chat/dock/dock_pill.dart';
-import '../../chat/dsh_ui/dsh_ui_plugin_controls.dart' show DshUiControlButton;
+import '../../chat/kh_ui/kh_ui_plugin_controls.dart' show DshUiControlButton;
 import '../../common/expand_reveal.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';

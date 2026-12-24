@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/diagnostics/diagnostics_bundle.dart';
-import 'package:dsh_app/diagnostics/diagnostics_export.dart';
-import 'package:dsh_app/diagnostics/redact.dart';
-import 'package:dsh_app/runtime/runtime_bridge.dart';
-import 'package:dsh_app/state/artifacts.dart';
-import 'package:dsh_app/state/settings_state.dart';
+import 'package:kh_app/diagnostics/diagnostics_bundle.dart';
+import 'package:kh_app/diagnostics/diagnostics_export.dart';
+import 'package:kh_app/diagnostics/redact.dart';
+import 'package:kh_app/runtime/runtime_bridge.dart';
+import 'package:kh_app/state/artifacts.dart';
+import 'package:kh_app/state/settings_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/zip_reader.dart';

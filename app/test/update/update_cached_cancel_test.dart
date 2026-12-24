@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/update/update_config.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/update/update_config.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,7 +29,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Future<void> exercise({required bool cancel, List<int>? cached}) async {
-    final dir = Directory.systemTemp.createTempSync('dsh_update_cached_cancel');
+    final dir = Directory.systemTemp.createTempSync('kh_update_cached_cancel');
     final target = File('${dir.path}/$_name');
     if (cached != null) target.writeAsBytesSync(cached);
     // A remembered offer keeps startup cleanup out of this download. The

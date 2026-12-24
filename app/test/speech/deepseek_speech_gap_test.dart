@@ -3,10 +3,10 @@
 
 import 'dart:typed_data';
 
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/speech/deepseek_speech.dart';
-import 'package:dsh_app/speech/voice_cloud.dart';
-import 'package:dsh_app/ui/speech/speech_ui.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/speech/deepseek_speech.dart';
+import 'package:kh_app/speech/voice_cloud.dart';
+import 'package:kh_app/ui/speech/speech_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

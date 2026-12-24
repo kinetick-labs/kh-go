@@ -1,4 +1,4 @@
-import 'dsh_glyphs.dart';
+import 'kh_glyphs.dart';
 
 /// 图标词汇:**Phosphor Regular**(1.5 描边、圆端、几何),选中 / 点亮 / 开启态用同一
 /// 骨架的 **Fill**。规范见 `docs/design/polish-guide.md` §1。

@@ -35,7 +35,7 @@ async function fixture(t, options = {}) {
   const foreground = value => { native.foreground = value ? 1 : 0; native.revision++; };
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-host-http-'));
   const journal = await openBoundaryJournal({ directory: path.join(directory, 'journal'),
-    lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive, ...options.journal });
+    lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive, ...options.journal });
   await options.seedHistory?.(journal);
   const coordinator = new BoundaryCoordinator({ journal, bootId: 'actual-host-http-test',
     flushSession: async () => true, readEvents: async () => [], readHost: () => native, ...options.coordinator });
@@ -224,7 +224,7 @@ test('durable pause reasons restore manual intent, while a host-only pause can r
     if (manual) await f.coordinator.pause();
     await f.coordinator.observeHost(observation(1, false)); await f.coordinator.close();
     const journal = await openBoundaryJournal({ directory: path.join(f.directory, 'journal'),
-      lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive });
+      lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive });
     const restored = new BoundaryCoordinator({ journal, bootId: 'next-process', flushSession: async () => true, readEvents: async () => [], readHost: () => nativeSnapshot(true) });
     try {
       assert.equal(restored.status().manualPaused, manual); assert.equal(restored.status().paused, true);

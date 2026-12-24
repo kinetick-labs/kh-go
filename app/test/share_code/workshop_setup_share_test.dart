@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/share_code/share_code_state.dart';
-import 'package:dsh_app/share_code/share_codec.dart';
-import 'package:dsh_app/share_code/share_import.dart';
-import 'package:dsh_app/share_code/share_link.dart';
-import 'package:dsh_app/share_code/share_models.dart';
-import 'package:dsh_app/ui/share_code/import_sheet.dart';
-import 'package:dsh_app/ui/share_code/profile_share_sheet.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
+import 'package:kh_app/share_code/share_code_state.dart';
+import 'package:kh_app/share_code/share_codec.dart';
+import 'package:kh_app/share_code/share_import.dart';
+import 'package:kh_app/share_code/share_link.dart';
+import 'package:kh_app/share_code/share_models.dart';
+import 'package:kh_app/ui/share_code/import_sheet.dart';
+import 'package:kh_app/ui/share_code/profile_share_sheet.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

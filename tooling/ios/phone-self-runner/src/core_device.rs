@@ -325,7 +325,7 @@ fn emit_result(callback: ResultCallback, handle: u64, id: u64, status: i32, meta
 /// New length-delimited ABI. Pointers must describe readable/writable memory for
 /// their supplied lengths; this cannot be verified by a C ABI implementation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dsh_phone_core_start(
+pub unsafe extern "C" fn kh_phone_core_start(
     config_json: *const u8, config_len: usize, callback: Option<EventCallback>, handle_out: *mut u64,
 ) -> i32 {
     let mut admitted = false;
@@ -344,7 +344,7 @@ pub unsafe extern "C" fn dsh_phone_core_start(
 /// Config contains no pairing fields. Both caller buffers expire at return;
 /// only the validated typed pairing record reaches the unchanged worker path.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dsh_phone_core_start_bytes(
+pub unsafe extern "C" fn kh_phone_core_start_bytes(
     config_json: *const u8, config_len: usize, pairing_plist: *const u8, pairing_len: usize,
     callback: Option<EventCallback>, handle_out: *mut u64,
 ) -> i32 {
@@ -405,7 +405,7 @@ unsafe fn start_core(config: Config, callback: EventCallback, handle_out: *mut u
 }
 
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn dsh_phone_core_request(
+pub unsafe extern "C" fn kh_phone_core_request(
     handle: u64, request_id: u64, request_json: *const u8, request_len: usize, callback: Option<ResultCallback>,
 ) -> i32 {
     let mut admitted = false;
@@ -475,7 +475,7 @@ fn commit_request(gate: &RequestGate, control: &Control, mut request: Request, q
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn dsh_phone_core_cancel(handle: u64, request_id: u64) {
+pub extern "C" fn kh_phone_core_cancel(handle: u64, request_id: u64) {
     if request_id == 0 { return; }
     if let Ok(slot) = owner().lock() {
         if let Some(control) = slot.as_ref().filter(|entry| entry.handle == handle).and_then(|entry| entry.core.as_ref()) {
@@ -484,7 +484,7 @@ pub extern "C" fn dsh_phone_core_cancel(handle: u64, request_id: u64) {
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn dsh_phone_core_stop(handle: u64) {
+pub extern "C" fn kh_phone_core_stop(handle: u64) {
     if let Ok(slot) = owner().lock() {
         if let Some(entry) = slot.as_ref().filter(|entry| entry.handle == handle && entry.core.is_some()) {
             entry.core.as_ref().unwrap().stop_accepting();
@@ -1050,7 +1050,7 @@ mod tests {
         RESULTS.lock().unwrap().push((handle, id, status, json, len));
     }
     extern "C" fn reentrant_stop_result(handle: u64, id: u64, status: i32, json: *const c_char, bytes: *const u8, len: usize) {
-        dsh_phone_core_stop(handle);
+        kh_phone_core_stop(handle);
         result(handle, id, status, json, bytes, len);
     }
     fn config() -> Vec<u8> {
@@ -1061,7 +1061,7 @@ mod tests {
         serde_json::to_vec(&json!({"runId":RUN_ID,"host":"10.7.0.1","port":49152})).unwrap()
     }
     extern "C" fn stop_byte_start(handle: u64, run_id: *const c_char, kind: i32, json: *const c_char) {
-        if kind == 0 { dsh_phone_core_stop(handle); }
+        if kind == 0 { kh_phone_core_stop(handle); }
         event(handle, run_id, kind, json);
     }
     #[test]
@@ -1085,8 +1085,8 @@ mod tests {
                 });
                 let mut handle = 999;
                 let status = if byte_abi {
-                    unsafe { dsh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }
-                } else { unsafe { dsh_phone_core_start(legacy.as_ptr(), legacy.len(), Some(stop_byte_start), &mut handle) } };
+                    unsafe { kh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }
+                } else { unsafe { kh_phone_core_start(legacy.as_ptr(), legacy.len(), Some(stop_byte_start), &mut handle) } };
                 assert!(injected.load(Ordering::Acquire));
                 if point == "core_committed" {
                     assert_eq!(status, 0); assert_ne!(handle, 0);
@@ -1149,7 +1149,7 @@ mod tests {
             (bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), None, INVALID),
         ] {
             let mut handle = 999;
-            assert_eq!(unsafe { dsh_phone_core_start_bytes(config, config_len, plist, plist_len, callback, &mut handle) }, expected);
+            assert_eq!(unsafe { kh_phone_core_start_bytes(config, config_len, plist, plist_len, callback, &mut handle) }, expected);
             assert_eq!(handle, 0);
         }
         let mut bad_json = vec![b"{}".to_vec(), vec![0xff], bytes[..bytes.len() - 1].to_vec()];
@@ -1160,14 +1160,14 @@ mod tests {
         }
         for metadata in bad_json {
             let mut handle = 999;
-            assert_eq!(unsafe { dsh_phone_core_start_bytes(metadata.as_ptr(), metadata.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, INVALID);
+            assert_eq!(unsafe { kh_phone_core_start_bytes(metadata.as_ptr(), metadata.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, INVALID);
             assert_eq!(handle, 0);
         }
-        assert_eq!(unsafe { dsh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), std::ptr::null_mut()) }, INVALID);
+        assert_eq!(unsafe { kh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), std::ptr::null_mut()) }, INVALID);
         let (_control, _received, _stopped, _cancelled) = fixture_owner(613);
         let mut handle = 999;
         pairing::take_clear_events();
-        assert_eq!(unsafe { dsh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, BUSY);
+        assert_eq!(unsafe { kh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, BUSY);
         assert_eq!(handle, 0);
         assert!(pairing::take_clear_events().contains(&("record", true)));
         assert_eq!(owner().lock().unwrap().as_ref().unwrap().handle, 613);
@@ -1181,7 +1181,7 @@ mod tests {
         let bytes = byte_config();
         let mut pairing = idevice::remote_pairing::RpPairingFile::generate("w31-byte-fixture.invalid").to_bytes();
         let mut handle = 0;
-        assert_eq!(unsafe { dsh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, 0);
+        assert_eq!(unsafe { kh_phone_core_start_bytes(bytes.as_ptr(), bytes.len(), pairing.as_ptr(), pairing.len(), Some(stop_byte_start), &mut handle) }, 0);
         assert_ne!(handle, 0);
         pairing.zeroize();
         drop(pairing);
@@ -1228,7 +1228,7 @@ mod tests {
     }
     fn request(handle: u64, id: u64, input: Value, callback: ResultCallback) -> i32 {
         let bytes = input.to_string();
-        unsafe { dsh_phone_core_request(handle, id, bytes.as_ptr(), bytes.len(), Some(callback)) }
+        unsafe { kh_phone_core_request(handle, id, bytes.as_ptr(), bytes.len(), Some(callback)) }
     }
     fn fixture_owner(handle: u64) -> (Arc<Control>, mpsc::Receiver<PendingRequest>, watch::Receiver<bool>, watch::Receiver<u64>) {
         let (stop, stopped) = watch::channel(false);
@@ -1626,17 +1626,17 @@ mod tests {
     #[test]
     fn length_delimited_ffi_rejects_null_oversize_and_unknown_config() {
         let mut handle = 99;
-        assert_eq!(unsafe { dsh_phone_core_start(std::ptr::null(), 1, Some(event), &mut handle) }, INVALID);
+        assert_eq!(unsafe { kh_phone_core_start(std::ptr::null(), 1, Some(event), &mut handle) }, INVALID);
         assert_eq!(handle, 0);
         let bytes = config();
-        assert_eq!(unsafe { dsh_phone_core_start(bytes.as_ptr(), bytes.len(), Some(event), std::ptr::null_mut()) }, INVALID);
-        assert_eq!(unsafe { dsh_phone_core_start(bytes.as_ptr(), MAX_CONFIG + 1, Some(event), &mut handle) }, TOO_LARGE);
+        assert_eq!(unsafe { kh_phone_core_start(bytes.as_ptr(), bytes.len(), Some(event), std::ptr::null_mut()) }, INVALID);
+        assert_eq!(unsafe { kh_phone_core_start(bytes.as_ptr(), MAX_CONFIG + 1, Some(event), &mut handle) }, TOO_LARGE);
         let mut value: Value = serde_json::from_slice(&bytes).unwrap();
         value["allowDDIMount"] = true.into();
         assert!(Config::parse(value.to_string().as_bytes()).unwrap().allow_ddi_mount);
         value["arbitraryURL"] = "https://invalid.example".into();
         assert!(Config::parse(value.to_string().as_bytes()).is_none());
-        assert_eq!(unsafe { dsh_phone_core_request(1, 1, bytes.as_ptr(), MAX_REQUEST + 1, Some(result)) }, TOO_LARGE);
+        assert_eq!(unsafe { kh_phone_core_request(1, 1, bytes.as_ptr(), MAX_REQUEST + 1, Some(result)) }, TOO_LARGE);
     }
 
     #[test]
@@ -1649,9 +1649,9 @@ mod tests {
         assert_eq!(control.active.load(Ordering::Acquire), 0);
         assert_eq!(request(500, 1, json!({"op":"screenshot"}), reentrant_stop_result), 0);
         assert_eq!(request(500, 2, json!({"op":"apps"}), result), BUSY);
-        dsh_phone_core_cancel(499, 1); dsh_phone_core_cancel(500, 2); dsh_phone_core_stop(499);
+        kh_phone_core_cancel(499, 1); kh_phone_core_cancel(500, 2); kh_phone_core_stop(499);
         assert_eq!(*cancelled.borrow(), 0); assert!(!*stopped.borrow());
-        dsh_phone_core_cancel(500, 1); assert_eq!(*cancelled.borrow(), 1);
+        kh_phone_core_cancel(500, 1); assert_eq!(*cancelled.borrow(), 1);
         let mut accepted = received.try_recv().unwrap().take().unwrap();
         accepted.response.failure(CANCELLED, true, true);
         assert!(*stopped.borrow()); assert_eq!(control.phase.load(Ordering::Acquire), STOPPING);
@@ -1694,7 +1694,7 @@ mod tests {
         let _guard = TEST_LOCK.lock().unwrap();
         EVENTS.0.lock().unwrap().clear();
         let bytes = config(); let mut handle = 0;
-        assert_eq!(unsafe { dsh_phone_core_start(bytes.as_ptr(), bytes.len(), Some(event), &mut handle) }, 0);
+        assert_eq!(unsafe { kh_phone_core_start(bytes.as_ptr(), bytes.len(), Some(event), &mut handle) }, 0);
         assert_ne!(handle, 0);
         let events = EVENTS.0.lock().unwrap();
         let (events, timeout) = EVENTS.1.wait_timeout_while(events, Duration::from_secs(5), |events| !events.iter().any(|event| event.2 >= 2 && event.2 <= 4)).unwrap();

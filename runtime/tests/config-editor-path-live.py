@@ -24,7 +24,7 @@ if kind in ['home','cli']:
  if kind=='cli':extra=['--patch',str(overlaypath)]
 port=os.environ.get('CONFIG_PATH_PORT','38962')
 logpath=root/'host.raw.log';f=logpath.open('w')
-p=subprocess.Popen(['node',str(prefix/'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web',*extra,'--no-open','--port',port],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,'DSH_HOME':str(home),'TZ':'Asia/Shanghai'},cwd=root)
+p=subprocess.Popen(['node',str(prefix/'node_modules/@deepseek-ai/dsh/lib/bin.js'),'web',*extra,'--no-open','--port',port],stdout=f,stderr=subprocess.STDOUT,env={**os.environ,'DSH_HOME':str(home),'TZ':'Europe/Paris'},cwd=root)
 def redact(x):return re.sub(r'token=[A-Za-z0-9_-]+','token=<redacted>',x)
 try:
  for _ in range(300):

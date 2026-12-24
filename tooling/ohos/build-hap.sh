@@ -16,7 +16,7 @@
 # tooling/ohos/patch_framework.py changes a few framework branches in the SDK itself, and leaves them: only ohos takes them.
 # A release build uses the embedding from tooling/ohos/prepare-pasteboard.py: it stands in for the SDK's HAR for
 # this run, since flutter_tools and flutter-hvigor-plugin both read that one path, and goes back on exit.
-# hvigor builds libdsh_host.so itself, against the placed libnode, through entry/src/main/cpp/CMakeLists.txt.
+# hvigor builds libkh_host.so itself, against the placed libnode, through entry/src/main/cpp/CMakeLists.txt.
 set +x  # Signing environment values must never be traced.
 set -euo pipefail
 
@@ -54,15 +54,15 @@ NATIVE_LIBS="${DSH_OHOS_NATIVE_LIBS:?Set DSH_OHOS_NATIVE_LIBS to the arm64-v8a d
 RUNTIME="${DSH_OHOS_RUNTIME:?Set DSH_OHOS_RUNTIME to the zip from runtime/ohos/package/compose-runtime.py}"
 RUNTIME="$(cd "$(dirname "$RUNTIME")" && pwd)/$(basename "$RUNTIME")"
 [[ -f "$RUNTIME" ]] || { printf 'Missing runtime zip: %s\n' "$RUNTIME" >&2; exit 1; }
-PREBUILT=(libnode.so libdsh_flock.so libdsh_require_builtin.so)
+PREBUILT=(libnode.so libkh_flock.so libkh_require_builtin.so)
 # Optional Python is one complete signed pair; never copy arbitrary extra libraries.
-if [[ -f "$NATIVE_LIBS/libdsh_python.so" || -f "$NATIVE_LIBS/libpython3.14.so" ]]; then
-  PREBUILT+=(libdsh_python.so libpython3.14.so)
+if [[ -f "$NATIVE_LIBS/libkh_python.so" || -f "$NATIVE_LIBS/libpython3.14.so" ]]; then
+  PREBUILT+=(libkh_python.so libpython3.14.so)
 fi
-if [[ -f "$NATIVE_LIBS/libdsh_linux.so" ]]; then PREBUILT+=(libdsh_linux.so); fi
-if [[ -f "$NATIVE_LIBS/libdsh_workspace_grants.so" ]]; then PREBUILT+=(libdsh_workspace_grants.so); fi
+if [[ -f "$NATIVE_LIBS/libkh_linux.so" ]]; then PREBUILT+=(libkh_linux.so); fi
+if [[ -f "$NATIVE_LIBS/libkh_workspace_grants.so" ]]; then PREBUILT+=(libkh_workspace_grants.so); fi
 # Image is an explicit optional product library; SDK dependencies remain system libraries.
-if [[ -f "$NATIVE_LIBS/libdsh_image_codec.so" ]]; then PREBUILT+=(libdsh_image_codec.so); fi
+if [[ -f "$NATIVE_LIBS/libkh_image_codec.so" ]]; then PREBUILT+=(libkh_image_codec.so); fi
 for lib in "${PREBUILT[@]}"; do
   [[ -f "$NATIVE_LIBS/$lib" ]] || { printf 'Missing native library: %s\n' "$NATIVE_LIBS/$lib" >&2; exit 1; }
 done

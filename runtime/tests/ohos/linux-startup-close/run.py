@@ -62,12 +62,12 @@ native_inputs = {str(p.relative_to(native_source)): sha(p) for p in native_sourc
 assert native_inputs == receipt['sources']
 lock = read(native_source / 'source-lock.json')
 assert all(native_inputs[name] == digest for name, digest in lock['files'].items())
-assert sha(build / 'libdsh_linux.so') == receipt['librarySha256']
+assert sha(build / 'libkh_linux.so') == receipt['librarySha256']
 link = list(receipt['commands'][-1]['argv'])
 objects = [Path(v) for v in link if v.endswith('.o')]; assert len(objects) == 34
 assert all(p.parent == build for p in objects)
 assert Path(link[0]).resolve() == a.cc.resolve()
-watched = [*objects, build / 'BUILD.json', build / 'commands.json', build / 'libdsh_linux.so',
+watched = [*objects, build / 'BUILD.json', build / 'commands.json', build / 'libkh_linux.so',
            a.node.resolve(), a.cc.resolve(), a.publication.resolve(), *HERE.glob('*.py'),
            *HERE.glob('*.mjs'), *HERE.glob('*.c')]
 watched += [native_source / name for name in native_inputs]
@@ -81,7 +81,7 @@ report['nativeBuild'] = {'path': str(build), 'receiptSha256': sha(build / 'BUILD
                         'sourceFiles': len(native_inputs), 'productionCompiles': 0}
 save()
 seam = out / 'close-fault.o'; library_dir = out / 'native'; library_dir.mkdir()
-library = library_dir / 'libdsh_linux.so'
+library = library_dir / 'libkh_linux.so'
 command('compile-seam', [a.cc.resolve(), '-O2', '-g0', '-std=c11', '-fPIC', '-Wall', '-Wextra',
                          '-Werror', '-c', HERE / 'close-fault.c', '-o', seam])
 link[link.index('-o') + 1] = str(library)
@@ -142,7 +142,7 @@ path.write_text(json.dumps({'version': 1, 'machine': 'riscv64', 'memory_size': 1
     'bios': str(bios), 'cmdline': '', 'drive0': {'file': str(disk)},
     'fs0': {'tag': 'dsh0', 'file': str(case / 'missing-root')}}) + '\n')
 stdout, _ = command('jitless-partial-setup', [a.node.resolve(), '--jitless', HERE / 'partial-start.mjs',
-                     build / 'libdsh_linux.so', path, disk])
+                     build / 'libkh_linux.so', path, disk])
 partial = json.loads(stdout)
 assert partial['result']['apiResult'] == -2 and partial['result']['retirementError'] is None
 assert partial['result']['fdRetirement']['retired'] is True and len(partial['openDrives']) == 1

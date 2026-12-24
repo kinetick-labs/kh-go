@@ -15,7 +15,7 @@ import time
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node-root',required=True,type=Path)
 parser.add_argument('--host-source',required=True,type=Path,help='exact reviewed 39 runtime/ohos/host')
-parser.add_argument('--dsh-prefix',required=True,type=Path)
+parser.add_argument('--dsh-prefix', dest='kh_prefix',required=True,type=Path)
 parser.add_argument('--output',required=True,type=Path)
 parser.add_argument('--build-output',required=True,type=Path,help='fresh build directory; keep binaries outside text evidence')
 a=parser.parse_args()
@@ -36,8 +36,8 @@ input_pins=json.loads((here/'input-pins.json').read_text())
 assert sha(node.read_bytes())==input_pins['nodeBinarySHA256']
 for name,identity in input_pins['nodeHeaders'].items():assert sha((headers/name).read_bytes())==identity,(name,'wrong Node header')
 assert json.loads((runtime/'node-version.json').read_text())=='24.22.1'
-dsh_bin=a.dsh_prefix.resolve()/'node_modules/@deepseek-ai/dsh/lib/bin.js'
-assert dsh_bin.is_file()
+kh_bin=a.kh_prefix.resolve()/'node_modules/@deepseek-ai/dsh/lib/bin.js'
+assert kh_bin.is_file()
 initial_inputs={str(p.relative_to(runtime)):sha(p.read_bytes()) for p in sorted(runtime.rglob('*')) if p.is_file()}
 compiler=shutil.which('g++');assert compiler
 build_records=[]
@@ -47,13 +47,13 @@ def compile_run(label,command):
  build_records.append({'label':label,'argv':list(map(str,command)),'returncode':r.returncode})
  (output/'build-records.json').write_text(json.dumps(build_records,indent=2)+'\n')
  assert r.returncode==0,(label,'see saved compiler stderr')
-compile_run('version-header',[sys.executable,str(host/'generate-node-version.py'),'--pin',str(runtime/'node-version.json'),'--output',str(build/'dsh_node_version.h')])
+compile_run('version-header',[sys.executable,str(host/'generate-node-version.py'),'--pin',str(runtime/'node-version.json'),'--output',str(build/'kh_node_version.h')])
 flags=['-std=c++20','-O2','-g0','-fPIC','-shared','-pthread','-fvisibility=hidden','-ffunction-sections','-fdata-sections','-Wl,--gc-sections','-DNAPI_VERSION=8','-I',str(headers),'-I',str(host),'-I',str(build)]
 addon=build/'registration.node'
 compile_run('compile-registration',[compiler,*flags,str(here/'registration.cc'),'-o',str(addon)])
 null_lib=build/'null-environment.so'
 compile_run('compile-null',[compiler,*flags,str(here/'null-environment.cc'),'-o',str(null_lib)])
-# The reviewed Linux test shim delegates real main -> exact dsh_node_start -> node::Start.
+# The reviewed Linux test shim delegates real main -> exact kh_node_start -> node::Start.
 shim=runtime.parent/'tests/ohos/host-startup-linux.cc'
 assert shim.is_file()
 host_lib=build/'reviewed-host-test.so'
@@ -102,7 +102,7 @@ for mode,flags_for_node,env in [('jit',[],base_env),('strict',['--jitless','--im
 run_case('null-environment-before-start',['--version'],{**base_env,'LD_PRELOAD':str(null_lib)},wanted=-signal.SIGABRT)
 run_case('reviewed-host-modern-main',['--jitless','--import',runtime/'preload.mjs',here/'main.mjs','main'],{**base_env,'LD_PRELOAD':str(host_lib)},expect_sim=False)
 blocked_sentinel=output/'host-extra-bootstrap-sentinel'
-run_case('reviewed-host-rejects-extra-bootstrap',['--jitless','--import',runtime/'preload.mjs','--import',here/'bootstrap.mjs',dsh_bin],{**base_env,'LD_PRELOAD':str(host_lib),'DSH_M6_BOOTSTRAP_SENTINEL':str(blocked_sentinel)},wanted=64,contains='ERR_OHOS_HOST_ARGV',sentinel_absent=blocked_sentinel)
+run_case('reviewed-host-rejects-extra-bootstrap',['--jitless','--import',runtime/'preload.mjs','--import',here/'bootstrap.mjs',kh_bin],{**base_env,'LD_PRELOAD':str(host_lib),'DSH_M6_BOOTSTRAP_SENTINEL':str(blocked_sentinel)},wanted=64,contains='ERR_OHOS_HOST_ARGV',sentinel_absent=blocked_sentinel)
 for phase in ['before','after']:
  home=output/('app-data-'+phase);home.mkdir(mode=0o700)
  sentinel=output/('bootstrap-'+phase+'.sentinel')
@@ -110,7 +110,7 @@ for phase in ['before','after']:
  parts=[here/'bootstrap.mjs',runtime/'preload.mjs'] if phase=='before' else [runtime/'preload.mjs',here/'bootstrap.mjs']
  cli=['--jitless','--import',sim]
  for part in parts:cli+=['--import',part]
- cli+=['--import',here/'observe-wrapper.mjs',dsh_bin]
+ cli+=['--import',here/'observe-wrapper.mjs',kh_bin]
  run_case('instrumented-bootstrap-'+phase+'-wrapper',cli,env,wanted=0 if phase=='before' else 1,
           contains=None if phase=='before' else 'ERR_OHOS_PUBLICATION_BINDING_MISSING',
           sentinel_absent=None if phase=='before' else sentinel)
@@ -126,7 +126,7 @@ for name,enabled,equal_form in [('dynamic-single-import-split',True,False),('dyn
  env={**strict,'LD_PRELOAD':str(dynamic_host),'DSH_HOME':str(home),
       'DSH_M6_BOOTSTRAP_SENTINEL':str(sentinel),'DSH_M6_TEST_RUNTIME':str(runtime),
       'DSH_M6_TEST_FIXTURES':str(here),'DSH_M6_TEST_REGISTER':'modern' if enabled else 'missing'}
- cli=['--jitless']+(['--import='+str(candidate)] if equal_form else ['--import',candidate])+[dsh_bin]
+ cli=['--jitless']+(['--import='+str(candidate)] if equal_form else ['--import',candidate])+[kh_bin]
  run_case(name,cli,env,wanted=0 if enabled else 1,
           contains=None if enabled else 'ERR_OHOS_PUBLICATION_BINDING_MISSING',
           sentinel_absent=None if enabled else sentinel)

@@ -29,7 +29,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:http/http.dart' as http;
 
 import 'tavern_interact.dart';

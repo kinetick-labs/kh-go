@@ -75,7 +75,7 @@ def main():
     report = json.loads((output / 'composition-report.json').read_text())
     assert report['linuxAssets'] == expected
     assert report['preparedInputsSha256'] == baseline['preparedInputsSha256'] == identity['preparedInputsSha256']
-    assert report['nativeLibraries']['linux'] == 'libdsh_linux.so'
+    assert report['nativeLibraries']['linux'] == 'libkh_linux.so'
     assert report['runtimeVersion'] != baseline['runtimeVersion']
     prefix = assets.DIRECTORY + '/'
     rows = json.loads((output / 'payload-files.json').read_text())
@@ -87,7 +87,7 @@ def main():
     assert len([row for row in inputs if row['source'] == 'linux-assets' and row['decision'] == 'include']) == 6
     inner = output / 'rawfile/dsh-runtime/runtime.zip'
     with zipfile.ZipFile(inner) as bundle:
-        assert assets.verify_runtime_archive(bundle, {'libdsh_linux.so'}) == expected
+        assert assets.verify_runtime_archive(bundle, {'libkh_linux.so'}) == expected
         for name in assets.NAMES:
             assert hashlib.sha256(bundle.read('files/' + prefix + name)).hexdigest() == sha(args.assets / name)
 

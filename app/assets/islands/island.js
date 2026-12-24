@@ -1,6 +1,6 @@
 // dsh-go web island runtime (docs/design/plugin-seams.md §6). Injected by the
 // app's IslandHandle after every load, right after the read-only
-// `assets/web/dsh_web_open.js` (its __dshAppOpen does the session hop and the
+// `assets/web/kh_web_open.js` (its __dshAppOpen does the session hop and the
 // settings / panel / right-sidebar clicks). Idempotent per document.
 //
 //   window.__dshGoIsland.init(cfg)     once per load: navigate, find the slot,
@@ -111,7 +111,7 @@
     return names;
   }
 
-  // Same matching as dsh_web_open.js: a name equal to a label, or starting
+  // Same matching as kh_web_open.js: a name equal to a label, or starting
   // with it and a space.
   function byName(root, selector, labels) {
     if (!root || !labels || !labels.length) return null;

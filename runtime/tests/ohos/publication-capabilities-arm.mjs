@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 const tree = resolve(process.argv[2]), home = resolve(process.argv[3]), barrier = resolve(process.argv[4]);
 const { openOwnershipLedger } = await import(pathToFileURL(join(tree, 'runtime/ohos/publication/ledger.mjs')));
 const { openAtomicFuse, readSystemBuildIdentity } = await import(pathToFileURL(join(tree, 'runtime/ohos/publication/atomic-fuse.mjs')));
-const binding = process._linkedBinding('dsh_ohos_publication');
+const binding = process._linkedBinding('kh_ohos_publication');
 const build = readSystemBuildIdentity(binding.getSystemBuildIdentity);
 const ledger = await openOwnershipLedger({ directory: join(home, 'ohos-ownership'), ownerId: randomUUID(),
   lockExclusive: binding.lockExclusive, setOwnershipMarker: binding.setOwnershipMarker,

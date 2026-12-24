@@ -1,6 +1,6 @@
 # SDK26 图片 Node 插件：CMake / Ninja 构建
 
-本配方生成 OH arm64 `libdsh_image_codec.so`，供固定 Node 24.22.1 的鸿蒙图片后端使用。实现从 ohos10 的最终 `author402` 草稿恢复到本波 `a836880` 基底；包含已选定的 bridge v3、NDK v3 与构建输入 verifier v3。
+本配方生成 OH arm64 `libkh_image_codec.so`，供固定 Node 24.22.1 的鸿蒙图片后端使用。实现从 ohos10 的最终 `author402` 草稿恢复到本波 `a836880` 基底；包含已选定的 bridge v3、NDK v3 与构建输入 verifier v3。
 
 本波已经用 GCC 14、G++ 14 和官方 Node 24.22.1 实际运行纯容器扫描、有限编码阶梯、假 SDK NDK 两种颜色空间释放配置及 Node 异步桥 plain/jitless。它们只证明宿主参数、错误和资源生命周期合同。**未在真机核实**：没有运行目标 CMake configure、OH 编译/链接/ELF 审查、真实 Image NDK、HAP 或设备像素测试；下列命令由本机在完整输入齐备后执行。
 
@@ -69,7 +69,7 @@ test ! -e "$DSH_IMAGE_BUILD_DIR"
   -DDSH_IMAGE_COLORSPACE_LIBRARY="$DSH_IMAGE_LIB_COLORSPACE" \
   -DDSH_IMAGE_DESTROY_COLORSPACE_GETTER=1
 
-"$DSH_IMAGE_NINJA" -v -C "$DSH_IMAGE_BUILD_DIR" dsh_image_codec
+"$DSH_IMAGE_NINJA" -v -C "$DSH_IMAGE_BUILD_DIR" kh_image_codec
 ```
 
 `OHOS_STL=c++_static` 仅保留 SDK toolchain 的设置要求，Node 链接实际由独立 clang++ 的 `-static-libstdc++` 与已核 runtime 路径确定。旧 `DSH_NODE_CXX_OPTIONS` / `DSH_NODE_LINK_OPTIONS` 非空时会拒绝；它们不能替代配对。v2 从真实输入固定派生 `--target=aarch64-linux-ohos`、sysroot、resource-dir、`-stdlib=libc++`、C++ include、runtime 库目录、SDK ld.lld。Node TU 保持 C++17、完整 rename、NAPI8、PIC、hidden visibility 和桥所需的 exceptions；无 C++ / N-API 对象穿过纯 C 边界。
@@ -78,7 +78,7 @@ test ! -e "$DSH_IMAGE_BUILD_DIR"
 
 ## 输出和双配置
 
-- 构建成功后会得到 `libdsh_image_codec.so`、`image-build-elf.json` 和完成 stamp。打包入口使用预构建库；改动 C/C++ 源码（例如 [#2992](https://github.com/ccch1mneyyy/dsh-go/issues/2992) 的 JPEG 扫描修复）后，需重编并更新打包输入，不能用不变的 `codecIdentity` 判断是否已换库。
+- 构建成功后会得到 `libkh_image_codec.so`、`image-build-elf.json` 和完成 stamp。打包入口使用预构建库；改动 C/C++ 源码（例如 [#2992](https://github.com/ccch1mneyyy/dsh-go/issues/2992) 的 JPEG 扫描修复）后，需重编并更新打包输入，不能用不变的 `codecIdentity` 判断是否已换库。
 - `image-build-inputs.json` 记录选定 SDK/Node/driver/runtime 输入及配对关系。它在 configure 阶段读取文件、调用 driver 版本/资源目录查询和 ELF 工具，不装载目标库。
 - `compile_commands.json` 由 CMake覆盖三个 NDK C TU。Node TU 与最终链接是 custom commands，须保留 `ninja -v` 的真实命令/输出；不能声称它们已自动进入该 JSON。Node编译同时产生 depfile，后续头依赖变化会触发重新编译。
 - 默认 getter 宏为1（destroy）；0（borrow）必须选择另一新的构建目录，配方拒绝在同一目录切换。使用同一组源码/配对输入，只修改该宏；分别保存产物 SHA 和回执。

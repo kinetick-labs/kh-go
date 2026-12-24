@@ -2,7 +2,7 @@
 
 模型在回复里写的 ```` ```dsh-ui ```` 卡原本只读（v1 十种组件，点 `options` / `confirm` 才发消息）。交互卡让模型交出一张**能自己算的小工具**：计算器、函数图、物理演示、练习题、表单。用户在手机上拖动、点选，卡片当场重算，不经过模型、不花 token。会发消息的只有表单的「提交」，以及卡里照样能放的 v1 `options` / `confirm`（点按即回复，规则同 v1）。
 
-渲染器与插件视图共用（[`native-plugins-views.md`](native-plugins-views.md)），交互卡是其中一个「档案」`DshUiProfile.liveCard`。代码在 `app/lib/ui/chat/dsh_ui/`：`dsh_ui_live_model.dart`（读源码）、`dsh_ui_live.dart`（宿主与记忆）、`dsh_ui_live_controls.dart`（卡内控件）、`dsh_ui_plot*.dart`、`dsh_ui_quiz.dart`、`dsh_ui_rolling.dart`、`dsh_ui_plugin_formula.dart`（公式）。模型的写法：三端系统提示（`GuestSetup.kt`、`EngineChannel.swift`、`RuntimeController.ets`，三处同文）只留每条回复都要的，交互卡、题目、表单、函数图、计时器和清单的细则在按需加载的 `dsh-go-visual` 技能里（见 [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md) §5）。
+渲染器与插件视图共用（[`native-plugins-views.md`](native-plugins-views.md)），交互卡是其中一个「档案」`DshUiProfile.liveCard`。代码在 `app/lib/ui/chat/kh_ui/`：`kh_ui_live_model.dart`（读源码）、`kh_ui_live.dart`（宿主与记忆）、`kh_ui_live_controls.dart`（卡内控件）、`kh_ui_plot*.dart`、`kh_ui_quiz.dart`、`kh_ui_rolling.dart`、`kh_ui_plugin_formula.dart`（公式）。模型的写法：三端系统提示（`GuestSetup.kt`、`EngineChannel.swift`、`RuntimeController.ets`，三处同文）只留每条回复都要的，交互卡、题目、表单、函数图、计时器和清单的细则在按需加载的 `dsh-go-visual` 技能里（见 [`dsh-ui-rich-replies.md`](dsh-ui-rich-replies.md) §5）。
 
 ## 1. 什么算交互卡
 
@@ -88,8 +88,8 @@ v1 十种之外开放插件 v2 的大部分组件：`list`、`keyValue`、`progr
 
 ## 8. 测试
 
-- `app/test/chat/dsh_ui/dsh_ui_live_test.dart`：公式（含插件语言不变）、读源码、绑定、函数图采样、题目答案、表单回复文字、编辑后重算、记忆、过期仍可用、表单锁定、判题与重试。
-- `app/test/chat/dsh_ui/dsh_ui_live_golden_test.dart`：工具 / 更多组件 / 题目三张样张，浅色深色各一（基线由 CI 的 Linux 渲染）。
+- `app/test/chat/kh_ui/kh_ui_live_test.dart`：公式（含插件语言不变）、读源码、绑定、函数图采样、题目答案、表单回复文字、编辑后重算、记忆、过期仍可用、表单锁定、判题与重试。
+- `app/test/chat/kh_ui/kh_ui_live_golden_test.dart`：工具 / 更多组件 / 题目三张样张，浅色深色各一（基线由 CI 的 Linux 渲染）。
 
 ## 9. 计时器与清单
 

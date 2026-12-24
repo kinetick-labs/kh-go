@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Color;
 
-import 'package:dsh_app/tavern/tavern_canvas.dart';
-import 'package:dsh_app/tavern/tavern_canvas_calls.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_script_host.dart';
-import 'package:dsh_app/tavern/tavern_script_wire.dart' show tavernScriptKey;
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_app/tavern/tavern_canvas.dart';
+import 'package:kh_app/tavern/tavern_canvas_calls.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_script_host.dart';
+import 'package:kh_app/tavern/tavern_script_wire.dart' show tavernScriptKey;
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -4,7 +4,7 @@
 
 import 'dart:async';
 
-import 'package:dsh_tavern/dsh_tavern.dart' show TavernFailure, TavernModelException;
+import 'package:kh_tavern/kh_tavern.dart' show TavernFailure, TavernModelException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

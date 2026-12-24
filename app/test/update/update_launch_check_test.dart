@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/state/notify_state.dart';
-import 'package:dsh_app/state/star_prompt.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_launch_check.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
-import 'package:dsh_app/update/privileged_installer.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/state/notify_state.dart';
+import 'package:kh_app/state/star_prompt.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/ui/update/update_launch_check.dart';
+import 'package:kh_app/ui/update/update_sheet.dart';
+import 'package:kh_app/update/privileged_installer.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

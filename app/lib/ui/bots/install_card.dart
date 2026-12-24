@@ -13,7 +13,7 @@ import '../plugins/plugin_actions.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import '../common/brief_notice.dart';
-import '../web/dsh_web_launcher.dart';
+import '../web/kh_web_launcher.dart';
 import '../web/web_target.dart';
 
 /// The command that adds DS Bot to a `kh web` profile on a computer.

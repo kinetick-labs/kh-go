@@ -2,17 +2,17 @@
 // across launches, leaves 模式 and the tips, takes the pet out of the chat,
 // and comes back from 设置 › 界面.
 
-import 'package:dsh_app/pets/pet_signals.dart';
-import 'package:dsh_app/state/app_mode_state.dart';
-import 'package:dsh_app/state/slim_mode_state.dart';
-import 'package:dsh_app/tavern/tavern_preview.dart';
-import 'package:dsh_app/tavern/tavern_provider.dart';
-import 'package:dsh_app/ui/chat/empty_state.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/modes/mode_switch.dart';
-import 'package:dsh_app/ui/settings/slim_mode_section.dart';
-import 'package:dsh_app/ui/tavern/tavern_home_page.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/pets/pet_signals.dart';
+import 'package:kh_app/state/app_mode_state.dart';
+import 'package:kh_app/state/slim_mode_state.dart';
+import 'package:kh_app/tavern/tavern_preview.dart';
+import 'package:kh_app/tavern/tavern_provider.dart';
+import 'package:kh_app/ui/chat/empty_state.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/modes/mode_switch.dart';
+import 'package:kh_app/ui/settings/slim_mode_section.dart';
+import 'package:kh_app/ui/tavern/tavern_home_page.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

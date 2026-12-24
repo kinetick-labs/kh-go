@@ -23,7 +23,7 @@ try:
         expected = ("  flock: 'DshFlock.framework/DshFlock',",
                     "  'require-builtin': 'DshRequireBuiltin.framework/DshRequireBuiltin',")
         if any(text.count(mapping) != 1 for mapping in expected) or any(
-            old in text for old in ('libdsh_flock.so', 'libdsh_require_builtin.so')
+            old in text for old in ('libkh_flock.so', 'libkh_require_builtin.so')
         ):
             raise ValueError('addon layout differs')
 except (OSError, ValueError, KeyError, zipfile.BadZipFile):
@@ -62,7 +62,7 @@ mkdir -p "$FRAMEWORKS" "$RESOURCES/dsh-runtime"
 rm -rf "$FRAMEWORKS/NodeMobile.framework" "$FRAMEWORKS/DshNodeHost.framework" \
   "$FRAMEWORKS/DshFlock.framework" "$FRAMEWORKS/DshRequireBuiltin.framework" \
   "$FRAMEWORKS/DshGuest.framework" "$FRAMEWORKS/DshGuestBridge.framework"
-rm -f "$FRAMEWORKS/libdsh_flock.so" "$FRAMEWORKS/libdsh_require_builtin.so"
+rm -f "$FRAMEWORKS/libkh_flock.so" "$FRAMEWORKS/libkh_require_builtin.so"
 cp -R "$ENGINE/NodeMobile.xcframework/$SLICE/NodeMobile.framework" "$FRAMEWORKS/"
 rm -rf "$FRAMEWORKS/NodeMobile.framework/Headers" "$FRAMEWORKS/NodeMobile.framework/Modules" \
   "$FRAMEWORKS/NodeMobile.framework/_CodeSignature"

@@ -1,14 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/pets/pet_library.dart';
-import 'package:dsh_app/state/appearance_state.dart';
-import 'package:dsh_app/themes/theme_library.dart';
-import 'package:dsh_app/themes/theme_pack.dart';
-import 'package:dsh_app/update/update_http.dart';
-import 'package:dsh_app/workshop/workshop_client.dart';
-import 'package:dsh_app/workshop/workshop_models.dart';
-import 'package:dsh_app/workshop/workshop_repository.dart';
+import 'package:kh_app/pets/pet_library.dart';
+import 'package:kh_app/state/appearance_state.dart';
+import 'package:kh_app/themes/theme_library.dart';
+import 'package:kh_app/themes/theme_pack.dart';
+import 'package:kh_app/update/update_http.dart';
+import 'package:kh_app/workshop/workshop_client.dart';
+import 'package:kh_app/workshop/workshop_models.dart';
+import 'package:kh_app/workshop/workshop_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

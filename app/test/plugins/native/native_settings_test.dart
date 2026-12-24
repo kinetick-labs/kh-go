@@ -2,11 +2,11 @@
 // 「原生界面」 line that opens the problems with their paths. Plugins without
 // a native part get nothing.
 
-import 'package:dsh_app/plugins/native/native_platform.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/plugins/native/native_model.dart';
-import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/ui/plugins/native/native_plugin_section.dart';
+import 'package:kh_app/plugins/native/native_platform.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/plugins/native/native_model.dart';
+import 'package:kh_app/plugins/native/native_state.dart';
+import 'package:kh_app/ui/plugins/native/native_plugin_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;

@@ -26,7 +26,7 @@ test(`actual native construction ${mode} reaches actual Owner and Control`, asyn
       loadLinuxInstallationManifest: installation.loadLinuxInstallationManifest,
       createLinuxInstallationOwner(options) { owner = f.createOwner(options); return owner; },
       discardLinuxInstallation: options => installation.discardLinuxInstallation(options, {
-        lockExclusive: process._linkedBinding('dsh_ohos_publication').lockExclusive,
+        lockExclusive: process._linkedBinding('kh_ohos_publication').lockExclusive,
       }),
     };
   } });

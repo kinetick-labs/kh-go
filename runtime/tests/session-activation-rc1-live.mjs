@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 const prefix = resolve(process.env.DSH_PREFIX);
 const dart = resolve(process.env.DART_BIN);
-const sdk = resolve(process.env.DSH_SDK ?? fileURLToPath(new URL('../../packages/dsh_client/', import.meta.url)));
+const sdk = resolve(process.env.DSH_SDK ?? fileURLToPath(new URL('../../packages/kh_client/', import.meta.url)));
 const root = await mkdtemp(join(tmpdir(), 'own-activation-'));
 const home = join(root, 'home'), workspace = join(root, 'workspace');
 await mkdir(home); await mkdir(workspace);

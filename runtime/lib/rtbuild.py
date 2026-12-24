@@ -396,7 +396,7 @@ def patch_names(patches):
     return names
 
 
-def select_dsh_patches(pins, directory, target):
+def select_kh_patches(pins, directory, target):
     """Directories select the target; series orders common, companion, then platform patches."""
     order = patch_names(directory)
     phases = {"": 0, "companion": 1, "ohos": 2}
@@ -410,7 +410,7 @@ def select_dsh_patches(pins, directory, target):
     return names, sorted(order)
 
 
-def dsh_patch_inputs(pins, directory, names, target, version):
+def kh_patch_inputs(pins, directory, names, target, version):
     inputs = {"schema": 1, "target": target, "dshVersion": version, "patches": []}
     for name in names:
         inputs["patches"].append({"name": name,
@@ -433,7 +433,7 @@ def cmd_patch_dsh(args):
     observed hashes for this DSH version (use after reviewing the upstream file and the patch)."""
     pins_path = os.path.join(args.patches, "pins.json")
     pins = json.load(open(pins_path)) if os.path.isfile(pins_path) else {}
-    names, all_names = select_dsh_patches(pins, args.patches, args.target)
+    names, all_names = select_kh_patches(pins, args.patches, args.target)
     print("DSH patch target: %s; selected %d of %d declared patches" % (args.target, len(names), len(all_names)))
     created = set()
     parsed = {name: parse_unified_diff(open(os.path.join(args.patches, name), encoding="utf-8", newline="").read(), created) for name in names}
@@ -452,10 +452,10 @@ def cmd_patch_dsh(args):
     later = {}
     if not args.record:
         for name in names:
-            want = pins["patches"].get(name, {}).get(args.dsh_version)
+            want = pins["patches"].get(name, {}).get(args.kh_version)
             if want is None:
                 sys.exit("patch %s has no pin for DSH %s and target %s: review the upstream files, then record the declared target set" %
-                         (name, args.dsh_version, args.target))
+                         (name, args.kh_version, args.target))
             if sorted(want) != sorted(rel for rel, _ in parsed[name]):
                 sys.exit("%s: diff file paths do not match its version pins" % name)
             for rel, pin in want.items():
@@ -465,7 +465,7 @@ def cmd_patch_dsh(args):
         seen = {}
         for name in reversed(names):
             later[name] = {}
-            for rel, pin in pins["patches"][name][args.dsh_version].items():
+            for rel, pin in pins["patches"][name][args.kh_version].items():
                 seen.setdefault(rel, set()).add(pin["after"])
                 later[name][rel] = set(seen[rel])
         # Inspect all selected inputs before writing any. An OHOS-final hash is
@@ -474,7 +474,7 @@ def cmd_patch_dsh(args):
             actual = hashlib.sha256(read_input(rel)).hexdigest()
             if actual not in states:
                 sys.exit("target %s: %s sha256 %s differs from the vetted DSH %s patch chain" %
-                         (args.target, rel, actual, args.dsh_version))
+                         (args.target, rel, actual, args.kh_version))
     # A reused prefix may already contain an excluded OHOS-only patch on a file
     # untouched by the Android set. Refuse that contamination instead of leaving
     # it silently installed. Common-chain files were checked above.
@@ -482,11 +482,11 @@ def cmd_patch_dsh(args):
     selected_paths = {rel for diff in parsed.values() for rel, _ in diff}
     # The first excluded pin on a path is its original only in that target's
     # application order, which need not be lexicographic for OH overlays.
-    excluded_names, _ = select_dsh_patches(pins, args.patches, "ohos" if args.target == "android" else "android")
+    excluded_names, _ = select_kh_patches(pins, args.patches, "ohos" if args.target == "android" else "android")
     for name in excluded_names:
         if name in names:
             continue
-        for rel, pin in pins["patches"].get(name, {}).get(args.dsh_version, {}).items():
+        for rel, pin in pins["patches"].get(name, {}).get(args.kh_version, {}).items():
             if rel not in selected_paths:
                 excluded_original.setdefault(rel, pin["before"])
     for rel, expected in excluded_original.items():
@@ -497,11 +497,11 @@ def cmd_patch_dsh(args):
     applied = []
     for name in names:
         diff = parsed[name]
-        want = pins["patches"].get(name, {}).get(args.dsh_version)
+        want = pins["patches"].get(name, {}).get(args.kh_version)
         if want is None and not args.record:
             sys.exit("patch %s has no pin for DSH %s: review the upstream files it touches, then run\n"
                      "  python3 -I runtime/lib/rtbuild.py patch-dsh --prefix <dsh-prefix> --dsh-version %s --target %s --record"
-                     % (name, args.dsh_version, args.dsh_version, args.target))
+                     % (name, args.kh_version, args.kh_version, args.target))
         observed = {}
         for rel, hunks in diff:
             path = os.path.join(args.prefix, rel)
@@ -517,7 +517,7 @@ def cmd_patch_dsh(args):
                     continue
                 if before != pin["before"]:
                     sys.exit("%s: %s sha256 %s differs from the vetted DSH %s original %s"
-                             % (name, rel, before, args.dsh_version, pin["before"]))
+                             % (name, rel, before, args.kh_version, pin["before"]))
             out = apply_hunks(raw.decode("utf-8"), hunks, "%s %s" % (name, rel)).encode("utf-8")
             after = hashlib.sha256(out).hexdigest()
             if not args.record and after != pin["after"]:
@@ -533,17 +533,17 @@ def cmd_patch_dsh(args):
             observed[rel] = {"before": before, "after": after}
             print("%s: patched %s (%s -> %s)" % (name, rel, before[:12], after[:12]))
         if args.record:
-            pins["patches"].setdefault(name, {})[args.dsh_version] = observed
+            pins["patches"].setdefault(name, {})[args.kh_version] = observed
         applied.append(name)
     if args.record:
         pins["schema"] = 2
-        pins["targetSets"] = {target: select_dsh_patches(pins, args.patches, target)[0]
+        pins["targetSets"] = {target: select_kh_patches(pins, args.patches, target)[0]
                               for target in ("android", "ohos")}
         with open(pins_path + ".tmp", "w") as f:
             json.dump(pins, f, indent=2, sort_keys=True)
             f.write("\n")
         os.replace(pins_path + ".tmp", pins_path)
-        print("recorded pins for DSH %s in %s" % (args.dsh_version, pins_path))
+        print("recorded pins for DSH %s in %s" % (args.kh_version, pins_path))
     if any(name in applied for name in ("dsh-session-persistence-jsonl.diff",
                                         "companion/dsh-session-persistence-jsonl.diff")):
         # Install the source-owned module with the package that imports its deletion seam.
@@ -558,9 +558,9 @@ def cmd_patch_dsh(args):
         with open(args.out, "w") as f:
             json.dump(applied, f)
     if args.target_report:
-        inputs, input_hash = dsh_patch_inputs(pins, args.patches, names, args.target, args.dsh_version)
+        inputs, input_hash = kh_patch_inputs(pins, args.patches, names, args.target, args.kh_version)
         with open(args.target_report, "w") as f:
-            json.dump({"schema": 1, "target": args.target, "dshVersion": args.dsh_version,
+            json.dump({"schema": 1, "target": args.target, "dshVersion": args.kh_version,
                        "selected": names, "excluded": sorted(set(all_names) - set(names)),
                        "inputSha256": input_hash, "inputs": inputs}, f, indent=2)
             f.write("\n")
@@ -912,7 +912,7 @@ TELEMETRY_PACKAGES = {
 }
 
 
-def dsh_drop_reason(rel, abi, prune_dev):
+def kh_drop_reason(rel, abi, prune_dev):
     parts = rel.split("/")
     if parts[0] == "node_modules" and len(parts) > 2 and parts[1] in ("@deepseek-ai", "@kinetick-labs", "@earendil-works"):
         name = parts[2]
@@ -1022,7 +1022,7 @@ def pnpm_drop_reason(rel, abi, prune_dev):
     for i in range(len(parts) - 1):
         if parts[i] == "@reflink" and parts[i + 1].startswith("reflink-") and not parts[i + 1].startswith("reflink-linux-"):
             return "foreign-binary"
-    return dsh_drop_reason(rel, abi, prune_dev)
+    return kh_drop_reason(rel, abi, prune_dev)
 
 
 PY_DROP_DIRS = ("test", "idlelib", "tkinter", "turtledemo", "lib2to3/tests")
@@ -1703,7 +1703,7 @@ def cmd_assemble(args):
                 mode = 0o755 if st.st_mode & 0o111 else 0o644
                 entries[dest] = Entry("file", mode, path=full, data=data, origin=origin)
 
-    add_tree(args.kh_prefix, "opt/kh", "kh", dsh_drop_reason)
+    add_tree(args.kh_prefix, "opt/kh", "kh", kh_drop_reason)
     if args.pnpm_prefix:
         add_tree(os.path.join(args.pnpm_prefix, "node_modules", "pnpm"), "usr/local/lib/node_modules/pnpm",
                  "pnpm", pnpm_drop_reason)
@@ -2023,7 +2023,7 @@ def main():
 
     p = sub.add_parser("patch-dsh")
     p.add_argument("--prefix", required=True, help="deployed KH package root containing lib/bin.js")
-    p.add_argument("--dsh-version", required=True)
+    p.add_argument("--dsh-version", dest="kh_version", required=True)
     p.add_argument("--target", choices=["android", "ohos"], required=True,
                    help="required target patch set; no default (also required with --record)")
     p.add_argument("--patches", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "patches"))

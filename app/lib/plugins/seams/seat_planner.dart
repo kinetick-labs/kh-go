@@ -2,11 +2,11 @@
 // each third-party occupant of a seat gets one presentation, native adapter
 // first, web island second, "open in DSH Web" last.
 
-import 'package:dsh_client/dsh_client.dart' show ClientInventoryTier;
+import 'package:kh_client/kh_client.dart' show ClientInventoryTier;
 import 'package:flutter/widgets.dart';
 
 import 'adapters/cordis_adapter.dart';
-import 'adapters/dsh_ui_panel_adapter.dart';
+import 'adapters/kh_ui_panel_adapter.dart';
 import 'adapters/pet_adapter.dart';
 import 'adapters/schema_config_adapter.dart';
 import 'seat_inventory.dart';

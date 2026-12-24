@@ -17,7 +17,7 @@ for (const name of ['tree', 'prefix', 'linked', 'native-library-dir', 'out', 'ba
 const tree = resolve(values.tree), out = resolve(values.out), prefix = resolve(values.prefix);
 const here = fileURLToPath(new URL('.', import.meta.url));
 const linked = resolve(values.linked), nativeLibraries = resolve(values['native-library-dir']), profile = resolve(values['base-profile']);
-const addons = ['libdsh_require_builtin.so', 'libdsh_flock.so'].map(name => join(nativeLibraries, name));
+const addons = ['libkh_require_builtin.so', 'libkh_flock.so'].map(name => join(nativeLibraries, name));
 const entry = join(prefix, 'node_modules/@deepseek-ai/dsh/lib/bin.js');
 await mkdir(out, { recursive: false });
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');

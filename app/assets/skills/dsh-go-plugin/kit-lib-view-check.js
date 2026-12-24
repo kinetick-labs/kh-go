@@ -1,5 +1,5 @@
-// Twin of the app's plugin-view parser (app/lib/ui/chat/dsh_ui/: dsh_ui_model.dart,
-// dsh_ui_plugin_model.dart, dsh_ui_bind.dart — parseDshUiPluginUncached): the same
+// Twin of the app's plugin-view parser (app/lib/ui/chat/kh_ui/: kh_ui_model.dart,
+// kh_ui_plugin_model.dart, kh_ui_bind.dart — parseDshUiPluginUncached): the same
 // lenient rules, the same paths (`view.children[2].items[0].action`) and the same
 // words (lib/messages.json is copied from the app's ARB files). When the app's
 // parser changes, change this file the same way; test/parity/ holds the shared
@@ -113,7 +113,7 @@ function messages(lang) {
   }
 }
 
-// ── bindings (dsh_ui_bind.dart) ───────────────────────────────────────────
+// ── bindings (kh_ui_bind.dart) ───────────────────────────────────────────
 
 /** A binding that found nothing. */
 const MISSING = Object.freeze({ missing: true })
@@ -301,7 +301,7 @@ class Ctx {
   }
 }
 
-/** A value quoted in a problem: short JSON, never throws (dsh_ui_model.dart `_show`). */
+/** A value quoted in a problem: short JSON, never throws (kh_ui_model.dart `_show`). */
 function show(value) {
   if (isMissing(value)) return MISSING_TEXT
   if (isMap(value)) return '{…}'

@@ -13,12 +13,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:dsh_app/desktop/ui/pair_card.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/common/side_insets.dart';
-import 'package:dsh_app/ui/shell/home_shell.dart';
-import 'package:dsh_app/ui/theme/theme.dart';
+import 'package:kh_app/desktop/ui/pair_card.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/ui/chat/chat_screen.dart';
+import 'package:kh_app/ui/common/side_insets.dart';
+import 'package:kh_app/ui/shell/home_shell.dart';
+import 'package:kh_app/ui/theme/theme.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

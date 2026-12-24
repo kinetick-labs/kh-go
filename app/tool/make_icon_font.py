@@ -25,7 +25,7 @@ smaller. The em box is the icon box (ascent = em, descent = 0, as in MaterialIco
 
 Writes
     assets/fonts/DshIcons.ttf          the font
-    lib/ui/theme/dsh_glyphs.dart       one const IconData per glyph
+    lib/ui/theme/kh_glyphs.dart       one const IconData per glyph
     tool/icons/codepoints.json         name -> code point; a glyph keeps its code point
                                        across runs, new names take the next free one
 """
@@ -51,7 +51,7 @@ VENDOR = os.path.join(ICONS, 'phosphor')
 CODEPOINTS = os.path.join(ICONS, 'codepoints.json')
 TOKENS = os.path.join(APP, 'lib', 'ui', 'theme', 'app_icons.dart')
 OUT_FONT = os.path.join(APP, 'assets', 'fonts', 'DshIcons.ttf')
-OUT_DART = os.path.join(APP, 'lib', 'ui', 'theme', 'dsh_glyphs.dart')
+OUT_DART = os.path.join(APP, 'lib', 'ui', 'theme', 'kh_glyphs.dart')
 
 FAMILY = 'DshIcons'
 PHOSPHOR_VERSION = '2.1.1'

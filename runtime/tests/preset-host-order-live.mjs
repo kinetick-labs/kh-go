@@ -43,7 +43,7 @@ child.stdout.on('data', receive); child.stderr.on('data', receive);
 const watchdog = setTimeout(() => child.kill('SIGKILL'), 45000);
 try {
   const launch = await Promise.race([ready.promise, exited.then(() => { throw Error('Own Host exited before ready'); })]);
-  const test = spawn(dart, ['--packages='+resolve(process.env.DSH_PACKAGE_CONFIG ?? join(source, 'packages/dsh_client/.dart_tool/package_config.json')), join(source, 'packages/dsh_client/tool/preset_host_order_live.dart')], { cwd: root, env: { ...env, OWN_LAUNCH: launch, CI: 'true' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const test = spawn(dart, ['--packages='+resolve(process.env.DSH_PACKAGE_CONFIG ?? join(source, 'packages/kh_client/.dart_tool/package_config.json')), join(source, 'packages/kh_client/tool/preset_host_order_live.dart')], { cwd: root, env: { ...env, OWN_LAUNCH: launch, CI: 'true' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   test.stdout.on('data', c => output += c); test.stderr.on('data', c => output += c);
   const [code] = await once(test, 'close');

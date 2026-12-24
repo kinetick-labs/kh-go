@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/l10n/l10n.dart';
-import 'package:dsh_app/state/android_features.dart';
-import 'package:dsh_app/state/update_state.dart';
-import 'package:dsh_app/ui/update/update_sheet.dart';
-import 'package:dsh_app/update/release.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/version.dart';
-import 'package:dsh_app/update/windows_installer.dart';
+import 'package:kh_app/l10n/l10n.dart';
+import 'package:kh_app/state/android_features.dart';
+import 'package:kh_app/state/update_state.dart';
+import 'package:kh_app/ui/update/update_sheet.dart';
+import 'package:kh_app/update/release.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/version.dart';
+import 'package:kh_app/update/windows_installer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -31,7 +31,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    dir = await Directory.systemTemp.createTemp('dsh_win_update_');
+    dir = await Directory.systemTemp.createTemp('kh_win_update_');
     http = FakeHttp();
     now = DateTime(2026, 12, 19, 10);
   });
@@ -148,7 +148,7 @@ void main() {
           'getDesktopInstallInfo' => {
             'installed': true,
             'installDir': r'C:\Users\Tester\AppData\Local\Programs\KH Go',
-            'exePath': r'C:\Users\Tester\AppData\Local\Programs\KH Go\dsh_go.exe',
+            'exePath': r'C:\Users\Tester\AppData\Local\Programs\KH Go\kh_go.exe',
             'freeBytes': 10 * 1024 * 1024 * 1024,
           },
           'launchDesktopInstaller' => true,

@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:dsh_app/update/downloader.dart';
-import 'package:dsh_app/update/update_config.dart';
-import 'package:dsh_app/update/update_http.dart';
+import 'package:kh_app/update/downloader.dart';
+import 'package:kh_app/update/update_config.dart';
+import 'package:kh_app/update/update_http.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _bytes = List<int>.generate(64, (i) => (i * 23) & 255);
@@ -28,7 +28,7 @@ class _Clients extends HttpOverrides {
 }
 
 Future<void> _checkRange(String start, {required bool fallback}) async {
-  final directory = await Directory.systemTemp.createTemp('dsh_range_number_');
+  final directory = await Directory.systemTemp.createTemp('kh_range_number_');
   final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   final clients = _Clients();
   final requests = <(String, String?)>[];

@@ -1,7 +1,7 @@
 // Where a session's tools run (DSH 0.3 `dsh-exec-host`): this Host, or a
 // registered execution host over SSH and a folder on it.
 
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'connection_state.dart' show activeConnectionProvider;

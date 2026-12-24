@@ -463,7 +463,7 @@ def _extract_comments(path: Path, text: str) -> list[tuple[int, str]]:
 def _resolve_doc_ref(repo_root: Path, source_file: Path, doc_rel: str) -> bool:
     if (repo_root / doc_rel).is_file():
         return True
-    # Allow subpackage-relative docs/ (e.g. packages/dsh_tavern/docs/SPRESET-HOST.md).
+    # Allow subpackage-relative docs/ (e.g. packages/kh_tavern/docs/SPRESET-HOST.md).
     cur = source_file.parent
     root_resolved = repo_root.resolve()
     while True:

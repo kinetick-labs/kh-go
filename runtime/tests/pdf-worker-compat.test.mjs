@@ -44,13 +44,13 @@ function pdfTest(id, name, body) {
 function workerSource() {
   const source = readFileSync(join(prefix,
     'node_modules/@deepseek-ai/dsh-client-ui-sidebar-documentpreview/lib/client.pdf.js'), 'utf8');
-  const start = source.indexOf('var _dsh_pdf_worker_default=');
+  const start = source.indexOf('var _kh_pdf_worker_default=');
   assert(start >= 0);
-  assert.equal(source.lastIndexOf('var _dsh_pdf_worker_default='), start);
+  assert.equal(source.lastIndexOf('var _kh_pdf_worker_default='), start);
   const end = source.indexOf(';function createPdfBinaryDataFactory', start);
   assert(end > start);
   const declaration = source.slice(start, end + 1);
-  const raw = vm.runInNewContext(declaration + '\n_dsh_pdf_worker_default', {}, { timeout: 3000 });
+  const raw = vm.runInNewContext(declaration + '\n_kh_pdf_worker_default', {}, { timeout: 3000 });
   assert.equal(hash(raw), '8ab0e5e30031b4a06ecfddd5ae9562f0227f830ee7ec9ed1a968b134243d2386');
   // Execute the actual factory-tail reassignment as well as the original raw
   // declaration. Extracting only the literal would silently miss the patch.
@@ -62,9 +62,9 @@ function workerSource() {
     const exported = source.indexOf('exports.PdfBody=PdfBody;return module.exports', added);
     assert(exported > added && added > end);
     tail = source.slice(added, exported);
-    assert(tail.trimEnd().endsWith(' + _dsh_pdf_worker_default;'));
+    assert(tail.trimEnd().endsWith(' + _kh_pdf_worker_default;'));
   }
-  const result = vm.runInNewContext(declaration + tail + '\n_dsh_pdf_worker_default', {}, { timeout: 3000 });
+  const result = vm.runInNewContext(declaration + tail + '\n_kh_pdf_worker_default', {}, { timeout: 3000 });
   assert(result.endsWith(raw), 'complete original Worker body remains intact');
   return result;
 }

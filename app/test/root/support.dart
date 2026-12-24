@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:dsh_app/root/root_channel.dart';
+import 'package:kh_app/root/root_channel.dart';
 import 'package:flutter/services.dart';
 
 /// A `status()` map as `RootController.kt` builds it.

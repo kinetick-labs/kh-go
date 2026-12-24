@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:dsh_app/ui/plugins/canvas/canvas_host.dart';
-import 'package:dsh_app/ui/plugins/islands/island_platform.dart';
+import 'package:kh_app/ui/plugins/canvas/canvas_host.dart';
+import 'package:kh_app/ui/plugins/islands/island_platform.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _TestIslandPlatform extends IslandPlatform {

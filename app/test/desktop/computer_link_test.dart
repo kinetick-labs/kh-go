@@ -4,11 +4,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/remote/computer/computer_link.dart';
-import 'package:dsh_app/remote/computer/computer_road.dart';
-import 'package:dsh_app/remote/link_status.dart';
-import 'package:dsh_client/dsh_client.dart';
-import 'package:dsh_remote/dsh_remote.dart' show GatewayException;
+import 'package:kh_app/remote/computer/computer_link.dart';
+import 'package:kh_app/remote/computer/computer_road.dart';
+import 'package:kh_app/remote/link_status.dart';
+import 'package:kh_client/kh_client.dart';
+import 'package:kh_remote/kh_remote.dart' show GatewayException;
 import 'package:flutter_test/flutter_test.dart';
 
 /// The routes of a computer's host that the link uses.

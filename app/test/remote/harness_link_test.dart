@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/remote/harness/harness_link.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/remote/harness/harness_link.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _KhCarrier extends DshCarrier {

@@ -1,12 +1,12 @@
 // The Timeline sheet: the chronicle tab (时间脉络) after DSH-better-sidebar,
 // cards that open in place, and the task and report pages inside the sheet.
 
-import 'package:dsh_app/state/session_detail_state.dart';
-import 'package:dsh_app/state/timeline_actions.dart';
-import 'package:dsh_app/state/timeline_state.dart';
-import 'package:dsh_app/ui/chat/dock/timeline_sheet.dart';
-import 'package:dsh_app/ui/common/sheet_title_bar.dart';
-import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:kh_app/state/session_detail_state.dart';
+import 'package:kh_app/state/timeline_actions.dart';
+import 'package:kh_app/state/timeline_state.dart';
+import 'package:kh_app/ui/chat/dock/timeline_sheet.dart';
+import 'package:kh_app/ui/common/sheet_title_bar.dart';
+import 'package:kh_app/ui/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -174,7 +174,7 @@
  static _Thread_local int embed_input_failed;
  static _Thread_local int embed_controlled;
 +static _Thread_local int embed_wake_fd = -1;
-+_Thread_local int dsh_temu_wait_error;
++_Thread_local int kh_temu_wait_error;
 +/* Representation bound for the existing int microsecond CPU interface,
 +   not a timeout policy or a wall-clock scheduling guarantee. */
 +#define EMBED_EVENT_MAX_MS (INT_MAX / 1000)
@@ -194,14 +194,14 @@
 +    count = recv(embed_wake_fd, &byte, 1, MSG_PEEK | MSG_DONTWAIT);
 +    error = errno;
 +    if (count < 0 && error != EINTR && error != EAGAIN && error != EWOULDBLOCK) {
-+        dsh_temu_wait_error = error;
++        kh_temu_wait_error = error;
 +        return 1;
 +    }
 +    /* The owner publishes stop before shutdown. Recheck across the syscall. */
 +    if (embed_stopping()) return 1;
 +    if (count < 0 && (error == EINTR || error == EAGAIN || error == EWOULDBLOCK))
 +        return 0;
-+    dsh_temu_wait_error = count < 0 ? error : EPROTO;
++    kh_temu_wait_error = count < 0 ? error : EPROTO;
 +    return 1;
 +}
  #endif
@@ -217,7 +217,7 @@
 +                { embed_wake_fd, POLLIN, 0 }
 +            };
              if (embed_stopping()) return;
-+            if (embed_wake_fd >= 0 && dsh_temu_wait_error) return;
++            if (embed_wake_fd >= 0 && kh_temu_wait_error) return;
              /* Per-call nonblocking/no-SIGPIPE: never modify the caller's OFD
                 flags or install a process-global signal handler. */
              k = send(embed_out_fd, buf, len, MSG_DONTWAIT | MSG_NOSIGNAL);
@@ -229,11 +229,11 @@
 +                int wait_error = errno;
 +                if (embed_wake_fd >= 0) {
 +                    if (ready < 0 && wait_error != EINTR) {
-+                        dsh_temu_wait_error = wait_error;
++                        kh_temu_wait_error = wait_error;
 +                        return;
 +                    }
 +                    if (ready > 0 && (pfd[1].revents & POLLNVAL)) {
-+                        dsh_temu_wait_error = EBADF;
++                        kh_temu_wait_error = EBADF;
 +                        return;
 +                    }
 +                    if (embed_stopping()) return;
@@ -252,7 +252,7 @@
 -        delay = MAX_SLEEP_TIME;
 -    else
 -#endif
-+    if (embed_wake_fd >= 0 && (embed_stopping() || dsh_temu_wait_error))
++    if (embed_wake_fd >= 0 && (embed_stopping() || kh_temu_wait_error))
 +        return;
 +    if (m->vmc == &riscv_machine_class) {
 +        delay = embed_wake_fd >= 0 ? EMBED_EVENT_MAX_MS : MAX_SLEEP_TIME;
@@ -297,7 +297,7 @@
 +        int delay_us;
 +        /* One fresh sample, after every fd/device fill, for both domains. */
 +        if (clock_gettime(CLOCK_MONOTONIC, &host_now) < 0) {
-+            dsh_temu_wait_error = errno;
++            kh_temu_wait_error = errno;
 +            return;
 +        }
 +        delay = max_int(0, min_int(delay, EMBED_EVENT_MAX_MS));
@@ -322,7 +322,7 @@
 +    if (embed_wake_fd >= 0) {
 +        int wait_error = errno;
 +        if (ret < 0 && wait_error != EINTR) {
-+            dsh_temu_wait_error = wait_error;
++            kh_temu_wait_error = wait_error;
 +            return;
 +        }
 +        if (embed_stopping()) return;
@@ -338,7 +338,7 @@
      if (initialized)
          initialized(opaque);
 -    while (!s->embed_poweroff && !embed_stopping() && !embed_output_failed && !embed_input_failed)
-+    while (!s->embed_poweroff && !embed_stopping() && !embed_output_failed && !embed_input_failed && !dsh_temu_wait_error)
++    while (!s->embed_poweroff && !embed_stopping() && !embed_output_failed && !embed_input_failed && !kh_temu_wait_error)
          virt_machine_run(s);
      /* CPU dispatch ended; device teardown is not implemented. Keep the owner
         quarantined, never classify this as a reusable successful shutdown. */
@@ -346,7 +346,7 @@
                  failed = 1;
          if (failed) return -8; /* drive retirement failed; owner quarantined */
      }
-+    if (dsh_temu_wait_error) return TEMU_EMBED_WAIT_UNRELEASED;
++    if (kh_temu_wait_error) return TEMU_EMBED_WAIT_UNRELEASED;
      if (embed_output_failed) return TEMU_EMBED_OUTPUT_UNRELEASED;
      if (embed_input_failed) return TEMU_EMBED_INPUT_UNRELEASED;
      if (s->embed_poweroff) return TEMU_EMBED_STOPPED_UNRELEASED;
@@ -364,7 +364,7 @@
      int type;
      socklen_t size = sizeof(type);
      int result;
-+    dsh_temu_wait_error = 0;
++    kh_temu_wait_error = 0;
      if (!stop || in_fd < 0 || in_fd >= FD_SETSIZE ||
          getsockopt(in_fd, SOL_SOCKET, SO_TYPE, &type, &size) < 0 ||
          type != SOCK_STREAM || getsockopt(out_fd, SOL_SOCKET, SO_TYPE, &type, &size) < 0 ||
@@ -378,12 +378,12 @@
      embed_output_failed = 0;
 @@ -1151,6 +1244,7 @@
      }
-     dsh_temu_fatal_active = 0;
+     kh_temu_fatal_active = 0;
      embed_controlled = 0;
 +    embed_wake_fd = -1;
      embed_should_stop = NULL;
      embed_control_opaque = NULL;
-     if (!dsh_temu_fatal_reason &&
+     if (!kh_temu_fatal_reason &&
 @@ -1159,6 +1253,32 @@
      return result;
  }
@@ -402,7 +402,7 @@
 +    int type;
 +    struct sockaddr_storage peer;
 +    socklen_t type_size = sizeof(type), peer_size = sizeof(peer);
-+    dsh_temu_wait_error = 0;
++    kh_temu_wait_error = 0;
 +    if (wake_read_fd < 0 || wake_read_fd >= FD_SETSIZE ||
 +        wake_read_fd == in_fd || wake_read_fd == out_fd ||
 +        getsockopt(wake_read_fd, SOL_SOCKET, SO_TYPE, &type, &type_size) < 0 ||
@@ -451,5 +451,5 @@
 +/* Machine-thread detail, reset on entry. Read on that same thread after return
 + * and publish only after real join. EPROTO denotes unexpected wake data/EOF
 + * without stop; actual syscall failures retain errno. This is not close debt. */
-+extern _Thread_local int dsh_temu_wait_error;
++extern _Thread_local int kh_temu_wait_error;
  #endif

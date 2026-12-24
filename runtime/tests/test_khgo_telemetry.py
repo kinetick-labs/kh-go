@@ -53,7 +53,7 @@ def test_no_app_usage_feature_or_native_channel():
     assert not (ROOT / "app" / "test" / "usage").exists()
     assert not (ROOT / "app" / "ios" / "Runner" / "UsageChannel.swift").exists()
     assert not (ROOT / "app" / "ohos" / "entry" / "src" / "main" / "ets" / "plugins" / "UsagePlugin.ets").exists()
-    assert not (ROOT / "app" / "android" / "app" / "src" / "main" / "kotlin" / "io" / "github" / "ccch1mneyyy" / "dsh_app" / "usage").exists()
+    assert not (ROOT / "app" / "android" / "app" / "src" / "main" / "kotlin" / "io" / "github" / "ccch1mneyyy" / "kh_app" / "usage").exists()
     for path in iter_text(ROOT / "app" / "lib"):
         text = path.read_text(encoding="utf-8", errors="ignore")
         assert "usage_stats" not in text and not re.search(r"\bUsageStats\b", text) and "dsh/usage" not in text, path
@@ -89,11 +89,11 @@ def test_runtime_drops_any_telemetry_package():
         for prefix in ("dsh-", "kh-"):
             for name in sorted(rtbuild.TELEMETRY_PACKAGES):
                 rel = f"node_modules/{scope}/{prefix}{name}/lib/index.js"
-                assert rtbuild.dsh_drop_reason(rel, "arm64-v8a", True) == "telemetry-package", rel
-    assert rtbuild.dsh_drop_reason("node_modules/@kinetick-labs/kh-session/package.json", "arm64-v8a", True) != "telemetry-package"
-    assert rtbuild.dsh_drop_reason("node_modules/@earendil-works/pi-telemetry/package.json", "arm64-v8a", True) == "telemetry-package"
-    assert rtbuild.dsh_drop_reason("node_modules/@earendil-works/pi-ai/dist/telemetry.js", "arm64-v8a", True) == "telemetry-package"
-    assert rtbuild.dsh_drop_reason("node_modules/@earendil-works/pi-ai/dist/index.js", "arm64-v8a", True) != "telemetry-package"
+                assert rtbuild.kh_drop_reason(rel, "arm64-v8a", True) == "telemetry-package", rel
+    assert rtbuild.kh_drop_reason("node_modules/@kinetick-labs/kh-session/package.json", "arm64-v8a", True) != "telemetry-package"
+    assert rtbuild.kh_drop_reason("node_modules/@earendil-works/pi-telemetry/package.json", "arm64-v8a", True) == "telemetry-package"
+    assert rtbuild.kh_drop_reason("node_modules/@earendil-works/pi-ai/dist/telemetry.js", "arm64-v8a", True) == "telemetry-package"
+    assert rtbuild.kh_drop_reason("node_modules/@earendil-works/pi-ai/dist/index.js", "arm64-v8a", True) != "telemetry-package"
 
 
 def test_packaged_runtime_has_no_telemetry_plugins():

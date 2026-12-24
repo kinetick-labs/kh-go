@@ -40,7 +40,7 @@ WizardStyle=modern dynamic
 WizardImageFile={#ArtDir}\wizard-banner.bmp,{#ArtDir}\wizard-banner-200.bmp
 WizardSmallImageFile={#ArtDir}\wizard-small.bmp,{#ArtDir}\wizard-small-200.bmp
 SetupIconFile=..\..\app\windows\runner\resources\app_icon.ico
-UninstallDisplayIcon={app}\dsh_go.exe
+UninstallDisplayIcon={app}\kh_go.exe
 UninstallDisplayName=DSH Go
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputBaseFilename}
@@ -48,7 +48,7 @@ CloseApplications=yes
 RestartApplications=yes
 ; Only filter the GUI binary; StopBundledHost shuts down <app>\data\node\node.exe by exact path
 ; so Restart Manager never flags unrelated node.exe processes.
-CloseApplicationsFilter=dsh_go.exe
+CloseApplicationsFilter=kh_go.exe
 ShowLanguageDialog=auto
 UsePreviousLanguage=yes
 UsePreviousAppDir=yes
@@ -91,15 +91,15 @@ Name: "autostart"; Description: "{cm:TaskAutoStart}"; GroupDescription: "{cm:Add
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\DSH Go"; Filename: "{app}\dsh_go.exe"
-Name: "{autodesktop}\DSH Go"; Filename: "{app}\dsh_go.exe"; Tasks: desktopicon
+Name: "{autoprograms}\DSH Go"; Filename: "{app}\kh_go.exe"
+Name: "{autodesktop}\DSH Go"; Filename: "{app}\kh_go.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DSHGo"; ValueData: """{app}\dsh_go.exe"" --minimized"; Tasks: autostart; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DSHGo"; ValueData: """{app}\kh_go.exe"" --minimized"; Tasks: autostart; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\dsh_go.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\dsh_go.exe"; Flags: nowait skipifnotsilent; Check: WantsSilentRelaunch
+Filename: "{app}\kh_go.exe"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\kh_go.exe"; Flags: nowait skipifnotsilent; Check: WantsSilentRelaunch
 
 [Code]
 const
@@ -230,7 +230,7 @@ begin
 
     // Clean up HKCU Run entry even if auto-start was enabled inside the app
     // rather than via Setup's task, only when it points at this install.
-    AppExe := Lowercase(ExpandConstant('{app}\dsh_go.exe'));
+    AppExe := Lowercase(ExpandConstant('{app}\kh_go.exe'));
     if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'DSHGo', RunValue) then
     begin
       if (Pos('"' + AppExe + '"', Lowercase(RunValue)) = 1) or (Lowercase(RunValue) = AppExe) then

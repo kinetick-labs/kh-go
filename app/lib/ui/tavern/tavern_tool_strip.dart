@@ -1,7 +1,7 @@
 // Under a reply: what its turn did with tools — the dice the model rolled, as
 // the engine adopted them, and what it proposed to remember, with 记住 / 不用 while that can still be decided.
 
-import 'package:dsh_tavern/dsh_tavern.dart';
+import 'package:kh_tavern/kh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

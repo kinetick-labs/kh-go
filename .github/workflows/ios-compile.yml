@@ -82,7 +82,7 @@ jobs:
           xcrun swiftc -swift-version 5 -typecheck -D DSH_PHONE_SELF_RUNNER \
             -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
             -target arm64-apple-ios17.0-simulator \
-            -import-objc-header tooling/ios/phone-self-runner/include/dsh_phone_self_runner.h \
+            -import-objc-header tooling/ios/phone-self-runner/include/kh_phone_self_runner.h \
             app/ios/PhoneRunner/PhoneRunnerBootstrap.swift app/ios/Runner/IOSPhoneSelfRunner.swift \
             app/ios/Runner/IOSPhonePairingStore.swift app/ios/Runner/IOSPhoneDDI.swift \
             app/ios/Runner/IOSPhoneCoreDevice.swift app/ios/Runner/IOSPhoneScreen.swift \

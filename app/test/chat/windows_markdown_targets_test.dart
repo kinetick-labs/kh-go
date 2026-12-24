@@ -1,5 +1,5 @@
-import 'package:dsh_app/ui/chat/render/markdown_body.dart';
-import 'package:dsh_app/ui/chat/render/markdown_prepare.dart';
+import 'package:kh_app/ui/chat/render/markdown_body.dart';
+import 'package:kh_app/ui/chat/render/markdown_prepare.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gpt_markdown/plusparse/plusparse.dart';
 

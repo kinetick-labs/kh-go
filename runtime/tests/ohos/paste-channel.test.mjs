@@ -47,10 +47,10 @@ test('request opens security UI but never reads before actual success callback',
  const f=fixture(),r=f.call();await flush();assert.equal(f.prompts.length,1);assert.deepEqual(f.reads,[]);
  f.prompts[0].click(true);assert.deepEqual(f.reads,['getData']);assert.deepEqual(await r.result,{status:'text',text:'中文🔐\nsecret+/%'});await flush();assert.equal(f.prompts[0].closed,true);assert.equal(r.count(),1);
 });
-test('authorization denied never reads and produces native feedback',async()=>{const f=fixture(),r=f.call();await flush();f.prompts[0].click(false);assert.deepEqual(await r.result,{status:'denied'});assert.deepEqual(f.reads,[]);assert.deepEqual(f.prompts[0].feedbacks,['app.string.dsh_paste_denied']);});
-test('empty clipboard is explicit with visible native feedback',async()=>{const f=fixture({read:async()=>''}),r=f.call();await flush();f.prompts[0].click(true);assert.deepEqual(await r.result,{status:'empty'});assert.deepEqual(f.prompts[0].feedbacks,['app.string.dsh_paste_empty']);});
+test('authorization denied never reads and produces native feedback',async()=>{const f=fixture(),r=f.call();await flush();f.prompts[0].click(false);assert.deepEqual(await r.result,{status:'denied'});assert.deepEqual(f.reads,[]);assert.deepEqual(f.prompts[0].feedbacks,['app.string.kh_paste_denied']);});
+test('empty clipboard is explicit with visible native feedback',async()=>{const f=fixture({read:async()=>''}),r=f.call();await flush();f.prompts[0].click(true);assert.deepEqual(await r.result,{status:'empty'});assert.deepEqual(f.prompts[0].feedbacks,['app.string.kh_paste_empty']);});
 test('permission and concurrent-read errors do not expose exception contents or retry',async()=>{
- for(const code of [201,27787277]){const f=fixture({read:async()=>{throw Object.assign(Error('private clipboard'),{code});}}),r=f.call();await flush();f.prompts[0].click(true);assert.deepEqual(await r.result,{status:'readFailed'});assert.equal(f.reads.length,1);assert.deepEqual(f.prompts[0].feedbacks,['app.string.dsh_paste_failed']);}
+ for(const code of [201,27787277]){const f=fixture({read:async()=>{throw Object.assign(Error('private clipboard'),{code});}}),r=f.call();await flush();f.prompts[0].click(true);assert.deepEqual(await r.result,{status:'readFailed'});assert.equal(f.reads.length,1);assert.deepEqual(f.prompts[0].feedbacks,['app.string.kh_paste_failed']);}
 });
 test('a toast that went up is reported, so the Dart side does not say it again',async()=>{
  const f=fixture({shown:true}),r=f.call();await flush();f.prompts[0].click(false);assert.deepEqual(await r.result,{status:'denied',shown:true});

@@ -46,11 +46,11 @@ class AdmissionTests(unittest.TestCase):
         self.config = json.loads((ROOT / 'runtime/ohos/package/composition.json').read_text())
         self.version = self.config['dshVersion']
         self.package = 'node_modules/@deepseek-ai/dsh-attachment-local'
-        dsh_package = 'node_modules/@deepseek-ai/dsh'
+        kh_package = 'node_modules/@deepseek-ai/dsh'
         self.runtime = self.package + '/lib/index.js'
         self.omitted = [self.package + '/lib/' + name for name in
                         ('index.d.ts', 'index.d.cts', 'index.d.mts', 'index.js.map')]
-        for path in (self.package, dsh_package):
+        for path in (self.package, kh_package):
             manifest = {'name': path.removeprefix('node_modules/'), 'version': self.version}
             put(self.prepared / path / 'package.json', json.dumps(manifest).encode())
         pins = {}
@@ -75,7 +75,7 @@ class AdmissionTests(unittest.TestCase):
             json.dumps({'cases': [{'name': 'opaque-jpeg'}, {'name': 'transparent-png'}]}).encode())
         self.composed = composer.Composer(self.payload)
         self.composed.dependencies(self.prepared, 'explicit admission fixture', '',
-                                   [{'path': self.package}, {'path': dsh_package}], {})
+                                   [{'path': self.package}, {'path': kh_package}], {})
         self.composed.add(self.source / runtime_mapping['source'], self.source,
                           'explicit runtime fixture', runtime_mapping['payload'])
         self.manifest = self.payload.parent / 'manifest.json'

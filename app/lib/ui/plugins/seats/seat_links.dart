@@ -2,7 +2,7 @@
 // §2): where an occupant lands in DSH Web, what it is called, and the entry a
 // seat draws for it when it can't be a native form or an island in place.
 
-import 'package:dsh_client/dsh_client.dart' show PluginBundle;
+import 'package:kh_client/kh_client.dart' show PluginBundle;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +14,7 @@ import '../../common/list_page_row.dart';
 import '../../engine_settings/engine_settings_page.dart' show namespaceTitle;
 import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
 import '../../theme/app_icons.dart';
-import '../../web/dsh_web_launcher.dart';
+import '../../web/kh_web_launcher.dart';
 import '../../web/web_target.dart';
 import 'plugin_seat_page.dart';
 import 'seat_island.dart' show seatIslandLabels;
@@ -69,7 +69,7 @@ String seatConfigTitle(SlotOccupant o, {PluginBundle? bundle}) {
   return bundle?.rows.where((r) => r.rowId == row).firstOrNull?.meta?.title?.resolve() ?? appL10n.commonSettings;
 }
 
-/// Where [o] lands in DSH Web. The open bridge (`assets/web/dsh_web_open.js`)
+/// Where [o] lands in DSH Web. The open bridge (`assets/web/kh_web_open.js`)
 /// opens a settings section by its registered names (not its bundle title).
 /// Third-party panels and tabs still land one step short.
 DshWebTarget seatWebTarget(SlotOccupant o, {String? sessionId, PluginBundle? bundle, List<String> labels = const []}) {

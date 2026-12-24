@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dsh_app/remote/ssh/local_forward.dart';
+import 'package:kh_app/remote/ssh/local_forward.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/fake_ssh.dart';

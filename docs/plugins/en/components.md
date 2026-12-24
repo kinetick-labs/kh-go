@@ -21,7 +21,7 @@ Set `v: 2` at the root for semantic font sizes, weights, rich spans and readable
 
 | Light | Dark |
 |---|---|
-| ![text, steps, callout, compare (light)](../../../app/test/chat/dsh_ui/goldens/dsh_ui_content_light.png) | ![text, steps, callout, compare (dark)](../../../app/test/chat/dsh_ui/goldens/dsh_ui_content_dark.png) |
+| ![text, steps, callout, compare (light)](../../../app/test/chat/kh_ui/goldens/kh_ui_content_light.png) | ![text, steps, callout, compare (dark)](../../../app/test/chat/kh_ui/goldens/kh_ui_content_dark.png) |
 
 ## Numbers and charts
 
@@ -33,7 +33,7 @@ Set `v: 2` at the root for semantic font sizes, weights, rich spans and readable
 
 | Light | Dark |
 |---|---|
-| ![metric, chart (light)](../../../app/test/chat/dsh_ui/goldens/dsh_ui_display_light.png) | ![metric, chart (dark)](../../../app/test/chat/dsh_ui/goldens/dsh_ui_display_dark.png) |
+| ![metric, chart (light)](../../../app/test/chat/kh_ui/goldens/kh_ui_display_light.png) | ![metric, chart (dark)](../../../app/test/chat/kh_ui/goldens/kh_ui_display_dark.png) |
 
 ## The six plugin-only components
 

@@ -1,4 +1,4 @@
-// Runs assets/web/dsh_web_phone.js against a model of the official frame (node,
+// Runs assets/web/kh_web_phone.js against a model of the official frame (node,
 // no DOM library) and prints what the app's menu button does to it, as JSON.
 // Used by test/web/web_phone_layout_test.dart. The selectors are the script's
 // own; the model answers those (checked against DSH 0.2.1-rc.4 and 0.2.2-rc.1

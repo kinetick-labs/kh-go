@@ -1,12 +1,12 @@
-// dsh_client's workspace API (workspace_api.dart): wire arguments, parsing,
+// kh_client's workspace API (workspace_api.dart): wire arguments, parsing,
 // and the change feed that opens on each link generation without starting a
 // connection itself.
 
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:dsh_app/state/workspace_state.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/workspace_state.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

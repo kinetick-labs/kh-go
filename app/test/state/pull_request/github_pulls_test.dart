@@ -3,8 +3,8 @@
 
 import 'dart:convert';
 
-import 'package:dsh_app/state/pull_request/github_pulls.dart';
-import 'package:dsh_app/state/pull_request/workspace_git.dart';
+import 'package:kh_app/state/pull_request/github_pulls.dart';
+import 'package:kh_app/state/pull_request/workspace_git.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

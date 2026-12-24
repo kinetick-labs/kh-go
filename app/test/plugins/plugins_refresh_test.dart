@@ -4,13 +4,13 @@
 // detail sheet name a plugin by its own title, the package name only as the
 // quiet line in the sheet.
 
-import 'package:dsh_app/plugins/native/native_state.dart';
-import 'package:dsh_app/state/market_stats.dart';
-import 'package:dsh_app/state/plugins_state.dart';
-import 'package:dsh_app/ui/plugins/installed_tab.dart';
-import 'package:dsh_app/ui/plugins/plugin_detail_sheet.dart';
-import 'package:dsh_app/ui/plugins/plugins_screen.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/plugins/native/native_state.dart';
+import 'package:kh_app/state/market_stats.dart';
+import 'package:kh_app/state/plugins_state.dart';
+import 'package:kh_app/ui/plugins/installed_tab.dart';
+import 'package:kh_app/ui/plugins/plugin_detail_sheet.dart';
+import 'package:kh_app/ui/plugins/plugins_screen.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

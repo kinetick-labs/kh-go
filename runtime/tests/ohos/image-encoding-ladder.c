@@ -27,7 +27,7 @@ struct test_case {
   const char *name;
   struct step steps[3];
   size_t soft;
-  enum dsh_image_encode_status status;
+  enum kh_image_encode_status status;
   size_t calls;
   uint32_t quality;
   size_t length;
@@ -53,10 +53,10 @@ int main(void) {
   for (size_t i = 0; i < sizeof(cases)/sizeof(cases[0]); ++i) {
     const struct test_case *t = &cases[i];
     struct plan p = {{t->steps[0],t->steps[1],t->steps[2]},0};
-    struct dsh_image_encoded_bytes output = {0};
-    struct dsh_image_encode_error error = {0};
-    const enum dsh_image_encode_status status =
-        dsh_image_encode_ladder(pack, &p, t->soft, &output, &error);
+    struct kh_image_encoded_bytes output = {0};
+    struct kh_image_encode_error error = {0};
+    const enum kh_image_encode_status status =
+        kh_image_encode_ladder(pack, &p, t->soft, &output, &error);
     require(status == t->status, t->name);
     require(p.calls == t->calls, "call count");
     if (status == DSH_IMAGE_ENCODE_OK) {
@@ -70,8 +70,8 @@ int main(void) {
         require(output.data[j] == (uint8_t)t->quality, "chosen bytes changed");
       /* Reusing a still-owned result must reject without replacing its bytes. */
       uint8_t *owned = output.data;
-      struct dsh_image_encode_error rejected = {0};
-      require(dsh_image_encode_ladder(pack, &p, 1, &output, &rejected) ==
+      struct kh_image_encode_error rejected = {0};
+      require(kh_image_encode_ladder(pack, &p, 1, &output, &rejected) ==
               DSH_IMAGE_ENCODE_ARGUMENT, "nonempty output accepted");
       require(output.data == owned && output.length == t->length &&
               output.quality == t->quality && p.calls == t->calls,
@@ -84,8 +84,8 @@ int main(void) {
               error.quality == t->quality && error.capacity == DSH_IMAGE_ENCODE_CAPACITY,
               "failure facts");
     }
-    dsh_image_encoded_bytes_release(&output);
-    dsh_image_encoded_bytes_release(&output);
+    kh_image_encoded_bytes_release(&output);
+    kh_image_encoded_bytes_release(&output);
     require(output.data == NULL && output.length == 0 && output.capacity == 0 &&
             output.quality == 0, "release did not clear result");
     printf("{\"case\":\"%s\",\"status\":\"PASS\",\"packCalls\":%zu}\n",t->name,p.calls);

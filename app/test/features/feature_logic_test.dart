@@ -5,16 +5,16 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/state/commands_state.dart';
-import 'package:dsh_app/ui/chat/slash_palette.dart';
-import 'package:dsh_app/ui/engine_settings/runtime_settings_pages.dart';
-import 'package:dsh_app/links/page_links.dart';
-import 'package:dsh_app/ui/features/feature_catalog.dart';
-import 'package:dsh_app/ui/features/feature_format.dart';
-import 'package:dsh_app/ui/settings/index/spots.dart';
-import 'package:dsh_app/ui/terminal/terminal_page.dart';
-import 'package:dsh_app/ui/web/web_target.dart';
-import 'package:dsh_client/dsh_client.dart';
+import 'package:kh_app/state/commands_state.dart';
+import 'package:kh_app/ui/chat/slash_palette.dart';
+import 'package:kh_app/ui/engine_settings/runtime_settings_pages.dart';
+import 'package:kh_app/links/page_links.dart';
+import 'package:kh_app/ui/features/feature_catalog.dart';
+import 'package:kh_app/ui/features/feature_format.dart';
+import 'package:kh_app/ui/settings/index/spots.dart';
+import 'package:kh_app/ui/terminal/terminal_page.dart';
+import 'package:kh_app/ui/web/web_target.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -86,7 +86,7 @@ void main() {
     });
 
     test('the bridge script knows every key the app sends', () {
-      final js = File('assets/web/dsh_web_open.js').readAsStringSync();
+      final js = File('assets/web/kh_web_open.js').readAsStringSync();
       for (final p in DshWebPanel.values) {
         expect(js, contains("${p.key}: ["), reason: 'panel ${p.key}');
       }
