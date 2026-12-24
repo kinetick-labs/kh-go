@@ -6,7 +6,7 @@ import '../../whale_island/whale_island_dna.dart';
 import 'social_identity.dart';
 import 'social_types.dart';
 
-// The share worker's island attestation key (keyId island-v1, served at
+// The public share host's island attestation key (keyId island-v1, served at
 // /api/island/v1/attest-key). Pinned: a fetched key would vouch for itself.
 const socialIslandPublicKey = 'qPOy3pq9ZVR54uiU06PxHsQ_PjSh9BO88HUV6u41jO4';
 const _cardLimit = 8 * 1024;

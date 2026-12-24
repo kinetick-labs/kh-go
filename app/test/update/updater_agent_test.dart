@@ -20,7 +20,7 @@ const _token = 'dshc_0123456789abcdefghijklmnopqrstuvwxyzABCDEFG';
 const _feed = 'https://go.dshtui.com/beta/update.json';
 const _agent = 'dsh-app-updater/0.9.9+10301000 (arm64-v8a)';
 
-/// The share host's reading of it (services/share-worker/src/stats.ts).
+/// The share host's reading of the same user-agent.
 final _hostReads = RegExp(r'^dsh-app-updater\/([0-9][0-9A-Za-z.+-]{0,39})(?:\s+\(([a-z0-9_-]{1,16})\))?');
 
 void main() {

@@ -6,7 +6,7 @@
 |---|---|
 | 格式与参考实现（生成 `make`、应用 `apply`） | `tooling/apk_delta.py`，测试 `tooling/test_apk_delta.py` |
 | 发版时生成、写进清单 | `tooling/release_assets.py --delta-from N`（默认 3），测试 `tooling/test_release_assets.py` |
-| 上传到每条线路并回下核对 | `services/share-worker/scripts/publish-release.sh`（`SHA256SUMS` 里列的文件全部上传） |
+| 上传到 GitHub Release | `gh release create`（`SHA256SUMS` 里列的文件全部上传） |
 | App 端选补丁、下载、拼装、回落 | `app/lib/update/`，按本文的契约实现 |
 
 ## 格式
@@ -52,12 +52,12 @@ COPY 的正确性不依赖对 zip 结构的理解：只要旧 APK 那一段和�
 
 - 没有补丁时没有 `patches` 字段；`--delta-from 0` 不联网、不出补丁。旧版 App 不认识这个字段，照常下整包。
 
-`publish-release.sh` 把 `SHA256SUMS` 里的每个文件（APK 和补丁）传到每条线路并逐个下载回来核对；三份清单（R2 `beta/update.json`、公开桶 `dl.chimneys.ai/update.json`、GitHub 的 `update.json`）都带同样的 `patches`。GitHub Release 正文说明 `*.dshdelta` 不用手动下载。
+`gh release create` 把 `SHA256SUMS` 里的每个文件（APK 和补丁）挂到 GitHub Release；`update.json` 带同样的 `patches`。GitHub Release 正文说明 `*.dshdelta` 不用手动下载。
 
 ## App 端的规则（契约）
 
 1. **选**：本机 flavor 的 `patches` 里 `from` 等于已装 APK（`ApplicationInfo.sourceDir`）SHA-256 的那一条。没有就下整包。
-2. **地址**：补丁没有 `url`。它在每条线路上都和 APK 在同一目录（公开桶 `download/<版本>/`、R2 `beta/<版本>/`、GitHub Release、香港桶 `<版本>/`），按推 APK 地址的同一套办法推：把 APK 地址里的文件名换成补丁的 `name`；清单里 APK 也没有 `url` 时就是 GitHub 的 tag + 文件名。
+2. **地址**：补丁没有 `url`。它和 APK 在同一个 GitHub Release 目录，按推 APK 地址的同一套办法推：把 APK 地址里的文件名换成补丁的 `name`；清单里 APK 也没有 `url` 时就是 GitHub 的 tag + 文件名。
 3. **下载**：和 APK 一样续传、换源；下完按清单的 `size`、`sha256` 校验补丁本身。
 4. **应用前**：头的 magic 是 `DSHDLT01`；旧 APK 的 SHA-256 现算一遍、等于头里的；头里的目标 SHA-256 和长度等于清单里 APK 的 `sha256`、`size`。
 5. **应用**：流式读补丁、按 COPY 读旧 APK，写到临时文件；写的总量超过目标长度立即停。只需要一个复制缓冲区（参考实现 1 MiB）。
@@ -103,4 +103,3 @@ COPY 的正确性不依赖对 zip 结构的理解：只要旧 APK 那一段和�
 
 - `test_apk_delta.py`（临时生成的 zip）：没变的条目 → COPY、变了的条目 → DATA、条目重排后按旧位置乱序 COPY、stored 与 deflated（同名同 CRC 但换了压缩方式 → DATA）、头字段相同但字节不同 → DATA、双向往返逐字节一致、头与操作流的布局、旧 APK 不对被拒、损坏 / 截断 / 越界 / magic 不对的补丁报错且不留文件。
 - `test_release_assets.py`（假的 `gh`，不联网）：补丁命名与清单字段、60 % 以上被丢掉、取最新几个已发布版本（排除本版）、下载一次后走缓存、缓存损坏重下、APK 与该版 `SHA256SUMS` 不符被拒、`gh` 失败时提示 `--delta-from 0`。
-- `npm run smoke:publish`（`services/share-worker`）：假 dist 里带一个补丁，确认它和 APK 一样传到每条线路、被回下核对、出现在三份清单里。

@@ -26,7 +26,6 @@ REPO_TOP_DIRS = (
     "tooling/",
     "sdk/",
     "examples/",
-    "services/",
     "market/",
     "infra/",
     "site/",

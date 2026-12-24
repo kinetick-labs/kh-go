@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// A share host in memory, behaving like services/share-worker.
+/// A share host in memory, matching the hosted-link API.
 class FakeHost {
   final blobs = <String, Uint8List>{};
   final tokens = <String, String>{};

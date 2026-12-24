@@ -467,11 +467,8 @@ def main() -> None:
     for line in sums:
         print("  " + line)
     print("  update.json")
-    if channel == "run":
-        print(f"\nCF_TOKEN_FILE=<file> services/share-worker/scripts/publish-release.sh {args.out} --run")
-    else:
-        notes = f" --notes-file {args.notes}" if args.notes else ""
-        print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'KH Go {name}'{notes}")
+    notes = f" --notes-file {args.notes}" if args.notes else ""
+    print(f"\ngh release create {tag} {args.out}/* --repo {REPO} --title 'KH Go {name}'{notes}")
 
 
 if __name__ == "__main__":

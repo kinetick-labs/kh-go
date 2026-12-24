@@ -5,9 +5,9 @@ import 'package:crypto/crypto.dart';
 import 'package:dsh_app/companion/social/social_card_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Read the very same files the relay tests use.
+/// Canonical social-card vectors kept with the Flutter tests.
 Object? fixture(String name) =>
-    jsonDecode(File('../services/share-worker/test/fixtures/fish-card/$name').readAsStringSync());
+    jsonDecode(File('test/companion/social/fixtures/fish-card/$name').readAsStringSync());
 
 void main() {
   const codec = SocialCardCodec();

@@ -555,11 +555,11 @@ final marketCatalogProvider = FutureProvider<MarketCatalog>((ref) {
 /// The official market (docs/design/plugin-seams.md): a format-1 index with
 /// one pinned version per plugin, and the KH Go sidecar (`dsh-go.json`)
 /// beside it, read from [officialMarketBases]. Wherever it was read, the
-/// index is the Worker's (this URL resolves its links).
+/// index is the public market host's (this URL resolves its links).
 const officialIndexUrl = 'https://go.chimneys.ai/market/index.json';
 
-/// Where both files are read, in turn: the public bucket the Worker's cron
-/// writes (no Worker request), then the Worker.
+/// Where both files are read, in turn: the public download host, then the
+/// workshop host.
 const officialMarketBases = ['https://dl.chimneys.ai/market/', 'https://go.chimneys.ai/market/'];
 
 /// How long the copy on the phone is used without asking the server.

@@ -335,7 +335,7 @@ Output: `app/build/app/outputs/flutter-apk/app-arm64-release.apk` (uses debug si
 | `market/` | Plugin market catalog and static compatibility scanner |
 | `docs/` | User guides (`guide/`), architecture map ([architecture.md](docs/architecture.md)), plugin/pet/Live2D docs, and page assets |
 | `tooling/` | Multi-platform toolchain, build, gate, and diagnostic scripts |
-| `services/`, `site/`, `infra/` | Sharing/Workshop Worker, website, and deployment materials |
+| `site/`, `infra/` | Website and deployment materials |
 
 ## Privacy and risks
 
