@@ -29,8 +29,7 @@ window.DSH_GO_CONFIG = {
     altUrl: "https://github.com/ccch1mneyyy/dsh-go/releases/latest", // 第二个入口：GitHub Releases 最新版本，空值隐藏
     altLabel: "从 GitHub 下载"
   },
-  // 代码框和 Star 气泡都链接到这里；气泡上的 Star 数由本站的 /api/github/stars
-  // 提供（services/share-worker/src/github.ts，固定查 ccch1mneyyy/dsh-go）。
+  // 代码框和 Star 气泡都链接到这里；气泡上的 Star 数由本站的 /api/github/stars 提供。
   repository: {
     label: "github / ccch1mneyyy / dsh-Go", // 整行文字均可修改
     url: "https://github.com/ccch1mneyyy/dsh-Go"

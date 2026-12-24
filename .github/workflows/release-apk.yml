@@ -7,10 +7,9 @@
 # nothing behind because the last step removes them first.
 name: Release APK
 
-# Release publishing runs through `services/share-worker/scripts/publish-release.sh`
-# so GitHub Release, R2 and dl.chimneys.ai all serve the exact same signed APK
-# and SHA256SUMS. Keep this workflow manual (`workflow_dispatch`) so publishing
-# a release does not rebuild and `--clobber` its APK with a different versionCode.
+# KH Go publishes releases on GitHub only. Keep this workflow manual
+# (`workflow_dispatch`) so publishing a release does not rebuild and
+# `--clobber` its APK with a different versionCode.
 on:
   workflow_dispatch:
     inputs:

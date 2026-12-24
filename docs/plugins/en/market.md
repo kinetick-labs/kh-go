@@ -67,7 +67,7 @@ The **DSH Go Market** view displays every package listed in the official index, 
 - The licence must be OSI-approved; package size has a cap (around 50 MiB; see that repository's rules).
 - **Official status comes only from that repository's `policy.json`** — authors cannot declare it.
 - A risk flag describes what the package can do; it is **not a security guarantee**. Medium/high-risk installs list the reasons and ask before continuing.
-- **Visibility after merge**: after a PR auto-merges, wait for GitHub Pages to publish (~10 minutes) and for the CDN/Worker refresh (~10 minutes) before the live index updates. The app caches the official catalog locally for 6 hours; **pull down to refresh** in the market tab to revalidate immediately.
+- **Visibility after merge**: after a PR auto-merges, wait for GitHub Pages to publish (~10 minutes) and for the public index refresh (~10 minutes) before the live index updates. The app caches the official catalog locally for 6 hours; **pull down to refresh** in the market tab to revalidate immediately.
 
 ## 4. Four independent states
 
@@ -77,7 +77,7 @@ A web page, an npm release, a market index entry and an installable app are four
 |---|---|
 | Published on npm | `npm view … --json` |
 | In a community catalog index | query DSH Market Pro's format-1 index `https://dsh-market-pro.com/index.json` (default) or dshfind's `https://api.dshfind.com/market/dsh-index.json` by exact name (see the from-zero example); it feeds the **Community** view |
-| In the official market index | query the official market's format-1 index `https://dl.chimneys.ai/market/index.json` (or Worker fallback `https://go.chimneys.ai/market/index.json`) by exact name; it feeds the **DSH Go Market** view and pinned overrides |
+| In the official market index | query the official market's format-1 index `https://dl.chimneys.ai/market/index.json` (or fallback `https://go.chimneys.ai/market/index.json`) by exact name; it feeds the **DSH Go Market** view and pinned overrides |
 | Visible in the app | search the app, check the active view (**DSH Go Market** vs. **Community**), community source, category/tag filters, and version; pull to refresh if newly merged |
 | Installs and runs | install on the target host and make one real tool call |
 
@@ -85,7 +85,7 @@ A web page, an npm release, a market index entry and an installable app are four
 
 | Symptom | Check first |
 |---|---|
-| On the site but not in the app | index result, active view and community source, category/tag filters, exact version, npm back-link; for newly merged official PRs wait for Pages (~10 min) + CDN/Worker (~10 min) and pull to refresh |
+| On the site but not in the app | index result, active view and community source, category/tag filters, exact version, npm back-link; for newly merged official PRs wait for Pages (~10 min) + public index (~10 min) and pull to refresh |
 | Missing from official market, only in Community catalog | whether the submission merged into `dsh-go-market`, whether the publish/refresh window has passed, and whether its version matches npm |
 | A risk confirmation appears | the flag comes from an automatic scan of the package contents (install scripts, native binaries, subprocesses, file writes, network use), not only declared capabilities; look up the exact file paths for your package in `https://ccch1mneyyy.github.io/dsh-go-market/audit.json`; install can continue after confirming |
 | An installed version was delisted | the details page warns; publish a fixed version and update the entry |

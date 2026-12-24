@@ -60,5 +60,5 @@
       "properties": {"kind": {"$ref": "#/$defs/kind"}, "id": {"$ref": "#/$defs/id"}, "version": {"$ref": "#/$defs/version"}, "reason": {"$ref": "#/$defs/text", "maxLength": 2000}, "at": {"type": "string", "format": "date-time"}}
     }
   },
-  "$comment": "Worker validation additionally enforces exact URL/id/version/SHA binding (including preview path and archive SHA), matching kind/previewSource and kind/category, static PNG and 262144 preview pixels, HTTPS with no credentials, Unicode scalar/control checks, per-kind identity uniqueness, permanent blocked-version history, and nonblank text. JSON Schema alone is not publication authority."
+  "$comment": "Host validation additionally enforces exact URL/id/version/SHA binding (including preview path and archive SHA), matching kind/previewSource and kind/category, static PNG and 262144 preview pixels, HTTPS with no credentials, Unicode scalar/control checks, per-kind identity uniqueness, permanent blocked-version history, and nonblank text. JSON Schema alone is not publication authority."
 }

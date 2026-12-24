@@ -1,7 +1,7 @@
 # 主题包 theme.json 字段参考
 
 > 2026-11-23。给做主题的人看的字段表，schema 1。解析规则以 `app/lib/themes/theme_pack.dart` 为准，
-> 创意工坊投稿用同一套字段和范围（`services/share-worker/src/workshop-pack.ts`）。
+> 创意工坊投稿用同一套字段和范围。
 
 ## 0. 先看这几条
 

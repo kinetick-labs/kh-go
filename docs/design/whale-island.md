@@ -1,12 +1,12 @@
 # 鲸屿 3D 微缩盒庭（Whale Island）
 
-> 2026-12-07。围绕「设置 › 关于」GitHub Stargazer 收藏仪式打造的千人千面程序化 3D 微缩盒庭架构设计：涵盖 9 维约束程序化 DNA 协议、Cloudflare Durable Object 全球顺序发号与 DNA 查重服务、纯离线 Three.js + CC0 KayKit 渲染内核，以及 Flutter 静态 WebP 缓存与按需 WebView 生命周期。
+> 2026-12-07。围绕「设置 › 关于」GitHub Stargazer 收藏仪式打造的千人千面程序化 3D 微缩盒庭架构设计：涵盖 9 维约束程序化 DNA 协议、公开主机上的顺序发号与 DNA 查重、纯离线 Three.js + CC0 KayKit 渲染内核，以及 Flutter 静态 WebP 缓存与按需 WebView 生命周期。
 
 ## 0. 结论
 
 - **关于页零常驻显存，按需进入 360° 盒庭。** 关于页静止时只渲染本地缓存的静态 WebP 预览图或轻量纯 Flutter 微缩收藏卡片（零常驻 WebView / WebGL 开销）；点开 `WhaleIslandStageSheet` 时才拉起 `127.0.0.1` 随机端口 + 单次令牌的本地回环服务托管纯离线单文件 `app/assets/whale_island/index.html`，退出立即调用 `window.__WHALE_API__.dispose()` 并关闭端口。
 - **9 维约束程序化 DNA：千人千面且严格零穿模。** `WhaleIslandDNA v1`（`schemaVersion: 1`）由 `6 themes × 4 layouts × 3 windows × 8 whalePalettes × 5 whaleAccessories × 6 accentPalettes × 4 plants × 4 heroProps × 3 moods = 829,440` 种完整组合构成（其中不含初始时段 `defaultMood` 的 8 维空间与物件形态组合为 `276,480` 种）。4 套家具布局均采用预校验插槽坐标，杜绝随机堆砌导致的穿模或悬空。
-- **Cloudflare SQLite Durable Object 权威顺序发号与全局查重。** 增量扩展现有 `services/share-worker`（`https://go.chimneys.ai`），新增 `WhaleIslandRegistry`（`v3` SQLite DO 迁移）。服务端仅对经 GitHub `GET /user/starred/ccch1mneyyy/dsh-go` 返回 `204` 实锤的账号按顺序颁发全局递增 `serialNo`（`1, 2, 3, ...`）并在 `attempt = 0..63` 碰撞规避后锁定唯一 `dnaHash`；同一 `github_id` 重复认领绝对幂等（仅刷新改名后的 `github_login`，永不变号、不变房）。
+- **公开主机顺序发号与全局查重。** App 向 `https://go.chimneys.ai` 认领。服务端仅对经 GitHub `GET /user/starred/ccch1mneyyy/dsh-go` 返回 `204` 实锤的账号按顺序颁发全局递增 `serialNo`（`1, 2, 3, ...`）并在 `attempt = 0..63` 碰撞规避后锁定唯一 `dnaHash`；同一 `github_id` 重复认领绝对幂等（仅刷新改名后的 `github_login`，永不变号、不变房）。KH Go 不部署该主机。
 - **先预览种草、零写权限一键点 Star 转化。** 严守零 write scope 隐私底线（复用工坊零权限 GitHub OAuth App，绝不申请 `public_repo` 等仓库写权限）。未点星用户同样可在关于页预览卡片并进入 360° 盒庭自由旋转（底座铭牌为低调磨砂钛灰素体 `NO. ????? · 点亮 Star 领取专属编号`）；点击「一键前往点 Star」跳转 GitHub 后，切回前台自动复验 `204` 并领号（未登录则一步拉起零权限 Device Flow），现场触发墙面星章与底座铭牌的鎏金点亮动效。
 - **纯离线资产与 Android / 鸿蒙全端一致。** Three.js 与精选 CC0 1.0 KayKit 家具模型在构建期离线打入单个 HTML（目标体积约 `1.2–1.8 MB`，零外网 CDN 请求）；Android 与鸿蒙共用同一套 Flutter UI、`WhaleIslandServer` 与 `webview_flutter` 协议，无平台专属 hack。
 - **完全兼容既有彩蛋与勋章体系。** 向后兼容扩展 `StargazerRecord`，保留「设置 › 关于」10 连击作者行触发的深海藏品匣彩蛋与 `EasterEggBadgeId.wireId`（见 `app/lib/state/easter_egg_state.dart` 与 `app/lib/state/star_prompt.dart`）。
@@ -40,7 +40,7 @@
 │        └─ WhaleIslandClient ── HTTPS Bearer <zero-scope GitHub token> ──┐             │
 └─────────────────────────────────────────────────────────────────────────┼─────────────┘
                                                                           ▼
-┌───────────────────── Cloudflare services/share-worker（go.chimneys.ai）───────────────┐
+┌───────────────────── 公开主机（go.chimneys.ai）──────────────────────────────────────┐
 │  POST /api/island/claim   ──► GitHub API (/user + /user/starred/... == 204)           │
 │                                └─► WhaleIslandRegistry (SQLite DO, 单实例原子事务)      │
 │                                     • islands (serial_no AUTOINCREMENT, github_id     │
@@ -58,7 +58,6 @@
 
 以下 9 组枚举的名称、书写顺序与 JSON 键名在三个实现端必须**字节级一致**：
 - 3D 渲染引擎：`tooling/whale-island/src/dna.js`
-- Cloudflare 服务端：`services/share-worker/src/whale-island-dna.ts`
 - Flutter 客户端：`app/lib/whale_island/whale_island_dna.dart`
 
 总组合空间：`6 × 4 × 3 × 8 × 5 × 6 × 4 × 4 × 3 = 829,440`（其中前 8 维决定小屋建筑、摆放、小鲸鱼形象、配色与收藏物件，共 `276,480` 种静态形态；第 9 维 `defaultMood` 决定首次推门进入时的默认光影时段，`× 3`）。
@@ -110,24 +109,15 @@
 
 ---
 
-## 3. Cloudflare `WhaleIslandRegistry` 顺序发号与 DNA 查重协议
+## 3. 公开主机 `WhaleIslandRegistry` 顺序发号与 DNA 查重协议
 
-### 3.1 承载服务与 Wrangler 迁移
+### 3.1 承载服务
 
-直接挂接在现有 `services/share-worker`（自定义域名 `go.chimneys.ai`），不新建独立后端域名或服务器：
+App 调用 `https://go.chimneys.ai` 的 `/api/island/*`。KH Go 不部署该主机。
 
-- `services/share-worker/wrangler.jsonc` 新增 Durable Object 绑定：
-  - `binding`: `WHALE_ISLAND_REGISTRY`
-  - `class_name`: `WhaleIslandRegistry`
-- 在 `migrations` 数组追加 `v3` SQLite 类迁移（完整保留既有 `v1` `BetaGuard` 与 `v2` `StatsSalt`，不破坏线上状态）：
-  ```jsonc
-  { "tag": "v3", "new_sqlite_classes": ["WhaleIslandRegistry"] }
-  ```
-- `services/share-worker/src/env.ts` 增加可选绑定 `WHALE_ISLAND_REGISTRY?: DurableObjectNamespace`，`src/index.ts` 导出 `WhaleIslandRegistry` 并分发 `/api/island/*` 路由。
+### 3.2 服务端状态
 
-### 3.2 SQLite Schema（单全局 DO 实例强一致事务）
-
-所有发号与 DNA 查重收敛至同一个全局命名 DO 实例（如 `idFromName('global')`），利用 Cloudflare SQLite DO 单线程串行事务天然保证 `serial_no` 严格递增无间隙竞争、`dna_hash` 全局不撞车：
+所有发号与 DNA 查重收敛至同一个全局实例，保证 `serial_no` 严格递增、`dna_hash` 全局不撞车：
 
 ```sql
 CREATE TABLE IF NOT EXISTS meta (
@@ -147,7 +137,7 @@ CREATE TABLE IF NOT EXISTS islands (
 
 - **服务端盐初始化**：首次访问时若 `meta` 缺少 `dna_salt`，立即用 `crypto.getRandomValues(new Uint8Array(32))` 生成 32 字节随机十六进制盐并持久化至 `meta`。该盐永不对客户端暴露，防止外部提前离线枚举或撞库预测他人的房型。
 - **确定性 DNA 派生（`deriveWhaleIslandDna`）**：
-  - `services/share-worker/src/whale-island-dna.ts` 导出纯函数 `deriveWhaleIslandDna(githubId: number, saltHex: string, attempt = 0)`，使用 Web Crypto `HMAC-SHA256` 将 `(githubId, saltHex, attempt)` 确定性映射到 9 维索引，并通过 `computeWhaleIslandDnaHash`（`SHA-256`）基于规范化 DNA 字段计算稳定 `dnaHash`。
+  - 服务端用 `deriveWhaleIslandDna(githubId, saltHex, attempt)` 将 `(githubId, saltHex, attempt)` 确定性映射到 9 维索引，并通过 `computeWhaleIslandDnaHash`（`SHA-256`）基于规范化 DNA 字段计算稳定 `dnaHash`。Flutter 侧对应实现是 `app/lib/whale_island/whale_island_dna.dart`。
   - 新用户认领时按 `attempt = 0..63` 顺次派生并查询 `islands.dna_hash` 是否已占用；找到首个无碰撞组合后在同一事务内原子 `INSERT` 获得 `serial_no`（64 次均碰撞时回滚不跳号并返回 `503 dna_exhausted`）。
 
 ### 3.3 HTTP 接口契约
@@ -160,15 +150,15 @@ CREATE TABLE IF NOT EXISTS islands (
    - `GET https://api.github.com/user` → 获取不可变数字 `id`（`githubId`）与当前 `login`（`handle`）；
    - `GET https://api.github.com/user/starred/ccch1mneyyy/dsh-go` → 核验真实点星状态：
 
-| GitHub 上游返回 | Worker HTTP 状态码 | 响应 JSON | 含义 |
+| GitHub 上游返回 | 公开主机 HTTP 状态码 | 响应 JSON | 含义 |
 |---|---|---|---|
 | 缺少/非法 `Bearer` 头，或 GitHub 返回 `401` | `401` | `{ "error": "unauthorized" }` | Token 无效或已失效，客户端标记重登 |
 | `/user/starred/...` 返回 `404` | `403` | `{ "error": "not_starred" }` | 账号尚未给 `ccch1mneyyy/dsh-go` 点 Star |
 | 其他非 `204` 状态码、网络异常或响应畸形 | `502` | `{ "error": "github_upstream_error" }` | GitHub 上游暂不可用，稍后重试 |
-| DO 绑定缺失或 64 次碰撞探测耗尽 | `503` | `{ "error": "registry_unavailable" \| "dna_exhausted" }` | 服务未配置注册表或尝试耗尽（不跳号） |
+| 注册表不可用或 64 次碰撞探测耗尽 | `503` | `{ "error": "registry_unavailable" \| "dna_exhausted" }` | 服务未配置注册表或尝试耗尽（不跳号） |
 | `/user/starred/...` 返回 `204` | `200` | 见 §2.2 完整 JSON | 核验通过，返回权威顺号与 DNA |
 
-3. **DO 原子幂等写入**：
+3. **注册表原子幂等写入**：
    - 若 `github_id` 已在 `islands` 中：若 `github_login` 发生变化则仅 `UPDATE islands SET github_login = ? WHERE github_id = ?`，原样返回既有 `serialNo`、`dna`、`dnaHash`、`claimedAt` 与当前 `totalClaimed`。
    - 若 `github_id` 不存在：执行 `attempt = 0..63` 碰撞规避并 `INSERT`，返回 `200` JSON。
 
@@ -291,10 +281,6 @@ CREATE TABLE IF NOT EXISTS islands (
 | **3D 盒庭引擎（`room-engine`）** | `tooling/whale-island/`（`package.json`、`pack_kaykit.mjs`、`build.mjs`、`verify_render.mjs`、`src/{dna,materials,architecture,whale_and_props,layouts,main,boot}.js`） | 9 维约束程序化 3D 场景源码、CC0 KayKit 模型打包脚本、离线单文件构建与无头 Chrome 2x 批量实拍脚本 |
 | | `app/assets/whale_island/index.html` | 生产级纯离线单文件 3D 盒庭（内嵌 Three.js + Postprocessing + KayKit 家具） |
 | | `app/assets/licenses/kaykit-furniture-bits.txt` | `KayKit: Furniture Bits (1.0)` 上游原始 `LICENSE.txt` 全文 |
-| **顺序发号后端（`worker-registry`）** | `services/share-worker/src/whale-island-dna.ts` | 9 维统一枚举与 `deriveWhaleIslandDna(githubId, saltHex, attempt)` 确定性派生 / `dnaHash` 计算 |
-| | `services/share-worker/src/whale-island.ts` | `WhaleIslandRegistry` SQLite DO、`POST /api/island/claim` 与 `GET /api/island/stats` |
-| | `services/share-worker/src/{index,env}.ts`、`services/share-worker/wrangler.jsonc`（复用 `routes.ts` 既有 `GITHUB_REPO`） | 绑定 `WHALE_ISLAND_REGISTRY`、`v3` SQLite 迁移与路由接线 |
-| | `services/share-worker/test/whale-island.test.ts` | 顺序发号、改名幂等、DNA 碰撞探测、401/403/502 与 stats 单测 |
 | **Flutter 接线与 UI（`app-ui`）** | `app/lib/whale_island/whale_island_dna.dart` | 纯 Dart `WhaleIslandDna` 模型、9 组统一枚举、本地确定性预览与中英文特征标签 |
 | | `app/lib/whale_island/whale_island_client.dart` | `POST /api/island/claim` 强类型 HTTP 客户端与错误码映射 |
 | | `app/lib/whale_island/whale_island_server.dart` | `127.0.0.1` 随机端口 + 单次令牌 loopback 静态服务 |
@@ -312,16 +298,13 @@ CREATE TABLE IF NOT EXISTS islands (
 ### 6.2 验证命令
 
 ```bash
-# 1. Cloudflare Worker 顺序发号与 DNA 查重测试
-(cd services/share-worker && npm test)
-
-# 2. 界面双语文案生成检查
+# 1. 界面双语文案生成检查
 python3 app/tool/l10n_merge.py --check
 
-# 3. Flutter 静态分析与鲸屿 / 彩蛋 / 许可测试
+# 2. Flutter 静态分析与鲸屿 / 彩蛋 / 许可测试
 (cd app && flutter analyze && flutter test test/whale_island/ test/settings/easter_egg_state_test.dart test/settings/third_party_licenses_test.dart)
 
-# 4. 3D 引擎离线构建与无头 Chrome 2x 实拍验证（在 tooling/whale-island/ 下）
+# 3. 3D 引擎离线构建与无头 Chrome 2x 实拍验证（在 tooling/whale-island/ 下）
 node tooling/whale-island/build.mjs
 node tooling/whale-island/verify_render.mjs
 ```

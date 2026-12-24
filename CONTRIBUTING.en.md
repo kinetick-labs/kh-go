@@ -112,7 +112,7 @@ bash tooling/ohos/run-gates.sh --config ../gate-inputs.json --out ../gate-run-00
 
 For APK validation, use the build entry point in the README. For changes to Android processes, PRoot, direct startup, phone control or update installation, record the ABI, Android version, startup mode and device used. Desktop test results do not establish device behavior.
 
-Online checks, deployments and publishing scripts under `services/` and `infra/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
+Online checks, deployments and publishing scripts under `infra/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
 
 ## Open a PR
 

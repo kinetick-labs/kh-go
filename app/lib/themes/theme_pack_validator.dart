@@ -1,6 +1,6 @@
 // Strict validation for theme pack archives (theme.json + optional PNGs/fonts).
 // Shares the ZIP structure, Unicode alias, strict UTF-8 JSON and PNG integrity
-// gates with pet_pack_validator.dart and the Workshop Worker.
+// gates with pet_pack_validator.dart and the workshop host.
 
 import 'dart:convert';
 import 'dart:typed_data';

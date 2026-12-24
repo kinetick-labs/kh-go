@@ -13,7 +13,6 @@ ACTIVE_DIRS = [
     ROOT / "app" / "android" / "app" / "src" / "main",
     ROOT / "app" / "ios" / "Runner",
     ROOT / "app" / "ohos" / "entry" / "src" / "main",
-    ROOT / "services" / "share-worker" / "src",
     RUNTIME / "bridge" / "dsh-go-bridge" / "lib",
     RUNTIME / "lib",
     RUNTIME / "boot",
@@ -45,17 +44,8 @@ def iter_text(path):
 
 
 def test_usage_endpoint_files_are_gone():
-    for rel in (
-        "services/share-worker/src/usage.ts",
-        "services/share-worker/src/usage-v4.ts",
-        "services/share-worker/scripts/usage-v4-report.py",
-        "runtime/bridge/dsh-go-bridge/lib/usage.js",
-    ):
-        assert not (ROOT / rel).exists(), rel
-    index = (ROOT / "services/share-worker/src/index.ts").read_text(encoding="utf-8")
-    for path in ("/api/usage/v1", "/api/usage/v4"):
-        assert path not in index
-    assert "usageV4" not in index and "from './usage'" not in index
+    assert not (ROOT / "services" / "share-worker").exists()
+    assert not (ROOT / "runtime/bridge/dsh-go-bridge/lib/usage.js").exists()
 
 
 def test_no_app_usage_feature_or_native_channel():
@@ -81,21 +71,6 @@ def test_no_telemetry_plugins_or_env_switches_in_active_code():
                 assert env not in text, f"{env} in {path}"
             for ident in TELEMETRY_IDS:
                 assert ident not in text, f"{ident} in {path}"
-
-
-def test_share_worker_has_no_usage_bindings_or_install_report():
-    wrangler = (ROOT / "services/share-worker/wrangler.jsonc").read_text(encoding="utf-8")
-    assert '"USAGE"' not in wrangler and '"USAGE_V4"' not in wrangler and "USAGE_LIMIT" not in wrangler
-    for name in ("dshgo_usage", "dshgo_usage_v4"):
-        assert name not in wrangler
-    env_ts = (ROOT / "services/share-worker/src/env.ts").read_text(encoding="utf-8")
-    assert "USAGE?:" not in env_ts and "USAGE_V4" not in env_ts and "USAGE_LIMIT" not in env_ts
-    market = (ROOT / "services/share-worker/src/market-stats.ts").read_text(encoding="utf-8")
-    assert "handleInstall" not in market and "/install" not in market
-    assert "X-Market-Client-Telemetry" not in market
-    workshop = (ROOT / "services/share-worker/src/workshop.ts").read_text(encoding="utf-8")
-    assert "recordPassiveWorkshopDownload" not in workshop
-    assert "X-Market-Client-Telemetry" not in workshop
 
 
 def test_bridge_has_no_usage_collect_route():

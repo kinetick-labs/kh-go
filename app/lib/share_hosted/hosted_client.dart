@@ -1,4 +1,4 @@
-// The share host's API (services/share-worker, docs/design/sharing.md).
+// The share host's API (docs/design/sharing.md).
 // Everything is encrypted here before it leaves the phone; the host only
 // stores ciphertext.
 

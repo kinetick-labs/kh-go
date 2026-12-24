@@ -3,8 +3,8 @@
 //
 // First the share host (GET /api/github/stars, which keeps GitHub's answer ten
 // minutes), since phones reach it where GitHub may not. It has no count while
-// GitHub turns it away (Workers share their addresses, and GitHub's anonymous
-// allowance with them); then the phone asks GitHub itself, as the update check
+// GitHub turns it away (the public host shares GitHub's anonymous allowance
+// with other callers); then the phone asks GitHub itself, as the update check
 // does, on an allowance of its own.
 
 import 'dart:convert';

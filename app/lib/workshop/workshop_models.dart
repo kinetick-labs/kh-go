@@ -1,4 +1,4 @@
-// The v1 wire contract is services/share-worker/docs/workshop-api.md.
+// The v1 workshop wire contract used by the Flutter client.
 // Nothing here reads credentials, local preferences or a widget tree.
 
 const workshopArchiveBytes = 50 * 1024 * 1024;
