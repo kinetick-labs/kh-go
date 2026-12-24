@@ -1001,7 +1001,7 @@ class PhoneTaskSessions(
         if (launch != callerLaunch) return false
         val now = clock()
         var renewed = false
-        for (screen in parked.values) if (screen.canRenew(session, null, now)) {
+        for (screen in parked.values) if (screen.canRenew(session, now)) {
             screen.idleSince = now
             renewed = true
         }

@@ -227,8 +227,8 @@
 +  'code': z.literal("settings/default-save-failed").readonly(),
 +})]).readonly(),
  }))
- let _deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema$value
- const _deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema = () => (_deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema$value ??= z.object({
+ let _deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema$value ??= z.object({
 @@ -2788,7 +2797,7 @@
      },
      'session/selectModel': {
@@ -241,7 +241,7 @@
 @@ -2813,8 +2822,8 @@
          mode: 'strict',
          typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionSelectModelValue',
-         create: _deepseek_ai_kh_api_session_controller_session_selectModel_result$schema,
+         create: _deepseek_ai_dsh_api_session_controller_session_selectModel_result$schema,
 -        description: 'the normalized selection installed for the Session, without waiting for default persistence.',
 -        jsonSchema: {"type":"object","properties":{"selected":{"type":"object","properties":{"provider":{"type":"string"},"model":{"type":"string"},"reasoningEffort":{"type":"string"}},"required":["provider","model"],"additionalProperties":true}},"required":["selected"],"additionalProperties":true},
 +        description: 'the installed Session selection and a separate default-save receipt.',
@@ -305,8 +305,8 @@
 +  'code': z.literal("settings/default-save-failed").readonly(),
 +})]).readonly(),
  }))
- let _deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema$value
- const _deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema = () => (_deepseek_ai_kh_api_session_controller_session_state_parameter_0$schema$value ??= z.object({
+ let _deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_state_parameter_0$schema$value ??= z.object({
 @@ -2788,7 +2797,7 @@
      },
      'session/selectModel': {
@@ -319,7 +319,7 @@
 @@ -2813,8 +2822,8 @@
          mode: 'strict',
          typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionSelectModelValue',
-         create: _deepseek_ai_kh_api_session_controller_session_selectModel_result$schema,
+         create: _deepseek_ai_dsh_api_session_controller_session_selectModel_result$schema,
 -        description: 'the normalized selection installed for the Session, without waiting for default persistence.',
 -        jsonSchema: {"type":"object","properties":{"selected":{"type":"object","properties":{"provider":{"type":"string"},"model":{"type":"string"},"reasoningEffort":{"type":"string"}},"required":["provider","model"],"additionalProperties":true}},"required":["selected"],"additionalProperties":true},
 +        description: 'the installed Session selection and a separate default-save receipt.',
