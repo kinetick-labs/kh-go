@@ -53,7 +53,7 @@ def main():
     def run(label, directory, receipt):
         output = args.out / label
         argv = [sys.executable, '-I', '-B', str(ROOT / 'runtime/ohos/package/compose-runtime.py'),
-                '--target', 'ohos', '--dsh-prefix', str(args.prepared / 'dsh'),
+                '--target', 'ohos', '--kh-prefix', str(args.prepared / 'dsh'),
                 '--process-prefix', str(args.prepared / 'process'),
                 '--target-report', str(args.prepared / 'target-report.json'),
                 '--prepared-inputs', str(receipt), '--regex-artifact', str(args.regex_artifact),

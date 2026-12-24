@@ -1,6 +1,6 @@
 // Prerequisites: install the lock selected by runtime/ohos/package/composition.json into a separate npm prefix
 // with npm ci --ignore-scripts, then run rtbuild.py patch-dsh --target ohos
-// --dsh-version <composition.dshVersion> --prefix PREFIX --target-report PREFIX/target-report.json.
+// --kh-version <composition.dshVersion> --prefix PREFIX --target-report PREFIX/target-report.json.
 // Build with runtime/ohos/process/build-just-bash.py and build-rg-regex.mjs,
 // then set IOS_GUEST_TEST_PREFIX=PREFIX.
 // This test uses the real generated overrides, parser, Worker, tool and approval

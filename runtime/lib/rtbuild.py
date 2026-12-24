@@ -500,7 +500,7 @@ def cmd_patch_dsh(args):
         want = pins["patches"].get(name, {}).get(args.kh_version)
         if want is None and not args.record:
             sys.exit("patch %s has no pin for DSH %s: review the upstream files it touches, then run\n"
-                     "  python3 -I runtime/lib/rtbuild.py patch-dsh --prefix <dsh-prefix> --dsh-version %s --target %s --record"
+                     "  python3 -I runtime/lib/rtbuild.py patch-dsh --prefix <dsh-prefix> --kh-version %s --target %s --record"
                      % (name, args.kh_version, args.kh_version, args.target))
         observed = {}
         for rel, hunks in diff:
@@ -2023,7 +2023,7 @@ def main():
 
     p = sub.add_parser("patch-dsh")
     p.add_argument("--prefix", required=True, help="deployed KH package root containing lib/bin.js")
-    p.add_argument("--dsh-version", dest="kh_version", required=True)
+    p.add_argument("--kh-version", required=True)
     p.add_argument("--target", choices=["android", "ohos"], required=True,
                    help="required target patch set; no default (also required with --record)")
     p.add_argument("--patches", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "patches"))

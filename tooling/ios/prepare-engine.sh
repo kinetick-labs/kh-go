@@ -103,7 +103,7 @@ trap cleanup EXIT
 REGEX="$(find "$PROCESS/build" -name 're2js-unicode.mjs' | head -1)"
 
 "$PYTHON" -I -B "$ROOT/runtime/ohos/package/compose-runtime.py" --target ohos \
-  --dsh-prefix "$STEP/inputs/dsh" --process-prefix "$STEP/inputs/process" \
+  --kh-prefix "$STEP/inputs/dsh" --process-prefix "$STEP/inputs/process" \
   --target-report "$STEP/inputs/target-report.json" --prepared-inputs "$STEP/inputs/prepared-inputs.json" \
   --regex-artifact "$REGEX" --esbuild-prefix "$TOOLS" --imports-report "$STEP/imports.json" \
   --node "$NODE" --runtime-core "$ROOT/app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets" \

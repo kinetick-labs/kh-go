@@ -107,16 +107,16 @@ class PatchDsh(unittest.TestCase):
         final = first.replace("line 1\n", "first line\n", 1)
         second = "--- a/%s\n+++ b/%s\n@@ -1,1 +1,1 @@\n-line 1\n+first line\n" % (REL, REL)
         Path(self.patches, "guard.diff").write_text(DIFF + second)
-        recorded = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        recorded = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertEqual(recorded.returncode, 0, recorded.stdout)
         self.assertEqual(read(self.target), final)
         pin = load(Path(self.patches, "pins.json"))["patches"]["guard.diff"]["1.0.0"][REL]
         self.assertEqual(pin, {"before": sha(ORIGINAL), "after": sha(final)})
         Path(self.target).write_text(ORIGINAL)
-        applied = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        applied = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(applied.returncode, 0, applied.stdout)
         self.assertEqual(read(self.target), final)
-        again = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        again = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertEqual(read(self.target), final)
 
@@ -125,19 +125,19 @@ class PatchDsh(unittest.TestCase):
         body = "export const value = 1;\n"
         patch = "--- /dev/null\n+++ b/%s\n@@ -0,0 +1,1 @@\n+%s" % (rel, body)
         Path(self.patches, "guard.diff").write_text(patch)
-        recorded = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        recorded = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertEqual(recorded.returncode, 0, recorded.stdout)
         target = Path(self.prefix, rel)
         self.assertEqual(target.read_text(), body)
         pin = load(Path(self.patches, "pins.json"))["patches"]["guard.diff"]["1.0.0"][rel]
         self.assertEqual(pin, {"before": sha(""), "after": sha(body)})
         target.unlink()
-        applied = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        applied = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(applied.returncode, 0, applied.stdout)
-        again = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        again = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(again.returncode, 0, again.stdout)
         target.write_text("existing user content\n")
-        rejected = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        rejected = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(rejected.returncode, 0)
         self.assertEqual(target.read_text(), "existing user content\n")
 
@@ -166,21 +166,21 @@ class PatchDsh(unittest.TestCase):
                 Path(self.target).write_bytes(before.encode())
                 self.write_pins({"schema": 2, "patches": {},
                                  "targetSets": {"android": ["guard.diff"], "ohos": ["guard.diff"]}})
-                recorded = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+                recorded = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
                 self.assertEqual(recorded.returncode, 0, recorded.stdout)
                 self.assertEqual(Path(self.target).read_bytes(), after.encode())
                 pin = load(Path(self.patches, "pins.json"))["patches"]["guard.diff"]["1.0.0"][REL]
                 self.assertEqual(pin, {"before": sha(before), "after": sha(after)})
                 Path(self.target).write_bytes(before.encode())
-                applied = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+                applied = self.run_cli("--target", "android", "--kh-version", "1.0.0")
                 self.assertEqual(applied.returncode, 0, applied.stdout)
                 self.assertEqual(Path(self.target).read_bytes(), after.encode())
-                repeated = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+                repeated = self.run_cli("--target", "android", "--kh-version", "1.0.0")
                 self.assertEqual(repeated.returncode, 0, repeated.stdout)
                 self.assertEqual(Path(self.target).read_bytes(), after.encode())
 
     def test_record_then_apply_pinned(self):
-        r = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        r = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertEqual(r.returncode, 0, r.stdout)
         pins = load(os.path.join(self.patches, "pins.json"))
         pin = pins["patches"]["guard.diff"]["1.0.0"][REL]
@@ -189,7 +189,7 @@ class PatchDsh(unittest.TestCase):
         self.assertEqual(pin["after"], sha(patched))
         self.assertIn("guard(req, res)", patched)
         # idempotent on an already patched tree
-        r = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        r = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("already patched", r.stdout)
         # a fresh original applies to exactly the pinned result, by replacing the file (hard links survive)
@@ -198,17 +198,17 @@ class PatchDsh(unittest.TestCase):
         os.replace(self.target + ".orig", self.target)
         link = self.target + ".link"
         os.link(self.target, link)
-        r = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--out", os.path.join(self.tmp.name, "applied.json"))
+        r = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--out", os.path.join(self.tmp.name, "applied.json"))
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual(sha(read(self.target)), pin["after"])
         self.assertEqual(read(link), ORIGINAL)
         self.assertEqual(load(os.path.join(self.tmp.name, "applied.json")), ["guard.diff"])
 
     def test_unpinned_version_fails(self):
-        self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         with open(self.target, "w", newline="\n") as f:
             f.write(ORIGINAL)
-        r = self.run_cli("--target", "android", "--dsh-version", "1.0.1")
+        r = self.run_cli("--target", "android", "--kh-version", "1.0.1")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("no pin for DSH 1.0.1", r.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -242,7 +242,7 @@ class PatchDsh(unittest.TestCase):
 
         # Recording requires original input: never retry --record on the patched tree.
         retry_target = fresh_prefix("fresh-record")
-        retry = self.run_cli("--target", "android", "--dsh-version", "2.0.0", "--record")
+        retry = self.run_cli("--target", "android", "--kh-version", "2.0.0", "--record")
         self.assertEqual(retry.returncode, 0, retry.stdout)
         self.assertEqual(after_failure, previous)
         self.assertEqual(read(retry_target), final)
@@ -251,15 +251,15 @@ class PatchDsh(unittest.TestCase):
             self.assertEqual(recorded["patches"][name]["1.0.0"], versions["1.0.0"])
 
         checked_target = fresh_prefix("fresh-normal")
-        checked = self.run_cli("--target", "android", "--dsh-version", "2.0.0")
+        checked = self.run_cli("--target", "android", "--kh-version", "2.0.0")
         self.assertEqual(checked.returncode, 0, checked.stdout)
         self.assertEqual(read(checked_target), final)
 
     def test_drifted_original_fails(self):
-        self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         with open(self.target, "w", newline="\n") as f:
             f.write(ORIGINAL + "// upstream change\n")
-        r = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        r = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("differs from the vetted", r.stdout)
 
@@ -284,13 +284,13 @@ class PatchDsh(unittest.TestCase):
         for starting in (ORIGINAL, first, final):
             with open(self.target, "w", newline="\n") as out:
                 out.write(starting)
-            result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+            result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertEqual(read(self.target), final)
 
     def test_broken_hash_chain_fails_before_writing_any_file(self):
         self.chain_fixture(broken=True)
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("broken patch hash chain", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -325,7 +325,7 @@ class PatchDsh(unittest.TestCase):
                 rtbuild.cmd_patch_dsh(args)
         self.assertEqual(replacements, 3)
         self.assertEqual(read(self.target), second)
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), final)
 
@@ -333,7 +333,7 @@ class PatchDsh(unittest.TestCase):
         _, final = self.chain_fixture()
         with open(self.target, "w", newline="\n") as out:
             out.write(final + "unexpected modification\n")
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("differs from the vetted", result.stdout)
 
@@ -349,7 +349,7 @@ class PatchDsh(unittest.TestCase):
             json.dump(pins, f)
         self.write_series(["# Explicit order", "guard.diff", "", "aa-later.diff"])
         applied = os.path.join(self.tmp.name, "applied.json")
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--out", applied)
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--out", applied)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), final)
         self.assertEqual(load(applied), ["guard.diff", "aa-later.diff"])
@@ -389,7 +389,7 @@ class PatchDsh(unittest.TestCase):
                 if os.path.exists(pins_path):
                     os.remove(pins_path)
                 self.write_series(names)
-                result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+                result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("series", result.stdout)
                 self.assertEqual(read(self.target), ORIGINAL)
@@ -412,7 +412,7 @@ class PatchDsh(unittest.TestCase):
         order = ["guard.diff", "companion/web.diff", "ohos/web.diff"]
         self.write_series(order)
         report = os.path.join(self.tmp.name, "target.json")
-        recorded = self.run_cli("--target", "ohos", "--dsh-version", "1.0.0", "--record",
+        recorded = self.run_cli("--target", "ohos", "--kh-version", "1.0.0", "--record",
                                 "--target-report", report)
         self.assertEqual(recorded.returncode, 0, recorded.stdout)
         self.assertEqual(read(self.target), ohos)
@@ -420,16 +420,16 @@ class PatchDsh(unittest.TestCase):
         self.assertEqual(set(load(os.path.join(self.patches, "pins.json"))["patches"]), set(order))
 
         Path(self.target).write_text(ORIGINAL)
-        common = self.run_cli("--target", "android", "--dsh-version", "1.0.0",
+        common = self.run_cli("--target", "android", "--kh-version", "1.0.0",
                               "--target-report", report)
         self.assertEqual(common.returncode, 0, common.stdout)
         self.assertEqual(read(self.target), android)
         self.assertEqual(load(report)["selected"], order[:2])
         self.assertEqual(load(report)["excluded"], order[2:])
-        platform = self.run_cli("--target", "ohos", "--dsh-version", "1.0.0")
+        platform = self.run_cli("--target", "ohos", "--kh-version", "1.0.0")
         self.assertEqual(platform.returncode, 0, platform.stdout)
         self.assertEqual(read(os.path.join(self.prefix, rel)), ohos)
-        again = self.run_cli("--target", "ohos", "--dsh-version", "1.0.0")
+        again = self.run_cli("--target", "ohos", "--kh-version", "1.0.0")
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertIn("already patched", again.stdout)
 
@@ -437,7 +437,7 @@ class PatchDsh(unittest.TestCase):
         nested = Path(self.patches, "companion", "unregistered.diff")
         nested.parent.mkdir()
         nested.write_text(DIFF)
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("companion/unregistered.diff", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -450,7 +450,7 @@ class PatchDsh(unittest.TestCase):
                 pins = json.loads(json.dumps(initial))
                 self.write_series([name])
                 self.write_pins(pins)
-                result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+                result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("series", result.stdout)
                 self.assertEqual(read(self.target), ORIGINAL)
@@ -458,14 +458,14 @@ class PatchDsh(unittest.TestCase):
     def test_unlisted_patch_fails_before_writing(self):
         self.chain_fixture()
         self.write_series(["guard.diff"])
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("zz-later.diff", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
 
     def test_missing_series_has_no_filename_order_fallback(self):
         os.remove(os.path.join(self.patches, "series"))
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--record")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("series", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -506,12 +506,12 @@ class PatchDsh(unittest.TestCase):
     def test_record_refuses_ambiguous_or_missing_context(self):
         with open(self.target, "w", newline="\n") as f:
             f.write(ORIGINAL + ORIGINAL)          # every hunk matches twice
-        r = self.run_cli("--target", "android", "--dsh-version", "2.0.0", "--record")
+        r = self.run_cli("--target", "android", "--kh-version", "2.0.0", "--record")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("matches 2 places", r.stdout)
         with open(self.target, "w", newline="\n") as f:
             f.write(ORIGINAL.replace("await route.handler", "await route.run"))
-        r = self.run_cli("--target", "android", "--dsh-version", "2.0.0", "--record")
+        r = self.run_cli("--target", "android", "--kh-version", "2.0.0", "--record")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("matches 0 places", r.stdout)
         self.assertEqual(load(os.path.join(self.patches, "pins.json"))["patches"], {})
@@ -562,15 +562,15 @@ class PatchDsh(unittest.TestCase):
             json.dump({"schema": 2, "targetSets": {"android": [name], "ohos": [name]},
                        "patches": {name: pins["patches"][name]}}, out)
 
-        result = self.run_cli("--target", "android", "--dsh-version", "0.3.0-rc.2")
+        result = self.run_cli("--target", "android", "--kh-version", "0.3.0-rc.2")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(sha(read(target)), pin["after"])
-        again = self.run_cli("--target", "android", "--dsh-version", "0.3.0-rc.2")
+        again = self.run_cli("--target", "android", "--kh-version", "0.3.0-rc.2")
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertIn("already patched", again.stdout)
         with open(target, "wb") as out:
             out.write(original + b"// upstream drift\n")
-        changed = self.run_cli("--target", "android", "--dsh-version", "0.3.0-rc.2")
+        changed = self.run_cli("--target", "android", "--kh-version", "0.3.0-rc.2")
         self.assertNotEqual(changed.returncode, 0)
         self.assertIn("differs from the vetted", changed.stdout)
         with open(target, "rb") as source:
@@ -621,7 +621,7 @@ class PatchDsh(unittest.TestCase):
             with open(path, "w") as stream:
                 stream.write("existing report must not be replaced\n")
         before = self.fixture_state()
-        result = self.run_cli("--dsh-version", "1.0.0", "--out", out, "--target-report", report)
+        result = self.run_cli("--kh-version", "1.0.0", "--out", out, "--target-report", report)
         after = self.fixture_state()
         self.assertEqual(result.returncode, 2, result.stdout + "\nfixture changed: " + str(after != before))
         self.assertIn("required: --target", result.stdout)
@@ -630,7 +630,7 @@ class PatchDsh(unittest.TestCase):
     def test_missing_target_rejects_record_before_creating_outputs(self):
         # A valid, explicitly registered but not yet pinned set would otherwise be recorded.
         before = self.fixture_state()
-        result = self.run_cli("--dsh-version", "1.0.0", "--record",
+        result = self.run_cli("--kh-version", "1.0.0", "--record",
                               "--out", os.path.join(self.tmp.name, "new-applied.json"),
                               "--target-report", os.path.join(self.tmp.name, "new-target.json"))
         after = self.fixture_state()
@@ -643,7 +643,7 @@ class PatchDsh(unittest.TestCase):
         before = self.fixture_state()
         for flags in (["--target", "linux"], ["--target"]):
             with self.subTest(flags=flags):
-                result = self.run_cli("--dsh-version", "1.0.0", *flags)
+                result = self.run_cli("--kh-version", "1.0.0", *flags)
                 self.assertEqual(result.returncode, 2, result.stdout)
                 self.assertIn("--target", result.stdout)
                 self.assertEqual(self.fixture_state(), before)
@@ -651,7 +651,7 @@ class PatchDsh(unittest.TestCase):
     def test_explicit_android_uses_only_declared_common_set(self):
         _, android, rel, ohos = self.target_fixture()
         report = os.path.join(self.tmp.name, "target.json")
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0", "--target-report", report)
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--target-report", report)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), android)
         value = load(report)
@@ -659,10 +659,10 @@ class PatchDsh(unittest.TestCase):
                          {"schema": 1, "target": "android", "dshVersion": "1.0.0",
                           "selected": ["guard.diff", "zz-later.diff"], "excluded": ["ohos/web.diff"]})
         self.assertRegex(value['inputSha256'], r'^[0-9a-f]{64}$')
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "ohos")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "ohos")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(os.path.join(self.prefix, rel)), ohos)
-        again = self.run_cli("--dsh-version", "1.0.0", "--target", "ohos")
+        again = self.run_cli("--kh-version", "1.0.0", "--target", "ohos")
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertIn("already patched", again.stdout)
 
@@ -672,7 +672,7 @@ class PatchDsh(unittest.TestCase):
             with self.subTest(initial=sha(initial)):
                 with open(self.target, "w") as out:
                     out.write(initial)
-                result = self.run_cli("--dsh-version", "1.0.0", "--target", "ohos")
+                result = self.run_cli("--kh-version", "1.0.0", "--target", "ohos")
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertEqual(read(self.target), final)
 
@@ -689,7 +689,7 @@ class PatchDsh(unittest.TestCase):
             with self.subTest(initial=sha(initial)):
                 with open(self.target, "w") as out:
                     out.write(initial)
-                result = self.run_cli("--dsh-version", "1.0.0", "--target", "ohos")
+                result = self.run_cli("--kh-version", "1.0.0", "--target", "ohos")
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertEqual(read(self.target), final)
 
@@ -699,12 +699,12 @@ class PatchDsh(unittest.TestCase):
         pins["targetSets"]["android"].reverse()
         pins["targetSets"]["ohos"].reverse()
         self.write_pins(pins)
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "android")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), final)
         with open(self.target, "w") as out:
             out.write(ORIGINAL)
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "ohos")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "ohos")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), final)
 
@@ -721,7 +721,7 @@ class PatchDsh(unittest.TestCase):
         pins["patches"][name] = {"1.0.0": {rel: {"before": sha(intermediate), "after": sha(final)}}}
         self.write_pins(pins)
         self.add_series(name)
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "android")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), android)
         self.assertEqual(read(os.path.join(self.prefix, rel)), "feature off\n")
@@ -732,7 +732,7 @@ class PatchDsh(unittest.TestCase):
                 with open(os.path.join(self.prefix, rel), "w") as out:
                     out.write(polluted)
                 before = self.fixture_state()
-                result = self.run_cli("--dsh-version", "1.0.0", "--target", "android")
+                result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertIn("excludes changes", result.stdout)
                 self.assertEqual(self.fixture_state(), before)
@@ -741,7 +741,7 @@ class PatchDsh(unittest.TestCase):
         _, _, _, final = self.target_fixture()
         with open(self.target, "w") as out:
             out.write(final)
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "android")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("target android", result.stdout)
         self.assertEqual(read(self.target), final)
@@ -750,7 +750,7 @@ class PatchDsh(unittest.TestCase):
         _, _, rel, final = self.target_fixture(same_file=False)
         with open(os.path.join(self.prefix, rel), "w") as out:
             out.write(final)
-        result = self.run_cli("--dsh-version", "1.0.0", "--target", "android")
+        result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("excludes changes", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -765,7 +765,7 @@ class PatchDsh(unittest.TestCase):
                 pins["targetSets"] = metadata
                 self.write_pins(pins)
                 Path(self.target).write_text(ORIGINAL)
-                result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+                result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
                 self.assertEqual(result.returncode, 0, result.stdout)
                 self.assertEqual(read(self.target), android)
 
@@ -774,7 +774,7 @@ class PatchDsh(unittest.TestCase):
         pins = load(os.path.join(self.patches, "pins.json"))
         pins.pop("targetSets")
         self.write_pins(pins)
-        result = self.run_cli("--target", "ohos", "--dsh-version", "1.0.0", "--record")
+        result = self.run_cli("--target", "ohos", "--kh-version", "1.0.0", "--record")
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(read(self.target), final)
         self.assertEqual(load(Path(self.patches, "pins.json"))["targetSets"], {
@@ -785,7 +785,7 @@ class PatchDsh(unittest.TestCase):
     def test_directory_order_rejects_platform_before_common(self):
         self.target_fixture()
         self.write_series(["guard.diff", "ohos/web.diff", "zz-later.diff"])
-        result = self.run_cli("--target", "ohos", "--dsh-version", "1.0.0", "--record")
+        result = self.run_cli("--target", "ohos", "--kh-version", "1.0.0", "--record")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("series must order", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -795,7 +795,7 @@ class PatchDsh(unittest.TestCase):
         pins = load(os.path.join(self.patches, "pins.json"))
         pins["patches"]["zz-later.diff"] = {}
         self.write_pins(pins)
-        result = self.run_cli("--target", "android", "--dsh-version", "1.0.0")
+        result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("no pin for DSH 1.0.0", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
@@ -805,7 +805,7 @@ class PatchDsh(unittest.TestCase):
         report = os.path.join(self.tmp.name, "fingerprint.json")
 
         def fingerprint():
-            result = self.run_cli("--dsh-version", "1.0.0", "--target", "android", "--target-report", report)
+            result = self.run_cli("--kh-version", "1.0.0", "--target", "android", "--target-report", report)
             self.assertEqual(result.returncode, 0, result.stdout)
             return load(report)['inputSha256']
 

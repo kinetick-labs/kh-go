@@ -39,7 +39,7 @@ PROCESS=runtime/ohos/process
 NODE_PATH="$PREPARED/process/node_modules" "$NODE" "$PROCESS/build-rg-regex.mjs" "$ESBUILD"
 
 python3 -I -B runtime/ohos/package/compose-runtime.py --target ohos --node "$NODE" \
-  --dsh-prefix "$PREPARED/dsh" --process-prefix "$PREPARED/process" \
+  --kh-prefix "$PREPARED/dsh" --process-prefix "$PREPARED/process" \
   --target-report "$PREPARED/target-report.json" --prepared-inputs "$PREPARED/prepared-inputs.json" \
   --regex-artifact "$PROCESS/build/re2js-unicode.mjs" --esbuild-prefix "$ESBUILD" \
   --runtime-core app/ohos/entry/src/main/ets/runtime/RuntimeCore.ets \

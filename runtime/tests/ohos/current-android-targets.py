@@ -46,7 +46,7 @@ def android_inputs(root):
 def patch_argv(root, prefix, target, patches_out, target_out):
     return [sys.executable, '-I', '-B', str(root / 'runtime/lib/rtbuild.py'),
             'patch-dsh', '--prefix', str(prefix), '--patches', str(root / 'runtime/patches'),
-            '--dsh-version', composition(root)['dshVersion'], '--out', str(patches_out),
+            '--kh-version', composition(root)['dshVersion'], '--out', str(patches_out),
             '--target', target, '--target-report', str(target_out)]
 
 

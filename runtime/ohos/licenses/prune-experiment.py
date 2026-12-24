@@ -28,8 +28,8 @@ def save(directory, name, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ['process-prefix', 'process-source', 'dsh-prefix', 'regex-artifact', 'sim-preload', 'node', 'output']:
-        parser.add_argument('--' + name, dest='kh_prefix' if name == 'dsh-prefix' else name.replace('-', '_'), required=True, type=pathlib.Path)
+    for name in ['process-prefix', 'process-source', 'kh-prefix', 'regex-artifact', 'sim-preload', 'node', 'output']:
+        parser.add_argument('--' + name, required=True, type=pathlib.Path)
     args = parser.parse_args()
     here = pathlib.Path(__file__).resolve().parent
     manifest = json.loads((here / 'manifest.json').read_text())

@@ -19,7 +19,7 @@ import UserNotifications
     IOSLiveActivity.shared.prepare()
     forgetPreviousInstall()
     #if DSH_PHONE_SELF_RUNNER_DIAGNOSTICS
-    let preflight = ProcessInfo.processInfo.arguments.contains("--dsh-phone-preflight")
+    let preflight = ProcessInfo.processInfo.arguments.contains("--kh-phone-preflight")
       || ProcessInfo.processInfo.environment["DSH_PHONE_PREFLIGHT"] == "1"
     IOSPhoneSelfRunner.diagnostic("launch preflight=\(preflight)")
     if preflight {

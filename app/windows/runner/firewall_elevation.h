@@ -11,9 +11,9 @@ namespace firewall {
 
 // Windows Firewall rule name specified in docs/design/desktop.md ("DSH Go 主机").
 inline constexpr wchar_t kRuleName[] = L"DSH Go \u4E3B\u673A";
-inline constexpr wchar_t kHelperFlag[] = L"--dsh-allow-firewall";
+inline constexpr wchar_t kHelperFlag[] = L"--kh-allow-firewall";
 
-// Exit codes returned by the elevated helper process (`kh_go.exe --dsh-allow-firewall <node.exe>`).
+// Exit codes returned by the elevated helper process (`kh_go.exe --kh-allow-firewall <node.exe>`).
 inline constexpr int kHelperExitOk = 0;
 inline constexpr int kHelperExitInvalidArgs = 2;
 inline constexpr int kHelperExitNotFound = 3;
@@ -67,7 +67,7 @@ std::vector<std::wstring> BuildNetshCommandLines(
 // True if |path| exists on disk and is not a directory.
 bool IsRegularFile(const std::wstring& path);
 
-// If this process was launched with `--dsh-allow-firewall`, runs the elevated
+// If this process was launched with `--kh-allow-firewall`, runs the elevated
 // netsh sequence and returns the process exit code. Otherwise returns nullopt
 // so normal GUI startup proceeds.
 std::optional<int> MaybeRunHelper();

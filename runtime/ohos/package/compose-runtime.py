@@ -604,8 +604,8 @@ def assemble(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', choices=['ohos'], required=True)
-    for name in ('dsh-prefix', 'process-prefix', 'target-report', 'prepared-inputs', 'regex-artifact', 'esbuild-prefix', 'imports-report', 'out'):
-        parser.add_argument('--' + name, dest='kh_prefix' if name == 'dsh-prefix' else name.replace('-', '_'), type=Path, required=True)
+    for name in ('kh-prefix', 'process-prefix', 'target-report', 'prepared-inputs', 'regex-artifact', 'esbuild-prefix', 'imports-report', 'out'):
+        parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--python-bundle', type=Path, help='Verified CPython bundle from prepare-bundle.py; optional')
     parser.add_argument('--linux-assets', type=Path, help='Trusted six-file assets directory from build-linux-assets.py; optional')
     parser.add_argument('--node', type=Path, required=True)

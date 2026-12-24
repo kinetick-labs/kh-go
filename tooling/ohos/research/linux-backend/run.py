@@ -2,7 +2,7 @@
 """Actual production JS backend: bounded protocol tests and real private guests."""
 import argparse,hashlib,json,os,pathlib,shutil,subprocess
 P=pathlib.Path;HERE=P(__file__).resolve().parent;ROOT=HERE.parents[3]
-p=argparse.ArgumentParser();p.add_argument('--node',required=True);p.add_argument('--dsh-prefix', dest='kh_prefix',type=P,required=True);p.add_argument('--native-library-dir',type=P,required=True);p.add_argument('--guest-config',type=P,required=True);p.add_argument('--output',type=P,required=True);a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
+p=argparse.ArgumentParser();p.add_argument('--node',required=True);p.add_argument('--kh-prefix', dest='kh_prefix',type=P,required=True);p.add_argument('--native-library-dir',type=P,required=True);p.add_argument('--guest-config',type=P,required=True);p.add_argument('--output',type=P,required=True);a=p.parse_args();out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
 def sha(path):
  with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 package=a.kh_prefix.resolve()/'node_modules/@deepseek-ai/dsh-subprocess-local';metadata=json.loads((package/'package.json').read_text());assert metadata['name']=='@deepseek-ai/dsh-subprocess-local'

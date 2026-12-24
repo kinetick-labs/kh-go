@@ -35,7 +35,7 @@ def environment():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--node-root', type=Path, required=True)
-    parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
+    parser.add_argument('--kh-prefix', dest='kh_prefix', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--baseline-runner', type=Path)
     args = parser.parse_args()

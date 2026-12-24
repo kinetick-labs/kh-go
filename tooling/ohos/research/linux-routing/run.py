@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node', required=True)
-parser.add_argument('--dsh-prefix', dest='kh_prefix', type=Path, required=True)
+parser.add_argument('--kh-prefix', dest='kh_prefix', type=Path, required=True)
 parser.add_argument('--native-library-dir', type=Path, required=True)
 parser.add_argument('--publication-fixture', type=Path, required=True)
 parser.add_argument('--assets', type=Path, required=True)

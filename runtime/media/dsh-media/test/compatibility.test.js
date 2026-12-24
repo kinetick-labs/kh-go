@@ -29,7 +29,7 @@ for (const version of ['0.2.1-rc.4', '0.2.2-rc.1', '0.3.0-rc.1', '0.3.0-rc.2']) 
     const root = await mkdtemp(join(tmpdir(), 'media-compat-'));
     t.after(() => rm(root, { recursive: true, force: true }));
     const out = join(root, 'deps');
-    execFileSync(process.execPath, [prepare, '--out', out, '--dsh-version', version]);
+    execFileSync(process.execPath, [prepare, '--out', out, '--kh-version', version]);
     const lock = JSON.parse(await readFile(join(out, 'package-lock.json')));
     const manifest = JSON.parse(await readFile(join(out, 'package.json')));
     const identity = JSON.parse(await readFile(join(out, 'test-inputs.json')));
@@ -45,6 +45,6 @@ for (const version of ['0.2.1-rc.4', '0.2.2-rc.1', '0.3.0-rc.1', '0.3.0-rc.2']) 
     for (const [path, pkg] of Object.entries(original.packages)) {
       if (path) assert.deepEqual(lock.packages[path], pkg, path);
     }
-    assert.throws(() => execFileSync(process.execPath, [prepare, '--out', out, '--dsh-version', version], { stdio: 'pipe' }));
+    assert.throws(() => execFileSync(process.execPath, [prepare, '--out', out, '--kh-version', version], { stdio: 'pipe' }));
   });
 }

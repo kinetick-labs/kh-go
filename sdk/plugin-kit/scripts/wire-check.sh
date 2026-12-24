@@ -5,7 +5,7 @@
 #   2. the example plugins' end-to-end (examples/plugins/e2e/host-e2e.sh --capture).
 # Every request and frame passes through scripts/wire-capture.mjs. Never touches ~/.dsh.
 #
-#   sdk/plugin-kit/scripts/wire-check.sh [--dsh-prefix DIR] [--keep]
+#   sdk/plugin-kit/scripts/wire-check.sh [--kh-prefix DIR] [--keep]
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT="$(dirname "$HERE")"
@@ -14,7 +14,7 @@ PREFIX="$REPO/runtime/.work/x86_64/dsh-prefix"
 KEEP=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --dsh-prefix) PREFIX="$(cd "$2" && pwd)"; shift 2 ;;
+    --kh-prefix) PREFIX="$(cd "$2" && pwd)"; shift 2 ;;
     --keep) KEEP=1; shift ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac

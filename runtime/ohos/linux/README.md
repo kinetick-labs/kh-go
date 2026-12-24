@@ -57,7 +57,7 @@ python3 -I -B tooling/ohos/build-linux-assets.py \
 
 # 2. 组装含 Linux 资产的运行时（HAP 构建与 audit-hap.py 要求六资产与 libkh_linux.so 成对存在）
 python3 -I -B runtime/ohos/package/compose-runtime.py \
-  --target ohos --dsh-prefix /outputs/prepared/dsh --process-prefix /outputs/prepared/process \
+  --target ohos --kh-prefix /outputs/prepared/dsh --process-prefix /outputs/prepared/process \
   --target-report /outputs/prepared/target-report.json --prepared-inputs /outputs/prepared/prepared-inputs.json \
   --regex-artifact /inputs/re2js-unicode.mjs --esbuild-prefix /inputs/esbuild-prefix \
   --linux-assets /outputs/linux-images/assets --imports-report /outputs/linux-imports.json \

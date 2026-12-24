@@ -15,7 +15,7 @@ import time
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--node-root',required=True,type=Path)
 parser.add_argument('--host-source',required=True,type=Path,help='exact reviewed 39 runtime/ohos/host')
-parser.add_argument('--dsh-prefix', dest='kh_prefix',required=True,type=Path)
+parser.add_argument('--kh-prefix', dest='kh_prefix',required=True,type=Path)
 parser.add_argument('--output',required=True,type=Path)
 parser.add_argument('--build-output',required=True,type=Path,help='fresh build directory; keep binaries outside text evidence')
 a=parser.parse_args()

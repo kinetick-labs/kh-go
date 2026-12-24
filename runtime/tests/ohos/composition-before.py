@@ -13,8 +13,8 @@ import subprocess
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('dsh-prefix', 'process-prefix', 'out'):
-        parser.add_argument('--' + name, dest='kh_prefix' if name == 'dsh-prefix' else name.replace('-', '_'), type=Path, required=True)
+    for name in ('kh-prefix', 'process-prefix', 'out'):
+        parser.add_argument('--' + name, type=Path, required=True)
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[3]
     root = args.out.absolute()

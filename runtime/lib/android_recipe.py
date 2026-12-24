@@ -60,7 +60,7 @@ def recipe_inputs(runtime, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dsh-version", dest="kh_version", required=True)
+    parser.add_argument("--kh-version", required=True)
     args = parser.parse_args()
     print(recipe_inputs(Path(__file__).resolve().parents[1], args.kh_version), end="")
 
