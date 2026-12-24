@@ -61,7 +61,7 @@
 +			const higher = readProfilePatches("dsh", profile, loaded).slice(layers.reduce((n, rows) => n + rows.length, 0) + loaded.patches.length);
 +			// Two complete configs distinguish ownership from an equal-valued higher override.
 +			for (const value of [0, 1]) {
-+				const config = { __kh_go_write_probe__: value };
++				const config = { __dsh_go_write_probe__: value };
 +				const patches = structuredClone(loaded.patches);
 +				const index = patches.findLastIndex((row) => matchesOverride(row, entry));
 +				if (index < 0) patches.push({ id: entry.options.id, name: entry.options.name, config });

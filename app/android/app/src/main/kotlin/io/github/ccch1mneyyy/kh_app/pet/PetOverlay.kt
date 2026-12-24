@@ -923,7 +923,7 @@ internal object PetOverlay {
             dimmed = false
             systemShown = true
             val pos = EdgeSnap.position(dock, view.reach, safeArea(), edge(ctx))
-            val params = baseParams(view.pixelWidth, view.pixelHeight).apply { x = pos.x; y = pos.y }
+            val params = baseParams(view.pixelWidth, view.pixelHeight, 0).apply { x = pos.x; y = pos.y }
             petView = view
             petParams = params
             // The 「×」 goes in first, hidden, so the dragged pet stays above it.
