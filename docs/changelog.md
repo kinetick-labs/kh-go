@@ -1,5 +1,19 @@
 # 更新日志 · Changelog
 
+## 1.11.2-beta.14 · 2026-12-24
+
+A KH Go beta that aligns remote agent hosts and the KH runtime build contracts.
+
+#### Highlights
+
+- **Remote agents use KH_HOME consistently.** The agent host, bridge, tests and documentation now use KH_HOME without a DSH_HOME fallback.
+- **KH runtime build contracts are aligned.** The build retains legacy DSH lockfiles for compatibility while using KH_VERSION, install_kh, kh-prefix and /opt/kh for the KH runtime.
+- **Regression coverage.** Agent-host, remote carrier, runtime packaging and SSH agent-host tests cover the updated contracts.
+
+#### Notes
+
+- This is a prerelease. Download `kh-go-1.11.2-beta.14-arm64.apk` from the Assets below and verify it with `SHA256SUMS`.
+
 ## 1.11.2-beta.13 · 2026-12-22
 
 A KH Go beta that migrates the bundled runtime to Kinetick Harness and removes usage and telemetry reporting.
