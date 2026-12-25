@@ -102,6 +102,8 @@ jobs:
             set -o pipefail
           fi
           test -d "$sdk/ndk/$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$sdk/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          grep '^Pkg.Revision' "$sdk/ndk/$NDK_VERSION/source.properties"
 
       - name: Flutter plugins and local.properties
         working-directory: app
