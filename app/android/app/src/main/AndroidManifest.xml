@@ -263,7 +263,7 @@
             android:foregroundServiceType="specialUse|location">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Runs the user's local DeepSeek Harness agent server" />
+                android:value="Runs the user's local Kinetick Harness agent server" />
         </service>
 
         <!-- Helps keep the active remote connection running in the background. -->

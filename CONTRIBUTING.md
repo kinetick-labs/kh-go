@@ -7,7 +7,7 @@
 This repository currently **does not accept any external pull requests** (code, docs, configuration or templates).
 
 - External PRs are closed automatically by the intake check, see `.github/workflows/pr-gate.yml`.
-- For feature ideas, improvements or bug reports, please [open an issue](https://github.com/ccch1mneyyy/dsh-Go/issues/new/choose) with the use case and expected behavior.
+- For feature ideas, improvements or bug reports, please [open an issue](https://github.com/kinetick-labs/kh-go/issues) with the use case and expected behavior.
 - Internal PRs by the maintainer (and maintainer agents) are unaffected.
 
 This is temporary; this page will be updated when external PRs reopen.
@@ -31,7 +31,7 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
 - HarmonyOS: the public OpenHarmony SDK (API 26) and JDK 17 compile the ArkTS on Linux; Actions builds the Dart code on macOS. See [app/ohos/README.md](app/ohos/README.md).
 
-The bundled runtime uses KH `0.2.3-alpha.6`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `KH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
+The bundled runtime uses KH `0.2.3-alpha.6`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `KH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
 
 ## Keep changes focused
 
@@ -112,7 +112,7 @@ bash tooling/ohos/run-gates.sh --config ../gate-inputs.json --out ../gate-run-00
 
 For APK validation, use the build entry point in the README. For changes to Android processes, PRoot, direct startup, phone control or update installation, record the ABI, Android version, startup mode and device used. Desktop test results do not establish device behavior.
 
-Online checks, deployments and publishing scripts under `services/` and `infra/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
+Online checks, deployments and publishing scripts under `services/` and `infra/` are not part of routine contribution checks. When changing a hosted service, confirm that tests target your own local environment; do not run examples with production credentials.
 
 ## Open a PR
 

@@ -478,7 +478,7 @@ class _MarketSliverState extends ConsumerState<MarketSliver> {
 }
 
 /// The market repository's submission guide (GitHub), at the bottom.
-const marketSubmitUrl = 'https://github.com/ccch1mneyyy/dsh-go-market#提交插件';
+const marketSubmitUrl = 'https://github.com/kinetick-labs/kh-go/issues/new';
 
 class _SubmitPlugin extends StatelessWidget {
   const _SubmitPlugin();
