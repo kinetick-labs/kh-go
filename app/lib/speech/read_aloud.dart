@@ -6,12 +6,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'voice_speaker.dart';
-import 'voice_source.dart';
 import 'deepseek_speech.dart';
 import 'speech_audio.dart';
 import 'speech_out.dart';
-import 'speech_settings.dart';
 
 enum ReadAloudPhase { idle, loading, playing }
 
@@ -55,22 +52,10 @@ class ReadAloudController extends Notifier<ReadAloudState> {
     }
     state = ReadAloudState(id: messageId, phase: ReadAloudPhase.loading);
     final run = ++_run;
-    // The chosen voice, once the settings have been read (never a guess).
-    final settings = await ref.read(speechVoiceSettingsProvider.notifier).ready();
     if (run != _run || !ref.mounted) return;
-    final speaker = ref.read(speechSpeakerProvider);
-    if (settings.source != VoiceOutputSource.deepseek && !await speaker.ready(settings)) {
-      if (run != _run || !ref.mounted) return;
-      state = const ReadAloudState();
-      onError?.call(const ReadAloudNotSetUp());
-      return;
-    }
-    if (run != _run || !ref.mounted) return;
-    final out = speechOutFor(
-      settings,
-      deepseek: ref.read(deepSeekSpeechProvider),
-      audio: ref.read(speechAudioProvider),
-      speaker: speaker,
+    final out = DeepSeekOut(
+      ref.read(deepSeekSpeechProvider),
+      ref.read(speechAudioProvider),
       gap: ref.read(deepSeekSpeechGapProvider),
     );
     _out = out;

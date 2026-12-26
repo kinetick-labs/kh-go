@@ -27,7 +27,6 @@ import 'tavern_drafts_page.dart';
 import 'tavern_pack_bindings_page.dart';
 import 'tavern_pack_export_page.dart';
 import 'tavern_home_page.dart' show plainPreviewLines;
-import 'tavern_live2d_tile.dart';
 import 'tavern_lorebooks_page.dart';
 import 'tavern_report_page.dart';
 import 'tavern_lorebook_page.dart';
@@ -354,7 +353,6 @@ class _TavernCharacterPageState extends ConsumerState<TavernCharacterPage> with 
                   ),
                   SettingsSection(
                     children: [
-                      TavernLive2dTile(character: character),
                       // A copy to change with the AI, applied when chosen.
                       SettingsTile(
                         key: const ValueKey('tavern-character-drafts'),

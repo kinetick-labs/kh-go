@@ -37,13 +37,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SKILL = 'dsh-go-guide'
-LOCALES = ('zh', 'en')
+LOCALES = ('en',)
 HARMONY = 'harmony'
 NAV = re.compile(r'^<!-- nav: ([A-Za-z][A-Za-z0-9_]*(?:,[A-Za-z][A-Za-z0-9_]*)*) -->$')
 SPAN = re.compile(r'`([^`\n]+)`')
 BOLD = re.compile(r'\*\*([^*\n]+)\*\*')
 LINK = re.compile(r'\]\(([^)\s]+)\)')
-VERSION_LINE = re.compile(r'^> dsh-go (\S+)$', re.MULTILINE)
+VERSION_LINE = re.compile(r'^> kh-go (\S+)$', re.MULTILINE)
 BANNED = {'zh': ('会话', '实验'), 'en': ()}
 
 
@@ -210,11 +210,8 @@ def check(repo: Path, guide: Path) -> list[str]:
         if not (guide / required).is_file():
             return [f'{guide}: missing {required}']
     pages = {locale: {p.name for p in source_files(guide / locale, '*.md')} for locale in LOCALES}
-    if not pages['zh']:
-        errors.append(f'{guide}/zh: no pages')
-    if pages['zh'] != pages['en']:
-        errors.append(f'zh/en pages differ: only zh {sorted(pages["zh"] - pages["en"])}, '
-                      f'only en {sorted(pages["en"] - pages["zh"])}')
+    if not pages['en']:
+        errors.append(f'{guide}/en: no pages')
     harmony = harmony_files(guide)
     ours = {*guide_files(guide), *(f'{HARMONY}/{target}' for target in harmony)}
     for other in guide.rglob('*'):
@@ -225,17 +222,13 @@ def check(repo: Path, guide: Path) -> list[str]:
             errors.append(f'{rel}: not part of the guide (SKILL.md, README.md, zh/*.md, en/*.md)')
     for target in sorted(harmony.keys() - guide_files(guide).keys()):
         errors.append(f'{HARMONY}/{target}: takes the place of nothing in the guide')
-    only = {locale: {t.split('/')[1] for t in harmony if t.startswith(f'{locale}/')} for locale in LOCALES}
-    if only['zh'] != only['en']:
-        errors.append(f'{HARMONY}: zh/en pages differ: only zh {sorted(only["zh"] - only["en"])}, '
-                      f'only en {sorted(only["en"] - only["zh"])}')
     version = app_version(repo / 'app/pubspec.yaml')
     for name, readme in (('README.md', guide / 'README.md'), (f'{HARMONY}/README.md', harmony.get('README.md'))):
         if readme is None:
             continue
         stated = VERSION_LINE.findall(readme.read_text(encoding='utf-8'))
         if stated != [version]:
-            errors.append(f'{name}: want one line `> dsh-go {version}` (app/pubspec.yaml), found {stated}')
+            errors.append(f'{name}: want one line `> kh-go {version}` (app/pubspec.yaml), found {stated}')
     errors += check_skill((guide / 'SKILL.md').read_text(encoding='utf-8'))
     if 'SKILL.md' in harmony:
         errors += [f'{HARMONY}/{error}' for error in check_skill(harmony['SKILL.md'].read_text(encoding='utf-8'))]

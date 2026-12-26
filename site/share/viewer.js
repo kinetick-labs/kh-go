@@ -1,4 +1,4 @@
-// dsh-go conversation viewer (docs/design/sharing.md). One source,
+// kh-go conversation viewer (docs/design/sharing.md). One source,
 // three ways a conversation arrives ([boot]):
 //
 //   - a `.dshgo` file picked or dropped on the landing page (site/share/);
@@ -18,79 +18,18 @@
 (function (root) {
   // A non-browser runtime may expose a default navigator; keep tests in Chinese.
   var browserLanguage = typeof document !== 'undefined' && typeof navigator !== 'undefined' ? navigator.language || '' : '';
-  var lang = !browserLanguage || /^zh/i.test(browserLanguage) ? 'zh' : 'en';
-  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  var lang = 'en';
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = 'en';
   var I18N = {
-    "zh": {
-      "chat": "对话",
-      "copy": "复制",
-      "copied": "已复制",
-      "allText": "全文",
-      "progress": "回放进度",
-      "speed": "倍速",
-      "openApp": "用 dsh-go 打开",
-      "download": "下载 dsh-go",
-      "saveChat": "存为对话文件",
-      "pause": "暂停",
-      "replay": "重新播放",
-      "play": "播放",
-      "goalResume": "目标续跑",
-      "schedule": "定时任务",
-      "auto": "自动",
-      "image": "图片",
-      "thinkingActive": "思考中",
-      "thinking": "思考",
-      "interrupted": "已中断",
-      "declined": "已拒绝",
-      "failed": "失败",
-      "cancelled": "已取消",
-      "outputCut": "输出（已截断）",
-      "output": "输出",
-      "stopped": "已停止",
-      "error": "出错了",
-      "completed": "已完成",
-      "allDone": "全部完成",
-      "now": "正在：",
-      "next": "下一步：",
-      "goal": "目标",
-      "paused": "已暂停",
-      "blocked": "受阻",
-      "achieved": "已达成",
-      "pickFile": "选择文件",
-      "viewChat": "查看对话",
-      "pickHint": "选择或拖入 .dshgo 文件",
-      "fileTooLarge": "文件太大",
-      "drop": "松手打开",
-      "opening": "正在打开…",
-      "errorNewer": "需要更新 dsh-go 才能打开",
-      "errorBrowser": "这个浏览器打不开，换个新版浏览器试试",
-      "errorKind": "这不是对话文件",
-      "errorGone": "链接已过期或被删除",
-      "errorNetwork": "没能打开，检查网络后重试",
-      "errorKey": "链接不完整",
-      "errorFormat": "这个文件不完整或已损坏",
-      "seconds": "{n} 秒",
-      "minutes": "{n} 分钟",
-      "hours": "{n} 小时",
-      "date": "{year} 年 {month} 月 {day} 日",
-      "turnRangeOne": "第 {from} 轮，共 {total} 轮",
-      "turnRange": "第 {from}–{to} 轮，共 {total} 轮",
-      "steps": "{n} 步",
-      "toolCalls": "{n} 次工具调用",
-      "messages": "{n} 条消息",
-      "thoughts": "{n} 段思考",
-      "tokenCount": "{count} tokens",
-      "viewerTitle": "查看对话 · dsh-go"
-    },
-    "en": {
+"en": {
       "chat": "Chat",
       "copy": "Copy",
       "copied": "Copied",
       "allText": "Full text",
       "progress": "Replay progress",
       "speed": "Speed",
-      "openApp": "Open in dsh-go",
-      "download": "Download dsh-go",
+      "openApp": "Open in kh-go",
+      "download": "Download kh-go",
       "saveChat": "Save chat file",
       "pause": "Pause",
       "replay": "Replay",
@@ -123,7 +62,7 @@
       "fileTooLarge": "File is too large",
       "drop": "Drop to open",
       "opening": "Opening…",
-      "errorNewer": "Update dsh-go to open this",
+      "errorNewer": "Update kh-go to open this",
       "errorBrowser": "Can’t open this in your browser. Try a newer one.",
       "errorKind": "This isn’t a chat file",
       "errorGone": "This link has expired or was deleted",
@@ -156,7 +95,7 @@
         "one": "{count} token",
         "other": "{count} tokens"
       },
-      "viewerTitle": "View chat · dsh-go"
+      "viewerTitle": "View chat · kh-go"
     }
   };
 
@@ -1034,7 +973,7 @@
     }
     if (opts.download !== false) {
       var dl = el('a', 'dv-btn ' + (opts.appLink ? 'dv-secondary' : 'dv-primary'), tr('download'));
-      dl.href = opts.download || 'https://github.com/ccch1mneyyy/dsh-go/releases/latest';
+      dl.href = opts.download || 'https://github.com/kinetick-labs/kh-go/releases/latest';
       dl.rel = 'noopener';
       dl.target = '_blank';
       actions.appendChild(dl);
@@ -1643,7 +1582,7 @@
         var opened = await openFile(text);
         if (selected !== selection) return;
         mount(host, opened.conversation, { assets: opened.assets, fileText: text, download: opts.download });
-        document.title = opened.conversation.title + ' · dsh-go';
+        document.title = opened.conversation.title + ' · kh-go';
         detachDrop();
       } catch (e) {
         if (selected !== selection) return;
@@ -1696,7 +1635,7 @@
         if (!key) throw new Error('key');
         card(host, tr('opening'), null, null);
         var hosted = await openHosted(path[1], key);
-        document.title = hosted.conversation.title + ' · dsh-go';
+        document.title = hosted.conversation.title + ' · kh-go';
         mount(host, hosted.conversation, {
           assets: hosted.assets,
           fileText: hosted.fileText,
@@ -1709,7 +1648,7 @@
       opener(host);
     } catch (e) {
       var dl = el('a', 'dv-btn dv-secondary', tr('download'));
-      dl.href = 'https://github.com/ccch1mneyyy/dsh-go/releases/latest';
+      dl.href = 'https://github.com/kinetick-labs/kh-go/releases/latest';
       dl.rel = 'noopener';
       card(host, errorText(e), null, dl);
     }

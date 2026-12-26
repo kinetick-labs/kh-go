@@ -1,27 +1,6 @@
-// The fixed a836 source predates main's read-aloud settings and diagnostics.
-// Keep its existing enum and methods intact. Main b452 has real members with
-// these names; Dart instance members take precedence over these extensions.
+// Compatibility helpers for the speech diagnostics channel.
 import 'package:flutter/services.dart';
-import 'voice_source.dart';
 import '../diagnostics/diagnostics_channel.dart';
-
-/// An explicit request setting for callers on the older source snapshot.
-/// Main's existing settings/UI continue to use VoiceOutputSource.deepseek.
-/// This object is not a replacement for the app's persisted settings model.
-class OhosSpeechVoiceSettings extends VoiceOutputSettings {
-  const OhosSpeechVoiceSettings({this.voice = 'stella'});
-  final String voice;
-  @override
-  String get deepseekVoice => voice;
-}
-
-extension SpeechVoiceCompatibility on VoiceOutputSettings {
-  bool get usesDeepSeekSpeech => this is OhosSpeechVoiceSettings || source.name == 'deepseek';
-  String get deepseekVoice {
-    final settings = this;
-    return settings is OhosSpeechVoiceSettings ? settings.voice : 'stella';
-  }
-}
 
 extension SpeechDiagnosticsCompatibility on DiagnosticsChannel {
   Future<void> recordVoiceStage(String stage, {String backend = 'unknown', int? code}) async {
