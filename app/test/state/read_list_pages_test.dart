@@ -36,7 +36,7 @@ import '../account/support.dart' show FixedAccount;
 import '../chat/support/harness.dart' show testApp, usePhoneView;
 import '../drawer/support.dart' show FixedPending;
 import '../plugins/native/support.dart' show FakeBridge, contributions;
-import '../plugins/support/fake_plugin_host.dart' show bundleJson, sampleIndex;
+import '../plugins/support/fake_plugin_host.dart' show bundleJson;
 import '../providers/support.dart' show FakeProviderBackend;
 import '../shell/golden_harness.dart' show FakeRuntime, FakeSettings, runningStatus;
 import 'read_list_refresh_test.dart'
@@ -50,7 +50,6 @@ List<Override> _chrome() => [
   nativeBridgeProvider.overrideWithValue(FakeBridge(contributions([]))),
   pendingInteractionsProvider.overrideWith(() => FixedPending(const {})),
   unreadSessionIdsProvider.overrideWithValue(const {}),
-  marketIndexFetcherProvider.overrideWithValue((uri) async => parseMarketIndex(sampleIndex, uri)),
 ];
 
 ScrollableState _scroll(WidgetTester tester) => tester

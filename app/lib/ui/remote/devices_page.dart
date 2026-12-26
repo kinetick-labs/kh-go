@@ -23,7 +23,6 @@ import '../common/expand_reveal.dart';
 import '../common/fade_in.dart';
 import '../common/list_page_row.dart';
 import '../common/status_chip.dart';
-import '../forum/forum_widgets.dart' show forumAgo;
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
@@ -202,7 +201,7 @@ class _DeviceRow extends StatelessWidget {
       else if (device.live)
         l10n.devicesOnline
       else if (login != null)
-        l10n.devicesLastSignIn(forumAgo(DateTime.fromMillisecondsSinceEpoch(login))),
+        l10n.devicesLastSignIn(_deviceAgo(login)),
       ?_platform(device),
       if (device.model != null) ?_browserName(device),
     ];
@@ -342,4 +341,17 @@ class _GhostRow extends StatelessWidget {
       ),
     );
   }
+}
+
+
+String _deviceAgo(int millis) {
+  final at = DateTime.fromMillisecondsSinceEpoch(millis);
+  final d = DateTime.now().difference(at);
+  if (d.inSeconds < 60) return appL10n.remoteForumJustNow;
+  if (d.inMinutes < 60) return appL10n.remoteForumMinutesAgo(d.inMinutes);
+  if (d.inHours < 24) return appL10n.remoteForumHoursAgo(d.inHours);
+  if (d.inHours < 48) return appL10n.commonYesterday;
+  if (d.inDays < 30) return appL10n.remoteForumDaysAgo(d.inDays);
+  if (at.year == DateTime.now().year) return appL10n.monthDay(at);
+  return appL10n.remoteForumYearDate(at.year, at.month.toString(), at.day);
 }

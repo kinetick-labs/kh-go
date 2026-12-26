@@ -511,3 +511,24 @@ String? _firstLine(String? text) {
   }
   return null;
 }
+
+
+/// Compact locale-aware count formatting (`999`, `1.2k`, `1.2M`).
+String formatCompactCount(int n, {String? locale}) {
+  if (n <= 0) return '0';
+  if (n < 1000) return '$n';
+  final lang = (locale ?? AppLocale.current.languageCode).toLowerCase();
+  String oneDecimal(double value) {
+    final fixed = value.toStringAsFixed(1);
+    return fixed.endsWith('.0') ? fixed.substring(0, fixed.length - 2) : fixed;
+  }
+  if (lang.startsWith('zh')) {
+    if (n < 9950) return '${oneDecimal(n / 1000)}k';
+    if (n < 99950) return '${oneDecimal(n / 10000)}w';
+    return '${(n / 10000).round()}w';
+  }
+  if (n < 9950) return '${oneDecimal(n / 1000)}k';
+  if (n < 999500) return '${(n / 1000).round()}k';
+  if (n < 9950000) return '${oneDecimal(n / 1000000)}M';
+  return '${(n / 1000000).round()}M';
+}

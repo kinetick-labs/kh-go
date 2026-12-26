@@ -15,7 +15,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/attachments.dart' show formatBytes;
-import '../../state/market_stats.dart';
 import '../../state/workshop_catalog_state.dart';
 import '../../state/workshop_install_state.dart';
 import '../../workshop/workshop_models.dart';
@@ -25,7 +24,6 @@ import '../common/app_sheet.dart';
 import '../common/brief_notice.dart';
 import '../common/list_page_row.dart';
 import '../common/pressable.dart';
-import '../plugins/engagement_widgets.dart';
 import '../plugins/plugin_detail_sheet.dart' show PluginStats;
 import '../plugins/plugin_widgets.dart' show PluginBadge, PluginBadgeTone;
 import '../theme/app_icons.dart';
@@ -181,8 +179,6 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
     final title = workshopTitleOf(meta, locale);
     final installed = item.installed;
     final source = Uri.tryParse(meta.source);
-    final target = workshopStatsTarget(meta.kind, meta.id);
-    final stats = ref.watch(marketItemStatsProvider(target));
     final updatedAt = item.entry.effectiveUpdatedAt;
     final blocked = gone || item.unavailable != null;
     final canInstall = (item.updateAvailable && !blocked) || (installed == null && !blocked);
@@ -194,12 +190,11 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
     final canPreviewTheme = meta.kind == 'theme' && !gone && (item.unavailable == null || installed != null);
 
     final statCells = <(String, String)>[
-      if (stats.downloads > 0) (formatCompactCount(stats.downloads, locale: locale), l10n.marketStatsDownloads),
       (meta.version, l10n.workshopStatVersion),
       (formatBytes(meta.size), l10n.workshopStatSize),
       if (updatedAt != null)
         (_shortDate(l10n, updatedAt), l10n.workshopStatUpdated)
-      else if (stats.downloads == 0)
+      else
         (workshopLicenseText(l10n, meta.license), l10n.workshopStatLicense),
     ];
 
@@ -209,10 +204,6 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
         SheetHeader(
           workshopKindText(l10n, meta.kind),
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: EngagementLikeButton(target: target, stats: stats, compact: true),
-            ),
             if (widget.onReport case final report? when !gone)
               IconButton(
                 tooltip: l10n.workshopReport,
@@ -229,7 +220,6 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
                 avatar: WorkshopEntryAvatar(item.entry, size: 64),
                 title: title,
                 authorLine: l10n.workshopByAuthor(meta.author),
-                authorIslandNo: stats.authorIslandNo,
                 badges: [
                   if (meta.category case final cat?) PluginBadge(workshopCategoryText(l10n, cat)),
                   if (item.updateAvailable) PluginBadge(l10n.commonUpdate, tone: PluginBadgeTone.official),
@@ -280,7 +270,6 @@ class _WorkshopItemSheetState extends ConsumerState<WorkshopItemSheet> {
                 ),
               ],
               const SizedBox(height: 20),
-              EngagementReactionsSection(target: target, stats: stats, isWorkshop: true),
               const SizedBox(height: 16),
               ListPageCard(
                 margin: EdgeInsets.zero,
@@ -340,14 +329,12 @@ class _WorkshopHero extends StatelessWidget {
     required this.avatar,
     required this.title,
     required this.authorLine,
-    this.authorIslandNo,
     this.badges = const [],
   });
 
   final Widget avatar;
   final String title;
   final String authorLine;
-  final int? authorIslandNo;
   final List<Widget> badges;
 
   @override
@@ -381,7 +368,6 @@ class _WorkshopHero extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
                   ),
-                  if (authorIslandNo case final no?) WorkshopWhaleIslandMark(no),
                 ],
               ),
               if (badges.isNotEmpty) ...[

@@ -59,22 +59,10 @@ MediaPluginState mediaPluginStateOf(List<PluginBundle>? bundles, {bool offered =
   return MediaPluginState.installable;
 }
 
-/// The media plugin in the official market, which 「在此主机上安装」 installs;
-/// null while the market loads, when it failed or doesn't list one.
-final mediaMarketEntryProvider = Provider<MarketEntry?>(
-  (ref) => ref.watch(
-    officialMarketProvider.select((c) => c.value?.entries.where((e) => isMediaPluginName(e.name)).firstOrNull),
-  ),
-);
-
 /// The plugin list's word, or ready when a running plugin serves a catalogue
 /// (under a name of the host's choosing).
 final mediaPluginProvider = Provider.autoDispose<MediaPluginState>((ref) {
-  final listed = mediaPluginStateOf(
-    ref.watch(installedPluginsProvider.select((s) => s.value)),
-    // A host that takes no market installs isn't offered one.
-    offered: ref.watch(mediaMarketEntryProvider) != null && !(ref.watch(pluginHostProvider)?.installRefused ?? false),
-  );
+  final listed = mediaPluginStateOf(ref.watch(installedPluginsProvider.select((s) => s.value)));
   if (listed == MediaPluginState.ready) return listed;
   final serves = ref.watch(
     engineSettingsProvider.select((s) => s.value == null ? false : mediaNamespacesOf(s.value!.namespaces).isNotEmpty),

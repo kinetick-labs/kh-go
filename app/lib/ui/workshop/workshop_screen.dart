@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
-import '../../state/market_stats.dart';
 import '../../state/workshop_catalog_state.dart';
 import '../../state/workshop_dependencies.dart';
 import '../../state/workshop_installed_state.dart';
@@ -53,7 +52,6 @@ class _WorkshopScreenState extends ConsumerState<WorkshopScreen> {
       // asks the tab on screen to read again.
       switch (_tab) {
         case WorkshopTab.browse:
-          ref.invalidate(marketStatsProvider);
           await ref.read(workshopCatalogProvider.notifier).refresh();
         case WorkshopTab.installed:
           // The result on screen when the pull began; one that arrives during
@@ -72,7 +70,6 @@ class _WorkshopScreenState extends ConsumerState<WorkshopScreen> {
             ref.read(workshopInstalledProvider.notifier).acknowledgeRemoval();
           }
         case WorkshopTab.mine:
-          ref.invalidate(marketStatsProvider);
           await refreshWorkshopMine(ref);
       }
     } finally {

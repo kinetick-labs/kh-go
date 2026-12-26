@@ -6,7 +6,6 @@ import '../l10n/l10n.dart';
 import '../workshop/workshop_client.dart';
 import '../workshop/workshop_models.dart';
 import '../workshop/workshop_repository.dart';
-import 'market_stats.dart';
 import 'workshop_dependencies.dart';
 
 enum WorkshopKindFilter { all, pet, theme }
@@ -51,7 +50,7 @@ class WorkshopCatalogState {
     this.loading = false, this.refreshing = false, this.localStateKnown = false,
     this.refreshError, this.localError, this.cacheIssue,
     this.kind = WorkshopKindFilter.all, this.category, this.tag,
-    this.sort = MarketSort.defaultOrder, this.query = ''}) : items = List.unmodifiable(items);
+    this.query = ''}) : items = List.unmodifiable(items);
 
   final Uri? origin;
   final WorkshopCatalogSnapshot? snapshot;
@@ -61,14 +60,12 @@ class WorkshopCatalogState {
   final WorkshopKindFilter kind;
   final String? category;
   final String? tag;
-  final MarketSort sort;
   final String query;
 
   bool get hasActiveFilters =>
       kind != WorkshopKindFilter.all ||
       category != null ||
       (tag != null && tag!.trim().isNotEmpty) ||
-      sort != MarketSort.defaultOrder ||
       query.trim().isNotEmpty;
 
   /// Categories available in the current kind scope, in canonical order.
@@ -146,33 +143,14 @@ class WorkshopCatalogState {
     return false;
   }
 
-  /// Filters and sorts all catalog items (including >20 MiB large entries)
-  /// using optional engagement stats and local optimistic overrides.
-  List<WorkshopItemState> filteredItems({
-    MarketStatsSnapshot? stats,
-    MarketEngagementState? engagement,
-  }) {
+  /// Filters all catalog items (including >20 MiB large entries).
+  List<WorkshopItemState> filteredItems() {
     final search = query.trim().toLowerCase();
     final activeTag = tag?.trim().toLowerCase();
-    final matched = [
+    return List.unmodifiable([
       for (final item in items)
         if (_matches(item, search: search, activeTag: activeTag)) item,
-    ];
-    if (sort == MarketSort.defaultOrder) return List.unmodifiable(matched);
-    final sorted = sortByEngagement<WorkshopItemState>(
-      matched,
-      sort,
-      statsOf: (item) {
-        final target = workshopStatsTarget(item.entry.metadata.kind, item.entry.metadata.id);
-        final base = stats?.statsForTarget(target);
-        if (engagement != null) {
-          return engagement.resolve(target, base, snapshotGeneratedAt: stats?.generatedAt);
-        }
-        return base;
-      },
-      dateOf: (item) => item.entry.effectiveUpdatedAt,
-    );
-    return List.unmodifiable(sorted);
+    ]);
   }
 
   List<WorkshopItemState> get visibleItems => filteredItems();
@@ -182,7 +160,7 @@ class WorkshopCatalogState {
     Object? refreshError = _unchanged, Object? localError = _unchanged,
     Object? cacheIssue = _unchanged, WorkshopKindFilter? kind,
     Object? category = _unchanged, Object? tag = _unchanged,
-    MarketSort? sort, String? query}) => WorkshopCatalogState(
+    String? query}) => WorkshopCatalogState(
       origin: origin ?? this.origin, snapshot: snapshot ?? this.snapshot, items: items ?? this.items,
       loading: loading ?? this.loading, refreshing: refreshing ?? this.refreshing,
       localStateKnown: localStateKnown ?? this.localStateKnown,
@@ -192,7 +170,6 @@ class WorkshopCatalogState {
       kind: kind ?? this.kind,
       category: identical(category, _unchanged) ? this.category : category as String?,
       tag: identical(tag, _unchanged) ? this.tag : tag as String?,
-      sort: sort ?? this.sort,
       query: query ?? this.query,
     );
 }
@@ -201,12 +178,9 @@ final workshopCatalogProvider = NotifierProvider<WorkshopCatalogController, Work
   WorkshopCatalogController.new,
 );
 
-/// Filtered and engagement-sorted view of the public Workshop catalog.
+/// Filtered view of the public Workshop catalog.
 final workshopVisibleItemsProvider = Provider<List<WorkshopItemState>>((ref) {
-  final catalog = ref.watch(workshopCatalogProvider);
-  final stats = ref.watch(marketStatsProvider).value;
-  final engagement = ref.watch(marketEngagementProvider);
-  return catalog.filteredItems(stats: stats, engagement: engagement);
+  return ref.watch(workshopCatalogProvider).filteredItems();
 });
 
 /// Details and the filtered browser share the repository's one item projection.
@@ -301,14 +275,12 @@ class WorkshopCatalogController extends Notifier<WorkshopCatalogState> {
     state = state.copyWith(kind: WorkshopKindFilter.all, category: null, tag: trimmed, query: '');
   }
 
-  void setSort(MarketSort sort) => state = state.copyWith(sort: sort);
   void setQuery(String query) => state = state.copyWith(query: query);
 
   void resetFilters() => state = state.copyWith(
     kind: WorkshopKindFilter.all,
     category: null,
     tag: null,
-    sort: MarketSort.defaultOrder,
     query: '',
   );
 

@@ -162,8 +162,7 @@ void main() {
         overrides: [
           ...listOverrides(first),
           nativeBridgeProvider.overrideWithValue(bridge),
-          officialMarketFetcherProvider.overrideWithValue(() async => emptyOfficialMarket),
-        ],
+                ],
       ),
     );
     await tester.pumpAndSettle();
@@ -185,36 +184,5 @@ void main() {
     expect(_shown(tester), {'memo-next'});
     expect(first.carrier.argsOf('pluginManager/setBundleEnabled'), isEmpty);
     expect(next.carrier.argsOf('pluginManager/setBundleEnabled'), isEmpty);
-  });
-
-  testWidgets('an actually empty installed list keeps its browse action', (tester) async {
-    carrier.handlers['pluginManager/listBundles'] = (_) => <Object?>[];
-    await pump(tester);
-    expect(find.text(appL10n.pluginsNoThirdParty), findsOneWidget);
-    await _query(tester, 'example');
-    expect(find.text(appL10n.pluginsNoMatchingPlugins), findsOneWidget);
-    await tester.tap(find.byIcon(AppIcons.clear));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(appL10n.pluginsBrowseMarket));
-    await tester.pumpAndSettle();
-    expect(find.text(appL10n.marketViewOfficial), findsOneWidget);
-    await tester.tap(find.text(appL10n.marketViewCommunity));
-    await tester.pumpAndSettle();
-    expect(find.text('novel-writer'), findsOneWidget);
-  });
-
-  testWidgets('installed query is separate from market search and disposes on tab exit', (tester) async {
-    await pump(tester);
-    await _query(tester, 'memo');
-    await tester.tap(find.text(appL10n.pluginsMarketTitle));
-    await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
-    await _query(tester, 'novel');
-    await tester.tap(find.text(appL10n.commonInstalled).first);
-    await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
-    expect(_shown(tester), {'memo-box', 'approval-gate', 'sleeping-addon', '@deepseek-ai/search'});
-    await tester.pumpWidget(const SizedBox());
-    expect(tester.takeException(), isNull);
   });
 }

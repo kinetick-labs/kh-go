@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
@@ -11,23 +10,15 @@ import '../../plugins/native/native_state.dart';
 import '../../plugins/seams/seams.dart' show PluginSeat, SeatPlacement, Slots, seatPlanProvider;
 import '../../share_code/plugin_share.dart' show sharedPluginFromBundle;
 import '../../state/plugin_config/plugin_config_state.dart';
-import '../../links/plugin_links.dart' show marketPluginLink;
-import '../../state/market_stats.dart';
 import '../../state/plugins_state.dart';
-import '../../state/runtime_capabilities_state.dart';
-import '../../update/version.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
-import '../common/sheet_navigator.dart';
 import '../engine_settings/engine_settings_page.dart';
 import '../share_code/plugin_share_sheet.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'config/plugin_config_entries.dart';
 import 'connector_accounts.dart';
-import 'engagement_widgets.dart';
-import 'market_disclaimer.dart';
-import 'market_widgets.dart';
 import 'official_connectors.dart' show isOfficialConnectorPackage;
 import 'plugin_reload_action.dart';
 import 'native/native_plugin_section.dart';
@@ -36,23 +27,6 @@ import 'plugin_load_status.dart';
 import 'plugin_widgets.dart';
 import 'seats/plugin_seam_controls.dart';
 import 'seats/plugin_web_places.dart';
-
-/// Market entry detail and the install confirmation: what it is, where it
-/// comes from, the trust warning, live progress and the one primary action.
-Future<void> showMarketPluginSheet(BuildContext context, MarketEntry entry) async {
-  final ownerRoute = ModalRoute.of(context);
-  final container = ProviderScope.containerOf(context, listen: false);
-  if (container.read(marketDisclaimerProvider).value != true) {
-    if (!await container.read(marketDisclaimerProvider.notifier).confirm(context) || !context.mounted) return;
-  }
-  await showAppSheet<void>(
-    context,
-    heightFactor: 0.88,
-    builder: (_) => SheetNavigator(
-      root: (_) => MarketPluginSheet(entry: entry, ownerRoute: ownerRoute),
-    ),
-  );
-}
 
 /// Installed bundle detail: switch, components, problems, remove.
 Future<void> showBundleSheet(BuildContext context, PluginBundle bundle) {
@@ -64,28 +38,6 @@ Future<void> showBundleSheet(BuildContext context, PluginBundle bundle) {
   );
 }
 
-Future<void> _openLink(BuildContext context, String url) async {
-  final l10n = context.l10n;
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  final uri = Uri.tryParse(url);
-  final ok = uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
-  if (!ok) {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.hubPluginBrowserFailed(uri?.host ?? url))));
-  }
-}
-
-String _date(DateTime t) {
-  final local = t.toLocal();
-  return local.year == DateTime.now().year
-      ? appL10n.monthDay(local)
-      : appL10n.hubPluginYearMonth(local.year, '${local.month}');
-}
-
-String _sourceText(MarketVersion version) => switch (version.source) {
-  MarketNpmSource(:final registry) => registry == null ? 'npm' : 'npm · ${Uri.tryParse(registry)?.host ?? registry}',
-  MarketGitSource(:final url) => 'Git · ${Uri.tryParse(url)?.path.replaceFirst('/', '') ?? url}',
-};
-
 /// The share key in a plugin sheet's header.
 class _ShareKey extends StatelessWidget {
   const _ShareKey({required this.onPressed});
@@ -95,339 +47,6 @@ class _ShareKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SheetIconButton(icon: AppIcons.share, tooltip: context.l10n.hubPluginShare, onPressed: onPressed);
-}
-
-class MarketPluginSheet extends ConsumerWidget {
-  const MarketPluginSheet({super.key, required this.entry, this.ownerRoute});
-
-  final Route<dynamic>? ownerRoute;
-
-  final MarketEntry entry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    final plugin = entry.plugin;
-    final listing = entry.listing;
-    final latest = plugin.latest;
-    final host = ref.watch(pluginHostProvider);
-    final bundles = ref.watch(installedPluginsProvider).value;
-    final status = marketInstallStatus(plugin, bundles);
-    final job = ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-    final installed = bundles?.where((b) => b.name == plugin.name).firstOrNull;
-    final needsApp = marketNeedsApp(entry, ref.watch(appVersionProvider));
-    final blocked = marketBlockedInstall(entry, installed);
-    final title = entry.title(locale);
-    final description = entry.summary(locale);
-    final target = pluginStatsTarget(plugin.name);
-    final itemStats = ref.watch(marketItemStatsProvider(target));
-
-    Widget? jobView;
-    if (job != null && job.isActive) {
-      jobView = PluginInstallProgress(
-        job: job,
-        onCancel: () => unawaited(ref.read(pluginInstallsProvider.notifier).cancel(plugin.name)),
-      );
-    } else if (job?.failure case final failure? when job!.phase != PluginInstallPhase.succeeded) {
-      // Blocked build scripts: the primary button below asks for consent.
-      jobView = PluginFailureBox(failure: failure);
-    }
-
-    final stars = plugin.sortKeys['stars'];
-    final source = _sourceText(latest);
-    final displayTags = [
-      for (final tag in entry.visibleLabels)
-        if (tag.id != 'featured') tag.title.resolve(locale),
-    ];
-    final features = [
-      if (listing != null)
-        for (final feature in listing.features) marketFeatureText(l10n, feature),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SheetHeader(
-          l10n.hubPluginDetails,
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: EngagementLikeButton(target: target, stats: itemStats, compact: true),
-            ),
-            _ShareKey(
-              onPressed: () => unawaited(
-                shareMarketPlugin(
-                  context,
-                  plugin,
-                  card: entry,
-                  // The official market's page for it (§6); the share-code
-                  // link for plugins only the community directory lists.
-                  webLink: listing == null ? null : marketPluginLink(plugin.name),
-                ),
-              ),
-            ),
-          ],
-        ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-            children: [
-              PluginHero(
-                avatar: PluginAvatar(name: plugin.name, title: title, icon: plugin.icon, size: 64),
-                title: title,
-                subtitle: [?plugin.author, ?entry.categoryTitleIn(locale)].join(' · '),
-                badges: [
-                  ...marketEntryBadges(context, entry),
-                  if (status == MarketInstallStatus.updateAvailable)
-                    PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
-                  if (entry.featured) PluginBadge(l10n.hubPluginFeatured, tone: PluginBadgeTone.featured),
-                  if (entry.webOnly) PluginBadge(l10n.hubPluginWebOnly),
-                  if (entry.isGitSource) PluginBadge(l10n.marketGitBadge),
-                ],
-              ),
-              const SizedBox(height: 20),
-              PluginStats([
-                if (itemStats.downloads > 0)
-                  (formatCompactCount(itemStats.downloads, locale: locale), l10n.marketStatsDownloads)
-                else if (stars != null)
-                  ('${stars.round()}', l10n.hubPluginStars)
-                else
-                  (source.split(' · ').first, l10n.hubPluginSource),
-                (latest.version, l10n.commonVersion),
-                (_date(latest.published), l10n.commonUpdate),
-              ]),
-              if (blocked) ...[
-                const SizedBox(height: 16),
-                MarketBlockedBox(
-                  version: installed!.version!,
-                  onUninstall: host?.canInstall ?? false
-                      ? () => unawaited(removePluginBundle(context, installed, ownerRoute: ownerRoute))
-                      : null,
-                ),
-              ],
-              if (jobView != null) ...[const SizedBox(height: 16), jobView],
-              if (listing != null && listing.screenshots.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                MarketScreenshots(urls: listing.screenshots),
-              ],
-              if (description != null) ...[
-                const SizedBox(height: 16),
-                SelectableText(description, style: theme.textTheme.bodyMedium?.copyWith(height: 1.7)),
-              ],
-              if (features.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                MarketMetaChips(title: l10n.marketFeaturesTitle, labels: features, tone: PluginBadgeTone.official),
-              ],
-              if (displayTags.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                MarketMetaChips(title: l10n.marketTagsTitle, labels: displayTags),
-              ],
-              if (listing != null) ...[const SizedBox(height: 24), MarketRiskCard(listing: listing)],
-              const SizedBox(height: 20),
-              EngagementReactionsSection(target: target, stats: itemStats, isWorkshop: false),
-              const SizedBox(height: 20),
-              ListPageCard(
-                margin: EdgeInsets.zero,
-                children: [
-                  if (installed?.version case final version?)
-                    ListPageRow(title: l10n.hubPluginInstalledVersion, value: version),
-                  if (listing != null) ListPageRow(title: l10n.marketPinnedVersion, value: latest.version),
-                  ListPageRow(title: l10n.hubPluginSource, value: source),
-                  if (latest.enginesDsh case final range?) ListPageRow(title: l10n.hubPluginRequiresDsh, value: range),
-                  if (listing?.minApp case final min?) ListPageRow(title: l10n.marketRequiresApp, value: min.name),
-                  ListPageRow(title: l10n.hubPluginPackageName, value: plugin.name),
-                  // The pinned version's own page: what the checks looked at.
-                  if (listing != null && latest.source is MarketNpmSource)
-                    ListPageRow(
-                      title: 'npm',
-                      meta: 'npmjs.com',
-                      chevron: true,
-                      onTap: () => unawaited(
-                        _openLink(
-                          context,
-                          'https://www.npmjs.com/package/${plugin.name}/v/${Uri.encodeComponent(latest.version)}',
-                        ),
-                      ),
-                    ),
-                  if (plugin.homepage case final url?)
-                    ListPageRow(
-                      title: l10n.hubPluginHomepage,
-                      meta: Uri.tryParse(url)?.host,
-                      chevron: true,
-                      onTap: () => unawaited(_openLink(context, url)),
-                    ),
-                  if (plugin.repositoryUrl case final url?)
-                    ListPageRow(
-                      title: l10n.hubPluginRepository,
-                      meta: Uri.tryParse(url)?.host,
-                      chevron: true,
-                      onTap: () => unawaited(_openLink(context, url)),
-                    ),
-                ],
-              ),
-              if (entry.isGitSource) ...[
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Text(
-                    l10n.marketGitInstallNote,
-                    style: theme.textTheme.bodySmall?.copyWith(color: DshColors.of(context).textTertiary, height: 1.55),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              PluginTrustNote(local: host?.isLocal ?? true, thirdParty: true),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-            child: _primaryAction(
-              context,
-              host,
-              status,
-              job,
-              installed,
-              needsApp,
-              ref.watch(marketInstallRefusedProvider),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _primaryAction(
-    BuildContext context,
-    PluginHost? host,
-    MarketInstallStatus status,
-    PluginInstallJob? job,
-    PluginBundle? installed,
-    AppVersion? needsApp,
-    bool installRefused,
-  ) {
-    final l10n = context.l10n;
-    final plugin = entry.plugin;
-    const size = Size.fromHeight(48);
-    if (host == null) {
-      return FilledButton(
-        style: FilledButton.styleFrom(minimumSize: size),
-        onPressed: null,
-        child: Text(l10n.commonEngineUnreachable),
-      );
-    }
-    final manageable =
-        installed != null &&
-        (installed.installed || installed.availability == 'profile') &&
-        bundleGroup(installed) != BundleGroup.hidden;
-    Widget manage() => OutlinedButton(
-      style: OutlinedButton.styleFrom(minimumSize: size),
-      onPressed: () => SheetNavigator.of(context).push(
-        (_) => BundleSheet(
-          name: installed!.name,
-          initial: installed,
-          title: l10n.hubPluginManageTitle,
-          ownerRoute: ownerRoute,
-        ),
-      ),
-      child: Text(l10n.hubPluginManage),
-    );
-    // Nothing to install or update from here: manage what is there.
-    if (manageable &&
-        (status == MarketInstallStatus.installed || host.safeMode || (!host.canInstall && !installRefused))) {
-      return manage();
-    }
-    // Listed, but this app is too old for it or the engine takes no market
-    // installs: shown, not installed.
-    final barred = needsApp != null
-        ? l10n.marketNeedsApp(needsApp.name)
-        : (installRefused ? l10n.marketInstallRefused : null);
-    if (barred != null) {
-      final reason = FilledButton(
-        style: FilledButton.styleFrom(minimumSize: size),
-        onPressed: null,
-        child: Text(barred, maxLines: 1, overflow: TextOverflow.ellipsis),
-      );
-      if (!manageable) return reason;
-      return Row(
-        spacing: 12,
-        children: [
-          Expanded(child: manage()),
-          Expanded(child: reason),
-        ],
-      );
-    }
-    if (host.safeMode) {
-      return FilledButton(
-        style: FilledButton.styleFrom(minimumSize: size),
-        onPressed: null,
-        child: Text(l10n.hubPluginSafeModeInstall),
-      );
-    }
-    if (!host.canInstall) {
-      return FilledButton.icon(
-        style: FilledButton.styleFrom(minimumSize: size),
-        icon: const Icon(AppIcons.command, size: 18),
-        label: Text(l10n.hubPluginInstallCommand),
-        onPressed: () => unawaited(
-          showPluginCommandSheet(
-            context,
-            title: l10n.hubPluginInstallComputer,
-            command: pluginInstallCommand(plugin.latest.installTarget(plugin.name).spec),
-            hostLabel: host.label,
-          ),
-        ),
-      );
-    }
-    if (job != null && job.isActive) {
-      return FilledButton(
-        style: FilledButton.styleFrom(minimumSize: size),
-        onPressed: null,
-        child: Text(l10n.hubPluginInstalling),
-      );
-    }
-    switch (status) {
-      case MarketInstallStatus.installed:
-        return OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: size),
-          onPressed: null,
-          child: Text(l10n.commonInstalled),
-        );
-      case MarketInstallStatus.updateAvailable:
-        final update = FilledButton(
-          style: FilledButton.styleFrom(minimumSize: size),
-          onPressed: () => unawaited(updateMarketEntry(context, entry, from: installed?.version)),
-          child: Text(l10n.hubPluginUpdateTo(plugin.latest.version)),
-        );
-        if (!manageable) return update;
-        return Row(
-          spacing: 12,
-          children: [
-            Expanded(child: manage()),
-            Expanded(child: update),
-          ],
-        );
-      case MarketInstallStatus.notInstalled:
-        final failure = job?.phase == PluginInstallPhase.failed ? job!.failure : null;
-        if (failure != null && failure.canApproveBuilds) {
-          return FilledButton(
-            style: FilledButton.styleFrom(minimumSize: size),
-            onPressed: () => unawaited(approveBuildsAndRetry(context, job!)),
-            child: Text(l10n.hubPluginAllowBuilds),
-          );
-        }
-        return FilledButton(
-          style: FilledButton.styleFrom(minimumSize: size),
-          onPressed: () => unawaited(installMarketEntry(context, entry)),
-          child: Text(
-            failure != null && failure.retryable ? l10n.hubPluginRetryInstall : l10n.hubPluginInstallOn(host.label),
-          ),
-        );
-    }
-  }
 }
 
 class BundleSheet extends ConsumerWidget {
@@ -478,17 +97,7 @@ class BundleSheet extends ConsumerWidget {
       }
     }
 
-    // Local installs can't be shared; a market entry adds the picture card.
     final shareable = !gone && sharedPluginFromBundle(bundle) != null;
-    // The official market's entry: a newer pinned version, or this one withdrawn.
-    final listed = gone ? null : ref.watch(officialMarketProvider.select((c) => c.value?.byName[bundle.name]));
-    final market = shareable
-        ? (listed ?? ref.watch(marketCatalogProvider.select((c) => c.value?.byName[bundle.name])))
-        : null;
-    final update = listed != null && marketInstallStatus(listed.plugin, [bundle]) == MarketInstallStatus.updateAvailable
-        ? listed
-        : null;
-    final blocked = listed != null && marketBlockedInstall(listed, bundle);
     // The plugin's name for people (its native title, else the bundle's);
     // the package name stays as the quiet line under it.
     final display = ref.watch(nativePluginTitleProvider(bundle.name));
@@ -498,7 +107,7 @@ class BundleSheet extends ConsumerWidget {
         SheetHeader(
           title ?? l10n.hubPluginDetails,
           actions: [
-            if (shareable) _ShareKey(onPressed: () => unawaited(shareInstalledPlugin(context, bundle, card: market))),
+            if (shareable) _ShareKey(onPressed: () => unawaited(shareInstalledPlugin(context, bundle))),
           ],
         ),
         Expanded(
@@ -512,14 +121,8 @@ class BundleSheet extends ConsumerWidget {
                 monoSubtitle: true,
                 badges: [
                   if (bundle.official) PluginBadge(l10n.hubPluginOfficial, tone: PluginBadgeTone.official),
-                  if (update != null) PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
                 ],
               ),
-              if (blocked) ...[
-                const SizedBox(height: 16),
-                // 卸载 is this sheet's own button.
-                MarketBlockedBox(version: bundle.version!),
-              ],
               if (summary != null) ...[
                 const SizedBox(height: 16),
                 SelectableText(summary, style: theme.textTheme.bodyMedium?.copyWith(height: 1.7)),
@@ -568,13 +171,6 @@ class BundleSheet extends ConsumerWidget {
                 margin: EdgeInsets.zero,
                 children: [
                   if (bundle.version case final version?) ListPageRow(title: l10n.commonVersion, value: version),
-                  if (update != null)
-                    ListPageRow(
-                      title: l10n.marketUpdateAvailable,
-                      value: update.plugin.latest.version,
-                      chevron: true,
-                      onTap: () => unawaited(showMarketPluginSheet(context, update)),
-                    ),
                   if (bundle.source case final source?) ListPageRow(title: l10n.hubPluginSource, value: source),
                   if (bundle.rows.isNotEmpty)
                     ListPageRow(
