@@ -61,7 +61,7 @@ void main() {
     () => const PluginConfigPage(ns: 'speech-to-text-sensevoice'),
     height: 1640,
     before: (tester, api) async {
-      await tester.tap(find.text('高级'));
+      await tester.tap(find.text('Advanced'));
       await settle(tester);
     },
   );

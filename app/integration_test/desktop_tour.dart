@@ -61,7 +61,7 @@ Future<void> main() async {
   await windowManager.show(inactive: true);
   freezeClocks();
   pairClock = () => desktopNow;
-  AppLocale.use(AppLocale.zhCN);
+  AppLocale.use(AppLocale.en);
   FlutterError.onError = (details) => (_log['errors'] ??= <String>[]) as List..add(details.exceptionAsString());
   _set(Brightness.light, desktopOverrides());
   runApp(
@@ -77,7 +77,7 @@ Future<void> main() async {
             theme: buildLightTheme(),
             darkTheme: buildDarkTheme(),
             themeMode: stage.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             builder: (context, child) => MirroredSideInsets(child: child!),

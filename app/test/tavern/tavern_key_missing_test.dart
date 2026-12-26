@@ -58,8 +58,8 @@ Future<ProviderContainer> _open(
       container: container,
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -82,7 +82,7 @@ void main() {
   testWidgets('without a key, the chat says so before the first line, and where it goes', (tester) async {
     await _open(tester, key: false);
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsOneWidget);
-    await tester.tap(find.text('去配置'));
+    await tester.tap(find.text('Set up'));
     await tester.pumpAndSettle();
     // A DeepSeek key is one way; a channel of one's own is the other.
     expect(find.byKey(const ValueKey('tavern-setup-channel')), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('without a key, adding a channel of one\'s own is offered beside it', (tester) async {
     await _open(tester, key: false);
-    await tester.tap(find.text('去配置'));
+    await tester.tap(find.text('Set up'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-setup-channel')));
     await tester.pumpAndSettle();
@@ -112,7 +112,7 @@ void main() {
     expect(channel?.baseUrl, 'https://relay.example.com/v1');
     expect(channel?.model, 'deepseek/deepseek-v4.1-flash');
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsNothing);
-    expect(find.text('酒馆改用 App 里的「中转」'), findsOneWidget);
+    expect(find.text('The tavern now uses “中转” from the app'), findsOneWidget);
   });
 
   testWidgets("a remote host's provider never gets the phone's key of the same id", (tester) async {
@@ -141,15 +141,15 @@ void main() {
   testWidgets('the preview needs no key', (tester) async {
     await _open(tester, key: false, preview: true);
     expect(find.byKey(const ValueKey('tavern-key-missing')), findsNothing);
-    expect(find.text('配好模型就能开始'), findsNothing);
+    expect(find.text('Set up a model to begin'), findsNothing);
   });
 
   testWidgets('without a key the box says to add one, and sending goes there, the line kept', (tester) async {
     await _open(tester, key: false);
-    expect(find.text('配好模型就能开始'), findsOneWidget);
+    expect(find.text('Set up a model to begin'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('发送'));
+    await tester.tap(find.bySemanticsLabel('Send'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-setup-deepseek')));
     await tester.pumpAndSettle();
@@ -161,7 +161,7 @@ void main() {
 
   testWidgets('with a key the box invites a line as before', (tester) async {
     await _open(tester, key: true);
-    expect(find.text('配好模型就能开始'), findsNothing);
-    expect(find.text('对林晚说…'), findsOneWidget);
+    expect(find.text('Set up a model to begin'), findsNothing);
+    expect(find.text('Say to 林晚…'), findsOneWidget);
   });
 }

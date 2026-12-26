@@ -18,8 +18,8 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
     ProviderScope(
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Scaffold(body: home),
       ),
@@ -69,7 +69,7 @@ void main() {
   testWidgets('changing the palette recolors the same finished and streaming text', (tester) async {
     const finished = ValueKey('finished-words');
     const live = ValueKey('live-words');
-    final draft = ValueNotifier('「还在说」*招手*');
+    final draft = ValueNotifier('“还在说”: *招手*');
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
@@ -121,7 +121,7 @@ void main() {
     await _pump(tester, const TavernReading(child: MarkdownBody(text: _line, selectable: false)));
     final ink = TavernInk.of(TavernPalette.ember, Brightness.light);
     final drawn = _drawn(tester);
-    expect(drawn['「进来吧。」'], isNot(ink.dialogue));
+    expect(drawn['“进来吧。”: '], isNot(ink.dialogue));
   });
 
   testWidgets('quotes in an HTML attribute are left alone', (tester) async {
@@ -200,7 +200,7 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-palette')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('冷')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-palette')), matching: find.text('Cool')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.paletteKey), 'ocean');

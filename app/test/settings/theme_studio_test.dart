@@ -72,14 +72,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsOneWidget);
-    await tester.tap(find.text('继续编辑'));
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(find.byType(ThemeStudioSheet), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('放弃'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.byType(ThemeStudioSheet), findsNothing);
   });
@@ -89,7 +89,7 @@ void main() {
     expect(find.byType(CodeBlock), findsOneWidget);
     expect(find.byType(ChatEmptyState), findsNothing);
 
-    await tester.tap(find.text('新对话页').first);
+    await tester.tap(find.text('New conversation').first);
     await tester.pumpAndSettle();
     expect(find.byType(ChatEmptyState), findsOneWidget);
     expect(find.byType(CodeBlock), findsNothing);
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The draft reaches the preview's theme a beat after the control.
-    await tester.tap(find.text('深色'));
+    await tester.tap(find.text('Dark'));
     await tester.tap(find.text('青瓷'));
     await tester.pump(const Duration(milliseconds: 200));
     final preview = Theme.of(tester.element(find.byType(ChatEmptyState)));
@@ -331,7 +331,7 @@ void main() {
       }),
     );
     await tester.pump();
-    expect(find.text('「整体圆角」要在 0 到 1.6 之间。'), findsOneWidget);
+    expect(find.text('“整体圆角”: 要在 0 到 1.6 之间。'), findsOneWidget);
     expect(apply().onPressed, isNull);
     expect(c.pack.name, 'JSON 主题');
 

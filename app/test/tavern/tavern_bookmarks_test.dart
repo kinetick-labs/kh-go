@@ -58,8 +58,8 @@ Future<(PreviewTavern, String)> _open(
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -100,7 +100,7 @@ void main() {
     }
 
     await menu();
-    expect(find.text('加书签'), findsOneWidget);
+    expect(find.text('Bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
@@ -111,7 +111,7 @@ void main() {
     expect(tag, findsOneWidget);
 
     await menu();
-    expect(find.text('去掉书签'), findsOneWidget);
+    expect(find.text('Remove bookmark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-menu-bookmark')));
     await tester.pumpAndSettle();
     expect(prefs.getString('tavern.bookmarks.$chat'), isNull);
@@ -177,8 +177,8 @@ void main() {
           child: MaterialApp(
             navigatorKey: navigator,
             theme: withTestFonts(buildLightTheme()),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const SizedBox.shrink(),
           ),
@@ -225,7 +225,7 @@ void main() {
     await _frames(tester, 10);
     expect(prefs.getString(key), saved);
     expect(find.byType(TavernBookmarksPage), findsOneWidget);
-    expect(find.text('正在备份…'), findsOneWidget);
+    expect(find.text('Backing up…'), findsOneWidget);
     expect(find.text('第3句话'), findsOneWidget);
 
     preview.capturing = false;

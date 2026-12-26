@@ -130,7 +130,7 @@ void main() {
       expect(m.secondary, isNot(contains(FailureAction.enterSafe)));
       expect(m.tone, StatusTone.warn);
       expect(m.secondary, contains(FailureAction.background));
-      expect(m.body, '多半是内存不足或系统省电');
+      expect(m.body, 'Likely low memory or battery restrictions');
     });
 
     test('safe mode itself failed: runtime problem, not plugins', () {
@@ -183,19 +183,19 @@ void main() {
     });
 
     test('why safe mode is on', () {
-      expect(safeModeReasonText(safeStatus()), contains('连续两次启动失败'));
+      expect(safeModeReasonText(safeStatus()), contains('Failed to start twice in a row'));
       expect(safeModeReasonText(safeStatus(reason: 'probation')), contains('又崩溃'));
-      expect(safeModeReasonText(const RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe)), '手动开启');
+      expect(safeModeReasonText(const RuntimeStatus(phase: RuntimePhase.running, mode: EngineMode.safe)), 'Turned on manually');
     });
   });
 
   group('repair prompt', () {
     test('names the failure and points at the briefing; never sent by itself', () {
       final prompt = repairPrompt(safeStatus());
-      expect(prompt, startsWith('我的 KH Go 正常模式出了问题（启动失败，可疑插件：break-required）'));
-      expect(prompt, contains('「安全模式」说明'));
+      expect(prompt, startsWith('我的 KH Go 正常模式出了问题（启动失败, suspected plugins: break-required）'));
+      expect(prompt, contains('“安全模式”: 说明'));
       expect(prompt, contains('trial'));
-      expect(repairPrompt(const RuntimeStatus(phase: RuntimePhase.running)), contains('我手动进入了安全模式'));
+      expect(repairPrompt(const RuntimeStatus(phase: RuntimePhase.running)), contains('I entered Safe mode manually'));
     });
 
     test('one-liners', () {

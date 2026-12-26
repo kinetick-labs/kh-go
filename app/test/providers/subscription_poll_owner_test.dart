@@ -74,7 +74,7 @@ void main() {
         expect(polls, 1);
         await tester.enterText(find.byType(TextField), 'one-code');
         await tester.pump();
-        await tester.tap(find.widgetWithText(FilledButton, '确定').hitTestable());
+        await tester.tap(find.widgetWithText(FilledButton, 'OK').hitTestable());
         await tester.pump();
         expect(answer, isNotNull, reason: 'the real UI submission reached the SDK carrier');
         expect(wire.argsOf('appAuth/answer'), hasLength(1));
@@ -89,7 +89,7 @@ void main() {
         expect(held[3], isNotNull);
 
         if (scenario == 'close in flight') {
-          await tester.tap(find.byTooltip('关闭').hitTestable());
+          await tester.tap(find.byTooltip('Close').hitTestable());
           await settle(tester);
           expect(find.byType(SubscriptionLoginSheet), findsNothing);
         }
@@ -109,7 +109,7 @@ void main() {
         if (scenario != 'close in flight') {
           await tester.pump(const Duration(seconds: 1));
           expect(polls, 5, reason: 'the single chain continues at the original interval');
-          await tester.tap(find.byTooltip('关闭').hitTestable());
+          await tester.tap(find.byTooltip('Close').hitTestable());
           await settle(tester);
         }
         final closedPolls = polls;

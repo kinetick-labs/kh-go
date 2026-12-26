@@ -107,7 +107,7 @@ void main() {
       });
       expect(
         load.issues,
-        contains(const UiConfigIssue('/composer/quickActions/1/action/url', '只支持 https 链接', UiIssueKind.invalid)),
+        contains(const UiConfigIssue('/composer/quickActions/1/action/url', 'Only HTTPS links are supported', UiIssueKind.invalid)),
       );
       expect(load.notAppliedCount, load.issues.where((i) => i.kind != UiIssueKind.adjusted).length);
     });

@@ -57,8 +57,8 @@ Future<void> _sendOneLine(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -92,7 +92,7 @@ void main() {
     expect(_inNotice('回复字数上限'), findsOneWidget);
     // Not an error: no red banner.
     expect(find.byKey(const ValueKey('tavern-error')), findsNothing);
-    await tester.tap(_button('接着写'));
+    await tester.tap(_button('Continue writing'));
     await tester.pump();
     expect(tavern.continued, hasLength(1));
     await tester.pumpAndSettle();

@@ -150,7 +150,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
   }
 
   Future<void> _pickTemplate() async {
-    final english = AppLocale.usesEnglishFallback;
+    final english = AppLocale.isEnglish;
     final lang = english ? 'en' : 'zh';
     final picked = await showAppSheet<ThemePack>(
       context,
@@ -191,7 +191,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
       final said = studioProblemText(detail);
       if (said != detail) return said;
     }
-    return themeImportProblemText(error, english: AppLocale.usesEnglishFallback);
+    return themeImportProblemText(error, english: AppLocale.isEnglish);
   }
 
   Future<void> _save() async {
@@ -221,7 +221,7 @@ class _ThemeStudioSheetState extends ConsumerState<ThemeStudioSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.usesEnglishFallback;
+    final english = AppLocale.isEnglish;
     final savedFonts = ref.watch(themeLoadedFontsProvider(widget.initial?.id)).value ?? const <String, String>{};
     if (_resolved == null || !identical(savedFonts, _savedFonts)) {
       _savedFonts = savedFonts;
@@ -379,7 +379,7 @@ class _PreviewDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final english = AppLocale.usesEnglishFallback;
+    final english = AppLocale.isEnglish;
     final screen = MediaQuery.sizeOf(context).height - MediaQuery.viewPaddingOf(context).top;
     final room = screen - MediaQuery.viewInsetsOf(context).bottom - _reserved;
     if (room < _least) return const SizedBox(height: 4);

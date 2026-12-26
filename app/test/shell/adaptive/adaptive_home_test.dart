@@ -50,7 +50,7 @@ Future<void> _openSheet(WidgetTester tester, {bool full = false}) async {
   SessionDetailPage.open(tester.element(find.byType(ChatScreen)), 's1');
   await pumpFrames(tester, 8);
   if (full) {
-    await tester.tap(find.bySemanticsLabel('展开'));
+    await tester.tap(find.bySemanticsLabel('Expand'));
     await pumpFrames(tester, 8);
   }
 }
@@ -100,7 +100,7 @@ void main() {
       expect(1280 - collapse.right, _near(12));
       expect(collapse.center.dy, _near(pill.center.dy));
       // The label starts where the figures under it do.
-      final label = tester.getRect(find.text('对话详情'));
+      final label = tester.getRect(find.text('Chat details'));
       expect(label.left, _near(896 + 24));
       expect(label.center.dy, _near(collapse.center.dy));
       final segments = tester.getRect(find.byType(GlassSegments));
@@ -202,12 +202,12 @@ void main() {
       await _openSheet(tester);
       final sheet = _key(tester, 'detail-sheet');
       expect(sheet, const Rect.fromLTWH(0, 450, 720, 450));
-      final title = tester.getRect(find.text('对话详情'));
+      final title = tester.getRect(find.text('Chat details'));
       expect(title.left - sheet.left, _near(20));
       final segments = tester.getRect(find.byType(GlassSegments));
       expect(segments.left - sheet.left, _near(20));
       expect(sheet.right - segments.right, _near(20));
-      await tester.tap(find.bySemanticsLabel('展开'));
+      await tester.tap(find.bySemanticsLabel('Expand'));
       await pumpFrames(tester, 8);
       expect(_key(tester, 'detail-sheet').top, _near(statusBar + 12));
       semantics.dispose();

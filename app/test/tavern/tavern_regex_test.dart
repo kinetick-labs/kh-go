@@ -44,8 +44,8 @@ Future<List<List<TavernChatFile>>> _open(
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernRegexPage(),
       ),
@@ -128,8 +128,8 @@ void main() {
           child: MaterialApp(
             navigatorKey: nav,
             theme: withTestFonts(buildLightTheme()),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const Scaffold(body: Text('chat')),
           ),
@@ -141,13 +141,13 @@ void main() {
         case 'toggle':
           await _act(tester, first.id, '停用');
         case 'delete':
-          await _act(tester, first.id, '删除正则');
-          await tester.tap(find.widgetWithText(TextButton, '删除'));
+          await _act(tester, first.id, 'Delete regex');
+          await tester.tap(find.widgetWithText(TextButton, 'Delete'));
           await tester.pumpAndSettle();
         case 'import':
           await _import(tester);
         case 'edit':
-          await _act(tester, first.id, '编辑规则');
+          await _act(tester, first.id, 'Edit rule');
           await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), '新名字');
           await tester.tap(find.byKey(const ValueKey('tavern-regex-edit-save')));
           await tester.pumpAndSettle();
@@ -188,11 +188,11 @@ void main() {
     await _import(tester);
     final scripts = await tavern.listRegexScripts();
     expect(scripts.map((s) => s.name), ['去掉思考', '状态栏']);
-    expect(find.text('导入了 2 条正则'), findsOneWidget);
+    expect(find.text('Imported 2 regex scripts'), findsOneWidget);
     expect(find.text('去掉思考'), findsOneWidget);
     expect(find.textContaining('<think>'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(ValueKey('tavern-regex-${scripts.first.id}')), matching: find.text('开')),
+      find.descendant(of: find.byKey(ValueKey('tavern-regex-${scripts.first.id}')), matching: find.text('On')),
       findsOneWidget,
     );
   });
@@ -206,15 +206,15 @@ void main() {
 
     await _act(tester, id, '停用');
     expect((await tavern.listRegexScripts()).first.enabled, isFalse);
-    expect(find.descendant(of: row, matching: find.text('关')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Off')), findsOneWidget);
 
     await _act(tester, id, '导出正则');
     expect(shared.single.single.fileName, '去掉思考.json');
     expect(utf8.decode(shared.single.single.bytes), contains('<think>'));
 
-    await _act(tester, id, '删除正则');
-    expect(find.text('删除正则「去掉思考」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _act(tester, id, 'Delete regex');
+    expect(find.text('Delete the regex “去掉思考”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect((await tavern.listRegexScripts()).map((s) => s.name), ['状态栏']);
   });
@@ -224,6 +224,6 @@ void main() {
     await _open(tester, tavern, picked: [_file('note.txt', '不是 JSON')]);
     await _import(tester);
     expect(await tavern.listRegexScripts(), isEmpty);
-    expect(find.textContaining('没能导入'), findsOneWidget);
+    expect(find.textContaining('Couldn\'t import'), findsOneWidget);
   });
 }

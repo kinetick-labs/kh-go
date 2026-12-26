@@ -98,7 +98,7 @@ void main() {
       ),
     );
     await _settle(tester, UserBubble, frames: 12);
-    expect(find.text('发送中'), findsOneWidget);
+    expect(find.text('Sending'), findsOneWidget);
 
     final echo = UserChatItem(
       seq: 100,
@@ -120,7 +120,7 @@ void main() {
       ),
     );
     await _settle(tester, UserBubble);
-    expect(find.text('发送中'), findsNothing);
+    expect(find.text('Sending'), findsNothing);
   });
 
   testWidgets('a quote unfolds above the composer and folds away', (tester) async {

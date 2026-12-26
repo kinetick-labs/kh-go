@@ -49,7 +49,7 @@ Finder get _body => find.byType(MarkdownBody);
 Finder get _ticker => find.byType(ThinkingTicker);
 
 Future<void> _expand(WidgetTester tester, {bool active = false}) async {
-  await tester.tap(find.text(active ? '思考中' : '思考'));
+  await tester.tap(find.text(active ? 'Thinking' : 'Thinking'));
   await pumpFrames(tester, 6);
 }
 
@@ -110,7 +110,7 @@ void main() {
     expect(_body, findsOneWidget);
 
     // 再点头部:收起。
-    await tester.tap(find.text('思考'));
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 8);
     expect(_body, findsNothing);
     expect(find.text(_preview), findsOneWidget);
@@ -187,16 +187,16 @@ void main() {
     );
     await pumpFrames(tester, 2);
     await _expand(tester);
-    expect(find.text('翻译'), findsOneWidget);
+    expect(find.text('Translate'), findsOneWidget);
 
-    await tester.tap(find.text('翻译'));
+    await tester.tap(find.text('Translate'));
     await pumpFrames(tester, 4);
     expect(find.text(_translated), findsOneWidget);
     // 工具栏不在收起手势里:切译文不会把正文收起来。
     expect(_body, findsOneWidget);
     expect(_ticker, findsNothing);
 
-    await tester.tap(find.text('查看原文'));
+    await tester.tap(find.text('View original'));
     await pumpFrames(tester, 2);
     expect(find.textContaining('double taps'), findsOneWidget);
     expect(_body, findsOneWidget);
@@ -207,11 +207,11 @@ void main() {
     await tester.pumpWidget(_app(const ThinkingPill(reasoning: '只有一段思考。')));
     await pumpFrames(tester, 2);
 
-    final collapsed = tester.getSemantics(find.text('思考')).getSemanticsData();
+    final collapsed = tester.getSemantics(find.text('Thinking')).getSemanticsData();
     expect(collapsed.flagsCollection.isExpanded, ui.Tristate.isFalse);
 
     await _expand(tester);
-    final header = tester.getSemantics(find.text('思考')).getSemanticsData();
+    final header = tester.getSemantics(find.text('Thinking')).getSemanticsData();
     expect(header.flagsCollection.isButton, isTrue);
     expect(header.flagsCollection.isExpanded, ui.Tristate.isTrue);
 

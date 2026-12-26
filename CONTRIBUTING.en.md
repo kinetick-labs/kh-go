@@ -37,7 +37,7 @@ The bundled runtime uses KH `0.2.3-alpha.6`, with Node.js `24.22.3` on Android. 
 
 Use one PR for one independently reviewable problem. Explain the old behavior, its trigger and the resulting behavior. Keep unrelated renames, formatting and directory moves out of the change.
 
-- Maintain interface text in the existing Chinese and English structure. Prefer existing components and icons.
+- Maintain interface text in the existing English template structure. Prefer existing components and icons.
 - Add tests that cover behavior changes. For text or layout-only changes, provide relevant checks or screenshots.
 - When changing a client, bridge or plugin protocol, check compatibility and the callers on the other side.
 - Edit generator inputs, then regenerate their outputs.
@@ -76,7 +76,7 @@ On a PR the Flutter tests run as bundles, one per directory (`app/tool/bundle_te
 
 The SDK type check requires its TypeScript development dependency. That test is skipped when TypeScript is not installed. Review the output and distinguish a skip from a pass. See [SDK maintenance](sdk/plugin-kit/README.en.md) for generator and synchronization steps.
 
-**Interface text:** edit the Chinese and English ARB files in `app/lib/l10n/parts/`, then generate and check:
+**Interface text:** edit the English source ARB files (and any other enabled locale fragments) in `app/lib/l10n/parts/`, then generate and check:
 
 ```bash
 python3 app/tool/l10n_merge.py

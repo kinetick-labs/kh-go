@@ -109,13 +109,13 @@ void main() {
     await pumpPage(tester, source);
     expect(find.text(fromUiJsonLabel), findsNWidgets(2));
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull, reason: 'greyed out while ui.json decides');
-    expect(find.widgetWithText(SettingsTile, '已应用 2 项'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Applied 2 items'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('from-ui-json-theme.mode')));
     await tester.pumpAndSettle();
     expect(find.text('/theme/mode'), findsOneWidget);
-    expect(find.text('外观模式'), findsOneWidget);
-    expect(find.text('深色'), findsOneWidget);
+    expect(find.text('Appearance mode'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-json-restore-default')));
     await tester.pumpAndSettle();
 
@@ -130,24 +130,24 @@ void main() {
   testWidgets('the row counts what did not apply; its sheet lists each with its pointer', (tester) async {
     final source = FakeUiSource()..text(_sample);
     await pumpPage(tester, source);
-    expect(find.widgetWithText(SettingsTile, '3 处没生效'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, '3 issues not applied'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
     expect(find.byType(UiConfigIssuesSheet), findsOneWidget);
-    expect(find.text('ui.json · 已应用 4 项 · 3 处没生效'), findsOneWidget);
-    expect(find.text('没生效'), findsOneWidget);
-    expect(find.text('提示'), findsOneWidget);
+    expect(find.text('ui.json · 已应用 4 项 · 3 issues not applied'), findsOneWidget);
+    expect(find.text('Not applied'), findsOneWidget);
+    expect(find.text('Note'), findsOneWidget);
     expect(find.text('/composer/quickActions/1/action/url'), findsOneWidget);
-    expect(find.text('只支持 https 链接'), findsOneWidget);
+    expect(find.text('Only HTTPS links are supported'), findsOneWidget);
 
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
       return null;
     });
-    await tester.tap(find.byTooltip('复制'));
+    await tester.tap(find.byTooltip('Copy'));
     await tester.pumpAndSettle();
-    expect(copied, contains('/density：不支持的值「cozy」'));
+    expect(copied, contains('/density：不支持的值 “cozy”'));
     expect(copied!.split('\n'), hasLength(4));
   });
 
@@ -156,11 +156,11 @@ void main() {
     await pumpPage(tester, source);
     source.text('{"version": 1, "density": "compact",}');
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(SettingsTile, '没有生效'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Not applied'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
     expect(find.text('ui.json · 未生效，沿用上次配置'), findsOneWidget);
-    expect(find.text('第 1 行第 36 列：多余的逗号'), findsOneWidget);
+    expect(find.text('Line 1, column 36: 多余的逗号'), findsOneWidget);
   });
 
   testWidgets('a remote host without the skill offers to install it, after a confirmation', (tester) async {
@@ -177,10 +177,10 @@ void main() {
         ),
       ],
     );
-    expect(find.widgetWithText(SettingsTile, '未安装技能'), findsOneWidget);
+    expect(find.widgetWithText(SettingsTile, 'Skill not installed'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-config-status')));
     await tester.pumpAndSettle();
-    expect(find.text('安装界面技能'), findsOneWidget);
+    expect(find.text('Install interface skill'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('ui-skill-install')));
     await tester.pumpAndSettle();
     expect(installer.installs.single.$1, _ssh);

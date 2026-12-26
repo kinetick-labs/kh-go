@@ -129,7 +129,7 @@ void main() {
             'room folder' => find.byKey(const ValueKey('room-working-folder')),
             'relay limit' => find.byKey(const ValueKey('room-relay-limit')),
             'duplicate' => find.byKey(const ValueKey('duplicate-bot-row')),
-            _ => find.byWidgetPredicate((widget) => widget is ListPageRow && widget.title == '模型'),
+            _ => find.byWidgetPredicate((widget) => widget is ListPageRow && widget.title == 'Model'),
           };
           await tester.scrollUntilVisible(finder, 250, scrollable: find.byType(Scrollable).first);
           return tester.widget<ListPageRow>(finder).onTap!;

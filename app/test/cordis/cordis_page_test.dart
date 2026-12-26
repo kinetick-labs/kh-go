@@ -114,12 +114,12 @@ void main() {
   group('page', () {
     testWidgets('both groups, with names, purposes and states', (tester) async {
       await _pump(tester, cordisOverrides());
-      expect(find.text('当前对话'), findsOneWidget);
-      expect(find.text('其他对话'), findsOneWidget);
+      expect(find.text('Current chat'), findsOneWidget);
+      expect(find.text('Other chats'), findsOneWidget);
       for (final text in ['桌面时钟', '在侧边栏显示时间和日期', '构建通知', '翻译助手', '天气卡片']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      for (final label in ['运行中', '待确认', '运行失败', '未运行']) {
+      for (final label in ['Running', 'To review', 'Run failed', 'Not running']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       // Waiting for an answer comes first in its group.
@@ -128,16 +128,16 @@ void main() {
 
     testWidgets('one group needs no titles', (tester) async {
       await _pump(tester, cordisOverrides(plugins: samplePlugins.where((p) => p.agentId != 's1').toList()));
-      expect(find.text('当前对话'), findsNothing);
-      expect(find.text('其他对话'), findsNothing);
+      expect(find.text('Current chat'), findsNothing);
+      expect(find.text('Other chats'), findsNothing);
       expect(find.text('翻译助手'), findsOneWidget);
     });
 
     testWidgets('empty and unreachable states', (tester) async {
       await _pump(tester, cordisOverrides(plugins: const []));
-      expect(find.text('还没有动态插件'), findsOneWidget);
+      expect(find.text('No dynamic plugins yet'), findsOneWidget);
       await _pump(tester, cordisOverrides(reach: CordisReach.unsupported));
-      expect(find.text('这个连接看不到 Cordis'), findsOneWidget);
+      expect(find.text('Cordis isn’t available here'), findsOneWidget);
     });
   });
 
@@ -165,22 +165,22 @@ void main() {
     testWidgets('a stopped plugin cannot be stopped again', (tester) async {
       await _pump(tester, cordisOverrides());
       await _openSheet(tester, '天气卡片');
-      final stop = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '停止'));
+      final stop = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Stop'));
       expect(stop.onPressed, isNull);
-      final remove = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, '移除'));
+      final remove = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Remove'));
       expect(remove.onPressed, isNotNull);
     });
 
     testWidgets('a failure reads in words; the Host message is behind 详情', (tester) async {
       await _pump(tester, cordisOverrides());
       await _openSheet(tester, '翻译助手');
-      expect(find.text('后台部分没能启动'), findsOneWidget);
+      expect(find.text('Couldn’t start the background component'), findsOneWidget);
       final message = find.textContaining('TypeError');
       expect(message, findsNothing);
-      await tester.tap(find.text('详情'));
+      await tester.tap(find.text('Details'));
       await tester.pump(const Duration(milliseconds: 600));
       expect(message, findsOneWidget);
-      expect(find.text('收起'), findsOneWidget);
+      expect(find.text('Collapse'), findsOneWidget);
     });
 
     testWidgets('停止 calls stopFromPanel with the owner and the plugin', (tester) async {
@@ -192,14 +192,14 @@ void main() {
         {...sampleCordisRows.first, 'activeRun': null, 'latestRun': attempt('pkg-2', 'stopped')},
         ...sampleCordisRows.skip(1),
       ];
-      await tester.tap(find.widgetWithText(OutlinedButton, '停止'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Stop'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(host.carrier.argsOf('dynamicCordisRunner/stopFromPanel'), [
         {'agentId': 's1', 'pluginId': 'clock-a1b2'},
       ]);
       // The sheet follows the inventory read after it.
-      expect(find.descendant(of: find.byType(CordisPluginSheet), matching: find.text('未运行')), findsOneWidget);
+      expect(find.descendant(of: find.byType(CordisPluginSheet), matching: find.text('Not running')), findsOneWidget);
     });
 
     testWidgets('移除 confirms, calls undefineFromPanel, closes and says so', (tester) async {
@@ -207,19 +207,19 @@ void main() {
       addTearDown(host.client.close);
       await _pump(tester, host.overrides);
       await _openSheet(tester, '桌面时钟');
-      await tester.tap(find.widgetWithText(OutlinedButton, '移除'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Remove'));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('移除「桌面时钟」？'), findsOneWidget);
-      expect(find.text('会停止它，并删除全部 2 个版本。'), findsOneWidget);
+      expect(find.text('Remove “桌面时钟”?'), findsOneWidget);
+      expect(find.text('This will stop it and delete all 2 versions.'), findsOneWidget);
       host.rows = [...sampleCordisRows.skip(1)];
-      await tester.tap(find.widgetWithText(FilledButton, '移除'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       expect(host.carrier.argsOf('dynamicCordisRunner/undefineFromPanel'), [
         {'agentId': 's1', 'pluginId': 'clock-a1b2'},
       ]);
       expect(find.byType(CordisPluginSheet), findsNothing);
-      expect(find.text('已移除'), findsOneWidget);
+      expect(find.text('Removed'), findsOneWidget);
     });
 
     testWidgets('a failed stop says so inside the sheet', (tester) async {
@@ -229,7 +229,7 @@ void main() {
           throw const DshRemoteException('session/not-found', 'session "s1" not found');
       await _pump(tester, host.overrides);
       await _openSheet(tester, '桌面时钟');
-      await tester.tap(find.widgetWithText(OutlinedButton, '停止'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Stop'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('没能停止：这个对话已经不在了'), findsOneWidget);
@@ -245,7 +245,7 @@ void main() {
       overrides: cordisOverrides,
       before: (tester) async {
         await _openSheet(tester, '翻译助手');
-        await tester.tap(find.text('详情'));
+        await tester.tap(find.text('Details'));
         await tester.pump(const Duration(milliseconds: 600));
       },
     );

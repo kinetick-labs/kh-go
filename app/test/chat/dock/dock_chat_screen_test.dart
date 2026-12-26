@@ -105,7 +105,7 @@ void main() {
     expect(fold.right, composer.right);
     expect(fold.left - todo.right, DockStackMetrics.accessoryGap);
     // The strip does not repeat the count the todo bar shows.
-    expect(find.textContaining('进度 '), findsNothing);
+    expect(find.textContaining('progress '), findsNothing);
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
   });
 
@@ -134,14 +134,14 @@ void main() {
     expect(strip.left, composer.left);
     expect(strip.right, composer.right);
     // The todo bar is behind: the strip says the count instead.
-    expect(find.textContaining('进度 '), findsOneWidget);
+    expect(find.textContaining('progress '), findsOneWidget);
     expect(_seam(tester), moreOrLessEquals(0, epsilon: 0.5));
 
     await tester.tap(find.byType(ActivityStrip));
     await _framesWithoutSeam(tester);
     expect(tester.getRect(find.byType(TodoBar)).bottom, lessThan(tester.getRect(find.byType(GoalBar)).top));
     expect(tester.getRect(find.byType(GoalBar)).bottom, lessThan(tester.getRect(find.byType(ActivityStrip)).top));
-    expect(find.textContaining('进度 '), findsNothing);
+    expect(find.textContaining('progress '), findsNothing);
   });
 
   testWidgets('bars rising and sinking: the list follows every frame', (tester) async {

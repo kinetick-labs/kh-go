@@ -1,11 +1,10 @@
-// Every way into 「分享」 opens the same panel, and every way out is one tap
-// from it: the key under a reply (beside 复制, the same size), a reply inside
+// Every way into Share opens the same panel, and every way out is one tap
+// from it: the key under a reply (beside Copy, the same size), a reply inside
 // a replay (shared from the replay, not from the open chat). The long-press
 // menu, the drawer and a delivered file are covered beside their own widgets
 // (message_actions_test, wiring_test, artifact_card_test).
 
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:kh_app/share_code/conversation_share.dart';
 import 'package:kh_app/state/artifacts.dart' show FilesChannel;
@@ -39,25 +38,6 @@ class _Out extends ConversationOut {
   Future<void> shareText(String text) async => texts.add(text);
 }
 
-class _Links implements ConversationLinkMaker {
-  final uploads = <String>[];
-
-  @override
-  Future<ConversationLink> upload(Uint8List fileBytes, LinkExpiry expiry, {required String title}) async {
-    uploads.add(title);
-    return ConversationLink(url: Uri.parse('https://go.example.cn/c/a1B2c3D4e5#k=${'K' * 43}'), id: 'a1B2c3D4e5');
-  }
-
-  @override
-  Future<void> revoke(ConversationLink link) async {}
-
-  @override
-  Future<void> restore(ConversationLink link) async {}
-
-  @override
-  Duration get undoWindow => const Duration(seconds: 4);
-}
-
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 30; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
@@ -73,15 +53,12 @@ Future<void> _key(WidgetTester tester, String key) async {
 }
 
 Future<void> _back(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('返回')));
+  await tester.tap(find.descendant(of: find.byType(SharePanel), matching: find.byTooltip('Back')));
   await tester.pumpAndSettle();
 }
 
 /// From the panel's first page: every way out opens, and back.
 Future<void> _everyWayOut(WidgetTester tester, _Out out) async {
-  await _key(tester, 'share-to-link');
-  expect(find.byType(ShareLinkPage), findsOneWidget);
-  await _back(tester);
   await _key(tester, 'share-to-image');
   expect(find.byType(ShareImagePage), findsOneWidget);
   await _back(tester);
@@ -111,21 +88,20 @@ void main() {
         overrides: [
           ...harness.overrides,
           conversationOutProvider.overrideWithValue(out),
-          conversationLinkMakerProvider.overrideWithValue(_Links()),
         ],
       ),
     );
     await pumpFrames(tester);
 
     final share = find.byKey(const ValueKey('reply-share')).last;
-    final copy = find.byTooltip('复制').last;
+    final copy = find.byTooltip('Copy').last;
     final shareBox = tester.getRect(share);
     final copyBox = tester.getRect(copy);
     expect(shareBox.size, copyBox.size, reason: 'the row\'s 36 keys');
     expect(shareBox.top, copyBox.top);
     expect(shareBox.left, moreOrLessEquals(copyBox.right), reason: 'keys sit box to box, as the row does');
     expect(tester.getSize(find.descendant(of: share, matching: find.byType(Icon))), const Size.square(20));
-    expect(find.byTooltip('分享'), findsWidgets);
+    expect(find.byTooltip('Share'), findsWidgets);
     expect(find.byTooltip('好的回答'), findsNothing);
 
     await tester.tap(share);
@@ -148,12 +124,11 @@ void main() {
         overrides: [
           settingsProvider.overrideWith(() => TestSettings()),
           conversationOutProvider.overrideWithValue(out),
-          conversationLinkMakerProvider.overrideWithValue(_Links()),
         ],
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('全文'));
+    await tester.tap(find.byTooltip('Full chat'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('reply-share')).last);

@@ -84,8 +84,8 @@ Future<String> _open(WidgetTester tester, _Engine tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -111,7 +111,7 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
-    expect(find.text('正在回复…'), findsOneWidget);
+    expect(find.text('Replying…'), findsOneWidget);
     await _leave(tester);
     expect(tavern.stops, 0);
   });
@@ -134,7 +134,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('她把灯拧亮', findRichText: true), findsOneWidget);
-    expect(find.text('正在回复…'), findsOneWidget);
+    expect(find.text('Replying…'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
@@ -142,7 +142,7 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(find.text('正在回复…'), findsNothing);
+    expect(find.text('Replying…'), findsNothing);
     await _leave(tester);
     expect(tavern.stops, 0);
   });
@@ -152,19 +152,19 @@ void main() {
     await _open(tester, tavern);
     await tester.pump();
     await tester.pump();
-    expect(find.text('思考中'), findsOneWidget);
+    expect(find.text('Thinking'), findsOneWidget);
     final clock = find.byKey(const ValueKey('tavern-thinking-clock'));
-    expect(find.descendant(of: clock, matching: find.textContaining('秒')), findsOneWidget);
+    expect(find.descendant(of: clock, matching: find.textContaining('Seconds')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('思考中'), findsNothing);
+    expect(find.text('Thinking'), findsNothing);
   });
 
   testWidgets('with nothing running the page opens as it was, and sends', (tester) async {
     final tavern = _Engine();
     await _open(tester, tavern);
     await tester.pumpAndSettle();
-    expect(find.text('正在回复…'), findsNothing);
+    expect(find.text('Replying…'), findsNothing);
     await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
     await tester.tap(find.byIcon(AppIcons.send));

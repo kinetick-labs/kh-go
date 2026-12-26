@@ -28,7 +28,7 @@ Future<Completer<Map<String, Object?>>> beginPaste(WidgetTester tester, FakeTerm
   final view = tester.getRect(find.byType(TerminalView));
   await tester.longPressAt(view.topLeft + const Offset(14, 8));
   await settleTerminal(tester);
-  await tester.tap(find.text('粘贴'));
+  await tester.tap(find.text('Paste'));
   await tester.pump();
   expect(reads, 1);
   expect(backend.attachOf('a').written, isEmpty);
@@ -81,10 +81,10 @@ void main() {
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
     await pumpTerminalPage(tester, backend);
-    expect(find.text('粘贴'), findsNothing);
+    expect(find.text('Paste'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('terminal-more')));
     await settleTerminal(tester);
-    await tester.tap(find.text('粘贴'));
+    await tester.tap(find.text('Paste'));
     await settleTerminal(tester);
 
     expect(backend.attachOf('a').written, '\x1b[200~中文\nnext\x1b[201~');
@@ -186,7 +186,7 @@ void main() {
     final view = tester.getRect(find.byType(TerminalView));
     await tester.longPressAt(view.topLeft + const Offset(14, 8));
     await settleTerminal(tester);
-    expect(find.text('复制'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
 
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
@@ -196,7 +196,7 @@ void main() {
     await settleTerminal(tester);
     expect(clipboard, '中');
     expect(backend.attachOf('a').written, isEmpty);
-    expect(find.text('复制'), findsNothing);
+    expect(find.text('Copy'), findsNothing);
   });
 
   testWidgets('a clipboard reply cannot paste into a fresh attachment of the same terminal', (tester) async {
@@ -206,7 +206,7 @@ void main() {
     final first = tester.widget<TerminalView>(find.byType(TerminalView)).terminal;
     previous.lose();
     await settleTerminal(tester);
-    await tester.tap(find.text('重新连接'));
+    await tester.tap(find.text('Reconnect'));
     await settleTerminal(tester);
     expect(backend.attaches, hasLength(2));
     expect(tester.widget<TerminalView>(find.byType(TerminalView)).terminal, isNot(same(first)));

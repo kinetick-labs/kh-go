@@ -255,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsOneWidget);
 
-      await tester.tap(find.textContaining('执行'));
+      await tester.tap(find.textContaining('Execution'));
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsNothing);
       expect(tester.takeException(), isNull);
@@ -354,7 +354,7 @@ void main() {
       expect(find.byType(ToolImageStrip), findsOneWidget);
 
       // Expanding TurnProcess hides header strip so expanded rows do not duplicate thumbnails.
-      await tester.tap(find.textContaining('已完成'));
+      await tester.tap(find.textContaining('Completed'));
       await tester.pumpAndSettle();
       expect(find.byType(ToolImageStrip), findsOneWidget); // inner collapsed ToolGroup still shows its strip
       expect(tester.takeException(), isNull);

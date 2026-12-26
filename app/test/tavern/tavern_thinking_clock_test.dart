@@ -50,8 +50,8 @@ void main() {
         overrides: [tavernProvider.overrideWith((ref) => tavern)],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: TavernChatPage(chatId: chat),
         ),
@@ -66,7 +66,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('思考中'), findsOneWidget);
+    expect(find.text('Thinking'), findsOneWidget);
     expect(_clock, findsNothing);
 
     // Two seconds in.

@@ -206,7 +206,7 @@ void main() {
     await pumpFrames(tester, 8);
     expect(find.byType(EngineFailureCard), findsOneWidget);
     expect(find.byType(EmptyPrimaryPill), findsNothing);
-    expect(find.text('重新连接'), findsNothing);
+    expect(find.text('Reconnect'), findsNothing);
   });
 
   testWidgets('a remote host never shows the local engine failure card', (tester) async {

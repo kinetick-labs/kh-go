@@ -611,10 +611,6 @@ def application_overrides(source):
         ('app/lib/state/provider_keys.dart','SecureProviderKeyVault',[
             'const SecureProviderKeyVault([this._injected]);',
             'final FlutterSecureStorage? _injected;',
-            'AppSecureStorage get _storage => AppSecureStorage(_injected);']),
-        ('app/lib/share_hosted/hosted_links_state.dart','SecureHostedLinkStore',[
-            'const SecureHostedLinkStore([this._injected]);',
-            'final FlutterSecureStorage? _injected;',
             'AppSecureStorage get _storage => AppSecureStorage(_injected);'])]
     selected=[]
     for path,class_name,declarations in consumers:

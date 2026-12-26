@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies the app's wording for view problems (app/lib/l10n/parts/{view,plugview}_{zh,en}.arb)
+// Copies the app's wording for view problems (app/lib/l10n/parts/{view,plugview,plugin_controls,common}_en.arb)
 // into lib/messages.json, so `check` says exactly what the app's plugin details page says.
 //
 //   node scripts/sync-messages.mjs           write
@@ -25,7 +25,8 @@ function read(locale) {
       if (!prefixes.some((p) => k.startsWith(p)) && !EXTRA.includes(k)) continue
       out[k] = v
       // Positional order of the generated Dart method = declaration order of the placeholders.
-      const names = Object.keys(arb[`@${k}`]?.placeholders ?? {})
+      const declared = Object.keys(arb[`@${k}`]?.placeholders ?? {})
+      const names = declared.length > 0 ? declared : [...new Set([...v.matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)/g)].map((m) => m[1]))]
       if (names.length > 0) params[k] = names
     }
   }
@@ -33,10 +34,9 @@ function read(locale) {
 }
 
 export function render() {
-  const zh = read('zh')
   const en = read('en')
   const sorted = Object.fromEntries(Object.entries(params).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-  return `${JSON.stringify({ zh, en, params: sorted }, null, 1)}\n`
+  return `${JSON.stringify({ en, params: sorted }, null, 1)}\n`
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

@@ -506,9 +506,9 @@ void main() {
       }
       expect(tester.getTopLeft(rows[0]).dx, lessThan(tester.getTopLeft(rows[1]).dx));
       expect(tester.getTopLeft(rows[1]).dx, lessThan(tester.getTopLeft(rows[2]).dx));
-      expect(find.byTooltip('插件'), findsOneWidget);
-      expect(find.byTooltip('本机引擎'), findsOneWidget);
-      expect(find.byTooltip('设置'), findsOneWidget);
+      expect(find.byTooltip('Plugins'), findsOneWidget);
+      expect(find.byTooltip('Local engine'), findsOneWidget);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       for (final other in [
         DrawerDestination.web,
         DrawerDestination.remote,

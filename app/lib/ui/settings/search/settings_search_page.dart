@@ -275,7 +275,6 @@ final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _I
     spots: [...SettingsIndex.spots, ...ref.watch(_pluginSpotsProvider)],
     features: ref.watch(featureSectionsProvider),
     active: AppLocale.lookup(Locale(key.locale.split(RegExp(r'[-_]')).first)),
-    zh: lookupL10n(AppLocale.zhCN),
     en: lookupL10n(AppLocale.en),
     androidFeatures: key.androidFeatures,
     ios: !key.desktop && ref.watch(operatingSystemProvider) == 'ios',

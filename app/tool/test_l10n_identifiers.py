@@ -18,7 +18,7 @@ class IdentifierTests(unittest.TestCase):
         parts.mkdir(parents=True)
         script = app / 'tool/l10n_merge.py'
         shutil.copy2(Path(__file__).with_name('l10n_merge.py'), script)
-        for locale, text in [('zh', '示例'), ('en', 'Example'), ('ja', '例'), ('ru', 'Пример'), ('es', 'Ejemplo'), ('ko', '예시')]:
+        for locale, text in [('en', 'Example'), ('ja', '例'), ('ru', 'Пример'), ('es', 'Ejemplo'), ('ko', '예시')]:
             (parts / f'example_{locale}.arb').write_text(
                 json.dumps({'@@locale': locale, key: text}, ensure_ascii=False), encoding='utf-8')
         result = subprocess.run([sys.executable, '-B', str(script), mode],
@@ -34,7 +34,7 @@ class IdentifierTests(unittest.TestCase):
         result, output = self.run_merge('exampleKey\n', '--no-gen')
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('bad key', result.stdout + result.stderr)
-        self.assertFalse((output / 'app_zh.arb').exists())
+        self.assertFalse((output / 'app_ja.arb').exists())
         self.assertFalse((output / 'app_en.arb').exists())
 
     def test_valid_lower_camel_identifier_still_passes(self):

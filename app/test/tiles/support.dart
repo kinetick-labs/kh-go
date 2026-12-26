@@ -21,8 +21,8 @@ Widget tileApp(Widget child, {Brightness brightness = Brightness.light, List<Ove
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: tileTheme(brightness),
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: AppBackdrop(child: child),
     ),

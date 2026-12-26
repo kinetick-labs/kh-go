@@ -95,10 +95,10 @@ void main() {
       );
       await pump(SeatPlacement.row);
       await tester.pump();
-      expect(find.text('设置'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
       await pump(SeatPlacement.page);
       await tester.pump();
-      expect(find.text('设置'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
       expect(tester.getSize(find.byType(SchemaConfigSeat)), Size.zero);
     });
   });
@@ -170,7 +170,7 @@ void main() {
       await tester.pump();
       expect(find.text('天气'), findsOneWidget);
       expect(find.text('看天气'), findsOneWidget);
-      expect(find.text('未运行'), findsOneWidget);
+      expect(find.text('Not running'), findsOneWidget);
       await pump('someone-else');
       await tester.pump();
       expect(find.text('天气'), findsNothing);

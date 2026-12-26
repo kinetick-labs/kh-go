@@ -95,7 +95,7 @@ void main() {
       if (ending == 'complete') expect(result.evidence, ['  [1] Saved']);
       if (ending == 'error') expect(result.reason, contains('模型请求中断'));
       if (ending == 'trailing') expect(result.reason, contains('计划格式错误'));
-      if (ending == 'cancel') expect(result.reason, contains('已停止'));
+      if (ending == 'cancel') expect(result.reason, contains('Stopped'));
     }
   });
 
@@ -335,7 +335,7 @@ void main() {
     final end = await result;
     await chunks.close();
     expect(end.completed, isFalse);
-    expect(end.message, contains('保存'));
+    expect(end.message, contains('Save'));
     expect(end.screen.text, contains('拒绝页面'));
     expect(end.steps.single, contains('denied'));
     expect(run.actions, hasLength(1));
@@ -439,7 +439,7 @@ void main() {
       (round) => Stream.value('${round == 3 ? '{"do":"read"}\n' : ''}$failed'),
       (step, n) => PhoneOperatorStepResult(
         step.json.containsKey('expect') ? PhoneOperatorOutcome.expectFailed : PhoneOperatorOutcome.done,
-        _screen(n + 1, '首页'),
+        _screen(n + 1, 'Home'),
       ),
       maxSteps: 8,
     );
@@ -601,7 +601,7 @@ void main() {
     cancellation.cancel();
     final end = await result;
     expect(end.completed, isFalse);
-    expect(end.reason, contains('已停止'));
+    expect(end.reason, contains('Stopped'));
     expect(aborted, isTrue);
   });
 
@@ -660,9 +660,9 @@ void main() {
       );
       final next = jsonDecode(run.requests[1]) as Map;
       expect(next['collected_data'], ['[7] 仅采集到的数据', '第二批数据']);
-      expect(next['steps'].join(' '), isNot(contains('数据')));
-      expect(next['screens'].join(' '), isNot(contains('数据')));
-      expect(run.requests.last, isNot(contains('数据')));
+      expect(next['steps'].join(' '), isNot(contains('Data')));
+      expect(next['screens'].join(' '), isNot(contains('Data')));
+      expect(run.requests.last, isNot(contains('Data')));
       expect(end.completed, finish);
       expect(end.collected, ['[7] 仅采集到的数据', '第二批数据']);
       expect(end.evidence, finish ? ['  [1] 页面3'] : isEmpty);

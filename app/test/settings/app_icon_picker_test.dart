@@ -98,11 +98,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('霜白'));
+      await tester.tap(find.text('Frost white'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.frost]);
       expect(_chosen(tester), AppIcon.frost);
-      expect(find.text('桌面图标已选择，回到桌面后更新'), findsOneWidget);
+      expect(find.text('Icon selected. Return to your home screen to see the change.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -110,11 +110,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher);
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('Ink'));
       await tester.pumpAndSettle();
       expect(launcher.sets, [AppIcon.ink]);
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('没能更换，稍后再试'), findsOneWidget);
+      expect(find.text('Couldn’t change the icon. Try again later.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -122,18 +122,18 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..fail = true;
       await _pump(tester, launcher, os: 'ohos');
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('Ink'));
       await tester.pumpAndSettle();
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('没能更换。使用自定义主题或应用分身时不能换桌面图标'), findsOneWidget);
-      expect(find.text('没能更换，稍后再试'), findsNothing);
+      expect(find.text('Couldn’t change it. The launcher icon can’t change under a custom theme or in an app twin.'), findsOneWidget);
+      expect(find.text('Couldn’t change the icon. Try again later.'), findsNothing);
       handle.dispose();
     });
 
     testWidgets('the current icon does nothing', (tester) async {
       final launcher = _FakeLauncher();
       await _pump(tester, launcher);
-      await tester.tap(find.text('雾蓝'));
+      await tester.tap(find.text('Mist'));
       await tester.pumpAndSettle();
       expect(launcher.sets, isEmpty);
       expect(find.byType(SnackBar), findsNothing);
@@ -143,11 +143,11 @@ void main() {
       final handle = tester.ensureSemantics();
       final launcher = _FakeLauncher()..gate = Completer<void>();
       await _pump(tester, launcher);
-      await tester.tap(find.text('夜幕'));
+      await tester.tap(find.text('Nightfall'));
       await tester.pump();
       // Shown at once, before the launcher answers.
       expect(_chosen(tester), AppIcon.night);
-      await tester.tap(find.text('墨'));
+      await tester.tap(find.text('Ink'));
       await tester.pump();
       expect(_chosen(tester), AppIcon.ink);
       expect(launcher.sets, [AppIcon.night]);

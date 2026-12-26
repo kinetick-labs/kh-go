@@ -137,13 +137,13 @@ void main() {
 
     _assertNoSecretInAnyEditable(tester, [_savedKey, 'SECRET-KEY-BODY-DO-NOT-DISPLAY', _savedPassphrase]);
     expect(find.byKey(const ValueKey('ssh-saved-private-key-banner')), findsOneWidget);
-    expect(find.text('已保存私钥（留空保持不变）'), findsOneWidget);
-    expect(find.text('已保存私钥密码（留空保持不变）'), findsOneWidget);
+    expect(find.text('Private key saved (leave empty to keep)'), findsOneWidget);
+    expect(find.text('Passphrase saved (leave empty to keep)'), findsOneWidget);
     expect(tester.widget<DiscardGuard>(find.byType(DiscardGuard)).isDirty(), isFalse);
 
     // Edit only the display name and save with secret fields untouched.
     await tester.enterText(find.widgetWithText(TextField, _keyHost.name), 'Mac Studio Renamed');
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(returned.single?.name, 'Mac Studio Renamed');
@@ -164,13 +164,13 @@ void main() {
 
     _assertNoSecretInAnyEditable(tester, [_savedKey, 'SECRET-KEY-BODY-DO-NOT-DISPLAY']);
 
-    final importBtn = find.text('从文件导入');
+    final importBtn = find.text('From a file');
     await tester.ensureVisible(importBtn);
     await tester.tap(importBtn);
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('ssh-saved-private-key-banner')), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(returned.single?.id, _keyHost.id);
@@ -193,14 +193,14 @@ void main() {
     expect(tester.widget<DiscardGuard>(find.byType(DiscardGuard)).isDirty(), isTrue);
 
     // Saving without a replacement private key is rejected while private-key auth is selected.
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(find.byType(SshHostFormPage), findsOneWidget);
-    expect(find.text('粘贴私钥（以 -----BEGIN 开头的整段文本）'), findsOneWidget);
+    expect(find.text('Paste the full private key (starting with -----BEGIN)'), findsOneWidget);
     expect(returned, isEmpty);
 
     // Switching to password auth and saving removes the old private key and passphrase.
-    final passwordTab = find.text('密码');
+    final passwordTab = find.text('Password');
     await tester.ensureVisible(passwordTab);
     await tester.tap(passwordTab);
     await tester.pumpAndSettle();
@@ -208,7 +208,7 @@ void main() {
       (widget) => widget is TextField && widget.keyboardType == TextInputType.visiblePassword,
     );
     await tester.enterText(pwField, 'new-ssh-password');
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(returned.single?.auth, SshAuthMethod.password);
@@ -225,11 +225,11 @@ void main() {
     final returned = await _openEditForm(tester, host: _pwHost, secrets: secrets);
 
     _assertNoSecretInAnyEditable(tester, [_savedPassword, _savedAttachToken]);
-    expect(find.text('已保存密码（留空保持不变）'), findsOneWidget);
-    expect(find.text('已保存登录令牌（留空保持不变）'), findsOneWidget);
+    expect(find.text('Password saved (leave empty to keep)'), findsOneWidget);
+    expect(find.text('Launch token saved (leave empty to keep)'), findsOneWidget);
 
     // Tapping the Show eye button must never reveal the stored password.
-    final showBtn = find.byTooltip('显示');
+    final showBtn = find.byTooltip('Display');
     await tester.ensureVisible(showBtn);
     await tester.tap(showBtn);
     await tester.pumpAndSettle();
@@ -237,7 +237,7 @@ void main() {
 
     // Saving with blank fields preserves both password and attach token.
     await tester.enterText(find.widgetWithText(TextField, _pwHost.name), 'Linux Box 2');
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(returned.single?.name, 'Linux Box 2');
@@ -262,7 +262,7 @@ void main() {
     );
 
     _assertNoSecretInAnyEditable(tester, [_savedKey, _savedPassphrase]);
-    await tester.tap(find.widgetWithText(FilledButton, '测试连接'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Test'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 

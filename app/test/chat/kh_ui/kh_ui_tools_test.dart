@@ -47,20 +47,20 @@ void main() {
       );
       await tester.pump();
       expect(find.text('01:30'), findsOneWidget);
-      await tester.tap(find.text('开始'));
+      await tester.tap(find.text('Started '));
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
-      await tester.tap(find.text('暂停'));
+      await tester.tap(find.text('Pause'));
       now = now.add(const Duration(seconds: 30));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('01:00'), findsOneWidget);
-      expect(find.text('已暂停'), findsOneWidget);
-      await tester.tap(find.text('继续'));
+      expect(find.text('Paused'), findsOneWidget);
+      await tester.tap(find.text('Continue'));
       now = now.add(const Duration(seconds: 61));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('时间到'), findsOneWidget);
+      expect(find.text('Time\'s up'), findsOneWidget);
       expect(find.text('00:00'), findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.restart));
       await tester.pump(const Duration(milliseconds: 100));
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpWidget(card(const ValueKey(2)));
     await tester.pump();
     expect(find.text('2/2'), findsOneWidget);
-    await tester.tap(find.text('清空勾选'));
+    await tester.tap(find.text('Clear ticks'));
     await pumpFrames(tester, 20);
     expect(find.text('0/2'), findsOneWidget);
   });
@@ -176,11 +176,11 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('开始').last);
+      await tester.tap(find.text('Started ').last);
       now = now.add(const Duration(minutes: 6));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('时间到'), findsOneWidget);
+      expect(find.text('Time\'s up'), findsOneWidget);
       expect(find.text('25:00'), findsOneWidget);
     });
   });

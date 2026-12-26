@@ -57,7 +57,7 @@ void main() {
       final rowNode = tester.getSemantics(row);
       final rowData = rowNode.getSemanticsData();
       expect(rowData.label, contains(title));
-      expect(rowData.label, contains('官方'));
+      expect(rowData.label, contains('Official'));
       expect(rowData.label, contains('0.2.1-rc.2'));
       expect(rowData.label, contains('为智能体提供搜索历史会话的工具。'));
       expect(rowData.flagsCollection.isButton, isTrue);

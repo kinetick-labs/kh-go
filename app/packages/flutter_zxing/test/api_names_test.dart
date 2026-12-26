@@ -65,7 +65,7 @@ const List<Type> _types = <Type>[
   ScannerLocalizations,
   ScannerLocalizationsEn,
   ScannerLocalizationsRu, ScannerLocalizationsDe, ScannerLocalizationsEs,
-  ScannerLocalizationsFr, ScannerLocalizationsZh, ScannerIcon,
+  ScannerLocalizationsFr, ScannerIcon,
   ScannerIconData,
   ScannerIconSet,
   ScannerIcons,

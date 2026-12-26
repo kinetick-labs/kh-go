@@ -18,7 +18,7 @@ class ScannerPortabilityTest(unittest.TestCase):
                 separator = '\\' if prefix.startswith('C:') else '/'
                 rows = [(prefix + separator + 'ui', [], ['page.dart', 'page.g.dart']),
                         (prefix + separator + 'l10n', [], ['l10n.dart']),
-                        (prefix + separator + 'l10n' + separator + 'gen', [], ['app_localizations_zh.dart'])]
+                        (prefix + separator + 'l10n' + separator + 'gen', [], ['app_localizations_ja.dart'])]
                 with patch.object(l10n_scan.os.path, 'isfile', return_value=False), \
                         patch.object(l10n_scan.os, 'walk', return_value=rows):
                     result = list(l10n_scan.dart_files([prefix]))
@@ -26,7 +26,7 @@ class ScannerPortabilityTest(unittest.TestCase):
                 self.assertTrue(result[0].endswith('page.dart'))
 
     def test_explicit_file_request_remains_explicit(self):
-        path = '/repo/app/lib/l10n/gen/app_localizations_zh.dart'
+        path = '/repo/app/lib/l10n/gen/app_localizations_ja.dart'
         with patch.object(l10n_scan.os.path, 'isfile', return_value=True):
             self.assertEqual(list(l10n_scan.dart_files([path])), [path])
 

@@ -10,7 +10,6 @@ import 'notify_state.dart';
 /// 设置 → 语言.
 enum AppLanguage {
   system,
-  zh,
   en,
   ja,
   ru,
@@ -20,7 +19,6 @@ enum AppLanguage {
   /// The fixed locale, or null to follow the system languages.
   Locale? get locale => switch (this) {
     AppLanguage.system => null,
-    AppLanguage.zh => AppLocale.zhCN,
     AppLanguage.en => AppLocale.en,
     AppLanguage.ja => AppLocale.ja,
     AppLanguage.ru => AppLocale.ru,

@@ -47,7 +47,7 @@ void main() {
         expect(find.byType(UserBubble), findsNothing);
         expect(find.byType(BackgroundTaskNotice), findsNothing);
         expect(find.text(text), findsNothing);
-        for (final label in ['未发送', '撤回', '立即发送', '发送', '改为插话']) {
+        for (final label in ['Not sent', 'Undo', 'Send now', 'Send', 'Steer instead']) {
           expect(find.text(label), findsNothing);
         }
         expect(h.client.calls, isEmpty);
@@ -68,7 +68,7 @@ void main() {
     await h.settle(tester);
     expect(h.state.pending, isEmpty);
     expect(find.byType(UserBubble), findsNothing);
-    expect(find.text('撤回'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
   });
 
   testWidgets('the next send carries only the person\'s words; the note goes with that turn unseen', (tester) async {
@@ -82,7 +82,7 @@ void main() {
     expect(h.client.calls, ['prompt:queue:帮我看看这个项目']);
     expect(h.state.pending.map((p) => p.text), ['帮我看看这个项目']);
     expect(find.byType(UserBubble), findsOneWidget);
-    expect(find.text('撤回'), findsNothing, reason: 'still on its way: no inbox entry yet');
+    expect(find.text('Undo'), findsNothing, reason: 'still on its way: no inbox entry yet');
     final requestId = h.client.sent.single.requestId;
     // DSH: the turn starts, takes the notes and the prompt out of the inbox and logs them.
     h.splice([
@@ -193,8 +193,8 @@ void main() {
     await pumpFrames(tester);
     expect(find.byType(UserBubble), findsNothing);
     expect(find.text(_engineNotes['user-approval']!), findsNothing);
-    expect(find.text('撤回'), findsNothing);
-    expect(find.text('未发送'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Not sent'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

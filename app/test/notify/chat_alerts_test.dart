@@ -412,7 +412,7 @@ void main() {
       expect(done.fullText, isNot(contains(key.substring(8))));
 
       final failed = out.alerts.singleWhere((a) => a.sessionId == 's2');
-      expect(failed.fullText, contains('请求太频繁'));
+      expect(failed.fullText, contains('Too many requests'));
       expect(failed.fullText, isNot(contains(key.substring(8))));
     });
 

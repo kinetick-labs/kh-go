@@ -149,7 +149,7 @@ void main() {
   group('ToolRow', () {
     testWidgets('no view: nothing changes', (tester) async {
       await pumpRows(tester, [weather('plain')]);
-      expect(inRow('plain', find.text('东京')), findsOneWidget);
+      expect(inRow('plain', find.text('Tokyo')), findsOneWidget);
       await expand(tester, 'plain');
       expect(find.byType(PluginToolCard), findsNothing);
       expect(inRow('plain', find.byType(ToolDetail)), findsOneWidget);
@@ -160,21 +160,21 @@ void main() {
         weather('card', meta: {'dsh-go/view': weatherCard}),
       ]);
       expect(inRow('card', find.byType(PluginToolCard)), findsOneWidget);
-      expect(inRow('card', find.text('最高')), findsOneWidget);
+      expect(inRow('card', find.text('highest')), findsOneWidget);
       expect(inRow('card', find.text('21°')), findsOneWidget);
       // The title is on the card; the row says what was asked.
       expect(inRow('card', find.text('东京 · 未来 3 天')), findsOneWidget);
-      expect(inRow('card', find.text('东京')), findsOneWidget);
+      expect(inRow('card', find.text('Tokyo')), findsOneWidget);
       // Parameters and result wait under 「详情」.
       expect(inRow('card', find.byType(ToolDetail)), findsNothing);
-      await tester.tap(inRow('card', find.text('详情')));
+      await tester.tap(inRow('card', find.text('Details')));
       await pumpFrames(tester, 12);
       expect(inRow('card', find.byType(ToolDetail)), findsOneWidget);
       // Closing the row folds the whole thing; the row takes the title.
       await expand(tester, 'card');
-      expect(inRow('card', find.text('最高')), findsNothing);
+      expect(inRow('card', find.text('highest')), findsNothing);
       expect(inRow('card', find.text('东京 · 未来 3 天')), findsOneWidget);
-      expect(inRow('card', find.text('东京')), findsNothing);
+      expect(inRow('card', find.text('Tokyo')), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -182,17 +182,17 @@ void main() {
       final running = weather('late', status: ToolStatus.running);
       final done = weather('late', meta: {'dsh-go/view': weatherCard});
       await pumpRows(tester, [running]);
-      expect(inRow('late', find.text('最高')), findsNothing);
+      expect(inRow('late', find.text('highest')), findsNothing);
       await pumpRows(tester, [done]);
       await pumpFrames(tester, 12);
-      expect(inRow('late', find.text('最高')), findsOneWidget);
+      expect(inRow('late', find.text('highest')), findsOneWidget);
       // Closed by hand: it stays closed while the row updates.
       await expand(tester, 'late');
       await pumpRows(tester, [
         weather('late', meta: {'dsh-go/view': weatherCard, 'n': 2}),
       ]);
       await pumpFrames(tester, 12);
-      expect(inRow('late', find.text('最高')), findsNothing);
+      expect(inRow('late', find.text('highest')), findsNothing);
     });
 
     testWidgets('inside a folded turn: a plain row, the card is elsewhere', (tester) async {
@@ -200,7 +200,7 @@ void main() {
         weather('in', meta: {'dsh-go/view': weatherCard}),
       ], card: ToolCardPlacement.rowOnly);
       expect(inRow('in', find.text('东京 · 未来 3 天')), findsOneWidget);
-      expect(inRow('in', find.text('最高')), findsNothing);
+      expect(inRow('in', find.text('highest')), findsNothing);
       await expand(tester, 'in');
       expect(inRow('in', find.byType(PluginToolCard)), findsNothing);
       expect(inRow('in', find.byType(ToolDetail)), findsOneWidget);
@@ -210,11 +210,11 @@ void main() {
       await pumpRows(tester, [
         weather('out', meta: {'dsh-go/view': weatherCard}),
       ], card: ToolCardPlacement.cardOnly);
-      expect(inRow('out', find.text('最高')), findsOneWidget);
+      expect(inRow('out', find.text('highest')), findsOneWidget);
       expect(inRow('out', find.text('东京 · 未来 3 天')), findsOneWidget);
       // No tool line, no 「详情」.
       expect(inRow('out', find.byType(StreamRowFrame)), findsNothing);
-      expect(inRow('out', find.text('详情')), findsNothing);
+      expect(inRow('out', find.text('Details')), findsNothing);
       final row = tester.getRect(find.byKey(const ValueKey('out')));
       final card = tester.getRect(inRow('out', find.byType(PluginToolCard)));
       expect(card.top - row.top, 4);
@@ -230,7 +230,7 @@ void main() {
           },
         ),
       ]);
-      expect(inRow('untitled', find.text('东京')), findsOneWidget);
+      expect(inRow('untitled', find.text('Tokyo')), findsOneWidget);
     });
 
     testWidgets('a broken view: one line, then the usual detail', (tester) async {
@@ -242,9 +242,9 @@ void main() {
           },
         ),
       ]);
-      expect(inRow('broken', find.text('东京')), findsOneWidget);
+      expect(inRow('broken', find.text('Tokyo')), findsOneWidget);
       await expand(tester, 'broken');
-      expect(inRow('broken', find.text('插件界面有误')), findsOneWidget);
+      expect(inRow('broken', find.text('Plugin view has an error')), findsOneWidget);
       expect(inRow('broken', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -281,10 +281,10 @@ void main() {
       }
       expect(tester.takeException(), isNull);
       expect(inRow('a', find.text('21°')), findsOneWidget);
-      expect(inRow('b', find.text('插件界面有误')), findsOneWidget);
-      expect(inRow('c', find.text('插件界面有误')), findsOneWidget);
-      expect(inRow('d', find.text('图片无法显示')), findsOneWidget);
-      expect(inRow('e', find.text('这部分无法显示')), findsOneWidget);
+      expect(inRow('b', find.text('Plugin view has an error')), findsOneWidget);
+      expect(inRow('c', find.text('Plugin view has an error')), findsOneWidget);
+      expect(inRow('d', find.text('Can’t display image')), findsOneWidget);
+      expect(inRow('e', find.text('Can’t display this section')), findsOneWidget);
       expect(inRow('f', find.byType(ToolDetail)), findsOneWidget);
     });
 
@@ -302,8 +302,8 @@ void main() {
         ),
       ]);
       expect(inRow('ro', find.text('续费')), findsNothing);
-      expect(inRow('ro', find.text('重置')), findsNothing);
-      expect(inRow('ro', find.text('近 7 天')), findsOneWidget);
+      expect(inRow('ro', find.text('Reset')), findsNothing);
+      expect(inRow('ro', find.text('Last 7 days')), findsOneWidget);
       final card = find.descendant(
         of: find.descendant(of: find.byType(PluginToolCard), matching: find.byType(GlassSurface)),
         matching: find.byType(InkWell),
@@ -324,7 +324,7 @@ void main() {
       expect(item.name, 'weather_card');
       expect((item.meta as Map)['other'], 'kept');
       await pumpRows(tester, [item]);
-      expect(inRow(item.callId, find.text('东京 · 今天')), findsOneWidget);
+      expect(inRow(item.callId, find.text('Tokyo · Today')), findsOneWidget);
       expect(inRow(item.callId, find.text('14°')), findsOneWidget);
       expect(inRow(item.callId, find.text('降水概率')), findsOneWidget);
     });

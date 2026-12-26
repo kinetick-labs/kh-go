@@ -52,8 +52,8 @@ Future<void> _settings(WidgetTester tester, List<TavernChatFile> picked) async {
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernSettingsPage(),
       ),
@@ -171,8 +171,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
-    expect(find.text('换成了 ST 主题「Dark V 1.0」的配色'), findsOneWidget);
-    expect(find.text('ST 主题：Dark V 1.0'), findsOneWidget);
+    expect(find.text('Now using the colours of the ST theme “Dark V 1.0”'), findsOneWidget);
+    expect(find.text('ST theme: Dark V 1.0'), findsOneWidget);
     // No custom CSS in this one: nothing to switch.
     expect(find.byKey(const ValueKey('tavern-st-theme-css')), findsNothing);
     final prefs = await SharedPreferences.getInstance();
@@ -210,7 +210,7 @@ void main() {
     expect(container.read(tavernStThemeProvider)!.canvasCss, css);
 
     await _show(tester, 'tavern-st-theme-css');
-    expect(find.text('用它的自定义 CSS'), findsOneWidget);
+    expect(find.text('Use its custom CSS'), findsOneWidget);
     expect(
       tester
           .widget<Switch>(

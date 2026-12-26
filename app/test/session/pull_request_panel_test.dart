@@ -69,7 +69,7 @@ class _Browser implements AccountBrowser {
 
 void main() {
   group('pullRequestRowValue', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     final en = lookupL10n(AppLocale.en);
 
     test('an open PR: number, CI without the skipped, then the review', () {
@@ -176,7 +176,7 @@ void main() {
         login: 'octocat',
       );
       expect(find.text('#12 · CI 1/3 · 要求修改'), findsOneWidget);
-      expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '有检查失败'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Some checks failed'), findsOneWidget);
       // The state is the glyph: the PR one, green, read out as 开着.
       final glyph = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '开着');
       expect(glyph, findsOneWidget);
@@ -188,24 +188,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('#12 Add the PR row'), findsOneWidget);
       expect(find.text('开着 · feat/x → main · octo/app'), findsOneWidget);
-      expect(find.text('检查 · 1 项失败 · 1 项进行中 · 1 项通过 · 1 项跳过'), findsOneWidget);
+      expect(find.text('检查 · 1 项失败 · 1 项进行中 · 1 项通过 · 1 skipped'), findsOneWidget);
       // Only the failed check until the rest are asked for.
       expect(find.text('test'), findsOneWidget);
       for (final name in ['lint', 'build', 'docs']) {
         expect(find.text(name), findsNothing);
       }
-      await tester.tap(find.text('其余 3 项'));
+      await tester.tap(find.text('3 more'));
       await tester.pumpAndSettle();
       for (final name in ['test', 'lint', 'build', 'docs']) {
         expect(find.text(name), findsOneWidget);
       }
-      expect(find.text('收起'), findsOneWidget);
-      expect(find.text('要求修改'), findsOneWidget);
-      expect(find.text('被分支保护拦着'), findsOneWidget);
-      expect(find.text('用 GitHub 账号 @octocat 查询'), findsOneWidget);
+      expect(find.text('Collapse'), findsOneWidget);
+      expect(find.text('Changes requested'), findsOneWidget);
+      expect(find.text('Blocked by branch protection'), findsOneWidget);
+      expect(find.text('Checked as @octocat on GitHub'), findsOneWidget);
 
       await tester.tap(find.text('test'));
-      await tester.tap(find.byTooltip('刷新'));
+      await tester.tap(find.byTooltip('Refresh'));
       await tester.ensureVisible(find.byKey(const ValueKey('pull-request-open')));
       await tester.tap(find.byKey(const ValueKey('pull-request-open')));
       await tester.pump();
@@ -242,16 +242,16 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
       expect(find.text('build'), findsNothing);
-      expect(find.text('其余 2 项'), findsOneWidget);
+      expect(find.text('2 more'), findsOneWidget);
     });
 
     testWidgets('a private repository offers the sign-in and the branch on GitHub', (tester) async {
       final (browser, _) = await pump(tester, const PullRequestLookup(git: _git, failure: GitHubFailure.notFound));
-      expect(find.text('登录后可看'), findsOneWidget);
+      expect(find.text('Sign in to see'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('overview-pull-request')));
       await tester.pumpAndSettle();
-      expect(find.text('octo/app 可能是私有仓库，登录 GitHub 后才能看到它的 PR 和检查。'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '登录 GitHub'), findsOneWidget);
+      expect(find.text('octo/app may be private. Sign in to GitHub to see its pull request and checks.'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Sign in to GitHub'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('pull-request-open')));
       await tester.tap(find.byKey(const ValueKey('pull-request-open')));
       await tester.pump();

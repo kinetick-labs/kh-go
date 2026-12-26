@@ -60,8 +60,8 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: testTheme(brightness),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: RepaintBoundary(
             key: key,
@@ -90,12 +90,12 @@ void main() {
       return true;
     });
     expect(find.text('flutter test test/auth/login_controller_test.dart'), findsOneWidget);
-    await tester.tap(find.text('允许'));
+    await tester.tap(find.text('Allow'));
     await tester.pump(const Duration(milliseconds: 300));
     // Generic allow-always label renders honestly as 允许此类 rather than 总是允许.
-    await tester.tap(find.text('允许此类'));
+    await tester.tap(find.text('Allow similar'));
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('拒绝'));
+    await tester.tap(find.text('Decline'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(given, ['a', 'b', 'c']);
   });
@@ -116,10 +116,10 @@ void main() {
 
   testWidgets('an answer that did not arrive leaves the card, and says so', (tester) async {
     await pump(tester, const [_permission], (ask, {option, text}) async => false);
-    await tester.tap(find.text('允许'));
+    await tester.tap(find.text('Allow'));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('没送到，再试一次'), findsOneWidget);
-    expect(find.text('允许'), findsOneWidget);
+    expect(find.text('Not delivered. Try again'), findsOneWidget);
+    expect(find.text('Allow'), findsOneWidget);
   });
 
   testWidgets('nothing waiting takes no room; many fold behind a line', (tester) async {
@@ -139,10 +139,10 @@ void main() {
         ),
     ];
     await pump(tester, many, (ask, {option, text}) async => true);
-    expect(find.text('允许'), findsNWidgets(2));
-    await tester.tap(find.text('还有 2 条'));
+    expect(find.text('Allow'), findsNWidgets(2));
+    await tester.tap(find.text('2 more'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('允许'), findsNWidgets(4));
+    expect(find.text('Allow'), findsNWidgets(4));
   });
 
   for (final brightness in Brightness.values) {

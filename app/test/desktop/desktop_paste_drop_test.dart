@@ -35,7 +35,7 @@ Uint8List _minimalPng() => Uint8List.fromList([
 ]);
 
 Widget _host(Widget child) => MaterialApp(
-  locale: AppLocale.zhCN,
+  locale: AppLocale.en,
   localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
   supportedLocales: AppLocale.supported,
   theme: testTheme(Brightness.light),
@@ -47,7 +47,7 @@ void main() {
   final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
   });
 
   tearDown(() {
@@ -461,7 +461,7 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
 
-      final pasteButton = find.text('粘贴');
+      final pasteButton = find.text('Paste');
       expect(pasteButton, findsOneWidget);
       await tester.tap(pasteButton);
       await tester.pumpAndSettle();

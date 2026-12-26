@@ -105,7 +105,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       final header = find.byType(ChatHeader);
-      expect(find.descendant(of: header, matching: find.textContaining('1 个后台任务')), findsOneWidget);
+      expect(find.descendant(of: header, matching: find.textContaining('1 background job')), findsOneWidget);
     });
 
     testWidgets('typing opens the composer: corners tighten, the model shows, then it folds', (tester) async {
@@ -122,7 +122,7 @@ void main() {
       expect(tester.getSize(find.byType(Composer)).height, greaterThan(resting));
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -289,7 +289,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       final whileTypingLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -309,7 +309,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await tester.pumpAndSettle();
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       final afterDismissLogStart = tester.testTextInput.log.length;
       await tester.tapAt(const Offset(195, 60));
       await tester.pumpAndSettle();
@@ -719,7 +719,7 @@ void main() {
       ];
       await panel(tester, harness: harness);
       await tester.pump();
-      expect(find.text('列表里的标题'), findsOneWidget);
+      expect(find.text('标题 in 列表'), findsOneWidget);
     });
 
     for (final (mode, opens) in [(SubagentMode.oneShot, false), (SubagentMode.continuable, true)]) {
@@ -741,7 +741,7 @@ void main() {
         expect(find.byKey(const ValueKey('overview-plan')), opens ? findsOneWidget : findsNothing);
         await tester.tap(find.byKey(const ValueKey('overview-model')), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text('管理模型'), opens ? findsOneWidget : findsNothing);
+        expect(find.text('Manage models'), opens ? findsOneWidget : findsNothing);
       });
     }
 
@@ -826,18 +826,18 @@ void main() {
           ],
         ),
       );
-      await tester.tap(find.text('插件').first);
+      await tester.tap(find.text('Plugins').first);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('pane-find-plugins')), findsOneWidget);
     });
 
     testWidgets('插件 is there with no plugins, and says where they come from', (tester) async {
       final opened = await panel(tester);
-      await tester.tap(find.text('插件'));
+      await tester.tap(find.text('Plugins'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(ConversationOverview), findsNothing);
-      expect(find.text('这段对话还没有插件面板'), findsOneWidget);
+      expect(find.text('No plugin panels for this chat yet'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('pane-find-plugins')));
       expect(opened, [DrawerDestination.plugins]);
     });
@@ -857,7 +857,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('插件').first);
+      await tester.tap(find.text('Plugins').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
     }
@@ -878,7 +878,7 @@ void main() {
         NativePanel(package: 'a', id: 'chat', title: '工具', placement: {DshGoPanel.chatPanel}),
       ]);
       expect(find.byKey(const ValueKey('pane-native|a|chat')), findsNothing);
-      expect(find.text('这段对话还没有插件面板'), findsNothing);
+      expect(find.text('No plugin panels for this chat yet'), findsNothing);
     });
 
     testWidgets('every shortcut ticked on a narrow phone still fits', (tester) async {
@@ -908,8 +908,8 @@ void main() {
       for (final key in ['overview-title', 'overview-elapsed', 'overview-speed', 'overview-context', 'overview-plan']) {
         expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
       }
-      expect(find.text('思考深度'), findsOneWidget);
-      for (final card in ['进度', '后台任务', '子代理']) {
+      expect(find.text('Thinking effort'), findsOneWidget);
+      for (final card in ['Progress', 'Background jobs', 'Subagent']) {
         expect(find.text(card), findsNothing, reason: card);
       }
     });
@@ -922,7 +922,7 @@ void main() {
       expect(harness.controllers['s1']!.commandLines, ['/plan']);
       await tester.tap(find.byKey(const ValueKey('overview-title')));
       await tester.pumpAndSettle();
-      expect(find.text('重命名对话'), findsOneWidget);
+      expect(find.text('Rename chat'), findsOneWidget);
     });
 
     testWidgets('a figure opens its tab', (tester) async {
@@ -942,9 +942,9 @@ void main() {
           ),
         ),
       );
-      expect(find.text('进度'), findsOneWidget);
+      expect(find.text('Progress'), findsOneWidget);
       expect(find.text('修好登录的重复提交'), findsOneWidget);
-      expect(find.text('进行中 · 第 2 / 8 轮'), findsOneWidget);
+      expect(find.text('working · Round 2 / 8'), findsOneWidget);
       expect(find.text('1/3'), findsOneWidget);
       expect(find.text('跑测试'), findsOneWidget);
       expect(find.text('写说明'), findsOneWidget);
@@ -956,7 +956,7 @@ void main() {
       await tester.pump();
       expect(find.text('npm run dev'), findsOneWidget);
       expect(find.text('flutter test'), findsOneWidget);
-      await tester.tap(find.text('1 个运行中'));
+      await tester.tap(find.text('1 running'));
       await pumpFrames(tester, 8);
       expect(find.byType(JobsTab), findsOneWidget);
     });
@@ -984,7 +984,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       await tester.scrollUntilVisible(
-        find.text('还有 1 项待办'),
+        find.text('1 more to-do'),
         200,
         scrollable: find.descendant(of: find.byType(ConversationOverview), matching: find.byType(Scrollable)),
       );

@@ -141,7 +141,7 @@ void main() {
     await gesture.up();
     await tester.tap(option);
     await tester.pump();
-    await tester.tap(find.text('发送'));
+    await tester.tap(find.text('Send'));
     await pumpFrames(tester, 4);
     final send = find.byType(FilledButton);
     final busy = await tester.startGesture(tester.getCenter(send));
@@ -194,12 +194,12 @@ void main() {
   testWidgets('multiple choice sends once, in option order', (tester) async {
     final outbox = Outbox();
     await tester.pumpWidget(host(parts, outbox: outbox));
-    expect(find.text('可多选'), findsOneWidget);
+    expect(find.text('Select any'), findsOneWidget);
     await tester.tap(find.text('Rust 工具链'));
     await tester.tap(find.text('Node.js 22'));
     await tester.pump();
     expect(outbox.sent, isEmpty);
-    await tester.tap(find.text('发送'));
+    await tester.tap(find.text('Send'));
     await pumpFrames(tester, 4);
     expect(outbox.sent, ['[dsh-ui reply] 要装哪些组件\n选择：Node.js 22、Rust 工具链']);
   });
@@ -225,7 +225,7 @@ void main() {
     await tester.tap(find.text('方案 A'));
     await tester.pump();
     expect(outbox.sent, isEmpty);
-    expect(find.text('回复结束后可选'), findsOneWidget);
+    expect(find.text('Choose when the reply is complete'), findsOneWidget);
   });
 
   testWidgets('answered views highlight the choice; others expire', (tester) async {
@@ -233,7 +233,7 @@ void main() {
     final answered = DshUiState(DshUiInteraction.answered, reply: parseDshUiReply('[dsh-ui reply] 选一个方案\n选择：方案 B'));
     await tester.pumpWidget(host(choose, outbox: outbox, state: answered));
     expect(find.byIcon(AppIcons.radioOn), findsOneWidget);
-    expect(find.text('已失效'), findsNothing);
+    expect(find.text('Expired'), findsNothing);
     await tester.tap(find.text('方案 A'));
     expect(outbox.sent, isEmpty);
 
@@ -242,10 +242,10 @@ void main() {
     await tester.pumpWidget(host(choose, outbox: outbox, state: other));
     await pumpFrames(tester, 12);
     expect(find.byIcon(AppIcons.radioOn), findsNothing);
-    expect(find.text('已失效'), findsOneWidget);
+    expect(find.text('Expired'), findsOneWidget);
 
     await tester.pumpWidget(host(choose, outbox: outbox, state: DshUiState.expired));
-    expect(find.text('已失效'), findsOneWidget);
+    expect(find.text('Expired'), findsOneWidget);
   });
 
   testWidgets('without a scope the view is read-only', (tester) async {
@@ -253,25 +253,25 @@ void main() {
     await tester.tap(find.text('方案 A'));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('已失效'), findsNothing);
+    expect(find.text('Expired'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('a broken view falls back to code with a resend button', (tester) async {
     final outbox = Outbox();
     await tester.pumpWidget(host('{"type":"chart",', outbox: outbox));
-    expect(find.text('这个视图格式有误'), findsOneWidget);
+    expect(find.text('This view has a formatting error'), findsOneWidget);
     expect(find.text('json'), findsOneWidget);
-    await tester.tap(find.text('让它重发'));
+    await tester.tap(find.text('Ask to resend'));
     await pumpFrames(tester, 4);
     expect(outbox.resent.single, startsWith('上一个 dsh-ui 视图无法显示：view：不是合法的 JSON'));
-    expect(find.text('让它重发'), findsNothing, reason: 'asked once');
+    expect(find.text('Ask to resend'), findsNothing, reason: 'asked once');
 
     await tester.pumpWidget(host('{"type":"nope"}', outbox: outbox, state: DshUiState.running));
-    expect(find.text('这个视图格式有误'), findsOneWidget);
-    expect(find.text('让它重发'), findsNothing);
+    expect(find.text('This view has a formatting error'), findsOneWidget);
+    expect(find.text('Ask to resend'), findsNothing);
     await tester.pumpWidget(host('{"type":"nope"}', scope: false));
-    expect(find.text('让它重发'), findsNothing);
+    expect(find.text('Ask to resend'), findsNothing);
   });
 
   testWidgets('streaming shows a skeleton; an interrupted block falls back', (tester) async {
@@ -279,14 +279,14 @@ void main() {
     const partial = '{"type":"stack","title":"近 6 个月支出","children":[{"type":"chart"';
     await tester.pumpWidget(host(partial, outbox: Outbox(), streaming: true, closed: false));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.bySemanticsLabel(RegExp('正在生成视图')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Generating view')), findsOneWidget);
     expect(find.text('近 6 个月支出'), findsOneWidget);
-    expect(find.text('这个视图格式有误'), findsNothing);
+    expect(find.text('This view has a formatting error'), findsNothing);
 
     await tester.pumpWidget(host(partial, outbox: Outbox(), closed: false));
     await pumpFrames(tester, 20);
-    expect(find.text('视图没有生成完'), findsOneWidget);
-    expect(find.text('让它重发'), findsNothing);
+    expect(find.text('View is still generating'), findsOneWidget);
+    expect(find.text('Ask to resend'), findsNothing);
     handle.dispose();
   });
 

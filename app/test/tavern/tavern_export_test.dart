@@ -42,8 +42,8 @@ Future<List<_Shared>> _open(WidgetTester tester, PreviewTavern tavern) async {
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
@@ -68,7 +68,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-more')));
     await tester.pumpAndSettle();
-    expect(find.text('导出角色卡（PNG）'), findsOneWidget);
+    expect(find.text('Export card (PNG)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-export-json')));
     await tester.pumpAndSettle();
 
@@ -88,6 +88,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(shared, isEmpty);
-    expect(find.text('没能导出这张卡'), findsOneWidget);
+    expect(find.text('Couldn\'t export this card'), findsOneWidget);
   });
 }

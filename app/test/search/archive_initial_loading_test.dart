@@ -151,7 +151,7 @@ void main() {
 
         await _frames(tester);
         final c = ProviderScope.containerOf(tester.element(find.byType(_ArchiveLauncher)));
-        await tester.tap(find.text('打开归档'));
+        await tester.tap(find.text('Open 归档'));
         await _frames(tester);
         expect(opens, 1);
         expect(c.read(localConnectionProvider).value?.client, same(old));
@@ -189,13 +189,13 @@ void main() {
         // The user opens the sheet only after the initial connection transition.
         await tester.tap(find.byType(SearchResultTile));
         await _frames(tester);
-        expect(find.text('恢复并打开'), findsOneWidget);
+        expect(find.text('Restore and open'), findsOneWidget);
         if (!restoreAfterReady) {
           expect(c.read(activeConnectionProvider).isLoading, isTrue);
           expect(c.read(activeConnectionProvider).value?.client, same(old));
           expect(opening.isCompleted, isFalse);
         }
-        await tester.tap(find.text('恢复并打开'));
+        await tester.tap(find.text('Restore and open'));
         await _frames(tester);
         // Actual fake-service processing is separate from reaching the old API.
         expect(oldHost.argsOf('workspace/unarchiveSession'), isEmpty);

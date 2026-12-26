@@ -54,8 +54,8 @@ Widget testApp(Widget home, {Brightness brightness = Brightness.light, List<Over
       theme: testTheme(Brightness.light),
       darkTheme: testTheme(Brightness.dark),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // As the app's root does (lib/app.dart).
       builder: (context, child) => MirroredSideInsets(child: child!),

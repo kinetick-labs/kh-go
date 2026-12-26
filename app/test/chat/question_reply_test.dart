@@ -199,7 +199,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
     expect(find.text('SQLite\nPostgreSQL\n保留旧数据'), findsOneWidget);
     expect(find.text('交付要求'), findsOneWidget);
     expect(find.text('先运行测试'), findsOneWidget);
@@ -226,19 +226,19 @@ void main() {
     expect(controller.answers.single.$1.eventId, _request.eventId);
     expect(controller.answers.single.$2.single.custom, '先运行测试');
     expect(controller.sent, isEmpty);
-    expect(find.text('已回答'), findsNothing, reason: 'an RPC acknowledgement alone is not a saved answer');
+    expect(find.text('Answered'), findsNothing, reason: 'an RPC acknowledgement alone is not a saved answer');
     controller.emit(_restored());
     await pumpFrames(tester);
-    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
     expect(find.text('先运行测试'), findsOneWidget);
-    expect(find.text('发送文字将回答待答问题'), findsNothing);
+    expect(find.text('Send text as an answer'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
     await pumpFrames(tester);
     final replay = ChatHarness(session: 's1', states: {'s1': _restored()});
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: replay.overrides));
     await pumpFrames(tester);
-    expect(find.text('已回答'), findsOneWidget);
+    expect(find.text('Answered'), findsOneWidget);
     expect(find.text('提交确认'), findsOneWidget);
     expect(find.text('先运行测试'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -260,7 +260,7 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      expect(find.text('已回答'), findsOneWidget);
+      expect(find.text('Answered'), findsOneWidget);
       expect(find.text(value), findsNothing);
       expect(find.bySemanticsLabel(value.substring(0, 8) + '*' * (value.length - 8)), findsOneWidget);
       expect(find.bySemanticsLabel(value), findsNothing);

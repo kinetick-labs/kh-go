@@ -113,7 +113,7 @@ void main() {
         .ancestor(of: find.byType(CircularProgressIndicator), matching: find.byType(AnimatedContainer))
         .first;
     _expectEndCaps(tester, _plus(tester), tester.getRect(busy));
-    expect(find.bySemanticsLabel('正在停止'), findsOneWidget);
+    expect(find.bySemanticsLabel('Stopping'), findsOneWidget);
     semantics.dispose();
   });
 

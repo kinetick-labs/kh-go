@@ -76,7 +76,7 @@ void main() {
   Future<void> archive(WidgetTester tester) async {
     await tester.longPress(find.widgetWithText(SessionTile, '归档测试'));
     await _settle(tester);
-    await tester.tap(find.text('归档'));
+    await tester.tap(find.text('Archive'));
     await _settle(tester);
   }
 
@@ -85,12 +85,12 @@ void main() {
     await archive(tester);
     expect(find.widgetWithText(SessionTile, '归档测试'), findsNothing);
     expect(container.read(currentSessionProvider), isNull);
-    expect(find.text('已归档「归档测试」'), findsOneWidget);
+    expect(find.text('Archived “归档测试”'), findsOneWidget);
     expect(host.argsOf('workspace/archiveSession'), isEmpty);
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await _settle(tester);
     expect(find.widgetWithText(SessionTile, '归档测试'), findsOneWidget);
-    expect(find.text('置顶'), findsOneWidget);
+    expect(find.text('Pin'), findsOneWidget);
     expect(container.read(currentSessionProvider), 's1');
     expect(container.read(workspacePrefsProvider).selected, 'ws-1');
     expect(container.read(workspacesProvider).byId('ws-1')!.sessionIds, contains('s1'));
@@ -104,7 +104,7 @@ void main() {
   ) async {
     await start(tester, running: true);
     await archive(tester);
-    expect(find.text('已停止并归档「归档测试」'), findsOneWidget);
+    expect(find.text('Stopped and archived “归档测试”'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await _settle(tester);
     expect(find.byType(SnackBar), findsNothing);
@@ -127,8 +127,8 @@ void main() {
     for (final finder in [
       find.byType(NewChatButton),
       find.widgetWithText(SessionTile, '归档测试'),
-      find.bySemanticsLabel('全部功能'),
-      find.bySemanticsLabel('设置'),
+      find.bySemanticsLabel('All features'),
+      find.bySemanticsLabel('Settings'),
       find.bySemanticsLabel(RegExp('当前主机：.*')),
     ]) {
       final data = tester.getSemantics(finder).getSemanticsData();
@@ -142,7 +142,7 @@ void main() {
           .hasAction(SemanticsAction.longPress),
       isTrue,
     );
-    expect(tester.getSemantics(find.text('置顶')).getSemanticsData().flagsCollection.isHeader, isTrue);
+    expect(tester.getSemantics(find.text('Pin')).getSemanticsData().flagsCollection.isHeader, isTrue);
     semantics.dispose();
   });
 }

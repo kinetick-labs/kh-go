@@ -107,7 +107,7 @@ void main() {
       expect(find.byType(TurnFootnote), findsOneWidget);
       expect(tester.widget<TurnFootnote>(find.byType(TurnFootnote)).showTokens, isFalse);
       expect(find.textContaining('tokens'), findsNothing);
-      expect(find.textContaining('1 分 23 秒'), findsOneWidget);
+      expect(find.textContaining('1 min 23 sec'), findsOneWidget);
 
       // Hide turnFooter: entire footnote disappears.
       source.text('{"version": 1, "hide": ["turnFooter"]}');
@@ -192,7 +192,7 @@ void main() {
       await pumpStrip(hideTokens: false);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 4);
-      expect(find.textContaining('42 tokens/秒'), findsOneWidget);
+      expect(find.textContaining('42 tokens/sec'), findsOneWidget);
       // Let the 4s stats timer expire cleanly before replacing widget tree.
       await tester.pump(ActivityStrip.statsFor + const Duration(milliseconds: 50));
 
@@ -200,7 +200,7 @@ void main() {
       await pumpStrip(hideTokens: true);
       await tester.longPress(find.byType(ActivityStrip));
       await pumpFrames(tester, 4);
-      expect(find.textContaining('这一步 0:09'), findsOneWidget);
+      expect(find.textContaining('This step 0:09'), findsOneWidget);
       expect(find.textContaining('tokens'), findsNothing);
       await tester.pump(ActivityStrip.statsFor + const Duration(milliseconds: 50));
     });
@@ -231,7 +231,7 @@ void main() {
       source.text('{"version": 1, "hide": ["whaleTail"]}');
       await pumpFrames(tester, 6);
       expect(find.byType(WhaleTail), findsNothing);
-      expect(find.text('下午好'), findsOneWidget);
+      expect(find.text('Good afternoon'), findsOneWidget);
     });
 
     testWidgets('hides WhaleTail on badge heroStyle while keeping explicit glyph heroes', (tester) async {
@@ -248,8 +248,8 @@ void main() {
           overrides: sourceOverrides({HostRef.local: source}),
           child: MaterialApp(
             theme: badgeTheme,
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Scaffold(
               body: Center(
@@ -282,8 +282,8 @@ void main() {
           overrides: sourceOverrides({HostRef.local: source}),
           child: MaterialApp(
             theme: glyphTheme,
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Scaffold(
               body: Center(
@@ -432,8 +432,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const Scaffold(body: AssistantMessage(item: reply)),
         ),

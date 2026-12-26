@@ -86,7 +86,7 @@ void main() {
   });
 
   test('long sessions (>200 turns, >600 tools) reuse cached turn changes without LRU thrashing', () {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final turns = [
       for (var t = 0; t < 240; t++)
         [

@@ -409,7 +409,7 @@ void main() {
       await tester.tap(find.text('Go'));
       await tester.pumpAndSettle();
       expect(find.text('Create note'), findsOneWidget);
-      expect(find.text('来自「Power」'), findsOneWidget);
+      expect(find.text('From Power'), findsOneWidget);
 
       await tester.enterText(find.byKey(const ValueKey('native-prompt-field-title')), 'Hello');
       await tester.tap(find.byKey(const ValueKey('native-prompt-submit')));

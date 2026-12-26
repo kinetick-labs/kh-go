@@ -225,12 +225,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('查看日志'), findsOneWidget);
-    expect(find.text('解压时出错'), findsOneWidget);
+    expect(find.text('View logs'), findsOneWidget);
+    expect(find.text('Couldn’t extract files'), findsOneWidget);
     expect(tester.widgetList<Text>(find.byType(Text)).any((t) => RegExp(r'[A-Za-z]').hasMatch(t.data ?? '')), isFalse);
     expect(tester.widget<ProgressHalo>(find.byType(ProgressHalo)).value, 0);
-    final left = tester.getRect(find.widgetWithText(OutlinedButton, '查看日志'));
-    final right = tester.getRect(find.widgetWithText(FilledButton, '重试'));
+    final left = tester.getRect(find.widgetWithText(OutlinedButton, 'View logs'));
+    final right = tester.getRect(find.widgetWithText(FilledButton, 'Retry'));
     expect(left.size, right.size);
     expect(right.left - left.right, 12);
   });
@@ -287,7 +287,7 @@ void main() {
     runtime.progress(2);
     await tester.pump();
     expect(channel.calls, 1);
-    expect(find.text('全程在本机完成'), findsOneWidget);
+    expect(find.text('Everything runs on this phone'), findsOneWidget);
   });
 
   group('while it installs', () {
@@ -311,7 +311,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('on HarmonyOS: stay here, no notification promised', (tester) async {
       await setup(tester, 'ohos', waiting: true);
@@ -401,7 +401,7 @@ void main() {
       );
       // Account sign-in (recommended) or API key; ConnectPage hosts both.
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(find.text('稍后设置'), findsOneWidget);
+      expect(find.text('Set up later'), findsOneWidget);
     });
   });
 

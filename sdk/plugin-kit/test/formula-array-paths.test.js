@@ -21,7 +21,7 @@ const cases = [
 for (const entry of cases) {
   test(entry.name, () => {
     const view = { v: 2, type: 'metric', label: 'Count', value: { '=': entry.source } }
-    const checked = checkView(view, { data: entry.data, lang: 'zh' })
+    const checked = checkView(view, { data: entry.data, lang: 'en' })
     // Ignore unrelated theme notes; the formula's own value location must
     // match the App's existing missing-value diagnostic.
     const formulaPaths = checked.issues.filter(issue => issue.path === 'view.value').map(issue => issue.path)

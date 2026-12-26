@@ -19,7 +19,7 @@ void main() {
 
     test('images become their alt text; code fences are untouched', () {
       final out = shareMarkdown('看图：![流程图](/root/a.png)\n\n![](x.png)\n\n```md\n![keep](me.png)\n```');
-      expect(out, startsWith('看图：〔流程图〕'));
+      expect(out, startsWith('看图：[流程图]'));
       expect(out, contains('![keep](me.png)'));
       expect(out, isNot(contains('x.png')));
     });
@@ -112,15 +112,15 @@ void main() {
       expect(content.title, sampleTitle);
       expect((content.blocks.first as ShareQuestion).text, sampleQuestion);
       expect(content.model, 'deepseek-v4-pro');
-      expect(content.stats, '53 秒 · 8 步');
-      expect(content.metaPills, ['deepseek-v4-pro', '53 秒', '8 步']);
+      expect(content.stats, '53 sec · 8 steps');
+      expect(content.metaPills, ['deepseek-v4-pro', '53 sec', '8 steps']);
       expect(content.sessionId, 's1');
     });
 
     test('what the turn did: tools counted by kind, most first, bookkeeping left out', () {
       final state = shareChatState();
       final content = shareContentForReply(state, firstReply(state));
-      expect(content.process.map((p) => '$p'), ['查看文件 4', '修改文件 2', '运行命令 1']);
+      expect(content.process.map((p) => '$p'), ['View file 4', 'Edit file 2', 'Run command 1']);
       expect(content.process.first.tool, 'read');
     });
 
@@ -161,7 +161,7 @@ void main() {
       );
       final first = turn(1, 50, 3);
       // Two replies of the first turn count it once.
-      expect(shareStatsOf([first, turn(2, 40, 5), first]), '1 分 30 秒 · 8 步');
+      expect(shareStatsOf([first, turn(2, 40, 5), first]), '1 min 30 sec · 8 steps');
       expect(shareStatsOf([first, null]), isNull);
     });
 
@@ -203,7 +203,7 @@ void main() {
 
       final bare = shareContentForReply(chat, items.last as AssistantChatItem, images: false);
       expect((bare.blocks.first as ShareQuestion).images, isEmpty);
-      expect((bare.blocks.last as ShareAnswer).markdown, contains('〔走势〕'));
+      expect((bare.blocks.last as ShareAnswer).markdown, contains('[走势]'));
       expect((bare.blocks.last as ShareAnswer).markdown, isNot(contains('chart.png')));
 
       final reply = firstReply(state);

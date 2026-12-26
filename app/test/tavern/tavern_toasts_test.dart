@@ -39,10 +39,10 @@ void main() {
     expect(_toast, findsNothing);
     toasts.show(messenger, {'type': 'toast', 'level': 'error', 'title': '出错', 'message': ''});
     await tester.pumpAndSettle();
-    expect(find.text('出错'), findsOneWidget);
+    expect(find.text('Error'), findsOneWidget);
     // An error stays up four seconds.
     await tester.pump(const Duration(milliseconds: 3500));
-    expect(find.text('出错'), findsOneWidget);
+    expect(find.text('Error'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(_toast, findsNothing);
@@ -56,11 +56,11 @@ void main() {
     final toasts = TavernToasts();
     toasts.show(messenger, {'type': 'toast', 'level': 'info', 'title': '', 'message': '加载中', 'id': 1});
     await tester.pumpAndSettle();
-    expect(find.text('加载中'), findsOneWidget);
+    expect(find.text('Loading'), findsOneWidget);
     // Another call's number: not this one.
     toasts.clear({'type': 'toastClear', 'id': 7});
     await tester.pumpAndSettle();
-    expect(find.text('加载中'), findsOneWidget);
+    expect(find.text('Loading'), findsOneWidget);
     toasts.clear({'type': 'toastClear', 'id': 1});
     await tester.pumpAndSettle();
     expect(_toast, findsNothing);
@@ -96,16 +96,16 @@ void main() {
     toasts.show(messenger, {'type': 'toast', 'level': 'info', 'title': '', 'message': '加载中', 'id': 1});
     toasts.clear({'type': 'toastClear', 'id': null});
     await tester.pump();
-    expect(find.text('已复制'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('已复制'), findsNothing);
+    expect(find.text('Copied'), findsNothing);
     expect(_toast, findsNothing);
     // And the next is a notice of its own.
     toasts.show(messenger, {'type': 'toast', 'level': 'info', 'title': '', 'message': '好了', 'id': 2});
     await tester.pumpAndSettle();
-    expect(find.text('好了'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
     toasts.dispose();
   });
 
@@ -116,12 +116,12 @@ void main() {
     await tester.pumpAndSettle();
     toasts.show(messenger, {'type': 'toast', 'level': 'info', 'title': '', 'message': '卡说话了'});
     await tester.pump();
-    expect(find.text('已复制'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
     expect(_toast, findsNothing);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('已复制'), findsNothing);
+    expect(find.text('Copied'), findsNothing);
     expect(find.text('卡说话了'), findsOneWidget);
     toasts.dispose();
   });

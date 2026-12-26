@@ -205,7 +205,7 @@ void main() {
     links.add(Uri.parse('dshgo://unknown'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('无法打开这个链接'), findsOneWidget);
+    expect(find.text('Can’t open this link'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     expect(router.context, isNull);

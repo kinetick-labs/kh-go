@@ -101,7 +101,7 @@ void main() {
       ]);
     });
 
-    test('新对话 and 语音输入 go to this app, with what Dart parses', () {
+    test('New chat and Voice input go to this app, with what Dart parses', () {
       final app = _json('$_project/AppScope/app.json5')['app'] as Map<String, dynamic>;
       final entries = {
         for (final shortcut in shortcuts)
@@ -118,10 +118,10 @@ void main() {
       expect(entries['voice_input'], isA<NewChatEntry>().having((e) => e.voice, 'voice', isTrue));
     });
 
-    test('every label is there in both languages, in Android\'s words', () {
+    test('every label is there in English, in Android\'s words', () {
       final android = {
-        'shortcut_new_chat': ('New chat', '新对话'),
-        'shortcut_voice_input': ('Voice input', '语音输入'),
+        'shortcut_new_chat': 'New chat',
+        'shortcut_voice_input': 'Voice input',
       };
       String? value(String locale, String name) {
         final strings = (_json('$_entryRes/$locale/element/string.json')['string'] as List).cast<Map<String, dynamic>>();
@@ -130,9 +130,8 @@ void main() {
 
       for (final shortcut in shortcuts) {
         final name = (shortcut['label'] as String).replaceFirst(r'$string:', '');
-        expect(value('base', name), android[name]!.$1);
-        expect(value('en_US', name), android[name]!.$1);
-        expect(value('zh_CN', name), android[name]!.$2);
+        expect(value('base', name), android[name]!);
+        expect(value('en_US', name), android[name]!);
       }
     });
 

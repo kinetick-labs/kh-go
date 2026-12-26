@@ -29,23 +29,23 @@ node sdk/plugin-kit/bin/check.mjs <插件目录 | package.json | 视图.json | -
 
 ```
 dsh-go-example-quick 0.1.0
-  原生界面能显示（胶囊 2 · 菜单 2）
-  已加载宿主半侧：4 项可用
+  Native UI shows (2 capsule(s) · 2 menu item(s))
+  Host half loaded: 4 item(s) ready
 ```
 
 ```
 broken-demo 0.0.1
-  错误 /dsh/bundle/patch：找不到组合包补丁文件 ./missing.yml
-  原生界面能显示（胶囊 2 · 菜单 1 · 状态条 1 · 面板 1）
-    错误 /dshGo/contributes/composer.actions/1/id：id a is already used by composer.actions
-    提示 /dshGo/contributes/composer.actions/0/label：exceeds 10 characters for locale en-US; truncated
-    提示 /dshGo/icon：不认识的图标，已换成默认图标
-  已加载宿主半侧：1 项可用
-    错误 /runtime/inject：写成了 ctx.inject(['dshGo?'])：cordis 没有可选依赖语法，这个回调永远不执行，改成 ['dshGo']
-  视图 views/p.json（面板）：能显示，3 处问题
-    错误 view.children[0].type：未知组件 "gauge"；可用：stack, row, text, …
-    错误 view.children[1].value：应该是字符串或数字
-    提示 view.children[2].items[0].action：动作 id "bad id" 不合规，这个元素不可点
+  error /dsh/bundle/patch: Bundle patch file ./missing.yml not found
+  Native UI shows (2 capsule(s) · 1 menu item(s) · 1 strip · 1 panel(s))
+    error /dshGo/contributes/composer.actions/1/id: id a is already used by composer.actions
+    note /dshGo/contributes/composer.actions/0/label: exceeds 10 characters for locale en-US; truncated
+    note /dshGo/icon: Unknown icon; drawn as the default icon
+  Host half loaded: 1 item(s) ready
+    error /runtime/inject: dshGo is in the plugin's top-level inject: the plugin will not start on hosts without the bridge; use ctx.inject(['dshGo'], …)
+  View views/p.json (panel): renders, 3 problem(s)
+    error view.children[0].type: Unknown component "gauge"
+    error view.children[1].value: Expected a string or number
+    note view.children[2].items[0].action: Action id "bad id" is not valid; this element cannot be tapped
 ```
 
 | 退出码 | 含义 |
@@ -55,13 +55,13 @@ broken-demo 0.0.1
 | 2 | 原生部分整体不显示（清单无效、协议不支持），或视图整块无法显示，或宿主半侧加载失败 |
 | 3 | 读不了文件 |
 
-- 清单问题：路径是相对 `package.json` 的 JSON Pointer，说明是桥接给开发者的英文原文（App 插件详情页显示的也是它）；App 自己加的（图标不认识）是中文。
+- 清单问题：路径是相对 `package.json` 的 JSON Pointer，说明是桥接给开发者的英文原文（App 插件详情页显示的也是它）；App 自己加的（图标不认识）也用 App 的英文文案。
 - 视图问题：路径和措辞与 App 插件详情页逐字相同（`lib/messages.json` 从 App 的 ARB 同步，`test/parity/` 里的用例 App 侧也在跑）。
-- 中英文各量一遍文字长度；`--load` 在临时 `DSH_HOME` 里加载你的代码，不碰真的 DSH 主目录。
+- 按 App 内置英文语言量文字长度；`--load` 在临时 `DSH_HOME` 里加载你的代码，不碰真的 DSH 主目录。
 
 `--load` 从空配置开始，先通过插件自身 `Config` 的 Standard Schema 校验并应用默认值，再调用 `apply`；未导出 `Config` 时传入空对象。与 Host 一样，只接受同步配置校验；必填字段没有默认值、校验抛错或异步校验都会报告加载失败，不调用 `apply`。检查器不读取用户的主机配置。
 
-参数值必须完整：`--lang zh|en`、`--budget toolCard|panel|strip`、`--app x.y.z`。参数错误返回 3；带 `--json` 时也输出可解析的诊断对象。多个目标会分别检查，标准输入读取失败不会阻止后面的文件。以 `-` 开头的文件名放在 `--` 后面，例如 `node bin/check.mjs -- --view.json`。
+参数值必须完整：`--lang en`、`--budget toolCard|panel|strip`、`--app x.y.z`。参数错误返回 3；带 `--json` 时也输出可解析的诊断对象。多个目标会分别检查，标准输入读取失败不会阻止后面的文件。以 `-` 开头的文件名放在 `--` 后面，例如 `node bin/check.mjs -- --view.json`。
 
 `package.json` 必须是 JSON 对象；错误的 `contributes.panels` 会保留桥接诊断。静态视图使用桥接的包内路径规则，拒绝的包外路径和符号链接不会再被当成 App 视图读取。这是检查行为的一致性约束，`--load` 仍会执行插件自己的代码，不是代码沙箱。
 

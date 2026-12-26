@@ -142,19 +142,19 @@ void main() {
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage());
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      expect(find.text('开启后，KH Go 会跳过确认直接向这些应用发送内容，且发出无法撤回。'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('Once on, KH Go sends content to these apps without asking—and sent items can’t be undone.'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(h.native!.callsOf('setPolicies'), isEmpty);
 
       await tester.tap(find.byKey(const ValueKey('always-allow-switch')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认开启'));
+      await tester.tap(find.text('Turn on'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('还没有允许的应用'), findsOneWidget);
+      expect(find.text('No apps allowed yet'), findsOneWidget);
     });
 
     testWidgets('an allowed app can be removed', (tester) async {
@@ -167,18 +167,18 @@ void main() {
       );
       final h = await pumpPhone(tester, const PhoneAlwaysAllowPage(), native: native);
       expect(find.text('淘宝'), findsOneWidget);
-      await tester.tap(find.text('移除'));
+      await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       final args = h.native!.callsOf('setPolicies').single.arguments as Map;
       expect(args['alwaysAllowEnabled'], isTrue);
       expect(args['alwaysAllowPackages'], isEmpty);
-      expect(find.text('还没有允许的应用'), findsOneWidget);
+      expect(find.text('No apps allowed yet'), findsOneWidget);
     });
 
     testWidgets('the settings row says 未开启 when off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative());
-      expect(find.text('始终允许'), findsOneWidget);
-      expect(find.text('未开启'), findsOneWidget);
+      expect(find.text('Always allow'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
     });
 
     testWidgets('the settings row counts the allowed apps', (tester) async {
@@ -193,7 +193,7 @@ void main() {
           },
         ),
       );
-      expect(find.text('已允许 2 个应用'), findsOneWidget);
+      expect(find.text('2 apps allowed'), findsOneWidget);
     });
   });
 }

@@ -85,7 +85,7 @@ const _rows = {
   'feel-launch-sound',
 };
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 List<Override> _on({required bool android, String? os, RuntimeStatus status = runningStatus}) => [
@@ -187,7 +187,7 @@ void main() {
       for (final id in both) {
         expect(find.byKey(SpotKey(id)), findsOneWidget, reason: id);
       }
-      expect(find.text('手机操控'), findsNothing);
+      expect(find.text('Phone control'), findsNothing);
       expect(find.byKey(const SpotKey('page:webSearch')), findsOneWidget);
       expect(find.byKey(const SpotKey('page:privacy')), findsOneWidget);
     });
@@ -215,13 +215,13 @@ void main() {
   group('全部功能', () {
     testWidgets('on Android: 手机操控 is a card', (tester) async {
       await _pump(tester, const AllFeaturesPage(), android: true);
-      expect(find.text('手机操控'), findsOneWidget);
+      expect(find.text('Phone control'), findsOneWidget);
       expect(find.text(_zh.catalogSystemActions), findsNothing);
     });
 
     testWidgets('on HarmonyOS: 系统操作 in its place, the rest of its group stays', (tester) async {
       await _pump(tester, const AllFeaturesPage(), android: false);
-      expect(find.text('手机操控'), findsNothing);
+      expect(find.text('Phone control'), findsNothing);
       expect(find.text(_zh.catalogSystemActions), findsOneWidget);
       expect(find.text(_zh.catalogModels), findsOneWidget);
       expect(find.byKey(const ValueKey('all-settings')), findsOneWidget);
@@ -234,7 +234,6 @@ void main() {
         q,
         spots: SettingsIndex.spots,
         features: featureSections,
-        zh: _zh,
         en: _en,
         androidFeatures: android,
       ))
@@ -242,13 +241,13 @@ void main() {
     ];
 
     test('on Android: found by name in both languages', () {
-      expect(ids('手机操控', android: true), contains('page:phone'));
+      expect(ids('Phone control', android: true), contains('page:phone'));
       expect(ids('phone control', android: true), contains('page:phone'));
-      expect(ids('后台', android: true), contains('page:background'));
+      expect(ids('Jobs', android: true), contains('page:background'));
       expect(ids('电池优化', android: true), contains('page:background'));
-      expect(ids('桌面图标', android: true), contains('app-icon'));
-      expect(ids('悬浮窗', android: true), contains('pet-outside-app'));
-      expect(ids('系统操作', android: true), isNot(contains('page:systemActions')));
+      expect(ids('App icon', android: true), contains('app-icon'));
+      expect(ids('Floating window', android: true), contains('pet-outside-app'));
+      expect(ids('System actions', android: true), isNot(contains('page:systemActions')));
       expect(ids('日历', android: true), isNot(contains('page:systemActions')));
     });
 
@@ -262,7 +261,7 @@ void main() {
         expect(ids(q, android: true), contains('page:pets'), reason: q);
       }
       expect(ids('主题色', android: false), contains('accent'));
-      expect(ids('桌宠', android: false), contains('page:pets'));
+      expect(ids('Pet', android: false), contains('page:pets'));
     });
 
     test('what isn\'t there isn\'t promised for later', () {
@@ -275,11 +274,11 @@ void main() {
     });
 
     test('the progress notification goes by its own name on HarmonyOS, the live activity on Android', () {
-      for (final q in ['进度通知', '通知栏进度', '显示进度通知', 'progress notification']) {
+      for (final q in ['Progress notification', '通知栏进度', 'Show a progress notification', 'progress notification']) {
         expect(ids(q, android: false), contains('notify-live'), reason: q);
         expect(ids(q, android: true), isNot(contains('notify-live')), reason: q);
       }
-      for (final q in ['实时活动', '灵动岛', 'live activity']) {
+      for (final q in ['Live activity', '灵动岛', 'live activity']) {
         expect(ids(q, android: true), contains('notify-live'), reason: q);
         expect(ids(q, android: false), isNot(contains('notify-live')), reason: q);
       }
@@ -302,7 +301,7 @@ void main() {
         expect(ids(q, android: false), contains('page:systemActions'), reason: q);
       }
       // Its words don't promise what it can't do.
-      for (final q in ['无障碍', '点按', 'tap', 'accessibility']) {
+      for (final q in ['Accessibility', 'Tap', 'tap', 'accessibility']) {
         expect(ids(q, android: false), isNot(contains('page:systemActions')), reason: q);
       }
     });
@@ -314,12 +313,12 @@ void main() {
           expect(found.toSet().intersection({..._pages, ..._rows}), isEmpty, reason: name);
         }
       }
-      expect(ids('深色', android: false), contains('dark-mode'));
-      expect(ids('引擎', android: false), contains('page:engine'));
+      expect(ids('Dark', android: false), contains('dark-mode'));
+      expect(ids('engine', android: false), contains('page:engine'));
     });
 
     test('on HarmonyOS: 后台运行 by what happens there, not by a battery switch it hasn\'t got', () {
-      for (final q in ['后台', '后台运行', '杀后台', '挂起', 'suspended']) {
+      for (final q in ['Jobs', 'Background', '杀后台', '挂起', 'suspended']) {
         expect(ids(q, android: false), contains('page:background'), reason: q);
       }
       for (final q in ['电池优化', '自启动', 'autostart']) {
@@ -330,9 +329,9 @@ void main() {
     testWidgets('on Android: the page offers 后台运行 and lists the page', (tester) async {
       await _pump(tester, const SettingsSearchPage(), android: true);
       expect(find.text(_zh.searchSuggestBackground), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '手机操控');
+      await tester.enterText(find.byType(TextField), 'Phone control');
       await tester.pumpAndSettle();
-      expect(find.text('手机操控'), findsWidgets);
+      expect(find.text('Phone control'), findsWidgets);
       expect(find.text(_zh.searchNoResults), findsNothing);
     });
 
@@ -340,11 +339,11 @@ void main() {
       await _pump(tester, const SettingsSearchPage(), android: false);
       expect(find.text(_zh.searchSuggestBackground), findsOneWidget);
       expect(find.text(_zh.searchSuggestDark), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '手机操控');
+      await tester.enterText(find.byType(TextField), 'Phone control');
       await tester.pumpAndSettle();
       expect(find.textContaining(_zh.systemActionsTitle, findRichText: true), findsWidgets);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
-      await tester.enterText(find.byType(TextField), '无障碍');
+      await tester.enterText(find.byType(TextField), 'Accessibility');
       await tester.pumpAndSettle();
       expect(find.text(_zh.harmonySearchUnavailable), findsOneWidget);
       expect(find.text(_zh.searchNoResults), findsNothing);
@@ -520,7 +519,6 @@ void main() {
             q,
             spots: SettingsIndex.spots,
             features: featureSections,
-            zh: _zh,
             en: _en,
             androidFeatures: false,
             ios: ios,
@@ -538,7 +536,7 @@ void main() {
     );
   });
 
-  group('性能', () {
+  group('Performance', () {
     Finder refreshRate() => find.byKey(const ValueKey('performance-refresh-rate'));
 
     testWidgets('on Android: the refresh rate choice', (tester) async {
@@ -674,8 +672,8 @@ void main() {
     testWidgets('on Android: 精简 → 外观 → what KH Go should do → 连接, five steps', (tester) async {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester);
-      expect(find.bySemanticsLabel('第 3 步，共 5 步'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      expect(find.bySemanticsLabel('Step 3 of 5'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       expect(find.byType(AccessStepPage), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.access);
@@ -683,13 +681,13 @@ void main() {
 
     testWidgets('on HarmonyOS: the same five steps, with what it has to offer', (tester) async {
       final rig = await pumpGate(tester, overrides: harmony);
-      expect(find.bySemanticsLabel('第 1 步，共 5 步'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 1 of 5'), findsOneWidget);
       await chooseThisPhone(tester);
-      expect(find.bySemanticsLabel('第 3 步，共 5 步'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      expect(find.bySemanticsLabel('Step 3 of 5'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       expect(find.byType(AccessStepPage), findsOneWidget);
-      expect(find.bySemanticsLabel('第 4 步，共 5 步'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5'), findsOneWidget);
       expect(find.text(_zh.accessFeatureAlerts), findsOneWidget);
       expect(find.text(_zh.accessFeatureVoice), findsOneWidget);
       expect(find.text(_zh.accessFeaturePhone), findsNothing);
@@ -698,7 +696,7 @@ void main() {
       await tester.tap(find.widgetWithText(TextButton, _zh.accessSkip));
       await frames(tester);
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(find.bySemanticsLabel('第 5 步，共 5 步'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 5 of 5'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.connect);
     });
 
@@ -709,7 +707,7 @@ void main() {
         overrides: harmony,
       );
       await chooseThisPhone(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       await tester.tap(find.widgetWithText(TextButton, _zh.accessSkip));
       await frames(tester);

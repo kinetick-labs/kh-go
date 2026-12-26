@@ -265,7 +265,7 @@ void main() {
   testWidgets('a tool detail opened during the turn closes when the turn folds', (tester) async {
     final harness = await mount(tester);
     final last = find.byWidgetPredicate((w) => w is ToolRow && w.item.callId == 't14');
-    await tester.tap(find.descendant(of: last, matching: find.text('运行')));
+    await tester.tap(find.descendant(of: last, matching: find.text('Run')));
     await pumpFrames(tester, 5);
     expect(find.byType(ToolDetail), findsOneWidget);
     harness.controllers['s1']!.emit(state(running: false));

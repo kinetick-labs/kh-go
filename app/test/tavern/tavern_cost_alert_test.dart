@@ -83,8 +83,8 @@ Widget _app(PreviewTavern tavern, Widget home) => ProviderScope(
   overrides: [tavernProvider.overrideWith((ref) => tavern)],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -119,7 +119,7 @@ void main() {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
     final notice = find.byKey(const ValueKey('tavern-notice'));
     expect(find.descendant(of: notice, matching: find.text(_said)), findsOneWidget);
-    await tester.tap(find.descendant(of: notice, matching: find.text('看看发了什么')));
+    await tester.tap(find.descendant(of: notice, matching: find.text('See what was sent')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernInspectorPage), findsOneWidget);
   });
@@ -128,7 +128,7 @@ void main() {
     await _oneTurn(tester, {TavernSettingsController.costAlertKey: 0.1});
     final notice = find.byKey(const ValueKey('tavern-notice'));
     final words = find.descendant(of: notice, matching: find.text(_said));
-    final button = find.descendant(of: notice, matching: find.text('看看发了什么'));
+    final button = find.descendant(of: notice, matching: find.text('See what was sent'));
     expect(tester.getRect(button).left, greaterThan(tester.getRect(words).right));
 
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;

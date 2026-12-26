@@ -105,10 +105,10 @@ Future<FakeComposer> pumpUser(
   return composer;
 }
 
-Future<void> openMenu(WidgetTester tester, {String target = '正文'}) async {
+Future<void> openMenu(WidgetTester tester, {String target = 'Reply'}) async {
   await tester.longPress(find.textContaining(target));
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+  await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
   await tester.pumpAndSettle();
 }
 
@@ -134,10 +134,10 @@ void main() {
     final groups = tester.widgetList<SheetGroup>(find.byType(SheetGroup)).toList();
     expect(groups.map((g) => g.title), [null, '快捷指令', '朗读助手']);
     // The app's own 朗读 and each plugin's.
-    expect(find.text('朗读'), findsNWidgets(3));
+    expect(find.text('Read aloud'), findsNWidgets(3));
     expect(find.text('要点'), findsOneWidget);
     // The plugin groups come after 复制.
-    expect(tester.getTopLeft(find.text('要点')).dy, greaterThan(tester.getTopLeft(find.text('复制')).dy));
+    expect(tester.getTopLeft(find.text('要点')).dy, greaterThan(tester.getTopLeft(find.text('Copy')).dy));
   });
 
   testWidgets('a tap sends the reply id; the plugin answer runs in the chat', (tester) async {
@@ -174,18 +174,18 @@ void main() {
     await pumpReply(tester, bridge);
     await openMenu(tester);
     // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('朗读').last);
+    await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('「朗读助手」要读取这条回复'), findsOneWidget);
-    await tester.tap(find.text('允许'));
+    expect(find.text('朗读助手 wants to read this reply'), findsOneWidget);
+    await tester.tap(find.text('Allow'));
     await tester.pumpAndSettle();
     expect(bridge.invocations.single.message, '这是**回复**正文。');
 
     await openMenu(tester);
     // The plugin's, under its name (after the app's own 朗读).
-    await tester.tap(find.text('朗读').last);
+    await tester.tap(find.text('Read aloud').last);
     await tester.pumpAndSettle();
-    expect(find.text('「朗读助手」要读取这条回复'), findsNothing);
+    expect(find.text('朗读助手 wants to read this reply'), findsNothing);
     expect(bridge.invocations, hasLength(2));
   });
 
@@ -221,8 +221,8 @@ void main() {
       expect(groups.map((g) => g.title), [null, '批注助手']);
       await tester.tap(find.text('记笔记'));
       await tester.pumpAndSettle();
-      expect(find.text('「批注助手」要读取这条回复'), findsOneWidget);
-      await tester.tap(find.text('允许'));
+      expect(find.text('批注助手 wants to read this reply'), findsOneWidget);
+      await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
 
       final call = bridge.invocations.single;
@@ -249,7 +249,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextSelectionToolbarTextButton, '记笔记'), findsNothing);
 
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await tester.pumpAndSettle();
       expect(find.text('记笔记'), findsNothing);
       expect(tester.widgetList<SheetGroup>(find.byType(SheetGroup)).map((g) => g.title), [null]);
@@ -284,7 +284,7 @@ void main() {
 
       await tester.tap(button);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许'));
+      await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
 
       final call = bridge.invocations.single;
@@ -318,7 +318,7 @@ void main() {
 
       await tester.tap(button);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('允许'));
+      await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
 
       final call = bridge.invocations.single;
@@ -341,7 +341,7 @@ void main() {
         ]),
       );
       await pumpReply(tester, bridge, inChat: false);
-      await tester.longPress(find.textContaining('正文'));
+      await tester.longPress(find.textContaining('Reply'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(TextSelectionToolbarTextButton, '解释'), findsNothing);
     });

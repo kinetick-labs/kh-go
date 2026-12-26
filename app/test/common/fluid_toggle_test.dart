@@ -29,7 +29,7 @@ Widget _app({required bool fluid, bool disableAnimations = false, required Widge
       themeAnimationDuration: Duration.zero,
       localizationsDelegates: L10n.localizationsDelegates,
       supportedLocales: L10n.supportedLocales,
-      locale: const Locale('zh'),
+      locale: const Locale('en'),
       home: AppMotionScope(
         fluid: fluid,
         child: Scaffold(body: Center(child: child)),

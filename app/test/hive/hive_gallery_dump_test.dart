@@ -82,8 +82,8 @@ void main() {
                 child: MaterialApp(
                   debugShowCheckedModeBanner: false,
                   theme: testTheme(brightness),
-                  locale: const Locale('zh', 'CN'),
-                  supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+                  locale: const Locale('en'),
+                  supportedLocales: const [Locale('en')],
                   localizationsDelegates: GlobalMaterialLocalizations.delegates,
                   builder: (context, child) => MirroredSideInsets(child: child!),
                   home: home,
@@ -175,9 +175,9 @@ void main() {
         const HivePage(),
         sources: hiveSampleAcross,
         act: (tester) async {
-          await tester.tap(find.byTooltip('拉一个群'));
+          await tester.tap(find.byTooltip('New room'));
           await run(tester, 900);
-          await tester.tap(find.text('各想各的'));
+          await tester.tap(find.text('Each alone'));
           await tester.tap(find.text('DSH').last);
           await run(tester, 900);
         },
@@ -243,7 +243,7 @@ void main() {
         '5-room-whole',
         const RoomPage(room: 'r1'),
         act: (tester) async {
-          await tester.tap(find.textContaining('看原文').first);
+          await tester.tap(find.textContaining('Read it all').first);
           await run(tester, 600);
         },
       );
@@ -308,7 +308,7 @@ void main() {
           }
           await finger.up();
           await run(tester, 900);
-          await tester.drag(find.text('成员'), const Offset(0, -640));
+          await tester.drag(find.text('Members'), const Offset(0, -640));
           await run(tester, 900);
         },
       );
@@ -330,7 +330,7 @@ void main() {
         '7-new',
         const HivePage(),
         act: (tester) async {
-          await tester.tap(find.byTooltip('拉一个群'));
+          await tester.tap(find.byTooltip('New room'));
           await run(tester, 900);
           expect(find.byType(HiveKey), findsWidgets);
         },
@@ -339,7 +339,7 @@ void main() {
         '7-new-first',
         const HivePage(),
         act: (tester) async {
-          await tester.tap(find.byTooltip('拉一个群'));
+          await tester.tap(find.byTooltip('New room'));
           await run(tester, 900);
           final codex = find.descendant(of: find.byKey(const ValueKey('new-room-first')), matching: find.text('Codex'));
           await tester.ensureVisible(codex);

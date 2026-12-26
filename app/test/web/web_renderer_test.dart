@@ -77,21 +77,21 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    expect(find.text('网页已关闭'), findsOneWidget);
-    expect(find.text('重新打开'), findsOneWidget);
+    expect(find.text('Page closed'), findsOneWidget);
+    expect(find.text('Reopen'), findsOneWidget);
     // The dead WebView is out of the tree, then destroyed.
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(_islands.destroyed, [first.webViewIdentifier]);
     // The way back is still there.
     expect(find.byWidgetPredicate((w) => w is GlassIconButton && w.tooltip == '返回'), findsOneWidget);
 
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     expect(_web.controllers, hasLength(2));
     final second = _web.controllers.last;
     expect(second.loads, [_url]);
     expect(_islands.attached.map((a) => a.id), [first.webViewIdentifier, second.webViewIdentifier]);
-    expect(find.text('网页已关闭'), findsNothing);
+    expect(find.text('Page closed'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
     // Nothing more is asked of the dead one.
     expect(first.loads, hasLength(1));
@@ -106,7 +106,7 @@ void main() {
     await tester.pump();
     // Asked while the page is closed: it waits for the reopened page.
     await link.open(const DshWebTarget(sessionId: 's2'));
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final page = _web.controllers.last;
     page.finish();
@@ -124,7 +124,7 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
     second.finish();
@@ -133,23 +133,23 @@ void main() {
 
     first.fail();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsNothing);
+    expect(find.text('Couldn’t open the page'), findsNothing);
     expect(find.byKey(fakeWebViewKey), findsOneWidget);
 
     // Failures of this page still reach its error UI and retry action.
     second.fail();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    expect(find.text('Couldn’t open the page'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(second.loads, [_url, _url]);
     expect(first.loads, [_url]);
     first.start();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsOneWidget);
+    expect(find.text('Couldn’t open the page'), findsOneWidget);
     second.start();
     await tester.pump();
-    expect(find.text('页面没有打开'), findsNothing);
+    expect(find.text('Couldn’t open the page'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await link.open(const DshWebTarget(sessionId: 'pending-session'));
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
 
@@ -184,7 +184,7 @@ void main() {
     final first = _web.controllers.single;
     _islands.gone();
     await tester.pump();
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     final second = _web.controllers.last;
     second.delegate!.onProgress!(30);
@@ -214,8 +214,8 @@ void main() {
     page.fail();
     await _settle(tester);
     expect(page.scripts, isEmpty);
-    expect(find.text('网页已关闭'), findsOneWidget);
-    expect(find.text('重新打开'), findsOneWidget);
+    expect(find.text('Page closed'), findsOneWidget);
+    expect(find.text('Reopen'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     page.start();
@@ -245,7 +245,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -254,7 +254,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('打开'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
   });
 
   testWidgets('a light / dark switch reaches the WebView', (tester) async {
@@ -289,10 +289,10 @@ void main() {
     _islands.gone();
     await tester.pump();
     await tester.pump();
-    expect(find.text('图表已关闭'), findsOneWidget);
+    expect(find.text('Chart closed'), findsOneWidget);
     expect(find.byKey(fakeWebViewKey), findsNothing);
     expect(_islands.destroyed, [first.webViewIdentifier]);
-    await tester.tap(find.text('重新打开'));
+    await tester.tap(find.text('Reopen'));
     await _settle(tester);
     expect(_web.controllers, hasLength(2));
     expect(_web.controllers.last.calls, contains('loadHtmlString'));

@@ -54,8 +54,8 @@ Widget _app(_Keys keys, Widget home) => ProviderScope(
   ],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -203,8 +203,8 @@ void main() {
     // Nothing filled: both required fields say so.
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
-    expect(find.text('要以 http:// 或 https:// 开头'), findsOneWidget);
-    expect(find.text('填一个模型名'), findsOneWidget);
+    expect(find.text('Starts with http:// or https://'), findsOneWidget);
+    expect(find.text('Enter a model name'), findsOneWidget);
 
     await tester.enterText(find.byKey(const ValueKey('tavern-channel-base-url')), 'https://relay.example/v1');
     await tester.enterText(find.byKey(const ValueKey('tavern-channel-key')), 'sk-relay');
@@ -238,10 +238,10 @@ void main() {
     await tester.pumpWidget(_app(_Keys(), const TavernSettingsPage()));
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-model'));
-    await tester.tap(find.descendant(of: row, matching: find.text('自定义')));
+    await tester.tap(find.descendant(of: row, matching: find.text('Custom')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'deepseek-chat');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString(TavernSettingsController.modelKey), 'deepseek-chat');
     expect(find.descendant(of: row, matching: find.text('deepseek-chat')), findsOneWidget);
@@ -256,8 +256,8 @@ void main() {
         overrides: [tavernProvider.overrideWith((ref) => tavern), tavernChannelKeysProvider.overrideWithValue(_Keys())],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernSettingsPage(),
         ),
@@ -266,16 +266,16 @@ void main() {
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-temperature'));
     await _show(tester, row);
-    await tester.tap(find.descendant(of: row, matching: find.text('自定义')));
+    await tester.tap(find.descendant(of: row, matching: find.text('Custom')));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).last, '2.5');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(find.text('填 0 到 2 之间的数'), findsNWidgets(2)); // the caption, and the field's error
+    expect(find.text('Enter a number from 0 to 2'), findsNWidgets(2)); // the caption, and the field's error
 
     await tester.enterText(find.byType(TextField).last, '0.85');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(((await tavern.readSettings())['preset']! as Map<String, Object?>)['temperature'], 0.85);
     expect(find.descendant(of: row, matching: find.text('0.85')), findsOneWidget);
@@ -318,11 +318,11 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-channel-c1-edit')));
     await tester.pumpAndSettle();
-    expect(find.text('已存了 Key，不填就保持原样'), findsOneWidget);
+    expect(find.text('A key is saved; leave empty to keep it'), findsOneWidget);
     await _show(tester, find.byKey(const ValueKey('tavern-channel-delete')));
     await tester.tap(find.byKey(const ValueKey('tavern-channel-delete')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除').last);
+    await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
     expect(_container(tester).read(tavernSettingsProvider).channels, isEmpty);
     expect(keys.stored, isEmpty);
@@ -412,7 +412,7 @@ void main() {
     await tester.pumpWidget(_app(_Keys(), const TavernSettingsPage()));
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-auxiliary'));
-    expect(find.descendant(of: row, matching: find.text('自动')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
 
     await tester.tap(row);
     await tester.pumpAndSettle();
@@ -423,7 +423,7 @@ void main() {
 
     await _container(tester).read(tavernSettingsProvider.notifier).deleteChannel('c1');
     await tester.pumpAndSettle();
-    expect(find.descendant(of: row, matching: find.text('自动')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Auto')), findsOneWidget);
   });
 
   testWidgets('a stored key can be cleared on the channel page', (tester) async {
@@ -436,7 +436,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-channel-key-clear')));
     await tester.pumpAndSettle();
-    expect(find.text('Key 会在保存时清除'), findsOneWidget);
+    expect(find.text('The key is cleared when you save'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
     expect(keys.stored, isEmpty);
@@ -456,7 +456,7 @@ void main() {
     await tester.enterText(field, 'not a header');
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));
     await tester.pumpAndSettle();
-    expect(find.text('每行写成「名称: 值」'), findsOneWidget);
+    expect(find.text('Write each line as “Name: value”'), findsOneWidget);
 
     await tester.enterText(field, 'X-Title: 我的酒馆');
     await tester.tap(find.byKey(const ValueKey('tavern-channel-save')));

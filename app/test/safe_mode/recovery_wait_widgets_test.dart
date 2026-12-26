@@ -77,7 +77,7 @@ void main() {
         },
       ),
     );
-    await tester.tap(find.text('重启'));
+    await tester.tap(find.text('Restart'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 20));
     expect(tester.takeException(), isNull);
@@ -91,7 +91,7 @@ void main() {
     );
     final runtime = await pump(tester, status: safeStatus(), bridge: bridge, child: const SafeModeCard());
     await tester.pump();
-    await tester.tap(find.text('移开补丁'));
+    await tester.tap(find.text('Move patch aside'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 20));
     await tester.pump(const Duration(milliseconds: 300));
@@ -105,9 +105,9 @@ void main() {
     final bridge = FakeBridge(lkg: lkgUseful);
     final runtime = await pump(tester, status: safeStatus(), bridge: bridge, child: const SafeModeCard());
     await tester.pump();
-    await tester.tap(find.text('恢复配置'));
+    await tester.tap(find.text('Restore configuration'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('恢复并启动'));
+    await tester.tap(find.text('Restore and start'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 20));
     await tester.pump(const Duration(milliseconds: 300));
@@ -116,7 +116,7 @@ void main() {
     expect(runtime.stops, 1);
     expect(runtime.starts, isEmpty);
     expect(find.text(afterWrite), findsOneWidget);
-    expect(find.text('已恢复上次正常的配置，正在启动…'), findsNothing);
+    expect(find.text('Restored the last working configuration. Starting…'), findsNothing);
     expect(find.text(beforeWrite), findsNothing);
   });
 }

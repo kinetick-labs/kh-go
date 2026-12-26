@@ -48,22 +48,22 @@ void main() {
     Future<void> fail() async {
       model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
       await tester.pumpAndSettle();
-      expect(find.text('语音模型下载失败：网络连接失败'), findsOneWidget);
+      expect(find.text('Voice model download failed: 网络连接失败'), findsOneWidget);
     }
 
     // Started on Wi-Fi and failed; by the time 重试 is tapped the phone is on mobile data.
     await fail();
     model.isMetered = true;
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.text('用移动数据下载？'), findsOneWidget);
-    expect(find.text('语音模型约 200 MB，会使用移动数据流量。'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('Download over mobile data?'), findsOneWidget);
+    expect(find.text('The voice model is about 200 MB and will use mobile data.'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(model.actions, isEmpty, reason: 'declined: nothing downloads');
 
     await fail();
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('voice-model-metered-ok')));
     await tester.pumpAndSettle();
@@ -78,7 +78,7 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
     expect(model.actions, ['download']);
@@ -92,8 +92,8 @@ void main() {
     await tester.pump();
     model.sent.add(const VoiceModelEvent(VoiceModelEventKind.failed, failure: VoiceModelFailure.network, again: true));
     await tester.pumpAndSettle();
-    expect(find.text('语音模型下载失败：网络连接失败'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    expect(find.text('Voice model download failed: 网络连接失败'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(model.actions, ['redownload']);
   });

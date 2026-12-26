@@ -7,7 +7,7 @@ export type Budget = 'toolCard' | 'panel' | 'strip'
 export interface ViewIssue {
   /** Like the app: `view.children[2].items[0].action`. */
   path: string
-  /** The app's words (zh or en). */
+  /** The app's words (en). */
   message: string
   /** broken: that component is a placeholder; note: drawn, something ignored or cut; fatal: the whole view falls back. */
   kind: 'broken' | 'note' | 'fatal'
@@ -30,7 +30,7 @@ export interface ViewCheck {
 }
 
 /** Parse a view exactly as the app does (a twin of its parser). */
-export function checkView(view: unknown, options?: { budget?: Budget; data?: unknown; lang?: 'zh' | 'en' }): ViewCheck
+export function checkView(view: unknown, options?: { budget?: Budget; data?: unknown; lang?: 'en' }): ViewCheck
 
 export const BUDGETS: Readonly<Record<Budget, { name: Budget; bytes: number; nodes: number; depth: number; children: number; text: number }>>
 
@@ -39,10 +39,10 @@ export const LIMITS: Readonly<Omit<Required<ContributionsLimits>, 'perPlugin' | 
   readonly textChars: Readonly<Required<NonNullable<ContributionsLimits['textChars']>>>
 }
 
-/** The bridge's reading of a package.json `dshGo`, in zh-CN and en-US, plus app-side icon checks. Null without dshGo. */
+/** The bridge's reading of a package.json `dshGo`, in en-US, plus app-side icon checks. Null without dshGo. */
 export function checkManifest(pkgJson: Record<string, unknown>, options?: {
   dir?: string
-  lang?: 'zh' | 'en'
+  lang?: 'en'
   app?: string
   registrations?: {
     panels: string[]
@@ -82,13 +82,13 @@ export interface PluginReport {
 }
 
 /** Package basics, manifest, static views; `load: true` also runs the host half in a test host. */
-export function checkPlugin(dirOrPackageJson: string, options?: { load?: boolean; lang?: 'zh' | 'en'; app?: string }): Promise<PluginReport>
+export function checkPlugin(dirOrPackageJson: string, options?: { load?: boolean; lang?: 'en'; app?: string }): Promise<PluginReport>
 /** A view file's text (or a tool result meta `{ "dsh-go/view": … }`, which gets the tool-card budget). */
-export function checkViewText(text: string, options?: { budget?: Budget; lang?: 'zh' | 'en'; target?: string }): { kind: 'view'; target: string; unreadable?: string; views?: Array<ViewCheck & { where: string }> }
+export function checkViewText(text: string, options?: { budget?: Budget; lang?: 'en'; target?: string }): { kind: 'view'; target: string; unreadable?: string; views?: Array<ViewCheck & { where: string }> }
 /** 0 fine, 1 some items do not apply, 2 nothing native applies / a view falls back / load failed, 3 unreadable. */
 export function exitCode(report: unknown): 0 | 1 | 2 | 3
 /** Human-readable lines, like the CLI prints. */
-export function formatReport(report: unknown, lang?: 'zh' | 'en'): string
+export function formatReport(report: unknown, lang?: 'en'): string
 /** The CLI. */
 export function main(argv: string[], io?: {
   stdin: string | URL | Uint8Array | number

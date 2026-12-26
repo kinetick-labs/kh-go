@@ -56,7 +56,7 @@ void main() {
   group('the page', () {
     testWidgets('all three off by default, with the 不碰 list next door', (tester) async {
       await pumpPhone(tester, const PhoneUnlockPage());
-      expect(find.text('解除限制'), findsWidgets);
+      expect(find.text('Lift limits'), findsWidgets);
       for (final (unlock, title, hint) in [
         (PhoneUnlock.systemPages, '系统设置', '含权限页、安装器、安全中心、通知栏'),
         (PhoneUnlock.secretFields, '密码和验证码', '填写密码、验证码和支付密码'),
@@ -66,8 +66,8 @@ void main() {
         expect(find.text(hint), findsOneWidget);
         expect(switchOf(tester, unlock).value, isFalse);
       }
-      expect(find.text('开启后的后果由你承担。建议只在需要时开启，用完关闭。'), findsOneWidget);
-      await tester.tap(find.text('银行、支付类 App'));
+      expect(find.text('Once on, the consequences are yours. Turn on only when needed, and off when done.'), findsOneWidget);
+      await tester.tap(find.text('Banking and payment apps'));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneAppRulesPage), findsOneWidget);
     });
@@ -77,7 +77,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('unlock-secretFields')));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneUnlockConfirmPage), findsOneWidget);
-      expect(find.text('允许 AI 填写密码和验证码？'), findsWidgets);
+      expect(find.text('Let AI fill in passwords and codes?'), findsWidgets);
       for (final line in [
         '开启后，AI 可以',
         '在密码、验证码和支付密码框里输入',
@@ -111,7 +111,7 @@ void main() {
       expect(find.byType(PhoneUnlockConfirmPage), findsNothing);
       expect(switchOf(tester, PhoneUnlock.secretFields).value, isTrue);
       expect(switchOf(tester, PhoneUnlock.systemPages).value, isFalse);
-      expect(find.text('已开启「密码和验证码」'), findsOneWidget);
+      expect(find.text('“密码和验证码” is on'), findsOneWidget);
     });
 
     for (final off in [false, true]) {
@@ -151,7 +151,7 @@ void main() {
         {'systemPages': false},
       ]);
       expect(switchOf(tester, PhoneUnlock.systemPages).value, isFalse);
-      expect(find.text('已关闭「系统设置」'), findsOneWidget);
+      expect(find.text('“系统设置” is off'), findsOneWidget);
     });
 
     testWidgets('during a task: nothing turns on, but anything turns off', (tester) async {
@@ -164,7 +164,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('unlock-systemPages')));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneUnlockConfirmPage), findsNothing);
-      expect(find.text('任务进行中，结束后才能开启'), findsWidgets);
+      expect(find.text('Can’t turn on while a task is running'), findsWidgets);
       expect(unlockWrites(native), isEmpty);
 
       await tester.tap(find.byKey(const ValueKey('unlock-ownApp')));
@@ -201,7 +201,7 @@ void main() {
       await hold(tester, const Duration(milliseconds: 1600));
       expect(unlockWrites(h.native!), isEmpty);
       expect(find.byType(PhoneUnlockConfirmPage), findsOneWidget);
-      expect(find.text('任务进行中，结束后才能开启'), findsWidgets);
+      expect(find.text('Can’t turn on while a task is running'), findsWidgets);
       h.native!.push(twoSessions({'active': false}));
       await settlePhone(tester);
       expect(tester.widget<HoldToConfirmButton>(find.byType(HoldToConfirmButton)).enabled, isTrue);
@@ -215,7 +215,7 @@ void main() {
       h.native!.push(phoneStatus(a11y: true, taskActive: true));
       await settlePhone(tester);
       expect(tester.widget<HoldToConfirmButton>(find.byType(HoldToConfirmButton)).enabled, isFalse);
-      expect(find.text('任务进行中，结束后才能开启'), findsOneWidget);
+      expect(find.text('Can’t turn on while a task is running'), findsOneWidget);
       await hold(tester, const Duration(milliseconds: 1600));
       expect(unlockWrites(h.native!), isEmpty);
     });
@@ -234,7 +234,7 @@ void main() {
       h.native!.accept = false;
       await hold(tester, const Duration(milliseconds: 1600));
       expect(find.byType(PhoneUnlockConfirmPage), findsOneWidget);
-      expect(find.text('没改成，稍后再试'), findsOneWidget);
+      expect(find.text('Couldn’t change. Try again later.'), findsOneWidget);
       h.native!.accept = true;
       await hold(tester, const Duration(milliseconds: 1600));
       expect(unlockWrites(h.native!).last, {'systemPages': true});
@@ -245,9 +245,9 @@ void main() {
     testWidgets('nothing lifted: no tag, the usual footnote, 未开启 on the row', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen());
       expect(find.byType(UnlockedTag), findsNothing);
-      expect(find.text('均未开启'), findsOneWidget);
+      expect(find.text('None on'), findsOneWidget);
       // The self-check panel makes the lazy list taller; build the footer by scrolling to it.
-      final footnote = find.text('密码、验证码、付款和系统设置都由你来');
+      final footnote = find.text('Passwords, verification codes, payments and system settings are up to you');
       await tester.scrollUntilVisible(footnote, 200, scrollable: find.byType(Scrollable).first);
       await settlePhone(tester);
       expect(footnote, findsOneWidget);
@@ -256,9 +256,9 @@ void main() {
     testWidgets('something lifted: the tag under the overview opens 解除限制', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(policies: lifted(secrets: true, ownApp: true)));
       expect(find.byType(UnlockedTag), findsOneWidget);
-      expect(find.text('已解除限制'), findsOneWidget);
-      expect(find.text('已开启 2 项'), findsOneWidget);
-      expect(find.text('密码、验证码、付款和系统设置都由你来'), findsNothing);
+      expect(find.text('Limits lifted'), findsOneWidget);
+      expect(find.text('Active 2 项'), findsOneWidget);
+      expect(find.text('Passwords, verification codes, payments and system settings are up to you'), findsNothing);
       await tester.tap(find.byType(UnlockedTag));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneUnlockPage), findsOneWidget);
@@ -266,31 +266,31 @@ void main() {
 
     testWidgets('确认方式 says what stays with you, and where each is changed', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen());
-      await tester.ensureVisible(find.text('确认方式'));
+      await tester.ensureVisible(find.text('Confirmation'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认方式'));
+      await tester.tap(find.text('Confirmation'));
       await tester.pumpAndSettle();
       final yours = find.byKey(const ValueKey('confirm-yours'));
-      expect(find.descendant(of: yours, matching: find.text('这些由你来操作')), findsOneWidget);
-      for (final line in ['系统设置和权限页面', '密码和验证码', 'KH Go 自身', '应用名单里「不碰」的 App，默认含银行、支付类']) {
+      expect(find.descendant(of: yours, matching: find.text('These stay with you')), findsOneWidget);
+      for (final line in ['System settings and permission pages', 'Passwords and codes', 'KH Go itself', 'Apps set to Hands off in App rules, banking and payment by default']) {
         expect(find.descendant(of: yours, matching: find.text(line)), findsOneWidget, reason: line);
       }
-      expect(find.descendant(of: yours, matching: find.text('应用名单')), findsOneWidget);
-      await tester.tap(find.descendant(of: yours, matching: find.text('解除限制')));
+      expect(find.descendant(of: yours, matching: find.text('App rules')), findsOneWidget);
+      await tester.tap(find.descendant(of: yours, matching: find.text('Lift limits')));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneUnlockPage), findsOneWidget);
     });
 
     testWidgets('a lifted rule drops out of that list', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(policies: lifted(system: true)));
-      await tester.ensureVisible(find.text('确认方式'));
+      await tester.ensureVisible(find.text('Confirmation'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认方式'));
+      await tester.tap(find.text('Confirmation'));
       await tester.pumpAndSettle();
       final yours = find.byKey(const ValueKey('confirm-yours'));
-      expect(find.descendant(of: yours, matching: find.text('系统设置和权限页面')), findsNothing);
-      expect(find.descendant(of: yours, matching: find.text('密码和验证码')), findsOneWidget);
-      await tester.tap(find.descendant(of: yours, matching: find.text('应用名单')));
+      expect(find.descendant(of: yours, matching: find.text('System settings and permission pages')), findsNothing);
+      expect(find.descendant(of: yours, matching: find.text('Passwords and codes')), findsOneWidget);
+      await tester.tap(find.descendant(of: yours, matching: find.text('App rules')));
       await tester.pumpAndSettle();
       expect(find.byType(PhoneAppRulesPage), findsOneWidget);
     });

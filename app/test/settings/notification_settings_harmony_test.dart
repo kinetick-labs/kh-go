@@ -93,7 +93,7 @@ class _Blocked extends _Unsupported {
 }
 
 void main() {
-  final zh = lookupL10n(AppLocale.zhCN);
+  final zh = lookupL10n(AppLocale.en);
   final en = lookupL10n(AppLocale.en);
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -212,7 +212,7 @@ void main() {
   });
 
   test('the footer keeps what is true and promises no roadmap', () {
-    expect(zh.harmonyLiveFooter, contains('不再更新'));
+    expect(zh.harmonyLiveFooter, contains('updated 不再'));
     expect(zh.harmonyLiveFooter, isNot(contains('实况窗')));
     expect(en.harmonyLiveFooter, isNot(contains('Live View')));
   });

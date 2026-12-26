@@ -69,9 +69,9 @@ Rect _drawer(WidgetTester tester) => tester.getRect(find.byType(SessionsDrawer))
 Future<void> _archiveFromMenu(WidgetTester tester) async {
   await tester.longPress(find.widgetWithText(SessionTile, '给设置页加深色模式'));
   await _settle(tester);
-  await tester.tap(find.text('归档'));
+  await tester.tap(find.text('Archive'));
   await _settle(tester);
-  expect(find.text('已归档「给设置页加深色模式」'), findsOneWidget);
+  expect(find.text('Archived “给设置页加深色模式”'), findsOneWidget);
 }
 
 /// A notice with 撤销, as the drawer's own flows show one.
@@ -124,9 +124,9 @@ void main() {
     await _settle(tester);
     final bar = tester.getRect(find.byType(SelectionActionBar));
     expect(bar, tester.getRect(find.byType(IdentityBar)));
-    await tester.tap(find.text('归档'));
+    await tester.tap(find.text('Archive'));
     await _settle(tester);
-    expect(find.text('已归档 2 个对话'), findsOneWidget);
+    expect(find.text('Archived 2 chats'), findsOneWidget);
     _expectInDrawer(tester, bar);
   });
 

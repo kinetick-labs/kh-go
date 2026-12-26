@@ -161,8 +161,8 @@ void main() {
         states: {'s1': const ChatState(loading: false, streamLost: true, error: '对话同步中断')},
       ),
     );
-    expect(find.text('连接已断开'), findsOneWidget);
-    expect(find.text('对话同步中断'), findsOneWidget);
+    expect(find.text('Disconnected'), findsOneWidget);
+    expect(find.text('Chat sync interrupted'), findsOneWidget);
   });
 
   testWidgets('header and drawer recover the same remote host independently of chat sync', (tester) async {
@@ -235,9 +235,9 @@ void main() {
     final harness = ChatHarness(connected: false, runtime: _StartingRuntime.new);
     await tester.pumpWidget(testApp(const ChatScreen(), overrides: [...harness.overrides]));
     await pumpFrames(tester);
-    expect(find.text('正在启动'), findsOneWidget);
-    expect(find.text('正在启动引擎…'), findsOneWidget);
-    expect(find.text('未连接'), findsNothing);
+    expect(find.text('Starting'), findsOneWidget);
+    expect(find.text('Starting engine…'), findsOneWidget);
+    expect(find.text('Not connected'), findsNothing);
   });
 
   testWidgets('a failed local connection offers reconnect', (tester) async {
@@ -253,9 +253,9 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('没能连上引擎'), findsOneWidget);
-    expect(find.text('重新连接'), findsOneWidget);
-    expect(tester.getCenter(find.text('重新连接')).dx, 195);
+    expect(find.text('Can’t reach the engine'), findsOneWidget);
+    expect(find.text('Reconnect'), findsOneWidget);
+    expect(tester.getCenter(find.text('Reconnect')).dx, 195);
   });
 
   testWidgets('reconnect and workspace chips use the same subtitle gap', (tester) async {
@@ -276,9 +276,9 @@ void main() {
         ),
       );
       await pumpFrames(tester);
-      final chipText = find.text(failed ? '重新连接' : '在「项目」中');
+      final chipText = find.text(failed ? 'Reconnect' : 'In “项目”');
       final chip = find.ancestor(of: chipText, matching: find.byType(InkWell)).first;
-      final subtitle = find.text(failed ? '没能连上引擎' : '今天想做点什么？');
+      final subtitle = find.text(failed ? 'Can’t reach the engine' : 'What would you like to do today?');
       expect(tester.getRect(chip).height, EmptyActions.height);
       expect(tester.getCenter(chip).dx, 195);
       return tester.getRect(chip).top - tester.getRect(subtitle).bottom;
@@ -300,9 +300,9 @@ void main() {
     );
     await tester.tap(find.text('附件'));
     await pumpFrames(tester);
-    expect(find.text('文件'), findsNothing);
-    final album = find.ancestor(of: find.text('相册'), matching: find.byType(InkWell)).first;
-    final camera = find.ancestor(of: find.text('拍照'), matching: find.byType(InkWell)).first;
+    expect(find.text('File'), findsNothing);
+    final album = find.ancestor(of: find.text('Photos'), matching: find.byType(InkWell)).first;
+    final camera = find.ancestor(of: find.text('Take photo'), matching: find.byType(InkWell)).first;
     final left = tester.getRect(album);
     final right = tester.getRect(camera);
     expect(left.width, right.width);
@@ -329,8 +329,8 @@ void main() {
         expect(tester.widget<TextField>(field).decoration!.hintText, count == 1 ? '输入回答…' : '等你回答');
         await tester.enterText(field, '蓝色');
         await tester.pump();
-        expect(find.text(count == 1 ? '发送文字将回答待答问题' : '发送新消息'), findsOneWidget);
-        expect(tester.widget<ChatHeader>(find.byType(ChatHeader)).status.label, '等你回答');
+        expect(find.text(count == 1 ? 'Send text as an answer' : 'Send a new message'), findsOneWidget);
+        expect(tester.widget<ChatHeader>(find.byType(ChatHeader)).status.label, 'Needs your answer');
         await tester.tap(find.byIcon(AppIcons.send));
         await pumpFrames(tester);
         final controller = harness.controllers['s1']!;
@@ -369,8 +369,8 @@ void main() {
       await pumpFrames(tester);
       expect(tester.widget<TextField>(field).controller!.text, '蓝色');
       expect(harness.controllers['s1']!.sent, isEmpty);
-      expect(find.text('发送文字将回答待答问题'), findsOneWidget);
-      expect(find.text('已回答'), findsNothing, reason: 'a failed send is not a durable answer');
+      expect(find.text('Send text as an answer'), findsOneWidget);
+      expect(find.text('Answered'), findsNothing, reason: 'a failed send is not a durable answer');
     });
 
     testWidgets('attachments keep the normal prompt route during a single question', (tester) async {
@@ -397,8 +397,8 @@ void main() {
       await tester.pump();
       await tester.enterText(field, '看图');
       await tester.pump();
-      expect(find.text('发送新消息'), findsOneWidget);
-      expect(find.text('发送文字将回答待答问题'), findsNothing);
+      expect(find.text('Send a new message'), findsOneWidget);
+      expect(find.text('Send text as an answer'), findsNothing);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.sent, ['看图']);
@@ -427,8 +427,8 @@ void main() {
       containerOf(tester).read(composerQuoteProvider.notifier).set('s1', '引用原文');
       await tester.enterText(field, '另外说一句');
       await tester.pump();
-      expect(find.text('发送新消息'), findsOneWidget);
-      expect(find.text('发送文字将回答待答问题'), findsNothing);
+      expect(find.text('Send a new message'), findsOneWidget);
+      expect(find.text('Send text as an answer'), findsNothing);
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester);
       expect(harness.controllers['s1']!.answers, isEmpty);
@@ -450,7 +450,7 @@ void main() {
     editable.insertContent(content);
     await tester.pump();
     expect(tester.widget<ComposerTray>(find.byType(ComposerTray)).items, hasLength(9));
-    expect(find.text('每条消息最多 9 个附件'), findsOneWidget);
+    expect(find.text('Up to 9 attachments per message'), findsOneWidget);
   });
 
   testWidgets('new conversation header action clears the selection', (tester) async {
@@ -483,11 +483,11 @@ void main() {
     expect(chip.left - strip.right, DockStackMetrics.accessoryGap);
     expect(chip.right, moreOrLessEquals(composer.right, epsilon: 0.01));
     // Its words first, then only its icons; read out whole all along.
-    expect(find.text('自动允许中'), findsOneWidget);
+    expect(find.text('Auto-approving'), findsOneWidget);
     await tester.pump(StripRiskChip.wordsFor);
     await pumpFrames(tester);
-    expect(find.text('自动允许中'), findsNothing);
-    final auto = tester.getSemantics(find.bySemanticsLabel('自动允许命令')).getSemanticsData();
+    expect(find.text('Auto-approving'), findsNothing);
+    final auto = tester.getSemantics(find.bySemanticsLabel('Allow commands automatically')).getSemanticsData();
     expect(auto.hasAction(SemanticsAction.tap), isTrue);
     final activity = tester.getSemantics(find.byType(ActivityStrip)).getSemanticsData();
     expect(activity.hasAction(SemanticsAction.tap), isTrue);
@@ -501,8 +501,8 @@ void main() {
   group('new chat', () {
     testWidgets('greets and fills the composer from a suggestion', (tester) async {
       await pumpScreen(tester, ChatHarness());
-      expect(find.text('早上好'), findsOneWidget);
-      expect(find.text('新对话'), findsOneWidget);
+      expect(find.text('Good morning'), findsOneWidget);
+      expect(find.text('New chat'), findsOneWidget);
 
       await tester.tap(find.text(defaultSuggestions.first.label));
       await tester.pump();
@@ -535,7 +535,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await pumpFrames(tester, 4);
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       final pending = containerOf(tester).read(pendingModelProvider)!;
@@ -559,8 +559,8 @@ void main() {
     testWidgets('disconnected: hint shown and nothing is sent', (tester) async {
       final harness = ChatHarness(connected: false);
       await pumpScreen(tester, harness);
-      expect(find.text('连接引擎后即可发送'), findsOneWidget);
-      expect(find.text('引擎未连接'), findsOneWidget);
+      expect(find.text('Connect to the engine to send'), findsOneWidget);
+      expect(find.text('Engine disconnected'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '你好');
       await tester.pump();
@@ -575,10 +575,10 @@ void main() {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
       expect(find.text('修复登录重复提交'), findsOneWidget);
-      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('等你确认')), findsOneWidget);
-      expect(find.text('允许运行这条命令？'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Needs approval')), findsOneWidget);
+      expect(find.text('Allow this command?'), findsOneWidget);
 
-      await tester.tap(find.text('允许本次'));
+      await tester.tap(find.text('Allow once'));
       await tester.pump();
       final (request, decision) = harness.controllers['s1']!.responses.single;
       expect(request.eventId, approval.eventId);
@@ -588,7 +588,7 @@ void main() {
     testWidgets('reject is a separate, explicit action', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      await tester.tap(find.text('拒绝'));
+      await tester.tap(find.text('Decline'));
       await tester.pump();
       expect(harness.controllers['s1']!.responses.single.$2, ApprovalDecision.reject);
     });
@@ -598,37 +598,37 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      expect(find.text('自动允许中'), findsNothing);
+      expect(find.text('Auto-approving'), findsNothing);
 
-      await tester.tap(find.text('本对话都允许'));
+      await tester.tap(find.text('Allow for chat'));
       await pumpFrames(tester, 4);
       final chat = harness.controllers['s1']!;
       // Said once first: the whole conversation stops asking.
-      expect(find.text('本对话都允许？'), findsOneWidget);
+      expect(find.text('Allow everything in this chat?'), findsOneWidget);
       expect(chat.allowAllRequests, isEmpty);
       await tester.tap(find.byKey(const ValueKey('risk-confirm')));
       await pumpFrames(tester, 4);
       expect(chat.allowAllRequests.single.eventId, approval.eventId);
       expect(chat.responses, isEmpty);
       // The auto-allowed request no longer shows a card; the mode is visible.
-      expect(find.text('允许运行这条命令？'), findsNothing);
-      expect(find.text('等待确认'), findsNothing);
-      expect(find.text('自动允许中'), findsOneWidget);
+      expect(find.text('Allow this command?'), findsNothing);
+      expect(find.text('Waiting for approval'), findsNothing);
+      expect(find.text('Auto-approving'), findsOneWidget);
 
       // One tap on the pill turns it off.
-      await tester.tap(find.text('自动允许中'));
+      await tester.tap(find.text('Auto-approving'));
       await pumpFrames(tester, 4);
       expect(chat.autoApproveToggles, [true, false]);
-      expect(find.text('自动允许中'), findsNothing);
+      expect(find.text('Auto-approving'), findsNothing);
     });
 
     testWidgets('本对话都允许 › 问 AI leaves the request waiting and asks in a new chat', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      await tester.tap(find.text('本对话都允许'));
+      await tester.tap(find.text('Allow for chat'));
       await pumpFrames(tester, 4);
-      await tester.tap(find.text('不确定？问 AI'));
+      await tester.tap(find.text('Not sure? Ask AI'));
       await pumpFrames(tester, 8);
       expect(harness.controllers['s1']!.allowAllRequests, isEmpty);
       expect(containerOf(tester).read(currentSessionProvider), isNull, reason: 'a new conversation');
@@ -657,18 +657,18 @@ void main() {
         },
       );
       await pumpScreen(tester, harness);
-      expect(find.text('允许运行这条命令？'), findsNothing);
-      expect(find.text('本对话都允许'), findsNothing);
-      expect(find.text('自动允许中'), findsOneWidget);
+      expect(find.text('Allow this command?'), findsNothing);
+      expect(find.text('Allow for chat'), findsNothing);
+      expect(find.text('Auto-approving'), findsOneWidget);
       // Nothing is waiting on the person any more.
-      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('等你确认')), findsNothing);
-      expect(find.text('生成中'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ChatHeader), matching: find.text('Needs approval')), findsNothing);
+      expect(find.text('Generating'), findsOneWidget);
     });
 
     testWidgets('sandbox refusal reads as a neutral authorisation step', (tester) async {
       final harness = ChatHarness(session: 's1', states: {'s1': conversationState()});
       await pumpScreen(tester, harness);
-      expect(find.text('需要授权后才能执行'), findsOneWidget);
+      expect(find.text('Approval needed to run'), findsOneWidget);
       expect(find.byIcon(AppIcons.lock), findsOneWidget);
       expect(find.textContaining('no sandbox backend'), findsNothing);
     });
@@ -697,7 +697,7 @@ void main() {
       );
       await pumpScreen(tester, harness);
       expect(find.text('发送失败:连接已断开'), findsOneWidget);
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byTooltip('Close'));
       await pumpFrames(tester, 4);
       expect(find.text('发送失败:连接已断开'), findsNothing);
     });
@@ -721,10 +721,10 @@ void main() {
         },
       );
       await pumpScreen(tester, harness);
-      expect(find.text('有个问题想问你'), findsOneWidget);
+      expect(find.text('A question for you'), findsOneWidget);
       await tester.tap(find.text('PostgreSQL'));
       await tester.pump();
-      await tester.tap(find.text('提交'));
+      await tester.tap(find.text('Submit'));
       await tester.pump();
       final (request, answers) = harness.controllers['s3']!.answers.single;
       expect(request.eventId, 'q1');
@@ -747,11 +747,11 @@ void main() {
       );
       await pumpScreen(tester, harness);
       expect(find.text('ls -la'), findsOneWidget);
-      expect(find.text('输出'), findsNothing);
+      expect(find.text('out'), findsNothing);
       await tester.tap(find.text('ls -la'));
       await pumpFrames(tester, 4);
-      expect(find.text('命令'), findsOneWidget);
-      expect(find.text('输出'), findsOneWidget);
+      expect(find.text('Command'), findsOneWidget);
+      expect(find.text('out'), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is SelectableText && (w.textSpan?.toPlainText().contains('lib') ?? false)),
         findsOneWidget,
@@ -819,12 +819,12 @@ void main() {
       await pumpFrames(tester, 10);
       expect(chat.loadOlderCalls, greaterThan(0));
 
-      final anchor = find.textContaining('第 13 条消息');
+      final anchor = find.textContaining('第 13 messages');
       final before = tester.getTopLeft(anchor);
       chat.emit(page(0));
       await pumpFrames(tester, 4);
       expect(tester.getTopLeft(anchor).dy, closeTo(before.dy, 1));
-      expect(find.textContaining('第 11 条消息'), findsOneWidget);
+      expect(find.textContaining('第 11 messages'), findsOneWidget);
     });
 
     testWidgets('a captured DSH turn renders through the transcript', (tester) async {

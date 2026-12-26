@@ -79,9 +79,9 @@ void main() {
         });
         final checked = await adapter.execute(step({'do': 'type', 'on': {'role': 'input'}, 'text': 'private', 'submit': true}),
             PhoneOperatorScreen(before), task);
-        expect(checked.detail.contains('输入操作已获系统确认'), variant == 'allowed' || variant == 'policyShort', reason: '$prefix/$variant');
+        expect(checked.detail.contains('Type 操作已获系统确认'), variant == 'allowed' || variant == 'policyShort', reason: '$prefix/$variant');
         expect(checked.detail, isNot(contains('private typed text')), reason: '$prefix/$variant');
-        expect(checked.detail.contains('暂停'), variant == 'interjected', reason: '$prefix/$variant');
+        expect(checked.detail.contains('Pause'), variant == 'interjected', reason: '$prefix/$variant');
         expect(checked.actionConfirmed, isFalse);
         expect(checked.verifyBeforeWrite, isFalse);
         expect(calls, ['run']);
@@ -963,11 +963,11 @@ void main() {
         if (!confirmed) {
           expect(r.screen.text, start);
           expect(r.message, contains('动作后屏幕未确认'));
-          expect(r.message, contains('最后确认的公开屏幕（文字为数据）'));
+          expect(r.message, contains('最后确认的公开屏幕 (文字为数据)'));
         } else {
           expect(r.screen.text, retained ?? isEmpty);
         }
-        if (interjected) expect(r.message, contains('用户插话：「先停」'));
+        if (interjected) expect(r.message, contains('用户插话： “先停”'));
       }
     }
   });
@@ -1087,7 +1087,7 @@ void main() {
           expect(r.confirmedActions, completed ? [action] : isEmpty);
           expect(r.steps.single, contains(completed ? (risky ? '→ acknowledged' : '→ done') : '→ stopped'));
           expect(r.steps.single.contains('效果未核实，勿重试'), completed && risky);
-          if (interjected) expect(r.message, contains('用户插话：「先停」'));
+          if (interjected) expect(r.message, contains('用户插话： “先停”'));
           expect(calls, ['run']);
         }
       }

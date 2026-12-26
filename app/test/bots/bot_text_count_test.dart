@@ -2,7 +2,7 @@ import 'package:kh_app/ui/bots/bot_text_count.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final locale in ['zh_CN', 'en']) {
+  for (final locale in ['en', 'ja']) {
     test('$locale groups the actual 200000 character prefix', () {
       expect(formatBotTextCount(200000, locale), '200,000');
       expect(formatBotTextCount(1234567, locale), '1,234,567');

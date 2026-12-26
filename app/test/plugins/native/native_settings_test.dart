@@ -85,7 +85,7 @@ void main() {
         ],
       );
       expect(tile(tester).onChanged, isNotNull);
-      expect(find.text('这台设备不能听你开口'), findsNothing);
+      expect(find.text('This device can\'t listen for you'), findsNothing);
       expect(platform.asked, 0);
     });
 
@@ -99,7 +99,7 @@ void main() {
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio', 'voice'})),
         ],
       );
-      expect(find.text('这台设备不能听你开口'), findsNothing);
+      expect(find.text('This device can\'t listen for you'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('native-switch-voice')));
       await pumpFrames(tester);
       expect(tile(tester).value, isTrue);
@@ -115,7 +115,7 @@ void main() {
           nativeMediaPlatformProvider.overrideWithValue(_Features(const {'audio'})),
         ],
       );
-      expect(find.text('这台设备不能听你开口'), findsOneWidget);
+      expect(find.text('This device can\'t listen for you'), findsOneWidget);
       expect(tile(tester).onChanged, isNull);
       await tester.tap(find.byKey(const ValueKey('native-switch-voice')));
       await pumpFrames(tester);
@@ -125,13 +125,13 @@ void main() {
 
   testWidgets('a switch per declared place, then the status line', (tester) async {
     final container = await pumpSection(tester, FakeBridge(contributions([quickPlugin()])), 'dsh-go-example-quick');
-    expect(find.text('输入框按钮'), findsOneWidget);
-    expect(find.text('消息菜单'), findsOneWidget);
-    expect(find.text('状态条'), findsNothing, reason: 'only what the plugin declares');
-    expect(find.text('原生界面'), findsOneWidget);
-    expect(find.text('正常'), findsOneWidget);
+    expect(find.text('Composer buttons'), findsOneWidget);
+    expect(find.text('Message menu'), findsOneWidget);
+    expect(find.text('Status line'), findsNothing, reason: 'only what the plugin declares');
+    expect(find.text('Native UI'), findsOneWidget);
+    expect(find.text('No problems'), findsOneWidget);
 
-    await tester.tap(find.text('输入框按钮'));
+    await tester.tap(find.text('Composer buttons'));
     await pumpFrames(tester);
     expect(container.read(nativeComposerActionsProvider), isEmpty);
     expect(container.read(nativeMessageActionsProvider), isNotEmpty);
@@ -165,19 +165,19 @@ void main() {
       ..invoked('p', const Duration(milliseconds: 48))
       ..report('p', '/runtime/a', [const NativeIssue('', '插件没有及时响应', code: 'timeout')]);
     await pumpFrames(tester);
-    expect(find.text('3 项有误'), findsOneWidget);
-    expect(find.text('视图 3.2 KB · 响应 48 ms'), findsOneWidget);
+    expect(find.text('3 problems'), findsOneWidget);
+    expect(find.text('View 3.2 KB · 响应 48 ms'), findsOneWidget);
 
-    await tester.tap(find.text('原生界面'));
+    await tester.tap(find.text('Native UI'));
     await tester.pumpAndSettle();
-    expect(find.text('最近视图'), findsOneWidget);
+    expect(find.text('Last view'), findsOneWidget);
     expect(find.text('3.2 KB'), findsOneWidget);
     expect(find.text('48 ms'), findsOneWidget);
-    expect(find.text('插件没有及时响应'), findsOneWidget);
+    expect(find.text('The plugin didn\'t answer in time'), findsOneWidget);
     expect(find.text('/runtime/a'), findsOneWidget);
-    expect(find.text('文字太长，已截断'), findsOneWidget);
+    expect(find.text('Too long; shortened'), findsOneWidget);
     expect(find.text('/dshGo/contributes/composer.actions/2/label'), findsOneWidget);
-    expect(find.text('视图文件读不出'), findsOneWidget);
+    expect(find.text('Couldn\'t read the view file'), findsOneWidget);
   });
 
   testWidgets('a plugin for a newer app: no switches, the line says why', (tester) async {
@@ -197,7 +197,7 @@ void main() {
       'old',
     );
     expect(find.byType(Switch), findsNothing);
-    expect(find.text('需要更新 App'), findsOneWidget);
+    expect(find.text('Needs a newer app'), findsOneWidget);
   });
 
   testWidgets('a plugin without a native part: nothing here', (tester) async {

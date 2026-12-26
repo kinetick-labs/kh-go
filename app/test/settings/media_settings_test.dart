@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../engine_settings/support.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
@@ -30,7 +30,7 @@ void main() {
 
   for (final word in ['生图', '画图', '文生图', '视频生成', 'AI 绘画', 'image generation']) {
     test('search finds it by 「$word」', () {
-      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], zh: _zh, en: _en);
+      final hits = searchSettings(word, spots: SettingsIndex.spots, features: const [], en: _en);
       expect(hits.first.spot?.id, 'page:media', reason: word);
     });
   }
@@ -42,8 +42,8 @@ void main() {
       const MediaSettingsPage(),
       overrides: [...engineOverrides(client), mediaPluginProvider.overrideWithValue(MediaPluginState.absent)],
     );
-    expect(find.text('这台主机还没有图像与视频插件'), findsOneWidget);
-    expect(find.text('在此主机上安装'), findsOneWidget);
+    expect(find.text('This host has no image and video plugin yet'), findsOneWidget);
+    expect(find.text('Install on this host'), findsOneWidget);
   });
 
   testWidgets('with the plugin: the curated page, with a word for a missing catalogue', (tester) async {
@@ -74,8 +74,8 @@ void main() {
     );
     // The plugin's namespace is there but its schema carries no catalogue:
     // the curated page still renders and says why nothing can be added.
-    expect(find.text('图像与视频'), findsWidgets);
-    expect(find.text('在此主机上安装'), findsNothing);
+    expect(find.text('Images and video'), findsWidgets);
+    expect(find.text('Install on this host'), findsNothing);
     expect(find.text(_zh.mediaSettingsCatalogMissing), findsOneWidget);
   });
 
@@ -100,7 +100,7 @@ void main() {
     // The host renamed the namespace; the catalogue finds it and the page
     // shows the service that catalogue carries (0.2.1, no video models).
     expect(find.text('办公室'), findsOneWidget);
-    expect(find.text('图像与视频'), findsWidgets);
+    expect(find.text('Images and video'), findsWidgets);
     // The M0 schema has one general default pair, not the 0.3 image/video
     // pairs: the page offers the shape that host has.
     expect(find.text(_zh.mediaSettingsDefaultModel), findsOneWidget);

@@ -17,7 +17,7 @@ No `error` lines means done. `--json` for machines.
 |---|---|---|
 | ⬜ | `dshGo.v` is `1`; `contributes` exists | ⚙️ |
 | ⬜ | Every id unique within the plugin (across slots too) | ⚙️ |
-| ⬜ | Capsules ≤ 10, menu items ≤ 12, strip ≤ 24, panel titles ≤ 16, plugin name ≤ 24 characters, **in Chinese and English** | ⚙️ |
+| ⬜ | Capsules ≤ 10, menu items ≤ 12, strip ≤ 24, panel titles ≤ 16, plugin name ≤ 24 characters, **in the app's shipped English locale** | ⚙️ |
 | ⬜ | Plus panel tools 2, chat actions 2, turn note 1 at most | ⚙️ |
 | ⬜ | Plus panel tools ≤ 8 characters and chat actions ≤ 12, in every language | ⚙️ |
 | ⬜ | If you use a newer place, it still makes sense when the app lacks it (`hasSurface`) | |
@@ -68,4 +68,4 @@ No `error` lines means done. `--json` for machines.
 |---|---|
 | ⬜ | Short and confident; no "click here", "experimental", "beta" |
 | ⬜ | Human error messages, no exceptions or class names |
-| ⬜ | Chinese and English both present |
+| ⬜ | English (`en`) present |

@@ -16,8 +16,8 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernSettingsPage(),
         ),
@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('未填'), findsOneWidget);
+    expect(find.text('Not set'), findsOneWidget);
     await tester.tap(find.text('V4 Pro'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-thinking')));

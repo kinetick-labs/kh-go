@@ -193,11 +193,11 @@ void main() {
         await settle(tester);
         expect(tester.view.physicalSize.width / tester.view.devicePixelRatio, 320);
         if (entry == 'row-seat') {
-          expect(find.text('设置'), findsOneWidget);
-          await tester.tap(find.text('设置'));
+          expect(find.text('Settings'), findsOneWidget);
+          await tester.tap(find.text('Settings'));
           await settle(tester);
         }
-        expect(find.text('在网页版编辑此项'), findsOneWidget);
+        expect(find.text('Edit this item on the web'), findsOneWidget);
         final field = find.byKey(ValueKey('$primary\u0000$role'));
         expect(field, findsOneWidget);
         await tester.ensureVisible(field);

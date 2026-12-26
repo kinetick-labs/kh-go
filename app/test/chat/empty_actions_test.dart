@@ -190,7 +190,7 @@ void main() {
         ),
       );
       await pumpFrames(tester, 8);
-      expect(find.text('在「主机默认目录」中'), findsOneWidget);
+      expect(find.text('In “主机默认目录”'), findsOneWidget);
     });
 
     testWidgets('the primary pill takes the workspace chip\'s place exactly', (tester) async {
@@ -205,8 +205,8 @@ void main() {
             onReconnect: failed ? () {} : null,
           ),
         );
-        final label = failed ? '重新连接' : '在「项目」中';
-        final subtitle = tester.getRect(find.text(failed ? '没能连上引擎' : '今天想做点什么？'));
+        final label = failed ? 'Reconnect' : 'In “项目”';
+        final subtitle = tester.getRect(find.text(failed ? 'Can’t reach the engine' : 'What would you like to do today?'));
         final pill = _rect(tester, label);
         return (pill, pill.top - subtitle.bottom);
       }
@@ -243,7 +243,7 @@ void main() {
     testWidgets('failed: one primary pill, nothing else to tap', (tester) async {
       await _pumpChat(tester, failed: true);
       await pumpFrames(tester, 6);
-      expect(find.text('没能连上引擎'), findsOneWidget);
+      expect(find.text('Can’t reach the engine'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsOneWidget);
       expect(find.byType(QuietChip), findsNothing);
       expect(find.byType(SuggestionCard), findsNothing);
@@ -258,7 +258,7 @@ void main() {
     testWidgets('the primary pill reconnects', (tester) async {
       var taps = 0;
       await _pumpState(tester, ChatEmptyState(connected: false, onSuggestion: (_) {}, onReconnect: () => taps++));
-      await tester.tap(find.text('重新连接'));
+      await tester.tap(find.text('Reconnect'));
       await tester.pump();
       expect(taps, 1);
       final semantics = tester.getSemantics(_pill('重新连接'));
@@ -268,7 +268,7 @@ void main() {
     testWidgets('connecting: the cards are there but do nothing, no tip yet', (tester) async {
       final picked = <ChatSuggestion>[];
       await _pumpState(tester, ChatEmptyState(connected: false, connecting: true, onSuggestion: picked.add));
-      expect(find.text('正在连接引擎…'), findsOneWidget);
+      expect(find.text('Connecting to engine…'), findsOneWidget);
       expect(find.byType(EmptyPrimaryPill), findsNothing);
       await tester.tap(find.text(defaultSuggestions[0].label));
       await tester.pump();
@@ -413,7 +413,7 @@ void main() {
       final semantics = tester.getSemantics(_pill('在「项目」中'));
       expect(semantics.label, '在「项目」中');
       expect(semantics.hint, isEmpty);
-      await tester.tap(find.text('在「项目」中'));
+      await tester.tap(find.text('In “项目”'));
       await tester.pump();
       expect(opened, 1);
     });

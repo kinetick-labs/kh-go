@@ -41,7 +41,7 @@ String _label(SettingsNamespaceView view, String path) =>
 String? _hint(SettingsNamespaceView view, String path) => hintFor(_node(view, path), const FieldCopy());
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   final names = [
     for (final file in _dir.listSync().whereType<File>())
@@ -199,7 +199,7 @@ void main() {
       expect(_label(view, 'region'), '区域');
       // Only English: English before the key.
       expect(_label(view, 'proxy.url'), 'Proxy URL');
-      expect(schemaSections(view).map((s) => s.title), contains('代理'));
+      expect(schemaSections(view).map((s) => s.title), contains('Proxy'));
       // Options name themselves: const('fast').description({zh-CN, en-US}).
       expect(choicesFor(_node(view, 'mode'), const FieldCopy()).map((c) => c.$2), ['快速', '稳妥', 'custom']);
       expect(valueLabel('fast', const FieldCopy(), node: _node(view, 'mode')), '快速');
@@ -235,8 +235,8 @@ void main() {
         height: 2400,
       );
       expect(find.text('Fallback'), findsOneWidget);
-      expect(find.text('服务'), findsOneWidget);
-      expect(find.text('模型'), findsOneWidget);
+      expect(find.text('Provider'), findsOneWidget);
+      expect(find.text('Model'), findsOneWidget);
       expect(find.text('Profiles'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

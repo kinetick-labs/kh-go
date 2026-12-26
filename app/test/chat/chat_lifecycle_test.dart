@@ -173,7 +173,7 @@ void main() {
         overrides: [chatProvider.overrideWith2((id) => _ShareChat(id, () => disposed++))],
       ),
     );
-    await tester.tap(find.text('分享'));
+    await tester.tap(find.text('Share'));
     await pumpFrames(tester);
     expect(find.byType(ShareCard), findsOneWidget);
     await tester.pump(const Duration(seconds: 61));

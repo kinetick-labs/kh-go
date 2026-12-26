@@ -31,7 +31,7 @@
 - [Phone control](en/04-phone-control.md): iPhone / Android setup, fast phone control, floating bar, confirmation and always allow, app rules, lifting limits, phone skills and replay scripts, non-disruptive mode
 - [Web mode](en/05-web.md): switching via Mode, app features in Web, Web phone layout
 - [Pets and Workshop](en/06-pets.md): choosing a status pet, floating outside the app and PiP, making a pet with AI, Workshop browse and uploads
-- [Sharing and replay](en/07-sharing.md): one panel for a link, an image, a file or text; replay and continue
+- [Sharing and replay](en/07-sharing.md): one panel for an image, a file or text; replay and continue
 - [Plugins](en/08-plugins.md): installing, turning on and off, updating and uninstalling, connectors and MCP, native settings and web editing, native UI
 - [Appearance](en/09-appearance.md): light and dark, colors, icons, launch screen, wallpaper, theme packs and Theme Studio, chat text size
 - [Settings](en/10-settings.md): what each setting does, motion details, checking for updates

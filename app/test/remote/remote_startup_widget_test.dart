@@ -55,7 +55,7 @@ void main() {
     expect(tester.widget<Switch>(toggle).value, isFalse);
     expect((await SharedPreferences.getInstance()).getBool(autoConnectKey), isFalse);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    expect(find.text('连接上次使用的主机'), findsOneWidget);
+    expect(find.text('Connect to the last host'), findsOneWidget);
   });
 
   testWidgets('问 AI in the bar asks how to connect a computer', (tester) async {
@@ -78,7 +78,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.byTooltip('问 AI'));
+    await tester.tap(find.byTooltip('Ask AI'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));

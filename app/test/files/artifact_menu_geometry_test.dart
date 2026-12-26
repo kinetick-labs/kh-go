@@ -23,7 +23,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     final title = tester.getRect(find.text('report.md'));
     final group = tester.getRect(
@@ -31,7 +31,7 @@ void main() {
     );
     expect(title.left, closeTo(20, 0.01));
     expect(find.byType(SheetDragHandle), findsOneWidget);
-    expect(find.byTooltip('关闭'), findsNothing);
+    expect(find.byTooltip('Close'), findsNothing);
     expect(title.left, closeTo(group.left, 0.01));
     expect(tester.takeException(), isNull);
   });

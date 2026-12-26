@@ -250,7 +250,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('test-image.jpg'), findsOneWidget);
-      expect(find.text('找不到图片 · 轻点重试'), findsOneWidget);
+      expect(find.text('Image not found · Tap to retry'), findsOneWidget);
       expect(find.byIcon(AppIcons.imageBroken), findsOneWidget);
       await tester.tap(find.text('test-image.jpg'));
       await tester.pump();
@@ -292,7 +292,7 @@ void main() {
       await tester.pumpWidget(testApp(_reply(quotesReply)));
       await tester.pump();
       final text = _paintedText(tester);
-      for (final title in ['注意', '提示', '重要', '警告', '小心']) {
+      for (final title in ['Note', 'Note', 'Important', 'Warning', 'Caution']) {
         expect(text, contains(title));
       }
       expect(text, isNot(contains('[!NOTE]')));
@@ -494,8 +494,8 @@ void main() {
       await tester.pumpWidget(testApp(Material(child: _reply(codeReply))));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text('Mermaid 图表'), findsOneWidget);
-      expect(find.text('预览'), findsOneWidget);
+      expect(find.text('Mermaid chart'), findsOneWidget);
+      expect(find.text('Preview'), findsOneWidget);
       // Diff lines carry the diff colours across the whole row.
       final rows = tester.widgetList<Container>(
         find.descendant(of: find.byType(CodeBlock).at(1), matching: find.byType(Container)),
@@ -508,7 +508,7 @@ void main() {
         matching: find.byWidgetPredicate((w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal),
       );
       expect(sideways(), findsOneWidget);
-      await tester.tap(find.descendant(of: first, matching: find.byTooltip('自动换行')));
+      await tester.tap(find.descendant(of: first, matching: find.byTooltip('Wrap lines')));
       await tester.pump();
       expect(sideways(), findsNothing);
     });

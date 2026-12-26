@@ -272,7 +272,7 @@ void main() {
       );
       focus.requestFocus();
       await tester.pump();
-      expect(find.byTooltip('发送'), findsOneWidget);
+      expect(find.byTooltip('Send'), findsOneWidget);
 
       // Composing active: plain Enter and Ctrl+Enter must NOT send.
       input.value = const TextEditingValue(
@@ -358,7 +358,7 @@ void main() {
       }
 
       for (final (locale, forbidden, maxCols) in [
-        (AppLocale.zhCN, ['长按', '向左滑', '左滑', '桌面图标', '双指缩放', '悬浮窗', '伙伴小屋', '语音通话'], 32),
+        (AppLocale.en, ['长按', '向左滑', '左滑', '桌面图标', '双指缩放', '悬浮窗', '伙伴小屋', '语音通话'], 32),
         (AppLocale.en, ['Long-press', 'long-press', 'Hold ', 'Swipe left', 'app icon', 'pinch', 'voice call'], 36),
       ]) {
         AppLocale.use(locale);
@@ -370,7 +370,7 @@ void main() {
         expect(chatTips, isNotEmpty);
         expect(chatTips.any((t) => t.contains('Ctrl+K')), isTrue);
         expect(chatTips.any((t) => t.contains('Ctrl+/')), isTrue);
-        expect(chatTips.any((t) => locale == AppLocale.zhCN ? t.contains('右键') : t.contains('Right-click')), isTrue);
+        expect(chatTips.any((t) => locale == AppLocale.en ? t.contains('右键') : t.contains('Right-click')), isTrue);
 
         for (final tip in [...chatTips, ...agentTips, ...activityTips]) {
           for (final bad in forbidden) {
@@ -402,13 +402,13 @@ void main() {
       expect(find.byType(SettingsScreen), findsOneWidget);
 
       // Mobile-only rows are absent on desktop.
-      expect(find.text('手机操控'), findsNothing);
-      expect(find.text('系统操作'), findsNothing);
-      expect(find.text('通知'), findsNothing);
-      expect(find.text('语音输入'), findsNothing);
-      expect(find.text('后台运行'), findsNothing);
-      expect(find.text('系统权限'), findsNothing);
-      expect(find.text('引擎'), findsNothing);
+      expect(find.text('Phone control'), findsNothing);
+      expect(find.text('System actions'), findsNothing);
+      expect(find.text('Notifications'), findsNothing);
+      expect(find.text('Voice input'), findsNothing);
+      expect(find.text('Background'), findsNothing);
+      expect(find.text('System permissions'), findsNothing);
+      expect(find.text('engine'), findsNothing);
 
       // Close-to-tray switch is present and wired to DesktopWindow.instance.closeToTray.
       final scrollable = find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first;
@@ -418,24 +418,24 @@ void main() {
       await _settle(tester, 5);
       await tester.drag(scrollable, const Offset(0, 180));
       await _settle(tester, 5);
-      expect(find.text('关闭窗口时收进托盘'), findsOneWidget);
+      expect(find.text('Minimize to tray on close'), findsOneWidget);
       expect(DesktopWindow.instance.closeToTray.value, isTrue);
       await tester.tap(closeToTray);
       await _settle(tester, 10);
       expect(DesktopWindow.instance.closeToTray.value, isFalse);
 
       // Open InterfacePage and check mobile-only rows are absent while desktop rows remain.
-      await tester.scrollUntilVisible(find.text('界面'), -250, scrollable: scrollable);
-      await tester.ensureVisible(find.text('界面'));
+      await tester.scrollUntilVisible(find.text('Interface'), -250, scrollable: scrollable);
+      await tester.ensureVisible(find.text('Interface'));
       await _settle(tester, 5);
-      await tester.tap(find.text('界面'));
+      await tester.tap(find.text('Interface'));
       await _settle(tester);
       expect(find.byType(InterfacePage), findsOneWidget);
       final ifaceScroll = find.descendant(of: find.byType(InterfacePage), matching: find.byType(Scrollable)).first;
-      await tester.scrollUntilVisible(find.text('界面音效'), 250, scrollable: ifaceScroll);
-      expect(find.text('按 Enter 发送'), findsOneWidget);
-      expect(find.text('声音'), findsOneWidget);
-      expect(find.text('界面音效'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('UI sounds'), 250, scrollable: ifaceScroll);
+      expect(find.text('Send with Enter'), findsOneWidget);
+      expect(find.text('Sounds'), findsOneWidget);
+      expect(find.text('UI sounds'), findsOneWidget);
       expect(find.textContaining('外接键盘'), findsNothing);
       expect(find.text('触觉反馈'), findsNothing);
       expect(find.text('手机版布局'), findsNothing);
@@ -447,7 +447,6 @@ void main() {
       final index = SettingsSearchIndex(
         spots: SettingsIndex.spots,
         features: const <FeatureSection>[],
-        zh: lookupL10n(AppLocale.zhCN),
         en: lookupL10n(AppLocale.en),
         androidFeatures: false,
         ios: false,
@@ -487,10 +486,10 @@ void main() {
 
       await tester.tap(find.text('open-plus'));
       await _settle(tester);
-      expect(find.text('相册'), findsOneWidget);
-      expect(find.text('文件'), findsOneWidget);
-      expect(find.text('拍照'), findsNothing);
-      expect(find.text('语音通话'), findsNothing);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
+      expect(find.text('Take photo'), findsNothing);
+      expect(find.text('Voice call'), findsNothing);
     });
   });
 
@@ -761,9 +760,9 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byTooltip('最小化'), findsOneWidget);
-      expect(find.byTooltip('最大化'), findsOneWidget);
-      expect(find.byTooltip('关闭'), findsOneWidget);
+      expect(find.byTooltip('Minimize'), findsOneWidget);
+      expect(find.byTooltip('Maximize'), findsOneWidget);
+      expect(find.byTooltip('Close'), findsOneWidget);
       expect(find.byTooltip('搜索对话  Ctrl K'), findsOneWidget);
 
       // Double-click empty area of the title bar (between fold button and search pill).
@@ -773,7 +772,7 @@ void main() {
       await tester.tapAt(emptyArea);
       await _settle(tester, 10);
       expect(controls.maximizes, 1);
-      expect(find.byTooltip('还原'), findsOneWidget);
+      expect(find.byTooltip('Restore'), findsOneWidget);
     });
 
     test('DesktopWindow.toggleMaximize queries live windowManager.isMaximized instead of stale cache', () async {
@@ -838,13 +837,13 @@ void main() {
       await tester.pumpWidget(devicesHarness(fake));
       await _settle(tester, 10);
       expect(find.byKey(const ValueKey('devices-firewall-notice')), findsOneWidget);
-      expect(find.text('允许局域网访问'), findsOneWidget);
-      expect(find.text('允许通过防火墙'), findsOneWidget);
+      expect(find.text('Allow local network access'), findsOneWidget);
+      expect(find.text('Allow in Firewall'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('devices-firewall-allow')));
       await tester.pump();
       expect(fake.calls, ['allowFirewall']);
-      expect(find.text('等待确认…'), findsOneWidget);
+      expect(find.text('Waiting for confirmation…'), findsOneWidget);
 
       gate.complete(const WindowsFirewallResult.allowed());
       await _settle(tester);
@@ -864,8 +863,8 @@ void main() {
 
       await tester.pumpWidget(devicesHarness(fake));
       await _settle(tester, 10);
-      expect(find.text('Windows 防火墙正在阻止连接'), findsOneWidget);
-      expect(find.text('修复防火墙规则'), findsOneWidget);
+      expect(find.text('Blocked by Windows Firewall'), findsOneWidget);
+      expect(find.text('Fix Firewall Rule'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('devices-firewall-allow')));
       await _settle(tester, 10);
@@ -931,11 +930,11 @@ void main() {
       await _settle(tester);
       await fake.cancelPairing();
       await _settle(tester);
-      expect(find.text('已失效'), findsOneWidget);
-      await tester.tap(find.text('换一个').hitTestable());
+      expect(find.text('Expired'), findsOneWidget);
+      await tester.tap(find.text('New code').hitTestable());
       await _settle(tester);
       expect(fake.calls, ['pair']);
-      expect(find.byTooltip('复制链接').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Copy link').hitTestable(), findsOneWidget);
     });
 
     testWidgets('PairCard shows waiting during host restart and requests a fresh code once ready again', (
@@ -961,15 +960,15 @@ void main() {
       expect(fake.calls, ['pair']);
       pendingPairs.removeAt(0).complete();
       await _settle(tester);
-      expect(find.byTooltip('复制链接').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Copy link').hitTestable(), findsOneWidget);
 
       // Host disconnects/restarts: must show waiting spinner, never expired icon or Renew button.
       fake.state = const ThisComputer();
       await _settle(tester);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byIcon(Icons.timer_off_outlined), findsNothing);
-      expect(find.text('已失效'), findsNothing);
-      expect(find.text('换一个'), findsNothing);
+      expect(find.text('Expired'), findsNothing);
+      expect(find.text('New code'), findsNothing);
 
       // Host comes back ready with no pairing code yet: must request a fresh code and stay waiting until it arrives.
       fake.state = ThisComputer(phase: ThisComputerPhase.ready, gateway: sampleGateway(pairing: null), hostEpoch: 2);
@@ -977,12 +976,12 @@ void main() {
       expect(fake.calls, ['pair', 'pair']);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byIcon(Icons.timer_off_outlined), findsNothing);
-      expect(find.text('已失效'), findsNothing);
-      expect(find.text('换一个'), findsNothing);
+      expect(find.text('Expired'), findsNothing);
+      expect(find.text('New code'), findsNothing);
 
       pendingPairs.removeAt(0).complete();
       await _settle(tester);
-      expect(find.byTooltip('复制链接').hitTestable(), findsOneWidget);
+      expect(find.byTooltip('Copy link').hitTestable(), findsOneWidget);
     });
 
     testWidgets('PairCard shows copied confirmation badge and ignores hits when expired', (tester) async {
@@ -997,9 +996,9 @@ void main() {
       await tester.pumpWidget(devicesHarness(fake));
       await _settle(tester, 10);
 
-      await tester.tap(find.byTooltip('复制链接'));
+      await tester.tap(find.byTooltip('Copy link'));
       await _settle(tester, 10);
-      expect(find.text('已复制'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
 
       // Expired pairing: copy link field must ignore pointer hits.
       final expiredFake = FakeComputer(
@@ -1010,7 +1009,7 @@ void main() {
       );
       await tester.pumpWidget(devicesHarness(expiredFake));
       await _settle(tester, 10);
-      expect(find.byTooltip('复制链接').hitTestable(), findsNothing);
+      expect(find.byTooltip('Copy link').hitTestable(), findsNothing);
     });
   });
 }

@@ -48,8 +48,8 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -112,7 +112,7 @@ void main() {
     final (tavern, chat) = await _chat(tester);
     await _pump(tester, tavern, TavernSearchPage(chatId: chat));
     await _type(tester, '码头');
-    expect(find.text('没有找到「码头」'), findsOneWidget);
+    expect(find.text('No results for “码头”'), findsOneWidget);
     await _type(tester, '');
     expect(find.textContaining('全部分支'), findsOneWidget);
   });
@@ -133,7 +133,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-chat-search-copy')));
     await tester.pumpAndSettle();
     expect(copied, ['地下室在哪？']);
-    expect(find.text('已复制'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
   });
 
   testWidgets('a hit opens the same message after a preceding alternative is removed', (tester) async {

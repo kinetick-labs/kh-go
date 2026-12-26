@@ -113,7 +113,7 @@ const _due = StarPromptRecord(used: _halfHour);
 
 final _github = Uri.parse('https://github.com/kinetick-labs/kh-go');
 
-String _title(int hours) => lookupL10n(AppLocale.zhCN).starPromptTitle(hours);
+String _title(int hours) => lookupL10n(AppLocale.en).starPromptTitle(hours);
 
 // ── Harness ──────────────────────────────────────────────────────────────────
 
@@ -192,7 +192,7 @@ Widget _app({
   Brightness brightness = Brightness.light,
   double scale = 1,
   bool reduceMotion = true,
-  Locale locale = const Locale('zh', 'CN'),
+  Locale locale = const Locale('en'),
 }) => ProviderScope(
   overrides: overrides,
   child: MaterialApp(
@@ -201,7 +201,7 @@ Widget _app({
     darkTheme: withTestFonts(buildDarkTheme()),
     themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
     locale: locale,
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(disableAnimations: reduceMotion, textScaler: TextScaler.linear(scale)),
@@ -250,7 +250,7 @@ Future<_Bench> _pumpDialog(
   double scale = 1,
   bool reduceMotion = true,
   int hours = 0,
-  Locale locale = const Locale('zh', 'CN'),
+  Locale locale = const Locale('en'),
 }) async {
   _phoneSurface(tester, width: width, height: height);
   final bench = _Bench(tester, MemoryStarStore(_due), TestClock());
@@ -278,7 +278,7 @@ Future<_Bench> _pumpDialog(
   await tester.runAsync(
     () => precacheImage(const AssetImage(StarPromptDialog.asset), tester.element(find.byType(Scaffold))),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pump();
   return bench;
 }
@@ -330,17 +330,17 @@ void main() {
     });
 
     test('each ask in its own words; the last says it is the last', () {
-      for (final l10n in [lookupL10n(AppLocale.zhCN), lookupL10n(AppLocale.en)]) {
+      for (final l10n in [lookupL10n(AppLocale.en), lookupL10n(AppLocale.en)]) {
         final words = [for (var i = 0; i < StarPromptRules.maxShows; i++) StarPromptDialog.words(l10n, i)];
         expect(words.toSet(), hasLength(StarPromptRules.maxShows));
         expect(StarPromptDialog.words(l10n, StarPromptRules.maxShows), words.last);
       }
-      expect(StarPromptDialog.words(lookupL10n(AppLocale.zhCN), 4).$1, contains('最后一次'));
+      expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('最后一次'));
       expect(StarPromptDialog.words(lookupL10n(AppLocale.en), 4).$1, contains('last time'));
     });
 
     test('the first line tells the real time: half an hour, then whole hours', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
       final en = lookupL10n(AppLocale.en);
       expect(zh.starPromptTitle(0), '本鱼已经在 KH Go 里陪你半个小时啦⁠~');
       expect(zh.starPromptTitle(1), '本鱼已经在 KH Go 里陪你一个小时啦⁠~');
@@ -495,7 +495,7 @@ void main() {
       await bench.tap('star-go');
       expect(bench.opened, [_github]);
       expect(copied, _github.toString());
-      expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+      expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
     });
 
     testWidgets('已经点过啦: never again, and nothing opens', (tester) async {
@@ -514,7 +514,7 @@ void main() {
         expect(bench.showing, isFalse);
         expect(bench.opened, isEmpty);
         expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
-        final zh = lookupL10n(AppLocale.zhCN);
+        final zh = lookupL10n(AppLocale.en);
         for (final (ask, hours) in [(1, 2), (2, 5), (3, 10), (4, 20)]) {
           final left = Duration(hours: hours) - bench.store.record!.used;
           expect(await comesBack(bench, left - const Duration(minutes: 1)), isFalse, reason: 'ask $ask');
@@ -564,7 +564,7 @@ void main() {
 
   group('the one-month ask', () {
     final inWindow = DateTime(2026, 11, 30, 21);
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     testWidgets('comes once to everyone in the window, starred or not, with its own sticker and words', (tester) async {
       for (final record in [null, const StarPromptRecord(finished: true), const StarPromptRecord(shows: 5)]) {
@@ -649,7 +649,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final picture = tester.getRect(_key('star-picture'));
@@ -865,7 +865,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '给 KH Go 点个 star');
+      final row = find.widgetWithText(SettingsTile, 'Star KH Go on GitHub');
       await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -954,7 +954,7 @@ void main() {
 
     testWidgets('English at 360 wide, 1.3x text', (tester) async {
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       await _pumpDialog(tester, width: 360, height: 780, scale: 1.3, locale: const Locale('en'), hours: 6);
       await tester.pumpAndSettle();
       fits(tester);

@@ -104,7 +104,7 @@ export function formatCatalogMessage(pattern, values) {
 }
 
 function messages(lang) {
-  const table = MESSAGES[lang === 'en' ? 'en' : 'zh']
+  const table = MESSAGES.en
   return (key, ...args) => {
     const text = table[key]
     if (text === undefined) return key

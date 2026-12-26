@@ -60,7 +60,7 @@ void main() {
 
     testWidgets('array rows: the ⊖ ink ends on 添加\'s trailing edge, 320 wide at $scale×', (tester) async {
       await pumpCatalogScene(tester, scene('toggles'), brightness: Brightness.light, scale: scale);
-      final add = tester.getRect(find.widgetWithText(OutlinedButton, '添加'));
+      final add = tester.getRect(find.widgetWithText(OutlinedButton, 'Add'));
       final keys = find.byType(RemoveItemKey);
       expect(keys, findsNWidgets(2));
       for (var i = 0; i < 2; i++) {

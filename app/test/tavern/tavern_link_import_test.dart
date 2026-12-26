@@ -58,8 +58,8 @@ Future<List<Uri>> _importLink(
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernHomePage(),
       ),
@@ -117,14 +117,14 @@ void main() {
     final tavern = _Importing();
     await _importLink(tester, tavern, 'https://example.com/missing.png', (_) => http.Response('', 404));
     expect(tavern.imported, isEmpty);
-    expect(find.text('下载失败（HTTP 404）'), findsOneWidget);
+    expect(find.text('Couldn\'t download it (HTTP 404)'), findsOneWidget);
   });
 
   testWidgets('something that is not a web address is not fetched', (tester) async {
     final tavern = _Importing();
     final asked = await _importLink(tester, tavern, '林晚的卡', (_) => http.Response('', 200));
     expect(asked, isEmpty);
-    expect(find.text('这不是一个网址'), findsOneWidget);
+    expect(find.text('That isn\'t a web address'), findsOneWidget);
   });
 
   test('character pages on Chub and RisuRealm are known; other pages are not', () {
@@ -246,7 +246,7 @@ void main() {
     final asked = await _importLink(tester, tavern, 'chub.ai/characters/someone/gone', (_) => http.Response('{}', 404));
     expect(asked.single.toString(), 'https://api.chub.ai/api/characters/someone/gone?full=true');
     expect(tavern.imported, isEmpty);
-    expect(find.text('站上没有这个角色，可能删了或没公开'), findsOneWidget);
+    expect(find.text('The site has no such character; it may be deleted or private'), findsOneWidget);
   });
 
   testWidgets("a RisuRealm page downloads the site's PNG card", (tester) async {

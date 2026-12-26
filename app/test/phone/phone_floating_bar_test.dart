@@ -58,14 +58,14 @@ void main() {
       expect(_switch(tester, _auto).value, isFalse);
       expect(_switch(tester, _return).value, isTrue);
       // The rules card keeps only the rules.
-      final rulesBottom = tester.getBottomLeft(find.text('确认方式')).dy;
+      final rulesBottom = tester.getBottomLeft(find.text('Confirmation')).dy;
       expect(rulesBottom, lessThan(tester.getTopLeft(find.text(_group)).dy));
     });
 
     testWidgets('hidden while phone control is off', (tester) async {
       await pumpPhone(tester, const PhoneControlScreen(), native: FakePhoneNative(status: phoneStatus(enabled: false)));
       await openPhoneFold(tester, 'phone-more-options');
-      expect(find.text('规则'), findsOneWidget);
+      expect(find.text('Rule'), findsOneWidget);
       for (final t in [_group, _opacity, _auto, _return]) {
         expect(find.text(t), findsNothing);
       }
@@ -132,7 +132,7 @@ void main() {
       await _reveal(tester);
       expect(_switch(tester, _island).value, isFalse);
       expect(_switch(tester, _island).onChanged, isNull);
-      expect(find.descendant(of: _row(_island), matching: find.text('这台手机没有可用的系统灵动岛，用悬浮条')), findsOneWidget);
+      expect(find.descendant(of: _row(_island), matching: find.text('This phone has no system island to use; the floating bar shows')), findsOneWidget);
     });
 
     testWidgets('用系统灵动岛显示: on by default where there is one, the row turns it off natively', (tester) async {
@@ -153,7 +153,7 @@ void main() {
       await pumpPhone(tester, const PhoneControlScreen(), native: native);
       await openPhoneFold(tester, 'phone-more-options');
       await _reveal(tester);
-      expect(find.descendant(of: _row(_island), matching: find.textContaining('实时活动')), findsOneWidget);
+      expect(find.descendant(of: _row(_island), matching: find.textContaining('Live activity')), findsOneWidget);
     });
 
     testWidgets('屏幕边缘光效: on by default, the row turns it off on the native side', (tester) async {

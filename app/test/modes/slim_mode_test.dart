@@ -26,8 +26,8 @@ Widget _app(Widget home) => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -129,7 +129,7 @@ void main() {
     await tester.pumpWidget(_app(const Scaffold(body: SingleChildScrollView(child: SlimModeSection()))));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(SlimModeSection)));
-    expect(find.text('精简模式'), findsOneWidget);
+    expect(find.text('Simple mode'), findsOneWidget);
     for (final feature in SlimFeature.values) {
       expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
     }

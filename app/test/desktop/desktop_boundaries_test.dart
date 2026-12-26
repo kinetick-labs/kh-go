@@ -169,25 +169,25 @@ void main() {
     expect(row, findsOneWidget);
 
     // Rename fails when SharedPreferences refuses the write -> shows SnackBar and keeps original name.
-    await tester.tap(find.descendant(of: row, matching: find.byTooltip('编辑')));
+    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Edit')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'renamed');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('没能保存，请重试'), findsOneWidget);
+    expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
     expect(container.read(computersProvider).computers.single.name, 'desk');
 
     // Remove fails when SharedPreferences throws -> shows SnackBar and keeps the computer.
     store.fail = true;
-    await tester.tap(find.descendant(of: row, matching: find.byTooltip('编辑')));
+    await tester.tap(find.descendant(of: row, matching: find.byTooltip('Edit')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('移除'));
+    await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('移除').last);
+    await tester.tap(find.text('Remove').last);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('没能完成，再试一次'), findsOneWidget);
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(container.read(computersProvider).computers.single.id, desk.id);
   });
 

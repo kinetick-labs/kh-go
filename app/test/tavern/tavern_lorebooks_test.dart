@@ -53,8 +53,8 @@ Future<List<List<TavernChatFile>>> _open(
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernLorebooksPage(),
       ),
@@ -91,7 +91,7 @@ void main() {
     await _import(tester);
     final books = await tavern.listLorebooks();
     expect(books.single.name, '雨镇');
-    expect(find.text('已导入「雨镇」，2 条'), findsOneWidget);
+    expect(find.text('Imported “雨镇”, 2 entries'), findsOneWidget);
     expect(find.text('2 条'), findsOneWidget);
   });
 
@@ -104,11 +104,11 @@ void main() {
 
     await _act(tester, id, '对所有对话生效');
     expect(await _global(tavern), [id]);
-    expect(find.descendant(of: row, matching: find.text('全局')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Global')), findsOneWidget);
 
     await _act(tester, id, '不再对所有对话生效');
     expect(await _global(tavern), isEmpty);
-    expect(find.descendant(of: row, matching: find.text('全局')), findsNothing);
+    expect(find.descendant(of: row, matching: find.text('Global')), findsNothing);
 
     await _act(tester, id, '导出世界书');
     expect(shared.single.single.fileName, '雨镇.json');
@@ -122,9 +122,9 @@ void main() {
     final id = (await tavern.listLorebooks()).single.id;
     await _act(tester, id, '对所有对话生效');
 
-    await _act(tester, id, '删除世界书');
-    expect(find.text('删除世界书「雨镇」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await _act(tester, id, 'Delete lorebook');
+    expect(find.text('Delete the lorebook “雨镇”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await tavern.listLorebooks(), isEmpty);
     expect(await _global(tavern), isEmpty);
@@ -135,6 +135,6 @@ void main() {
     await _open(tester, tavern, picked: [_file('预设.json', '{"temperature": 1}')]);
     await _import(tester);
     expect(await tavern.listLorebooks(), isEmpty);
-    expect(find.textContaining('没能导入'), findsOneWidget);
+    expect(find.textContaining('Couldn\'t import'), findsOneWidget);
   });
 }

@@ -117,17 +117,17 @@ class _Rig {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
   }
 
   Future<void> remove(WidgetTester tester) async {
-    final delete = find.text('删除这台主机');
+    final delete = find.text('Delete this host');
     await tester.ensureVisible(delete);
     await tester.pumpAndSettle();
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
   }
 
@@ -155,7 +155,7 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       expect(jsonDecode(prefs.getString(HostsController.prefsKey)!), isEmpty);
       expect(find.byType(SshHostFormPage), findsOneWidget);
-      expect(find.text('没能删除'), findsOneWidget);
+      expect(find.text('Couldn’t delete'), findsOneWidget);
       expect(rig.returned, isEmpty);
       expect(tester.takeException(), isNull);
 
@@ -186,7 +186,7 @@ void main() {
         findsOneWidget,
         reason: 'a refused save must not return success to its caller',
       );
-      expect(find.text('没能保存'), findsOneWidget);
+      expect(find.text('Couldn’t save'), findsOneWidget);
       expect(rig.returned, isEmpty);
       expect(tester.takeException(), isNull);
 
@@ -194,7 +194,7 @@ void main() {
       await rig.save(tester);
       expect(rig.hostWrites, 2);
       expect(find.byType(SshHostFormPage), findsNothing);
-      expect(find.text('没能保存'), findsNothing);
+      expect(find.text('Couldn’t save'), findsNothing);
       rig.expectSaved();
     });
   }
@@ -207,7 +207,7 @@ void main() {
     expect(rig.returned, isEmpty);
     expect(rig.platformHost, _host);
     expect(find.byType(SshHostFormPage), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '保存')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
 
     rig.writeGate!.complete();
     await tester.pumpAndSettle();
@@ -223,7 +223,7 @@ void main() {
     expect(rig.hostWrites, 0);
     expect(rig.platformHost, _host);
     expect(find.byType(SshHostFormPage), findsOneWidget);
-    expect(find.text('没能保存'), findsOneWidget);
+    expect(find.text('Couldn’t save'), findsOneWidget);
     expect(rig.returned, isEmpty);
     expect(tester.takeException(), isNull);
 
@@ -244,7 +244,7 @@ void main() {
     rig.writeGate!.complete();
     await tester.pumpAndSettle();
     expect(find.text('next page'), findsOneWidget);
-    expect(find.text('没能保存'), findsNothing);
+    expect(find.text('Couldn’t save'), findsNothing);
     expect(rig.platformHost, _host);
     expect(tester.takeException(), isNull);
   });

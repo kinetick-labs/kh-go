@@ -605,7 +605,7 @@ void main() {
     final box = tester.getRect(painter('_XYPainter'));
     await tester.tapAt(Offset(box.right - 20, box.center.dy));
     await tester.pump();
-    expect(find.text('合计'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
     final before = tester.widget<CustomPaint>(painter('_XYPainter')).painter;
 
     final again = parsed();
@@ -613,7 +613,7 @@ void main() {
     shown.value = again;
     await tester.pump();
     expect(tester.binding.transientCallbackCount, 0);
-    expect(find.text('合计'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
     // Same geometry: nothing is measured or painted again.
     final after = tester.widget<CustomPaint>(painter('_XYPainter')).painter!;
     expect(after.shouldRepaint(before!), isFalse);
@@ -845,7 +845,7 @@ void main() {
       expect(find.text('小王'), findsOneWidget);
       expect(find.textContaining('5 cm', findRichText: true), findsOneWidget);
       expect(find.textContaining('5 kg', findRichText: true), findsOneWidget);
-      expect(find.text('大小'), findsOneWidget);
+      expect(find.text('Size'), findsOneWidget);
       // Far from any point: nothing.
       await tester.tapAt(box.topLeft + const Offset(40, 4));
       await tester.pump();
@@ -870,7 +870,7 @@ void main() {
       await tester.tapAt(Offset(box.right - 20, box.top + 40));
       await tester.pump();
       expect(find.text('早 · 二'), findsOneWidget);
-      expect(find.text('无数据'), findsOneWidget);
+      expect(find.text('No data'), findsOneWidget);
     });
 
     testWidgets('a spoke reads every series; a stack ends with its total', (tester) async {
@@ -893,14 +893,14 @@ void main() {
       final box = tester.getRect(painter('_RadarPainter'));
       await tester.tapAt(box.center - const Offset(0, 60));
       await tester.pump();
-      expect(find.text('性能'), findsOneWidget);
+      expect(find.text('Performance'), findsOneWidget);
       expect(find.textContaining('9', findRichText: true), findsWidgets);
 
       await tester.pumpWidget(host(DshUiChartView(chart: chartOf(bars(stacked: true)))));
       final bar = tester.getRect(painter('_XYPainter'));
       await tester.tapAt(Offset(bar.right - 20, bar.center.dy));
       await tester.pump();
-      expect(find.text('合计'), findsOneWidget);
+      expect(find.text('Total'), findsOneWidget);
       expect(find.textContaining('9', findRichText: true), findsOneWidget);
     });
   });

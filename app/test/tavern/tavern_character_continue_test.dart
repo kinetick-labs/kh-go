@@ -21,8 +21,8 @@ Future<void> _openCharacter(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
@@ -48,25 +48,25 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-start')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsNothing);
 
-    await tab('设定');
+    await tab('Card');
     expect(find.byKey(const ValueKey('tavern-character-card')), findsOneWidget);
     expect(find.textContaining('知道很多事', findRichText: true), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-greetings')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsOneWidget);
 
-    await tab('配置');
+    await tab('Configuration');
     expect(find.byKey(const ValueKey('tavern-lorebook')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-report')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-card')), findsNothing);
 
-    await tab('对话');
+    await tab('Chat');
     expect(find.byKey(const ValueKey('tavern-greetings')), findsOneWidget);
   });
 
   testWidgets('a first visit has 开始 as its one main button', (tester) async {
     await _openCharacter(tester, PreviewTavern(tick: Duration.zero));
     expect(find.byKey(const ValueKey('tavern-continue-last')), findsNothing);
-    expect(find.widgetWithText(FilledButton, '开始'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Started '), findsOneWidget);
   });
 
   testWidgets('the greetings, notes and definition come from the details, which the list leaves out', (tester) async {
@@ -79,7 +79,7 @@ void main() {
 
     expect(find.textContaining('带进一阵冷雨', findRichText: true), findsWidgets);
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('设定')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Card')),
     );
     await tester.pumpAndSettle();
     final definition = find.textContaining('知道很多事', findRichText: true);
@@ -104,8 +104,8 @@ void main() {
       tester.getTopLeft(resume).dy,
       lessThan(tester.getTopLeft(find.byKey(const ValueKey('tavern-greetings'))).dy),
     );
-    expect(find.widgetWithText(OutlinedButton, '用这个开场白开始新对话'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '开始'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'New chat from this greeting'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Started '), findsNothing);
 
     await tester.tap(resume);
     await tester.pumpAndSettle();

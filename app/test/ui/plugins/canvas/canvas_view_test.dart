@@ -295,7 +295,7 @@ void main() {
       ctrl.postCanvas({'nonce': nonce, 'seq': 5, 't': 'openLink', 'url': 'https://example.com/docs'});
       await pumpFrames(tester, 4);
       expect(find.textContaining('example.com'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      await tester.tap(find.text('Cancel'));
       await pumpFrames(tester, 4);
 
       // Tear down widget cleanly so periodic heartbeat timers close before invariant check.
@@ -465,7 +465,7 @@ void main() {
       );
       await pumpFrames(tester, 6);
 
-      expect(find.text('此平台暂不支持插件画布'), findsOneWidget);
+      expect(find.text('Plugin canvas is not supported on this platform'), findsOneWidget);
     });
   });
 

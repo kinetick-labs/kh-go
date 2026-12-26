@@ -23,7 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../shell/golden_harness.dart';
 import 'support.dart' show FixedActiveHost, FixedHosts;
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 class _Actions extends SystemActionsController {
   _Actions(this.initial);
@@ -137,8 +137,8 @@ void main() {
       expect(find.text(text), findsOneWidget, reason: text);
     }
     // The name and the promise of Android's page are nowhere on it.
-    expect(find.text('手机操控'), findsNothing);
-    expect(find.textContaining('无障碍'), findsNothing);
+    expect(find.text('Phone control'), findsNothing);
+    expect(find.textContaining('Accessibility'), findsNothing);
     expect(find.textContaining('悬浮'), findsNothing);
   });
 

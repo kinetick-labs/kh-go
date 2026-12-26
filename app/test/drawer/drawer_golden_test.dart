@@ -142,7 +142,7 @@ void main() {
     before: _before((tester) async {
       await tester.longPress(find.widgetWithText(SessionTile, '给设置页加深色模式'));
       await _settle(tester);
-      await tester.tap(find.text('归档'));
+      await tester.tap(find.text('Archive'));
       await _settle(tester);
     }),
   );
@@ -157,7 +157,7 @@ void main() {
         ..start('s2')
         ..toggle('s4');
       await _settle(tester);
-      await tester.tap(find.text('归档'));
+      await tester.tap(find.text('Archive'));
       await _settle(tester);
     }),
   );

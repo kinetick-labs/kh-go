@@ -36,8 +36,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, {Widget? home}) as
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home ?? const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TavernCharacterEditPage), findsOneWidget);
     // The card's second greeting is there to edit.
-    expect(find.text('开场白 2'), findsOneWidget);
+    expect(find.text('Greeting 2'), findsOneWidget);
 
     await tester.enterText(_field('name'), '林晚晚');
     await tester.enterText(_field('tags'), '示例，悬疑，雨夜');
@@ -85,7 +85,7 @@ void main() {
       },
     ]);
     expect(find.byType(TavernCharacterEditPage), findsNothing);
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
     expect(find.text('林晚晚'), findsWidgets);
   });
 
@@ -96,16 +96,16 @@ void main() {
     await _center(tester, find.byKey(const ValueKey('tavern-add-greeting')));
     await tester.tap(find.byKey(const ValueKey('tavern-add-greeting')));
     await tester.pumpAndSettle();
-    expect(find.text('开场白 2'), findsOneWidget);
+    expect(find.text('Greeting 2'), findsOneWidget);
     await _center(tester, find.byKey(const ValueKey('tavern-add-greeting')));
     await tester.tap(find.byKey(const ValueKey('tavern-add-greeting')));
     await tester.pumpAndSettle();
 
     final greetings = find.descendant(
-      of: find.ancestor(of: find.text('开场白 2'), matching: find.byType(Column)).first,
+      of: find.ancestor(of: find.text('Greeting 2'), matching: find.byType(Column)).first,
       matching: find.byType(TextField),
     );
-    await tester.enterText(greetings, '「警报解除。舰长，要喝咖啡吗？」');
+    await tester.enterText(greetings, '“警报解除。舰长，要喝咖啡吗？”: ');
     await tester.tap(find.byKey(const ValueKey('tavern-edit-save')));
     await tester.pumpAndSettle();
 
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-edit-save')));
     await tester.pumpAndSettle();
 
-    expect(find.text('名字不能空着'), findsOneWidget);
+    expect(find.text('A name is needed'), findsOneWidget);
     expect(tavern.patches, isEmpty);
   });
 
@@ -138,7 +138,7 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
     navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsOneWidget);
+    expect(find.text('Discard changes?'), findsOneWidget);
   });
 
   testWidgets('fields the page does not edit are counted as kept', (tester) async {

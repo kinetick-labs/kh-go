@@ -162,7 +162,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump();
     expect(find.widgetWithText(BundleTile, 'plugin-0'), findsOneWidget);
-    expect(find.textContaining('离线'), findsWidgets);
+    expect(find.textContaining('Offline'), findsWidgets);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNull);
     c.read(switchConnectionProvider.notifier).set(other.connection);
     c.read(installedPluginsProvider.future);

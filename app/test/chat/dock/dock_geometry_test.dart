@@ -62,9 +62,9 @@ void main() {
 
       testWidgets('text starts where the strip text does', (tester) async {
         await _pumpFull(tester, textScale: scale);
-        final stripText = tester.getRect(find.text('跑')).left - tester.getRect(find.byType(ActivityStrip)).left;
+        final stripText = tester.getRect(find.text('Run')).left - tester.getRect(find.byType(ActivityStrip)).left;
         final todoText = tester.getRect(find.text('3/7 · 正在：跑测试')).left - _glass(tester, TodoBar).left;
-        final goalText = tester.getRect(find.text('目标')).left - _glass(tester, GoalBar).left;
+        final goalText = tester.getRect(find.text('Goal')).left - _glass(tester, GoalBar).left;
         expect(todoText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
         expect(goalText, moreOrLessEquals(DockMetrics.textStart, epsilon: _eps));
         expect(stripText, moreOrLessEquals(DockMetrics.textStart, epsilon: 0.5));

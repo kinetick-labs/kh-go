@@ -118,7 +118,7 @@ void main() {
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
         final title = tester.getRect(find.text('修复登录重复提交'));
-        final status = tester.getRect(find.text('连接已断开'));
+        final status = tester.getRect(find.text('Disconnected'));
 
         // The mirror is untouched.
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
@@ -136,7 +136,7 @@ void main() {
         // the clock still costs the title nothing, below), 16 in from the
         // pill's left.
         expect(
-          tester.renderObject<RenderParagraph>(find.text('连接已断开')).didExceedMaxLines,
+          tester.renderObject<RenderParagraph>(find.text('Disconnected')).didExceedMaxLines,
           isFalse,
           reason: 'five characters of status fit',
         );

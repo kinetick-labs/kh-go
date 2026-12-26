@@ -129,7 +129,7 @@ void main() {
       expect(fresh.left, moreOrLessEquals(kSheetGutter, epsilon: 0.5));
       expect(390 - here.right, moreOrLessEquals(kSheetGutter, epsilon: 0.5));
       // No copy button.
-      expect(find.textContaining('复制'), findsNothing);
+      expect(find.textContaining('Copy'), findsNothing);
     });
 
     testWidgets('fits a 360dp phone with large text', (tester) async {
@@ -162,7 +162,7 @@ void main() {
       await tester.tap(find.text(SkillUseActions.hereLabel));
       await tester.pumpAndSettle();
       expect(find.byType(SkillsPage), findsNothing);
-      expect(find.text('聊天'), findsOneWidget);
+      expect(find.text('Chat'), findsOneWidget);
       expect(container.read(composerInsertProvider), ComposerInsert.skill('pdf', sessionId: 's1'));
       // The drawer's workspace is left alone.
       expect(container.read(workspacePrefsProvider).selected, isNull);

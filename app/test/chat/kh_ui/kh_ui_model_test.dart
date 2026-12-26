@@ -223,7 +223,7 @@ void main() {
       final over = ok(nodes(41));
       expect(over.nodes, hasLength(40));
       expect(over.truncated, isTrue);
-      expect(over.issues.map((i) => i.message), contains(contains('超过 40 个组件')));
+      expect(over.issues.map((i) => i.message), contains(contains('超过 40 components')));
 
       // Ids are not checked: the reply carries labels, not ids.
       expect(ok(stack([options('same'), confirm('same')])).interactive, isTrue);
@@ -279,12 +279,12 @@ void main() {
     test('the summary keeps a short list of component values', () {
       final view = ok(stack([metric(), options(), text(' ${'word ' * 30}')]));
       final summary = dshUiSummary(view);
-      expect(summary, startsWith('[视图] '));
-      final parts = summary.substring('[视图] '.length).split('；');
+      expect(summary, startsWith('[View] '));
+      final parts = summary.substring('[View] '.length).split('；');
       expect(parts[0], '进度=70%');
       expect(parts[1], '选项：A/B/C');
       expect(parts[2].length, lessThanOrEqualTo(40));
-      expect(parts[2], startsWith('文字：word word'));
+      expect(parts[2], startsWith('Text: word word'));
       final many = ok(stack([for (var i = 0; i < 9; i++) metric('m$i', '1')]));
       expect(dshUiSummary(many).split('；'), hasLength(8));
       expect(dshUiSummary(ok(stack([text('a')]))), '[视图] 文字：a');
@@ -332,7 +332,7 @@ void main() {
       expect(error.path, 'view');
       expect(error.message, startsWith('不是合法的 JSON'));
       expect(parsed.resendText, startsWith('上一个 dsh-ui 视图无法显示：view：不是合法的 JSON'));
-      expect(parsed.resendText, endsWith('。请修正后重发。'));
+      expect(parsed.resendText, endsWith('. Fix it and resend.'));
       expect(parseDshUiUncached('   '), isA<DshUiInvalid>());
     });
 
@@ -398,7 +398,7 @@ void main() {
       expect(w.categories, hasLength(60));
       expect(w.series, hasLength(6));
       expect(w.series.first.values, hasLength(60));
-      expect(w.truncation, '已截断：只显示前 60 个点，只显示前 6 组数据');
+      expect(w.truncation, 'Truncated: 只显示前 60 个点，只显示前 6 组数据');
       expect(wide.issues.first.message, contains('按柱状图画'));
 
       // A flat list of numbers is one series; values on the chart too.

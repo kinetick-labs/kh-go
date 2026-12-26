@@ -86,7 +86,7 @@ void main() {
         await askAiRequest(AskAiTopic.remote, route: GuideRoute.none, read: _pages),
         await askAiRequest(AskAiTopic.plugins, route: GuideRoute.attachment, read: _pages),
       ]) {
-        expect(request.text, startsWith('关于 KH Go App：'));
+        expect(request.text, startsWith('About the KH Go app:'));
         expect(request.attachments, isEmpty);
         expect(request.note, '这台主机没有 KH Go 使用说明，回答可能不准确');
       }
@@ -144,35 +144,35 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('进入'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
     }
 
     testWidgets('mirrors the back key: same 44 circle, same distance from its edge', (tester) async {
       await pumpPage(tester);
-      final back = tester.getRect(find.byTooltip('返回'));
-      final ask = tester.getRect(find.byTooltip('问 AI'));
+      final back = tester.getRect(find.byTooltip('Back'));
+      final ask = tester.getRect(find.byTooltip('Ask AI'));
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(ask.size, const Size(44, 44));
       expect(ask.size, back.size);
       expect(ask.top, back.top);
       expect(width - ask.right, moreOrLessEquals(back.left, epsilon: .01));
-      expect(find.descendant(of: find.byTooltip('问 AI'), matching: find.byIcon(AppIcons.askAi)), findsOneWidget);
+      expect(find.descendant(of: find.byTooltip('Ask AI'), matching: find.byIcon(AppIcons.askAi)), findsOneWidget);
     });
 
     testWidgets('closes the page and queues the question with the guide page for an SSH host', (tester) async {
       await pumpPage(tester);
-      await tester.tap(find.byTooltip('问 AI'));
+      await tester.tap(find.byTooltip('Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(AppPage), findsNothing, reason: 'back at the chat');
       final request = _container(tester).read(composeInboxProvider).single;
-      expect(request.text, startsWith('关于 KH Go App：怎么连接自己的电脑或服务器？'));
+      expect(request.text, startsWith('About the KH Go app: 怎么连接自己的电脑或服务器？'));
       expect(request.attachments.single.name, 'dsh-go-guide-engine-hosts.md');
     });
 
     testWidgets('on DSH Remote, which takes no files: the question and the note', (tester) async {
       await pumpPage(tester, host: const HostRef.relay('r'));
-      await tester.tap(find.byTooltip('问 AI'));
+      await tester.tap(find.byTooltip('Ask AI'));
       await tester.pumpAndSettle();
       final request = _container(tester).read(composeInboxProvider).single;
       expect(request.attachments, isEmpty);
@@ -181,9 +181,9 @@ void main() {
 
     testWidgets('not in 网页模式', (tester) async {
       await pumpPage(tester, overrides: [askAiAvailableProvider.overrideWithValue(false)]);
-      expect(find.byTooltip('问 AI'), findsNothing);
+      expect(find.byTooltip('Ask AI'), findsNothing);
       // The title stays centred on the bar.
-      final title = tester.getRect(find.descendant(of: find.byType(NavigationToolbar), matching: find.text('远程主机')));
+      final title = tester.getRect(find.descendant(of: find.byType(NavigationToolbar), matching: find.text('Remote host')));
       expect(title.center.dx, moreOrLessEquals(195, epsilon: .5));
     });
   });
@@ -212,10 +212,10 @@ void main() {
 
     testWidgets('关于 › 使用帮助 asks the overview question', (tester) async {
       await pumpSettings(tester);
-      await tester.scrollUntilVisible(find.text('使用帮助'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Help'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '使用帮助');
-      expect(find.descendant(of: row, matching: find.text('问 AI')), findsOneWidget);
+      final row = find.widgetWithText(SettingsTile, 'Help');
+      expect(find.descendant(of: row, matching: find.text('Ask AI')), findsOneWidget);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -225,10 +225,10 @@ void main() {
 
     testWidgets('使用帮助 is not there in 网页模式', (tester) async {
       await pumpSettings(tester, overrides: [askAiAvailableProvider.overrideWithValue(false)]);
-      await tester.scrollUntilVisible(find.text('社区'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Community'), 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(SettingsTile, '社区'), findsOneWidget);
-      expect(find.widgetWithText(SettingsTile, '使用帮助'), findsNothing);
+      expect(find.widgetWithText(SettingsTile, 'Community'), findsOneWidget);
+      expect(find.widgetWithText(SettingsTile, 'Help'), findsNothing);
     });
   });
 
@@ -283,7 +283,7 @@ void main() {
     testWidgets('完全权限 for new conversations asks every time; × leaves it off', (tester) async {
       await pumpPermission(tester);
       Future<void> pick() async {
-        final row = find.text('完全权限');
+        final row = find.text('Full access');
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         await tester.tap(row);
@@ -293,7 +293,7 @@ void main() {
       await pick();
       final notice = tester.widget<RiskNoticeSheet>(find.byType(RiskNoticeSheet)).notice;
       expect(notice.id, 'permission.full-access');
-      expect(find.text('开启完全权限？'), findsOneWidget);
+      expect(find.text('Turn on Full access?'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(_container(tester).read(settingsProvider).autoApproveCommands, isFalse);
@@ -307,16 +307,16 @@ void main() {
 
     testWidgets('访问手机文件 names what AI may touch before asking the system', (tester) async {
       await pumpPermission(tester);
-      final row = find.widgetWithText(ListPageRow, '访问手机文件');
+      final row = find.widgetWithText(ListPageRow, 'Access phone files');
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
       await tester.pumpAndSettle();
-      expect(find.text('让 AI 访问手机文件？'), findsOneWidget);
-      expect(find.text('AI 能读取和修改相册、下载、文档等手机文件，引擎会重启一次。'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '允许读写'), findsOneWidget);
+      expect(find.text('Let AI access phone files?'), findsOneWidget);
+      expect(find.text('AI can read and change your photos, downloads and documents. The engine restarts once.'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Allow access'), findsOneWidget);
       // 问 AI from here: the switch stays off, the question goes to the chat.
-      await tester.tap(find.text('不确定？问 AI'));
+      await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(find.byType(RiskNoticeSheet), findsNothing);
       expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide 「访问手机文件」打开后，AI 能读写哪些文件？怎么关掉？');
@@ -325,7 +325,7 @@ void main() {
 
   test('English questions exist for every topic', () {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     for (final topic in AskAiTopic.values) {
       expect(topic.question, isNot(contains('？')), reason: '$topic');
       expect(topic.question, endsWith('?'));

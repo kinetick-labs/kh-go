@@ -943,31 +943,8 @@ enum AppRule {
 
 /// Labels for well-known packages, used when the native side sends none:
 /// the apps' own names in the app language.
-Map<String, String> get knownAppLabels => AppLocale.isChinese ? _knownAppLabelsZh : _knownAppLabelsEn;
+Map<String, String> get knownAppLabels => _knownAppLabelsEn;
 
-// l10n:keep-begin the apps' Chinese names (what Chinese systems show)
-const _knownAppLabelsZh = <String, String>{
-  'com.eg.android.AlipayGphone': '支付宝',
-  'com.unionpay': '云闪付',
-  'com.tencent.mm': '微信',
-  'com.tencent.mobileqq': 'QQ',
-  'com.icbc': '中国工商银行',
-  'com.chinamworld.main': '中国建设银行',
-  'com.android.bankabc': '中国农业银行',
-  'com.chinamworld.bocmbci': '中国银行',
-  'cmb.pb': '招商银行',
-  'com.bankcomm.Bankcomm': '交通银行',
-  'com.yitong.mbank.psbc': '中国邮政储蓄银行',
-  'com.jd.jrapp': '京东金融',
-  'com.taobao.taobao': '淘宝',
-  'com.jingdong.app.mall': '京东',
-  'com.xunmeng.pinduoduo': '拼多多',
-  'com.sankuai.meituan': '美团',
-  'com.autonavi.minimap': '高德地图',
-  'com.ss.android.ugc.aweme': '抖音',
-  'com.xingin.xhs': '小红书',
-  'com.MobileTicket': '铁路12306',
-}; // l10n:keep-end
 
 const _knownAppLabelsEn = <String, String>{
   'com.eg.android.AlipayGphone': 'Alipay',

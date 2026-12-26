@@ -297,7 +297,7 @@ void main() {
       expect(resolveSlashCommand(all, 'code-review')?.kind, SlashCommandKind.skill);
       expect(PaletteContent.of(all, '/code-review 看看 auth 模块'), isNull, reason: 'the argument is already there');
       expect(slashIcon(skill), isNot(slashIconFor('code-review')));
-      expect(resolveSlashCommand(all, '全部功能')?.name, 'features');
+      expect(resolveSlashCommand(all, 'All features')?.name, 'features');
     });
   });
 }

@@ -86,8 +86,8 @@ void main() {
       final avatar = tester.getRect(
         find.ancestor(of: find.byIcon(AppIcons.thisPhone), matching: find.byType(DecoratedBox)).first,
       );
-      final features = tester.getRect(find.descendant(of: bar, matching: find.byTooltip('全部功能')));
-      final settings = tester.getRect(find.descendant(of: bar, matching: find.byTooltip('设置')));
+      final features = tester.getRect(find.descendant(of: bar, matching: find.byTooltip('All features')));
+      final settings = tester.getRect(find.descendant(of: bar, matching: find.byTooltip('Settings')));
 
       expect(avatar.left - drawer.left, _near(20));
       expect(features.size, settings.size);
@@ -149,9 +149,9 @@ void main() {
     await tester.pumpAndSettle();
     final screen = tester.getRect(find.byType(AppPage));
     final title = tester.getRect(find.text('两个操作').last);
-    final back = tester.getRect(find.byTooltip('返回'));
-    final search = tester.getRect(find.byTooltip('查找'));
-    final more = tester.getRect(find.byTooltip('更多'));
+    final back = tester.getRect(find.byTooltip('Back'));
+    final search = tester.getRect(find.byTooltip('Find'));
+    final more = tester.getRect(find.byTooltip('More'));
     expect(title.center.dx, closeTo(screen.center.dx, 0.5));
     expect(more.left - search.right, _near(8));
     expect(screen.right - more.right, _near(12));
@@ -203,7 +203,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     final sheet = tester.getRect(find.byType(SheetHeader));
-    final title = tester.getRect(find.text('切换主机'));
+    final title = tester.getRect(find.text('Switch host'));
     final group = tester.getRect(find.descendant(of: find.byType(SheetGroup), matching: find.byType(GlassSurface)));
     expect(title.left - sheet.left, _near(kSheetGutter));
     expect(sheet.right - title.right, _near(kSheetGutter));

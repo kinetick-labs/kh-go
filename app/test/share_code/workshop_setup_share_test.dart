@@ -261,15 +261,15 @@ void main() {
       await _settle(tester);
 
       expect(find.text('小鱼桌搭'), findsOneWidget);
-      expect(find.text('创意工坊作品'), findsOneWidget);
-      expect(find.text('需要连接可安装插件的主机'), findsOneWidget);
-      expect(find.text('导入 1 项'), findsOneWidget);
+      expect(find.text('Workshop items'), findsOneWidget);
+      expect(find.text('Connect a host that can install plugins'), findsOneWidget);
+      expect(find.text('Import 1 item'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('share-import-primary')));
       await _settle(tester);
 
       expect(workshopRunner.installed.single.metadata.identity, 'pet/dafeiyu');
-      expect(find.text('已导入 1 项'), findsOneWidget);
+      expect(find.text('Imported 1 item'), findsOneWidget);
     });
 
     testWidgets('showWorkshopSetupShareSheet builds a decodable setup share code with workshop items and plugins', (
@@ -299,11 +299,11 @@ void main() {
       await tester.tap(find.text('open'));
       await _settle(tester);
 
-      expect(find.text('分享桌搭'), findsOneWidget);
+      expect(find.text('Share setup'), findsOneWidget);
       expect(find.text('大肥鱼'), findsOneWidget);
       expect(find.text('陶土书页'), findsOneWidget);
       expect(find.text('读书笔记'), findsOneWidget);
-      expect(find.text('已选 3 项 · 可生成二维码'), findsOneWidget);
+      expect(find.text('3 items selected · QR code available'), findsOneWidget);
 
       await tester.enterText(find.byKey(const ValueKey('share-workshop-setup-name')), '海边桌搭');
       await tester.tap(find.byKey(const ValueKey('share-workshop-setup-next')));

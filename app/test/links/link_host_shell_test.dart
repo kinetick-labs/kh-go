@@ -134,7 +134,7 @@ void main() {
     await tester.pump();
     expect(got.map((u) => u.queryParameters['payload']), ['cold', 'warm']);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('无法打开这个链接'), findsNothing);
+    expect(find.text('Can’t open this link'), findsNothing);
   });
 
   testWidgets('a cold-start dshgo://share/plugin link opens the install sheet', (tester) async {
@@ -144,16 +144,16 @@ void main() {
 
     final engine = FakeEngine();
     await tester.pumpWidget(_shell(extra: _shareOverrides(engine)));
-    await _waitFor(tester, find.text('安装插件'));
+    await _waitFor(tester, find.text('Install plugin'));
     expect(find.text('读书笔记'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('安装'), findsOneWidget);
-    expect(find.text('无法打开这个链接'), findsNothing);
+    expect(find.text('Install'), findsOneWidget);
+    expect(find.text('Can’t open this link'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
     await tester.pumpAndSettle();
     expect(engine.argsOf('pluginManager/installBundle').single['spec'], 'dsh-notes@1.4.2');
-    expect(find.text('已完成'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
   });
 
   testWidgets('a cold-start file with spaces and Unicode opens and installs', (tester) async {
@@ -164,10 +164,10 @@ void main() {
     await native.arrive(file.uri.toString());
     final engine = FakeEngine();
     await tester.pumpWidget(_shell(extra: _shareOverrides(engine)));
-    await _waitFor(tester, find.text('安装插件'));
+    await _waitFor(tester, find.text('Install plugin'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-import-primary')));
-    await _waitFor(tester, find.text('已完成'));
+    await _waitFor(tester, find.text('Completed'));
     expect(engine.argsOf('pluginManager/installBundle').single['spec'], 'dsh-notes@1.4.2');
     expect(tester.takeException(), isNull);
   });
@@ -184,10 +184,10 @@ void main() {
       await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
       await tester.pump();
       await native.arrive(file.uri.toString());
-      await _waitFor(tester, find.text(kind == 'missing' ? '没能读取这个文件' : '这个分享码不完整或已损坏'));
-      expect(find.text('安装插件'), findsNothing);
-      expect(find.text('导入配置'), findsNothing);
-      expect(find.text('无法打开这个文件'), findsNothing);
+      await _waitFor(tester, find.text(kind == 'missing' ? 'Couldn’t read this file' : 'This share code is incomplete or damaged'));
+      expect(find.text('Install plugin'), findsNothing);
+      expect(find.text('Import settings'), findsNothing);
+      expect(find.text('Can’t open this file'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -198,7 +198,7 @@ void main() {
       final code = encodeShareCode(const PluginShare(_plugin));
       await native.arrive('$base#p=$code');
       await tester.pumpWidget(_shell(extra: _shareOverrides(FakeEngine())));
-      await _waitFor(tester, find.text('安装插件'));
+      await _waitFor(tester, find.text('Install plugin'));
     });
   }
 

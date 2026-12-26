@@ -28,7 +28,7 @@ void main() {
     final screen = tester.getRect(find.byType(MaterialApp));
     final left = tester.getRect(find.byKey(_secondary));
     final right = tester.getRect(find.byKey(_primary));
-    final field = _card(tester, find.text('识别语言'));
+    final field = _card(tester, find.text('Recognition language'));
     expect(left.size, right.size, reason: 'equal buttons');
     expect(right.height, PluginConfigSaveBar.buttonHeight);
     expect(left.top, right.top);
@@ -48,8 +48,8 @@ void main() {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text-sensevoice'), sampleConfigApi());
     final screen = tester.getRect(find.byType(MaterialApp));
     final search = tester.getRect(find.byKey(const ValueKey('plugin-config-search')));
-    final fields = _card(tester, find.text('识别语言'));
-    final advanced = _card(tester, find.text('高级'));
+    final fields = _card(tester, find.text('Recognition language'));
+    final advanced = _card(tester, find.text('Advanced'));
     expect(search.left, fields.left);
     expect(search.right, fields.right);
     expect(advanced.left, fields.left);
@@ -58,7 +58,7 @@ void main() {
     expect(fields.left - screen.left, 16);
 
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'weather'), sampleConfigApi());
-    final web = _card(tester, find.text('在网页版设置'));
+    final web = _card(tester, find.text('Set up on the web'));
     final form = _card(tester, find.text('城市'));
     expect(web.left, form.left);
     expect(web.right, form.right);

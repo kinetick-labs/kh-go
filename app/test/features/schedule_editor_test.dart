@@ -174,11 +174,11 @@ void main() {
       };
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '新名字');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await pumpFrames(tester);
       expect(find.text('合成每日检查'), findsOneWidget);
       expect(find.textContaining('1. 检查合成项目，保留完整结果与换行。\n2.'), findsOneWidget);
-      final submit = find.widgetWithText(FilledButton, '提交');
+      final submit = find.widgetWithText(FilledButton, 'Submit');
       await tester.ensureVisible(submit);
       await pumpFrames(tester);
       expect(submit.hitTestable(), findsOneWidget);
@@ -223,7 +223,7 @@ void main() {
       };
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '新名字');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await pumpFrames(tester);
       return result;
     }
@@ -237,7 +237,7 @@ void main() {
       expect(find.text('授权 / Authorize'), findsOneWidget);
       expect(find.text('拒绝 / Reject'), findsOneWidget);
       expect(carrier.argsOf(r'$events/result'), isEmpty);
-      final submit = find.widgetWithText(FilledButton, '提交');
+      final submit = find.widgetWithText(FilledButton, 'Submit');
       expect(tester.widget<FilledButton>(submit).onPressed, isNull);
       await tester.tap(find.text('授权 / Authorize'));
       await tester.pump();
@@ -323,9 +323,9 @@ void main() {
         return {'accepted': true};
       };
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, '比如：每日站会提醒'), '日报');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), '日报');
       await tester.enterText(find.byType(TextField).at(1), '写日报');
-      await tester.tap(find.text('创建'));
+      await tester.tap(find.text('Create'));
       await pumpFrames(tester);
       expect(find.byType(QuestionCard), findsOneWidget);
       expect(tester.widget<QuestionCard>(find.byType(QuestionCard)).request.sessionId, 'new-1');
@@ -355,12 +355,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('自定义'), findsOneWidget);
-      expect(find.text('仅一次'), findsNothing, reason: 'not the one-shot the builder would read it as');
+      expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Once'), findsNothing, reason: 'not the one-shot the builder would read it as');
 
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '周报提醒');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, '保存'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
       await tester.pumpAndSettle();
 
       final request = carrier.argsOf('schedule/edit').single['request']! as Map<String, Object?>;
@@ -404,19 +404,19 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('编辑自动化任务'), findsWidgets);
-      expect(find.text('每天 09:00'), findsOneWidget, reason: 'preview');
-      expect(find.text('明天 09:00'), findsOneWidget);
+      expect(find.text('Edit automation'), findsWidgets);
+      expect(find.text('Every day 09:00'), findsOneWidget, reason: 'preview');
+      expect(find.text('Tomorrow 09:00'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '站会提醒');
-      await tester.tap(find.text('重复'));
+      await tester.tap(find.text('Repeat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('工作日').last);
+      await tester.tap(find.text('Weekdays').last);
       await tester.pumpAndSettle();
-      expect(find.text('每个工作日 09:00'), findsOneWidget);
+      expect(find.text('Weekdays at 09:00'), findsOneWidget);
       expect(find.text('10月26日 周一 09:00'), findsOneWidget);
 
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('schedule/update').single, {
         'request': {
@@ -454,7 +454,7 @@ void main() {
       };
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '新名字');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       final request = carrier.argsOf('schedule/update').single['request']! as Map;
       expect(request.containsKey('change'), isFalse);
@@ -479,9 +479,9 @@ void main() {
         );
         final preview = tester.widget<SchedulePreview>(find.byType(SchedulePreview));
         expect(preview.draft.nextRuns(now, anchor: preview.anchor), [at]);
-        expect(find.text('选一个以后的时间'), findsNothing);
+        expect(find.text('Choose a future time'), findsNothing);
         await tester.enterText(find.byType(TextField).at(editPrompt ? 1 : 0), '修改后的内容');
-        await tester.tap(find.text('保存'));
+        await tester.tap(find.text('Save'));
         await tester.pumpAndSettle();
         final request = carrier.argsOf('schedule/update').single['request']! as Map;
         expect(request['expected'], containsPair('scheduledAt', at.toIso8601String()));
@@ -494,23 +494,23 @@ void main() {
       carrier.handlers['schedule/update'] = (_) => {'id': 'sch-1', 'updated': false, 'code': 'schedule_conflict'};
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '新名字');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('任务刚被改过，返回后再试'), findsOneWidget);
+      expect(find.text('This automation just changed. Go back and try again.'), findsOneWidget);
       expect(find.byType(ScheduleEditorPage), findsOneWidget);
     });
 
     testWidgets('高级: cron is checked as it is typed and described', (tester) async {
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
-      await tester.tap(find.text('重复'));
+      await tester.tap(find.text('Repeat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('高级'));
+      await tester.tap(find.text('Advanced'));
       await tester.pumpAndSettle();
       final field = find.widgetWithText(TextField, '0 9 * * *');
       expect(field, findsOneWidget, reason: 'the daily rule as an expression');
       await tester.enterText(field, '0 9 * *');
       await pumpFrames(tester);
-      expect(find.text('需要 5 段，现在是 4 段'), findsWidgets);
+      expect(find.text('Expected 5 fields, got 4'), findsWidgets);
       await tester.enterText(find.byType(TextField).last, '30 8 * * 1-5');
       await pumpFrames(tester);
       expect(find.text('周一至周五 08:30'), findsOneWidget);
@@ -525,8 +525,8 @@ void main() {
       };
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       Future<void> repeat(String label) async {
-        await reveal(tester, find.text('重复'));
-        await tester.tap(find.text('重复'));
+        await reveal(tester, find.text('Repeat'));
+        await tester.tap(find.text('Repeat'));
         await tester.pumpAndSettle();
         await tester.tap(find.text(label).last);
         await tester.pumpAndSettle();
@@ -534,24 +534,24 @@ void main() {
 
       await repeat('间隔');
       expect(find.byType(IntervalRow), findsOneWidget);
-      expect(find.text('时区'), findsNothing, reason: 'a fixed rate has no zone');
+      expect(find.text('Time zone'), findsNothing, reason: 'a fixed rate has no zone');
       await tester.enterText(find.descendant(of: find.byType(IntervalRow), matching: find.byType(TextField)), '30');
-      await tester.tap(find.text('分钟'));
+      await tester.tap(find.text('Minutes'));
       await pumpFrames(tester);
-      expect(find.text('每 30 分钟'), findsOneWidget);
-      expect(find.text('今天 15:50'), findsOneWidget);
-      await tester.tap(find.text('保存'));
+      expect(find.text('Every 30 minutes'), findsOneWidget);
+      expect(find.text('Today 15:50'), findsOneWidget);
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
-      await repeat('每月');
-      await tester.tap(find.text('日期'));
+      await repeat('Monthly');
+      await tester.tap(find.text('Date'));
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('15 日'));
       await pumpFrames(tester);
-      await tester.tap(find.text('完成'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
-      expect(find.text('每月 15、24 日 09:00'), findsOneWidget);
-      await tester.tap(find.text('保存'));
+      expect(find.text('Monthly on 15、24 09:00'), findsOneWidget);
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(sent, [
         {'kind': 'every', 'every_seconds': 1800},
@@ -565,9 +565,9 @@ void main() {
     testWidgets('fields left empty are flagged in place', (tester) async {
       await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
       await tester.enterText(find.widgetWithText(TextField, '日报提醒'), '');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('填写名称'), findsOneWidget);
+      expect(find.text('Enter a name'), findsOneWidget);
       expect(carrier.argsOf('schedule/update'), isEmpty);
     });
   });
@@ -600,30 +600,30 @@ void main() {
         return {'accepted': true};
       };
       await pump(tester, SchedulesPage(now: _now));
-      await tester.tap(find.byTooltip('新建'));
+      await tester.tap(find.byTooltip('New'));
       await tester.pumpAndSettle();
-      expect(find.text('新建自动化任务'), findsWidgets);
+      expect(find.text('New automation'), findsWidgets);
 
-      await tester.enterText(find.widgetWithText(TextField, '比如：每日站会提醒'), '站会提醒');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), '站会提醒');
       await tester.enterText(find.byType(TextField).at(1), '整理昨天的提交，发我摘要');
-      await tester.tap(find.text('重复'));
+      await tester.tap(find.text('Repeat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('工作日').last);
+      await tester.tap(find.text('Weekdays').last);
       await tester.pumpAndSettle();
 
-      await reveal(tester, find.text('模型'));
-      expect(find.text('新对话'), findsOneWidget);
-      expect(find.text('默认'), findsOneWidget, reason: 'workspace');
-      await tester.tap(find.text('模型'));
+      await reveal(tester, find.text('Model'));
+      expect(find.text('New chat'), findsOneWidget);
+      expect(find.text('Default'), findsOneWidget, reason: 'workspace');
+      await tester.tap(find.text('Model'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('V41 Flash'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(SheetDragHandle));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('创建'));
+      await tester.tap(find.text('Create'));
       await tester.pump();
-      expect(find.text('正在对话里创建'), findsOneWidget);
+      expect(find.text('Creating in chat'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
 
@@ -645,7 +645,7 @@ void main() {
         },
       });
       expect(find.byType(ScheduleDetailPage), findsOneWidget);
-      expect(find.text('已创建'), findsOneWidget);
+      expect(find.text('Created'), findsOneWidget);
     });
 
     testWidgets('another workspace: the conversation is created in it; a retry reuses it', (tester) async {
@@ -653,23 +653,23 @@ void main() {
       carrier.handlers['session/create'] = (_) => {'sessionId': 'ws-1', 'agentPreset': 'standard'};
       carrier.handlers['session/prompt'] = (_) => throw const DshRemoteException('gateway/bad-request', 'nope');
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, '比如：每日站会提醒'), '日报');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), '日报');
       await tester.enterText(find.byType(TextField).at(1), '写日报');
-      await reveal(tester, find.text('工作区'));
-      await tester.tap(find.text('工作区'));
+      await reveal(tester, find.text('Workspace'));
+      await tester.tap(find.text('Workspace'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('blog'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('创建'));
+      await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('session/create').single, {
         'request': {'workspaceId': 'w2'},
       });
       expect(sessions.creates, 0);
-      expect(find.text('没能创建：引擎没有接受这个请求'), findsOneWidget);
-      expect(find.text('刚建的对话'), findsOneWidget);
+      expect(find.text('Couldn’t create: 引擎没有接受这个请求'), findsOneWidget);
+      expect(find.text('Just-created chat'), findsOneWidget);
 
-      await tester.tap(find.text('创建'));
+      await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('session/create'), hasLength(1), reason: 'the retry reuses the conversation');
       expect(carrier.argsOf('session/prompt'), hasLength(2));
@@ -679,23 +679,23 @@ void main() {
       carrier.handlers['schedule/catalog'] = (_) => <Object?>[];
       carrier.handlers['session/prompt'] = (_) => {'accepted': true};
       await pump(tester, ScheduleEditorPage(now: _now));
-      await tester.enterText(find.widgetWithText(TextField, '比如：每日站会提醒'), '日报');
+      await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), '日报');
       await tester.enterText(find.byType(TextField).at(1), '写日报');
-      await reveal(tester, find.text('对话'));
-      await tester.tap(find.text('对话'));
+      await reveal(tester, find.text('Chat'));
+      await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('每天的构建检查'));
+      await tester.tap(find.text('Every day的构建检查'));
       await tester.pumpAndSettle();
-      expect(find.text('模型'), findsNothing, reason: 'the conversation keeps its own model');
+      expect(find.text('Model'), findsNothing, reason: 'the conversation keeps its own model');
 
-      await tester.tap(find.text('创建'));
+      await tester.tap(find.text('Create'));
       await tester.pump();
       await tester.pump(const Duration(minutes: 2, seconds: 5));
       await tester.pumpAndSettle();
       expect(sessions.creates, 0);
       expect((carrier.argsOf('session/prompt').single['request']! as Map)['sessionId'], 's2');
-      expect(find.text('没能创建：还没等到结果'), findsOneWidget);
-      expect(find.text('去对话里看看'), findsOneWidget);
+      expect(find.text('Couldn’t create: 还没等到结果'), findsOneWidget);
+      expect(find.text('View chat'), findsOneWidget);
     });
   });
 
@@ -711,15 +711,15 @@ void main() {
       };
       carrier.handlers['session/prompt'] = (_) => {'accepted': true};
       await pump(tester, ScheduleDetailPage(task: _task(_daily), now: _now));
-      await reveal(tester, find.text('立即运行'));
-      await tester.tap(find.text('立即运行'));
+      await reveal(tester, find.text('Run now'));
+      await tester.tap(find.text('Run now'));
       await tester.pumpAndSettle();
       final request = carrier.argsOf('session/prompt').single['request']! as Map;
       expect(request['sessionId'], 's1');
       expect(request['mode'], 'queue');
       expect(((request['content']! as List).single as Map)['text'], '整理昨天的提交，发我一段摘要。');
-      expect(find.text('已发进对话'), findsOneWidget);
-      expect(find.text('编辑任务'), findsOneWidget);
+      expect(find.text('Sent to chat'), findsOneWidget);
+      expect(find.text('Edit automation'), findsOneWidget);
     });
   });
 
@@ -750,12 +750,12 @@ void main() {
       await search('合并的 PR');
       expect(find.text('周报草稿'), findsOneWidget);
       expect(find.text('检查夜间构建'), findsNothing);
-      await search('工作日');
+      await search('Weekdays');
       expect(find.text('周报草稿'), findsOneWidget, reason: 'matches the rule 每个工作日 18:30');
       expect(find.text('日报提醒'), findsNothing);
       await search('没有这个');
-      expect(find.text('没有匹配的任务'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('清除'));
+      expect(find.text('No matching automations'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Clear'));
       await tester.pumpAndSettle();
       expect(find.text('日报提醒'), findsOneWidget);
       expect(find.text('检查夜间构建'), findsOneWidget);
@@ -825,25 +825,25 @@ void main() {
     expect(field.height, moreOrLessEquals(pill.height, epsilon: 0.01));
     expect(field.center.dy, moreOrLessEquals(pill.center.dy, epsilon: 0.01));
     expect(card.right - pill.right, moreOrLessEquals(16, epsilon: 0.01));
-    final label = tester.getRect(find.descendant(of: row, matching: find.text('每')));
+    final label = tester.getRect(find.descendant(of: row, matching: find.text('Every')));
     expect(label.left - card.left, moreOrLessEquals(16, epsilon: 0.01));
   });
 
   testWidgets('time-zone sheet: the shared search capsule filters and clears', (tester) async {
     await pump(tester, ScheduleEditorPage(task: _task(_daily), now: _now));
-    await reveal(tester, find.text('时区'));
-    await tester.tap(find.text('时区'));
+    await reveal(tester, find.text('Time zone'));
+    await tester.tap(find.text('Time zone'));
     await tester.pumpAndSettle();
     final search = find.byType(SearchCapsule);
     expect(search, findsOneWidget);
-    expect(find.text('常用'), findsOneWidget);
-    await tester.enterText(find.descendant(of: search, matching: find.byType(TextField)), '纽约');
+    expect(find.text('Common'), findsOneWidget);
+    await tester.enterText(find.descendant(of: search, matching: find.byType(TextField)), 'New York');
     await tester.pump();
-    expect(find.text('常用'), findsNothing);
-    expect(find.text('纽约'), findsWidgets);
+    expect(find.text('Common'), findsNothing);
+    expect(find.text('New York'), findsWidgets);
     await tester.tap(find.byIcon(AppIcons.clear));
     await tester.pump();
-    expect(find.text('常用'), findsOneWidget);
+    expect(find.text('Common'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {
@@ -851,7 +851,7 @@ void main() {
     group('goldens ($mode)', () {
       testWidgets('new task', (tester) async {
         await pump(tester, ScheduleEditorPage(now: _now), brightness: brightness);
-        await tester.enterText(find.widgetWithText(TextField, '比如：每日站会提醒'), '站会提醒');
+        await tester.enterText(find.widgetWithText(TextField, 'For example: Daily standup reminder'), '站会提醒');
         await tester.enterText(find.byType(TextField).at(1), '整理昨天的提交，发我一段摘要');
         FocusManager.instance.primaryFocus?.unfocus();
         await pumpFrames(tester);
@@ -883,10 +883,10 @@ void main() {
           ScheduleEditorPage(task: _task(_daily), now: _now),
           brightness: brightness,
         );
-        await reveal(tester, find.text('时区'));
-        await tester.tap(find.text('时区'));
+        await reveal(tester, find.text('Time zone'));
+        await tester.tap(find.text('Time zone'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('本机'), findsOneWidget);
+        expect(find.textContaining('This phone'), findsOneWidget);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/schedule_zone_sheet_$mode.png'));
       });
     });

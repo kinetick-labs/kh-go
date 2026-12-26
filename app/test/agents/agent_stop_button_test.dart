@@ -450,7 +450,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await pumpFrames(tester);
 
-    expect(find.text('运行中'), findsOneWidget);
+    expect(find.text('Running'), findsOneWidget);
     expect(find.byIcon(AppIcons.stopGenerating), findsOneWidget);
 
     await tester.tap(find.byIcon(AppIcons.stopGenerating));
@@ -471,7 +471,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await pumpFrames(tester);
 
-    expect(find.text('运行中'), findsNothing);
+    expect(find.text('Running'), findsNothing);
     expect(find.byIcon(AppIcons.stopGenerating), findsNothing);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
 

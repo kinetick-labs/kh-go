@@ -51,8 +51,8 @@ Future<void> _openRuns(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -61,7 +61,7 @@ Future<void> _openRuns(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('tavern-state-runs')));
   await tester.pumpAndSettle();
@@ -142,15 +142,15 @@ void main() {
 
     expect(tavern.limits, [100]);
     expect(find.byKey(const ValueKey('tavern-runs')), findsOneWidget);
-    expect(find.descendant(of: _row('u1'), matching: find.text('你改的')), findsOneWidget);
+    expect(find.descendant(of: _row('u1'), matching: find.text('You')), findsOneWidget);
     expect(find.descendant(of: _row('u1'), matching: find.textContaining('好感 → 55')), findsOneWidget);
     // Refused: why, and that it was not kept.
     expect(find.descendant(of: _row('u0'), matching: find.textContaining('好感 → 500 · 没收下：超出 0–100')), findsOneWidget);
     // Three changes shown, the rest counted.
-    expect(find.descendant(of: _row('m1'), matching: find.text('卡的规则')), findsOneWidget);
+    expect(find.descendant(of: _row('m1'), matching: find.text('Card rules')), findsOneWidget);
     expect(find.descendant(of: _row('m1'), matching: find.textContaining('a → 1；b → 1；c → 1；等 2 处')), findsOneWidget);
     // A run whose message was deleted says so; a kind we do not know keeps its name.
-    expect(find.descendant(of: _row('d1'), matching: find.textContaining('那条消息已删')), findsOneWidget);
+    expect(find.descendant(of: _row('d1'), matching: find.textContaining('Its message is gone')), findsOneWidget);
     expect(find.descendant(of: _row('x1'), matching: find.text('future.kind')), findsOneWidget);
     expect(tester.getTopLeft(_row('u1')).dy, lessThan(tester.getTopLeft(_row('x1')).dy));
 
@@ -164,6 +164,6 @@ void main() {
   testWidgets('后台记录 with nothing yet says so', (tester) async {
     await _openRuns(tester, _Logged(const []));
     expect(find.byKey(const ValueKey('tavern-runs-empty')), findsOneWidget);
-    expect(find.text('还没有记录'), findsOneWidget);
+    expect(find.text('No actions yet'), findsOneWidget);
   });
 }

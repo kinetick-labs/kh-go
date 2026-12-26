@@ -22,8 +22,8 @@ Widget _fakeIsland(String html) => SizedBox(key: ValueKey('island:$html'), heigh
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) => MaterialApp(
   theme: withTestFonts(brightness == Brightness.light ? buildLightTheme() : buildDarkTheme()),
-  locale: const Locale('zh', 'CN'),
-  supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+  locale: const Locale('en'),
+  supportedLocales: const [Locale('en')],
   localizationsDelegates: GlobalMaterialLocalizations.delegates,
   home: Scaffold(
     body: Padding(padding: const EdgeInsets.all(16), child: child),
@@ -46,8 +46,8 @@ Future<void> _chat(WidgetTester tester, String narration, {Map<String, Object> p
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -127,7 +127,7 @@ void main() {
     }
 
     await show(_letter);
-    expect(find.text('林的信'), findsOneWidget);
+    expect(find.text('A letter from 林'), findsOneWidget);
     expect(find.text('三月初七'), findsOneWidget);
     expect(find.text('见字如面。A & B\n勿念。'), findsOneWidget);
     // Short: nothing to fold.
@@ -135,26 +135,26 @@ void main() {
 
     await show('<dsh-item name="铜钥匙" take>锈迹斑斑，齿纹很深。</dsh-item>');
     expect(find.text('铜钥匙'), findsOneWidget);
-    expect(find.text('获得'), findsOneWidget);
+    expect(find.text('Got'), findsOneWidget);
     expect(find.text('锈迹斑斑，齿纹很深。'), findsOneWidget);
     await show('<dsh-item name="旧地图">一角烧焦了。</dsh-item>');
-    expect(find.text('获得'), findsNothing);
+    expect(find.text('Got'), findsNothing);
 
-    await show('<dsh-clue title="脚印">泥里的脚印朝北。</dsh-clue>');
+    await show('脚印朝北。</dsh-clue> in <dsh-clue title="脚印">泥');
     expect(find.text('脚印'), findsOneWidget);
     await show('<dsh-clue>窗台上有划痕。</dsh-clue>');
-    expect(find.text('线索'), findsOneWidget);
+    expect(find.text('Clue'), findsOneWidget);
 
     await show('<dsh-phone from="林" time="21:04">在吗？</dsh-phone>');
-    expect(find.text('林 发来消息'), findsOneWidget);
+    expect(find.text('Message from 林'), findsOneWidget);
     expect(find.text('21:04'), findsOneWidget);
     expect(find.text('在吗？'), findsOneWidget);
 
     await show('<dsh-roll skill="潜行" value="14" target="12" result="failure">1d20+3</dsh-roll>');
-    expect(find.text('检定：潜行'), findsOneWidget);
+    expect(find.text('Check: 潜行'), findsOneWidget);
     expect(find.text('14 / 12'), findsOneWidget);
-    final failed = tester.widget<Text>(find.text('失败'));
-    expect(failed.style?.color, DshColors.of(tester.element(find.text('失败'))).danger);
+    final failed = tester.widget<Text>(find.text('Failed'));
+    expect(failed.style?.color, DshColors.of(tester.element(find.text('Failed'))).danger);
     expect(find.text('1d20+3'), findsOneWidget);
     // A result we don't know is shown as written, uncoloured.
     await show('<dsh-roll skill="说服" result="勉强通过"/>');
@@ -172,10 +172,10 @@ void main() {
     await tester.pumpWidget(_app(TavernComponentView(component: component)));
     await tester.pumpAndSettle();
     final folded = tester.getSize(find.text(long)).height;
-    await tester.tap(find.text('展开'));
+    await tester.tap(find.text('Expand'));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.text(long)).height, greaterThan(folded * 1.4));
-    expect(find.text('收起'), findsOneWidget);
+    expect(find.text('Collapse'), findsOneWidget);
   });
 
   testWidgets('in the story, a component is a card between the words around it', (tester) async {

@@ -26,7 +26,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../safe_mode/support.dart' show FakeBridge, failedAt;
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 const _receipt = 'engine_reset_receipt';
 
@@ -380,14 +380,13 @@ void main() {
           q,
           spots: SettingsIndex.spots,
           features: featureSections,
-          zh: _zh,
           en: _en,
           androidFeatures: android,
         ))
           h.spot?.id ?? '',
       ];
-      expect(ids('卸载', android: false), contains('engine-uninstall'));
-      expect(ids('重置', android: false), contains('engine-reset'));
+      expect(ids('Uninstall', android: false), contains('engine-uninstall'));
+      expect(ids('Reset', android: false), contains('engine-reset'));
       expect(ids('释放空间', android: false), isNot(contains('engine-uninstall')));
       expect(ids('释放空间', android: true), contains('engine-uninstall'));
     });

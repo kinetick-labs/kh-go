@@ -55,7 +55,7 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 - **Your model provider and hosts.** Chats, prompts, tool calls and phone-control screenshots go where you configure them. That is the product, not telemetry.
 - **GitHub on manual update checks.** `api.github.com` and `github.com` only; no mirror, no beta channel. Automatic checks are off by default.
 - **ML Kit is gone.** OCR uses PP-OCRv4 ONNX models through the ONNX Runtime already bundled for speech; QR pairing uses `flutter_zxing` / zxing-cpp. Neither links Google ML Kit, Play services, or an analytics SDK. The models are local assets, pinned by SHA-256, and there is no runtime model download.
-- **Opt-in hosted features.** Workshop is off unless a build defines `DSH_WORKSHOP_ORIGIN`; hosted share links, forum, plugin market and the Whale Island claim are explicit user actions and never run in the background.
+- **Opt-in hosted features.** Workshop is off unless a build defines `DSH_WORKSHOP_ORIGIN`; forum, plugin market and the Whale Island claim are explicit user actions and never run in the background.
 - **Plugins you install.** A plugin can make its own network calls. Review plugins before installing them.
 - **Diagnostics.** Bundles are created only when you export one; automatic failure analysis is off by default and sends a bounded snapshot to the model provider you configured.
 

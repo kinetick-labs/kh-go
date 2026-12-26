@@ -22,7 +22,7 @@ class _SystemScale extends TextScaler {
   double get textScaleFactor => 1.5;
 }
 
-Future<ProviderContainer> _pump(WidgetTester tester, {Locale locale = AppLocale.zhCN}) async {
+Future<ProviderContainer> _pump(WidgetTester tester, {Locale locale = AppLocale.en}) async {
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
@@ -101,7 +101,7 @@ void main() {
   testWidgets('preview uses the system curve before chat scaling; only Save commits the draft', (tester) async {
     final container = await _pump(tester);
     final prefs = await SharedPreferences.getInstance();
-    final l10n = lookupL10n(AppLocale.zhCN);
+    final l10n = lookupL10n(AppLocale.en);
     final field = find.byType(TextField);
     await _open(tester);
     expect(tester.widget<TextField>(field).controller!.text, '16');

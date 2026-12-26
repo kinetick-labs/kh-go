@@ -57,8 +57,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -72,12 +72,12 @@ const _page = TavernImportReportPage(kind: TavernImportKind.character, assetId: 
 void main() {
   testWidgets('a report says how much runs, what it holds, and what is kept but not run', (tester) async {
     await _open(tester, _Reported(filed: _report()), _page);
-    expect(find.text('部分能用'), findsOneWidget);
-    expect(find.textContaining('单条消息里的网页'), findsOneWidget);
+    expect(find.text('Partly works'), findsOneWidget);
+    expect(find.textContaining('网页 in 单条消息'), findsOneWidget);
     expect(find.text('世界书条目'), findsOneWidget);
     expect(find.text('37'), findsOneWidget);
     expect(find.text('酒馆助手脚本'), findsOneWidget);
-    expect(find.text('脚本'), findsNothing); // a count of none is left out
+    expect(find.text('Scripts'), findsNothing); // a count of none is left out
     expect(find.textContaining('不提供助手脚本执行环境'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-report-stale')), findsNothing);
   });
@@ -86,10 +86,10 @@ void main() {
     final tavern = _Reported();
     await _open(tester, tavern, _page);
     expect(find.byKey(const ValueKey('tavern-report-none')), findsOneWidget);
-    await tester.tap(find.text('检查一下'));
+    await tester.tap(find.text('Check now'));
     await tester.pumpAndSettle();
     expect(tavern.checks, 1);
-    expect(find.text('部分能用'), findsOneWidget);
+    expect(find.text('Partly works'), findsOneWidget);
   });
 
   testWidgets('a report from before an edit says so and checks again', (tester) async {
@@ -104,14 +104,14 @@ void main() {
   testWidgets('the character page shows the verdict and opens the report', (tester) async {
     await _open(tester, _Reported(filed: _report()), const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
     );
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-character-report'));
     await tester.scrollUntilVisible(tile, 300, scrollable: find.byType(Scrollable).first);
     await Scrollable.ensureVisible(tester.element(tile), alignment: 0.5);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: tile, matching: find.text('部分能用')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('Partly works')), findsOneWidget);
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.byType(TavernImportReportPage), findsOneWidget);

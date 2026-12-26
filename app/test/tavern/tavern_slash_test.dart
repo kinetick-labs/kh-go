@@ -43,8 +43,8 @@ Future<(_Noting, String)> _open(WidgetTester tester) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -57,7 +57,7 @@ Future<(_Noting, String)> _open(WidgetTester tester) async {
 Future<void> _send(WidgetTester tester, String text) async {
   await tester.enterText(find.byType(TextField), text);
   await tester.pump();
-  await tester.tap(find.bySemanticsLabel('发送'));
+  await tester.tap(find.bySemanticsLabel('Send'));
   for (var i = 0; i < 200; i++) {
     await tester.pump(const Duration(milliseconds: 5));
   }
@@ -116,7 +116,7 @@ void main() {
     final opening = greeting.text.trim().split('\n').first.replaceAll('*', '').substring(0, 6);
     await tester.enterText(find.byType(TextField), '/continue');
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('发送'));
+    await tester.tap(find.bySemanticsLabel('Send'));
     // Part way: the added words have begun, the old ones are still there.
     final row = find.byWidgetPredicate(
       (w) => w.runtimeType.toString() == '_StreamingReply' && w.key == ValueKey('stream-${greeting.nodeId}'),

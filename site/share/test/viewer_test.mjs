@@ -2,7 +2,6 @@
 //   - it opens a conversation file the app wrote (checksum, schema, pictures);
 //   - its replay schedule equals the app's (app/test/replay/fixtures/timeline.json,
 //     written by app/test/replay/replay_timeline_test.dart);
-//   - it decrypts a hosted blob in the agreed format (DSG1 + IV + AES-GCM of gzip);
 //   - broken or tampered input fails with the right short message.
 // The opener check records async delivery at mount; it does not render a page.
 //
@@ -12,7 +11,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gzipSync } from 'node:zlib';
 import { runInNewContext } from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -88,7 +86,7 @@ await test('completed turns keep trailing commands visible in order', async () =
     const beforeTime = viewer.timeline(conv.entries).beats[first].start - 1;
     control.seek(beforeTime);
     const before = commands();
-    walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '全文').listeners.click();
+    walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === 'Full text').listeners.click();
     const full = commands();
     const rows = list.children.map((n) => n.textContent);
     control.seek(beforeTime);
@@ -256,7 +254,7 @@ await test('initial autoplay respects full-text and pause choices', () => {
     const host = node('div');
     const control = viewer.mount(host, conv, { download: false, autoplay: action !== 'disabled' });
     const walk = (n) => [n, ...n.children.flatMap(walk)];
-    if (action === 'full' || action === 'disclosure') walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === '全文').click();
+    if (action === 'full' || action === 'disclosure') walk(host).find((n) => n.tagName === 'BUTTON' && n.textContent === 'Full text').click();
     if (action === 'paused') {
       const play = walk(host).find((n) => n.className === 'dv-key');
       play.click();
@@ -346,7 +344,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     control.showAll();
     assert.equal(list.children.length, 3);
     assert.equal(list.children[0].textContent, 'Question');
-    assert.equal(list.children[2].textContent, 'Answer1 秒');
+    assert.equal(list.children[2].textContent, 'Answer1 s');
     const fold = list.children[1], line = fold.firstChild, body = bodyOf(fold);
     assert.equal(body.hidden, true);
     assert.equal(line.attrs['aria-expanded'], 'false');
@@ -359,7 +357,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     assert.equal(line.attrs['aria-expanded'], 'true');
     assert.equal(body.children.length, 1);
     const tool = body.firstChild;
-    assert.equal(tool.textContent, 'Runprintf ok$ printf ok输出ok');
+    assert.equal(tool.textContent, 'Runprintf ok$ printf okOutputok');
     tool.firstChild.click();
     assert.equal(bodyOf(tool).hidden, false);
     activate(line);
@@ -378,7 +376,7 @@ await test('closed turn processes build on disclosure and preserve seek state', 
     assert.equal(restored.hidden, false, 'an opened fold rebuilds its children immediately after seeking');
     assert.equal(restored.children.length, 1);
     assert.equal(bodyOf(restored.firstChild).hidden, false);
-    assert.equal(restored.firstChild.textContent, 'Runprintf ok$ printf ok输出ok');
+    assert.equal(restored.firstChild.textContent, 'Runprintf ok$ printf okOutputok');
     assert.equal(control.time, control.duration);
     assert.equal(timers.size, 0);
     assert.equal(frames.size, 0);
@@ -529,30 +527,15 @@ await test('a tampered file or picture is refused', async () => {
   // A reserved DEFLATE block type fails after the stream was constructed.
   await assert.rejects(V.decodeCode('Bw.AAAAAAAA'), (error) => {
     assert.equal(error.message, 'format');
-    assert.equal(V.errorText(error), '这个文件不完整或已损坏');
+    assert.equal(V.errorText(error), 'This file is incomplete or damaged');
     return true;
   });
 });
 
-async function encrypt(text, rawKey) {
-  const key = await crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt']);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, gzipSync(Buffer.from(text, 'utf8'))));
-  const out = new Uint8Array(4 + 12 + ct.length);
-  out.set([0x44, 0x53, 0x47, 0x31]);
-  out.set(iv, 4);
-  out.set(ct, 16);
-  return out;
-}
-
-const b64url = (bytes) => Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
 await test('unsupported raw decompression asks for a newer browser', async () => {
   const NativeDecompressionStream = globalThis.DecompressionStream;
-  const raw = crypto.getRandomValues(new Uint8Array(32));
-  const blob = await encrypt(fixture.file, raw);
   const browserError = (error) => {
-    assert.equal(V.errorText(error), '这个浏览器打不开，换个新版浏览器试试');
+    assert.equal(V.errorText(error), 'Can’t open this in your browser. Try a newer one.');
     assert.equal(error.message, 'browser');
     return true;
   };
@@ -566,79 +549,16 @@ await test('unsupported raw decompression asks for a newer browser', async () =>
         return new NativeDecompressionStream(format);
       }
     };
-    assert.equal(await V.decryptHosted(blob.buffer, b64url(raw)), fixture.file);
     await assert.rejects(V.openFile(fixture.file), browserError);
   } finally {
     globalThis.DecompressionStream = NativeDecompressionStream;
   }
 });
 
-await test('hosted links: fetch, decrypt with the key after #, open', async () => {
-  const raw = crypto.getRandomValues(new Uint8Array(32));
-  const blob = await encrypt(fixture.file, raw);
-  assert.equal(await V.decryptHosted(blob.buffer, b64url(raw)), fixture.file);
-  const seen = [];
-  const fetchOk = async (url, init) => {
-    seen.push([url, init.credentials]);
-    return new Response(blob, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
-  };
-  const opened = await V.openHosted('a1B2c3D4e5', b64url(raw), fetchOk);
-  assert.deepEqual(seen, [['/api/v1/c/a1B2c3D4e5', 'omit']]);
-  assert.equal(opened.conversation.entries.length, 14);
-  assert.equal(opened.fileText, fixture.file);
-  assert.equal(Object.keys(opened.assets).length, 1);
-});
-
-await test('hosted links: wrong key, missing blob, network, bad magic', async () => {
-  const raw = crypto.getRandomValues(new Uint8Array(32));
-  const blob = await encrypt(fixture.file, raw);
-  const other = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  await assert.rejects(V.decryptHosted(blob.buffer, other), /key/);
-  await assert.rejects(V.decryptHosted(blob.buffer, 'short'), /key|format/);
-  const bad = blob.slice();
-  bad[0] = 0x58;
-  await assert.rejects(V.decryptHosted(bad.buffer, b64url(raw)), /format/);
-  await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => new Response(bad)), /format/);
-  await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => new Response('', { status: 404 })), /gone/);
-  await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(raw), async () => { throw new TypeError('offline'); }), /network/);
-  assert.equal(V.errorText(new Error('gone')), '链接已过期或被删除');
-  assert.equal(V.errorText(new Error('key')), '链接不完整');
-});
-
-await test('hosted links: body read failure is a network error', async () => {
-  let pulls = 0;
-  const body = new ReadableStream({
-    pull(controller) {
-      if (++pulls === 1) controller.enqueue(Uint8Array.of(0x44, 0x53, 0x47, 0x31));
-      else controller.error(new TypeError('connection reset'));
-    },
-  }, { highWaterMark: 0 });
-  await assert.rejects(V.openHosted('a1B2c3D4e5', b64url(new Uint8Array(32)), async () =>
-    new Response(body, { status: 200 })), (error) => {
-    assert.equal(V.errorText(error), '没能打开，检查网络后重试');
-    assert.equal(error.message, 'network');
-    return true;
-  });
-  assert.equal(pulls, 2);
-});
-
-await test('hosted links reject gzip output over the byte limit', async () => {
-  const limit = 64 * 1024 * 1024;
-  const envelope = JSON.parse(fixture.file);
-  envelope.name = '中'.repeat(Math.floor(limit / 3) + 1);
-  const text = JSON.stringify(envelope);
-  assert.ok(text.length < limit);
-  assert.ok(Buffer.byteLength(text, 'utf8') > limit);
-  const raw = crypto.getRandomValues(new Uint8Array(32));
-  const blob = await encrypt(text, raw);
-  assert.ok(blob.length < 20 * 1024 * 1024);
-  await assert.rejects(V.decryptHosted(blob.buffer, b64url(raw)), /format/);
-});
-
 await test('newer files ask for an update', async () => {
   const body = { v: 2, kind: 'conversation', schema: 2, title: 'x', start: '2026-10-24T00:00:00Z', entries: [] };
   await assert.rejects(Promise.resolve().then(() => V.readConversation(body)), /newer/);
-  assert.equal(V.errorText(new Error('newer')), '需要更新 dsh-go 才能打开');
+  assert.equal(V.errorText(new Error('newer')), 'Update kh-go to open this');
 });
 
 
@@ -825,7 +745,7 @@ await test('export filename keeps complete Unicode pairs after existing cleaning
   assert.equal(fileName('a'.repeat(38) + '😀x'), 'a'.repeat(38) + '😀.dshgo');
   assert.equal(fileName('a'.repeat(41)), 'a'.repeat(40) + '.dshgo');
   assert.equal(fileName(' / ' + 'a'.repeat(39) + '😀x'), 'a'.repeat(39) + '.dshgo');
-  assert.equal(fileName(' /:*?"<>| '), '对话.dshgo');
+  assert.equal(fileName(' /:*?"<>| '), 'Chat.dshgo');
   assert.ok(fileName('a'.repeat(39) + '😀x').isWellFormed());
 });
 
@@ -896,10 +816,10 @@ await test('only the latest file selection may deliver a result', async () => {
   assert.deepEqual(results, [
     {
       mounts: [{ title: '修复登录重复提交', entries: 14, images: 1, latestText: true }],
-      titles: ['修复登录重复提交 · dsh-go'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
+      titles: ['修复登录重复提交 · kh-go'], detached: ['dragenter', 'dragover', 'dragleave', 'drop'], error: null,
     },
-    { mounts: [], titles: [], detached: [], error: '文件太大' },
-    { mounts: [], titles: [], detached: [], error: '文件太大' },
+    { mounts: [], titles: [], detached: [], error: 'File is too large' },
+    { mounts: [], titles: [], detached: [], error: 'File is too large' },
   ]);
 });
 

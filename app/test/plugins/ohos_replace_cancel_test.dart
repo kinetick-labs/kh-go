@@ -82,7 +82,7 @@ void main() {
         expect(result.result!.changed, isTrue);
         expect(result.result!.stage, 'remove');
         expect(result.failure!.title, '已取消安装');
-        expect(result.failure!.message, '已卸载「Novel Writer」');
+        expect(result.failure!.message, 'Uninstalled “Novel Writer”');
         expect(result.failure!.message, isNot(contains('没有改动')));
       } else {
         expect(result.phase, PluginInstallPhase.succeeded, reason: 'Android and remote retain their existing path');

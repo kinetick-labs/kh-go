@@ -122,7 +122,7 @@ void main() {
     final many = [for (var i = 0; i < 3000; i++) 'line $i: ${'x' * 40}'];
     final text = diagnosticsMarkdown(snapshot(engineLog: many), maxBytes: 4096);
     expect(text.length, lessThanOrEqualTo(4096 + 80));
-    expect(text, contains('已截断'));
+    expect(text, contains('Truncated'));
     final capped = diagnosticsMarkdown(snapshot(engineLog: many));
     expect(capped, contains('取最后 80 行'));
     expect(capped, isNot(contains('line 0:')));

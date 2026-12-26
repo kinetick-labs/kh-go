@@ -56,7 +56,7 @@ void main() {
     testWidgets('buttons send their id and args', (tester) async {
       final r = _Recorder();
       await pumpView(tester, usagePanel, data: usageData, onAction: r.call);
-      await tester.tap(find.text('刷新'));
+      await tester.tap(find.text('Refresh'));
       await tester.tap(find.text('查看明细'));
       await pumpFrames(tester);
       expect(r.calls.map((a) => '${a.id} ${jsonEncode(a.args)} ${a.source.name}'), [
@@ -93,7 +93,7 @@ void main() {
       bool picked(String label) => tester
           .widget<DshUiOptionRow>(find.ancestor(of: find.text(label), matching: find.byType(DshUiOptionRow)))
           .selected;
-      expect(picked('近 30 天'), isTrue);
+      expect(picked('Last 30 days'), isTrue);
       await tester.tap(find.text('今年'));
       await pumpFrames(tester);
       expect(r.calls.single.args, {'value': 'year'});
@@ -112,7 +112,7 @@ void main() {
         'options': ['工作', '生活', '学习'],
         'selected': ['生活'],
       }, onAction: r.call);
-      await tester.tap(find.text('工作'));
+      await tester.tap(find.text('Work'));
       await pumpFrames(tester);
       await tester.tap(find.text('生活'));
       await pumpFrames(tester);
@@ -131,7 +131,7 @@ void main() {
       await pumpView(tester, choiceView, data: const {}, onAction: r.call);
       await tester.tap(find.text('保留'));
       await pumpFrames(tester);
-      await tester.tap(find.text('重置'));
+      await tester.tap(find.text('Reset'));
       await pumpFrames(tester);
       expect(r.calls.map((a) => '${a.id} ${jsonEncode(a.args)}'), [
         'reset {"confirmed":false}',
@@ -166,9 +166,9 @@ void main() {
       onAction: (_) async => true,
       frame: false,
     );
-    expect(find.text('暂无数据'), findsNothing);
-    final top = tester.getRect(find.text('上'));
-    final bottom = tester.getRect(find.text('下'));
+    expect(find.text('No data yet'), findsNothing);
+    final top = tester.getRect(find.text('Up'));
+    final bottom = tester.getRect(find.text('Down'));
     // One gap (16) between the two texts, as if the group were not there.
     expect(bottom.top - top.bottom, lessThan(24));
   });
@@ -184,8 +184,8 @@ void main() {
         data: {'range': '7d'},
       );
       expect(find.text('续费'), findsNothing);
-      expect(find.text('重置'), findsNothing);
-      expect(find.text('近 7 天'), findsOneWidget);
+      expect(find.text('Reset'), findsNothing);
+      expect(find.text('Last 7 days'), findsOneWidget);
       final taps = find.byType(InkWell).evaluate().map((e) => e.widget as InkWell);
       expect(taps.where((w) => w.onTap != null), isEmpty);
     });
@@ -223,14 +223,14 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await pumpFrames(tester);
       expect(asked, {'asset:photos/a.png'});
-      expect(find.text('图片无法显示'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
       expect(find.bySemanticsLabel('黄昏的海面'), findsOneWidget);
       semantics.dispose();
     });
 
     testWidgets('no resolver: an asset image is a placeholder', (tester) async {
       await pumpView(tester, {'type': 'image', 'src': 'asset:photos/a.png'});
-      expect(find.text('图片无法显示'), findsOneWidget);
+      expect(find.text('Can’t display image'), findsOneWidget);
     });
   });
 
@@ -314,7 +314,7 @@ void main() {
     testWidgets('frame: the mark and the name share a centre line', (tester) async {
       await pumpView(tester, keyValueView);
       final mark = tester.getRect(find.byType(PluginMark));
-      final name = tester.getRect(find.text('测试'));
+      final name = tester.getRect(find.text('Send'));
       expect(mark.size, const Size.square(PluginFrame.markSize));
       expect(mark.center.dy, moreOrLessEquals(name.center.dy, epsilon: 0.75));
       final card = tester.getRect(find.byType(PluginFrame));

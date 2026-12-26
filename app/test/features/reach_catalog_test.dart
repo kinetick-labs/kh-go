@@ -116,7 +116,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     await tester.tap(find.text('首页入口'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('搜索对话'));
+    await tester.tap(find.text('Search chats'));
     await tester.pumpAndSettle();
     expect(find.byType(SessionSearchPage), findsOneWidget);
     expect(container.read(currentSessionProvider), 's1');

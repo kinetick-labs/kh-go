@@ -210,8 +210,8 @@ Future<void> _open(WidgetTester tester, _Packs tavern, Widget home, {List<Overri
       overrides: [tavernProvider.overrideWith((ref) => tavern), ...overrides],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -246,7 +246,7 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-pack-cast-m-guard')), findsOneWidget);
     expect(find.text('守卫'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 条提示')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-pack-resource-rules')), matching: find.text('2 notes')),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('tavern-pack-resource-rules')));
@@ -280,7 +280,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-pack-binding-b')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('上移'));
+    await tester.tap(find.text('Move up'));
     await tester.pumpAndSettle();
     // A new one too: the reorder names the saved two, so it goes first.
     await tester.tap(find.byKey(const ValueKey('tavern-pack-add')));
@@ -301,7 +301,7 @@ void main() {
     ]);
     expect(edits.last, containsPair('kind', 'create'));
     expect(edits, hasLength(3));
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
   testWidgets('changed elsewhere: the snapshot is read again and nothing is resent', (tester) async {
@@ -319,7 +319,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tavern-pack-save')));
     await tester.pumpAndSettle();
     expect(tavern.reads, greaterThan(before));
-    expect(find.text('配置在别处变了，已刷新，请重新确认这次修改'), findsOneWidget);
+    expect(find.text('Changed elsewhere. Refreshed: please make this change again'), findsOneWidget);
     expect(tester.widget<GlassIconButton>(find.byKey(const ValueKey('tavern-pack-save'))).onPressed, isNull);
     expect(tavern.saves, hasLength(1));
   });

@@ -93,7 +93,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('发送中'), findsOneWidget);
+    expect(find.text('Sending'), findsOneWidget);
     _expectRight(tester, 'right after send');
 
     await tester.pump(const Duration(milliseconds: 120));
@@ -114,7 +114,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('发送中'), findsNothing);
+    expect(find.text('Sending'), findsNothing);
     _expectRight(tester, 'after the echo');
   });
 

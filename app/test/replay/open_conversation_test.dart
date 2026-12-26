@@ -52,6 +52,6 @@ void main() {
     final text = richFileText().replaceFirst('"code":"', '"code":"x');
     await _openFile(tester, text);
     expect(find.byType(ReplayPage), findsNothing);
-    expect(find.text('这个分享码不完整或已损坏'), findsOneWidget);
+    expect(find.text('This share code is incomplete or damaged'), findsOneWidget);
   });
 }

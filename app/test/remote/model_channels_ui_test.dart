@@ -272,22 +272,22 @@ void main() {
     testWidgets('the official sign-in comes first; a gateway channel switches at once', (tester) async {
       final host = _Host();
       await _pump(tester, const ModelChannelsPage(backendId: 'claude'), _overrides(host));
-      expect(find.text('Claude Code 的模型渠道'), findsWidgets);
+      expect(find.text('Claude Code\'s model channels'), findsWidgets);
       final official = find.byKey(const ValueKey('channel-official'));
       expect(official, findsOneWidget);
-      expect(find.descendant(of: official, matching: find.text('官方登录（OAuth）')), findsOneWidget);
-      expect(find.descendant(of: official, matching: find.text('已登录')), findsOneWidget);
-      expect(find.descendant(of: official, matching: find.text('使用中')), findsOneWidget);
+      expect(find.descendant(of: official, matching: find.text('Official sign-in (OAuth)')), findsOneWidget);
+      expect(find.descendant(of: official, matching: find.text('Signed in')), findsOneWidget);
+      expect(find.descendant(of: official, matching: find.text('In use')), findsOneWidget);
       // Only what fits Claude: the direct relay speaks OpenAI, so it is not offered.
       expect(find.byKey(const ValueKey('channel-row-ds')), findsOneWidget);
       expect(find.byKey(const ValueKey('channel-row-relay')), findsNothing);
-      expect(find.text('网关'), findsWidgets);
+      expect(find.text('Gateway'), findsWidgets);
 
       await tester.tap(find.byKey(const ValueKey('channel-row-ds')));
       await _settle(tester);
       expect(host.switches, [('claude', 'ds')]);
-      expect(find.text('已切到 DeepSeek，下条消息生效'), findsOneWidget);
-      expect(find.descendant(of: official, matching: find.text('使用中')), findsNothing);
+      expect(find.text('Switched to DeepSeek; takes effect from the next message'), findsOneWidget);
+      expect(find.descendant(of: official, matching: find.text('In use')), findsNothing);
     });
 
     testWidgets('back to the official sign-in with sessions running asks about a restart', (tester) async {
@@ -308,19 +308,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('channel-official')));
       await _settle(tester);
       expect(host.switches, [('claude', null)]);
-      expect(find.text('正在进行的会话还走旧的路'), findsOneWidget);
-      expect(find.text('立即重启当前会话'), findsOneWidget);
-      await tester.tap(find.text('仅新对话生效'));
+      expect(find.text('Running sessions are still on the old route'), findsOneWidget);
+      expect(find.text('Restart sessions now'), findsOneWidget);
+      await tester.tap(find.text('New chats only'));
       await _settle(tester);
-      expect(find.text('已切到 官方登录，新对话生效'), findsOneWidget);
+      expect(find.text('Switched to 官方登录 for new chats'), findsOneWidget);
     });
 
     testWidgets('not signed in but on a channel: the official row still takes it back', (tester) async {
       final host = _Host()..state = _state(claudeOn: 'ds', claudeAccount: 'missing');
       await _pump(tester, const ModelChannelsPage(backendId: 'claude'), _overrides(host));
       final official = find.byKey(const ValueKey('channel-official'));
-      expect(find.descendant(of: official, matching: find.text('登录')), findsOneWidget);
-      await tester.tap(find.descendant(of: official, matching: find.text('官方登录（OAuth）')));
+      expect(find.descendant(of: official, matching: find.text('Sign in to')), findsOneWidget);
+      await tester.tap(find.descendant(of: official, matching: find.text('Official sign-in (OAuth)')));
       await _settle(tester);
       expect(host.switches, [('claude', null)]);
     });
@@ -330,22 +330,22 @@ void main() {
       await _pump(tester, const ModelChannelsPage(backendId: 'claude'), _overrides(host));
       await tester.tap(find.byKey(const ValueKey('channel-more-ds')));
       await _settle(tester);
-      expect(find.text('编辑'), findsOneWidget);
-      expect(find.text('测速'), findsOneWidget);
-      expect(find.text('删除渠道'), findsOneWidget);
-      await tester.tap(find.text('测速'));
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Test speed'), findsOneWidget);
+      expect(find.text('Delete channel'), findsOneWidget);
+      await tester.tap(find.text('Test speed'));
       await _settle(tester);
-      expect(find.text('128 ms · /models 返回 12 个模型'), findsOneWidget);
+      expect(find.text('128 ms · /models 返回 12 models'), findsOneWidget);
     });
   });
 
   testWidgets('all channels: each agent\'s route, then the gateway; an agent opens its choice', (tester) async {
     final host = _Host()..state = _state(claudeOn: 'ds');
     await _pump(tester, const ModelChannelsPage(), _overrides(host));
-    expect(find.text('全部渠道'), findsOneWidget);
-    expect(find.text('DeepSeek · 网关'), findsOneWidget);
-    expect(find.text('2 种协议'), findsOneWidget);
-    expect(find.text('本地网关'), findsOneWidget);
+    expect(find.text('All channels'), findsOneWidget);
+    expect(find.text('DeepSeek · Gateway'), findsOneWidget);
+    expect(find.text('2 protocols'), findsOneWidget);
+    expect(find.text('Local gateway'), findsOneWidget);
     expect(find.textContaining('127.0.0.1:47821'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('channel-target-claude')));
     await _settle(tester);
@@ -384,12 +384,12 @@ void main() {
       await _reveal(tester, find.byKey(const ValueKey('channel-probe')));
       await tester.tap(find.byKey(const ValueKey('channel-probe')));
       await _settle(tester);
-      expect(find.text('128 ms · /models 返回 12 个模型'), findsOneWidget);
+      expect(find.text('128 ms · /models 返回 12 models'), findsOneWidget);
 
       await _reveal(tester, find.byKey(const ValueKey('channel-advanced')));
       await tester.tap(find.byKey(const ValueKey('channel-advanced')));
       await _settle(tester);
-      expect(find.text('本地网关（推荐）'), findsOneWidget);
+      expect(find.text('Local gateway (recommended)'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('channel-slot-opus')), 'claude-relay-opus');
 
       await tester.tap(find.byKey(const ValueKey('channel-save')));
@@ -451,8 +451,8 @@ void main() {
         hasKey: false,
       );
       await _pump(tester, ModelChannelPage(all: host.state, existing: lost), _overrides(host));
-      expect(find.text('缺少 API Key'), findsOneWidget);
-      expect(find.text('主机上找不到这条渠道的 Key，请重新填写'), findsOneWidget);
+      expect(find.text('Missing API Key'), findsOneWidget);
+      expect(find.text('The host no longer has this channel\'s key; enter it again'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('channel-save')));
       await _settle(tester);
       expect(host.saves, isEmpty);
@@ -476,7 +476,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('channel-save')));
       await _settle(tester);
       expect(host.saves, isEmpty);
-      expect(find.text('至少要一个模型：拉取或手动添加'), findsOneWidget);
+      expect(find.text('At least one model: fetch or add one'), findsOneWidget);
     });
   });
 
@@ -498,14 +498,14 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await _settle(tester);
-    expect(find.text('Claude Code 走哪条路'), findsOneWidget);
+    expect(find.text('What Claude Code runs on'), findsOneWidget);
     expect(find.byKey(const ValueKey('channel-official')), findsOneWidget);
     expect(find.byKey(const ValueKey('channel-more-ds')), findsNothing);
-    expect(find.text('管理与新增渠道'), findsOneWidget);
+    expect(find.text('Manage and add channels'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('channel-row-ds')));
     await _settle(tester);
     expect(host.switches, [('claude', 'ds')]);
-    expect(find.text('Claude Code 走哪条路'), findsNothing);
+    expect(find.text('What Claude Code runs on'), findsNothing);
   });
 
   group('no overflow', () {

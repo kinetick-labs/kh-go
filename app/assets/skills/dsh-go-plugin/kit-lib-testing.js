@@ -80,7 +80,7 @@ export function defaultCaps(overrides = {}) {
   return {
     protocol: PROTOCOL,
     app: '99.0.0',
-    locale: 'zh-CN',
+    locale: 'en-US',
     surfaces: [...SURFACES, ...PLACEMENTS],
     components: JSON.parse(readFileSync(new URL('../schema/view.schema.json', import.meta.url), 'utf8')).$defs.node.properties.type.enum,
     ...overrides,

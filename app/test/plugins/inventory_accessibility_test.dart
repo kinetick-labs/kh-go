@@ -155,7 +155,7 @@ void main() {
         final fallback = find.byType(SchemaUnsupportedField);
         final data = tester.getSemantics(fallback).getSemanticsData();
         expect(data.label, contains('Callable'));
-        expect(data.label, contains('在网页版编辑此项'));
+        expect(data.label, contains('Edit this item on the web'));
         expect(data.flagsCollection.isButton, isTrue);
         expect(data.hasAction(ui.SemanticsAction.tap), isTrue);
         expect(tester.getSize(fallback).height, greaterThanOrEqualTo(48));

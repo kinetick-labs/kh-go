@@ -65,8 +65,8 @@ Future<void> _settings(WidgetTester tester, Tavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernSettingsPage(),
       ),
@@ -116,7 +116,7 @@ void main() {
     });
     await _show(tester, 'tavern-tool-remember-mode');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('自动')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-tool-remember-mode')), matching: find.text('Auto')),
     );
     await tester.pumpAndSettle();
     expect(engine.patches.last, {
@@ -145,7 +145,7 @@ void main() {
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-roll');
     await _flip(tester, 'tavern-tool-roll');
-    expect(find.text('没改成：invalid_stored_policy'), findsOneWidget);
+    expect(find.text('Not changed: invalid_stored_policy'), findsOneWidget);
     expect(_on(tester, 'tavern-tool-roll'), isTrue);
   });
 
@@ -156,7 +156,7 @@ void main() {
       ];
     await _settings(tester, DeferredTavern(Future.value(engine)));
     await _show(tester, 'tavern-tool-remember');
-    expect(find.text('设置里有一部分读不懂，对应的工具先关着'), findsOneWidget);
+    expect(find.text('Part of this setting couldn\'t be read; the tool it belongs to is off for now'), findsOneWidget);
   });
 
   testWidgets('the preview keeps no tools, so there is no 工具', (tester) async {

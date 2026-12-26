@@ -145,7 +145,7 @@ void main() {
     'drawer',
     (_) => homeApp(),
     before: (tester, win) async {
-      final menu = find.byTooltip('对话列表');
+      final menu = find.byTooltip('Chats');
       final rail = find.byKey(const ValueKey('rail-menu'));
       if (menu.evaluate().isNotEmpty) {
         await tester.tap(menu.first);

@@ -325,10 +325,6 @@ class _WebEntryHostState extends ConsumerState<WebEntryHost> {
       ref.read(appLinksProvider).add(Uri.file(file.path));
       return;
     }
-    if (share.hostedLink case final link?) {
-      ref.read(appLinksProvider).add(link);
-      return;
-    }
     if (share.shareLink case final link?) {
       ref.read(appLinksProvider).add(link.appLink);
       return;

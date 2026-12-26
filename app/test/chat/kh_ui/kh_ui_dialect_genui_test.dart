@@ -125,7 +125,7 @@ void main() {
       final texts = [for (final n in view.nodes.whereType<DshUiText>()) n.text];
       expect(
         texts,
-        containsAllInOrder(['注意', '`test` 的 日志 里有 超时']),
+        containsAllInOrder(['Note', '`test` 的 日志 里有 超时']),
         reason: 'links keep their words, highlights their text',
       );
       final panel = view.nodes.whereType<DshUiLayout>().firstWhere(

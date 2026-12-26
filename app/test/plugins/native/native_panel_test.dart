@@ -155,8 +155,8 @@ void main() {
     );
     await pumpFrames(tester);
     // Two occupants (the native panel and another plugin's web tab): a list.
-    expect(find.text('用量'), findsOneWidget);
-    await tester.tap(find.text('用量'));
+    expect(find.text('Usage'), findsOneWidget);
+    await tester.tap(find.text('Usage'));
     await pumpFrames(tester);
     expect(find.byType(PluginSeatPage), findsOneWidget);
     expect(find.byType(PluginFrame), findsOneWidget);
@@ -230,8 +230,8 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.text('插件已停用或找不到'), findsOneWidget);
-    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('The plugin is off or missing'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('全部功能 lists a features panel and opens it natively', (tester) async {
@@ -252,7 +252,7 @@ void main() {
     );
     await pumpFrames(tester);
     final entry = [for (final s in sections) ...s.items].where((i) => i.id.startsWith('plugin-panel:')).single;
-    expect(entry.title, '用量');
+    expect(entry.title, 'Usage');
     expect(entry.native, isNotNull, reason: 'a native page, not the web');
     // The panel's own icon; the plugin's name says the same as the title, so
     // the card just says it is a plugin panel — never the package name.
@@ -332,6 +332,6 @@ void main() {
     await pumpFrames(tester);
     // Only the native panel occupies the tab: it fills it.
     expect(find.byType(PluginFrame), findsOneWidget);
-    expect(find.text('用量'), findsOneWidget, reason: 'the signature, not a group title over it');
+    expect(find.text('Usage'), findsOneWidget, reason: 'the signature, not a group title over it');
   });
 }

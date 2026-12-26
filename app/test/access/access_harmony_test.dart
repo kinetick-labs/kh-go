@@ -46,7 +46,7 @@ class _HarmonyBridge extends RuntimeBridge {
   Future<bool?> batteryExempt() => Future.error(PlatformException(code: 'ohos_unsupported'));
 }
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
@@ -144,12 +144,12 @@ void main() {
 
     testWidgets('on HarmonyOS the dialog answers at once; 重试 goes to settings', (tester) async {
       final phone = await pump(tester, 'ohos');
-      expect(_primaryLabel(tester), '去开启');
+      expect(_primaryLabel(tester), 'Turn on');
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
       expect(phone.opened, ['notifications']);
-      expect(find.text('还没开启'), findsOneWidget);
-      expect(_primaryLabel(tester), '重试');
+      expect(find.text('Not on yet'), findsOneWidget);
+      expect(_primaryLabel(tester), 'Retry');
 
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
@@ -161,7 +161,7 @@ void main() {
       phone.answer = (_, r) => readingsWith(r, notifications: true);
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
-      expect(find.text('已开启'), findsOneWidget);
+      expect(find.text('Active'), findsOneWidget);
     });
 
     testWidgets('on Android a settings page: nothing to say until the person is back', (tester) async {
@@ -169,9 +169,9 @@ void main() {
       await tester.tap(find.byKey(_primary));
       await _frames(tester);
       expect(phone.opened, ['notifications']);
-      expect(find.text('还没开启'), findsNothing);
+      expect(find.text('Not on yet'), findsNothing);
       await awayAndBack(tester);
-      expect(find.text('还没开启'), findsOneWidget);
+      expect(find.text('Not on yet'), findsOneWidget);
     });
 
     testWidgets('why it asks: on HarmonyOS only while the app runs', (tester) async {
@@ -409,14 +409,14 @@ void main() {
         expect(find.byKey(ValueKey('access-section-$other')), findsNothing, reason: other);
       }
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-notifications')), matching: find.text('未开启')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-notifications')), matching: find.text('Off')),
         findsOneWidget,
       );
       expect(
-        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text('已开启')),
+        find.descendant(of: find.byKey(const ValueKey('access-item-mic')), matching: find.text('Active')),
         findsOneWidget,
       );
-      expect(find.text('未开启'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
     });
 
     test('the subtitle names the right system', () {
@@ -437,7 +437,6 @@ void main() {
         q,
         spots: SettingsIndex.spots,
         features: featureSections,
-        zh: _zh,
         en: _en,
         androidFeatures: android,
       ))
@@ -445,13 +444,13 @@ void main() {
     ];
 
     test('by name and by what it has on HarmonyOS', () {
-      for (final q in ['系统权限', 'System permissions', '麦克风', '通知权限', '回复提醒']) {
+      for (final q in ['System permissions', 'System permissions', '麦克风', '通知权限', 'Reply alerts']) {
         expect(ids(q, android: false), contains('page:systemAccess'), reason: q);
       }
     });
 
     test('not by what only Android has', () {
-      for (final q in ['无障碍', '后台弹出界面', '受限制的设置', 'overlay', 'restricted settings']) {
+      for (final q in ['Accessibility', '后台弹出界面', '受限制的设置', 'overlay', 'restricted settings']) {
         expect(ids(q, android: false), isNot(contains('page:systemAccess')), reason: q);
         expect(ids(q, android: true), contains('page:systemAccess'), reason: q);
       }

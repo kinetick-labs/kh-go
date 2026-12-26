@@ -114,7 +114,7 @@ test('view: static object or function, with stats', async () => {
   const host = createTestHost({ pkg: pkg(manifest), dir: '/nonexistent' })
   host.ctx.inject(['dshGo'], (ctx) => ctx.dshGo.panel('main', { view: (scope, caps) => ({ type: 'text', text: `${scope.sessionId} ${caps.locale}` }) }))
   const r = await host.view('main', { sessionId: 's' })
-  assert.deepEqual(r.view, { type: 'text', text: 's zh-CN' })
+  assert.deepEqual(r.view, { type: 'text', text: 's en-US' })
   assert.deepEqual(r.stats, { bytes: 32, nodes: 1, depth: 1 })
 })
 

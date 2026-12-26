@@ -134,7 +134,7 @@ class _Rig {
   }
 
   Future<void> menu(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+    await tester.tap(find.bySemanticsLabel('Add image or file'));
     await pumpFrames(tester);
   }
 
@@ -209,10 +209,10 @@ void main() {
       expect(container.read(currentSessionProvider), isNull);
       expect(container.read(activeHostProvider), HostRef.local);
       expect(identical(container.read(activeConnectionProvider).value!.client, connection.client), isTrue);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
       if (stage != 'menu') {
-        await tester.tap(find.text('文件'));
+        await tester.tap(find.text('File'));
         await pumpFrames(tester);
         expect(picker.calls, ['files']);
       }
@@ -221,7 +221,7 @@ void main() {
       host.select(HostRef.local);
       expect(container.read(currentSessionProvider), isNull);
       if (stage == 'menu') {
-        await tester.tap(find.text('文件'));
+        await tester.tap(find.text('File'));
         await pumpFrames(tester);
         expect(picker.calls, isEmpty);
       } else if (stage == 'failure') {
@@ -359,7 +359,7 @@ void main() {
     await rig.pump(tester);
     await rig.menu(tester);
     await rig.session(tester, 'B');
-    await tester.tap(find.text('文件'));
+    await tester.tap(find.text('File'));
     await pumpFrames(tester);
     expect(rig.picker.calls, isEmpty);
   });

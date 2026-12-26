@@ -49,11 +49,11 @@ void main() {
     };
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   Future<void> pump(
     WidgetTester tester, {
-    Locale locale = AppLocale.zhCN,
+    Locale locale = AppLocale.en,
     Brightness brightness = Brightness.light,
     double scale = 1,
   }) async {

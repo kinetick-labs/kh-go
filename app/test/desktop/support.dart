@@ -320,11 +320,11 @@ List<Override> desktopOverrides({
 /// The home screen as the desktop app shows it.
 Widget desktopApp({
   Brightness brightness = Brightness.light,
-  Locale locale = AppLocale.zhCN,
+  Locale locale = AppLocale.en,
   required List<Override> overrides,
 }) {
   AppLocale.use(locale);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(

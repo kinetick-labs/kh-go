@@ -130,8 +130,8 @@ Future<void> _pumpApp(WidgetTester tester, Widget home, {List<Override> override
       ],
       child: MaterialApp(
         theme: testTheme(Brightness.light),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -252,7 +252,7 @@ void main() {
 
     await tester.tap(find.text('open-room'));
     await tester.pumpAndSettle();
-    expect(find.text('重构登录'), findsWidgets);
+    expect(find.text('Signed in 重构'), findsWidgets);
 
     // Open members sheet from the recipient dial button in the room header.
     await tester.tap(find.byType(HiveDial));
@@ -363,14 +363,14 @@ void main() {
     final manageBtn = find.byKey(ValueKey('room-seat-manage-$codexCellId'));
     await tester.tap(manageBtn);
     await tester.pumpAndSettle();
-    expect(find.text('管理成员 薄荷'), findsOneWidget);
+    expect(find.text('Manage 薄荷'), findsOneWidget);
     expect(find.byKey(const ValueKey('room-seat-rename')), findsOneWidget);
 
     // Unchanged save is a no-op and keeps the seat actions sheet open.
     await tester.tap(find.byKey(const ValueKey('room-seat-rename')));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, '薄荷'), findsOneWidget);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(s.watch.renamed, isEmpty);
 
@@ -378,7 +378,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('room-seat-rename')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '主程');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(s.watch.renamed, [('r1', 'codex', '主程')]);
 
@@ -388,7 +388,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('room-seat-rename')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(s.watch.renamed.last, ('r1', 'codex', ''));
 
@@ -399,7 +399,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('room-seat-rename')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Claude');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('hive-seat-action-error')), findsOneWidget);
     expect(find.textContaining('name already used in this room'), findsOneWidget);
@@ -422,8 +422,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const RoomPage(room: 'r1'),
         ),
@@ -456,8 +456,8 @@ void main() {
           ],
           child: MaterialApp(
             theme: testTheme(Brightness.light),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const HivePage(),
           ),
@@ -471,7 +471,7 @@ void main() {
       expect(menuSize.width, greaterThanOrEqualTo(36), reason: '$label overflow menu has comfortable tap width');
       expect(menuSize.height, greaterThanOrEqualTo(36), reason: '$label overflow menu has comfortable tap height');
       final semantics = tester.ensureSemantics();
-      expect(find.bySemanticsLabel('更多'), findsWidgets, reason: '$label overflow menu stays in semantics tree');
+      expect(find.bySemanticsLabel('More'), findsWidgets, reason: '$label overflow menu stays in semantics tree');
       semantics.dispose();
       await tester.tap(menuBtn);
       await tester.pumpAndSettle();

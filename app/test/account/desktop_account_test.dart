@@ -472,8 +472,8 @@ void main() {
       );
 
       await pumpProviders(tester, conn, HostRef.thisComputer);
-      expect(find.text('账号 · 雾蓝'), findsOneWidget);
-      expect(find.text('4 个渠道 · 2 个可用'), findsOneWidget);
+      expect(find.text('Account · 雾蓝'), findsOneWidget);
+      expect(find.text('4 providers · 2 ready'), findsOneWidget);
 
       await tester.tap(find.text('DeepSeek'));
       await settle(tester);
@@ -494,8 +494,8 @@ void main() {
       );
 
       await pumpProviders(tester, conn, other);
-      expect(find.text('账号 · 雾蓝'), findsNothing);
-      expect(find.text('家里的 Mac · 4 个渠道 · 1 个可用'), findsOneWidget);
+      expect(find.text('Account · 雾蓝'), findsNothing);
+      expect(find.text('家里的 Mac · 4 providers · 1 ready'), findsOneWidget);
       expect(tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'DeepSeek')).onTap, isNull);
     });
   });

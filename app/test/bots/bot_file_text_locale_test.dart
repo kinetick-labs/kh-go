@@ -9,8 +9,8 @@ import '../shell/golden_harness.dart' show goldenApp;
 
 void main() {
   setUpAll(loadTestFonts);
-  for (final locale in [const Locale('zh', 'CN'), const Locale('en')]) {
-    testWidgets('${locale.toLanguageTag()} renders the grouped partial text count', (tester) async {
+  testWidgets('English renders the grouped partial text count', (tester) async {
+    const locale = Locale('en');
       final text = 'x' * 200000;
       final value = DsBotFileText.fromJson({'text': text, 'whole': false});
       await tester.pumpWidget(
@@ -27,10 +27,9 @@ void main() {
       );
       await tester.pump();
       expect(
-        find.text(locale.languageCode == 'zh' ? '仅显示前 200,000 个字符' : 'Showing the first 200,000 characters'),
+        find.text('Showing the first 200,000 characters'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
-    });
-  }
+  });
 }

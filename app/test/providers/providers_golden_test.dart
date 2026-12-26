@@ -124,7 +124,7 @@ void main() {
     overrides: () => providerOverrides(FakeProviderBackend()),
     before: (tester) async {
       await tester.enterText(find.byType(TextField).at(1), 'gw.example.com');
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await settle(tester);
     },
   );
@@ -142,9 +142,9 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), 'My Gateway');
       await tester.enterText(find.byType(TextField).at(1), 'https://gw.example.com/');
       await tester.enterText(find.byType(TextField).at(2), 'sk-or-v1-0123456789abcdef');
-      await tester.tap(find.text('获取模型'));
+      await tester.tap(find.text('Fetch models'));
       await settle(tester);
-      await tester.tap(find.text('添加 3 个模型'));
+      await tester.tap(find.text('Add 3 models'));
       await settle(tester);
     },
   );
@@ -164,9 +164,9 @@ void main() {
     before: (tester) async {
       await tester.enterText(find.byType(TextField).at(1), 'https://gw.example.com/v1');
       await tester.enterText(find.byType(TextField).at(2), 'sk-or-v1-0123456789abcdef');
-      await tester.ensureVisible(find.text('获取模型'));
+      await tester.ensureVisible(find.text('Fetch models'));
       await tester.pump();
-      await tester.tap(find.text('获取模型'));
+      await tester.tap(find.text('Fetch models'));
       await settle(tester);
       await tester.tap(find.text('qwen3-coder'));
       await tester.tap(find.text('deepseek-v4-pro'));
@@ -179,7 +179,7 @@ void main() {
     () => const ProviderDetailPage(providerId: 'custom-mygw'),
     overrides: () => providerOverrides(sampleBackend()..discoverResult = discovered),
     before: (tester) async {
-      await tester.tap(find.text('测试连接'));
+      await tester.tap(find.text('Test'));
       await settle(tester);
     },
   );

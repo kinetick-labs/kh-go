@@ -80,7 +80,7 @@ final _sheets = <String, (double, List<Widget> Function())>{
   'panel': (
     1420,
     () => [
-      framed('用量', usagePanel, data: usageData, icon: 'chart', trailing: const _RefreshKey()),
+      framed('Usage', usagePanel, data: usageData, icon: 'chart', trailing: const _RefreshKey()),
       framed('报表', choiceView, data: {'range': '30d'}, icon: 'chart'),
       framed('日历', textView, icon: 'calendar'),
     ],

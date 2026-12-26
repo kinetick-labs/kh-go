@@ -121,7 +121,7 @@ Future<bool> _tryRename(WidgetTester tester, String parameter, String next) asyn
   await tester.pumpAndSettle();
   if (find.byType(TextField).evaluate().isEmpty) return false;
   await tester.enterText(find.byType(TextField), next);
-  await tester.tap(find.widgetWithText(FilledButton, '保存'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Save'));
   await tester.pumpAndSettle();
   return true;
 }
@@ -218,8 +218,8 @@ void main() {
     native.current = _skill('query', label: '分类', field: 'category');
     restore.complete(native.current);
     await settlePhone(tester);
-    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, '分类');
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    expect(containerOf(tester).read(phoneSkillDetailProvider(_name)).value!.script!.parameters.first.label, 'Category');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
     expect(native.renames, [_request('query', 'term')]);
     expect(find.textContaining('这次修改没有覆盖它'), findsOneWidget);
@@ -324,7 +324,7 @@ void main() {
     await pumpPhone(tester, const PhoneSkillScriptPage(name: _name), native: native);
     await tester.tap(find.text('〔query〕'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(native.renames, isEmpty);
 
@@ -367,11 +367,11 @@ void main() {
       expect(await _tryRename(tester, 'query', 'desired'), isFalse);
       expect(find.text('〔query〕'), findsNothing);
       expect(find.text('〔scope〕'), findsNothing);
-      expect(find.text('重试'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
 
       native.detailReply = null;
       native.listReply = null;
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text('Retry'));
       await settlePhone(tester);
       expect(find.text('〔tmp〕'), findsOneWidget);
       native.renameReply = Future.value(_unavailable);

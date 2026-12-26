@@ -17,7 +17,7 @@ void main() {
     expect(previews, {'<p>她<em>笑</em>了。</p>'});
     const card = '$open</style><body>状态</body></html>\n```';
     expect(draft('$card\n\n再见。'), '<p>她<em>笑</em>了。</p>\n<p>再见。</p>');
-    expect(tavernStoryHtml(card), contains('状态'));
+    expect(tavernStoryHtml(card), contains('State'));
   });
 
   test('the stream row leaves the reading position alone and is released on cancel (under Node)', () async {

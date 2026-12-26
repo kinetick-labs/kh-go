@@ -722,7 +722,7 @@ void main() {
 
       expect(bridge.beforeSendCalls.last.scope, const DshGoScope(sessionId: 'ext:claude:s11', backend: 'claude'));
       expect(find.textContaining('Secret detected'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      await tester.tap(find.text('Cancel'));
       await pumpFrames(tester, 4);
       expect(chat.sentMessages, isEmpty);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'token=secret');
@@ -737,7 +737,7 @@ void main() {
       tester.widget<Composer>(find.byType(Composer)).onSend();
       await pumpFrames(tester, 4);
       expect(find.text('token=[REDACTED]'), findsOneWidget);
-      await tester.tap(find.text('采用修改并发送'));
+      await tester.tap(find.text('Use changes and send'));
       await pumpFrames(tester, 4);
       expect(chat.sentMessages, hasLength(1));
       expect(chat.sentMessages.single.text, 'token=[REDACTED]');

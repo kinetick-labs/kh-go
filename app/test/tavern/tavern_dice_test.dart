@@ -22,8 +22,8 @@ Widget _app(Widget home, {bool reduced = false}) => ProviderScope(
   ],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) =>
         reduced ? MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!) : child!,
@@ -83,8 +83,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: TavernChatPage(chatId: chat),
         ),
@@ -128,7 +128,7 @@ void main() {
     await tester.pump();
     final expected = const TavernDice().roll(math.Random(7));
     expect(tester.widget<RollingCount>(find.byKey(const ValueKey('tavern-dice-total'))).text, '${expected.total}');
-    expect(find.text('再掷一次'), findsOneWidget);
-    expect(find.text('放进输入框'), findsOneWidget);
+    expect(find.text('Roll again'), findsOneWidget);
+    expect(find.text('Put it in the box'), findsOneWidget);
   });
 }

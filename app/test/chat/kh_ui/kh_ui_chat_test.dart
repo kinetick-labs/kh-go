@@ -63,7 +63,7 @@ void main() {
       }
       return null;
     });
-    await tester.tap(find.byTooltip('复制'));
+    await tester.tap(find.byTooltip('Copy'));
     await pumpFrames(tester);
     expect(copied.single, contains('两个方案的月供差不多'));
     expect(copied.single, isNot(contains('"type"')));
@@ -105,10 +105,10 @@ void main() {
     // 只填字、不选预设也能发。
     await tester.enterText(field, '先算一次总利息');
     await pumpFrames(tester, 2);
-    await tester.tap(find.descendant(of: find.byType(DshUiCard), matching: find.text('发送')));
+    await tester.tap(find.descendant(of: find.byType(DshUiCard), matching: find.text('Send')));
     await pumpFrames(tester, 4);
     final sent = harness.controllers['s1']!.sent.single;
     expect(sent, contains('[dsh-ui reply] 选一个方案'));
-    expect(sent, contains('其他：先算一次总利息'));
+    expect(sent, contains('Other: 先算一次总利息'));
   });
 }

@@ -81,8 +81,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -97,15 +97,15 @@ void main() {
   testWidgets('a recorded turn shows its parts, sources, lorebook hits and what was left out', (tester) async {
     await _open(tester, _Recorded(), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
 
-    expect(find.text('约 128 tokens'), findsOneWidget);
-    expect(find.text('输入 131（缓存 96）· 输出 54'), findsOneWidget);
-    expect(find.text('发出去的 2 段'), findsOneWidget);
+    expect(find.text('about 128 tokens'), findsOneWidget);
+    expect(find.text('In 131 (cached 96) · out 54'), findsOneWidget);
+    expect(find.text('2 parts sent'), findsOneWidget);
     expect(find.text('预设 · Main Prompt'), findsOneWidget);
     expect(find.text('对话 · 阿遥'), findsOneWidget);
-    expect(find.text('世界书命中 1 条'), findsOneWidget);
-    expect(find.textContaining('关键词「雨」'), findsOneWidget);
-    expect(find.text('没发出去的 1 段'), findsOneWidget);
-    expect(find.text('关着'), findsOneWidget);
+    expect(find.text('1 lorebook entry matched'), findsOneWidget);
+    expect(find.textContaining('key “雨”'), findsOneWidget);
+    expect(find.text('1 part left out'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
 
     // Folded, a part shows one line; a tap opens the whole text.
     expect(find.byType(SelectableText), findsNothing);
@@ -124,7 +124,7 @@ void main() {
     );
     final cost = find.byKey(const ValueKey('tavern-inspect-cost'));
     expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0065')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('按 DeepSeek 官方价，高峰时段')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('At DeepSeek\'s list prices, peak hours')), findsOneWidget);
   });
 
   testWidgets('off peak it is half', (tester) async {
@@ -136,16 +136,16 @@ void main() {
       const TavernInspectorPage(chatId: 'c', nodeId: 'r1'),
     );
     expect(find.descendant(of: cost, matching: find.text('约\u00a0US\$0.0032')), findsOneWidget);
-    expect(find.descendant(of: cost, matching: find.text('按 DeepSeek 官方价，低谷时段（半价）')), findsOneWidget);
+    expect(find.descendant(of: cost, matching: find.text('At DeepSeek\'s list prices, off-peak (half price)')), findsOneWidget);
   });
 
   testWidgets('long usage numbers sit under the title, which stays on one line', (tester) async {
     const big = TavernUsage(promptTokens: 1234567, cacheHitTokens: 987654, completionTokens: 12345);
     await _open(tester, _Recorded(usage: big), const TavernInspectorPage(chatId: 'c', nodeId: 'r1'));
     final row = find.byKey(const ValueKey('tavern-inspect-usage'));
-    expect(find.descendant(of: row, matching: find.text('输入 1234567（缓存 987654）· 输出 12345')), findsOneWidget);
-    final title = tester.getSize(find.descendant(of: row, matching: find.text('模型报告的用量'))).height;
-    expect(title, tester.getSize(find.text('类型')).height);
+    expect(find.descendant(of: row, matching: find.text('In 1234567 (cached 987654) · out 12345')), findsOneWidget);
+    final title = tester.getSize(find.descendant(of: row, matching: find.text('Usage the model reported'))).height;
+    expect(title, tester.getSize(find.text('Kind')).height);
   });
 
   testWidgets('usage with no model named: no cost row', (tester) async {

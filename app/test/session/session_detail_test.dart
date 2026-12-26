@@ -136,21 +136,21 @@ void main() {
       await pumpFrames(tester, 8);
       expect(find.byType(SessionDetailPage), findsOneWidget);
       // The hero: rounds and the figures.
-      expect(find.text('共 2 轮 · 进行中'), findsOneWidget);
-      expect(find.text('改动文件'), findsOneWidget);
+      expect(find.text('2 turns · In progress'), findsOneWidget);
+      expect(find.text('Files changed'), findsOneWidget);
       // No subagent was ever called: no such tab.
-      expect(find.text('子代理'), findsNothing);
+      expect(find.text('Subagent'), findsNothing);
       // Newest turn first and open; the older one is collapsed.
-      expect(find.text('第 2 轮'), findsOneWidget);
+      expect(find.text('Round 2'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('第 1 轮'),
+        find.text('Round 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
-      expect(find.text('第 1 轮'), findsOneWidget);
-      expect(find.text('进行中'), findsOneWidget);
+      expect(find.text('Round 1'), findsOneWidget);
+      expect(find.text('working'), findsOneWidget);
 
-      await tester.tap(find.text('进度'));
+      await tester.tap(find.text('Progress'));
       await pumpFrames(tester, 8);
       expect(find.text('跑一遍测试确认'), findsOneWidget);
       expect(find.text('4/5'), findsOneWidget);
@@ -159,7 +159,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       tester.semantics.tap(find.semantics.byLabel('轨迹'));
       await pumpFrames(tester, 8);
-      expect(find.text('第 2 轮'), findsOneWidget);
+      expect(find.text('Round 2'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -176,12 +176,12 @@ void main() {
       await tester.tap(find.text('修复登录重复提交'));
       await pumpFrames(tester, 8);
       await tester.scrollUntilVisible(
-        find.text('第 1 轮'),
+        find.text('Round 1'),
         200,
         scrollable: find.descendant(of: find.byType(TrajectoryTab), matching: find.byType(Scrollable)).first,
       );
 
-      await tester.tap(find.text('第 1 轮'));
+      await tester.tap(find.text('Round 1'));
       await pumpFrames(tester, 10);
 
       expect(find.byType(SessionDetailPage), findsNothing);
@@ -191,7 +191,7 @@ void main() {
 
     testWidgets('a turn card\'s chevron strip opens its steps instead', (tester) async {
       await _pumpPage(tester, finished: true);
-      final collapsed = find.text('第 1 轮');
+      final collapsed = find.text('Round 1');
       await tester.scrollUntilVisible(
         collapsed,
         200,
@@ -223,11 +223,11 @@ void main() {
         ),
       );
       await pumpFrames(tester, 6);
-      expect(find.text('后台'), findsNothing);
+      expect(find.text('Jobs'), findsNothing);
       jobs.add([const JobInfo(id: 'j1', kind: 'bash', label: 'npm run dev', status: 'running')]);
       await pumpFrames(tester, 6);
-      expect(find.text('后台任务'), findsOneWidget, reason: 'the head counts the running job');
-      await tester.tap(find.text('后台'));
+      expect(find.text('Background jobs'), findsOneWidget, reason: 'the head counts the running job');
+      await tester.tap(find.text('Jobs'));
       await pumpFrames(tester, 8);
       expect(find.byType(JobsTab), findsOneWidget);
       expect(find.text('npm run dev'), findsOneWidget);
@@ -244,18 +244,18 @@ void main() {
         ),
       );
       await pumpFrames(tester, 6);
-      expect(find.text('后台'), findsNothing);
+      expect(find.text('Jobs'), findsNothing);
       expect(find.byType(TrajectoryTab), findsOneWidget);
     });
 
     testWidgets('changes: one row per file across turns → change page', (tester) async {
       await _pumpPage(tester, tab: SessionTab.changes);
-      expect(find.text('改动了 3 个文件'), findsOneWidget);
-      expect(find.textContaining('第 2 轮'), findsOneWidget);
+      expect(find.text('Changed 3 files'), findsOneWidget);
+      expect(find.textContaining('Round 2'), findsOneWidget);
       await tester.tap(find.text('README.md'));
       await pumpFrames(tester, 8);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
-      expect(find.text('对话改动'), findsOneWidget);
+      expect(find.text('Chat changes'), findsOneWidget);
     });
 
     testWidgets('files: browse into a folder, preview a file', (tester) async {
@@ -265,7 +265,7 @@ void main() {
       await pumpFrames(tester, 4);
       expect(_files.requested, ['', 'app']);
       expect(find.text('lib'), findsOneWidget);
-      await tester.tap(find.text('工作区'));
+      await tester.tap(find.text('Workspace'));
       await pumpFrames(tester, 4);
       await tester.tap(find.text('README.md'));
       await pumpFrames(tester, 8);

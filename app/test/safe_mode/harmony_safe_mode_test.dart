@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../chat/support/harness.dart';
 import 'support.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 
 RuntimeFailure _unclean({bool safeMode = false}) =>
     RuntimeFailure(kind: FailureKind.killed, at: failedAt, exitCode: 0, safeMode: safeMode, causeUnknown: true);
@@ -78,7 +78,7 @@ void main() {
       expect(repairPrompt(status), contains('kh-app-plugins'));
       final harmony = repairPrompt(status, harmony: true);
       expect(harmony, isNot(contains('kh-app-plugins')));
-      expect(harmony, isNot(contains('「安全模式」说明')));
+      expect(harmony, isNot(contains('“安全模式”: 说明')));
       expect(harmony, contains(_zh.stateSafeManualEntry));
     });
   });

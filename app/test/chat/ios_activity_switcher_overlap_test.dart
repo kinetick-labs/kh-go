@@ -42,9 +42,9 @@ void main() {
     }
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.text('思考中'), findsOneWidget);
-    expect(find.text('写回复中'), findsNothing);
-    expect(find.text('正在停止'), findsNothing);
+    expect(find.text('Thinking'), findsOneWidget);
+    expect(find.text('Writing reply'), findsNothing);
+    expect(find.text('Stopping'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump();

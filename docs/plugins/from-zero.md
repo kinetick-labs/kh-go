@@ -264,7 +264,7 @@ node "$DSHGO_DEV_ROOT/sdk/plugin-kit/bin/preview.mjs" card.json \
   --theme both --lang en --flutter /absolute/path/to/flutter/bin/flutter
 ```
 
-输出目录必须是新目录。查看 `light.png`、`dark.png` 和对应的 JSON 诊断，再换一个新目录用 `--scale 1.3 --lang zh` 跑一次。图片只包含第一屏，`remainingScrollExtent` 大于零表示下面还有内容；预览不连接主机，也不执行按钮动作。
+输出目录必须是新目录。查看 `light.png`、`dark.png` 和对应的 JSON 诊断，再换一个新目录用 `--scale 1.3 --lang en` 跑一次。图片只包含第一屏，`remainingScrollExtent` 大于零表示下面还有内容；预览不连接主机，也不执行按钮动作。
 
 ## 4. 安装到你实际使用的主机
 

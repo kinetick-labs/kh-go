@@ -122,7 +122,7 @@ void main() {
     );
     await pumpFrames(tester);
 
-    await tester.tap(find.byTooltip('拉一个群'));
+    await tester.tap(find.byTooltip('New room'));
     await pumpFrames(tester);
     await tester.enterText(find.byType(TextField).last, '一起检查权限系统');
     await pumpFrames(tester);
@@ -132,11 +132,11 @@ void main() {
     final codexBadge = find.byKey(const ValueKey('new-room-mode-pc/codex'));
     expect(claudeBadge, findsOneWidget);
     expect(codexBadge, findsOneWidget);
-    expect(find.descendant(of: claudeBadge, matching: find.text('自动编辑')), findsOneWidget);
-    expect(find.descendant(of: codexBadge, matching: find.text('只读')), findsOneWidget);
+    expect(find.descendant(of: claudeBadge, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: codexBadge, matching: find.text('Read only')), findsOneWidget);
 
     // Switch to "各想各的" (each mode): per-agent badges remain visible and interactive!
-    await tester.tap(find.text('各想各的'));
+    await tester.tap(find.text('Each alone'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('new-room-modes')), findsOneWidget);
 
@@ -151,24 +151,24 @@ void main() {
 
     final dshBadge = find.byKey(const ValueKey('new-room-mode-phone/dsh'));
     expect(dshBadge, findsOneWidget);
-    expect(find.descendant(of: dshBadge, matching: find.text('每次询问')), findsOneWidget);
+    expect(find.descendant(of: dshBadge, matching: find.text('Ask')), findsOneWidget);
 
     // Escalate ONLY Codex to full-access (requires fullAccess risk confirmation).
     await tester.ensureVisible(codexBadge);
     await tester.tap(codexBadge);
     await pumpFrames(tester);
-    await tester.tap(find.text('完全访问'));
+    await tester.tap(find.text('Full access'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('risk-confirm')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
     await pumpFrames(tester);
 
-    expect(find.descendant(of: codexBadge, matching: find.text('全部放行')), findsOneWidget);
-    expect(find.descendant(of: claudeBadge, matching: find.text('自动编辑')), findsOneWidget);
-    expect(find.descendant(of: dshBadge, matching: find.text('每次询问')), findsOneWidget);
+    expect(find.descendant(of: codexBadge, matching: find.text('Bypass')), findsOneWidget);
+    expect(find.descendant(of: claudeBadge, matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: dshBadge, matching: find.text('Ask')), findsOneWidget);
 
-    await tester.ensureVisible(find.text('开始'));
-    await tester.tap(find.text('开始'));
+    await tester.ensureVisible(find.text('Started '));
+    await tester.tap(find.text('Started '));
     await pumpFrames(tester);
 
     expect(watch.opened, hasLength(1));
@@ -231,26 +231,26 @@ void main() {
 
     // Member rows show their live permission badges.
     expect(find.descendant(of: find.byType(RoomSide), matching: find.byType(HiveModeBadge)), findsNWidgets(3));
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('自动编辑')), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('全部放行')), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('每次询问')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Auto')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Bypass')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Ask')), findsOneWidget);
 
     // Failure case: setSeatMode error stays inline inside showHiveSeatModeSheet.
     watch.seatModeError = const DshRemoteException('failed', 'seat offline');
-    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('自动编辑')));
+    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('Auto')));
     await pumpFrames(tester);
-    expect(find.text('Claude 的权限'), findsOneWidget);
-    await tester.tap(find.text('计划模式'));
+    expect(find.text('Claude permissions'), findsOneWidget);
+    await tester.tap(find.text('Plan mode'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('hive-seat-mode-error')), findsOneWidget);
     expect(find.text('seat offline'), findsOneWidget);
 
     // Success case: calls setHiveSeatMode and auto-closes while staying on RoomPage.
     watch.seatModeError = null;
-    await tester.tap(find.text('计划模式'));
+    await tester.tap(find.text('Plan mode'));
     await pumpFrames(tester);
     expect(watch.seatModes, [('r1', 'claude', 'plan')]);
-    expect(find.text('Claude 的权限'), findsNothing);
+    expect(find.text('Claude permissions'), findsNothing);
     expect(find.byType(RoomPage), findsOneWidget);
   });
 
@@ -282,8 +282,8 @@ void main() {
     );
     await tester.tap(find.text('open-generic'));
     await pumpFrames(tester);
-    expect(find.text('默认'), findsOneWidget);
-    expect(find.text('跳过权限'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
+    expect(find.text('Bypass permissions'), findsOneWidget);
   });
 
   testWidgets('HivePanel shows live HiveModeBadge and opens seat mode sheet in place', (tester) async {
@@ -332,10 +332,10 @@ void main() {
     await pumpFrames(tester);
     final panelBadge = find.descendant(of: find.byType(HivePanel), matching: find.byType(HiveModeBadge));
     expect(panelBadge, findsOneWidget);
-    expect(find.descendant(of: panelBadge, matching: find.text('全部放行')), findsOneWidget);
+    expect(find.descendant(of: panelBadge, matching: find.text('Bypass')), findsOneWidget);
     await tester.tap(panelBadge);
     await pumpFrames(tester);
-    expect(find.text('Codex 的权限'), findsOneWidget);
+    expect(find.text('Codex permissions'), findsOneWidget);
     expect(find.byKey(const ValueKey('hive-seat-mode-synthetic-note')), findsOneWidget);
   });
 
@@ -431,11 +431,11 @@ void main() {
     await pumpFrames(tester);
 
     // 1) Preserves real narrow backend rule label instead of overwriting with "总是允许".
-    expect(find.text('允许此类 · git status'), findsOneWidget);
-    expect(find.text('总是允许'), findsNothing);
+    expect(find.text('Allow similar · git status'), findsOneWidget);
+    expect(find.text('Always allow'), findsNothing);
 
     // 2) Batch header counts ONLY permission asks (2), ignoring the question ask.
-    expect(find.text('全部允许本次 (2)'), findsOneWidget);
+    expect(find.text('Allow all once (2)'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('hive-asks-approve-all')));
     await pumpFrames(tester);
     expect(watch.answered, [
@@ -449,7 +449,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('hive-asks-toggle-more')));
     await pumpFrames(tester);
     expect(find.text('发布渠道？'), findsOneWidget);
-    expect(find.text('收起'), findsOneWidget);
+    expect(find.text('Collapse'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('hive-asks-toggle-more')));
     await pumpFrames(tester);
     expect(find.text('发布渠道？'), findsNothing);
@@ -463,7 +463,7 @@ void main() {
     expect(watch.answered, [('claude/1', 'p1', 'deny', '先别运行这条')]);
 
     // 5) One-tap "本房间放行 Claude" confirms and calls setSeatMode with bypassPermissions.
-    await tester.tap(find.text('本房间放行 Claude'));
+    await tester.tap(find.text('Allow Claude in room'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('risk-confirm')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
@@ -560,9 +560,9 @@ void main() {
     await tester.tap(find.byType(HiveDial));
     await pumpFrames(tester);
     expect(find.byType(RoomMemberRow), findsNWidgets(2));
-    expect(find.text('全部放行'), findsOneWidget);
-    expect(find.text('只读'), findsOneWidget);
-    expect(find.text('每次询问'), findsNothing);
+    expect(find.text('Bypass'), findsOneWidget);
+    expect(find.text('Read only'), findsOneWidget);
+    expect(find.text('Ask'), findsNothing);
     Navigator.of(tester.element(find.byType(RoomMemberRow).first)).pop();
     await pumpFrames(tester);
 
@@ -570,19 +570,19 @@ void main() {
     await tester.tap(find.text('待唤醒房间'));
     await pumpFrames(tester);
     expect(find.byType(RoomSide), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('全部放行')), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('只读')), findsOneWidget);
-    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('每次询问')), findsNothing);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Bypass')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Read only')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoomSide), matching: find.text('Ask')), findsNothing);
 
     // Opening Codex's sheet does NOT inherit r-other's syntheticBypass note.
-    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('只读')));
+    await tester.tap(find.descendant(of: find.byType(RoomSide), matching: find.text('Read only')));
     await pumpFrames(tester);
-    expect(find.text('Codex 的权限'), findsOneWidget);
+    expect(find.text('Codex permissions'), findsOneWidget);
     expect(find.byKey(const ValueKey('hive-seat-mode-synthetic-note')), findsNothing);
     // Tapping the current mode pops cleanly without issuing a redundant RPC.
-    await tester.tap(find.text('只读').last);
+    await tester.tap(find.text('Read only').last);
     await pumpFrames(tester);
-    expect(find.text('Codex 的权限'), findsNothing);
+    expect(find.text('Codex permissions'), findsNothing);
     expect(watch.seatModes, isEmpty);
   });
 
@@ -645,7 +645,7 @@ void main() {
       ),
     );
     await pumpFrames(tester);
-    expect(find.descendant(of: find.byType(HivePanel), matching: find.text('全部放行')), findsOneWidget);
-    expect(find.descendant(of: find.byType(HivePanel), matching: find.text('每次询问')), findsNothing);
+    expect(find.descendant(of: find.byType(HivePanel), matching: find.text('Bypass')), findsOneWidget);
+    expect(find.descendant(of: find.byType(HivePanel), matching: find.text('Ask')), findsNothing);
   });
 }

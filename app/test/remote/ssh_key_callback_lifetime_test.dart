@@ -156,7 +156,7 @@ void main() {
       await rig.tap(tester, '粘贴');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('粘贴弹窗还没关好，请先完成或取消再试'), findsOneWidget);
+      expect(find.text('The paste prompt is still closing. Finish or cancel it, then retry.'), findsOneWidget);
       await tester.pumpAndSettle(const Duration(seconds: 3));
     });
 
@@ -213,7 +213,7 @@ void main() {
     await rig.leave(tester);
     rig.picker.result.complete(_syntheticKey);
     await tester.pumpAndSettle();
-    expect(find.textContaining('已导入'), findsNothing);
+    expect(find.textContaining('Imported'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

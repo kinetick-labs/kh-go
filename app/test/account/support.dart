@@ -257,8 +257,8 @@ Widget accountApp({
       theme: withTestFonts(buildLightTheme()),
       darkTheme: withTestFonts(buildDarkTheme()),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: freezeAnimations
           ? (context, child) =>

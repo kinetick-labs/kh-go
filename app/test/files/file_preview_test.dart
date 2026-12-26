@@ -56,7 +56,7 @@ void main() {
     await _scrollToEnd(tester);
     expect(_count(ws, 'read big.log'), 3);
     expect(_text('line 1200'), findsWidgets);
-    expect(find.textContaining('只显示前'), findsNothing);
+    expect(find.textContaining('Showing the first'), findsNothing);
   });
 
   testWidgets('very long text stops at the cap', (tester) async {
@@ -67,7 +67,7 @@ void main() {
     expect(_text('line $previewMaxLines'), findsWidgets);
     expect(_text('line ${previewMaxLines + 1}'), findsNothing);
     expect(find.text('文件较大，只显示前 $previewMaxLines 行'), findsOneWidget);
-    expect(find.text('用其他应用打开'), findsOneWidget);
+    expect(find.text('Open in another app'), findsOneWidget);
   });
 
   testWidgets('Markdown: front matter as fields, then the document', (tester) async {
@@ -93,7 +93,7 @@ void main() {
     final ws = await _open(tester, 'out/sales.csv');
     expect(ws.calls, contains('readBytes out/sales.csv'));
     expect(find.byType(SheetTable), findsOneWidget);
-    for (final cell in ['地区', '一月', '华东', '132', '华南']) {
+    for (final cell in ['地区', 'January', '华东', '132', '华南']) {
       expect(find.text(cell), findsOneWidget, reason: cell);
     }
     // Row numbers: the header is row 1.
@@ -139,10 +139,10 @@ void main() {
       await pumpFrames(tester, 2);
     }
     expect(find.byType(SheetTable), findsOneWidget);
-    expect(find.text('一月'), findsOneWidget);
-    expect(find.text('二月'), findsOneWidget);
+    expect(find.text('January'), findsOneWidget);
+    expect(find.text('February'), findsOneWidget);
     expect(find.text('12345'), findsOneWidget);
-    await tester.tap(find.text('二月'));
+    await tester.tap(find.text('February'));
     await pumpFrames(tester, 4);
     expect(find.text('30.5'), findsOneWidget);
   });
@@ -151,25 +151,25 @@ void main() {
     final ws = sampleWorkspace()..write('min.js', 'x' * 4000);
     ws.failures['read min.js'] = const DshRemoteException('workspace-file/too-large', 'page over 2 MiB');
     await _open(tester, 'min.js', workspace: ws);
-    expect(find.text('文件较大'), findsOneWidget);
+    expect(find.text('Large file'), findsOneWidget);
     expect(find.textContaining('3.9 KB'), findsOneWidget);
-    expect(find.text('用其他应用打开'), findsOneWidget);
+    expect(find.text('Open in another app'), findsOneWidget);
   });
 
   testWidgets('binary content says it cannot be previewed', (tester) async {
     final ws = sampleWorkspace()..write('data.bin', 'a\u0000b');
     await _open(tester, 'data.bin', workspace: ws);
-    expect(find.text('无法预览'), findsOneWidget);
-    expect(find.text('不是文本文件'), findsOneWidget);
+    expect(find.text('Can’t preview'), findsOneWidget);
+    expect(find.text('Not a text file'), findsOneWidget);
   });
 
   testWidgets('known binary types go straight to another app', (tester) async {
     final ws = sampleWorkspace()..write('bundle.rar', 'Rar!');
     await _open(tester, 'bundle.rar', workspace: ws);
     expect(ws.calls, isNot(contains('read bundle.rar')));
-    expect(find.text('无法预览'), findsOneWidget);
+    expect(find.text('Can’t preview'), findsOneWidget);
     expect(find.text('压缩包 · RAR'), findsOneWidget);
-    expect(find.text('用其他应用打开'), findsOneWidget);
+    expect(find.text('Open in another app'), findsOneWidget);
   });
 
   testWidgets('a ZIP lists what it holds from its directory alone', (tester) async {
@@ -180,7 +180,7 @@ void main() {
     final zip = Uint8List.fromList(ZipEncoder().encode(archive));
     final ws = sampleWorkspace()..write('bundle.zip', zip);
     await _open(tester, 'bundle.zip', workspace: ws);
-    expect(find.text('3 个文件 · 解压后 1.2 KB'), findsOneWidget);
+    expect(find.text('3 files · 1.2 KB unpacked'), findsOneWidget);
     // The top level: the folder (what is directly in it), then the file.
     expect(find.text('site'), findsOneWidget);
     expect(find.text('2 项'), findsOneWidget);
@@ -203,8 +203,8 @@ void main() {
   testWidgets('a file that only looks like a ZIP says so and offers another app', (tester) async {
     final ws = sampleWorkspace()..write('bundle.zip', 'PK');
     await _open(tester, 'bundle.zip', workspace: ws);
-    expect(find.text('读不出压缩包里的目录'), findsOneWidget);
-    expect(find.text('用其他应用打开'), findsOneWidget);
+    expect(find.text('Couldn’t read what’s in this archive'), findsOneWidget);
+    expect(find.text('Open in another app'), findsOneWidget);
   });
 
   testWidgets('follows the file: new content, deletion, reconnects', (tester) async {
@@ -224,7 +224,7 @@ void main() {
 
     ws.delete('notes 2.txt');
     await pumpFrames(tester, 6);
-    expect(find.text('文件已经不在了'), findsOneWidget);
+    expect(find.text('This file is no longer available'), findsOneWidget);
   });
 
   test('which preview a path gets', () {

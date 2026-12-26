@@ -6,12 +6,7 @@
 String? localizedHostText(Map<String, String?> text, {required String locale, String? fallback}) {
   final tag = locale.replaceAll('_', '-');
   final language = tag.split('-').first.toLowerCase();
-  final keys = <String>{
-    // gen-l10n names the current Chinese instance 'zh', whereas the app
-    // locale is zh_CN. Both must retain the same Simplified Chinese order.
-    if (tag != 'zh') tag,
-    if (language == 'zh') ...['zh-CN', 'zh-Hans', 'zh', 'en'] else ...[language, 'en', 'zh-CN', 'zh-Hans', 'zh'],
-  };
+  final keys = <String>{tag, language, 'en'};
   for (final key in keys) {
     final value = text[key]?.trim();
     if (value != null && value.isNotEmpty) return value;

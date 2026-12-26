@@ -15,7 +15,7 @@ void main() {
     test('pnpm-missing differs for the phone and remote hosts', () {
       final result = _result(installResult(application: 'failed', kind: 'pnpm-missing'));
       expect(describeOperationFailure(result, isLocal: true).message, '这台手机缺少 pnpm');
-      expect(describeOperationFailure(result, isLocal: false).message, '这台主机缺少 pnpm');
+      expect(describeOperationFailure(result, isLocal: false).message, 'pnpm is missing on this host');
       expect(describeOperationFailure(result, isLocal: false).detail, contains('npm install -g pnpm'));
       expect(describeOperationFailure(result, isLocal: true).kind, PluginFailureKind.pnpmMissing);
     });
@@ -73,7 +73,7 @@ void main() {
         now: now,
       );
       expect(fresh.kind, PluginFailureKind.tooNew);
-      expect(fresh.message, contains('24 小时'));
+      expect(fresh.message, contains('24  h'));
       final stale = of(
         installResult(application: 'failed', kind: 'no-matching-version'),
         published: now.subtract(const Duration(days: 3)),
@@ -112,7 +112,7 @@ void main() {
         ),
       );
       expect(unknown.kind, PluginFailureKind.unknown);
-      expect(unknown.message, '没能完成，再试一次');
+      expect(unknown.message, 'Something went wrong. Try again.');
       expect(unknown.detail, contains('more'));
     });
 

@@ -142,7 +142,7 @@ void main() {
         child: DshUiPlotView(node: single),
       ),
     );
-    final key = find.bySemanticsLabel('全屏查看');
+    final key = find.bySemanticsLabel('View full screen');
     expect(key, findsOneWidget);
     final size = tester.getSize(key);
     expect(size.width, greaterThanOrEqualTo(44));
@@ -168,13 +168,13 @@ void main() {
   testWidgets('small content gets no key', (tester) async {
     final small = table(3, 4);
     await pumpPage(tester, DshUiExpandable(node: small, child: const SizedBox(height: 100)));
-    expect(find.bySemanticsLabel('全屏查看'), findsNothing);
+    expect(find.bySemanticsLabel('View full screen'), findsNothing);
   });
 
   testWidgets('the page closes with its close key and with system back', (tester) async {
     await openDirect(tester, parabola);
     expect(find.byType(DshUiPlotZoom), findsOneWidget);
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(DshUiPlotZoom), findsNothing);
 
@@ -450,7 +450,7 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('全屏查看'), findsNothing);
+    expect(find.bySemanticsLabel('View full screen'), findsNothing);
     final scroll = find.descendant(of: find.byType(DshUiTableBlock), matching: find.byType(Scrollable));
     final state = tester.state<ScrollableState>(scroll);
     await tester.dragFrom(tester.getCenter(scroll), const Offset(-120, 0));
@@ -460,7 +460,7 @@ void main() {
 
     node.value = wide(7);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('全屏查看'), findsOneWidget);
+    expect(find.bySemanticsLabel('View full screen'), findsOneWidget);
     expect(tester.state<ScrollableState>(scroll), same(state));
     expect(state.position.pixels, offset);
   });
@@ -495,7 +495,7 @@ void main() {
     await tester.pump();
     final viewport = tester.getRect(find.byType(DshUiFullscreenFill));
     expect(tester.getRect(view).bottom, lessThanOrEqualTo(viewport.bottom));
-    expect(tester.getRect(find.textContaining('五个月')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
+    expect(tester.getRect(find.textContaining('五 months')).bottom, lessThanOrEqualTo(viewport.bottom + 0.5));
 
     // Upright, normal text: it fills the page, nothing to scroll.
     tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -504,7 +504,7 @@ void main() {
     expect(pageScroll(tester).maxScrollExtent, 0);
     expect(
       tester.getRect(find.byType(DshUiFullscreenFill)).bottom,
-      closeTo(tester.getRect(find.textContaining('五个月')).bottom, 1),
+      closeTo(tester.getRect(find.textContaining('五 months')).bottom, 1),
     );
   });
 

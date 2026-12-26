@@ -20,7 +20,7 @@ Future<void> _open(WidgetTester tester, ValueChanged<PlusChoice?> onChoice) asyn
       ),
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await pumpFrames(tester);
 }
 
@@ -63,7 +63,7 @@ void main() {
     try {
       PlusChoice? choice;
       await _open(tester, (value) => choice = value);
-      await tester.tap(find.widgetWithText(PlusTile, '生成'));
+      await tester.tap(find.widgetWithText(PlusTile, 'Generate'));
       await pumpFrames(tester);
       expect(find.byType(PlusTile), findsNothing);
       expect(choice, isA<GenerateChoice>());

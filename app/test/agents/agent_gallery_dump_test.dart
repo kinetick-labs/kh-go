@@ -1217,8 +1217,8 @@ Widget _app(GlobalKey shot, Brightness brightness, List<Override> overrides, Wid
       theme: testTheme(Brightness.light),
       darkTheme: testTheme(Brightness.dark),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => MirroredSideInsets(child: child!),
       home: home,
@@ -1363,13 +1363,13 @@ void main() {
         '3-signin-agy-code',
         overrides: () => _overrides(backends: _backends(agyInstalled: true)),
         route: () => AgentSignInPage.route('acp:agy'),
-        act: (tester) async => tester.tap(find.text('登录').last),
+        act: (tester) async => tester.tap(find.text('Sign in to').last),
       );
       shot(
         '3-signin-codex-code',
         overrides: _overrides,
         route: () => AgentSignInPage.route('codex'),
-        act: (tester) async => tester.tap(find.text('登录').last),
+        act: (tester) async => tester.tap(find.text('Sign in to').last),
       );
 
       shot('3-signin-pi', overrides: _overrides, route: () => AgentSignInPage.route('acp:pi'));
@@ -1435,7 +1435,7 @@ void main() {
         '6-channel-models',
         overrides: _overrides,
         route: customChannel,
-        act: (tester) => tester.tap(find.text('选择')),
+        act: (tester) => tester.tap(find.text('Choose')),
       );
 
       // 5. A new chat
@@ -1539,7 +1539,7 @@ void main() {
         act: (tester) async {
           openAgentDetail(_chatContext(tester), pane: AgentConversationPanel.usage);
           await _settle(tester);
-          await tester.tap(find.text('看明细'));
+          await tester.tap(find.text('Details'));
         },
       );
       shot(
@@ -1572,7 +1572,7 @@ void main() {
         '7-goal',
         overrides: () => _overrides(chat: _sessionView([..._talkEvents(), _goal])),
         home: _agentChat,
-        act: (tester) async => tester.tap(find.text('目标').first),
+        act: (tester) async => tester.tap(find.text('Goal').first),
       );
       for (final pane in [
         AgentConversationPanel.progress,

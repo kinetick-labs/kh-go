@@ -116,10 +116,10 @@ void main() {
         agentPresetsProvider.overrideWith((ref) async => throw failure),
         permissionStateProvider.overrideWith((ref, id) async => throw failure),
       ]);
-      expect(find.text('当前引擎版本不支持'), findsOneWidget);
+      expect(find.text('Not supported by this engine version'), findsOneWidget);
       if (page is SchedulesPage || page is AgentPresetsPage) {
-        expect(find.byTooltip('在网页版打开'), findsNothing);
-        expect(find.byTooltip('新建'), findsOneWidget);
+        expect(find.byTooltip('Open in KH Go Web'), findsNothing);
+        expect(find.byTooltip('New'), findsOneWidget);
       }
       expect(find.textContaining('Exception'), findsNothing);
       expect(find.textContaining('gateway/'), findsNothing);
@@ -135,7 +135,7 @@ void main() {
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
       final selected = find.ancestor(
-        of: find.text(safe ? '工作区内修改' : '完全权限'),
+        of: find.text(safe ? 'Workspace write' : 'Full access'),
         matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.selected == true),
       );
       expect(selected, findsOneWidget);
@@ -164,13 +164,13 @@ void main() {
         localRuntimeProvider.overrideWith(() => _Runtime(false)),
         permissionStateProvider.overrideWith((ref, id) async => _permission),
       ]);
-      await tester.tap(find.text('工作区内修改'));
+      await tester.tap(find.text('Workspace write'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single['expectedRevision'], 2);
       final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
       expect(container.read(settingsProvider).autoApproveCommands, conflict);
       expect(find.byType(AlertDialog), findsNothing);
-      if (conflict) expect(find.text('刚在别处改过，已刷新'), findsOneWidget);
+      if (conflict) expect(find.text('Changed elsewhere. Refreshed.'), findsOneWidget);
     });
   }
 
@@ -184,10 +184,10 @@ void main() {
       localRuntimeProvider.overrideWith(() => _Runtime(false)),
       permissionStateProvider.overrideWith((ref, id) async => _permission),
     ]);
-    await tester.tap(find.text('完全权限'));
+    await tester.tap(find.text('Full access'));
     await tester.pumpAndSettle();
-    expect(find.text('开启完全权限？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '开启完全权限'));
+    expect(find.text('Turn on Full access?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Turn on Full access'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(PermissionPage)));
     expect(container.read(settingsProvider).autoApproveCommands, isTrue);
@@ -202,7 +202,7 @@ void main() {
       hostNameProvider.overrideWith((ref, host) => '电脑'),
     ]);
     expect(find.byType(QuietSpinner), findsOneWidget);
-    expect(find.text('正在连接「电脑」…'), findsOneWidget);
+    expect(find.text('Connecting to “电脑”…'), findsOneWidget);
   });
   testWidgets('remote failure has a working retry', (tester) async {
     final remote = _Remote(host);
@@ -220,9 +220,9 @@ void main() {
         ),
       ),
     ]);
-    expect(find.text('连不上「电脑」'), findsOneWidget);
+    expect(find.text('Can’t connect to “电脑”'), findsOneWidget);
     expect(find.text('网络不可用'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     expect(remote.retries, 1);
   });
   testWidgets('local idle only has a title and does not create native runtime', (tester) async {
@@ -231,7 +231,7 @@ void main() {
       activeHostProvider.overrideWith(() => _Host(HostRef.local)),
       localRuntimeProvider.overrideWith(() => throw StateError('must not watch native runtime')),
     ]);
-    expect(find.text('没能连上引擎'), findsOneWidget);
+    expect(find.text('Can’t reach the engine'), findsOneWidget);
     expect(find.byType(QuietSpinner), findsNothing);
     expect(find.text('引擎运行或连上远程主机后可用'), findsNothing);
   });

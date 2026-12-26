@@ -64,7 +64,7 @@ export interface Caps {
   protocol: number
   /** App version, "x.y.z". */
   app: string
-  /** BCP 47, e.g. "zh-CN". */
+  /** BCP 47, e.g. "en-US". */
   locale: string
   surfaces: readonly string[]
   components: readonly string[]

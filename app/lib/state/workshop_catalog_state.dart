@@ -26,7 +26,6 @@ const _allCategoryOrder = <String>[
   'other',
 ];
 
-final _zhCategoryL10n = lookupL10n(AppLocale.zhCN);
 final _enCategoryL10n = lookupL10n(AppLocale.en);
 
 /// Localized label for a controlled Workshop category ID.
@@ -137,7 +136,6 @@ class WorkshopCatalogState {
     if (metadata.category case final cat?) {
       if (cat.toLowerCase().contains(search)) return true;
       if (workshopCategoryLabelForL10n(appL10n, cat).toLowerCase().contains(search)) return true;
-      if (workshopCategoryLabelForL10n(_zhCategoryL10n, cat).toLowerCase().contains(search)) return true;
       if (workshopCategoryLabelForL10n(_enCategoryL10n, cat).toLowerCase().contains(search)) return true;
     }
     return false;

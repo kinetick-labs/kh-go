@@ -282,7 +282,7 @@ void main() {
       expect(inv.scope, const DshGoScope(sessionId: 's1', path: 'src/main.dart', backend: 'dsh'));
 
       // Non-.dart file hides the .dart-only action while keeping extensionless action.
-      await tester.tap(find.text('工作区'));
+      await tester.tap(find.text('Workspace'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('workspace-file-actions|README.txt')));
       await tester.pumpAndSettle();
@@ -513,8 +513,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // First-time diff consent dialog.
-      expect(find.text('允许'), findsOneWidget);
-      await tester.tap(find.text('允许'));
+      expect(find.text('Allow'), findsOneWidget);
+      await tester.tap(find.text('Allow'));
       await tester.pumpAndSettle();
 
       expect(bridge.invocations, hasLength(1));

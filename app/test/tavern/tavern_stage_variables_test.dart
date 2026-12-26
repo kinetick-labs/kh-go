@@ -184,8 +184,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, {Size size = const
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -195,7 +195,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, {Size size = const
 }
 
 Future<void> _stateTab(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
 }
 
@@ -216,7 +216,7 @@ Future<void> _change(WidgetTester tester, String key, String text) async {
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), text);
   await tester.pump();
-  await tester.tap(find.text('保存'));
+  await tester.tap(find.text('Save'));
   await tester.pumpAndSettle();
 }
 
@@ -242,10 +242,10 @@ void main() {
     );
     await _openState(tester, _ObservedState(snapshot));
     final labels = [
-      for (final title in ['好感', '地点', '重复'])
+      for (final title in ['好感', '地点', 'Repeat'])
         tester.widget<Text>(find.byKey(ValueKey('tavern-state-change-$title'))).data,
     ];
-    expect(labels, ['−0.5', '变了', '变了']);
+    expect(labels, ['−0.5', 'changed', 'changed']);
     expect(find.byKey(const ValueKey('tavern-state-change-地')), findsNothing);
     expect(snapshot.issuesReads, greaterThan(0));
     expect(snapshot.changesReads, snapshot.issuesReads);
@@ -271,7 +271,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('tavern-stage-variables')), findsOneWidget);
-    expect(find.text('变量'), findsOneWidget);
+    expect(find.text('Variables'), findsOneWidget);
     expect(find.descendant(of: _row('affection'), matching: find.text('5')), findsOneWidget);
     expect(find.descendant(of: _row('location'), matching: find.text('旅店')), findsOneWidget);
     expect(find.descendant(of: _row('stat_data'), matching: find.text('2 项')), findsOneWidget);
@@ -370,14 +370,14 @@ void main() {
         hidden: ['/秘密'],
       ),
     );
-    expect(find.text('变量'), findsNothing);
+    expect(find.text('Variables'), findsNothing);
     expect(tester.getTopLeft(_row('好感')).dy, lessThan(tester.getTopLeft(_row('地点')).dy)); // the card's order
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-state-change-好感'))).data, '+3');
-    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-state-change-地点'))).data, '变了');
+    expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-state-change-地点'))).data, 'changed');
     expect(find.byKey(const ValueKey('tavern-state-change-秘密')), findsNothing);
-    expect(find.descendant(of: _row('秘密'), matching: find.text('她是逃犯')), findsNothing);
-    expect(find.descendant(of: _row('秘密'), matching: find.text('剧透 · 点开看')), findsOneWidget);
-    await tester.tap(_row('秘密'));
+    expect(find.descendant(of: _row('Secret'), matching: find.text('她是逃犯')), findsNothing);
+    expect(find.descendant(of: _row('Secret'), matching: find.text('Spoiler · tap to see')), findsOneWidget);
+    await tester.tap(_row('Secret'));
     await tester.pumpAndSettle();
     expect(tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-variable-whole'))).data, '她是逃犯');
   });
@@ -398,20 +398,20 @@ void main() {
     await _change(tester, 'affection', '9');
     expect(tavern.edits.single, ('/affection', 9, at.nodeId));
     expect(find.descendant(of: _row('affection'), matching: find.text('9')), findsOneWidget);
-    expect(find.text('改好了'), findsOneWidget);
+    expect(find.text('Changed'), findsOneWidget);
 
     // Text stays text; JSON that does not read is not sent.
     await _change(tester, 'location', '地下室');
     expect(tavern.edits.last, ('/location', '地下室', at.nodeId));
     await _change(tester, 'affection', '九');
     expect(tavern.edits, hasLength(2));
-    expect(find.text('这不是有效的 JSON，没有改'), findsOneWidget);
+    expect(find.text('That is not valid JSON; nothing changed'), findsOneWidget);
   });
 
   testWidgets('a change the card refuses says why, and the value stays', (tester) async {
     await _openState(tester, _Saved({'affection': 5}, legacy: false, refuse: '好感只能由剧情改变'));
     await _change(tester, 'affection', '99');
-    expect(find.text('没改成：好感只能由剧情改变'), findsOneWidget);
+    expect(find.text('Not changed: 好感只能由剧情改变'), findsOneWidget);
     expect(find.descendant(of: _row('affection'), matching: find.text('5')), findsOneWidget);
   });
 

@@ -10,7 +10,7 @@ import '../support/quiet_performance.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   PerformanceChannel.create = QuietPerformanceChannel.new;
-  AppLanguageController.initial = AppLanguage.zh;
-  AppLocale.use(AppLocale.zhCN);
+  AppLanguageController.initial = AppLanguage.en;
+  AppLocale.use(AppLocale.en);
   await testMain();
 }

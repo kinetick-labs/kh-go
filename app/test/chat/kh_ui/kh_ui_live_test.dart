@@ -472,14 +472,14 @@ void main() {
     testWidgets('a form answers with what the card shows, then locks', (tester) async {
       final sent = <String>[];
       await pumpCard(tester, card(trip, sent: sent));
-      await tester.tap(find.text('紧凑'));
+      await tester.tap(find.text('Compact'));
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
       await tester.tap(find.text('生成行程'));
       await pumpFrames(tester, 20);
       expect(sent.single, '[dsh-ui reply] 旅行偏好\n提交：节奏=紧凑；天数=4 天；带小孩=否');
       expect(find.text('生成行程'), findsNothing);
-      expect(find.text('已提交'), findsOneWidget);
+      expect(find.text('Submitted'), findsOneWidget);
 
       // Read back from the transcript: still answered, inputs locked.
       await tester.pumpWidget(testApp(const Scaffold(body: SizedBox())));
@@ -491,7 +491,7 @@ void main() {
           message: 'a3',
         ),
       );
-      expect(find.text('已提交'), findsOneWidget);
+      expect(find.text('Submitted'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('stepper-up:view.children[1]')));
       await pumpFrames(tester);
       expect(find.text('3 天'), findsOneWidget);
@@ -526,7 +526,7 @@ void main() {
     testWidgets('while the turn runs a form waits', (tester) async {
       await pumpCard(tester, card(trip, state: DshUiState.running));
       expect(find.text('生成行程'), findsNothing);
-      expect(find.text('回复结束后可以提交'), findsOneWidget);
+      expect(find.text('Submit when the reply is complete'), findsOneWidget);
     });
 
     testWidgets('a quiz checks itself and can be tried again', (tester) async {
@@ -547,13 +547,13 @@ void main() {
       await pumpCard(tester, card(quiz, sent: sent));
       await tester.tap(find.text('3'));
       await pumpFrames(tester, 30);
-      expect(find.text('正确答案：2'), findsOneWidget);
+      expect(find.text('Answer: 2'), findsOneWidget);
       expect(find.text('一加一等于二。'), findsOneWidget);
-      await tester.tap(find.text('再试一次'));
+      await tester.tap(find.text('Try again'));
       await pumpFrames(tester, 30);
       await tester.tap(find.text('2'));
       await pumpFrames(tester, 30);
-      expect(find.text('答对了'), findsOneWidget);
+      expect(find.text('Correct'), findsOneWidget);
       expect(sent, isEmpty);
     });
   });

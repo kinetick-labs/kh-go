@@ -116,8 +116,8 @@ Future<void> _pump(WidgetTester tester, ThemePack? pack, Widget child, {List<Ove
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: _theme(pack),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: child is ChatScreen ? child : Scaffold(body: Center(child: child)),
       ),
@@ -380,7 +380,7 @@ void main() {
     expect((markdownTheme.h2!.fontWeight, markdownTheme.h2!.letterSpacing), (FontWeight.w800, 2));
     expect(markdownTheme.h2!.fontSize, closeTo(18 * 1.2, 0.001));
     final marker = tester.widget<DecoratedBox>(
-      find.ancestor(of: find.textContaining('标题', findRichText: true), matching: find.byType(DecoratedBox)).first,
+      find.ancestor(of: find.textContaining('Title', findRichText: true), matching: find.byType(DecoratedBox)).first,
     );
     expect(
       ((marker.decoration as BoxDecoration).border! as Border).left,
@@ -439,15 +439,15 @@ void main() {
     );
     expect(find.text('见字如面'), findsOneWidget);
     expect(find.text('落笔吧'), findsOneWidget);
-    expect(find.text('墨'), findsOneWidget);
+    expect(find.text('Ink'), findsOneWidget);
     expect(find.byType(WhaleTail), findsNothing);
     final theme = Theme.of(tester.element(find.byType(ChatEmptyState)));
-    final seal = find.ancestor(of: find.text('墨'), matching: find.byType(DecoratedBox)).first;
+    final seal = find.ancestor(of: find.text('Ink'), matching: find.byType(DecoratedBox)).first;
     final sealDecoration = tester.widget<DecoratedBox>(seal).decoration as ShapeDecoration;
     expect(sealDecoration.color, theme.colorScheme.primary);
     expect(sealDecoration.shape, isA<BeveledRectangleBorder>());
-    expect(tester.getSize(find.ancestor(of: find.text('墨'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
-    expect(find.ancestor(of: find.text('墨'), matching: find.byType(Transform)), findsWidgets);
+    expect(tester.getSize(find.ancestor(of: find.text('Ink'), matching: find.byType(SizedBox)).first).width, 56 * 1.5);
+    expect(find.ancestor(of: find.text('Ink'), matching: find.byType(Transform)), findsWidgets);
 
     // Greeting, subtitle, the chip's fill and the first card's badge share the line.
     final line = tester.getRect(find.text('见字如面')).left;

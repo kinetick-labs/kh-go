@@ -23,8 +23,8 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -44,7 +44,7 @@ Future<void> _settle(WidgetTester tester) async {
 void main() {
   testWidgets('with nothing written, the send key lets her speak next, no line of yours added', (tester) async {
     final (tavern, chat) = await _open(tester);
-    final key = find.bySemanticsLabel('让林晚接着说');
+    final key = find.bySemanticsLabel('Let 林晚 go on');
     expect(key, findsOneWidget);
 
     await tester.tap(key);
@@ -58,8 +58,8 @@ void main() {
     final (tavern, chat) = await _open(tester);
     await tester.enterText(find.byType(TextField), '外面怎么了？');
     await tester.pump();
-    expect(find.bySemanticsLabel('让林晚接着说'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('发送'));
+    expect(find.bySemanticsLabel('Let 林晚 go on'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Send'));
     await _settle(tester);
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
     expect(path.map((m) => m.role), [TavernRole.character, TavernRole.user, TavernRole.character]);

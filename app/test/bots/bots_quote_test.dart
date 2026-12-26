@@ -64,7 +64,7 @@ void main() {
       final word = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 6, extentOffset: 11)).single;
       await tester.longPressAt(paragraph.localToGlobal(word.toRect().center));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('引用'));
+      await tester.tap(find.text('Quote'));
       await tester.pumpAndSettle();
       expect(tester.widget<QuoteChip>(find.byType(QuoteChip)).quote, 'bravo');
 

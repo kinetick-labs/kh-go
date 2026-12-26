@@ -60,8 +60,8 @@ Future<void> _show(WidgetTester tester, Widget home) async {
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -106,7 +106,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('1 条回复用的模型不在价目表里，没算进费用'), findsOneWidget);
+    expect(find.text('1 reply used a model not on the price list and isn\'t in the cost'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(const ValueKey('tavern-usage-long')),
@@ -115,7 +115,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 条回复 · 回复 500')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-usage-short')), matching: find.text('1 replies · 500 out')),
       findsOneWidget,
     );
   });

@@ -50,7 +50,7 @@ void main() {
     await tester.tap(view);
     await tester.pumpAndSettle();
     expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == profile.agentsMd), findsOneWidget);
-    await tester.tap(find.byTooltip('关闭').last);
+    await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('share-view-skill:quick')));
     await tester.pumpAndSettle();

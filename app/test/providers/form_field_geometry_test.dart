@@ -70,7 +70,7 @@ void main() {
     aligned(tester, 'API Key', '已保存，留空则不修改');
     final before = left(tester, '已保存，留空则不修改');
     await tester.enterText(field('API Key'), 'OPENAI_API_KEY=sk-123');
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     aligned(tester, 'API Key', '只粘贴 Key 本身，不带变量名', prior: before);
     expect(tester.widget<TextField>(field('API Key')).decoration!.errorText, isNull);
@@ -96,8 +96,8 @@ void main() {
       activeConnectionProvider.overrideWithValue(AsyncData(fakeHost(client))),
     ]);
     aligned(tester, '标识', '小写字母、数字和连字符');
-    final before = left(tester, '小写字母、数字和连字符');
-    await tester.tap(find.text('开始创建'));
+    final before = left(tester, 'Lowercase letters, numbers, and hyphens');
+    await tester.tap(find.text('Start creating'));
     await tester.pumpAndSettle();
     final error = tester.widget<FormFieldBlock>(block('标识')).error;
     expect(error, isNotNull);
@@ -108,8 +108,8 @@ void main() {
   testWidgets('SSH 共用字段组件：提示和错误对齐标签', (tester) async {
     await pump(tester, const SshHostFormPage(), [secretStoreProvider.overrideWithValue(MemorySecretStore())]);
     aligned(tester, '启动命令', '用 nvm 安装的可以填完整路径');
-    final before = left(tester, '用 nvm 安装的可以填完整路径');
-    await tester.tap(find.text('保存'));
+    final before = left(tester, 'If installed with nvm, you can enter the full path');
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     aligned(tester, '主机', '填写主机地址（IP 或域名）', prior: before);
     expect(tester.takeException(), isNull);

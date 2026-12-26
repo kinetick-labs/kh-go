@@ -57,8 +57,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernHomePage(),
         ),
@@ -72,13 +72,13 @@ void main() {
 
     expect(tavern.inspected, '/downloads/deepseek_data.zip');
     // The longest is ticked from the start; one tap would bring it over.
-    expect(find.text('接回来（1）'), findsOneWidget);
-    expect(find.text('已经接回来了，点开继续'), findsOneWidget);
-    expect(find.text('没有标题的对话'), findsOneWidget);
+    expect(find.text('Bring over (1)'), findsOneWidget);
+    expect(find.text('Already here; tap to open'), findsOneWidget);
+    expect(find.text('Untitled chat'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-deepseek-short')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('接回来（2）'));
+    await tester.tap(find.text('Bring over (2)'));
     await tester.pumpAndSettle();
     expect(tavern.taken, ['long', 'short']);
   });

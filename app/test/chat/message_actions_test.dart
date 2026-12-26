@@ -261,7 +261,7 @@ void main() {
       // The turn has not ended yet: nothing to branch from.
       expect(chat().branchPointAfter(reply(18)), isNull);
       expect(await chat().branchAfter(reply(18)), isNull);
-      expect(state().error, contains('已完成'));
+      expect(state().error, contains('Completed'));
       expect(carrier.endpoints, isNot(contains('session/fork')));
 
       carrier.handlers['session/fork'] = (_) =>
@@ -278,30 +278,30 @@ void main() {
       final harness = ChatHarness(session: 's1', states: {'s1': _conversation()});
       await _pump(tester, harness);
       // Not branchable (the fake reports nothing): copy only.
-      expect(find.byTooltip('复制'), findsOneWidget);
-      expect(find.byTooltip('从这里分叉'), findsNothing);
+      expect(find.byTooltip('Copy'), findsOneWidget);
+      expect(find.byTooltip('Branch from here'), findsNothing);
 
       final chat = harness.controllers['s1']!;
       chat.branchPoints[2] = 7;
       chat.replyIds[2] = 'm2';
       chat.emit(_conversation());
       await pumpFrames(tester);
-      expect(find.byTooltip('从这里分叉'), findsOneWidget);
+      expect(find.byTooltip('Branch from here'), findsOneWidget);
       // A stored reply id no longer brings 👍 / 👎.
       expect(find.byTooltip('好的回答'), findsNothing);
       expect(find.byTooltip('有问题的回答'), findsNothing);
 
-      await tester.tap(find.byTooltip('复制'));
+      await tester.tap(find.byTooltip('Copy'));
       await pumpFrames(tester, 2);
       expect(platform.copied, ['是**超时重试**多发了一次请求。']);
 
-      await tester.tap(find.byTooltip('从这里分叉'));
+      await tester.tap(find.byTooltip('Branch from here'));
       await pumpFrames(tester);
       expect(chat.branched, [2]);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       expect(container.read(currentSessionProvider), 'fork-session');
-      expect(find.text('已在新对话中继续'), findsOneWidget);
-      await tester.tap(find.text('返回原对话'));
+      expect(find.text('Continued in a new chat'), findsOneWidget);
+      await tester.tap(find.text('Back to original chat'));
       await pumpFrames(tester);
       expect(container.read(currentSessionProvider), 's1');
     });
@@ -316,7 +316,7 @@ void main() {
         },
       );
       await _pump(tester, harness);
-      await tester.tap(find.byTooltip('复制'));
+      await tester.tap(find.byTooltip('Copy'));
       await pumpFrames(tester, 2);
       expect(platform.copied, [dshUiPlainText(reply)]);
       expect(platform.copied.single, isNot(contains('{')));
@@ -335,23 +335,23 @@ void main() {
       Future<void> menu() async {
         await tester.longPress(find.textContaining('多发了一次请求', findRichText: true).first);
         await pumpFrames(tester);
-        await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+        await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
         await pumpFrames(tester);
       }
 
       await menu();
-      for (final label in ['复制', '选择文字', '分享', '从这里分叉']) {
+      for (final label in ['Copy', 'Select text', 'Share', 'Branch from here']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
       }
-      await tester.tap(find.widgetWithText(SettingsTile, '复制'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Copy'));
       await pumpFrames(tester);
       expect(platform.copied, ['是**超时重试**多发了一次请求。']);
-      expect(find.text('已复制'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
 
       // 分享: the share panel at this reply (its 文字 sends what the old
       // menu item did).
       await menu();
-      await tester.tap(find.widgetWithText(SettingsTile, '分享'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Share'));
       await pumpFrames(tester);
       expect(find.byType(SharePanel), findsOneWidget);
       expect(tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>)).selected, ShareScope.reply);
@@ -360,9 +360,9 @@ void main() {
       await pumpFrames(tester);
 
       await menu();
-      await tester.tap(find.widgetWithText(SettingsTile, '选择文字'));
+      await tester.tap(find.widgetWithText(SettingsTile, 'Select text'));
       await pumpFrames(tester);
-      expect(find.text('全部复制'), findsOneWidget);
+      expect(find.text('Copy all'), findsOneWidget);
       final sheet = find.byWidgetPredicate((w) => w.runtimeType.toString() == '_SelectTextSheet');
       expect(find.descendant(of: sheet, matching: find.byType(SelectionArea)), findsOneWidget);
     });
@@ -377,7 +377,7 @@ void main() {
       await tester.enterText(find.byType(TextField), '原对话草稿');
       await tester.longPress(find.text('帮我看看测试为什么失败'));
       await pumpFrames(tester);
-      final edit = find.widgetWithText(TextSelectionToolbarTextButton, '编辑后重发').hitTestable();
+      final edit = find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend').hitTestable();
       expect(edit, findsOneWidget);
       await tester.tap(edit);
       await pumpFrames(tester);
@@ -388,7 +388,7 @@ void main() {
       expect(container.read(draftStoreProvider).drafts['s1']!.text, '原对话草稿');
       expect(_composerTexts(tester), contains('帮我看看测试为什么失败'));
       expect(harness.controllers['fork-session']!.sent, isEmpty);
-      expect(find.text('正在编辑，发送后保留为新版本'), findsOneWidget);
+      expect(find.text('Editing. Send to save a new version.'), findsOneWidget);
     });
 
     testWidgets('a failed fork stays put', (tester) async {
@@ -398,13 +398,13 @@ void main() {
       harness.controllers['s1']!.forkOutcome = null;
       await tester.longPress(find.text('帮我看看测试为什么失败'));
       await pumpFrames(tester);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      for (final label in ['复制', '选择文字', '编辑后重发']) {
+      for (final label in ['Copy', 'Select text', 'Edit and resend']) {
         expect(find.widgetWithText(SettingsTile, label), findsOneWidget);
       }
-      expect(find.widgetWithText(SettingsTile, '分享'), findsNothing);
-      await tester.tap(find.widgetWithText(SettingsTile, '编辑后重发'));
+      expect(find.widgetWithText(SettingsTile, 'Share'), findsNothing);
+      await tester.tap(find.widgetWithText(SettingsTile, 'Edit and resend'));
       await pumpFrames(tester);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
       expect(container.read(currentSessionProvider), 's1');
@@ -428,11 +428,11 @@ void main() {
       await _pump(tester, harness);
       await tester.longPress(find.text('再看看依赖'));
       await pumpFrames(tester);
-      expect(find.widgetWithText(TextSelectionToolbarTextButton, '编辑后重发'), findsNothing);
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      expect(find.widgetWithText(TextSelectionToolbarTextButton, 'Edit and resend'), findsNothing);
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await pumpFrames(tester);
-      expect(find.widgetWithText(SettingsTile, '编辑后重发'), findsNothing);
-      await tester.tap(find.widgetWithText(SettingsTile, '复制'));
+      expect(find.widgetWithText(SettingsTile, 'Edit and resend'), findsNothing);
+      await tester.tap(find.widgetWithText(SettingsTile, 'Copy'));
       await pumpFrames(tester);
       expect(platform.copied, ['再看看依赖']);
     });
