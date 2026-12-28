@@ -19,7 +19,7 @@ flowchart TB
     subgraph Shared["Flutter 共享层 (app/lib + packages/)"]
         Entry["启动与双模式外壳: main.dart -> app.dart -> RootGate -> ModeHome/ModeLaunch (工作 / 酒馆)"]
         UI["界面层: app/lib/ui/ (按功能域分目录) · app/lib/ui/fx/ 着色器动效 · app/lib/ui/theme/ 设计系统"]
-        Domain["状态与领域层: state/ · tavern/ · plugins/ · speech/ · whale_island/ · ui_config/"]
+        Domain["状态与领域层: state/ · tavern/ · plugins/ · speech/ · ui_config/"]
         Pkgs["纯 Dart 包: kh_client (RPC/Mux/Transcript) · kh_remote (SSH/Relay/WebRTC/Noise) · kh_tavern · dartssh2"]
         Entry --> UI --> Domain --> Pkgs
     end
@@ -43,7 +43,7 @@ flowchart TB
     end
 
     subgraph Cloud["云端与外部生态"]
-        Eco["插件市场 (market/) · 官网 (site/) · Discourse 论坛 (infra/forum/) · 公开分享/工坊主机"]
+        Eco["官网 (site/) · 公开分享/工坊主机"]
     end
 
     Domain <--> Ch
@@ -91,10 +91,8 @@ flowchart TB
 | `runtime/ohos/` | 鸿蒙专属本机运行时（Node 宿主、虚拟进程、生命周期、组成器、TinyEMU Linux）；本机 profile 准备限主线程 CLI，iOS 特化移除该启动入口 | `runtime/ohos/README.md`、`runtime/ohos/package/compose-runtime.py`、`runtime/ohos/preload.mjs`、`runtime/ohos/local-web-preload.mjs` |
 | `sdk/plugin-kit/` | 原生插件作者 SDK（schema、校验器、视图解析 JS 孪生、测试宿主、技能真源） | `sdk/plugin-kit/bin/check.mjs`、`sdk/plugin-kit/schema/` |
 | `examples/plugins/` | 原生插件示例包与 `e2e/` 宿主端到端测试 | `examples/plugins/e2e/host-e2e.mjs` |
-| `market/` | 官方插件市场目录源码、Schema 审核与索引构建 | `market/scripts/check.mjs`、`market/schema/plugin.schema.json` |
 | `site/` | 官网与托管分享页静态站 | `site/home/`、`site/share/` |
-| `infra/forum/` | Discourse 社区部署配置与主题 | `infra/forum/containers/app.yml` |
-| `tooling/` | 跨端打包、热重载、发布、三端门禁、鲸屿 3D 构建、文档检查与手机评测工具 | `tooling/build-apk.sh`、`tooling/dev-run.sh`、`tooling/ios/`、`tooling/ohos/`、`tooling/whale-island/` |
+| `tooling/` | 跨端打包、热重载、发布、三端门禁、文档检查与手机评测工具 | `tooling/build-apk.sh`、`tooling/dev-run.sh`、`tooling/ios/`、`tooling/ohos/` |
 | `docs/` | 架构地图（本文）、设计规范、用户指南、插件/宠物/Live2D 指南、发版说明 | `docs/architecture.md`、`docs/release.md`（详见 §5） |
 | `.github/workflows/` | 通用 CI、三端构建、发布与门禁工作流 | `.github/workflows/ci.yml`、`.github/workflows/pr-gate.yml` |
 | `.agents/skills/` | 内部流程技能（`pr` / `review` / `audit` / `bug` / `vuln-check` / `flutter-motion`） | `.agents/skills/review/SKILL.md` |
@@ -136,7 +134,7 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
 
 `RemoteTunnelCarrier` 尚无这两条 HTTP 流式通路，limits 返回 null，强行导入返回 unsupported。取消订阅撤销本次上传来源和响应读取，不回滚 Host 已写成的 Session，也不自动重试导入。
 
-### 2.3 六条贯穿主线与不可破契约
+### 2.3 五条贯穿主线与不可破契约
 
 1. **对话流**：UI → `app/lib/state/chat_state.dart`（`autoDispose.family(sessionId)`）→ `DshClient.prompt`（`POST /api/session/prompt`）；下行由引擎 `$events` 经 `DshMux`（首帧必为 `ready`）→ `DshClient.watch()` → `ChatTranscript.apply()` → `ChatState` → `ChatList` + `ChatRowsCache`。
    - 失败回合继续：`session/control` → 共享 `SessionControlHub` → `SessionPanelsController` → `ChatState.conversationContinuation`；control 变化不重启 follow，延迟的 follow 快照不覆盖实时资格。`DshClient.continueConversation` 经 `conversation_continuation_api.dart` 发送空 `session/prompt`，主机复核队列与可继续性，拒绝仍保留原错误。
@@ -148,13 +146,12 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
    - iOS：`runtime/ios/phone/`（+ `browser/`、`system/`）→ `IOSPhoneBridge`/`IOSPhoneRunner` + `IOSPhoneTaskConsent`（首次前台授权最长 30 分钟；离屏尝试 iOS 26 `ContinuedRun`）→ CoreDevice 或签名独立 `PhoneRunner/`（XCTest）。
    - HarmonyOS：`app/ohos/entry/src/main/ets/phone/` 系统操作（应用/系统页/提醒/剪贴板），无跨 App 读屏。
    - Android caller 扩展按运行时 manifest 的 `dsh-mcp-client.diff`（兼容旧 caller 补丁名）启用，再与 MCP 服务端协商。工具批次捕获 Agent/turn，PTC 嵌套调用保留父目标和取消信号；仅未确认的 run-end 请求可重试，已接纳工具调用不重放。对应 `runtime/tests/phone-caller-context.test.mjs`、`runtime/tests/phone-caller-batch.mjs`。
-4. **鲸屿 3D 盒庭流**：`app/lib/ui/whale_island/` → `app/lib/whale_island/`（3D 盒庭离线本地服务）↔ 公开主机 `https://go.chimneys.ai`（`/api/ocean/v1/pulse` 海洋脉冲、`/api/island/*` 鲸屿认领）。
-5. **多主机与远程传输流**：`app/lib/state/hosts_state.dart` + `app/lib/state/connection_state.dart` 统一收口到 `activeConnectionProvider`。登录、设备身份与刷新留在账号主站；`RemoteAccount` 校验 Host 后按目标发现网关，控制 WS 和 TURN 凭据走同一入口。精确迁移提示先于旧租约恢复，旧站仍可使用主站。
+4. **多主机与远程传输流**：`app/lib/state/hosts_state.dart` + `app/lib/state/connection_state.dart` 统一收口到 `activeConnectionProvider`。登录、设备身份与刷新留在账号主站；`RemoteAccount` 校验 Host 后按目标发现网关，控制 WS 和 TURN 凭据走同一入口。精确迁移提示先于旧租约恢复，旧站仍可使用主站。
    - **隧道调用**：`packages/kh_remote/lib/src/carrier/remote_endpoints.dart` 分开一次调用、订阅与允许重读的端点。只有明确只读请求在 Host 响应超限后可重读；附件先选会话回执或工作区路径，结果未知不切路重传。大消息按 Noise 会话协商，文件二进制读、下载和 1 MiB 分块分别判断能力。
    - **会话**：`listSessions()` 保留全量；`app/lib/state/session_list_refresh.dart` 在缺事件时仅前台可见且就绪的列表补读。`app/lib/state/chat_compaction.dart` 以原请求 ID 恢复普通 `/compact`，取得操作 ID 后只查状态或主动取消。
    - **备份与网页**：`RemoteSessionTransfer` 通过 `session.transfer.*` 导入，`app/lib/remote/session_backup/backup_store.dart` 加密保存成功或待核对的部分结果。`RemoteDshWeb` 使用当前 Noise 的 `dsh.web.open` 分配的 HTTPS 根地址，`app/lib/ui/remote/remote_web/` 按协议、主机与端口同源换票和导航；票据禁入 URL、日志或持久化。
    - **已登录设备**：`packages/kh_client/lib/src/device_hub_api.dart` 通过 `deviceHub/list`、`deviceHub/requestLogout` 与 `deviceHub/presence` 读取设备、请求各凭据签发者注销和订阅在线状态；同一 API 经 HTTP 或 `RemoteTunnelCarrier` 传输。端点缺失或远程隧道明确返回 `METHOD_NOT_ALLOWED` 时隐藏设备能力，本机/直连的同码错误以及权限、临时错误保持可见；注销不乐观删除行，未知结果及响应过大均不自动重放。取消订阅直接关闭本次逻辑流，重连由调用方决定。
-6. **语音 / 媒体 & 本地引擎生命周期**：
+5. **语音 / 媒体 & 本地引擎生命周期**：
    - 语音：`app/lib/ui/speech/` + `app/lib/ui/chat/voice/` → `app/lib/speech/` + `app/lib/voice/` + `app/lib/state/streaming_asr_state.dart` ↔ 原生 `dsh/voice`、`dsh/speech`（OHOS 另有 `dsh/streaming_asr`）与 Bridge `/dsh-go/v1/speech/{tts,asr}`。
    - 媒体生成：`runtime/media/dsh-media/` ↔ `app/lib/state/media_generation.dart`。
    - **本地引擎唯一事实源在原生层**（Android `RuntimeController.kt` / iOS `EngineChannel.swift` / OHOS `RuntimeController.ets`）；Dart `app/lib/runtime/runtime_state.dart` 仅镜像 `dsh/runtime/events`。Android 分层升级由 `RuntimeInstaller.kt` + `EngineUpgrade.kt`（`ENGINE_PATHS` 须与 `runtime/lib/rtbuild.py` 一致）事务替换引擎层并保留用户 `/root`。
@@ -217,16 +214,15 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
 | **远程主机、备份与远程 WebUI** | `app/lib/ui/remote/remote_screen.dart`、`app/lib/ui/remote/session_backup_page.dart`、`app/lib/ui/remote/remote_web/`、`app/lib/ui/web/kh_web_launcher.dart` | `app/lib/state/hosts_state.dart`、`app/lib/state/connection_state.dart`、`app/lib/state/session_backup_state.dart`、`app/lib/state/remote_web_state.dart`、`app/lib/remote/` | `packages/kh_remote/`、`packages/dartssh2/`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/remote/`、`app/ohos/entry/src/main/ets/plugins/RemoteBackgroundPlugin.ets` | 新增远程端点先核 `harnessRemoteAllowlist`；访问票据禁落盘/禁进 URL | `(cd packages/kh_remote && dart test)` + `(cd app && flutter test test/remote/ test/remote_web/)` |
 | **手机操控与系统操作** | `app/lib/ui/phone/phone_control_screen.dart`、`app/lib/ui/phone/system_actions_page.dart`、`app/lib/ui/phone/dnd_mode_page.dart` | `app/lib/state/phone_state.dart`、`app/lib/state/phone_skills_state.dart`、`app/lib/state/phone_operator_state.dart`、`app/lib/phone/` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/phone/`；`app/ios/Runner/IOSPhoneRunner.swift` + `app/ios/PhoneRunner/` + `runtime/ios/phone/`；`app/ohos/entry/src/main/ets/phone/` | 必须过 `SafetyGate`/任务授权；桌面单测不可替代真机 | `(cd app && flutter test test/phone/)` + `(cd app/android && gradle :app:testArm64DebugUnitTest)` + 真机验收 |
 | **插件门控 Root（Android）** | `app/lib/ui/root/root_settings_sheet.dart`、`app/lib/ui/terminal/terminal_open.dart`（`openRootTerminal`）、`app/lib/ui/plugins/native/native_taps.dart`（`hostRoot` 效果）、`android_shell_page.dart` / `update_sheet.dart` 的 Root 分支 | `app/lib/state/root_state.dart`（仅本机引擎插件解锁，不跟 `activeHostProvider`）、`app/lib/root/`（`dsh/root` 通道、`NativeRootTerminalBackend`） | Android 原生 `root` 包：`RootPlugin.kt`、`RootAccessGate.kt`、`RootPtyManager.kt` | 原生门控为唯一真源；未装 `host-root` 插件时零入口；放宽/启用均过 `RiskLevel.high`；iOS/OHOS 不移植 | `(cd app && flutter test test/root/ test/terminal/ test/phone/ test/update/ test/plugins/native/)` + 真机验收 |
-| **原生插件协议、座位与市场** | `app/lib/ui/plugins/plugins_screen.dart`、`app/lib/ui/plugins/market_tab.dart`、`app/lib/ui/plugins/engagement_widgets.dart`、`app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/lib/ui/chat/kh_ui/kh_ui.dart`、`app/lib/ui/cordis/` | `app/lib/state/plugins_state.dart`、`app/lib/state/plugins/`、`app/lib/state/market_stats.dart`、`app/lib/state/plugin_config/`、`app/lib/plugins/native/`、`app/lib/plugins/seams/`（`nativeCoveredSlots` 去重） | `runtime/bridge/dsh-go-bridge/lib/native/`、`runtime/bridge/dsh-go-bridge/lib/plugin-config.js`、`sdk/plugin-kit/`、`market/`（`vendor/native-schema/` 与 SDK 逐字节同步） | 改 SDK/桥/视图后跑 §4 完整生成链；`sdk/plugin-kit` 同步 `app/assets/skills/dsh-go-plugin/` 与 `market/vendor/native-schema/` | `(cd sdk/plugin-kit && npm test)` + `node --test runtime/tests/*native*.test.mjs` + `(cd market && npm test)` + `(cd app && flutter test test/plugins/seams/)` |
-| **鲸屿 3D** | `app/lib/ui/whale_island/whale_island_poster.dart` | `app/lib/whale_island/` | `tooling/whale-island/` | 鲸屿字体由 `app/tool/make_whale_island_fonts.py` 生成 | `(cd app && flutter test test/whale_island/)` |
+| **原生插件协议与座位** | `app/lib/ui/plugins/plugins_screen.dart`、`app/lib/ui/plugins/islands/`、`app/lib/ui/plugins/seats/`、`app/lib/ui/chat/kh_ui/kh_ui.dart`、`app/lib/ui/cordis/` | `app/lib/state/plugins_state.dart`、`app/lib/state/plugins/`、`app/lib/state/plugin_config/`、`app/lib/plugins/native/`、`app/lib/plugins/seams/`（`nativeCoveredSlots` 去重） | `runtime/bridge/dsh-go-bridge/lib/native/`、`runtime/bridge/dsh-go-bridge/lib/plugin-config.js`、`sdk/plugin-kit/` | 改 SDK/桥/视图后跑 §4 完整生成链；`sdk/plugin-kit` 同步 `app/assets/skills/dsh-go-plugin/` | `(cd sdk/plugin-kit && npm test)` + `node --test runtime/tests/*native*.test.mjs` + `(cd market && npm test)` + `(cd app && flutter test test/plugins/seams/)` |
 | **酒馆 Roleplay（Tavern）** | `app/lib/ui/tavern/tavern_home_page.dart`、`app/lib/ui/tavern/tavern_chat_page.dart` | `app/lib/tavern/` | `packages/kh_tavern/` | 零本机运行时可独立工作；宿主契约见 `packages/kh_tavern/docs/SPRESET-HOST.md` | `(cd packages/kh_tavern && dart test)` + `(cd app && flutter test test/tavern/)` |
 | **Bot 与定时自动化** | `app/lib/ui/bots/bots_page.dart`、`app/lib/ui/features/schedules_page.dart`、`app/lib/ui/features/schedule_editor/` | `app/lib/state/bots_state.dart`、`app/lib/state/schedule_editor_state.dart` | `packages/kh_client/lib/src/dsbot_api.dart`、`packages/kh_client/lib/src/schedule_list_api.dart` | 定时调度鉴权与 RRULE 规则由引擎补丁守卫 | `(cd app && flutter test test/bots/)` + `node --test runtime/tests/*schedule*.test.mjs` |
 | **时间线编辑** | 会话页接入 | 会话 `timeline` 投影与代理 admission | `packages/kh_client/lib/src/timeline_api.dart`、`packages/kh_client/lib/src/timeline_models.dart` | owner 的 `/timeline/edit` 通道；control 保存与普通 prompt 交付分开，未启用返回 null | `(cd packages/kh_client && dart test test/timeline_api_test.dart)` |
 | **子代理团队、工作区与终端** | `app/lib/ui/agents/team_page.dart`、`app/lib/ui/workspace/workspaces_page.dart`、`app/lib/ui/terminal/terminal_page.dart`、`app/lib/ui/features/jobs_page.dart` | `app/lib/state/agents_state.dart`、`app/lib/state/workspaces_state.dart`、`app/lib/state/workspace_state.dart`、`app/lib/state/terminal_state.dart` | `packages/kh_client/lib/src/agents_api.dart`、`packages/kh_client/lib/src/agent_team_api.dart`、`packages/kh_client/lib/src/workspaces_api.dart`、`packages/kh_client/lib/src/terminal_api.dart`、`app/ohos/entry/src/main/ets/plugins/AuthorizedWorkspacesPlugin.ets`、`packages/kh_client/lib/src/exec_hosts_api.dart` | 任务板按根会话读取 `agentTeam`，模式经 `agentTeams/setEnabled` 写入，变化走 `session/control`；Remote 允许开关但不在响应超大后重派；`xterm` 在 OHOS 经 `tooling/ohos/vendor_platform_switches.py` 适配 | `(cd app && flutter test test/agents/ test/terminal/ test/workspace/)`；`(cd packages/kh_client && dart test test/agent_team_api_test.dart test/agent_team_toggle_test.dart test/exec_hosts_api_test.dart)`；`(cd packages/kh_remote && dart test test/agent_team_endpoints_test.dart)` |
-| **语音输入、实时通话与朗读** | `app/lib/ui/speech/voice_call_page.dart`、`app/lib/ui/chat/voice/` | `app/lib/speech/`、`app/lib/voice/`、`app/lib/state/voice_state.dart`、`app/lib/state/streaming_asr_state.dart` | `packages/kh_client/lib/src/speech_api.dart`、`runtime/bridge/dsh-go-bridge/lib/speech.js`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/speech/`、`app/ios/Runner/VoiceChannel.swift`、`app/ohos/entry/src/main/ets/plugins/SpeechPlugin.ets` | 核对 `tooling/ios/CHANNEL_COVERAGE.md`；音频焦点由各端原生协调器管理 | `python3 -B tooling/ios/test-channel-contract.py` + `node --test runtime/tests/bridge-speech.test.mjs` + `(cd app && flutter test test/speech/ test/voice/)` |
-| **创意工坊、主题包、特效与桌宠** | `app/lib/ui/workshop/workshop_screen.dart`、`app/lib/ui/workshop/workshop_theme_preview_sheet.dart`、`app/lib/ui/pets/pet_settings_page.dart`、`app/lib/ui/fx/`、`app/lib/ui/theme/`、`app/lib/ui/wallpaper/` | `app/lib/workshop/`、`app/lib/state/market_stats.dart`、`app/lib/themes/`、`app/lib/pets/`、`app/lib/feel/`、`app/lib/state/appearance_state.dart` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/pet/`、`app/ios/Runner/PetOverlay/`、`app/shaders/fx/` | 主题缓存键见 `app/lib/app.dart`；动效遵 `.agents/skills/flutter-motion/SKILL.md`；打包脚本 `app/tool/make_pet_pack.py` | `(cd app && flutter test test/workshop/ test/pets/ test/theme/ test/fx/)` |
+| **语音输入与朗读** | `app/lib/ui/speech/`、`app/lib/ui/chat/voice/` | `app/lib/speech/`、`app/lib/voice/`、`app/lib/state/voice_state.dart`、`app/lib/state/streaming_asr_state.dart` | `packages/kh_client/lib/src/speech_api.dart`、`runtime/bridge/dsh-go-bridge/lib/speech.js`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/speech/`、`app/ios/Runner/VoiceChannel.swift`、`app/ohos/entry/src/main/ets/plugins/SpeechPlugin.ets` | 核对 `tooling/ios/CHANNEL_COVERAGE.md`；音频焦点由各端原生协调器管理 | `python3 -B tooling/ios/test-channel-contract.py` + `node --test runtime/tests/bridge-speech.test.mjs` + `(cd app && flutter test test/speech/ test/voice/)` |
+| **创意工坊、主题包、特效与桌宠** | `app/lib/ui/workshop/workshop_screen.dart`、`app/lib/ui/workshop/workshop_theme_preview_sheet.dart`、`app/lib/ui/pets/pet_settings_page.dart`、`app/lib/ui/fx/`、`app/lib/ui/theme/`、`app/lib/ui/wallpaper/` | `app/lib/workshop/`、`app/lib/themes/`、`app/lib/pets/`、`app/lib/feel/`、`app/lib/state/appearance_state.dart` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/pet/`、`app/ios/Runner/PetOverlay/`、`app/shaders/fx/` | 主题缓存键见 `app/lib/app.dart`；动效遵 `.agents/skills/flutter-motion/SKILL.md`；打包脚本 `app/tool/make_pet_pack.py` | `(cd app && flutter test test/workshop/ test/pets/ test/theme/ test/fx/)` |
 | **媒体生成与文件/附件预览** | `app/lib/ui/files/files_page.dart`、`app/lib/ui/chat/widgets/` | `app/lib/state/media_generation.dart`、`app/lib/state/media_catalog.dart`、`app/lib/state/attachments.dart`、`app/lib/media/` | `runtime/media/dsh-media/`、`packages/kh_client/lib/src/files_api.dart`、`app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/files/`、`app/ios/Runner/DshPlugin.swift`、`app/ohos/entry/src/main/ets/plugins/FilesMediaPlugin.ets` | 媒体目录契约见 `runtime/media/dsh-media/README.md`；iOS 无内置视频纹理预览 | `(cd runtime/media/dsh-media && npm test)` + `(cd app && flutter test test/media/ test/files/)` |
-| **分享、论坛与社区** | `app/lib/ui/share/`、`app/lib/ui/share_code/`、`app/lib/ui/share_hosted/`、`app/lib/ui/forum/forum_home_page.dart`、`app/lib/ui/community/` | `app/lib/share_code/conversation_redact.dart`、`app/lib/share_hosted/hosted_client.dart`、`app/lib/forum/`、`app/lib/diagnostics/` | `infra/forum/` | 导出前必经脱敏打码；托管链接端到端加密（密钥仅在 `#k=`） | `(cd app && flutter test test/share/ test/share_code/ test/share_hosted/)` |
+| **分享与诊断** | `app/lib/ui/share/`、`app/lib/ui/share_code/` | `app/lib/share_code/conversation_redact.dart`、`app/lib/diagnostics/` | — | 导出前必经脱敏打码 | `(cd app && flutter test test/share/ test/share_code/ test/diagnostics/)` |
 | **自更新、打包构建与 CI** | `app/lib/ui/update/update_sheet.dart`、`app/lib/ui/update/update_launch_check.dart`、`app/lib/desktop/ui/first_run.dart`、`app/lib/desktop/ui/desktop_sidebar.dart` | `app/lib/state/update_state.dart`、`app/lib/update/` | `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/update/`、`app/windows/runner/windows_installer.cpp`、`tooling/build-apk.sh`、`tooling/build-desktop.ps1`、`tooling/desktop/installer.iss`、`tooling/dev-run.sh`、`tooling/ios/prepare-engine.sh`、`tooling/ohos/`、`.github/workflows/` | Android `targetSdk=28` + `useLegacyPackaging=true`；Windows 桌面端走 `assets["windows-x64"]` + Inno Setup 静默覆盖重启；iOS 不复用 APK 安装器 | `python3 -m unittest discover -s tooling -p 'test_*.py'` + `(cd app && flutter test test/update/ test/desktop/)` + 看 `CI OK` |
 | **多语言文案与用户指南** | 全局 `context.l10n` / `appL10n` | `app/lib/l10n/parts/` → `app/lib/l10n/gen/` | `docs/guide/`（含 `docs/guide/harmony/`）→ `app/assets/skills/dsh-go-guide/` | 内置 6 语（`zh`/`en`/`ja`/`ru`/`es`/`ko`）与三端原生同步，用户指南保持中英（非中文回退英文）；严禁手改生成物 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check` |
 
@@ -249,7 +245,7 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
    - `androidSystemFeaturesProvider`（`app/lib/state/android_features.dart`）在 iOS 与鸿蒙上均为 `false`；仅鸿蒙分支须判断 `operatingSystemProvider == 'ohos'`，iOS 共用安卓设置项用 `SettingSpot.iosToo`。
    - 鸿蒙改动**不得改变 Android 运行时字节与行为**（门禁 `tooling/ohos/run-gates.sh` 对照主线）；ArkTS 按严格模式写，改 `app/ohos/` 必跑 `tooling/ohos/check-arkts.sh`。
    - 共享 Dart 新增 `MethodChannel` 时须核对三端注册，iOS 侧同步更新 `tooling/ios/CHANNEL_COVERAGE.md` 并跑 `python3 -B tooling/ios/test-channel-contract.py`。
-   - 引擎补丁按包收在 `runtime/patches/`、`companion/`、`ohos/`，由 `series` 排序、目录选择目标、`pins.json` 记录前后像；JSONL 删除接缝同时安装 `runtime/session-deletion/core.mjs` 并计入输入指纹。`runtime/bridge/dsh-go-bridge/cordis.patch.yml` 的 `# --- shared rows ---` 是构建切分标记，不可破坏。
+   - 引擎补丁按包收在 `runtime/patches/`、`ohos/`，由 `series` 排序、目录选择目标、`pins.json` 记录前后像；JSONL 删除接缝同时安装 `runtime/session-deletion/core.mjs` 并计入输入指纹。`runtime/bridge/dsh-go-bridge/cordis.patch.yml` 的 `# --- shared rows ---` 是构建切分标记，不可破坏。
    - 引擎补丁走 `runtime/patches/series` + `runtime/patches/pins.json`（必登记 `targetSets`）；会话删除接缝在 `runtime/patches/dsh-session-persistence-jsonl.diff`，与 `runtime/session-deletion/core.mjs` 一起安装、`runtime/bridge/dsh-go-bridge/cordis.patch.yml` 的 `# --- shared rows ---` 是构建切分标记，不可破坏。
    - 执行主机的独立 daemon 内联文件操作与 hunk 实现；维护 `dsh-util-file-operations` / `dsh-fs-patch` 时须同步 `dsh-exec-host` 的 `env.files`，用 `runtime/tests/exec-host-files.test.mjs` 运行真实 daemon/worker。普通远程文件工具发送共享函数源码，既有兼容版本的远端 daemon 仍按上游规则复用。
 5. **协议双端对齐与危险操作**：改客户端、Bridge 或插件协议须同时检查对端与旧版本兼容；删除会话、权限、凭据等危险操作以 Host/引擎实际返回为准，失败返回稳定错误码，不静默吞掉；新增 Bridge 路由须同步 `runtime/bridge/dsh-go-bridge/lib/index.js`（分派 + `CAPABILITIES`）、[`docs/design/bridge-contract.md`](design/bridge-contract.md) 与 `packages/kh_client/`。
@@ -279,11 +275,10 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
 - [`app/ohos/README.md`](../app/ohos/README.md) · [`runtime/ohos/README.md`](../runtime/ohos/README.md) · [`tooling/ohos/README.md`](../tooling/ohos/README.md) · [`tooling/ohos/GATES.zh.md`](../tooling/ohos/GATES.zh.md) — 鸿蒙工程、运行时与全量门禁
 - [`docs/maintenance/provider-quirks.md`](maintenance/provider-quirks.md) · [`docs/maintenance/runtime-invariants.md`](maintenance/runtime-invariants.md) · [`docs/maintenance/dsh022-saved-preset-migration.md`](maintenance/dsh022-saved-preset-migration.md) — 上游模型兼容怪癖、跨层运行时不变量与历史预设迁移
 - [`docs/testing/device-probes.md`](testing/device-probes.md) · [`docs/phone-eval/README.md`](phone-eval/README.md) — 真机探针说明与手机操控评测基准
-- [`docs/forum/deploy.md`](forum/deploy.md) — 论坛运维部署
 
 ### 5.2 对外用户与生态作者指南
 - [`docs/guide/README.md`](guide/README.md) · [`docs/guide/harmony/README.md`](guide/harmony/README.md) — App 双语用户指南（常规版与鸿蒙版，内置教学技能真源）
-- [`docs/plugins/README.md`](plugins/README.md) · [`sdk/plugin-kit/README.md`](../sdk/plugin-kit/README.md) · [`market/README.md`](../market/README.md) — 插件作者教程、SDK 手册与插件市场
+- [`docs/plugins/README.md`](plugins/README.md) · [`sdk/plugin-kit/README.md`](../sdk/plugin-kit/README.md) — 插件作者教程与 SDK 手册
 - [`docs/pets/README.md`](pets/README.md) · [`docs/live2d/README.md`](live2d/README.md) — 宠物包与酒馆 Live2D 素材作者指南
 - [`packages/kh_client/README.md`](../packages/kh_client/README.md) · [`packages/kh_remote/README.md`](../packages/kh_remote/README.md) · [`packages/kh_tavern/README.md`](../packages/kh_tavern/README.md) · [`runtime/media/dsh-media/README.md`](../runtime/media/dsh-media/README.md) — 核心包与捆绑插件入口
 
@@ -303,7 +298,6 @@ DeepSeek 对话导入由 `packages/kh_client/lib/src/deepseek_import_api.dart` �
   - [`docs/design/desktop.md`](design/desktop.md) — Windows 桌面版架构、独立主机、Noise 网关配对、防火墙与宽屏界面
   - [`docs/design/harmonyos/README.md`](design/harmonyos/README.md) — 鸿蒙宿主、运行时、平台通道与语音专题总索引
 - **鲸屿、酒馆与桌宠**：
-  - [`docs/design/whale-island.md`](design/whale-island.md) — 鲸屿 3D 盒庭与认领机制
   - [`docs/design/roleplay.md`](design/roleplay.md) — 酒馆 Roleplay 兼容、代理与界面规格
   - [`docs/design/pets.md`](design/pets.md) — 桌宠精灵包格式、动作与悬浮交互
 - **语音、媒体、外观与动效**：

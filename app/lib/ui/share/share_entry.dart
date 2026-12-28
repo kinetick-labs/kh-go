@@ -153,4 +153,3 @@ Future<ShareContent?> _artifactExtras(
     return null;
   }
 }
-

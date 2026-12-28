@@ -761,7 +761,7 @@ class PatchDsh(unittest.TestCase):
                 Path(self.target).write_text(ORIGINAL)
                 result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
                 self.assertEqual(result.returncode, 0, result.stdout)
-        
+
     def test_record_generates_target_metadata_from_directories(self):
         _, _, _, final = self.target_fixture()
         pins = load(os.path.join(self.patches, "pins.json"))
