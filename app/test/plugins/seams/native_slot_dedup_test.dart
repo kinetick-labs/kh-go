@@ -2,7 +2,7 @@ import 'package:kh_app/plugins/native/native_model.dart';
 import 'package:kh_app/plugins/seams/seams.dart';
 import 'package:kh_app/state/hosts_state.dart';
 import 'package:kh_app/ui/plugins/seats/plugin_web_places.dart';
-import 'package:kh_client/dsh_client.dart' show ClientInventoryTier;
+import 'package:kh_client/kh_client.dart' show ClientInventoryTier;
 import 'package:flutter_test/flutter_test.dart';
 
 const _ssh = HostRef.ssh('box');

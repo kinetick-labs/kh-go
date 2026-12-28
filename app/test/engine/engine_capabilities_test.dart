@@ -1,7 +1,7 @@
 import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/runtime_capabilities_state.dart';
 import 'package:kh_app/ui/engine/engine_capabilities.dart';
-import 'package:kh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
