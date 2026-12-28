@@ -6,8 +6,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../secrets/secure_storage.dart';
-import '../share_hosted/hosted_links_state.dart';
-import '../whale_island/whale_island_identity.dart';
 import 'android_features.dart';
 import 'hosts_state.dart';
 import 'read_list_epoch.dart';
@@ -47,11 +45,8 @@ class CredentialRecovery {
   /// again after. The stores themselves cache nothing, and saved SSH hosts keep
   /// only their configuration here.
   Future<void> recover() async {
-    await WhaleIslandIdentity.recoverStorage(
-      _ref.read(whaleIslandIdentityStoreProvider),
-      () => _ref.read(credentialStorageProvider).recover(confirmed: true),
-      _release,
-    );
+    await _ref.read(credentialStorageProvider).recover(confirmed: true);
+    _release();
     _ref.invalidate(credentialsUnreadableProvider);
     // As signing out does: a relay host can't be connected to any more.
     await _ref.read(activeHostProvider.notifier).forget((host) => host.kind == HostKind.relay);
@@ -60,9 +55,6 @@ class CredentialRecovery {
 
   void _release() {
     _ref.read(readListCredentialEpochProvider.notifier).advance();
-    _ref
-      ..invalidate(whaleIslandIdentityProvider)
-      ..invalidate(hostedLinksProvider)
-      ..invalidate(relayBackendProvider);
+    _ref.invalidate(relayBackendProvider);
   }
 }
