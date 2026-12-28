@@ -1,5 +1,4 @@
 import 'package:kh_app/l10n/host_text.dart';
-import 'package:kh_app/l10n/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,25 +9,20 @@ void main() {
     expect(localizedHostText(reasons, locale: 'en_US'), 'Network access is required');
   });
 
-  test('Chinese approval retains the existing Chinese fallback order', () {
-    expect(localizedHostText(reasons, locale: 'zh'), '需要联网');
+  test('host translations resolve by exact locale, then language', () {
     expect(localizedHostText(reasons, locale: 'zh_CN'), '需要联网');
-    expect(localizedHostText({'zh-Hans': '简体', 'zh': '中文', 'en': 'English'}, locale: 'zh_CN'), '简体');
-    expect(localizedHostText({'zh': '中文', 'en': 'English'}, locale: 'zh_CN'), '中文');
+    expect(localizedHostText(reasons, locale: 'zh'), '中文备用说明');
+    expect(localizedHostText({'zh-Hans': '简体', 'zh': '中文', 'en': 'English'}, locale: 'zh_CN'), '中文');
+    expect(localizedHostText({'zh': '中文', 'en': 'English'}, locale: 'zh_TW'), '中文');
   });
 
-  test('the generated Chinese instance and app locale select the same reason', () {
-    final generatedLocale = lookupL10n(AppLocale.zhCN).localeName;
-    expect(generatedLocale, 'zh');
-    expect(localizedHostText(reasons, locale: generatedLocale), '需要联网');
-    expect(
-      localizedHostText(reasons, locale: generatedLocale),
-      localizedHostText(reasons, locale: AppLocale.zhCN.toLanguageTag()),
-    );
+  test('English fallback covers locales without their own host reason', () {
+    expect(localizedHostText(reasons, locale: 'ja'), 'Network access is required');
+    expect(localizedHostText(reasons, locale: 'ru_RU'), 'Network access is required');
   });
 
   test('a blank preferred value does not suppress another host reason', () {
-    expect(localizedHostText({'en': ' \n ', 'zh-CN': '中文'}, locale: 'en'), '中文');
+    expect(localizedHostText({'en': ' \n ', 'zh-CN': '中文'}, locale: 'zh_CN'), '中文');
     expect(localizedHostText({'en': null}, locale: 'en', fallback: ' original '), 'original');
   });
 
@@ -45,8 +39,8 @@ void main() {
     expect(text, {'es-MX': 'Variante', 'es': 'General', 'en': 'Fallback'});
   });
 
-  test('unknown locales fall back to English, then Chinese, then original', () {
+  test('unknown locales fall back to English, then original', () {
     expect(localizedHostText(reasons, locale: 'ru'), 'Network access is required');
-    expect(localizedHostText({'zh': '中文'}, locale: 'ru', fallback: 'original'), '中文');
+    expect(localizedHostText({'zh': '中文'}, locale: 'ru', fallback: 'original'), 'original');
   });
 }

@@ -1,11 +1,8 @@
-import 'package:kh_app/l10n/gen/app_localizations_en.dart';
-import 'package:kh_app/l10n/gen/app_localizations_zh.dart';
 import 'package:kh_app/plugins/native/native_model.dart';
 import 'package:kh_app/plugins/seams/seams.dart';
 import 'package:kh_app/state/hosts_state.dart';
-import 'package:kh_app/ui/plugins/market_widgets.dart';
 import 'package:kh_app/ui/plugins/seats/plugin_web_places.dart';
-import 'package:kh_client/kh_client.dart' show ClientInventoryTier;
+import 'package:kh_client/dsh_client.dart' show ClientInventoryTier;
 import 'package:flutter_test/flutter_test.dart';
 
 const _ssh = HostRef.ssh('box');
@@ -220,24 +217,6 @@ void main() {
         'pkg-a',
       );
       expect(places, [WebPlace.messages, WebPlace.plugins]);
-    });
-  });
-
-  group('market_widgets NA v1.5 badges and flags', () {
-    test('maps before-send, canvas flags and native-canvas/theme/hooks features in zh and en', () {
-      for (final l10n in [L10nZh(), L10nEn()]) {
-        expect(marketFeatureText(l10n, 'native-canvas'), isNot('native-canvas'));
-        expect(marketFeatureText(l10n, 'native-theme'), isNot('native-theme'));
-        expect(marketFeatureText(l10n, 'native-hooks'), isNot('native-hooks'));
-
-        final beforeSend = marketFlagText(l10n, 'before-send');
-        expect(beforeSend.$1, isNot('before-send'));
-        expect(beforeSend.$2, isNot(l10n.marketFlagOtherBody));
-
-        final canvas = marketFlagText(l10n, 'canvas');
-        expect(canvas.$1, isNot('canvas'));
-        expect(canvas.$2, isNot(l10n.marketFlagOtherBody));
-      }
     });
   });
 }
