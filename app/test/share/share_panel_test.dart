@@ -29,7 +29,7 @@ import 'package:kh_app/ui/share/share_panel.dart';
 import 'package:kh_app/ui/share/share_panel_pages.dart';
 import 'package:kh_app/ui/share/share_picker.dart';
 import 'package:kh_app/ui/theme/app_icons.dart';
-import 'package:kh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

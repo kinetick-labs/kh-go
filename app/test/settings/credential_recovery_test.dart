@@ -14,7 +14,7 @@ import 'package:kh_app/ui/onboarding/api_key_page.dart';
 import 'package:kh_app/ui/remote/ssh_host_form.dart';
 import 'package:kh_app/ui/settings/privacy_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_client/dsh_client.dart';
+import 'package:kh_client/kh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
