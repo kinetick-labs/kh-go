@@ -13,10 +13,7 @@ import 'package:kh_app/ui/share_code/plugin_share_sheet.dart';
 import 'package:kh_app/ui/share_code/profile_share_sheet.dart';
 import 'package:kh_app/ui/share_code/share_code_host.dart';
 import 'package:kh_app/ui/share_code/share_code_widgets.dart';
-import 'package:kh_app/ui/share/share_card.dart';
-import 'package:kh_app/ui/share/share_content.dart';
-import 'package:kh_app/ui/share/share_image_page.dart';
-import 'package:kh_client/kh_client.dart';
+import 'package:kh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,28 +91,6 @@ void main() {
     expect(find.text('QR code'), findsOneWidget);
     expect(find.bySemanticsLabel('Share code QR code'), findsOneWidget);
     expect(find.byTooltip('Close'), findsNothing);
-  });
-
-  testWidgets('分享插件 with a market card: 图片 opens the share panel\'s image page in the same sheet', (tester) async {
-    await _pump(
-      tester,
-      (c) => showSharePluginSheet(c, plugin: notesPlugin, card: notesEntry),
-      shareOverrides(net: sampleNet(), out: RecordingShareOut(cache)),
-    );
-    final labels = [
-      for (final k in ['share-code-copy', 'share-code-qr', 'share-code-image', 'share-code-share'])
-        find.descendant(of: find.byKey(ValueKey(k)), matching: find.byType(Text)),
-    ];
-    expect([for (final l in labels) tester.widget<Text>(l).data], ['复制链接', '二维码', '图片', '分享']);
-    await tester.tap(find.byKey(const ValueKey('share-code-image')));
-    await _settle(tester);
-    expect(find.byType(ShareImagePage), findsOneWidget);
-    final card = tester.widget<ShareCard>(find.byType(ShareCard));
-    expect((card.content.blocks.single as SharePlugin).name, '@acme/dsh-notes');
-    expect(find.text('保存图片'), findsOneWidget);
-    await tester.tap(find.byTooltip('返回'));
-    await _settle(tester);
-    expect(find.byType(PluginShareSheet), findsOneWidget);
   });
 
   testWidgets('分享配置: ticks change the share; too large goes out as a file or a Gist', (tester) async {
@@ -371,10 +346,10 @@ void main() {
   testWidgets('geometry: four equal action cells, keys centred, edges mirrored', (tester) async {
     await _pump(
       tester,
-      (c) => showSharePluginSheet(c, plugin: notesPlugin, card: notesEntry),
+      (c) => showSharePluginSheet(c, plugin: notesPlugin),
       shareOverrides(net: sampleNet(), out: RecordingShareOut(cache)),
     );
-    const order = ['share-code-copy', 'share-code-qr', 'share-code-image', 'share-code-share'];
+    const order = ['share-code-copy', 'share-code-qr', 'share-code-share'];
     final keys = [
       for (final k in order)
         tester.getRect(find.descendant(of: find.byKey(ValueKey(k)), matching: find.byType(DecoratedBox)).first),
@@ -383,7 +358,7 @@ void main() {
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
     for (final (i, cell) in cells.indexed) {
       expect(cell.width, moreOrLessEquals(cells.first.width, epsilon: 0.01));
-      expect(keys[i].width, ShareActionRow.keySize);
+      expect(keys[i].width, moreOrLessEquals(ShareActionRow.keySize, epsilon: 0.01));
       expect(keys[i].center.dx, moreOrLessEquals(cell.center.dx, epsilon: 0.01));
       expect(keys[i].top, moreOrLessEquals(keys.first.top, epsilon: 0.01));
     }

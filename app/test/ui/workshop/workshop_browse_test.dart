@@ -4,13 +4,10 @@
 // (and a refusal is said), the replacement question, and that nothing on
 // screen is an error code.
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:kh_app/l10n/l10n.dart';
-import 'package:kh_app/remote/secret_store.dart';
 import 'package:kh_app/state/appearance_state.dart';
-import 'package:kh_app/state/market_stats.dart';
 import 'package:kh_app/state/workshop_account_state.dart';
 import 'package:kh_app/state/workshop_catalog_state.dart';
 import 'package:kh_app/state/workshop_dependencies.dart';
@@ -18,7 +15,6 @@ import 'package:kh_app/state/workshop_install_state.dart';
 import 'package:kh_app/state/workshop_preferences.dart';
 import 'package:kh_app/ui/common/empty_view.dart';
 import 'package:kh_app/ui/common/side_insets.dart';
-import 'package:kh_app/ui/plugins/engagement_widgets.dart';
 import 'package:kh_app/ui/settings/appearance/theme_studio_preview.dart';
 import 'package:kh_app/ui/theme/theme.dart';
 import 'package:kh_app/ui/workshop/workshop_item_sheet.dart';
@@ -35,24 +31,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../state/workshop_auth_test_support.dart';
 import '../../state/workshop_state_support.dart' show StateClient, StatePackages;
 import '../../support/test_fonts.dart';
 import '../../workshop/support.dart';
-
-class _InMemorySecretStore implements SecretStore {
-  final _map = <String, String>{};
-  @override
-  Future<String?> read(String key) async => _map[key];
-  @override
-  Future<void> write(String key, String value) async => _map[key] = value;
-  @override
-  Future<void> delete(String key) async => _map.remove(key);
-}
 
 class _FakePreviewRepository extends WorkshopRepository {
   _FakePreviewRepository(this.sessionFactory)
@@ -201,7 +185,6 @@ Future<(FixedCatalog, FixedInstall)> pump(
   double width = 390,
   double scale = 1,
   bool settle = true,
-  MarketStatsSnapshot stats = MarketStatsSnapshot.empty,
   List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 2;
@@ -214,13 +197,13 @@ Future<(FixedCatalog, FixedInstall)> pump(
       overrides: [
         workshopCatalogProvider.overrideWith(() => catalogController),
         workshopInstallProvider.overrideWith(() => installController),
-        marketStatsProvider.overrideWith((ref) async => stats),
+        workshopOriginProvider.overrideWithValue(workshopTestOrigin),
         ...overrides,
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
+        locale: const Locale('en'),
         supportedLocales: L10n.supportedLocales,
         localizationsDelegates: L10n.localizationsDelegates,
         builder: (context, child) => MediaQuery(
@@ -249,34 +232,23 @@ void expectNoCodes(WidgetTester tester) {
 void main() {
   setUpAll(loadTestFonts);
 
-  testWidgets('2-column grid cards show title, author, category/install pills, and engagement counts', (tester) async {
+  testWidgets('2-column grid cards show title, author, category/install pills', (tester) async {
     final cat = entry(category: 'animal');
     final fox = entry(id: 'fox', zh: '小狐狸', en: 'Fox', version: '2.0.0', category: 'animal');
-    final paper = entry(kind: 'theme', id: 'paper', zh: '纸墨', en: 'Paper', category: 'minimal');
-    final stats = MarketStatsSnapshot(
-      generatedAt: DateTime.utc(2026, 12, 10),
-      workshop: const {
-        'pet/cat': ItemEngagementStats(downloads: 42, likes: 12),
-        'pet/fox': ItemEngagementStats(downloads: 1200, likes: 88),
-      },
-    );
+    final whale = entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl', category: 'dsh');
     await pump(
       tester,
       catalog([
         WorkshopItemState(entry: cat),
         WorkshopItemState(entry: fox, installed: installed(fox, version: '1.0.0'), updateAvailable: true),
-        WorkshopItemState(entry: paper, installed: installed(paper)),
+        WorkshopItemState(entry: whale, installed: installed(whale)),
       ]),
-      stats: stats,
     );
     expect(find.byType(WorkshopGridCard), findsNWidgets(3));
     expect(find.text('小猫'), findsOneWidget);
     expect(find.textContaining('阿青'), findsNWidgets(3));
-    expect(find.text('更新'), findsOneWidget);
-    expect(find.text('已安装'), findsWidgets);
-    expect(find.text('42'), findsOneWidget);
-    expect(find.text('1.2k'), findsOneWidget);
-    expect(find.byType(MarketSortBar), findsOneWidget);
+    expect(find.text('updated '), findsOneWidget);
+    expect(find.text('Installed'), findsWidgets);
     expectNoCodes(tester);
   });
 
@@ -285,23 +257,23 @@ void main() {
       tester,
       catalog([
         WorkshopItemState(entry: entry()),
-        WorkshopItemState(entry: entry(kind: 'theme', id: 'paper', zh: '纸墨', en: 'Paper')),
+        WorkshopItemState(entry: entry(kind: 'companion', id: 'whale', zh: '鲸娘', en: 'Whale girl')),
       ]),
     );
-    await tester.tap(find.widgetWithText(ChoiceChip, '主题包'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Companion'));
     await tester.pumpAndSettle();
     expect(find.text('小猫'), findsNothing);
-    expect(find.text('纸墨'), findsOneWidget);
+    expect(find.text('Whale girl'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '不存在的名字');
     await tester.pumpAndSettle();
-    expect(find.text('没有找到'), findsOneWidget);
-    expect(find.text('重置筛选'), findsOneWidget);
+    expect(find.text('No matches'), findsOneWidget);
+    expect(find.text('Reset filters'), findsOneWidget);
     expect(controller.state.query, '不存在的名字');
-    await tester.tap(find.text('重置筛选'));
+    await tester.tap(find.text('Reset filters'));
     await tester.pumpAndSettle();
     expect(find.text('小猫'), findsOneWidget);
-    expect(find.text('纸墨'), findsOneWidget);
+    expect(find.text('Whale girl'), findsOneWidget);
   });
 
   testWidgets('a failed refresh keeps the rows and offers one retry', (tester) async {
@@ -310,9 +282,9 @@ void main() {
       catalog([WorkshopItemState(entry: entry())], refreshError: 'workshop_network', localStateKnown: false),
     );
     expect(find.text('小猫'), findsOneWidget);
-    expect(find.textContaining('没能刷新'), findsOneWidget);
+    expect(find.textContaining('Couldn’t refresh'), findsOneWidget);
     expect(find.textContaining('读不出本机已装了哪些'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '重试'));
+    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await tester.pump();
     expect(controller.refreshes, 1);
     expectNoCodes(tester);
@@ -320,15 +292,15 @@ void main() {
 
   testWidgets('no catalogue and no service configured: says the workshop is not open, no retry', (tester) async {
     await pump(tester, catalog(const [], snapshot: false, refreshError: 'workshop_unconfigured'));
-    expect(find.text('工坊还没有开放'), findsOneWidget);
-    expect(find.text('重试'), findsNothing);
+    expect(find.text('The Workshop isn\'t open yet'), findsOneWidget);
+    expect(find.text('Retry'), findsNothing);
     expectNoCodes(tester);
   });
 
   testWidgets('no catalogue after a failure: says why in words and offers retry', (tester) async {
     final (controller, _) = await pump(tester, catalog(const [], snapshot: false, refreshError: 'workshop_timeout'));
-    expect(find.text('暂时打不开工坊'), findsOneWidget);
-    await tester.tap(find.text('重试'));
+    expect(find.text('The Workshop can\'t be opened right now'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(controller.refreshes, 1);
     expectNoCodes(tester);
@@ -345,18 +317,18 @@ void main() {
         workshopPreferencesProvider.overrideWithValue(AuthPreferences()),
       ],
     );
-    expect(find.text('没有找到'), findsOneWidget);
-    await tester.tap(find.text('投稿'));
+    expect(find.text('No matches'), findsOneWidget);
+    await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
     expect(find.byType(WorkshopPublishPage), findsOneWidget);
-    expect(find.text('先登录 GitHub 账号'), findsOneWidget);
+    expect(find.text('Sign in with GitHub first'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('没有找到'), findsOneWidget);
+    expect(find.text('No matches'), findsOneWidget);
     expect(find.byType(WorkshopMineSliver), findsNothing);
 
-    await tester.tap(find.text('投稿'));
+    await tester.tap(find.text('Submit'));
     await tester.pumpAndSettle();
     Navigator.of(tester.element(find.byType(WorkshopPublishPage))).pop<bool>(true);
     await tester.pumpAndSettle();
@@ -368,9 +340,9 @@ void main() {
     final (_, install) = await pump(tester, catalog([WorkshopItemState(entry: cat)]), accepts: false);
     await tester.tap(find.text('小猫'));
     await tester.pumpAndSettle();
-    expect(find.text('阿青 制作'), findsOneWidget);
+    expect(find.text('By 阿青'), findsOneWidget);
     expect(find.text('一只会打哈欠的猫。'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '获取').last);
+    await tester.tap(find.widgetWithText(FilledButton, 'Get').last);
     await tester.pumpAndSettle();
     expect(install.installs.single.metadata.identity, 'pet/cat');
     expect(find.textContaining('上一个安装或卸载还没结束'), findsOneWidget);
@@ -384,13 +356,13 @@ void main() {
       install: WorkshopInstallState(phase: WorkshopInstallPhase.downloading, entry: cat, received: 512 * 1024, total: 2 * 1024 * 1024),
       settle: false,
     );
-    expect(find.text('安装中'), findsOneWidget);
+    expect(find.text('Installing'), findsOneWidget);
     await tester.tap(find.text('小猫'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('正在下载'), findsOneWidget);
+    expect(find.text('Downloading'), findsOneWidget);
     expect(find.text('512 KB / 2.0 MB'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pump();
     expect(install.cancels, 1);
   });
@@ -404,8 +376,8 @@ void main() {
     final request = FakeRequest(cat);
     install.show(WorkshopInstallState(phase: WorkshopInstallPhase.awaitingReplacement, entry: cat, replacement: request));
     await tester.pumpAndSettle();
-    expect(find.text('覆盖本机已有的？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '覆盖'));
+    expect(find.text('Replace what\'s on this phone?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Replace'));
     await tester.pumpAndSettle();
     expect(identical(install.confirmed.single, request), isTrue);
     expect(install.declined, isEmpty);
@@ -413,7 +385,7 @@ void main() {
     final second = FakeRequest(cat);
     install.show(WorkshopInstallState(phase: WorkshopInstallPhase.awaitingReplacement, entry: cat, replacement: second));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await tester.pumpAndSettle();
     expect(identical(install.declined.single, second), isTrue);
   });
@@ -429,8 +401,8 @@ void main() {
     await tester.tap(find.text('小猫'));
     await tester.pumpAndSettle();
 
-    expect(find.text('覆盖本机已有的？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '覆盖'));
+    expect(find.text('Replace what\'s on this phone?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Replace'));
     await tester.pumpAndSettle();
     expect(identical(install.confirmed.single, request), isTrue);
     expect(install.installs, isEmpty);
@@ -455,8 +427,8 @@ void main() {
     await pump(tester, catalog([WorkshopItemState(entry: cat, unavailable: 'workshop_min_app')]));
     await tester.tap(find.text('小猫'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('需要 KH Go'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '获取').last).onPressed, isNull);
+    expect(find.textContaining('Requires KH Go'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Get').last).onPressed, isNull);
   });
 
   testWidgets('360 wide at 1.3× text does not overflow, list or sheet', (tester) async {
@@ -473,60 +445,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('detail sheet shows Whale Island mark, like/reactions, and clickable tag closes sheet and filters', (tester) async {
+  testWidgets('detail sheet: clickable tag closes sheet and filters', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final cat = entry(id: 'cat', zh: '小猫', category: 'animal', tags: ['治愈', '像素'], updatedAt: '2026-12-08T00:00:00.000Z');
     final fox = entry(id: 'fox', zh: '小狐狸', category: 'animal', tags: ['像素']);
-    final stats = MarketStatsSnapshot(
-      generatedAt: DateTime.utc(2026, 12, 10),
-      workshop: const {
-        'pet/cat': ItemEngagementStats(
-          downloads: 230,
-          likes: 18,
-          reactions: {'cute': 9, 'polished': 4},
-          authorIslandNo: 42,
-        ),
-      },
-    );
     final (controller, _) = await pump(
       tester,
       catalog([WorkshopItemState(entry: cat), WorkshopItemState(entry: fox)]),
-      stats: stats,
-      overrides: [
-        marketVoterIdentityStoreProvider.overrideWithValue(_InMemorySecretStore()),
-        marketApiHttpClientProvider.overrideWithValue(
-          MockClient((req) async {
-            if (req.url.path == '/api/market/v1/like') {
-              return http.Response(jsonEncode({'target': 'workshop:pet/cat', 'liked': true, 'downloads': 230, 'likes': 19}), 200);
-            }
-            return http.Response(jsonEncode({'target': 'workshop:pet/cat', 'tags': ['cute'], 'reactions': {'cute': 10, 'polished': 4}}), 200);
-          }),
-        ),
-      ],
     );
-
     await tester.tap(find.text('小猫'));
     await tester.pumpAndSettle();
-
-    expect(find.byType(WorkshopWhaleIslandMark), findsOneWidget);
-    expect(find.descendant(of: find.byType(WorkshopWhaleIslandMark), matching: find.text('NO. 00042')), findsOneWidget);
-    expect(find.byType(EngagementLikeButton), findsOneWidget);
-    expect(find.byType(EngagementReactionsSection), findsOneWidget);
-    expect(find.text('大家怎么看'), findsOneWidget);
-    expect(find.text('颜值在线'), findsOneWidget);
-    expect(find.descendant(of: find.byType(WorkshopItemSheet), matching: find.text('230')), findsOneWidget);
-
-    // Tap like button -> count updates to 19 in both the sheet and underlying card.
-    await tester.tap(find.byType(EngagementLikeButton));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(WorkshopItemSheet), matching: find.text('19')), findsOneWidget);
-
-    // Tap reaction chip -> count updates to 10.
-    await tester.tap(find.text('颜值在线'));
-    await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byType(WorkshopItemSheet), matching: find.text('10')), findsOneWidget);
-
-    // Tap a tag chip inside the detail sheet -> closes sheet and filters browse list by that tag.
+    expect(find.byType(WorkshopItemSheet), findsOneWidget);
     await tester.tap(find.text('治愈').last);
     await tester.pumpAndSettle();
     expect(controller.state.tag, '治愈');
@@ -632,7 +561,6 @@ void main() {
         overrides: [
           workshopCatalogProvider.overrideWith(() => FixedCatalog(catalog([WorkshopItemState(entry: themeEntry)]))),
           workshopInstallProvider.overrideWith(() => FixedInstall(const WorkshopInstallState())),
-          marketStatsProvider.overrideWith((ref) async => MarketStatsSnapshot.empty),
           workshopRepositoryProvider.overrideWith((ref) async => repo),
         ],
         child: Consumer(
@@ -650,7 +578,7 @@ void main() {
             return MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: theme,
-              locale: const Locale('zh', 'CN'),
+              locale: const Locale('en'),
               supportedLocales: L10n.supportedLocales,
               localizationsDelegates: L10n.localizationsDelegates,
               builder: (context, child) => MirroredSideInsets(child: child!),
@@ -673,10 +601,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('workshop-theme-preview-stop')));
     await tester.pump();
     expect(find.byType(EmptyView), findsNothing);
-    expect(find.text('重试'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
     await tester.pump(const Duration(milliseconds: 80));
     expect(find.byType(EmptyView), findsNothing);
-    expect(find.text('重试'), findsNothing);
+    expect(find.text('Retry'), findsNothing);
     await tester.pumpAndSettle();
     for (var i = 0; i < 20 && tempDir.existsSync(); i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 25)));

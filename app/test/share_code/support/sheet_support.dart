@@ -13,11 +13,10 @@ import 'package:kh_app/state/connection_state.dart';
 import 'package:kh_app/state/hosts_state.dart';
 import 'package:kh_app/ui/share_code/share_out.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_client/kh_client.dart';
+import 'package:kh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
-import 'package:kh_app/state/plugins_state.dart' show MarketEntry;
 
 import 'fake_engine.dart';
 
@@ -33,18 +32,6 @@ const notesPlugin = SharedPlugin(
   title: '读书笔记',
   author: 'Acme 工作室',
   summary: '把对话整理成读书笔记，按章节归档',
-);
-
-/// The market's entry for [notesPlugin]: its picture card.
-final notesEntry = MarketEntry(
-  MarketPlugin(
-    name: '@acme/dsh-notes',
-    author: 'Acme 工作室',
-    sortKeys: const {'stars': 128},
-    versions: [MarketVersion(version: '1.4.2', published: DateTime.utc(2026, 10, 12), source: const MarketNpmSource())],
-  ),
-  webOnly: false,
-  categoryTitle: null,
 );
 
 FakeShareNet sampleNet() => FakeShareNet()

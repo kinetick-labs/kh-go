@@ -28,11 +28,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../phone/support.dart' show FixedActiveHost, FixedHosts;
 import '../../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 List<SearchHit> _search(String q) =>
-    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, zh: _zh, en: _en);
+    searchSettings(q, spots: SettingsIndex.spots, features: featureSections, en: _en);
 
 List<String> _ids(String q) => [for (final h in _search(q)) h.spot?.id ?? 'feature:${h.feature!.id}'];
 
@@ -79,7 +79,7 @@ void main() {
           return 'First, 首个';
         },
       );
-      final index = SettingsSearchIndex(spots: [spot], features: const [], zh: _zh, en: _en);
+      final index = SettingsSearchIndex(spots: [spot], features: const [], en: _en);
       expect((titles, keywords), (2, 2));
       for (final query in ['a', 'al', 'alpha', 'first', '首个']) {
         expect(index.search(query).single.spot, same(spot));
@@ -95,7 +95,6 @@ void main() {
           query,
           spots: SettingsIndex.spots,
           features: const [],
-          zh: _zh,
           en: _en,
           androidFeatures: false,
           ios: true,
@@ -103,6 +102,7 @@ void main() {
           hit.spot?.id,
       ];
       expect(ids('桌面宠物'), contains(Spots.petOutsideApp.id));
+      expect(ids('Show in the floating window'), isNot(contains(Spots.petOverlayShows.id)));
     });
 
     test('Android system commands find the phone page, not the engine shell', () {
@@ -141,7 +141,7 @@ void main() {
         keywords: (l) => l.localeName == 'es' ? 'Búsqueda, Idioma' : 'Search',
       );
       final fakeEs = _FakeEsL10n();
-      final index = SettingsSearchIndex(spots: [spot], features: const [], active: fakeEs, zh: _zh, en: _en);
+      final index = SettingsSearchIndex(spots: [spot], features: const [], active: fakeEs, en: _en);
       expect(index.search('configuracion').single.spot, same(spot));
       expect(index.search('espanol').single.spot, same(spot));
       expect(index.search('busqueda').single.spot, same(spot));
@@ -183,13 +183,13 @@ void main() {
       ]) {
         expect(_ids(old), contains(SettingsIndex.entry(page).id), reason: old);
       }
-      expect(_ids('引擎'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
+      expect(_ids('engine'), contains(SettingsIndex.entry(SettingsPageId.engine).id));
     });
 
     test('「别问我」 and 「自动执行命令」 both find 权限', () {
       final permission = SettingsIndex.entry(SettingsPageId.permission).id;
       expect(_ids('别问我'), contains(permission));
-      expect(_ids('自动执行命令'), contains(permission));
+      expect(_ids('Auto-run commands'), contains(permission));
       // Gone from the hub: it is 权限's 完全权限 now.
       expect(_ids('自动执行命令').first, permission);
     });
@@ -214,9 +214,9 @@ void main() {
     });
 
     test('全部功能 cards are searched too, but not the ones that open a settings page', () {
-      expect(_ids('自动化'), contains('feature:schedules'));
+      expect(_ids('Automation'), contains('feature:schedules'));
       expect(_ids('Automations'), contains('feature:schedules'));
-      expect(_ids('权限').where((id) => id.startsWith('feature:')), isEmpty);
+      expect(_ids('Permission').where((id) => id.startsWith('feature:')), isEmpty);
     });
 
     test('at most twenty, none for an empty query', () {
@@ -231,9 +231,9 @@ void main() {
       for (final word in SettingsSearchPage.suggestions(_zh)) {
         expect(find.text(word), findsOneWidget);
       }
-      await tester.tap(find.text('深色模式'));
+      await tester.tap(find.text('Dark mode'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('外观'), findsWidgets);
+      expect(find.textContaining('Appearance'), findsWidgets);
       expect(find.text('设置 › 外观 › 主题'), findsOneWidget);
     });
 
@@ -245,8 +245,8 @@ void main() {
 
     testWidgets('a result opens its page at the row, back comes here, and the search is remembered', (tester) async {
       await _pumpSearch(tester);
-      await _type(tester, '字号');
-      await tester.tap(find.text('对话字号'));
+      await _type(tester, 'Text size');
+      await tester.tap(find.text('Chat text size'));
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -270,7 +270,7 @@ void main() {
         RecentSearches.key: ['保活', 'api key'],
       });
       await _pumpSearch(tester);
-      expect(find.text('最近'), findsOneWidget);
+      expect(find.text('Recent'), findsOneWidget);
       await tester.tap(find.text('保活'));
       await tester.pumpAndSettle();
       expect(find.text('后台运行 · 保活'), findsOneWidget);
@@ -278,15 +278,15 @@ void main() {
 
     testWidgets('a row that isn\'t there right now says why', (tester) async {
       await _pumpSearch(tester, overrides: _overrides(host: const HostRef.ssh('lab')));
-      await _type(tester, '个人偏好');
-      expect(find.text('连接本机时可用'), findsOneWidget);
+      await _type(tester, 'Personal preferences');
+      expect(find.text('Available on this phone\'s engine'), findsOneWidget);
     });
 
     testWidgets('nothing found: 问 AI with the question as typed, into a new chat', (tester) async {
       await _pumpSearch(tester);
       await _type(tester, '怎么把对话导出成 PDF');
-      expect(find.text('没有找到相关设置'), findsOneWidget);
-      await tester.tap(find.text('问 AI：「怎么把对话导出成 PDF」'));
+      expect(find.text('No matching settings'), findsOneWidget);
+      await tester.tap(find.text('Ask AI: “怎么把对话导出成 PDF”'));
       await tester.pumpAndSettle();
       expect(_container(tester).read(composeInboxProvider).single.text, '/dsh-go-guide 怎么把对话导出成 PDF');
     });
@@ -294,8 +294,8 @@ void main() {
     testWidgets('no 问 AI in 网页模式', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), askAiAvailableProvider.overrideWithValue(false)]);
       await _type(tester, '怎么把对话导出成 PDF');
-      expect(find.text('没有找到相关设置'), findsOneWidget);
-      expect(find.textContaining('问 AI'), findsNothing);
+      expect(find.text('No matching settings'), findsOneWidget);
+      expect(find.textContaining('Ask AI'), findsNothing);
     });
 
     testWidgets('on HarmonyOS: the launcher icon, launch screen and picture shortcut are all there', (tester) async {
@@ -312,7 +312,7 @@ void main() {
       for (final q in ['悬浮窗', '无障碍', '电池优化']) {
         await _type(tester, q);
         expect(find.text(_zh.harmonySearchUnavailable), findsOneWidget, reason: q);
-        expect(find.text('没有找到相关设置'), findsNothing, reason: q);
+        expect(find.text('No matching settings'), findsNothing, reason: q);
       }
       // 手机操控 by its old name finds what stands in for it there.
       for (final q in ['手机操控', 'phone control']) {
@@ -321,16 +321,16 @@ void main() {
         expect(find.textContaining(_zh.systemActionsTitle, findRichText: true), findsWidgets, reason: q);
       }
       await _type(tester, '怎么把对话导出成 PDF');
-      expect(find.text('没有找到相关设置'), findsOneWidget);
+      expect(find.text('No matching settings'), findsOneWidget);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
-      await _type(tester, '后台运行');
-      expect(find.text('没有找到相关设置'), findsNothing);
+      await _type(tester, 'Background');
+      expect(find.text('No matching settings'), findsNothing);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
     });
 
     testWidgets('on HarmonyOS: the progress notification is listed by its own name', (tester) async {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('ohos')]);
-      await _type(tester, '进度通知');
+      await _type(tester, 'Progress notification');
       expect(find.text(_zh.harmonyLiveSwitch), findsOneWidget);
       expect(find.text(_zh.liveSettingsSwitch), findsNothing);
     });
@@ -339,11 +339,11 @@ void main() {
       await _pumpSearch(tester, overrides: [..._overrides(), operatingSystemProvider.overrideWithValue('android')]);
       for (final q in ['悬浮窗', '手机操控', '无障碍', 'phone control', '电池优化']) {
         await _type(tester, q);
-        expect(find.text('没有找到相关设置'), findsNothing, reason: q);
+        expect(find.text('No matching settings'), findsNothing, reason: q);
         expect(find.text(_zh.harmonySearchUnavailable), findsNothing, reason: q);
       }
       await _type(tester, '怎么把对话导出成 PDF');
-      expect(find.text('没有找到相关设置'), findsOneWidget);
+      expect(find.text('No matching settings'), findsOneWidget);
       expect(find.text(_zh.harmonySearchUnavailable), findsNothing);
     });
   });
@@ -381,7 +381,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final gear = find.bySemanticsLabel('设置');
+      final gear = find.bySemanticsLabel('Settings');
       await tester.longPress(gear);
       await tester.pumpAndSettle();
       expect((held, tapped), (1, 0));

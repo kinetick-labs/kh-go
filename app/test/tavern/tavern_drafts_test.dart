@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:kh_app/l10n/gen/app_localizations_zh.dart';
+import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/tavern/tavern_authoring.dart';
 import 'package:kh_app/tavern/tavern_preview.dart';
 import 'package:kh_app/tavern/tavern_provider.dart';
@@ -8,7 +8,7 @@ import 'package:kh_app/ui/tavern/tavern_draft_page.dart';
 import 'package:kh_app/ui/tavern/tavern_draft_trial_page.dart';
 import 'package:kh_app/ui/tavern/tavern_drafts_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_tavern/kh_tavern.dart';
+import 'package:kh_tavern/dsh_tavern.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -247,8 +247,8 @@ Future<void> _open(
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -262,7 +262,7 @@ Checkbox _box(WidgetTester tester, String id) =>
     tester.widget<Checkbox>(find.descendant(of: _change(id), matching: find.byType(Checkbox)));
 
 void main() {
-  final l10n = L10nZh();
+  final l10n = lookupL10n(AppLocale.en);
 
   test('a change is placed in the words the card pages use; elsewhere it stays a pointer', () {
     expect(tavernDraftPlace(l10n, '/data/first_mes'), '开场白');
@@ -297,7 +297,7 @@ void main() {
   ) async {
     final tavern = _Drafts();
     await _open(tester, tavern);
-    expect(find.descendant(of: _change('c1'), matching: find.text('开场白')), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('Greeting')), findsOneWidget);
     expect(find.descendant(of: _change('c1'), matching: find.text('你又来了。')), findsOneWidget);
 
     // c3's keys go with c2's content: unticking c2 unticks c3 too.
@@ -305,14 +305,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(_box(tester, 'c2').value, isFalse);
     expect(_box(tester, 'c3').value, isFalse);
-    expect(find.text('应用 1 处'), findsOneWidget);
+    expect(find.text('Apply 1'), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-apply-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
     expect(tavern.applied.single.ids, ['c1']);
     expect(tavern.applied.single.expected, _authority);
-    expect(find.text('已应用到「林晚」'), findsOneWidget);
-    expect(find.descendant(of: _change('c1'), matching: find.text('已应用')), findsOneWidget);
+    expect(find.text('Applied to 林晚'), findsOneWidget);
+    expect(find.descendant(of: _change('c1'), matching: find.text('Applied')), findsOneWidget);
 
     await tester.tap(find.byKey(ValueKey('tavern-draft-catch-up-${_card.physicalResourceId}')));
     await tester.pumpAndSettle();
@@ -375,7 +375,7 @@ void main() {
     final tavern = _Drafts();
     await _open(tester, tavern, home: const TavernDraftsPage(characterId: 'lin'));
     expect(find.byKey(const ValueKey('tavern-drafts-empty')), findsOneWidget);
-    await tester.tap(find.text('新草稿').last);
+    await tester.tap(find.text('New draft').last);
     await tester.pumpAndSettle();
     expect(tavern.created!.single.physicalResourceId, _card.physicalResourceId);
     expect(find.byType(TavernDraftPage), findsOneWidget);
@@ -431,7 +431,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('你又来了。'), findsOneWidget);
-    expect(find.textContaining('输入 120（缓存 0）· 输出 8'), findsOneWidget);
+    expect(find.textContaining('In 120 (cached 0) · out 8'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-draft-trial-play')), findsOneWidget);
   });
 }
