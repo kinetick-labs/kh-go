@@ -1,4 +1,113 @@
-// Expression helpers for tavern characters and visual-novel backdrops.
+// A tavern character's Live2D model (docs/design/roleplay.md: a
+// character with a Live2D pack is drawn with it on the visual novel stage).
+// One pack per character, drawn in the visual novel layout.
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'live2d_pack.dart';
+
+/// `<app support>/tavern/live2d`: a folder per character.
+final tavernLive2dRootProvider = Provider<Future<Directory> Function()>(
+  (ref) =>
+      () async => Directory('${(await getApplicationSupportDirectory()).path}/tavern/live2d'),
+);
+
+/// The pack that comes inside the app, if this build has one.
+final tavernBundledPackProvider = Provider<Future<Uint8List?> Function()>((ref) => loadBundledLive2dPack);
+
+/// A zip the person picks, copied where the unzipper can seek (picks may be
+/// content URIs); null when backed out. The caller deletes it.
+final tavernLive2dPickerProvider = Provider<Future<File?> Function()>(
+  (ref) => () async {
+    final picked = await FilePicker.pickFile();
+    if (picked == null) return null;
+    final temp = File(
+      '${(await getTemporaryDirectory()).path}/tavern-live2d-${DateTime.now().microsecondsSinceEpoch}.zip',
+    );
+    final sink = temp.openWrite();
+    try {
+      await sink.addStream(picked.readAsByteStream());
+    } finally {
+      await sink.close();
+    }
+    return temp;
+  },
+);
+
+/// The runtime a pack must carry (tests bring their own).
+final tavernLive2dRuntimeProvider = Provider<String>((ref) => live2dRuntimeDigest);
+
+/// The character's store, installed or not.
+Future<Live2dPackStore> tavernLive2dStore(
+  Future<Directory> Function() root,
+  String characterId, {
+  String expectedRuntime = live2dRuntimeDigest,
+}) async => Live2dPackStore(
+  // Any ID as a folder name, nothing that climbs out.
+  Directory('${(await root()).path}/${base64Url.encode(utf8.encode(characterId)).replaceAll('=', '')}'),
+  expectedRuntime: expectedRuntime,
+);
+
+/// The character's installed pack; null for none (or no storage to look in).
+final tavernLive2dProvider = FutureProvider.autoDispose.family<Live2dPackStore?, String>((ref, characterId) async {
+  try {
+    final store = await tavernLive2dStore(
+      ref.watch(tavernLive2dRootProvider),
+      characterId,
+      expectedRuntime: ref.watch(tavernLive2dRuntimeProvider),
+    );
+    return await store.installed() ? store : null;
+  } on Object {
+    return null;
+  }
+});
+
+/// Installs [zip] (a model's folder zipped, or a whole pack) as the
+/// character's. A model on its own needs the Live2D runtime from the pack
+/// inside the app; without one, throws [Live2dPackProblem.noRuntime].
+Future<void> installTavernLive2d(
+  Live2dPackStore store,
+  String zip, {
+  required Future<Uint8List?> Function() bundled,
+}) async {
+  try {
+    await store.install(zip);
+    return;
+  } on Live2dPackException catch (error) {
+    if (error.problem != Live2dPackProblem.noRuntime) rethrow;
+  }
+  final bytes = await bundled();
+  if (bytes == null) throw const Live2dPackException(Live2dPackProblem.noRuntime);
+  final whole = File('${store.root.path}.runtime-${DateTime.now().microsecondsSinceEpoch}.zip');
+  try {
+    await store.root.create(recursive: true);
+    await whole.writeAsBytes(bytes, flush: true);
+    await store.install(whole.path);
+  } finally {
+    if (await whole.exists()) await whole.delete();
+  }
+  await store.install(zip);
+}
+
+/// Takes the character's model away, folder and all.
+Future<void> removeTavernLive2d(Live2dPackStore store) async {
+  if (await store.root.exists()) await store.root.delete(recursive: true);
+}
+
+/// Lets a deleted character's model go.
+Future<void> forgetTavernLive2d(Future<Directory> Function() root, String characterId) async {
+  try {
+    await removeTavernLive2d(await tavernLive2dStore(root, characterId));
+  } on Object {
+    // Nothing there, or no storage: nothing to let go.
+  }
+}
 
 /// What the stage does for one page of the story ([type], [args] for
 /// `stage.command`): listening while you speak; for hers, her mouth moving
