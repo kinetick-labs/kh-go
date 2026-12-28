@@ -563,13 +563,13 @@ test('findDsh and managerCommand locate binaries inside quoted PATH directories 
   const root = makeTempDir(t, 'quoted-path-');
   const spacedDir = join(root, 'My Spaced Tools');
   mkdirSync(spacedDir, { recursive: true });
-  const dshName = WINDOWS ? 'dsh.exe' : 'dsh';
-  const dshFile = join(spacedDir, dshName);
-  writeFileSync(dshFile, 'stub', { mode: 0o755 });
+  const khName = WINDOWS ? 'kh.exe' : 'kh';
+  const khFile = join(spacedDir, khName);
+  writeFileSync(khFile, 'stub', { mode: 0o755 });
 
   const foundDsh = findDsh({ home: root, env: { PATH: `"${spacedDir}"` } });
   assert.ok(foundDsh);
-  assert.equal(foundDsh.file, dshFile);
+  assert.equal(foundDsh.file, khFile);
 
   if (!WINDOWS) {
     const pnpmFile = join(spacedDir, 'pnpm');

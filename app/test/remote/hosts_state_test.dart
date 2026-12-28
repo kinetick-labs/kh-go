@@ -94,7 +94,7 @@ void main() {
       final min = SshHostConfig.fromJson({'id': 'ssh-x', 'host': 'h', 'user': 'u', 'port': 99999})!;
       expect(min.port, 22);
       expect(min.name, 'h');
-      expect(min.launchCommand, 'dsh web');
+      expect(min.launchCommand, 'kh web');
       expect(min.auth, SshAuthMethod.password);
       expect(min.dshMode, SshDshMode.managed);
       expect(min.compression, isTrue);

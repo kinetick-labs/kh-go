@@ -1,7 +1,7 @@
 // Update sources without a beta channel token: compare our release feed and
 // GitHub, with accelerators as a last resort. Never use go.chimneys.ai here.
 // The copy can be moved or dropped at build time
-// (DSH_UPDATE_MIRROR).
+// (KH_UPDATE_MIRROR).
 
 import 'dart:convert';
 
@@ -173,7 +173,7 @@ void main() {
     });
   });
 
-  group('KH Go Run preview track (DSH_UPDATE_CHANNEL=run)', () {
+  group('KH Go Run preview track (KH_UPDATE_CHANNEL=run)', () {
     const runFeed = 'https://dl.chimneys.ai/run/update.json';
     const runApk = 'https://dl.chimneys.ai/run/1.6.2-run.1/dsh-run-1.6.2-run.1-arm64.apk';
     final sources = buildUpdateSources(

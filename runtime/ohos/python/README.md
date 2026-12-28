@@ -51,7 +51,7 @@ python3.14 runtime/ohos/python/prepare-bundle.py \
   --output "$BUILD/python-bundle"
 ```
 
-4. **纳入运行时与 HAP**：`compose-runtime.py` 追加 `--python-bundle "$BUILD/python-bundle"`，并将 `libkh_python.so` 与 `libpython3.14.so` 放入 `DSH_OHOS_NATIVE_LIBS`（`build-hap.sh` 与 `audit-hap.py` 要求双库与 runtime manifest 成对存在）。
+4. **纳入运行时与 HAP**：`compose-runtime.py` 追加 `--python-bundle "$BUILD/python-bundle"`，并将 `libkh_python.so` 与 `libpython3.14.so` 放入 `KH_OHOS_NATIVE_LIBS`（`build-hap.sh` 与 `audit-hap.py` 要求双库与 runtime manifest 成对存在）。
 
 ## 定向验证
 

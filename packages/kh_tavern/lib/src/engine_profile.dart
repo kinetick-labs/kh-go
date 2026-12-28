@@ -4,7 +4,7 @@ part of 'engine.dart';
 // resource identity or response text is included in this output.
 class _TurnProfile {
   _TurnProfile._();
-  static final _enabled = Platform.environment['DSH_TAVERN_PROFILE'] == '1';
+  static final _enabled = Platform.environment['KH_TAVERN_PROFILE'] == '1';
   static _TurnProfile? start() => _enabled ? _TurnProfile._() : null;
 
   final _watch = Stopwatch()..start();
@@ -67,7 +67,7 @@ class _TurnProfile {
             },
         },
     };
-    stdout.writeln('DSH_TAVERN_PROFILE ${jsonEncode(data)}');
+    stdout.writeln('KH_TAVERN_PROFILE ${jsonEncode(data)}');
   }
 }
 

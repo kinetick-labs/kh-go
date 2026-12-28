@@ -40,7 +40,7 @@ final desktopNow = DateTime.fromMillisecondsSinceEpoch(hiveNow);
 Future<void> loadDesktopFonts() async {
   final family = AppType.desktopFamily(Platform.operatingSystem);
   if (family == null) return;
-  final folder = Platform.environment['DSH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
+  final folder = Platform.environment['KH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
   for (final weight in ['Light', 'Regular', 'Bold']) {
     await loadFontFromList(File('$folder/NotoSansCJK-$weight.ttc').readAsBytesSync(), fontFamily: family);
   }

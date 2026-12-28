@@ -140,7 +140,8 @@ void main() {
       final body = jsonDecode(await request.cast<List<int>>().transform(utf8.decoder).join()) as Map<String, dynamic>;
       expect(body['workspaceId'], 'space / 中文');
       final metadata = body['client'] as Map<String, dynamic>;
-      const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '0.1.0');
+      const version = String.fromEnvironment('KH_APP_VERSION',
+          defaultValue: String.fromEnvironment('DSH_APP_VERSION', defaultValue: '0.1.0'));
       expect(metadata['version'], version.split('+').first);
       expect(metadata['locale'], matches(RegExp(r'^[\x20-\x7e]{1,64}$')));
       expect(metadata['timezoneOffsetSeconds'], DateTime.now().timeZoneOffset.inSeconds);

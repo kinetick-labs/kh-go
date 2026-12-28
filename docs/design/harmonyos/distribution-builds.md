@@ -37,7 +37,7 @@ tooling/ohos/check-arkts.sh --sdk <SDK> --full --aot <dir> --native <dir> --runt
 | `DSH_OHOS_SIGN_TOOL` | HarmonyOS SDK 的 `hap-sign-tool.jar` 路径 |
 | `JAVA_HOME` | 匹配签名工具的 JDK（验证基线为 JDK 17） |
 
-同时沿用 `FLUTTER_OHOS`、`DSH_OHOS_NATIVE_LIBS`、`DSH_NODE_HEADERS`、`DSH_OHOS_RUNTIME`。工程内 `build-profile` 的 `signingConfigs` 保持为空，签名由辅助程序在仓库外 `0700` 临时目录以 `0600` 参数文件调用 `sign-app -mode localSign` / `verify-app`（SHA256withECDSA，API 26），结束后自动清理临时文件且不回显密钥/UDID。
+同时沿用 `FLUTTER_OHOS`、`KH_OHOS_NATIVE_LIBS`、`DSH_NODE_HEADERS`、`KH_OHOS_RUNTIME`。工程内 `build-profile` 的 `signingConfigs` 保持为空，签名由辅助程序在仓库外 `0700` 临时目录以 `0600` 参数文件调用 `sign-app -mode localSign` / `verify-app`（SHA256withECDSA，API 26），结束后自动清理临时文件且不回显密钥/UDID。
 
 ## 权限裁剪对照
 

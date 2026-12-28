@@ -179,7 +179,7 @@ Future<ui.Color> _centerPixelOf(CustomPainter painter, Size size) async {
 
 void main() {
   setUpAll(() async {
-    final fontDir = Platform.environment['DSH_TEST_FONT_DIR'];
+    final fontDir = Platform.environment['KH_TEST_FONT_DIR'];
     if (fontDir != null && Directory(fontDir).existsSync()) {
       await loadDesktopFonts();
     }

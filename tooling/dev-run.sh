@@ -146,5 +146,5 @@ cd "$APP"
 name=$(sed -n 's/^ *versionName=\([^[:space:]]*\).*/\1/p' <<<"$package" | head -n 1)
 code=$(sed -n 's/^ *versionCode=\([0-9]*\).*/\1/p' <<<"$package" | head -n 1)
 # The same define the APK was built with, or a reload would change what it reads.
-exec_flutter=(flutter attach -d "$serial" --app-id "$PKG" "--dart-define=DSH_APP_VERSION=$name+$code")
+exec_flutter=(flutter attach -d "$serial" --app-id "$PKG" "--dart-define=KH_APP_VERSION=$name+$code")
 "${exec_flutter[@]}"

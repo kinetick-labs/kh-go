@@ -130,12 +130,12 @@ class UpdateMirror {
 const publicMirrors = <UpdateMirror>[];
 
 const _unset = '\u0000';
-const _mirrorDefine = String.fromEnvironment('DSH_UPDATE_MIRROR', defaultValue: updateDownloadOrigin);
-const _feedDefine = String.fromEnvironment('DSH_UPDATE_FEED', defaultValue: _unset);
-const _mirrorsDefine = String.fromEnvironment('DSH_UPDATE_MIRRORS', defaultValue: _unset);
-const _channelDefine = String.fromEnvironment('DSH_UPDATE_CHANNEL');
+const _mirrorDefine = String.fromEnvironment('KH_UPDATE_MIRROR', defaultValue: updateDownloadOrigin);
+const _feedDefine = String.fromEnvironment('KH_UPDATE_FEED', defaultValue: _unset);
+const _mirrorsDefine = String.fromEnvironment('KH_UPDATE_MIRRORS', defaultValue: _unset);
+const _channelDefine = String.fromEnvironment('KH_UPDATE_CHANNEL');
 const _betaTokenDefine = String.fromEnvironment('DSH_BETA_CHANNEL_TOKEN');
-const _betaOriginDefine = String.fromEnvironment('DSH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
+const _betaOriginDefine = String.fromEnvironment('KH_BETA_CHANNEL_ORIGIN', defaultValue: updateMirrorOrigin);
 
 /// Whether this build is pinned to the standalone `KH Go Run` preview track.
 bool get isRunUpdateChannel => _channelDefine.trim().toLowerCase() == runUpdateChannel;

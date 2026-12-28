@@ -2,7 +2,7 @@
 // and a few frames of each movement, light and dark, Chinese and English, as PNGs to be
 // judged by eye.
 //
-//   DSH_TEST_FONT_DIR=<fonts> DSH_DESKTOP_GALLERY_OUT=<folder> \
+//   KH_TEST_FONT_DIR=<fonts> DSH_DESKTOP_GALLERY_OUT=<folder> \
 //     flutter test --no-pub test/desktop/desktop_gallery_dump_test.dart
 //
 // DSH_DESKTOP_GALLERY_ONLY=<substring> renders only the shots whose name has it.

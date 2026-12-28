@@ -31,7 +31,7 @@ export const WSL_CLI_TARGETS = [
   { backendId: 'acp:qwen', command: 'qwen' },
   { backendId: 'acp:pi', command: 'pi-acp' },
   { backendId: 'acp:agy', command: 'agy' },
-  { backendId: 'acp:dsh', command: 'dsh' },
+  { backendId: 'acp:dsh', command: 'kh' },
 ];
 
 /** Decodes `wsl.exe` stdout safely across UTF-16LE (with/without BOM) and UTF-8. */

@@ -251,8 +251,8 @@ async function fakeDsh(t, script, name = '含 空格', startMs = 4000) {
   const bin = join(root, name);
   await mkdir(bin);
   await writeFile(join(bin, 'web.cjs'), script);
-  if (windows) await writeFile(join(bin, 'dsh.cmd'), '@set "BIN=%~dp0"\r\n@node "%BIN%web.cjs" %*\r\n');
-  else await writeFile(join(bin, 'dsh'), `#!/bin/sh\nexec "${process.execPath}" "${bin}/web.cjs" "$@"\n`, { mode: 0o755 });
+  if (windows) await writeFile(join(bin, 'kh.cmd'), '@set "BIN=%~dp0"\r\n@node "%BIN%web.cjs" %*\r\n');
+  else await writeFile(join(bin, 'kh'), `#!/bin/sh\nexec "${process.execPath}" "${bin}/web.cjs" "$@"\n`, { mode: 0o755 });
   const dsh = createDsh({ dataRoot: root, home: root, env: { PATH: bin }, startMs });
   defer(() => dsh.stop());
   return { root, dsh };

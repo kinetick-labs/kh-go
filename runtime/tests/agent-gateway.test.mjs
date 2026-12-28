@@ -519,9 +519,9 @@ const server = require('node:http').createServer((request, response) => {
 server.listen(0, '127.0.0.1', () => console.log('dsh web: http://127.0.0.1:' + server.address().port + '/?token=fake-token'));
 `, { mode: 0o755 });
   if (process.platform === 'win32') {
-    writeFileSync(join(bin, 'dsh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%"  "%dp0%\\node_modules\\@deepseek-ai\\dsh\\bin\\dsh.js" %*\r\n');
+    writeFileSync(join(bin, 'kh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%"  "%dp0%\\node_modules\\@deepseek-ai\\dsh\\bin\\dsh.js" %*\r\n');
   } else {
-    writeFileSync(join(bin, 'dsh'), `#!/bin/sh\nexec "${process.execPath}" "${join(entry, 'dsh.js')}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(bin, 'kh'), `#!/bin/sh\nexec "${process.execPath}" "${join(entry, 'dsh.js')}" "$@"\n`, { mode: 0o755 });
   }
   return bin;
 }

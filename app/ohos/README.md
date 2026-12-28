@@ -4,12 +4,12 @@
 
 ```sh
 FLUTTER_OHOS=/path/to/flutter-ohos/bin/flutter \
-DSH_OHOS_NATIVE_LIBS=/path/to/hap-libs/arm64-v8a \
+KH_OHOS_NATIVE_LIBS=/path/to/hap-libs/arm64-v8a \
 DSH_NODE_HEADERS=/path/to/node-v24.22.1/src \
   tooling/ohos/build-hap.sh
 ```
 
-`DSH_OHOS_NATIVE_LIBS` 是 `runtime/ohos/native/build-hap-libs.py` 的输出（见 `runtime/ohos/node/BUILD.md`），只在本次构建放进 `entry/libs/arm64-v8a`，缺任何一个库都直接失败。
+`KH_OHOS_NATIVE_LIBS` 是 `runtime/ohos/native/build-hap-libs.py` 的输出（见 `runtime/ohos/node/BUILD.md`），只在本次构建放进 `entry/libs/arm64-v8a`，缺任何一个库都直接失败。
 
 ## 现状
 

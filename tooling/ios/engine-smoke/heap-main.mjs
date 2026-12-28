@@ -1,7 +1,7 @@
 import {getHeapStatistics} from 'node:v8';
 import {Worker} from 'node:worker_threads';
 
-const round = Number(process.env.DSH_IOS_HEAP_SMOKE_ROUND);
+const round = Number(process.env.KH_IOS_HEAP_SMOKE_ROUND);
 const heapLimit = getHeapStatistics().heap_size_limit;
 const note = (kind, extra = {}) => console.log(JSON.stringify({kind, round, pid: process.pid, heapLimit, ...extra}));
 if (round !== 1 && round !== 2) throw new Error('HEAP_SMOKE_INVALID_ROUND');

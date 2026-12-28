@@ -211,7 +211,7 @@ void main() {
     });
 
     testWidgets('PluginCommandBox shows DrawnCheck in fluid tier and resets cleanly after timeout', (tester) async {
-      await tester.pumpWidget(_app(fluid: true, child: const PluginCommandBox(command: 'dsh plugin add foo')));
+      await tester.pumpWidget(_app(fluid: true, child: const PluginCommandBox(command: 'kh plugin add foo')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(AppIcons.copy));

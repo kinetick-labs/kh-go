@@ -74,13 +74,13 @@ jobs:
           node runtime/ohos/process/build-rg-regex.mjs
       - name: Prepare isolated locked DSH test inputs
         env:
-          DSH_GUEST_ENGINE_VERSION: ${{ steps.runtime-version.outputs.dsh }}
+          KH_GUEST_ENGINE_VERSION: ${{ steps.runtime-version.outputs.dsh }}
         run: |
           prefix="$RUNNER_TEMP/ios-guest-test-dsh"
           mkdir "$prefix"
-          cp "runtime/locks/dsh-$DSH_GUEST_ENGINE_VERSION/"package*.json "$prefix/"
+          cp "runtime/locks/dsh-$KH_GUEST_ENGINE_VERSION/"package*.json "$prefix/"
           npm ci --ignore-scripts --no-audit --no-fund --prefix "$prefix"
-          python3 -I -B runtime/lib/rtbuild.py patch-dsh --prefix "$prefix" --kh-version "$DSH_GUEST_ENGINE_VERSION" --target ohos --out "$prefix/patch-results.json" --target-report "$prefix/target-report.json"
+          python3 -I -B runtime/lib/rtbuild.py patch-dsh --prefix "$prefix" --kh-version "$KH_GUEST_ENGINE_VERSION" --target ohos --out "$prefix/patch-results.json" --target-report "$prefix/target-report.json"
           echo "IOS_GUEST_TEST_PREFIX=$prefix" >> "$GITHUB_ENV"
       - name: Check routing, approval tickets and descriptor admission without Apple code
         run: |
@@ -96,7 +96,7 @@ jobs:
         shell: bash
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      DSH_IOS_ENGINE_WORK: ${{ github.workspace }}/../engine-work
+      KH_IOS_ENGINE_WORK: ${{ github.workspace }}/../engine-work
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -115,7 +115,7 @@ jobs:
 
       - name: Check guest suspension and cancellation contracts
         run: |
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           # route/runtime need the patched DSH prefix; the routing job runs them.
           "$node" --test tooling/ios/guest-tests/channel-cancel.test.mjs tooling/ios/guest-tests/suspended.test.mjs
           python3 tooling/ios/guest-tests/test-crash-marker.py
@@ -206,13 +206,13 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/tree"
           unzip -q app/ios/Engine/runtime.zip 'files/*' -d "$RUNNER_TEMP/tree"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           "$node" tooling/ios/guest-tests/suspended-routing.mjs "$RUNNER_TEMP/tree/files/runtime/ohos/process/build/just-bash/index.js"
           udid="$(python3 tooling/ios/engine-smoke/pick-simulator.py)"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
-          echo "DSH_SIMULATOR=$udid" >> "$GITHUB_ENV"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          echo "KH_SIMULATOR=$udid" >> "$GITHUB_ENV"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           status=0
           "$node" tooling/ios/engine-smoke/drive.mjs --simulator "$udid" --smoke "$RUNNER_TEMP/smoke"             --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/smoke-work"             --ws "$RUNNER_TEMP/tree/files" || status=$?
           "$node" tooling/ios/engine-smoke/annotate.mjs "$RUNNER_TEMP/smoke-work"
@@ -244,8 +244,8 @@ jobs:
             test -f "$RUNNER_TEMP/sim/$name.framework/$name"
           done
           xcrun --sdk iphonesimulator clang -target arm64-apple-ios15.0-simulator tooling/ios/engine-smoke/guest-smoke.c -o "$RUNNER_TEMP/guest-smoke"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/guest-drive.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/guest-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/guest-smoke-work" --ws "$RUNNER_TEMP/tree/files" --rootfs "$RUNNER_TEMP/guest-installation/rootfs"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/guest-drive.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/guest-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/guest-smoke-work" --ws "$RUNNER_TEMP/tree/files" --rootfs "$RUNNER_TEMP/guest-installation/rootfs"
 
       - name: Keep real guest approval evidence
         if: always()

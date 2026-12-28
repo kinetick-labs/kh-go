@@ -46,7 +46,7 @@ class DevRunDevicesTest(unittest.TestCase):
             lines = [b"List of devices attached"] + [row.encode() for row in rows] + [b"", b""]
             (root / "devices.txt").write_bytes(newline.join(lines))
             env = dict(os.environ, PATH=str(binary.parent) + os.pathsep + os.environ.get("PATH", ""),
-                       DSH_ANDROID_TOOLS=str(root / "no-sdk"), DSH_FLUTTER=str(root / "no-flutter"),
+                       KH_ANDROID_TOOLS=str(root / "no-sdk"), KH_FLUTTER=str(root / "no-flutter"),
                        DEV_RUN_TEST_ROOT=str(root), DEV_RUN_TEST_ADB_STATUS=str(adb_status))
             for key in ("WINDIR", "BASH_ENV", "ENV"):
                 env.pop(key, None)

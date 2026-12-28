@@ -40,17 +40,17 @@ function writeFakeDsh(dir, script, { shimStyle = 'npm' } = {}) {
   writeFileSync(entry, script, { mode: 0o755 });
   if (WINDOWS) {
     if (shimStyle === 'npm') {
-      writeFileSync(join(bin, 'dsh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%" "%dp0%\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
+      writeFileSync(join(bin, 'kh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%" "%dp0%\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
     } else if (shimStyle === 'no-slash') {
-      writeFileSync(join(bin, 'dsh.cmd'), '@node "%~dp0node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
+      writeFileSync(join(bin, 'kh.cmd'), '@node "%~dp0node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
     } else if (shimStyle === 'fallback') {
-      writeFileSync(join(bin, 'dsh.cmd'), `@ECHO off\r\nnode "${entry}" %*\r\n`);
+      writeFileSync(join(bin, 'kh.cmd'), `@ECHO off\r\nnode "${entry}" %*\r\n`);
     }
   } else {
     if (shimStyle === 'env-node') {
-      writeFileSync(join(bin, 'dsh'), `#!/usr/bin/env node\n${script}`, { mode: 0o755 });
+      writeFileSync(join(bin, 'kh'), `#!/usr/bin/env node\n${script}`, { mode: 0o755 });
     } else {
-      writeFileSync(join(bin, 'dsh'), `#!/bin/sh\nexec "${process.execPath}" "${entry}" "$@"\n`, { mode: 0o755 });
+      writeFileSync(join(bin, 'kh'), `#!/bin/sh\nexec "${process.execPath}" "${entry}" "$@"\n`, { mode: 0o755 });
     }
   }
   return { bin, entry };
@@ -220,7 +220,7 @@ process.exit(1);
   assert.equal(readFileSync(countFile, 'utf8').trim().split('\n').length, 1, 'coalesced and cached');
 
   // Replacing the binary updates mtime/size and invalidates the cache.
-  const target = WINDOWS ? entry : join(bin, 'dsh');
+  const target = WINDOWS ? entry : join(bin, 'kh');
   const nextScript = WINDOWS ? makeScript('0.3.1-b') : `#!/usr/bin/env node\n${makeScript('0.3.1-b')}`;
   writeFileSync(target, nextScript, { mode: 0o755 });
   const future = new Date(Date.now() + 5000);

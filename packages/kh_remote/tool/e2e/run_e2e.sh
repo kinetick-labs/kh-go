@@ -8,7 +8,7 @@
 #
 # Usage: tool/e2e/run_e2e.sh [--keep]
 # Env:   UPSTREAM   ds-harness-remote checkout (default ../../.refs/ds-harness-remote-upstream)
-#        DSH_BIN    dsh launcher for the Host (default: dsh on PATH)
+#        KH_BIN    dsh launcher for the Host (default: dsh on PATH)
 #        PLUGIN_VERSION (default 0.5.23)
 #        PLUGIN_SPEC  anything `dsh plugin add` accepts, e.g. a packed upstream
 #                     tarball (default ds-harness-remote@$PLUGIN_VERSION)
@@ -31,7 +31,7 @@ set -euo pipefail
 
 PKG="$(cd "$(dirname "$0")/../.." && pwd)"
 UPSTREAM="${UPSTREAM:-$PKG/../../.refs/ds-harness-remote-upstream}"
-DSH_BIN="${DSH_BIN:-dsh}"
+KH_BIN="${KH_BIN:-dsh}"
 PLUGIN_VERSION="${PLUGIN_VERSION:-0.5.23}"
 PLUGIN_SPEC="${PLUGIN_SPEC:-ds-harness-remote@$PLUGIN_VERSION}"
 RELAY_ATTACH="${RELAY_ATTACH:-0}"
@@ -93,7 +93,7 @@ log "Server at $SERVER_URL"
 # 2. Host: isolated DSH profile with the plugin pointed at the local Server.
 export DSH_HOME="$WORK/dsh-home"
 log "installing $PLUGIN_SPEC into an isolated profile"
-(cd "$WORK" && "$DSH_BIN" plugin --profile web add -w $OPTIONAL_FLAG "$PLUGIN_SPEC" >"$WORK/plugin-install.log" 2>&1) \
+(cd "$WORK" && "$KH_BIN" plugin --profile web add -w $OPTIONAL_FLAG "$PLUGIN_SPEC" >"$WORK/plugin-install.log" 2>&1) \
   || { tail -30 "$WORK/plugin-install.log" >&2; exit 1; }
 cat >"$DSH_HOME/profiles/web/cordis.patch.yml" <<EOF
 - id: ds-harness-remote
@@ -108,10 +108,10 @@ cat >"$DSH_HOME/profiles/web/cordis.patch.yml" <<EOF
     acp: { enabled: false }
 EOF
 node "$PKG/tool/e2e/provision-host.mjs" "$SERVER_URL" "$ACCOUNT" "$PASSWORD" "$DSH_HOME" "E2E Host" >"$WORK/host.json"
-(cd "$WORK/work" && exec env -u DEEPSEEK_API_KEY "$DSH_BIN" web --host 127.0.0.1 --port 0 --no-open >"$WORK/host.log" 2>&1) &
+(cd "$WORK/work" && exec env -u DEEPSEEK_API_KEY "$KH_BIN" web --host 127.0.0.1 --port 0 --no-open >"$WORK/host.log" 2>&1) &
 HOST_PID=$!
 wait_for "$WORK/host.log" "server control connection online" 90
-log "Host online ($("$DSH_BIN" --version))"
+log "Host online ($("$KH_BIN" --version))"
 
 if [[ "$SERVE" == 1 ]]; then
   printf 'SERVER_URL=%s\nACCOUNT=%s\nPASSWORD=%s\nWORK=%s\n' "$SERVER_URL" "$ACCOUNT" "$PASSWORD" "$WORK" >"$WORK/serve.env"

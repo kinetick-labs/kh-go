@@ -26,7 +26,7 @@ from urllib.parse import unquote, urljoin, urlparse
 REPOSITORY = Path(__file__).resolve().parents[2]
 IGNORED = {'.git', 'node_modules', '.dart_tool', '__pycache__', '.cache', '.vendor', 'build'}
 FLUTTER_ENV = {'PUB_CACHE', 'FLUTTER_ROOT', 'FLUTTER_SUPPRESS_ANALYTICS', 'CI',
-               'DSH_LINUX_FLUTTER_TESTS', 'XDG_CONFIG_HOME', 'DSH_TEST_FONT_DIR'}
+               'DSH_LINUX_FLUTTER_TESTS', 'XDG_CONFIG_HOME', 'KH_TEST_FONT_DIR'}
 FLUTTER_L10N_OUTPUTS = {
     'app/lib/l10n/app_en.arb',
     'app/lib/l10n/gen/app_localizations.dart',

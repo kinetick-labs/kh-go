@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Opt-in geometry/gesture diagnostics. Never enabled in release builds.
-const uiTraceEnabled = !kReleaseMode && bool.fromEnvironment('DSH_UI_TRACE');
+const uiTraceEnabled = !kReleaseMode && bool.fromEnvironment('KH_UI_TRACE');
 
 /// A separate A/B probe for the existing opaque fallback, never release UI.
-const uiTraceNoBlur = !kReleaseMode && bool.fromEnvironment('DSH_UI_NO_BLUR');
+const uiTraceNoBlur = !kReleaseMode && bool.fromEnvironment('KH_UI_NO_BLUR');
 
 /// Callers pass only dimensions, booleans and fixed event names, never text,
 /// paths, session IDs or provider credentials.

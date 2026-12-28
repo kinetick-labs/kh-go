@@ -85,9 +85,9 @@ server.listen(0, '127.0.0.1', () => {
 `;
   writeFileSync(entry, script, { mode: 0o755 });
   if (WINDOWS) {
-    writeFileSync(join(bin, 'dsh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%" "%dp0%\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
+    writeFileSync(join(bin, 'kh.cmd'), '@ECHO off\r\nSETLOCAL\r\nSET dp0=%~dp0\r\n"%_prog%" "%dp0%\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js" %*\r\n');
   } else {
-    writeFileSync(join(bin, 'dsh'), `#!/bin/sh\nexec "${process.execPath}" "${entry}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(bin, 'kh'), `#!/bin/sh\nexec "${process.execPath}" "${entry}" "$@"\n`, { mode: 0o755 });
   }
   return { bin, stateFile };
 }

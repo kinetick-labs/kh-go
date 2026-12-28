@@ -6,7 +6,7 @@
 //
 // Skipped unless DSH_AGENT_GALLERY_OUT names the output folder:
 //
-//   DSH_TEST_FONT_DIR=<fonts> DSH_AGENT_GALLERY_OUT=<folder> \
+//   KH_TEST_FONT_DIR=<fonts> DSH_AGENT_GALLERY_OUT=<folder> \
 //     flutter test --no-pub test/agents/agent_gallery_dump_test.dart
 //
 // Files are `<n>-<name>-<light|dark>.png`, 390×844 at 2x, zh_CN, the default

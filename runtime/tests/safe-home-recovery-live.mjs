@@ -1,6 +1,6 @@
 // Real host recovery: shipped safe-mode constants/helper, public user terminal and file RPCs.
 // DSH_PREFIX=<a prepared prefix> DSH_EVIDENCE_DIR=<new evidence dir> node runtime/tests/safe-home-recovery-live.mjs
-// DSH_SAFE_MODE_SOURCE may select the unmodified Kotlin source for the same-test red control.
+// KH_SAFE_MODE_SOURCE may select the unmodified Kotlin source for the same-test red control.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 assert(process.env.DSH_PREFIX, 'Set DSH_PREFIX to the prepared runtime.');
 const prefix = resolve(process.env.DSH_PREFIX);
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const kotlin = process.env.DSH_SAFE_MODE_SOURCE ?? join(repo, 'app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/runtime/SafeMode.kt');
+const kotlin = process.env.KH_SAFE_MODE_SOURCE ?? join(repo, 'app/android/app/src/main/kotlin/io/github/ccch1mneyyy/kh_app/runtime/SafeMode.kt');
 const source = await fs.readFile(kotlin, 'utf8');
 const constants = Object.fromEntries([...source.matchAll(/const val (\w+) = "([^"\n]*)"\s*$/gm)].map(m => [m[1], m[2]]));
 function constant(name, seen = new Set()) {

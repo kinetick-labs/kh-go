@@ -3,7 +3,7 @@
 #   tooling/build-desktop.ps1 [-Out dist] [-Entry <dart file>] [-BuildName <x.y.z>] [-BuildNumber <code>] [-DryRun] [-NoInstaller] [-NoZip] [-Iscc <path>]
 # -Entry builds another entry point (app/integration_test/desktop_real.dart, for tooling/desktop/run-real.ps1 -Exe) and
 # names the zip with -entry; the shipped build is without -Entry.
-# Each build passes --build-name, --build-number, and --dart-define=DSH_APP_VERSION=<name>+<code> (UTC+8 build minute
+# Each build passes --build-name, --build-number, and --dart-define=KH_APP_VERSION=<name>+<code> (UTC+8 build minute
 # from the same sequence as tooling/build_number.py unless -BuildNumber or a non-placeholder pubspec +N is set) so
 # AppInfo.version matches the build and LocalHost upgrades ~/.dsh-go/host automatically.
 # Both outputs package the release folder plus data/node/node.exe (Node 22 LTS, win-x64, the host's runtime).
@@ -58,7 +58,7 @@ $buildArgs = @(
   'build', 'windows', '--release', '--no-pub',
   '--build-name', $version,
   '--build-number', "$code",
-  "--dart-define=DSH_APP_VERSION=$appVersion"
+  "--dart-define=KH_APP_VERSION=$appVersion"
 ) + $entryArgs
 
 if ($DryRun) {

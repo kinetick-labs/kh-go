@@ -4,7 +4,7 @@
 //
 // Skipped unless DSH_THEME_GALLERY_OUT names the output folder:
 //
-//   DSH_TEST_FONT_DIR=<fonts> DSH_THEME_GALLERY_OUT=<folder> \
+//   KH_TEST_FONT_DIR=<fonts> DSH_THEME_GALLERY_OUT=<folder> \
 //     flutter test test/themes/theme_gallery_dump_test.dart
 //
 // Per theme and brightness: `<id>-<light|dark>-chat.png` (one screen of
@@ -120,7 +120,7 @@ Future<void> _dump(WidgetTester tester, GlobalKey shot, String name) async {
 /// The `serif` role names the family `serif`, which a phone answers with its
 /// system serif and the test engine with boxes: give it real glyphs.
 Future<void> _loadSerif() async {
-  final fontDir = Platform.environment['DSH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
+  final fontDir = Platform.environment['KH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
   final asked = Platform.environment['DSH_THEME_GALLERY_SERIF'];
   final serif = [?asked, '$fontDir/NotoSerifSC-VF.ttf'].where((path) => File(path).existsSync()).firstOrNull;
   final paths = serif != null ? [serif] : ['$fontDir/NotoSansCJK-Regular.ttc', '$fontDir/NotoSansCJK-Bold.ttc'];

@@ -28,4 +28,4 @@ part 'plugins/plugin_install_queue.dart';
 const pluginProfile = 'web';
 
 /// Install command for hosts the app cannot install on (relay).
-String pluginInstallCommand(String spec) => 'dsh plugin --profile $pluginProfile add $spec';
+String pluginInstallCommand(String spec) => 'kh plugin --profile $pluginProfile add $spec';

@@ -123,7 +123,7 @@ function places(home, env) {
 
 const isFile = path => { try { return statSync(path).isFile(); } catch { return false; } };
 
-/** How to run the `dsh` at `file`: an npm shim on Windows is a .cmd, which Node will not start without a shell, so the script behind it is. */
+/** How to run the `kh` at `file`: an npm shim on Windows is a .cmd, which Node will not start without a shell, so the script behind it is. */
 function launcher(file) {
   if (!WINDOWS || !/\.(cmd|bat)$/i.test(file)) return { file, args: [] };
   const text = readFileSync(file, 'utf8');
@@ -132,10 +132,10 @@ function launcher(file) {
   return entry && existsSync(entry) ? { file: process.execPath, args: [entry] } : { file, args: [], shell: true };
 }
 
-/** `dsh` on this computer: `{ file, args, shell? }`, or undefined. */
+/** `kh` on this computer: `{ file, args, shell? }`, or undefined. */
 export function findDsh({ home = homedir(), env = process.env } = {}) {
   for (const directory of places(home, env)) {
-    for (const name of WINDOWS ? ['dsh.cmd', 'dsh.exe', 'dsh.bat'] : ['dsh']) {
+    for (const name of WINDOWS ? ['kh.cmd', 'kh.exe', 'kh.bat'] : ['kh']) {
       const file = join(directory, name);
       if (isFile(file)) return launcher(file);
     }

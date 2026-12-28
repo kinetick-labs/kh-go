@@ -261,12 +261,12 @@ apk.write_bytes(b'fake APK: shell flow only')
 
     def test_public_release_builds_ask_for_a_star(self):
         star = "--dart-define-from-file=../tooling/star-prompt-on.json"
-        self.assertEqual(json.loads((ROOT / "tooling/star-prompt-on.json").read_text()), {"DSH_STAR_PROMPT": "true"})
+        self.assertEqual(json.loads((ROOT / "tooling/star-prompt-on.json").read_text()), {"KH_STAR_PROMPT": "true"})
         self.make_bundle("arm64", 2)
         result = self.run_script()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(star, self.calls()[0])
-        # Ahead of the extra flags: a DSH_STAR_PROMPT there, inline or in a file, wins.
+        # Ahead of the extra flags: a KH_STAR_PROMPT there, inline or in a file, wins.
         result = self.run_script("--", "--dart-define-from-file=release.json")
         self.assertEqual(result.returncode, 0, result.stderr)
         args = self.calls()[0]
@@ -287,7 +287,7 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertEqual(len(self.calls()), 1)
         args = self.calls()[0]
         self.assertEqual(args[args.index("--build-number") + 1], "10251234")
-        self.assertIn("--dart-define=DSH_APP_VERSION=1.0.0+10251234", args)
+        self.assertIn("--dart-define=KH_APP_VERSION=1.0.0+10251234", args)
         # The existing fake aapt2 returns integer metadata 10251234; the actual
         # shell has completed its readback check, without running Flutter/Gradle.
 

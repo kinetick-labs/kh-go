@@ -349,7 +349,7 @@ class BundleSheet extends ConsumerWidget {
           showPluginCommandSheet(
             context,
             title: l10n.hubPluginRemoveComputer,
-            command: 'dsh plugin --profile $pluginProfile remove ${bundle.name}',
+            command: 'kh plugin --profile $pluginProfile remove ${bundle.name}',
             hostLabel: host.label,
           ),
         ),

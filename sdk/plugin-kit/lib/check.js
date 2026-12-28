@@ -291,7 +291,7 @@ async function installHooks() {
   }
   if (process.env.DSH_DIR) add(process.env.DSH_DIR)
   for (const d of (process.env.PATH ?? '').split(delimiter)) {
-    const bin = join(d, 'dsh')
+    const bin = join(d, 'kh')
     if (!existsSync(bin)) continue
     try {
       add(dirname(dirname(realpathSync(bin))))

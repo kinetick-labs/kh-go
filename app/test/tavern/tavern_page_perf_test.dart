@@ -115,7 +115,7 @@ void main() {
       tavernPerfLine('island:0a1b', {'span': 5000, 'frames': 300, 'long': 0, 'worst': 17}, lowPower: true),
       '[tavern-perf] island:0a1b 5.0s frames=300 fps=60.0 long=0 worst=17ms lowPower=true',
     );
-    expect(tavernPerfLog, isFalse, reason: 'off unless built with --dart-define=DSH_TAVERN_PERF=true');
+    expect(tavernPerfLog, isFalse, reason: 'off unless built with --dart-define=KH_TAVERN_PERF=true');
   });
 
   testWidgets('酒馆设置 › 显示 has 省电渲染, off until chosen', (tester) async {

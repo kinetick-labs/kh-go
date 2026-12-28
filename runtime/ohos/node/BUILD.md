@@ -32,7 +32,7 @@ python3 runtime/ohos/node/build-node.py \
   --host-node /absolute/node-v24.22.1-linux-x64/bin/node \
   --work /absolute/new-node-ohos-build --output /absolute/new-node-ohos-artifacts --jobs 4
 
-# 4. 构建并审计完整 HAP 原生库集合（输出即 DSH_OHOS_NATIVE_LIBS）
+# 4. 构建并审计完整 HAP 原生库集合（输出即 KH_OHOS_NATIVE_LIBS）
 python3 runtime/ohos/native/build-hap-libs.py \
   --sdk-native /absolute/sdk/native --clang /usr/bin/clang++ \
   --cxx-runtime /absolute/ohos-llvm-runtimes \

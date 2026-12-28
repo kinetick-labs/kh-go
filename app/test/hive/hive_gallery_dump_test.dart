@@ -1,7 +1,7 @@
 // A screenshot tool, not a test: the hive, its panel and a room over an hour of sample
 // work (hive_sample.dart), light and dark, as PNGs to be judged by eye.
 //
-//   DSH_TEST_FONT_DIR=<fonts> DSH_HIVE_GALLERY_OUT=<folder> \
+//   KH_TEST_FONT_DIR=<fonts> DSH_HIVE_GALLERY_OUT=<folder> \
 //     flutter test --no-pub test/hive/hive_gallery_dump_test.dart
 
 import 'dart:io';

@@ -217,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
           export OHOS_SDK="$HOME/.cache/dsh-ohos-sdk-api26"
-          export DSH_OHOS_NATIVE_LIBS="$HOME/.cache/dsh-ohos-native-libs"
+          export KH_OHOS_NATIVE_LIBS="$HOME/.cache/dsh-ohos-native-libs"
           export DSH_NODE_HEADERS="$HOME/.cache/dsh-ohos-node-headers"
           hap="${RUNNER_TEMP}/dsh-go-ohos-${TARGET_SHA}-unsigned-nopack.hap"
           offline_bin="$(mktemp -d "${RUNNER_TEMP}/dsh-go-offline.XXXXXXXX")"

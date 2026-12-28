@@ -366,7 +366,7 @@ void main() {
       final job = await relay.read(pluginInstallsProvider.notifier).install(request);
       expect(job.failure!.kind, PluginFailureKind.unsupported);
       expect(relayCarrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(pluginInstallCommand('novel-writer@1.0.2'), 'dsh plugin --profile web add novel-writer@1.0.2');
+      expect(pluginInstallCommand('novel-writer@1.0.2'), 'kh plugin --profile web add novel-writer@1.0.2');
     });
   });
 }

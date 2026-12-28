@@ -21,7 +21,7 @@ import 'notify_state.dart' show appForegroundProvider, notifyChannelProvider;
 import 'phone_state.dart';
 
 void _trace(String message) {
-  if (!kReleaseMode && const bool.fromEnvironment('DSH_PHONE_TURN_TRACE')) {
+  if (!kReleaseMode && const bool.fromEnvironment('KH_PHONE_TURN_TRACE')) {
     debugPrint('DSH_PHONE_TURN $message');
   }
 }

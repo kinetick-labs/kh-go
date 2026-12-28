@@ -23,9 +23,9 @@ enum RouteGuard {
 }
 
 /// Turns islands on for the on-device engine without the route guard: for
-/// the PoC and the emulator only (`--dart-define=DSH_GO_LOCAL_ISLANDS=true`),
+/// the PoC and the emulator only (`--dart-define=KH_GO_LOCAL_ISLANDS=true`),
 /// never in a build that ships.
-const islandsWithoutGuard = bool.fromEnvironment('DSH_GO_LOCAL_ISLANDS');
+const islandsWithoutGuard = bool.fromEnvironment('KH_GO_LOCAL_ISLANDS');
 
 /// Whether a host may have islands at all (§9). Pure:
 ///

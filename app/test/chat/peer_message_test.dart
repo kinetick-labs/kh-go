@@ -1,6 +1,6 @@
 // Peer & Hive-room incoming message cards inside agent and DSH conversations.
 //
-// Set DSH_PEER_GALLERY_OUT=<folder> (with DSH_TEST_FONT_DIR=<fonts>) to also
+// Set DSH_PEER_GALLERY_OUT=<folder> (with KH_TEST_FONT_DIR=<fonts>) to also
 // dump light and dark PNG previews for visual inspection.
 
 import 'dart:io';
