@@ -1,17 +1,10 @@
-import 'dart:async';
 
 import 'package:kh_app/l10n/l10n.dart';
-import 'package:kh_app/state/easter_egg_state.dart';
 import 'package:kh_app/state/star_prompt.dart';
 import 'package:kh_app/state/update_state.dart';
 import 'package:kh_app/ui/settings/about_page.dart';
-import 'package:kh_app/ui/settings/stargazer_plaque.dart' show WhaleIslandSettingsBanner;
-import 'package:kh_app/ui/star/star_prompt_dialog.dart';
 import 'package:kh_app/ui/theme/theme.dart';
 import 'package:kh_app/update/version.dart';
-import 'package:kh_app/whale_island/whale_island_client.dart';
-import 'package:kh_app/whale_island/whale_island_dna.dart';
-import 'package:kh_app/ui/whale_island/whale_island_stage_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,140 +127,4 @@ void main() {
     expect(opened.map((uri) => uri.toString()), ['https://github.com/kinetick-labs/kh-go']);
     expect(store.writes.last.finished, isTrue);
   });
-
-  testWidgets('WhaleIslandSettingsBanner renders unlit and lit states and opens 360° stage', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.reset);
-
-    final container = ProviderContainer(
-      overrides: [
-        whaleIslandStageBuilderProvider.overrideWithValue((_, _, events) => _ReadyFakeStage(events: events)),
-      ],
-    );
-    addTearDown(container.dispose);
-
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
-          supportedLocales: AppLocale.supported,
-          localizationsDelegates: L10n.localizationsDelegates,
-          home: const Scaffold(body: SingleChildScrollView(child: WhaleIslandSettingsBanner())),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('settings-whale-island-banner')), findsOneWidget);
-    expect(find.text('鲸屿 · 专属 3D 小屋'), findsOneWidget);
-    expect(find.text('点 Star 领取'), findsOneWidget);
-
-    // Tapping banner opens the 360° stage directly.
-    await tester.tap(find.byKey(const ValueKey('settings-whale-island-banner')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('whale-island-stage-close')));
-    await tester.pumpAndSettle();
-
-    // Claiming an island updates the banner copy.
-    container.read(easterEggProvider.notifier).recordWhaleIslandClaim(
-      const WhaleIslandClaimResult(
-        serialNo: 42,
-        githubId: 4242,
-        handle: 'flyingfish_dev',
-        dna: WhaleIslandDna.defaultPreview,
-        dnaHash: 'hash_42',
-        claimedAt: '2026-12-01T08:00:00Z',
-        totalClaimed: 42,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('NO. 00042'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('StarPromptDialog embeds Whale Island preview card and opens 360° stage on tap', (tester) async {
-    AppLocale.use(AppLocale.zhCN);
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(360, 780);
-    addTearDown(tester.view.reset);
-
-    StarPromptChoice? result;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          whaleIslandStageBuilderProvider.overrideWithValue((_, _, events) => _ReadyFakeStage(events: events)),
-        ],
-        child: MaterialApp(
-          theme: withTestFonts(buildLightTheme()),
-          locale: AppLocale.zhCN,
-          supportedLocales: AppLocale.supported,
-          localizationsDelegates: L10n.localizationsDelegates,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  onPressed: () async {
-                    result = await showDialog<StarPromptChoice>(
-                      context: context,
-                      builder: (_) => const StarPromptDialog(hours: 0),
-                    );
-                  },
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('star-whale-island-preview')), findsOneWidget);
-    expect(find.byKey(const ValueKey('star-whale-island-preview-btn')), findsOneWidget);
-    expect(find.text('点亮 Star，领走你的全球唯一 3D 小屋'), findsOneWidget);
-    expect(find.text('先逛 3D 小屋'), findsOneWidget);
-
-    // Tapping the invite preview card opens the 360° stage above the dialog.
-    await tester.tap(find.byKey(const ValueKey('star-whale-island-preview')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('whale-island-stage-sheet')), findsOneWidget);
-
-    // Closing the stage returns to the StarPromptDialog intact.
-    await tester.tap(find.byKey(const ValueKey('whale-island-stage-close')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('star-go')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('star-go')));
-    await tester.pumpAndSettle();
-    expect(result, StarPromptChoice.star);
-    expect(tester.takeException(), isNull);
-  });
-}
-
-class _ReadyFakeStage extends StatefulWidget {
-  const _ReadyFakeStage({required this.events});
-
-  final WhaleIslandStageEvents events;
-
-  @override
-  State<_ReadyFakeStage> createState() => _ReadyFakeStageState();
-}
-
-class _ReadyFakeStageState extends State<_ReadyFakeStage> {
-  @override
-  void initState() {
-    super.initState();
-    scheduleMicrotask(widget.events.onReady);
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
 }

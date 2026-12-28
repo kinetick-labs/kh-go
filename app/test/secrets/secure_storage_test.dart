@@ -7,10 +7,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:kh_app/forum/forum_auth.dart';
 import 'package:kh_app/remote/secret_store.dart';
 import 'package:kh_app/secrets/secure_storage.dart';
-import 'package:kh_app/share_hosted/hosted_links_state.dart';
 import 'package:kh_app/state/provider_keys.dart';
 import 'package:kh_app/state/settings_state.dart';
 
@@ -76,7 +74,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (_) async {
       throw PlatformException(code: 'secrets_unreadable', message: '原加密数据未被覆盖。');
     });
-    await expectLater(store.write(key: 'hosted_links', value: '[]'),
+    await expectLater(store.write(key: 'provider_key_custom', value: '[]'),
         throwsA(isA<PlatformException>().having((error) => error.code, 'code', 'secrets_unreadable')));
   });
 
@@ -128,15 +126,11 @@ void main() {
     expect(calls, isEmpty);
   });
 
-  test('the five existing defaults retain Android keys, namespaces and const construction', () async {
+  test('the existing defaults retain Android keys, namespaces and const construction', () async {
     final remote = SecureSecretStore();
-    final forum = SecureForumStore();
     const provider = SecureProviderKeyVault();
-    const hosted = SecureHostedLinkStore();
     await remote.write('password', 'ssh');
-    await forum.write('keypair', '{"private":"rsa"}');
     await provider.write('custom', 'provider');
-    await hosted.save([]);
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final ready = Completer<void>();
@@ -146,8 +140,8 @@ void main() {
     await ready.future;
     await container.read(settingsProvider.notifier).setApiKey('  deepseek  ');
     expect(await const FlutterSecureStorage().readAll(), {
-      'remote.password': 'ssh', 'forum.keypair': '{"private":"rsa"}',
-      'provider_key_custom': 'provider', 'hosted_links': '[]', 'deepseek_api_key': 'deepseek',
+      'remote.password': 'ssh',
+      'provider_key_custom': 'provider', 'deepseek_api_key': 'deepseek',
     });
     expect(await provider.readAll(), {'custom': 'provider'});
     expect(calls, isEmpty);

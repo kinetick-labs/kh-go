@@ -1,16 +1,10 @@
-// 清除已保存的密钥 on HarmonyOS: asked for, once, in the person's own words; what
+// Clearing saved keys on HarmonyOS: asked for, once, in the person's own words; what
 // was read from the vault doesn't come back; Android never sees any of it.
 
-import 'package:kh_app/forum/forum_auth.dart';
-import 'package:kh_app/forum/forum_config.dart';
-import 'package:kh_app/forum/forum_crypto.dart';
 import 'package:kh_app/l10n/l10n.dart';
-import 'package:kh_app/remote/relay/kh_remote_backend.dart';
+import 'package:kh_app/remote/relay/dsh_remote_backend.dart';
 import 'package:kh_app/remote/secret_store.dart';
 import 'package:kh_app/secrets/secure_storage.dart';
-import 'package:kh_app/share_hosted/hosted_link.dart';
-import 'package:kh_app/share_hosted/hosted_links_state.dart';
-import 'package:kh_app/state/account_state.dart' show accountBrowserProvider;
 import 'package:kh_app/state/android_features.dart';
 import 'package:kh_app/state/credential_recovery.dart';
 import 'package:kh_app/state/hosts_state.dart';
@@ -20,7 +14,7 @@ import 'package:kh_app/ui/onboarding/api_key_page.dart';
 import 'package:kh_app/ui/remote/ssh_host_form.dart';
 import 'package:kh_app/ui/settings/privacy_page.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_client/kh_client.dart';
+import 'package:kh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,12 +22,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../account/support.dart' show FakeBrowser;
 import '../engine_settings/support.dart' as engine;
 import '../remote/support/fake_relay.dart';
 import '../shell/golden_harness.dart';
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _en = lookupL10n(AppLocale.en);
 
 /// The `dsh/secrets` channel. [failure] is what every read and write says
 /// until a recover clears the file; [recoverFailure] what a recover says.
@@ -109,17 +102,6 @@ class _UnwritableSecrets extends _UnreadableSecrets {
   Future<String?> read(String key) async => null;
 }
 
-class _MemoryLinks implements HostedLinkStore {
-  _MemoryLinks(this.saved);
-  List<HostedLink> saved;
-
-  @override
-  Future<List<HostedLink>> load() async => List.of(saved);
-
-  @override
-  Future<void> save(List<HostedLink> links) async => saved = List.of(links);
-}
-
 class _MemoryKeys implements ProviderKeyVault {
   _MemoryKeys(this.keys);
   final Map<String, String> keys;
@@ -159,9 +141,9 @@ void main() {
   );
 
   Future<void> openDialog(WidgetTester tester) async {
-    await tester.tap(find.text(_zh.harmonyCredentialsClear));
+    await tester.tap(find.text(_en.harmonyCredentialsClear));
     await engine.settle(tester);
-    expect(find.text(_zh.harmonyCredentialsClearBody), findsOneWidget);
+    expect(find.text(_en.harmonyCredentialsClearBody), findsOneWidget);
   }
 
   group('the row', () {
@@ -169,7 +151,7 @@ void main() {
       testWidgets('shows on HarmonyOS when the vault says $code', (tester) async {
         vault.failure = code;
         await pumpPrivacy(tester, 'ohos');
-        expect(find.text(_zh.harmonyCredentialsClear), findsOneWidget);
+        expect(find.text(_en.harmonyCredentialsClear), findsOneWidget);
         expect(vault.recovers, isEmpty, reason: 'nothing automatic');
       });
     }
@@ -178,20 +160,20 @@ void main() {
       testWidgets('stays away for $code: that one may pass', (tester) async {
         vault.failure = code;
         await pumpPrivacy(tester, 'ohos');
-        expect(find.text(_zh.harmonyCredentialsClear), findsNothing);
+        expect(find.text(_en.harmonyCredentialsClear), findsNothing);
       });
     }
 
     testWidgets('stays away while the vault is fine', (tester) async {
       await pumpPrivacy(tester, 'ohos');
-      expect(find.text(_zh.harmonyCredentialsClear), findsNothing);
+      expect(find.text(_en.harmonyCredentialsClear), findsNothing);
       expect(vault.calls.map((call) => call.method), ['read']);
     });
 
     testWidgets('on Android: no row, and the channel is never asked', (tester) async {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'android');
-      expect(find.text(_zh.harmonyCredentialsClear), findsNothing);
+      expect(find.text(_en.harmonyCredentialsClear), findsNothing);
       expect(vault.calls, isEmpty);
     });
   });
@@ -201,10 +183,10 @@ void main() {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      for (final words in ['API Key', 'KH Go Remote 登录', 'SSH 密码', '重填', '对话与主机列表保留']) {
-        expect(_zh.harmonyCredentialsClearBody, contains(words));
+      for (final words in ['API keys', 'KH Go Remote', 'SSH passwords', 're-enter', 'Chats and hosts stay']) {
+        expect(_en.harmonyCredentialsClearBody, contains(words));
       }
-      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, _zh.harmonyCredentialsClearAction));
+      final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, _en.harmonyCredentialsClearAction));
       expect(button.style!.backgroundColor!.resolve({}), DshColors.of(tester.element(find.byType(AlertDialog))).danger);
     });
 
@@ -212,21 +194,21 @@ void main() {
       vault.failure = 'secrets_unreadable';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      await tester.tap(find.text(_zh.commonCancel));
+      await tester.tap(find.text(_en.commonCancel));
       await engine.flush(tester);
       expect(vault.recovers, isEmpty);
-      expect(find.text(_zh.harmonyCredentialsClear), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClear), findsOneWidget);
     });
 
     testWidgets('confirm recovers exactly once, with the word, and the row goes', (tester) async {
       vault.failure = 'secrets_key_missing';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      await tester.tap(find.text(_zh.harmonyCredentialsClearAction));
+      await tester.tap(find.text(_en.harmonyCredentialsClearAction));
       await engine.flush(tester);
       expect(vault.recovers.single.arguments, {'confirmed': true});
-      expect(find.text(_zh.harmonyCredentialsCleared), findsOneWidget);
-      expect(find.text(_zh.harmonyCredentialsClear), findsNothing);
+      expect(find.text(_en.harmonyCredentialsCleared), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClear), findsNothing);
     });
 
     testWidgets('a failed clear says so, and the way out stays', (tester) async {
@@ -235,12 +217,12 @@ void main() {
         ..recoverFailure = 'secrets_io';
       await pumpPrivacy(tester, 'ohos');
       await openDialog(tester);
-      await tester.tap(find.text(_zh.harmonyCredentialsClearAction));
+      await tester.tap(find.text(_en.harmonyCredentialsClearAction));
       await engine.flush(tester);
       expect(vault.recovers, hasLength(1));
-      expect(find.text(_zh.harmonyCredentialsClearFailed), findsOneWidget);
-      expect(find.text(_zh.harmonyCredentialsCleared), findsNothing);
-      expect(find.text(_zh.harmonyCredentialsClear), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClearFailed), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsCleared), findsNothing);
+      expect(find.text(_en.harmonyCredentialsClear), findsOneWidget);
     });
   });
 
@@ -260,7 +242,7 @@ void main() {
       );
       await tester.enterText(find.byType(TextField), 'sk-new');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, _zh.commonSave));
+      await tester.tap(find.widgetWithText(FilledButton, _en.commonSave));
       await engine.settle(tester);
     }
 
@@ -268,8 +250,8 @@ void main() {
       testWidgets('API key, $code: says the keys can\'t be read, not to try again', (tester) async {
         final settings = _FailingSettings(code);
         await saveKey(tester, 'ohos', settings);
-        expect(find.text(_zh.harmonyCredentialsUnreadable), findsOneWidget);
-        expect(find.text(_zh.shellSaveTryAgain), findsNothing);
+        expect(find.text(_en.harmonyCredentialsUnreadable), findsOneWidget);
+        expect(find.text(_en.shellSaveTryAgain), findsNothing);
         expect(vault.recovers, isEmpty);
       });
     }
@@ -277,7 +259,7 @@ void main() {
     testWidgets('API key: after clearing, the typed key waits for the person to save again', (tester) async {
       final settings = _FailingSettings('secrets_unreadable');
       await saveKey(tester, 'ohos', settings);
-      await tester.tap(find.text(_zh.harmonyCredentialsClearAction));
+      await tester.tap(find.text(_en.harmonyCredentialsClearAction));
       await tester.pump();
       await tester.pump();
       expect(vault.recovers, hasLength(1));
@@ -286,14 +268,14 @@ void main() {
 
     testWidgets('API key: anything else may pass, so it still says to try again', (tester) async {
       await saveKey(tester, 'ohos', _FailingSettings('secrets_unavailable'));
-      expect(find.text(_zh.shellSaveTryAgain), findsOneWidget);
-      expect(find.text(_zh.harmonyCredentialsClearBody), findsNothing);
+      expect(find.text(_en.shellSaveTryAgain), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClearBody), findsNothing);
     });
 
     testWidgets('on Android: the same words as ever, whatever the code', (tester) async {
       await saveKey(tester, 'android', _FailingSettings('secrets_unreadable'));
-      expect(find.text(_zh.shellSaveTryAgain), findsOneWidget);
-      expect(find.text(_zh.harmonyCredentialsClearBody), findsNothing);
+      expect(find.text(_en.shellSaveTryAgain), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClearBody), findsNothing);
       expect(vault.calls, isEmpty);
     });
 
@@ -319,7 +301,7 @@ void main() {
         'new-password',
       );
       await tester.pump();
-      await tester.tap(find.text(_zh.commonSave).last);
+      await tester.tap(find.text(_en.commonSave).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
     }
@@ -327,8 +309,8 @@ void main() {
     testWidgets('SSH host: offers the way out and keeps the form', (tester) async {
       final secrets = _UnwritableSecrets('secrets_key_missing');
       await saveHost(tester, 'ohos', secrets);
-      expect(find.text(_zh.harmonyCredentialsClearBody), findsOneWidget);
-      await tester.tap(find.text(_zh.commonCancel).last);
+      expect(find.text(_en.harmonyCredentialsClearBody), findsOneWidget);
+      await tester.tap(find.text(_en.commonCancel).last);
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(SshHostFormPage), findsOneWidget);
       expect(secrets.writes, 1, reason: 'not tried again by itself');
@@ -338,8 +320,8 @@ void main() {
     testWidgets('SSH host on Android: only that it didn\'t save', (tester) async {
       final secrets = _UnwritableSecrets();
       await saveHost(tester, 'android', secrets);
-      expect(find.text(_zh.commonSaveFailed), findsOneWidget);
-      expect(find.text(_zh.harmonyCredentialsClearBody), findsNothing);
+      expect(find.text(_en.commonSaveFailed), findsOneWidget);
+      expect(find.text(_en.harmonyCredentialsClearBody), findsNothing);
       expect(secrets.writes, 1);
     });
 
@@ -358,21 +340,6 @@ void main() {
       });
     }
 
-    test('forum sign-in: says the keys can\'t be read and where to go', () async {
-      final c = ProviderContainer(
-        overrides: [
-          forumSecretStoreProvider.overrideWithValue(_UnreadableSecrets()),
-          forumKeyPairFactoryProvider.overrideWithValue(() async => generateForumKeyPairSync()),
-          accountBrowserProvider.overrideWithValue(FakeBrowser()),
-        ],
-      );
-      addTearDown(c.dispose);
-      c.read(forumAuthProvider);
-      await pumpEventQueue();
-      expect(await c.read(forumAuthProvider.notifier).signIn(), isFalse);
-      expect(c.read(forumAuthProvider).phase, ForumAuthPhase.signedOut);
-      expect(c.read(forumAuthProvider).error, appL10n.harmonyCredentialsUnreadableHint);
-    });
 
     test('the failures trying again can\'t fix are exactly these three', () {
       PlatformException failure(String code) => PlatformException(code: code);
@@ -387,46 +354,22 @@ void main() {
   });
 
   group('after clearing', () {
-    late _MemoryLinks links;
     late _MemoryKeys keys;
-    late MemorySecretStore forum;
     late List<FakeRelayBackend> relays;
-    late int keyPairsMade;
     late ProviderContainer c;
 
     setUp(() {
-      links = _MemoryLinks([
-        HostedLink(
-          id: 'l1',
-          key: 'old-key',
-          deleteToken: 'old-token',
-          title: '旧链接',
-          createdAt: DateTime.utc(2026, 10, 1),
-          ttl: HostedTtl.month,
-          origin: 'https://go.example',
-        ),
-      ]);
       keys = _MemoryKeys({'custom': 'old-provider-key'});
-      forum = MemorySecretStore({'session:$forumDefaultBaseUrl': '{"key":"old","client":"c"}'});
       relays = [];
-      keyPairsMade = 0;
       FlutterSecureStorage.setMockInitialValues({'deepseek_api_key': 'old-api-key'});
       vault.whenCleared(() {
         FlutterSecureStorage.setMockInitialValues({});
-        links.saved = [];
         keys.keys.clear();
-        forum.values.clear();
       });
       c = ProviderContainer(
         overrides: [
           operatingSystemProvider.overrideWithValue('ohos'),
-          hostedLinkStoreProvider.overrideWithValue(links),
           providerKeyVaultProvider.overrideWithValue(keys),
-          forumSecretStoreProvider.overrideWithValue(forum),
-          forumKeyPairFactoryProvider.overrideWithValue(() async {
-            keyPairsMade++;
-            return generateForumKeyPairSync();
-          }),
           relayBackendProvider.overrideWith((ref) {
             final relay = FakeRelayBackend(user: relays.isEmpty ? sampleRelayUser : null);
             relays.add(relay);
@@ -445,17 +388,11 @@ void main() {
 
     test('nothing read from the vault is left to write back', () async {
       c.listen(settingsProvider, (_, _) {});
-      c.listen(hostedLinksProvider, (_, _) {});
-      c.listen(forumAuthProvider, (_, _) {});
       c.listen(relayAccountProvider, (_, _) {});
       await settle();
       expect(c.read(settingsProvider).apiKey, 'old-api-key');
       expect(c.read(settingsProvider).customProviderIds, {'custom'});
-      expect(c.read(hostedLinksProvider).links, hasLength(1));
-      expect(c.read(forumAuthProvider).signedIn, isTrue);
       expect(c.read(relayAccountProvider).value?.signedIn, isTrue);
-      await c.read(forumAuthProvider.notifier).authorizeUrl();
-      expect(keyPairsMade, 1);
       final relaysBefore = relays.length;
       c.read(activeHostProvider.notifier).select(const HostRef.relay('r1'));
 
@@ -466,17 +403,11 @@ void main() {
       expect(c.read(settingsProvider).apiKey, isEmpty);
       expect(c.read(settingsProvider).customProviderIds, isEmpty);
       expect(c.read(settingsProvider).loaded, isTrue, reason: 'no trip back to the splash');
-      expect(c.read(hostedLinksProvider).links, isEmpty);
-      expect(c.read(forumAuthProvider).signedIn, isFalse);
       expect(relays.length, greaterThan(relaysBefore), reason: 'the old account object is gone');
       expect(c.read(relayAccountProvider).value?.signedIn, isFalse);
       expect(c.read(activeHostProvider), HostRef.local);
 
-      // The next save writes what's there now: the old link stays gone, and the
-      // forum's key pair is made anew rather than remembered.
-      await c.read(forumAuthProvider.notifier).authorizeUrl();
-      expect(keyPairsMade, 2);
-      expect(links.saved, isEmpty);
+      // The next save writes what's there now: the old keys stay gone.
     });
 
     test('a failed clear leaves the file for another try and reports it', () async {
