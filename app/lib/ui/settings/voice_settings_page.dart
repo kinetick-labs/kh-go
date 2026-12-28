@@ -279,13 +279,13 @@ class _CloudAsrFormState extends ConsumerState<_CloudAsrForm> {
         FormFieldGroup(
           children: [
             FormFieldBlock(
-              label: l10n.companionVoiceBase,
+              label: l10n.voiceOutputBase,
               helper: l10n.voiceCloudBaseHelper,
               child: field(_base, 'https://api.siliconflow.cn/v1', url: true),
             ),
             FormFieldBlock(label: 'API Key', child: field(_key, 'sk-…', secret: true)),
             FormFieldBlock(
-              label: l10n.companionVoiceModel,
+              label: l10n.voiceOutputModel,
               helper: l10n.voiceCloudModelHelper,
               child: field(_model, 'FunAudioLLM/SenseVoiceSmall'),
             ),
