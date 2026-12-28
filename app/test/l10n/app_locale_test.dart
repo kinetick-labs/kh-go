@@ -2,7 +2,6 @@ import 'package:kh_app/l10n/l10n.dart';
 import 'package:kh_app/state/locale_state.dart';
 import 'package:kh_app/ui/settings/language_tile.dart';
 import 'package:kh_app/ui/theme/theme.dart';
-import 'package:kh_app/ui/whale_island/whale_island_poster.dart';
 import 'package:kh_app/ui/workshop/workshop_text.dart';
 import 'package:kh_app/workshop/workshop_models.dart';
 import 'package:flutter/material.dart';
@@ -12,56 +11,59 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   tearDown(() {
-    AppLanguageController.initial = AppLanguage.zh;
-    AppLocale.use(AppLocale.zhCN);
+    AppLanguageController.initial = AppLanguage.en;
+    AppLocale.use(AppLocale.en);
   });
 
   group('AppLocale.resolve', () {
-    test('a fixed choice wins over the system for all 6 locales', () {
-      expect(AppLocale.resolve(AppLocale.en, const [Locale('zh', 'CN')]), AppLocale.en);
-      expect(AppLocale.resolve(AppLocale.zhCN, const [Locale('en', 'US')]), AppLocale.zhCN);
-      expect(AppLocale.resolve(AppLocale.ja, const [Locale('zh', 'CN')]), AppLocale.ja);
-      expect(AppLocale.resolve(AppLocale.ru, const [Locale('zh', 'CN')]), AppLocale.ru);
-      expect(AppLocale.resolve(AppLocale.es, const [Locale('zh', 'CN')]), AppLocale.es);
-      expect(AppLocale.resolve(AppLocale.ko, const [Locale('zh', 'CN')]), AppLocale.ko);
+    test('a fixed choice wins over the system for all 5 locales', () {
+      expect(AppLocale.resolve(AppLocale.en, const [Locale('ja', 'JP')]), AppLocale.en);
+      expect(AppLocale.resolve(AppLocale.ja, const [Locale('en', 'US')]), AppLocale.ja);
+      expect(AppLocale.resolve(AppLocale.ru, const [Locale('en', 'US')]), AppLocale.ru);
+      expect(AppLocale.resolve(AppLocale.es, const [Locale('en', 'US')]), AppLocale.es);
+      expect(AppLocale.resolve(AppLocale.ko, const [Locale('en', 'US')]), AppLocale.ko);
     });
 
-    test('any Chinese system language is Chinese', () {
+    test('chosen Chinese maps to English: Chinese is no longer an app language', () {
+      expect(AppLocale.resolve(const Locale('zh', 'CN'), const [Locale('en', 'US')]), AppLocale.en);
+      expect(AppLocale.resolve(const Locale('zh', 'TW'), null), AppLocale.en);
+    });
+
+    test('Chinese system languages fall back to English', () {
       for (final l in const [
         Locale('zh'),
         Locale('zh', 'TW'),
         Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
       ]) {
-        expect(AppLocale.resolve(null, [l]), AppLocale.zhCN, reason: '$l');
+        expect(AppLocale.resolve(null, [l]), AppLocale.en, reason: '$l');
       }
     });
 
     test('the first matching system language decides; unsupported languages fall back to English', () {
-      expect(AppLocale.resolve(null, const [Locale('ja', 'JP'), Locale('zh')]), AppLocale.ja);
+      expect(AppLocale.resolve(null, const [Locale('ja', 'JP'), Locale('en')]), AppLocale.ja);
       expect(AppLocale.resolve(null, const [Locale('ru', 'RU'), Locale('en')]), AppLocale.ru);
       expect(AppLocale.resolve(null, const [Locale('es', 'MX')]), AppLocale.es);
       expect(AppLocale.resolve(null, const [Locale('ko', 'KR')]), AppLocale.ko);
-      expect(AppLocale.resolve(null, const [Locale('fr'), Locale('zh')]), AppLocale.zhCN);
+      expect(AppLocale.resolve(null, const [Locale('fr'), Locale('ja')]), AppLocale.ja);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('en')]), AppLocale.en);
       expect(AppLocale.resolve(null, const [Locale('fr'), Locale('de')]), AppLocale.en);
-      expect(AppLocale.resolve(null, const []), AppLocale.zhCN);
+      expect(AppLocale.resolve(null, const []), AppLocale.en);
     });
   });
 
   group('AppLanguage', () {
-    test('parses all 7 options and defaults unknown values to system', () {
+    test('parses all 6 options and defaults unknown values to system', () {
       expect(AppLanguage.parse('system'), AppLanguage.system);
-      expect(AppLanguage.parse('zh'), AppLanguage.zh);
       expect(AppLanguage.parse('en'), AppLanguage.en);
       expect(AppLanguage.parse('ja'), AppLanguage.ja);
       expect(AppLanguage.parse('ru'), AppLanguage.ru);
       expect(AppLanguage.parse('es'), AppLanguage.es);
       expect(AppLanguage.parse('ko'), AppLanguage.ko);
+      expect(AppLanguage.parse('zh'), AppLanguage.system);
       expect(AppLanguage.parse('fr'), AppLanguage.system);
       expect(AppLanguage.parse(null), AppLanguage.system);
 
       expect(AppLanguage.system.locale, isNull);
-      expect(AppLanguage.zh.locale, AppLocale.zhCN);
       expect(AppLanguage.en.locale, AppLocale.en);
       expect(AppLanguage.ja.locale, AppLocale.ja);
       expect(AppLanguage.ru.locale, AppLocale.ru);
@@ -71,14 +73,11 @@ void main() {
   });
 
   test('appL10n follows AppLocale.use and never falls back to Chinese for non-zh locales', () {
-    expect(appL10n.commonCancel, '取消');
-    expect(AppLocale.isChinese, isTrue);
-    expect(AppLocale.usesEnglishFallback, isFalse);
+    expect(appL10n.commonCancel, 'Cancel');
+    expect(AppLocale.current, AppLocale.en);
 
     AppLocale.use(AppLocale.en);
     expect(appL10n.commonCancel, 'Cancel');
-    expect(AppLocale.isChinese, isFalse);
-    expect(AppLocale.usesEnglishFallback, isTrue);
     expect(appL10n.commonItemCount(1), '1 item');
     expect(appL10n.commonItemCount(3), '3 items');
     expect(appL10n.monthDay(DateTime(2026, 3, 5)), 'Mar 5');
@@ -86,26 +85,22 @@ void main() {
     for (final locale in const [AppLocale.ja, AppLocale.ru, AppLocale.es, AppLocale.ko]) {
       AppLocale.use(locale);
       expect(AppLocale.current, locale);
-      expect(AppLocale.isChinese, isFalse);
-      expect(AppLocale.usesEnglishFallback, isTrue);
-      // Until a locale's ARB is generated, lookup falls back to English rather than Chinese.
-      expect(appL10n.commonCancel, isNot('取消'), reason: '$locale');
+      expect(appL10n.commonCancel, isNot('Cancel'), reason: '$locale');
     }
 
     AppLocale.use(const Locale('zh'));
-    expect(AppLocale.current, AppLocale.zhCN);
-    expect(appL10n.monthDay(DateTime(2026, 3, 5)), '3月5日');
+    expect(AppLocale.current, AppLocale.en);
+    expect(appL10n.monthDay(DateTime(2026, 3, 5)), 'Mar 5');
   });
 
   test('CJK glyph locale and desktop fonts follow active locale', () {
-    expect(AppLocale.glyphLocaleFor(AppLocale.zhCN), isNull);
-    expect(AppLocale.glyphLocaleFor(AppLocale.en), AppLocale.zhCN);
+    expect(AppLocale.glyphLocaleFor(AppLocale.en), isNull);
     expect(AppLocale.glyphLocaleFor(AppLocale.ja), const Locale('ja', 'JP'));
     expect(AppLocale.glyphLocaleFor(AppLocale.ko), const Locale('ko', 'KR'));
     expect(AppLocale.glyphLocaleFor(AppLocale.ru), isNull);
     expect(AppLocale.glyphLocaleFor(AppLocale.es), isNull);
 
-    expect(AppType.desktopFamily('windows', locale: AppLocale.zhCN), 'Noto Sans SC');
+    expect(AppType.desktopFamily('windows', locale: AppLocale.en), 'Noto Sans SC');
     expect(AppType.desktopFamily('windows', locale: AppLocale.ja), 'Yu Gothic UI');
     expect(AppType.desktopFamily('windows', locale: AppLocale.ko), 'Malgun Gothic');
     expect(AppType.desktopFamily('windows', locale: AppLocale.ru), 'Segoe UI');
@@ -116,14 +111,7 @@ void main() {
     expect(AppType.desktopFallback('linux', locale: AppLocale.ko), contains('Noto Sans CJK KR'));
   });
 
-  test('Whale Island serif and italic drop subset fonts when useSubset is false', () {
-    expect(whaleIslandSerif(size: 12, color: Colors.black).fontFamily, 'WhaleIslandSerif');
-    expect(whaleIslandSerif(size: 12, color: Colors.black, useSubset: false).fontFamily, 'serif');
-    expect(whaleIslandItalic(size: 12, color: Colors.black).fontFamily, 'WhaleIslandItalic');
-    expect(whaleIslandItalic(size: 12, color: Colors.black, useSubset: false).fontFamily, 'serif');
-  });
-
-  test('workshopTitleOf prefers exact locale, then English for non-zh locales', () {
+  test('workshopTitleOf prefers exact locale, then English', () {
     final meta = WorkshopMetadata.fromJson({
       'kind': 'theme',
       'id': 'rain',
@@ -138,7 +126,6 @@ void main() {
       'size': 128,
       'tags': const <String>[],
     }, submission: false);
-    expect(workshopTitleOf(meta, 'zh'), '雨声');
     expect(workshopTitleOf(meta, 'en'), 'Rain');
     expect(workshopTitleOf(meta, 'ja'), 'Rain');
     expect(workshopTitleOf(meta, 'ru'), 'Rain');
@@ -158,10 +145,10 @@ void main() {
         ),
       ),
     );
-    expect(text, '取消');
+    expect(text, 'Cancel');
   });
 
-  testWidgets('the language picker lists all 7 options and stores the choice', (tester) async {
+  testWidgets('the language picker lists all 6 options and stores the choice', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
@@ -172,25 +159,26 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('settings-language')), findsOneWidget);
-    expect(find.text('语言'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
 
-    for (final label in const ['跟随系统', '简体中文', 'English', '日本語', 'Русский', 'Español', '한국어']) {
+    for (final label in const ['System', 'English', '日本語', 'Русский', 'Español', '한국어']) {
       expect(find.text(label), findsWidgets, reason: label);
     }
+    expect(find.text('简体中文'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('language-option-en')));
+    await tester.tap(find.byKey(const ValueKey('language-option-ja')));
     await tester.pumpAndSettle();
     var prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppLanguageController.prefsKey), 'en');
+    expect(prefs.getString(AppLanguageController.prefsKey), 'ja');
 
     await tester.tap(find.byKey(const ValueKey('settings-language')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('language-option-ja')));
+    await tester.tap(find.byKey(const ValueKey('language-option-en')));
     await tester.pumpAndSettle();
     prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppLanguageController.prefsKey), 'ja');
+    expect(prefs.getString(AppLanguageController.prefsKey), 'en');
   });
 }
