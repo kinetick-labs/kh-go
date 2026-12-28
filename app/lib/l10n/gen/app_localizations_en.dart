@@ -1318,163 +1318,335 @@ class L10nEn extends L10n {
   String get activitySpanTiny => '<0.1 sec';
 
   @override
-  String get activityTokensTenThousands => '{value}K';
+  String activityTokensTenThousands(String value) {
+    return '${value}K';
+  }
 
   @override
-  String get activityTokensHundredMillions => '{value}M';
+  String activityTokensHundredMillions(String value) {
+    return '${value}M';
+  }
 
   @override
-  String get activityUsageContextSemantics => 'Context {percent} used, view usage';
+  String activityUsageContextSemantics(String percent) {
+    return 'Context $percent used, view usage';
+  }
 
   @override
-  String get activityUsageSystemTokens => 'System {tokens}';
+  String activityUsageSystemTokens(String tokens) {
+    return 'System $tokens';
+  }
 
   @override
-  String get activityUsageToolTokens => 'Tools {tokens}';
+  String activityUsageToolTokens(String tokens) {
+    return 'Tools $tokens';
+  }
 
   @override
-  String get activityUsageMessageTokens => 'Messages {tokens}';
+  String activityUsageMessageTokens(String tokens) {
+    return 'Messages $tokens';
+  }
 
   @override
-  String get activityUsageTurns => '{count, plural, =1{1 turn total} other{{count} turns total}}';
+  String activityUsageTurns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count turns total', one: '1 turn total');
+    return '$_temp0';
+  }
 
   @override
-  String get activityUsageCacheWriteTokens => 'Cache write {tokens}';
+  String activityUsageCacheWriteTokens(String tokens) {
+    return 'Cache write $tokens';
+  }
 
   @override
-  String get activitySummaryCommands => '{count, plural, =1{Ran 1 command} other{Ran {count} commands}}';
+  String activitySummaryCommands(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ran $count commands',
+      one: 'Ran 1 command',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummaryEditedFiles => '{count, plural, =1{Edited 1 file} other{Edited {count} files}}';
+  String activitySummaryEditedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edited $count files',
+      one: 'Edited 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummaryReadFiles => '{count, plural, =1{Read 1 file} other{Read {count} files}}';
+  String activitySummaryReadFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Read $count files', one: 'Read 1 file');
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummarySearches => '{count, plural, =1{Searched 1 time} other{Searched {count} times}}';
+  String activitySummarySearches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Searched $count times',
+      one: 'Searched 1 time',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummaryWeb => '{count, plural, =1{Used the web 1 time} other{Used the web {count} times}}';
+  String activitySummaryWeb(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used the web $count times',
+      one: 'Used the web 1 time',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummarySubagents =>
-      '{count, plural, =1{Called a subagent 1 time} other{Called subagents {count} times}}';
+  String activitySummarySubagents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Called subagents $count times',
+      one: 'Called a subagent 1 time',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummaryOther => '{count, plural, =1{Other tools: 1 call} other{Other tools: {count} calls}}';
+  String activitySummaryOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Other tools: $count calls',
+      one: 'Other tools: 1 call',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySummaryTotal => '{count, plural, =1{Used 1 tool} other{Used {count} tools}}';
+  String activitySummaryTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Used $count tools', one: 'Used 1 tool');
+    return '$_temp0';
+  }
 
   @override
-  String get activityDiffBlockMarker => '@@ Change {index}/{total} @@';
+  String activityDiffBlockMarker(int index, int total) {
+    return '@@ Change $index/$total @@';
+  }
 
   @override
-  String get activityDiffEditMarker => 'Edit {index} of {total}';
+  String activityDiffEditMarker(int index, int total) {
+    return 'Edit $index of $total';
+  }
 
   @override
-  String get activityTraceSpanSemantics => '{title} {detail}, duration {duration}';
+  String activityTraceSpanSemantics(String title, String detail, String duration) {
+    return '$title $detail, duration $duration';
+  }
 
   @override
-  String get activityTraceGroupSemantics => '{label}, duration {duration}';
+  String activityTraceGroupSemantics(String label, String duration) {
+    return '$label, duration $duration';
+  }
 
   @override
-  String get activityTraceEstimatedCost => '{cost} (estimated at official rates)';
+  String activityTraceEstimatedCost(String cost) {
+    return '$cost (estimated at official rates)';
+  }
 
   @override
-  String get activityTraceReasoningTokens => 'Reasoning: {tokens}';
+  String activityTraceReasoningTokens(String tokens) {
+    return 'Reasoning: $tokens';
+  }
 
   @override
-  String get activityStepPosition => 'Turn {turn} · Step {step}';
+  String activityStepPosition(int turn, Object step) {
+    return 'Turn $turn · Step $step';
+  }
 
   @override
-  String get activityStepTokenSpeed => '{speed} tokens/sec';
+  String activityStepTokenSpeed(String speed) {
+    return '$speed tokens/sec';
+  }
 
   @override
-  String get activityStepRetryCount => '{count, plural, =1{1 time} other{{count} times}}';
+  String activityStepRetryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count times', one: '1 time');
+    return '$_temp0';
+  }
 
   @override
-  String get activityStepTruncated => '{text}\n… (Showing first {count}k chars; copy for full text)';
+  String activityStepTruncated(String text, int count) {
+    return '$text\n… (Showing first ${count}k chars; copy for full text)';
+  }
 
   @override
-  String get activityStepLiveElapsed => '{elapsed} · In progress{suffix}';
+  String activityStepLiveElapsed(String elapsed, String suffix) {
+    return '$elapsed · In progress$suffix';
+  }
 
   @override
-  String get activityStepCopySection => 'Copy {title}';
+  String activityStepCopySection(String title) {
+    return 'Copy $title';
+  }
 
   @override
-  String get activityStepCopiedSection => 'Copied {title}';
+  String activityStepCopiedSection(String title) {
+    return 'Copied $title';
+  }
 
   @override
-  String get activitySlashDescriptionArgs => '{description} · Enter arguments, then send';
+  String activitySlashDescriptionArgs(String description) {
+    return '$description · Enter arguments, then send';
+  }
 
   @override
-  String get activitySpanSecondsText => '{seconds} sec';
+  String activitySpanSecondsText(String seconds) {
+    return '$seconds sec';
+  }
 
   @override
-  String get activitySpanSeconds => '{seconds} sec';
+  String activitySpanSeconds(int seconds) {
+    return '$seconds sec';
+  }
 
   @override
-  String get activitySpanMinutesSeconds => '{minutes} min {seconds} sec';
+  String activitySpanMinutesSeconds(int minutes, String seconds) {
+    return '$minutes min $seconds sec';
+  }
 
   @override
-  String get activitySpanHoursMinutes => '{hours} h {minutes} min';
+  String activitySpanHoursMinutes(int hours, String minutes) {
+    return '$hours h $minutes min';
+  }
 
   @override
-  String get activityCostUnderCent => 'Under {symbol}0.01';
+  String activityCostUnderCent(String symbol) {
+    return 'Under ${symbol}0.01';
+  }
 
   @override
-  String get activityCostApprox => '≈ {symbol}{amount}';
+  String activityCostApprox(String symbol, String amount) {
+    return '≈ $symbol$amount';
+  }
 
   @override
-  String get activitySpanRetries => '{count, plural, =1{Retried 1 time} other{Retried {count} times}}';
+  String activitySpanRetries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retried $count times',
+      one: 'Retried 1 time',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activitySpanToolCalls => '{count, plural, =1{Chose to call 1 tool} other{Chose to call {count} tools}}';
+  String activitySpanToolCalls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chose to call $count tools',
+      one: 'Chose to call 1 tool',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activityRunningItems => '{count, plural, =1{among 1 item} other{among {count} items}}';
+  String activityRunningItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'among $count items', one: 'among 1 item');
+    return '$_temp0';
+  }
 
   @override
-  String get activityRetryAttempt => 'Attempt {count}';
+  String activityRetryAttempt(int count) {
+    return 'Attempt $count';
+  }
 
   @override
-  String get activityDiffFileCount => '{count, plural, =1{1 file} other{{count} files}}';
+  String activityDiffFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0';
+  }
 
   @override
-  String get activityDiffFileSemantics =>
-      '{path}, {added, plural, =1{1 line added} other{{added} lines added}}, {removed, plural, =1{1 line removed} other{{removed} lines removed}}';
+  String activityDiffFileSemantics(String path, int added, int removed) {
+    String _temp0 = intl.Intl.pluralLogic(added, locale: localeName, other: '$added lines added', one: '1 line added');
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: '$removed lines removed',
+      one: '1 line removed',
+    );
+    return '$path, $_temp0, $_temp1';
+  }
 
   @override
-  String get activityDiffEditNumber => 'Edit {edit}';
+  String activityDiffEditNumber(int edit) {
+    return 'Edit $edit';
+  }
 
   @override
-  String get activityDiffHunkNumber => 'Change {index}';
+  String activityDiffHunkNumber(int index) {
+    return 'Change $index';
+  }
 
   @override
-  String get activityDiffFromLine => 'From line {line}';
+  String activityDiffFromLine(int line) {
+    return 'From line $line';
+  }
 
   @override
-  String get activityDiffEditCount => '{count, plural, =1{Edited 1 time} other{Edited {count} times}}';
+  String activityDiffEditCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edited $count times',
+      one: 'Edited 1 time',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get activityLunarZodiac => 'Good luck in the Year of the {animal}';
+  String activityLunarZodiac(String animal) {
+    return 'Good luck in the Year of the $animal';
+  }
 
   @override
-  String get activityReminderHours =>
-      '{hours, plural, =1{One hour straight. Take a break?} other{{hours} hours straight. Take a break?}}';
+  String activityReminderHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours straight. Take a break?',
+      one: 'One hour straight. Take a break?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get activityStepModelRequest => 'One model request';
 
   @override
-  String get activityStepModelRequestDetail => 'One model request · {detail}';
+  String activityStepModelRequestDetail(String detail) {
+    return 'One model request · $detail';
+  }
 
   @override
-  String get activityUsageEstimatedCost => '≈ {symbol}{amount}';
+  String activityUsageEstimatedCost(String symbol, String amount) {
+    return '≈ $symbol$amount';
+  }
 
   @override
-  String get activitySlashCommandSemantics => '{label}, /{name}';
+  String activitySlashCommandSemantics(String label, String name) {
+    return '$label, /$name';
+  }
 
   @override
   String get activityQuotaTitle => 'Subscription usage';
@@ -1525,10 +1697,14 @@ class L10nEn extends L10n {
   String get activityQuotaSevenDayOpus => '7 days · Opus';
 
   @override
-  String get activityQuotaUsed => '{value} used';
+  String activityQuotaUsed(String value) {
+    return '$value used';
+  }
 
   @override
-  String get activityQuotaReset => 'Resets: {time}';
+  String activityQuotaReset(String time) {
+    return 'Resets: $time';
+  }
 
   @override
   String get activityToolListSeparator => ', ';
@@ -2859,7 +3035,9 @@ class L10nEn extends L10n {
   String get agentControlMode => 'Permissions';
 
   @override
-  String get agentControlModeSemantics => 'Permissions: {mode}';
+  String agentControlModeSemantics(String mode) {
+    return 'Permissions: $mode';
+  }
 
   @override
   String get agentControlModeDefault => 'Asks before editing files or running commands';
@@ -2943,13 +3121,19 @@ class L10nEn extends L10n {
   String get agentControlWindowWeeklySonnet => 'Weekly · Sonnet';
 
   @override
-  String get agentControlLimitResets => 'Resets {time}';
+  String agentControlLimitResets(String time) {
+    return 'Resets $time';
+  }
 
   @override
-  String get agentControlLimitUsed => '{window} limit {percent} used';
+  String agentControlLimitUsed(String window, String percent) {
+    return '$window limit $percent used';
+  }
 
   @override
-  String get agentControlLimitReached => '{window} limit reached';
+  String agentControlLimitReached(String window) {
+    return '$window limit reached';
+  }
 
   @override
   String get agentControlCost => 'Session cost';
@@ -2979,24 +3163,42 @@ class L10nEn extends L10n {
   String get agentControlAccountApiKey => 'API key from';
 
   @override
-  String get agentControlInit => 'Generate {file}';
+  String agentControlInit(String file) {
+    return 'Generate $file';
+  }
 
   @override
   String get agentControlTasks => 'Background tasks';
 
   @override
-  String get agentControlTasksRunning =>
-      '{count, plural, =1{1 background task running} other{{count} background tasks running}}';
+  String agentControlTasksRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count background tasks running',
+      one: '1 background task running',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get agentControlTasksEnded =>
-      '{count, plural, =1{1 background task finished} other{{count} background tasks finished}}';
+  String agentControlTasksEnded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count background tasks finished',
+      one: '1 background task finished',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get agentControlTaskPending => 'Waiting';
 
   @override
-  String get agentControlGoalBudget => '{used} of {budget} tokens used';
+  String agentControlGoalBudget(String used, String budget) {
+    return '$used of $budget tokens used';
+  }
 
   @override
   String get agentControlQueuedDropped => 'Not delivered';
@@ -3008,7 +3210,9 @@ class L10nEn extends L10n {
   String get agentAccountViaKey => 'API key';
 
   @override
-  String get agentAccountViaKeyNamed => 'API key · {name}';
+  String agentAccountViaKeyNamed(String name) {
+    return 'API key · $name';
+  }
 
   @override
   String get agentAccountViaAccount => 'Account sign-in';
@@ -3041,20 +3245,27 @@ class L10nEn extends L10n {
   String get agentContextFree => 'Free space';
 
   @override
-  String get agentContextDeferred => '{name} (loaded on demand)';
+  String agentContextDeferred(String name) {
+    return '$name (loaded on demand)';
+  }
 
   @override
   String get agentModelDefault => 'Default model';
 
   @override
-  String get agentModelLater =>
-      'Once you\'ve had a chat with {name}, its models and thinking levels show here. Until then, new chats use its own defaults.';
+  String agentModelLater(String name) {
+    return 'Once you\'ve had a chat with $name, its models and thinking levels show here. Until then, new chats use its own defaults.';
+  }
 
   @override
-  String get agentModelOwn => '{name} offers no models to pick here; it uses its own settings.';
+  String agentModelOwn(String name) {
+    return '$name offers no models to pick here; it uses its own settings.';
+  }
 
   @override
-  String get agentImagesUnsupported => 'This chat with {name} can\'t take pictures';
+  String agentImagesUnsupported(String name) {
+    return 'This chat with $name can\'t take pictures';
+  }
 
   @override
   String get agentImagesTooLarge => 'Too many large pictures to send at once. Try fewer.';
@@ -3230,7 +3441,10 @@ class L10nEn extends L10n {
   String get agentInventoryFailed => 'Couldn\'t read';
 
   @override
-  String get agentInventoryCount => '{count, plural, other{{count}}}';
+  String agentInventoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count');
+    return '$_temp0';
+  }
 
   @override
   String get agentInventoryNone => 'None';
@@ -3245,7 +3459,9 @@ class L10nEn extends L10n {
   String get agentInventoryNoInstructions => 'No instruction files';
 
   @override
-  String get agentInventoryNote => 'What {name} loaded in this conversation.';
+  String agentInventoryNote(String name) {
+    return 'What $name loaded in this conversation.';
+  }
 
   @override
   String get agentMcpConnected => 'Connected';
@@ -3263,7 +3479,10 @@ class L10nEn extends L10n {
   String get agentMcpDisabled => 'Off';
 
   @override
-  String get agentMcpTools => '{count, plural, =1{1 tool} other{{count} tools}}';
+  String agentMcpTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tools', one: '1 tool');
+    return '$_temp0';
+  }
 
   @override
   String get agentScopeProject => 'Project';
@@ -3284,7 +3503,9 @@ class L10nEn extends L10n {
   String get agentInstructionLoadFailed => 'Couldn\'t read this file';
 
   @override
-  String get agentInstructionSaveFailed => 'Couldn\'t save: {error}';
+  String agentInstructionSaveFailed(String error) {
+    return 'Couldn\'t save: $error';
+  }
 
   @override
   String get peersToolList => 'See who is here';
@@ -3299,10 +3520,14 @@ class L10nEn extends L10n {
   String get peersToolRead => 'Read a conversation';
 
   @override
-  String get peersAsk => 'Ask {agent}';
+  String peersAsk(String agent) {
+    return 'Ask $agent';
+  }
 
   @override
-  String get peersTell => 'Note to {agent}';
+  String peersTell(String agent) {
+    return 'Note to $agent';
+  }
 
   @override
   String get peersReply => 'Answer';
@@ -3323,22 +3548,40 @@ class L10nEn extends L10n {
   String get peersSilent => 'did not answer';
 
   @override
-  String get peersTalk => 'With {agents}';
+  String peersTalk(String agents) {
+    return 'With $agents';
+  }
 
   @override
-  String get peersWaiting => 'Waiting for {agents}';
+  String peersWaiting(String agents) {
+    return 'Waiting for $agents';
+  }
 
   @override
-  String get peersSays => '{agent}: {text}';
+  String peersSays(String agent, String text) {
+    return '$agent: $text';
+  }
 
   @override
-  String get peersReplyTo => 'answers {agent}';
+  String peersReplyTo(String agent) {
+    return 'answers $agent';
+  }
 
   @override
-  String get peersCut => '{count} more characters in {agent}’s conversation';
+  String peersCut(int count, String agent) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString more characters in $agent’s conversation';
+  }
 
   @override
-  String get peersWhole => 'Read it all · {count} characters';
+  String peersWhole(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Read it all · $countString characters';
+  }
 
   @override
   String get peersWorkOpen => 'Opened a room';
@@ -3537,7 +3780,10 @@ class L10nEn extends L10n {
   String get agentsTitle => 'Agents';
 
   @override
-  String get agentsReady => '{count, plural, one{1 ready} other{{count} ready}}';
+  String agentsReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count ready', one: '1 ready');
+    return '$_temp0';
+  }
 
   @override
   String get agentsInUse => 'In use';
@@ -3555,7 +3801,9 @@ class L10nEn extends L10n {
   String get agentsManageHint => 'Install, sign in, API keys and defaults';
 
   @override
-  String get agentsInstallHint => 'Install {name} on this host';
+  String agentsInstallHint(String name) {
+    return 'Install $name on this host';
+  }
 
   @override
   String get agentSignInClaude => 'Sign in with a Claude account';
@@ -3622,14 +3870,24 @@ class L10nEn extends L10n {
   String get agentLiveEndTitle => 'End this session?';
 
   @override
-  String get agentLiveEndAllTitle => '{count, plural, one{End this session?} other{End these {count} sessions?}}';
+  String agentLiveEndAllTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'End these $count sessions?',
+      one: 'End this session?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get agentLiveEndBody =>
       'It is still working; ending it leaves this turn unfinished. The conversation stays, and a later message picks it up again.';
 
   @override
-  String get agentLiveEndFailed => 'Couldn\'t end it: {detail}';
+  String agentLiveEndFailed(String detail) {
+    return 'Couldn\'t end it: $detail';
+  }
 
   @override
   String get agentLiveNote =>
@@ -3645,7 +3903,10 @@ class L10nEn extends L10n {
   String get terminalCommandHint => 'Open the terminal in this chat\'s folder';
 
   @override
-  String get agentLiveIdleFor => '{minutes, plural, one{Idle 1 min} other{Idle {minutes} min}}';
+  String agentLiveIdleFor(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: 'Idle $minutes min', one: 'Idle 1 min');
+    return '$_temp0';
+  }
 
   @override
   String get agentLimitsTitle => 'Running and ending';
@@ -3657,7 +3918,10 @@ class L10nEn extends L10n {
   String get agentLimitsIdleNow => 'At once';
 
   @override
-  String get agentLimitsIdleMinutes => '{minutes, plural, one{1 minute} other{{minutes} minutes}}';
+  String agentLimitsIdleMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes minutes', one: '1 minute');
+    return '$_temp0';
+  }
 
   @override
   String get agentLimitsMax => 'Running together, at most';
@@ -3667,7 +3931,9 @@ class L10nEn extends L10n {
       'Only a session that is idle and not open anywhere is ended; one that is working or waiting for you is not.';
 
   @override
-  String get agentLimitsFailed => 'Couldn\'t change it: {detail}';
+  String agentLimitsFailed(String detail) {
+    return 'Couldn\'t change it: $detail';
+  }
 
   @override
   String get agentSlashGroupApp => 'App';
@@ -4198,7 +4464,10 @@ class L10nEn extends L10n {
   String get botsFolderOpenFailed => 'Couldn’t open this folder';
 
   @override
-  String get botsFolderCount => '{count, plural, =1{1 folder} other{{count} folders}}';
+  String botsFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count folders', one: '1 folder');
+    return '$_temp0';
+  }
 
   @override
   String get botsWorkingFolder => 'Working directory';
@@ -4229,35 +4498,73 @@ class L10nEn extends L10n {
       'The host refused this folder. It may be gone, inaccessible or protected. Choose another or retry.';
 
   @override
-  String get botsChildCount => '{count, plural, =1{1 child agent} other{{count} child agents}}';
+  String botsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count child agents',
+      one: '1 child agent',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsCurrentChat => 'Current chat';
 
   @override
-  String get botsSubagentCount => '{count, plural, =1{1 subagent} other{{count} subagents}}';
+  String botsSubagentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count subagents', one: '1 subagent');
+    return '$_temp0';
+  }
 
   @override
-  String get botsRunningCount => '{count, plural, =1{1 running} other{{count} running}}';
+  String botsRunningCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count running', one: '1 running');
+    return '$_temp0';
+  }
 
   @override
-  String get botsFailedCount => '{count, plural, =1{1 failed} other{{count} failed}}';
+  String botsFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count failed', one: '1 failed');
+    return '$_temp0';
+  }
 
   @override
-  String get botsNestedCount => '{count, plural, =1{Includes 1 child agent} other{Includes {count} child agents}}';
+  String botsNestedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Includes $count child agents',
+      one: 'Includes 1 child agent',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get botsBackToParent => 'Back to “{title}”';
+  String botsBackToParent(String title) {
+    return 'Back to “$title”';
+  }
 
   @override
-  String get botsTeamMemberCount => '{count, plural, =1{Agent team, 1 member} other{Agent team, {count} members}}';
+  String botsTeamMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Agent team, $count members',
+      one: 'Agent team, 1 member',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsAgentTeam => 'Agent team';
 
   @override
-  String get botsSubagentRunningCount =>
-      '{count, plural, =1{1 subagent} other{{count} subagents}}, {running, plural, =1{1 running} other{{running} running}}';
+  String botsSubagentRunningCount(int count, int running) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count subagents', one: '1 subagent');
+    String _temp1 = intl.Intl.pluralLogic(running, locale: localeName, other: '$running running', one: '1 running');
+    return '$_temp0, $_temp1';
+  }
 
   @override
   String get botsSubagents => 'Subagents';
@@ -4287,7 +4594,15 @@ class L10nEn extends L10n {
   String get botsTeamEnable => 'Turn on team';
 
   @override
-  String get botsMembersWorking => '{count, plural, =1{1 member working} other{{count} members working}}';
+  String botsMembersWorking(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members working',
+      one: '1 member working',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsTeamStandby => 'All on standby';
@@ -4323,7 +4638,9 @@ class L10nEn extends L10n {
   String get botsUnassigned => 'Unassigned';
 
   @override
-  String get botsTaskWaitingFor => 'Waiting for {dependencies}';
+  String botsTaskWaitingFor(String dependencies) {
+    return 'Waiting for $dependencies';
+  }
 
   @override
   String get botsWriteOverlap => 'Overlapping write scopes';
@@ -4353,7 +4670,9 @@ class L10nEn extends L10n {
   String get botsMessagesIncomplete => 'Some members’ messages didn’t load · Retry';
 
   @override
-  String get botsDateTime => '{date} {time}';
+  String botsDateTime(String date, String time) {
+    return '$date $time';
+  }
 
   @override
   String get botsViewDetails => 'View details';
@@ -4386,7 +4705,9 @@ class L10nEn extends L10n {
   String get botsSubmit => 'Submit';
 
   @override
-  String get botsChooseModelFor => 'Choose a model for {name}';
+  String botsChooseModelFor(String name) {
+    return 'Choose a model for $name';
+  }
 
   @override
   String get botsModelGreeting => 'It’ll say hello once you choose';
@@ -4419,10 +4740,14 @@ class L10nEn extends L10n {
   String get botsEarlierMessages => 'Earlier messages';
 
   @override
-  String get botsComposerHint => 'Message {name}…';
+  String botsComposerHint(String name) {
+    return 'Message $name…';
+  }
 
   @override
-  String get botsDeleteNamed => 'Delete “{name}”?';
+  String botsDeleteNamed(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
   String get botsDeleteBotBody => 'Its chats stay. Its memories move to the archive.';
@@ -4479,7 +4804,15 @@ class L10nEn extends L10n {
   String get botsLastMonth => 'Last 30 days';
 
   @override
-  String get botsMonthCalls => '{count, plural, =1{Last 30 days · 1 call} other{Last 30 days · {count} calls}}';
+  String botsMonthCalls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last 30 days · $count calls',
+      one: 'Last 30 days · 1 call',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsFullRecord => 'Full record';
@@ -4515,7 +4848,9 @@ class L10nEn extends L10n {
   String get botsEffortMax => 'Max';
 
   @override
-  String get botsNamedRecord => '{name} · Full record';
+  String botsNamedRecord(String name) {
+    return '$name · Full record';
+  }
 
   @override
   String get botsOrganizingNotes => 'Organizing notes';
@@ -4560,70 +4895,106 @@ class L10nEn extends L10n {
   String get botsJustNow => 'Just now';
 
   @override
-  String get botsCountHundredMillion => '{value}M';
+  String botsCountHundredMillion(String value) {
+    return '${value}M';
+  }
 
   @override
-  String get botsCountTenThousand => '{value}K';
+  String botsCountTenThousand(String value) {
+    return '${value}K';
+  }
 
   @override
   String get botsModelNotSelected => 'Not selected';
 
   @override
-  String get botsYourPreview => 'You: {preview}';
+  String botsYourPreview(String preview) {
+    return 'You: $preview';
+  }
 
   @override
-  String get botsEventWorking => '{name} started working';
+  String botsEventWorking(String name) {
+    return '$name started working';
+  }
 
   @override
-  String get botsEventApproval => '{name} needs your approval';
+  String botsEventApproval(String name) {
+    return '$name needs your approval';
+  }
 
   @override
-  String get botsEventDone => '{name} finished working';
+  String botsEventDone(String name) {
+    return '$name finished working';
+  }
 
   @override
-  String get botsEventStopped => 'You stopped {name}’s work';
+  String botsEventStopped(String name) {
+    return 'You stopped $name’s work';
+  }
 
   @override
-  String get botsEventFailed => '{name} couldn’t answer';
+  String botsEventFailed(String name) {
+    return '$name couldn’t answer';
+  }
 
   @override
-  String get botsEventMissed => '{name} didn’t respond in time';
+  String botsEventMissed(String name) {
+    return '$name didn’t respond in time';
+  }
 
   @override
-  String get botsEventLookup => '{name} looked through its chats';
+  String botsEventLookup(String name) {
+    return '$name looked through its chats';
+  }
 
   @override
-  String get botsEventLookupQuery => '{name} searched its chats for “{query}”';
+  String botsEventLookupQuery(String name, String query) {
+    return '$name searched its chats for “$query”';
+  }
 
   @override
-  String get botsEventResumed => '{name} resumed after restarting';
+  String botsEventResumed(String name) {
+    return '$name resumed after restarting';
+  }
 
   @override
-  String get botsEventCut => '{name} stopped after another restart interrupted it';
+  String botsEventCut(String name) {
+    return '$name stopped after another restart interrupted it';
+  }
 
   @override
   String get botsAutomation => 'Automation';
 
   @override
-  String get botsAutomationText => 'Automation: {text}';
+  String botsAutomationText(String text) {
+    return 'Automation: $text';
+  }
 
   @override
   String get botsOtherBot => 'Another bot';
 
   @override
-  String get botsMessageFrom => 'Message from {name}';
+  String botsMessageFrom(String name) {
+    return 'Message from $name';
+  }
 
   @override
-  String get botsEventReplied => '{name} replied';
+  String botsEventReplied(String name) {
+    return '$name replied';
+  }
 
   @override
   String get botsGroupReplied => 'A reply in the group';
 
   @override
-  String get botsNamedGroupReplied => 'A reply in “{name}”';
+  String botsNamedGroupReplied(String name) {
+    return 'A reply in “$name”';
+  }
 
   @override
-  String get botsEventCalledStop => '{name} stopped the work';
+  String botsEventCalledStop(String name) {
+    return '$name stopped the work';
+  }
 
   @override
   String get botsChooseMember => 'Choose member';
@@ -4641,10 +5012,16 @@ class L10nEn extends L10n {
   String get botsTeamLoadFailed => 'Couldn’t load the bot team';
 
   @override
-  String get botsBotCount => '{count, plural, =1{1 bot} other{{count} bots}}';
+  String botsBotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count bots', one: '1 bot');
+    return '$_temp0';
+  }
 
   @override
-  String get botsRoomCount => '{count, plural, =1{1 group chat} other{{count} group chats}}';
+  String botsRoomCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count group chats', one: '1 group chat');
+    return '$_temp0';
+  }
 
   @override
   String get botsNewBot => 'New bot';
@@ -4680,7 +5057,10 @@ class L10nEn extends L10n {
   String get botsNoChats => 'No chats yet';
 
   @override
-  String get botsUnreadCount => '{count, plural, =1{1 unread} other{{count} unread}}';
+  String botsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count unread', one: '1 unread');
+    return '$_temp0';
+  }
 
   @override
   String get botsMainTag => 'Main';
@@ -4689,13 +5069,20 @@ class L10nEn extends L10n {
   String get botsMemberNeedsApproval => 'A member needs approval';
 
   @override
-  String get botsNamedWorking => '{name} is working';
+  String botsNamedWorking(String name) {
+    return '$name is working';
+  }
 
   @override
-  String get botsNamesWorking => '{names} are working';
+  String botsNamesWorking(String names) {
+    return '$names are working';
+  }
 
   @override
-  String get botsMemberCount => '{count, plural, =1{1 member} other{{count} members}}';
+  String botsMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count members', one: '1 member');
+    return '$_temp0';
+  }
 
   @override
   String get botsUpdateRequired => 'DS Bot needs an update';
@@ -4710,10 +5097,14 @@ class L10nEn extends L10n {
   String get botsInstallDescription => 'Always-on bots, each with its own memory and role';
 
   @override
-  String get botsInstallOnHost => 'Install on {host} to get started';
+  String botsInstallOnHost(String host) {
+    return 'Install on $host to get started';
+  }
 
   @override
-  String get botsRunsOnHost => 'Runs on {host}';
+  String botsRunsOnHost(String host) {
+    return 'Runs on $host';
+  }
 
   @override
   String get botsInstalling => 'Installing';
@@ -4734,7 +5125,10 @@ class L10nEn extends L10n {
   String get botsMemoryDraftExample => 'For example: First draft by Friday';
 
   @override
-  String get botsMemoryCount => '{count, plural, =1{Memory · 1} other{Memory · {count}}}';
+  String botsMemoryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Memory · $count', one: 'Memory · 1');
+    return '$_temp0';
+  }
 
   @override
   String get botsMemoryReadFailed => 'Couldn’t load memories';
@@ -4773,7 +5167,15 @@ class L10nEn extends L10n {
   String get botsGroupNameOptional => 'Group name (optional)';
 
   @override
-  String get botsMembersSelected => '{count, plural, =1{Members · 1 selected} other{Members · {count} selected}}';
+  String botsMembersSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Members · $count selected',
+      one: 'Members · 1 selected',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsPickTwoBots => 'Pick at least two bots';
@@ -4793,10 +5195,14 @@ class L10nEn extends L10n {
   String get botsRoomGone => 'This group chat is gone';
 
   @override
-  String get botsNamedSpeaking => '{name} is speaking';
+  String botsNamedSpeaking(String name) {
+    return '$name is speaking';
+  }
 
   @override
-  String get botsNamedActivity => '{name}: {activity}';
+  String botsNamedActivity(String name, String activity) {
+    return '$name: $activity';
+  }
 
   @override
   String get botsWorking => 'Working';
@@ -4829,13 +5235,21 @@ class L10nEn extends L10n {
   String get botsDeleteRoomBody => 'The group’s records stay. Its memories move to the archive.';
 
   @override
-  String get botsNamedAdmin => 'Admin {name}';
+  String botsNamedAdmin(String name) {
+    return 'Admin $name';
+  }
 
   @override
-  String get botsRoomWorkingCount => '{count, plural, =1{1 working} other{{count} working}}';
+  String botsRoomWorkingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count working', one: '1 working');
+    return '$_temp0';
+  }
 
   @override
-  String get botsMembersCountTitle => '{count, plural, =1{Members · 1} other{Members · {count}}}';
+  String botsMembersCountTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Members · $count', one: 'Members · 1');
+    return '$_temp0';
+  }
 
   @override
   String get botsStopMember => 'Stop';
@@ -4973,7 +5387,9 @@ class L10nEn extends L10n {
   String get botsFeaturedPlugins => 'Featured plugins';
 
   @override
-  String get botsPluginSource => 'Plugin info from {source}';
+  String botsPluginSource(String source) {
+    return 'Plugin info from $source';
+  }
 
   @override
   String get botsPromptIdeas => 'Try this';
@@ -4985,17 +5401,37 @@ class L10nEn extends L10n {
   String get botsLink => 'link';
 
   @override
-  String get botsLinkOpenFailed => 'Couldn’t open {host}';
+  String botsLinkOpenFailed(String host) {
+    return 'Couldn’t open $host';
+  }
 
   @override
-  String get botsYearMonth =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {year}';
+  String botsYearMonth(int year, String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $year';
+  }
 
   @override
   String get botsCopyGroupNumber => 'Copy group number';
 
   @override
-  String get botsQrCodeLabel => '{title} QR code';
+  String botsQrCodeLabel(String title) {
+    return '$title QR code';
+  }
 
   @override
   String get botsFiles => 'Files';
@@ -5004,7 +5440,9 @@ class L10nEn extends L10n {
   String get botsEmptyCell => '(empty)';
 
   @override
-  String get botsYesterdayTime => 'Yesterday {time}';
+  String botsYesterdayTime(String time) {
+    return 'Yesterday $time';
+  }
 
   @override
   String get botsOutsideWorkspace => 'Outside the workspace';
@@ -5031,11 +5469,21 @@ class L10nEn extends L10n {
   String get botsEmptyFolder => 'Empty folder';
 
   @override
-  String get botsFileCount => '{count, plural, =1{1 file} other{{count} files}}';
+  String botsFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0';
+  }
 
   @override
-  String get botsTruncatedItems =>
-      '{count, plural, =1{Only the first item is shown} other{Only the first {count} items are shown}}';
+  String botsTruncatedItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only the first $count items are shown',
+      one: 'Only the first item is shown',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get botsMoreActions => 'More actions';
@@ -5126,10 +5574,14 @@ class L10nEn extends L10n {
   String get botsPetMakeSubtitle => 'Turn GIFs, stickers or a theme into a pet pack';
 
   @override
-  String get botsPetImportDone => '{name} is here';
+  String botsPetImportDone(String name) {
+    return '$name is here';
+  }
 
   @override
-  String get botsPetCodexTitle => '{name} was converted from a Codex pet';
+  String botsPetCodexTitle(String name) {
+    return '$name was converted from a Codex pet';
+  }
 
   @override
   String get botsPetCodexBody => 'Most of it carries over as it was. A few things differ:';
@@ -5175,7 +5627,9 @@ class L10nEn extends L10n {
   String get botsPetCodexMissingSource => 'The pack names no source';
 
   @override
-  String get botsPetImportReplaced => '{name} was updated';
+  String botsPetImportReplaced(String name) {
+    return '$name was updated';
+  }
 
   @override
   String get botsPetImportNotZip => 'That isn\'t a zip file';
@@ -5184,14 +5638,19 @@ class L10nEn extends L10n {
   String get botsPetImportNoPack => 'There\'s no pack.json in the zip';
 
   @override
-  String get botsPetImportBadPack => 'pack.json has a problem: {detail}';
+  String botsPetImportBadPack(String detail) {
+    return 'pack.json has a problem: $detail';
+  }
 
   @override
-  String get botsPetImportMissingSheet => 'The zip is missing the sheet {name}';
+  String botsPetImportMissingSheet(String name) {
+    return 'The zip is missing the sheet $name';
+  }
 
   @override
-  String get botsPetImportBadSheet =>
-      'A sheet isn\'t right: {name} (a complete PNG, at most 4096 pixels a side, every frame inside it)';
+  String botsPetImportBadSheet(String name) {
+    return 'A sheet isn\'t right: $name (a complete PNG, at most 4096 pixels a side, every frame inside it)';
+  }
 
   @override
   String get botsPetImportTooLarge => 'This pet pack is too big';
@@ -5200,13 +5659,17 @@ class L10nEn extends L10n {
   String get botsPetImportStorage => 'Couldn\'t save it on the phone. Try again';
 
   @override
-  String get botsPetRemoveTitle => 'Delete {name}?';
+  String botsPetRemoveTitle(String name) {
+    return 'Delete $name?';
+  }
 
   @override
   String get botsPetRemoveBody => 'You can import it again later.';
 
   @override
-  String get botsPetRemoveFailed => 'Couldn\'t delete {name}. Try again';
+  String botsPetRemoveFailed(String name) {
+    return 'Couldn\'t delete $name. Try again';
+  }
 
   @override
   String get botsPetSize => 'Size';
@@ -5224,7 +5687,9 @@ class L10nEn extends L10n {
   String get botsPetShowNow => 'Show now';
 
   @override
-  String get botsPetHiddenUntil => 'Hidden until {time}';
+  String botsPetHiddenUntil(String time) {
+    return 'Hidden until $time';
+  }
 
   @override
   String get botsKeyEsc => 'Send Esc';
@@ -5272,7 +5737,9 @@ class L10nEn extends L10n {
   String get botsTerminalRenameFailed => 'Couldn’t rename';
 
   @override
-  String get botsTerminalCloseNamed => 'Close “{title}”?';
+  String botsTerminalCloseNamed(String title) {
+    return 'Close “$title”?';
+  }
 
   @override
   String get botsTerminalCloseBody => 'Processes inside will end';
@@ -5329,7 +5796,9 @@ class L10nEn extends L10n {
   String get botsTerminalEnded => 'Ended';
 
   @override
-  String get botsTerminalExitCode => 'Ended · Exit code {code}';
+  String botsTerminalExitCode(int code) {
+    return 'Ended · Exit code $code';
+  }
 
   @override
   String get botsTerminalGone => 'This terminal is gone';
@@ -5341,73 +5810,97 @@ class L10nEn extends L10n {
   String get botsToolWorkingRun => 'Running commands';
 
   @override
-  String get botsToolApprovalRun => '{name} wants to run commands';
+  String botsToolApprovalRun(String name) {
+    return '$name wants to run commands';
+  }
 
   @override
   String get botsToolWorkingRead => 'Viewing files';
 
   @override
-  String get botsToolApprovalRead => '{name} wants to view files';
+  String botsToolApprovalRead(String name) {
+    return '$name wants to view files';
+  }
 
   @override
   String get botsToolWorkingEdit => 'Editing files';
 
   @override
-  String get botsToolApprovalEdit => '{name} wants to edit files';
+  String botsToolApprovalEdit(String name) {
+    return '$name wants to edit files';
+  }
 
   @override
   String get botsToolWorkingSearch => 'Searching the web';
 
   @override
-  String get botsToolApprovalSearch => '{name} wants to search the web';
+  String botsToolApprovalSearch(String name) {
+    return '$name wants to search the web';
+  }
 
   @override
   String get botsToolWorkingBrowse => 'Browsing the web';
 
   @override
-  String get botsToolApprovalBrowse => '{name} wants to browse the web';
+  String botsToolApprovalBrowse(String name) {
+    return '$name wants to browse the web';
+  }
 
   @override
   String get botsToolWorkingMessage => 'Contacting other bots';
 
   @override
-  String get botsToolApprovalMessage => '{name} wants to contact other bots';
+  String botsToolApprovalMessage(String name) {
+    return '$name wants to contact other bots';
+  }
 
   @override
   String get botsToolWorkingGroup => 'Chatting with the group';
 
   @override
-  String get botsToolApprovalGroup => '{name} wants to chat with the group';
+  String botsToolApprovalGroup(String name) {
+    return '$name wants to chat with the group';
+  }
 
   @override
   String get botsToolWorkingMemory => 'Organizing memories';
 
   @override
-  String get botsToolApprovalMemory => '{name} wants to organize memories';
+  String botsToolApprovalMemory(String name) {
+    return '$name wants to organize memories';
+  }
 
   @override
   String get botsToolWorkingRecall => 'Looking through records';
 
   @override
-  String get botsToolApprovalRecall => '{name} wants to look through records';
+  String botsToolApprovalRecall(String name) {
+    return '$name wants to look through records';
+  }
 
   @override
   String get botsToolWorkingTeam => 'Organizing the team';
 
   @override
-  String get botsToolApprovalTeam => '{name} wants to organize the team';
+  String botsToolApprovalTeam(String name) {
+    return '$name wants to organize the team';
+  }
 
   @override
   String get botsToolWorkingAsk => 'Preparing to ask you';
 
   @override
-  String get botsToolApprovalAsk => '{name} wants to ask you something';
+  String botsToolApprovalAsk(String name) {
+    return '$name wants to ask you something';
+  }
 
   @override
   String get botsToolWorkingWork => 'Working';
 
   @override
-  String get botsToolApprovalWork => '{name} wants to work';
+  String botsToolApprovalWork(String name) {
+    return '$name wants to work';
+  }
 
   @override
   String get botsEveryone => 'Everyone';
@@ -5428,13 +5921,19 @@ class L10nEn extends L10n {
   String get botsGlyphWebSearch => 'Web search';
 
   @override
-  String get botsSenderPreview => '{name}: {preview}';
+  String botsSenderPreview(String name, String preview) {
+    return '$name: $preview';
+  }
 
   @override
-  String get botsAgentSemantics => '{title}, {state}';
+  String botsAgentSemantics(String title, String state) {
+    return '$title, $state';
+  }
 
   @override
-  String get botsViewMetric => '{label}: {value}';
+  String botsViewMetric(Object label, Object value) {
+    return '$label: $value';
+  }
 
   @override
   String get botsEffortXhigh => 'Extra high';
@@ -5828,14 +6327,26 @@ class L10nEn extends L10n {
   String get catalogSeatGone => 'Plugin no longer available';
 
   @override
-  String get catalogCordisRemoveTitle => 'Remove “{name}”?';
+  String catalogCordisRemoveTitle(String name) {
+    return 'Remove “$name”?';
+  }
 
   @override
-  String get catalogCordisRemoveVersions =>
-      '{versions, plural, =1{This will stop it and delete 1 version.} other{This will stop it and delete all {versions} versions.}}';
+  String catalogCordisRemoveVersions(int versions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      versions,
+      locale: localeName,
+      other: 'This will stop it and delete all $versions versions.',
+      one: 'This will stop it and delete 1 version.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get catalogCordisVersionCount => '{count, plural, =1{1 version} other{{count} versions}}';
+  String catalogCordisVersionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count versions', one: '1 version');
+    return '$_temp0';
+  }
 
   @override
   String get catalogToolsSection => 'Tools';
@@ -5862,7 +6373,15 @@ class L10nEn extends L10n {
   String get chatBackgroundTaskMessage => 'Background task message';
 
   @override
-  String get chatHeaderJobs => '{count, plural, =1{1 background job} other{{count} background jobs}}';
+  String chatHeaderJobs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count background jobs',
+      one: '1 background job',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatDeclineQuestion => 'Skip';
@@ -5936,18 +6455,40 @@ class L10nEn extends L10n {
   String get chatOpenedInNewChat => 'Editing. Send to save a new version.';
 
   @override
-  String get chatForkQueuedLeft =>
-      '{left, plural, =1{{message} (1 queued message stayed behind)} other{{message} ({left} queued messages stayed behind)}}';
+  String chatForkQueuedLeft(String message, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$message ($left queued messages stayed behind)',
+      one: '$message (1 queued message stayed behind)',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatReturnToOriginal => 'Back to original chat';
 
   @override
-  String get chatWaitingCount => '{count, plural, =1{1 item needs approval} other{{count} items need approval}}';
+  String chatWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items need approval',
+      one: '1 item needs approval',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatWaitingBackToBottom =>
-      '{count, plural, =1{1 item needs approval, back to bottom} other{{count} items need approval, back to bottom}}';
+  String chatWaitingBackToBottom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items need approval, back to bottom',
+      one: '1 item needs approval, back to bottom',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatBackToBottom => 'Back to bottom';
@@ -6004,8 +6545,15 @@ class L10nEn extends L10n {
   String get chatWithdrawn => 'Undone';
 
   @override
-  String get chatAttachmentLimit =>
-      '{count, plural, =1{Up to 1 attachment per message} other{Up to {count} attachments per message}}';
+  String chatAttachmentLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count attachments per message',
+      one: 'Up to 1 attachment per message',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatAttachmentPermission => 'Permission needed — enable it in system settings.';
@@ -6092,10 +6640,14 @@ class L10nEn extends L10n {
   String get chatGoalBlocked => 'Blocked';
 
   @override
-  String get chatGoalRoundLimit => 'Round {rounds} / {max}';
+  String chatGoalRoundLimit(int rounds, int max) {
+    return 'Round $rounds / $max';
+  }
 
   @override
-  String get chatGoalRound => 'Round {rounds}';
+  String chatGoalRound(int rounds) {
+    return 'Round $rounds';
+  }
 
   @override
   String get chatEditGoal => 'Edit goal';
@@ -6122,16 +6674,22 @@ class L10nEn extends L10n {
   String get chatClearGoalTitle => 'Clear goal?';
 
   @override
-  String get chatTodoCurrent => 'Working on: {content}';
+  String chatTodoCurrent(String content) {
+    return 'Working on: $content';
+  }
 
   @override
-  String get chatTodoNext => 'Next: {content}';
+  String chatTodoNext(String content) {
+    return 'Next: $content';
+  }
 
   @override
   String get chatTodoAllDone => 'All done';
 
   @override
-  String get chatTodoSemantics => 'To-do {count}, {label}';
+  String chatTodoSemantics(String count, String label) {
+    return 'To-do $count, $label';
+  }
 
   @override
   String get chatCollapseTodos => 'Collapse list';
@@ -6199,19 +6757,34 @@ class L10nEn extends L10n {
   String get chatJustNow => 'Just now';
 
   @override
-  String get chatMentionAgeMinutes => '{count, plural, =1{1 min} other{{count} min}}';
+  String chatMentionAgeMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min', one: '1 min');
+    return '$_temp0';
+  }
 
   @override
-  String get chatMentionAgeHours => '{count, plural, =1{1 h} other{{count} h}}';
+  String chatMentionAgeHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count h', one: '1 h');
+    return '$_temp0';
+  }
 
   @override
-  String get chatMentionAgeDays => '{count, plural, =1{1 day} other{{count} days}}';
+  String chatMentionAgeDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
 
   @override
-  String get chatMentionAgeMonths => '{count, plural, =1{1 month} other{{count} months}}';
+  String chatMentionAgeMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count months', one: '1 month');
+    return '$_temp0';
+  }
 
   @override
-  String get chatMentionAgeYears => '{count, plural, =1{1 year} other{{count} years}}';
+  String chatMentionAgeYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count years', one: '1 year');
+    return '$_temp0';
+  }
 
   @override
   String get chatMermaidChart => 'Mermaid chart';
@@ -6328,19 +6901,33 @@ class L10nEn extends L10n {
   String get chatViewTurnTrace => 'View turn trajectory';
 
   @override
-  String get chatTokensPerSecond => '{count, plural, =1{About 1 token/s} other{About {count} tokens/s}}';
+  String chatTokensPerSecond(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'About $count tokens/s',
+      one: 'About 1 token/s',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatNoTokensStreaming => 'No text streaming';
 
   @override
-  String get chatCurrentStep => 'This step {step}';
+  String chatCurrentStep(String step) {
+    return 'This step $step';
+  }
 
   @override
-  String get chatTodoProgress => 'To-do progress {done}/{total}';
+  String chatTodoProgress(int done, int total) {
+    return 'To-do progress $done/$total';
+  }
 
   @override
-  String get chatProgress => 'Progress {done}/{total}';
+  String chatProgress(int done, int total) {
+    return 'Progress $done/$total';
+  }
 
   @override
   String get chatApproveCommand => 'Allow this command?';
@@ -6358,7 +6945,9 @@ class L10nEn extends L10n {
   String get chatApproveSearch => 'Allow web search?';
 
   @override
-  String get chatApproveTool => 'Allow “{name}”?';
+  String chatApproveTool(String name) {
+    return 'Allow “$name”?';
+  }
 
   @override
   String get chatDecline => 'Decline';
@@ -6370,7 +6959,9 @@ class L10nEn extends L10n {
   String get chatAllowSimilar => 'Allow similar';
 
   @override
-  String get chatAllowSimilarRule => 'Allow similar · {rule}';
+  String chatAllowSimilarRule(String rule) {
+    return 'Allow similar · $rule';
+  }
 
   @override
   String get chatAllowSessionBypass => 'Allow all in this chat';
@@ -6391,31 +6982,64 @@ class L10nEn extends L10n {
   String get chatDownloadsFolderHint => 'Downloads/KH-Go folder';
 
   @override
-  String get chatSavedToDownloadsPath => 'Saved to Downloads/{path}';
+  String chatSavedToDownloadsPath(String path) {
+    return 'Saved to Downloads/$path';
+  }
 
   @override
-  String get chatSavedToPath => 'Saved to {path}';
+  String chatSavedToPath(String path) {
+    return 'Saved to $path';
+  }
 
   @override
-  String get chatDeliveredFiles => '{count, plural, =1{Delivered 1 file} other{Delivered {count} files}}';
+  String chatDeliveredFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delivered $count files',
+      one: 'Delivered 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatGeneratedFiles => '{count, plural, =1{Generated 1 file} other{Generated {count} files}}';
+  String chatGeneratedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Generated $count files',
+      one: 'Generated 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatAllFiles => '{count, plural, =1{1 file in total} other{All {count} files}}';
+  String chatAllFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'All $count files', one: '1 file in total');
+    return '$_temp0';
+  }
 
   @override
   String get chatCollapseFileList => 'Collapse file list';
 
   @override
-  String get chatExpandAllFiles => '{count, plural, =1{Expand 1 file} other{Expand all {count} files}}';
+  String chatExpandAllFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expand all $count files',
+      one: 'Expand 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatDownloading => 'Downloading…';
 
   @override
-  String get chatDownloadingPercent => 'Downloading… {percent}%';
+  String chatDownloadingPercent(int percent) {
+    return 'Downloading… $percent%';
+  }
 
   @override
   String get chatOpening => 'Opening…';
@@ -6451,7 +7075,9 @@ class L10nEn extends L10n {
   String get chatAddAttachment => 'Add image or file';
 
   @override
-  String get chatRemoveAttachment => 'Remove “{name}”';
+  String chatRemoveAttachment(String name) {
+    return 'Remove “$name”';
+  }
 
   @override
   String get chatAutoApproveCommands => 'Allow commands automatically';
@@ -6460,21 +7086,47 @@ class L10nEn extends L10n {
   String get chatAutoApproving => 'Auto-approving';
 
   @override
-  String get chatViewMoreChanges =>
-      '{count, plural, =1{View changes, 1 more file} other{View changes, {count} more files}}';
+  String chatViewMoreChanges(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'View changes, $count more files',
+      one: 'View changes, 1 more file',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatViewChanges => 'View changes';
 
   @override
-  String get chatChangedFiles => '{count, plural, =1{Changed 1 file} other{Changed {count} files}}';
+  String chatChangedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Changed $count files',
+      one: 'Changed 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatMoreFiles => '{count, plural, =1{1 more file} other{{count} more files}}';
+  String chatMoreFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more files', one: '1 more file');
+    return '$_temp0';
+  }
 
   @override
-  String get chatFileChangeSemantics =>
-      '{path}, {added, plural, =1{1 line added} other{{added} lines added}}, {removed, plural, =1{1 line deleted} other{{removed} lines deleted}}';
+  String chatFileChangeSemantics(String path, int added, int removed) {
+    String _temp0 = intl.Intl.pluralLogic(added, locale: localeName, other: '$added lines added', one: '1 line added');
+    String _temp1 = intl.Intl.pluralLogic(
+      removed,
+      locale: localeName,
+      other: '$removed lines deleted',
+      one: '1 line deleted',
+    );
+    return '$path, $_temp0, $_temp1';
+  }
 
   @override
   String get chatNewFileSuffix => '  New';
@@ -6483,14 +7135,25 @@ class L10nEn extends L10n {
   String get chatPathCopied => 'Path copied';
 
   @override
-  String get chatCommandCompacted =>
-      '{count, plural, =1{Compacted 1 history item (~{tokens} tokens)} other{Compacted {count} history items (~{tokens} tokens)}}';
+  String chatCommandCompacted(int count, String tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compacted $count history items (~$tokens tokens)',
+      one: 'Compacted 1 history item (~$tokens tokens)',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatCommandPermissionChanged => 'Switched to {name}';
+  String chatCommandPermissionChanged(String name) {
+    return 'Switched to $name';
+  }
 
   @override
-  String get chatCommandCurrentPermission => 'Current permissions: {name}';
+  String chatCommandCurrentPermission(String name) {
+    return 'Current permissions: $name';
+  }
 
   @override
   String get chatCommandUnknownPermission => 'No such permission preset';
@@ -6604,7 +7267,9 @@ class L10nEn extends L10n {
   String get chatCommandGoalBlocked => 'Needs attention';
 
   @override
-  String get chatCommandGoalSummary => '{title}\n{objective}\n{status} · Round {rounds}/{max}';
+  String chatCommandGoalSummary(String title, String objective, String status, int rounds, int max) {
+    return '$title\n$objective\n$status · Round $rounds/$max';
+  }
 
   @override
   String get chatCommandFailed => 'Command failed';
@@ -6667,14 +7332,25 @@ class L10nEn extends L10n {
   String get chatRequestRetrying => 'Request failed, retrying';
 
   @override
-  String get chatRequestRetryAttempt =>
-      '{count, plural, =1{Request failed, retrying (attempt 1)} other{Request failed, retrying (attempt {count})}}';
+  String chatRequestRetryAttempt(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Request failed, retrying (attempt $count)',
+      one: 'Request failed, retrying (attempt 1)',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatRequestRetryLimit => 'Request failed, retrying ({count}/{max})';
+  String chatRequestRetryLimit(int count, int max) {
+    return 'Request failed, retrying ($count/$max)';
+  }
 
   @override
-  String get chatSubscriptionExpired => '{name} sign-in expired';
+  String chatSubscriptionExpired(String name) {
+    return '$name sign-in expired';
+  }
 
   @override
   String get chatProviderKeyMissing => 'No API key set for this provider';
@@ -6704,7 +7380,15 @@ class L10nEn extends L10n {
   String get chatSignInAgain => 'Sign in again';
 
   @override
-  String get chatQuestionsTitle => '{count, plural, =1{1 question for you} other{{count} questions for you}}';
+  String chatQuestionsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions for you',
+      one: '1 question for you',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatOneQuestion => 'A question for you';
@@ -6719,7 +7403,9 @@ class L10nEn extends L10n {
   String get chatCustomAnswerHint => 'Type your answer';
 
   @override
-  String get chatQuoteSemantics => 'Quote: {text}';
+  String chatQuoteSemantics(String text) {
+    return 'Quote: $text';
+  }
 
   @override
   String get chatRemoveQuote => 'Remove quote';
@@ -6749,7 +7435,15 @@ class L10nEn extends L10n {
   String get chatTranslating => 'Translating';
 
   @override
-  String get chatToolFailures => '{count, plural, =1{{label}, 1 failed} other{{label}, {count} failed}}';
+  String chatToolFailures(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$label, $count failed',
+      one: '$label, 1 failed',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatToolNeedsApproval => 'Approval needed to run';
@@ -6758,7 +7452,9 @@ class L10nEn extends L10n {
   String get chatCommand => 'Command';
 
   @override
-  String get chatToolLineRange => ' · Lines {first}⁠–⁠{last}';
+  String chatToolLineRange(int first, int last) {
+    return ' · Lines $first⁠–⁠$last';
+  }
 
   @override
   String get chatParameters => 'Parameters';
@@ -6794,13 +7490,26 @@ class L10nEn extends L10n {
   String get chatNoDetails => 'No details yet';
 
   @override
-  String get chatOutputHiddenLines => '{count, plural, =1{1 line hidden} other{{shown} lines hidden}}';
+  String chatOutputHiddenLines(int count, String shown) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown lines hidden',
+      one: '1 line hidden',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get chatOutputHiddenChars => '{count} characters hidden';
+  String chatOutputHiddenChars(String count) {
+    return '$count characters hidden';
+  }
 
   @override
-  String get chatOutputSummary => '{count, plural, =1{1 line} other{{lines} lines}} · {chars} characters';
+  String chatOutputSummary(int count, String lines, String chars) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$lines lines', one: '1 line');
+    return '$_temp0 · $chars characters';
+  }
 
   @override
   String get chatOutputViewAll => 'View all';
@@ -6860,37 +7569,66 @@ class L10nEn extends L10n {
   String get chatErrTurn => 'Something went wrong this turn';
 
   @override
-  String get chatTurnSteps => '{count, plural, =1{1 step} other{{count} steps}}';
+  String chatTurnSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count steps', one: '1 step');
+    return '$_temp0';
+  }
 
   @override
-  String get chatTurnFootnoteSemantics => 'This turn: {summary}, view turn trajectory';
+  String chatTurnFootnoteSemantics(String summary) {
+    return 'This turn: $summary, view turn trajectory';
+  }
 
   @override
-  String get chatTurnToolCalls => '{count, plural, =1{1 tool call} other{{count} tool calls}}';
+  String chatTurnToolCalls(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tool calls', one: '1 tool call');
+    return '$_temp0';
+  }
 
   @override
-  String get chatTurnMessages => '{count, plural, =1{1 message} other{{count} messages}}';
+  String chatTurnMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count messages', one: '1 message');
+    return '$_temp0';
+  }
 
   @override
-  String get chatTurnThoughts => '{count, plural, =1{1 thinking block} other{{count} thinking blocks}}';
+  String chatTurnThoughts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thinking blocks',
+      one: '1 thinking block',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatMe => 'Me';
 
   @override
-  String get chatGoalSemantics => 'Goal, {objective}';
+  String chatGoalSemantics(String objective) {
+    return 'Goal, $objective';
+  }
 
   @override
-  String get chatGoalStateSemantics => 'Goal, {objective}, {state}';
+  String chatGoalStateSemantics(String objective, String state) {
+    return 'Goal, $objective, $state';
+  }
 
   @override
-  String get chatTodoItemSemantics => '{content}, {state}';
+  String chatTodoItemSemantics(String content, String state) {
+    return '$content, $state';
+  }
 
   @override
-  String get chatMentionSemantics => '{kind}: {label}';
+  String chatMentionSemantics(String kind, String label) {
+    return '$kind: $label';
+  }
 
   @override
-  String get chatArtifactSemantics => '{name}, {description}';
+  String chatArtifactSemantics(String name, String description) {
+    return '$name, $description';
+  }
 
   @override
   String get chatTimeline => 'Timeline';
@@ -7497,25 +8235,48 @@ class L10nEn extends L10n {
   String get commonViewLogs => 'View logs';
 
   @override
-  String get commonItemCount => '{count, plural, =1{1 item} other{{count} items}}';
+  String commonItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
 
   @override
-  String get commonMonthDay =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {day}';
+  String commonMonthDay(String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $day';
+  }
 
   @override
   String get computerThisComputer => 'This computer';
 
   @override
-  String get computerErrUnknown =>
-      '{name} no longer knows this device; it may have been removed there. Scan its code again to pair.';
+  String computerErrUnknown(String name) {
+    return '$name no longer knows this device; it may have been removed there. Scan its code again to pair.';
+  }
 
   @override
-  String get computerErrVersion => '{name} runs a version this app cannot talk to. Update both.';
+  String computerErrVersion(String name) {
+    return '$name runs a version this app cannot talk to. Update both.';
+  }
 
   @override
-  String get computerErrUnreachable =>
-      'Cannot reach {name}. Make sure it is on and on the same network as this device.';
+  String computerErrUnreachable(String name) {
+    return 'Cannot reach $name. Make sure it is on and on the same network as this device.';
+  }
 
   @override
   String get computerNoDshTitle =>
@@ -7535,7 +8296,9 @@ class L10nEn extends L10n {
   String get computerInstallDsh => 'Install KH Go';
 
   @override
-  String get computerDshFailed => 'KH Go did not start: {error}';
+  String computerDshFailed(String error) {
+    return 'KH Go did not start: $error';
+  }
 
   @override
   String get computerSectionTitle => 'Computers';
@@ -7571,7 +8334,9 @@ class L10nEn extends L10n {
       'The computer refused to pair (incompatible version, or it does not know this code).';
 
   @override
-  String get computerRemoveTitle => 'Remove {name}?';
+  String computerRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
 
   @override
   String get computerRemoveBody =>
@@ -7989,13 +8754,19 @@ class L10nEn extends L10n {
   String get desktopPrefsAutoUpdateHint => 'Silently checks daily and supports one-click in-app updates';
 
   @override
-  String get desktopScanSummaryReady => '{count} ready';
+  String desktopScanSummaryReady(int count) {
+    return '$count ready';
+  }
 
   @override
-  String get desktopScanSummaryInstallable => '{count} installable';
+  String desktopScanSummaryInstallable(int count) {
+    return '$count installable';
+  }
 
   @override
-  String get desktopScanSummarySignIn => '{count} need sign-in';
+  String desktopScanSummarySignIn(int count) {
+    return '$count need sign-in';
+  }
 
   @override
   String get desktopPhoneStepsTitle => 'Pair in three steps';
@@ -8028,10 +8799,14 @@ class L10nEn extends L10n {
   String get desktopReadyCardPhoneLater => 'Scan anytime from Devices';
 
   @override
-  String get desktopUpdateAvailablePill => 'Update {version} available';
+  String desktopUpdateAvailablePill(String version) {
+    return 'Update $version available';
+  }
 
   @override
-  String get desktopUpdateReadyPill => 'Update {version} ready';
+  String desktopUpdateReadyPill(String version) {
+    return 'Update $version ready';
+  }
 
   @override
   String get desktopWindowTrayHardwareRender => 'Restore hardware rendering & restart';
@@ -9137,146 +9912,267 @@ class L10nEn extends L10n {
   String get engineSubscriptionTryAgain => 'Try again';
 
   @override
-  String get engineAccountWelcome => 'Welcome, {name}';
+  String engineAccountWelcome(String name) {
+    return 'Welcome, $name';
+  }
 
   @override
-  String get engineLayerCount => '{count, plural, =1{1 level} other{{count} levels}}';
+  String engineLayerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count levels', one: '1 level');
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldDefaultValue => 'Default {value}';
+  String engineFieldDefaultValue(String value) {
+    return 'Default $value';
+  }
 
   @override
-  String get engineFieldDefaultValueUnit => 'Default {value} {unit}';
+  String engineFieldDefaultValueUnit(String value, String unit) {
+    return 'Default $value $unit';
+  }
 
   @override
-  String get engineFieldCurrentValue => 'Current {value}';
+  String engineFieldCurrentValue(String value) {
+    return 'Current $value';
+  }
 
   @override
-  String get engineFieldRemoveItem => 'Remove {name}';
+  String engineFieldRemoveItem(String name) {
+    return 'Remove $name';
+  }
 
   @override
-  String get engineFieldAddItem => 'Add {item}';
+  String engineFieldAddItem(String item) {
+    return 'Add $item';
+  }
 
   @override
-  String get engineFieldItemIndex => 'Item {index}';
+  String engineFieldItemIndex(int index) {
+    return 'Item $index';
+  }
 
   @override
-  String get engineFieldByteCount => '{count, plural, =1{1 byte} other{{count} bytes}}';
+  String engineFieldByteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count bytes', one: '1 byte');
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldHours => '{value} h';
+  String engineFieldHours(String value) {
+    return '$value h';
+  }
 
   @override
-  String get engineFieldMinutes => '{value} min';
+  String engineFieldMinutes(String value) {
+    return '$value min';
+  }
 
   @override
-  String get engineFieldSeconds => '{value} s';
+  String engineFieldSeconds(String value) {
+    return '$value s';
+  }
 
   @override
-  String get engineFieldMilliseconds => '{value} ms';
+  String engineFieldMilliseconds(String value) {
+    return '$value ms';
+  }
 
   @override
-  String get engineFieldPositiveMax => 'Greater than 0, up to {max}';
+  String engineFieldPositiveMax(String max) {
+    return 'Greater than 0, up to $max';
+  }
 
   @override
-  String get engineFieldMin => 'At least {min}';
+  String engineFieldMin(String min) {
+    return 'At least $min';
+  }
 
   @override
-  String get engineFieldMaxBound => 'At most {max}';
+  String engineFieldMaxBound(String max) {
+    return 'At most $max';
+  }
 
   @override
-  String get engineFieldBelowMin => 'Must be at least {min}';
+  String engineFieldBelowMin(String min) {
+    return 'Must be at least $min';
+  }
 
   @override
-  String get engineFieldAboveMax => 'Must be at most {max}';
+  String engineFieldAboveMax(String max) {
+    return 'Must be at most $max';
+  }
 
   @override
-  String get engineFieldMultiple => 'Must be a multiple of {step}';
+  String engineFieldMultiple(String step) {
+    return 'Must be a multiple of $step';
+  }
 
   @override
-  String get engineFieldMinCharacters => '{count, plural, =1{At least 1 character} other{At least {count} characters}}';
+  String engineFieldMinCharacters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count characters',
+      one: 'At least 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldMaxCharacters => '{count, plural, =1{At most 1 character} other{At most {count} characters}}';
+  String engineFieldMaxCharacters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At most $count characters',
+      one: 'At most 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get engineSubagentUnavailableProvider => '{provider} · Currently unavailable';
+  String engineSubagentUnavailableProvider(String provider) {
+    return '$provider · Currently unavailable';
+  }
 
   @override
-  String get engineProviderDeleteTitle => 'Delete “{name}”?';
+  String engineProviderDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
-  String get engineProviderDeleteFailed => 'Couldn’t delete: {error}';
+  String engineProviderDeleteFailed(String error) {
+    return 'Couldn’t delete: $error';
+  }
 
   @override
-  String get engineProviderModelCount => '{count, plural, =1{Model · 1} other{Models · {count}}}';
+  String engineProviderModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Models · $count', one: 'Model · 1');
+    return '$_temp0';
+  }
 
   @override
-  String get engineProviderContext => 'Context {size}';
+  String engineProviderContext(String size) {
+    return 'Context $size';
+  }
 
   @override
-  String get engineProviderTestPassed =>
-      '{count, plural, =1{Connected · Listed 1 model} other{Connected · Listed {count} models}}';
+  String engineProviderTestPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Connected · Listed $count models',
+      one: 'Connected · Listed 1 model',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get engineProviderCompletedUrl => 'Completed as {url}';
+  String engineProviderCompletedUrl(String url) {
+    return 'Completed as $url';
+  }
 
   @override
-  String get engineProviderSaveFailed => 'Couldn’t save: {error}';
+  String engineProviderSaveFailed(String error) {
+    return 'Couldn’t save: $error';
+  }
 
   @override
-  String get engineProviderCandidateCount => '{count, plural, =1{1 total} other{{count} total}}';
+  String engineProviderCandidateCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count total', one: '1 total');
+    return '$_temp0';
+  }
 
   @override
-  String get engineProviderAddModels => '{count, plural, =1{Add 1 model} other{Add {count} models}}';
+  String engineProviderAddModels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Add $count models', one: 'Add 1 model');
+    return '$_temp0';
+  }
 
   @override
-  String get engineProviderModels => '{count, plural, =1{1 model} other{{count} models}}';
+  String engineProviderModels(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count models', one: '1 model');
+    return '$_temp0';
+  }
 
   @override
-  String get engineProvidersSummary => '{total, plural, =1{1 provider} other{{total} providers}} · {ready} ready';
+  String engineProvidersSummary(int total, int ready) {
+    String _temp0 = intl.Intl.pluralLogic(total, locale: localeName, other: '$total providers', one: '1 provider');
+    return '$_temp0 · $ready ready';
+  }
 
   @override
-  String get engineProvidersAccount => 'Account · {name}';
+  String engineProvidersAccount(String name) {
+    return 'Account · $name';
+  }
 
   @override
-  String get engineProvidersSignedInAccount => 'Signed in · {account}';
+  String engineProvidersSignedInAccount(String account) {
+    return 'Signed in · $account';
+  }
 
   @override
-  String get engineSubscriptionSignIn => 'Sign in to {provider}';
+  String engineSubscriptionSignIn(String provider) {
+    return 'Sign in to $provider';
+  }
 
   @override
-  String get engineSubscriptionSignOutTitle => 'Sign out of {provider}?';
+  String engineSubscriptionSignOutTitle(String provider) {
+    return 'Sign out of $provider?';
+  }
 
   @override
-  String get engineSubscriptionSignOutFailed => 'Couldn’t sign out: {error}';
+  String engineSubscriptionSignOutFailed(String error) {
+    return 'Couldn’t sign out: $error';
+  }
 
   @override
-  String get engineSubscriptionCodeSemantics => 'Verification code {code}';
+  String engineSubscriptionCodeSemantics(String code) {
+    return 'Verification code $code';
+  }
 
   @override
-  String get engineFieldItemCount => '{count, plural, =1{1 item} other{{count} items}}';
+  String engineFieldItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldUseCount => '{count, plural, =1{1 time} other{{count} times}}';
+  String engineFieldUseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count times', one: '1 time');
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldResultCount => '{count, plural, =1{1 result} other{{count} results}}';
+  String engineFieldResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count results', one: '1 result');
+    return '$_temp0';
+  }
 
   @override
-  String get engineFieldMinCharactersDecimal => 'At least {bound} characters';
+  String engineFieldMinCharactersDecimal(String bound) {
+    return 'At least $bound characters';
+  }
 
   @override
-  String get engineFieldMaxCharactersDecimal => 'At most {bound} characters';
+  String engineFieldMaxCharactersDecimal(String bound) {
+    return 'At most $bound characters';
+  }
 
   @override
-  String get engineLayerValue => '{value} levels';
+  String engineLayerValue(String value) {
+    return '$value levels';
+  }
 
   @override
-  String get engineFieldEnterPositiveRange => 'Enter a number above 0, up to {max}';
+  String engineFieldEnterPositiveRange(String max) {
+    return 'Enter a number above 0, up to $max';
+  }
 
   @override
-  String get engineFieldEnterBoundedRange => 'Enter a number from {min} to {max}';
+  String engineFieldEnterBoundedRange(String min, String max) {
+    return 'Enter a number from $min to $max';
+  }
 
   @override
   String get engineModelTokenLimits => 'Token limits';
@@ -9330,7 +10226,10 @@ class L10nEn extends L10n {
   String get engineSecretTargetChanged => 'This field changed. Reopen it to edit.';
 
   @override
-  String get engineSettingsGroupCount => '{count, plural, =1{1 setting} other{{count} settings}}';
+  String engineSettingsGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count settings', one: '1 setting');
+    return '$_temp0';
+  }
 
   @override
   String get engineGeneralFoldedReplies => 'Replies after collapse';
@@ -9388,13 +10287,17 @@ class L10nEn extends L10n {
   String get featuresOtherChats => 'Other chats';
 
   @override
-  String get featuresPresetDefaultSet => 'New chats will use “{name}”';
+  String featuresPresetDefaultSet(String name) {
+    return 'New chats will use “$name”';
+  }
 
   @override
   String get featuresPresetDefaultFailed => 'Couldn’t set as default';
 
   @override
-  String get featuresPresetDeleteTitle => 'Delete “{name}”?';
+  String featuresPresetDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
   String get featuresPresetDeleteHint => 'It won’t be available for new chats. Existing chats stay as they are.';
@@ -9445,28 +10348,42 @@ class L10nEn extends L10n {
   String get featuresReadFailed => 'Couldn’t read';
 
   @override
-  String get featuresTodayTime => 'Today {time}';
+  String featuresTodayTime(String time) {
+    return 'Today $time';
+  }
 
   @override
-  String get featuresTomorrowTime => 'Tomorrow {time}';
+  String featuresTomorrowTime(String time) {
+    return 'Tomorrow $time';
+  }
 
   @override
-  String get featuresYesterdayTime => 'Yesterday {time}';
+  String featuresYesterdayTime(String time) {
+    return 'Yesterday $time';
+  }
 
   @override
-  String get featuresScheduleSummaryNext => '{rule} · Next {time}';
+  String featuresScheduleSummaryNext(String rule, String time) {
+    return '$rule · Next $time';
+  }
 
   @override
   String get featuresEnded => 'Ended';
 
   @override
-  String get featuresScheduleSummaryEnded => 'Ended · Ran {time}';
+  String featuresScheduleSummaryEnded(String time) {
+    return 'Ended · Ran $time';
+  }
 
   @override
-  String get featuresJobElapsed => 'Running for {span}';
+  String featuresJobElapsed(String span) {
+    return 'Running for $span';
+  }
 
   @override
-  String get featuresJobDuration => 'Took {span}';
+  String featuresJobDuration(String span) {
+    return 'Took $span';
+  }
 
   @override
   String get featuresPermissionReadOnly => 'Read only';
@@ -9520,10 +10437,14 @@ class L10nEn extends L10n {
   String get featuresPresetCreatorDescription => 'Have the agent write plugins to customize KH Go';
 
   @override
-  String get featuresHostUnreachable => 'Can’t connect to “{name}”';
+  String featuresHostUnreachable(String name) {
+    return 'Can’t connect to “$name”';
+  }
 
   @override
-  String get featuresHostConnecting => 'Connecting to “{name}”…';
+  String featuresHostConnecting(String name) {
+    return 'Connecting to “$name”…';
+  }
 
   @override
   String get featuresJobs => 'Background jobs';
@@ -9541,7 +10462,10 @@ class L10nEn extends L10n {
   String get featuresJobsEmptyHint => 'Commands such as dev servers appear here';
 
   @override
-  String get featuresJobsEndedCount => '{count, plural, =1{Ended · 1} other{Ended · {count}}}';
+  String featuresJobsEndedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Ended · $count', one: 'Ended · 1');
+    return '$_temp0';
+  }
 
   @override
   String get featuresJobStopTitle => 'Stop this job?';
@@ -9559,7 +10483,10 @@ class L10nEn extends L10n {
   String get featuresOutput => 'Output';
 
   @override
-  String get featuresJobRecentLines => '{count, plural, =1{Last 1 line} other{Last {count} lines}}';
+  String featuresJobRecentLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Last $count lines', one: 'Last 1 line');
+    return '$_temp0';
+  }
 
   @override
   String get featuresJobOutputSubject => 'KH Go job output';
@@ -9700,7 +10627,9 @@ class L10nEn extends L10n {
   String get featuresPresetIdTaken => 'This ID is already in use';
 
   @override
-  String get featuresPresetCopyName => '{name} copy';
+  String featuresPresetCopyName(String name) {
+    return '$name copy';
+  }
 
   @override
   String get featuresPresetBasedOn => 'Based on';
@@ -9793,11 +10722,20 @@ class L10nEn extends L10n {
   String get featuresCronWhitespace => 'No leading or trailing spaces';
 
   @override
-  String get featuresCronFieldCount =>
-      '{count, plural, =1{Expected 5 fields, got 1} other{Expected 5 fields, got {count}}}';
+  String featuresCronFieldCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Expected 5 fields, got $count',
+      one: 'Expected 5 fields, got 1',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get featuresCronInvalidField => 'Field {index} ({name}) is invalid';
+  String featuresCronInvalidField(int index, String name) {
+    return 'Field $index ($name) is invalid';
+  }
 
   @override
   String get featuresWeekdayMon => 'Mon';
@@ -9857,50 +10795,88 @@ class L10nEn extends L10n {
   String get featuresMonthDec => 'December';
 
   @override
-  String get featuresWeekdayName => '{day}';
+  String featuresWeekdayName(String day) {
+    return '$day';
+  }
 
   @override
-  String get featuresCronWeekdayRange => '{first}–{last}';
+  String featuresCronWeekdayRange(String first, String last) {
+    return '$first–$last';
+  }
 
   @override
-  String get featuresCronEveryDay => 'Every day{months}';
+  String featuresCronEveryDay(String months) {
+    return 'Every day$months';
+  }
 
   @override
-  String get featuresCronMonthDays => 'Monthly on {days}{months}';
+  String featuresCronMonthDays(String days, String months) {
+    return 'Monthly on $days$months';
+  }
 
   @override
-  String get featuresCronMonthDaysAndWeekdays => 'Monthly on {days}, if {weekdays}{months}';
+  String featuresCronMonthDaysAndWeekdays(String days, String weekdays, String months) {
+    return 'Monthly on $days, if $weekdays$months';
+  }
 
   @override
-  String get featuresCronMonthDaysOrWeekdays => 'Monthly on {days} or {weekdays}{months}';
+  String featuresCronMonthDaysOrWeekdays(String days, String weekdays, String months) {
+    return 'Monthly on $days or $weekdays$months';
+  }
 
   @override
-  String get featuresCronHourRange => '{first} to {last}';
+  String featuresCronHourRange(String first, String last) {
+    return '$first to $last';
+  }
 
   @override
   String get featuresEveryMinute => 'Every minute';
 
   @override
-  String get featuresCronEveryMinutes => '{count, plural, =1{Every minute} other{Every {count} minutes}}';
+  String featuresCronEveryMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count minutes',
+      one: 'Every minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get featuresEveryHour => 'Every hour';
 
   @override
-  String get featuresCronHourlyMinutes => 'At minute {minutes} of every hour';
+  String featuresCronHourlyMinutes(String minutes) {
+    return 'At minute $minutes of every hour';
+  }
 
   @override
-  String get featuresCronHoursEveryMinute => 'Every minute during hour {hours}';
+  String featuresCronHoursEveryMinute(String hours) {
+    return 'Every minute during hour $hours';
+  }
 
   @override
-  String get featuresCronHoursEveryMinutes =>
-      '{count, plural, =1{Every minute during hour {hours}} other{Every {count} minutes during hour {hours}}}';
+  String featuresCronHoursEveryMinutes(String hours, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count minutes during hour $hours',
+      one: 'Every minute during hour $hours',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get featuresCronEveryHours => '{count, plural, =1{Every hour} other{Every {count} hours}}';
+  String featuresCronEveryHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Every $count hours', one: 'Every hour');
+    return '$_temp0';
+  }
 
   @override
-  String get featuresCronHoursMinutes => 'At minute {minutes} during hour {hours}';
+  String featuresCronHoursMinutes(String hours, String minutes) {
+    return 'At minute $minutes during hour $hours';
+  }
 
   @override
   String get featuresRepeatDaily => 'Daily';
@@ -9951,19 +10927,29 @@ class L10nEn extends L10n {
   String get featuresCronNeverRuns => 'This expression never runs';
 
   @override
-  String get featuresRuleDaily => 'Daily at {time}';
+  String featuresRuleDaily(String time) {
+    return 'Daily at $time';
+  }
 
   @override
-  String get featuresRuleWeekdays => 'Weekdays at {time}';
+  String featuresRuleWeekdays(String time) {
+    return 'Weekdays at $time';
+  }
 
   @override
-  String get featuresRuleWeekends => 'Weekends at {time}';
+  String featuresRuleWeekends(String time) {
+    return 'Weekends at $time';
+  }
 
   @override
-  String get featuresRuleWeekly => 'Every {days} at {time}';
+  String featuresRuleWeekly(String days, String time) {
+    return 'Every $days at $time';
+  }
 
   @override
-  String get featuresRuleMonthly => 'Monthly on {days} at {time}';
+  String featuresRuleMonthly(String days, String time) {
+    return 'Monthly on $days at $time';
+  }
 
   @override
   String get featuresRepeat => 'Repeat';
@@ -9978,10 +10964,14 @@ class L10nEn extends L10n {
   String get featuresInstructionRequired => 'Enter instructions';
 
   @override
-  String get featuresScheduleSaveError => 'Couldn’t save: {reason}';
+  String featuresScheduleSaveError(String reason) {
+    return 'Couldn’t save: $reason';
+  }
 
   @override
-  String get featuresScheduleCreateError => 'Couldn’t create: {reason}';
+  String featuresScheduleCreateError(String reason) {
+    return 'Couldn’t create: $reason';
+  }
 
   @override
   String get featuresScheduleNameHint => 'For example: Daily standup reminder';
@@ -10017,7 +11007,9 @@ class L10nEn extends L10n {
   String get featuresNotSelected => 'Not selected';
 
   @override
-  String get featuresMonthDaysLabel => 'Day {days}';
+  String featuresMonthDaysLabel(String days) {
+    return 'Day $days';
+  }
 
   @override
   String get featuresTimeZone => 'Time zone';
@@ -10068,7 +11060,9 @@ class L10nEn extends L10n {
   String get featuresCronFieldGuide => 'Min  Hour  Day  Month  Weekday';
 
   @override
-  String get featuresZoneTimeSuffix => ' ({city} time)';
+  String featuresZoneTimeSuffix(String city) {
+    return ' ($city time)';
+  }
 
   @override
   String get featuresScheduleNextLocal => 'Next runs (this phone’s time)';
@@ -10077,7 +11071,9 @@ class L10nEn extends L10n {
   String get featuresScheduleNext => 'Next runs';
 
   @override
-  String get featuresMonthDayChoice => 'Day {day}';
+  String featuresMonthDayChoice(int day) {
+    return 'Day $day';
+  }
 
   @override
   String get featuresZonesCommon => 'Common';
@@ -10287,7 +11283,10 @@ class L10nEn extends L10n {
   String get featuresSchedulesSearch => 'Search automations';
 
   @override
-  String get featuresSchedulesAllCount => '{count, plural, =1{All 1} other{All {count}}}';
+  String featuresSchedulesAllCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'All $count', one: 'All 1');
+    return '$_temp0';
+  }
 
   @override
   String get featuresScheduleUntitled => 'Untitled automation';
@@ -10354,7 +11353,9 @@ class L10nEn extends L10n {
   String get featuresScheduleDelete => 'Delete automation';
 
   @override
-  String get featuresExportSavedTo => 'Saved to {path}';
+  String featuresExportSavedTo(String path) {
+    return 'Saved to $path';
+  }
 
   @override
   String get featuresExportTitle => 'Export chat logs';
@@ -10403,30 +11404,52 @@ class L10nEn extends L10n {
   String get featuresSkillsSourceHint => 'From the project’s and ~/.kh skills folders';
 
   @override
-  String get featuresSkillUsage => 'For: {usage}';
+  String featuresSkillUsage(String usage) {
+    return 'For: $usage';
+  }
 
   @override
   String get featuresSkillManual => 'Manual only';
 
   @override
-  String get featuresArtifactsSemantic =>
-      '{count, plural, =1{Output files, 1 file, view all} other{Output files, {count} files, view all}}';
+  String featuresArtifactsSemantic(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Output files, $count files, view all',
+      one: 'Output files, 1 file, view all',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get featuresArtifactsTitle => 'Output files';
 
   @override
-  String get featuresArtifactsAllCount => '{count, plural, =1{All 1} other{All {count}}}';
+  String featuresArtifactsAllCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'All $count', one: 'All 1');
+    return '$_temp0';
+  }
 
   @override
-  String get featuresArtifactsCount => '{count, plural, =1{1 file} other{{count} files}}';
+  String featuresArtifactsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0';
+  }
 
   @override
   String get featuresArtifactsNoFiles => 'No files yet';
 
   @override
-  String get featuresArtifactsTotal =>
-      '{count, plural, =1{1 file · Delivered and generated} other{{count} files · Delivered and generated}}';
+  String featuresArtifactsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files · Delivered and generated',
+      one: '1 file · Delivered and generated',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get featuresArtifactsEmpty => 'No output files yet';
@@ -10438,62 +11461,117 @@ class L10nEn extends L10n {
   String get featuresListSeparator => ', ';
 
   @override
-  String get featuresErrorReason => '{title}: {reason}';
+  String featuresErrorReason(String title, String reason) {
+    return '$title: $reason';
+  }
 
   @override
-  String get featuresYearDate => '{date}, {year}';
+  String featuresYearDate(int year, String date) {
+    return '$date, $year';
+  }
 
   @override
-  String get featuresDateWeekdayTime => '{week}, {date} {time}';
+  String featuresDateWeekdayTime(String date, String week, String time) {
+    return '$week, $date $time';
+  }
 
   @override
-  String get featuresDateWeekday => '{day}, {date}';
+  String featuresDateWeekday(String date, String day) {
+    return '$day, $date';
+  }
 
   @override
-  String get featuresOnceDescription => '{rule} · {date} {time}';
+  String featuresOnceDescription(String rule, String date, String time) {
+    return '$rule · $date $time';
+  }
 
   @override
-  String get featuresCronMonthSuffix => ' ({months})';
+  String featuresCronMonthSuffix(String months) {
+    return ' ($months)';
+  }
 
   @override
-  String get featuresRuleIntervalSeconds => '{count, plural, =1{Every second} other{Every {count} seconds}}';
+  String featuresRuleIntervalSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count seconds',
+      one: 'Every second',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get featuresRuleIntervalMinutes => '{count, plural, =1{Every minute} other{Every {count} minutes}}';
+  String featuresRuleIntervalMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Every $count minutes',
+      one: 'Every minute',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get featuresRuleIntervalHours => '{count, plural, =1{Every hour} other{Every {count} hours}}';
+  String featuresRuleIntervalHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Every $count hours', one: 'Every hour');
+    return '$_temp0';
+  }
 
   @override
-  String get featuresSchedulesActiveCount => '{count, plural, =1{Active 1} other{Active {count}}}';
+  String featuresSchedulesActiveCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Active $count', one: 'Active 1');
+    return '$_temp0';
+  }
 
   @override
-  String get featuresSchedulesEndedCount => '{count, plural, =1{Ended 1} other{Ended {count}}}';
+  String featuresSchedulesEndedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Ended $count', one: 'Ended 1');
+    return '$_temp0';
+  }
 
   @override
-  String get featuresScheduleRetention =>
-      '{days, plural, =1{Last 1 day} other{Last {days} days}}, {count, plural, =1{up to 1 entry} other{up to {count} entries}}';
+  String featuresScheduleRetention(int days, int count) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'Last $days days', one: 'Last 1 day');
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'up to $count entries',
+      one: 'up to 1 entry',
+    );
+    return '$_temp0, $_temp1';
+  }
 
   @override
-  String get featuresScheduleRetentionUnknown =>
-      '{days, plural, =1{Last 1 day} other{Last {days} days}}, entry limit unavailable';
+  String featuresScheduleRetentionUnknown(int days) {
+    String _temp0 = intl.Intl.pluralLogic(days, locale: localeName, other: 'Last $days days', one: 'Last 1 day');
+    return '$_temp0, entry limit unavailable';
+  }
 
   @override
-  String get featuresArtifactsDeliveredTurn => 'Turn {turn} · Delivered';
+  String featuresArtifactsDeliveredTurn(int turn) {
+    return 'Turn $turn · Delivered';
+  }
 
   @override
-  String get featuresArtifactsGeneratedTurn => 'Turn {turn} · Generated';
+  String featuresArtifactsGeneratedTurn(int turn) {
+    return 'Turn $turn · Generated';
+  }
 
   @override
-  String get featuresPresetCreateRequest =>
-      'Create agent preset “{name}” ({id}): Write these two files verbatim in the workspace, then use plugin_manager’s install_bundle to install the `{directory}` directory. Do only this.\n\n';
+  String featuresPresetCreateRequest(String name, String id, String directory) {
+    return 'Create agent preset “$name” ($id): Write these two files verbatim in the workspace, then use plugin_manager’s install_bundle to install the `$directory` directory. Do only this.\n\n';
+  }
 
   @override
-  String get featuresPresetUpdateRequest =>
-      'Update agent preset “{name}” ({id}): Write these two files verbatim in the workspace. Use plugin_manager to remove bundle `{replacing}`, then use install_bundle to install the `{directory}` directory. Do only this.\n\n';
+  String featuresPresetUpdateRequest(String name, String id, String replacing, String directory) {
+    return 'Update agent preset “$name” ($id): Write these two files verbatim in the workspace. Use plugin_manager to remove bundle `$replacing`, then use install_bundle to install the `$directory` directory. Do only this.\n\n';
+  }
 
   @override
-  String get featuresZoneThisPhone => '{city} · This phone';
+  String featuresZoneThisPhone(String city) {
+    return '$city · This phone';
+  }
 
   @override
   String get featuresPermissionResetHint => 'The new-chat default is no longer valid';
@@ -10564,10 +11642,14 @@ class L10nEn extends L10n {
   String get fileUploadToHostHint => 'Into this conversation’s workspace on the computer, uncompressed';
 
   @override
-  String get fileUploadProgress => 'Sending {done}/{total}: {name}';
+  String fileUploadProgress(int done, int total, String name) {
+    return 'Sending $done/$total: $name';
+  }
 
   @override
-  String get fileUploadDone => 'Sent to the computer: {names}';
+  String fileUploadDone(String names) {
+    return 'Sent to the computer: $names';
+  }
 
   @override
   String get fileUploadFailed => 'Couldn’t send to the computer';
@@ -11064,49 +12146,75 @@ class L10nEn extends L10n {
   String get hiveWaitsForYou => 'Waits for you';
 
   @override
-  String get hiveCounts => '{devices} devices · {agents} agents · {busy} working';
+  String hiveCounts(int devices, int agents, int busy) {
+    return '$devices devices · $agents agents · $busy working';
+  }
 
   @override
-  String get hiveCountsQuiet => '{devices} devices · {agents} agents';
+  String hiveCountsQuiet(int devices, int agents) {
+    return '$devices devices · $agents agents';
+  }
 
   @override
   String get hiveLastHour => 'Last hour';
 
   @override
-  String get hiveBackToNow => '{time} · Back to now';
+  String hiveBackToNow(String time) {
+    return '$time · Back to now';
+  }
 
   @override
   String get hiveJustNow => 'Just now';
 
   @override
-  String get hiveSecondsAgo => '{count}s ago';
+  String hiveSecondsAgo(int count) {
+    return '${count}s ago';
+  }
 
   @override
-  String get hiveMinutesAgo => '{count}m ago';
+  String hiveMinutesAgo(int count) {
+    return '${count}m ago';
+  }
 
   @override
-  String get hiveHoursAgo => '{count}h ago';
+  String hiveHoursAgo(int count) {
+    return '${count}h ago';
+  }
 
   @override
-  String get hiveDaysAgo => '{count}d ago';
+  String hiveDaysAgo(int count) {
+    return '${count}d ago';
+  }
 
   @override
-  String get hiveClaimed => 'took “{task}”';
+  String hiveClaimed(String task) {
+    return 'took “$task”';
+  }
 
   @override
-  String get hiveFinished => 'finished “{task}”';
+  String hiveFinished(String task) {
+    return 'finished “$task”';
+  }
 
   @override
-  String get hiveGaveBack => 'gave back “{task}”';
+  String hiveGaveBack(String task) {
+    return 'gave back “$task”';
+  }
 
   @override
-  String get hiveAsksYou => 'asks you: {question}';
+  String hiveAsksYou(String question) {
+    return 'asks you: $question';
+  }
 
   @override
-  String get hiveWaitsOn => 'Waits for you: {task}';
+  String hiveWaitsOn(String task) {
+    return 'Waits for you: $task';
+  }
 
   @override
-  String get hiveDoing => '{agent}: {task}';
+  String hiveDoing(String agent, String task) {
+    return '$agent: $task';
+  }
 
   @override
   String get hiveAllDone => 'All done';
@@ -11118,7 +12226,9 @@ class L10nEn extends L10n {
   String get hiveStopped => 'Stopped';
 
   @override
-  String get hiveNoTasks => '{agent} is working out the parts';
+  String hiveNoTasks(String agent) {
+    return '$agent is working out the parts';
+  }
 
   @override
   String get hiveNewRoom => 'New room';
@@ -11152,7 +12262,9 @@ class L10nEn extends L10n {
   String get hiveNoAgentsText => 'Connect a computer, or install an agent in Settings, and it moves in.';
 
   @override
-  String get hiveSayTo => 'Say to {name}…';
+  String hiveSayTo(String name) {
+    return 'Say to $name…';
+  }
 
   @override
   String get hiveEverybody => 'everybody';
@@ -11300,7 +12412,9 @@ class L10nEn extends L10n {
   String get hiveClose => 'Close';
 
   @override
-  String get hiveExchanged => '{count} messages';
+  String hiveExchanged(int count) {
+    return '$count messages';
+  }
 
   @override
   String get hiveThisDevice => 'In your hand';
@@ -11309,13 +12423,17 @@ class L10nEn extends L10n {
   String get hiveConnected => 'Connected';
 
   @override
-  String get roomMembers => '{agents} agents and you';
+  String roomMembers(int agents) {
+    return '$agents agents and you';
+  }
 
   @override
   String get roomBoard => 'Tasks';
 
   @override
-  String get roomProgress => '{done} of {total} done';
+  String roomProgress(int total, int done) {
+    return '$done of $total done';
+  }
 
   @override
   String get roomNobody => 'Nobody yet';
@@ -11324,25 +12442,35 @@ class L10nEn extends L10n {
   String get roomYourCall => 'Your call';
 
   @override
-  String get roomTook => '{agent} took {minutes} min';
+  String roomTook(String agent, int minutes) {
+    return '$agent took $minutes min';
+  }
 
   @override
   String get roomGiveTo => 'Give it to';
 
   @override
-  String get roomAddTo => 'Add a word for {agent}…';
+  String roomAddTo(String agent) {
+    return 'Add a word for $agent…';
+  }
 
   @override
-  String get roomAbout => '“{task}”: {text}';
+  String roomAbout(String task, String text) {
+    return '“$task”: $text';
+  }
 
   @override
-  String get roomWhole => 'Read it all · {count} characters';
+  String roomWhole(int count) {
+    return 'Read it all · $count characters';
+  }
 
   @override
   String get roomLess => 'Less';
 
   @override
-  String get roomWorking => '{agent}: {task}';
+  String roomWorking(String agent, String task) {
+    return '$agent: $task';
+  }
 
   @override
   String get roomPaused => 'Everybody stopped. Say something and they go on';
@@ -11357,13 +12485,19 @@ class L10nEn extends L10n {
   String get roomOther => 'Something else…';
 
   @override
-  String get roomFailed => 'Not delivered: {reason}';
+  String roomFailed(String reason) {
+    return 'Not delivered: $reason';
+  }
 
   @override
-  String get roomWaitsFor => 'After “{task}”';
+  String roomWaitsFor(String task) {
+    return 'After “$task”';
+  }
 
   @override
-  String get hiveTrouble => 'could not go on: {reason}';
+  String hiveTrouble(String reason) {
+    return 'could not go on: $reason';
+  }
 
   @override
   String get hiveAfresh => 'lost its conversation and goes on in a new one';
@@ -11372,7 +12506,9 @@ class L10nEn extends L10n {
   String get roomNewTask => 'What needs doing?';
 
   @override
-  String get roomHeldUp => '{agent} waits for your permission';
+  String roomHeldUp(String agent) {
+    return '$agent waits for your permission';
+  }
 
   @override
   String hiveStuck(String task) {
@@ -11385,10 +12521,14 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get hiveStill => 'nothing for {minutes} min';
+  String hiveStill(int minutes) {
+    return 'nothing for $minutes min';
+  }
 
   @override
-  String get hiveStillWho => '{agent}: nothing for {minutes} min';
+  String hiveStillWho(String agent, int minutes) {
+    return '$agent: nothing for $minutes min';
+  }
 
   @override
   String get hiveHow => 'How';
@@ -11406,19 +12546,22 @@ class L10nEn extends L10n {
   String get hiveHowEachAbout => 'Several answers, one conclusion';
 
   @override
-  String get hiveNewRoomSplit =>
-      '{agent} works out the parts, the others take them. Permissions can be set per agent now or anytime in the room.';
+  String hiveNewRoomSplit(String agent) {
+    return '$agent works out the parts, the others take them. Permissions can be set per agent now or anytime in the room.';
+  }
 
   @override
   String get hiveNewRoomFirst => 'Who starts';
 
   @override
-  String get hiveNewRoomSplitWith =>
-      '{agent} works out the parts while {others} read up on it; the others take what is left. Permissions can be set per agent now or anytime in the room.';
+  String hiveNewRoomSplitWith(String agent, String others) {
+    return '$agent works out the parts while $others read up on it; the others take what is left. Permissions can be set per agent now or anytime in the room.';
+  }
 
   @override
-  String get hiveNewRoomEach =>
-      'None sees the others; when all are done, {agent} puts them together. Permissions can be set per agent.';
+  String hiveNewRoomEach(String agent) {
+    return 'None sees the others; when all are done, $agent puts them together. Permissions can be set per agent.';
+  }
 
   @override
   String get hiveNewRoomElsewhere => 'On another device: the folder of the same name, else home';
@@ -11430,7 +12573,9 @@ class L10nEn extends L10n {
   String get hiveAcrossAbout => 'Through this phone: ask each other, share rooms';
 
   @override
-  String get roomAway => 'Out of reach: {agents}. They go on when back';
+  String roomAway(String agents) {
+    return 'Out of reach: $agents. They go on when back';
+  }
 
   @override
   String get hiveLook => 'Have another agent look';
@@ -11445,12 +12590,14 @@ class L10nEn extends L10n {
   String get hiveLookGo => 'Ask';
 
   @override
-  String get hiveLookAsk =>
-      'Have {agents} look over what you just did, on its own. Then tell me what it found, what you agree with and what you changed.';
+  String hiveLookAsk(String agents) {
+    return 'Have $agents look over what you just did, on its own. Then tell me what it found, what you agree with and what you changed.';
+  }
 
   @override
-  String get hiveLookAskFocus =>
-      'Have {agents} look over what you just did, on its own, above all: {focus}. Then tell me what it found, what you agree with and what you changed.';
+  String hiveLookAskFocus(String agents, String focus) {
+    return 'Have $agents look over what you just did, on its own, above all: $focus. Then tell me what it found, what you agree with and what you changed.';
+  }
 
   @override
   String hiveViewOf(String agent) {
@@ -12066,75 +13213,145 @@ class L10nEn extends L10n {
   String get hubPluginUninstall => 'Uninstall';
 
   @override
-  String get hubSessionTurns => '{count, plural, =1{1 turn} other{{count} turns}}';
+  String hubSessionTurns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count turns', one: '1 turn');
+    return '$_temp0';
+  }
 
   @override
-  String get hubSessionTurnsRunning => '{count, plural, =1{1 turn · In progress} other{{count} turns · In progress}}';
+  String hubSessionTurnsRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count turns · In progress',
+      one: '1 turn · In progress',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get hubSessionStepCount => '{count, plural, =1{1 step} other{{count} steps}}';
+  String hubSessionStepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count steps', one: '1 step');
+    return '$_temp0';
+  }
 
   @override
-  String get hubSessionWaitTime => 'Waited {duration} for you';
+  String hubSessionWaitTime(String duration) {
+    return 'Waited $duration for you';
+  }
 
   @override
-  String get hubSessionTurn => 'Turn {turn}';
+  String hubSessionTurn(int turn) {
+    return 'Turn $turn';
+  }
 
   @override
-  String get hubSessionFileCount => '{count, plural, =1{Changed 1 file} other{Changed {count} files}}';
+  String hubSessionFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Changed $count files',
+      one: 'Changed 1 file',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get hubSessionEditCount => '{count, plural, =1{Edited once} other{Edited {count} times}}';
+  String hubSessionEditCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Edited $count times', one: 'Edited once');
+    return '$_temp0';
+  }
 
   @override
-  String get hubSessionTurnOf => 'Turn {turn} / {total}';
+  String hubSessionTurnOf(int turn, int total) {
+    return 'Turn $turn / $total';
+  }
 
   @override
-  String get hubSessionCacheHit => '{percent} cached';
+  String hubSessionCacheHit(String percent) {
+    return '$percent cached';
+  }
 
   @override
   String get hubSessionBlocked => 'Blocked';
 
   @override
-  String get hubSessionBlockedReason => 'Blocked: {reason}';
+  String hubSessionBlockedReason(String reason) {
+    return 'Blocked: $reason';
+  }
 
   @override
-  String get hubSessionTodoSemantics => '{content}, {status}';
+  String hubSessionTodoSemantics(String content, String status) {
+    return '$content, $status';
+  }
 
   @override
   String get hubSettingsStorageBody =>
       'AI can read and change your photos, downloads and documents. The engine restarts once.';
 
   @override
-  String get hubSettingsBalance => 'Balance {amount}';
+  String hubSettingsBalance(String amount) {
+    return 'Balance $amount';
+  }
 
   @override
-  String get hubSettingsBalanceLow => 'Balance {amount} · Low balance';
+  String hubSettingsBalanceLow(String amount) {
+    return 'Balance $amount · Low balance';
+  }
 
   @override
-  String get hubSettingsAccountSemantics => 'Account: {title}, {subtitle}';
+  String hubSettingsAccountSemantics(String title, String subtitle) {
+    return 'Account: $title, $subtitle';
+  }
 
   @override
-  String get hubSettingsHostSemantics => 'Remote host: {name}, {status}';
+  String hubSettingsHostSemantics(String name, String status) {
+    return 'Remote host: $name, $status';
+  }
 
   @override
   String get hubSettingsApiKey => 'DeepSeek API key';
 
   @override
-  String get hubPluginBrowserFailed => 'Couldn’t open the browser. Visit {address} manually';
+  String hubPluginBrowserFailed(String address) {
+    return 'Couldn’t open the browser. Visit $address manually';
+  }
 
   @override
-  String get hubPluginYearMonth =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {year}';
+  String hubPluginYearMonth(int year, String month) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $year';
+  }
 
   @override
-  String get hubPluginUpdateTo => 'Update to {version}';
+  String hubPluginUpdateTo(String version) {
+    return 'Update to $version';
+  }
 
   @override
-  String get hubPluginInstallOn => 'Install on {host}';
+  String hubPluginInstallOn(String host) {
+    return 'Install on $host';
+  }
 
   @override
-  String get hubPluginComponentCount => '{count, plural, =1{1 component} other{{count} components}}';
+  String hubPluginComponentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count components', one: '1 component');
+    return '$_temp0';
+  }
 
   @override
   String get hubPluginComponentSeparator => ', ';
@@ -12778,7 +13995,9 @@ class L10nEn extends L10n {
   String get iosPhoneLinkWorking => 'Working…';
 
   @override
-  String get iosPhoneLinkDownloading => 'Downloading {done} of {total}';
+  String iosPhoneLinkDownloading(String done, String total) {
+    return 'Downloading $done of $total';
+  }
 
   @override
   String get iosPhoneLinkClear => 'Clear the pairing record';
@@ -12874,7 +14093,9 @@ class L10nEn extends L10n {
       'New connections are paused so two sessions never control the phone at once.\n\nThis clears once the previous session closes; if it stays stuck, force-quit and reopen the app.';
 
   @override
-  String get iosPhoneLinkErrorOther => 'Didn\'t finish ({code}).';
+  String iosPhoneLinkErrorOther(String code) {
+    return 'Didn\'t finish ($code).';
+  }
 
   @override
   String get iosPetPipTitle => 'Pet picture-in-picture';
@@ -12935,7 +14156,9 @@ class L10nEn extends L10n {
   String get iosPetPipErrorClosed => 'Picture-in-picture was closed';
 
   @override
-  String get iosPetPipErrorOther => 'Picture-in-picture stopped ({code})';
+  String iosPetPipErrorOther(String code) {
+    return 'Picture-in-picture stopped ($code)';
+  }
 
   @override
   String get iosPetPipChoosePetHint => 'Pick one in pet settings';
@@ -12999,7 +14222,9 @@ class L10nEn extends L10n {
   String get launchChanged => 'Launch screen changed';
 
   @override
-  String get launchChangedSize => 'Launch screen changed · {size}';
+  String launchChangedSize(String size) {
+    return 'Launch screen changed · $size';
+  }
 
   @override
   String get launchTooLarge => 'The picture is over 8 MB';
@@ -13226,7 +14451,15 @@ class L10nEn extends L10n {
   String get liveSweeping => 'Compacting the context';
 
   @override
-  String get liveRunsCount => '{count, plural, =1{1 chat running} other{{count} chats running}}';
+  String liveRunsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats running',
+      one: '1 chat running',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get liveChipThinking => 'Thinking';
@@ -13422,13 +14655,19 @@ class L10nEn extends L10n {
   String get localEnvChooseMessage => 'You can change this later in Settings';
 
   @override
-  String get localEnvThisPhoneDetail => '{storage} MB storage · {memory} MB memory';
+  String localEnvThisPhoneDetail(int storage, int memory) {
+    return '$storage MB storage · $memory MB memory';
+  }
 
   @override
-  String get localEnvThisPhoneDetailShort => '{memory} MB memory while running';
+  String localEnvThisPhoneDetailShort(int memory) {
+    return '$memory MB memory while running';
+  }
 
   @override
-  String get localEnvLowStorage => 'Needs about {needed} MB free';
+  String localEnvLowStorage(int needed) {
+    return 'Needs about $needed MB free';
+  }
 
   @override
   String get localEnvRemoteDetail => 'Use KH Go on your computer or server';
@@ -13449,10 +14688,14 @@ class L10nEn extends L10n {
   String get localEnvInstallMessage => 'Run KH Go right on this phone';
 
   @override
-  String get localEnvFactStorage => 'About {storage} MB of storage';
+  String localEnvFactStorage(int storage) {
+    return 'About $storage MB of storage';
+  }
 
   @override
-  String get localEnvFactMemory => 'About {memory} MB of memory while running';
+  String localEnvFactMemory(int memory) {
+    return 'About $memory MB of memory while running';
+  }
 
   @override
   String get localEnvUseRemote => 'Use a remote host instead';
@@ -13499,7 +14742,9 @@ class L10nEn extends L10n {
   String get engineCapShell => 'Command line';
 
   @override
-  String get engineCapShellBuiltin => '{count} built-in commands';
+  String engineCapShellBuiltin(int count) {
+    return '$count built-in commands';
+  }
 
   @override
   String get engineCapShellSystem => 'System';
@@ -14574,7 +15819,9 @@ class L10nEn extends L10n {
       'Start from a provider preset; endpoint, protocol and models come filled in';
 
   @override
-  String get mediaSettingsServiceLimit => 'Up to {count} services';
+  String mediaSettingsServiceLimit(int count) {
+    return 'Up to $count services';
+  }
 
   @override
   String get mediaSettingsNoServices => 'No services yet. Add a provider to start making images or video.';
@@ -14701,7 +15948,9 @@ class L10nEn extends L10n {
   String get mediaSettingsDelete => 'Delete service';
 
   @override
-  String get mediaSettingsDeleteTitle => 'Delete “{name}”?';
+  String mediaSettingsDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
   String get mediaSettingsDeleteBody =>
@@ -14902,7 +16151,9 @@ class L10nEn extends L10n {
   String get plugslotsSurfaceCanvases => 'Offline canvases';
 
   @override
-  String get plugslotsPluginSource => 'From {plugin}';
+  String plugslotsPluginSource(String plugin) {
+    return 'From $plugin';
+  }
 
   @override
   String get plugslotsMoreSettings => 'More plugin settings';
@@ -14923,7 +16174,9 @@ class L10nEn extends L10n {
   String get plugslotsTerminalRunConfirmTitle => 'Run command in terminal?';
 
   @override
-  String get plugslotsTerminalRunConfirmBody => '{plugin} wants to run in {cwd}:\n{command}';
+  String plugslotsTerminalRunConfirmBody(String plugin, String cwd, String command) {
+    return '$plugin wants to run in $cwd:\n$command';
+  }
 
   @override
   String get plugslotsTerminalRunAction => 'Run';
@@ -14938,10 +16191,14 @@ class L10nEn extends L10n {
   String get plugslotsArtifactsActions => 'Plugin artifact actions';
 
   @override
-  String get plugslotsWantsDiff => '{plugin} wants to read this diff';
+  String plugslotsWantsDiff(String plugin) {
+    return '$plugin wants to read this diff';
+  }
 
   @override
-  String get plugslotsFenceExpand => 'Expand {plugin} view';
+  String plugslotsFenceExpand(String plugin) {
+    return 'Expand $plugin view';
+  }
 
   @override
   String get plugslotsFenceSource => 'View source';
@@ -14959,16 +16216,22 @@ class L10nEn extends L10n {
   String get plugslotsDrawerPin => 'Pin drawer shortcut';
 
   @override
-  String get plugslotsPinLimit => 'At most {max} pinned items here';
+  String plugslotsPinLimit(int max) {
+    return 'At most $max pinned items here';
+  }
 
   @override
   String get plugslotsExternalAgentHint => 'Using plugins from the active host bridge';
 
   @override
-  String get plugslotsAttachFailed => 'Could not attach file from {plugin}';
+  String plugslotsAttachFailed(String plugin) {
+    return 'Could not attach file from $plugin';
+  }
 
   @override
-  String get plugslotsAttachLimit => 'Up to {count} files at once, 8 MiB each';
+  String plugslotsAttachLimit(int count) {
+    return 'Up to $count files at once, 8 MiB each';
+  }
 
   @override
   String get plugslotsPromptSubmit => 'OK';
@@ -14983,13 +16246,17 @@ class L10nEn extends L10n {
   String get plugslotsBeforeSendSubtitle => 'Allow reviewing or modifying drafts before sending (off by default)';
 
   @override
-  String get plugslotsBeforeSendBlocked => '{plugin} blocked sending: {warning}';
+  String plugslotsBeforeSendBlocked(String plugin, String warning) {
+    return '$plugin blocked sending: $warning';
+  }
 
   @override
   String get plugslotsBeforeSendSendAnyway => 'Ignore and send';
 
   @override
-  String get plugslotsBeforeSendConfirmTitle => 'Before-send check from {plugin}';
+  String plugslotsBeforeSendConfirmTitle(String plugin) {
+    return 'Before-send check from $plugin';
+  }
 
   @override
   String get plugslotsBeforeSendUseModified => 'Use changes and send';
@@ -14998,7 +16265,9 @@ class L10nEn extends L10n {
   String get plugslotsBeforeSendSendOriginal => 'Send original';
 
   @override
-  String get plugslotsBeforeSendModifiedToast => '{plugin} updated your draft; review before sending';
+  String plugslotsBeforeSendModifiedToast(String plugin) {
+    return '$plugin updated your draft; review before sending';
+  }
 
   @override
   String get plugslotsClearData => 'Clear plugin data';
@@ -15037,13 +16306,17 @@ class L10nEn extends L10n {
   String get plugslotsCanvasCrashed => 'Plugin canvas stopped responding';
 
   @override
-  String get plugslotsCanvasCircuitOpen => '{plugin} canvas failed repeatedly and is paused';
+  String plugslotsCanvasCircuitOpen(String plugin) {
+    return '$plugin canvas failed repeatedly and is paused';
+  }
 
   @override
   String get plugslotsCanvasOffline => 'Cannot load plugin canvas assets right now';
 
   @override
-  String get plugslotsCanvasOpenLinkTitle => 'Open external link {host}?';
+  String plugslotsCanvasOpenLinkTitle(String host) {
+    return 'Open external link $host?';
+  }
 
   @override
   String get plugslotsCanvasRetry => 'Reload';
@@ -16463,89 +17736,178 @@ class L10nEn extends L10n {
   String get phoneAccentCustom => 'Custom';
 
   @override
-  String get phoneEngineInstallPercent => 'Installing · {percent}%';
+  String phoneEngineInstallPercent(int percent) {
+    return 'Installing · $percent%';
+  }
 
   @override
-  String get phoneEngineStatusSemantics => '{prefix} engine: {status}';
+  String phoneEngineStatusSemantics(String prefix, String status) {
+    return '$prefix engine: $status';
+  }
 
   @override
-  String get phoneLogLineCount => '{count, plural, =1{1 line} other{{count} lines}}';
+  String phoneLogLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '1 line');
+    return '$_temp0';
+  }
 
   @override
-  String get phoneSafeDisableThirdPartySettingsHint =>
-      '{count, plural, =1{Disable 1 enabled third-party plugin and restart normally without uninstalling or deleting chats} other{Disable {count} enabled third-party plugins and restart normally without uninstalling or deleting chats}}';
+  String phoneSafeDisableThirdPartySettingsHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Disable $count enabled third-party plugins and restart normally without uninstalling or deleting chats',
+      one: 'Disable 1 enabled third-party plugin and restart normally without uninstalling or deleting chats',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get phoneLogCopiedLines => '{count, plural, =1{Copied 1 line} other{Copied {count} lines}}';
+  String phoneLogCopiedLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copied $count lines',
+      one: 'Copied 1 line',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get phoneAppRuleDefault => 'Default: {rule}';
+  String phoneAppRuleDefault(String rule) {
+    return 'Default: $rule';
+  }
 
   @override
-  String get phoneAppRulesLoosenTitle => 'Let KH Go operate “{app}”?';
+  String phoneAppRulesLoosenTitle(String app) {
+    return 'Let KH Go operate “$app”?';
+  }
 
   @override
-  String get phoneAppRulesSkipStepsTitle => 'Stop confirming each step in “{app}”?';
+  String phoneAppRulesSkipStepsTitle(String app) {
+    return 'Stop confirming each step in “$app”?';
+  }
 
   @override
-  String get phoneDndBrowserFailed => 'Can’t open the browser. URL: {url}';
+  String phoneDndBrowserFailed(String url) {
+    return 'Can’t open the browser. URL: $url';
+  }
 
   @override
-  String get phoneDndChannelReady => '{channel} · Ready';
+  String phoneDndChannelReady(String channel) {
+    return '$channel · Ready';
+  }
 
   @override
-  String get phoneDndChannelStatus => '{channel} · {reason}';
+  String phoneDndChannelStatus(String channel, String reason) {
+    return '$channel · $reason';
+  }
 
   @override
-  String get phoneDndUsing => 'Using {channel}';
+  String phoneDndUsing(String channel) {
+    return 'Using $channel';
+  }
 
   @override
-  String get phoneDndEnableWith =>
-      '{mode, select, shizuku{Turn on with Shizuku} sui{Turn on with Sui} root{Turn on with Root} adb{Turn on with Direct ADB} other{Turn on}}';
+  String phoneDndEnableWith(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'shizuku': 'Turn on with Shizuku',
+      'sui': 'Turn on with Sui',
+      'root': 'Turn on with Root',
+      'adb': 'Turn on with Direct ADB',
+      'other': 'Turn on',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get phoneDndSwitchTo =>
-      '{mode, select, shizuku{Switch to Shizuku} sui{Switch to Sui} root{Switch to Root} adb{Switch to Direct ADB} other{Switch to this channel}}';
+  String phoneDndSwitchTo(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'shizuku': 'Switch to Shizuku',
+      'sui': 'Switch to Sui',
+      'root': 'Switch to Root',
+      'adb': 'Switch to Direct ADB',
+      'other': 'Switch to this channel',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get phoneControlWorkingApp => 'Operating “{app}”';
+  String phoneControlWorkingApp(String app) {
+    return 'Operating “$app”';
+  }
 
   @override
-  String get phoneControlPolicySummary =>
-      '{denied, plural, =1{1 app off limits} other{{denied} apps off limits}} · {confirmed, plural, =1{1 app confirms each step} other{{confirmed} apps confirm each step}}';
+  String phoneControlPolicySummary(int denied, int confirmed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      denied,
+      locale: localeName,
+      other: '$denied apps off limits',
+      one: '1 app off limits',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      confirmed,
+      locale: localeName,
+      other: '$confirmed apps confirm each step',
+      one: '1 app confirms each step',
+    );
+    return '$_temp0 · $_temp1';
+  }
 
   @override
-  String get phoneControlRemoteHint => 'KH Go on “{host}” can’t control this phone. Switch to “This phone” to use it.';
+  String phoneControlRemoteHint(String host) {
+    return 'KH Go on “$host” can’t control this phone. Switch to “This phone” to use it.';
+  }
 
   @override
-  String get phoneRestrictedSubtitle => 'Allow this for sideloaded apps to enable the {place} switch';
+  String phoneRestrictedSubtitle(String place) {
+    return 'Allow this for sideloaded apps to enable the $place switch';
+  }
 
   @override
-  String get phoneRestrictedDone => '{place} is on. You can go back.';
+  String phoneRestrictedDone(String place) {
+    return '$place is on. You can go back.';
+  }
 
   @override
-  String get phoneFailurePlugins => 'May be related to plugins “{plugins}”';
+  String phoneFailurePlugins(String plugins) {
+    return 'May be related to plugins “$plugins”';
+  }
 
   @override
-  String get phoneFailureRequired => 'Required components {components} failed startup checks';
+  String phoneFailureRequired(String components) {
+    return 'Required components $components failed startup checks';
+  }
 
   @override
-  String get phoneSafeRestoreAt => 'KH Go will restore the working configuration from {when}:';
+  String phoneSafeRestoreAt(String when) {
+    return 'KH Go will restore the working configuration from $when:';
+  }
 
   @override
-  String get phoneSafeRestoreDisable => '• Disable: {plugins}';
+  String phoneSafeRestoreDisable(String plugins) {
+    return '• Disable: $plugins';
+  }
 
   @override
-  String get phoneSafeRestoreChanged => '  ({plugins} updated since then; can only be disabled for now)';
+  String phoneSafeRestoreChanged(String plugins) {
+    return '  ($plugins updated since then; can only be disabled for now)';
+  }
 
   @override
-  String get phoneSafeRestoreEnable => '• Re-enable: {plugins}';
+  String phoneSafeRestoreEnable(String plugins) {
+    return '• Re-enable: $plugins';
+  }
 
   @override
-  String get phoneSafeTodayTime => 'Today {time}';
+  String phoneSafeTodayTime(String time) {
+    return 'Today $time';
+  }
 
   @override
-  String get phoneSafeReasonPlugins => 'Failed to start twice in a row. Suspected plugins: {plugins}';
+  String phoneSafeReasonPlugins(String plugins) {
+    return 'Failed to start twice in a row. Suspected plugins: $plugins';
+  }
 
   @override
   String get phoneListSeparator => ', ';
@@ -16554,10 +17916,14 @@ class L10nEn extends L10n {
   String get phonePluginQuoteSeparator => '”, “';
 
   @override
-  String get phoneEngineRunningAt => 'Running · {address}';
+  String phoneEngineRunningAt(String address) {
+    return 'Running · $address';
+  }
 
   @override
-  String get phoneEngineSafeAt => 'Safe mode · {address}';
+  String phoneEngineSafeAt(String address) {
+    return 'Safe mode · $address';
+  }
 
   @override
   String get phoneAppRulesLoosenBody =>
@@ -16595,7 +17961,9 @@ class L10nEn extends L10n {
       'This will delete chats, workspaces, plugins, settings, interface settings and skills, then reinstall the runtime.';
 
   @override
-  String get phoneEngineStorageDetails => 'Not enough storage: about {needed} MB needed, {free} MB available';
+  String phoneEngineStorageDetails(String needed, String free) {
+    return 'Not enough storage: about $needed MB needed, $free MB available';
+  }
 
   @override
   String get phoneControlEnabledRestarting => 'On · Restarting the engine';
@@ -16802,7 +18170,9 @@ class L10nEn extends L10n {
   String get phoneResumeTaskFailed => 'Could not resume. The previous action may still be finishing.';
 
   @override
-  String get phoneStoppedTask => 'Phone task {task} stopped';
+  String phoneStoppedTask(int task) {
+    return 'Phone task $task stopped';
+  }
 
   @override
   String get phoneTaskDrainingHint => 'Waiting for the previous action and background screen cleanup to finish.';
@@ -16811,7 +18181,9 @@ class L10nEn extends L10n {
   String get phoneTaskCleanupFailedHint => 'Background screen cleanup unconfirmed—phone control stays blocked.';
 
   @override
-  String get phoneFinishingTask => 'Phone task {task} is finishing';
+  String phoneFinishingTask(int task) {
+    return 'Phone task $task is finishing';
+  }
 
   @override
   String get phoneCleanupRetry => 'Retry cleanup';
@@ -17268,8 +18640,16 @@ class L10nEn extends L10n {
       'Magisk, KernelSU, or APatch will prompt you. Once allowed, KH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on.';
 
   @override
-  String get phoneKeepTitle =>
-      '{mode, select, shizuku{Keep Shizuku channel} sui{Keep Sui channel} root{Keep root channel} adb{Keep Direct ADB channel} other{Keep this channel}}';
+  String phoneKeepTitle(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'shizuku': 'Keep Shizuku channel',
+      'sui': 'Keep Sui channel',
+      'root': 'Keep root channel',
+      'adb': 'Keep Direct ADB channel',
+      'other': 'Keep this channel',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get phoneKeepRootDescription =>
@@ -17355,10 +18735,21 @@ class L10nEn extends L10n {
   String get phoneSkillsSummaryNone => 'Things KH Go gets done become skills here';
 
   @override
-  String get phoneSkillsSummary => '{count, plural, =1{1 skill learned} other{{count} skills learned}}';
+  String phoneSkillsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skills learned',
+      one: '1 skill learned',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get phoneSkillsSummaryDrafts => '{count, plural, =1{1 skill} other{{count} skills}} · {drafts} to review';
+  String phoneSkillsSummaryDrafts(int count, int drafts) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count skills', one: '1 skill');
+    return '$_temp0 · $drafts to review';
+  }
 
   @override
   String get phoneSkillsLearn => 'Learn from what KH Go does';
@@ -17373,7 +18764,9 @@ class L10nEn extends L10n {
   String get phoneSkillsTabMine => 'My skills';
 
   @override
-  String get phoneSkillsTabDrafts => 'To review {count}';
+  String phoneSkillsTabDrafts(int count) {
+    return 'To review $count';
+  }
 
   @override
   String get phoneSkillsTabDraftsNone => 'To review';
@@ -17390,7 +18783,15 @@ class L10nEn extends L10n {
       'A skill is a how-to note for KH Go: next time it does the same kind of thing, it reads the note first. The more it\'s used, the better KH Go gets.';
 
   @override
-  String get phoneSkillStateActive => '{uses, plural, =1{In use · used once} other{In use · used {uses} times}}';
+  String phoneSkillStateActive(int uses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      uses,
+      locale: localeName,
+      other: 'In use · used $uses times',
+      one: 'In use · used once',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get phoneSkillStateTrial => 'On trial · not proven yet';
@@ -17411,7 +18812,9 @@ class L10nEn extends L10n {
   String get phoneSkillLearnedTitle => 'KH Go learned a new way to do this';
 
   @override
-  String get phoneSkillUpdateTitle => 'KH Go wants to improve “{name}”';
+  String phoneSkillUpdateTitle(String name) {
+    return 'KH Go wants to improve “$name”';
+  }
 
   @override
   String get phoneSkillAccept => 'Accept';
@@ -17429,7 +18832,9 @@ class L10nEn extends L10n {
   String get phoneSkillDiscarded => 'Draft discarded';
 
   @override
-  String get phoneSkillAccepted => 'Accepted “{name}”; it\'s on trial';
+  String phoneSkillAccepted(String name) {
+    return 'Accepted “$name”; it\'s on trial';
+  }
 
   @override
   String get phoneSkillOpenSource => 'Open that chat';
@@ -17444,7 +18849,9 @@ class L10nEn extends L10n {
   String get phoneSkillDelete => 'Delete skill';
 
   @override
-  String get phoneSkillDeleteTitle => 'Delete “{name}”?';
+  String phoneSkillDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
   String get phoneSkillDeleteBody => 'KH Go will stop using it.';
@@ -17521,16 +18928,22 @@ class L10nEn extends L10n {
   String get phoneSkillErrorUnavailable => 'Phone skills are unavailable right now; try again later.';
 
   @override
-  String get phoneSkillPromoted => '“{name}” worked, so it\'s in regular use now';
+  String phoneSkillPromoted(String name) {
+    return '“$name” worked, so it\'s in regular use now';
+  }
 
   @override
-  String get phoneSkillSuspended => '“{name}” hasn\'t been working, so it\'s turned off for now';
+  String phoneSkillSuspended(String name) {
+    return '“$name” hasn\'t been working, so it\'s turned off for now';
+  }
 
   @override
   String get phoneSkillTurnOn => 'Turn on';
 
   @override
-  String get phoneSkillApps => 'For {apps}';
+  String phoneSkillApps(String apps) {
+    return 'For $apps';
+  }
 
   @override
   String get phoneSkillUndo => 'Undo';
@@ -17542,7 +18955,10 @@ class L10nEn extends L10n {
   String get phoneSkillScriptTitle => 'Replay script';
 
   @override
-  String get phoneSkillScriptStepCount => '{count, plural, =1{1 step} other{{count} steps}}';
+  String phoneSkillScriptStepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count steps', one: '1 step');
+    return '$_temp0';
+  }
 
   @override
   String get phoneSkillScriptParameters => 'Parameters';
@@ -17551,7 +18967,9 @@ class L10nEn extends L10n {
   String get phoneSkillScriptStepsTitle => 'Steps';
 
   @override
-  String get phoneSkillScriptParamFrom => 'From the “{label}” field';
+  String phoneSkillScriptParamFrom(String label) {
+    return 'From the “$label” field';
+  }
 
   @override
   String get phoneSkillScriptNote =>
@@ -17562,37 +18980,57 @@ class L10nEn extends L10n {
       'The app has been updated since. It will be relearned the next time a replay goes off track.';
 
   @override
-  String get phoneSkillStepOpen => 'Open {app}';
+  String phoneSkillStepOpen(String app) {
+    return 'Open $app';
+  }
 
   @override
-  String get phoneSkillStepTap => 'Tap {target}';
+  String phoneSkillStepTap(String target) {
+    return 'Tap $target';
+  }
 
   @override
-  String get phoneSkillStepLongPress => 'Long-press {target}';
+  String phoneSkillStepLongPress(String target) {
+    return 'Long-press $target';
+  }
 
   @override
-  String get phoneSkillStepType => 'Type {text} into {target}';
+  String phoneSkillStepType(String target, String text) {
+    return 'Type $text into $target';
+  }
 
   @override
-  String get phoneSkillStepTypeFocused => 'Type {text}';
+  String phoneSkillStepTypeFocused(String text) {
+    return 'Type $text';
+  }
 
   @override
   String get phoneSkillStepSubmit => ' and submit';
 
   @override
-  String get phoneSkillStepScroll => 'Scroll {dir}';
+  String phoneSkillStepScroll(String dir) {
+    return 'Scroll $dir';
+  }
 
   @override
-  String get phoneSkillStepKey => 'Press {key}';
+  String phoneSkillStepKey(String key) {
+    return 'Press $key';
+  }
 
   @override
-  String get phoneSkillStepWait => 'Wait until {condition}';
+  String phoneSkillStepWait(String condition) {
+    return 'Wait until $condition';
+  }
 
   @override
-  String get phoneSkillStepCollect => 'Collect the items in {target}';
+  String phoneSkillStepCollect(String target) {
+    return 'Collect the items in $target';
+  }
 
   @override
-  String get phoneSkillStepCollectUntil => 'Collect the items in {target} until {until} appears';
+  String phoneSkillStepCollectUntil(String target, String until) {
+    return 'Collect the items in $target until $until appears';
+  }
 
   @override
   String get phoneSkillStepRead => 'Read the screen';
@@ -17601,22 +19039,32 @@ class L10nEn extends L10n {
   String get phoneSkillStepOptional => ' (if present)';
 
   @override
-  String get phoneSkillStepExpect => 'Then: {condition}';
+  String phoneSkillStepExpect(String condition) {
+    return 'Then: $condition';
+  }
 
   @override
-  String get phoneSkillConditionExists => '{target} appears';
+  String phoneSkillConditionExists(String target) {
+    return '$target appears';
+  }
 
   @override
-  String get phoneSkillConditionGone => '{target} disappears';
+  String phoneSkillConditionGone(String target) {
+    return '$target disappears';
+  }
 
   @override
-  String get phoneSkillConditionApp => '{app} is open';
+  String phoneSkillConditionApp(String app) {
+    return '$app is open';
+  }
 
   @override
   String get phoneSkillConditionChanged => 'the screen changes';
 
   @override
-  String get phoneSkillConditionTextEquals => '{target} shows {text}';
+  String phoneSkillConditionTextEquals(String target, String text) {
+    return '$target shows $text';
+  }
 
   @override
   String get phoneSkillConditionOr => ' or ';
@@ -17625,7 +19073,9 @@ class L10nEn extends L10n {
   String get phoneSkillConditionAnd => ' and ';
 
   @override
-  String get phoneSkillQuoted => '“{text}”';
+  String phoneSkillQuoted(String text) {
+    return '“$text”';
+  }
 
   @override
   String get phoneSkillTargetAny => 'a control';
@@ -17634,10 +19084,14 @@ class L10nEn extends L10n {
   String get phoneSkillTargetFocused => 'the focused field';
 
   @override
-  String get phoneSkillTargetWithin => '{target} in {container}';
+  String phoneSkillTargetWithin(String target, String container) {
+    return '$target in $container';
+  }
 
   @override
-  String get phoneSkillTargetIndex => '{target} #{n}';
+  String phoneSkillTargetIndex(String target, int n) {
+    return '$target #$n';
+  }
 
   @override
   String get phoneSkillRoleButton => 'button';
@@ -17685,13 +19139,25 @@ class L10nEn extends L10n {
   String get phoneSkillKeyEnter => 'Enter';
 
   @override
-  String get phoneSkillConditionGroup => '({text})';
+  String phoneSkillConditionGroup(String text) {
+    return '($text)';
+  }
 
   @override
-  String get phoneSkillStepPageCap => '{pages, plural, =1{, up to 1 page} other{, up to {pages} pages}}';
+  String phoneSkillStepPageCap(int pages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      pages,
+      locale: localeName,
+      other: ', up to $pages pages',
+      one: ', up to 1 page',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get phoneSkillStepScrollIn => 'Scroll {dir} in {target}';
+  String phoneSkillStepScrollIn(String target, String dir) {
+    return 'Scroll $dir in $target';
+  }
 
   @override
   String get phoneSkillScriptRemove => 'Stop replaying';
@@ -18072,10 +19538,14 @@ class L10nEn extends L10n {
   String get plugInputNumber => 'Enter a valid number';
 
   @override
-  String get plugInputBounds => 'Enter a value from {min} to {max}';
+  String plugInputBounds(String min, String max) {
+    return 'Enter a value from $min to $max';
+  }
 
   @override
-  String get plugInputLength => 'Use {min}–{max} characters';
+  String plugInputLength(int min, int max) {
+    return 'Use $min–$max characters';
+  }
 
   @override
   String get plugInputPattern => 'Check the format';
@@ -18129,13 +19599,19 @@ class L10nEn extends L10n {
   String get plugInputNext => 'Next';
 
   @override
-  String get plugInputDecrease => 'Decrease {label}';
+  String plugInputDecrease(String label) {
+    return 'Decrease $label';
+  }
 
   @override
-  String get plugInputIncrease => 'Increase {label}';
+  String plugInputIncrease(String label) {
+    return 'Increase $label';
+  }
 
   @override
-  String get plugInputRating => '{label}: {value} out of {max}';
+  String plugInputRating(String label, int value, int max) {
+    return '$label: $value out of $max';
+  }
 
   @override
   String get plugInputFormula => 'Invalid formula or formula limit exceeded';
@@ -18291,13 +19767,18 @@ class L10nEn extends L10n {
   String get pluginsLocalUnshareable => 'Installed locally, can’t share';
 
   @override
-  String get pluginsIncludesPresets => 'Includes presets “{names}”';
+  String pluginsIncludesPresets(String names) {
+    return 'Includes presets “$names”';
+  }
 
   @override
   String get pluginsSecretsUnshareable => 'Contains secrets, can’t share';
 
   @override
-  String get pluginsLineCount => '{count, plural, =1{1 line} other{{count} lines}}';
+  String pluginsLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '1 line');
+    return '$_temp0';
+  }
 
   @override
   String get pluginsEmptyValue => 'Empty';
@@ -18324,10 +19805,14 @@ class L10nEn extends L10n {
   String get pluginsNewVersion => 'New version';
 
   @override
-  String get pluginsAddedWith => 'Added with “{title}”';
+  String pluginsAddedWith(String title) {
+    return 'Added with “$title”';
+  }
 
   @override
-  String get pluginsApplyAfterInstall => 'Apply after installing plugins · {detail}';
+  String pluginsApplyAfterInstall(String detail) {
+    return 'Apply after installing plugins · $detail';
+  }
 
   @override
   String get pluginsSettingsReadFailed => 'Couldn’t read this host’s settings';
@@ -18342,8 +19827,9 @@ class L10nEn extends L10n {
   String get pluginsImportLocal => 'Import from local file';
 
   @override
-  String get pluginsImportLocalConfirm =>
-      'Package: {name} · Version: {version}\n\nCode runs in this phone’s local engine. Only install packages you trust.';
+  String pluginsImportLocalConfirm(String name, String version) {
+    return 'Package: $name · Version: $version\n\nCode runs in this phone’s local engine. Only install packages you trust.';
+  }
 
   @override
   String get pluginsImportLocalInvalid => 'Choose a .tgz KH Go plugin built with npm pack.';
@@ -18398,7 +19884,9 @@ class L10nEn extends L10n {
   String get pluginsGistTokenInvalid => 'GitHub token is invalid or lacks Gist permission';
 
   @override
-  String get pluginsGistCreateHttpFailed => 'Couldn’t create Gist (HTTP {status})';
+  String pluginsGistCreateHttpFailed(int status) {
+    return 'Couldn’t create Gist (HTTP $status)';
+  }
 
   @override
   String get pluginsGistCreateFailed => 'Couldn’t create Gist';
@@ -18453,7 +19941,9 @@ class L10nEn extends L10n {
   String get pluginsReopen => 'Reopen';
 
   @override
-  String get pluginsOpenBrowserHost => 'Open {host} in your browser?';
+  String pluginsOpenBrowserHost(String host) {
+    return 'Open $host in your browser?';
+  }
 
   @override
   String get pluginsSearch => 'Search plugins';
@@ -18471,43 +19961,66 @@ class L10nEn extends L10n {
   String get pluginsAll => 'All';
 
   @override
-  String get pluginsMarketCount => '{count, plural, =1{1 plugin} other{{count} plugins}} · from {source}';
+  String pluginsMarketCount(int count, String source) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count plugins', one: '1 plugin');
+    return '$_temp0 · from $source';
+  }
 
   @override
   String get pluginsHideWeb => 'Hide Web plugins';
 
   @override
-  String get pluginsShowWebCount => '{count, plural, =1{Show 1 Web plugin} other{Show {count} Web plugins}}';
+  String pluginsShowWebCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count Web plugins',
+      one: 'Show 1 Web plugin',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pluginsNoCategoryPlugins => 'No plugins in this category';
 
   @override
-  String get pluginsNoSearchResults => 'No results for “{query}”';
+  String pluginsNoSearchResults(String query) {
+    return 'No results for “$query”';
+  }
 
   @override
-  String get pluginsFailureDetails => '{title} · Tap to view';
+  String pluginsFailureDetails(String title) {
+    return '$title · Tap to view';
+  }
 
   @override
   String get pluginsFeatured => 'Recommended';
 
   @override
-  String get pluginsInstalledRemoteRestart => 'Installed “{name}”. Restart KH Go on {host} to apply.';
+  String pluginsInstalledRemoteRestart(String name, String host) {
+    return 'Installed “$name”. Restart KH Go on $host to apply.';
+  }
 
   @override
-  String get pluginsInstalledNamed => 'Installed “{name}”';
+  String pluginsInstalledNamed(String name) {
+    return 'Installed “$name”';
+  }
 
   @override
   String get pluginsInstallCancelled => 'Installation cancelled';
 
   @override
-  String get pluginsInstallFailureNamed => '“{name}” {reason}';
+  String pluginsInstallFailureNamed(String name, String reason) {
+    return '“$name” $reason';
+  }
 
   @override
   String get pluginsRestartRequired => 'Engine restart needed';
 
   @override
-  String get pluginsRestartExplanation => 'Restart the engine to apply “{name}”. Any active reply will stop.';
+  String pluginsRestartExplanation(String name) {
+    return 'Restart the engine to apply “$name”. Any active reply will stop.';
+  }
 
   @override
   String get pluginsRestartEngine => 'Restart engine';
@@ -18519,8 +20032,9 @@ class L10nEn extends L10n {
   String get pluginsBuildScriptPackages => 'These packages run scripts during installation:';
 
   @override
-  String get pluginsBuildScriptWarning =>
-      'Scripts run with KH Go’s permissions on {host} and can read/write files or access the network.\n\nAllow only if you trust this plugin.';
+  String pluginsBuildScriptWarning(String host) {
+    return 'Scripts run with KH Go’s permissions on $host and can read/write files or access the network.\n\nAllow only if you trust this plugin.';
+  }
 
   @override
   String get pluginsThisDevice => 'This device';
@@ -18529,13 +20043,19 @@ class L10nEn extends L10n {
   String get pluginsAllowRetry => 'Allow and retry';
 
   @override
-  String get pluginsUpdateNamed => 'Update “{name}”?';
+  String pluginsUpdateNamed(String name) {
+    return 'Update “$name”?';
+  }
 
   @override
-  String get pluginsUninstallNamed => 'Uninstall “{title}”?';
+  String pluginsUninstallNamed(String title) {
+    return 'Uninstall “$title”?';
+  }
 
   @override
-  String get pluginsUninstallExplanation => 'Removes the plugin from {host}. Its data and settings stay.';
+  String pluginsUninstallExplanation(String host) {
+    return 'Removes the plugin from $host. Its data and settings stay.';
+  }
 
   @override
   String get pluginsThisHost => 'This host';
@@ -18544,7 +20064,9 @@ class L10nEn extends L10n {
   String get pluginsUninstall => 'Uninstall';
 
   @override
-  String get pluginsUninstalledNamed => 'Uninstalled “{title}”';
+  String pluginsUninstalledNamed(String title) {
+    return 'Uninstalled “$title”';
+  }
 
   @override
   String get pluginsRestartNow => 'Restart now';
@@ -18574,13 +20096,22 @@ class L10nEn extends L10n {
   String get pluginsInventoryReadFailed => 'Couldn’t read the plugin inventory';
 
   @override
-  String get pluginsComponentCount => '{count, plural, =1{1 component} other{{count} components}}';
+  String pluginsComponentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count components', one: '1 component');
+    return '$_temp0';
+  }
 
   @override
-  String get pluginsEnabledCount => '{count, plural, =1{1 enabled} other{{count} enabled}}';
+  String pluginsEnabledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count enabled', one: '1 enabled');
+    return '$_temp0';
+  }
 
   @override
-  String get pluginsErrorCount => '{count, plural, =1{1 error} other{{count} errors}}';
+  String pluginsErrorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count errors', one: '1 error');
+    return '$_temp0';
+  }
 
   @override
   String get pluginsNoPlugins => 'No plugins';
@@ -18601,13 +20132,18 @@ class L10nEn extends L10n {
   String get pluginsMinimal => 'Minimal';
 
   @override
-  String get pluginsDefaultPresetName => '{name} (default)';
+  String pluginsDefaultPresetName(String name) {
+    return '$name (default)';
+  }
 
   @override
   String get pluginsSystemComponents => 'System components';
 
   @override
-  String get pluginsCount => '{count, plural, =1{1 item} other{{count} items}}';
+  String pluginsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
 
   @override
   String get pluginsSource => 'Source';
@@ -18622,7 +20158,9 @@ class L10nEn extends L10n {
   String get pluginsDetailsTitle => 'Plugin details';
 
   @override
-  String get pluginsPackageInfoError => 'Invalid package info: {error}';
+  String pluginsPackageInfoError(String error) {
+    return 'Invalid package info: $error';
+  }
 
   @override
   String get pluginsInstalling => 'Installing';
@@ -18658,19 +20196,27 @@ class L10nEn extends L10n {
   String get pluginsIncompatible => 'Incompatible with this KH Go version, not loaded';
 
   @override
-  String get pluginsRequiresDshVersion => 'Requires KH Go {requiredVersion}, currently {currentVersion}, not loaded';
+  String pluginsRequiresDshVersion(String requiredVersion, String currentVersion) {
+    return 'Requires KH Go $requiredVersion, currently $currentVersion, not loaded';
+  }
 
   @override
-  String get pluginsLoadFailure => 'Couldn’t load: {reason}';
+  String pluginsLoadFailure(String reason) {
+    return 'Couldn’t load: $reason';
+  }
 
   @override
   String get pluginsUnknownReason => 'Unknown reason';
 
   @override
-  String get pluginsBundleProblem => 'Problem: {reason}';
+  String pluginsBundleProblem(String reason) {
+    return 'Problem: $reason';
+  }
 
   @override
-  String get pluginsRefreshFailure => 'Couldn’t refresh: {reason}';
+  String pluginsRefreshFailure(String reason) {
+    return 'Couldn’t refresh: $reason';
+  }
 
   @override
   String get pluginsTitle => 'Plugins';
@@ -18688,14 +20234,17 @@ class L10nEn extends L10n {
   String get pluginsSafeModeOperationsBlocked => 'Can’t install or uninstall plugins in Safe mode';
 
   @override
-  String get pluginsRelayToggleOnly =>
-      '{host} · Relay only supports turning plugins on or off. Install on that computer.';
+  String pluginsRelayToggleOnly(String host) {
+    return '$host · Relay only supports turning plugins on or off. Install on that computer.';
+  }
 
   @override
   String get pluginsInstallThisPhone => 'Install to: This phone';
 
   @override
-  String get pluginsInstallHost => 'Install to: {host}';
+  String pluginsInstallHost(String host) {
+    return 'Install to: $host';
+  }
 
   @override
   String get pluginsOfflineDescription =>
@@ -18729,7 +20278,9 @@ class L10nEn extends L10n {
   String get pluginsCustomColor => 'Custom';
 
   @override
-  String get pluginsColorLabel => 'Color: {label}';
+  String pluginsColorLabel(String label) {
+    return 'Color: $label';
+  }
 
   @override
   String get pluginsCoral => 'Coral';
@@ -18762,37 +20313,49 @@ class L10nEn extends L10n {
   String get pluginsAllowHighPower => 'Allow high background power usage';
 
   @override
-  String get pluginsVivoBatteryPath => 'Battery › Background power consumption management › {app}';
+  String pluginsVivoBatteryPath(String app) {
+    return 'Battery › Background power consumption management › $app';
+  }
 
   @override
   String get pluginsXiaomiBatterySetting => 'Battery saver: No restrictions';
 
   @override
-  String get pluginsXiaomiBatteryPath => 'Manage apps › {app} › Battery saver';
+  String pluginsXiaomiBatteryPath(String app) {
+    return 'Manage apps › $app › Battery saver';
+  }
 
   @override
   String get pluginsHuaweiBatterySetting => 'Allow background activity';
 
   @override
-  String get pluginsHuaweiBatteryPath => 'Battery › App launch › {app}';
+  String pluginsHuaweiBatteryPath(String app) {
+    return 'Battery › App launch › $app';
+  }
 
   @override
   String get pluginsOppoBatterySetting => 'Allow background activity';
 
   @override
-  String get pluginsOppoBatteryPath => 'Battery › App battery management › {app}';
+  String pluginsOppoBatteryPath(String app) {
+    return 'Battery › App battery management › $app';
+  }
 
   @override
   String get pluginsSamsungBatterySetting => 'Battery: Unrestricted';
 
   @override
-  String get pluginsSamsungBatteryPath => 'Apps › {app} › Battery';
+  String pluginsSamsungBatteryPath(String app) {
+    return 'Apps › $app › Battery';
+  }
 
   @override
   String get pluginsVivoBatteryStep => 'Turn on “Allow high background power usage”';
 
   @override
-  String get pluginsXiaomiBatteryFullPath => 'App settings › Manage apps › {app} › Battery saver › No restrictions';
+  String pluginsXiaomiBatteryFullPath(String app) {
+    return 'App settings › Manage apps › $app › Battery saver › No restrictions';
+  }
 
   @override
   String get pluginsXiaomiAutostart => 'Turn on “Autostart” on the same page';
@@ -18831,7 +20394,9 @@ class L10nEn extends L10n {
   String get pluginsKeepEngineNotification => 'Keep the “Engine running” notification';
 
   @override
-  String get pluginsLockInRecents => 'Lock {app} in recent apps';
+  String pluginsLockInRecents(String app) {
+    return 'Lock $app in recent apps';
+  }
 
   @override
   String get pluginsPhoneBrands => 'Phone brands';
@@ -18840,10 +20405,14 @@ class L10nEn extends L10n {
   String get pluginsOtherBrands => 'Other brands';
 
   @override
-  String get pluginsConnectedHost => 'Connected ({host})';
+  String pluginsConnectedHost(String host) {
+    return 'Connected ($host)';
+  }
 
   @override
-  String get pluginsConnectionError => 'Couldn’t connect: {error}';
+  String pluginsConnectionError(String error) {
+    return 'Couldn’t connect: $error';
+  }
 
   @override
   String get pluginsConnecting => 'Connecting';
@@ -19093,10 +20662,20 @@ class L10nEn extends L10n {
   String get pluginsHostPluginsReadFailed => 'Couldn’t read this host’s plugins';
 
   @override
-  String get pluginsUpdateTo => 'Update to {version}';
+  String pluginsUpdateTo(String version) {
+    return 'Update to $version';
+  }
 
   @override
-  String get pluginsImportCount => '{count, plural, =1{Import 1 item} other{Import {count} items}}';
+  String pluginsImportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count items',
+      one: 'Import 1 item',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pluginsImporting => 'Importing';
@@ -19105,7 +20684,15 @@ class L10nEn extends L10n {
   String get pluginsInstallingActive => 'Installing';
 
   @override
-  String get pluginsImportFailedCount => '{count, plural, =1{1 item failed} other{{count} items failed}}';
+  String pluginsImportFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items failed',
+      one: '1 item failed',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pluginsCouldNotInstall => 'Couldn’t install';
@@ -19114,10 +20701,20 @@ class L10nEn extends L10n {
   String get pluginsEngineRestartToApply => 'Restart the engine to apply';
 
   @override
-  String get pluginsRemoteRestartToApply => 'Restart KH Go on {host} to apply';
+  String pluginsRemoteRestartToApply(String host) {
+    return 'Restart KH Go on $host to apply';
+  }
 
   @override
-  String get pluginsImportedCount => '{count, plural, =1{Imported 1 item} other{Imported {count} items}}';
+  String pluginsImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count items',
+      one: 'Imported 1 item',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get pluginsLocalPluginUnshareable => 'Locally installed plugins can’t be shared';
@@ -19126,16 +20723,28 @@ class L10nEn extends L10n {
   String get pluginsSharePlugin => 'Share plugin';
 
   @override
-  String get pluginsPluginCount => '{count, plural, =1{1 plugin} other{{count} plugins}}';
+  String pluginsPluginCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count plugins', one: '1 plugin');
+    return '$_temp0';
+  }
 
   @override
-  String get pluginsSettingsCount => '{count, plural, =1{1 setting} other{{count} settings}}';
+  String pluginsSettingsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count settings', one: '1 setting');
+    return '$_temp0';
+  }
 
   @override
-  String get pluginsPresetCount => '{count, plural, =1{1 preset} other{{count} presets}}';
+  String pluginsPresetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count presets', one: '1 preset');
+    return '$_temp0';
+  }
 
   @override
-  String get pluginsSkillCount => '{count, plural, =1{1 skill} other{{count} skills}}';
+  String pluginsSkillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count skills', one: '1 skill');
+    return '$_temp0';
+  }
 
   @override
   String get pluginsNothingSelected => 'Nothing selected';
@@ -19153,7 +20762,10 @@ class L10nEn extends L10n {
   String get pluginsShareProfile => 'Share configuration';
 
   @override
-  String get pluginsFileCount => '{count, plural, =1{1 file} other{{count} files}}';
+  String pluginsFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count files', one: '1 file');
+    return '$_temp0';
+  }
 
   @override
   String get pluginsShareNeedsUpdate => 'Update the app to open this';
@@ -19207,18 +20819,24 @@ class L10nEn extends L10n {
   String get pluginsShareQrCode => 'Share code QR code';
 
   @override
-  String get pluginsUpdateCurrentWarning =>
-      'Uninstalls the current version before installing {to}.\n\nIf it fails, the plugin will be removed and must be reinstalled.';
+  String pluginsUpdateCurrentWarning(String to) {
+    return 'Uninstalls the current version before installing $to.\n\nIf it fails, the plugin will be removed and must be reinstalled.';
+  }
 
   @override
-  String get pluginsUpdateVersionWarning =>
-      'Uninstalls {from} before installing {to}.\n\nIf it fails, the plugin will be removed and must be reinstalled.';
+  String pluginsUpdateVersionWarning(String from, String to) {
+    return 'Uninstalls $from before installing $to.\n\nIf it fails, the plugin will be removed and must be reinstalled.';
+  }
 
   @override
-  String get pluginsUninstalledRestartLocal => 'Uninstalled “{title}”. Restart the engine to finish removing it.';
+  String pluginsUninstalledRestartLocal(String title) {
+    return 'Uninstalled “$title”. Restart the engine to finish removing it.';
+  }
 
   @override
-  String get pluginsUninstalledRestartRemote => 'Uninstalled “{title}”. Restart KH Go on {host} to finish removing it.';
+  String pluginsUninstalledRestartRemote(String title, String host) {
+    return 'Uninstalled “$title”. Restart KH Go on $host to finish removing it.';
+  }
 
   @override
   String get pluginsEnableFailed => 'Couldn’t enable';
@@ -19230,17 +20848,22 @@ class L10nEn extends L10n {
   String get pluginsEnabledRestartLocal => 'Enabled. Restart the engine to apply.';
 
   @override
-  String get pluginsEnabledRestartRemote => 'Enabled. Restart KH Go on {host} to apply.';
+  String pluginsEnabledRestartRemote(String host) {
+    return 'Enabled. Restart KH Go on $host to apply.';
+  }
 
   @override
   String get pluginsDisabledRestartLocal => 'Disabled. Restart the engine to apply.';
 
   @override
-  String get pluginsDisabledRestartRemote => 'Disabled. Restart KH Go on {host} to apply.';
+  String pluginsDisabledRestartRemote(String host) {
+    return 'Disabled. Restart KH Go on $host to apply.';
+  }
 
   @override
-  String get pluginsRelayCommandInstruction =>
-      'Over KH Go Remote relay, plugins can only be toggled. Run this in a terminal on {host}:';
+  String pluginsRelayCommandInstruction(String host) {
+    return 'Over KH Go Remote relay, plugins can only be toggled. Run this in a terminal on $host:';
+  }
 
   @override
   String get pluginsPermissionLocalThirdParty =>
@@ -19259,24 +20882,45 @@ class L10nEn extends L10n {
       'Runs with KH Go’s permissions outside the workspace sandbox: can read/write files, run commands, and access API keys.\nOnly install plugins you trust.';
 
   @override
-  String get pluginsSelectedQrCount =>
-      '{count, plural, =1{1 item selected} other{{count} items selected}} · QR code available';
+  String pluginsSelectedQrCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items selected',
+      one: '1 item selected',
+    );
+    return '$_temp0 · QR code available';
+  }
 
   @override
-  String get pluginsSelectedFileCount =>
-      '{count, plural, =1{1 item selected} other{{count} items selected}} · Share as a file';
+  String pluginsSelectedFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items selected',
+      one: '1 item selected',
+    );
+    return '$_temp0 · Share as a file';
+  }
 
   @override
   String get pluginsListSeparator => ', ';
 
   @override
-  String get pluginsActionFailure => '{action}: {reason}';
+  String pluginsActionFailure(String action, String reason) {
+    return '$action: $reason';
+  }
 
   @override
-  String get pluginsInventorySemantics => '{title}, {status}';
+  String pluginsInventorySemantics(String title, String status) {
+    return '$title, $status';
+  }
 
   @override
-  String get pluginsSettingsChanges => '{shown} and more · {count, plural, =1{1 item} other{{count} items}}';
+  String pluginsSettingsChanges(String shown, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$shown and more · $_temp0';
+  }
 
   @override
   String get pluginsLoadStatus => 'Load status';
@@ -19743,7 +21387,9 @@ class L10nEn extends L10n {
   String get plugslotsChatEntry => 'Plugins';
 
   @override
-  String get plugslotsChatWebFrom => 'Web plugins · {names}';
+  String plugslotsChatWebFrom(String names) {
+    return 'Web plugins · $names';
+  }
 
   @override
   String get plugViewInvalid => 'Plugin view has an error';
@@ -19890,10 +21536,14 @@ class L10nEn extends L10n {
   String get plugViewRichLimit => 'Rich text exceeds the limit; truncated';
 
   @override
-  String get plugViewBadTrend => 'trend takes 2–{max} numbers (nulls allowed); ignored';
+  String plugViewBadTrend(int max) {
+    return 'trend takes 2–$max numbers (nulls allowed); ignored';
+  }
 
   @override
-  String get plugViewGalleryPicture => 'Picture {index}';
+  String plugViewGalleryPicture(int index) {
+    return 'Picture $index';
+  }
 
   @override
   String get pullRequestRowTitle => 'PR';
@@ -19911,7 +21561,9 @@ class L10nEn extends L10n {
   String get pullRequestOpen => 'Open';
 
   @override
-  String get pullRequestChecksShort => 'CI {passed}/{total}';
+  String pullRequestChecksShort(int passed, int total) {
+    return 'CI $passed/$total';
+  }
 
   @override
   String get pullRequestConflicts => 'Conflicts';
@@ -19950,19 +21602,29 @@ class L10nEn extends L10n {
   String get pullRequestChecks => 'Checks';
 
   @override
-  String get pullRequestChecksFailed => '{count} failed';
+  String pullRequestChecksFailed(int count) {
+    return '$count failed';
+  }
 
   @override
-  String get pullRequestChecksRunning => '{count} running';
+  String pullRequestChecksRunning(int count) {
+    return '$count running';
+  }
 
   @override
-  String get pullRequestChecksPassed => '{count} passed';
+  String pullRequestChecksPassed(int count) {
+    return '$count passed';
+  }
 
   @override
-  String get pullRequestChecksCancelled => '{count} cancelled';
+  String pullRequestChecksCancelled(int count) {
+    return '$count cancelled';
+  }
 
   @override
-  String get pullRequestChecksSkipped => '{count} skipped';
+  String pullRequestChecksSkipped(int count) {
+    return '$count skipped';
+  }
 
   @override
   String get pullRequestChecksNone => 'No checks on this commit';
@@ -19971,7 +21633,9 @@ class L10nEn extends L10n {
   String get pullRequestChecksTruncated => 'Only the first 100 are listed';
 
   @override
-  String get pullRequestChecksShowRest => '{count} more';
+  String pullRequestChecksShowRest(int count) {
+    return '$count more';
+  }
 
   @override
   String get pullRequestChecksHideRest => 'Show less';
@@ -19998,7 +21662,9 @@ class L10nEn extends L10n {
   String get pullRequestMergeBlocked => 'Blocked by branch protection';
 
   @override
-  String get pullRequestMergeBehind => 'Behind {base}';
+  String pullRequestMergeBehind(String base) {
+    return 'Behind $base';
+  }
 
   @override
   String get pullRequestMergeUnknown => 'GitHub is still checking';
@@ -20016,15 +21682,19 @@ class L10nEn extends L10n {
   String get pullRequestStale => 'Can\'t reach GitHub right now. This is what it said last.';
 
   @override
-  String get pullRequestRateLimited =>
-      'Without a sign-in, GitHub allows 60 requests an hour per network; more at {time}. Signed in, it’s 5000 an hour.';
+  String pullRequestRateLimited(String time) {
+    return 'Without a sign-in, GitHub allows 60 requests an hour per network; more at $time. Signed in, it’s 5000 an hour.';
+  }
 
   @override
-  String get pullRequestSignInNeeded => '{repo} may be private. Sign in to GitHub to see its pull request and checks.';
+  String pullRequestSignInNeeded(String repo) {
+    return '$repo may be private. Sign in to GitHub to see its pull request and checks.';
+  }
 
   @override
-  String get pullRequestNoAccess =>
-      'The GitHub account @{login} can\'t see {repo}. An organization may need to approve this app on GitHub first, or use an account with access.';
+  String pullRequestNoAccess(String login, String repo) {
+    return 'The GitHub account @$login can\'t see $repo. An organization may need to approve this app on GitHub first, or use an account with access.';
+  }
 
   @override
   String get pullRequestSignIn => 'Sign in to GitHub';
@@ -20033,7 +21703,9 @@ class L10nEn extends L10n {
   String get pullRequestSwitchAccount => 'Use another account';
 
   @override
-  String get pullRequestSignedIn => 'Checked as @{login} on GitHub';
+  String pullRequestSignedIn(String login) {
+    return 'Checked as @$login on GitHub';
+  }
 
   @override
   String get pullRequestAnonymous =>
@@ -20154,7 +21826,9 @@ class L10nEn extends L10n {
   String get remoteReconnecting => 'Reconnecting';
 
   @override
-  String get remoteReconnectAttempt => 'Reconnecting · Attempt {count}';
+  String remoteReconnectAttempt(int count) {
+    return 'Reconnecting · Attempt $count';
+  }
 
   @override
   String get remoteErrInvalidServer => 'Invalid server address';
@@ -20172,7 +21846,9 @@ class L10nEn extends L10n {
   String get remoteErrHostOffline => 'Host is offline';
 
   @override
-  String get remoteErrHostRemoved => '{name} is no longer in your KH Go Remote account';
+  String remoteErrHostRemoved(String name) {
+    return '$name is no longer in your KH Go Remote account';
+  }
 
   @override
   String get remoteErrRelaySignInExpired => 'KH Go Remote sign-in expired';
@@ -20232,13 +21908,17 @@ class L10nEn extends L10n {
   String get remoteConnectionStopped => 'Remote connection stopped';
 
   @override
-  String get remoteBootstrapReusePort => 'Using running KH Go (port {port})';
+  String remoteBootstrapReusePort(int port) {
+    return 'Using running KH Go (port $port)';
+  }
 
   @override
   String get remoteBootstrapStarting => 'Starting remote KH Go…';
 
   @override
-  String get remoteErrCommandNotFound => '“{command}” not found on the host';
+  String remoteErrCommandNotFound(String command) {
+    return '“$command” not found on the host';
+  }
 
   @override
   String get remoteErrDshMissing =>
@@ -20257,7 +21937,9 @@ class L10nEn extends L10n {
   String get remoteErrDshStart => 'Couldn’t start remote KH Go';
 
   @override
-  String get remoteExitCode => 'Exit code {code}';
+  String remoteExitCode(int code) {
+    return 'Exit code $code';
+  }
 
   @override
   String get remoteErrNoShell => 'Host has no usable sh. A Windows host needs Git for Windows.';
@@ -20306,7 +21988,15 @@ class L10nEn extends L10n {
   String get remoteErrSshUnresponsive => 'SSH isn’t responding';
 
   @override
-  String get remoteRetryCount => '{count, plural, =1{Retried once} other{Retried {count} times}}';
+  String remoteRetryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Retried $count times',
+      one: 'Retried once',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteErrSshNetworkChanged => 'SSH disconnected after a network change';
@@ -20321,7 +22011,9 @@ class L10nEn extends L10n {
   String get remoteErrPasswordMissing => 'Enter a password';
 
   @override
-  String get remoteErrAddressUnresponsive => '{host}:{port} isn’t responding';
+  String remoteErrAddressUnresponsive(String host, int port) {
+    return '$host:$port isn’t responding';
+  }
 
   @override
   String get remoteErrPrivateKeyMissing => 'Enter a private key';
@@ -20336,17 +22028,24 @@ class L10nEn extends L10n {
   String get remoteErrKeyUnreadable => 'Couldn’t read the private key';
 
   @override
-  String get remotePrivateKeyFormats =>
-      'Supports Ed25519, RSA and ECDSA private keys in OpenSSH and PEM formats.\n{error}';
+  String remotePrivateKeyFormats(String error) {
+    return 'Supports Ed25519, RSA and ECDSA private keys in OpenSSH and PEM formats.\n$error';
+  }
 
   @override
-  String get remoteErrAddressRejected => '{address} refused the connection';
+  String remoteErrAddressRejected(String address) {
+    return '$address refused the connection';
+  }
 
   @override
-  String get remoteErrSshHostNotFound => 'Host {host} not found';
+  String remoteErrSshHostNotFound(String host) {
+    return 'Host $host not found';
+  }
 
   @override
-  String get remoteErrSshAddressUnresponsive => '{address} isn’t responding';
+  String remoteErrSshAddressUnresponsive(String address) {
+    return '$address isn’t responding';
+  }
 
   @override
   String get remoteErrUsernamePassword => 'Incorrect username or password';
@@ -20355,8 +22054,9 @@ class L10nEn extends L10n {
   String get remoteErrPrivateKeyRejected => 'Server doesn’t accept this private key';
 
   @override
-  String get remoteAuthorizedKeysHelp =>
-      'Check that the public key is in {username}’s ~/.ssh/authorized_keys.\n{error}';
+  String remoteAuthorizedKeysHelp(String username, String error) {
+    return 'Check that the public key is in $username’s ~/.ssh/authorized_keys.\n$error';
+  }
 
   @override
   String get remoteErrFingerprintUntrusted => 'Host fingerprint isn’t trusted';
@@ -20440,7 +22140,10 @@ class L10nEn extends L10n {
   String get remoteForumNotifications => 'Notifications';
 
   @override
-  String get remoteForumUnreadCount => '{count, plural, =1{1 unread} other{{count} unread}}';
+  String remoteForumUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count unread', one: '1 unread');
+    return '$_temp0';
+  }
 
   @override
   String get remoteForumErrAddress => 'Invalid address';
@@ -20449,7 +22152,9 @@ class L10nEn extends L10n {
   String get remoteForumAddress => 'Forum address';
 
   @override
-  String get remoteForumDefaultAddress => 'Default: {host}';
+  String remoteForumDefaultAddress(String host) {
+    return 'Default: $host';
+  }
 
   @override
   String get remoteRestoreDefault => 'Restore default';
@@ -20470,7 +22175,9 @@ class L10nEn extends L10n {
   String get remoteForumBodyRequired => 'Write something before sending';
 
   @override
-  String get remoteForumReplyCaption => 'Reply to @{username} · {title}';
+  String remoteForumReplyCaption(String username, String title) {
+    return 'Reply to @$username · $title';
+  }
 
   @override
   String get remoteForumNewTopic => 'New topic';
@@ -20512,8 +22219,15 @@ class L10nEn extends L10n {
   String get remoteForum => 'Forum';
 
   @override
-  String get remoteForumNotificationsUnread =>
-      '{count, plural, =1{Notifications, 1 unread} other{Notifications, {count} unread}}';
+  String remoteForumNotificationsUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Notifications, $count unread',
+      one: 'Notifications, 1 unread',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteForumSearch => 'Search';
@@ -20540,57 +22254,101 @@ class L10nEn extends L10n {
   String get remoteForumSomeone => 'Someone';
 
   @override
-  String get remoteForumNotificationMention => '{who} mentioned you';
+  String remoteForumNotificationMention(String who) {
+    return '$who mentioned you';
+  }
 
   @override
-  String get remoteForumNotificationGroupMention => '{who} mentioned your group';
+  String remoteForumNotificationGroupMention(String who) {
+    return '$who mentioned your group';
+  }
 
   @override
-  String get remoteForumNotificationReply => '{who} replied to you';
+  String remoteForumNotificationReply(String who) {
+    return '$who replied to you';
+  }
 
   @override
-  String get remoteForumNotificationQuote => '{who} quoted you';
+  String remoteForumNotificationQuote(String who) {
+    return '$who quoted you';
+  }
 
   @override
-  String get remoteForumNotificationEdit => '{who} edited your post';
+  String remoteForumNotificationEdit(String who) {
+    return '$who edited your post';
+  }
 
   @override
-  String get remoteForumNotificationLikes =>
-      '{count, plural, =1{{who} liked your post} other{{who} and others ({count} people) liked your post}}';
+  String remoteForumNotificationLikes(String who, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who and others ($count people) liked your post',
+      one: '$who liked your post',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumNotificationLike => '{who} liked your post';
+  String remoteForumNotificationLike(String who) {
+    return '$who liked your post';
+  }
 
   @override
-  String get remoteForumNotificationLikedPosts =>
-      '{count, plural, =1{{who} liked 1 of your posts} other{{who} liked {count} of your posts}}';
+  String remoteForumNotificationLikedPosts(String who, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$who liked $count of your posts',
+      one: '$who liked 1 of your posts',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumNotificationReaction => '{who} reacted to your post';
+  String remoteForumNotificationReaction(String who) {
+    return '$who reacted to your post';
+  }
 
   @override
-  String get remoteForumNotificationMessage => '{who} sent you a private message';
+  String remoteForumNotificationMessage(String who) {
+    return '$who sent you a private message';
+  }
 
   @override
-  String get remoteForumNotificationMessageInvite => '{who} invited you to a private message';
+  String remoteForumNotificationMessageInvite(String who) {
+    return '$who invited you to a private message';
+  }
 
   @override
-  String get remoteForumNotificationTopicInvite => '{who} invited you to a topic';
+  String remoteForumNotificationTopicInvite(String who) {
+    return '$who invited you to a topic';
+  }
 
   @override
-  String get remoteForumNotificationNewReply => '{who} posted a new reply';
+  String remoteForumNotificationNewReply(String who) {
+    return '$who posted a new reply';
+  }
 
   @override
-  String get remoteForumNotificationNewTopic => '{who} posted a new topic';
+  String remoteForumNotificationNewTopic(String who) {
+    return '$who posted a new topic';
+  }
 
   @override
-  String get remoteForumNotificationLink => '{who} linked to your post';
+  String remoteForumNotificationLink(String who) {
+    return '$who linked to your post';
+  }
 
   @override
-  String get remoteForumNotificationBadge => 'Earned the “{badge}” badge';
+  String remoteForumNotificationBadge(String badge) {
+    return 'Earned the “$badge” badge';
+  }
 
   @override
-  String get remoteForumNotificationMoved => '{who} moved your post';
+  String remoteForumNotificationMoved(String who) {
+    return '$who moved your post';
+  }
 
   @override
   String get remoteForumBookmarkReminder => 'Bookmark reminder';
@@ -20629,7 +22387,9 @@ class L10nEn extends L10n {
   String get remoteForumErrSearch => 'Couldn’t search';
 
   @override
-  String get remoteForumNoSearchResults => 'No results for “{term}”';
+  String remoteForumNoSearchResults(String term) {
+    return 'No results for “$term”';
+  }
 
   @override
   String get remoteForumBookmarkRemoved => 'Bookmark removed';
@@ -20653,7 +22413,9 @@ class L10nEn extends L10n {
   String get remoteForumSignInToReply => 'Sign in to reply';
 
   @override
-  String get remoteForumReplyTo => 'Reply to @{username}';
+  String remoteForumReplyTo(String username) {
+    return 'Reply to @$username';
+  }
 
   @override
   String get remoteForumPostDeleted => 'Post deleted';
@@ -20722,25 +22484,42 @@ class L10nEn extends L10n {
   String get remoteForumJustNow => 'Just now';
 
   @override
-  String get remoteForumMinutesAgo => '{count, plural, =1{1 min ago} other{{count} min ago}}';
+  String remoteForumMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min ago', one: '1 min ago');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumHoursAgo => '{count, plural, =1{1 h ago} other{{count} h ago}}';
+  String remoteForumHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count h ago', one: '1 h ago');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumDaysAgo => '{count, plural, =1{1 day ago} other{{count} days ago}}';
+  String remoteForumDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days ago', one: '1 day ago');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumReplyCount => '{count, plural, =1{1 reply} other{{count} replies}}';
+  String remoteForumReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count replies', one: '1 reply');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumNewReplyCount => '{count, plural, =1{1 new reply} other{{count} new replies}}';
+  String remoteForumNewReplyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count new replies', one: '1 new reply');
+    return '$_temp0';
+  }
 
   @override
   String get remoteForumNew => 'New';
 
   @override
-  String get remoteForumErrorRetry => '{error} · Retry';
+  String remoteForumErrorRetry(String error) {
+    return '$error · Retry';
+  }
 
   @override
   String get remoteForumNoMore => 'No more';
@@ -20749,8 +22528,9 @@ class L10nEn extends L10n {
   String get remoteHostKeyTrustTitle => 'Trust this host?';
 
   @override
-  String get remoteHostKeyFirstConnection =>
-      'First time connecting to “{name}” ({address}). Verify the fingerprint to confirm it’s your host.';
+  String remoteHostKeyFirstConnection(String name, String address) {
+    return 'First time connecting to “$name” ($address). Verify the fingerprint to confirm it’s your host.';
+  }
 
   @override
   String get remoteHostKeyTrustConnect => 'Trust and connect';
@@ -20759,12 +22539,14 @@ class L10nEn extends L10n {
   String get remoteHostKeyChangedTitle => 'Identity fingerprint changed';
 
   @override
-  String get remoteRelayKeyChangedBody =>
-      'The identity key for “{name}” has changed.\n\nContinue only if you reinstalled its remote plugin—otherwise someone may be impersonating this host.';
+  String remoteRelayKeyChangedBody(String name) {
+    return 'The identity key for “$name” has changed.\n\nContinue only if you reinstalled its remote plugin—otherwise someone may be impersonating this host.';
+  }
 
   @override
-  String get remoteRelayKeyFirstBody =>
-      'First connection to “{name}”. Make sure the fingerprint matches the host’s remote plugin before continuing.';
+  String remoteRelayKeyFirstBody(String name) {
+    return 'First connection to “$name”. Make sure the fingerprint matches the host’s remote plugin before continuing.';
+  }
 
   @override
   String get remoteHostKeyChangeWarning => 'KH Go will refuse to connect if the fingerprint changes.';
@@ -20776,7 +22558,9 @@ class L10nEn extends L10n {
   String get remoteHostKeyReading => 'Reading host fingerprint…';
 
   @override
-  String get remoteHostSwitcherSemantics => 'Current host: {name}, {status}. Switch host';
+  String remoteHostSwitcherSemantics(String name, String status) {
+    return 'Current host: $name, $status. Switch host';
+  }
 
   @override
   String get remoteSwitchHost => 'Switch host';
@@ -20788,7 +22572,9 @@ class L10nEn extends L10n {
   String get remoteRemoteLabel => 'Remote';
 
   @override
-  String get remoteRemotePlatform => 'Remote · {platform}';
+  String remoteRemotePlatform(String platform) {
+    return 'Remote · $platform';
+  }
 
   @override
   String get remoteRelaySwitchWarning =>
@@ -20844,7 +22630,9 @@ class L10nEn extends L10n {
   String get remoteSshDirect => 'No third-party server';
 
   @override
-  String get remoteActiveHost => 'Using “{name}”';
+  String remoteActiveHost(String name) {
+    return 'Using “$name”';
+  }
 
   @override
   String get remoteSwitchToPhone => 'Use this phone';
@@ -20862,7 +22650,9 @@ class L10nEn extends L10n {
   String get remoteReconnectingEllipsis => 'Reconnecting…';
 
   @override
-  String get remoteReconnectReason => 'Reconnecting · {reason}';
+  String remoteReconnectReason(String reason) {
+    return 'Reconnecting · $reason';
+  }
 
   @override
   String get remoteConnectedEncrypted => 'Connected · End-to-end encrypted';
@@ -20882,7 +22672,9 @@ class L10nEn extends L10n {
   String get remotePathRelay => 'Relay';
 
   @override
-  String get remoteConnectedSsh => 'Connected · SSH {address}';
+  String remoteConnectedSsh(String address) {
+    return 'Connected · SSH $address';
+  }
 
   @override
   String get remoteErrRefreshHosts => 'Couldn’t refresh host list';
@@ -20966,14 +22758,18 @@ class L10nEn extends L10n {
   String get remoteReset => 'Reset';
 
   @override
-  String get remoteDeleteHostTitle => 'Delete “{name}”?';
+  String remoteDeleteHostTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
   String get remoteDeleteHostBody =>
       'Deletes this host’s settings, saved password, and private key from this phone. KH Go and chats on the host stay intact.';
 
   @override
-  String get remoteErrReadKey => 'Couldn’t read: {error}';
+  String remoteErrReadKey(String error) {
+    return 'Couldn’t read: $error';
+  }
 
   @override
   String get remoteErrPublicKeyFile => 'This isn’t a private key. Choose the file without .pub (such as id_ed25519).';
@@ -21098,13 +22894,17 @@ class L10nEn extends L10n {
   String get remoteHostedExpiresTomorrow => 'Expires tomorrow';
 
   @override
-  String get remoteHostedExpiresOn => 'Expires {date}';
+  String remoteHostedExpiresOn(String date) {
+    return 'Expires $date';
+  }
 
   @override
   String get remoteHostedDeleteTitle => 'Delete this link?';
 
   @override
-  String get remoteHostedDeleteBody => 'The link for “{title}” will stop working immediately';
+  String remoteHostedDeleteBody(String title) {
+    return 'The link for “$title” will stop working immediately';
+  }
 
   @override
   String get remoteHostedLinkDeleted => 'Link deleted';
@@ -21170,7 +22970,9 @@ class L10nEn extends L10n {
   String get remoteDirectoryNewFolder => 'New folder';
 
   @override
-  String get remoteDirectoryParentCaption => 'In “{name}”';
+  String remoteDirectoryParentCaption(String name) {
+    return 'In “$name”';
+  }
 
   @override
   String get remoteDirectoryFolderName => 'Folder name';
@@ -21188,8 +22990,15 @@ class L10nEn extends L10n {
   String get remoteDirectoryHideHidden => 'Hide hidden folders';
 
   @override
-  String get remoteDirectoryShowHidden =>
-      '{count, plural, =1{Show 1 hidden folder} other{Show {count} hidden folders}}';
+  String remoteDirectoryShowHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count hidden folders',
+      one: 'Show 1 hidden folder',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get remoteDirectoryTruncated => 'Too many folders. Only the first ones are listed.';
@@ -21198,7 +23007,9 @@ class L10nEn extends L10n {
   String get remoteWorkspaceAdd => 'Add workspace';
 
   @override
-  String get remoteWorkspaceAdded => 'Added “{name}”';
+  String remoteWorkspaceAdded(String name) {
+    return 'Added “$name”';
+  }
 
   @override
   String get remoteWorkspaceErrAdd => 'Couldn’t add workspace';
@@ -21207,13 +23018,18 @@ class L10nEn extends L10n {
   String get remoteWorkspaceNoChats => 'No chats';
 
   @override
-  String get remoteWorkspaceChatCount => '{count, plural, =1{1 chat} other{{count} chats}}';
+  String remoteWorkspaceChatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count chats', one: '1 chat');
+    return '$_temp0';
+  }
 
   @override
   String get remoteWorkspaceErrRename => 'Couldn’t rename';
 
   @override
-  String get remoteWorkspaceRemoved => 'Removed “{name}”';
+  String remoteWorkspaceRemoved(String name) {
+    return 'Removed “$name”';
+  }
 
   @override
   String get remoteWorkspaceErrRemove => 'Couldn’t remove workspace';
@@ -21228,7 +23044,9 @@ class L10nEn extends L10n {
   String get remoteWorkspaceNameRequired => 'Give it a name';
 
   @override
-  String get remoteWorkspaceRemoveTitle => 'Remove “{name}”?';
+  String remoteWorkspaceRemoveTitle(String name) {
+    return 'Remove “$name”?';
+  }
 
   @override
   String get remoteWorkspaceRemoveBody => 'Folder and chats stay';
@@ -21261,7 +23079,9 @@ class L10nEn extends L10n {
   String get remoteWorkspaceGroupName => 'Group name';
 
   @override
-  String get remoteDirectoryPhonePath => 'Phone storage/{path}';
+  String remoteDirectoryPhonePath(String path) {
+    return 'Phone storage/$path';
+  }
 
   @override
   String get remoteDirectoryInvalidName => 'Name can’t contain “/”';
@@ -21294,7 +23114,9 @@ class L10nEn extends L10n {
   String get remoteWorkspaceAllChats => 'All chats';
 
   @override
-  String get remoteWorkspaceSwitcherSemantics => 'Workspace: {name}. Switch workspace';
+  String remoteWorkspaceSwitcherSemantics(String name) {
+    return 'Workspace: $name. Switch workspace';
+  }
 
   @override
   String get remoteWorkspaceManage => 'Manage workspaces';
@@ -21309,51 +23131,120 @@ class L10nEn extends L10n {
   String get remoteWorkspaceEmptyHint => 'Add the folders you use most';
 
   @override
-  String get remoteWorkspaceCount => '{count, plural, =1{1 workspace} other{{count} workspaces}}';
+  String remoteWorkspaceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count workspaces', one: '1 workspace');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteDirectoryConfirmFolder => '{action} “{name}”';
+  String remoteDirectoryConfirmFolder(String action, String name) {
+    return '$action “$name”';
+  }
 
   @override
-  String get remoteHostKeyMismatchDetail =>
-      'If the host was reinstalled or replaced, reset its fingerprint in host settings.\nSaved: {saved}\nReceived: {received} ({type})';
+  String remoteHostKeyMismatchDetail(String saved, String received, String type) {
+    return 'If the host was reinstalled or replaced, reset its fingerprint in host settings.\nSaved: $saved\nReceived: $received ($type)';
+  }
 
   @override
-  String get remoteForumCompactReplies => '{count, plural, =1{{label} reply} other{{label} replies}}';
+  String remoteForumCompactReplies(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$label replies', one: '$label reply');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumCompactViews => '{count, plural, =1{{label} view} other{{label} views}}';
+  String remoteForumCompactViews(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$label views', one: '$label view');
+    return '$_temp0';
+  }
 
   @override
-  String get remoteForumYearDate =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {day}, {year}';
+  String remoteForumYearDate(int year, String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $day, $year';
+  }
 
   @override
-  String get remoteHostedMonthDate =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {day}';
+  String remoteHostedMonthDate(String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $day';
+  }
 
   @override
-  String get remoteHostedYearDate =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {day}, {year}';
+  String remoteHostedYearDate(int year, String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $day, $year';
+  }
 
   @override
-  String get remoteForumTenThousands => '{value} × 10,000';
+  String remoteForumTenThousands(String value) {
+    return '$value × 10,000';
+  }
 
   @override
   String get remoteForumSemanticsSeparator => ', ';
 
   @override
-  String get remoteHostKeyVerifyCommand =>
-      'Run {command} on the host to verify this fingerprint. KH Go will block connections if it ever changes.';
+  String remoteHostKeyVerifyCommand(String command) {
+    return 'Run $command on the host to verify this fingerprint. KH Go will block connections if it ever changes.';
+  }
 
   @override
-  String get remoteSshInstallCommand => 'KH Go not installed? Run {command} on the host.';
+  String remoteSshInstallCommand(String command) {
+    return 'KH Go not installed? Run $command on the host.';
+  }
 
   @override
-  String get remoteQuotedHostName => '“{name}”';
+  String remoteQuotedHostName(String name) {
+    return '“$name”';
+  }
 
   @override
-  String get remoteErrorDetail => '{message} ({detail})';
+  String remoteErrorDetail(String message, String detail) {
+    return '$message ($detail)';
+  }
 
   @override
   String get remotePathLan => 'LAN';
@@ -21384,7 +23275,9 @@ class L10nEn extends L10n {
   String get remoteNetworkUnknownPath => 'Not confirmed';
 
   @override
-  String get remoteNetworkMilliseconds => '{value} ms';
+  String remoteNetworkMilliseconds(int value) {
+    return '$value ms';
+  }
 
   @override
   String get remoteNetworkMeasure => 'Refresh network / measure latency';
@@ -21954,7 +23847,9 @@ class L10nEn extends L10n {
   String get remotePairCodeTitle => 'Enter this 8-digit code on the computer';
 
   @override
-  String get remotePairCodeSemantics => 'Verification code {digits}';
+  String remotePairCodeSemantics(String digits) {
+    return 'Verification code $digits';
+  }
 
   @override
   String get remotePairCodeHint =>
@@ -21964,7 +23859,9 @@ class L10nEn extends L10n {
   String get remotePairOneAttempt => 'One shot only: a wrong code voids this pairing, and you’ll need a new QR code.';
 
   @override
-  String get remotePairWaiting => 'Waiting for the computer · {countdown} left';
+  String remotePairWaiting(String countdown) {
+    return 'Waiting for the computer · $countdown left';
+  }
 
   @override
   String get remotePairApproved => 'The computer confirmed. Finishing…';
@@ -21973,14 +23870,17 @@ class L10nEn extends L10n {
   String get remotePairCodeExpired => 'The code expired. Show a new pairing code on the computer.';
 
   @override
-  String get remotePairConnecting => 'Paired. Connecting to {name}…';
+  String remotePairConnecting(String name) {
+    return 'Paired. Connecting to $name…';
+  }
 
   @override
   String get remotePairFailedTitle => 'Couldn’t pair';
 
   @override
-  String get remotePairOtherServerBody =>
-      'This QR code is from {server}, not your current Remote server.\n\nSwitch and continue? Both sign-ins stay saved.';
+  String remotePairOtherServerBody(String server) {
+    return 'This QR code is from $server, not your current Remote server.\n\nSwitch and continue? Both sign-ins stay saved.';
+  }
 
   @override
   String get remotePairSwitchServer => 'Switch server and continue';
@@ -22024,7 +23924,9 @@ class L10nEn extends L10n {
   String get remotePairErrFailed => 'Pairing didn’t finish. Scan again.';
 
   @override
-  String get remotePairSwitchFailedTitle => 'Paired with {name}';
+  String remotePairSwitchFailedTitle(String name) {
+    return 'Paired with $name';
+  }
 
   @override
   String get remotePairSwitchFailedBody => 'Couldn’t switch to it yet. Retry or select it under “Remote hosts”.';
@@ -22130,14 +24032,19 @@ class L10nEn extends L10n {
   String get riskAllowForChatAction => 'Allow all';
 
   @override
-  String get riskAllowForRoomTitle => 'Allow {name} in this room?';
+  String riskAllowForRoomTitle(String name) {
+    return 'Allow $name in this room?';
+  }
 
   @override
-  String get riskAllowForRoomBody =>
-      '{name} will run commands and edits in this room without asking. You can change it back anytime in member permissions.';
+  String riskAllowForRoomBody(String name) {
+    return '$name will run commands and edits in this room without asking. You can change it back anytime in member permissions.';
+  }
 
   @override
-  String get riskAllowForRoomAction => 'Allow {name}';
+  String riskAllowForRoomAction(String name) {
+    return 'Allow $name';
+  }
 
   @override
   String get riskPetOverlayTitle => 'Show over other apps?';
@@ -22159,10 +24066,14 @@ class L10nEn extends L10n {
   String get askAiHelpSubtitle => 'Ask AI about anything here';
 
   @override
-  String get askAiAboutApp => 'About the KH Go app: {question}';
+  String askAiAboutApp(String question) {
+    return 'About the KH Go app: $question';
+  }
 
   @override
-  String get askAiWithGuide => 'About the KH Go app: {question}\nPlease answer from the attached guide.';
+  String askAiWithGuide(String question) {
+    return 'About the KH Go app: $question\nPlease answer from the attached guide.';
+  }
 
   @override
   String get askAiNoGuide => 'This host doesn’t have the KH Go guide, so answers may be off';
@@ -22905,29 +24816,39 @@ class L10nEn extends L10n {
       'Restore outcome unknown (won’t auto-retry). Reconnect to the target host to check, or verify there directly.';
 
   @override
-  String get backupPartial =>
-      'The host created a chat (ID: {id}), but its history may be incomplete. Check it before importing again.';
+  String backupPartial(String id) {
+    return 'The host created a chat (ID: $id), but its history may be incomplete. Check it before importing again.';
+  }
 
   @override
-  String get backupFailed => 'Failed ({code}). Check your connection or storage and try again.';
+  String backupFailed(String code) {
+    return 'Failed ($code). Check your connection or storage and try again.';
+  }
 
   @override
-  String get backupSaved => 'Saved {count} backups.';
+  String backupSaved(int count) {
+    return 'Saved $count backups.';
+  }
 
   @override
-  String get backupSavedCloseFailed =>
-      'Saved {count} backups. The source export session didn’t close cleanly and will release on disconnect or idle.';
+  String backupSavedCloseFailed(int count) {
+    return 'Saved $count backups. The source export session didn’t close cleanly and will release on disconnect or idle.';
+  }
 
   @override
-  String get backupRestoreConfirm =>
-      'Restore “{title}” into “{workspace}”? Creates a new chat without overwriting existing history.';
+  String backupRestoreConfirm(String title, String workspace) {
+    return 'Restore “$title” into “$workspace”? Creates a new chat without overwriting existing history.';
+  }
 
   @override
-  String get backupRestored => 'Restored. New conversation: {id}';
+  String backupRestored(String id) {
+    return 'Restored. New conversation: $id';
+  }
 
   @override
-  String get backupRestoredDetached =>
-      'Restored, but not linked to the workspace (ID: {id}). Find it on the target host—don’t import again.';
+  String backupRestoredDetached(String id) {
+    return 'Restored, but not linked to the workspace (ID: $id). Find it on the target host—don’t import again.';
+  }
 
   @override
   String get backupOriginalDevice => 'Reconnect with the original Remote device identity to check the result.';
@@ -22997,11 +24918,20 @@ class L10nEn extends L10n {
       'Permanent deletion is unavailable. Reconnect or update the host (nothing was archived).';
 
   @override
-  String get shellDeleteChatConfirmation => 'Permanently delete “{title}”?';
+  String shellDeleteChatConfirmation(String title) {
+    return 'Permanently delete “$title”?';
+  }
 
   @override
-  String get shellDeleteChatsConfirmation =>
-      '{count, plural, =1{Permanently delete 1 chat?} other{Permanently delete {count} chats?}}';
+  String shellDeleteChatsConfirmation(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Permanently delete $count chats?',
+      one: 'Permanently delete 1 chat?',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellDeleteWarning =>
@@ -23014,12 +24944,27 @@ class L10nEn extends L10n {
   String get shellDeletingChats => 'Deleting chats…';
 
   @override
-  String get shellChatsDeleted =>
-      '{count, plural, =1{Permanently deleted 1 chat} other{Permanently deleted {count} chats}}';
+  String shellChatsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Permanently deleted $count chats',
+      one: 'Permanently deleted 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellDeletePartial =>
-      '{deleted, plural, =1{Deleted 1 chat} other{Deleted {deleted} chats}}; {failed, plural, =1{1 failed} other{{failed} failed}}';
+  String shellDeletePartial(int deleted, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      deleted,
+      locale: localeName,
+      other: 'Deleted $deleted chats',
+      one: 'Deleted 1 chat',
+    );
+    String _temp1 = intl.Intl.pluralLogic(failed, locale: localeName, other: '$failed failed', one: '1 failed');
+    return '$_temp0; $_temp1';
+  }
 
   @override
   String get shellDeleteRunning => 'Stop running work first (including active and scheduled tasks).';
@@ -23064,10 +25009,14 @@ class L10nEn extends L10n {
   String get setupCapsulePreparing => 'Preparing runtime';
 
   @override
-  String get setupCapsuleProgress => 'Runtime {percent}%';
+  String setupCapsuleProgress(int percent) {
+    return 'Runtime $percent%';
+  }
 
   @override
-  String get setupCapsuleProgressSemantics => 'Preparing the runtime, {percent}% done';
+  String setupCapsuleProgressSemantics(int percent) {
+    return 'Preparing the runtime, $percent% done';
+  }
 
   @override
   String get setupCapsuleReady => 'Runtime ready';
@@ -23148,7 +25097,9 @@ class L10nEn extends L10n {
   String get shellOtherProviders => 'Other providers';
 
   @override
-  String get shellOnboardingStep => 'Step {step} of {steps}';
+  String shellOnboardingStep(int step, int steps) {
+    return 'Step $step of $steps';
+  }
 
   @override
   String get shellRuntimeUpdating => 'Updating runtime';
@@ -23190,10 +25141,26 @@ class L10nEn extends L10n {
   String get shellRuntimeAlmostDone => 'Almost done';
 
   @override
-  String get shellRuntimeSecondsRemaining => '{count, plural, =1{About 1 second} other{About {count} seconds}}';
+  String shellRuntimeSecondsRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'About $count seconds',
+      one: 'About 1 second',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellRuntimeMinutesRemaining => '{count, plural, =1{About 1 minute} other{About {count} minutes}}';
+  String shellRuntimeMinutesRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'About $count minutes',
+      one: 'About 1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellEngineLogs => 'Engine logs';
@@ -23221,7 +25188,9 @@ class L10nEn extends L10n {
   String get shellOfficialWebsite => 'Official website';
 
   @override
-  String get shellOfficialAuthorSection => 'Author profiles · {author}';
+  String shellOfficialAuthorSection(String author) {
+    return 'Author profiles · $author';
+  }
 
   @override
   String get shellOfficialChannelsContinue => 'I understand, continue';
@@ -23283,10 +25252,14 @@ class L10nEn extends L10n {
   String get shellUndo => 'Undo';
 
   @override
-  String get shellFolderDeleted => 'Deleted “{name}”';
+  String shellFolderDeleted(String name) {
+    return 'Deleted “$name”';
+  }
 
   @override
-  String get shellMovedToFolder => 'Moved to “{name}”';
+  String shellMovedToFolder(String name) {
+    return 'Moved to “$name”';
+  }
 
   @override
   String get shellMovedOutOfFolder => 'Moved out of folder';
@@ -23298,23 +25271,56 @@ class L10nEn extends L10n {
   String get shellPinFailed => 'Couldn’t pin. Try again later.';
 
   @override
-  String get shellChatsUnpinned => '{count, plural, =1{Unpinned 1 chat} other{Unpinned {count} chats}}';
+  String shellChatsUnpinned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unpinned $count chats',
+      one: 'Unpinned 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellChatsPinned => '{count, plural, =1{Pinned 1 chat} other{Pinned {count} chats}}';
+  String shellChatsPinned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pinned $count chats',
+      one: 'Pinned 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellArchiveFailed => 'Couldn’t archive. Try again later.';
 
   @override
-  String get shellChatsStoppedArchived =>
-      '{count, plural, =1{Stopped and archived 1 chat} other{Stopped and archived {count} chats}}';
+  String shellChatsStoppedArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stopped and archived $count chats',
+      one: 'Stopped and archived 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellChatsArchived => '{count, plural, =1{Archived 1 chat} other{Archived {count} chats}}';
+  String shellChatsArchived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Archived $count chats',
+      one: 'Archived 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellFilterLabel => 'Filter: {label}';
+  String shellFilterLabel(String label) {
+    return 'Filter: $label';
+  }
 
   @override
   String get shellFolders => 'Folders';
@@ -23332,11 +25338,20 @@ class L10nEn extends L10n {
   String get shellNoChatsYet => 'No chats yet';
 
   @override
-  String get shellFolderLabel => 'Folder “{name}”';
+  String shellFolderLabel(String name) {
+    return 'Folder “$name”';
+  }
 
   @override
-  String get shellFolderChatCount =>
-      '{count, plural, =1{Folder “{name}”, 1 chat} other{Folder “{name}”, {count} chats}}';
+  String shellFolderChatCount(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Folder “$name”, $count chats',
+      one: 'Folder “$name”, 1 chat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellSort => 'Sort';
@@ -23366,7 +25381,9 @@ class L10nEn extends L10n {
   String get shellFolderMark => 'Mark';
 
   @override
-  String get shellFolderColor => 'Color {number}';
+  String shellFolderColor(int number) {
+    return 'Color $number';
+  }
 
   @override
   String get shellMoveToFolder => 'Move to folder';
@@ -23384,7 +25401,10 @@ class L10nEn extends L10n {
   String get shellSelectChats => 'Select chats';
 
   @override
-  String get shellSelectedCount => '{count, plural, =1{1 selected} other{{count} selected}}';
+  String shellSelectedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count selected', one: '1 selected');
+    return '$_temp0';
+  }
 
   @override
   String get shellDeselectAll => 'Deselect all';
@@ -23411,7 +25431,9 @@ class L10nEn extends L10n {
   String get shellEngineNotRunning => 'Engine isn’t running';
 
   @override
-  String get shellHostNotConnected => 'Not connected to “{name}” yet';
+  String shellHostNotConnected(String name) {
+    return 'Not connected to “$name” yet';
+  }
 
   @override
   String get shellSearchAfterConnecting => 'Connect to search';
@@ -23420,7 +25442,9 @@ class L10nEn extends L10n {
   String get shellChatsLoadFailed => 'Couldn’t load chats';
 
   @override
-  String get shellSearchHostChats => 'Search chats on “{name}”';
+  String shellSearchHostChats(String name) {
+    return 'Search chats on “$name”';
+  }
 
   @override
   String get shellSearchTitlesHint => 'Search titles, including archived chats';
@@ -23471,10 +25495,14 @@ class L10nEn extends L10n {
   String get shellRenameFailed => 'Couldn’t rename. Try again later.';
 
   @override
-  String get shellChatStoppedArchived => 'Stopped and archived “{title}”';
+  String shellChatStoppedArchived(String title) {
+    return 'Stopped and archived “$title”';
+  }
 
   @override
-  String get shellChatArchived => 'Archived “{title}”';
+  String shellChatArchived(String title) {
+    return 'Archived “$title”';
+  }
 
   @override
   String get shellRenameChat => 'Rename chat';
@@ -23483,7 +25511,10 @@ class L10nEn extends L10n {
   String get shellChatTitle => 'Chat title';
 
   @override
-  String get shellUnreadCount => '{count, plural, =1{1 unread} other{{count} unread}}';
+  String shellUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count unread', one: '1 unread');
+    return '$_temp0';
+  }
 
   @override
   String get shellLoadingChats => 'Loading chats';
@@ -23510,22 +25541,30 @@ class L10nEn extends L10n {
   String get shellEngineStatusHint => 'View status in “Engine”';
 
   @override
-  String get shellHostUnreachable => 'Can’t reach “{name}”';
+  String shellHostUnreachable(String name) {
+    return 'Can’t reach “$name”';
+  }
 
   @override
-  String get shellHostReconnecting => 'Reconnecting to “{name}”…';
+  String shellHostReconnecting(String name) {
+    return 'Reconnecting to “$name”…';
+  }
 
   @override
   String get shellRetryNow => 'Retry now';
 
   @override
-  String get shellHostConnecting => 'Connecting to “{name}”…';
+  String shellHostConnecting(String name) {
+    return 'Connecting to “$name”…';
+  }
 
   @override
   String get shellHostChatsAfterConnecting => 'This host’s chats appear once connected';
 
   @override
-  String get shellCurrentHostLabel => 'Current host: {name}, {view}. Switch host';
+  String shellCurrentHostLabel(String name, String view) {
+    return 'Current host: $name, $view. Switch host';
+  }
 
   @override
   String get shellChatGone => 'This chat is gone';
@@ -23597,7 +25636,10 @@ class L10nEn extends L10n {
   String get shellAllHidden => 'All hidden';
 
   @override
-  String get shellSettingCount => '{count, plural, =1{1 item} other{{count} items}}';
+  String shellSettingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0';
+  }
 
   @override
   String get shellQuickActions => 'Quick actions';
@@ -23606,7 +25648,10 @@ class L10nEn extends L10n {
   String get shellSuggestionCards => 'Suggestion cards';
 
   @override
-  String get shellSuggestionCardCount => '{count, plural, =1{1 card} other{{count} cards}}';
+  String shellSuggestionCardCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count cards', one: '1 card');
+    return '$_temp0';
+  }
 
   @override
   String get shellDrawerGroups => 'Drawer groups';
@@ -23663,7 +25708,9 @@ class L10nEn extends L10n {
   String get shellConfigVersionTooLow => 'version starts at 1';
 
   @override
-  String get shellConfigVersionTooHigh => 'Update the app to use version {version}';
+  String shellConfigVersionTooHigh(int version) {
+    return 'Update the app to use version $version';
+  }
 
   @override
   String get shellConfigNotObject => 'Expected an object';
@@ -23690,24 +25737,50 @@ class L10nEn extends L10n {
   String get shellConfigDuplicateItem => 'Duplicate, ignored';
 
   @override
-  String get shellConfigMissing => 'Missing {key}';
+  String shellConfigMissing(String key) {
+    return 'Missing $key';
+  }
 
   @override
-  String get shellConfigTruncated =>
-      '{count, plural, =1{Exceeds 1 character, truncated} other{Exceeds {count} characters, truncated}}';
+  String shellConfigTruncated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exceeds $count characters, truncated',
+      one: 'Exceeds 1 character, truncated',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellConfigTooLong => '{count, plural, =1{Exceeds 1 character} other{Exceeds {count} characters}}';
+  String shellConfigTooLong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exceeds $count characters',
+      one: 'Exceeds 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellConfigTooMany =>
-      '{count, plural, =1{Up to 1 item, extras ignored} other{Up to {count} items, extras ignored}}';
+  String shellConfigTooMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count items, extras ignored',
+      one: 'Up to 1 item, extras ignored',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellConfigValueNoun => 'value';
 
   @override
-  String get shellConfigUnsupportedValue => 'Unsupported {noun} “{value}”';
+  String shellConfigUnsupportedValue(String noun, String value) {
+    return 'Unsupported $noun “$value”';
+  }
 
   @override
   String get shellConfigHeaderItem => 'Expected a button ID or object';
@@ -23755,7 +25828,9 @@ class L10nEn extends L10n {
   String get shellConfigReservedKey => 'Used by the system or keyboard';
 
   @override
-  String get shellConfigDuplicateShortcut => 'Duplicates {pointer}';
+  String shellConfigDuplicateShortcut(String pointer) {
+    return 'Duplicates $pointer';
+  }
 
   @override
   String get shellConfigSlotName => 'Invalid slot name format';
@@ -23785,7 +25860,9 @@ class L10nEn extends L10n {
   String get shellConfigNotTextFile => 'Not a text file';
 
   @override
-  String get shellJsonPosition => 'Line {line}, column {column}: {reason}';
+  String shellJsonPosition(int line, int column, String reason) {
+    return 'Line $line, column $column: $reason';
+  }
 
   @override
   String get shellJsonEmptyFile => 'File is empty';
@@ -23806,7 +25883,9 @@ class L10nEn extends L10n {
   String get shellJsonMissingValue => 'Missing a value here';
 
   @override
-  String get shellJsonUnknownContent => 'Unrecognized content “{value}”';
+  String shellJsonUnknownContent(String value) {
+    return 'Unrecognized content “$value”';
+  }
 
   @override
   String get shellJsonTooDeep => 'Nesting is too deep';
@@ -23827,7 +25906,9 @@ class L10nEn extends L10n {
   String get shellJsonMissingComma => 'Missing a comma here';
 
   @override
-  String get shellJsonUnexpectedContent => 'Unexpected “{value}” here';
+  String shellJsonUnexpectedContent(String value) {
+    return 'Unexpected “$value” here';
+  }
 
   @override
   String get shellJsonUnterminatedString => 'Unterminated string';
@@ -23845,11 +25926,14 @@ class L10nEn extends L10n {
   String get shellJsonBadNumber => 'Invalid number format';
 
   @override
-  String get shellSkillInstallPrompt => 'Install the KH Go interface skill {skill} on this host:';
+  String shellSkillInstallPrompt(String skill) {
+    return 'Install the KH Go interface skill $skill on this host:';
+  }
 
   @override
-  String get shellSkillInstallDirectory =>
-      '1. Create the target folder `\$KH_HOME/skills/{skill}/` if needed (or `~/.kh/skills/{skill}/` if KH_HOME isn’t set).';
+  String shellSkillInstallDirectory(String skill) {
+    return '1. Create the target folder `\$KH_HOME/skills/$skill/` if needed (or `~/.kh/skills/$skill/` if KH_HOME isn’t set).';
+  }
 
   @override
   String get shellSkillInstallFiles =>
@@ -23859,7 +25943,9 @@ class L10nEn extends L10n {
   String get shellSkillInstallConfirm => '4. Tell me when it’s installed.';
 
   @override
-  String get shellSkillInstallFile => 'File `{path}`:';
+  String shellSkillInstallFile(String path) {
+    return 'File `$path`:';
+  }
 
   @override
   String get shellFromUiJson => 'From ui.json';
@@ -23877,10 +25963,26 @@ class L10nEn extends L10n {
   String get shellConfigNotApplied => 'Not applied';
 
   @override
-  String get shellConfigDroppedCount => '{count, plural, =1{1 issue not applied} other{{count} issues not applied}}';
+  String shellConfigDroppedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count issues not applied',
+      one: '1 issue not applied',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get shellConfigAppliedCount => '{count, plural, =1{Applied 1 item} other{Applied {count} items}}';
+  String shellConfigAppliedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Applied $count items',
+      one: 'Applied 1 item',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get shellInterfaceConfig => 'UI config';
@@ -23910,21 +26012,37 @@ class L10nEn extends L10n {
   String get shellConfigAppliedHeading => 'Applied';
 
   @override
-  String get shellConfigValueOptions => 'Unsupported {noun} “{value}”, options: {options}';
+  String shellConfigValueOptions(String noun, String value, String options) {
+    return 'Unsupported $noun “$value”, options: $options';
+  }
 
   @override
   String get shellListSeparator => ', ';
 
   @override
-  String get shellSkillInstallCheck =>
-      '3. Run {command} after writing the files. If it runs, installation is complete (a message about ui.json not existing yet is normal).';
+  String shellSkillInstallCheck(String command) {
+    return '3. Run $command after writing the files. If it runs, installation is complete (a message about ui.json not existing yet is normal).';
+  }
 
   @override
   String get shellSemanticsSeparator => ', ';
 
   @override
-  String get shellChatsArchivedPartial =>
-      '{count, plural, =1{Archived 1 chat} other{Archived {count} chats}}; {failed, plural, =1{couldn’t archive 1 chat} other{couldn’t archive {failed} chats}}';
+  String shellChatsArchivedPartial(int count, int failed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Archived $count chats',
+      one: 'Archived 1 chat',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      failed,
+      locale: localeName,
+      other: 'couldn’t archive $failed chats',
+      one: 'couldn’t archive 1 chat',
+    );
+    return '$_temp0; $_temp1';
+  }
 
   @override
   String get shellPanelOverview => 'Info';
@@ -23945,13 +26063,21 @@ class L10nEn extends L10n {
   String get shellPanelNoPlugins => 'No plugin panels for this chat yet';
 
   @override
-  String get shellPanelTokensUsed => '{tokens} tokens used';
+  String shellPanelTokensUsed(String tokens) {
+    return '$tokens tokens used';
+  }
 
   @override
-  String get shellPanelMore => '{count, plural, =1{1 more} other{{count} more}}';
+  String shellPanelMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more', one: '1 more');
+    return '$_temp0';
+  }
 
   @override
-  String get shellPanelTodosLeft => '{count, plural, =1{1 more to-do} other{{count} more to-dos}}';
+  String shellPanelTodosLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more to-dos', one: '1 more to-do');
+    return '$_temp0';
+  }
 
   @override
   String get shellQuickPanel => 'Shortcuts';
@@ -24476,7 +26602,9 @@ class L10nEn extends L10n {
   String get voiceClonePreset => 'Preset voices';
 
   @override
-  String get voiceCloneReady => 'Uploaded · {detail}';
+  String voiceCloneReady(String detail) {
+    return 'Uploaded · $detail';
+  }
 
   @override
   String get voiceCloneRecording => 'Recording';
@@ -24485,7 +26613,9 @@ class L10nEn extends L10n {
   String get voiceCloneReplace => 'Replace';
 
   @override
-  String get voiceCloneSeconds => '{n} s';
+  String voiceCloneSeconds(int n) {
+    return '$n s';
+  }
 
   @override
   String get voiceCloneTooLarge => 'The recording is too large (7 MB at most). Trim it and try again.';
@@ -24531,7 +26661,9 @@ class L10nEn extends L10n {
   String get voiceOutputKeyHelper => 'Kept in this phone\'s secure storage';
 
   @override
-  String get voiceOutputKeyWhere => 'Get one at {site}; kept in this phone\'s secure storage';
+  String voiceOutputKeyWhere(String site) {
+    return 'Get one at $site; kept in this phone\'s secure storage';
+  }
 
   @override
   String get voiceOutputMale => 'male';
@@ -24574,7 +26706,9 @@ class L10nEn extends L10n {
   String get voiceOutputPreview => 'Preview';
 
   @override
-  String get voiceOutputPreviewFailed => 'Didn\'t work: {reason}';
+  String voiceOutputPreviewFailed(String reason) {
+    return 'Didn\'t work: $reason';
+  }
 
   @override
   String get voiceOutputPreviewing => 'Requesting…';
@@ -25700,75 +27834,153 @@ class L10nEn extends L10n {
   String get stateDefaultWorkspace => 'Default workspace';
 
   @override
-  String get stateDiagnosticsSaved => 'Saved to {where}';
+  String stateDiagnosticsSaved(String where) {
+    return 'Saved to $where';
+  }
 
   @override
   String get stateDownloadsPrefix => 'Downloads/';
 
   @override
-  String get stateSharePluginCount => '{count, plural, =1{1 plugin} other{{count} plugins}}';
+  String stateSharePluginCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count plugins', one: '1 plugin');
+    return '$_temp0';
+  }
 
   @override
-  String get stateShareSkillCount => '{count, plural, =1{1 skill} other{{count} skills}}';
+  String stateShareSkillCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count skills', one: '1 skill');
+    return '$_temp0';
+  }
 
   @override
-  String get stateShareSettingCount => '{count, plural, =1{1 settings group} other{{count} settings groups}}';
+  String stateShareSettingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count settings groups',
+      one: '1 settings group',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateAlertCompletedReply => 'Completed · {reply}';
+  String stateAlertCompletedReply(String reply) {
+    return 'Completed · $reply';
+  }
 
   @override
-  String get stateAlertErrorDetail => 'Error · {detail}';
+  String stateAlertErrorDetail(String detail) {
+    return 'Error · $detail';
+  }
 
   @override
-  String get stateAlertUseTool => 'Use tool {name}';
+  String stateAlertUseTool(String name) {
+    return 'Use tool $name';
+  }
 
   @override
-  String get stateAlertApprovalAction => 'Needs approval: {action}';
+  String stateAlertApprovalAction(String action) {
+    return 'Needs approval: $action';
+  }
 
   @override
-  String get stateAlertApprovalReason => 'Needs approval: {action} · {reason}';
+  String stateAlertApprovalReason(String action, String reason) {
+    return 'Needs approval: $action · $reason';
+  }
 
   @override
-  String get stateAlertQuestions =>
-      '{count, plural, =1{Question for you: {question} (1 total)} other{Question for you: {question} ({count} total)}}';
+  String stateAlertQuestions(String question, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Question for you: $question ($count total)',
+      one: 'Question for you: $question (1 total)',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateAlertQuestionText => 'Question for you: {question}';
+  String stateAlertQuestionText(String question) {
+    return 'Question for you: $question';
+  }
 
   @override
-  String get statePetChatsDone => '{count, plural, =1{1 chat finished} other{{count} chats finished}}';
+  String statePetChatsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats finished',
+      one: '1 chat finished',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statePetChatsFailed => '{count, plural, =1{1 chat failed} other{{count} chats failed}}';
+  String statePetChatsFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats failed',
+      one: '1 chat failed',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statePetChatsApproval => '{count, plural, =1{1 chat needs approval} other{{count} chats need approval}}';
+  String statePetChatsApproval(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats need approval',
+      one: '1 chat needs approval',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get statePetChatsQuestion =>
-      '{count, plural, =1{1 chat needs your answer} other{{count} chats need your answer}}';
+  String statePetChatsQuestion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chats need your answer',
+      one: '1 chat needs your answer',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateAttachmentEmpty => '“{name}” is empty';
+  String stateAttachmentEmpty(String name) {
+    return '“$name” is empty';
+  }
 
   @override
-  String get stateAttachmentImageLimit => 'Image “{name}” exceeds 20 MB';
+  String stateAttachmentImageLimit(String name) {
+    return 'Image “$name” exceeds 20 MB';
+  }
 
   @override
-  String get stateAttachmentFileLimit => 'File “{name}” exceeds 200 MB';
+  String stateAttachmentFileLimit(String name) {
+    return 'File “$name” exceeds 200 MB';
+  }
 
   @override
   String get stateAttachmentTotalLimit => 'Attachments exceed 400 MB in total';
 
   @override
-  String get stateBotFinished => '{name} finished working';
+  String stateBotFinished(String name) {
+    return '$name finished working';
+  }
 
   @override
-  String get stateBotQuestion => '{name} asks: {text}';
+  String stateBotQuestion(String name, String text) {
+    return '$name asks: $text';
+  }
 
   @override
-  String get stateBotApproval => '{name} needs approval: {text}';
+  String stateBotApproval(String name, String text) {
+    return '$name needs approval: $text';
+  }
 
   @override
   String get stateCommandPlanHint => '[off | request]';
@@ -25777,113 +27989,197 @@ class L10nEn extends L10n {
   String get stateCommandGoalHint => '[goal | clear | pause | resume]';
 
   @override
-  String get stateShareReadFailed => 'Couldn’t read “{name}”';
+  String stateShareReadFailed(String name) {
+    return 'Couldn’t read “$name”';
+  }
 
   @override
-  String get stateShareAttachmentLimit =>
-      '{count, plural, =1{Up to 1 attachment per message} other{Up to {count} attachments per message}}';
+  String stateShareAttachmentLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count attachments per message',
+      one: 'Up to 1 attachment per message',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateShareNamedFileTooLarge => '“{name}” is too large and wasn’t added';
+  String stateShareNamedFileTooLarge(String name) {
+    return '“$name” is too large and wasn’t added';
+  }
 
   @override
-  String get stateShareTextTruncated =>
-      '{count, plural, =1{Text is too long. Kept the first character.} other{Text is too long. Kept the first {count} characters.}}';
+  String stateShareTextTruncated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Text is too long. Kept the first $count characters.',
+      one: 'Text is too long. Kept the first character.',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateSettingsMinimum => 'Must be at least {bound}';
+  String stateSettingsMinimum(String bound) {
+    return 'Must be at least $bound';
+  }
 
   @override
-  String get stateSettingsMaximum => 'Must be at most {bound}';
+  String stateSettingsMaximum(String bound) {
+    return 'Must be at most $bound';
+  }
 
   @override
-  String get stateSettingsMultiple => 'Must be a multiple of {bound}';
+  String stateSettingsMultiple(String bound) {
+    return 'Must be a multiple of $bound';
+  }
 
   @override
-  String get stateSettingsMinLength => '{count, plural, =1{At least 1 character} other{At least {count} characters}}';
+  String stateSettingsMinLength(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count characters',
+      one: 'At least 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateSettingsMaxLength => '{count, plural, =1{At most 1 character} other{At most {count} characters}}';
+  String stateSettingsMaxLength(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At most $count characters',
+      one: 'At most 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get stateEngineHttpRejected => 'The engine rejected the request ({status})';
+  String stateEngineHttpRejected(int status) {
+    return 'The engine rejected the request ($status)';
+  }
 
   @override
-  String get stateGoalActionOffline => '{action}: Can’t reach the engine';
+  String stateGoalActionOffline(String action) {
+    return '$action: Can’t reach the engine';
+  }
 
   @override
-  String get stateHostRemoteLabel => '{name} · Remote';
+  String stateHostRemoteLabel(String name) {
+    return '$name · Remote';
+  }
 
   @override
-  String get stateMarketHttpError => 'Can’t open the plugin catalog (HTTP {status})';
+  String stateMarketHttpError(int status) {
+    return 'Can’t open the plugin catalog (HTTP $status)';
+  }
 
   @override
-  String get statePluginRuntimeIncompatible => 'This plugin doesn’t support the current KH Go version ({version}).';
+  String statePluginRuntimeIncompatible(String version) {
+    return 'This plugin doesn’t support the current KH Go version ($version).';
+  }
 
   @override
-  String get statePluginRequiredVersion => 'This plugin requires KH Go {wanted}. Current version: {current}.';
+  String statePluginRequiredVersion(String wanted, String current) {
+    return 'This plugin requires KH Go $wanted. Current version: $current.';
+  }
 
   @override
   String get statePluginRegistryUnreachable => 'Can’t reach the registry';
 
   @override
-  String get statePluginNamedRegistryUnreachable => 'Can’t reach the registry ({registry})';
+  String statePluginNamedRegistryUnreachable(String registry) {
+    return 'Can’t reach the registry ($registry)';
+  }
 
   @override
-  String get statePluginBuildsPending => 'Needs approval: {builds}';
+  String statePluginBuildsPending(String builds) {
+    return 'Needs approval: $builds';
+  }
 
   @override
-  String get statePluginRegistryProgress => 'Downloading from {registry} (registry {attempt}/{attempts})';
+  String statePluginRegistryProgress(String registry, int attempt, int attempts) {
+    return 'Downloading from $registry (registry $attempt/$attempts)';
+  }
 
   @override
-  String get stateProviderServiceUnavailable => 'Service unavailable ({status})';
+  String stateProviderServiceUnavailable(int status) {
+    return 'Service unavailable ($status)';
+  }
 
   @override
-  String get stateProviderServiceStatus => 'Service returned {status}';
+  String stateProviderServiceStatus(int status) {
+    return 'Service returned $status';
+  }
 
   @override
-  String get stateProviderKeySaveFailed => 'Provider saved, but the key wasn’t: {reason}';
+  String stateProviderKeySaveFailed(String reason) {
+    return 'Provider saved, but the key wasn’t: $reason';
+  }
 
   @override
-  String get stateSafeSuspectPlugins => '{what}, suspected plugins: {plugins}';
+  String stateSafeSuspectPlugins(String what, String plugins) {
+    return '$what, suspected plugins: $plugins';
+  }
 
   @override
-  String get stateSafePreflightFailed => '{what}, startup checks failed: {checks}';
+  String stateSafePreflightFailed(String what, String checks) {
+    return '$what, startup checks failed: $checks';
+  }
 
   @override
   String get stateListSeparator => ', ';
 
   @override
-  String get stateSafeRepairPrompt =>
-      'My KH Go has a problem in normal mode ({what}). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with kh-app-plugins trial, then tell me what changed.';
+  String stateSafeRepairPrompt(String what) {
+    return 'My KH Go has a problem in normal mode ($what). Follow the Safe mode instructions to find the cause. Fix the web configuration using reversible changes, verify startup with kh-app-plugins trial, then tell me what changed.';
+  }
 
   @override
-  String get stateScheduleCreatePrompt =>
-      'Create automation “{title}”: {rule}.\nCall schedule_create exactly once, using these arguments unchanged. Don’t run the task now.\n\n```json\n{args}\n```';
+  String stateScheduleCreatePrompt(String title, String rule, String args) {
+    return 'Create automation “$title”: $rule.\nCall schedule_create exactly once, using these arguments unchanged. Don’t run the task now.\n\n```json\n$args\n```';
+  }
 
   @override
-  String get stateActionReason => '{action}: {reason}';
+  String stateActionReason(String action, String reason) {
+    return '$action: $reason';
+  }
 
   @override
-  String get stateAlertPreviewRun => 'Run: {value}';
+  String stateAlertPreviewRun(String value) {
+    return 'Run: $value';
+  }
 
   @override
-  String get stateAlertPreviewWrite => 'Write: {value}';
+  String stateAlertPreviewWrite(String value) {
+    return 'Write: $value';
+  }
 
   @override
-  String get stateAlertPreviewEdit => 'Edit: {value}';
+  String stateAlertPreviewEdit(String value) {
+    return 'Edit: $value';
+  }
 
   @override
-  String get stateAlertPreviewOpen => 'Open: {value}';
+  String stateAlertPreviewOpen(String value) {
+    return 'Open: $value';
+  }
 
   @override
-  String get stateAlertPreviewUse => 'Use tool: {value}';
+  String stateAlertPreviewUse(String value) {
+    return 'Use tool: $value';
+  }
 
   @override
   String get stateUiWeb => 'Web';
 
   @override
-  String get statePluginRegistryProgressUnknown => 'Downloading from {registry} (registry {attempt})';
+  String statePluginRegistryProgressUnknown(String registry, int attempt) {
+    return 'Downloading from $registry (registry $attempt)';
+  }
 
   @override
   String get stateProviderTokenCountInvalid => 'Enter a number, like 128K';
@@ -30174,7 +32470,9 @@ class L10nEn extends L10n {
   String get updateTileDownloading => 'Downloading';
 
   @override
-  String get updateTileDownloadingPercent => 'Downloading {percent}%';
+  String updateTileDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
 
   @override
   String get updateTileVerifying => 'Verifying';
@@ -30186,10 +32484,14 @@ class L10nEn extends L10n {
   String get updateTileInstalling => 'Installing';
 
   @override
-  String get updateTileSkipped => 'Skipped {version}';
+  String updateTileSkipped(String version) {
+    return 'Skipped $version';
+  }
 
   @override
-  String get updateTileNewVersion => 'New: {version}';
+  String updateTileNewVersion(String version) {
+    return 'New: $version';
+  }
 
   @override
   String get updateTileUpToDate => 'Up to date';
@@ -30237,7 +32539,9 @@ class L10nEn extends L10n {
   String get updateFreeSpaceRetry => 'Free up space and try again.';
 
   @override
-  String get updateSpaceRequired => 'About {size} of free space needed. Free up space and try again.';
+  String updateSpaceRequired(String size) {
+    return 'About $size of free space needed. Free up space and try again.';
+  }
 
   @override
   String get updateSettingsOpenFailed => 'Couldn’t open system settings';
@@ -30305,13 +32609,19 @@ class L10nEn extends L10n {
   String get updateInstallIncompleteMessage => 'Try again, or download from the release page.';
 
   @override
-  String get updateBrowserOpenFailed => 'Couldn’t open your browser. Visit {host}{path} manually.';
+  String updateBrowserOpenFailed(String host, String path) {
+    return 'Couldn’t open your browser. Visit $host$path manually.';
+  }
 
   @override
-  String get updateUpToDateVersion => 'You’re up to date: {version}';
+  String updateUpToDateVersion(String version) {
+    return 'You’re up to date: $version';
+  }
 
   @override
-  String get updateCurrentVersion => 'Current {version}';
+  String updateCurrentVersion(String version) {
+    return 'Current $version';
+  }
 
   @override
   String get updateNewVersionFound => 'New version available';
@@ -30332,7 +32642,9 @@ class L10nEn extends L10n {
   String get updateDownloading => 'Downloading';
 
   @override
-  String get updateDownloadSource => 'Via {source}';
+  String updateDownloadSource(String source) {
+    return 'Via $source';
+  }
 
   @override
   String get updateDownloadInBackgroundNote => 'Download continues after you close this window';
@@ -30388,7 +32700,9 @@ class L10nEn extends L10n {
       'Copies the verified package to Downloads/KH-Go so you can re-sign and install it (e.g., with MT Manager).\n\nNote: self-signed builds won\'t match our official signature, so future in-app updates will always fail with a signature mismatch and need manual re-signing.\n\nIf the system just blocks installs (e.g., Xiaomi), try Shizuku or on-device ADB under “Installation route” first—no re-signing needed.';
 
   @override
-  String get updateExportApkDone => 'Saved to Downloads/{path}';
+  String updateExportApkDone(String path) {
+    return 'Saved to Downloads/$path';
+  }
 
   @override
   String get updateExportApkFailed => 'Couldn\'t save the package';
@@ -30412,13 +32726,17 @@ class L10nEn extends L10n {
   String get updateOpenPermissionSettings => 'Turn on';
 
   @override
-  String get updateNoAbiPackage => 'No {abi} package for this release yet. Check the release page.';
+  String updateNoAbiPackage(String abi) {
+    return 'No $abi package for this release yet. Check the release page.';
+  }
 
   @override
   String get updateNoPackage => 'No package for this release yet. Check the release page.';
 
   @override
-  String get updateDownloadingPercent => 'Downloading {percent}%';
+  String updateDownloadingPercent(int percent) {
+    return 'Downloading $percent%';
+  }
 
   @override
   String get updateDesktopInstallRestart => 'Install & restart';
@@ -30463,7 +32781,9 @@ class L10nEn extends L10n {
       'Sends anonymous feature stats (no chats, files, or accounts). When off, Android collects daily active counts only.';
 
   @override
-  String get viewArtifactSaved => 'Saved to {value}';
+  String viewArtifactSaved(String value) {
+    return 'Saved to $value';
+  }
 
   @override
   String get viewDownloadFolder => 'Downloads/';
@@ -30496,16 +32816,24 @@ class L10nEn extends L10n {
   String get viewArtifactEmpty => 'Empty file';
 
   @override
-  String get viewArtifactLines => 'Large file. Showing the first {count, plural, =1{1 line} other{{count} lines}}';
+  String viewArtifactLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '1 line');
+    return 'Large file. Showing the first $_temp0';
+  }
 
   @override
-  String get viewArtifactRows => 'Showing the first {count, plural, =1{1 row} other{{count} rows}}';
+  String viewArtifactRows(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count rows', one: '1 row');
+    return 'Showing the first $_temp0';
+  }
 
   @override
   String get viewArtifactColumns => 'Showing the first 200 columns';
 
   @override
-  String get viewArtifactWorksheet => 'Sheet {value}';
+  String viewArtifactWorksheet(int value) {
+    return 'Sheet $value';
+  }
 
   @override
   String get viewArtifactEmptySheet => 'Empty sheet';
@@ -30529,10 +32857,15 @@ class L10nEn extends L10n {
   String get viewArtifactPdfFailed => 'Can’t open this PDF. Try another app.';
 
   @override
-  String get viewArtifactPages => '{count, plural, =1{1 page} other{{count} pages}}';
+  String viewArtifactPages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count pages', one: '1 page');
+    return '$_temp0';
+  }
 
   @override
-  String get viewArtifactPage => 'Page {value}';
+  String viewArtifactPage(int value) {
+    return 'Page $value';
+  }
 
   @override
   String get viewBalanceInvalidKey => 'Invalid key. Can’t check balance.';
@@ -30559,10 +32892,14 @@ class L10nEn extends L10n {
   String get viewBalanceKeyInvalid => 'Invalid API key. Can’t check balance.';
 
   @override
-  String get viewBalancePaid => 'Paid {value}';
+  String viewBalancePaid(String value) {
+    return 'Paid $value';
+  }
 
   @override
-  String get viewBalanceGranted => 'Bonus {value}';
+  String viewBalanceGranted(String value) {
+    return 'Bonus $value';
+  }
 
   @override
   String get viewBalanceLow => 'Low balance';
@@ -30586,7 +32923,9 @@ class L10nEn extends L10n {
   String get viewBalanceTurnOff => 'Turn off';
 
   @override
-  String get viewBalanceBelow => 'Below {value}';
+  String viewBalanceBelow(String value) {
+    return 'Below $value';
+  }
 
   @override
   String get viewBalanceAlert => 'Low balance alert';
@@ -30598,7 +32937,9 @@ class L10nEn extends L10n {
   String get viewBalanceGoTopUp => 'Top up';
 
   @override
-  String get viewBalanceRemaining => 'Only {value} left';
+  String viewBalanceRemaining(String value) {
+    return 'Only $value left';
+  }
 
   @override
   String get viewBalanceModelDisabled => 'Insufficient balance. Model disabled.';
@@ -30616,10 +32957,14 @@ class L10nEn extends L10n {
   String get viewUiResend => 'Ask to resend';
 
   @override
-  String get viewChartUnit => 'Unit: {value}';
+  String viewChartUnit(String value) {
+    return 'Unit: $value';
+  }
 
   @override
-  String get viewChartSeries => 'Series {value}';
+  String viewChartSeries(int value) {
+    return 'Series $value';
+  }
 
   @override
   String get viewChartTotal => 'Total';
@@ -30637,17 +32982,24 @@ class L10nEn extends L10n {
   String get viewChartDonut => 'Donut chart';
 
   @override
-  String get viewUiResendMessage => 'The previous dsh-ui view couldn’t be displayed: {value}. Fix it and resend.';
+  String viewUiResendMessage(Object value) {
+    return 'The previous dsh-ui view couldn’t be displayed: $value. Fix it and resend.';
+  }
 
   @override
-  String get viewUiBytesLimit =>
-      'View is {first, plural, =1{1 byte} other{{first} bytes}}, exceeding the limit of {second, plural, =1{1 byte} other{{second} bytes}}';
+  String viewUiBytesLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first bytes', one: '1 byte');
+    String _temp1 = intl.Intl.pluralLogic(second, locale: localeName, other: '$second bytes', one: '1 byte');
+    return 'View is $_temp0, exceeding the limit of $_temp1';
+  }
 
   @override
   String get viewUiEmptyCode => 'Code block is empty';
 
   @override
-  String get viewUiInvalidJson => 'Invalid JSON ({message})';
+  String viewUiInvalidJson(String message) {
+    return 'Invalid JSON ($message)';
+  }
 
   @override
   String get viewUiJsonRepaired => 'Comments or trailing commas ignored';
@@ -30656,37 +33008,71 @@ class L10nEn extends L10n {
   String get viewUiExpectedObject => 'Expected a component object';
 
   @override
-  String get viewUiDepthLimit => 'Depth {first} exceeds the limit of {second}';
+  String viewUiDepthLimit(int first, int second) {
+    return 'Depth $first exceeds the limit of $second';
+  }
 
   @override
   String get viewUiMissingType => 'Missing type';
 
   @override
-  String get viewUiUnknownComponent => 'Unknown component {value}';
+  String viewUiUnknownComponent(String value) {
+    return 'Unknown component $value';
+  }
 
   @override
-  String get viewUiAvailableTypes => '{first}; available: {second}';
+  String viewUiAvailableTypes(String first, String second) {
+    return '$first; available: $second';
+  }
 
   @override
-  String get viewUiExpectedChildren => 'Expected an array of 1 to {limit} components';
+  String viewUiExpectedChildren(int limit) {
+    return 'Expected an array of 1 to $limit components';
+  }
 
   @override
-  String get viewUiHiddenItems => 'Truncated: {count, plural, =1{1 more item hidden} other{{count} more items hidden}}';
+  String viewUiHiddenItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more items hidden',
+      one: '1 more item hidden',
+    );
+    return 'Truncated: $_temp0';
+  }
 
   @override
-  String get viewUiNodeLimit =>
-      'Exceeded {first, plural, =1{1 component} other{{first} components}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}';
+  String viewUiNodeLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first components', one: '1 component');
+    String _temp1 = intl.Intl.pluralLogic(
+      second,
+      locale: localeName,
+      other: '$second items truncated',
+      one: '1 item truncated',
+    );
+    return 'Exceeded $_temp0; last $_temp1';
+  }
 
   @override
-  String get viewUiChildLimit =>
-      'Exceeded {first, plural, =1{1 item} other{{first} items}}; last {second, plural, =1{1 item truncated} other{{second} items truncated}}';
+  String viewUiChildLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first items', one: '1 item');
+    String _temp1 = intl.Intl.pluralLogic(
+      second,
+      locale: localeName,
+      other: '$second items truncated',
+      one: '1 item truncated',
+    );
+    return 'Exceeded $_temp0; last $_temp1';
+  }
 
   @override
   String get viewUiExpectedString => 'Expected a string';
 
   @override
-  String get viewUiTextLimit =>
-      '{first, plural, =1{1 character} other{{first} characters}}, exceeding the limit of {second}';
+  String viewUiTextLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first characters', one: '1 character');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
   String get viewUiTextTruncated => 'Truncated: text too long';
@@ -30704,75 +33090,123 @@ class L10nEn extends L10n {
   String get viewUiExpectedStringNumber => 'Expected a string or number';
 
   @override
-  String get viewUiUnknownTone => 'Unknown tone {value}, ignored; available: good, warn, bad';
+  String viewUiUnknownTone(String value) {
+    return 'Unknown tone $value, ignored; available: good, warn, bad';
+  }
 
   @override
-  String get viewUiUnknownChart => 'Unknown chart {value}, drawn as bars; available: bar, hbar, line, donut';
+  String viewUiUnknownChart(String value) {
+    return 'Unknown chart $value, drawn as bars; available: bar, hbar, line, donut';
+  }
 
   @override
   String get viewUiExpectedCategories => 'Expected a non-empty array of labels';
 
   @override
-  String get viewUiCategoryLimit =>
-      '{first, plural, =1{1 category} other{{first} categories}}, exceeding the limit of {second}';
+  String viewUiCategoryLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first categories', one: '1 category');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewUiFirstPoints => 'Showing only the first {limit, plural, =1{1 point} other{{limit} points}}';
+  String viewUiFirstPoints(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit points', one: '1 point');
+    return 'Showing only the first $_temp0';
+  }
 
   @override
-  String get viewUiExpectedSeries => 'Expected a non-empty array of {shape} objects';
+  String viewUiExpectedSeries(String shape) {
+    return 'Expected a non-empty array of $shape objects';
+  }
 
   @override
   String get viewUiSkippedSeries => 'Expected an array of numbers; series skipped';
 
   @override
-  String get viewUiValuesCategories =>
-      '{first, plural, =1{1 value} other{{first} values}} for {second, plural, =1{1 category} other{{second} categories}}; extra values dropped, missing values left blank';
+  String viewUiValuesCategories(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first values', one: '1 value');
+    String _temp1 = intl.Intl.pluralLogic(second, locale: localeName, other: '$second categories', one: '1 category');
+    return '$_temp0 for $_temp1; extra values dropped, missing values left blank';
+  }
 
   @override
-  String get viewUiNonFiniteValues =>
-      '{count, plural, =1{1 non-finite value} other{{count} non-finite values}} left blank';
+  String viewUiNonFiniteValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non-finite values',
+      one: '1 non-finite value',
+    );
+    return '$_temp0 left blank';
+  }
 
   @override
   String get viewUiNoSeries => 'No series to draw';
 
   @override
-  String get viewUiDonutSeries =>
-      'Donut chart uses one series; {count, plural, =1{1 other series ignored} other{{count} other series ignored}}';
+  String viewUiDonutSeries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other series ignored',
+      one: '1 other series ignored',
+    );
+    return 'Donut chart uses one series; $_temp0';
+  }
 
   @override
   String get viewUiFirstSeries => 'Drawing only the first series';
 
   @override
-  String get viewUiSeriesLimit =>
-      '{first, plural, =1{1 series} other{{first} series}}, exceeding the limit of {second}';
+  String viewUiSeriesLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first series', one: '1 series');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewUiFirstSeriesCount => 'Showing only the first {limit, plural, =1{1 series} other{{limit} series}}';
+  String viewUiFirstSeriesCount(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit series', one: '1 series');
+    return 'Showing only the first $_temp0';
+  }
 
   @override
   String get viewUiNoFiniteValues => 'No finite values';
 
   @override
-  String get viewUiTruncated => 'Truncated: {value}';
+  String viewUiTruncated(String value) {
+    return 'Truncated: $value';
+  }
 
   @override
-  String get viewUiExpectedCompare => 'Expected an array of 2 to {limit} {shape} objects';
+  String viewUiExpectedCompare(int limit, String shape) {
+    return 'Expected an array of 2 to $limit $shape objects';
+  }
 
   @override
-  String get viewUiItemLimit => '{first, plural, =1{1 item} other{{first} items}}, exceeding the limit of {second}';
+  String viewUiItemLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first items', one: '1 item');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewUiFirstItems => 'Showing only the first {limit, plural, =1{1 item} other{{limit} items}}';
+  String viewUiFirstItems(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit items', one: '1 item');
+    return 'Showing only the first $_temp0';
+  }
 
   @override
-  String get viewUiSkippedCompare => 'Expected {shape}; item skipped';
+  String viewUiSkippedCompare(String shape) {
+    return 'Expected $shape; item skipped';
+  }
 
   @override
   String get viewUiSkippedItemLabel => 'Expected a non-empty string; item skipped';
 
   @override
-  String get viewUiRowLimit => '{first, plural, =1{1 row} other{{first} rows}}, exceeding the limit of {second}';
+  String viewUiRowLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first rows', one: '1 row');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
   String get viewUiSkippedRow => 'Expected [name, value]; row skipped';
@@ -30781,105 +33215,164 @@ class L10nEn extends L10n {
   String get viewUiNoItems => 'No items to draw';
 
   @override
-  String get viewUiFirstRows => 'Showing only the first {limit, plural, =1{1 row} other{{limit} rows}} per item';
+  String viewUiFirstRows(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit rows', one: '1 row');
+    return 'Showing only the first $_temp0 per item';
+  }
 
   @override
-  String get viewUiExpectedSteps => 'Expected a non-empty array of {shape} objects';
+  String viewUiExpectedSteps(String shape) {
+    return 'Expected a non-empty array of $shape objects';
+  }
 
   @override
-  String get viewUiStepLimit => '{first, plural, =1{1 step} other{{first} steps}}, exceeding the limit of {second}';
+  String viewUiStepLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first steps', one: '1 step');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewUiFirstSteps => 'Truncated: showing only the first {limit, plural, =1{1 step} other{{limit} steps}}';
+  String viewUiFirstSteps(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit steps', one: '1 step');
+    return 'Truncated: showing only the first $_temp0';
+  }
 
   @override
-  String get viewUiSkippedStep => 'Expected {shape}; step skipped';
+  String viewUiSkippedStep(String shape) {
+    return 'Expected $shape; step skipped';
+  }
 
   @override
-  String get viewUiUnknownStatus => 'Unknown status {value}, drawn as todo; available: done, current, todo, failed';
+  String viewUiUnknownStatus(String value) {
+    return 'Unknown status $value, drawn as todo; available: done, current, todo, failed';
+  }
 
   @override
   String get viewUiNoSteps => 'No steps to draw';
 
   @override
-  String get viewUiUnknownCalloutTone => 'Unknown tone {value}, drawn as info; available: info, good, warn, bad';
+  String viewUiUnknownCalloutTone(String value) {
+    return 'Unknown tone $value, drawn as info; available: info, good, warn, bad';
+  }
 
   @override
-  String get viewUiExpectedOptions => 'Expected an array of 1 to {limit} {shape} options';
+  String viewUiExpectedOptions(int limit, String shape) {
+    return 'Expected an array of 1 to $limit $shape options';
+  }
 
   @override
-  String get viewUiOptionLimit =>
-      '{first, plural, =1{1 option} other{{first} options}}, exceeding the limit of {second}';
+  String viewUiOptionLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first options', one: '1 option');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewUiFirstOptions =>
-      'Truncated: showing only the first {limit, plural, =1{1 option} other{{limit} options}}';
+  String viewUiFirstOptions(int limit) {
+    String _temp0 = intl.Intl.pluralLogic(limit, locale: localeName, other: '$limit options', one: '1 option');
+    return 'Truncated: showing only the first $_temp0';
+  }
 
   @override
-  String get viewUiDuplicateLabel => 'Duplicate label {value}; skipped';
+  String viewUiDuplicateLabel(String value) {
+    return 'Duplicate label $value; skipped';
+  }
 
   @override
   String get viewUiNoOptions => 'No usable options';
 
   @override
-  String get viewUiSummaryBody => '[View] {value}';
+  String viewUiSummaryBody(String value) {
+    return '[View] $value';
+  }
 
   @override
-  String get viewUiSummaryTitleBody => '[View] {first}: {second}';
+  String viewUiSummaryTitleBody(String first, String second) {
+    return '[View] $first: $second';
+  }
 
   @override
   String get viewUiSummaryInvalid => '[View] (formatting error, couldn’t display)';
 
   @override
-  String get viewUiSummaryText => 'Text: {value}';
+  String viewUiSummaryText(String value) {
+    return 'Text: $value';
+  }
 
   @override
-  String get viewUiSummaryChart => 'Chart: {summary}';
+  String viewUiSummaryChart(String summary) {
+    return 'Chart: $summary';
+  }
 
   @override
-  String get viewUiSummaryCompare => 'Compare: {value}';
+  String viewUiSummaryCompare(String value) {
+    return 'Compare: $value';
+  }
 
   @override
-  String get viewUiSummarySteps => 'Steps: {value}';
+  String viewUiSummarySteps(String value) {
+    return 'Steps: $value';
+  }
 
   @override
-  String get viewUiSummaryCallout => 'Note: {value}';
+  String viewUiSummaryCallout(String value) {
+    return 'Note: $value';
+  }
 
   @override
-  String get viewUiSummaryOptions => 'Options: {value}';
+  String viewUiSummaryOptions(String value) {
+    return 'Options: $value';
+  }
 
   @override
-  String get viewUiSummaryConfirm => 'Confirm: {first}/{second}';
+  String viewUiSummaryConfirm(String first, String second) {
+    return 'Confirm: $first/$second';
+  }
 
   @override
-  String get viewUiReplyChoice => 'Select: {value}';
+  String viewUiReplyChoice(String value) {
+    return 'Select: $value';
+  }
 
   @override
-  String get viewUiReplyConfirm => 'Confirm: {value}';
+  String viewUiReplyConfirm(String value) {
+    return 'Confirm: $value';
+  }
 
   @override
-  String get viewUiReplyCancel => 'Cancel: {value}';
+  String viewUiReplyCancel(String value) {
+    return 'Cancel: $value';
+  }
 
   @override
-  String get viewUiReplyOther => 'Other: {value}';
+  String viewUiReplyOther(String value) {
+    return 'Other: $value';
+  }
 
   @override
   String get viewUiFreeTextHint => 'Other (type your own)';
 
   @override
-  String get viewUiChosenOther => 'Wrote: {value}';
+  String viewUiChosenOther(String value) {
+    return 'Wrote: $value';
+  }
 
   @override
-  String get viewUiChosen => 'Selected: {value}';
+  String viewUiChosen(String value) {
+    return 'Selected: $value';
+  }
 
   @override
   String get viewUiConfirmed => 'Confirmed';
 
   @override
-  String get viewUiConfirmedValue => 'Confirmed: {value}';
+  String viewUiConfirmedValue(String value) {
+    return 'Confirmed: $value';
+  }
 
   @override
-  String get viewUiCancelledValue => 'Cancelled: {value}';
+  String viewUiCancelledValue(String value) {
+    return 'Cancelled: $value';
+  }
 
   @override
   String get viewUiReplied => 'Replied';
@@ -30943,7 +33436,9 @@ class L10nEn extends L10n {
   String get viewTipNext => 'Next tip';
 
   @override
-  String get viewTipLabel => 'Tip: {value}';
+  String viewTipLabel(String value) {
+    return 'Tip: $value';
+  }
 
   @override
   String get viewTipSteer => 'While it works, long-press Send to steer, queue or interrupt';
@@ -31087,7 +33582,9 @@ class L10nEn extends L10n {
   String get viewEmptyReconnect => 'Reconnect';
 
   @override
-  String get viewEmptyWorkspace => 'In “{value}”';
+  String viewEmptyWorkspace(String value) {
+    return 'In “$value”';
+  }
 
   @override
   String get viewEmptySwitchWorkspace => 'Switch workspace';
@@ -31105,7 +33602,9 @@ class L10nEn extends L10n {
   String get viewScheduleNone => 'No active automations';
 
   @override
-  String get viewScheduleNext => 'Next {value}';
+  String viewScheduleNext(String value) {
+    return 'Next $value';
+  }
 
   @override
   String get viewScheduleUntitled => 'Untitled automation';
@@ -31129,31 +33628,50 @@ class L10nEn extends L10n {
   String get viewScheduleManage => 'Manage';
 
   @override
-  String get viewScheduleToday => 'Today {value}';
+  String viewScheduleToday(String value) {
+    return 'Today $value';
+  }
 
   @override
-  String get viewScheduleTomorrow => 'Tomorrow {value}';
+  String viewScheduleTomorrow(String value) {
+    return 'Tomorrow $value';
+  }
 
   @override
-  String get viewScheduleYesterday => 'Yesterday {value}';
+  String viewScheduleYesterday(String value) {
+    return 'Yesterday $value';
+  }
 
   @override
-  String get viewScheduleWeekday => '{first} {second}';
+  String viewScheduleWeekday(String first, String second) {
+    return '$first $second';
+  }
 
   @override
   String get viewScheduleDue => 'Due now';
 
   @override
-  String get viewScheduleDaysAhead => 'In {count, plural, =1{1 day} other{{count} days}}';
+  String viewScheduleDaysAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return 'In $_temp0';
+  }
 
   @override
-  String get viewScheduleDaysOverdue => '{count, plural, =1{1 day} other{{count} days}} overdue';
+  String viewScheduleDaysOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0 overdue';
+  }
 
   @override
-  String get viewScheduleSingleLabel => 'Automation: {title}';
+  String viewScheduleSingleLabel(String title) {
+    return 'Automation: $title';
+  }
 
   @override
-  String get viewScheduleCountLabel => '{count, plural, =1{1 automation} other{{count} automations}}';
+  String viewScheduleCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count automations', one: '1 automation');
+    return '$_temp0';
+  }
 
   @override
   String get viewModelSelect => 'Choose model';
@@ -31177,10 +33695,14 @@ class L10nEn extends L10n {
   String get viewModelThinkingMax => 'Max';
 
   @override
-  String get viewModelLabel => 'Model: {value}';
+  String viewModelLabel(String value) {
+    return 'Model: $value';
+  }
 
   @override
-  String get viewModelEffortLabel => 'Thinking effort {value}';
+  String viewModelEffortLabel(String value) {
+    return 'Thinking effort $value';
+  }
 
   @override
   String get viewModelLoadFailed => 'Couldn’t load models';
@@ -31219,19 +33741,29 @@ class L10nEn extends L10n {
   String get viewContinuePrompt => 'Continue the chat attached here:';
 
   @override
-  String get viewContinueRange => 'Turns {first}–{second} of {third, plural, =1{1 turn} other{{third} turns}}';
+  String viewContinueRange(int first, int second, int third) {
+    String _temp0 = intl.Intl.pluralLogic(third, locale: localeName, other: '$third turns', one: '1 turn');
+    return 'Turns $first–$second of $_temp0';
+  }
 
   @override
-  String get viewContinueHeader => '> Shared KH Go chat · {value}\n';
+  String viewContinueHeader(String value) {
+    return '> Shared KH Go chat · $value\n';
+  }
 
   @override
   String get viewContinueUser => '\n## User\n\n';
 
   @override
-  String get viewImageCount => '{count, plural, =1{1 image} other{{count} images}}';
+  String viewImageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    return '$_temp0';
+  }
 
   @override
-  String get viewContinueAttachments => '\n(Attachments: {value})\n';
+  String viewContinueAttachments(String value) {
+    return '\n(Attachments: $value)\n';
+  }
 
   @override
   String get viewContinueAssistant => '\n## Assistant\n\n';
@@ -31270,16 +33802,24 @@ class L10nEn extends L10n {
   String get viewShareLinkFailed => 'Couldn’t create link. Try again later.';
 
   @override
-  String get viewShareLinkText => '“{first}” · KH Go chat\n{second}';
+  String viewShareLinkText(String first, String second) {
+    return '“$first” · KH Go chat\n$second';
+  }
 
   @override
   String get viewShareEmpty => 'This chat has no content yet';
 
   @override
-  String get viewShareMessageCount => '{count, plural, =1{1 message} other{{count} messages}}';
+  String viewShareMessageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count messages', one: '1 message');
+    return '$_temp0';
+  }
 
   @override
-  String get viewShareToolCount => '{count, plural, =1{1 tool call} other{{count} tool calls}}';
+  String viewShareToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tool calls', one: '1 tool call');
+    return '$_temp0';
+  }
 
   @override
   String get viewShareFileHint => 'Replay and continue in KH Go';
@@ -31336,7 +33876,9 @@ class L10nEn extends L10n {
   String get viewShareAdjust => 'Edit';
 
   @override
-  String get viewShareTooLarge => 'Over {value} MB. Select fewer messages.';
+  String viewShareTooLarge(int value) {
+    return 'Over $value MB. Select fewer messages.';
+  }
 
   @override
   String get viewShareCreateLink => 'Create link';
@@ -31354,19 +33896,29 @@ class L10nEn extends L10n {
   String get viewQrCode => 'QR code';
 
   @override
-  String get viewShareTurn => 'Turn {value}';
+  String viewShareTurn(int value) {
+    return 'Turn $value';
+  }
 
   @override
   String get viewReplayContinue => 'Continue chat';
 
   @override
-  String get viewReplayTurns => 'Turns {first}–{second}';
+  String viewReplayTurns(int first, int second) {
+    return 'Turns $first–$second';
+  }
 
   @override
-  String get viewReplaySeconds => '{count, plural, =1{1 sec} other{{count} sec}}';
+  String viewReplaySeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sec', one: '1 sec');
+    return '$_temp0';
+  }
 
   @override
-  String get viewReplayMinutes => '{count, plural, =1{1 min} other{{count} min}}';
+  String viewReplayMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min', one: '1 min');
+    return '$_temp0';
+  }
 
   @override
   String get viewReplayFull => 'Full chat';
@@ -31381,7 +33933,9 @@ class L10nEn extends L10n {
   String get viewReplayPlay => 'Play';
 
   @override
-  String get viewReplaySpeed => 'Speed {value}×';
+  String viewReplaySpeed(int value) {
+    return 'Speed $value×';
+  }
 
   @override
   String get viewTemplatePaper => 'Paper';
@@ -31402,7 +33956,10 @@ class L10nEn extends L10n {
   String get viewShareBrandLineNoQr => 'KH Go on your phone';
 
   @override
-  String get viewShareSteps => '{count, plural, =1{1 step} other{{count} steps}}';
+  String viewShareSteps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count steps', one: '1 step');
+    return '$_temp0';
+  }
 
   @override
   String get viewShareWebSearch => 'Web search';
@@ -31438,13 +33995,19 @@ class L10nEn extends L10n {
   String get viewShareStars => 'Stars';
 
   @override
-  String get viewSharePluginTitle => 'KH Go plugin “{value}”';
+  String viewSharePluginTitle(String value) {
+    return 'KH Go plugin “$value”';
+  }
 
   @override
-  String get viewShareInstallCommand => 'Install: dsh plugin add {value}';
+  String viewShareInstallCommand(String value) {
+    return 'Install: dsh plugin add $value';
+  }
 
   @override
-  String get viewSharePhoneInstall => 'Install on your phone: {value}';
+  String viewSharePhoneInstall(String value) {
+    return 'Install on your phone: $value';
+  }
 
   @override
   String get viewShareImages => 'Images';
@@ -31453,13 +34016,18 @@ class L10nEn extends L10n {
   String get viewSharePickMessages => 'Select messages';
 
   @override
-  String get viewShareDoneCount => 'Done ({count})';
+  String viewShareDoneCount(int count) {
+    return 'Done ($count)';
+  }
 
   @override
   String get viewShareImageMarker => '[Image]';
 
   @override
-  String get viewShareImagesMarker => '[{count, plural, =1{1 image} other{{count} images}}]';
+  String viewShareImagesMarker(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count images', one: '1 image');
+    return '[$_temp0]';
+  }
 
   @override
   String get viewShareYou => 'You';
@@ -31480,51 +34048,112 @@ class L10nEn extends L10n {
   String get viewShareSaveImage => 'Save image';
 
   @override
-  String get viewScheduleHoursAhead => 'In {count, plural, =1{1 h} other{{count} h}}';
+  String viewScheduleHoursAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count h', one: '1 h');
+    return 'In $_temp0';
+  }
 
   @override
-  String get viewScheduleHoursOverdue => '{count, plural, =1{1 h} other{{count} h}} overdue';
+  String viewScheduleHoursOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count h', one: '1 h');
+    return '$_temp0 overdue';
+  }
 
   @override
-  String get viewScheduleMinutesAhead => 'In {count, plural, =1{1 min} other{{count} min}}';
+  String viewScheduleMinutesAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min', one: '1 min');
+    return 'In $_temp0';
+  }
 
   @override
-  String get viewScheduleMinutesOverdue => '{count, plural, =1{1 min} other{{count} min}} overdue';
+  String viewScheduleMinutesOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count min', one: '1 min');
+    return '$_temp0 overdue';
+  }
 
   @override
-  String get viewScheduleSecondsAhead => 'In {count, plural, =1{1 sec} other{{count} sec}}';
+  String viewScheduleSecondsAhead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sec', one: '1 sec');
+    return 'In $_temp0';
+  }
 
   @override
-  String get viewScheduleSecondsOverdue => '{count, plural, =1{1 sec} other{{count} sec}} overdue';
+  String viewScheduleSecondsOverdue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count sec', one: '1 sec');
+    return '$_temp0 overdue';
+  }
 
   @override
-  String get viewScheduleDate => '{date} {clock}';
+  String viewScheduleDate(String date, String clock) {
+    return '$date $clock';
+  }
 
   @override
-  String get viewScheduleYearDate => '{date}, {year} {clock}';
+  String viewScheduleYearDate(String year, String date, String clock) {
+    return '$date, $year $clock';
+  }
 
   @override
-  String get viewScheduleWeekdayName => '{day, select, 1{Mon} 2{Tue} 3{Wed} 4{Thu} 5{Fri} 6{Sat} other{Sun}}';
+  String viewScheduleWeekdayName(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      '1': 'Mon',
+      '2': 'Tue',
+      '3': 'Wed',
+      '4': 'Thu',
+      '5': 'Fri',
+      '6': 'Sat',
+      'other': 'Sun',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get viewReplayDate =>
-      '{month, select, 1{Jan} 2{Feb} 3{Mar} 4{Apr} 5{May} 6{Jun} 7{Jul} 8{Aug} 9{Sep} 10{Oct} 11{Nov} 12{Dec} other{{month}}} {day}';
+  String viewReplayDate(String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(month, {
+      '1': 'Jan',
+      '2': 'Feb',
+      '3': 'Mar',
+      '4': 'Apr',
+      '5': 'May',
+      '6': 'Jun',
+      '7': 'Jul',
+      '8': 'Aug',
+      '9': 'Sep',
+      '10': 'Oct',
+      '11': 'Nov',
+      '12': 'Dec',
+      'other': '$month',
+    });
+    return '$_temp0 $day';
+  }
 
   @override
-  String get viewReplayHours => '{count, plural, =1{1 h} other{{count} h}}';
+  String viewReplayHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count h', one: '1 h');
+    return '$_temp0';
+  }
 
   @override
-  String get viewReplayHoursMinutes =>
-      '{hours, plural, =1{1 h} other{{hours} h}} {minutes, plural, =1{1 min} other{{minutes} min}}';
+  String viewReplayHoursMinutes(int hours, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(hours, locale: localeName, other: '$hours h', one: '1 h');
+    String _temp1 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes min', one: '1 min');
+    return '$_temp0 $_temp1';
+  }
 
   @override
-  String get viewUiHundredMillion => '{value}B';
+  String viewUiHundredMillion(String value) {
+    return '${value}B';
+  }
 
   @override
-  String get viewUiTenThousand => '{value}K';
+  String viewUiTenThousand(String value) {
+    return '${value}K';
+  }
 
   @override
-  String get viewUiMillion => '{value}M';
+  String viewUiMillion(String value) {
+    return '${value}M';
+  }
 
   @override
   String get viewListSeparator => ', ';
@@ -31533,7 +34162,9 @@ class L10nEn extends L10n {
   String get viewAttachmentSeparator => ', ';
 
   @override
-  String get viewUiInvalidJsonOffset => 'Invalid JSON ({message}, near character {offset})';
+  String viewUiInvalidJsonOffset(String message, int offset) {
+    return 'Invalid JSON ($message, near character $offset)';
+  }
 
   @override
   String get viewUiUnavailableChart => 'Can’t display chart';
@@ -31566,46 +34197,69 @@ class L10nEn extends L10n {
   String get viewUiUnavailablePart => 'Can’t display this section';
 
   @override
-  String get viewScheduleSingleNextLabel => 'Automation: {title}, next {when}';
+  String viewScheduleSingleNextLabel(String title, String when) {
+    return 'Automation: $title, next $when';
+  }
 
   @override
-  String get viewScheduleCountNextLabel => '{count, plural, =1{1 automation} other{{count} automations}}, next {when}';
+  String viewScheduleCountNextLabel(int count, String when) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count automations', one: '1 automation');
+    return '$_temp0, next $when';
+  }
 
   @override
   String get viewUiSkippedStepLabel => 'Expected a string; step skipped';
 
   @override
-  String get viewLabeledValue => '{label}: {value}';
+  String viewLabeledValue(String label, String value) {
+    return '$label: $value';
+  }
 
   @override
-  String get viewDescribedValue => '{label}, {description}';
+  String viewDescribedValue(String label, String description) {
+    return '$label, $description';
+  }
 
   @override
   String get viewSemicolonSeparator => '; ';
 
   @override
-  String get viewChartSemantics => '{kind}. {data}';
+  String viewChartSemantics(String kind, String data) {
+    return '$kind. $data';
+  }
 
   @override
-  String get viewMetricSemantics => '{label} {value}';
+  String viewMetricSemantics(String label, String value) {
+    return '$label $value';
+  }
 
   @override
-  String get viewMetricCaptionSemantics => '{label} {value}, {caption}';
+  String viewMetricCaptionSemantics(String label, String value, String caption) {
+    return '$label $value, $caption';
+  }
 
   @override
-  String get viewScheduleZone => '{rule} ({city} · {offset})';
+  String viewScheduleZone(String rule, String city, String offset) {
+    return '$rule ($city · $offset)';
+  }
 
   @override
-  String get viewContinueNotice => '\n({text})\n';
+  String viewContinueNotice(String text) {
+    return '\n($text)\n';
+  }
 
   @override
-  String get viewShareAltMarker => '[{alt}]';
+  String viewShareAltMarker(String alt) {
+    return '[$alt]';
+  }
 
   @override
   String get viewModelThinkingXhigh => 'Extra high';
 
   @override
-  String get viewUiDialectWebOnly => '{kind} · View in KH Go Web';
+  String viewUiDialectWebOnly(String kind) {
+    return '$kind · View in KH Go Web';
+  }
 
   @override
   String get viewUiDialectKindInteractive => 'Interactive part';
@@ -31698,19 +34352,27 @@ class L10nEn extends L10n {
   String get viewUiQuizAnswer => 'answer must name an option: its index from 0, or its text';
 
   @override
-  String get viewUiSummaryPlot => 'Plot: {value}';
+  String viewUiSummaryPlot(String value) {
+    return 'Plot: $value';
+  }
 
   @override
-  String get viewUiSummaryQuiz => 'Quiz: {value}';
+  String viewUiSummaryQuiz(String value) {
+    return 'Quiz: $value';
+  }
 
   @override
-  String get viewUiReplyForm => 'Submit: {value}';
+  String viewUiReplyForm(String value) {
+    return 'Submit: $value';
+  }
 
   @override
   String get viewUiSubmitted => 'Submitted';
 
   @override
-  String get viewUiSubmittedValue => 'Submitted: {value}';
+  String viewUiSubmittedValue(String value) {
+    return 'Submitted: $value';
+  }
 
   @override
   String get viewUiSubmitAfterEnd => 'Submit when the reply is complete';
@@ -31722,7 +34384,9 @@ class L10nEn extends L10n {
   String get viewUiQuizWrong => 'Not quite';
 
   @override
-  String get viewUiQuizAnswerIs => 'Answer: {value}';
+  String viewUiQuizAnswerIs(String value) {
+    return 'Answer: $value';
+  }
 
   @override
   String get viewUiQuizCheck => 'Check';
@@ -31746,13 +34410,18 @@ class L10nEn extends L10n {
   String get viewAppWriting => 'Writing';
 
   @override
-  String get viewAppLines => '{count, plural, =1{1 line} other{{count} lines}}';
+  String viewAppLines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '1 line');
+    return '$_temp0';
+  }
 
   @override
   String get viewAppIncomplete => 'The mini app wasn’t finished';
 
   @override
-  String get viewAppTooLarge => 'This mini app is {size} KB, over the {limit} KB limit, so it didn’t run';
+  String viewAppTooLarge(int size, int limit) {
+    return 'This mini app is $size KB, over the $limit KB limit, so it didn’t run';
+  }
 
   @override
   String get viewAppUnsupported => 'Mini apps can’t run on this device. Here’s its source.';
@@ -31779,17 +34448,23 @@ class L10nEn extends L10n {
   String get viewAppClosed => 'Mini app stopped';
 
   @override
-  String get viewAppErrors => '{count, plural, =1{1 error} other{{count} errors}}';
+  String viewAppErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count errors', one: '1 error');
+    return '$_temp0';
+  }
 
   @override
   String get viewAppFix => 'Ask AI to fix';
 
   @override
-  String get viewAppFixMessage =>
-      'The mini app “{title}” ran into errors:\n{errors}\nPlease fix them and send the complete dsh-app again.';
+  String viewAppFixMessage(String title, String errors) {
+    return 'The mini app “$title” ran into errors:\n$errors\nPlease fix them and send the complete dsh-app again.';
+  }
 
   @override
-  String get viewAppOpenLink => 'Open {host} in the browser?';
+  String viewAppOpenLink(String host) {
+    return 'Open $host in the browser?';
+  }
 
   @override
   String get viewAppOk => 'OK';
@@ -31825,10 +34500,14 @@ class L10nEn extends L10n {
   String get viewChartCombo => 'Bar and line chart';
 
   @override
-  String get viewChartUnitRight => 'Right axis: {value}';
+  String viewChartUnitRight(String value) {
+    return 'Right axis: $value';
+  }
 
   @override
-  String get viewChartAxisTitle => '{label} ({unit})';
+  String viewChartAxisTitle(String label, String unit) {
+    return '$label ($unit)';
+  }
 
   @override
   String get viewChartX => 'x';
@@ -31840,37 +34519,56 @@ class L10nEn extends L10n {
   String get viewChartSize => 'Size';
 
   @override
-  String get viewChartTarget => 'Target {value}';
+  String viewChartTarget(String value) {
+    return 'Target $value';
+  }
 
   @override
   String get viewChartNoData => 'No data';
 
   @override
-  String get viewChartPointsSemantics =>
-      '{count, plural, =1{1 point} other{{count} points}}, x from {xLow} to {xHigh}, y from {yLow} to {yHigh}';
+  String viewChartPointsSemantics(int count, String xLow, String xHigh, String yLow, String yHigh) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count points', one: '1 point');
+    return '$_temp0, x from $xLow to $xHigh, y from $yLow to $yHigh';
+  }
 
   @override
-  String get viewChartTrendSemantics => 'trend slope {value}';
+  String viewChartTrendSemantics(String value) {
+    return 'trend slope $value';
+  }
 
   @override
-  String get viewChartGaugeSemantics => '{value}, range {low} to {high}';
+  String viewChartGaugeSemantics(String value, String low, String high) {
+    return '$value, range $low to $high';
+  }
 
   @override
-  String get viewChartHeatSemantics =>
-      '{rows, plural, =1{1 row} other{{rows} rows}} × {columns, plural, =1{1 column} other{{columns} columns}}, highest {high}, lowest {low}';
+  String viewChartHeatSemantics(int rows, int columns, String high, String low) {
+    String _temp0 = intl.Intl.pluralLogic(rows, locale: localeName, other: '$rows rows', one: '1 row');
+    String _temp1 = intl.Intl.pluralLogic(columns, locale: localeName, other: '$columns columns', one: '1 column');
+    return '$_temp0 × $_temp1, highest $high, lowest $low';
+  }
 
   @override
-  String get viewChartSummaryPoints => '{kind}, {count, plural, =1{1 point} other{{count} points}}';
+  String viewChartSummaryPoints(String kind, int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count points', one: '1 point');
+    return '$kind, $_temp0';
+  }
 
   @override
-  String get viewChartSummaryHeat => 'Heatmap {rows}×{columns}, highest {where}={value}';
+  String viewChartSummaryHeat(int rows, int columns, String where, String value) {
+    return 'Heatmap $rows×$columns, highest $where=$value';
+  }
 
   @override
-  String get viewChartUnknownKind =>
-      'Unknown chart {value}, drawn as bars; available: bar, hbar, line, area, donut, scatter, radar, gauge, heatmap, gantt, funnel, waterfall, boxplot, candlestick';
+  String viewChartUnknownKind(String value) {
+    return 'Unknown chart $value, drawn as bars; available: bar, hbar, line, area, donut, scatter, radar, gauge, heatmap, gantt, funnel, waterfall, boxplot, candlestick';
+  }
 
   @override
-  String get viewChartRadarAxes => 'A radar chart needs 3–12 axes (categories), this one has {count}; drawn as bars';
+  String viewChartRadarAxes(int count) {
+    return 'A radar chart needs 3–12 axes (categories), this one has $count; drawn as bars';
+  }
 
   @override
   String get viewChartStackedKinds => 'Only bar, hbar and area charts stack; stacked ignored';
@@ -31879,28 +34577,40 @@ class L10nEn extends L10n {
   String get viewChartSkippedPoints => 'Expected an array of points, each with an x and a y; series skipped';
 
   @override
-  String get viewChartBadPoints =>
-      '{count, plural, =1{1 point lacks} other{{count} points lack}} a finite x and y; skipped';
+  String viewChartBadPoints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count points lack', one: '1 point lacks');
+    return '$_temp0 a finite x and y; skipped';
+  }
 
   @override
-  String get viewChartPointLimit =>
-      '{first, plural, =1{1 point} other{{first} points}}, exceeding the limit of {second}';
+  String viewChartPointLimit(int first, int second) {
+    String _temp0 = intl.Intl.pluralLogic(first, locale: localeName, other: '$first points', one: '1 point');
+    return '$_temp0, exceeding the limit of $second';
+  }
 
   @override
-  String get viewChartGaugeRange => 'max must be above min; using {low} to {high}';
+  String viewChartGaugeRange(String low, String high) {
+    return 'max must be above min; using $low to $high';
+  }
 
   @override
-  String get viewChartBadBands => '{count, plural, =1{1 band lacks} other{{count} bands lack}} to or tone; ignored';
+  String viewChartBadBands(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count bands lack', one: '1 band lacks');
+    return '$_temp0 to or tone; ignored';
+  }
 
   @override
   String get viewChartExpectedMatrix => 'Expected rows of numbers (an array of arrays)';
 
   @override
-  String get viewChartHeatLimit =>
-      'A heatmap holds at most {maxRows} rows, {maxColumns} columns and {max} cells; drawing only the first {rows} rows and {columns} columns';
+  String viewChartHeatLimit(int max, int maxRows, int maxColumns, int rows, int columns) {
+    return 'A heatmap holds at most $maxRows rows, $maxColumns columns and $max cells; drawing only the first $rows rows and $columns columns';
+  }
 
   @override
-  String get viewChartFirstCells => 'Drawing only the first {rows} × {columns} cells';
+  String viewChartFirstCells(int rows, int columns) {
+    return 'Drawing only the first $rows × $columns cells';
+  }
 
   @override
   String get viewChartGantt => 'Gantt chart';
@@ -31927,26 +34637,46 @@ class L10nEn extends L10n {
   String get viewChartProgress => 'Progress';
 
   @override
-  String get viewChartDayCount => '{count, plural, =1{1 day} other{{count} days}}';
+  String viewChartDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
 
   @override
-  String get viewChartHoursText => '{value} h';
+  String viewChartHoursText(String value) {
+    return '$value h';
+  }
 
   @override
-  String get viewChartDateRange => '{from} – {to}';
+  String viewChartDateRange(String from, String to) {
+    return '$from – $to';
+  }
 
   @override
-  String get viewChartTaskSemantics => '{name}: {from} to {to}';
+  String viewChartTaskSemantics(String name, String from, String to) {
+    return '$name: $from to $to';
+  }
 
   @override
-  String get viewChartProgressSemantics => 'progress {value}';
+  String viewChartProgressSemantics(String value) {
+    return 'progress $value';
+  }
 
   @override
-  String get viewChartMilestoneSemantics => '{name}: {at}, milestone';
+  String viewChartMilestoneSemantics(String name, String at) {
+    return '$name: $at, milestone';
+  }
 
   @override
-  String get viewChartSummaryGantt =>
-      '{count, plural, =1{Gantt chart, 1 task} other{Gantt chart, {count} tasks}}, {from} to {to}';
+  String viewChartSummaryGantt(int count, String from, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gantt chart, $count tasks',
+      one: 'Gantt chart, 1 task',
+    );
+    return '$_temp0, $from to $to';
+  }
 
   @override
   String get viewChartShareOfFirst => 'Of the first stage';
@@ -31955,16 +34685,22 @@ class L10nEn extends L10n {
   String get viewChartConversion => 'Conversion';
 
   @override
-  String get viewChartStageSemantics => '{label} {value}, conversion {rate}';
+  String viewChartStageSemantics(String label, String value, String rate) {
+    return '$label $value, conversion $rate';
+  }
 
   @override
   String get viewChartRunningTotal => 'Running total';
 
   @override
-  String get viewChartStepSemantics => '{label} {change}, running total {total}';
+  String viewChartStepSemantics(String label, String change, String total) {
+    return '$label $change, running total $total';
+  }
 
   @override
-  String get viewChartTotalSemantics => '{label}: total {total}';
+  String viewChartTotalSemantics(String label, String total) {
+    return '$label: total $total';
+  }
 
   @override
   String get viewChartMin => 'Min';
@@ -31982,16 +34718,26 @@ class L10nEn extends L10n {
   String get viewChartMax => 'Max';
 
   @override
-  String get viewChartOutliers => '{count, plural, =1{1 outlier} other{{count} outliers}}';
+  String viewChartOutliers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count outliers', one: '1 outlier');
+    return '$_temp0';
+  }
 
   @override
-  String get viewChartSampleCount => '{count, plural, =1{1 value} other{{count} values}}';
+  String viewChartSampleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count values', one: '1 value');
+    return '$_temp0';
+  }
 
   @override
-  String get viewChartBoxSemantics => '{label}: min {min}, Q1 {q1}, median {median}, Q3 {q3}, max {max}';
+  String viewChartBoxSemantics(String label, String min, String q1, String median, String q3, String max) {
+    return '$label: min $min, Q1 $q1, median $median, Q3 $q3, max $max';
+  }
 
   @override
-  String get viewChartMedianOf => '{label} median {value}';
+  String viewChartMedianOf(String label, String value) {
+    return '$label median $value';
+  }
 
   @override
   String get viewChartOpen => 'Open';
@@ -32012,38 +34758,62 @@ class L10nEn extends L10n {
   String get viewChartChange => 'Change';
 
   @override
-  String get viewChartCandleSemantics =>
-      '{count, plural, =1{1 candle} other{{count} candles}}, {from} to {to}: high {high}, low {low}, last close {close}, change {change}';
+  String viewChartCandleSemantics(
+    int count,
+    String from,
+    String to,
+    String high,
+    String low,
+    String close,
+    String change,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count candles', one: '1 candle');
+    return '$_temp0, $from to $to: high $high, low $low, last close $close, change $change';
+  }
 
   @override
-  String get viewChartSummaryCandles =>
-      '{count, plural, =1{1 candle} other{{count} candles}}, last close {close} ({change})';
+  String viewChartSummaryCandles(int count, String close, String change) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count candles', one: '1 candle');
+    return '$_temp0, last close $close ($change)';
+  }
 
   @override
   String get viewChartExpectedTasks => 'Expected an array of tasks, each with a name, a start, and an end or days';
 
   @override
-  String get viewChartBadTasks =>
-      '{count, plural, =1{1 task has} other{{count} tasks have}} no readable start date (such as 2026-12-01); skipped';
+  String viewChartBadTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tasks have', one: '1 task has');
+    return '$_temp0 no readable start date (such as 2026-12-01); skipped';
+  }
 
   @override
-  String get viewChartTaskSwapped =>
-      '{count, plural, =1{1 task ends} other{{count} tasks end}} before they start; swapped';
+  String viewChartTaskSwapped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tasks end', one: '1 task ends');
+    return '$_temp0 before they start; swapped';
+  }
 
   @override
   String get viewChartBadDate => 'Expected a date, such as 2026-12-01';
 
   @override
-  String get viewChartItemLimit => '{count, plural, =1{1 item} other{{count} items}}, over the limit of {limit}';
+  String viewChartItemLimit(int count, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count items', one: '1 item');
+    return '$_temp0, over the limit of $limit';
+  }
 
   @override
-  String get viewChartFirstItems => 'Drawing only the first {limit}';
+  String viewChartFirstItems(int limit) {
+    return 'Drawing only the first $limit';
+  }
 
   @override
   String get viewChartExpectedStages => 'Expected an array of stages, each with a label and a value';
 
   @override
-  String get viewChartNegativeStages => '{count, plural, =1{1 stage is} other{{count} stages are}} below 0; drawn as 0';
+  String viewChartNegativeStages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count stages are', one: '1 stage is');
+    return '$_temp0 below 0; drawn as 0';
+  }
 
   @override
   String get viewChartExpectedSteps =>
@@ -32053,29 +34823,46 @@ class L10nEn extends L10n {
   String get viewChartExpectedBoxes => 'Expected boxes, each with values, or min, q1, median, q3 and max';
 
   @override
-  String get viewChartBadBoxes =>
-      '{count, plural, =1{1 box has} other{{count} boxes have}} no numbers to read; skipped';
+  String viewChartBadBoxes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count boxes have', one: '1 box has');
+    return '$_temp0 no numbers to read; skipped';
+  }
 
   @override
-  String get viewChartBoxOrder =>
-      '{count, plural, =1{1 box has} other{{count} boxes have}} its five numbers out of order; sorted';
+  String viewChartBoxOrder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count boxes have', one: '1 box has');
+    return '$_temp0 its five numbers out of order; sorted';
+  }
 
   @override
-  String get viewChartBoxValueLimit => 'Reading at most {limit} values per box';
+  String viewChartBoxValueLimit(int limit) {
+    return 'Reading at most $limit values per box';
+  }
 
   @override
   String get viewChartExpectedCandles => 'Expected an array of candles, each with t, o, h, l and c';
 
   @override
-  String get viewChartBadCandles =>
-      '{count, plural, =1{1 candle lacks} other{{count} candles lack}} a finite open, high, low and close; skipped';
+  String viewChartBadCandles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count candles lack',
+      one: '1 candle lacks',
+    );
+    return '$_temp0 a finite open, high, low and close; skipped';
+  }
 
   @override
-  String get viewChartCandleRange =>
-      '{count, plural, =1{1 candle has} other{{count} candles have}} a high or low inside its open and close; widened';
+  String viewChartCandleRange(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count candles have', one: '1 candle has');
+    return '$_temp0 a high or low inside its open and close; widened';
+  }
 
   @override
-  String get viewChartLastCandles => 'Drawing only the latest {limit}';
+  String viewChartLastCandles(int limit) {
+    return 'Drawing only the latest $limit';
+  }
 
   @override
   String get viewChartOutliersName => 'Outliers';
@@ -32090,8 +34877,15 @@ class L10nEn extends L10n {
   String get viewChartWhiskers => 'Whiskers';
 
   @override
-  String get viewChartLongTasks =>
-      '{count, plural, =1{1 task is longer than {years} years; drawn as {years} years} other{{count} tasks are longer than {years} years; drawn as {years} years}}';
+  String viewChartLongTasks(int count, int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks are longer than $years years; drawn as $years years',
+      one: '1 task is longer than $years years; drawn as $years years',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get viewFullOpen => 'View full screen';
@@ -32471,13 +35265,19 @@ class L10nEn extends L10n {
   String get voiceModelFailed => 'Download failed';
 
   @override
-  String get voiceModelBytes => '{done} of {total}';
+  String voiceModelBytes(String done, String total) {
+    return '$done of $total';
+  }
 
   @override
-  String get voiceModelReadyNote => 'Uses {size}; works offline';
+  String voiceModelReadyNote(String size) {
+    return 'Uses $size; works offline';
+  }
 
   @override
-  String get voiceModelAbsentNote => 'About {size} to download';
+  String voiceModelAbsentNote(String size) {
+    return 'About $size to download';
+  }
 
   @override
   String get voiceModelWaitingNote => 'The download starts once the engine is running';
@@ -32498,7 +35298,9 @@ class L10nEn extends L10n {
   String get voiceModelFailIntegrity => 'The files didn’t pass verification';
 
   @override
-  String get voiceModelFailStorage => 'Not enough storage; about {size} more is needed';
+  String voiceModelFailStorage(String size) {
+    return 'Not enough storage; about $size more is needed';
+  }
 
   @override
   String get voiceModelFailEngine => 'The engine didn’t respond';
@@ -32519,7 +35321,9 @@ class L10nEn extends L10n {
   String get voiceModelMeteredTitle => 'Download over mobile data?';
 
   @override
-  String get voiceModelMeteredBody => 'The voice model is about {size} and will use mobile data.';
+  String voiceModelMeteredBody(String size) {
+    return 'The voice model is about $size and will use mobile data.';
+  }
 
   @override
   String get voiceModelDeleteTitle => 'Delete the voice model?';
@@ -32535,19 +35339,27 @@ class L10nEn extends L10n {
   String get voiceModelDeleteStopping => 'The download is still stopping. Delete again in a moment.';
 
   @override
-  String get voiceModelStartedToast => 'Downloading the voice model · about {size}';
+  String voiceModelStartedToast(String size) {
+    return 'Downloading the voice model · about $size';
+  }
 
   @override
-  String get voiceModelResumedToast => 'Resuming the voice model · about {size} left';
+  String voiceModelResumedToast(String size) {
+    return 'Resuming the voice model · about $size left';
+  }
 
   @override
   String get voiceModelReadyToast => 'Voice input is ready';
 
   @override
-  String get voiceModelFailedToast => 'Voice model download failed: {reason}';
+  String voiceModelFailedToast(String reason) {
+    return 'Voice model download failed: $reason';
+  }
 
   @override
-  String get voiceModelNoticeDownloading => 'Downloading the voice model {percent}%';
+  String voiceModelNoticeDownloading(int percent) {
+    return 'Downloading the voice model $percent%';
+  }
 
   @override
   String get voiceModelNoticePreparing => 'Checking the voice model';
@@ -32877,7 +35689,9 @@ class L10nEn extends L10n {
   String get webTargetPageFailed => 'Couldn’t open this page. You’re on the KH Go Web home page.';
 
   @override
-  String get webConnectHostFirst => 'Connect to “{name}” to open KH Go Web';
+  String webConnectHostFirst(String name) {
+    return 'Connect to “$name” to open KH Go Web';
+  }
 
   @override
   String get webTargetTabMissing => 'Couldn’t find this tab. Its plugin may be off.';
