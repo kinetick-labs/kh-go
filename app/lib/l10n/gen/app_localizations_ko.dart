@@ -1312,262 +1312,160 @@ class L10nKo extends L10n {
   String get activitySpanTiny => '<0.1초';
 
   @override
-  String activityTokensTenThousands(String value) {
-    return '$value만';
-  }
+  String get activityTokensTenThousands => '{value}만';
 
   @override
-  String activityTokensHundredMillions(String value) {
-    return '$value억';
-  }
+  String get activityTokensHundredMillions => '{value}억';
 
   @override
-  String activityUsageContextSemantics(String percent) {
-    return '컨텍스트 $percent 사용됨, 사용량 보기';
-  }
+  String get activityUsageContextSemantics => '컨텍스트 {percent} 사용됨, 사용량 보기';
 
   @override
-  String activityUsageSystemTokens(String tokens) {
-    return '시스템 $tokens';
-  }
+  String get activityUsageSystemTokens => '시스템 {tokens}';
 
   @override
-  String activityUsageToolTokens(String tokens) {
-    return '도구 $tokens';
-  }
+  String get activityUsageToolTokens => '도구 {tokens}';
 
   @override
-  String activityUsageMessageTokens(String tokens) {
-    return '메시지 $tokens';
-  }
+  String get activityUsageMessageTokens => '메시지 {tokens}';
 
   @override
-  String activityUsageTurns(int count) {
-    return '총 $count턴';
-  }
+  String get activityUsageTurns => '총 {count}턴';
 
   @override
-  String activityUsageCacheWriteTokens(String tokens) {
-    return '캐시 쓰기 $tokens';
-  }
+  String get activityUsageCacheWriteTokens => '캐시 쓰기 {tokens}';
 
   @override
-  String activitySummaryCommands(int count) {
-    return '명령 $count개 실행';
-  }
+  String get activitySummaryCommands => '명령 {count}개 실행';
 
   @override
-  String activitySummaryEditedFiles(int count) {
-    return '파일 $count개 수정';
-  }
+  String get activitySummaryEditedFiles => '파일 {count}개 수정';
 
   @override
-  String activitySummaryReadFiles(int count) {
-    return '파일 $count개 읽음';
-  }
+  String get activitySummaryReadFiles => '파일 {count}개 읽음';
 
   @override
-  String activitySummarySearches(int count) {
-    return '$count회 검색';
-  }
+  String get activitySummarySearches => '{count}회 검색';
 
   @override
-  String activitySummaryWeb(int count) {
-    return '웹 $count회 사용';
-  }
+  String get activitySummaryWeb => '웹 {count}회 사용';
 
   @override
-  String activitySummarySubagents(int count) {
-    return '서브 에이전트 $count회 호출';
-  }
+  String get activitySummarySubagents => '서브 에이전트 {count}회 호출';
 
   @override
-  String activitySummaryOther(int count) {
-    return '기타 도구 $count회 호출';
-  }
+  String get activitySummaryOther => '기타 도구 {count}회 호출';
 
   @override
-  String activitySummaryTotal(int count) {
-    return '도구 $count개 사용';
-  }
+  String get activitySummaryTotal => '도구 {count}개 사용';
 
   @override
-  String activityDiffBlockMarker(int index, int total) {
-    return '@@ $index/$total번째 변경 @@';
-  }
+  String get activityDiffBlockMarker => '@@ {index}/{total}번째 변경 @@';
 
   @override
-  String activityDiffEditMarker(int index, int total) {
-    return '$index번째 수정 (총 $total회)';
-  }
+  String get activityDiffEditMarker => '{index}번째 수정 (총 {total}회)';
 
   @override
-  String activityTraceSpanSemantics(String title, String detail, String duration) {
-    return '$title $detail, 소요 시간 $duration';
-  }
+  String get activityTraceSpanSemantics => '{title} {detail}, 소요 시간 {duration}';
 
   @override
-  String activityTraceGroupSemantics(String label, String duration) {
-    return '$label, 소요 시간 $duration';
-  }
+  String get activityTraceGroupSemantics => '{label}, 소요 시간 {duration}';
 
   @override
-  String activityTraceEstimatedCost(String cost) {
-    return '$cost (공식 단가 기준 추정)';
-  }
+  String get activityTraceEstimatedCost => '{cost} (공식 단가 기준 추정)';
 
   @override
-  String activityTraceReasoningTokens(String tokens) {
-    return '이 중 추론 $tokens';
-  }
+  String get activityTraceReasoningTokens => '이 중 추론 {tokens}';
 
   @override
-  String activityStepPosition(int turn, Object step) {
-    return '$turn턴 · $step단계';
-  }
+  String get activityStepPosition => '{turn}턴 · {step}단계';
 
   @override
-  String activityStepTokenSpeed(String speed) {
-    return '$speed 토큰/초';
-  }
+  String get activityStepTokenSpeed => '{speed} 토큰/초';
 
   @override
-  String activityStepRetryCount(int count) {
-    return '$count회';
-  }
+  String get activityStepRetryCount => '{count}회';
 
   @override
-  String activityStepTruncated(String text, int count) {
-    return '$text\n… (앞 ${count}k자만 표시, 전문은 복사해서 확인)';
-  }
+  String get activityStepTruncated => '{text}\n… (앞 {count}k자만 표시, 전문은 복사해서 확인)';
 
   @override
-  String activityStepLiveElapsed(String elapsed, String suffix) {
-    return '$elapsed · 진행 중$suffix';
-  }
+  String get activityStepLiveElapsed => '{elapsed} · 진행 중{suffix}';
 
   @override
-  String activityStepCopySection(String title) {
-    return '$title 복사';
-  }
+  String get activityStepCopySection => '{title} 복사';
 
   @override
-  String activityStepCopiedSection(String title) {
-    return '$title 복사됨';
-  }
+  String get activityStepCopiedSection => '{title} 복사됨';
 
   @override
-  String activitySlashDescriptionArgs(String description) {
-    return '$description · 인수를 입력한 뒤 전송';
-  }
+  String get activitySlashDescriptionArgs => '{description} · 인수를 입력한 뒤 전송';
 
   @override
-  String activitySpanSecondsText(String seconds) {
-    return '$seconds초';
-  }
+  String get activitySpanSecondsText => '{seconds}초';
 
   @override
-  String activitySpanSeconds(int seconds) {
-    return '$seconds초';
-  }
+  String get activitySpanSeconds => '{seconds}초';
 
   @override
-  String activitySpanMinutesSeconds(int minutes, String seconds) {
-    return '$minutes분 $seconds초';
-  }
+  String get activitySpanMinutesSeconds => '{minutes}분 {seconds}초';
 
   @override
-  String activitySpanHoursMinutes(int hours, String minutes) {
-    return '$hours시간 $minutes분';
-  }
+  String get activitySpanHoursMinutes => '{hours}시간 {minutes}분';
 
   @override
-  String activityCostUnderCent(String symbol) {
-    return '${symbol}0.01 미만';
-  }
+  String get activityCostUnderCent => '{symbol}0.01 미만';
 
   @override
-  String activityCostApprox(String symbol, String amount) {
-    return '약 $symbol$amount';
-  }
+  String get activityCostApprox => '약 {symbol}{amount}';
 
   @override
-  String activitySpanRetries(int count) {
-    return '$count회 재시도';
-  }
+  String get activitySpanRetries => '{count}회 재시도';
 
   @override
-  String activitySpanToolCalls(int count) {
-    return '도구 $count개 호출 선택';
-  }
+  String get activitySpanToolCalls => '도구 {count}개 호출 선택';
 
   @override
-  String activityRunningItems(int count) {
-    return '외 $count개 항목';
-  }
+  String get activityRunningItems => '외 {count}개 항목';
 
   @override
-  String activityRetryAttempt(int count) {
-    return '$count회째';
-  }
+  String get activityRetryAttempt => '{count}회째';
 
   @override
-  String activityDiffFileCount(int count) {
-    return '파일 $count개';
-  }
+  String get activityDiffFileCount => '파일 {count}개';
 
   @override
-  String activityDiffFileSemantics(String path, int added, int removed) {
-    return '$path, $added줄 추가, $removed줄 삭제';
-  }
+  String get activityDiffFileSemantics => '{path}, {added}줄 추가, {removed}줄 삭제';
 
   @override
-  String activityDiffEditNumber(int edit) {
-    return '$edit번째 수정';
-  }
+  String get activityDiffEditNumber => '{edit}번째 수정';
 
   @override
-  String activityDiffHunkNumber(int index) {
-    return '$index번째 변경';
-  }
+  String get activityDiffHunkNumber => '{index}번째 변경';
 
   @override
-  String activityDiffFromLine(int line) {
-    return '$line행부터';
-  }
+  String get activityDiffFromLine => '{line}행부터';
 
   @override
-  String activityDiffEditCount(int count) {
-    return '$count회 수정';
-  }
+  String get activityDiffEditCount => '{count}회 수정';
 
   @override
-  String activityLunarZodiac(String animal) {
-    return '$animal의 해 복 많이 받으세요';
-  }
+  String get activityLunarZodiac => '{animal}의 해 복 많이 받으세요';
 
   @override
-  String activityReminderHours(int hours) {
-    return '$hours시간째 쉬지 않고 달리고 있어요. 잠깐 쉴까요?';
-  }
+  String get activityReminderHours => '{hours}시간째 쉬지 않고 달리고 있어요. 잠깐 쉴까요?';
 
   @override
   String get activityStepModelRequest => '모델 요청 1회';
 
   @override
-  String activityStepModelRequestDetail(String detail) {
-    return '모델 요청 1회 · $detail';
-  }
+  String get activityStepModelRequestDetail => '모델 요청 1회 · {detail}';
 
   @override
-  String activityUsageEstimatedCost(String symbol, String amount) {
-    return '약 $symbol$amount';
-  }
+  String get activityUsageEstimatedCost => '약 {symbol}{amount}';
 
   @override
-  String activitySlashCommandSemantics(String label, String name) {
-    return '$label, /$name';
-  }
+  String get activitySlashCommandSemantics => '{label}, /{name}';
 
   @override
   String get activityQuotaTitle => '구독 할당량';
@@ -1618,14 +1516,10 @@ class L10nKo extends L10n {
   String get activityQuotaSevenDayOpus => '7일 · Opus';
 
   @override
-  String activityQuotaUsed(String value) {
-    return '$value 사용됨';
-  }
+  String get activityQuotaUsed => '{value} 사용됨';
 
   @override
-  String activityQuotaReset(String time) {
-    return '초기화 시각: $time';
-  }
+  String get activityQuotaReset => '초기화 시각: {time}';
 
   @override
   String get activityToolListSeparator => ', ';
@@ -2939,9 +2833,7 @@ class L10nKo extends L10n {
   String get agentControlMode => '권한 모드';
 
   @override
-  String agentControlModeSemantics(String mode) {
-    return '권한 모드: $mode';
-  }
+  String get agentControlModeSemantics => '권한 모드: {mode}';
 
   @override
   String get agentControlModeDefault => '파일 수정이나 명령어 실행 전에 먼저 확인해요';
@@ -3022,19 +2914,13 @@ class L10nKo extends L10n {
   String get agentControlWindowWeeklySonnet => '7일 · Sonnet';
 
   @override
-  String agentControlLimitResets(String time) {
-    return '$time에 초기화';
-  }
+  String get agentControlLimitResets => '{time}에 초기화';
 
   @override
-  String agentControlLimitUsed(String window, String percent) {
-    return '$window 할당량 $percent 사용';
-  }
+  String get agentControlLimitUsed => '{window} 할당량 {percent} 사용';
 
   @override
-  String agentControlLimitReached(String window) {
-    return '$window 할당량을 모두 사용했어요';
-  }
+  String get agentControlLimitReached => '{window} 할당량을 모두 사용했어요';
 
   @override
   String get agentControlCost => '이번 세션 비용';
@@ -3064,30 +2950,22 @@ class L10nKo extends L10n {
   String get agentControlAccountApiKey => 'API 키 출처';
 
   @override
-  String agentControlInit(String file) {
-    return '$file 생성';
-  }
+  String get agentControlInit => '{file} 생성';
 
   @override
   String get agentControlTasks => '백그라운드 작업';
 
   @override
-  String agentControlTasksRunning(int count) {
-    return '백그라운드 작업 $count개 실행 중';
-  }
+  String get agentControlTasksRunning => '백그라운드 작업 {count}개 실행 중';
 
   @override
-  String agentControlTasksEnded(int count) {
-    return '백그라운드 작업 $count개 완료';
-  }
+  String get agentControlTasksEnded => '백그라운드 작업 {count}개 완료';
 
   @override
   String get agentControlTaskPending => '대기 중';
 
   @override
-  String agentControlGoalBudget(String used, String budget) {
-    return '$used / $budget 토큰 사용';
-  }
+  String get agentControlGoalBudget => '{used} / {budget} 토큰 사용';
 
   @override
   String get agentControlQueuedDropped => '전송되지 않음';
@@ -3099,9 +2977,7 @@ class L10nKo extends L10n {
   String get agentAccountViaKey => 'API 키';
 
   @override
-  String agentAccountViaKeyNamed(String name) {
-    return 'API 키 · $name';
-  }
+  String get agentAccountViaKeyNamed => 'API 키 · {name}';
 
   @override
   String get agentAccountViaAccount => '계정 로그인';
@@ -3134,27 +3010,19 @@ class L10nKo extends L10n {
   String get agentContextFree => '남은 공간';
 
   @override
-  String agentContextDeferred(String name) {
-    return '$name (필요 시 로드)';
-  }
+  String get agentContextDeferred => '{name} (필요 시 로드)';
 
   @override
   String get agentModelDefault => '기본 모델';
 
   @override
-  String agentModelLater(String name) {
-    return '$name와(과) 한 번 대화하고 나면 사용 가능한 모델과 사고 깊이가 여기에 표시돼요. 그전까지는 새 채팅에 기본 설정을 사용해요.';
-  }
+  String get agentModelLater => '{name}와(과) 한 번 대화하고 나면 사용 가능한 모델과 사고 깊이가 여기에 표시돼요. 그전까지는 새 채팅에 기본 설정을 사용해요.';
 
   @override
-  String agentModelOwn(String name) {
-    return '$name에서는 선택할 모델을 제공하지 않아 자체 설정을 사용해요.';
-  }
+  String get agentModelOwn => '{name}에서는 선택할 모델을 제공하지 않아 자체 설정을 사용해요.';
 
   @override
-  String agentImagesUnsupported(String name) {
-    return '$name 채팅에서는 이미지를 보낼 수 없어요';
-  }
+  String get agentImagesUnsupported => '{name} 채팅에서는 이미지를 보낼 수 없어요';
 
   @override
   String get agentImagesTooLarge => '이미지가 너무 많거나 용량이 커서 한 번에 보낼 수 없어요. 장수를 줄여서 다시 시도해 주세요';
@@ -3328,10 +3196,7 @@ class L10nKo extends L10n {
   String get agentInventoryFailed => '불러오지 못했어요';
 
   @override
-  String agentInventoryCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count개');
-    return '$_temp0';
-  }
+  String get agentInventoryCount => '{count, plural, other{{count}개}}';
 
   @override
   String get agentInventoryNone => '없음';
@@ -3346,9 +3211,7 @@ class L10nKo extends L10n {
   String get agentInventoryNoInstructions => '지침 파일이 없어요';
 
   @override
-  String agentInventoryNote(String name) {
-    return '이번 대화에서 $name(이)가 불러온 항목이에요.';
-  }
+  String get agentInventoryNote => '이번 대화에서 {name}(이)가 불러온 항목이에요.';
 
   @override
   String get agentMcpConnected => '연결됨';
@@ -3366,10 +3229,7 @@ class L10nKo extends L10n {
   String get agentMcpDisabled => '비활성화됨';
 
   @override
-  String agentMcpTools(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '도구 $count개');
-    return '$_temp0';
-  }
+  String get agentMcpTools => '{count, plural, other{도구 {count}개}}';
 
   @override
   String get agentScopeProject => '프로젝트';
@@ -3390,9 +3250,7 @@ class L10nKo extends L10n {
   String get agentInstructionLoadFailed => '이 파일을 읽지 못했어요';
 
   @override
-  String agentInstructionSaveFailed(String error) {
-    return '저장하지 못했어요: $error';
-  }
+  String get agentInstructionSaveFailed => '저장하지 못했어요: {error}';
 
   @override
   String get peersToolList => '참여 중인 에이전트 확인';
@@ -3407,14 +3265,10 @@ class L10nKo extends L10n {
   String get peersToolRead => '대화 보기';
 
   @override
-  String peersAsk(String agent) {
-    return '$agent에게 질문';
-  }
+  String get peersAsk => '{agent}에게 질문';
 
   @override
-  String peersTell(String agent) {
-    return '$agent에게 메모 남기기';
-  }
+  String get peersTell => '{agent}에게 메모 남기기';
 
   @override
   String get peersReply => '답변';
@@ -3435,40 +3289,22 @@ class L10nKo extends L10n {
   String get peersSilent => '응답 없음';
 
   @override
-  String peersTalk(String agents) {
-    return '$agents와(과) 논의';
-  }
+  String get peersTalk => '{agents}와(과) 논의';
 
   @override
-  String peersWaiting(String agents) {
-    return '$agents의 응답 대기 중';
-  }
+  String get peersWaiting => '{agents}의 응답 대기 중';
 
   @override
-  String peersSays(String agent, String text) {
-    return '$agent: $text';
-  }
+  String get peersSays => '{agent}: {text}';
 
   @override
-  String peersReplyTo(String agent) {
-    return '$agent에게 답변';
-  }
+  String get peersReplyTo => '{agent}에게 답변';
 
   @override
-  String peersCut(int count, String agent) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$agent의 대화에 $countString자가 더 있어요';
-  }
+  String get peersCut => '{agent}의 대화에 {count}자가 더 있어요';
 
   @override
-  String peersWhole(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '원문 보기 · $countString자';
-  }
+  String get peersWhole => '원문 보기 · {count}자';
 
   @override
   String get peersWorkOpen => '대화방을 만들었어요';
@@ -3664,10 +3500,7 @@ class L10nKo extends L10n {
   String get agentsTitle => '에이전트';
 
   @override
-  String agentsReady(int count) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count개 사용 가능');
-    return '$_temp0';
-  }
+  String get agentsReady => '{count, plural, other{{count}개 사용 가능}}';
 
   @override
   String get agentsInUse => '사용 중';
@@ -3685,9 +3518,7 @@ class L10nKo extends L10n {
   String get agentsManageHint => '설치, 로그인, API 키 및 기본 설정';
 
   @override
-  String agentsInstallHint(String name) {
-    return '이 호스트에 $name 설치';
-  }
+  String get agentsInstallHint => '이 호스트에 {name} 설치';
 
   @override
   String get agentSignInClaude => 'Claude 계정으로 로그인';
@@ -3753,23 +3584,13 @@ class L10nKo extends L10n {
   String get agentLiveEndTitle => '이 세션을 종료할까요?';
 
   @override
-  String agentLiveEndAllTitle(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '이 세션 $count개를 종료할까요?',
-      one: '이 세션을 종료할까요?',
-    );
-    return '$_temp0';
-  }
+  String get agentLiveEndAllTitle => '{count, plural, =1{이 세션을 종료할까요?} other{이 세션 {count}개를 종료할까요?}}';
 
   @override
   String get agentLiveEndBody => '아직 작업 중이에요. 종료하면 이번 턴은 끝나지 않지만 대화 기록은 유지되며 나중에 메시지를 보내 이어서 진행할 수 있어요.';
 
   @override
-  String agentLiveEndFailed(String detail) {
-    return '종료하지 못했어요: $detail';
-  }
+  String get agentLiveEndFailed => '종료하지 못했어요: {detail}';
 
   @override
   String get agentLiveNote =>
@@ -3785,10 +3606,7 @@ class L10nKo extends L10n {
   String get terminalCommandHint => '이 채팅의 폴더에서 터미널 열기';
 
   @override
-  String agentLiveIdleFor(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes분 유휴');
-    return '$_temp0';
-  }
+  String get agentLiveIdleFor => '{minutes, plural, other{{minutes}분 유휴}}';
 
   @override
   String get agentLimitsTitle => '실행 및 자동 종료';
@@ -3800,10 +3618,7 @@ class L10nKo extends L10n {
   String get agentLimitsIdleNow => '즉시';
 
   @override
-  String agentLimitsIdleMinutes(int minutes) {
-    String _temp0 = intl.Intl.pluralLogic(minutes, locale: localeName, other: '$minutes분');
-    return '$_temp0';
-  }
+  String get agentLimitsIdleMinutes => '{minutes, plural, other{{minutes}분}}';
 
   @override
   String get agentLimitsMax => '최대 동시 실행 수';
@@ -3812,9 +3627,7 @@ class L10nKo extends L10n {
   String get agentLimitsNote => '유휴 상태이면서 어느 화면에도 열려 있지 않은 세션만 종료돼요. 작업 중이거나 확인을 기다리는 세션은 종료되지 않아요.';
 
   @override
-  String agentLimitsFailed(String detail) {
-    return '변경하지 못했어요: $detail';
-  }
+  String get agentLimitsFailed => '변경하지 못했어요: {detail}';
 
   @override
   String get agentSlashGroupApp => '앱';
@@ -4321,9 +4134,7 @@ class L10nKo extends L10n {
   String get botsFolderOpenFailed => '이 폴더를 열 수 없어요';
 
   @override
-  String botsFolderCount(int count) {
-    return '폴더 $count개';
-  }
+  String get botsFolderCount => '폴더 {count}개';
 
   @override
   String get botsWorkingFolder => '작업 디렉터리';
@@ -4353,50 +4164,34 @@ class L10nKo extends L10n {
   String get botsFolderRefused => '호스트가 이 폴더를 거부했어요. 삭제되었거나 접근 권한이 없거나 보호된 경로일 수 있어요. 다른 폴더를 선택하거나 다시 시도해 주세요.';
 
   @override
-  String botsChildCount(int count) {
-    return '하위 에이전트 $count개';
-  }
+  String get botsChildCount => '하위 에이전트 {count}개';
 
   @override
   String get botsCurrentChat => '현재 채팅';
 
   @override
-  String botsSubagentCount(int count) {
-    return '서브 에이전트 $count개';
-  }
+  String get botsSubagentCount => '서브 에이전트 {count}개';
 
   @override
-  String botsRunningCount(int count) {
-    return '$count개 실행 중';
-  }
+  String get botsRunningCount => '{count}개 실행 중';
 
   @override
-  String botsFailedCount(int count) {
-    return '$count개 오류';
-  }
+  String get botsFailedCount => '{count}개 오류';
 
   @override
-  String botsNestedCount(int count) {
-    return '하위 에이전트 $count개 포함';
-  }
+  String get botsNestedCount => '하위 에이전트 {count}개 포함';
 
   @override
-  String botsBackToParent(String title) {
-    return '\'$title\'(으)로 돌아가기';
-  }
+  String get botsBackToParent => '\'{title}\'(으)로 돌아가기';
 
   @override
-  String botsTeamMemberCount(int count) {
-    return '에이전트 팀, 멤버 $count명';
-  }
+  String get botsTeamMemberCount => '에이전트 팀, 멤버 {count}명';
 
   @override
   String get botsAgentTeam => '에이전트 팀';
 
   @override
-  String botsSubagentRunningCount(int count, int running) {
-    return '서브 에이전트 $count개, $running개 실행 중';
-  }
+  String get botsSubagentRunningCount => '서브 에이전트 {count}개, {running}개 실행 중';
 
   @override
   String get botsSubagents => '서브 에이전트';
@@ -4426,9 +4221,7 @@ class L10nKo extends L10n {
   String get botsTeamEnable => '팀 켜기';
 
   @override
-  String botsMembersWorking(int count) {
-    return '멤버 $count명이 작업 중이에요';
-  }
+  String get botsMembersWorking => '멤버 {count}명이 작업 중이에요';
 
   @override
   String get botsTeamStandby => '모두 대기 중';
@@ -4464,9 +4257,7 @@ class L10nKo extends L10n {
   String get botsUnassigned => '미배정';
 
   @override
-  String botsTaskWaitingFor(String dependencies) {
-    return '$dependencies 대기 중';
-  }
+  String get botsTaskWaitingFor => '{dependencies} 대기 중';
 
   @override
   String get botsWriteOverlap => '쓰기 범위가 겹쳐요';
@@ -4496,9 +4287,7 @@ class L10nKo extends L10n {
   String get botsMessagesIncomplete => '일부 멤버의 메시지를 불러오지 못했어요 · 다시 시도';
 
   @override
-  String botsDateTime(String date, String time) {
-    return '$date $time';
-  }
+  String get botsDateTime => '{date} {time}';
 
   @override
   String get botsViewDetails => '세부 정보 보기';
@@ -4531,9 +4320,7 @@ class L10nKo extends L10n {
   String get botsSubmit => '제출';
 
   @override
-  String botsChooseModelFor(String name) {
-    return '$name의 모델을 선택해 주세요';
-  }
+  String get botsChooseModelFor => '{name}의 모델을 선택해 주세요';
 
   @override
   String get botsModelGreeting => '모델을 고르면 먼저 인사를 건네어요';
@@ -4566,14 +4353,10 @@ class L10nKo extends L10n {
   String get botsEarlierMessages => '이전 메시지';
 
   @override
-  String botsComposerHint(String name) {
-    return '$name에게 메시지 보내기…';
-  }
+  String get botsComposerHint => '{name}에게 메시지 보내기…';
 
   @override
-  String botsDeleteNamed(String name) {
-    return '\'$name\'을(를) 삭제할까요?';
-  }
+  String get botsDeleteNamed => '\'{name}\'을(를) 삭제할까요?';
 
   @override
   String get botsDeleteBotBody => '대화는 그대로 남고 기억은 보관함으로 이동해요.';
@@ -4630,9 +4413,7 @@ class L10nKo extends L10n {
   String get botsLastMonth => '최근 30일';
 
   @override
-  String botsMonthCalls(int count) {
-    return '최근 30일 · $count회 호출';
-  }
+  String get botsMonthCalls => '최근 30일 · {count}회 호출';
 
   @override
   String get botsFullRecord => '전체 기록';
@@ -4668,9 +4449,7 @@ class L10nKo extends L10n {
   String get botsEffortMax => '최대';
 
   @override
-  String botsNamedRecord(String name) {
-    return '$name · 전체 기록';
-  }
+  String get botsNamedRecord => '{name} · 전체 기록';
 
   @override
   String get botsOrganizingNotes => '노트 정리 중';
@@ -4715,106 +4494,70 @@ class L10nKo extends L10n {
   String get botsJustNow => '방금 전';
 
   @override
-  String botsCountHundredMillion(String value) {
-    return '$value억';
-  }
+  String get botsCountHundredMillion => '{value}억';
 
   @override
-  String botsCountTenThousand(String value) {
-    return '$value만';
-  }
+  String get botsCountTenThousand => '{value}만';
 
   @override
   String get botsModelNotSelected => '선택되지 않음';
 
   @override
-  String botsYourPreview(String preview) {
-    return '나: $preview';
-  }
+  String get botsYourPreview => '나: {preview}';
 
   @override
-  String botsEventWorking(String name) {
-    return '$name이(가) 작업을 시작했어요';
-  }
+  String get botsEventWorking => '{name}이(가) 작업을 시작했어요';
 
   @override
-  String botsEventApproval(String name) {
-    return '$name이(가) 승인을 기다리고 있어요';
-  }
+  String get botsEventApproval => '{name}이(가) 승인을 기다리고 있어요';
 
   @override
-  String botsEventDone(String name) {
-    return '$name의 작업이 끝났어요';
-  }
+  String get botsEventDone => '{name}의 작업이 끝났어요';
 
   @override
-  String botsEventStopped(String name) {
-    return '$name의 작업을 중지했어요';
-  }
+  String get botsEventStopped => '{name}의 작업을 중지했어요';
 
   @override
-  String botsEventFailed(String name) {
-    return '$name이(가) 답변하지 못했어요';
-  }
+  String get botsEventFailed => '{name}이(가) 답변하지 못했어요';
 
   @override
-  String botsEventMissed(String name) {
-    return '$name이(가) 제때 응답하지 않았어요';
-  }
+  String get botsEventMissed => '{name}이(가) 제때 응답하지 않았어요';
 
   @override
-  String botsEventLookup(String name) {
-    return '$name이(가) 자신의 채팅 기록을 살펴봤어요';
-  }
+  String get botsEventLookup => '{name}이(가) 자신의 채팅 기록을 살펴봤어요';
 
   @override
-  String botsEventLookupQuery(String name, String query) {
-    return '$name이(가) 자신의 채팅에서 \'$query\'을(를) 찾았어요';
-  }
+  String get botsEventLookupQuery => '{name}이(가) 자신의 채팅에서 \'{query}\'을(를) 찾았어요';
 
   @override
-  String botsEventResumed(String name) {
-    return '$name이(가) 재시작 후 작업을 이어갔어요';
-  }
+  String get botsEventResumed => '{name}이(가) 재시작 후 작업을 이어갔어요';
 
   @override
-  String botsEventCut(String name) {
-    return '$name이(가) 다시 재시작으로 중단되어 멈췄어요';
-  }
+  String get botsEventCut => '{name}이(가) 다시 재시작으로 중단되어 멈췄어요';
 
   @override
   String get botsAutomation => '자동화 작업';
 
   @override
-  String botsAutomationText(String text) {
-    return '자동화 작업: $text';
-  }
+  String get botsAutomationText => '자동화 작업: {text}';
 
   @override
   String get botsOtherBot => '다른 봇';
 
   @override
-  String botsMessageFrom(String name) {
-    return '$name의 메시지';
-  }
+  String get botsMessageFrom => '{name}의 메시지';
 
   @override
-  String botsEventReplied(String name) {
-    return '$name이(가) 답장했어요';
-  }
+  String get botsEventReplied => '{name}이(가) 답장했어요';
 
   @override
   String get botsGroupReplied => '그룹에 새 답장이 있어요';
 
   @override
-  String botsNamedGroupReplied(String name) {
-    return '\'$name\' 그룹에 새 답장이 있어요';
-  }
+  String get botsNamedGroupReplied => '\'{name}\' 그룹에 새 답장이 있어요';
 
   @override
-  String botsEventCalledStop(String name) {
-    return '$name이(가) 작업을 중지했어요';
-  }
+  String get botsEventCalledStop => '{name}이(가) 작업을 중지했어요';
 
   @override
   String get botsChooseMember => '멤버 선택';
@@ -4832,14 +4575,10 @@ class L10nKo extends L10n {
   String get botsTeamLoadFailed => '봇 팀을 불러오지 못했어요';
 
   @override
-  String botsBotCount(int count) {
-    return '봇 $count개';
-  }
+  String get botsBotCount => '봇 {count}개';
 
   @override
-  String botsRoomCount(int count) {
-    return '그룹 채팅 $count개';
-  }
+  String get botsRoomCount => '그룹 채팅 {count}개';
 
   @override
   String get botsNewBot => '새 봇';
@@ -4875,9 +4614,7 @@ class L10nKo extends L10n {
   String get botsNoChats => '아직 채팅이 없어요';
 
   @override
-  String botsUnreadCount(int count) {
-    return '읽지 않음 $count개';
-  }
+  String get botsUnreadCount => '읽지 않음 {count}개';
 
   @override
   String get botsMainTag => '메인';
@@ -4886,19 +4623,13 @@ class L10nKo extends L10n {
   String get botsMemberNeedsApproval => '승인을 기다리는 멤버가 있어요';
 
   @override
-  String botsNamedWorking(String name) {
-    return '$name 작업 중';
-  }
+  String get botsNamedWorking => '{name} 작업 중';
 
   @override
-  String botsNamesWorking(String names) {
-    return '$names 작업 중';
-  }
+  String get botsNamesWorking => '{names} 작업 중';
 
   @override
-  String botsMemberCount(int count) {
-    return '멤버 $count명';
-  }
+  String get botsMemberCount => '멤버 {count}명';
 
   @override
   String get botsUpdateRequired => 'DS Bot 업데이트가 필요해요';
@@ -4913,14 +4644,10 @@ class L10nKo extends L10n {
   String get botsInstallDescription => '각자의 기억과 역할을 가진 상시 대기 봇 팀';
 
   @override
-  String botsInstallOnHost(String host) {
-    return '$host에 설치하면 바로 사용할 수 있어요';
-  }
+  String get botsInstallOnHost => '{host}에 설치하면 바로 사용할 수 있어요';
 
   @override
-  String botsRunsOnHost(String host) {
-    return '$host에서 실행됨';
-  }
+  String get botsRunsOnHost => '{host}에서 실행됨';
 
   @override
   String get botsInstalling => '설치 중';
@@ -4941,9 +4668,7 @@ class L10nKo extends L10n {
   String get botsMemoryDraftExample => '예: 금요일 전까지 초안 제출';
 
   @override
-  String botsMemoryCount(int count) {
-    return '기억 · $count';
-  }
+  String get botsMemoryCount => '기억 · {count}';
 
   @override
   String get botsMemoryReadFailed => '기억을 불러오지 못했어요';
@@ -4982,9 +4707,7 @@ class L10nKo extends L10n {
   String get botsGroupNameOptional => '그룹 이름 (선택)';
 
   @override
-  String botsMembersSelected(int count) {
-    return '멤버 · $count명 선택됨';
-  }
+  String get botsMembersSelected => '멤버 · {count}명 선택됨';
 
   @override
   String get botsPickTwoBots => '봇을 최소 2개 선택해 주세요';
@@ -5004,14 +4727,10 @@ class L10nKo extends L10n {
   String get botsRoomGone => '이 그룹 채팅은 더 이상 존재하지 않아요';
 
   @override
-  String botsNamedSpeaking(String name) {
-    return '$name 발언 중';
-  }
+  String get botsNamedSpeaking => '{name} 발언 중';
 
   @override
-  String botsNamedActivity(String name, String activity) {
-    return '$name: $activity';
-  }
+  String get botsNamedActivity => '{name}: {activity}';
 
   @override
   String get botsWorking => '작업 중';
@@ -5044,19 +4763,13 @@ class L10nKo extends L10n {
   String get botsDeleteRoomBody => '그룹 대화 기록은 유지되고 그룹 기억은 보관함으로 이동해요.';
 
   @override
-  String botsNamedAdmin(String name) {
-    return '관리자 $name';
-  }
+  String get botsNamedAdmin => '관리자 {name}';
 
   @override
-  String botsRoomWorkingCount(int count) {
-    return '$count명 작업 중';
-  }
+  String get botsRoomWorkingCount => '{count}명 작업 중';
 
   @override
-  String botsMembersCountTitle(int count) {
-    return '멤버 · $count';
-  }
+  String get botsMembersCountTitle => '멤버 · {count}';
 
   @override
   String get botsStopMember => '중지';
@@ -5194,9 +4907,7 @@ class L10nKo extends L10n {
   String get botsFeaturedPlugins => '추천 플러그인';
 
   @override
-  String botsPluginSource(String source) {
-    return '플러그인 정보 출처: $source';
-  }
+  String get botsPluginSource => '플러그인 정보 출처: {source}';
 
   @override
   String get botsPromptIdeas => '활용 팁';
@@ -5208,22 +4919,16 @@ class L10nKo extends L10n {
   String get botsLink => '링크';
 
   @override
-  String botsLinkOpenFailed(String host) {
-    return '$host 주소를 열지 못했어요';
-  }
+  String get botsLinkOpenFailed => '{host} 주소를 열지 못했어요';
 
   @override
-  String botsYearMonth(int year, String month) {
-    return '$year년 $month월';
-  }
+  String get botsYearMonth => '{year}년 {month}월';
 
   @override
   String get botsCopyGroupNumber => '그룹 번호 복사';
 
   @override
-  String botsQrCodeLabel(String title) {
-    return '$title QR 코드';
-  }
+  String get botsQrCodeLabel => '{title} QR 코드';
 
   @override
   String get botsFiles => '파일';
@@ -5232,9 +4937,7 @@ class L10nKo extends L10n {
   String get botsEmptyCell => '(비어 있음)';
 
   @override
-  String botsYesterdayTime(String time) {
-    return '어제 $time';
-  }
+  String get botsYesterdayTime => '어제 {time}';
 
   @override
   String get botsOutsideWorkspace => '워크스페이스 밖';
@@ -5261,14 +4964,10 @@ class L10nKo extends L10n {
   String get botsEmptyFolder => '빈 폴더';
 
   @override
-  String botsFileCount(int count) {
-    return '파일 $count개';
-  }
+  String get botsFileCount => '파일 {count}개';
 
   @override
-  String botsTruncatedItems(int count) {
-    return '처음 $count개 항목만 표시했어요';
-  }
+  String get botsTruncatedItems => '처음 {count}개 항목만 표시했어요';
 
   @override
   String get botsMoreActions => '더 많은 작업';
@@ -5359,14 +5058,10 @@ class L10nKo extends L10n {
   String get botsPetMakeSubtitle => 'GIF, 스티커, 테마를 펫 팩으로 변환해요';
 
   @override
-  String botsPetImportDone(String name) {
-    return '\'$name\' 펫이 도착했어요';
-  }
+  String get botsPetImportDone => '\'{name}\' 펫이 도착했어요';
 
   @override
-  String botsPetCodexTitle(String name) {
-    return '\'$name\' 펫을 Codex 펫에서 변환했어요';
-  }
+  String get botsPetCodexTitle => '\'{name}\' 펫을 Codex 펫에서 변환했어요';
 
   @override
   String get botsPetCodexBody => '대부분 그대로 옮겨졌지만 몇 가지는 조금 다르게 동작해요:';
@@ -5411,9 +5106,7 @@ class L10nKo extends L10n {
   String get botsPetCodexMissingSource => '팩에 출처 정보가 없어요';
 
   @override
-  String botsPetImportReplaced(String name) {
-    return '\'$name\' 펫을 새 버전으로 교체했어요';
-  }
+  String get botsPetImportReplaced => '\'{name}\' 펫을 새 버전으로 교체했어요';
 
   @override
   String get botsPetImportNotZip => 'ZIP 파일이 아니에요';
@@ -5422,19 +5115,13 @@ class L10nKo extends L10n {
   String get botsPetImportNoPack => 'ZIP 안에 pack.json이 없어요';
 
   @override
-  String botsPetImportBadPack(String detail) {
-    return 'pack.json에 문제가 있어요: $detail';
-  }
+  String get botsPetImportBadPack => 'pack.json에 문제가 있어요: {detail}';
 
   @override
-  String botsPetImportMissingSheet(String name) {
-    return 'ZIP 안에 프레임 시트 $name이(가) 빠져 있어요';
-  }
+  String get botsPetImportMissingSheet => 'ZIP 안에 프레임 시트 {name}이(가) 빠져 있어요';
 
   @override
-  String botsPetImportBadSheet(String name) {
-    return '프레임 시트가 올바르지 않아요: $name (완전한 PNG, 한 변 최대 4096픽셀, 모든 프레임이 이미지 안에 있어야 해요)';
-  }
+  String get botsPetImportBadSheet => '프레임 시트가 올바르지 않아요: {name} (완전한 PNG, 한 변 최대 4096픽셀, 모든 프레임이 이미지 안에 있어야 해요)';
 
   @override
   String get botsPetImportTooLarge => '이 펫 팩은 너무 커요';
@@ -5443,17 +5130,13 @@ class L10nKo extends L10n {
   String get botsPetImportStorage => '기기에 저장하지 못했어요. 다시 시도해 주세요';
 
   @override
-  String botsPetRemoveTitle(String name) {
-    return '\'$name\' 펫을 삭제할까요?';
-  }
+  String get botsPetRemoveTitle => '\'{name}\' 펫을 삭제할까요?';
 
   @override
   String get botsPetRemoveBody => '삭제한 뒤에도 나중에 다시 가져올 수 있어요.';
 
   @override
-  String botsPetRemoveFailed(String name) {
-    return '\'$name\' 펫을 삭제하지 못했어요. 다시 시도해 주세요';
-  }
+  String get botsPetRemoveFailed => '\'{name}\' 펫을 삭제하지 못했어요. 다시 시도해 주세요';
 
   @override
   String get botsPetSize => '크기';
@@ -5471,9 +5154,7 @@ class L10nKo extends L10n {
   String get botsPetShowNow => '지금 표시';
 
   @override
-  String botsPetHiddenUntil(String time) {
-    return '$time까지 숨김';
-  }
+  String get botsPetHiddenUntil => '{time}까지 숨김';
 
   @override
   String get botsKeyEsc => 'Esc 전송';
@@ -5521,9 +5202,7 @@ class L10nKo extends L10n {
   String get botsTerminalRenameFailed => '이름을 바꾸지 못했어요';
 
   @override
-  String botsTerminalCloseNamed(String title) {
-    return '\'$title\' 터미널을 닫을까요?';
-  }
+  String get botsTerminalCloseNamed => '\'{title}\' 터미널을 닫을까요?';
 
   @override
   String get botsTerminalCloseBody => '안에서 실행 중인 프로세스가 종료돼요';
@@ -5580,9 +5259,7 @@ class L10nKo extends L10n {
   String get botsTerminalEnded => '종료됨';
 
   @override
-  String botsTerminalExitCode(int code) {
-    return '종료됨 · 종료 코드 $code';
-  }
+  String get botsTerminalExitCode => '종료됨 · 종료 코드 {code}';
 
   @override
   String get botsTerminalGone => '이 터미널은 더 이상 존재하지 않아요';
@@ -5594,97 +5271,73 @@ class L10nKo extends L10n {
   String get botsToolWorkingRun => '명령 실행 중';
 
   @override
-  String botsToolApprovalRun(String name) {
-    return '$name이(가) 명령을 실행하려 해요';
-  }
+  String get botsToolApprovalRun => '{name}이(가) 명령을 실행하려 해요';
 
   @override
   String get botsToolWorkingRead => '파일 보는 중';
 
   @override
-  String botsToolApprovalRead(String name) {
-    return '$name이(가) 파일을 보려 해요';
-  }
+  String get botsToolApprovalRead => '{name}이(가) 파일을 보려 해요';
 
   @override
   String get botsToolWorkingEdit => '파일 수정 중';
 
   @override
-  String botsToolApprovalEdit(String name) {
-    return '$name이(가) 파일을 수정하려 해요';
-  }
+  String get botsToolApprovalEdit => '{name}이(가) 파일을 수정하려 해요';
 
   @override
   String get botsToolWorkingSearch => '웹 검색 중';
 
   @override
-  String botsToolApprovalSearch(String name) {
-    return '$name이(가) 웹을 검색하려 해요';
-  }
+  String get botsToolApprovalSearch => '{name}이(가) 웹을 검색하려 해요';
 
   @override
   String get botsToolWorkingBrowse => '웹페이지 보는 중';
 
   @override
-  String botsToolApprovalBrowse(String name) {
-    return '$name이(가) 웹페이지를 보려 해요';
-  }
+  String get botsToolApprovalBrowse => '{name}이(가) 웹페이지를 보려 해요';
 
   @override
   String get botsToolWorkingMessage => '다른 봇에게 연락 중';
 
   @override
-  String botsToolApprovalMessage(String name) {
-    return '$name이(가) 다른 봇에게 연락하려 해요';
-  }
+  String get botsToolApprovalMessage => '{name}이(가) 다른 봇에게 연락하려 해요';
 
   @override
   String get botsToolWorkingGroup => '그룹에서 대화 중';
 
   @override
-  String botsToolApprovalGroup(String name) {
-    return '$name이(가) 그룹에서 대화하려 해요';
-  }
+  String get botsToolApprovalGroup => '{name}이(가) 그룹에서 대화하려 해요';
 
   @override
   String get botsToolWorkingMemory => '기억 정리 중';
 
   @override
-  String botsToolApprovalMemory(String name) {
-    return '$name이(가) 기억을 정리하려 해요';
-  }
+  String get botsToolApprovalMemory => '{name}이(가) 기억을 정리하려 해요';
 
   @override
   String get botsToolWorkingRecall => '기록 살펴보는 중';
 
   @override
-  String botsToolApprovalRecall(String name) {
-    return '$name이(가) 기록을 살펴보려 해요';
-  }
+  String get botsToolApprovalRecall => '{name}이(가) 기록을 살펴보려 해요';
 
   @override
   String get botsToolWorkingTeam => '팀 조율 중';
 
   @override
-  String botsToolApprovalTeam(String name) {
-    return '$name이(가) 팀을 조율하려 해요';
-  }
+  String get botsToolApprovalTeam => '{name}이(가) 팀을 조율하려 해요';
 
   @override
   String get botsToolWorkingAsk => '질문 준비 중';
 
   @override
-  String botsToolApprovalAsk(String name) {
-    return '$name이(가) 질문하려 해요';
-  }
+  String get botsToolApprovalAsk => '{name}이(가) 질문하려 해요';
 
   @override
   String get botsToolWorkingWork => '작업 중';
 
   @override
-  String botsToolApprovalWork(String name) {
-    return '$name이(가) 작업하려 해요';
-  }
+  String get botsToolApprovalWork => '{name}이(가) 작업하려 해요';
 
   @override
   String get botsEveryone => '모두';
@@ -5705,19 +5358,13 @@ class L10nKo extends L10n {
   String get botsGlyphWebSearch => '웹 검색';
 
   @override
-  String botsSenderPreview(String name, String preview) {
-    return '$name: $preview';
-  }
+  String get botsSenderPreview => '{name}: {preview}';
 
   @override
-  String botsAgentSemantics(String title, String state) {
-    return '$title, $state';
-  }
+  String get botsAgentSemantics => '{title}, {state}';
 
   @override
-  String botsViewMetric(Object label, Object value) {
-    return '$label: $value';
-  }
+  String get botsViewMetric => '{label}: {value}';
 
   @override
   String get botsEffortXhigh => '매우 높음';
@@ -6110,25 +5757,14 @@ class L10nKo extends L10n {
   String get catalogSeatGone => '플러그인을 더 이상 사용할 수 없어요';
 
   @override
-  String catalogCordisRemoveTitle(String name) {
-    return '\'$name\' 제거할까요?';
-  }
+  String get catalogCordisRemoveTitle => '\'{name}\' 제거할까요?';
 
   @override
-  String catalogCordisRemoveVersions(int versions) {
-    String _temp0 = intl.Intl.pluralLogic(
-      versions,
-      locale: localeName,
-      other: '실행을 중지하고 $versions개 버전을 모두 삭제해요.',
-      one: '실행을 중지하고 1개 버전을 삭제해요.',
-    );
-    return '$_temp0';
-  }
+  String get catalogCordisRemoveVersions =>
+      '{versions, plural, =1{실행을 중지하고 1개 버전을 삭제해요.} other{실행을 중지하고 {versions}개 버전을 모두 삭제해요.}}';
 
   @override
-  String catalogCordisVersionCount(int count) {
-    return '$count개';
-  }
+  String get catalogCordisVersionCount => '{count}개';
 
   @override
   String get catalogToolsSection => '도구';
@@ -6155,9 +5791,7 @@ class L10nKo extends L10n {
   String get chatBackgroundTaskMessage => '백그라운드 작업 메시지';
 
   @override
-  String chatHeaderJobs(int count) {
-    return '백그라운드 작업 $count개';
-  }
+  String get chatHeaderJobs => '백그라운드 작업 {count}개';
 
   @override
   String get chatDeclineQuestion => '건너뛰기';
@@ -6229,22 +5863,16 @@ class L10nKo extends L10n {
   String get chatOpenedInNewChat => '편집 중이에요. 보내면 새 버전으로 저장돼요';
 
   @override
-  String chatForkQueuedLeft(String message, int left) {
-    return '$message (대기 메시지 $left개는 가져오지 못함)';
-  }
+  String get chatForkQueuedLeft => '{message} (대기 메시지 {left}개는 가져오지 못함)';
 
   @override
   String get chatReturnToOriginal => '원래 채팅으로 돌아가기';
 
   @override
-  String chatWaitingCount(int count) {
-    return '승인 대기 $count건';
-  }
+  String get chatWaitingCount => '승인 대기 {count}건';
 
   @override
-  String chatWaitingBackToBottom(int count) {
-    return '승인 대기 $count건, 맨 아래로';
-  }
+  String get chatWaitingBackToBottom => '승인 대기 {count}건, 맨 아래로';
 
   @override
   String get chatBackToBottom => '맨 아래로';
@@ -6301,9 +5929,7 @@ class L10nKo extends L10n {
   String get chatWithdrawn => '되돌림';
 
   @override
-  String chatAttachmentLimit(int count) {
-    return '메시지당 최대 $count개까지 첨부할 수 있어요';
-  }
+  String get chatAttachmentLimit => '메시지당 최대 {count}개까지 첨부할 수 있어요';
 
   @override
   String get chatAttachmentPermission => '권한이 필요해요. 시스템 설정에서 허용해 주세요';
@@ -6390,14 +6016,10 @@ class L10nKo extends L10n {
   String get chatGoalBlocked => '차단됨';
 
   @override
-  String chatGoalRoundLimit(int rounds, int max) {
-    return '$rounds / $max 라운드';
-  }
+  String get chatGoalRoundLimit => '{rounds} / {max} 라운드';
 
   @override
-  String chatGoalRound(int rounds) {
-    return '$rounds 라운드';
-  }
+  String get chatGoalRound => '{rounds} 라운드';
 
   @override
   String get chatEditGoal => '목표 편집';
@@ -6424,22 +6046,16 @@ class L10nKo extends L10n {
   String get chatClearGoalTitle => '목표를 지울까요?';
 
   @override
-  String chatTodoCurrent(String content) {
-    return '진행 중: $content';
-  }
+  String get chatTodoCurrent => '진행 중: {content}';
 
   @override
-  String chatTodoNext(String content) {
-    return '다음: $content';
-  }
+  String get chatTodoNext => '다음: {content}';
 
   @override
   String get chatTodoAllDone => '모두 완료';
 
   @override
-  String chatTodoSemantics(String count, String label) {
-    return '할 일 $count, $label';
-  }
+  String get chatTodoSemantics => '할 일 {count}, {label}';
 
   @override
   String get chatCollapseTodos => '목록 접기';
@@ -6501,29 +6117,19 @@ class L10nKo extends L10n {
   String get chatJustNow => '방금 전';
 
   @override
-  String chatMentionAgeMinutes(int count) {
-    return '$count분';
-  }
+  String get chatMentionAgeMinutes => '{count}분';
 
   @override
-  String chatMentionAgeHours(int count) {
-    return '$count시간';
-  }
+  String get chatMentionAgeHours => '{count}시간';
 
   @override
-  String chatMentionAgeDays(int count) {
-    return '$count일';
-  }
+  String get chatMentionAgeDays => '{count}일';
 
   @override
-  String chatMentionAgeMonths(int count) {
-    return '$count개월';
-  }
+  String get chatMentionAgeMonths => '{count}개월';
 
   @override
-  String chatMentionAgeYears(int count) {
-    return '$count년';
-  }
+  String get chatMentionAgeYears => '{count}년';
 
   @override
   String get chatMermaidChart => 'Mermaid 차트';
@@ -6640,27 +6246,19 @@ class L10nKo extends L10n {
   String get chatViewTurnTrace => '이번 턴 기록 보기';
 
   @override
-  String chatTokensPerSecond(int count) {
-    return '약 $count 토큰/초';
-  }
+  String get chatTokensPerSecond => '약 {count} 토큰/초';
 
   @override
   String get chatNoTokensStreaming => '출력되는 텍스트 없음';
 
   @override
-  String chatCurrentStep(String step) {
-    return '현재 단계 $step';
-  }
+  String get chatCurrentStep => '현재 단계 {step}';
 
   @override
-  String chatTodoProgress(int done, int total) {
-    return '할 일 진행 $done/$total';
-  }
+  String get chatTodoProgress => '할 일 진행 {done}/{total}';
 
   @override
-  String chatProgress(int done, int total) {
-    return '진행 $done/$total';
-  }
+  String get chatProgress => '진행 {done}/{total}';
 
   @override
   String get chatApproveCommand => '이 명령을 실행할까요?';
@@ -6678,9 +6276,7 @@ class L10nKo extends L10n {
   String get chatApproveSearch => '웹을 검색할까요?';
 
   @override
-  String chatApproveTool(String name) {
-    return '\'$name\' 도구를 사용할까요?';
-  }
+  String get chatApproveTool => '\'{name}\' 도구를 사용할까요?';
 
   @override
   String get chatDecline => '거부';
@@ -6692,9 +6288,7 @@ class L10nKo extends L10n {
   String get chatAllowSimilar => '유사 작업 허용';
 
   @override
-  String chatAllowSimilarRule(String rule) {
-    return '유사 작업 허용 · $rule';
-  }
+  String get chatAllowSimilarRule => '유사 작업 허용 · {rule}';
 
   @override
   String get chatAllowSessionBypass => '이 채팅 모두 허용';
@@ -6715,45 +6309,31 @@ class L10nKo extends L10n {
   String get chatDownloadsFolderHint => '다운로드/KH-Go 폴더';
 
   @override
-  String chatSavedToDownloadsPath(String path) {
-    return '다운로드/$path에 저장됨';
-  }
+  String get chatSavedToDownloadsPath => '다운로드/{path}에 저장됨';
 
   @override
-  String chatSavedToPath(String path) {
-    return '$path에 저장됨';
-  }
+  String get chatSavedToPath => '{path}에 저장됨';
 
   @override
-  String chatDeliveredFiles(int count) {
-    return '파일 $count개 전달됨';
-  }
+  String get chatDeliveredFiles => '파일 {count}개 전달됨';
 
   @override
-  String chatGeneratedFiles(int count) {
-    return '파일 $count개 생성됨';
-  }
+  String get chatGeneratedFiles => '파일 {count}개 생성됨';
 
   @override
-  String chatAllFiles(int count) {
-    return '전체 파일 $count개';
-  }
+  String get chatAllFiles => '전체 파일 {count}개';
 
   @override
   String get chatCollapseFileList => '파일 목록 접기';
 
   @override
-  String chatExpandAllFiles(int count) {
-    return '전체 파일 $count개 펼치기';
-  }
+  String get chatExpandAllFiles => '전체 파일 {count}개 펼치기';
 
   @override
   String get chatDownloading => '다운로드 중…';
 
   @override
-  String chatDownloadingPercent(int percent) {
-    return '다운로드 중… $percent%';
-  }
+  String get chatDownloadingPercent => '다운로드 중… {percent}%';
 
   @override
   String get chatOpening => '여는 중…';
@@ -6789,9 +6369,7 @@ class L10nKo extends L10n {
   String get chatAddAttachment => '이미지 또는 파일 추가';
 
   @override
-  String chatRemoveAttachment(String name) {
-    return '\'$name\' 제거';
-  }
+  String get chatRemoveAttachment => '\'{name}\' 제거';
 
   @override
   String get chatAutoApproveCommands => '명령 자동 허용';
@@ -6800,27 +6378,19 @@ class L10nKo extends L10n {
   String get chatAutoApproving => '자동 허용 중';
 
   @override
-  String chatViewMoreChanges(int count) {
-    return '변경 내용 보기, 파일 $count개 더 있음';
-  }
+  String get chatViewMoreChanges => '변경 내용 보기, 파일 {count}개 더 있음';
 
   @override
   String get chatViewChanges => '변경 내용 보기';
 
   @override
-  String chatChangedFiles(int count) {
-    return '파일 $count개 변경됨';
-  }
+  String get chatChangedFiles => '파일 {count}개 변경됨';
 
   @override
-  String chatMoreFiles(int count) {
-    return '파일 $count개 더 있음';
-  }
+  String get chatMoreFiles => '파일 {count}개 더 있음';
 
   @override
-  String chatFileChangeSemantics(String path, int added, int removed) {
-    return '$path, $added줄 추가, $removed줄 삭제';
-  }
+  String get chatFileChangeSemantics => '{path}, {added}줄 추가, {removed}줄 삭제';
 
   @override
   String get chatNewFileSuffix => '  새 파일';
@@ -6829,19 +6399,13 @@ class L10nKo extends L10n {
   String get chatPathCopied => '경로를 복사했어요';
 
   @override
-  String chatCommandCompacted(int count, String tokens) {
-    return '이전 기록 $count건 압축됨 (약 $tokens 토큰)';
-  }
+  String get chatCommandCompacted => '이전 기록 {count}건 압축됨 (약 {tokens} 토큰)';
 
   @override
-  String chatCommandPermissionChanged(String name) {
-    return '$name(으)로 전환했어요';
-  }
+  String get chatCommandPermissionChanged => '{name}(으)로 전환했어요';
 
   @override
-  String chatCommandCurrentPermission(String name) {
-    return '현재 권한: $name';
-  }
+  String get chatCommandCurrentPermission => '현재 권한: {name}';
 
   @override
   String get chatCommandUnknownPermission => '존재하지 않는 권한 프리셋이에요';
@@ -6955,9 +6519,7 @@ class L10nKo extends L10n {
   String get chatCommandGoalBlocked => '확인 필요';
 
   @override
-  String chatCommandGoalSummary(String title, String objective, String status, int rounds, int max) {
-    return '$title\n$objective\n$status · $rounds/$max 라운드';
-  }
+  String get chatCommandGoalSummary => '{title}\n{objective}\n{status} · {rounds}/{max} 라운드';
 
   @override
   String get chatCommandFailed => '실행에 실패했어요';
@@ -7020,19 +6582,13 @@ class L10nKo extends L10n {
   String get chatRequestRetrying => '요청 실패, 다시 시도 중';
 
   @override
-  String chatRequestRetryAttempt(int count) {
-    return '요청 실패, 다시 시도 중 ($count회째)';
-  }
+  String get chatRequestRetryAttempt => '요청 실패, 다시 시도 중 ({count}회째)';
 
   @override
-  String chatRequestRetryLimit(int count, int max) {
-    return '요청 실패, 다시 시도 중 ($count/$max)';
-  }
+  String get chatRequestRetryLimit => '요청 실패, 다시 시도 중 ({count}/{max})';
 
   @override
-  String chatSubscriptionExpired(String name) {
-    return '$name 로그인이 만료되었어요';
-  }
+  String get chatSubscriptionExpired => '{name} 로그인이 만료되었어요';
 
   @override
   String get chatProviderKeyMissing => '이 제공업체에 아직 API 키가 설정되지 않았어요';
@@ -7062,9 +6618,7 @@ class L10nKo extends L10n {
   String get chatSignInAgain => '다시 로그인';
 
   @override
-  String chatQuestionsTitle(int count) {
-    return '확인할 질문 $count개가 있어요';
-  }
+  String get chatQuestionsTitle => '확인할 질문 {count}개가 있어요';
 
   @override
   String get chatOneQuestion => '확인할 질문이 있어요';
@@ -7079,9 +6633,7 @@ class L10nKo extends L10n {
   String get chatCustomAnswerHint => '답변을 입력해 주세요';
 
   @override
-  String chatQuoteSemantics(String text) {
-    return '인용: $text';
-  }
+  String get chatQuoteSemantics => '인용: {text}';
 
   @override
   String get chatRemoveQuote => '인용 제거';
@@ -7111,9 +6663,7 @@ class L10nKo extends L10n {
   String get chatTranslating => '번역 중';
 
   @override
-  String chatToolFailures(String label, int count) {
-    return '$label, $count개 실패';
-  }
+  String get chatToolFailures => '{label}, {count}개 실패';
 
   @override
   String get chatToolNeedsApproval => '실행하려면 승인이 필요해요';
@@ -7122,9 +6672,7 @@ class L10nKo extends L10n {
   String get chatCommand => '명령';
 
   @override
-  String chatToolLineRange(int first, int last) {
-    return ' · $first⁠–⁠$last행';
-  }
+  String get chatToolLineRange => ' · {first}⁠–⁠{last}행';
 
   @override
   String get chatParameters => '매개변수';
@@ -7160,21 +6708,13 @@ class L10nKo extends L10n {
   String get chatNoDetails => '세부 정보 없음';
 
   @override
-  String chatOutputHiddenLines(int count, String shown) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '중간 $shown줄 생략');
-    return '$_temp0';
-  }
+  String get chatOutputHiddenLines => '{count, plural, other{중간 {shown}줄 생략}}';
 
   @override
-  String chatOutputHiddenChars(String count) {
-    return '중간 $count자 생략';
-  }
+  String get chatOutputHiddenChars => '중간 {count}자 생략';
 
   @override
-  String chatOutputSummary(int count, String lines, String chars) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '총 $lines줄');
-    return '$_temp0 · $chars자';
-  }
+  String get chatOutputSummary => '{count, plural, other{총 {lines}줄}} · {chars}자';
 
   @override
   String get chatOutputViewAll => '전체 보기';
@@ -7234,57 +6774,37 @@ class L10nKo extends L10n {
   String get chatErrTurn => '이번 턴에서 오류가 발생했어요';
 
   @override
-  String chatTurnSteps(int count) {
-    return '$count단계';
-  }
+  String get chatTurnSteps => '{count}단계';
 
   @override
-  String chatTurnFootnoteSemantics(String summary) {
-    return '이번 턴 $summary, 턴 기록 보기';
-  }
+  String get chatTurnFootnoteSemantics => '이번 턴 {summary}, 턴 기록 보기';
 
   @override
-  String chatTurnToolCalls(int count) {
-    return '도구 호출 $count회';
-  }
+  String get chatTurnToolCalls => '도구 호출 {count}회';
 
   @override
-  String chatTurnMessages(int count) {
-    return '메시지 $count개';
-  }
+  String get chatTurnMessages => '메시지 {count}개';
 
   @override
-  String chatTurnThoughts(int count) {
-    return '추론 $count개';
-  }
+  String get chatTurnThoughts => '추론 {count}개';
 
   @override
   String get chatMe => '나';
 
   @override
-  String chatGoalSemantics(String objective) {
-    return '목표, $objective';
-  }
+  String get chatGoalSemantics => '목표, {objective}';
 
   @override
-  String chatGoalStateSemantics(String objective, String state) {
-    return '목표, $objective, $state';
-  }
+  String get chatGoalStateSemantics => '목표, {objective}, {state}';
 
   @override
-  String chatTodoItemSemantics(String content, String state) {
-    return '$content, $state';
-  }
+  String get chatTodoItemSemantics => '{content}, {state}';
 
   @override
-  String chatMentionSemantics(String kind, String label) {
-    return '$kind: $label';
-  }
+  String get chatMentionSemantics => '{kind}: {label}';
 
   @override
-  String chatArtifactSemantics(String name, String description) {
-    return '$name, $description';
-  }
+  String get chatArtifactSemantics => '{name}, {description}';
 
   @override
   String get chatTimeline => '타임라인';
@@ -7885,32 +7405,22 @@ class L10nKo extends L10n {
   String get commonViewLogs => '로그 보기';
 
   @override
-  String commonItemCount(int count) {
-    return '$count개 항목';
-  }
+  String get commonItemCount => '{count}개 항목';
 
   @override
-  String commonMonthDay(String month, int day) {
-    return '$month월 $day일';
-  }
+  String get commonMonthDay => '{month}월 {day}일';
 
   @override
   String get computerThisComputer => '이 컴퓨터';
 
   @override
-  String computerErrUnknown(String name) {
-    return '\'$name\'에서 이 기기를 더 이상 인식하지 못해요. 컴퓨터에서 제거되었을 수 있어요. QR 코드를 다시 스캔해 페어링해 주세요.';
-  }
+  String get computerErrUnknown => '\'{name}\'에서 이 기기를 더 이상 인식하지 못해요. 컴퓨터에서 제거되었을 수 있어요. QR 코드를 다시 스캔해 페어링해 주세요.';
 
   @override
-  String computerErrVersion(String name) {
-    return '\'$name\'의 버전이 이 앱과 호환되지 않아요. 양쪽 모두 최신 버전으로 업데이트해 주세요.';
-  }
+  String get computerErrVersion => '\'{name}\'의 버전이 이 앱과 호환되지 않아요. 양쪽 모두 최신 버전으로 업데이트해 주세요.';
 
   @override
-  String computerErrUnreachable(String name) {
-    return '\'$name\'에 연결할 수 없어요. 전원이 켜져 있고 이 기기와 같은 네트워크에 있는지 확인해 주세요.';
-  }
+  String get computerErrUnreachable => '\'{name}\'에 연결할 수 없어요. 전원이 켜져 있고 이 기기와 같은 네트워크에 있는지 확인해 주세요.';
 
   @override
   String get computerNoDshTitle => '이 컴퓨터에 KH Go가 없어요. 다른 에이전트와 하이브는 정상적으로 쓸 수 있지만 채팅과 파일은 KH Go가 필요해요.';
@@ -7928,9 +7438,7 @@ class L10nKo extends L10n {
   String get computerInstallDsh => 'KH Go 설치';
 
   @override
-  String computerDshFailed(String error) {
-    return 'KH Go를 시작하지 못했어요: $error';
-  }
+  String get computerDshFailed => 'KH Go를 시작하지 못했어요: {error}';
 
   @override
   String get computerSectionTitle => '컴퓨터';
@@ -7963,9 +7471,7 @@ class L10nKo extends L10n {
   String get computerPairErrRefused => '컴퓨터가 페어링을 거부했어요(버전이 호환되지 않거나 알 수 없는 코드예요).';
 
   @override
-  String computerRemoveTitle(String name) {
-    return '\'$name\' 제거할까요?';
-  }
+  String get computerRemoveTitle => '\'{name}\' 제거할까요?';
 
   @override
   String get computerRemoveBody => '제거하면 이 기기에서 더 이상 연결하지 않아요. 다시 연결하려면 재페어링해야 해요. 컴퓨터 쪽 기록은 자동으로 삭제되지 않아요.';
@@ -8359,19 +7865,13 @@ class L10nKo extends L10n {
   String get desktopPrefsAutoUpdateHint => '매일 새 버전을 조용히 확인하고 앱 안에서 원클릭 업데이트를 지원합니다';
 
   @override
-  String desktopScanSummaryReady(int count) {
-    return '$count개 준비됨';
-  }
+  String get desktopScanSummaryReady => '{count}개 준비됨';
 
   @override
-  String desktopScanSummaryInstallable(int count) {
-    return '$count개 설치 가능';
-  }
+  String get desktopScanSummaryInstallable => '{count}개 설치 가능';
 
   @override
-  String desktopScanSummarySignIn(int count) {
-    return '$count개 로그인 필요';
-  }
+  String get desktopScanSummarySignIn => '{count}개 로그인 필요';
 
   @override
   String get desktopPhoneStepsTitle => '3단계로 페어링';
@@ -8404,14 +7904,10 @@ class L10nKo extends L10n {
   String get desktopReadyCardPhoneLater => '기기 화면에서 나중에 스캔';
 
   @override
-  String desktopUpdateAvailablePill(String version) {
-    return '새 버전 $version 사용 가능';
-  }
+  String get desktopUpdateAvailablePill => '새 버전 {version} 사용 가능';
 
   @override
-  String desktopUpdateReadyPill(String version) {
-    return '새 버전 $version 준비됨';
-  }
+  String get desktopUpdateReadyPill => '새 버전 {version} 준비됨';
 
   @override
   String get desktopWindowTrayHardwareRender => '하드웨어 렌더링으로 복원 후 다시 시작';
@@ -9503,239 +8999,145 @@ class L10nKo extends L10n {
   String get engineSubscriptionTryAgain => '다시 시도';
 
   @override
-  String engineAccountWelcome(String name) {
-    return '환영해요, $name';
-  }
+  String get engineAccountWelcome => '환영해요, {name}';
 
   @override
-  String engineLayerCount(int count) {
-    return '$count단계';
-  }
+  String get engineLayerCount => '{count}단계';
 
   @override
-  String engineFieldDefaultValue(String value) {
-    return '기본값 $value';
-  }
+  String get engineFieldDefaultValue => '기본값 {value}';
 
   @override
-  String engineFieldDefaultValueUnit(String value, String unit) {
-    return '기본값 $value $unit';
-  }
+  String get engineFieldDefaultValueUnit => '기본값 {value} {unit}';
 
   @override
-  String engineFieldCurrentValue(String value) {
-    return '현재 $value';
-  }
+  String get engineFieldCurrentValue => '현재 {value}';
 
   @override
-  String engineFieldRemoveItem(String name) {
-    return '$name 제거';
-  }
+  String get engineFieldRemoveItem => '{name} 제거';
 
   @override
-  String engineFieldAddItem(String item) {
-    return '$item 추가';
-  }
+  String get engineFieldAddItem => '{item} 추가';
 
   @override
-  String engineFieldItemIndex(int index) {
-    return '$index번째 항목';
-  }
+  String get engineFieldItemIndex => '{index}번째 항목';
 
   @override
-  String engineFieldByteCount(int count) {
-    return '$count바이트';
-  }
+  String get engineFieldByteCount => '{count}바이트';
 
   @override
-  String engineFieldHours(String value) {
-    return '$value시간';
-  }
+  String get engineFieldHours => '{value}시간';
 
   @override
-  String engineFieldMinutes(String value) {
-    return '$value분';
-  }
+  String get engineFieldMinutes => '{value}분';
 
   @override
-  String engineFieldSeconds(String value) {
-    return '$value초';
-  }
+  String get engineFieldSeconds => '{value}초';
 
   @override
-  String engineFieldMilliseconds(String value) {
-    return '${value}ms';
-  }
+  String get engineFieldMilliseconds => '{value}ms';
 
   @override
-  String engineFieldPositiveMax(String max) {
-    return '0 초과, 최대 $max';
-  }
+  String get engineFieldPositiveMax => '0 초과, 최대 {max}';
 
   @override
-  String engineFieldMin(String min) {
-    return '$min 이상';
-  }
+  String get engineFieldMin => '{min} 이상';
 
   @override
-  String engineFieldMaxBound(String max) {
-    return '$max 이하';
-  }
+  String get engineFieldMaxBound => '{max} 이하';
 
   @override
-  String engineFieldBelowMin(String min) {
-    return '$min 이상이어야 해요';
-  }
+  String get engineFieldBelowMin => '{min} 이상이어야 해요';
 
   @override
-  String engineFieldAboveMax(String max) {
-    return '$max 이하여야 해요';
-  }
+  String get engineFieldAboveMax => '{max} 이하여야 해요';
 
   @override
-  String engineFieldMultiple(String step) {
-    return '$step의 배수여야 해요';
-  }
+  String get engineFieldMultiple => '{step}의 배수여야 해요';
 
   @override
-  String engineFieldMinCharacters(int count) {
-    return '최소 $count자 이상';
-  }
+  String get engineFieldMinCharacters => '최소 {count}자 이상';
 
   @override
-  String engineFieldMaxCharacters(int count) {
-    return '최대 $count자 이하';
-  }
+  String get engineFieldMaxCharacters => '최대 {count}자 이하';
 
   @override
-  String engineSubagentUnavailableProvider(String provider) {
-    return '$provider · 현재 사용 불가';
-  }
+  String get engineSubagentUnavailableProvider => '{provider} · 현재 사용 불가';
 
   @override
-  String engineProviderDeleteTitle(String name) {
-    return '\'$name\' 제공업체를 삭제할까요?';
-  }
+  String get engineProviderDeleteTitle => '\'{name}\' 제공업체를 삭제할까요?';
 
   @override
-  String engineProviderDeleteFailed(String error) {
-    return '삭제하지 못했어요: $error';
-  }
+  String get engineProviderDeleteFailed => '삭제하지 못했어요: {error}';
 
   @override
-  String engineProviderModelCount(int count) {
-    return '모델 · $count';
-  }
+  String get engineProviderModelCount => '모델 · {count}';
 
   @override
-  String engineProviderContext(String size) {
-    return '컨텍스트 $size';
-  }
+  String get engineProviderContext => '컨텍스트 {size}';
 
   @override
-  String engineProviderTestPassed(int count) {
-    return '연결 정상 · 모델 $count개 확인됨';
-  }
+  String get engineProviderTestPassed => '연결 정상 · 모델 {count}개 확인됨';
 
   @override
-  String engineProviderCompletedUrl(String url) {
-    return '$url 주소로 자동 보완됨';
-  }
+  String get engineProviderCompletedUrl => '{url} 주소로 자동 보완됨';
 
   @override
-  String engineProviderSaveFailed(String error) {
-    return '저장하지 못했어요: $error';
-  }
+  String get engineProviderSaveFailed => '저장하지 못했어요: {error}';
 
   @override
-  String engineProviderCandidateCount(int count) {
-    return '총 $count개';
-  }
+  String get engineProviderCandidateCount => '총 {count}개';
 
   @override
-  String engineProviderAddModels(int count) {
-    return '모델 $count개 추가';
-  }
+  String get engineProviderAddModels => '모델 {count}개 추가';
 
   @override
-  String engineProviderModels(int count) {
-    return '모델 $count개';
-  }
+  String get engineProviderModels => '모델 {count}개';
 
   @override
-  String engineProvidersSummary(int total, int ready) {
-    return '제공업체 $total개 · $ready개 사용 가능';
-  }
+  String get engineProvidersSummary => '제공업체 {total}개 · {ready}개 사용 가능';
 
   @override
-  String engineProvidersAccount(String name) {
-    return '계정 · $name';
-  }
+  String get engineProvidersAccount => '계정 · {name}';
 
   @override
-  String engineProvidersSignedInAccount(String account) {
-    return '로그인됨 · $account';
-  }
+  String get engineProvidersSignedInAccount => '로그인됨 · {account}';
 
   @override
-  String engineSubscriptionSignIn(String provider) {
-    return '$provider 로그인';
-  }
+  String get engineSubscriptionSignIn => '{provider} 로그인';
 
   @override
-  String engineSubscriptionSignOutTitle(String provider) {
-    return '$provider에서 로그아웃할까요?';
-  }
+  String get engineSubscriptionSignOutTitle => '{provider}에서 로그아웃할까요?';
 
   @override
-  String engineSubscriptionSignOutFailed(String error) {
-    return '로그아웃하지 못했어요: $error';
-  }
+  String get engineSubscriptionSignOutFailed => '로그아웃하지 못했어요: {error}';
 
   @override
-  String engineSubscriptionCodeSemantics(String code) {
-    return '인증 코드 $code';
-  }
+  String get engineSubscriptionCodeSemantics => '인증 코드 {code}';
 
   @override
-  String engineFieldItemCount(int count) {
-    return '$count개';
-  }
+  String get engineFieldItemCount => '{count}개';
 
   @override
-  String engineFieldUseCount(int count) {
-    return '$count회';
-  }
+  String get engineFieldUseCount => '{count}회';
 
   @override
-  String engineFieldResultCount(int count) {
-    return '$count건';
-  }
+  String get engineFieldResultCount => '{count}건';
 
   @override
-  String engineFieldMinCharactersDecimal(String bound) {
-    return '최소 $bound자 이상';
-  }
+  String get engineFieldMinCharactersDecimal => '최소 {bound}자 이상';
 
   @override
-  String engineFieldMaxCharactersDecimal(String bound) {
-    return '최대 $bound자 이하';
-  }
+  String get engineFieldMaxCharactersDecimal => '최대 {bound}자 이하';
 
   @override
-  String engineLayerValue(String value) {
-    return '$value단계';
-  }
+  String get engineLayerValue => '{value}단계';
 
   @override
-  String engineFieldEnterPositiveRange(String max) {
-    return '0보다 크고 $max 이하인 숫자를 입력해 주세요';
-  }
+  String get engineFieldEnterPositiveRange => '0보다 크고 {max} 이하인 숫자를 입력해 주세요';
 
   @override
-  String engineFieldEnterBoundedRange(String min, String max) {
-    return '$min~$max 사이의 숫자를 입력해 주세요';
-  }
+  String get engineFieldEnterBoundedRange => '{min}~{max} 사이의 숫자를 입력해 주세요';
 
   @override
   String get engineModelTokenLimits => '토큰 한도';
@@ -9788,9 +9190,7 @@ class L10nKo extends L10n {
   String get engineSecretTargetChanged => '이 항목이 변경되었어요. 다시 연 뒤 편집해 주세요.';
 
   @override
-  String engineSettingsGroupCount(int count) {
-    return '설정 $count개';
-  }
+  String get engineSettingsGroupCount => '설정 {count}개';
 
   @override
   String get engineGeneralFoldedReplies => '접힌 뒤 표시할 응답';
@@ -9847,17 +9247,13 @@ class L10nKo extends L10n {
   String get featuresOtherChats => '다른 채팅';
 
   @override
-  String featuresPresetDefaultSet(String name) {
-    return '새 채팅에서 \'$name\' 프리셋을 사용해요';
-  }
+  String get featuresPresetDefaultSet => '새 채팅에서 \'{name}\' 프리셋을 사용해요';
 
   @override
   String get featuresPresetDefaultFailed => '기본값으로 설정하지 못했어요';
 
   @override
-  String featuresPresetDeleteTitle(String name) {
-    return '\'$name\' 프리셋을 삭제할까요?';
-  }
+  String get featuresPresetDeleteTitle => '\'{name}\' 프리셋을 삭제할까요?';
 
   @override
   String get featuresPresetDeleteHint => '새 채팅에서는 더 이상 선택할 수 없지만 이미 시작한 채팅에는 영향을 주지 않아요.';
@@ -9908,42 +9304,28 @@ class L10nKo extends L10n {
   String get featuresReadFailed => '읽지 못했어요';
 
   @override
-  String featuresTodayTime(String time) {
-    return '오늘 $time';
-  }
+  String get featuresTodayTime => '오늘 {time}';
 
   @override
-  String featuresTomorrowTime(String time) {
-    return '내일 $time';
-  }
+  String get featuresTomorrowTime => '내일 {time}';
 
   @override
-  String featuresYesterdayTime(String time) {
-    return '어제 $time';
-  }
+  String get featuresYesterdayTime => '어제 {time}';
 
   @override
-  String featuresScheduleSummaryNext(String rule, String time) {
-    return '$rule · 다음 $time';
-  }
+  String get featuresScheduleSummaryNext => '{rule} · 다음 {time}';
 
   @override
   String get featuresEnded => '종료됨';
 
   @override
-  String featuresScheduleSummaryEnded(String time) {
-    return '종료됨 · $time 실행됨';
-  }
+  String get featuresScheduleSummaryEnded => '종료됨 · {time} 실행됨';
 
   @override
-  String featuresJobElapsed(String span) {
-    return '$span 실행 중';
-  }
+  String get featuresJobElapsed => '{span} 실행 중';
 
   @override
-  String featuresJobDuration(String span) {
-    return '$span 소요';
-  }
+  String get featuresJobDuration => '{span} 소요';
 
   @override
   String get featuresPermissionReadOnly => '읽기 전용';
@@ -9997,14 +9379,10 @@ class L10nKo extends L10n {
   String get featuresPresetCreatorDescription => '에이전트가 플러그인을 작성해 KH Go를 직접 맞춤 설정해요';
 
   @override
-  String featuresHostUnreachable(String name) {
-    return '\'$name\'에 연결할 수 없어요';
-  }
+  String get featuresHostUnreachable => '\'{name}\'에 연결할 수 없어요';
 
   @override
-  String featuresHostConnecting(String name) {
-    return '\'$name\'에 연결 중…';
-  }
+  String get featuresHostConnecting => '\'{name}\'에 연결 중…';
 
   @override
   String get featuresJobs => '백그라운드 작업';
@@ -10022,9 +9400,7 @@ class L10nKo extends L10n {
   String get featuresJobsEmptyHint => '개발 서버 같은 명령이 여기에 표시돼요';
 
   @override
-  String featuresJobsEndedCount(int count) {
-    return '종료됨 · $count';
-  }
+  String get featuresJobsEndedCount => '종료됨 · {count}';
 
   @override
   String get featuresJobStopTitle => '이 작업을 중지할까요?';
@@ -10042,9 +9418,7 @@ class L10nKo extends L10n {
   String get featuresOutput => '출력';
 
   @override
-  String featuresJobRecentLines(int count) {
-    return '최근 $count줄';
-  }
+  String get featuresJobRecentLines => '최근 {count}줄';
 
   @override
   String get featuresJobOutputSubject => 'KH Go 작업 출력';
@@ -10185,9 +9559,7 @@ class L10nKo extends L10n {
   String get featuresPresetIdTaken => '이미 사용 중인 ID예요';
 
   @override
-  String featuresPresetCopyName(String name) {
-    return '$name 사본';
-  }
+  String get featuresPresetCopyName => '{name} 사본';
 
   @override
   String get featuresPresetBasedOn => '기반';
@@ -10280,14 +9652,10 @@ class L10nKo extends L10n {
   String get featuresCronWhitespace => '앞뒤 공백을 넣을 수 없어요';
 
   @override
-  String featuresCronFieldCount(int count) {
-    return '5개 필드가 필요하지만 현재 $count개예요';
-  }
+  String get featuresCronFieldCount => '5개 필드가 필요하지만 현재 {count}개예요';
 
   @override
-  String featuresCronInvalidField(int index, String name) {
-    return '$index번째 필드($name) 형식이 올바르지 않아요';
-  }
+  String get featuresCronInvalidField => '{index}번째 필드({name}) 형식이 올바르지 않아요';
 
   @override
   String get featuresWeekdayMon => '월';
@@ -10347,75 +9715,49 @@ class L10nKo extends L10n {
   String get featuresMonthDec => '12월';
 
   @override
-  String featuresWeekdayName(String day) {
-    return '$day요일';
-  }
+  String get featuresWeekdayName => '{day}요일';
 
   @override
-  String featuresCronWeekdayRange(String first, String last) {
-    return '$first~$last';
-  }
+  String get featuresCronWeekdayRange => '{first}~{last}';
 
   @override
-  String featuresCronEveryDay(String months) {
-    return '매일$months';
-  }
+  String get featuresCronEveryDay => '매일{months}';
 
   @override
-  String featuresCronMonthDays(String days, String months) {
-    return '매월 $days일$months';
-  }
+  String get featuresCronMonthDays => '매월 {days}일{months}';
 
   @override
-  String featuresCronMonthDaysAndWeekdays(String days, String weekdays, String months) {
-    return '매월 $days일이면서 $weekdays$months';
-  }
+  String get featuresCronMonthDaysAndWeekdays => '매월 {days}일이면서 {weekdays}{months}';
 
   @override
-  String featuresCronMonthDaysOrWeekdays(String days, String weekdays, String months) {
-    return '매월 $days일 또는 $weekdays$months';
-  }
+  String get featuresCronMonthDaysOrWeekdays => '매월 {days}일 또는 {weekdays}{months}';
 
   @override
-  String featuresCronHourRange(String first, String last) {
-    return '$first~$last';
-  }
+  String get featuresCronHourRange => '{first}~{last}';
 
   @override
   String get featuresEveryMinute => '매분';
 
   @override
-  String featuresCronEveryMinutes(int count) {
-    return '$count분마다';
-  }
+  String get featuresCronEveryMinutes => '{count}분마다';
 
   @override
   String get featuresEveryHour => '매시간';
 
   @override
-  String featuresCronHourlyMinutes(String minutes) {
-    return '매시간 $minutes분';
-  }
+  String get featuresCronHourlyMinutes => '매시간 {minutes}분';
 
   @override
-  String featuresCronHoursEveryMinute(String hours) {
-    return '$hours시 매분';
-  }
+  String get featuresCronHoursEveryMinute => '{hours}시 매분';
 
   @override
-  String featuresCronHoursEveryMinutes(String hours, int count) {
-    return '$hours시 $count분마다';
-  }
+  String get featuresCronHoursEveryMinutes => '{hours}시 {count}분마다';
 
   @override
-  String featuresCronEveryHours(int count) {
-    return '$count시간마다';
-  }
+  String get featuresCronEveryHours => '{count}시간마다';
 
   @override
-  String featuresCronHoursMinutes(String hours, String minutes) {
-    return '$hours시 $minutes분';
-  }
+  String get featuresCronHoursMinutes => '{hours}시 {minutes}분';
 
   @override
   String get featuresRepeatDaily => '매일';
@@ -10466,29 +9808,19 @@ class L10nKo extends L10n {
   String get featuresCronNeverRuns => '이 표현식은 실행되지 않아요';
 
   @override
-  String featuresRuleDaily(String time) {
-    return '매일 $time';
-  }
+  String get featuresRuleDaily => '매일 {time}';
 
   @override
-  String featuresRuleWeekdays(String time) {
-    return '매주 평일 $time';
-  }
+  String get featuresRuleWeekdays => '매주 평일 {time}';
 
   @override
-  String featuresRuleWeekends(String time) {
-    return '매주 주말 $time';
-  }
+  String get featuresRuleWeekends => '매주 주말 {time}';
 
   @override
-  String featuresRuleWeekly(String days, String time) {
-    return '매주 $days $time';
-  }
+  String get featuresRuleWeekly => '매주 {days} {time}';
 
   @override
-  String featuresRuleMonthly(String days, String time) {
-    return '매월 $days일 $time';
-  }
+  String get featuresRuleMonthly => '매월 {days}일 {time}';
 
   @override
   String get featuresRepeat => '반복';
@@ -10503,14 +9835,10 @@ class L10nKo extends L10n {
   String get featuresInstructionRequired => '지침을 입력해 주세요';
 
   @override
-  String featuresScheduleSaveError(String reason) {
-    return '저장하지 못했어요: $reason';
-  }
+  String get featuresScheduleSaveError => '저장하지 못했어요: {reason}';
 
   @override
-  String featuresScheduleCreateError(String reason) {
-    return '만들지 못했어요: $reason';
-  }
+  String get featuresScheduleCreateError => '만들지 못했어요: {reason}';
 
   @override
   String get featuresScheduleNameHint => '예: 매일 스탠드업 알림';
@@ -10546,9 +9874,7 @@ class L10nKo extends L10n {
   String get featuresNotSelected => '선택되지 않음';
 
   @override
-  String featuresMonthDaysLabel(String days) {
-    return '$days일';
-  }
+  String get featuresMonthDaysLabel => '{days}일';
 
   @override
   String get featuresTimeZone => '시간대';
@@ -10599,9 +9925,7 @@ class L10nKo extends L10n {
   String get featuresCronFieldGuide => '분  시  일  월  요일';
 
   @override
-  String featuresZoneTimeSuffix(String city) {
-    return ' ($city 시각)';
-  }
+  String get featuresZoneTimeSuffix => ' ({city} 시각)';
 
   @override
   String get featuresScheduleNextLocal => '다음 실행 (이 기기 시각)';
@@ -10610,9 +9934,7 @@ class L10nKo extends L10n {
   String get featuresScheduleNext => '다음 실행';
 
   @override
-  String featuresMonthDayChoice(int day) {
-    return '$day일';
-  }
+  String get featuresMonthDayChoice => '{day}일';
 
   @override
   String get featuresZonesCommon => '자주 사용';
@@ -10822,9 +10144,7 @@ class L10nKo extends L10n {
   String get featuresSchedulesSearch => '작업 검색';
 
   @override
-  String featuresSchedulesAllCount(int count) {
-    return '전체 $count';
-  }
+  String get featuresSchedulesAllCount => '전체 {count}';
 
   @override
   String get featuresScheduleUntitled => '제목 없는 작업';
@@ -10890,9 +10210,7 @@ class L10nKo extends L10n {
   String get featuresScheduleDelete => '작업 삭제';
 
   @override
-  String featuresExportSavedTo(String path) {
-    return '$path에 저장됨';
-  }
+  String get featuresExportSavedTo => '{path}에 저장됨';
 
   @override
   String get featuresExportTitle => '채팅 로그 내보내기';
@@ -10940,38 +10258,28 @@ class L10nKo extends L10n {
   String get featuresSkillsSourceHint => '프로젝트 및 ~/.kh의 skills 디렉터리에서 불러와요';
 
   @override
-  String featuresSkillUsage(String usage) {
-    return '용도: $usage';
-  }
+  String get featuresSkillUsage => '용도: {usage}';
 
   @override
   String get featuresSkillManual => '수동 전용';
 
   @override
-  String featuresArtifactsSemantic(int count) {
-    return '생성된 파일 총 $count개, 모두 보기';
-  }
+  String get featuresArtifactsSemantic => '생성된 파일 총 {count}개, 모두 보기';
 
   @override
   String get featuresArtifactsTitle => '생성된 파일';
 
   @override
-  String featuresArtifactsAllCount(int count) {
-    return '전체 $count개';
-  }
+  String get featuresArtifactsAllCount => '전체 {count}개';
 
   @override
-  String featuresArtifactsCount(int count) {
-    return '$count개';
-  }
+  String get featuresArtifactsCount => '{count}개';
 
   @override
   String get featuresArtifactsNoFiles => '아직 파일이 없어요';
 
   @override
-  String featuresArtifactsTotal(int count) {
-    return '파일 $count개 · 전달됨 및 생성됨';
-  }
+  String get featuresArtifactsTotal => '파일 {count}개 · 전달됨 및 생성됨';
 
   @override
   String get featuresArtifactsEmpty => '아직 생성된 파일이 없어요';
@@ -10983,94 +10291,60 @@ class L10nKo extends L10n {
   String get featuresListSeparator => ', ';
 
   @override
-  String featuresErrorReason(String title, String reason) {
-    return '$title: $reason';
-  }
+  String get featuresErrorReason => '{title}: {reason}';
 
   @override
-  String featuresYearDate(int year, String date) {
-    return '$year년 $date';
-  }
+  String get featuresYearDate => '{year}년 {date}';
 
   @override
-  String featuresDateWeekdayTime(String date, String week, String time) {
-    return '$date ($week) $time';
-  }
+  String get featuresDateWeekdayTime => '{date} ({week}) {time}';
 
   @override
-  String featuresDateWeekday(String date, String day) {
-    return '$date ($day)';
-  }
+  String get featuresDateWeekday => '{date} ({day})';
 
   @override
-  String featuresOnceDescription(String rule, String date, String time) {
-    return '$rule · $date $time';
-  }
+  String get featuresOnceDescription => '{rule} · {date} {time}';
 
   @override
-  String featuresCronMonthSuffix(String months) {
-    return ' ($months)';
-  }
+  String get featuresCronMonthSuffix => ' ({months})';
 
   @override
-  String featuresRuleIntervalSeconds(int count) {
-    return '$count초마다';
-  }
+  String get featuresRuleIntervalSeconds => '{count}초마다';
 
   @override
-  String featuresRuleIntervalMinutes(int count) {
-    return '$count분마다';
-  }
+  String get featuresRuleIntervalMinutes => '{count}분마다';
 
   @override
-  String featuresRuleIntervalHours(int count) {
-    return '$count시간마다';
-  }
+  String get featuresRuleIntervalHours => '{count}시간마다';
 
   @override
-  String featuresSchedulesActiveCount(int count) {
-    return '활성 $count';
-  }
+  String get featuresSchedulesActiveCount => '활성 {count}';
 
   @override
-  String featuresSchedulesEndedCount(int count) {
-    return '종료됨 $count';
-  }
+  String get featuresSchedulesEndedCount => '종료됨 {count}';
 
   @override
-  String featuresScheduleRetention(int days, int count) {
-    return '최근 $days일, 최대 $count건 보관';
-  }
+  String get featuresScheduleRetention => '최근 {days}일, 최대 {count}건 보관';
 
   @override
-  String featuresScheduleRetentionUnknown(int days) {
-    return '최근 $days일, 최대 —건 보관';
-  }
+  String get featuresScheduleRetentionUnknown => '최근 {days}일, 최대 —건 보관';
 
   @override
-  String featuresArtifactsDeliveredTurn(int turn) {
-    return '$turn턴 · 전달됨';
-  }
+  String get featuresArtifactsDeliveredTurn => '{turn}턴 · 전달됨';
 
   @override
-  String featuresArtifactsGeneratedTurn(int turn) {
-    return '$turn턴 · 생성됨';
-  }
+  String get featuresArtifactsGeneratedTurn => '{turn}턴 · 생성됨';
 
   @override
-  String featuresPresetCreateRequest(String name, String id, String directory) {
-    return '새 에이전트 프리셋 \'$name\' ($id)을(를) 만들어 주세요. 워크스페이스에 아래 두 파일을 내용 그대로 작성한 뒤 plugin_manager의 install_bundle로 `$directory` 디렉터리를 설치해 주세요. 이 작업만 수행해 주세요.\n\n';
-  }
+  String get featuresPresetCreateRequest =>
+      '새 에이전트 프리셋 \'{name}\' ({id})을(를) 만들어 주세요. 워크스페이스에 아래 두 파일을 내용 그대로 작성한 뒤 plugin_manager의 install_bundle로 `{directory}` 디렉터리를 설치해 주세요. 이 작업만 수행해 주세요.\n\n';
 
   @override
-  String featuresPresetUpdateRequest(String name, String id, String replacing, String directory) {
-    return '에이전트 프리셋 \'$name\' ($id)을(를) 업데이트해 주세요. 워크스페이스에 아래 두 파일을 내용 그대로 작성한 뒤 plugin_manager로 번들 `$replacing`을(를) 먼저 제거하고 install_bundle로 `$directory` 디렉터리를 설치해 주세요. 이 작업만 수행해 주세요.\n\n';
-  }
+  String get featuresPresetUpdateRequest =>
+      '에이전트 프리셋 \'{name}\' ({id})을(를) 업데이트해 주세요. 워크스페이스에 아래 두 파일을 내용 그대로 작성한 뒤 plugin_manager로 번들 `{replacing}`을(를) 먼저 제거하고 install_bundle로 `{directory}` 디렉터리를 설치해 주세요. 이 작업만 수행해 주세요.\n\n';
 
   @override
-  String featuresZoneThisPhone(String city) {
-    return '$city · 이 기기';
-  }
+  String get featuresZoneThisPhone => '{city} · 이 기기';
 
   @override
   String get featuresPermissionResetHint => '새 채팅의 기본 권한이 더 이상 유효하지 않아요';
@@ -11138,14 +10412,10 @@ class L10nKo extends L10n {
   String get fileUploadToHostHint => '컴퓨터의 이 채팅 워크스페이스로 압축 없이 원본 그대로 보내요';
 
   @override
-  String fileUploadProgress(int done, int total, String name) {
-    return '전송 중 $done/$total: $name';
-  }
+  String get fileUploadProgress => '전송 중 {done}/{total}: {name}';
 
   @override
-  String fileUploadDone(String names) {
-    return '컴퓨터로 전송 완료: $names';
-  }
+  String get fileUploadDone => '컴퓨터로 전송 완료: {names}';
 
   @override
   String get fileUploadFailed => '컴퓨터로 전송하지 못했어요';
@@ -11615,75 +10885,49 @@ class L10nKo extends L10n {
   String get hiveWaitsForYou => '확인 대기';
 
   @override
-  String hiveCounts(int devices, int agents, int busy) {
-    return '기기 $devices대 · 에이전트 $agents개 · $busy개 작업 중';
-  }
+  String get hiveCounts => '기기 {devices}대 · 에이전트 {agents}개 · {busy}개 작업 중';
 
   @override
-  String hiveCountsQuiet(int devices, int agents) {
-    return '기기 $devices대 · 에이전트 $agents개';
-  }
+  String get hiveCountsQuiet => '기기 {devices}대 · 에이전트 {agents}개';
 
   @override
   String get hiveLastHour => '최근 1시간';
 
   @override
-  String hiveBackToNow(String time) {
-    return '$time · 현재로 돌아가기';
-  }
+  String get hiveBackToNow => '{time} · 현재로 돌아가기';
 
   @override
   String get hiveJustNow => '방금';
 
   @override
-  String hiveSecondsAgo(int count) {
-    return '$count초 전';
-  }
+  String get hiveSecondsAgo => '{count}초 전';
 
   @override
-  String hiveMinutesAgo(int count) {
-    return '$count분 전';
-  }
+  String get hiveMinutesAgo => '{count}분 전';
 
   @override
-  String hiveHoursAgo(int count) {
-    return '$count시간 전';
-  }
+  String get hiveHoursAgo => '{count}시간 전';
 
   @override
-  String hiveDaysAgo(int count) {
-    return '$count일 전';
-  }
+  String get hiveDaysAgo => '{count}일 전';
 
   @override
-  String hiveClaimed(String task) {
-    return '\'$task\' 맡았어요';
-  }
+  String get hiveClaimed => '\'{task}\' 맡았어요';
 
   @override
-  String hiveFinished(String task) {
-    return '\'$task\' 끝냈어요';
-  }
+  String get hiveFinished => '\'{task}\' 끝냈어요';
 
   @override
-  String hiveGaveBack(String task) {
-    return '\'$task\' 내려놓았어요';
-  }
+  String get hiveGaveBack => '\'{task}\' 내려놓았어요';
 
   @override
-  String hiveAsksYou(String question) {
-    return '물어봐요: $question';
-  }
+  String get hiveAsksYou => '물어봐요: {question}';
 
   @override
-  String hiveWaitsOn(String task) {
-    return '확인 대기: $task';
-  }
+  String get hiveWaitsOn => '확인 대기: {task}';
 
   @override
-  String hiveDoing(String agent, String task) {
-    return '$agent: $task';
-  }
+  String get hiveDoing => '{agent}: {task}';
 
   @override
   String get hiveAllDone => '모두 완료됐어요';
@@ -11695,9 +10939,7 @@ class L10nKo extends L10n {
   String get hiveStopped => '중지됨';
 
   @override
-  String hiveNoTasks(String agent) {
-    return '$agent: 역할을 나누고 있어요';
-  }
+  String get hiveNoTasks => '{agent}: 역할을 나누고 있어요';
 
   @override
   String get hiveNewRoom => '새 룸 만들기';
@@ -11730,9 +10972,7 @@ class L10nKo extends L10n {
   String get hiveNoAgentsText => '컴퓨터를 연결하거나 설정에서 에이전트를 설치하면 여기에 나타나요.';
 
   @override
-  String hiveSayTo(String name) {
-    return '$name에게 말하기…';
-  }
+  String get hiveSayTo => '{name}에게 말하기…';
 
   @override
   String get hiveEverybody => '모두';
@@ -11880,9 +11120,7 @@ class L10nKo extends L10n {
   String get hiveClose => '닫기';
 
   @override
-  String hiveExchanged(int count) {
-    return '메시지 $count개';
-  }
+  String get hiveExchanged => '메시지 {count}개';
 
   @override
   String get hiveThisDevice => '현재 기기';
@@ -11891,17 +11129,13 @@ class L10nKo extends L10n {
   String get hiveConnected => '연결됨';
 
   @override
-  String roomMembers(int agents) {
-    return '에이전트 $agents개와 나';
-  }
+  String get roomMembers => '에이전트 {agents}개와 나';
 
   @override
   String get roomBoard => '작업 보드';
 
   @override
-  String roomProgress(int total, int done) {
-    return '$total개 중 $done개 완료';
-  }
+  String get roomProgress => '{total}개 중 {done}개 완료';
 
   @override
   String get roomNobody => '담당자 없음';
@@ -11910,35 +11144,25 @@ class L10nKo extends L10n {
   String get roomYourCall => '확인 필요';
 
   @override
-  String roomTook(String agent, int minutes) {
-    return '$agent · $minutes분 소요';
-  }
+  String get roomTook => '{agent} · {minutes}분 소요';
 
   @override
   String get roomGiveTo => '담당 지정';
 
   @override
-  String roomAddTo(String agent) {
-    return '$agent에게 한마디 추가…';
-  }
+  String get roomAddTo => '{agent}에게 한마디 추가…';
 
   @override
-  String roomAbout(String task, String text) {
-    return '\'$task\': $text';
-  }
+  String get roomAbout => '\'{task}\': {text}';
 
   @override
-  String roomWhole(int count) {
-    return '전체 보기 · $count자';
-  }
+  String get roomWhole => '전체 보기 · {count}자';
 
   @override
   String get roomLess => '접기';
 
   @override
-  String roomWorking(String agent, String task) {
-    return '$agent: $task';
-  }
+  String get roomWorking => '{agent}: {task}';
 
   @override
   String get roomPaused => '모두 멈춰 있어요. 말을 걸면 이어서 진행해요';
@@ -11953,19 +11177,13 @@ class L10nKo extends L10n {
   String get roomOther => '다른 내용…';
 
   @override
-  String roomFailed(String reason) {
-    return '전달하지 못했어요: $reason';
-  }
+  String get roomFailed => '전달하지 못했어요: {reason}';
 
   @override
-  String roomWaitsFor(String task) {
-    return '\'$task\' 완료 대기';
-  }
+  String get roomWaitsFor => '\'{task}\' 완료 대기';
 
   @override
-  String hiveTrouble(String reason) {
-    return '계속 진행하지 못했어요: $reason';
-  }
+  String get hiveTrouble => '계속 진행하지 못했어요: {reason}';
 
   @override
   String get hiveAfresh => '기존 대화를 열지 못해 새 대화에서 이어서 진행해요';
@@ -11974,9 +11192,7 @@ class L10nKo extends L10n {
   String get roomNewTask => '어떤 작업을 할까요?';
 
   @override
-  String roomHeldUp(String agent) {
-    return '$agent: 작업 승인을 기다리고 있어요';
-  }
+  String get roomHeldUp => '{agent}: 작업 승인을 기다리고 있어요';
 
   @override
   String hiveStuck(String task) {
@@ -11989,14 +11205,10 @@ class L10nKo extends L10n {
   }
 
   @override
-  String hiveStill(int minutes) {
-    return '$minutes분째 응답 없음';
-  }
+  String get hiveStill => '{minutes}분째 응답 없음';
 
   @override
-  String hiveStillWho(String agent, int minutes) {
-    return '$agent: $minutes분째 응답이 없어요';
-  }
+  String get hiveStillWho => '{agent}: {minutes}분째 응답이 없어요';
 
   @override
   String get hiveHow => '진행 방식';
@@ -12014,22 +11226,17 @@ class L10nKo extends L10n {
   String get hiveHowEachAbout => '각자 답한 뒤 하나의 결론으로 종합';
 
   @override
-  String hiveNewRoomSplit(String agent) {
-    return '$agent(이)가 먼저 작업을 나누고 나머지가 맡아 진행해요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
-  }
+  String get hiveNewRoomSplit => '{agent}(이)가 먼저 작업을 나누고 나머지가 맡아 진행해요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
 
   @override
   String get hiveNewRoomFirst => '시작 담당';
 
   @override
-  String hiveNewRoomSplitWith(String agent, String others) {
-    return '$agent(이)가 먼저 작업을 나누는 동안 $others(은)는 상황을 파악하고, 나머지가 남은 작업을 맡아요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
-  }
+  String get hiveNewRoomSplitWith =>
+      '{agent}(이)가 먼저 작업을 나누는 동안 {others}(은)는 상황을 파악하고, 나머지가 남은 작업을 맡아요. 권한은 멤버별로 설정할 수 있고 룸에 들어간 뒤에도 언제든 바꿀 수 있어요.';
 
   @override
-  String hiveNewRoomEach(String agent) {
-    return '서로의 답변을 보지 않고 진행하며, 모두 끝나면 $agent(이)가 하나의 결론으로 종합해요. 권한은 멤버별로 설정할 수 있어요.';
-  }
+  String get hiveNewRoomEach => '서로의 답변을 보지 않고 진행하며, 모두 끝나면 {agent}(이)가 하나의 결론으로 종합해요. 권한은 멤버별로 설정할 수 있어요.';
 
   @override
   String get hiveNewRoomElsewhere => '다른 기기에서는 같은 이름의 폴더를 쓰고, 없으면 홈 폴더를 사용해요';
@@ -12041,9 +11248,7 @@ class L10nKo extends L10n {
   String get hiveAcrossAbout => '이 기기를 거쳐 서로 질문하고 같은 룸에 참여해요';
 
   @override
-  String roomAway(String agents) {
-    return '연결되지 않은 기기: $agents. 다시 연결되면 이어서 진행해요';
-  }
+  String get roomAway => '연결되지 않은 기기: {agents}. 다시 연결되면 이어서 진행해요';
 
   @override
   String get hiveLook => '다른 에이전트에게 검토 요청';
@@ -12058,14 +11263,11 @@ class L10nKo extends L10n {
   String get hiveLookGo => '검토 요청';
 
   @override
-  String hiveLookAsk(String agents) {
-    return '$agents에게 방금 한 작업을 독립적으로 검토해 달라고 요청해 주세요. 어떤 의견을 냈는지, 어느 부분에 동의하고 무엇을 수정했는지 알려 주세요.';
-  }
+  String get hiveLookAsk => '{agents}에게 방금 한 작업을 독립적으로 검토해 달라고 요청해 주세요. 어떤 의견을 냈는지, 어느 부분에 동의하고 무엇을 수정했는지 알려 주세요.';
 
   @override
-  String hiveLookAskFocus(String agents, String focus) {
-    return '$agents에게 방금 한 작업을 독립적으로 검토해 달라고 요청해 주세요. 특히 다음 부분을 중점적으로 봐 주세요: $focus. 어떤 의견을 냈는지, 어느 부분에 동의하고 무엇을 수정했는지 알려 주세요.';
-  }
+  String get hiveLookAskFocus =>
+      '{agents}에게 방금 한 작업을 독립적으로 검토해 달라고 요청해 주세요. 특히 다음 부분을 중점적으로 봐 주세요: {focus}. 어떤 의견을 냈는지, 어느 부분에 동의하고 무엇을 수정했는지 알려 주세요.';
 
   @override
   String hiveViewOf(String agent) {
@@ -12675,113 +11877,73 @@ class L10nKo extends L10n {
   String get hubPluginUninstall => '제거';
 
   @override
-  String hubSessionTurns(int count) {
-    return '총 $count턴';
-  }
+  String get hubSessionTurns => '총 {count}턴';
 
   @override
-  String hubSessionTurnsRunning(int count) {
-    return '총 $count턴 · 진행 중';
-  }
+  String get hubSessionTurnsRunning => '총 {count}턴 · 진행 중';
 
   @override
-  String hubSessionStepCount(int count) {
-    return '$count단계';
-  }
+  String get hubSessionStepCount => '{count}단계';
 
   @override
-  String hubSessionWaitTime(String duration) {
-    return '$duration 동안 대기했어요';
-  }
+  String get hubSessionWaitTime => '{duration} 동안 대기했어요';
 
   @override
-  String hubSessionTurn(int turn) {
-    return '$turn번째 턴';
-  }
+  String get hubSessionTurn => '{turn}번째 턴';
 
   @override
-  String hubSessionFileCount(int count) {
-    return '파일 $count개 변경';
-  }
+  String get hubSessionFileCount => '파일 {count}개 변경';
 
   @override
-  String hubSessionEditCount(int count) {
-    return '$count회 편집';
-  }
+  String get hubSessionEditCount => '{count}회 편집';
 
   @override
-  String hubSessionTurnOf(int turn, int total) {
-    return '$turn / $total턴';
-  }
+  String get hubSessionTurnOf => '{turn} / {total}턴';
 
   @override
-  String hubSessionCacheHit(String percent) {
-    return '캐시 $percent 적중';
-  }
+  String get hubSessionCacheHit => '캐시 {percent} 적중';
 
   @override
   String get hubSessionBlocked => '차단됨';
 
   @override
-  String hubSessionBlockedReason(String reason) {
-    return '차단됨: $reason';
-  }
+  String get hubSessionBlockedReason => '차단됨: {reason}';
 
   @override
-  String hubSessionTodoSemantics(String content, String status) {
-    return '$content, $status';
-  }
+  String get hubSessionTodoSemantics => '{content}, {status}';
 
   @override
   String get hubSettingsStorageBody => 'AI가 사진, 다운로드, 문서 등 휴대폰 파일을 읽고 수정할 수 있으며, 엔진이 한 번 재시작돼요.';
 
   @override
-  String hubSettingsBalance(String amount) {
-    return '잔액 $amount';
-  }
+  String get hubSettingsBalance => '잔액 {amount}';
 
   @override
-  String hubSettingsBalanceLow(String amount) {
-    return '잔액 $amount · 잔액 부족';
-  }
+  String get hubSettingsBalanceLow => '잔액 {amount} · 잔액 부족';
 
   @override
-  String hubSettingsAccountSemantics(String title, String subtitle) {
-    return '계정: $title, $subtitle';
-  }
+  String get hubSettingsAccountSemantics => '계정: {title}, {subtitle}';
 
   @override
-  String hubSettingsHostSemantics(String name, String status) {
-    return '원격 호스트: $name, $status';
-  }
+  String get hubSettingsHostSemantics => '원격 호스트: {name}, {status}';
 
   @override
   String get hubSettingsApiKey => 'DeepSeek API 키';
 
   @override
-  String hubPluginBrowserFailed(String address) {
-    return '브라우저를 열지 못했어요. $address에 직접 접속해 주세요';
-  }
+  String get hubPluginBrowserFailed => '브라우저를 열지 못했어요. {address}에 직접 접속해 주세요';
 
   @override
-  String hubPluginYearMonth(int year, String month) {
-    return '$year년 $month월';
-  }
+  String get hubPluginYearMonth => '{year}년 {month}월';
 
   @override
-  String hubPluginUpdateTo(String version) {
-    return '$version 버전으로 업데이트';
-  }
+  String get hubPluginUpdateTo => '{version} 버전으로 업데이트';
 
   @override
-  String hubPluginInstallOn(String host) {
-    return '$host에 설치';
-  }
+  String get hubPluginInstallOn => '{host}에 설치';
 
   @override
-  String hubPluginComponentCount(int count) {
-    return '$count개';
-  }
+  String get hubPluginComponentCount => '{count}개';
 
   @override
   String get hubPluginComponentSeparator => ', ';
@@ -13404,9 +12566,7 @@ class L10nKo extends L10n {
   String get iosPhoneLinkWorking => '처리 중…';
 
   @override
-  String iosPhoneLinkDownloading(String done, String total) {
-    return '다운로드 중 $done / $total';
-  }
+  String get iosPhoneLinkDownloading => '다운로드 중 {done} / {total}';
 
   @override
   String get iosPhoneLinkClear => '페어링 자격 증명 지우기';
@@ -13498,9 +12658,7 @@ class L10nKo extends L10n {
       '두 연결이 동시에 기기를 제어하지 않도록 새 연결을 일시 중지했어요.\n\n이전 연결 종료가 확인되면 자동으로 복구되며, 계속 복구되지 않으면 백그라운드에서 앱을 강제 종료한 뒤 다시 열어주세요.';
 
   @override
-  String iosPhoneLinkErrorOther(String code) {
-    return '완료하지 못했어요($code).';
-  }
+  String get iosPhoneLinkErrorOther => '완료하지 못했어요({code}).';
 
   @override
   String get iosPetPipTitle => '펫 화면 속 화면(PiP)';
@@ -13560,9 +12718,7 @@ class L10nKo extends L10n {
   String get iosPetPipErrorClosed => '화면 속 화면이 닫혔어요';
 
   @override
-  String iosPetPipErrorOther(String code) {
-    return '화면 속 화면이 중지되었어요($code)';
-  }
+  String get iosPetPipErrorOther => '화면 속 화면이 중지되었어요({code})';
 
   @override
   String get iosPetPipChoosePetHint => '펫 설정에서 선택해 주세요';
@@ -13625,9 +12781,7 @@ class L10nKo extends L10n {
   String get launchChanged => '시작 화면을 변경했어요';
 
   @override
-  String launchChangedSize(String size) {
-    return '시작 화면을 변경했어요 · $size';
-  }
+  String get launchChangedSize => '시작 화면을 변경했어요 · {size}';
 
   @override
   String get launchTooLarge => '이미지가 8 MB를 초과해요';
@@ -13848,9 +13002,7 @@ class L10nKo extends L10n {
   String get liveSweeping => '컨텍스트 정리 중';
 
   @override
-  String liveRunsCount(int count) {
-    return '채팅 $count개 실행 중';
-  }
+  String get liveRunsCount => '채팅 {count}개 실행 중';
 
   @override
   String get liveChipThinking => '생각 중';
@@ -14041,19 +13193,13 @@ class L10nKo extends L10n {
   String get localEnvChooseMessage => '나중에 설정에서 바꿀 수 있어요';
 
   @override
-  String localEnvThisPhoneDetail(int storage, int memory) {
-    return '저장 공간 약 $storage MB · 메모리 약 $memory MB';
-  }
+  String get localEnvThisPhoneDetail => '저장 공간 약 {storage} MB · 메모리 약 {memory} MB';
 
   @override
-  String localEnvThisPhoneDetailShort(int memory) {
-    return '실행 시 메모리 약 $memory MB';
-  }
+  String get localEnvThisPhoneDetailShort => '실행 시 메모리 약 {memory} MB';
 
   @override
-  String localEnvLowStorage(int needed) {
-    return '저장 공간이 부족해요(약 $needed MB 필요)';
-  }
+  String get localEnvLowStorage => '저장 공간이 부족해요(약 {needed} MB 필요)';
 
   @override
   String get localEnvRemoteDetail => '컴퓨터나 서버의 KH Go에 연결해요';
@@ -14074,14 +13220,10 @@ class L10nKo extends L10n {
   String get localEnvInstallMessage => '이 휴대폰에서 직접 KH Go를 실행해요';
 
   @override
-  String localEnvFactStorage(int storage) {
-    return '저장 공간 약 $storage MB';
-  }
+  String get localEnvFactStorage => '저장 공간 약 {storage} MB';
 
   @override
-  String localEnvFactMemory(int memory) {
-    return '실행 시 메모리 약 $memory MB';
-  }
+  String get localEnvFactMemory => '실행 시 메모리 약 {memory} MB';
 
   @override
   String get localEnvUseRemote => '원격 호스트 대신 사용';
@@ -14126,9 +13268,7 @@ class L10nKo extends L10n {
   String get engineCapShell => '명령줄';
 
   @override
-  String engineCapShellBuiltin(int count) {
-    return '내장 명령 $count개';
-  }
+  String get engineCapShellBuiltin => '내장 명령 {count}개';
 
   @override
   String get engineCapShellSystem => '시스템';
@@ -15171,9 +14311,7 @@ class L10nKo extends L10n {
   String get mediaSettingsAddServiceHint => '제공업체 프리셋으로 시작하면 주소, 프로토콜, 모델이 자동으로 채워져요';
 
   @override
-  String mediaSettingsServiceLimit(int count) {
-    return '최대 $count개 서비스';
-  }
+  String get mediaSettingsServiceLimit => '최대 {count}개 서비스';
 
   @override
   String get mediaSettingsNoServices => '아직 서비스가 없어요. 제공업체를 추가하면 이미지나 동영상 생성을 시작할 수 있어요.';
@@ -15298,9 +14436,7 @@ class L10nKo extends L10n {
   String get mediaSettingsDelete => '서비스 삭제';
 
   @override
-  String mediaSettingsDeleteTitle(String name) {
-    return '\'$name\' 삭제할까요?';
-  }
+  String get mediaSettingsDeleteTitle => '\'{name}\' 삭제할까요?';
 
   @override
   String get mediaSettingsDeleteBody => '이 호스트의 서비스 항목만 삭제되며 API 키는 유지돼요. 이 서비스를 가리키는 기본 모델 설정도 함께 지워져요.';
@@ -15493,9 +14629,7 @@ class L10nKo extends L10n {
   String get plugslotsSurfaceCanvases => '오프라인 캔버스';
 
   @override
-  String plugslotsPluginSource(String plugin) {
-    return '\'$plugin\' 제공';
-  }
+  String get plugslotsPluginSource => '\'{plugin}\' 제공';
 
   @override
   String get plugslotsMoreSettings => '플러그인 설정 더 보기';
@@ -15516,9 +14650,7 @@ class L10nKo extends L10n {
   String get plugslotsTerminalRunConfirmTitle => '터미널에서 명령을 실행할까요?';
 
   @override
-  String plugslotsTerminalRunConfirmBody(String plugin, String cwd, String command) {
-    return '\'$plugin\'에서 $cwd 경로로 다음을 실행하려고 합니다:\n$command';
-  }
+  String get plugslotsTerminalRunConfirmBody => '\'{plugin}\'에서 {cwd} 경로로 다음을 실행하려고 합니다:\n{command}';
 
   @override
   String get plugslotsTerminalRunAction => '실행';
@@ -15533,14 +14665,10 @@ class L10nKo extends L10n {
   String get plugslotsArtifactsActions => '플러그인 결과물 작업';
 
   @override
-  String plugslotsWantsDiff(String plugin) {
-    return '\'$plugin\'에서 이 diff를 읽으려고 합니다';
-  }
+  String get plugslotsWantsDiff => '\'{plugin}\'에서 이 diff를 읽으려고 합니다';
 
   @override
-  String plugslotsFenceExpand(String plugin) {
-    return '\'$plugin\' 뷰 펼치기';
-  }
+  String get plugslotsFenceExpand => '\'{plugin}\' 뷰 펼치기';
 
   @override
   String get plugslotsFenceSource => '소스 보기';
@@ -15558,22 +14686,16 @@ class L10nKo extends L10n {
   String get plugslotsDrawerPin => '사이드바 바로가기 고정';
 
   @override
-  String plugslotsPinLimit(int max) {
-    return '여기에는 최대 $max개까지 고정할 수 있어요';
-  }
+  String get plugslotsPinLimit => '여기에는 최대 {max}개까지 고정할 수 있어요';
 
   @override
   String get plugslotsExternalAgentHint => '현재 호스트 브리지의 플러그인 사용 중';
 
   @override
-  String plugslotsAttachFailed(String plugin) {
-    return '\'$plugin\'의 파일을 첨부하지 못했습니다';
-  }
+  String get plugslotsAttachFailed => '\'{plugin}\'의 파일을 첨부하지 못했습니다';
 
   @override
-  String plugslotsAttachLimit(int count) {
-    return '한 번에 최대 $count개, 파일당 8 MiB까지 첨부할 수 있어요';
-  }
+  String get plugslotsAttachLimit => '한 번에 최대 {count}개, 파일당 8 MiB까지 첨부할 수 있어요';
 
   @override
   String get plugslotsPromptSubmit => '확인';
@@ -15588,17 +14710,13 @@ class L10nKo extends L10n {
   String get plugslotsBeforeSendSubtitle => '전송 전에 초안을 검토하거나 수정할 수 있도록 허용 (기본 꺼짐)';
 
   @override
-  String plugslotsBeforeSendBlocked(String plugin, String warning) {
-    return '\'$plugin\'에서 전송을 막았습니다: $warning';
-  }
+  String get plugslotsBeforeSendBlocked => '\'{plugin}\'에서 전송을 막았습니다: {warning}';
 
   @override
   String get plugslotsBeforeSendSendAnyway => '무시하고 전송';
 
   @override
-  String plugslotsBeforeSendConfirmTitle(String plugin) {
-    return '\'$plugin\'의 전송 전 확인';
-  }
+  String get plugslotsBeforeSendConfirmTitle => '\'{plugin}\'의 전송 전 확인';
 
   @override
   String get plugslotsBeforeSendUseModified => '변경 내용으로 전송';
@@ -15607,9 +14725,7 @@ class L10nKo extends L10n {
   String get plugslotsBeforeSendSendOriginal => '원문 전송';
 
   @override
-  String plugslotsBeforeSendModifiedToast(String plugin) {
-    return '\'$plugin\'에서 초안을 수정했어요. 확인 후 전송해 주세요';
-  }
+  String get plugslotsBeforeSendModifiedToast => '\'{plugin}\'에서 초안을 수정했어요. 확인 후 전송해 주세요';
 
   @override
   String get plugslotsClearData => '플러그인 데이터 지우기';
@@ -15648,17 +14764,13 @@ class L10nKo extends L10n {
   String get plugslotsCanvasCrashed => '플러그인 캔버스가 응답하지 않습니다';
 
   @override
-  String plugslotsCanvasCircuitOpen(String plugin) {
-    return '\'$plugin\' 캔버스에서 오류가 반복되어 잠시 중단했습니다';
-  }
+  String get plugslotsCanvasCircuitOpen => '\'{plugin}\' 캔버스에서 오류가 반복되어 잠시 중단했습니다';
 
   @override
   String get plugslotsCanvasOffline => '지금은 플러그인 캔버스 리소스를 불러올 수 없습니다';
 
   @override
-  String plugslotsCanvasOpenLinkTitle(String host) {
-    return '외부 링크 $host을(를) 열까요?';
-  }
+  String get plugslotsCanvasOpenLinkTitle => '외부 링크 {host}을(를) 열까요?';
 
   @override
   String get plugslotsCanvasRetry => '다시 불러오기';
@@ -17038,153 +16150,88 @@ class L10nKo extends L10n {
   String get phoneAccentCustom => '사용자 지정';
 
   @override
-  String phoneEngineInstallPercent(int percent) {
-    return '설치 중 · $percent%';
-  }
+  String get phoneEngineInstallPercent => '설치 중 · {percent}%';
 
   @override
-  String phoneEngineStatusSemantics(String prefix, String status) {
-    return '$prefix 엔진: $status';
-  }
+  String get phoneEngineStatusSemantics => '{prefix} 엔진: {status}';
 
   @override
-  String phoneLogLineCount(int count) {
-    return '$count줄';
-  }
+  String get phoneLogLineCount => '{count}줄';
 
   @override
-  String phoneSafeDisableThirdPartySettingsHint(int count) {
-    return '활성화된 서드파티 플러그인 $count개를 비활성화하고 일반 모드로 재시작해요. 삭제되거나 대화가 지워지지 않아요.';
-  }
+  String get phoneSafeDisableThirdPartySettingsHint =>
+      '활성화된 서드파티 플러그인 {count}개를 비활성화하고 일반 모드로 재시작해요. 삭제되거나 대화가 지워지지 않아요.';
 
   @override
-  String phoneLogCopiedLines(int count) {
-    return '$count줄 복사됨';
-  }
+  String get phoneLogCopiedLines => '{count}줄 복사됨';
 
   @override
-  String phoneAppRuleDefault(String rule) {
-    return '기본값: $rule';
-  }
+  String get phoneAppRuleDefault => '기본값: {rule}';
 
   @override
-  String phoneAppRulesLoosenTitle(String app) {
-    return 'KH Go가 \'$app\' 앱을 조작하도록 허용할까요?';
-  }
+  String get phoneAppRulesLoosenTitle => 'KH Go가 \'{app}\' 앱을 조작하도록 허용할까요?';
 
   @override
-  String phoneAppRulesSkipStepsTitle(String app) {
-    return '\'$app\' 앱에서 매 단계 확인을 끌까요?';
-  }
+  String get phoneAppRulesSkipStepsTitle => '\'{app}\' 앱에서 매 단계 확인을 끌까요?';
 
   @override
-  String phoneDndBrowserFailed(String url) {
-    return '브라우저를 열 수 없어요. URL: $url';
-  }
+  String get phoneDndBrowserFailed => '브라우저를 열 수 없어요. URL: {url}';
 
   @override
-  String phoneDndChannelReady(String channel) {
-    return '$channel · 사용 가능';
-  }
+  String get phoneDndChannelReady => '{channel} · 사용 가능';
 
   @override
-  String phoneDndChannelStatus(String channel, String reason) {
-    return '$channel · $reason';
-  }
+  String get phoneDndChannelStatus => '{channel} · {reason}';
 
   @override
-  String phoneDndUsing(String channel) {
-    return '사용 중: $channel';
-  }
+  String get phoneDndUsing => '사용 중: {channel}';
 
   @override
-  String phoneDndEnableWith(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'shizuku': 'Shizuku로 켜기',
-      'sui': 'Sui로 켜기',
-      'root': 'Root로 켜기',
-      'adb': '직접 ADB로 켜기',
-      'other': '방해 금지 모드 켜기',
-    });
-    return '$_temp0';
-  }
+  String get phoneDndEnableWith =>
+      '{mode, select, shizuku{Shizuku로 켜기} sui{Sui로 켜기} root{Root로 켜기} adb{직접 ADB로 켜기} other{방해 금지 모드 켜기}}';
 
   @override
-  String phoneDndSwitchTo(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'shizuku': 'Shizuku로 전환',
-      'sui': 'Sui로 전환',
-      'root': 'Root로 전환',
-      'adb': '직접 ADB로 전환',
-      'other': '이 채널로 전환',
-    });
-    return '$_temp0';
-  }
+  String get phoneDndSwitchTo =>
+      '{mode, select, shizuku{Shizuku로 전환} sui{Sui로 전환} root{Root로 전환} adb{직접 ADB로 전환} other{이 채널로 전환}}';
 
   @override
-  String phoneControlWorkingApp(String app) {
-    return '\'$app\' 제어 중';
-  }
+  String get phoneControlWorkingApp => '\'{app}\' 제어 중';
 
   @override
-  String phoneControlPolicySummary(int denied, int confirmed) {
-    return '접근 금지 $denied개 · 매 단계 확인 $confirmed개';
-  }
+  String get phoneControlPolicySummary => '접근 금지 {denied}개 · 매 단계 확인 {confirmed}개';
 
   @override
-  String phoneControlRemoteHint(String host) {
-    return '\'$host\'의 KH Go는 이 휴대폰을 제어할 수 없어요. \'이 휴대폰\'으로 전환하면 사용할 수 있어요.';
-  }
+  String get phoneControlRemoteHint => '\'{host}\'의 KH Go는 이 휴대폰을 제어할 수 없어요. \'이 휴대폰\'으로 전환하면 사용할 수 있어요.';
 
   @override
-  String phoneRestrictedSubtitle(String place) {
-    return '외부에서 설치한 앱은 이 항목을 먼저 허용해야 $place 스위치를 켤 수 있어요';
-  }
+  String get phoneRestrictedSubtitle => '외부에서 설치한 앱은 이 항목을 먼저 허용해야 {place} 스위치를 켤 수 있어요';
 
   @override
-  String phoneRestrictedDone(String place) {
-    return '$place 설정이 켜졌어요. 이제 돌아가셔도 돼요.';
-  }
+  String get phoneRestrictedDone => '{place} 설정이 켜졌어요. 이제 돌아가셔도 돼요.';
 
   @override
-  String phoneFailurePlugins(String plugins) {
-    return '\'$plugins\' 플러그인과 관련이 있을 수 있어요';
-  }
+  String get phoneFailurePlugins => '\'{plugins}\' 플러그인과 관련이 있을 수 있어요';
 
   @override
-  String phoneFailureRequired(String components) {
-    return '필수 구성 요소($components)가 시작 검사를 통과하지 못했어요';
-  }
+  String get phoneFailureRequired => '필수 구성 요소({components})가 시작 검사를 통과하지 못했어요';
 
   @override
-  String phoneSafeRestoreAt(String when) {
-    return 'KH Go가 $when에 정상 작동하던 설정으로 복원해요:';
-  }
+  String get phoneSafeRestoreAt => 'KH Go가 {when}에 정상 작동하던 설정으로 복원해요:';
 
   @override
-  String phoneSafeRestoreDisable(String plugins) {
-    return '• 비활성화: $plugins';
-  }
+  String get phoneSafeRestoreDisable => '• 비활성화: {plugins}';
 
   @override
-  String phoneSafeRestoreChanged(String plugins) {
-    return '  ($plugins 항목은 이후 업데이트되어 우선 비활성화만 가능해요)';
-  }
+  String get phoneSafeRestoreChanged => '  ({plugins} 항목은 이후 업데이트되어 우선 비활성화만 가능해요)';
 
   @override
-  String phoneSafeRestoreEnable(String plugins) {
-    return '• 다시 활성화: $plugins';
-  }
+  String get phoneSafeRestoreEnable => '• 다시 활성화: {plugins}';
 
   @override
-  String phoneSafeTodayTime(String time) {
-    return '오늘 $time';
-  }
+  String get phoneSafeTodayTime => '오늘 {time}';
 
   @override
-  String phoneSafeReasonPlugins(String plugins) {
-    return '두 번 연속 시작 실패 · 의심 플러그인: $plugins';
-  }
+  String get phoneSafeReasonPlugins => '두 번 연속 시작 실패 · 의심 플러그인: {plugins}';
 
   @override
   String get phoneListSeparator => ', ';
@@ -17193,14 +16240,10 @@ class L10nKo extends L10n {
   String get phonePluginQuoteSeparator => '\', \'';
 
   @override
-  String phoneEngineRunningAt(String address) {
-    return '실행 중 · $address';
-  }
+  String get phoneEngineRunningAt => '실행 중 · {address}';
 
   @override
-  String phoneEngineSafeAt(String address) {
-    return '안전 모드 · $address';
-  }
+  String get phoneEngineSafeAt => '안전 모드 · {address}';
 
   @override
   String get phoneAppRulesLoosenBody =>
@@ -17235,9 +16278,7 @@ class L10nKo extends L10n {
   String get phoneResetBodyEverything => '대화, 워크스페이스, 플러그인, 설정, 화면 설정과 스킬을 삭제한 뒤 런타임을 다시 설치해요.';
 
   @override
-  String phoneEngineStorageDetails(String needed, String free) {
-    return '저장 공간이 부족해요. 약 $needed MB가 필요하지만 현재 $free MB만 사용할 수 있어요.';
-  }
+  String get phoneEngineStorageDetails => '저장 공간이 부족해요. 약 {needed} MB가 필요하지만 현재 {free} MB만 사용할 수 있어요.';
 
   @override
   String get phoneControlEnabledRestarting => '켜짐 · 엔진 재시작 중';
@@ -17436,9 +16477,7 @@ class L10nKo extends L10n {
   String get phoneResumeTaskFailed => '아직 재개하지 못했어요. 이전 작업이 마무리되는 중일 수 있어요.';
 
   @override
-  String phoneStoppedTask(int task) {
-    return '휴대폰 작업 $task 중지됨';
-  }
+  String get phoneStoppedTask => '휴대폰 작업 {task} 중지됨';
 
   @override
   String get phoneTaskDrainingHint => '이전 작업이 종료되고 백그라운드 화면이 정리되길 기다리고 있어요.';
@@ -17447,9 +16486,7 @@ class L10nKo extends L10n {
   String get phoneTaskCleanupFailedHint => '백그라운드 화면 정리가 확인되지 않아 휴대폰 제어가 잠시 잠겨 있어요.';
 
   @override
-  String phoneFinishingTask(int task) {
-    return '휴대폰 작업 $task 마무리 중';
-  }
+  String get phoneFinishingTask => '휴대폰 작업 {task} 마무리 중';
 
   @override
   String get phoneCleanupRetry => '정리 다시 시도';
@@ -17890,16 +16927,8 @@ class L10nKo extends L10n {
       'Magisk, KernelSU 또는 APatch에서 권한 요청 창이 표시돼요. 허용하면 KH Go가 root 권한으로 백그라운드 서비스를 실행해요.\n\n\'root 채널 유지\'가 켜져 있을 때만 연결이 끊기거나 재부팅된 뒤 자동으로 권한을 다시 요청해요.';
 
   @override
-  String phoneKeepTitle(String mode) {
-    String _temp0 = intl.Intl.selectLogic(mode, {
-      'shizuku': 'Shizuku 채널 유지',
-      'sui': 'Sui 채널 유지',
-      'root': 'root 채널 유지',
-      'adb': '직접 ADB 채널 유지',
-      'other': '이 채널 유지',
-    });
-    return '$_temp0';
-  }
+  String get phoneKeepTitle =>
+      '{mode, select, shizuku{Shizuku 채널 유지} sui{Sui 채널 유지} root{root 채널 유지} adb{직접 ADB 채널 유지} other{이 채널 유지}}';
 
   @override
   String get phoneKeepRootDescription =>
@@ -17982,14 +17011,10 @@ class L10nKo extends L10n {
   String get phoneSkillsSummaryNone => '완료한 작업이 여기에서 스킬로 만들어져요';
 
   @override
-  String phoneSkillsSummary(int count) {
-    return '$count개 학습됨';
-  }
+  String get phoneSkillsSummary => '{count}개 학습됨';
 
   @override
-  String phoneSkillsSummaryDrafts(int count, int drafts) {
-    return '$count개 학습됨 · 검토 대기 $drafts개';
-  }
+  String get phoneSkillsSummaryDrafts => '{count}개 학습됨 · 검토 대기 {drafts}개';
 
   @override
   String get phoneSkillsLearn => '완료한 작업에서 학습';
@@ -18004,9 +17029,7 @@ class L10nKo extends L10n {
   String get phoneSkillsTabMine => '내 스킬';
 
   @override
-  String phoneSkillsTabDrafts(int count) {
-    return '검토 대기 $count';
-  }
+  String get phoneSkillsTabDrafts => '검토 대기 {count}';
 
   @override
   String get phoneSkillsTabDraftsNone => '검토 대기';
@@ -18021,9 +17044,7 @@ class L10nKo extends L10n {
   String get phoneSkillsFootnote => '스킬은 KH Go가 참고하는 작업 안내서예요. 다음에 비슷한 일을 할 때 먼저 읽어 보고 움직여요. 자주 쓸수록 더 능숙해져요.';
 
   @override
-  String phoneSkillStateActive(int uses) {
-    return '사용 중 · $uses회 사용';
-  }
+  String get phoneSkillStateActive => '사용 중 · {uses}회 사용';
 
   @override
   String get phoneSkillStateTrial => '시험 중 · 아직 완료 기록 없음';
@@ -18044,9 +17065,7 @@ class L10nKo extends L10n {
   String get phoneSkillLearnedTitle => 'KH Go가 새로운 방법을 배웠어요';
 
   @override
-  String phoneSkillUpdateTitle(String name) {
-    return 'KH Go가 \'$name\' 스킬을 개선하려고 해요';
-  }
+  String get phoneSkillUpdateTitle => 'KH Go가 \'{name}\' 스킬을 개선하려고 해요';
 
   @override
   String get phoneSkillAccept => '수락';
@@ -18064,9 +17083,7 @@ class L10nKo extends L10n {
   String get phoneSkillDiscarded => '초안을 저장하지 않았어요';
 
   @override
-  String phoneSkillAccepted(String name) {
-    return '\'$name\' 스킬을 수락했어요. 먼저 시험해 봐요.';
-  }
+  String get phoneSkillAccepted => '\'{name}\' 스킬을 수락했어요. 먼저 시험해 봐요.';
 
   @override
   String get phoneSkillOpenSource => '해당 대화 보기';
@@ -18081,9 +17098,7 @@ class L10nKo extends L10n {
   String get phoneSkillDelete => '스킬 삭제';
 
   @override
-  String phoneSkillDeleteTitle(String name) {
-    return '\'$name\' 스킬을 삭제할까요?';
-  }
+  String get phoneSkillDeleteTitle => '\'{name}\' 스킬을 삭제할까요?';
 
   @override
   String get phoneSkillDeleteBody => '삭제하면 KH Go가 이 스킬을 더 이상 사용하지 않아요.';
@@ -18158,22 +17173,16 @@ class L10nKo extends L10n {
   String get phoneSkillErrorUnavailable => '지금은 휴대폰 스킬을 사용할 수 없어요. 잠시 후 다시 시도해 주세요.';
 
   @override
-  String phoneSkillPromoted(String name) {
-    return '\'$name\' 스킬이 작업을 잘 마쳐서 상시 사용으로 전환됐어요';
-  }
+  String get phoneSkillPromoted => '\'{name}\' 스킬이 작업을 잘 마쳐서 상시 사용으로 전환됐어요';
 
   @override
-  String phoneSkillSuspended(String name) {
-    return '\'$name\' 스킬이 최근 잘 작동하지 않아 잠시 중지했어요';
-  }
+  String get phoneSkillSuspended => '\'{name}\' 스킬이 최근 잘 작동하지 않아 잠시 중지했어요';
 
   @override
   String get phoneSkillTurnOn => '다시 켜기';
 
   @override
-  String phoneSkillApps(String apps) {
-    return '$apps에서 사용';
-  }
+  String get phoneSkillApps => '{apps}에서 사용';
 
   @override
   String get phoneSkillUndo => '실행 취소';
@@ -18185,9 +17194,7 @@ class L10nKo extends L10n {
   String get phoneSkillScriptTitle => '재생 스크립트';
 
   @override
-  String phoneSkillScriptStepCount(int count) {
-    return '$count단계';
-  }
+  String get phoneSkillScriptStepCount => '{count}단계';
 
   @override
   String get phoneSkillScriptParameters => '매개변수';
@@ -18196,9 +17203,7 @@ class L10nKo extends L10n {
   String get phoneSkillScriptStepsTitle => '단계';
 
   @override
-  String phoneSkillScriptParamFrom(String label) {
-    return '\'$label\' 입력란에서 가져옴';
-  }
+  String get phoneSkillScriptParamFrom => '\'{label}\' 입력란에서 가져옴';
 
   @override
   String get phoneSkillScriptNote => '성공적으로 마친 작업에서 학습한 스크립트예요. 재생 시 휴대폰에서 순서대로 실행하다가 맞지 않는 단계가 나오면 멈추고 모델에게 이어서 맡겨요.';
@@ -18207,57 +17212,37 @@ class L10nKo extends L10n {
   String get phoneSkillScriptRelearn => '이후 앱이 업데이트됐어요. 다음 재생에서 어긋나면 다시 학습해요.';
 
   @override
-  String phoneSkillStepOpen(String app) {
-    return '$app 열기';
-  }
+  String get phoneSkillStepOpen => '{app} 열기';
 
   @override
-  String phoneSkillStepTap(String target) {
-    return '$target 탭';
-  }
+  String get phoneSkillStepTap => '{target} 탭';
 
   @override
-  String phoneSkillStepLongPress(String target) {
-    return '$target 길게 누르기';
-  }
+  String get phoneSkillStepLongPress => '{target} 길게 누르기';
 
   @override
-  String phoneSkillStepType(String target, String text) {
-    return '$target에 $text 입력';
-  }
+  String get phoneSkillStepType => '{target}에 {text} 입력';
 
   @override
-  String phoneSkillStepTypeFocused(String text) {
-    return '$text 입력';
-  }
+  String get phoneSkillStepTypeFocused => '{text} 입력';
 
   @override
   String get phoneSkillStepSubmit => ' 후 제출';
 
   @override
-  String phoneSkillStepScroll(String dir) {
-    return '$dir 스크롤';
-  }
+  String get phoneSkillStepScroll => '{dir} 스크롤';
 
   @override
-  String phoneSkillStepKey(String key) {
-    return '$key 누르기';
-  }
+  String get phoneSkillStepKey => '{key} 누르기';
 
   @override
-  String phoneSkillStepWait(String condition) {
-    return '대기: $condition';
-  }
+  String get phoneSkillStepWait => '대기: {condition}';
 
   @override
-  String phoneSkillStepCollect(String target) {
-    return '$target 내용 수집';
-  }
+  String get phoneSkillStepCollect => '{target} 내용 수집';
 
   @override
-  String phoneSkillStepCollectUntil(String target, String until) {
-    return '$until 표시될 때까지 $target 내용 수집';
-  }
+  String get phoneSkillStepCollectUntil => '{until} 표시될 때까지 {target} 내용 수집';
 
   @override
   String get phoneSkillStepRead => '화면 읽기';
@@ -18266,32 +17251,22 @@ class L10nKo extends L10n {
   String get phoneSkillStepOptional => ' (있으면 실행)';
 
   @override
-  String phoneSkillStepExpect(String condition) {
-    return '예상 결과: $condition';
-  }
+  String get phoneSkillStepExpect => '예상 결과: {condition}';
 
   @override
-  String phoneSkillConditionExists(String target) {
-    return '$target 표시됨';
-  }
+  String get phoneSkillConditionExists => '{target} 표시됨';
 
   @override
-  String phoneSkillConditionGone(String target) {
-    return '$target 사라짐';
-  }
+  String get phoneSkillConditionGone => '{target} 사라짐';
 
   @override
-  String phoneSkillConditionApp(String app) {
-    return '$app 열림';
-  }
+  String get phoneSkillConditionApp => '{app} 열림';
 
   @override
   String get phoneSkillConditionChanged => '화면 변경됨';
 
   @override
-  String phoneSkillConditionTextEquals(String target, String text) {
-    return '$target에 $text 표시됨';
-  }
+  String get phoneSkillConditionTextEquals => '{target}에 {text} 표시됨';
 
   @override
   String get phoneSkillConditionOr => ' 또는 ';
@@ -18300,9 +17275,7 @@ class L10nKo extends L10n {
   String get phoneSkillConditionAnd => ' 및 ';
 
   @override
-  String phoneSkillQuoted(String text) {
-    return '\'$text\'';
-  }
+  String get phoneSkillQuoted => '\'{text}\'';
 
   @override
   String get phoneSkillTargetAny => '컨트롤';
@@ -18311,14 +17284,10 @@ class L10nKo extends L10n {
   String get phoneSkillTargetFocused => '현재 입력란';
 
   @override
-  String phoneSkillTargetWithin(String target, String container) {
-    return '$container 안의 $target';
-  }
+  String get phoneSkillTargetWithin => '{container} 안의 {target}';
 
   @override
-  String phoneSkillTargetIndex(String target, int n) {
-    return '$n번째 $target';
-  }
+  String get phoneSkillTargetIndex => '{n}번째 {target}';
 
   @override
   String get phoneSkillRoleButton => '버튼';
@@ -18366,19 +17335,13 @@ class L10nKo extends L10n {
   String get phoneSkillKeyEnter => 'Enter';
 
   @override
-  String phoneSkillConditionGroup(String text) {
-    return '($text)';
-  }
+  String get phoneSkillConditionGroup => '({text})';
 
   @override
-  String phoneSkillStepPageCap(int pages) {
-    return ', 최대 $pages페이지';
-  }
+  String get phoneSkillStepPageCap => ', 최대 {pages}페이지';
 
   @override
-  String phoneSkillStepScrollIn(String target, String dir) {
-    return '$target에서 $dir 스크롤';
-  }
+  String get phoneSkillStepScrollIn => '{target}에서 {dir} 스크롤';
 
   @override
   String get phoneSkillScriptRemove => '자동 재생 중지';
@@ -18751,14 +17714,10 @@ class L10nKo extends L10n {
   String get plugInputNumber => '유효한 숫자를 입력해 주세요';
 
   @override
-  String plugInputBounds(String min, String max) {
-    return '$min–$max 사이의 값을 입력해 주세요';
-  }
+  String get plugInputBounds => '{min}–{max} 사이의 값을 입력해 주세요';
 
   @override
-  String plugInputLength(int min, int max) {
-    return '$min–$max자로 입력해 주세요';
-  }
+  String get plugInputLength => '{min}–{max}자로 입력해 주세요';
 
   @override
   String get plugInputPattern => '형식이 올바르지 않아요';
@@ -18812,19 +17771,13 @@ class L10nKo extends L10n {
   String get plugInputNext => '다음';
 
   @override
-  String plugInputDecrease(String label) {
-    return '$label 감소';
-  }
+  String get plugInputDecrease => '{label} 감소';
 
   @override
-  String plugInputIncrease(String label) {
-    return '$label 증가';
-  }
+  String get plugInputIncrease => '{label} 증가';
 
   @override
-  String plugInputRating(String label, int value, int max) {
-    return '$label: $max점 중 $value점';
-  }
+  String get plugInputRating => '{label}: {max}점 중 {value}점';
 
   @override
   String get plugInputFormula => '수식이 올바르지 않거나 한도를 초과했어요';
@@ -18979,17 +17932,13 @@ class L10nKo extends L10n {
   String get pluginsLocalUnshareable => '로컬에 설치되어 공유할 수 없어요';
 
   @override
-  String pluginsIncludesPresets(String names) {
-    return '\'$names\' 프리셋 포함';
-  }
+  String get pluginsIncludesPresets => '\'{names}\' 프리셋 포함';
 
   @override
   String get pluginsSecretsUnshareable => '비밀 키가 포함되어 공유할 수 없어요';
 
   @override
-  String pluginsLineCount(int count) {
-    return '$count줄';
-  }
+  String get pluginsLineCount => '{count}줄';
 
   @override
   String get pluginsEmptyValue => '비어 있음';
@@ -19016,14 +17965,10 @@ class L10nKo extends L10n {
   String get pluginsNewVersion => '새 버전';
 
   @override
-  String pluginsAddedWith(String title) {
-    return '\'$title\' 항목과 함께 추가됨';
-  }
+  String get pluginsAddedWith => '\'{title}\' 항목과 함께 추가됨';
 
   @override
-  String pluginsApplyAfterInstall(String detail) {
-    return '플러그인 설치 후 적용 · $detail';
-  }
+  String get pluginsApplyAfterInstall => '플러그인 설치 후 적용 · {detail}';
 
   @override
   String get pluginsSettingsReadFailed => '이 호스트의 설정을 읽지 못했어요';
@@ -19038,9 +17983,8 @@ class L10nKo extends L10n {
   String get pluginsImportLocal => '로컬 파일에서 가져오기';
 
   @override
-  String pluginsImportLocalConfirm(String name, String version) {
-    return '패키지: $name · 버전: $version\n\n플러그인 코드는 로컬 엔진에서 실행돼요. 신뢰할 수 있는 출처의 패키지만 설치해 주세요.';
-  }
+  String get pluginsImportLocalConfirm =>
+      '패키지: {name} · 버전: {version}\n\n플러그인 코드는 로컬 엔진에서 실행돼요. 신뢰할 수 있는 출처의 패키지만 설치해 주세요.';
 
   @override
   String get pluginsImportLocalInvalid => 'npm pack으로 생성한 .tgz KH Go 플러그인 패키지를 선택해 주세요.';
@@ -19094,9 +18038,7 @@ class L10nKo extends L10n {
   String get pluginsGistTokenInvalid => 'GitHub 토큰이 유효하지 않거나 Gist 권한이 없어요';
 
   @override
-  String pluginsGistCreateHttpFailed(int status) {
-    return 'Gist를 만들지 못했어요 (HTTP $status)';
-  }
+  String get pluginsGistCreateHttpFailed => 'Gist를 만들지 못했어요 (HTTP {status})';
 
   @override
   String get pluginsGistCreateFailed => 'Gist를 만들지 못했어요';
@@ -19150,9 +18092,7 @@ class L10nKo extends L10n {
   String get pluginsReopen => '다시 열기';
 
   @override
-  String pluginsOpenBrowserHost(String host) {
-    return '브라우저에서 $host 주소를 열까요?';
-  }
+  String get pluginsOpenBrowserHost => '브라우저에서 {host} 주소를 열까요?';
 
   @override
   String get pluginsSearch => '플러그인 검색';
@@ -19170,59 +18110,43 @@ class L10nKo extends L10n {
   String get pluginsAll => '전체';
 
   @override
-  String pluginsMarketCount(int count, String source) {
-    return '플러그인 $count개 · $source 제공';
-  }
+  String get pluginsMarketCount => '플러그인 {count}개 · {source} 제공';
 
   @override
   String get pluginsHideWeb => '웹 플러그인 숨기기';
 
   @override
-  String pluginsShowWebCount(int count) {
-    return '웹 플러그인 $count개 표시';
-  }
+  String get pluginsShowWebCount => '웹 플러그인 {count}개 표시';
 
   @override
   String get pluginsNoCategoryPlugins => '이 카테고리에 플러그인이 없어요';
 
   @override
-  String pluginsNoSearchResults(String query) {
-    return '\'$query\'에 대한 검색 결과가 없어요';
-  }
+  String get pluginsNoSearchResults => '\'{query}\'에 대한 검색 결과가 없어요';
 
   @override
-  String pluginsFailureDetails(String title) {
-    return '$title · 탭하여 보기';
-  }
+  String get pluginsFailureDetails => '{title} · 탭하여 보기';
 
   @override
   String get pluginsFeatured => '추천';
 
   @override
-  String pluginsInstalledRemoteRestart(String name, String host) {
-    return '\'$name\' 플러그인을 설치했어요. $host에서 KH Go를 재시작하면 적용돼요.';
-  }
+  String get pluginsInstalledRemoteRestart => '\'{name}\' 플러그인을 설치했어요. {host}에서 KH Go를 재시작하면 적용돼요.';
 
   @override
-  String pluginsInstalledNamed(String name) {
-    return '\'$name\' 플러그인을 설치했어요';
-  }
+  String get pluginsInstalledNamed => '\'{name}\' 플러그인을 설치했어요';
 
   @override
   String get pluginsInstallCancelled => '설치를 취소했어요';
 
   @override
-  String pluginsInstallFailureNamed(String name, String reason) {
-    return '\'$name\' $reason';
-  }
+  String get pluginsInstallFailureNamed => '\'{name}\' {reason}';
 
   @override
   String get pluginsRestartRequired => '엔진 재시작 필요';
 
   @override
-  String pluginsRestartExplanation(String name) {
-    return '엔진을 재시작하면 \'$name\' 플러그인이 적용돼요. 진행 중인 답변은 중단돼요.';
-  }
+  String get pluginsRestartExplanation => '엔진을 재시작하면 \'{name}\' 플러그인이 적용돼요. 진행 중인 답변은 중단돼요.';
 
   @override
   String get pluginsRestartEngine => '엔진 재시작';
@@ -19234,9 +18158,8 @@ class L10nKo extends L10n {
   String get pluginsBuildScriptPackages => '다음 패키지가 설치 중에 스크립트를 실행해요:';
 
   @override
-  String pluginsBuildScriptWarning(String host) {
-    return '스크립트는 $host에서 KH Go 권한으로 실행되며 파일을 읽고 쓰거나 네트워크에 접근할 수 있어요.\n\n이 플러그인을 신뢰하는 경우에만 허용해 주세요.';
-  }
+  String get pluginsBuildScriptWarning =>
+      '스크립트는 {host}에서 KH Go 권한으로 실행되며 파일을 읽고 쓰거나 네트워크에 접근할 수 있어요.\n\n이 플러그인을 신뢰하는 경우에만 허용해 주세요.';
 
   @override
   String get pluginsThisDevice => '이 기기';
@@ -19245,19 +18168,13 @@ class L10nKo extends L10n {
   String get pluginsAllowRetry => '허용 후 재시도';
 
   @override
-  String pluginsUpdateNamed(String name) {
-    return '\'$name\' 플러그인을 업데이트할까요?';
-  }
+  String get pluginsUpdateNamed => '\'{name}\' 플러그인을 업데이트할까요?';
 
   @override
-  String pluginsUninstallNamed(String title) {
-    return '\'$title\' 플러그인을 제거할까요?';
-  }
+  String get pluginsUninstallNamed => '\'{title}\' 플러그인을 제거할까요?';
 
   @override
-  String pluginsUninstallExplanation(String host) {
-    return '$host에서 이 플러그인을 제거해요. 데이터와 설정은 그대로 유지돼요.';
-  }
+  String get pluginsUninstallExplanation => '{host}에서 이 플러그인을 제거해요. 데이터와 설정은 그대로 유지돼요.';
 
   @override
   String get pluginsThisHost => '이 호스트';
@@ -19266,9 +18183,7 @@ class L10nKo extends L10n {
   String get pluginsUninstall => '제거';
 
   @override
-  String pluginsUninstalledNamed(String title) {
-    return '\'$title\' 플러그인을 제거했어요';
-  }
+  String get pluginsUninstalledNamed => '\'{title}\' 플러그인을 제거했어요';
 
   @override
   String get pluginsRestartNow => '지금 재시작';
@@ -19298,19 +18213,13 @@ class L10nKo extends L10n {
   String get pluginsInventoryReadFailed => '플러그인 인벤토리를 불러오지 못했어요';
 
   @override
-  String pluginsComponentCount(int count) {
-    return '구성 요소 $count개';
-  }
+  String get pluginsComponentCount => '구성 요소 {count}개';
 
   @override
-  String pluginsEnabledCount(int count) {
-    return '$count개 활성화됨';
-  }
+  String get pluginsEnabledCount => '{count}개 활성화됨';
 
   @override
-  String pluginsErrorCount(int count) {
-    return '오류 $count개';
-  }
+  String get pluginsErrorCount => '오류 {count}개';
 
   @override
   String get pluginsNoPlugins => '플러그인이 없어요';
@@ -19331,17 +18240,13 @@ class L10nKo extends L10n {
   String get pluginsMinimal => '최소';
 
   @override
-  String pluginsDefaultPresetName(String name) {
-    return '$name (기본값)';
-  }
+  String get pluginsDefaultPresetName => '{name} (기본값)';
 
   @override
   String get pluginsSystemComponents => '시스템 구성 요소';
 
   @override
-  String pluginsCount(int count) {
-    return '$count개';
-  }
+  String get pluginsCount => '{count}개';
 
   @override
   String get pluginsSource => '출처';
@@ -19356,9 +18261,7 @@ class L10nKo extends L10n {
   String get pluginsDetailsTitle => '플러그인 상세';
 
   @override
-  String pluginsPackageInfoError(String error) {
-    return '패키지 정보 오류: $error';
-  }
+  String get pluginsPackageInfoError => '패키지 정보 오류: {error}';
 
   @override
   String get pluginsInstalling => '설치 중';
@@ -19394,27 +18297,19 @@ class L10nKo extends L10n {
   String get pluginsIncompatible => '현재 KH Go 버전과 호환되지 않아 불러오지 않았어요';
 
   @override
-  String pluginsRequiresDshVersion(String requiredVersion, String currentVersion) {
-    return 'KH Go $requiredVersion 버전이 필요해요 (현재 $currentVersion). 불러오지 않았어요';
-  }
+  String get pluginsRequiresDshVersion => 'KH Go {requiredVersion} 버전이 필요해요 (현재 {currentVersion}). 불러오지 않았어요';
 
   @override
-  String pluginsLoadFailure(String reason) {
-    return '불러오기 실패: $reason';
-  }
+  String get pluginsLoadFailure => '불러오기 실패: {reason}';
 
   @override
   String get pluginsUnknownReason => '알 수 없는 이유';
 
   @override
-  String pluginsBundleProblem(String reason) {
-    return '문제 발생: $reason';
-  }
+  String get pluginsBundleProblem => '문제 발생: {reason}';
 
   @override
-  String pluginsRefreshFailure(String reason) {
-    return '새로고침 실패: $reason';
-  }
+  String get pluginsRefreshFailure => '새로고침 실패: {reason}';
 
   @override
   String get pluginsTitle => '플러그인';
@@ -19432,17 +18327,13 @@ class L10nKo extends L10n {
   String get pluginsSafeModeOperationsBlocked => '안전 모드에서는 플러그인을 설치하거나 제거할 수 없어요';
 
   @override
-  String pluginsRelayToggleOnly(String host) {
-    return '$host · 릴레이 연결에서는 켜고 끄기만 가능해요. 설치는 해당 컴퓨터에서 진행해 주세요.';
-  }
+  String get pluginsRelayToggleOnly => '{host} · 릴레이 연결에서는 켜고 끄기만 가능해요. 설치는 해당 컴퓨터에서 진행해 주세요.';
 
   @override
   String get pluginsInstallThisPhone => '설치 대상: 이 기기';
 
   @override
-  String pluginsInstallHost(String host) {
-    return '설치 대상: $host';
-  }
+  String get pluginsInstallHost => '설치 대상: {host}';
 
   @override
   String get pluginsOfflineDescription => '엔진이 실행되면 설치된 플러그인이 표시돼요. 플러그인 마켓은 지금도 둘러볼 수 있어요.';
@@ -19475,9 +18366,7 @@ class L10nKo extends L10n {
   String get pluginsCustomColor => '사용자 지정';
 
   @override
-  String pluginsColorLabel(String label) {
-    return '색상: $label';
-  }
+  String get pluginsColorLabel => '색상: {label}';
 
   @override
   String get pluginsCoral => '코랄';
@@ -19510,49 +18399,37 @@ class L10nKo extends L10n {
   String get pluginsAllowHighPower => '백그라운드 고전력 소비 허용';
 
   @override
-  String pluginsVivoBatteryPath(String app) {
-    return '배터리 › 백그라운드 전력 소비 관리 › $app';
-  }
+  String get pluginsVivoBatteryPath => '배터리 › 백그라운드 전력 소비 관리 › {app}';
 
   @override
   String get pluginsXiaomiBatterySetting => '배터리 절약: 제한 없음';
 
   @override
-  String pluginsXiaomiBatteryPath(String app) {
-    return '앱 관리 › $app › 배터리 절약';
-  }
+  String get pluginsXiaomiBatteryPath => '앱 관리 › {app} › 배터리 절약';
 
   @override
   String get pluginsHuaweiBatterySetting => '백그라운드 활동 허용';
 
   @override
-  String pluginsHuaweiBatteryPath(String app) {
-    return '배터리 › 앱 실행 관리 › $app';
-  }
+  String get pluginsHuaweiBatteryPath => '배터리 › 앱 실행 관리 › {app}';
 
   @override
   String get pluginsOppoBatterySetting => '백그라운드 활동 허용';
 
   @override
-  String pluginsOppoBatteryPath(String app) {
-    return '배터리 › 앱 배터리 관리 › $app';
-  }
+  String get pluginsOppoBatteryPath => '배터리 › 앱 배터리 관리 › {app}';
 
   @override
   String get pluginsSamsungBatterySetting => '배터리: 제한 없음';
 
   @override
-  String pluginsSamsungBatteryPath(String app) {
-    return '애플리케이션 › $app › 배터리';
-  }
+  String get pluginsSamsungBatteryPath => '애플리케이션 › {app} › 배터리';
 
   @override
   String get pluginsVivoBatteryStep => '\'백그라운드 고전력 소비 허용\' 켜기';
 
   @override
-  String pluginsXiaomiBatteryFullPath(String app) {
-    return '앱 설정 › 앱 관리 › $app › 배터리 절약 › 제한 없음';
-  }
+  String get pluginsXiaomiBatteryFullPath => '앱 설정 › 앱 관리 › {app} › 배터리 절약 › 제한 없음';
 
   @override
   String get pluginsXiaomiAutostart => '같은 페이지에서 \'자동 시작\' 켜기';
@@ -19591,9 +18468,7 @@ class L10nKo extends L10n {
   String get pluginsKeepEngineNotification => '\'엔진 실행 중\' 알림 유지';
 
   @override
-  String pluginsLockInRecents(String app) {
-    return '최근 앱 목록에서 $app 잠금';
-  }
+  String get pluginsLockInRecents => '최근 앱 목록에서 {app} 잠금';
 
   @override
   String get pluginsPhoneBrands => '기기 브랜드별 안내';
@@ -19602,14 +18477,10 @@ class L10nKo extends L10n {
   String get pluginsOtherBrands => '기타 브랜드';
 
   @override
-  String pluginsConnectedHost(String host) {
-    return '연결됨 ($host)';
-  }
+  String get pluginsConnectedHost => '연결됨 ({host})';
 
   @override
-  String pluginsConnectionError(String error) {
-    return '연결 실패: $error';
-  }
+  String get pluginsConnectionError => '연결 실패: {error}';
 
   @override
   String get pluginsConnecting => '연결 중';
@@ -19858,14 +18729,10 @@ class L10nKo extends L10n {
   String get pluginsHostPluginsReadFailed => '이 호스트의 플러그인을 읽지 못했어요';
 
   @override
-  String pluginsUpdateTo(String version) {
-    return '$version 버전으로 업데이트';
-  }
+  String get pluginsUpdateTo => '{version} 버전으로 업데이트';
 
   @override
-  String pluginsImportCount(int count) {
-    return '$count개 항목 가져오기';
-  }
+  String get pluginsImportCount => '{count}개 항목 가져오기';
 
   @override
   String get pluginsImporting => '가져오는 중';
@@ -19874,9 +18741,7 @@ class L10nKo extends L10n {
   String get pluginsInstallingActive => '설치 중';
 
   @override
-  String pluginsImportFailedCount(int count) {
-    return '$count개 항목 실패';
-  }
+  String get pluginsImportFailedCount => '{count}개 항목 실패';
 
   @override
   String get pluginsCouldNotInstall => '설치하지 못했어요';
@@ -19885,14 +18750,10 @@ class L10nKo extends L10n {
   String get pluginsEngineRestartToApply => '엔진을 재시작하면 적용돼요';
 
   @override
-  String pluginsRemoteRestartToApply(String host) {
-    return '$host에서 KH Go를 재시작하면 적용돼요';
-  }
+  String get pluginsRemoteRestartToApply => '{host}에서 KH Go를 재시작하면 적용돼요';
 
   @override
-  String pluginsImportedCount(int count) {
-    return '$count개 항목을 가져왔어요';
-  }
+  String get pluginsImportedCount => '{count}개 항목을 가져왔어요';
 
   @override
   String get pluginsLocalPluginUnshareable => '로컬에 설치된 플러그인은 공유할 수 없어요';
@@ -19901,24 +18762,16 @@ class L10nKo extends L10n {
   String get pluginsSharePlugin => '플러그인 공유';
 
   @override
-  String pluginsPluginCount(int count) {
-    return '플러그인 $count개';
-  }
+  String get pluginsPluginCount => '플러그인 {count}개';
 
   @override
-  String pluginsSettingsCount(int count) {
-    return '설정 $count개';
-  }
+  String get pluginsSettingsCount => '설정 {count}개';
 
   @override
-  String pluginsPresetCount(int count) {
-    return '프리셋 $count개';
-  }
+  String get pluginsPresetCount => '프리셋 {count}개';
 
   @override
-  String pluginsSkillCount(int count) {
-    return '스킬 $count개';
-  }
+  String get pluginsSkillCount => '스킬 {count}개';
 
   @override
   String get pluginsNothingSelected => '선택된 항목 없음';
@@ -19936,9 +18789,7 @@ class L10nKo extends L10n {
   String get pluginsShareProfile => '설정 공유';
 
   @override
-  String pluginsFileCount(int count) {
-    return '파일 $count개';
-  }
+  String get pluginsFileCount => '파일 {count}개';
 
   @override
   String get pluginsShareNeedsUpdate => '이 항목을 열려면 앱을 업데이트해야 해요';
@@ -19992,24 +18843,18 @@ class L10nKo extends L10n {
   String get pluginsShareQrCode => '공유 코드 QR 코드';
 
   @override
-  String pluginsUpdateCurrentWarning(String to) {
-    return '업데이트 시 현재 버전을 먼저 제거한 뒤 $to 버전을 설치해요.\n\n설치에 실패하면 플러그인이 제거되므로 직접 다시 설치해야 해요.';
-  }
+  String get pluginsUpdateCurrentWarning =>
+      '업데이트 시 현재 버전을 먼저 제거한 뒤 {to} 버전을 설치해요.\n\n설치에 실패하면 플러그인이 제거되므로 직접 다시 설치해야 해요.';
 
   @override
-  String pluginsUpdateVersionWarning(String from, String to) {
-    return '업데이트 시 $from 버전을 먼저 제거한 뒤 $to 버전을 설치해요.\n\n설치에 실패하면 플러그인이 제거되므로 직접 다시 설치해야 해요.';
-  }
+  String get pluginsUpdateVersionWarning =>
+      '업데이트 시 {from} 버전을 먼저 제거한 뒤 {to} 버전을 설치해요.\n\n설치에 실패하면 플러그인이 제거되므로 직접 다시 설치해야 해요.';
 
   @override
-  String pluginsUninstalledRestartLocal(String title) {
-    return '\'$title\' 플러그인을 제거했어요. 엔진을 재시작하면 완전히 삭제돼요.';
-  }
+  String get pluginsUninstalledRestartLocal => '\'{title}\' 플러그인을 제거했어요. 엔진을 재시작하면 완전히 삭제돼요.';
 
   @override
-  String pluginsUninstalledRestartRemote(String title, String host) {
-    return '\'$title\' 플러그인을 제거했어요. $host에서 KH Go를 재시작하면 완전히 삭제돼요.';
-  }
+  String get pluginsUninstalledRestartRemote => '\'{title}\' 플러그인을 제거했어요. {host}에서 KH Go를 재시작하면 완전히 삭제돼요.';
 
   @override
   String get pluginsEnableFailed => '활성화하지 못했어요';
@@ -20021,22 +18866,16 @@ class L10nKo extends L10n {
   String get pluginsEnabledRestartLocal => '활성화했어요. 엔진을 재시작하면 적용돼요.';
 
   @override
-  String pluginsEnabledRestartRemote(String host) {
-    return '활성화했어요. $host에서 KH Go를 재시작하면 적용돼요.';
-  }
+  String get pluginsEnabledRestartRemote => '활성화했어요. {host}에서 KH Go를 재시작하면 적용돼요.';
 
   @override
   String get pluginsDisabledRestartLocal => '비활성화했어요. 엔진을 재시작하면 적용돼요.';
 
   @override
-  String pluginsDisabledRestartRemote(String host) {
-    return '비활성화했어요. $host에서 KH Go를 재시작하면 적용돼요.';
-  }
+  String get pluginsDisabledRestartRemote => '비활성화했어요. {host}에서 KH Go를 재시작하면 적용돼요.';
 
   @override
-  String pluginsRelayCommandInstruction(String host) {
-    return 'KH Go Remote 릴레이 연결에서는 플러그인 켜고 끄기만 지원해요. $host 터미널에서 다음 명령어를 실행해 주세요:';
-  }
+  String get pluginsRelayCommandInstruction => 'KH Go Remote 릴레이 연결에서는 플러그인 켜고 끄기만 지원해요. {host} 터미널에서 다음 명령어를 실행해 주세요:';
 
   @override
   String get pluginsPermissionLocalThirdParty =>
@@ -20055,32 +18894,22 @@ class L10nKo extends L10n {
       '플러그인은 워크스페이스 샌드박스 제한 없이 KH Go 권한으로 실행되며 파일 읽기/쓰기, 명령어 실행 및 API 키 접근이 가능해요.\n신뢰하는 플러그인만 설치해 주세요.';
 
   @override
-  String pluginsSelectedQrCount(int count) {
-    return '$count개 선택됨 · QR 코드 생성 가능';
-  }
+  String get pluginsSelectedQrCount => '{count}개 선택됨 · QR 코드 생성 가능';
 
   @override
-  String pluginsSelectedFileCount(int count) {
-    return '$count개 선택됨 · 파일로 공유';
-  }
+  String get pluginsSelectedFileCount => '{count}개 선택됨 · 파일로 공유';
 
   @override
   String get pluginsListSeparator => ', ';
 
   @override
-  String pluginsActionFailure(String action, String reason) {
-    return '$action: $reason';
-  }
+  String get pluginsActionFailure => '{action}: {reason}';
 
   @override
-  String pluginsInventorySemantics(String title, String status) {
-    return '$title, $status';
-  }
+  String get pluginsInventorySemantics => '{title}, {status}';
 
   @override
-  String pluginsSettingsChanges(String shown, int count) {
-    return '$shown 외 총 $count건';
-  }
+  String get pluginsSettingsChanges => '{shown} 외 총 {count}건';
 
   @override
   String get pluginsLoadStatus => '불러오기 상태';
@@ -20529,9 +19358,7 @@ class L10nKo extends L10n {
   String get plugslotsChatEntry => '플러그인';
 
   @override
-  String plugslotsChatWebFrom(String names) {
-    return '웹 플러그인 · $names';
-  }
+  String get plugslotsChatWebFrom => '웹 플러그인 · {names}';
 
   @override
   String get plugViewInvalid => '플러그인 뷰에 오류가 있어요';
@@ -20671,14 +19498,10 @@ class L10nKo extends L10n {
   String get plugViewRichLimit => '서식 있는 텍스트가 한도를 초과해 일부를 잘랐어요';
 
   @override
-  String plugViewBadTrend(int max) {
-    return 'trend에는 2–$max개의 숫자(null 허용)가 필요해 무시했어요';
-  }
+  String get plugViewBadTrend => 'trend에는 2–{max}개의 숫자(null 허용)가 필요해 무시했어요';
 
   @override
-  String plugViewGalleryPicture(int index) {
-    return '$index번 이미지';
-  }
+  String get plugViewGalleryPicture => '{index}번 이미지';
 
   @override
   String get pullRequestRowTitle => 'PR';
@@ -20696,9 +19519,7 @@ class L10nKo extends L10n {
   String get pullRequestOpen => '열림';
 
   @override
-  String pullRequestChecksShort(int passed, int total) {
-    return 'CI $passed/$total';
-  }
+  String get pullRequestChecksShort => 'CI {passed}/{total}';
 
   @override
   String get pullRequestConflicts => '충돌 있음';
@@ -20737,29 +19558,19 @@ class L10nKo extends L10n {
   String get pullRequestChecks => '검사';
 
   @override
-  String pullRequestChecksFailed(int count) {
-    return '$count건 실패';
-  }
+  String get pullRequestChecksFailed => '{count}건 실패';
 
   @override
-  String pullRequestChecksRunning(int count) {
-    return '$count건 실행 중';
-  }
+  String get pullRequestChecksRunning => '{count}건 실행 중';
 
   @override
-  String pullRequestChecksPassed(int count) {
-    return '$count건 통과';
-  }
+  String get pullRequestChecksPassed => '{count}건 통과';
 
   @override
-  String pullRequestChecksCancelled(int count) {
-    return '$count건 취소됨';
-  }
+  String get pullRequestChecksCancelled => '{count}건 취소됨';
 
   @override
-  String pullRequestChecksSkipped(int count) {
-    return '$count건 건너뜀';
-  }
+  String get pullRequestChecksSkipped => '{count}건 건너뜀';
 
   @override
   String get pullRequestChecksNone => '이 커밋에는 검사가 없어요';
@@ -20768,9 +19579,7 @@ class L10nKo extends L10n {
   String get pullRequestChecksTruncated => '처음 100개 항목만 표시했어요';
 
   @override
-  String pullRequestChecksShowRest(int count) {
-    return '나머지 $count개 보기';
-  }
+  String get pullRequestChecksShowRest => '나머지 {count}개 보기';
 
   @override
   String get pullRequestChecksHideRest => '접기';
@@ -20797,9 +19606,7 @@ class L10nKo extends L10n {
   String get pullRequestMergeBlocked => '브랜치 보호 규칙으로 차단됨';
 
   @override
-  String pullRequestMergeBehind(String base) {
-    return '$base보다 뒤처짐';
-  }
+  String get pullRequestMergeBehind => '{base}보다 뒤처짐';
 
   @override
   String get pullRequestMergeUnknown => 'GitHub에서 아직 확인 중이에요';
@@ -20817,19 +19624,15 @@ class L10nKo extends L10n {
   String get pullRequestStale => '지금 GitHub에 연결할 수 없어 마지막으로 조회한 내용을 보여 드려요.';
 
   @override
-  String pullRequestRateLimited(String time) {
-    return '로그인하지 않으면 GitHub에서 같은 네트워크당 시간당 60회만 허용해요($time에 초기화). 로그인하면 시간당 5,000회까지 사용할 수 있어요.';
-  }
+  String get pullRequestRateLimited =>
+      '로그인하지 않으면 GitHub에서 같은 네트워크당 시간당 60회만 허용해요({time}에 초기화). 로그인하면 시간당 5,000회까지 사용할 수 있어요.';
 
   @override
-  String pullRequestSignInNeeded(String repo) {
-    return '$repo 저장소는 비공개일 수 있어요. PR과 검사를 보려면 GitHub에 로그인해 주세요.';
-  }
+  String get pullRequestSignInNeeded => '{repo} 저장소는 비공개일 수 있어요. PR과 검사를 보려면 GitHub에 로그인해 주세요.';
 
   @override
-  String pullRequestNoAccess(String login, String repo) {
-    return 'GitHub 계정 @$login으로는 $repo 저장소에 접근할 수 없어요. 조직 저장소라면 GitHub에서 이 앱을 승인하거나 권한이 있는 계정으로 전환해 주세요.';
-  }
+  String get pullRequestNoAccess =>
+      'GitHub 계정 @{login}으로는 {repo} 저장소에 접근할 수 없어요. 조직 저장소라면 GitHub에서 이 앱을 승인하거나 권한이 있는 계정으로 전환해 주세요.';
 
   @override
   String get pullRequestSignIn => 'GitHub 로그인';
@@ -20838,9 +19641,7 @@ class L10nKo extends L10n {
   String get pullRequestSwitchAccount => '다른 계정 사용';
 
   @override
-  String pullRequestSignedIn(String login) {
-    return 'GitHub 계정 @$login(으)로 조회됨';
-  }
+  String get pullRequestSignedIn => 'GitHub 계정 @{login}(으)로 조회됨';
 
   @override
   String get pullRequestAnonymous => 'GitHub 미로그인: 공개 저장소만 볼 수 있으며 네트워크당 시간당 60회로 제한돼요';
@@ -20956,9 +19757,7 @@ class L10nKo extends L10n {
   String get remoteReconnecting => '다시 연결 중';
 
   @override
-  String remoteReconnectAttempt(int count) {
-    return '다시 연결 중 · $count번째 시도';
-  }
+  String get remoteReconnectAttempt => '다시 연결 중 · {count}번째 시도';
 
   @override
   String get remoteErrInvalidServer => '서버 주소가 올바르지 않아요';
@@ -20976,9 +19775,7 @@ class L10nKo extends L10n {
   String get remoteErrHostOffline => '호스트가 현재 오프라인이에요';
 
   @override
-  String remoteErrHostRemoved(String name) {
-    return '\'$name\' 호스트가 더 이상 KH Go Remote 계정에 없어요';
-  }
+  String get remoteErrHostRemoved => '\'{name}\' 호스트가 더 이상 KH Go Remote 계정에 없어요';
 
   @override
   String get remoteErrRelaySignInExpired => 'KH Go Remote 로그인이 만료되었어요';
@@ -21038,17 +19835,13 @@ class L10nKo extends L10n {
   String get remoteConnectionStopped => '원격 연결이 중지되었어요';
 
   @override
-  String remoteBootstrapReusePort(int port) {
-    return '이미 실행 중인 KH Go 재사용 (포트 $port)';
-  }
+  String get remoteBootstrapReusePort => '이미 실행 중인 KH Go 재사용 (포트 {port})';
 
   @override
   String get remoteBootstrapStarting => '원격 KH Go 시작 중…';
 
   @override
-  String remoteErrCommandNotFound(String command) {
-    return '원격 호스트에서 \'$command\' 명령을 찾을 수 없어요';
-  }
+  String get remoteErrCommandNotFound => '원격 호스트에서 \'{command}\' 명령을 찾을 수 없어요';
 
   @override
   String get remoteErrDshMissing => '이 호스트에 dsh가 설치되어 있지 않아요. 먼저 설치하거나 시작 명령에 전체 경로를 입력하세요.';
@@ -21066,9 +19859,7 @@ class L10nKo extends L10n {
   String get remoteErrDshStart => '원격에서 KH Go를 시작하지 못했어요';
 
   @override
-  String remoteExitCode(int code) {
-    return '종료 코드 $code';
-  }
+  String get remoteExitCode => '종료 코드 {code}';
 
   @override
   String get remoteErrNoShell => '호스트에 사용 가능한 sh가 없어요. Windows 호스트에는 먼저 Git for Windows를 설치해야 해요.';
@@ -21117,9 +19908,7 @@ class L10nKo extends L10n {
   String get remoteErrSshUnresponsive => 'SSH 연결에서 응답이 없어요';
 
   @override
-  String remoteRetryCount(int count) {
-    return '$count회 재시도함';
-  }
+  String get remoteRetryCount => '{count}회 재시도함';
 
   @override
   String get remoteErrSshNetworkChanged => '네트워크 변경으로 SSH 연결이 끊어졌어요';
@@ -21134,9 +19923,7 @@ class L10nKo extends L10n {
   String get remoteErrPasswordMissing => '비밀번호를 입력하세요';
 
   @override
-  String remoteErrAddressUnresponsive(String host, int port) {
-    return '$host:$port에서 응답이 없어요';
-  }
+  String get remoteErrAddressUnresponsive => '{host}:{port}에서 응답이 없어요';
 
   @override
   String get remoteErrPrivateKeyMissing => '개인 키를 입력하세요';
@@ -21151,24 +19938,16 @@ class L10nKo extends L10n {
   String get remoteErrKeyUnreadable => '개인 키를 읽을 수 없어요';
 
   @override
-  String remotePrivateKeyFormats(String error) {
-    return 'OpenSSH 및 PEM 형식의 Ed25519, RSA, ECDSA 개인 키를 지원해요.\n$error';
-  }
+  String get remotePrivateKeyFormats => 'OpenSSH 및 PEM 형식의 Ed25519, RSA, ECDSA 개인 키를 지원해요.\n{error}';
 
   @override
-  String remoteErrAddressRejected(String address) {
-    return '$address에서 연결을 거부했어요';
-  }
+  String get remoteErrAddressRejected => '{address}에서 연결을 거부했어요';
 
   @override
-  String remoteErrSshHostNotFound(String host) {
-    return '\'$host\' 호스트를 찾을 수 없어요';
-  }
+  String get remoteErrSshHostNotFound => '\'{host}\' 호스트를 찾을 수 없어요';
 
   @override
-  String remoteErrSshAddressUnresponsive(String address) {
-    return '$address에서 응답이 없어요';
-  }
+  String get remoteErrSshAddressUnresponsive => '{address}에서 응답이 없어요';
 
   @override
   String get remoteErrUsernamePassword => '사용자 이름 또는 비밀번호가 올바르지 않아요';
@@ -21177,9 +19956,7 @@ class L10nKo extends L10n {
   String get remoteErrPrivateKeyRejected => '서버가 이 개인 키를 허용하지 않아요';
 
   @override
-  String remoteAuthorizedKeysHelp(String username, String error) {
-    return '공개 키가 $username 계정의 ~/.ssh/authorized_keys에 추가되어 있는지 확인하세요.\n$error';
-  }
+  String get remoteAuthorizedKeysHelp => '공개 키가 {username} 계정의 ~/.ssh/authorized_keys에 추가되어 있는지 확인하세요.\n{error}';
 
   @override
   String get remoteErrFingerprintUntrusted => '호스트 지문이 신뢰되지 않았어요';
@@ -21263,9 +20040,7 @@ class L10nKo extends L10n {
   String get remoteForumNotifications => '알림';
 
   @override
-  String remoteForumUnreadCount(int count) {
-    return '읽지 않음 $count개';
-  }
+  String get remoteForumUnreadCount => '읽지 않음 {count}개';
 
   @override
   String get remoteForumErrAddress => '주소가 올바르지 않아요';
@@ -21274,9 +20049,7 @@ class L10nKo extends L10n {
   String get remoteForumAddress => '포럼 주소';
 
   @override
-  String remoteForumDefaultAddress(String host) {
-    return '기본값: $host';
-  }
+  String get remoteForumDefaultAddress => '기본값: {host}';
 
   @override
   String get remoteRestoreDefault => '기본값 복원';
@@ -21297,9 +20070,7 @@ class L10nKo extends L10n {
   String get remoteForumBodyRequired => '내용을 입력한 뒤 게시하세요';
 
   @override
-  String remoteForumReplyCaption(String username, String title) {
-    return '@$username에게 답글 · $title';
-  }
+  String get remoteForumReplyCaption => '@{username}에게 답글 · {title}';
 
   @override
   String get remoteForumNewTopic => '새 토픽';
@@ -21341,9 +20112,7 @@ class L10nKo extends L10n {
   String get remoteForum => '포럼';
 
   @override
-  String remoteForumNotificationsUnread(int count) {
-    return '알림, 읽지 않음 $count개';
-  }
+  String get remoteForumNotificationsUnread => '알림, 읽지 않음 {count}개';
 
   @override
   String get remoteForumSearch => '검색';
@@ -21370,95 +20139,56 @@ class L10nKo extends L10n {
   String get remoteForumSomeone => '다른 사용자';
 
   @override
-  String remoteForumNotificationMention(String who) {
-    return '$who님이 회원님을 언급했어요';
-  }
+  String get remoteForumNotificationMention => '{who}님이 회원님을 언급했어요';
 
   @override
-  String remoteForumNotificationGroupMention(String who) {
-    return '$who님이 회원님의 그룹을 언급했어요';
-  }
+  String get remoteForumNotificationGroupMention => '{who}님이 회원님의 그룹을 언급했어요';
 
   @override
-  String remoteForumNotificationReply(String who) {
-    return '$who님이 답글을 남겼어요';
-  }
+  String get remoteForumNotificationReply => '{who}님이 답글을 남겼어요';
 
   @override
-  String remoteForumNotificationQuote(String who) {
-    return '$who님이 회원님의 글을 인용했어요';
-  }
+  String get remoteForumNotificationQuote => '{who}님이 회원님의 글을 인용했어요';
 
   @override
-  String remoteForumNotificationEdit(String who) {
-    return '$who님이 내 게시글을 수정했어요';
-  }
+  String get remoteForumNotificationEdit => '{who}님이 내 게시글을 수정했어요';
 
   @override
-  String remoteForumNotificationLikes(String who, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$who님 등 $count명이 내 게시글에 좋아요를 눌렀어요',
-      one: '$who님이 내 게시글에 좋아요를 눌렀어요',
-    );
-    return '$_temp0';
-  }
+  String get remoteForumNotificationLikes =>
+      '{count, plural, =1{{who}님이 내 게시글에 좋아요를 눌렀어요} other{{who}님 등 {count}명이 내 게시글에 좋아요를 눌렀어요}}';
 
   @override
-  String remoteForumNotificationLike(String who) {
-    return '$who님이 내 게시글에 좋아요를 눌렀어요';
-  }
+  String get remoteForumNotificationLike => '{who}님이 내 게시글에 좋아요를 눌렀어요';
 
   @override
-  String remoteForumNotificationLikedPosts(String who, int count) {
-    return '$who님이 내 게시글 $count개에 좋아요를 눌렀어요';
-  }
+  String get remoteForumNotificationLikedPosts => '{who}님이 내 게시글 {count}개에 좋아요를 눌렀어요';
 
   @override
-  String remoteForumNotificationReaction(String who) {
-    return '$who님이 내 게시글에 반응했어요';
-  }
+  String get remoteForumNotificationReaction => '{who}님이 내 게시글에 반응했어요';
 
   @override
-  String remoteForumNotificationMessage(String who) {
-    return '$who님이 개인 메시지를 보냈어요';
-  }
+  String get remoteForumNotificationMessage => '{who}님이 개인 메시지를 보냈어요';
 
   @override
-  String remoteForumNotificationMessageInvite(String who) {
-    return '$who님이 개인 메시지에 초대했어요';
-  }
+  String get remoteForumNotificationMessageInvite => '{who}님이 개인 메시지에 초대했어요';
 
   @override
-  String remoteForumNotificationTopicInvite(String who) {
-    return '$who님이 토픽에 초대했어요';
-  }
+  String get remoteForumNotificationTopicInvite => '{who}님이 토픽에 초대했어요';
 
   @override
-  String remoteForumNotificationNewReply(String who) {
-    return '$who님이 새 답글을 작성했어요';
-  }
+  String get remoteForumNotificationNewReply => '{who}님이 새 답글을 작성했어요';
 
   @override
-  String remoteForumNotificationNewTopic(String who) {
-    return '$who님이 새 토픽을 작성했어요';
-  }
+  String get remoteForumNotificationNewTopic => '{who}님이 새 토픽을 작성했어요';
 
   @override
-  String remoteForumNotificationLink(String who) {
-    return '$who님이 내 게시글을 링크했어요';
-  }
+  String get remoteForumNotificationLink => '{who}님이 내 게시글을 링크했어요';
 
   @override
-  String remoteForumNotificationBadge(String badge) {
-    return '\'$badge\' 배지를 획득했어요';
-  }
+  String get remoteForumNotificationBadge => '\'{badge}\' 배지를 획득했어요';
 
   @override
-  String remoteForumNotificationMoved(String who) {
-    return '$who님이 내 게시글을 이동했어요';
-  }
+  String get remoteForumNotificationMoved => '{who}님이 내 게시글을 이동했어요';
 
   @override
   String get remoteForumBookmarkReminder => '북마크 알림';
@@ -21497,9 +20227,7 @@ class L10nKo extends L10n {
   String get remoteForumErrSearch => '검색하지 못했어요';
 
   @override
-  String remoteForumNoSearchResults(String term) {
-    return '\'$term\'에 대한 검색 결과가 없어요';
-  }
+  String get remoteForumNoSearchResults => '\'{term}\'에 대한 검색 결과가 없어요';
 
   @override
   String get remoteForumBookmarkRemoved => '북마크를 해제했어요';
@@ -21523,9 +20251,7 @@ class L10nKo extends L10n {
   String get remoteForumSignInToReply => '로그인 후 답글 작성';
 
   @override
-  String remoteForumReplyTo(String username) {
-    return '@$username에게 답글';
-  }
+  String get remoteForumReplyTo => '@{username}에게 답글';
 
   @override
   String get remoteForumPostDeleted => '게시글이 삭제되었어요';
@@ -21594,37 +20320,25 @@ class L10nKo extends L10n {
   String get remoteForumJustNow => '방금';
 
   @override
-  String remoteForumMinutesAgo(int count) {
-    return '$count분 전';
-  }
+  String get remoteForumMinutesAgo => '{count}분 전';
 
   @override
-  String remoteForumHoursAgo(int count) {
-    return '$count시간 전';
-  }
+  String get remoteForumHoursAgo => '{count}시간 전';
 
   @override
-  String remoteForumDaysAgo(int count) {
-    return '$count일 전';
-  }
+  String get remoteForumDaysAgo => '{count}일 전';
 
   @override
-  String remoteForumReplyCount(int count) {
-    return '답글 $count개';
-  }
+  String get remoteForumReplyCount => '답글 {count}개';
 
   @override
-  String remoteForumNewReplyCount(int count) {
-    return '새 답글 $count개';
-  }
+  String get remoteForumNewReplyCount => '새 답글 {count}개';
 
   @override
   String get remoteForumNew => '새 글';
 
   @override
-  String remoteForumErrorRetry(String error) {
-    return '$error · 다시 시도';
-  }
+  String get remoteForumErrorRetry => '{error} · 다시 시도';
 
   @override
   String get remoteForumNoMore => '더 이상 없어요';
@@ -21633,9 +20347,7 @@ class L10nKo extends L10n {
   String get remoteHostKeyTrustTitle => '이 호스트를 신뢰할까요?';
 
   @override
-  String remoteHostKeyFirstConnection(String name, String address) {
-    return '\'$name\' ($address)에 처음 연결해요. 본인 호스트가 맞는지 지문을 확인하세요.';
-  }
+  String get remoteHostKeyFirstConnection => '\'{name}\' ({address})에 처음 연결해요. 본인 호스트가 맞는지 지문을 확인하세요.';
 
   @override
   String get remoteHostKeyTrustConnect => '신뢰하고 연결';
@@ -21644,14 +20356,11 @@ class L10nKo extends L10n {
   String get remoteHostKeyChangedTitle => '신원 지문이 변경되었어요';
 
   @override
-  String remoteRelayKeyChangedBody(String name) {
-    return '\'$name\' 호스트의 신원 키가 변경되었어요.\n\n호스트의 원격 플러그인을 재설치한 경우에만 계속하세요. 그렇지 않다면 사칭 위험이 있어요.';
-  }
+  String get remoteRelayKeyChangedBody =>
+      '\'{name}\' 호스트의 신원 키가 변경되었어요.\n\n호스트의 원격 플러그인을 재설치한 경우에만 계속하세요. 그렇지 않다면 사칭 위험이 있어요.';
 
   @override
-  String remoteRelayKeyFirstBody(String name) {
-    return '\'$name\'에 처음 연결해요. 호스트의 원격 플러그인에 표시된 지문과 일치하는지 확인한 뒤 계속하세요.';
-  }
+  String get remoteRelayKeyFirstBody => '\'{name}\'에 처음 연결해요. 호스트의 원격 플러그인에 표시된 지문과 일치하는지 확인한 뒤 계속하세요.';
 
   @override
   String get remoteHostKeyChangeWarning => '이후 지문이 바뀌면 앱에서 연결을 거부해요.';
@@ -21663,9 +20372,7 @@ class L10nKo extends L10n {
   String get remoteHostKeyReading => '호스트 지문 읽는 중…';
 
   @override
-  String remoteHostSwitcherSemantics(String name, String status) {
-    return '현재 호스트: $name, $status. 호스트 전환';
-  }
+  String get remoteHostSwitcherSemantics => '현재 호스트: {name}, {status}. 호스트 전환';
 
   @override
   String get remoteSwitchHost => '호스트 전환';
@@ -21677,9 +20384,7 @@ class L10nKo extends L10n {
   String get remoteRemoteLabel => '원격';
 
   @override
-  String remoteRemotePlatform(String platform) {
-    return '원격 · $platform';
-  }
+  String get remoteRemotePlatform => '원격 · {platform}';
 
   @override
   String get remoteRelaySwitchWarning => 'KH Go Remote는 한 번에 한 호스트만 연결해요. 전환하면 이전 호스트 연결이 끊어져요.';
@@ -21733,9 +20438,7 @@ class L10nKo extends L10n {
   String get remoteSshDirect => '타사 서버를 거치지 않아요';
 
   @override
-  String remoteActiveHost(String name) {
-    return '\'$name\' 사용 중';
-  }
+  String get remoteActiveHost => '\'{name}\' 사용 중';
 
   @override
   String get remoteSwitchToPhone => '이 휴대폰으로 전환';
@@ -21753,9 +20456,7 @@ class L10nKo extends L10n {
   String get remoteReconnectingEllipsis => '다시 연결 중…';
 
   @override
-  String remoteReconnectReason(String reason) {
-    return '다시 연결 중 · $reason';
-  }
+  String get remoteReconnectReason => '다시 연결 중 · {reason}';
 
   @override
   String get remoteConnectedEncrypted => '연결됨 · 종단간 암호화';
@@ -21775,9 +20476,7 @@ class L10nKo extends L10n {
   String get remotePathRelay => '릴레이';
 
   @override
-  String remoteConnectedSsh(String address) {
-    return '연결됨 · SSH $address';
-  }
+  String get remoteConnectedSsh => '연결됨 · SSH {address}';
 
   @override
   String get remoteErrRefreshHosts => '호스트 목록을 새로고침하지 못했어요';
@@ -21859,17 +20558,13 @@ class L10nKo extends L10n {
   String get remoteReset => '초기화';
 
   @override
-  String remoteDeleteHostTitle(String name) {
-    return '\'$name\' 호스트를 삭제할까요?';
-  }
+  String get remoteDeleteHostTitle => '\'{name}\' 호스트를 삭제할까요?';
 
   @override
   String get remoteDeleteHostBody => '이 휴대폰에 저장된 호스트 설정, 비밀번호, 개인 키가 삭제돼요. 호스트의 KH Go와 대화에는 영향이 없어요.';
 
   @override
-  String remoteErrReadKey(String error) {
-    return '읽지 못했어요: $error';
-  }
+  String get remoteErrReadKey => '읽지 못했어요: {error}';
 
   @override
   String get remoteErrPublicKeyFile => '개인 키 파일이 아니에요. .pub가 없는 파일(예: id_ed25519)을 선택하세요.';
@@ -21992,17 +20687,13 @@ class L10nKo extends L10n {
   String get remoteHostedExpiresTomorrow => '내일 만료';
 
   @override
-  String remoteHostedExpiresOn(String date) {
-    return '$date 만료';
-  }
+  String get remoteHostedExpiresOn => '{date} 만료';
 
   @override
   String get remoteHostedDeleteTitle => '이 링크를 삭제할까요?';
 
   @override
-  String remoteHostedDeleteBody(String title) {
-    return '\'$title\'의 공유 링크가 즉시 만료돼요';
-  }
+  String get remoteHostedDeleteBody => '\'{title}\'의 공유 링크가 즉시 만료돼요';
 
   @override
   String get remoteHostedLinkDeleted => '링크를 삭제했어요';
@@ -22068,9 +20759,7 @@ class L10nKo extends L10n {
   String get remoteDirectoryNewFolder => '새 폴더';
 
   @override
-  String remoteDirectoryParentCaption(String name) {
-    return '위치: \'$name\'';
-  }
+  String get remoteDirectoryParentCaption => '위치: \'{name}\'';
 
   @override
   String get remoteDirectoryFolderName => '폴더 이름';
@@ -22088,9 +20777,7 @@ class L10nKo extends L10n {
   String get remoteDirectoryHideHidden => '숨김 폴더 접기';
 
   @override
-  String remoteDirectoryShowHidden(int count) {
-    return '숨김 폴더 $count개 표시';
-  }
+  String get remoteDirectoryShowHidden => '숨김 폴더 {count}개 표시';
 
   @override
   String get remoteDirectoryTruncated => '폴더가 너무 많아 앞부분만 표시해요';
@@ -22099,9 +20786,7 @@ class L10nKo extends L10n {
   String get remoteWorkspaceAdd => '워크스페이스 추가';
 
   @override
-  String remoteWorkspaceAdded(String name) {
-    return '\'$name\' 워크스페이스를 추가했어요';
-  }
+  String get remoteWorkspaceAdded => '\'{name}\' 워크스페이스를 추가했어요';
 
   @override
   String get remoteWorkspaceErrAdd => '워크스페이스를 추가하지 못했어요';
@@ -22110,17 +20795,13 @@ class L10nKo extends L10n {
   String get remoteWorkspaceNoChats => '채팅 없음';
 
   @override
-  String remoteWorkspaceChatCount(int count) {
-    return '채팅 $count개';
-  }
+  String get remoteWorkspaceChatCount => '채팅 {count}개';
 
   @override
   String get remoteWorkspaceErrRename => '이름을 변경하지 못했어요';
 
   @override
-  String remoteWorkspaceRemoved(String name) {
-    return '\'$name\' 워크스페이스를 제거했어요';
-  }
+  String get remoteWorkspaceRemoved => '\'{name}\' 워크스페이스를 제거했어요';
 
   @override
   String get remoteWorkspaceErrRemove => '워크스페이스를 제거하지 못했어요';
@@ -22135,9 +20816,7 @@ class L10nKo extends L10n {
   String get remoteWorkspaceNameRequired => '이름을 입력하세요';
 
   @override
-  String remoteWorkspaceRemoveTitle(String name) {
-    return '\'$name\' 워크스페이스를 제거할까요?';
-  }
+  String get remoteWorkspaceRemoveTitle => '\'{name}\' 워크스페이스를 제거할까요?';
 
   @override
   String get remoteWorkspaceRemoveBody => '폴더와 채팅은 그대로 유지돼요';
@@ -22170,9 +20849,7 @@ class L10nKo extends L10n {
   String get remoteWorkspaceGroupName => '그룹 이름';
 
   @override
-  String remoteDirectoryPhonePath(String path) {
-    return '휴대폰 저장소/$path';
-  }
+  String get remoteDirectoryPhonePath => '휴대폰 저장소/{path}';
 
   @override
   String get remoteDirectoryInvalidName => '이름에는 \'/\'를 넣을 수 없어요';
@@ -22205,9 +20882,7 @@ class L10nKo extends L10n {
   String get remoteWorkspaceAllChats => '모든 채팅';
 
   @override
-  String remoteWorkspaceSwitcherSemantics(String name) {
-    return '워크스페이스: $name. 워크스페이스 전환';
-  }
+  String get remoteWorkspaceSwitcherSemantics => '워크스페이스: {name}. 워크스페이스 전환';
 
   @override
   String get remoteWorkspaceManage => '워크스페이스 관리';
@@ -22222,74 +20897,47 @@ class L10nKo extends L10n {
   String get remoteWorkspaceEmptyHint => '자주 쓰는 폴더를 추가해 보세요';
 
   @override
-  String remoteWorkspaceCount(int count) {
-    return '워크스페이스 $count개';
-  }
+  String get remoteWorkspaceCount => '워크스페이스 {count}개';
 
   @override
-  String remoteDirectoryConfirmFolder(String action, String name) {
-    return '\'$name\' $action';
-  }
+  String get remoteDirectoryConfirmFolder => '\'{name}\' {action}';
 
   @override
-  String remoteHostKeyMismatchDetail(String saved, String received, String type) {
-    return '호스트를 재설치하거나 교체했다면 호스트 설정에서 지문을 초기화하세요.\n저장된 값: $saved\n수신된 값: $received ($type)';
-  }
+  String get remoteHostKeyMismatchDetail =>
+      '호스트를 재설치하거나 교체했다면 호스트 설정에서 지문을 초기화하세요.\n저장된 값: {saved}\n수신된 값: {received} ({type})';
 
   @override
-  String remoteForumCompactReplies(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '답글 $label');
-    return '$_temp0';
-  }
+  String get remoteForumCompactReplies => '{count, plural, other{답글 {label}}}';
 
   @override
-  String remoteForumCompactViews(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '조회 $label');
-    return '$_temp0';
-  }
+  String get remoteForumCompactViews => '{count, plural, other{조회 {label}}}';
 
   @override
-  String remoteForumYearDate(int year, String month, int day) {
-    return '$year년 $month월 $day일';
-  }
+  String get remoteForumYearDate => '{year}년 {month}월 {day}일';
 
   @override
-  String remoteHostedMonthDate(String month, int day) {
-    return '$month월 $day일';
-  }
+  String get remoteHostedMonthDate => '{month}월 {day}일';
 
   @override
-  String remoteHostedYearDate(int year, String month, int day) {
-    return '$year년 $month월 $day일';
-  }
+  String get remoteHostedYearDate => '{year}년 {month}월 {day}일';
 
   @override
-  String remoteForumTenThousands(String value) {
-    return '$value만';
-  }
+  String get remoteForumTenThousands => '{value}만';
 
   @override
   String get remoteForumSemanticsSeparator => ', ';
 
   @override
-  String remoteHostKeyVerifyCommand(String command) {
-    return '호스트에서 $command 명령을 실행하면 동일한 지문을 확인할 수 있어요. 이후 지문이 바뀌면 앱에서 연결을 거부해요.';
-  }
+  String get remoteHostKeyVerifyCommand => '호스트에서 {command} 명령을 실행하면 동일한 지문을 확인할 수 있어요. 이후 지문이 바뀌면 앱에서 연결을 거부해요.';
 
   @override
-  String remoteSshInstallCommand(String command) {
-    return '아직 KH Go가 설치되어 있지 않나요? 호스트에서 $command 명령을 실행하세요.';
-  }
+  String get remoteSshInstallCommand => '아직 KH Go가 설치되어 있지 않나요? 호스트에서 {command} 명령을 실행하세요.';
 
   @override
-  String remoteQuotedHostName(String name) {
-    return '\'$name\'';
-  }
+  String get remoteQuotedHostName => '\'{name}\'';
 
   @override
-  String remoteErrorDetail(String message, String detail) {
-    return '$message ($detail)';
-  }
+  String get remoteErrorDetail => '{message} ({detail})';
 
   @override
   String get remotePathLan => 'LAN';
@@ -22319,9 +20967,7 @@ class L10nKo extends L10n {
   String get remoteNetworkUnknownPath => '아직 확인되지 않음';
 
   @override
-  String remoteNetworkMilliseconds(int value) {
-    return '$value ms';
-  }
+  String get remoteNetworkMilliseconds => '{value} ms';
 
   @override
   String get remoteNetworkMeasure => '네트워크 새로고침 / 지연 시간 측정';
@@ -22863,9 +21509,7 @@ class L10nKo extends L10n {
   String get remotePairCodeTitle => '컴퓨터에 이 8자리 인증 코드를 입력하세요';
 
   @override
-  String remotePairCodeSemantics(String digits) {
-    return '인증 코드 $digits';
-  }
+  String get remotePairCodeSemantics => '인증 코드 {digits}';
 
   @override
   String get remotePairCodeHint => '컴퓨터의 Remote 플러그인에 입력한 뒤 \'연결 확인\'을 누르세요. 휴대폰에서는 기다리기만 하면 돼요.';
@@ -22874,9 +21518,7 @@ class L10nKo extends L10n {
   String get remotePairOneAttempt => '기회는 한 번뿐이에요. 잘못 입력하면 페어링이 무효화되며, 컴퓨터에서 QR 코드를 새로 생성해 다시 스캔해야 해요.';
 
   @override
-  String remotePairWaiting(String countdown) {
-    return '컴퓨터 확인 대기 중 · $countdown 남음';
-  }
+  String get remotePairWaiting => '컴퓨터 확인 대기 중 · {countdown} 남음';
 
   @override
   String get remotePairApproved => '컴퓨터에서 확인되었어요. 연결을 마무리하는 중…';
@@ -22885,17 +21527,14 @@ class L10nKo extends L10n {
   String get remotePairCodeExpired => '인증 코드가 만료되었어요. 컴퓨터에서 QR 코드를 새로 생성해 주세요.';
 
   @override
-  String remotePairConnecting(String name) {
-    return '페어링 완료. $name 연결 중…';
-  }
+  String get remotePairConnecting => '페어링 완료. {name} 연결 중…';
 
   @override
   String get remotePairFailedTitle => '페어링하지 못했어요';
 
   @override
-  String remotePairOtherServerBody(String server) {
-    return '이 QR 코드는 현재 Remote 서버와 다른 $server 서버에서 생성되었어요.\n\n해당 서버로 전환해 페어링을 계속할까요? 양쪽 로그인은 각각 유지돼요.';
-  }
+  String get remotePairOtherServerBody =>
+      '이 QR 코드는 현재 Remote 서버와 다른 {server} 서버에서 생성되었어요.\n\n해당 서버로 전환해 페어링을 계속할까요? 양쪽 로그인은 각각 유지돼요.';
 
   @override
   String get remotePairSwitchServer => '서버 전환 후 계속';
@@ -22938,9 +21577,7 @@ class L10nKo extends L10n {
   String get remotePairErrFailed => '페어링을 완료하지 못했어요. 다시 스캔하세요.';
 
   @override
-  String remotePairSwitchFailedTitle(String name) {
-    return '\'$name\' 페어링 완료';
-  }
+  String get remotePairSwitchFailedTitle => '\'{name}\' 페어링 완료';
 
   @override
   String get remotePairSwitchFailedBody => '하지만 아직 전환하지 못했어요. 다시 시도하거나 \'원격 호스트\'에서 직접 선택하세요.';
@@ -23039,19 +21676,13 @@ class L10nKo extends L10n {
   String get riskAllowForChatAction => '모두 허용';
 
   @override
-  String riskAllowForRoomTitle(String name) {
-    return '이 방에서 $name의 작업을 모두 허용할까요?';
-  }
+  String get riskAllowForRoomTitle => '이 방에서 {name}의 작업을 모두 허용할까요?';
 
   @override
-  String riskAllowForRoomBody(String name) {
-    return '이 방에서 $name의 이후 명령과 편집이 묻지 않고 실행돼요. 멤버 권한에서 언제든 되돌릴 수 있어요.';
-  }
+  String get riskAllowForRoomBody => '이 방에서 {name}의 이후 명령과 편집이 묻지 않고 실행돼요. 멤버 권한에서 언제든 되돌릴 수 있어요.';
 
   @override
-  String riskAllowForRoomAction(String name) {
-    return '$name 허용';
-  }
+  String get riskAllowForRoomAction => '{name} 허용';
 
   @override
   String get riskPetOverlayTitle => '다른 앱 위에 표시할까요?';
@@ -23072,14 +21703,10 @@ class L10nKo extends L10n {
   String get askAiHelpSubtitle => '궁금한 점은 AI에게 물어보세요';
 
   @override
-  String askAiAboutApp(String question) {
-    return 'KH Go 앱 관련 질문: $question';
-  }
+  String get askAiAboutApp => 'KH Go 앱 관련 질문: {question}';
 
   @override
-  String askAiWithGuide(String question) {
-    return 'KH Go 앱 관련 질문: $question\n첨부된 사용 설명서를 바탕으로 답변해 주세요.';
-  }
+  String get askAiWithGuide => 'KH Go 앱 관련 질문: {question}\n첨부된 사용 설명서를 바탕으로 답변해 주세요.';
 
   @override
   String get askAiNoGuide => '이 호스트에는 KH Go 사용 설명서가 없어 답변이 정확하지 않을 수 있어요';
@@ -23803,39 +22430,25 @@ class L10nKo extends L10n {
   String get backupUnknown => '복구 결과를 알 수 없어 자동으로 다시 가져오지 않아요. 대상 호스트에 다시 연결해 조회하거나 대상 기기에서 직접 확인해 주세요.';
 
   @override
-  String backupPartial(String id) {
-    return '대상 호스트에 대화가 생성되었지만(ID: $id) 기록이 일부 누락되었을 수 있어요. 먼저 확인하고 중복 가져오기 하지 마세요.';
-  }
+  String get backupPartial => '대상 호스트에 대화가 생성되었지만(ID: {id}) 기록이 일부 누락되었을 수 있어요. 먼저 확인하고 중복 가져오기 하지 마세요.';
 
   @override
-  String backupFailed(String code) {
-    return '작업에 실패했어요($code). 네트워크와 저장 공간을 확인한 뒤 다시 시도해 주세요.';
-  }
+  String get backupFailed => '작업에 실패했어요({code}). 네트워크와 저장 공간을 확인한 뒤 다시 시도해 주세요.';
 
   @override
-  String backupSaved(int count) {
-    return '백업 $count개를 저장했어요.';
-  }
+  String get backupSaved => '백업 {count}개를 저장했어요.';
 
   @override
-  String backupSavedCloseFailed(int count) {
-    return '백업 $count개를 저장했어요. 원본 호스트의 내보내기 세션이 즉시 닫히지 않았지만 연결이 끊기거나 유휴 상태가 되면 자동으로 해제돼요.';
-  }
+  String get backupSavedCloseFailed => '백업 {count}개를 저장했어요. 원본 호스트의 내보내기 세션이 즉시 닫히지 않았지만 연결이 끊기거나 유휴 상태가 되면 자동으로 해제돼요.';
 
   @override
-  String backupRestoreConfirm(String title, String workspace) {
-    return '\'$title\' 대화를 \'$workspace\' 워크스페이스로 복구할까요? 기존 기록을 덮어쓰지 않고 새 대화를 만들어요.';
-  }
+  String get backupRestoreConfirm => '\'{title}\' 대화를 \'{workspace}\' 워크스페이스로 복구할까요? 기존 기록을 덮어쓰지 않고 새 대화를 만들어요.';
 
   @override
-  String backupRestored(String id) {
-    return '복구 완료, 새 대화: $id';
-  }
+  String get backupRestored => '복구 완료, 새 대화: {id}';
 
   @override
-  String backupRestoredDetached(String id) {
-    return '기록은 복구되었지만 워크스페이스에 연결되지 않았어요(ID: $id). 대상 호스트에서 직접 찾아보시고 중복 가져오기 하지 마세요.';
-  }
+  String get backupRestoredDetached => '기록은 복구되었지만 워크스페이스에 연결되지 않았어요(ID: {id}). 대상 호스트에서 직접 찾아보시고 중복 가져오기 하지 마세요.';
 
   @override
   String get backupOriginalDevice => '원래 Remote 기기 신원으로 대상 호스트에 다시 연결한 뒤 조회해 주세요.';
@@ -23901,14 +22514,10 @@ class L10nKo extends L10n {
   String get shellDeleteUnavailable => '영구 삭제를 지금 사용할 수 없어요. 호스트에 다시 연결하거나 업데이트해 주세요(자동 보관되지 않았어요).';
 
   @override
-  String shellDeleteChatConfirmation(String title) {
-    return '\'$title\' 채팅을 영구 삭제할까요?';
-  }
+  String get shellDeleteChatConfirmation => '\'{title}\' 채팅을 영구 삭제할까요?';
 
   @override
-  String shellDeleteChatsConfirmation(int count) {
-    return '채팅 $count개를 영구 삭제할까요?';
-  }
+  String get shellDeleteChatsConfirmation => '채팅 {count}개를 영구 삭제할까요?';
 
   @override
   String get shellDeleteWarning =>
@@ -23921,14 +22530,10 @@ class L10nKo extends L10n {
   String get shellDeletingChats => '채팅 삭제 중…';
 
   @override
-  String shellChatsDeleted(int count) {
-    return '채팅 $count개를 영구 삭제했어요';
-  }
+  String get shellChatsDeleted => '채팅 {count}개를 영구 삭제했어요';
 
   @override
-  String shellDeletePartial(int deleted, int failed) {
-    return '$deleted개 삭제됨, $failed개 실패';
-  }
+  String get shellDeletePartial => '{deleted}개 삭제됨, {failed}개 실패';
 
   @override
   String get shellDeleteRunning => '실행 중인 작업(활성 작업 및 예약 작업 포함)을 먼저 중지해 주세요.';
@@ -23973,14 +22578,10 @@ class L10nKo extends L10n {
   String get setupCapsulePreparing => '런타임 준비 중';
 
   @override
-  String setupCapsuleProgress(int percent) {
-    return '런타임 $percent%';
-  }
+  String get setupCapsuleProgress => '런타임 {percent}%';
 
   @override
-  String setupCapsuleProgressSemantics(int percent) {
-    return '런타임 준비 중, $percent% 완료';
-  }
+  String get setupCapsuleProgressSemantics => '런타임 준비 중, {percent}% 완료';
 
   @override
   String get setupCapsuleReady => '런타임 준비 완료';
@@ -24061,9 +22662,7 @@ class L10nKo extends L10n {
   String get shellOtherProviders => '다른 모델 제공업체';
 
   @override
-  String shellOnboardingStep(int step, int steps) {
-    return '$step / $steps단계';
-  }
+  String get shellOnboardingStep => '{step} / {steps}단계';
 
   @override
   String get shellRuntimeUpdating => '런타임 업데이트 중';
@@ -24105,14 +22704,10 @@ class L10nKo extends L10n {
   String get shellRuntimeAlmostDone => '거의 다 되었어요';
 
   @override
-  String shellRuntimeSecondsRemaining(int count) {
-    return '약 $count초';
-  }
+  String get shellRuntimeSecondsRemaining => '약 {count}초';
 
   @override
-  String shellRuntimeMinutesRemaining(int count) {
-    return '약 $count분';
-  }
+  String get shellRuntimeMinutesRemaining => '약 {count}분';
 
   @override
   String get shellEngineLogs => '엔진 로그';
@@ -24140,9 +22735,7 @@ class L10nKo extends L10n {
   String get shellOfficialWebsite => '공식 웹사이트';
 
   @override
-  String shellOfficialAuthorSection(String author) {
-    return '개발자 공식 프로필 · $author';
-  }
+  String get shellOfficialAuthorSection => '개발자 공식 프로필 · {author}';
 
   @override
   String get shellOfficialChannelsContinue => '확인했어요, 계속';
@@ -24202,14 +22795,10 @@ class L10nKo extends L10n {
   String get shellUndo => '실행 취소';
 
   @override
-  String shellFolderDeleted(String name) {
-    return '\'$name\' 폴더를 삭제했어요';
-  }
+  String get shellFolderDeleted => '\'{name}\' 폴더를 삭제했어요';
 
   @override
-  String shellMovedToFolder(String name) {
-    return '\'$name\' 폴더로 이동했어요';
-  }
+  String get shellMovedToFolder => '\'{name}\' 폴더로 이동했어요';
 
   @override
   String get shellMovedOutOfFolder => '폴더에서 꺼냈어요';
@@ -24221,32 +22810,22 @@ class L10nKo extends L10n {
   String get shellPinFailed => '고정하지 못했어요. 잠시 후 다시 시도해 주세요';
 
   @override
-  String shellChatsUnpinned(int count) {
-    return '채팅 $count개의 고정을 해제했어요';
-  }
+  String get shellChatsUnpinned => '채팅 {count}개의 고정을 해제했어요';
 
   @override
-  String shellChatsPinned(int count) {
-    return '채팅 $count개를 고정했어요';
-  }
+  String get shellChatsPinned => '채팅 {count}개를 고정했어요';
 
   @override
   String get shellArchiveFailed => '보관하지 못했어요. 잠시 후 다시 시도해 주세요';
 
   @override
-  String shellChatsStoppedArchived(int count) {
-    return '채팅 $count개를 중지하고 보관했어요';
-  }
+  String get shellChatsStoppedArchived => '채팅 {count}개를 중지하고 보관했어요';
 
   @override
-  String shellChatsArchived(int count) {
-    return '채팅 $count개를 보관했어요';
-  }
+  String get shellChatsArchived => '채팅 {count}개를 보관했어요';
 
   @override
-  String shellFilterLabel(String label) {
-    return '필터: $label';
-  }
+  String get shellFilterLabel => '필터: {label}';
 
   @override
   String get shellFolders => '폴더';
@@ -24264,14 +22843,10 @@ class L10nKo extends L10n {
   String get shellNoChatsYet => '아직 채팅이 없어요';
 
   @override
-  String shellFolderLabel(String name) {
-    return '폴더 \'$name\'';
-  }
+  String get shellFolderLabel => '폴더 \'{name}\'';
 
   @override
-  String shellFolderChatCount(String name, int count) {
-    return '폴더 \'$name\', 채팅 $count개';
-  }
+  String get shellFolderChatCount => '폴더 \'{name}\', 채팅 {count}개';
 
   @override
   String get shellSort => '정렬';
@@ -24301,9 +22876,7 @@ class L10nKo extends L10n {
   String get shellFolderMark => '표시';
 
   @override
-  String shellFolderColor(int number) {
-    return '색상 $number';
-  }
+  String get shellFolderColor => '색상 {number}';
 
   @override
   String get shellMoveToFolder => '폴더로 이동';
@@ -24321,9 +22894,7 @@ class L10nKo extends L10n {
   String get shellSelectChats => '채팅 선택';
 
   @override
-  String shellSelectedCount(int count) {
-    return '$count개 선택됨';
-  }
+  String get shellSelectedCount => '{count}개 선택됨';
 
   @override
   String get shellDeselectAll => '전체 해제';
@@ -24350,9 +22921,7 @@ class L10nKo extends L10n {
   String get shellEngineNotRunning => '엔진이 실행 중이 아니에요';
 
   @override
-  String shellHostNotConnected(String name) {
-    return '아직 \'$name\'에 연결되지 않았어요';
-  }
+  String get shellHostNotConnected => '아직 \'{name}\'에 연결되지 않았어요';
 
   @override
   String get shellSearchAfterConnecting => '연결한 뒤 검색할 수 있어요';
@@ -24361,9 +22930,7 @@ class L10nKo extends L10n {
   String get shellChatsLoadFailed => '채팅 목록을 불러오지 못했어요';
 
   @override
-  String shellSearchHostChats(String name) {
-    return '\'$name\'의 채팅 검색';
-  }
+  String get shellSearchHostChats => '\'{name}\'의 채팅 검색';
 
   @override
   String get shellSearchTitlesHint => '제목으로 검색해요(보관된 채팅 포함)';
@@ -24414,14 +22981,10 @@ class L10nKo extends L10n {
   String get shellRenameFailed => '이름을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요';
 
   @override
-  String shellChatStoppedArchived(String title) {
-    return '\'$title\' 채팅을 중지하고 보관했어요';
-  }
+  String get shellChatStoppedArchived => '\'{title}\' 채팅을 중지하고 보관했어요';
 
   @override
-  String shellChatArchived(String title) {
-    return '\'$title\' 채팅을 보관했어요';
-  }
+  String get shellChatArchived => '\'{title}\' 채팅을 보관했어요';
 
   @override
   String get shellRenameChat => '채팅 이름 변경';
@@ -24430,9 +22993,7 @@ class L10nKo extends L10n {
   String get shellChatTitle => '채팅 제목';
 
   @override
-  String shellUnreadCount(int count) {
-    return '읽지 않음 $count개';
-  }
+  String get shellUnreadCount => '읽지 않음 {count}개';
 
   @override
   String get shellLoadingChats => '채팅 불러오는 중';
@@ -24459,30 +23020,22 @@ class L10nKo extends L10n {
   String get shellEngineStatusHint => '\'엔진\'에서 상태를 확인하세요';
 
   @override
-  String shellHostUnreachable(String name) {
-    return '\'$name\'에 연결할 수 없어요';
-  }
+  String get shellHostUnreachable => '\'{name}\'에 연결할 수 없어요';
 
   @override
-  String shellHostReconnecting(String name) {
-    return '\'$name\'에 다시 연결하는 중…';
-  }
+  String get shellHostReconnecting => '\'{name}\'에 다시 연결하는 중…';
 
   @override
   String get shellRetryNow => '지금 다시 시도';
 
   @override
-  String shellHostConnecting(String name) {
-    return '\'$name\'에 연결하는 중…';
-  }
+  String get shellHostConnecting => '\'{name}\'에 연결하는 중…';
 
   @override
   String get shellHostChatsAfterConnecting => '연결되면 이 호스트의 채팅이 표시돼요';
 
   @override
-  String shellCurrentHostLabel(String name, String view) {
-    return '현재 호스트: $name, $view. 호스트 전환';
-  }
+  String get shellCurrentHostLabel => '현재 호스트: {name}, {view}. 호스트 전환';
 
   @override
   String get shellChatGone => '이 채팅은 더 이상 존재하지 않아요';
@@ -24554,9 +23107,7 @@ class L10nKo extends L10n {
   String get shellAllHidden => '모두 숨김';
 
   @override
-  String shellSettingCount(int count) {
-    return '$count개';
-  }
+  String get shellSettingCount => '{count}개';
 
   @override
   String get shellQuickActions => '빠른 작업 칩';
@@ -24565,9 +23116,7 @@ class L10nKo extends L10n {
   String get shellSuggestionCards => '추천 카드';
 
   @override
-  String shellSuggestionCardCount(int count) {
-    return '$count장';
-  }
+  String get shellSuggestionCardCount => '{count}장';
 
   @override
   String get shellDrawerGroups => '사이드바 그룹';
@@ -24624,9 +23173,7 @@ class L10nKo extends L10n {
   String get shellConfigVersionTooLow => 'version은 1부터 시작해요';
 
   @override
-  String shellConfigVersionTooHigh(int version) {
-    return '버전 $version을(를) 사용하려면 앱을 업데이트해 주세요';
-  }
+  String get shellConfigVersionTooHigh => '버전 {version}을(를) 사용하려면 앱을 업데이트해 주세요';
 
   @override
   String get shellConfigNotObject => '객체여야 해요';
@@ -24653,32 +23200,22 @@ class L10nKo extends L10n {
   String get shellConfigDuplicateItem => '중복되어 무시했어요';
 
   @override
-  String shellConfigMissing(String key) {
-    return '$key 항목이 누락되었어요';
-  }
+  String get shellConfigMissing => '{key} 항목이 누락되었어요';
 
   @override
-  String shellConfigTruncated(int count) {
-    return '$count자를 초과해 잘렸어요';
-  }
+  String get shellConfigTruncated => '{count}자를 초과해 잘렸어요';
 
   @override
-  String shellConfigTooLong(int count) {
-    return '$count자를 초과했어요';
-  }
+  String get shellConfigTooLong => '{count}자를 초과했어요';
 
   @override
-  String shellConfigTooMany(int count) {
-    return '최대 $count개까지 허용되며 초과 항목은 무시했어요';
-  }
+  String get shellConfigTooMany => '최대 {count}개까지 허용되며 초과 항목은 무시했어요';
 
   @override
   String get shellConfigValueNoun => '값';
 
   @override
-  String shellConfigUnsupportedValue(String noun, String value) {
-    return '지원하지 않는 $noun \'$value\'';
-  }
+  String get shellConfigUnsupportedValue => '지원하지 않는 {noun} \'{value}\'';
 
   @override
   String get shellConfigHeaderItem => '버튼 ID 또는 객체여야 해요';
@@ -24726,9 +23263,7 @@ class L10nKo extends L10n {
   String get shellConfigReservedKey => '시스템이나 입력기가 사용 중인 키예요';
 
   @override
-  String shellConfigDuplicateShortcut(String pointer) {
-    return '$pointer 항목과 중복돼요';
-  }
+  String get shellConfigDuplicateShortcut => '{pointer} 항목과 중복돼요';
 
   @override
   String get shellConfigSlotName => '슬롯 이름 형식이 올바르지 않아요';
@@ -24758,9 +23293,7 @@ class L10nKo extends L10n {
   String get shellConfigNotTextFile => '텍스트 파일이 아니에요';
 
   @override
-  String shellJsonPosition(int line, int column, String reason) {
-    return '$line행 $column열: $reason';
-  }
+  String get shellJsonPosition => '{line}행 {column}열: {reason}';
 
   @override
   String get shellJsonEmptyFile => '파일이 비어 있어요';
@@ -24781,9 +23314,7 @@ class L10nKo extends L10n {
   String get shellJsonMissingValue => '여기에 값이 누락되었어요';
 
   @override
-  String shellJsonUnknownContent(String value) {
-    return '인식할 수 없는 내용 \'$value\'';
-  }
+  String get shellJsonUnknownContent => '인식할 수 없는 내용 \'{value}\'';
 
   @override
   String get shellJsonTooDeep => '중첩이 너무 깊어요';
@@ -24804,9 +23335,7 @@ class L10nKo extends L10n {
   String get shellJsonMissingComma => '여기에 쉼표(,)가 누락되었어요';
 
   @override
-  String shellJsonUnexpectedContent(String value) {
-    return '여기에 \'$value\' 항목이 올 수 없어요';
-  }
+  String get shellJsonUnexpectedContent => '여기에 \'{value}\' 항목이 올 수 없어요';
 
   @override
   String get shellJsonUnterminatedString => '문자열이 닫히지 않았어요';
@@ -24824,14 +23353,11 @@ class L10nKo extends L10n {
   String get shellJsonBadNumber => '숫자 형식이 올바르지 않아요';
 
   @override
-  String shellSkillInstallPrompt(String skill) {
-    return '이 호스트에 KH Go 인터페이스 스킬 $skill을(를) 설치해 주세요:';
-  }
+  String get shellSkillInstallPrompt => '이 호스트에 KH Go 인터페이스 스킬 {skill}을(를) 설치해 주세요:';
 
   @override
-  String shellSkillInstallDirectory(String skill) {
-    return '1. 대상 디렉터리는 `\$KH_HOME/skills/$skill/`(KH_HOME이 설정되지 않은 경우 `~/.kh/skills/$skill/`)이며, 없으면 먼저 만들어 주세요.';
-  }
+  String get shellSkillInstallDirectory =>
+      '1. 대상 디렉터리는 `\$KH_HOME/skills/{skill}/`(KH_HOME이 설정되지 않은 경우 `~/.kh/skills/{skill}/`)이며, 없으면 먼저 만들어 주세요.';
 
   @override
   String get shellSkillInstallFiles => '2. 아래 각 파일을 지정된 상대 경로에 한 글자도 바꾸지 말고 그대로 써 주세요.';
@@ -24840,9 +23366,7 @@ class L10nKo extends L10n {
   String get shellSkillInstallConfirm => '4. 설치가 끝나면 알려 주세요.';
 
   @override
-  String shellSkillInstallFile(String path) {
-    return '파일 `$path`:';
-  }
+  String get shellSkillInstallFile => '파일 `{path}`:';
 
   @override
   String get shellFromUiJson => 'ui.json에서 불러옴';
@@ -24860,14 +23384,10 @@ class L10nKo extends L10n {
   String get shellConfigNotApplied => '적용되지 않음';
 
   @override
-  String shellConfigDroppedCount(int count) {
-    return '$count건 미적용';
-  }
+  String get shellConfigDroppedCount => '{count}건 미적용';
 
   @override
-  String shellConfigAppliedCount(int count) {
-    return '$count건 적용됨';
-  }
+  String get shellConfigAppliedCount => '{count}건 적용됨';
 
   @override
   String get shellInterfaceConfig => '인터페이스 구성';
@@ -24897,25 +23417,19 @@ class L10nKo extends L10n {
   String get shellConfigAppliedHeading => '적용됨';
 
   @override
-  String shellConfigValueOptions(String noun, String value, String options) {
-    return '지원하지 않는 $noun \'$value\', 선택 가능: $options';
-  }
+  String get shellConfigValueOptions => '지원하지 않는 {noun} \'{value}\', 선택 가능: {options}';
 
   @override
   String get shellListSeparator => ', ';
 
   @override
-  String shellSkillInstallCheck(String command) {
-    return '3. 파일을 모두 쓴 뒤 $command 명령을 실행해 정상 동작하면 설치 완료예요(아직 ui.json이 없다는 메시지는 정상이에요).';
-  }
+  String get shellSkillInstallCheck => '3. 파일을 모두 쓴 뒤 {command} 명령을 실행해 정상 동작하면 설치 완료예요(아직 ui.json이 없다는 메시지는 정상이에요).';
 
   @override
   String get shellSemanticsSeparator => ', ';
 
   @override
-  String shellChatsArchivedPartial(int count, int failed) {
-    return '채팅 $count개를 보관했고 $failed개는 보관하지 못했어요';
-  }
+  String get shellChatsArchivedPartial => '채팅 {count}개를 보관했고 {failed}개는 보관하지 못했어요';
 
   @override
   String get shellPanelOverview => '정보';
@@ -24936,19 +23450,13 @@ class L10nKo extends L10n {
   String get shellPanelNoPlugins => '이 채팅에는 아직 플러그인 패널이 없어요';
 
   @override
-  String shellPanelTokensUsed(String tokens) {
-    return '$tokens 토큰 사용됨';
-  }
+  String get shellPanelTokensUsed => '{tokens} 토큰 사용됨';
 
   @override
-  String shellPanelMore(int count) {
-    return '$count개 더 있음';
-  }
+  String get shellPanelMore => '{count}개 더 있음';
 
   @override
-  String shellPanelTodosLeft(int count) {
-    return '남은 할 일 $count개';
-  }
+  String get shellPanelTodosLeft => '남은 할 일 {count}개';
 
   @override
   String get shellQuickPanel => '빠른 실행';
@@ -25448,9 +23956,7 @@ class L10nKo extends L10n {
   String get voiceClonePreset => '프리셋 음색';
 
   @override
-  String voiceCloneReady(String detail) {
-    return '업로드됨 · $detail';
-  }
+  String get voiceCloneReady => '업로드됨 · {detail}';
 
   @override
   String get voiceCloneRecording => '녹음 파일';
@@ -25459,9 +23965,7 @@ class L10nKo extends L10n {
   String get voiceCloneReplace => '파일 바꾸기';
 
   @override
-  String voiceCloneSeconds(int n) {
-    return '$n초';
-  }
+  String get voiceCloneSeconds => '{n}초';
 
   @override
   String get voiceCloneTooLarge => '녹음 파일이 너무 커요(최대 7 MB). 조금 짧게 잘라서 다시 시도해 주세요.';
@@ -25506,9 +24010,7 @@ class L10nKo extends L10n {
   String get voiceOutputKeyHelper => '이 휴대폰의 보안 저장소에 보관돼요';
 
   @override
-  String voiceOutputKeyWhere(String site) {
-    return '$site에서 발급받으세요. 이 휴대폰의 보안 저장소에 보관돼요';
-  }
+  String get voiceOutputKeyWhere => '{site}에서 발급받으세요. 이 휴대폰의 보안 저장소에 보관돼요';
 
   @override
   String get voiceOutputMale => '남성';
@@ -25550,9 +24052,7 @@ class L10nKo extends L10n {
   String get voiceOutputPreview => '미리 듣기';
 
   @override
-  String voiceOutputPreviewFailed(String reason) {
-    return '실패: $reason';
-  }
+  String get voiceOutputPreviewFailed => '실패: {reason}';
 
   @override
   String get voiceOutputPreviewing => '요청 중…';
@@ -26665,115 +25165,73 @@ class L10nKo extends L10n {
   String get stateDefaultWorkspace => '기본 워크스페이스';
 
   @override
-  String stateDiagnosticsSaved(String where) {
-    return '$where에 저장됨';
-  }
+  String get stateDiagnosticsSaved => '{where}에 저장됨';
 
   @override
   String get stateDownloadsPrefix => '다운로드/';
 
   @override
-  String stateSharePluginCount(int count) {
-    return '플러그인 $count개';
-  }
+  String get stateSharePluginCount => '플러그인 {count}개';
 
   @override
-  String stateShareSkillCount(int count) {
-    return '스킬 $count개';
-  }
+  String get stateShareSkillCount => '스킬 {count}개';
 
   @override
-  String stateShareSettingCount(int count) {
-    return '설정 그룹 $count개';
-  }
+  String get stateShareSettingCount => '설정 그룹 {count}개';
 
   @override
-  String stateAlertCompletedReply(String reply) {
-    return '완료됨 · $reply';
-  }
+  String get stateAlertCompletedReply => '완료됨 · {reply}';
 
   @override
-  String stateAlertErrorDetail(String detail) {
-    return '오류 · $detail';
-  }
+  String get stateAlertErrorDetail => '오류 · {detail}';
 
   @override
-  String stateAlertUseTool(String name) {
-    return '도구 사용: $name';
-  }
+  String get stateAlertUseTool => '도구 사용: {name}';
 
   @override
-  String stateAlertApprovalAction(String action) {
-    return '승인 대기: $action';
-  }
+  String get stateAlertApprovalAction => '승인 대기: {action}';
 
   @override
-  String stateAlertApprovalReason(String action, String reason) {
-    return '승인 대기: $action · $reason';
-  }
+  String get stateAlertApprovalReason => '승인 대기: {action} · {reason}';
 
   @override
-  String stateAlertQuestions(String question, int count) {
-    return '질문: $question (총 $count개)';
-  }
+  String get stateAlertQuestions => '질문: {question} (총 {count}개)';
 
   @override
-  String stateAlertQuestionText(String question) {
-    return '질문: $question';
-  }
+  String get stateAlertQuestionText => '질문: {question}';
 
   @override
-  String statePetChatsDone(int count) {
-    return '채팅 $count개가 완료되었어요';
-  }
+  String get statePetChatsDone => '채팅 {count}개가 완료되었어요';
 
   @override
-  String statePetChatsFailed(int count) {
-    return '채팅 $count개에서 오류가 발생했어요';
-  }
+  String get statePetChatsFailed => '채팅 {count}개에서 오류가 발생했어요';
 
   @override
-  String statePetChatsApproval(int count) {
-    return '채팅 $count개가 승인을 기다리고 있어요';
-  }
+  String get statePetChatsApproval => '채팅 {count}개가 승인을 기다리고 있어요';
 
   @override
-  String statePetChatsQuestion(int count) {
-    return '채팅 $count개가 답변을 기다리고 있어요';
-  }
+  String get statePetChatsQuestion => '채팅 {count}개가 답변을 기다리고 있어요';
 
   @override
-  String stateAttachmentEmpty(String name) {
-    return '\'$name\' 파일이 비어 있어요';
-  }
+  String get stateAttachmentEmpty => '\'{name}\' 파일이 비어 있어요';
 
   @override
-  String stateAttachmentImageLimit(String name) {
-    return '이미지 \'$name\'이(가) 20 MB를 초과해요';
-  }
+  String get stateAttachmentImageLimit => '이미지 \'{name}\'이(가) 20 MB를 초과해요';
 
   @override
-  String stateAttachmentFileLimit(String name) {
-    return '파일 \'$name\'이(가) 200 MB를 초과해요';
-  }
+  String get stateAttachmentFileLimit => '파일 \'{name}\'이(가) 200 MB를 초과해요';
 
   @override
   String get stateAttachmentTotalLimit => '전체 첨부 파일 크기가 400 MB를 초과해요';
 
   @override
-  String stateBotFinished(String name) {
-    return '$name의 작업이 끝났어요';
-  }
+  String get stateBotFinished => '{name}의 작업이 끝났어요';
 
   @override
-  String stateBotQuestion(String name, String text) {
-    return '$name의 질문: $text';
-  }
+  String get stateBotQuestion => '{name}의 질문: {text}';
 
   @override
-  String stateBotApproval(String name, String text) {
-    return '$name의 승인 요청: $text';
-  }
+  String get stateBotApproval => '{name}의 승인 요청: {text}';
 
   @override
   String get stateCommandPlanHint => '[off | 요청]';
@@ -26782,173 +25240,111 @@ class L10nKo extends L10n {
   String get stateCommandGoalHint => '[목표 | clear | pause | resume]';
 
   @override
-  String stateShareReadFailed(String name) {
-    return '\'$name\' 파일을 읽지 못했어요';
-  }
+  String get stateShareReadFailed => '\'{name}\' 파일을 읽지 못했어요';
 
   @override
-  String stateShareAttachmentLimit(int count) {
-    return '메시지당 최대 $count개까지 첨부할 수 있어요';
-  }
+  String get stateShareAttachmentLimit => '메시지당 최대 {count}개까지 첨부할 수 있어요';
 
   @override
-  String stateShareNamedFileTooLarge(String name) {
-    return '\'$name\' 파일이 너무 커서 추가하지 않았어요';
-  }
+  String get stateShareNamedFileTooLarge => '\'{name}\' 파일이 너무 커서 추가하지 않았어요';
 
   @override
-  String stateShareTextTruncated(int count) {
-    return '텍스트가 너무 길어 앞 $count자만 남겼어요';
-  }
+  String get stateShareTextTruncated => '텍스트가 너무 길어 앞 {count}자만 남겼어요';
 
   @override
-  String stateSettingsMinimum(String bound) {
-    return '$bound 이상이어야 해요';
-  }
+  String get stateSettingsMinimum => '{bound} 이상이어야 해요';
 
   @override
-  String stateSettingsMaximum(String bound) {
-    return '$bound 이하여야 해요';
-  }
+  String get stateSettingsMaximum => '{bound} 이하여야 해요';
 
   @override
-  String stateSettingsMultiple(String bound) {
-    return '$bound의 배수여야 해요';
-  }
+  String get stateSettingsMultiple => '{bound}의 배수여야 해요';
 
   @override
-  String stateSettingsMinLength(int count) {
-    return '최소 $count자 이상';
-  }
+  String get stateSettingsMinLength => '최소 {count}자 이상';
 
   @override
-  String stateSettingsMaxLength(int count) {
-    return '최대 $count자 이하';
-  }
+  String get stateSettingsMaxLength => '최대 {count}자 이하';
 
   @override
-  String stateEngineHttpRejected(int status) {
-    return '엔진이 요청을 거부했어요 ($status)';
-  }
+  String get stateEngineHttpRejected => '엔진이 요청을 거부했어요 ({status})';
 
   @override
-  String stateGoalActionOffline(String action) {
-    return '$action: 엔진에 연결할 수 없어요';
-  }
+  String get stateGoalActionOffline => '{action}: 엔진에 연결할 수 없어요';
 
   @override
-  String stateHostRemoteLabel(String name) {
-    return '$name · 원격';
-  }
+  String get stateHostRemoteLabel => '{name} · 원격';
 
   @override
-  String stateMarketHttpError(int status) {
-    return '플러그인 카탈로그를 열 수 없어요 (HTTP $status)';
-  }
+  String get stateMarketHttpError => '플러그인 카탈로그를 열 수 없어요 (HTTP {status})';
 
   @override
-  String statePluginRuntimeIncompatible(String version) {
-    return '이 플러그인은 현재 KH Go 버전($version)을 지원하지 않아요.';
-  }
+  String get statePluginRuntimeIncompatible => '이 플러그인은 현재 KH Go 버전({version})을 지원하지 않아요.';
 
   @override
-  String statePluginRequiredVersion(String wanted, String current) {
-    return '이 플러그인은 KH Go $wanted 버전이 필요해요(현재: $current).';
-  }
+  String get statePluginRequiredVersion => '이 플러그인은 KH Go {wanted} 버전이 필요해요(현재: {current}).';
 
   @override
   String get statePluginRegistryUnreachable => '레지스트리에 연결할 수 없어요';
 
   @override
-  String statePluginNamedRegistryUnreachable(String registry) {
-    return '레지스트리에 연결할 수 없어요 ($registry)';
-  }
+  String get statePluginNamedRegistryUnreachable => '레지스트리에 연결할 수 없어요 ({registry})';
 
   @override
-  String statePluginBuildsPending(String builds) {
-    return '승인 대기 중: $builds';
-  }
+  String get statePluginBuildsPending => '승인 대기 중: {builds}';
 
   @override
-  String statePluginRegistryProgress(String registry, int attempt, int attempts) {
-    return '\'$registry\'에서 다운로드 중 (레지스트리 $attempt/$attempts)';
-  }
+  String get statePluginRegistryProgress => '\'{registry}\'에서 다운로드 중 (레지스트리 {attempt}/{attempts})';
 
   @override
-  String stateProviderServiceUnavailable(int status) {
-    return '서비스를 일시적으로 사용할 수 없어요 ($status)';
-  }
+  String get stateProviderServiceUnavailable => '서비스를 일시적으로 사용할 수 없어요 ({status})';
 
   @override
-  String stateProviderServiceStatus(int status) {
-    return '서비스가 $status 응답을 반환했어요';
-  }
+  String get stateProviderServiceStatus => '서비스가 {status} 응답을 반환했어요';
 
   @override
-  String stateProviderKeySaveFailed(String reason) {
-    return '제공업체는 저장했지만 키를 저장하지 못했어요: $reason';
-  }
+  String get stateProviderKeySaveFailed => '제공업체는 저장했지만 키를 저장하지 못했어요: {reason}';
 
   @override
-  String stateSafeSuspectPlugins(String what, String plugins) {
-    return '$what, 의심 플러그인: $plugins';
-  }
+  String get stateSafeSuspectPlugins => '{what}, 의심 플러그인: {plugins}';
 
   @override
-  String stateSafePreflightFailed(String what, String checks) {
-    return '$what, 시작 검사 실패: $checks';
-  }
+  String get stateSafePreflightFailed => '{what}, 시작 검사 실패: {checks}';
 
   @override
   String get stateListSeparator => ', ';
 
   @override
-  String stateSafeRepairPrompt(String what) {
-    return '내 KH Go 일반 모드에 문제가 발생했어요($what). \'안전 모드\' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, kh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.';
-  }
+  String get stateSafeRepairPrompt =>
+      '내 KH Go 일반 모드에 문제가 발생했어요({what}). \'안전 모드\' 안내에 따라 원인을 파악하고 되돌릴 수 있는 방법으로 web 구성을 고친 뒤, kh-app-plugins trial로 시험 실행을 검증하고 무엇을 바꿨는지 알려 주세요.';
 
   @override
-  String stateScheduleCreatePrompt(String title, String rule, String args) {
-    return '자동화 작업 \'$title\' 생성: $rule.\nschedule_create를 아래 인수 그대로 한 번만 호출하고, 지금 작업 내용을 실행하지는 마세요.\n\n```json\n$args\n```';
-  }
+  String get stateScheduleCreatePrompt =>
+      '자동화 작업 \'{title}\' 생성: {rule}.\nschedule_create를 아래 인수 그대로 한 번만 호출하고, 지금 작업 내용을 실행하지는 마세요.\n\n```json\n{args}\n```';
 
   @override
-  String stateActionReason(String action, String reason) {
-    return '$action: $reason';
-  }
+  String get stateActionReason => '{action}: {reason}';
 
   @override
-  String stateAlertPreviewRun(String value) {
-    return '실행: $value';
-  }
+  String get stateAlertPreviewRun => '실행: {value}';
 
   @override
-  String stateAlertPreviewWrite(String value) {
-    return '쓰기: $value';
-  }
+  String get stateAlertPreviewWrite => '쓰기: {value}';
 
   @override
-  String stateAlertPreviewEdit(String value) {
-    return '수정: $value';
-  }
+  String get stateAlertPreviewEdit => '수정: {value}';
 
   @override
-  String stateAlertPreviewOpen(String value) {
-    return '열기: $value';
-  }
+  String get stateAlertPreviewOpen => '열기: {value}';
 
   @override
-  String stateAlertPreviewUse(String value) {
-    return '도구 사용: $value';
-  }
+  String get stateAlertPreviewUse => '도구 사용: {value}';
 
   @override
   String get stateUiWeb => '웹';
 
   @override
-  String statePluginRegistryProgressUnknown(String registry, int attempt) {
-    return '\'$registry\'에서 다운로드 중 (레지스트리 $attempt)';
-  }
+  String get statePluginRegistryProgressUnknown => '\'{registry}\'에서 다운로드 중 (레지스트리 {attempt})';
 
   @override
   String get stateProviderTokenCountInvalid => '숫자를 입력해 주세요(예: 128K)';
@@ -31087,9 +29483,7 @@ class L10nKo extends L10n {
   String get updateTileDownloading => '다운로드 중';
 
   @override
-  String updateTileDownloadingPercent(int percent) {
-    return '다운로드 중 $percent%';
-  }
+  String get updateTileDownloadingPercent => '다운로드 중 {percent}%';
 
   @override
   String get updateTileVerifying => '검증 중';
@@ -31101,14 +29495,10 @@ class L10nKo extends L10n {
   String get updateTileInstalling => '설치 중';
 
   @override
-  String updateTileSkipped(String version) {
-    return '$version 건너뜀';
-  }
+  String get updateTileSkipped => '{version} 건너뜀';
 
   @override
-  String updateTileNewVersion(String version) {
-    return '새 버전 $version';
-  }
+  String get updateTileNewVersion => '새 버전 {version}';
 
   @override
   String get updateTileUpToDate => '최신 버전';
@@ -31156,9 +29546,7 @@ class L10nKo extends L10n {
   String get updateFreeSpaceRetry => '저장 공간을 확보한 뒤 다시 시도해 주세요.';
 
   @override
-  String updateSpaceRequired(String size) {
-    return '약 $size의 여유 공간이 필요해요. 정리한 뒤 다시 시도해 주세요.';
-  }
+  String get updateSpaceRequired => '약 {size}의 여유 공간이 필요해요. 정리한 뒤 다시 시도해 주세요.';
 
   @override
   String get updateSettingsOpenFailed => '시스템 설정을 열지 못했어요';
@@ -31223,19 +29611,13 @@ class L10nKo extends L10n {
   String get updateInstallIncompleteMessage => '다시 시도하거나 릴리스 페이지에서 직접 내려받아 주세요.';
 
   @override
-  String updateBrowserOpenFailed(String host, String path) {
-    return '브라우저를 열지 못했어요. 직접 $host$path 주소로 이동해 주세요';
-  }
+  String get updateBrowserOpenFailed => '브라우저를 열지 못했어요. 직접 {host}{path} 주소로 이동해 주세요';
 
   @override
-  String updateUpToDateVersion(String version) {
-    return '최신 버전이에요 ($version)';
-  }
+  String get updateUpToDateVersion => '최신 버전이에요 ({version})';
 
   @override
-  String updateCurrentVersion(String version) {
-    return '현재 $version';
-  }
+  String get updateCurrentVersion => '현재 {version}';
 
   @override
   String get updateNewVersionFound => '새 버전 발견';
@@ -31256,9 +29638,7 @@ class L10nKo extends L10n {
   String get updateDownloading => '다운로드 중';
 
   @override
-  String updateDownloadSource(String source) {
-    return '$source 경유';
-  }
+  String get updateDownloadSource => '{source} 경유';
 
   @override
   String get updateDownloadInBackgroundNote => '창을 닫아도 다운로드는 계속 진행돼요';
@@ -31313,9 +29693,7 @@ class L10nKo extends L10n {
       '검증된 설치 파일을 \'다운로드/KH-Go\'로 복사해 MT Manager 등으로 재서명해 설치할 수 있게 해요.\n\n참고: 자체 서명은 공식 서명과 달라 이후 앱 내 업데이트마다 \'서명 불일치\'가 발생해 매번 직접 재서명해야 해요.\n\n단순 시스템 차단(샤오미 등)이라면 재서명이 필요 없는 \'설치 경로\'의 Shizuku나 로컬 ADB를 먼저 시도해 보세요.';
 
   @override
-  String updateExportApkDone(String path) {
-    return '\'다운로드/$path\'에 저장했어요';
-  }
+  String get updateExportApkDone => '\'다운로드/{path}\'에 저장했어요';
 
   @override
   String get updateExportApkFailed => '설치 파일을 내보내지 못했어요';
@@ -31339,17 +29717,13 @@ class L10nKo extends L10n {
   String get updateOpenPermissionSettings => '켜러 가기';
 
   @override
-  String updateNoAbiPackage(String abi) {
-    return '이 릴리스에는 아직 $abi 설치 파일이 없어요. 릴리스 페이지를 확인해 주세요.';
-  }
+  String get updateNoAbiPackage => '이 릴리스에는 아직 {abi} 설치 파일이 없어요. 릴리스 페이지를 확인해 주세요.';
 
   @override
   String get updateNoPackage => '이 릴리스에는 아직 설치 파일이 없어요. 릴리스 페이지를 확인해 주세요.';
 
   @override
-  String updateDownloadingPercent(int percent) {
-    return '다운로드 중 $percent%';
-  }
+  String get updateDownloadingPercent => '다운로드 중 {percent}%';
 
   @override
   String get updateDesktopInstallRestart => '설치 후 재시작';
@@ -31391,9 +29765,7 @@ class L10nKo extends L10n {
   String get usageStatsAndroidFooter => '익명 기능 통계를 전송해요(대화, 파일, 계정 제외). 끄면 Android에서는 기본 일일 활성 수만 집계해요.';
 
   @override
-  String viewArtifactSaved(String value) {
-    return '$value에 저장했어요';
-  }
+  String get viewArtifactSaved => '{value}에 저장했어요';
 
   @override
   String get viewDownloadFolder => '다운로드/';
@@ -31426,22 +29798,16 @@ class L10nKo extends L10n {
   String get viewArtifactEmpty => '빈 파일';
 
   @override
-  String viewArtifactLines(int count) {
-    return '파일이 커서 앞 $count줄만 표시해요';
-  }
+  String get viewArtifactLines => '파일이 커서 앞 {count}줄만 표시해요';
 
   @override
-  String viewArtifactRows(int count) {
-    return '앞 $count행만 표시해요';
-  }
+  String get viewArtifactRows => '앞 {count}행만 표시해요';
 
   @override
   String get viewArtifactColumns => '앞 200열만 표시해요';
 
   @override
-  String viewArtifactWorksheet(int value) {
-    return '시트 $value';
-  }
+  String get viewArtifactWorksheet => '시트 {value}';
 
   @override
   String get viewArtifactEmptySheet => '빈 시트';
@@ -31465,14 +29831,10 @@ class L10nKo extends L10n {
   String get viewArtifactPdfFailed => '이 PDF를 열 수 없어요. 다른 앱으로 시도해 보세요.';
 
   @override
-  String viewArtifactPages(int count) {
-    return '총 $count페이지';
-  }
+  String get viewArtifactPages => '총 {count}페이지';
 
   @override
-  String viewArtifactPage(int value) {
-    return '$value페이지';
-  }
+  String get viewArtifactPage => '{value}페이지';
 
   @override
   String get viewBalanceInvalidKey => '키가 유효하지 않아 잔액을 조회할 수 없어요';
@@ -31499,14 +29861,10 @@ class L10nKo extends L10n {
   String get viewBalanceKeyInvalid => 'API 키가 유효하지 않아 잔액을 조회할 수 없어요';
 
   @override
-  String viewBalancePaid(String value) {
-    return '충전 $value';
-  }
+  String get viewBalancePaid => '충전 {value}';
 
   @override
-  String viewBalanceGranted(String value) {
-    return '보너스 $value';
-  }
+  String get viewBalanceGranted => '보너스 {value}';
 
   @override
   String get viewBalanceLow => '잔액 부족';
@@ -31530,9 +29888,7 @@ class L10nKo extends L10n {
   String get viewBalanceTurnOff => '알림 끄기';
 
   @override
-  String viewBalanceBelow(String value) {
-    return '$value 미만';
-  }
+  String get viewBalanceBelow => '{value} 미만';
 
   @override
   String get viewBalanceAlert => '잔액 부족 알림';
@@ -31544,9 +29900,7 @@ class L10nKo extends L10n {
   String get viewBalanceGoTopUp => '충전하기';
 
   @override
-  String viewBalanceRemaining(String value) {
-    return '잔액이 $value밖에 남지 않았어요';
-  }
+  String get viewBalanceRemaining => '잔액이 {value}밖에 남지 않았어요';
 
   @override
   String get viewBalanceModelDisabled => '잔액이 부족해 모델이 비활성화되었어요';
@@ -31564,14 +29918,10 @@ class L10nKo extends L10n {
   String get viewUiResend => '다시 보내기 요청';
 
   @override
-  String viewChartUnit(String value) {
-    return '단위: $value';
-  }
+  String get viewChartUnit => '단위: {value}';
 
   @override
-  String viewChartSeries(int value) {
-    return '시리즈 $value';
-  }
+  String get viewChartSeries => '시리즈 {value}';
 
   @override
   String get viewChartTotal => '합계';
@@ -31589,22 +29939,16 @@ class L10nKo extends L10n {
   String get viewChartDonut => '도넛 차트';
 
   @override
-  String viewUiResendMessage(Object value) {
-    return '이전 dsh-ui 뷰를 표시할 수 없어요: $value. 수정해서 다시 보내 주세요.';
-  }
+  String get viewUiResendMessage => '이전 dsh-ui 뷰를 표시할 수 없어요: {value}. 수정해서 다시 보내 주세요.';
 
   @override
-  String viewUiBytesLimit(int first, int second) {
-    return '뷰 크기가 $first바이트로 상한($second바이트)을 초과했어요';
-  }
+  String get viewUiBytesLimit => '뷰 크기가 {first}바이트로 상한({second}바이트)을 초과했어요';
 
   @override
   String get viewUiEmptyCode => '코드 블록이 비어 있어요';
 
   @override
-  String viewUiInvalidJson(String message) {
-    return '올바른 JSON이 아니에요 ($message)';
-  }
+  String get viewUiInvalidJson => '올바른 JSON이 아니에요 ({message})';
 
   @override
   String get viewUiJsonRepaired => '주석이나 후행 쉼표는 무시했어요';
@@ -31613,50 +29957,34 @@ class L10nKo extends L10n {
   String get viewUiExpectedObject => '컴포넌트 객체여야 해요';
 
   @override
-  String viewUiDepthLimit(int first, int second) {
-    return '중첩 깊이 $first단계로 상한($second단계)을 초과했어요';
-  }
+  String get viewUiDepthLimit => '중첩 깊이 {first}단계로 상한({second}단계)을 초과했어요';
 
   @override
   String get viewUiMissingType => 'type이 없어요';
 
   @override
-  String viewUiUnknownComponent(String value) {
-    return '알 수 없는 컴포넌트 \'$value\'';
-  }
+  String get viewUiUnknownComponent => '알 수 없는 컴포넌트 \'{value}\'';
 
   @override
-  String viewUiAvailableTypes(String first, String second) {
-    return '$first; 사용 가능: $second';
-  }
+  String get viewUiAvailableTypes => '{first}; 사용 가능: {second}';
 
   @override
-  String viewUiExpectedChildren(int limit) {
-    return '1개에서 $limit개 사이의 컴포넌트 배열이어야 해요';
-  }
+  String get viewUiExpectedChildren => '1개에서 {limit}개 사이의 컴포넌트 배열이어야 해요';
 
   @override
-  String viewUiHiddenItems(int count) {
-    return '일부 생략됨: $count개 항목이 표시되지 않았어요';
-  }
+  String get viewUiHiddenItems => '일부 생략됨: {count}개 항목이 표시되지 않았어요';
 
   @override
-  String viewUiNodeLimit(int first, int second) {
-    return '컴포넌트 $first개를 초과해 뒤 $second개 항목을 생략했어요';
-  }
+  String get viewUiNodeLimit => '컴포넌트 {first}개를 초과해 뒤 {second}개 항목을 생략했어요';
 
   @override
-  String viewUiChildLimit(int first, int second) {
-    return '$first개 항목을 초과해 뒤 $second개 항목을 생략했어요';
-  }
+  String get viewUiChildLimit => '{first}개 항목을 초과해 뒤 {second}개 항목을 생략했어요';
 
   @override
   String get viewUiExpectedString => '문자열이어야 해요';
 
   @override
-  String viewUiTextLimit(int first, int second) {
-    return '$first자로 상한($second자)을 초과했어요';
-  }
+  String get viewUiTextLimit => '{first}자로 상한({second}자)을 초과했어요';
 
   @override
   String get viewUiTextTruncated => '일부 생략됨: 텍스트가 너무 길어요';
@@ -31674,102 +30002,70 @@ class L10nKo extends L10n {
   String get viewUiExpectedStringNumber => '문자열 또는 숫자여야 해요';
 
   @override
-  String viewUiUnknownTone(String value) {
-    return '알 수 없는 tone \'$value\' 설정은 무시했어요. 사용 가능: good, warn, bad';
-  }
+  String get viewUiUnknownTone => '알 수 없는 tone \'{value}\' 설정은 무시했어요. 사용 가능: good, warn, bad';
 
   @override
-  String viewUiUnknownChart(String value) {
-    return '알 수 없는 차트 유형 \'$value\' 대신 막대 차트로 표시해요. 사용 가능: bar, hbar, line, donut';
-  }
+  String get viewUiUnknownChart => '알 수 없는 차트 유형 \'{value}\' 대신 막대 차트로 표시해요. 사용 가능: bar, hbar, line, donut';
 
   @override
   String get viewUiExpectedCategories => '비어 있지 않은 라벨 배열이어야 해요';
 
   @override
-  String viewUiCategoryLimit(int first, int second) {
-    return '카테고리 $first개로 상한($second개)을 초과했어요';
-  }
+  String get viewUiCategoryLimit => '카테고리 {first}개로 상한({second}개)을 초과했어요';
 
   @override
-  String viewUiFirstPoints(int limit) {
-    return '앞 $limit개 점만 표시해요';
-  }
+  String get viewUiFirstPoints => '앞 {limit}개 점만 표시해요';
 
   @override
-  String viewUiExpectedSeries(String shape) {
-    return '각 항목이 $shape 형식인 비어 있지 않은 배열이어야 해요';
-  }
+  String get viewUiExpectedSeries => '각 항목이 {shape} 형식인 비어 있지 않은 배열이어야 해요';
 
   @override
   String get viewUiSkippedSeries => '숫자 배열이어야 해서 이 시리즈는 건너뛰었어요';
 
   @override
-  String viewUiValuesCategories(int first, int second) {
-    return '카테고리 $second개에 값 $first개가 있어 남는 값은 버리고 부족한 값은 비워 두었어요';
-  }
+  String get viewUiValuesCategories => '카테고리 {second}개에 값 {first}개가 있어 남는 값은 버리고 부족한 값은 비워 두었어요';
 
   @override
-  String viewUiNonFiniteValues(int count) {
-    return '유한한 숫자가 아닌 값 $count개는 비워 두었어요';
-  }
+  String get viewUiNonFiniteValues => '유한한 숫자가 아닌 값 {count}개는 비워 두었어요';
 
   @override
   String get viewUiNoSeries => '표시할 수 있는 데이터 시리즈가 없어요';
 
   @override
-  String viewUiDonutSeries(int count) {
-    return '도넛 차트는 시리즈 1개만 표시하므로 나머지 $count개는 무시했어요';
-  }
+  String get viewUiDonutSeries => '도넛 차트는 시리즈 1개만 표시하므로 나머지 {count}개는 무시했어요';
 
   @override
   String get viewUiFirstSeries => '첫 번째 시리즈만 표시해요';
 
   @override
-  String viewUiSeriesLimit(int first, int second) {
-    return '시리즈 $first개로 상한($second개)을 초과했어요';
-  }
+  String get viewUiSeriesLimit => '시리즈 {first}개로 상한({second}개)을 초과했어요';
 
   @override
-  String viewUiFirstSeriesCount(int limit) {
-    return '앞 $limit개 시리즈만 표시해요';
-  }
+  String get viewUiFirstSeriesCount => '앞 {limit}개 시리즈만 표시해요';
 
   @override
   String get viewUiNoFiniteValues => '유한한 숫자가 하나도 없어요';
 
   @override
-  String viewUiTruncated(String value) {
-    return '일부 생략됨: $value';
-  }
+  String get viewUiTruncated => '일부 생략됨: {value}';
 
   @override
-  String viewUiExpectedCompare(int limit, String shape) {
-    return '각 항목이 $shape 형식인 2개에서 $limit개 사이의 배열이어야 해요';
-  }
+  String get viewUiExpectedCompare => '각 항목이 {shape} 형식인 2개에서 {limit}개 사이의 배열이어야 해요';
 
   @override
-  String viewUiItemLimit(int first, int second) {
-    return '항목 $first개로 상한($second개)을 초과했어요';
-  }
+  String get viewUiItemLimit => '항목 {first}개로 상한({second}개)을 초과했어요';
 
   @override
-  String viewUiFirstItems(int limit) {
-    return '앞 $limit개 항목만 표시해요';
-  }
+  String get viewUiFirstItems => '앞 {limit}개 항목만 표시해요';
 
   @override
-  String viewUiSkippedCompare(String shape) {
-    return '$shape 형식이어야 해서 이 항목은 건너뛰었어요';
-  }
+  String get viewUiSkippedCompare => '{shape} 형식이어야 해서 이 항목은 건너뛰었어요';
 
   @override
   String get viewUiSkippedItemLabel => '비어 있지 않은 문자열이어야 해서 이 항목은 건너뛰었어요';
 
   @override
-  String viewUiRowLimit(int first, int second) {
-    return '$first행으로 상한($second행)을 초과했어요';
-  }
+  String get viewUiRowLimit => '{first}행으로 상한({second}행)을 초과했어요';
 
   @override
   String get viewUiSkippedRow => '[이름, 값] 형식이어야 해서 이 행은 건너뛰었어요';
@@ -31778,159 +30074,103 @@ class L10nKo extends L10n {
   String get viewUiNoItems => '표시할 수 있는 항목이 없어요';
 
   @override
-  String viewUiFirstRows(int limit) {
-    return '항목당 앞 $limit행만 표시해요';
-  }
+  String get viewUiFirstRows => '항목당 앞 {limit}행만 표시해요';
 
   @override
-  String viewUiExpectedSteps(String shape) {
-    return '각 항목이 $shape 형식인 비어 있지 않은 배열이어야 해요';
-  }
+  String get viewUiExpectedSteps => '각 항목이 {shape} 형식인 비어 있지 않은 배열이어야 해요';
 
   @override
-  String viewUiStepLimit(int first, int second) {
-    return '$first단계로 상한($second단계)을 초과했어요';
-  }
+  String get viewUiStepLimit => '{first}단계로 상한({second}단계)을 초과했어요';
 
   @override
-  String viewUiFirstSteps(int limit) {
-    return '일부 생략됨: 앞 $limit단계만 표시해요';
-  }
+  String get viewUiFirstSteps => '일부 생략됨: 앞 {limit}단계만 표시해요';
 
   @override
-  String viewUiSkippedStep(String shape) {
-    return '$shape 형식이어야 해서 이 단계는 건너뛰었어요';
-  }
+  String get viewUiSkippedStep => '{shape} 형식이어야 해서 이 단계는 건너뛰었어요';
 
   @override
-  String viewUiUnknownStatus(String value) {
-    return '알 수 없는 상태 \'$value\' 대신 todo로 표시해요. 사용 가능: done, current, todo, failed';
-  }
+  String get viewUiUnknownStatus => '알 수 없는 상태 \'{value}\' 대신 todo로 표시해요. 사용 가능: done, current, todo, failed';
 
   @override
   String get viewUiNoSteps => '표시할 수 있는 단계가 없어요';
 
   @override
-  String viewUiUnknownCalloutTone(String value) {
-    return '알 수 없는 tone \'$value\' 대신 info로 표시해요. 사용 가능: info, good, warn, bad';
-  }
+  String get viewUiUnknownCalloutTone => '알 수 없는 tone \'{value}\' 대신 info로 표시해요. 사용 가능: info, good, warn, bad';
 
   @override
-  String viewUiExpectedOptions(int limit, String shape) {
-    return '각 항목이 $shape 형식인 1개에서 $limit개 사이의 옵션 배열이어야 해요';
-  }
+  String get viewUiExpectedOptions => '각 항목이 {shape} 형식인 1개에서 {limit}개 사이의 옵션 배열이어야 해요';
 
   @override
-  String viewUiOptionLimit(int first, int second) {
-    return '옵션 $first개로 상한($second개)을 초과했어요';
-  }
+  String get viewUiOptionLimit => '옵션 {first}개로 상한({second}개)을 초과했어요';
 
   @override
-  String viewUiFirstOptions(int limit) {
-    return '일부 생략됨: 앞 $limit개 옵션만 표시해요';
-  }
+  String get viewUiFirstOptions => '일부 생략됨: 앞 {limit}개 옵션만 표시해요';
 
   @override
-  String viewUiDuplicateLabel(String value) {
-    return '중복된 label \'$value\' 항목은 건너뛰었어요';
-  }
+  String get viewUiDuplicateLabel => '중복된 label \'{value}\' 항목은 건너뛰었어요';
 
   @override
   String get viewUiNoOptions => '사용할 수 있는 옵션이 없어요';
 
   @override
-  String viewUiSummaryBody(String value) {
-    return '[뷰] $value';
-  }
+  String get viewUiSummaryBody => '[뷰] {value}';
 
   @override
-  String viewUiSummaryTitleBody(String first, String second) {
-    return '[뷰] $first: $second';
-  }
+  String get viewUiSummaryTitleBody => '[뷰] {first}: {second}';
 
   @override
   String get viewUiSummaryInvalid => '[뷰] (형식 오류로 표시할 수 없음)';
 
   @override
-  String viewUiSummaryText(String value) {
-    return '텍스트: $value';
-  }
+  String get viewUiSummaryText => '텍스트: {value}';
 
   @override
-  String viewUiSummaryChart(String summary) {
-    return '차트: $summary';
-  }
+  String get viewUiSummaryChart => '차트: {summary}';
 
   @override
-  String viewUiSummaryCompare(String value) {
-    return '비교: $value';
-  }
+  String get viewUiSummaryCompare => '비교: {value}';
 
   @override
-  String viewUiSummarySteps(String value) {
-    return '단계: $value';
-  }
+  String get viewUiSummarySteps => '단계: {value}';
 
   @override
-  String viewUiSummaryCallout(String value) {
-    return '안내: $value';
-  }
+  String get viewUiSummaryCallout => '안내: {value}';
 
   @override
-  String viewUiSummaryOptions(String value) {
-    return '옵션: $value';
-  }
+  String get viewUiSummaryOptions => '옵션: {value}';
 
   @override
-  String viewUiSummaryConfirm(String first, String second) {
-    return '확인: $first/$second';
-  }
+  String get viewUiSummaryConfirm => '확인: {first}/{second}';
 
   @override
-  String viewUiReplyChoice(String value) {
-    return '선택: $value';
-  }
+  String get viewUiReplyChoice => '선택: {value}';
 
   @override
-  String viewUiReplyConfirm(String value) {
-    return '확인: $value';
-  }
+  String get viewUiReplyConfirm => '확인: {value}';
 
   @override
-  String viewUiReplyCancel(String value) {
-    return '취소: $value';
-  }
+  String get viewUiReplyCancel => '취소: {value}';
 
   @override
-  String viewUiReplyOther(String value) {
-    return '기타: $value';
-  }
+  String get viewUiReplyOther => '기타: {value}';
 
   @override
   String get viewUiFreeTextHint => '기타 (직접 입력)';
 
   @override
-  String viewUiChosenOther(String value) {
-    return '입력함: $value';
-  }
+  String get viewUiChosenOther => '입력함: {value}';
 
   @override
-  String viewUiChosen(String value) {
-    return '선택됨: $value';
-  }
+  String get viewUiChosen => '선택됨: {value}';
 
   @override
   String get viewUiConfirmed => '확인됨';
 
   @override
-  String viewUiConfirmedValue(String value) {
-    return '확인됨: $value';
-  }
+  String get viewUiConfirmedValue => '확인됨: {value}';
 
   @override
-  String viewUiCancelledValue(String value) {
-    return '취소됨: $value';
-  }
+  String get viewUiCancelledValue => '취소됨: {value}';
 
   @override
   String get viewUiReplied => '응답함';
@@ -31990,9 +30230,7 @@ class L10nKo extends L10n {
   String get viewTipNext => '다음 팁';
 
   @override
-  String viewTipLabel(String value) {
-    return '팁: $value';
-  }
+  String get viewTipLabel => '팁: {value}';
 
   @override
   String get viewTipSteer => '생성 중에 전송 버튼을 길게 누르면 방향을 조절하거나 대기열에 추가하거나 중단할 수 있어요';
@@ -32136,9 +30374,7 @@ class L10nKo extends L10n {
   String get viewEmptyReconnect => '다시 연결';
 
   @override
-  String viewEmptyWorkspace(String value) {
-    return '\'$value\'에서';
-  }
+  String get viewEmptyWorkspace => '\'{value}\'에서';
 
   @override
   String get viewEmptySwitchWorkspace => '워크스페이스 전환';
@@ -32156,9 +30392,7 @@ class L10nKo extends L10n {
   String get viewScheduleNone => '진행 중인 자동화 작업이 없어요';
 
   @override
-  String viewScheduleNext(String value) {
-    return '다음 $value';
-  }
+  String get viewScheduleNext => '다음 {value}';
 
   @override
   String get viewScheduleUntitled => '제목 없는 작업';
@@ -32182,47 +30416,31 @@ class L10nKo extends L10n {
   String get viewScheduleManage => '관리';
 
   @override
-  String viewScheduleToday(String value) {
-    return '오늘 $value';
-  }
+  String get viewScheduleToday => '오늘 {value}';
 
   @override
-  String viewScheduleTomorrow(String value) {
-    return '내일 $value';
-  }
+  String get viewScheduleTomorrow => '내일 {value}';
 
   @override
-  String viewScheduleYesterday(String value) {
-    return '어제 $value';
-  }
+  String get viewScheduleYesterday => '어제 {value}';
 
   @override
-  String viewScheduleWeekday(String first, String second) {
-    return '$first요일 $second';
-  }
+  String get viewScheduleWeekday => '{first}요일 {second}';
 
   @override
   String get viewScheduleDue => '곧 실행';
 
   @override
-  String viewScheduleDaysAhead(int count) {
-    return '$count일 후';
-  }
+  String get viewScheduleDaysAhead => '{count}일 후';
 
   @override
-  String viewScheduleDaysOverdue(int count) {
-    return '$count일 지남';
-  }
+  String get viewScheduleDaysOverdue => '{count}일 지남';
 
   @override
-  String viewScheduleSingleLabel(String title) {
-    return '자동화 작업: $title';
-  }
+  String get viewScheduleSingleLabel => '자동화 작업: {title}';
 
   @override
-  String viewScheduleCountLabel(int count) {
-    return '자동화 작업 $count개';
-  }
+  String get viewScheduleCountLabel => '자동화 작업 {count}개';
 
   @override
   String get viewModelSelect => '모델 선택';
@@ -32246,14 +30464,10 @@ class L10nKo extends L10n {
   String get viewModelThinkingMax => '최대';
 
   @override
-  String viewModelLabel(String value) {
-    return '모델: $value';
-  }
+  String get viewModelLabel => '모델: {value}';
 
   @override
-  String viewModelEffortLabel(String value) {
-    return '사고 깊이 $value';
-  }
+  String get viewModelEffortLabel => '사고 깊이 {value}';
 
   @override
   String get viewModelLoadFailed => '모델 목록을 불러오지 못했어요';
@@ -32292,27 +30506,19 @@ class L10nKo extends L10n {
   String get viewContinuePrompt => '첨부된 대화를 이어서 진행해 주세요:';
 
   @override
-  String viewContinueRange(int first, int second, int third) {
-    return '총 $third턴 중 $first–$second턴';
-  }
+  String get viewContinueRange => '총 {third}턴 중 {first}–{second}턴';
 
   @override
-  String viewContinueHeader(String value) {
-    return '> 공유된 KH Go 채팅 · $value\n';
-  }
+  String get viewContinueHeader => '> 공유된 KH Go 채팅 · {value}\n';
 
   @override
   String get viewContinueUser => '\n## 사용자\n\n';
 
   @override
-  String viewImageCount(int count) {
-    return '이미지 $count장';
-  }
+  String get viewImageCount => '이미지 {count}장';
 
   @override
-  String viewContinueAttachments(String value) {
-    return '\n(첨부 파일: $value)\n';
-  }
+  String get viewContinueAttachments => '\n(첨부 파일: {value})\n';
 
   @override
   String get viewContinueAssistant => '\n## 어시스턴트\n\n';
@@ -32351,22 +30557,16 @@ class L10nKo extends L10n {
   String get viewShareLinkFailed => '링크를 생성하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
   @override
-  String viewShareLinkText(String first, String second) {
-    return '\'$first\' · KH Go 채팅\n$second';
-  }
+  String get viewShareLinkText => '\'{first}\' · KH Go 채팅\n{second}';
 
   @override
   String get viewShareEmpty => '이 채팅에는 아직 내용이 없어요';
 
   @override
-  String viewShareMessageCount(int count) {
-    return '메시지 $count개';
-  }
+  String get viewShareMessageCount => '메시지 {count}개';
 
   @override
-  String viewShareToolCount(int count) {
-    return '도구 호출 $count회';
-  }
+  String get viewShareToolCount => '도구 호출 {count}회';
 
   @override
   String get viewShareFileHint => 'KH Go에서 다시 보고 대화를 이어갈 수 있어요';
@@ -32423,9 +30623,7 @@ class L10nKo extends L10n {
   String get viewShareAdjust => '편집';
 
   @override
-  String viewShareTooLarge(int value) {
-    return '$value MB를 초과했어요. 선택 범위를 줄여 주세요.';
-  }
+  String get viewShareTooLarge => '{value} MB를 초과했어요. 선택 범위를 줄여 주세요.';
 
   @override
   String get viewShareCreateLink => '링크 생성';
@@ -32443,27 +30641,19 @@ class L10nKo extends L10n {
   String get viewQrCode => 'QR 코드';
 
   @override
-  String viewShareTurn(int value) {
-    return '$value턴';
-  }
+  String get viewShareTurn => '{value}턴';
 
   @override
   String get viewReplayContinue => '채팅 이어가기';
 
   @override
-  String viewReplayTurns(int first, int second) {
-    return '$first–$second턴';
-  }
+  String get viewReplayTurns => '{first}–{second}턴';
 
   @override
-  String viewReplaySeconds(int count) {
-    return '$count초';
-  }
+  String get viewReplaySeconds => '{count}초';
 
   @override
-  String viewReplayMinutes(int count) {
-    return '$count분';
-  }
+  String get viewReplayMinutes => '{count}분';
 
   @override
   String get viewReplayFull => '전체 내용';
@@ -32478,9 +30668,7 @@ class L10nKo extends L10n {
   String get viewReplayPlay => '재생';
 
   @override
-  String viewReplaySpeed(int value) {
-    return '속도 $value×';
-  }
+  String get viewReplaySpeed => '속도 {value}×';
 
   @override
   String get viewTemplatePaper => '페이퍼';
@@ -32501,9 +30689,7 @@ class L10nKo extends L10n {
   String get viewShareBrandLineNoQr => '휴대폰 속 KH Go';
 
   @override
-  String viewShareSteps(int count) {
-    return '$count단계';
-  }
+  String get viewShareSteps => '{count}단계';
 
   @override
   String get viewShareWebSearch => '웹 검색';
@@ -32539,19 +30725,13 @@ class L10nKo extends L10n {
   String get viewShareStars => '스타';
 
   @override
-  String viewSharePluginTitle(String value) {
-    return 'KH Go 플러그인 \'$value\'';
-  }
+  String get viewSharePluginTitle => 'KH Go 플러그인 \'{value}\'';
 
   @override
-  String viewShareInstallCommand(String value) {
-    return '설치: dsh plugin add $value';
-  }
+  String get viewShareInstallCommand => '설치: dsh plugin add {value}';
 
   @override
-  String viewSharePhoneInstall(String value) {
-    return '휴대폰에서 바로 설치: $value';
-  }
+  String get viewSharePhoneInstall => '휴대폰에서 바로 설치: {value}';
 
   @override
   String get viewShareImages => '이미지';
@@ -32560,17 +30740,13 @@ class L10nKo extends L10n {
   String get viewSharePickMessages => '메시지 선택';
 
   @override
-  String viewShareDoneCount(int count) {
-    return '완료 ($count)';
-  }
+  String get viewShareDoneCount => '완료 ({count})';
 
   @override
   String get viewShareImageMarker => '[이미지]';
 
   @override
-  String viewShareImagesMarker(int count) {
-    return '[이미지 $count장]';
-  }
+  String get viewShareImagesMarker => '[이미지 {count}장]';
 
   @override
   String get viewShareYou => '나';
@@ -32591,88 +30767,49 @@ class L10nKo extends L10n {
   String get viewShareSaveImage => '이미지 저장';
 
   @override
-  String viewScheduleHoursAhead(int count) {
-    return '$count시간 후';
-  }
+  String get viewScheduleHoursAhead => '{count}시간 후';
 
   @override
-  String viewScheduleHoursOverdue(int count) {
-    return '$count시간 지남';
-  }
+  String get viewScheduleHoursOverdue => '{count}시간 지남';
 
   @override
-  String viewScheduleMinutesAhead(int count) {
-    return '$count분 후';
-  }
+  String get viewScheduleMinutesAhead => '{count}분 후';
 
   @override
-  String viewScheduleMinutesOverdue(int count) {
-    return '$count분 지남';
-  }
+  String get viewScheduleMinutesOverdue => '{count}분 지남';
 
   @override
-  String viewScheduleSecondsAhead(int count) {
-    return '$count초 후';
-  }
+  String get viewScheduleSecondsAhead => '{count}초 후';
 
   @override
-  String viewScheduleSecondsOverdue(int count) {
-    return '$count초 지남';
-  }
+  String get viewScheduleSecondsOverdue => '{count}초 지남';
 
   @override
-  String viewScheduleDate(String date, String clock) {
-    return '$date $clock';
-  }
+  String get viewScheduleDate => '{date} {clock}';
 
   @override
-  String viewScheduleYearDate(String year, String date, String clock) {
-    return '$year년 $date $clock';
-  }
+  String get viewScheduleYearDate => '{year}년 {date} {clock}';
 
   @override
-  String viewScheduleWeekdayName(String day) {
-    String _temp0 = intl.Intl.selectLogic(day, {
-      '1': '월',
-      '2': '화',
-      '3': '수',
-      '4': '목',
-      '5': '금',
-      '6': '토',
-      'other': '일',
-    });
-    return '$_temp0';
-  }
+  String get viewScheduleWeekdayName => '{day, select, 1{월} 2{화} 3{수} 4{목} 5{금} 6{토} other{일}}';
 
   @override
-  String viewReplayDate(String month, int day) {
-    return '$month월 $day일';
-  }
+  String get viewReplayDate => '{month}월 {day}일';
 
   @override
-  String viewReplayHours(int count) {
-    return '$count시간';
-  }
+  String get viewReplayHours => '{count}시간';
 
   @override
-  String viewReplayHoursMinutes(int hours, int minutes) {
-    return '$hours시간 $minutes분';
-  }
+  String get viewReplayHoursMinutes => '{hours}시간 {minutes}분';
 
   @override
-  String viewUiHundredMillion(String value) {
-    return '$value억';
-  }
+  String get viewUiHundredMillion => '{value}억';
 
   @override
-  String viewUiTenThousand(String value) {
-    return '$value만';
-  }
+  String get viewUiTenThousand => '{value}만';
 
   @override
-  String viewUiMillion(String value) {
-    return '${value}M';
-  }
+  String get viewUiMillion => '{value}M';
 
   @override
   String get viewListSeparator => ', ';
@@ -32681,9 +30818,7 @@ class L10nKo extends L10n {
   String get viewAttachmentSeparator => ', ';
 
   @override
-  String viewUiInvalidJsonOffset(String message, int offset) {
-    return '올바른 JSON이 아니에요 ($message, $offset번째 문자 부근)';
-  }
+  String get viewUiInvalidJsonOffset => '올바른 JSON이 아니에요 ({message}, {offset}번째 문자 부근)';
 
   @override
   String get viewUiUnavailableChart => '차트를 표시할 수 없어요';
@@ -32716,68 +30851,46 @@ class L10nKo extends L10n {
   String get viewUiUnavailablePart => '이 부분을 표시할 수 없어요';
 
   @override
-  String viewScheduleSingleNextLabel(String title, String when) {
-    return '자동화 작업: $title, 다음 $when';
-  }
+  String get viewScheduleSingleNextLabel => '자동화 작업: {title}, 다음 {when}';
 
   @override
-  String viewScheduleCountNextLabel(int count, String when) {
-    return '자동화 작업 $count개, 다음 $when';
-  }
+  String get viewScheduleCountNextLabel => '자동화 작업 {count}개, 다음 {when}';
 
   @override
   String get viewUiSkippedStepLabel => '문자열이어야 해서 이 단계는 건너뛰었어요';
 
   @override
-  String viewLabeledValue(String label, String value) {
-    return '$label: $value';
-  }
+  String get viewLabeledValue => '{label}: {value}';
 
   @override
-  String viewDescribedValue(String label, String description) {
-    return '$label, $description';
-  }
+  String get viewDescribedValue => '{label}, {description}';
 
   @override
   String get viewSemicolonSeparator => '; ';
 
   @override
-  String viewChartSemantics(String kind, String data) {
-    return '$kind. $data';
-  }
+  String get viewChartSemantics => '{kind}. {data}';
 
   @override
-  String viewMetricSemantics(String label, String value) {
-    return '$label $value';
-  }
+  String get viewMetricSemantics => '{label} {value}';
 
   @override
-  String viewMetricCaptionSemantics(String label, String value, String caption) {
-    return '$label $value, $caption';
-  }
+  String get viewMetricCaptionSemantics => '{label} {value}, {caption}';
 
   @override
-  String viewScheduleZone(String rule, String city, String offset) {
-    return '$rule ($city · $offset)';
-  }
+  String get viewScheduleZone => '{rule} ({city} · {offset})';
 
   @override
-  String viewContinueNotice(String text) {
-    return '\n($text)\n';
-  }
+  String get viewContinueNotice => '\n({text})\n';
 
   @override
-  String viewShareAltMarker(String alt) {
-    return '[$alt]';
-  }
+  String get viewShareAltMarker => '[{alt}]';
 
   @override
   String get viewModelThinkingXhigh => '매우 높음';
 
   @override
-  String viewUiDialectWebOnly(String kind) {
-    return '$kind · KH Go Web에서 보기';
-  }
+  String get viewUiDialectWebOnly => '{kind} · KH Go Web에서 보기';
 
   @override
   String get viewUiDialectKindInteractive => '인터랙티브 콘텐츠';
@@ -32869,27 +30982,19 @@ class L10nKo extends L10n {
   String get viewUiQuizAnswer => 'answer는 0부터 시작하는 인덱스 또는 옵션 텍스트로 옵션을 지정해야 해요';
 
   @override
-  String viewUiSummaryPlot(String value) {
-    return '함수 그래프: $value';
-  }
+  String get viewUiSummaryPlot => '함수 그래프: {value}';
 
   @override
-  String viewUiSummaryQuiz(String value) {
-    return '퀴즈: $value';
-  }
+  String get viewUiSummaryQuiz => '퀴즈: {value}';
 
   @override
-  String viewUiReplyForm(String value) {
-    return '제출: $value';
-  }
+  String get viewUiReplyForm => '제출: {value}';
 
   @override
   String get viewUiSubmitted => '제출됨';
 
   @override
-  String viewUiSubmittedValue(String value) {
-    return '제출됨: $value';
-  }
+  String get viewUiSubmittedValue => '제출됨: {value}';
 
   @override
   String get viewUiSubmitAfterEnd => '답변이 끝나면 제출할 수 있어요';
@@ -32901,9 +31006,7 @@ class L10nKo extends L10n {
   String get viewUiQuizWrong => '다시 생각해 보세요';
 
   @override
-  String viewUiQuizAnswerIs(String value) {
-    return '정답: $value';
-  }
+  String get viewUiQuizAnswerIs => '정답: {value}';
 
   @override
   String get viewUiQuizCheck => '정답 확인';
@@ -32927,17 +31030,13 @@ class L10nKo extends L10n {
   String get viewAppWriting => '작성 중';
 
   @override
-  String viewAppLines(int count) {
-    return '$count줄';
-  }
+  String get viewAppLines => '{count}줄';
 
   @override
   String get viewAppIncomplete => '미니 앱 작성이 끝나지 않았어요';
 
   @override
-  String viewAppTooLarge(int size, int limit) {
-    return '미니 앱 크기가 $size KB로 제한($limit KB)을 초과해 실행하지 않았어요';
-  }
+  String get viewAppTooLarge => '미니 앱 크기가 {size} KB로 제한({limit} KB)을 초과해 실행하지 않았어요';
 
   @override
   String get viewAppUnsupported => '이 기기에서는 미니 앱을 실행할 수 없어요. 아래에서 소스를 확인하세요.';
@@ -32964,22 +31063,16 @@ class L10nKo extends L10n {
   String get viewAppClosed => '미니 앱이 중지되었어요';
 
   @override
-  String viewAppErrors(int count) {
-    return '오류 $count개';
-  }
+  String get viewAppErrors => '오류 {count}개';
 
   @override
   String get viewAppFix => 'AI에게 수정 요청';
 
   @override
-  String viewAppFixMessage(String title, String errors) {
-    return '미니 앱 \'$title\' 실행 중 오류가 발생했어요:\n$errors\n수정 후 전체 dsh-app을 다시 보내 주세요.';
-  }
+  String get viewAppFixMessage => '미니 앱 \'{title}\' 실행 중 오류가 발생했어요:\n{errors}\n수정 후 전체 dsh-app을 다시 보내 주세요.';
 
   @override
-  String viewAppOpenLink(String host) {
-    return '브라우저에서 $host 페이지를 열까요?';
-  }
+  String get viewAppOpenLink => '브라우저에서 {host} 페이지를 열까요?';
 
   @override
   String get viewAppOk => '확인';
@@ -33015,14 +31108,10 @@ class L10nKo extends L10n {
   String get viewChartCombo => '막대·꺾은선 차트';
 
   @override
-  String viewChartUnitRight(String value) {
-    return '오른쪽 축: $value';
-  }
+  String get viewChartUnitRight => '오른쪽 축: {value}';
 
   @override
-  String viewChartAxisTitle(String label, String unit) {
-    return '$label ($unit)';
-  }
+  String get viewChartAxisTitle => '{label} ({unit})';
 
   @override
   String get viewChartX => 'x';
@@ -33034,52 +31123,35 @@ class L10nKo extends L10n {
   String get viewChartSize => '크기';
 
   @override
-  String viewChartTarget(String value) {
-    return '목표 $value';
-  }
+  String get viewChartTarget => '목표 {value}';
 
   @override
   String get viewChartNoData => '데이터 없음';
 
   @override
-  String viewChartPointsSemantics(int count, String xLow, String xHigh, String yLow, String yHigh) {
-    return '점 $count개, x 범위 $xLow~$xHigh, y 범위 $yLow~$yHigh';
-  }
+  String get viewChartPointsSemantics => '점 {count}개, x 범위 {xLow}~{xHigh}, y 범위 {yLow}~{yHigh}';
 
   @override
-  String viewChartTrendSemantics(String value) {
-    return '추세 기울기 $value';
-  }
+  String get viewChartTrendSemantics => '추세 기울기 {value}';
 
   @override
-  String viewChartGaugeSemantics(String value, String low, String high) {
-    return '$value, 범위 $low~$high';
-  }
+  String get viewChartGaugeSemantics => '{value}, 범위 {low}~{high}';
 
   @override
-  String viewChartHeatSemantics(int rows, int columns, String high, String low) {
-    return '$rows행 × $columns열, 최고 $high, 최저 $low';
-  }
+  String get viewChartHeatSemantics => '{rows}행 × {columns}열, 최고 {high}, 최저 {low}';
 
   @override
-  String viewChartSummaryPoints(String kind, int count) {
-    return '$kind, 점 $count개';
-  }
+  String get viewChartSummaryPoints => '{kind}, 점 {count}개';
 
   @override
-  String viewChartSummaryHeat(int rows, int columns, String where, String value) {
-    return '히트맵 $rows×$columns, 최고 $where=$value';
-  }
+  String get viewChartSummaryHeat => '히트맵 {rows}×{columns}, 최고 {where}={value}';
 
   @override
-  String viewChartUnknownKind(String value) {
-    return '알 수 없는 차트 유형 \'$value\' 대신 막대 차트로 표시해요. 사용 가능: bar, hbar, line, area, donut, scatter, radar, gauge, heatmap, gantt, funnel, waterfall, boxplot, candlestick';
-  }
+  String get viewChartUnknownKind =>
+      '알 수 없는 차트 유형 \'{value}\' 대신 막대 차트로 표시해요. 사용 가능: bar, hbar, line, area, donut, scatter, radar, gauge, heatmap, gantt, funnel, waterfall, boxplot, candlestick';
 
   @override
-  String viewChartRadarAxes(int count) {
-    return '레이더 차트는 축(categories)이 3–12개 필요해요. 현재 $count개여서 막대 차트로 표시해요';
-  }
+  String get viewChartRadarAxes => '레이더 차트는 축(categories)이 3–12개 필요해요. 현재 {count}개여서 막대 차트로 표시해요';
 
   @override
   String get viewChartStackedKinds => 'bar, hbar, area 차트만 누적할 수 있어 stacked 설정은 무시했어요';
@@ -33088,37 +31160,25 @@ class L10nKo extends L10n {
   String get viewChartSkippedPoints => '각 점에 x와 y가 있는 점 배열이어야 해서 이 시리즈는 건너뛰었어요';
 
   @override
-  String viewChartBadPoints(int count) {
-    return '유효한 유한수 x 또는 y가 없는 점 $count개를 건너뛰었어요';
-  }
+  String get viewChartBadPoints => '유효한 유한수 x 또는 y가 없는 점 {count}개를 건너뛰었어요';
 
   @override
-  String viewChartPointLimit(int first, int second) {
-    return '점 $first개로 상한($second개)을 초과했어요';
-  }
+  String get viewChartPointLimit => '점 {first}개로 상한({second}개)을 초과했어요';
 
   @override
-  String viewChartGaugeRange(String low, String high) {
-    return 'max는 min보다 커야 해서 $low~$high 범위로 조정했어요';
-  }
+  String get viewChartGaugeRange => 'max는 min보다 커야 해서 {low}~{high} 범위로 조정했어요';
 
   @override
-  String viewChartBadBands(int count) {
-    return 'bands에서 to 또는 tone이 없는 항목 $count개를 무시했어요';
-  }
+  String get viewChartBadBands => 'bands에서 to 또는 tone이 없는 항목 {count}개를 무시했어요';
 
   @override
   String get viewChartExpectedMatrix => '각 행이 숫자 배열인 2차원 배열이어야 해요';
 
   @override
-  String viewChartHeatLimit(int max, int maxRows, int maxColumns, int rows, int columns) {
-    return '히트맵은 최대 $maxRows행, $maxColumns열, 총 $max칸까지 지원해 앞 $rows행 $columns열만 표시해요';
-  }
+  String get viewChartHeatLimit => '히트맵은 최대 {maxRows}행, {maxColumns}열, 총 {max}칸까지 지원해 앞 {rows}행 {columns}열만 표시해요';
 
   @override
-  String viewChartFirstCells(int rows, int columns) {
-    return '앞 $rows행 × $columns열만 표시해요';
-  }
+  String get viewChartFirstCells => '앞 {rows}행 × {columns}열만 표시해요';
 
   @override
   String get viewChartGantt => '간트 차트';
@@ -33145,39 +31205,25 @@ class L10nKo extends L10n {
   String get viewChartProgress => '진행률';
 
   @override
-  String viewChartDayCount(int count) {
-    return '$count일';
-  }
+  String get viewChartDayCount => '{count}일';
 
   @override
-  String viewChartHoursText(String value) {
-    return '$value시간';
-  }
+  String get viewChartHoursText => '{value}시간';
 
   @override
-  String viewChartDateRange(String from, String to) {
-    return '$from – $to';
-  }
+  String get viewChartDateRange => '{from} – {to}';
 
   @override
-  String viewChartTaskSemantics(String name, String from, String to) {
-    return '$name: $from~$to';
-  }
+  String get viewChartTaskSemantics => '{name}: {from}~{to}';
 
   @override
-  String viewChartProgressSemantics(String value) {
-    return '진행률 $value';
-  }
+  String get viewChartProgressSemantics => '진행률 {value}';
 
   @override
-  String viewChartMilestoneSemantics(String name, String at) {
-    return '$name: $at, 마일스톤';
-  }
+  String get viewChartMilestoneSemantics => '{name}: {at}, 마일스톤';
 
   @override
-  String viewChartSummaryGantt(int count, String from, String to) {
-    return '간트 차트, 작업 $count개, $from~$to';
-  }
+  String get viewChartSummaryGantt => '간트 차트, 작업 {count}개, {from}~{to}';
 
   @override
   String get viewChartShareOfFirst => '첫 단계 대비';
@@ -33186,22 +31232,16 @@ class L10nKo extends L10n {
   String get viewChartConversion => '전환율';
 
   @override
-  String viewChartStageSemantics(String label, String value, String rate) {
-    return '$label $value, 전환율 $rate';
-  }
+  String get viewChartStageSemantics => '{label} {value}, 전환율 {rate}';
 
   @override
   String get viewChartRunningTotal => '누계';
 
   @override
-  String viewChartStepSemantics(String label, String change, String total) {
-    return '$label $change, 누계 $total';
-  }
+  String get viewChartStepSemantics => '{label} {change}, 누계 {total}';
 
   @override
-  String viewChartTotalSemantics(String label, String total) {
-    return '$label: 합계 $total';
-  }
+  String get viewChartTotalSemantics => '{label}: 합계 {total}';
 
   @override
   String get viewChartMin => '최소';
@@ -33219,24 +31259,16 @@ class L10nKo extends L10n {
   String get viewChartMax => '최대';
 
   @override
-  String viewChartOutliers(int count) {
-    return '이상치 $count개';
-  }
+  String get viewChartOutliers => '이상치 {count}개';
 
   @override
-  String viewChartSampleCount(int count) {
-    return '총 $count개';
-  }
+  String get viewChartSampleCount => '총 {count}개';
 
   @override
-  String viewChartBoxSemantics(String label, String min, String q1, String median, String q3, String max) {
-    return '$label: 최소 $min, 1사분위 $q1, 중앙값 $median, 3사분위 $q3, 최대 $max';
-  }
+  String get viewChartBoxSemantics => '{label}: 최소 {min}, 1사분위 {q1}, 중앙값 {median}, 3사분위 {q3}, 최대 {max}';
 
   @override
-  String viewChartMedianOf(String label, String value) {
-    return '$label 중앙값 $value';
-  }
+  String get viewChartMedianOf => '{label} 중앙값 {value}';
 
   @override
   String get viewChartOpen => '시가';
@@ -33257,56 +31289,34 @@ class L10nKo extends L10n {
   String get viewChartChange => '등락';
 
   @override
-  String viewChartCandleSemantics(
-    int count,
-    String from,
-    String to,
-    String high,
-    String low,
-    String close,
-    String change,
-  ) {
-    return '캔들 $count개, $from~$to: 고가 $high, 저가 $low, 마지막 종가 $close, 등락 $change';
-  }
+  String get viewChartCandleSemantics => '캔들 {count}개, {from}~{to}: 고가 {high}, 저가 {low}, 마지막 종가 {close}, 등락 {change}';
 
   @override
-  String viewChartSummaryCandles(int count, String close, String change) {
-    return '캔들 $count개, 마지막 종가 $close ($change)';
-  }
+  String get viewChartSummaryCandles => '캔들 {count}개, 마지막 종가 {close} ({change})';
 
   @override
   String get viewChartExpectedTasks => '각 항목에 name, start와 함께 end 또는 days가 포함된 작업 배열이어야 해요';
 
   @override
-  String viewChartBadTasks(int count) {
-    return '읽을 수 있는 start 날짜(예: 2026-12-01)가 없는 항목 $count개를 건너뛰었어요';
-  }
+  String get viewChartBadTasks => '읽을 수 있는 start 날짜(예: 2026-12-01)가 없는 항목 {count}개를 건너뛰었어요';
 
   @override
-  String viewChartTaskSwapped(int count) {
-    return 'end가 start보다 이른 항목 $count개의 시작과 종료를 맞바꿨어요';
-  }
+  String get viewChartTaskSwapped => 'end가 start보다 이른 항목 {count}개의 시작과 종료를 맞바꿨어요';
 
   @override
   String get viewChartBadDate => '2026-12-01 같은 날짜 형식이어야 해요';
 
   @override
-  String viewChartItemLimit(int count, int limit) {
-    return '항목 $count개로 상한($limit개)을 초과했어요';
-  }
+  String get viewChartItemLimit => '항목 {count}개로 상한({limit}개)을 초과했어요';
 
   @override
-  String viewChartFirstItems(int limit) {
-    return '앞 $limit개 항목만 표시해요';
-  }
+  String get viewChartFirstItems => '앞 {limit}개 항목만 표시해요';
 
   @override
   String get viewChartExpectedStages => '각 항목에 label과 value가 포함된 단계 배열이어야 해요';
 
   @override
-  String viewChartNegativeStages(int count) {
-    return '0보다 작은 단계 $count개는 0으로 표시해요';
-  }
+  String get viewChartNegativeStages => '0보다 작은 단계 {count}개는 0으로 표시해요';
 
   @override
   String get viewChartExpectedSteps => '각 항목에 label과 value가 포함된 단계 배열이어야 하며, 합계 항목은 total: true로 표시해요';
@@ -33315,37 +31325,25 @@ class L10nKo extends L10n {
   String get viewChartExpectedBoxes => '각 항목에 values 또는 min, q1, median, q3, max가 포함된 박스 배열이어야 해요';
 
   @override
-  String viewChartBadBoxes(int count) {
-    return '숫자를 읽을 수 없는 박스 $count개를 건너뛰었어요';
-  }
+  String get viewChartBadBoxes => '숫자를 읽을 수 없는 박스 {count}개를 건너뛰었어요';
 
   @override
-  String viewChartBoxOrder(int count) {
-    return '다섯 수치가 오름차순이 아닌 박스 $count개를 정렬했어요';
-  }
+  String get viewChartBoxOrder => '다섯 수치가 오름차순이 아닌 박스 {count}개를 정렬했어요';
 
   @override
-  String viewChartBoxValueLimit(int limit) {
-    return '박스당 최대 $limit개의 값만 읽어요';
-  }
+  String get viewChartBoxValueLimit => '박스당 최대 {limit}개의 값만 읽어요';
 
   @override
   String get viewChartExpectedCandles => '각 항목에 t, o, h, l, c가 포함된 캔들 배열이어야 해요';
 
   @override
-  String viewChartBadCandles(int count) {
-    return '유효한 시가·고가·저가·종가가 없는 캔들 $count개를 건너뛰었어요';
-  }
+  String get viewChartBadCandles => '유효한 시가·고가·저가·종가가 없는 캔들 {count}개를 건너뛰었어요';
 
   @override
-  String viewChartCandleRange(int count) {
-    return '고가/저가가 시가·종가를 감싸지 못한 캔들 $count개의 범위를 넓혔어요';
-  }
+  String get viewChartCandleRange => '고가/저가가 시가·종가를 감싸지 못한 캔들 {count}개의 범위를 넓혔어요';
 
   @override
-  String viewChartLastCandles(int limit) {
-    return '최근 $limit개만 표시해요';
-  }
+  String get viewChartLastCandles => '최근 {limit}개만 표시해요';
 
   @override
   String get viewChartOutliersName => '이상치';
@@ -33360,9 +31358,7 @@ class L10nKo extends L10n {
   String get viewChartWhiskers => '수염 범위';
 
   @override
-  String viewChartLongTasks(int count, int years) {
-    return '$years년을 넘는 작업 $count개는 $years년 길이로 표시해요';
-  }
+  String get viewChartLongTasks => '{years}년을 넘는 작업 {count}개는 {years}년 길이로 표시해요';
 
   @override
   String get viewFullOpen => '전체 화면으로 보기';
@@ -33724,19 +31720,13 @@ class L10nKo extends L10n {
   String get voiceModelFailed => '다운로드 실패';
 
   @override
-  String voiceModelBytes(String done, String total) {
-    return '$done / $total';
-  }
+  String get voiceModelBytes => '{done} / {total}';
 
   @override
-  String voiceModelReadyNote(String size) {
-    return '$size 사용 중, 오프라인에서도 사용할 수 있어요';
-  }
+  String get voiceModelReadyNote => '{size} 사용 중, 오프라인에서도 사용할 수 있어요';
 
   @override
-  String voiceModelAbsentNote(String size) {
-    return '다운로드 약 $size';
-  }
+  String get voiceModelAbsentNote => '다운로드 약 {size}';
 
   @override
   String get voiceModelWaitingNote => '엔진이 시작되면 다운로드가 시작돼요';
@@ -33757,9 +31747,7 @@ class L10nKo extends L10n {
   String get voiceModelFailIntegrity => '파일 무결성 검증을 통과하지 못했어요';
 
   @override
-  String voiceModelFailStorage(String size) {
-    return '저장 공간이 부족해요(약 $size 추가 필요)';
-  }
+  String get voiceModelFailStorage => '저장 공간이 부족해요(약 {size} 추가 필요)';
 
   @override
   String get voiceModelFailEngine => '엔진이 응답하지 않아요';
@@ -33780,9 +31768,7 @@ class L10nKo extends L10n {
   String get voiceModelMeteredTitle => '모바일 데이터로 다운로드할까요?';
 
   @override
-  String voiceModelMeteredBody(String size) {
-    return '음성 모델 크기: 약 $size. 모바일 데이터가 사용돼요.';
-  }
+  String get voiceModelMeteredBody => '음성 모델 크기: 약 {size}. 모바일 데이터가 사용돼요.';
 
   @override
   String get voiceModelDeleteTitle => '음성 모델을 삭제할까요?';
@@ -33797,27 +31783,19 @@ class L10nKo extends L10n {
   String get voiceModelDeleteStopping => '다운로드 중지 처리 중이에요. 잠시 후 삭제해 주세요';
 
   @override
-  String voiceModelStartedToast(String size) {
-    return '음성 모델 다운로드 시작 · 약 $size';
-  }
+  String get voiceModelStartedToast => '음성 모델 다운로드 시작 · 약 {size}';
 
   @override
-  String voiceModelResumedToast(String size) {
-    return '음성 모델 이어서 다운로드 · 남은 용량 약 $size';
-  }
+  String get voiceModelResumedToast => '음성 모델 이어서 다운로드 · 남은 용량 약 {size}';
 
   @override
   String get voiceModelReadyToast => '음성 입력 준비 완료';
 
   @override
-  String voiceModelFailedToast(String reason) {
-    return '음성 모델 다운로드 실패: $reason';
-  }
+  String get voiceModelFailedToast => '음성 모델 다운로드 실패: {reason}';
 
   @override
-  String voiceModelNoticeDownloading(int percent) {
-    return '음성 모델 다운로드 중 $percent%';
-  }
+  String get voiceModelNoticeDownloading => '음성 모델 다운로드 중 {percent}%';
 
   @override
   String get voiceModelNoticePreparing => '음성 모델 검증 중';
@@ -34141,9 +32119,7 @@ class L10nKo extends L10n {
   String get webTargetPageFailed => '이 페이지를 바로 열지 못해 KH Go Web 홈 화면에 머물렀어요';
 
   @override
-  String webConnectHostFirst(String name) {
-    return '아직 \'$name\'에 연결되지 않았어요. 연결한 뒤 KH Go Web을 열어 주세요';
-  }
+  String get webConnectHostFirst => '아직 \'{name}\'에 연결되지 않았어요. 연결한 뒤 KH Go Web을 열어 주세요';
 
   @override
   String get webTargetTabMissing => '이 탭을 찾지 못했어요. 관련 플러그인이 꺼져 있을 수 있어요';
