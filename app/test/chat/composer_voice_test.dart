@@ -228,7 +228,7 @@ void main() {
     final rig = _Rig();
     await rig.pump(tester);
     expect(_mic, findsOneWidget);
-    expect(find.bySemanticsLabel('语音输入'), findsOneWidget);
+    expect(find.bySemanticsLabel('Voice input'), findsOneWidget);
     rig.input.value = const TextEditingValue(text: '今天见', selection: TextSelection.collapsed(offset: 2));
     await _settle(tester);
     expect(_mic, findsNothing);
@@ -325,7 +325,7 @@ void main() {
     expect(_cancel, findsOneWidget);
     expect(_stop, findsOneWidget);
     expect(find.byType(VoiceWaveform), findsOneWidget);
-    expect(find.text('正在聆听…'), findsOneWidget);
+    expect(find.text('Listening…'), findsOneWidget);
     expect(find.byIcon(AppIcons.add), findsNothing);
 
     rig.bridge.emit(const VoiceLevel(0.8));
@@ -356,7 +356,7 @@ void main() {
     await tester.pump();
     expect(rig.bridge.calls.last, 'stop');
     expect(rig.voice.phase, VoicePhase.transcribing);
-    expect(find.text('明天'), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
     rig.bridge.emit(const VoiceFinal('明天下午三点'));
     rig.bridge.emit(const VoiceEnd());
     await _settle(tester);
@@ -385,7 +385,7 @@ void main() {
     await _settle(tester);
     rig.bridge.emit(const VoiceError(7));
     await _settle(tester);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
     expect(rig.input.text, '');
     expect(rig.voice.phase, VoicePhase.idle);
   });
@@ -395,7 +395,7 @@ void main() {
     await rig.pump(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('需要麦克风权限才能语音输入'), findsOneWidget);
+    expect(find.text('Voice input needs microphone access'), findsOneWidget);
     expect(rig.bridge.calls, ['permission']);
     expect(rig.voice.phase, VoicePhase.idle);
 
@@ -404,8 +404,8 @@ void main() {
     await _settle(tester);
     await tester.tap(_mic);
     await _settle(tester);
-    expect(find.text('麦克风权限已关闭'), findsOneWidget);
-    await tester.tap(find.text('去设置'));
+    expect(find.text('Microphone access is off'), findsOneWidget);
+    await tester.tap(find.text('Open settings'));
     await tester.pump();
     expect(rig.bridge.calls.last, 'settings');
   });
@@ -475,7 +475,7 @@ void main() {
     await tester.tap(_stop);
     await _settle(tester);
     expect(carrier.argsOf('speech/transcribe'), isEmpty);
-    expect(find.text('没有听清，再说一次'), findsOneWidget);
+    expect(find.text('Didn’t catch that. Try again.'), findsOneWidget);
   });
 
   testWidgets('Latin words get a space at the seam, CJK does not', (tester) async {

@@ -138,8 +138,8 @@ Future<void> pumpShareCard(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: buildLightTheme(accent: accent),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),

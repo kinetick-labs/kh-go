@@ -49,8 +49,8 @@ Future<void> _chat(WidgetTester tester, String narration, {Map<String, Object> p
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -592,8 +592,8 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernSettingsPage(),
         ),

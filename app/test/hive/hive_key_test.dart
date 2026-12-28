@@ -81,8 +81,8 @@ void main() {
         overrides: overrides(session: session),
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const Scaffold(body: Center(child: HeaderHiveKey(style: null, gap: 8))),
         ),
@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('from any conversation it opens the hive', (tester) async {
     await pump(tester);
-    await tester.tap(find.byTooltip('蜂巢'));
+    await tester.tap(find.byTooltip('Hive'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
     expect(find.byType(HivePage), findsOneWidget);
@@ -101,7 +101,7 @@ void main() {
 
   testWidgets('from a room member\'s conversation it leads back to that room', (tester) async {
     await pump(tester, session: member.session!.substring(member.session!.indexOf('/') + 1));
-    expect(find.byTooltip('蜂巢'), findsNothing);
+    expect(find.byTooltip('Hive'), findsNothing);
     await tester.tap(find.byType(HeaderHiveKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 900));
@@ -119,8 +119,8 @@ void main() {
           overrides: overrides(seen: seen),
           child: MaterialApp(
             theme: testTheme(Brightness.light),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: Scaffold(
               body: Builder(
@@ -139,10 +139,10 @@ void main() {
     }
 
     await sheet(seen: false);
-    expect(find.text('看 Agent 们在哪、在做什么，拉几个一起做事'), findsOneWidget);
+    expect(find.text('See where your agents are and what they do, and put some to work together'), findsOneWidget);
 
     await sheet(seen: true);
-    expect(find.text('看 Agent 们在哪、在做什么，拉几个一起做事'), findsNothing, reason: 'it says what goes on');
+    expect(find.text('See where your agents are and what they do, and put some to work together'), findsNothing, reason: 'it says what goes on');
     await tester.tap(find.byKey(const ValueKey('hive-entry-tile')));
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 800));

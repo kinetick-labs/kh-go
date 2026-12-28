@@ -199,20 +199,20 @@ void main() {
 
     await tester.tap(find.text('译成英文'));
     await pumpFrames(tester);
-    expect(find.text('「快捷指令」要读取剪贴板'), findsOneWidget);
-    await tester.tap(find.text('取消'));
+    expect(find.text('快捷指令 wants to read your clipboard'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await pumpFrames(tester);
     expect(bridge.invocations, isEmpty);
 
     await tester.tap(find.text('译成英文'));
     await pumpFrames(tester);
-    await tester.tap(find.text('允许'));
+    await tester.tap(find.text('Allow'));
     await pumpFrames(tester);
     expect(bridge.invocations.single.clipboard, '你好世界');
 
     await tester.tap(find.text('译成英文'));
     await pumpFrames(tester);
-    expect(find.text('「快捷指令」要读取剪贴板'), findsNothing, reason: 'asked once');
+    expect(find.text('快捷指令 wants to read your clipboard'), findsNothing, reason: 'asked once');
     expect(bridge.invocations, hasLength(2));
   });
 
@@ -233,8 +233,8 @@ void main() {
     Future<void> tapAndAllow(WidgetTester tester) async {
       await tester.tap(find.text('译成英文'));
       await pumpFrames(tester);
-      if (find.text('允许').evaluate().isNotEmpty) {
-        await tester.tap(find.text('允许'));
+      if (find.text('Allow').evaluate().isNotEmpty) {
+        await tester.tap(find.text('Allow'));
         await pumpFrames(tester);
       }
     }
@@ -244,9 +244,9 @@ void main() {
       final bridge = await allowed(tester);
       await tester.tap(find.text('译成英文'));
       await pumpFrames(tester);
-      expect(find.text('「快捷指令」要读取剪贴板'), findsOneWidget);
+      expect(find.text('快捷指令 wants to read your clipboard'), findsOneWidget);
       expect(paste.reads, isEmpty, reason: 'nothing read before 允许');
-      await tester.tap(find.text('允许'));
+      await tester.tap(find.text('Allow'));
       await pumpFrames(tester);
       expect(paste.reads, hasLength(1));
       expect(paste.flutterReads, 0);
@@ -271,7 +271,7 @@ void main() {
       final bridge = await allowed(tester);
       await tapAndAllow(tester);
       expect(bridge.invocations, isEmpty);
-      expect(find.text('读不到剪贴板，请重试或手动输入'), findsOneWidget);
+      expect(find.text('Couldn’t read clipboard. Retry or type it in.'), findsOneWidget);
     });
 
     testWidgets('an empty clipboard goes on without one, as on Android; the toast has said it', (tester) async {
@@ -340,7 +340,7 @@ void main() {
     expect(bridge.socket.sent.last, {'t': 'cancel', 'pending': 'p2'});
     bridge.socket.push({'t': 'void', 'pending': 'p2', 'reason': 'cancelled'});
     await pumpFrames(tester, 3);
-    expect(find.text('没完成'), findsNothing);
+    expect(find.text('Didn\'t finish'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     // 3. Void (timed out on the host): one short note.
@@ -348,7 +348,7 @@ void main() {
     await pumpFrames(tester, 3);
     bridge.socket.push({'t': 'void', 'pending': 'p3', 'reason': 'timeout'});
     await pumpFrames(tester, 3);
-    expect(find.text('没完成'), findsOneWidget);
+    expect(find.text('Didn\'t finish'), findsOneWidget);
     expect(composer.inserted, ['Hello']);
     await tester.pump(const Duration(seconds: 3));
   });
@@ -501,7 +501,7 @@ void main() {
     expect(find.text('本对话 ¥0.42'), findsOneWidget);
     await tester.pump(StripMetrics.turn);
     await pumpFrames(tester, 4);
-    expect(find.text('余额 ¥12.00'), findsOneWidget);
+    expect(find.text('Balance ¥12.00'), findsOneWidget);
     expect(find.text('本对话 ¥0.42'), findsNothing);
     expect(find.byType(ComposerStrip), findsOneWidget, reason: 'one line at a time');
   });

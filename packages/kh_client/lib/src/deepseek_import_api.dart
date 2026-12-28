@@ -145,8 +145,9 @@ DshConnection _http(DshClient client) => switch (client.carrier) {
 
 Map<String, Object?> _clientMetadata() {
   // This is the calling client release, not the engine release. App builds
-  // can supply their existing DSH_APP_VERSION; the fallback is this SDK's pubspec.
-  const version = String.fromEnvironment('DSH_APP_VERSION', defaultValue: '0.1.0');
+  // can supply their existing DSH_APP_VERSION or KH_APP_VERSION; the fallback is this SDK's pubspec.
+  const version = String.fromEnvironment('KH_APP_VERSION',
+      defaultValue: String.fromEnvironment('DSH_APP_VERSION', defaultValue: '0.1.0'));
   final locale = Platform.localeName.split('.').first.split('@').first.replaceAll('_', '-');
   String headerText(String value) {
     final printable = value.replaceAll(RegExp(r'[^\x20-\x7e]'), '');

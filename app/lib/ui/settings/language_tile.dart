@@ -20,7 +20,6 @@ class LanguageSettingsTile extends ConsumerWidget {
 
   static String labelFor(L10n l10n, AppLanguage language) => switch (language) {
     AppLanguage.system => l10n.localeSystem,
-    AppLanguage.zh => l10n.localeZh,
     AppLanguage.en => l10n.localeEn,
     AppLanguage.ja => l10n.localeJa,
     AppLanguage.ru => l10n.localeRu,

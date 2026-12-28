@@ -78,7 +78,7 @@ void main() {
 
   goldenBoth(
     'share_plugin',
-    () => SheetHost(open: (c) => showSharePluginSheet(c, plugin: notesPlugin, card: notesEntry)),
+    () => SheetHost(open: (c) => showSharePluginSheet(c, plugin: notesPlugin)),
     overrides: () => shareOverrides(net: sampleNet(), out: RecordingShareOut(cache)),
     before: _open,
   );

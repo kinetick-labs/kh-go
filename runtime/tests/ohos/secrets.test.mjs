@@ -60,11 +60,11 @@ test('two live instances serialize read-modify-write without dropping concurrent
 
 test('corrupt version or GCM tag makes all four operations fail without replacing existing ciphertext', async t => {
   const f = await secretsFixture(t);
-  await f.request('write', { key: 'hosted_links', value: '[{"secret":"old-data"}]' });
+  await f.request('write', { key: 'saved_items', value: '[{"secret":"old-data"}]' });
   const original = await fs.readFile(f.vaultPath);
   for (const index of [4, original.length - 1]) {
     const corrupt = Buffer.from(original); corrupt[index] ^= 1; await fs.writeFile(f.vaultPath, corrupt);
-    for (const [method, args] of [['read', { key: 'hosted_links' }], ['readAll', {}], ['write', { key: 'hosted_links', value: '[]' }], ['delete', { key: 'hosted_links' }]]) {
+    for (const [method, args] of [['read', { key: 'saved_items' }], ['readAll', {}], ['write', { key: 'saved_items', value: '[]' }], ['delete', { key: 'saved_items' }]]) {
       const result = await f.request(method, args);
       assert.equal(result.error, 'secrets_unreadable');
       assert.deepEqual(await fs.readFile(f.vaultPath), corrupt);
@@ -75,9 +75,9 @@ test('corrupt version or GCM tag makes all four operations fail without replacin
 
 test('missing HUKS key with existing ciphertext is not first use, including subsequent UI-style empty save', async t => {
   const f = await secretsFixture(t);
-  await f.request('write', { key: 'hosted_links', value: '[{"secret":"saved"}]' });
+  await f.request('write', { key: 'saved_items', value: '[{"secret":"saved"}]' });
   const before = await fs.readFile(f.vaultPath); f.keys.clear();
-  for (const [method, args] of [['read', { key: 'hosted_links' }], ['readAll', {}], ['write', { key: 'hosted_links', value: '[]' }], ['delete', { key: 'hosted_links' }]]) {
+  for (const [method, args] of [['read', { key: 'saved_items' }], ['readAll', {}], ['write', { key: 'saved_items', value: '[]' }], ['delete', { key: 'saved_items' }]]) {
     assert.equal((await f.request(method, args)).error, 'secrets_key_missing');
     assert.deepEqual(await fs.readFile(f.vaultPath), before);
   }

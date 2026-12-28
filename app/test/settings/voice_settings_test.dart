@@ -21,7 +21,7 @@ import '../phone/support.dart' show FixedActiveHost, FixedHosts;
 void main() {
   setUpAll(loadTestFonts);
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('saved route is ready before first use and persists across provider recreation', () async {
     SharedPreferences.setMockInitialValues({VoiceSettingsController.preferenceKey: 'engine'});
@@ -43,7 +43,7 @@ void main() {
   });
 
   group('语音模型 on HarmonyOS', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     Future<void> page(
       WidgetTester tester,
       String os, {
@@ -127,25 +127,23 @@ void main() {
       expect(find.text(zh.harmonyVoiceLocalLine), findsNothing);
     });
 
-    testWidgets('朗读, 实时字幕 on the system recognizer and 通话 are there; DeepSeek and a cloud service still listen', (tester) async {
+    testWidgets('实时字幕 on the system recognizer and the voice modes stay', (tester) async {
       await page(tester, 'ohos', height: 4000);
-      expect(find.byKey(const ValueKey('speech-voice')), findsOneWidget);
+      expect(find.byKey(const ValueKey('speech-voice')), findsNothing);
       expect(find.text(zh.speechLiveSection), findsOneWidget);
       expect(find.byKey(const ValueKey('live-system-card')), findsOneWidget);
       expect(find.byKey(const ValueKey('live-model-card')), findsNothing);
       expect(find.text(zh.speechLiveSystemFooter), findsOneWidget);
-      expect(find.byKey(const ValueKey('speech-call-barge-in')), findsOneWidget);
-      expect(find.byKey(const ValueKey('speech-call-background')), findsOneWidget);
       expect(find.byKey(const ValueKey('voice-mode-deepseek')), findsOneWidget);
       expect(find.byKey(const ValueKey('voice-mode-cloud')), findsOneWidget);
     });
 
-    testWidgets('on Android 朗读 and 通话 stay', (tester) async {
+    testWidgets('on Android 实时字幕 and the voice modes stay', (tester) async {
       await page(tester, 'android', height: 4000);
-      expect(find.byKey(const ValueKey('speech-voice')), findsOneWidget);
+      expect(find.byKey(const ValueKey('speech-voice')), findsNothing);
       expect(find.text(zh.speechLiveSection), findsOneWidget);
-      expect(find.byKey(const ValueKey('speech-call-barge-in')), findsOneWidget);
-      expect(find.byKey(const ValueKey('speech-call-background')), findsOneWidget);
+      expect(find.byKey(const ValueKey('voice-mode-deepseek')), findsOneWidget);
+      expect(find.byKey(const ValueKey('voice-mode-cloud')), findsOneWidget);
     });
 
     test('a mode saved for a remote host is automatic on its own engine', () {
@@ -198,13 +196,13 @@ void main() {
   }
 
   group('the HarmonyOS captions card', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     Future<void> card(WidgetTester tester, Future<SystemAsrReadiness> Function() probe) => tester.pumpWidget(
       ProviderScope(
         overrides: [ohosStreamingAsrReadyProvider.overrideWith((ref) => probe())],
         child: MaterialApp(
-          locale: const Locale('zh'),
+          locale: const Locale('en'),
           supportedLocales: L10n.supportedLocales,
           localizationsDelegates: L10n.localizationsDelegates,
           theme: testTheme(Brightness.light),

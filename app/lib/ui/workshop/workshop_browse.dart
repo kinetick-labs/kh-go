@@ -19,7 +19,6 @@ import '../common/fade_in.dart';
 import '../common/list_page_row.dart';
 import '../common/pressable.dart';
 import '../common/search_capsule.dart';
-import '../plugins/engagement_widgets.dart';
 import '../theme/app_icons.dart';
 import 'workshop_item_sheet.dart';
 import 'workshop_text.dart';
@@ -146,10 +145,6 @@ class _WorkshopBrowseSliverState extends ConsumerState<WorkshopBrowseSliver> {
                       ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 16),
-                  child: MarketSortBar(selected: state.sort, onSelected: controller.setSort),
                 ),
               ],
             ),

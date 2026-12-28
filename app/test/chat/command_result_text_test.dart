@@ -79,7 +79,7 @@ void main() {
       final result = copy('goal', raw)!;
       expect(result.split('\n'), hasLength(3));
       expect(result, contains('第一行 第二行'));
-      expect(result, endsWith('第 2/10 轮'));
+      expect(result, endsWith('Round 2/10'));
       expect(copy('goal', '$raw\nextra'), isNull);
     }
   });

@@ -834,7 +834,7 @@ void main() {
       );
       await tester.pump();
       final valueColor = Theme.of(tester.element(find.text('Choose one'))).colorScheme.onSurface;
-      for (final text in ['Choose one', '选择']) {
+      for (final text in ['Choose one', 'Choose']) {
         final placeholder = find.text(text);
         expect(placeholder, findsOneWidget, reason: text);
         final color = _textColor(tester, text);
@@ -1039,7 +1039,7 @@ void main() {
           await tester.tap(copy);
           await tester.pump();
           expect(copied.single, contains('console.log(total);'));
-          expect(data().label, '已复制');
+          expect(data().label, 'Copied');
           expect(tester.takeException(), isNull);
           handle.dispose();
         });

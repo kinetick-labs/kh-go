@@ -27,7 +27,7 @@ class BuildNumberTest(unittest.TestCase):
         pubspec = (ROOT / "app" / "pubspec.yaml").read_text(encoding="utf-8")
         app_info = (ROOT / "app" / "lib" / "state" / "app_info.dart").read_text(encoding="utf-8")
         version = re.search(r"^version:\s*(\S+)", pubspec, re.MULTILINE)
-        fallback = re.search(r"String\.fromEnvironment\('DSH_APP_VERSION', defaultValue: '([^']+)'\)", app_info)
+        fallback = re.search(r"String\.fromEnvironment\('KH_APP_VERSION', defaultValue: '([^']+)'\)", app_info)
         self.assertIsNotNone(version)
         self.assertIsNotNone(fallback)
         self.assertEqual(fallback.group(1), version.group(1))
@@ -125,14 +125,14 @@ class BuildApkDryRunTest(unittest.TestCase):
         self.assertIn("--flavor arm64 --target-platform android-arm64", commands[0])
         self.assertIn("--flavor x64 --target-platform android-x64", commands[1])
         for c in commands:
-            self.assertRegex(c, rf"--build-name (\S+) --build-number {code} --dart-define=DSH_APP_VERSION=\1\+{code}")
+            self.assertRegex(c, rf"--build-name (\S+) --build-number {code} --dart-define=KH_APP_VERSION=\1\+{code}")
         self.assertIn("gradlew --stop", out)
 
     def test_options(self):
         out = self.run_script("--debug", "-f", "x64", "-t", "lib/dev/runtime_probe_main.dart", "-n", "10251234",
                               "--build-name", "0.9.0", "--keep-daemon").stdout
         self.assertIn("flutter build apk --debug --flavor x64 --target-platform android-x64 --build-name 0.9.0 "
-                      "--build-number 10251234 --dart-define=DSH_APP_VERSION=0.9.0+10251234 "
+                      "--build-number 10251234 --dart-define=KH_APP_VERSION=0.9.0+10251234 "
                       "-t lib/dev/runtime_probe_main.dart", out)
         self.assertNotIn("gradlew --stop", out)
 
@@ -148,7 +148,7 @@ class BuildDesktopVersionTest(unittest.TestCase):
     def test_script_defines_app_version_with_utc8_build_minute(self):
         script = DESKTOP_SCRIPT.read_text(encoding="utf-8")
         self.assertIn("FromHours(8)", script)
-        self.assertIn("--dart-define=DSH_APP_VERSION=$appVersion", script)
+        self.assertIn("--dart-define=KH_APP_VERSION=$appVersion", script)
         self.assertIn("'--build-name', $version", script)
         self.assertIn("'--build-number', \"$code\"", script)
 
@@ -165,7 +165,7 @@ class BuildDesktopVersionTest(unittest.TestCase):
         result = self.run_desktop()
         self.assertEqual(result.returncode, 0, result.stderr)
         match = re.search(
-            r"flutter build windows --release --no-pub --build-name (\S+) --build-number (\d+) --dart-define=DSH_APP_VERSION=\1\+\2",
+            r"flutter build windows --release --no-pub --build-name (\S+) --build-number (\d+) --dart-define=KH_APP_VERSION=\1\+\2",
             result.stdout,
         )
         self.assertIsNotNone(match, result.stdout)
@@ -178,7 +178,7 @@ class BuildDesktopVersionTest(unittest.TestCase):
         self.assertEqual(ok.returncode, 0, ok.stderr)
         self.assertIn(
             "flutter build windows --release --no-pub --build-name 2.1.1 --build-number 12190550 "
-            "--dart-define=DSH_APP_VERSION=2.1.1+12190550 -t integration_test/desktop_real.dart",
+            "--dart-define=KH_APP_VERSION=2.1.1+12190550 -t integration_test/desktop_real.dart",
             ok.stdout,
         )
         for bad in [("-BuildNumber", "0"), ("-BuildNumber", "1"), ("-BuildNumber", "abc"),

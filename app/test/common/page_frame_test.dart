@@ -18,7 +18,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.getSemantics(find.text('设置').first), isSemantics(label: '设置', isHeader: true, namesRoute: true));
+    expect(tester.getSemantics(find.text('Settings').first), isSemantics(label: 'Settings', isHeader: true, namesRoute: true));
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
     expect(find.byType(BackdropVeil), findsOneWidget);

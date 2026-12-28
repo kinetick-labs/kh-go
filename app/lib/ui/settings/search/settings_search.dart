@@ -125,8 +125,8 @@ const searchLimit = 20;
 
 /// The results for [query]: settings ([spots], pages and rows) and
 /// 全部功能's cards ([features]), scored by how they matched plus how often
-/// people come for them, best first, [searchLimit] at most. Matches in [zh]
-/// and [en] alike. Without [androidFeatures], nothing that is Android's own
+/// people come for them, best first, [searchLimit] at most. Matches in
+/// [active] and [en] alike. Without [androidFeatures], nothing that is Android's own
 /// ([SettingsIndex.androidOnly]), nor a word for what is only there
 /// ([SettingSpot.ohosKeywords]); with them, nothing that is HarmonyOS's own.
 /// On [ios], Android's own that it has too stays ([SettingSpot.iosToo]) and
@@ -136,7 +136,6 @@ List<SearchHit> searchSettings(
   required Iterable<SettingSpot> spots,
   required List<FeatureSection> features,
   L10n? active,
-  required L10n zh,
   required L10n en,
   bool androidFeatures = true,
   bool ios = false,
@@ -147,7 +146,6 @@ List<SearchHit> searchSettings(
     spots: spots,
     features: features,
     active: active,
-    zh: zh,
     en: en,
     androidFeatures: androidFeatures,
     ios: ios,
@@ -195,7 +193,6 @@ class SettingsSearchIndex {
     required Iterable<SettingSpot> spots,
     required List<FeatureSection> features,
     L10n? active,
-    required L10n zh,
     required L10n en,
     bool androidFeatures = true,
     bool ios = false,
@@ -203,8 +200,7 @@ class SettingsSearchIndex {
   }) {
     final harmony = !desktop && !androidFeatures && !ios;
     final catalogs = <L10n>[
-      if (active != null && active.localeName != zh.localeName && active.localeName != en.localeName) active,
-      zh,
+      if (active != null && active.localeName != en.localeName) active,
       en,
     ];
     for (final spot in spots) {

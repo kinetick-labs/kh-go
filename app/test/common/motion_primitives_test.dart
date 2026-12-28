@@ -415,7 +415,7 @@ void main() {
     testWidgets('returns plain Text when inactive or gated off', (tester) async {
       await tester.pumpWidget(_harness(textShimmer: false, child: const TextShimmer('正在思考', active: true)));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('正在思考'), findsOneWidget);
+      expect(find.text('Thinking'), findsOneWidget);
       expect(find.byType(ShaderMask), findsNothing);
 
       await tester.pumpWidget(_harness(textShimmer: true, child: const TextShimmer('已完成', active: false)));
@@ -491,14 +491,14 @@ void main() {
     testWidgets('degrades to FluidTextSwap when disabled', (tester) async {
       await tester.pumpWidget(_harness(textScramble: false, child: const TextScramble('新对话')));
       expect(find.byType(FluidTextSwap), findsOneWidget);
-      expect(find.text('新对话'), findsOneWidget);
+      expect(find.text('New chat'), findsOneWidget);
     });
 
     testWidgets('locks bounding box size with zero jitter and settles cleanly when enabled', (tester) async {
       await tester.pumpWidget(
-        _harness(textScramble: true, child: const TextScramble('新对话', key: ValueKey('scramble'))),
+        _harness(textScramble: true, child: const TextScramble('New chat', key: ValueKey('scramble'))),
       );
-      expect(find.text('新对话'), findsOneWidget);
+      expect(find.text('New chat'), findsOneWidget);
 
       // Switch to new title -> scramble runs with locked final box size.
       await tester.pumpWidget(
@@ -616,12 +616,12 @@ void main() {
 
       await tester.pumpWidget(buildSelection(false));
       expect(find.byType(DynamicToolbar), findsNothing);
-      expect(find.text('复制'), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
 
       await tester.pumpWidget(buildSelection(true));
       expect(find.byType(DynamicToolbar), findsOneWidget);
       await tester.pumpAndSettle();
-      expect(find.text('复制'), findsOneWidget);
+      expect(find.text('Copy'), findsOneWidget);
     });
   });
 }

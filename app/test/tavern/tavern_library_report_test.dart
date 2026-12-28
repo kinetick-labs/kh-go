@@ -37,8 +37,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -51,7 +51,7 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
 Future<void> _report(WidgetTester tester, String row) async {
   await tester.tap(find.byKey(ValueKey(row)));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('导入体检'));
+  await tester.tap(find.text('Import check'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernImportReportPage), findsOneWidget);
 }

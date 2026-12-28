@@ -23,8 +23,8 @@ Widget _app(Widget home, {PreviewTavern? tavern}) => ProviderScope(
   overrides: [if (tavern != null) tavernProvider.overrideWith((ref) => tavern)],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -397,7 +397,7 @@ void main() {
     );
     await tester.ensureVisible(find.byKey(const ValueKey('tavern-text-speed')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-text-speed')), matching: find.text('快')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-text-speed')), matching: find.text('Fast')));
     await tester.pumpAndSettle();
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(TavernSettingsController.textSpeedKey), 'fast');

@@ -18,7 +18,7 @@ class _Language extends AppLanguageController {
 
 void main() {
   for (final brightness in Brightness.values) {
-    for (final language in [AppLanguage.zh, AppLanguage.en]) {
+    for (final language in [AppLanguage.en]) {
       testWidgets('performance ${brightness.name} ${language.name}', (tester) async {
         SharedPreferences.setMockInitialValues({'performance.mode': 'light'});
         tester.view.devicePixelRatio = 1;

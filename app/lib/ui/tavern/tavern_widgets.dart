@@ -18,7 +18,6 @@ import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../tavern/tavern_backgrounds.dart';
 import '../../tavern/tavern_card_sites.dart';
-import '../../tavern/tavern_live2d.dart';
 import '../../tavern/tavern_provider.dart';
 import '../../tavern/tavern_session_usage.dart';
 import '../common/app_dialog.dart';
@@ -121,7 +120,6 @@ Future<bool> deleteTavernCharacters(BuildContext context, WidgetRef ref, List<Ta
 Future<void> _deleteCharacters(WidgetRef ref, List<TavernCharacter> characters) async {
   Feel.thud();
   final tavern = ref.read(tavernProvider);
-  final live2d = ref.read(tavernLive2dRootProvider);
   final chats = <TavernChatSummary>[];
   for (final character in characters) {
     // Its chats go with it, and so do their pictures.
@@ -137,9 +135,6 @@ Future<void> _deleteCharacters(WidgetRef ref, List<TavernCharacter> characters) 
   }
   for (final chat in chats) {
     await forgetTavernBackground(chat.id);
-  }
-  for (final character in characters) {
-    await forgetTavernLive2d(live2d, character.id);
   }
 }
 

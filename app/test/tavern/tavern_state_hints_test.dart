@@ -99,8 +99,8 @@ Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -109,7 +109,7 @@ Future<void> _openState(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
   await tester.pumpAndSettle();
 }
 
@@ -223,7 +223,7 @@ void main() {
     expect(find.descendant(of: _row('此刻'), matching: find.text('傍晚 · 旅店')), findsOneWidget);
 
     // A hint the value does not fit is drawn plainly; a spoiler stays folded.
-    expect(find.descendant(of: _row('名字'), matching: find.text('阿岚')), findsOneWidget);
+    expect(find.descendant(of: _row('Name'), matching: find.text('阿岚')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-state-bar-/名字')), findsNothing);
     expect(find.text('她就是灯塔守'), findsNothing);
 

@@ -160,17 +160,17 @@ void main() {
         ..fail()
         ..finish();
       await injected(tester, 1);
-      expect(find.text('页面没有打开'), findsOneWidget);
+      expect(find.text('Couldn’t open the page'), findsOneWidget);
       expect(opens(), isEmpty, reason: 'not spent on the error page');
       expect(platform.controller.scripts.where((s) => s.contains('window.__dshAppOpen = function')), isEmpty);
 
-      await tester.tap(find.text('重试'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
       platform.controller
         ..start()
         ..finish();
       await injected(tester, 2);
-      expect(find.text('页面没有打开'), findsNothing);
+      expect(find.text('Couldn’t open the page'), findsNothing);
       expect(opens(), hasLength(1));
       expect(opens().single, contains('"pluginItem":["天气","@acme/dsh-weather"]'));
 

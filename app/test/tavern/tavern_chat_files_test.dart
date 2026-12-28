@@ -66,8 +66,8 @@ Future<List<List<TavernChatFile>>> _open(
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernCharacterPage(characterId: 'sample-innkeeper'),
       ),
@@ -101,7 +101,7 @@ void main() {
     expect(tavern.imported, [
       ['主线.jsonl'],
     ]);
-    expect(find.text('导入了 1 段对话'), findsOneWidget);
+    expect(find.text('Imported 1 chat'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-import-notices')), findsOneWidget);
     expect(find.textContaining('世界书「雨镇」在本机找不到'), findsOneWidget);
   });
@@ -112,7 +112,7 @@ void main() {
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text('只能导入 .jsonl 聊天记录'), findsOneWidget);
+    expect(find.text('Only .jsonl chat files can be imported'), findsOneWidget);
   });
 
   testWidgets('a file read failure is reported without importing chats', (tester) async {
@@ -126,7 +126,7 @@ void main() {
     await _importFromMore(tester);
 
     expect(tavern.imported, isEmpty);
-    expect(find.text("没能导入：FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
+    expect(find.text("Couldn't import: FileSystemException: read failed, path = 'unreadable.jsonl'"), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -154,7 +154,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.longPress(find.byKey(ValueKey('tavern-chat-$chat')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('导出聊天记录'));
+    await tester.tap(find.text('Export chat'));
     await tester.pumpAndSettle();
 
     expect(tavern.exported.single.$1, chat);

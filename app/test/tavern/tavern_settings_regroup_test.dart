@@ -33,8 +33,8 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernSettingsPage(),
       ),
@@ -52,12 +52,12 @@ Future<void> _reveal(WidgetTester tester, Key key) async {
 void main() {
   testWidgets('模型与连接 comes first, then 生成 with the default preset on top', (tester) async {
     await _open(tester);
-    expect(find.text('模型与连接'), findsOneWidget);
+    expect(find.text('Model & connection'), findsOneWidget);
     final connection = tester.getTopLeft(find.byKey(const ValueKey('tavern-connection'))).dy;
     final generation = tester.getTopLeft(find.byKey(const ValueKey('tavern-generation'))).dy;
     expect(connection, lessThan(generation));
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern 默认预设')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-default-preset')), matching: find.text('SillyTavern default')),
       findsOneWidget,
     );
   });
@@ -69,7 +69,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset')));
     await tester.pumpAndSettle();
-    expect(find.text('新对话用的预设'), findsOneWidget);
+    expect(find.text('The preset new chats use'), findsOneWidget);
     await tester.tap(find.byKey(ValueKey('tavern-default-preset-$id')));
     await tester.pumpAndSettle();
 
@@ -81,8 +81,8 @@ void main() {
     );
     expect(find.byKey(const ValueKey('tavern-max-context')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-temperature')), findsNothing);
-    expect(find.text('改「长篇小说」的参数'), findsOneWidget);
-    expect(find.textContaining('新对话默认用「长篇小说」'), findsOneWidget);
+    expect(find.text('Change 长篇小说\'s settings'), findsOneWidget);
+    expect(find.textContaining('新对话默认用 “长篇小说”'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-default-preset-edit')));
     await tester.pumpAndSettle();

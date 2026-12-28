@@ -50,7 +50,7 @@ void main() {
       expect(byId['tool-bash']!.condition, "process.platform === 'win32'");
       expect(byId['tool-bash']!.windowsOnly, isFalse);
       expect(byId['tool-pwsh']!.windowsOnly, isTrue);
-      expect(byId['planning']!.label, '计划模式');
+      expect(byId['planning']!.label, 'Plan mode');
       expect(byId['delegation']!.children, contains('@kinetick-labs/kh-tool-subagent'));
       expect(byId['skill-filesystem']!.kind, PresetRowKind.skill);
       expect(byId['tool-web']!.kind, PresetRowKind.tool);

@@ -87,7 +87,7 @@ const _covered = ['speech-to-text-sensevoice', 'home-covered', 'home-same', 'cli
 
 const _voice = ['speech-to-text', 'speech-to-text-sensevoice', 'api-speech-to-text'];
 
-final _zh = lookupL10n(AppLocale.zhCN);
+final _zh = lookupL10n(AppLocale.en);
 final _en = lookupL10n(AppLocale.en);
 
 void main() {
@@ -319,7 +319,7 @@ void main() {
       final state = _state(_bundles());
       for (final id in _r14Plugins) {
         final note = pluginConfigReadOnlyNote(state, id, l10n: _zh);
-        expect(note, _covered.contains(id) ? '由配置文件固定' : isNull, reason: id);
+        expect(note, _covered.contains(id) ? 'Fixed by config file' : isNull, reason: id);
         expect(state.entries[id]!.readOnly, _covered.contains(id), reason: id);
       }
       expect(pluginConfigReadOnlyNote(state, 'home-covered', l10n: _en), 'Set by configuration file');

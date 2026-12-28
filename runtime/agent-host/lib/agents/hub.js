@@ -125,8 +125,8 @@ const commandOf = command => ({ name: command.name, ...optional('description', c
 const imageOf = ref => ({ id: ref.id, width: ref.width, height: ref.height, ...optional('mediaType', ref.mediaType), ...optional('name', ref.name) });
 const commandsOf = async capabilities => (capabilities.commands === undefined ? [] : (await capabilities.commands.list().catch(() => [])).map(commandOf));
 
-/** DSH as its own command offers it (`dsh --profile acp`), for a host DSH does not run in. */
-const DSH_AGENT = { key: 'dsh', label: 'DSH', command: 'dsh', args: ['--profile', 'acp'], versionArgs: ['--version'], hint: 'Install KH: npm i -g @kinetick-labs/kh' };
+/** KH as its own command offers it (`kh --profile acp`), for a host KH does not run in. */
+const DSH_AGENT = { key: 'dsh', label: 'DSH', command: 'kh', args: ['--profile', 'acp'], versionArgs: ['--version'], hint: 'Install KH: npm i -g @kinetick-labs/kh' };
 
 /** Synchronous PATH/file existence check without spawning the CLI. */
 function commandExistsOnPath(command, env = process.env) {

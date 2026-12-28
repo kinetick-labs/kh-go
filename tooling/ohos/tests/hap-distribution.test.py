@@ -99,7 +99,7 @@ class DistributionTests(unittest.TestCase):
             inner = io.BytesIO()
             with zipfile.ZipFile(inner, 'w') as z:z.writestr('manifest.json', b'{}')
             with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as z:z.writestr('dsh-runtime/runtime.zip', inner.getvalue())
-            env = dict(os.environ, FLUTTER_OHOS=str(flutter), DSH_OHOS_NATIVE_LIBS=str(libs), DSH_NODE_HEADERS=str(root), DSH_OHOS_RUNTIME=str(archive), DSH_OHOS_SIGN_KEY_PASSWORD='fake-secret-trace')
+            env = dict(os.environ, FLUTTER_OHOS=str(flutter), KH_OHOS_NATIVE_LIBS=str(libs), DSH_NODE_HEADERS=str(root), KH_OHOS_RUNTIME=str(archive), DSH_OHOS_SIGN_KEY_PASSWORD='fake-secret-trace')
             result = subprocess.run(['bash', '-x', str(helpers / 'build-hap.sh')],env=env,capture_output=True,text=True)
             self.assertEqual(result.returncode, 3)
             self.assertEqual(manifest.read_bytes(), original)
@@ -157,8 +157,8 @@ class DistributionTests(unittest.TestCase):
                     z.writestr('manifest.json', b'{}')
                 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as z:
                     z.writestr('dsh-runtime/runtime.zip', inner.getvalue())
-                env = dict(os.environ, FLUTTER_OHOS=str(flutter), DSH_OHOS_NATIVE_LIBS=str(libs),
-                           DSH_NODE_HEADERS=str(root), DSH_OHOS_RUNTIME=str(archive))
+                env = dict(os.environ, FLUTTER_OHOS=str(flutter), KH_OHOS_NATIVE_LIBS=str(libs),
+                           DSH_NODE_HEADERS=str(root), KH_OHOS_RUNTIME=str(archive))
                 result = subprocess.run(['bash', str(helpers / 'build-hap.sh'), '--debug'],
                                         env=env, capture_output=True, text=True, timeout=30)
                 self.assertEqual(result.returncode, 73, result.stderr)
@@ -190,7 +190,7 @@ class RunnerPackageTests(unittest.TestCase):
             hap = root / 'unsigned.hap'
             env = dict(os.environ, PATH=d + os.pathsep + os.environ['PATH'],
                        RUNNER_TEMP=d, OHOS_SDK=d, DSH_NODE_HEADERS=d,
-                       DSH_OHOS_NATIVE_LIBS=str(native))
+                       KH_OHOS_NATIVE_LIBS=str(native))
             image = native / 'libkh_image_codec.so'
             for state, payload in [('missing', None), ('empty', b''), ('supplied', b'fixture')]:
                 with self.subTest(state=state):
@@ -204,7 +204,7 @@ class RunnerPackageTests(unittest.TestCase):
                     else:
                         self.assertEqual(result.returncode, 1, result.stderr)
                         self.assertIn(str(image), result.stderr)
-                        self.assertIn('DSH_OHOS_NATIVE_LIBS', result.stderr)
+                        self.assertIn('KH_OHOS_NATIVE_LIBS', result.stderr)
                         self.assertIn('runtime/ohos/image/BUILD.zh.md', result.stderr)
                         self.assertNotIn('fixture npm reached', result.stderr)
                     self.assertFalse(hap.exists())

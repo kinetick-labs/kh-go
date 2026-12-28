@@ -208,7 +208,7 @@ void main() {
   testWidgets('cancelling full path confirmation retains choice without writing', (tester) async {
     final h = await open(tester);
     await select(tester);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await frames(tester);
     expect(h.fake.endpoints, isNot(contains('update-bot')));
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
@@ -235,7 +235,7 @@ void main() {
     final h = await open(tester, folders: (_) => throw StateError('folder offline'));
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
     h.fake.handlers['folders'] = (_) => {'team': '/srv/team', 'folders': []};
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await frames(tester);
     expect(find.byKey(const ValueKey('folder-default')), findsOneWidget);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);

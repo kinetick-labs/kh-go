@@ -48,8 +48,8 @@ Widget _app(PreviewTavern tavern, Widget home) => ProviderScope(
   overrides: [tavernProvider.overrideWith((ref) => tavern)],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -109,7 +109,7 @@ void main() {
   testWidgets('a model not on the price list shows its tokens alone', (tester) async {
     const other = TavernUsage(promptTokens: 100, cacheHitTokens: 0, completionTokens: 10, model: 'gpt-x');
     await _openAfterOneExchange(tester, {}, _Reported(usage: other, at: peak));
-    expect(find.text('输入 100 · 输出 10'), findsOneWidget);
+    expect(find.text('In 100 · out 10'), findsOneWidget);
   });
 
   testWidgets('turned off in 酒馆设置, no reply shows it', (tester) async {

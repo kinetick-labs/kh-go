@@ -57,8 +57,8 @@ void main() {
 
   testWidgets('says nothing when the restart left nothing', (tester) async {
     await pump(tester, _view());
-    expect(find.text('全部接着做'), findsNothing);
-    expect(find.text('知道了'), findsNothing);
+    expect(find.text('Resume all'), findsNothing);
+    expect(find.text('Got it'), findsNothing);
   });
 
   testWidgets('picks the waiting sessions up at once, within the Host limit', (tester) async {
@@ -69,8 +69,8 @@ void main() {
         items: [('a', autoResumeAwaiting), ('b', autoResumeAwaiting), ('c', autoResumeAwaiting), ('d', 'resumed')],
       ),
     );
-    expect(find.text('主机重启过，3 个会话停在了半路'), findsOneWidget);
-    await tester.tap(find.text('全部接着做'));
+    expect(find.text('The host restarted with 3 sessions mid-task'), findsOneWidget);
+    await tester.tap(find.text('Resume all'));
     await pumpFrames(tester);
     expect(decisions(), [
       {
@@ -94,9 +94,9 @@ void main() {
         ],
       ),
     );
-    expect(find.text('重启后的恢复完成了'), findsOneWidget);
-    expect(find.text('2 个接着做了，1 个没能恢复'), findsOneWidget);
-    await tester.tap(find.text('知道了'));
+    expect(find.text('Recovery after the restart is done'), findsOneWidget);
+    expect(find.text('2 picked up, 1 couldn’t be recovered'), findsOneWidget);
+    await tester.tap(find.text('Got it'));
     await pumpFrames(tester);
     expect(decisions(), [
       {
@@ -110,9 +110,9 @@ void main() {
   testWidgets('a decision that does not go through is said once and not sent again', (tester) async {
     carrier.handlers['sessionAutoResume/decide'] = (_) => throw const DshRemoteException('session/busy', 'busy');
     await pump(tester, _view(items: [('a', autoResumeAwaiting)]));
-    await tester.tap(find.text('全部接着做'));
+    await tester.tap(find.text('Resume all'));
     await pumpFrames(tester);
-    expect(find.text('没发出去，请再试一次'), findsOneWidget);
+    expect(find.text('That didn’t go through. Try again'), findsOneWidget);
     expect(decisions(), hasLength(1));
     await tester.pump(const Duration(seconds: 5));
   });

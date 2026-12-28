@@ -13,9 +13,9 @@ void main() {
       final ws = sampleWorkspace()..write('bundle.zip', 'PK');
       await tester.pumpWidget(filesApp(FilePreviewPage(sessionId: 's1', path: '${ws.root}/$file', bytes: 2048), ws));
       await pumpFrames(tester, 8);
-      final share = tester.getRect(find.byTooltip('分享'));
-      final more = tester.getRect(find.byTooltip('更多操作'));
-      final back = tester.getRect(find.byTooltip('返回'));
+      final share = tester.getRect(find.byTooltip('Share'));
+      final more = tester.getRect(find.byTooltip('More actions'));
+      final back = tester.getRect(find.byTooltip('Back'));
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(more.left - share.right, closeTo(8, 0.01));
       expect(width - more.right, closeTo(12, 0.01));

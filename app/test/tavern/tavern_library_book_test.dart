@@ -57,8 +57,8 @@ Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {Str
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernLorebooksPage(),
       ),
@@ -68,7 +68,7 @@ Future<(PreviewTavern, String)> _openBook(WidgetTester tester, String text, {Str
   // 资源库 › 世界书 › the book › 看条目、改条目.
   await tester.tap(find.byKey(ValueKey('tavern-lorebook-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('看条目、改条目'));
+  await tester.tap(find.text('Entries'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernLibraryBookPage), findsOneWidget);
   return (tavern, id);
@@ -231,7 +231,7 @@ void main() {
     await _center(tester, delete);
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect((await _raw(tester, tavern, id))['entries'], hasLength(1));
     expect(find.text('1 条'), findsOneWidget);

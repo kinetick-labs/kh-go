@@ -219,8 +219,8 @@ Widget goldenApp({
       theme: withTestFonts(buildLightTheme()),
       darkTheme: withTestFonts(buildDarkTheme()),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-      locale: locale ?? const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: locale ?? const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // Freeze breathing / spinning loops on a still frame.
       builder: (context, child) => MediaQuery(

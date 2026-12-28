@@ -20,9 +20,10 @@ test('English donut singular follows the App catalogue, while inserted arguments
   assert.match(unknown.issues[0].message, /Unknown component "\{second\}"; available:/)
 })
 
-test('the shipped Chinese and English corpus covers ordinary and plural diagnostics', () => {
+test('the shipped English corpus covers ordinary and plural diagnostics', () => {
   const input = JSON.parse(readFileSync(new URL('./parity/inputs.json', import.meta.url), 'utf8'))
-  for (const lang of ['zh', 'en']) {
+  const lang = 'en'
+  {
     for (const c of input) {
       const result = checkView(c.view, { budget: c.budget, data: c.data, lang })
       for (const issue of result.issues) assert.doesNotMatch(issue.message, /,\s*plural\s*,/, `${lang} ${c.name}`)
@@ -32,7 +33,8 @@ test('the shipped Chinese and English corpus covers ordinary and plural diagnost
 
 test('all shipped catalogue templates format exact one and other without reinterpreting values', () => {
   const catalog = JSON.parse(readFileSync(new URL('../lib/messages.json', import.meta.url), 'utf8'))
-  for (const lang of ['zh', 'en']) {
+  const lang = 'en'
+  {
     for (const [key, pattern] of Object.entries(catalog[lang])) {
       for (const n of [0, 1, 2]) {
         const values = Object.fromEntries((catalog.params[key] ?? []).map(name => [name, n]))

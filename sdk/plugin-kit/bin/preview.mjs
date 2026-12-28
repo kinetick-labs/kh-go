@@ -9,7 +9,7 @@ import { checkView, checkViewText, exitCode, formatReport } from '../lib/check.j
 
 const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../../app')
 const usage = `node sdk/plugin-kit/bin/preview.mjs view.json --out NEW_DIRECTORY
-  [--data data.json] [--budget toolCard|panel|strip] [--lang zh|en]
+  [--data data.json] [--budget toolCard|panel|strip] [--lang en]
   [--width 320] [--height 960] [--scale 1.3] [--theme light|dark|both]
   [--flutter /path/to/flutter]
 输出真实 Flutter 视口 PNG 和诊断；不连接主机、不执行插件动作、不更新 golden。
@@ -24,7 +24,7 @@ function jsonFile(path) {
 }
 
 export function prepare(argv, cwd = process.cwd()) {
-  const opts = { width: '390', height: '960', scale: '1', theme: 'both', lang: 'zh', flutter: 'flutter' }
+  const opts = { width: '390', height: '960', scale: '1', theme: 'both', lang: 'en', flutter: 'flutter' }
   const names = new Set(['out', 'data', 'budget', 'width', 'height', 'scale', 'theme', 'lang', 'flutter'])
   let input
   for (let i = 0; i < argv.length; i++) {
@@ -39,7 +39,7 @@ export function prepare(argv, cwd = process.cwd()) {
     else throw new Error(`Unexpected input ${a}`)
   }
   if (!input || !opts.out) throw new Error(usage)
-  if (!['zh', 'en'].includes(opts.lang)) throw new Error('--lang must be zh or en')
+  if (opts.lang !== 'en') throw new Error('--lang must be en')
   if (!['light', 'dark', 'both'].includes(opts.theme)) throw new Error('--theme must be light, dark or both')
   for (const [key, low, high] of [['width', 240, 800], ['height', 240, 2400], ['scale', 1, 2]]) {
     const n = Number(opts[key])

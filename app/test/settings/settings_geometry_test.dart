@@ -67,19 +67,19 @@ void main() {
         ],
       ),
     );
-    final card = _card(tester, find.text('引擎'));
+    final card = _card(tester, find.text('engine'));
 
     // Left: the icon disc and a plain row's label both start 16 in.
     final disc = tester.getRect(find.byType(SettingsIcon).first);
     expect(disc.left - card.left, moreOrLessEquals(SettingsMetrics.inset, epsilon: _tol));
-    expect(tester.getRect(find.text('版本')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
-    expect(tester.getRect(find.text('开源许可')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
+    expect(tester.getRect(find.text('Version')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
+    expect(tester.getRect(find.text('Open-source licenses')).left - card.left, moreOrLessEquals(16, epsilon: _tol));
     // Titles of icon rows line up.
     expect(
-      tester.getRect(find.text('引擎')).left,
+      tester.getRect(find.text('engine')).left,
       moreOrLessEquals(card.left + SettingsMetrics.textStart, epsilon: _tol),
     );
-    expect(tester.getRect(find.text('手机操控')).left, tester.getRect(find.text('引擎')).left);
+    expect(tester.getRect(find.text('Phone control')).left, tester.getRect(find.text('engine')).left);
 
     // Right: switch track, chevron ink and a bare value all end 16 in.
     final sw = tester.getRect(find.byType(Switch));
@@ -97,13 +97,13 @@ void main() {
     // Heights: one line 52 (switch rows too), two lines 64.
     double rowHeight(String title) =>
         tester.getSize(find.ancestor(of: find.text(title), matching: find.byType(ConstrainedBox)).first).height;
-    expect(rowHeight('引擎'), SettingsMetrics.rowHeight);
+    expect(rowHeight('engine'), SettingsMetrics.rowHeight);
     expect(rowHeight('自动启动'), SettingsMetrics.rowHeight);
     expect(rowHeight('手机操控'), SettingsMetrics.rowHeightTwoLine);
     expect(rowHeight('版本'), SettingsMetrics.rowHeight);
 
     // The disc is vertically centred in its row.
-    final row = tester.getRect(find.ancestor(of: find.text('引擎'), matching: find.byType(ConstrainedBox)).first);
+    final row = tester.getRect(find.ancestor(of: find.text('engine'), matching: find.byType(ConstrainedBox)).first);
     expect(disc.center.dy, moreOrLessEquals(row.center.dy, epsilon: _tol));
   });
 
@@ -122,10 +122,10 @@ void main() {
         ],
       ),
     );
-    final card = _card(tester, find.text('字号'));
+    final card = _card(tester, find.text('Text size'));
     final pill = tester.getRect(find.byType(SegmentedPill<int>));
     expect(card.right - pill.right, moreOrLessEquals(16, epsilon: _tol));
-    expect(pill.center.dy, moreOrLessEquals(tester.getRect(find.text('字号')).center.dy, epsilon: 1));
+    expect(pill.center.dy, moreOrLessEquals(tester.getRect(find.text('Text size')).center.dy, epsilon: 1));
   });
 
   for (final scale in [1.0, 1.3]) {
@@ -142,7 +142,7 @@ void main() {
         ),
         textScale: scale,
       );
-      final card = _card(tester, find.text('雾蓝'));
+      final card = _card(tester, find.text('Mist'));
       final avatar = tester.getRect(find.byType(OverviewGlyph));
       expect(avatar.width, OverviewCard.avatarSize);
       expect(avatar.left - card.left, moreOrLessEquals(OverviewCard.inset, epsilon: _tol));
@@ -154,9 +154,9 @@ void main() {
       expect(dot.center.dx, moreOrLessEquals(avatar.center.dx, epsilon: _tol));
       expect(
         tester.getRect(find.text('引擎 · 运行中 · DSH 0.2.1')).left,
-        moreOrLessEquals(tester.getRect(find.text('雾蓝')).left, epsilon: _tol),
+        moreOrLessEquals(tester.getRect(find.text('Mist')).left, epsilon: _tol),
       );
-      expect(tester.getRect(find.text('雾蓝')).left - card.left, moreOrLessEquals(OverviewCard.textStart, epsilon: _tol));
+      expect(tester.getRect(find.text('Mist')).left - card.left, moreOrLessEquals(OverviewCard.textStart, epsilon: _tol));
 
       // Both chevrons end 16 in, one above the other.
       final chevrons = find.byIcon(AppIcons.disclosure);
@@ -232,7 +232,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final card = _card(tester, find.text('系统电池优化'));
+    final card = _card(tester, find.text('System battery optimization'));
     final chevron = tester.getRect(find.byIcon(AppIcons.disclosure));
     expect(card.right - (chevron.left + _chevronInkRight), moreOrLessEquals(16, epsilon: _tol));
     final arrows = find.byIcon(AppIcons.expand);

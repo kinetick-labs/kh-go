@@ -55,7 +55,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   // A stream made while the app is away keeps the 60 s background grace (the
   // ping at 30 s keeps the silence timeout, also 60 s, from closing it first).
@@ -94,7 +94,7 @@ void main() {
 
   testWidgets('a system language change while paused: the new stream closes after the grace', (tester) async {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
     final bridge = _LocaleBridge();
     final container = ProviderContainer(
@@ -108,7 +108,7 @@ void main() {
     for (final step in away.take(3)) {
       tester.binding.handleAppLifecycleStateChanged(step);
     }
-    tester.binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ja', 'JP')];
     tester.binding.handleLocaleChanged();
     await tester.pump();
     final current = stream.read()!;
@@ -119,38 +119,36 @@ void main() {
     await tester.pump();
   });
 
-  test('switching to English: plugins hear it before the app has rebuilt', () async {
+  test('switching language: plugins hear it before the app has rebuilt', () async {
     final bridge = _LocaleBridge();
     final container = ProviderContainer(overrides: nativeOverrides(bridge));
     addTearDown(container.dispose);
     final contributions = container.listen(nativeRawContributionsProvider, (_, _) {});
     final stream = container.listen(nativeStreamProvider, (_, _) {});
     await container.read(nativeRawContributionsProvider.future);
-    expect(container.read(nativeLocaleProvider), 'zh-CN');
-    expect(bridge.asked.toSet(), {'zh-CN'});
-    expect(bridge.streams, ['zh-CN']);
+    expect(container.read(nativeLocaleProvider), 'en');
+    expect(bridge.asked.toSet(), {'en'});
+    expect(bridge.streams, ['en']);
+
+    await container.read(appLanguageProvider.notifier).set(AppLanguage.ja);
+    expect(container.read(nativeLocaleProvider), 'ja');
+    expect(container.read(nativeCapsProvider).locale, 'ja');
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
+    expect(bridge.asked.last, 'ja');
+    expect(container.read(nativeStreamProvider), isNotNull);
+    expect(bridge.streams.last, 'ja');
 
     await container.read(appLanguageProvider.notifier).set(AppLanguage.en);
-    // The root hasn't rebuilt: AppLocale still says Chinese.
-    expect(AppLocale.isEnglish, isFalse);
+    await container.read(nativeRawContributionsProvider.future);
+    await _settle();
     expect(container.read(nativeLocaleProvider), 'en');
-    expect(container.read(nativeCapsProvider).locale, 'en');
-    await container.read(nativeRawContributionsProvider.future);
-    await _settle();
     expect(bridge.asked.last, 'en');
-    expect(container.read(nativeStreamProvider), isNotNull);
-    expect(bridge.streams.last, 'en');
-
-    await container.read(appLanguageProvider.notifier).set(AppLanguage.zh);
-    await container.read(nativeRawContributionsProvider.future);
-    await _settle();
-    expect(container.read(nativeLocaleProvider), 'zh-CN');
-    expect(bridge.asked.last, 'zh-CN');
     contributions.close();
     stream.close();
   });
 
-  test('plugin title locale: bundle fallback follows English to Chinese', () async {
+  test('plugin title locale: bundle falls back to English when the locale is absent', () async {
     final bridge = FakeBridge(contributions([]));
     final container = ProviderContainer(overrides: [
       ...nativeOverrides(bridge, bundles: [_bilingualBundle]),
@@ -162,10 +160,10 @@ void main() {
     await container.read(nativeRawContributionsProvider.future);
     expect(title.read(), 'Bilingual plugin');
 
-    await container.read(appLanguageProvider.notifier).set(AppLanguage.zh);
+    await container.read(appLanguageProvider.notifier).set(AppLanguage.ja);
     await container.read(nativeRawContributionsProvider.future);
     await _settle();
-    expect(title.read(), '双语插件');
+    expect(title.read(), 'Bilingual plugin');
     title.close();
   });
 
@@ -181,7 +179,7 @@ void main() {
     await container.read(nativeRawContributionsProvider.future);
     expect(title.read(), 'Native title');
 
-    await container.read(appLanguageProvider.notifier).set(AppLanguage.zh);
+    await container.read(appLanguageProvider.notifier).set(AppLanguage.ja);
     await container.read(nativeRawContributionsProvider.future);
     await _settle();
     expect(title.read(), 'Native title');
@@ -190,14 +188,14 @@ void main() {
 
   test('following the system: a system language change is heard', () async {
     final binding = TestWidgetsFlutterBinding.instance;
-    binding.platformDispatcher.localesTestValue = const [Locale('zh', 'CN')];
+    binding.platformDispatcher.localesTestValue = const [Locale('es', 'ES')];
     addTearDown(binding.platformDispatcher.clearLocalesTestValue);
     final container = ProviderContainer(
       overrides: [appLanguageProvider.overrideWith(() => _Fixed(AppLanguage.system))],
     );
     addTearDown(container.dispose);
     final locale = container.listen(nativeLocaleProvider, (_, _) {});
-    expect(locale.read(), 'zh-CN');
+    expect(locale.read(), 'es');
     binding.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     binding.handleLocaleChanged();
     await _settle();

@@ -32,8 +32,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: testTheme(Brightness.light),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Scaffold(
           body: SafeArea(
@@ -79,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(taps, 0);
     // Everybody lies to the left of the key, the last one under it.
-    final everybody = tester.getCenter(find.bySemanticsLabel('大家')),
+    final everybody = tester.getCenter(find.bySemanticsLabel('everybody')),
         last = tester.getCenter(find.bySemanticsLabel('DSH'));
     expect(everybody.dx, lessThan(key.dx - 60));
     expect((everybody.dy - key.dy).abs(), lessThan(40));
@@ -161,12 +161,12 @@ void main() {
     final finger = await tester.startGesture(tester.getCenter(find.byType(HiveDial)));
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pump(const Duration(milliseconds: 500));
-    for (final name in ['大家', 'Claude', 'Codex', 'Pi', '更多']) {
+    for (final name in ['everybody', 'Claude', 'Codex', 'Pi', 'More']) {
       expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
     }
     expect(find.bySemanticsLabel('DSH'), findsNothing, reason: 'its place went to whoever is picked');
     expect(find.bySemanticsLabel('Gemini'), findsNothing);
-    await finger.moveTo(tester.getCenter(find.bySemanticsLabel('更多')));
+    await finger.moveTo(tester.getCenter(find.bySemanticsLabel('More')));
     await tester.pump(const Duration(milliseconds: 200));
     await finger.up();
     await tester.pumpAndSettle();
@@ -186,8 +186,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: testTheme(Brightness.light),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: Scaffold(
           body: Row(
@@ -244,7 +244,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final everybody = tester.getCenter(find.bySemanticsLabel('大家'));
+    final everybody = tester.getCenter(find.bySemanticsLabel('everybody'));
     final last = tester.getCenter(find.bySemanticsLabel('DSH'));
     // Must anchor at the key inside the nested Overlay, staying fully within the 1280x800 viewport.
     expect(everybody.dx, lessThan(key.dx - 60));
@@ -306,8 +306,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: CallbackShortcuts(
             // Mirrors DesktopShortcuts wrapping DesktopFrame's nested pane Navigator/Overlay:

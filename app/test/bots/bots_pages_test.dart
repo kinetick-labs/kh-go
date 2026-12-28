@@ -46,14 +46,14 @@ void main() {
   testWidgets('the home lists the Main Bot first, then the others and the group; a row opens its chat', (tester) async {
     await open(tester, const BotsPage());
     expect(tester.widget<AppPage>(find.byType(AppPage)).title, 'DS Bot');
-    expect(find.text('本机 · 3 个 Bot · 1 个群聊'), findsOneWidget);
+    expect(find.text('本机 · 3 个 Bot · 1 group chats'), findsOneWidget);
     final chief = tester.getTopLeft(find.text('Chief'));
     final writer = tester.getTopLeft(find.text('Writer'));
     final room = tester.getTopLeft(find.text('发布会'));
     expect(chief.dy, lessThan(writer.dy));
     expect(writer.dy, lessThan(room.dy));
-    expect(find.text('主'), findsOneWidget);
-    expect(find.text('正在运行命令'), findsOneWidget);
+    expect(find.text('Main'), findsOneWidget);
+    expect(find.text('Running commands'), findsOneWidget);
     expect(find.text('Writer：初稿写好了，放在 docs/launch.md'), findsOneWidget);
 
     await tester.tap(find.text('发布会'));
@@ -82,7 +82,7 @@ void main() {
     await tester.pump();
     expect(fake.calls.last.$1, 'send');
     expect(fake.calls.last.$2, {'sessionId': 'b2', 'text': '海报文案今晚给我'});
-    expect(find.text('发送中'), findsOneWidget);
+    expect(find.text('Sending'), findsOneWidget);
 
     fake.emit('message', {
       'botId': 'b2',
@@ -90,7 +90,7 @@ void main() {
       'item': {'kind': 'user', 'text': '海报文案今晚给我', 'time': DateTime.now().millisecondsSinceEpoch},
     });
     await frames(tester, 3);
-    expect(find.text('发送中'), findsNothing);
+    expect(find.text('Sending'), findsNothing);
     expect(find.text('海报文案今晚给我'), findsOneWidget);
   });
 
@@ -187,7 +187,7 @@ void main() {
       ),
     );
     await frames(tester);
-    await tester.tap(find.text('模型'));
+    await tester.tap(find.text('Model'));
     await frames(tester);
     await tester.tap(find.text('Plain Model'));
     await frames(tester);
@@ -216,10 +216,10 @@ void main() {
     );
     fake.handlers['answer-question'] = (_) => true;
     await open(tester, const BotChatPage(botId: 'm1'), transport: fake);
-    expect(find.text('等你回答'), findsOneWidget);
-    await tester.tap(find.text('交给 Coder'));
+    expect(find.text('Needs your answer'), findsOneWidget);
+    await tester.tap(find.text('Hand over to Coder'));
     await tester.pump();
-    await tester.tap(find.text('发送'));
+    await tester.tap(find.text('Send'));
     await frames(tester, 3);
     final call = fake.calls.lastWhere((c) => c.$1 == 'answer-question');
     expect(call.$2, {
@@ -233,7 +233,7 @@ void main() {
 
   testWidgets('in a group, @ lists the members and a pick writes the name', (tester) async {
     final fake = await open(tester, const RoomChatPage(roomId: 'r1'));
-    expect(find.text('管理员'), findsWidgets);
+    expect(find.text('Admin'), findsWidgets);
     await tester.enterText(find.byType(TextField), '@Co');
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('mention-Coder')), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
     await open(tester, const NewBotPage(), transport: fake);
     await tester.tap(find.byKey(const ValueKey('bot-create')));
     await tester.pump();
-    expect(find.text('起个名字'), findsOneWidget);
+    expect(find.text('Enter a name'), findsOneWidget);
     expect(fake.endpoints, isNot(contains('create-bot')));
 
     await tester.enterText(find.byKey(const ValueKey('bot-name')), '设计师');
@@ -286,7 +286,7 @@ void main() {
     );
     await tester.tap(find.text('open'));
     await frames(tester);
-    expect(find.text('至少选两个 Bot'), findsOneWidget);
+    expect(find.text('Pick at least two bots'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('member-b2')));
     await tester.tap(find.byKey(const ValueKey('member-b3')));
     await tester.pump();
@@ -303,11 +303,11 @@ void main() {
     await tester.scrollUntilVisible(find.text('发布会定在周五下午三点'), 200);
     await tester.tap(find.text('发布会定在周五下午三点'));
     await frames(tester, 4);
-    await tester.tap(find.text('编辑'));
+    await tester.tap(find.text('Edit'));
     await frames(tester, 4);
     await tester.enterText(find.byType(TextField).last, '发布会改到周六上午');
     await tester.pump();
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await frames(tester, 4);
     final call = fake.calls.lastWhere((c) => c.$1 == 'memory-edit');
     expect(call.$2, {'botId': 'm1', 'scope': 'own', 'topic': null, 'text': '发布会定在周五下午三点', 'next': '发布会改到周六上午'});
@@ -326,8 +326,8 @@ void main() {
     // Every read answers the whole team, so the work stays listed.
     fake.handlers['state'] = (_) => team;
     await open(tester, const RoomDetailsPage(roomId: 'r1'), transport: fake);
-    expect(find.text('正在运行命令'), findsOneWidget);
-    await tester.tap(find.text('停下'));
+    expect(find.text('Running commands'), findsOneWidget);
+    await tester.tap(find.text('Stop'));
     await frames(tester, 3);
     expect(fake.calls.lastWhere((c) => c.$1 == 'stop-member-work').$2, {'roomId': 'r1', 'botId': 'b3'});
   });
@@ -336,7 +336,7 @@ void main() {
     final fake = FakeDsBotTransport();
     fake.handlers['hello'] = (_) => throw const DshHttpException(404, 'missing');
     await open(tester, const BotsPage(), transport: fake);
-    expect(find.text('安装 DS Bot'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, '安装'), findsOneWidget);
+    expect(find.text('Install DS Bot'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Install'), findsOneWidget);
   });
 }

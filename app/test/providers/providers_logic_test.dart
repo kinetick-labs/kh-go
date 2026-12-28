@@ -157,7 +157,7 @@ void main() {
 
     test('keys: whitespace stripped; env lines, quotes and non-ASCII refused', () {
       expect(normalizeProviderKey(' sk-abc\n123 \t'), 'sk-abc123');
-      expect(providerKeyError('', required: true), '填写 API Key');
+      expect(providerKeyError('', required: true), 'Enter API key');
       expect(providerKeyError('', required: false), isNull);
       expect(providerKeyError('OPENAI_API_KEY=sk-1', required: true), '只粘贴 Key 本身，不带变量名');
       expect(providerKeyError('ABCD==', required: true), isNull, reason: 'base64 padding is not an assignment');

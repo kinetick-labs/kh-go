@@ -12,7 +12,7 @@ if [[ "$MODE" != build && "$MODE" != --check ]]; then
 fi
 # CI keeps the built library under the hash of what it is built from (ios-compile.yml). When
 # it has restored the copy for this checkout's inputs it says so: nothing is left to build.
-if [[ "$MODE" == build && -n "${DSH_PHONE_SELF_RUNNER_RESTORED:-}" && -s "$OUT/PhoneSelfRunner.xcconfig" ]]; then
+if [[ "$MODE" == build && -n "${KH_PHONE_SELF_RUNNER_RESTORED:-}" && -s "$OUT/PhoneSelfRunner.xcconfig" ]]; then
   printf 'Shared CoreDevice/XCTest native owner restored for these inputs; nothing to build.\n'
   exit 0
 fi

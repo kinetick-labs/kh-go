@@ -86,7 +86,7 @@ void main() {
     () => const ShellSettingsPage(),
     host: customized,
     before: (tester) async {
-      await tester.tap(find.text('命令超时'));
+      await tester.tap(find.text('Command timeout'));
       await settle(tester);
     },
   );

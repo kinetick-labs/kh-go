@@ -34,8 +34,8 @@ Future<void> _pump(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -100,7 +100,7 @@ void main() {
   testWidgets('新建群聊 from 对话: pick two, name it or not, and its chat opens', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _pump(tester, tavern, const TavernHomePage());
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('对话')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chat')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-group-new')));
     await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('tavern-group-create'))).onPressed, isNull);
     await tester.tap(find.byKey(const ValueKey('tavern-group-pick-$_lin')));
     await tester.pumpAndSettle();
-    expect(find.text('建群（2 人）'), findsOneWidget);
+    expect(find.text('Create (2)'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('tavern-group-title')), '夜航');
     await tester.tap(find.byKey(const ValueKey('tavern-group-create')));
     await tester.pumpAndSettle();
@@ -144,12 +144,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(star, findsNothing);
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
-    expect(find.descendant(of: lin, matching: find.text('主持')), findsOneWidget);
+    expect(find.descendant(of: lin, matching: find.text('Host')), findsOneWidget);
     final title = tester.widget<TextField>(find.byKey(const ValueKey('tavern-group-title')));
     expect(title.decoration?.hintText, '新店主');
     submit();
     await tester.pumpAndSettle();
-    expect(find.textContaining('没能建群'), findsNothing);
+    expect(find.textContaining('Couldn\'t create the group'), findsNothing);
     expect(find.byType(TavernGroupNewPage), findsOneWidget);
   });
 
@@ -175,7 +175,7 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(oldRow, findsNothing);
-    expect(find.descendant(of: other, matching: find.text('主持')), findsOneWidget);
+    expect(find.descendant(of: other, matching: find.text('Host')), findsOneWidget);
     expect(tester.widget<FilledButton>(button).onPressed, isNull);
   });
 
@@ -185,7 +185,7 @@ void main() {
     await _pump(tester, tavern, TavernGroupPage(chatId: chat));
 
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-group-activation')), matching: find.text('随机')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-group-activation')), matching: find.text('Random')),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tavern-group-max-down')));
@@ -207,7 +207,7 @@ void main() {
     await tester.pumpAndSettle();
     group = (await tester.runAsync<TavernGroupChat?>(() => tavern.groupChat(chat)))!;
     expect(group.members.map((m) => m.characterId), [_lin]);
-    expect(find.text('静音'), findsNothing);
+    expect(find.text('Mute'), findsNothing);
 
     // One more, from the shelf.
     await tester.tap(find.byKey(const ValueKey('tavern-group-add')));

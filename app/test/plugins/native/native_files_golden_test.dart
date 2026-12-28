@@ -97,7 +97,7 @@ void main() {
           await tester.pumpWidget(testApp(page, brightness: brightness, overrides: nativeOverrides(bridge)));
           await pumpFrames(tester, 10);
           expect(tester.takeException(), isNull);
-          expect(find.text(english ? 'Files' : '文件'), supported ? findsOneWidget : findsNothing);
+          expect(find.text(english ? 'Files' : 'File'), supported ? findsOneWidget : findsNothing);
           await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/files_$suffix.png'));
         });
       }

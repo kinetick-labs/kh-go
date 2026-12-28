@@ -43,7 +43,7 @@ Future<void> _open(WidgetTester tester, Widget Function(BuildContext) builder) a
       ),
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pump();
 }
 
@@ -77,7 +77,7 @@ void main() {
     await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
     expect(_blurring(tester), isTrue);
-    final finger = await tester.startGesture(tester.getCenter(find.text('内容')));
+    final finger = await tester.startGesture(tester.getCenter(find.text('Text')));
     await finger.moveBy(const Offset(0, 30));
     await tester.pump();
     await finger.moveBy(const Offset(0, 10));
@@ -92,12 +92,12 @@ void main() {
   testWidgets('going down it does not blur either', (tester) async {
     await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.text('内容'))).pop();
+    Navigator.of(tester.element(find.text('Text'))).pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
     expect(_blurring(tester), isFalse);
     await tester.pumpAndSettle();
-    expect(find.text('内容'), findsNothing);
+    expect(find.text('Text'), findsNothing);
   });
 
   testWidgets('a held sheet under the finger does not blur either', (tester) async {
@@ -113,7 +113,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(_blurring(tester), isTrue);
-    final finger = await tester.startGesture(tester.getCenter(find.text('内容')));
+    final finger = await tester.startGesture(tester.getCenter(find.text('Text')));
     await finger.moveBy(const Offset(0, 30));
     await tester.pump();
     await finger.moveBy(const Offset(0, 10));
@@ -136,7 +136,7 @@ void main() {
   testWidgets('at rest the glass is the plain glass', (tester) async {
     await _open(tester, (_) => const SizedBox(height: 240, child: Text('内容')));
     await tester.pumpAndSettle();
-    final glass = DshSurfaces.of(tester.element(find.text('内容'))).glass(GlassTier.sheet);
+    final glass = DshSurfaces.of(tester.element(find.text('Text'))).glass(GlassTier.sheet);
     final fill = find.descendant(of: find.byType(GlassSurface), matching: find.byType(DecoratedBox));
     final decoration = tester.widgetList<DecoratedBox>(fill).first.decoration as ShapeDecoration;
     expect(decoration.color, glass.fill);

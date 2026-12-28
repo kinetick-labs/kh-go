@@ -49,7 +49,7 @@ void main() {
   testWidgets('while generating, typing and tapping send goes out right away', (tester) async {
     final harness = ChatHarness(session: 's1', states: {'s1': runningWith(const [])});
     await pumpScreen(tester, harness);
-    expect(find.text('生成中 · 可直接插话'), findsOneWidget);
+    expect(find.text('Generating · Type to steer'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '用 pnpm 别用 npm');
     // Let the stop key finish turning into ↑ before tapping it.
@@ -71,11 +71,11 @@ void main() {
 
     await tester.longPress(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
-    expect(find.text('发送方式'), findsOneWidget);
-    expect(find.text('插话'), findsOneWidget);
-    expect(find.text('排队'), findsOneWidget);
+    expect(find.text('Send mode'), findsOneWidget);
+    expect(find.text('Steer'), findsOneWidget);
+    expect(find.text('Queue'), findsOneWidget);
 
-    await tester.tap(find.text('中断并发送'));
+    await tester.tap(find.text('Interrupt and send'));
     await pumpFrames(tester);
     final c = harness.controllers['s1']!;
     expect(c.sent, ['先停一下']);
@@ -89,7 +89,7 @@ void main() {
     await tester.pump();
     await tester.longPress(find.byIcon(AppIcons.send));
     await pumpFrames(tester);
-    expect(find.text('发送方式'), findsNothing);
+    expect(find.text('Send mode'), findsNothing);
     expect(harness.controllers['s1']!.sent, ['你好']);
   });
 
@@ -103,21 +103,21 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('排队中 · 本轮结束后发送'), findsOneWidget);
-    expect(pendingActions(tester), ['立即发送', '改为插话', '撤回']);
+    expect(find.text('Queued · Next turn'), findsOneWidget);
+    expect(pendingActions(tester), ['Send now', 'Steer instead', 'Undo']);
 
-    await tester.tap(find.text('改为插话'));
+    await tester.tap(find.text('Steer instead'));
     await pumpFrames(tester);
     final c = harness.controllers['s1']!;
     expect(c.steered, ['r1']);
 
-    await tester.tap(find.text('撤回'));
+    await tester.tap(find.text('Undo'));
     await pumpFrames(tester);
     expect(c.withdrawn, ['r1']);
     // Back in the composer for editing.
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, '顺便把 README 也改了');
-    expect(find.text('已撤回，可修改后再发'), findsOneWidget);
+    expect(find.text('Undone. Edit and send again.'), findsOneWidget);
   });
 
   testWidgets('a steering message says the agent will see it next, no 改为插话', (tester) async {
@@ -128,10 +128,10 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('插话 · 下一步生效'), findsOneWidget);
-    expect(pendingActions(tester), ['立即发送', '撤回']);
+    expect(find.text('Steer · Next step'), findsOneWidget);
+    expect(pendingActions(tester), ['Send now', 'Undo']);
 
-    await tester.tap(find.text('立即发送'));
+    await tester.tap(find.text('Send now'));
     await pumpFrames(tester);
     expect(harness.controllers['s1']!.sentNow, ['r2']);
   });
@@ -147,11 +147,11 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('未发送'), findsOneWidget);
-    expect(find.text('插话 · 下一步生效'), findsNothing);
-    expect(pendingActions(tester), ['发送', '撤回']);
+    expect(find.text('Not sent'), findsOneWidget);
+    expect(find.text('Steer · Next step'), findsNothing);
+    expect(pendingActions(tester), ['Send', 'Undo']);
 
-    await tester.tap(find.text('发送'));
+    await tester.tap(find.text('Send'));
     await pumpFrames(tester);
     expect(harness.controllers['s1']!.sentNow, ['r4']);
   });
@@ -177,8 +177,8 @@ void main() {
       },
     );
     await pumpScreen(tester, harness);
-    expect(find.text('正在停止本轮'), findsOneWidget);
-    expect(find.text('撤回'), findsNothing);
+    expect(find.text('Stopping this turn'), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
   });
 
   testWidgets('a notice shows in info colours and can be dismissed', (tester) async {
@@ -191,7 +191,7 @@ void main() {
     expect(find.byIcon(AppIcons.info), findsOneWidget);
     expect(find.byIcon(AppIcons.error), findsNothing);
 
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await pumpFrames(tester);
     expect(find.textContaining('只能读文字'), findsNothing);
   });

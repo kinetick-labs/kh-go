@@ -131,8 +131,8 @@ void main() {
 
   testWidgets('让 AI 做一只宠物: the skill word waits in a new composer', (tester) async {
     final container = await open(tester, () => null);
-    expect(find.text('让 AI 做一只宠物'), findsOneWidget);
-    await tester.tap(find.text('让 AI 做一只宠物'));
+    expect(find.text('Make a pet with AI'), findsOneWidget);
+    await tester.tap(find.text('Make a pet with AI'));
     await tester.pump();
     final pending = container.read(composeInboxProvider);
     expect(pending, isNotEmpty);
@@ -141,7 +141,7 @@ void main() {
 
   testWidgets('让 AI 做一只宠物 in web mode: the page opens a new chat with it', (tester) async {
     final container = await open(tester, () => null, web: true);
-    await tester.tap(find.text('让 AI 做一只宠物'));
+    await tester.tap(find.text('Make a pet with AI'));
     await tester.pump();
     final request = container.read(webOpenProvider)!;
     expect(request.target.newSession, isTrue);
@@ -153,12 +153,12 @@ void main() {
     final file = zip({'cat/pack.json': utf8.encode(jsonEncode(packJson())), 'cat/idle.png': png(32, 16)});
     final overlay = _Overlay();
     final container = await open(tester, () => file, overlay: overlay);
-    expect(find.text('导入'), findsOneWidget);
+    expect(find.text('Import'), findsOneWidget);
     expect(find.textContaining('导入你自己的像素宠物'), findsOneWidget);
 
-    await tester.tap(find.text('导入'));
-    await settle(tester, () => find.text('「小猫」来了').evaluate().isNotEmpty);
-    expect(find.text('「小猫」来了'), findsOneWidget);
+    await tester.tap(find.text('Import'));
+    await settle(tester, () => find.text('小猫 is here').evaluate().isNotEmpty);
+    expect(find.text('小猫 is here'), findsOneWidget);
     expect(find.text('小猫'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
     expect(find.textContaining('阿周 · CC0'), findsOneWidget);
@@ -172,8 +172,8 @@ void main() {
     // Long press: gone, and the default is back.
     await tester.longPress(find.text('小猫'));
     await tester.pumpAndSettle();
-    expect(find.text('删除「小猫」？'), findsOneWidget);
-    await tester.tap(find.text('删除'));
+    expect(find.text('Remove “小猫”?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
     await settle(tester, () => find.text('小猫').evaluate().isEmpty);
     expect(find.text('小猫'), findsNothing);
     expect(container.read(petPrefsProvider).packId, defaultPetId);
@@ -184,17 +184,17 @@ void main() {
   testWidgets('a pet that cannot be deleted stays, chosen again, and says so', (tester) async {
     final file = zip({'pack.json': utf8.encode(jsonEncode(packJson())), 'idle.png': png(32, 16)});
     final container = await open(tester, () => file, library: _StuckLibrary(pets));
-    await tester.tap(find.text('导入'));
-    await settle(tester, () => find.text('「小猫」来了').evaluate().isNotEmpty);
+    await tester.tap(find.text('Import'));
+    await settle(tester, () => find.text('小猫 is here').evaluate().isNotEmpty);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
     ScaffoldMessenger.of(tester.element(find.byType(PetSettingsPage))).removeCurrentSnackBar();
     await tester.pumpAndSettle();
 
     await tester.longPress(find.text('小猫'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除'));
-    await settle(tester, () => find.textContaining('没能删除').evaluate().isNotEmpty);
-    expect(find.text('没能删除「小猫」，再试一次'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await settle(tester, () => find.textContaining('Couldn’t delete').evaluate().isNotEmpty);
+    expect(find.text('Couldn\'t delete 小猫. Try again'), findsOneWidget);
     expect(find.text('小猫'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, 'user-cat');
     expect(Directory('${temp.path}/pets/user-cat').existsSync(), isTrue);
@@ -203,9 +203,9 @@ void main() {
   testWidgets('a pack that is turned away says why, and nothing changes', (tester) async {
     final file = zip({'pack.json': utf8.encode(jsonEncode(packJson()))});
     final container = await open(tester, () => file);
-    await tester.tap(find.text('导入'));
+    await tester.tap(find.text('Import'));
     await settle(tester, () => find.textContaining('少了序列帧图').evaluate().isNotEmpty);
-    expect(find.text('zip 里少了序列帧图 idle.png'), findsOneWidget);
+    expect(find.text('The zip is missing the sheet idle.png'), findsOneWidget);
     expect(container.read(petPrefsProvider).packId, defaultPetId);
   });
 
@@ -233,16 +233,16 @@ void main() {
         ],
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('换宠物'));
+    await tester.tap(find.text('Change pet'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: 'no overflow');
     final grid = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable));
-    await tester.scrollUntilVisible(find.text('不显示'), 200, scrollable: grid.first);
-    await tester.tap(find.text('不显示'));
+    await tester.scrollUntilVisible(find.text('None'), 200, scrollable: grid.first);
+    await tester.tap(find.text('None'));
     await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(tester.element(find.text('打开')));
+    final container = ProviderScope.containerOf(tester.element(find.text('Open')));
     expect(container.read(petPrefsProvider).packId, noPetId);
   });
 
@@ -321,7 +321,7 @@ void main() {
 
   testWidgets('cancelling the pick does nothing', (tester) async {
     final container = await open(tester, () => null);
-    await tester.tap(find.text('导入'));
+    await tester.tap(find.text('Import'));
     await settle(tester, () => false);
     expect(find.byType(SnackBar), findsNothing);
     expect(container.read(petPrefsProvider).packId, defaultPetId);

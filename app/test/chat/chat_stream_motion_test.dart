@@ -47,7 +47,7 @@ Widget _motionApp(
       darkTheme: themed(Brightness.dark),
       themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
       themeAnimationDuration: Duration.zero,
-      locale: const Locale('zh', 'CN'),
+      locale: const Locale('en'),
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: L10n.localizationsDelegates,
       builder: (context, child) => MediaQuery(
@@ -133,7 +133,7 @@ void main() {
         ),
       );
       await _advance(tester, const Duration(milliseconds: 601));
-      expect(_maskOver('跑'), findsOneWidget);
+      expect(_maskOver('Run'), findsOneWidget);
       expect(find.ancestor(of: find.textContaining('flutter test'), matching: find.byType(ShaderMask)), findsNothing);
       expect(_maskOver('0:47'), findsNothing);
 
@@ -508,14 +508,14 @@ void main() {
         await pumpFrames(tester, 6);
 
         expect(find.byType(RollingCount), findsOneWidget);
-        expect(find.text('1 项待确认'), findsOneWidget);
-        expect(find.bySemanticsLabel('1 项待确认，回到底部'), findsOneWidget);
+        expect(find.text('1 item needs approval'), findsOneWidget);
+        expect(find.bySemanticsLabel('1 item needs approval, back to bottom'), findsOneWidget);
 
         // Increase waiting count 1 -> 2: rolls and settles cleanly to '2 项待确认'.
         harness.controllers['s1']!.emit(ChatState(loading: false, items: initial, approvals: [a1, a2]));
         await pumpFrames(tester, 8);
-        expect(find.text('2 项待确认'), findsOneWidget);
-        expect(find.bySemanticsLabel('2 项待确认，回到底部'), findsOneWidget);
+        expect(find.text('2 items need approval'), findsOneWidget);
+        expect(find.bySemanticsLabel('2 items need approval, back to bottom'), findsOneWidget);
       } finally {
         semantics.dispose();
       }

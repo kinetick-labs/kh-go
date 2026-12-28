@@ -205,7 +205,7 @@ void main() {
         overrides: desktopOverrides(),
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(

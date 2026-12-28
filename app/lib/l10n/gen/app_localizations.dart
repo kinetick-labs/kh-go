@@ -10,7 +10,6 @@ import 'app_localizations_es.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
 import 'app_localizations_ru.dart';
-import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -100,7 +99,6 @@ abstract class L10n {
     Locale('ja'),
     Locale('ko'),
     Locale('ru'),
-    Locale('zh'),
   ];
 
   /// No description provided for @a11yRestoreTitle.
@@ -63883,7 +63881,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'es', 'ja', 'ko', 'ru', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'es', 'ja', 'ko', 'ru'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
@@ -63902,8 +63900,6 @@ L10n lookupL10n(Locale locale) {
       return L10nKo();
     case 'ru':
       return L10nRu();
-    case 'zh':
-      return L10nZh();
   }
 
   throw FlutterError(

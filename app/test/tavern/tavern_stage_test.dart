@@ -54,8 +54,8 @@ Future<String> _open(WidgetTester tester, PreviewTavern tavern, {Size size = con
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TavernStagePanel), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-stage-session')), findsOneWidget); // 本局 first
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-usage')), findsOneWidget);
     expect(find.text('200'), findsOneWidget); // the prompt
@@ -94,12 +94,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('状态')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('State')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-state')), findsOneWidget);
-    expect(find.text('这张卡还没有状态'), findsOneWidget);
+    expect(find.text('This card keeps no state yet'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('导演')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Director')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-director')), findsOneWidget);
   });
@@ -148,7 +148,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
     final tile = find.byKey(const ValueKey('tavern-chat-preset'));
-    expect(find.descendant(of: tile, matching: find.text('跟随默认')), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('Default')), findsOneWidget);
 
     await tester.tap(tile);
     await tester.pumpAndSettle();
@@ -169,7 +169,7 @@ void main() {
     await _open(tester, _Recorded(empty: true));
     await tester.tap(find.byKey(const ValueKey('bot-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-stage-turn-none')), findsOneWidget);
   });
@@ -183,7 +183,7 @@ void main() {
     // 本局 first: a whole turn's prompt is not read for it.
     expect(tavern.reads, 0);
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('本回合')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('This turn')));
     await tester.pumpAndSettle();
     final before = tavern.reads;
     expect(before, greaterThan(0));

@@ -223,12 +223,12 @@ void main() {
       await pumpFrames(tester, 6);
       await tester.longPress(find.text('给设置页加深色模式'));
       await pumpFrames(tester, 8);
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share image'), findsNothing);
       expect(find.text('分享对话'), findsNothing);
-      expect(find.text('重命名'), findsOneWidget);
-      expect(find.text('归档'), findsOneWidget);
-      await tester.tap(find.text('分享'));
+      expect(find.text('Rename'), findsOneWidget);
+      expect(find.text('Archive'), findsOneWidget);
+      await tester.tap(find.text('Share'));
       await pumpFrames(tester, 8);
       expect(find.byType(SharePanel), findsOneWidget);
       final scope = tester.widget<SegmentedPill<ShareScope>>(find.byType(SegmentedPill<ShareScope>));
@@ -249,8 +249,8 @@ void main() {
       );
       await pumpFrames(tester, 6);
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-      final back = tester.getRect(find.byTooltip('返回'));
-      final terminal = tester.getRect(find.byTooltip('终端'));
+      final back = tester.getRect(find.byTooltip('Back'));
+      final terminal = tester.getRect(find.byTooltip('Terminal'));
       expect(terminal.size, back.size);
       expect(terminal.top, back.top);
       expect(width - terminal.right, back.left);
@@ -268,11 +268,11 @@ void main() {
       final tabs = find.byType(GlassSegments);
       final track = tester.getRect(tabs);
       final thumb = tester.getRect(find.descendant(of: tabs, matching: find.byType(Positioned)).first);
-      expect(find.descendant(of: tabs, matching: find.text('子代理')), findsOneWidget);
+      expect(find.descendant(of: tabs, matching: find.text('Subagent')), findsOneWidget);
       expect(track.right - thumb.right, moreOrLessEquals(SegmentedPill.inset));
       expect(thumb.top - track.top, moreOrLessEquals(SegmentedPill.inset));
       // The label sits in the middle of its thumb, with room on both sides.
-      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('子代理')));
+      final label = tester.getRect(find.descendant(of: tabs, matching: find.text('Subagent')));
       expect(label.left - thumb.left, moreOrLessEquals(thumb.right - label.right, epsilon: 0.5));
       expect(label.left - thumb.left, greaterThanOrEqualTo(6));
     });
@@ -292,7 +292,7 @@ void main() {
     testWidgets('a one-shot child shows the read-only bar, same size as the composer', (tester) async {
       await _pumpChat(tester, brokenId);
       expect(find.byType(Composer), findsNothing);
-      expect(find.text('一次性子代理，只能查看'), findsOneWidget);
+      expect(find.text('One-shot subagent · View only'), findsOneWidget);
       final bar = tester.getRect(find.byType(ReadOnlyBar));
       expect(bar.height, ReadOnlyBar.height);
 
@@ -314,8 +314,8 @@ void main() {
           ),
         ],
       );
-      expect(find.text('在「dsh-app」中'), findsOneWidget);
-      final chip = find.ancestor(of: find.text('在「dsh-app」中'), matching: find.byType(InkWell));
+      expect(find.text('In “dsh-app”'), findsOneWidget);
+      final chip = find.ancestor(of: find.text('In “dsh-app”'), matching: find.byType(InkWell));
       // Centred under the greeting.
       final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
       expect(tester.getCenter(chip.first).dx, moreOrLessEquals(width / 2, epsilon: 0.5));
@@ -331,10 +331,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('ChatGPT 登录已失效'), findsOneWidget);
-      expect(find.text('重新登录'), findsOneWidget);
+      expect(find.text('ChatGPT sign-in expired'), findsOneWidget);
+      expect(find.text('Sign in again'), findsOneWidget);
       // The key sits in the row's 24 lead line, vertically centred on it.
-      final key = tester.getRect(find.widgetWithText(TextButton, '重新登录'));
+      final key = tester.getRect(find.widgetWithText(TextButton, 'Sign in again'));
       final glyph = tester.getRect(find.byIcon(AppIcons.noApiKey));
       expect(key.center.dy, moreOrLessEquals(glyph.center.dy, epsilon: 0.5));
     });
@@ -363,14 +363,14 @@ void main() {
       );
       await tester.tap(find.text('fetch'));
       await tester.pumpAndSettle();
-      expect(find.text('分享'), findsOneWidget);
-      expect(find.text('分享图片'), findsNothing);
-      await tester.tap(find.text('分享'));
+      expect(find.text('Share'), findsOneWidget);
+      expect(find.text('Share image'), findsNothing);
+      await tester.tap(find.text('Share'));
       await tester.pumpAndSettle();
       expect(shown.last, ArtifactAction.share);
       await tester.tap(find.text('path only'));
       await tester.pumpAndSettle();
-      expect(find.text('分享'), findsNothing);
+      expect(find.text('Share'), findsNothing);
     });
   });
 

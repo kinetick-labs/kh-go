@@ -168,7 +168,7 @@ void main() {
 
   testWidgets('ordinary output has no clip marker and no view-all bar', (tester) async {
     await tester.pumpWidget(_detail(_numbered(40)));
-    expect(find.text('查看全部'), findsNothing);
+    expect(find.text('View all'), findsNothing);
     expect(_shown(tester), contains('line 40'));
     expect(_shown(tester), isNot(contains('省略')));
   });
@@ -188,19 +188,19 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('查看全部'));
+    await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
     expect(find.byType(OutputPage), findsOneWidget);
-    expect(find.text('输出'), findsOneWidget);
+    expect(find.text('out'), findsOneWidget);
     expect(find.text('line 1', findRichText: true), findsOneWidget);
     // Rows are built as they scroll into view, not all 5000 at once.
     expect(find.text('line 2500', findRichText: true), findsNothing);
 
-    await tester.tap(find.byTooltip('跳到末尾'));
+    await tester.tap(find.byTooltip('Jump to end'));
     await tester.pumpAndSettle();
     expect(find.text('line 5000', findRichText: true), findsOneWidget);
-    expect(find.byTooltip('回到开头'), findsOneWidget);
-    await tester.tap(find.byTooltip('回到开头'));
+    expect(find.byTooltip('Back to top'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back to top'));
     await tester.pumpAndSettle();
     expect(find.text('line 1', findRichText: true), findsOneWidget);
 
@@ -209,7 +209,7 @@ void main() {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
       return null;
     });
-    await tester.tap(find.byTooltip('复制全文'));
+    await tester.tap(find.byTooltip('Copy all'));
     await tester.pump();
     expect(copied, output);
     await tester.pump(const Duration(seconds: 5));
@@ -229,9 +229,9 @@ void main() {
     await tester.pumpWidget(_detail('ok', args: {'command': command}));
     expect(_shown(tester), contains(r'$ line 1'));
     expect(find.text('中间省略 1,800 行'), findsOneWidget);
-    await tester.tap(find.text('查看全部'));
+    await tester.tap(find.text('View all'));
     await tester.pumpAndSettle();
-    expect(find.text('命令'), findsOneWidget);
+    expect(find.text('Command'), findsOneWidget);
     // The prompt is decoration: the full page (and its copy) is the command itself.
     expect(tester.widget<OutputPage>(find.byType(OutputPage)).text, command);
   });
@@ -276,7 +276,7 @@ void main() {
     expect(colourOf('ok'), isNot(colourOf('failed')));
     // Characters counted without the colour codes.
     expect(find.text('共 3 行 · 14 字'), findsOneWidget);
-    await tester.tap(find.byTooltip('复制全文'));
+    await tester.tap(find.byTooltip('Copy all'));
     await tester.pump();
     expect(copied, 'ok\nfailed\nhere');
     await tester.pump(const Duration(seconds: 5));
@@ -303,13 +303,13 @@ void main() {
     expect(find.text('共 300,002 行 · 3,300,008 字'), findsOneWidget);
 
     final oneLine = '\x1B[32m${'x' * 8000000}';
-    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: '输出', text: oneLine, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: 'out', text: oneLine, ansi: true)));
     await tester.pump();
     expect(find.text('共 1 行 · 8,000,000 字'), findsOneWidget);
 
     // Megabytes of digits after ESC[ are not a colour: plain text, in bounded rows.
     final runaway = '\x1B[${'1;' * 2000000}m tail';
-    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: '输出', text: runaway, ansi: true)));
+    await tester.pumpWidget(testApp(OutputPage(key: UniqueKey(), title: 'out', text: runaway, ansi: true)));
     await tester.pump();
     final rows = tester.widgetList<RichText>(find.byType(RichText)).map((w) => w.text.toPlainText().length);
     expect(rows.every((length) => length <= 4000), isTrue);

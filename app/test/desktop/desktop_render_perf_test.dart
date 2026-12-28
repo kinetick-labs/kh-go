@@ -188,7 +188,7 @@ void main() {
           overrides: desktopOverrides(),
           child: MaterialApp(
             theme: buildLightTheme(),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: DesktopFrame(chat: chatProbe, panel: null),

@@ -72,7 +72,7 @@ void main() {
       });
     });
     addTearDown(sub.close);
-    await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('归档')));
+    await tester.tap(find.descendant(of: find.byType(SelectionActionBar), matching: find.text('Archive')));
     await tester.pump();
     expect(entered, isTrue, reason: 'Outer real action must reach current.select(null).');
     expect(routeWasCovered, isTrue, reason: 'The public inner flow must take its route rejection branch.');

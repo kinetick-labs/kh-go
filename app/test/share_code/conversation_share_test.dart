@@ -163,7 +163,7 @@ void main() {
       expect(tool.t, 5200);
       expect(tool.d, 20000);
       expect(tool.status, ToolOutcome.failed);
-      expect(tool.verb, '运行');
+      expect(tool.verb, 'Run');
     });
 
     test('texts are redacted everywhere', () {

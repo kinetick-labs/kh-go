@@ -24,8 +24,8 @@ Widget _app(PreviewTavern tavern, Widget home) => ProviderScope(
   overrides: [tavernProvider.overrideWith((ref) => tavern), tavernIslandBuilderProvider.overrideWithValue(_fakeIsland)],
   child: MaterialApp(
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: home,
   ),
@@ -52,7 +52,7 @@ final _island = find.byKey(const ValueKey('island:$_status'));
 final _asText = find.byWidgetPredicate((w) => w is MarkdownBody && w.text.contains('好感'));
 
 Future<void> _setup(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')));
   await tester.pumpAndSettle();
   await tester.scrollUntilVisible(
     find.byKey(const ValueKey('tavern-character-render')),
@@ -95,7 +95,7 @@ void main() {
     final follow = find.byKey(const ValueKey('tavern-character-render-follow'));
     expect(follow, findsNothing);
 
-    await tester.tap(find.descendant(of: tile, matching: find.text('整页画布')));
+    await tester.tap(find.descendant(of: tile, matching: find.text('Canvas')));
     await tester.pumpAndSettle();
     expect((await SharedPreferences.getInstance()).getString(_key), 'canvas');
     expect(follow, findsOneWidget);

@@ -132,7 +132,7 @@ Future<ProviderContainer> _pump(
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        locale: const Locale('zh'),
+        locale: const Locale('en'),
         supportedLocales: L10n.supportedLocales,
         localizationsDelegates: L10n.localizationsDelegates,
         theme: testTheme(Brightness.light),
@@ -152,13 +152,13 @@ void main() {
     final runtime = _Runtime(_snapshot());
     final secrets = _Secrets();
     await _pump(tester, runtime, secrets);
-    expect(find.text('未开启'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('linux-switch')));
     await tester.pumpAndSettle();
 
     expect(runtime.calls, ['getStatus', 'setProxy(inherit)', 'setEnabled(true)']);
-    expect(find.text('已开启'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
     expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
   });
 
@@ -171,14 +171,14 @@ void main() {
       }),
     );
     await _pump(tester, runtime, _Secrets(), settle: false);
-    expect(find.text('下载基础系统'), findsOneWidget);
+    expect(find.text('Downloading the base system'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
     runtime.status = _snapshot({'state': 'enabled', 'enabled': true});
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('下载基础系统'), findsNothing);
-    expect(find.text('已开启'), findsOneWidget);
+    expect(find.text('Downloading the base system'), findsNothing);
+    expect(find.text('Active'), findsOneWidget);
     expect(runtime.calls.where((call) => call == 'getStatus').length, 2);
   });
 
@@ -188,7 +188,7 @@ void main() {
     final runtime = _Runtime(_snapshot({'state': 'stopped', 'restartRequired': true}));
     final bridge = _Bridge();
     await _pump(tester, runtime, _Secrets(), bridge: bridge);
-    expect(find.text('Linux 已经停止，重新打开 App 后才能再开启。'), findsOneWidget);
+    expect(find.text('Linux has stopped. Reopen the app to turn it on again.'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('linux-switch')));
     await tester.pumpAndSettle();
     expect(runtime.calls, ['getStatus']);
@@ -205,7 +205,7 @@ void main() {
     await _pump(tester, runtime, _Secrets(), bridge: bridge);
     await tester.tap(find.byKey(const ValueKey('linux-reopen')));
     await tester.pump();
-    expect(find.text('没能自动重新打开，请手动退出 App 再打开。'), findsOneWidget);
+    expect(find.text('Couldn\'t reopen the app. Quit it and open it again.'), findsOneWidget);
   });
 
   testWidgets('a Linux that can still be turned on offers no reopen', (tester) async {
@@ -218,10 +218,10 @@ void main() {
     final secrets = _Secrets();
     await _pump(tester, runtime, secrets);
 
-    await tester.tap(find.text('手动'));
+    await tester.tap(find.text('Manual'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'http://127.0.0.1:7890');
-    await tester.tap(find.text('保存').last);
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
 
     expect(runtime.proxies.last, {'mode': 'manual', 'httpProxy': 'http://127.0.0.1:7890'});
@@ -244,7 +244,7 @@ void main() {
     expect(runtime.calls, ['setProxy(manual)', 'setEnabled(true)']);
   });
 
-  group('重新安装 Linux', () {
+  group('Reinstall Linux', () {
     final row = find.byKey(const ValueKey('linux-reinstall'));
     Future<void> tapRow(WidgetTester tester) async {
       await tester.ensureVisible(row);
@@ -258,7 +258,7 @@ void main() {
       );
       await _pump(tester, runtime, _Secrets());
       await tapRow(tester);
-      expect(find.text('重新安装 Linux？'), findsNothing);
+      expect(find.text('Reinstall Linux?'), findsNothing);
       expect(runtime.calls, ['getStatus']);
     });
 
@@ -266,12 +266,12 @@ void main() {
       final runtime = _Runtime(_snapshot());
       await _pump(tester, runtime, _Secrets());
       await tapRow(tester);
-      expect(find.text('重新安装 Linux？'), findsOneWidget);
-      expect(find.textContaining('账号登录态（如 gh）'), findsOneWidget);
+      expect(find.text('Reinstall Linux?'), findsOneWidget);
+      expect(find.textContaining('账号登录态 (如 gh)'), findsOneWidget);
       expect(find.textContaining('对话工作区文件不受影响'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
-      expect(find.text('重新安装 Linux？'), findsNothing);
+      expect(find.text('Reinstall Linux?'), findsNothing);
       expect(runtime.calls, ['getStatus']);
     });
 
@@ -300,7 +300,7 @@ void main() {
 
       expect(runtime.calls, ['getStatus', 'discardRetained', 'getStatus']);
       expect(find.textContaining('旧的 Linux 数据已不兼容'), findsNothing);
-      expect(find.text('未开启'), findsOneWidget);
+      expect(find.text('Off'), findsOneWidget);
       // The wish stays as it was, and nothing switched Linux on.
       expect((await SharedPreferences.getInstance()).getBool(OhosLinuxController.wantedKey), isTrue);
     });
@@ -312,13 +312,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
       expect(runtime.calls, ['getStatus', 'discardRetained']);
-      expect(find.textContaining('请彻底退出并重开 App，再点「重新安装 Linux」'), findsOneWidget);
+      expect(find.textContaining('请彻底退出并重开 App，再点 “重新安装 Linux”'), findsOneWidget);
 
       runtime.discardError = PlatformException(code: 'EIO');
       await tapRow(tester);
       await tester.tap(find.byKey(const ValueKey('linux-reinstall-confirm')));
       await tester.pumpAndSettle();
-      expect(find.text('没能重新安装：EIO'), findsOneWidget);
+      expect(find.text('Couldn’t reinstall: EIO'), findsOneWidget);
     });
 
     testWidgets('a VM started in this run of the app locks it until the app restarts', (tester) async {
@@ -328,7 +328,7 @@ void main() {
       await _pump(tester, runtime, _Secrets());
       expect(find.textContaining('请完全退出并重开 App 后再重装'), findsOneWidget);
       await tapRow(tester);
-      expect(find.text('重新安装 Linux？'), findsNothing);
+      expect(find.text('Reinstall Linux?'), findsNothing);
       expect(runtime.calls, ['getStatus']);
     });
   });

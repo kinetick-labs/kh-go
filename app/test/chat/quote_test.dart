@@ -207,7 +207,7 @@ void main() {
     var removed = 0;
     await _pump(tester, onRemove: () => removed++);
     expect(find.bySemanticsLabel('引用：$_short'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('移除引用'));
+    await tester.tap(find.bySemanticsLabel('Remove quote'));
     expect(removed, 1);
     semantics.dispose();
   });

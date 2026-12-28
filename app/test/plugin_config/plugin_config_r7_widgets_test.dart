@@ -61,7 +61,7 @@ void main() {
 
   testWidgets('设置 › 引擎参数 › 插件: three names apart, the covered one marked', (tester) async {
     await pumpConfigPage(tester, const EngineSettingsHubPage(), voiceKitApi(), host: voiceKitHost(), height: 1200);
-    for (final title in ['语音输入 · 语音识别', '语音输入 · SenseVoice 本地识别', '语音输入 · 语音转写接口', '翻译', '天气']) {
+    for (final title in ['Voice input · Speech recognition', '语音输入 · SenseVoice 本地识别', '语音输入 · 语音转写接口', 'Translate', '天气']) {
       expect(_tile(title), findsOneWidget, reason: title);
     }
     expect(find.text(_fixed), findsOneWidget);
@@ -85,7 +85,7 @@ void main() {
 
   testWidgets('a writable entry of the kit: no note', (tester) async {
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'speech-to-text'), voiceKitApi(), host: voiceKitHost());
-    expect(find.text('语音输入 · 语音识别'), findsWidgets);
+    expect(find.text('Voice input · Speech recognition'), findsWidgets);
     expect(find.text(_fixedNote), findsNothing);
   });
 
@@ -94,11 +94,11 @@ void main() {
   ) async {
     final bundle = PluginBundle.fromJson(voiceKitBundles().first);
     await _launch(tester, (context) => showBundleSheet(context, bundle), voiceKitApi());
-    for (final name in ['语音识别', 'SenseVoice 本地识别', '语音转写接口']) {
+    for (final name in ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口']) {
       expect(_row(name), findsOneWidget, reason: name);
     }
     expect(find.descendant(of: _row('SenseVoice 本地识别'), matching: find.text(_fixed)), findsOneWidget);
-    expect(find.descendant(of: _row('语音识别'), matching: find.text(_fixed)), findsNothing);
+    expect(find.descendant(of: _row('Speech recognition'), matching: find.text(_fixed)), findsNothing);
     await tester.tap(_row('SenseVoice 本地识别'));
     await flush(tester);
     expect(find.byType(PluginConfigPage), findsOneWidget);
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('English', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     await pumpConfigPage(tester, const EngineSettingsHubPage(), voiceKitApi(), host: voiceKitHost(), height: 1200);
     expect(_tile('Voice input · Local SenseVoice recognition'), findsOneWidget);
     expect(_tile('Voice input · Speech recognition'), findsOneWidget);
@@ -157,7 +157,7 @@ void main() {
     expect(find.text(_listFailed), findsOneWidget);
     expect(find.text(_fixedNote), findsNothing);
     host.failListBundles = false;
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await flush(tester);
     expect(find.text(_fixedNote), findsOneWidget);
   });
@@ -170,12 +170,12 @@ void main() {
       host: voiceKitHost(),
       height: 1200,
     );
-    for (final title in ['语音识别', 'SenseVoice 本地识别', '语音转写接口', '翻译', '天气']) {
+    for (final title in ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口', 'Translate', '天气']) {
       expect(_tile(title), findsOneWidget, reason: title);
     }
     expect(find.textContaining('语音输入 ·'), findsNothing);
     expect(find.text(_fixed), findsNothing);
-    expect(find.text('只读'), findsNothing);
+    expect(find.text('Read only'), findsNothing);
     await tester.tap(find.text('SenseVoice 本地识别'));
     await flush(tester);
     expect(find.byType(PluginConfigPage), findsOneWidget);

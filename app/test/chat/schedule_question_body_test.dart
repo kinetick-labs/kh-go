@@ -88,7 +88,7 @@ void main() {
     testWidgets('scrolling the full schedule body keeps choices stationary at $size/$scale', (tester) async {
       final request = _request();
       final harness = await _chat(tester, request, size: size, scale: scale);
-      final submit = find.widgetWithText(FilledButton, '提交');
+      final submit = find.widgetWithText(FilledButton, 'Submit');
       // ChatList follows pending questions to their actions. Check that real
       // position; ensureVisible assumes a viewport without ChatList's anchor.
       expect(submit.hitTestable(), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
     expect(find.text(prompt), findsOneWidget);
     expect(find.text('合成每日检查'), findsOneWidget);
     expect(find.text(r'visible\u202ekey'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '提交')).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Submit')).onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -192,17 +192,17 @@ void main() {
     );
 
     await tester.pumpWidget(page('ordinary'));
-    await tester.tap(find.text('其他回答'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester);
     await tester.enterText(find.byType(TextField), '补充说明');
     await tester.pump();
-    final submit = find.widgetWithText(FilledButton, '提交');
+    final submit = find.widgetWithText(FilledButton, 'Submit');
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
     await tester.tap(find.text('授权 / Authorize'));
     await tester.pump();
 
     await tester.pumpWidget(page('schedule-authorization'));
-    expect(find.text('其他回答'), findsNothing);
+    expect(find.text('Other answer'), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await tester.tap(find.text('授权 / Authorize'));
@@ -220,7 +220,7 @@ void main() {
     final request = UserQuestionRequest.fromWaterfall('ordinary', 's1', payload);
     await _chat(tester, request);
     expect(find.byType(ScheduleQuestionBody), findsNothing);
-    expect(find.text('其他回答'), findsOneWidget);
+    expect(find.text('Other answer'), findsOneWidget);
     expect(find.text(request.questions.single.question), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

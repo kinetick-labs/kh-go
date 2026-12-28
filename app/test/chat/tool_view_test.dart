@@ -155,7 +155,7 @@ void main() {
       }),
       ('列出要做的事', '补测试 · 改超时'),
     );
-    expect(row({'done': '**修好了**\n细节'}), ('做完一件事', '修好了'));
-    expect(row({}), ('看看群里的任务', ''));
+    expect(row({'done': '**修好了**\n细节'}), ('Finished a task', '修好了'));
+    expect(row({}), ('Looked at the room', ''));
   });
 }

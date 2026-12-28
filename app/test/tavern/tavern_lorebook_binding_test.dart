@@ -49,8 +49,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -85,10 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     final row = find.byKey(const ValueKey('tavern-chat-lorebooks'));
-    expect(find.descendant(of: row, matching: find.text('无')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('None')), findsOneWidget);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('这段对话的世界书'), findsOneWidget);
+    expect(find.text('Lorebooks for this chat'), findsOneWidget);
     expect(
       find.descendant(of: find.byKey(ValueKey('tavern-bind-lorebook-$town')), matching: find.text('1 条 · 全局')),
       findsOneWidget,
@@ -107,7 +107,7 @@ void main() {
     final (tavern, town, inn) = await _library(tester);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -115,7 +115,7 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('「林晚」的世界书'), findsOneWidget);
+    expect(find.text('Lorebooks for 林晚'), findsOneWidget);
 
     await _flip(tester, town);
     await _flip(tester, inn);
@@ -135,7 +135,7 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('用「阿遥」时的世界书'), findsOneWidget);
+    expect(find.text('Lorebooks as 阿遥'), findsOneWidget);
     await _flip(tester, inn);
     expect(((await tavern.readSettings())['personaLorebooks'] as Map)[persona.id], [inn]);
 
@@ -151,7 +151,7 @@ void main() {
     });
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));
@@ -159,19 +159,19 @@ void main() {
     await _center(tester, row);
     await tester.tap(row);
     await tester.pumpAndSettle();
-    expect(find.text('已删除的世界书'), findsOneWidget);
+    expect(find.text('A deleted lorebook'), findsOneWidget);
     expect(find.byKey(ValueKey('tavern-bind-lorebook-$town')), findsOneWidget);
 
     await _flip(tester, inn);
     expect(((await tavern.readSettings())['characterLorebooks'] as Map)['sample-innkeeper'], isEmpty);
-    expect(find.text('已删除的世界书'), findsNothing);
+    expect(find.text('A deleted lorebook'), findsNothing);
   });
 
   testWidgets('with an empty library the picker points to it', (tester) async {
     final tavern = PreviewTavern(tick: Duration.zero);
     await _open(tester, tavern, const TavernCharacterPage(characterId: 'sample-innkeeper'));
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')),
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-character-lorebooks'));

@@ -103,7 +103,7 @@ void main() {
 
     expect(find.byType(MentionPicker), findsOneWidget);
     expect(find.byType(SlashPalette), findsNothing);
-    for (final title in ['文件', '子代理', '对话']) {
+    for (final title in ['File', 'Subagent', 'Chat']) {
       expect(find.text(title), findsOneWidget);
     }
     final files = tester.getRect(find.text('README.md'));
@@ -173,7 +173,7 @@ void main() {
     expect(find.text('修复登录重复提交'), findsOneWidget); // the chip
     // Picked lately: first under 「最近」 on the next bare @.
     await _type(tester, '@');
-    expect(find.text('最近'), findsOneWidget);
+    expect(find.text('Recent'), findsOneWidget);
     final recent = tester.getRect(find.descendant(of: find.byType(MentionPicker), matching: find.text('修复登录重复提交')));
     expect(recent.top, lessThan(tester.getRect(find.text('README.md')).top));
   });
@@ -189,7 +189,7 @@ void main() {
     expect(find.text('main.dart'), findsOneWidget);
     expect(find.text('ui/'), findsOneWidget);
     // A path lists files only.
-    expect(find.text('对话'), findsNothing);
+    expect(find.text('Chat'), findsNothing);
     // Picking the folder row itself makes a folder chip.
     await tester.tap(find.text('ui/'));
     await _settle(tester);
@@ -235,8 +235,8 @@ void main() {
     await setup.pump(tester);
     await _type(tester, '@');
     expect(find.text('修复登录重复提交'), findsOneWidget);
-    expect(find.text('3小时'), findsOneWidget);
-    expect(find.text('文件'), findsNothing);
+    expect(find.text('3 h'), findsOneWidget);
+    expect(find.text('File'), findsNothing);
     expect(setup.carrier.calls, isEmpty);
     await tester.tap(find.text('修复登录重复提交'));
     await _settle(tester);

@@ -6,7 +6,7 @@
 
 ## 准备
 
-需要完整 dsh-go 源码、Node 22.19+、仓库指定的 Flutter，以及已经准备好依赖、本地化、App 字体和测试字体的 `app/`。预览沿用 `test/flutter_test_config.dart` 的严格字体检查；缺字体会失败，不静默换成占位字体。`DSH_TEST_FONT_DIR` 可指定 Noto Sans CJK 字体目录，见 `app/test/support/test_fonts.dart`。
+需要完整 dsh-go 源码、Node 22.19+、仓库指定的 Flutter，以及已经准备好依赖、本地化、App 字体和测试字体的 `app/`。预览沿用 `test/flutter_test_config.dart` 的严格字体检查；缺字体会失败，不静默换成占位字体。`KH_TEST_FONT_DIR` 可指定 Noto Sans CJK 字体目录，见 `app/test/support/test_fonts.dart`。
 
 先按项目现有流程准备 App；预览本身运行 `flutter test --no-pub`，不改依赖、构建配置或生成本地化。它是源码仓库内的开发工具，不是手机内置技能的一部分。
 

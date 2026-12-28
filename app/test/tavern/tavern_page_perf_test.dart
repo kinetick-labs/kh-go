@@ -115,7 +115,7 @@ void main() {
       tavernPerfLine('island:0a1b', {'span': 5000, 'frames': 300, 'long': 0, 'worst': 17}, lowPower: true),
       '[tavern-perf] island:0a1b 5.0s frames=300 fps=60.0 long=0 worst=17ms lowPower=true',
     );
-    expect(tavernPerfLog, isFalse, reason: 'off unless built with --dart-define=DSH_TAVERN_PERF=true');
+    expect(tavernPerfLog, isFalse, reason: 'off unless built with --dart-define=KH_TAVERN_PERF=true');
   });
 
   testWidgets('酒馆设置 › 显示 has 省电渲染, off until chosen', (tester) async {
@@ -127,8 +127,8 @@ void main() {
       ProviderScope(
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernSettingsPage(),
         ),
@@ -138,8 +138,8 @@ void main() {
     const key = ValueKey('tavern-low-power');
     await tester.scrollUntilVisible(find.byKey(key), 300, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
-    expect(find.text('省电渲染'), findsOneWidget);
-    expect(find.text('去掉卡片网页里的模糊和循环动画，手机更流畅'), findsOneWidget);
+    expect(find.text('Power-saving pages'), findsOneWidget);
+    expect(find.text('No blur or looping animations in cards\' web pages, so the phone runs smoother'), findsOneWidget);
     final tile = find.descendant(of: find.byKey(key), matching: find.byType(Switch));
     expect(tester.widget<Switch>(tile).value, isFalse);
     await tester.tap(tile);

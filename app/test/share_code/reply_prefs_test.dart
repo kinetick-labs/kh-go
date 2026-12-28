@@ -25,7 +25,7 @@ void main() {
       net: FakeShareNet(),
       fs: fs,
     );
-    expect(plan.changes.single.detail, '替换现有内容');
+    expect(plan.changes.single.detail, 'Replace existing content');
     expect(plan.defaultSelection, isEmpty);
     await fs.deleteImportedAgentsMd();
     expect(fs.file(GuestFs.importedAgentsMd).existsSync(), isFalse);
@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReplyPrefsPage), findsNothing);
     expect(await fs.readImportedAgentsMd(), '用中文回答。');
-    expect(find.text('已保存'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
   for (final text in ['', '用中文回答。\n我主要写 Flutter。']) {

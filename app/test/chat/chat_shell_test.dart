@@ -80,7 +80,7 @@ void main() {
         expect(chips[2].top - chips[1].bottom, moreOrLessEquals(SuggestionCardMetrics.gap));
 
         // Greeting centred on the screen.
-        final greeting = tester.getRect(find.text('下午好'));
+        final greeting = tester.getRect(find.text('Good afternoon'));
         expect(greeting.center.dx, moreOrLessEquals(width / 2, epsilon: 0.5));
       });
     }
@@ -95,7 +95,7 @@ void main() {
 
     testWidgets('disconnected: the chips do nothing', (tester) async {
       await _pump(tester, ChatHarness(connected: false));
-      expect(find.text('引擎未连接'), findsOneWidget);
+      expect(find.text('Engine disconnected'), findsOneWidget);
       await tester.tap(find.text(defaultSuggestions[0].label));
       await tester.pump();
       final field = tester.widget<TextField>(find.byType(TextField));
@@ -125,7 +125,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byKey(const ValueKey('composer-model')));
     await pumpFrames(tester, 8);
-    expect(find.text('思考深度'), findsOneWidget);
+    expect(find.text('Thinking effort'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -142,7 +142,7 @@ void main() {
     testWidgets('new chat, model sheet, effort, palette', (tester) async {
       await _pump(tester, ChatHarness());
       expect(tester.takeException(), isNull);
-      expect(find.text('下午好'), findsOneWidget);
+      expect(find.text('Good afternoon'), findsOneWidget);
 
       await tester.tap(find.byType(TextField));
       await tester.pump();
@@ -153,10 +153,10 @@ void main() {
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('不思考'));
+      await tester.tap(find.text('No thinking'));
       await pumpFrames(tester, 6);
       expect(tester.takeException(), isNull);
-      expect(find.text('思考深度'), findsNothing, reason: 'closed at once');
+      expect(find.text('Thinking effort'), findsNothing, reason: 'closed at once');
       expect(find.text('V41 Flash 不思考'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '/');
@@ -182,7 +182,7 @@ void main() {
       chat.emit(const ChatState(loading: false, title: '修复登录重复提交', autoApprove: true, notice: '图片已作为文件发送'));
       await pumpFrames(tester, 2);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byTooltip('关闭').first);
+      await tester.tap(find.byTooltip('Close').first);
       await pumpFrames(tester, 2);
       expect(tester.takeException(), isNull);
     });
@@ -207,9 +207,9 @@ void main() {
       await pumpFrames(tester, 8);
       // Settings-row anatomy: titles at textStart of the card, line icons.
       final card = find
-          .ancestor(of: find.widgetWithText(SettingsTile, '插话'), matching: find.byType(GlassSurface))
+          .ancestor(of: find.widgetWithText(SettingsTile, 'Steer'), matching: find.byType(GlassSurface))
           .first;
-      expect(tester.getTopLeft(find.text('插话')).dx - tester.getTopLeft(card).dx, SettingsMetrics.textStart);
+      expect(tester.getTopLeft(find.text('Steer')).dx - tester.getTopLeft(card).dx, SettingsMetrics.textStart);
       for (final icon in [AppIcons.steer, AppIcons.interrupt, AppIcons.queued]) {
         final glyph = find.descendant(of: card, matching: find.byIcon(icon));
         expect(tester.widget<Icon>(glyph).size, SettingsMetrics.lineGlyph);

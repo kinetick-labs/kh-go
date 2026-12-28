@@ -15,16 +15,15 @@ void main() {
         query,
         spots: SettingsIndex.spots,
         features: featureSections,
-        zh: lookupL10n(AppLocale.zhCN),
         en: lookupL10n(AppLocale.en),
         androidFeatures: false,
         ios: ios,
       ))
         hit.spot?.id,
     ];
-    expect(search('手机操控'), contains('page:phone'));
+    expect(search('Phone control'), contains('page:phone'));
     expect(search('完成后返回'), contains('phone-return'));
-    expect(search('手机操控', ios: false), isNot(contains('page:phone')));
+    expect(search('Phone control', ios: false), isNot(contains('page:phone')));
     expect(SettingsIndex.androidOnlyLink('phone', ios: true), isFalse);
     expect(SettingsIndex.androidOnlyLink('phone'), isTrue);
     expect(SettingsIndex.androidOnlyLink('phone-confirm', ios: true), isTrue);

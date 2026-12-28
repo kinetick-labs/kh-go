@@ -5,20 +5,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/community_state.dart';
-import '../../state/market_stats.dart';
-import '../../state/plugins_state.dart';
 import '../common/app_sheet.dart';
 import '../common/fluid_bits.dart';
-import '../common/list_page_row.dart';
-import '../plugins/engagement_widgets.dart';
-import '../plugins/plugin_detail_sheet.dart' show showMarketPluginSheet;
-import '../plugins/plugin_widgets.dart';
 import '../settings/settings_widgets.dart' show SettingsTile;
 import '../share/qr_code.dart';
 import '../theme/app_icons.dart';
@@ -80,98 +73,6 @@ IconData communityGroupIcon(String kind) => switch (kind) {
   _ => AppIcons.link,
 };
 
-/// A recommended plugin, market-row style: icon, name, the curator's line,
-/// and the 获取 capsule. Every state opens the market's detail sheet, where
-/// installing happens (with its trust note), like the market itself.
-class CommunityPluginRow extends ConsumerWidget {
-  const CommunityPluginRow({super.key, required this.pick, required this.entry});
-
-  final CommunityPlugin pick;
-
-  /// The plugin in the market index; null while the index loads.
-  final MarketEntry? entry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final entry = this.entry;
-    final plugin = entry?.plugin;
-    final locale = Localizations.localeOf(context).languageCode;
-    final bundles = ref.watch(installedPluginsProvider.select((s) => s.value));
-    final job = plugin == null ? null : ref.watch(pluginInstallsProvider.select((jobs) => jobs[plugin.name]));
-    final target = pluginStatsTarget(pick.name);
-    final itemStats = ref.watch(marketItemStatsProvider(target));
-    final liked = ref.watch(marketEngagementProvider.select((e) => e.isLiked(target)));
-    final title = entry?.title(locale) ?? pick.name;
-    final subtitle = pick.note ?? entry?.summary(locale) ?? plugin?.author;
-    void open() => unawaited(showMarketPluginSheet(context, entry!));
-    final trailing = PluginInstallButton(
-      status: plugin == null ? MarketInstallStatus.notInstalled : marketInstallStatus(plugin, bundles),
-      job: job,
-      onPressed: entry == null ? null : open,
-    );
-    if (!itemStats.hasCounts) {
-      return ListPageRow(
-        leading: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon),
-        leadingWidth: 40,
-        title: title,
-        titleStyle: pluginRowTitle(context),
-        subtitle: subtitle,
-        trailing: trailing,
-        onTap: entry == null ? null : open,
-      );
-    }
-    final colors = DshColors.of(context);
-    return InkWell(
-      onTap: entry == null ? null : open,
-      splashFactory: rowSplash(context),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 64),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ListPageRow.horizontal, vertical: 10),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 40,
-                child: Center(child: PluginAvatar(name: pick.name, title: title, icon: plugin?.icon)),
-              ),
-              const SizedBox(width: ListPageRow.gap),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: pluginRowTitle(context)),
-                    if (subtitle != null && subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.textTertiary),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    EngagementInlineRow(
-                      downloads: itemStats.downloads,
-                      likes: itemStats.likes,
-                      liked: liked,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              trailing,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A group or forum link as a hub row: tinted icon, name, one line. Groups
-/// with a QR code or a number open [showCommunityGroupSheet] (a QR glyph at
-/// the end says so); plain links open in the browser (a chevron).
 class CommunityGroupRow extends StatelessWidget {
   const CommunityGroupRow({super.key, required this.group});
 

@@ -518,23 +518,23 @@ void main() {
             ),
           ),
         );
-        await tester.tap(find.text('打开'));
+        await tester.tap(find.text('Open'));
         // The progress line runs while loading: no settling until it fails.
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 200));
         }
         _platform.controller.fail();
         await tester.pumpAndSettle();
-        expect(find.text('页面没有打开'), findsOneWidget);
-        final back = tester.getRect(_button('返回'));
-        final graphic = tester.getRect(find.text('页面没有打开'));
+        expect(find.text('Couldn’t open the page'), findsOneWidget);
+        final back = tester.getRect(_button('Back'));
+        final graphic = tester.getRect(find.text('Couldn’t open the page'));
         expect(graphic.top, greaterThan(back.bottom));
         // Centred on the glass (the side insets are mirrored).
         expect(graphic.center.dx, moreOrLessEquals(window.size.width / 2, epsilon: 0.5));
         expect(_button('对话与工作区').evaluate().every((e) => (e.widget as GlassIconButton).onPressed == null), isTrue);
         await tester.tap(_button('返回'));
         await tester.pumpAndSettle();
-        expect(find.text('打开'), findsOneWidget);
+        expect(find.text('Open'), findsOneWidget);
       });
     }
   });

@@ -46,9 +46,9 @@ void main() {
       expect(card.left, closeTo(gutter, .5));
       expect(card.right, closeTo(width - gutter, .5));
 
-      final open = rect(find.widgetWithText(FilledButton, '在网页版打开'));
-      final stop = rect(find.widgetWithText(OutlinedButton, '停止'));
-      final remove = rect(find.widgetWithText(OutlinedButton, '移除'));
+      final open = rect(find.widgetWithText(FilledButton, 'Open in KH Go Web'));
+      final stop = rect(find.widgetWithText(OutlinedButton, 'Stop'));
+      final remove = rect(find.widgetWithText(OutlinedButton, 'Remove'));
       expect(open.left, closeTo(gutter, .5));
       expect(open.right, closeTo(width - gutter, .5));
       for (final button in [open, stop, remove]) {
@@ -101,7 +101,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     final sheet = find.byType(CordisPluginSheet);
     final icon = tester.getRect(find.descendant(of: sheet, matching: find.byIcon(AppIcons.error)));
-    final toggle = tester.getRect(find.descendant(of: sheet, matching: find.text('详情')));
+    final toggle = tester.getRect(find.descendant(of: sheet, matching: find.text('Details')));
     final card = tester.getRect(find.descendant(of: sheet, matching: find.byType(ListPageCard)));
     expect(icon.left, closeTo(20, .5));
     expect(toggle.right, closeTo(390 - 20, .5));

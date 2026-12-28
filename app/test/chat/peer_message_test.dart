@@ -1,6 +1,6 @@
 // Peer & Hive-room incoming message cards inside agent and DSH conversations.
 //
-// Set DSH_PEER_GALLERY_OUT=<folder> (with DSH_TEST_FONT_DIR=<fonts>) to also
+// Set DSH_PEER_GALLERY_OUT=<folder> (with KH_TEST_FONT_DIR=<fonts>) to also
 // dump light and dark PNG previews for visual inspection.
 
 import 'dart:io';
@@ -185,7 +185,7 @@ void main() {
 
     // Member's room name + brand icon shown; protocol boilerplate completely absent.
     expect(find.textContaining('椴树'), findsOneWidget);
-    expect(find.textContaining('问'), findsOneWidget);
+    expect(find.textContaining('asks'), findsOneWidget);
     expect(find.textContaining('连点两次会不会发重复请求', findRichText: true), findsOneWidget);
     expect(find.textContaining('What you say last', findRichText: true), findsNothing);
     expect(find.textContaining('Said in room/', findRichText: true), findsNothing);
@@ -193,7 +193,7 @@ void main() {
     expect(find.byWidgetPredicate((w) => w is AgentMark && w.id == 'codex'), findsOneWidget);
 
     // Room news folds into a quiet toggle beneath the bubble and expands on tap.
-    final toggle = find.text('群「登录重构」 · 1 条动态');
+    final toggle = find.text('群「登录重构」 · 1 events');
     expect(toggle, findsOneWidget);
     await tester.tap(toggle);
     await tester.pumpAndSettle();
@@ -235,7 +235,7 @@ void main() {
 
     expect(find.text('超时时间设成多少合适？'), findsOneWidget);
     expect(find.textContaining('15 秒足够。'), findsOneWidget);
-    expect(find.text('未输出回复内容'), findsOneWidget);
+    expect(find.text('Finished without saying anything'), findsOneWidget);
     expect(find.text('超出限额'), findsOneWidget);
     expect(find.textContaining('Still open:'), findsNothing);
     expect(find.textContaining('it finished without saying anything'), findsNothing);
@@ -302,8 +302,8 @@ void main() {
     expect(find.text('crash.png'), findsOneWidget);
     expect(find.textContaining('/data/user/0'), findsNothing);
     expect(find.textContaining('我改完提交锁了，帮我复核一下？'), findsOneWidget);
-    expect(find.textContaining('用「连接已断开，请重试」'), findsOneWidget);
-    expect(find.text('上次操作未获允许，可换个方式或向你确认'), findsOneWidget);
+    expect(find.textContaining('用 “连接已断开，请重试”'), findsOneWidget);
+    expect(find.text('The previous action wasn\'t allowed; try another way or ask'), findsOneWidget);
     expect(find.textContaining('所有任务已完成'), findsOneWidget);
     expect(find.textContaining('未知扩展事件正文需要完整保留。'), findsOneWidget);
     // No raw host boilerplate anywhere.
@@ -547,7 +547,7 @@ void main() {
             ],
           ),
           act: (tester) async {
-            await tester.tap(find.text('3 项任务 · 2 条动态'));
+            await tester.tap(find.text('3 项任务 · 2 events'));
             await pumpFrames(tester, 20);
           },
         );

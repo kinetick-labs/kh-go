@@ -197,7 +197,7 @@ void main() {
         testWidgets('$os: saved says so, whatever the place looks like', (tester) async {
           _mockMedia((_) async => place);
           expect(await save(tester, os), isTrue);
-          expect(find.text('已保存到相册'), findsOneWidget);
+          expect(find.text('Saved to Photos'), findsOneWidget);
           expect(find.textContaining('file://'), findsNothing);
           await tester.pumpAndSettle(const Duration(seconds: 3));
         });
@@ -205,7 +205,7 @@ void main() {
         testWidgets('$os: a real failure still says so', (tester) async {
           _mockMedia((_) async => throw PlatformException(code: 'failed'));
           expect(await save(tester, os), isFalse);
-          expect(find.text('保存失败，请重试'), findsOneWidget);
+          expect(find.text('Couldn’t save. Try again.'), findsOneWidget);
           await tester.pumpAndSettle(const Duration(seconds: 5));
         });
       }
@@ -250,9 +250,9 @@ void main() {
     testWidgets('saved: 已保存到相册, and the key shows a tick for a moment', (tester) async {
       _mockMedia((_) async => 'Pictures/KH Go/chart.png');
       await pumpButton(tester);
-      await tester.tap(find.byTooltip('保存到相册'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester, 2);
-      expect(find.text('已保存到相册'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
       expect(find.byIcon(AppIcons.done), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       expect(find.byIcon(AppIcons.save), findsOneWidget);
@@ -264,12 +264,12 @@ void main() {
         throw PlatformException(code: 'permission');
       });
       await pumpButton(tester);
-      await tester.tap(find.byTooltip('保存到相册'));
+      await tester.tap(find.byTooltip('Save to Photos'));
       await pumpFrames(tester, 2);
-      expect(find.text('没有存储权限，未能保存'), findsOneWidget);
+      expect(find.text('Couldn’t save. Storage access is off.'), findsOneWidget);
       expect(find.byIcon(AppIcons.done), findsNothing);
       await pumpFrames(tester);
-      await tester.tap(find.text('去设置'));
+      await tester.tap(find.text('Open settings'));
       await tester.pump();
       expect([for (final c in calls) c.method], ['saveImage', 'openSettings']);
     });
@@ -293,12 +293,12 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('长按'));
+      await tester.tap(find.text('Long-press'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('保存到相册'));
+      await tester.tap(find.text('Save to Photos'));
       await pumpFrames(tester);
       expect(calls.single.method, 'saveImage');
-      expect(find.text('已保存到相册'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
     });
   });
 }

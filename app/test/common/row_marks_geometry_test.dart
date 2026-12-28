@@ -88,7 +88,7 @@ void main() {
         ],
       ),
     );
-    final card = _card(tester, find.text('插件'));
+    final card = _card(tester, find.text('Plugins'));
     final dot = tester.getRect(find.byType(AnimatedStatusDot).first);
     final arrowBox = tester.getRect(find.byIcon(AppIcons.expand));
     final arrowRight = card.right - (arrowBox.left + _arrowInkRight);

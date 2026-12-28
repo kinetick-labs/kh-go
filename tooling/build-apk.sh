@@ -26,7 +26,7 @@
 #   --dry-run                        print what would run
 #
 # The version name comes from app/pubspec.yaml; its `+N` is only a placeholder.
-# Public release builds ask GitHub only, and enable the star prompt (DSH_STAR_PROMPT);
+# Public release builds ask GitHub only, and enable the star prompt (KH_STAR_PROMPT);
 # --beta, --side, --run and --no-star builds don't. `--beta` embeds the beta channel token
 # (lib/update/update_config.dart) for internal builds; the token file is
 # ~/keys/dshgo-beta-channel.token (mode 600), DSH_BETA_TOKEN_FILE points
@@ -123,7 +123,7 @@ if ((want_beta)) && [[ $mode == release && -n $beta_file && -s $beta_file ]]; th
 fi
 
 # The star prompt: on in every public release build. Handed to flutter as a file
-# ahead of the extra flags, so a DSH_STAR_PROMPT among them (inline, or in a later
+# ahead of the extra flags, so a KH_STAR_PROMPT among them (inline, or in a later
 # file) still wins: flutter merges files in order, then inline defines over them.
 star_on=0
 ((star && !want_beta && !side && !run)) && [[ $mode == release ]] && star_on=1
@@ -135,9 +135,9 @@ fi
 commands=()
 for f in "${flavors[@]}"; do
   cmd=(flutter build apk "--$mode" --flavor "$f" --target-platform "$(platform_of "$f")"
-    --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code")
+    --build-name "$name" --build-number "$code" "--dart-define=KH_APP_VERSION=$name+$code")
   [[ -n $target ]] && cmd+=(-t "$target")
-  ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
+  ((run)) && cmd+=("--dart-define=KH_UPDATE_CHANNEL=run")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")
   ((star_on)) && cmd+=("--dart-define-from-file=../tooling/star-prompt-on.json")
   cmd+=("${extra[@]}")

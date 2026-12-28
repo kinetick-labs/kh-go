@@ -81,10 +81,10 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 600));
-        await tester.tap(find.text('开始'));
+        await tester.tap(find.text('Started '));
         now = now.add(const Duration(minutes: 8, seconds: 20));
         await tester.pump(const Duration(milliseconds: 100));
-        await tester.tap(find.text('暂停'));
+        await tester.tap(find.text('Pause'));
         await tester.tap(find.text('钥匙'));
         await pumpFrames(tester, 30);
         await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/kh_ui_tools_$suffix.png'));

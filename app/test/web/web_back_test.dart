@@ -230,7 +230,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       // Not settled: the page shows its loading bar until it has loaded.
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 200));
@@ -313,7 +313,7 @@ void main() {
       await systemBack(tester);
       await tester.pumpAndSettle();
       expect(find.byType(WebViewPage), findsNothing);
-      expect(find.text('打开'), findsOneWidget);
+      expect(find.text('Open'), findsOneWidget);
       expect(asks(), 2);
     });
 

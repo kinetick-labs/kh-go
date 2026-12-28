@@ -109,7 +109,7 @@ void main() {
       });
       addTearDown(subscription.close);
       // Exercise the real bulk button, not the state scheduling API directly.
-      await tester.tap(find.text('归档'));
+      await tester.tap(find.text('Archive'));
       await _settle(tester);
       expect(changed, isTrue);
       expect(container.read(drawerSelectionProvider), {'s1'});

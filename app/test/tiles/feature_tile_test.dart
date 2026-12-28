@@ -230,7 +230,7 @@ void main() {
       );
       expect(tester.getSize(find.byType(FeatureTile).first), const Size.square(48));
       expect(find.byType(Image), findsNothing);
-      expect(find.bySemanticsLabel('手机操控'), findsOneWidget);
+      expect(find.bySemanticsLabel('Phone control'), findsOneWidget);
 
       final container = ProviderScope.containerOf(tester.element(find.byType(FeatureTile).first));
       await container.read(tileStyleProvider.notifier).select(TileStyle.glassy);

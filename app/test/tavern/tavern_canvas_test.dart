@@ -200,8 +200,8 @@ Future<(PreviewTavern, String, _Canvas)> _chat(
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -683,7 +683,7 @@ void main() {
     // Holding a message on the canvas opens the app's own menu for it.
     canvas.onMenu!(narration.nodeId);
     await tester.pumpAndSettle();
-    expect(find.text('复制'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
   });
 
   testWidgets('the canvas requests an older page once and hides the control on an exact boundary', (tester) async {
@@ -814,7 +814,7 @@ void main() {
     Future<void> begin() async {
       await tester.enterText(find.byType(TextField), '大家好');
       await tester.pump();
-      await tester.tap(find.bySemanticsLabel('发送'));
+      await tester.tap(find.bySemanticsLabel('Send'));
       await tester.pump();
     }
 
@@ -923,7 +923,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     final row = find.byKey(const ValueKey('tavern-quick-replies'));
-    expect(find.descendant(of: row, matching: find.text('前往')), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.text('Go')), findsOneWidget);
     expect(find.descendant(of: row, matching: find.text('查看背包')), findsOneWidget);
     // In order: global, then the card's, then 掷骰.
     final first = tester.getTopLeft(find.byKey(const ValueKey('tavern-script-button-0'))).dx;
@@ -942,7 +942,7 @@ void main() {
     await tester.pump();
     expect(pressed, [
       {'kind': 'button', 'key': tavernScriptKey(card.owner), 'name': '查看背包'},
-      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': '全局'},
+      {'kind': 'button', 'key': tavernScriptKey(global.owner), 'name': 'Global'},
     ]);
   });
 
@@ -958,9 +958,9 @@ void main() {
     calls.showButtons(key, ['背包']);
     await tester.pump();
     expect(find.text('初始'), findsNothing);
-    expect(find.text('准备'), findsNothing);
+    expect(find.text('Prepare'), findsNothing);
     expect(find.text('背包'), findsOneWidget);
-    expect(find.text('网页'), findsOneWidget);
+    expect(find.text('Web page'), findsOneWidget);
     expect(canvas.builds, builds);
 
     calls.showButtons(key, ['背包']); // The later acknowledgement can repeat the optimistic names.
@@ -991,7 +991,7 @@ void main() {
     await tester.enterText(input, '');
     await tester.pumpAndSettle();
     expect(find.text('重开'), findsOneWidget);
-    expect(find.text('网页'), findsNothing);
+    expect(find.text('Web page'), findsNothing);
   });
 
   testWidgets("what scripts put in ST's QR bar sits after their own buttons; a tap is pressed in the page", (
@@ -1052,10 +1052,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('2 个卡片脚本要在整页画布里运行')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('2 card scripts need Whole-page canvas')), findsOneWidget);
     expect(find.byKey(const ValueKey('fake-canvas')), findsNothing);
 
-    await tester.tap(find.descendant(of: hint, matching: find.text('打开')));
+    await tester.tap(find.descendant(of: hint, matching: find.text('Open')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('fake-canvas')), findsOneWidget);
     expect(canvas.builds, greaterThan(0));
@@ -1087,7 +1087,7 @@ void main() {
     await _chat(tester, prefs: {TavernSettingsController.canvasKey: false}, overrides: [override]);
     await tester.pumpAndSettle();
     final hint = find.byKey(const ValueKey('tavern-scripts-hint'));
-    expect(find.descendant(of: hint, matching: find.text('1 个卡片脚本要在整页画布里运行')), findsOneWidget);
+    expect(find.descendant(of: hint, matching: find.text('1 card script needs Whole-page canvas')), findsOneWidget);
     await tester.tap(find.descendant(of: hint, matching: find.byType(IconButton)));
     await tester.pumpAndSettle();
     expect(hint, findsNothing);

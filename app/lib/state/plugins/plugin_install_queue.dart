@@ -327,38 +327,6 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
           );
         }
       }
-      if (job.request.integrity case final expected?) {
-        _update(name, requestId, (j) => j.copyWith(phase: PluginInstallPhase.verifying));
-        final reported = await ref.read(npmIntegrityProvider)(name, expected.version);
-        if (_cancelledQueued.remove(requestId) || generation != _generation || !ref.mounted) {
-          return finish((j) => j.copyWith(phase: PluginInstallPhase.cancelled, failure: describeCancelled));
-        }
-        if (reported == null) {
-          return finish(
-            (j) => j.copyWith(
-              phase: PluginInstallPhase.failed,
-              failure: PluginFailure(
-                PluginFailureKind.network,
-                appL10n.marketVerificationUnavailableTitle,
-                appL10n.marketVerificationUnavailableBody,
-              ),
-            ),
-          );
-        }
-        if (reported != expected.integrity) {
-          return finish(
-            (j) => j.copyWith(
-              phase: PluginInstallPhase.failed,
-              failure: PluginFailure(
-                PluginFailureKind.mismatch,
-                appL10n.marketMismatchTitle,
-                appL10n.marketMismatchMessage(expected.version),
-                detail: 'dsh-go.json  ${expected.integrity}\nnpm          $reported',
-              ),
-            ),
-          );
-        }
-      }
       if (job.request.replaceInstalled) {
         _update(name, requestId, (j) => j.copyWith(phase: PluginInstallPhase.removing));
         final removed = await client.removeBundle(name);

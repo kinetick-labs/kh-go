@@ -179,7 +179,7 @@ void main() {
       request,
       const ToolCallPart(id: 'call-1', name: 'bash', arguments: '{"command":"echo $key\\nnext line"}'),
     )!;
-    expect(preview.text, startsWith('运行：echo sk-12345'));
+    expect(preview.text, startsWith('Run: echo sk-12345'));
     expect(preview.text, isNot(contains('next line')));
     expect(preview.fullText, contains('next line'));
     expect(preview.fullText, isNot(contains(key.substring(8))));

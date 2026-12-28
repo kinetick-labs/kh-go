@@ -174,11 +174,11 @@ void main() {
         ),
       ),
     );
-    expect(find.text('允许本次'), findsOneWidget);
-    expect(find.text('本对话都允许'), findsOneWidget);
-    expect(find.text('本对话全部放行'), findsNothing);
+    expect(find.text('Allow once'), findsOneWidget);
+    expect(find.text('Allow for chat'), findsOneWidget);
+    expect(find.text('Allow all in this chat'), findsNothing);
     expect(find.byKey(const ValueKey('approval-allow-always')), findsNothing);
-    await tester.tap(find.text('本对话都允许'));
+    await tester.tap(find.text('Allow for chat'));
     await pumpFrames(tester);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
     await pumpFrames(tester);
@@ -213,19 +213,19 @@ void main() {
         ),
       ),
     );
-    expect(find.text('允许本次'), findsOneWidget);
-    expect(find.text('允许此类 · git status'), findsOneWidget);
-    expect(find.text('本对话全部放行'), findsOneWidget);
-    expect(find.text('本对话都允许'), findsNothing);
+    expect(find.text('Allow once'), findsOneWidget);
+    expect(find.text('Allow similar · git status'), findsOneWidget);
+    expect(find.text('Allow all in this chat'), findsOneWidget);
+    expect(find.text('Allow for chat'), findsNothing);
 
     // Tapping narrow "允许此类" does NOT open full-chat confirmation.
-    await tester.tap(find.text('允许此类 · git status'));
+    await tester.tap(find.text('Allow similar · git status'));
     await pumpFrames(tester);
     expect(alwaysCount, 1);
     expect(find.byKey(const ValueKey('risk-confirm')), findsNothing);
 
     // Tapping "本对话全部放行" confirms via RiskNotices.allowForChat and surfaces error in SnackBar.
-    await tester.tap(find.text('本对话全部放行'));
+    await tester.tap(find.text('Allow all in this chat'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('risk-confirm')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('risk-confirm')));
@@ -249,8 +249,8 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('approval-allow-always')), findsNothing);
-    expect(find.text('允许本次'), findsOneWidget);
-    expect(find.text('本对话全部放行'), findsOneWidget);
+    expect(find.text('Allow once'), findsOneWidget);
+    expect(find.text('Allow all in this chat'), findsOneWidget);
   });
 
   testWidgets('ToolGroupRow gates onAllowAlways per request on offersAllowAlways', (tester) async {
@@ -303,7 +303,7 @@ void main() {
     // Two approval cards rendered inside the ToolGroup, but ONLY the one offering allow-always shows it.
     expect(find.byType(ApprovalCard), findsNWidgets(2));
     expect(find.byKey(const ValueKey('approval-allow-always')), findsOneWidget);
-    expect(find.text('允许此类 · npm test'), findsOneWidget);
+    expect(find.text('Allow similar · npm test'), findsOneWidget);
     expect(find.byKey(const ValueKey('approval-allow-session')), findsNWidgets(2));
   });
 
@@ -333,13 +333,13 @@ void main() {
     // Default mode still shows the calm permission capsule (no longer hidden).
     final capsule = find.byType(AgentModeCapsule);
     expect(capsule, findsOneWidget);
-    expect(find.descendant(of: capsule, matching: find.text('默认')), findsOneWidget);
+    expect(find.descendant(of: capsule, matching: find.text('Default')), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-mode-quick-reset')), findsNothing);
 
     // Switch live view into bypassPermissions -> warning capsule + one-tap quick reset appears.
     controller.emit(_liveView('claude', mode: 'bypassPermissions', syntheticBypass: true));
     await pumpFrames(tester);
-    expect(find.descendant(of: capsule, matching: find.text('跳过权限')), findsOneWidget);
+    expect(find.descendant(of: capsule, matching: find.text('Bypass permissions')), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-mode-quick-reset')), findsOneWidget);
 
     // Tapping quick-reset immediately switches back to default in one tap.
@@ -383,21 +383,21 @@ void main() {
     await tester.tap(find.text('open'));
     await pumpFrames(tester);
 
-    expect(find.text('手机无沙箱，运行命令仍会询问；免确认请选「完全访问」'), findsOneWidget);
+    expect(find.text('No sandbox on phone, so commands still ask; pick Full access to skip prompts'), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-mode-synthetic-note')), findsOneWidget);
 
     // Switching while failing keeps sheet open and shows inline error INSIDE the sheet.
-    await tester.tap(find.text('只读'));
+    await tester.tap(find.text('Read only'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('agent-mode-error')), findsOneWidget);
     expect(find.text('agent refused mode switch'), findsOneWidget);
 
     // Clear error and retry -> auto-closes the sheet cleanly.
     codexController.setModeError = null;
-    await tester.tap(find.text('只读'));
+    await tester.tap(find.text('Read only'));
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('agent-mode-error')), findsNothing);
-    expect(find.text('手机无沙箱，运行命令仍会询问；免确认请选「完全访问」'), findsNothing);
+    expect(find.text('No sandbox on phone, so commands still ask; pick Full access to skip prompts'), findsNothing);
     expect(codexController.setModeCalls, ['read-only', 'read-only']);
   });
 
@@ -475,13 +475,13 @@ void main() {
 
     final modeRow = find.byKey(const ValueKey('agent-overview-mode'));
     expect(modeRow, findsOneWidget);
-    expect(find.descendant(of: modeRow, matching: find.text('计划模式')), findsOneWidget);
+    expect(find.descendant(of: modeRow, matching: find.text('Plan mode')), findsOneWidget);
     await tester.tap(modeRow);
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('agent-mode-asleep-hint')), findsOneWidget);
 
     // Tapping the already-active mode pops the sheet cleanly without calling setMode.
-    await tester.tap(find.text('计划模式').last);
+    await tester.tap(find.text('Plan mode').last);
     await pumpFrames(tester);
     expect(find.byKey(const ValueKey('agent-mode-asleep-hint')), findsNothing);
     expect(asleepController.setModeCalls, isEmpty);
@@ -524,11 +524,11 @@ void main() {
     );
     await pumpFrames(tester);
 
-    await tester.scrollUntilVisible(find.text('权限模式'), 200);
-    await tester.tap(find.text('权限模式'));
+    await tester.scrollUntilVisible(find.text('Permissions'), 200);
+    await tester.tap(find.text('Permissions'));
     await pumpFrames(tester);
 
-    await tester.tap(find.text('跳过权限'));
+    await tester.tap(find.text('Bypass permissions'));
     await pumpFrames(tester);
 
     // Must pop RiskNotices.fullAccess before saving.

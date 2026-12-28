@@ -160,12 +160,12 @@ void main() {
       expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('无法打开这个链接'), findsOneWidget);
+      expect(find.text('Can’t open this link'), findsOneWidget);
       expect(opened, isEmpty);
     });
 
     group('on HarmonyOS', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
 
       Future<void> pumpHarmony(WidgetTester tester) async {
         await tester.pumpWidget(
@@ -216,7 +216,7 @@ void main() {
         expect(await router.open(Uri.parse('dshgo://open/nope')), isFalse);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
-        expect(find.text('无法打开这个链接'), findsOneWidget);
+        expect(find.text('Can’t open this link'), findsOneWidget);
         expect(find.text(zh.harmonyPageUnavailable), findsNothing);
       });
     });

@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('4-step setup wizard previews theme live, allows stepping back, and summarizes choices', (tester) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     var finished = false;
     final firewall = _FakeFirewallChannel();
 
@@ -49,7 +49,7 @@ void main() {
               theme: testTheme(Brightness.light),
               darkTheme: testTheme(Brightness.dark),
               themeMode: mode,
-              locale: AppLocale.zhCN,
+              locale: AppLocale.en,
               supportedLocales: AppLocale.supported,
               localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
               home: Scaffold(body: DesktopFirstRun(onDone: () => finished = true)),
@@ -67,7 +67,7 @@ void main() {
     expect(find.byKey(const ValueKey('first-run-rescan')), findsOneWidget);
 
     // Step 2: Live theme preview + habits toggles.
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('2 / 4'), findsOneWidget);
     expect(find.byKey(const ValueKey('wizard-theme-dark')), findsOneWidget);
@@ -78,34 +78,34 @@ void main() {
     expect(container.read(settingsProvider).themeMode, ThemeMode.dark);
 
     // Step 3: Phone pairing + 3-step guide + Windows firewall card.
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('3 / 4'), findsOneWidget);
-    expect(find.text('三步完成配对'), findsOneWidget);
+    expect(find.text('Pair in three steps'), findsOneWidget);
 
     // Clicking Back returns cleanly to Step 2.
-    await tester.tap(find.text('上一步'));
+    await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
     expect(find.text('2 / 4'), findsOneWidget);
 
     // Advance to Step 3 and Step 4 Ready receipt.
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('跳过'));
+    await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.text('4 / 4'), findsOneWidget);
-    expect(find.text('本机 Agent'), findsOneWidget);
-    expect(find.text('桌面偏好'), findsOneWidget);
-    expect(find.text('手机配对'), findsOneWidget);
+    expect(find.text('Local agents'), findsOneWidget);
+    expect(find.text('Desktop habits'), findsOneWidget);
+    expect(find.text('Phone pairing'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, '开始'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
     await tester.pumpAndSettle();
     expect(finished, isTrue);
   });
 
   testWidgets('DesktopSidebar shows update pill when desktop update is available and invokes onUpdate', (tester) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     var tapped = false;
 
     final state = AppUpdateState(
@@ -133,7 +133,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(
@@ -159,14 +159,14 @@ void main() {
 
     final pill = find.byKey(const ValueKey('desktop-sidebar-update'));
     expect(pill, findsOneWidget);
-    expect(find.text('发现新版本 2.2.0'), findsOneWidget);
+    expect(find.text('Update 2.2.0 available'), findsOneWidget);
     await tester.tap(pill);
     expect(tapped, isTrue);
   });
 
   testWidgets('Step 1 waits while activeConnection is loading instead of claiming DSH-only done', (tester) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
 
     final conn = _fakeScanConnection();
     final connState = ValueNotifier<AsyncValue<HostConnection?>>(const AsyncLoading());
@@ -189,7 +189,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(body: DesktopFirstRun(onDone: () {})),
@@ -199,9 +199,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('正在查看…'), findsOneWidget);
-    expect(find.text('找到的都能直接用，也能和手机上的一起干活'), findsNothing);
-    expect(find.text('1 个已就绪'), findsNothing);
+    expect(find.text('Looking…'), findsOneWidget);
+    expect(find.text('Each one found works here and with your phone'), findsNothing);
+    expect(find.text('1 ready'), findsNothing);
     final rescanWhileLoading = tester.widget<TextButton>(find.byKey(const ValueKey('first-run-rescan')));
     expect(rescanWhileLoading.onPressed, isNull);
 
@@ -210,17 +210,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    expect(find.text('找到的都能直接用，也能和手机上的一起干活'), findsOneWidget);
+    expect(find.text('Each one found works here and with your phone'), findsOneWidget);
     expect(find.text('DSH'), findsOneWidget);
     expect(find.text('Codex'), findsOneWidget);
     expect(find.text('Antigravity'), findsOneWidget);
     expect(find.text('Claude Code'), findsOneWidget);
-    expect(find.text('3 个已就绪'), findsOneWidget);
+    expect(find.text('3 ready'), findsOneWidget);
   });
 
   testWidgets('Step 1 surfaces retryable error when activeConnection fails instead of DSH-only done', (tester) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
 
     final conn = _fakeScanConnection();
     var failed = true;
@@ -241,7 +241,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(body: DesktopFirstRun(onDone: () {})),
@@ -251,10 +251,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('这台电脑的主机没能启动'), findsOneWidget);
-    expect(find.text('找到的都能直接用，也能和手机上的一起干活'), findsNothing);
-    expect(find.text('1 个已就绪'), findsNothing);
-    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('The host on this computer didn\'t start'), findsOneWidget);
+    expect(find.text('Each one found works here and with your phone'), findsNothing);
+    expect(find.text('1 ready'), findsNothing);
+    expect(find.text('Retry'), findsOneWidget);
 
     failed = false;
     await tester.tap(find.byKey(const ValueKey('first-run-rescan')));
@@ -262,7 +262,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    expect(find.text('找到的都能直接用，也能和手机上的一起干活'), findsOneWidget);
+    expect(find.text('Each one found works here and with your phone'), findsOneWidget);
     expect(find.text('Codex'), findsOneWidget);
     expect(find.text('Antigravity'), findsOneWidget);
     expect(find.text('Claude Code'), findsOneWidget);
@@ -272,7 +272,7 @@ void main() {
     tester,
   ) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
 
     final directHost = _fakeScanConnection();
     await tester.pumpWidget(
@@ -290,7 +290,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(body: DesktopFirstRun(onDone: () {})),
@@ -301,17 +301,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
 
-    expect(find.text('找到的都能直接用，也能和手机上的一起干活'), findsOneWidget);
+    expect(find.text('Each one found works here and with your phone'), findsOneWidget);
     expect(find.text('DSH'), findsOneWidget);
     expect(find.text('Codex'), findsOneWidget);
     expect(find.text('Antigravity'), findsOneWidget);
     expect(find.text('Claude Code'), findsOneWidget);
-    expect(find.text('3 个已就绪'), findsOneWidget);
+    expect(find.text('3 ready'), findsOneWidget);
   });
 
   testWidgets('Step 1 shows loading instead of stale error when retrying activeConnection', (tester) async {
     useDesktop(tester, const Size(1180, 760));
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
 
     final pending = Completer<HostConnection?>();
     var attempt = 0;
@@ -338,7 +338,7 @@ void main() {
             container = ProviderScope.containerOf(context, listen: false);
             return MaterialApp(
               theme: testTheme(Brightness.light),
-              locale: AppLocale.zhCN,
+              locale: AppLocale.en,
               supportedLocales: AppLocale.supported,
               localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
               home: Scaffold(body: DesktopFirstRun(onDone: () {})),
@@ -349,15 +349,15 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.text('这台电脑的主机没能启动'), findsOneWidget);
+    expect(find.text('The host on this computer didn\'t start'), findsOneWidget);
 
     // Invalidating a failed FutureProvider makes Riverpod 3 emit isLoading=true with hasError=true.
     container.invalidate(retryable);
     await tester.pump();
     expect(container.read(activeConnectionProvider).hasError, isTrue);
     expect(container.read(activeConnectionProvider).isLoading, isTrue);
-    expect(find.text('正在查看…'), findsOneWidget);
-    expect(find.text('这台电脑的主机没能启动'), findsNothing);
+    expect(find.text('Looking…'), findsOneWidget);
+    expect(find.text('The host on this computer didn\'t start'), findsNothing);
   });
 }
 

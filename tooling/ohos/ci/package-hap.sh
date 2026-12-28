@@ -5,17 +5,17 @@ set -euo pipefail
 AOT="$(realpath "${1:?Pass the extracted ohos-aot directory}")"
 HAP="$(realpath -m "${2:?Pass the output HAP path}")"
 : "${OHOS_SDK:?Set OHOS_SDK to the OpenHarmony API 26 SDK directory}"
-: "${DSH_OHOS_NATIVE_LIBS:?Set DSH_OHOS_NATIVE_LIBS to the prepared arm64-v8a libraries}"
+: "${KH_OHOS_NATIVE_LIBS:?Set KH_OHOS_NATIVE_LIBS to the prepared arm64-v8a libraries}"
 : "${DSH_NODE_HEADERS:?Set DSH_NODE_HEADERS to the pinned Node headers}"
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$REPO"
 
 # Local HAP builds keep this library optional; the official runner must ship it.
-IMAGE_CODEC="$DSH_OHOS_NATIVE_LIBS/libkh_image_codec.so"
+IMAGE_CODEC="$KH_OHOS_NATIVE_LIBS/libkh_image_codec.so"
 if [[ ! -f "$IMAGE_CODEC" || ! -s "$IMAGE_CODEC" || ! -r "$IMAGE_CODEC" ]]; then
   printf '%s\n' "package-hap: required OH arm64 image codec is missing, empty, or unreadable: $IMAGE_CODEC" \
-    'Build it using runtime/ohos/image/BUILD.zh.md and put the verified libkh_image_codec.so in DSH_OHOS_NATIVE_LIBS.' >&2
+    'Build it using runtime/ohos/image/BUILD.zh.md and put the verified libkh_image_codec.so in KH_OHOS_NATIVE_LIBS.' >&2
   exit 1
 fi
 
@@ -46,7 +46,7 @@ python3 -I -B runtime/ohos/package/compose-runtime.py --target ohos --node "$NOD
   --imports-report "$WORK/imports.json" --out "$WORK/composed"
 
 bash tooling/ohos/check-arkts.sh --sdk "$OHOS_SDK" --work "$WORK/arkts" --full --hms-stubs \
-  --aot "$AOT" --native "$DSH_OHOS_NATIVE_LIBS" --node-headers "$DSH_NODE_HEADERS" \
+  --aot "$AOT" --native "$KH_OHOS_NATIVE_LIBS" --node-headers "$DSH_NODE_HEADERS" \
   --runtime "$WORK/composed/dsh-runtime-rawfile.zip"
 
 cp -- "$WORK"/arkts/check-*/app/ohos/entry/build/default/outputs/default/entry-default-unsigned.hap "$HAP"

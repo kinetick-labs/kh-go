@@ -26,9 +26,9 @@ void applyTestDefaults() {
   // No device facts in tests: the app reads "unavailable" at once.
   PerformanceChannel.create = QuietPerformanceChannel.new;
   defaultUiConfigSourceBuilder = (_, _) => null;
-  // Tests run in Chinese (goldens and finders were made in it); English
-  // tests opt in with AppLocale.use(AppLocale.en) + an English MaterialApp.
-  AppLanguageController.initial = AppLanguage.zh;
-  AppLocale.use(AppLocale.zhCN);
+  // Tests run in English (goldens and finders are made in it); other
+  // languages opt in with AppLocale.use(...) + a localized MaterialApp.
+  AppLanguageController.initial = AppLanguage.en;
+  AppLocale.use(AppLocale.en);
   setUpEnglishPreview();
 }

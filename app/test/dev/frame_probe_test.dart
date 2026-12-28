@@ -1,4 +1,4 @@
-// The frame-source probe (DSH_FRAME_PROBE): off unless built with the define,
+// The frame-source probe (KH_FRAME_PROBE): off unless built with the define,
 // and each 5-second report goes out as numbered lines short enough for
 // logcat (about 4 KB per line), which join back into the report's JSON.
 
@@ -22,7 +22,7 @@ void main() {
 
   test('a short report is one line', () {
     final lines = frameProbeLines(7, '{"elapsedMs":5000}');
-    expect(lines, ['DSH_FRAME_PROBE 7 1/1 {"elapsedMs":5000}']);
+    expect(lines, ['KH_FRAME_PROBE 7 1/1 {"elapsedMs":5000}']);
   });
 
   test('a long report splits into lines under 3 KB that join back', () {
@@ -50,7 +50,7 @@ void main() {
 
     final lines = frameProbeLines(42, json);
     expect(lines.length, greaterThan(1));
-    final pattern = RegExp(r'^DSH_FRAME_PROBE 42 (\d+)/(\d+) (.*)$', dotAll: true);
+    final pattern = RegExp(r'^KH_FRAME_PROBE 42 (\d+)/(\d+) (.*)$', dotAll: true);
     final parts = <String>[];
     for (var i = 0; i < lines.length; i++) {
       expect(utf8.encode(lines[i]).length, lessThan(3000), reason: 'line ${i + 1}');
@@ -70,7 +70,7 @@ void main() {
     for (final line in lines) {
       expect(utf8.encode(line).length, lessThan(500));
     }
-    final joined = lines.map((l) => l.replaceFirst(RegExp(r'^DSH_FRAME_PROBE 1 \d+/\d+ '), '')).join();
+    final joined = lines.map((l) => l.replaceFirst(RegExp(r'^KH_FRAME_PROBE 1 \d+/\d+ '), '')).join();
     expect(joined, json);
   });
 }

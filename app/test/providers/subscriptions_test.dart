@@ -150,9 +150,9 @@ void main() {
           subscriptions: bridge,
         ),
       );
-      expect(find.text('订阅'), findsOneWidget);
-      expect(find.text('已登录 · me@example.com'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '登录'), findsOneWidget);
+      expect(find.text('Plan'), findsOneWidget);
+      expect(find.text('Signed in · me@example.com'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Sign in to'), findsOneWidget);
       final titles = [
         for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow)))
           row.title ?? row.spot?.title(appL10n),
@@ -169,7 +169,7 @@ void main() {
         const ProvidersPage(),
         providerOverrides(FakeProviderBackend(), subscriptions: FakeSubscriptionBackend(available: false)),
       );
-      expect(find.text('订阅'), findsNothing);
+      expect(find.text('Plan'), findsNothing);
       expect(find.text('ChatGPT'), findsNothing);
       expect(find.text('Claude'), findsNothing);
     });
@@ -182,7 +182,7 @@ void main() {
       );
       final row = tester.getRect(find.widgetWithText(ListPageRow, 'Claude'));
       final card = tester.getRect(find.ancestor(of: find.text('Claude'), matching: find.byType(Material)).first);
-      final capsule = tester.getRect(find.widgetWithText(FilledButton, '登录').last);
+      final capsule = tester.getRect(find.widgetWithText(FilledButton, 'Sign in to').last);
       expect(card.right - capsule.right, moreOrLessEquals(16, epsilon: 0.6));
       expect(capsule.center.dy, moreOrLessEquals(row.center.dy, epsilon: 0.6));
       expect(capsule.height, moreOrLessEquals(LoginCapsule.height, epsilon: 0.6));
@@ -207,19 +207,19 @@ void main() {
       final rows = find.descendant(of: officialCard, matching: find.byType(ListPageRow));
       expect(tester.widgetList<ListPageRow>(rows).map((row) => row.title), ['DeepSeek', 'OpenAI']);
       expect(find.text('OpenAI'), findsOneWidget, reason: 'not repeated as a custom channel');
-      expect(find.text('ChatGPT 官方订阅'), findsOneWidget);
+      expect(find.text('Official ChatGPT subscription'), findsOneWidget);
       final legacyCard = find.widgetWithText(ListPageCard, appL10n.engineProvidersSubscription);
       expect(find.descendant(of: legacyCard, matching: find.text('ChatGPT')), findsOneWidget);
       expect(find.descendant(of: legacyCard, matching: find.text('Claude')), findsOneWidget);
 
       final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
-      await tester.tap(find.descendant(of: openAi, matching: find.widgetWithText(FilledButton, '登录')));
+      await tester.tap(find.descendant(of: openAi, matching: find.widgetWithText(FilledButton, 'Sign in to')));
       await settle(tester);
-      expect(find.text('登录 ChatGPT'), findsOneWidget);
+      expect(find.text('Sign in to ChatGPT'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
       expect(bridge.calls.where((call) => call.startsWith('begin:')), ['begin:openai-siwc']);
       expect(browser.opened, [Uri.parse(_url)]);
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byTooltip('Close'));
       await settle(tester);
       expect(bridge.calls, contains('cancel:att-1'));
     });
@@ -242,9 +242,9 @@ void main() {
         final openAi = find.widgetWithText(ListPageRow, 'OpenAI');
         await tester.tap(find.descendant(of: openAi, matching: find.byType(LoginCapsule)));
         await settle(tester);
-        expect(find.widgetWithText(AlertDialog, '登录 ChatGPT'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, '登录原账号'), findsOneWidget);
-        expect(find.widgetWithText(TextButton, '使用其他账号'), findsOneWidget);
+        expect(find.widgetWithText(AlertDialog, 'Sign in to ChatGPT'), findsOneWidget);
+        expect(find.widgetWithText(FilledButton, 'Sign in to previous account'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, 'Use another account'), findsOneWidget);
         expect(bridge.calls.where((call) => call.startsWith('begin:')), isEmpty);
         await tester.tap(find.text(button));
         await settle(tester);
@@ -266,13 +266,13 @@ void main() {
       await settle(tester);
       expect(find.byType(SubscriptionPage), findsOneWidget);
       expect(find.text('Official test model'), findsNothing);
-      expect(find.text('重新登录'), findsNothing);
-      expect(find.text('使用其他账号'), findsNothing);
+      expect(find.text('Sign in again'), findsNothing);
+      expect(find.text('Use another account'), findsNothing);
 
       Future<void> signOut() async {
-        await tester.tap(find.text('退出登录'));
+        await tester.tap(find.text('Sign out'));
         await settle(tester);
-        await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
         await settle(tester);
       }
 
@@ -335,11 +335,11 @@ void main() {
           return _officialProfile;
         }),
       ]);
-      expect(find.text('2 个渠道 · 2 个可用'), findsOneWidget);
+      expect(find.text('2 providers · 2 ready'), findsOneWidget);
       await tester.tap(find.text('OpenAI'));
       await settle(tester);
       expect(tester.widget<SubscriptionPage>(find.byType(SubscriptionPage)).subscription, _official);
-      expect(find.text('模型 · 1'), findsOneWidget);
+      expect(find.text('Model · 1'), findsOneWidget);
       expect(find.text('GPT-5.1 Codex'), findsNothing);
       final row = tester.widget<ListPageRow>(find.widgetWithText(ListPageRow, 'Official test model'));
       expect(row.onTap, isNull);
@@ -354,23 +354,23 @@ void main() {
         operatingSystemProvider.overrideWithValue('android'),
         modelCatalogProvider.overrideWith((ref) async => _officialCatalog),
       ]);
-      expect(find.text('2 个渠道 · 1 个可用'), findsOneWidget);
+      expect(find.text('2 providers · 1 ready'), findsOneWidget);
       await tester.tap(find.text('OpenAI'));
       await settle(tester);
-      expect(find.widgetWithText(ListPageRow, '已登录'), findsOneWidget);
+      expect(find.widgetWithText(ListPageRow, 'Signed in'), findsOneWidget);
       expect(find.text(appL10n.engineSubscriptionPlanNotEnabled), findsOneWidget);
       expect(find.text('Official test model'), findsNothing);
-      await tester.tap(find.text('重新登录'));
+      await tester.tap(find.text('Sign in again'));
       await settle(tester);
       expect(tester.widget<SubscriptionLoginSheet>(find.byType(SubscriptionLoginSheet)).subscription, _official);
       expect(bridge.calls.where((call) => call.startsWith('begin:')), ['begin:openai-siwc']);
       expect(bridge.calls.where((call) => call.startsWith('signOut:')), isEmpty);
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byTooltip('Close'));
       await settle(tester);
-      await tester.ensureVisible(find.text('退出登录'));
-      await tester.tap(find.text('退出登录'));
+      await tester.ensureVisible(find.text('Sign out'));
+      await tester.tap(find.text('Sign out'));
       await settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await settle(tester);
       expect(bridge.calls.where((call) => call.startsWith('signOut:')), ['signOut:openai-siwc']);
       expect(find.byType(SubscriptionPage), findsNothing);
@@ -389,8 +389,8 @@ void main() {
         steps: const [LoginStep(phase: LoginPhase.open, url: _url)],
       );
       final browser = await _openSheet(tester, bridge);
-      expect(find.text('登录 ChatGPT'), findsOneWidget);
-      expect(find.text('在浏览器中完成登录'), findsOneWidget);
+      expect(find.text('Sign in to ChatGPT'), findsOneWidget);
+      expect(find.text('Finish sign-in in your browser'), findsOneWidget);
       expect(bridge.calls.first, 'begin:openai-codex');
       expect(browser.opened, [Uri.parse(_url)]);
 
@@ -400,18 +400,18 @@ void main() {
       expect(bridge.polls, before + 2);
       expect(browser.opened, hasLength(1), reason: 'the same URL is not reopened by itself');
 
-      await tester.tap(find.text('重新打开'));
+      await tester.tap(find.text('Reopen'));
       await tester.pump();
       expect(browser.opened, hasLength(2));
-      await tester.tap(find.text('复制链接'));
+      await tester.tap(find.text('Copy link'));
       await tester.pump();
       expect(copied, [_url]);
-      expect(find.text('已复制'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('复制链接'), findsOneWidget);
+      expect(find.text('Copy link'), findsOneWidget);
 
       // Closing stops polling and cancels the attempt.
-      await tester.tap(find.byTooltip('关闭'));
+      await tester.tap(find.byTooltip('Close'));
       await settle(tester);
       expect(bridge.calls, contains('cancel:att-1'));
       final after = bridge.polls;
@@ -428,17 +428,17 @@ void main() {
         ),
       );
       final sheet = tester.getRect(find.byType(SubscriptionLoginSheet));
-      final title = tester.getRect(find.text('在浏览器中完成登录'));
+      final title = tester.getRect(find.text('Finish sign-in in your browser'));
       final spinner = tester.getRect(
         find.descendant(of: find.byType(SubscriptionLoginSheet), matching: find.byType(CircularProgressIndicator)),
       );
-      final text = tester.getRect(find.text('等待登录…'));
+      final text = tester.getRect(find.text('Waiting for sign-in…'));
       final unitCentre = (spinner.left + text.right) / 2;
       expect(unitCentre, moreOrLessEquals(sheet.center.dx, epsilon: 0.6));
       expect(title.center.dx, moreOrLessEquals(sheet.center.dx, epsilon: 0.6));
       expect(spinner.center.dy, moreOrLessEquals(text.center.dy, epsilon: 1));
-      final reopen = tester.getRect(find.widgetWithText(OutlinedButton, '重新打开'));
-      final copy = tester.getRect(find.widgetWithText(OutlinedButton, '复制链接'));
+      final reopen = tester.getRect(find.widgetWithText(OutlinedButton, 'Reopen'));
+      final copy = tester.getRect(find.widgetWithText(OutlinedButton, 'Copy link'));
       expect(reopen.width, moreOrLessEquals(copy.width, epsilon: 0.6));
       expect(reopen.left - sheet.left, moreOrLessEquals(20, epsilon: 0.6));
       expect(sheet.right - copy.right, moreOrLessEquals(20, epsilon: 0.6));
@@ -459,7 +459,7 @@ void main() {
       ]);
       await tester.tap(find.text('open'));
       await settle(tester);
-      expect(find.text('没能打开浏览器'), findsOneWidget);
+      expect(find.text('Couldn\'t open the browser'), findsOneWidget);
     });
 
     testWidgets('device: the code, copy it, open the verification page', (tester) async {
@@ -472,10 +472,10 @@ void main() {
       final browser = await _openSheet(tester, bridge);
       expect(find.text('WDJB-MJHT'), findsOneWidget);
       expect(browser.opened, isEmpty, reason: 'the code comes first');
-      await tester.tap(find.text('复制验证码'));
+      await tester.tap(find.text('Copy code'));
       await tester.pump();
       expect(copied, ['WDJB-MJHT']);
-      await tester.tap(find.text('打开验证页'));
+      await tester.tap(find.text('Open verification'));
       await tester.pump();
       expect(browser.opened, [Uri.parse('https://auth.example.com/device')]);
     });
@@ -488,18 +488,18 @@ void main() {
         ],
       );
       await _openSheet(tester, bridge);
-      expect(find.text('粘贴授权码'), findsOneWidget);
+      expect(find.text('Paste the authorization code'), findsOneWidget);
       expect(find.text('Paste the authorization code'), findsNothing, reason: 'flow text shows only when localized');
-      expect(promptTitle('Paste the redirect URL'), '粘贴跳转后的链接');
-      expect(promptTitle(null), '粘贴授权码');
-      final ok = find.widgetWithText(FilledButton, '确定');
+      expect(promptTitle('Paste the redirect URL'), 'Paste the redirected URL');
+      expect(promptTitle(null), 'Paste the authorization code');
+      final ok = find.widgetWithText(FilledButton, 'OK');
       expect(tester.widget<FilledButton>(ok).onPressed, isNull, reason: 'nothing to send yet');
       await tester.enterText(find.byType(TextField), '  abc#xyz ');
       await tester.pump();
       await tester.tap(ok);
       await settle(tester);
       expect(bridge.calls, contains('answer:att-1:abc#xyz'));
-      expect(find.text('已登录'), findsOneWidget);
+      expect(find.text('Signed in'), findsOneWidget);
       await tester.pump(SubscriptionLoginSheet.doneDwell);
       await settle(tester);
       expect(find.byType(SubscriptionLoginSheet), findsNothing);
@@ -516,7 +516,7 @@ void main() {
         final paste = FakePaste(tester, flutterText: '  abc#xyz ');
         final bridge = FakeSubscriptionBackend(steps: prompt);
         await _openSheet(tester, bridge);
-        await tester.tap(find.byTooltip('粘贴'));
+        await tester.tap(find.byTooltip('Paste'));
         await settle(tester);
         expect(field(tester), 'abc#xyz');
         expect(paste.flutterReads, 1);
@@ -528,7 +528,7 @@ void main() {
         final paste = FakePaste(tester, reply: FakePaste.text('  abc#xyz '), flutterText: 'wrong');
         final bridge = FakeSubscriptionBackend(steps: prompt);
         await _openSheet(tester, bridge, os: 'ohos');
-        await tester.tap(find.byTooltip('粘贴'));
+        await tester.tap(find.byTooltip('Paste'));
         await settle(tester);
         expect(field(tester), 'abc#xyz');
         expect(paste.flutterReads, 0);
@@ -540,9 +540,9 @@ void main() {
       ) async {
         FakePaste(tester, reply: {'status': 'busy'});
         await _openSheet(tester, FakeSubscriptionBackend(steps: prompt), os: 'ohos');
-        await tester.tap(find.byTooltip('粘贴'));
+        await tester.tap(find.byTooltip('Paste'));
         await settle(tester);
-        const text = '粘贴弹窗还没关好，请先完成或取消再试';
+        const text = 'The paste prompt is still closing. Finish or cancel it, then retry.';
         expect(find.text(text), findsOneWidget);
         await tester.enterText(find.byType(TextField), 'a');
         await settle(tester);
@@ -552,7 +552,7 @@ void main() {
       testWidgets('HarmonyOS: backed out of, nothing is said', (tester) async {
         FakePaste(tester, reply: {'status': 'cancelled'});
         await _openSheet(tester, FakeSubscriptionBackend(steps: prompt), os: 'ohos');
-        await tester.tap(find.byTooltip('粘贴'));
+        await tester.tap(find.byTooltip('Paste'));
         await settle(tester);
         expect(field(tester), isEmpty);
         expect(tester.widget<TextField>(find.byType(TextField)).decoration!.errorText, isNull);
@@ -564,30 +564,30 @@ void main() {
         steps: const [LoginStep(phase: LoginPhase.failed, error: '授权已过期')],
       );
       await _openSheet(tester, bridge);
-      expect(find.text('登录没有完成'), findsOneWidget);
-      expect(find.text('授权已过期'), findsOneWidget);
+      expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+      expect(find.text('Authorization expired'), findsOneWidget);
       final polls = bridge.polls;
       await tester.pump(const Duration(seconds: 2));
       expect(bridge.polls, polls, reason: 'a finished attempt is not polled');
       bridge.steps = const [LoginStep(phase: LoginPhase.open, url: _url)];
-      await tester.tap(find.text('再试一次'));
+      await tester.tap(find.text('Try again'));
       await settle(tester);
       expect(bridge.calls.where((c) => c.startsWith('begin')), hasLength(2));
-      expect(find.text('在浏览器中完成登录'), findsOneWidget);
+      expect(find.text('Finish sign-in in your browser'), findsOneWidget);
     });
 
     testWidgets('cancelled reads as such; a bridge that refuses to begin fails in place', (tester) async {
       await _openSheet(tester, FakeSubscriptionBackend(steps: const [LoginStep(phase: LoginPhase.cancelled)]));
-      expect(find.text('登录已取消'), findsOneWidget);
-      expect(find.text('再试一次'), findsOneWidget);
+      expect(find.text('Sign-in cancelled'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
     });
 
     testWidgets('begin refused', (tester) async {
       final bridge = FakeSubscriptionBackend()
         ..beginError = const DshRemoteException('gateway/internal', 'could not reach https://auth.example.com');
       await _openSheet(tester, bridge);
-      expect(find.text('登录没有完成'), findsOneWidget);
-      expect(find.text('连不上登录服务，检查网络后重试'), findsOneWidget);
+      expect(find.text('Sign-in didn’t finish'), findsOneWidget);
+      expect(find.text('Can’t reach the sign-in service. Check your network and try again.'), findsOneWidget);
     });
   });
 
@@ -606,11 +606,11 @@ void main() {
         expect(bridge.polls, 2);
         await tester.pump(const Duration(seconds: 1));
         expect(bridge.polls, 3);
-        expect(find.text('登录没有完成'), findsOneWidget);
+        expect(find.text('Sign-in didn’t finish'), findsOneWidget);
 
         // A local transport failure did not report a terminal Host step.
         // Cancelling as soon as polling is abandoned is also valid.
-        await tester.tap(find.byTooltip('关闭'));
+        await tester.tap(find.byTooltip('Close'));
         await settle(tester);
         await Future.wait(bridge.cancellations);
         expect(find.byType(SubscriptionLoginSheet), findsNothing);
@@ -695,18 +695,18 @@ void main() {
       );
       try {
         await _openSheet(tester, bridge);
-        expect(find.text('登录没有完成'), findsOneWidget);
+        expect(find.text('Sign-in didn’t finish'), findsOneWidget);
         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1']);
         bridge.steps = const [LoginStep(phase: LoginPhase.open, url: _url)];
-        await tester.tap(find.text('再试一次'));
+        await tester.tap(find.text('Try again'));
         await settle(tester);
         expect(bridge.calls.where((c) => c.startsWith('begin:')).toList(), [
           'begin:openai-codex',
           'begin:openai-codex',
         ]);
         expect(bridge.calls.where((c) => c.startsWith('poll:')).toList(), ['poll:att-1', 'poll:att-2']);
-        expect(find.text('在浏览器中完成登录'), findsOneWidget);
-        await tester.tap(find.byTooltip('关闭'));
+        expect(find.text('Finish sign-in in your browser'), findsOneWidget);
+        await tester.tap(find.byTooltip('Close'));
         await settle(tester);
         await Future.wait(bridge.cancellations);
         expect(find.byType(SubscriptionLoginSheet), findsNothing);
@@ -779,20 +779,20 @@ void main() {
       await tester.tap(find.text('open'));
       await settle(tester);
       expect(find.text('me@example.com'), findsOneWidget);
-      expect(find.text('模型 · 2'), findsOneWidget);
+      expect(find.text('Models · 2'), findsOneWidget);
       expect(find.text('GPT-5.1 Codex'), findsOneWidget);
       expect(find.text('gpt-5.1-codex'), findsOneWidget);
 
-      await tester.tap(find.text('退出登录'));
+      await tester.tap(find.text('Sign out'));
       await settle(tester);
-      expect(find.text('退出 ChatGPT？'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('Sign out of ChatGPT?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await settle(tester);
       expect(bridge.calls, isNot(contains('signOut:openai-codex')));
 
-      await tester.tap(find.text('退出登录'));
+      await tester.tap(find.text('Sign out'));
       await settle(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '退出登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
       await settle(tester);
       expect(bridge.calls, contains('signOut:openai-codex'));
       expect(find.byType(SubscriptionPage), findsNothing);
@@ -891,7 +891,7 @@ class _CancellationBridge extends FakeSubscriptionBackend {
 
 Future<void> _closeCancellationSheet(WidgetTester tester, _CancellationBridge bridge) async {
   if (find.byType(SubscriptionLoginSheet).evaluate().isNotEmpty) {
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(find.byTooltip('Close'));
     await settle(tester);
   }
   await Future.wait(bridge.cancellations);

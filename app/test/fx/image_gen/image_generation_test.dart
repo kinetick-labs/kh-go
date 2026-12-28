@@ -84,7 +84,7 @@ void main() {
 
     await show(null, generating: true);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('生成中 · 42%'), findsOneWidget);
+    expect(find.text('Generating · 42%'), findsOneWidget);
     expect(tester.hasRunningAnimations, isTrue);
 
     await show(_TestImage(a, 'a'));

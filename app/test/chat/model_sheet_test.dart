@@ -154,7 +154,7 @@ Future<void> _openSheetAlone(WidgetTester tester, ModelCatalog catalog, {double 
     ),
   );
   await pumpFrames(tester, 4);
-  await tester.tap(find.text('打开模型'));
+  await tester.tap(find.text('Open 模型'));
   await pumpFrames(tester, 8);
 }
 
@@ -187,7 +187,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      tester.getSemantics(find.bySemanticsLabel('模型：V4 Pro，思考深度高')),
+      tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro，思考深度高')),
       isSemantics(isButton: true, hasTapAction: true),
     );
     semantics.dispose();
@@ -223,14 +223,14 @@ void main() {
   group('behaviour', () {
     testWidgets('one channel: a label, no filter; cards and efforts', (tester) async {
       await _openSheet(tester, _harness(testCatalog));
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       expect(find.text('DeepSeek'), findsOneWidget);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(find.text('V41 Flash'), findsOneWidget);
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       // Only the effort selector is a segmented pill.
       expect(find.byType(SegmentedPill<String>), findsOneWidget);
-      for (final label in ['不思考', '低', '高', '最高']) {
+      for (final label in ['No thinking', 'Low', 'High', 'highest']) {
         expect(find.text(label), findsOneWidget);
       }
     });
@@ -253,7 +253,7 @@ void main() {
       expect(find.text('GLM 4.6'), findsNothing);
       expect(harness.controllers['s1']!.models, isEmpty, reason: 'filter');
       // The selected model's efforts stay on screen while browsing.
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
 
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 4);
@@ -261,7 +261,7 @@ void main() {
       expect(picked.provider, 'deepseek-official');
       expect(picked.model, 'deepseek-flash');
       expect(picked.reasoningEffort, 'off', reason: 'supported: kept');
-      expect(find.text('选择模型'), findsOneWidget, reason: 'stays open');
+      expect(find.text('Choose model'), findsOneWidget, reason: 'stays open');
     });
 
     testWidgets('a model without efforts folds the effort selector away', (tester) async {
@@ -273,12 +273,12 @@ void main() {
       final picked = _picked(tester, harness)!;
       expect(picked.model, 'moonshotai/kimi-k2');
       expect(picked.reasoningEffort, isNull);
-      expect(find.text('思考深度'), findsNothing);
+      expect(find.text('Thinking effort'), findsNothing);
 
       // Back to a model with efforts: its default comes in.
       await tester.tap(find.text('GLM 4.6'));
       await pumpFrames(tester, 6);
-      expect(find.text('思考深度'), findsOneWidget);
+      expect(find.text('Thinking effort'), findsOneWidget);
       expect(_picked(tester, harness)!.reasoningEffort, 'high');
     });
 
@@ -304,12 +304,12 @@ void main() {
 
     testWidgets('an effort applies at once, then the sheet closes', (tester) async {
       final harness = await _openSheet(tester, _harness(testCatalog));
-      await tester.tap(find.text('最高'));
+      await tester.tap(find.text('highest'));
       await tester.pump();
       expect(_picked(tester, harness)!.reasoningEffort, 'max');
-      expect(find.text('思考深度'), findsOneWidget, reason: 'thumb first');
+      expect(find.text('Thinking effort'), findsOneWidget, reason: 'thumb first');
       await pumpFrames(tester, 8);
-      expect(find.text('思考深度'), findsNothing);
+      expect(find.text('Thinking effort'), findsNothing);
       expect(find.text('V4 Pro 最高'), findsOneWidget);
     });
 
@@ -346,10 +346,10 @@ void main() {
           catalog: ModelCatalog.fromJson(const {'groups': <Object?>[]}),
         ),
       );
-      expect(find.text('需要 API Key'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '填写 API Key'), findsOneWidget);
+      expect(find.text('API key needed'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Enter API key'), findsOneWidget);
       // The other way in: a provider with its own Base URL and key.
-      expect(find.widgetWithText(TextButton, '添加其他渠道'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Add provider'), findsOneWidget);
     });
 
     testWidgets('set up but empty: one way to the channels page', (tester) async {
@@ -360,9 +360,9 @@ void main() {
           catalog: ModelCatalog.fromJson(const {'groups': <Object?>[]}),
         ),
       );
-      expect(find.text('暂无可用模型'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '管理渠道'), findsOneWidget);
-      expect(find.text('添加其他渠道'), findsNothing);
+      expect(find.text('No models available'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Manage providers'), findsOneWidget);
+      expect(find.text('Add provider'), findsNothing);
     });
   });
 
@@ -460,9 +460,9 @@ void main() {
         }
 
         // Removing the close key must also reclaim its column and gutter.
-        final title = tester.getRect(find.text('选择模型'));
+        final title = tester.getRect(find.text('Choose model'));
         expect(find.byType(SheetDragHandle), findsOneWidget);
-        expect(find.byTooltip('关闭'), findsNothing);
+        expect(find.byTooltip('Close'), findsNothing);
         expect(title.left, moreOrLessEquals(SheetTitleBar.inset, epsilon: 0.5));
         expect(width - title.right, moreOrLessEquals(SheetTitleBar.inset, epsilon: 0.5));
         expect(tester.takeException(), isNull);

@@ -71,7 +71,7 @@ void main() {
     );
     await pumpFrames(tester, 6);
     final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    final back = tester.getRect(find.byTooltip('返回'));
+    final back = tester.getRect(find.byTooltip('Back'));
     expect(back.left, 12);
     expect(back.width, 44);
     // The bar title (faded in once the hero scrolls away) is centred on the

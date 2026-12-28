@@ -437,8 +437,8 @@ void main() {
             child: MaterialApp(
               navigatorKey: navKey,
               theme: withTestFonts(buildLightTheme()),
-              locale: const Locale('zh', 'CN'),
-              supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+              locale: const Locale('en'),
+              supportedLocales: const [Locale('en')],
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               home: Scaffold(
                 body: TavernCanvasView(entries: const [], streaming: stream, onMenu: (_) {}, calls: calls),
@@ -532,8 +532,8 @@ void main() {
           overrides: [tavernProvider.overrideWith((ref) => tavern)],
           child: MaterialApp(
             theme: withTestFonts(buildLightTheme()),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: TavernChatPage(chatId: chat),
           ),

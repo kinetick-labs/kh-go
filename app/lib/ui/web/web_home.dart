@@ -40,7 +40,6 @@ import '../../state/ui_mode_state.dart';
 import '../bots/bot_alerts.dart';
 import '../common/discard_guard.dart';
 import '../common/empty_view.dart';
-import '../forum/forum_link_host.dart';
 import '../notify/chat_alert_host.dart';
 import '../pets/pet_settings_page.dart';
 import '../remote/remote_web/remote_web_page.dart';
@@ -216,7 +215,6 @@ class _WebHomeState extends ConsumerState<WebHome> {
           const BotAlertsHost(),
           const LinkHost(),
           const WebEntryHost(),
-          const ForumLinkHost(),
           const _PetHost(),
         ],
       ),
@@ -325,10 +323,6 @@ class _WebEntryHostState extends ConsumerState<WebEntryHost> {
     // Share codes and links open their native pages, as on the native home.
     if (share.shareCodeFile case final file?) {
       ref.read(appLinksProvider).add(Uri.file(file.path));
-      return;
-    }
-    if (share.hostedLink case final link?) {
-      ref.read(appLinksProvider).add(link);
       return;
     }
     if (share.shareLink case final link?) {

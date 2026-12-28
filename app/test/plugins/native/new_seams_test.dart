@@ -116,7 +116,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       if (tap != null) {
         await tester.tap(tap);
@@ -138,7 +138,7 @@ void main() {
       );
       await open(tester, row);
       final key = find.byKey(const ValueKey('plus-tool|p|stickers'));
-      final gallery = tester.getSize(find.widgetWithText(PlusTile, '相册'));
+      final gallery = tester.getSize(find.widgetWithText(PlusTile, 'Photos'));
       expect(tester.getSize(key).width, moreOrLessEquals(gallery.width, epsilon: 40));
       await tester.tap(key);
       await tester.pumpAndSettle();
@@ -173,7 +173,7 @@ void main() {
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('native-panel-sheet|p|s')), findsOneWidget);
       expect(find.byType(NativePanelPage), findsNothing);
@@ -192,7 +192,7 @@ void main() {
           overrides: nativeOverrides(FakeBridge(contributions([_plugin()]))),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       final content = find.byKey(const ValueKey('native-panel-sheet|p|s'));
       final resting = tester.getBottomLeft(content).dy;
@@ -260,7 +260,7 @@ void main() {
     });
 
     Widget note() =>
-        Consumer(builder: (context, ref, _) => Text(ref.watch(nativeTurnNoteProvider(('s1', 3)))?.text ?? '没有'));
+        Consumer(builder: (context, ref, _) => Text(ref.watch(nativeTurnNoteProvider(('s1', 3)))?.text ?? 'None'));
     const noteKey = NativeSurfaceKey(
       package: 'p',
       surface: NativeSurface.turnNote,
@@ -380,7 +380,7 @@ void main() {
       final bridge = FakeBridge(contributions([_plugin()]));
       await tester.pumpWidget(testApp(note(), overrides: nativeOverrides(bridge)));
       await pumpFrames(tester);
-      expect(find.text('没有'), findsOneWidget);
+      expect(find.text('None'), findsOneWidget);
       expect(bridge.sockets.expand((s) => s.sent).where((m) => m['t'] == 'sub'), isEmpty);
     });
 

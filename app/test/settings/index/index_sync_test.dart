@@ -97,8 +97,8 @@ Future<void> _check(
   Future<void> Function() pump, {
   Set<String> absent = const {},
 }) async {
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
-  for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+  addTearDown(() => AppLocale.use(AppLocale.en));
+  for (final locale in [AppLocale.en]) {
     AppLocale.use(locale);
     await tester.pumpWidget(const SizedBox());
     await pump();

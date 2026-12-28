@@ -44,7 +44,7 @@ dsh-go copy is short, confident and product-like. Plugins share the screen, so t
 | No "experimental" / "beta" labels or disclaimers | "This feature is in beta; results may vary" |
 
 - Capsules ≤ 10, menu items ≤ 12, strip ≤ 24, panel titles ≤ 16 characters; longer is cut.
-- Write both Chinese and English (`{ "zh": "…", "en": "…" }`); the app has an English UI.
+- Write English (`{ "en": "…" }`, optionally with other locale maps); the app UI is English.
 
 ## Choosing components
 

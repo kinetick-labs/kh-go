@@ -252,9 +252,9 @@ void main() {
         ).pump(tester, brightness: brightness);
         await tester.tap(find.byType(GoalBar));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('清除目标'));
+        await tester.tap(find.text('Clear goal'));
         await tester.pumpAndSettle();
-        expect(find.text('清除目标？'), findsOneWidget);
+        expect(find.text('Clear goal?'), findsOneWidget);
         await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/dock_goal_clear_$suffix.png'));
       });
     });

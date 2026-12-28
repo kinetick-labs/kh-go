@@ -29,7 +29,7 @@ String heading(String fixture, String path) =>
     schemaDocumentation(SchemaNode.fromJson(catalogFixture(fixture)), 'en').singleWhere((e) => e.path == path).heading;
 
 void main() {
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   test('headings name the place in words, never the raw schema path', () {
     const voice = 'goodandready-dsh-voice-0.9.42';
@@ -39,7 +39,7 @@ void main() {
       for (final fixture in [voice, 'schemastery-description'])
         ...schemaDocumentation(SchemaNode.fromJson(catalogFixture(fixture)), 'en'),
     ];
-    expect(all.where((e) => e.path == r'$').map((e) => e.heading), everyElement('概述'));
+    expect(all.where((e) => e.path == r'$').map((e) => e.heading), everyElement('Overview'));
     expect(all.map((e) => e.heading).where((h) => h.contains(r'$') || h.contains('variant')), isEmpty);
     AppLocale.use(AppLocale.en);
     expect(heading(voice, r'$.dictation.chain[].provider'), startsWith('Dictation › Chain › Each item › '));
@@ -48,7 +48,7 @@ void main() {
   test('documentation toolbar title follows the generated app locale', () {
     AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, 'Field descriptions');
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     expect(schemaDocumentationLabel, '字段说明');
   });
 
@@ -119,7 +119,7 @@ void main() {
       const EngineSettingsPage(ns: 'voice'),
       overrides: engineOverrides(DshClient.withCarrier(host)),
     );
-    expect(find.byTooltip('字段说明'), findsOneWidget);
+    expect(find.byTooltip('Field descriptions'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {
@@ -174,7 +174,7 @@ void main() {
         await flush(tester);
         await tester.tap(find.text(appL10n.commonSettings));
         await flush(tester);
-        final help = find.byTooltip('字段说明');
+        final help = find.byTooltip('Field descriptions');
         expect(help.hitTestable(), findsOneWidget);
         // AppPage uses the shared 44dp navigation action target.
         expect(tester.getSize(help).height, greaterThanOrEqualTo(44));
@@ -205,7 +205,7 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+      for (final locale in [AppLocale.en]) {
         testWidgets('i18n Markdown sheet ${locale.languageCode} ${brightness.name} $scale', (tester) async {
           AppLocale.use(locale);
           tester.view.devicePixelRatio = 1;

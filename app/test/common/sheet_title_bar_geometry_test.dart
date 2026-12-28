@@ -48,13 +48,13 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('打开'));
+      await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       void measure(String label, bool secondary) {
         final bar = tester.getRect(find.byType(SheetTitleBar));
         final text = tester.getRect(find.text(label));
         final close = tester.getRect(
-          find.descendant(of: find.byTooltip('关闭'), matching: find.byType(DecoratedBox)).first,
+          find.descendant(of: find.byTooltip('Close'), matching: find.byType(DecoratedBox)).first,
         );
         expect(text.left - bar.left, closeTo(secondary ? 62 : 20, 0.01));
         expect(bar.right - close.right, closeTo(20, 0.01));
@@ -63,7 +63,7 @@ void main() {
         expect(tester.getSemantics(find.text(label)), isSemantics(label: label, isHeader: true));
         if (secondary) {
           final back = tester.getRect(
-            find.descendant(of: find.byTooltip('返回'), matching: find.byType(DecoratedBox)).first,
+            find.descendant(of: find.byTooltip('Back'), matching: find.byType(DecoratedBox)).first,
           );
           expect(back.left - bar.left, closeTo(20, 0.01));
           expect(back.center.dy, closeTo(close.center.dy, 0.01));
@@ -74,13 +74,13 @@ void main() {
 
       measure('一级标题', false);
       expect(tester.getRect(find.text('组内标题')).left, closeTo(28, 0.01));
-      await tester.tap(find.text('下一页'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
       measure('二级标题', true);
       tester.semantics.tap(find.semantics.byLabel('返回'));
       await tester.pumpAndSettle();
       expect(find.text('一级标题'), findsOneWidget);
-      tester.semantics.tap(find.semantics.byLabel('关闭'));
+      tester.semantics.tap(find.semantics.byLabel('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(SheetTitleBar), findsNothing);
       semantics.dispose();
@@ -105,7 +105,7 @@ void main() {
     );
     Rect circle(String tooltip) =>
         tester.getRect(find.descendant(of: find.byTooltip(tooltip), matching: find.byType(DecoratedBox)).first);
-    final copy = circle('复制');
+    final copy = circle('Copy');
     final share = circle('分享');
     final close = circle('关闭');
     expect(share.left - copy.right, closeTo(12, 0.01));

@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final zh = lookupL10n(const Locale('zh'));
+  final zh = lookupL10n(AppLocale.en);
   final en = lookupL10n(const Locale('en'));
 
   test('Android Shell has its real phone-control path and page', () {

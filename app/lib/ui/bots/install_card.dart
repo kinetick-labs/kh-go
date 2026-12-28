@@ -17,7 +17,7 @@ import '../web/kh_web_launcher.dart';
 import '../web/web_target.dart';
 
 /// The command that adds DS Bot to a `kh web` profile on a computer.
-const dsBotInstallCommand = 'dsh plugin --profile web add ds-bot';
+const dsBotInstallCommand = 'kh plugin --profile web add ds-bot';
 
 /// Uses the existing authenticated DSH Web launcher. Tests replace only this edge.
 final dsBotWebOpenerProvider = Provider<void Function(BuildContext context, WidgetRef ref)>(

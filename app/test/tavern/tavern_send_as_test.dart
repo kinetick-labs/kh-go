@@ -42,8 +42,8 @@ Future<String> _open(WidgetTester tester, PreviewTavern tavern, {String layout =
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -67,7 +67,7 @@ void main() {
     await _open(tester, _Counted());
     expect(find.byKey(const ValueKey('tavern-send-as')), findsNothing);
     expect(find.byKey(const ValueKey('tavern-write-for-me')), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '（我坐下了。）');
+    await tester.enterText(find.byType(TextField), ' (我坐下了。)');
     await tester.pump();
     expect(find.byKey(const ValueKey('tavern-send-as')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-write-for-me')), findsNothing);
@@ -82,7 +82,7 @@ void main() {
     expect(path.last.text, '（我坐下了，没说话。）');
     expect(tavern.replies, 0);
     expect(find.textContaining('我坐下了，没说话', findRichText: true), findsOneWidget);
-    expect(find.text('正在回复…'), findsNothing);
+    expect(find.text('Replying…'), findsNothing);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
 
@@ -96,7 +96,7 @@ void main() {
       expect(last.text, '雨停了。');
       expect(tavern.replies, 0);
       expect(find.textContaining('雨停了', findRichText: true), findsOneWidget);
-      expect(find.text('旁白'), findsOneWidget);
+      expect(find.text('Narrator'), findsOneWidget);
       expect(find.text('System'), findsNothing);
     });
   }
@@ -118,7 +118,7 @@ void main() {
   testWidgets('a line that could not go in is back in the box, and says so', (tester) async {
     await _open(tester, _Counted(broken: true));
     await _sendAs(tester, '（我坐下了。）', 'tavern-send-only');
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '（我坐下了。）');
-    expect(find.text('没能发出去'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, ' (我坐下了。)');
+    expect(find.text('Couldn\'t send'), findsOneWidget);
   });
 }

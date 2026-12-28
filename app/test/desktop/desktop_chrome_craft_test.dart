@@ -179,7 +179,7 @@ Future<ui.Color> _centerPixelOf(CustomPainter painter, Size size) async {
 
 void main() {
   setUpAll(() async {
-    final fontDir = Platform.environment['DSH_TEST_FONT_DIR'];
+    final fontDir = Platform.environment['KH_TEST_FONT_DIR'];
     if (fontDir != null && Directory(fontDir).existsSync()) {
       await loadDesktopFonts();
     }
@@ -192,7 +192,7 @@ void main() {
 
   tearDown(thawClocks);
 
-  for (final locale in const [AppLocale.zhCN, AppLocale.en]) {
+  for (final locale in const [AppLocale.en]) {
     testWidgets('all 4 DrawerFilterBar chips fit inside 256px DesktopSidebar without clipping (${locale.languageCode})', (
       tester,
     ) async {
@@ -249,7 +249,7 @@ void main() {
         overrides: overrides,
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(
@@ -296,14 +296,14 @@ void main() {
       await _settle(tester, 6);
 
       // While session/list is in flight, the skeleton placeholder is visible.
-      expect(find.bySemanticsLabel('正在加载对话'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading chats'), findsOneWidget);
 
       // Host confirms 0 conversations (and workspace/follow still has no baseline).
       listCompleter.complete(const []);
       await _settle(tester, 15);
 
-      expect(find.bySemanticsLabel('正在加载对话'), findsNothing);
-      expect(find.text('还没有对话'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading chats'), findsNothing);
+      expect(find.text('No chats yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -341,8 +341,8 @@ void main() {
 
       final container = ProviderScope.containerOf(tester.element(find.byType(DrawerSessionList)));
       expect(container.read(workspacePrefsProvider).selected, isNull);
-      expect(find.bySemanticsLabel('正在加载对话'), findsNothing);
-      expect(find.text('还没有对话'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading chats'), findsNothing);
+      expect(find.text('No chats yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -392,8 +392,8 @@ void main() {
 
       // Agents-only host must never query DSH session/list and must not show skeleton.
       expect(agentsCarrier.listCalls, 0);
-      expect(find.bySemanticsLabel('正在加载对话'), findsNothing);
-      expect(find.text('启动 KH Go 后，对话会列在这里'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading chats'), findsNothing);
+      expect(find.text('Chats appear here once KH Go runs'), findsOneWidget);
 
       // Upgrading to a live DSH client on the same HostRef settles cleanly to empty state.
       final container = ProviderScope.containerOf(tester.element(find.byType(DrawerSessionList)));
@@ -401,8 +401,8 @@ void main() {
       await _settle(tester, 20);
 
       expect(dshCarrier.listCalls, greaterThanOrEqualTo(1));
-      expect(find.bySemanticsLabel('正在加载对话'), findsNothing);
-      expect(find.text('还没有对话'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading chats'), findsNothing);
+      expect(find.text('No chats yet'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });
@@ -420,7 +420,7 @@ void main() {
         overrides: [windowControlsProvider.overrideWithValue(window)],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           home: Scaffold(

@@ -44,8 +44,8 @@ Future<void> _home(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernHomePage(),
       ),
@@ -85,7 +85,7 @@ void main() {
   testWidgets('an empty shelf offers to write one too, under the sample card', (tester) async {
     final tavern = _Writing(empty: true);
     await _home(tester, tavern);
-    expect(find.text('还没有角色'), findsOneWidget);
+    expect(find.text('No characters yet'), findsOneWidget);
     final sample = tester.getTopLeft(find.byKey(const ValueKey('tavern-try-sample'))).dy;
     final own = tester.getTopLeft(find.byKey(const ValueKey('tavern-write-own'))).dy;
     expect(own, greaterThan(sample));

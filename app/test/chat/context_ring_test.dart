@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(find.byType(TextField)), field);
     expect(tester.getSize(find.byType(ContextRing)), const Size(36, 36));
-    expect(tester.getSemantics(find.bySemanticsLabel(RegExp('^添加图片或文件'))).value, '上下文已用 34%');
+    expect(tester.getSemantics(find.bySemanticsLabel(RegExp('^添加图片或文件'))).value, 'Context 34% used');
     semantics.dispose();
   });
 
@@ -57,9 +57,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('插话'), findsNothing);
-    await tester.tap(find.text('排队'));
-    await tester.tap(find.text('接着说'));
+    expect(find.text('Steer'), findsNothing);
+    await tester.tap(find.text('Queue'));
+    await tester.tap(find.text('Keep talking'));
     expect(picked, ['queue', 'dictate']);
   });
 }

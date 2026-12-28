@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix='linux-hap-stage-') as tmp:
  inner=io.BytesIO()
  with zipfile.ZipFile(inner,'w') as z:z.writestr('manifest.json',b'{}')
  with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_STORED) as z:z.writestr('dsh-runtime/runtime.zip',inner.getvalue())
- env={**os.environ,'FLUTTER_OHOS':str(flutter),'DSH_OHOS_NATIVE_LIBS':str(libs),'DSH_NODE_HEADERS':str(root),'DSH_OHOS_RUNTIME':str(archive)}
+ env={**os.environ,'FLUTTER_OHOS':str(flutter),'KH_OHOS_NATIVE_LIBS':str(libs),'DSH_NODE_HEADERS':str(root),'KH_OHOS_RUNTIME':str(archive)}
  r=subprocess.run(['bash',str(helpers/'build-hap.sh'),'--debug'],env=env,capture_output=True);assert r.returncode==3,r.stderr
  staged=json.loads(observed.read_text());cleaned=not (app/'ohos/entry/libs/arm64-v8a/libkh_linux.so').exists()
  if a.expect_linux:assert 'libkh_linux.so' in staged and cleaned

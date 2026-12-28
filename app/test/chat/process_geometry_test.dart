@@ -26,9 +26,9 @@ void main() {
         ),
       ),
     );
-    final thought = tester.getRect(find.text('思考'));
-    final verb = tester.getRect(find.text('运行'));
-    expect(tester.getTopLeft(find.text('预览')).dx - thought.right, closeTo(15, 0.5));
+    final thought = tester.getRect(find.text('Thinking'));
+    final verb = tester.getRect(find.text('Run'));
+    expect(tester.getTopLeft(find.text('Preview')).dx - thought.right, closeTo(15, 0.5));
     expect(tester.getTopLeft(find.text('echo')).dx - verb.right, closeTo(15, 0.5));
     final dots = find.byType(StreamDot);
     expect(tester.getCenter(dots.at(0)).dy, closeTo(thought.center.dy, 0.5));
@@ -68,12 +68,12 @@ void main() {
     expect(find.descendant(of: ticker, matching: find.textContaining('正在写的这一段更长一些')), findsOneWidget);
     expect(find.textContaining('…'), findsNothing, reason: 'no ellipsis on the ticker');
     // 点开:实时窗口让位给全文,两块不会同时在树上。
-    await tester.tap(find.text('思考中'));
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsNothing);
     expect(find.textContaining('正在写的这一段更长一些'), findsOneWidget);
     // 再点:回到三行窗口。
-    await tester.tap(find.text('思考中'));
+    await tester.tap(find.text('Thinking'));
     await pumpFrames(tester, 6);
     expect(find.byType(ThinkingTicker), findsOneWidget);
     // 恒高三行:内容只有一行时窗口也不缩,流式期间列表不跟着跳。
@@ -96,7 +96,7 @@ void main() {
     expect(find.byType(AnimatedSize), findsNothing);
     expect(tester.getSize(find.byType(ThinkingTicker)).height, greaterThan(13 * 1.3));
     // 点开全文时高度动画回来(单槽切换才需要过渡)。
-    await tester.tap(find.text('思考中'));
+    await tester.tap(find.text('Thinking'));
     await tester.pump();
     expect(find.byType(AnimatedSize), findsOneWidget);
   });
@@ -154,7 +154,7 @@ void main() {
       );
       await tester.tap(
         find.text(switch (item.name) {
-          'bash' => '运行',
+          'bash' => 'Run',
           'read' => '读取',
           'write' => '写入',
           _ => '编辑',
@@ -236,8 +236,8 @@ void main() {
         ),
       ),
     );
-    final label = tester.getRect(find.text('复制'));
-    final tap = tester.getRect(find.ancestor(of: find.text('复制'), matching: find.byType(InkWell)));
+    final label = tester.getRect(find.text('Copy'));
+    final tap = tester.getRect(find.ancestor(of: find.text('Copy'), matching: find.byType(InkWell)));
     expect(label.top - tap.top, closeTo(tap.bottom - label.bottom, 0.5));
     expect(tester.takeException(), isNull);
   });

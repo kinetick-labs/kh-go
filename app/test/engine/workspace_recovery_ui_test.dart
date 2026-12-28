@@ -172,7 +172,7 @@ void main() {
     expect(f.container.read(localRuntimeProvider).status.isRunning, true);
     expect(f.container.read(activeConnectionProvider).hasError, true);
     await open(tester);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('启用工作区索引救援')), findsOneWidget);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Use a recovery workspace index')), findsOneWidget);
     expect(find.textContaining('原索引'), findsWidgets);
     expect(find.textContaining('空工作区'), findsOneWidget);
     expect(find.textContaining('未修复原索引'), findsOneWidget);
@@ -183,7 +183,7 @@ void main() {
   testWidgets('cancelling confirmation never stops or changes the runtime', (tester) async {
     final f = await pump(tester);
     await open(tester);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(f.runtime.calls, isEmpty);
     expect(f.native, isEmpty);
@@ -197,7 +197,7 @@ void main() {
     expect(f.native, [
       {'enabled': true},
     ]);
-    expect(find.text('恢复使用原索引'), findsOneWidget);
+    expect(find.text('Use the original index again'), findsOneWidget);
     expect(find.textContaining('已切至救援索引'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -255,7 +255,7 @@ void main() {
       expect(f.native, [
         {'enabled': true},
       ]);
-      expect(find.text('恢复使用原索引'), findsNothing);
+      expect(find.text('Use the original index again'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }
@@ -280,7 +280,7 @@ void main() {
     expect(f.native, [
       {'enabled': true},
     ]);
-    expect(find.text('恢复使用原索引'), findsOneWidget);
+    expect(find.text('Use the original index again'), findsOneWidget);
     expect(find.textContaining('操作未完成'), findsOneWidget);
     expect(find.textContaining('已恢复健康'), findsNothing);
   });
@@ -288,7 +288,7 @@ void main() {
   testWidgets('disable explains the original fault and preserves the rescue domain', (tester) async {
     final f = await pump(tester, runtime: _Runtime(recovery: true));
     await open(tester);
-    expect(find.text('恢复使用原索引'), findsWidgets);
+    expect(find.text('Use the original index again'), findsWidgets);
     expect(find.textContaining('原故障可能复现'), findsOneWidget);
     expect(find.descendant(of: find.byType(AlertDialog), matching: find.textContaining('救援索引和期间新建的对话都会保留')), findsOneWidget);
     await confirm(tester);
@@ -296,15 +296,15 @@ void main() {
     expect(f.native, [
       {'enabled': false},
     ]);
-    expect(find.text('启用工作区索引救援'), findsOneWidget);
+    expect(find.text('Use a recovery workspace index'), findsOneWidget);
   });
 
   testWidgets('old native status without the new field defaults to the original index', (tester) async {
     final f = await pump(tester, runtime: _Runtime(phase: RuntimePhase.installed));
     expect(f.runtime.wire.containsKey('workspaceRecovery'), false);
     await open(tester);
-    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('启用工作区索引救援')), findsOneWidget);
-    expect(find.text('恢复使用原索引'), findsNothing);
+    expect(find.descendant(of: find.byType(AlertDialog), matching: find.text('Use a recovery workspace index')), findsOneWidget);
+    expect(find.text('Use the original index again'), findsNothing);
     expect(f.native, isEmpty);
   });
 

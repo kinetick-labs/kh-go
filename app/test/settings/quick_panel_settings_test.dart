@@ -178,7 +178,7 @@ void main() {
 
     await tester.binding.handlePopRoute();
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('没有选择，左滑不会打开')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_itemsRow), matching: find.text('Nothing chosen: a left swipe won\'t open it')), findsOneWidget);
 
     await _openSheet(tester);
     await tester.tap(_sheetRow(DrawerDestination.web));

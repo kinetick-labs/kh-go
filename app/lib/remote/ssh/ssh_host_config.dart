@@ -8,8 +8,8 @@ enum SshAuthMethod { password, privateKey }
 /// completely (pure agent-host mode over SSH).
 enum SshDshMode { managed, attachOnly, none }
 
-/// The remote `dsh web` launch command used when none is configured.
-const defaultDshLaunchCommand = 'dsh web';
+/// The remote `kh web` launch command used when none is configured.
+const defaultDshLaunchCommand = 'kh web';
 
 /// One saved SSH host. Persisted as JSON in SharedPreferences (no secrets).
 class SshHostConfig {

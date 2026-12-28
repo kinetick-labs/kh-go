@@ -227,7 +227,7 @@ void main() {
     expect(bundle.source, isNull);
     expect(bundle.rows, isEmpty);
     expect(bundle.error, isNull);
-    expect(bundle.title('zh'), '插件');
+    expect(bundle.title('zh'), 'Plugins');
     expect(jsonEncode(data.toJson()), isNot(contains('SECRET')));
   });
 

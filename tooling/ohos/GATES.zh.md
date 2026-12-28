@@ -38,7 +38,7 @@ python3 -I -B runtime/ohos/package/prepare-inputs.py \
 | `pnpm_prefix` / `typescript_prefix` / `esbuild_prefix` | 锁定版本的独立 `npm ci` 前缀（含 `esbuild@0.27.3` 与 ETS 转译适配器） |
 | `native_library_dir` / `ohos_headers` / `node_source` | Linux 夹具库（`libkh_flock.so`、`libkh_require_builtin.so`，禁入 HAP）、公开 OHOS NDK 头与官方 Node 源码 `src/node_version.h` + `deps/undici` |
 | `lifecycle_before_route` / `image_size` / `market_modules` | 生命周期前像文件、图片尺寸依赖与 `market/` 独立 `node_modules` |
-| `dart` / `flutter` / `app_fonts` / `secure_fork` / `picker_fork` | Linux Dart/Flutter SDK、应用字体（`DSH_TEST_FONT_DIR`）与可选固定 fork 覆盖 |
+| `dart` / `flutter` / `app_fonts` / `secure_fork` / `picker_fork` | Linux Dart/Flutter SDK、应用字体（`KH_TEST_FONT_DIR`）与可选固定 fork 覆盖 |
 | `webview_original` / `fork_roots` / `path_provider_source` / `embedding_har` | WebView 原包、fork 根映射、固定源码及上游 Flutter 嵌入 HAR |
 | `sdk` / `java_home` / `sdk_cache` / `sdk_resources` | OpenHarmony API 26 SDK、JDK 17、固定 hvigor/embedding 缓存与缺失编译资源 PNG |
 
@@ -68,7 +68,7 @@ HMR 的 plain/jitless 组调用核心 `runtime/tests/client-hmr-idle.test.mjs` �
 | `publication/lifecycle` | 原生锁与不覆盖发布、熔断、工具边界对账与崩溃/冻结恢复 |
 | 删除/调度/上传 | 组成生成的 core/route、目录同步负控与独立前缀消费者 |
 | ArkTS 通道 | 文件/媒体/PDF/语音/HMS 分享/链接/通知/运行时/剪贴板/WebView/islands 通道与静态 Dart 桥接审计、HAR 修补核验 |
-| Dart/Flutter | `diagnostics`/`performance`、`secrets`/`attachments`、`share_hosted` 测试与相关数据层 `analyze` |
+| Dart/Flutter | `diagnostics`/`performance`、`secrets`/`attachments`、`share` 测试与相关数据层 `analyze` |
 | native 协议 & SDK | Android/OHOS `run-native-tests` 与严格 `check-arkts.sh --hms-stubs`（HMS 恒标 `UNCOMPILED_HMS`） |
 
 门禁仅证明 Linux 控制链、真实 Dart 消费者与公开 SDK 静态编译；真机权限、HUKS、官方 HMS、OHOS AOT 与完整签名 HAP 仍须在真机验收。

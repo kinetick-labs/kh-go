@@ -61,8 +61,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern) async {
       ],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernRegexPage(),
       ),
@@ -78,7 +78,7 @@ Future<String> _edit(WidgetTester tester, PreviewTavern tavern) async {
   final id = (await tavern.listRegexScripts()).first.id;
   await tester.tap(find.byKey(ValueKey('tavern-regex-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('编辑规则'));
+  await tester.tap(find.text('Edit rule'));
   await tester.pumpAndSettle();
   return id;
 }
@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-phase');
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('只改显示')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-regex-edit-phase')), matching: find.text('Display')),
     );
     await tester.pumpAndSettle();
     await _show(tester, 'tavern-regex-edit-min');
@@ -178,13 +178,13 @@ void main() {
     await _edit(tester, tavern);
     await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-find')), '/[/');
     await _save(tester);
-    expect(find.text('已保存。这条规则在这里跑不了，用的时候会跳过'), findsOneWidget);
+    expect(find.text('Saved. This rule can\'t run here, so it is skipped'), findsOneWidget);
 
     tavern.answer = (id, patch) async => throw const TavernImportError('missing');
     await _edit(tester, tavern);
     await tester.enterText(find.byKey(const ValueKey('tavern-regex-edit-name')), '新名字');
     await _save(tester);
-    expect(find.text('这条规则已经不在了，回列表刷新一下'), findsOneWidget);
+    expect(find.text('This rule is gone; go back to the list'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-regex-edit-save')), findsOneWidget);
   });
 

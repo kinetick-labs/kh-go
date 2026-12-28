@@ -255,8 +255,8 @@ class HapStagingTests(unittest.TestCase):
             transport = root / 'transport.zip'
             with zipfile.ZipFile(transport, 'w', compression=zipfile.ZIP_STORED) as archive:
                 archive.writestr('dsh-runtime/runtime.zip', runtime_zip(source_assets if assets else None))
-            env = {**os.environ, 'FLUTTER_OHOS': str(flutter), 'DSH_OHOS_NATIVE_LIBS': str(libs),
-                   'DSH_NODE_HEADERS': str(root), 'DSH_OHOS_RUNTIME': str(transport)}
+            env = {**os.environ, 'FLUTTER_OHOS': str(flutter), 'KH_OHOS_NATIVE_LIBS': str(libs),
+                   'DSH_NODE_HEADERS': str(root), 'KH_OHOS_RUNTIME': str(transport)}
             result = subprocess.run(['bash', str(helpers / 'build-hap.sh'), '--debug'], env=env,
                                     capture_output=True, text=True, timeout=30)
             self.assertFalse((app / 'ohos/entry/src/main/resources/rawfile/dsh-runtime').exists())

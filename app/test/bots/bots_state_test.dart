@@ -468,7 +468,7 @@ void main() {
     });
 
     test('compactCount formats non-Chinese locales without leaking Chinese units', () {
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       AppLocale.use(AppLocale.en);
       expect(compactCount(12345), '12.3K');
       for (final locale in const [AppLocale.ja, AppLocale.ru, AppLocale.es, AppLocale.ko]) {

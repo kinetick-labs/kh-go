@@ -63,8 +63,8 @@ Future<(PreviewTavern, String)> _open(
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home?.call(id) ?? TavernPresetPage(presetId: id),
       ),
@@ -106,7 +106,7 @@ void main() {
         tester.getTopLeft(find.byKey(ValueKey('tavern-preset-prompt-$id'))).dy,
     ];
     expect(order, orderedEquals([...order]..sort()));
-    expect(find.text('占位'), findsOneWidget);
+    expect(find.text('Placeholder'), findsOneWidget);
   });
 
   testWidgets('a prompt switched on, and a number changed, are saved to the preset', (tester) async {
@@ -130,7 +130,7 @@ void main() {
     final (_, id) = await _open(tester, home: (_) => const TavernPresetsPage());
     await tester.tap(find.byKey(ValueKey('tavern-preset-$id')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('编辑预设'));
+    await tester.tap(find.text('Edit preset'));
     await tester.pumpAndSettle();
     expect(find.byType(TavernPresetPage), findsOneWidget);
   });
@@ -325,7 +325,7 @@ void prefillAndOrder() {
 
   testWidgets('the prefill is switched on, written, and put in the thinking; each part kept', (tester) async {
     final (tavern, id) = await _open(tester);
-    expect(find.text('还没写'), findsOneWidget);
+    expect(find.text('Not written yet'), findsOneWidget);
 
     await tester.tap(
       find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill')), matching: find.byType(Switch)),
@@ -336,7 +336,7 @@ void prefillAndOrder() {
     await tester.tap(find.byKey(const ValueKey('tavern-preset-prefill-text')));
     await tester.pumpAndSettle();
     expect(find.byType(TavernMessageEditPage), findsOneWidget);
-    expect(find.text('预填充'), findsWidgets);
+    expect(find.text('Prefill'), findsWidgets);
     await tester.enterText(find.byKey(const ValueKey('tavern-message-field')), '好的，我继续以林晚的身份写：\n第二行');
     await tester.tap(find.byKey(const ValueKey('tavern-message-save')));
     await tester.pumpAndSettle();
@@ -344,7 +344,7 @@ void prefillAndOrder() {
     expect(find.text('好的，我继续以林晚的身份写：'), findsOneWidget); // its first line
 
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill-target')), matching: find.text('思考')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-preset-prefill-target')), matching: find.text('Thinking')),
     );
     await tester.pumpAndSettle();
     final raw = await _raw(tester, tavern, id);
@@ -358,9 +358,9 @@ void prefillAndOrder() {
     await _center(tester, open);
     await tester.tap(open);
     await tester.pumpAndSettle();
-    expect(find.text('拖右侧把手排序。提示词按此顺序发出，关闭的项留在原位。'), findsOneWidget);
+    expect(find.text('Drag handles on the right to reorder. Prompts send top to bottom; disabled items stay in place.'), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-preset-order-jailbreak')), matching: find.text('已关')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-preset-order-jailbreak')), matching: find.text('Off')),
       findsOneWidget,
     );
 
@@ -414,10 +414,10 @@ void promptText() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-depth')), findsNothing); // in order: no depth
 
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('用户')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('User')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('对话中')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In chat')),
     );
     await tester.pumpAndSettle();
     final depth = find.byKey(const ValueKey('tavern-prompt-depth-value'));
@@ -434,13 +434,13 @@ void promptText() {
     // Back on the page, the row says where it goes.
     await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: main, matching: find.text('对话中 · 深度 5 · 你是林晚。')), findsOneWidget);
+    expect(find.descendant(of: main, matching: find.text('In chat · depth 5 · 你是林晚。')), findsOneWidget);
 
     // Back in order: the depth is kept but no longer shown.
     await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('按顺序')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In order')),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-depth')), findsNothing);
@@ -456,7 +456,7 @@ void promptText() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-prompt-order')), findsNothing); // in order: none
     await tester.tap(
-      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('对话中')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-prompt-position')), matching: find.text('In chat')),
     );
     await tester.pumpAndSettle();
     final order = find.byKey(const ValueKey('tavern-prompt-order-value'));
@@ -483,7 +483,7 @@ void promptText() {
     await _center(tester, main);
     await tester.tap(find.descendant(of: main, matching: find.text('主提示')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('助手')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-prompt-role')), matching: find.text('Assistant')));
     await tester.pumpAndSettle();
     expect(find.text('这一条暂时不能改'), findsOneWidget);
   });

@@ -102,10 +102,10 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
     expect(find.byKey(const ValueKey('submit:view')), findsNothing);
     expect(first.invocations, isEmpty);
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await pumpFrames(tester);
     expect(_text(tester), 'local draft');
-    expect(find.text('重试'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).readOnly, isTrue);
     expect(
       container.read(nativeSurfaceProvider(nativePanelKey(_panel, const DshGoScope(sessionId: 'one')))).offline,

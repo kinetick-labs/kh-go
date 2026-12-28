@@ -76,8 +76,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, String nodeId) asy
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernInspectorPage(chatId: 'c', nodeId: nodeId),
       ),
@@ -126,7 +126,7 @@ void main() {
     await _open(tester, tavern, 'r2');
 
     final cache = find.byKey(const ValueKey('tavern-inspect-cache'));
-    expect(find.descendant(of: cache, matching: find.text('从第 2 段起变了')), findsOneWidget);
+    expect(find.descendant(of: cache, matching: find.text('Changed from part 2')), findsOneWidget);
     expect(find.descendant(of: cache, matching: find.textContaining('约 420 tokens 未命中缓存')), findsOneWidget);
     final mark = find.byKey(const ValueKey('tavern-inspect-cache-break'));
     expect(mark, findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
     });
     await _open(tester, tavern, 'r2');
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('和上一回合同前缀')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-inspect-cache')), matching: find.text('Same start as the last turn')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tavern-inspect-cache-break')), findsNothing);

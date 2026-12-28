@@ -105,7 +105,7 @@ final guidePageReaderProvider = Provider<GuidePageReader>((ref) => rootBundle.lo
 /// The asset of a guide [page] (`04-phone-control`): flat in the skill's
 /// asset folder, prefixed with the language (tool/guide_sync.py).
 String guidePageAsset(String page, {required bool english}) =>
-    'assets/skills/$guideSkillName/${english ? 'en' : 'zh'}-$page.md';
+    'assets/skills/$guideSkillName/en-$page.md';
 
 /// The attachment's name: `dsh-go-guide-phone-control.md`.
 String guideAttachmentName(String page) => '$guideSkillName-${page.replaceFirst(RegExp(r'^\d+-'), '')}.md';
@@ -141,7 +141,7 @@ Future<ComposeRequest> askAiQuestionRequest(
     case GuideRoute.attachment:
       final String page;
       try {
-        page = await read(guidePageAsset(guidePage, english: english ?? AppLocale.usesEnglishFallback));
+        page = await read(guidePageAsset(guidePage, english: english ?? true));
       } catch (_) {
         return fallback;
       }

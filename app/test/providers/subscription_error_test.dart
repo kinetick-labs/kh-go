@@ -83,7 +83,7 @@ void main() {
     expect(reads(), 2);
     expect(failed, findsNothing);
     expect(find.text('GPT-5.1 Codex'), findsOneWidget);
-    expect(find.text('模型 · 2'), findsOneWidget);
+    expect(find.text('Models · 2'), findsOneWidget);
   });
 
   testWidgets('a catalog that read fine but has none for this subscription is truly empty', (tester) async {
@@ -109,7 +109,7 @@ void main() {
 
   testWidgets('a refresh that fails keeps the models it had, marked as not updated', (tester) async {
     await pumpPage(tester, [_catalog(), StateError('unavailable')]);
-    expect(find.text('模型 · 2'), findsOneWidget);
+    expect(find.text('Models · 2'), findsOneWidget);
     final container = ProviderScope.containerOf(tester.element(find.byType(SubscriptionPage)));
     container.invalidate(modelCatalogProvider);
     await settle(tester);

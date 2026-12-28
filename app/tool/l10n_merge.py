@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Merges the per-area ARB parts and regenerates the L10n class.
 
-  lib/l10n/parts/<area>_{zh,en,ja,ru,es,ko}.arb
-      -> lib/l10n/app_zh.arb (template) + app_{en,ja,ru,es,ko}.arb
+  lib/l10n/parts/<area>_{en,ja,ru,es,ko}.arb
+      -> lib/l10n/app_en.arb (template) + app_{ja,ru,es,ko}.arb
       -> flutter gen-l10n -> lib/l10n/gen/
 
 Checks, all fatal (exit 1, nothing written):
@@ -21,7 +21,7 @@ Usage: tool/l10n_merge.py [--check] [--no-gen] [--part AREA] [--locale LOCALE ..
   --part AREA  validate only AREA in every selected locale (implies --check);
                keys clashing with other parts are still reported
   --locale     opt in to an additional complete static locale, e.g. --locale fr;
-               repeat for more locales. zh/en/ja/ru/es/ko are always required.
+               repeat for more locales. en/ja/ru/es/ko are always required.
 
 Unselected locale fragments are not loaded. Partial drafts never become a
 supported language by file discovery. Extra root-directory *.arb files are refused
@@ -41,7 +41,8 @@ from collections import OrderedDict
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L10N = os.path.join(APP, 'lib', 'l10n')
 PARTS = os.path.join(L10N, 'parts')
-LANGS = ('zh', 'en', 'ja', 'ru', 'es', 'ko')
+LANGS = ('en', 'ja', 'ru', 'es', 'ko')
+SOURCE = 'en'
 KEY_RE = re.compile(r'^[a-z][a-zA-Z0-9]*$')
 IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
 PLURAL_CASES = frozenset(('zero', 'one', 'two', 'few', 'many', 'other'))
@@ -188,7 +189,7 @@ def main(argv):
     args = parser.parse_args(argv)
     for locale in args.locale:
         if not LOCALE_RE.fullmatch(locale):
-            parser.error(f'invalid locale {locale!r}; use canonical ARB form, e.g. fr, es_MX, zh_Hant')
+            parser.error(f'invalid locale {locale!r}; use canonical ARB form, e.g. fr, es_MX')
         if locale in LANGS or args.locale.count(locale) > 1:
             parser.error(f'locale {locale!r} is already selected ({"/".join(LANGS)} are always included)')
     langs = LANGS + tuple(sorted(args.locale))
@@ -232,22 +233,24 @@ def main(argv):
             errors += [f'{area}: {e}' for e in metadata_errors(data[lang], lang)]
             if '@@locale' in data[lang] and data[lang]['@@locale'] != lang:
                 errors.append(f'{area}: {lang}: @@locale must equal "{lang}"')
-        zh = data['zh']
-        zkeys = [k for k in zh if not k.startswith('@')]
-        for k in zkeys:
+        source = data[SOURCE]
+        skeys = [k for k in source if not k.startswith('@')]
+        for k in skeys:
             if not KEY_RE.fullmatch(k):
                 errors.append(f'{area}: bad key "{k}" (lowerCamel identifiers only)')
             if k in owner:
                 errors.append(f'{area}: key "{k}" already defined in {owner[k]}')
             owner.setdefault(k, area)
-        for lang in langs[1:]:
-            for k in zkeys:
+        for lang in langs:
+            if lang == SOURCE:
+                continue
+            for k in skeys:
                 if k not in data[lang]:
-                    errors.append(f'{area}: "{k}" has zh but no {lang}')
+                    errors.append(f'{area}: "{k}" has {SOURCE} but no {lang}')
             for k in data[lang]:
-                if not k.startswith('@') and k not in zh:
-                    errors.append(f'{area}: "{k}" has {lang} but no zh')
-        for k in zkeys:
+                if not k.startswith('@') and k not in source:
+                    errors.append(f'{area}: "{k}" has {lang} but no {SOURCE}')
+        for k in skeys:
             source_names = None
             for lang in langs:
                 if k not in data[lang]:
@@ -260,16 +263,16 @@ def main(argv):
                     errors.append(f'{area}: "{k}" {lang} is empty')
                 names, message_errors = parse_message(value)
                 errors += [f'{area}: "{k}" {lang}: {e}' for e in message_errors]
-                if lang == 'zh':
+                if lang == SOURCE:
                     source_names = names
                 elif source_names is not None and names != source_names:
-                    errors.append(f'{area}: "{k}" placeholders differ: zh {sorted(source_names)} '
+                    errors.append(f'{area}: "{k}" placeholders differ: {SOURCE} {sorted(source_names)} '
                                   f'{lang} {sorted(names)}')
                 merged[lang][k] = value
-                if lang == 'zh':
-                    meta = zh.get('@' + k) or {}
+                if lang == SOURCE:
+                    meta = source.get('@' + k) or {}
                     if meta:
-                        merged['zh']['@' + k] = meta
+                        merged[SOURCE]['@' + k] = meta
     if only is not None:
         errors = [e for e in errors if e.startswith(only + ':')]
     else:

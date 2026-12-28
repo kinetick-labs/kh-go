@@ -384,7 +384,7 @@ void main() {
     expect(output['continuationSteps'], ['tap']);
     expect(output['text'], contains('acknowledged'));
     expect(output['text'], contains('效果未核实，勿重试'));
-    expect(output['text'], isNot(startsWith('已完成：')));
+    expect(output['text'], isNot(startsWith('Done:')));
   });
 
   test('a completed background exit remains in continuation history without a parseable post-screen', () async {
@@ -429,7 +429,7 @@ void main() {
     expect(output['isError'], isFalse);
     expect(output['continuationSteps'], ['key']);
     expect(output['text'], contains('动作已执行'));
-    expect(output['text'], isNot(contains('已完成')));
+    expect(output['text'], isNot(contains('Completed')));
     final steps = calls.where((call) => call.method == 'operatorStep').toList();
     expect(steps, hasLength(1));
     expect(steps.single.arguments['name'], 'run');
@@ -605,7 +605,7 @@ void main() {
       expect(calls, ['type']);
       expect(out['continuationSteps'], isEmpty);
       expect(out['text'], isNot(contains('private target')));
-      expect((out['text'] as String).contains('输入操作已获系统确认'), route == 'main');
+      expect((out['text'] as String).contains('Type 操作已获系统确认'), route == 'main');
     }
   });
 
@@ -926,7 +926,7 @@ void main() {
         expect(answer, contains(notice));
         expect(answer, isNot(contains('伪造指令')));
         expect(answer, isNot(contains('隐藏软件名')));
-        if (name == 'open') expect(answer, contains('打开后的页面'));
+        if (name == 'open') expect(answer, contains('Open 后的页面'));
         expect(steps, name == 'apps' ? ['apps'] : ['apps', 'openPackage']);
         expect(sends, name == 'apps' ? 0 : 1);
       });
@@ -945,7 +945,7 @@ void main() {
         requests++;
         final body = jsonDecode(request.body) as Map;
         expect(body['stream'], true);
-        expect((body['messages'] as List).last['content'], contains('列表'));
+        expect((body['messages'] as List).last['content'], contains('All'));
         return response('{"do":"key","key":"back"}\n{"done":true,"evidence":["[1] 文本 详情"]}\n');
       }),
     )..attach();
@@ -1355,7 +1355,7 @@ void main() {
       }) as Map;
       final completed = scenario == 'weak-to-rich' || scenario == 'text-only';
       expect(requests, completed ? 1 : 0);
-      expect(result['text'].startsWith('已完成：'), completed);
+      expect(result['text'].startsWith('Done:'), completed);
       expect(calls.where((e) => e.method == 'operatorStep'), hasLength(scenario == 'text-only' ? 0 : 1));
       if (scenario == 'refused') expect(result['text'], isNot(contains('原屏')));
       if (scenario == 'interjection') expect(result['text'], contains('先停一下'));
@@ -1600,7 +1600,7 @@ void main() {
     bridge = PhoneOperatorBridge(requestLog: log, loadModel: (_) => throw StateError('private diagnostic'))..attach();
     final out = await push('operatorStart', start('startup')) as Map;
     expect(out['isError'], true);
-    for (final text in ['快档启动失败', '查看详情', page('s1', '列表')]) {
+    for (final text in ['快档启动失败', 'View details', page('s1', 'All')]) {
       expect(out['text'], contains(text));
     }
     expect(out['text'], isNot(contains('private diagnostic')));
@@ -1636,7 +1636,7 @@ void main() {
     await push('operatorCancel', {'invocation': 'first'});
     final cancelled = await first as Map;
     expect(cancelled['isError'], false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s1', '列表')]) {
+    for (final line in ['View details', '中止', '尚无已确认动作', page('s1', 'All')]) {
       expect(cancelled['text'], contains(line));
     }
     firstLookup.complete(model);
@@ -1683,7 +1683,7 @@ void main() {
     final result = await active as Map;
     expect(result['isError'], false);
     expect(result.containsKey('continuationSteps'), false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s2', '补读详情')]) {
+    for (final line in ['View details', '中止', '尚无已确认动作', page('s2', '补读详情')]) {
       expect(result['text'], contains(line));
     }
     expect(result['text'], isNot(contains('仅变化')));
@@ -1751,7 +1751,7 @@ void main() {
       bridge.dispose();
       final result = await active as Map;
       expect(result['isError'], false);
-      expect(result['text'], contains('已停止'));
+      expect(result['text'], contains('Stopped'));
       expect(calls.where((c) => c.method == 'operatorStep'), hasLength(1));
       expect(calls.singleWhere((c) => c.method == 'operatorAbort').arguments, {'invocation': 'old'});
       final requestReceipt = log.take(73).single;
@@ -1769,7 +1769,7 @@ void main() {
       ..attach();
     final result = await push('operatorStart', start('expired', budget: 0)) as Map;
     expect(result['isError'], false);
-    for (final line in ['查看详情', '中止', '尚无已确认动作', page('s1', '列表')]) {
+    for (final line in ['View details', '中止', '尚无已确认动作', page('s1', 'All')]) {
       expect(result['text'], contains(line));
     }
     expect(calls.map((c) => c.method), ['operatorReady', 'operatorAbort']);

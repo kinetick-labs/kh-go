@@ -31,7 +31,7 @@ void main() {
     useSavedHost();
   });
 
-  tearDown(() => AppLocale.use(AppLocale.zhCN));
+  tearDown(() => AppLocale.use(AppLocale.en));
 
   group('initialOnboardingStep with officialChannelsSeen', () {
     const fresh = OnboardingPrefs(loaded: true);
@@ -114,7 +114,7 @@ void main() {
       final rig = await pumpGate(tester, prefs: const OnboardingPrefs(loaded: true));
       expect(find.byType(WelcomePage), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, '开始'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Started '));
       await frames(tester);
       expect(find.byType(OfficialChannelsPage), findsOneWidget);
       expect(find.byType(OnboardingStepBar), findsNothing);
@@ -181,7 +181,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('official-channels-continue')));
       await frames(tester);
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('KH Go 在哪里运行？'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -217,7 +217,7 @@ void main() {
     Future<void> pumpPage(
       WidgetTester tester, {
       VoidCallback? onContinue,
-      Locale locale = AppLocale.zhCN,
+      Locale locale = AppLocale.en,
       Brightness brightness = Brightness.light,
       Size size = const Size(390, 844),
       double scale = 1.0,
@@ -251,8 +251,8 @@ void main() {
       var continued = 0;
       await pumpPage(tester, onContinue: () => continued++);
 
-      expect(find.text('认准官方下载渠道'), findsOneWidget);
-      expect(find.text('唯一官方下载渠道'), findsOneWidget);
+      expect(find.text('Download only from official channels'), findsOneWidget);
+      expect(find.text('Official download channels'), findsOneWidget);
       expect(find.textContaining('盗版网站'), findsOneWidget);
       expect(find.text('github.com/kinetick-labs/kh-go'), findsOneWidget);
       expect(find.textContaining('ccch1mneyyy'), findsNothing);
@@ -299,7 +299,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(copiedText, 'https://github.com/kinetick-labs/kh-go');
-      expect(find.text('没能打开浏览器，网址已复制'), findsOneWidget);
+      expect(find.text('Couldn’t open your browser. URL copied.'), findsOneWidget);
     });
 
     for (final locale in AppLocale.supported) {

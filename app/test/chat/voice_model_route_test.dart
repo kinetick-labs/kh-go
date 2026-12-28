@@ -42,7 +42,7 @@ void main() {
 
   group('no recognizer', () {
     const none = VoiceCapabilities(recognizer: false, recorder: true);
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
 
     Future<String?> said(WidgetTester tester, VoiceMode mode, {required bool harmony}) async {
       final client = DshClient.withCarrier(FakeRpcCarrier({'speech/catalog': (_) => throw StateError('no catalog')}));
@@ -142,7 +142,7 @@ void main() {
     await settleVoice(tester);
     expect(voice.phase, VoicePhase.idle);
     expect(messages.single.change, isTrue);
-    expect(messages.single.text, contains('语音模型'));
+    expect(messages.single.text, contains('Voice model'));
   });
 
   testWidgets('voice model mode without a model says to download it', (tester) async {

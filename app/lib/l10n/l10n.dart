@@ -4,7 +4,7 @@
 //  - Without a BuildContext (state, services, error mapping): `appL10n.xxx`,
 //    which always follows the language the app is showing.
 //
-// Strings live in lib/l10n/parts/<area>_{zh,en}.arb; tool/l10n_merge.py
+// Strings live in lib/l10n/parts/<area>_{en,ja,ru,es,ko}.arb; tool/l10n_merge.py
 // merges them and regenerates lib/l10n/gen/.
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
@@ -20,7 +20,6 @@ bool get wordsForIos => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 /// The language the app shows: what [AppLocale.resolve] picked from the
 /// user's choice and the system languages.
 abstract final class AppLocale {
-  static const zhCN = Locale('zh', 'CN');
   static const en = Locale('en');
   static const ja = Locale('ja');
   static const ru = Locale('ru');
@@ -28,7 +27,7 @@ abstract final class AppLocale {
   static const ko = Locale('ko');
 
   /// Canonical list of all locales the app knows.
-  static const all = [zhCN, en, ja, ru, es, ko];
+  static const all = [en, ja, ru, es, ko];
 
   /// Locales MaterialApp offers: generated [L10n] catalogs mapped cleanly so
   /// `zh` keeps `zh_CN` (keeping CJK glyphs Chinese on non-Chinese systems,
@@ -38,23 +37,17 @@ abstract final class AppLocale {
       if (L10n.delegate.isSupported(l)) l,
   ]);
 
-  static Locale _locale = zhCN;
-  static L10n _l10n = lookup(zhCN);
+  static Locale _locale = en;
+  static L10n _l10n = lookup(en);
 
   /// The locale in use (zh_CN until the app resolves one; tests keep it).
   static Locale get current => _locale;
 
-  static bool get isChinese => _locale.languageCode == 'zh';
-
   static bool get isEnglish => _locale.languageCode == 'en';
-
-  /// True when bilingual-only (zh/en) content should fall back to English.
-  static bool get usesEnglishFallback => !isChinese;
 
   static L10n get l10n => _l10n;
 
   static Locale? _match(Locale locale) => switch (locale.languageCode) {
-    'zh' => zhCN,
     'en' => en,
     'ja' => ja,
     'ru' => ru,
@@ -71,7 +64,7 @@ abstract final class AppLocale {
   static Locale delegateLocale(Locale locale) {
     final next = canonicalize(locale);
     if (L10n.delegate.isSupported(next)) return next;
-    return next.languageCode == 'zh' ? zhCN : en;
+    return en;
   }
 
   /// Looks up [L10n] for [locale], falling back to English if its catalog is
@@ -84,7 +77,6 @@ abstract final class AppLocale {
   static Locale? glyphLocaleFor(Locale locale) => switch (locale.languageCode) {
     'ja' => const Locale('ja', 'JP'),
     'ko' => const Locale('ko', 'KR'),
-    'en' => zhCN,
     _ => null,
   };
 
@@ -103,7 +95,7 @@ abstract final class AppLocale {
     for (final l in system ?? const <Locale>[]) {
       if (_match(l) case final matched?) return matched;
     }
-    return (system == null || system.isEmpty) ? zhCN : en;
+    return en;
   }
 }
 

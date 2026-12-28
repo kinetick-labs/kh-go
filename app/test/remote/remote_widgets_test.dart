@@ -109,10 +109,10 @@ void main() {
   testWidgets('picking a host with a pinned key switches right away', (tester) async {
     final c = await pump(tester, const _Launcher());
     await openSheet(tester);
-    await tester.tap(find.text('电脑'));
+    await tester.tap(find.text('Computer'));
     await frames(tester);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    expect(find.text('切换主机'), findsNothing, reason: 'sheet closed');
+    expect(find.text('Switch host'), findsNothing, reason: 'sheet closed');
   });
 
   testWidgets('first use of an SSH host asks to trust its key, then pins it', (tester) async {
@@ -120,9 +120,9 @@ void main() {
     await openSheet(tester);
     await tester.tap(find.text('实验室服务器'));
     await frames(tester);
-    expect(find.text('信任这台主机？'), findsOneWidget);
+    expect(find.text('Trust this host?'), findsOneWidget);
     expect(find.text(server.hostKey.fingerprint), findsOneWidget);
-    await tester.tap(find.text('信任并连接'));
+    await tester.tap(find.text('Trust and connect'));
     await frames(tester);
     expect(c.read(hostsProvider).sshById('ssh-lab')!.hostKeyFingerprint, server.hostKey.fingerprint);
     expect(c.read(activeHostProvider), const HostRef.ssh('ssh-lab'));
@@ -133,14 +133,14 @@ void main() {
     await openSheet(tester);
     await tester.tap(find.text('实验室服务器'));
     await frames(tester);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await frames(tester);
     expect(c.read(activeHostProvider), HostRef.local);
     expect(c.read(hostsProvider).sshById('ssh-lab')!.hostKeyFingerprint, isNull);
   });
 
   group('where the password is kept', () {
-    final zh = lookupL10n(AppLocale.zhCN);
+    final zh = lookupL10n(AppLocale.en);
     Future<void> form(WidgetTester tester, String os) async {
       usePhoneSurface(tester);
       tester.view.physicalSize = const Size(390 * 2, 2400 * 2);
@@ -175,12 +175,12 @@ void main() {
     await tester.enterText(find.byType(TextField).at(4), 's3cret');
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await frames(tester);
     final saved = c.read(hostsProvider).ssh.firstWhere((h) => h.name == '书房电脑');
     expect(saved.host, '10.0.0.8');
     expect(saved.user, 'me');
-    expect(saved.launchCommand, 'dsh web');
+    expect(saved.launchCommand, 'kh web');
     expect(secrets.values[SshSecrets.passwordKey(saved.id)], 's3cret');
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(HostsController.prefsKey), isNot(contains('s3cret')));
@@ -195,8 +195,8 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
     expect(find.text(sampleSsh.hostKeyFingerprint!), findsNothing);
-    expect(find.textContaining('还没有确认'), findsOneWidget);
-    await tester.tap(find.text('保存'));
+    expect(find.textContaining('Not confirmed yet'), findsOneWidget);
+    await tester.tap(find.text('Save'));
     await frames(tester);
     final saved = c.read(hostsProvider).sshById(sampleSsh.id)!;
     expect(saved.host, '10.0.0.99');
@@ -233,9 +233,9 @@ void main() {
     await pump(tester, const SshHostFormPage());
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
     await frames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await frames(tester);
-    expect(find.text('填写主机地址（IP 或域名）'), findsOneWidget, reason: 'shown under the field it is about');
+    expect(find.text('Enter a host address (IP or domain)'), findsOneWidget, reason: 'shown under the field it is about');
   });
 
   testWidgets('切回本机 from the remote page', (tester) async {
@@ -246,7 +246,7 @@ void main() {
     final c = await pump(tester, const RemoteScreen());
     await frames(tester, 3);
     expect(c.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
-    await tester.tap(find.text('切回本机'));
+    await tester.tap(find.text('Use this phone'));
     await tester.pump();
     expect(c.read(activeHostProvider), HostRef.local);
   });

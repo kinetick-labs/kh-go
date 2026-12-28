@@ -124,13 +124,13 @@ void main() {
       expect(find.byType(DshUiSkeleton), findsOneWidget);
 
       await stream(tester, _full.substring(0, _full.indexOf('"categories"')));
-      expect(find.text('本月'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
       expect(find.byType(DshUiGhostParts), findsOneWidget);
       final card = tester.state(find.byType(DshUiCard));
 
       await stream(tester, _full, closed: true);
       expect(find.byType(DshUiGhostParts), findsNothing);
-      expect(find.text('本月'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
       expect(find.byType(DshUiChartView), findsOneWidget);
       // The same card throughout: nothing already shown was built again.
       expect(tester.state(find.byType(DshUiCard)), same(card));

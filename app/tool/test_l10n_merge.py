@@ -69,7 +69,6 @@ class MergeFixture(unittest.TestCase):
         self.parts = self.app / 'lib/l10n/parts'
         self.parts.mkdir(parents=True)
         self.defaults = {
-            'zh': '标题',
             'en': 'Title',
             'ja': 'タイトル',
             'ru': 'Заголовок',
@@ -101,32 +100,31 @@ class MergeFixture(unittest.TestCase):
 
 class MergeCliTest(MergeFixture):
     def test_appledouble_metadata_is_not_an_arb_catalog(self):
-        (self.parts / '._probe_zh.arb').write_bytes(b'\x00\x05\x16\x07metadata')
+        (self.parts / '._probe_en.arb').write_bytes(b'\x00\x05\x16\x07metadata')
         (self.parts.parent / '._app_en.arb').write_bytes(b'\x00\x05\x16\x07metadata')
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(json.loads(self.outputs[0].read_text())['title'], '标题')
+        self.assertEqual(json.loads(self.outputs[0].read_text())['title'], 'Title')
 
     def test_valid_merge_preserves_template_metadata(self):
-        self.write('zh', {'title': '{name} 的标题', '@title': {'placeholders': {'name': {'type': 'String'}}}})
-        self.write('en', {'title': 'Title for {name}'})
+        self.write('en', {'title': '{name} title', '@title': {'placeholders': {'name': {'type': 'String'}}}})
         self.write('ja', {'title': '{name}のタイトル'})
         self.write('ru', {'title': 'Заголовок для {name}'})
         self.write('es', {'title': 'Título para {name}'})
         self.write('ko', {'title': '{name} 제목'})
         result = self.run_cli('--no-gen')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        zh, en = [json.loads(output.read_text(encoding='utf-8')) for output in self.outputs[:2]]
-        self.assertEqual(zh, {'@@locale': 'zh', 'title': '{name} 的标题',
+        en, ja = [json.loads(output.read_text(encoding='utf-8')) for output in self.outputs[:2]]
+        self.assertEqual(en, {'@@locale': 'en', 'title': '{name} title',
                              '@title': {'placeholders': {'name': {'type': 'String'}}}})
-        self.assertEqual(en, {'@@locale': 'en', 'title': 'Title for {name}'})
+        self.assertEqual(ja, {'@@locale': 'ja', 'title': '{name}のタイトル'})
 
     def test_duplicate_message_key_is_not_silently_overwritten(self):
         (self.parts / 'probe_en.arb').write_text('{"title":"Correct","title":"Wrong"}', encoding='utf-8')
         self.assert_rejected_without_writes('duplicate key "title"')
 
     def test_duplicate_nested_metadata_is_rejected(self):
-        (self.parts / 'probe_zh.arb').write_text(
+        (self.parts / 'probe_en.arb').write_text(
             '{"title":"{n}","@title":{"placeholders":{"n":{"type":"int","type":"String"}}}}',
             encoding='utf-8')
         self.assert_rejected_without_writes('duplicate key "type"')
@@ -134,17 +132,17 @@ class MergeCliTest(MergeFixture):
     def test_non_object_root_has_a_clear_diagnostic(self):
         for value in ([], None, 42, 'text'):
             with self.subTest(value=value):
-                self.write('zh', value)
+                self.write('en', value)
                 self.assert_rejected_without_writes('ARB root must be an object')
 
     def test_non_json_constants_are_rejected(self):
-        (self.parts / 'probe_zh.arb').write_text('{"title": NaN}', encoding='utf-8')
+        (self.parts / 'probe_en.arb').write_text('{"title": NaN}', encoding='utf-8')
         self.assert_rejected_without_writes('non-JSON constant NaN')
 
     def test_empty_placeholder_declaration_does_not_skip_validation(self):
         for lang in l10n_merge.LANGS:
             self.write(lang, {'title': '{name}'})
-        self.write('zh', {'title': '{name}', '@title': {'placeholders': {}}})
+        self.write('en', {'title': '{name}', '@title': {'placeholders': {}}})
         self.assert_rejected_without_writes('placeholders [] ≠ message [\'name\']')
 
     def test_metadata_shapes_and_orphan_entries_fail_cleanly(self):
@@ -156,10 +154,10 @@ class MergeCliTest(MergeFixture):
         ]
         for data, needle in cases:
             with self.subTest(data=data):
-                self.write('zh', data)
+                self.write('en', data)
                 self.assert_rejected_without_writes(needle)
 
-    def test_translation_metadata_is_checked_when_present(self):
+    def test_source_metadata_is_checked_when_present(self):
         self.write('en', {'title': 'Title', '@title': {'placeholders': {'missing': {'type': 'String'}}}})
         self.assert_rejected_without_writes('en: "@title" placeholders')
 
@@ -174,7 +172,6 @@ class MergeCliTest(MergeFixture):
     def test_invalid_icu_prevents_any_output(self):
         for lang in l10n_merge.LANGS:
             self.write(lang, {'title': '{n}'})
-        self.write('zh', {'title': '{n} 项'})
         self.write('en', {'title': '{n, plural, one{One} one{Again} other{Many}}'})
         self.assert_rejected_without_writes('duplicate plural case "one"')
 
@@ -195,8 +192,8 @@ class AdditionalLocaleTest(MergeFixture):
         self.assertFalse((self.parts.parent / 'app_fr.arb').exists())
 
     def test_builtin_russian_locale_supports_slavic_plural_categories(self):
-        self.write('zh', {'title': '{n} 个文件', '@title': {'placeholders': {'n': {'type': 'int'}}}})
-        self.write('en', {'title': '{n, plural, one{{n} file} other{{n} files}}'})
+        self.write('en', {'title': '{n, plural, one{{n} file} other{{n} files}}',
+                          '@title': {'placeholders': {'n': {'type': 'int'}}}})
         self.write('ja', {'title': '{n}件のファイル'})
         ru = '{n, plural, one{{n} файл} few{{n} файла} many{{n} файлов} other{{n} файла}}'
         self.write('ru', {'title': ru})
@@ -222,7 +219,7 @@ class AdditionalLocaleTest(MergeFixture):
         self.assert_locale_rejected('missing probe_fr.arb')
 
     def test_extra_locale_missing_or_unknown_keys_fail(self):
-        for data, needle in [({}, 'has zh but no fr'), ({'title': 'Titre', 'extra': 'Extra'}, 'has fr but no zh')]:
+        for data, needle in [({}, 'has en but no fr'), ({'title': 'Titre', 'extra': 'Extra'}, 'has fr but no en')]:
             with self.subTest(data=data):
                 self.write('fr', data)
                 self.assert_locale_rejected(needle)
@@ -230,7 +227,7 @@ class AdditionalLocaleTest(MergeFixture):
     def test_extra_locale_placeholder_and_icu_errors_are_checked(self):
         for lang in l10n_merge.LANGS:
             self.write(lang, {'title': '{n}'})
-        self.write('zh', {'title': '{n} 个'})
+        self.write('en', {'title': '{n} 个'})
         for value, needle in [('{missing}', 'placeholders differ'),
                               ('{n, plural, feww{A} other{B}}', 'unknown plural category')]:
             with self.subTest(value=value):
@@ -254,7 +251,7 @@ class AdditionalLocaleTest(MergeFixture):
     def test_extra_locale_cannot_introduce_an_unpaired_area(self):
         self.write('fr', {'title': 'Titre'})
         (self.parts / 'orphan_fr.arb').write_text('{"orphan":"No source"}', encoding='utf-8')
-        self.assert_locale_rejected('missing orphan_zh.arb')
+        self.assert_locale_rejected('missing orphan_en.arb')
 
     def test_malformed_duplicate_and_builtin_locale_arguments_fail_cleanly(self):
         for options in [('--locale', '../fr'), ('--locale', 'fr-FR'), ('--locale', 'en'), ('--locale', 'ru'),

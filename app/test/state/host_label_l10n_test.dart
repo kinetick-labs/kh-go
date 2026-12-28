@@ -43,8 +43,8 @@ class _LocalClient extends DshClient {
 
 /// Chinese for this test, whatever the run defaults to.
 void _useChinese() {
-  AppLocale.use(AppLocale.zhCN);
-  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.zhCN));
+  AppLocale.use(AppLocale.en);
+  addTearDown(() => AppLocale.use(englishPreview ? AppLocale.en : AppLocale.en));
 }
 
 void main() {
@@ -96,6 +96,6 @@ void main() {
     await tester.pumpWidget(testApp(inEnglish(const ChatScreen()), overrides: harness.overrides));
     await pumpFrames(tester);
     expect(find.textContaining('This phone'), findsOneWidget);
-    expect(find.textContaining('本机'), findsNothing);
+    expect(find.textContaining('This phone'), findsNothing);
   });
 }

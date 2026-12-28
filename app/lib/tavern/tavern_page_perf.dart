@@ -2,10 +2,10 @@
 // messages out of sight skipped and paused, 酒馆设置 › 显示 › 省电渲染's calmer
 // styles, and an opt-in frame log for measuring on a device.
 
-/// The frame log: built with `--dart-define=DSH_TAVERN_PERF=true`, the canvas
+/// The frame log: built with `--dart-define=KH_TAVERN_PERF=true`, the canvas
 /// and each island count their frames, and every 5 s the app prints a
 /// `[tavern-perf]` line ([tavernPerfLine]), which `adb logcat` shows.
-const tavernPerfLog = bool.fromEnvironment('DSH_TAVERN_PERF');
+const tavernPerfLog = bool.fromEnvironment('KH_TAVERN_PERF');
 
 /// 省电渲染's CSS: no backdrop blur anywhere, a card's `!important` too.
 const tavernCalmCss = '*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}';

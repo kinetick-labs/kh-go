@@ -53,7 +53,7 @@ Future<void> _host(
       ),
     ),
   );
-  await tester.tap(find.text('打开'));
+  await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
 }
 
@@ -100,9 +100,9 @@ void main() {
     expect(_labels(tester, groups.at(1)), ['重新回答', '从这里分叉']);
     // The preview drops Markdown marks.
     expect(find.textContaining('是超时重试多发了一次请求'), findsOneWidget);
-    expect(find.text('保留原回答，在同一对话里切换版本'), findsOneWidget);
+    expect(find.text('Keep the original reply and switch versions in this chat.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(SettingsTile, '重新回答'));
+    await tester.tap(find.widgetWithText(SettingsTile, 'Regenerate'));
     await tester.pumpAndSettle();
     expect(result, [MessageAction.regenerate]);
   });
@@ -140,8 +140,8 @@ void main() {
     );
     await _decodeImages(tester);
     expect(find.text('chart.png'), findsOneWidget);
-    expect(_labels(tester, find.byType(SheetGroup)), ['保存到相册', '分享']);
-    await tester.tap(find.widgetWithText(SettingsTile, '保存到相册'));
+    expect(_labels(tester, find.byType(SheetGroup)), ['Save to Photos', 'Share']);
+    await tester.tap(find.widgetWithText(SettingsTile, 'Save to Photos'));
     await tester.pumpAndSettle();
     expect(result, [ImageAction.save]);
   });
@@ -153,8 +153,8 @@ void main() {
     expect(tester.widget<SelectionArea>(find.byType(SelectionArea)).selectionControls, same(glassSelectionControls));
     await tester.longPress(find.textContaining('服务端', findRichText: true));
     await tester.pumpAndSettle();
-    expect(find.text('引用'), findsOneWidget);
-    await tester.tap(find.text('引用'));
+    expect(find.text('Quote'), findsOneWidget);
+    await tester.tap(find.text('Quote'));
     await tester.pumpAndSettle();
     expect(quoted, hasLength(1));
     expect(quoted.single.trim(), isNotEmpty);
@@ -202,7 +202,7 @@ void main() {
     await _host(tester, (context) => showSelectTextSheet(context, '帮我看看测试为什么失败'));
     await tester.longPress(find.text('帮我看看测试为什么失败'));
     await tester.pumpAndSettle();
-    expect(find.text('引用'), findsNothing);
+    expect(find.text('Quote'), findsNothing);
   });
 
   for (final brightness in Brightness.values) {

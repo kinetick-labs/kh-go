@@ -80,9 +80,9 @@ void main() {
     'phone_confirm_mode',
     () => const PhoneControlScreen(),
     before: (tester) async {
-      await tester.ensureVisible(find.text('确认方式'));
+      await tester.ensureVisible(find.text('Confirmation'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('确认方式'));
+      await tester.tap(find.text('Confirmation'));
       await tester.pumpAndSettle();
     },
   );

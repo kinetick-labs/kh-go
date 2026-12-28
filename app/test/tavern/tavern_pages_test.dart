@@ -24,8 +24,8 @@ Widget _app() => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: withTestFonts(buildLightTheme()),
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     home: const TavernHomePage(),
   ),
@@ -46,7 +46,7 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.text('酒馆'), findsWidgets);
+    expect(find.text('Tavern'), findsWidgets);
     expect(find.text('林晚'), findsOneWidget);
     expect(find.text('星图'), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-continue')), findsNothing);
@@ -58,7 +58,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('tavern-character-sample-innkeeper')));
     await tester.pumpAndSettle();
-    expect(find.text('开场白 1/2'), findsOneWidget);
+    expect(find.text('Greeting 1/2'), findsOneWidget);
 
     // To the middle: scrolled to the top it would sit under the glass header.
     unawaited(Scrollable.ensureVisible(tester.element(find.byKey(const ValueKey('tavern-start'))), alignment: 0.5));
@@ -126,10 +126,10 @@ void main() {
 
     await tester.longPress(find.byKey(const ValueKey('tavern-character-sample-navigator')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('删除角色'));
+    await tester.tap(find.text('Delete character'));
     await tester.pumpAndSettle();
-    expect(find.text('删除「星图」？'), findsOneWidget);
-    await tester.tap(find.text('删除'));
+    expect(find.text('Remove “星图”?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
     expect(find.text('星图'), findsNothing);
@@ -156,7 +156,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '没有这个人');
     await tester.pumpAndSettle();
-    expect(find.text('没有符合的角色'), findsOneWidget);
+    expect(find.text('No matching characters'), findsOneWidget);
   });
 
   testWidgets('tags show on a small shelf, without one every card has', (tester) async {
@@ -174,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-navigator')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsNothing);
-    await tester.tap(find.descendant(of: tags, matching: find.text('全部')));
+    await tester.tap(find.descendant(of: tags, matching: find.text('All')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-character-sample-innkeeper')), findsOneWidget);
   });
@@ -187,8 +187,8 @@ void main() {
         overrides: [tavernProvider.overrideWith((ref) => tavern)],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernHomePage(),
         ),
@@ -197,7 +197,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('tavern-continue')), findsOneWidget);
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-continue')), matching: find.text('刚刚')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-continue')), matching: find.text('Just now')),
       findsOneWidget,
     );
   });
@@ -215,8 +215,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernHomePage(),
         ),
@@ -225,9 +225,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('tavern-open-failed')), findsOneWidget);
-    expect(find.text('酒馆没能打开'), findsOneWidget);
+    expect(find.text('The tavern couldn\'t open'), findsOneWidget);
 
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(opens, 2);
     expect(find.byKey(const ValueKey('tavern-open-failed')), findsNothing);
@@ -243,15 +243,15 @@ void main() {
         overrides: [tavernProvider.overrideWith((ref) => tavern)],
         child: MaterialApp(
           theme: withTestFonts(buildLightTheme()),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const TavernHomePage(),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('还没有角色'), findsOneWidget);
+    expect(find.text('No characters yet'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-try-sample')));
     await tester.pumpAndSettle();

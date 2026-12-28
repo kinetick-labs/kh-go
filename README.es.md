@@ -103,7 +103,7 @@
 - **Chat nativo:** redirige o encola mensajes a mitad de una respuesta, alterna entre la interfaz nativa y la Web UI oficial en la misma sesión, abre tarjetas interactivas y miniapps HTML, o usa dictado y llamadas de voz.
 - **Plugins y MCP:** tienda de plugins integrada, conectores para Feishu, WeCom, DingTalk, Notion y Linear, y gestión nativa de servidores MCP (con importación desde Codex y Claude Code).
 - **Control del teléfono:** automatización opcional en el dispositivo (Accesibilidad / Shizuku en Android, CoreDevice / XCTest en iOS, acciones del sistema en HarmonyOS); contraseñas y pagos quedan protegidos por defecto.
-- **Compartir, Taberna y 6 idiomas:** tarjetas compartibles, repeticiones web con cifrado de extremo a extremo, **Taberna** compatible con SillyTavern e interfaz nativa en English, 简体中文, 日本語, Русский, 한국어 y Español.
+- **Compartir, Taberna y 5 idiomas:** tarjetas compartibles, repeticiones locales (archivo `.dshgo`, imagen o texto), **Taberna** compatible con SillyTavern e interfaz nativa en English, 日本語, Русский, Español y 한국어.
 
 ## Instalación
 

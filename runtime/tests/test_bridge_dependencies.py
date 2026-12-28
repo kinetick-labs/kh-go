@@ -71,7 +71,6 @@ class BridgeDependencyTests(unittest.TestCase):
         staged = self.root / 'bridge'
         subprocess.run([sys.executable, '-I', str(ROOT / 'runtime/lib/bridge_dependencies.py'),
                         '--prefix', str(self.prefix), '--out', str(staged)], check=True)
-        self.assertFalse((staged / 'lib/companion/pdfjs-6.5.438').exists())
         self.assertFalse((staged / 'node_modules/@napi-rs').exists())
         original, files = dependencies.pdf_files(self.prefix)
         self.assertEqual({path.relative_to(original).as_posix() for path in files}, self.selected)

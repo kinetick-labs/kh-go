@@ -43,10 +43,10 @@ Future<ChatHarness> mount(WidgetTester tester, ChatState state, {ModelCatalog? c
 void main() {
   setUpAll(loadTestFonts);
   testWidgets('a text-only failed turn retries the original prompt', (tester) async {
-    final harness = await mount(tester, ChatState(loading: false, items: [user(1, '原文'), notice()], turns: [turn()]));
-    expect(find.text('重试'), findsOneWidget);
+    final harness = await mount(tester, ChatState(loading: false, items: [user(1, 'The text'), notice()], turns: [turn()]));
+    expect(find.text('Retry'), findsOneWidget);
     expect(find.textContaining('raw English'), findsNothing);
-    final button = find.widgetWithText(TextButton, '重试');
+    final button = find.widgetWithText(TextButton, 'Retry');
     final lead = find.descendant(
       of: find.byType(NoticeRow),
       matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == StreamRow.lead && w.height == StreamRow.lead),
@@ -59,8 +59,8 @@ void main() {
   });
   testWidgets('missing turn history never infers retry from an arbitrary earlier user', (tester) async {
     final harness = await mount(tester, ChatState(loading: false, items: [user(1, 'old input'), notice()]));
-    expect(find.widgetWithText(TextButton, '重试'), findsNothing);
-    expect(find.widgetWithText(TextButton, '继续'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
     expect(harness.controllers['s1']!.sent, isEmpty);
   });
   for (final olderPrompt in [false, true]) {
@@ -75,8 +75,8 @@ void main() {
           ],
         ),
       );
-      expect(find.widgetWithText(TextButton, '重试'), findsNothing);
-      expect(find.widgetWithText(TextButton, '继续'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
       expect(harness.controllers['s1']!.sent, isEmpty);
     });
   }
@@ -92,21 +92,21 @@ void main() {
     final harness = await mount(tester, ChatState(loading: false, items: [notice()], pending: [failed]));
     await tester.enterText(find.byType(TextField), 'newer draft');
     await tester.pump();
-    expect(find.text('未送达 · 已保留'), findsOneWidget);
-    expect(find.text('发送中'), findsNothing);
-    await tester.tap(find.text('编辑后重发'));
+    expect(find.text('Failed · Input kept'), findsOneWidget);
+    expect(find.text('Sending'), findsNothing);
+    await tester.tap(find.text('Edit and resend'));
     await pumpFrames(tester, 4);
     expect(find.byType(AlertDialog), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'edited original');
-    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
     await pumpFrames(tester, 4);
     expect(find.text('retained original'), findsOneWidget);
     expect(harness.controllers['s1']!.sent, isEmpty);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'newer draft');
-    await tester.tap(find.text('编辑后重发'));
+    await tester.tap(find.text('Edit and resend'));
     await pumpFrames(tester, 4);
     await tester.enterText(find.byType(TextFormField), 'edited original');
-    await tester.tap(find.widgetWithText(TextButton, '发送'));
+    await tester.tap(find.widgetWithText(TextButton, 'Send'));
     await pumpFrames(tester, 4);
     expect(harness.controllers['s1']!.sent, ['edited original']);
     expect(harness.controllers['s1']!.sentAttachments.single, [image]);
@@ -128,12 +128,12 @@ void main() {
               : const [],
         ),
       );
-      expect(find.widgetWithText(TextButton, '重试'), findsNothing);
-      expect(find.widgetWithText(TextButton, '继续'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
       final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
-      await tester.tap(find.widgetWithText(TextButton, '换模型'));
+      await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
       await pumpFrames(tester, 4);
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       expect(harness.controllers['s1']!.models, isEmpty, reason: 'Opening the picker does not choose a model.');
       expect(harness.controllers['s1']!.sent, isEmpty, reason: 'The oversized request must not be replayed.');
       expect(container.read(chatProvider('s1')).pending, hasLength(pending ? 1 : 0));
@@ -148,12 +148,12 @@ void main() {
         pending: [PendingPrompt(requestId: 'failed', text: 'retained', time: DateTime(2026), failureSeq: 10)],
       ),
     );
-    expect(find.text('当前模型不支持此推理档位，请调整档位或换模型'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, '重试'), findsNothing);
+    expect(find.text('This model does not support the selected reasoning effort. Change the effort or model.'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
     expect(harness.controllers['s1']!.models, isEmpty);
-    await tester.tap(find.widgetWithText(TextButton, '换模型'));
+    await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
     await pumpFrames(tester, 4);
-    expect(find.text('选择模型'), findsOneWidget);
+    expect(find.text('Choose model'), findsOneWidget);
     expect(harness.controllers['s1']!.models, isEmpty, reason: 'Opening the picker must not change the selection.');
     expect(harness.controllers['s1']!.sent, isEmpty);
   });
@@ -170,7 +170,7 @@ void main() {
           turns: [turn()],
         ),
       );
-      await tester.tap(find.text('继续'));
+      await tester.tap(find.text('Continue'));
       await tester.pump();
       expect(harness.controllers['s1']!.sent, ['继续']);
     });
@@ -184,7 +184,7 @@ void main() {
       files: const [],
     );
     final harness = await mount(tester, ChatState(loading: false, items: [prompt, notice()], turns: [turn()]));
-    await tester.tap(find.text('继续'));
+    await tester.tap(find.text('Continue'));
     await tester.pump();
     expect(harness.controllers['s1']!.sent, ['继续']);
   });
@@ -213,8 +213,8 @@ void main() {
           pending: variant != 'pending' ? const [] : [PendingPrompt(requestId: 'p', text: '等待', time: DateTime(2026))],
         ),
       );
-      expect(find.widgetWithText(TextButton, '重试'), findsNothing);
-      expect(find.widgetWithText(TextButton, '继续'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
     });
   }
   group('the engine refuses the model (DSH 0.2.1-rc.4 listed catalog)', () {
@@ -250,13 +250,13 @@ void main() {
 
     testWidgets('an unsupported model offers 换模型: a fresh catalog, then the sheet', (tester) async {
       final harness = await refused(tester, 'MODEL_UNSUPPORTED', unsupported);
-      expect(find.text('当前模型不可用'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '重试'), findsNothing);
+      expect(find.text('This model isn’t available'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
       final reads = harness.catalogReads;
-      await tester.tap(find.widgetWithText(TextButton, '换模型'));
+      await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
       await pumpFrames(tester, 4);
       expect(harness.catalogReads, reads + 1);
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       await tester.tap(find.text('V41 Flash'));
       await pumpFrames(tester, 2);
       expect(harness.controllers['s1']!.models.single.model, 'deepseek-flash');
@@ -271,7 +271,7 @@ void main() {
         final harness = await refused(tester, 'MODEL_UNSUPPORTED', unsupported);
         final c = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
         harness.catalogHold = Completer<void>();
-        await tester.tap(find.widgetWithText(TextButton, '换模型'));
+        await tester.tap(find.widgetWithText(TextButton, 'Switch model'));
         await pumpFrames(tester, 4);
         // Still reading: the last catalog shows, read-only, its heading says so.
         expect(find.textContaining('选择模型 · '), findsOneWidget);
@@ -295,7 +295,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await pumpFrames(tester, 4);
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
 
       c.read(currentSessionProvider.notifier).select('s2');
       await pumpFrames(tester, 2);
@@ -308,12 +308,12 @@ void main() {
     testWidgets('a model that needs a newer engine on this phone offers 检查更新', (tester) async {
       final update = _UpToDate();
       await refused(tester, 'CLIENT_UPGRADE_REQUIRED', upgrade, extra: [appUpdateProvider.overrideWith(() => update)]);
-      expect(find.text('这个模型需要新版引擎'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '换模型'), findsNothing);
-      await tester.tap(find.widgetWithText(TextButton, '检查更新'));
+      expect(find.text('This model needs a newer engine'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Switch model'), findsNothing);
+      await tester.tap(find.widgetWithText(TextButton, 'Check for updates'));
       await pumpFrames(tester, 3);
       expect(update.checks, 1);
-      expect(find.text('已是最新版本'), findsOneWidget);
+      expect(find.text('You’re up to date'), findsOneWidget);
     });
 
     testWidgets('on a remote host the engine is not the app’s: 换模型', (tester) async {
@@ -323,9 +323,9 @@ void main() {
         upgrade,
         extra: [activeHostProvider.overrideWith(_RelayHost.new)],
       );
-      expect(find.text('这个模型需要新版引擎'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '检查更新'), findsNothing);
-      expect(find.widgetWithText(TextButton, '换模型'), findsOneWidget);
+      expect(find.text('This model needs a newer engine'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Check for updates'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Switch model'), findsOneWidget);
     });
 
     testWidgets('the raw message keeps the required version', (tester) async {
@@ -338,7 +338,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('这个模型需要新版引擎'));
+      await tester.tap(find.text('This model needs a newer engine'));
       await pumpFrames(tester, 4);
       expect(find.text('CLIENT_UPGRADE_REQUIRED\n$upgrade'), findsOneWidget);
     });
@@ -354,9 +354,9 @@ void main() {
         ],
       ),
     );
-    expect(find.text('重新登录'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, '重试'), findsNothing);
-    expect(find.widgetWithText(TextButton, '继续'), findsNothing);
+    expect(find.text('Sign in again'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Retry'), findsNothing);
+    expect(find.widgetWithText(TextButton, 'Continue'), findsNothing);
   });
   for (final pi in [false, true]) {
     testWidgets('missing credential opens ${pi ? 'providers' : 'API key'} settings', (tester) async {
@@ -371,7 +371,7 @@ void main() {
           overrides: harness.overrides,
         ),
       );
-      await tester.tap(find.text('去设置'));
+      await tester.tap(find.text('Open settings'));
       await pumpFrames(tester, 5);
       expect(find.byType(pi ? ProvidersPage : ApiKeyPage), findsOneWidget);
     });
@@ -427,11 +427,11 @@ void main() {
 
     testWidgets('moves a chat still on the API key channel to the account and sends the turn again', (tester) async {
       final harness = await mount(tester, missingKeyChat(model: officialLow), catalog: testAccountCatalog);
-      expect(find.text('这段对话还在走 API Key 渠道'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '去设置'), findsNothing);
+      expect(find.text('This chat still runs on an API key channel'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open settings'), findsNothing);
 
-      await tester.tap(find.widgetWithText(TextButton, '改用 DeepSeek 账号'));
+      await tester.tap(find.widgetWithText(TextButton, 'Use DeepSeek account'));
       await pumpFrames(tester, 4);
 
       final chat = harness.controllers['s1']!;
@@ -439,10 +439,10 @@ void main() {
       expect(chat.models.single.provider, deepSeekAccountRoute);
       expect(chat.models.single.model, 'deepseek-v4-pro');
       expect(chat.models.single.reasoningEffort, 'low');
-      expect(chat.sent, ['原文']);
-      expect(find.text('没有 API Key，已改走 DeepSeek 账号'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '重试'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsNothing);
+      expect(chat.sent, ['The text']);
+      expect(find.text('No API key; moved to your DeepSeek account'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);
     });
 
     testWidgets('falls back to the account model default effort when the previous effort is unsupported', (
@@ -450,7 +450,7 @@ void main() {
     ) async {
       final harness = await mount(tester, missingKeyChat(model: officialMax), catalog: testAccountCatalog);
 
-      await tester.tap(find.widgetWithText(TextButton, '改用 DeepSeek 账号'));
+      await tester.tap(find.widgetWithText(TextButton, 'Use DeepSeek account'));
       await pumpFrames(tester, 4);
 
       final chat = harness.controllers['s1']!;
@@ -462,12 +462,12 @@ void main() {
 
     testWidgets('once on the account the row offers the retry, not the key settings', (tester) async {
       final harness = await mount(tester, missingKeyChat(model: onAccount), catalog: testAccountCatalog);
-      expect(find.text('没有 API Key，已改走 DeepSeek 账号'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '重试'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '去设置'), findsNothing);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsNothing);
+      expect(find.text('No API key; moved to your DeepSeek account'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open settings'), findsNothing);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);
 
-      await tester.tap(find.widgetWithText(TextButton, '重试'));
+      await tester.tap(find.widgetWithText(TextButton, 'Retry'));
       await tester.pump();
       expect(harness.controllers['s1']!.sent, ['原文']);
     });
@@ -476,14 +476,14 @@ void main() {
       tester,
     ) async {
       await mount(tester, missingKeyChat(model: officialLow), catalog: testCatalog);
-      expect(find.text('还没有 DeepSeek API Key'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '去设置'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsNothing);
+      expect(find.text('No DeepSeek API key yet'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open settings'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);
 
       await mount(tester, missingKeyChat(model: officialFlash), catalog: testAccountCatalog);
-      expect(find.text('还没有 DeepSeek API Key'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '去设置'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsNothing);
+      expect(find.text('No DeepSeek API key yet'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open settings'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);
     });
 
     testWidgets('third-party pi-ai missing credential never offers DeepSeek account switch', (tester) async {
@@ -492,10 +492,10 @@ void main() {
         missingKeyChat(model: officialLow, message: 'llm-pi-ai: missing key for custom-provider'),
         catalog: testAccountCatalog,
       );
-      expect(find.text('该渠道还没填 API Key'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '去设置'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用 DeepSeek 账号'), findsNothing);
-      expect(find.text('这段对话还在走 API Key 渠道'), findsNothing);
+      expect(find.text('No API key set for this provider'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Open settings'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use DeepSeek account'), findsNothing);
+      expect(find.text('This chat still runs on an API key channel'), findsNothing);
     });
 
     testWidgets('double-tapping Use DeepSeek account while switching sends the turn only once', (tester) async {
@@ -504,7 +504,7 @@ void main() {
       final hold = Completer<void>();
       chat.setModelHold = hold;
 
-      final button = find.widgetWithText(TextButton, '改用 DeepSeek 账号');
+      final button = find.widgetWithText(TextButton, 'Use DeepSeek account');
       await tester.tap(button);
       await tester.tap(button);
       expect(chat.models, hasLength(1));
@@ -522,13 +522,13 @@ void main() {
       final hold = Completer<void>();
       chat.setModelHold = hold;
 
-      await tester.tap(find.widgetWithText(TextButton, '改用 DeepSeek 账号'));
+      await tester.tap(find.widgetWithText(TextButton, 'Use DeepSeek account'));
       await pumpFrames(tester, 4);
-      expect(find.text('没有 API Key，已改走 DeepSeek 账号'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '重试'), findsOneWidget);
+      expect(find.text('No API key; moved to your DeepSeek account'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Retry'), findsOneWidget);
       expect(chat.sent, isEmpty);
 
-      await tester.tap(find.widgetWithText(TextButton, '重试'));
+      await tester.tap(find.widgetWithText(TextButton, 'Retry'));
       await tester.pump();
       expect(chat.sent, ['原文']);
 
@@ -542,18 +542,18 @@ void main() {
       final chat = harness.controllers['s1']!;
       chat.setModelSucceeds = false;
 
-      await tester.tap(find.widgetWithText(TextButton, '改用 DeepSeek 账号'));
+      await tester.tap(find.widgetWithText(TextButton, 'Use DeepSeek account'));
       await pumpFrames(tester, 4);
 
       expect(chat.models, hasLength(1));
       expect(chat.sent, isEmpty);
-      expect(find.text('这段对话还在走 API Key 渠道'), findsOneWidget);
+      expect(find.text('This chat still runs on an API key channel'), findsOneWidget);
     });
   });
   testWidgets('raw failure details are disclosed only on request', (tester) async {
     await tester.pumpWidget(testApp(Scaffold(body: NoticeRow(item: notice()))));
     expect(find.textContaining('raw English error'), findsNothing);
-    await tester.tap(find.text('模型响应超时'));
+    await tester.tap(find.text('Model response timed out'));
     await pumpFrames(tester, 4);
     expect(find.text('TIMEOUT\nraw English error'), findsOneWidget);
   });

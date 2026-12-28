@@ -66,4 +66,4 @@ void expectNoCodes(WidgetTester tester) {
 }
 
 /// The app's Chinese strings (tests run in Chinese).
-L10n get zh => lookupL10n(AppLocale.zhCN);
+L10n get zh => lookupL10n(AppLocale.en);

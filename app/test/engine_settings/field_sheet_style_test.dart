@@ -24,7 +24,7 @@ SheetGeometry measure(WidgetTester tester) {
   final sheet = tester.getRect(find.byType(BottomSheet));
   final title = tester.getRect(find.descendant(of: find.byType(SheetTitleBar), matching: find.byType(Text)).first);
   final close = tester.getRect(find.byType(SheetIconButton));
-  final done = tester.getRect(find.widgetWithText(FilledButton, '完成'));
+  final done = tester.getRect(find.widgetWithText(FilledButton, 'Done'));
   return (
     titleLeft: title.left - sheet.left,
     titleCentre: title.center.dy - sheet.top,
@@ -58,7 +58,7 @@ void main() {
         );
         expect(find.byType(SheetDragHandle), findsNothing, reason: '$name: one way out, the ×');
         expect(find.byType(SheetIconButton), findsOneWidget, reason: name);
-        expect(find.text('保存'), findsNothing, reason: name);
+        expect(find.text('Save'), findsNothing, reason: name);
         final geometry = measure(tester);
         for (final (label, value, expected) in [
           ('title left', geometry.titleLeft, reference.titleLeft),
@@ -80,9 +80,9 @@ void main() {
       await pumpCatalogScene(tester, scenes['table']!, brightness: Brightness.light, scale: scale);
       await tester.tap(find.text('Voice route'));
       await tester.pumpAndSettle();
-      expect(find.text('保存'), findsNothing, reason: 'table entry');
+      expect(find.text('Save'), findsNothing, reason: 'table entry');
       final sheet = tester.getRect(find.byType(BottomSheet));
-      final done = tester.getRect(find.widgetWithText(FilledButton, '完成'));
+      final done = tester.getRect(find.widgetWithText(FilledButton, 'Done'));
       expect(sheet.right - done.right, closeTo(reference.doneRight, 0.5));
       expect(sheet.bottom - done.bottom, closeTo(reference.doneBottom, 0.5));
       expect(done.height, reference.doneHeight);

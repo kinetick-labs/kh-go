@@ -301,8 +301,8 @@ void main() {
   });
 
   test('focusChip stays concise (<= 6 chars) in both Chinese and English', () {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
-    for (final locale in [AppLocale.zhCN, AppLocale.en]) {
+    addTearDown(() => AppLocale.use(AppLocale.en));
+    for (final locale in [AppLocale.en]) {
       AppLocale.use(locale);
       final cases = [
         liveActivityOf(pet: _pet(PetStateName.thinking, target: a), runs: [_run('a')], pending: const [])!,

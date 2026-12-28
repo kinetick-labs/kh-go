@@ -135,7 +135,7 @@ void main() {
     WidgetTester tester,
     Widget home, {
     bool quiet = false,
-    Locale locale = const Locale('zh', 'CN'),
+    Locale locale = const Locale('en'),
     double scale = 1,
     bool still = false,
     List<HiveSource>? sources,
@@ -155,7 +155,7 @@ void main() {
         child: MaterialApp(
           theme: testTheme(Brightness.light),
           locale: locale,
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: still),
@@ -173,7 +173,7 @@ void main() {
     await run(tester, 2000);
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
     expect(find.text('书房电脑'), findsOneWidget);
-    expect(find.text('还没有一起做过事'), findsOneWidget);
+    expect(find.text('Nothing done together yet'), findsOneWidget);
   });
 
   testWidgets('with animations off news simply is there', (tester) async {
@@ -195,8 +195,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^Codex，书房电脑，补登录测试')));
     await run(tester, 600);
     expect(find.text('测出错重试'), findsOneWidget);
-    expect(find.text('进入对话'), findsOneWidget, reason: 'the first thing the panel offers');
-    await tester.tap(find.byTooltip('关闭'));
+    expect(find.text('Open chat'), findsOneWidget, reason: 'the first thing the panel offers');
+    await tester.tap(find.byTooltip('Close'));
     await run(tester, 600);
     // Who is at work is named under the map, with what it does.
     expect(find.text('编辑 login_test.dart'), findsWidgets);
@@ -233,7 +233,7 @@ void main() {
     // Its conversation lies over the hive, which is still there under it.
     expect(find.byType(HiveOver), findsOneWidget);
     expect(find.byType(HivePage, skipOffstage: false), findsOneWidget);
-    await tester.tap(find.text('蜂巢').last);
+    await tester.tap(find.text('Hive').last);
     await run(tester, 900);
     expect(find.byType(HiveOver), findsNothing);
     expect(find.text('测出错重试'), findsOneWidget, reason: 'the panel that was open is open');
@@ -243,10 +243,10 @@ void main() {
   testWidgets('a room takes agents from any device, each on their own when asked', (tester) async {
     final watch = _Watch();
     await open(tester, const HivePage(), sources: hiveSampleAcross(watch: watch));
-    await tester.tap(find.byTooltip('拉一个群'));
+    await tester.tap(find.byTooltip('New room'));
     await run(tester, 600);
     await tester.enterText(find.byType(TextField).last, '这样改安全吗？');
-    await tester.tap(find.text('各想各的'));
+    await tester.tap(find.text('Each alone'));
     await run(tester, 200);
     for (final tapped in ['Antigravity', 'DSH']) {
       await tester.ensureVisible(joins(tapped));
@@ -254,9 +254,9 @@ void main() {
       await run(tester, 200);
     }
     await run(tester, 400);
-    expect(find.text('别的设备上用同名的文件夹，没有就用主目录'), findsOneWidget);
-    await tester.ensureVisible(find.text('开始'));
-    await tester.tap(find.text('开始'));
+    expect(find.text('On another device: the folder of the same name, else home'), findsOneWidget);
+    await tester.ensureVisible(find.text('Started '));
+    await tester.tap(find.text('Started '));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['claude', 'codex', 'dsh@phone']);
     expect(watch.opened.single.$2, isTrue);
@@ -266,11 +266,11 @@ void main() {
   testWidgets('who starts on it is the first who joins, or those the person picks', (tester) async {
     final watch = _Watch();
     await open(tester, const HivePage(), sources: hiveSampleAcross(watch: watch));
-    await tester.tap(find.byTooltip('拉一个群'));
+    await tester.tap(find.byTooltip('New room'));
     await run(tester, 600);
     await tester.enterText(find.byType(TextField).last, '把登录重做一下');
     await run(tester, 200);
-    expect(find.text('由谁开头'), findsOneWidget);
+    expect(find.text('Who starts'), findsOneWidget);
     expect(find.textContaining('Claude 先看怎么分，别的来认领'), findsOneWidget);
     Finder starts(String name) =>
         find.descendant(of: find.byKey(const ValueKey('new-room-first')), matching: find.text(name));
@@ -287,8 +287,8 @@ void main() {
     expect(find.textContaining('Codex 先看怎么分，别的来认领'), findsOneWidget);
     await tester.tap(starts('Claude'));
     await run(tester, 300);
-    await tester.ensureVisible(find.text('开始'));
-    await tester.tap(find.text('开始'));
+    await tester.ensureVisible(find.text('Started '));
+    await tester.tap(find.text('Started '));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['claude', 'codex', 'acp:agy']);
     expect(watch.first.single, ['claude', 'codex']);
@@ -297,13 +297,13 @@ void main() {
   testWidgets('with devices kept apart a room stays on one of them', (tester) async {
     final watch = _Watch();
     await open(tester, const HivePage(), sources: hiveSampleAcross(watch: watch), across: false);
-    await tester.tap(find.byTooltip('拉一个群'));
+    await tester.tap(find.byTooltip('New room'));
     await run(tester, 600);
     await tester.enterText(find.byType(TextField).last, '看看');
     await tester.tap(joins('DSH'));
     await run(tester, 400);
-    await tester.ensureVisible(find.text('开始'));
-    await tester.tap(find.text('开始'));
+    await tester.ensureVisible(find.text('Started '));
+    await tester.tap(find.text('Started '));
     await run(tester, 600);
     expect(watch.opened.single.$1, ['dsh']);
   });
@@ -323,9 +323,9 @@ void main() {
         ),
     ];
     await open(tester, const HivePage(), sources: watched);
-    expect(find.text('等你决定'), findsWidgets);
+    expect(find.text('Waiting for you'), findsWidgets);
     expect(find.text('flutter test test/auth/login_controller_test.dart'), findsOneWidget);
-    await tester.tap(find.text('允许'));
+    await tester.tap(find.text('Allow'));
     await run(tester, 300);
     expect(given, [('claude/1', 'p1', 'a')]);
 
@@ -333,7 +333,7 @@ void main() {
     await tester.tap(find.text('登录重构'));
     await run(tester, 900);
     expect(find.byType(RoomPage), findsOneWidget);
-    await tester.tap(find.text('拒绝'));
+    await tester.tap(find.text('Decline'));
     await run(tester, 300);
     expect(given.last, ('claude/1', 'p1', 'c'));
   });
@@ -366,16 +366,16 @@ void main() {
       sources: withFiles(_Said(said)),
       more: [attachmentPickerProvider.overrideWithValue(_Picker())],
     );
-    await tester.tap(find.byTooltip('加图片或文件'));
+    await tester.tap(find.byTooltip('Add pictures or files'));
     await run(tester, 600);
-    await tester.tap(find.text('图片'));
+    await tester.tap(find.text('Images'));
     await run(tester, 800);
-    expect(find.byTooltip('发送'), findsOneWidget);
-    await tester.tap(find.byTooltip('发送'));
+    expect(find.byTooltip('Send'), findsOneWidget);
+    await tester.tap(find.byTooltip('Send'));
     await run(tester, 500);
     expect(said, [('r1', 1, '见附件')]);
     // The tray is empty again: another send has nothing to go with.
-    await tester.tap(find.byTooltip('发送'));
+    await tester.tap(find.byTooltip('Send'));
     await run(tester, 300);
     expect(said, hasLength(1));
   });
@@ -412,9 +412,9 @@ void main() {
   });
 
   Future<void> pick(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('加图片或文件'));
+    await tester.tap(find.byTooltip('Add pictures or files'));
     await run(tester, 600);
-    await tester.tap(find.text('图片'));
+    await tester.tap(find.text('Images'));
     await run(tester, 800);
   }
 
@@ -430,7 +430,7 @@ void main() {
     final input = find.byType(TextField).last;
     await tester.enterText(input, 'first');
     await tester.pump();
-    await tester.tap(find.byTooltip('发送'));
+    await tester.tap(find.byTooltip('Send'));
     await run(tester, 200);
     await tester.enterText(input, 'first and more');
     await pick(tester);
@@ -441,7 +441,7 @@ void main() {
     await run(tester, 400);
     expect(files, [newest]);
     expect(tester.widget<TextField>(input).controller!.text, 'first and more');
-    await tester.tap(find.byTooltip('发送'));
+    await tester.tap(find.byTooltip('Send'));
     await run(tester, 400);
     expect(said, [('r1', 1, 'first'), ('r1', 1, 'first and more')]);
     expect(tester.widget<TextField>(input).controller!.text, isEmpty);
@@ -483,7 +483,7 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(map));
     tester.widget<HiveMap>(map).onPickDevice!(1);
     await run(tester, 600);
-    final close = find.byTooltip('关闭').hitTestable();
+    final close = find.byTooltip('Close').hitTestable();
     expect(close, findsOneWidget);
     final top = tester.getTopLeft(close);
     final list = find.descendant(of: find.byType(HivePanel), matching: find.byType(SingleChildScrollView));
@@ -544,12 +544,12 @@ void main() {
     expect(find.byType(RoomSide), findsNothing);
     await pull();
     expect(find.byType(RoomSide), findsOneWidget);
-    expect(find.text('工作目录'), findsOneWidget);
-    expect(find.text('57 分钟'), findsOneWidget);
+    expect(find.text('Working directory'), findsOneWidget);
+    expect(find.text('57  min'), findsOneWidget);
     // Where it stands, worked out from the records: what got done first.
-    expect(find.text('进展'), findsOneWidget);
+    expect(find.text('Progress'), findsOneWidget);
     // What the tasks came to is all there: what was said of each, and the files it named.
-    expect(find.text('产出'), findsOneWidget);
+    expect(find.text('Results'), findsOneWidget);
     expect(find.text('trace.png'), findsOneWidget);
     expect(find.text('submit_button.dart'), findsWidgets);
 
@@ -560,18 +560,18 @@ void main() {
 
     // Further down, its hours on an axis: work and talk, the latest first.
     await pull();
-    await tester.dragUntilVisible(find.text('时间脉络'), find.byType(RoomSide), const Offset(0, -200));
+    await tester.dragUntilVisible(find.text('Chronicle'), find.byType(RoomSide), const Offset(0, -200));
     await run(tester, 300);
-    expect(find.text('时间脉络'), findsOneWidget);
+    expect(find.text('Chronicle'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await run(tester, 600);
 
     // From a member there, the next words are that one's.
     await pull();
-    await tester.tap(find.byTooltip('对Codex说'));
+    await tester.tap(find.byTooltip('Speak to Codex'));
     await run(tester, 600);
     expect(find.byType(RoomSide), findsNothing);
-    expect(find.text('对 Codex 说…'), findsOneWidget);
+    expect(find.text('Say to  Codex …'), findsOneWidget);
   });
 
   testWidgets('sliding left over the dial picks, and does not pull the side out', (tester) async {
@@ -592,13 +592,13 @@ void main() {
   testWidgets('a room says who waits for a permission', (tester) async {
     await open(tester, const RoomPage(room: 'r1'));
     final container = ProviderScope.containerOf(tester.element(find.byType(RoomPage)));
-    expect(find.text('Claude 在等你允许一个操作'), findsNothing);
+    expect(find.text('Claude waits for your permission'), findsNothing);
     for (var i = 0; i < 4; i++) {
       container.read(_more.notifier).tell();
     }
     await run(tester, 500);
-    expect(find.text('Claude 在等你允许一个操作'), findsWidgets);
-    expect(find.text('去看看'), findsOneWidget);
+    expect(find.text('Claude waits for your permission'), findsWidgets);
+    expect(find.text('Take a look'), findsOneWidget);
   });
 
   testWidgets('the last hour can be looked at again, and plays on by itself', (tester) async {
@@ -606,10 +606,10 @@ void main() {
     final bars = tester.getRect(find.byType(HiveTimeline));
     await tester.tapAt(Offset(110, bars.bottom - 20));
     await run(tester, 200);
-    expect(find.textContaining('回到现在'), findsOneWidget);
+    expect(find.textContaining('Back to now'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('^发版检查')), findsNothing, reason: 'it was not there yet');
     await run(tester, 30000, step: 400);
-    expect(find.textContaining('回到现在'), findsNothing);
+    expect(find.textContaining('Back to now'), findsNothing);
     await reach(tester, find.text('登录重构'));
     await tester.drag(find.text('登录重构'), const Offset(-260, 0));
     await run(tester, 600);
@@ -678,8 +678,8 @@ void main() {
           ],
           child: MaterialApp(
             theme: testTheme(Brightness.light),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const HivePage(),
           ),
@@ -687,8 +687,8 @@ void main() {
       );
       await run(tester, 400);
 
-      expect(find.text('2 台设备 · 4 个 Agent'), findsOneWidget);
-      expect(find.text('这台电脑'), findsOneWidget);
+      expect(find.text('2 devices · 4 agents'), findsOneWidget);
+      expect(find.text('This computer'), findsOneWidget);
       expect(find.text('小米 14'), findsOneWidget);
 
       // Tapping the neighbour phone cell opens its panel without a broken "进入对话"/"新对话" button,
@@ -697,17 +697,17 @@ void main() {
       final phoneDsh = find.bySemanticsLabel(RegExp('^DSH，小米 14'));
       await tester.tap(phoneDsh);
       await run(tester, 500);
-      expect(find.text('对 DSH 说…'), findsOneWidget);
-      expect(find.text('新对话'), findsNothing);
-      expect(find.text('进入对话'), findsNothing);
+      expect(find.text('Say to  DSH …'), findsOneWidget);
+      expect(find.text('New chat'), findsNothing);
+      expect(find.text('Open chat'), findsNothing);
       await tester.tap(phoneDsh);
       await run(tester, 400);
       expect(tester.takeException(), isNull);
-      expect(find.byTooltip('关闭').hitTestable(), findsNothing);
+      expect(find.byTooltip('Close').hitTestable(), findsNothing);
       semantics.dispose();
 
       // Open a cross-device room targeting the phone agent even when picked first/alone.
-      await tester.tap(find.text('拉一个群'));
+      await tester.tap(find.text('New room'));
       await run(tester, 500);
       await tester.enterText(find.byType(TextField).last, '检查手机端日志');
       // Deselect desktop agents so phone DSH is first (verifies hostId resolution on non-direct home).
@@ -724,8 +724,8 @@ void main() {
       await run(tester, 150);
       await tester.tap(dshPills.last);
       await run(tester, 150);
-      await tester.ensureVisible(find.text('开始'));
-      await tester.tap(find.text('开始'));
+      await tester.ensureVisible(find.text('Started '));
+      await tester.tap(find.text('Started '));
       await run(tester, 500);
       expect(watch.opened.single.$1, ['dsh@phone-1']);
       expect(tester.takeException(), isNull);
@@ -783,8 +783,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: testTheme(Brightness.light),
-          locale: const Locale('zh', 'CN'),
-          supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: const HivePage(),
         ),
@@ -793,14 +793,14 @@ void main() {
     await run(tester, 1800);
     expect(tester.takeException(), isNull);
     expect(SchedulerBinding.instance.transientCallbackCount, 0);
-    expect(find.text('3 台设备 · 3 个 Agent'), findsOneWidget);
+    expect(find.text('3 devices · 3 agents'), findsOneWidget);
     expect(find.text('小米 14'), findsOneWidget);
     expect(find.text('Pixel 9'), findsOneWidget);
 
     await tester.tap(find.text('小米 14'));
     await run(tester, 500);
-    expect(find.text('已连接'), findsOneWidget);
-    expect(find.text('这里还没有 Agent'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('No agents here yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

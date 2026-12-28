@@ -35,11 +35,11 @@ const _seen = OnboardingPrefs(loaded: true, welcomeSeen: true, officialChannelsS
 Finder _capsuleText(String text) => find.descendant(of: find.byKey(_capsule), matching: find.text(text));
 
 Future<void> _saveKey(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(OutlinedButton, '使用 API Key'));
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Use API key'));
   await frames(tester);
   await tester.enterText(find.byType(TextField), 'sk-4c1f0e7b9a2d4e6f8a1b3c5d7e9fa3f9');
   await tester.pump();
-  await tester.tap(find.widgetWithText(FilledButton, '保存并继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Save and continue'));
   await frames(tester);
 }
 
@@ -111,21 +111,21 @@ void main() {
   group('本机: set up while it unpacks', () {
     testWidgets('starts the unpack once, then 外观 with the unpack in a capsule', (tester) async {
       final rig = await pumpGate(tester);
-      expect(find.text('想怎么用 KH Go？'), findsOneWidget);
+      expect(find.text('How will you use KH Go?'), findsOneWidget);
       expect(find.byKey(_capsule), findsNothing);
 
       await chooseThisPhone(tester);
       expect(rig.runtime.calls, ['install']);
       expect(find.byType(AppearanceStepPage), findsOneWidget);
-      expect(find.text('选择外观'), findsOneWidget);
-      expect(_capsuleText('准备运行环境'), findsOneWidget);
+      expect(find.text('Choose a look'), findsOneWidget);
+      expect(_capsuleText('Preparing runtime'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.appearance);
       expect(rig.prefs.localDeclined, isFalse);
 
       rig.runtime.unpack(0.42);
       await frames(tester, 3);
-      expect(_capsuleText('运行环境 42%'), findsOneWidget);
-      final read = find.bySemanticsLabel('正在准备运行环境，已完成 42%');
+      expect(_capsuleText('Runtime 42%'), findsOneWidget);
+      final read = find.bySemanticsLabel('Preparing the runtime, 42% done');
       expect(read, findsOneWidget);
       expect(tester.getSemantics(read), isSemantics(label: '正在准备运行环境，已完成 42%', isButton: true));
     });
@@ -136,9 +136,9 @@ void main() {
       rig.runtime.unpack(0.2);
       await frames(tester, 3);
       expect(find.byType(SlimStepPage), findsOneWidget);
-      expect(find.text('要精简一点吗？'), findsOneWidget);
-      expect(find.bySemanticsLabel('第 2 步，共 5 步'), findsOneWidget);
-      expect(_capsuleText('运行环境 20%'), findsOneWidget);
+      expect(find.text('Keep it simple?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 5'), findsOneWidget);
+      expect(_capsuleText('Runtime 20%'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.slim);
 
       await keepEverything(tester);
@@ -155,14 +155,14 @@ void main() {
       await frames(tester, 3);
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await frames(tester);
-      expect(find.text('哪些用不上？'), findsOneWidget);
+      expect(find.text('What won\'t you use?'), findsOneWidget);
       // Nothing ticked yet: nothing to put away.
       expect(tester.widget<FilledButton>(find.byKey(const ValueKey('access-primary'))).onPressed, isNull);
 
       // 返回 comes back to the choice, 精简 still chosen.
-      await tester.tap(find.widgetWithText(TextButton, '返回'));
+      await tester.tap(find.widgetWithText(TextButton, 'Back'));
       await frames(tester);
-      expect(find.text('要精简一点吗？'), findsOneWidget);
+      expect(find.text('Keep it simple?'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await frames(tester);
 
@@ -179,15 +179,15 @@ void main() {
     testWidgets('the usage and privacy notice does not stop the unpack', (tester) async {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester, keepNotice: true);
-      expect(find.text('使用与隐私说明'), findsOneWidget);
+      expect(find.text('Use and privacy notice'), findsOneWidget);
       expect(rig.runtime.calls, ['install']);
 
       rig.runtime.unpack(0.42);
       await frames(tester, 3);
-      expect(find.text('使用与隐私说明'), findsOneWidget);
+      expect(find.text('Use and privacy notice'), findsOneWidget);
       await closeUsagePrivacyNotice(tester);
-      expect(find.text('使用与隐私说明'), findsNothing);
-      expect(_capsuleText('运行环境 42%'), findsOneWidget);
+      expect(find.text('Use and privacy notice'), findsNothing);
+      expect(_capsuleText('Runtime 42%'), findsOneWidget);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -210,28 +210,28 @@ void main() {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester);
       rig.runtime.unpack(0.3);
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       expect(find.byType(AccessStepPage), findsOneWidget);
-      expect(find.text('想让 KH Go 帮你做哪些事'), findsOneWidget);
-      expect(find.bySemanticsLabel('第 4 步，共 5 步'), findsOneWidget);
-      expect(_capsuleText('运行环境 30%'), findsOneWidget);
+      expect(find.text('What should KH Go help with?'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5'), findsOneWidget);
+      expect(_capsuleText('Runtime 30%'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.access);
       expect(rig.runtime.calls, ['install']);
 
-      await tester.tap(find.widgetWithText(TextButton, '跳过'));
+      await tester.tap(find.widgetWithText(TextButton, 'Skip'));
       await frames(tester);
       expect(find.byType(ConnectPage), findsOneWidget);
-      expect(find.bySemanticsLabel('第 5 步，共 5 步'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 5 of 5'), findsOneWidget);
     });
 
     testWidgets('choices on 外观 apply at once', (tester) async {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester);
-      await tester.tap(find.text('深色'));
+      await tester.tap(find.text('Dark'));
       await frames(tester, 3);
       expect(rig.container.read(settingsProvider).themeMode, ThemeMode.dark);
-      expect(tester.getSemantics(find.bySemanticsLabel('深色')), isSemantics(isSelected: true));
+      expect(tester.getSemantics(find.bySemanticsLabel('Dark')), isSemantics(isSelected: true));
     });
 
     testWidgets('a key saved before the unpack ends waits for it, then goes home with the engine', (tester) async {
@@ -242,7 +242,7 @@ void main() {
       await _saveKey(tester);
 
       expect(find.byType(RuntimeSetupPage), findsOneWidget);
-      expect(find.text('完成后自动进入'), findsOneWidget);
+      expect(find.text('Continues on its own when ready'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.finishing);
       // The waiting page is no step: no bar, and the halo is the progress.
       expect(find.byKey(_capsule), findsNothing);
@@ -264,7 +264,7 @@ void main() {
       rig.runtime.unpack(0.9);
       await frames(tester, 2);
       final slot = tester.getRect(find.byKey(const ValueKey('setup-capsule-slot')));
-      final button = tester.getRect(find.widgetWithText(FilledButton, '继续'));
+      final button = tester.getRect(find.widgetWithText(FilledButton, 'Continue'));
 
       rig.runtime.finish();
       await frames(tester, 3);
@@ -279,12 +279,12 @@ void main() {
       expect(fade.opacity, 0);
       // Nothing under the person's thumb moved.
       expect(tester.getRect(find.byKey(const ValueKey('setup-capsule-slot'))), slot);
-      expect(tester.getRect(find.widgetWithText(FilledButton, '继续')), button);
+      expect(tester.getRect(find.widgetWithText(FilledButton, 'Continue')), button);
 
       // On to 连接 DeepSeek: it starts the account engine; 稍后设置 goes home.
       await pastAppearance(tester);
       expect(rig.engineStarts, [1]);
-      await tester.tap(find.widgetWithText(TextButton, '稍后设置'));
+      await tester.tap(find.widgetWithText(TextButton, 'Set up later'));
       await frames(tester);
       expect(find.text('home'), findsOneWidget);
       expect(rig.prefs.keySkipped, isTrue);
@@ -298,7 +298,7 @@ void main() {
       await chooseThisPhone(tester);
       await pastAppearance(tester);
       expect(find.byType(ConnectPage), findsNothing);
-      expect(find.text('完成后自动进入'), findsOneWidget);
+      expect(find.text('Continues on its own when ready'), findsOneWidget);
       expect(rig.prefs.setupStep, SetupStep.finishing);
     });
   });
@@ -310,9 +310,9 @@ void main() {
       rig.runtime.unpack(0.5);
       await pastAppearance(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
       await frames(tester);
-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsOneWidget);
+      expect(find.text('DeepSeek sign-in opens when it’s ready'), findsOneWidget);
       // The page is the progress: no capsule under it.
       expect(find.byKey(_capsule), findsNothing);
       expect(rig.account.signIns, isEmpty);
@@ -332,7 +332,7 @@ void main() {
       await chooseThisPhone(tester);
       rig.runtime.unpack(0.5);
       await pastAppearance(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
       await frames(tester);
 
       for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
@@ -349,7 +349,7 @@ void main() {
       }
       await frames(tester, 3);
       expect(rig.account.signIns, hasLength(1));
-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
+      expect(find.text('DeepSeek sign-in opens when it’s ready'), findsNothing);
     });
 
     testWidgets('取消 goes back to the ways in; back does too', (tester) async {
@@ -358,18 +358,18 @@ void main() {
       rig.runtime.unpack(0.5);
       await pastAppearance(tester);
 
-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
       await frames(tester);
-      await tester.tap(find.widgetWithText(OutlinedButton, '取消'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
       await frames(tester);
-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
-      expect(find.widgetWithText(OutlinedButton, '使用 API Key'), findsOneWidget);
+      expect(find.text('DeepSeek sign-in opens when it’s ready'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Use API key'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
       await frames(tester);
       await tester.binding.handlePopRoute();
       await frames(tester);
-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
+      expect(find.text('DeepSeek sign-in opens when it’s ready'), findsNothing);
 
       // Cancelled: the unpack finishing later starts no sign-in.
       rig.runtime.finish();
@@ -382,14 +382,14 @@ void main() {
       await chooseThisPhone(tester);
       rig.runtime.unpack(0.5);
       await pastAppearance(tester);
-      await tester.tap(find.widgetWithText(FilledButton, '用 DeepSeek 账号登录'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in with DeepSeek'));
       await frames(tester);
 
       rig.runtime.fail();
       await frames(tester, 8);
-      expect(find.text('就绪后自动打开 DeepSeek 登录'), findsNothing);
+      expect(find.text('DeepSeek sign-in opens when it’s ready'), findsNothing);
       expect(find.byKey(const ValueKey('setup-status-sheet')), findsOneWidget);
-      expect(find.text('存储空间不足：需要约 862 MB，当前可用 600 MB'), findsOneWidget);
+      expect(find.text('Not enough storage: about 862 MB needed, 600 MB available'), findsOneWidget);
       expect(rig.account.signIns, isEmpty);
     });
   });
@@ -408,17 +408,17 @@ void main() {
       await frames(tester, 6);
       final sheet = find.byKey(const ValueKey('setup-status-sheet'));
       expect(sheet, findsOneWidget);
-      expect(find.descendant(of: sheet, matching: find.text('安装未完成')), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, '改用远程主机'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '查看日志'), findsOneWidget);
+      expect(find.descendant(of: sheet, matching: find.text('Install failed')), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Use a remote host instead'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'View logs'), findsOneWidget);
       // Only a drag handle closes it: no ×.
-      expect(find.byTooltip('关闭'), findsNothing);
+      expect(find.byTooltip('Close'), findsNothing);
 
-      await tester.tap(find.widgetWithText(FilledButton, '重试'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
       await tester.pump();
       expect(rig.runtime.calls, ['install', 'install']);
       // A second tap while that one is on its way is the same request.
-      await tester.tap(find.widgetWithText(FilledButton, '重试'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
       await tester.pump();
       expect(rig.runtime.calls, ['install', 'install']);
     });
@@ -430,11 +430,11 @@ void main() {
       await frames(tester, 3);
       await tester.tap(find.byKey(_capsule));
       await frames(tester, 6);
-      await tester.tap(find.widgetWithText(OutlinedButton, '改用远程主机'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Use a remote host instead'));
       await frames(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
 
-      final host = find.text('电脑').last;
+      final host = find.text('Computer').last;
       await tester.scrollUntilVisible(host, 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(host);
       await frames(tester);
@@ -449,13 +449,13 @@ void main() {
         runtime: unpackingState(0.7),
         prefs: _seen.copyWith(setupStep: SetupStep.finishing, keySkipped: true),
       );
-      expect(find.text('完成后自动进入'), findsOneWidget);
+      expect(find.text('Continues on its own when ready'), findsOneWidget);
       rig.runtime.fail();
       await frames(tester, 3);
-      expect(find.text('安装未完成'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '重试'), findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, '查看日志'), findsOneWidget);
-      expect(find.widgetWithText(TextButton, '改用远程主机'), findsOneWidget);
+      expect(find.text('Install failed'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'View logs'), findsOneWidget);
+      expect(find.widgetWithText(TextButton, 'Use a remote host instead'), findsOneWidget);
     });
   });
 
@@ -470,7 +470,7 @@ void main() {
     testWidgets('unpack died with the app: same page, unpacking again', (tester) async {
       final rig = await pumpGate(tester, prefs: _seen.copyWith(setupStep: SetupStep.appearance));
       expect(find.byType(AppearanceStepPage), findsOneWidget);
-      expect(find.text('KH Go 在哪里运行？'), findsNothing);
+      expect(find.text('Where should KH Go run?'), findsNothing);
       expect(rig.runtime.calls, ['install']);
       expect(find.byKey(_capsule), findsOneWidget);
     });
@@ -488,7 +488,7 @@ void main() {
 
     testWidgets('waiting page, unpack died: one unpack, though page and gate both ask', (tester) async {
       final rig = await pumpGate(tester, prefs: _seen.copyWith(setupStep: SetupStep.finishing, keySkipped: true));
-      expect(find.text('完成后自动进入'), findsOneWidget);
+      expect(find.text('Continues on its own when ready'), findsOneWidget);
       expect(rig.runtime.calls, ['install']);
     });
 
@@ -522,16 +522,16 @@ void main() {
       final rig = await pumpGate(tester);
       await tester.tap(find.byKey(const ValueKey('runtime-option-remote')));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.widgetWithText(FilledButton, '继续'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
       await frames(tester);
       expect(find.byType(RemoteScreen), findsOneWidget);
-      final host = find.text('电脑').last;
+      final host = find.text('Computer').last;
       await tester.scrollUntilVisible(host, 200, scrollable: find.byType(Scrollable).first);
       await tester.tap(host);
       await frames(tester);
       expect(find.byType(SlimStepPage), findsOneWidget);
       // Two questions on this way, and no unpack to show.
-      expect(find.bySemanticsLabel('第 2 步，共 2 步'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 2 of 2'), findsOneWidget);
       expect(find.byKey(_capsule), findsNothing);
       await keepEverything(tester);
       expect(find.text('home'), findsOneWidget);
@@ -549,7 +549,7 @@ void main() {
         ),
         settings: const AppSettings(loaded: true, apiKey: 'sk-1'),
       );
-      expect(find.text('正在更新运行环境'), findsOneWidget);
+      expect(find.text('Updating runtime'), findsOneWidget);
       expect(find.byKey(_capsule), findsNothing);
       // Nothing is asked after it: no step bar promising a second step.
       expect(find.byType(OnboardingStepBar), findsNothing);
@@ -601,7 +601,7 @@ void main() {
   testWidgets('the palette on 外观 has the six presets, no custom slot', (tester) async {
     final rig = await pumpGate(tester);
     await chooseThisPhone(tester);
-    expect(find.text('自定义'), findsNothing);
+    expect(find.text('Custom'), findsNothing);
     await tester.tap(find.bySemanticsLabel(RegExp('^配色.*')).at(2));
     await frames(tester, 3);
     expect(rig.container.read(appearanceProvider).source, AccentSource.preset);

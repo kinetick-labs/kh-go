@@ -196,12 +196,12 @@ void main() {
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
     expect(workspace.calls, ['stat example.com']);
-    expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
+    expect(find.text('Open example.com in your browser?'), findsOneWidget);
     // The browser prompt only: no 「文件不存在」 preview behind it.
     expect(observer.pushed.skip(count).whereType<PageRoute<dynamic>>(), isEmpty);
-    await tester.tap(find.text('取消'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.text('在浏览器打开 example.com？'), findsNothing);
+    expect(find.text('Open example.com in your browser?'), findsNothing);
   });
 
   testWidgets('a bare domain that is a workspace file opens the file', (tester) async {
@@ -212,7 +212,7 @@ void main() {
     tap(tester, 'example.com');
     await tester.pump();
     await tester.pump();
-    expect(find.text('在浏览器打开 example.com？'), findsNothing);
+    expect(find.text('Open example.com in your browser?'), findsNothing);
     expect(observer.pushed.length, count + 1);
     final route = observer.pushed.last as MaterialPageRoute<void>;
     final page = route.builder(tester.element(find.byType(MarkdownBody))) as ArtifactPreviewPage;
@@ -243,6 +243,6 @@ void main() {
     );
     tap(tester, 'example.com');
     await tester.pumpAndSettle();
-    expect(find.text('在浏览器打开 example.com？'), findsOneWidget);
+    expect(find.text('Open example.com in your browser?'), findsOneWidget);
   });
 }

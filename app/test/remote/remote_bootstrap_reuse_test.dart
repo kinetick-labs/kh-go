@@ -398,7 +398,7 @@ UNRELATED=\$!
 trap 'kill "\$UNRELATED" 2>/dev/null' EXIT
 printf '%s\\n' "\$UNRELATED" > "\$HOME/.dsh-app-remote/web.pid"
 printf 'mismatched-start-time\\n' > "\$HOME/.dsh-app-remote/web.st"
-printf '%s' 'dsh web' > "\$HOME/.dsh-app-remote/web.cmd"
+printf '%s' 'kh web' > "\$HOME/.dsh-app-remote/web.cmd"
 printf 'dsh web: http://127.0.0.1:1/?token=stale\\n' > "\$HOME/.dsh-app-remote/web.log"
 ${b.probeScript()}
 ''';
@@ -419,7 +419,7 @@ UNRELATED=\$!
 trap 'kill "\$UNRELATED" 2>/dev/null' EXIT
 printf '%s\\n' "\$UNRELATED" > "\$HOME/.dsh-app-remote/web.pid"
 printf 'mismatched-start-time\\n' > "\$HOME/.dsh-app-remote/web.st"
-printf '%s' 'dsh web' > "\$HOME/.dsh-app-remote/web.cmd"
+printf '%s' 'kh web' > "\$HOME/.dsh-app-remote/web.cmd"
 (${b.startScript()})
 RC=\$?
 kill -0 "\$UNRELATED" 2>/dev/null && printf 'UNRELATED_ALIVE\\n'

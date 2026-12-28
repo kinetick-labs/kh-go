@@ -28,11 +28,11 @@ Future<ProviderContainer> _pump(
   Widget home = const AppearancePage(),
 }) async {
   SharedPreferences.setMockInitialValues({});
-  AppLanguageController.initial = english ? AppLanguage.en : AppLanguage.zh;
-  AppLocale.use(english ? AppLocale.en : AppLocale.zhCN);
+  AppLanguageController.initial = english ? AppLanguage.en : AppLanguage.en;
+  AppLocale.use(english ? AppLocale.en : AppLocale.en);
   addTearDown(() {
-    AppLanguageController.initial = AppLanguage.zh;
-    AppLocale.use(AppLocale.zhCN);
+    AppLanguageController.initial = AppLanguage.en;
+    AppLocale.use(AppLocale.en);
   });
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = Size(width, 844);

@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT="$ROOT/app/ios/Engine"
-WORK="${DSH_IOS_ENGINE_WORK:-$HOME/Library/Caches/dsh-ios-engine}"
+WORK="${KH_IOS_ENGINE_WORK:-$HOME/Library/Caches/dsh-ios-engine}"
 
 NODE_VERSION=24.22.1
 NODE_MOBILE_URL=https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-ios-24.22.1-0.zip
@@ -21,9 +21,9 @@ ADDON_URL="https://codeload.github.com/deepseek-ai/dsh-node-addon-require-builti
 ADDON_SHA256=286616f15e4f12013988e45ad27a69b4968a9f059c8bd351e412505230577948
 
 case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64) NODE_DIST=node-v$NODE_VERSION-darwin-arm64; NODE_SHA256=${DSH_IOS_NODE_SHA256:-} ;;
-  Darwin-x86_64) NODE_DIST=node-v$NODE_VERSION-darwin-x64; NODE_SHA256=${DSH_IOS_NODE_SHA256:-} ;;
-  Linux-x86_64) NODE_DIST=node-v$NODE_VERSION-linux-x64; NODE_SHA256=${DSH_IOS_NODE_SHA256:-} ;;
+  Darwin-arm64) NODE_DIST=node-v$NODE_VERSION-darwin-arm64; NODE_SHA256=${KH_IOS_NODE_SHA256:-} ;;
+  Darwin-x86_64) NODE_DIST=node-v$NODE_VERSION-darwin-x64; NODE_SHA256=${KH_IOS_NODE_SHA256:-} ;;
+  Linux-x86_64) NODE_DIST=node-v$NODE_VERSION-linux-x64; NODE_SHA256=${KH_IOS_NODE_SHA256:-} ;;
   *) printf 'Unsupported build host: %s\n' "$(uname -sm)" >&2; exit 1 ;;
 esac
 

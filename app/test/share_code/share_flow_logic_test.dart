@@ -98,7 +98,7 @@ void main() {
         'plugin:my-local',
         'plugin:@kinetick-labs/kh-experimental-session-titles-bundle',
       ]);
-      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · 含预设「写作」');
+      expect(plugins['plugin:dsh-notes']!.subtitle, 'npm · 1.4.2 · Includes presets “写作”');
       expect(plugins['plugin:dsh-writer']!.subtitle, 'GitHub · acme/dsh-writer');
       expect(plugins['plugin:my-local']!.available, isFalse);
       expect(source.section(ExportSection.skills).map((i) => i.title), ['outline', 'quick']);
@@ -244,7 +244,7 @@ void main() {
       expect(byId['settings:subagent']!.detail, 'maxDepth 1 → 3');
       expect(byId['settings:subagent']!.kind, ChangeKind.change);
       expect(byId.containsKey('settings:ui-theme'), isFalse, reason: 'already the same');
-      expect(byId['settings:cot-translation']!.detail, startsWith('装好插件后应用'));
+      expect(byId['settings:cot-translation']!.detail, startsWith('Apply after installing plugins'));
 
       expect(byId['skill:outline']!.kind, ChangeKind.change);
       expect(byId['skill:outline']!.defaultOn, isFalse);
@@ -264,7 +264,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '这个引擎不能安装市场插件');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, "This engine can't install market plugins");
     });
 
     test('a changed package or a host that cannot install blocks the plugin rows', () async {
@@ -274,7 +274,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, '与分享时的版本不一致');
+      expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').blocked, 'Version differs from the shared version');
       expect(mismatch.changes.firstWhere((c) => c.id == 'plugin:dsh-notes').integrity, IntegrityStatus.mismatch);
 
       final relay = DshClient.withCarrier(FakeEngine(allowInstall: false)..addSettings('subagent'));
@@ -284,8 +284,8 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '这台主机不能从这里安装插件');
-      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, '只能导入到本机');
+      expect(plan.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Can’t install plugins on this host from here');
+      expect(plan.changes.firstWhere((c) => c.id == 'skill:quick').blocked, 'Can only import to this phone');
       expect(plan.changes.firstWhere((c) => c.id == 'agents-md').toggleable, isFalse);
 
       final safe = await planImport(
@@ -294,7 +294,7 @@ void main() {
         net: net,
         fs: fs,
       );
-      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, '安全模式下不能安装插件');
+      expect(safe.changes.firstWhere((c) => c.id == 'plugin:dsh-writer').blocked, 'Can’t install plugins in Safe mode');
     });
 
     test('applies in order, pins a restore point first, backs up replaced files', () async {
@@ -314,7 +314,7 @@ void main() {
       expect(result.restorePoint, isTrue);
       // The upgrade replaced a loaded bundle: restart to apply, though `applied`.
       expect(result.needsRestart, isTrue);
-      expect(result.statuses['plugin:dsh-notes']!.message, '重启后生效');
+      expect(result.statuses['plugin:dsh-notes']!.message, 'Takes effect after restart');
       expect(result.statuses['plugin:dsh-writer']!.message, isNull);
       expect(steps, [
         'plugin:dsh-notes',

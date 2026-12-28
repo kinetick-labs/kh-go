@@ -198,8 +198,8 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
         final path = Process.runSync('sh', ['-c', 'command -v $tool']).stdout.toString().trim();
         if (path.isNotEmpty) Link('${tools.path}/$tool').createSync(path);
       }
-      final dsh = File('${bin.path}/dsh')..writeAsStringSync(_fakeDsh);
-      Process.runSync('chmod', ['+x', dsh.path]);
+      final kh = File('${bin.path}/kh')..writeAsStringSync(_fakeDsh);
+      Process.runSync('chmod', ['+x', kh.path]);
       env = {'HOME': home.path, 'PATH': '${bin.path}:${tools.path}'};
     });
 
@@ -213,7 +213,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       home.deleteSync(recursive: true);
     });
 
-    RemoteDshBootstrap bootstrap({Map<String, String> extra = const {}, String command = 'dsh web', String? cwd}) =>
+    RemoteDshBootstrap bootstrap({Map<String, String> extra = const {}, String command = 'kh web', String? cwd}) =>
         RemoteDshBootstrap(
           LocalProcessShell(environment: {...env, ...extra}),
           launchCommand: command,
@@ -247,7 +247,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       // Only initial empty-state setup is fast. The replacement still delays
       // its URL, so returning a stale old log entry remains observable.
       final first = await bootstrap(extra: {'FAKE_DSH_MODE': 'fast'}).ensureRunning();
-      final changed = bootstrap(command: '${bin.path}/dsh web');
+      final changed = bootstrap(command: '${bin.path}/kh web');
       await expectLater(
         changed.ensureRunning(),
         throwsA(isA<HostLinkError>().having((e) => e.retryable, 'retryable', isFalse)),
@@ -326,7 +326,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
       addTearDown(other.kill);
       final dir = Directory('${home.path}/.dsh-app-remote')..createSync();
       File('${dir.path}/web.pid').writeAsStringSync('${other.pid}\n');
-      File('${dir.path}/web.cmd').writeAsStringSync('dsh web');
+      File('${dir.path}/web.cmd').writeAsStringSync('kh web');
       File('${dir.path}/web.log').writeAsStringSync('dsh web: http://127.0.0.1:1/?token=old\n');
 
       final probe = await bootstrap().probe();
@@ -348,7 +348,7 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
         }
         final dir = Directory('${home.path}/.dsh-app-remote')..createSync();
         File('${dir.path}/web.pid').writeAsStringSync('${other.pid}\n');
-        File('${dir.path}/web.cmd').writeAsStringSync('dsh web');
+        File('${dir.path}/web.cmd').writeAsStringSync('kh web');
         File('${dir.path}/web.log').writeAsStringSync('dsh web: http://127.0.0.1:1/?token=old\n');
         expect(File('${dir.path}/web.st').existsSync(), isFalse);
         final started = await bootstrap().ensureRunning();

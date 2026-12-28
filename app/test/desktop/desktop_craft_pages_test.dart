@@ -279,7 +279,7 @@ void main() {
       );
       await _settle(tester);
 
-      final removeFinder = find.byTooltip('移除').first;
+      final removeFinder = find.byTooltip('Remove').first;
       final detector = tester.widget<FocusableActionDetector>(
         find.descendant(of: removeFinder, matching: find.byType(FocusableActionDetector)).first,
       );

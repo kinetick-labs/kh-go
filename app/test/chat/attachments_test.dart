@@ -19,7 +19,7 @@ Future<void> pumpScreen(WidgetTester tester, ChatHarness harness) async {
 }
 
 Future<void> attachFrom(WidgetTester tester, String menuLabel) async {
-  await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+  await tester.tap(find.bySemanticsLabel('Add image or file'));
   await pumpFrames(tester);
   await tester.tap(find.text(menuLabel));
   await pumpFrames(tester);
@@ -51,7 +51,7 @@ void main() {
     });
 
     test('empty and oversized attachments are refused with a reason', () {
-      expect(attachmentProblem(textFile('a.txt', '')), contains('空文件'));
+      expect(attachmentProblem(textFile('a.txt', '')), contains('Empty file'));
       expect(
         attachmentProblem(DraftAttachment(name: 'big.zip', bytes: Uint8List(maxFileBytes + 1))),
         contains('200 MB'),
@@ -65,13 +65,13 @@ void main() {
       final harness = ChatHarness(session: 's1')..picker.files = [textFile('notes.md')];
       await pumpScreen(tester, harness);
 
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('相册'), findsOneWidget);
-      expect(find.text('拍照'), findsOneWidget);
-      expect(find.text('文件'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
+      expect(find.text('File'), findsOneWidget);
 
-      await tester.tap(find.text('文件'));
+      await tester.tap(find.text('File'));
       await pumpFrames(tester);
       expect(harness.picker.calls, ['files']);
       expect(find.byType(ComposerTray), findsOneWidget);
@@ -100,7 +100,7 @@ void main() {
       await pumpScreen(tester, harness);
       await attachFrom(tester, '文件');
 
-      await tester.tap(find.bySemanticsLabel('移除「a.txt」'));
+      await tester.tap(find.bySemanticsLabel('Remove “a.txt”'));
       await pumpFrames(tester);
       expect(find.text('a.txt'), findsNothing);
       expect(find.text('b.txt'), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
       final harness = ChatHarness(session: 's1')
         ..picker.files = [DraftAttachment(name: 'huge.bin', bytes: Uint8List(maxFileBytes + 1)), textFile('small.txt')];
       await pumpScreen(tester, harness);
-      await attachFrom(tester, '文件');
+      await attachFrom(tester, 'File');
       expect(find.text('small.txt'), findsOneWidget);
       expect(find.text('huge.bin'), findsNothing);
       expect(find.textContaining('超过 200 MB'), findsOneWidget);
@@ -148,9 +148,9 @@ void main() {
     testWidgets('disconnected: the ＋ is disabled', (tester) async {
       final harness = ChatHarness(session: 's1', connected: false);
       await pumpScreen(tester, harness);
-      await tester.tap(find.bySemanticsLabel('添加图片或文件'));
+      await tester.tap(find.bySemanticsLabel('Add image or file'));
       await pumpFrames(tester);
-      expect(find.text('相册'), findsNothing);
+      expect(find.text('Photos'), findsNothing);
     });
   });
 
@@ -177,7 +177,7 @@ void main() {
       expect(find.text('report.pdf'), findsOneWidget);
       expect(find.text('帮我看看'), findsOneWidget);
       // Images sit above the text, not inside the bubble.
-      final image = tester.getCenter(find.bySemanticsLabel('图片').first);
+      final image = tester.getCenter(find.bySemanticsLabel('Images').first);
       final text = tester.getCenter(find.text('帮我看看'));
       expect(image.dy, lessThan(text.dy));
     });

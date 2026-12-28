@@ -155,8 +155,8 @@ void main() {
           ],
           child: MaterialApp(
             theme: withTestFonts(buildLightTheme()),
-            locale: const Locale('zh', 'CN'),
-            supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+            locale: const Locale('en'),
+            supportedLocales: const [Locale('en')],
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: home,
           ),
@@ -190,13 +190,13 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tavern-chat-storybook')));
       await tester.pumpAndSettle();
       expect(find.byType(TavernStorybookPage), findsOneWidget);
-      expect(find.text('林晚的故事'), findsWidgets); // the title until one is typed
+      expect(find.text('A story with 林晚'), findsWidgets); // the title until one is typed
     });
 
     testWidgets('the whole story goes out as an EPUB or as text, under the title typed', (tester) async {
       await tester.runAsync(() => converse(2));
       await open(tester, TavernStorybookPage(chatId: chat, character: '林晚'));
-      expect(find.text('一共 5 句，隐藏的消息不放进去'), findsOneWidget);
+      expect(find.text('5 lines; hidden messages are left out.'), findsOneWidget);
 
       await tester.enterText(find.byKey(const ValueKey('tavern-book-title')), '雨夜');
       await tester.pump();
@@ -264,8 +264,8 @@ void main() {
         find.descendant(of: find.byKey(const ValueKey('tavern-book-excerpt')), matching: find.text('10 句')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('前面还有 3 句没放进图里，整段请导出电子书。'), findsOneWidget);
-      expect(find.text('…… 前面还有 3 句 ……'), findsOneWidget);
+      expect(find.text('3 earlier lines are left out of the image; export the e-book for all of it.'), findsOneWidget);
+      expect(find.text('… 3 lines before this …'), findsOneWidget);
       final card = tester.widget<TavernStoryCard>(find.byType(TavernStoryCard));
       expect(card.lines, hasLength(10));
       expect(card.lines.last.text, isNot(isEmpty));
@@ -275,7 +275,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.widget<TavernStoryCard>(find.byType(TavernStoryCard)).lines, hasLength(13));
-      expect(find.text('…… 前面还有 3 句 ……'), findsNothing);
+      expect(find.text('… 3 lines before this …'), findsNothing);
     });
   });
 }

@@ -14,7 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/easter_egg_state.dart';
-import '../../state/market_stats.dart';
 import '../../state/workshop_account_state.dart';
 import '../../state/workshop_auth_state.dart';
 import '../../state/workshop_submissions_state.dart';
@@ -25,7 +24,7 @@ import '../common/empty_view.dart';
 import '../common/fade_in.dart';
 import '../common/list_page_row.dart';
 import '../common/status_chip.dart';
-import '../plugins/engagement_widgets.dart' show formatCompactCount;
+import '../plugins/plugin_widgets.dart' show formatCompactCount;
 import '../plugins/plugin_detail_sheet.dart' show PluginStats;
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -105,8 +104,6 @@ class _WorkshopMineSliverState extends ConsumerState<WorkshopMineSliver> {
 
   ({int approvedCount, int totalDownloads, int totalLikes, String? topWorkTitle}) _computeCreatorStats(
     List<WorkshopSubmission> submissions,
-    MarketStatsSnapshot? snapshot,
-    MarketEngagementState engagement,
     String languageCode,
   ) {
     final approvedByIdentity = <String, WorkshopSubmission>{};
@@ -121,32 +118,8 @@ class _WorkshopMineSliverState extends ConsumerState<WorkshopMineSliver> {
     if (approvedByIdentity.isEmpty) {
       return (approvedCount: 0, totalDownloads: 0, totalLikes: 0, topWorkTitle: null);
     }
-    var totalDownloads = 0;
-    var totalLikes = 0;
-    String? topTitle;
-    var bestLikes = -1;
-    var bestDownloads = -1;
-    for (final sub in approvedByIdentity.values) {
-      final target = workshopStatsTarget(sub.metadata.kind, sub.metadata.id);
-      final effective = engagement.resolve(
-        target,
-        snapshot?.statsForTarget(target),
-        snapshotGeneratedAt: snapshot?.generatedAt,
-      );
-      totalDownloads += effective.downloads;
-      totalLikes += effective.likes;
-      if (effective.likes > bestLikes || (effective.likes == bestLikes && effective.downloads > bestDownloads)) {
-        bestLikes = effective.likes;
-        bestDownloads = effective.downloads;
-        topTitle = workshopTitleOf(sub.metadata, languageCode);
-      }
-    }
-    return (
-      approvedCount: approvedByIdentity.length,
-      totalDownloads: totalDownloads,
-      totalLikes: totalLikes,
-      topWorkTitle: topTitle,
-    );
+    final topTitle = workshopTitleOf(approvedByIdentity.values.first.metadata, languageCode);
+    return (approvedCount: approvedByIdentity.length, totalDownloads: 0, totalLikes: 0, topWorkTitle: topTitle);
   }
 
   /// Reads the first page if the account may. [onlyFirst]: not when this
@@ -238,12 +211,10 @@ class _WorkshopMineSliverState extends ConsumerState<WorkshopMineSliver> {
     // Nothing was ever sent in: the empty state carries 投稿 itself.
     final none = subs.hasLoaded && items.isEmpty && !filtered;
     final locale = Localizations.localeOf(context).languageCode;
-    final statsSnapshot = ref.watch(marketStatsProvider).value;
-    final engagement = ref.watch(marketEngagementProvider);
     final canComputeCreatorStats =
         subs.hasLoaded && (subs.status == null || subs.status == WorkshopSubmissionStatus.approved);
     final creatorStats = canComputeCreatorStats
-        ? _computeCreatorStats(items, statsSnapshot, engagement, locale)
+        ? _computeCreatorStats(items, locale)
         : (approvedCount: 0, totalDownloads: 0, totalLikes: 0, topWorkTitle: null);
     if (creatorStats.approvedCount > 0) {
       _syncCreatorProgress(
@@ -519,8 +490,6 @@ class _CreatorStatsCard extends StatelessWidget {
               const SizedBox(height: 10),
               PluginStats([
                 (formatCompactCount(approvedCount, locale: locale), l10n.workshopMineCreatorWorks),
-                (formatCompactCount(totalDownloads, locale: locale), l10n.workshopMineCreatorDownloads),
-                (formatCompactCount(totalLikes, locale: locale), l10n.workshopMineCreatorLikes),
               ]),
             ],
           ),

@@ -187,7 +187,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await DockHarness(state: _state(todos: todosRunning)).pump(tester);
       expect(tester.getSemantics(find.byType(TodoBar).first), isNot(isNull));
-      expect(find.bySemanticsLabel('待办 3/7，正在：跑测试'), findsOneWidget);
+      expect(find.bySemanticsLabel('To-do 3/7, 正在：跑测试'), findsOneWidget);
       semantics.dispose();
     });
   });
@@ -200,9 +200,9 @@ void main() {
           goal: goalOf(objective: '把登录迁到新接口\n然后补齐测试'),
         ),
       ).pump(tester);
-      expect(find.text('目标'), findsOneWidget);
+      expect(find.text('Goal'), findsOneWidget);
       expect(find.text('把登录迁到新接口'), findsOneWidget);
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Paused'), findsNothing);
       expect(tester.getRect(find.byType(GoalBar)).top, greaterThan(tester.getRect(find.byType(TodoBar)).bottom));
     });
 
@@ -211,7 +211,7 @@ void main() {
         state: _state(goal: goalOf(phase: GoalPhase.paused)),
       );
       await h.pump(tester);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
       expect(find.byIcon(AppIcons.paused), findsOneWidget);
       await h.emit(
         tester,
@@ -219,7 +219,7 @@ void main() {
           goal: goalOf(revision: 2, phase: GoalPhase.blocked, blocked: '需要你确认数据库'),
         ),
       );
-      expect(find.text('受阻'), findsOneWidget);
+      expect(find.text('Blocked'), findsOneWidget);
       expect(find.byIcon(AppIcons.error), findsOneWidget);
     });
 
@@ -234,13 +234,13 @@ void main() {
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
       expect(find.text('把登录迁到新接口，并补齐连点测试'), findsNWidgets(2));
-      expect(find.text('进行中 · 第 3 / 256 轮'), findsOneWidget);
-      expect(find.text('编辑目标'), findsOneWidget);
-      expect(find.text('恢复'), findsNothing);
-      await tester.tap(find.text('暂停'));
+      expect(find.text('working · Round 3 / 256'), findsOneWidget);
+      expect(find.text('Edit goal'), findsOneWidget);
+      expect(find.text('Reset'), findsNothing);
+      await tester.tap(find.text('Pause'));
       await tester.pumpAndSettle();
       expect(backend.calls, ['pause s1 goal-1@1']);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
     });
 
     testWidgets('a disarmed goal offers 恢复', (tester) async {
@@ -253,14 +253,14 @@ void main() {
         backend: backend,
       );
       await h.pump(tester);
-      expect(find.text('已暂停'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      expect(find.text('暂停'), findsNothing);
-      await tester.tap(find.text('恢复'));
+      expect(find.text('Pause'), findsNothing);
+      await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(backend.calls.last, 'resume s1 goal-1@1');
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Paused'), findsNothing);
     });
 
     testWidgets('编辑: several lines kept; empty or unchanged cannot be saved', (tester) async {
@@ -272,20 +272,20 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('编辑目标'));
+      await tester.tap(find.text('Edit goal'));
       await tester.pumpAndSettle();
       final field = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
-      FilledButton save() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, '保存'));
+      FilledButton save() => tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save'));
       expect(save().onPressed, isNull, reason: 'unchanged');
       await tester.enterText(field, '   ');
       await tester.pump();
       expect(save().onPressed, isNull, reason: 'empty');
       await tester.enterText(field, '只迁移登录\n不动注册');
       await tester.pump();
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(backend.calls, ['edit s1 goal-1@1 只迁移登录\n不动注册']);
-      expect(find.text('只迁移登录'), findsOneWidget, reason: 'first line on the bar');
+      expect(find.text('Signed in 只迁移'), findsOneWidget, reason: 'first line on the bar');
     });
 
     testWidgets('清除 asks first; confirming takes the bar away', (tester) async {
@@ -297,19 +297,19 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清除目标'));
+      await tester.tap(find.text('Clear goal'));
       await tester.pumpAndSettle();
-      expect(find.text('清除目标？'), findsOneWidget);
-      await tester.tap(find.text('取消'));
+      expect(find.text('Clear goal?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(backend.calls, isEmpty);
       expect(find.byType(GoalBar), findsOneWidget);
 
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('清除目标'));
+      await tester.tap(find.text('Clear goal'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, '清除'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Clear'));
       await tester.pumpAndSettle();
       expect(backend.calls, ['clear s1 goal-1@1']);
       expect(find.byType(GoalBar), findsNothing);
@@ -329,11 +329,11 @@ void main() {
       ).pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('暂停'));
+      await tester.tap(find.text('Pause'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('没能暂停：目标刚有变化，再试一次'), findsOneWidget);
-      expect(find.text('已暂停'), findsNothing);
+      expect(find.text('Paused'), findsNothing);
     });
 
     testWidgets('the sheet closes by itself when the goal goes away', (tester) async {
@@ -342,10 +342,10 @@ void main() {
       await h.pump(tester);
       await tester.tap(find.byType(GoalBar));
       await tester.pumpAndSettle();
-      expect(find.text('编辑目标'), findsOneWidget);
+      expect(find.text('Edit goal'), findsOneWidget);
       h.chat.emit(_state());
       await tester.pumpAndSettle();
-      expect(find.text('编辑目标'), findsNothing);
+      expect(find.text('Edit goal'), findsNothing);
     });
   });
 
@@ -370,7 +370,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('进度 3/5'), findsOneWidget);
+    expect(find.text('Progress 3/5'), findsOneWidget);
   });
 
   test('goalHeadline: the first non-empty line', () {

@@ -24,8 +24,8 @@ Future<void> _openTry(WidgetTester tester, String json) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernRegexPage(),
       ),
@@ -34,7 +34,7 @@ Future<void> _openTry(WidgetTester tester, String json) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(ValueKey('tavern-regex-$id')));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('试一下'));
+  await tester.tap(find.text('Try it'));
   await tester.pumpAndSettle();
   expect(find.byType(TavernRegexTestPage), findsOneWidget);
 }
@@ -64,10 +64,10 @@ void main() {
     await _openTry(tester, r'{"scriptName": "去星号", "findRegex": "/\\*([^*]+)\\*/g", "replaceString": "（$1）"}');
     expect(find.text(r'/\*([^*]+)\*/g'), findsOneWidget);
     await _try(tester, '*看了你一眼* 好啊。*笑*');
-    expect(find.text('替换后（2 处）'), findsOneWidget);
+    expect(find.text('After (2 replaced)'), findsOneWidget);
     expect(
       tester.widget<SelectableText>(find.byKey(const ValueKey('tavern-regex-test-output'))).data,
-      '（看了你一眼） 好啊。（笑）',
+      ' (看了你一眼） 好啊。（笑)',
     );
     await _leave(tester);
   });
@@ -83,6 +83,6 @@ void main() {
 
   testWidgets('a rule with macros says they are taken as written', (tester) async {
     await _openTry(tester, r'{"scriptName": "名字", "findRegex": "/{{char}}/g", "replaceString": "她"}');
-    expect(find.textContaining('不展开'), findsOneWidget);
+    expect(find.textContaining('Leave'), findsOneWidget);
   });
 }

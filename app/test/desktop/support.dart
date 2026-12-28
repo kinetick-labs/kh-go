@@ -40,7 +40,7 @@ final desktopNow = DateTime.fromMillisecondsSinceEpoch(hiveNow);
 Future<void> loadDesktopFonts() async {
   final family = AppType.desktopFamily(Platform.operatingSystem);
   if (family == null) return;
-  final folder = Platform.environment['DSH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
+  final folder = Platform.environment['KH_TEST_FONT_DIR'] ?? '/usr/share/fonts/noto-cjk';
   for (final weight in ['Light', 'Regular', 'Bold']) {
     await loadFontFromList(File('$folder/NotoSansCJK-$weight.ttc').readAsBytesSync(), fontFamily: family);
   }
@@ -320,11 +320,11 @@ List<Override> desktopOverrides({
 /// The home screen as the desktop app shows it.
 Widget desktopApp({
   Brightness brightness = Brightness.light,
-  Locale locale = AppLocale.zhCN,
+  Locale locale = AppLocale.en,
   required List<Override> overrides,
 }) {
   AppLocale.use(locale);
-  addTearDown(() => AppLocale.use(AppLocale.zhCN));
+  addTearDown(() => AppLocale.use(AppLocale.en));
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(

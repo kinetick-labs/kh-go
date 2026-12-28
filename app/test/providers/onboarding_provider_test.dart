@@ -39,26 +39,26 @@ void main() {
     await settle(tester);
 
     // The two quiet ways on share the row equally.
-    final other = tester.getRect(find.widgetWithText(TextButton, '其他模型渠道'));
-    final later = tester.getRect(find.widgetWithText(TextButton, '稍后设置'));
+    final other = tester.getRect(find.widgetWithText(TextButton, 'Other providers'));
+    final later = tester.getRect(find.widgetWithText(TextButton, 'Set up later'));
     expect(other.width, moreOrLessEquals(later.width, epsilon: 0.6));
     expect(other.center.dy, moreOrLessEquals(later.center.dy, epsilon: 0.6));
 
-    await tester.tap(find.text('其他模型渠道'));
+    await tester.tap(find.text('Other providers'));
     await settle(tester);
     expect(find.byType(ProviderFormPage), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(1), 'https://api.siliconflow.cn/v1');
     await tester.enterText(find.byType(TextField).at(2), 'sk-sf-1');
-    await tester.tap(find.text('手动添加'));
+    await tester.tap(find.text('Add manually'));
     await settle(tester);
     await tester.enterText(
       find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
       'deepseek-ai/DeepSeek-V3.2',
     );
-    await tester.tap(find.widgetWithText(FilledButton, '添加'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await settle(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await settle(tester);
 
     expect(backend.profiles.single.route, 'custom-siliconflow');

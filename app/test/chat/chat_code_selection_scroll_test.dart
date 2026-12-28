@@ -175,7 +175,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     await selectThenScroll(tester, 'sheet');
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));

@@ -257,9 +257,9 @@ void main() {
       expect(words('settings/rejected', r'invalid config:  - $.maxDepth expected number >= 0 but got -1'), '不能小于 0');
       expect(words('settings/rejected', r'- $.indexes[0] expect string to match regexp /x/'), '格式不对');
       expect(words('settings/rejected', 'Configuration for "x" is overridden by a home patch'), '由配置文件固定');
-      expect(words('settings/conflict', 'changed'), '刚在别处改过，已刷新');
+      expect(words('settings/conflict', 'changed'), 'Changed elsewhere. Refreshed.');
       expect(words('credential/rejected', 'env'), contains('启动环境'));
-      expect(words('gateway/method-not-found', 'no'), '当前引擎版本不支持');
+      expect(words('gateway/method-not-found', 'no'), 'Not supported by this engine version');
       expect(describeSettingsError(const DshClosedException('x')), '没能连上引擎');
     });
 
@@ -269,7 +269,7 @@ void main() {
       final items = inventoryItems(inventory, bundles);
       final loop = items.global.firstWhere((i) => i.entryId == 'include:agent-loop');
       expect(loop.title, isNot(contains('@deepseek-ai')));
-      expect(loop.source, 'KH Go 内置');
+      expect(loop.source, 'Built into KH Go');
       expect(loop.version, '0.2.1-rc.2');
       expect(loop.status, InventoryStatus.running);
       expect(loop.rowId, 'agent-loop');

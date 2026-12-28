@@ -587,7 +587,7 @@ void main() {
     testWidgets('英文界面：用英文标题和状态，也不溢出', (tester) async {
       useNarrowLargeText(tester);
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       final en = lookupL10n(AppLocale.en);
       final world = WorkshopPageWorld()
         ..client.readPage = (cursor, status) async =>

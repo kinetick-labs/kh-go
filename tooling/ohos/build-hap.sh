@@ -2,8 +2,8 @@
 # Builds the HarmonyOS HAP from app/ohos with oh-flutter.
 #
 #   FLUTTER_OHOS=/path/to/flutter-ohos/bin/flutter \
-#   DSH_OHOS_NATIVE_LIBS=/path/to/hap-libs/arm64-v8a DSH_NODE_HEADERS=/path/to/node-v24.22.1/src \
-#   DSH_OHOS_RUNTIME=/path/to/dsh-runtime-rawfile.zip \
+#   KH_OHOS_NATIVE_LIBS=/path/to/hap-libs/arm64-v8a DSH_NODE_HEADERS=/path/to/node-v24.22.1/src \
+#   KH_OHOS_RUNTIME=/path/to/dsh-runtime-rawfile.zip \
 #     tooling/ohos/build-hap.sh [--debug]
 #
 # The OHOS plugin overrides apply only for this run: pubspec_overrides.yaml and
@@ -49,9 +49,9 @@ signing_python() ( export "${SIGN_KEYS[@]}"; python3 -I -B "$DISTRIBUTION_HELPER
 if [[ "$SIGN" == 1 ]]; then
   signing_python check-signing
 fi
-NATIVE_LIBS="${DSH_OHOS_NATIVE_LIBS:?Set DSH_OHOS_NATIVE_LIBS to the arm64-v8a directory from build-hap-libs.py}"
+NATIVE_LIBS="${KH_OHOS_NATIVE_LIBS:?Set KH_OHOS_NATIVE_LIBS to the arm64-v8a directory from build-hap-libs.py}"
 : "${DSH_NODE_HEADERS:?Set DSH_NODE_HEADERS to the pinned Node source src directory}"
-RUNTIME="${DSH_OHOS_RUNTIME:?Set DSH_OHOS_RUNTIME to the zip from runtime/ohos/package/compose-runtime.py}"
+RUNTIME="${KH_OHOS_RUNTIME:?Set KH_OHOS_RUNTIME to the zip from runtime/ohos/package/compose-runtime.py}"
 RUNTIME="$(cd "$(dirname "$RUNTIME")" && pwd)/$(basename "$RUNTIME")"
 [[ -f "$RUNTIME" ]] || { printf 'Missing runtime zip: %s\n' "$RUNTIME" >&2; exit 1; }
 PREBUILT=(libnode.so libkh_flock.so libkh_require_builtin.so)

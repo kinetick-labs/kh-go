@@ -62,15 +62,15 @@ void main() {
   });
 
   testWidgets('rests in the plain label colour and masks only the label', (tester) async {
-    await tester.pumpWidget(testApp(const Scaffold(body: Center(child: ThinkingLabel('思考中', active: true)))));
-    final colors = Theme.of(tester.element(find.text('思考中'))).colorScheme;
-    expect(tester.widget<Text>(find.text('思考中')).style?.color, colors.onSurfaceVariant);
+    await tester.pumpWidget(testApp(const Scaffold(body: Center(child: ThinkingLabel('Thinking', active: true)))));
+    final colors = Theme.of(tester.element(find.text('Thinking'))).colorScheme;
+    expect(tester.widget<Text>(find.text('Thinking')).style?.color, colors.onSurfaceVariant);
 
     await _advance(tester, const Duration(milliseconds: 601));
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.widget<ShaderMask>(_maskOver('思考中')).blendMode, BlendMode.srcIn);
     final boundary = find.ancestor(of: find.byType(ShaderMask), matching: find.byType(RepaintBoundary)).first;
-    expect(tester.getSize(boundary), tester.getSize(find.text('思考中')));
+    expect(tester.getSize(boundary), tester.getSize(find.text('Thinking')));
   });
 
   testWidgets('animations off: still text, no timer, no mask, no boundary', (tester) async {

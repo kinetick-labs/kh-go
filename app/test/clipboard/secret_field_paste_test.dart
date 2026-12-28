@@ -30,7 +30,7 @@ void main() {
   }
 
   Future<void> tapPaste(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('粘贴'));
+    await tester.tap(find.byTooltip('Paste'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -57,7 +57,7 @@ void main() {
     final paste = FakePaste(tester, reply: {'status': 'busy'});
     await pump(tester, os: 'ohos');
     await tapPaste(tester);
-    const text = '粘贴弹窗还没关好，请先完成或取消再试';
+    const text = 'The paste prompt is still closing. Finish or cancel it, then retry.';
     expect(find.text(text), findsOneWidget);
     expect(field(tester), isEmpty);
     paste.reply = FakePaste.text('ab');

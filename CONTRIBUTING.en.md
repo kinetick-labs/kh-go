@@ -31,13 +31,13 @@ Follow [README.md](README.md) to prepare the toolchain and runtime. Ordinary app
 - Plugin SDK: use Node.js 22.19 or later. The SDK is used from `sdk/plugin-kit/` and is not published to npm.
 - HarmonyOS: the public OpenHarmony SDK (API 26) and JDK 17 compile the ArkTS on Linux; Actions builds the Dart code on macOS. See [app/ohos/README.md](app/ohos/README.md).
 
-The bundled runtime uses DSH `0.3.0-rc.2`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `DSH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
+The bundled runtime uses KH `0.2.3-alpha.6`, with Node.js `24.22.3` on Android. Runtime builds and CI select the lock from `KH_VERSION` in `runtime/build-runtime.sh`; `runtime/locks/dsh-0.2.1-rc.4/` and `runtime/locks/dsh-0.2.2-rc.1/` remain as baselines for compatibility tests against older hosts.
 
 ## Keep changes focused
 
 Use one PR for one independently reviewable problem. Explain the old behavior, its trigger and the resulting behavior. Keep unrelated renames, formatting and directory moves out of the change.
 
-- Maintain interface text in the existing Chinese and English structure. Prefer existing components and icons.
+- Maintain interface text in the existing English template structure. Prefer existing components and icons.
 - Add tests that cover behavior changes. For text or layout-only changes, provide relevant checks or screenshots.
 - When changing a client, bridge or plugin protocol, check compatibility and the callers on the other side.
 - Edit generator inputs, then regenerate their outputs.
@@ -76,7 +76,7 @@ On a PR the Flutter tests run as bundles, one per directory (`app/tool/bundle_te
 
 The SDK type check requires its TypeScript development dependency. That test is skipped when TypeScript is not installed. Review the output and distinguish a skip from a pass. See [SDK maintenance](sdk/plugin-kit/README.en.md) for generator and synchronization steps.
 
-**Interface text:** edit the Chinese and English ARB files in `app/lib/l10n/parts/`, then generate and check:
+**Interface text:** edit the English source ARB files (and any other enabled locale fragments) in `app/lib/l10n/parts/`, then generate and check:
 
 ```bash
 python3 app/tool/l10n_merge.py
@@ -112,7 +112,7 @@ bash tooling/ohos/run-gates.sh --config ../gate-inputs.json --out ../gate-run-00
 
 For APK validation, use the build entry point in the README. For changes to Android processes, PRoot, direct startup, phone control or update installation, record the ABI, Android version, startup mode and device used. Desktop test results do not establish device behavior.
 
-Online checks, deployments and publishing scripts under `infra/` are not part of routine contribution checks. When changing a companion service, confirm that tests target your own local environment; do not run examples with production credentials.
+Online checks, deployments and publishing scripts under `services/` and `infra/` are not part of routine contribution checks. When changing a hosted service, confirm that tests target your own local environment; do not run examples with production credentials.
 
 ## Open a PR
 

@@ -41,13 +41,13 @@ void main() {
   testWidgets('a live field takes effect at once: no bar', (tester) async {
     final api = sampleConfigApi();
     await _open(tester, 'speech-to-text-sensevoice', api);
-    await tester.tap(find.text('识别语言'));
+    await tester.tap(find.text('Recognition language'));
     await settle(tester);
     await tester.tap(find.text('ja').last);
     await settle(tester);
     expect(api.entries['speech-to-text-sensevoice']!.user, {'language': 'ja'});
     expect(find.byKey(_status), findsNothing);
-    expect(find.text('未保存'), findsNothing);
+    expect(find.text('Not saved'), findsNothing);
   });
 
   testWidgets('a reload field waits for 保存, then reloads with progress', (tester) async {
@@ -55,13 +55,13 @@ void main() {
     await _open(tester, 'speech-to-text-sensevoice', api);
     await tester.tap(find.text('自动加标点'));
     await settle(tester);
-    expect(find.text('未保存'), findsOneWidget);
-    expect(_statusText(tester), '1 项更改 · 保存后重新载入插件');
+    expect(find.text('Not saved'), findsOneWidget);
+    expect(_statusText(tester), '1 change · Saving reloads the plugin');
     expect(api.calls.where((c) => c.$1 == 'apply'), isEmpty);
 
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), '正在保存…');
+    expect(_statusText(tester), 'Saving…');
     expect(tester.widget<FilledButton>(find.byKey(_primary)).onPressed, isNull);
     final first = api.gate!;
     api.gate = Completer<void>();
@@ -72,7 +72,7 @@ void main() {
     await settle(tester);
     expect(_statusText(tester), '已生效');
     expect(api.entries['speech-to-text-sensevoice']!.user, {'punctuation': false});
-    expect(find.text('未保存'), findsNothing);
+    expect(find.text('Not saved'), findsNothing);
 
     await tester.pump(PluginConfigController.doneFor);
     await settle(tester);
@@ -86,10 +86,10 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), '没能生效 · 已恢复原设置');
-    expect(find.descendant(of: find.byKey(_primary), matching: find.text('重试')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(_secondary), matching: find.text('放弃')), findsOneWidget);
-    expect(find.text('未保存'), findsOneWidget, reason: 'the edit is still there');
+    expect(_statusText(tester), 'Didn\'t take effect · Previous settings restored');
+    expect(find.descendant(of: find.byKey(_primary), matching: find.text('Retry')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(_secondary), matching: find.text('Discard')), findsOneWidget);
+    expect(find.text('Not saved'), findsOneWidget, reason: 'the edit is still there');
     await tester.tap(find.byKey(_primary));
     await settle(tester);
     expect(_statusText(tester), '已生效');
@@ -105,13 +105,13 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(_primary));
     await settle(tester);
-    expect(_statusText(tester), '没能生效，原设置也没能恢复');
-    expect(find.text('插件没有启动'), findsOneWidget);
+    expect(_statusText(tester), 'Didn\'t take effect, and the previous settings couldn\'t be restored');
+    expect(find.text('The plugin didn\'t start'), findsOneWidget);
     await tester.tap(find.byKey(_secondary));
     await settle(tester);
     expect(api.entries['speech-to-text-sensevoice']!.user, isEmpty);
     expect(api.entries['speech-to-text-sensevoice']!.failed, isFalse);
-    expect(find.text('插件没有启动'), findsNothing);
+    expect(find.text('The plugin didn\'t start'), findsNothing);
   });
 
   testWidgets('放弃 drops held edits and puts the values back', (tester) async {
@@ -130,13 +130,13 @@ void main() {
     final api = sampleConfigApi();
     api.entries['weather']!.secrets['apiKey'] = 'k-123';
     await _open(tester, 'weather', api);
-    expect(find.text('已设置'), findsOneWidget);
+    expect(find.text('Set'), findsOneWidget);
     expect(find.textContaining('k-123'), findsNothing);
     api.entries['weather']!.secrets.clear();
     await _container(tester).read(pluginConfigProvider.notifier).refresh();
     await settle(tester);
-    expect(find.text('已设置'), findsNothing);
-    expect(find.text('未设置'), findsWidgets);
+    expect(find.text('Set'), findsNothing);
+    expect(find.text('Not set'), findsWidgets);
   });
 
   testWidgets('a plugin with its own web page keeps the way there, and its native fields', (tester) async {
@@ -151,8 +151,8 @@ void main() {
       ],
     );
     expect(find.text('城市'), findsOneWidget);
-    expect(find.text('单位'), findsOneWidget);
-    final web = find.text('在网页版设置');
+    expect(find.text('Unit'), findsOneWidget);
+    final web = find.text('Set up on the web');
     expect(web, findsOneWidget);
     expect(tester.getTopLeft(web).dy, lessThan(tester.getTopLeft(find.text('城市')).dy), reason: 'its page comes first');
     await tester.tap(web);
@@ -167,13 +167,13 @@ void main() {
       ..unavailable['clock'] = ('inactive', 'not-active');
     await _open(tester, 'translator', api);
     expect(api.calls, contains(('read', 'translator')));
-    expect(find.text('翻译服务'), findsOneWidget);
+    expect(find.text('Translation service'), findsOneWidget);
 
     await _open(tester, 'nested', api);
-    expect(find.text('暂不支持在这里设置'), findsOneWidget);
+    expect(find.text('Can\'t be set here yet'), findsOneWidget);
     expect(api.calls, isNot(contains(('read', 'nested'))), reason: 'not asked for a form it cannot give');
     await _open(tester, 'clock', api);
-    expect(find.text('插件没有在运行'), findsOneWidget);
+    expect(find.text('Plugin isn’t running'), findsOneWidget);
   });
 
   testWidgets('DSH\'s own entry, listed and configurable on the Host: not drawn, not read', (tester) async {
@@ -185,7 +185,7 @@ void main() {
       ),
     ], lazy: true);
     await _open(tester, 'webserver', api);
-    expect(find.text('暂不支持在这里设置'), findsOneWidget);
+    expect(find.text('Can\'t be set here yet'), findsOneWidget);
     expect(find.text('127.0.0.1'), findsNothing);
     expect(api.calls, isNot(contains(('read', 'webserver'))));
   });
@@ -193,52 +193,52 @@ void main() {
   testWidgets('the plugin list can\'t be read: no form, said so, and 重试 brings it back (CR-a17797b)', (tester) async {
     final host = FakeSettingsHost()..bundles = configBundles();
     await pumpConfigPage(tester, const PluginConfigPage(ns: 'translator'), sampleConfigApi(), host: host, height: 1400);
-    expect(find.text('翻译服务'), findsOneWidget);
+    expect(find.text('Translation service'), findsOneWidget);
     host.failListBundles = true;
     final c = ProviderScope.containerOf(tester.element(find.byType(PluginConfigPage)));
     await tester.runAsync(() => c.read(installedPluginsProvider.notifier).refresh().catchError((Object _) {}));
     await flush(tester);
-    expect(find.text('插件清单读取失败，稍后重试'), findsOneWidget);
-    expect(find.text('翻译服务'), findsNothing, reason: 'the list on screen is not the Host\'s answer any more');
+    expect(find.text('Couldn\'t read the plugin list. Try again later.'), findsOneWidget);
+    expect(find.text('Translation service'), findsNothing, reason: 'the list on screen is not the Host\'s answer any more');
     host.failListBundles = false;
-    await tester.tap(find.text('重试'));
+    await tester.tap(find.text('Retry'));
     await flush(tester);
-    expect(find.text('翻译服务'), findsOneWidget);
+    expect(find.text('Translation service'), findsOneWidget);
   });
 
   testWidgets('设置 › 引擎参数 offers to read the plugin list again when it failed', (tester) async {
     final host = FakeSettingsHost()..bundles = configBundles();
     await pumpConfigPage(tester, const EngineSettingsHubPage(), sampleConfigApi(), host: host, height: 1400);
-    expect(find.text('翻译'), findsOneWidget);
+    expect(find.text('Translate'), findsOneWidget);
     host.failListBundles = true;
     final c = ProviderScope.containerOf(tester.element(find.byType(EngineSettingsHubPage)));
     await tester.runAsync(() => c.read(installedPluginsProvider.notifier).refresh().catchError((Object _) {}));
     await flush(tester);
-    expect(find.text('插件清单读取失败，稍后重试'), findsOneWidget);
-    expect(find.text('翻译'), findsNothing);
+    expect(find.text('Couldn\'t read the plugin list. Try again later.'), findsOneWidget);
+    expect(find.text('Translate'), findsNothing);
     host.failListBundles = false;
-    await tester.tap(find.text('插件清单读取失败，稍后重试'));
+    await tester.tap(find.text('Couldn\'t read the plugin list. Try again later.'));
     await flush(tester);
-    expect(find.text('翻译'), findsOneWidget);
+    expect(find.text('Translate'), findsOneWidget);
   });
 
   testWidgets('a plugin without a web page has no such row', (tester) async {
     await _open(tester, 'translator', sampleConfigApi());
-    expect(find.text('在网页版设置'), findsNothing);
+    expect(find.text('Set up on the web'), findsNothing);
   });
 
   testWidgets('search finds folded fields; nothing found says so', (tester) async {
     await _open(tester, 'speech-to-text-sensevoice', sampleConfigApi());
     expect(find.text('识别超时'), findsNothing, reason: 'folded under 高级');
-    expect(find.text('高级'), findsOneWidget);
+    expect(find.text('Advanced'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'timeout');
     await settle(tester);
     expect(find.text('识别超时'), findsOneWidget);
-    expect(find.text('识别语言'), findsNothing);
-    expect(find.text('高级'), findsNothing);
+    expect(find.text('Recognition language'), findsNothing);
+    expect(find.text('Advanced'), findsNothing);
     await tester.enterText(find.byType(TextField), 'zzz');
     await settle(tester);
-    expect(find.text('没有匹配的设置'), findsOneWidget);
+    expect(find.text('No matching settings'), findsOneWidget);
   });
 
   testWidgets('a short form has no search', (tester) async {
@@ -250,13 +250,13 @@ void main() {
     final api = sampleConfigApi();
     api.entries['translator']!.user = {'provider': 'google'};
     await _open(tester, 'translator', api);
-    await tester.tap(find.text('全部恢复默认'));
+    await tester.tap(find.text('Reset all to defaults'));
     await settle(tester);
-    expect(find.text('全部恢复默认？'), findsOneWidget);
-    await tester.tap(find.text('恢复'));
+    expect(find.text('Reset all to defaults?'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
     await settle(tester);
     expect(api.entries['translator']!.user, isEmpty);
-    expect(find.text('全部恢复默认'), findsNothing);
+    expect(find.text('Reset all to defaults'), findsNothing);
   });
 
   testWidgets('leaving with held edits asks; 放弃 drops them', (tester) async {
@@ -280,10 +280,10 @@ void main() {
     await tester.tap(find.text('自动加标点'));
     await settle(tester);
     final container = _container(tester);
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await settle(tester);
-    expect(find.text('放弃修改？'), findsOneWidget);
-    await tester.tap(find.text('放弃').last);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard').last);
     await settle(tester);
     expect(find.byType(PluginConfigPage), findsNothing);
     expect(container.read(pluginConfigProvider).value!.hasDraft('speech-to-text-sensevoice'), isFalse);
@@ -307,8 +307,8 @@ void main() {
 
     testWidgets('an official plugin: 设置 opens its page', (tester) async {
       await openSheet(tester, sampleConfigApi(), 0);
-      expect(find.text('设置'), findsOneWidget);
-      await tester.tap(find.text('设置'));
+      expect(find.text('Settings'), findsOneWidget);
+      await tester.tap(find.text('Settings'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
       expect(find.text('模型精度'), findsOneWidget, reason: 'a field DSH 0.2.1 never served');
@@ -316,7 +316,7 @@ void main() {
 
     testWidgets('a market plugin: its native page, not only the web', (tester) async {
       await openSheet(tester, sampleConfigApi(), 2);
-      await tester.tap(find.text('设置'));
+      await tester.tap(find.text('Settings'));
       await flush(tester);
       expect(find.text('城市'), findsOneWidget);
     });
@@ -324,14 +324,14 @@ void main() {
     testWidgets('a plugin with nothing to set: no entry', (tester) async {
       await openSheet(tester, sampleConfigApi(), 3);
       expect(find.text('时钟'), findsWidgets);
-      expect(find.text('设置'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
     });
 
     testWidgets('设置 › 引擎参数 › 插件 lists every plugin with settings', (tester) async {
       final api = sampleConfigApi();
       await pumpConfigPage(tester, const EngineSettingsHubPage(), api, height: 1200);
       expect(find.text('本机语音识别'), findsOneWidget);
-      expect(find.text('翻译'), findsOneWidget);
+      expect(find.text('Translate'), findsOneWidget);
       expect(find.text('天气'), findsOneWidget);
       await tester.tap(find.text('天气'));
       await flush(tester);
@@ -341,7 +341,7 @@ void main() {
 
     testWidgets('English: the page and its bar', (tester) async {
       AppLocale.use(AppLocale.en);
-      addTearDown(() => AppLocale.use(AppLocale.zhCN));
+      addTearDown(() => AppLocale.use(AppLocale.en));
       await _open(tester, 'speech-to-text-sensevoice', sampleConfigApi());
       expect(find.text('On-device recognition'), findsWidgets);
       expect(find.text('Model precision'), findsOneWidget);

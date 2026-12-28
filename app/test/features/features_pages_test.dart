@@ -213,7 +213,7 @@ void main() {
   setUpAll(loadTestFonts);
 
   group('自动化任务 on HarmonyOS', () {
-    final note = lookupL10n(AppLocale.zhCN).harmonySchedulesLocal;
+    final note = lookupL10n(AppLocale.en).harmonySchedulesLocal;
 
     Future<void> schedules(WidgetTester tester, {required String os, HostRef host = HostRef.local}) => _pump(
       tester,
@@ -250,50 +250,50 @@ void main() {
         overrides: [..._fixed(), dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target))],
       );
       // The overview card names the conversation the tiles act on.
-      expect(find.text('当前打开的对话'), findsOneWidget);
+      expect(find.text('Currently open chat'), findsOneWidget);
       expect(find.text('修复登录按钮重复提交'), findsOneWidget);
 
       // Native terminal keeps its conversation; no redundant web fallback.
-      await _reveal(tester, find.text('终端'));
-      final terminal = find.ancestor(of: find.text('终端'), matching: find.byType(FeatureTileFor));
+      await _reveal(tester, find.text('Terminal'));
+      final terminal = find.ancestor(of: find.text('Terminal'), matching: find.byType(FeatureTileFor));
       final terminalPage = tester.widget<FeatureTileFor>(terminal).item.native!('s1');
       expect(terminalPage, isA<TerminalPage>());
       expect((terminalPage as TerminalPage).sessionId, 's1');
-      expect(find.descendant(of: terminal, matching: find.byTooltip('在网页版打开')), findsNothing);
+      expect(find.descendant(of: terminal, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
 
       // The row opens the native automation page, without a web fallback.
-      await _reveal(tester, find.text('自动化任务'));
-      await tester.tap(find.text('自动化任务'));
+      await _reveal(tester, find.text('Automations'));
+      await tester.tap(find.text('Automations'));
       await tester.pumpAndSettle();
       expect(find.byType(SchedulesPage), findsOneWidget);
-      await tester.tap(find.byTooltip('返回'));
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      final row = find.ancestor(of: find.text('自动化任务'), matching: find.byType(FeatureTileFor));
-      expect(find.descendant(of: row, matching: find.byTooltip('在网页版打开')), findsNothing);
+      final row = find.ancestor(of: find.text('Automations'), matching: find.byType(FeatureTileFor));
+      expect(find.descendant(of: row, matching: find.byTooltip('Open in KH Go Web')), findsNothing);
       expect(tester.widget<FeatureTileFor>(row).item.native!('s1'), isA<SchedulesPage>());
       expect(opened, isEmpty);
 
       // Settings shortcuts open the same pages as 设置.
-      await _reveal(tester, find.text('远程主机'));
-      final remote = find.ancestor(of: find.text('远程主机'), matching: find.byType(FeatureTileFor));
+      await _reveal(tester, find.text('Remote host'));
+      final remote = find.ancestor(of: find.text('Remote host'), matching: find.byType(FeatureTileFor));
       expect(tester.widget<FeatureTileFor>(remote).item.native!(null), isA<RemoteScreen>());
-      expect(find.text('Agent 循环'), findsNothing, reason: 'settings live in 设置');
+      expect(find.text('Agent loop'), findsNothing, reason: 'settings live in 设置');
       expect(opened, isEmpty);
 
       // Web-only: 网页版 itself.
-      await _reveal(tester, find.text('网页版'));
-      await tester.tap(find.text('网页版'));
+      await _reveal(tester, find.text('Web'));
+      await tester.tap(find.text('Web'));
       await pumpFrames(tester);
       expect(opened.last, const DshWebTarget());
     });
 
     testWidgets('settings shortcuts last, then all-settings spanning the grid', (tester) async {
       await _pump(tester, const AllFeaturesPage());
-      await _reveal(tester, find.text('全部设置'));
+      await _reveal(tester, find.text('All settings'));
       Rect card(String title) =>
           tester.getRect(find.ancestor(of: find.text(title), matching: find.byType(FeatureTileFor)).first);
-      final all = tester.getRect(find.ancestor(of: find.text('全部设置'), matching: find.byType(GlassSurface)).first);
-      expect(all.left, card('模型').left);
+      final all = tester.getRect(find.ancestor(of: find.text('All settings'), matching: find.byType(GlassSurface)).first);
+      expect(all.left, card('Model').left);
       expect(all.right, card('权限').right);
       expect(all.left, card('手机操控').left);
       expect(all.right, card('远程主机').right);
@@ -303,7 +303,7 @@ void main() {
       expect(width - all.right, 16);
 
       // Search over the settings hub: back lands on the hub.
-      await tester.tap(find.text('全部设置'));
+      await tester.tap(find.text('All settings'));
       await pumpFrames(tester, 6);
       expect(find.byType(SettingsSearchPage), findsOneWidget);
       expect(find.byType(SettingsScreen, skipOffstage: false), findsOneWidget);
@@ -327,14 +327,14 @@ void main() {
           overrides: _fixed(),
         ),
       );
-      await tester.tap(find.text('聊天'));
+      await tester.tap(find.text('Chat'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsOneWidget);
-      await _reveal(tester, find.text('引用文件和对话'));
-      await tester.tap(find.text('引用文件和对话'));
+      await _reveal(tester, find.text('Reference files and chats'));
+      await tester.tap(find.text('Reference files and chats'));
       await tester.pumpAndSettle();
       expect(find.byType(AllFeaturesPage), findsNothing);
-      expect(find.text('聊天'), findsOneWidget);
+      expect(find.text('Chat'), findsOneWidget);
     });
 
     testWidgets('conversation items are disabled without a conversation', (tester) async {
@@ -347,8 +347,8 @@ void main() {
           dshWebOpenerProvider.overrideWithValue((context, ref, target) => opened.add(target)),
         ],
       );
-      expect(find.text('还没打开对话'), findsOneWidget);
-      expect(find.text('先打开一个对话'), findsWidgets);
+      expect(find.text('No chat open'), findsOneWidget);
+      expect(find.text('Open a chat first'), findsWidgets);
       Future<void> tapItem(String title) async {
         await tester.ensureVisible(find.text(title));
         await pumpFrames(tester);
@@ -361,8 +361,8 @@ void main() {
       expect(find.byType(JobsPage), findsNothing);
       expect(opened, isEmpty);
       // Not bound to a conversation: still opens (the web home here).
-      await _reveal(tester, find.text('网页版'));
-      await tester.tap(find.text('网页版'));
+      await _reveal(tester, find.text('Web'));
+      await tester.tap(find.text('Web'));
       await pumpFrames(tester);
       expect(opened.single, const DshWebTarget());
     });
@@ -420,34 +420,34 @@ void main() {
 
       expect(find.text('日报提醒'), findsOneWidget);
       expect(find.text('看发布结果'), findsOneWidget);
-      await tester.tap(find.text('已结束 1'));
+      await tester.tap(find.text('Ended 1'));
       await pumpFrames(tester);
       expect(find.text('日报提醒'), findsNothing);
-      await tester.tap(find.text('全部 2'));
+      await tester.tap(find.text('All 2'));
       await pumpFrames(tester);
 
       await tester.tap(find.text('日报提醒'));
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleDetailPage), findsOneWidget);
-      expect(find.text('每天 09:00'), findsOneWidget);
+      expect(find.text('Every day 09:00'), findsOneWidget);
       expect(find.text('修复登录按钮重复提交'), findsOneWidget, reason: 'related conversation by title');
 
-      await _reveal(tester, find.text('删除任务'));
-      await tester.tap(find.text('删除任务'));
+      await _reveal(tester, find.text('Delete automation'));
+      await tester.tap(find.text('Delete automation'));
       await tester.pumpAndSettle();
-      final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '删除'));
+      final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Delete'));
       expect(
         delete.style?.foregroundColor?.resolve({}),
         DshColors.of(tester.element(find.byType(AlertDialog))).onDanger,
       );
       expect(find.text('sch-1'), findsNothing);
-      await tester.tap(find.widgetWithText(FilledButton, '删除'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('schedule/delete').single, {
         'request': {'sessionId': 's1', 'id': 'sch-1'},
       });
       expect(find.byType(ScheduleDetailPage), findsNothing);
-      expect(find.text('任务已删除'), findsOneWidget);
+      expect(find.text('Automation deleted'), findsOneWidget);
     });
 
     testWidgets('立即运行 uses schedule/run for a target-based task, never a second prompt', (tester) async {
@@ -472,8 +472,8 @@ void main() {
           deviceTimeZoneProvider.overrideWith((ref) async => 'Asia/Shanghai'),
         ],
       );
-      await _reveal(tester, find.text('立即运行'));
-      await tester.tap(find.text('立即运行'));
+      await _reveal(tester, find.text('Run now'));
+      await tester.tap(find.text('Run now'));
       await pumpFrames(tester);
       expect(carrier.argsOf('schedule/run').single, {
         'request': {'id': 'target'},
@@ -519,9 +519,9 @@ void main() {
       };
       await _pump(tester, const PermissionPage(sessionId: 's1'), overrides: live());
 
-      expect(find.text('当前对话'), findsOneWidget);
+      expect(find.text('Current chat'), findsOneWidget);
       // First group: current conversation.
-      await tester.tap(find.text('工作区内修改').first);
+      await tester.tap(find.text('Workspace write').first);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('commands/execute').single, {
         'agentId': 's1',
@@ -530,15 +530,15 @@ void main() {
       });
 
       // Full access asks first.
-      await tester.tap(find.text('完全权限').last);
+      await tester.tap(find.text('Full access').last);
       await tester.pumpAndSettle();
-      expect(find.text('开启完全权限？'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, '开启完全权限'), findsOneWidget);
+      expect(find.text('Turn on Full access?'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Turn on Full access'), findsOneWidget);
       await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate'), isEmpty);
 
-      await tester.tap(find.text('仅可查看').last);
+      await tester.tap(find.text('Read only').last);
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/mutate').single, {
         'ns': 'permission',
@@ -572,11 +572,11 @@ void main() {
         'revision': 2,
       };
       await _pump(tester, const AgentPresetsPage(), overrides: live());
-      expect(find.text('标准模式'), findsOneWidget);
-      expect(find.text('新对话默认'), findsOneWidget);
-      await tester.tap(find.text('PTC 模式'));
+      expect(find.text('Standard mode'), findsOneWidget);
+      expect(find.text('Default for new chats'), findsOneWidget);
+      await tester.tap(find.text('PTC mode'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('设为新对话默认'));
+      await tester.tap(find.text('Use for new chats'));
       await tester.pumpAndSettle();
       expect(carrier.argsOf('settings/update').single, {
         'ns': 'agent-preset-registry',
@@ -593,16 +593,16 @@ void main() {
           JobsPage(sessionId: 's1', now: _now),
           overrides: [...live(), jobsProvider.overrideWith((ref, id) => Stream.value(_jobs))],
         );
-        expect(find.text('进行中'), findsOneWidget);
-        expect(find.text('已结束 · 2'), findsOneWidget);
+        expect(find.text('working'), findsOneWidget);
+        expect(find.text('Ended · 2'), findsOneWidget);
         await tester.tap(find.text('npm run dev -- --host 0.0.0.0'));
         await tester.pumpAndSettle();
         expect(find.byType(JobOutputPage), findsOneWidget);
-        await tester.tap(find.byTooltip('停止'));
+        await tester.tap(find.byTooltip('Stop'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, '停止'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Stop'));
         await tester.pumpAndSettle();
-        expect(find.text('任务已经结束了'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
+        expect(find.text('This job has already ended'), outcome == 'already-finished' ? findsOneWidget : findsNothing);
         expect(carrier.argsOf('job/kill').single, {
           'request': {'sessionId': 's1', 'jobId': 'job-1'},
         });

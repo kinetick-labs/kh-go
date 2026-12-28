@@ -255,14 +255,14 @@ void main() {
       expect(find.textContaining(_sk), findsNothing);
       final masked = tester.getSize(find.byType(SecretText));
 
-      await tester.tap(find.bySemanticsLabel('显示密钥'));
+      await tester.tap(find.bySemanticsLabel('Show key'));
       await tester.pump();
       expect(find.bySemanticsLabel(_sk), findsOneWidget);
-      expect(find.bySemanticsLabel('隐藏密钥'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hide key'), findsOneWidget);
       // Monospace, same length: showing it moves nothing around it.
       expect(tester.getSize(find.byType(SecretText)), masked);
 
-      await tester.tap(find.bySemanticsLabel('隐藏密钥'));
+      await tester.tap(find.bySemanticsLabel('Hide key'));
       await tester.pump();
       expect(find.bySemanticsLabel(display), findsOneWidget);
     });
@@ -279,23 +279,23 @@ void main() {
       // On the plain words before the key: the key itself is a masked run.
       await tester.longPressAt(tester.getTopLeft(find.byType(SecretText)) + const Offset(8, 10));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, '更多'));
+      await tester.tap(find.widgetWithText(TextSelectionToolbarTextButton, 'More'));
       await tester.pumpAndSettle();
       expect(find.text(maskSecrets(text, mark: '•')), findsOneWidget);
-      await tester.tap(find.text('复制'));
+      await tester.tap(find.text('Copy'));
       await tester.pumpAndSettle();
       expect(copied, text);
     });
 
     testWidgets('an optimistic bubble masks without the eye', (tester) async {
-      await pump(tester, UserBubble(text: text, pendingLabel: '排队中'));
+      await pump(tester, UserBubble(text: text, pendingLabel: 'Queued'));
       expect(find.bySemanticsLabel(display), findsOneWidget);
-      expect(find.bySemanticsLabel('显示密钥'), findsNothing);
+      expect(find.bySemanticsLabel('Show key'), findsNothing);
     });
 
     testWidgets('every mount, and every other value, starts masked', (tester) async {
       await pump(tester, UserBubble(text: text));
-      await tester.tap(find.bySemanticsLabel('显示密钥'));
+      await tester.tap(find.bySemanticsLabel('Show key'));
       await tester.pump();
       expect(find.bySemanticsLabel(_sk), findsOneWidget);
 
@@ -344,7 +344,7 @@ void main() {
     testWidgets('text without credentials is a plain Text', (tester) async {
       await pump(tester, const UserBubble(text: '帮我看看这个报错'));
       expect(find.text('帮我看看这个报错'), findsOneWidget);
-      expect(find.bySemanticsLabel('显示密钥'), findsNothing);
+      expect(find.bySemanticsLabel('Show key'), findsNothing);
     });
   });
 }

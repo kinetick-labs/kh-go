@@ -82,7 +82,7 @@ void main() {
     test('labels read well in the chat header', () {
       expect(hostLabel(HostKind.local, null), '本机');
       expect(hostLabel(HostKind.ssh, '电脑'), '电脑 · SSH');
-      expect(hostLabel(HostKind.relay, '家里的 Mac'), '家里的 Mac · 远程');
+      expect(hostLabel(HostKind.relay, ' Mac in 家'), '家里的 Mac · Remote');
       expect(hostLabel(HostKind.ssh, '一个名字特别特别特别特别长的服务器'), endsWith('… · SSH'));
     });
   });
@@ -94,7 +94,7 @@ void main() {
       final min = SshHostConfig.fromJson({'id': 'ssh-x', 'host': 'h', 'user': 'u', 'port': 99999})!;
       expect(min.port, 22);
       expect(min.name, 'h');
-      expect(min.launchCommand, 'dsh web');
+      expect(min.launchCommand, 'kh web');
       expect(min.auth, SshAuthMethod.password);
       expect(min.dshMode, SshDshMode.managed);
       expect(min.compression, isTrue);
@@ -493,8 +493,8 @@ void main() {
   });
 
   test('status summaries', () {
-    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('第 3 次'));
-    expect(HostLinkStatus.idle.summary, '未连接');
+    expect(const HostLinkStatus(HostLinkPhase.reconnecting, attempt: 3).summary, contains('Attempt 3'));
+    expect(HostLinkStatus.idle.summary, 'Not connected');
     expect(const HostLinkStatus(HostLinkPhase.connecting).withStep(HostLinkStep.tunnel).completed, {
       HostLinkStep.connect,
       HostLinkStep.verifyHostKey,

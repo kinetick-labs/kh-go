@@ -28,7 +28,7 @@ Future<void> _fillCustom(WidgetTester tester, List<QuestionAnswer> answers) asyn
       ),
     ),
   );
-  await tester.tap(find.text('其他回答'));
+  await tester.tap(find.text('Other answer'));
   await pumpFrames(tester);
   await tester.enterText(find.byType(TextField), '  保留旧数据  ');
   await tester.pump();
@@ -66,7 +66,7 @@ void main() {
     );
     await tester.pumpWidget(page());
     await tester.tap(find.text('PostgreSQL'));
-    await tester.tap(find.text('其他回答'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester, 4);
     await tester.enterText(find.byType(TextField), '补充说明');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpWidget(page());
     await tester.pump();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '补充说明');
-    await tester.tap(find.text('提交'));
+    await tester.tap(find.text('Submit'));
     await tester.pump();
     expect(answers!.single.selected, ['PostgreSQL']);
     expect(answers!.single.custom, '补充说明');
@@ -93,7 +93,7 @@ void main() {
       await pumpFrames(tester);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '  保留旧数据  ');
     }
-    await tester.tap(find.text('提交'));
+    await tester.tap(find.text('Submit'));
     await tester.pump();
     expect(answers.single.selected, ['SQLite']);
     expect(answers.single.custom, '保留旧数据');
@@ -102,9 +102,9 @@ void main() {
   testWidgets('a manually collapsed draft neither enables submit nor accompanies a choice', (tester) async {
     final answers = <QuestionAnswer>[];
     await _fillCustom(tester, answers);
-    final submit = find.widgetWithText(FilledButton, '提交');
+    final submit = find.widgetWithText(FilledButton, 'Submit');
     expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
-    await tester.tap(find.text('其他回答'));
+    await tester.tap(find.text('Other answer'));
     await pumpFrames(tester);
     expect(tester.widget<FilledButton>(submit).onPressed, isNull);
     await tester.tap(find.text('SQLite'));

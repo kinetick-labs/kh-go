@@ -152,8 +152,8 @@ void main() {
       // The phone is the screen's own shape.
       expect(a.width / a.height, moreOrLessEquals(390 / 844, epsilon: 0.002));
       // Names centred under their phones.
-      expect(tester.getCenter(find.text('默认')).dx, moreOrLessEquals(a.center.dx, epsilon: 0.01));
-      expect(tester.getCenter(find.text('自定义')).dx, moreOrLessEquals(b.center.dx, epsilon: 0.01));
+      expect(tester.getCenter(find.text('Default')).dx, moreOrLessEquals(a.center.dx, epsilon: 0.01));
+      expect(tester.getCenter(find.text('Custom')).dx, moreOrLessEquals(b.center.dx, epsilon: 0.01));
     });
   });
 
@@ -163,18 +163,18 @@ void main() {
       final path = (await tester.runAsync(() => _photo(dir)))!;
       import.next = (CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960), null);
       await pump(tester);
-      expect(selected(tester, '默认'), isTrue);
-      expect(find.text('适配方式'), findsNothing);
+      expect(selected(tester, 'Default'), isTrue);
+      expect(find.text('Fit'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('launch-custom')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
       await tester.pumpAndSettle();
       expect(import.picks, 1);
-      expect(selected(tester, '自定义'), isTrue);
-      expect(find.text('启动画面已更换'), findsOneWidget);
-      expect(find.text('适配方式'), findsOneWidget);
-      expect(find.text('调整位置'), findsOneWidget);
-      expect(find.text('背景色'), findsOneWidget);
-      expect(find.text('更换图片或视频'), findsOneWidget);
+      expect(selected(tester, 'Custom'), isTrue);
+      expect(find.text('Launch screen changed'), findsOneWidget);
+      expect(find.text('Fit'), findsOneWidget);
+      expect(find.text('Reposition'), findsOneWidget);
+      expect(find.text('Background'), findsOneWidget);
+      expect(find.text('Replace picture or video'), findsOneWidget);
       // Stored, in use.
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString(CustomLaunch.prefsKey), contains('"on":true'));
@@ -188,11 +188,11 @@ void main() {
         tester,
         stored: CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960),
       );
-      expect(selected(tester, '自定义'), isTrue);
+      expect(selected(tester, 'Custom'), isTrue);
       await tester.tap(find.byKey(const ValueKey('launch-default')));
       await tester.pumpAndSettle();
-      expect(selected(tester, '默认'), isTrue);
-      expect(find.text('适配方式'), findsNothing);
+      expect(selected(tester, 'Default'), isTrue);
+      expect(find.text('Fit'), findsNothing);
       expect(File(path).existsSync(), isTrue);
       await tester.tap(find.byKey(const ValueKey('launch-custom')));
       await tester.pumpAndSettle();
@@ -209,15 +209,15 @@ void main() {
         stored: CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960, edge: 0xFF2E5C8A),
       );
       expect(find.byKey(const ValueKey('launch-frame')), findsOneWidget);
-      await tester.tap(find.text('居中'));
+      await tester.tap(find.text('Center'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('launch-frame')), findsNothing);
-      await tester.tap(find.bySemanticsLabel('取自图片'));
+      await tester.tap(find.bySemanticsLabel('From picture'));
       await tester.pumpAndSettle();
       final raw = (await SharedPreferences.getInstance()).getString(CustomLaunch.prefsKey)!;
       expect(raw, contains('"fit":"center"'));
       expect(raw, contains('"backdrop":"edge"'));
-      expect(selected(tester, '取自图片'), isTrue);
+      expect(selected(tester, 'From picture'), isTrue);
       handle.dispose();
     });
 
@@ -238,7 +238,7 @@ void main() {
       final sound = find.byKey(const ValueKey('launch-sound'));
       await tester.ensureVisible(sound);
       await tester.pumpAndSettle();
-      expect(find.descendant(of: sound, matching: find.text('播放声音')), findsOne);
+      expect(find.descendant(of: sound, matching: find.text('Play sound')), findsOne);
       await tester.tap(sound);
       await tester.pumpAndSettle();
       expect((await SharedPreferences.getInstance()).getString(CustomLaunch.prefsKey), contains('"sound":false'));
@@ -306,7 +306,7 @@ void main() {
         if (replace) {
           import.next = (replacement, null);
           import.pending = Completer<void>();
-          final choose = find.text('更换图片或视频');
+          final choose = find.text('Replace picture or video');
           await tester.ensureVisible(choose);
           await tester.tap(choose);
           await tester.pump();
@@ -396,8 +396,8 @@ void main() {
         tester,
         stored: CustomLaunch(kind: LaunchMediaKind.image, path: path, width: 540, height: 960),
       );
-      expect(find.bySemanticsLabel('取自图片'), findsNothing);
-      expect(find.bySemanticsLabel('自动'), findsOneWidget);
+      expect(find.bySemanticsLabel('From picture'), findsNothing);
+      expect(find.bySemanticsLabel('Auto'), findsOneWidget);
     });
 
     for (final (problem, text) in [
@@ -412,7 +412,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('launch-custom')));
         await tester.pumpAndSettle();
         expect(find.text(text), findsOneWidget);
-        expect(find.text('适配方式'), findsNothing);
+        expect(find.text('Fit'), findsNothing);
       });
     }
 

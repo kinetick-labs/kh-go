@@ -61,7 +61,7 @@ void main() {
     final count = field('web-deepseek-api', 'count').meta;
     expect(rangeText(count, FieldUnit.plain), '1–50');
     final idle = field('llm-deepseek', 'streamIdleTimeoutMs').meta;
-    expect(rangeText(idle, FieldUnit.milliseconds), startsWith('大于 0'));
+    expect(rangeText(idle, FieldUnit.milliseconds), startsWith('Greater than 0'));
   });
 
   test('numbers are checked the way the engine checks them', () {

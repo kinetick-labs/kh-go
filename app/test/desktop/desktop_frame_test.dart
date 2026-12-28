@@ -173,7 +173,7 @@ void main() {
     // Folded, the conversations' words are gone.
     expect(_onScreen(tester, find.text('给设置页加深色模式')), isFalse);
 
-    await tester.tap(find.byTooltip('展开侧栏'));
+    await tester.tap(find.byTooltip('Show sidebar'));
     await _settle(tester);
     expect(_sidebarWidth(tester), DesktopLayout.defaultWidth);
     expect(_onScreen(tester, find.text('给设置页加深色模式')), isTrue);
@@ -274,7 +274,7 @@ void main() {
     try {
       final container = await _pump(tester);
       final start = container.read(desktopLayoutProvider).sidebarWidth;
-      final node = tester.getSemantics(find.bySemanticsLabel('拖动调整侧栏宽度'));
+      final node = tester.getSemantics(find.bySemanticsLabel('Drag to resize the sidebar'));
       node.owner!.performAction(node.id, SemanticsAction.scrollRight);
       await _settle(tester);
       final widened = container.read(desktopLayoutProvider).sidebarWidth;
@@ -293,7 +293,7 @@ void main() {
     await tester.tap(row, buttons: kSecondaryMouseButton, kind: PointerDeviceKind.mouse);
     await _settle(tester);
     // The conversation's actions, titled with it.
-    expect(find.text('重命名'), findsOneWidget);
+    expect(find.text('Rename'), findsOneWidget);
     expect(find.text('给设置页加深色模式'), findsNWidgets(2));
   });
 
@@ -312,14 +312,14 @@ void main() {
 
     fake.arrive(GatewayDevice(id: 'p9', name: 'Pixel 9', platform: 'android', online: true, path: GatewayPath.lan));
     await _settle(tester);
-    expect(find.text('已连上'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
     expect(find.text('Pixel 9'), findsNWidgets(2));
 
     fake.calls.clear();
-    await tester.tap(find.text('再连一台'));
+    await tester.tap(find.text('Connect another'));
     await _settle(tester);
     expect(fake.calls, ['pair']);
-    expect(find.text('已连上'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
   });
 
   testWidgets('the first run goes through its four steps, the phone skippable', (tester) async {
@@ -330,17 +330,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Claude Code'), findsOneWidget);
-    expect(find.text('登录'), findsOneWidget);
-    expect(find.text('安装'), findsOneWidget);
+    expect(find.text('Sign in to'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
 
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await _settle(tester);
     expect(find.byKey(const ValueKey('wizard-theme-dark')), findsOneWidget);
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await _settle(tester);
-    await tester.tap(find.text('跳过'));
+    await tester.tap(find.text('Skip'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, '开始'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
     await _settle(tester);
     expect(container.read(desktopFirstRunDoneProvider), isTrue);
     expect(find.byType(DesktopSidebar), findsOneWidget);
@@ -349,8 +349,8 @@ void main() {
   testWidgets('first run frames inside a centered glass card', (tester) async {
     useDesktop(tester, const Size(1180, 760));
     mockClipboard(tester);
-    AppLocale.use(AppLocale.zhCN);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    AppLocale.use(AppLocale.en);
+    addTearDown(() => AppLocale.use(AppLocale.en));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -362,7 +362,7 @@ void main() {
           debugShowCheckedModeBanner: false,
           theme: testTheme(Brightness.light),
           darkTheme: testTheme(Brightness.dark),
-          locale: AppLocale.zhCN,
+          locale: AppLocale.en,
           supportedLocales: AppLocale.supported,
           localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
           builder: (context, child) => MirroredSideInsets(child: child!),
@@ -380,13 +380,13 @@ void main() {
     expect(cardRect.left, moreOrLessEquals(1180 - cardRect.right, epsilon: 0.5));
 
     // Finish first run: the main desktop frame appears.
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await _settle(tester);
-    await tester.tap(find.text('下一步'));
+    await tester.tap(find.text('Next'));
     await _settle(tester);
-    await tester.tap(find.text('跳过'));
+    await tester.tap(find.text('Skip'));
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilledButton, '开始'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Started '));
     await _settle(tester);
     expect(find.byType(DesktopSidebar), findsOneWidget);
     expect(tester.takeException(), isNull);

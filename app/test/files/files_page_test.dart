@@ -66,11 +66,11 @@ void main() {
     // The workspace folder under the title.
     expect(find.text('/root/work'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('4 个文件夹，5 个文件'),
+      find.text('4 个文件夹，5 files'),
       200,
       scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first,
     );
-    expect(find.text('4 个文件夹，5 个文件'), findsOneWidget);
+    expect(find.text('4 个文件夹，5 files'), findsOneWidget);
   });
 
   testWidgets('capsules and back move between folders', (tester) async {
@@ -81,10 +81,10 @@ void main() {
     expect(find.text('main.dart'), findsOneWidget);
     expect(find.text('README.md'), findsNothing);
     // The path capsules: 工作区 › lib.
-    expect(find.widgetWithText(BreadcrumbCapsule, '工作区'), findsOneWidget);
+    expect(find.widgetWithText(BreadcrumbCapsule, 'Workspace'), findsOneWidget);
     expect(find.widgetWithText(BreadcrumbCapsule, 'lib'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(BreadcrumbCapsule, '工作区'));
+    await tester.tap(find.widgetWithText(BreadcrumbCapsule, 'Workspace'));
     await pumpFrames(tester, 8);
     expect(find.text('README.md'), findsOneWidget);
 
@@ -103,8 +103,8 @@ void main() {
     ws.failures['list out'] = const DshRemoteException('workspace-file/not-found', 'gone');
     await tester.tap(find.text('out'));
     await pumpFrames(tester, 8);
-    expect(find.text('这个文件夹已经不在了'), findsOneWidget);
-    await tester.tap(find.text('回到上一级'));
+    expect(find.text('This folder is gone'), findsOneWidget);
+    await tester.tap(find.text('Go up'));
     await pumpFrames(tester, 8);
     expect(find.text('README.md'), findsOneWidget);
   });
@@ -127,14 +127,14 @@ void main() {
     await tester.tap(find.text('assets'));
     await pumpFrames(tester, 8);
     expect(ws.calls, contains('list assets'));
-    expect(find.text('空文件夹'), findsOneWidget);
+    expect(find.text('Empty folder'), findsOneWidget);
     // Search is over once a folder opens.
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump(const Duration(milliseconds: 300));
     await pumpFrames(tester, 4);
-    expect(find.text('没有找到'), findsOneWidget);
+    expect(find.text('No matches'), findsOneWidget);
   });
 
   testWidgets('tapping a file opens its preview', (tester) async {
@@ -151,10 +151,10 @@ void main() {
     final copied = _clipboard(tester);
     await tester.longPress(find.text('pubspec.yaml'));
     await pumpFrames(tester, 10);
-    for (final label in ['预览', '打开', '用其他应用打开', '分享', '存到「下载」', '复制路径']) {
+    for (final label in ['Preview', 'Open', 'Open in another app', 'Share', 'Save to Downloads', 'Copy path']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    await tester.tap(find.text('复制路径'));
+    await tester.tap(find.text('Copy path'));
     await pumpFrames(tester, 10);
     expect(copied, ['/root/work/pubspec.yaml']);
 
@@ -162,7 +162,7 @@ void main() {
     await tester.longPress(find.text('lib'));
     await pumpFrames(tester, 10);
     expect(find.text('/root/work/lib'), findsOneWidget);
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await pumpFrames(tester, 10);
     expect(find.text('main.dart'), findsOneWidget);
   });
@@ -172,7 +172,7 @@ void main() {
     final copied = _clipboard(tester);
     await tester.longPress(find.text('pubspec.yaml'));
     await pumpFrames(tester, 10);
-    await tester.tap(find.text('复制路径'));
+    await tester.tap(find.text('Copy path'));
     await pumpFrames(tester, 10);
     // Asked of the Host.
     expect(ws.calls, contains('stat pubspec.yaml'));
@@ -205,7 +205,7 @@ void main() {
     await tester.tap(find.text('lib'));
     await pumpFrames(tester, 8);
     expect(ws.watching('lib'), 1);
-    await tester.tap(find.widgetWithText(BreadcrumbCapsule, '工作区'));
+    await tester.tap(find.widgetWithText(BreadcrumbCapsule, 'Workspace'));
     await pumpFrames(tester, 8);
     expect(ws.watching('lib'), 1);
     await tester.pump(const Duration(seconds: 31));

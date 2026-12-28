@@ -39,7 +39,7 @@ def source_key(sdk):
               if p.is_file() and '__pycache__' not in p.parts)
     inputs += sorted(p for p in NATIVE.iterdir() if p.is_file())
     data = [(str(p.relative_to(ROOT)), digest(p)) for p in inputs]
-    cross = os.environ.get('DSH_ISH_LINUX_CROSS_FILE') if sdk == 'linux' else None
+    cross = os.environ.get('KH_ISH_LINUX_CROSS_FILE') if sdk == 'linux' else None
     if cross:
         data.append(('linux_cross', digest(pathlib.Path(cross))))
     return hashlib.sha256(json.dumps([sdk, data], sort_keys=True).encode()).hexdigest()
@@ -243,11 +243,11 @@ def main():
                 '\nc_link_args = ' + repr(args) + '\n')
             setup += ['--cross-file', cross]
         if not apple:
-            cross = os.environ.get('DSH_ISH_LINUX_CROSS_FILE')
+            cross = os.environ.get('KH_ISH_LINUX_CROSS_FILE')
             if cross:
                 setup += ['--cross-file', pathlib.Path(cross).resolve()]
             elif platform.machine() not in ('aarch64', 'arm64'):
-                raise RuntimeError('ARM64 guest requires a Linux ARM64 host or DSH_ISH_LINUX_CROSS_FILE')
+                raise RuntimeError('ARM64 guest requires a Linux ARM64 host or KH_ISH_LINUX_CROSS_FILE')
         run(setup, env=env)
         targets = ['DshGuest']
         run(['meson', 'compile', '-C', build, *targets], env=env)

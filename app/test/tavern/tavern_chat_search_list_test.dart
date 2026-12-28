@@ -28,15 +28,15 @@ Future<(String, String)> _open(WidgetTester tester) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const TavernHomePage(),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('对话')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-sections')), matching: find.text('Chat')));
   await tester.pumpAndSettle();
   return (inn, nav);
 }
@@ -70,7 +70,7 @@ void main() {
 
     await _search(tester, '没有这句话');
     expect(find.byKey(const ValueKey('tavern-chats-no-match')), findsOneWidget);
-    expect(find.text('没有符合的对话'), findsOneWidget);
+    expect(find.text('No matching chats'), findsOneWidget);
 
     await _search(tester, '');
     expect(_row(inn), findsOneWidget);

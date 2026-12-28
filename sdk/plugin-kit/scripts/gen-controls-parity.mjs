@@ -6,7 +6,7 @@ import { checkView } from '../lib/view-check.js'
 export function expected() {
   const cases = JSON.parse(readFileSync(new URL('../test/parity/controls-inputs.json', import.meta.url), 'utf8'))
   return `${JSON.stringify(Object.fromEntries(cases.map((c) => {
-    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'zh' })
+    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'en' })
     return [c.name, { fatal: r.fatal, title: r.title, issues: r.issues.map(({ path, message }) => ({ path, message })) }]
   })), null, 1)}\n`
 }

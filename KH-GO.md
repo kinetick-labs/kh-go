@@ -16,7 +16,7 @@ This file is the contract for the fork. If a rebase conflicts with it, the rule 
 
 | File | Change |
 | --- | --- |
-| `app/lib/usage/usage_net.dart` | `UsageBuild.active = false`; no `kReleaseMode` or endpoint override can turn it on. |
+| Usage code and endpoints | Removed from this fork; no usage route, feature or native channel remains. |
 | `app/lib/app.dart` | The usage controller is not started at launch; with `active = false`, call sites cannot count or send either. |
 | `app/lib/ui/settings/privacy_page.dart` | Usage-stats section removed. |
 | `app/lib/ui/onboarding/welcome_page.dart` | First-run usage notice removed. |
@@ -24,10 +24,10 @@ This file is the contract for the fork. If a rebase conflicts with it, the rule 
 | `app/lib/ui/settings/index/spots.dart` | Usage-stats and chat-log-upload entries removed from settings search. |
 | `app/lib/update/update_config.dart` | `updateRepo = kinetick-labs/kh-go`; mirror, beta origin and public accelerators empty. Metadata comes from the GitHub release list (`releases?per_page=30`), not `releases/latest`: GitHub's "latest" skips prereleases and every KH Go release is one. |
 | `app/lib/update/release.dart` | Reads the release list (highest version wins, prereleases included) and `kh-go-…` asset names as well as the upstream `dsh-go-…` ones. |
-| `app/lib/ui/settings/about_page.dart` | The upstream author's section (name, personal website, Bilibili, X, GitHub) and its 10-knock easter egg entry are removed; `easter_egg_sheet.dart` (boarding pass, keepsake cabinet) is deleted with them. The keepsake/stargazer state stays for the Workshop and Companion badges. |
+| `app/lib/ui/settings/about_page.dart` | The upstream author's section (name, personal website, Bilibili, X, GitHub) and its 10-knock easter egg entry are removed; `easter_egg_sheet.dart` (boarding pass, keepsake cabinet) is deleted with them. |
 | `app/lib/state/update_state.dart` | `autoCheck` defaults to false. |
 
-The upstream usage accounting code and its unit tests remain for now (the tests force `UsageBuild.active = true`), but production never activates it and there is no UI entry point. The Android `UsagePlugin` channel remains registered only because the update metadata path reads device facts; it does not send anything by itself.
+Usage accounting code, UI entries, native channel and routes are removed, and `runtime/tests/test_khgo_telemetry.py` guards that they stay gone.
 
 ### Runtime
 
@@ -55,6 +55,7 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 - **Your model provider and hosts.** Chats, prompts, tool calls and phone-control screenshots go where you configure them. That is the product, not telemetry.
 - **GitHub on manual update checks.** `api.github.com` and `github.com` only; no mirror, no beta channel. Automatic checks are off by default.
 - **ML Kit is gone.** OCR uses PP-OCRv4 ONNX models through the ONNX Runtime already bundled for speech; QR pairing uses `flutter_zxing` / zxing-cpp. Neither links Google ML Kit, Play services, or an analytics SDK. The models are local assets, pinned by SHA-256, and there is no runtime model download.
+- **Opt-in hosted features.** Workshop is off unless a build defines `KH_WORKSHOP_ORIGIN`; forum, plugin market and the Whale Island claim are explicit user actions and never run in the background.
 - **Plugins you install.** A plugin can make its own network calls. Review plugins before installing them.
 - **Diagnostics.** Bundles are created only when you export one; automatic failure analysis is off by default and sends a bounded snapshot to the model provider you configured.
 
@@ -74,3 +75,7 @@ The same file adds `DSH_TELEMETRY_DISABLED=1` and `DSH_TELEMETRY_MODE=DISABLED` 
 The code is AGPL-3.0. Upstream author: [ccch1mneyyy](https://github.com/ccch1mneyyy), source <https://github.com/ccch1mneyyy/dsh-Go>. The upstream `ASSETS.md` says the KH Go name, logo and mascots are outside the AGPL; KH Go renames the product but still ships upstream artwork. Replace the artwork before any public distribution that relies on this fork's own branding.
 
 AGPL-3.0 requires keeping the licence and copyright notices in the source and marking modified files (§5a); it asks for no in-app credit. The upstream README additionally *requests* crediting the repository and the original author in the README, the About screen and the release page, and states those requests are "not additional restrictions on AGPL-3.0". This fork keeps `LICENSE`, `THIRD_PARTY_NOTICES.md`, `ASSETS.md`, the upstream attribution in the README and this file, and drops the About-screen author block.
+
+## Companion removal
+
+The Companion room, Porch social, voice-call stack and their UI, native channels, tests and assets are removed from this fork. The `companion` mode and `SlimFeature.companion` are gone; Mode, Simple mode and settings only expose Work and Tavern. Keep this removal on every upstream rebase.

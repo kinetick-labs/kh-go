@@ -259,9 +259,9 @@ void main() {
       ...read.book,
       'name': '雨镇（改）',
     }, expectedVersion: read.version);
-    expect(replaced.book['name'], '雨镇（改）');
+    expect(replaced.book['name'], '雨镇 (改)');
     expect(replaced.version, isNot(read.version));
-    expect((await deferred.scripts.readBook(context.id, embedded)).book['name'], '雨镇（改）');
+    expect((await deferred.scripts.readBook(context.id, embedded)).book['name'], '雨镇 (改)');
     // The old version no longer matches.
     await expectLater(
       deferred.scripts.replaceBook(context.id, embedded, read.book, expectedVersion: read.version),

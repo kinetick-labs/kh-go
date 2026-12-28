@@ -16,8 +16,8 @@ import 'fixtures.dart';
 
 // Wall-clock thresholds are useful on an idle benchmark worker, but include
 // time the OS does not schedule this process. Keep the original gates opt-in:
-// flutter test --dart-define=DSH_FUZZ_BENCHMARK=true <this file>
-const _benchmark = bool.fromEnvironment('DSH_FUZZ_BENCHMARK');
+// flutter test --dart-define=KH_FUZZ_BENCHMARK=true <this file>
+const _benchmark = bool.fromEnvironment('KH_FUZZ_BENCHMARK');
 
 // Count input work, not elapsed host time. Lazy wrappers retain shared/cyclic
 // identity and never recursively copy the hostile 100000-level fixture.

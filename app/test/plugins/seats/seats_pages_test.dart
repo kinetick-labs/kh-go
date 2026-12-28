@@ -245,8 +245,8 @@ void main() {
         ),
       );
       await _openProbeSheet(tester);
-      final row = find.ancestor(of: find.text('设置'), matching: find.byType(InkWell)).first;
-      expect(find.descendant(of: row, matching: find.text('网页版')), findsOneWidget);
+      final row = find.ancestor(of: find.text('Settings'), matching: find.byType(InkWell)).first;
+      expect(find.descendant(of: row, matching: find.text('Web')), findsOneWidget);
       // On a host without the occupancy table the rest of its web part is one
       // more row under 「网页版界面」 (plugin-ui-v3 §3.5).
       expect(find.byKey(const ValueKey('web-place-unknown')), findsOneWidget);
@@ -265,9 +265,9 @@ void main() {
         ),
       );
       await _openProbeSheet(tester);
-      final config = find.ancestor(of: find.text('设置'), matching: find.byType(InkWell)).first;
-      expect(find.descendant(of: config, matching: find.text('网页版')), findsNothing);
-      await tester.tap(find.text('设置'));
+      final config = find.ancestor(of: find.text('Settings'), matching: find.byType(InkWell)).first;
+      expect(find.descendant(of: config, matching: find.text('Web')), findsNothing);
+      await tester.tap(find.text('Settings'));
       await _settle(tester);
       expect(find.byType(PluginSeatPage), findsOneWidget);
       expect(find.byType(FakeIsland), findsOneWidget);
@@ -279,7 +279,7 @@ void main() {
       await _openProbeSheet(tester);
       expect(find.byType(BundleSheet), findsOneWidget);
       expect(find.byType(PluginSeat), findsNothing);
-      expect(find.text('设置'), findsNothing);
+      expect(find.text('Settings'), findsNothing);
     });
   });
 
@@ -297,7 +297,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('插件'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       expect(find.text('探针面板'), findsOneWidget);
       final spec = tester.widget<FakeIsland>(find.byType(FakeIsland)).spec;
       expect(spec.slot, Slots.main);
@@ -355,7 +355,7 @@ void main() {
       );
       expect(find.byType(FakeIsland), findsNothing);
       expect(find.text('探针面板'), findsOneWidget);
-      await tester.tap(find.text('在网页版打开'));
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sidebar: true));
     });
 
@@ -381,13 +381,13 @@ void main() {
             ),
           );
       await chat.pumpFrames(tester, 6);
-      expect(find.text('插件'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       expect(find.text('探针面板'), findsOneWidget);
       expect(find.text('探针页签'), findsNothing);
       expect(tester.widget<FakeIsland>(find.byType(FakeIsland)).spec.sessionId, isNull);
       container.read(_inventoryProvider.notifier).set(seatInventory());
       await chat.pumpFrames(tester, 6);
-      expect(find.text('插件'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       expect(find.byType(SessionPluginsTab), findsNothing);
       expect(tester.takeException(), isNull);
     });
@@ -398,21 +398,21 @@ void main() {
         tab: SessionTab.changes,
         seats: seatOverrides(inventoryOf: (ref) => ref.watch(_inventoryProvider)),
       );
-      expect(find.text('插件'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       final container = ProviderScope.containerOf(tester.element(find.byType(SessionDetailPage)));
       container.read(_inventoryProvider.notifier).set(seatInventory(occupancy: fullOccupancy));
       await chat.pumpFrames(tester, 4);
-      expect(find.text('插件'), findsOneWidget);
+      expect(find.text('Plugins'), findsOneWidget);
       // Still on 改动.
       expect(find.byType(ChangesTab), findsOneWidget);
-      await tester.tap(find.text('插件'));
+      await tester.tap(find.text('Plugins'));
       await chat.pumpFrames(tester, 6);
       expect(find.byType(FakeIsland), findsOneWidget);
       expect(find.text('探针页签'), findsOneWidget);
       // Gone again: back to the first tab, nothing breaks.
       container.read(_inventoryProvider.notifier).set(null);
       await chat.pumpFrames(tester, 4);
-      expect(find.text('插件'), findsNothing);
+      expect(find.text('Plugins'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -428,8 +428,8 @@ void main() {
       await chat.pumpFrames(tester, 2);
       // Named once, by the entry itself.
       expect(find.text('探针页签'), findsOneWidget);
-      expect(find.text('在网页版打开'), findsOneWidget);
-      await tester.tap(find.text('在网页版打开'));
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
     });
 
@@ -451,7 +451,7 @@ void main() {
       );
       expect(find.text('探针页签'), findsOneWidget);
       expect(find.text('桌宠状态'), findsOneWidget);
-      expect(find.text('网页版'), findsOneWidget);
+      expect(find.text('Web'), findsOneWidget);
       await tester.tap(find.text('桌宠状态'));
       expect(openedWeb.single, const DshWebTarget(sessionId: 's1'));
       await tester.tap(find.text('探针页签'));
@@ -518,15 +518,15 @@ void main() {
         ],
       );
       expect(find.byType(SeatProbe), findsNothing);
-      for (final hidden in ['自动化任务', 'Cordis', '工作区', '权限', '探针面板', '桌宠面板', 'DS Bot']) {
+      for (final hidden in ['Automations', 'Cordis', 'Workspace', 'Permission', '探针面板', '桌宠面板', 'DS Bot']) {
         expect(find.text(hidden), findsNothing, reason: '$hidden requires DSH');
       }
-      for (final kept in ['蜂巢', '论坛', '社区', '手机操控', '远程主机']) {
+      for (final kept in ['Hive', 'Community', 'Phone control', 'Remote host']) {
         await _reveal(tester, find.text(kept));
         expect(find.text(kept), findsOneWidget, reason: '$kept works without DSH');
       }
       // Secondary KH Go Web globe icons are suppressed without DSH too.
-      expect(find.byTooltip('在网页版打开'), findsNothing);
+      expect(find.byTooltip('Open in KH Go Web'), findsNothing);
 
       final container = ProviderContainer(
         overrides: [
@@ -553,10 +553,10 @@ void main() {
         ],
       );
       expect(find.byType(SeatProbe), findsNothing);
-      expect(find.text('自动化任务'), findsNothing);
-      expect(find.text('蜂巢'), findsOneWidget);
-      await _reveal(tester, find.text('远程主机'));
-      expect(find.text('远程主机'), findsOneWidget);
+      expect(find.text('Automations'), findsNothing);
+      expect(find.text('Hive'), findsOneWidget);
+      await _reveal(tester, find.text('Remote host'));
+      expect(find.text('Remote host'), findsOneWidget);
 
       final stopped = ProviderContainer(
         overrides: [
@@ -615,8 +615,8 @@ void main() {
         extra: _hub,
         seats: seatOverrides(inventory: seatInventory()),
       );
-      await _reveal(tester, find.text('插件'));
-      expect(find.text('插件'), findsOneWidget); // the 插件 row itself
+      await _reveal(tester, find.text('Plugins'));
+      expect(find.text('Plugins'), findsOneWidget); // the 插件 row itself
       expect(find.text('岛屿探针'), findsNothing);
     });
   });
@@ -654,7 +654,7 @@ void main() {
       expect(spec.package, 'dyn/weather-1');
       expect(spec.cell, 'weather-1.pkg-1');
       expect(spec.sessionId, 's1');
-      expect(find.text('在网页版打开'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
 
       Navigator.pop(tester.element(find.byType(CordisIslandSeat)));
       await _settle(tester);
@@ -662,7 +662,7 @@ void main() {
       await _settle(tester);
       expect(find.byType(FakeIsland), findsNothing);
       expect(tester.getSize(find.byType(CordisIslandSeat)).height, 0);
-      expect(find.text('在网页版打开'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
     });
 
     testWidgets('the region folds away when its island can\'t come up', (tester) async {
@@ -678,7 +678,7 @@ void main() {
       await tester.tap(find.text('桌面时钟'));
       await _settle(tester);
       expect(tester.getSize(find.byType(CordisIslandSeat)).height, 0);
-      expect(find.text('在网页版打开'), findsOneWidget);
+      expect(find.text('Open in KH Go Web'), findsOneWidget);
     });
 
     testWidgets('only the plugin\'s own region: none for another plugin', (tester) async {

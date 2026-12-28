@@ -163,7 +163,7 @@ class _TileGallery extends StatelessWidget {
       child: SafeArea(
         child: ListView(
           children: [
-            tile('开启', _settings()),
+            tile('Enabled', _settings()),
             tile('系统关闭了通知', _settings(system: const NotifySystemStatus(enabled: false))),
             tile('在 App 里关闭', _settings(prefs: const NotifyPrefs(enabled: false, loaded: true))),
           ],

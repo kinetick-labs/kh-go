@@ -107,10 +107,10 @@ void main() {
   test('all fifteen public speech errors have precise distinct messages; vendor code remains visible', () {
     final messages = [for (var code = 1; code <= 15; code++) voiceErrorText(code)];
     expect(messages.toSet(), hasLength(15));
-    expect(messages, isNot(contains('语音识别出错了')));
+    expect(messages, isNot(contains('Speech recognition failed')));
     expect(voiceErrorText(777), contains('777'));
-    expect(voiceErrorText(13), contains('下载'));
-    expect(voiceErrorText(9), contains('权限'));
+    expect(voiceErrorText(13), contains('Download'));
+    expect(voiceErrorText(9), contains('Permission'));
   });
 
   for (final code in [1, 2, 3, 4, 8, 10, 12, 13, 14, 15, 777]) {
@@ -207,7 +207,7 @@ void main() {
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.input.text, 'keep');
     expect(rig.messages.last, contains('系统识别'));
-    expect(rig.messages.last, contains('语音模型'));
+    expect(rig.messages.last, contains('Voice model'));
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), isEmpty);
   });
 
@@ -229,7 +229,7 @@ void main() {
     await _flush(tester);
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls.where((s) => s.startsWith('recorder:')), hasLength(1));
-    expect(rig.messages.last, '没能打开麦克风');
+    expect(rig.messages.last, 'Couldn’t open microphone');
   });
 
   testWidgets('user cancellation ignores the recognizer error emitted afterwards', (tester) async {
@@ -442,7 +442,7 @@ void main() {
     await rig.voice.start();
     expect(rig.voice.phase, VoicePhase.idle);
     expect(rig.bridge.calls, ['permission']);
-    expect(rig.messages.last, contains('语音设置'));
+    expect(rig.messages.last, contains('Voice settings'));
   });
 
   testWidgets('recording stop exception has an audio message and sends no waveform', (tester) async {

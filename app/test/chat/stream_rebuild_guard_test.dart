@@ -646,7 +646,7 @@ void main() {
   });
 
   testWidgets('a language switch reaches the kept rows', (tester) async {
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     final h = PendingNoticeHarness();
     addTearDown(h.dispose);
     await h.mount(tester);
@@ -655,9 +655,9 @@ void main() {
     ], slot: 'next-turn');
     h.running(true);
     await h.settle(tester);
-    expect(find.text('排队中 · 本轮结束后发送'), findsOneWidget);
-    expect(find.text('立即发送'), findsOneWidget);
-    expect(find.text('撤回'), findsOneWidget);
+    expect(find.text('Queued · Next turn'), findsOneWidget);
+    expect(find.text('Send now'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
 
     // As app.dart does: switch, then rebuild every element (no inherited
     // change, and nothing in the chat changed).
@@ -672,6 +672,6 @@ void main() {
     expect(find.text('Queued · Next turn'), findsOneWidget);
     expect(find.text('Send now'), findsOneWidget);
     expect(find.text('Undo'), findsOneWidget);
-    expect(find.text('撤回'), findsNothing);
+    expect(find.text('Undo'), findsNothing);
   });
 }

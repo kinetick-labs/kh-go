@@ -25,7 +25,7 @@ Future<Duration> _openRename(WidgetTester tester, FakeTerminalBackend backend, {
   await settleTerminal(tester);
   await tester.tap(find.byKey(const ValueKey('terminal-more')));
   await settleTerminal(tester);
-  await tester.tap(find.text('重命名'));
+  await tester.tap(find.text('Rename'));
   await settleTerminal(tester);
   await tester.pump(const Duration(seconds: 1));
 
@@ -70,11 +70,11 @@ void main() {
         await tester.enterText(find.byType(TextField), '  编译终端  ');
         switch (exit) {
           case _Exit.save:
-            await tester.tap(find.text('保存'));
+            await tester.tap(find.text('Save'));
           case _Exit.submit:
             await tester.testTextInput.receiveAction(TextInputAction.done);
           case _Exit.cancel:
-            await tester.tap(find.text('取消'));
+            await tester.tap(find.text('Cancel'));
           case _Exit.back:
             await tester.binding.handlePopRoute();
         }
@@ -92,7 +92,7 @@ void main() {
     final duration = await _openRename(tester, backend);
     await tester.enterText(find.byType(TextField), '终' * 121);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '终' * 120);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await _finishExit(tester, duration);
     expect(backend.host['a']!['title'], '终' * 120);
     expect(backend.calls.where((call) => call == 'rename'), hasLength(1));
@@ -103,7 +103,7 @@ void main() {
       final backend = FakeTerminalBackend(terminals: [infoJson('a', title: 'build')]);
       final duration = await _openRename(tester, backend);
       await tester.enterText(find.byType(TextField), value);
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await _finishExit(tester, duration);
       expect(backend.host['a']!['title'], 'build');
       expect(backend.calls.where((call) => call == 'rename'), isEmpty);

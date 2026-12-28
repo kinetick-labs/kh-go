@@ -1277,7 +1277,7 @@ void main() {
       expect(r.outcome, PhoneOperatorOutcome.unknown);
       expect(h.calls.map((c) => c.$1), [plan.contains('submit') ? 'type' : 'tap', 'screen']);
       expect(r.screen.text, updated);
-      expect(r.detail, isNot(contains('秘密')));
+      expect(r.detail, isNot(contains('Secret')));
     }
   });
 

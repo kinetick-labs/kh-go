@@ -56,7 +56,7 @@ void main() {
       for (final code in ['PROTOCOL_MISMATCH', 'FRAME_TOO_LARGE']) {
         final e = map(code);
         expect(e.retryable, isFalse, reason: code);
-        expect(e.message, '版本不匹配，请更新 KH Go 和主机上的远程插件');
+        expect(e.message, 'Version mismatch. Update KH Go and the host’s remote plugin');
         expect(e.detail, contains(code));
       }
       // Explicit incompatibility is final even when the transport called it retryable.
@@ -74,7 +74,7 @@ void main() {
       final e = map('INVALID_MESSAGE', retryable: true);
       expect(e.kind, HostLinkErrorKind.unreachable);
       expect(e.retryable, isTrue);
-      expect(e.message, isNot(contains('版本')));
+      expect(e.message, isNot(contains('Version')));
     });
 
     test('a reply that was not JSON (a captive portal) is not blamed on versions', () {

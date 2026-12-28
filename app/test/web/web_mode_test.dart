@@ -172,12 +172,12 @@ void main() {
         final handle = tester.getRect(_handle);
         expect(handle.size, const Size.square(WebChromeMetrics.button));
         // One mark of the app, nothing else in its seat.
-        expect(find.byTooltip('返回'), findsNothing);
+        expect(find.byTooltip('Back'), findsNothing);
         if (insets.chrome == WebChrome.inline) {
           // Beside the drawer button, inside the header row's leading room
           // (--dsh-app-lead / --dsh-app-lead-h): the page's title, actions,
           // composer and scroll-to-bottom key all start past it.
-          final menu = tester.getRect(find.byTooltip('对话与工作区'));
+          final menu = tester.getRect(find.byTooltip('Chats and workspaces'));
           expect(handle.left, padding.left + WebChromeMetrics.edge);
           expect(handle.top, padding.top + WebChromeMetrics.inlineTop);
           expect(menu.left - handle.right, 8);
@@ -197,7 +197,7 @@ void main() {
           // Tablets: the official layout; the band above the sidebar holds
           // it, centred on the icon rail's column.
           expect(w.name, '1280');
-          expect(find.byTooltip('对话与工作区'), findsNothing);
+          expect(find.byTooltip('Chats and workspaces'), findsNothing);
           final band = Rect.fromLTWH(padding.left, padding.top, WebChromeMetrics.rail, insets.band);
           expect(_inside(handle, band), isTrue, reason: '$handle in $band');
           expect(handle.center, band.center);
@@ -328,10 +328,10 @@ void main() {
       _page.post('DshAppState', jsonEncode({'session': 's4'}));
       await tester.tap(_handle);
       await tester.pumpAndSettle();
-      expect(find.text('切回原生界面'), findsOneWidget);
-      expect(find.text('App 设置'), findsOneWidget);
-      expect(find.text('切换主机'), findsOneWidget);
-      await tester.tap(find.text('切回原生界面'));
+      expect(find.text('Switch to native'), findsOneWidget);
+      expect(find.text('App settings'), findsOneWidget);
+      expect(find.text('Switch host'), findsOneWidget);
+      await tester.tap(find.text('Switch to native'));
       await tester.pumpAndSettle();
       expect(container.read(uiModeProvider).mode, UiMode.native);
       expect(container.read(currentSessionProvider), 's4');
@@ -483,7 +483,7 @@ void main() {
       await pumpFrames(tester, 2);
       final copied = _platformCalls.where((c) => c.method == 'Clipboard.setData').single;
       expect((copied.arguments as Map)['text'], '一段分享');
-      expect(find.text('文字已复制，粘贴到输入框即可'), findsOneWidget);
+      expect(find.text('Text copied. Paste it into the input box.'), findsOneWidget);
     });
 
     testWidgets('a pet screenshot reaches the web composer as an unsent image', (tester) async {
@@ -538,9 +538,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('在网页版打开'));
+      await tester.tap(find.text('Open in KH Go Web'));
       await tester.pumpAndSettle();
-      expect(find.text('在网页版打开'), findsNothing);
+      expect(find.text('Open in KH Go Web'), findsNothing);
       expect(_platform.controllers, hasLength(1));
       expect(_opened().last, {'panel': 'plugins'});
     });

@@ -137,7 +137,6 @@ void main() {
           overrides: [
             settingsProvider.overrideWith(TestSettings.new),
             conversationOutProvider.overrideWithValue(out),
-            conversationLinkMakerProvider.overrideWithValue(null),
           ],
         ),
       );
@@ -218,7 +217,6 @@ void main() {
         overrides: [
           settingsProvider.overrideWith(TestSettings.new),
           conversationOutProvider.overrideWithValue(out),
-          conversationLinkMakerProvider.overrideWithValue(null),
         ],
       ),
     );

@@ -73,8 +73,8 @@ Future<void> _section(WidgetTester tester, Tavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const Scaffold(
           body: SingleChildScrollView(child: TavernChatToolSection(chatId: _chat)),
@@ -133,8 +133,8 @@ void main() {
     _wrote(engine.writes.single, {
       'roll': {'enabled': true},
     });
-    expect(find.text('酒馆设置里关着的，这里打开也不算'), findsOneWidget);
-    expect(_now(tester), '这局实际：掷骰关，记事关');
+    expect(find.text('What tavern settings turned off stays off, even if on here'), findsOneWidget);
+    expect(_now(tester), 'In this chat: dice 关, memories 关');
   });
 
   testWidgets('记事方式 shows while memories are on here, and is chosen for this chat', (tester) async {
@@ -154,7 +154,7 @@ void main() {
 
     // Off here: the way this chat chose stays in sight, to be put back.
     await _pick(tester, 'tavern-chat-tool-remember', '关');
-    expect(_now(tester), '这局实际：掷骰开，记事关');
+    expect(_now(tester), 'In this chat: dice 开, memories 关');
     expect(find.byKey(const ValueKey('tavern-chat-tool-mode')), findsOneWidget);
 
     await _pick(tester, 'tavern-chat-tool-mode', '跟设置');

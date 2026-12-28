@@ -207,12 +207,12 @@ void main() {
     final prefix = first.substring(0, first.indexOf('"steps"'));
     expect(prefix, contains('"goal"'));
     expect(prefix, contains('"hint"'));
-    context.record('打开 → done', next);
+    context.record('Open → done', next);
     context.record('点击 → done', last);
     expect(context.takeModelInput().substring(0, prefix.length), prefix);
     final payload = jsonDecode(context.takeModelInput()) as Map;
     expect(payload['screens'], [next.text, last.text]);
-    expect(payload['steps'], ['打开 → done', '点击 → done']);
+    expect(payload['steps'], ['Open → done', '点击 → done']);
     expect(context.takeModelInput(), isNot(contains('第一')));
   });
 

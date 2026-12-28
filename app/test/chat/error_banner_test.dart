@@ -22,7 +22,7 @@ void main() {
     await tester.pumpWidget(banner('gateway/internal\nresume failed: boom'));
     expect(find.textContaining('resume failed'), findsNothing);
 
-    await tester.tap(find.text('发送失败'));
+    await tester.tap(find.text('Couldn’t send'));
     await tester.pumpAndSettle();
     expect(find.textContaining('resume failed: boom'), findsOneWidget);
 

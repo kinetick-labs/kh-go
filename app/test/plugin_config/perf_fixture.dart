@@ -314,7 +314,7 @@ void perfReportTests(List<String> report) {
     final heldAgain = await measure(tester, () => tester.tap(find.text('流式输出')));
     report.add('held toggle (again): ${heldAgain.summary}');
 
-    final live = await measure(tester, () => tester.tap(find.text('启用')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
     report.add('live toggle (write + refresh): ${live.summary}');
 
     final keyboard = await measure(tester, () => slideKeyboardIn(tester));
@@ -323,9 +323,9 @@ void perfReportTests(List<String> report) {
     await settle(tester);
 
     final scrollable = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('音频'), 200, scrollable: scrollable);
+    await tester.scrollUntilVisible(find.text('Audio'), 200, scrollable: scrollable);
     await settle(tester);
-    final expand = await measure(tester, () => tester.tap(find.text('音频')));
+    final expand = await measure(tester, () => tester.tap(find.text('Audio')));
     report.add('open group 音频: ${expand.summary}');
 
     await tester.scrollUntilVisible(find.text('降噪'), 200, scrollable: scrollable);
@@ -357,11 +357,11 @@ void perfReportTests(List<String> report) {
     );
     await tester.tap(find.text('open'));
     await flush(tester);
-    final push = await measure(tester, () => tester.tap(find.text('设置')), async: true);
+    final push = await measure(tester, () => tester.tap(find.text('Settings')), async: true);
     report.add('sheet → page: ${push.summary}');
     final held = await measure(tester, () => tester.tap(find.text('流式输出')));
     report.add('sheet below, held toggle: ${held.summary}');
-    final live = await measure(tester, () => tester.tap(find.text('启用')), async: true);
+    final live = await measure(tester, () => tester.tap(find.text('Enable')), async: true);
     report.add('sheet below, live toggle: ${live.summary}');
   });
 

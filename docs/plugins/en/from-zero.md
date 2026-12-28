@@ -252,7 +252,7 @@ JS
 node "$DSHGO_DEV_ROOT/sdk/plugin-kit/bin/check.mjs" card.json --lang en
 ```
 
-Expect four code points, eight UTF-8 bytes and two lines, with no view issues. Check both Chinese and English labels; title length in one language does not establish that the other fits.
+Expect four code points, eight UTF-8 bytes and two lines, with no view issues. Check the English labels; title length in another language does not establish that English fits.
 
 ### Optional: render images with the app's native components
 
@@ -264,7 +264,7 @@ node "$DSHGO_DEV_ROOT/sdk/plugin-kit/bin/preview.mjs" card.json \
   --theme both --lang en --flutter /absolute/path/to/flutter/bin/flutter
 ```
 
-Use a new output directory. Inspect `light.png`, `dark.png` and their JSON diagnostics, then run again into another new directory with `--scale 1.3 --lang zh`. Images cover the first viewport only; a positive `remainingScrollExtent` means more content below. The preview connects to no host and runs no actions.
+Use a new output directory. Inspect `light.png`, `dark.png` and their JSON diagnostics, then run again into another new directory with `--scale 1.3 --lang en`. Images cover the first viewport only; a positive `remainingScrollExtent` means more content below. The preview connects to no host and runs no actions.
 
 ## 4. Install on the host you actually use
 

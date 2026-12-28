@@ -5,8 +5,6 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var companionVoice: IOSCompanionVoice?
-
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -20,7 +18,7 @@ import UserNotifications
     forgetPreviousInstall()
     #if DSH_PHONE_SELF_RUNNER_DIAGNOSTICS
     let preflight = ProcessInfo.processInfo.arguments.contains("--kh-phone-preflight")
-      || ProcessInfo.processInfo.environment["DSH_PHONE_PREFLIGHT"] == "1"
+      || ProcessInfo.processInfo.environment["KH_PHONE_PREFLIGHT"] == "1"
     IOSPhoneSelfRunner.diagnostic("launch preflight=\(preflight)")
     if preflight {
       DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
@@ -66,10 +64,6 @@ import UserNotifications
       IOSPhoneControl.shared.register(messenger: registrar.messenger())
       IOSPhoneLink.shared.register(messenger: registrar.messenger(), presenter: { topViewController() })
       IOSPetOverlay.shared.register(registrar: registrar)
-      companionVoice?.dispose()
-      companionVoice = IOSCompanionVoice(messenger: registrar.messenger(), pipAudioConfigured: {
-        IOSPetOverlay.shared.statusSnapshot["audioSessionConfigured"] as? Bool == true
-      })
       IOSPetOverlay.shared.onTaskPauseRequested = { IOSPhoneControl.shared.pausePhoneTask(id: $0) }
       IOSPetOverlay.shared.onTaskStopConfirmed = { IOSPhoneControl.shared.stopPhoneTaskConfirmed(id: $0) }
       IOSPetOverlay.shared.onTaskResumeConfirmed = { IOSPhoneControl.shared.resumePhoneTask(id: $0) }

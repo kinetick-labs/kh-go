@@ -207,21 +207,21 @@ void main() {
       final container = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
       expect(container.read(activeHostProvider), HostRef.thisComputer);
       // Must NOT show a "Using This computer / Switch to this phone" card on desktop.
-      expect(find.text('切回本机'), findsNothing);
-      expect(find.textContaining('正在使用'), findsNothing);
+      expect(find.text('Use this phone'), findsNothing);
+      expect(find.textContaining('Using'), findsNothing);
 
       // Switching to a remote SSH host shows the active card; returning goes to thisComputer.
       container.read(activeHostProvider.notifier).select(HostRef.ssh(sampleSsh.id));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.textContaining('正在使用'), findsOneWidget);
-      expect(find.text('这台电脑'), findsOneWidget);
+      expect(find.textContaining('Using'), findsOneWidget);
+      expect(find.text('This computer'), findsOneWidget);
 
-      await tester.tap(find.text('这台电脑'));
+      await tester.tap(find.text('This computer'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(container.read(activeHostProvider), HostRef.thisComputer);
-      expect(find.textContaining('正在使用'), findsNothing);
+      expect(find.textContaining('Using'), findsNothing);
     });
   });
 }

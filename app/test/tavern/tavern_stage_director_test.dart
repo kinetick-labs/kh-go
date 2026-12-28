@@ -109,8 +109,8 @@ Future<String> _openChat(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -131,8 +131,8 @@ Future<String> _openDirector(WidgetTester tester, PreviewTavern tavern) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -141,7 +141,7 @@ Future<String> _openDirector(WidgetTester tester, PreviewTavern tavern) async {
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(const ValueKey('bot-action')));
   await tester.pumpAndSettle();
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('导演')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-stage-tabs')), matching: find.text('Director')));
   await tester.pumpAndSettle();
   return chat;
 }
@@ -234,14 +234,14 @@ void main() {
     await _openDirector(tester, tavern);
     await tester.tap(find.byKey(const ValueKey('tavern-director-run')));
     await tester.pump();
-    expect(find.text('导演在想…'), findsOneWidget);
+    expect(find.text('The director is thinking…'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('tavern-director-run'))).onPressed, isNull);
 
     tavern.holding!.complete();
     await tester.pumpAndSettle();
     expect(tavern.runs, 1);
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-director-beat'))).data, '第 1 次：雨更大了');
-    expect(find.text('让导演想一想'), findsOneWidget);
+    expect(find.text('Ask the director now'), findsOneWidget);
   });
 
   testWidgets('an old result is kept to read, not offered; a failed try says so', (tester) async {
@@ -257,6 +257,6 @@ void main() {
     expect(find.byKey(const ValueKey('tavern-director-stale')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-beat')), findsOneWidget);
     expect(find.byKey(const ValueKey('tavern-director-suggestion-0')), findsNothing);
-    expect(find.text('上次没想成：director_queue_full'), findsOneWidget);
+    expect(find.text('The last try did not work: director_queue_full'), findsOneWidget);
   });
 }

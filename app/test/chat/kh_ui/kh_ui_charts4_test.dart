@@ -328,8 +328,8 @@ void main() {
       expect(summary(plan), '[视图] 图表：甘特图，4 项，12/1 到 12/20');
       expect(summary(funnel), '[视图] 图表：访问=1,000 人, 注册=400 人, 下单=120 人');
       // (Clipped where every summary is.)
-      expect(summary(waterfall), startsWith('[视图] 图表：收入=+100 万, 补贴=+30 万, 成本=−40 万, 利润=90'));
-      expect(summary(boxes), '[视图] 图表：一班 中位数 5.5 分, 二班 中位数 6 分');
+      expect(summary(waterfall), startsWith('[View] 图表: 收入=+100 万, 补贴=+30 万, 成本=−40 万, 利润=90'));
+      expect(summary(boxes), '[View] 图表: 一班 中位数 5.5 分, 二班 中位数 6 分');
       expect(summary(candles), '[视图] 图表：K 线 3 根，最后收盘 12.6 元（+20%）');
     });
   });
@@ -359,21 +359,21 @@ void main() {
       await tapAt(plan, '_GanttPainter', (r) => Offset(r.center.dx, r.top + 14));
       expect(find.text('12/1 – 12/5'), findsOneWidget);
       expect(find.text('5 天'), findsOneWidget);
-      expect(find.text('进度'), findsOneWidget);
+      expect(find.text('Progress'), findsOneWidget);
 
       await tapAt(funnel, '_FunnelPainter', (r) => Offset(r.center.dx, r.top + 60));
-      expect(find.text('转化率'), findsOneWidget);
+      expect(find.text('Conversion'), findsOneWidget);
       expect(find.textContaining('40%', findRichText: true), findsWidgets);
 
       await tapAt(waterfall, '_WaterfallPainter', (r) => Offset(r.left + r.width * 0.62, r.center.dy));
-      expect(find.text('累计'), findsOneWidget);
+      expect(find.text('Running total'), findsOneWidget);
 
       await tapAt(boxes, '_BoxPainter', (r) => Offset(r.left + r.width * 0.4, r.center.dy));
-      expect(find.text('中位数'), findsOneWidget);
-      expect(find.text('异常值'), findsOneWidget);
+      expect(find.text('Median'), findsOneWidget);
+      expect(find.text('Outliers'), findsOneWidget);
 
       await tapAt(candles, '_CandlePainter', (r) => Offset(r.right - 20, r.center.dy));
-      expect(find.text('收盘'), findsOneWidget);
+      expect(find.text('Close'), findsOneWidget);
       expect(find.textContaining('+20%', findRichText: true), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -834,7 +834,7 @@ void main() {
       final box = chart.boxplot!.boxes.single;
       expect((box.outliers.length, box.outlierCount), (DshUiChartLimits.boxOutliers, 300));
       await tester.pumpWidget(host(DshUiChartView(chart: chart)));
-      expect(find.bySemanticsLabel(RegExp('300 个异常值')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('300 outliers')), findsOneWidget);
       await tester.tapAt(tester.getCenter(painter('_BoxPainter')));
       await tester.pump();
       expect(find.text('300'), findsOneWidget);

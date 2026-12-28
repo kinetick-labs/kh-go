@@ -108,7 +108,7 @@ void main() {
   }
 
   Future<void> openPage(WidgetTester tester) async {
-    await tester.tap(find.text('打开设置'));
+    await tester.tap(find.text('Open 设置'));
     await tester.pumpAndSettle();
     expect(find.text('设置页'), findsOneWidget);
   }
@@ -140,13 +140,13 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     expect(find.text('修复登录按钮'), findsOneWidget);
-    expect(find.text('等你确认：运行命令'), findsOneWidget);
+    expect(find.text('Needs approval: 运行命令'), findsOneWidget);
 
     await tester.tap(find.text('修复登录按钮'));
     await tester.pumpAndSettle();
     expect(find.text('设置页'), findsNothing);
     expect(container.read(currentSessionProvider), 's1');
-    expect(find.text('等你确认：运行命令'), findsNothing);
+    expect(find.text('Needs approval: 运行命令'), findsNothing);
     expect(channel.cancelledGroups, contains('local:local|s1'));
   });
 
@@ -157,10 +157,10 @@ void main() {
     source.emit(const SessionStatusEvent('s2', false));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · 好了'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsNothing);
+    expect(find.text('Completed · 好了'), findsNothing);
     expect(channel.shown, isEmpty, reason: 'foreground: banner only');
   });
 
@@ -169,10 +169,10 @@ void main() {
     source.emit(question('q1', 's1', ['用哪个数据库？']));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('问你：用哪个数据库？'), findsOneWidget);
-    await tester.drag(find.text('问你：用哪个数据库？'), const Offset(0, -80));
+    expect(find.text('asks you: 用哪个数据库？'), findsOneWidget);
+    await tester.drag(find.text('asks you: 用哪个数据库？'), const Offset(0, -80));
     await tester.pumpAndSettle();
-    expect(find.text('问你：用哪个数据库？'), findsNothing);
+    expect(find.text('asks you: 用哪个数据库？'), findsNothing);
   });
 
   testWidgets('通知先确认：取消保留表单、主机和对话，放弃才切换', (tester) async {
@@ -200,15 +200,15 @@ void main() {
     const target = HostRef.ssh('lab');
     channel.tapController.add(const NotifyTap(host: target, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('继续编辑'));
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(find.text('设置页'), findsOneWidget);
-    expect(text.text, '草稿');
+    expect(text.text, 'Draft');
     expect(container.read(currentSessionProvider), beforeSession);
     expect(container.read(activeHostProvider), beforeHost);
     channel.tapController.add(const NotifyTap(host: target, sessionId: 's2', kind: 'done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('放弃'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
     expect(find.text('设置页'), findsNothing);
     expect(container.read(currentSessionProvider), 's2');
@@ -228,7 +228,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('修复登录按钮'));
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsNothing);
+    expect(find.text('Discard changes?'), findsNothing);
     expect(find.text('设置页'), findsNothing);
     expect(container.read(currentSessionProvider), 's1');
   });
@@ -303,19 +303,19 @@ void main() {
     source.emit(approval('e1', 's1'));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 30));
-    expect(find.text('等你确认：运行命令'), findsOneWidget);
+    expect(find.text('Needs approval: 运行命令'), findsOneWidget);
     container.read(chatAlertsProvider.notifier).dismissBanner(container.read(chatAlertsProvider)!);
     await tester.pumpAndSettle();
     source.outcomes['s2'] = outcome(9, 'completed', reply: '好了');
     source.emit(const SessionStatusEvent('s2', true));
     source.emit(const SessionStatusEvent('s2', false));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · 好了'), findsOneWidget);
     await tester.pump(const Duration(seconds: 11));
-    expect(find.text('已完成 · 好了'), findsOneWidget);
+    expect(find.text('Completed · 好了'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('已完成 · 好了'), findsNothing);
+    expect(find.text('Completed · 好了'), findsNothing);
   });
 
   testWidgets('without the native module nothing starts', (tester) async {
@@ -334,12 +334,12 @@ void main() {
     source.emit(const SessionStatusEvent('s2', false));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('出错了 · 请求太频繁，稍后再试'), findsOneWidget);
+    expect(find.text('Error · 请求太频繁，稍后再试'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    expect(find.text('出错了 · 请求太频繁，稍后再试'), findsOneWidget, reason: 'failed banners stay 6s, not 4s');
+    expect(find.text('Error · 请求太频繁，稍后再试'), findsOneWidget, reason: 'failed banners stay 6s, not 4s');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(find.text('出错了 · 请求太频繁，稍后再试'), findsNothing);
+    expect(find.text('Error · 请求太频繁，稍后再试'), findsNothing);
   });
 }

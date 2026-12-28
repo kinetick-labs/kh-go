@@ -361,9 +361,9 @@ test('B4: GET /dsh-go/v1/dsh caps slow cold --version probe while keeping it war
     }
   `);
   if (WINDOWS) {
-    writeFileSync(join(bin, 'dsh.cmd'), `@ECHO off\r\n"${process.execPath}" "${script}" %*\r\n`);
+    writeFileSync(join(bin, 'kh.cmd'), `@ECHO off\r\n"${process.execPath}" "${script}" %*\r\n`);
   } else {
-    writeFileSync(join(bin, 'dsh'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(bin, 'kh'), `#!/bin/sh\nexec "${process.execPath}" "${script}" "$@"\n`, { mode: 0o755 });
   }
   const host = await startAgentHost({
     host: '127.0.0.1',

@@ -23,8 +23,8 @@ Future<PreviewTavern> _open(WidgetTester tester, String characterId) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernCharacterPage(characterId: characterId),
       ),
@@ -32,7 +32,7 @@ Future<PreviewTavern> _open(WidgetTester tester, String characterId) async {
   );
   await tester.pumpAndSettle();
   // On the 配置 tab.
-  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('配置')));
+  await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-character-tabs')), matching: find.text('Configuration')));
   await tester.pumpAndSettle();
   final row = find.byKey(const ValueKey('tavern-lorebook'));
   await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
@@ -74,8 +74,8 @@ void main() {
       find.descendant(of: find.byKey(const ValueKey('tavern-lore-0')), matching: find.text('地下室')),
       findsOneWidget,
     );
-    expect(find.text('关键词：地下室、酒窖'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const ValueKey('tavern-lore-1')), matching: find.text('常驻')), findsOneWidget);
+    expect(find.text('Keys: 地下室、酒窖'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('tavern-lore-1')), matching: find.text('Always')), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(2));
   });
 
@@ -93,7 +93,7 @@ void main() {
     await tester.tap(find.text('地下室').first);
     await tester.pumpAndSettle();
     expect(find.byType(TavernLorebookEntryPage), findsOneWidget);
-    expect(find.text('编辑条目'), findsWidgets);
+    expect(find.text('Edit entry'), findsWidgets);
 
     await tester.enterText(_input('tavern-lore-keys'), '地下室，酒窖，钥匙');
     await tester.enterText(_input('tavern-lore-content'), '地下室锁着，钥匙挂在林晚腰上。');
@@ -103,7 +103,7 @@ void main() {
     expect(cellar['keys'], ['地下室', '酒窖', '钥匙']);
     expect(cellar['content'], '地下室锁着，钥匙挂在林晚腰上。');
     expect(cellar['insertion_order'], 100); // untouched
-    expect(find.text('关键词：地下室、酒窖、钥匙'), findsOneWidget);
+    expect(find.text('Keys: 地下室、酒窖、钥匙'), findsOneWidget);
   });
 
   testWidgets("an entry's place goes where the engine reads it, and 更多 holds ST's other fields", (tester) async {
@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.text('地下室').first);
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.byKey(const ValueKey('tavern-lore-common')), matching: find.text('常用')),
+      find.descendant(of: find.byKey(const ValueKey('tavern-lore-common')), matching: find.text('Common')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('tavern-lore-depth')), findsNothing);
@@ -119,19 +119,19 @@ void main() {
     // At a depth: how far up the chat, and as whom.
     final position = find.byKey(const ValueKey('tavern-lore-position'));
     await _center(tester, position);
-    await tester.tap(find.descendant(of: position, matching: find.text('按深度')));
+    await tester.tap(find.descendant(of: position, matching: find.text('At depth')));
     await tester.pumpAndSettle();
     await _center(tester, find.byKey(const ValueKey('tavern-lore-depth')));
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-lore-depth-value'))).data, '4');
     await tester.tap(find.byKey(const ValueKey('tavern-lore-depth-up')));
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-lore-role')), matching: find.text('用户')));
+    await tester.tap(find.descendant(of: find.byKey(const ValueKey('tavern-lore-role')), matching: find.text('User')));
     await tester.pumpAndSettle();
 
     // 更多: how the secondary keys count, the chance, case.
     final logic = find.byKey(const ValueKey('tavern-lore-logic'));
     await _center(tester, logic);
-    await tester.tap(find.descendant(of: logic, matching: find.text('都不含')));
+    await tester.tap(find.descendant(of: logic, matching: find.text('None')));
     await tester.pumpAndSettle();
     final chance = find.byKey(const ValueKey('tavern-lore-chance'));
     await _center(tester, chance);
@@ -141,7 +141,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const ValueKey('tavern-lore-chance-value'))).data, '95%');
     final kase = find.byKey(const ValueKey('tavern-lore-case'));
     await _center(tester, kase);
-    await tester.tap(find.descendant(of: kase, matching: find.text('是')));
+    await tester.tap(find.descendant(of: kase, matching: find.text('Yes')));
     await tester.pumpAndSettle();
     await _save(tester);
 
@@ -171,8 +171,8 @@ void main() {
     await tester.pumpAndSettle();
     final position = find.byKey(const ValueKey('tavern-lore-position'));
     await _center(tester, position);
-    expect(find.descendant(of: position, matching: find.text('示例前')), findsOneWidget); // its own, shown
-    await tester.tap(find.descendant(of: position, matching: find.text('角色设定后')));
+    expect(find.descendant(of: position, matching: find.text('Before examples')), findsOneWidget); // its own, shown
+    await tester.tap(find.descendant(of: position, matching: find.text('After the character')));
     await tester.pumpAndSettle();
     await _save(tester);
     final cellar = (await _entries(tavern, 'sample-innkeeper'))[index];
@@ -184,7 +184,7 @@ void main() {
     final tavern = await _open(tester, 'sample-innkeeper');
     await tester.tap(find.byKey(const ValueKey('tavern-lore-add')));
     await tester.pumpAndSettle();
-    expect(find.text('新条目'), findsWidgets);
+    expect(find.text('New entry'), findsWidgets);
     expect(find.byKey(const ValueKey('tavern-lore-delete')), findsNothing);
     await tester.enterText(_input('tavern-lore-name'), '码头');
     await tester.enterText(_input('tavern-lore-keys'), '码头, 船');
@@ -202,8 +202,8 @@ void main() {
     await _center(tester, delete);
     await tester.tap(delete);
     await tester.pumpAndSettle();
-    expect(find.text('删除条目「码头」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    expect(find.text('Delete the entry “码头”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(await _entries(tavern, 'sample-innkeeper'), hasLength(2));
     expect(find.text('2 条'), findsOneWidget);

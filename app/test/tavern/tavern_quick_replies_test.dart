@@ -18,8 +18,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -41,9 +41,9 @@ void main() {
   testWidgets('quick replies are added, changed and removed, and kept', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await _open(tester, _tavern(), const TavernQuickRepliesPage());
-    expect(find.text('还没有快速回复'), findsOneWidget);
+    expect(find.text('No quick replies yet'), findsOneWidget);
 
-    await tester.tap(find.text('加一条'));
+    await tester.tap(find.text('Add an entry'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('tavern-qr-field')), '*环顾四周*');
     await tester.tap(find.byKey(const ValueKey('tavern-qr-save')));

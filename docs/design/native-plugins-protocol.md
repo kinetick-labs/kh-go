@@ -170,7 +170,7 @@ export function apply(ctx) {
 | 名称 | 内容 |
 |---|---|
 | `scope` | `{ sessionId?, turnId?, messageId?, callId? }`。invoke 时再合并 `draft?` / `clipboard?` / `message?`（只有声明过 want 且用户同意时才有） |
-| `caps` | 视图函数：`{ protocol: 1, app: "0.10.0", locale: "zh-CN", surfaces: [...], components: [...] }`，来自 App 的请求参数（§3.1），供视图按能力降级。数据函数：`{ protocol: 1, locale }`（GET 视图来自查询参数，流里来自 `hello.locale`），供插件按 App 语言推文字 |
+| `caps` | 视图函数：`{ protocol: 1, app: "0.10.0", locale: "en-US", surfaces: [...], components: [...] }`，来自 App 的请求参数（§3.1），供视图按能力降级。数据函数：`{ protocol: 1, locale }`（GET 视图来自查询参数，流里来自 `hello.locale`），供插件按 App 语言推文字 |
 | `event` | `{ surface, id, action?, value?, locale, signal }`。`signal` 是 AbortSignal：handler 超时、延后结果过期 / 被取消 / 连接断开时触发，插件可以用它停掉网络请求 |
 | `emit(data)` | 推一份**完整**数据模型（JSON 对象或 `null`）。桥接负责算差量、限频、限大小。取消后再调无效 |
 
@@ -192,7 +192,7 @@ export function apply(ctx) {
 
 ```js
 ctx.dshGo.on('translate', (scope, event) => ({
-  pending: { label: event.locale.startsWith('zh') ? '翻译中' : 'Translating', timeoutMs: 30000 },   // 或 pending: true
+  pending: { label: 'Translating', timeoutMs: 30000 },   // 或 pending: true
   result: (signal) => translate(scope.clipboard, { signal }).then((text) => ({ insert: text })),  // 或直接给一个 Promise
 }))
 ```
@@ -210,7 +210,7 @@ ctx.dshGo.on('translate', (scope, event) => ({
 | 项 | 规则 |
 |---|---|
 | 鉴权 | 所有 `/dsh-go/*` 路由和 WebSocket 升级都走路由守卫（`Connection.requestRejection`）：无凭据 **401**、跨站 Origin / Host 不符 **403**、Connection 未就绪 **503**。这些响应由守卫发出，正文是纯文本，App 只看状态码。桥接在路由内再查一遍（未打补丁的主机也安全） |
-| 能力参数 | `contributions` 和 `views` 的查询参数：`v`（App 支持的协议主版本，逗号分隔，如 `1`）、`app`（App 版本 `x.y.z`）、`locale`（BCP 47，如 `zh-CN`）、`surfaces`（逗号分隔）、`components`（逗号分隔）。缺 `v` 按 `1`；缺 `app` 按 `0.0.0`（声明了 `minApp` 的插件会是 `needs-app`） |
+| 能力参数 | `contributions` 和 `views` 的查询参数：`v`（App 支持的协议主版本，逗号分隔，如 `1`）、`app`（App 版本 `x.y.z`）、`locale`（BCP 47，如 `en-US`）、`surfaces`（逗号分隔）、`components`（逗号分隔）。缺 `v` 按 `1`；缺 `app` 按 `0.0.0`（声明了 `minApp` 的插件会是 `needs-app`） |
 | scope 字段 | `sessionId`、`turnId`、`messageId`、`callId`，每个是 1–256 个字符、不含控制字符的字符串。HTTP 里是同名查询参数，流和 invoke 里是 `scope` 对象。未知键丢弃 |
 | scope 规范化 | 去掉空值后按键名排序；两个 scope 相等当且仅当规范化后相等。订阅按 `{pkg, id, 规范化 scope}` 共享同一份数据源 |
 | 编码 | 请求和响应都是 UTF-8 JSON；`POST` 必须带 `content-type: application/json`（否则 415），这也挡住跨站表单 |
@@ -274,7 +274,7 @@ HTTP 错误（守卫的 401/403/503 除外）的正文：
 
 ### 4.1 `GET /dsh-go/v1/contributions`
 
-请求：`GET /dsh-go/v1/contributions?v=1&app=0.10.0&locale=zh-CN&surfaces=composer.actions,message.actions,composer.strip,panels&components=stack,row,text,…`，可带 `If-None-Match`。
+请求：`GET /dsh-go/v1/contributions?v=1&app=0.10.0&locale=en-US&surfaces=composer.actions,message.actions,composer.strip,panels&components=stack,row,text,…`，可带 `If-None-Match`。
 
 响应 200（`ETag: "<rev>"`；`If-None-Match` 命中返回 304 空体）：
 
@@ -407,7 +407,7 @@ HTTP 错误（守卫的 401/403/503 除外）的正文：
   "value": "b",                       // 仅 panel：options 选中的值等，任意 JSON，≤ 4 KiB
   "scope": { "sessionId": "…" },
   "context": { "draft": "…", "clipboard": "…" },   // 只在 §1.4 允许的组合下有效
-  "locale": "zh-CN",
+  "locale": "en-US",
   "stream": "Yc1…"                    // v1.1：welcome.conn；要接收延后结果就必须带
 }
 ```

@@ -105,7 +105,7 @@ void main() {
     }
 
     // Labels start at the text column (24 + 8).
-    final label = _rect(tester, find.text('运行'));
+    final label = _rect(tester, find.text('Run'));
     _near(label.left, column.left + 32, 'verb at the text column');
 
     // Trailing status: the spinner, the diff count and the chevrons end on
@@ -142,7 +142,7 @@ void main() {
     ];
     await _pump(tester, [const ThinkingPill(reasoning: '展开后的思考全文'), ToolGroup(tools: group, onRespond: _noRespond)]);
     final column = _rect(tester, find.byKey(_column));
-    await tester.tap(find.text('思考'));
+    await tester.tap(find.text('Thinking'));
     await tester.tap(find.text(summarizeTools(group).label));
     await pumpFrames(tester, 4);
 

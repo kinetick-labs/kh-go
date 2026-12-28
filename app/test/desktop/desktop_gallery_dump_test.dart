@@ -2,7 +2,7 @@
 // and a few frames of each movement, light and dark, Chinese and English, as PNGs to be
 // judged by eye.
 //
-//   DSH_TEST_FONT_DIR=<fonts> DSH_DESKTOP_GALLERY_OUT=<folder> \
+//   KH_TEST_FONT_DIR=<fonts> DSH_DESKTOP_GALLERY_OUT=<folder> \
 //     flutter test --no-pub test/desktop/desktop_gallery_dump_test.dart
 //
 // DSH_DESKTOP_GALLERY_ONLY=<substring> renders only the shots whose name has it.
@@ -71,7 +71,7 @@ void main() {
       String name,
       Size size, {
       List<Override> Function()? overrides,
-      Locale locale = AppLocale.zhCN,
+      Locale locale = AppLocale.en,
       List<Brightness> brightness = Brightness.values,
       Future<void> Function(WidgetTester tester, Future<void> Function(String) frame)? act,
     }) {
@@ -130,7 +130,7 @@ void main() {
       _laptop,
       brightness: const [Brightness.light],
       act: (tester, frame) async {
-        await tester.tap(find.byTooltip('收起侧栏'));
+        await tester.tap(find.byTooltip('Hide sidebar'));
         for (final at in [60, 120, 180, 260]) {
           await tester.pump(Duration(milliseconds: at == 60 ? 60 : 60 + (at == 260 ? 20 : 0)));
           await frame('$at');
@@ -156,7 +156,7 @@ void main() {
       _laptop,
       brightness: const [Brightness.light],
       act: (tester, frame) async {
-        await tester.tap(find.text('蜂巢').first);
+        await tester.tap(find.text('Hive').first);
         for (final at in [40, 100, 180]) {
           await tester.pump(Duration(milliseconds: at == 40 ? 40 : (at == 100 ? 60 : 80)));
           await frame('$at');
@@ -255,7 +255,7 @@ void main() {
       overrides: first,
       act: (tester, frame) async {
         await _run(tester, 1500);
-        await tester.tap(find.text('下一步'));
+        await tester.tap(find.text('Next'));
         await _run(tester, 800);
       },
     );
@@ -265,9 +265,9 @@ void main() {
       overrides: first,
       act: (tester, frame) async {
         await _run(tester, 1500);
-        await tester.tap(find.text('下一步'));
+        await tester.tap(find.text('Next'));
         await _run(tester, 800);
-        await tester.tap(find.text('下一步'));
+        await tester.tap(find.text('Next'));
         await _run(tester, 800);
       },
     );
@@ -277,11 +277,11 @@ void main() {
       overrides: first,
       act: (tester, frame) async {
         await _run(tester, 1500);
-        await tester.tap(find.text('下一步'));
+        await tester.tap(find.text('Next'));
         await _run(tester, 800);
-        await tester.tap(find.text('下一步'));
+        await tester.tap(find.text('Next'));
         await _run(tester, 800);
-        await tester.tap(find.text('跳过'));
+        await tester.tap(find.text('Skip'));
         await _run(tester, 800);
       },
     );

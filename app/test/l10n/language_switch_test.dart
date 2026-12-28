@@ -1,6 +1,7 @@
-// Switching 设置 → 语言 in the running app: everything on screen follows at
-// once, also text read through appL10n (no BuildContext dependency), and the
-// choice is stored for the next launch and for the native side.
+// Switching Settings → Language in the running app: everything on screen
+// follows at once, also text read through appL10n (no BuildContext
+// dependency), and the choice is stored for the next launch and for the
+// native side.
 
 import 'package:kh_app/app.dart';
 import 'package:kh_app/l10n/l10n.dart';
@@ -41,8 +42,8 @@ class _Page extends StatelessWidget {
 
 void main() {
   tearDown(() {
-    AppLanguageController.initial = AppLanguage.zh;
-    AppLocale.use(AppLocale.zhCN);
+    AppLanguageController.initial = AppLanguage.en;
+    AppLocale.use(AppLocale.en);
   });
 
   Future<ProviderContainer> pump(WidgetTester tester) async {
@@ -70,34 +71,34 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('English takes over the whole screen at once and is stored', (tester) async {
+  testWidgets('Japanese takes over the whole screen at once and is stored', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pump(tester);
-    expect(find.text('ctx 取消'), findsOneWidget);
-    expect(find.text('plain 取消'), findsOneWidget);
-
-    await choose(tester, AppLanguage.en);
     expect(find.text('ctx Cancel'), findsOneWidget);
     expect(find.text('plain Cancel'), findsOneWidget);
-    expect(find.text('Language'), findsOneWidget);
-    expect(AppLocale.current, AppLocale.en);
-    expect(Localizations.localeOf(tester.element(find.byType(_Page))), AppLocale.en);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString(AppLanguageController.prefsKey), 'en');
 
-    await choose(tester, AppLanguage.zh);
-    expect(find.text('plain 取消'), findsOneWidget);
-    expect(AppLocale.current, AppLocale.zhCN);
+    await choose(tester, AppLanguage.ja);
+    final ja = lookupL10n(AppLocale.ja);
+    expect(find.text('ctx ${ja.commonCancel}'), findsOneWidget);
+    expect(find.text('plain ${ja.commonCancel}'), findsOneWidget);
+    expect(AppLocale.current, AppLocale.ja);
+    expect(Localizations.localeOf(tester.element(find.byType(_Page))), AppLocale.ja);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(AppLanguageController.prefsKey), 'ja');
+
+    await choose(tester, AppLanguage.en);
+    expect(find.text('plain Cancel'), findsOneWidget);
+    expect(AppLocale.current, AppLocale.en);
   });
 
-  testWidgets('switching to Japanese pins ja_JP glyphs and avoids falling back to Chinese', (tester) async {
+  testWidgets('switching to Japanese pins ja_JP glyphs and avoids falling back to English', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pump(tester);
 
     await choose(tester, AppLanguage.ja);
     expect(AppLocale.current, AppLocale.ja);
     expect(find.text('日本語'), findsOneWidget);
-    expect(find.text('plain 取消'), findsNothing);
+    expect(find.text('plain Cancel'), findsNothing);
     final theme = Theme.of(tester.element(find.byType(_Page)));
     expect(theme.textTheme.bodyMedium?.locale, const Locale('ja', 'JP'));
     final prefs = await SharedPreferences.getInstance();

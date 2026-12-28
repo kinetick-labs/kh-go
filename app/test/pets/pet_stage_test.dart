@@ -421,10 +421,10 @@ void main() {
       await pumpPet(tester);
       await tester.longPressAt(hitBox(tester, deepy).center);
       await tester.pumpAndSettle();
-      expect(find.text('换宠物'), findsOneWidget);
-      expect(find.text('藏起来 1 小时'), findsOneWidget);
-      expect(find.text('宠物设置'), findsOneWidget);
-      await tester.tap(find.text('藏起来 1 小时'));
+      expect(find.text('Change pet'), findsOneWidget);
+      expect(find.text('Hide for 1 hour'), findsOneWidget);
+      expect(find.text('Pet settings'), findsOneWidget);
+      await tester.tap(find.text('Hide for 1 hour'));
       await tester.pumpAndSettle();
       expect(container.read(petPrefsProvider).hiddenUntil, clock.now.add(const Duration(hours: 1)));
       expect(container.read(petLayerShownProvider), isFalse);
@@ -581,7 +581,7 @@ void main() {
       final bubble = find.byType(PetBubbleView);
       expect(bubble, findsOneWidget);
       expect(find.text('修复登录重复提交'), findsOneWidget);
-      expect(find.text('出错了'), findsOneWidget);
+      expect(find.text('Error'), findsOneWidget);
       final r = tester.getRect(bubble);
       // Over the body and over what the state holds up (error's sparks).
       final top = math.min(deepy.contentBox.top, deepy.animFor(PetStateName.error).box.top);

@@ -111,7 +111,7 @@ void main() {
       expect(rig.dirty(tester), isTrue);
       if (kind == 'privateKey') {
         expect(rig.text(tester, rig.passphrase), isEmpty);
-        expect(find.text('已保存私钥密码（留空保持不变）'), findsOneWidget);
+        expect(find.text('Passphrase saved (leave empty to keep)'), findsOneWidget);
       }
     });
   }
@@ -123,15 +123,15 @@ void main() {
     await tester.enterText(rig.password, '');
     await rig.loaded(tester);
     expect(rig.text(tester, rig.password), isEmpty);
-    expect(find.text('已保存密码（留空保持不变）'), findsOneWidget);
+    expect(find.text('Password saved (leave empty to keep)'), findsOneWidget);
     expect(rig.dirty(tester), isFalse);
   });
 
   testWidgets('programmatic paste before storage completion is preserved', (tester) async {
     final rig = _Rig();
     await rig.pump(tester, privateKey: true);
-    await tester.ensureVisible(find.text('粘贴'));
-    await tester.tap(find.text('粘贴'));
+    await tester.ensureVisible(find.text('Paste'));
+    await tester.tap(find.text('Paste'));
     await tester.pumpAndSettle();
     expect(rig.text(tester, rig.key), 'pasted-private-key');
     await rig.loaded(tester);
@@ -145,8 +145,8 @@ void main() {
     await rig.loaded(tester);
     expect(rig.text(tester, rig.key), isEmpty);
     expect(rig.text(tester, rig.passphrase), isEmpty);
-    expect(find.text('已保存私钥（留空保持不变）'), findsOneWidget);
-    expect(find.text('已保存私钥密码（留空保持不变）'), findsOneWidget);
+    expect(find.text('Private key saved (leave empty to keep)'), findsOneWidget);
+    expect(find.text('Passphrase saved (leave empty to keep)'), findsOneWidget);
     expect(rig.dirty(tester), isFalse);
   });
 
@@ -156,7 +156,7 @@ void main() {
     tester.widget<TextField>(rig.key).controller!.selection = const TextSelection.collapsed(offset: 0);
     await rig.loaded(tester);
     expect(rig.text(tester, rig.key), isEmpty);
-    expect(find.text('已保存私钥（留空保持不变）'), findsOneWidget);
+    expect(find.text('Private key saved (leave empty to keep)'), findsOneWidget);
     expect(rig.dirty(tester), isFalse);
   });
 

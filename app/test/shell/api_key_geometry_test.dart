@@ -19,7 +19,7 @@ void main() {
         ),
       );
       await tester.pump();
-      return tester.getRect(find.byTooltip('返回'));
+      return tester.getRect(find.byTooltip('Back'));
     }
 
     final expected = await pump(AppPage.list(title: '基准', children: const []));

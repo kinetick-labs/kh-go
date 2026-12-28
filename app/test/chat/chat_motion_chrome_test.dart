@@ -271,7 +271,7 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 260));
       expect(find.text('修复登录重复提交'), findsOneWidget);
-      expect(find.text('本机'), findsOneWidget);
+      expect(find.text('This phone'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -358,16 +358,16 @@ void main() {
       expect(find.byType(ExpandableToolbar), findsOneWidget);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsOneWidget);
       // No modal bottom sheet title bar.
-      expect(find.text('发送方式'), findsNothing);
-      expect(find.text('插话'), findsOneWidget);
-      expect(find.text('中断并发送'), findsOneWidget);
-      expect(find.text('排队'), findsOneWidget);
+      expect(find.text('Send mode'), findsNothing);
+      expect(find.text('Steer'), findsOneWidget);
+      expect(find.text('Interrupt and send'), findsOneWidget);
+      expect(find.text('Queue'), findsOneWidget);
 
       final toolbarRect = tester.getRect(find.byKey(const ValueKey('send-mode-toolbar')));
       final composerRect = tester.getRect(find.byType(Composer));
       expect(toolbarRect.bottom, lessThanOrEqualTo(composerRect.top));
 
-      await tester.tap(find.text('中断并发送'));
+      await tester.tap(find.text('Interrupt and send'));
       await pumpFrames(tester, 5);
 
       expect(harness.controllers['A']!.sent, ['先停一下']);
@@ -412,7 +412,7 @@ void main() {
       // Quote added after opening the toolbar: tapping Queue must not send.
       container.read(composerQuoteProvider.notifier).set('A', '新增引文');
       await tester.pump();
-      await tester.tap(find.text('排队'));
+      await tester.tap(find.text('Queue'));
       await pumpFrames(tester, 5);
       expect(harness.controllers['A']!.sent, isEmpty);
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
@@ -436,9 +436,9 @@ void main() {
       await pumpFrames(tester, 4);
 
       expect(find.byKey(const ValueKey('send-mode-toolbar')), findsNothing);
-      expect(find.text('发送方式'), findsOneWidget);
+      expect(find.text('Send mode'), findsOneWidget);
 
-      await tester.tap(find.text('排队'));
+      await tester.tap(find.text('Queue'));
       await pumpFrames(tester, 4);
       expect(harness.controllers['A']!.sent, ['先停一下']);
       expect(harness.controllers['A']!.sentModes, [SendMode.queue]);

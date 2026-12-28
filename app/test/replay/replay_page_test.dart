@@ -213,7 +213,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('18 个登录测试全部通过'), findsOneWidget);
     // The todo list of the last turn stays, all done.
-    expect(find.textContaining('全部完成', findRichText: true), findsOneWidget);
+    expect(find.textContaining('All done', findRichText: true), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('replay-play')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -323,7 +323,7 @@ void main() {
   test('markdown for 接着聊 keeps the work as one line a call', () {
     final md = conversationMarkdown(richConversation());
     expect(md.split('\n').where((l) => l.startsWith('- ')).length, 4);
-    expect(md, contains('（附件：1 张图片）'));
+    expect(md, contains(' (附件：1 张图片)'));
     expect(ToolStatus.values, isNotEmpty);
   });
 }

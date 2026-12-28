@@ -102,14 +102,14 @@ void main() {
     testWidgets('a brief notice dismisses immediately when tapping ${edge ? 'its padding' : 'its text'}', (
       tester,
     ) async {
-      await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'));
+      await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'));
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       if (edge) {
         final card = find.descendant(of: find.byType(SnackBar), matching: find.byType(Material)).first;
         await tester.tapAt(tester.getRect(card).bottomRight - const Offset(2, 2));
       } else {
-        await tester.tap(find.text('已复制'));
+        await tester.tap(find.text('Copied'));
       }
       await tester.pump();
       expect(find.byType(SnackBar), findsNothing);
@@ -118,10 +118,10 @@ void main() {
 
   testWidgets('dismissing a notice does not tap through to the control underneath', (tester) async {
     var taps = 0;
-    await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'), onUnderNotice: () => taps++);
+    await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'), onUnderNotice: () => taps++);
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('已复制'));
+    await tester.tap(find.text('Copied'));
     await tester.pump();
     expect(find.byType(SnackBar), findsNothing);
     expect(taps, 0);
@@ -135,9 +135,9 @@ void main() {
     });
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('保存失败'));
+    await tester.tap(find.text('Couldn’t save'));
     await tester.pump();
-    expect(find.text('保存失败'), findsOneWidget);
+    expect(find.text('Couldn’t save'), findsOneWidget);
   });
 
   testWidgets('copying a message confirms briefly', (tester) async {
@@ -232,7 +232,7 @@ void main() {
   });
 
   testWidgets('a second confirmation replaces the first instead of queueing', (tester) async {
-    await _pumpPage(tester, (context) => showBriefNotice(context, '已复制'));
+    await _pumpPage(tester, (context) => showBriefNotice(context, 'Copied'));
     await tester.tap(find.text('go'));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('go'));

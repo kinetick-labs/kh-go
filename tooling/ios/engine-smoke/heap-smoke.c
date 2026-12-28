@@ -44,7 +44,7 @@ static int probe(int argc, char** argv) {
   }
   int passed = 1;
   for (int round = 1; round <= 2; ++round) {
-    if (setenv("DSH_IOS_HEAP_SMOKE_ROUND", round == 1 ? "1" : "2", 1) != 0) return 70;
+    if (setenv("KH_IOS_HEAP_SMOKE_ROUND", round == 1 ? "1" : "2", 1) != 0) return 70;
     char* arguments[] = {"heap-probe", "--jitless", "--import", argv[2], argv[3], NULL};
     const int code = start(5, arguments);
     const int expected = round == 1 ? 70 : 0;

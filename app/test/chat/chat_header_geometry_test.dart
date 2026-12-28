@@ -114,7 +114,7 @@ void main() {
         final pill = _rect(tester, 'chat-title-pill');
         final menu = _rect(tester, 'chat-menu');
         final fresh = _rect(tester, 'chat-new-chat');
-        final status = tester.getRect(find.text('连接已断开'));
+        final status = tester.getRect(find.text('Disconnected'));
         expect(pill.top - bar.top, closeTo(bar.bottom - pill.bottom, 0.1));
         expect(menu.size, const Size.square(44));
         expect(fresh.size, menu.size);
@@ -246,11 +246,11 @@ void main() {
 
     testWidgets('the depth is still read out when it is not shown', (tester) async {
       final semantics = tester.ensureSemantics();
-      await _pump(tester, width: 360, scale: 1, title: long, status: '本机');
-      expect(find.text('V4 Pro · 高'), findsNothing);
+      await _pump(tester, width: 360, scale: 1, title: long, status: 'This phone');
+      expect(find.text('V4 Pro · High'), findsNothing);
       expect(find.text('V4 Pro'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('模型：V4 Pro，思考深度高')),
+        tester.getSemantics(find.bySemanticsLabel('Model: V4 Pro，思考深度高')),
         isSemantics(isButton: true, hasTapAction: true),
       );
       semantics.dispose();

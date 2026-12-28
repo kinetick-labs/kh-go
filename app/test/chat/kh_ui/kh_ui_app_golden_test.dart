@@ -100,7 +100,7 @@ void main() {
         ..say('e', 'Failed to load script https://cdn.jsdelivr.net/npm/chart.js@4');
       await settle(tester);
       await settle(tester);
-      await tester.tap(find.text('2 个错误'));
+      await tester.tap(find.text('2 errors'));
       await settle(tester);
       await settle(tester);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/kh_ui_app_states_$suffix.png'));

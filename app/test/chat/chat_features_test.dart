@@ -186,8 +186,8 @@ void main() {
     testWidgets('a finished turn ends with its change card', (tester) async {
       await pumpChat(tester, _changesHarness());
       // The latest turn sits right above the composer, its card last.
-      expect(find.text('改动了 1 个文件'), findsOneWidget);
-      final card = tester.getRect(find.text('改动了 1 个文件'));
+      expect(find.text('Changed 1 file'), findsOneWidget);
+      final card = tester.getRect(find.text('Changed 1 file'));
       final answer = tester.getRect(find.textContaining('加好了'));
       expect(card.top, greaterThan(answer.bottom));
     });
@@ -211,8 +211,8 @@ void main() {
         await tester.tap(find.byType(TurnProcess).at(i));
         await pumpFrames(tester);
       }
-      expect(find.text('执行 1 条命令 · 改了 2 个文件 · 读了 1 个文件 · 搜索 1 次'), findsOneWidget);
-      expect(find.text('改动了 2 个文件'), findsOneWidget);
+      expect(find.text('Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time'), findsOneWidget);
+      expect(find.text('Changed 2 files'), findsOneWidget);
       expect(find.text('/compact'), findsOneWidget);
 
       await tester.tap(
@@ -220,11 +220,11 @@ void main() {
       );
       await pumpFrames(tester);
       expect(find.byType(ChangeDiffPage), findsOneWidget);
-      expect(find.text('修改 2 次'), findsOneWidget);
-      await tester.tap(find.text('复制路径'));
+      expect(find.text('Edited 2 times'), findsOneWidget);
+      await tester.tap(find.text('Copy path'));
       await pumpFrames(tester, 2);
       expect(copied, ['/root/workspace/app/lib/auth/login_controller.dart']);
-      expect(find.text('已复制路径'), findsOneWidget);
+      expect(find.text('Path copied'), findsOneWidget);
     });
 
     testWidgets('diff page with animations off: another file is a jump, not a zero-length scroll (#798)', (
@@ -261,7 +261,7 @@ void main() {
         ),
       );
       expect(find.byType(ToolRow), findsNothing);
-      await tester.tap(find.text('执行 1 条命令 · 改了 2 个文件 · 读了 1 个文件 · 搜索 1 次'));
+      await tester.tap(find.text('Ran 1 command · Edited 2 files · Read 1 file · Searched 1 time'));
       await pumpFrames(tester, 4);
       expect(find.byType(ToolRow), findsNWidgets(6));
     });
@@ -369,7 +369,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byIcon(AppIcons.send));
       await pumpFrames(tester, 6);
-      expect(find.text('选择模型'), findsOneWidget);
+      expect(find.text('Choose model'), findsOneWidget);
       await tester.tap(find.byType(SheetDragHandle));
       await pumpFrames(tester, 6);
 
@@ -399,7 +399,7 @@ void main() {
       expect(tester.widget<ContextRing>(find.byType(ContextRing)).fraction, closeTo(0.06, 0.01));
       expect(find.text('6%'), findsNothing);
       await _openUsageSheet(tester);
-      expect(find.text('用量'), findsOneWidget);
+      expect(find.text('Usage'), findsOneWidget);
       expect(find.text('6%'), findsOneWidget);
       expect(find.text('71K'), findsOneWidget); // input incl. cache
       expect(find.text('74%'), findsOneWidget); // cache hit rate
@@ -410,11 +410,11 @@ void main() {
     testWidgets('low balance banner: top-up link and dismiss', (tester) async {
       final harness = _changesHarness(balance: lowBalance);
       await pumpChat(tester, harness);
-      expect(find.textContaining('余额仅剩 ¥3.20'), findsOneWidget);
-      expect(find.text('去充值'), findsOneWidget);
-      await tester.tap(find.byTooltip('关闭').last);
+      expect(find.textContaining('Only ¥3.20 left'), findsOneWidget);
+      expect(find.text('Top up'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close').last);
       await pumpFrames(tester, 4);
-      expect(find.textContaining('余额仅剩 ¥3.20'), findsNothing);
+      expect(find.textContaining('Only ¥3.20 left'), findsNothing);
     });
 
     testWidgets('empty catalog asks for an API key', (tester) async {
@@ -424,14 +424,14 @@ void main() {
       );
       await pumpChat(tester, harness);
       // The new chat's header chip (and the composer's, once typing) asks for one.
-      expect(find.descendant(of: find.byType(ModelChip), matching: find.text('选择模型')), findsOneWidget);
+      expect(find.descendant(of: find.byType(ModelChip), matching: find.text('Choose model')), findsOneWidget);
       await tester.tap(find.byType(TextField));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.byKey(const ValueKey('composer-model')));
       await pumpFrames(tester, 8);
-      expect(find.text('需要 API Key'), findsOneWidget);
-      expect(find.text('填写 API Key'), findsOneWidget);
+      expect(find.text('API key needed'), findsOneWidget);
+      expect(find.text('Enter API key'), findsOneWidget);
       expect(harness.balanceRequests, isEmpty);
     });
   });

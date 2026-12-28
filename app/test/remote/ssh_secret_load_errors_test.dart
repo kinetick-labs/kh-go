@@ -107,7 +107,7 @@ class _Rig {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(FilledButton, '保存'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
   }
 }
@@ -135,14 +135,14 @@ void main() {
 
     await rig.rename(tester, 'Renamed host', _host.name);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     rig.secrets.failedKey = null;
     await rig.open(tester);
     expect(rig.text(tester, rig.key), isEmpty);
     expect(rig.text(tester, rig.passphrase), isEmpty);
-    expect(find.text('已保存私钥（留空保持不变）'), findsOneWidget);
-    expect(find.text('已保存私钥密码（留空保持不变）'), findsOneWidget);
+    expect(find.text('Private key saved (leave empty to keep)'), findsOneWidget);
+    expect(find.text('Passphrase saved (leave empty to keep)'), findsOneWidget);
     await rig.rename(tester, _host.name, 'Renamed host');
     await rig.save(tester);
     expect(rig.returned.last?.name, 'Renamed host');
@@ -165,7 +165,7 @@ void main() {
       await tester.ensureVisible(rig.key);
       await tester.pumpAndSettle();
       await tester.enterText(rig.key, _privateKey);
-      final test = find.widgetWithText(FilledButton, '测试连接');
+      final test = find.widgetWithText(FilledButton, 'Test');
       await tester.ensureVisible(test);
       await tester.tap(test);
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -194,7 +194,7 @@ void main() {
       await rig.open(tester);
       expect(rig.text(tester, rig.key), isEmpty);
       expect(rig.text(tester, rig.passphrase), isEmpty);
-      expect(find.text('已保存私钥（留空保持不变）'), findsOneWidget);
+      expect(find.text('Private key saved (leave empty to keep)'), findsOneWidget);
       expect(find.byKey(const ValueKey('ssh-clear-passphrase')), clear ? findsOneWidget : findsNothing);
       await rig.rename(tester, _host.name, 'Renamed host');
       if (clear) {
@@ -217,7 +217,7 @@ void main() {
     rig.secrets.failedKey = SshSecrets.passphraseKey(_host.id);
     await rig.mount(tester);
     await rig.open(tester);
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     rig.secrets.gate.complete();
     await tester.pumpAndSettle();

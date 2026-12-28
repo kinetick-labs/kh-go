@@ -29,8 +29,8 @@ Future<(PreviewTavern, String)> _open(WidgetTester tester) async {
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: TavernChatPage(chatId: chat),
       ),
@@ -53,15 +53,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final path = (await tester.runAsync(() => tavern.path(chat)))!;
-    expect(path.last.text, '（我坐到炉边。）');
+    expect(path.last.text, ' (我坐到炉边。)');
     expect(find.textContaining('我看向楼梯', findRichText: true), findsNothing);
     // Nothing gone: the old end is still in the tree.
     final tree = (await tester.runAsync(() => tavern.tree(chat)))!;
-    expect(tree.map((n) => n.preview), contains('（我看向楼梯。）'));
+    expect(tree.map((n) => n.preview), contains(' (我看向楼梯。)'));
 
-    await tester.tap(find.text('撤销'));
+    await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
-    expect((await tester.runAsync(() => tavern.path(chat)))!.last.text, '（我看向楼梯。）');
+    expect((await tester.runAsync(() => tavern.path(chat)))!.last.text, ' (我看向楼梯。)');
     expect(find.textContaining('我看向楼梯', findRichText: true), findsOneWidget);
   });
 

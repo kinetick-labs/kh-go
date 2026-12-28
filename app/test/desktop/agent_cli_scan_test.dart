@@ -109,7 +109,7 @@ Widget _wrapApp(Widget home, List<Override> overrides) => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: testTheme(Brightness.light),
-    locale: AppLocale.zhCN,
+    locale: AppLocale.en,
     supportedLocales: AppLocale.supported,
     localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
@@ -126,7 +126,7 @@ List<Override> _baseOverrides(_FakeScanCarrier carrier, {DateTime Function()? cl
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
 
@@ -625,26 +625,26 @@ void main() {
 
       // Claude needs-component bug fixed: shows version + needs-component + source + Off-PATH + Install button, NOT 未安装.
       expect(find.textContaining('2.1.34'), findsOneWidget);
-      expect(find.textContaining('已找到 CLI · 需装组件'), findsOneWidget);
+      expect(find.textContaining('CLI found · needs component'), findsOneWidget);
       expect(find.textContaining('npm'), findsWidgets);
-      expect(find.textContaining('不在 PATH 中'), findsOneWidget);
+      expect(find.textContaining('Off-PATH'), findsOneWidget);
       expect(find.text('WSL · Ubuntu-24.04'), findsOneWidget);
-      expect(find.text('安装'), findsOneWidget);
-      expect(find.text('未安装'), findsNothing);
+      expect(find.text('Install'), findsOneWidget);
+      expect(find.text('Not installed'), findsNothing);
 
       // Broken diagnostic shown directly.
-      expect(find.textContaining('检测异常'), findsOneWidget);
+      expect(find.textContaining('Check failed'), findsOneWidget);
       expect(find.textContaining('spawn EACCES'), findsOneWidget);
 
       // Scroll down to verify WSL card & toggle.
       final wslCard = find.byKey(const ValueKey('agents-wsl-card'));
       await tester.scrollUntilVisible(wslCard, 200);
-      expect(find.text('WSL 环境'), findsOneWidget);
+      expect(find.text('WSL'), findsOneWidget);
       expect(find.textContaining('不会自动唤醒'), findsOneWidget);
       expect(find.text('Ubuntu-24.04'), findsOneWidget);
-      expect(find.text('运行中'), findsOneWidget);
+      expect(find.text('Running'), findsOneWidget);
       expect(find.text('Debian'), findsOneWidget);
-      expect(find.text('休眠中 · 快照'), findsOneWidget);
+      expect(find.text('Asleep · cached'), findsOneWidget);
 
       // Toggle WSL scan off -> calls op: settings { scanWsl: false }.
       await tester.tap(find.byKey(const ValueKey('agents-wsl-toggle')));
@@ -709,8 +709,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('agent-install-component')), findsOneWidget);
-      expect(find.textContaining('已找到 CLI · 需装组件'), findsOneWidget);
-      expect(find.textContaining('不在 PATH 中'), findsWidgets);
+      expect(find.textContaining('CLI found · needs component'), findsOneWidget);
+      expect(find.textContaining('Off-PATH'), findsWidgets);
       expect(find.byKey(const ValueKey('agent-settings-rescan')), findsOneWidget);
 
       // Open custom CLI path sheet, enter custom path, save and check.
@@ -726,8 +726,8 @@ void main() {
         ),
         isTrue,
       );
-      expect(find.textContaining('可用'), findsOneWidget);
-      expect(find.text('自定义路径'), findsOneWidget);
+      expect(find.textContaining('Ready'), findsOneWidget);
+      expect(find.text('Custom path'), findsOneWidget);
 
       // Open again and reset to auto-detect.
       final customPathRow = find.byKey(const ValueKey('agent-custom-cli-path-row'));
@@ -798,7 +798,7 @@ void main() {
       // Codex is immediately visible (no fake 320ms stagger timer), while Claude is actively checking.
       expect(find.text('Codex'), findsOneWidget);
       expect(find.text('Claude Code'), findsOneWidget);
-      expect(find.textContaining('正在检测…'), findsOneWidget);
+      expect(find.textContaining('Checking…'), findsOneWidget);
       expect(find.byType(AgentRowSpinner), findsOneWidget);
 
       // Resolve Claude's probe -> immediately transitions to settled without waiting on any timer.
@@ -866,15 +866,15 @@ void main() {
       // 1) AgentsPage: shows 版本过旧 + 更新 pill (NOT 检测异常) and elides long WSL badge without overflow.
       await tester.pumpWidget(_wrapApp(const AgentsPage(), _baseOverrides(carrier)));
       await tester.pumpAndSettle();
-      expect(find.textContaining('版本过旧'), findsOneWidget);
-      expect(find.textContaining('检测异常'), findsNothing);
+      expect(find.textContaining('Outdated'), findsOneWidget);
+      expect(find.textContaining('Check failed'), findsNothing);
       expect(find.byKey(const ValueKey('agent-update-codex')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 2) AgentSettingsPage: shows 版本过旧 + 更新 card (NOT broken diagnostic card).
       await tester.pumpWidget(_wrapApp(const AgentSettingsPage(backendId: 'codex'), _baseOverrides(carrier)));
       await tester.pumpAndSettle();
-      expect(find.textContaining('版本过旧'), findsOneWidget);
+      expect(find.textContaining('Outdated'), findsOneWidget);
       expect(find.byKey(const ValueKey('agent-update-stale')), findsOneWidget);
       expect(find.byKey(const ValueKey('agent-broken-diagnostic')), findsNothing);
       expect(tester.takeException(), isNull);
@@ -894,8 +894,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('版本过旧'), findsOneWidget);
-      expect(find.text('更新'), findsOneWidget);
+      expect(find.textContaining('Outdated'), findsOneWidget);
+      expect(find.text('updated '), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -1258,7 +1258,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('agents-startup')), findsOneWidget);
-      expect(find.text('跟随上次'), findsOneWidget);
+      expect(find.text('Follow last used'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('agents-startup')));
       await tester.pumpAndSettle();
@@ -1276,7 +1276,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('startup-agent-option-last')));
       await tester.pumpAndSettle();
-      expect(find.text('跟随上次'), findsOneWidget);
+      expect(find.text('Follow last used'), findsOneWidget);
       expect(prefs.getString(StartupAgentController.keyFor(_testHost)), isNull);
       expect(tester.takeException(), isNull);
     });

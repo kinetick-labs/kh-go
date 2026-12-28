@@ -168,7 +168,7 @@ Future<void> _openSheet(WidgetTester tester, List<Override> overrides) async {
   usePhoneView(tester);
   await tester.pumpWidget(_bar(overrides));
   await pumpFrames(tester);
-  await tester.tap(find.widgetWithText(ComposerCapsule, '插件'));
+  await tester.tap(find.widgetWithText(ComposerCapsule, 'Plugins'));
   await pumpFrames(tester, 12);
 }
 
@@ -290,8 +290,8 @@ void main() {
       expect(container.read(chatNativePanelsProvider).map((p) => p.id), ['usage', 'album']);
       final labels = _capsules(tester);
       expect(labels, hasLength(9));
-      expect(labels.last, '插件');
-      expect(labels.where((l) => l.startsWith('按钮')), hasLength(8));
+      expect(labels.last, 'Plugins');
+      expect(labels.where((l) => l.startsWith('button')), hasLength(8));
 
       await tester.pumpWidget(_bar(_overrides(_bridge(panels: false, capsules: 1))));
       await pumpFrames(tester);
@@ -315,7 +315,7 @@ void main() {
   });
 
   group('the side panel\'s pane', () {
-    Finder otherPages() => find.widgetWithText(ListPageRow, '插件');
+    Finder otherPages() => find.widgetWithText(ListPageRow, 'Plugins');
 
     Future<void> pane(WidgetTester tester, Map<String, List<SlotOccupant>> web, {VoidCallback? onOtherPages}) async {
       usePhoneView(tester);
@@ -358,7 +358,7 @@ void main() {
         Slots.main: [seats.occupant(Slots.main, seats.probe, 'k4-panel')],
         Slots.conversationView: [seats.occupant(Slots.conversationView, seats.probe, 'memory', label: '记忆')],
       }, onOtherPages: () => opened = true);
-      expect(find.text('记忆'), findsOneWidget);
+      expect(find.text('Memories'), findsOneWidget);
       expect(otherPages(), findsOneWidget);
       await tester.tap(otherPages());
       expect(opened, isTrue);
@@ -380,11 +380,11 @@ void main() {
       tester,
     ) async {
       await _openSheet(tester, _overrides(_bridge(), web: _web));
-      expect(find.text('插件'), findsWidgets);
+      expect(find.text('Plugins'), findsWidgets);
       final frames = find.byType(PluginFrame);
       expect(frames, findsNWidgets(2));
       final names = [for (final f in tester.widgetList<PluginFrame>(frames)) f.pluginName];
-      expect(names, ['用量', '相册']);
+      expect(names, ['Usage', 'Photos']);
       final sources = tester.getRect(find.byKey(const ValueKey('chat-plugins-sources')));
       final island = tester.getRect(find.byKey(const ValueKey('chat-plugins-island')));
       final last = tester.getRect(frames.last);
@@ -397,7 +397,7 @@ void main() {
       }
       final spec = tester.widget<seats.FakeIsland>(find.byType(seats.FakeIsland)).spec;
       expect(spec.slot, Slots.chatSheet);
-      expect(find.textContaining('网页插件'), findsOneWidget);
+      expect(find.textContaining('Web plugins'), findsOneWidget);
       // The ways in sit under the island, KH Go Web always last: a part that
       // opens something the island never shows still has a way in.
       expect(find.byKey(const ValueKey('chat-plugins-ways-in')), findsOneWidget);
@@ -416,7 +416,7 @@ void main() {
       await pumpFrames(tester);
       expect(find.byType(seats.FakeIsland), findsNothing);
       expect(find.byKey(const ValueKey('chat-plugins-web-link')), findsOneWidget);
-      await tester.tap(find.text('在网页版打开'));
+      await tester.tap(find.text('Open in KH Go Web'));
       expect(seats.openedWeb.single, const DshWebTarget(sessionId: 's1'));
       expect(tester.takeException(), isNull);
     });

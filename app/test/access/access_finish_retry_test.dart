@@ -48,11 +48,11 @@ void main() {
     await tester.tap(find.byKey(_done));
     await _frames(tester);
     expect(done, 0);
-    expect(find.text('没能完成设置'), findsOneWidget);
+    expect(find.text('Couldn’t finish setup'), findsOneWidget);
     expect(c.read(accessSetupProvider).features, {AccessFeature.voice}, reason: 'the step is not over');
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.widgetWithText(SnackBarAction, '重试'));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
     await _frames(tester);
     expect(done, 1, reason: '重试 goes on');
     expect(c.read(accessSetupProvider).features, isNull);

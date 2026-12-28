@@ -17,7 +17,7 @@ export function expected() {
   const inputs = JSON.parse(readFileSync(join(dir, 'inputs.json'), 'utf8'))
   const out = {}
   for (const c of inputs) {
-    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'zh' })
+    const r = checkView(c.view, { budget: c.budget, data: c.data, lang: 'en' })
     out[c.name] = { fatal: r.fatal, title: r.title, issues: r.issues.map(({ path, message, kind }) => ({ path, message, kind })) }
   }
   return `${JSON.stringify(out, null, 1)}\n`

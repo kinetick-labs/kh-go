@@ -246,7 +246,7 @@ void main() {
     });
 
     testWidgets('UpdateSheet hides Android Shizuku/ADB and Export APK on Windows desktop', (tester) async {
-      AppLocale.use(AppLocale.zhCN);
+      AppLocale.use(AppLocale.en);
       final state = AppUpdateState(
         loaded: true,
         installable: true,
@@ -274,7 +274,7 @@ void main() {
           overrides: [appUpdateProvider.overrideWith(() => _FixedDesktopUpdate(state))],
           child: MaterialApp(
             theme: testTheme(Brightness.light),
-            locale: AppLocale.zhCN,
+            locale: AppLocale.en,
             supportedLocales: AppLocale.supported,
             localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
             home: const Scaffold(body: UpdateSheet()),
@@ -285,7 +285,7 @@ void main() {
 
       expect(find.text('KH Go 2.2.0'), findsOneWidget);
       expect(find.text('2.1.1 → 2.2.0'), findsOneWidget);
-      expect(find.text('安装并重启'), findsOneWidget);
+      expect(find.text('Install & restart'), findsOneWidget);
       expect(find.byKey(const ValueKey('update-route-system')), findsNothing);
       expect(find.byKey(const ValueKey('update-export-apk')), findsNothing);
     });

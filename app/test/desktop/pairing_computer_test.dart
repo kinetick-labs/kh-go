@@ -108,7 +108,7 @@ void main() {
       usePhoneView(tester);
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
-      expect(find.text('先登录 DeepSeek 账号'), findsNothing);
+      expect(find.text('Sign in to DeepSeek first'), findsNothing);
       await tester.tap(find.text('stand-in camera'));
       await tester.pumpAndSettle();
       expect(find.text('Desk'), findsOneWidget);

@@ -254,7 +254,7 @@ void main() {
       await pump(tester, card(report));
 
       await longPressOn(tester, find.text('月均'));
-      expect(sheetRows(tester), ['保存图片', '分享图片', '复制文字']);
+      expect(sheetRows(tester), ['Save image', 'Share image', 'Copy text']);
       await closeSheet(tester);
 
       await longPressOn(tester, find.byType(DshUiChartView));
@@ -263,7 +263,7 @@ void main() {
 
       // Three columns or fewer, six rows or fewer: no full screen, as no key.
       await longPressOn(tester, find.text('房租'));
-      expect(sheetRows(tester), ['保存图片', '分享图片', '复制数据', '复制文字']);
+      expect(sheetRows(tester), ['Save image', 'Share image', 'Copy data', 'Copy text']);
     });
 
     testWidgets('a slider and a stepper keep their touches; the rest of a live card opens the sheet', (tester) async {
@@ -288,8 +288,8 @@ void main() {
       expect(find.byType(MenuSheet), findsNothing);
       expect(value(), greaterThan(before));
 
-      await longPressOn(tester, find.text('合计'));
-      expect(sheetRows(tester), ['保存图片', '分享图片', '复制文字']);
+      await longPressOn(tester, find.text('Total'));
+      expect(sheetRows(tester), ['Save image', 'Share image', 'Copy text']);
     });
 
     testWidgets('in a message the card wins over text selection; the text around it does not open the sheet', (
@@ -312,7 +312,7 @@ void main() {
         ),
       );
       await longPressOn(tester, find.text('近三月支出'));
-      expect(sheetRows(tester), ['保存图片', '分享图片', '复制文字']);
+      expect(sheetRows(tester), ['Save image', 'Share image', 'Copy text']);
       await closeSheet(tester);
 
       await longPressOn(tester, find.text('前面的一段话'));
@@ -324,14 +324,14 @@ void main() {
       await pump(tester, card(report));
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      await tester.tap(find.text('复制数据'));
+      await tester.tap(find.text('Copy data'));
       await tester.pumpAndSettle();
       await longPressOn(tester, find.text('月均'));
-      await tester.tap(find.text('复制文字'));
+      await tester.tap(find.text('Copy text'));
       await tester.pumpAndSettle();
 
       expect(copied, [',餐饮,交通\n1月,1200,300\n2月,1350.5,280\n3月,980,', dshUiSummary(viewOf(report))]);
-      expect(find.text('已复制'), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
     });
 
     testWidgets('a plugin view: the chart gets the sheet and full screen, its layout as the author drew it', (
@@ -358,12 +358,12 @@ void main() {
       );
       // No key, no band: the chart starts where the view does.
       expect(find.byType(DshUiExpandable), findsNothing);
-      expect(find.bySemanticsLabel('全屏查看'), findsNothing);
+      expect(find.bySemanticsLabel('View full screen'), findsNothing);
       expect(tester.getTopLeft(find.byType(DshUiChartView)).dy, tester.getTopLeft(find.byType(PluginView)).dy);
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      expect(sheetRows(tester), ['全屏查看', '保存图片', '分享图片', '复制数据']);
-      await tester.tap(find.text('全屏查看'));
+      expect(sheetRows(tester), ['View full screen', 'Save image', 'Share image', 'Copy data']);
+      await tester.tap(find.text('View full screen'));
       await tester.pumpAndSettle();
       expect(find.byType(DshUiChartFull), findsOneWidget);
     });
@@ -375,7 +375,7 @@ void main() {
       await pump(tester, card(report));
 
       await longPressOn(tester, find.text('月均'));
-      await tester.tap(find.text('保存图片'));
+      await tester.tap(find.text('Save image'));
       await tester.pump();
       await tester.pump();
 
@@ -397,7 +397,7 @@ void main() {
       expect(header.getUint32(0), closeTo(width * 3, 1));
       expect(args['name'], '近三月支出.png');
       await tester.pumpAndSettle();
-      expect(find.text('已保存到相册'), findsOneWidget);
+      expect(find.text('Saved to Photos'), findsOneWidget);
       expect(find.byType(DshUiPicture), findsNothing);
     });
 
@@ -421,7 +421,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await longPressOn(tester, find.text('要装哪些组件'));
-      await tester.tap(find.text('保存图片'));
+      await tester.tap(find.text('Save image'));
       await tester.pump();
       await tester.pump();
       final rows = tester.widgetList<DshUiOptionRow>(
@@ -443,10 +443,10 @@ void main() {
       await pump(tester, card(report));
 
       await longPressOn(tester, find.byType(DshUiChartView));
-      await tester.tap(find.text('保存图片'));
+      await tester.tap(find.text('Save image'));
       await tester.pump();
-      await untilDone(tester, () => find.text('没有存储权限，未能保存').evaluate().isNotEmpty);
-      expect(find.text('去设置'), findsOneWidget);
+      await untilDone(tester, () => find.text('Couldn’t save. Storage access is off.').evaluate().isNotEmpty);
+      expect(find.text('Open settings'), findsOneWidget);
     });
 
     test('a huge picture stays within 4096 px', () {
@@ -466,8 +466,8 @@ void main() {
       expect(find.byType(DshUiChartFull), findsOneWidget);
 
       // The page saves and shares the piece.
-      expect(find.byTooltip('保存到相册'), findsOneWidget);
-      expect(find.byTooltip('分享图片'), findsOneWidget);
+      expect(find.byTooltip('Save to Photos'), findsOneWidget);
+      expect(find.byTooltip('Share image'), findsOneWidget);
     });
   });
 }

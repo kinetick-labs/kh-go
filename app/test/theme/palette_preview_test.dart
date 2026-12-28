@@ -78,8 +78,8 @@ Widget _app(Widget home, AppAccent accent, Brightness brightness, List<Override>
     theme: withTestFonts(buildLightTheme(accent: accent)),
     darkTheme: withTestFonts(buildDarkTheme(accent: accent)),
     themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-    locale: const Locale('zh', 'CN'),
-    supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+    locale: const Locale('en'),
+    supportedLocales: const [Locale('en')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     builder: (context, child) =>
         MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),

@@ -142,8 +142,8 @@ void main() {
             child: MaterialApp(
               debugShowCheckedModeBanner: false,
               theme: buildLightTheme(),
-              locale: const Locale('zh', 'CN'),
-              supportedLocales: const [Locale('zh', 'CN')],
+              locale: const Locale('en'),
+              supportedLocales: const [Locale('en')],
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               home: Align(
                 alignment: Alignment.topLeft,
@@ -154,7 +154,7 @@ void main() {
         );
         await tester.pump();
         final word = await expectBrandLockup(tester, find.byType(BrandLockup));
-        final tagline = tester.getRect(find.text('手机上的 KH Go · 扫码获取'));
+        final tagline = tester.getRect(find.text('KH Go on your phone · Scan to get it'));
         expect(tagline.left, closeTo(word.left, 0.01));
         expect(tagline.top, greaterThanOrEqualTo(word.bottom));
       });

@@ -169,16 +169,16 @@ Future<GateRig> pumpGate(
 
 /// 外观's 继续, then 跳过 on 想让 KH Go 帮你做哪些事: on to what comes next.
 Future<void> pastAppearance(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
-  await tester.tap(find.widgetWithText(TextButton, '跳过'));
+  await tester.tap(find.widgetWithText(TextButton, 'Skip'));
   await frames(tester);
 }
 
 /// On the choice: 「本机」 is suggested on a roomy phone; 继续. Then, unless
 /// [atSlim] (or the notice is kept over it), 要精简一点吗 keeps 完整: on to 外观.
 Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false, bool atSlim = false}) async {
-  await tester.tap(find.widgetWithText(FilledButton, '继续'));
+  await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
   await frames(tester);
   if (keepNotice) return;
   await closeUsagePrivacyNotice(tester);
@@ -193,7 +193,7 @@ Future<void> keepEverything(WidgetTester tester) async {
 
 Future<void> closeUsagePrivacyNotice(WidgetTester tester) async {
   await tester.tap(
-    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('关闭')),
+    find.descendant(of: find.byKey(const ValueKey('usage-privacy-notice')), matching: find.byTooltip('Close')),
   );
   await frames(tester);
 }

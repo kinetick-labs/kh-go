@@ -83,8 +83,8 @@ void main() {
               child: MaterialApp(
                 navigatorKey: nav,
                 theme: buildLightTheme(),
-                locale: const Locale('zh', 'CN'),
-                supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+                locale: const Locale('en'),
+                supportedLocales: const [Locale('en')],
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
                 home: const Scaffold(),
               ),
@@ -114,7 +114,7 @@ void main() {
           expect(cover.isCurrent, isTrue);
           expect(container.read(tavernJumpProvider(chat)), isNull);
           expect(haptics, isEmpty);
-          expect(find.text('正在备份…'), findsNothing);
+          expect(find.text('Backing up…'), findsNothing);
           expect(find.textContaining('没能完成'), findsNothing);
         },
       );

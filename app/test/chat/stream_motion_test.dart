@@ -134,7 +134,7 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 16));
       expect(tester.state(find.byType(AssistantMessage)), same(state));
-      expect(_opacityOf(tester, find.text('回答')), 1);
+      expect(_opacityOf(tester, find.text('answers')), 1);
     }
     // 一轮结束:亲手展开的全文收回去,只剩一行预览。
     expect(pillExpanded(), isFalse);
@@ -329,11 +329,11 @@ void main() {
       ),
     );
     expect(find.byType(ToolDetail), findsNothing);
-    await tester.tap(find.text('运行'));
+    await tester.tap(find.text('Run'));
     await pumpFrames(tester, 4);
     expect(find.byType(ToolDetail), findsOneWidget);
 
-    await tester.tap(find.text('运行'));
+    await tester.tap(find.text('Run'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // Mid-collapse: still there, shrinking.

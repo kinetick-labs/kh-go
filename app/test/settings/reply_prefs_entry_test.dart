@@ -37,7 +37,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final entry = find.widgetWithText(SettingsTile, '个人偏好');
+      final entry = find.widgetWithText(SettingsTile, 'Personal preferences');
       expect(entry, host.isLocal ? findsOneWidget : findsNothing);
       if (!host.isLocal) return;
       expect(tester.widget<SettingsTile>(entry).subtitle, '用中文回答。');
@@ -52,7 +52,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('reply-prefs-save')));
       await tester.pumpAndSettle();
       expect(find.byType(ReplyPrefsPage), findsNothing);
-      expect(tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, '个人偏好')).subtitle, '回答简短。');
+      expect(tester.widget<SettingsTile>(find.widgetWithText(SettingsTile, 'Personal preferences')).subtitle, '回答简短。');
     });
   }
 }

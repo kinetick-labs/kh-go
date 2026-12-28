@@ -146,7 +146,7 @@ jobs:
         shell: bash
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      DSH_IOS_ENGINE_WORK: ${{ github.workspace }}/../engine-work
+      KH_IOS_ENGINE_WORK: ${{ github.workspace }}/../engine-work
       FLUTTER_VERSION: 3.47.7
       FLUTTER_SHA256: dd9da574c3168460550117eb0e8dd0313ae934fabf64a82a6d557fff5fd1422e
     steps:
@@ -181,7 +181,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-phone-runner-${{ env.DEVELOPER_DIR }}-${{ hashFiles('tooling/ios/phone-self-runner/**', 'tooling/ios/build-phone-self-runner.sh', 'LICENSE') }}
       - name: Use the restored phone runner library
         if: steps.phone-runner.outputs.cache-hit == 'true'
-        run: echo "DSH_PHONE_SELF_RUNNER_RESTORED=1" >> "$GITHUB_ENV"
+        run: echo "KH_PHONE_SELF_RUNNER_RESTORED=1" >> "$GITHUB_ENV"
 
       - name: Check background pause budget and lifecycle grants
         if: ${{ !inputs.archive_only }}
@@ -336,15 +336,15 @@ jobs:
           udid="$(python3 tooling/ios/engine-smoke/pick-simulator.py)"
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
-          echo "DSH_SIMULATOR=$udid" >> "$GITHUB_ENV"
+          echo "KH_SIMULATOR=$udid" >> "$GITHUB_ENV"
 
       - name: Run a round on the simulator
         if: ${{ !inputs.regression_only && !inputs.archive_only }}
         run: |
           mkdir -p "$RUNNER_TEMP/tree"
           unzip -q app/ios/Engine/runtime.zip 'files/*' -d "$RUNNER_TEMP/tree"
-          udid="$DSH_SIMULATOR"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          udid="$KH_SIMULATOR"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           status=0
           "$node" tooling/ios/engine-smoke/drive.mjs --simulator "$udid" --smoke "$RUNNER_TEMP/smoke"             --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/smoke-work"             --ws "$RUNNER_TEMP/tree/files" || status=$?
           "$node" tooling/ios/engine-smoke/annotate.mjs "$RUNNER_TEMP/smoke-work"
@@ -375,8 +375,8 @@ jobs:
             test -f "$RUNNER_TEMP/sim/$name.framework/$name"
           done
           xcrun --sdk iphonesimulator clang -target arm64-apple-ios15.0-simulator tooling/ios/engine-smoke/guest-smoke.c -o "$RUNNER_TEMP/guest-smoke"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/guest-drive.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/guest-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/guest-smoke-work" --ws "$RUNNER_TEMP/tree/files" --rootfs "$RUNNER_TEMP/guest-installation/rootfs"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/guest-drive.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/guest-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/guest-smoke-work" --ws "$RUNNER_TEMP/tree/files" --rootfs "$RUNNER_TEMP/guest-installation/rootfs"
 
       - name: Keep real guest approval evidence
         if: ${{ !inputs.regression_only && !inputs.archive_only && always() }}
@@ -392,9 +392,9 @@ jobs:
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           bash tooling/ios/engine-smoke/build-fd.sh "$RUNNER_TEMP/fd-smoke"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           status=0
-          "$node" tooling/ios/engine-smoke/fd-drive.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/fd-smoke" --frameworks "$RUNNER_TEMP/sim" --work "$RUNNER_TEMP/fd-smoke-work" || status=$?
+          "$node" tooling/ios/engine-smoke/fd-drive.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/fd-smoke" --frameworks "$RUNNER_TEMP/sim" --work "$RUNNER_TEMP/fd-smoke-work" || status=$?
           report="$RUNNER_TEMP/fd-smoke-work/report.json"
           if [ -f "$report" ]; then
             echo "::notice title=fd smoke::$(tr -d '\n' < "$report" | cut -c1-3000 | sed -e 's/%/%25/g')"
@@ -407,9 +407,9 @@ jobs:
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           bash tooling/ios/engine-smoke/build-heap.sh "$RUNNER_TEMP/heap-smoke"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           status=0
-          "$node" tooling/ios/engine-smoke/heap-drive.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/heap-smoke" --frameworks "$RUNNER_TEMP/sim" --work "$RUNNER_TEMP/heap-smoke-work" || status=$?
+          "$node" tooling/ios/engine-smoke/heap-drive.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/heap-smoke" --frameworks "$RUNNER_TEMP/sim" --work "$RUNNER_TEMP/heap-smoke-work" || status=$?
           report="$RUNNER_TEMP/heap-smoke-work/report.json"
           if [ -f "$report" ]; then
             echo "::notice title=heap smoke::$(tr -d '\n' < "$report" | cut -c1-3000 | sed -e 's/%/%25/g')"
@@ -422,9 +422,9 @@ jobs:
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           xcrun --sdk iphonesimulator clang -std=c11 -target arm64-apple-ios15.0-simulator -O2 -pthread tooling/ios/engine-smoke/image-smoke.c -o "$RUNNER_TEMP/image-smoke"
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
           status=0
-          "$node" tooling/ios/engine-smoke/image-drive.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/image-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/image-smoke-work" || status=$?
+          "$node" tooling/ios/engine-smoke/image-drive.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/image-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/image-smoke-work" || status=$?
           report="$RUNNER_TEMP/image-smoke-work/report.json"
           if [ -f "$report" ]; then
             echo "::notice title=image smoke::$(tr -d '\n' < "$report" | tr -s ' ' | cut -c1-6000 | sed -e 's/%/%25/g')"
@@ -436,8 +436,8 @@ jobs:
       - name: Record what this Node build has
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/env-probe.mjs --simulator "$DSH_SIMULATOR" --smoke "$RUNNER_TEMP/image-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/env-probe-work" || echo "::warning title=node env::the probe itself failed"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/env-probe.mjs --simulator "$KH_SIMULATOR" --smoke "$RUNNER_TEMP/image-smoke" --frameworks "$RUNNER_TEMP/sim" --runtime "$RUNNER_TEMP/tree/files" --work "$RUNNER_TEMP/env-probe-work" || echo "::warning title=node env::the probe itself failed"
 
       - name: Restore Flutter SDK
         id: flutter-sdk
@@ -486,8 +486,8 @@ jobs:
             if [[ "${{ inputs.regression_only }}" == "true" ]]; then export FLUTTER_XCODE_ARCHS=arm64; fi
             bash ../tooling/ios/build.sh --simulator --debug -t integration_test/ios_engine_check.dart
           )
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/app-check.mjs --simulator "$DSH_SIMULATOR"             --app app/build/ios/iphonesimulator/Runner.app --mode engine
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/app-check.mjs --simulator "$KH_SIMULATOR"             --app app/build/ios/iphonesimulator/Runner.app --mode engine
 
       # build.sh just built it, and the app it is linked into ran.
       - name: Save the phone runner library
@@ -501,20 +501,20 @@ jobs:
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           (cd app && bash ../tooling/ios/build.sh --simulator --debug)
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/app-check.mjs --simulator "$DSH_SIMULATOR"             --app app/build/ios/iphonesimulator/Runner.app --mode launch --shot "$RUNNER_TEMP/launch.png"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/app-check.mjs --simulator "$KH_SIMULATOR"             --app app/build/ios/iphonesimulator/Runner.app --mode launch --shot "$RUNNER_TEMP/launch.png"
 
       - name: Drive other apps with the phone runner
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/phone-runner-check.mjs --simulator "$DSH_SIMULATOR" --work "$RUNNER_TEMP/phone-runner"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/phone-runner-check.mjs --simulator "$KH_SIMULATOR" --work "$RUNNER_TEMP/phone-runner"
 
       - name: Call the browser and system tools inside the app
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
-          node="$(ls -d "$DSH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
-          "$node" tooling/ios/engine-smoke/tools-check.mjs --simulator "$DSH_SIMULATOR" --app app/build/ios/iphonesimulator/Runner.app --work "$RUNNER_TEMP/tools-check"
+          node="$(ls -d "$KH_IOS_ENGINE_WORK"/node-v*-darwin-arm64/bin/node)"
+          "$node" tooling/ios/engine-smoke/tools-check.mjs --simulator "$KH_SIMULATOR" --app app/build/ios/iphonesimulator/Runner.app --work "$RUNNER_TEMP/tools-check"
 
       - name: Exercise Swift phone and companion voice contracts
         id: swift
@@ -528,7 +528,7 @@ jobs:
           only=(); for suite in $suites; do only+=("-only-testing:RunnerTests/$suite"); done
           bundle="$RUNNER_TEMP/swift-contracts.xcresult"
           status=0
-          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "id=$DSH_SIMULATOR" \
+          xcodebuild test -workspace ios/Runner.xcworkspace -scheme Runner -destination "id=$KH_SIMULATOR" \
             "${only[@]}" -resultBundlePath "$bundle" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee "$RUNNER_TEMP/swift-contracts.log" || status=$?
           # The console stops printing test cases partway through a long run, so the result bundle
@@ -581,7 +581,7 @@ jobs:
 
       - name: Capture the native pet renderer in the simulator
         if: ${{ !inputs.regression_only && !inputs.archive_only && !cancelled() && steps.prepare.outcome == 'success' }}
-        run: bash tooling/ios/pet-overlay-tests/capture-simulator.sh "$DSH_SIMULATOR" "$RUNNER_TEMP/pet-overlay"
+        run: bash tooling/ios/pet-overlay-tests/capture-simulator.sh "$KH_SIMULATOR" "$RUNNER_TEMP/pet-overlay"
 
       - name: Keep the native pet frames and capture receipt
         if: ${{ !inputs.regression_only && !inputs.archive_only && always() }}

@@ -70,7 +70,7 @@ void main() {
   late HostLinkStatus linkStatus;
 
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
     rpc = WebRpc();
     session = RemoteHostSession(rpc: rpc, capabilities: const ['dsh.web.v1']);
@@ -451,7 +451,7 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('人太多了，请稍后重试'), findsOneWidget);
+    expect(find.text('Too many people are using this right now. Please try again later.'), findsOneWidget);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -467,8 +467,8 @@ void main() {
     };
     await pump(tester);
     await open(tester);
-    expect(find.text('暂时无法打开，请稍后重试'), findsOneWidget);
-    expect(find.text('人太多了，请稍后重试'), findsNothing);
+    expect(find.text('Temporarily unable to open. Please try again later.'), findsOneWidget);
+    expect(find.text('Too many people are using this right now. Please try again later.'), findsNothing);
     expect(find.textContaining(testGrant), findsNothing);
     expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
     expect(platform.last.exchanges, isEmpty);
@@ -509,7 +509,7 @@ void main() {
         ),
       );
       await _frames(tester);
-      expect(find.text('人太多了，请稍后重试'), findsOneWidget);
+      expect(find.text('Too many people are using this right now. Please try again later.'), findsOneWidget);
       expect(web.exchanges, hasLength(1));
       expect(rpc.calls, ['dsh.web.open', 'dsh.web.close']);
       expect(find.byKey(fakeWebViewKey), findsNothing);

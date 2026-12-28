@@ -26,10 +26,9 @@ import 'plugins_screen.dart';
 /// and on-demand bundles. Infrastructure bundles (dsh-base, web-app, ...)
 /// are not listed.
 class InstalledPluginsSliver extends ConsumerStatefulWidget {
-  const InstalledPluginsSliver({super.key, required this.onBrowse});
+  const InstalledPluginsSliver({super.key, this.onBrowse});
 
-  /// Switches to the market tab.
-  final VoidCallback onBrowse;
+  final VoidCallback? onBrowse;
 
   @override
   ConsumerState<InstalledPluginsSliver> createState() => _InstalledPluginsSliverState();
@@ -198,12 +197,7 @@ class BundleTile extends ConsumerWidget {
     final summary = bundle.summary(ref.watch(nativeLocaleProvider));
     final switchable = bundle.readOnlyReason == null && (bundle.installed || bundle.optional);
     final running = job?.isActive ?? false;
-    // The official market's entry: a newer pinned version, or this one withdrawn.
-    final listed = ref.watch(officialMarketProvider.select((c) => c.value?.byName[bundle.name]));
-    final update =
-        listed != null && marketInstallStatus(listed.plugin, [bundle]) == MarketInstallStatus.updateAvailable;
-    final blocked = listed != null && marketBlockedInstall(listed, bundle);
-    final error = blocked ? l10n.marketBlockedRow : bundleErrorText(bundle);
+    final error = bundleErrorText(bundle);
     final subtitle = running
         ? job!.phaseLabel
         : error.isNotEmpty
@@ -211,10 +205,6 @@ class BundleTile extends ConsumerWidget {
         : [?bundle.version, ?summary].join(' · ');
     final badges = [
       if (bundle.official) PluginBadge(l10n.pluginsOfficial, tone: PluginBadgeTone.official),
-      if (blocked)
-        PluginBadge(l10n.marketBlockedBadge, tone: PluginBadgeTone.danger)
-      else if (update)
-        PluginBadge(l10n.marketUpdateAvailable, tone: PluginBadgeTone.official),
     ];
 
     Widget? trailing;
@@ -309,7 +299,7 @@ class _PendingTile extends ConsumerWidget {
 class _EmptyInstalled extends StatelessWidget {
   const _EmptyInstalled({required this.onBrowse});
 
-  final VoidCallback onBrowse;
+  final VoidCallback? onBrowse;
 
   @override
   Widget build(BuildContext context) {

@@ -360,8 +360,8 @@ class _Scenario {
       container: c,
       child: MaterialApp(
         theme: testTheme(Brightness.light),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MirroredSideInsets(child: child!),
         home: const FilePreviewPage(sessionId: _session, path: _path),

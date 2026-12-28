@@ -103,7 +103,7 @@ void main() {
       backend.host.remove('t1');
       backend.attachOf('t1').lose();
       await settleTerminal(tester);
-      await tester.tap(find.text('重新连接'));
+      await tester.tap(find.text('Reconnect'));
       await settleTerminal(tester);
     },
   );
@@ -119,7 +119,7 @@ void main() {
       await settleTerminal(tester);
       await tester.tap(find.byKey(const ValueKey('terminal-more')));
       await settleTerminal(tester);
-      await tester.tap(find.text('新建终端'));
+      await tester.tap(find.text('New terminal'));
       await settleTerminal(tester);
     },
   );

@@ -70,7 +70,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.longPress(find.widgetWithText(SessionTile, 'Original A'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('重命名'));
+        await tester.tap(find.text('Rename'));
         await tester.pumpAndSettle();
         final field = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField));
         final controller = tester.widget<TextField>(field).controller!;
@@ -78,7 +78,7 @@ void main() {
         var removed = false;
         route.completed.then((_) => removed = true);
         await tester.enterText(field, '  中文 ordinary 👋  ');
-        await tester.tap(save ? find.widgetWithText(FilledButton, '保存') : find.widgetWithText(TextButton, '取消'));
+        await tester.tap(save ? find.widgetWithText(FilledButton, 'Save') : find.widgetWithText(TextButton, 'Cancel'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(removed, isTrue);

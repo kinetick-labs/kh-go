@@ -509,7 +509,7 @@ void main() {
       final p = AccountProfile.fromJson({'id': 'u', 'name': null, 'contact': 'a***@x.com', 'avatarUrl': ''});
       expect(p.displayName, 'a***@x.com');
       expect(p.avatarUrl, isNull);
-      expect(const AccountProfile().displayName, 'DeepSeek 账号');
+      expect(const AccountProfile().displayName, 'DeepSeek account');
     });
 
     test('callback origin: loopback HTTP with a port only', () {
@@ -525,7 +525,7 @@ void main() {
     test('client metadata matches what the Host validates', () {
       final m = AccountClientMetadata.current().toJson();
       expect(m.keys, {'version', 'locale', 'timezoneOffsetSeconds'});
-      expect(m['locale'], 'zh-CN');
+      expect(m['locale'], 'en');
       expect(m['version'], isNot(contains('+')));
       expect(m['timezoneOffsetSeconds'], isA<int>());
     });

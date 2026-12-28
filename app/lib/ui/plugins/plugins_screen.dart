@@ -12,55 +12,36 @@ import '../../runtime/runtime_state.dart';
 import '../../share_code/guest_fs.dart';
 import '../../state/android_features.dart';
 import '../../state/hosts_state.dart';
-import '../../state/market_stats.dart';
 import '../../state/plugins/local_plugin_archive.dart';
 import '../../state/plugins_state.dart';
 import '../common/app_dialog.dart';
 import '../common/ask_ai.dart';
 import '../common/brief_notice.dart';
-import '../common/segmented_pill.dart';
 import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import 'installed_tab.dart';
-import 'market_disclaimer.dart';
-import 'market_tab.dart';
 import 'plugin_actions.dart';
 
-enum PluginsTab { installed, market }
-
-/// 插件: what is installed on the active host (switch, remove) and the
-/// market (KH Go's official market and community format-1 indexes) to install from.
+/// 插件: what is installed on the active host (switch, remove, import).
 ///
 /// Installs go to the host picked in the host switcher, into the `web`
 /// profile its `kh web` runs with. Over the relay only switching works;
 /// installs show the command to run on that computer.
 class PluginsScreen extends ConsumerStatefulWidget {
-  const PluginsScreen({super.key, this.initialTab = PluginsTab.installed});
-
-  final PluginsTab initialTab;
+  const PluginsScreen({super.key});
 
   @override
   ConsumerState<PluginsScreen> createState() => _PluginsScreenState();
 }
 
 class _PluginsScreenState extends ConsumerState<PluginsScreen> {
-  PluginsTab _tab = PluginsTab.installed;
   bool _refreshing = false;
   bool _importing = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialTab == PluginsTab.market) {
-      if (ref.read(marketDisclaimerProvider).value == true) {
-        _tab = PluginsTab.market;
-      } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) unawaited(_selectTab(PluginsTab.market));
-        });
-      }
-    }
     // A list read earlier (the chat page keeps it) may miss what was added
     // since, in the terminal or by the agent: read it again, quietly.
     if (ref.read(installedPluginsProvider).hasValue) {
@@ -72,41 +53,15 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
     }
   }
 
-  Future<void> _selectTab(PluginsTab tab) async {
-    if (tab == PluginsTab.market && ref.read(marketDisclaimerProvider).value != true) {
-      if (!await ref.read(marketDisclaimerProvider.notifier).confirm(context)) return;
-    }
-    if (mounted && _tab != tab) setState(() => _tab = tab);
-  }
-
   Future<void> _refresh() async {
     if (_refreshing) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     setState(() => _refreshing = true);
     try {
-      if (_tab == PluginsTab.installed) {
-        // Installed entries use the official catalog for update and withdrawal notices.
-        ref.invalidate(officialMarketProvider);
-        rereadNativeContributions(ref);
-        await ref.read(installedPluginsProvider.notifier).refresh();
-      } else {
-        final view = ref.read(marketBrowseProvider).view;
-        ref.invalidate(officialMarketProvider);
-        ref.invalidate(marketStatsProvider);
-        if (view == MarketView.official) {
-          // Only refresh the active official view; don't fetch or block on
-          // multi-megabyte community mirrors while browsing KH Go Market.
-          await ref.read(officialMarketProvider.future);
-        } else {
-          // Refresh the active community source and let official overlays
-          // refresh asynchronously via marketAllProvider without blocking here.
-          ref.invalidate(marketCatalogProvider);
-          await ref.read(marketCatalogProvider.future);
-        }
-      }
+      rereadNativeContributions(ref);
+      await ref.read(installedPluginsProvider.notifier).refresh();
     } on Object catch (error) {
-      final text = error is MarketFetchException ? error.message : describePluginError(error).message;
-      messenger?.showSnackBar(SnackBar(content: Text(appL10n.pluginsRefreshFailure(text))));
+      messenger?.showSnackBar(SnackBar(content: Text(appL10n.pluginsRefreshFailure(describePluginError(error).message))));
     } finally {
       if (mounted) setState(() => _refreshing = false);
     }
@@ -215,8 +170,7 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
 
   Widget _page(BuildContext context, L10n l10n, PluginHost? host) {
     final importHost =
-        _tab == PluginsTab.installed &&
-            ref.watch(operatingSystemProvider) == 'android' &&
+        ref.watch(operatingSystemProvider) == 'android' &&
             (host?.isLocal ?? false) &&
             (host?.canInstall ?? false)
         ? host
@@ -233,19 +187,6 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
         ),
       ],
       slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: SegmentedPill<PluginsTab>(
-              segments: [
-                PillSegment(PluginsTab.installed, l10n.commonInstalled),
-                PillSegment(PluginsTab.market, l10n.pluginsMarketTitle),
-              ],
-              selected: _tab,
-              onChanged: (t) => unawaited(_selectTab(t)),
-            ),
-          ),
-        ),
         if (importHost != null)
           SliverToBoxAdapter(
             child: Padding(
@@ -260,12 +201,10 @@ class _PluginsScreenState extends ConsumerState<PluginsScreen> {
               ),
             ),
           ),
-        switch (_tab) {
-          PluginsTab.installed when host == null && ref.watch(pluginListViewProvider).value == null =>
-            const SliverToBoxAdapter(child: _NotConnected()),
-          PluginsTab.installed => InstalledPluginsSliver(onBrowse: () => unawaited(_selectTab(PluginsTab.market))),
-          PluginsTab.market => const MarketSliver(),
-        },
+        if (host == null && ref.watch(pluginListViewProvider).value == null)
+          const SliverToBoxAdapter(child: _NotConnected())
+        else
+          InstalledPluginsSliver(onBrowse: null),
       ],
     );
   }

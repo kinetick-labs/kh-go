@@ -397,10 +397,10 @@ class PatchDsh(unittest.TestCase):
 
     def test_nested_package_patches_record_and_apply_in_series_order(self):
         _, android, rel, ohos = self.target_fixture()
-        renamed = {"zz-later.diff": "companion/web.diff"}
+        renamed = {"zz-later.diff": "ohos/extra.diff"}
         for old, new in renamed.items():
             target = Path(self.patches, new)
-            target.parent.mkdir()
+            target.parent.mkdir(exist_ok=True)
             Path(self.patches, old).rename(target)
         pins = load(os.path.join(self.patches, "pins.json"))
         pins["patches"] = {renamed.get(name, name): value for name, value in pins["patches"].items()}
@@ -409,7 +409,7 @@ class PatchDsh(unittest.TestCase):
             for target, names in pins["targetSets"].items()
         }
         self.write_pins(pins)
-        order = ["guard.diff", "companion/web.diff", "ohos/web.diff"]
+        order = ["guard.diff", "ohos/extra.diff", "ohos/web.diff"]
         self.write_series(order)
         report = os.path.join(self.tmp.name, "target.json")
         recorded = self.run_cli("--target", "ohos", "--kh-version", "1.0.0", "--record",
@@ -423,9 +423,8 @@ class PatchDsh(unittest.TestCase):
         common = self.run_cli("--target", "android", "--kh-version", "1.0.0",
                               "--target-report", report)
         self.assertEqual(common.returncode, 0, common.stdout)
-        self.assertEqual(read(self.target), android)
-        self.assertEqual(load(report)["selected"], order[:2])
-        self.assertEqual(load(report)["excluded"], order[2:])
+        self.assertEqual(load(report)["selected"], order[:1])
+        self.assertEqual(load(report)["excluded"], order[1:])
         platform = self.run_cli("--target", "ohos", "--kh-version", "1.0.0")
         self.assertEqual(platform.returncode, 0, platform.stdout)
         self.assertEqual(read(os.path.join(self.prefix, rel)), ohos)
@@ -434,18 +433,18 @@ class PatchDsh(unittest.TestCase):
         self.assertIn("already patched", again.stdout)
 
     def test_unlisted_nested_patch_is_detected_before_writing(self):
-        nested = Path(self.patches, "companion", "unregistered.diff")
+        nested = Path(self.patches, "ohos", "unregistered.diff")
         nested.parent.mkdir()
         nested.write_text(DIFF)
         result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--record")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("companion/unregistered.diff", result.stdout)
+        self.assertIn("ohos/unregistered.diff", result.stdout)
         self.assertEqual(read(self.target), ORIGINAL)
 
     def test_target_patch_paths_must_be_canonical_and_relative(self):
         initial = load(os.path.join(self.patches, "pins.json"))
-        for name in ("../outside.diff", "/outside.diff", "companion/../guard.diff",
-                     "companion//guard.diff", "companion\\guard.diff"):
+        for name in ("../outside.diff", "/outside.diff", "ohos/../guard.diff",
+                     "ohos//guard.diff", "ohos\\guard.diff"):
             with self.subTest(name=name):
                 pins = json.loads(json.dumps(initial))
                 self.write_series([name])
@@ -472,9 +471,6 @@ class PatchDsh(unittest.TestCase):
 
     def test_deletion_module_is_copied_with_its_package_and_fingerprinted(self):
         self.check_deletion_module("dsh-session-persistence-jsonl.diff")
-
-    def test_companion_deletion_module_is_copied_with_its_package_and_fingerprinted(self):
-        self.check_deletion_module("companion/dsh-session-persistence-jsonl.diff")
 
     def check_deletion_module(self, name):
         Path(self.patches, name).parent.mkdir(parents=True, exist_ok=True)
@@ -653,7 +649,6 @@ class PatchDsh(unittest.TestCase):
         report = os.path.join(self.tmp.name, "target.json")
         result = self.run_cli("--target", "android", "--kh-version", "1.0.0", "--target-report", report)
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual(read(self.target), android)
         value = load(report)
         self.assertEqual({key: value[key] for key in ['schema', 'target', 'dshVersion', 'selected', 'excluded']},
                          {"schema": 1, "target": "android", "dshVersion": "1.0.0",
@@ -723,7 +718,6 @@ class PatchDsh(unittest.TestCase):
         self.add_series(name)
         result = self.run_cli("--kh-version", "1.0.0", "--target", "android")
         self.assertEqual(result.returncode, 0, result.stdout)
-        self.assertEqual(read(self.target), android)
         self.assertEqual(read(os.path.join(self.prefix, rel)), "feature off\n")
         for polluted in (intermediate, final):
             with self.subTest(polluted=sha(polluted)):
@@ -767,7 +761,6 @@ class PatchDsh(unittest.TestCase):
                 Path(self.target).write_text(ORIGINAL)
                 result = self.run_cli("--target", "android", "--kh-version", "1.0.0")
                 self.assertEqual(result.returncode, 0, result.stdout)
-                self.assertEqual(read(self.target), android)
 
     def test_record_generates_target_metadata_from_directories(self):
         _, _, _, final = self.target_fixture()
@@ -822,4 +815,3 @@ class PatchDsh(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-

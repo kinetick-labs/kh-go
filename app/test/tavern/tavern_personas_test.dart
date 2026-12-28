@@ -23,8 +23,8 @@ Future<void> _open(WidgetTester tester, PreviewTavern tavern, Widget home) async
       overrides: [tavernProvider.overrideWith((ref) => tavern)],
       child: MaterialApp(
         theme: withTestFonts(buildLightTheme()),
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: home,
       ),
@@ -81,7 +81,7 @@ void main() {
   testWidgets('the first persona becomes the default', (tester) async {
     final tavern = _tavern();
     await _open(tester, tavern, const TavernPersonasPage());
-    expect(find.text('还没有人设'), findsOneWidget);
+    expect(find.text('No personas yet'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('tavern-persona-new')));
     await tester.pumpAndSettle();
@@ -92,7 +92,7 @@ void main() {
 
     expect(find.byType(TavernPersonaEditPage), findsNothing);
     expect(find.text('阿遥'), findsOneWidget);
-    expect(find.text('默认'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
     final selection = await tavern.personaSelection();
     expect(selection.persona?.name, '阿遥');
     expect(selection.persona?.description, '镇上新来的医生，话不多。');
@@ -103,7 +103,7 @@ void main() {
     await _open(tester, tavern, const TavernPersonaEditPage());
     await tester.tap(find.byKey(const ValueKey('tavern-persona-save')));
     await tester.pumpAndSettle();
-    expect(find.text('名字不能空着'), findsOneWidget);
+    expect(find.text('A name is needed'), findsOneWidget);
     expect(await tavern.watchPersonas().first, isEmpty);
   });
 
@@ -115,10 +115,10 @@ void main() {
     final chat = await tavern.createChat('sample-innkeeper');
     await _open(tester, tavern, TavernChatPage(chatId: chat));
 
-    expect(find.byTooltip('以「阿遥」的身份'), findsOneWidget);
+    expect(find.byTooltip('As 阿遥'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tavern-persona-key')));
     await tester.pumpAndSettle();
-    expect(find.text('这段对话里你是'), findsOneWidget);
+    expect(find.text('In this chat you are'), findsOneWidget);
     // Each persona shows with its own picture.
     expect(
       find.descendant(
@@ -133,7 +133,7 @@ void main() {
     final selection = await tavern.personaSelection(chatId: chat);
     expect(selection.source, PersonaSelectionSource.chat);
     expect(selection.persona?.name, '老周');
-    expect(find.byTooltip('以「老周」的身份'), findsOneWidget);
+    expect(find.byTooltip('As 老周'), findsOneWidget);
 
     // Back to the default.
     await tester.tap(find.byKey(const ValueKey('tavern-persona-key')));
@@ -153,11 +153,11 @@ void main() {
     await _center(tester, find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.tap(find.byKey(const ValueKey('tavern-persona-delete')));
     await tester.pumpAndSettle();
-    expect(find.text('删除「阿遥」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, '删除'));
+    expect(find.text('Remove “阿遥”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
 
     expect(find.byType(TavernPersonaEditPage), findsNothing);
-    expect(find.text('还没有人设'), findsOneWidget);
+    expect(find.text('No personas yet'), findsOneWidget);
   });
 }

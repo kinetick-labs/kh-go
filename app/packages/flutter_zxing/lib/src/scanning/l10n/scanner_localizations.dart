@@ -10,7 +10,6 @@ import 'scanner_localizations_lookup.dart';
 import 'scanner_localizations_es.dart';
 import 'scanner_localizations_fr.dart';
 import 'scanner_localizations_ru.dart';
-import 'scanner_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -1001,8 +1000,6 @@ ScannerLocalizations lookupScannerLocalizations(Locale locale) {
       return ScannerLocalizationsFr();
     case 'ru':
       return ScannerLocalizationsRu();
-    case 'zh':
-      return ScannerLocalizationsZh();
   }
 
   throw FlutterError(

@@ -55,11 +55,11 @@ class _Bench {
   final List<bool> results;
 
   Future<void> open() async {
-    await tester.tap(find.text('打开'));
+    await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
   }
 
-  ProviderContainer get container => ProviderScope.containerOf(tester.element(find.text('打开')));
+  ProviderContainer get container => ProviderScope.containerOf(tester.element(find.text('Open')));
 }
 
 Future<_Bench> _pump(
@@ -90,8 +90,8 @@ Future<_Bench> _pump(
         theme: withTestFonts(buildLightTheme()),
         darkTheme: withTestFonts(buildDarkTheme()),
         themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+        locale: const Locale('en'),
+        supportedLocales: const [Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: true, textScaler: TextScaler.linear(scale)),
@@ -127,9 +127,9 @@ void main() {
       final bench = await _pump(tester, () => RiskNotices.phoneConfirmAlways, store: store);
 
       await bench.open();
-      expect(find.text('始终免确认？'), findsOneWidget);
-      expect(find.text('打开 App、点按、发送、删除都直接做，不再问你。'), findsOneWidget);
-      expect(find.descendant(of: _confirm, matching: find.text('始终免确认')), findsOneWidget);
+      expect(find.text('Always skip confirmation?'), findsOneWidget);
+      expect(find.text('Opening apps, tapping, sending and deleting will happen without asking you.'), findsOneWidget);
+      expect(find.descendant(of: _confirm, matching: find.text('Always skip')), findsOneWidget);
       expect(find.byType(Checkbox), findsNothing);
       // The danger colour, with its own text colour.
       final style = tester.widget<FilledButton>(_confirm).style!;
@@ -173,9 +173,9 @@ void main() {
       final bench = await _pump(tester, () => RiskNotices.allowForChat, store: store);
 
       await bench.open();
-      expect(find.text('本对话都允许？'), findsOneWidget);
+      expect(find.text('Allow everything in this chat?'), findsOneWidget);
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
-      expect(find.text('不再提示'), findsOneWidget);
+      expect(find.text('Don’t show again'), findsOneWidget);
       // The primary colour: a bounded risk.
       expect(tester.widget<FilledButton>(_confirm).style!.backgroundColor, isNull);
       await tester.tap(_confirm);
@@ -200,7 +200,7 @@ void main() {
 
       await bench.open();
       // The whole line toggles, not just the box.
-      await tester.tap(find.text('不再提示'));
+      await tester.tap(find.text('Don’t show again'));
       await tester.pump();
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
       await tester.tap(_confirm);
@@ -231,7 +231,7 @@ void main() {
       final store = MemoryRiskStore();
       final bench = await _pump(tester, () => RiskNotices.allowForChat, store: store);
       await bench.open();
-      await tester.tap(find.text('不确定？问 AI'));
+      await tester.tap(find.text('Not sure? Ask AI'));
       await tester.pumpAndSettle();
       expect(_sheet, findsNothing);
       expect(bench.results, [false]);
@@ -359,7 +359,7 @@ void main() {
               // The checkbox's square sits on the main key's left edge.
               final box = tester.getRect(find.byType(Checkbox));
               expect(box.center.dx - 9, moreOrLessEquals(key.left, epsilon: .5));
-              final label = tester.getRect(find.text('不再提示'));
+              final label = tester.getRect(find.text('Don’t show again'));
               expect(label.center.dy, moreOrLessEquals(box.center.dy, epsilon: 1));
             } else {
               expect(find.byType(Checkbox), findsNothing);
@@ -398,7 +398,7 @@ void main() {
 
   testWidgets('English copy fits at 320 wide, 2x text', (tester) async {
     AppLocale.use(AppLocale.en);
-    addTearDown(() => AppLocale.use(AppLocale.zhCN));
+    addTearDown(() => AppLocale.use(AppLocale.en));
     for (final notice in [
       RiskNotices.phoneConfirmAlways,
       RiskNotices.appRule('Alipay', fromDeny: false),

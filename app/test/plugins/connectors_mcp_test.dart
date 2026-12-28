@@ -226,27 +226,27 @@ void main() {
   testWidgets('adding a local command switches the bundle on, then saves the whole draft', (tester) async {
     host.enabled = false;
     await show(tester);
-    await tapShown(tester, find.text('添加 MCP 服务器'));
+    await tapShown(tester, find.text('Add MCP server'));
     expect(host.argsOf('pluginManager/setBundleEnabled').single, {'name': connectorsBundle, 'enabled': true});
-    expect(find.text('名称保存后不能改'), findsNothing);
+    expect(find.text('The name can’t change after saving'), findsNothing);
 
     await tester.enterText(find.byKey(const ValueKey('mcp-name')), 'docs');
-    await tester.tap(find.text('本地命令'));
+    await tester.tap(find.text('Local command'));
     await pumpFrames(tester);
-    expect(find.text('命令以你的权限在主机上运行，不在沙箱里'), findsOneWidget);
+    expect(find.text('The command runs on the host with your permissions, outside the sandbox'), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('mcp-command')), 'npx');
     for (final (index, arg) in ['-y', '@acme/docs-mcp'].indexed) {
-      await tapShown(tester, find.text('添加参数'));
+      await tapShown(tester, find.text('Add argument'));
       await tester.enterText(find.byKey(ValueKey('mcp-arg-$index')), arg);
     }
-    await tapShown(tester, find.text('添加环境变量'));
+    await tapShown(tester, find.text('Add variable'));
     await tester.enterText(find.byKey(const ValueKey('mcp-env-key-0')), 'API_KEY');
     await tester.enterText(find.byKey(const ValueKey('mcp-env-value-0')), 'fixture-key');
-    await tapShown(tester, find.text('添加环境变量'));
+    await tapShown(tester, find.text('Add variable'));
     await tester.enterText(find.byKey(const ValueKey('mcp-env-key-1')), 'REGION');
     await tester.enterText(find.byKey(const ValueKey('mcp-env-value-1')), 'cn');
     await pumpFrames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await pumpFrames(tester);
 
     expect(host.argsOf('connectors/saveServer').single, {
@@ -270,7 +270,7 @@ void main() {
       },
       'revision': 'r1',
     });
-    expect(find.text('添加 MCP 服务器'), findsOneWidget);
+    expect(find.text('Add MCP server'), findsOneWidget);
     await close(tester);
   });
 
@@ -298,7 +298,7 @@ void main() {
     };
     await show(tester);
     expect(find.text('已连接 · 2 个工具 · mcp.example.com'), findsOneWidget);
-    expect(find.text('已关闭 · 无法识别的配置，只能在主机上改'), findsOneWidget);
+    expect(find.text('Closed · Unrecognized entry; edit it on the host'), findsOneWidget);
     // A connector's server has no row of its own: status and the menu only.
     expect(find.text('feishu'), findsOneWidget);
     expect(find.byType(Switch), findsNWidgets(2));
@@ -314,12 +314,12 @@ void main() {
 
     await tester.tap(find.text('docs'));
     await pumpFrames(tester);
-    expect(find.text('名称保存后不能改'), findsOneWidget);
-    expect(find.text('已保存，留空就不变'), findsOneWidget);
-    await tester.tap(find.text('保存'));
+    expect(find.text('The name can’t change after saving'), findsOneWidget);
+    expect(find.text('Saved. Leave blank to keep it'), findsOneWidget);
+    await tester.tap(find.text('Save'));
     await pumpFrames(tester);
-    expect(find.text('服务器列表刚变过，请再试一次'), findsOneWidget);
-    await tester.tap(find.text('保存'));
+    expect(find.text('The server list just changed. Try again'), findsOneWidget);
+    await tester.tap(find.text('Save'));
     await pumpFrames(tester);
     final save = host.argsOf('connectors/saveServer').last;
     expect(save['id'], 'mcp-server-docs');
@@ -327,7 +327,7 @@ void main() {
     expect(save['draft'], containsPair('token', ''));
     expect(save['draft'], containsPair('auth', 'token'));
     expect(save['draft'], containsPair('headers', []));
-    expect(find.text('添加 MCP 服务器'), findsOneWidget);
+    expect(find.text('Add MCP server'), findsOneWidget);
     await close(tester);
   });
 
@@ -336,9 +336,9 @@ void main() {
     await show(tester);
     await tester.tap(find.text('docs'));
     await pumpFrames(tester);
-    await tapShown(tester, find.text('删除服务器'));
-    expect(find.text('删除「docs」？'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, '删除'));
+    await tapShown(tester, find.text('Delete server'));
+    expect(find.text('Remove “docs”?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await pumpFrames(tester);
     expect(host.argsOf('connectors/removeServer').single, {'id': 'mcp-server-docs', 'revision': 'r1'});
     await close(tester);
@@ -375,16 +375,16 @@ void main() {
       for (final pick in (args['picks']! as List).cast<Map<String, Object?>>()) {'id': pick['id'], 'status': 'imported'},
     ];
     await show(tester);
-    await tester.tap(find.text('从 Codex / Claude Code 导入'));
+    await tester.tap(find.text('Import from Codex / Claude Code'));
     await pumpFrames(tester);
     // Local-scope servers start unpicked; blocked ones say why.
-    expect(find.text('导入 1 个'), findsOneWidget);
-    expect(find.text('仅项目 app'), findsOneWidget);
+    expect(find.text('Import 1'), findsOneWidget);
+    expect(find.text('Project app only'), findsOneWidget);
     expect(find.text('node server.mjs'), findsOneWidget);
-    expect(find.text('不支持 sse 连接方式'), findsOneWidget);
+    expect(find.text('The sse connection type isn’t supported'), findsOneWidget);
     await tester.tap(find.text('local'));
     await pumpFrames(tester);
-    await tester.tap(find.text('导入 2 个'));
+    await tester.tap(find.text('Import 2'));
     await pumpFrames(tester);
     expect(host.argsOf('connectors/importServers').single, {
       'picks': [
@@ -392,8 +392,8 @@ void main() {
         {'id': 'local-id', 'digest': 'd2'},
       ],
     });
-    expect(find.text('导入了 2 个服务器'), findsOneWidget);
-    expect(find.text('导入 MCP 服务器'), findsNothing);
+    expect(find.text('Imported 2 servers'), findsOneWidget);
+    expect(find.text('Import MCP servers'), findsNothing);
     await close(tester);
   });
 
@@ -412,9 +412,9 @@ void main() {
       ];
     host.streams.pushServers();
     await pumpFrames(tester);
-    await tester.tap(find.text('保存'));
+    await tester.tap(find.text('Save'));
     await pumpFrames(tester);
-    expect(find.text('这个服务器刚在别处改过，关掉重新打开再改'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('connectors/saveServer'), isEmpty);
     await close(tester);
   });
@@ -425,7 +425,7 @@ void main() {
     ];
     host.handlers['pluginManager/installBundle'] = (_) => installResult(target: '@kinetick-labs/kh-dingtalk');
     await show(tester);
-    await tester.scrollUntilVisible(find.text('官方连接器'), 200);
+    await tester.scrollUntilVisible(find.text('Official connectors'), 200);
     await pumpFrames(tester);
     final feishu = find.byKey(const ValueKey('connector-feishu'));
     final dingtalk = find.byKey(const ValueKey('connector-dingtalk'));
@@ -433,7 +433,7 @@ void main() {
     await tapShown(tester, find.descendant(of: feishu, matching: find.byType(Switch)));
     expect(host.argsOf('pluginManager/setBundleEnabled').last, {'name': '@kinetick-labs/kh-feishu', 'enabled': false});
 
-    await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('安装')));
+    await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('Install')));
     await pumpFrames(tester, 4);
     expect(host.argsOf('pluginManager/installBundle').single['spec'], '@kinetick-labs/kh-dingtalk@0.3.0-rc.2');
     await close(tester);
@@ -451,15 +451,15 @@ void main() {
     // Its row says how the account stands; no way out to the web version.
     final feishu = find.byKey(const ValueKey('connector-feishu'));
     await tester.scrollUntilVisible(feishu, 200);
-    expect(find.descendant(of: feishu, matching: find.text('未连接')), findsOneWidget);
-    expect(find.textContaining('网页版'), findsNothing);
+    expect(find.descendant(of: feishu, matching: find.text('Not connected')), findsOneWidget);
+    expect(find.textContaining('Web'), findsNothing);
 
-    await tapShown(tester, find.descendant(of: feishu, matching: find.text('飞书')));
+    await tapShown(tester, find.descendant(of: feishu, matching: find.text('Feishu')));
     final account = find.byKey(const ValueKey('account-@kinetick-labs/kh-feishu'));
     expect(account, findsOneWidget);
-    expect(find.descendant(of: account, matching: find.text('与终端里的 CLI 共用')), findsOneWidget);
+    expect(find.descendant(of: account, matching: find.text(' CLI 共用 in 与终端')), findsOneWidget);
     // Already on its page: no 打开.
-    expect(find.descendant(of: account, matching: find.text('打开插件页')), findsNothing);
+    expect(find.descendant(of: account, matching: find.text('Open 插件页')), findsNothing);
     await tapShown(tester, find.descendant(of: account, matching: find.text('连接账号')));
     expect(host.argsOf('connectorAccounts/start').single, {'key': '@kinetick-labs/kh-feishu', 'operation': 'connect'});
     await close(tester);
@@ -475,7 +475,7 @@ void main() {
     await show(tester);
     final dingtalk = find.byKey(const ValueKey('connector-dingtalk'));
     await tester.scrollUntilVisible(dingtalk, 200);
-    await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('安装')));
+    await tapShown(tester, find.descendant(of: dingtalk, matching: find.text('Install')));
     await pumpFrames(tester, 6);
     expect(find.text('连接你的账号'), findsOneWidget);
     final launched = <Object?>[];
@@ -535,7 +535,7 @@ void main() {
     final row = find.byKey(const ValueKey('mcp-host-hosted'));
     expect(row, findsOneWidget);
     await tapShown(tester, find.descendant(of: row, matching: find.text('hosted')));
-    await tapShown(tester, find.text('用到时再加载'));
+    await tapShown(tester, find.text('When needed'));
     final toolCall = find.widgetWithText(TextField, '60');
     await tester.ensureVisible(toolCall);
     await tester.enterText(toolCall, '90');
@@ -565,9 +565,9 @@ void main() {
   testWidgets("one is added to the Host's settings, switched, and the Host's refusal shown", (tester) async {
     host.hosted = {};
     await show(tester);
-    await tapShown(tester, find.text('添加到主机设置'));
+    await tapShown(tester, find.text('Add to host settings'));
     await tester.enterText(find.byKey(const ValueKey('mcp-host-name')), 'local-tools');
-    await tester.tap(find.text('本地命令'));
+    await tester.tap(find.text('Local command'));
     await pumpFrames(tester);
     await tester.enterText(find.byKey(const ValueKey('mcp-host-command')), 'npx');
     await tester.tap(find.byKey(const ValueKey('mcp-host-save')));
@@ -599,7 +599,7 @@ void main() {
     await tapShown(tester, find.descendant(of: row, matching: find.text('local-tools')));
     await tester.tap(find.byKey(const ValueKey('mcp-host-save')));
     await pumpFrames(tester);
-    expect(find.text('值不合法'), findsOneWidget);
+    expect(find.text('Invalid value'), findsOneWidget);
     expect(find.byKey(const ValueKey('mcp-host-save')), findsOneWidget);
     await close(tester);
   });
@@ -638,7 +638,7 @@ void main() {
     await pumpFrames(tester);
     await tester.tap(find.byKey(const ValueKey('mcp-host-save')));
     await pumpFrames(tester);
-    expect(find.text('这个服务器刚在别处改过，关掉重新打开再改'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('settings/mutate'), hasLength(1));
     await close(tester);
   });
@@ -664,8 +664,8 @@ void main() {
     await tapShown(tester, find.text('docs'));
     await tapShown(tester, find.byKey(const ValueKey('mcp-advanced')));
     // A server that signs in also shows its OAuth timeouts.
-    expect(find.text('等待授权（秒）'), findsOneWidget);
-    await tester.tap(find.text('用到时再加载'));
+    expect(find.text('Authorization wait (seconds)'), findsOneWidget);
+    await tester.tap(find.text('When needed'));
     await pumpFrames(tester);
     final toolCall = find.widgetWithText(TextField, '60');
     await tester.ensureVisible(toolCall);
@@ -715,11 +715,11 @@ void main() {
     Future<void> advancedThenSave() async {
       await tapShown(tester, find.text('docs'));
       await tapShown(tester, find.byKey(const ValueKey('mcp-advanced')));
-      await tester.tap(find.text('用到时再加载'));
+      await tester.tap(find.text('When needed'));
       await pumpFrames(tester);
       await tester.tap(find.byKey(const ValueKey('mcp-advanced-save')));
       await pumpFrames(tester);
-      await tester.tap(find.text('保存'));
+      await tester.tap(find.text('Save'));
       await pumpFrames(tester);
     }
 
@@ -732,13 +732,13 @@ void main() {
     await pumpFrames(tester);
     elsewhere = {'url': 'https://mcp.example.com/v2'};
     await advancedThenSave();
-    expect(find.text('这个服务器刚在别处改过，关掉重新打开再改'), findsOneWidget);
+    expect(find.text('This server was just changed elsewhere. Close it and open it again'), findsOneWidget);
     expect(host.argsOf('connectors/saveServer'), hasLength(1));
     await close(tester);
   });
 
   group('an emptied reconnect field', () {
-    final l10n = lookupL10n(AppLocale.zhCN);
+    final l10n = lookupL10n(AppLocale.en);
     McpAdvancedFields fields(Map<String, Object?> reconnect, Map<String, Object?> below) =>
         McpAdvancedFields({'reconnect': reconnect}, inherited: {'reconnect': below});
     List<Map<String, Object?>> opsOf(McpAdvancedFields fields) {

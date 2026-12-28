@@ -108,7 +108,7 @@ Widget _app(Widget home, List<Override> overrides) => ProviderScope(
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
     theme: testTheme(Brightness.light),
-    locale: AppLocale.zhCN,
+    locale: AppLocale.en,
     supportedLocales: AppLocale.supported,
     localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
     home: home,
@@ -117,13 +117,13 @@ Widget _app(Widget home, List<Override> overrides) => ProviderScope(
 
 void main() {
   setUp(() {
-    AppLocale.use(AppLocale.zhCN);
+    AppLocale.use(AppLocale.en);
     SharedPreferences.setMockInitialValues({});
   });
 
   group('agentDetectErrorReason', () {
     test('preserves remote, HTTP, transport, and timeout diagnostics', () {
-      final zh = lookupL10n(AppLocale.zhCN);
+      final zh = lookupL10n(AppLocale.en);
       expect(
         agentDetectErrorReason(zh, const DshRemoteException('agent-backends/http-500', 'zsh: node: command not found')),
         'zsh: node: command not found',
@@ -182,7 +182,7 @@ void main() {
 
     // Detection failure shows specific error detail alongside direct manual config & custom agent actions.
     expect(find.byKey(const ValueKey('agent-detect-failed-tile')), findsOneWidget);
-    expect(find.text('检测失败，点按重试'), findsOneWidget);
+    expect(find.text('Couldn\'t check; tap to retry'), findsOneWidget);
     expect(find.textContaining('zsh: node: command not found'), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-detect-failed-manual-path')), findsOneWidget);
     expect(find.byKey(const ValueKey('agent-detect-failed-custom-agent')), findsOneWidget);
@@ -253,7 +253,7 @@ void main() {
     await tester.pumpWidget(_app(const AgentsPage(), _overrides(carrier, macHost)));
     await tester.pumpAndSettle();
 
-    expect(find.text('检测失败，点按重试'), findsOneWidget);
+    expect(find.text('Couldn\'t check; tap to retry'), findsOneWidget);
     expect(find.textContaining('20.11.0'), findsOneWidget);
     expect(find.byKey(const ValueKey('agents-error-manual-path')), findsOneWidget);
     expect(find.byKey(const ValueKey('agents-error-custom-agent')), findsOneWidget);
@@ -299,13 +299,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(AgentCustomAgentsPage), findsOneWidget);
 
-    await tester.tap(find.text('添加 Agent'));
+    await tester.tap(find.text('Add agent'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'My Mac ACP');
     await tester.enterText(fields.at(1), '/opt/homebrew/bin/my-agent --acp --stdio');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, '添加'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
     await tester.pumpAndSettle();
 
     // Custom agent was registered with absolute path + args and is visible immediately.
@@ -313,10 +313,10 @@ void main() {
     expect(addedAgents.single['args'], ['--acp', '--stdio']);
 
     // Pop back to AgentsPage: the newly added custom agent is immediately usable instead of stuck on error.
-    await tester.tap(find.byTooltip('返回'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('My Mac ACP'), findsOneWidget);
-    expect(find.text('检测失败，点按重试'), findsNothing);
+    expect(find.text('Couldn\'t check; tap to retry'), findsNothing);
   });
 
   testWidgets('AgentsPage on SSH host with agent-host off still surfaces detection error and manual fallback', (
@@ -343,7 +343,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('检测失败，点按重试'), findsOneWidget);
+    expect(find.text('Couldn\'t check; tap to retry'), findsOneWidget);
     expect(find.textContaining('bridge probe failed on macOS'), findsOneWidget);
     expect(find.byKey(const ValueKey('agents-error-manual-path')), findsOneWidget);
     expect(find.byKey(const ValueKey('agents-error-custom-agent')), findsOneWidget);

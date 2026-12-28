@@ -128,7 +128,7 @@ void main() {
       expect(settled.querySelector('code'), isNull);
       final draft = html.parseFragment(tavernStoryHtml(ordinary, streaming: true));
       expect(draft.text, contains('分隔符 `.'));
-      expect(draft.text, isNot(contains('卡')));
+      expect(draft.text, isNot(contains('Card')));
       for (final streaming in [false, true]) {
         final quoted = html.parseFragment(tavernStoryHtml('示例 `$front` 完。', streaming: streaming));
         expect(quoted.querySelector('code')?.text, front);

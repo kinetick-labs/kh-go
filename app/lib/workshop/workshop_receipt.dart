@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../share_hosted/hosted_config.dart' show currentShareHostOrigin;
+import '../share_code/share_link.dart' show currentShareHostOrigin;
 import 'workshop_models.dart';
 
 /// Kept beside the installed pack, never inside an exported archive.

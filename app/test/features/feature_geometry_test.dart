@@ -66,7 +66,7 @@ void main() {
       _page(
         const TileGrid(
           children: [
-            FeatureCard(key: ValueKey('t'), icon: AppIcons.terminal, title: '终端', subtitle: '工作区里的终端', badge: '网页版'),
+            FeatureCard(key: ValueKey('t'), icon: AppIcons.terminal, title: 'Terminal', subtitle: 'Workspace terminal', badge: 'Web'),
           ],
         ),
       ),
@@ -76,7 +76,7 @@ void main() {
     final glyph = tester.getRect(
       find.ancestor(of: find.byIcon(AppIcons.terminal), matching: find.byType(DecoratedBox)).first,
     );
-    final badge = tester.getRect(find.ancestor(of: find.text('网页版'), matching: find.byType(DecoratedBox)).first);
+    final badge = tester.getRect(find.ancestor(of: find.text('Web'), matching: find.byType(DecoratedBox)).first);
     expect(glyph.left - tile.left, FeatureCard.padding);
     expect(glyph.top - tile.top, FeatureCard.padding);
     expect(tile.right - badge.right, FeatureCard.padding);
@@ -89,7 +89,7 @@ void main() {
       _page(
         const TileGrid(
           children: [
-            FeatureCard(key: ValueKey('icon'), icon: AppIcons.terminal, title: '终端', subtitle: '工作区里的终端', badge: '网页版'),
+            FeatureCard(key: ValueKey('icon'), icon: AppIcons.terminal, title: 'Terminal', subtitle: 'Workspace terminal', badge: 'Web'),
             FeatureCard(
               key: ValueKey('art'),
               art: FeatureTile(FeatureKind.terminal, size: FeatureCard.glyph),
@@ -127,7 +127,7 @@ void main() {
               subtitle: '4 个不碰 · 1 个每步确认',
               onTap: () {},
             ),
-            const ListPageRow(key: ValueKey('value'), icon: AppIcons.web, title: '时区', value: 'Asia/Shanghai'),
+            const ListPageRow(key: ValueKey('value'), icon: AppIcons.web, title: 'Time zone', value: 'Asia/Shanghai'),
           ],
         ),
       ),
@@ -136,8 +136,8 @@ void main() {
     final row = tester.getRect(find.byKey(const ValueKey('row')));
     final glyph = tester.getRect(find.byIcon(AppIcons.appRules));
     final chevron = tester.getRect(find.byIcon(AppIcons.disclosure));
-    final title = tester.getRect(find.text('应用名单'));
-    final group = tester.getRect(find.text('规则'));
+    final title = tester.getRect(find.text('App rules'));
+    final group = tester.getRect(find.text('Rule'));
     final card = tester.getRect(find.byType(GlassSurface));
 
     expect(row.left, card.left);
@@ -169,7 +169,7 @@ void main() {
             ),
             ListPageRow(
               key: const ValueKey('switch-row'),
-              title: '开关',
+              title: 'switch',
               subtitle: '第二行',
               trailing: Switch(value: false, onChanged: (_) {}),
             ),

@@ -46,8 +46,8 @@ void main() {
     expect(find.byType(DiscardGuard), findsOneWidget);
     expect(await navigator.maybePop(), isTrue);
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsNothing);
-    expect(find.text('首页'), findsOneWidget);
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
     expect(find.byType(DiscardGuard), findsNothing);
   }
 
@@ -100,7 +100,7 @@ void main() {
         MemorySecretStore({SshSecrets.passwordKey(sampleSsh.id): 'saved-password'}),
       ),
     ]);
-    expect(find.text('已保存密码（留空保持不变）'), findsOneWidget);
+    expect(find.text('Password saved (leave empty to keep)'), findsOneWidget);
     expect(
       find.byWidgetPredicate((widget) => widget is TextField && widget.controller?.text == 'saved-password'),
       findsNothing,
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(find.byType(StatusDot), findsNothing);
-    await tester.tap(find.text('打开抽屉'));
+    await tester.tap(find.text('Open 抽屉'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 450));
     final busy = find.byWidgetPredicate((widget) => widget is StatusDot && widget.tone == StatusTone.busy);
@@ -186,16 +186,16 @@ void main() {
     await tester.pump();
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    expect(find.text('放弃修改？'), findsOneWidget);
-    await tester.tap(find.text('继续编辑'));
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
     await tester.pumpAndSettle();
     expect(text.text, '未保存的修改');
     expect(find.byType(TextField), findsOneWidget);
     await navigator.maybePop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('放弃'));
+    await tester.tap(find.text('Discard'));
     await tester.pumpAndSettle();
-    expect(find.text('首页'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
     expect(find.byType(DiscardGuard), findsNothing);
   });
 }

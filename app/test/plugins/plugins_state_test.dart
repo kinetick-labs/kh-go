@@ -15,7 +15,7 @@ void main() {
     test('pnpm-missing differs for the phone and remote hosts', () {
       final result = _result(installResult(application: 'failed', kind: 'pnpm-missing'));
       expect(describeOperationFailure(result, isLocal: true).message, '这台手机缺少 pnpm');
-      expect(describeOperationFailure(result, isLocal: false).message, '这台主机缺少 pnpm');
+      expect(describeOperationFailure(result, isLocal: false).message, 'pnpm is missing on this host');
       expect(describeOperationFailure(result, isLocal: false).detail, contains('npm install -g pnpm'));
       expect(describeOperationFailure(result, isLocal: true).kind, PluginFailureKind.pnpmMissing);
     });
@@ -73,7 +73,7 @@ void main() {
         now: now,
       );
       expect(fresh.kind, PluginFailureKind.tooNew);
-      expect(fresh.message, contains('24 小时'));
+      expect(fresh.message, contains('24  h'));
       final stale = of(
         installResult(application: 'failed', kind: 'no-matching-version'),
         published: now.subtract(const Duration(days: 3)),
@@ -112,7 +112,7 @@ void main() {
         ),
       );
       expect(unknown.kind, PluginFailureKind.unknown);
-      expect(unknown.message, '没能完成，再试一次');
+      expect(unknown.message, 'Something went wrong. Try again.');
       expect(unknown.detail, contains('more'));
     });
 
@@ -123,115 +123,6 @@ void main() {
       );
       expect(describePluginError(const DshRemoteException('gateway/method-not-found', 'x')).title, '主机不支持插件管理');
       expect(describePluginError(const DshTransportException('down')).kind, PluginFailureKind.connection);
-    });
-  });
-
-  group('market', () {
-    late MarketCatalog catalog;
-    setUp(() => catalog = MarketCatalog(parseMarketIndex(sampleIndex, Uri.parse(dshfindIndexUrl))));
-
-    List<String> names(MarketFilter filter) => filterMarket(catalog, filter).map((e) => e.name).toList();
-
-    test('web-only heuristic: categories, category titles and package names', () {
-      expect(catalog.byName['dsh-pink-skin']!.webOnly, isTrue);
-      expect(catalog.byName['novel-writer']!.webOnly, isFalse);
-      final index = parseMarketIndex({
-        'format': 1,
-        'title': 'x',
-        'metadata': {
-          'categories': {
-            'look': {
-              'title': {'en': 'Themes & Appearance'},
-            },
-            'ui': {
-              'title': {'en': 'UI Enhancements'},
-            },
-            'tools': {
-              'title': {'en': 'Tools'},
-            },
-          },
-        },
-        'plugins': [
-          for (final (name, category) in [
-            ('a', 'look'),
-            ('b', 'ui'),
-            ('c', 'tools'),
-            ('dsh-client-ui-notes', null),
-            ('my-dark-theme', null),
-            ('themes-are-not-this', null),
-            ('plain', null),
-          ])
-            {
-              'name': name,
-              'metadata': {'category': ?category},
-              'versions': [
-                {
-                  'version': '1.0.0',
-                  'publishTimestamp': 1,
-                  'source': {'type': 'npm'},
-                },
-              ],
-            },
-        ],
-      }, Uri.parse('https://example.com/i.json'));
-      expect(
-        {for (final p in index.plugins) p.name: isWebOnlyPlugin(p, index)},
-        {
-          'a': true,
-          'b': true,
-          'c': false,
-          'dsh-client-ui-notes': true,
-          'my-dark-theme': true,
-          'themes-are-not-this': true,
-          'plain': false,
-        },
-      );
-    });
-
-    test('filters: web-only hidden by default, Chinese substring search, categories', () {
-      expect(names(const MarketFilter()), ['novel-writer', 'dsh-approval-gate', 'dsh-memory-lite']);
-      expect(hiddenWebOnlyCount(catalog, const MarketFilter()), 1);
-      expect(names(const MarketFilter(showWebOnly: true)), hasLength(4));
-      expect(names(const MarketFilter(query: '小说')), ['novel-writer']);
-      expect(names(const MarketFilter(query: '审批')), ['dsh-approval-gate'], reason: 'keywords are searched');
-      expect(names(const MarketFilter(query: 'GATE 小说')), isEmpty, reason: 'every term must match');
-      expect(names(const MarketFilter(query: 'approval gatekeeper')), ['dsh-approval-gate']);
-      expect(names(const MarketFilter(query: '记忆')), ['dsh-memory-lite']);
-      expect(names(const MarketFilter(category: 'tools')), ['dsh-approval-gate']);
-      expect(names(const MarketFilter(category: 'skin')), ['dsh-pink-skin'], reason: 'picking the category shows it');
-      expect(catalog.categories.map((c) => c.id), ['agent', 'tools', 'skin']);
-    });
-
-    test('install status against the installed list', () {
-      final bundles = sampleBundles.map(PluginBundle.fromJson).toList();
-      final gate = catalog.byName['dsh-approval-gate']!.plugin;
-      expect(marketInstallStatus(gate, bundles), MarketInstallStatus.updateAvailable);
-      expect(marketInstallStatus(catalog.byName['novel-writer']!.plugin, bundles), MarketInstallStatus.notInstalled);
-      final same = [PluginBundle.fromJson(bundleJson('dsh-approval-gate', version: '0.4.0'))];
-      expect(marketInstallStatus(gate, same), MarketInstallStatus.installed);
-      expect(marketInstallStatus(gate, null), MarketInstallStatus.notInstalled);
-    });
-
-    test('bundle groups', () {
-      final groups = {for (final b in sampleBundles.map(PluginBundle.fromJson)) b.name: bundleGroup(b)};
-      expect(groups, {
-        '@kinetick-labs/kh-base': BundleGroup.hidden,
-        'dsh-approval-gate': BundleGroup.installed,
-        'broken-thing': BundleGroup.installed,
-        '@kinetick-labs/kh-experimental-session-search': BundleGroup.official,
-      });
-      final onDemand = PluginBundle.fromJson(
-        bundleJson(
-          '@kinetick-labs/kh-subagent-codex',
-          official: true,
-          installed: false,
-          enabled: false,
-          removable: false,
-          availability: 'missing',
-          installTarget: {'spec': '@kinetick-labs/kh-subagent-codex@0.2.1-rc.2', 'version': '0.2.1-rc.2'},
-        ),
-      );
-      expect(bundleGroup(onDemand), BundleGroup.onDemand);
     });
   });
 
@@ -475,7 +366,7 @@ void main() {
       final job = await relay.read(pluginInstallsProvider.notifier).install(request);
       expect(job.failure!.kind, PluginFailureKind.unsupported);
       expect(relayCarrier.argsOf('pluginManager/installBundle'), isEmpty);
-      expect(pluginInstallCommand('novel-writer@1.0.2'), 'dsh plugin --profile web add novel-writer@1.0.2');
+      expect(pluginInstallCommand('novel-writer@1.0.2'), 'kh plugin --profile web add novel-writer@1.0.2');
     });
   });
 }

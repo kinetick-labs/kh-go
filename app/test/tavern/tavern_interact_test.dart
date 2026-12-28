@@ -27,8 +27,8 @@ Future<Future<TavernInteractAnswer>> _ask(
   await tester.pumpWidget(
     MaterialApp(
       theme: withTestFonts(buildLightTheme()),
-      locale: const Locale('zh', 'CN'),
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      locale: const Locale('en'),
+      supportedLocales: const [Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: const Scaffold(body: SizedBox.expand()),
     ),
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('/input: 取消 is cancelled, a tap beside it dismissed; the app word for OK', (tester) async {
     var answer = await _ask(tester, TavernInteractKind.input, {'text': 'x'});
-    expect(find.text('确认'), findsOneWidget);
+    expect(find.text('Confirm'), findsOneWidget);
     // Four rows by default.
     expect(tester.widget<TextField>(find.byKey(const ValueKey('tavern-interact-field'))).minLines, 4);
     await tester.tap(find.byKey(const ValueKey('tavern-interact-cancel')));
@@ -155,7 +155,7 @@ void main() {
       'renderMarkdown': true,
     });
     expect(find.textContaining('**'), findsNothing);
-    expect(find.textContaining('重要', findRichText: true), findsWidgets);
+    expect(find.textContaining('Important', findRichText: true), findsWidgets);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(await answer, const TavernInteractAnswer(_dismissed));

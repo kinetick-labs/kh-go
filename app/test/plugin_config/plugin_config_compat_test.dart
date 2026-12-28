@@ -79,7 +79,7 @@ FakeSettingsHost _kitHost() => FakeSettingsHost()..bundles = _kitBundles();
 /// The titles of 设置 › 引擎参数's plugin rows, in order.
 List<String> _hubPlugins(WidgetTester tester) => [
   for (final tile in tester.widgetList<SettingsTile>(find.byType(SettingsTile)))
-    if (tile.icon == AppIcons.plugin) tile.title ?? tile.spot!.title(lookupL10n(AppLocale.zhCN)),
+    if (tile.icon == AppIcons.plugin) tile.title ?? tile.spot!.title(lookupL10n(AppLocale.en)),
 ];
 
 /// The 设置 rows of a bundle's sheet.
@@ -125,21 +125,21 @@ void main() {
         overrides: engineOverrides(DshClient.withCarrier(host())),
         height: 1100,
       );
-      expect(_hubPlugins(tester), ['思考过程翻译', '插件市场索引']);
-      expect(find.text('由配置文件固定'), findsNothing);
-      expect(find.text('只读'), findsNothing);
-      await tester.tap(find.text('插件市场索引'));
+      expect(_hubPlugins(tester), ['Thinking translation', 'Plugin market indexes']);
+      expect(find.text('Fixed by config file'), findsNothing);
+      expect(find.text('Read only'), findsNothing);
+      await tester.tap(find.text('Plugin market indexes'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
-      expect(find.text('插件市场索引'), findsWidgets);
+      expect(find.text('Plugin market indexes'), findsWidgets);
     });
 
     testWidgets('the bundle\'s sheet: 设置, the page under the bundle\'s name', (tester) async {
       final fake = host();
       final bundle = PluginBundle.fromJson(fake.bundles.last);
       await _openSheet(tester, bundle, engineOverrides(DshClient.withCarrier(fake)));
-      expect(_sheetRows(tester), ['设置']);
-      await tester.tap(find.text('设置'));
+      expect(_sheetRows(tester), ['Settings']);
+      await tester.tap(find.text('Settings'));
       await flush(tester);
       expect(find.text('@kinetick-labs/kh-experimental-plugin-market-bundle'), findsWidgets);
     });
@@ -148,20 +148,20 @@ void main() {
   group('a bridge before R7', () {
     testWidgets('设置 › 引擎参数 › 插件: each row by its own title, the covered one unmarked', (tester) async {
       await pumpConfigPage(tester, const EngineSettingsHubPage(), _kit(), host: _kitHost(), height: 1200);
-      expect(_hubPlugins(tester), ['语音识别', 'SenseVoice 本地识别', '语音转写接口', '翻译', '天气']);
-      expect(find.text('由配置文件固定'), findsNothing);
-      expect(find.text('只读'), findsNothing);
+      expect(_hubPlugins(tester), ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口', 'Translate', '天气']);
+      expect(find.text('Fixed by config file'), findsNothing);
+      expect(find.text('Read only'), findsNothing);
       await tester.tap(find.text('SenseVoice 本地识别'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
       expect(find.text('SenseVoice 本地识别'), findsWidgets);
-      expect(find.text('由配置文件固定，这里只能查看'), findsNothing);
+      expect(find.text('Set by a configuration file. View only here.'), findsNothing);
     });
 
     testWidgets('the kit\'s sheet: each row by its own title, the page under it', (tester) async {
       await _openSheet(tester, PluginBundle.fromJson(_kitBundles().first), configOverrides(_kit(), host: _kitHost()));
-      expect(_sheetRows(tester), ['语音识别', 'SenseVoice 本地识别', '语音转写接口']);
-      expect(find.text('由配置文件固定'), findsNothing);
+      expect(_sheetRows(tester), ['Speech recognition', 'SenseVoice 本地识别', '语音转写接口']);
+      expect(find.text('Fixed by config file'), findsNothing);
       await tester.tap(_row('语音转写接口'));
       await flush(tester);
       expect(find.byType(PluginConfigPage), findsOneWidget);
@@ -174,7 +174,7 @@ void main() {
       expect(find.text('语音输入 · SenseVoice 本地识别'), findsNothing);
       // The one-entry sample kit: its row's title too.
       await pumpConfigPage(tester, const PluginConfigPage(ns: 'translator'), sampleConfigApi());
-      expect(find.text('翻译'), findsWidgets);
+      expect(find.text('Translate'), findsWidgets);
     });
 
     testWidgets('the settings search: the same names, in the app\'s language only', (tester) async {

@@ -223,7 +223,7 @@ void main() {
 
     setUp(() {
       SharedPreferences.setMockInitialValues({});
-      AppLocale.use(AppLocale.zhCN);
+      AppLocale.use(AppLocale.en);
       DesktopWindow.instance.debugReset();
       DesktopWindow.instance.debugUseNativeWindowsTray = true;
       DesktopWindow.instance.debugQuitGrace = Duration.zero;
@@ -254,7 +254,7 @@ void main() {
 
     tearDown(() {
       DesktopWindow.instance.debugReset();
-      AppLocale.use(AppLocale.zhCN);
+      AppLocale.use(AppLocale.en);
       debugDesktop = null;
       messenger.setMockMethodCallHandler(windowsChannel, null);
       messenger.setMockMethodCallHandler(windowManagerChannel, null);
@@ -289,7 +289,7 @@ void main() {
       // channels.dart must resolve the system locale directly instead of keeping the previous `en` labels.
       AppLocale.use(AppLocale.en);
       final binding = TestWidgetsFlutterBinding.instance;
-      binding.platformDispatcher.localesTestValue = const [AppLocale.zhCN];
+      binding.platformDispatcher.localesTestValue = const [AppLocale.en];
       addTearDown(binding.platformDispatcher.clearLocalesTestValue);
 
       await DesktopChannels.handlers['dsh/notify']!('updateChannels', const <String, Object?>{});

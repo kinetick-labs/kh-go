@@ -114,7 +114,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('粘贴'));
+      await tester.tap(find.text('Paste'));
       await tester.pumpAndSettle();
       final controller = tester.widget<TextField>(find.byType(TextField)).controller!;
       expect(controller.text, name == 'channel-read-plain' ? '粘贴💡' : '');

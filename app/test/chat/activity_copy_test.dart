@@ -85,7 +85,7 @@ void main() {
       expect(thinkingPhrases, contains(at(ActivityKind.thinking)));
       expect(compactionPhrases, contains(at(ActivityKind.compaction)));
       expect(retryPhrases, contains(at(ActivityKind.retry)));
-      final limited = RunActivity(kind: ActivityKind.retry, title: '重试中', since: weekday, rateLimited: true);
+      final limited = RunActivity(kind: ActivityKind.retry, title: 'Retrying', since: weekday, rateLimited: true);
       expect(rateLimitPhrases, contains(activityFlavor(limited, weekday)!.text));
     });
 
@@ -257,7 +257,7 @@ void main() {
           flavorAt(model(ActivityKind.thinking, after: bash('ls'), toolsDone: done), Duration.zero)!.text;
       expect(at(5), '工具 x5，手感来了');
       expect(at(10), '工具连击 x10');
-      expect(at(50), '工具 x50，劳模本模');
+      expect(at(50), 'Tools x50, working overtime');
       expect(toolMilestones.values, isNot(contains(at(6))));
     });
 
@@ -265,10 +265,10 @@ void main() {
       expect(holidayPool(DateTime(2026, 10, 24)), holidayPhrases['10-24']);
       expect(holidayPool(DateTime(2026, 12, 25)), holidayPhrases['12-25']);
       expect(holidayPool(DateTime(2026, 10, 20)), isNull);
-      expect(holidayPool(DateTime(2026, 2, 17)), contains('马年大吉'));
-      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('马年大吉'));
+      expect(holidayPool(DateTime(2026, 2, 17)), contains('Good luck in the Year of the 马'));
+      expect(holidayPool(DateTime(2026, 2, 23, 23)), contains('Good luck in the Year of the 马'));
       expect(holidayPool(DateTime(2026, 2, 24)), isNull);
-      expect(holidayPool(DateTime(2027, 2, 8)), contains('羊年大吉'));
+      expect(holidayPool(DateTime(2027, 2, 8)), contains('Good luck in the Year of the 羊'));
     });
 
     test('the Lunar New Year table still covers next year', () {
@@ -310,7 +310,7 @@ void main() {
         expect(rarePhrases, contains(f.text));
         expect(f.source, FlavorSource.egg);
       }
-      final later = RunActivity(kind: ActivityKind.thinking, title: '思考中', since: start, turnStart: start);
+      final later = RunActivity(kind: ActivityKind.thinking, title: 'Thinking', since: start, turnStart: start);
       expect(rarePhrases, isNot(contains(activityFlavor(later, start)!.text)));
     });
 
@@ -493,7 +493,7 @@ void main() {
       final saved = AppLocale.current;
       addTearDown(() => AppLocale.use(saved));
 
-      for (final (locale, maxCols) in [(AppLocale.zhCN, 32), (AppLocale.en, 36)]) {
+      for (final (locale, maxCols) in [(AppLocale.en, 32), (AppLocale.en, 36)]) {
         AppLocale.use(locale);
         final allTips = [
           ...universalTipPhrases,

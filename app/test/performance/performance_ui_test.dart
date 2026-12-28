@@ -51,7 +51,7 @@ Future<ProviderContainer> mount(
   WidgetTester tester,
   Widget home, {
   DeviceTier tier = DeviceTier.high,
-  AppLanguage language = AppLanguage.zh,
+  AppLanguage language = AppLanguage.en,
   List<Override> overrides = const [],
   FakePerformanceChannel? channel,
 }) async {
@@ -283,7 +283,7 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    for (final language in [AppLanguage.zh, AppLanguage.en]) {
+    for (final language in [AppLanguage.en]) {
       for (final scale in [1.0, 2.0]) {
         testWidgets('performance choices fit 320dp ${brightness.name} ${language.name} at ${scale}x', (tester) async {
           window(tester, width: 320, height: 1400, brightness: brightness, scale: scale);

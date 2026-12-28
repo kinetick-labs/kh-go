@@ -61,7 +61,7 @@ void main() {
       usePhoneView(tester);
       tester.view.physicalSize = const Size(780, 2240);
       await tester.pumpWidget(testApp(Scaffold(body: _sheet()), brightness: brightness));
-      final eye = find.descendant(of: find.byKey(const ValueKey('revealed')), matching: find.bySemanticsLabel('显示密钥'));
+      final eye = find.descendant(of: find.byKey(const ValueKey('revealed')), matching: find.bySemanticsLabel('Show key'));
       await tester.tap(eye);
       await pumpFrames(tester, 2);
       await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/secret_mask_$suffix.png'));

@@ -397,15 +397,15 @@ def patch_names(patches):
 
 
 def select_kh_patches(pins, directory, target):
-    """Directories select the target; series orders common, companion, then platform patches."""
+    """Directories select the target; series orders common, then platform patches."""
     order = patch_names(directory)
-    phases = {"": 0, "companion": 1, "ohos": 2}
+    phases = {"": 0, "ohos": 2}
     directories = [posixpath.dirname(name) for name in order]
     if any(parent not in phases for parent in directories):
-        sys.exit("patches must be at top level, companion/, or ohos/")
+        sys.exit("patches must be at top level or ohos/")
     ranks = [phases[parent] for parent in directories]
     if ranks != sorted(ranks):
-        sys.exit("series must order top level, companion/, then ohos/")
+        sys.exit("series must order top level, then ohos/")
     names = [name for name, parent in zip(order, directories) if target == "ohos" or parent != "ohos"]
     return names, sorted(order)
 
