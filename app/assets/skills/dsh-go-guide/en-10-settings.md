@@ -72,7 +72,7 @@ Put away what you won't use: **Tavern**, **Pet**, **Whale Island card** (the one
 ## Help and about
 
 - **Help**: starts a new chat asking what the app can do so the AI answers from this guide (hidden in Web mode).
-- **Community** ([Open](dshgo://open/community)): user groups and the forum.
+- **Community** ([Open](dshgo://open/community)): user groups.
 - **Diagnostics** ([Open](dshgo://open/diagnostics)): inspect the environment, export a diagnostics bundle, **Let the AI read diagnostics**, or turn on **Automatic failure analysis** (off by default); see [Troubleshooting](11-faq.md).
 - **About KH Go** ([Open](dshgo://open/about)):
   - **Whale Island · 3D Diorama** and Stargazer nameplate: the top card opens the offline 360° 3D diorama, where you can verify a GitHub star to claim a unique global serial number and export a six-palette **Whale Island card**.

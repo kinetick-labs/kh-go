@@ -44,12 +44,14 @@ final nativeViewComponentsProvider = Provider<List<String>>((ref) => dshUiPlugin
 /// contributions and views afresh ([nativeCapsProvider], the stream's hello).
 final nativeLocaleProvider = Provider<String>((ref) {
   final chosen = ref.watch(appLanguageProvider).locale;
-  final binding = WidgetsBinding.instance;
-  if (chosen == null) {
-    final observer = _SystemLocales(ref.invalidateSelf);
-    binding.addObserver(observer);
-    ref.onDispose(() => binding.removeObserver(observer));
+  if (chosen != null) {
+    final locale = AppLocale.resolve(chosen, null);
+    return locale.languageCode == 'zh' ? 'zh-CN' : locale.toLanguageTag();
   }
+  final binding = WidgetsBinding.instance;
+  final observer = _SystemLocales(ref.invalidateSelf);
+  binding.addObserver(observer);
+  ref.onDispose(() => binding.removeObserver(observer));
   final locale = AppLocale.resolve(chosen, binding.platformDispatcher.locales);
   return locale.languageCode == 'zh' ? 'zh-CN' : locale.toLanguageTag();
 });

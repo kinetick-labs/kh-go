@@ -463,7 +463,7 @@ Map<String, String> get commonKeyLabels => <String, String>{
   'baseUrl': appL10n.engineFieldBaseUrl,
   'endpoint': appL10n.engineFieldBaseUrl,
   'url': appL10n.engineFieldAddress,
-  'apiKey': 'API Key',
+  'apiKey': appL10n.searchApiKey,
   'token': appL10n.engineFieldToken,
   'model': appL10n.engineModelTitle,
   'provider': appL10n.engineFieldService,

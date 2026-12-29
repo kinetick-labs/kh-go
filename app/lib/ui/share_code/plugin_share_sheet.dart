@@ -22,7 +22,7 @@ import 'share_code_widgets.dart';
 
 /// 「分享插件」 from an installed bundle (local installs can't be shared).
 Future<void> shareInstalledPlugin(BuildContext context, PluginBundle bundle) {
-  final shared = sharedPluginFromBundle(bundle);
+  final shared = sharedPluginFromBundle(bundle, locale: context.l10n.localeName);
   if (shared == null) return _cannotShare(context);
   return showSharePluginSheet(context, plugin: shared, icon: bundle.meta?.icon);
 }
@@ -47,11 +47,11 @@ Future<void> showSharePluginSheet(
 );
 
 /// Source line of a shared plugin: `npm`, `GitHub · acme/notes`, `gitee.com`.
-String pluginSourceText(SharedPlugin p, {String? publisher}) => switch (p.source) {
+String pluginSourceText(SharedPlugin p, {String? publisher, L10n? l10n}) => switch (p.source) {
   PluginSourceKind.npm => publisher == null ? 'npm' : 'npm · $publisher',
   PluginSourceKind.github => 'GitHub · ${p.repository ?? p.name}',
   PluginSourceKind.git => p.repository ?? 'Git',
-  PluginSourceKind.official => appL10n.pluginsDshOfficial,
+  PluginSourceKind.official => (l10n ?? appL10n).pluginsDshOfficial,
 };
 
 class PluginShareSheet extends ConsumerStatefulWidget {
@@ -109,7 +109,7 @@ class _PluginShareSheetState extends ConsumerState<PluginShareSheet> {
           ),
           SheetGroup(
             children: [
-              ListPageRow(title: l10n.pluginsSource, value: pluginSourceText(p)),
+              ListPageRow(title: l10n.pluginsSource, value: pluginSourceText(p, l10n: l10n)),
               ListPageRow(title: l10n.commonVersion, value: p.version ?? p.gitRef ?? '—'),
             ],
           ),

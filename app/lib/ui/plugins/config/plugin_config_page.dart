@@ -24,7 +24,7 @@ import '../../engine_settings/field_row.dart';
 import '../../engine_settings/namespace_copy.dart';
 import '../../engine_settings/schema_collapsed_groups.dart';
 import '../../engine_settings/schema_documentation.dart';
-import '../../engine_settings/schema_fields.dart' show FieldKind, humanizeKey, kindOf;
+import '../../engine_settings/schema_fields.dart' show FieldKind, kindOf;
 import '../../engine_settings/schema_form.dart';
 import '../../features/feature_widgets.dart';
 import '../../settings/index/spot_anchor.dart' show anchorSpot;
@@ -218,13 +218,14 @@ class _PluginConfigPageState extends ConsumerState<PluginConfigPage> {
     if (widget.title case final title?) return title;
     // When the Host reports bundle ownership, use the shared bundle-based title.
     if (pluginConfigNamedByBundle(state, ns)) return pluginConfigTitle(ns, bundles, state: state, l10n: context.l10n);
-    final locale = AppLocale.current.languageCode;
+    final l10n = context.l10n;
+    final locale = l10n.localeName;
     if (pluginConfigBundleOf(bundles, ns) case final bundle?) {
       final row = bundle.rows.firstWhere((r) => r.rowId == ns);
       return row.meta?.title?.resolve(locale) ?? bundle.title(locale);
     }
     if (state?.entries[ns]?.label case final label?) return label.resolve(locale);
-    return namespaceTitles[ns] ?? humanizeKey(ns);
+    return namespaceTitleFor(ns, l10n: l10n);
   }
 
   /// Why there is no form: the Host's reason for an entry it lists, else the

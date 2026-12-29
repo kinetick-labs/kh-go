@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/engine_settings/schema_sections.dart' show namespaceTitle;
 
 import '../features/feature_widgets.dart' show FeatureMessage;
 import '../plugins/config/plugin_config_page.dart';
@@ -35,14 +34,13 @@ class EngineSettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final pageTitle = title ?? namespaceTitleFor(ns, l10n: l10n);
     return EngineFormScaffold(
-      title: title ?? namespaceTitle(ns),
+      title: pageTitle,
       namespaces: [ns],
       missingTitle: l10n.engineSettingsPluginStopped,
       missingBody: l10n.engineSettingsEnablePlugin,
-      actions: (context, settings) => [
-        SchemaDocumentationButton(schema: settings[ns]!.schema, title: title ?? namespaceTitle(ns)),
-      ],
+      actions: (context, settings) => [SchemaDocumentationButton(schema: settings[ns]!.schema, title: pageTitle)],
       builder: (context, settings) {
         final view = settings[ns]!;
         final groups = schemaFormGroups(schemaSections(view, copy: namespaceCopy[ns] ?? const {}), settings: settings);

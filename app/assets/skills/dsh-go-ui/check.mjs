@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaPath = [join(here, '..', 'schema.json'), join(here, 'schema.json')].find((p) => existsSync(p));
 if (!schemaPath) {
-  process.stderr.write('找不到 schema.json（应在 check.mjs 同级或上一级）\n');
+  process.stderr.write('Cannot find schema.json (expected next to check.mjs or in its parent directory)\n');
   process.exit(3);
 }
 const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
@@ -57,50 +57,51 @@ const S = {
 
 const runes = (s) => [...s];
 const M = {
-  fileTooLarge: '文件超过 64 KiB',
-  rootNotObject: '顶层必须是对象',
-  versionMissing: '缺少 version',
-  versionNotInt: 'version 必须是整数',
-  versionTooLow: 'version 从 1 开始',
-  versionTooHigh: (v) => `需要更新 App 才能使用版本 ${v}`,
-  notObject: '应该是对象',
-  notArray: '应该是数组',
-  notString: '应该是字符串',
-  notBool: '应该是 true 或 false',
-  empty: '不能为空',
-  unknownKey: '未知的键，已忽略',
-  duplicateKey: '重复的键，只认最后一个',
-  duplicateItem: '重复了，已忽略',
-  missing: (k) => `缺少 ${k}`,
-  truncated: (n) => `超过 ${n} 个字，已截断`,
-  tooLong: (n) => `超过 ${n} 个字`,
-  tooMany: (n) => `最多 ${n} 个，多出的已忽略`,
-  badValue: (value, options, noun = '值') => {
+  fileTooLarge: 'File exceeds 64 KiB',
+  rootNotObject: 'Top level must be an object',
+  versionMissing: 'Missing version',
+  versionNotInt: 'version must be an integer',
+  versionTooLow: 'version starts at 1',
+  versionTooHigh: (v) => `Update the app to use version ${v}`,
+  notObject: 'Expected an object',
+  notArray: 'Expected an array',
+  notString: 'Expected a string',
+  notBool: 'Expected true or false',
+  empty: 'Can’t be empty',
+  unknownKey: 'Unknown key, ignored',
+  duplicateKey: 'Duplicate key, only the last one applies',
+  duplicateItem: 'Duplicate, ignored',
+  missing: (k) => `Missing ${k}`,
+  truncated: (n) => (n === 1 ? 'Exceeds 1 character, truncated' : `Exceeds ${n} characters, truncated`),
+  tooLong: (n) => (n === 1 ? 'Exceeds 1 character' : `Exceeds ${n} characters`),
+  tooMany: (n) => (n === 1 ? 'Up to 1 item, extras ignored' : `Up to ${n} items, extras ignored`),
+  badValue: (value, options, noun = 'value') => {
     const r = runes(value);
     const shown = r.length <= 32 ? value : `${r.slice(0, 32).join('')}…`;
-    const base = `不支持的${noun}「${shown}」`;
-    return options.length <= 8 ? `${base}，可选：${options.join('、')}` : base;
+    const englishNoun = { 值: 'value', 动作: 'action', 页面: 'page', 按钮: 'button', 图标: 'icon' }[noun] ?? noun;
+    const base = `Unsupported ${englishNoun} “${shown}”`;
+    return options.length <= 8 ? `${base}, options: ${options.join(', ')}` : base;
   },
-  headerItem: '应该是按钮 id 或对象',
-  headerId: 'id 只能用字母、数字和 -，以小写字母开头',
-  idTaken: 'id 重复',
-  commandSlash: '命令名不带 /，已去掉',
-  commandName: '命令名只能用字母、数字和 : . _ -',
-  noNewline: '不能换行',
-  httpsOnly: '只支持 https 链接',
-  badUrl: '链接格式不对',
-  accentFormat: '颜色要写成 #RRGGBB',
-  accentBoth: '和 accentPreset 二选一，已用 accentPreset',
-  petId: 'id 只能用小写字母、数字和 -',
-  keysFormat: '写法不对，例如 ctrl+k',
-  systemKey: '不能用系统键',
-  needModifier: '要带 ctrl 或 alt',
-  reserved: '被系统或输入法占用',
-  duplicateShortcut: (p) => `和 ${p} 重复`,
-  slotName: 'slot 名格式不对',
-  unknownSlot: '当前 KH Go 没有这个 slot，先保留',
-  unseatableSlot: '这个位置不放插件',
-  packageName: '包名格式不对',
+  headerItem: 'Expected a button ID or object',
+  headerId: 'IDs can use letters, numbers, and -, starting with a lowercase letter',
+  idTaken: 'Duplicate ID',
+  commandSlash: 'Command names don’t include /, removed',
+  commandName: 'Command names can only use letters, numbers, and : . _ -',
+  noNewline: 'Line breaks aren’t allowed',
+  httpsOnly: 'Only HTTPS links are supported',
+  badUrl: 'Invalid link format',
+  accentFormat: 'Use #RRGGBB for colors',
+  accentBoth: 'Choose either this or accentPreset; accentPreset used',
+  petId: 'IDs can only use lowercase letters, numbers, and -',
+  keysFormat: 'Invalid format, for example ctrl+k',
+  systemKey: 'System keys aren’t allowed',
+  needModifier: 'Include ctrl or alt',
+  reserved: 'Used by the system or keyboard',
+  duplicateShortcut: (p) => `Duplicates ${p}`,
+  slotName: 'Invalid slot name format',
+  unknownSlot: 'This slot isn’t in KH Go yet, kept for later',
+  unseatableSlot: 'Plugins aren’t supported here',
+  packageName: 'Invalid package name format',
 };
 
 // ── Strict JSON reader (twin of ui_json_reader.dart) ──────────────────────
@@ -114,7 +115,30 @@ class JNum {
 
 class SyntaxErr extends Error {
   constructor(line, column, reason) {
-    super(`第 ${line} 行第 ${column} 列：${reason}`);
+    const exact = {
+      文件不完整: 'File is incomplete',
+      不支持注释: 'Comments aren’t supported',
+      字符串要用双引号: 'Strings need double quotes',
+      这里缺少一个值: 'Missing a value here',
+      嵌套太深: 'Nesting is too deep',
+      多余的逗号: 'Extra comma',
+      键要用双引号括起来: 'Keys need double quotes',
+      这里应该是一个键: 'Expected a key here',
+      键后面缺少冒号: 'Missing a colon after the key',
+      这里缺少逗号: 'Missing a comma here',
+      字符串没有结束: 'Unterminated string',
+      字符串里的转义不对: 'Invalid string escape',
+      字符串里不能直接换行: 'Strings can’t contain literal line breaks',
+      字符串里有控制字符: 'String contains a control character',
+      数字格式不对: 'Invalid number format',
+      文件是空的: 'File is empty',
+      后面还有多余的内容: 'Extra content at the end',
+    };
+    const unrecognized = /^无法识别的内容「(.*)」$/.exec(reason);
+    const unexpected = /^这里不应该出现「(.*)」$/.exec(reason);
+    const englishReason = exact[reason] ??
+      (unrecognized ? `Unrecognized content “${unrecognized[1]}”` : unexpected ? `Unexpected “${unexpected[1]}” here` : reason);
+    super(`Line ${line}, column ${column}: ${englishReason}`);
     this.line = line;
     this.column = column;
     this.reason = reason;
@@ -971,7 +995,7 @@ function defaultPath() {
   return join(homedir(), '.dsh', 'dsh-go', 'ui.json');
 }
 
-const kindLabel = { fatal: '错误', invalid: '错误', ignored: '忽略', adjusted: '提示' };
+const kindLabel = { fatal: 'Error', invalid: 'Error', ignored: 'Ignored', adjusted: 'Note' };
 
 function main(argv) {
   const json = argv.includes('--json');
@@ -984,7 +1008,7 @@ function main(argv) {
     } else {
       if (!existsSync(path)) {
         if (json) process.stdout.write(`${JSON.stringify({ file: path, missing: true })}\n`);
-        else process.stdout.write(`还没有 ui.json：${path}\n`);
+        else process.stdout.write(`No ui.json found: ${path}\n`);
         return 3;
       }
       if (statSync(path).size > S.maxBytes) {
@@ -994,7 +1018,7 @@ function main(argv) {
       }
     }
   } catch (e) {
-    process.stdout.write(`读不了 ${path}：${e.message}\n`);
+    process.stdout.write(`Cannot read ${path}: ${e.message}\n`);
     return 3;
   }
   const result =
@@ -1006,11 +1030,11 @@ function main(argv) {
   } else {
     const dropped = result.issues.filter((i) => i.kind !== 'adjusted').length;
     if (result.fatal) {
-      process.stdout.write(`ui.json 没有生效：${result.issues[0].pointer ? `${result.issues[0].pointer}：` : ''}${result.issues[0].message}\n`);
+      process.stdout.write(`ui.json does not apply: ${result.issues[0].pointer ? `${result.issues[0].pointer}: ` : ''}${result.issues[0].message}\n`);
     } else {
-      process.stdout.write(`ui.json：已应用 ${result.applied} 项${dropped > 0 ? `，${dropped} 处没生效` : ''}\n`);
+      process.stdout.write(`ui.json: ${result.applied} item(s) applied${dropped > 0 ? `, ${dropped} item(s) not applied` : ''}\n`);
       for (const i of result.issues) {
-        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}：` : ''}${i.message}\n`);
+        process.stdout.write(`${kindLabel[i.kind]} ${i.pointer ? `${i.pointer}: ` : ''}${i.message}\n`);
       }
     }
   }

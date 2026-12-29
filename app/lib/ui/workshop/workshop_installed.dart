@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
+import '../../plugins/native/native_state.dart' show nativeLocaleProvider;
 import '../../share_code/plugin_share.dart' show sharedPluginFromBundle;
 import '../../share_code/share_code_state.dart' show loadInstalledWorkshopShareItems;
 import '../../share_code/share_models.dart' show ProfileShare, SharedPlugin, SharedWorkshopItem, shareWorkshopKinds;
@@ -37,7 +38,7 @@ import 'workshop_text.dart';
 import 'workshop_widgets.dart';
 
 final _installedWorkshopShareItemsProvider = FutureProvider.autoDispose<List<SharedWorkshopItem>>(
-  loadInstalledWorkshopShareItems,
+  (ref) => loadInstalledWorkshopShareItems(ref, locale: ref.watch(nativeLocaleProvider)),
 );
 
 /// The slivers of the 已安装 tab. [onBrowse] is offered when nothing is
@@ -149,7 +150,8 @@ class _WorkshopInstalledSliverState extends ConsumerState<WorkshopInstalledSlive
 
   Future<void> _shareSetup(List<WorkshopInstalledRow> rows) async {
     Feel.tap();
-    final languageCode = Localizations.localeOf(context).languageCode;
+    final locale = ref.read(nativeLocaleProvider);
+    final languageCode = locale.split(RegExp(r'[-_]')).first;
     final fromRows = _shareItemsFromRows(rows, languageCode);
     List<SharedWorkshopItem> fromRepo = const [];
     final shareItemsSub = ref.listenManual(_installedWorkshopShareItemsProvider, (_, _) {});
@@ -177,7 +179,7 @@ class _WorkshopInstalledSliverState extends ConsumerState<WorkshopInstalledSlive
     if (!mounted) return;
     final plugins = <SharedPlugin>[
       for (final bundle in bundles)
-        if (bundle.installed) ?sharedPluginFromBundle(bundle),
+        if (bundle.installed) ?sharedPluginFromBundle(bundle, locale: locale),
     ];
     await showWorkshopSetupShareSheet(
       context,

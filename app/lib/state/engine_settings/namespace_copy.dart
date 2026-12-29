@@ -12,28 +12,40 @@ import '../../l10n/l10n.dart';
 import 'schema_fields.dart';
 
 /// Page titles of namespaces (the generated form's fallback title).
-Map<String, String> get namespaceTitles => <String, String>{
-  'subagent': appL10n.engineSubagentTitle,
-  'subagent-model-selection-settings': appL10n.engineSubagentModelsTitle,
-  'agent-loop': appL10n.engineAgentLoopTitle,
-  'system-prompt': appL10n.enginePersonaTitle,
-  'action-cards': appL10n.engineActionCards,
-  'bash-sandbox': appL10n.engineShellTitle,
-  'pwsh-sandbox': appL10n.engineShellTitle,
-  'web': appL10n.engineSearchTitle,
-  'web-search-deepseek': appL10n.engineSearchTitle,
-  'web-deepseek-api': appL10n.engineSearchTitle,
-  'cot-translation': appL10n.engineThinkingTranslationTitle,
-  'plugin-market': appL10n.enginePluginIndexesTitle,
-  'permission': appL10n.enginePermissionTitle,
-  'agent-preset-registry': appL10n.engineAgentPresetsTitle,
-  'agent-default-model': appL10n.engineDefaultModelTitle,
-  'ui-theme': appL10n.engineWebAppearanceTitle,
-  'ui-chat': appL10n.engineGeneralTitle,
-  'ui-conversation': appL10n.engineGeneralTitle,
-  'ui-settings': appL10n.engineGeneralTitle,
-  'locale': appL10n.engineLanguageTitle,
+final Map<String, String Function(L10n)> _namespaceTitleGetters = <String, String Function(L10n)>{
+  'subagent': (l) => l.engineSubagentTitle,
+  'subagent-model-selection-settings': (l) => l.engineSubagentModelsTitle,
+  'agent-loop': (l) => l.engineAgentLoopTitle,
+  'system-prompt': (l) => l.enginePersonaTitle,
+  'action-cards': (l) => l.engineActionCards,
+  'bash-sandbox': (l) => l.engineShellTitle,
+  'pwsh-sandbox': (l) => l.engineShellTitle,
+  'web': (l) => l.engineSearchTitle,
+  'web-search-deepseek': (l) => l.engineSearchTitle,
+  'web-deepseek-api': (l) => l.engineSearchTitle,
+  'cot-translation': (l) => l.engineThinkingTranslationTitle,
+  'plugin-market': (l) => l.enginePluginIndexesTitle,
+  'permission': (l) => l.enginePermissionTitle,
+  'agent-preset-registry': (l) => l.engineAgentPresetsTitle,
+  'agent-default-model': (l) => l.engineDefaultModelTitle,
+  'ui-theme': (l) => l.engineWebAppearanceTitle,
+  'ui-chat': (l) => l.engineGeneralTitle,
+  'ui-conversation': (l) => l.engineGeneralTitle,
+  'ui-settings': (l) => l.engineGeneralTitle,
+  'locale': (l) => l.engineLanguageTitle,
 };
+
+Map<String, String> get namespaceTitles => <String, String>{
+  for (final entry in _namespaceTitleGetters.entries) entry.key: entry.value(appL10n),
+};
+
+/// The app title of [ns] in [l], or null when the namespace has no app title.
+String? namespaceTitleIn(String ns, L10n l) => _namespaceTitleGetters[ns]?.call(l);
+
+/// A namespace's page title, using [l10n] when supplied and the active app
+/// locale otherwise.
+String namespaceTitleFor(String ns, {L10n? l10n}) =>
+    namespaceTitleIn(ns, l10n ?? appL10n) ?? namespaceTitles[ns] ?? humanizeKey(ns);
 
 Map<String, FieldCopy> get _shell => <String, FieldCopy>{
   'timeoutMs': FieldCopy(label: appL10n.engineFieldCommandTimeout, unit: FieldUnit.milliseconds),
@@ -44,7 +56,7 @@ Map<String, FieldCopy> get _shell => <String, FieldCopy>{
   'cwd': FieldCopy(label: appL10n.engineFieldDefaultCwd, placeholder: appL10n.engineFieldFollowChat),
 };
 
-const _apiKey = FieldCopy(label: 'API Key');
+FieldCopy get _apiKey => FieldCopy(label: appL10n.searchApiKey);
 
 /// Copy by namespace, then by dotted field path.
 Map<String, Map<String, FieldCopy>> get namespaceCopy => <String, Map<String, FieldCopy>>{

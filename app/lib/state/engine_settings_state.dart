@@ -14,12 +14,14 @@ import 'dart:async';
 
 import 'package:kh_client/kh_client.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import 'connection_state.dart';
 import 'engine_error_text.dart';
 import 'media_catalog.dart' show mediaKeyRefsOf;
+import '../plugins/native/native_state.dart' show nativeLocaleProvider;
 import 'plugins_state.dart';
 
 export 'package:kh_client/kh_client.dart'
@@ -1021,12 +1023,12 @@ String shortModuleName(String name) {
 }
 
 /// The bundles the app's own pages name in words.
-Map<String, String> get _bundleNames => {
-  '@kinetick-labs/kh-base': appL10n.stateBundleBuiltIn,
-  '@kinetick-labs/kh-web-app': appL10n.commonWeb,
+Map<String, String> _bundleNames(L10n l10n) => {
+  '@kinetick-labs/kh-base': l10n.stateBundleBuiltIn,
+  '@kinetick-labs/kh-web-app': l10n.commonWeb,
   '@kinetick-labs/kh-sdk-minimal': 'SDK',
   '@kinetick-labs/kh-sdk-app': 'SDK',
-  '@kinetick-labs/kh-headless': appL10n.stateBundleHeadless,
+  '@kinetick-labs/kh-headless': l10n.stateBundleHeadless,
   '@kinetick-labs/kh-acp-app': 'ACP',
 };
 
@@ -1070,7 +1072,7 @@ class InventoryItem {
   /// Presets that compose it (global rows provided per session).
   final List<String> enabledIn;
 
-  /// The package carries no Chinese name: an internal component, listed
+  /// The package carries no localized name: an internal component, listed
   /// under 「系统组件」 by its package id.
   final bool system;
 
@@ -1084,26 +1086,28 @@ class InventoryItem {
   }
 }
 
-final _cjk = RegExp(r'[\u3400-\u9fff]');
-
-/// The Chinese variant of a package text (`zh`, `zh-CN`…, or plain text
-/// written in Chinese); null when the package has none — English is never
-/// shown in its place.
-String? chineseText(LocalizedText? text) {
-  if (text == null) return null;
-  for (final MapEntry(:key, :value) in text.values.entries) {
-    if ((key == 'zh' || key.startsWith('zh-')) && value.trim().isNotEmpty) return value.trim();
-  }
-  final plain = text.values[''];
-  return plain != null && _cjk.hasMatch(plain) ? plain.trim() : null;
+/// The text written in [locale], or a real plain title. Package identifiers
+/// are not titles: they stay in [system] instead of becoming display copy.
+String? localizedText(LocalizedText? text, String locale, [String? moduleName]) {
+  if (text == null || text.values.isEmpty) return null;
+  final value = text.resolve(locale).trim();
+  if (value.isEmpty || _isPackageIdentifier(value, moduleName)) return null;
+  return value;
 }
 
-/// The inventory joined with the bundle list: titles in Chinese, the bundle
+bool _isPackageIdentifier(String value, String? moduleName) {
+  if (moduleName == null) return false;
+  return value == moduleName || value == shortModuleName(moduleName);
+}
+
+/// The inventory joined with the bundle list: titles in [locale], the bundle
 /// and version each entry comes from. Pure for testing.
 ({List<InventoryItem> global, Map<String, List<InventoryItem>> presets}) inventoryItems(
   PluginInventory inventory,
-  List<PluginBundle> bundles,
-) {
+  List<PluginBundle> bundles, [
+  String locale = 'en',
+]) {
+  final l10n = AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
   ({String? source, String? bundle, String? version}) origin(String? entryId, String moduleName) {
     PluginBundle? owner;
     for (final b in bundles) {
@@ -1112,17 +1116,27 @@ String? chineseText(LocalizedText? text) {
     }
     if (owner == null) {
       if (entryId != null && !entryId.startsWith('include') && RegExp(r'^[0-9a-f]{6,}$').hasMatch(entryId)) {
-        return (source: appL10n.stateConfigFile, bundle: null, version: null);
+        return (source: l10n.stateConfigFile, bundle: null, version: null);
       }
       return (source: null, bundle: null, version: null);
     }
-    final title = owner.meta?.title?.resolve('zh');
+    final title = owner.meta?.title?.resolve(locale);
     final name =
-        _bundleNames[owner.name] ?? (title == null || title == owner.name ? shortModuleName(owner.name) : title);
+        _bundleNames(l10n)[owner.name] ?? (title == null || title == owner.name ? shortModuleName(owner.name) : title);
     return (source: name, bundle: owner.name, version: owner.version);
   }
 
-  String titleOf(PluginDisplayMeta? meta, String moduleName) => chineseText(meta?.title) ?? shortModuleName(moduleName);
+  String titleOf(PluginDisplayMeta? meta, String moduleName) =>
+      localizedText(meta?.title, locale, moduleName) ?? shortModuleName(moduleName);
+
+  bool isSystem(PluginDisplayMeta? meta, String moduleName) {
+    final text = meta?.title;
+    if (text == null) return true;
+    return text.values.values.every((value) {
+      final title = value.trim();
+      return title.isEmpty || _isPackageIdentifier(title, moduleName);
+    });
+  }
 
   final providedBy = <String, List<String>>{};
   for (final preset in inventory.presets) {
@@ -1141,8 +1155,8 @@ String? chineseText(LocalizedText? text) {
           entryId: e.entryId,
           moduleName: e.moduleName,
           title: titleOf(e.meta, e.moduleName),
-          description: chineseText(e.meta?.description),
-          system: chineseText(e.meta?.title) == null,
+          description: e.meta?.description?.resolve(locale),
+          system: isSystem(e.meta, e.moduleName),
           icon: e.meta?.icon,
           status: inventoryStatus(enabled: e.enabled, fiberPhase: e.fiberPhase),
           source: from.source,
@@ -1163,8 +1177,8 @@ String? chineseText(LocalizedText? text) {
               entryId: row.entryId ?? row.moduleName,
               moduleName: row.moduleName,
               title: titleOf(row.meta, row.moduleName),
-              description: chineseText(row.meta?.description),
-              system: chineseText(row.meta?.title) == null,
+              description: row.meta?.description?.resolve(locale),
+              system: isSystem(row.meta, row.moduleName),
               icon: row.meta?.icon,
               status: inventoryStatus(enabled: row.enabled, fiberPhase: row.fiberPhase, conditional: row.conditional),
               source: from.source,
@@ -1195,6 +1209,7 @@ class InventorySnapshot {
 /// where the relay does not let it through), joined with the bundle list;
 /// refreshed on plugin changes. Null while not connected.
 final pluginInventoryProvider = FutureProvider.autoDispose<InventorySnapshot?>((ref) async {
+  final locale = ref.watch(nativeLocaleProvider);
   final conn = ref.watch(activeConnectionProvider.select((c) => c.value));
   if (conn == null) return null;
   final client = conn.client;
@@ -1220,6 +1235,6 @@ final pluginInventoryProvider = FutureProvider.autoDispose<InventorySnapshot?>((
     }
   }
   final bundles = await ref.watch(installedPluginsProvider.future).catchError((Object _) => null) ?? const [];
-  final items = inventoryItems(inventory, bundles);
+  final items = inventoryItems(inventory, bundles, locale);
   return InventorySnapshot(inventory: inventory, global: items.global, presets: items.presets);
 }, retry: (_, _) => null);

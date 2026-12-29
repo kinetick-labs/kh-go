@@ -4,6 +4,7 @@
 
 import 'package:kh_client/kh_client.dart';
 
+import '../l10n/l10n.dart';
 import 'share_codec.dart';
 import 'share_link.dart';
 import 'share_models.dart';
@@ -11,10 +12,10 @@ import 'share_net.dart';
 
 /// [version] (default: the newest) of a market entry; null when its source
 /// can't travel in a link (a git URL that isn't https).
-SharedPlugin? sharedPluginFromMarket(MarketPlugin plugin, {MarketVersion? version}) {
+SharedPlugin? sharedPluginFromMarket(MarketPlugin plugin, {MarketVersion? version, String? locale}) {
   final v = version ?? plugin.latest;
-  final title = plugin.displayTitle();
-  final summary = plugin.displayDescription();
+  final title = plugin.displayTitle(locale ?? appL10n.localeName);
+  final summary = plugin.displayDescription(locale ?? appL10n.localeName);
   switch (v.source) {
     case MarketNpmSource():
       if (!isPackageName(plugin.name) || !isExactSemver(v.version)) return null;
@@ -49,12 +50,12 @@ SharedPlugin? sharedPluginFromMarket(MarketPlugin plugin, {MarketVersion? versio
 
 /// An installed bundle; null for local installs and official entries that
 /// only switch (those travel inside a profile, not on their own).
-SharedPlugin? sharedPluginFromBundle(PluginBundle bundle) => SharedPlugin.fromInstalledSource(
+SharedPlugin? sharedPluginFromBundle(PluginBundle bundle, {String? locale}) => SharedPlugin.fromInstalledSource(
   name: bundle.name,
   source: bundle.source,
   version: bundle.version,
-  title: bundle.title(),
-  summary: bundle.summary(),
+  title: bundle.title(locale ?? appL10n.localeName),
+  summary: bundle.summary(locale ?? appL10n.localeName),
 );
 
 /// Adds the registry's integrity (and the publisher as author when none is

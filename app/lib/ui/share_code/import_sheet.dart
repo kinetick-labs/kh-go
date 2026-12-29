@@ -36,9 +36,9 @@ enum ShareOrigin {
   file,
   gist;
 
-  String get label => switch (this) {
-    ShareOrigin.link => appL10n.pluginsShareLink,
-    ShareOrigin.file => appL10n.pluginsFile,
+  String label(L10n l10n) => switch (this) {
+    ShareOrigin.link => l10n.pluginsShareLink,
+    ShareOrigin.file => l10n.pluginsFile,
     ShareOrigin.gist => 'GitHub Gist',
   };
 }
@@ -83,6 +83,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
 
   Future<void> _planFor(ImportTarget? target) async {
     final seq = ++_planSeq;
+    final locale = context.l10n.localeName;
     setState(() {
       _target = target;
       _plannedWithoutTarget = target == null;
@@ -100,6 +101,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
         net: ref.read(shareNetProvider),
         fs: fs,
         workshopRunner: workshopRunner,
+        locale: locale,
       );
       if (!mounted || seq != _planSeq) return;
       setState(() {
@@ -119,6 +121,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
   Future<void> _run() async {
     final plan = _plan;
     final target = _target;
+    final locale = context.l10n.localeName;
     if (plan == null || (target == null && !_hasWorkshop) || _phase != _Phase.ready) return;
     final container = ProviderScope.containerOf(context, listen: false);
     final runner = target == null ? null : container.read(pluginRunnerFactoryProvider)(container, target);
@@ -134,6 +137,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
       runner: runner,
       workshopRunner: workshopRunner,
       fs: fs,
+      locale: locale,
       onStep: (id, status) {
         if (mounted) setState(() => _steps[id] = status);
       },
@@ -248,8 +252,8 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
     ),
     final ProfileShare p => ShareHero(
       leading: const ProfileTile(),
-      title: p.name ?? appL10n.pluginsProfileTitle,
-      subtitle: profileSummary(p),
+      title: p.name ?? context.l10n.pluginsProfileTitle,
+      subtitle: profileSummary(p, l10n: context.l10n),
     ),
   };
 
@@ -258,10 +262,11 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
   List<Widget> _facts() {
     final payload = widget.payload;
     final target = _target;
+    final l10n = context.l10n;
     final targetRow = ListPageRow(
       key: const ValueKey('share-import-target-row'),
-      title: _isProfile ? appL10n.pluginsImportTo : appL10n.pluginsInstallTo,
-      value: target?.label ?? appL10n.commonNotConnected,
+      title: _isProfile ? l10n.pluginsImportTo : l10n.pluginsInstallTo,
+      value: target?.label ?? l10n.commonNotConnected,
     );
     switch (payload) {
       case PluginShare(:final plugin):
@@ -269,65 +274,67 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
         final size = change?.facts?.unpackedSize;
         return [
           ListPageRow(
-            title: appL10n.pluginsSource,
-            value: pluginSourceText(plugin, publisher: change?.facts?.publisher),
+            title: l10n.pluginsSource,
+            value: pluginSourceText(plugin, publisher: change?.facts?.publisher, l10n: context.l10n),
           ),
-          ListPageRow(title: appL10n.commonVersion, value: plugin.version ?? plugin.gitRef ?? '—'),
+          ListPageRow(title: l10n.commonVersion, value: plugin.version ?? plugin.gitRef ?? '—'),
           if (plugin.source != PluginSourceKind.official)
             ListPageRow(
               key: const ValueKey('share-import-integrity'),
-              title: appL10n.pluginsVerification,
+              title: l10n.pluginsVerification,
               trailing: _integrityChip(change?.integrity),
             ),
-          if (size != null) ListPageRow(title: appL10n.pluginsSize, value: formatShareBytes(size)),
+          if (size != null) ListPageRow(title: l10n.pluginsSize, value: formatShareBytes(size)),
           if (_target != null && _targets.length < 2) targetRow,
         ];
       case ProfileShare():
         return [
-          ListPageRow(title: appL10n.pluginsSource, value: widget.origin.label),
-          ListPageRow(title: appL10n.pluginsSize, value: formatShareBytes(shareBodyBytes(payload).length)),
+          ListPageRow(title: l10n.pluginsSource, value: widget.origin.label(l10n)),
+          ListPageRow(title: l10n.pluginsSize, value: formatShareBytes(shareBodyBytes(payload).length)),
           if (_target != null && _targets.length < 2) targetRow,
         ];
     }
   }
 
   Widget _integrityChip(IntegrityStatus? status) => switch (status) {
-    IntegrityStatus.verified => StatusChip(tone: StatusTone.ok, label: appL10n.pluginsVerified),
-    IntegrityStatus.mismatch => StatusChip(tone: StatusTone.error, label: appL10n.pluginsVerificationMismatch),
-    IntegrityStatus.unverifiable => StatusChip(tone: StatusTone.idle, label: appL10n.pluginsCannotVerify),
-    null => StatusChip(tone: StatusTone.idle, label: appL10n.pluginsVerifying),
+    IntegrityStatus.verified => StatusChip(tone: StatusTone.ok, label: context.l10n.pluginsVerified),
+    IntegrityStatus.mismatch => StatusChip(tone: StatusTone.error, label: context.l10n.pluginsVerificationMismatch),
+    IntegrityStatus.unverifiable => StatusChip(tone: StatusTone.idle, label: context.l10n.pluginsCannotVerify),
+    null => StatusChip(tone: StatusTone.idle, label: context.l10n.pluginsVerifying),
   };
 
-  static Map<ImportSection, String> get _sectionTitles => {
-    ImportSection.plugins: appL10n.pluginsTitle,
-    ImportSection.presets: appL10n.pluginsPresets,
-    ImportSection.workshop: appL10n.pluginsWorkshopSection,
-    ImportSection.settings: appL10n.commonSettings,
-    ImportSection.skills: appL10n.pluginsSkills,
-    ImportSection.agentsMd: appL10n.pluginsPersonalPreferences,
+  Map<ImportSection, String> get _sectionTitles => {
+    ImportSection.plugins: context.l10n.pluginsTitle,
+    ImportSection.presets: context.l10n.pluginsPresets,
+    ImportSection.workshop: context.l10n.pluginsWorkshopSection,
+    ImportSection.settings: context.l10n.commonSettings,
+    ImportSection.skills: context.l10n.pluginsSkills,
+    ImportSection.agentsMd: context.l10n.pluginsPersonalPreferences,
   };
 
-  static String _kindLabel(ChangeKind kind) => switch (kind) {
-    ChangeKind.add => appL10n.pluginsAdded,
-    ChangeKind.change => appL10n.pluginsModified,
-    ChangeKind.install => appL10n.commonInstall,
-    ChangeKind.upgrade => appL10n.commonUpdate,
-    ChangeKind.enable => appL10n.commonEnable,
-    ChangeKind.unchanged => appL10n.pluginsNoChanges,
-    ChangeKind.unavailable => appL10n.pluginsUnavailable,
+  String _kindLabel(ChangeKind kind) => switch (kind) {
+    ChangeKind.add => context.l10n.pluginsAdded,
+    ChangeKind.change => context.l10n.pluginsModified,
+    ChangeKind.install => context.l10n.commonInstall,
+    ChangeKind.upgrade => context.l10n.commonUpdate,
+    ChangeKind.enable => context.l10n.commonEnable,
+    ChangeKind.unchanged => context.l10n.pluginsNoChanges,
+    ChangeKind.unavailable => context.l10n.pluginsUnavailable,
   };
 
   List<Widget> _diff() {
     final plan = _plan;
     if (plan == null) {
-      return [if (_planError == null) const _Waiting() else _Note(text: appL10n.pluginsHostProfileReadFailed)];
+      return [
+        if (_planError == null) const _Waiting() else _Note(text: context.l10n.pluginsHostProfileReadFailed),
+      ];
     }
     return [
       const SizedBox(height: 8),
       for (final section in ImportSection.values)
         if (plan.section(section).isNotEmpty)
           SheetGroup(title: _sectionTitles[section], children: [for (final c in plan.section(section)) _row(c)]),
-      if (plan.changes.every((c) => !c.actionable)) _Note(text: appL10n.pluginsAlreadyMatches),
+      if (plan.changes.every((c) => !c.actionable)) _Note(text: context.l10n.pluginsAlreadyMatches),
     ];
   }
 
@@ -339,10 +346,10 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
     String? subtitle;
     Color? subtitleColor;
     if (status?.state == ImportStepState.failed) {
-      subtitle = status!.message ?? appL10n.pluginsUnsuccessful;
+      subtitle = status!.message ?? context.l10n.pluginsUnsuccessful;
       subtitleColor = colors.danger;
     } else if (status?.state == ImportStepState.skipped) {
-      subtitle = status!.message ?? appL10n.pluginsSkipped;
+      subtitle = status!.message ?? context.l10n.pluginsSkipped;
     } else if (c.blocked != null) {
       subtitle = c.blocked;
     } else {
@@ -385,7 +392,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
                     ),
                     onPressed: () =>
                         showShareContentSheet(context, title: c.title, files: c.skill?.files ?? {'AGENTS.md': c.text!}),
-                    child: Text(appL10n.pluginsView),
+                    child: Text(context.l10n.pluginsView),
                   ),
                 ),
                 trailing ?? const SizedBox.square(dimension: ShareCheck.size),
@@ -406,6 +413,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     Widget primary(String label, VoidCallback? onPressed, {bool busy = false}) => FilledButton(
       key: const ValueKey('share-import-primary'),
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -442,14 +450,14 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          note(appL10n.commonEngineUnreachable),
-          primary(_isProfile ? appL10n.pluginsImport : appL10n.commonInstall, null),
+          note(l10n.commonEngineUnreachable),
+          primary(_isProfile ? l10n.pluginsImport : l10n.commonInstall, null),
         ],
       );
     }
     switch (_phase) {
       case _Phase.planning:
-        return primary(_isProfile ? appL10n.pluginsImport : appL10n.commonInstall, null);
+        return primary(_isProfile ? l10n.pluginsImport : l10n.commonInstall, null);
       case _Phase.ready:
         final plan = _plan;
         if (plan == null) {
@@ -457,21 +465,21 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              note(appL10n.pluginsHostPluginsReadFailed, danger: true),
-              primary(appL10n.commonRetry, () => _planFor(_target)),
+              note(l10n.pluginsHostPluginsReadFailed, danger: true),
+              primary(l10n.commonRetry, () => _planFor(_target)),
             ],
           );
         }
         if (!_isProfile) {
           final c = _pluginChange!;
           final label = switch (c.kind) {
-            ChangeKind.upgrade => appL10n.pluginsUpdateTo(
-              c.plugin?.version ?? c.plugin?.gitRef ?? appL10n.pluginsNewVersion,
+            ChangeKind.upgrade => l10n.pluginsUpdateTo(
+              c.plugin?.version ?? c.plugin?.gitRef ?? l10n.pluginsNewVersion,
             ),
-            ChangeKind.enable => appL10n.commonEnable,
-            ChangeKind.unchanged => c.detail ?? appL10n.commonInstalled,
-            ChangeKind.unavailable => appL10n.commonInstall,
-            _ => appL10n.commonInstall,
+            ChangeKind.enable => l10n.commonEnable,
+            ChangeKind.unchanged => c.detail ?? l10n.commonInstalled,
+            ChangeKind.unavailable => l10n.commonInstall,
+            _ => l10n.commonInstall,
           };
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -481,29 +489,29 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
         }
         final count = plan.selected(_selected).length;
         return primary(
-          count == 0 ? appL10n.pluginsImport : appL10n.pluginsImportCount(count),
+          count == 0 ? l10n.pluginsImport : l10n.pluginsImportCount(count),
           count == 0 ? null : _run,
         );
       case _Phase.running:
-        return primary(_isProfile ? appL10n.pluginsImporting : appL10n.pluginsInstallingActive, null, busy: true);
+        return primary(_isProfile ? l10n.pluginsImporting : l10n.pluginsInstallingActive, null, busy: true);
       case _Phase.done:
         final result = _result!;
         final failed = result.failed;
         final local = _target?.isLocal ?? true;
         final message = failed > 0
             ? (_isProfile
-                  ? appL10n.pluginsImportFailedCount(failed)
-                  : (result.statuses.values.firstOrNull?.message ?? appL10n.pluginsCouldNotInstall))
+                  ? l10n.pluginsImportFailedCount(failed)
+                  : (result.statuses.values.firstOrNull?.message ?? l10n.pluginsCouldNotInstall))
             : result.needsRestart
             ? (local
-                  ? appL10n.pluginsEngineRestartToApply
-                  : appL10n.pluginsRemoteRestartToApply(_target?.label ?? appL10n.pluginsThatComputer))
-            : (_isProfile ? appL10n.pluginsImportedCount(result.done) : appL10n.commonCompleted);
+                  ? l10n.pluginsEngineRestartToApply
+                  : l10n.pluginsRemoteRestartToApply(_target?.label ?? l10n.pluginsThatComputer))
+            : (_isProfile ? l10n.pluginsImportedCount(result.done) : l10n.commonCompleted);
         final done = OutlinedButton(
           key: const ValueKey('share-import-done'),
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(appL10n.commonDone),
+          child: Text(l10n.commonDone),
         );
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -520,7 +528,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
                       key: const ValueKey('share-import-restart'),
                       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                       onPressed: _restarting ? null : _restart,
-                      child: Text(appL10n.pluginsRestartEngine),
+                      child: Text(l10n.pluginsRestartEngine),
                     ),
                   ),
                 ],
@@ -530,7 +538,7 @@ class _ShareImportSheetState extends ConsumerState<ShareImportSheet> {
                 key: const ValueKey('share-import-primary'),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(failed > 0 ? appL10n.commonClose : appL10n.commonDone),
+                child: Text(failed > 0 ? l10n.commonClose : l10n.commonDone),
               ),
           ],
         );

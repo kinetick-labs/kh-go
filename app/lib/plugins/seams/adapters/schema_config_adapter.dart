@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../state/engine_settings/namespace_copy.dart';
-import '../../../state/engine_settings/schema_sections.dart' show namespaceTitle, schemaSections;
+import '../../../state/engine_settings/schema_sections.dart' show schemaSections;
 import '../../../state/engine_settings_state.dart';
 import '../../../state/plugins_state.dart';
 import '../../../ui/common/list_page_row.dart';
@@ -69,8 +69,10 @@ class SchemaConfigSeat extends ConsumerWidget {
       installedPluginsProvider.select((s) => s.value?.where((b) => b.name == occupant.package).firstOrNull),
     );
     final locale = ref.watch(nativeLocaleProvider);
+    final nativeL10n = AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
     String rowTitle(String ns) =>
-        bundle?.rows.where((r) => r.rowId == ns).firstOrNull?.meta?.title?.resolve(locale) ?? namespaceTitle(ns);
+        bundle?.rows.where((r) => r.rowId == ns).firstOrNull?.meta?.title?.resolve(locale) ??
+        namespaceTitleFor(ns, l10n: nativeL10n);
     final single = namespaces.length == 1;
     final l10n = context.l10n;
 

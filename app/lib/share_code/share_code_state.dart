@@ -3,9 +3,11 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
+import '../plugins/native/native_state.dart' show nativeLocaleProvider;
 import '../state/android_features.dart';
 import '../state/connection_state.dart';
 import '../state/plugins_state.dart';
@@ -66,7 +68,7 @@ final importTargetsProvider = Provider.autoDispose<List<ImportTarget>>((ref) {
 
 /// Reads installed Workshop creations on this phone (for setup/profile share).
 /// Failures fall back cleanly to an empty list without blocking engine export.
-Future<List<SharedWorkshopItem>> loadInstalledWorkshopShareItems(Ref ref) async {
+Future<List<SharedWorkshopItem>> loadInstalledWorkshopShareItems(Ref ref, {String? locale}) async {
   try {
     final origin = ref.read(workshopOriginProvider);
     if (origin == null) return const [];
@@ -74,7 +76,7 @@ Future<List<SharedWorkshopItem>> loadInstalledWorkshopShareItems(Ref ref) async 
     final local = await repo.installed();
     final snapshot = ref.read(workshopCatalogProvider).snapshot;
     final catalog = snapshot?.catalog;
-    final lang = AppLocale.current.languageCode;
+    final lang = (locale ?? appL10n.localeName).split(RegExp(r'[-_]')).first;
     final out = <SharedWorkshopItem>[];
     final seen = <String>{};
     for (final entry in local.whereType<WorkshopInstalled>()) {
@@ -110,17 +112,19 @@ Future<List<SharedWorkshopItem>> loadInstalledWorkshopShareItems(Ref ref) async 
 /// The checklist for 「分享配置」 on the active engine; null while disconnected
 /// and no installed Workshop creations are available.
 final profileExportProvider = FutureProvider.autoDispose<ProfileExportSource?>((ref) async {
+  final locale = ref.watch(nativeLocaleProvider);
   final connection = ref.watch(activeConnectionProvider).value;
-  final workshop = await loadInstalledWorkshopShareItems(ref);
+  final workshop = await loadInstalledWorkshopShareItems(ref, locale: locale);
   if (connection == null) {
     if (workshop.isEmpty) return null;
-    return buildWorkshopSetupExportSource(workshop: workshop);
+    return buildWorkshopSetupExportSource(workshop: workshop, locale: locale);
   }
   final fs = connection.isLocal ? await ref.watch(guestFsProvider.future) : null;
   return loadProfileExport(
     connection.client,
     hostLabel: connection.label,
     isLocal: connection.isLocal,
+    locale: locale,
     fs: fs,
     workshop: workshop,
   );
@@ -144,11 +148,12 @@ class DefaultWorkshopRunner implements ImportWorkshopRunner {
   final ProviderContainer container;
 
   @override
-  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items) async {
+  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items, {String? locale}) async {
+    final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
     if (items.isEmpty) return const {};
     if (container.read(workshopOriginProvider) == null) {
       return {
-        for (final item in items) item.identity: WorkshopImportItemState(unavailable: appL10n.pluginsWorkshopUnavailable),
+        for (final item in items) item.identity: WorkshopImportItemState(unavailable: l10n.pluginsWorkshopUnavailable),
       };
     }
     final WorkshopRepository repo;
@@ -160,7 +165,7 @@ class DefaultWorkshopRunner implements ImportWorkshopRunner {
       states = await repo.states(catalog);
     } on Object {
       return {
-        for (final item in items) item.identity: WorkshopImportItemState(unavailable: appL10n.pluginsWorkshopUnavailable),
+        for (final item in items) item.identity: WorkshopImportItemState(unavailable: l10n.pluginsWorkshopUnavailable),
       };
     }
     final byId = {for (final s in states) s.entry.metadata.identity: s};
@@ -168,14 +173,14 @@ class DefaultWorkshopRunner implements ImportWorkshopRunner {
     for (final item in items) {
       final state = byId[item.identity];
       if (state == null) {
-        out[item.identity] = WorkshopImportItemState(unavailable: appL10n.pluginsWorkshopNotFound);
+        out[item.identity] = WorkshopImportItemState(unavailable: l10n.pluginsWorkshopNotFound);
         continue;
       }
       if (state.unavailable case final code?) {
         out[item.identity] = WorkshopImportItemState(
           entry: state.entry,
           installedVersion: state.installed?.receipt.version,
-          unavailable: _workshopErrorLabel(code),
+          unavailable: _workshopErrorLabel(code, l10n),
         );
         continue;
       }
@@ -190,7 +195,8 @@ class DefaultWorkshopRunner implements ImportWorkshopRunner {
   }
 
   @override
-  Future<PluginStepOutcome> install(WorkshopEntry entry) async {
+  Future<PluginStepOutcome> install(WorkshopEntry entry, {String? locale}) async {
+    final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
     try {
       final repo = await container.read(workshopRepositoryProvider.future);
       final installed = await repo.install(entry);
@@ -203,22 +209,22 @@ class DefaultWorkshopRunner implements ImportWorkshopRunner {
       unawaited(container.read(workshopInstalledProvider.notifier).refresh());
       return const PluginStepOutcome.ok();
     } on WorkshopException catch (error) {
-      return PluginStepOutcome.failed(_workshopErrorLabel(error.code));
+      return PluginStepOutcome.failed(_workshopErrorLabel(error.code, l10n));
     } on Object {
-      return PluginStepOutcome.failed(appL10n.pluginsWorkshopInstallFailed);
+      return PluginStepOutcome.failed(l10n.pluginsWorkshopInstallFailed);
     }
   }
 
-  static String _workshopErrorLabel(String code) => switch (code) {
-    'workshop_not_found' => appL10n.pluginsWorkshopNotFound,
-    'workshop_version_withdrawn' || 'workshop_version_rewritten' => appL10n.workshopErrorWithdrawn,
-    'workshop_min_app' || 'workshop_app_version_unknown' || 'workshop_app_too_old' => appL10n.workshopErrorMinApp,
-    'workshop_no_space' => appL10n.workshopErrorNoSpace,
-    'workshop_readers_busy' => appL10n.workshopErrorReadersBusy,
-    'workshop_network' || 'workshop_download_unavailable' => appL10n.workshopErrorNetwork,
-    'workshop_timeout' => appL10n.workshopErrorTimeout,
-    'workshop_sha_mismatch' || 'workshop_size_mismatch' => appL10n.workshopErrorIntegrity,
-    _ => appL10n.pluginsWorkshopInstallFailed,
+  static String _workshopErrorLabel(String code, L10n l10n) => switch (code) {
+    'workshop_not_found' => l10n.pluginsWorkshopNotFound,
+    'workshop_version_withdrawn' || 'workshop_version_rewritten' => l10n.workshopErrorWithdrawn,
+    'workshop_min_app' || 'workshop_app_version_unknown' || 'workshop_app_too_old' => l10n.workshopErrorMinApp,
+    'workshop_no_space' => l10n.workshopErrorNoSpace,
+    'workshop_readers_busy' => l10n.workshopErrorReadersBusy,
+    'workshop_network' || 'workshop_download_unavailable' => l10n.workshopErrorNetwork,
+    'workshop_timeout' => l10n.workshopErrorTimeout,
+    'workshop_sha_mismatch' || 'workshop_size_mismatch' => l10n.workshopErrorIntegrity,
+    _ => l10n.pluginsWorkshopInstallFailed,
   };
 }
 

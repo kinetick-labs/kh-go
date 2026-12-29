@@ -14,6 +14,7 @@ import '../../../l10n/l10n.dart';
 import '../../../performance/performance_state.dart';
 import '../../../state/android_features.dart';
 import '../../../state/ask_ai.dart' show askAiAvailableProvider;
+import '../../../state/engine_settings/namespace_copy.dart' show namespaceTitleFor;
 import '../../../state/engine_settings_state.dart';
 import '../../../state/hosts_state.dart';
 import '../../../state/phone_state.dart';
@@ -29,7 +30,7 @@ import '../../common/list_page_row.dart';
 import '../../common/search_capsule.dart';
 import '../../features/all_features_page.dart' show dshWebOpenerProvider;
 import '../../features/feature_catalog.dart';
-import '../../engine_settings/engine_settings_page.dart' show isPluginForm, namespaceTitle;
+import '../../engine_settings/engine_settings_page.dart' show isPluginForm;
 import '../../features/feature_widgets.dart' show FeatureMessage;
 import '../../plugins/config/plugin_config_entries.dart';
 import '../../shell/page_frame.dart';
@@ -219,8 +220,8 @@ class _SettingsSearchPageState extends ConsumerState<SettingsSearchPage> {
                             _SpotResult(hit: hit, spot: spot, onOpen: _openSpot)
                           else
                             ListPageRow(
-                              title: hit.feature!.title,
-                              subtitle: [l10n.hubSettingsAllFeatures, hit.section!.title].join(' › '),
+                              title: hit.feature!.titleIn(l10n),
+                              subtitle: [l10n.hubSettingsAllFeatures, hit.section!.titleIn(l10n)].join(' › '),
                               onTap: hit.feature!.needsSession && session == null
                                   ? null
                                   : () => _openFeature(hit.feature!),
@@ -304,7 +305,8 @@ final _pluginSpotsProvider = Provider.autoDispose<List<SettingSpot>>((ref) {
   final scope = ref.watch(pluginConfigScopeProvider);
   return [
     for (final view in settings.namespaces.values)
-      if (isPluginForm(view) && scope.allows(view.ns)) pluginFormSpot(view.ns, (_) => namespaceTitle(view.ns)),
+      if (isPluginForm(view) && scope.allows(view.ns))
+        pluginFormSpot(view.ns, (l) => namespaceTitleFor(view.ns, l10n: l)),
   ];
 });
 

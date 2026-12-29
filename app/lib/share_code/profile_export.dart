@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:kh_client/kh_client.dart';
+import 'package:flutter/widgets.dart' show Locale;
 
 import '../l10n/l10n.dart';
 import 'guest_fs.dart';
@@ -123,21 +124,21 @@ class ProfileExportSource {
 
 int _jsonBytes(Object? value) => utf8.encode(jsonEncode(value)).length;
 
-String _pluginSubtitle(SharedPlugin p) => switch (p.source) {
+String _pluginSubtitle(SharedPlugin p, L10n l10n) => switch (p.source) {
   PluginSourceKind.npm => 'npm · ${p.version}',
   PluginSourceKind.github => 'GitHub · ${p.repository ?? p.name}',
   PluginSourceKind.git => '${p.repository ?? 'Git'} · ${p.gitRef ?? ''}',
-  PluginSourceKind.official => appL10n.pluginsOfficialPlugin,
+  PluginSourceKind.official => l10n.pluginsOfficialPlugin,
 };
 
-String workshopShareKindLabel(String kind) => switch (kind) {
-  'pet' => appL10n.pluginsWorkshopKindPet,
-  'theme' => appL10n.pluginsWorkshopKindTheme,
+String workshopShareKindLabel(String kind, {L10n? l10n}) => switch (kind) {
+  'pet' => (l10n ?? appL10n).pluginsWorkshopKindPet,
+  'theme' => (l10n ?? appL10n).pluginsWorkshopKindTheme,
   _ => kind,
 };
 
-String _workshopSubtitle(SharedWorkshopItem item) => [
-  workshopShareKindLabel(item.kind),
+String _workshopSubtitle(SharedWorkshopItem item, L10n l10n) => [
+  workshopShareKindLabel(item.kind, l10n: l10n),
   if (item.author != null && item.author!.trim().isNotEmpty) item.author!.trim(),
   if (item.version != null && item.version!.trim().isNotEmpty) item.version!.trim(),
 ].join(' · ');
@@ -149,7 +150,9 @@ ProfileExportSource buildWorkshopSetupExportSource({
   List<SharedPlugin> plugins = const [],
   String hostLabel = '',
   bool isLocal = true,
+  String? locale,
 }) {
+  final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
   final items = <ExportItem>[];
   final workshopMap = <String, SharedWorkshopItem>{};
   final pluginMap = <String, SharedPlugin>{};
@@ -161,7 +164,7 @@ ProfileExportSource buildWorkshopSetupExportSource({
         id: 'workshop:${w.identity}',
         section: ExportSection.workshop,
         title: w.displayTitle,
-        subtitle: _workshopSubtitle(w),
+        subtitle: _workshopSubtitle(w, l10n),
         bytes: _jsonBytes(w.toJson()),
       ),
     );
@@ -174,7 +177,7 @@ ProfileExportSource buildWorkshopSetupExportSource({
         id: 'plugin:${p.name}',
         section: ExportSection.plugins,
         title: p.displayTitle,
-        subtitle: _pluginSubtitle(p),
+        subtitle: _pluginSubtitle(p, l10n),
         bytes: _jsonBytes(p.toJson()),
       ),
     );
@@ -196,9 +199,11 @@ Future<ProfileExportSource> loadProfileExport(
   DshClient client, {
   required String hostLabel,
   required bool isLocal,
+  String? locale,
   GuestFs? fs,
   List<SharedWorkshopItem> workshop = const [],
 }) async {
+  final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
   final items = <ExportItem>[];
   final settings = <String, Map<String, Object?>>{};
   final plugins = <String, SharedPlugin>{};
@@ -217,9 +222,9 @@ Future<ProfileExportSource> loadProfileExport(
         ExportItem(
           id: 'settings:${view.ns}',
           section: ExportSection.settings,
-          title: namespaceLabel(view.ns),
+          title: namespaceLabel(view.ns, l10n: l10n),
           monoTitle: !hasNamespaceLabel(view.ns),
-          subtitle: appL10n.commonItemCount(clean.values.length),
+          subtitle: l10n.commonItemCount(clean.values.length),
           bytes: _jsonBytes({view.ns: clean.values}),
         ),
       );
@@ -245,12 +250,12 @@ Future<ProfileExportSource> loadProfileExport(
         shared = SharedPlugin(
           name: bundle.name,
           source: PluginSourceKind.official,
-          title: bundle.title(),
-          summary: bundle.summary(),
+          title: bundle.title(locale ?? appL10n.localeName),
+          summary: bundle.summary(locale ?? appL10n.localeName),
         );
       } else if (bundle.installed) {
-        shared = sharedPluginFromBundle(bundle);
-        if (shared == null) unavailable = appL10n.pluginsLocalUnshareable;
+        shared = sharedPluginFromBundle(bundle, locale: locale);
+        if (shared == null) unavailable = l10n.pluginsLocalUnshareable;
       } else {
         continue; // Installation-provided infrastructure.
       }
@@ -264,9 +269,9 @@ Future<ProfileExportSource> loadProfileExport(
           SharedPreset(id: id, name: presetInfo.where((p) => p.id == id).firstOrNull?.name, bundle: bundle.name),
       ];
       final subtitle = [
-        if (shared != null) _pluginSubtitle(shared),
+        if (shared != null) _pluginSubtitle(shared, l10n),
         if (presetList.isNotEmpty)
-          appL10n.pluginsIncludesPresets(presetList.map((p) => p.displayName).join(appL10n.pluginsListSeparator)),
+          l10n.pluginsIncludesPresets(presetList.map((p) => p.displayName).join(l10n.pluginsListSeparator)),
       ].join(' · ');
       if (shared != null) {
         plugins[bundle.name] = shared;
@@ -276,7 +281,7 @@ Future<ProfileExportSource> loadProfileExport(
         ExportItem(
           id: 'plugin:${bundle.name}',
           section: ExportSection.plugins,
-          title: bundle.title(),
+          title: bundle.title(locale ?? appL10n.localeName),
           subtitle: unavailable ?? (subtitle.isEmpty ? null : subtitle),
           bytes: shared == null
               ? 0
@@ -293,7 +298,7 @@ Future<ProfileExportSource> loadProfileExport(
   String? agentsMd;
   if (isLocal && fs != null) {
     for (final local in await fs.readUserSkills()) {
-      final unavailable = local.skill.files.values.any(containsSecret) ? appL10n.pluginsSecretsUnshareable : null;
+      final unavailable = local.skill.files.values.any(containsSecret) ? l10n.pluginsSecretsUnshareable : null;
       if (unavailable == null) skills[local.name] = local.skill;
       items.add(
         ExportItem(
@@ -308,13 +313,13 @@ Future<ProfileExportSource> loadProfileExport(
     }
     agentsMd = await fs.readUserAgentsMd();
     if (agentsMd != null) {
-      final unavailable = containsSecret(agentsMd) ? appL10n.pluginsSecretsUnshareable : null;
+      final unavailable = containsSecret(agentsMd) ? l10n.pluginsSecretsUnshareable : null;
       items.add(
         ExportItem(
           id: 'agents-md',
           section: ExportSection.agentsMd,
           title: 'AGENTS.md',
-          subtitle: unavailable ?? appL10n.pluginsLineCount(agentsMd.split('\n').length),
+          subtitle: unavailable ?? l10n.pluginsLineCount(agentsMd.split('\n').length),
           bytes: _jsonBytes(agentsMd),
           unavailable: unavailable,
           defaultOn: false,
@@ -333,7 +338,7 @@ Future<ProfileExportSource> loadProfileExport(
         id: 'workshop:${w.identity}',
         section: ExportSection.workshop,
         title: w.displayTitle,
-        subtitle: _workshopSubtitle(w),
+        subtitle: _workshopSubtitle(w, l10n),
         bytes: _jsonBytes(w.toJson()),
       ),
     );

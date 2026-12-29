@@ -112,8 +112,8 @@ class PluginInstallJob {
     PluginInstallPhase.installing =>
       (attempt ?? 1) > 1
           ? (attempts == null
-                ? appL10n.statePluginRegistryProgressUnknown(_registryName(registry), attempt!)
-                : appL10n.statePluginRegistryProgress(_registryName(registry), attempt!, attempts!))
+                ? appL10n.statePluginRegistryProgressUnknown(_registryName(registry, appL10n), attempt!)
+                : appL10n.statePluginRegistryProgress(_registryName(registry, appL10n), attempt!, attempts!))
           : appL10n.statePluginInstalling,
     PluginInstallPhase.applying => appL10n.statePluginApplying,
     PluginInstallPhase.cancelling => appL10n.statePluginCancelling,
@@ -167,7 +167,8 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
 
   /// Queues [request]; resolves with the finished job. A plugin that is
   /// already being installed returns its running job.
-  Future<PluginInstallJob> install(PluginInstallRequest request) {
+  Future<PluginInstallJob> install(PluginInstallRequest request, {L10n? localeL10n}) {
+    final l10n = localeL10n ?? appL10n;
     if (ref.exists(installedPluginsProvider)) {
       final removals = ref.read(installedPluginsProvider.notifier);
       if (removals._removals[request.name]?._committing == true) throw StateError('uninstall in progress');
@@ -180,7 +181,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
       return Future.value(
         running.copyWith(
           phase: PluginInstallPhase.failed,
-          failure: PluginFailure(PluginFailureKind.inUse, appL10n.pluginsInstalling, appL10n.pluginsInstalling),
+          failure: PluginFailure(PluginFailureKind.inUse, l10n.pluginsInstalling, l10n.pluginsInstalling),
         ),
       );
     }
@@ -194,12 +195,15 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
         failure: host == null
             ? PluginFailure(
                 PluginFailureKind.connection,
-                appL10n.commonEngineUnreachable,
-                appL10n.statePluginConnectFirst,
+                l10n.commonEngineUnreachable,
+                l10n.statePluginConnectFirst,
               )
             : host.installRefused
-            ? _installRefusedFailure()
-            : describePluginError(const DshRemoteException('METHOD_NOT_ALLOWED', 'install not allowed')),
+            ? _installRefusedFailure(l10n)
+            : describePluginError(
+                const DshRemoteException('METHOD_NOT_ALLOWED', 'install not allowed'),
+                localeL10n: l10n,
+              ),
       );
       _put(failed);
       return Future.value(failed);
@@ -208,7 +212,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
     final generation = _generation;
     final done = Completer<PluginInstallJob>();
     _tail = _tail.then((_) async {
-      final finished = await _run(host, generation, job);
+      final finished = await _run(host, generation, job, l10n);
       done.complete(finished);
     });
     return done.future;
@@ -251,13 +255,19 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
   static PluginFailure get describeCancelled =>
       PluginFailure(PluginFailureKind.cancelled, appL10n.statePluginInstallCancelled, appL10n.statePluginNoChanges);
 
+  static PluginFailure describeCancelledFor(L10n l10n) => PluginFailure(
+    PluginFailureKind.cancelled,
+    l10n.statePluginInstallCancelled,
+    l10n.statePluginNoChanges,
+  );
+
   Future<PluginInstallJob> _waitFor(String requestId) {
     final completer = Completer<PluginInstallJob>();
     (_waiters[requestId] ??= []).add(completer);
     return completer.future;
   }
 
-  Future<PluginInstallJob> _run(PluginHost host, int generation, PluginInstallJob job) async {
+  Future<PluginInstallJob> _run(PluginHost host, int generation, PluginInstallJob job, L10n l10n) async {
     final name = job.request.name;
     final requestId = job.requestId;
     if (_cancelledQueued.remove(requestId) || generation != _generation || !ref.mounted) {
@@ -312,7 +322,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
         // existing dependency in pnpm. This action is an install, not an update.
         final bundles = await client.listBundles();
         if (_cancelledQueued.remove(requestId) || generation != _generation || !ref.mounted) {
-          return finish((j) => j.copyWith(phase: PluginInstallPhase.cancelled, failure: describeCancelled));
+          return finish((j) => j.copyWith(phase: PluginInstallPhase.cancelled, failure: describeCancelledFor(l10n)));
         }
         if (bundles.any((b) => b.name == name && (b.installed || b.availability != 'missing' || b.official))) {
           return finish(
@@ -320,8 +330,8 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
               phase: PluginInstallPhase.failed,
               failure: PluginFailure(
                 PluginFailureKind.alreadyInstalled,
-                appL10n.statePluginAlreadyInstalled,
-                appL10n.statePluginUninstallFirst,
+                l10n.statePluginAlreadyInstalled,
+                l10n.statePluginUninstallFirst,
               ),
             ),
           );
@@ -335,7 +345,7 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
             (j) => j.copyWith(
               phase: PluginInstallPhase.failed,
               result: removed,
-              failure: describeOperationFailure(removed, isLocal: host.isLocal),
+              failure: describeOperationFailure(removed, isLocal: host.isLocal, localeL10n: l10n),
             ),
           );
         }
@@ -346,14 +356,14 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
               result: removed,
               failure: PluginFailure(
                 PluginFailureKind.cancelled,
-                appL10n.statePluginInstallCancelled,
-                appL10n.pluginsUninstalledNamed(job.request.title ?? name),
+                l10n.statePluginInstallCancelled,
+                l10n.pluginsUninstalledNamed(job.request.title ?? name),
               ),
             ),
           );
         }
         if (_cancelledQueued.remove(requestId)) {
-          return finish((j) => j.copyWith(phase: PluginInstallPhase.cancelled, failure: describeCancelled));
+          return finish((j) => j.copyWith(phase: PluginInstallPhase.cancelled, failure: describeCancelledFor(l10n)));
         }
       }
       _update(
@@ -383,7 +393,12 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
       if (result.succeeded) {
         return finish((j) => j.copyWith(phase: PluginInstallPhase.succeeded, result: result));
       }
-      final failure = describeOperationFailure(result, isLocal: host.isLocal, published: job.request.published);
+      final failure = describeOperationFailure(
+        result,
+        isLocal: host.isLocal,
+        published: job.request.published,
+        localeL10n: l10n,
+      );
       return finish(
         (j) => j.copyWith(
           phase: failure.kind == PluginFailureKind.cancelled ? PluginInstallPhase.cancelled : PluginInstallPhase.failed,
@@ -392,7 +407,12 @@ class PluginInstallsController extends Notifier<Map<String, PluginInstallJob>> {
         ),
       );
     } on Object catch (error) {
-      return finish((j) => j.copyWith(phase: PluginInstallPhase.failed, failure: describePluginError(error)));
+      return finish(
+        (j) => j.copyWith(
+          phase: PluginInstallPhase.failed,
+          failure: describePluginError(error, localeL10n: l10n),
+        ),
+      );
     } finally {
       _cancelledRemovals.remove(requestId);
       unawaited(events.cancel());

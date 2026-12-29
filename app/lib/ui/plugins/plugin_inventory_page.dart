@@ -47,7 +47,7 @@ enum _Scope { global, presets }
 
 /// Rows grouped for the page: problems first, then by bundle (Loader
 /// order), the version beside the bundle's name; components without a
-/// Chinese name go to [system] (shown folded). Pure for testing.
+/// localized name go to [system] (shown folded). Pure for testing.
 ({List<(String title, List<InventoryItem> items)> groups, List<InventoryItem> system}) groupInventory(
   List<InventoryItem> items,
 ) {
@@ -303,8 +303,8 @@ String presetLabel(PresetPlugins preset) {
   return preset.isDefault ? appL10n.pluginsDefaultPresetName(name) : name;
 }
 
-/// One entry: its Chinese name over its Chinese one-liner (when it has one),
-/// and a dot for its state.
+/// One entry: its localized name over its localized one-liner (when it has
+/// one), and a dot for its state.
 class InventoryRow extends StatelessWidget {
   const InventoryRow({super.key, required this.item});
 
@@ -329,7 +329,7 @@ class InventoryRow extends StatelessWidget {
   }
 }
 
-/// 「系统组件」: internal components without a Chinese name, folded into one
+/// 「系统组件」: internal components without a localized name, folded into one
 /// row until opened.
 class SystemComponentsCard extends StatelessWidget {
   const SystemComponentsCard({super.key, required this.items, required this.open, required this.onToggle});

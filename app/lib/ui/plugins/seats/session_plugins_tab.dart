@@ -100,7 +100,12 @@ class SessionPluginsTab extends ConsumerWidget {
 
     // The tab's own title (`sidebar.right.pane.tab.title`), else the
     // occupant's name.
-    String name(SlotOccupant o) => seatEntryTitle(o, inventory: inventory, bundle: seatBundleOf(bundles, o.package));
+    String name(SlotOccupant o) => seatEntryTitle(
+      o,
+      inventory: inventory,
+      bundle: seatBundleOf(bundles, o.package),
+      locale: l10n.localeName,
+    );
 
     SeatRequest pageOf(SlotOccupant o) => SeatRequest(
       slot: o.slot,

@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:kh_client/kh_client.dart';
+import 'package:flutter/widgets.dart' show Locale;
 
 import '../l10n/l10n.dart';
 import '../state/connection_state.dart';
@@ -157,13 +158,13 @@ class ImportPlan {
   bool get isProfile => payload is ProfileShare;
 }
 
-String _short(Object? value) {
+String _short(Object? value, L10n l10n) {
   final text = switch (value) {
-    null => appL10n.commonNotSet,
-    String s => s.isEmpty ? appL10n.pluginsEmptyValue : s,
-    bool b => b ? appL10n.pluginsOnValue : appL10n.pluginsOffValue,
+    null => l10n.commonNotSet,
+    String s => s.isEmpty ? l10n.pluginsEmptyValue : s,
+    bool b => b ? l10n.pluginsOnValue : l10n.pluginsOffValue,
     num n => '$n',
-    List<Object?> l => appL10n.commonItemCount(l.length),
+    List<Object?> l => l10n.commonItemCount(l.length),
     Map<Object?, Object?> _ => '…',
     _ => '$value',
   };
@@ -236,16 +237,16 @@ List<_SettingChange> _settingChanges(String ns, Map<String, Object?> values, Set
 }
 
 /// Sensitive changes all show, in full; two others at most, shortened.
-String _settingsDetail(List<_SettingChange> changes) {
-  String value(Object? v, bool full) => full && v is String ? v : _short(v);
+String _settingsDetail(List<_SettingChange> changes, L10n l10n) {
+  String value(Object? v, bool full) => full && v is String ? v : _short(v, l10n);
   final ordinary = changes.where((c) => !c.sensitive).toList();
   final shown = [
     for (final c in [...changes.where((c) => c.sensitive), ...ordinary.take(2)])
       '${c.path.join('.')} ${value(c.from, c.sensitive)} → ${value(c.to, c.sensitive)}',
   ];
   return ordinary.length > 2
-      ? appL10n.pluginsSettingsChanges(shown.join(appL10n.pluginsListSeparator), changes.length)
-      : shown.join(appL10n.pluginsListSeparator);
+      ? l10n.pluginsSettingsChanges(shown.join(l10n.pluginsListSeparator), changes.length)
+      : shown.join(l10n.pluginsListSeparator);
 }
 
 /// Current trusted Workshop catalog & local install status for one shared item.
@@ -267,10 +268,10 @@ class WorkshopImportItemState {
 /// and installs verified entries through [WorkshopRepository].
 abstract class ImportWorkshopRunner {
   /// Returns a map keyed by `item.identity` (`<kind>/<id>`).
-  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items);
+  Future<Map<String, WorkshopImportItemState>> inspect(List<SharedWorkshopItem> items, {String? locale});
 
   /// Installs a catalog-verified [entry] (full SHA-256 / size / manifest check).
-  Future<PluginStepOutcome> install(WorkshopEntry entry);
+  Future<PluginStepOutcome> install(WorkshopEntry entry, {String? locale});
 }
 
 /// Compares [payload] with [target] (and, on the device, its files & Workshop).
@@ -284,7 +285,10 @@ Future<ImportPlan> planImport(
   required ShareNet net,
   GuestFs? fs,
   ImportWorkshopRunner? workshopRunner,
+  String? locale,
 }) async {
+  final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
+  final localeName = locale ?? l10n.localeName;
   final client = target?.client;
   final changes = <ImportChange>[];
   final plugins = switch (payload) {
@@ -324,7 +328,7 @@ Future<ImportPlan> planImport(
           kind: ChangeKind.unavailable,
           plugin: p,
           detail: p.version ?? p.gitRef,
-          blocked: appL10n.pluginsWorkshopNeedHostForPlugins,
+          blocked: l10n.pluginsWorkshopNeedHostForPlugins,
         ),
       );
       continue;
@@ -339,7 +343,7 @@ Future<ImportPlan> planImport(
             title: p.displayTitle,
             kind: ChangeKind.unavailable,
             plugin: p,
-            blocked: appL10n.pluginsOfficialUnavailable,
+            blocked: l10n.pluginsOfficialUnavailable,
           ),
         );
       } else if (have.isOnDemand) {
@@ -351,7 +355,7 @@ Future<ImportPlan> planImport(
             kind: ChangeKind.install,
             plugin: p,
             installSpec: have.installTargetSpec,
-            blocked: target.canInstall ? null : _cantInstall(target),
+            blocked: target.canInstall ? null : _cantInstall(target, l10n),
           ),
         );
       } else if (have.enabled) {
@@ -362,7 +366,7 @@ Future<ImportPlan> planImport(
             title: p.displayTitle,
             kind: ChangeKind.unchanged,
             plugin: p,
-            detail: appL10n.pluginsEnabled,
+            detail: l10n.pluginsEnabled,
           ),
         );
       } else {
@@ -373,7 +377,7 @@ Future<ImportPlan> planImport(
             title: p.displayTitle,
             kind: ChangeKind.enable,
             plugin: p,
-            blocked: target.safeMode ? _cantInstall(target) : null,
+            blocked: target.safeMode ? _cantInstall(target, l10n) : null,
           ),
         );
       }
@@ -390,9 +394,9 @@ Future<ImportPlan> planImport(
     String? blocked;
     if (kind != ChangeKind.unchanged) {
       if (integrity == IntegrityStatus.mismatch) {
-        blocked = appL10n.pluginsVersionMismatch;
+        blocked = l10n.pluginsVersionMismatch;
       } else if (!target.canInstall) {
-        blocked = _cantInstall(target);
+        blocked = _cantInstall(target, l10n);
       }
     }
     if (kind != ChangeKind.unchanged && blocked == null) installedAny.add(p.name);
@@ -408,9 +412,9 @@ Future<ImportPlan> planImport(
         facts: f,
         installSpec: p.spec,
         detail: switch (kind) {
-          ChangeKind.unchanged => appL10n.commonInstalled,
+          ChangeKind.unchanged => l10n.commonInstalled,
           ChangeKind.upgrade =>
-            '${have?.version ?? appL10n.pluginsCurrentVersion} → ${p.version ?? p.gitRef ?? appL10n.pluginsNewVersion}',
+            '${have?.version ?? l10n.pluginsCurrentVersion} → ${p.version ?? p.gitRef ?? l10n.pluginsNewVersion}',
           _ => p.version ?? p.gitRef,
         },
         blocked: blocked,
@@ -424,7 +428,7 @@ Future<ImportPlan> planImport(
       Map<String, WorkshopImportItemState> resolved = const {};
       if (workshopRunner != null) {
         try {
-          resolved = await workshopRunner.inspect(payload.workshop);
+          resolved = await workshopRunner.inspect(payload.workshop, locale: locale);
         } on Object {
           resolved = const {};
         }
@@ -433,10 +437,10 @@ Future<ImportPlan> planImport(
         final id = 'workshop:${item.identity}';
         final state = resolved[item.identity];
         final entry = state?.entry;
-        final kindLabel = workshopShareKindLabel(item.kind);
+        final kindLabel = workshopShareKindLabel(item.kind, l10n: l10n);
         final displayTitle = entry == null
             ? item.displayTitle
-            : _workshopEntryTitle(entry, fallback: item.displayTitle);
+            : _workshopEntryTitle(entry, fallback: item.displayTitle, locale: localeName);
         if (workshopRunner == null || state == null) {
           changes.add(
             ImportChange(
@@ -445,7 +449,7 @@ Future<ImportPlan> planImport(
               title: displayTitle,
               kind: ChangeKind.unavailable,
               detail: kindLabel,
-              blocked: appL10n.pluginsWorkshopUnavailable,
+              blocked: l10n.pluginsWorkshopUnavailable,
               workshop: item,
             ),
           );
@@ -474,7 +478,7 @@ Future<ImportPlan> planImport(
               title: displayTitle,
               kind: ChangeKind.unavailable,
               detail: kindLabel,
-              blocked: appL10n.pluginsWorkshopNotFound,
+              blocked: l10n.pluginsWorkshopNotFound,
               workshop: item,
             ),
           );
@@ -487,7 +491,7 @@ Future<ImportPlan> planImport(
               section: ImportSection.workshop,
               title: displayTitle,
               kind: ChangeKind.unchanged,
-              detail: '$kindLabel · ${appL10n.commonInstalled}',
+              detail: '$kindLabel · ${l10n.commonInstalled}',
               workshop: item,
               workshopEntry: entry,
             ),
@@ -530,7 +534,7 @@ Future<ImportPlan> planImport(
             section: ImportSection.presets,
             title: preset.displayName,
             kind: ChangeKind.add,
-            detail: appL10n.pluginsAddedWith(ownerChange.title),
+            detail: l10n.pluginsAddedWith(ownerChange.title),
             follows: owner,
           ),
         );
@@ -545,10 +549,10 @@ Future<ImportPlan> planImport(
           ImportChange(
             id: 'settings:$ns',
             section: ImportSection.settings,
-            title: namespaceLabel(ns),
+            title: namespaceLabel(ns, l10n: l10n),
             monoTitle: !hasNamespaceLabel(ns),
             kind: ChangeKind.unavailable,
-            blocked: appL10n.commonEngineUnreachable,
+            blocked: l10n.commonEngineUnreachable,
           ),
         );
       }
@@ -566,7 +570,7 @@ Future<ImportPlan> planImport(
       }
       for (final MapEntry(key: ns, value: values) in payload.settings.entries) {
         final id = 'settings:$ns';
-        final title = namespaceLabel(ns);
+        final title = namespaceLabel(ns, l10n: l10n);
         final mono = !hasNamespaceLabel(ns);
         final view = views[ns];
         final diffs = _settingChanges(ns, values, view);
@@ -582,12 +586,12 @@ Future<ImportPlan> planImport(
               title: title,
               monoTitle: mono,
               kind: later ? ChangeKind.add : ChangeKind.unavailable,
-              detail: later ? appL10n.pluginsApplyAfterInstall(_settingsDetail(diffs)) : null,
+              detail: later ? l10n.pluginsApplyAfterInstall(_settingsDetail(diffs, l10n)) : null,
               defaultOn: !sensitive,
               sensitive: sensitive,
               blocked: settingsUnread
-                  ? appL10n.pluginsSettingsReadFailed
-                  : (later ? null : appL10n.pluginsSettingUnavailable),
+                  ? l10n.pluginsSettingsReadFailed
+                  : (later ? null : l10n.pluginsSettingUnavailable),
               ops: [for (final d in diffs) SettingsOp.set(d.path, d.to)],
             ),
           );
@@ -602,10 +606,10 @@ Future<ImportPlan> planImport(
             title: title,
             monoTitle: mono,
             kind: adds ? ChangeKind.add : ChangeKind.change,
-            detail: _settingsDetail(diffs),
+            detail: _settingsDetail(diffs, l10n),
             defaultOn: !sensitive,
             sensitive: sensitive,
-            blocked: settingsWritable && view.writable ? null : appL10n.pluginsSettingsReadOnly,
+            blocked: settingsWritable && view.writable ? null : l10n.pluginsSettingsReadOnly,
             ops: [for (final d in diffs) SettingsOp.set(d.path, d.to)],
           ),
         );
@@ -623,7 +627,7 @@ Future<ImportPlan> planImport(
             section: ImportSection.skills,
             title: skill.name,
             kind: ChangeKind.unavailable,
-            blocked: target == null ? appL10n.commonEngineUnreachable : appL10n.pluginsImportLocalOnly,
+            blocked: target == null ? l10n.commonEngineUnreachable : l10n.pluginsImportLocalOnly,
             skill: skill,
           ),
         );
@@ -641,7 +645,7 @@ Future<ImportPlan> planImport(
             section: ImportSection.skills,
             title: skill.name,
             kind: ChangeKind.unavailable,
-            blocked: appL10n.pluginsFileWriteFailed,
+            blocked: l10n.pluginsFileWriteFailed,
             defaultOn: false,
             skill: skill,
           ),
@@ -655,7 +659,7 @@ Future<ImportPlan> planImport(
           section: ImportSection.skills,
           title: skill.name,
           kind: current == null ? ChangeKind.add : ChangeKind.change,
-          detail: current == null ? null : appL10n.pluginsReplaceSkill,
+          detail: current == null ? null : l10n.pluginsReplaceSkill,
           defaultOn: false,
           skill: skill,
         ),
@@ -669,7 +673,7 @@ Future<ImportPlan> planImport(
             section: ImportSection.agentsMd,
             title: 'AGENTS.md',
             kind: ChangeKind.unavailable,
-            blocked: target == null ? appL10n.commonEngineUnreachable : appL10n.pluginsImportLocalOnly,
+            blocked: target == null ? l10n.commonEngineUnreachable : l10n.pluginsImportLocalOnly,
             text: text,
           ),
         );
@@ -683,8 +687,8 @@ Future<ImportPlan> planImport(
               title: 'AGENTS.md',
               kind: current == null ? ChangeKind.add : ChangeKind.change,
               detail: current == null
-                  ? appL10n.pluginsLineCount(text.split('\n').length)
-                  : appL10n.pluginsReplaceContent,
+                  ? l10n.pluginsLineCount(text.split('\n').length)
+                  : l10n.pluginsReplaceContent,
               defaultOn: false,
               text: text,
             ),
@@ -696,8 +700,8 @@ Future<ImportPlan> planImport(
   return ImportPlan(payload: payload, target: target, changes: changes);
 }
 
-String _workshopEntryTitle(WorkshopEntry entry, {required String fallback}) {
-  final lang = AppLocale.current.languageCode;
+String _workshopEntryTitle(WorkshopEntry entry, {required String fallback, required String locale}) {
+  final lang = locale.split(RegExp(r'[-_]')).first;
   final own = entry.metadata.title[lang]?.trim();
   if (own != null && own.isNotEmpty) return own;
   if (lang != 'zh') {
@@ -713,11 +717,11 @@ String _workshopEntryTitle(WorkshopEntry entry, {required String fallback}) {
 bool _sameFiles(Map<String, String> a, Map<String, String> b) =>
     a.length == b.length && a.entries.every((e) => b[e.key]?.trim() == e.value.trim());
 
-String _cantInstall(ImportTarget target) => target.safeMode
-    ? appL10n.pluginsSafeModeInstallBlocked
+String _cantInstall(ImportTarget target, L10n l10n) => target.safeMode
+    ? l10n.pluginsSafeModeInstallBlocked
     : target.installRefused
-    ? appL10n.marketInstallRefused
-    : appL10n.pluginsHostInstallBlocked;
+    ? l10n.marketInstallRefused
+    : l10n.pluginsHostInstallBlocked;
 
 // ── Applying ─────────────────────────────────────────────────────────────────
 
@@ -749,8 +753,8 @@ class PluginStepOutcome {
 /// How plugin changes reach the target (the active host's install queue, or
 /// the target's client directly). A seam for tests.
 abstract class ImportPluginRunner {
-  Future<PluginStepOutcome> install(PluginInstallRequest request);
-  Future<PluginStepOutcome> enable(String name);
+  Future<PluginStepOutcome> install(PluginInstallRequest request, {String? locale});
+  Future<PluginStepOutcome> enable(String name, {String? locale});
 }
 
 /// Straight to a host's plugin manager (a target that isn't the active host).
@@ -762,12 +766,13 @@ class DirectPluginRunner implements ImportPluginRunner {
   static var _seq = 0;
 
   @override
-  Future<PluginStepOutcome> install(PluginInstallRequest request) async {
+  Future<PluginStepOutcome> install(PluginInstallRequest request, {String? locale}) async {
+    final l10n = locale == null ? null : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
     try {
       if (request.replaceInstalled) {
         final removed = await client.removeBundle(request.name);
         if (!removed.succeeded) {
-          return PluginStepOutcome.failed(describeOperationFailure(removed, isLocal: isLocal).title);
+          return PluginStepOutcome.failed(describeOperationFailure(removed, isLocal: isLocal, localeL10n: l10n).title);
         }
       }
       final result = await client.installBundle(
@@ -778,20 +783,21 @@ class DirectPluginRunner implements ImportPluginRunner {
         registry: request.registry,
       );
       if (result.succeeded) return PluginStepOutcome.ok(needsRestart: request.needsRestartAfter(result));
-      return PluginStepOutcome.failed(describeOperationFailure(result, isLocal: isLocal).title);
+      return PluginStepOutcome.failed(describeOperationFailure(result, isLocal: isLocal, localeL10n: l10n).title);
     } on Object catch (error) {
-      return PluginStepOutcome.failed(describePluginError(error).title);
+      return PluginStepOutcome.failed(describePluginError(error, localeL10n: l10n).title);
     }
   }
 
   @override
-  Future<PluginStepOutcome> enable(String name) async {
+  Future<PluginStepOutcome> enable(String name, {String? locale}) async {
+    final l10n = locale == null ? null : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
     try {
       final result = await client.setBundleEnabled(name, true);
       if (result.succeeded) return PluginStepOutcome.ok(needsRestart: result.needsRestart);
-      return PluginStepOutcome.failed(describeOperationFailure(result, isLocal: isLocal).title);
+      return PluginStepOutcome.failed(describeOperationFailure(result, isLocal: isLocal, localeL10n: l10n).title);
     } on Object catch (error) {
-      return PluginStepOutcome.failed(describePluginError(error).title);
+      return PluginStepOutcome.failed(describePluginError(error, localeL10n: l10n).title);
     }
   }
 }
@@ -805,17 +811,19 @@ class QueuedPluginRunner implements ImportPluginRunner {
   final bool isLocal;
 
   @override
-  Future<PluginStepOutcome> install(PluginInstallRequest request) async {
-    final job = await installs.install(request);
+  Future<PluginStepOutcome> install(PluginInstallRequest request, {String? locale}) async {
+    final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
+    final job = await installs.install(request, localeL10n: locale == null ? null : l10n);
     return switch (job.phase) {
       PluginInstallPhase.succeeded => PluginStepOutcome.ok(needsRestart: job.needsRestart),
-      PluginInstallPhase.cancelled => PluginStepOutcome.failed(appL10n.commonCancelled),
-      _ => PluginStepOutcome.failed(job.failure?.title ?? appL10n.pluginsInstallFailed),
+      PluginInstallPhase.cancelled => PluginStepOutcome.failed(l10n.commonCancelled),
+      _ => PluginStepOutcome.failed(job.failure?.title ?? l10n.pluginsInstallFailed),
     };
   }
 
   @override
-  Future<PluginStepOutcome> enable(String name) => DirectPluginRunner(client, isLocal: isLocal).enable(name);
+  Future<PluginStepOutcome> enable(String name, {String? locale}) =>
+      DirectPluginRunner(client, isLocal: isLocal).enable(name, locale: locale);
 }
 
 class ImportResult {
@@ -838,10 +846,12 @@ Future<ImportResult> applyImport(
   ImportPluginRunner? runner,
   ImportWorkshopRunner? workshopRunner,
   GuestFs? fs,
+  String? locale,
   void Function(String id, StepStatus status)? onStep,
   bool Function()? cancelled,
   DateTime Function() now = DateTime.now,
 }) async {
+  final l10n = locale == null ? appL10n : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first));
   final steps = plan.selected(selected);
   final statuses = {for (final s in steps) s.id: StepStatus.pending};
   void set(String id, StepStatus status) {
@@ -863,14 +873,14 @@ Future<ImportResult> applyImport(
   for (final step in steps.where((s) => s.section == ImportSection.plugins)) {
     if (cancelled?.call() ?? false) break;
     if (runner == null) {
-      set(step.id, StepStatus(ImportStepState.skipped, appL10n.pluginsWorkshopNeedHostForPlugins));
+      set(step.id, StepStatus(ImportStepState.skipped, l10n.pluginsWorkshopNeedHostForPlugins));
       continue;
     }
     set(step.id, StepStatus.running);
     final plugin = step.plugin!;
     final PluginStepOutcome outcome;
     if (step.kind == ChangeKind.enable) {
-      outcome = await runner.enable(plugin.name);
+      outcome = await runner.enable(plugin.name, locale: locale);
     } else {
       outcome = await runner.install(
         PluginInstallRequest(
@@ -879,6 +889,7 @@ Future<ImportResult> applyImport(
           title: plugin.displayTitle,
           replaceInstalled: step.kind == ChangeKind.upgrade,
         ),
+        locale: locale,
       );
     }
     pluginOk[step.id] = outcome.ok;
@@ -886,7 +897,7 @@ Future<ImportResult> applyImport(
     set(
       step.id,
       outcome.ok
-          ? StepStatus(ImportStepState.done, outcome.needsRestart ? appL10n.pluginsAfterRestart : null)
+          ? StepStatus(ImportStepState.done, outcome.needsRestart ? l10n.pluginsAfterRestart : null)
           : StepStatus(ImportStepState.failed, outcome.error),
     );
   }
@@ -899,11 +910,11 @@ Future<ImportResult> applyImport(
     if (cancelled?.call() ?? false) break;
     final entry = step.workshopEntry;
     if (workshopRunner == null || entry == null) {
-      set(step.id, StepStatus(ImportStepState.skipped, appL10n.pluginsWorkshopUnavailable));
+      set(step.id, StepStatus(ImportStepState.skipped, l10n.pluginsWorkshopUnavailable));
       continue;
     }
     set(step.id, StepStatus.running);
-    final outcome = await workshopRunner.install(entry);
+    final outcome = await workshopRunner.install(entry, locale: locale);
     set(
       step.id,
       outcome.ok ? StepStatus.done : StepStatus(ImportStepState.failed, outcome.error),
@@ -925,7 +936,7 @@ Future<ImportResult> applyImport(
       set(step.id, StepStatus.running);
       final view = views[ns];
       if (view == null) {
-        set(step.id, StepStatus(ImportStepState.skipped, appL10n.pluginsSettingUnavailable));
+        set(step.id, StepStatus(ImportStepState.skipped, l10n.pluginsSettingUnavailable));
         continue;
       }
       try {
@@ -936,11 +947,11 @@ Future<ImportResult> applyImport(
           step.id,
           StepStatus(
             ImportStepState.failed,
-            e.code == 'settings/conflict' ? appL10n.pluginsSettingsChanged : appL10n.pluginsWriteFailed,
+            e.code == 'settings/conflict' ? l10n.pluginsSettingsChanged : l10n.pluginsWriteFailed,
           ),
         );
       } on DshException {
-        set(step.id, StepStatus(ImportStepState.failed, appL10n.pluginsHostUnreachable));
+        set(step.id, StepStatus(ImportStepState.failed, l10n.pluginsHostUnreachable));
       }
     }
   }
@@ -962,9 +973,9 @@ Future<ImportResult> applyImport(
       }
       // A phone skill's replay script is not adopted on another phone: it has to be learned there again.
       final phoneScript = step.skill?.files.containsKey('script.json') ?? false;
-      set(step.id, phoneScript ? StepStatus(ImportStepState.done, appL10n.pluginsPhoneSkillNotCarried) : StepStatus.done);
+      set(step.id, phoneScript ? StepStatus(ImportStepState.done, l10n.pluginsPhoneSkillNotCarried) : StepStatus.done);
     } catch (_) {
-      set(step.id, StepStatus(ImportStepState.failed, appL10n.pluginsFileWriteFailed));
+      set(step.id, StepStatus(ImportStepState.failed, l10n.pluginsFileWriteFailed));
     }
   }
   for (final s in steps) {

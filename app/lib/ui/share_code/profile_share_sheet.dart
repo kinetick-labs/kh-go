@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../plugins/native/native_state.dart' show nativeLocaleProvider;
 import '../../share_code/namespace_labels.dart';
 import '../../share_code/profile_export.dart';
 import '../../share_code/share_code_state.dart';
@@ -56,21 +57,24 @@ Future<void> showWorkshopSetupShareSheet(
 );
 
 /// `3 个插件 · 2 件工坊作品 · 5 项设置 · 2 个技能 · AGENTS.md`.
-String profileSummary(ProfileShare p) => [
-  if (p.plugins.isNotEmpty) appL10n.pluginsPluginCount(p.plugins.length),
-  if (p.workshop.isNotEmpty) appL10n.pluginsWorkshopCount(p.workshop.length),
-  if (p.settings.isNotEmpty) appL10n.pluginsSettingsCount(p.settings.length),
-  if (p.presets.isNotEmpty) appL10n.pluginsPresetCount(p.presets.length),
-  if (p.skills.isNotEmpty) appL10n.pluginsSkillCount(p.skills.length),
-  if (p.agentsMd != null) 'AGENTS.md',
-].join(' · ');
+String profileSummary(ProfileShare p, {L10n? l10n}) {
+  final catalog = l10n ?? appL10n;
+  return [
+    if (p.plugins.isNotEmpty) catalog.pluginsPluginCount(p.plugins.length),
+    if (p.workshop.isNotEmpty) catalog.pluginsWorkshopCount(p.workshop.length),
+    if (p.settings.isNotEmpty) catalog.pluginsSettingsCount(p.settings.length),
+    if (p.presets.isNotEmpty) catalog.pluginsPresetCount(p.presets.length),
+    if (p.skills.isNotEmpty) catalog.pluginsSkillCount(p.skills.length),
+    if (p.agentsMd != null) 'AGENTS.md',
+  ].join(' · ');
+}
 
-Map<ExportSection, String> get _sectionTitles => {
-  ExportSection.settings: appL10n.commonSettings,
-  ExportSection.plugins: appL10n.pluginsTitle,
-  ExportSection.workshop: appL10n.pluginsWorkshopSection,
-  ExportSection.skills: appL10n.pluginsSkills,
-  ExportSection.agentsMd: appL10n.pluginsPersonalPreferences,
+Map<ExportSection, String> _sectionTitles(L10n l10n) => {
+  ExportSection.settings: l10n.commonSettings,
+  ExportSection.plugins: l10n.pluginsTitle,
+  ExportSection.workshop: l10n.pluginsWorkshopSection,
+  ExportSection.skills: l10n.pluginsSkills,
+  ExportSection.agentsMd: l10n.pluginsPersonalPreferences,
 };
 
 class ProfileShareSheet extends ConsumerStatefulWidget {
@@ -118,7 +122,7 @@ class _ProfileShareSheetState extends ConsumerState<ProfileShareSheet> {
               for (final section in ExportSection.values)
                 if (s.section(section).isNotEmpty)
                   SheetGroup(
-                    title: _sectionTitles[section],
+                    title: _sectionTitles(l10n)[section],
                     children: [
                       for (final item in s.section(section))
                         ListPageRow(
@@ -243,7 +247,11 @@ class ProfileSharePreview extends StatelessWidget {
         SheetHeader(l10n.pluginsShareProfile),
         Padding(
           padding: const EdgeInsets.fromLTRB(kSheetGutter, 4, kSheetGutter, 12),
-          child: ShareHero(leading: const ProfileTile(), title: share.name ?? title, subtitle: profileSummary(share)),
+          child: ShareHero(
+            leading: const ProfileTile(),
+            title: share.name ?? title,
+            subtitle: profileSummary(share, l10n: l10n),
+          ),
         ),
         Expanded(
           child: ScrollEdgeFade(
@@ -269,7 +277,7 @@ class ProfileSharePreview extends StatelessWidget {
                         ListPageRow(
                           title: w.displayTitle,
                           subtitle: w.author,
-                          value: [workshopShareKindLabel(w.kind), ?w.version].join(' · '),
+                          value: [workshopShareKindLabel(w.kind, l10n: l10n), ?w.version].join(' · '),
                         ),
                     ],
                   ),
@@ -279,7 +287,7 @@ class ProfileSharePreview extends StatelessWidget {
                     children: [
                       for (final MapEntry(key: ns, value: values) in share.settings.entries)
                         ListPageRow(
-                          title: namespaceLabel(ns),
+                          title: namespaceLabel(ns, l10n: l10n),
                           titleStyle: hasNamespaceLabel(ns)
                               ? null
                               : AppType.mono(size: 14, color: Theme.of(context).colorScheme.onSurface),
@@ -337,7 +345,7 @@ class _WorkshopSetupShareSheetState extends ConsumerState<_WorkshopSetupShareShe
     super.dispose();
   }
 
-  ProfileExportSource? _resolveSource(AsyncValue<ProfileExportSource?> remote) {
+  ProfileExportSource? _resolveSource(AsyncValue<ProfileExportSource?> remote, String locale) {
     final loaded = remote.value;
     final workshop = <String, SharedWorkshopItem>{
       for (final item in widget.preselected) item.identity: item,
@@ -350,13 +358,16 @@ class _WorkshopSetupShareSheetState extends ConsumerState<_WorkshopSetupShareShe
         for (final entry in loaded.plugins.entries) entry.key: entry.value,
     };
     if (workshop.isEmpty && plugins.isEmpty) {
-      return remote.isLoading ? null : buildWorkshopSetupExportSource(workshop: const [], plugins: const []);
+      return remote.isLoading
+          ? null
+          : buildWorkshopSetupExportSource(workshop: const [], plugins: const [], locale: locale);
     }
     return buildWorkshopSetupExportSource(
       workshop: workshop.values.toList(),
       plugins: plugins.values.toList(),
       hostLabel: loaded?.hostLabel ?? '',
       isLocal: loaded?.isLocal ?? true,
+      locale: locale,
     );
   }
 
@@ -392,7 +403,7 @@ class _WorkshopSetupShareSheetState extends ConsumerState<_WorkshopSetupShareShe
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
     final remote = ref.watch(profileExportProvider);
-    final resolved = _resolveSource(remote);
+    final resolved = _resolveSource(remote, ref.watch(nativeLocaleProvider));
     final Widget body;
     Widget? footer;
 
@@ -436,7 +447,7 @@ class _WorkshopSetupShareSheetState extends ConsumerState<_WorkshopSetupShareShe
             for (final section in const [ExportSection.workshop, ExportSection.plugins])
               if (resolved.section(section).isNotEmpty)
                 SheetGroup(
-                  title: _sectionTitles[section],
+                  title: _sectionTitles(l10n)[section],
                   children: [
                     for (final item in resolved.section(section))
                       ListPageRow(

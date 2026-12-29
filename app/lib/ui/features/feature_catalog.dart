@@ -482,7 +482,7 @@ String get pluginFeatureSection => appL10n.catalogPlugins;
 /// What 精简模式's 社区 takes out of 全部功能.
 const _communityItems = {'community'};
 
-/// [sections] without the forum and the groups.
+/// [sections] without the community entry.
 List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
   for (final section in sections)
     if (section.items.any((item) => _communityItems.contains(item.id)))
@@ -533,6 +533,7 @@ List<FeatureSection> _withoutDsh(List<FeatureSection> sections) => [
 /// at the end of 插件, and without 社区 when 精简模式 put it away. Exactly
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
+  ref.watch(nativeLocaleProvider);
   final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
   final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
   final sections = community ? base : _withoutCommunity(base);
@@ -579,18 +580,20 @@ FeatureItem pluginPanelFeature(SeatItem item, {List<PluginBundle>? bundles, Seat
   final o = item.occupant;
   final bundle = seatBundleOf(bundles, o.package);
   // The panel's name is on its sidebar entry; `main` itself has none.
-  final title = seatEntryTitle(o, inventory: inventory, bundle: bundle);
-  final by = owner ?? bundle?.title() ?? o.package;
-  final named = by.trim().isNotEmpty && by != o.package && by != title;
   final native = inventory?.nativePanel(o.package, o.cell);
   final page = SeatRequest(slot: Slots.main, placement: SeatPlacement.page, package: o.package, cell: o.cell);
+  String title(String locale) => seatEntryTitle(o, inventory: inventory, bundle: bundle, locale: locale);
+  String by(String locale) => owner ?? bundle?.title(locale) ?? o.package;
+  bool named(String locale) => by(locale).trim().isNotEmpty && by(locale) != o.package && by(locale) != title(locale);
   return FeatureItem.localized(
     id: 'plugin-panel:${o.package}#${o.cell}',
-    title: (_) => title,
-    summary: (l10n) => named ? by : l10n.catalogPluginPanel,
+    title: (l10n) => title(l10n.localeName),
+    summary: (l10n) => named(l10n.localeName) ? by(l10n.localeName) : l10n.catalogPluginPanel,
     icon: nativeIcon(native?.icon) ?? AppIcons.plugin,
     requiresDsh: true,
-    native: item.mode == SeatMode.webLink ? null : (_) => PluginSeatPage(title: title, request: page),
+    native: item.mode == SeatMode.webLink
+        ? null
+        : (_) => PluginSeatPage(title: title(appL10n.localeName), request: page),
     web: item.mode == SeatMode.webLink ? seatWebTarget(o, bundle: bundle) : null,
   );
 }

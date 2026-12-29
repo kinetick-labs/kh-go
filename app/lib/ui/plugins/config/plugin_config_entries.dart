@@ -20,7 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/plugin_config/plugin_config_state.dart';
 import '../../../state/plugins_state.dart' show installedPluginsProvider;
-import '../../engine_settings/engine_settings_page.dart' show curatedNamespaces, namespaceTitle;
+import '../../engine_settings/engine_settings_page.dart' show curatedNamespaces;
 import '../../engine_settings/namespace_copy.dart';
 import '../../engine_settings/schema_fields.dart' show humanizeKey;
 import 'plugin_config_layout.dart';
@@ -92,10 +92,10 @@ bool pluginConfigNamedByBundle(PluginConfigState? state, String ns) => state?.en
 /// ([l10n] picks the language; settings search matches both). Falls back to
 /// [_namedBefore] when [pluginConfigNamedByBundle] is false.
 String pluginConfigTitle(String ns, List<PluginBundle>? bundles, {PluginConfigState? state, L10n? l10n}) {
-  if (!pluginConfigNamedByBundle(state, ns)) return _namedBefore(ns, bundles, state);
   final l = l10n ?? appL10n;
+  if (!pluginConfigNamedByBundle(state, ns)) return _namedBefore(ns, bundles, state, l);
   final group = _groupOf(ns, bundles, state, l);
-  if (group == null) return namespaceTitle(ns);
+  if (group == null) return namespaceTitleFor(ns, l10n: l);
   final title = group.title;
   if (group.names.length <= 1) return title ?? group.known ?? group.fallback;
   final name = group.names[ns]!;
@@ -104,8 +104,8 @@ String pluginConfigTitle(String ns, List<PluginBundle>? bundles, {PluginConfigSt
 
 /// Fallback entry name when the Host omits ownership metadata: row title,
 /// single-row bundle title, Host label, or app namespace title.
-String _namedBefore(String ns, List<PluginBundle>? bundles, PluginConfigState? state) {
-  final locale = AppLocale.current.languageCode;
+String _namedBefore(String ns, List<PluginBundle>? bundles, PluginConfigState? state, L10n l) {
+  final locale = l.localeName;
   for (final bundle in bundles ?? const <PluginBundle>[]) {
     for (final row in bundle.rows) {
       if (row.rowId != ns) continue;
@@ -114,7 +114,7 @@ String _namedBefore(String ns, List<PluginBundle>? bundles, PluginConfigState? s
     }
   }
   if (state?.entries[ns]?.label case final label?) return label.resolve(locale);
-  return namespaceTitle(ns);
+  return namespaceTitleFor(ns, l10n: l);
 }
 
 /// Entry [ns]'s own name among its bundle's entries: the row's title, else
@@ -154,7 +154,7 @@ String? _appName(String ns, L10n l) =>
       'tool-ralph' => l.pluginConfigNameRalphTools,
       _ => null,
     } ??
-    namespaceTitles[ns];
+    namespaceTitleIn(ns, l);
 
 /// [ns]'s bundle as its entries are named: the bundle's own title (null
 /// when it has none), each entry with a page by its name ([ns] included),

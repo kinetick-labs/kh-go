@@ -36,7 +36,7 @@ class AppLanguageController extends Notifier<AppLanguage> {
   static const prefsKey = 'app_language';
 
   /// What the app starts with: [load] fills it in before runApp so the first
-  /// frame is already in the chosen language. Tests pin zh
+  /// frame is already in the chosen language. Tests pin English
   /// (test/flutter_test_config.dart).
   static AppLanguage initial = AppLanguage.system;
 

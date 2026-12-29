@@ -55,92 +55,94 @@ class PluginFailure {
   };
 }
 
-String _registryName(String? registry) {
-  if (registry == null) return appL10n.stateRegistryDefault;
+String _registryName(String? registry, L10n l10n) {
+  if (registry == null) return l10n.stateRegistryDefault;
   final host = Uri.tryParse(registry)?.host ?? registry;
   return switch (host) {
-    'registry.npmjs.org' => appL10n.stateRegistryNpm,
-    'registry.npmmirror.com' => appL10n.stateRegistryMirror,
+    'registry.npmjs.org' => l10n.stateRegistryNpm,
+    'registry.npmmirror.com' => l10n.stateRegistryMirror,
     _ => host,
   };
 }
 
-String _requirementText(List<PluginIncompatibility> incompatible) {
-  if (incompatible.isEmpty) return appL10n.statePluginIncompatible;
+String _requirementText(List<PluginIncompatibility> incompatible, L10n l10n) {
+  if (incompatible.isEmpty) return l10n.statePluginIncompatible;
   final first = incompatible.first;
   final wanted = first.requirements['engines.dsh'] ?? first.requirements.values.firstOrNull;
-  if (wanted == null) return appL10n.statePluginRuntimeIncompatible(first.runtimeVersion);
-  return appL10n.statePluginRequiredVersion(wanted, first.runtimeVersion);
+  if (wanted == null) return l10n.statePluginRuntimeIncompatible(first.runtimeVersion);
+  return l10n.statePluginRequiredVersion(wanted, first.runtimeVersion);
 }
 
-PluginFailure _installRefusedFailure() =>
-    PluginFailure(PluginFailureKind.unsupported, appL10n.marketInstallRefused, appL10n.harmonyPluginRefusedHint);
+PluginFailure _installRefusedFailure(L10n l10n) =>
+    PluginFailure(PluginFailureKind.unsupported, l10n.marketInstallRefused, l10n.harmonyPluginRefusedHint);
 
 /// Maps a failed (or cancelled) [result] to user copy. [published] is the
 /// version's index publish time, used to explain pnpm's 24-hour cooldown.
 PluginFailure describeOperationFailure(
   PluginOperationResult result, {
   required bool isLocal,
+  L10n? localeL10n,
   DateTime? published,
   DateTime? now,
 }) {
+  final l10n = localeL10n ?? appL10n;
   final run = result.packageResult;
   final detail = [?result.error?.diagnostic, if (run != null && run.output.trim().isNotEmpty) run.output].join('\n\n');
   final d = detail.isEmpty ? null : detail;
   // The engine refused before doing anything: its diagnostic isn't a message.
-  if (d != null && d.contains('OHOS_PLUGIN_INSTALL_UNAVAILABLE')) return _installRefusedFailure();
+  if (d != null && d.contains('OHOS_PLUGIN_INSTALL_UNAVAILABLE')) return _installRefusedFailure(l10n);
   if (result.application == PluginApplication.cancelled) {
     // The host stopped an operation that had already started, so it may have
     // written something. Only a job cancelled before it ran (the queue's
     // describeCancelled) can promise that nothing changed.
     return PluginFailure(
       PluginFailureKind.cancelled,
-      appL10n.statePluginInstallCancelled,
-      appL10n.statePluginOperationIncomplete,
+      l10n.statePluginInstallCancelled,
+      l10n.statePluginOperationIncomplete,
     );
   }
   final incompatible = [...?result.error?.incompatible, ...?run?.incompatible];
   if (result.error?.code == 'incompatible-version' || incompatible.isNotEmpty) {
     return PluginFailure(
       PluginFailureKind.incompatible,
-      appL10n.statePluginIncompatibleTitle,
-      _requirementText(incompatible),
+      l10n.statePluginIncompatibleTitle,
+      _requirementText(incompatible, l10n),
       detail: d,
     );
   }
   switch (run?.kind) {
     case 'network':
       final spec = result.failedAt == 'spec-host';
-      final asked = result.registries.map(_registryName).toSet().join(appL10n.stateListSeparator);
+      final asked = result.registries.map((r) => _registryName(r, l10n)).toSet().join(l10n.stateListSeparator);
       return PluginFailure(
         PluginFailureKind.network,
-        appL10n.statePluginNetworkFailed,
+        l10n.statePluginNetworkFailed,
         spec
-            ? appL10n.statePluginSourceUnreachable
+            ? l10n.statePluginSourceUnreachable
             : (asked.isEmpty
-                  ? appL10n.statePluginRegistryUnreachable
-                  : appL10n.statePluginNamedRegistryUnreachable(asked)),
+                  ? l10n.statePluginRegistryUnreachable
+                  : l10n.statePluginNamedRegistryUnreachable(asked)),
         detail: d,
       );
     case 'timeout':
       return PluginFailure(
         PluginFailureKind.timeout,
-        appL10n.statePluginDownloadTimeout,
-        appL10n.statePluginRegistryUnavailable,
+        l10n.statePluginDownloadTimeout,
+        l10n.statePluginRegistryUnavailable,
         detail: d,
       );
     case 'pnpm-missing':
       return PluginFailure(
         PluginFailureKind.pnpmMissing,
-        appL10n.statePluginPnpmMissing,
-        isLocal ? appL10n.statePluginPhonePnpmMissing : appL10n.statePluginHostPnpmMissing,
+        l10n.statePluginPnpmMissing,
+        isLocal ? l10n.statePluginPhonePnpmMissing : l10n.statePluginHostPnpmMissing,
         detail: [?d, if (!isLocal) 'npm install -g pnpm'].join('\n\n'),
       );
     case 'not-found':
       return PluginFailure(
         PluginFailureKind.notFound,
-        appL10n.statePluginNotFound,
-        appL10n.statePluginPackageMissing,
+        l10n.statePluginNotFound,
+        l10n.statePluginPackageMissing,
         detail: d,
       );
     case 'no-matching-version':
@@ -148,46 +150,46 @@ PluginFailure describeOperationFailure(
       if (published != null && reference.difference(published) < const Duration(hours: 24)) {
         return PluginFailure(
           PluginFailureKind.tooNew,
-          appL10n.statePluginTooNew,
-          appL10n.statePluginWaitForRelease,
+          l10n.statePluginTooNew,
+          l10n.statePluginWaitForRelease,
           detail: d,
         );
       }
       return PluginFailure(
         PluginFailureKind.noMatchingVersion,
-        appL10n.statePluginVersionMissing,
-        appL10n.statePluginRegistryVersionMissing,
+        l10n.statePluginVersionMissing,
+        l10n.statePluginRegistryVersionMissing,
         detail: d,
       );
     case 'disk-full':
       return PluginFailure(
         PluginFailureKind.diskFull,
-        appL10n.commonStorageFull,
-        appL10n.stateDeviceStorageFull,
+        l10n.commonStorageFull,
+        l10n.stateDeviceStorageFull,
         detail: d,
       );
     case 'permission':
       return PluginFailure(
         PluginFailureKind.permission,
-        appL10n.statePluginNoWritePermission,
-        appL10n.statePluginConfigReadOnly,
+        l10n.statePluginNoWritePermission,
+        l10n.statePluginConfigReadOnly,
         detail: d,
       );
     case 'integrity':
       return PluginFailure(
         PluginFailureKind.integrity,
-        appL10n.statePluginIntegrityFailed,
-        appL10n.statePluginDownloadIncomplete,
+        l10n.statePluginIntegrityFailed,
+        l10n.statePluginDownloadIncomplete,
         detail: d,
       );
     case 'build-blocked':
       final builds = result.pendingBuilds;
       return PluginFailure(
         PluginFailureKind.buildBlocked,
-        appL10n.statePluginBuildScripts,
+        l10n.statePluginBuildScripts,
         builds.isEmpty
-            ? appL10n.statePluginBuildApproval
-            : appL10n.statePluginBuildsPending(builds.join(appL10n.stateListSeparator)),
+            ? l10n.statePluginBuildApproval
+            : l10n.statePluginBuildsPending(builds.join(l10n.stateListSeparator)),
         detail: d,
         pendingBuilds: builds,
       );
@@ -196,22 +198,22 @@ PluginFailure describeOperationFailure(
     case 'already-installed':
       return PluginFailure(
         PluginFailureKind.alreadyInstalled,
-        appL10n.statePluginAlreadyInstalled,
-        appL10n.statePluginUninstallFirst,
+        l10n.statePluginAlreadyInstalled,
+        l10n.statePluginUninstallFirst,
       );
     case 'not-bundle':
     case 'ambiguous-install':
       return PluginFailure(
         PluginFailureKind.notBundle,
-        appL10n.statePluginInvalid,
-        appL10n.statePluginNoEntry,
+        l10n.statePluginInvalid,
+        l10n.statePluginNoEntry,
         detail: d,
       );
     case 'bundle-in-use':
       return PluginFailure(
         PluginFailureKind.inUse,
-        appL10n.statePluginInUse,
-        appL10n.statePluginHasDependents,
+        l10n.statePluginInUse,
+        l10n.statePluginHasDependents,
         detail: d,
       );
     case 'not-removable':
@@ -220,89 +222,90 @@ PluginFailure describeOperationFailure(
     case 'stop-profile':
       return PluginFailure(
         PluginFailureKind.readOnly,
-        appL10n.statePluginManagedElsewhere,
-        appL10n.statePluginEngineManaged,
+        l10n.statePluginManagedElsewhere,
+        l10n.statePluginEngineManaged,
         detail: d,
       );
     case 'stale-approval':
       return PluginFailure(
         PluginFailureKind.buildBlocked,
-        appL10n.statePluginAuthorizationExpired,
-        appL10n.statePluginBuildChanged,
+        l10n.statePluginAuthorizationExpired,
+        l10n.statePluginBuildChanged,
         detail: d,
       );
     case 'invalid-spec':
       return PluginFailure(
         PluginFailureKind.notFound,
-        appL10n.statePluginInvalidAddress,
-        appL10n.statePluginCatalogInvalidAddress,
+        l10n.statePluginInvalidAddress,
+        l10n.statePluginCatalogInvalidAddress,
         detail: d,
       );
   }
   if (result.pendingBuilds.isNotEmpty) {
     return PluginFailure(
       PluginFailureKind.buildBlocked,
-      appL10n.statePluginBuildScripts,
-      appL10n.statePluginBuildsPending(result.pendingBuilds.join(appL10n.stateListSeparator)),
+      l10n.statePluginBuildScripts,
+      l10n.statePluginBuildsPending(result.pendingBuilds.join(l10n.stateListSeparator)),
       detail: d,
       pendingBuilds: result.pendingBuilds,
     );
   }
   return PluginFailure(
     PluginFailureKind.unknown,
-    appL10n.statePluginOperationIncomplete,
-    appL10n.commonFailedTryAgain,
+    l10n.statePluginOperationIncomplete,
+    l10n.commonFailedTryAgain,
     detail: d,
   );
 }
 
 /// Maps an exception from a plugin call to user copy.
-PluginFailure describePluginError(Object error) {
+PluginFailure describePluginError(Object error, {L10n? localeL10n}) {
+  final l10n = localeL10n ?? appL10n;
   switch (error) {
     case DshRemoteException(code: 'METHOD_NOT_ALLOWED'):
       return PluginFailure(
         PluginFailureKind.unsupported,
-        appL10n.statePluginRemoteForbidden,
-        appL10n.statePluginRelayToggleOnly,
+        l10n.statePluginRemoteForbidden,
+        l10n.statePluginRelayToggleOnly,
       );
     case DshRemoteException(:final code, :final message) when code.startsWith('gateway/'):
       return PluginFailure(
         PluginFailureKind.unsupported,
-        appL10n.statePluginManagementUnsupported,
-        appL10n.statePluginEngineUnsupported,
+        l10n.statePluginManagementUnsupported,
+        l10n.statePluginEngineUnsupported,
         detail: '$code: $message',
       );
     case DshRemoteException(:final code, :final message):
       return PluginFailure(
         PluginFailureKind.unknown,
-        appL10n.statePluginOperationIncomplete,
-        appL10n.commonFailedTryAgain,
+        l10n.statePluginOperationIncomplete,
+        l10n.commonFailedTryAgain,
         detail: '$code: $message',
       );
     case DshHttpException(statusCode: 404):
       return PluginFailure(
         PluginFailureKind.unsupported,
-        appL10n.statePluginManagementUnsupported,
-        appL10n.statePluginEngineUnsupported,
+        l10n.statePluginManagementUnsupported,
+        l10n.statePluginEngineUnsupported,
       );
     case _InstallResultUnknown():
       return PluginFailure(
         PluginFailureKind.resultUnknown,
-        appL10n.statePluginResultMissing,
-        appL10n.statePluginResultPending,
+        l10n.statePluginResultMissing,
+        l10n.statePluginResultPending,
       );
     case _ when engineUnreachable(error):
       return PluginFailure(
         PluginFailureKind.connection,
-        appL10n.statePluginDisconnected,
-        appL10n.commonEngineUnreachable,
+        l10n.statePluginDisconnected,
+        l10n.commonEngineUnreachable,
         detail: '$error',
       );
     default:
       return PluginFailure(
         PluginFailureKind.unknown,
-        appL10n.statePluginOperationIncomplete,
-        appL10n.commonFailedTryAgain,
+        l10n.statePluginOperationIncomplete,
+        l10n.commonFailedTryAgain,
         detail: '$error',
       );
   }

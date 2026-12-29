@@ -16,7 +16,8 @@ import '../../ui/plugins/seats/seat_island.dart';
 import '../../ui/plugins/seats/seat_links.dart';
 import '../../ui_config/ui_config_state.dart' show uiConfigProvider, uiSeatOverridesProvider;
 import '../native/native_model.dart' show NativeSurface;
-import '../native/native_state.dart' show nativeContributionsProvider, nativePanelsProvider, nativeSurfaceOnProvider;
+import '../native/native_state.dart'
+    show nativeContributionsProvider, nativeLocaleProvider, nativePanelsProvider, nativeSurfaceOnProvider;
 import 'seat_inventory.dart';
 import 'seat_models.dart';
 import 'seat_planner.dart';
@@ -75,6 +76,7 @@ final seatInventoryProvider = Provider.autoDispose<SeatInventory?>((ref) {
     ClientInventory.combine(bundles: bundles, boot: boot, bridge: bridge),
     namespaces: namespaces,
     webReachable: client.canReadWebBoot,
+    locale: ref.watch(nativeLocaleProvider),
     nativePanels: ref.watch(nativePanelsProvider),
     nativeSurfacesByPackage: nativeSurfaces,
   );

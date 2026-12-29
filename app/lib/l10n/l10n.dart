@@ -40,7 +40,7 @@ abstract final class AppLocale {
   static Locale _locale = en;
   static L10n _l10n = lookup(en);
 
-  /// The locale in use (zh_CN until the app resolves one; tests keep it).
+  /// The locale in use (English until the app resolves one; tests keep it).
   static Locale get current => _locale;
 
   static bool get isEnglish => _locale.languageCode == 'en';
@@ -77,6 +77,7 @@ abstract final class AppLocale {
   static Locale? glyphLocaleFor(Locale locale) => switch (locale.languageCode) {
     'ja' => const Locale('ja', 'JP'),
     'ko' => const Locale('ko', 'KR'),
+    'en' => const Locale('zh', 'CN'),
     _ => null,
   };
 
@@ -89,7 +90,7 @@ abstract final class AppLocale {
   }
 
   /// Picks the first matching locale from [chosen] or [system].
-  /// Empty [system] keeps [zhCN]; unsupported system languages fall back to [en].
+  /// Empty or unsupported [system] languages fall back to [en].
   static Locale resolve(Locale? chosen, List<Locale>? system) {
     if (chosen != null) return canonicalize(chosen);
     for (final l in system ?? const <Locale>[]) {

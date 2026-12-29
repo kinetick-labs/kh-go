@@ -97,7 +97,7 @@ class BundleSheet extends ConsumerWidget {
       }
     }
 
-    final shareable = !gone && sharedPluginFromBundle(bundle) != null;
+    final shareable = !gone && sharedPluginFromBundle(bundle, locale: l10n.localeName) != null;
     // The plugin's name for people (its native title, else the bundle's);
     // the package name stays as the quiet line under it.
     final display = ref.watch(nativePluginTitleProvider(bundle.name));
@@ -183,7 +183,10 @@ class BundleSheet extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                   child: Text(
-                    [for (final row in bundle.rows) row.meta?.title?.resolve() ?? row.moduleName]
+                    [
+                      for (final row in bundle.rows)
+                        row.meta?.title?.resolve(l10n.localeName) ?? row.moduleName,
+                    ]
                         .join(l10n.hubPluginComponentSeparator),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary, height: 1.6),
                   ),
@@ -235,13 +238,15 @@ class BundleSheet extends ConsumerWidget {
                           icon: AppIcons.configure,
                           title: configurable.length == 1
                               ? l10n.commonSettings
-                              : row.meta?.title?.resolve() ?? row.rowId,
+                              : row.meta?.title?.resolve(l10n.localeName) ?? row.rowId,
                           chevron: true,
                           onTap: () => unawaited(
                             openSettingsPage(
                               context,
                               row.rowId,
-                              title: configurable.length == 1 ? bundle.title() : row.meta?.title?.resolve(),
+                              title: configurable.length == 1
+                                  ? bundle.title(l10n.localeName)
+                                  : row.meta?.title?.resolve(l10n.localeName),
                             ),
                           ),
                         ),
@@ -320,7 +325,10 @@ class BundleSheet extends ConsumerWidget {
         onPressed: job?.isActive ?? false
             ? null
             : () => unawaited(
-                runPluginInstall(context, PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.title())),
+                runPluginInstall(
+                  context,
+                  PluginInstallRequest(name: bundle.name, spec: spec, title: bundle.title(l10n.localeName)),
+                ),
               ),
         child: Text(job?.isActive ?? false ? l10n.hubPluginInstalling : l10n.commonInstall),
       );

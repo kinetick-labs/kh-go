@@ -11,7 +11,7 @@ import '../../../plugins/seams/seams.dart';
 import '../../../state/plugins_state.dart';
 import '../../common/empty_view.dart';
 import '../../common/list_page_row.dart';
-import '../../engine_settings/engine_settings_page.dart' show namespaceTitle;
+import '../../engine_settings/namespace_copy.dart' show namespaceTitleFor;
 import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
 import '../../theme/app_icons.dart';
 import '../../web/kh_web_launcher.dart';
@@ -32,17 +32,17 @@ PluginBundle? seatBundleOf(List<PluginBundle>? bundles, String package) =>
 
 /// What to call [o]: its registered label, else its bundle's title, else the
 /// package name.
-String seatOccupantTitle(SlotOccupant o, {PluginBundle? bundle}) {
+String seatOccupantTitle(SlotOccupant o, {PluginBundle? bundle, String? locale}) {
   final label = o.label?.trim();
   if (label != null && label.isNotEmpty) return label;
-  return bundle?.title() ?? o.package;
+  return bundle?.title(locale ?? appL10n.localeName) ?? o.package;
 }
 
 /// What to call [o] where the app lists it: its label, else the label of
 /// the entry that names it in DSH Web (a panel's sidebar entry, a tab's
 /// title; the `main` or tab body itself is registered without one), else
 /// its bundle's title, else the package name.
-String seatEntryTitle(SlotOccupant o, {SeatInventory? inventory, PluginBundle? bundle}) {
+String seatEntryTitle(SlotOccupant o, {SeatInventory? inventory, PluginBundle? bundle, String? locale}) {
   final label = o.label?.trim();
   if (label != null && label.isNotEmpty) return label;
   final named = switch (o.slot) {
@@ -58,15 +58,19 @@ String seatEntryTitle(SlotOccupant o, {SeatInventory? inventory, PluginBundle? b
     final entry = entries.where((e) => e.cell == o.cell).firstOrNull ?? (entries.length == 1 ? entries.single : null);
     if (entry != null) return entry.label!.trim();
   }
-  return seatOccupantTitle(o, bundle: bundle);
+  return seatOccupantTitle(o, bundle: bundle, locale: locale);
 }
 
 /// A config occupant's row title: 「设置」, or the row's own name for one of
 /// several rows (`plugins.row.config`).
-String seatConfigTitle(SlotOccupant o, {PluginBundle? bundle}) {
-  if (o.slot != Slots.rowConfig) return appL10n.commonSettings;
+String seatConfigTitle(SlotOccupant o, {PluginBundle? bundle, String? locale}) {
+  final fallback = locale == null
+      ? appL10n.commonSettings
+      : AppLocale.lookup(Locale(locale.split(RegExp(r'[-_]')).first)).commonSettings;
+  if (o.slot != Slots.rowConfig) return fallback;
   final row = o.cell.substring(o.cell.lastIndexOf('#') + 1);
-  return bundle?.rows.where((r) => r.rowId == row).firstOrNull?.meta?.title?.resolve() ?? appL10n.commonSettings;
+  return bundle?.rows.where((r) => r.rowId == row).firstOrNull?.meta?.title?.resolve(locale ?? appL10n.localeName) ??
+      fallback;
 }
 
 /// Where [o] lands in DSH Web. The open bridge (`assets/web/kh_web_open.js`)
@@ -157,10 +161,16 @@ class SeatWebLink extends ConsumerWidget {
     final bundle = seatBundleOf(ref.watch(installedPluginsProvider.select((s) => s.value)), o.package);
     if (item.configNamespace case final ns?) {
       final title =
-          bundle?.rows.where((row) => row.rowId == ns).firstOrNull?.meta?.title?.resolve() ?? namespaceTitle(ns);
+          bundle?.rows.where((row) => row.rowId == ns).firstOrNull?.meta?.title?.resolve(l10n.localeName) ??
+          namespaceTitleFor(ns, l10n: l10n);
       return SchemaUnsupportedField(title: title, ns: ns);
     }
-    final name = seatEntryTitle(o, inventory: ref.watch(seatInventoryProvider), bundle: bundle);
+    final name = seatEntryTitle(
+      o,
+      inventory: ref.watch(seatInventoryProvider),
+      bundle: bundle,
+      locale: l10n.localeName,
+    );
     if (seat.placement == SeatPlacement.page || seat.placement == SeatPlacement.overlay) {
       final target = seatWebTarget(
         o,
@@ -183,10 +193,10 @@ class SeatWebLink extends ConsumerWidget {
       );
     }
     final config = o.slot == Slots.bundleConfig || o.slot == Slots.rowConfig;
-    final entry = seatRowEntry(ref, seat, item, title: config ? (bundle?.title() ?? name) : name);
+    final entry = seatRowEntry(ref, seat, item, title: config ? (bundle?.title(l10n.localeName) ?? name) : name);
     return ListPageRow(
       icon: config ? AppIcons.configure : AppIcons.plugin,
-      title: config ? seatConfigTitle(o, bundle: bundle) : name,
+      title: config ? seatConfigTitle(o, bundle: bundle, locale: l10n.localeName) : name,
       meta: entry.web ? l10n.commonWeb : null,
       chevron: true,
       onTap: () => entry.open(context),

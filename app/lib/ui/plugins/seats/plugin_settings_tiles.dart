@@ -11,7 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../plugins/seams/seams.dart';
 import '../../../state/plugins_state.dart';
-import '../../engine_settings/engine_settings_page.dart' show openSettingsPage, namespaceTitle;
+import '../../engine_settings/engine_settings_page.dart' show openSettingsPage;
+import '../../engine_settings/namespace_copy.dart' show namespaceTitleFor;
 import '../../engine_settings/schema_form.dart' show SchemaUnsupportedField;
 import '../../settings/settings_widgets.dart';
 import '../../theme/app_icons.dart';
@@ -55,10 +56,16 @@ class PluginSettingsTile extends ConsumerWidget {
     final bundle = seatBundleOf(ref.watch(installedPluginsProvider.select((s) => s.value)), o.package);
     if (item.configNamespace case final ns?) {
       final title =
-          bundle?.rows.where((row) => row.rowId == ns).firstOrNull?.meta?.title?.resolve() ?? namespaceTitle(ns);
+          bundle?.rows.where((row) => row.rowId == ns).firstOrNull?.meta?.title?.resolve(l10n.localeName) ??
+          namespaceTitleFor(ns, l10n: l10n);
       return SchemaUnsupportedField(title: title, ns: ns);
     }
-    final title = seatEntryTitle(o, inventory: ref.watch(seatInventoryProvider), bundle: bundle);
+    final title = seatEntryTitle(
+      o,
+      inventory: ref.watch(seatInventoryProvider),
+      bundle: bundle,
+      locale: l10n.localeName,
+    );
     final bool web;
     final void Function(BuildContext context) open;
     if (item.mode == SeatMode.native) {
