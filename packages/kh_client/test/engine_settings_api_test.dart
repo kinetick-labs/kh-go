@@ -258,6 +258,7 @@ void main() {
       expect(loop.rowId, 'agent-loop');
       expect(loop.enabled, isTrue);
       expect(loop.fiberPhase, 'active');
+      expect(loop.meta?.title?.resolve('zh'), isNotEmpty);
       expect(loop.meta?.title?.resolve(), isNotEmpty);
       final off = inventory.entries.firstWhere((e) => !e.enabled);
       expect(off.fiberPhase, isNull);
